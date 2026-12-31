@@ -10,9 +10,8 @@ module
 
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
-import MathlibExt.Combinatorics.Words.LetterPositionReconstruction
+import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 import MathlibExt.Combinatorics.Words.RelativePositionInjective
-import MathlibExt.Combinatorics.Words.FibonacciDeletion
 
 /-!
 # Gap codings of words starting with b
@@ -28,66 +27,54 @@ Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5
 
 namespace MetaMathlibExt
 
-private theorem coding_false_ne_one {w : ℕ → Bool} (hw : BothLettersInfinite w)
-    (h₀ : w 0 = false) (σ : Bool → ℕ)
-    (h : ∀ n, 1 ≤ n → letterPosition w false (n + 1) -
-      letterPosition w false n = σ (w (n - 1))) : σ false ≠ 1 := by
-  intro hs
-  have hp (n : ℕ) : letterPosition w false (n + 1) = n := by
-    induction n with
-    | zero => exact letterPosition_one_of_head h₀
-    | succ n ih =>
-      have hm : w n = false := by
-        have hm := Nat.nth_mem_of_infinite hw.2 n
-        change w (letterPosition w false (n + 1)) = false at hm
-        rwa [ih] at hm
-      have hg := h (n + 1) (by omega)
-      simp only [Nat.add_sub_cancel, hm, hs] at hg
-      omega
-  obtain ⟨i, hi⟩ := hw.1.nonempty
-  have hm := Nat.nth_mem_of_infinite hw.2 i
-  change w (letterPosition w false (i + 1)) = false at hm
-  rw [hp i, hi] at hm
-  cases hm
+/-- Suppose the gaps between consecutive occurrences of `α` in `w` are coded by `σ` (`h`), that
+`i` and `j` are positions of `α` (`hi`, `hj`), that `n` occurrences of `α` precede `i` and `n + 1`
+precede `j` (`hc`), and that `w n = β` (`hn`). Then `σ β = j - i`. -/
+private theorem coded_gap {w : ℕ → Bool} {α β : Bool} {σ : Bool → ℕ}
+    (h : ∀ n, 1 ≤ n → letterPosition w α (n + 1) - letterPosition w α n = σ (w (n - 1)))
+    {i j n : ℕ} (hi : w i = α) (hj : w j = α) (hn : w n = β)
+    (hc : Nat.count (fun k => w k = α) i = n ∧ Nat.count (fun k => w k = α) j = n + 1 := by
+      simp [Nat.count_succ, *]) : σ β = j - i := by
+  have hg := h (n + 1) (Nat.succ_pos n)
+  rw [letterPosition_succ, letterPosition_succ, Nat.add_sub_cancel, hn, ← hc.2, ← hc.1,
+    Nat.nth_count (p := fun k => w k = α) hj, Nat.nth_count (p := fun k => w k = α) hi] at hg
+  exact hg.symm
+
+/-- Suppose `α` occurs infinitely often in `w` (`hα`), the gaps between consecutive occurrences of
+`α` are coded by `σ` (`h`), `i` is a position of `α` (`hi`) preceded by exactly `n` occurrences of
+`α` (`hc`), `w n = β` (`hn`) and `σ β = g` (`hg`). Then the next occurrence of `α` after `i` is at
+`i + g`: that position carries `α`, and every position strictly between carries the other letter. -/
+private theorem coded_next {w : ℕ → Bool} {α β : Bool} {σ : Bool → ℕ}
+    (hα : {i | w i = α}.Infinite)
+    (h : ∀ n, 1 ≤ n → letterPosition w α (n + 1) - letterPosition w α n = σ (w (n - 1)))
+    {i n g : ℕ} (hi : w i = α) (hn : w n = β) (hg : σ β = g)
+    (hc : Nat.count (fun k => w k = α) i = n := by simp [Nat.count_succ, *]) :
+    w (i + g) = α ∧ ∀ k, i < k → k < i + g → w k = !α := by
+  have hp : Nat.nth (fun k => w k = α) n = i := hc ▸ Nat.nth_count (p := fun k => w k = α) hi
+  have hd := h (n + 1) (Nat.succ_pos n)
+  have hlt := Nat.nth_strictMono hα n.lt_add_one
+  rw [letterPosition_succ, letterPosition_succ, Nat.add_sub_cancel, hn, hg, hp] at hd
+  have hq : Nat.nth (fun k => w k = α) (n + 1) = i + g := by omega
+  refine ⟨hq ▸ Nat.nth_mem_of_infinite hα (n + 1), fun k hik hk => ?_⟩
+  by_contra hne
+  have hle := Nat.le_nth_of_lt_nth_succ (p := fun k => w k = α) (hq ▸ hk) (by simpa using hne)
+  omega
 
 private theorem coding_head {w : ℕ → Bool} (hw : BothLettersInfinite w)
     (h₀ : w 0 = false) (σ : Bool → ℕ)
     (h : ∀ n, 1 ≤ n → letterPosition w false (n + 1) -
       letterPosition w false n = σ (w (n - 1))) : w 1 = true := by
-  cases h₁ : w 1 with
-  | true => rfl
-  | false =>
-    have p₁ := letterPosition_one_of_head h₀
-    have p₂ : letterPosition w false 2 = 1 := by
-      simpa [letterPosition, Nat.count_succ, *] using
-        Nat.nth_count (p := fun i => w i = false) h₁
-    have hg := h 1 le_rfl
-    have hs : σ false = 1 := by simpa [p₁, p₂, h₀] using hg.symm
-    exact (coding_false_ne_one hw h₀ σ h hs).elim
-
-private theorem coding_true_not_both_one {w : ℕ → Bool} (hw : BothLettersInfinite w)
-    (h₀ : w 0 = false) (σ : Bool → ℕ)
-    (h : ∀ n, 1 ≤ n → letterPosition w true (n + 1) -
-      letterPosition w true n = σ (w (n - 1))) : ¬ (σ false = 1 ∧ σ true = 1) := by
-  rintro ⟨hf, ht⟩
-  let v := fun i => !w i
-  have hv : BothLettersInfinite v := by
-    simpa [BothLettersInfinite, v] using And.intro hw.2 hw.1
-  have hinf := ((exists_word_letterPosition_eq_iff (letterPosition v false)).2.mp
-    ⟨v, hv, by simp [v, h₀], fun _ _ => rfl⟩).2.2
-  have hg (n : ℕ) (hn : 1 ≤ n) :
-      letterPosition v false (n + 1) - letterPosition v false n = 1 := by
-    have hg := h n hn
-    cases hh : w (n - 1) <;> simpa [letterPosition, v, hh, hf, ht] using hg
-  have he : {n | 1 ≤ n ∧ 1 < letterPosition v false (n + 1) -
-      letterPosition v false n} = ∅ := by
-    ext n
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
-    intro hn
-    rw [hg n hn]
-    omega
-  rw [he] at hinf
-  exact Set.finite_empty.not_infinite hinf
+  by_contra h₁
+  rw [Bool.not_eq_true] at h₁
+  have hs : σ false = 1 := coded_gap h h₀ h₁ h₀
+  -- Every gap is then one, so the word is constant.
+  have hall (i : ℕ) : w i = false ∧ Nat.count (fun k => w k = false) i = i := by
+    induction i with
+    | zero => simp [h₀]
+    | succ i ih =>
+      exact ⟨(coded_next hw.2 h ih.1 ih.1 hs ih.2).1, by simp [Nat.count_succ, ih]⟩
+  obtain ⟨i, hi⟩ := hw.1.nonempty
+  exact Bool.false_ne_true ((hall i).1.symm.trans hi)
 
 private theorem coding_values {w : ℕ → Bool} (hw : BothLettersInfinite w)
     (h₀ : w 0 = false) (σa σb : Bool → ℕ)
@@ -96,182 +83,69 @@ private theorem coding_values {w : ℕ → Bool} (hw : BothLettersInfinite w)
       letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) :
     (σa false = 3 ∧ σa true = 2 ∧ σb false = 2 ∧ σb true = 1) ∨
       (σa false = 2 ∧ σa true = 2 ∧ σb false = 2 ∧ σb true = 2) := by
-  have h₁ := coding_head hw h₀ σb (fun n hn => (h n hn).2)
-  have hb := coding_false_ne_one hw h₀ σb (fun n hn => (h n hn).2)
-  have ha := coding_true_not_both_one hw h₀ σa (fun n hn => (h n hn).1)
-  -- The gap between occurrences of α with prefix counts n and n + 1 codes the letter w n.
-  have gap {α β : Bool} {i j n : ℕ} (hi : w i = α) (hj : w j = α) (hn : w n = β)
-      (hc : Nat.count (fun k => w k = α) i = n ∧ Nat.count (fun k => w k = α) j = n + 1) :
-      (if α then σa else σb) β = j - i := by
-    have hg : letterPosition w α (n + 1 + 1) - letterPosition w α (n + 1) =
-        (if α then σa else σb) (w n) := by
-      cases α
-      · exact (h (n + 1) (Nat.succ_pos n)).2
-      · exact (h (n + 1) (Nat.succ_pos n)).1
-    rw [← hn, ← hg, letterPosition_succ, letterPosition_succ, ← hc.2, ← hc.1,
-      Nat.nth_count hj, Nat.nth_count hi]
+  have ha := fun n hn => (h n hn).1
+  have hb := fun n hn => (h n hn).2
+  have h₁ := coding_head hw h₀ σb hb
+  -- Each coding value found so far forces the letters up to the next occurrence it codes.
   cases h2 : w 2 with
   | false =>
-    have c2 : σb false = 2 := gap h₀ h2 h₀ (by simp [Nat.count_succ, *])
+    have bf : σb false = 2 := coded_gap hb h₀ h2 h₀
     cases h3 : w 3 with
     | false =>
-      have c3 : σb true = 1 := gap h2 h3 h₁ (by simp [Nat.count_succ, *])
+      have bt : σb true = 1 := coded_gap hb h2 h3 h₁
+      obtain ⟨h5, m5⟩ := coded_next hw.2 hb h3 h2 bf
+      have h4 : w 4 = true := m5 4 (by omega) (by omega)
+      have af : σa false = 3 := coded_gap ha h₁ h4 h₀
+      have h6 : w 6 = true := (coded_next hw.2 hb h5 h3 bf).2 6 (by omega) (by omega)
+      have at' : σa true = 2 := coded_gap ha h4 h6 h₁
+      omega
+    | true =>
+      have af : σa false = 2 := coded_gap ha h₁ h3 h₀
       cases h4 : w 4 with
       | false =>
-        have c4 : σb false = 1 := gap h3 h4 h2 (by simp [Nat.count_succ, *])
+        have bt : σb true = 2 := coded_gap hb h2 h4 h₁
+        have h5 : w 5 = true := (coded_next hw.2 hb h4 h2 bf).2 5 (by omega) (by omega)
+        have at' : σa true = 2 := coded_gap ha h3 h5 h₁
         omega
       | true =>
-        have c4 : σa false = 3 := gap h₁ h4 h₀ (by simp [Nat.count_succ, *])
-        cases h5 : w 5 with
-        | false =>
-          have c5 : σb false = 2 := gap h3 h5 h2 (by simp [Nat.count_succ, *])
-          cases h6 : w 6 with
-          | false =>
-            have c6 : σb false = 1 := gap h5 h6 h3 (by simp [Nat.count_succ, *])
-            omega
-          | true =>
-            have c6 : σa true = 2 := gap h4 h6 h₁ (by simp [Nat.count_succ, *])
-            omega
-        | true =>
-          have c5 : σa true = 1 := gap h4 h5 h₁ (by simp [Nat.count_succ, *])
-          cases h6 : w 6 with
-          | false =>
-            have c6 : σb false = 3 := gap h3 h6 h2 (by simp [Nat.count_succ, *])
-            omega
-          | true =>
-            have c6 : σa false = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
-            omega
-    | true =>
-      have c3 : σa false = 2 := gap h₁ h3 h₀ (by simp [Nat.count_succ, *])
-      cases h4 : w 4 with
-      | false =>
-        have c4 : σb true = 2 := gap h2 h4 h₁ (by simp [Nat.count_succ, *])
-        cases h5 : w 5 with
-        | false =>
-          have c5 : σb false = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
-          omega
-        | true =>
-          have c5 : σa true = 2 := gap h3 h5 h₁ (by simp [Nat.count_succ, *])
-          omega
-      | true =>
-        have c4 : σa true = 1 := gap h3 h4 h₁ (by simp [Nat.count_succ, *])
-        cases h5 : w 5 with
-        | false =>
-          have c5 : σb true = 3 := gap h2 h5 h₁ (by simp [Nat.count_succ, *])
-          cases h6 : w 6 with
-          | false =>
-            have c6 : σb false = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
-            omega
-          | true =>
-            have c6 : σa false = 2 := gap h4 h6 h2 (by simp [Nat.count_succ, *])
-            cases h7 : w 7 with
-            | false =>
-              have c7 : σb false = 2 := gap h5 h7 h2 (by simp [Nat.count_succ, *])
-              cases h8 : w 8 with
-              | false =>
-                have c8 : σb true = 1 := gap h7 h8 h3 (by simp [Nat.count_succ, *])
-                omega
-              | true =>
-                have c8 : σa true = 2 := gap h6 h8 h3 (by simp [Nat.count_succ, *])
-                omega
-            | true =>
-              have c7 : σa true = 1 := gap h6 h7 h3 (by simp [Nat.count_succ, *])
-              cases h8 : w 8 with
-              | false =>
-                have c8 : σb false = 3 := gap h5 h8 h2 (by simp [Nat.count_succ, *])
-                omega
-              | true =>
-                have c8 : σa true = 1 := gap h7 h8 h4 (by simp [Nat.count_succ, *])
-                cases h9 : w 9 with
-                | false =>
-                  have c9 : σb false = 4 := gap h5 h9 h2 (by simp [Nat.count_succ, *])
-                  omega
-                | true =>
-                  have c9 : σa false = 1 := gap h8 h9 h5 (by simp [Nat.count_succ, *])
-                  omega
-        | true =>
-          have c5 : σa false = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
-          omega
+        have at' : σa true = 1 := coded_gap ha h3 h4 h₁
+        obtain ⟨h6, m6⟩ := coded_next hw.1 ha h4 h2 af
+        have h5 : w 5 = false := m6 5 (by omega) (by omega)
+        have h7 := (coded_next hw.2 hb h5 h2 bf).1
+        have h7' := (coded_next hw.1 ha h6 h3 at').1
+        exact absurd (h7.symm.trans h7') Bool.false_ne_true
   | true =>
-    have c2 : σa false = 1 := gap h₁ h2 h₀ (by simp [Nat.count_succ, *])
+    have af : σa false = 1 := coded_gap ha h₁ h2 h₀
     cases h3 : w 3 with
     | false =>
-      have c3 : σb false = 3 := gap h₀ h3 h₀ (by simp [Nat.count_succ, *])
+      have bf : σb false = 3 := coded_gap hb h₀ h3 h₀
       cases h4 : w 4 with
       | false =>
-        have c4 : σb true = 1 := gap h3 h4 h₁ (by simp [Nat.count_succ, *])
-        cases h5 : w 5 with
-        | false =>
-          have c5 : σb true = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
-          cases h6 : w 6 with
-          | false =>
-            have c6 : σb false = 1 := gap h5 h6 h3 (by simp [Nat.count_succ, *])
-            omega
-          | true =>
-            have c6 : σa true = 4 := gap h2 h6 h₁ (by simp [Nat.count_succ, *])
-            cases h7 : w 7 with
-            | false =>
-              have c7 : σb false = 2 := gap h5 h7 h3 (by simp [Nat.count_succ, *])
-              omega
-            | true =>
-              have c7 : σa true = 1 := gap h6 h7 h2 (by simp [Nat.count_succ, *])
-              omega
-        | true =>
-          have c5 : σa true = 3 := gap h2 h5 h₁ (by simp [Nat.count_succ, *])
-          cases h6 : w 6 with
-          | false =>
-            have c6 : σb true = 2 := gap h4 h6 h2 (by simp [Nat.count_succ, *])
-            omega
-          | true =>
-            have c6 : σa true = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
-            omega
+        have bt : σb true = 1 := coded_gap hb h3 h4 h₁
+        have h5 : w 5 = false := (coded_next hw.2 hb h4 h2 bt).1
+        have m8 := (coded_next hw.2 hb h5 h3 bf).2
+        have h6 : w 6 = true := m8 6 (by omega) (by omega)
+        have at' : σa true = 4 := coded_gap ha h2 h6 h₁
+        have h7 := (coded_next hw.1 ha h6 h2 at').2 7 (by omega) (by omega)
+        exact absurd (h7.symm.trans (m8 7 (by omega) (by omega))) Bool.false_ne_true
       | true =>
-        have c4 : σa true = 2 := gap h2 h4 h₁ (by simp [Nat.count_succ, *])
-        cases h5 : w 5 with
-        | false =>
-          have c5 : σb true = 2 := gap h3 h5 h₁ (by simp [Nat.count_succ, *])
-          cases h6 : w 6 with
-          | false =>
-            have c6 : σb true = 1 := gap h5 h6 h2 (by simp [Nat.count_succ, *])
-            omega
-          | true =>
-            have c6 : σa true = 2 := gap h4 h6 h2 (by simp [Nat.count_succ, *])
-            cases h7 : w 7 with
-            | false =>
-              have c7 : σb true = 2 := gap h5 h7 h2 (by simp [Nat.count_succ, *])
-              cases h8 : w 8 with
-              | false =>
-                have c8 : σb false = 1 := gap h7 h8 h3 (by simp [Nat.count_succ, *])
-                omega
-              | true =>
-                have c8 : σa false = 2 := gap h6 h8 h3 (by simp [Nat.count_succ, *])
-                omega
-            | true =>
-              have c7 : σa false = 1 := gap h6 h7 h3 (by simp [Nat.count_succ, *])
-              cases h8 : w 8 with
-              | false =>
-                have c8 : σb true = 3 := gap h5 h8 h2 (by simp [Nat.count_succ, *])
-                omega
-              | true =>
-                have c8 : σa true = 1 := gap h7 h8 h4 (by simp [Nat.count_succ, *])
-                omega
-        | true =>
-          have c5 : σa true = 1 := gap h4 h5 h2 (by simp [Nat.count_succ, *])
-          omega
+        have at' : σa true = 2 := coded_gap ha h2 h4 h₁
+        obtain ⟨h6, m6⟩ := coded_next hw.1 ha h4 h2 at'
+        have h5 : w 5 = false := m6 5 (by omega) (by omega)
+        have bt : σb true = 2 := coded_gap hb h3 h5 h₁
+        have h7 := (coded_next hw.2 hb h5 h2 bt).1
+        have h7' := (coded_next hw.1 ha h6 h3 af).1
+        exact absurd (h7.symm.trans h7') Bool.false_ne_true
     | true =>
-      have c3 : σa true = 1 := gap h2 h3 h₁ (by simp [Nat.count_succ, *])
-      exact (ha ⟨c2, c3⟩).elim
-
-private theorem infinite_of_positive_gaps (w : ℕ → Bool) (α : Bool)
-    (h : ∀ n, 1 ≤ n → 0 < letterPosition w α (n + 1) - letterPosition w α n) :
-    {i | w i = α}.Infinite := by
-  classical
-  by_contra hi
-  have hf := Set.not_infinite.mp hi
-  have h₁ := Nat.nth_of_card_le hf (n := hf.toFinset.card) le_rfl
-  have h₂ := Nat.nth_of_card_le hf (n := hf.toFinset.card + 1) (by omega)
-  have hg := h (hf.toFinset.card + 1) (by omega)
-  simp [letterPosition, h₁, h₂] at hg
+      have at' : σa true = 1 := coded_gap ha h2 h3 h₁
+      -- Every gap of `true` is one, so `false` never occurs after position zero.
+      have hall (i : ℕ) : w (i + 1) = true := by
+        induction i with
+        | zero => exact h₁
+        | succ i ih => exact (coded_next hw.1 ha ih rfl (by cases w _ <;> assumption) rfl).1
+      obtain ⟨i, hi, hpos⟩ := hw.2.exists_gt 0
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
+      exact absurd (hi.symm.trans (hall k)) Bool.false_ne_true
 
 private theorem reflected_gaps :
     (∀ n, 1 ≤ n → letterPosition fibInf true (n + 1) - letterPosition fibInf true n =
@@ -286,15 +160,7 @@ private theorem reflected_gaps :
     cases hh : fibInf (n - 1) <;> simpa [letterPosition, hh] using ha n hn
 
 private theorem reflected_infinite : BothLettersInfinite fibInf := by
-  constructor
-  · apply infinite_of_positive_gaps
-    intro n hn
-    rw [reflected_gaps.1 n hn]
-    split <;> omega
-  · apply infinite_of_positive_gaps
-    intro n hn
-    rw [reflected_gaps.2 n hn]
-    split <;> omega
+  simpa [BothLettersInfinite, and_comm] using bothLettersInfinite_fibonacciWord
 
 private theorem reflected_relative (n : ℕ) (hn : 1 ≤ n) :
     relativePosition fibInf n = -(n : ℤ) := by
@@ -313,18 +179,13 @@ private theorem alternating_positions :
   have hi (α : Bool) : {i | w i = α}.Infinite :=
     Set.infinite_of_injective_forall_mem
       (f := fun i => 2 * i + α.toNat) (by intro i j h; dsimp at h; omega) (hm α)
-  refine ⟨⟨hi true, hi false⟩, ?_⟩
-  intro α n
-  have hs : StrictMono (fun i => 2 * i + α.toNat) := by intro i j h; dsimp; omega
-  have hr (k : ℕ) (hk : w k = α) : k ∈ Set.range (fun i => 2 * i + α.toNat) := by
-    refine ⟨k / 2, ?_⟩
-    have hd := Nat.mod_add_div k 2
-    have hl := Nat.mod_lt k (by decide : 0 < 2)
-    cases α <;> simp [w, Bool.toNat] at hk ⊢ <;> omega
-  have he := Nat.nth_comp_of_strictMono (p := fun i => w i = α) (n := n) hs hr
-    (fun hf => (hf.not_infinite (hi α)).elim)
-  rw [Nat.nth_of_forall (fun i _ => hm α i)] at he
-  simpa [letterPosition, w] using he.symm
+  refine ⟨⟨hi true, hi false⟩, fun α n => ?_⟩
+  have hc : Nat.count (fun i => w i = α) (2 * n + α.toNat) = n := by
+    induction n with
+    | zero => cases α <;> simp [w, Nat.count_succ]
+    | succ n ih => cases α <;> simp_all [w, Nat.mul_succ, Nat.count_succ, Nat.add_mod]
+  have hp := Nat.nth_count (p := fun i => w i = α) (hm α n)
+  rwa [hc, ← letterPosition_succ] at hp
 
 private theorem coding_relative {w : ℕ → Bool} (hw : BothLettersInfinite w)
     (h₀ : w 0 = false) (σa σb : Bool → ℕ)
@@ -357,7 +218,6 @@ private theorem coding_relative {w : ℕ → Bool} (hw : BothLettersInfinite w)
     cases d <;>
       simp only [Bool.false_eq_true, ite_false, ite_true, Nat.succ_eq_add_one] at ht ih ⊢ <;>
       omega
-
 
 private theorem alternating_gap (α : Bool) (n : ℕ) (hn : 1 ≤ n) :
     letterPosition (fun i => decide (i % 2 = 1)) α (n + 1) -
