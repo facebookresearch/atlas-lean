@@ -77,146 +77,148 @@ private lemma logScale_pow_le (m n : ℕ) : logScale (m ^ n) ≤ 4 + (logScale m
 
 /-! ### Polynomial, polylogarithmic and quasipolynomial bounds -/
 
-/-- The function $x \mapsto x + 2$. -/
-private abbrev addTwo (x : ℕ) : ℕ := x + 2
-
-/-- The values of `addTwo` are at least 2. -/
-private lemma two_le_addTwo (x : ℕ) : 2 ≤ addTwo x := by unfold addTwo; omega
-
-/-- The function $f$ is bounded by a fixed power of $g$: there is $c$ with $f(n) \le g(n)^c$ for all
-$n$. -/
-private def PowBounded (g f : ℕ → ℕ) : Prop := ∃ c : ℕ, ∀ n, f n ≤ (g n) ^ c
+/-- The function $f$ is bounded by a fixed power of $g + 2$: there is $c$ with
+$f(n) \le (g(n) + 2)^c$ for all $n$. -/
+@[local fun_prop]
+private def PowBounded (f g : ℕ → ℕ) : Prop := ∃ c : ℕ, ∀ n, f n ≤ (g n + 2) ^ c
 
 /-- The function $f$ is bounded by a fixed power of $n + 2$. -/
-private abbrev PolyBounded (f : ℕ → ℕ) := PowBounded addTwo f
+private abbrev PolyBounded (f : ℕ → ℕ) := PowBounded f fun n ↦ n
 
-/-- The function $f$ is bounded by a fixed power of `logScale n`. -/
-private abbrev PolylogBounded (f : ℕ → ℕ) := PowBounded logScale f
+/-- The function $f$ is bounded by a fixed power of `logScale n + 2`. -/
+private abbrev PolylogBounded (f : ℕ → ℕ) := PowBounded f logScale
 
-/-- The function `logScale (f n)` is bounded by a fixed power of `logScale n`. -/
-private abbrev QuasipolyBounded (f : ℕ → ℕ) := PolylogBounded fun n ↦ logScale (f n)
+/-- The function `logScale (f n)` is bounded by a fixed power of `logScale n + 2`. -/
+@[local fun_prop]
+private def QuasipolyBounded (f : ℕ → ℕ) : Prop := PolylogBounded fun n ↦ logScale (f n)
 
 namespace PowBounded
 
 variable {g u v : ℕ → ℕ}
 
-/-- Every function is bounded by its own first power. -/
+/-- Every function $g$ is bounded by a power of $g + 2$. -/
 private lemma refl (g : ℕ → ℕ) : PowBounded g g := ⟨1, by simp⟩
 
-/-- A function below a function that is bounded by a power of $g$ is bounded by a power of $g$. -/
-private lemma of_le (h : PowBounded g v) (he : ∀ n, u n ≤ v n) : PowBounded g u := by
+/-- A function below a function that is bounded by a power of $g + 2$ is bounded by a power of
+$g + 2$. -/
+private lemma of_le (h : PowBounded v g) (he : ∀ n, u n ≤ v n) : PowBounded u g := by
   obtain ⟨c, hc⟩ := h; exact ⟨c, fun n ↦ (he n).trans (hc n)⟩
 
-/-- Constant functions are bounded by a power of $g$ if $g \ge 2$. -/
-private lemma const (hg : ∀ n, 2 ≤ g n) (k : ℕ) : PowBounded g (fun _ ↦ k) :=
-  ⟨k, fun n ↦ (Nat.lt_two_pow_self (n := k)).le.trans (Nat.pow_le_pow_left (hg n) k)⟩
+/-- Constant functions are bounded by a power of $g + 2$. -/
+private lemma const (k : ℕ) : PowBounded (fun _ ↦ k) g :=
+  ⟨k, fun n ↦ (Nat.lt_two_pow_self (n := k)).le.trans (Nat.pow_le_pow_left (by omega) k)⟩
 
-/-- Products of functions that are bounded by powers of $g$ are bounded by a power of $g$. -/
-private lemma mul (hu : PowBounded g u) (hv : PowBounded g v) : PowBounded g fun n ↦ u n * v n := by
+/-- Products of functions that are bounded by powers of $g + 2$ are bounded by a power of
+$g + 2$. -/
+private lemma mul (hu : PowBounded u g) (hv : PowBounded v g) :
+    PowBounded (fun n ↦ u n * v n) g := by
   obtain ⟨a, ha⟩ := hu; obtain ⟨b, hb⟩ := hv
   exact ⟨a + b, fun n ↦ by rw [pow_add]; exact Nat.mul_le_mul (ha n) (hb n)⟩
 
-/-- Sums of functions that are bounded by powers of $g \ge 2$ are bounded by a power of $g$. -/
-private lemma add (hg : ∀ n, 2 ≤ g n) (hu : PowBounded g u) (hv : PowBounded g v) :
-    PowBounded g fun n ↦ u n + v n := by
+/-- Sums of functions that are bounded by powers of $g + 2$ are bounded by a power of $g + 2$. -/
+private lemma add (hu : PowBounded u g) (hv : PowBounded v g) :
+    PowBounded (fun n ↦ u n + v n) g := by
   obtain ⟨a, ha⟩ := hu; obtain ⟨b, hb⟩ := hv
   refine ⟨a + b + 1, fun n ↦ ?_⟩
   rw [pow_succ]
-  have h := hg n
   have h1 := (ha n).trans (Nat.pow_le_pow_right (by omega) (Nat.le_add_right a b))
   have h2 := (hb n).trans (Nat.pow_le_pow_right (by omega) (Nat.le_add_left b a))
   nlinarith
 
-/-- Fixed powers of a function that is bounded by a power of $g$ are bounded by a power of $g$. -/
-private lemma pow (hu : PowBounded g u) (k : ℕ) : PowBounded g fun n ↦ (u n) ^ k := by
+/-- Fixed powers of a function that is bounded by a power of $g + 2$ are bounded by a power of
+$g + 2$. -/
+private lemma pow (hu : PowBounded u g) (k : ℕ) : PowBounded (fun n ↦ (u n) ^ k) g := by
   obtain ⟨a, ha⟩ := hu
   exact ⟨a * k, fun n ↦ by rw [pow_mul]; exact Nat.pow_le_pow_left (ha n) _⟩
 
-/-- A function bounded by a power of $v$ is bounded by a power of $g$ if $v$ is. -/
-private lemma trans (hu : PowBounded v u) (hv : PowBounded g v) : PowBounded g u := by
-  obtain ⟨a, ha⟩ := hu; obtain ⟨b, hb⟩ := hv
-  exact ⟨b * a, fun n ↦ by rw [pow_mul]; exact (ha n).trans (Nat.pow_le_pow_left (hb n) _)⟩
+/-- A function bounded by a power of $v + 2$ is bounded by a power of $g + 2$ if $v$ is bounded
+by a power of $g + 2$. -/
+private lemma trans (hu : PowBounded u v) (hv : PowBounded v g) : PowBounded u g := by
+  obtain ⟨a, ha⟩ := hu
+  exact ((hv.add (const 2)).pow a).of_le ha
 
-/-- If $u$ is polynomially bounded, then `logScale (u n)` is polylogarithmically bounded. -/
-private lemma logScale_comp (hu : PolyBounded u) : PolylogBounded (fun n ↦ logScale (u n)) := by
+end PowBounded
+
+attribute [local fun_prop] PowBounded.refl PowBounded.const PowBounded.mul PowBounded.add
+  PowBounded.pow
+
+/-- Polynomially bounded functions are quasipolynomially bounded. -/
+private lemma PowBounded.quasipolyBounded {u : ℕ → ℕ} (hu : PolyBounded u) :
+    QuasipolyBounded u := by
   obtain ⟨c, hc⟩ := hu
-  have hbase : PolylogBounded (fun n ↦ logScale (addTwo n)) :=
-    ((add two_le_logScale
-      ((add two_le_logScale (refl logScale) (const two_le_logScale (logScale 2))))
-      (const two_le_logScale 6)).of_le (fun n ↦ logScale_add_le n 2))
-  exact (add two_le_logScale (const two_le_logScale 4)
-    ((add two_le_logScale hbase (const two_le_logScale 4)).mul
-    (const two_le_logScale c))).of_le fun n ↦ (logScale_mono (hc n)).trans (logScale_pow_le _ _)
+  have h : PolylogBounded fun n ↦ 4 + (logScale n + logScale 2 + 6 + 4) * c := by fun_prop
+  exact h.of_le fun n ↦ (logScale_mono (hc n)).trans <| (logScale_pow_le _ _).trans <| by
+    gcongr; exact logScale_add_le n 2
 
 /-- A polylogarithmically bounded function is less than $n$ for all large $n$. -/
-private lemma eventually_lt (hu : PolylogBounded u) : ∀ᶠ n in atTop, u n < n := by
+private lemma PowBounded.eventually_lt {u : ℕ → ℕ} (hu : PolylogBounded u) :
+    ∀ᶠ n in atTop, u n < n := by
   obtain ⟨c, hc⟩ := hu
-  have lim := tendsto_pow_const_div_const_pow_of_one_lt (3 * c) (by norm_num : (1 : ℝ) < 2)
+  have lim := tendsto_pow_const_div_const_pow_of_one_lt (3 * (2 * c)) (by norm_num : (1 : ℝ) < 2)
   have h := (lim.comp tendsto_logScale_atTop).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1))
   filter_upwards [h, eventually_ge_atTop 16] with n hn h16
-  change (logScale n : ℝ) ^ (3 * c) / 2 ^ logScale n < 1 at hn
-  have hl : (logScale n) ^ (3 * c) < (2 : ℕ) ^ logScale n := by
+  change (logScale n : ℝ) ^ (3 * (2 * c)) / 2 ^ logScale n < 1 at hn
+  have hl : (logScale n) ^ (3 * (2 * c)) < (2 : ℕ) ^ logScale n := by
     rw [div_lt_iff₀ (by positivity), one_mul] at hn
     exact_mod_cast hn
   have hp : (2 : ℕ) ^ logScale n ≤ 16 * n ^ 2 := by
     unfold logScale; rw [pow_add]
     exact Nat.mul_le_mul_left 16 (Nat.pow_log_le_self 2 (pow_ne_zero _ (by omega : n ≠ 0)))
-  rw [mul_comm 3, pow_mul] at hl
+  rw [mul_comm 3, pow_mul, pow_mul] at hl
   by_contra! he
-  have h3 := Nat.pow_le_pow_left (he.trans (hc n)) 3
+  have h3 := Nat.pow_le_pow_left (he.trans ((hc n).trans (Nat.pow_le_pow_left
+    (show logScale n + 2 ≤ logScale n ^ 2 by nlinarith [two_le_logScale n]) c))) 3
   nlinarith [Nat.mul_le_mul_right (n ^ 2) h16]
 
 /-- If $u$ is quasipolynomially bounded, then `u (logScale n) < n` for all large $n$. -/
-private lemma eventually_lt_comp_logScale (hu : QuasipolyBounded u) :
-    ∀ᶠ n in atTop, u (logScale n) < n := by
-  filter_upwards [tendsto_logScale_atTop.eventually (eventually_lt hu)] with n hn
+private lemma QuasipolyBounded.eventually_lt_comp_logScale {u : ℕ → ℕ}
+    (hu : QuasipolyBounded u) : ∀ᶠ n in atTop, u (logScale n) < n := by
+  filter_upwards [tendsto_logScale_atTop.eventually (PowBounded.eventually_lt hu)] with n hn
   exact lt_of_not_ge fun h ↦ hn.not_ge (logScale_mono h)
 
-end PowBounded
-
 /-- The identity is polynomially bounded. -/
-private lemma polyBounded_id : PolyBounded (fun n ↦ n) :=
-  (PowBounded.refl addTwo).of_le (fun _ ↦ Nat.le_add_right _ _)
+@[local fun_prop]
+private lemma polyBounded_id : PolyBounded fun n ↦ n := .refl _
 
 /-- The function `logScale` is polynomially bounded. -/
+@[local fun_prop]
 private lemma polyBounded_logScale : PolyBounded logScale := by
-  have h := (PowBounded.refl addTwo).pow 2
-  exact ((PowBounded.add two_le_addTwo (PowBounded.const two_le_addTwo 4) h)).of_le fun n ↦
-    Nat.add_le_add_left
-    ((Nat.log_le_self _ _).trans (Nat.pow_le_pow_left (Nat.le_add_right _ _) _)) _
+  have h : PolyBounded fun n ↦ 4 + n ^ 2 := by fun_prop
+  exact h.of_le fun n ↦ Nat.add_le_add_left (Nat.log_le_self _ _) _
+
+/-- Constant functions are quasipolynomially bounded. -/
+@[local fun_prop]
+private lemma quasipolyBounded_const (k : ℕ) : QuasipolyBounded fun _ ↦ k := PowBounded.const _
 
 /-- Sums of quasipolynomially bounded functions are quasipolynomially bounded. -/
+@[local fun_prop]
 private lemma quasipolyBounded_add {u v : ℕ → ℕ} (hu : QuasipolyBounded u)
     (hv : QuasipolyBounded v) : QuasipolyBounded (fun n ↦ u n + v n) :=
-  (PowBounded.add two_le_logScale (PowBounded.add two_le_logScale hu hv)
-    (PowBounded.const two_le_logScale 6)).of_le fun _ ↦ logScale_add_le ..
+  ((PowBounded.add hu hv).add (.const 6)).of_le fun _ ↦ logScale_add_le ..
 
 /-- Products of quasipolynomially bounded functions are quasipolynomially bounded. -/
+@[local fun_prop]
 private lemma quasipolyBounded_mul {u v : ℕ → ℕ} (hu : QuasipolyBounded u)
     (hv : QuasipolyBounded v) : QuasipolyBounded (fun n ↦ u n * v n) :=
-  (PowBounded.add two_le_logScale (PowBounded.add two_le_logScale hu hv)
-    (PowBounded.const two_le_logScale 4)).of_le fun _ ↦ logScale_mul_le ..
+  ((PowBounded.add hu hv).add (.const 4)).of_le fun _ ↦ logScale_mul_le ..
 
 /-- A quasipolynomially bounded function to a polylogarithmically bounded power is quasipolynomially
 bounded. -/
+@[local fun_prop]
 private lemma quasipolyBounded_pow {u v : ℕ → ℕ} (hu : QuasipolyBounded u) (hv : PolylogBounded v) :
     QuasipolyBounded (fun n ↦ u n ^ v n) :=
-  (PowBounded.add two_le_logScale (PowBounded.const two_le_logScale 4)
-    ((PowBounded.add two_le_logScale hu
-    (PowBounded.const two_le_logScale 4)).mul hv)).of_le fun _ ↦ logScale_pow_le ..
+  ((PowBounded.const 4).add ((PowBounded.add hu (.const 4)).mul hv)).of_le fun _ ↦
+    logScale_pow_le ..
 
 /-! ### The parameters for large sets -/
 
 /-- All large natural numbers are large sizes in the sense of `IsLargeSize`. -/
 private lemma eventually_isLargeSize : ∀ᶠ i in atTop, IsLargeSize i := by
-  have hs : PolyBounded boundaryCap := by
-    refine (PowBounded.add two_le_addTwo ((PowBounded.const two_le_addTwo 400).mul polyBounded_id)
-      (PowBounded.const two_le_addTwo 1)).of_le ?_
-    exact fun i ↦ Nat.add_le_add_right (Nat.sqrt_le_self _) 1
+  have hs : PolyBounded boundaryCap := (by fun_prop : PolyBounded fun i ↦ 400 * i + 1).of_le
+    fun i ↦ Nat.add_le_add_right (Nat.sqrt_le_self _) 1
   have hu : PolylogBounded (fun i ↦ logScale (i ^ 3 + i ^ 2 * boundaryCap i)) :=
-    (PowBounded.add two_le_addTwo (polyBounded_id.pow 3)
-      ((polyBounded_id.pow 2).mul hs)).logScale_comp
-  have sm := PowBounded.eventually_lt ((PowBounded.const two_le_logScale 1000).mul (hu.pow 4))
+    PowBounded.quasipolyBounded (by fun_prop)
+  have sm := PowBounded.eventually_lt ((PowBounded.const 1000).mul (hu.pow 4))
   filter_upwards [sm, eventually_ge_atTop 1] with i hi hi'
   let l := logScale (i ^ 3 + i ^ 2 * boundaryCap i)
   have sl : boundaryCap i ^ 2 ≤ 1000 * i := by
@@ -228,27 +230,6 @@ private lemma eventually_isLargeSize : ∀ᶠ i in atTop, IsLargeSize i := by
   by_contra! hn
   have := Nat.pow_le_pow_left hn 2
   nlinarith only [this, Nat.mul_le_mul_left (l ^ 4) sl, Nat.mul_lt_mul_of_pos_right hi hi']
-
-/-- If $p$ is polynomially bounded, so is `deletionBudget a (p a)`. -/
-private lemma polyBounded_deletionBudget {p : ℕ → ℕ} (hp : PolyBounded p) :
-    PolyBounded (fun a ↦ deletionBudget a (p a)) := by
-  have b : PolyBounded (fun a ↦ spreadRadius a (p a)) := polyBounded_id.mul
-    ((PowBounded.const two_le_addTwo 2).mul hp)
-  have s : PolyBounded (fun a ↦ routeScale a (p a)) := PowBounded.add two_le_addTwo
-    ((PowBounded.const two_le_addTwo 16).mul b)
-    (PowBounded.const two_le_addTwo 4)
-  have x := PowBounded.add two_le_addTwo ((PowBounded.const two_le_addTwo 2).mul b)
-    (PowBounded.const two_le_addTwo 1)
-  have v := (PowBounded.const two_le_addTwo 80).mul (s.pow 3)
-  have a := (PowBounded.const two_le_addTwo 2).mul hp
-  have l := a.mul (PowBounded.add two_le_addTwo v (PowBounded.const two_le_addTwo 1))
-  have j := a.mul (PowBounded.add two_le_addTwo (PowBounded.add two_le_addTwo (l.mul x) v)
-    (PowBounded.const two_le_addTwo 1))
-  have i := a.mul (PowBounded.add two_le_addTwo (PowBounded.add two_le_addTwo
-    (PowBounded.add two_le_addTwo (j.mul x) (l.mul x)) v)
-    (PowBounded.const two_le_addTwo 1))
-  exact PowBounded.add two_le_addTwo (PowBounded.add two_le_addTwo (PowBounded.add two_le_addTwo
-    (i.mul x) (j.mul x)) (l.mul x)) v
 
 /-- The number $2a^2$. -/
 private def expansionFactor (a : ℕ) : ℕ := 2 * a ^ 2
@@ -264,47 +245,31 @@ private def pruningBound (a : ℕ) : ℕ :=
 private def exceptionBound (a : ℕ) : ℕ := 1600 * (logScale (2 * pruningBound a)) ^ 4
 
 /-- The function `deletionLimit` is polynomially bounded. -/
-private lemma polyBounded_deletionLimit : PolyBounded deletionLimit :=
-  polyBounded_deletionBudget (p := expansionFactor) ((PowBounded.const two_le_addTwo 2).mul
-    (polyBounded_id.pow 2))
+@[local fun_prop]
+private lemma polyBounded_deletionLimit : PolyBounded deletionLimit := by
+  unfold deletionLimit deletionBudget routeScale spreadRadius expansionFactor
+  dsimp only
+  fun_prop
 
 /-- The function `pruningBound` is polynomially bounded. -/
+@[local fun_prop]
 private lemma polyBounded_pruningBound : PolyBounded pruningBound := by
-  have b := (PowBounded.const two_le_addTwo 2).mul (polyBounded_id.pow 2)
-  exact PowBounded.add two_le_addTwo
-    (((PowBounded.const two_le_addTwo 8).mul (polyBounded_id.pow 2)).mul
-    (PowBounded.add two_le_addTwo (PowBounded.add two_le_addTwo
-      (b.mul polyBounded_deletionLimit) polyBounded_deletionLimit)
-      (PowBounded.const two_le_addTwo 1)))
-    ((PowBounded.const two_le_addTwo 3200).mul (polyBounded_id.pow 4))
+  unfold pruningBound
+  fun_prop
 
 /-- The function `exceptionBound` is polylogarithmically bounded. -/
+@[local fun_prop]
 private lemma polylogBounded_exceptionBound : PolylogBounded exceptionBound :=
-  (PowBounded.const two_le_logScale 1600).mul
-  ((((PowBounded.const two_le_addTwo 2).mul polyBounded_pruningBound).logScale_comp).pow 4)
+  (PowBounded.const 1600).mul (PowBounded.pow (PowBounded.quasipolyBounded (by fun_prop)) 4)
 
 /-- For fixed $k$ the value of `sizeThreshold k` at `pruningBound a` and `exceptionBound a` is
 quasipolynomially bounded in $a$. -/
 private lemma quasipolyBounded_sizeThreshold (k : ℕ) :
     QuasipolyBounded (fun a ↦ sizeThreshold k (pruningBound a) (exceptionBound a)) := by
-  have tc (n : ℕ) : QuasipolyBounded (fun _ ↦ n) := (PowBounded.const two_le_addTwo n).logScale_comp
-  have x := polylogBounded_exceptionBound.mul (PowBounded.const two_le_logScale k)
-  have u : QuasipolyBounded exceptionBound :=
-    (polylogBounded_exceptionBound.trans polyBounded_logScale).logScale_comp
-  have v : QuasipolyBounded pruningBound := polyBounded_pruningBound.logScale_comp
-  have sd : QuasipolyBounded (fun a ↦ hittingBound k (pruningBound a) (exceptionBound a)) :=
-    quasipolyBounded_mul (quasipolyBounded_mul (quasipolyBounded_add (quasipolyBounded_mul u (tc k))
-      (tc 1))
-      (quasipolyBounded_pow (quasipolyBounded_add v (tc 1)) x)) (quasipolyBounded_pow u
-        (PowBounded.const two_le_logScale 3))
-  have bd : QuasipolyBounded (fun a ↦ avoidBound k (pruningBound a) (exceptionBound a)) :=
-    quasipolyBounded_add v (quasipolyBounded_mul (quasipolyBounded_add (quasipolyBounded_mul u sd)
-      (quasipolyBounded_mul (quasipolyBounded_pow v
-      (PowBounded.const two_le_logScale k)) (tc k)))
-        (quasipolyBounded_pow (quasipolyBounded_add (quasipolyBounded_mul (tc 21) u)
-        (tc 1)) polylogBounded_exceptionBound))
-  exact quasipolyBounded_mul (tc 10) (quasipolyBounded_add bd
-    (quasipolyBounded_mul (quasipolyBounded_pow bd (PowBounded.const two_le_logScale k)) (tc k)))
+  have u := (polylogBounded_exceptionBound.trans polyBounded_logScale).quasipolyBounded
+  have v := polyBounded_pruningBound.quasipolyBounded
+  unfold sizeThreshold avoidBound hittingBound
+  fun_prop
 
 /-- For all $k$ and $r$ and all large $N$, with $a$ the value of `logScale` at $N$: $N < 2^a$, $k$
 is less than the square of `routeScale a (expansionFactor a)`, twice `deletionLimit a` is less than
@@ -317,19 +282,15 @@ private lemma eventually_thresholds (k r : ℕ) :
         2 * pruningBound a ≤ N ∧
         (∀ i < exceptionBound a, 3 * (i ^ 3 + i ^ 2 * boundaryCap i) ≤ 2 * N) ∧
         sizeThreshold r (pruningBound a) (exceptionBound a) < N := by
-  have aux : PolyBounded (fun a ↦ 3 * ((exceptionBound a) ^ 3 + (exceptionBound a) ^ 2 *
-    (400 * exceptionBound a + 1))) := by
-    have t := polylogBounded_exceptionBound.trans polyBounded_logScale
-    exact (PowBounded.const two_le_addTwo 3).mul (PowBounded.add two_le_addTwo (t.pow 3)
-      ((t.pow 2).mul
-      (PowBounded.add two_le_addTwo ((PowBounded.const two_le_addTwo 400).mul t)
-        (PowBounded.const two_le_addTwo 1))))
+  have t := polylogBounded_exceptionBound.trans polyBounded_logScale
   have sm {f : ℕ → ℕ} (hf : PolyBounded f) : ∀ᶠ N in atTop, f (logScale N) < N :=
-    hf.logScale_comp.eventually_lt_comp_logScale
-  filter_upwards [sm ((PowBounded.const two_le_addTwo 2).mul polyBounded_deletionLimit), sm
-    ((PowBounded.const two_le_addTwo 2).mul polyBounded_pruningBound),
-    sm aux, (quasipolyBounded_sizeThreshold r).eventually_lt_comp_logScale,
-      tendsto_logScale_atTop.eventually (eventually_gt_atTop k),
+    hf.quasipolyBounded.eventually_lt_comp_logScale
+  filter_upwards [sm (f := fun a ↦ 2 * deletionLimit a) (by fun_prop),
+    sm (f := fun a ↦ 2 * pruningBound a) (by fun_prop),
+    sm (f := fun a ↦ 3 * (exceptionBound a ^ 3 + exceptionBound a ^ 2 *
+      (400 * exceptionBound a + 1))) (by fun_prop),
+    (quasipolyBounded_sizeThreshold r).eventually_lt_comp_logScale,
+    tendsto_logScale_atTop.eventually (eventually_gt_atTop k),
     eventually_ge_atTop 1] with N hl hs haux hn hk h1
   let a := logScale N
   have ha : k < a := hk
@@ -349,8 +310,8 @@ private lemma eventually_thresholds (k r : ℕ) :
 /-- Four times `deletionLimit` at `logScale N` is less than $N$ for all large $N$. -/
 private lemma eventually_four_mul_deletionLimit_lt :
     ∀ᶠ N in atTop, 4 * deletionLimit (logScale N) < N :=
-  ((PowBounded.const two_le_addTwo 4).mul
-    polyBounded_deletionLimit).logScale_comp.eventually_lt_comp_logScale
+  ((PowBounded.const 4).mul
+    polyBounded_deletionLimit).quasipolyBounded.eventually_lt_comp_logScale
 
 /-! ### Resiliently expanding sets -/
 
@@ -371,9 +332,15 @@ private lemma resilientlyExpanding_of_biclique (hs : s.Finite) (ha : A ⊆ s) (h
   let C := (A ∪ B) \ W
   have cf : C.Finite := hf.sdiff
   have hc : C.ncard + W.ncard = 2 * n := (Set.ncard_sdiff_add_ncard_of_subset hw hf).trans card
+  have aux {P X : Set V} (hP : P ⊆ A ∪ B) (hn : P.ncard = n) (hX : ∀ z ∈ P, z ∉ X) {x : V}
+      (hx : x ∈ X) (h : ∀ z ∈ P, G.Adj x z) : n ≤ 2 * (C ∩ G.externalNeighborSet X).ncard := by
+    have sub : P ⊆ C ∩ G.externalNeighborSet X ∪ W := fun z hz ↦ (em (z ∈ W)).elim .inr
+      fun e ↦ .inl ⟨⟨hP hz, e⟩, hX z hz, x, hx, h z hz⟩
+    have := (Set.ncard_le_ncard sub ((cf.subset Set.inter_subset_left).union
+      (hf.subset hw))).trans (Set.ncard_union_le _ _)
+    omega
   have front (X : Set V) (hx : X ⊆ C) (hne : X.Nonempty) (hX : 2 * X.ncard ≤ (A ∪ B).ncard) :
       n ≤ 2 * (C ∩ G.externalNeighborSet X).ncard := by
-    have ffin : (C ∩ G.externalNeighborSet X).Finite := cf.subset Set.inter_subset_left
     by_cases aa : ∃ x ∈ X, x ∈ A
     · obtain ⟨x, hxx, hxa⟩ := aa
       by_cases bb : ∃ y ∈ X, y ∈ B
@@ -384,25 +351,14 @@ private lemma resilientlyExpanding_of_biclique (hs : s.Finite) (ha : A ⊆ s) (h
           rcases hz.1.1 with h | h
           · exact ⟨y, hyx, (hadj h hyb).symm⟩
           · exact ⟨x, hxx, hadj hxa h⟩
-        have := Set.ncard_le_ncard sub ffin
+        have := Set.ncard_le_ncard sub (cf.subset Set.inter_subset_left)
         have := Set.ncard_sdiff_add_ncard_of_subset hx cf
         omega
-      have sub : B ⊆ C ∩ G.externalNeighborSet X ∪ W := by
-        intro z hz
-        by_cases e : z ∈ W
-        · exact .inr e
-        exact .inl ⟨⟨.inr hz, e⟩, fun h ↦ bb ⟨z, h, hz⟩, x, hxx, hadj hxa hz⟩
-      have := (Set.ncard_le_ncard sub (ffin.union (hf.subset hw))).trans (Set.ncard_union_le _ _)
-      omega
+      exact aux Set.subset_union_right hsize' (fun z hz h ↦ bb ⟨z, h, hz⟩) hxx fun _ ↦ (hadj hxa ·)
     · obtain ⟨x, hxx⟩ := hne
       have hxb : x ∈ B := (hx hxx).1.resolve_left fun h ↦ aa ⟨_, hxx, h⟩
-      have sub : A ⊆ C ∩ G.externalNeighborSet X ∪ W := by
-        intro z hz
-        by_cases e : z ∈ W
-        · exact .inr e
-        exact .inl ⟨⟨.inl hz, e⟩, fun h ↦ aa ⟨z, h, hz⟩, x, hxx, (hadj hz hxb).symm⟩
-      have := (Set.ncard_le_ncard sub (ffin.union (hf.subset hw))).trans (Set.ncard_union_le _ _)
-      omega
+      exact aux Set.subset_union_left hsize (fun z hz h ↦ aa ⟨z, h, hz⟩) hxx
+        fun z hz ↦ (hadj hz hxb).symm
   refine ⟨C, Set.Subset.refl _, by omega, ?_, C, Set.Subset.refl _,
     Set.nonempty_of_ncard_ne_zero (by omega), ?_, ?_⟩
   · intro X hx hX
