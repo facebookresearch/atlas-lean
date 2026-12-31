@@ -68,8 +68,11 @@ private def boolSign : Bool ≃ ({-1, 1} : Set ℤ) where
 private lemma signReal_boolSign (b : Bool) : signReal (boolSign b) = cubeVal b := by
   cases b <;> simp [boolSign, signReal]
 
--- The mean of a nonnegative function under the product sign law is its average over the signs.
-private lemma integral_eq_sum_div {k : ℕ} (f : (Fin k → ({-1, 1} : Set ℤ)) → ℝ)
+/-- **For a nonnegative function $f$ on the sign vectors $\{-1, 1\}^k$, its expectation under the
+product Rademacher distribution is its average $2^{-k} \sum_\varepsilon f(\varepsilon)$.**
+
+Source: derived here. -/
+theorem integral_eq_sum_div {k : ℕ} (f : (Fin k → ({-1, 1} : Set ℤ)) → ℝ)
     (hf : ∀ ε, 0 ≤ f ε) :
     ∫ ε, f ε ∂rademacherProductDistribution (Fin k) = (∑ ε, f ε) / 2 ^ k := by
   rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hf)
