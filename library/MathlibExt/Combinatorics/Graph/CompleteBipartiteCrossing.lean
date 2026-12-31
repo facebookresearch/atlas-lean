@@ -116,37 +116,19 @@ private lemma rho_inj (a b c a' b' c' : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (hcop
     (h : rho (a, b, c) = rho (a', b', c')) : (a, b, c) = (a', b', c') := by
   simp only [rho, Prod.mk.injEq] at h
   obtain ⟨hx, hy⟩ := h
-  have hcross : (a:Rat) * ((a':Rat)+(b':Rat)) = (a':Rat) * ((a:Rat)+(b:Rat)) := by
-    have hda : (0:Rat) < (a:Rat) + (b:Rat) := by
-      have : (0:Rat) < (a:Rat) := by exact_mod_cast ha
-      have : (0:Rat) < (b:Rat) := by exact_mod_cast hb
-      positivity
-    have hda' : (0:Rat) < (a':Rat) + (b':Rat) := by
-      have : (0:Rat) < (a':Rat) := by exact_mod_cast ha'
-      have : (0:Rat) < (b':Rat) := by exact_mod_cast hb'
-      positivity
-    field_simp at hx
-    linarith [hx]
-  have hab : a * b' = a' * b := by
-    have : (a:Rat) * (b':Rat) = (a':Rat) *
-        (b:Rat) := by ring_nf; ring_nf at hcross; linarith [hcross]
-    exact_mod_cast this
+  have hda : (a : Rat) + b ≠ 0 := by exact_mod_cast (by omega : a + b ≠ 0)
+  have hda' : (a' : Rat) + b' ≠ 0 := by exact_mod_cast (by omega : a' + b' ≠ 0)
+  rw [div_eq_div_iff hda hda'] at hx
+  have hcross : a * (a' + b') = a' * (a + b) := by exact_mod_cast hx
+  have hab : a * b' = a' * b := by linarith
   have hdvd1 : a ∣ a' := hcop.dvd_of_dvd_mul_right ⟨b', hab.symm⟩
   have hdvd2 : a' ∣ a := hcop'.dvd_of_dvd_mul_right ⟨b, hab⟩
   have haa : a = a' := Nat.dvd_antisymm hdvd1 hdvd2
   subst haa
   have hbb : b = b' := Nat.eq_of_mul_eq_mul_left (by omega) hab.symm
   subst hbb
-  have hcc : (c:Rat) = (c':Rat) := by
-    have hda : (0:Rat) < (a:Rat) + (b:Rat) := by
-      have : (0:Rat) < (a:Rat) := by exact_mod_cast ha
-      have : (0:Rat) < (b:Rat) := by exact_mod_cast hb
-      positivity
-    have hh : (c:Rat) / ((a:Rat)+(b:Rat)) = (c':Rat) / ((a:Rat)+(b:Rat)) := hy
-    field_simp at hh
-    exact hh
-  have : c = c' := by exact_mod_cast hcc
-  subst this; rfl
+  have hcc : c = c' := by exact_mod_cast (div_left_inj₀ hda).mp hy
+  rw [hcc]
 
 private lemma mem_box {n : ℕ} {p : (ℕ × ℕ) × (ℕ × ℕ)} (hp : p ∈ box n) :
     p.1.1 < n ∧ p.1.2 < n ∧ p.2.1 < n ∧ p.2.2 < n ∧ p.1.1 < p.2.1 ∧ p.2.2 < p.1.2 := by
@@ -296,35 +278,17 @@ private lemma mem_image_key {n a b c : ℕ} :
       (a, b) ∈ dirs n ∧ c ∈ (strt a b n).image (cm a b) := by
   constructor
   · intro h
-    rw [Finset.mem_image] at h
-    obtain ⟨p, hp, hkey⟩ := h
-    obtain ⟨⟨i, j⟩, ⟨i', j'⟩⟩ := p
+    obtain ⟨⟨⟨i, j⟩, i', j'⟩, hp, hkey⟩ := Finset.mem_image.mp h
     have hb := mem_box hp
     dsimp only at hb
     have hv := key_valid i j i' j' hb.2.2.2.2.1 hb.2.2.2.2.2
-    have ha' : a = (key ((i, j), (i', j'))).1 := by rw [hkey]
-    have hb' : b = (key ((i, j), (i', j'))).2.1 := by rw [hkey]
-    have hc' : c = (key ((i, j), (i', j'))).2.2 := by rw [hkey]
-    have haval : (key ((i, j), (i', j'))).1 = (i' - i) / Nat.gcd (i' - i) (j - j') := rfl
-    have hbval : (key ((i, j), (i', j'))).2.1 = (j - j') / Nat.gcd (i' - i) (j - j') := rfl
-    have haux : (i' - i) / Nat.gcd (i' - i) (j - j') ≤ i' - i := Nat.div_le_self _ _
-    have hbux : (j - j') / Nat.gcd (i' - i) (j - j') ≤ j - j' := Nat.div_le_self _ _
-    have han : a ≤ i' - i := by rw [ha', haval]; exact haux
-    have hbn : b ≤ j - j' := by rw [hb', hbval]; exact hbux
-    refine ⟨?_, ?_⟩
-    · simp only [dirs, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
-      refine ⟨⟨by omega, by omega⟩, ?_, ?_, ?_⟩
-      · rw [ha']; exact hv.1
-      · rw [hb']; exact hv.2.1
-      · rw [ha', hb']; exact hv.2.2
-    · rw [Finset.mem_image]
-      refine ⟨(i, j), ?_, ?_⟩
-      · rw [mem_strt]; exact ⟨by omega, by omega, by omega⟩
-      · have hcval : (key ((i, j), (i', j'))).2.2
-            = (j - j') / Nat.gcd (i' - i) (j - j') * i + (i' - i) / Nat.gcd (i' - i) (j - j') * j :=
-          rfl
-        simp only [cm]
-        rw [ha', hb', hc', haval, hbval, hcval]
+    simp only [key, Prod.mk.injEq] at hkey hv
+    obtain ⟨rfl, rfl, rfl⟩ := hkey
+    have ha := Nat.div_le_self (i' - i) (Nat.gcd (i' - i) (j - j'))
+    have hb' := Nat.div_le_self (j - j') (Nat.gcd (i' - i) (j - j'))
+    refine ⟨?_, Finset.mem_image.mpr ⟨(i, j), mem_strt.mpr (by omega), rfl⟩⟩
+    simp only [dirs, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+    exact ⟨⟨by omega, by omega⟩, hv⟩
   · rintro ⟨hab, hc⟩
     simp only [dirs, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hab
     obtain ⟨⟨han, hbn⟩, ha1, hb1, hcop⟩ := hab
@@ -346,39 +310,10 @@ private lemma mem_image_key {n a b c : ℕ} :
 private lemma image_key_card (n : ℕ) :
     (Finset.image key (box n)).card
       = ∑ ab ∈ dirs n, ((strt ab.1 ab.2 n).image (cm ab.1 ab.2)).card := by
-  have hbu : Finset.image key (box n)
-      = (dirs n).biUnion (fun ab =>
-          ((strt ab.1 ab.2 n).image (cm ab.1 ab.2)).image (fun c => (ab.1, ab.2, c))) := by
-    ext t
-    obtain ⟨a, b, c⟩ := t
-    rw [Finset.mem_biUnion, mem_image_key]
-    constructor
-    · rintro ⟨hab, hc⟩
-      exact ⟨(a, b), hab, by rw [Finset.mem_image]; exact ⟨c, hc, rfl⟩⟩
-    · rintro ⟨⟨a0, b0⟩, hab, ht⟩
-      rw [Finset.mem_image] at ht
-      obtain ⟨c', hc', heq⟩ := ht
-      simp only [Prod.mk.injEq] at heq
-      obtain ⟨rfl, rfl, rfl⟩ := heq
-      exact ⟨hab, hc'⟩
-  have hdisj : ∀ x ∈ dirs n, ∀ y ∈ dirs n, x ≠ y →
-      Disjoint (((strt x.1 x.2 n).image (cm x.1 x.2)).image (fun c => (x.1, x.2, c)))
-        (((strt y.1 y.2 n).image (cm y.1 y.2)).image (fun c => (y.1, y.2, c))) := by
-    rintro ⟨a1, b1⟩ _ ⟨a2, b2⟩ _ hne
-    apply Finset.disjoint_left.mpr
-    intro t ht1 ht2
-    rw [Finset.mem_image] at ht1 ht2
-    obtain ⟨c1, _, he1⟩ := ht1
-    obtain ⟨c2, _, he2⟩ := ht2
-    rw [← he1] at he2
-    simp only [Prod.mk.injEq] at he2
-    exact hne (by simp [he2.1, he2.2.1])
-  rw [hbu, Finset.card_biUnion hdisj]
-  apply Finset.sum_congr rfl
-  intro ab _
-  rw [Finset.card_image_of_injOn]
-  intro x _ y _ hxy
-  simpa using hxy
+  rw [← Finset.card_sigma]
+  exact Finset.card_nbij' (fun t => ⟨(t.1, t.2.1), t.2.2⟩) (fun s => (s.1.1, s.1.2, s.2))
+    (fun _ ht => Finset.mem_sigma.mpr (mem_image_key.mp ht))
+    (fun _ hs => mem_image_key.mpr (Finset.mem_sigma.mp hs)) (fun _ _ => rfl) (fun _ _ => rfl)
 
 /-- A sum of `f a b` over the directions `(a, b) ∈ dirs n` equals the nested sum over
 `1 ≤ a < n` and over `1 ≤ b < n` with `b` coprime to `a`. -/
