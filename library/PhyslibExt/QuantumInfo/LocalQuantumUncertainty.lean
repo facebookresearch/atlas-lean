@@ -47,16 +47,7 @@ private lemma pH (i : Fin 3) : (σ i).IsHermitian := by
 private def sign (u : U) := u.val * Qubit.Z.val * u.valᴴ
 private lemma sign_H (u : U) : (sign u).IsHermitian := isHermitian_mul_mul_conjTranspose _ (pH 2)
 private lemma sign_sq (u : U) : sign u * sign u = 1 := by
-  have eq : Qubit.Z.val * Qubit.Z.val = 1 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      norm_num [Qubit.Z, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
-  have l : u.valᴴ * u.val = 1 := mem_unitaryGroup_iff'.mp u.2
-  have r : u.val * u.valᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  calc _ = u.val * Qubit.Z.val * (u.valᴴ * u.val) * Qubit.Z.val * u.valᴴ := by
-           simp only [sign, Matrix.mul_assoc]
-       _ = u.val * (Qubit.Z.val * Qubit.Z.val) * u.valᴴ := by
-           rw [l, Matrix.mul_one, Matrix.mul_assoc u.val]
-       _ = _ := by rw [eq, Matrix.mul_one, r]
+  nth_rw 1 [← (sign_H u).eq]; exact mem_unitaryGroup_iff'.mp (u * Qubit.Z * star u).2
 private lemma sign_tr (u : U) : (sign u).trace = 0 := by
   have l : u.valᴴ * u.val = 1 := mem_unitaryGroup_iff'.mp u.2
   rw [sign, trace_mul_cycle, l, Matrix.one_mul]; norm_num [Qubit.Z, Matrix.trace, Fin.sum_univ_two]
@@ -187,18 +178,12 @@ private lemma spin_sum (n : V) : spin n = ∑ j, n j • σ j := by
     Matrix.smul_apply, Complex.real_smul] <;> ring
 private lemma from_basis (u : U) : ∃ n : V, n ⬝ᵥ n = 1 ∧ sign u = spin n := by
   let A := sign u; let n : V := ![(A 0 1).re, -(A 0 1).im, (A 0 0).re]
-  have eq (i j) := congrFun₂ (sign_H u).eq i j
-  have real (i) : (A i i).im = 0 := by
-    have a := congrArg Complex.im (eq i i); dsimp [A]; simp [conjTranspose_apply] at a; linarith
-  have off := eq 0 1; change (starRingEnd ℂ) (A 1 0) = A 0 1 at off
-  have tr : A 0 0 + A 1 1 = 0 := by
-    simpa only [Matrix.trace, Fin.sum_univ_two, diag_apply] using sign_tr u
-  have tr' := congrArg Complex.re tr
-  have re := congrArg Complex.re off; have im := congrArg Complex.im off
-  simp only [Complex.conj_re, Complex.conj_im, Complex.add_re, Complex.zero_re] at re im tr'
+  have im : (A 0 0).im = 0 := HermitianMat.complex_im_eq_zero ⟨A, sign_H u⟩ 0
+  have off : A 1 0 = star (A 0 1) := ((sign_H u).apply 1 0).symm
+  have tr := eq_neg_of_add_eq_zero_right ((trace_fin_two A).symm.trans (sign_tr u))
   have e : A = spin n := by
     ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-      simp [spin, n, Complex.mul_re, Complex.mul_im, real] <;> linarith
+      simp [spin, n, im, off, tr]
   refine ⟨n, ?_, e⟩; have sq : A * A = 1 := sign_sq u
   rw [e, spin_sq] at sq; have z := congrArg Complex.re (congrFun₂ sq 0 0)
   simpa [Complex.real_smul] using z

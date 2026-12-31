@@ -101,17 +101,9 @@ private def vc (A : H) : E :=
   toLp 2 ![(A.mat 0 1).re, (A.mat 0 1).im, ((A.mat 0 0).re - (A.mat 1 1).re) / 2]
 
 private lemma invpack (A : H) : hpack (sc A) (vc A) = A := by
-  have hs (i j : Q) : star (A.mat j i) = A.mat i j := congrFun₂ A.H.eq i j
-  have hi (i : Q) : (A.mat i i).im = 0 := by
-    have h := congrArg Complex.im (hs i i)
-    change -(A.mat i i).im = (A.mat i i).im at h; linarith
-  have hre := congrArg Complex.re (hs 0 1); have him := congrArg Complex.im (hs 0 1)
-  change (A.mat 1 0).re = (A.mat 0 1).re at hre
-  change -(A.mat 1 0).im = (A.mat 0 1).im at him
-  change (A 1 0).re = (A 0 1).re at hre; change -(A 1 0).im = (A 0 1).im at him
-  ext1; ext i j
-  fin_cases i <;> fin_cases j <;> apply Complex.ext <;> norm_num [hpack, pack, sc, vc] <;>
-    linarith [hi 0, hi 1]
+  have h : A 1 0 = star (A 0 1) := (A.H.apply 1 0).symm
+  ext1; ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    simp [hpack, pack, sc, vc, h] <;> ring
 
 private lemma inn (v w : E) : inner ℝ v w = v 0 * w 0 + v 1 * w 1 + v 2 * w 2 := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three, mul_comm]

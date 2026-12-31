@@ -233,15 +233,11 @@ private lemma pencil_pos (t : ℝ) (v : V) : (pencil t v).PosSemidef ↔ 0 ≤ t
       have h0 : 0 < H.eigenvalues 0 := by linarith
       linarith [mul_neg_of_pos_of_neg h0 hn]
 private lemma expand (E : O) (hE : E.IsHermitian) : ∃ t v, E = pencil t v := by
-  let v : V := ![(E 0 1).re, -(E 0 1).im, ((E 0 0).re - (E 1 1).re) / 2]
-  refine ⟨((E 0 0).re + (E 1 1).re) / 2, v, ?_⟩
-  have e (i j) := congrFun₂ hE.eq i j
-  have im (i) : (E i i).im = 0 := by
-    have h := congrArg Complex.im (e i i); simp [conjTranspose_apply] at h; linarith
-  have off := e 0 1; simp only [conjTranspose_apply] at off
-  have re := congrArg Complex.re off; have oi := congrArg Complex.im off
-  simp at re oi; ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [pencil, v, Complex.mul_re, Complex.mul_im, im] <;> linarith
+  refine ⟨((E 0 0).re + (E 1 1).re) / 2,
+    ![(E 0 1).re, -(E 0 1).im, ((E 0 0).re - (E 1 1).re) / 2], ?_⟩
+  have im (i) : (E i i).im = 0 := HermitianMat.complex_im_eq_zero ⟨E, hE⟩ i
+  ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    simp [pencil, im, ← hE.apply 1 0] <;> ring
 private lemma pencil_sum (t : ℝ) (v : V) : pencil t v = t • (1 : O) +
     v 0 • pauli 0 + v 1 • pauli 1 + v 2 • pauli 2 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [pencil, pauli, Qubit.X, Qubit.Y, Qubit.Z,

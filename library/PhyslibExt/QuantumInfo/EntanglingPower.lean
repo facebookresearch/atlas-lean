@@ -154,16 +154,10 @@ private lemma spin_sq (v : V) : spin v * spin v = (‖v‖ ^ 2 : ℝ) • (1 : O
 /-- Pauli coefficients of a traceless Hermitian matrix. -/
 private def xyz (A : O) : V := WithLp.toLp 2 ![(A 0 1).re, -(A 0 1).im, (A 0 0).re]
 private lemma spin_xyz (A : O) (hA : A.IsHermitian) (ht : A.trace = 0) : spin (xyz A) = A := by
-  have re i := hA.coe_re_apply_self i
-  have off := congrFun₂ hA.eq 0 1; change (starRingEnd ℂ) (A 1 0) = A 0 1 at off
-  have tr : A 0 0 + A 1 1 = 0 := by simpa only [Matrix.trace, Fin.sum_univ_two, diag_apply] using ht
-  have diag (i : Qubit) : (A i i).im = 0 := by
-    have e := congrArg Complex.im (re i); simpa using e.symm
-  have re' := congrArg Complex.re off; have im' := congrArg Complex.im off
-  have tr' := congrArg Complex.re tr
-  simp only [Complex.conj_re, Complex.conj_im, Complex.add_re, Complex.zero_re] at re' im' tr'
+  have im : (A 0 0).im = 0 := HermitianMat.complex_im_eq_zero ⟨A, hA⟩ 0
+  have tr := eq_neg_of_add_eq_zero_right ((trace_fin_two A).symm.trans ht)
   ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [xyz, spin, Complex.mul_re, Complex.mul_im, diag] <;> linarith
+    simp [xyz, spin, im, tr, ← hA.apply 1 0]
 private lemma spin_inj : Function.Injective spin := by
   intro a b h
   have xy (v : V) : xyz (spin v) = v := by
@@ -456,18 +450,10 @@ private lemma output (c : Fin 3 → ℝ) (r s : BlochSphere) (i : Fin 3) :
 
 private lemma purity_coords (ρ : MState Qubit) :
     (ρ.m * ρ.m).trace.re = (1 + ∑ i, ((ρ.m * σ i).trace.re) ^ 2) / 2 := by
-  have d (i : Qubit) := ρ.Hermitian.coe_re_apply_self i
-  have off := congrFun₂ ρ.Hermitian.eq 0 1
-  change (starRingEnd ℂ) (ρ.m 1 0) = ρ.m 0 1 at off
-  have tr : ρ.m 0 0 + ρ.m 1 1 = 1 := by
-    simpa only [Matrix.trace, diag_apply, Fin.sum_univ_two] using ρ.tr'
-  let A := ρ.m; have s (i) : (A i i).im = 0 := by have h := congrArg Complex.im (d i); exact h.symm
-  have eq : (A 1 1).re = 1 - (A 0 0).re := by
-    have h := congrArg Complex.re tr; change (A 0 0).re + (A 1 1).re = 1 at h; linarith
-  have xy : A 0 1 = star (A 1 0) := off.symm
-  change (A * A).trace.re = _; change _ = (1 + ∑ i, ((A * σ i).trace.re) ^ 2) / 2
-  simp [σ, Qubit.X, Qubit.Y, Qubit.Z, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two,
-    Fin.sum_univ_three, Complex.mul_re, xy, RCLike.star_def, s, eq]; ring
+  have im : (ρ.m 0 0).im = 0 := ρ.M.complex_im_eq_zero 0
+  have tr := eq_sub_of_add_eq' ((trace_fin_two ρ.m).symm.trans ρ.tr')
+  simp [σ, Qubit.X, Qubit.Y, Qubit.Z, trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two,
+    Fin.sum_univ_three, im, tr, ← ρ.Hermitian.apply 1 0]; ring
 
 private lemma integr {f : BlochSphere → ℝ} (h : Continuous f) : Integrable f μ :=
   h.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)

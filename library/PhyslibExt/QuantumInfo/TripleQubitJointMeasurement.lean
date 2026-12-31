@@ -74,13 +74,9 @@ private lemma decode (p : ℝ × V) : (readQ (pauli p), readVec (pauli p)) = p :
   · ext i; fin_cases i <;> simp [readVec]
 
 private lemma encode (A : H) : pauli (readQ A.mat, readVec A.mat) = A.mat := by
-  have h (i j : Qubit) : star (A.mat j i) = A.mat i j := congrFun₂ A.property i j
-  have r (i : Qubit) : (A.mat i i).im = 0 := by
-    have e := congrArg Complex.im (h i i)
-    change -(A.mat i i).im = (A.mat i i).im at e; linarith
-  have hr := congrArg Complex.re (h 0 1); have hi := congrArg Complex.im (h 0 1)
-  simp at hr hi; rw [entry]; ext i j
-  fin_cases i <;> fin_cases j <;> apply Complex.ext <;> simp [readQ, readVec] <;> linarith
+  have h : A 1 0 = star (A 0 1) := (A.H.apply 1 0).symm
+  rw [entry]; ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    simp [readQ, readVec, h] <;> ring
 
 private lemma pinj : Function.Injective pauli := fun p q e ↦
   (decode p).symm.trans ((congrArg (fun m ↦ (readQ m, readVec m)) e).trans (decode q))
