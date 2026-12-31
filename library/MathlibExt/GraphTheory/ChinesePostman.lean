@@ -30,48 +30,6 @@ namespace MathlibExt.Combinatorics.Optimization.TJoin
 open SimpleGraph Finset EdgeIndexedMultigraph
 open scoped NNReal
 
--- Degree as a count of incident edge identities, stated with endpoint membership.
-private theorem degree_eq_card_filter_mem {V E : Type*} [DecidableEq V] [Fintype E]
-    (M : EdgeIndexedMultigraph V E) (v : V) :
-    M.degree v = (Finset.univ.filter (fun e => v ∈ M.ends e)).card := by
-  classical
-  rw [← M.filter_inc_card v]
-  exact congrArg Finset.card (Finset.filter_congr fun e _ => Iff.rfl)
-
--- Occurrences satisfying a predicate are counted by the filtered multiset.
-private theorem filter_card_eq_coe_filter_card {E : Type*} [DecidableEq E]
-    (J : Multiset E) (p : E → Prop) [DecidablePred p] :
-    (J.filter p).card = (Finset.univ.filter fun e' : ↥J => p (e' : E)).card := by
-  conv_lhs => rw [← Multiset.map_univ_coe J]
-  rw [Multiset.filter_map, Multiset.card_map]
-  rfl
-
--- Along a walk, edge incidences plus endpoint marks count each visit of a vertex twice.
-private theorem walk_countP_edges_add_endpoints {W : Type*} [DecidableEq W]
-    {H : SimpleGraph W} {u v : W} (p : H.Walk u v) (z : W) :
-    p.edges.countP (z ∈ ·) + (if z = u then 1 else 0) + (if z = v then 1 else 0) =
-      2 * p.support.countP (· = z) := by
-  induction p with
-  | @nil t =>
-      by_cases hzt : z = t
-      · subst z
-        simp
-      · simp [hzt, Ne.symm hzt]
-  | @cons u w v h p ih =>
-      simp only [SimpleGraph.Walk.edges_cons, List.countP_cons,
-        SimpleGraph.Walk.support_cons]
-      have huw : u ≠ w := H.ne_of_adj h
-      by_cases hzu : z = u
-      · subst z
-        simp [huw, Sym2.mem_iff] at ih ⊢
-        omega
-      · by_cases hzw : z = w
-        · subst z
-          simp [hzu, Ne.symm hzu, Sym2.mem_iff] at ih ⊢
-          omega
-        · simp [hzu, Ne.symm hzu, hzw, Sym2.mem_iff] at ih ⊢
-          omega
-
 variable {V E : Type*} [DecidableEq V] [DecidableEq E] (M : EdgeIndexedMultigraph V E)
 
 -- The number of incident occurrences in an edge multiset, including repetitions.
@@ -80,22 +38,24 @@ private noncomputable abbrev inc (J : Multiset E) (v : V) : ℕ :=
 
 private theorem occurrence_degree (J : Multiset E) (v : V) :
     (multisetGraph M J).degree v = inc M J v := by
+  conv_rhs => rw [inc, ← Multiset.map_univ_coe J, Multiset.filter_map, Multiset.card_map]
   classical
-  change (multisetGraph M J).degree v = (J.filter (fun e ↦ v ∈ M.ends e)).card
-  rw [degree_eq_card_filter_mem, filter_card_eq_coe_filter_card]
-  rfl
+  rw [← filter_inc_card, card_def, filter_val]
+  congr 2
 
 private abbrev bit (p : Prop) [Decidable p] : ℕ := if p then 1 else 0
 
 omit [DecidableEq E] in
 private theorem walk_parity {a b : V} (p : M.IndexedWalk a b) (v : V) :
     inc M (p.edges : Multiset E) v % 2 = (bit (v = a) + bit (v = b)) % 2 := by
-  have h := walk_countP_edges_add_endpoints p.toWalk v
-  rw [p.edges_toWalk, List.countP_map] at h
-  rw [inc, ← Multiset.countP_eq_card_filter, Multiset.coe_countP]
-  change (p.edges.countP ((fun x : Sym2 V ↦ decide (v ∈ x)) ∘ M.ends)) % 2 = _
-  dsimp only [bit]
-  omega
+  induction p with
+  | nil => simp [inc, bit]; omega
+  | @cons a b c e he p ih =>
+    have hab : a ≠ b := (M.underlying_adj.mpr ⟨e, he⟩).ne
+    rw [IndexedWalk.edges_cons, ← Multiset.cons_coe, inc, Multiset.filter_cons, Multiset.card_add,
+      Nat.add_mod, ih, he]
+    simp only [Sym2.mem_iff, bit]
+    split_ifs <;> simp_all
 
 omit [DecidableEq V] [DecidableEq E] in
 private theorem forget_walk {F : Type*} {N : EdgeIndexedMultigraph V F} (g : F → E)
@@ -364,28 +324,20 @@ private theorem choose_join [Finite E] (w : E → ℝ≥0) {T : Finset V}
   refine ⟨B, (mem_filter.mp hB).2, fun K hK ↦ ?_⟩
   exact (hmin (oddPart K) (by simpa [U] using oddPart_join M hK)).trans (cost_mono w (oddPart_le K))
 
-omit [Fintype V] in
-omit [DecidableEq V] in
+/-- Every list of even length is obtained from some list of ordered pairs by writing out the two
+entries of each pair in order. -/
+private theorem exists_pairs {α : Type*} : ∀ l : List α, Even l.length →
+    ∃ P : List (α × α), (P.flatMap fun p ↦ [p.1, p.2]) = l
+  | [], _ => ⟨[], rfl⟩
+  | [_], h => by simp at h
+  | a :: b :: l, h => by
+    obtain ⟨P, rfl⟩ := exists_pairs l (by simpa [Nat.even_add] using h)
+    exact ⟨(a, b) :: P, rfl⟩
+
+omit [Fintype V] [DecidableEq V] in
 private theorem any_pairing (T : Finset V) (he : Even T.card) : ∃ P, IsTerminalPairing T P := by
-  classical
-  by_cases ht : T = ∅
-  · exact ⟨[], by simp [ht, IsTerminalPairing]⟩
-  obtain ⟨a, ha⟩ := nonempty_iff_ne_empty.mpr ht
-  have hp := card_pos.mpr ⟨a, ha⟩
-  have hcard := card_erase_of_mem ha
-  rw [Nat.even_iff] at he
-  obtain ⟨b, hb⟩ := card_pos.mp (show 0 < (T.erase a).card by omega)
-  have hcard' := card_erase_of_mem hb
-  obtain ⟨P, hP⟩ := any_pairing ((T.erase a).erase b) (Nat.even_iff.mpr (by omega))
-  refine ⟨(a, b)::P, ?_⟩
-  change a ::ₘ b ::ₘ ends P = T.val
-  rw [show ends P = ((T.erase a).erase b).val from hP]
-  have hb' : b ∈ T.val.erase a := hb
-  exact (congrArg (Multiset.cons a) (Multiset.cons_erase hb')).trans (Multiset.cons_erase ha)
-termination_by T.card
-decreasing_by
-  classical
-  exact (card_le_card (erase_subset ..)).trans_lt (card_erase_lt_of_mem ha)
+  obtain ⟨P, hP⟩ := exists_pairs T.toList (by simpa using he)
+  exact ⟨P, by rw [IsTerminalPairing, hP, coe_toList]⟩
 
 /-- **Shortest-path distance with nonnegative edge lengths.**
 In a loopless multigraph with nonnegative lengths on its labelled edges, the distance from $a$ to
@@ -413,91 +365,63 @@ theorem exists_shortest_terminal_path [Finite E] (hc : M.underlying.Connected) (
       ∀ q : M.IndexedWalk a b, q.support.Nodup →
         (Multiset.map w (p.edges : Multiset E)).sum ≤
           (Multiset.map w (q.edges : Multiset E)).sum := by
-  classical
   let := Fintype.ofFinite E
-  let U := (univ : Finset (Finset E)).filter fun F ↦ ∃ p : M.IndexedWalk a b,
-    p.support.Nodup ∧ (p.edges : Multiset E) = F.val
-  have mem (p : M.IndexedWalk a b) (hs : p.support.Nodup) : p.edges.toFinset ∈ U := by
-    refine mem_filter.mpr ⟨mem_univ _, p, hs, ?_⟩
-    rw [List.toFinset_val, List.dedup_eq_self.mpr (simple_edges M hs)]
+  let S := {c | ∃ p : M.IndexedWalk a b, p.support.Nodup ∧ cost w (p.edges : Multiset E) = c}
+  have hfin : S.Finite := (Set.finite_range fun F : Finset E ↦ cost w F.val).subset <| by
+    rintro _ ⟨p, hp, rfl⟩
+    exact ⟨⟨p.edges, Multiset.coe_nodup.mpr (simple_edges M hp)⟩, rfl⟩
   obtain ⟨q, hq⟩ := hc.exists_isPath a b
   obtain ⟨p, hp⟩ := lift_path M q
-  obtain ⟨F, hF, hm⟩ := U.exists_min_image (fun F ↦ cost w F.val) ⟨_, mem p (hp ▸ hq.support_nodup)⟩
-  obtain ⟨s, hs, he⟩ := (mem_filter.mp hF).2
-  have low (q : M.IndexedWalk a b) (hq : q.support.Nodup) :
-      cost w (s.edges : Multiset E) ≤ cost w (q.edges : Multiset E) := by
-    rw [he]
-    simpa [List.toFinset_val, List.dedup_eq_self.mpr (simple_edges M hq)] using hm _ (mem q hq)
-  refine ⟨s, hs, ?_, low⟩
-  exact (IsLeast.csInf_eq (s := {c | ∃ q : M.IndexedWalk a b, q.support.Nodup ∧
-    cost w (q.edges : Multiset E) = c})
-    ⟨⟨s, hs, rfl⟩, fun _ ⟨q, hq, heq⟩ ↦ heq ▸ low q hq⟩).symm
+  have hne : S.Nonempty := ⟨_, p, hp ▸ hq.support_nodup, rfl⟩
+  obtain ⟨s, hs, he⟩ := hne.csInf_mem hfin
+  exact ⟨s, hs, he, fun q hq ↦ he.trans_le (csInf_le (OrderBot.bddBelow _) ⟨q, hq, rfl⟩)⟩
 
 private noncomputable abbrev metricCost (w : E → ℝ≥0) (P : List (V × V)) :=
   (P.map fun q ↦ terminalDist M w q.1 q.2).sum
 
-omit [DecidableEq V] [Fintype V] in
-omit [DecidableEq E] [Fintype E] in
-private theorem shortest_family [Finite E] (hc : M.underlying.Connected) (w : E → ℝ≥0)
-    (P : List (V × V)) :
-    ∃ L : List (TerminalPath M), pairs M L = P ∧ cost w (used M L) = metricCost M w P := by
-  classical
-  let := Fintype.ofFinite E
-  induction P with
-  | nil => exact ⟨[], rfl, rfl⟩
-  | cons q P ih =>
-    obtain ⟨L, hL, hw⟩ := ih
-    obtain ⟨p, hs, hd, _⟩ := exists_shortest_terminal_path M hc w q.1 q.2
-    refine ⟨⟨q.1, q.2, p, hs⟩::L, congrArg (q :: ·) hL, ?_⟩
-    change cost w ((p.edges : Multiset E) + used M L) = _ + metricCost M w P
-    simpa only [cost, Multiset.map_add, Multiset.sum_add] using congrArg₂ (· + ·) hd hw
-
-omit [DecidableEq V] [Fintype V] in
-omit [DecidableEq E] [Fintype E] in
-private theorem metric_le (w : E → ℝ≥0)
-    (L : List (TerminalPath M)) :
-    metricCost M w (pairs M L) ≤ cost w (used M L) := by
-  classical
-  induction L with
-  | nil => exact le_rfl
-  | cons p L ih =>
-    have low : terminalDist M w p.src p.dst ≤ cost w (p.walk.edges : Multiset E) :=
-      csInf_le (OrderBot.bddBelow _) ⟨p.walk, p.simple, rfl⟩
-    change terminalDist M w p.src p.dst + metricCost M w (pairs M L) ≤
-      cost w ((p.walk.edges : Multiset E) + used M L)
-    exact (add_le_add low ih).trans_eq (by simp [cost])
-
-omit [DecidableEq V] [DecidableEq E] [Fintype E] in
-private theorem lengths (L : List (TerminalPath M)) {T : Finset V}
-    (h : IsTerminalPairing T (pairs M L)) :
-    2 * L.length = T.card ∧ (used M L).card ≤ L.length * (Fintype.card V - 1) := by
-  have eq (P : List (V × V)) : (ends P).card = 2 * P.length := by
-    induction P with
-    | nil => rfl
-    | cons q P ih =>
-      change (q.1 ::ₘ q.2 ::ₘ ends P).card = _
-      simp only [Multiset.card_cons, List.length_cons, ih]; omega
-  refine ⟨by simpa [pairs, show ends (pairs M L) = T.val from h] using (eq (pairs M L)).symm, ?_⟩
-  clear h
-  induction L with
-  | nil => simp [used]
-  | cons p L ih =>
-    have bound := p.simple.length_le_card
-    have hl := p.walk.toWalk.length_support
-    rw [p.walk.support_toWalk, p.walk.length_toWalk] at hl
-    change ((p.walk.edges : Multiset E) + used M L).card ≤ _
-    rw [Multiset.card_add, List.length_cons, Nat.succ_mul, Multiset.coe_card]; omega
+omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] in
+/-- For nonnegative edge weights on a loopless multigraph, the total weight of all edge occurrences
+in a list of vertex-simple paths, with multiplicity, is the sum of the weights of the paths. -/
+private theorem cost_used (w : E → ℝ≥0) (L : List (TerminalPath M)) :
+    cost w (used M L) = (L.map fun p ↦ cost w (p.walk.edges : Multiset E)).sum := by
+  simp [cost, used, List.flatMap_def, List.map_flatten, List.sum_flatten, Function.comp_def]
 
 omit [DecidableEq V] [DecidableEq E] [Fintype V] [Fintype E] in
 private theorem routed_cost_eq (w : E → ℝ≥0) (L : List (TerminalPath M))
     (h : ∀ p ∈ L, cost w (p.walk.edges : Multiset E) = terminalDist M w p.src p.dst) :
     cost w (used M L) = metricCost M w (pairs M L) := by
-  induction L with
-  | nil => rfl
-  | cons p L ih =>
-    change cost w ((p.walk.edges : Multiset E) + used M L) = _ + metricCost M w (pairs M L)
-    simpa only [cost, Multiset.map_add, Multiset.sum_add] using congrArg₂ (· + ·)
-      (h p List.mem_cons_self) (ih (fun q hq ↦ h q (List.mem_cons_of_mem _ hq)))
+  rw [cost_used, metricCost, List.map_map]
+  exact congrArg List.sum (List.map_congr_left h)
+
+omit [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E] in
+private theorem shortest_family [Finite E] (hc : M.underlying.Connected) (w : E → ℝ≥0)
+    (P : List (V × V)) :
+    ∃ L : List (TerminalPath M), pairs M L = P ∧ cost w (used M L) = metricCost M w P := by
+  choose p hs hd _ using exists_shortest_terminal_path M hc w
+  let L := P.map fun q ↦ (⟨q.1, q.2, p q.1 q.2, hs q.1 q.2⟩ : TerminalPath M)
+  have hL : pairs M L = P := by simp [L, pairs, Function.comp_def]
+  refine ⟨L, hL, hL ▸ routed_cost_eq M w L fun r hr ↦ ?_⟩
+  obtain ⟨q, _, rfl⟩ := List.mem_map.mp hr
+  exact hd q.1 q.2
+
+omit [DecidableEq V] [Fintype V] [DecidableEq E] [Fintype E] in
+private theorem metric_le (w : E → ℝ≥0) (L : List (TerminalPath M)) :
+    metricCost M w (pairs M L) ≤ cost w (used M L) := by
+  rw [cost_used, metricCost, List.map_map]
+  exact List.sum_le_sum fun p _ ↦ csInf_le (OrderBot.bddBelow _) ⟨p.walk, p.simple, rfl⟩
+
+omit [DecidableEq V] [DecidableEq E] [Fintype E] in
+private theorem lengths (L : List (TerminalPath M)) {T : Finset V}
+    (h : IsTerminalPairing T (pairs M L)) :
+    2 * L.length = T.card ∧ (used M L).card ≤ L.length * (Fintype.card V - 1) := by
+  have hT := congrArg Multiset.card (show ends (pairs M L) = T.val from h)
+  refine ⟨by simpa [pairs, List.length_flatMap, Function.comp_def, mul_comm] using hT, ?_⟩
+  have bound (p : TerminalPath M) : p.walk.edges.length ≤ Fintype.card V - 1 := by
+    have hs := p.simple.length_le_card
+    rw [← p.walk.support_toWalk, p.walk.toWalk.length_support, p.walk.length_toWalk] at hs
+    omega
+  simpa [used, List.length_flatMap] using List.sum_le_length_nsmul
+    (L.map fun p ↦ p.walk.edges.length) _ (by simpa using fun p _ ↦ bound p)
 
 /-- **Symmetric difference of a list of paths.**
 Given any list of vertex-simple paths in a loopless multigraph with finitely many labelled edges,
