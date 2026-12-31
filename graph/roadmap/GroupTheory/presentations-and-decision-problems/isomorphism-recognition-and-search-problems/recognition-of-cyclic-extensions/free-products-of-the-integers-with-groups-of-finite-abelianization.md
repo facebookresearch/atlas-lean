@@ -19,17 +19,12 @@ If a group $K$ has finite abelianization, then $K \ast \mathbb Z$ has exactly on
 
 ## Proof depends on
 
-- [The first Betti number detects infinite cyclic quotients and their uniqueness](first-betti-number-detects-infinite-cyclic-quotients.md): uniqueness of the normal subgroup with quotient $\mathbb Z$.
+- [Homomorphisms to abelian groups factor through the abelianization](homomorphisms-to-abelian-groups-factor-through-the-abelianization.md): every homomorphism $K \to \mathbb Z$ is trivial, which gives uniqueness of the normal subgroup with quotient $\mathbb Z$, also when $K$ is not finitely generated.
 - [A free product with the integers is a semidirect product](free-product-with-the-integers-is-a-semidirect-product.md): that subgroup is a free product of copies of $K$.
-- [Nielsen–Schreier theorem](../../../free-groups/free-groups-and-actions-on-trees/nielsen-schreier-theorem.md): the free case.
 - [Injectivity of the canonical factor map](../../products-extensions-and-words-in-presented-group/monoid-factors-embed-in-an-indexed-free-product/factor-injection.md): each copy of $K$ embeds in the free product of the copies.
-- [The free product of two nontrivial groups has trivial center](../../finite-generation-and-presentation/generators-and-relations/free-products-and-amalgams/center-of-a-binary-free-product.md): the free product of the copies is not abelian when $K \neq 1$.
-- [Finite-order elements in a free product of two nontrivial groups](../../finite-generation-and-presentation/generators-and-relations/free-products-and-amalgams/finite-order-elements-of-a-binary-free-product.md): nor is it finite.
-- [Homomorphisms to abelian groups factor through the abelianization](homomorphisms-to-abelian-groups-factor-through-the-abelianization.md): uniqueness of the base group when $K$ is not finitely generated.
-
-## Expansion
-
-This node is still to be broken down. A good expansion adds pages for the abelianization of a free product as the direct sum of the abelianizations of its factors, for the fact that a free product of infinitely many copies of a nontrivial group is not finitely generated, for the fact that a free group with finite abelianization is trivial, for the regrouping of the free product of the copies of $K$ as a free product of two nontrivial groups, and for an element of infinite order in such a free product (proof of Corollary 5.2, p. 10); and links them here.
+- [The free product of two nontrivial groups has trivial center](../../finite-generation-and-presentation/generators-and-relations/free-products-and-amalgams/center-of-a-binary-free-product.md): $K \ast K$, a quotient of the free product of the copies, is not abelian when $K \neq 1$.
+- [Nielsen–Schreier theorem](../../../free-groups/free-groups-and-actions-on-trees/nielsen-schreier-theorem.md): the free case.
+- [Universal property of free groups](../../../free-groups/reduced-words-and-normal-forms/universal-property-of-free-groups.md): a nontrivial free group maps onto $\mathbb Z$.
 
 ## Sources
 
