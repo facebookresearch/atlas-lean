@@ -56,7 +56,10 @@ decomposition, uniqueness and stability theorems.
   the Čech and Vietoris–Rips filtrations whose homology gives the persistence modules of data.
 - [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/README.md):
   barcodes of finite filtrations are computed by reducing boundary matrices over the principal
-  ideal domain $k[t]$ to Smith normal form (Carlsson, *Topology and data*, §2.3).
+  ideal domain $k[t]$ to Smith normal form (Carlsson, *Topology and data*, §2.3). Use a graded
+  presentation and keep the degrees when reducing the matrices: ungraded Smith normal form alone
+  loses birth degrees, since the intervals $[0,1)$ and $[1,2)$ both give the ungraded module
+  $k[t]/(t)$.
 - [Single-linkage hierarchical clustering](../../../../ComputerScience/machine-learning/unsupervised-learning/single-linkage-hierarchical-clustering/README.md):
   the zero-dimensional barcode of the Vietoris–Rips filtration records when single-linkage
   clusters merge.

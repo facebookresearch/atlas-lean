@@ -6,6 +6,8 @@ Let $X$ be any topological space and write $X^+=X\cup\{\infty\}$ for its one-poi
 
 The new point represents being outside compact regions. In the real line, for instance, both tails belong to any neighbourhood of infinity once one goes far enough in either direction.
 
+A compactification puts a space inside a compact space as a dense subspace. For a noncompact locally compact Hausdorff space $X$, the space $X^+$ is a compact Hausdorff space of this kind, and the sets $\{\infty\}\cup(X\setminus K)$, with $K$ compact in $X$, form a neighbourhood basis at $\infty$. For $X=\mathbb C$ it suffices to take closed discs centred at zero.
+
 ## Statements
 
 - [Open sets in the one-point compactification (`OnePoint.isOpen_def`)](open-sets-after-adjoining-infinity.md)
@@ -16,3 +18,5 @@ The new point represents being outside compact regions. In the real line, for in
 ## In Mathlib
 
 - [Identifying the compactification of a finite-dimensional Hausdorff real topological vector space with its dimension-matched sphere](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactification/OnePoint/Sphere.lean#L32 "onePointEquivSphereOfFinrankEq")
+- [The inclusion of a noncompact space into its one-point compactification is a dense embedding](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactification/OnePoint/Basic.lean#L451 "OnePoint.isDenseEmbedding_coe")
+- [The complements of closed compact sets, each together with the point at infinity, form a neighbourhood basis there](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactification/OnePoint/Basic.lean#L326 "OnePoint.hasBasis_nhds_infty")
