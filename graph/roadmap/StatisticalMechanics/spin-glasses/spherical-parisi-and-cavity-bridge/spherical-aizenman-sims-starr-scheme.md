@@ -35,10 +35,9 @@ $$\liminf_{N \to \infty} \frac1N \mathbb{E} \log Z_N \ge \frac1M \liminf_{N \to 
 - [Slicing spherical measure into cavity coordinates](spherical-cavity-coordinate-slicing.md)
 - [Lower bound for the spherical cavity partition integral](spherical-cavity-partition-bound.md)
 - [Gaussian density comparison on the cavity shell](spherical-cavity-density-comparison.md)
-
-## Expansion
-
-The remaining analytic prerequisites are integrability of the logarithms in the cavity functional and Gaussian interpolation estimates for the two partition function comparisons.
+- [Regression calibration is exact for a log-linear risk](../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/measurement-error-in-logistic-regression/integral-exp-affine-gaussian-real.md): the exponential moment of a normal variable.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): averages over $\varepsilon$ and $\sigma$ in either order.
+- [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): integrability of the logarithms.
 
 ## Remarks
 
