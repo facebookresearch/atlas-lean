@@ -551,51 +551,6 @@ private theorem alternatingTuple_mk (A : Fin n → Fin n → Fin n → Fin n →
     alternatingTuple A ![i, j, l, m] = A i j l m := by
   simp [alternatingTuple]
 
-private theorem alternatingTuple_swap01
-    {A : Fin n → Fin n → Fin n → Fin n → ℝ}
-    (h1 : ∀ i j l m, A i j l m = -A j i l m) (u : Fin 4 → Fin n) :
-    alternatingTuple A (u ∘ Equiv.swap (0 : Fin 4) 1)
-      = - alternatingTuple A u := by
-  unfold alternatingTuple
-  have e0 : (u ∘ Equiv.swap (0 : Fin 4) (1 : Fin 4)) 0 = u 1 := by simp
-  have e1 : (u ∘ Equiv.swap (0 : Fin 4) (1 : Fin 4)) 1 = u 0 := by simp
-  have e2 : (u ∘ Equiv.swap (0 : Fin 4) (1 : Fin 4)) 2 = u 2 := by
-    rw [Function.comp_apply]; congr 1
-  have e3 : (u ∘ Equiv.swap (0 : Fin 4) (1 : Fin 4)) 3 = u 3 := by
-    rw [Function.comp_apply]; congr 1
-  rw [e0, e1, e2, e3]
-  exact h1 (u 1) (u 0) (u 2) (u 3)
-
-private theorem alternatingTuple_swap12
-    {A : Fin n → Fin n → Fin n → Fin n → ℝ}
-    (h2 : ∀ i j l m, A i j l m = -A i l j m) (u : Fin 4 → Fin n) :
-    alternatingTuple A (u ∘ Equiv.swap (1 : Fin 4) 2)
-      = - alternatingTuple A u := by
-  unfold alternatingTuple
-  have e0 : (u ∘ Equiv.swap (1 : Fin 4) (2 : Fin 4)) 0 = u 0 := by
-    rw [Function.comp_apply]; congr 1
-  have e1 : (u ∘ Equiv.swap (1 : Fin 4) (2 : Fin 4)) 1 = u 2 := by simp
-  have e2 : (u ∘ Equiv.swap (1 : Fin 4) (2 : Fin 4)) 2 = u 1 := by simp
-  have e3 : (u ∘ Equiv.swap (1 : Fin 4) (2 : Fin 4)) 3 = u 3 := by
-    rw [Function.comp_apply]; congr 1
-  rw [e0, e1, e2, e3]
-  exact h2 (u 0) (u 2) (u 1) (u 3)
-
-private theorem alternatingTuple_swap23
-    {A : Fin n → Fin n → Fin n → Fin n → ℝ}
-    (h3 : ∀ i j l m, A i j l m = -A i j m l) (u : Fin 4 → Fin n) :
-    alternatingTuple A (u ∘ Equiv.swap (2 : Fin 4) 3)
-      = - alternatingTuple A u := by
-  unfold alternatingTuple
-  have e0 : (u ∘ Equiv.swap (2 : Fin 4) (3 : Fin 4)) 0 = u 0 := by
-    rw [Function.comp_apply]; congr 1
-  have e1 : (u ∘ Equiv.swap (2 : Fin 4) (3 : Fin 4)) 1 = u 1 := by
-    rw [Function.comp_apply]; congr 1
-  have e2 : (u ∘ Equiv.swap (2 : Fin 4) (3 : Fin 4)) 2 = u 3 := by simp
-  have e3 : (u ∘ Equiv.swap (2 : Fin 4) (3 : Fin 4)) 3 = u 2 := by simp
-  rw [e0, e1, e2, e3]
-  exact h3 (u 0) (u 1) (u 3) (u 2)
-
 /-- If `A` changes sign under exchange of its first two, its middle two, or its last two
 arguments, then permuting the entries of a tuple `u` by `σ` multiplies `alternatingTuple A u`
 by the sign of `σ`. The proof uses that adjacent transpositions generate the permutations of
@@ -613,25 +568,15 @@ private theorem alternatingTuple_perm_of_adjacent
   induction hσ using Submonoid.closure_induction generalizing u with
   | mem τ hτ =>
     obtain ⟨i, rfl⟩ := hτ
-    rw [Equiv.Perm.sign_swap (Fin.castSucc_lt_succ (i := i)).ne]
+    rw [Equiv.Perm.sign_swap (Fin.castSucc_lt_succ (i := i)).ne, Units.val_neg, Units.val_one,
+      Int.cast_neg, Int.cast_one, neg_one_mul]
     fin_cases i
-    · simpa using alternatingTuple_swap01 h1 u
-    · simpa using alternatingTuple_swap12 h2 u
-    · simpa using alternatingTuple_swap23 h3 u
+    exacts [h1 (u 1) (u 0) (u 2) (u 3), h2 (u 0) (u 2) (u 1) (u 3), h3 (u 0) (u 1) (u 3) (u 2)]
   | one => simp
   | mul σ τ _ _ ihσ ihτ =>
     rw [Equiv.Perm.coe_mul, ← Function.comp_assoc, ihτ (u ∘ σ), ihσ u, Equiv.Perm.sign_mul]
     push_cast
     ring
-
-private theorem alternatingTuple_perm
-    {A : Fin n → Fin n → Fin n → Fin n → ℝ}
-    (h1 : ∀ i j l m, A i j l m = -A j i l m)
-    (h2 : ∀ i j l m, A i j l m = -A i l j m)
-    (h3 : ∀ i j l m, A i j l m = -A i j m l)
-    (u : Fin 4 → Fin n) (σ : Equiv.Perm (Fin 4)) :
-    alternatingTuple A (u ∘ σ) = ((σ.sign : ℤ) : ℝ) * alternatingTuple A u :=
-  alternatingTuple_perm_of_adjacent h1 h2 h3 u σ
 
 private theorem alternating_apply_eq_zero_of_not_distinct
     {A : Fin n → Fin n → Fin n → Fin n → ℝ}
@@ -641,36 +586,14 @@ private theorem alternating_apply_eq_zero_of_not_distinct
     {i j l m : Fin n}
     (hcard : ¬ ({i, j, l, m} : Finset (Fin n)).card = 4) :
     A i j l m = 0 := by
-  by_cases h01 : i = j
-  · subst h01
-    have h0 := h1 i i l m
-    linarith
-  · by_cases h02 : i = l
-    · subst h02
-      have ha := h2 i j i m
-      have hb := h1 i i j m
-      linarith
-    · by_cases h03 : i = m
-      · subst h03
-        have ha := h1 i j l i
-        have hb := h3 j i l i
-        have hc := h2 j i i l
-        linarith
-      · by_cases h12 : j = l
-        · subst h12
-          have h0 := h2 i j j m
-          linarith
-        · by_cases h13 : j = m
-          · subst h13
-            have ha := h3 i j l j
-            have hb := h2 i j j l
-            linarith
-          · by_cases h23 : l = m
-            · subst h23
-              have h0 := h3 i j l l
-              linarith
-            · exact absurd
-                (card_four_of_distinct h01 h02 h03 h12 h13 h23) hcard
+  by_contra hA
+  refine hcard (card_four_of_distinct ?_ ?_ ?_ ?_ ?_ ?_) <;> rintro rfl <;> apply hA
+  · linarith [h1 i i l m]
+  · linarith [h2 i j i m, h1 i i j m]
+  · linarith [h1 i j l i, h3 j i l i, h2 j i i l]
+  · linarith [h2 i j j m]
+  · linarith [h3 i j l j, h2 i j j l]
+  · linarith [h3 i j l l]
 
 private theorem indexSign_prod_eq_sign (e : Fin 4 → Fin n) (he : StrictMono e)
     (σ : Equiv.Perm (Fin 4)) :
@@ -863,7 +786,7 @@ private noncomputable def alternatingEquiv (n : ℕ) :
           * alternatingTuple A.1 (({i, j, l, m} : Finset (Fin n)).orderEmbOfFin hcard)
         = A.1 i j l m
       rw [← alternatingTuple_mk A.1 i j l m, hu_eq,
-        alternatingTuple_perm h1 h2 h3]
+        alternatingTuple_perm_of_adjacent h1 h2 h3]
       have hsgn : indexSign i j * indexSign i l * indexSign i m
             * indexSign j l * indexSign j m * indexSign l m
           = ((Equiv.Perm.sign σ : ℤ) : ℝ) := by
