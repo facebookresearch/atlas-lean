@@ -12,11 +12,12 @@ public import Domains.Biology.ComputationalBiology.OrderedScaffoldOrientation
 public import CSLibExt.Computability.Complexity.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
-import MathlibExt.Computability.TuringMachine.Composition
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameDistinct
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
 import CSLibExt.Computability.Complexity.PolyTime.Combinators
-import CSLibExt.Computability.Complexity.PolyTime.Fold
 
 /-!
 # Polynomial time for non-branching orientation constraints
@@ -36,7 +37,8 @@ non-conflicting realization reaches `K`.
 
 namespace WantedExt.Biology.ComputationalBiology.OrderedScaffoldOrientationWanted
 
-open MetaMathlibExt.ComplexityTheory.PolyTime (len_pair len_cons)
+open MetaMathlibExt.ComplexityTheory.PolyTime (len_pair)
+open Cslib.Complexity.PolynomialEncoding.PolyRaw (length_encode_mem_le length_encode_list_le)
 
 /-! ### Maximization on a graph of binary score tables -/
 
@@ -93,6 +95,9 @@ private theorem score_split (F : Rows) (v : ℕ) (s : Bits) :
   | nil => rfl
   | cons r F ih => cases h : touches v r <;> simp_all [score, Nat.add_assoc, Nat.add_left_comm]
 
+private theorem headD_mem {l : List ℕ} {u : ℕ} (hu : u ∈ l) (d : ℕ) : l.headD d ∈ l := by
+  cases l <;> simp_all
+
 private theorem cover (F : Rows) (v : ℕ) (thin : Thin F) {u : ℕ} (hu : u ∈ others F v) :
     u = first F v ∨ u = second F v := by
   let l := others F v
@@ -100,12 +105,10 @@ private theorem cover (F : Rows) (v : ℕ) (thin : Thin F) {u : ℕ} (hu : u ∈
   let b := second F v
   change u = a ∨ u = b
   by_contra! hn
-  have head_mem {l : List ℕ} {u : ℕ} (hu : u ∈ l) (d : ℕ) : l.headD d ∈ l := by
-    cases l <;> simp_all
-  have ha : a ∈ l := head_mem hu v
+  have ha : a ∈ l := headD_mem hu v
   let m := l.filter (fun j => j != a)
   have hu' : u ∈ m := List.mem_filter.mpr ⟨hu, by simpa using hn.1⟩
-  have hb : b ∈ m := head_mem hu' a
+  have hb : b ∈ m := headD_mem hu' a
   have ⟨hbl, hba⟩ := List.mem_filter.mp hb
   have hba' : b ≠ a := by simpa using hba
   have hs : ({a, b, u} : Finset ℕ) ⊆ l.toFinset := by
@@ -170,13 +173,10 @@ private theorem others_symm {F : Rows} {u w : ℕ} (h : w ∈ others F u) : u �
 
 private theorem ends_of_distinct {F : Rows} {v : ℕ} (h : first F v ≠ second F v) :
     first F v ∈ others F v ∧ second F v ∈ others F v := by
-  let l := others F v
   have hne {l : List ℕ} {d : ℕ} (hh : d ≠ l.headD d) : l.headD d ∈ l := by
     cases l <;> simp_all
   have h2 := List.mem_filter.mp (hne h)
-  suffices h1 : ∀ (l : List ℕ) (x : ℕ), x ∈ l → l.headD v ∈ l from ⟨h1 _ _ h2.1, h2.1⟩
-  intro l x hx
-  cases l <;> simp_all
+  exact ⟨headD_mem h2.1 v, h2.1⟩
 
 private theorem new_neighbor {F : Rows} {v u j : ℕ} (h : j ∈ others (elim F v) u) :
     (j ∈ others F u ∧ j ≠ v) ∨
@@ -329,14 +329,6 @@ private theorem elim_size (F : Rows) (w v : ℕ) (hv : v.size ≤ w) (h : ∀ r 
 
 private abbrev width {α : Type} [BitstringEncoding α] (a : α) := (bitEncode a).length
 
-private theorem width_mem {α : Type} [BitstringEncoding α] {a : α} {l : List α} (h : a ∈ l) :
-    width a ≤ width l := by
-  induction l with
-  | nil => simp at h
-  | cons b l ih =>
-    simp only [width, len_cons] at ih ⊢
-    rcases List.mem_cons.mp h with rfl | h <;> grind
-
 private theorem row_bounds (r : Row) : fits (width r) r ∧
     ∀ b, fits b r → width r ≤ 20*(b + 1) := by
   rcases r with ⟨i, j, ⟨a, b⟩, c, d⟩
@@ -359,14 +351,9 @@ private theorem row_bounds (r : Row) : fits (width r) r ∧
     omega
 
 private theorem rows_width (F : Rows) (b : ℕ) (h : ∀ r ∈ F, fits b r) :
-    width F ≤ F.length * (41 * (b + 1)) := by
-  induction F with
-  | nil => simp [width, PolyRaw.encode_nil]
-  | cons r F ih =>
-    have h1 := (row_bounds r).2 b (h r List.mem_cons_self)
-    have h2 := ih (fun u hu => h _ (List.mem_cons_of_mem _ hu))
-    simp only [width, len_cons, List.length_cons, Nat.add_mul, Nat.one_mul] at h1 h2 ⊢
-    omega
+    width F ≤ F.length * (41 * (b + 1)) :=
+  (length_encode_list_le F _ fun r hr => (row_bounds r).2 b (h r hr)).trans
+    (Nat.mul_le_mul_left _ (by omega))
 
 private theorem fold_bounds (F : Rows) (l : List ℕ) (n w cap : ℕ) (hn : F.length + l.length ≤ cap)
     (hi : ∀ r ∈ F, fits w r) (hv : ∀ v ∈ l, v.size ≤ n) (hw : n ≤ w) :
@@ -397,8 +384,8 @@ private theorem fold_encoded_bound (F : Rows) (l : List ℕ) : width (l.foldl el
   have hF : width F ≤ n := by simp only [n, width, len_pair]; omega
   have hl : width l ≤ n := by simp only [n, width, len_pair]; omega
   have hs := fold_bounds F l n n (2 * n) hlen (fun r hr =>
-    fits_mono (row_bounds r).1 ((width_mem hr).trans hF))
-    (fun v hv => by simpa [width] using (width_mem hv).trans hl) le_rfl
+    fits_mono (row_bounds r).1 ((length_encode_mem_le hr).trans hF))
+    (fun v hv => by simpa [width] using (length_encode_mem_le hv).trans hl) le_rfl
   have hsize := rows_width _ _ hs.2
   have hl' : l.length ≤ n := (PolyRaw.length_le_encode_list l).trans hl
   have hmax : (l.foldl elim F).length * (41 * (n + 2 * n * l.length + 1)) ≤
@@ -826,7 +813,6 @@ end Model
 section Raw
 
 open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt BitstringEncoding
 
 variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
@@ -837,31 +823,15 @@ private theorem rawSnd {f : α → β × γ} (hf : PolyRaw f) : PolyRaw fun a =>
   hf.comp PolyRaw.snd
 private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => f a == g a := (hf.pair hg).comp PolyRaw.natEq
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp PolyRaw.natLt
-private theorem rawLe {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a ≤ g a) := (hf.pair hg).comp BinaryNatArith.natLe_raw
-private theorem rawAdd {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a + g a := (hf.pair hg).comp BinaryNatArith.natAdd_raw
 private theorem rawMax {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => max (f a) (g a) :=
-  ((rawLe hf hg).ite hg hf).congr fun a => by simp [max_def]
+  ((PolyRaw.le hf hg).ite hg hf).congr fun a => by simp [max_def]
 private theorem rawNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw fun a => !f a :=
   PolyRaw.boolOp (fun b _ => !b) hf (PolyRaw.const false)
-private theorem rawHead {l : α → List β} {d : α → β} (hl : PolyRaw l) (hd : PolyRaw d) :
-    PolyRaw fun a => (l a).headD (d a) := by
-  obtain ⟨H, hH, eH⟩ := hl
-  obtain ⟨D, hD, eD⟩ := hd
-  refine ⟨_, polyIte (hH.comp polyIsEmpty) hD (hH.comp polyFirstFrame), ?_⟩
-  intro a
-  simp only [Function.comp_apply, eH, eD]
-  cases he : l a with
-  | nil => rfl
-  | cons b t =>
-    rw [PolyRaw.encode_cons]
-    have hne : (delimit (bitEncode b) ++ bitEncode t).isEmpty = false := by
-      cases bitEncode b <;> rfl
-    simp [hne]
+private theorem rawHead {l : α → List ℕ} {d : α → ℕ} (hl : PolyRaw l) (hd : PolyRaw d) :
+    PolyRaw fun a => (l a).headD (d a) :=
+  ((hl.append (PolyRaw.singleton hd)).comp (BinaryNatGcd.raw_headD 0)).congr fun a => by
+    cases l a <;> rfl
 
 private theorem rawFilter {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
     (hp : PolyRaw (fun a : α × β => p a.1 a.2)) : PolyRaw (fun a => (l a).filter (p a)) := by
@@ -872,50 +842,29 @@ private theorem rawFilter {l : α → List β} {p : α → β → Bool} (hl : Po
   | nil => rfl
   | cons b l ih => cases h : p a b <;> simp [h, ih]
 
-private theorem rawSum {l : α → List ℕ} (hl : PolyRaw l) : PolyRaw (fun a => (l a).sum) := by
-  have hlen (c : ℕ) (l : List ℕ) : (l.foldl (· + ·) c).size ≤ c.size + (bitEncode l).length := by
-    induction l generalizing c with
-    | nil => simp [PolyRaw.encode_nil]
-    | cons b l ih =>
-      rw [List.foldl_cons, PolyRaw.encode_cons, List.length_append, length_delimit,
-        MetaMathlibExt.BinaryNatEncoding.length_bitEncode]
-      have he : (c + b).size ≤ max c.size b.size + 1 :=
-        size_add_bound (le_max_left _ _) (le_max_right _ _)
-      have := ih (c + b)
-      omega
-  have hfold := PolyRaw.foldl (f := fun p : ℕ × ℕ => p.1 + p.2) BinaryNatArith.natAdd_raw
-    Polynomial.X (by
-      intro c l
-      rw [Polynomial.eval_X, len_pair]
-      simpa using (hlen c l).trans (by simp; omega))
-  exact (((PolyRaw.const 0).pair hl).comp hfold).congr fun a => List.sum_eq_foldl_nat.symm
-
-private theorem rawNatIte {p : α → Prop} [DecidablePred p] {g h : α → β}
-    (hp : PolyRaw (fun a => decide (p a))) (hg : PolyRaw g) (hh : PolyRaw h) :
-    PolyRaw fun a => if p a then g a else h a :=
-  (hp.ite hg hh).congr fun a => by simp
-
-local macro "raw_step" : tactic => `(tactic| first
-  | assumption | exact PolyRaw.id | apply PolyRaw.const | apply rawFst | apply rawSnd
-  | apply PolyRaw.pair | apply PolyRaw.cons | apply rawEq | apply rawLt | apply rawLe
-  | apply rawMax | apply rawAdd | apply rawNot | apply PolyRaw.ite
-  | apply PolyRaw.boolOp Bool.and | apply PolyRaw.boolOp Bool.or | apply PolyRaw.boolOp Bool.xor)
-
-private theorem rawTouches : PolyRaw (fun p : ℕ × Row => touches p.1 p.2) := by
-  unfold touches
-  repeat' raw_step
+private theorem rawTouches : PolyRaw (fun p : ℕ × Row => touches p.1 p.2) :=
+  PolyRaw.boolOp Bool.or (rawEq PolyRaw.fst (rawFst PolyRaw.snd))
+    (rawEq PolyRaw.fst (rawFst (rawSnd PolyRaw.snd)))
 
 private theorem rawOthers : PolyRaw (fun p : Rows × ℕ => others p.1 p.2) := by
-  unfold others
   apply PolyRaw.listFlatMap (hh := PolyRaw.fst)
-  simp only [ite_and]
-  repeat' first | apply rawNatIte | raw_step
+  have hv := (PolyRaw.fst (α := Rows × ℕ) (β := Row)).comp PolyRaw.snd
+  have h1 : PolyRaw (fun p : (Rows × ℕ) × Row => p.2.1) := rawFst PolyRaw.snd
+  have h2 : PolyRaw (fun p : (Rows × ℕ) × Row => p.2.2.1) := rawFst (rawSnd PolyRaw.snd)
+  have hr := BinaryNatGcd.ite_dec (rawEq h2 hv)
+    (BinaryNatGcd.ite_dec (rawEq h1 hv) .nil (.singleton h1)) .nil
+  simp only [ite_and, ne_eq, ite_not]
+  exact BinaryNatGcd.ite_dec (rawEq h1 hv)
+    (BinaryNatGcd.ite_dec (rawEq h2 hv) hr (.singleton h2)) hr
+
+private theorem rawVertices : PolyRaw vertices :=
+  PolyRaw.listFlatMap (h := id) PolyRaw.id ((rawFst PolyRaw.snd).cons
+    (PolyRaw.singleton (rawFst (rawSnd PolyRaw.snd))))
 
 private theorem rawScore {l : α → Rows} {s : α → ℕ → Bool} (hl : PolyRaw l)
     (hs : PolyRaw (fun p : α × ℕ => s p.1 p.2)) : PolyRaw fun a => score (l a) (s a) := by
   unfold score
-  apply rawSum
-  apply PolyRaw.listMap hl
+  apply (PolyRaw.listMap hl ?_).comp PolyRaw.sum
   have hx : PolyRaw (fun p : α × Row => s p.1 p.2.1) :=
     (PolyRaw.fst.pair (rawFst PolyRaw.snd)).comp hs
   have hy : PolyRaw (fun p : α × Row => s p.1 p.2.2.1) :=
@@ -946,19 +895,15 @@ private theorem rawElim : PolyRaw (fun p : Rows × ℕ => elim p.1 p.2) := by
   have hs (x y z : Bool) : PolyRaw (fun p => side p x y z) := by
     apply rawScore hb
     have ha := (PolyRaw.fst (α := Rows × ℕ) (β := ℕ)).comp rawFirst
-    apply rawNatIte (rawEq PolyRaw.snd (rawSnd PolyRaw.fst)) (PolyRaw.const z)
-    exact rawNatIte (rawEq PolyRaw.snd ha) (PolyRaw.const x) (PolyRaw.const y)
+    apply BinaryNatGcd.ite_dec (rawEq PolyRaw.snd (rawSnd PolyRaw.fst)) (PolyRaw.const z)
+    exact BinaryNatGcd.ite_dec (rawEq PolyRaw.snd ha) (PolyRaw.const x) (PolyRaw.const y)
   have he (x y : Bool) := rawMax (hs x y false) (hs x y true)
   exact PolyRaw.cons (rawFirst.pair (rawSecond.pair
     (((he false false).pair (he false true)).pair ((he true false).pair (he true true))))) hr
 
 private theorem rawBest : PolyRaw best := by
-  have hv : PolyRaw vertices := by
-    unfold vertices
-    apply PolyRaw.listFlatMap (h := id) PolyRaw.id
-    repeat' raw_step
   have hf := PolyRaw.foldl rawElim _ fold_encoded_bound
-  exact rawScore ((PolyRaw.id.pair hv).comp hf) (PolyRaw.const false)
+  exact rawScore ((PolyRaw.id.pair rawVertices).comp hf) (PolyRaw.const false)
 
 private theorem rawAll {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
     (hp : PolyRaw (fun a : α × β => p a.1 a.2)) : PolyRaw (fun a => (l a).all (p a)) := by
@@ -976,12 +921,8 @@ private theorem rawAny {l : α → List β} {p : α → β → Bool} (hl : PolyR
 private theorem rawThinCheck : PolyRaw thinCheck := by
   let test (F : Rows) := (vertices F).all fun v => (others F v).all fun u =>
     u == first F v || u == second F v
-  have hv : PolyRaw vertices := by
-    unfold vertices
-    apply PolyRaw.listFlatMap (h := id) PolyRaw.id
-    repeat' raw_step
   have ht : PolyRaw test := by
-    apply rawAll hv
+    apply rawAll rawVertices
     apply rawAll rawOthers
     apply PolyRaw.boolOp Bool.or
     · exact rawEq PolyRaw.snd (PolyRaw.fst.comp rawFirst)
@@ -1039,9 +980,9 @@ private theorem syntax_spec (p : Quad) :
   · simp [syntaxOK, decodePoint, h, readQ]
 private theorem rawSyntax : PolyRaw syntaxOK := by
   exact PolyRaw.boolOp Bool.and
-    (PolyRaw.boolOp Bool.and (rawLt PolyRaw.fst (rawFst PolyRaw.snd))
-      (rawLt (rawFst (rawSnd PolyRaw.snd)) (PolyRaw.const 3)))
-    (rawLt (rawSnd (rawSnd PolyRaw.snd)) (PolyRaw.const 3))
+    (PolyRaw.boolOp Bool.and (PolyRaw.lt PolyRaw.fst (rawFst PolyRaw.snd))
+      (PolyRaw.lt (rawFst (rawSnd PolyRaw.snd)) (PolyRaw.const 3)))
+    (PolyRaw.lt (rawSnd (rawSnd PolyRaw.snd)) (PolyRaw.const 3))
 private theorem rawReadQ : PolyRaw readQ := by
   obtain ⟨M, hM, he⟩ := rawSyntax.ite (PolyRaw.id (α := Quad)) (PolyRaw.const (code fallback))
   exact ⟨M, hM, fun p => by
@@ -1078,7 +1019,7 @@ private theorem rawEarly {As : α → List Q} {i s : α → ℕ} (hA : PolyRaw A
     (hs : PolyRaw s) : PolyRaw (fun a => early (As a) (i a) (s a)) := by
   apply rawAny (hA.comp PolyRaw.zipIdx)
   apply PolyRaw.boolOp Bool.and
-  · exact rawLt (rawSnd PolyRaw.snd) (PolyRaw.fst.comp hi)
+  · exact PolyRaw.lt (rawSnd PolyRaw.snd) (PolyRaw.fst.comp hi)
   · exact rawContains (rawFst PolyRaw.snd) (PolyRaw.fst.comp hs)
 
 private abbrev Tagged := Q × Bool × Bool
@@ -1241,10 +1182,10 @@ private theorem rawHop {E : α → List Edge} {c : α → Cur} (hE : PolyRaw E) 
   have h2 : PolyRaw (fun p : α × Edge => p.2.2) := rawSnd PolyRaw.snd
   have hcs : PolyRaw (fun a => candidates (E a) (c a).2) := by
     apply PolyRaw.listFlatMap hE
-    exact rawNatIte (rawEqEnd h1 hf) (PolyRaw.singleton h2)
-      (rawNatIte (rawEqEnd h2 hf) (PolyRaw.singleton h1) PolyRaw.nil)
-  exact (rawFst hc).ite (rawHead (PolyRaw.listMap hcs ((PolyRaw.const true).pair PolyRaw.snd))
-    (PolyRaw.const dead)) (PolyRaw.const dead)
+    exact BinaryNatGcd.ite_dec (rawEqEnd h1 hf) (PolyRaw.singleton h2)
+      (BinaryNatGcd.ite_dec (rawEqEnd h2 hf) (PolyRaw.singleton h1) PolyRaw.nil)
+  exact (rawFst hc).ite ((PolyRaw.listMap hcs ((PolyRaw.const true).pair PolyRaw.snd)).comp
+    (BinaryNatGcd.raw_headD dead)) (PolyRaw.const dead)
 
 private theorem rawStepScan :
     PolyRaw (fun p : ScanSt × (List Edge × EndPt) => scanStep p.1 p.2) := by
@@ -1258,10 +1199,10 @@ private theorem rawStepScan :
 
 private theorem hop_size (E : List Edge) (d : Cur) : (hop E d).2.1.size ≤ width E := by
   have he (p : Edge) (hp : p ∈ E) : p.1.1.size ≤ width E ∧ p.2.1.size ≤ width E := by
-    have hh := width_mem hp
+    have hh := length_encode_mem_le hp
     rcases p with ⟨⟨u, b⟩, v, c⟩
     simp only [len_pair] at hh
-    simp only [width, PolyRaw.encode_bool, List.length_singleton,
+    simp only [PolyRaw.encode_bool, List.length_singleton,
       MetaMathlibExt.BinaryNatEncoding.length_bitEncode] at hh
     change u.size ≤ _ ∧ v.size ≤ _
     change u.size ≤ (bitEncode E).length ∧ v.size ≤ (bitEncode E).length
@@ -1292,7 +1233,7 @@ private theorem scan_bound (c : ScanSt) (l : List (List Edge × EndPt)) :
     omega
   have elem (p : List Edge × EndPt) (hp : p ∈ l) : width p.1 ≤ n := by
     obtain ⟨E, y⟩ := p
-    have hh := width_mem hp
+    have hh := length_encode_mem_le hp
     simp only [n, width, len_pair] at hh ⊢
     omega
   have acc (m : List (List Edge × EndPt)) (z : ScanSt) (hz : z.1.2.1.size ≤ n)
@@ -1461,31 +1402,11 @@ private theorem rawFeasible {a : α → List Q} (ha : PolyRaw a) :
     acceptsBits_iff, disjointPts_iff, IsNonConflictingRealization, IsRealization]
   exact ⟨fun h => decide_eq_true h, fun h => of_decide_eq_true h⟩
 
-private def sameQuad (r t : Quad) :=
-  r.1 == t.1 && r.2.1 == t.2.1 && r.2.2.1 == t.2.2.1 && r.2.2.2 == t.2.2.2
-private theorem rawSameQuad {r t : α → Quad} (hr : PolyRaw r) (ht : PolyRaw t) :
-    PolyRaw fun a => sameQuad (r a) (t a) :=
-  PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
-    (rawEq (rawFst hr) (rawFst ht)) (rawEq (rawFst (rawSnd hr)) (rawFst (rawSnd ht))))
-    (rawEq (rawFst (rawSnd (rawSnd hr))) (rawFst (rawSnd (rawSnd ht)))))
-    (rawEq (rawSnd (rawSnd (rawSnd hr))) (rawSnd (rawSnd (rawSnd ht))))
 private theorem rawNodup {a : α → List Q} (ha : PolyRaw a) :
     PolyRaw fun x => decide (a x).Nodup := by
-  have hne : PolyRaw (fun p : Q × Q => !(sameQuad (code p.1) (code p.2))) :=
-    rawNot (rawSameQuad (PolyRaw.fst.comp rawCode) (PolyRaw.snd.comp rawCode))
-  apply (rawAllPairs (test := fun p q => !(sameQuad (code p) (code q))) ha hne).congr
-  intro x
-  have hcode : Function.Injective code := fun a b e =>
-    Option.some.inj ((code_round a).symm.trans ((congrArg decodePoint e).trans (code_round b)))
-  have hs (p q : Q) : sameQuad (code p) (code q) = false ↔ p ≠ q := by
-    have he : sameQuad (code p) (code q) = true ↔ code p = code q := by
-      simp [sameQuad, Prod.ext_iff, and_assoc]
-    cases h : sameQuad (code p) (code q) <;> simp_all [hcode.eq_iff]
-  apply Bool.eq_iff_iff.mpr
-  conv_lhs => rw [← List.ofFn_get (a x), allPairs_ofFn]
-  simp only [Bool.not_eq_true', hs, decide_eq_true_eq,
-    List.nodup_iff_injective_get, Function.Injective]
-  grind
+  obtain ⟨M, hM, he⟩ := ha
+  exact ⟨_, FrameLoop.polyBit (FrameLoop.polyDistinctFrames hM), fun x => by
+    rw [he]; exact congrArg (fun b => [b]) (FrameRows.countCheck_bitEncode (a x))⟩
 private theorem rawHas {a : α → List Q} {s : α → ℕ} (ha : PolyRaw a) (hs : PolyRaw s) :
     PolyRaw fun x => decide (s x ∈ scaffolds (a x).get) := by
   apply (rawAny (p := fun x p => decide (Involves (s x) p)) ha
@@ -1508,13 +1429,13 @@ private theorem rawData {As : α → List Q} {Os : α → List (Q × ℕ)} {K : 
     let hp : PolyRaw (fun p : α × (Q × ℕ) => p.2.1) := rawFst PolyRaw.snd
     have hh := (PolyRaw.fst (α := α) (β := Q × ℕ)).comp ha
     apply (PolyRaw.boolOp Bool.and (rawHas hh (rawQfst hp)) (PolyRaw.boolOp Bool.and
-      (rawHas hh (rawQsnd hp)) (rawLt (PolyRaw.const 0) (rawSnd PolyRaw.snd)))).congr
+      (rawHas hh (rawQsnd hp)) (PolyRaw.lt (PolyRaw.const 0) (rawSnd PolyRaw.snd)))).congr
     intro p
     apply Bool.eq_iff_iff.mpr
     simp only [good, Bool.and_eq_true, decide_eq_true_eq]
   exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
     (PolyRaw.boolOp Bool.and (hF.comp rawThinCheck) (rawNodup ha))
-    (rawAll (p := good) ho hv)) (rawFeasible ha)) (rawLe hk (hF.comp rawBest))
+    (rawAll (p := good) ho hv)) (rawFeasible ha)) (PolyRaw.le hk (hF.comp rawBest))
 
 private theorem mapM_test {X Y : Type} (f : X → Option Y) (b : X → Bool) (g : X → Y)
     (h : ∀ x, f x = if b x then some (g x) else none) (l : List X) :
