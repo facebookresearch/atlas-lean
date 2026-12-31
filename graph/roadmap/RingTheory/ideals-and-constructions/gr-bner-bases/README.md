@@ -10,6 +10,7 @@ variables.
 - [Monomial ideals](monomial-ideals/README.md)
 - [Gröbner basis](is-groebner-basis.md)
 - [Strong robustness in codimension two](strong-robustness-in-codimension-two/README.md)
+- [Standard monomials are a basis of the quotient by an ideal](standard-monomials-are-a-basis-of-the-quotient.md)
 - [Ideal membership by remainder zero](mem-iff-remainder-eq-zero.md)
 - [Monomials modulo a binomial ideal](monomials-modulo-a-binomial-ideal/README.md)
 - [A Gröbner basis generates its ideal](span-eq.md)
