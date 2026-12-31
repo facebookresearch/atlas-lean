@@ -1,4 +1,5 @@
 # Branch Complex
 
 The actual branch complex, with its two module terms in degrees [-1,0] and actual Rf_*.
-No compatibility of `f` with the maps to `T` is assumed; a map over `T` is a special case.
+For maps `f : C → Y`, `p : C → T` and `q : Y → T`, the equation `q ∘ f = p` is not required, but
+the derivative of `f` has to descend to the relative forms; a map over `T` is a special case.
