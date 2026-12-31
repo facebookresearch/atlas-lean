@@ -16,7 +16,7 @@ The same holds for the cofiniteness problem ($\Omega^\omega\setminus L(\mathcal 
 
 - [One counter simulates several counters on padded words](several-counters-simulated-by-one-on-padded-words.md)
 - [Real-time Büchi counter automata for Σ¹₁ sets of infinite words](real-time-counter-automata-for-sigma-one-one-sets.md)
-- [Words that are not padded codes form a real-time one-counter ω-language](complement-of-the-padded-codes.md)
+- [The complement of the nested padded codes is a real-time one-counter ω-language](complement-of-nested-geometric-padding.md)
 - [The analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), for the class $\Pi^1_2$ of a
   universal function quantifier in front of a $\Sigma^1_1$ condition, its closure under number quantifiers, and the place of the arithmetical
   sets in $\Delta^1_1$
