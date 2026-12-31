@@ -1,6 +1,6 @@
 # A dominant morphism to a hyperbolic curve is determined by its outer homomorphism
 
-Let $p$ be a prime, $k$ a [sub-$p$-adic field](sub-p-adic-field.md), $X$ a smooth geometrically connected
+Let $p$ be a prime, $k$ a [sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md), $X$ a smooth geometrically connected
 variety over $k$ and $Y$ a [hyperbolic curve](../hyperbolic-curves-and-isomorphism-conjecture.md) over $k$.
 
 **Theorem.** The [natural map](outer-homomorphism-of-a-dominant-morphism.md)
@@ -15,7 +15,7 @@ $p$-adic Hodge theory.
 
 ## Depends on
 
-- [Sub-$p$-adic field](sub-p-adic-field.md)
+- [Sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md)
 - [The open outer homomorphism of a dominant morphism to a hyperbolic curve](outer-homomorphism-of-a-dominant-morphism.md)
 - [Hyperbolic curves and Grothendieck's anabelian Hom/Isom conjecture](../hyperbolic-curves-and-isomorphism-conjecture.md), for hyperbolic curves
 

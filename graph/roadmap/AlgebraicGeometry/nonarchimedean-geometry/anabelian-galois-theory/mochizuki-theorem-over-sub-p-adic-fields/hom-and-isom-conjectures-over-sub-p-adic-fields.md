@@ -1,7 +1,8 @@
 # Grothendieck's Hom- and Isom-conjectures over sub-$p$-adic fields
 
-Let $k$ be a field that is [sub-$p$-adic](sub-p-adic-field.md) for some prime $p$, for instance a number field, a finitely generated
-extension of $\mathbb{Q}$ or a finite extension of $\mathbb{Q}_p$. Write $\Pi_X$ for the étale fundamental group of a geometrically
+Let $k$ be a field that is [sub-$p$-adic](embedding-witnesses-for-sub-p-adic-fields.md) for some prime $p$, for instance
+[a number field](a-finite-local-witness-for-every-number-field.md), a [finitely generated extension of $\mathbb{Q}$](finitely-generated-extensions-of-sub-p-adic-fields.md)
+or a [finite extension of $\mathbb{Q}_p$](a-finite-local-witness-for-every-number-field.md). Write $\Pi_X$ for the étale fundamental group of a geometrically
 connected variety $X$ over $k$, and $\Delta_X$ for that of $X_{\bar k}$.
 
 **Theorem (Mochizuki).**
@@ -23,12 +24,14 @@ connected variety $X$ over $k$, and $\Delta_X$ for that of $X_{\bar k}$.
 
 ## Depends on
 
-- [Sub-$p$-adic field](sub-p-adic-field.md)
+- [Sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md)
 - [The open outer homomorphism of a dominant morphism to a hyperbolic curve](outer-homomorphism-of-a-dominant-morphism.md)
 - [Hyperbolic curves and Grothendieck's anabelian Hom/Isom conjecture](../hyperbolic-curves-and-isomorphism-conjecture.md), for hyperbolic curves and the two conjectures
 
 ## Proof depends on
 
+- [A finite local witness for every number field](a-finite-local-witness-for-every-number-field.md), for the number field and finite local field examples
+- [Finitely generated extensions of sub-$p$-adic fields are sub-$p$-adic](finitely-generated-extensions-of-sub-p-adic-fields.md), for the example over $\mathbb{Q}$
 - [Mochizuki's Hom-theorem for smooth varieties over a sub-$p$-adic field](hom-theorem-for-smooth-varieties.md),
   applied to $\Pi_X \to \Pi_Y \to \Pi_Y^{(p)}$ and to the coverings of $X$ and $Y$ that correspond to each open normal subgroup of
   $\Pi_Y$; these are again a smooth variety and a hyperbolic curve over a finite extension of $k$

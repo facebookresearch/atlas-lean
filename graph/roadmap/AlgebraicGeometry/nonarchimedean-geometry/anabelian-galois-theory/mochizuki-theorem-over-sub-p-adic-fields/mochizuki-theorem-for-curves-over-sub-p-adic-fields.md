@@ -1,6 +1,6 @@
 # Mochizuki's theorem for hyperbolic curves over a sub-$p$-adic field
 
-Let $p$ be a prime, let $k$ be a [sub-$p$-adic field](sub-p-adic-field.md), and let $X$ and $Y$ be
+Let $p$ be a prime, let $k$ be a [sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md), and let $X$ and $Y$ be
 [hyperbolic curves](../hyperbolic-curves-and-isomorphism-conjecture.md) over $k$, proper or not.
 
 **Theorem (Mochizuki).** The [natural map](outer-homomorphism-of-a-dominant-morphism.md)
@@ -28,7 +28,7 @@ sub-$p$-adic fields as in Section 15 there, checks each of the following steps a
 
 ## Depends on
 
-- [Sub-$p$-adic field](sub-p-adic-field.md)
+- [Sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md)
 - [The open outer homomorphism of a dominant morphism to a hyperbolic curve](outer-homomorphism-of-a-dominant-morphism.md)
 - [Hyperbolic curves and Grothendieck's anabelian Hom/Isom conjecture](../hyperbolic-curves-and-isomorphism-conjecture.md), for hyperbolic curves
 

@@ -1,6 +1,6 @@
 # Mochizuki's Hom-theorem for smooth varieties over a sub-$p$-adic field
 
-Let $p$ be a prime, let $k$ be a [sub-$p$-adic field](sub-p-adic-field.md) with absolute Galois group $G_k$, let $X$ be a smooth
+Let $p$ be a prime, let $k$ be a [sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md) with absolute Galois group $G_k$, let $X$ be a smooth
 geometrically connected variety over $k$, and let $Y$ be a
 [hyperbolic curve](../hyperbolic-curves-and-isomorphism-conjecture.md) over $k$, proper or not. Let $\Pi_X$ be the étale fundamental
 group of $X$ and $\Pi_Y^{(p)}$ the
@@ -15,7 +15,7 @@ image, up to conjugation by elements of $\Delta_Y^{(p)}$, is bijective.
 
 ## Depends on
 
-- [Sub-$p$-adic field](sub-p-adic-field.md)
+- [Sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md)
 - [Geometrically pro-$p$ étale fundamental group](geometrically-pro-p-fundamental-group.md)
 - [The open outer homomorphism of a dominant morphism to a hyperbolic curve](outer-homomorphism-of-a-dominant-morphism.md)
 - [Hyperbolic curves and Grothendieck's anabelian Hom/Isom conjecture](../hyperbolic-curves-and-isomorphism-conjecture.md), for hyperbolic curves

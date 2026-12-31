@@ -1,12 +1,12 @@
 # Finitely generated extensions of sub-$p$-adic fields are sub-$p$-adic
 
-Let $p$ be a prime, $k$ a [sub-$p$-adic field](sub-p-adic-field.md) and $k'$ a field extension of $k$
+Let $p$ be a prime, $k$ a [sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md) and $k'$ a field extension of $k$
 obtained by adjoining finitely many elements. Then $k'$ is sub-$p$-adic. In particular, every finitely generated
 field extension of $\mathbb{Q}$ is sub-$p$-adic, for every prime $p$.
 
 ## Depends on
 
-- [Sub-$p$-adic field](sub-p-adic-field.md)
+- [Sub-$p$-adic field](embedding-witnesses-for-sub-p-adic-fields.md)
 
 ## Proof depends on
 
