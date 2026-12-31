@@ -34,11 +34,9 @@ $$
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the two-dimensional radial change of variables.
-
-## Expansion
-
-The geometric input is the joint law of a single coordinate and the direction of the remaining coordinates under normalized spherical measure.
+- [Slicing spherical measure along one coordinate](../../../MeasureTheory/haar-measure/slicing-spherical-measure-along-one-coordinate.md): the joint law of a single coordinate and the direction of the remaining coordinates.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Changing variables for a nonnegative integrand](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/the-jacobian-change-of-variables-formula/changing-variables-for-a-nonnegative-integrand.md)
 
 ## Sources
 
