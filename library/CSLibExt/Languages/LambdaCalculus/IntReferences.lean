@@ -458,52 +458,7 @@ theorem closed_def (e : Exp V) : e.Closed ↔ e.fv = ∅ := by
   rw [Closed]
 
 theorem locs_subst (e : Exp V) (y : V) (v : Exp V) : (e.subst y v).locs ⊆ e.locs ∪ v.locs := by
-  induction e with
-  | var x =>
-    unfold subst
-    split_ifs <;> simp [locs]
-  | fn x ty e ih =>
-    unfold subst
-    split_ifs
-    · exact Finset.subset_union_left
-    · simpa only [locs] using ih
-  | recFn f x ty e ih =>
-    unfold subst
-    split_ifs
-    · exact Finset.subset_union_left
-    · simpa only [locs] using ih
-  | letIn x e₁ e₂ ih₁ ih₂ =>
-    unfold subst
-    simp only [locs]
-    split_ifs
-    · intro a ha
-      simp only [Finset.mem_union] at ha ⊢
-      rcases ha with ha | ha
-      · rcases Finset.mem_union.mp (ih₁ ha) with h | h <;> tauto
-      · tauto
-    · intro a ha
-      simp only [Finset.mem_union] at ha ⊢
-      rcases ha with ha | ha
-      · rcases Finset.mem_union.mp (ih₁ ha) with h | h <;> tauto
-      · rcases Finset.mem_union.mp (ih₂ ha) with h | h <;> tauto
-  | bool | int | unit | loc => simp [subst, locs]
-  | deref e ih | ref e ih | fst e ih | snd e ih => simpa only [subst, locs] using ih
-  | ite e₁ e₂ e₃ ih₁ ih₂ ih₃ =>
-    simp only [subst, locs]
-    intro a ha
-    simp only [Finset.mem_union] at ha ⊢
-    rcases ha with (ha | ha) | ha
-    · rcases Finset.mem_union.mp (ih₁ ha) with h | h <;> tauto
-    · rcases Finset.mem_union.mp (ih₂ ha) with h | h <;> tauto
-    · rcases Finset.mem_union.mp (ih₃ ha) with h | h <;> tauto
-  | eq e₁ e₂ ih₁ ih₂ | add e₁ e₂ ih₁ ih₂ | sub e₁ e₂ ih₁ ih₂ | assign e₁ e₂ ih₁ ih₂
-  | locEq e₁ e₂ ih₁ ih₂ | seq e₁ e₂ ih₁ ih₂ | pair e₁ e₂ ih₁ ih₂ | app e₁ e₂ ih₁ ih₂ =>
-    simp only [subst, locs]
-    intro a ha
-    simp only [Finset.mem_union] at ha ⊢
-    rcases ha with ha | ha
-    · rcases Finset.mem_union.mp (ih₁ ha) with h | h <;> tauto
-    · rcases Finset.mem_union.mp (ih₂ ha) with h | h <;> tauto
+  induction e <;> simp only [subst, locs] <;> grind [locs]
 
 end Exp
 
@@ -520,87 +475,14 @@ namespace Eval
 variable {s s' : State} {e v : Exp V}
 
 theorem keys_subset (h : Eval s e v s') : s.keys ⊆ s'.keys := by
-  induction h with
-  | val => exact subset_rfl
-  | deref _ _ ih | fst _ ih | snd _ ih => exact ih
-  | iteTrue _ _ ih₁ ih₂ | iteFalse _ _ ih₁ ih₂ | eq _ _ ih₁ ih₂ | add _ _ ih₁ ih₂
-  | sub _ _ ih₁ ih₂ | locEq _ _ ih₁ ih₂ | seq _ _ ih₁ ih₂ | pair _ _ ih₁ ih₂
-  | letIn _ _ ih₁ ih₂ => exact ih₁.trans ih₂
-  | appFn _ _ _ ih₁ ih₂ ih₃ | appRecFn _ _ _ ih₁ ih₂ ih₃ => exact (ih₁.trans ih₂).trans ih₃
-  | assign _ _ ih₁ ih₂ =>
-    refine (ih₁.trans ih₂).trans fun a ha => ?_
-    rw [Finmap.mem_keys] at ha ⊢
-    exact Finmap.mem_insert.mpr (Or.inr ha)
-  | ref _ _ ih =>
-    refine ih.trans fun a ha => ?_
-    rw [Finmap.mem_keys] at ha ⊢
-    exact Finmap.mem_insert.mpr (Or.inr ha)
+  induction h <;> grind [Finmap.mem_keys, Finmap.mem_insert]
 
 theorem canonical (h : Eval s e v s') : Canonical v := by
-  induction h with
-  | val hv => exact hv
-  | eq | locEq => exact .bool _
-  | add | sub | deref => exact .int _
-  | assign => exact .unit
-  | ref => exact .loc _
-  | pair _ _ ih₁ ih₂ => exact .pair ih₁ ih₂
-  | fst _ ih =>
-    cases ih with
-    | pair h _ => exact h
-  | snd _ ih =>
-    cases ih with
-    | pair _ h => exact h
-  | iteTrue _ _ _ ih | iteFalse _ _ _ ih | seq _ _ _ ih | letIn _ _ _ ih
-  | appFn _ _ _ _ _ ih | appRecFn _ _ _ _ _ ih => exact ih
+  induction h <;> grind [Canonical]
 
 theorem locs_subset (h : Eval s e v s') (he : e.locs ⊆ s.keys) : v.locs ⊆ s'.keys := by
-  induction h with
-  | val => exact he
-  | eq | locEq | add | sub | deref | assign => simp [Exp.locs]
-  | ref _ _ _ =>
-    intro a ha
-    simp only [Exp.locs, Finset.mem_singleton] at ha
-    rw [ha, Finmap.mem_keys]
-    exact Finmap.mem_insert.mpr (Or.inl rfl)
-  | iteTrue h₁ h₂ _ ih₂ =>
-    simp only [Exp.locs, Finset.union_subset_iff] at he
-    exact ih₂ (he.1.2.trans h₁.keys_subset)
-  | iteFalse h₁ h₂ _ ih₂ =>
-    simp only [Exp.locs, Finset.union_subset_iff] at he
-    exact ih₂ (he.2.trans h₁.keys_subset)
-  | seq h₁ h₂ _ ih₂ =>
-    simp only [Exp.locs, Finset.union_subset_iff] at he
-    exact ih₂ (he.2.trans h₁.keys_subset)
-  | pair h₁ h₂ ih₁ ih₂ =>
-    simp only [Exp.locs, Finset.union_subset_iff] at he ⊢
-    exact ⟨(ih₁ he.1).trans h₂.keys_subset, ih₂ (he.2.trans h₁.keys_subset)⟩
-  | fst _ ih =>
-    have := ih (by simpa only [Exp.locs] using he)
-    simp only [Exp.locs, Finset.union_subset_iff] at this
-    exact this.1
-  | snd _ ih =>
-    have := ih (by simpa only [Exp.locs] using he)
-    simp only [Exp.locs, Finset.union_subset_iff] at this
-    exact this.2
-  | appFn h₁ h₂ _ ih₁ ih₂ ih₃ =>
-    simp only [Exp.locs, Finset.union_subset_iff] at he
-    have hf := ih₁ he.1
-    have hv := ih₂ (he.2.trans h₁.keys_subset)
-    simp only [Exp.locs] at hf
-    exact ih₃ ((Exp.locs_subst _ _ _).trans
-      (Finset.union_subset (hf.trans h₂.keys_subset) hv))
-  | appRecFn h₁ h₂ _ ih₁ ih₂ ih₃ =>
-    simp only [Exp.locs, Finset.union_subset_iff] at he
-    have hf := ih₁ he.1
-    have hv := ih₂ (he.2.trans h₁.keys_subset)
-    simp only [Exp.locs] at hf
-    refine ih₃ ((Exp.locs_subst _ _ _).trans (Finset.union_subset ?_ ?_))
-    · exact (Exp.locs_subst _ _ _).trans (Finset.union_subset (hf.trans h₂.keys_subset) hv)
-    · simpa only [Exp.locs] using hf.trans h₂.keys_subset
-  | letIn h₁ _ ih₁ ih₂ =>
-    simp only [Exp.locs, Finset.union_subset_iff] at he
-    exact ih₂ ((Exp.locs_subst _ _ _).trans
-      (Finset.union_subset (he.2.trans h₁.keys_subset) (ih₁ he.1)))
+  induction h <;> try simp only [Exp.locs, Finset.union_subset_iff] at *
+  all_goals grind [Exp.locs, → Eval.keys_subset, Exp.locs_subst, Finmap.mem_keys, Finmap.mem_insert]
 
 end Eval
 
@@ -720,42 +602,11 @@ theorem weaken {Γ Γ' : V → Option Ty} {e : Exp V} {ty : Ty} (h : HasType Γ 
     (hΓ : ∀ x t, Γ x = some t → Γ' x = some t) : HasType Γ' e ty := by
   induction h generalizing Γ' with
   | var hx => exact .var (hΓ _ _ hx)
-  | bool => exact .bool
-  | int => exact .int
-  | unit => exact .unit
-  | loc => exact .loc
-  | ite _ _ _ ih₁ ih₂ ih₃ => exact .ite (ih₁ hΓ) (ih₂ hΓ) (ih₃ hΓ)
-  | eq _ _ ih₁ ih₂ => exact .eq (ih₁ hΓ) (ih₂ hΓ)
-  | add _ _ ih₁ ih₂ => exact .add (ih₁ hΓ) (ih₂ hΓ)
-  | sub _ _ ih₁ ih₂ => exact .sub (ih₁ hΓ) (ih₂ hΓ)
-  | deref _ ih => exact .deref (ih hΓ)
-  | assign _ _ ih₁ ih₂ => exact .assign (ih₁ hΓ) (ih₂ hΓ)
-  | ref _ ih => exact .ref (ih hΓ)
-  | locEq _ _ ih₁ ih₂ => exact .locEq (ih₁ hΓ) (ih₂ hΓ)
-  | seq _ _ ih₁ ih₂ => exact .seq (ih₁ hΓ) (ih₂ hΓ)
-  | pair _ _ ih₁ ih₂ => exact .pair (ih₁ hΓ) (ih₂ hΓ)
-  | fst _ ih => exact .fst (ih hΓ)
-  | snd _ ih => exact .snd (ih hΓ)
-  | app _ _ ih₁ ih₂ => exact .app (ih₁ hΓ) (ih₂ hΓ)
-  | fn _ ih =>
-    refine .fn (ih fun y t hy => ?_)
-    rw [Function.update_apply] at hy ⊢
-    split_ifs at hy ⊢
-    · exact hy
-    · exact hΓ _ _ hy
-  | recFn _ ih =>
-    refine .recFn (ih fun y t hy => ?_)
-    simp only [Function.update_apply] at hy ⊢
-    split_ifs at hy ⊢
-    · exact hy
-    · exact hy
-    · exact hΓ _ _ hy
-  | letIn _ _ ih₁ ih₂ =>
-    refine .letIn (ih₁ hΓ) (ih₂ fun y t hy => ?_)
-    rw [Function.update_apply] at hy ⊢
-    split_ifs at hy ⊢
-    · exact hy
-    · exact hΓ _ _ hy
+  | fn _ ih | recFn _ ih =>
+    constructor
+    exact ih (by grind [Function.update_apply])
+  | letIn _ _ ih₁ ih₂ => exact .letIn (ih₁ hΓ) (ih₂ (by grind [Function.update_apply]))
+  | _ => constructor <;> solve_by_elim
 
 theorem of_empty {Γ : V → Option Ty} {e : Exp V} {ty : Ty} (h : HasType (fun _ => none) e ty) :
     HasType Γ e ty :=
@@ -766,63 +617,27 @@ theorem subst {Γ : V → Option Ty} {x : V} {e v : Exp V} {tyx ty : Ty}
     HasType Γ (e.subst x v) ty := by
   generalize hΔ : Function.update Γ x (some tyx) = Δ at h
   induction h generalizing Γ with
-  | @var Δ y ty hy =>
+  | var hy =>
+    subst hΔ
+    grind [Exp.subst, HasType.var, HasType.of_empty, Function.update_apply]
+  | fn hb ih | recFn hb ih =>
     subst hΔ
     unfold Exp.subst
     split_ifs with hyx
-    · subst hyx
-      simp only [Function.update_self, Option.some.injEq] at hy
-      exact hy ▸ hv.of_empty
-    · rw [Function.update_of_ne hyx] at hy
-      exact .var hy
-  | bool => exact .bool
-  | int => exact .int
-  | unit => exact .unit
-  | loc => exact .loc
-  | ite _ _ _ ih₁ ih₂ ih₃ => exact .ite (ih₁ hΔ) (ih₂ hΔ) (ih₃ hΔ)
-  | eq _ _ ih₁ ih₂ => exact .eq (ih₁ hΔ) (ih₂ hΔ)
-  | add _ _ ih₁ ih₂ => exact .add (ih₁ hΔ) (ih₂ hΔ)
-  | sub _ _ ih₁ ih₂ => exact .sub (ih₁ hΔ) (ih₂ hΔ)
-  | deref _ ih => exact .deref (ih hΔ)
-  | assign _ _ ih₁ ih₂ => exact .assign (ih₁ hΔ) (ih₂ hΔ)
-  | ref _ ih => exact .ref (ih hΔ)
-  | locEq _ _ ih₁ ih₂ => exact .locEq (ih₁ hΔ) (ih₂ hΔ)
-  | seq _ _ ih₁ ih₂ => exact .seq (ih₁ hΔ) (ih₂ hΔ)
-  | pair _ _ ih₁ ih₂ => exact .pair (ih₁ hΔ) (ih₂ hΔ)
-  | fst _ ih => exact .fst (ih hΔ)
-  | snd _ ih => exact .snd (ih hΔ)
-  | app _ _ ih₁ ih₂ => exact .app (ih₁ hΔ) (ih₂ hΔ)
-  | @fn Δ y body ty₁ ty₂ hbody ih =>
-    subst hΔ
-    unfold Exp.subst
-    split_ifs with hyx
-    · subst hyx
-      rw [Function.update_idem] at hbody
-      exact .fn hbody
-    · refine .fn (ih ?_)
-      rw [Function.update_comm (Ne.symm hyx)]
-  | @recFn Δ f y body ty₁ ty₂ hbody ih =>
-    subst hΔ
-    unfold Exp.subst
-    split_ifs with hfy
-    · refine .recFn ?_
-      convert hbody using 1
-      rcases hfy with rfl | rfl <;> funext z <;> simp only [Function.update_apply] <;>
-        split_ifs <;> simp_all
-    · push Not at hfy
-      refine .recFn (ih ?_)
-      funext z
-      simp only [Function.update_apply]
-      split_ifs <;> simp_all
-  | @letIn Δ y e₁ e₂ ty₁ ty₂ _ he₂ ih₁ ih₂ =>
+    · constructor
+      convert hb using 1
+      grind [Function.update_apply]
+    · constructor
+      exact ih (by grind [Function.update_apply])
+  | letIn _ he₂ ih₁ ih₂ =>
     subst hΔ
     unfold Exp.subst
     refine .letIn (ih₁ rfl) ?_
     split_ifs with hyx
-    · subst hyx
-      rwa [Function.update_idem] at he₂
-    · refine ih₂ ?_
-      rw [Function.update_comm (Ne.symm hyx)]
+    · convert he₂ using 1
+      grind [Function.update_apply]
+    · exact ih₂ (by grind [Function.update_apply])
+  | _ => constructor <;> solve_by_elim
 
 end HasType
 
@@ -830,37 +645,11 @@ theorem Eval.preservation {s s' : State} {e v : Exp V} {ty : Ty} (h : Eval s e v
     (ht : HasType (fun _ => none) e ty) : HasType (fun _ => none) v ty := by
   induction h generalizing ty with
   | val => exact ht
-  | iteTrue _ _ _ ih₂ | iteFalse _ _ _ ih₂ =>
-    cases ht with
-    | ite _ h₂ h₃ => first | exact ih₂ h₂ | exact ih₂ h₃
-  | eq | locEq =>
+  | fst _ ih | snd _ ih =>
     cases ht
-    exact .bool
-  | add | sub | deref =>
-    cases ht
-    exact .int
-  | assign =>
-    cases ht
-    exact .unit
-  | ref =>
-    cases ht
-    exact .loc
-  | seq _ _ _ ih₂ =>
-    cases ht with
-    | seq _ h₂ => exact ih₂ h₂
-  | pair _ _ ih₁ ih₂ =>
-    cases ht with
-    | pair h₁ h₂ => exact .pair (ih₁ h₁) (ih₂ h₂)
-  | fst _ ih =>
-    cases ht with
-    | fst h =>
-      cases ih h with
-      | pair h₁ _ => exact h₁
-  | snd _ ih =>
-    cases ht with
-    | snd h =>
-      cases ih h with
-      | pair _ h₂ => exact h₂
+    rename_i h
+    cases ih h
+    assumption
   | appFn _ _ _ ih₁ ih₂ ih₃ =>
     cases ht with
     | app h₁ h₂ =>
@@ -875,5 +664,8 @@ theorem Eval.preservation {s s' : State} {e v : Exp V} {ty : Ty} (h : Eval s e v
   | letIn _ _ ih₁ ih₂ =>
     cases ht with
     | letIn h₁ h₂ => exact ih₂ (h₂.subst (ih₁ h₁))
+  | _ =>
+    cases ht
+    solve_by_elim
 
 end Cslib.Languages.LambdaCalculus.IntReferences
