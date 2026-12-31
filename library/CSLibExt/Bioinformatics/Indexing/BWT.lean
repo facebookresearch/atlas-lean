@@ -134,32 +134,32 @@ private theorem sortedRotations_bound {α : Type*} [LinearOrder α] (t : List α
 
 private theorem countLess_add_count_le {α : Type*} [LinearOrder α]
     (L : List (WithBot α)) (c : WithBot α) : countLess L c + L.count c ≤ L.length := by
-  induction L with
-  | nil => simp [countLess]
-  | cons a L ih =>
-    simp only [countLess, List.countP_cons, List.count_cons, List.length_cons] at *
-    by_cases h : a < c
-    · have hn : a ≠ c := ne_of_lt h
-      simp [h, hn] at *
-      omega
-    · simp [h] at *
-      split <;> omega
+  rw [countLess, List.count_eq_countP, List.length_eq_countP_add_countP (· < c)]
+  apply Nat.add_le_add_left
+  apply List.countP_mono_left
+  intro a _ ha
+  simp [eq_of_beq ha]
+
+private theorem rank_mono {α : Type*} [LinearOrder α] (L : List (WithBot α))
+    (c : WithBot α) (r s : ℕ) (hrs : r ≤ s) : rank L c r ≤ rank L c s := by
+  exact (List.take_prefix_take_left (l := L) hrs).count_le c
+
+private theorem rank_strict {α : Type*} [LinearOrder α] (L : List (WithBot α))
+    (c : WithBot α) (r s : ℕ) (hr : r < L.length) (hrs : r < s)
+    (hc : L.getD r ⊥ = c) : rank L c r < rank L c s := by
+  have hm := rank_mono L c (r + 1) s (by omega)
+  have he : rank L c (r + 1) = rank L c r + 1 := by
+    unfold rank
+    rw [List.take_succ_eq_append_getElem hr, List.count_append]
+    have hh : L[r] = c := by rwa [List.getElem_eq_getD ⊥]
+    simp [hh]
+  omega
 
 private theorem lf_bound {α : Type*} [LinearOrder α] (L : List (WithBot α))
     (r : ℕ) (hr : r < L.length) : lf L r < L.length := by
-  have h := countLess_add_count_le L (L.getD r ⊥)
-  have hc : (L.take r).count (L.getD r ⊥) < L.count (L.getD r ⊥) := by
-    have he := List.take_append_drop r L
-    have hd : 0 < (L.drop r).count (L.getD r ⊥) := by
-      apply List.count_pos_iff.mpr
-      simp only [List.getD, List.getElem?_eq_getElem hr, Option.getD_some]
-      have hh : 0 < (L.drop r).length := by simp; omega
-      simpa using (List.getElem_mem (n := 0) hh)
-    have hh := congrArg (List.count (L.getD r ⊥)) he
-    simp only [List.count_append] at hh
-    omega
-  unfold lf rank
-  omega
+  have h := rank_strict L (L.getD r ⊥) r L.length hr hr rfl
+  simp only [rank, List.take_length] at h
+  exact (Nat.add_lt_add_left h _).trans_le (countLess_add_count_le L _)
 
 /-- A sentinel-free word `P` is a prefix of `u ++ ⊥ :: v` (letters lifted to `WithBot α`) exactly
 when it is a prefix of `u`: the sentinel `⊥` stops every match. -/
@@ -272,18 +272,6 @@ private theorem rotation_injective {α : Type*} [LinearOrder α] (t : List α)
   rw [hs i hi, hs j hj] at he
   omega
 
-private theorem append_lt_append_same_length {α : Type*} [LinearOrder α]
-    (u v : List α) (c : α) (huv : u.length = v.length) :
-    u ++ [c] < v ++ [c] ↔ u < v := by
-  induction u generalizing v with
-  | nil => have : v = [] := List.length_eq_zero_iff.mp huv.symm; subst v; simp
-  | cons a u ih =>
-    cases v with
-    | nil => simp at huv
-    | cons b v =>
-      simp only [List.length_cons, Nat.add_right_cancel_iff] at huv
-      simp only [List.cons_append, List.cons_lt_cons_iff, ih v huv]
-
 private theorem rotate_right {α : Type*} (u : List α) (d : α) (hu : u ≠ []) :
     u.rotate (u.length - 1) = u.getLastD d :: u.dropLast := by
   induction u using List.reverseRecOn with
@@ -311,20 +299,13 @@ private theorem predecessor_lt {α : Type*} [LinearOrder α] (t : List α) (i j 
           ((withSentinel t).rotate i).getLastD ⊥ ∧
             (withSentinel t).rotate j < (withSentinel t).rotate i := by
   rw [predecessor_rotation, predecessor_rotation, List.cons_lt_cons_iff]
-  apply or_congr Iff.rfl
-  apply and_congr_right
-  intro he
+  refine or_congr Iff.rfl (and_congr_right fun he => ?_)
   have hn : ∀ k, (withSentinel t).rotate k ≠ [] := by intro k; simp [withSentinel]
-  have hh : ∀ k, (withSentinel t).rotate k =
-      ((withSentinel t).rotate k).dropLast ++ [((withSentinel t).rotate k).getLastD ⊥] := by
-    intro k
-    have hne := hn k
-    generalize (withSentinel t).rotate k = u at *
-    induction u using List.reverseRecOn with
-    | nil => contradiction
-    | append_singleton a u ih => simp
-  conv_rhs => rw [hh j, hh i, he]
-  exact (append_lt_append_same_length _ _ _ (by simp [withSentinel])).symm
+  simp only [List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast (hn _),
+    Option.getD_some] at he
+  conv_rhs => rw [← List.dropLast_append_getLast (hn j), ← List.dropLast_append_getLast (hn i)]
+  rw [he, List.append_lt_append_iff_of_length_eq (by simp)]
+  simp
 
 private theorem sortedRotations_strict {α : Type*} [LinearOrder α] (t : List α) :
     (sortedRotations t).Pairwise
@@ -348,32 +329,18 @@ private theorem count_before {α β : Type*} [LinearOrder β] (L : List α) (d :
     (f : α → β) (p : α → Bool) (hL : L.Pairwise (fun a b => f a < f b))
     (r : ℕ) (hr : r < L.length) :
     L.countP (fun a => p a && decide (f a < f (L.getD r d))) = (L.take r).countP p := by
-  induction L generalizing r with
-  | nil => simp at hr
-  | cons a L ih =>
-    have hp := List.pairwise_cons.mp hL
-    cases r with
-    | zero =>
-      simp only [List.getD, List.getElem?_cons_zero, Option.getD_some, List.take_zero,
-        List.countP_nil]
-      apply List.countP_eq_zero.mpr
-      intro b hb
-      simp only [List.mem_cons] at hb
-      rcases hb with rfl | hb
-      · simp
-      · have := hp.1 b hb
-        simp only [Bool.and_eq_true]
-        exact fun h => (not_lt_of_gt this) (of_decide_eq_true h.2)
-    | succ r =>
-      have hr' : r < L.length := by simpa using hr
-      have hm : L.getD r d ∈ L := by simp [List.getD, hr']
-      have ha := hp.1 _ hm
-      simp only [List.getD, List.getElem?_cons_succ, List.take_succ_cons]
-      change (a :: L).countP (fun b => p b && decide (f b < f (L.getD r d))) =
-        (a :: L.take r).countP p
-      rw [List.countP_cons, List.countP_cons, ih hp.2 r hr']
-      change f a < f (L[r]?.getD d) at ha
-      simp [ha]
+  rw [← List.getElem_eq_getD (h := hr)]
+  have hs : L.take r ++ L[r] :: L.drop (r + 1) = L := by
+    rw [← List.drop_eq_getElem_cons hr, List.take_append_drop]
+  rw [← hs, List.pairwise_append, List.pairwise_cons] at hL
+  obtain ⟨_, ⟨hafter, _⟩, hbefore⟩ := hL
+  conv_lhs => arg 2; rw [← hs]
+  rw [List.countP_append, (List.countP_eq_zero (l := _ :: _)).mpr ?_, Nat.add_zero]
+  · exact List.countP_congr fun a ha => by simp [hbefore a ha _ (.head _)]
+  · intro a ha
+    rcases List.mem_cons.mp ha with rfl | ha
+    · simp
+    · simp [not_lt_of_gt (hafter a ha)]
 
 private theorem predecessor_perm (n : ℕ) :
     ((List.range (n + 1)).map (fun i => (i + n) % (n + 1))).Perm (List.range (n + 1)) := by
@@ -561,21 +528,6 @@ private theorem lf_surjective {α : Type*} [LinearOrder α] (t : List α) (s : �
     simp [Nat.mod_eq_of_lt hi]
   refine ⟨r, hr', sortedRotations_getD_injective t _ _ hl.1 hs ?_⟩
   rw [hl.2, he', hp]
-
-private theorem rank_mono {α : Type*} [LinearOrder α] (L : List (WithBot α))
-    (c : WithBot α) (r s : ℕ) (hrs : r ≤ s) : rank L c r ≤ rank L c s := by
-  exact (List.take_prefix_take_left (l := L) hrs).count_le c
-
-private theorem rank_strict {α : Type*} [LinearOrder α] (L : List (WithBot α))
-    (c : WithBot α) (r s : ℕ) (hr : r < L.length) (hrs : r < s)
-    (hc : L.getD r ⊥ = c) : rank L c r < rank L c s := by
-  have hm := rank_mono L c (r + 1) s (by omega)
-  have he : rank L c (r + 1) = rank L c r + 1 := by
-    unfold rank
-    rw [List.take_succ_eq_append_getElem hr, List.count_append]
-    have hh : L[r] = c := by rwa [List.getElem_eq_getD ⊥]
-    simp [hh]
-  omega
 
 private theorem countLess_mono_block {α : Type*} [LinearOrder α]
     (L : List (WithBot α)) (a b : WithBot α) (hab : a < b) :
