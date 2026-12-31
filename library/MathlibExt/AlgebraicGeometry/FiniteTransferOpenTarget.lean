@@ -110,10 +110,7 @@ private theorem compare_pullbacks {X X' Y Y' Z Z' : Scheme.{0}}
     (p : IsPullback a f f' c) (q : b ≫ g' = g ≫ c) :
     ∃ m : pullback f g ⟶ pullback f' g', m ≫ pullback.fst _ _ = pullback.fst _ _ ≫ a ∧
       IsPullback m (pullback.snd f g) (pullback.snd f' g') b := by
-  let m : pullback f g ⟶ pullback f' g' :=
-    pullback.lift (pullback.fst f g ≫ a) (pullback.snd f g ≫ b)
-      (by rw [Category.assoc, p.w, ← Category.assoc, pullback.condition, Category.assoc,
-        Category.assoc, q])
+  let m := pullback.map f g f' g' a b c p.w.symm q.symm
   have hm : m ≫ pullback.fst f' g' = pullback.fst f g ≫ a := pullback.lift_fst ..
   refine ⟨m, hm, ?_⟩
   apply IsPullback.of_right _ (pullback.lift_snd ..) (IsPullback.of_hasPullback f' g')
@@ -146,18 +143,6 @@ private instance targetMap_open (j : X ⟶ Y) [IsOpenImmersion j.left] :
   MorphismProperty.of_isPullback (targetMap_pullback j).flip
     (inferInstance : IsOpenImmersion j.left)
 
-private theorem targetMap_range (j : X ⟶ Y) (x : productScheme U Y)
-    (h : p₂ U Y x ∈ Set.range j.left) :
-    x ∈ Set.range (targetMap U j) := by
-  have hx : x ∈ Set.range (pullback.fst (p₂ U Y) j.left) := by
-    rw [Scheme.Pullback.range_fst]
-    exact h
-  obtain ⟨t, rfl⟩ := hx
-  refine ⟨(targetMap_pullback (U := U) j).isoPullback.inv t, ?_⟩
-  have e := (targetMap_pullback (U := U) j).isoPullback_hom_fst
-  exact congrArg (fun a : pullback (p₂ U Y) j.left ⟶ productScheme U Y ↦ a t)
-    ((Iso.inv_comp_eq _).mpr e.symm)
-
 private theorem in_image {Z W : Scheme.{0}} (f : Z ⟶ W) [IsFinite f] (x : Z) :
     closure {f x} ⊆ Set.range f :=
   closure_minimal (Set.singleton_subset_iff.mpr (Set.mem_range_self _)) f.isClosedMap.isClosed_range
@@ -188,7 +173,10 @@ private theorem lift_generator (j : X ⟶ Y) [IsOpenImmersion j.left] (g : Gener
   let p := g.presentation
   have hs : Set.range p.inclusion ⊆ Set.range (targetMap U j) := by
     rw [p.support_eq]
-    exact fun x hx ↦ targetMap_range j x (h x hx)
+    intro x hx
+    obtain ⟨y, hy⟩ := h x hx
+    obtain ⟨t, ht, _⟩ := Scheme.exists_preimage_of_isPullback (targetMap_pullback j) x y hy.symm
+    exact ⟨t, ht⟩
   let m := IsOpenImmersion.lift (targetMap U j) p.inclusion hs
   have hm : m ≫ targetMap U j = p.inclusion := IsOpenImmersion.lift_fac ..
   have : IsClosedImmersion (m ≫ targetMap U j) := hm.symm ▸ p.closed
@@ -286,9 +274,8 @@ private theorem intersection_comparison {g : Generator U X} {h : Generator X X}
 private theorem component_comparison {Z W : Scheme.{0}} (f : Z ⟶ W) [IsIso f] :
     ∃ e : irreducibleComponents Z ≃ irreducibleComponents W,
       ∀ z, f z.2.1.genericPoint = (e z).2.1.genericPoint := by
-  have hs (y : W) : (f ⁻¹' {y}).Subsingleton := by
-    intro a ha b hb
-    exact f.homeomorph.injective ((show f a = y from ha).trans (show f b = y from hb).symm)
+  have hs (y : W) : (f ⁻¹' {y}).Subsingleton :=
+    Set.subsingleton_singleton.preimage f.homeomorph.injective
   let e := (irreducibleComponentsEquivOfIsPreirreducibleFiber f f.continuous f.isOpenMap
     (fun y ↦ (hs y).isPreirreducible) f.homeomorph.surjective).symm.toEquiv
   refine ⟨e, fun z ↦ ?_⟩
@@ -341,29 +328,13 @@ private theorem compare_cycles {g : Generator U X} {h : Generator X X} {h' : Gen
     supportMap (targetMap U j) d.cycle = supportMap (𝟙 (productScheme U Y)) d'.cycle := by
   obtain ⟨m, im, hm, ht⟩ := intersection_comparison j p d d'
   obtain ⟨e, he⟩ := component_comparison m
-  let := d.noetherian
-  let := d'.noetherian
-  let : Finite (irreducibleComponents (compositionScheme g h)) :=
-    NoetherianSpace.finite_irreducibleComponents.to_subtype
-  let : Finite (irreducibleComponents (compositionScheme g h')) :=
-    NoetherianSpace.finite_irreducibleComponents.to_subtype
-  let := Fintype.ofFinite (irreducibleComponents (compositionScheme g h))
-  let := Fintype.ofFinite (irreducibleComponents (compositionScheme g h'))
   unfold CompositionGeometry.cycle
   rw [map_sum, map_sum]
-  refine Fintype.sum_equiv e _ _ fun z ↦ ?_
+  refine Finset.sum_equiv e (by simp) fun z _ ↦ ?_
   rw [map_zsmul, map_zsmul, ht _ _ (he z) (d.tor z) (d'.tor (e z)),
     degree_comparison hm, he z, supportMap_generator, supportMap_id, d.image_eq, d'.image_eq]
-  have eq : IsGenericPoint (targetMap U j (d.projection.map z.2.1.genericPoint))
-      (closure (targetMap U j '' closure {d.projection.map z.2.1.genericPoint})) :=
-    (show IsGenericPoint (d.projection.map z.2.1.genericPoint)
-      (closure {d.projection.map z.2.1.genericPoint}) from rfl).image (targetMap U j).continuous
-  have hp := congrArg (fun f : compositionScheme g h ⟶ productScheme U Y ↦ f z.2.1.genericPoint) hm
-  change d'.projection.map (m z.2.1.genericPoint) = _ at hp
-  rw [he] at hp
-  rw [hp, show closure (targetMap U j '' closure {d.projection.map z.2.1.genericPoint}) = _
-    from eq.symm]
-  rfl
+  rw [closure_image_closure (targetMap U j).continuous, Set.image_singleton,
+    ← Scheme.Hom.comp_apply, ← hm, Scheme.Hom.comp_apply, he z]
 
 variable (D : CompositionSystem k) (G : GraphSystem k) [CorrespondenceLaws D G]
 
@@ -404,6 +375,15 @@ public theorem generator_factors_open (j : X ⟶ Y) [IsOpenImmersion j.left] (g 
   simp only [post, AddMonoidHom.coe_mk, ZeroHom.coe_mk, compose_generators]
   exact (compare_cycles j pa _ _).symm
 
+/-- Given a finite correspondence generator between smooth separated finite-type schemes
+over a field and a scheme map into their product, each point of the pullback of the
+presentation maps by the second projection and then the given map into the generator's support. -/
+private theorem mem_support_of_pullback (g : Generator U X) {T : Scheme.{0}}
+    (a : T ⟶ productScheme U X) (t : intersectionScheme g.presentation.inclusion a) :
+    a (pullback.snd g.presentation.inclusion a t) ∈ (g.support : Set (productScheme U X)) := by
+  rw [← g.presentation.support_eq]
+  exact ⟨_, intersectionPointEq g.presentation.inclusion a t⟩
+
 -- The target map in the support test need not be the same as the source restriction.
 private theorem support_composite {B : SmoothScheme k} (f : V ⟶ U) (j : B ⟶ Y)
     (z : irreducibleComponents V.scheme.left) (g : Generator U Y)
@@ -416,34 +396,17 @@ private theorem support_composite {B : SmoothScheme k} (f : V ⟶ U) (j : B ⟶ 
   rw [d.image_eq] at hp
   obtain ⟨t, rfl⟩ := in_image d.projection.map _ hp
   let b := (G.geometry V U f).image z
-  let l := pullback.fst (leftInclusion b) (rightInclusion g)
-  let r := pullback.snd (leftInclusion b) (rightInclusion g)
-  let x := pullback.fst b.presentation.inclusion (t₁ V U Y)
-  let y := pullback.fst g.presentation.inclusion (t₂ V U Y)
-  have hx : b.presentation.inclusion (x (l t)) ∈ b.support := by
-    change b.presentation.inclusion (x (l t)) ∈ (b.support : Set (productScheme V U))
-    rw [← b.presentation.support_eq]; exact Set.mem_range_self _
-  have hy : g.presentation.inclusion (y (r t)) ∈ g.support := by
-    change g.presentation.inclusion (y (r t)) ∈ (g.support : Set (productScheme U Y))
-    rw [← g.presentation.support_eq]; exact Set.mem_range_self _
-  have e : l ≫ x ≫ b.presentation.inclusion ≫ p₂ V U =
-      r ≫ y ≫ g.presentation.inclusion ≫ p₁ U Y := by
-    have hl : x ≫ b.presentation.inclusion = leftInclusion (Y := Y) b ≫ t₁ V U Y :=
-      pullback.condition
-    have hr : y ≫ g.presentation.inclusion = rightInclusion (U := V) g ≫ t₂ V U Y :=
-      pullback.condition
-    have hm : l ≫ leftInclusion b = r ≫ rightInclusion g := pullback.condition
-    rw [← Category.assoc x, hl, ← Category.assoc y, hr, Category.assoc, Category.assoc,
-      ← Category.assoc l, hm, Category.assoc, pullback.condition]
-  have e' : d.projection.map ≫ p₂ V Y = r ≫ y ≫ g.presentation.inclusion ≫ p₂ U Y := by
-    rw [d.projection.snd_eq, ← Category.assoc y, pullback.condition, Category.assoc]
-    rfl
-  have h := graph_second f (G.geometry V U f) z _ hx
-  change (l ≫ x ≫ b.presentation.inclusion ≫ p₂ V U) t ∈ Set.range f.left at h
-  rw [e] at h
+  let l := pullback.fst (leftInclusion b) (rightInclusion g) t
+  let r := pullback.snd (leftInclusion b) (rightInclusion g) t
+  have e : leftInclusion b l = rightInclusion g r :=
+    intersectionPointEq (leftInclusion b) (rightInclusion g) t
+  have hx : t₁ V U Y (leftInclusion b l) ∈ b.support := mem_support_of_pullback b _ l
+  rw [e] at hx
   change (d.projection.map ≫ p₂ V Y) t ∈ Set.range j.left
-  rw [e']
-  exact hg _ hy h
+  rw [d.projection.snd_eq]
+  refine hg (t₂ V U Y (rightInclusion g r)) (mem_support_of_pullback g (t₂ V U Y) r) ?_
+  rw [← intersectionPointEq (p₂ V U) (p₁ U Y) (rightInclusion g r)]
+  exact graph_second f (G.geometry V U f) z _ hx
 
 /-- Restricting a generator along `f` factors through the graph of the open immersion `j`
 if its second coordinate lies in that open wherever its first coordinate lies in `f`. -/
