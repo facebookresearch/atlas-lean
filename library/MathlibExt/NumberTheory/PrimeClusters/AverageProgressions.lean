@@ -17,6 +17,7 @@ import MathlibExt.NumberTheory.DirichletPolynomial.DivisorMoments
 import MathlibExt.NumberTheory.SmoothPrimePairsEH.Progressions
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import Mathlib.NumberTheory.LSeries.Nonvanishing
+import MathlibExt.NumberTheory.PrimeCounting.ArithmeticLargeSieve
 import MathlibExt.NumberTheory.PrimeCounting.WeightedLargeSieve
 import Mathlib.Tactic
 
@@ -91,39 +92,6 @@ private lemma sieveAtLevel (q : ℕ) [NeZero q] (N : ℕ) (a : ℕ → ℂ) :
   rw [gaussLift h, norm_mul, mul_pow, norm_gaussSum_stdAddChar h.inv, Real.sq_sqrt (by positivity),
     mul_comm]
 
-private lemma fractionSpacing {r s D a b : ℕ} (hr : 0 < r) (hs : 0 < s)
-    (har : a < r) (hbs : b < s) (hrD : r ≤ D) (hsD : s ≤ D) (hne : a * s ≠ b * r) :
-    1 / (D : ℝ) ^ 2 ≤ ‖(((a : ℝ) / r - (b : ℝ) / s : ℝ) : AddCircle (1 : ℝ))‖ := by
-  have hr' : (0 : ℝ) < r := by exact_mod_cast hr
-  have hs' : (0 : ℝ) < s := by exact_mod_cast hs
-  let d := (a : ℝ) / r - (b : ℝ) / s
-  let z : ℤ := a * (s : ℤ) - b * (r : ℤ) - round d * (r * s : ℤ)
-  have hz : (z : ℝ) = (d - round d) * (r * (s : ℝ)) := by
-    simp only [z, d]
-    push_cast
-    field_simp
-  have hne' : z ≠ 0 := by
-    intro he
-    rw [he, Int.cast_zero, eq_comm, mul_eq_zero,
-      or_iff_left (mul_pos hr' hs').ne', sub_eq_zero] at hz
-    have hx : (a : ℝ) / r < 1 := (div_lt_one hr').mpr (by exact_mod_cast har)
-    have hy : (b : ℝ) / s < 1 := (div_lt_one hs').mpr (by exact_mod_cast hbs)
-    have hu : (-1 : ℤ) < round d ∧ round d < 1 := by
-      have h0 : (0 : ℝ) ≤ a / (r : ℝ) := by positivity
-      have h1 : (0 : ℝ) ≤ b / (s : ℝ) := by positivity
-      exact_mod_cast (show (-1 : ℝ) < round d ∧ (round d : ℝ) < 1 by
-        rw [← hz]; unfold d; constructor <;> linarith)
-    rw [show round d = 0 by omega, Int.cast_zero] at hz
-    have heq := sub_eq_zero.mp hz
-    exact hne (by exact_mod_cast (div_eq_div_iff hr'.ne' hs'.ne').mp heq)
-  rw [UnitAddCircle.norm_eq]
-  have h : (1 : ℝ) ≤ |(z : ℝ)| := by exact_mod_cast Int.one_le_abs hne'
-  rw [hz, abs_mul, abs_of_pos (mul_pos hr' hs')] at h
-  refine (one_div_le_one_div_of_le (mul_pos hr' hs') ?_).trans
-    ((div_le_iff₀ (mul_pos hr' hs')).mpr h)
-  rw [sq]
-  gcongr
-
 open Classical in
 /-- For positive `D`, the primitive Dirichlet character second moment over moduli `1` through
 `D`, weighted by the modulus divided by its totient, is bounded by `N + 3 D² / 2` times the
@@ -139,9 +107,12 @@ public theorem primitiveCharacterSieve (D N : ℕ) (hD : 0 < D) (a : ℕ → ℂ
       1 / (D : ℝ) ^ 2 ≤ ‖((x p - x t : ℝ) : AddCircle (1 : ℝ))‖ := by
     obtain ⟨i,u⟩ := p
     obtain ⟨j,v⟩ := t
-    refine fractionSpacing (Nat.succ_pos i.val) (Nat.succ_pos j.val)
-      (ZMod.val_lt (u : ZMod (i.val + 1))) (ZMod.val_lt (v : ZMod (j.val + 1)))
-      i.isLt j.isLt ?_
+    refine le_trans ?_ (PrimeCounting.btFareySpacing _ _ _ _ D (Nat.succ_pos i.val)
+      (Nat.succ_pos j.val) (ZMod.val_lt (u : ZMod (i.val + 1)))
+      (ZMod.val_lt (v : ZMod (j.val + 1))) j.isLt ?_)
+    · rw [sq]
+      exact one_div_le_one_div_of_le (by positivity)
+        (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr i.isLt) (by positivity))
     intro he
     have hcop {m : ℕ} [NeZero m] (a : (ZMod m)ˣ) : (a : ZMod m).val.Coprime m := by
       rw [← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val]
@@ -184,6 +155,15 @@ private noncomputable def twistPrefix (χ : DirichletCharacter ℂ q) (f : Arith
 private noncomputable def smoothSum (χ : DirichletCharacter ℂ q) (f : ArithmeticFunction ℝ)
     (Y : ℝ) := ∑ n ∈ Ioc 0 ⌊Y⌋₊, χ n * (f n : ℂ) * logWeight Y n
 
+/-- For `1 ≤ Y`, the logarithmic weight vanishes outside `0 < n ≤ ⌊Y⌋₊`. -/
+private lemma logWeight_eq_zero_of_notMem {Y : ℝ} (hY : 1 ≤ Y) {n : ℕ}
+    (hn : n ∉ Ioc 0 ⌊Y⌋₊) : logWeight Y n = 0 := by
+  rcases n.eq_zero_or_pos with rfl | hp
+  · simp [logWeight]
+  have hl := Nat.lt_of_floor_lt (lt_of_not_ge fun h ↦ hn (mem_Ioc.mpr ⟨hp, h⟩))
+  rw [logWeight, ite_eq_right hp.ne', max_eq_left
+    (sub_nonpos.mpr (Real.log_le_log (zero_lt_one.trans_le hY) hl.le))]
+
 private lemma smooth_convolution (χ : DirichletCharacter ℂ q) (f g : ArithmeticFunction ℝ)
     {Y : ℝ} (hY : 1 ≤ Y) :
     smoothSum χ (f * g) Y = ∑ p ∈ Ioc 0 ⌊Y⌋₊ ×ˢ Ioc 0 ⌊Y⌋₊,
@@ -203,15 +183,11 @@ private lemma smooth_convolution (χ : DirichletCharacter ℂ q) (f g : Arithmet
   rw [sum_congr rfl h]
   simp_rw [sum_filter]
   rw [sum_comm]
-  refine sum_congr rfl fun p hp ↦ ?_
-  by_cases hpn : p.1 * p.2 ∈ S
-  · rw [sum_ite_eq, ite_eq_left hpn]
-  have hpos := Nat.mul_pos (mem_Ioc.mp (mem_product.mp hp).1).1 (mem_Ioc.mp (mem_product.mp hp).2).1
-  have hgt := Nat.lt_of_floor_lt (lt_of_not_ge fun hle ↦ hpn (mem_Ioc.mpr ⟨hpos, hle⟩))
-  have hz : logWeight Y (p.1 * p.2) = 0 := by
-    rw [logWeight, ite_eq_right hpos.ne', max_eq_left (sub_nonpos.mpr
-      (Real.log_le_log (by linarith) hgt.le))]
-  simp [F, hz]
+  refine sum_congr rfl fun p _ ↦ ?_
+  rw [sum_ite_eq]
+  split
+  · rfl
+  · simp [logWeight_eq_zero_of_notMem hY ‹p.1 * p.2 ∉ S›]
 
 private lemma log_box_eq (Y : ℝ) (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (z : ℂ) :
     (∫ t in Set.Icc (0 : ℝ) (Real.log Y),
@@ -303,12 +279,7 @@ private lemma shortProduct_le (U n : ℕ) :
   refine (abs_sum_le_sum_abs ..).trans ?_
   have he : (∑ p ∈ n.divisorsAntidiagonal, vonMangoldt p.2) = Real.log n := by
     rw [← vonMangoldt_sum]
-    refine (sum_bij' (fun p _ ↦ p.swap) (fun p _ ↦ p.swap)
-      (fun p h ↦ Nat.swap_mem_divisorsAntidiagonal.mpr h)
-      (fun p h ↦ Nat.swap_mem_divisorsAntidiagonal.mpr h)
-      (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (g := fun p ↦ vonMangoldt p.1)
-      (fun _ _ ↦ rfl)).trans ?_
-    exact Nat.sum_divisorsAntidiagonal (fun x _ ↦ vonMangoldt x)
+    exact Nat.sum_divisorsAntidiagonal' (fun _ y ↦ vonMangoldt y)
   refine le_trans (sum_le_sum ?_) he.le
   intro p _
   rw [abs_mul]
@@ -351,22 +322,23 @@ private lemma level_sum (D : ℕ) (f : ℕ → ℝ) :
   rw [← Ico_add_one_add_one_eq_Ioc, ← sum_Ico_add', ← range_eq_Ico]
   exact (Fin.sum_univ_eq_sum_range (fun n ↦ f (n+1)) D).symm
 
+/-- In an additive commutative monoid, a sum on `[0, M]` can omit zero if `g 0 = 0`. -/
+private lemma sum_range_succ_eq_sum_Ioc {R : Type*} [AddCommMonoid R] {M : ℕ}
+    (g : ℕ → R) (hg : g 0 = 0) : ∑ n ∈ range (M + 1), g n = ∑ n ∈ Ioc 0 M, g n := by
+  rw [sum_range_succ', hg, add_zero, range_eq_Ico, sum_Ico_add', Ico_add_one_add_one_eq_Ioc]
+
 private lemma prefix_sieve {D M : ℕ} (hD : 0 < D) (f : ArithmeticFunction ℝ) :
     ∑ i ∈ primitive D, (i.1 : ℝ) / i.1.totient * ‖twistPrefix i.2 f M‖ ^ 2 ≤
       (((M + 1 : ℕ) : ℝ) + 3 * (D : ℝ) ^ 2 / 2) * ∑ n ∈ Ioc 0 M, |f n| ^ 2 := by
-  have he (g : ℕ → ℝ) (h : g 0 = 0) : ∑ n ∈ range (M + 1), g n = ∑ n ∈ Ioc 0 M, g n := by
-    rw [sum_range_succ', h, add_zero, range_eq_Ico, sum_Ico_add', Ico_add_one_add_one_eq_Ioc]
   have h := primitiveCharacterSieve D (M + 1) hD (fun n ↦ (f n : ℂ))
-  rw [primitive, sum_sigma, level_sum, ← he (fun n ↦ |f n| ^ 2) (by simp)]
+  rw [primitive, sum_sigma, level_sum, ← sum_range_succ_eq_sum_Ioc (fun n ↦ |f n| ^ 2) (by simp)]
   simp only [norm_real, Real.norm_eq_abs] at h
   refine le_trans (le_of_eq ?_) h
   refine sum_congr rfl fun i _ ↦ ?_
   rw [mul_sum]
   refine sum_congr rfl fun χ _ ↦ ?_
   dsimp only
-  rw [sum_range_succ', ArithmeticFunction.map_zero, ofReal_zero, zero_mul, add_zero,
-    range_eq_Ico, sum_Ico_add' (fun k : ℕ ↦ (f k : ℂ) * χ k) 0 M 1,
-    Ico_add_one_add_one_eq_Ioc]
+  rw [sum_range_succ_eq_sum_Ioc (fun k ↦ (f k : ℂ) * χ k) (by simp)]
   simp only [twistPrefix, mul_comm]
 
 private lemma long_moment {D M : ℕ} (hD : 0 < D) (S : Finset CharIndex)
@@ -389,37 +361,35 @@ private lemma long_moment {D M : ℕ} (hD : 0 < D) (S : Finset CharIndex)
       (by positivity) (by positivity)
     _ = _ := by ring
 
+/-- On a finite set, if `r² ≤ f * g` pointwise and `f, g` are nonnegative with sums bounded
+by `A, B` respectively, the square of the sum of `r` is at most `A * B`. -/
+private lemma sum_sq_le_of_moment_bounds {ι : Type*} {s : Finset ι} {r f g : ι → ℝ} {A B : ℝ}
+    (hf : ∀ i ∈ s, 0 ≤ f i) (hg : ∀ i ∈ s, 0 ≤ g i) (hr : ∀ i ∈ s, r i ^ 2 ≤ f i * g i)
+    (hA : ∑ i ∈ s, f i ≤ A) (hB : ∑ i ∈ s, g i ≤ B) : (∑ i ∈ s, r i) ^ 2 ≤ A * B :=
+  (sum_sq_le_sum_mul_sum_of_sq_le_mul s hf hg hr).trans
+    (mul_le_mul hA hB (sum_nonneg hg) ((sum_nonneg hf).trans hA))
+
 private lemma long_box {D M N : ℕ} (hD : 0 < D) (S : Finset CharIndex)
     (hS : S ⊆ primitive D) {P : ℝ} (hp : 0 < P) (hP : ∀ i ∈ S, P ≤ i.1)
     (f g : ArithmeticFunction ℝ) (hf : ∀ n ≤ D ^ 2, f n = 0) (hg : ∀ n ≤ D ^ 2, g n = 0)
     {L : ℝ} (hL : 0 ≤ L) (hfm : ∀ n ∈ Ioc 0 M, |f n| ≤ L)
     (hgn : ∀ n ∈ Ioc 0 N, |g n| ≤ L) {X : ℝ} (hmn : (M : ℝ) * N ≤ X) :
     ∑ i ∈ S, ‖twistPrefix i.2 f M * twistPrefix i.2 g N‖ / i.1.totient ≤ 4 * X * L ^ 2 / P := by
-  let w (i : CharIndex) := (i.1 : ℝ) / i.1.totient
-  let F (i : CharIndex) := w i * ‖twistPrefix i.2 f M‖ ^ 2
-  let G (i : CharIndex) := w i * ‖twistPrefix i.2 g N‖ ^ 2
-  have hw (i : CharIndex) : 0 ≤ w i := by unfold w; positivity
   rw [le_div_iff₀ hp, sum_mul]
   calc
-    _ ≤ ∑ i ∈ S, Real.sqrt (F i) * Real.sqrt (G i) := by
-      refine sum_le_sum fun i hi ↦ ?_
-      dsimp only [F, G]
-      rw [Real.sqrt_mul (hw i), Real.sqrt_mul (hw i), Real.sqrt_sq (norm_nonneg _),
-        Real.sqrt_sq (norm_nonneg _), mul_mul_mul_comm (Real.sqrt _), Real.mul_self_sqrt (hw i),
-        norm_mul]
-      refine (mul_le_mul_of_nonneg_left (hP i hi) (by positivity :
-        0 ≤ ‖twistPrefix i.2 f M‖ * ‖twistPrefix i.2 g N‖ / i.1.totient)).trans_eq ?_
-      unfold w
-      ring
-    _ ≤ Real.sqrt (∑ i ∈ S, F i) * Real.sqrt (∑ i ∈ S, G i) :=
-      Real.sum_sqrt_mul_sqrt_le S (fun i ↦ mul_nonneg (hw i) (sq_nonneg _))
-        (fun i ↦ mul_nonneg (hw i) (sq_nonneg _))
-    _ ≤ Real.sqrt ((2 * (M : ℝ) * L) ^ 2) * Real.sqrt ((2 * (N : ℝ) * L) ^ 2) :=
-      mul_le_mul (Real.sqrt_le_sqrt (long_moment hD S hS f hf hfm))
-        (Real.sqrt_le_sqrt (long_moment hD S hS g hg hgn)) (by positivity) (by positivity)
-    _ = 4 * (M * (N : ℝ)) * L ^ 2 := by
-      rw [Real.sqrt_sq (by positivity), Real.sqrt_sq (by positivity)]
-      ring
+    _ ≤ (2 * M * L) * (2 * N * L) := by
+      apply le_of_sq_le_sq _ (by positivity)
+      rw [mul_pow]
+      refine sum_sq_le_of_moment_bounds (by intros; positivity) (by intros; positivity) ?_
+        (long_moment hD S hS f hf hfm) (long_moment hD S hS g hg hgn)
+      intro i hi
+      rw [norm_mul]
+      calc
+        _ ≤ (‖twistPrefix i.2 f M‖ * ‖twistPrefix i.2 g N‖ / i.1.totient * i.1) ^ 2 := by
+          gcongr
+          exact hP i hi
+        _ = _ := by ring
+    _ = 4 * (M * (N : ℝ)) * L ^ 2 := by ring
     _ ≤ _ := by gcongr
 
 private lemma sum_smooth_le (S : Finset CharIndex) (f g : ArithmeticFunction ℝ)
@@ -667,11 +637,7 @@ private lemma smoothSum_eq (χ : DirichletCharacter ℂ q) {Y X : ℝ} (hY : 1 �
   · intro n hn
     exact mem_range.mpr (Nat.lt_succ_of_le ((mem_Ioc.mp hn).2.trans (Nat.floor_mono hy)))
   intro n _ hn
-  rcases n.eq_zero_or_pos with rfl | hp
-  · simp
-  have hl := Nat.lt_of_floor_lt (lt_of_not_ge fun h ↦ hn (mem_Ioc.mpr ⟨hp,h⟩))
-  rw [logWeight, ite_eq_right hp.ne', max_eq_left
-    (sub_nonpos.mpr (Real.log_le_log (by linarith) hl.le)), ofReal_zero, mul_zero]
+  rw [logWeight_eq_zero_of_notMem hY hn, ofReal_zero, mul_zero]
 
 private lemma triangleTwist_le (χ : DirichletCharacter ℂ q) {X : ℝ} (hx : 4 ≤ X) :
     ‖triangleTwist χ X‖ ≤ ‖smoothSum χ vonMangoldt X‖ +
@@ -764,10 +730,7 @@ private lemma nonprime_error {X : ℝ} (hx : 1 ≤ X) (χ : DirichletCharacter �
   rw [triangleTwist, ← sum_sub_distrib]
   refine le_trans (norm_sum_le ..) (le_trans ?_ (Chebyshev.psi_sub_theta_le hx))
   rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, sum_filter]
-  have he : ∀ g : ℕ → ℝ, g 0 = 0 → ∑ n ∈ Ioc 0 ⌊X⌋₊, g n = ∑ n ∈ range (⌊X⌋₊ + 1), g n := by
-    intro g hg
-    rw [sum_range_succ', hg, add_zero, range_eq_Ico, sum_Ico_add', Ico_add_one_add_one_eq_Ioc]
-  rw [he _ (by simp)]
+  rw [← sum_range_succ_eq_sum_Ioc _ (by simp)]
   refine sum_le_sum fun n hn ↦ ?_
   by_cases hp : n.Prime
   · simp [primeWeight, hp, mul_assoc]
@@ -857,17 +820,20 @@ open Filter MetaMathlibExt.DirichletPolynomial
 @[expose] public noncomputable def primeError (X : ℝ) (q : ℕ) : ℝ :=
   ⨆ a : (ZMod q)ˣ, |primeProgression X a.val - triangleMass X / q.totient|
 
+private lemma primeError_nonneg {X : ℝ} (hq : 0 < q) : 0 ≤ primeError X q := by
+  have : NeZero q := ⟨hq.ne'⟩
+  unfold primeError
+  exact le_ciSup_of_le (Set.finite_range _).bddAbove 1 (abs_nonneg _)
+
 /-- The progression error bound includes nonunits with zero main term for `0 < q ≤ X/4`. -/
 public lemma primeProgression_error [NeZero q] {X : ℝ} (hx : 0 < X) (hqX : (q : ℝ) ≤ X / 4)
     (a : ZMod q) :
     |primeProgression X a - (if IsUnit a then triangleMass X / q.totient else 0)| ≤
       primeError X q := by
-  unfold primeError
-  have hb := Set.finite_range (fun u : (ZMod q)ˣ ↦
-    |primeProgression X u.val - triangleMass X / q.totient|)
   split
   · obtain ⟨u,rfl⟩ := ‹IsUnit a›
-    exact le_ciSup hb.bddAbove u
+    unfold primeError
+    exact le_ciSup_of_le (Set.finite_range _).bddAbove u le_rfl
   · have hz : primeProgression X a = 0 := by
       refine sum_eq_zero fun n _ ↦ ?_
       split
@@ -875,7 +841,7 @@ public lemma primeProgression_error [NeZero q] {X : ℝ} (hx : 0 < X) (hqX : (q 
         exact by_contra fun h ↦ ‹¬IsUnit _› (unit_of_weight hx (NeZero.pos _) hqX h)
       rfl
     rw [hz, sub_zero, abs_zero]
-    exact (abs_nonneg _).trans (le_ciSup hb.bddAbove 1)
+    exact primeError_nonneg (NeZero.pos _)
 
 private lemma inv_totient_le (hq : 0 < q) :
     (1 : ℝ) / q.totient ≤ (q.divisors.card : ℝ) / q := by
@@ -1081,12 +1047,6 @@ public theorem mean_prime_error (A W M : ℕ) (hW : 0 < W) :
   obtain ⟨d,hd',he',hdiv⟩ := hd q hq
   simpa only [triangleTwist, P, pow_add] using hs d t hd' he' (htq.trans hdiv) htP χ hc hn
 
-private lemma primeError_nonneg {X : ℝ} (hq : 0 < q) : 0 ≤ primeError X q := by
-  have : NeZero q := ⟨hq.ne'⟩
-  have hb := Set.finite_range (fun u : (ZMod q)ˣ ↦
-    |primeProgression X u.val - triangleMass X / q.totient|)
-  exact (abs_nonneg _).trans (le_ciSup hb.bddAbove 1)
-
 /-- The number of representatives in `[0,N)` of one class modulo a positive `q`
 differs from `N/q` by at most one. This is the `ZMod` form of
 `MetaMathlibExt.SmoothPrimePairsEH.residue_count`. -/
@@ -1183,23 +1143,15 @@ public theorem weighted_prime_error (A j W M : ℕ) (hW : 0 < W) :
       (Real.rpow_one _))))
   have hn (q : ℕ) (hq' : q ∈ Q) : 0 ≤ primeError X q :=
     primeError_nonneg (mem_Icc.mp (hQ hq')).1
-  let f (q : ℕ) := Real.sqrt (primeError X q)
-  let g (q : ℕ) := (q.divisors.card : ℝ) ^ j
-  have hf (q : ℕ) (h : q ∈ Q) : f q ^ 2 = primeError X q := Real.sq_sqrt (hn q h)
   have hl : 0 < Real.log X := by linarith
   have hx' : 0 < X := by linarith
   apply le_of_sq_le_sq _ (by positivity)
-  calc
-    _ = (∑ q ∈ Q, g q * f q * f q) ^ 2 := by
-      congr 1
-      exact sum_congr rfl fun q h ↦ by rw [mul_assoc, ← sq, hf q h]
-    _ ≤ (∑ q ∈ Q, (g q * f q) ^ 2) * ∑ q ∈ Q, f q ^ 2 :=
-      sum_mul_sq_le_sq_mul_sq Q (fun q ↦ g q * f q) f
-    _ ≤ X * Real.log X ^ B * (X / Real.log X ^ (A * 2 + B)) := by
-      apply mul_le_mul _ _ (by positivity) (by positivity)
-      · refine le_trans (le_of_eq ?_) (weighted_trivial (j * 2) hx hq hL)
-        exact sum_congr rfl fun q h ↦ by rw [mul_pow, hf q h, pow_mul]
-      exact (sum_congr rfl hf).trans_le (hs Q hQ hd)
-    _ = _ := by rw [pow_add _ (A * 2) B, pow_mul _ A 2]; field_simp
+  refine (sum_sq_le_of_moment_bounds (A := X * Real.log X ^ B)
+    (fun q h ↦ mul_nonneg (by positivity) (hn q h)) hn ?_
+    (weighted_trivial (j * 2) hx hq hL) (hs Q hQ hd)).trans_eq ?_
+  · intro q _
+    rw [mul_pow, pow_mul, sq (primeError X q), mul_assoc]
+  · rw [pow_add _ (A * 2) B, pow_mul _ A 2]
+    field_simp
 
 end MathlibExt.NumberTheory.PrimeClusters
