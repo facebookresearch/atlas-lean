@@ -1726,4 +1726,509 @@ public theorem tate_local_functional_equation (K : Type) [Field K] [NumberField 
     dsimp only [γ, L]
     field_simp
 
+/-! ### The unramified computation
+
+For an unramified quasicharacter and the indicator function of the ring of integers, the local
+zeta integral is a geometric series in $\chi(\varpi) q^{-s}$, so it is a multiple of the local
+$L$-factor; for a self-dual additive measure the Fourier transform of that indicator function
+is a scalar multiple of an indicator function, $q^{c/2}$ times the indicator function of
+$\varpi^{c}\mathcal{O}$ for the conductor exponent $c$ of the additive character, which gives the
+local $\varepsilon$-factor (`unramified_local_tate_zeta`).
+-/
+
+section UnramifiedZeta
+
+open NumberField Filter
+open scoped NNReal ENNReal Pointwise
+
+variable {K : Type} [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
+
+local notation "F" => v.adicCompletion K
+local notation "q" => Ideal.absNorm v.asIdeal
+local notation "π" => NumberField.AdelicLevel.uniformizerUnit (𝓞 K) K v
+local notation "O" => v.adicCompletionIntegers K
+
+variable [MeasurableSpace (v.adicCompletion K)] [BorelSpace (v.adicCompletion K)]
+  [LocallyCompactSpace (v.adicCompletion K)]
+variable (μ : Measure (v.adicCompletion K)) [μ.IsAddHaarMeasure]
+
+omit [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F] in
+private lemma integers_eq_closedBall : (O : Set F) = Metric.closedBall 0 1 :=
+  Valued.toNormedField.setOfPred_mem_integer_eq_closedBall (L := F)
+
+omit [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F] in
+private lemma indicator_integers_mem : (O : Set F).indicator (1 : F → ℂ) ∈ testSpace F :=
+  indicator_mem_testSpace ⟨(integers_isCompact v).isClosed, integers_isOpen v⟩
+    (integers_isCompact v) 1
+
+omit [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F] in
+private lemma hasConductorExponentAt_zero_inv {χ : Fˣ →* ℂˣ}
+    (hχ : HasConductorExponentAt K v χ 0) : HasConductorExponentAt K v χ⁻¹ 0 := by
+  rw [hasConductorExponentAt_zero_iff] at hχ ⊢
+  intro u hu
+  rw [MonoidHom.inv_apply, hχ u hu, inv_one]
+
+omit [MeasurableSpace F] [BorelSpace F] in
+private lemma norm_ratio_lt_one_iff {χ : Fˣ →* ℂˣ} {σ : ℝ}
+    (hσ : ∀ u : Fˣ, ‖(χ u : ℂ)‖ = (modulus (u : F) : ℝ) ^ σ) (s : ℂ) :
+    ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 ↔ -σ < s.re := by
+  have hq := residueCard_gt_one v
+  rw [shell_ratio_norm v χ hσ s]
+  constructor
+  · intro h
+    rcases (Real.rpow_lt_one_iff_of_pos (zero_lt_one.trans hq)).mp h with ⟨-, h⟩ | ⟨h, -⟩
+    · linarith
+    · exact absurd h (not_lt.mpr hq.le)
+  · intro h
+    exact Real.rpow_lt_one_of_one_lt_of_neg hq (by linarith)
+
+private lemma localZeta_indicator_integers {χ : Fˣ →* ℂˣ} (hχ : Continuous χ)
+    (hunr : HasConductorExponentAt K v χ 0) {s : ℂ}
+    (hs : ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1) :
+    localZeta μ ((O : Set F).indicator 1) χ s =
+      ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) * (1 - (χ π : ℂ) * (q : ℂ) ^ (-s))⁻¹ := by
+  obtain ⟨σ, hσ, -⟩ := exists_modulus_exponent v hχ
+  have hq := residueCard_gt_one v
+  have hs' : -σ < s.re := (norm_ratio_lt_one_iff v hσ s).mp hs
+  have hm : ∀ n : ℤ, n < 0 → ∀ x ∈ shell v n, (O : Set F).indicator (1 : F → ℂ) x = 0 := by
+    intro n hn x hx
+    apply Set.indicator_of_notMem
+    rw [integers_eq_closedBall v, Metric.mem_closedBall, dist_zero_right, not_le,
+      show ‖x‖ = _ from hx]
+    exact one_lt_zpow_of_neg₀ (inv_pos.mpr (zero_lt_one.trans hq))
+      ((inv_lt_one₀ (zero_lt_one.trans hq)).mpr hq) hn
+  have hN : ∀ k : ℕ, 0 ≤ k → ∀ x ∈ shell v (0 + k),
+      (O : Set F).indicator (1 : F → ℂ) x = (O : Set F).indicator (1 : F → ℂ) 0 := by
+    intro k _ x hx
+    have hx' : x ∈ (O : Set F) := by
+      rw [integers_eq_closedBall v, Metric.mem_closedBall, dist_zero_right, show ‖x‖ = _ from hx,
+        zero_add, zpow_natCast]
+      exact pow_le_one₀ (by positivity) ((inv_le_one₀ (zero_lt_one.trans hq)).mpr hq.le)
+    rw [Set.indicator_of_mem hx', Set.indicator_of_mem (zero_mem _)]
+    rfl
+  obtain ⟨-, hzeta⟩ := zeta_on_shell_union v μ hχ hσ (indicator_integers_mem v) hs' hm hN
+  have hshell : shell v 0 = {x : F | ‖x‖ = 1} := by
+    ext x
+    simp [shell]
+  have h0 : (O : Set F).indicator (1 : F → ℂ) 0 = 1 := Set.indicator_of_mem (zero_mem _) _
+  rw [hzeta, integral_char_unramified v μ χ hunr, h0, ← hshell]
+  simp
+
+private lemma measureReal_sphere_pos : 0 < (mulMeasure μ).real {x : F | ‖x‖ = 1} := by
+  have h := shell_mass v μ
+  have hshell : shell v 0 = {x : F | ‖x‖ = 1} := by
+    ext x
+    simp [shell]
+  rw [hshell] at h
+  exact ENNReal.toReal_pos h.1.ne' h.2.ne
+
+omit [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F] in
+private lemma mem_uniformizer_smul_integers {c : ℤ} {x : F} :
+    x ∈ (π ^ c) • (O : Set F) ↔ ‖x‖ ≤ ((q : ℝ)⁻¹) ^ c := by
+  have hq := residueCard_gt_one v
+  rw [Set.mem_smul_set_iff_inv_smul_mem, integers_eq_closedBall v, Metric.mem_closedBall,
+    dist_zero_right, ← zpow_neg, Units.smul_def, smul_eq_mul, norm_mul,
+    Units.val_zpow_eq_zpow_val, norm_zpow, norm_uniformizer v, zpow_neg,
+    inv_mul_le_one₀ (zpow_pos (inv_pos.mpr (zero_lt_one.trans hq)) c)]
+
+omit [LocallyCompactSpace F] in
+private lemma measurableSet_uniformizer_smul_integers (c : ℤ) :
+    MeasurableSet ((π ^ c) • (O : Set F)) := by
+  have h : (π ^ c) • (O : Set F) = Metric.closedBall 0 (((q : ℝ)⁻¹) ^ c) := by
+    ext x
+    rw [mem_uniformizer_smul_integers v, Metric.mem_closedBall, dist_zero_right]
+  rw [h]
+  exact Metric.isClosed_closedBall.measurableSet
+
+private lemma measureReal_uniformizer_smul_integers (c : ℤ) :
+    μ.real ((π ^ c) • (O : Set F)) = ((q : ℝ)⁻¹) ^ c * μ.real (O : Set F) := by
+  rw [Measure.real, ← distribHaarChar_mul μ (π ^ c) (O : Set F), ENNReal.toReal_mul,
+    Measure.real, ENNReal.coe_toReal, ← modulus_coe_units, modulus_eq_norm v,
+    Units.val_zpow_eq_zpow_val, norm_zpow, norm_uniformizer v]
+
+omit [LocallyCompactSpace F] in
+private lemma tateFourier_indicator_integers {ψ : AddChar F ℂ} {c : ℤ}
+    (hc : ∀ x ∈ (π ^ c) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ (c - 1)) • (O : Set F), ψ x ≠ 1) :
+    tateFourier ψ μ ((O : Set F).indicator 1) =
+      ((π ^ c) • (O : Set F)).indicator (fun _ => (μ.real (O : Set F) : ℂ)) := by
+  have hq := residueCard_gt_one v
+  have hO : MeasurableSet (O : Set F) := (integers_isOpen v).measurableSet
+  funext y
+  rw [tateFourier_apply]
+  by_cases hy : y ∈ (π ^ c) • (O : Set F)
+  · rw [Set.indicator_of_mem hy]
+    have h : ∀ x, (O : Set F).indicator (1 : F → ℂ) x * ψ (x * y) =
+        (O : Set F).indicator (fun _ => (1 : ℂ)) x := by
+      intro x
+      by_cases hx : x ∈ (O : Set F)
+      · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, Pi.one_apply, one_mul]
+        apply hc
+        rw [mem_uniformizer_smul_integers v] at hy ⊢
+        rw [integers_eq_closedBall v, Metric.mem_closedBall, dist_zero_right] at hx
+        rw [norm_mul]
+        calc ‖x‖ * ‖y‖ ≤ 1 * ‖y‖ := mul_le_mul_of_nonneg_right hx (norm_nonneg _)
+          _ = ‖y‖ := one_mul _
+          _ ≤ _ := hy
+      · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, zero_mul]
+    simp_rw [h]
+    rw [integral_indicator_const _ hO, Complex.real_smul, mul_one]
+  · rw [Set.indicator_of_notMem hy]
+    have hy0 : y ≠ 0 := by
+      rintro rfl
+      exact hy ⟨0, zero_mem _, smul_zero _⟩
+    obtain ⟨w, hw, hψw⟩ := hc'
+    rw [mem_uniformizer_smul_integers v, not_le] at hy
+    rw [mem_uniformizer_smul_integers v] at hw
+    have hqi : 0 < ((q : ℝ)⁻¹) := inv_pos.mpr (zero_lt_one.trans hq)
+    have hqi1 : ((q : ℝ)⁻¹) < 1 := (inv_lt_one₀ (zero_lt_one.trans hq)).mpr hq
+    have hge : ((q : ℝ)⁻¹) ^ (c - 1) ≤ ‖y‖ := by
+      obtain ⟨u, n, hu, heq⟩ := exists_unit_mul_uniformizer v (Units.mk0 y hy0)
+      have hyn : ‖y‖ = ((q : ℝ)⁻¹) ^ n := by
+        rw [show y = ((u * π ^ n : Fˣ) : F) from congrArg Units.val heq, Units.val_mul, norm_mul,
+          hu, one_mul, Units.val_zpow_eq_zpow_val, norm_zpow, norm_uniformizer]
+      rw [hyn] at hy ⊢
+      have hnc : n < c := (zpow_right_strictAnti₀ hqi hqi1).lt_iff_gt.mp hy
+      exact (zpow_right_strictAnti₀ hqi hqi1).antitone (by omega)
+    set x₀ := w * y⁻¹ with hx₀def
+    have hx₀ : x₀ ∈ (O : Set F) := by
+      rw [integers_eq_closedBall v, Metric.mem_closedBall, dist_zero_right, hx₀def, norm_mul,
+        norm_inv]
+      calc ‖w‖ * ‖y‖⁻¹ ≤ ((q : ℝ)⁻¹) ^ (c - 1) * ‖y‖⁻¹ :=
+            mul_le_mul_of_nonneg_right hw (inv_nonneg.mpr (norm_nonneg _))
+        _ ≤ 1 := by
+          rw [← div_eq_mul_inv, div_le_one₀ (norm_pos_iff.mpr hy0)]
+          exact hge
+    have hx₀y : x₀ * y = w := by rw [hx₀def, mul_assoc, inv_mul_cancel₀ hy0, mul_one]
+    let g : F → ℂ := fun x => (O : Set F).indicator 1 x * ψ (x * y)
+    have hshift : ∀ x, g (x₀ + x) = ψ w * g x := by
+      intro x
+      simp only [g]
+      by_cases hx : x ∈ (O : Set F)
+      · rw [Set.indicator_of_mem ((add_mem_cancel_left hx₀).mpr hx), Set.indicator_of_mem hx,
+          add_mul, AddChar.map_add_eq_mul, hx₀y]
+        simp only [Pi.one_apply]
+        ring
+      · rw [Set.indicator_of_notMem (mt (add_mem_cancel_left hx₀).mp hx),
+          Set.indicator_of_notMem hx]
+        simp
+    have h := integral_add_left_eq_self (μ := μ) g x₀
+    simp_rw [hshift] at h
+    rw [integral_const_mul] at h
+    change ∫ x, g x ∂μ = 0
+    have h' : (ψ w - 1) * ∫ x, g x ∂μ = 0 := by rw [sub_mul, one_mul, h, sub_self]
+    exact (mul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr hψw)
+
+private lemma measureReal_integers_of_selfDual {ψ : AddChar F ℂ} {c : ℤ}
+    (hc : ∀ x ∈ (π ^ c) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ (c - 1)) • (O : Set F), ψ x ≠ 1)
+    (hself : ∀ f ∈ testSpace F, tateFourier ψ μ (tateFourier ψ μ f) = fun x => f (-x)) :
+    μ.real (O : Set F) = (q : ℝ) ^ ((c : ℝ) / 2) := by
+  have hq := residueCard_gt_one v
+  have hq0 : (0 : ℝ) < q := zero_lt_one.trans hq
+  have h := congrFun (hself _ (indicator_integers_mem v)) 0
+  rw [tateFourier_indicator_integers v μ hc hc', tateFourier_apply] at h
+  simp only [mul_zero, AddChar.map_zero_eq_one, mul_one, neg_zero] at h
+  rw [integral_indicator_const _ (measurableSet_uniformizer_smul_integers v c),
+    Set.indicator_of_mem (zero_mem _), Pi.one_apply,
+    measureReal_uniformizer_smul_integers v μ c, Complex.real_smul] at h
+  set m := μ.real (O : Set F) with hmdef
+  have hmpos : 0 < m := ENNReal.toReal_pos
+    ((integers_isOpen v).measure_ne_zero μ ⟨0, zero_mem _⟩)
+    (integers_isCompact v).measure_lt_top.ne
+  have h' : ((q : ℝ)⁻¹) ^ c * m * m = 1 := by exact_mod_cast h
+  have hsq : m ^ 2 = (q : ℝ) ^ c := by
+    rw [inv_zpow', zpow_neg] at h'
+    field_simp at h'
+    linear_combination h'
+  have hr : ((q : ℝ) ^ ((c : ℝ) / 2)) ^ 2 = (q : ℝ) ^ c := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hq0.le, ← Real.rpow_intCast]
+    congr 1
+    push_cast
+    ring
+  exact (pow_left_inj₀ hmpos.le (by positivity) two_ne_zero).mp (hsq.trans hr.symm)
+
+private lemma tateFourier_indicator_integers_selfDual {ψ : AddChar F ℂ} {c : ℤ}
+    (hc : ∀ x ∈ (π ^ c) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ (c - 1)) • (O : Set F), ψ x ≠ 1)
+    (hself : ∀ f ∈ testSpace F, tateFourier ψ μ (tateFourier ψ μ f) = fun x => f (-x)) :
+    tateFourier ψ μ ((O : Set F).indicator 1) =
+      ((π ^ c) • (O : Set F)).indicator (fun _ => (((q : ℝ) ^ ((c : ℝ) / 2) : ℝ) : ℂ)) := by
+  rw [tateFourier_indicator_integers v μ hc hc', measureReal_integers_of_selfDual v μ hc hc' hself]
+
+omit [MeasurableSpace F] [BorelSpace F] [LocallyCompactSpace F] in
+private lemma epsilon_formula_eq (χ : Fˣ →* ℂˣ) (c : ℤ) (s : ℂ) :
+    (((q : ℝ) ^ ((c : ℝ) / 2) : ℝ) : ℂ) * ((χ π : ℂ)⁻¹ ^ c * ((q : ℂ) ^ (-(1 - s))) ^ c) =
+      (χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (s - 1 / 2)) := by
+  have hq0 : (q : ℂ) ≠ 0 := residueCard_ne_zero v
+  have h1 : (((q : ℝ) ^ ((c : ℝ) / 2) : ℝ) : ℂ) = (q : ℂ) ^ ((c : ℂ) / 2) := by
+    rw [Complex.ofReal_cpow (Nat.cast_nonneg _)]
+    push_cast
+    rfl
+  have h2 : ((q : ℂ) ^ (-(1 - s))) ^ c = (q : ℂ) ^ ((c : ℂ) * (-(1 - s))) :=
+    (Complex.cpow_int_mul _ _ _).symm
+  have h3 : (χ π : ℂ)⁻¹ ^ c = (χ π : ℂ) ^ (-c) := inv_zpow' _ _
+  have h4 : (q : ℂ) ^ ((c : ℂ) / 2) * (q : ℂ) ^ ((c : ℂ) * (-(1 - s))) =
+      (q : ℂ) ^ ((c : ℂ) * (s - 1 / 2)) := by
+    rw [← Complex.cpow_add _ _ hq0]
+    congr 1
+    ring
+  rw [h1, h2, h3, ← h4]
+  ring
+
+private lemma isLocalEpsilonFactorAt_of_unramified {χ : Fˣ →* ℂˣ} (hχ : Continuous χ)
+    (hunr : HasConductorExponentAt K v χ 0) {ψ : AddChar F ℂ} (hψ : Continuous ψ) (hψ₀ : ψ ≠ 1)
+    (hunitary : ∀ x, ‖ψ x‖ = 1) {c : ℤ}
+    (hc : ∀ x ∈ (π ^ c) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ (c - 1)) • (O : Set F), ψ x ≠ 1)
+    (hself : ∀ f ∈ testSpace F, tateFourier ψ μ (tateFourier ψ μ f) = fun x => f (-x))
+    {s : ℂ} (hs : ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1)
+    (hs' : ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - s))‖ < 1) :
+    IsLocalEpsilonFactorAt K v μ ψ χ s ((χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (s - 1 / 2))) := by
+  obtain ⟨σ, hσ, -, A, B, γ, ε, a, b, -, -, -, -, -, -, -, -, -, hstrip, -⟩ :=
+    tate_local_functional_equation K v χ hχ ψ hψ hψ₀ hunitary μ hself
+  have hσ' (u : Fˣ) : ‖(χ⁻¹ u : ℂ)‖ = (modulus (u : F) : ℝ) ^ (-σ) := by
+    rw [MonoidHom.inv_apply, Units.val_inv_eq_inv_val, norm_inv, hσ,
+      Real.rpow_neg (NNReal.coe_nonneg _)]
+  have hinvπ : ((χ⁻¹ π : ℂˣ) : ℂ) = (χ π : ℂ)⁻¹ := by
+    rw [MonoidHom.inv_apply, Units.val_inv_eq_inv_val]
+  have hl : -σ < s.re := (norm_ratio_lt_one_iff v hσ s).mp hs
+  have hs'' : ‖((χ⁻¹ π : ℂˣ) : ℂ) * (q : ℂ) ^ (-(1 - s))‖ < 1 := by rwa [hinvπ]
+  have hr : s.re < 1 - σ := by
+    have h := (norm_ratio_lt_one_iff v hσ' (1 - s)).mp hs''
+    simp only [Complex.sub_re, Complex.one_re] at h
+    linarith
+  obtain ⟨hγ, -⟩ := hstrip s hl hr
+  have hunr' := hasConductorExponentAt_zero_inv v hunr
+  have hZ := localZeta_indicator_integers v μ hχ hunr hs
+  have hZ' := localZeta_indicator_integers v μ hχ.inv hunr' hs''
+  rw [hinvπ] at hZ'
+  have hV : ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (measureReal_sphere_pos v μ).ne'
+  have hne (z : ℂ) (hz : ‖z‖ < 1) : 1 - z ≠ 0 := by
+    intro h0
+    rw [show z = 1 by linear_combination -h0, norm_one] at hz
+    exact lt_irrefl _ hz
+  have h1 := hne _ hs
+  have h1' := hne _ hs'
+  have hZne : localZeta μ ((O : Set F).indicator 1) χ s ≠ 0 := by
+    rw [hZ]
+    exact mul_ne_zero hV (inv_ne_zero h1)
+  have hγeq := hγ.eq_div (indicator_integers_mem v) hZne
+  have hdil : ((π ^ c) • (O : Set F)).indicator (fun _ => (((q : ℝ) ^ ((c : ℝ) / 2) : ℝ) : ℂ)) =
+      (((q : ℝ) ^ ((c : ℝ) / 2) : ℝ) : ℂ) •
+        (fun x => (O : Set F).indicator (1 : F → ℂ) ((↑(π ^ c)⁻¹ : F) * x)) := by
+    funext x
+    have hiff : x ∈ (π ^ c) • (O : Set F) ↔ (↑(π ^ c)⁻¹ : F) * x ∈ (O : Set F) := by
+      rw [Set.mem_smul_set_iff_inv_smul_mem, Units.smul_def, smul_eq_mul]
+    by_cases hx : x ∈ (π ^ c) • (O : Set F)
+    · rw [Set.indicator_of_mem hx, Pi.smul_apply, Set.indicator_of_mem (hiff.mp hx)]
+      simp
+    · rw [Set.indicator_of_notMem hx, Pi.smul_apply, Set.indicator_of_notMem (mt hiff.mpr hx)]
+      simp
+  have hZF : localZeta μ (tateFourier ψ μ ((O : Set F).indicator 1)) χ⁻¹ (1 - s) =
+      (((q : ℝ) ^ ((c : ℝ) / 2) : ℝ) : ℂ) * (zetaWeight χ⁻¹ (1 - s) ((π ^ c : Fˣ) : F) *
+        localZeta μ ((O : Set F).indicator 1) χ⁻¹ (1 - s)) := by
+    rw [tateFourier_indicator_integers_selfDual v μ hc hc' hself, hdil, localZeta_smul v μ,
+      localZeta_dilate v μ]
+  rw [zetaWeight_uniformizer_pow v χ⁻¹ (1 - s) c, hZ', hinvπ] at hZF
+  refine ⟨γ s, hγ, ?_⟩
+  have hY : (χ π : ℂ) - (q : ℂ) ^ (-(1 - s)) ≠ 0 := by
+    intro h0
+    apply h1'
+    rw [show (q : ℂ) ^ (-(1 - s)) = (χ π : ℂ) by linear_combination -h0,
+      inv_mul_cancel₀ (χ π).ne_zero, sub_self]
+  rw [hγeq, hZF, hZ, localLFactorAt_of_hasConductorExponentAt_zero K v hunr,
+    localLFactorAt_of_hasConductorExponentAt_zero K v hunr', hinvπ, ← epsilon_formula_eq v χ c s]
+  simp only [laurentPower]
+  field_simp
+
+/-- **Unramified local Tate integral and $\varepsilon$-factor.** Let $F$ be the completion of a
+number field at a finite place $v$, a non-archimedean local field with ring of integers
+$\mathcal{O}_F$, uniformizer $\varpi$ and finite residue field $\mathbb{F}_q$ of cardinality
+$q \ge 2$. Let $\chi \colon F^\times \to \mathbb{C}^\times$ be an unramified continuous
+quasicharacter, meaning $\chi(\mathcal{O}_F^\times) = \{1\}$ (`HasConductorExponentAt K v χ 0`),
+with real exponent $\sigma(\chi) = -\log_q \lvert \chi(\varpi) \rvert
+= -\log \lvert \chi(\varpi) \rvert / \log q$. Fix the multiplicative Haar
+measure $d^\times x$ = `mulMeasure μ` of an additive Haar measure $\mu$ on $F$, and a nontrivial
+continuous unitary additive character $\psi$ of $F$ of conductor exponent $c \in \mathbb{Z}$: $\psi$
+is trivial on $\varpi^{c}\mathcal{O}_F$ and nontrivial on $\varpi^{c-1}\mathcal{O}_F$. Write
+$\Phi_0 = \mathbf{1}_{\mathcal{O}_F}$, $Z(\Phi, \chi, s)$ for the local zeta integral `localZeta`,
+$L(s, \chi) = (1 - \chi(\varpi) q^{-s})^{-1}$ for the unramified local $L$-factor
+`localLFactorAt`, and $\mathrm{vol}(\mathcal{O}_F^\times)$ for the $d^\times x$-measure of the
+elements of norm $1$. This lemma asserts:
+
+1. $\mathrm{Re}(s) > -\sigma(\chi)$ exactly when $\lvert \chi(\varpi) q^{-s} \rvert < 1$, and for
+   every such $s$
+
+    $$Z(\Phi_0, \chi, s) = \int_{F^\times} \mathbf{1}_{\mathcal{O}_F}(x)\,\chi(x)\,
+    \lvert x \rvert_F^s\,d^\times x = \mathrm{vol}(\mathcal{O}_F^\times)\,\sum_{n=0}^{\infty}
+    \bigl(\chi(\varpi)\,q^{-s}\bigr)^n = \mathrm{vol}(\mathcal{O}_F^\times)\,L(s, \chi),$$
+
+   the series converging to $Z(\Phi_0, \chi, s)$; in particular $Z(\Phi_0, \chi, s) = L(s, \chi)$
+   when $\mathrm{vol}(\mathcal{O}_F^\times) = 1$.
+2. If $\mu$ is the self-dual additive Haar measure for $\psi$, meaning that the Fourier transform
+   $\widehat{f}$ = `tateFourier ψ μ f` satisfies $\widehat{\widehat{f}}(x) = f(-x)$ for every test
+   function $f$, then $\mu(\mathcal{O}_F) = q^{c/2}$ and
+   $\widehat{\Phi_0} = q^{c/2}\,\mathbf{1}_{\varpi^{c}\mathcal{O}_F}$, and
+
+    $$\varepsilon(s, \chi, \psi) = \chi(\varpi)^{-c}\,q^{c(s - 1/2)}$$
+
+   in the following sense: this number is the local $\varepsilon$-factor
+   (`IsLocalEpsilonFactorAt`) at every $s$ with $\lvert \chi(\varpi) q^{-s} \rvert < 1$ and
+   $\lvert \chi(\varpi)^{-1} q^{-(1-s)} \rvert < 1$, where both zeta integrals of the functional
+   equation converge, and every entire function that is the local $\varepsilon$-factor at each such
+   $s$ equals $\chi(\varpi)^{-c}\,q^{c(s - 1/2)}$ at every $s \in \mathbb{C}$. In particular, when
+   $\psi$ is unramified ($c = 0$), $\widehat{\Phi_0} = \Phi_0$ and $\varepsilon(s, \chi, \psi) = 1$.
+
+Denominator condition: the geometric series converges absolutely exactly when
+$\lvert \chi(\varpi) q^{-s} \rvert < 1$, which ensures $1 - \chi(\varpi) q^{-s} \ne 0$; the
+denominator vanishes exactly at the poles $q^s = \chi(\varpi)$, and
+$s \mapsto \mathrm{vol}(\mathcal{O}_F^\times)\,L(s, \chi)$ is meromorphic on $\mathbb{C}$, so the
+rational formula continues $Z(\Phi_0, \chi, s)$ meromorphically to all of $\mathbb{C}$.
+
+Source: J. T. Tate, *Fourier analysis in number fields, and Hecke's zeta-functions*, in
+*Algebraic Number Theory*, ed. J. W. S. Cassels and A. Fröhlich, Academic Press, 1967 (§2.5,
+pp. 319–321); [D. Ramakrishnan and R. J. Valenza, *Fourier Analysis on Number Fields*
+(§7.1, pp. 255–260)][ramakrishnan1999fourier]; [J. Tate, *Number theoretic background*
+(§3.2)][tate1979number] (not read; unverified). -/
+public theorem unramified_local_tate_zeta (χ : Fˣ →* ℂˣ) (hχ : Continuous χ)
+    (hunr : HasConductorExponentAt K v χ 0)
+    (ψ : AddChar F ℂ) (hψ : Continuous ψ) (hψ₀ : ψ ≠ 1)
+    (hunitary : ∀ x, ‖ψ x‖ = 1) (c : ℤ)
+    (hc : ∀ x ∈ (π ^ c) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ (c - 1)) • (O : Set F), ψ x ≠ 1) :
+    (∀ σ : ℝ, σ = -(Real.log ‖(χ π : ℂ)‖ / Real.log q) →
+      ∀ s : ℂ, -σ < s.re ↔ ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1) ∧
+    (∀ s : ℂ, ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 →
+      HasSum (fun n : ℕ => ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) *
+          ((χ π : ℂ) * (q : ℂ) ^ (-s)) ^ n)
+        (localZeta μ ((O : Set F).indicator 1) χ s) ∧
+      localZeta μ ((O : Set F).indicator 1) χ s =
+        ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) * localLFactorAt K v χ s ∧
+      ((mulMeasure μ).real {x : F | ‖x‖ = 1} = 1 →
+        localZeta μ ((O : Set F).indicator 1) χ s = localLFactorAt K v χ s)) ∧
+    ((∀ f ∈ testSpace F, tateFourier ψ μ (tateFourier ψ μ f) = fun x => f (-x)) →
+      μ.real (O : Set F) = (q : ℝ) ^ ((c : ℝ) / 2) ∧
+      tateFourier ψ μ ((O : Set F).indicator 1) =
+        ((π ^ c) • (O : Set F)).indicator (fun _ => (((q : ℝ) ^ ((c : ℝ) / 2) : ℝ) : ℂ)) ∧
+      (∀ s : ℂ, ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 →
+        ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - s))‖ < 1 →
+        IsLocalEpsilonFactorAt K v μ ψ χ s
+          ((χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (s - 1 / 2)))) ∧
+      (∀ ε : ℂ → ℂ, Differentiable ℂ ε →
+        (∀ s : ℂ, ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 →
+          ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - s))‖ < 1 →
+          IsLocalEpsilonFactorAt K v μ ψ χ s (ε s)) →
+        ∀ s : ℂ, ε s = (χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (s - 1 / 2))) ∧
+      (c = 0 →
+        tateFourier ψ μ ((O : Set F).indicator 1) = (O : Set F).indicator 1 ∧
+        (∀ s : ℂ, ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 →
+          ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - s))‖ < 1 → IsLocalEpsilonFactorAt K v μ ψ χ s 1) ∧
+        (∀ ε : ℂ → ℂ, Differentiable ℂ ε →
+          (∀ s : ℂ, ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 →
+            ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - s))‖ < 1 →
+            IsLocalEpsilonFactorAt K v μ ψ χ s (ε s)) →
+          ∀ s : ℂ, ε s = 1))) ∧
+    (∀ s : ℂ, (Summable fun n : ℕ => ‖((χ π : ℂ) * (q : ℂ) ^ (-s)) ^ n‖) ↔
+      ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1) ∧
+    (∀ s : ℂ, ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 → 1 - (χ π : ℂ) * (q : ℂ) ^ (-s) ≠ 0) ∧
+    (∀ s : ℂ, 1 - (χ π : ℂ) * (q : ℂ) ^ (-s) = 0 ↔ (q : ℂ) ^ s = χ π) ∧
+    Meromorphic
+      (fun s => ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) * localLFactorAt K v χ s) := by
+  have hq := residueCard_gt_one v
+  have hq0 : (0 : ℝ) < q := zero_lt_one.trans hq
+  have hqC : (q : ℂ) ≠ 0 := residueCard_ne_zero v
+  have hne (z : ℂ) (hz : ‖z‖ < 1) : 1 - z ≠ 0 := by
+    intro h0
+    rw [show z = 1 by linear_combination -h0, norm_one] at hz
+    exact lt_irrefl _ hz
+  have hV : ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (measureReal_sphere_pos v μ).ne'
+  have p1 (s : ℂ) (hs : ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1) :
+      localZeta μ ((O : Set F).indicator 1) χ s =
+        ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) * localLFactorAt K v χ s := by
+    rw [localZeta_indicator_integers v μ hχ hunr hs,
+      localLFactorAt_of_hasConductorExponentAt_zero K v hunr]
+  have hinvπ : ((χ⁻¹ π : ℂˣ) : ℂ) = (χ π : ℂ)⁻¹ := by
+    rw [MonoidHom.inv_apply, Units.val_inv_eq_inv_val]
+  refine ⟨?_, ?_, ?_, ?_, fun s hs => hne _ hs, ?_, ?_⟩
+  · intro σ hσ s
+    rw [hσ, neg_neg, norm_mul, ← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hq0,
+      Complex.neg_re, Real.rpow_neg hq0.le, ← div_eq_mul_inv,
+      div_lt_one (Real.rpow_pos_of_pos hq0 _), div_lt_iff₀ (Real.log_pos hq),
+      Real.lt_rpow_iff_log_lt (norm_pos_iff.mpr (χ π).ne_zero) hq0]
+  · intro s hs
+    refine ⟨?_, p1 s hs, fun h1 => by rw [p1 s hs, h1, Complex.ofReal_one, one_mul]⟩
+    rw [localZeta_indicator_integers v μ hχ hunr hs]
+    exact (hasSum_geometric_of_norm_lt_one hs).mul_left _
+  · intro hself
+    have eps (s : ℂ) (hs : ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1)
+        (hs' : ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - s))‖ < 1) :=
+      isLocalEpsilonFactorAt_of_unramified v μ hχ hunr hψ hψ₀ hunitary hc hc' hself hs hs'
+    have hglobal : ∀ ε : ℂ → ℂ, Differentiable ℂ ε →
+        (∀ s : ℂ, ‖(χ π : ℂ) * (q : ℂ) ^ (-s)‖ < 1 →
+          ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - s))‖ < 1 →
+          IsLocalEpsilonFactorAt K v μ ψ χ s (ε s)) →
+        ∀ s : ℂ, ε s = (χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (s - 1 / 2)) := by
+      intro ε hε hεeps s
+      obtain ⟨σ, hσ, -⟩ := exists_modulus_exponent v hχ
+      have hσ' (u : Fˣ) : ‖(χ⁻¹ u : ℂ)‖ = (modulus (u : F) : ℝ) ^ (-σ) := by
+        rw [MonoidHom.inv_apply, Units.val_inv_eq_inv_val, norm_inv, hσ,
+          Real.rpow_neg (NNReal.coe_nonneg _)]
+      have hstrip (z : ℂ) (hl : -σ < z.re) (hr : z.re < 1 - σ) :
+          ε z = (χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (z - 1 / 2)) := by
+        have hs := (norm_ratio_lt_one_iff v hσ z).mpr hl
+        have hs' : ‖(χ π : ℂ)⁻¹ * (q : ℂ) ^ (-(1 - z))‖ < 1 := by
+          rw [← hinvπ]
+          refine (norm_ratio_lt_one_iff v hσ' (1 - z)).mpr ?_
+          simp only [Complex.sub_re, Complex.one_re]
+          linarith
+        have hZne : localZeta μ ((O : Set F).indicator 1) χ z ≠ 0 := by
+          rw [p1 z hs, localLFactorAt_of_hasConductorExponentAt_zero K v hunr]
+          exact mul_ne_zero hV (inv_ne_zero (hne _ hs))
+        exact IsLocalEpsilonFactorAt.unique K v (hεeps z hs hs') (eps z hs hs')
+          (indicator_integers_mem v) hZne
+      have hf : Differentiable ℂ
+          (fun z => (χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (z - 1 / 2))) :=
+        (differentiable_const _).mul
+          (((differentiable_const _).mul (differentiable_id.sub_const _)).const_cpow
+            (Or.inl hqC))
+      have heq : ε = fun z => (χ π : ℂ) ^ (-c) * (q : ℂ) ^ ((c : ℂ) * (z - 1 / 2)) := by
+        apply AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => hε.analyticAt z)
+          (fun z _ => hf.analyticAt z) (z₀ := ((1 / 2 - σ : ℝ) : ℂ))
+        have ho : IsOpen {s : ℂ | -σ < s.re ∧ s.re < 1 - σ} :=
+          (isOpen_lt continuous_const Complex.continuous_re).inter
+            (isOpen_lt Complex.continuous_re continuous_const)
+        have hm : ((1 / 2 - σ : ℝ) : ℂ) ∈ {s : ℂ | -σ < s.re ∧ s.re < 1 - σ} := by
+          change -σ < 1 / 2 - σ ∧ 1 / 2 - σ < 1 - σ
+          constructor <;> linarith
+        filter_upwards [ho.mem_nhds hm] with z hz
+        exact hstrip z hz.1 hz.2
+      exact congrFun heq s
+    refine ⟨measureReal_integers_of_selfDual v μ hc hc' hself,
+      tateFourier_indicator_integers_selfDual v μ hc hc' hself, eps, hglobal, fun hc0 => ?_⟩
+    subst hc0
+    refine ⟨?_, fun s hs hs' => ?_, fun ε hε hεeps s => ?_⟩
+    · rw [tateFourier_indicator_integers_selfDual v μ hc hc' hself]
+      simp
+      rfl
+    · simpa using eps s hs hs'
+    · simpa using hglobal ε hε hεeps s
+  · intro s
+    simp only [norm_pow]
+    rw [summable_geometric_iff_norm_lt_one, Real.norm_of_nonneg (norm_nonneg _)]
+  · intro s
+    have hqs : (q : ℂ) ^ s ≠ 0 := by
+      rw [Ne, Complex.cpow_eq_zero_iff]
+      exact fun h => hqC h.1
+    rw [Complex.cpow_neg, sub_eq_zero, eq_comm, mul_inv_eq_one₀ hqs, eq_comm]
+  · intro s
+    have hd := ((reciprocal_L_entire v χ).analyticAt s).meromorphicAt.inv
+    change MeromorphicAt (fun z : ℂ => ((localLFactorAt K v χ z)⁻¹)⁻¹) s at hd
+    simp only [inv_inv] at hd
+    exact analyticAt_const.meromorphicAt.mul hd
+
+end UnramifiedZeta
+
 end LanglandsTunnell.TateLocal

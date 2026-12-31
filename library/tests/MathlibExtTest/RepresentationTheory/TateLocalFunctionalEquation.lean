@@ -54,4 +54,47 @@ example (χ : Fˣ →* ℂˣ) (hχ : Continuous χ) (hu : ∀ u, ‖(χ u : ℂ)
   refine ⟨γ (1 / 2), fun f hf => ?_⟩
   simpa only [show (1 : ℂ) - 1 / 2 = 1 / 2 by ring] using hg.functional_equation f hf
 
+section UnramifiedZeta
+
+open scoped Pointwise
+
+local notation "π" => NumberField.AdelicLevel.uniformizerUnit (𝓞 K) K v
+local notation "O" => v.adicCompletionIntegers K
+
+-- For the trivial character the indicator function of the integers has zeta integral
+-- `vol(O^×) * L(s, 1)` on the half-plane `0 < re s`.
+example (c : ℤ) (hc : ∀ x ∈ (π ^ c) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ (c - 1)) • (O : Set F), ψ x ≠ 1) (s : ℂ) (hs : 0 < s.re) :
+    localZeta μ ((O : Set F).indicator 1) 1 s =
+      ((mulMeasure μ).real {x : F | ‖x‖ = 1} : ℂ) * localLFactorAt K v 1 s := by
+  obtain ⟨h1, h2, -⟩ := unramified_local_tate_zeta v μ 1 continuous_const
+    (hasConductorExponentAt_one_zero K v) ψ hψ hψ₀ hunitary c hc hc'
+  have hr := (h1 0 (by simp) s).mp (by simpa using hs)
+  exact (h2 s hr).2.1
+
+-- For a self-dual measure the integers have measure `q ^ (c / 2)`.
+example (c : ℤ) (hc : ∀ x ∈ (π ^ c) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ (c - 1)) • (O : Set F), ψ x ≠ 1) :
+    μ.real (O : Set F) = (Ideal.absNorm v.asIdeal : ℝ) ^ ((c : ℝ) / 2) := by
+  obtain ⟨-, -, h, -⟩ := unramified_local_tate_zeta v μ 1 continuous_const
+    (hasConductorExponentAt_one_zero K v) ψ hψ hψ₀ hunitary c hc hc'
+  exact (h hself).1
+
+-- For an unramified additive character (`c = 0`) and the trivial character, the indicator
+-- function of the integers is its own Fourier transform and the epsilon factor at `s = 1 / 2`
+-- is `1`.
+example (hc : ∀ x ∈ (π ^ (0 : ℤ)) • (O : Set F), ψ x = 1)
+    (hc' : ∃ x ∈ (π ^ ((0 : ℤ) - 1)) • (O : Set F), ψ x ≠ 1) :
+    tateFourier ψ μ ((O : Set F).indicator 1) = (O : Set F).indicator 1 ∧
+      IsLocalEpsilonFactorAt K v μ ψ 1 (1 / 2) 1 := by
+  obtain ⟨h1, -, h, -⟩ := unramified_local_tate_zeta v μ 1 continuous_const
+    (hasConductorExponentAt_one_zero K v) ψ hψ hψ₀ hunitary 0 hc hc'
+  obtain ⟨hF, heps, -⟩ := (h hself).2.2.2.2 rfl
+  have hr := (h1 0 (by simp) (1 / 2)).mp (by norm_num)
+  refine ⟨hF, heps (1 / 2) hr ?_⟩
+  have hr' := (h1 0 (by simp) (1 - 1 / 2)).mp (by norm_num)
+  simpa using hr'
+
+end UnramifiedZeta
+
 end MathlibExtTest.RepresentationTheory.TateLocalFunctionalEquation
