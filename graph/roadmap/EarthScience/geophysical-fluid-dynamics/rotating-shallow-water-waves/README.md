@@ -17,7 +17,8 @@ How much of a rapidly rotating flow survives averaging? The periodic problem sep
 
 - [Slow and fast modes of periodic rotating shallow water](periodic-shallow-water-normal-modes.md)
 - [Resonant triads in the averaged shallow-water equation](resonant-shallow-water-triads.md)
-- [Periodic shallow-water singular limit and slow-mode decoupling](periodic-shallow-water-singular-limit.md)
+- [Uniform shallow-water time and convergence after filtering](uniform-shallow-water-time-and-convergence-after-filtering.md)
+- [Fast pairs cancel in the slow vorticity projection](fast-pairs-cancel-in-the-slow-vorticity-projection.md)
 - [Nonlinear Rossby adjustment under space-time filtering](nonlinear-rossby-adjustment.md)
 - [The conservative Lorenz–Krishnamurthy wave model](lorenz-krishnamurthy-model.md)
 - [The Lorenz–Krishnamurthy superbalance equation](lorenz-krishnamurthy-superbalance.md)
