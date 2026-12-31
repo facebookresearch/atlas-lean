@@ -16,7 +16,7 @@ The distance allows translations and positive dilations. No central symmetry is 
 
 ## Proof depends on
 
-- [An exponential tilt with small isotropic constant](an-exponential-tilt-with-small-isotropic-constant.md)
+- [Supremum-normalized isotropic constant at the selected tilt](supremum-normalized-isotropic-constant-at-the-selected-tilt.md)
 - [From a log-concave density to a nearby convex body](from-a-log-concave-density-to-a-nearby-convex-body.md)
 - [Center of mass](../../../ulam-s-floating-body-problem/center-of-mass.md)
 - [Isotropic constant with supremum normalization](supremum-normalization-for-the-isotropic-constant.md)
