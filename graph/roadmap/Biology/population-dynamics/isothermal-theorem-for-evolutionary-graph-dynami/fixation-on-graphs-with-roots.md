@@ -11,11 +11,15 @@ Let $V$ be a set of $N\ge1$ vertices, let $W=(w_{ij})_{i,j\in V}$ be a real matr
 
 ## Proof depends on
 
-None.
+- [Replace](replace.md), for the mutant set after $i$ places its offspring on $j$: only the type of $j$ changes, to that of $i$.
+- [Fitness](fitness.md), [Total Fitness](total-fitness.md) and [Is Fixation Function](is-fixation-function.md), for the pair-sampling law of one step, which chooses $(i,j)$ with probability $f_iw_{ij}/\sum_kf_k$.
+- [Probability of an event under the uniform distribution](../../../Probability/distributions/discrete/discrete-uniform-distribution/to-measure-uniform-fintype-apply.md), for probability $1/N$ of each seed vertex.
+- [Fixation probabilities on a graph with a global source](fixation-probabilities-on-a-graph-with-a-global-source.md), item 1, for absorption in $\emptyset$ or $V$ almost surely when $W$ has a global source.
+- The law of total probability: an event whose conditional probability given each value of the past is $0$ has probability $0$, and the fixation probability of a uniformly random seed is the average of the conditional fixation probabilities given the seed (plain text); a countable union of events of probability zero has probability zero (plain text; Mathlib, `MeasureTheory.measure_iUnion_null`); and a walk from $s$ to $v\ne s$ enters $v$ for the first time along an edge $(i,v)$ with $i\ne v$ (plain text).
 
 ## Expansion
 
-A good expansion proves that the type of a root never changes, and gives separate pages for the two items.
+- Formalize the statement.
 
 ## Sources
 
