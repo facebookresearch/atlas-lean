@@ -339,8 +339,6 @@ private def gamma (e : Bool) (h : Fin 3) (j : Line e) := mults (en e) h (ix j)
 private def fw (e : Bool) (h : Fin 3) (j : Line e) := gen (forward (en e) h (ix j))
 private def bw (e : Bool) (h : Fin 3) (j : Line e) := gen (reverse (en e) h (ix j))
 private def delta (i : Fin 4) : V := Pi.single i 1
-private lemma gen_single {A : Type*} [AddCommGroup A] (b : Fin 4 → A) (i : Fin 4) :
-    gen b (delta i)=b i := by rw [gen_apply]; simp [delta,Pi.single_apply,ite_smul]
 private lemma checkLin {A : Type*} [AddCommGroup A] {f g : V →ₗ[ℤ] A}
     (h : ∀ i, f (delta i) = g (delta i)) : f = g := by
   apply (Pi.basisFun ℤ (Fin 4)).ext; simpa only [Pi.basisFun_apply,delta] using h

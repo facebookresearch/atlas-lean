@@ -223,8 +223,6 @@ private lemma ip_right_smul (u x : V ι) (c : ℂ) : ip u (c • x) = c * ip u x
   unfold ip; rw [dotProduct_smul, smul_eq_mul]
 private lemma ip_left_smul (u x : V ι) (c : ℂ) : ip (c • u) x = star c * ip u x := by
   rw [ip_star, ip_right_smul, star_mul', ← ip_star]
-private lemma ip_left_add (u x y : V ι) : ip (u + x) y = ip u y + ip x y := by
-  rw [ip_star, ip_right_add, star_add, ← ip_star, ← ip_star]
 private lemma outer_apply (u x : V ι) : outer u *ᵥ x = ip u x • u := by
   simpa only [op_smul_eq_smul] using vecMulVec_mulVec u (star u) x
 private lemma J_apply [DecidableEq ι] (u v x : V ι) :

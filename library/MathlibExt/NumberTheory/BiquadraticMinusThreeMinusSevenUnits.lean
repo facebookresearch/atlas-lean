@@ -374,7 +374,6 @@ private def barA : A →+* A where
     apply QuadraticAlgebra.ext <;> simp [map_mul,map_add,map_neg,map_ofNat] <;> ring
 private abbrev bar := Units.map barA.toMonoidHom
 private def fixed : Subgroup Aˣ := bar.eqLocus (MonoidHom.id _)
-private lemma fixedE (u : Aˣ) : u∈fixed ↔ bar u=u := Iff.rfl
 private noncomputable def power (u : Aˣ) : ℤ := (generated u).choose_spec.choose
 private lemma logE (u : Aˣ) : ev u.val=ev L.val^(power u) := by
   have h := (generated u).choose_spec.choose_spec

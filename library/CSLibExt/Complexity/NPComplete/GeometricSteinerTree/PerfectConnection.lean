@@ -273,16 +273,6 @@ private theorem edge_counts (T : SimpleGraph {x // x ∈ P ∪ Q}) [Fintype T.ed
     rw [Finset.card_eq_zero] at hl
     simp [hl] at this
 
-open Classical in
-/-- **Lower bound.** Every spanning tree of `P ∪ Q` has weight at least `|P| - 1 + (k - 1) / 3`,
-where `k` is the number of components of the unit-distance graph on `P`. -/
-private theorem three_mul_card_add_le_weight (T : SimpleGraph {x // x ∈ P ∪ Q}) [Fintype T.edgeSet]
-    (hT : T.IsTree) :
-    3 * P.card + Nat.card (unitGraph P).ConnectedComponent ≤
-      3 * ∑ e ∈ T.edgeFinset, edgeLength (e.map Subtype.val) + 4 := by
-  obtain ⟨u, l, h1, h2, h3, -⟩ := edge_counts T hT
-  omega
-
 end Counting
 
 /-! ### The least possible budget -/

@@ -194,13 +194,6 @@ private theorem root_not_mem_flatMap_children {r : V} {cs : List (Tree V)}
   rw [Tree.vertices_node, List.nodup_cons] at hnodup
   exact hnodup.1
 
-omit [DecidableEq V] in
-private theorem vertices_ne_nil (t : Tree V) : Tree.vertices t ≠ [] := by
-  intro h
-  have hmem := root_mem_vertices t
-  rw [h] at hmem
-  exact (List.not_mem_nil hmem).elim
-
 /-- **Path tree on a vertex list.** For a vertex $r$ and a list of vertices $c_1, \dots, c_k$, the
 spine is the rooted tree $r \to c_1 \to \cdots \to c_k$: its root is $r$, each vertex has the next
 one in the list as its only child, and the last vertex ($c_k$, or $r$ when $k = 0$) is a leaf. -/
