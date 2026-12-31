@@ -34,24 +34,14 @@ variable {ι : Type*}
 
 private theorem coeff_sum_single (R : Finset ι) (e : ι → ℚ) (he : Set.InjOn e R) (c : ι → ℂ) {i : ι}
     (hi : i ∈ R) : (∑ j ∈ R, HahnSeries.single (e j) (c j)).coeff (e i) = c i := by
-  rw [HahnSeries.coeff_sum, Finset.sum_eq_single i]
+  rw [HahnSeries.coeff_sum, Finset.sum_eq_single_of_mem i hi]
   · simp
-  · intro j hj hji
-    rw [HahnSeries.coeff_single]
-    split_ifs with h
-    · exact absurd (he hj hi h.symm) hji
-    · rfl
-  · intro h
-    exact absurd hi h
+  · exact fun j hj hji ↦ HahnSeries.coeff_single_of_ne fun h ↦ hji (he hj hi h.symm)
 
 private theorem coeff_sum_single_eq_zero (R : Finset ι) (e : ι → ℚ) (c : ι → ℂ) {q : ℚ}
     (hq : ∀ i ∈ R, e i ≠ q) : (∑ j ∈ R, HahnSeries.single (e j) (c j)).coeff q = 0 := by
   rw [HahnSeries.coeff_sum]
-  refine Finset.sum_eq_zero fun j hj ↦ ?_
-  rw [HahnSeries.coeff_single]
-  split_ifs with h
-  · exact absurd h.symm (hq j hj)
-  · rfl
+  exact Finset.sum_eq_zero fun j hj ↦ HahnSeries.coeff_single_of_ne (hq j hj).symm
 
 -- A finite sum of singles with distinct exponents and nonzero coefficients is nonzero, of
 -- order the least exponent.
@@ -109,51 +99,18 @@ private theorem psi0_C_mul_T (c : ℂ) (n : ℤ) :
     HahnSeries.single_mul_single]
   simp
 
-private theorem coeff_psi0_int (p : LaurentPolynomial ℂ) (n : ℤ) :
-    (psi0 p).coeff (n : ℚ) = p.coeff n := by
-  induction p using LaurentPolynomial.induction_on' with
-  | add p q hp hq => simp [hp, hq]
-  | C_mul_T m a =>
-    rw [psi0_C_mul_T, HahnSeries.coeff_single, ← LaurentPolynomial.single_eq_C_mul_T,
-      AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-    by_cases h : n = m
-    · subst h
-      simp
-    · have h1 : ¬ ((n : ℚ) = (m : ℚ)) := by exact_mod_cast h
-      simp only [h1, Ne.symm h, ↓reduceIte]
-
-private theorem coeff_psi0_eq_zero (p : LaurentPolynomial ℂ) {q : ℚ} (hq : ∀ n : ℤ, (n : ℚ) ≠ q) :
-    (psi0 p).coeff q = 0 := by
-  induction p using LaurentPolynomial.induction_on' with
-  | add p q hp hq' => simp [hp, hq']
-  | C_mul_T m a =>
-    rw [psi0_C_mul_T, HahnSeries.coeff_single]
-    simp only [(hq m).symm, ↓reduceIte]
-
 -- The order of a nonzero Laurent polynomial, seen as a Hahn series, is its lowest exponent.
 private theorem order_psi0 {p : LaurentPolynomial ℂ} (hp : p ≠ 0) :
     psi0 p ≠ 0 ∧ (psi0 p).order = (lowExp p : ℚ) := by
   have hne : p.coeff.support.Nonempty := by
-    rw [Finsupp.support_nonempty_iff]
-    intro h
-    apply hp
-    ext n
-    simp [h]
-  have hlow : lowExp p = p.coeff.support.min' hne := by simp [lowExp, hne]
-  have hc : p.coeff (lowExp p) ≠ 0 := by
-    rw [hlow]
-    exact Finsupp.mem_support_iff.mp (Finset.min'_mem _ _)
-  have hx : (psi0 p).coeff (lowExp p : ℚ) ≠ 0 := by rwa [coeff_psi0_int]
-  have hx0 : psi0 p ≠ 0 := HahnSeries.ne_zero_of_coeff_ne_zero hx
-  refine ⟨hx0, le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hx) ?_⟩
-  have h0 : (psi0 p).coeff (psi0 p).order ≠ 0 := fun h ↦ hx0 (HahnSeries.coeff_order_eq_zero.mp h)
-  by_cases hint : ∃ n : ℤ, (n : ℚ) = (psi0 p).order
-  · obtain ⟨n, hn⟩ := hint
-    rw [← hn, coeff_psi0_int] at h0
-    rw [← hn, Int.cast_le, hlow]
-    exact Finset.min'_le _ _ (Finsupp.mem_support_iff.mpr h0)
-  · push Not at hint
-    exact absurd (coeff_psi0_eq_zero p hint) h0
+    simpa only [Finsupp.support_nonempty_iff, ne_eq, AddMonoidAlgebra.coeff_eq_zero] using hp
+  have hsum : psi0 p = ∑ n ∈ p.coeff.support, HahnSeries.single (n : ℚ) (p.coeff n) := by
+    conv_lhs => rw [← AddMonoidAlgebra.sum_coeff_single p, Finsupp.sum, map_sum]
+    simp_rw [LaurentPolynomial.single_eq_C_mul_T, psi0_C_mul_T]
+  rw [hsum, lowExp, dite_eq_left hne, Finset.min'_eq_inf',
+    Finset.apply_inf'_eq_inf'_comp hne (Int.cast : ℤ → ℚ) (fun _ _ ↦ Int.cast_min)]
+  exact order_sum_single _ hne _ Int.cast_injective.injOn p.coeff fun _ hn ↦
+    Finsupp.mem_support_iff.mp hn
 
 end Uniformizer
 
@@ -216,18 +173,10 @@ private def gK (A : Finset (Fin 2 → ℤ)) (hA : A.Nonempty) (a : A → ℂ) : 
 
 private theorem coeff_gK (a : A → ℂ) (j : ℕ) : (gK A hA a).coeff j =
     ∑ u ∈ row A hA j, HahnSeries.single (((u : Fin 2 → ℤ) 0 : ℤ) : ℚ) (a u) := by
-  have hsum : ∀ (s : Finset A) (f : A → (LaurentPolynomial ℂ)[X]),
-      (∑ u ∈ s, f u).coeff j = ∑ u ∈ s, (f u).coeff j := fun s f ↦
-    map_sum (Polynomial.lcoeff (LaurentPolynomial ℂ) j) f s
-  rw [gK, coeff_map, ypoly, hsum, map_sum, row, Finset.sum_filter]
+  rw [gK, coeff_map, ypoly, finsetSum_coeff, map_sum, row, Finset.sum_filter]
   refine Finset.sum_congr rfl fun u _ ↦ ?_
-  rw [coeff_monomial, Finsupp.single_apply]
-  by_cases h : rowIdx A hA u = j
-  · have h' : ((u : Fin 2 → ℤ) 1 - lo A hA).toNat = j := h
-    simp only [h', h, ↓reduceIte]
-    exact psi0_C_mul_T _ _
-  · have h' : ¬ ((u : Fin 2 → ℤ) 1 - lo A hA).toNat = j := h
-    simp only [h', h, ↓reduceIte, map_zero]
+  rw [coeff_monomial, Finsupp.single_apply, apply_ite psi0, psi0_C_mul_T, map_zero]
+  rfl
 
 private theorem row_nonempty_hgt : (row A hA (hgt A hA)).Nonempty := by
   obtain ⟨u, hu, h⟩ := exists_mem_hi hA
