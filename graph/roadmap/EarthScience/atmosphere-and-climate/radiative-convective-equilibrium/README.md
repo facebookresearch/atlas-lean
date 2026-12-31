@@ -21,7 +21,8 @@ For each pair, start with the first page and use the second to explore what the 
 - [Manabe–Strickler heat budget for a convective layer](convective-layer-heat-budget.md)
 - [Fixed points of a discretised radiative–convective column](adjusted-column-fixed-points.md)
 - [Ingersoll’s grey tropopause matching relation](ingersoll-tropopause-matching.md)
-- [Moist radiation limits and the runaway greenhouse threshold](moist-radiation-limits.md)
+- [An interior maximum test for grey tropopause matching](an-interior-maximum-test-for-grey-tropopause-matching.md)
+- [A saturated grey column limit and an independent equilibrium test](a-saturated-grey-column-limit-and-an-independent-equilibrium-test.md)
 - [Green’s-function flux response to an ocean warming pattern](ocean-warming-pattern-response.md)
 - [Warming patterns, cloud phase and state-dependent feedback](pattern-and-cloud-phase-feedback.md)
 
