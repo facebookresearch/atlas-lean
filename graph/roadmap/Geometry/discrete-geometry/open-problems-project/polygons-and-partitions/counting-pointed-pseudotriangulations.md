@@ -10,7 +10,7 @@ $$
 
 for all $S$, and whether $P(S)=T(S)$ only if all points of $S$ are vertices of its convex hull. Both numbers are taken for the same set $S$. The question is read for sets in general position, with no three points on a line.
 
-Both answers are yes for the sets with [at most one interior point](pointed-pseudotriangulations-with-at-most-one-interior-point.md).
+Both answers are yes for the sets with [at most one interior point](wall-crossing-and-the-exact-wheel-counting-difference.md).
 
 ## Depends on
 
