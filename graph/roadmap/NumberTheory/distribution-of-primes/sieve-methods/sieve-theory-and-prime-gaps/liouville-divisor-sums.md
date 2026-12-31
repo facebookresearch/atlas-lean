@@ -40,13 +40,13 @@ where $p$ ranges over primes.
 
 - [Complete multiplicativity of the Liouville function](../../../arithmetic-functions/multiplicative-functions/complete-multiplicativity-of-liouville-s-functio/adding-prime-factor-counts-under-multiplication.md)
 - [Logarithmic savings for the Liouville sum](liouville-summatory-bound.md)
-- [Explicit Mertens third theorem](../../prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md)
+- [Sums of a completely multiplicative function over the multiples of an integer](../../../arithmetic-functions/multiplicative-functions/completely-multiplicative-functions/sums-over-the-multiples-of-an-integer.md), for the identity for $A_d^\pm(x)$
+- [Logarithmic savings for sums up to a quotient](logarithmic-savings-for-sums-up-to-a-quotient.md), for the uniform error bound, including rounding
+- [The Mertens product over an interval of primes](../../prime-number-theorem/mertens-theorems/mertens-product-over-an-interval-of-primes.md), for the condition of dimension one
 
 ## Expansion
 
-- Exact divisor-sum identity for $A_d^\pm(x)$.
-- Uniform error bound for $d\le x^{1-\varepsilon}$, including rounding.
-- Dimension-one bound for the prime product.
+The three steps, the exact identity, the uniform error bound and the bound for the prime product, have pages, listed above, in a general form. It remains to compare the statement with §16.1 of the book of Friedlander and Iwaniec.
 
 ## Sources
 

@@ -6,3 +6,4 @@
 - [Dusart's explicit Mertens second theorem](dusart-reciprocal-prime-sum.md)
 - [Dudek–Johnston bounds for the reciprocal Mertens product](dudek-johnston-mertens-product-large.md)
 - [Dudek–Johnston bound for the reciprocal Mertens product on an interval](dudek-johnston-mertens-product-interval.md)
+- [The Mertens product over an interval of primes](mertens-product-over-an-interval-of-primes.md)
