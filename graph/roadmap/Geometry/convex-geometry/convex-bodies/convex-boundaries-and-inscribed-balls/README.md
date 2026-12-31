@@ -22,7 +22,8 @@ The local bending of a smooth surface can determine the global shape of its encl
 - [A ray direction propagates throughout a closed convex set](ray-direction-is-a-recession-direction.md)
 - [A closed unbounded convex set has a recession direction](recession-direction-of-closed-unbounded-convex-set.md)
 - [A noncompact properly embedded surface of positive curvature is homeomorphic to the plane](noncompact-positive-curvature-surface-is-a-plane.md)
-- [A noncompact properly embedded surface of positive curvature lies in a circular cone](noncompact-positive-curvature-surface-in-cone.md)
+- [Uniform open hemisphere for a line-free recession cone](uniform-open-hemisphere-for-a-line-free-recession-cone.md)
+- [Strict circular containment after moving the apex](strict-circular-containment-after-moving-the-apex.md)
 
 ## Sources
 
