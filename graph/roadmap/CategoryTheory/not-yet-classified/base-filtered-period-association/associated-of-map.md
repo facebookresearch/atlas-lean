@@ -1,3 +1,4 @@
 # Associated Of Map
 
-An association is OUTPUT from the actual map and its proved properties.
+An invertible comparison map satisfying `AssociatedMapProperties` gives an
+`Associated` structure over the naive full structural period sheaf.

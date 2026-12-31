@@ -1,3 +1,5 @@
 # Associated Map Properties
 
-Filtered/horizontal properties of an ACTUAL constructed comparison map.
+A map over the naive full structural period sheaf preserves and reflects filtration
+membership and sends the images of sections of `localSystemPositive` to horizontal
+sections. Invertibility is a separate condition.
