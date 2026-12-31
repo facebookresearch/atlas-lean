@@ -2,7 +2,7 @@
 
 Let $E/F$ be a cyclic extension of non-archimedean local fields of characteristic zero, let $\sigma$ generate its Galois group, and let $n\ge1$. Let $\pi$ and $\Pi$ be irreducible admissible representations of $\mathrm{GL}_n(F)$ and $\mathrm{GL}_n(E)$ with $\Pi\simeq\Pi\circ\sigma$, and let $\omega_\pi$ and $\omega_\Pi$ be their central characters, as characters of $F^\times$ and $E^\times$.
 
-If $\Pi$ [lifts](shintani-lifting.md) $\pi$ with respect to $\sigma$, then
+If $\Pi$ [lifts](shintani-lifting-as-equality-on-regular-twisted-classes.md) $\pi$ with respect to $\sigma$, then
 
 $$
 \omega_\Pi(z)=\omega_\pi(N_{E/F}z)\qquad\text{for all }z\in E^\times,
@@ -12,7 +12,7 @@ where $N_{E/F}:E^\times\to F^\times$ is the field norm. The representations need
 
 ## Depends on
 
-- [Shintani's local lifting condition](shintani-lifting.md)
+- [Shintani lifting as equality on regular twisted classes](shintani-lifting-as-equality-on-regular-twisted-classes.md)
 - [Smooth and admissible representations of p-adic groups](../../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for central characters
 
 ## Proof depends on

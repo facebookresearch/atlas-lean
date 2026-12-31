@@ -1,14 +1,15 @@
 # A representation of GLₙ over a local field has at most one lift
 
-Let $E/F$ be a cyclic extension of non-archimedean local fields of characteristic zero, let $\sigma$ generate its Galois group, and let $n\ge1$. Let $\Pi$ and $\Pi'$ be irreducible admissible representations of $\mathrm{GL}_n(E)$ with $\Pi\simeq\Pi\circ\sigma$ and $\Pi'\simeq\Pi'\circ\sigma$, and let $\Theta_{\Pi,\sigma}$ and $\Theta_{\Pi',\sigma}$ be their [twisted characters](shintani-lifting.md) for the canonical normalizations.
+Let $E/F$ be a cyclic extension of non-archimedean local fields of characteristic zero, let $\sigma$ generate its Galois group, and let $n\ge1$. Let $\Pi$ and $\Pi'$ be irreducible admissible representations of $\mathrm{GL}_n(E)$ with $\Pi\simeq\Pi\circ\sigma$ and $\Pi'\simeq\Pi'\circ\sigma$, and let $\Theta_{\Pi,\sigma}$ and $\Theta_{\Pi',\sigma}$ be their [twisted characters](shintani-lifting-as-equality-on-regular-twisted-classes.md) for the [canonical normalizations](scalar-normalization-and-descent-of-the-cyclic-intertwiner.md).
 
 If $\Theta_{\Pi,\sigma}(g)=\Theta_{\Pi',\sigma}(g)$ for all $\sigma$-regular $g\in\mathrm{GL}_n(E)$, then $\Pi\simeq\Pi'$.
 
-In particular, for every irreducible admissible representation $\pi$ of $\mathrm{GL}_n(F)$, any two representations of $\mathrm{GL}_n(E)$ that [lift](shintani-lifting.md) $\pi$ with respect to $\sigma$ are isomorphic. The representations need not be tempered.
+In particular, for every irreducible admissible representation $\pi$ of $\mathrm{GL}_n(F)$, any two representations of $\mathrm{GL}_n(E)$ that [lift](shintani-lifting-as-equality-on-regular-twisted-classes.md) $\pi$ with respect to $\sigma$ are isomorphic. The representations need not be tempered.
 
 ## Depends on
 
-- [Shintani's local lifting condition](shintani-lifting.md)
+- [Shintani lifting as equality on regular twisted classes](shintani-lifting-as-equality-on-regular-twisted-classes.md)
+- [Scalar normalization and descent of the cyclic intertwiner](scalar-normalization-and-descent-of-the-cyclic-intertwiner.md), for the canonical normalizations
 - [Smooth and admissible representations of p-adic groups](../../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md)
 
 ## Proof depends on

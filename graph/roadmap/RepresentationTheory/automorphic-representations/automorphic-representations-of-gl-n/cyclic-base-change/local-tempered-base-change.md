@@ -3,7 +3,7 @@
 Let $E/F$ be a cyclic extension of non-archimedean local fields of characteristic zero, with
 $\mathrm{Gal}(E/F)=\langle\sigma\rangle$. Let $n\ge 1$. Write $\pi$ and $\Pi$ for irreducible
 tempered representations of $\mathrm{GL}_n(F)$ and $\mathrm{GL}_n(E)$ respectively. Lifting is in the
-sense of [Shintani's character identity](shintani-lifting.md).
+sense of [Shintani's character identity](shintani-lifting-as-equality-on-regular-twisted-classes.md).
 
 **Theorem.**
 
@@ -26,7 +26,7 @@ on p. 54 is the Satake-power criterion, not the existence of global base change.
 
 ## Depends on
 
-- [Shintani's local lifting condition](shintani-lifting.md)
+- [Shintani lifting as equality on regular twisted classes](shintani-lifting-as-equality-on-regular-twisted-classes.md)
 - [Tempered and unitary representations of GLₙ](../../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/tempered-and-unitary-representations-of-gl-n.md)
 
 ## Proof depends on
