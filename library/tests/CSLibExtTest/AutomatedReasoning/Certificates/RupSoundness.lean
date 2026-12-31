@@ -43,18 +43,18 @@ theorem rup : F.IsRUP [(1, true)] := by
 
 -- Every model of F makes x₁ true.
 example (assignment : Nat → Bool) (h : F.Satisfies assignment) : assignment 1 = true := by
-  obtain ⟨l, hl, hsat⟩ := (CNF.isRUP_sound notTaut rup).1 assignment h
+  obtain ⟨l, hl, hsat⟩ := (CNF.isRUP_sound rup).1 assignment h
   simp only [List.mem_singleton] at hl
   subst hl
   exact hsat
 
 -- Appending x₁ keeps the satisfying assignments and satisfiability.
-example : F.LogicallyEquivalent (F ++ [[(1, true)]]) := (CNF.isRUP_sound notTaut rup).2.1
-example : F.SatEquivalent (F ++ [[(1, true)]]) := (CNF.isRUP_sound notTaut rup).2.2
+example : F.LogicallyEquivalent (F ++ [[(1, true)]]) := (CNF.isRUP_sound rup).2.1
+example : F.SatEquivalent (F ++ [[(1, true)]]) := (CNF.isRUP_sound rup).2.2
 
 -- The all-true assignment satisfies F, hence the RUP clause and the extended formula.
 example : (F ++ [[(1, true)]]).Satisfies fun _ ↦ true :=
-  ((CNF.isRUP_sound notTaut rup).2.1 fun _ ↦ true).mp (by simp [F])
+  ((CNF.isRUP_sound rup).2.1 fun _ ↦ true).mp (by simp [F])
 
 -- For x₀ ∧ ¬x₀ the empty clause is RUP, and the formula stays unsatisfiable with it appended.
 example : ¬CNFSat ([[(0, true)], [(0, false)]] ++ [[]] : CNF) := by
@@ -63,11 +63,8 @@ example : ¬CNFSat ([[(0, true)], [(0, false)]] ++ [[]] : CNF) := by
     refine .step _ (0, true) (by decide) (.empty _ ?_)
     simp
   intro hsat
-  have hnt : ¬CNF.Blocked.IsTautology ([] : CNFClause) := by
-    rintro ⟨x, hx, _⟩
-    simp at hx
   refine not_cnfSat_of_upConflict (formula := [[(0, true)], [(0, false)]]) ?_
-    ((CNF.isRUP_sound hnt h).2.2.mpr hsat)
+    ((CNF.isRUP_sound h).2.2.mpr hsat)
   exact .step _ (0, true) (by decide) (.empty _ (by simp))
 
 end CSLibExtTest.AutomatedReasoning.Certificates.RupSoundness

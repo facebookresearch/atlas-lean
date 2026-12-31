@@ -120,14 +120,15 @@ $$
 
 where $\widehat K_j(t) = \frac{1}{2\pi}\int_0^{2\pi} K(t,x)e^{-ijx}\,dx$.
 Then $\int_0^{2\pi} K(t,x)^2/2\,dx + 2\pi\sum_{j=1}^m |R_j(t)|^2$ has the same value at any
-two times in $I$. The argument `_hm` records the model's lower bound on the number of modes.
-The physical indices $1,\ldots,m$ correspond to `j.val + 1` for `j : Fin m`.
+two times in $I$ (including $m = 0$, where the sum is empty and the PDE reduces to the inviscid
+Burgers equation; the cited model takes $m \ge 1$). The physical indices $1,\ldots,m$ correspond
+to `j.val + 1` for `j : Fin m`.
 
 Source: A. J. Majda, R. R. Rosales, E. G. Tabak and C. V. Turner, *Interaction of Large-Scale
 Equatorial Waves and Dispersion of Kelvin Waves through Topographic Resonances*, Journal of
 the Atmospheric Sciences 56 (1999), pp. 4120–4123, §§2b–2c after (2.14), §2d (2.15), §3
 (3.1)–(3.2) on p. 4122, and §3a before (3.4) and (3.4)–(3.5) on p. 4123 (not read; unverified) -/
-theorem conservation (I : Set ℝ) (ho : IsOpen I) (hc : IsPreconnected I) (_hm : 1 ≤ m)
+theorem conservation (I : Set ℝ) (ho : IsOpen I) (hc : IsPreconnected I)
     (K : ℝ → ℝ → ℝ) (R : Fin m → ℝ → ℂ) (c : Fin m → ℝ)
     (smooth : ContDiffOn ℝ 1 (Function.uncurry K) (I ×ˢ univ))
     (period : ∀ t ∈ I, Function.Periodic (K t) P)

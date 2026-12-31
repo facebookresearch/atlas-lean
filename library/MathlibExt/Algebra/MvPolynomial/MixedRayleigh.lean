@@ -37,11 +37,10 @@ differentiation)][mathlib-v4-36-0]. -/
     (f : MvPolynomial (Fin n) K) (i j : Fin n) : MvPolynomial (Fin n) K :=
   pderiv i f * pderiv j f - f * pderiv i (pderiv j f)
 
-/-- For complex and real polynomials $f$ in $n \ge 1$ variables, the Rayleigh difference
-$(\partial_i f)(\partial_j f)-f\partial_i(\partial_j f)$ is symmetric in $i,j$. At $i=j$
-it is $(\partial_i f)^2-f\partial_i^2 f$. Extending real coefficients to the complex numbers
-commutes with taking the difference.
-The hypothesis `_hn` retains the stated range but already follows from having `i : Fin n`.
+/-- For complex and real polynomials $f$ in $n$ variables and indices `i j : Fin n` (which forces
+$n \ge 1$), the Rayleigh difference $(\partial_i f)(\partial_j f)-f\partial_i(\partial_j f)$ is
+symmetric in $i,j$. At $i=j$ it is $(\partial_i f)^2-f\partial_i^2 f$. Extending real coefficients
+to the complex numbers commutes with taking the difference.
 The diagonal formula uses `pow_two`, symmetry uses `mul_comm` and `MvPolynomial.pderiv_comm`,
 and coefficient extension uses `map_sub`, `map_mul` and `MvPolynomial.pderiv_map`.
 
@@ -52,7 +51,7 @@ for real polynomials in that theorem, p. 9)][branden2007halfplanev4] (not read; 
 Source: [The Mathlib Community, *Mathlib* (revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842,
 Mathlib/Algebra/MvPolynomial/PDeriv.lean, line 60, MvPolynomial.pderiv for formal partial
 differentiation)][mathlib-v4-36-0]. -/
-public theorem rules {n : ℕ} (_hn : 1 ≤ n) (i j : Fin n) (f : MvPolynomial (Fin n) ℂ)
+public theorem rules {n : ℕ} (i j : Fin n) (f : MvPolynomial (Fin n) ℂ)
     (g : MvPolynomial (Fin n) ℝ) :
     difference f i j = pderiv i f * pderiv j f - f * pderiv i (pderiv j f) ∧
     difference g i j = pderiv i g * pderiv j g - g * pderiv i (pderiv j g) ∧

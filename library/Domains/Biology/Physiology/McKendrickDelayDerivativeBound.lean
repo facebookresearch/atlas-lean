@@ -36,10 +36,10 @@ the integral defining the delay influx $\bar x(t)$ converges absolutely and
 $x'(t) = F(x(t), \bar x(t)) - \gamma(x(t))\, x(t)$. If $x(t) > 0$, then
 $x'(t) > -\gamma_{\max}\, x(t)$. Taking $x$ defined at every real time, of which only the times
 before $T$ enter, and reading the absolute convergence as integrability of the delay kernel on
-$[0, \infty)$, are introduced here. The proof uses only the positivity of $F$, the bound on
-$\gamma$ and the equation at $t$; the model's restrictions, the times $t_0 < t < T$, the
-continuity of $x$ and the convergence of the influx integral are the page's hypotheses and are
-kept.
+$[0, \infty)$, are introduced here. The cited model also assumes admissible parameters,
+$t_0 < t < T$, continuity on $(-\infty, T)$,
+and integrability of the delay kernel; the pointwise derivative bound here uses only positivity of
+$F$, the upper bound on $\gamma$, and the differential equation at $t$.
 
 Source: as stated on the repository page `graph/roadmap/Biology/physiology/`
 `hematopoietic-and-cellular-homeostasis/age-structured-maturation-and-distributed-delay/`
@@ -47,10 +47,9 @@ Source: as stated on the repository page `graph/roadmap/Biology/physiology/`
 A. R. Humphries, *Equivalences between age structured models and state dependent distributed
 delay differential equations* (arXiv:1811.05930v2, Section 3, equations (3.1)–(3.2) and proof of
 Proposition 3.1, Case 1, pp. 6–7) (not read; unverified). -/
-theorem neg_γmax_mul_lt_deriv_of_pos (p : Parameters) (_hp : AdmissibleParameters p)
-    (hF : ∀ u v, 0 < u → 0 < p.F (u, v)) (hγ : ∀ u, p.γ u < p.γmax) {T t : ℝ}
-    (_ht₀ : p.t₀ < t) (_htT : t < T) {x : ℝ → ℝ} (_hcont : ContinuousOn x (Set.Iio T))
-    (_hint : IntegrableOn (delayKernel p x t) (Set.Ici 0) volume)
+theorem neg_γmax_mul_lt_deriv_of_pos (p : Parameters)
+    (hF : ∀ u v, 0 < u → 0 < p.F (u, v)) (hγ : ∀ u, p.γ u < p.γmax) {t : ℝ}
+    {x : ℝ → ℝ}
     (hx : HasDerivAt x (p.F (x t, delayInflux p x t) - p.γ (x t) * x t) t) (hpos : 0 < x t) :
     -p.γmax * x t < deriv x t := by
   -- Only the positivity of `F`, the bound on `γ` and the equation at `t` are used: the influx is

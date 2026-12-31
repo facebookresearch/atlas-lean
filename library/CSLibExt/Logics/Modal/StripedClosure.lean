@@ -72,13 +72,11 @@ theorem region_impl (M : Model Atom Time Space) (α β : Term Atom) (t : Time) :
     M.region (α.impl β) t = (M.region α t)ᶜ ∪ M.region β t := by
   rw [Term.impl, region, region, region, Set.compl_inter, compl_compl]
 
-/-- Let the spatial domain be a nonempty preorder with exactly the upper sets open.
-Suppose time has the usual order on the natural numbers and the extension of `s` is
-`B` through time `N ≥ 1`. At every `j ≤ N`, membership in the striped closure of
-any term `τ` means exactly that `τ` holds at the end of a two-edge path from `x`
-whose first edge changes stripe. The usual time flow and positive horizon are
-retained to state the temporal setting, though the spatial calculation uses only
-the valuation at `j`.
+/-- Let the spatial domain be a nonempty preorder with exactly the upper sets open, and suppose the
+extension of `s` is `B` through time `N : ℕ`. At every `j ≤ N`, membership in the striped closure
+of any term `τ` means exactly that `τ` holds at the end of a two-edge path from `x` whose first
+edge changes stripe. The cited temporal setting takes the usual order on `ℕ` and `N ≥ 1`, though
+the spatial calculation uses only the valuation at `j`.
 
 Source: D. Gabelaia, R. Kontchakov, A. Kurucz, F. Wolter and M. Zakharyaschev, "Combining
 Spatial and Temporal Logics: Expressiveness vs. Complexity", Journal of Artificial Intelligence
@@ -86,8 +84,8 @@ Research 23 (2005), doi:10.1613/jair.1537, Appendix B.2, proof of Theorem 3.6, d
 striped closure and its evaluation via the relation preceding the path construction,
 pp. 204–205 (not read; unverified). -/
 theorem mem_region_stripedClosure_iff [Preorder Space] [Topology.IsUpperSet Space]
-    (M : Model Atom ℕ Space) (_hflow : M.flow = Flow.ofLinearOrder ℕ)
-    (s : Atom) (B : Set Space) (N : ℕ) (_hN : 1 ≤ N)
+    (M : Model Atom ℕ Space)
+    (s : Atom) (B : Set Space) (N : ℕ)
     (hconst : ∀ i ≤ N, M.valuation s i = B) (τ : Term Atom) (j : ℕ) (hj : j ≤ N)
     (x : Space) :
     x ∈ M.region (Term.stripedClosure s τ) j ↔

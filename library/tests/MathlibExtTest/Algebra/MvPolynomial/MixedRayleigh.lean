@@ -27,5 +27,5 @@ example : let g : MvPolynomial (Fin 2) ℝ := X 0 * X 1 + 1
       one_mul, mul_one, zero_mul, mul_zero, add_zero, zero_add]
     ring
   obtain ⟨_, _, _, _, hsymm, _, hmap⟩ :=
-    rules (by decide) 0 1 (MvPolynomial.map (algebraMap ℝ ℂ) g) g
+    rules 0 1 (MvPolynomial.map (algebraMap ℝ ℂ) g) g
   exact ⟨h, by rw [← hsymm, ← hmap, h, map_neg, map_one]⟩

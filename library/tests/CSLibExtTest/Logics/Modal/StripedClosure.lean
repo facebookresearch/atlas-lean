@@ -40,7 +40,7 @@ example : left ∈ stripe ∧ right ∈ stripe ∧
   have hl : left ∈ stripe := by change (0 : Fin 3) ≠ 1; decide
   have hr : right ∈ stripe := by change (2 : Fin 3) ≠ 1; decide
   refine ⟨hl, hr, ?_⟩
-  rw [chain.mem_region_stripedClosure_iff rfl true stripe 1 le_rfl stable _ 1 le_rfl]
+  rw [chain.mem_region_stripedClosure_iff true stripe 1 stable _ 1 le_rfl]
   refine ⟨right, ⟨middle, ?_, ?_, fun h => h.mp hl rfl⟩, ?_⟩
   · change (0 : Fin 3) ≤ 1
     decide
@@ -50,7 +50,7 @@ example : left ∈ stripe ∧ right ∈ stripe ∧
 
 /-- From outside the stripe the path can end with a reflexive second edge. -/
 example : middle ∈ chain.region (Term.stripedClosure true (.atom false)) 1 := by
-  rw [chain.mem_region_stripedClosure_iff rfl true stripe 1 le_rfl stable _ 1 le_rfl]
+  rw [chain.mem_region_stripedClosure_iff true stripe 1 stable _ 1 le_rfl]
   have hr : right ∈ stripe := by change (2 : Fin 3) ≠ 1; decide
   refine ⟨right, ⟨right, ?_, le_rfl, fun h => h.mpr hr rfl⟩, Set.mem_singleton _⟩
   change (1 : Fin 3) ≤ 2
@@ -58,7 +58,7 @@ example : middle ∈ chain.region (Term.stripedClosure true (.atom false)) 1 := 
 
 /-- At the maximal point no first edge can change stripe. -/
 example : right ∉ chain.region (Term.stripedClosure true (.atom false)) 1 := by
-  rw [chain.mem_region_stripedClosure_iff rfl true stripe 1 le_rfl stable _ 1 le_rfl]
+  rw [chain.mem_region_stripedClosure_iff true stripe 1 stable _ 1 le_rfl]
   rintro ⟨y, ⟨z, hz, _, hchange⟩, _⟩
   apply hchange
   have he : z = right := by
@@ -68,7 +68,7 @@ example : right ∉ chain.region (Term.stripedClosure true (.atom false)) 1 := b
 
 /-- At time zero the target atom is empty, even though the stripe is unchanged. -/
 example : left ∉ chain.region (Term.stripedClosure true (.atom false)) 0 := by
-  rw [chain.mem_region_stripedClosure_iff rfl true stripe 1 le_rfl stable _ 0 (by decide)]
+  rw [chain.mem_region_stripedClosure_iff true stripe 1 stable _ 0 (by decide)]
   simp [Model.region, chain]
 
 end Cslib.Modal.Spatiotemporal.Tests

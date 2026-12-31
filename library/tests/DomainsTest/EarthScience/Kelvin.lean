@@ -32,7 +32,7 @@ example (t : ℝ) (ht : 0 < t) :
     energy stepWave (fun _ : Fin 1 => fun _ => Complex.I) t = 3 * π := by
   have hs : ContDiffOn ℝ 1 (Function.uncurry stepWave) (Ioi 0 ×ˢ univ) :=
     contDiffOn_const.congr fun p hp => ite_eq_left (show 0 < p.1 from hp.1)
-  have h := conservation (Ioi 0) isOpen_Ioi isPreconnected_Ioi (m := 1) le_rfl stepWave
+  have h := conservation (Ioi 0) isOpen_Ioi isPreconnected_Ioi (m := 1) stepWave
     (fun _ _ => Complex.I) (fun _ => 0) hs (fun _ _ _ => rfl) (by
       intro s hs x
       have hd : HasDerivAt (fun u => stepWave u x) 0 s := by

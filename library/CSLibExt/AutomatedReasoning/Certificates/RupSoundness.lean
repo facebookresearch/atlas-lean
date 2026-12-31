@@ -54,9 +54,8 @@ unit clauses $\{\bar\ell\}$, one for each literal $\ell$ of $C$, derives the emp
 $F$ semantically entails $C$: every assignment of truth values to the variables that satisfies
 $F$ also satisfies $C$. Moreover $F$ and the formula $F \cup \{C\}$ obtained by appending $C$ to
 $F$ are logically equivalent, that is, they have the same satisfying assignments, and they are
-satisfiability-equivalent: both are satisfiable or both are unsatisfiable. The hypothesis that
-$C$ is not a tautology is kept because the repository page cited below states it; the proof
-does not use it.
+satisfiability-equivalent: both are satisfiable or both are unsatisfiable. The cited statement
+assumes $C$ is not a tautology; soundness holds for every clause $C$.
 
 Source: as stated on the repository page `graph/roadmap/Logic/proof-theory/proof-complexity/`
 `extended-frege-and-bounded-arithmetic/cdcl-and-certified-clausal-proofs/`
@@ -65,7 +64,7 @@ Source: as stated on the repository page `graph/roadmap/Logic/proof-theory/proof
 via unit propagation)][goldberg2003verification] (not read; unverified) and [N. Wetzler,
 M. J. H. Heule, and W. A. Hunt Jr., *DRAT-trim: efficient checking and trimming using expressive
 clausal proofs* (Section 2: AT/RUP soundness)][wetzler2014drattrim] (not read; unverified). -/
-theorem isRUP_sound {F : CNF} {C : CNFClause} (_hC : ¬Blocked.IsTautology C) (h : F.IsRUP C) :
+theorem isRUP_sound {F : CNF} {C : CNFClause} (h : F.IsRUP C) :
     (∀ assignment : Nat → Bool, F.Satisfies assignment → C.Satisfies assignment) ∧
       F.LogicallyEquivalent (F ++ [C]) ∧ F.SatEquivalent (F ++ [C]) := by
   have hentails : ∀ assignment : Nat → Bool, F.Satisfies assignment →
