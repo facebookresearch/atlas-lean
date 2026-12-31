@@ -312,14 +312,6 @@ theorem IsWeaklyStable.isPure {x : StdSimplex ℝ M} {y : StdSimplex ℝ N}
 
 /-! ### Smoothness and derivative -/
 
-omit [Fintype M] in
-private lemma mulVec_eq_sum (B : Matrix M N ℝ) (y : N → ℝ) (i : M) :
-    (B *ᵥ y) i = ∑ j, B i j * y j := rfl
-
-omit [Fintype N] in
-private lemma vecMul_eq_sum (B : Matrix M N ℝ) (x : M → ℝ) (j : N) :
-    (x ᵥ* B) j = ∑ i, x i * B i j := rfl
-
 private lemma payoff_eq_sum (B : Matrix M N ℝ) (z : (M → ℝ) × (N → ℝ)) :
     payoff B z = ∑ i, z.1 i * ∑ j, B i j * z.2 j := rfl
 
@@ -342,10 +334,10 @@ theorem contDiffOn_replicatorMap (B : Matrix M N ℝ) :
     fun_prop
   refine ContDiffOn.prodMk (contDiffOn_pi.2 fun i => ?_) (contDiffOn_pi.2 fun j => ?_)
   · refine ContDiffOn.div (ContDiff.contDiffOn ?_) hP.contDiffOn fun z hz => hz
-    simp only [mulVec_eq_sum]
+    simp only [Matrix.mulVec_apply_eq_sum]
     fun_prop
   · refine ContDiffOn.div (ContDiff.contDiffOn ?_) hP.contDiffOn fun z hz => hz
-    simp only [vecMul_eq_sum]
+    simp only [Matrix.vecMul_apply_eq_sum]
     fun_prop
 
 /-- **The map is smooth near `Δ_M × Δ_N`.** For a real matrix `B` with positive entries, the
@@ -677,6 +669,16 @@ private lemma hasEigenvalue_of_functional {V : Type*} [AddCommGroup V] [Module �
   rw [← hw]
   simp [h]
 
+/-- For a finite real game matrix `B`, let `r` be a linearly stable pair of vectors with
+payoff `P > 0` and tangent Jacobian `J`. If a linear functional `φ` on the tangent space is
+nonzero at some `t₀` and `φ (J t) = (c/P) φ t` for all tangent vectors `t`, then `c ≤ P`. -/
+private lemma le_payoff_of_functional {r : (M → ℝ) × (N → ℝ)} (hpos : 0 < payoff B r)
+    (hstab : IsLinearlyStable B r) (φ : tangentSpace M N →ₗ[ℝ] ℝ) {t₀ : tangentSpace M N}
+    (ht₀ : φ t₀ ≠ 0) {c : ℝ} (h : ∀ t, φ (tangentJacobian B r t) = c / payoff B r * φ t) :
+    c ≤ payoff B r :=
+  (div_le_one hpos).1 ((le_abs_self _).trans
+    (hstab.abs_le_one (hasEigenvalue_of_functional φ ht₀ h)))
+
 /-- **A linearly stable fixed point is a Nash equilibrium** (Mehta, Panageas and Piliouras 2015,
 Lemma 9). Let `r = (p, q)` be a pair of mixed strategies that is a fixed point of the discrete
 replicator map of the coordination game `(B, B)`, with positive payoff `pᵀ B q > 0`. If `r` is
@@ -690,65 +692,33 @@ theorem isBimatrixNash_of_isLinearlyStable {r : StdSimplex ℝ M × StdSimplex �
   rw [isBimatrixNash_iff_le]
   constructor
   · intro i
-    by_contra hlt
-    push Not at hlt
-    have hpi : r.1.weights i = 0 := by
-      by_contra hne
-      have := hfp i hne
-      exact absurd this (ne_of_gt hlt)
-    obtain ⟨i', hi'⟩ := exists_weights_pos r.1
-    have hii' : i ≠ i' := by
-      rintro rfl
-      rw [hpi] at hi'
-      exact lt_irrefl 0 hi'
-    set μ := (B *ᵥ (profileVec r).2) i / payoff B (profileVec r) with hμ
-    have hμ1 : 1 < μ := (one_lt_div hpos).2 hlt
-    let φ : tangentSpace M N →ₗ[ℝ] ℝ :=
-      (LinearMap.proj i ∘ₗ LinearMap.fst ℝ (M → ℝ) (N → ℝ)) ∘ₗ (tangentSpace M N).subtype
-    let t₀ : tangentSpace M N := ⟨(Pi.single i 1 - Pi.single i' 1, 0), by
-      rw [mem_tangentSpace]
-      simp [Finset.sum_sub_distrib]⟩
-    have heig : (tangentJacobian B (profileVec r)).HasEigenvalue μ := by
-      refine hasEigenvalue_of_functional φ (v₀ := t₀) ?_ fun t => ?_
-      · simp [φ, t₀, hii']
-      · simp only [φ, LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
-          LinearMap.fst_apply, LinearMap.coe_proj, Function.eval]
-        rw [tangentJacobian_apply hpos.ne', fderiv_replicatorMap_apply hpos.ne']
-        simp only [profileVec_fst, hpi, zero_mul, add_zero, zero_div, sub_zero, hμ]
-        ring
-    have := hstab.abs_le_one heig
-    rw [abs_of_pos (by linarith)] at this
-    linarith
+    by_cases hi : r.1.weights i = 0
+    case neg => exact (hfp i hi).le
+    refine le_payoff_of_functional hpos hstab
+      ((LinearMap.proj i ∘ₗ LinearMap.fst ℝ (M → ℝ) (N → ℝ)) ∘ₗ (tangentSpace M N).subtype)
+      (t₀ := ⟨(Pi.single i 1 - (profileVec r).1, 0), by
+        simp [mem_tangentSpace, Finset.sum_sub_distrib, StdSimplex.total_of_fintype]⟩)
+      (by simp [hi]) fun t => ?_
+    simp [tangentJacobian_apply hpos.ne', fderiv_replicatorMap_apply hpos.ne', hi]
+    ring
   · intro j
-    by_contra hlt
-    push Not at hlt
-    have hqj : r.2.weights j = 0 := by
-      by_contra hne
-      have := hfq j hne
-      exact absurd this (ne_of_gt hlt)
-    obtain ⟨j', hj'⟩ := exists_weights_pos r.2
-    have hjj' : j ≠ j' := by
-      rintro rfl
-      rw [hqj] at hj'
-      exact lt_irrefl 0 hj'
-    set μ := ((profileVec r).1 ᵥ* B) j / payoff B (profileVec r) with hμ
-    have hμ1 : 1 < μ := (one_lt_div hpos).2 hlt
-    let φ : tangentSpace M N →ₗ[ℝ] ℝ :=
-      (LinearMap.proj j ∘ₗ LinearMap.snd ℝ (M → ℝ) (N → ℝ)) ∘ₗ (tangentSpace M N).subtype
-    let t₀ : tangentSpace M N := ⟨(0, Pi.single j 1 - Pi.single j' 1), by
-      rw [mem_tangentSpace]
-      simp [Finset.sum_sub_distrib]⟩
-    have heig : (tangentJacobian B (profileVec r)).HasEigenvalue μ := by
-      refine hasEigenvalue_of_functional φ (v₀ := t₀) ?_ fun t => ?_
-      · simp [φ, t₀, hjj']
-      · simp only [φ, LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
-          LinearMap.snd_apply, LinearMap.coe_proj, Function.eval]
-        rw [tangentJacobian_apply hpos.ne', fderiv_replicatorMap_apply hpos.ne']
-        simp only [profileVec_snd, hqj, zero_mul, add_zero, zero_div, sub_zero, hμ]
-        ring
-    have := hstab.abs_le_one heig
-    rw [abs_of_pos (by linarith)] at this
-    linarith
+    by_cases hj : r.2.weights j = 0
+    case neg => exact (hfq j hj).le
+    refine le_payoff_of_functional hpos hstab
+      ((LinearMap.proj j ∘ₗ LinearMap.snd ℝ (M → ℝ) (N → ℝ)) ∘ₗ (tangentSpace M N).subtype)
+      (t₀ := ⟨(0, Pi.single j 1 - (profileVec r).2), by
+        simp [mem_tangentSpace, Finset.sum_sub_distrib, StdSimplex.total_of_fintype]⟩)
+      (by simp [hj]) fun t => ?_
+    simp [tangentJacobian_apply hpos.ne', fderiv_replicatorMap_apply hpos.ne', hj]
+    ring
+
+/-- For real vectors `p, a` on a finite set with `∑ᵢ pᵢ = 1` and real scalars `c, P` satisfying
+`c (p ⬝ᵥ a) = c P`, the weighted sum `∑ᵢ pᵢ ((aᵢ - P) c)` vanishes. -/
+private lemma sum_centered_mul_eq_zero {ι : Type*} [Fintype ι] {p a : ι → ℝ} {c P : ℝ}
+    (hp : ∑ i, p i = 1) (ha : c * (p ⬝ᵥ a) = c * P) : ∑ i, p i * ((a i - P) * c) = 0 := by
+  simp only [← mul_assoc, ← Finset.sum_mul, mul_sub, Finset.sum_sub_distrib, hp, one_mul]
+  rw [mul_comm, mul_sub]
+  exact sub_eq_zero.mpr ha
 
 /-- **A linearly stable fixed point is a weakly stable Nash equilibrium** (Mehta, Panageas and
 Piliouras 2015, Lemma 10). Let `r = (p, q)` be a pair of mixed strategies that is a fixed point
@@ -789,29 +759,14 @@ theorem isWeaklyStable_of_isLinearlyStable {r : StdSimplex ℝ M × StdSimplex �
         = Real.sqrt (z.1 i) * (B i l - P) * (Real.sqrt (z.2 l) * Real.sqrt (z.2 l)) *
             (B k l - P) * Real.sqrt (z.1 k) := by ring
       _ = _ := by rw [Real.mul_self_sqrt (hq0 l)]
-  -- Its trace is the variance `∑ pᵢ qₗ (B i l - P)²`, positive by the choice of `(i₀, l₀)`.
-  have htr : (Dᴴ * D).trace = ∑ i, ∑ l, z.1 i * z.2 l * (B i l - P) ^ 2 := by
-    simp only [Matrix.trace, Matrix.diag, hWapp]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => ?_
-    calc Real.sqrt (z.1 i) * (B i l - P) * z.2 l * (B i l - P) * Real.sqrt (z.1 i)
-        = (Real.sqrt (z.1 i) * Real.sqrt (z.1 i)) * z.2 l * (B i l - P) ^ 2 := by ring
-      _ = _ := by rw [Real.mul_self_sqrt (hp0 i)]
-  have htr_pos : 0 < (Dᴴ * D).trace := by
-    rw [htr]
-    refine Finset.sum_pos' (fun i _ => Finset.sum_nonneg fun l _ =>
-      mul_nonneg (mul_nonneg (hp0 i) (hq0 l)) (sq_nonneg _)) ⟨i₀, Finset.mem_univ _, ?_⟩
-    refine Finset.sum_pos' (fun l _ => mul_nonneg (mul_nonneg (hp0 i₀) (hq0 l)) (sq_nonneg _))
-      ⟨l₀, Finset.mem_univ _, ?_⟩
-    exact mul_pos (mul_pos hi₀ hl₀)
-      (lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 (sub_ne_zero.2 hne))))
-  -- Hence `W` has a positive eigenvalue `κ`, with an eigenvector `w`.
+  -- If all eigenvalues of `W` vanished, `D` would vanish even at `(l₀, i₀)`.
   obtain ⟨k, hk⟩ : ∃ k, 0 < hH.eigenvalues k := by
-    by_contra h
-    push Not at h
-    have : (Dᴴ * D).trace ≤ 0 := by
-      rw [hH.trace_eq_sum_eigenvalues]
-      exact Finset.sum_nonpos fun k _ => by simpa using h k
-    linarith
+    by_contra! h
+    have hW0 := hH.eigenvalues_eq_zero_iff.mp
+      (funext fun k => (h k).antisymm (hW.eigenvalues_nonneg k))
+    have hD := Matrix.conjTranspose_mul_self_eq_zero.mp hW0
+    simpa [D, sub_eq_zero, hne, Real.sqrt_eq_zero', hi₀.not_ge, hl₀.not_ge] using
+      congrFun (congrFun hD l₀) i₀
   set κ := hH.eigenvalues k with hκ
   set w : M → ℝ := ⇑(hH.eigenvectorBasis k) with hw
   have hWw : (Dᴴ * D) *ᵥ w = κ • w := hH.mulVec_eigenvectorBasis k
@@ -851,85 +806,48 @@ theorem isWeaklyStable_of_isLinearlyStable {r : StdSimplex ℝ M × StdSimplex �
       ring
     rw [this, hS i, ← hτP]
     field_simp
-  have hu_supp : ∀ i, u i ≠ 0 → (B *ᵥ z.2) i = P := fun i hui => hfp i fun hpi => hui (by
-    simp [hu, hpi])
-  have hv_supp : ∀ l, v l ≠ 0 → (z.1 ᵥ* B) l = P := fun l hvl => hfq l fun hql => hvl (by
-    simp [hv, hql])
-  have hcol : ∀ l, ∑ i, z.1 i * ((B i l - P) * v l) = v l * ((z.1 ᵥ* B) l - P) := by
-    intro l
-    rw [show (z.1 ᵥ* B) l - P = ∑ i, (z.1 i * B i l - P * z.1 i) by
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hp1, mul_one]; rfl, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  have hrow : ∀ i, ∑ l, z.2 l * ((B i l - P) * u i) = u i * ((B *ᵥ z.2) i - P) := by
-    intro i
-    rw [show (B *ᵥ z.2) i - P = ∑ l, (B i l * z.2 l - P * z.2 l) by
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hq1, mul_one]; rfl, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun l _ => by ring
+  have hu_mul : ∀ i, u i * (B *ᵥ z.2) i = u i * P := fun i => by
+    by_cases hi : z.1 i = 0
+    · simp [hu, hi]
+    · rw [hfp i hi]
+  have hv_mul : ∀ l, v l * (z.1 ᵥ* B) l = v l * P := fun l => by
+    by_cases hl : z.2 l = 0
+    · simp [hv, hl]
+    · rw [hfq l hl]
   have hu0 : ∑ i, u i = 0 := by
     have h : τ * P * ∑ i, u i = 0 := by
-      rw [Finset.mul_sum]
-      simp_rw [← hKv, Finset.mul_sum]
+      simp_rw [Finset.mul_sum, ← hKv, Finset.mul_sum]
       rw [Finset.sum_comm]
-      refine Finset.sum_eq_zero fun l _ => ?_
-      rw [hcol l]
-      by_cases hvl : v l = 0
-      · rw [hvl, zero_mul]
-      · rw [hv_supp l hvl, sub_self, mul_zero]
+      exact Finset.sum_eq_zero fun l _ => sum_centered_mul_eq_zero (a := fun i => B i l) hp1
+        (hv_mul l)
     exact (mul_eq_zero.1 h).resolve_left (mul_ne_zero hτ.ne' hpos.ne')
   have hv0 : ∑ l, v l = 0 := by
-    have : ∑ l, v l = (∑ i, u i * ((B *ᵥ z.2) i - P)) / (P * τ) := by
-      simp only [hv, ← Finset.sum_div, Finset.mul_sum]
-      congr 1
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun i _ => hrow i
-    rw [this, Finset.sum_eq_zero fun i _ => ?_, zero_div]
-    by_cases hui : u i = 0
-    · rw [hui, zero_mul]
-    · rw [hu_supp i hui, sub_self, mul_zero]
+    simp only [hv, ← Finset.sum_div, Finset.mul_sum]
+    rw [Finset.sum_comm, Finset.sum_eq_zero fun i _ => ?_, zero_div]
+    refine sum_centered_mul_eq_zero (a := B i) hq1 ?_
+    rw [dotProduct_comm]
+    exact hu_mul i
   have hD0 : u ⬝ᵥ (B *ᵥ z.2) + z.1 ⬝ᵥ (B *ᵥ v) = 0 := by
-    have h1 : u ⬝ᵥ (B *ᵥ z.2) = 0 := by
-      calc u ⬝ᵥ (B *ᵥ z.2) = ∑ i, u i * P := Finset.sum_congr rfl fun i _ => by
-              by_cases hui : u i = 0
-              · rw [hui, zero_mul, zero_mul]
-              · rw [hu_supp i hui]
-        _ = 0 := by rw [← Finset.sum_mul, hu0, zero_mul]
-    have h2 : z.1 ⬝ᵥ (B *ᵥ v) = 0 := by
-      rw [Matrix.dotProduct_mulVec]
-      calc (z.1 ᵥ* B) ⬝ᵥ v = ∑ l, P * v l := Finset.sum_congr rfl fun l _ => by
-              by_cases hvl : v l = 0
-              · rw [hvl, mul_zero, mul_zero]
-              · rw [hv_supp l hvl]
-        _ = 0 := by rw [← Finset.mul_sum, hv0, mul_zero]
-    rw [h1, h2, add_zero]
+    rw [Matrix.dotProduct_mulVec z.1, dotProduct_comm (z.1 ᵥ* B)]
+    simp only [dotProduct, hu_mul, hv_mul, ← Finset.sum_mul, hu0, hv0, zero_mul, add_zero]
   have hJ : fderiv ℝ (replicatorMap B) z (u, v) = (1 + τ) • (u, v) := by
     rw [fderiv_replicatorMap_apply hpos.ne', ← hPdef]
     simp only [hD0, mul_zero, zero_div, sub_zero]
     refine Prod.ext (funext fun i => ?_) (funext fun l => ?_)
-    · have e1 : u i * (B *ᵥ z.2) i = u i * P := by
-        by_cases hui : u i = 0
-        · rw [hui, zero_mul, zero_mul]
-        · rw [hu_supp i hui]
-      have e2 : (B *ᵥ v) i = ∑ l, (B i l - P) * v l := by
-        simp only [Matrix.mulVec, dotProduct, sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    · have hBv : (B *ᵥ v) i = ∑ l, (B i l - P) * v l := by
+        simp only [Matrix.mulVec_apply_eq_sum, sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum,
           hv0, mul_zero, sub_zero]
       simp only [Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
-      rw [e1, e2, hKv i]
+      rw [hu_mul i, hBv, hKv i]
       field_simp
-    · have e1 : v l * (z.1 ᵥ* B) l = v l * P := by
-        by_cases hvl : v l = 0
-        · rw [hvl, zero_mul, zero_mul]
-        · rw [hv_supp l hvl]
-      have e2 : z.2 l * (u ᵥ* B) l = v l * (P * τ) := by
+    · have huB : z.2 l * (u ᵥ* B) l = v l * (P * τ) := by
         have : (u ᵥ* B) l = ∑ i, (B i l - P) * u i := by
-          have h : ∑ i, (B i l - P) * u i = ∑ i, u i * B i l - P * ∑ i, u i := by
-            rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-            exact Finset.sum_congr rfl fun i _ => by ring
-          rw [h, hu0, mul_zero, sub_zero]
-          rfl
+          simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, hu0, mul_zero, sub_zero]
+          exact Finset.sum_congr rfl fun i _ => mul_comm _ _
         rw [this, hv]
         field_simp
       simp only [Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
-      rw [e1, e2]
+      rw [hv_mul l, huB]
       field_simp
   have hmem : (u, v) ∈ tangentSpace M N := mem_tangentSpace.2 ⟨hu0, hv0⟩
   have hne0 : (u, v) ≠ 0 := by
@@ -977,32 +895,26 @@ private lemma weights_eq_one_sub {ι : Type*} [Fintype ι] [DecidableEq ι] (x :
   rw [Finset.sum_subtype (Finset.univ.erase i₀) (p := fun i => i ≠ i₀) (by simp)]
   ring
 
+/-- Two real mixed strategies on a finite set are equal if their weights agree at every
+coordinate other than `i₀`. -/
+private lemma stdSimplex_ext_of_ne {ι : Type*} [Finite ι] {x y : StdSimplex ℝ ι}
+    (i₀ : ι) (h : ∀ i : {i // i ≠ i₀}, x.weights i = y.weights i) : x = y := by
+  classical
+  let _ := Fintype.ofFinite ι
+  refine StdSimplex.ext (Finsupp.ext fun i => ?_)
+  by_cases hi : i = i₀
+  · rw [hi, weights_eq_one_sub x, weights_eq_one_sub y]
+    simp only [h]
+  · exact h ⟨i, hi⟩
+
 omit [Fintype M] [Fintype N] in
 -- The chart `profileChart i₀ j₀` is injective.
 theorem profileChart_injective [Finite M] [Finite N] (i₀ : M) (j₀ : N) :
     Function.Injective (profileChart (M := M) (N := N) i₀ j₀) := by
-  classical
-  have := Fintype.ofFinite M
-  have := Fintype.ofFinite N
   intro w w' h
   simp only [profileChart, chartLin, LinearMap.prodMap_apply, Prod.mk.injEq, funext_iff,
     LinearMap.funLeft_apply, profileVec_fst, profileVec_snd] at h
-  obtain ⟨h1, h2⟩ := h
-  have e1 : ∀ i, w.1.weights i = w'.1.weights i := by
-    intro i
-    by_cases hi : i = i₀
-    · subst hi
-      rw [weights_eq_one_sub w.1 i, weights_eq_one_sub w'.1 i]
-      simp only [h1]
-    · exact h1 ⟨i, hi⟩
-  have e2 : ∀ j, w.2.weights j = w'.2.weights j := by
-    intro j
-    by_cases hj : j = j₀
-    · subst hj
-      rw [weights_eq_one_sub w.2 j, weights_eq_one_sub w'.2 j]
-      simp only [h2]
-    · exact h2 ⟨j, hj⟩
-  exact Prod.ext (StdSimplex.ext (Finsupp.ext e1)) (StdSimplex.ext (Finsupp.ext e2))
+  exact Prod.ext (stdSimplex_ext_of_ne i₀ h.1) (stdSimplex_ext_of_ne j₀ h.2)
 
 -- **Unstable fixed points carry every initial condition that does not reach a weakly stable
 -- equilibrium** (the deduction of Theorem 13 from Theorem 12 and Lemma 10 in Mehta, Panageas and
