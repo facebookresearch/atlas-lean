@@ -13,6 +13,8 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Courant–Fischer min–max theorem](courant-fischer-min-max-theorem/README.md)
 - [Trial-space estimates for self-adjoint operators](trial-space-estimates-for-self-adjoint-operators/README.md)
 - [Cauchy interlacing theorem](cauchy-interlacing-theorem/README.md)
+- [First two spectral moments of a unit trial vector](first-two-spectral-moments-of-a-unit-trial-vector.md)
+- [Spectral weights of a finite real diagonal](spectral-weights-of-a-finite-real-diagonal.md)
 - [Sharp lower bound for the weight of a trial state at an isolated eigenvalue](sharp-trial-state-weight-at-an-isolated-eigenvalue.md)
 - [Ky Fan eigenvalue inequality](ky-fan-eigenvalue-inequality/README.md)
 - [Strict joint concavity of the lowest Robin eigenvalue on an interval](strict-concavity-of-the-first-robin-eigenvalue.md)

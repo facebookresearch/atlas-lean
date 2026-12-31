@@ -20,21 +20,24 @@ This is the best possible lower bound using only $a,b,E,s,v$: for every tuple ar
 ## Proof depends on
 
 - [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
-
-## Related topics
-
-- [Temple's inequality for an isolated eigenvalue](trial-space-estimates-for-self-adjoint-operators/temple-inequality-for-an-isolated-eigenvalue.md): in the same setting, bounds the eigenvalue $E$ instead of the weight at $E$.
-- [Residual bound on the angle to an eigenspace](../../numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/eigenvector-angle-residual-bound.md): bounds the angle using only separation from the remaining eigenvalues; it does not give the sharp lower bound on the weight stated here.
+- [The spectrum of a self-adjoint operator from its interval projections](../spectral-theory/spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md): applied to $(a,E)$ and $(E,b)$.
+- [First two spectral moments of a unit trial vector](first-two-spectral-moments-of-a-unit-trial-vector.md)
+- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): restrict to the complement of the two null intervals.
+- [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
+- [Integral of a constant on a set](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md)
+- [Integral of a nonnegative integrable function](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
+- [Spectral weights of a finite real diagonal](spectral-weights-of-a-finite-real-diagonal.md)
+- [Temple’s inequality for an isolated eigenvalue](trial-space-estimates-for-self-adjoint-operators/temple-inequality-for-an-isolated-eigenvalue.md): its two inequalities ensure the endpoint weights are nonnegative.
+- [Lagrange interpolation over a field](../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md): take the three nodes $a,E,b$ over $\mathbb R$.
+- [Real square root](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): use the square roots of the weights as coordinates.
 
 ## Expansion
 
-A good expansion links:
+Integrate $(t-a)(b-t)$ against the trial vector's spectral measure. It is nonpositive off the gap, and the only possible mass inside is at $E$. For sharpness below the threshold $(s-a)(b-s)$, apply the first two moments to the three Lagrange basis polynomials at $a,E,b$. At or above the threshold, use just $a$ and $s+v/(s-a)$ for the mass while retaining $E$ as an eigenvalue of weight zero. Check the hypotheses of the cited comparison with Temple's inequality.
 
-- a page stating that the spectral measure of a self-adjoint operator is concentrated on its spectrum;
-- a page stating that for a unit vector $u\in D(A)$ the measure $B\mapsto\|P(B)u\|^2$ is a probability measure with first moment $\langle u,Au\rangle$ and second moment $\|Au\|^2$;
-- a page describing the spectrum, eigenvalues and spectral projections of a diagonal self-adjoint matrix;
-- a page on Lagrange interpolation of polynomials of degree at most $2$ at three distinct nodes;
-- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md), for the moment formulas.
+## Related topics
+
+- [Residual bound on the angle to an eigenspace](../../numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/eigenvector-angle-residual-bound.md): bounds the angle using only separation from the remaining eigenvalues; it does not give the sharp lower bound on the weight stated here.
 
 ## Sources
 
