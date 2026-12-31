@@ -27,9 +27,12 @@ and test.
 ## Implementation notes
 
 The proof proceeds by mutual structural induction on formulas and programs, matching the mutual
-recursion of `fischerLadnerClosure.fl` and `fischerLadnerClosure.b`. For `b α ψ`, all six rules
-preserve membership in `b α ψ` except box peeling: the body of any box in `b α ψ` is either in
-`b α ψ` or equal to the continuation `ψ`, so it stays inside `fl ([α]ψ) = b α ψ ∪ fl ψ`.
+recursion of `fischerLadnerClosure.fl` and `fischerLadnerClosure.b`, inside an ambient set `S` of
+formulas. If `fl φ ⊆ S`, then `S` contains the conclusions of every rule that applies to a member of
+`fl φ`; taking `S = fl φ` gives closure under the rules. Likewise, if `b α ψ ⊆ S` and `ψ ∈ S`, then
+`S` contains the conclusions of every rule that applies to a member of `b α ψ`; here `ψ` is the
+conclusion of the box rule for `[α]ψ`. For minimality, if `S` is closed under the six rules, then
+`φ ∈ S` implies `fl φ ⊆ S`, and `[α]ψ ∈ S` implies `b α ψ ⊆ S`.
 
 A. Platzer states the least-closed-set characterization in Definition 1 (pp. L25.1–L25.2) in a
 diamond presentation with primitive connectives `¬`, `∨`, and `⟨·⟩`, and proves it for a tableau
@@ -60,380 +63,99 @@ private theorem mem_b_self (α : Program Atom Label) (ψ : Formula Atom Label) :
 
 private theorem mem_fl_self (φ : Formula Atom Label) :
     φ ∈ fischerLadnerClosure.fl φ := by
-  cases φ with
-  | atom a => simp [fischerLadnerClosure.fl]
-  | bot => simp [fischerLadnerClosure.fl]
-  | imp φ ψ => simp [fischerLadnerClosure.fl]
-  | box α ψ => exact Finset.mem_union_left _ (mem_b_self α ψ)
+  cases φ <;> simp [fischerLadnerClosure.fl, mem_b_self]
+
+-- `S` contains the conclusions of every closure rule that applies to the given formula.
+private def Conclusions (S : Set (Formula Atom Label)) : Formula Atom Label → Prop
+  | .atom _ | .bot => True
+  | .imp θ ψ => θ ∈ S ∧ ψ ∈ S
+  | .box α ψ => ψ ∈ S ∧ match α with
+    | .atomic _ => True
+    | .choice β γ => Formula.box β ψ ∈ S ∧ Formula.box γ ψ ∈ S
+    | .seq β γ => Formula.box β (.box γ ψ) ∈ S
+    | .star β => Formula.box β (.box (.star β) ψ) ∈ S
+    | .test θ => θ ∈ S
 
 mutual
 
-private theorem fl_closed (φ : Formula Atom Label) :
-    (∀ θ ψ, Formula.imp θ ψ ∈ fischerLadnerClosure.fl φ →
-      θ ∈ fischerLadnerClosure.fl φ ∧ ψ ∈ fischerLadnerClosure.fl φ) ∧
-    (∀ α ψ, Formula.box α ψ ∈ fischerLadnerClosure.fl φ →
-      ψ ∈ fischerLadnerClosure.fl φ) ∧
-    (∀ α β ψ, Formula.box (.choice α β) ψ ∈ fischerLadnerClosure.fl φ →
-      Formula.box α ψ ∈ fischerLadnerClosure.fl φ ∧
-        Formula.box β ψ ∈ fischerLadnerClosure.fl φ) ∧
-    (∀ α β ψ, Formula.box (.seq α β) ψ ∈ fischerLadnerClosure.fl φ →
-      Formula.box α (.box β ψ) ∈ fischerLadnerClosure.fl φ) ∧
-    (∀ α ψ, Formula.box (.star α) ψ ∈ fischerLadnerClosure.fl φ →
-      Formula.box α (.box (.star α) ψ) ∈ fischerLadnerClosure.fl φ) ∧
-    (∀ θ ψ, Formula.box (.test θ) ψ ∈ fischerLadnerClosure.fl φ →
-      θ ∈ fischerLadnerClosure.fl φ) := by
+private theorem fl_closed {S : Set (Formula Atom Label)} (φ : Formula Atom Label)
+    (hs : ∀ χ ∈ fischerLadnerClosure.fl φ, χ ∈ S) :
+    ∀ χ ∈ fischerLadnerClosure.fl φ, Conclusions S χ := by
   match φ with
-  | .atom a =>
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [fischerLadnerClosure.fl]
-  | .bot =>
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [fischerLadnerClosure.fl]
-  | .imp φ₁ φ₂ =>
-    have ih₁ := fl_closed φ₁
-    have ih₂ := fl_closed φ₂
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with (⟨rfl, rfl⟩ | h) | h
-      · exact ⟨Or.inl (Or.inr (mem_fl_self φ₁)), Or.inr (mem_fl_self φ₂)⟩
-      · obtain ⟨hθ, hψ⟩ := ih₁.1 θ ψ h
-        exact ⟨Or.inl (Or.inr hθ), Or.inl (Or.inr hψ)⟩
-      · obtain ⟨hθ, hψ⟩ := ih₂.1 θ ψ h
-        exact ⟨Or.inr hθ, Or.inr hψ⟩
-    · intro α ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Or.inr (ih₁.2.1 α ψ h))
-      · exact Or.inr (ih₂.2.1 α ψ h)
-    · intro α β ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      rcases h with h | h
-      · obtain ⟨hα, hβ⟩ := ih₁.2.2.1 α β ψ h
-        exact ⟨Or.inl hα, Or.inl hβ⟩
-      · obtain ⟨hα, hβ⟩ := ih₂.2.2.1 α β ψ h
-        exact ⟨Or.inr hα, Or.inr hβ⟩
-    · intro α β ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (ih₁.2.2.2.1 α β ψ h)
-      · exact Or.inr (ih₂.2.2.2.1 α β ψ h)
-    · intro α ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (ih₁.2.2.2.2.1 α ψ h)
-      · exact Or.inr (ih₂.2.2.2.2.1 α ψ h)
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Or.inr (ih₁.2.2.2.2.2 θ ψ h))
-      · exact Or.inr (ih₂.2.2.2.2.2 θ ψ h)
-  | .box α₀ ψ₀ =>
-    have ihb := b_closed α₀ ψ₀
-    have ihψ := fl_closed ψ₀
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union] at h ⊢
-      rcases h with h | h
-      · obtain ⟨hθ, hψ⟩ := ihb.1 θ ψ h
-        exact ⟨Or.inl hθ, Or.inl hψ⟩
-      · obtain ⟨hθ, hψ⟩ := ihψ.1 θ ψ h
-        exact ⟨Or.inr hθ, Or.inr hψ⟩
-    · intro α ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union] at h ⊢
-      rcases h with h | h
-      · rcases ihb.2.1 α ψ h with h' | rfl
-        · exact Or.inl h'
-        · exact Or.inr (mem_fl_self ψ)
-      · exact Or.inr (ihψ.2.1 α ψ h)
-    · intro α β ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union] at h ⊢
-      rcases h with h | h
-      · obtain ⟨hα, hβ⟩ := ihb.2.2.1 α β ψ h
-        exact ⟨Or.inl hα, Or.inl hβ⟩
-      · obtain ⟨hα, hβ⟩ := ihψ.2.2.1 α β ψ h
-        exact ⟨Or.inr hα, Or.inr hβ⟩
-    · intro α β ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (ihb.2.2.2.1 α β ψ h)
-      · exact Or.inr (ihψ.2.2.2.1 α β ψ h)
-    · intro α ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (ihb.2.2.2.2.1 α ψ h)
-      · exact Or.inr (ihψ.2.2.2.2.1 α ψ h)
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.fl, Finset.mem_union] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (ihb.2.2.2.2.2 θ ψ h)
-      · exact Or.inr (ihψ.2.2.2.2.2 θ ψ h)
+  | .atom a | .bot => simp [fischerLadnerClosure.fl, Conclusions]
+  | .imp θ ψ =>
+    simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq] at hs ⊢
+    exact ⟨⟨⟨hs.1.2 _ (mem_fl_self θ), hs.2 _ (mem_fl_self ψ)⟩, fl_closed θ hs.1.2⟩,
+      fl_closed ψ hs.2⟩
+  | .box α ψ =>
+    simp only [fischerLadnerClosure.fl, Finset.mem_union, or_imp, forall_and] at hs ⊢
+    exact ⟨b_closed α ψ (hs.2 _ (mem_fl_self ψ)) hs.1, fl_closed ψ hs.2⟩
 
-private theorem b_closed (α₀ : Program Atom Label) (ψ₀ : Formula Atom Label) :
-    (∀ θ ψ, Formula.imp θ ψ ∈ fischerLadnerClosure.b α₀ ψ₀ →
-      θ ∈ fischerLadnerClosure.b α₀ ψ₀ ∧ ψ ∈ fischerLadnerClosure.b α₀ ψ₀) ∧
-    (∀ α ψ, Formula.box α ψ ∈ fischerLadnerClosure.b α₀ ψ₀ →
-      ψ ∈ fischerLadnerClosure.b α₀ ψ₀ ∨ ψ = ψ₀) ∧
-    (∀ α β ψ, Formula.box (.choice α β) ψ ∈ fischerLadnerClosure.b α₀ ψ₀ →
-      Formula.box α ψ ∈ fischerLadnerClosure.b α₀ ψ₀ ∧
-        Formula.box β ψ ∈ fischerLadnerClosure.b α₀ ψ₀) ∧
-    (∀ α β ψ, Formula.box (.seq α β) ψ ∈ fischerLadnerClosure.b α₀ ψ₀ →
-      Formula.box α (.box β ψ) ∈ fischerLadnerClosure.b α₀ ψ₀) ∧
-    (∀ α ψ, Formula.box (.star α) ψ ∈ fischerLadnerClosure.b α₀ ψ₀ →
-      Formula.box α (.box (.star α) ψ) ∈ fischerLadnerClosure.b α₀ ψ₀) ∧
-    (∀ θ ψ, Formula.box (.test θ) ψ ∈ fischerLadnerClosure.b α₀ ψ₀ →
-      θ ∈ fischerLadnerClosure.b α₀ ψ₀) := by
-  match α₀ with
-  | .atomic a =>
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [fischerLadnerClosure.b]
+private theorem b_closed {S : Set (Formula Atom Label)} (α : Program Atom Label)
+    (ψ : Formula Atom Label) (hψ : ψ ∈ S) (hs : ∀ χ ∈ fischerLadnerClosure.b α ψ, χ ∈ S) :
+    ∀ χ ∈ fischerLadnerClosure.b α ψ, Conclusions S χ := by
+  match α with
+  | .atomic a => simpa [fischerLadnerClosure.b, Conclusions] using hψ
   | .choice β γ =>
-    have ihβ := b_closed β ψ₀
-    have ihγ := b_closed γ ψ₀
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      rcases h with h | h
-      · obtain ⟨hθ, hψ⟩ := ihβ.1 θ ψ h
-        exact ⟨Or.inl (Or.inr hθ), Or.inl (Or.inr hψ)⟩
-      · obtain ⟨hθ, hψ⟩ := ihγ.1 θ ψ h
-        exact ⟨Or.inr hθ, Or.inr hψ⟩
-    · intro α ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with (⟨rfl, rfl⟩ | h) | h
-      · exact Or.inr rfl
-      · rcases ihβ.2.1 α ψ h with h' | rfl
-        · exact Or.inl (Or.inl (Or.inr h'))
-        · exact Or.inr rfl
-      · rcases ihγ.2.1 α ψ h with h' | rfl
-        · exact Or.inl (Or.inr h')
-        · exact Or.inr rfl
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with (h0 | h) | h
-      · cases h0
-        exact ⟨Or.inl (Or.inr (mem_b_self β ψ₀)), Or.inr (mem_b_self γ ψ₀)⟩
-      · obtain ⟨h₁, h₂⟩ := ihβ.2.2.1 α₁ α₂ ψ h
-        exact ⟨Or.inl (Or.inr h₁), Or.inl (Or.inr h₂)⟩
-      · obtain ⟨h₁, h₂⟩ := ihγ.2.2.1 α₁ α₂ ψ h
-        exact ⟨Or.inr h₁, Or.inr h₂⟩
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Or.inr (ihβ.2.2.2.1 α₁ α₂ ψ h))
-      · exact Or.inr (ihγ.2.2.2.1 α₁ α₂ ψ h)
-    · intro α₁ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Or.inr (ihβ.2.2.2.2.1 α₁ ψ h))
-      · exact Or.inr (ihγ.2.2.2.2.1 α₁ ψ h)
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Or.inr (ihβ.2.2.2.2.2 θ ψ h))
-      · exact Or.inr (ihγ.2.2.2.2.2 θ ψ h)
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq] at hs ⊢
+    exact ⟨⟨⟨hψ, hs.1.2 _ (mem_b_self β ψ), hs.2 _ (mem_b_self γ ψ)⟩, b_closed β ψ hψ hs.1.2⟩,
+      b_closed γ ψ hψ hs.2⟩
   | .seq β γ =>
-    have ihβ := b_closed β (.box γ ψ₀)
-    have ihγ := b_closed γ ψ₀
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      rcases h with h | h
-      · obtain ⟨hθ, hψ⟩ := ihβ.1 θ ψ h
-        exact ⟨Or.inl (Or.inr hθ), Or.inl (Or.inr hψ)⟩
-      · obtain ⟨hθ, hψ⟩ := ihγ.1 θ ψ h
-        exact ⟨Or.inr hθ, Or.inr hψ⟩
-    · intro α ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with (⟨rfl, rfl⟩ | h) | h
-      · exact Or.inr rfl
-      · rcases ihβ.2.1 α ψ h with h' | rfl
-        · exact Or.inl (Or.inl (Or.inr h'))
-        · exact Or.inl (Or.inr (mem_b_self γ ψ₀))
-      · rcases ihγ.2.1 α ψ h with h' | rfl
-        · exact Or.inl (Or.inr h')
-        · exact Or.inr rfl
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      rcases h with h | h
-      · obtain ⟨h₁, h₂⟩ := ihβ.2.2.1 α₁ α₂ ψ h
-        exact ⟨Or.inl (Or.inr h₁), Or.inl (Or.inr h₂)⟩
-      · obtain ⟨h₁, h₂⟩ := ihγ.2.2.1 α₁ α₂ ψ h
-        exact ⟨Or.inr h₁, Or.inr h₂⟩
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with (h0 | h) | h
-      · cases h0
-        exact Or.inl (Or.inr (mem_b_self β (.box γ ψ₀)))
-      · exact Or.inl (Or.inr (ihβ.2.2.2.1 α₁ α₂ ψ h))
-      · exact Or.inr (ihγ.2.2.2.1 α₁ α₂ ψ h)
-    · intro α₁ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Or.inr (ihβ.2.2.2.2.1 α₁ ψ h))
-      · exact Or.inr (ihγ.2.2.2.2.1 α₁ ψ h)
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      rcases h with h | h
-      · exact Or.inl (Or.inr (ihβ.2.2.2.2.2 θ ψ h))
-      · exact Or.inr (ihγ.2.2.2.2.2 θ ψ h)
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq] at hs ⊢
+    exact ⟨⟨⟨hψ, hs.1.2 _ (mem_b_self β _)⟩, b_closed β _ (hs.2 _ (mem_b_self γ ψ)) hs.1.2⟩,
+      b_closed γ ψ hψ hs.2⟩
   | .star β =>
-    have ihβ := b_closed β (.box (.star β) ψ₀)
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      obtain ⟨hθ, hψ⟩ := ihβ.1 θ ψ h
-      exact ⟨Or.inr hθ, Or.inr hψ⟩
-    · intro α ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with ⟨rfl, rfl⟩ | h
-      · exact Or.inr rfl
-      · rcases ihβ.2.1 α ψ h with h' | rfl
-        · exact Or.inl (Or.inr h')
-        · exact Or.inl (Or.inl rfl)
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      obtain ⟨h₁, h₂⟩ := ihβ.2.2.1 α₁ α₂ ψ h
-      exact ⟨Or.inr h₁, Or.inr h₂⟩
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      exact Or.inr (ihβ.2.2.2.1 α₁ α₂ ψ h)
-    · intro α₁ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with h0 | h
-      · cases h0
-        exact Or.inr (mem_b_self β (.box (.star β) ψ₀))
-      · exact Or.inr (ihβ.2.2.2.2.1 α₁ ψ h)
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      exact Or.inr (ihβ.2.2.2.2.2 θ ψ h)
-  | .test θ₀ =>
-    have ihθ := fl_closed θ₀
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        reduceCtorEq, false_or] at h ⊢
-      obtain ⟨hθ, hψ⟩ := ihθ.1 θ ψ h
-      exact ⟨Or.inr hθ, Or.inr hψ⟩
-    · intro α ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with ⟨rfl, rfl⟩ | h
-      · exact Or.inr rfl
-      · exact Or.inl (Or.inr (ihθ.2.1 α ψ h))
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      obtain ⟨h₁, h₂⟩ := ihθ.2.2.1 α₁ α₂ ψ h
-      exact ⟨Or.inr h₁, Or.inr h₂⟩
-    · intro α₁ α₂ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      exact Or.inr (ihθ.2.2.2.1 α₁ α₂ ψ h)
-    · intro α₁ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton,
-        Formula.box.injEq, reduceCtorEq, false_and, false_or] at h ⊢
-      exact Or.inr (ihθ.2.2.2.2.1 α₁ ψ h)
-    · intro θ ψ h
-      simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton] at h ⊢
-      rcases h with h0 | h
-      · cases h0
-        exact Or.inr (mem_fl_self θ₀)
-      · exact Or.inr (ihθ.2.2.2.2.2 θ ψ h)
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq] at hs ⊢
+    exact ⟨⟨hψ, hs.2 _ (mem_b_self β _)⟩, b_closed β _ hs.1 hs.2⟩
+  | .test θ =>
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq] at hs ⊢
+    exact ⟨⟨hψ, hs.2 _ (mem_fl_self θ)⟩, fl_closed θ hs.2⟩
 
 end
 
 mutual
 
 private theorem fl_subset_of_closed {S : Set (Formula Atom Label)}
-    (himp : ∀ θ ψ, Formula.imp θ ψ ∈ S → θ ∈ S ∧ ψ ∈ S)
-    (hbox : ∀ α ψ, Formula.box α ψ ∈ S → ψ ∈ S)
-    (hchoice : ∀ α β ψ, Formula.box (.choice α β) ψ ∈ S →
-      Formula.box α ψ ∈ S ∧ Formula.box β ψ ∈ S)
-    (hseq : ∀ α β ψ, Formula.box (.seq α β) ψ ∈ S → Formula.box α (.box β ψ) ∈ S)
-    (hstar : ∀ α ψ, Formula.box (.star α) ψ ∈ S → Formula.box α (.box (.star α) ψ) ∈ S)
-    (htest : ∀ θ ψ, Formula.box (.test θ) ψ ∈ S → θ ∈ S)
-    (φ : Formula Atom Label) (hφ : φ ∈ S) :
-    (fischerLadnerClosure.fl φ : Set (Formula Atom Label)) ⊆ S := by
-  intro χ hχ
+    (hS : ∀ χ ∈ S, Conclusions S χ) (φ : Formula Atom Label) (hφ : φ ∈ S) :
+    ∀ χ ∈ fischerLadnerClosure.fl φ, χ ∈ S := by
+  have h := hS φ hφ
   match φ with
-  | .atom a =>
-    simp only [fischerLadnerClosure.fl, Finset.coe_singleton, Set.mem_singleton_iff] at hχ
-    exact hχ ▸ hφ
-  | .bot =>
-    simp only [fischerLadnerClosure.fl, Finset.coe_singleton, Set.mem_singleton_iff] at hχ
-    exact hχ ▸ hφ
-  | .imp φ₁ φ₂ =>
-    simp only [fischerLadnerClosure.fl, Finset.mem_coe, Finset.mem_union,
-      Finset.mem_singleton] at hχ
-    obtain ⟨h₁, h₂⟩ := himp φ₁ φ₂ hφ
-    rcases hχ with (rfl | hχ) | hχ
-    · exact hφ
-    · exact fl_subset_of_closed himp hbox hchoice hseq hstar htest φ₁ h₁ hχ
-    · exact fl_subset_of_closed himp hbox hchoice hseq hstar htest φ₂ h₂ hχ
+  | .atom a | .bot => simpa [fischerLadnerClosure.fl] using hφ
+  | .imp θ ψ =>
+    simp only [fischerLadnerClosure.fl, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq]
+    exact ⟨⟨hφ, fl_subset_of_closed hS θ h.1⟩, fl_subset_of_closed hS ψ h.2⟩
   | .box α ψ =>
-    simp only [fischerLadnerClosure.fl, Finset.mem_coe, Finset.mem_union] at hχ
-    rcases hχ with hχ | hχ
-    · exact b_subset_of_closed himp hbox hchoice hseq hstar htest α ψ hφ hχ
-    · exact fl_subset_of_closed himp hbox hchoice hseq hstar htest ψ (hbox α ψ hφ) hχ
+    simp only [fischerLadnerClosure.fl, Finset.mem_union, or_imp, forall_and]
+    exact ⟨b_subset_of_closed hS α ψ hφ, fl_subset_of_closed hS ψ h.1⟩
 
 private theorem b_subset_of_closed {S : Set (Formula Atom Label)}
-    (himp : ∀ θ ψ, Formula.imp θ ψ ∈ S → θ ∈ S ∧ ψ ∈ S)
-    (hbox : ∀ α ψ, Formula.box α ψ ∈ S → ψ ∈ S)
-    (hchoice : ∀ α β ψ, Formula.box (.choice α β) ψ ∈ S →
-      Formula.box α ψ ∈ S ∧ Formula.box β ψ ∈ S)
-    (hseq : ∀ α β ψ, Formula.box (.seq α β) ψ ∈ S → Formula.box α (.box β ψ) ∈ S)
-    (hstar : ∀ α ψ, Formula.box (.star α) ψ ∈ S → Formula.box α (.box (.star α) ψ) ∈ S)
-    (htest : ∀ θ ψ, Formula.box (.test θ) ψ ∈ S → θ ∈ S)
-    (α : Program Atom Label) (ψ : Formula Atom Label) (hαψ : Formula.box α ψ ∈ S) :
-    (fischerLadnerClosure.b α ψ : Set (Formula Atom Label)) ⊆ S := by
-  intro χ hχ
+    (hS : ∀ χ ∈ S, Conclusions S χ) (α : Program Atom Label) (ψ : Formula Atom Label)
+    (hαψ : Formula.box α ψ ∈ S) : ∀ χ ∈ fischerLadnerClosure.b α ψ, χ ∈ S := by
+  have h := hS _ hαψ
   match α with
-  | .atomic a =>
-    simp only [fischerLadnerClosure.b, Finset.coe_singleton, Set.mem_singleton_iff] at hχ
-    exact hχ ▸ hαψ
+  | .atomic a => simpa [fischerLadnerClosure.b] using hαψ
   | .choice β γ =>
-    simp only [fischerLadnerClosure.b, Finset.mem_coe, Finset.mem_union,
-      Finset.mem_singleton] at hχ
-    obtain ⟨hβ, hγ⟩ := hchoice β γ ψ hαψ
-    rcases hχ with (rfl | hχ) | hχ
-    · exact hαψ
-    · exact b_subset_of_closed himp hbox hchoice hseq hstar htest β ψ hβ hχ
-    · exact b_subset_of_closed himp hbox hchoice hseq hstar htest γ ψ hγ hχ
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq]
+    exact ⟨⟨hαψ, b_subset_of_closed hS β ψ h.2.1⟩, b_subset_of_closed hS γ ψ h.2.2⟩
   | .seq β γ =>
-    simp only [fischerLadnerClosure.b, Finset.mem_coe, Finset.mem_union,
-      Finset.mem_singleton] at hχ
-    have hβγ := hseq β γ ψ hαψ
-    rcases hχ with (rfl | hχ) | hχ
-    · exact hαψ
-    · exact b_subset_of_closed himp hbox hchoice hseq hstar htest β (.box γ ψ) hβγ hχ
-    · exact b_subset_of_closed himp hbox hchoice hseq hstar htest γ ψ (hbox β (.box γ ψ) hβγ) hχ
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq]
+    exact ⟨⟨hαψ, b_subset_of_closed hS β _ h.2⟩, b_subset_of_closed hS γ ψ (hS _ h.2).1⟩
   | .star β =>
-    simp only [fischerLadnerClosure.b, Finset.mem_coe, Finset.mem_union,
-      Finset.mem_singleton] at hχ
-    rcases hχ with rfl | hχ
-    · exact hαψ
-    · exact b_subset_of_closed himp hbox hchoice hseq hstar htest
-        β (.box (.star β) ψ) (hstar β ψ hαψ) hχ
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq]
+    exact ⟨hαψ, b_subset_of_closed hS β _ h.2⟩
   | .test θ =>
-    simp only [fischerLadnerClosure.b, Finset.mem_coe, Finset.mem_union,
-      Finset.mem_singleton] at hχ
-    rcases hχ with rfl | hχ
-    · exact hαψ
-    · exact fl_subset_of_closed himp hbox hchoice hseq hstar htest θ (htest θ ψ hαψ) hχ
+    simp only [fischerLadnerClosure.b, Finset.mem_union, Finset.mem_singleton, or_imp,
+      forall_and, forall_eq]
+    exact ⟨hαψ, fl_subset_of_closed hS θ h.2⟩
 
 end
 
@@ -478,9 +200,19 @@ public theorem isLeast_fischerLadnerClosure (φ : Formula Atom Label) :
         (∀ θ ψ, Formula.box (.test θ) ψ ∈ S → θ ∈ S) }
       (fischerLadnerClosure.1 φ : Set (Formula Atom Label)) := by
   refine ⟨⟨mem_fl_self φ, ?_⟩, ?_⟩
-  · simpa only [fischerLadnerClosure, Finset.mem_coe] using fl_closed φ
+  · have h := fl_closed φ fun _ hχ => hχ
+    exact ⟨fun _ _ hχ => h _ hχ, fun _ _ hχ => (h _ hχ).1, fun _ _ _ hχ => (h _ hχ).2,
+      fun _ _ _ hχ => (h _ hχ).2, fun _ _ hχ => (h _ hχ).2, fun _ _ hχ => (h _ hχ).2⟩
   · rintro S ⟨hφ, himp, hbox, hchoice, hseq, hstar, htest⟩
-    exact fl_subset_of_closed himp hbox hchoice hseq hstar htest φ hφ
+    refine fl_subset_of_closed (fun χ hχ => ?_) φ hφ
+    match χ with
+    | .atom _ | .bot => trivial
+    | .imp θ ψ => exact himp θ ψ hχ
+    | .box (.atomic a) ψ => exact ⟨hbox _ ψ hχ, trivial⟩
+    | .box (.choice α β) ψ => exact ⟨hbox _ ψ hχ, hchoice α β ψ hχ⟩
+    | .box (.seq α β) ψ => exact ⟨hbox _ ψ hχ, hseq α β ψ hχ⟩
+    | .box (.star α) ψ => exact ⟨hbox _ ψ hχ, hstar α ψ hχ⟩
+    | .box (.test θ) ψ => exact ⟨hbox _ ψ hχ, htest θ ψ hχ⟩
 
 end FischerLadnerClosureRules
 
