@@ -12,6 +12,7 @@ public import QuantumInfo.States.Mixed.MState
 public import QuantumInfo.States.Pure.Qubit
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 import MathlibExt.Analysis.QuaternionRotationSurjective
+import MathlibExt.LinearAlgebra.Matrix.QuaternionSpecialUnitary
 import MathlibExt.LinearAlgebra.Matrix.RealSVD
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -69,33 +70,10 @@ arXiv:quant-ph/9912098v1,
   of fun i j ↦ (ρ.m * (s i ⊗ₖ s j)).trace.re
 
 /-- A complex matrix model of quaternions, sending $i,j,k$ to $-iX,-iY,-iZ$. -/
-private def rep (q : ℍ) : Matrix Q Q ℂ :=
-  !![(q.re : ℂ) - q.imK * Complex.I, -(q.imJ : ℂ) - q.imI * Complex.I;
-     (q.imJ : ℂ) - q.imI * Complex.I, (q.re : ℂ) + q.imK * Complex.I]
+private abbrev rep (q : ℍ) : Matrix Q Q ℂ := Quaternion.pauliMatrix q
 
-private lemma rep_mul (p q : ℍ) : rep (p * q) = rep p * rep q := by
-  ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [rep, Matrix.mul_apply, Fin.sum_univ_two, Complex.mul_re, Complex.mul_im] <;> ring
-private lemma rep_star (q : ℍ) : rep (star q) = (rep q)ᴴ := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [rep, conjTranspose_apply]
-private lemma rep_one : rep 1 = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> norm_num [rep, Matrix.one_apply]
-private lemma rep_inj : Function.Injective rep := by
-  intro x y h
-  have e := congrFun₂ h (0 : Q) (0 : Q); have f := congrFun₂ h (0 : Q) (1 : Q)
-  have a := congrArg Complex.re e; have b := congrArg Complex.im e
-  have c := congrArg Complex.re f; have d := congrArg Complex.im f
-  apply Quaternion.ext x y
-  · simpa [rep, Complex.mul_re, Complex.mul_im] using a
-  · simpa [rep, Complex.mul_re, Complex.mul_im] using d
-  · simpa [rep, Complex.mul_re, Complex.mul_im] using c
-  · simpa [rep, Complex.mul_re, Complex.mul_im] using b
-private lemma rep_unit (q : unitary ℍ) : rep q ∈ unitaryGroup Q ℂ := by
-  rw [mem_unitaryGroup_iff]; change rep q * (rep q)ᴴ = 1
-  rw [← rep_star, ← rep_mul, q.2.2, rep_one]
-
--- Absorb the global phase of an arbitrary unitary. A determinant-one qubit unitary has
--- the form [[a,b],[-conj b,conj a]] and is precisely a unit quaternion in this model.
+-- Absorb the global phase of an arbitrary unitary. The remaining determinant-one qubit unitary
+-- is precisely a unit quaternion in this model.
 private lemma lift_unit (U : unitaryGroup Q ℂ) : ∃ (q : unitary ℍ) (z : ℂ),
     z * star z = 1 ∧ U.val = z • rep q := by
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq U.val.det zero_lt_two
@@ -106,30 +84,13 @@ private lemma lift_unit (U : unitaryGroup Q ℂ) : ∃ (q : unitary ℍ) (z : �
   have zc : z * star z = 1 := by
     change z * (starRingEnd ℂ) z = _; rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, zn]; norm_num
   have nz : z ≠ 0 := fun e ↦ by simp [e] at zn
-  let W := z⁻¹ • U.val
-  have det : W.det = 1 := by simp [W, ← hz, nz]
-  have unit : W * Wᴴ = 1 := by
-    dsimp only [W]; rw [conjTranspose_smul, star_inv₀, Matrix.smul_mul, Matrix.mul_smul,
-      show U.val * U.valᴴ = 1 from mem_unitaryGroup_iff.mp U.2, smul_smul,
-      ← mul_inv, zc, inv_one, one_smul]
-  have adj : Wᴴ = W.adjugate := by
-    have h : W * W.adjugate = 1 := by rw [Matrix.mul_adjugate, det, one_smul]
-    calc Wᴴ = Wᴴ * (W * W.adjugate) := by rw [h, mul_one]
-         _ = W.adjugate := by rw [← Matrix.mul_assoc, mul_eq_one_comm.mp unit, one_mul]
-  have e : (starRingEnd ℂ) (W 0 0) = W 1 1 := by
-    simpa [Matrix.adjugate_fin_two, conjTranspose_apply] using congrFun₂ adj (0 : Q) (0 : Q)
-  have f : (starRingEnd ℂ) (W 0 1) = -W 1 0 := by
-    simpa [Matrix.adjugate_fin_two, conjTranspose_apply] using congrFun₂ adj (1 : Q) (0 : Q)
-  let q : ℍ := ⟨(W 0 0).re, -(W 0 1).im, -(W 0 1).re, -(W 0 0).im⟩
-  have eq : rep q = W := by
-    ext i j; fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-      simp [rep, q, ← e, ← neg_eq_iff_eq_neg.mpr f, Complex.mul_re, Complex.mul_im]
-  have qu : q ∈ unitary ℍ := by
-    constructor <;> apply rep_inj <;> rw [rep_mul, rep_star, eq, rep_one]
-    · exact mul_eq_one_comm.mp unit
-    · exact unit
-  exact ⟨⟨q, qu⟩, z, zc, by
-    change U.val = z • rep q; rw [eq, smul_smul, mul_inv_cancel₀ nz, one_smul]⟩
+  have unit : z⁻¹ • U.val ∈ unitaryGroup Q ℂ := by
+    rw [mem_unitaryGroup_iff, star_smul, star_inv₀, Matrix.smul_mul, Matrix.mul_smul,
+      mem_unitaryGroup_iff.mp U.2, smul_smul, ← mul_inv, zc, inv_one, one_smul]
+  obtain ⟨q, hq⟩ := Quaternion.unitaryEquivSpecialUnitaryFinTwo.surjective
+    ⟨z⁻¹ • U.val, unit, by simp [← hz, nz]⟩
+  have e : rep q = z⁻¹ • U.val := congrArg Subtype.val hq
+  exact ⟨q, z, zc, by rw [e, smul_smul, mul_inv_cancel₀ nz, one_smul]⟩
 
 private lemma det_pm {K : M} (k : K ∈ orthogonalGroup I3 ℝ) : K.det = 1 ∨ K.det = -1 := by
   have e := congrArg Matrix.det ((mem_orthogonalGroup_iff _ _).mp k)
@@ -318,9 +279,9 @@ private lemma pauli_identity (q : ℍ) (p r : B) :
       ∑ i : I3, ∑ j : I3, ((orientation q i j : ℝ) : ℂ) * (σ i ⊗ₖ σ j) p r := by
   obtain ⟨a, b⟩ := p; obtain ⟨d, e⟩ := r
   fin_cases a <;> fin_cases b <;> fin_cases d <;> fin_cases e <;>
-    norm_num [rep, orientation, J, signs, rotMatrix, imCoords, imBasis, Quaternion.normSq_def',
-      Matrix.diagonal_mul, σ, Qubit.X, Qubit.Y, Qubit.Z, Matrix.kroneckerMap_apply,
-      Matrix.one_apply,
+    norm_num [rep, Quaternion.pauliMatrix, orientation, J, signs, rotMatrix, imCoords, imBasis,
+      Quaternion.normSq_def', Matrix.diagonal_mul, σ, Qubit.X, Qubit.Y, Qubit.Z,
+      Matrix.kroneckerMap_apply, Matrix.one_apply,
       Fin.sum_univ_three, Function.swap, Complex.I_sq] <;> apply Complex.ext <;>
     norm_num [Complex.mul_re, Complex.mul_im, pow_two] <;> ring
 
@@ -386,7 +347,7 @@ private lemma orbit (ρ : MState B) (x : ℝ) : x ∈ overlaps ρ ↔
       rw [orientation, qq]; change J * (Oᵀ * J)ᵀ = O
       rw [transpose_mul, transpose_transpose, ← Matrix.mul_assoc,
         (mem_orthogonalGroup_iff _ _).mp J_orth, one_mul]
-    let U : unitaryGroup Q ℂ := ⟨rep q, rep_unit q⟩
+    let U : unitaryGroup Q ℂ := ⟨rep q, (Quaternion.unitaryEquivSpecialUnitaryFinTwo q).2.1⟩
     refine ⟨bell U, bell_max U, ?_⟩
     have v := rep_overlap U q 1 (by simp) (by simp [U]) ρ
     rw [o] at v; linarith
