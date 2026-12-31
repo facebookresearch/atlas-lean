@@ -9,14 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.CliqueClawFreeDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
 import CSLibExt.Complexity.NPComplete.GraphColoring.InducedSubgraph
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.Finset.Fin
 
@@ -31,34 +29,56 @@ namespace MetaMathlibExt.Complexity.NPComplete.CliqueClawFree
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open BanksWinner (nodupRaw nodupRaw_nat nodupRaw_pair polyNodupRaw)
-open MaximumLeafSpanningTree (inListRaw pairEqRaw_eq)
-open MinimumEquivalentDigraph (arcOk arcOkRaw arcOkRaw_eq polyArcOkRaw size_decodeNat_le)
+open Cslib.Complexity.FramedCNF (length_normalizeNat_le normalizeNat_eq_encode_decode)
+open ListChecks (distinctBy distinctBy_iff polyDistinctBy)
 
 private abbrev Bits := List Bool
+
+/-- The numbers with binary payloads `firstFrame e` and `afterFrame e`, canonical or not. -/
+private def ends (e : Bits) : ℕ × ℕ := (decodeNat (firstFrame e), decodeNat (afterFrame e))
+
+/-- If `e` decodes to the pair `p` of natural numbers, then `ends e` is `p`. -/
+private theorem ends_decode {e : Bits} {p : ℕ × ℕ} (h : bitDecode e = some p) : ends e = p :=
+  Prod.ext (Option.some.inj (decode_pair_fields h).1) (Option.some.inj (decode_pair_fields h).2)
+
+/-- Test whether `E` is a sequence of complete frames and `ends b = ends e` for some payload `b`. -/
+private def inListRaw (E e : Bits) : Bool := anyF (fun e b => decide (ends e = ends b)) e E
+
+/-- Test whether the two numbers `ends e` are distinct and less than the value of `N`. -/
+private def arcOkRaw (N e : Bits) : Bool :=
+  decide ((ends e).1 < decodeNat N) && decide ((ends e).2 < decodeNat N) &&
+    !decide ((ends e).1 = (ends e).2)
+
+/-- Let `α` have a bitstring encoding and decidable equality. If `f b = a` whenever `b` decodes to
+`a`, and `x` decodes to the list `as`, then `distinctBy f x` is true exactly when `as` has no
+repeated entry. -/
+private theorem distinct_iff {α : Type} [BitstringEncoding α] [DecidableEq α] {f : Bits → α}
+    (hf : ∀ b a, bitDecode b = some a → f b = a) {x : Bits} {as : List α}
+    (h : bitDecode x = some as) : distinctBy f x = true ↔ as.Nodup := by
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
+  have he := List.forall₂_map_left_iff.mpr ((List.mapM_eq_some_iff_forall₂.mp hm).imp hf)
+  rw [List.forall₂_eq_eq_eq] at he
+  rw [distinctBy_iff f hb, he]
 
 -- Read the two labels by value, including when either payload is noncanonical.
 private theorem listed_iff {E : Bits} {es : List (ℕ × ℕ)} (he : bitDecode E = some es)
     (u v : Bits) : inListRaw E (delimit u ++ v) = true ↔ (decodeNat u, decodeNat v) ∈ es := by
-  have h : bitDecode (delimit u ++ v) = some (decodeNat u, decodeNat v) := by
-    rw [GraphColoring.Verification.Top.decode_delimit_append]
-    rfl
   rw [inListRaw, anyF_decode (Q := fun e => decide ((decodeNat u, decodeNat v) = e)) he
-    (fun _ _ hp => pairEqRaw_eq h hp)]
+    (fun _ _ hp => by rw [ends_decode hp, ends, firstFrame_delimit, afterFrame_delimit])]
   simp [List.any_eq_true]
 
 private def simple (N E : Bits) : Bool :=
-  nodupRaw false E && allF arcOkRaw N E &&
+  distinctBy ends E && allF arcOkRaw N E &&
     allF (fun es e => !inListRaw es (delimit (afterFrame e) ++ firstFrame e)) E E
 
 private theorem simple_iff {i : CliqueClawFreeInstance} {N E : Bits}
     (hn : decodeNat N = i.1) (he : bitDecode E = some i.2.1) :
     simple N E = true ↔ GraphColoring.WellFormed i := by
-  rw [simple, nodupRaw_pair he, allF_decode (Q := arcOk i.1) he
-    (fun _ _ hp => by rw [arcOkRaw_eq _ hp, hn]),
+  rw [simple, allF_decode (P := arcOkRaw) he (fun _ _ hp => by rw [arcOkRaw, ends_decode hp, hn]),
     allF_decode (Q := fun e => decide ((e.2, e.1) ∉ i.2.1)) he]
-  · simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, arcOk,
-      Bool.not_eq_true', decide_eq_false_iff_not, GraphColoring.WellFormed, forall_and, and_assoc]
+  · simp only [distinct_iff (fun _ _ => ends_decode) he, Bool.and_eq_true, decide_eq_true_eq,
+      List.all_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, GraphColoring.WellFormed,
+      forall_and, and_assoc]
   · intro p e hp
     obtain ⟨ha, hb⟩ := decode_pair_fields hp
     rw [Bool.eq_iff_iff, Bool.not_eq_true', ← Bool.not_eq_true, listed_iff he,
@@ -93,7 +113,7 @@ private def check (x w : Bits) : Bool :=
   let K := afterFrame (afterFrame x)
   (bitDecode (α := CliqueClawFreeInstance) x).isSome &&
     (bitDecode (α := List ℕ) w).isSome && simple N E && !K.isEmpty &&
-    nodupRaw true w && frameCountEq K w &&
+    distinctBy decodeNat w && frameCountEq K w &&
     allF (fun n u => decide (decodeNat u < decodeNat n)) N w && cliquePairs E w
 
 private theorem check_iff {i : CliqueClawFreeInstance} {x w : Bits} {vs : List ℕ}
@@ -108,17 +128,23 @@ private theorem check_iff {i : CliqueClawFreeInstance} {x w : Bits} {vs : List �
     allF_decode hw fun _ _ hu => by rw [Option.some.inj hu, Option.some.inj hn]
   simp only [check, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
     simple_iff (i := i) (Option.some.inj hn) he, Bool.not_eq_true', ← Bool.not_eq_true,
-    List.isEmpty_iff, ← decodeNat_eq_zero_iff, nodupRaw_nat hw, frameCountEq_decode hw,
+    List.isEmpty_iff, ← decodeNat_eq_zero_iff, frameCountEq_decode hw,
+    distinct_iff (f := decodeNat) (fun _ _ h => Option.some.inj h) hw,
     Option.some.inj hk, Nat.pos_iff_ne_zero, hb, List.all_eq_true, decide_eq_true_eq,
     cliquePairs_iff he hw, and_assoc]
 
-private theorem polyListed {E U V : Bits → Bits} (he : IsPolyTime E) (hu : IsPolyTime U)
-    (hv : IsPolyTime V) : IsPolyTime fun s => inListRaw (E s) (delimit (U s) ++ V s) := by
+/-- Testing on `s` whether `firstFrame s` and `afterFrame s` have equal `ends` takes polynomial
+time. -/
+private theorem polySameEnds :
+    IsPolyTime fun s => decide (ends (firstFrame s) = ends (afterFrame s)) := by
   have f := polyFirstFrame
   have g := polyAfterFrame
-  exact polyAnyF (P := MaximumLeafSpanningTree.pairEqRaw)
-    (combine Bool.and (polyNatEq (f.comp f) (g.comp f)) (polyNatEq (f.comp g) (g.comp g)))
-    (polyPack hu hv) he
+  simpa only [ends, Prod.mk.injEq, Bool.decide_and, Function.comp_apply] using
+    combine Bool.and (polyNatEq (f.comp f) (g.comp f)) (polyNatEq (f.comp g) (g.comp g))
+
+private theorem polyListed {E U V : Bits → Bits} (he : IsPolyTime E) (hu : IsPolyTime U)
+    (hv : IsPolyTime V) : IsPolyTime fun s => inListRaw (E s) (delimit (U s) ++ V s) :=
+  polyAnyF (P := fun e b => decide (ends e = ends b)) polySameEnds (polyPack hu hv) he
 
 private theorem polyCliquePairs {E W : Bits → Bits} (he : IsPolyTime E) (hw : IsPolyTime W) :
     IsPolyTime fun s => cliquePairs (E s) (W s) := by
@@ -140,13 +166,17 @@ private theorem polyCheck {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPoly
   have hi : PolyDecodable CliqueClawFreeInstance := polyDecodable_prod polyDecodable_nat
     (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
       polyDecodable_nat)) polyDecodable_nat)
-  have hs := combine Bool.and (combine Bool.and (polyNodupRaw false he)
-    (polyAllF polyArcOkRaw hn he)) (polyAllF
+  have ha : IsPolyTime fun s => arcOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (combine Bool.and (polyNatLt (g.comp f) f) (polyNatLt (g.comp g) f))
+      (polyNotB (polyNatEq (g.comp f) (g.comp g)))
+  have hs := combine Bool.and (combine Bool.and (polyDistinctBy polySameEnds he)
+    (polyAllF ha hn he)) (polyAllF
       (P := fun es e => !inListRaw es (delimit (afterFrame e) ++ firstFrame e))
       (polyNotB (polyListed f (g.comp g) (g.comp f))) he he)
   have hd := combine Bool.and (hi _ hx) (polyDecodable_list polyDecodable_nat _ hw)
   have hb := combine Bool.and (combine Bool.and hd hs) (polyNotB (hk.comp polyIsEmpty))
-  have hl := combine Bool.and (combine Bool.and hb (polyNodupRaw true hw)) (polyFrameCountEq hk hw)
+  have hl := combine Bool.and (combine Bool.and hb (polyDistinctBy (polyNatEq f g) hw))
+    (polyFrameCountEq hk hw)
   exact combine Bool.and (combine Bool.and hl (polyAllF
     (P := fun n u => decide (decodeNat u < decodeNat n)) (polyNatLt g f) hn hw))
     (polyCliquePairs he hw)
@@ -158,11 +188,11 @@ private theorem polyVerify {t : Bits → Bool} (ht : IsPolyTime t) :
   have hu : IsPolyTime unframeBits := polyBlocks _ _ _
   have hx := polyFirstFrame.comp hu
   have hw := polyAfterFrame.comp hu
-  apply MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    (combine Bool.and (polyCheck hx hw) (polyNotB (hx.comp ht)))
+  apply polyEncoded (polyBit (combine Bool.and (polyCheck hx hw) (polyNotB (hx.comp ht))))
   rintro ⟨x, w⟩
   simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
     Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
+  rfl
 
 -- A nonsingleton clique can use only edge endpoints. The size of each label, not
 -- the numeric value of the vertex count, bounds its contribution to the certificate.
@@ -185,8 +215,9 @@ private theorem short {i : CliqueClawFreeInstance} {x : Bits} (hx : bitDecode x 
     · rw [List.length_map, Finset.length_toList]
       omega
   have hn : i.1.size ≤ x.length + 1 := by
-    have h := size_decodeNat_le (firstFrame x)
-    rw [Option.some.inj (decode_pair_fields hx).1] at h
+    have h := length_normalizeNat_le (firstFrame x)
+    rw [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat,
+      Option.some.inj (decode_pair_fields hx).1] at h
     have := length_frames x
     omega
   refine (list_nat_encode_length_le _ (x.length + 1) ?_).trans (Nat.mul_le_mul_right _ hlen)
