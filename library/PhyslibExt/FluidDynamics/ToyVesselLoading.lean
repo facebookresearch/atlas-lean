@@ -27,12 +27,14 @@ piece `A` agrees, off the right endpoint, with a continuous function.
 
 A loading record lists the hull mass `M_h > 0` and height `z_h` and the payload mass-height
 pairs. `loading_record_mass_and_moment` folds the payloads into the running total mass and first
-vertical moment, and proves the prefix description, the step rule and the mass bounds.
+vertical moment, and `loading_record_prefix_invariant` expresses each prefix accumulator as the
+hull contribution plus the corresponding prefix sums.
 
 ## ii. Key results
 
 - `WantedExt.Physics.displaced_volume_draft`: the displaced-volume curve.
 - `WantedExt.Physics.loading_record_mass_and_moment`: the accumulators of a loading record.
+- `WantedExt.Physics.loading_record_prefix_invariant`: prefix-sum description and mass bounds.
 
 ## iii. Table of contents
 
@@ -188,5 +190,41 @@ def loading_record_mass_and_moment (M_h z_h : ℝ) (hHull : 0 < M_h)
   ⟨(A, A (Fin.last payloads.length)), fun _ => rfl, hzero, hsucc, rfl, hmono,
     fun k => ⟨hlower k, hHull.trans_le (hlower k)⟩,
     hHull.trans_le (hlower _), (hHull.trans_le (hlower _)).ne'⟩
+
+private lemma foldl_add_pair_eq {α : Type*} (f g : α → ℝ) (l : List α) (a b : ℝ) :
+    l.foldl (fun acc x => (acc.1 + f x, acc.2 + g x)) (a, b) =
+      (a + (l.map f).sum, b + (l.map g).sum) := by
+  induction l generalizing a b with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih, add_assoc]
+
+/-- Let the hull have mass `M_h > 0` at height `z_h`. Write `n` for the length of the list
+`payloads` of pairs `(m, z)` with `m ≥ 0`. All heights are signed and use the same datum.
+
+For `k : Fin (n + 1)`, the accumulator `(M_k, S_k)` of `loading_record_mass_and_moment`
+is a left fold over `payloads.take k.val`. It starts with the hull's mass and first vertical
+moment `(M_h, M_h * z_h)`. In list order, each payload `(m, z)` adds `m` to the mass and
+`m * z` to the moment.
+
+After these `k` steps, `M_k` equals `M_h` plus the sum of the first `k` payload masses, and
+`S_k` equals `M_h * z_h` plus the sum of the products `m * z` for those same entries.
+Both `M_h ≤ M_k` and `0 < M_k` hold, including for the empty prefix `k = 0`.
+
+Source: [W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*
+(§9.6, Eqs. (9.19) and (9.32))][moebs2016universityPhysics1] for total mass and the numerator
+of the vertical center-of-mass coordinate; the list-prefix invariant is derived here. -/
+public lemma loading_record_prefix_invariant (M_h z_h : ℝ) (hHull : 0 < M_h)
+    (payloads : List (ℝ × ℝ)) (hPayloads : ∀ p ∈ payloads, 0 ≤ p.1)
+    (k : Fin (payloads.length + 1)) :
+    let acc := (loading_record_mass_and_moment M_h z_h hHull payloads hPayloads).val.1 k
+    let entries := payloads.take k.val
+    acc = (M_h + (entries.map Prod.fst).sum,
+      M_h * z_h + (entries.map fun p => p.1 * p.2).sum) ∧
+    M_h ≤ acc.1 ∧ 0 < acc.1 := by
+  have h := (loading_record_mass_and_moment M_h z_h hHull payloads hPayloads).prop
+  refine ⟨?_, h.2.2.2.2.2.1 k⟩
+  rw [h.1 k]
+  exact foldl_add_pair_eq Prod.fst (fun p => p.1 * p.2) (payloads.take k.val) M_h (M_h * z_h)
 
 end WantedExt.Physics
