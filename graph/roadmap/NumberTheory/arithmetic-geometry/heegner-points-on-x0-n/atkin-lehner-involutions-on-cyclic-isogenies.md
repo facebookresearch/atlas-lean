@@ -15,7 +15,6 @@ $w_N$ is the Fricke involution, which sends $(A, C)$ to $(A/C, A[N]/C)$.
 
 A good expansion checks the statement against Chapter I, §2, (2.2) of the source below, and then states:
 
-- the subgroup $(A[d] + C)/C[d]$ is cyclic of order $N$, and the rule applied twice gives back the pair $(A, C)$ up to isomorphism;
 - on the pairs $(A_\tau, C_\tau)$ the rule is the action of an Atkin–Lehner matrix on the upper half-plane, so it is an automorphism of the curve over
   $\mathbb{C}$;
 - an automorphism $\sigma$ of $\mathbb{C}$ sends the point of a pair $(A, C)$ to the point of $(\sigma A, \sigma C)$, a step that
@@ -28,6 +27,7 @@ A good expansion checks the statement against Chapter I, §2, (2.2) of the sourc
 
 ## Proof depends on
 
+- [The exact-divisor quotient on a cyclic isogeny pair](the-exact-divisor-quotient-on-a-cyclic-isogeny-pair.md), for cyclicity and the square of the rule on pairs
 - [Atkin–Lehner matrices](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/atkin-lehner-involutions/mat.md), for the matrix that induces $w_d$ on the upper half-plane
 
 ## Sources
