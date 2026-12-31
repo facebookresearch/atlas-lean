@@ -518,14 +518,20 @@ private lemma binom_sum (r q : ℝ) (n : ℕ) :
   intro k _
   ring
 
-private lemma choose_succ_mul_succ (n k : ℕ) :
-    (k + 1) * (n + 1).choose (k + 1) = (n + 1) * n.choose k := by
-  have h := Nat.choose_mul (n := n + 1) (k := k + 1) (s := 1) (by omega)
-  rw [Nat.choose_one_right, Nat.choose_one_right] at h
-  have e1 : n + 1 - 1 = n := by omega
-  have e2 : k + 1 - 1 = k := by omega
-  rw [e1, e2] at h
-  linarith [h]
+/-- For real $r,q$, $n \in \mathbb{N}$ and $f : \mathbb{R} \to \mathbb{R}$, weighting the
+binomial expansion of $(r+q)^{n+1}$ by $k f(k)$ gives $(n+1)r$ times the expansion of
+$(r+q)^n$ weighted by $f(k+1)$, where $k$ is the exponent of $r$. -/
+private lemma binom_shift (r q : ℝ) (n : ℕ) (f : ℝ → ℝ) :
+    ∑ k ∈ Finset.range (n + 1 + 1), ((n + 1).choose k : ℝ) * r ^ k * q ^ (n + 1 - k)
+        * ((k : ℝ) * f k) =
+      ((n : ℝ) + 1) * r * ∑ k ∈ Finset.range (n + 1),
+        (n.choose k : ℝ) * r ^ k * q ^ (n - k) * f (k + 1) := by
+  rw [Finset.sum_range_succ', Finset.mul_sum]
+  simp only [Nat.cast_zero, zero_mul, mul_zero, add_zero, Nat.succ_sub_succ_eq_sub]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hc := congrArg (Nat.cast : ℕ → ℝ) (Nat.add_one_mul_choose_eq n k).symm
+  push_cast at hc ⊢
+  linear_combination hc * (r ^ (k + 1) * q ^ (n - k) * f (k + 1))
 
 private lemma binom_mean (r q : ℝ) (h : r + q = 1) (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * r ^ k * q ^ (n - k) * (k : ℝ)
@@ -533,40 +539,8 @@ private lemma binom_mean (r q : ℝ) (h : r + q = 1) (n : ℕ) :
   cases n with
   | zero => simp
   | succ n =>
-    rw [Finset.sum_range_succ']
-    simp only [Nat.cast_zero, mul_zero, add_zero]
-    have hmul : ∀ k ∈ Finset.range (n + 1),
-        ((n + 1).choose (k + 1) : ℝ) * r ^ (k + 1) * q ^ (n + 1 - (k + 1)) * ((k + 1 : ℕ) : ℝ)
-        = ((n + 1 : ℕ) : ℝ) * r * ((n.choose k : ℝ) * r ^ k * q ^ (n - k)) := by
-      intro k _
-      have hnat := choose_succ_mul_succ n k
-      have hexp : n + 1 - (k + 1) = n - k := by omega
-      rw [hexp, pow_succ']
-      have hcast : ((k + 1 : ℕ) : ℝ) * (((n + 1).choose (k + 1) : ℕ) : ℝ)
-          = ((n + 1 : ℕ) : ℝ) * ((n.choose k : ℕ) : ℝ) := by
-        exact_mod_cast hnat
-      push_cast at hcast ⊢
-      linear_combination hcast * (r ^ k * q ^ (n - k) * r)
-    rw [Finset.sum_congr rfl hmul, ← Finset.mul_sum, binom_sum, h, one_pow, mul_one]
-
-private lemma choose_succ_mul_succ2 (n k : ℕ) :
-    (k + 2) * ((k + 1) * (n + 2).choose (k + 2)) = (n + 2) * ((n + 1) * n.choose k) := by
-  have h1 := Nat.choose_mul (n := n + 2) (k := k + 2) (s := 1) (by omega)
-  have h2 := Nat.choose_mul (n := n + 1) (k := k + 1) (s := 1) (by omega)
-  rw [Nat.choose_one_right, Nat.choose_one_right] at h1 h2
-  have e1 : n + 2 - 1 = n + 1 := by omega
-  have e2 : k + 2 - 1 = k + 1 := by omega
-  have e3 : n + 1 - 1 = n := by omega
-  have e4 : k + 1 - 1 = k := by omega
-  rw [e1, e2] at h1
-  rw [e3, e4] at h2
-  linear_combination (k + 1) * h1 + (n + 2) * h2
-
-private lemma binom_fac_one (r q : ℝ) :
-    ∑ k ∈ Finset.range (1 + 1), (Nat.choose 1 k : ℝ) * r ^ k * q ^ (1 - k)
-      * ((k : ℝ) * ((k : ℝ) - 1)) = (1 : ℝ) * ((1 : ℝ) - 1) * r ^ 2 := by
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero]
-  simp
+    simpa only [mul_one, binom_sum, h, one_pow, Nat.cast_succ] using
+      binom_shift r q n (fun _ => 1)
 
 private lemma binom_fac (r q : ℝ) (h : r + q = 1) (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * r ^ k * q ^ (n - k)
@@ -575,30 +549,10 @@ private lemma binom_fac (r q : ℝ) (h : r + q = 1) (n : ℕ) :
   cases n with
   | zero => simp
   | succ n =>
-    cases n with
-    | zero =>
-      simpa using binom_fac_one r q
-    | succ n =>
-      rw [Finset.sum_range_succ', Finset.sum_range_succ']
-      simp only [Nat.cast_zero, Nat.cast_one, zero_add, zero_mul, mul_zero, sub_self, add_zero]
-      have hmul : ∀ k ∈ Finset.range (n + 1),
-          ((n + 2).choose (k + 1 + 1) : ℝ) * r ^ (k + 1 + 1) * q ^ (n + 2 - (k + 1 + 1))
-            * ((((k + 1 + 1 : ℕ)) : ℝ) * ((((k + 1 + 1 : ℕ)) : ℝ) - 1))
-          = ((n + 2 : ℕ) : ℝ) * ((n + 1 : ℕ) : ℝ) * r ^ 2
-            * ((n.choose k : ℝ) * r ^ k * q ^ (n - k)) := by
-        intro k _
-        have hnat := choose_succ_mul_succ2 n k
-        have hexp : n + 2 - (k + 1 + 1) = n - k := by omega
-        have hexp2 : k + 1 + 1 = k + 2 := by omega
-        rw [hexp, hexp2, pow_succ', pow_succ']
-        have hcast : ((k + 2 : ℕ) : ℝ) * (((k + 1 : ℕ) : ℝ) * (((n + 2).choose (k + 2) : ℕ) : ℝ))
-            = ((n + 2 : ℕ) : ℝ) * (((n + 1 : ℕ) : ℝ) * ((n.choose k : ℕ) : ℝ)) := by
-          exact_mod_cast hnat
-        push_cast at hcast ⊢
-        linear_combination hcast * (r ^ 2 * r ^ k * q ^ (n - k))
-      rw [Finset.sum_congr rfl hmul, ← Finset.mul_sum, binom_sum, h, one_pow]
-      push_cast
-      ring
+    have hs := binom_shift r q n (fun x => x - 1)
+    simp only [add_sub_cancel_right, binom_mean r q h] at hs
+    rw [hs, Nat.cast_succ]
+    ring
 
 private lemma binom_var (r q : ℝ) (h : r + q = 1) (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * r ^ k * q ^ (n - k)
@@ -834,8 +788,6 @@ theorem condorcet_jury_theorem {Ω : Type*} [MeasurableSpace Ω]
     rw [ENNReal.toReal_sub_of_le hp_le ENNReal.one_ne_top, ENNReal.toReal_one]
   have hrq : p.toReal + (1 - p).toReal = 1 := by
     rw [hq_eq]; ring
-  have hr0 : (0 : ℝ) < p.toReal := by linarith
-  have hq0 : (0 : ℝ) < (1 - p).toReal := by rw [hq_eq]; linarith
   set ε := p.toReal - 1 / 2 with hεdef
   set C := p.toReal * (1 - p).toReal / ε ^ 2 with hCdef
   have hε : (0 : ℝ) < ε := by rw [hεdef]; linarith
@@ -852,43 +804,19 @@ theorem condorcet_jury_theorem {Ω : Type*} [MeasurableSpace Ω]
         ≤ ((n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k)
           * (((k : ℝ) - (n : ℝ) * p.toReal) ^ 2)) / (((n : ℝ) * ε) ^ 2) := by
       intro n hn k _
-      have hterm_nn : (0 : ℝ)
-          ≤ (n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k) := by
-        apply mul_nonneg
-        apply mul_nonneg
-        · exact Nat.cast_nonneg _
-        · exact pow_nonneg (le_of_lt hr0) _
-        · exact pow_nonneg (le_of_lt hq0) _
+      have hterm_nn : (0 : ℝ) ≤ (n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k) :=
+        by positivity
       by_cases hk : k ≤ n / 2
       · simp only [hk, ite_true]
-        have hkn : (k : ℝ) ≤ (n : ℝ) / 2 := by
-          have h2 : ((n / 2 : ℕ) : ℝ) ≤ (n : ℝ) / 2 := Nat.cast_div_le
-          have h3 : (k : ℝ) ≤ ((n / 2 : ℕ) : ℝ) := by exact_mod_cast hk
-          linarith
+        have hkn : (k : ℝ) ≤ (n : ℝ) / 2 := (Nat.cast_le.mpr hk).trans Nat.cast_div_le
         have hnr : (n : ℝ) * ε ≤ (n : ℝ) * p.toReal - (k : ℝ) := by
           rw [hεdef]; linarith
         have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-        have hpos : (0 : ℝ) < ((n : ℝ) * ε) ^ 2 := pow_pos (mul_pos hnR hε) 2
-        have hsq : ((n : ℝ) * ε) ^ 2 ≤ (((k : ℝ) - (n : ℝ) * p.toReal) ^ 2) := by
-          have h := pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) (le_of_lt hε)) hnr 2
-          linear_combination h
-        have h1 : (1 : ℝ)
-            ≤ (((k : ℝ) - (n : ℝ) * p.toReal) ^ 2) / (((n : ℝ) * ε) ^ 2) := by
-          rw [le_div_iff₀ hpos, one_mul]
-          exact hsq
-        calc (n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k)
-            = (n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k) * 1 :=
-              (mul_one _).symm
-          _ ≤ (n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k)
-              * ((((k : ℝ) - (n : ℝ) * p.toReal) ^ 2) / (((n : ℝ) * ε) ^ 2)) :=
-              mul_le_mul_of_nonneg_left h1 hterm_nn
-          _ = ((n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k)
-              * (((k : ℝ) - (n : ℝ) * p.toReal) ^ 2)) / (((n : ℝ) * ε) ^ 2) := by
-              ring
+        have hpos := mul_pos hnR hε
+        rw [le_div_iff₀ (pow_pos hpos 2), sub_sq_comm]
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hpos.le hnr 2) hterm_nn
       · simp only [hk, ite_false]
-        apply div_nonneg
-        · exact mul_nonneg hterm_nn (sq_nonneg _)
-        · exact sq_nonneg _
+        exact div_nonneg (mul_nonneg hterm_nn (sq_nonneg _)) (sq_nonneg _)
     have hsum : ∀ n : ℕ, 1 ≤ n →
         (∑ k ∈ Finset.range (n + 1),
           (if k ≤ n / 2 then (n.choose k : ℝ) * p.toReal ^ k * (1 - p).toReal ^ (n - k)
