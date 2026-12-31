@@ -30,102 +30,63 @@ private lemma red1 : g1 = f (3) (1) (91) (by decide) (by decide) :=
   by
     apply mk_eq_mk_iff.mpr
     exact (properlyEquivalent_iff_exists.mpr ⟨1, -33173654, 0, 1, by decide, by decide⟩)
+/-- Multiplication by `g1` in `Cl`. If `a' = a * 3`, `c = j * 3` and
+`3301473992308893 = j * a`, and the forms `(a, 199041925, c)` and `(a', 199041925, j)` have
+discriminant `-1091` and are primitive, then the class of the first times `g1` is the class of
+the second. -/
+private lemma mul_g1 {a c a' j : ℤ} {hd₁ hp₁ hd hp} (ha : a' = a * 3) (hc : c = j * 3)
+    (hj : 3301473992308893 = j * a) :
+    f a 199041925 c hd₁ hp₁ * g1 = f a' 199041925 j hd hp := by
+  subst ha
+  exact mk_mul_mk hc hj
 private noncomputable abbrev g2 : Cl := f (9) (199041925) (1100491330769631) (by decide) (by decide)
-private lemma step2 : g1 * g1 = g2 :=
-  mk_mul_mk (a₁ := 3) (a₂ := 3) (b := 199041925) (j := 1100491330769631) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step2 : g1 * g1 = g2 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g3 : Cl := f (27) (199041925) (366830443589877) (by decide) (by decide)
-private lemma step3 : g2 * g1 = g3 :=
-  mk_mul_mk (a₁ := 9) (a₂ := 3) (b := 199041925) (j := 366830443589877) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step3 : g2 * g1 = g3 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g4 : Cl := f (81) (199041925) (122276814529959) (by decide) (by decide)
-private lemma step4 : g3 * g1 = g4 :=
-  mk_mul_mk (a₁ := 27) (a₂ := 3) (b := 199041925) (j := 122276814529959) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step4 : g3 * g1 = g4 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g5 : Cl := f (243) (199041925) (40758938176653) (by decide) (by decide)
-private lemma step5 : g4 * g1 = g5 :=
-  mk_mul_mk (a₁ := 81) (a₂ := 3) (b := 199041925) (j := 40758938176653) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step5 : g4 * g1 = g5 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g6 : Cl := f (729) (199041925) (13586312725551) (by decide) (by decide)
 private lemma red6 : g6 = f (7) (1) (39) (by decide) (by decide) :=
   by
     apply mk_eq_mk_iff.mpr
     exact (properlyEquivalent_iff_exists.mpr ⟨-136517, -1365171, 1, 10, by decide, by decide⟩)
-private lemma step6 : g5 * g1 = g6 :=
-  mk_mul_mk (a₁ := 243) (a₂ := 3) (b := 199041925) (j := 13586312725551) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step6 : g5 * g1 = g6 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g7 : Cl := f (2187) (199041925) (4528770908517) (by decide) (by decide)
-private lemma step7 : g6 * g1 = g7 :=
-  mk_mul_mk (a₁ := 729) (a₂ := 3) (b := 199041925) (j := 4528770908517) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step7 : g6 * g1 = g7 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g8 : Cl := f (6561) (199041925) (1509590302839) (by decide) (by decide)
-private lemma step8 : g7 * g1 = g8 :=
-  mk_mul_mk (a₁ := 2187) (a₂ := 3) (b := 199041925) (j := 1509590302839) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step8 : g7 * g1 = g8 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g9 : Cl := f (19683) (199041925) (503196767613) (by decide) (by decide)
-private lemma step9 : g8 * g1 = g9 :=
-  mk_mul_mk (a₁ := 6561) (a₂ := 3) (b := 199041925) (j := 503196767613) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step9 : g8 * g1 = g9 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g10 : Cl := f (59049) (199041925) (167732255871) (by decide)
     (by decide)
-private lemma step10 : g9 * g1 = g10 :=
-  mk_mul_mk (a₁ := 19683) (a₂ := 3) (b := 199041925) (j := 167732255871) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step10 : g9 * g1 = g10 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g11 : Cl := f (177147) (199041925) (55910751957) (by decide)
     (by decide)
-private lemma step11 : g10 * g1 = g11 :=
-  mk_mul_mk (a₁ := 59049) (a₂ := 3) (b := 199041925) (j := 55910751957) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step11 : g10 * g1 = g11 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g12 : Cl := f (531441) (199041925) (18636917319) (by decide)
     (by decide)
-private lemma step12 : g11 * g1 = g12 :=
-  mk_mul_mk (a₁ := 177147) (a₂ := 3) (b := 199041925) (j := 18636917319) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step12 : g11 * g1 = g12 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g13 : Cl := f (1594323) (199041925) (6212305773) (by decide)
     (by decide)
-private lemma step13 : g12 * g1 = g13 :=
-  mk_mul_mk (a₁ := 531441) (a₂ := 3) (b := 199041925) (j := 6212305773) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step13 : g12 * g1 = g13 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g14 : Cl := f (4782969) (199041925) (2070768591) (by decide)
     (by decide)
-private lemma step14 : g13 * g1 = g14 :=
-  mk_mul_mk (a₁ := 1594323) (a₂ := 3) (b := 199041925) (j := 2070768591) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step14 : g13 * g1 = g14 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g15 : Cl := f (14348907) (199041925) (690256197) (by decide)
     (by decide)
-private lemma step15 : g14 * g1 = g15 :=
-  mk_mul_mk (a₁ := 4782969) (a₂ := 3) (b := 199041925) (j := 690256197) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step15 : g14 * g1 = g15 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g16 : Cl := f (43046721) (199041925) (230085399) (by decide)
     (by decide)
-private lemma step16 : g15 * g1 = g16 :=
-  mk_mul_mk (a₁ := 14348907) (a₂ := 3) (b := 199041925) (j := 230085399) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step16 : g15 * g1 = g16 := mul_g1 rfl rfl rfl
 private noncomputable abbrev g17 : Cl := f (129140163) (199041925) (76695133) (by decide)
     (by decide)
 private lemma red17 : g17 = f (1) (1) (273) (by decide) (by decide) :=
   by
     apply mk_eq_mk_iff.mpr
     exact (properlyEquivalent_iff_exists.mpr ⟨-84, -8689, 109, 11275, by decide, by decide⟩)
-private lemma step17 : g16 * g1 = g17 :=
-  mk_mul_mk (a₁ := 43046721) (a₂ := 3) (b := 199041925) (j := 76695133) (D := -1091)
-    (hd₁ := by decide) (hp₁ := by decide) (hd₂ := by decide) (hp₂ := by decide)
-    (hd := by decide) (hp := by decide) rfl rfl
+private lemma step17 : g16 * g1 = g17 := mul_g1 rfl rfl rfl
 private lemma classPowers : α ^ 6 = β ∧ α ^ 17 = 1 := by
   have e : α = g1 := red1.symm
   rw [e]; constructor
@@ -143,12 +104,7 @@ private lemma isNontrivial : α ≠ 1 := by
   obtain ⟨x, y, z, w, det, eq⟩ := properlyEquivalent_iff_exists.mp e
   have fst : (1 : ℤ) = 3 * x ^ 2 + x * z + 91 * z ^ 2 := by simpa using congrArg Prod.fst eq
   have bound : 1091 * z ^ 2 ≤ 12 := by nlinarith [sq_nonneg (6 * x + z)]
-  have zn : z = 0 := by
-    have zz : z ≤ -1 ∨ z = 0 ∨ 1 ≤ z := by omega
-    rcases zz with h|h|h
-    · nlinarith [mul_nonneg_of_nonpos_of_nonpos (show z ≤ 0 by omega) (show z + 1 ≤ 0 by omega)]
-    · exact h
-    · nlinarith [mul_nonneg (show 0 ≤ z by omega) (show 0 ≤ z - 1 by omega)]
+  have zn : z = 0 := (pow_eq_zero_iff two_ne_zero).mp (by have := sq_nonneg z; omega : z ^ 2 = 0)
   rw [zn] at fst; omega
 private lemma order : orderOf α = 17 := by
   have prime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
@@ -212,14 +168,15 @@ private lemma twist (d u v : F) (hd : d ≠ 0) : trace (d ^ 2 * u) (d ^ 3 * v) =
   simp_rw [show ∀ x : F, (d * x) ^ 3 + d ^ 2 * u * (d * x) + d ^ 3 * v = d ^ 3 * (x ^ 3 + u
       * x + v) by intro x; ring, mulChi, powChi]
   rw [←Finset.mul_sum]; ring
+/-- The discriminant of the short equation `y² = x³ + ux + v` over `F`. -/
+private lemma W_Δ (u v : F) : (W u v).Δ = -16 * (4 * u ^ 3 + 27 * v ^ 2) := by
+  simp [W, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  ring
 private lemma modelJ (u v : F) (h : (W u v).IsElliptic) : (W u v).j = J u v := by
-  have de : (W u v).Δ = -16 * (4 * u ^ 3 + 27 * v ^ 2) := by
-    simp [W, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-        WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-    ring
   have c : (W u v).c₄ = -48 * u := by
     simp [W, WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄]; ring
-  rw [WeierstrassCurve.j_eq, de, c]; unfold J
+  rw [WeierstrassCurve.j_eq, W_Δ, c]; unfold J
   rw [mul_inv_rev, div_eq_mul_inv]; have ce : ((-16 : F)⁻¹) * (-48) ^ 3 = 1728 * 4 := by
     decide +kernel
   linear_combination (4 * u ^ 3 + 27 * v ^ 2)⁻¹ * u ^ 3 * ce
@@ -244,115 +201,44 @@ private lemma normData (u v : F) (hu : u ≠ 0) (hv : v ≠ 0) (hd : 4 * u ^ 3 +
   all_goals (simp only [a, b, kr]; field_simp [hu, hv]; ring_nf; decide +kernel)
 private def hits (j : F) := trace (a j) (b j) = 9 ∨ trace (a j) (b j) = -9
 private instance dHits (j : F) : Decidable (hits j) := by unfold hits; infer_instance
+/-- One block of the census. If `s ≤ n < s + m` and `hits` holds exactly at the entries of `js`
+for each of the `m` consecutive invariants `s, …, s + m - 1`, then it does so at `n`. -/
+private lemma scanBlock {n : ℕ} (s m : ℕ) (hs : s ≤ n) (hn : n < s + m)
+    (cert : ∀ k : Fin m, hits ((k.val + s : ℕ) : F) ↔ ∃ i, js i = ((k.val + s : ℕ) : F)) :
+    hits (n : F) ↔ ∃ i, js i = (n : F) := by
+  simpa only [Nat.sub_add_cancel hs] using cert ⟨n - s, by omega⟩
 set_option maxHeartbeats 2000000 in
 -- The census evaluates the trace at each of the 293 invariants.
 private lemma scan (n : Fin 293) : hits (n.val : F) ↔ ∃ i, js i = (n.val : F) := by
   by_cases h0 : n.val < 20
-  · let k : Fin 20 := ⟨n.val - 0, by omega⟩
-    have eq : k.val + 0 = n.val := by simp [k]
-    have cert : ∀ k : Fin 20, hits ((k.val + 0 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 0 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 0 20 (by omega) h0 (by decide +kernel)
   by_cases h20 : n.val < 40
-  · let k : Fin 20 := ⟨n.val - 20, by omega⟩
-    have eq : k.val + 20 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 20 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 20 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 20 20 (by omega) h20 (by decide +kernel)
   by_cases h40 : n.val < 60
-  · let k : Fin 20 := ⟨n.val - 40, by omega⟩
-    have eq : k.val + 40 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 40 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 40 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 40 20 (by omega) h40 (by decide +kernel)
   by_cases h60 : n.val < 80
-  · let k : Fin 20 := ⟨n.val - 60, by omega⟩
-    have eq : k.val + 60 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 60 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 60 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 60 20 (by omega) h60 (by decide +kernel)
   by_cases h80 : n.val < 100
-  · let k : Fin 20 := ⟨n.val - 80, by omega⟩
-    have eq : k.val + 80 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 80 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 80 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 80 20 (by omega) h80 (by decide +kernel)
   by_cases h100 : n.val < 120
-  · let k : Fin 20 := ⟨n.val - 100, by omega⟩
-    have eq : k.val + 100 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 100 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 100 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 100 20 (by omega) h100 (by decide +kernel)
   by_cases h120 : n.val < 140
-  · let k : Fin 20 := ⟨n.val - 120, by omega⟩
-    have eq : k.val + 120 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 120 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 120 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 120 20 (by omega) h120 (by decide +kernel)
   by_cases h140 : n.val < 160
-  · let k : Fin 20 := ⟨n.val - 140, by omega⟩
-    have eq : k.val + 140 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 140 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 140 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 140 20 (by omega) h140 (by decide +kernel)
   by_cases h160 : n.val < 180
-  · let k : Fin 20 := ⟨n.val - 160, by omega⟩
-    have eq : k.val + 160 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 160 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 160 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 160 20 (by omega) h160 (by decide +kernel)
   by_cases h180 : n.val < 200
-  · let k : Fin 20 := ⟨n.val - 180, by omega⟩
-    have eq : k.val + 180 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 180 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 180 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 180 20 (by omega) h180 (by decide +kernel)
   by_cases h200 : n.val < 220
-  · let k : Fin 20 := ⟨n.val - 200, by omega⟩
-    have eq : k.val + 200 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 200 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 200 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 200 20 (by omega) h200 (by decide +kernel)
   by_cases h220 : n.val < 240
-  · let k : Fin 20 := ⟨n.val - 220, by omega⟩
-    have eq : k.val + 220 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 220 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 220 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 220 20 (by omega) h220 (by decide +kernel)
   by_cases h240 : n.val < 260
-  · let k : Fin 20 := ⟨n.val - 240, by omega⟩
-    have eq : k.val + 240 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 240 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 240 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
+  · exact scanBlock 240 20 (by omega) h240 (by decide +kernel)
   by_cases h260 : n.val < 280
-  · let k : Fin 20 := ⟨n.val - 260, by omega⟩
-    have eq : k.val + 260 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 20, hits ((k.val + 260 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 260 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
-  by_cases h280 : n.val < 293
-  · let k : Fin 13 := ⟨n.val - 280, by omega⟩
-    have eq : k.val + 280 = n.val := by dsimp [k]; omega
-    have cert : ∀ k : Fin 13, hits ((k.val + 280 : ℕ) : F) ↔
-        ∃ i, js i = ((k.val + 280 : ℕ) : F) := by
-      decide +kernel
-    simpa only [eq] using cert k
-  omega
+  · exact scanBlock 260 20 (by omega) h260 (by decide +kernel)
+  exact scanBlock 280 13 (by omega) n.isLt (by decide +kernel)
 private lemma hitIff (j : F) : hits j ↔ ∃ i, js i = j := by
   simpa only [ZMod.natCast_zmod_val] using scan ⟨j.val, ZMod.val_lt j⟩
 set_option maxHeartbeats 1500000 in
@@ -365,11 +251,8 @@ private lemma locus (j : F) : (∃ u v : F, ∃ _el : (W u v).IsElliptic,
     rw [traceSpec u v el] at ht
     have hu : u ≠ 0 := fun e => zeroCases.1 _ (e ▸ ht)
     have hv : v ≠ 0 := fun e => zeroCases.2 _ (e ▸ ht)
-    have hd : 4 * u ^ 3 + 27 * v ^ 2 ≠ 0 := by
-      have n := el.isUnit.ne_zero; intro e; apply n
-      simp [W, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-          WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      linear_combination -16 * e
+    have hd : 4 * u ^ 3 + 27 * v ^ 2 ≠ 0 := fun e =>
+      el.isUnit.ne_zero (by rw [W_Δ, e, mul_zero])
     obtain ⟨_, _, d, ua, vb⟩ := normData u v hu hv hd
     have h := twist (3 * v / (2 * u)) (a (J u v)) (b (J u v)) d
     rw [ua, vb, ht] at h
