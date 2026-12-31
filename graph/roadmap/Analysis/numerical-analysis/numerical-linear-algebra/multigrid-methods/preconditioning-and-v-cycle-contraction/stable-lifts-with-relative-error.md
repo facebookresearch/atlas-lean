@@ -21,12 +21,15 @@ The following are equivalent:
 
 ## Proof depends on
 
-- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Rank–nullity theorem](../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [A lower bound on the adjoint gives a linear right inverse of controlled norm](right-inverse-from-a-lower-bound-on-the-adjoint.md), with $c=(1-\eta)/C$, for the linear right inverse in 3.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), for $\langle u,Sz\rangle\le\|S^*u\|\,\|z\|$ and $\langle u,u-Sz\rangle\le\|u\|\,\|u-Sz\|$ in the passage from 1 to 2.
+- $\langle u,u-Sz\rangle=\langle u,u\rangle-\langle u,Sz\rangle$ (Mathlib, `inner_sub_right`), the adjoint identity $\langle u,Sz\rangle=\langle S^*u,z\rangle$ (Mathlib, `LinearMap.adjoint_inner_left`) and the self-pairing $\langle u,u\rangle=\|u\|^2$, $\langle SS^*u,u\rangle=\|S^*u\|^2$ (Mathlib, `real_inner_self_eq_norm_sq`, `LinearMap.adjoint_inner_right`).
+- For nonnegative reals, $a^2\le b^2$ gives $a\le b$ and conversely (Mathlib, `sq_le_sq₀`).
+- Linearity and homogeneity, $S((1-\eta)Ru)=(1-\eta)SRu$ and $\|(1-\eta)Ru\|=(1-\eta)\|Ru\|$ (Mathlib, `map_smul`, `norm_smul`).
 
 ## Expansion
 
-The norm bound for a linear right inverse in terms of a lower bound on the adjoint.
+- Settle the lemma page on right inverses linked under `## Proof depends on`, then formalize the statement.
 
 ## Sources
 
