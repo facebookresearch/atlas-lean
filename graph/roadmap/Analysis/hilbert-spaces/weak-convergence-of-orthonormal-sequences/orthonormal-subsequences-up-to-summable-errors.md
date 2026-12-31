@@ -24,8 +24,18 @@ In particular $\sqrt N$ times the norm of the mean of any $N$ distinct selected 
 
 ## Proof depends on
 
-- [Closed subspaces as ranges of orthogonal projections](../hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
-- [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md)
+- [Countable coefficient support and projection onto an orthonormal span](../orthogonal-systems-and-general-orthogonal-series/countable-coefficients-and-the-closed-span-projection.md): the projection onto the span of finitely many orthonormal vectors $e_1,\dots,e_{j-1}$ is $x\mapsto\sum_{i<j}\langle e_i,x\rangle e_i$, its residual is orthogonal to the span, and $\|x\|^2=\sum_{i<j}|\langle e_i,x\rangle|^2+\|x-Px\|^2$; for real spaces the same by Mathlib (`Submodule.sub_starProjection_mem_orthogonal`, `Submodule.starProjection_orthogonal_val`, `norm_sq_eq_add_norm_sq_projection`, `OrthonormalBasis.starProjection_eq_sum_rankOne`, `OrthonormalBasis.sum_sq_norm_inner_right`).
+- [Closed subspaces as ranges of orthogonal projections](../hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): orthogonal projections onto closed subspaces; a finite-dimensional subspace is complete, hence closed (Mathlib, `FiniteDimensional.completeSpace`, `Submodule.HasOrthogonalProjection.ofCompleteSpace`).
+- [The normalized residual of a nearly orthogonal unit vector is close to it](../orthogonal-systems-and-general-orthogonal-series/normalized-residual-close-to-a-nearly-orthogonal-unit-vector.md): the normalized residual $e_j$ of $v_j$ satisfies $\|v_j-e_j\|\le2\|P_{j-1}v_j\|$.
+- [A Gram estimate for linear combinations of unit vectors](../orthogonal-systems-and-general-orthogonal-series/gram-estimate-for-combinations-of-unit-vectors.md): the coefficient inequality from the off-diagonal Gram sum.
+- Normalized Gram–Schmidt vectors of a linearly independent family are orthonormal and span the same spaces (Mathlib, `InnerProductSpace.gramSchmidtNormed_orthonormal`, `InnerProductSpace.span_gramSchmidt`).
+- [Fourier coefficients along an orthonormal sequence tend to $0$](tendsto-inner-at-top-zero.md): $\langle e_j,h\rangle\to0$ for an orthonormal sequence $(e_j)$ and every $h$, for the converse.
+- [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md): $|\langle h,v_j-e_j\rangle|\le\|h\|\,\|v_j-e_j\|$.
+- [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md): bounded functionals are inner products, so weak convergence is convergence of all $\langle h,u_n\rangle$.
+- Selection: finitely many sequences tending to $0$ are eventually all below given positive bounds (Mathlib, `Filter.Tendsto.eventually_lt_const`, `Filter.eventually_all_finset`, `Filter.eventually_atTop`).
+- Off-diagonal sum: $|\langle v_j,v_i\rangle|=|\langle v_i,v_j\rangle|$ by conjugate symmetry (Mathlib, `inner_conj_symm`, `RCLike.norm_conj`), so every finite partial sum of the off-diagonal terms is at most twice the corresponding sum over $i<j$, bounded by a geometric series: $\sum_{j\ge1}2^{-j}=1$, the series $\sum_{j\ge0}2^{-j}=2$ minus its first term (Mathlib, `summable_geometric_two`, `tsum_geometric_two`, `Summable.tsum_eq_zero_add`); a finite sum of nonnegative terms of a summable series is at most its sum, which bounds the finitely supported Gram sums (Mathlib, `Summable.sum_le_tsum`), and the approximation errors $\|v_j-e_j\|\le\eta_j$ are summable by comparison (Mathlib, `Summable.of_nonneg_of_le`); a series with nonnegative terms and bounded partial sums is summable, with sum at most the bound (Mathlib, `summable_of_sum_le`, `Real.tsum_le_of_sum_le`).
+- Means: for $X=N\|\mathrm{mean}\|^2\ge0$ one has $|\sqrt X-1|=|X-1|/(\sqrt X+1)\le|X-1|\le\delta/N$, a bound independent of the chosen indices and phases, so $\sqrt N\,\|\mathrm{mean}\|\to1$ uniformly (plain text; Mathlib, `Real.sqrt_nonneg`, `Real.sq_sqrt`).
+- Converse: $|\langle h,v_j\rangle|\le|\langle h,e_j\rangle|+|\langle h,v_j-e_j\rangle|$, with $\langle e_j,h\rangle=\overline{\langle h,e_j\rangle}$ of the same modulus (Mathlib, `inner_add_right`, `norm_add_le`, `inner_conj_symm`); the terms of a summable series tend to $0$ (Mathlib, `Summable.tendsto_atTop_zero`).
 
 ## Related topics
 
@@ -33,16 +43,7 @@ In particular $\sqrt N$ times the norm of the mean of any $N$ distinct selected 
 
 ## Expansion
 
-A good expansion links:
-
-- Inductive Gram–Schmidt selection from a weakly null sequence of unit vectors: a subsequence whose $j$-th term has projection of norm at most $\theta_j$ onto the span of the earlier ones (no page yet).
-- The bound $\|v_j-e_j\|\le2\|P_{j-1}v_j\|$ for the normalised Gram–Schmidt residual $e_j$ (no page yet).
-- The Gram-matrix estimate $\bigl|\|\sum_ja_jv_j\|^2-\sum_j|a_j|^2\bigr|\le\|a\|_\infty^2\sum_{i\ne j}|\langle v_i,v_j\rangle|$ (no page yet).
-- Projection onto the span of a finite orthonormal family: the residual is orthogonal to the span, with the Pythagorean identity (no page yet).
-- [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md)
-- [Cauchy–Schwarz inequality in an inner product space](../inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Closed subspaces as ranges of orthogonal projections](../hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
-- [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md)
+- Formalize the statement, derived here.
 
 ## Sources
 
