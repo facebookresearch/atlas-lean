@@ -140,14 +140,9 @@ structure of Poisson manifolds* (§1 (Poisson bivectors, Schouten bracket, and H
 fields))][weinstein1983local] (not read; unverified). -/
 theorem isCasimir_iff_hamiltonianVectorField_eq_zero (B : PoissonBracket I P)
     (C : C^∞⟮I, P; ℝ⟯) : B.IsCasimir C ↔ B.hamiltonianVectorField C = 0 := by
-  constructor
-  · intro hC
-    ext f : 1
-    rw [hamiltonianVectorField_apply, B.skew, hC f, neg_zero, zero_apply]
-  · intro h f
-    have hf := DFunLike.congr_fun h f
-    rw [hamiltonianVectorField_apply, zero_apply, B.skew, neg_eq_zero] at hf
-    exact hf
+  rw [isCasimir_iff_forall, DFunLike.ext_iff]
+  exact forall_congr' fun f => by
+    rw [hamiltonianVectorField_apply, zero_apply, B.skew f C, neg_eq_zero]
 
 /-- **The commutator of Hamiltonian vector fields.** Let $P$ be a manifold with a Poisson bracket
 $\{\cdot, \cdot\}$ on the algebra $C^\infty(P)$ of smooth real functions on $P$, and let $X_h$ be
@@ -173,14 +168,10 @@ theorem lie_hamiltonianVectorField (B : PoissonBracket I P) (f g : C^∞⟮I, P;
   ext k : 1
   rw [Derivation.commutator_apply, neg_apply]
   simp only [hamiltonianVectorField_apply]
-  have hJ := B.jacobi k g f
-  have h1 := B.skew (B.bracket k g) f
-  have h2 := B.skew (B.bracket k f) g
-  have h3 : B.bracket g (B.bracket k f) = -B.bracket g (B.bracket f k) := by
-    rw [B.skew k f, map_neg]
-  have h4 : B.bracket k (B.bracket g f) = -B.bracket k (B.bracket f g) := by
-    rw [B.skew g f, map_neg]
-  linear_combination h1 - h2 + h3 + h4 - hJ
+  have hJ := B.jacobi k f g
+  rw [B.skew g k, map_neg] at hJ
+  rw [B.skew (B.bracket k g) f, B.skew (B.bracket k f) g]
+  linear_combination hJ
 
 end PoissonBracket
 
@@ -278,18 +269,12 @@ private theorem fderiv_bracketFun_apply {g h : PhaseSpace n → ℝ} (hg : ContD
           dq i h x * fderiv ℝ (fderiv ℝ g) x u (0, Pi.single i 1))) := by
   have hg2 := ((contDiff_infty_iff_fderiv.1 hg).2.differentiable (by simp) x).hasFDerivAt
   have hh2 := ((contDiff_infty_iff_fderiv.1 hh).2.differentiable (by simp) x).hasFDerivAt
-  have hd : HasFDerivAt (bracketFun g h) (∑ i,
-      ((dq i g x • (fderiv ℝ (fderiv ℝ h) x).flip (0, Pi.single i 1) +
-        dp i h x • (fderiv ℝ (fderiv ℝ g) x).flip (Pi.single i 1, 0)) -
-      (dp i g x • (fderiv ℝ (fderiv ℝ h) x).flip (Pi.single i 1, 0) +
-        dq i h x • (fderiv ℝ (fderiv ℝ g) x).flip (0, Pi.single i 1)))) x := by
-    unfold bracketFun dq dp
-    refine (HasFDerivAt.fun_sum fun i _ =>
+  have hd : HasFDerivAt (bracketFun g h) _ x :=
+    HasFDerivAt.fun_sum fun i _ =>
       ((hg2.clm_apply (hasFDerivAt_const _ x)).fun_mul
         (hh2.clm_apply (hasFDerivAt_const _ x))).fun_sub
         ((hg2.clm_apply (hasFDerivAt_const _ x)).fun_mul
-          (hh2.clm_apply (hasFDerivAt_const _ x)))).congr_fderiv ?_
-    simp
+          (hh2.clm_apply (hasFDerivAt_const _ x)))
   rw [hd.fderiv]
   simp [dq, dp]
 
@@ -301,13 +286,9 @@ private theorem bracketFun_apply (f g : PhaseSpace n → ℝ) (x : PhaseSpace n)
 -- A double sum of a kernel that changes sign when its indices are swapped vanishes.
 private theorem sum_sum_eq_zero_of_add_swap {U : Fin n → Fin n → ℝ}
     (h : ∀ i j, U i j + U j i = 0) : ∑ i, ∑ j, U i j = 0 := by
-  have hc : ∑ i, ∑ j, U i j = ∑ i, ∑ j, U j i := Finset.sum_comm
-  have h2 : ∑ i, ∑ j, U i j + ∑ i, ∑ j, U j i = 0 := by
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_eq_zero fun i _ => by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_eq_zero fun j _ => h i j
-  linarith
+  apply add_self_eq_zero.mp
+  conv_lhs => rhs; rw [Finset.sum_comm]
+  simp only [← Finset.sum_add_distrib, h, Finset.sum_const_zero]
 
 -- The Jacobi identity of the canonical bracket at a point: the second derivatives of smooth
 -- functions are symmetric, so the terms of the double sum cancel in pairs.
@@ -322,12 +303,7 @@ private theorem bracketFun_jacobi {f g h : PhaseSpace n → ℝ} (hf : ContDiff 
     fderiv_bracketFun_apply hg hh, fderiv_bracketFun_apply hh hf, fderiv_bracketFun_apply hf hg,
     Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   refine sum_sum_eq_zero_of_add_swap fun j i => ?_
-  simp only [sf (Pi.single j 1, 0) (Pi.single i 1, 0), sg (Pi.single j 1, 0) (Pi.single i 1, 0),
-    sh (Pi.single j 1, 0) (Pi.single i 1, 0), sf (0, Pi.single j 1) (0, Pi.single i 1),
-    sg (0, Pi.single j 1) (0, Pi.single i 1), sh (0, Pi.single j 1) (0, Pi.single i 1),
-    sf (0, Pi.single i 1) (Pi.single j 1, 0), sg (0, Pi.single i 1) (Pi.single j 1, 0),
-    sh (0, Pi.single i 1) (Pi.single j 1, 0), sf (0, Pi.single j 1) (Pi.single i 1, 0),
-    sg (0, Pi.single j 1) (Pi.single i 1, 0), sh (0, Pi.single j 1) (Pi.single i 1, 0)]
+  simp only [sf.eq, sg.eq, sh.eq]
   ring
 
 /-- **The canonical Poisson bracket.** On the phase space $\mathbb R^{2n}$ with positions
@@ -440,12 +416,8 @@ theorem hamiltonianVectorField_positionCoord (H : C^∞⟮𝓘(ℝ, PhaseSpace n
     (i : Fin n) (x : PhaseSpace n) :
     (canonicalBracket n).hamiltonianVectorField H (positionCoord i) x =
       fderiv ℝ H x (0, Pi.single i 1) := by
-  have hd : HasFDerivAt (fun y : PhaseSpace n => y.1 i)
-      ((ContinuousLinearMap.proj i).comp (ContinuousLinearMap.fst ℝ (Fin n → ℝ) (Fin n → ℝ))) x :=
-    ((ContinuousLinearMap.proj i).comp
-      (ContinuousLinearMap.fst ℝ (Fin n → ℝ) (Fin n → ℝ))).hasFDerivAt
   rw [PoissonBracket.hamiltonianVectorField_apply, canonicalBracket_apply, coe_positionCoord,
-    hd.fderiv]
+    fderiv_apply differentiableAt_fst, fderiv_fst]
   simp [Pi.single_apply]
 
 /-- **Hamilton's equation for the momenta.** On the phase space $\mathbb R^{2n}$ with positions
@@ -470,25 +442,17 @@ theorem hamiltonianVectorField_momentumCoord (H : C^∞⟮𝓘(ℝ, PhaseSpace n
     (i : Fin n) (x : PhaseSpace n) :
     (canonicalBracket n).hamiltonianVectorField H (momentumCoord i) x =
       -fderiv ℝ H x (Pi.single i 1, 0) := by
-  have hd : HasFDerivAt (fun y : PhaseSpace n => y.2 i)
-      ((ContinuousLinearMap.proj i).comp (ContinuousLinearMap.snd ℝ (Fin n → ℝ) (Fin n → ℝ))) x :=
-    ((ContinuousLinearMap.proj i).comp
-      (ContinuousLinearMap.snd ℝ (Fin n → ℝ) (Fin n → ℝ))).hasFDerivAt
   rw [PoissonBracket.hamiltonianVectorField_apply, canonicalBracket_apply, coe_momentumCoord,
-    hd.fderiv]
+    fderiv_apply differentiableAt_snd, fderiv_snd]
   simp [Pi.single_apply]
 
 -- A linear form on phase space in terms of its values on the coordinate vectors.
 private theorem clm_apply_eq_sum (L : PhaseSpace n →L[ℝ] ℝ) (v : PhaseSpace n) :
     L v = ∑ i, (v.1 i * L (Pi.single i 1, 0) + v.2 i * L (0, Pi.single i 1)) := by
-  have h1 : ((v.1, 0) : PhaseSpace n) = ∑ i, v.1 i • ((Pi.single i 1, 0) : PhaseSpace n) := by
+  have hv : v = ∑ i, (v.1 i • (Pi.single i 1, 0) + v.2 i • (0, Pi.single i 1)) := by
     ext j <;> simp [Prod.fst_sum, Prod.snd_sum, Finset.sum_apply, Pi.single_apply]
-  have h2 : ((0, v.2) : PhaseSpace n) = ∑ i, v.2 i • ((0, Pi.single i 1) : PhaseSpace n) := by
-    ext j <;> simp [Prod.fst_sum, Prod.snd_sum, Finset.sum_apply, Pi.single_apply]
-  have hv : v = ((v.1, 0) : PhaseSpace n) + ((0, v.2) : PhaseSpace n) := by
-    ext j <;> simp
-  conv_lhs => rw [hv, map_add, h1, h2, map_sum, map_sum, ← Finset.sum_add_distrib]
-  simp only [map_smul, smul_eq_mul]
+  conv_lhs => rw [hv]
+  simp only [map_sum, map_add, map_smul, smul_eq_mul]
 
 /-- **Evolution along Hamilton's equations.** On the phase space $\mathbb R^{2n}$ with positions
 $q = (q^1, \dots, q^n)$, momenta $p = (p_1, \dots, p_n)$ and the canonical bracket
