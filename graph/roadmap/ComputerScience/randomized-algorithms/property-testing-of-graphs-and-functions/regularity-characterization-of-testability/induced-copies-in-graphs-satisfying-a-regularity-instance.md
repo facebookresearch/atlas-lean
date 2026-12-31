@@ -16,10 +16,6 @@ $$
 
 For a single graph $H$ the source proves the same estimate for every $h \le q$ (with $h$ in place of $q$ in the binomial coefficient); for $\mathcal A$ empty both sides are $0$.
 
-## Expansion
-
-The source states its Lemma 4.8 and Corollary 4.9 for every graph that satisfies the instance, with no lower bound on the class sizes, while its densities follow the floor convention of Comment 2.5 and its instances allow designated exceptional pairs. The lower bound $m_0$ above is this page's addition. Expanding this node means fixing $m_0$, in terms of $\delta$, $q$ and, if needed, $\ell$, with a proof that accounts for the rounding of the densities, for the exceptional pairs and, if the divisibility condition is dropped, for classes of unequal size, and checking the proof that testable properties are regular-reducible, on its own page in this folder, against the estimate so stated.
-
 ## Proof sketch
 
 Sample $h$ vertices of $G$. Since the order of $R$ is large, with probability at least $1 - \delta/3$ they lie in distinct classes of the equipartition (a birthday estimate); since few pairs are irregular and $\gamma$ is small, with probability at least $1 - \delta/3$ all the pairs of classes they meet are $\gamma$-regular. Conditioned on the classes they meet, the induced counting lemma gives the probability of an induced copy of $H$ up to $\delta/3$. Summing the single-graph estimate, with $\delta$ divided by the at most $2^{\binom{q}{2}}$ graphs on $q$ vertices, gives the estimate for $\mathcal A$.
