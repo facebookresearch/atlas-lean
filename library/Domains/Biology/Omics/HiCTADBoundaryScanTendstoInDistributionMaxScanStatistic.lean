@@ -27,8 +27,8 @@ import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.Probability.CramerWold
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
+import Mathlib.Probability.IdentDistribIndep
 import Mathlib.Probability.Independence.CharacteristicFunction
-import Mathlib.Probability.Independence.InfinitePi
 import MathlibExt.MeasureTheory.Measure.Lebesgue.AreaBySections
 import MathlibExt.Probability.BrownianMotionExistence
 import MathlibExt.Probability.ContinuousPathConvergence
@@ -284,6 +284,16 @@ private lemma mem_triangle {p : ℕ × ℕ} {n : ℕ} :
   simp only [upperTriangle, mem_filter, mem_product, mem_Icc]
   omega
 
+private lemma cutCells_subset {n a b : ℕ} (hb : b ≤ n) : cutCells a b ⊆ upperTriangle n :=
+  fun _ hp => let h := mem_cutCells.1 hp; mem_triangle.2 ⟨h.1, h.2.1, h.2.2.1.trans hb⟩
+
+/-- For `m ≤ n`, the cut by the columns up to `m` is the whole triangle of size `m`. -/
+private lemma cutCells_eq_upperTriangle {m n : ℕ} (hm : m ≤ n) :
+    cutCells n m = upperTriangle m := by
+  ext p
+  simp only [mem_cutCells, mem_triangle]
+  omega
+
 private lemma cutCells_columns {m n : ℕ} (hm : m ≤ n) :
     cutCells n m = firstDomain n m := by
   ext p
@@ -482,17 +492,14 @@ private lemma tendsto_weighted_sum
   have hB : 0 < B := by dsimp [B]; positivity
   obtain ⟨r, hr, hrbound⟩ := Metric.mem_nhds_iff.1
     (Asymptotics.isLittleO_iff.1 hφψ (show 0 < ε / (2 * B) by positivity))
-  have hφ n j : ‖φ (a n j * t)‖ ≤ 1 := by
-    have : IsProbabilityMeasure (P.map (Y base)) :=
-      ⟨by rw [Measure.map_apply (hY base) MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
-    exact norm_charFun_le_one _
   filter_upwards [hsmall (r / (1 + |t|)) (by positivity),
     hv.eventually (gt_mem_nhds (show (v : ℝ) < 1 + |(v : ℝ)| by
       linarith [le_abs_self (v : ℝ)]))] with n hn hvn
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)]
   calc
     _ ≤ ∑ j ∈ S n, ‖φ (a n j * t) - ψ (a n j * t)‖ :=
-      norm_products_sub_le _ _ _ (fun j _ => hφ n j) (fun j _ => norm_charFun_le_one _)
+      norm_products_sub_le _ _ _ (fun _ _ => norm_charFun_le_one _)
+        (fun _ _ => norm_charFun_le_one _)
     _ ≤ ε / (2 * B) * ((∑ j ∈ S n, a n j ^ 2) * t ^ 2) := by
       rw [Finset.sum_mul, Finset.mul_sum]
       apply Finset.sum_le_sum
@@ -565,12 +572,8 @@ private lemma orderedCell_injective (n : ℕ) (row : Bool) :
 private lemma orderedCell_mem_cut (n m k : ℕ) (row : Bool) (hm : m ≤ n) :
     orderedCell n row k ∈ orientedCut row n m ↔ k < rankCount row n m := by
   cases row
-  · have he : cutCells n m = upperTriangle m := by
-      ext p
-      simp only [mem_cutCells, mem_triangle]
-      omega
-    simpa only [orderedCell, orientedCut, rankCount, Bool.false_eq_true, ite_false, he]
-      using (mem_triangleOrder_symm (k := k) (n := m))
+  · simpa only [orderedCell, orientedCut, rankCount, Bool.false_eq_true, ite_false,
+      cutCells_eq_upperTriangle hm] using (mem_triangleOrder_symm (k := k) (n := m))
   · simp only [orderedCell, orientedCut, rankCount, ite_true]
     by_cases hk : k < triangleCard n
     · rw [reverseRank, ite_eq_left hk]
@@ -603,9 +606,8 @@ private lemma image_orderedCell (n m : ℕ) (row : Bool) (hm : m ≤ n) :
   · intro hp
     have htri : p ∈ upperTriangle n := by
       cases row
-      · have hc := mem_cutCells.1 (show p ∈ cutCells n m from hp)
-        exact mem_triangle.2 ⟨hc.1, hc.2.1, hc.2.2.1.trans hm⟩
-      · exact (mem_filter.1 (show p ∈ cutCells m n from hp)).1
+      · exact cutCells_subset hm hp
+      · exact cutCells_subset le_rfl hp
     have hex : ∃ k, orderedCell n row k = p := by
       cases row
       · have h := mem_triangle.1 htri
@@ -671,21 +673,16 @@ private noncomputable def gridFloor (n : ℕ) (t : UnitInterval) : ℕ := ⌊(n 
 private lemma gridFloor_le (n : ℕ) (t : UnitInterval) : gridFloor n t ≤ n :=
   Nat.floor_le_of_le (by simpa using mul_le_mul_of_nonneg_left t.2.2 (Nat.cast_nonneg n))
 
-private lemma cutCells_subset {n a b : ℕ} (hb : b ≤ n) : cutCells a b ⊆ upperTriangle n :=
-  fun _ hp => let h := mem_cutCells.1 hp; mem_triangle.2 ⟨h.1, h.2.1, h.2.2.1.trans hb⟩
-
 private lemma tendsto_cut_inter_card {a b : UnitInterval} {c d : UnitInterval} :
     Tendsto (fun n => ((cutCells (gridFloor n a) (gridFloor n b) ∩
       cutCells (gridFloor n c) (gridFloor n d)).card : ℝ) / (n : ℝ) ^ 2)
       atTop (𝓝 (volume.real (cutRegion a b ∩ cutRegion c d))) := by
   simp_rw [cutCells_inter, cutRegion_inter]
-  refine tendsto_cutCells_card (le_min a.2.1 c.2.1) (le_min b.2.1 d.2.1) ?_ ?_
-  · refine ((tendsto_floor_mul_div a.2.1).min (tendsto_floor_mul_div c.2.1)).congr ?_
-    intro n
+  have hmin (s t : UnitInterval) : Tendsto
+      (fun n => ((min (gridFloor n s) (gridFloor n t) : ℕ) : ℝ) / n) atTop (𝓝 (min s.1 t.1)) := by
+    refine ((tendsto_floor_mul_div s.2.1).min (tendsto_floor_mul_div t.2.1)).congr fun n => ?_
     rw [gridFloor, gridFloor, Nat.cast_min, min_div_div_right (Nat.cast_nonneg _)]
-  · refine ((tendsto_floor_mul_div b.2.1).min (tendsto_floor_mul_div d.2.1)).congr ?_
-    intro n
-    rw [gridFloor, gridFloor, Nat.cast_min, min_div_div_right (Nat.cast_nonneg _)]
+  exact tendsto_cutCells_card (le_min a.2.1 c.2.1) (le_min b.2.1 d.2.1) (hmin a c) (hmin b d)
 
 -- In a linear combination of cut sums, a cell receives one coefficient for each cut
 -- containing it. Expanding the sum of squares therefore counts pairwise intersections.
@@ -855,6 +852,12 @@ private lemma continuous_clockInv (row : Bool) : Continuous (clockInv row) := by
   · exact continuous_projIcc.comp (continuous_const.sub
       (Real.continuous_sqrt.comp (continuous_const.sub continuous_subtype_val)))
 
+/-- If `ns j → ∞`, then `ns j / ns j → 1`. -/
+private lemma tendsto_natCast_div_self {ι : Type*} {l : Filter ι} {ns : ι → ℕ}
+    (hn : Tendsto ns l atTop) : Tendsto (fun j => (ns j : ℝ) / ns j) l (𝓝 1) :=
+  tendsto_const_nhds.congr' <| (hn.eventually_ne_atTop 0).mono fun _ hj =>
+    (div_self (Nat.cast_ne_zero.mpr hj)).symm
+
 private lemma tendsto_triangleCard_div {ι : Type*} {l : Filter ι}
     {ns ms : ι → ℕ} {t : ℝ}
     (hn : Tendsto ns l atTop) (hm : Tendsto (fun j => (ms j : ℝ) / ns j) l (𝓝 t)) :
@@ -869,29 +872,36 @@ private lemma tendsto_triangleCard_div {ι : Type*} {l : Filter ι}
   have hnj : (ns j : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hj.ne'
   field_simp
 
+/-- If `ns j → ∞`, the triangle of size `ns j` has normalized cardinality tending to `1 / 2`. -/
+private lemma tendsto_triangleCard_div_self {ι : Type*} {l : Filter ι} {ns : ι → ℕ}
+    (hn : Tendsto ns l atTop) :
+    Tendsto (fun j => (triangleCard (ns j) : ℝ) / (ns j : ℝ)^2) l (𝓝 (1 / 2)) := by
+  simpa only [one_pow] using tendsto_triangleCard_div hn (tendsto_natCast_div_self hn)
+
+/-- If `ns j → ∞`, `ms j / ns j → t` and eventually `ms j ≤ ns j`, the normalized cell counts of the
+cut at `ms j` tend to its limiting area, in the order by rows and in the order by columns. -/
+private lemma tendsto_rankCount_div {ι : Type*} {l : Filter ι} {ns ms : ι → ℕ} {t : ℝ}
+    (row : Bool) (hn : Tendsto ns l atTop) (hm : Tendsto (fun j => (ms j : ℝ) / ns j) l (𝓝 t))
+    (hle : ∀ᶠ j in l, ms j ≤ ns j) :
+    Tendsto (fun j => (rankCount row (ns j) (ms j) : ℝ) / (ns j : ℝ)^2)
+      l (𝓝 (if row then 1 / 2 - (1 - t)^2 / 2 else t^2 / 2)) := by
+  cases row
+  · exact tendsto_triangleCard_div hn hm
+  · have hu : Tendsto (fun j => ((ns j - ms j : ℕ) : ℝ) / ns j) l (𝓝 (1 - t)) := by
+      refine ((tendsto_natCast_div_self hn).sub hm).congr' ?_
+      filter_upwards [hle] with j hj
+      rw [Nat.cast_sub hj, sub_div]
+    refine ((tendsto_triangleCard_div_self hn).sub (tendsto_triangleCard_div hn hu)).congr ?_
+    intro j
+    simp [rankCount, Nat.cast_sub (triangleCard_mono (Nat.sub_le _ _)), sub_div]
+
 private lemma tendsto_rankTime {ι : Type*} {l : Filter ι} {ns ms : ι → ℕ}
     (row : Bool) (t : UnitInterval) (hn : Tendsto ns l atTop)
     (hm : Tendsto (fun j => (ms j : ℝ) / ns j) l (𝓝 t.1))
     (hle : ∀ᶠ j in l, ms j ≤ ns j) :
     Tendsto (fun j => rankTime row (ns j) (ms j)) l (𝓝 (clock row t)) := by
-  have ht : Tendsto (fun j => (ns j : ℝ) / ns j) l (𝓝 1) := by
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hn.eventually (eventually_gt_atTop 0)] with j hj
-    exact (div_self (Nat.cast_ne_zero.mpr hj.ne')).symm
-  have hN : Tendsto (fun j => (triangleCard (ns j) : ℝ) / (ns j : ℝ)^2) l (𝓝 (1 / 2)) := by
-    simpa only [one_pow] using tendsto_triangleCard_div hn ht
-  have hu : Tendsto (fun j => ((ns j - ms j : ℕ) : ℝ) / ns j) l (𝓝 (1 - t.1)) := by
-    refine (ht.sub hm).congr' ?_
-    filter_upwards [hle] with j hj
-    rw [Nat.cast_sub hj, sub_div]
-  have hc : Tendsto (fun j => (rankCount row (ns j) (ms j) : ℝ) / (ns j : ℝ)^2)
-      l (𝓝 (if row then 1 / 2 - (1 - t.1)^2 / 2 else t.1^2 / 2)) := by
-    cases row
-    · exact tendsto_triangleCard_div hn hm
-    · refine (hN.sub (tendsto_triangleCard_div hn hu)).congr ?_
-      intro j
-      simp [rankCount, Nat.cast_sub (triangleCard_mono (Nat.sub_le _ _)), sub_div]
-  have hmain := hc.div hN (by norm_num : (1 / 2 : ℝ) ≠ 0)
+  have hmain := (tendsto_rankCount_div row hn hm hle).div (tendsto_triangleCard_div_self hn)
+    (by norm_num : (1 / 2 : ℝ) ≠ 0)
   have hcalc :
       (if row then (1 / 2 : ℝ) - (1 - t.1)^2 / 2 else t.1^2 / 2) / (1 / 2) =
         if row then 1 - (1 - t.1)^2 else t.1^2 := by
@@ -907,24 +917,20 @@ private lemma tendsto_rankTime {ι : Type*} {l : Filter ι} {ns ms : ι → ℕ}
 private def orientedRegion (row : Bool) (s : ℝ) : Set (ℝ × ℝ) :=
   if row then limitFirstDomain s ∪ limitCrossRect s else limitFirstDomain s
 
+/-- The closed region `a ≤ x ≤ y ≤ b` of the plane is measurable, for all real `a` and `b`. -/
+private lemma measurableSet_triangle (a b : ℝ) :
+    MeasurableSet {p : ℝ × ℝ | a ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 ≤ b} :=
+  ((isClosed_le continuous_const continuous_fst).inter
+    ((isClosed_le continuous_fst continuous_snd).inter
+      (isClosed_le continuous_snd continuous_const))).measurableSet
+
 private lemma measurable_orientedRegion (row : Bool) (s : ℝ) :
     MeasurableSet (orientedRegion row s) := by
-  change MeasurableSet (if row then limitFirstDomain s ∪ limitCrossRect s else limitFirstDomain s)
-  have h₁ : MeasurableSet (limitFirstDomain s) := by
-    exact ((isClosed_le continuous_const continuous_fst).inter
-      ((isClosed_le continuous_fst continuous_snd).inter
-        (isClosed_le continuous_snd continuous_const))).measurableSet
-  have h₂ : MeasurableSet (limitSecondDomain s) := by
-    exact ((isClosed_le continuous_const continuous_fst).inter
-      ((isClosed_le continuous_fst continuous_snd).inter
-        (isClosed_le continuous_snd continuous_const))).measurableSet
-  have hT : MeasurableSet limitTriangle :=
-    ((isClosed_le continuous_const continuous_fst).inter
-      ((isClosed_le continuous_fst continuous_snd).inter
-        (isClosed_le continuous_snd continuous_const))).measurableSet
   cases row
-  · exact h₁
-  · exact h₁.union ((hT.diff h₁).diff h₂)
+  · exact measurableSet_triangle 0 s
+  · exact (measurableSet_triangle 0 s).union
+      (((measurableSet_triangle 0 1).diff (measurableSet_triangle 0 s)).diff
+        (measurableSet_triangle s 1))
 
 private lemma orientedRegion_subset (row : Bool) (t : UnitInterval) :
     orientedRegion row t ⊆ limitTriangle := by
@@ -1030,35 +1036,18 @@ private lemma orderedWalk_tight
   have hN : Tendsto triangleCard atTop atTop := tendsto_atTop_mono le_triangleCard tendsto_id
   let U n := donskerProcess (triangleCard n) (fun k => Y (orderedCell n row k))
   have hU n : Measurable (U n) := measurable_walk _ (fun _ => hY _) _
-  have hsame n : P.map (U n) = P.map (donskerProcess (triangleCard n) R) := by
-    let S k := Y (orderedCell n row k)
-    have hS k : Measurable (S k) := hY _
-    have hcopy : P.map (fun ω k => S k ω) = P.map (fun ω k => R k ω) := by
-      rw [(iIndepFun_iff_map_fun_eq_infinitePi_map hS).1 (hind.precomp
-        (orderedCell_injective n row)), (iIndepFun_iff_map_fun_eq_infinitePi_map hR).1
-        (hind.precomp (orderedCell_injective 0 false))]
-      congr 1
-      funext k
-      exact ((hident (orderedCell n row k)).trans (hident (orderedCell 0 false k)).symm).map_eq
-    let g := donskerProcess (triangleCard n) (fun (k : ℕ) (x : ℕ → ℝ) => x k)
-    have hg := measurable_walk (fun (k : ℕ) (x : ℕ → ℝ) => x k) measurable_pi_apply
-      (triangleCard n)
-    change P.map (g ∘ (fun ω k => S k ω)) = P.map (g ∘ (fun ω k => R k ω))
-    rw [← Measure.map_map hg (Measurable.of_eval hS), hcopy,
-      Measure.map_map hg (Measurable.of_eval hR)]
+  have hsame n : P.map (U n) = P.map (donskerProcess (triangleCard n) R) :=
+    ((IdentDistrib.pi (fun k => (hident _).trans (hident _).symm)
+      (hind.precomp (orderedCell_injective n row))
+      (hind.precomp (orderedCell_injective 0 false))).comp
+        (measurable_walk (fun k (x : ℕ → ℝ) => x k) measurable_pi_apply (triangleCard n))).map_eq
   have hdist : TendstoInDistribution U atTop V (fun _ => P) Q := by
     refine ⟨fun n => (hU n).aemeasurable, hV.aemeasurable_limit, ?_⟩
     exact (hV.tendsto.comp hN).congr fun n => Subtype.ext (hsame n).symm
   have hscale : Tendsto (fun n : ℕ => Real.sqrt (triangleCard n) / n)
       atTop (𝓝 (Real.sqrt (1 / 2))) := by
-    have hc : Tendsto (fun n : ℕ => (triangleCard n : ℝ) / (n : ℝ)^2)
-        atTop (𝓝 (1 / 2)) := by
-      have hs : Tendsto (fun n : ℕ => (n : ℝ) / n) atTop (𝓝 1) := by
-        refine tendsto_const_nhds.congr' ?_
-        filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-        exact (div_self (Nat.cast_ne_zero.mpr hn.ne')).symm
-      simpa only [one_pow, id_eq] using tendsto_triangleCard_div tendsto_id hs
-    refine (Real.continuous_sqrt.continuousAt.tendsto.comp hc).congr ?_
+    refine (Real.continuous_sqrt.continuousAt.tendsto.comp
+      (tendsto_triangleCard_div_self tendsto_id)).congr ?_
     intro n
     change Real.sqrt ((triangleCard n : ℝ) / (n : ℝ)^2) = _
     rw [Real.sqrt_div (Nat.cast_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _)]
@@ -1068,17 +1057,9 @@ private lemma orderedWalk_tight
       (f := fun f => Real.sqrt (1 / 2) • f) hdist
       (fun _ => (hscale.comp tendsto_fst).smul tendsto_snd)
       (fun _ => (continuous_const_smul _).measurable)
-  let μ n : ProbabilityMeasure C(UnitInterval, ℝ) :=
-    ⟨P.map (orderedWalk Y row n),
-      (Measure.isProbabilityMeasure_map_iff (hD.forall_aemeasurable n)).2 inferInstance⟩
-  have hconv : Tendsto μ atTop (𝓝 _) := hD.tendsto
-  have hcompact := hconv.isCompact_insert_range.closure_of_subset (Set.subset_insert _ _)
-  have hrange : ProbabilityMeasure.toMeasure '' Set.range μ =
-      Set.range (fun n => P.map (orderedWalk Y row n)) := by
-    rw [← Set.range_comp]
-    rfl
-  rw [← hrange]
-  exact isTightMeasureSet_of_isCompact_closure hcompact
+  exact (isTightMeasureSet_of_isCompact_closure
+    (hD.tendsto.isCompact_insert_range.closure_of_subset (Set.subset_insert _ _))).subset
+      (by rintro _ ⟨n, rfl⟩; exact ⟨_, ⟨n, rfl⟩, rfl⟩)
 
 private abbrev PairedPath := C(UnitInterval, ℝ × ℝ)
 
@@ -1101,32 +1082,16 @@ private lemma tight_pairedWalk
     {Y : ℕ × ℕ → Ω → ℝ} (hY : ∀ p, Measurable (Y p))
     (h : ∀ r, IsTightMeasureSet (Set.range fun n => P.map (orderedWalk Y r n))) :
     IsTightMeasureSet (Set.range fun n => P.map (pairedWalk Y n)) := by
-  rw [isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
-  intro ε hε
-  obtain ⟨K, hK, hKε⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1
-    (h false) (ε / 2) (ENNReal.div_pos hε.ne' (by norm_num))
-  obtain ⟨L, hL, hLε⟩ := isTightMeasureSet_iff_exists_isCompact_measure_compl_le.1
-    (h true) (ε / 2) (ENNReal.div_pos hε.ne' (by norm_num))
-  let J := (fun p : C(UnitInterval, ℝ) × C(UnitInterval, ℝ) => p.1.prodMk p.2) '' (K ×ˢ L)
-  have hJ : IsCompact J := (hK.prod hL).image ContinuousMap.continuous_prodMk'
-  refine ⟨J, hJ, ?_⟩
+  have hm r n := measurable_orderedWalk hY r n
+  have hpair : IsTightMeasureSet
+      (Set.range fun n => P.map fun ω => (orderedWalk Y false n ω, orderedWalk Y true n ω)) := by
+    refine .prodMk ((h false).subset ?_) ((h true).subset ?_) <;> rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
+    · exact ⟨n, (Measure.fst_map_prodMk (hm false n) (hm true n)).symm⟩
+    · exact ⟨n, (Measure.snd_map_prodMk (hm false n) (hm true n)).symm⟩
+  refine (hpair.map ContinuousMap.continuous_prodMk').subset ?_
   rintro _ ⟨n, rfl⟩
-  have hsub : pairedWalk Y n ⁻¹' Jᶜ ⊆
-      orderedWalk Y false n ⁻¹' Kᶜ ∪ orderedWalk Y true n ⁻¹' Lᶜ := by
-    intro ω hω
-    by_contra hn
-    simp only [Set.mem_union, Set.mem_preimage, Set.mem_compl_iff, not_or, not_not] at hn
-    exact hω ⟨(orderedWalk Y false n ω, orderedWalk Y true n ω), hn, rfl⟩
-  calc
-    _ = P (pairedWalk Y n ⁻¹' Jᶜ) :=
-      Measure.map_apply (measurable_pairedWalk hY n) hJ.isClosed.measurableSet.compl
-    _ ≤ P (orderedWalk Y false n ⁻¹' Kᶜ) + P (orderedWalk Y true n ⁻¹' Lᶜ) :=
-      (measure_mono hsub).trans (measure_union_le _ _)
-    _ ≤ ε / 2 + ε / 2 := by
-      rw [← Measure.map_apply (measurable_orderedWalk hY _ _) hK.isClosed.measurableSet.compl,
-        ← Measure.map_apply (measurable_orderedWalk hY _ _) hL.isClosed.measurableSet.compl]
-      exact add_le_add (hKε _ (Set.mem_range_self n)) (hLε _ (Set.mem_range_self n))
-    _ = ε := ENNReal.add_halves ε
+  exact ⟨_, ⟨n, rfl⟩, Measure.map_map ContinuousMap.continuous_prodMk'.measurable
+    ((hm false n).prodMk (hm true n))⟩
 
 private abbrev MeasurableRegion :=
   {D : Set (ℝ × ℝ) // MeasurableSet D ∧ D ⊆ limitTriangle}
@@ -1200,16 +1165,10 @@ private lemma paired_path_convergence
       (fun ω => pairedEval I (fun _ => id) (V ω)) (fun _ => P) Q) :
     TendstoInDistribution U atTop V (fun _ => P) Q := by
   refine ⟨fun n => (hm n).aemeasurable, hV, ?_⟩
-  let μ n : ProbabilityMeasure PairedPath := ⟨P.map (U n), by
-    rw [isProbabilityMeasure_iff, Measure.map_apply (hm n) MeasurableSet.univ, Set.preimage_univ]
-    exact measure_univ⟩
-  have hrange : ProbabilityMeasure.toMeasure '' Set.range μ = Set.range (fun n => P.map (U n)) :=
-    Set.range_comp _ _ |>.symm
-  have hcompact : IsCompact (closure (Set.range μ)) := by
-    apply isCompact_closure_of_isTightMeasureSet
-    change IsTightMeasureSet (ProbabilityMeasure.toMeasure '' Set.range μ)
-    rw [hrange]
-    exact htight
+  let μ n : ProbabilityMeasure PairedPath := ⟨P.map (U n), inferInstance⟩
+  have hcompact : IsCompact (closure (Set.range μ)) :=
+    isCompact_closure_of_isTightMeasureSet
+      (htight.subset (by rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩; exact ⟨n, rfl⟩))
   apply tendsto_of_subseq_tendsto
   intro ns hns
   obtain ⟨ρ, -, φ, hφ, hρ⟩ :=
@@ -1220,16 +1179,11 @@ private lemma paired_path_convergence
   have hdist : TendstoInDistribution (fun k => U (ks k)) atTop id (fun _ => P)
       (ρ : Measure PairedPath) := by
     refine ⟨fun n => (hm (ks n)).aemeasurable, aemeasurable_id, ?_⟩
-    have hρ' : Tendsto (fun n => μ (ks n)) atTop (𝓝 ρ) := hρ
-    have heq : ∀ (hprob : IsProbabilityMeasure ((ρ : Measure PairedPath).map id)),
-        (⟨(ρ : Measure PairedPath).map id, hprob⟩ : ProbabilityMeasure PairedPath) = ρ :=
-      fun _ => Subtype.ext Measure.map_id
+    have heq : (⟨(ρ : Measure PairedPath).map id, inferInstance⟩ : ProbabilityMeasure PairedPath) =
+        ρ := Subtype.ext Measure.map_id
     rw [heq]
-    exact hρ'
-  let ν : ProbabilityMeasure PairedPath := ⟨Q.map V, by
-    rw [isProbabilityMeasure_iff, Measure.map_apply_of_aemeasurable hV MeasurableSet.univ,
-      Set.preimage_univ]
-    exact measure_univ⟩
+    exact hρ
+  let ν : ProbabilityMeasure PairedPath := ⟨Q.map V, inferInstance⟩
   have h_eq : ρ = ν := by
     open MathlibExt.Probability.ContinuousPathConvergence in
     apply continuousPath_measure_ext_of_finset_eval_metric 1
@@ -1362,20 +1316,23 @@ private lemma tendsto_scanFromSums {ι : Type*} {l : Filter ι} {a b N x y z : �
     (((hy.sub (h₂.mul hz)).pow 2).div
       ((hb.const_mul 2).mul (tendsto_const_nhds.sub h₂)) (by positivity))
 
+/-- For `0 < t < 1`, the limiting areas of the column cut, the row cut and the whole triangle are
+strictly increasing. -/
+private lemma limit_areas_lt {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
+    t ^ 2 / 2 < 1 / 2 - (1 - t) ^ 2 / 2 ∧ (1 / 2 : ℝ) - (1 - t) ^ 2 / 2 < 1 / 2 :=
+  ⟨by nlinarith [mul_pos ht₀ (sub_pos.mpr ht₁)], by nlinarith [sq_pos_of_pos (sub_pos.mpr ht₁)]⟩
+
 private lemma continuousOn_limitPathScan (f : PairedPath) {δ : ℝ} (hδ : 0 < δ) :
     ContinuousOn (limitPathScan f) (Set.Icc δ (1 - δ)) := by
   intro t ht
   have ht₀ := hδ.trans_le ht.1
   have ht₁ : t < 1 := by linarith [ht.2]
-  have hprod := mul_pos ht₀ (sub_pos.mpr ht₁)
+  have hgap := limit_areas_lt ht₀ ht₁
   have hc r : Continuous (fun s : ℝ => f (clock r (unit s))) :=
     f.continuous.comp ((continuous_clock r).comp continuous_projIcc)
   have ha : Continuous (fun s : ℝ => s ^ 2 / 2) := by fun_prop
   have hb : Continuous (fun s : ℝ => 1 / 2 - (1 - s) ^ 2 / 2) := by fun_prop
-  have hgap : t ^ 2 / 2 < 1 / 2 - (1 - t) ^ 2 / 2 := by nlinarith
-  have htop : (1 / 2 : ℝ) - (1 - t) ^ 2 / 2 < 1 / 2 := by
-    nlinarith [sq_pos_of_pos (sub_pos.mpr ht₁)]
-  exact tendsto_scanFromSums (by positivity) hgap htop
+  exact tendsto_scanFromSums (by positivity) hgap.1 hgap.2
     ha.continuousAt.continuousWithinAt hb.continuousAt.continuousWithinAt tendsto_const_nhds
     ((hc false).fst.continuousAt.continuousWithinAt)
     ((hc true).snd.continuousAt.continuousWithinAt) tendsto_const_nhds
@@ -1386,39 +1343,20 @@ private lemma tendsto_pathScan {ns ms : ℕ → ℕ} {F : ℕ → PairedPath} {f
     (hle : ∀ᶠ j in atTop, ms j ≤ ns j) (hF : Tendsto F atTop (𝓝 f)) :
     Tendsto (fun j => pathScan (ns j) (ms j) (F j)) atTop (𝓝 (limitPathScan f t)) := by
   have htu : (unit t).1 = t := unit_val ⟨ht₀.le, ht₁.le⟩
-  have hsize : Tendsto (fun j => (ns j : ℝ) / ns j) atTop (𝓝 1) := by
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hn.eventually (eventually_gt_atTop (0 : ℕ))] with j hj
-    exact (div_self (Nat.cast_ne_zero.mpr hj.ne')).symm
-  have hN : Tendsto (fun j => (triangleCard (ns j) : ℝ) / (ns j : ℝ)^2)
-      atTop (𝓝 (1/2)) := by simpa only [one_pow] using tendsto_triangleCard_div hn hsize
-  have hnsub : Tendsto (fun j => ((ns j - ms j : ℕ) : ℝ) / ns j) atTop (𝓝 (1 - t)) := by
-    refine (hsize.sub hm).congr' ?_
-    filter_upwards [hle] with j hj
-    simp [Nat.cast_sub hj, sub_div]
-  have hb : Tendsto (fun j => (rankCount true (ns j) (ms j) : ℝ) / (ns j : ℝ)^2)
-      atTop (𝓝 (1 / 2 - (1 - t) ^ 2 / 2)) := by
-    refine (hN.sub (tendsto_triangleCard_div hn hnsub)).congr fun j => ?_
-    change (triangleCard (ns j) : ℝ) / (ns j : ℝ)^2 -
-      (triangleCard (ns j - ms j) : ℝ) / (ns j : ℝ)^2 =
-        ((triangleCard (ns j) - triangleCard (ns j - ms j) : ℕ) : ℝ) / (ns j : ℝ)^2
-    rw [Nat.cast_sub (triangleCard_mono (Nat.sub_le _ _)), sub_div]
   have htm r := tendsto_rankTime r (unit t) hn (by rw [htu]; exact hm) hle
   have htotal : Tendsto (fun j => rankTime false (ns j) (ns j)) atTop (𝓝 (unit 1)) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [hn.eventually (eventually_gt_atTop (0 : ℕ))] with j hj
     simp [rankTime, rankCount, div_self
       (Nat.cast_ne_zero.mpr (hj.trans_le (le_triangleCard _)).ne' : (triangleCard (ns j) : ℝ) ≠ 0)]
-  have hprod := mul_pos ht₀ (sub_pos.mpr ht₁)
-  have hgap : t ^ 2 / 2 < 1 / 2 - (1 - t) ^ 2 / 2 := by nlinarith
-  have htop : (1 / 2 : ℝ) - (1 - t) ^ 2 / 2 < 1 / 2 := by
-    nlinarith [sq_pos_of_pos (sub_pos.mpr ht₁)]
+  have hgap := limit_areas_lt ht₀ ht₁
   have hev r : Tendsto (fun j => F j (rankTime r (ns j) (ms j))) atTop
       (𝓝 (f (clock r (unit t)))) := continuous_eval.continuousAt.tendsto.comp
         (hF.prodMk_nhds (htm r))
   have hz : Tendsto (fun j => F j (rankTime false (ns j) (ns j))) atTop
       (𝓝 (f (unit 1))) := continuous_eval.continuousAt.tendsto.comp (hF.prodMk_nhds htotal)
-  exact tendsto_scanFromSums (by positivity) hgap htop (tendsto_triangleCard_div hn hm) hb hN
+  exact tendsto_scanFromSums (by positivity) hgap.1 hgap.2 (tendsto_rankCount_div false hn hm hle)
+    (tendsto_rankCount_div true hn hm hle) (tendsto_triangleCard_div_self hn)
     (continuous_fst.continuousAt.tendsto.comp (hev false))
     (continuous_snd.continuousAt.tendsto.comp (hev true))
     (continuous_fst.continuousAt.tendsto.comp hz)
@@ -1486,10 +1424,7 @@ private lemma pathScan_eq {Ω : Type*} (X : ℕ × ℕ → Ω → ℝ) (μ σ : 
     pathScan n m (pairedWalk (fun p ω => (X p ω - μ) / σ) n ω) =
       scanStatistic (fun p => X p ω) n m (σ^2) := by
   have hn : 0 < n := hm.trans_le hmn
-  have hd : orientedCut false n n = upperTriangle n := by
-    ext p
-    simp only [orientedCut, Bool.false_eq_true, ite_false, mem_cutCells, mem_triangle]
-    omega
+  have hd : orientedCut false n n = upperTriangle n := cutCells_eq_upperTriangle le_rfl
   let Y p ω := (X p ω - μ) / σ
   have hsum (S : Finset (ℕ × ℕ)) :
       (∑ p ∈ S, Y p ω) / n =
