@@ -365,65 +365,16 @@ private theorem sixVertex_leafCopies {x z : ℚ} (hx : 0 < x) (hz : 0 < z) :
   have hs : 0 < s := by dsimp [s]; positivity
   have hd : 0 < d := by dsimp [d]; positivity
   have hq : 0 < q := mul_pos hx hz
-  have hx1 : 0 < x + 1 := by positivity
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply normalizedCopy (m := 1 / x) (t := 0) (by positivity) rfl
-    · change (1 / x) * x + 0 = 1
-      field_simp [hx.ne']
-      ring
-    · change (1 / x) * (x + 1) + 0 = (x + 1) / x
-      ring
-    · change (1 / x) * s + 0 = s / x
-      ring
-  · apply normalizedCopy (m := s / q) (t := -(x + 1) * s / q) (div_pos hs hq) rfl
-    · change s / q * x + -(x + 1) * s / q = -s / q
-      ring
-    · change s / q * (x + 1) + -(x + 1) * s / q = 0
-      ring
-    · change s / q * s + -(x + 1) * s / q = s / x
-      dsimp [s, q]
-      field_simp [hx.ne', hz.ne']
-      ring
-  · apply normalizedCopy (m := (z + 1) / q) (t := -s / q) (by positivity) rfl
-    · change (z + 1) / q * x + -s / q = (q - (z + 1)) / q
-      dsimp [s, q]
-      ring
-    · change (z + 1) / q * (x + 1) + -s / q = 1
-      dsimp [s, q]
-      field_simp [hx.ne', hz.ne']
-      ring
-    · change (z + 1) / q * s + -s / q = s / x
-      dsimp [s, q]
-      field_simp [hx.ne', hz.ne']
-      ring
-  · apply normalizedCopy (m := 1 / (x + 1)) (t := 0) (by positivity) rfl
-    · change (1 / (x + 1)) * x + 0 = x / (x + 1)
-      ring
-    · change (1 / (x + 1)) * (x + 1) + 0 = 1
-      field_simp [hx1.ne']
-      ring
-    · change (1 / (x + 1)) * s + 0 = s / (x + 1)
-      ring
-  · apply normalizedCopy (m := s / d) (t := -x * s / d) (div_pos hs hd) rfl
-    · change s / d * x + -x * s / d = 0
-      ring
-    · change s / d * (x + 1) + -x * s / d = s / d
-      ring
-    · change s / d * s + -x * s / d = s / (x + 1)
-      dsimp [s, d]
-      field_simp [hx1.ne', (show 0 < z + 1 by positivity).ne']
-      ring
-  · apply normalizedCopy (m := z / d) (t := s / d) (div_pos hz hd) rfl
-    · change z / d * x + s / d = 1
-      dsimp [s, d]
-      field_simp [hx1.ne', (show 0 < z + 1 by positivity).ne']
-      ring
-    · change z / d * (x + 1) + s / d = (d + z) / d
-      dsimp [s, d]
-      ring
-    · change z / d * s + s / d = s / (x + 1)
-      dsimp [d]
-      field_simp [hx1.ne', (show 0 < z + 1 by positivity).ne']
+  refine ⟨normalizedCopy (m := 1 / x) (t := 0) (by positivity) rfl ?_ ?_ ?_,
+    normalizedCopy (m := s / q) (t := -(x + 1) * s / q) (div_pos hs hq) rfl ?_ ?_ ?_,
+    normalizedCopy (m := (z + 1) / q) (t := -s / q) (by positivity) rfl ?_ ?_ ?_,
+    normalizedCopy (m := 1 / (x + 1)) (t := 0) (by positivity) rfl ?_ ?_ ?_,
+    normalizedCopy (m := s / d) (t := -x * s / d) (div_pos hs hd) rfl ?_ ?_ ?_,
+    normalizedCopy (m := z / d) (t := s / d) (div_pos hz hd) rfl ?_ ?_ ?_⟩
+  all_goals
+    simp [sixVertex, s, d, q]
+    field_simp
+  all_goals ring
 
 end MetaMathlibExt.FastVanDerWaerdenGame.FiveMoveStrategy
 
@@ -583,46 +534,15 @@ private theorem sixVertex_winsAffine (S : Finset ℕ) {x z k t : ℚ}
     (hx : 0 < x) (hz : 0 < z) (hk : k ≠ 0) (hinj : Function.Injective (sixVertex x z))
     (hS : S.image (fun s : ℕ ↦ (s : ℚ)) = (normalizedPattern x z).image
       (fun y ↦ k * y + t)) : MakerWinsWithin S 5 ∅ ∅ := by
-  let f := sixVertex x z
-  apply figureSix.winsAffine S f hinj (normalizedPattern x z) k t hk hS
+  apply figureSix.winsAffine S _ hinj (normalizedPattern x z) k t hk hS
   obtain ⟨c₁, c₂, c₃, c₄, c₅, c₆⟩ := sixVertex_leafCopies hx hz
   intro i hi
   fin_cases i <;> simp [figureSix] at hi
-  · refine ⟨_, ?_, c₁⟩
+  map_tacs [refine ⟨_, ?_, c₁⟩; refine ⟨_, ?_, c₂⟩; refine ⟨_, ?_, c₃⟩;
+    refine ⟨_, ?_, c₄⟩; refine ⟨_, ?_, c₅⟩; refine ⟨_, ?_, c₆⟩]
+  all_goals
     intro y hy
-    change y ∈ ([f 0, f 1, f 2, f 3] : List ℚ).toFinset
-    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    tauto
-  · refine ⟨_, ?_, c₂⟩
-    intro y hy
-    change y ∈ ([f 0, f 1, f 2, f 4, f 5] : List ℚ).toFinset
-    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    tauto
-  · refine ⟨_, ?_, c₃⟩
-    intro y hy
-    change y ∈ ([f 0, f 1, f 2, f 4, f 6] : List ℚ).toFinset
-    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    tauto
-  · refine ⟨_, ?_, c₄⟩
-    intro y hy
-    change y ∈ ([f 0, f 1, f 7, f 8] : List ℚ).toFinset
-    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    tauto
-  · refine ⟨_, ?_, c₅⟩
-    intro y hy
-    change y ∈ ([f 0, f 1, f 7, f 9, f 10] : List ℚ).toFinset
-    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    tauto
-  · refine ⟨_, ?_, c₆⟩
-    intro y hy
-    change y ∈ ([f 0, f 1, f 7, f 9, f 11] : List ℚ).toFinset
-    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
+    simp [figureSix] at hy ⊢
     tauto
 
 private theorem reflect_normalized (x z : ℚ) : normalizedPattern x z =
