@@ -24,12 +24,9 @@ None.
 
 None.
 
-## Expansion
-
-A settling source (refereed work, a published textbook, or instructor-authored dated course notes) stating, at an exact locator, the electrophoretic mobility of a species as its steady drift velocity per unit applied field, $\mathbf v=\mu\mathbf E$.
-
 ## Sources
 
+- D. Harvey, *Analytical Chemistry 2.1*, Chemistry LibreTexts, Section 12.7 "Electrophoresis" (page modified 2025-07-28), <https://chem.libretexts.org/Courses/BethuneCookman_University/B-CU%3A_CH-345_Quantitative_Analysis/Book%3A_Analytical_Chemistry_2.1_(Harvey)/12%3A_Chromatographic_and_Electrophoretic_Methods/12.07%3A_Electrophoresis>: subsection "Electrophoretic Mobility", Eq. (12.1) (a solute's electrophoretic velocity as the product of its electrophoretic mobility and the applied field) and text after Eq. (12.2) (the drift reverses between cations and anions and vanishes for an uncharged solute), and subsection "Total Mobility" (the motion of the buffer counted separately from the electrophoretic velocity). The section defines the mobility itself by Eq. (12.2), a formula in charge, radius and viscosity; this page takes Eq. (12.1) as the definition.
 - MIT Student (and M. Z. Bazant), 10.626 Electrochemical Energy Systems, Lecture 22 "Transport in Bulk Electrolytes", lecture notes (2011), MIT OpenCourseWare, Spring 2014, <https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec22.pdf>: Section 1, text after Eq. (4) (the electric field as minus the gradient of the potential), and Section 5, text after Eq. (29) (the field mobility as the drift velocity per electric field).
 - MIT Student (and M. Z. Bazant), 10.626 Electrochemical Energy Systems, Lecture 29 "Electrokinetics", lecture notes (2011), MIT OpenCourseWare, Spring 2014, <https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/15764954cae77f507994e0b948dce6d9_MIT10_626S14_S11lec29.pdf>: Section 3.4 "Electrophoresis" (charged particles suspended in an electrolyte move relative to the fluid at a velocity proportional to the applied field).
 - N. C. Stellwagen, "Electrophoresis of DNA in agarose gels, polyacrylamide gels and in free solution", *Electrophoresis* 30 (Suppl 1) (2009) S188–S195, <https://doi.org/10.1002/elps.200900052>; author manuscript at <https://pmc.ncbi.nlm.nih.gov/articles/PMC2757927/>, Abstract and Section 5.1 (mobilities quoted in cm²/Vs).
