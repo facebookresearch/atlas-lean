@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Probability.Quantile
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic.Ring
 
 /-!
 # Expected shortfall of finite losses
@@ -116,125 +115,59 @@ theorem cdf_lossLaw_eq {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
   intro ω _
   exact ENNReal.toReal_ofReal (hp ω)
 
-/-- The mass strictly below the quantile is at most `α`. -/
+/-- For a loss on a finite space with nonnegative weights summing to one and `0 < α < 1`,
+the mass strictly below the lower `α`-quantile is at most `α`. -/
 private theorem quantile_mass_lt {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (X : Ω → ℝ) :
     ∑ ω ∈ Finset.univ.filter (fun ω => X ω < cdfQuantile (lossLaw p X) α), p ω ≤ α := by
-  have hα : α ∈ Ioo (0 : ℝ) 1 := ⟨hα0, hα1⟩
-  set q : ℝ := cdfQuantile (lossLaw p X) α with hq
-  have hlt : ∀ x : ℝ, x < q → cdf (lossLaw p X) x < α := by
-    intro x hx
-    by_contra hcon
-    push Not at hcon
-    have hle := (ProbabilityTheory.cdfQuantile_le_iff (lossLaw p X) hα).mpr hcon
-    linarith
-  by_cases hS : (Finset.univ.filter (fun ω : Ω => X ω < q)).Nonempty
-  · obtain ⟨ωstar, hmem, hmax⟩ := Finset.exists_max_image _ X hS
-    have hstar : X ωstar < q := (Finset.mem_filter.mp hmem).2
-    have hfilter : Finset.univ.filter (fun ω => X ω ≤ X ωstar) =
-        Finset.univ.filter (fun ω => X ω < q) := by
-      apply Finset.filter_congr
-      intro ω _
-      constructor
-      · intro hle
-        exact lt_of_le_of_lt hle hstar
-      · intro hlt'
-        have hω : ω ∈ Finset.univ.filter (fun ω => X ω < q) :=
-          Finset.mem_filter.mpr ⟨Finset.mem_univ ω, hlt'⟩
-        exact hmax ω hω
-    have h1 := hlt (X ωstar) hstar
-    rw [cdf_lossLaw_eq hp hp1] at h1
-    rw [hfilter] at h1
-    exact le_of_lt h1
-  · rw [Finset.not_nonempty_iff_eq_empty.mp hS, Finset.sum_empty]
-    exact le_of_lt hα0
+  rcases (Finset.univ.filter fun ω => X ω < cdfQuantile (lossLaw p X) α).eq_empty_or_nonempty
+    with hS | hS
+  · rw [hS, Finset.sum_empty]
+    exact hα0.le
+  · obtain ⟨v, hv, hmax⟩ := Finset.exists_max_image _ X hS
+    refine (Finset.sum_le_sum_of_subset_of_nonneg (t := Finset.univ.filter fun ω => X ω ≤ X v)
+      (fun ω hω => by simpa using hmax ω hω) fun ω _ _ => hp ω).trans ?_
+    rw [← cdf_lossLaw_eq hp hp1]
+    apply le_of_lt
+    rw [← not_le, ← cdfQuantile_le_iff _ ⟨hα0, hα1⟩]
+    exact (Finset.mem_filter.mp hv).2.not_ge
 
-/-- Pointwise upper slope bound for the positive part. -/
-private theorem posPart_sub_le {q c x pw : ℝ} (hpw : 0 ≤ pw) (_hqc : q < c) :
-    pw * max (x - q) 0 - pw * max (x - c) 0 ≤ (if q < x then (c - q) * pw else 0) := by
-  by_cases hx : q < x
-  · simp only [hx, ite_true]
-    have h1 : max (x - q) 0 = x - q := max_eq_left (by linarith)
-    have h2 : x - c ≤ max (x - c) 0 := le_max_left _ _
-    have h3 : pw * (x - c) ≤ pw * max (x - c) 0 :=
-      mul_le_mul_of_nonneg_left h2 hpw
-    rw [h1]
-    linarith
-  · simp only [hx, ite_false]
-    have hx' : x ≤ q := le_of_not_gt hx
-    have h1 : max (x - q) 0 = 0 := max_eq_right (by linarith)
-    have h2 : 0 ≤ max (x - c) 0 := le_max_right _ _
-    have h3 : 0 ≤ pw * max (x - c) 0 := mul_nonneg hpw h2
-    rw [h1, mul_zero, zero_sub]
-    linarith
-
-/-- Pointwise lower slope bound for the positive part. -/
-private theorem posPart_sub_ge {c q x pw : ℝ} (hpw : 0 ≤ pw) (hcq : c < q) :
-    (if q ≤ x then (q - c) * pw else 0) ≤
-      pw * max (x - c) 0 - pw * max (x - q) 0 := by
-  by_cases hx : q ≤ x
-  · simp only [hx, ite_true]
-    have h1 : max (x - c) 0 = x - c := max_eq_left (by linarith)
-    have h2 : max (x - q) 0 = x - q := max_eq_left (by linarith)
-    rw [h1, h2]
-    have heq : pw * (x - c) - pw * (x - q) = (q - c) * pw := by ring
-    rw [heq]
-  · simp only [hx, ite_false]
-    have hx' : x < q := lt_of_not_ge hx
-    have h1 : max (x - q) 0 = 0 := max_eq_right (by linarith)
-    have h2 : 0 ≤ max (x - c) 0 := le_max_right _ _
-    have h3 : 0 ≤ pw * max (x - c) 0 := mul_nonneg hpw h2
-    rw [h1, mul_zero, sub_zero]
-    exact h3
-
-/-- The Rockafellar-Uryasev objective at any `c` exceeds its value at the quantile. -/
+/-- For a loss on a finite space with nonnegative weights summing to one and `0 < α < 1`,
+the Rockafellar-Uryasev objective at the lower `α`-quantile is no greater than at any real `c`. -/
 private theorem obj_ge_quantile {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (X : Ω → ℝ) (c : ℝ) :
     cdfQuantile (lossLaw p X) α +
         (∑ ω, p ω * max (X ω - cdfQuantile (lossLaw p X) α) 0) / (1 - α) ≤
       c + (∑ ω, p ω * max (X ω - c) 0) / (1 - α) := by
-  set q : ℝ := cdfQuantile (lossLaw p X) α with hq
-  have hd : (0 : ℝ) < 1 - α := by linarith
+  set q := cdfQuantile (lossLaw p X) α
+  -- The same bound works whether or not we count losses equal to q as below the cutoff.
+  have slope (below : Ω → Prop) [dec : DecidablePred below]
+      (hlt : ∀ ω, X ω < q → below ω) (hle : ∀ ω, below ω → X ω ≤ q) :
+      (q - c) * (1 - ∑ ω ∈ Finset.univ.filter below, p ω) ≤
+        ∑ ω, p ω * max (X ω - c) 0 - ∑ ω, p ω * max (X ω - q) 0 := by
+    rw [← hp1, Finset.sum_filter, ← Finset.sum_sub_distrib, Finset.mul_sum,
+      ← Finset.sum_sub_distrib]
+    refine Finset.sum_le_sum fun ω _ => ?_
+    split_ifs with h
+    · rw [max_eq_right (sub_nonpos.mpr (hle ω h)), sub_self, mul_zero, mul_zero, sub_zero]
+      exact mul_nonneg (hp ω) (le_max_right _ _)
+    · have hqX := le_of_not_gt (mt (hlt ω) h)
+      rw [max_eq_left (sub_nonneg.mpr hqX), sub_zero]
+      linarith [mul_le_mul_of_nonneg_left (le_max_left (X ω - c) 0) (hp ω)]
   have key : (q - c) * (1 - α) ≤
-      (∑ ω, p ω * max (X ω - c) 0) - (∑ ω, p ω * max (X ω - q) 0) := by
-    rcases lt_trichotomy c q with hcq | hcq | hcq
-    · have hper : ∀ ω ∈ Finset.univ,
-          (if q ≤ X ω then (q - c) * p ω else 0) ≤
-            p ω * max (X ω - c) 0 - p ω * max (X ω - q) 0 :=
-        fun ω _ => posPart_sub_ge (hp ω) hcq
-      have hsum := Finset.sum_le_sum hper
-      rw [← Finset.sum_filter, ← Finset.mul_sum, Finset.sum_sub_distrib] at hsum
-      have hle : (1 : ℝ) - α ≤
-          ∑ ω ∈ Finset.univ.filter (fun ω => q ≤ X ω), p ω := by
-        have hpartition := (Finset.sum_filter_not_add_sum_filter _ (fun ω => X ω < q) p).trans hp1
-        simp only [not_lt] at hpartition
-        have h2 := quantile_mass_lt hp hp1 hα0 hα1 X
-        rw [← hq] at h2
-        linarith
-      have hmass := mul_le_mul_of_nonneg_left hle (show (0 : ℝ) ≤ q - c by linarith)
-      linarith
-    · rw [hcq]
-      simp
-    · have hper : ∀ ω ∈ Finset.univ,
-          p ω * max (X ω - q) 0 - p ω * max (X ω - c) 0 ≤
-            (if q < X ω then (c - q) * p ω else 0) :=
-        fun ω _ => posPart_sub_le (hp ω) hcq
-      have hsum := Finset.sum_le_sum hper
-      rw [Finset.sum_sub_distrib, ← Finset.sum_filter, ← Finset.mul_sum] at hsum
-      have hle : ∑ ω ∈ Finset.univ.filter (fun ω => q < X ω), p ω ≤ 1 - α := by
-        have hpartition := (Finset.sum_filter_not_add_sum_filter _ (fun ω => X ω ≤ q) p).trans hp1
-        simp only [not_le] at hpartition
-        have h1 := cdfQuantile_mem (lossLaw p X) ⟨hα0, hα1⟩
-        rw [cdf_lossLaw_eq hp hp1, ← hq] at h1
-        linarith
-      have hmass := mul_le_mul_of_nonneg_left hle (show (0 : ℝ) ≤ c - q by linarith)
-      linarith
-  have h2 : q - c ≤
-      ((∑ ω, p ω * max (X ω - c) 0) - (∑ ω, p ω * max (X ω - q) 0)) / (1 - α) :=
-    (le_div_iff₀ hd).mpr key
-  rw [sub_div] at h2
+      ∑ ω, p ω * max (X ω - c) 0 - ∑ ω, p ω * max (X ω - q) 0 := by
+    rcases le_total c q with hcq | hqc
+    · refine le_trans ?_ (slope (fun ω => X ω < q) (fun _ h => h) (fun _ h => h.le))
+      exact mul_le_mul_of_nonneg_left (sub_le_sub_left (quantile_mass_lt hp hp1 hα0 hα1 X) 1)
+        (sub_nonneg.mpr hcq)
+    · refine le_trans ?_ (slope (fun ω => X ω ≤ q) (fun _ h => h.le) (fun _ h => h))
+      rw [← cdf_lossLaw_eq hp hp1]
+      exact mul_le_mul_of_nonpos_left (sub_le_sub_left (cdfQuantile_mem _ ⟨hα0, hα1⟩) 1)
+        (sub_nonpos.mpr hqc)
+  have hdiv := (le_div_iff₀ (sub_pos.mpr hα1)).mpr key
+  rw [sub_div] at hdiv
   linarith
 
 /-- For nonnegative weights `p` summing to one and `0 < α < 1`, the Rockafellar-Uryasev
@@ -250,216 +183,58 @@ theorem expectedShortfall_eq_valueAtRisk_add {Ω : Type*} [Fintype Ω] {p : Ω �
     (fun c => obj_ge_quantile hp hp1 hα0 hα1 X c)
     (fun _ ha' => ⟨cdfQuantile (lossLaw p X) α, ha'⟩)
 
-/-- On a finite outcome type, for nonnegative weights `p` summing to one, the cdf of the loss
-law is `1` at any `x` bounding every loss `X ω` from above. -/
-private theorem cdf_lossLaw_eq_one_of_le {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
-    (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) {x : ℝ} (hx : ∀ ω, X ω ≤ x) :
-    cdf (lossLaw p X) x = 1 := by
-  rw [cdf_lossLaw_eq hp hp1 X, Finset.filter_true_of_mem (fun ω _ => hx ω), hp1]
-
-/-- Upper bound for the quantile from a uniform upper bound on losses. -/
-private theorem quantile_le_of_cdf_eq_one {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
-    (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) {u x : ℝ}
-    (hu : u ∈ Ioo (0 : ℝ) 1) (hx : ∀ ω, X ω ≤ x) :
-    cdfQuantile (lossLaw p X) u ≤ x := by
-  apply (ProbabilityTheory.cdfQuantile_le_iff _ hu).mpr
-  rw [cdf_lossLaw_eq_one_of_le hp hp1 X hx]
-  exact hu.2.le
-
-/-- Lower bound for the quantile from uniform bounds on losses. -/
-private theorem le_quantile_of_cdf_eq_zero {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
-    (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) {u x y : ℝ}
-    (hu : u ∈ Ioo (0 : ℝ) 1) (hx : ∀ ω, X ω ≤ x) (hy : ∀ ω, y ≤ X ω) :
-    y ≤ cdfQuantile (lossLaw p X) u := by
-  unfold ProbabilityTheory.cdfQuantile
-  simp only [hu, ite_true]
-  refine le_csInf ⟨x, ?_⟩ (fun z hz => ?_)
-  · change u ≤ cdf (lossLaw p X) x
-    rw [cdf_lossLaw_eq_one_of_le hp hp1 X hx]
-    exact hu.2.le
-  · have hz : u ≤ cdf (lossLaw p X) z := hz
-    by_contra hcon
-    push Not at hcon
-    have hempty : Finset.univ.filter (fun ω => X ω ≤ z) = ∅ :=
-      Finset.filter_false_of_mem (fun ω _ hle => by linarith [hy ω])
-    rw [cdf_lossLaw_eq hp hp1 X, hempty, Finset.sum_empty] at hz
-    linarith [hu.1]
-
 /-- The quantile-integral and Rockafellar-Uryasev definitions of expected shortfall agree on
 finite loss distributions (nonnegative weights `p` summing to one) at levels `0 < α < 1`. -/
 theorem quantileExpectedShortfall_eq_expectedShortfall {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (X : Ω → ℝ) :
     quantileExpectedShortfall p α X = expectedShortfall p α X := by
-  have hES := expectedShortfall_eq_valueAtRisk_add hp hp1 hα0 hα1 X
-  have hprob0 : IsProbabilityMeasure (lossLaw p X) := isProbabilityMeasure_lossLaw hp hp1 X
-  have hd : (0 : ℝ) < 1 - α := by linarith
-  have hd' : (1 : ℝ) - α ≠ 0 := ne_of_gt hd
-  have hα : α ∈ Ioo (0 : ℝ) 1 := ⟨hα0, hα1⟩
-  have hα1' : α ≤ 1 := le_of_lt hα1
-  unfold quantileExpectedShortfall
-  set μ : Measure ℝ := lossLaw p X with hμ
-  set t : ℝ := cdfQuantile μ α with ht
-  have hΩ : Nonempty Ω := by
-    by_contra hcon
-    rw [not_nonempty_iff] at hcon
-    have huniv : (Finset.univ : Finset Ω) = ∅ := Finset.univ_eq_empty
-    rw [huniv, Finset.sum_empty] at hp1
-    norm_num at hp1
-  obtain ⟨ωmax, -, hmax⟩ := Finset.exists_max_image Finset.univ X
-    (Finset.univ_nonempty_iff.mpr hΩ)
-  obtain ⟨ωmin, -, hmin'⟩ := Finset.exists_max_image Finset.univ (fun ω => -X ω)
-    (Finset.univ_nonempty_iff.mpr hΩ)
-  have hmin : ∀ ω' ∈ (Finset.univ : Finset Ω), X ωmin ≤ X ω' := by
-    intro ω' hω'
-    have h := hmin' ω' hω'
-    linarith
-  have hqb : ∀ u ∈ Ioo (0 : ℝ) 1, ‖cdfQuantile μ u‖ ≤ |X ωmin| + |X ωmax| := by
-    intro u hu
-    have h1 := quantile_le_of_cdf_eq_one hp hp1 X hu
-      (fun ω => hmax ω (Finset.mem_univ ω))
-    have h2 := le_quantile_of_cdf_eq_zero hp hp1 X hu
-      (fun ω => hmax ω (Finset.mem_univ ω)) (fun ω => hmin ω (Finset.mem_univ ω))
-    rw [← hμ] at h1 h2
-    rw [Real.norm_eq_abs, abs_le]
-    constructor <;> linarith [h1, h2, abs_nonneg (X ωmin), abs_nonneg (X ωmax),
-      le_abs_self (X ωmin), le_abs_self (X ωmax),
-      neg_abs_le (X ωmin), neg_abs_le (X ωmax)]
-  have hq_all : ∀ u : ℝ, ‖cdfQuantile μ u‖ ≤ |X ωmin| + |X ωmax| := by
-    intro u
-    by_cases hu : u ∈ Ioo (0 : ℝ) 1
-    · exact hqb u hu
-    · have hq0 : cdfQuantile μ u = 0 := by
-        unfold ProbabilityTheory.cdfQuantile
-        simp only [hu, ite_false]
-      rw [hq0, norm_zero]
-      positivity
-  have hf_all : ∀ u : ℝ, ‖max (cdfQuantile μ u - t) 0‖ ≤
-      (|X ωmin| + |X ωmax|) + |t| := by
-    intro u
-    have hq := hq_all u
-    rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
-    have hq' : |cdfQuantile μ u| ≤ |X ωmin| + |X ωmax| := by
-      rwa [Real.norm_eq_abs] at hq
-    calc max (cdfQuantile μ u - t) 0 ≤ |cdfQuantile μ u - t| :=
-            max_le (le_abs_self _) (abs_nonneg _)
-      _ ≤ |cdfQuantile μ u| + |t| := abs_sub _ _
-      _ ≤ (|X ωmin| + |X ωmax|) + |t| := by linarith
-  have hq_meas : Measurable (cdfQuantile μ) :=
-    ProbabilityTheory.measurable_cdfQuantile μ
-  have hq_ae : AEStronglyMeasurable (cdfQuantile μ) (volume.restrict (Ioc α 1)) :=
-    hq_meas.aestronglyMeasurable
-  have hf_ae : AEStronglyMeasurable (fun u : ℝ => max (cdfQuantile μ u - t) 0)
-      (volume.restrict (Ioo (0 : ℝ) 1)) :=
-    ((hq_meas.sub_const t).max measurable_const).aestronglyMeasurable
-  have hvol_Ioc : volume (Ioc α 1 : Set ℝ) < ⊤ := by
-    rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top
-  have hvol_Ioo01 : volume (Ioo (0 : ℝ) 1 : Set ℝ) < ⊤ := by
-    rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top
-  have hq_intOn : IntegrableOn (cdfQuantile μ) (Ioc α 1) volume :=
-    IntegrableOn.of_bound hvol_Ioc hq_ae (|X ωmin| + |X ωmax|)
-      (Filter.Eventually.of_forall hq_all)
-  have hf_intOn : IntegrableOn (fun u : ℝ => max (cdfQuantile μ u - t) 0)
-      (Ioo (0 : ℝ) 1) volume :=
-    IntegrableOn.of_bound hvol_Ioo01 hf_ae ((|X ωmin| + |X ωmax|) + |t|)
-      (Filter.Eventually.of_forall hf_all)
-  have hq_int : IntervalIntegrable (cdfQuantile μ) volume α 1 :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hα1').mpr hq_intOn
-  have ht_int : IntervalIntegrable (fun _ : ℝ => t) volume α 1 :=
-    intervalIntegrable_const
-  have hsub_int : IntervalIntegrable (fun u : ℝ => cdfQuantile μ u - t) volume α 1 :=
-    hq_int.sub ht_int
-  have hsplit : (∫ u in α..1, cdfQuantile μ u) =
-      (∫ u in α..1, t) + ∫ u in α..1, (cdfQuantile μ u - t) := by
-    have hrewrite : (fun u : ℝ => cdfQuantile μ u) =
-        (fun u : ℝ => t + (cdfQuantile μ u - t)) := funext fun u => by ring
-    rw [hrewrite]
-    exact intervalIntegral.integral_add ht_int hsub_int
-  have hconst : (∫ u in α..1, t) = t * (1 - α) := by
-    rw [intervalIntegral.integral_const, smul_eq_mul]; ring
-  have hsub_eq : (∫ u in α..1, (cdfQuantile μ u - t)) =
+  rw [expectedShortfall_eq_valueAtRisk_add hp hp1 hα0 hα1, quantileExpectedShortfall]
+  set μ := lossLaw p X with hμ
+  set t := cdfQuantile μ α
+  have : IsProbabilityMeasure μ := isProbabilityMeasure_lossLaw hp hp1 X
+  -- Inverse transform sampling gives both integrability and the integral of the excess loss.
+  have hmap := map_cdfQuantile_restrict_Icc μ
+  have hqm : AEMeasurable (cdfQuantile μ) (volume.restrict (Icc (0 : ℝ) 1)) :=
+    (measurable_cdfQuantile μ).aemeasurable
+  have hm : AEStronglyMeasurable (fun x : ℝ => max (x - t) 0)
+      (Measure.map (cdfQuantile μ) (volume.restrict (Icc (0 : ℝ) 1))) :=
+    ((measurable_id.sub_const t).max measurable_const).aestronglyMeasurable
+  have hdirac (ω : Ω) : Integrable (fun x : ℝ => max (x - t) 0)
+      (ENNReal.ofReal (p ω) • Measure.dirac (X ω)) :=
+    (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
+  have hint : IntervalIntegrable (fun u => max (cdfQuantile μ u - t) 0) volume 0 1 := by
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le zero_le_one]
+    apply (integrable_map_measure hm hqm).mp
+    rw [hmap, hμ, lossLaw]
+    exact integrable_finsetSum_measure.mpr fun ω _ => hdirac ω
+  have hsum : ∫ u in (0 : ℝ)..1, max (cdfQuantile μ u - t) 0 =
       ∑ ω, p ω * max (X ω - t) 0 := by
-    rw [intervalIntegral.integral_of_le hα1']
-    have hae1 : (Ioc α 1 : Set ℝ) =ᵐ[volume] Ioo α 1 :=
-      (Ioo_ae_eq_Ioc' Real.volume_singleton).symm
-    rw [setIntegral_congr_set hae1]
-    have hqf : EqOn (fun u : ℝ => cdfQuantile μ u - t)
-        (fun u : ℝ => max (cdfQuantile μ u - t) 0) (Ioo α 1) := by
-      intro u hu
-      change cdfQuantile μ u - t = max (cdfQuantile μ u - t) 0
-      have hu0 : u ∈ Ioo (0 : ℝ) 1 := ⟨lt_of_lt_of_le hα0 hu.1.le, hu.2⟩
-      have hmono := ProbabilityTheory.cdfQuantile_monoOn μ hα hu0 hu.1.le
-      rw [← ht] at hmono
-      have hle : (0 : ℝ) ≤ cdfQuantile μ u - t := by linarith
-      exact (max_eq_left hle).symm
-    rw [setIntegral_congr_fun measurableSet_Ioo hqf]
-    have hinter : (Ioo (0 : ℝ) 1) ∩ Ioo α 1 = Ioo α 1 := by
-      ext u
-      simp only [mem_inter_iff, mem_Ioo]
-      constructor
-      · rintro ⟨⟨-, -⟩, h3, h4⟩; exact ⟨h3, h4⟩
-      · rintro ⟨h3, h4⟩; exact ⟨⟨lt_trans hα0 h3, h4⟩, h3, h4⟩
-    have hsdiff : (Ioo (0 : ℝ) 1) \ Ioo α 1 = Ioc 0 α := by
-      ext u
-      simp only [mem_sdiff, mem_Ioo, mem_Ioc]
-      constructor
-      · rintro ⟨⟨h1, h2⟩, h3⟩
-        exact ⟨h1, le_of_not_gt (fun h => h3 ⟨h, h2⟩)⟩
-      · rintro ⟨h1, h2⟩
-        refine ⟨⟨h1, lt_of_le_of_lt h2 hα1⟩, ?_⟩
-        rintro ⟨h3, -⟩
-        linarith
-    have htIoo : MeasurableSet (Ioo α 1 : Set ℝ) := measurableSet_Ioo
-    have hsplit2 := integral_inter_add_sdiff htIoo hf_intOn
-    rw [hinter, hsdiff] at hsplit2
-    have hzero : (∫ u in Ioc (0 : ℝ) α, max (cdfQuantile μ u - t) 0) = 0 := by
-      have hqf0 : EqOn (fun u : ℝ => max (cdfQuantile μ u - t) 0)
-          (fun _ : ℝ => (0 : ℝ)) (Ioc 0 α) := by
-        intro u hu
-        change max (cdfQuantile μ u - t) 0 = 0
-        have hu0 : u ∈ Ioo (0 : ℝ) 1 := ⟨hu.1, lt_of_le_of_lt hu.2 hα1⟩
-        have hmono := ProbabilityTheory.cdfQuantile_monoOn μ hu0 hα hu.2
-        rw [← ht] at hmono
-        apply max_eq_right
-        linarith
-      rw [setIntegral_congr_fun measurableSet_Ioc hqf0]
-      exact integral_zero _ _
-    have hIoo01 : (∫ u in Ioo α 1, max (cdfQuantile μ u - t) 0) =
-        ∫ u in Ioo (0 : ℝ) 1, max (cdfQuantile μ u - t) 0 := by
-      linarith [hsplit2, hzero]
-    have hae2 : (Ioo (0 : ℝ) 1 : Set ℝ) =ᵐ[volume] Icc 0 1 := Ioo_ae_eq_Icc
-    have hdirac : (∫ x, max (x - t) 0 ∂μ) = ∑ ω, p ω * max (X ω - t) 0 := by
-      have h_all : ∀ ω ∈ (Finset.univ : Finset Ω),
-          Integrable (fun x : ℝ => max (x - t) 0)
-            (ENNReal.ofReal (p ω) • Measure.dirac (X ω)) :=
-        fun ω _ => (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
-      rw [hμ]
-      unfold lossLaw
-      rw [integral_finsetSum_measure h_all]
-      apply Finset.sum_congr rfl
-      intro ω _
-      rw [integral_smul_measure, integral_dirac,
-        ENNReal.toReal_ofReal (hp ω), smul_eq_mul]
-    have hmap_eq := ProbabilityTheory.map_cdfQuantile_restrict_Icc μ
-    have hφ : AEMeasurable (cdfQuantile μ) (volume.restrict (Icc (0 : ℝ) 1)) :=
-      hq_meas.aemeasurable
-    have hg_meas : AEStronglyMeasurable (fun x : ℝ => max (x - t) 0)
-        (Measure.map (cdfQuantile μ) (volume.restrict (Icc (0 : ℝ) 1))) :=
-      ((measurable_id.sub_const t).max measurable_const).aestronglyMeasurable
-    have hpush : (∫ x, max (x - t) 0 ∂μ) =
-        ∫ u, max (cdfQuantile μ u - t) 0 ∂(volume.restrict (Icc (0 : ℝ) 1)) := by
-      conv_lhs => rw [← hmap_eq]
-      exact integral_map hφ hg_meas
-    have hmap : (∫ u in Icc (0 : ℝ) 1, max (cdfQuantile μ u - t) 0) =
-        ∑ ω, p ω * max (X ω - t) 0 := by
-      rw [← hdirac]
-      exact hpush.symm
-    rw [hIoo01, setIntegral_congr_set hae2]
-    exact hmap
-  have hint : (∫ u in α..1, cdfQuantile μ u) =
-      t * (1 - α) + (∑ ω, p ω * max (X ω - t) 0) := by
-    rw [hsplit, hconst, hsub_eq]
-  rw [hES, hint, add_div, mul_div_cancel_right₀ _ hd']
+    rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc,
+      ← integral_map hqm hm, hmap, hμ, lossLaw, integral_finsetSum_measure fun ω _ => hdirac ω]
+    simp [integral_smul_measure, ENNReal.toReal_ofReal (hp _)]
+  -- On (0, α] the excess vanishes; on (α, 1) it is the quantile minus t.
+  have hα : α ∈ Ioo (0 : ℝ) 1 := ⟨hα0, hα1⟩
+  have hα' : α ∈ uIcc (0 : ℝ) 1 := by
+    rw [uIcc_of_le zero_le_one]
+    exact Ioo_subset_Icc_self hα
+  have hint0 := hint.mono_set (uIcc_subset_uIcc_left hα')
+  have hint1 := hint.mono_set (uIcc_subset_uIcc_right hα')
+  have hzero : ∫ u in (0 : ℝ)..α, max (cdfQuantile μ u - t) 0 = 0 := by
+    refine intervalIntegral.integral_zero_ae (.of_forall fun u hu => ?_)
+    rw [uIoc_of_le hα0.le] at hu
+    exact max_eq_right (sub_nonpos.mpr (cdfQuantile_monoOn μ ⟨hu.1, hu.2.trans_lt hα1⟩ hα hu.2))
+  have hq : ∫ u in α..1, cdfQuantile μ u =
+      ∫ u in α..1, (t + max (cdfQuantile μ u - t) 0) := by
+    apply intervalIntegral.integral_congr_uIoo
+    rw [uIoo_of_le hα1.le]
+    intro u hu
+    have htu : t ≤ cdfQuantile μ u := cdfQuantile_monoOn μ hα ⟨hα0.trans hu.1, hu.2⟩ hu.1.le
+    simp only [max_eq_left (sub_nonneg.mpr htu), add_sub_cancel]
+  rw [← intervalIntegral.integral_add_adjacent_intervals hint0 hint1, hzero, zero_add] at hsum
+  rw [hq, intervalIntegral.integral_add intervalIntegrable_const hint1,
+    intervalIntegral.integral_const, smul_eq_mul, hsum, add_div,
+    mul_div_cancel_left₀ _ (sub_pos.mpr hα1).ne']
 
 /-- **Subadditivity of expected shortfall** for losses on a finite probability space, at a
 level `0 < α < 1`. -/
@@ -467,43 +242,20 @@ theorem expectedShortfall_add_le {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (X Y : Ω → ℝ) :
     expectedShortfall p α (X + Y) ≤ expectedShortfall p α X + expectedShortfall p α Y := by
-  have hX := expectedShortfall_eq_valueAtRisk_add hp hp1 hα0 hα1 X
-  have hY := expectedShortfall_eq_valueAtRisk_add hp hp1 hα0 hα1 Y
-  have hd : (0 : ℝ) < 1 - α := by linarith
-  set qX : ℝ := cdfQuantile (lossLaw p X) α with hqX
-  set qY : ℝ := cdfQuantile (lossLaw p Y) α with hqY
-  have hper : ∀ ω ∈ Finset.univ, p ω * max ((X + Y) ω - (qX + qY)) 0 ≤
-      p ω * max (X ω - qX) 0 + p ω * max (Y ω - qY) 0 := by
-    intro ω _
-    have hmax : max ((X ω - qX) + (Y ω - qY)) 0 ≤
-        max (X ω - qX) 0 + max (Y ω - qY) 0 := by
-      apply max_le
-      · linarith [le_max_left (X ω - qX) 0, le_max_left (Y ω - qY) 0]
-      · linarith [le_max_right (X ω - qX) 0, le_max_right (Y ω - qY) 0]
-    have hXYω : (X + Y) ω - (qX + qY) = (X ω - qX) + (Y ω - qY) := by
-      rw [Pi.add_apply]; ring
-    rw [hXYω]
-    have h := mul_le_mul_of_nonneg_left hmax (hp ω)
-    rw [mul_add] at h
-    exact h
-  have hsum := Finset.sum_le_sum hper
-  rw [Finset.sum_add_distrib] at hsum
-  have hdiv : (∑ ω, p ω * max ((X + Y) ω - (qX + qY)) 0) / (1 - α) ≤
-      ((∑ ω, p ω * max (X ω - qX) 0) + (∑ ω, p ω * max (Y ω - qY) 0)) / (1 - α) := by
-    have hd' : (0 : ℝ) ≤ (1 - α)⁻¹ := inv_nonneg.mpr (le_of_lt hd)
-    have h := mul_le_mul_of_nonneg_right hsum hd'
-    rwa [div_eq_mul_inv, div_eq_mul_inv]
-  rw [add_div] at hdiv
-  have hle : expectedShortfall p α (X + Y) ≤
-      (qX + qY) + (∑ ω, p ω * max ((X + Y) ω - (qX + qY)) 0) / (1 - α) := by
-    unfold expectedShortfall
-    refine ciInf_le ?_ (qX + qY)
-    refine ⟨cdfQuantile (lossLaw p (X + Y)) α +
-      (∑ ω, p ω * max ((X + Y) ω - cdfQuantile (lossLaw p (X + Y)) α) 0) / (1 - α),
-      ?_⟩
-    rintro _ ⟨c, rfl⟩
-    exact obj_ge_quantile hp hp1 hα0 hα1 (X + Y) c
-  rw [hX, hY]
-  linarith [hle, hdiv]
+  rw [expectedShortfall_eq_valueAtRisk_add hp hp1 hα0 hα1 (X + Y),
+    expectedShortfall_eq_valueAtRisk_add hp hp1 hα0 hα1 X,
+    expectedShortfall_eq_valueAtRisk_add hp hp1 hα0 hα1 Y]
+  set qX := cdfQuantile (lossLaw p X) α
+  set qY := cdfQuantile (lossLaw p Y) α
+  refine (obj_ge_quantile hp hp1 hα0 hα1 (X + Y) (qX + qY)).trans ?_
+  have hsum : ∑ ω, p ω * max ((X + Y) ω - (qX + qY)) 0 ≤
+      ∑ ω, p ω * max (X ω - qX) 0 + ∑ ω, p ω * max (Y ω - qY) 0 := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun ω _ => ?_
+    rw [← mul_add, Pi.add_apply, add_sub_add_comm]
+    refine mul_le_mul_of_nonneg_left ?_ (hp ω)
+    simpa using max_add_add_le_max_add_max (a := X ω - qX) (b := Y ω - qY) (c := 0) (d := 0)
+  rw [add_add_add_comm qX _ qY, ← add_div]
+  exact add_le_add_right (div_le_div_of_nonneg_right hsum (sub_nonneg.mpr hα1.le)) _
 
 end MathlibExt.Probability.Finance.ExpectedShortfall
