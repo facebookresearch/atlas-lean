@@ -28,6 +28,9 @@ Positivity of hermitian line bundles, small sections and small elements of norme
 - [Zhang's arithmetic ampleness theorem](arithmetic-ampleness-theorem.md)
 - [Ampleness of nef plus ample hermitian line bundles](ampleness-of-nef-plus-ample-hermitian-line-bundles.md)
 - [Arithmetic volumes](arithmetic-volumes/README.md)
+- [Bounded metrics and quotients of evaluation](bounded-metrics-and-quotients-of-evaluation.md)
+- [Uniform bounds for section generators](uniform-bounds-for-section-generators.md)
+- [Uniform root comparison for evaluation quotients](uniform-root-comparison-for-evaluation-quotients.md)
 
 ## Extension of small sections and bases of small sections
 

@@ -17,6 +17,7 @@ The exponent is common to all points; the section may depend on the point.
 - [Line Bundle](../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md)
 - [Is Ample Line](../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md)
 - [Normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
+- [Bounded metrics and quotients of evaluation](bounded-metrics-and-quotients-of-evaluation.md)
 
 ## Proof depends on
 
@@ -24,8 +25,7 @@ None; this is a definition.
 
 ## Expansion
 
-Specify the bounded class of metrics and the quotient metrics of evaluation on high powers. Relate the section
-formulation to the uniform comparison of their roots with the original metric in (3.1).
+Check the boundedness convention against Appendix (a.1)–(a.2) and the comparison against (3.1). The [bounds for section generators](uniform-bounds-for-section-generators.md) control evaluation at any fixed sufficiently large degree. The [uniform root comparison](uniform-root-comparison-for-evaluation-quotients.md) passes from the common degree in the definition to all large degrees, without requiring a section of minimum sup norm in a prescribed fibre.
 
 ## Sources
 
