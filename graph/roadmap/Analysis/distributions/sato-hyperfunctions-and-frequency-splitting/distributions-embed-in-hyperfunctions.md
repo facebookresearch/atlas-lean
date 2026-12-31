@@ -22,7 +22,7 @@ $$
 ## Depends on
 
 - [Sato hyperfunctions on an open subset of the real line](sato-hyperfunction-on-interval.md)
-- [Hyperfunctions form a flabby sheaf on the real line](hyperfunction-sheaf-and-flabbiness.md)
+- [Restriction and the derivative sequence for real-line hyperfunctions](restriction-and-the-derivative-sequence-for-real-line-hyperfunctions.md)
 - [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md)
 - [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md)
 - [The full derivative of a distribution](../distributional-derivatives/exists-fderiv-distribution.md)
@@ -30,7 +30,7 @@ $$
 
 ## Proof depends on
 
-- [Hyperfunctions form a flabby sheaf on the real line](hyperfunction-sheaf-and-flabbiness.md)
+- [Canonical slit representatives give a flabby hyperfunction sheaf](canonical-slit-representatives-give-a-flabby-hyperfunction-sheaf.md)
 - [Neighborhood independence of hyperfunctions](hyperfunction-neighborhood-independence.md)
 - [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md)
