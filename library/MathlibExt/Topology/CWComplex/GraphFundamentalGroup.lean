@@ -402,26 +402,18 @@ private lemma edgeV (i) (s : I) : cellPt l r i s ∈ V l r ↔ (0 : ℝ) < s.val
   · split <;> exact ⟨False.elim, fun hh ↦ (h hh).elim⟩
 
 private lemma openU : IsOpen (U l r) := by
-  apply (quotientMap l r).isOpen_preimage.mp
-  rw [isOpen_sum_iff]
-  constructor
-  · exact isOpen_univ
-  · rw [isOpen_sigma_iff]
-    intro i
-    change IsOpen ((cellPt l r i) ⁻¹' U l r)
-    simpa only [preimage, edgeU, mem_ofPred_eq] using
-      (isOpen_ne (x := (1 / 2 : ℝ))).preimage (continuous_subtype_val (p := fun t : ℝ ↦ t ∈ I))
+  rw [← (quotientMap l r).isOpen_preimage, isOpen_sum_iff, isOpen_sigma_iff]
+  refine ⟨isOpen_univ, fun i ↦ ?_⟩
+  change IsOpen {s : I | cellPt l r i s ∈ U l r}
+  simp_rw [edgeU]
+  exact (isOpen_ne (x := (1 / 2 : ℝ))).preimage continuous_subtype_val
 
 private lemma openV : IsOpen (V l r) := by
-  apply (quotientMap l r).isOpen_preimage.mp
-  rw [isOpen_sum_iff]
-  constructor
-  · exact isOpen_empty
-  · rw [isOpen_sigma_iff]
-    intro i
-    change IsOpen ((cellPt l r i) ⁻¹' V l r)
-    simpa only [preimage, edgeV, mem_Ioo] using
-      (isOpen_Ioo (a := (0 : ℝ)) (b := 1)).preimage (continuous_subtype_val (p := (· ∈ I)))
+  rw [← (quotientMap l r).isOpen_preimage, isOpen_sum_iff, isOpen_sigma_iff]
+  refine ⟨isOpen_empty, fun i ↦ ?_⟩
+  change IsOpen {s : I | cellPt l r i s ∈ V l r}
+  simp_rw [edgeV]
+  exact (isOpen_Ioo (a := (0 : ℝ)) (b := 1)).preimage continuous_subtype_val
 
 omit [TopologicalSpace A] in
 private lemma cover : U l r ∪ V l r = univ := by
@@ -431,47 +423,16 @@ private lemma cover : U l r ∪ V l r = univ := by
   | core a => exact .inl trivial
   | edge i s => exact .inr trivial
 
-private def rawCore (S : Set (Attach l r)) (x : (base l r) ⁻¹' S) : S := ⟨base l r x, x.2⟩
-
-private def rawEdge (S : Set (Attach l r)) (i : ι) (s : (cellPt l r i) ⁻¹' S) : S :=
-    ⟨cellPt l r i s.val, s.2⟩
-
 private theorem chart_cont {Y : Type*} [TopologicalSpace Y] {S : Set (Attach l r)}
     (hS : IsOpen S) (f : S → Y)
-    (hA : Continuous (f ∘ rawCore l r S)) (hI : ∀ i, Continuous (f ∘ rawEdge l r S i)) :
-      Continuous f := by
-  apply continuous_def.mpr
-  intro O hO
-  apply hS.isOpenEmbedding_subtypeVal.isOpen_iff_image_isOpen.mpr
-  apply (quotientMap l r).isOpen_preimage.mp
-  rw [isOpen_sum_iff]
-  constructor
-  · have ho := (hS.preimage (baseMap l r).continuous).isOpenMap_subtype_val _ (hO.preimage hA)
-    convert ho using 1
-    ext a
-    constructor
-    · rintro ⟨y, hy, hh⟩
-      change y.val = base l r a at hh
-      let z : (base l r) ⁻¹' S := ⟨a, show base l r a ∈ S from hh ▸ y.2⟩
-      refine ⟨z, ?_, rfl⟩
-      change f (rawCore l r S z) ∈ O
-      rwa [show rawCore l r S z = y from Subtype.ext hh.symm]
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨rawCore l r S y, hy, rfl⟩
-  · rw [isOpen_sigma_iff]
-    intro i
-    have ho := (hS.preimage (edgeMap l r i).continuous).isOpenMap_subtype_val _ (hO.preimage (hI i))
-    convert ho using 1
-    ext t
-    constructor
-    · rintro ⟨y, hy, hh⟩
-      change y.val = cellPt l r i t at hh
-      let z : (cellPt l r i) ⁻¹' S := ⟨t, show cellPt l r i t ∈ S from hh ▸ y.2⟩
-      refine ⟨z, ?_, rfl⟩
-      change f (rawEdge l r S i z) ∈ O
-      rwa [show rawEdge l r S i z = y from Subtype.ext hh.symm]
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨rawEdge l r S i y, hy, rfl⟩
+    (hA : Continuous (f ∘ S.restrictPreimage (base l r)))
+    (hI : ∀ i, Continuous (f ∘ S.restrictPreimage (cellPt l r i))) : Continuous f := by
+  refine continuous_def.mpr fun O hO ↦ ?_
+  rw [hS.isOpenEmbedding_subtypeVal.isOpen_iff_image_isOpen, ← (quotientMap l r).isOpen_preimage,
+    isOpen_sum_iff, isOpen_sigma_iff]
+  simp only [← preimage_comp, ← image_val_preimage_restrictPreimage]
+  exact ⟨(hS.preimage (baseMap l r).continuous).isOpenMap_subtype_val _ (hO.preimage hA),
+    fun i ↦ (hS.preimage (edgeMap l r i).continuous).isOpenMap_subtype_val _ (hO.preimage (hI i))⟩
 
 private abbrev cut := ({t : I | t.val ≠ 1 / 2} : Set I)
 
@@ -665,9 +626,7 @@ private lemma index_const {a b : V l r} (p : Path a b) (t : I) : index l r (p t)
   let _ : TopologicalSpace ι := ⊥
   have : DiscreteTopology ι := ⟨rfl⟩
   have h : Continuous (index l r) := v_cont l r _ (fun _ ↦ continuous_const)
-  have hh :=
-    (isPreconnected_range (h.comp p.continuous)).subsingleton (mem_range_self t) (mem_range_self 0)
-  simpa using hh
+  simpa using (h.comp p.continuous).isConst_of_preconnectedSpace t 0
 
 private lemma joinedV (a b : V l r) : Joined a b ↔ index l r a = index l r b := by
   have : ContractibleSpace J :=
@@ -719,23 +678,14 @@ private lemma w_joined (a b : W l r) : Joined a b ↔
     ((coord_cont l r).comp (continuous_subtype_val.subtype_mk (fun x : W l r ↦ x.2.2)))
   constructor
   · rintro ⟨p⟩
-    have hside : Continuous (side l r) := by
-      change Continuous (fun w : W l r ↦ decide (1 / 2 < z w))
-      rw [continuous_bool_rng true]
-      have hh : (fun w : W l r ↦ decide (1 / 2 < z w)) ⁻¹' {true} = {w | 1 / 2 < z w} := by
-        ext
-        simp
-      rw [hh]
-      refine ⟨?_, isOpen_lt continuous_const hz⟩
-      convert isClosed_le (f := fun _ : W l r ↦ (1 / 2 : ℝ)) (g := z) continuous_const hz using 1
-      ext w
-      change ((1 / 2 : ℝ) < z w) ↔ (1 / 2 ≤ z w)
-      exact ⟨le_of_lt, fun h ↦ h.lt_of_ne (not_half l r w).symm⟩
-    have hconst := (isPreconnected_range (hside.comp p.continuous)).subsingleton
-      (mem_range_self 0) (mem_range_self 1)
+    have same {x y : W l r} (q : Path x y) (hx : 1 / 2 < z x) : 1 / 2 < z y := by
+      by_contra! hy
+      obtain ⟨t, ht⟩ := mem_range_of_exists_le_of_exists_ge (c := 1 / 2) (hz.comp q.continuous)
+        ⟨1, by simpa using hy⟩ ⟨0, by simpa using hx.le⟩
+      exact not_half l r (q t) ht
     exact ⟨(joinedV ..).mp (Joined.map ⟨p⟩
       (continuous_subtype_val.subtype_mk (fun w : W l r ↦ w.2.2))),
-      by simpa using hconst⟩
+      decide_eq_decide.mpr ⟨same p, same p.symm⟩⟩
   · rintro ⟨hi, hs⟩
     let lo := decide (1 / 2 < z a)
     let S : Set ℝ := if lo then Ioo (1 / 2) 1 else Ioo 0 (1 / 2)
@@ -1019,15 +969,12 @@ private lemma glue_homeo (hv : T.I 0 = univ) (hd : ∀ n, IsEmpty (cell C (n + 2
       intro n e
       by_cases he : e ∈ T.I n
       · have hin := T.closedCell_subset_of_mem he
-        have hclosed := T.closed.isClosedMap_subtype_val _ (h.preimage continuous_inl)
-        have hEq : F ∩ closedCell n e = (Subtype.val '' ((includeT T) ⁻¹' S)) ∩ closedCell n e := by
-          ext x
-          constructor
-          · rintro ⟨⟨v, hs, rfl⟩, hx⟩
-            exact ⟨⟨⟨_, hin hx⟩, hs, rfl⟩, hx⟩
-          · rintro ⟨⟨v, hs, rfl⟩, hx⟩
-            exact ⟨⟨includeT T v, hs, rfl⟩, hx⟩
-        rw [hEq]
+        have hT : Subtype.val '' range (includeT T) = (T : Set X) :=
+          (range_comp Subtype.val (includeT T)).symm.trans Subtype.range_val
+        have hclosed : IsClosed ((Subtype.val ∘ includeT T) '' ((includeT T) ⁻¹' S)) :=
+          T.closed.isClosedMap_subtype_val _ (h.preimage continuous_inl)
+        rw [image_comp, image_preimage_eq_inter_range, image_val_inter, hT] at hclosed
+        rw [← inter_eq_self_of_subset_right hin, ← inter_assoc]
         exact hclosed.inter isClosed_closedCell
       match n with
       | 0 => exact (he (hv ▸ mem_univ e)).elim
@@ -1040,15 +987,9 @@ private lemma glue_homeo (hv : T.I 0 = univ) (hd : ∀ n, IsEmpty (cell C (n + 2
           ext t
           change charMap e t ∈ S ↔ glue T hv (Attachment.cellPt l r i t) ∈ S
           rw [glue_param]
-        have eqn : F ∩ closedCell 1 e = (fun s : I ↦ (charMap e s).val) '' ((charMap e) ⁻¹' S) := by
-          ext x
-          constructor
-          · rintro ⟨⟨y, hs, rfl⟩, hc⟩
-            obtain ⟨t, ht⟩ := (char_range e).symm ▸ hc
-            exact ⟨t, show charMap e t ∈ S from (Subtype.ext ht : charMap e t = y).symm ▸ hs, ht⟩
-          · rintro ⟨t, ht, rfl⟩
-            exact ⟨⟨_, ht, rfl⟩, (char_range e) ▸ mem_range_self t⟩
-        rw [eqn]
+        unfold F
+        rw [← char_range e, range_comp' Subtype.val (charMap e), ← image_val_inter,
+          ← image_preimage_eq_inter_range, image_image]
         exact (continuous_subtype_val.comp (charMap e).continuous).isClosedMap _ hI
     simpa [F] using hF.preimage (continuous_subtype_val (p := fun x ↦ x ∈ C))
 
