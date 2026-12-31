@@ -199,6 +199,31 @@ Additional source notices
 - Parts of the Lean file constructing triangle-free graphs with small independence
   number are adapted from the Lean formalisation by Eonwoo Yoo,
   ramsey-r3k-short-lean, licensed under the Apache License, Version 2.0.
+- `library/MathlibExt/Geometry/Convex/HadwigerCoveringPrymak2023UpperBound.lean`:
+  the declarations in its `Hadwiger3D` namespace are adapted from the ancillary
+  Lean files of Dror Aiger, Sariel Har-Peled and Goran Žužić, *Hadwiger's
+  Covering Conjecture in Three Dimensions* (arXiv:2611.32334v3,
+  https://arxiv.org/abs/2611.32334v3), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changes were made: the files
+  have been combined, edited and ported to the current Lean version. The
+  module's header names the 26 source files, all from
+  `hadwiger_3d_lean.tar.gz`; the source lists no separate copyright holder.
+- `math-comp/fourcolor` (https://github.com/math-comp/fourcolor), Georges
+  Gonthier's formal proof of the four colour theorem in Coq, distributed under
+  the terms of the CeCILL-B license
+  (http://www.cecill.info/licences/Licence_CeCILL-B_V1-en.html). Author:
+  Georges Gonthier. Its copyright notice reads:
+
+    Copyright (c) 2006-2018 Microsoft Corporation and Inria.
+
+  These modules are based on that software: they port parts of it to Lean, with
+  changes. Each header names the source files, which are in `theories/proof/`
+  there:
+  - `library/MathlibExt/Combinatorics/FourColor/Geometry.lean`: `geometry.v`
+  - `library/MathlibExt/Combinatorics/FourColor/Hypermap.lean`: `hypermap.v`
+    and `geometry.v`
+  - `library/MathlibExt/Combinatorics/FourColor/Jordan.lean`: `jordan.v`
+  - `library/MathlibExt/Combinatorics/FourColor/Walkup.lean`: `walkup.v`
 
 Enriched categories, functors, and Reedy structures
 
