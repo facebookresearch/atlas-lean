@@ -463,20 +463,10 @@ private lemma partialNullHomotopy_le_of_reverse
     {M I : CochainComplex C ℤ} {f : M ⟶ I}
     {a b : PartialNullHomotopy M I f} (habS : a.S ≤ b.S) (hba : b ≤ a) : a ≤ b := by
   rcases hba with ⟨hbaS, hbaz⟩
-  let φ := Subobject.ofLE a.S b.S habS
-  let ψ := Subobject.ofLE b.S a.S hbaS
-  have hφψ : φ ≫ ψ = 𝟙 _ := by
-    apply (cancel_mono a.S.arrow).1
-    dsimp [φ, ψ]
-    simp only [Category.assoc, Subobject.ofLE_arrow, Category.id_comp]
   refine ⟨habS, ?_⟩
-  calc
-    (Cochain.ofHom φ).comp b.z (zero_add (-1)) =
-        (Cochain.ofHom φ).comp
-          ((Cochain.ofHom ψ).comp a.z (zero_add (-1))) (zero_add (-1)) := by rw [hbaz]
-    _ = (Cochain.ofHom (φ ≫ ψ)).comp a.z (zero_add (-1)) := by
-      rw [← Cochain.comp_assoc_of_first_is_zero_cochain, ← Cochain.ofHom_comp]
-    _ = a.z := by rw [hφψ]; simp
+  rw [← hbaz, ← Cochain.comp_assoc_of_first_is_zero_cochain, ← Cochain.ofHom_comp,
+    Subobject.ofLE_comp_ofLE, Subobject.ofLE_refl]
+  simp
 
 omit [IsGrothendieckAbelian.{w, v, u} C] in
 private lemma partialNullHomotopy_eq_of_same_subobject
@@ -484,12 +474,8 @@ private lemma partialNullHomotopy_eq_of_same_subobject
     {a b : PartialNullHomotopy M I f} (hS : a.S = b.S)
     (h : a ≤ b ∨ b ≤ a) : a = b := by
   rcases h with hab | hba
-  · have hba' : b ≤ a := partialNullHomotopy_le_of_reverse
-      (hS.symm ▸ le_rfl) hab
-    exact le_antisymm hab hba'
-  · have hab' : a ≤ b := partialNullHomotopy_le_of_reverse
-      (hS ▸ le_rfl) hba
-    exact le_antisymm hab' hba
+  · exact le_antisymm hab (partialNullHomotopy_le_of_reverse hS.ge hab)
+  · exact le_antisymm (partialNullHomotopy_le_of_reverse hS.le hba) hba
 
 private lemma partialNullHomotopy_chain_upperBound
     {M I : CochainComplex C ℤ} {f : M ⟶ I}
@@ -497,196 +483,56 @@ private lemma partialNullHomotopy_chain_upperBound
     (hc : IsChain (· ≤ ·) c) (hne : c.Nonempty) :
     ∃ b : PartialNullHomotopy M I f, ∀ a ∈ c, a ≤ b := by
   classical
-  let R : Set (Subobject M) := {S | ∃ a, a ∈ c ∧ a.S = S}
-  let J₀ := {S : Subobject M // S ∈ R}
-  let : Small.{w} J₀ := inferInstance
-  let : Category J₀ := Preorder.smallCategory J₀
-  let J := Shrink.{w} J₀
-  let : Category J := Preorder.smallCategory J
-  let e : J₀ ≃ J := equivShrink.{w} J₀
-  let SAt : J → Subobject M := fun j => (e.symm j).val
-  let base : J → PartialNullHomotopy M I f := fun j =>
-    Classical.choose (e.symm j).property
-  have base_mem (j : J) : base j ∈ c := (Classical.choose_spec (e.symm j).property).1
-  have base_sub (j : J) : (base j).S = SAt j :=
-    (Classical.choose_spec (e.symm j).property).2
-  have hbaseLE {i j : J} (hij : SAt i ≤ SAt j) : base i ≤ base j := by
-    by_cases heq : base i = base j
-    · simp [heq]
-    · rcases hc (base_mem i) (base_mem j) heq with h | h
-      · exact h
-      · have hsub : (base i).S ≤ (base j).S := by
-          calc
-            (base i).S = SAt i := base_sub i
-            _ ≤ SAt j := hij
-            _ = (base j).S := (base_sub j).symm
-        exact partialNullHomotopy_le_of_reverse hsub h
-  have hJne : Nonempty J := by
-    obtain ⟨x, hx⟩ := hne
-    exact ⟨equivShrink.{w} J₀ ⟨x.S, ⟨x, hx, rfl⟩⟩⟩
-  let : IsFiltered J := {
-    nonempty := hJne
-    cocone_objs := by
-      intro x y
-      by_cases hxy : x = y
-      · subst y
-        exact ⟨x, 𝟙 x, 𝟙 x, trivial⟩
-      · have hbase : base x ≠ base y := by
-          intro hab
-          apply hxy
-          apply e.symm.injective
-          apply Subtype.ext
-          calc
-            (e.symm x).val = (base x).S := (base_sub x).symm
-            _ = (base y).S := congrArg PartialNullHomotopy.S hab
-            _ = (e.symm y).val := base_sub y
-        rcases hc (base_mem x) (base_mem y) hbase with h | h
-        · have hs : SAt x ≤ SAt y := by
-            calc
-              SAt x = (base x).S := (base_sub x).symm
-              _ ≤ (base y).S := h.1
-              _ = SAt y := base_sub y
-          have hxy : x ≤ y := by
-            have hxy' := (equivShrink_le_equivShrink (α := J₀)).mpr hs
-            rw [e.apply_symm_apply, e.apply_symm_apply] at hxy'
-            exact hxy'
-          exact ⟨y, homOfLE hxy, 𝟙 y, trivial⟩
-        · have hs : SAt y ≤ SAt x := by
-            calc
-              SAt y = (base y).S := (base_sub y).symm
-              _ ≤ (base x).S := h.1
-              _ = SAt x := base_sub x
-          have hyx : y ≤ x := by
-            have hyx' := (equivShrink_le_equivShrink (α := J₀)).mpr hs
-            rw [e.apply_symm_apply, e.apply_symm_apply] at hyx'
-            exact hyx'
-          exact ⟨x, 𝟙 x, homOfLE hyx, trivial⟩
-    cocone_maps := by
-      intro x y g h
-      exact ⟨y, 𝟙 y, Subsingleton.elim _ _⟩ }
+  -- On a chain the underlying subobject determines the partial homotopy.
+  have : Small.{w} c := by
+    apply small_of_injective (f := fun a : c => a.val.S)
+    intro a b h
+    exact Subtype.ext (partialNullHomotopy_eq_of_same_subobject h (hc.total a.2 b.2))
+  let J := Shrink.{w} c
+  let e : J ≃o c := (orderIsoShrink.{w} c).symm
+  have : Nonempty J := hne.to_subtype.map e.symm
+  have : Std.Total (α := J) (· ≤ ·) := ⟨fun i j => hc.total (e i).2 (e j).2⟩
+  let base : J → PartialNullHomotopy M I f := fun j => (e j).val
+  have hbase : Monotone base := fun _ _ h => e.monotone h
   let G : J → Subobject M := fun j => (base j).S
-  let S : Subobject M := ⨆ j : J, G j
-  let F : J ⥤ MonoOver M := {
-    obj j := MonoOver.mk (G j).arrow
-    map := fun {i j} g => MonoOver.homMk
-      (Subobject.ofLE (G i) (G j) (by
-        have h0 : (e.symm i) ≤ (e.symm j) :=
-          (equivShrink_le_equivShrink (α := J₀)).mp (show e (e.symm i) ≤ e (e.symm j) from by
-            rw [e.apply_symm_apply, e.apply_symm_apply]
-            exact leOfHom g)
-        have hij : base i ≤ base j := hbaseLE h0
-        exact hij.1)) (by
-        change Subobject.ofLE _ _ _ ≫ (G j).arrow = (G i).arrow
-        rw [Subobject.ofLE_arrow])
-    map_id := by intro j; apply Subsingleton.elim
-    map_comp := by intro i j k g h; apply Subsingleton.elim }
-  let cMono : Cocone F := {
-    pt := MonoOver.mk S.arrow
+  have hG : Monotone G := fun _ _ h => (hbase h).1
+  let S : Subobject M := ⨆ j, G j
+  -- Taking representatives of the supremum cocone makes its point the underlying complex of S.
+  let cSub : Cocone hG.functor := {
+    pt := S
     ι := {
-      app := fun j => MonoOver.homMk (Subobject.ofLE (G j) S (le_iSup G j)) (by
-        change Subobject.ofLE _ _ _ ≫ S.arrow = (G j).arrow
-        rw [Subobject.ofLE_arrow])
-      naturality := by intro i j g; apply Subsingleton.elim } }
-  let cOver := (MonoOver.forget M).mapCocone cMono
-  let : Mono cOver.pt.hom := by
-    change Mono S.arrow
-    exact Subobject.arrow_mono S
+      app := fun j => homOfLE (le_iSup G j)
+      naturality := by intros; apply Subsingleton.elim } }
+  let F := hG.functor ⋙ Subobject.representative
+  let cOver := (MonoOver.forget M).mapCocone (Subobject.representative.mapCocone cSub)
+  have : Mono cOver.pt.hom := Subobject.arrow_mono S
   have hsup : Subobject.mk cOver.pt.hom = ⨆ j, Subobject.mk (F.obj j).obj.hom := by
-    calc
-      Subobject.mk cOver.pt.hom = S := by simp [cOver, cMono, MonoOver.mk_arrow]
-      _ = ⨆ j, G j := rfl
-      _ = ⨆ j, Subobject.mk (F.obj j).obj.hom := by simp [F, G, MonoOver.mk_arrow]
-  let : IsGrothendieckAbelian.{w} (CochainComplex C ℤ) := inferInstance
-  have hcColim := IsGrothendieckAbelian.isColimitMapCoconeOfSubobjectMkEqISup
-    F cOver hsup
+    change Subobject.mk S.arrow = ⨆ j, Subobject.mk (G j).arrow
+    simp only [Subobject.mk_arrow, S]
   let D := F ⋙ MonoOver.forget M ⋙ Over.forget M
-  let c := (Over.forget M).mapCocone cOver
-  have hc' : IsColimit c := hcColim
-  have hSacyclic : (S : CochainComplex C ℤ).Acyclic := by
-    apply acyclic_of_filtered_colimit D c hc'
-    intro j
-    exact (base j).acyclic
-  let g : (S : CochainComplex C ℤ) ⟶ I := S.arrow ≫ f
+  let cone := (Over.forget M).mapCocone cOver
+  have hcol : IsColimit cone :=
+    IsGrothendieckAbelian.isColimitMapCoconeOfSubobjectMkEqISup F cOver hsup
+  have hSacyclic : (S : CochainComplex C ℤ).Acyclic :=
+    acyclic_of_filtered_colimit D cone hcol (fun j => (base j).acyclic)
   have hcompat : ∀ ⦃i j⦄ (m : i ⟶ j),
       (Cochain.ofHom (D.map m)).comp (base j).z (zero_add (-1)) = (base i).z := by
     intro i j m
-    have h0 : (e.symm i) ≤ (e.symm j) :=
-      (equivShrink_le_equivShrink (α := J₀)).mp (show e (e.symm i) ≤ e (e.symm j) from by
-        rw [e.apply_symm_apply, e.apply_symm_apply]
-        exact leOfHom m)
-    have hij : base i ≤ base j := hbaseLE h0
-    obtain ⟨hSij, hz⟩ := hij
-    change (Cochain.ofHom (Subobject.ofLE (base i).S (base j).S hSij)).comp
-      (base j).z (zero_add (-1)) = (base i).z
+    obtain ⟨_, hz⟩ := hbase (leOfHom m)
     exact hz
-  have hι (j : J) : c.ι.app j ≫ cOver.pt.hom = (G j).arrow := by
-    change (cOver.ι.app j).left ≫ cOver.pt.hom = (G j).arrow
-    exact (cOver.ι.app j).w
-  have hsub : Subobject.mk cOver.pt.hom = Subobject.mk S.arrow := by
-    rw [hsup]
-    simp [S, F, G, MonoOver.mk_arrow]
-  let eCS : c.pt ≅ (S : CochainComplex C ℤ) :=
-    Subobject.isoOfMkEqMk cOver.pt.hom S.arrow hsub
-  have heCS : eCS.hom ≫ S.arrow = cOver.pt.hom := by
-    dsimp [eCS]
-    simp
-  have hinv : eCS.inv ≫ cOver.pt.hom = S.arrow := by
-    rw [← heCS, eCS.inv_hom_id_assoc]
-  let g₀ : c.pt ⟶ I := cOver.pt.hom ≫ f
-  have hboundary₀ : ∀ j : J,
-      δ (-1) 0 ((base j).z) = Cochain.ofHom (c.ι.app j ≫ g₀) := by
-    intro j
-    have hcomp : c.ι.app j ≫ (cOver.pt.hom ≫ f) = (G j).arrow ≫ f := by
-      rw [← Category.assoc, hι]
-      rfl
-    change δ (-1) 0 ((base j).z) =
-      Cochain.ofHom (c.ι.app j ≫ (cOver.pt.hom ≫ f))
-    rw [hcomp]
+  have hboundary (j : J) :
+      δ (-1) 0 (base j).z = Cochain.ofHom (cone.ι.app j ≫ S.arrow ≫ f) := by
+    change δ (-1) 0 (base j).z =
+      Cochain.ofHom (Subobject.ofLE (G j) S (le_iSup G j) ≫ S.arrow ≫ f)
+    rw [Subobject.ofLE_arrow_assoc]
     exact (base j).boundary
-  obtain ⟨z₀, hzδ₀, hzj₀⟩ := homotopyOfCompatibleColimit D c hc' g₀
-    (fun j => (base j).z) hcompat hboundary₀
-  let z : Cochain (S : CochainComplex C ℤ) I (-1) :=
-    (Cochain.ofHom eCS.inv).comp z₀ (zero_add (-1))
-  have hres (j : J) :
-      Subobject.ofLE (G j) S (le_iSup G j) ≫ eCS.inv = c.ι.app j := by
-    apply (cancel_mono cOver.pt.hom).1
-    have h1 :
-        (Subobject.ofLE (G j) S (le_iSup G j) ≫ eCS.inv) ≫ cOver.pt.hom =
-          (G j).arrow := by
-      rw [Category.assoc, hinv, Subobject.ofLE_arrow]
-    exact h1.trans (hι j).symm
-  have hzj (j : J) :
-      (Cochain.ofHom (Subobject.ofLE (G j) S (le_iSup G j))).comp z
-        (zero_add (-1)) = (base j).z := by
-    change (Cochain.ofHom (Subobject.ofLE (G j) S (le_iSup G j))).comp
-      ((Cochain.ofHom eCS.inv).comp z₀ (zero_add (-1))) (zero_add (-1)) = (base j).z
-    rw [← Cochain.comp_assoc_of_first_is_zero_cochain, ← Cochain.ofHom_comp, hres]
-    exact hzj₀ j
-  have hzδ : δ (-1) 0 z = Cochain.ofHom g := by
-    change δ (-1) 0 ((Cochain.ofHom eCS.inv).comp z₀ (zero_add (-1))) =
-      Cochain.ofHom (S.arrow ≫ f)
-    rw [δ_ofHom_comp, hzδ₀, ← Cochain.ofHom_comp]
-    apply congrArg Cochain.ofHom
-    calc
-      eCS.inv ≫ (cOver.pt.hom ≫ f) = (eCS.inv ≫ cOver.pt.hom) ≫ f :=
-        (Category.assoc _ _ _).symm
-      _ = S.arrow ≫ f := by rw [hinv]
-  let b : PartialNullHomotopy M I f := ⟨S, hSacyclic, z, hzδ⟩
-  refine ⟨b, ?_⟩
-  intro a ha
-  let j : J := equivShrink.{w} J₀ ⟨a.S, ⟨a, ha, rfl⟩⟩
-  have hjbase : base j = a := by
-    have hj0 : e.symm j = ⟨a.S, ⟨a, ha, rfl⟩⟩ := e.symm_apply_apply _
-    have hs : (base j).S = a.S := by
-      rw [base_sub j]
-      change (e.symm j).val = a.S
-      rw [hj0]
-    by_cases heq : base j = a
-    · exact heq
-    · exact partialNullHomotopy_eq_of_same_subobject hs
-        (hc (base_mem j) ha heq)
-  have hlePair : base j ≤ b := ⟨le_iSup G j, hzj j⟩
-  exact hjbase ▸ hlePair
+  obtain ⟨z, hzδ, hz⟩ := homotopyOfCompatibleColimit D cone hcol (S.arrow ≫ f)
+    (fun j => (base j).z) hcompat hboundary
+  refine ⟨⟨S, hSacyclic, z, hzδ⟩, fun a ha => ?_⟩
+  obtain ⟨j, hj⟩ := e.surjective ⟨a, ha⟩
+  have heq : base j = a := congrArg Subtype.val hj
+  rw [← heq]
+  exact ⟨le_iSup G j, hz j⟩
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 /-- A complex of injective objects in a Grothendieck abelian category is K-injective if
