@@ -24,10 +24,8 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
 - [Composition of flow maps](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
 - [Left Inv On maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/left-inv-on-maximal-mflow.md)
-
-## Expansion
-
-- Invariance of forward and backward limit sets under the local flow (Teschl, Lemma 6.5, p. 193).
+- [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
+- [Closedness and invariance of limit sets](closed-invariant-limit-sets.md)
 
 ## Sources
 
