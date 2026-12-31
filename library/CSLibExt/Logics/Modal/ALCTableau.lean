@@ -327,19 +327,9 @@ private theorem dynDiamond_inj {ConceptName : Type u} {Role : Type v}
 private theorem dynBox_inj {ConceptName : Type u} {Role : Type v}
     {r₁ r₂ : Role} {C₁ C₂ : Concept ConceptName Role}
     (h : dynBox r₁ C₁ = dynBox r₂ C₂) : r₁ = r₂ ∧ C₁ = C₂ := by
-  change Proposition.not
-      (Proposition.triangle (τ := PFunctor.linear.{v, 0} Role) r₁
-        (PropositionMap.not (PFunctor.const (P := PFunctor.linear.{v, 0} Role) r₁ C₁))) =
-    Proposition.not
-      (Proposition.triangle (τ := PFunctor.linear.{v, 0} Role) r₂
-        (PropositionMap.not (PFunctor.const (P := PFunctor.linear.{v, 0} Role) r₂ C₂))) at h
-  injection h with h1
-  injection h1 with hr hCs
-  subst hr
-  refine ⟨rfl, ?_⟩
-  have hnot := congrFun hCs PUnit.unit
-  change Proposition.not C₁ = Proposition.not C₂ at hnot
-  injection hnot
+  have h' : (dynDiamond r₁ C₁.not).not = (dynDiamond r₂ C₂.not).not := h
+  obtain ⟨hr, hc⟩ := dynDiamond_inj (Proposition.not.inj h')
+  exact ⟨hr, Proposition.not.inj hc⟩
 
 private theorem isNNF_and_inv {ConceptName : Type u} {Role : Type v}
     {C D : Concept ConceptName Role} (h : IsNNF ConceptName Role (C.and D)) :
@@ -359,14 +349,8 @@ private theorem isNNF_dynDiamond_inv {ConceptName : Type u} {Role : Type v}
     IsNNF ConceptName Role C := by
   generalize hE : dynDiamond r C = E at h
   cases h with
-  | atom _ => cases hE
-  | negAtom _ => cases hE
-  | conj _ _ => cases hE
-  | disj _ _ => cases hE
-  | existsRole r' hC' =>
-    obtain ⟨_, hEq⟩ := dynDiamond_inj hE
-    exact hEq ▸ hC'
-  | forallRole _ _ => cases hE
+  | existsRole _ hC => exact (dynDiamond_inj hE).2 ▸ hC
+  | _ => cases hE
 
 private theorem isNNF_dynBox_inv {ConceptName : Type u} {Role : Type v}
     {r : Role} {C : Concept ConceptName Role}
@@ -374,59 +358,20 @@ private theorem isNNF_dynBox_inv {ConceptName : Type u} {Role : Type v}
     IsNNF ConceptName Role C := by
   generalize hE : dynBox r C = E at h
   cases h with
-  | atom _ => cases hE
-  | negAtom _ => cases hE
-  | conj _ _ => cases hE
-  | disj _ _ => cases hE
-  | existsRole _ _ => cases hE
-  | forallRole r' hC' =>
-    obtain ⟨_, hEq⟩ := dynBox_inj hE
-    exact hEq ▸ hC'
+  | forallRole _ hC => exact (dynBox_inj hE).2 ▸ hC
+  | _ => cases hE
 
 private theorem nnfBox_of_expansion {ConceptName : Type u} {Role : Type v}
     {A : ABox ConceptName Role ℕ} {Bs : List (ABox ConceptName Role ℕ)}
     (hA : NNFBox A) (hExp : Expansion ConceptName Role A Bs) :
     ∀ B ∈ Bs, NNFBox B := by
+  intro B hB E z hEz
+  unfold NNFBox at hA
   cases hExp with
-  | conj h _ =>
-    obtain ⟨hC, hD⟩ := isNNF_and_inv (hA _ _ h)
-    intro B hB E z hEz
-    simp only [List.mem_singleton] at hB
-    subst hB
-    simp only [List.cons_append, List.nil_append, List.mem_cons] at hEz
-    rcases hEz with h1 | h2 | h3
-    · cases h1; exact hC
-    · cases h2; exact hD
-    · exact hA E z h3
-  | disj h _ _ =>
-    obtain ⟨hC, hD⟩ := isNNF_or_inv (hA _ _ h)
-    intro B hB E z hEz
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
-    rcases hB with rfl | rfl
-    · rcases List.mem_cons.mp hEz with h1 | h2
-      · cases h1; exact hC
-      · exact hA E z h2
-    · rcases List.mem_cons.mp hEz with h1 | h2
-      · cases h1; exact hD
-      · exact hA E z h2
-  | existsRole h _ _ =>
-    have hC := isNNF_dynDiamond_inv (hA _ _ h)
-    intro B hB E z hEz
-    simp only [List.mem_singleton] at hB
-    subst hB
-    simp only [List.cons_append, List.nil_append, List.mem_cons] at hEz
-    rcases hEz with h1 | h2 | h3
-    · cases h1; exact hC
-    · cases h2
-    · exact hA E z h3
-  | forallRole h _ _ =>
-    have hC := isNNF_dynBox_inv (hA _ _ h)
-    intro B hB E z hEz
-    simp only [List.mem_singleton] at hB
-    subst hB
-    rcases List.mem_cons.mp hEz with h1 | h2
-    · cases h1; exact hC
-    · exact hA E z h2
+  | conj h _ => have := isNNF_and_inv (hA _ _ h); grind
+  | disj h _ _ => have := isNNF_or_inv (hA _ _ h); grind
+  | existsRole h _ _ => have := isNNF_dynDiamond_inv (hA _ _ h); grind
+  | forallRole h _ _ => have := isNNF_dynBox_inv (hA _ _ h); grind
 
 private theorem nnfBranches_of_step {ConceptName : Type u} {Role : Type v}
     {S T : Branches ConceptName Role} (hS : NNFBranches S) (hStep : Step S T) :
@@ -487,15 +432,7 @@ private theorem mem_indivs {ConceptName : Type u} {Role : Type v}
   | nil => simp [indivs]
   | cons α rest ih =>
     change z ∈ assertionIndivs α ∪ indivs rest ↔ _
-    rw [Finset.mem_union, ih]
-    constructor
-    · rintro (h | ⟨β, hβ, hz⟩)
-      · exact ⟨α, List.mem_cons_self, h⟩
-      · exact ⟨β, List.mem_cons_of_mem _ hβ, hz⟩
-    · rintro ⟨β, hβ, hz⟩
-      rcases List.mem_cons.mp hβ with rfl | hβ'
-      · exact Or.inl hz
-      · exact Or.inr ⟨β, hβ', hz⟩
+    simp [ih]
 
 private theorem mem_indivs_of_concept {ConceptName : Type u} {Role : Type v}
     {A : ABox ConceptName Role ℕ} {C : Concept ConceptName Role} {x : ℕ}
@@ -510,27 +447,10 @@ private theorem mem_indivs_of_role_right {ConceptName : Type u} {Role : Type v}
 private theorem fresh_iff_not_mem_indivs {ConceptName : Type u} {Role : Type v}
     {y : ℕ} {A : ABox ConceptName Role ℕ} :
     Fresh y A ↔ y ∉ indivs A := by
-  rw [mem_indivs]
-  constructor
-  · rintro hFresh ⟨α, hα, hy⟩
-    have h := hFresh α hα
-    cases α with
-    | concept C x =>
-      simp only [assertionIndivs, Finset.mem_singleton] at hy
-      exact h hy
-    | role r x z =>
-      simp only [assertionIndivs, Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hy with rfl | rfl
-      · exact h.1 rfl
-      · exact h.2 rfl
-  · intro hNot α hα
-    cases α with
-    | concept C x =>
-      intro heq
-      exact hNot ⟨.concept C x, hα, by simp [assertionIndivs, heq]⟩
-    | role r x z =>
-      exact ⟨fun heq => hNot ⟨.role r x z, hα, by simp [assertionIndivs, heq]⟩,
-        fun heq => hNot ⟨.role r x z, hα, by simp [assertionIndivs, heq]⟩⟩
+  simp only [mem_indivs, not_exists, not_and]
+  apply forall_congr'
+  intro α
+  cases α <;> simp [assertionIndivs]
 
 private theorem indivs_subset_of_subset {ConceptName : Type u} {Role : Type v}
     {A B : ABox ConceptName Role ℕ} (h : ∀ α ∈ A, α ∈ B) :
@@ -547,25 +467,7 @@ private theorem expansion_subset {ConceptName : Type u} {Role : Type v}
     {A : ABox ConceptName Role ℕ} {Bs : List (ABox ConceptName Role ℕ)}
     (hExp : Expansion ConceptName Role A Bs) {B : ABox ConceptName Role ℕ} (hB : B ∈ Bs) :
     ∀ α ∈ A, α ∈ B := by
-  cases hExp with
-  | conj _ _ =>
-    simp only [List.mem_singleton] at hB
-    subst hB
-    intro α hα
-    simp [hα]
-  | disj _ _ _ =>
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hB
-    rcases hB with rfl | rfl <;> intro α hα <;> simp [hα]
-  | existsRole _ _ _ =>
-    simp only [List.mem_singleton] at hB
-    subst hB
-    intro α hα
-    simp [hα]
-  | forallRole _ _ _ =>
-    simp only [List.mem_singleton] at hB
-    subst hB
-    intro α hα
-    simp [hα]
+  cases hExp <;> grind
 
 private theorem expansion_exists_new {ConceptName : Type u} {Role : Type v}
     {A : ABox ConceptName Role ℕ} {Bs : List (ABox ConceptName Role ℕ)}
@@ -611,31 +513,15 @@ private theorem subconcepts_trans {ConceptName : Type u} {Role : Type v}
     {C E : Concept ConceptName Role} (hE : E ∈ subconcepts C) :
     subconcepts E ⊆ subconcepts C := by
   classical
-  induction C with
-  | atom q =>
-    simp only [subconcepts, Finset.mem_singleton] at hE
-    subst hE
-    exact Finset.Subset.rfl
-  | false =>
-    simp only [subconcepts, Finset.mem_singleton] at hE
-    subst hE
-    exact Finset.Subset.rfl
-  | not C ih =>
-    simp only [subconcepts, Finset.mem_insert] at hE
-    rcases hE with rfl | hE
-    · exact Finset.Subset.rfl
-    · exact (ih hE).trans (Finset.subset_insert _ _)
-  | or C D ihC ihD =>
-    simp only [subconcepts, Finset.mem_insert, Finset.mem_union] at hE
-    rcases hE with rfl | hC | hD
-    · exact Finset.Subset.rfl
-    · exact (ihC hC).trans (Finset.subset_union_left.trans (Finset.subset_insert _ _))
-    · exact (ihD hD).trans (Finset.subset_union_right.trans (Finset.subset_insert _ _))
-  | triangle r Cs ih =>
-    simp only [subconcepts, Finset.mem_insert] at hE
-    rcases hE with rfl | hC
-    · exact Finset.Subset.rfl
-    · exact (ih PUnit.unit hC).trans (Finset.subset_insert _ _)
+  induction C <;> simp only [subconcepts, Finset.mem_insert, Finset.mem_singleton,
+    Finset.mem_union] at hE <;> rcases hE with rfl | h
+  all_goals try exact Finset.Subset.rfl
+  case not ih => exact (ih h).trans (Finset.subset_insert _ _)
+  case or ihC ihD =>
+    rcases h with h | h
+    · exact (ihC h).trans (Finset.subset_union_left.trans (Finset.subset_insert _ _))
+    · exact (ihD h).trans (Finset.subset_union_right.trans (Finset.subset_insert _ _))
+  case triangle ih => exact (ih PUnit.unit h).trans (Finset.subset_insert _ _)
 
 private theorem mem_subconcepts_and_left {ConceptName : Type u} {Role : Type v}
     (C D : Concept ConceptName Role) : C ∈ subconcepts (C.and D) := by
@@ -774,16 +660,8 @@ private noncomputable def reachInv_init {ConceptName : Type u} {Role : Type v}
 private theorem indivs_cons_concept_of_mem {ConceptName : Type u} {Role : Type v}
     {A : ABox ConceptName Role ℕ} {C : Concept ConceptName Role} {x : ℕ}
     (hx : x ∈ indivs A) : indivs (.concept C x :: A) = indivs A := by
-  ext z
-  simp only [mem_indivs, List.mem_cons]
-  constructor
-  · rintro ⟨α, rfl | hα, hz⟩
-    · simp only [assertionIndivs, Finset.mem_singleton] at hz
-      subst hz
-      exact mem_indivs.mp hx
-    · exact ⟨α, hα, hz⟩
-  · rintro ⟨α, hα, hz⟩
-    exact ⟨α, Or.inr hα, hz⟩
+  change {x} ∪ indivs A = indivs A
+  exact Finset.union_eq_right.mpr (Finset.singleton_subset_iff.mpr hx)
 
 private def reachInv_add_concept {ConceptName : Type u} {Role : Type v}
     {V₀ : Finset ℕ} {Sub : Finset (Concept ConceptName Role)} {K : ℕ}
@@ -867,21 +745,8 @@ private theorem reachInv_step {ConceptName : Type u} {Role : Type v}
     have hyNotV : y ∉ V₀ := fun h => hyNotA (hInv.init_sub h)
     have hxy : x ≠ y := fun h => hyNotA (h ▸ hxA)
     have hIndivEq : indivs ([.concept C y, .role r x y] ++ A) = insert y (indivs A) := by
-      ext z
-      simp only [mem_indivs, List.cons_append, List.nil_append, List.mem_cons, Finset.mem_insert]
-      constructor
-      · rintro ⟨α, rfl | rfl | hα, hz⟩
-        · simp only [assertionIndivs, Finset.mem_singleton] at hz
-          exact Or.inl hz
-        · simp only [assertionIndivs, Finset.mem_insert, Finset.mem_singleton] at hz
-          rcases hz with rfl | rfl
-          · exact Or.inr (mem_indivs.mp hxA)
-          · exact Or.inl rfl
-        · exact Or.inr ⟨α, hα, hz⟩
-      · rintro (hEq | ⟨α, hα, hz⟩)
-        · subst hEq
-          exact ⟨.concept C z, Or.inl rfl, by simp [assertionIndivs]⟩
-        · exact ⟨α, Or.inr (Or.inr hα), hz⟩
+      change {y} ∪ ({x, y} ∪ indivs A) = insert y (indivs A)
+      simp [hxA]
     obtain ⟨hExSub, hExSize⟩ := hInv.concept_bound _ _ hEx
     let d' : ℕ → ℕ := Function.update hInv.depth y (hInv.depth x + 1)
     let par' : ℕ → ℕ := Function.update hInv.par y x
@@ -1350,22 +1215,10 @@ private theorem fresh_freshNat {ConceptName : Type u} {Role : Type v}
     cases hα
   | cons α rest ih =>
     intro n hn β hβ
-    rcases List.mem_cons.mp hβ with hEq | hβ'
-    · subst hEq
-      cases β with
-      | concept C x =>
-        simp only [freshNat] at hn
-        omega
-      | role r x y =>
-        simp only [freshNat] at hn
-        exact ⟨by omega, by omega⟩
-    · cases α with
-      | concept C x =>
-        simp only [freshNat] at hn
-        exact ih n (le_trans (le_max_right _ _) hn) β hβ'
-      | role r x y =>
-        simp only [freshNat] at hn
-        exact ih n (le_trans (le_max_right _ _) hn) β hβ'
+    rcases List.mem_cons.mp hβ with rfl | hβ
+    · cases β <;> simp only [freshNat] at hn <;> simp <;> omega
+    · apply ih n _ β hβ
+      cases α <;> simp only [freshNat, max_le_iff] at hn <;> exact hn.2
 
 private def canonicalInterpretation {ConceptName : Type u} {Role : Type v}
     (A : ABox ConceptName Role ℕ) : Interpretation.{u, v, 0, d} ConceptName Role ℕ where
