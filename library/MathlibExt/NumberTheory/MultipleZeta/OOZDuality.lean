@@ -360,6 +360,13 @@ private lemma unit_factor {m : ℕ} (hm : 0 < m) :
   apply PowerSeries.mul_inv_cancel
   simp [hm.ne']
 
+-- Equality modulo X^(N+1) detects agreement of all coefficients through degree N.
+private lemma residue_eq_iff_coeff (N : ℕ) (p q : ℚ⟦X⟧) :
+    residue N p = residue N q ↔ ∀ a ≤ N, coeff a p = coeff a q := by
+  rw [← sub_eq_zero, ← map_sub, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton,
+    X_pow_dvd_iff]
+  simp only [map_sub, sub_eq_zero, Nat.lt_succ_iff]
+
 -- Modulo X^(N+1), the tail of the geometric series is a finite sum.
 private lemma kernel_tail (N m n : ℕ) (hm : 0 < m) (hn : n ≤ N) :
     (∑ j ∈ Ico (n + 1) (N + 1), residue N (X ^ (m * j))) =
@@ -499,9 +506,7 @@ private lemma dual_coeff (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) (N : �
   cases k with
   | nil => rfl
   | cons a ks =>
-    obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := by
-      have := hk a (by simp)
-      exact ⟨a - 1, by omega⟩
+    obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (hk a (by simp)))
     obtain ⟨u, hu⟩ := word_ends ks
     let v := List.replicate b true ++ u
     have hv : szWord ((b + 1) :: ks) = true :: (v ++ [false]) := by
@@ -511,13 +516,8 @@ private lemma dual_coeff (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) (N : �
       simp [szDualIndex, hv]
     have hv_decode := decode_word ((b + 1) :: ks)
     rw [hv] at hv_decode
-    apply sub_eq_zero.mp
-    rw [← map_sub]
-    apply (X_pow_dvd_iff.mp _ N (Nat.lt_succ_self N))
-    apply Ideal.mem_span_singleton.mp
-    apply (Ideal.Quotient.eq_zero_iff_mem (I := Ideal.span {(X : ℚ⟦X⟧) ^ (N + 1)})).mp
-    change residue N (_ - _) = 0
-    rw [map_sub, sub_eq_zero, hr, partial_word D S h₀ hs, ← hv_decode, partial_word D S h₀ hs]
+    refine (residue_eq_iff_coeff N _ _).mp ?_ N le_rfl
+    rw [hr, partial_word D S h₀ hs, ← hv_decode, partial_word D S h₀ hs]
     exact (pairing_comm D N _ _).trans (pairing_act D N v _ _).symm
 
 end
@@ -529,12 +529,15 @@ private lemma dual_value (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
   exact dual_coeff szKernel szQMZVPartial szQMZVPartial_nil
     (by intros; simp [szKernel, geom, szQMZVPartial_cons]) k hk N
 
--- The inverse denominator is 1 + geom m. The first block has an extra factor of geom m.
+/-- For positive `m`, adding the constant term to `geom m` gives the inverse denominator. -/
+private lemma geom_add_one {m : ℕ} (hm : 0 < m) :
+    geom m + 1 = (1 - X ^ m : ℚ⟦X⟧)⁻¹ := by
+  linear_combination -(unit_factor hm)
+
+-- The first block has an extra factor of geom m.
 private lemma binomial_tail (b m : ℕ) (hm : 0 < m) :
     ∑ n ∈ range (b + 1), (b.choose n : ℚ) • geom m ^ n = ((1 - X ^ m)⁻¹ : ℚ⟦X⟧) ^ b := by
-  have h : geom m + 1 = (1 - X ^ m : ℚ⟦X⟧)⁻¹ := by
-    linear_combination -(unit_factor hm)
-  rw [← h, add_pow]
+  rw [← geom_add_one hm, add_pow]
   apply sum_congr rfl
   intro n _
   simp [Nat.cast_smul_eq_nsmul, nsmul_eq_mul, mul_comm]
@@ -581,24 +584,27 @@ private lemma eval_tail (ks : List ℕ) (M : ℕ) :
     intro m hm
     rw [binomial_tail b m (mem_Ioo.mp hm).1, ih]
 
+/-- If for every word and every degree `N` its coefficient agrees with that of the partial
+sum at `N + 1`, the same holds for rational linear combinations of words. -/
+private lemma coeff_eval_partial {Z : List ℕ → ℚ⟦X⟧} {S : List ℕ → ℕ → ℚ⟦X⟧}
+    (h : ∀ w N, coeff N (Z w) = coeff N (S w (N + 1))) (N : ℕ) (t : List ℕ →₀ ℚ) :
+    coeff N (Finsupp.linearCombination ℚ Z t) =
+      coeff N (Finsupp.linearCombination ℚ (fun w => S w (N + 1)) t) := by
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul, h]
+
 private lemma conversion (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
     Finsupp.linearCombination ℚ szQMZV (oozToSZ k) = oozQMZV k := by
   cases k with
   | nil => simp [oozToSZ_nil, szQMZV_nil, oozQMZV_nil]
   | cons a ks =>
-    obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := by
-      have := hk a (by simp)
-      exact ⟨a - 1, by omega⟩
+    obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (hk a (by simp)))
     ext N
-    have h (z : List ℕ →₀ ℚ) :
-        coeff N (Finsupp.linearCombination ℚ szQMZV z) =
-          coeff N (Finsupp.linearCombination ℚ (fun w => szQMZVPartial w (N + 1)) z) := by
-      simp [Finsupp.linearCombination_apply, Finsupp.sum, szQMZV]
-    rw [h, oozQMZV, coeff_mk, oozToSZ, eval_blocks szQMZVPartial_cons]
+    rw [coeff_eval_partial coeff_szQMZV_eq_coeff_partial, coeff_oozQMZV_cons, oozToSZ,
+      eval_blocks szQMZVPartial_cons]
     congr 1
     apply sum_congr rfl
     intro m hm
-    simp only [Nat.add_sub_cancel, binomial_head b m (mem_Ioo.mp hm).1, eval_tail]
+    rw [Nat.succ_sub_one, binomial_head b m (mem_Ioo.mp hm).1, eval_tail]
 
 private lemma eval_dual_image (w : List ℕ) :
     Finsupp.linearCombination ℚ szQMZV ((oozToSZ w).mapDomain szDualIndex) =
@@ -871,28 +877,10 @@ private lemma eval_bz_tail (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) (M : ℕ) 
       ih (fun a ha => hw a (List.mem_cons_of_mem _ ha))]
     simp
 
-private lemma coeff_bz_evaluation (k : List ℕ) (N : ℕ) :
-    coeff N ((oozToBZ k).sum fun w c => c • bzQMZV w) =
-      coeff N (Finsupp.linearCombination ℚ (fun w => bzPartial w (N + 1)) (oozToBZ k)) := by
-  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul]
-  apply Finset.sum_congr rfl
-  intro w hw
-  congr 1
-  apply coeff_bzQMZV_eq_coeff_partial _ ?_ (Nat.lt_succ_self N)
-  cases w with
-  | nil => simp
-  | cons n w =>
-    intro j hj
-    have he : n = j := by simpa using hj
-    subst j
-    have hn := Finsupp.mem_support_iff.mp hw
-    cases k with
-    | nil => simp [oozToBZ_nil] at hn
-    | cons a k =>
-      rw [oozToBZ_cons_apply] at hn
-      by_cases h : n ∈ Finset.Icc 2 a
-      · exact (Finset.mem_Icc.mp h).1
-      · simp [h] at hn
+/-- At cutoff `N + 1` the degree `N` coefficient agrees with `bzPartial` for every word. -/
+private lemma coeff_bzPartial_succ (v : List ℕ) (N : ℕ) :
+    coeff N (bzQMZV v) = coeff N (bzPartial v (N + 1)) := by
+  cases v <;> simp [bzQMZV, qMZV, bzPartial, qMZVPartial]
 
 /-- **OOZ-qMZVs of admissible indices via BZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and
 $\zeta_q^{\mathrm{BZ}}$ for the Ohno–Okuda–Zudilin and Bradley–Zhao qMZVs. Let
@@ -910,7 +898,7 @@ public theorem oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a ∈ k, 1
     (hk₁ : ∀ a ∈ k.head?, 2 ≤ a) :
     oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w := by
   ext N
-  rw [coeff_bz_evaluation]
+  rw [← Finsupp.linearCombination_apply, coeff_eval_partial coeff_bzPartial_succ]
   cases k with
   | nil => simp [oozQMZV_nil, oozToBZ_nil, bzPartial, qMZVPartial_nil]
   | cons a w =>
@@ -1100,10 +1088,8 @@ private lemma bzQMZV_dual (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) (hw₁ : �
     simp only [S, List.map_cons, bzPartial_cons, Nat.add_sub_cancel, bzKernel, geom,
       mul_pow, pow_succ]
     exact sum_congr rfl fun _ _ => by ring
-  have hc (v : List ℕ) (N : ℕ) : coeff N (bzQMZV v) = coeff N (bzPartial v (N + 1)) := by
-    cases v <;> simp [bzQMZV, qMZV, bzPartial, qMZVPartial]
   ext N
-  rw [hc, hc]
+  rw [coeff_bzPartial_succ, coeff_bzPartial_succ]
   have h := dual_coeff bzKernel S (fun _ => rfl) hs k hk N
   simpa only [S, hrestore, bzDualIndex] using h
 
@@ -1317,30 +1303,17 @@ private lemma sum_partial_replicate_one (M : ℕ) :
       sum_range_succ (fun r => szQMZVPartial (List.replicate r 1) (M + 1)) (M + 1),
       partial_replicate_one_eq_zero (Nat.lt_succ_self M), add_zero]
 
+/-- For positive `m`, substituting `X ^ m` in the all-ones series gives `(1 - X ^ m)⁻¹`. -/
+private lemma inv_factor_eq_expand {m : ℕ} (hm : 0 < m) :
+    (1 - X ^ m : ℚ⟦X⟧)⁻¹ = expand m hm.ne' (PowerSeries.mk 1) := by
+  apply (PowerSeries.inv_eq_iff_mul_eq_one (by simp [hm.ne'])).2
+  rw [← expand_X m hm.ne', ← map_one (expand m hm.ne'), ← map_sub, ← map_mul,
+    mk_one_mul_one_sub_eq_one]
+
 -- The coefficient is one precisely when a nonnegative multiplicity of size `m` gives degree `d`.
 private lemma coeff_one_add_geom {m : ℕ} (hm : 0 < m) (d : ℕ) :
     coeff d (1 + geom m) = if m ∣ d then 1 else 0 := by
-  let g : ℚ⟦X⟧ := PowerSeries.mk fun n => if m ∣ n then 1 else 0
-  have hg : (1 - X ^ m) * g = 1 := by
-    ext n
-    rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul', coeff_one]
-    by_cases hn : m ≤ n
-    · have hd : m ∣ n - m ↔ m ∣ n := by
-        constructor
-        · intro h
-          simpa [Nat.sub_add_cancel hn] using Nat.dvd_add h (dvd_refl m)
-        · exact fun h => Nat.dvd_sub h (dvd_refl m)
-      simp [hn, hd, g, show n ≠ 0 by omega]
-    · obtain rfl | hn₀ := Nat.eq_zero_or_pos n
-      · simp [g, hm.ne']
-      · have hd : ¬ m ∣ n := fun h => hn (Nat.le_of_dvd hn₀ h)
-        simp [hn, hd, g, hn₀.ne']
-  have hgeom : (1 - X ^ m) * (1 + geom m) = 1 := by
-    unfold geom
-    linear_combination (X ^ m : ℚ⟦X⟧) * unit_factor hm
-  have hunit : IsUnit (1 - X ^ m : ℚ⟦X⟧) := IsUnit.of_mul_eq_one _ (unit_factor hm)
-  rw [hunit.mul_left_cancel (hgeom.trans hg.symm)]
-  exact coeff_mk _ _
+  rw [add_comm, geom_add_one hm, inv_factor_eq_expand hm, coeff_expand, coeff_mk, Pi.one_apply]
 
 -- Divide the degree allocated to each size by that size to recover its multiplicity.
 private lemma exists_partition_of_weights {N : ℕ} {w : ℕ →₀ ℕ}
@@ -1579,24 +1552,11 @@ private lemma partial_blocks (r : ℕ) (k d : Fin r → ℕ) (t M : ℕ) :
 private lemma coeff_geom_pow {m : ℕ} (hm : 0 < m) (k a : ℕ) :
     coeff a (geom m ^ (k + 1)) =
       if 0 < a ∧ m ∣ a then ((a / m - 1).choose k : ℚ) else 0 := by
-  have hInv : expand m hm.ne' ((1 - X : ℚ⟦X⟧)⁻¹) = (1 - X ^ m)⁻¹ := by
-    symm
-    rw [PowerSeries.inv_eq_iff_mul_eq_one (by simp [hm.ne'])]
-    simpa only [map_mul, map_sub, map_one, expand_X, pow_one, mul_comm] using
-      congrArg (expand m hm.ne') (unit_factor (m := 1) (by decide))
-  have hBase : ((1 - X : ℚ⟦X⟧)⁻¹) ^ (k + 1) = (invOneSubPow ℚ (k + 1)).val := by
-    rw [invOneSubPow_eq_inv_one_sub_pow, Units.val_pow_eq_pow_val]
-    congr 1
-    change ((1 - X : ℚ⟦X⟧)⁻¹) = PowerSeries.mk 1
-    exact (PowerSeries.inv_eq_iff_mul_eq_one (by simp)).2 (mk_one_mul_one_sub_eq_one ℚ)
-  have hGeom : geom m ^ (k + 1) =
-      expand m hm.ne' ((X : ℚ⟦X⟧) ^ (k + 1) * (invOneSubPow ℚ (k + 1)).val) := by
-    rw [← hBase, map_mul, map_pow, map_pow, expand_X, hInv, geom, mul_pow]
-  rw [hGeom, coeff_expand]
+  rw [geom, inv_factor_eq_expand hm, ← expand_X m hm.ne', ← map_mul, ← map_pow,
+    mul_pow, mk_one_pow_eq_mk_choose_add, coeff_expand]
   by_cases hd : m ∣ a
   · obtain ⟨n, rfl⟩ := hd
-    rw [ite_eq_left (dvd_mul_right m n), Nat.mul_div_cancel_left _ hm,
-      coeff_X_pow_mul', invOneSubPow_val_succ_eq_mk_add_choose]
+    rw [ite_eq_left (dvd_mul_right m n), Nat.mul_div_cancel_left _ hm, coeff_X_pow_mul']
     by_cases hn : k + 1 ≤ n
     · rw [ite_eq_left hn, ite_eq_left ⟨Nat.mul_pos hm (by omega), dvd_mul_right _ _⟩, coeff_mk]
       congr 2
@@ -1608,13 +1568,6 @@ private lemma coeff_geom_pow {m : ℕ} (hm : 0 < m) (k a : ℕ) :
         rw [ite_eq_left ⟨Nat.mul_pos hm (Nat.succ_pos _), dvd_mul_right _ _⟩]
         exact_mod_cast (Nat.choose_eq_zero_of_lt (by omega) : (n + 1 - 1).choose k = 0).symm
   · rw [ite_eq_right hd, ite_eq_right (fun h => hd h.2)]
-
--- Working in the existing quotient by X^(N+1) makes each multiplicity sum finite.
-private lemma residue_eq_iff_coeff (N : ℕ) (p q : ℚ⟦X⟧) :
-    residue N p = residue N q ↔ ∀ a ≤ N, coeff a p = coeff a q := by
-  rw [← sub_eq_zero, ← map_sub, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton,
-    X_pow_dvd_iff]
-  simp only [map_sub, sub_eq_zero, Nat.lt_succ_iff]
 
 private lemma residue_geom_pow (N m k : ℕ) (hm : 0 < m) (hk : 0 < k) :
     residue N (geom m ^ k) =
