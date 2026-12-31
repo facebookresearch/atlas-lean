@@ -32,10 +32,6 @@ private noncomputable def qSeries : MvPowerSeries (Fin 2) ℚ :=
   (1 : MvPowerSeries (Fin 2) ℚ) - MvPowerSeries.X 0 +
     MvPowerSeries.X 0 * MvPowerSeries.X 1
 
-/-- The denominator factors `D_j = q ^ j - y`. -/
-private noncomputable def dSeries (j : ℕ) : MvPowerSeries (Fin 2) ℚ :=
-  qSeries ^ j - MvPowerSeries.X 1
-
 /-- The right-hand side of the main theorem, as a function of `k`. -/
 private noncomputable def tSeries (k : ℕ) : MvPowerSeries (Fin 2) ℚ :=
   let x : MvPowerSeries (Fin 2) ℚ := MvPowerSeries.X 0
@@ -43,30 +39,12 @@ private noncomputable def tSeries (k : ℕ) : MvPowerSeries (Fin 2) ℚ :=
   x ^ k * y ^ (k - 1) * (1 - y) ^ k *
     (∏ j ∈ Finset.Icc 1 k, (qSeries ^ j - y))⁻¹
 
-private theorem qSeries_constantCoeff : MvPowerSeries.constantCoeff qSeries = 1 := by
-  unfold qSeries
-  simp [MvPowerSeries.constantCoeff_X]
-
-private theorem dSeries_constantCoeff (j : ℕ) :
-    MvPowerSeries.constantCoeff (dSeries j) = 1 := by
-  unfold dSeries
-  simp [qSeries_constantCoeff, MvPowerSeries.constantCoeff_X]
-
 private theorem dSeries_constCoeff_ne (j : ℕ) :
     MvPowerSeries.constantCoeff (qSeries ^ j - MvPowerSeries.X (1 : Fin 2)) ≠ 0 := by
   have h : MvPowerSeries.constantCoeff (qSeries ^ j - MvPowerSeries.X (1 : Fin 2)) = 1 := by
     simp [qSeries, MvPowerSeries.constantCoeff_X]
   rw [h]
   exact one_ne_zero
-
--- Splitting the Icc product at the top (used for the `T_k` recurrence).
-private theorem prod_Icc_split_top (k : ℕ) (hk : 2 ≤ k) :
-    ∏ j ∈ Finset.Icc 1 k, (qSeries ^ j - MvPowerSeries.X (1 : Fin 2)) =
-      (∏ j ∈ Finset.Icc 1 (k - 1), (qSeries ^ j - MvPowerSeries.X (1 : Fin 2))) *
-        (qSeries ^ k - MvPowerSeries.X (1 : Fin 2)) := by
-  have hk1 : k - 1 + 1 = k := by omega
-  conv_lhs => rw [← hk1]
-  rw [Finset.prod_Icc_succ_top (by omega : 1 ≤ k - 1 + 1), hk1]
 
 -- Step 5 (analytic part): the right-hand side satisfies `T_k * D_k = x * y * (1 - y) * T_{k-1}`.
 private theorem tSeries_recurrence (k : ℕ) (hk : 2 ≤ k) :
@@ -394,23 +372,6 @@ private theorem coeff_X0_mul (d : Fin 2 →₀ ℕ) (φ : MvPowerSeries (Fin 2) 
     have h1 : ¬ 1 ≤ d 0 := fun hh => h (Finsupp.single_le_iff.mpr hh)
     rw [ite_eq_right h1]
 
-private theorem coeff_X1_mul (d : Fin 2 →₀ ℕ) (φ : MvPowerSeries (Fin 2) ℚ) :
-    MvPowerSeries.coeff d (MvPowerSeries.X 1 * φ) =
-      (if 1 ≤ d 1
-        then MvPowerSeries.coeff (d - Finsupp.single 1 (1 : ℕ)) φ
-        else 0) := by
-  have hX : MvPowerSeries.X (1 : Fin 2) =
-      MvPowerSeries.monomial (Finsupp.single (1 : Fin 2) (1 : ℕ))
-        (1 : ℚ) := rfl
-  rw [hX, MvPowerSeries.coeff_monomial_mul]
-  by_cases h : Finsupp.single (1 : Fin 2) (1 : ℕ) ≤ d
-  · rw [ite_eq_left h]
-    have h1 : 1 ≤ d 1 := (Finsupp.single_le_iff.mp h)
-    rw [ite_eq_left h1, one_mul]
-  · rw [ite_eq_right h]
-    have h1 : ¬ 1 ≤ d 1 := fun hh => h (Finsupp.single_le_iff.mpr hh)
-    rw [ite_eq_right h1]
-
 private theorem X0_mul_X1_eq :
     MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) =
       MvPowerSeries.monomial
@@ -534,19 +495,11 @@ private theorem isRGF_snoc_of_isRGF (n k : ℕ) (p : Fin n → Fin k)
   constructor
   · exact surjective_snoc_of_surjective n k p c hsurj
   · apply rg_snoc_of_rg n k p c hrg
-    have himg : Finset.univ.image p = Finset.univ := by
-      ext b
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      constructor
-      · intro _
-        exact trivial
-      · intro _
-        obtain ⟨a, ha⟩ := hsurj b
-        exact ⟨a, ha⟩
-    rw [himg, Finset.card_univ, Fintype.card_fin]
+    rw [Finset.image_univ_of_surjective hsurj, Finset.card_univ, Fintype.card_fin]
     exact c.isLt.le
 
--- RG words have all values below the image size.
+-- RG words have all values below the image size: at the first position holding a value `v`, the
+-- earlier letters form a proper subset of the image.
 private theorem rg_image_val_lt_card (k N : ℕ) :
     ∀ (π : Fin N → Fin k),
       (∀ i : Fin N,
@@ -554,84 +507,15 @@ private theorem rg_image_val_lt_card (k N : ℕ) :
           ((Finset.univ.filter fun j : Fin N => j < i).image π).card) →
       ∀ v : Fin k, v ∈ Finset.univ.image π →
         v.val < (Finset.univ.image π).card := by
-  induction N with
-  | zero =>
-    intro π _ v hv
-    simp only [Finset.mem_image, Finset.mem_univ, true_and] at hv
-    obtain ⟨a, _⟩ := hv
-    exact Fin.elim0 a
-  | succ n ih =>
-    intro π h v hv
-    set p : Fin n → Fin k := Fin.init π with hp
-    set c : Fin k := π (Fin.last n) with hc
-    have heq : Fin.snoc (α := fun _ => Fin k) p c = π := by
-      rw [hp, hc]
-      exact Fin.snoc_init_self _
-    have hp_rg : ∀ j : Fin n,
-        (p j).val ≤
-          ((Finset.univ.filter fun t : Fin n => t < j).image p).card := by
-      have h_snoc : ∀ i : Fin (n + 1),
-          (Fin.snoc (α := fun _ => Fin k) p c i).val ≤
-            ((Finset.univ.filter fun j : Fin (n + 1) => j < i).image
-              (Fin.snoc (α := fun _ => Fin k) p c)).card := by
-        rw [heq]
-        exact h
-      exact fun j => rg_init_of_rg_snoc n k p c h_snoc j
-    have himg : Finset.univ.image π =
-        insert c (Finset.univ.image p) := by
-      conv_lhs => rw [← heq]
-      exact image_snoc k n p c
-    rw [himg] at hv ⊢
-    simp only [Finset.mem_insert] at hv
-    rcases hv with rfl | hvS
-    · have hc_le : c.val ≤ (Finset.univ.image p).card := by
-        have hlast := h (Fin.last n)
-        have hfil : ((Finset.univ.filter fun j : Fin (n + 1) =>
-            j < Fin.last n).image π) = Finset.univ.image p := by
-          conv_lhs => rw [← heq]
-          exact image_filter_snoc_last n k p c
-        rw [hfil] at hlast
-        have hval : (π (Fin.last n)).val = c.val := rfl
-        rw [hval] at hlast
-        exact hlast
-      by_cases hmem : c ∈ Finset.univ.image p
-      · have hTeq : insert c (Finset.univ.image p) =
-            Finset.univ.image p :=
-          Finset.insert_eq_of_mem hmem
-        rw [hTeq]
-        exact ih p hp_rg c hmem
-      · have hcard : (insert c (Finset.univ.image p)).card =
-            (Finset.univ.image p).card + 1 :=
-          Finset.card_insert_of_notMem hmem
-        rw [hcard]
-        exact lt_of_le_of_lt hc_le (Nat.lt_succ_self _)
-    · have hvlt : v.val < (Finset.univ.image p).card :=
-        ih p hp_rg v hvS
-      have hle : (Finset.univ.image p).card ≤
-          (insert c (Finset.univ.image p)).card := by
-        apply Finset.card_le_card
-        exact Finset.subset_insert c _
-      exact lt_of_lt_of_le hvlt hle
-
--- Rises base cases.
-private theorem risesCount_zero (k : ℕ) (p : Fin 0 → Fin k) :
-    risesCount 0 k p = 0 := by
-  unfold risesCount
-  rw [Finset.filter_false_of_mem]
-  · exact Finset.card_empty
-  · intro q _ _
-    exact Fin.elim0 q.1
-
-private theorem risesCount_one (k : ℕ) (π : Fin 1 → Fin k) :
-    risesCount 1 k π = 0 := by
-  unfold risesCount
-  rw [Finset.filter_false_of_mem]
-  · exact Finset.card_empty
-  · intro q _
-    rintro ⟨hadj, _⟩
-    have h1 : q.1.val = 0 := Nat.lt_one_iff.mp q.1.isLt
-    have h2 : q.2.val = 0 := Nat.lt_one_iff.mp q.2.isLt
-    omega
+  intro π h v hv
+  obtain ⟨a, -, ha⟩ := Finset.mem_image.mp hv
+  obtain ⟨i, hi, hmin⟩ := Finset.exists_min_image
+    (Finset.univ.filter fun i : Fin N => π i = v) id ⟨a, by simpa using ha⟩
+  obtain rfl : π i = v := by simpa using hi
+  refine (h i).trans_lt (Finset.card_lt_card ((Finset.ssubset_iff_of_subset
+    (Finset.image_subset_image (Finset.filter_subset _ _))).mpr ⟨π i, hv, fun hmem => ?_⟩))
+  obtain ⟨j, hj, hji⟩ := Finset.mem_image.mp hmem
+  exact (hmin j (by simpa using hji)).not_gt (by simpa using hj)
 
 /-- The rise count of any word `π` of length `n + 1` on `k` letters is a sum over its `n` adjacent
 pairs of positions: `i : Fin n` contributes `1` if `π i.castSucc < π i.succ`, and `0` otherwise. -/
@@ -703,59 +587,19 @@ private theorem isRGF_snoc_castSucc_top (n k : ℕ)
       (Fin.last (k + 1)) _ _
     · intro i
       exact rg_castSucc_comp n k p' hrg' i
-    · have himg : Finset.univ.image (Fin.castSucc ∘ p') =
-          (Finset.univ.image p').image Fin.castSucc := by
-        rw [Finset.image_image]
-      have hsurj_img : Finset.univ.image p' = Finset.univ := by
-        ext b
-        simp only [Finset.mem_image, Finset.mem_univ, true_and]
-        constructor
-        · intro _
-          exact trivial
-        · intro _
-          obtain ⟨a, ha⟩ := hsurj' b
-          exact ⟨a, ha⟩
-      rw [himg, hsurj_img, Finset.card_image_of_injective _
-        (Fin.castSucc_injective _), Finset.card_univ, Fintype.card_fin,
-        Fin.val_last]
+    · rw [← Finset.image_image, Finset.image_univ_of_surjective hsurj',
+        Finset.card_image_of_injective _ (Fin.castSucc_injective _), Finset.card_univ,
+        Fintype.card_fin, Fin.val_last]
 
 -- Prefix of an RGF is an RGF when the last letter already occurs.
 private theorem isRGF_init_of_mem (n k : ℕ) (p : Fin n → Fin k) (c : Fin k)
     (hπ : IsRGF (n + 1) k
       (Fin.snoc (α := fun _ => Fin k) p c))
     (hmem : c ∈ Finset.univ.image p) : IsRGF n k p := by
-  obtain ⟨hsurj_π, hrg_π⟩ := hπ
-  constructor
-  · have himg_π : Finset.univ.image
-        (Fin.snoc (α := fun _ => Fin k) p c) = Finset.univ := by
-      ext b
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      constructor
-      · intro _
-        exact trivial
-      · intro _
-        obtain ⟨a, ha⟩ := hsurj_π b
-        exact ⟨a, ha⟩
-    have hsnoc := image_snoc k n p c
-    rw [himg_π] at hsnoc
-    have hins : insert c (Finset.univ.image p) = Finset.univ := hsnoc.symm
-    have h_eq : Finset.univ.image p = Finset.univ := by
-      have : insert c (Finset.univ.image p) = Finset.univ.image p :=
-        Finset.insert_eq_of_mem hmem
-      rw [this] at hins
-      exact hins
-    intro b
-    have hb : b ∈ Finset.univ.image p := by
-      rw [h_eq]
-      exact Finset.mem_univ b
-    simp only [Finset.mem_image, Finset.mem_univ, true_and] at hb
-    obtain ⟨a, ha⟩ := hb
-    exact ⟨a, ha⟩
-  · have h_snoc : ∀ i : Fin (n + 1),
-        (Fin.snoc (α := fun _ => Fin k) p c i).val ≤
-          ((Finset.univ.filter fun j : Fin (n + 1) => j < i).image
-            (Fin.snoc (α := fun _ => Fin k) p c)).card := hrg_π
-    exact fun j => rg_init_of_rg_snoc n k p c h_snoc j
+  refine ⟨fun b => ?_, rg_init_of_rg_snoc n k p c hπ.2⟩
+  have hb := Finset.mem_univ b
+  rw [← Finset.image_univ_of_surjective hπ.1, image_snoc, Finset.insert_eq_of_mem hmem] at hb
+  simpa using hb
 
 -- When the last letter is new, the prefix image has size `k+1`.
 private theorem card_image_init_of_not_mem (n k : ℕ)
@@ -764,22 +608,9 @@ private theorem card_image_init_of_not_mem (n k : ℕ)
       (Fin.snoc (α := fun _ => Fin (k + 2)) p c))
     (hmem : c ∉ Finset.univ.image p) :
     (Finset.univ.image p).card = k + 1 := by
-  obtain ⟨hsurj_π, _⟩ := hπ
-  have himg_π : Finset.univ.image
-      (Fin.snoc (α := fun _ => Fin (k + 2)) p c) = Finset.univ := by
-    ext b
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · intro _
-      exact trivial
-    · intro _
-      obtain ⟨a, ha⟩ := hsurj_π b
-      exact ⟨a, ha⟩
-  have hsnoc := image_snoc (k + 2) n p c
-  rw [himg_π] at hsnoc
-  have hcard : (insert c (Finset.univ.image p)).card = k + 2 := by
-    rw [← hsnoc, Finset.card_univ, Fintype.card_fin]
-  rw [Finset.card_insert_of_notMem hmem] at hcard
+  have hcard := congrArg Finset.card (image_snoc (k + 2) n p c)
+  rw [Finset.image_univ_of_surjective hπ.1, Finset.card_insert_of_notMem hmem,
+    Finset.card_univ, Fintype.card_fin] at hcard
   omega
 
 -- Prefix image with size `k+1` is exactly the `castSucc` image.
@@ -791,31 +622,12 @@ private theorem image_init_eq_castSucc_image (n k : ℕ)
     (hcard : (Finset.univ.image p).card = k + 1) :
     Finset.univ.image p =
       Finset.univ.image (Fin.castSucc : Fin (k + 1) → Fin (k + 2)) := by
-  have hlt : ∀ v : Fin (k + 2), v ∈ Finset.univ.image p → v.val < k + 1 := by
-    intro v hv
-    have hvlt := rg_image_val_lt_card (k + 2) n p hrg v hv
-    rw [hcard] at hvlt
-    exact hvlt
-  have hsub : Finset.univ.image p ⊆
-      Finset.univ.image (Fin.castSucc : Fin (k + 1) → Fin (k + 2)) := by
-    intro v hv
-    have hvlt := hlt v hv
-    let b' : Fin (k + 1) := ⟨v.val, hvlt⟩
-    have hb' : (Fin.castSucc b' : Fin (k + 2)) = v := by
-      apply Fin.ext
-      change (b'.castSucc).val = v.val
-      rw [Fin.val_castSucc]
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
-    exact ⟨b', hb'⟩
-  have hcardT : (Finset.univ.image
-      (Fin.castSucc : Fin (k + 1) → Fin (k + 2))).card = k + 1 := by
-    rw [Finset.card_image_of_injective _ (Fin.castSucc_injective _),
+  refine Finset.eq_of_subset_of_card_le (fun v hv => ?_) ?_
+  · have hlt := rg_image_val_lt_card (k + 2) n p hrg v hv
+    rw [hcard] at hlt
+    exact Finset.mem_image.mpr ⟨v.castLT hlt, Finset.mem_univ _, Fin.castSucc_castLT v hlt⟩
+  · rw [hcard, Finset.card_image_of_injective _ (Fin.castSucc_injective _),
       Finset.card_univ, Fintype.card_fin]
-  have hle : (Finset.univ.image
-      (Fin.castSucc : Fin (k + 1) → Fin (k + 2))).card ≤
-      (Finset.univ.image p).card := by
-    omega
-  exact Finset.eq_of_subset_of_card_le hsub hle
 
 -- New last letter must be the top value, with transported prefix RGF.
 private theorem exists_castSucc_of_not_mem (n k : ℕ)
@@ -826,99 +638,27 @@ private theorem exists_castSucc_of_not_mem (n k : ℕ)
     c = Fin.last (k + 1) ∧
       ∃ p' : Fin n → Fin (k + 1),
         p = Fin.castSucc ∘ p' ∧ IsRGF n (k + 1) p' := by
-  have hrg_π := hπ.2
-  have h_snoc : ∀ i : Fin (n + 1),
-      (Fin.snoc (α := fun _ => Fin (k + 2)) p c i).val ≤
-        ((Finset.univ.filter fun j : Fin (n + 1) => j < i).image
-          (Fin.snoc (α := fun _ => Fin (k + 2)) p c)).card := hrg_π
-  have hrg_p : ∀ j : Fin n,
-      (p j).val ≤
-        ((Finset.univ.filter fun t : Fin n => t < j).image p).card :=
-    fun j => rg_init_of_rg_snoc n (k + 2) p c h_snoc j
-  have hcard : (Finset.univ.image p).card = k + 1 :=
-    card_image_init_of_not_mem n k p c hπ hmem
+  have hrg_p := rg_init_of_rg_snoc n (k + 2) p c hπ.2
   have himg_eq : Finset.univ.image p =
       Finset.univ.image (Fin.castSucc : Fin (k + 1) → Fin (k + 2)) :=
-    image_init_eq_castSucc_image n k p hrg_p hcard
+    image_init_eq_castSucc_image n k p hrg_p (card_image_init_of_not_mem n k p c hπ hmem)
   have hc_last : c = Fin.last (k + 1) := by
     by_contra hne
-    obtain ⟨b', hb'⟩ := Fin.exists_castSucc_eq.mpr hne
-    have hc_mem : c ∈ Finset.univ.image
-        (Fin.castSucc : Fin (k + 1) → Fin (k + 2)) := by
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      exact ⟨b', hb'⟩
-    rw [← himg_eq] at hc_mem
-    exact hmem hc_mem
-  refine ⟨hc_last, ?_⟩
-  have hval_lt : ∀ j : Fin n, (p j).val < k + 1 := by
-    intro j
-    have hmem_j : p j ∈ Finset.univ.image p := by
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      exact ⟨j, rfl⟩
-    have hvlt := rg_image_val_lt_card (k + 2) n p hrg_p (p j) hmem_j
-    rw [hcard] at hvlt
-    exact hvlt
-  let p' : Fin n → Fin (k + 1) := fun j => ⟨(p j).val, hval_lt j⟩
-  have hp_eq : p = Fin.castSucc ∘ p' := by
-    funext j
-    apply Fin.ext
-    change (p j).val = ((Fin.castSucc ∘ p') j).val
-    rw [Function.comp_apply, Fin.val_castSucc]
-  refine ⟨p', hp_eq, ?_, ?_⟩
-  · intro b'
-    have hmem_cast : (Fin.castSucc b' : Fin (k + 2)) ∈
-        Finset.univ.image p := by
-      have hmem_univ : (Fin.castSucc b' : Fin (k + 2)) ∈
-          insert c (Finset.univ.image p) := by
-        have himg_π : Finset.univ.image
-            (Fin.snoc (α := fun _ => Fin (k + 2)) p c) = Finset.univ := by
-          ext b
-          simp only [Finset.mem_image, Finset.mem_univ, true_and]
-          constructor
-          · intro _
-            exact trivial
-          · intro _
-            obtain ⟨a, ha⟩ := hπ.1 b
-            exact ⟨a, ha⟩
-        have hsnoc := image_snoc (k + 2) n p c
-        rw [himg_π] at hsnoc
-        have : (Fin.castSucc b' : Fin (k + 2)) ∈ Finset.univ :=
-          Finset.mem_univ _
-        rw [hsnoc] at this
-        -- `hsnoc : univ = insert c (image p)`, so `this` becomes membership.
-        -- Rewrite direction: `univ = insert`, so `mem univ` becomes `mem insert`.
-        exact this
-      have hne : (Fin.castSucc b' : Fin (k + 2)) ≠ c := by
-        rw [hc_last]
-        exact Fin.castSucc_ne_last b'
-      simp only [Finset.mem_insert] at hmem_univ
-      rcases hmem_univ with h_eq | h_mem
-      · exact absurd h_eq hne
-      · exact h_mem
-    simp only [Finset.mem_image, Finset.mem_univ, true_and] at hmem_cast
-    obtain ⟨a, ha⟩ := hmem_cast
-    have ha' : (Fin.castSucc (p' a) : Fin (k + 2)) =
-        Fin.castSucc b' := by
-      have hpa : p a = Fin.castSucc (p' a) := congrFun hp_eq a
-      rw [hpa] at ha
-      exact ha
-    have hinj := Fin.castSucc_injective (k + 1) ha'
-    exact ⟨a, hinj⟩
-  · intro j
-    have hj := hrg_p j
-    have hval_eq : (p' j).val = (p j).val := rfl
-    rw [hval_eq]
-    have himg : (Finset.univ.filter fun t : Fin n => t < j).image p =
-        (((Finset.univ.filter fun t : Fin n => t < j).image p').image
-          Fin.castSucc) := by
-      conv_lhs => rw [hp_eq]
-      rw [Finset.image_image]
-    have hcard_eq : ((Finset.univ.filter fun t : Fin n => t < j).image p).card =
-        ((Finset.univ.filter fun t : Fin n => t < j).image p').card := by
-      rw [himg, Finset.card_image_of_injective _
-        (Fin.castSucc_injective _)]
-    rw [← hcard_eq]
-    exact hj
+    obtain ⟨b, rfl⟩ := Fin.exists_castSucc_eq.mpr hne
+    exact hmem (himg_eq ▸ Finset.mem_image_of_mem _ (Finset.mem_univ b))
+  have hp : ∀ j : Fin n, ∃ b : Fin (k + 1), b.castSucc = p j := fun j => by
+    have hj := Finset.mem_image_of_mem p (Finset.mem_univ j)
+    rw [himg_eq] at hj
+    simpa only [Finset.mem_image, Finset.mem_univ, true_and] using hj
+  choose p' hp' using hp
+  obtain rfl : p = Fin.castSucc ∘ p' := funext fun j => (hp' j).symm
+  refine ⟨hc_last, p', rfl, fun b => ?_, fun j => ?_⟩
+  · have hb : b.castSucc ∈ Finset.univ.image (Fin.castSucc ∘ p') :=
+      himg_eq ▸ Finset.mem_image_of_mem _ (Finset.mem_univ b)
+    simpa using hb
+  · have hj := hrg_p j
+    rwa [← Finset.image_image,
+      Finset.card_image_of_injective _ (Fin.castSucc_injective _)] at hj
 
 -- No RGFs when length is below block count.
 private theorem countRGF_eq_zero_of_lt (N r k : ℕ) (hlt : N < k) :
@@ -940,30 +680,8 @@ private theorem countRGF_zero_eq_zero (r k : ℕ) (hk : 1 ≤ k) :
 -- Splitting RGF counts by last letter.
 private theorem countRGF_succ_eq_sum (n r k : ℕ) :
     countRGF (n + 1) r k = ∑ c : Fin k, countLast n r k c := by
-  unfold countRGF countLast
-  have hequiv : {π : Fin (n + 1) → Fin k //
-        Function.Surjective π ∧
-          (∀ i : Fin (n + 1),
-            (π i).val ≤
-              ((Finset.univ.filter fun j : Fin (n + 1) => j < i).image π).card) ∧
-          risesCount (n + 1) k π = r} ≃
-      (Σ c : Fin k, {π : Fin (n + 1) → Fin k //
-        Function.Surjective π ∧
-          (∀ i : Fin (n + 1),
-            (π i).val ≤
-              ((Finset.univ.filter fun j : Fin (n + 1) => j < i).image π).card) ∧
-          risesCount (n + 1) k π = r ∧ π (Fin.last n) = c}) := by
-    refine
-      { toFun := fun π => ⟨π.1 (Fin.last n), π.1, π.2.1, π.2.2.1, π.2.2.2, rfl⟩
-        invFun := fun s => ⟨s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2.1⟩
-        left_inv := fun π => by
-          obtain ⟨π, h1, h2, h3⟩ := π
-          rfl
-        right_inv := fun s => by
-          obtain ⟨c, π, h1, h2, h3, hlast⟩ := s
-          subst hlast
-          rfl }
-  rw [Fintype.card_congr hequiv, Fintype.card_sigma]
+  simp only [countRGF, countLast, Fintype.card_subtype, ← Finset.filter_filter]
+  exact Finset.card_eq_sum_card_fiberwise fun _ _ => Finset.mem_univ _
 
 -- Converting additive rise conditions to `countLast`.
 private theorem card_prefix_eq (m R k : ℕ) (c c' : Fin k) :
@@ -1056,6 +774,68 @@ private theorem countLast_zero_eq_zero (R k : ℕ) (c : Fin (k + 2)) :
   rw [Fintype.card_fin, Fintype.card_fin] at hle
   omega
 
+/-- For any `n`, `k`, word `p` of length `n` on `k + 2` letters and letter `c`, the extension of `p`
+by `c` is an RGF exactly when `p` is an RGF, or `c` is the top letter and `p` is an RGF on the
+`k + 1` lower letters. -/
+private theorem isRGF_snoc_iff (n k : ℕ) (p : Fin n → Fin (k + 2)) (c : Fin (k + 2)) :
+    IsRGF (n + 1) (k + 2) (Fin.snoc (α := fun _ => Fin (k + 2)) p c) ↔
+      IsRGF n (k + 2) p ∨ c = Fin.last (k + 1) ∧
+        ∃ p' : Fin n → Fin (k + 1), p = Fin.castSucc ∘ p' ∧ IsRGF n (k + 1) p' := by
+  refine ⟨fun h => ?_, ?_⟩
+  · by_cases hmem : c ∈ Finset.univ.image p
+    · exact .inl (isRGF_init_of_mem n (k + 2) p c h hmem)
+    · exact .inr (exists_castSucc_of_not_mem n k p c h hmem)
+  · rintro (h | ⟨rfl, p', rfl, h⟩)
+    · exact isRGF_snoc_of_isRGF n (k + 2) p c h
+    · exact isRGF_snoc_castSucc_top n k p' h
+
+/-- Cutting off the last letter, for any `m`, `R`, `k` and letter `c`: the RGFs of length `m + 2`
+on `k` letters with `R` rises and last letter `c` correspond to the words `p` of length `m + 1`
+whose extension by `c` is an RGF and whose rise count, plus one when the last letter of `p` is
+below `c`, is `R`. -/
+private def initEquiv (m R k : ℕ) (c : Fin k) :
+    {π : Fin (m + 2) → Fin k //
+      Function.Surjective π ∧
+        (∀ i : Fin (m + 2),
+          (π i).val ≤
+            ((Finset.univ.filter fun j : Fin (m + 2) => j < i).image π).card) ∧
+        risesCount (m + 2) k π = R ∧ π (Fin.last (m + 1)) = c} ≃
+    {p : Fin (m + 1) → Fin k //
+      IsRGF (m + 2) k (Fin.snoc (α := fun _ => Fin k) p c) ∧
+        risesCount (m + 1) k p + (if p (Fin.last m) < c then 1 else 0) = R} where
+  toFun π := ⟨Fin.init π.1, by
+    obtain ⟨π, hsurj, hrg, hrise, rfl⟩ := π
+    rw [← risesCount_snoc, Fin.snoc_init_self]
+    exact ⟨⟨hsurj, hrg⟩, hrise⟩⟩
+  invFun p := ⟨Fin.snoc (α := fun _ => Fin k) p.1 c, p.2.1.1, p.2.1.2,
+    (risesCount_snoc m k p.1 c).trans p.2.2, Fin.snoc_last _ _⟩
+  left_inv := by
+    rintro ⟨π, _, _, _, rfl⟩
+    exact Subtype.ext (Fin.snoc_init_self π)
+  right_inv p := Subtype.ext (Fin.init_snoc (α := fun _ => Fin k) c p.1)
+
+/-- Splitting by last letter, for any `m`, `R`, `k` and letter `c`: the RGFs `p` of length `m + 1`
+on `k` letters whose rise count, plus one when the last letter of `p` is below `c`, is `R`
+correspond to the pairs of a letter `c'` and such a `p` ending in `c'`. -/
+private def lastLetterEquiv (m R k : ℕ) (c : Fin k) :
+    {p : Fin (m + 1) → Fin k //
+      IsRGF (m + 1) k p ∧
+        risesCount (m + 1) k p + (if p (Fin.last m) < c then 1 else 0) = R} ≃
+    Σ c' : Fin k, {p : Fin (m + 1) → Fin k //
+      Function.Surjective p ∧
+        (∀ i : Fin (m + 1),
+          (p i).val ≤
+            ((Finset.univ.filter fun j : Fin (m + 1) => j < i).image p).card) ∧
+        risesCount (m + 1) k p + (if c' < c then 1 else 0) = R ∧ p (Fin.last m) = c'} where
+  toFun p := ⟨p.1 (Fin.last m), p.1, p.2.1.1, p.2.1.2, p.2.2, rfl⟩
+  invFun s := ⟨s.2.1, ⟨s.2.2.1, s.2.2.2.1⟩, by
+    rw [s.2.2.2.2.2]
+    exact s.2.2.2.2.1⟩
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨_, p, _, _, _, rfl⟩
+    rfl
+
 -- Additive count identity when the last letter is not the top.
 private theorem countLast_additive_of_ne_top (m R k : ℕ)
     (c : Fin (k + 2)) (hc : c ≠ Fin.last (k + 1)) :
@@ -1068,104 +848,10 @@ private theorem countLast_additive_of_ne_top (m R k : ℕ)
                 ((Finset.univ.filter fun j : Fin (m + 1) => j < i).image p).card) ∧
             risesCount (m + 1) (k + 2) p + (if c' < c then 1 else 0) = R ∧
               p (Fin.last m) = c'} := by
-  unfold countLast
-  have hequiv : {π : Fin ((m + 1) + 1) → Fin (k + 2) //
-        Function.Surjective π ∧
-          (∀ i : Fin ((m + 1) + 1),
-            (π i).val ≤
-              ((Finset.univ.filter fun j : Fin ((m + 1) + 1) => j < i).image π).card) ∧
-          risesCount ((m + 1) + 1) (k + 2) π = R ∧
-            π (Fin.last (m + 1)) = c} ≃
-      (Σ c' : Fin (k + 2), {p : Fin (m + 1) → Fin (k + 2) //
-        Function.Surjective p ∧
-          (∀ i : Fin (m + 1),
-            (p i).val ≤
-              ((Finset.univ.filter fun j : Fin (m + 1) => j < i).image p).card) ∧
-          risesCount (m + 1) (k + 2) p + (if c' < c then 1 else 0) = R ∧
-            p (Fin.last m) = c'}) := by
-    refine
-      { toFun := fun π => by
-          obtain ⟨π, hsurj_π, hrg_π, hrise_π, hlast_π⟩ := π
-          let p : Fin (m + 1) → Fin (k + 2) := Fin.init π
-          have heq : Fin.snoc (α := fun _ => Fin (k + 2)) p c = π := by
-            have hinit : Fin.snoc (α := fun _ => Fin (k + 2)) p (π (Fin.last (m + 1))) =
-                π := Fin.snoc_init_self _
-            rw [hlast_π] at hinit
-            exact hinit
-          have hπ_snoc : IsRGF ((m + 1) + 1) (k + 2)
-              (Fin.snoc (α := fun _ => Fin (k + 2)) p c) := by
-            rw [heq]
-            exact ⟨hsurj_π, hrg_π⟩
-          have hmem : c ∈ Finset.univ.image p := by
-            by_cases hmem' : c ∈ Finset.univ.image p
-            · exact hmem'
-            · exfalso
-              have hc_top := (exists_castSucc_of_not_mem (m + 1) k p c hπ_snoc
-                hmem').1
-              exact hc hc_top
-          have hp_rgf : IsRGF (m + 1) (k + 2) p :=
-            isRGF_init_of_mem (m + 1) (k + 2) p c hπ_snoc hmem
-          have hadd : risesCount (m + 1) (k + 2) p +
-              (if p (Fin.last m) < c then 1 else 0) = R := by
-            have hsnoc := risesCount_snoc m (k + 2) p c
-            have hrise_snoc : risesCount ((m + 1) + 1) (k + 2)
-                (Fin.snoc (α := fun _ => Fin (k + 2)) p c) = R := by
-              rw [heq]
-              exact hrise_π
-            have hsnoc' : risesCount ((m + 1) + 1) (k + 2)
-                (Fin.snoc (α := fun _ => Fin (k + 2)) p c) =
-                risesCount (m + 1) (k + 2) p +
-                  (if p (Fin.last m) < c then 1 else 0) := by
-              have := hsnoc
-              change risesCount (m + 2) _ _ = _ at this
-              change risesCount ((m + 1) + 1) _ _ = _
-              exact this
-            rw [hsnoc'] at hrise_snoc
-            exact hrise_snoc
-          exact ⟨p (Fin.last m), p, hp_rgf.1, hp_rgf.2, hadd, rfl⟩
-        invFun := fun s => by
-          obtain ⟨c', p, hsurj_p, hrg_p, hadd, hlast_p⟩ := s
-          have hp_rgf : IsRGF (m + 1) (k + 2) p := ⟨hsurj_p, hrg_p⟩
-          have hπ_rgf : IsRGF ((m + 1) + 1) (k + 2)
-              (Fin.snoc (α := fun _ => Fin (k + 2)) p c) :=
-            isRGF_snoc_of_isRGF (m + 1) (k + 2) p c hp_rgf
-          have hrise : risesCount ((m + 1) + 1) (k + 2)
-              (Fin.snoc (α := fun _ => Fin (k + 2)) p c) = R := by
-            have hsnoc := risesCount_snoc m (k + 2) p c
-            have hif_eq : (if p (Fin.last m) < c then 1 else 0) =
-                (if c' < c then 1 else 0) := by
-              rw [hlast_p]
-            have hsnoc' : risesCount ((m + 1) + 1) (k + 2)
-                (Fin.snoc (α := fun _ => Fin (k + 2)) p c) =
-                risesCount (m + 1) (k + 2) p +
-                  (if p (Fin.last m) < c then 1 else 0) := by
-              have := hsnoc
-              change risesCount (m + 2) _ _ = _ at this
-              change risesCount ((m + 1) + 1) _ _ = _
-              exact this
-            rw [hsnoc', hif_eq]
-            exact hadd
-          have hlast : (Fin.snoc (α := fun _ => Fin (k + 2)) p c)
-              (Fin.last (m + 1)) = c := Fin.snoc_last _ _
-          exact ⟨_, hπ_rgf.1, hπ_rgf.2, hrise, hlast⟩
-        left_inv := fun π => by
-          obtain ⟨π, hsurj_π, hrg_π, hrise_π, hlast_π⟩ := π
-          apply Subtype.ext
-          change Fin.snoc (α := fun _ => Fin (k + 2)) (Fin.init π) c = π
-          have hinit : Fin.snoc (α := fun _ => Fin (k + 2)) (Fin.init π)
-              (π (Fin.last (m + 1))) = π := Fin.snoc_init_self _
-          rw [hlast_π] at hinit
-          exact hinit
-        right_inv := fun s => by
-          obtain ⟨c', p, hsurj_p, hrg_p, hadd, hlast_p⟩ := s
-          refine Sigma.subtype_ext ?_ ?_
-          · change (Fin.init
-                (Fin.snoc (α := fun _ => Fin (k + 2)) p c)) (Fin.last m) = c'
-            rw [Fin.init_snoc _ _, hlast_p]
-          · change Fin.init
-                (Fin.snoc (α := fun _ => Fin (k + 2)) p c) = p
-            exact Fin.init_snoc _ _ }
-  rw [Fintype.card_congr hequiv, Fintype.card_sigma]
+  rw [← Fintype.card_sigma]
+  exact Fintype.card_congr ((initEquiv m R (k + 2) c).trans
+    ((Equiv.subtypeEquivRight fun p => by simp [isRGF_snoc_iff, hc]).trans
+      (lastLetterEquiv m R (k + 2) c)))
 
 -- Additive count identity for the top last letter (with new-block term).
 private theorem countLast_additive_of_eq_top (m R k : ℕ) :
@@ -1185,271 +871,30 @@ private theorem countLast_additive_of_eq_top (m R k : ℕ) :
               (p' i).val ≤
                 ((Finset.univ.filter fun j : Fin (m + 1) => j < i).image p').card) ∧
             risesCount (m + 1) (k + 1) p' + 1 = R} := by
-  unfold countLast
-  have hequiv : {π : Fin ((m + 1) + 1) → Fin (k + 2) //
-        Function.Surjective π ∧
-          (∀ i : Fin ((m + 1) + 1),
-            (π i).val ≤
-              ((Finset.univ.filter fun j : Fin ((m + 1) + 1) => j < i).image π).card) ∧
-          risesCount ((m + 1) + 1) (k + 2) π = R ∧
-            π (Fin.last (m + 1)) = Fin.last (k + 1)} ≃
-      ((Σ c' : Fin (k + 2), {p : Fin (m + 1) → Fin (k + 2) //
-        Function.Surjective p ∧
-          (∀ i : Fin (m + 1),
-            (p i).val ≤
-              ((Finset.univ.filter fun j : Fin (m + 1) => j < i).image p).card) ∧
-          risesCount (m + 1) (k + 2) p +
-            (if c' < Fin.last (k + 1) then 1 else 0) = R ∧
-            p (Fin.last m) = c'}) ⊕
-        {p' : Fin (m + 1) → Fin (k + 1) //
-          Function.Surjective p' ∧
-            (∀ i : Fin (m + 1),
-              (p' i).val ≤
-                ((Finset.univ.filter fun j : Fin (m + 1) => j < i).image p').card) ∧
-            risesCount (m + 1) (k + 1) p' + 1 = R}) := by
-    refine
-      { toFun := fun π =>
-          if hmem' : Fin.last (k + 1) ∈
-              Finset.univ.image (Fin.init π.1) then
-            Sum.inl ⟨(Fin.init π.1) (Fin.last m), Fin.init π.1,
-              by
-                have hlast : π.1 (Fin.last (m + 1)) = Fin.last (k + 1) :=
-                  π.2.2.2.2
-                have hself := Fin.snoc_init_self π.1
-                have heq : Fin.snoc (α := fun _ => Fin (k + 2))
-                    (Fin.init π.1) (Fin.last (k + 1)) = π.1 := by
-                  rw [hlast] at hself
-                  exact hself
-                have hπ : IsRGF ((m + 1) + 1) (k + 2)
-                    (Fin.snoc (α := fun _ => Fin (k + 2))
-                      (Fin.init π.1) (Fin.last (k + 1))) := by
-                  rw [heq]
-                  exact ⟨π.2.1, π.2.2.1⟩
-                exact
-                  (isRGF_init_of_mem (m + 1) (k + 2) (Fin.init π.1)
-                    (Fin.last (k + 1)) hπ hmem').1,
-              by
-                have hlast : π.1 (Fin.last (m + 1)) = Fin.last (k + 1) :=
-                  π.2.2.2.2
-                have hself := Fin.snoc_init_self π.1
-                have heq : Fin.snoc (α := fun _ => Fin (k + 2))
-                    (Fin.init π.1) (Fin.last (k + 1)) = π.1 := by
-                  rw [hlast] at hself
-                  exact hself
-                have hπ : IsRGF ((m + 1) + 1) (k + 2)
-                    (Fin.snoc (α := fun _ => Fin (k + 2))
-                      (Fin.init π.1) (Fin.last (k + 1))) := by
-                  rw [heq]
-                  exact ⟨π.2.1, π.2.2.1⟩
-                exact
-                  (isRGF_init_of_mem (m + 1) (k + 2) (Fin.init π.1)
-                    (Fin.last (k + 1)) hπ hmem').2,
-              by
-                have hlast : π.1 (Fin.last (m + 1)) = Fin.last (k + 1) :=
-                  π.2.2.2.2
-                have hself := Fin.snoc_init_self π.1
-                have heq : Fin.snoc (α := fun _ => Fin (k + 2))
-                    (Fin.init π.1) (Fin.last (k + 1)) = π.1 := by
-                  rw [hlast] at hself
-                  exact hself
-                have hrises_π := π.2.2.2.1
-                have hsnoc := risesCount_snoc m (k + 2) (Fin.init π.1)
-                  (Fin.last (k + 1))
-                have hrewrite : risesCount ((m + 1) + 1) (k + 2)
-                    (Fin.snoc (α := fun _ => Fin (k + 2))
-                      (Fin.init π.1) (Fin.last (k + 1))) = R := by
-                  rw [heq]
-                  exact hrises_π
-                rw [hsnoc] at hrewrite
-                exact hrewrite,
-              rfl⟩
-          else
-            Sum.inr
-              (by
-                have hlast : π.1 (Fin.last (m + 1)) = Fin.last (k + 1) :=
-                  π.2.2.2.2
-                have hself := Fin.snoc_init_self π.1
-                have heq : Fin.snoc (α := fun _ => Fin (k + 2))
-                    (Fin.init π.1) (Fin.last (k + 1)) = π.1 := by
-                  rw [hlast] at hself
-                  exact hself
-                have hπ : IsRGF ((m + 1) + 1) (k + 2)
-                    (Fin.snoc (α := fun _ => Fin (k + 2))
-                      (Fin.init π.1) (Fin.last (k + 1))) := by
-                  rw [heq]
-                  exact ⟨π.2.1, π.2.2.1⟩
-                have hexists : ∃ p' : Fin (m + 1) → Fin (k + 1),
-                    Fin.init π.1 = Fin.castSucc ∘ p' ∧
-                      IsRGF (m + 1) (k + 1) p' :=
-                  (exists_castSucc_of_not_mem (m + 1) k (Fin.init π.1)
-                    (Fin.last (k + 1)) hπ hmem').2
-                have hspec := Classical.choose_spec hexists
-                have hp_eq : Fin.init π.1 =
-                    Fin.castSucc ∘ Classical.choose hexists := hspec.1
-                have hp_rgf : IsRGF (m + 1) (k + 1)
-                    (Classical.choose hexists) := hspec.2
-                have hrises_π := π.2.2.2.1
-                have hsnoc_top := risesCount_snoc_castSucc_top m k
-                  (Classical.choose hexists)
-                have heq' : Fin.snoc (α := fun _ => Fin (k + 2))
-                    (Fin.castSucc ∘ Classical.choose hexists)
-                    (Fin.last (k + 1)) = π.1 := by
-                  rw [← hp_eq, heq]
-                have hrewrite : risesCount ((m + 1) + 1) (k + 2)
-                    (Fin.snoc (α := fun _ => Fin (k + 2))
-                      (Fin.castSucc ∘ Classical.choose hexists)
-                      (Fin.last (k + 1))) = R := by
-                  rw [heq']
-                  exact hrises_π
-                rw [hsnoc_top] at hrewrite
-                exact ⟨Classical.choose hexists, hp_rgf.1, hp_rgf.2,
-                  hrewrite⟩)
-        invFun := fun s => match s with
-          | Sum.inl s_sigma => ⟨Fin.snoc (α := fun _ => Fin (k + 2)) s_sigma.2.1
-            (Fin.last (k + 1)),
-            by
-              exact
-                (isRGF_snoc_of_isRGF (m + 1) (k + 2) s_sigma.2.1
-                  (Fin.last (k + 1))
-                  ⟨s_sigma.2.2.1, s_sigma.2.2.2.1⟩).1,
-            by
-              exact
-                (isRGF_snoc_of_isRGF (m + 1) (k + 2) s_sigma.2.1
-                  (Fin.last (k + 1))
-                  ⟨s_sigma.2.2.1, s_sigma.2.2.2.1⟩).2,
-            by
-              have hsnoc := risesCount_snoc m (k + 2) s_sigma.2.1
-                (Fin.last (k + 1))
-              have hRises_p := s_sigma.2.2.2.2.1
-              have hLast_p := s_sigma.2.2.2.2.2
-              rw [hsnoc, hLast_p]
-              exact hRises_p,
-            by exact Fin.snoc_last _ _⟩
-          | Sum.inr s_extra => ⟨Fin.snoc (α := fun _ => Fin (k + 2))
-            (Fin.castSucc ∘ s_extra.1) (Fin.last (k + 1)),
-            by
-              exact
-                (isRGF_snoc_castSucc_top (m + 1) k s_extra.1
-                  ⟨s_extra.2.1, s_extra.2.2.1⟩).1,
-            by
-              exact
-                (isRGF_snoc_castSucc_top (m + 1) k s_extra.1
-                  ⟨s_extra.2.1, s_extra.2.2.1⟩).2,
-            by
-              have hsnoc_top := risesCount_snoc_castSucc_top m k s_extra.1
-              have hRises' := s_extra.2.2.2
-              rw [hsnoc_top]
-              exact hRises',
-            by exact Fin.snoc_last _ _⟩
-        left_inv := fun π => by
-          obtain ⟨π, hsurj_π, hrg_π, hrise_π, hlast_π⟩ := π
-          by_cases hmem' : Fin.last (k + 1) ∈
-              Finset.univ.image (Fin.init π)
-          · have hself := Fin.snoc_init_self π
-            have heq : Fin.snoc (α := fun _ => Fin (k + 2))
-                (Fin.init π) (Fin.last (k + 1)) = π := by
-              rw [hlast_π] at hself
-              exact hself
-            apply Subtype.ext
-            dsimp only
-            rw [dite_eq_left hmem']
-            dsimp only
-            exact heq
-          · have hself2 := Fin.snoc_init_self π
-            have heq2 : Fin.snoc (α := fun _ => Fin (k + 2))
-                (Fin.init π) (Fin.last (k + 1)) = π := by
-              rw [hlast_π] at hself2
-              exact hself2
-            have hπ2 : IsRGF ((m + 1) + 1) (k + 2)
-                (Fin.snoc (α := fun _ => Fin (k + 2))
-                  (Fin.init π) (Fin.last (k + 1))) := by
-              rw [heq2]
-              exact ⟨hsurj_π, hrg_π⟩
-            have hexists2 : ∃ p' : Fin (m + 1) → Fin (k + 1),
-                Fin.init π = Fin.castSucc ∘ p' ∧
-                  IsRGF (m + 1) (k + 1) p' :=
-              (exists_castSucc_of_not_mem (m + 1) k (Fin.init π)
-                (Fin.last (k + 1)) hπ2 hmem').2
-            have hspec2 := Classical.choose_spec hexists2
-            have hp_eq2 : Fin.init π =
-                Fin.castSucc ∘ Classical.choose hexists2 := hspec2.1
-            have hgoal_eq : Fin.snoc (α := fun _ => Fin (k + 2))
-                (Fin.castSucc ∘ Classical.choose hexists2)
-                (Fin.last (k + 1)) = π := by
-              rw [← hp_eq2, heq2]
-            apply Subtype.ext
-            dsimp only
-            rw [dite_eq_right hmem']
-            dsimp only
-            exact hgoal_eq
-        right_inv := fun s => by
-          cases s with
-          | inl s_sigma =>
-            have hinit_eq : Fin.init
-                (Fin.snoc (α := fun _ => Fin (k + 2)) s_sigma.2.1
-                  (Fin.last (k + 1))) = s_sigma.2.1 :=
-              Fin.init_snoc _ _
-            have hmem_p : Fin.last (k + 1) ∈
-                Finset.univ.image s_sigma.2.1 := by
-              obtain ⟨a, ha⟩ := s_sigma.2.2.1 (Fin.last (k + 1))
-              simp only [Finset.mem_image, Finset.mem_univ, true_and]
-              exact ⟨a, ha⟩
-            have hmem_ours : Fin.last (k + 1) ∈ Finset.univ.image
-                (Fin.init (Fin.snoc (α := fun _ => Fin (k + 2))
-                  s_sigma.2.1 (Fin.last (k + 1)))) := by
-              rw [hinit_eq]
-              exact hmem_p
-            simp only [dite_eq_left hmem_ours]
-            refine congrArg Sum.inl ?_
-            refine Sigma.subtype_ext ?_ ?_
-            · change (Fin.init
-                  (Fin.snoc (α := fun _ => Fin (k + 2)) s_sigma.2.1
-                    (Fin.last (k + 1)))) (Fin.last m) = s_sigma.1
-              rw [hinit_eq]
-              exact s_sigma.2.2.2.2.2
-            · change Fin.init
-                  (Fin.snoc (α := fun _ => Fin (k + 2)) s_sigma.2.1
-                    (Fin.last (k + 1))) = s_sigma.2.1
-              exact hinit_eq
-          | inr s_extra =>
-            have hinit_eq' : Fin.init
-                (Fin.snoc (α := fun _ => Fin (k + 2))
-                  (Fin.castSucc ∘ s_extra.1) (Fin.last (k + 1))) =
-                Fin.castSucc ∘ s_extra.1 := Fin.init_snoc _ _
-            have hnotmem : Fin.last (k + 1) ∉ Finset.univ.image
-                (Fin.init (Fin.snoc (α := fun _ => Fin (k + 2))
-                  (Fin.castSucc ∘ s_extra.1) (Fin.last (k + 1)))) := by
-              rw [hinit_eq']
-              intro hmem
-              simp only [Finset.mem_image, Finset.mem_univ, true_and,
-                Function.comp_apply] at hmem
-              obtain ⟨a, ha⟩ := hmem
-              exact Fin.castSucc_ne_last (s_extra.1 a) ha
-            have hexists_ours : ∃ p'' : Fin (m + 1) → Fin (k + 1),
-                Fin.init (Fin.snoc (α := fun _ => Fin (k + 2))
-                  (Fin.castSucc ∘ s_extra.1) (Fin.last (k + 1))) =
-                  Fin.castSucc ∘ p'' ∧
-                  IsRGF (m + 1) (k + 1) p'' :=
-              ⟨s_extra.1, by rw [hinit_eq'],
-                ⟨s_extra.2.1, s_extra.2.2.1⟩⟩
-            have hspec_ours := Classical.choose_spec hexists_ours
-            have hp_eq_ours : Fin.init (Fin.snoc (α := fun _ => Fin (k + 2))
-                  (Fin.castSucc ∘ s_extra.1) (Fin.last (k + 1))) =
-                Fin.castSucc ∘ Classical.choose hexists_ours :=
-              hspec_ours.1
-            have hcomp_eq : Fin.castSucc ∘ Classical.choose hexists_ours =
-                Fin.castSucc ∘ s_extra.1 := by
-              rw [← hp_eq_ours, hinit_eq']
-            have hchoose_eq : Classical.choose hexists_ours = s_extra.1 := by
-              funext j
-              have hj := congrFun hcomp_eq j
-              simp only [Function.comp_apply] at hj
-              exact Fin.castSucc_injective _ hj
-            simp only [dite_eq_right hnotmem]
-            refine congrArg Sum.inr ?_
-            apply Subtype.ext
-            exact hchoose_eq }
-  rw [Fintype.card_congr hequiv, Fintype.card_sum, Fintype.card_sigma]
+  classical
+  rw [← Fintype.card_sigma, ← Fintype.card_congr (lastLetterEquiv m R (k + 2) _),
+    Fintype.card_congr (Equiv.ofInjective _ ((Fin.castSucc_injective (k + 1)).comp_left.comp
+      (Subtype.val_injective (α := Fin (m + 1) → Fin (k + 1))))),
+    ← Fintype.card_subtype_or_disjoint]
+  · have hrises : ∀ p' : Fin (m + 1) → Fin (k + 1),
+        risesCount (m + 1) (k + 2) (Fin.castSucc ∘ p') +
+          (if (Fin.castSucc ∘ p') (Fin.last m) < Fin.last (k + 1) then 1 else 0) =
+        risesCount (m + 1) (k + 1) p' + 1 := fun p' =>
+      (risesCount_snoc m (k + 2) _ _).symm.trans (risesCount_snoc_castSucc_top m k p')
+    refine Fintype.card_congr
+      ((initEquiv m R (k + 2) _).trans (Equiv.subtypeEquivRight fun p => ?_))
+    rw [isRGF_snoc_iff]
+    constructor
+    · rintro ⟨h | ⟨-, p', rfl, h⟩, hR⟩
+      · exact .inl ⟨h, hR⟩
+      · exact .inr ⟨⟨p', h.1, h.2, (hrises p').symm.trans hR⟩, rfl⟩
+    · rintro (⟨h, hR⟩ | ⟨⟨p', hsurj, hrg, hR⟩, rfl⟩)
+      · exact ⟨.inl h, hR⟩
+      · exact ⟨.inr ⟨rfl, p', rfl, hsurj, hrg⟩, (hrises p').trans hR⟩
+  · intro r h₁ h₂ p hp
+    obtain ⟨p', rfl⟩ := h₂ p hp
+    obtain ⟨a, ha⟩ := (h₁ _ hp).1.1 (Fin.last (k + 1))
+    exact Fin.castSucc_ne_last _ ha
 
 -- The total series is the sum of per-last-letter series.
 private theorem aSeries_eq_sum_bSeries (k : ℕ) (hk : 1 ≤ k) :
@@ -1589,84 +1034,14 @@ private theorem sum_diff_aux (k n : ℕ) (c p : Fin (k + 2))
       MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
           bSeries (k + 2) p -
         MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p := by
-  have hpc : p < c := Fin.lt_def.mpr (by omega)
-  have hFcp : (if p < c then
-      MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-        bSeries (k + 2) p
-      else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p) =
-      MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-        bSeries (k + 2) p := ite_eq_left hpc
-  have hFpp : (if p < p then
-      MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-        bSeries (k + 2) p
-      else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p) =
-      MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p :=
-    ite_eq_right (lt_irrefl p)
-  have hEq : ∀ c' : Fin (k + 2), c' ≠ p →
-      (if c' < c then
-        MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          bSeries (k + 2) c'
-      else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c') =
-      (if c' < p then
-        MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          bSeries (k + 2) c'
-      else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c') := by
-    intro c' hne
-    by_cases h : c' < p
-    · have h2 : c' < c := lt_trans h hpc
-      rw [ite_eq_left h2, ite_eq_left h]
-    · have h2 : ¬ c' < c := by
-        intro h2
-        have hv1 : c'.val < c.val := Fin.lt_def.mp h2
-        have hv2 : ¬ c'.val < p.val := fun hh => h (Fin.lt_def.mpr hh)
-        have hval : c'.val = n := by omega
-        have hpval : c'.val = p.val := by omega
-        exact hne (Fin.ext hpval)
-      rw [ite_eq_right h2, ite_eq_right h]
-  have hsub : (∑ c' : Fin (k + 2),
-        (if c' < c then
-          MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) c'
-        else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) -
-      (∑ c' : Fin (k + 2),
-        (if c' < p then
-          MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) c'
-        else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) =
-      ∑ c' : Fin (k + 2),
-        ((if c' < c then
-          MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) c'
-        else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c') -
-        (if c' < p then
-          MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) c'
-        else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) := by
-    rw [Finset.sum_sub_distrib]
-  rw [hsub]
-  have hsingle : (∑ c' : Fin (k + 2),
-        ((if c' < c then
-          MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) c'
-        else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c') -
-        (if c' < p then
-          MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) c'
-        else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) =
-      ((if p < c then
-        MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          bSeries (k + 2) p
-      else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p) -
-      (if p < p then
-        MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          bSeries (k + 2) p
-      else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p)) := by
-    apply Finset.sum_eq_single p
-    · intro c' _ hne
-      rw [hEq c' hne, sub_self]
-    · intro hmem
-      simp at hmem
-  rw [hsingle, hFcp, hFpp]
+  rw [← Finset.sum_sub_distrib, Finset.sum_eq_single_of_mem p (Finset.mem_univ p)
+    fun c' _ hne => ?_]
+  · rw [ite_eq_left (Fin.lt_def.mpr (by omega) : p < c), ite_eq_right (lt_irrefl p)]
+  · have hiff : c' < c ↔ c' < p := by
+      have := Fin.val_ne_of_ne hne
+      rw [Fin.lt_def, Fin.lt_def]
+      omega
+    simp only [hiff, sub_self]
 
 private theorem bSeries_succ_of_ne_top (k n : ℕ) (c p : Fin (k + 2))
     (hc : c.val = n + 1) (hp : p.val = n) (hc_top : c ≠ Fin.last (k + 1)) :
@@ -1678,26 +1053,8 @@ private theorem bSeries_succ_of_ne_top (k n : ℕ) (c p : Fin (k + 2))
     have hcval : c.val = k + 1 + 1 := by omega
     have hlt := c.isLt
     omega
-  have hBc := bSeries_eq_of_ne_top k c hc_top
-  have hBp := bSeries_eq_of_ne_top k p hplast
-  have hdiff := sum_diff_aux k n c p hc hp
-  have hEq : bSeries (k + 2) c - bSeries (k + 2) p =
-      MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          bSeries (k + 2) p -
-        MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p := by
-    conv_lhs => rw [hBc, hBp]
-    exact hdiff
-  have h1 : bSeries (k + 2) c =
-      bSeries (k + 2) p +
-        (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) p -
-          MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p) := by
-    have hsub : bSeries (k + 2) c =
-        bSeries (k + 2) p + (bSeries (k + 2) c - bSeries (k + 2) p) := by
-      ring
-    rw [hEq] at hsub
-    exact hsub
-  rw [h1]
+  rw [bSeries_eq_of_ne_top k c hc_top, sub_eq_iff_eq_add.mp (sum_diff_aux k n c p hc hp),
+    ← bSeries_eq_of_ne_top k p hplast]
   unfold qSeries
   ring
 
@@ -1706,63 +1063,14 @@ private theorem bSeries_top_succ (k : ℕ) (p : Fin (k + 2)) (hp : p.val = k) :
       qSeries * bSeries (k + 2) p +
         MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
           aSeries (k + 1) := by
-  have hlast_val : (Fin.last (k + 1)).val = k + 1 := Fin.val_last _
   have hplast : p ≠ Fin.last (k + 1) := by
     intro h
     have hv := congrArg Fin.val h
     rw [hp, Fin.val_last] at hv
     omega
-  have hBc := bSeries_eq_of_eq_top k
-  have hBp := bSeries_eq_of_ne_top k p hplast
-  have hdiff := sum_diff_aux k k (Fin.last (k + 1)) p hlast_val hp
-  have hEq : bSeries (k + 2) (Fin.last (k + 1)) - bSeries (k + 2) p =
-      (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          bSeries (k + 2) p -
-        MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p) +
-        MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          aSeries (k + 1) := by
-    conv_lhs => rw [hBc, hBp]
-    have hring : ((∑ c' : Fin (k + 2),
-            (if c' < Fin.last (k + 1) then
-              MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c'
-            else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) +
-            MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-              aSeries (k + 1)) -
-            (∑ c' : Fin (k + 2),
-              (if c' < p then
-                MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                  bSeries (k + 2) c'
-              else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) =
-          ((∑ c' : Fin (k + 2),
-              (if c' < Fin.last (k + 1) then
-                MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                  bSeries (k + 2) c'
-              else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) -
-            (∑ c' : Fin (k + 2),
-              (if c' < p then
-                MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                  bSeries (k + 2) c'
-              else MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) +
-            MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-              aSeries (k + 1) := by
-      ring
-    rw [hring, hdiff]
-  have h1 : bSeries (k + 2) (Fin.last (k + 1)) =
-      bSeries (k + 2) p +
-        (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            bSeries (k + 2) p -
-          MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) p) +
-        MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          aSeries (k + 1) := by
-    have hsub : bSeries (k + 2) (Fin.last (k + 1)) =
-        bSeries (k + 2) p +
-          (bSeries (k + 2) (Fin.last (k + 1)) - bSeries (k + 2) p) := by
-      ring
-    rw [hEq] at hsub
-    rw [hsub]
-    ring
-  rw [h1]
+  rw [bSeries_eq_of_eq_top k,
+    sub_eq_iff_eq_add.mp (sum_diff_aux k k (Fin.last (k + 1)) p (Fin.val_last _) hp),
+    ← bSeries_eq_of_ne_top k p hplast]
   unfold qSeries
   ring
 
@@ -1955,97 +1263,10 @@ private theorem eq_single0_iff (d : Fin 2 →₀ ℕ) :
 private theorem aSeries_one_mul :
     aSeries 1 * (1 - MvPowerSeries.X (0 : Fin 2)) =
       MvPowerSeries.X (0 : Fin 2) := by
-  apply MvPowerSeries.ext
-  intro d
-  have hmul : aSeries 1 * (1 - MvPowerSeries.X (0 : Fin 2)) =
-      aSeries 1 - MvPowerSeries.X (0 : Fin 2) * aSeries 1 := by
-    ring
-  rw [hmul, map_sub, MvPowerSeries.coeff_X, coeff_aSeries, coeff_X0_mul]
-  have hiff := eq_single0_iff d
-  by_cases h1 : d 1 = 0
-  · by_cases h0 : d 0 = 0
-    · have hA : (countRGF (d 0) (d 1) 1 : ℚ) = 0 := by
-        rw [countRGF_k1]
-        have hneg : ¬ (1 ≤ d 0 ∧ d 1 = 0) := by omega
-        rw [ite_eq_right hneg, Nat.cast_zero]
-      have hXA : (if 1 ≤ d 0 then
-          MvPowerSeries.coeff (d - Finsupp.single (0 : Fin 2) (1 : ℕ))
-            (aSeries 1) else (0 : ℚ)) = 0 := by
-        have hle : ¬ 1 ≤ d 0 := by omega
-        rw [ite_eq_right hle]
-      rw [hA, hXA, sub_zero]
-      have hne : ¬ d = Finsupp.single (0 : Fin 2) (1 : ℕ) := by
-        intro heq
-        have hcon := hiff.mp heq
-        omega
-      rw [ite_eq_right hne]
-    · by_cases h0' : d 0 = 1
-      · have hA : (countRGF (d 0) (d 1) 1 : ℚ) = 1 := by
-          rw [countRGF_k1]
-          have hpos : 1 ≤ d 0 ∧ d 1 = 0 := by omega
-          rw [ite_eq_left hpos, Nat.cast_one]
-        have hsub0 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 = 0 := by
-          rw [sub_single0_eval0]
-          omega
-        have hsub1 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 1 = 0 := by
-          rw [sub_single0_eval1]
-          exact h1
-        have hXA : (if 1 ≤ d 0 then
-            MvPowerSeries.coeff (d - Finsupp.single (0 : Fin 2) (1 : ℕ))
-              (aSeries 1) else (0 : ℚ)) = 0 := by
-          have hle : 1 ≤ d 0 := by omega
-          rw [ite_eq_left hle, coeff_aSeries, hsub0, hsub1, countRGF_k1]
-          have hneg : ¬ (1 ≤ (0 : ℕ) ∧ (0 : ℕ) = 0) := by omega
-          rw [ite_eq_right hneg, Nat.cast_zero]
-        have heq : d = Finsupp.single (0 : Fin 2) (1 : ℕ) :=
-          hiff.mpr ⟨h0', h1⟩
-        rw [hA, hXA, sub_zero, ite_eq_left heq]
-      · have hA : (countRGF (d 0) (d 1) 1 : ℚ) = 1 := by
-          rw [countRGF_k1]
-          have hpos : 1 ≤ d 0 ∧ d 1 = 0 := by omega
-          rw [ite_eq_left hpos, Nat.cast_one]
-        have hle : 1 ≤ d 0 := by omega
-        have hsub0 : 1 ≤ (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 := by
-          rw [sub_single0_eval0]
-          omega
-        have hsub1 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 1 = 0 := by
-          rw [sub_single0_eval1]
-          exact h1
-        have hXA : (if 1 ≤ d 0 then
-            MvPowerSeries.coeff (d - Finsupp.single (0 : Fin 2) (1 : ℕ))
-              (aSeries 1) else (0 : ℚ)) = 1 := by
-          rw [ite_eq_left hle, coeff_aSeries, hsub1, countRGF_k1]
-          have hpos : 1 ≤ (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 ∧
-              (0 : ℕ) = 0 := ⟨hsub0, rfl⟩
-          rw [ite_eq_left hpos, Nat.cast_one]
-        have hne : ¬ d = Finsupp.single (0 : Fin 2) (1 : ℕ) := by
-          intro heq
-          have hcon := hiff.mp heq
-          omega
-        rw [hA, hXA, ite_eq_right hne, sub_self]
-  · have hA : (countRGF (d 0) (d 1) 1 : ℚ) = 0 := by
-      rw [countRGF_k1]
-      have hneg : ¬ (1 ≤ d 0 ∧ d 1 = 0) := by omega
-      rw [ite_eq_right hneg, Nat.cast_zero]
-    have hsub1 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 1 ≠ 0 := by
-      rw [sub_single0_eval1]
-      exact h1
-    have hXA : (if 1 ≤ d 0 then
-        MvPowerSeries.coeff (d - Finsupp.single (0 : Fin 2) (1 : ℕ))
-          (aSeries 1) else (0 : ℚ)) = 0 := by
-      by_cases hle : 1 ≤ d 0
-      · rw [ite_eq_left hle, coeff_aSeries, countRGF_k1]
-        have hneg : ¬ (1 ≤ (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 ∧
-            (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 1 = 0) := by
-          intro hcon
-          exact hsub1 hcon.2
-        rw [ite_eq_right hneg, Nat.cast_zero]
-      · rw [ite_eq_right hle]
-    have hne : ¬ d = Finsupp.single (0 : Fin 2) (1 : ℕ) := by
-      intro heq
-      have hcon := hiff.mp heq
-      omega
-    rw [hA, hXA, ite_eq_right hne, sub_zero]
+  ext d
+  rw [mul_sub, mul_one, map_sub, mul_comm, coeff_X0_mul, MvPowerSeries.coeff_X]
+  simp only [coeff_aSeries, countRGF_k1, eq_single0_iff, sub_single0_eval0, sub_single0_eval1]
+  split_ifs <;> first | omega | norm_num
 
 private theorem dOne_eq : qSeries ^ 1 - MvPowerSeries.X (1 : Fin 2) =
     (1 - MvPowerSeries.X (0 : Fin 2)) * (1 - MvPowerSeries.X (1 : Fin 2)) := by
