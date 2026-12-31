@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP
+import all CSLibExt.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
@@ -20,9 +20,8 @@ star, noncanonical binary encoding of a one-edge tree), negative instances (four
 disconnected four-cycle plus isolated vertex with `n - 1` edges, degree at most `3` and a grid
 embedding, triangle, duplicate edge, reversed edge, self-loop, out-of-range vertex, empty and
 truncated bit strings), and extraction of the polynomial-time verifier equivalence from
-`binaryTreePartialGridRecognition_mem_NP`. Concrete evaluations of the private raw verifier on
-valid and malformed encoded witnesses live at the end of
-`CSLibExt.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP`.
+`binaryTreePartialGridRecognition_mem_NP`. We also test the decoded check on concrete records,
+including a repeated vertex id, and check three pairs of bit strings that fail to decode.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP
@@ -42,6 +41,29 @@ private abbrev star4 : UnitLengthTreeGridEmbeddingInstance :=
 private abbrev c4PlusIso : UnitLengthTreeGridEmbeddingInstance :=
   (5, [(0, 1), (1, 2), (2, 3), (3, 0)])
 private abbrev triangle : UnitLengthTreeGridEmbeddingInstance := (3, [(0, 1), (1, 2), (2, 0)])
+
+example : check singleVertex [(0, 0, 0, 0, 0, [])] = true := by decide
+
+example : check edgeInst [(0, 0, 0, 0, 0, [1]), (1, 1, 0, 0, 1, [0])] = true := by decide
+
+-- The second record repeats the first vertex's id instead of giving its own index.
+example : check edgeInst [(0, 0, 0, 0, 0, [1]), (0, 1, 0, 0, 1, [0])] = false := by decide
+
+-- The isolated vertex lists a parent but has no incident edge.
+example : check c4PlusIso
+    [(0, 0, 0, 0, 0, [1, 3]), (1, 1, 0, 0, 1, [0, 2]), (2, 1, 1, 1, 2, [1, 3]),
+      (3, 0, 1, 2, 3, [2, 0]), (4, 2, 0, 0, 1, [])] = false := by decide
+
+-- A malformed witness, a truncated witness and a malformed instance, respectively.
+example : bitDecode (α := UnitLengthTreeGridEmbeddingInstance × List Rec)
+    (delimit (bitEncode singleVertex) ++ [true]) = none := rfl
+
+example : bitDecode (α := UnitLengthTreeGridEmbeddingInstance × List Rec)
+    (delimit (bitEncode edgeInst) ++ (delimit (bitEncode ((0, 0, 0, 0, 0, [1]) : Rec)) ++ [true])) =
+    none := rfl
+
+example : bitDecode (α := UnitLengthTreeGridEmbeddingInstance × List Rec)
+    (delimit [true] ++ bitEncode ([(0, 0, 0, 0, 0, [])] : List Rec)) = none := rfl
 
 private theorem emptyGraph_rejected :
     binaryTreePartialGridRecognitionDec (bitEncode emptyGraph) = false := by
