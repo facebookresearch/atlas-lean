@@ -247,6 +247,25 @@ open TorPort
 section TorZeroBridge
 variable {R : Type u} [CommRing R]
 
+/-- Over a commutative ring `R`, for a morphism `f : X ⟶ X'` of `R`-modules and an `R`-module
+`Y`, the map on `Tor₀` induced by `f` in the first variable with second argument `Y` is mono
+if and only if tensoring `f` on the right with `Y` gives an injective map. -/
+private theorem torZero_map_mono_iff_rTensor_injective {X X' : ModuleCat.{u} R}
+    (f : X ⟶ X') (Y : ModuleCat.{u} R) :
+    Mono (((Tor (ModuleCat.{u} R) 0).map f).app Y) ↔ Function.Injective (f.hom.rTensor Y) := by
+  have : PreservesFiniteColimits ((curriedTensor (ModuleCat.{u} R)).obj X) :=
+    PreservesColimitsOfSize.preservesFiniteColimits _
+  have : PreservesFiniteColimits ((curriedTensor (ModuleCat.{u} R)).obj X') :=
+    PreservesColimitsOfSize.preservesFiniteColimits _
+  have hsq := NatTrans.congr_app (NatTrans.fromLeftDerivedZero_naturality_functor
+    ((curriedTensor (ModuleCat.{u} R)).map f)) Y
+  simp only [NatTrans.comp_app] at hsq
+  change Mono ((NatTrans.leftDerived ((curriedTensor (ModuleCat.{u} R)).map f) 0).app Y) ↔ _
+  rw [← mono_comp_iff_of_mono _
+    (((curriedTensor (ModuleCat.{u} R)).obj X').fromLeftDerivedZero.app Y),
+    hsq, mono_comp_iff_of_isIso]
+  exact ModuleCat.mono_iff_injective _
+
 private theorem ar_rTensor_injective_of_tor1_isZero
     {A B M : Type u} [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
     [AddCommGroup M] [Module R M] (e : A →ₗ[R] B) (he : Function.Injective e)
@@ -269,31 +288,8 @@ private theorem ar_rTensor_injective_of_tor1_isZero
   obtain ⟨P⟩ : Nonempty (ProjectiveResolution (ModuleCat.of R M)) :=
     HasProjectiveResolution.out
   have hδ : torLES_torDelta (P := P) S₀ hS 0 = 0 := h1.eq_of_src _ _
-  haveI hmono : Mono (((Tor (ModuleCat.{u} R) 0).map S₀.f).app (ModuleCat.of R M)) :=
-    (torLES_tor_exact₁ (P := P) S₀ hS 0).mono_g hδ
-  haveI : PreservesFiniteColimits ((curriedTensor (ModuleCat.{u} R)).obj S₀.X₁) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
-  haveI : PreservesFiniteColimits ((curriedTensor (ModuleCat.{u} R)).obj S₀.X₂) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
-  have hsq := NatTrans.congr_app (NatTrans.fromLeftDerivedZero_naturality_functor
-    ((curriedTensor (ModuleCat.{u} R)).map S₀.f)) (ModuleCat.of R M)
-  have hfac : ((curriedTensor (ModuleCat.{u} R)).map S₀.f).app (ModuleCat.of R M) =
-      inv (((curriedTensor (ModuleCat.{u} R)).obj S₀.X₁).fromLeftDerivedZero.app
-        (ModuleCat.of R M)) ≫
-      (((Tor (ModuleCat.{u} R) 0).map S₀.f).app (ModuleCat.of R M) ≫
-      ((curriedTensor (ModuleCat.{u} R)).obj S₀.X₂).fromLeftDerivedZero.app
-        (ModuleCat.of R M)) :=
-    (IsIso.eq_inv_comp (((curriedTensor (ModuleCat.{u} R)).obj
-      S₀.X₁).fromLeftDerivedZero.app (ModuleCat.of R M))).mpr hsq.symm
-  haveI hmono₂ : Mono (((curriedTensor (ModuleCat.{u} R)).obj S₀.X₂).fromLeftDerivedZero.app
-      (ModuleCat.of R M)) := IsIso.mono_of_iso _
-  haveI hmono₁ : Mono (inv (((curriedTensor (ModuleCat.{u} R)).obj
-      S₀.X₁).fromLeftDerivedZero.app (ModuleCat.of R M))) := IsIso.mono_of_iso _
-  have hm2 : Mono (((curriedTensor (ModuleCat.{u} R)).map S₀.f).app (ModuleCat.of R M)) := by
-    rw [hfac]
-    exact mono_comp' hmono₁ (mono_comp' hmono hmono₂)
-  exact (ModuleCat.mono_iff_injective
-    (((curriedTensor (ModuleCat.{u} R)).map S₀.f).app (ModuleCat.of R M))).mp hm2
+  exact (torZero_map_mono_iff_rTensor_injective S₀.f (ModuleCat.of R M)).mp
+    ((torLES_tor_exact₁ (P := P) S₀ hS 0).mono_g hδ)
 
 end TorZeroBridge
 
@@ -328,27 +324,8 @@ variable {R : Type u} [CommRing R]
 private theorem kwFF9_tor0_map_mono_of_rTensor_injective {X X' : ModuleCat.{u} R}
     (f : X ⟶ X') (Y : ModuleCat.{u} R)
     (hinj : Function.Injective (LinearMap.rTensor Y f.hom)) :
-    Mono (((Tor (ModuleCat.{u} R) 0).map f).app Y) := by
-  haveI : PreservesFiniteColimits ((curriedTensor (ModuleCat.{u} R)).obj X) :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
-  haveI : PreservesFiniteColimits ((curriedTensor (ModuleCat.{u} R)).obj X') :=
-    PreservesColimitsOfSize.preservesFiniteColimits _
-  have hsq := NatTrans.congr_app (NatTrans.fromLeftDerivedZero_naturality_functor
-    ((curriedTensor (ModuleCat.{u} R)).map f)) Y
-  rw [ModuleCat.mono_iff_injective]
-  intro a b hab
-  have hpt : ∀ z,
-      ((((curriedTensor (ModuleCat.{u} R)).obj X').fromLeftDerivedZero.app Y).hom)
-        (((((Tor (ModuleCat.{u} R) 0).map f).app Y).hom) z) =
-      ((((curriedTensor (ModuleCat.{u} R)).map f).app Y).hom)
-        (((((curriedTensor (ModuleCat.{u} R)).obj X).fromLeftDerivedZero.app Y).hom) z) :=
-    fun z => LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hsq) z
-  have hinj' : Function.Injective
-      ((((curriedTensor (ModuleCat.{u} R)).map f).app Y).hom) := hinj
-  have hiso : Function.Injective
-      ((((curriedTensor (ModuleCat.{u} R)).obj X).fromLeftDerivedZero.app Y).hom) :=
-    (ModuleCat.mono_iff_injective _).mp (IsIso.mono_of_iso _)
-  apply hiso; apply hinj'; rw [← hpt a, ← hpt b, hab]
+    Mono (((Tor (ModuleCat.{u} R) 0).map f).app Y) :=
+  (MK00Port.torZero_map_mono_iff_rTensor_injective f Y).mpr hinj
 
 private theorem kwFF9_idealSES_shortExact {S : Type u} [CommRing S] (I : Ideal S) :
     (ShortComplex.mk (ModuleCat.ofHom I.subtype) (ModuleCat.ofHom (Submodule.mkQ I))
@@ -532,38 +509,18 @@ private theorem kwFF13_restrictScalars_subtype_rTensor_inj_of_flat
     (K' : Ideal (S ⧸ I)) [Module.Flat (S ⧸ I) ((S ⧸ I) ⊗[S] M)] :
     Function.Injective
       ((Submodule.subtype ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor M) := by
-
   have hinjQ : Function.Injective (K'.subtype.rTensor ((S ⧸ I) ⊗[S] M)) :=
     Module.Flat.rTensor_preserves_injective_linearMap K'.subtype
       (Submodule.injective_subtype K')
-
-  let eK : ↥K' ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] M) →ₗ[S ⧸ I] ↥K' ⊗[S] M :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).toLinearMap
-  let eQ : (S ⧸ I) ⊗[S ⧸ I] ((S ⧸ I) ⊗[S] M) →ₗ[S ⧸ I] (S ⧸ I) ⊗[S] M :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) (S ⧸ I) M).toLinearMap
-  have hnat : ∀ w, (Submodule.subtype
-        ((K' : Submodule (S ⧸ I) (S ⧸ I)).restrictScalars S)).rTensor M (eK w)
-      = eQ (K'.subtype.rTensor ((S ⧸ I) ⊗[S] M) w) := fun w => by
-    induction w using TensorProduct.induction_on with
-    | zero => simp only [map_zero]; exact map_zero _
-    | tmul k ab =>
-      induction ab using TensorProduct.induction_on with
-      | zero => simp only [TensorProduct.tmul_zero, map_zero]; exact map_zero _
-      | tmul a n => rfl
-      | add x y hx hy =>
-        simp only [TensorProduct.tmul_add, map_add]
-        exact (map_add _ _ _).trans (congrArg₂ HAdd.hAdd hx hy)
-    | add x y hx hy =>
-      simp only [map_add]; exact (map_add _ _ _).trans (congrArg₂ HAdd.hAdd hx hy)
-
-  intro z₁ z₂ hz
-  obtain ⟨w₁, rfl⟩ :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).surjective z₁
-  obtain ⟨w₂, rfl⟩ :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).surjective z₂
-  exact congrArg eK (hinjQ
-    ((TensorProduct.AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I)
-      (S ⧸ I) M).injective ((hnat w₁).symm.trans (hz.trans (hnat w₂)))))
+  let eK := (AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) K' M).symm
+  let eQ := (AlgebraTensorModule.cancelBaseChange S (S ⧸ I) (S ⧸ I) (S ⧸ I) M).symm
+  have hnat (z : ↥K' ⊗[S] M) : K'.subtype.rTensor ((S ⧸ I) ⊗[S] M) (eK z) =
+      eQ ((K'.subtype.restrictScalars S).rTensor M z) := by
+    induction z using TensorProduct.inductionOn with
+    | tmul k m => rfl
+    | add x y hx hy => simp only [map_add, hx, hy]
+  intro x y hxy
+  exact eK.injective (hinjQ ((hnat x).trans ((congrArg eQ hxy).trans (hnat y).symm)))
 
 end BaseChange
 
@@ -640,23 +597,14 @@ private theorem flat_of_faithfullyFlat_of_flat (R S M : Type u) [CommRing R] [Co
   intro J
   have hM : Function.Injective (J.subtype.lTensor M) :=
     Module.Flat.iff_lTensor_injective'.mp inferInstance J
-  have key : ∀ z, TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M R
-      ((J.subtype.baseChange S).lTensor M z) =
-      J.subtype.lTensor M (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M J z) := by
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | add x y hx hy => simp only [map_add, hx, hy]
-    | tmul m w =>
-      induction w using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
-      | tmul s j => simp
-  have hbc : Function.Injective (J.subtype.baseChange S) := by
-    rw [← Module.FaithfullyFlat.lTensor_injective_iff_injective S M]
-    intro a b hab
-    apply (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M J).injective
-    apply hM
-    rw [← key, ← key, hab]
-  exact hbc
+  change Function.Injective (J.subtype.baseChange S)
+  rw [← Module.FaithfullyFlat.lTensor_injective_iff_injective S M]
+  intro a b hab
+  apply (AlgebraTensorModule.cancelBaseChange R S S M J).injective
+  apply hM
+  have key := AlgebraTensorModule.lTensor_comp_cancelBaseChange R S S (M := M) J.subtype
+  exact (DFunLike.congr_fun key a).trans ((congrArg
+    (AlgebraTensorModule.cancelBaseChange R S S M R) hab).trans (DFunLike.congr_fun key b).symm)
 end LocalCritPort
 
 /-- Local flatness criterion in a tower of local rings: if `S'` is flat over
