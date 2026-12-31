@@ -17,7 +17,8 @@ MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
 MathlibExtTest.Combinatorics.InfiniteWord.CrochemoreSquarefreeCriterion
 
 # Added in December 2026 for the same profile (many kernel `decide` proofs under
-# a raised heartbeat limit), not for a measured peak.
+# a raised heartbeat limit), not for a measured peak. The Lean process of the
+# last one has since peaked at 25.7 GB of real memory.
 MathlibExt.GroupTheory.ExactlyOneNoncommutator
 MathlibExt.GroupTheory.AutomorphismGroupProperSubgroupKourovka15Problem27
 MathlibExt.Combinatorics.UnitStepWalkThreeTermProgressionErdosProblem192
@@ -40,8 +41,9 @@ MathlibExt.NumberTheory.QuarticSplittingAboveThirteenAndSixtyOne
 MathlibExt.NumberTheory.FirstFailuresOfPowerOfTwoMultiplicitiesForOddBinomialResidues
 MathlibExt.NumberTheory.MestreBoundary229TwistPair
 
-# Did not build in 16 GiB of address space, even with small thread stacks; real
-# peak not measured yet.
+# Did not build in 16 GiB of address space, even with small thread stacks. The
+# first one's real peak is not measured yet; the second one's Lean process
+# peaked at 23.0 GB (December 2026).
 MathlibExt.NumberTheory.ModularCoordinateCyclesModulo4096
 MathlibExt.NumberTheory.LeastFactorialMultiplesThrough1024
 
@@ -51,3 +53,38 @@ MathlibExt.NumberTheory.ReversalClassesOfTenDigitContinuants
 MathlibExt.NumberTheory.WatsonSignedDivisorsThroughTwoHundredForty
 MathlibExt.NumberTheory.SignChangesInDistinctPartCycleWeightsWithAndWithoutSingletons
 MathlibExt.NumberTheory.FourSquareShellsAtTwentyNineAndSixtyOne
+
+# Each one's Lean process peaked at 11 to 15 GB of real memory, measured outside
+# CI while other modules built beside it (December 2026). They stand in order of
+# build time, from under 1 minute to 9, so that the 16-core runner pairs modules
+# that take about as long. 33 more modules peaked at 8 to 11 GB and are left out:
+# with them, this step would take about two and a half hours when it builds
+# every module, and in push builds it stops after two.
+MathlibExt.NumberTheory.AThreeAdicEulerNumeratorFromFourGenusFourPointCounts
+MathlibExt.NumberTheory.StarkHeegner.TwistCharacters
+MathlibExt.NumberTheory.KatoPolynomialsForTwentySixGTwoWeights
+MathlibExt.NumberTheory.MinimalDivisorParametersForTheCyclotomicPrimalitySieve
+MathlibExt.NumberTheory.CommonBernoulliFibresAtFourPowersOfSeventeen
+MathlibExt.Combinatorics.SimpleGraph.RamseyThreeTenLowerBound
+MathlibExtTest.Probability.RandomPermutationSignedSuccessions
+MathlibExt.NumberTheory.SignsOfTheReciprocalMoebiusSumThroughFiveHundred
+MathlibExt.NumberTheory.OddStepRefinedFibersOfTheInverseCollatzTree
+CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Short.ClosestShortRadius
+MathlibExtTest.Probability.ExponentialGreedyMatchingCost
+MathlibExt.NumberTheory.SixShortModelClassesWithThirtySixPointsAtThirtyOne
+MathlibExt.AlgebraicGeometry.PolarisedAbelianScheme
+MathlibExt.NumberTheory.MaximalTotientFibersOnThreeSmoothShiftedPrimes
+MathlibExt.GroupTheory.Kourovka21Problem134b
+MathlibExt.NumberTheory.ThreeHermitianPointLattices
+MathlibExt.NumberTheory.RationalLineIncidenceOnTheCubicWithLastCoefficientTwo
+MathlibExt.NumberTheory.ThreeCMJointTraces
+MathlibExt.NumberTheory.SeventeenCMRoots293
+MathlibExt.NumberTheory.PentagonResolventsOfTheAlternatingQuintic
+MathlibExt.NumberTheory.PrimitiveRootTwoCensus
+CSLibExt.Complexity.NPComplete.PartitionIntoCliquesCubicPlanarHardness.Gate
+MathlibExt.Combinatorics.CohenMacaulayPartitionability
+MathlibExt.NumberTheory.SharpSumAndProductGrowthOfFiveNonzeroResiduesModuloSeventeen
+MathlibExt.NumberTheory.Digits.KaprekarClassification
+MathlibExtTest.Probability.BipartiteRandomMappingCore
+MathlibExt.NumberTheory.BremnerCubicBadPrimeFibers
+MathlibExt.AlgebraicGeometry.CanonicalLogRootArrowModels
