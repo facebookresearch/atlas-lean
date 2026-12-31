@@ -1439,8 +1439,13 @@ private theorem pointwiseSeparable_of_finite {Z ι : Type*} [Finite ι]
   ⟨Set.univ, Set.countable_univ, fun i => ⟨fun _ => i, fun _ => Set.mem_univ i,
     fun _ => tendsto_const_nhds⟩⟩
 
-/-- Empirical complexity is bounded by a coordinate bound. -/
-private theorem abs_rademacherComplexity_sampleValues_le {Z ι : Type*}
+/-- **Empirical Rademacher complexity of bounded functions: for functions $F_i : Z \to \mathbb{R}$
+with $|F_i(z)| \le B$ for all $i$ and $z$, where $B \ge 0$, and a sample $S$ of $n$ points of $Z$,
+the Rademacher complexity of the set of vectors $(F_i(S_1), \dots, F_i(S_n))$ is at most $B$ in
+absolute value.**
+
+Source: derived here. -/
+theorem abs_rademacherComplexity_sampleValues_le {Z ι : Type*}
     {F : ι → Z → ℝ} {n : ℕ} {B : ℝ} (hB : 0 ≤ B)
     (hF : ∀ i z, |F i z| ≤ B) (S : Fin n → Z) :
     |rademacherComplexity (sampleValues (Set.range F) S)| ≤ B := by
