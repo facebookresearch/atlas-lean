@@ -35,7 +35,8 @@ a separate question.
 ## Localization at a cell module
 
 - [Equivalences, local objects and localization at a module](module-locality.md)
-- [Local modules and extension across acyclic subcomplex inclusions](local-lifting.md)
+- [Strict extension into an E-local module](strict-extension-into-an-e-local-module.md)
+- [Testing E-locality by acyclic cell inclusions](testing-e-locality-by-acyclic-cell-inclusions.md)
 - [Free associative algebras preserve equivalences detected by a cell module](free-associative.md)
 - [Pushing out an acyclic algebra subcomplex inclusion](cell-pushouts.md)
 - [Localization of a cell associative algebra](cell-algebras.md)
