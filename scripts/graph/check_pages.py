@@ -1707,7 +1707,7 @@ class Check:
                                                            *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in heads) if words else []
             if others:
-                wider, wider_lines = index(self.head.commit, heads + others[:200])
+                wider, wider_lines = index(self.head.commit, heads + others)
                 for name in unresolved:
                     if name in wider and wider[name][4] is not None:
                         after[name] = wider[name]
@@ -1766,14 +1766,15 @@ class Check:
                 continue
             removed.remove(name)
         if removed:
-            # A name the change's files no longer declare may be declared in another file of the head.
+            # A name the change's files no longer declare may be declared in another file of the head. All the files that
+            # hold its word are read together, the change's own too: private copies in several of them declare nothing.
             short = {name.rsplit(".", 1)[-1].strip("«»") for name in removed}
-            others = sorted(path for path in self.git.grep(self.head.commit, sorted(short),
-                                                           *(wiki.source_folder(library) for library in LIBRARIES))
-                            if in_libraries(path) and path not in {new for _, new in files})
-            if others:
-                elsewhere, _ = index(self.head.commit, others[:200])
-                removed = [name for name in removed if name not in elsewhere]
+            holding = sorted(path for path in self.git.grep(self.head.commit, sorted(short),
+                                                            *(wiki.source_folder(library) for library in LIBRARIES))
+                             if in_libraries(path))
+            if holding:
+                declared, _ = index(self.head.commit, holding)
+                removed = [name for name in removed if name not in declared]
         now = self.credited_by(self.head, set(removed))
         for name in removed:
             path = before[name][0]
@@ -2192,7 +2193,8 @@ def statement(lines: list[str], line: int, name: str = "", whole: bool = False, 
 def alias_target(source, declaration):
     """The declaration an alias names, through any chain, or None: SourceIndex.reached, which knows it when the
     target is above the alias in its file, else the first of the alias's candidate names that the index declares
-    once, as Lean takes the first it can see, here assuming the file that declares it is imported."""
+    once, as Lean takes the first it can see, here assuming the file that declares it is imported. What Lean does
+    not see there does not count: a declaration below the alias, and a private or wanted one of another file."""
     for _ in range(20):
         if declaration.alias is None:
             return declaration
@@ -2200,7 +2202,9 @@ def alias_target(source, declaration):
         if reached is not None:
             return reached
         for candidate in declaration.alias.candidates:
-            found = source.occurrences(candidate)
+            found = [item for item in source.occurrences(candidate)
+                     if (item.line < declaration.line if item.path == declaration.path
+                         else not (item.private or item.keyword.endswith("_wanted")))]
             if len(found) > 1:
                 return None
             if found:
