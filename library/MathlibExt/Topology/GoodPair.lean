@@ -74,14 +74,11 @@ statement here is derived for that application. -/
 theorem preimage_image_eq_of_collapse
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) {O : Set X}
     (hO : A ⊆ O ∨ Disjoint O A) : q ⁻¹' (q '' O) = O := by
-  ext x
-  refine ⟨?_, fun hx => ⟨x, hx, rfl⟩⟩
-  rintro ⟨o, ho, hox⟩
+  refine Subset.antisymm ?_ (subset_preimage_image q O)
+  rintro x ⟨o, ho, hox⟩
   rcases (hker o x).1 hox with rfl | ⟨hoA, hxA⟩
   · exact ho
-  · rcases hO with hO | hO
-    · exact hO hxA
-    · exact absurd hoA (Set.disjoint_left.1 hO ho)
+  · exact (hO.resolve_right (not_disjoint_iff.2 ⟨o, ho, hoA⟩)) hxA
 
 /-- **Open saturated sets have open images under a collapse.** Let $q \colon X \to Y$ be a
 quotient map identifying two points exactly when they are equal or both lie in $A$. If an
@@ -96,6 +93,13 @@ theorem isOpen_image_of_collapse (hq : IsQuotientMap q)
   rw [← hq.isCoinducing.isOpen_preimage, preimage_image_eq_of_collapse hker hO]
   exact hOo
 
+omit [TopologicalSpace X] [TopologicalSpace Y] in
+private lemma restrict_eq_iff_of_collapse
+    (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A))
+    {S : Set X} {T : Set Y} (h : MapsTo q S T) {x y : S} :
+    h.restrict q S T x = h.restrict q S T y ↔ x = y ∨ ((x : X) ∈ A ∧ (y : X) ∈ A) := by
+  rw [Subtype.ext_iff, h.val_restrict_apply, h.val_restrict_apply, hker, Subtype.ext_iff]
+
 /-- **Restricting a collapse to a saturated set.** Let $q \colon X \to Y$ be a quotient map
 identifying two points exactly when they are equal or both lie in a closed set $A$. If a set
 $S \subseteq X$ contains $A$ or is disjoint from $A$, and $T = q(S)$, then the restriction
@@ -108,57 +112,29 @@ theorem restrict_of_collapse (hq : IsQuotientMap q)
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) (hA : IsClosed A)
     {S : Set X} {T : Set Y} (hS : A ⊆ S ∨ Disjoint S A) (hST : q '' S = T) :
     IsQuotientMap ((Set.mapsTo_iff_image_subset.2 hST.le).restrict q S T) := by
-  set g := (Set.mapsTo_iff_image_subset.2 hST.le).restrict q S T with hg
-  have hgval : ∀ s : S, (g s : Y) = q s := fun _ => rfl
+  have hm := Set.mapsTo_iff_image_subset.2 hST.le
+  let g := hm.restrict q S T
+  have hsurj : Function.Surjective g := hm.restrict_surjective_iff.2 hST.ge
   refine ⟨IsCoinducing.of_isOpen_preimage_iff_isOpen fun s => ⟨fun hs => ?_, fun hs =>
-    hs.preimage (hq.continuous.restrict _)⟩, ?_⟩
-  · obtain ⟨O, hOo, hOs⟩ := isOpen_induced_iff.1 hs
-    have hmemO : ∀ x : S, (x : X) ∈ O ↔ g x ∈ s := fun x => by
-      change x ∈ Subtype.val ⁻¹' O ↔ x ∈ g ⁻¹' s
-      rw [hOs]
-    -- Every point of `T` is the image of a point of `S`.
-    have hT : ∀ y : T, ∃ x : S, g x = y := by
-      rintro ⟨y, hy⟩
-      rw [← hST] at hy
-      obtain ⟨x, hx, rfl⟩ := hy
-      exact ⟨⟨x, hx⟩, rfl⟩
-    by_cases hA' : ∃ x : S, (x : X) ∈ A ∧ g x ∈ s
-    · obtain ⟨x₀, hx₀A, hx₀s⟩ := hA'
-      have hAS : A ⊆ S := by
-        rcases hS with hS | hS
-        · exact hS
-        · exact absurd hx₀A (Set.disjoint_left.1 hS x₀.2)
-      have hAO : A ⊆ O := by
-        intro a ha
-        have hga : g ⟨a, hAS ha⟩ = g x₀ := Subtype.ext ((hker a x₀).2 (Or.inr ⟨ha, hx₀A⟩))
-        exact (hmemO ⟨a, hAS ha⟩).2 (hga ▸ hx₀s)
-      have hEq : s = Subtype.val ⁻¹' (q '' O) := by
-        ext y
-        obtain ⟨x, rfl⟩ := hT y
-        change g x ∈ s ↔ (g x : Y) ∈ q '' O
-        rw [hgval, ← hmemO, ← Set.mem_preimage (f := q),
-          preimage_image_eq_of_collapse hker (Or.inl hAO)]
-      rw [hEq]
-      exact (isOpen_image_of_collapse hq hker hOo (Or.inl hAO)).preimage continuous_subtype_val
-    · simp only [not_exists, not_and] at hA'
-      have hdisj : Disjoint (O \ A) A := Set.disjoint_sdiff_left
-      have hEq : s = Subtype.val ⁻¹' (q '' (O \ A)) := by
-        ext y
-        obtain ⟨x, rfl⟩ := hT y
-        change g x ∈ s ↔ (g x : Y) ∈ q '' (O \ A)
-        rw [hgval, ← Set.mem_preimage (f := q), preimage_image_eq_of_collapse hker (Or.inr hdisj)]
-        constructor
-        · intro hx
-          exact ⟨(hmemO x).2 hx, fun hxA => hA' x hxA hx⟩
-        · intro hx
-          exact (hmemO x).1 hx.1
-      rw [hEq]
-      exact (isOpen_image_of_collapse hq hker (hOo.sdiff hA) (Or.inr hdisj)).preimage
-        continuous_subtype_val
-  · rintro ⟨y, hy⟩
-    rw [← hST] at hy
-    obtain ⟨x, hx, rfl⟩ := hy
-    exact ⟨⟨x, hx⟩, rfl⟩
+    hs.preimage (hq.continuous.restrict hm)⟩, hsurj⟩
+  obtain ⟨O, hOo, hOs⟩ := isOpen_induced_iff.1 hs
+  have hmem (x : S) : (x : X) ∈ O ↔ g x ∈ s := Set.ext_iff.mp hOs x
+  -- Choose a saturated open set with the same trace on `S` as `O`.
+  obtain ⟨U, hU, hUA, hUs⟩ : ∃ U : Set X, IsOpen U ∧ (A ⊆ U ∨ Disjoint U A) ∧
+      (Subtype.val : S → X) ⁻¹' U = g ⁻¹' s := by
+    by_cases h : ∃ x : S, (x : X) ∈ A ∧ g x ∈ s
+    · obtain ⟨x, hxA, hxs⟩ := h
+      have hAS := hS.resolve_right (not_disjoint_iff.2 ⟨x, x.2, hxA⟩)
+      refine ⟨O, hOo, .inl ?_, hOs⟩
+      intro a ha
+      have he : g ⟨a, hAS ha⟩ = g x := (restrict_eq_iff_of_collapse hker hm).2 (.inr ⟨ha, hxA⟩)
+      exact (hmem ⟨a, hAS ha⟩).2 (he.symm ▸ hxs)
+    · refine ⟨O \ A, hOo.sdiff hA, .inr disjoint_sdiff_left, Set.ext fun x => ?_⟩
+      exact ⟨fun hx => (hmem x).1 hx.1, fun hx => ⟨(hmem x).2 hx, fun ha => h ⟨x, ha, hx⟩⟩⟩
+  refine isOpen_induced_iff.2 ⟨q '' U, hq.isOpen_image_of_collapse hker hU hUA, ?_⟩
+  apply hsurj.preimage_injective
+  change (Subtype.val : S → X) ⁻¹' (q ⁻¹' (q '' U)) = g ⁻¹' s
+  rw [preimage_image_eq_of_collapse hker hUA, hUs]
 
 /-- **A collapse is a homeomorphism away from the collapsed set.** Let $q \colon X \to Y$ be
 a quotient map identifying two points exactly when they are equal or both lie in a closed
@@ -175,10 +151,8 @@ theorem isHomeomorph_restrict_of_collapse (hq : IsQuotientMap q)
   refine isHomeomorph_iff_isQuotientMap_injective.2
     ⟨restrict_of_collapse hq hker hA (Or.inr hS) hST, ?_⟩
   intro x y hxy
-  have hxy' : q x = q y := congrArg Subtype.val hxy
-  rcases (hker x y).1 hxy' with h | ⟨hx, _⟩
-  · exact Subtype.ext h
-  · exact absurd hx (Set.disjoint_left.1 hS x.2)
+  have h := (restrict_eq_iff_of_collapse hker (mapsTo_iff_image_subset.2 hST.le)).1 hxy
+  exact h.resolve_right fun hx => disjoint_left.1 hS x.2 hx.1
 
 /-- **A homotopy fixing the collapsed subspace descends to the quotient.** Let $q:X\to Y$ be a
 quotient map identifying $x,x'$ precisely when $x=x'$ or both belong to a closed subset $A$.
@@ -195,32 +169,19 @@ theorem exists_homotopy_descend_of_collapse (hq : IsQuotientMap q)
     (hFA : ∀ v : V, (v : X) ∈ A → ∀ t, F (v, t) = v) :
     ∃ G : C((q '' V) × I, q '' V),
       ∀ (v : V) (t : I), (G (⟨q v, Set.mem_image_of_mem q v.2⟩, t) : Y) = q (F (v, t)) := by
-  set g := (Set.mapsTo_iff_image_subset.2 (le_refl (q '' V))).restrict q V (q '' V) with hg
+  let g := (mapsTo_image q V).restrict q V (q '' V)
   have hgq : IsQuotientMap g := restrict_of_collapse hq hker hA (Or.inl hAV) rfl
-  have hgval : ∀ v : V, (g v : Y) = q v := fun _ => rfl
-  -- `g ∘ F` is constant on the fibres of `g` in the first variable.
-  have hfac : ∀ (v w : V) (t : I), g v = g w → g (F (v, t)) = g (F (w, t)) := by
-    intro v w t hvw
-    have h' : q v = q w := congrArg Subtype.val hvw
-    rcases (hker v w).1 h' with h | ⟨hv, hw⟩
-    · rw [Subtype.ext h]
-    · rw [hFA v hv t, hFA w hw t]
-      exact hvw
-  let sec : q '' V → V := Function.surjInv hgq.surjective
-  have hsec : ∀ y, g (sec y) = y := Function.surjInv_eq hgq.surjective
+  obtain ⟨sec, hsec⟩ := hgq.surjective.hasRightInverse
   let G : (q '' V) × I → q '' V := fun p => g (F (sec p.1, p.2))
-  have hGg : ∀ (v : V) (t : I), G (g v, t) = g (F (v, t)) := fun v t =>
-    hfac _ _ t (hsec (g v))
-  have hGcont : Continuous G := by
-    refine hgq.continuous_lift_prod_left ?_
-    have : (fun p : V × I => G (g p.1, p.2)) = fun p => g (F p) := by
-      funext p
-      exact hGg p.1 p.2
-    rw [this]
-    exact hgq.continuous.comp F.continuous
-  exact ⟨⟨G, hGcont⟩, fun v t => by
-    change (G (g v, t) : Y) = q (F (v, t))
-    rw [hGg]
-    rfl⟩
+  have hGg (v : V) (t : I) : G (g v, t) = g (F (v, t)) := by
+    have he := hsec (g v)
+    change g (F (sec (g v), t)) = g (F (v, t))
+    rcases (restrict_eq_iff_of_collapse hker (mapsTo_image q V)).1 he with h | ⟨hs, hv⟩
+    · rw [h]
+    · rw [hFA _ hs t, hFA v hv t]
+      exact he
+  refine ⟨⟨G, hgq.continuous_lift_prod_left ?_⟩, fun v t => congrArg Subtype.val (hGg v t)⟩
+  simp_rw [hGg]
+  exact hgq.continuous.comp F.continuous
 
 end Topology.IsQuotientMap
