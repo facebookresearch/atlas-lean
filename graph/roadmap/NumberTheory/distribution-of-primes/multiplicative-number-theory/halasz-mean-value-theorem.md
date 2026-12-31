@@ -39,7 +39,7 @@ $$
 
 ## Proof depends on
 
-- [Weighted triangle inequality for pretentious distance](weighted-pretentious-triangle-inequality.md)
+- [Finite weighted triangle inequality for pretentious distances](finite-weighted-triangle-inequality-for-pretentious-distances.md)
 - [Uniform separation of Archimedean twists at primes](uniform-separation-of-archimedean-twists.md)
 - [Wintner's mean-value theorem](../../arithmetic-functions/multiplicative-functions/mean-values-and-correlations/wintner-s-mean-value-theorem/wintner-mean-value.md)
 - [Quantitative Halász–Granville–Soundararajan upper bound for multiplicative sums](halasz-quantitative-upper-bound.md)
