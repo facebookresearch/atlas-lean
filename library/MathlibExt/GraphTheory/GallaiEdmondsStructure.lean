@@ -34,93 +34,88 @@ private theorem max_size {M : G.Subgraph} (hm : M.IsMatching)
     (hc : M.edgeSet.ncard = matchingNum G) :
     IsMaximumMatching G M := ⟨hm, fun _ hP ↦ hc ▸ ncard_le_matchingNum hP⟩
 
+omit [Finite V] in
+/-- Let `R` be a matching of a graph `H` on `V`, let `L` be a graph on `W` and let `f : W → V` be
+injective. The edges `xy` of `L` with `f x` and `f y` matched to each other by `R` form a
+matching of `L`. -/
+private theorem restrict_matching {W : Type*} {L : SimpleGraph W} {H : SimpleGraph V}
+    {R : H.Subgraph} (hm : R.IsMatching) {f : W → V} (inj : Function.Injective f) :
+    ∃ P : L.Subgraph, P.IsMatching ∧ ∀ x y, P.Adj x y ↔ L.Adj x y ∧ R.Adj (f x) (f y) :=
+  ⟨{ verts := {x | ∃ y, L.Adj x y ∧ R.Adj (f x) (f y)}
+     Adj := fun x y ↦ L.Adj x y ∧ R.Adj (f x) (f y)
+     adj_sub := And.left
+     edge_vert := fun h ↦ ⟨_, h⟩
+     symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩ },
+    fun _ ⟨y, h⟩ ↦ ⟨y, h, fun _ hw ↦ inj (hm.eq_of_adj_left hw.2 h.2)⟩, fun _ _ ↦ Iff.rfl⟩
+
 -- Keep the vertex type fixed, leaving a deleted vertex isolated. Only this private stability
 -- argument uses isolated placeholders; the public component counts use induced subgraphs.
-private abbrev up {a : V} (P : (G.deleteIncidenceSet a).Subgraph) : G.Subgraph :=
-  P.map (Hom.ofLE (G.deleteIncidenceSet_le _))
-
 omit [Finite V] in
-private theorem up_verts {a : V} (P : (G.deleteIncidenceSet a).Subgraph) : (up P).verts = P.verts :=
-  Set.image_id _
-
-omit [Finite V] in
-private theorem up_count {a : V} (P : (G.deleteIncidenceSet a).Subgraph) :
-    (up P).edgeSet.ncard = P.edgeSet.ncard := by
-  let f : G.deleteIncidenceSet a →g G := Hom.ofLE (G.deleteIncidenceSet_le _)
-  exact (congrArg Set.ncard (Subgraph.edgeSet_map f P)).trans
-    (Set.ncard_image_of_injective _ (Sym2.map.injective Function.injective_id))
+/-- A matching `P` of `G` with all edges at `a` deleted is also a matching of `G`, with the same
+vertices and the same number of edges. -/
+private theorem lift_matching {a : V} {P : (G.deleteIncidenceSet a).Subgraph}
+    (hp : P.IsMatching) :
+    ∃ Q : G.Subgraph, Q.IsMatching ∧ Q.verts = P.verts ∧ Q.edgeSet.ncard = P.edgeSet.ncard :=
+  ⟨_, hp.map_ofLE (G.deleteIncidenceSet_le _), Set.image_id _,
+    (congrArg Set.ncard (Subgraph.edgeSet_map _ P)).trans
+      (Set.ncard_image_of_injective _ (Sym2.map.injective Function.injective_id))⟩
 
 omit [Finite V] in
 private theorem erase_free {a : V} {P : (G.deleteIncidenceSet a).Subgraph} (hp : P.IsMatching) :
     a ∉ P.verts := by
   intro ha; obtain ⟨z, h, _⟩ := hp ha; exact (deleteIncidenceSet_adj.mp (P.adj_sub h)).2.1 rfl
 
-private theorem cut_edge {M : G.Subgraph} (hm : M.IsMatching) {a z : V} (he : M.Adj a z) :
-    ∃ R : (G.deleteIncidenceSet a).Subgraph, R.IsMatching ∧ R.verts = M.verts \ {a, z} ∧
-      R.edgeSet.ncard + 1 = M.edgeSet.ncard ∧
+/-- Let `M` be a maximum matching of the finite graph `G` and let `a` be a vertex covered by every
+maximum matching. Then `M` matches `a` to some `z`, and removing the edge `az` from `M` gives a
+maximum matching `R` of the graph with all edges at `a` deleted. This `R` covers exactly the
+vertices of `M` other than `a` and `z`, has one edge fewer than a maximum matching of `G`, and
+consists of the edges of `M` that avoid `a`. -/
+private theorem cut_maximum {M : G.Subgraph} (hm : IsMaximumMatching G M) {a : V}
+    (ha : a ∉ gallaiD G) :
+    ∃ (z : V) (R : (G.deleteIncidenceSet a).Subgraph), M.Adj a z ∧ IsMaximumMatching _ R ∧
+      R.verts = M.verts \ {a, z} ∧ R.edgeSet.ncard + 1 = matchingNum G ∧
       ∀ x y, R.Adj x y ↔ M.Adj x y ∧ x ≠ a ∧ y ≠ a := by
-  let R : (G.deleteIncidenceSet a).Subgraph := {
-    verts := M.verts \ {a, z}
-    Adj := fun x y ↦ M.Adj x y ∧ x ≠ a ∧ y ≠ a
-    adj_sub := fun h ↦ deleteIncidenceSet_adj.mpr ⟨M.adj_sub h.1, h.2⟩
-    edge_vert := by
-      intro x y h
-      refine ⟨h.1.fst_mem, ?_⟩
-      rintro (rfl | eq)
-      · exact h.2.1 rfl
-      · have yz := hm.eq_of_adj_left (eq ▸ h.1) he.symm
-        exact h.2.2 yz
-    symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩ }
-  have hr : R.IsMatching := by
-    rintro x ⟨hx, hs⟩
-    obtain ⟨y, h, _⟩ := hm hx
-    refine ⟨y, ⟨h, fun e ↦ hs (.inl e), ?_⟩, fun w hw ↦ hm.eq_of_adj_left hw.1 h⟩
-    rintro rfl; exact hs (.inr (hm.eq_of_adj_left h.symm he))
-  refine ⟨R, hr, rfl, ?_, fun _ _ ↦ Iff.rfl⟩
-  have pair : ({a, z} : Set V) ⊆ M.verts :=
-    Set.insert_subset he.fst_mem (Set.singleton_subset_iff.mpr he.snd_mem)
-  have size := Set.ncard_sdiff_add_ncard_of_subset pair
-  rw [Set.ncard_pair (M.adj_sub he).ne, matching_verts_ncard_eq G hm] at size
-  have loc := matching_verts_ncard_eq (G.deleteIncidenceSet a) hr
-  change (M.verts \ {a, z}).ncard = _ at loc; omega
-
-private theorem drop_at {a : V} (ha : a ∉ gallaiD G) :
-    matchingNum (G.deleteIncidenceSet a) + 1 = matchingNum G := by
-  obtain ⟨M, hm⟩ := exists_maximum_matching G
-  obtain ⟨z, haz, _⟩ := hm.1 (covered_of_notMem_gallaiD G hm ha)
-  obtain ⟨R, hr, _, size, _⟩ := cut_edge hm.1 haz
-  obtain ⟨Q, hq⟩ := exists_maximum_matching (G.deleteIncidenceSet a)
-  have upM := hq.1.map_ofLE (G.deleteIncidenceSet_le _)
-  have upsize := up_count Q
-  have low := ncard_le_matchingNum hr
-  have high := ncard_le_matchingNum (M := up Q) upM
-  rw [hm.ncard_eq_matchingNum] at size
-  rw [hq.ncard_eq_matchingNum] at upsize
-  have ne : (up Q).edgeSet.ncard ≠ matchingNum G := fun eq ↦
-    ha ⟨up Q, max_size upM eq, up_verts Q ▸ erase_free hq.1⟩
+  obtain ⟨z, he, _⟩ := hm.1 (covered_of_notMem_gallaiD G hm ha)
+  obtain ⟨R, hr, hR⟩ :=
+    restrict_matching (L := G.deleteIncidenceSet a) hm.1 Function.injective_id
+  have adj (x y : V) : R.Adj x y ↔ M.Adj x y ∧ x ≠ a ∧ y ≠ a := by
+    rw [hR, deleteIncidenceSet_adj]
+    exact ⟨fun h ↦ ⟨h.2, h.1.2⟩, fun h ↦ ⟨⟨M.adj_sub h.1, h.2⟩, h.1⟩⟩
+  have verts : R.verts = M.verts \ {a, z} := by
+    ext x; constructor
+    · intro hx; obtain ⟨y, h, _⟩ := hr hx; obtain ⟨h, hxa, hya⟩ := (adj x y).mp h
+      refine ⟨h.fst_mem, ?_⟩; rintro (e | rfl)
+      exacts [hxa e, hya (hm.1.eq_of_adj_left h he.symm)]
+    · rintro ⟨hx, hs⟩; obtain ⟨y, h, _⟩ := hm.1 hx
+      exact ((adj x y).mpr ⟨h, fun e ↦ hs (.inl e), fun e ↦
+        hs (.inr (hm.1.eq_of_adj_left (e ▸ h.symm) he))⟩).fst_mem
+  have size := Set.ncard_sdiff_add_ncard_of_subset
+    (Set.insert_subset he.fst_mem (Set.singleton_subset_iff.mpr he.snd_mem))
+  rw [← verts, Set.ncard_pair (M.adj_sub he).ne, matching_verts_ncard_eq G hm.1,
+    matching_verts_ncard_eq _ hr, hm.ncard_eq_matchingNum] at size
+  refine ⟨z, R, he, ⟨hr, fun P hp ↦ ?_⟩, verts, by omega, adj⟩
+  obtain ⟨Q, hq, vQ, count⟩ := lift_matching hp
+  have le := ncard_le_matchingNum hq
+  have ne : Q.edgeSet.ncard ≠ matchingNum G := fun eq ↦
+    ha ⟨Q, max_size hq eq, vQ ▸ erase_free hp⟩
   omega
 
 private theorem add_free_pair {a x : V} (ha : a ∉ gallaiD G) (e : G.Adj a x)
     {P : (G.deleteIncidenceSet a).Subgraph} (hp : IsMaximumMatching _ P) (hx : x ∉ P.verts) :
     ∃ N : G.Subgraph, IsMaximumMatching G N ∧ N.verts = insert a (insert x P.verts) := by
-  let Q := up P
-  let F := G.subgraphOfAdj e
-  have hQ : Q.IsMatching := hp.1.map_ofLE _
-  have hF := Subgraph.IsMatching.subgraphOfAdj e
-  have dis : Disjoint F.verts Q.verts := by
-    rw [up_verts, subgraphOfAdj_verts, Set.disjoint_left]; rintro _ (rfl | eq)
-    · exact erase_free hp.1
-    · exact (Set.mem_singleton_iff.mp eq).symm ▸ hx
-  let N := F ⊔ Q
-  have hm := hF.sup hQ (dis.mono F.support_subset_verts Q.support_subset_verts)
+  obtain ⟨M, hM⟩ := exists_maximum_matching G
+  obtain ⟨_, R, _, hR, _, size, _⟩ := cut_maximum hM ha
+  obtain ⟨Q, hQ, vQ, count⟩ := lift_matching hp.1
+  have dis : Disjoint (G.subgraphOfAdj e).verts Q.verts := by
+    rw [vQ, subgraphOfAdj_verts, Set.disjoint_insert_left, Set.disjoint_singleton_left]
+    exact ⟨erase_free hp.1, hx⟩
+  have hm := (Subgraph.IsMatching.subgraphOfAdj e).sup hQ
+    (dis.mono (Subgraph.support_subset_verts _) Q.support_subset_verts)
   have vcount := Set.ncard_union_eq dis
-  change N.verts.ncard = _ at vcount
-  rw [matching_verts_ncard_eq _ hm, subgraphOfAdj_verts, Set.ncard_pair e.ne, up_verts,
-    matching_verts_ncard_eq _ hp.1, hp.ncard_eq_matchingNum] at vcount
-  change 2 * N.edgeSet.ncard = 2 + 2 * matchingNum (G.deleteIncidenceSet a) at vcount
-  have d := drop_at ha
-  refine ⟨N, max_size hm (by omega), ?_⟩
-  change F.verts ∪ Q.verts = _; rw [subgraphOfAdj_verts, up_verts]; ext; simp [or_assoc]
+  rw [← Subgraph.verts_sup, matching_verts_ncard_eq _ hm, matching_verts_ncard_eq _ hQ,
+    subgraphOfAdj_verts, Set.ncard_pair e.ne, count, hp.ncard_eq hR] at vcount
+  refine ⟨_, max_size hm (by omega), ?_⟩
+  rw [Subgraph.verts_sup, subgraphOfAdj_verts, vQ, Set.insert_union, Set.singleton_union]
 
 -- In a matching missing a neighbor d of a, removing a exposes its old partner z as well.
 -- Given any exposable y in the smaller graph, exchange to keep d or z free together with y;
@@ -129,20 +124,12 @@ private theorem one_stable {a : V} (ha : a ∈ gallaiA G) :
     gallaiD (G.deleteIncidenceSet a) = insert a (gallaiD G) := by
   classical
   obtain ⟨haD, d, hd, edge⟩ := (mem_gallaiA G a).mp ha
-  have drop := drop_at haD
-  have cut {M : G.Subgraph} (hm : IsMaximumMatching G M) :
-      ∃ (z : V) (R : (G.deleteIncidenceSet a).Subgraph), M.Adj a z ∧ IsMaximumMatching _ R ∧
-        R.verts = M.verts \ {a, z} := by
-    obtain ⟨z, haz, _⟩ := hm.1 (covered_of_notMem_gallaiD G hm haD)
-    obtain ⟨R, hr, hv, hs, _⟩ := cut_edge hm.1 haz
-    rw [hm.ncard_eq_matchingNum] at hs
-    exact ⟨z, R, haz, max_size hr (by omega), hv⟩
   ext y; constructor
   · rintro ⟨T, ht, hy⟩; by_cases hya : y = a
     · exact .inl hya
     apply Or.inr
     obtain ⟨M, hm, hdM⟩ := (mem_gallaiD G d).mp hd
-    obtain ⟨z, R, az, hr, hv⟩ := cut hm
+    obtain ⟨z, R, az, hr, hv, _⟩ := cut_maximum hm haD
     have rd : d ∉ R.verts := hv ▸ fun h ↦ hdM h.1
     have rz : z ∉ R.verts := hv ▸ fun h ↦ h.2 (.inr rfl)
     have dz : d ≠ z := fun h ↦ hdM (h.symm ▸ az.snd_mem)
@@ -161,9 +148,8 @@ private theorem one_stable {a : V} (ha : a ∈ gallaiA G) :
   · rintro (eq | ⟨M, hm, hy⟩)
     · subst y; obtain ⟨P, hp⟩ := exists_maximum_matching (G.deleteIncidenceSet a)
       exact ⟨P, hp, erase_free hp.1⟩
-    · obtain ⟨_, R, _, hr, hv⟩ := cut hm
+    · obtain ⟨_, R, _, hr, hv, _⟩ := cut_maximum hm haD
       exact ⟨R, hr, hv ▸ fun h ↦ hy h.1⟩
-
 
 private structure Residue (M : G.Subgraph) (S : Set V) where
   H : SimpleGraph V
@@ -189,12 +175,8 @@ private theorem peel {M : G.Subgraph} (hm : IsMaximumMatching G M) (S : Finset V
       have df : d ∉ S := fun h ↦ ((mem_gallaiA G d).mp (sub (Finset.mem_insert_of_mem h))).1 hd
       rw [mem_gallaiA, T.exposable]; exact ⟨fun h ↦ h.elim fresh hess, d, .inr hd,
         (T.edges d a).mpr ⟨hadj, df, fresh⟩⟩
-    have ess := ((mem_gallaiA _ _).mp stable).1
-    obtain ⟨z, haz, _⟩ := T.maximum.1 (covered_of_notMem_gallaiD _ T.maximum ess)
-    obtain ⟨Q, hq, _, size, hr⟩ := cut_edge T.maximum.1 haz
-    have loss := drop_at ess
-    rw [T.maximum.ncard_eq_matchingNum] at size
-    refine ⟨⟨T.H.deleteIncidenceSet a, Q, max_size hq (by omega), ?_, ?_, ?_⟩⟩
+    obtain ⟨_, Q, _, hq, _, _, hr⟩ := cut_maximum T.maximum ((mem_gallaiA _ _).mp stable).1
+    refine ⟨⟨T.H.deleteIncidenceSet a, Q, hq, ?_, ?_, ?_⟩⟩
     · intro x y; rw [deleteIncidenceSet_adj, T.edges]
       simp only [Finset.coe_insert, Set.mem_insert_iff, not_or]; tauto
     · rw [one_stable stable, T.exposable, Finset.coe_insert, Set.insert_union]
@@ -202,11 +184,9 @@ private theorem peel {M : G.Subgraph} (hm : IsMaximumMatching G M) (S : Finset V
       simp only [Finset.coe_insert, Set.mem_insert_iff, not_or]; tauto
 
 private abbrev Dv (G : SimpleGraph V) := ((⊤ : G.Subgraph).deleteVerts (gallaiD G)ᶜ).verts
-private abbrev Cv (G : SimpleGraph V) := ((⊤ : G.Subgraph).deleteVerts (gallaiC G)ᶜ).verts
 private abbrev Comp (G : SimpleGraph V) := (gallaiGraphD G).ConnectedComponent
 
 private theorem dmem {v : V} : v ∈ Dv G ↔ v ∈ gallaiD G := by simp [Dv]
-private theorem cmem {v : V} : v ∈ Cv G ↔ v ∈ gallaiC G := by simp [Cv]
 
 private theorem dadj {u v : Dv G} : (gallaiGraphD G).Adj u v ↔ G.Adj u v := by
   change ((⊤ : G.Subgraph).deleteVerts _).Adj _ _ ↔ _
@@ -221,48 +201,35 @@ private theorem comp_point {c : Comp G} (x : c.supp) : gallaiCompOf G (point x) 
 private theorem point_inj {c : Comp G} : Function.Injective (point (c := c)) :=
   Subtype.val_injective.comp Subtype.val_injective
 
-private def inRegion {W : Type*} {L : SimpleGraph W} {H : SimpleGraph V} (R : H.Subgraph)
-    (f : W → V) (adj : ∀ ⦃x y⦄, R.Adj (f x) (f y) → L.Adj x y) : L.Subgraph where
-  verts := f ⁻¹' R.verts
-  Adj x y := R.Adj (f x) (f y)
-  adj_sub := fun h ↦ adj h
-  edge_vert := fun h ↦ h.fst_mem
-  symm := ⟨fun _ _ h ↦ h.symm⟩
-
-omit [Finite V] in
-private theorem inRegion_match {W : Type*} {L : SimpleGraph W} {H : SimpleGraph V}
-    {R : H.Subgraph} (hm : R.IsMatching) {f : W → V} (inj : Function.Injective f)
-    (adj : ∀ ⦃x y⦄, R.Adj (f x) (f y) → L.Adj x y)
-    (closed : ∀ x y, R.Adj (f x) y → ∃ z, f z = y) : (inRegion R f adj).IsMatching := by
-  intro x hx; obtain ⟨y, hy, unique⟩ := hm hx
-  obtain ⟨z, rfl⟩ := closed x y hy
-  exact ⟨z, hy, fun w hw ↦ inj (unique _ hw)⟩
-
 private theorem mateA {M : G.Subgraph} (hm : IsMaximumMatching G M) {a : V} (ha : a ∈ gallaiA G) :
     ∃ d ∈ gallaiD G, M.Adj a d := by
-  have ess := ha.1
-  obtain ⟨d, he, _⟩ := hm.1 (covered_of_notMem_gallaiD G hm ess)
-  obtain ⟨R, hr, hv, hc, _⟩ := cut_edge hm.1 he
-  rw [hm.ncard_eq_matchingNum] at hc
-  have loss := drop_at ess
-  have hd : d ∈ gallaiD (G.deleteIncidenceSet a) :=
-    ⟨R, max_size hr (by omega), hv ▸ fun h ↦ h.2 (.inr rfl)⟩
+  obtain ⟨d, R, he, hr, hv, _⟩ := cut_maximum hm ha.1
+  have hd : d ∈ gallaiD (G.deleteIncidenceSet a) := ⟨R, hr, hv ▸ fun h ↦ h.2 (.inr rfl)⟩
   rw [one_stable ha] at hd
   exact ⟨d, hd.resolve_left (M.adj_sub he).ne.symm, he⟩
+
+/-- Let `G` be a finite graph, let `T` be the residue of a subgraph `M` of `G` after deleting all
+edges at `A`, let `N` be a subgraph of the residual graph, and let `x` be a vertex of the component
+`c` of `G[D]`. Every neighbor `y` of `x` in `N` is a vertex of `c` adjacent to `x` in `c`. -/
+private theorem region_closed {M : G.Subgraph} (T : Residue M (gallaiA G)) {c : Comp G}
+    {N : T.H.Subgraph} {x : c.supp} {y : V} (he : N.Adj (point x) y) :
+    ∃ z : c.supp, c.toSimpleGraph.Adj x z ∧ point z = y := by
+  obtain ⟨edge, _, outside⟩ := (T.edges _ _).mp (N.adj_sub he)
+  have hd : y ∈ gallaiD G := by by_contra h; exact outside ⟨h, _, pointD x, edge⟩
+  have adj : (gallaiGraphD G).Adj x.val ⟨y, dmem.mpr hd⟩ := dadj.mpr edge
+  exact ⟨⟨_, c.mem_supp_of_adj_mem_supp x.property adj⟩, adj, rfl⟩
 
 private theorem localRegion {M : G.Subgraph} (T : Residue M (gallaiA G)) (c : Comp G)
     {N : T.H.Subgraph} (hn : N.IsMatching) :
     ∃ P : c.toSimpleGraph.Subgraph, P.IsMatching ∧ P.verts = point ⁻¹' N.verts ∧
       ∀ x y, P.Adj x y ↔ N.Adj (point x) (point y) := by
-  have adj {x y : c.supp} (h : N.Adj (point x) (point y)) : c.toSimpleGraph.Adj x y :=
-    dadj.mpr ((T.edges _ _).mp (N.adj_sub h)).1
-  refine ⟨inRegion N point (@adj), inRegion_match hn (point_inj (c := c)) (@adj) ?_,
-    rfl, fun _ _ ↦ Iff.rfl⟩
-  intro x y he
-  obtain ⟨edge, _, outside⟩ := (T.edges _ _).mp (N.adj_sub he)
-  have hd : y ∈ gallaiD G := by by_contra h; exact outside ⟨h, _, pointD x, edge⟩
-  let z : Dv G := ⟨y, dmem.mpr hd⟩
-  exact ⟨⟨z, c.mem_supp_of_adj_mem_supp x.property (dadj.mpr edge)⟩, rfl⟩
+  obtain ⟨P, hp, adj⟩ := restrict_matching (L := c.toSimpleGraph) hn (point_inj (c := c))
+  refine ⟨P, hp, Set.ext fun x ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩, fun x y ↦
+    (adj x y).trans (and_iff_right_of_imp fun h ↦ ?_)⟩
+  · obtain ⟨y, hy, _⟩ := hp h; exact ((adj x y).mp hy).2.fst_mem
+  · obtain ⟨_, hy, _⟩ := hn h; obtain ⟨z, e, rfl⟩ := region_closed T hy
+    exact ((adj x z).mpr ⟨e, hy⟩).fst_mem
+  · obtain ⟨z, e, eq⟩ := region_closed T h; exact point_inj eq ▸ e
 
 private theorem local_unique {M : G.Subgraph} (T : Residue M (gallaiA G)) (c : Comp G)
     {N : T.H.Subgraph} (hn : IsMaximumMatching _ N) {u v : c.supp}
@@ -282,16 +249,13 @@ private theorem component_fc {M : G.Subgraph} (T : Residue M (gallaiA G)) (c : C
   intro x
   have exposable : point x ∈ gallaiD T.H := T.exposable ▸ Or.inr (pointD x)
   obtain ⟨N, hn, free⟩ := exposable
-  obtain ⟨P, hp, verts, _⟩ := localRegion T c hn.1
-  have miss (v : c.supp) : v ∉ P.verts ↔ v = x := by
-    rw [verts]; exact ⟨fun h ↦ local_unique T c hn h free, fun eq ↦ eq ▸ free⟩
-  let f := (Embedding.induce (G := c.toSimpleGraph) {x}ᶜ).toHom
-  refine ⟨P.comap f, Subgraph.isPerfectMatching_iff.mpr ?_⟩
-  intro v
-  have hv : v.val ∈ P.verts := by by_contra h; exact v.property ((miss _).mp h)
-  obtain ⟨w, he, uni⟩ := hp hv
-  have hw : w ≠ x := fun e ↦ (miss w).mpr e he.snd_mem
-  exact ⟨⟨w, hw⟩, ⟨P.adj_sub he, he⟩, fun z hz ↦ Subtype.ext (uni _ hz.2)⟩
+  obtain ⟨P, hp, adj⟩ := restrict_matching (L := c.toSimpleGraph.induce {x}ᶜ) hn.1
+    (point_inj.comp Subtype.val_injective)
+  refine ⟨P, hp, fun v ↦ ?_⟩
+  have hv : point v.val ∈ N.verts := by
+    by_contra h; exact v.property (local_unique T c hn h free)
+  obtain ⟨_, hy, _⟩ := hn.1 hv; obtain ⟨w, e, rfl⟩ := region_closed T hy
+  exact ((adj v ⟨w, fun h ↦ free (h ▸ hy.snd_mem)⟩).mpr ⟨e, hy⟩).fst_mem
 
 -- A matching in an odd block cannot cover the entire block; the walk exchange argument
 -- prevents two misses. This applies to every maximum matching of the residual graph.
@@ -312,25 +276,20 @@ private theorem residue_full {M : G.Subgraph} (hm : IsMaximumMatching G M) :
   let _ := Fintype.ofFinite V
   simpa using peel hm (gallaiA G).toFinset (by simp)
 
-private theorem c_perfect {M : G.Subgraph} (T : Residue M (gallaiA G)) :
+private theorem c_perfect {M : G.Subgraph} (hm : IsMaximumMatching G M) :
     ∃ P : (gallaiGraphC G).Subgraph, P.IsPerfectMatching ∧
       ∀ x y, P.Adj x y ↔ M.Adj x.val y.val := by
-  have adj {x y : Cv G} (he : T.R.Adj x.val y.val) : (gallaiGraphC G).Adj x y :=
-    (gallaiGraphC_adj G).mpr ((T.edges _ _).mp (T.R.adj_sub he)).1
-  let P := inRegion T.R (Subtype.val : Cv G → V) (@adj)
-  have closed (x : Cv G) (y : V) (he : T.R.Adj x.val y) : ∃ z : Cv G, z.val = y := by
-    obtain ⟨edge, _, hna⟩ := (T.edges _ _).mp (T.R.adj_sub he)
-    exact ⟨⟨y, cmem.mpr ((mem_gallaiC G y).mpr ⟨fun hd ↦ no_adj_gallaiC_gallaiD G
-      (cmem.mp x.property) hd edge, hna⟩)⟩, rfl⟩
-  have pm : P.IsMatching := inRegion_match T.maximum.1 Subtype.val_injective (@adj) closed
-  refine ⟨P, ⟨pm, ?_⟩, ?_⟩
-  · intro x
-    apply covered_of_notMem_gallaiD T.H T.maximum
-    rw [T.exposable]
-    have h := (mem_gallaiC G _).mp (cmem.mp x.property); exact fun hp ↦ hp.elim h.2 h.1
-  · intro x y; change T.R.Adj _ _ ↔ _
-    rw [T.restrict]; simp [(mem_gallaiC G _).mp (cmem.mp x.property),
-      (mem_gallaiC G _).mp (cmem.mp y.property)]
+  obtain ⟨P, hp, adj⟩ := restrict_matching (L := gallaiGraphC G) hm.1 Subtype.val_injective
+  refine ⟨P, ⟨hp, fun x ↦ ?_⟩, fun x y ↦ (adj x y).trans
+    (and_iff_right_of_imp fun h ↦ (gallaiGraphC_adj G).mpr (M.adj_sub h))⟩
+  have hx := gallaiGraphC_mem_C G x
+  obtain ⟨y, hy, _⟩ := hm.1 (gallaiC_subset_verts G hm hx)
+  have hc : y ∈ gallaiC G := by
+    refine (mem_gallaiC G y).mpr ⟨fun h ↦ no_adj_gallaiC_gallaiD G hx h (M.adj_sub hy), fun h ↦ ?_⟩
+    obtain ⟨d, hd, e⟩ := mateA hm h
+    exact ((mem_gallaiC G _).mp hx).1 (hm.1.eq_of_adj_left e hy.symm ▸ hd)
+  exact ((adj x ⟨y, by simpa using hc⟩).mpr
+    ⟨(gallaiGraphC_adj G).mpr (M.adj_sub hy), hy⟩).fst_mem
 
 private abbrev Tag (M : G.Subgraph) := ↥(gallaiA G) ⊕ ↥(M.vertsᶜ : Set V)
 
@@ -414,7 +373,7 @@ theorem gallaiEdmonds_maximum_matchings (G : SimpleGraph V) (M : G.Subgraph)
         ∀ x, e (.inr x) =
           gallaiCompOf G x.val (show x.val ∈ gallaiD G from ⟨M, hm, x.property⟩) := by
   obtain ⟨T⟩ := residue_full hm
-  refine ⟨c_perfect T, ?_, fun a ↦ ⟨anchor hm (.inl a), anchor_D hm _⟩, anchor_adj hm,
+  refine ⟨c_perfect hm, ?_, fun a ↦ ⟨anchor hm (.inl a), anchor_D hm _⟩, anchor_adj hm,
     Equiv.ofBijective (label hm) (label_bijective hm T), fun _ ↦ rfl, fun _ ↦ rfl⟩
   intro c; obtain ⟨P, pm, verts, adj⟩ := localRegion T c T.maximum.1
   refine ⟨component_fc T c, P, pm, ?_, ?_⟩
@@ -503,9 +462,8 @@ private theorem odd_lower (G : SimpleGraph V) :
     obtain ⟨x, hx⟩ := c.nonempty_supp
     have start : f x ∈ f '' c.supp := ⟨x, hx, rfl⟩
     have hr := (c.map f).reachable_of_mem_supp (sub start) hy
-    rw [reachable_iff_reflTransGen] at hr
-    exact hr.head_induction_on (motive := fun a _ ↦ a ∈ f '' c.supp → y ∈ f '' c.supp)
-      id (fun he _ ih hv ↦ ih (closed he hv)) start
+    exact hr.mem_subgraphVerts (H := (⊤ : (rest G).Subgraph).induce (f '' c.supp))
+      (fun v hv w e ↦ ⟨hv, closed e hv, e⟩) start
   have odd (c : Comp G) : c.map f ∈ (rest G).oddComponents := by
     have : Nonempty c.supp := c.nonempty_supp.to_subtype
     change Odd (c.map f).supp.ncard
