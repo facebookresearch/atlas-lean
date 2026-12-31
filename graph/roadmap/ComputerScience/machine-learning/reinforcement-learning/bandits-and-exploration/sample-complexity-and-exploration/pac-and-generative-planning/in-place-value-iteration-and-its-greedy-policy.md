@@ -28,13 +28,17 @@ For estimates of $V^*$ instead of $Q^*$ see [Loss of a greedy policy for an appr
 
 ## Proof depends on
 
-- [The optimal value solves the Bellman optimality equation](../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md)
-- [A policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
-- [No deterministic policy beats the optimal value](../../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md)
+- [Bellman optimality operator](../../../../../heuristic-search-and-planning/value-iteration/bellman.md) and [the optimal value solves the Bellman optimality equation](../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md): $V^*(s)=\max_aQ^*(s,a)$.
+- [Action values are $\gamma$-Lipschitz in the value estimate](../../../../../heuristic-search-and-planning/value-iteration/abs-q-value-sub-le.md): if $|W-W'|\le d$ pointwise then $\bigl|r(s,a)+\gamma\sum_{s'}p(s'\mid s,a)W(s')-r(s,a)-\gamma\sum_{s'}p(s'\mid s,a)W'(s')\bigr|\le\gamma d$.
+- A finite maximum is at least each term and at most any common upper bound of the terms, so maxima over the actions of two tables within $d$ of each other are within $d$ (Mathlib, `Finset.le_sup'`, `Finset.sup'_le`, `abs_sub_le_iff`); a finite maximum is attained, which gives an optimal action $a^*$ with $Q^*(s,a^*)=V^*(s)$ (Mathlib, `Finset.exists_mem_eq_sup'`).
+- [Bellman operator of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman.md) and [a policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md): $V^\pi(s)=r(s,\pi(s))+\gamma\sum_{s'}p(s'\mid s,\pi(s))V^\pi(s')$.
+- [A policy's Bellman operator is $\gamma$-Lipschitz in the sup norm](../../../../../heuristic-search-and-planning/value-iteration/abs-policy-bellman-sub-le.md): applied to $V^*$ and $V^\pi$, which differ by at most $x$ at every state, it gives $|(T_\pi V^*)(s)-(T_\pi V^\pi)(s)|\le\gamma x$, where $(T_\pi V^*)(s)=Q^*(s,\pi(s))$ and $(T_\pi V^\pi)(s)=V^\pi(s)$.
+- [No deterministic policy beats the optimal value](../../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md): the lower bound $0$.
+- Induction on the number of sweeps, starting from $Q_0=Q$ with $\gamma^0=1$, and on the position in a sweep, with $\gamma^N\cdot\gamma=\gamma^{N+1}$ (Mathlib, `pow_zero`, `pow_succ`); for item 2, $x\le2\beta+\gamma x$ with $\gamma<1$ gives $x\le2\beta/(1-\gamma)$ (Mathlib, `le_div_iff₀`).
 
 ## Expansion
 
-A good expansion separates the two items, and bounds in the first the error of an entry updated late in a sweep by the largest error before the sweep.
+- Formalize the error bounds for in-place value iteration and its greedy policy.
 
 ## Sources
 
