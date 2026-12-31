@@ -12,11 +12,14 @@ The bound $l$ need not grow, although a run of $M$ may end with nonzero counters
 
 ## Proof depends on
 
-None.
+- [Reversal-bounded counter machines can accept with all counters zero](accepting-with-all-counters-zero.md): a machine with the same $k$ and $l$ and the same language whose accepting computations end with all counters zero.
+- [Reversal count](reversal-count.md): reversals count the changes between successive nonzero moves of a counter, ignoring steps that leave it unchanged.
+- Reversing a sequence of counter moves and negating each move preserves the number of alternations between increasing and decreasing (plain text).
+- In an accepting run of a one-way machine on a nonempty word, the steps that read the end-marker are stationary and come after all steps that read a letter, and the last letter step moves right onto the end-marker; on the empty word every step of an accepting run is a stationary step on the end-marker. This holds as the head never moves left, and acceptance requires the remaining tape to be exactly the end-marker, which rules out a right move off it (plain text).
 
 ## Expansion
 
-A good expansion first replaces $M$ by a machine whose accepting runs end with all counters zero, without additional reversals, and then runs this machine backwards.
+- Formalize the statement, derived here.
 
 ## Sources
 

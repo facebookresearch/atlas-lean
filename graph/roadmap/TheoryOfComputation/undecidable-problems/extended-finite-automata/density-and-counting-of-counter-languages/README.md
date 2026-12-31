@@ -3,6 +3,7 @@
 Whether the prefixes, suffixes or infixes of a language exhaust all words, whether a language has as many words of each length as some regular language, and whether it has boundedly many words of each length are undecidable already for small classes of counter and pushdown automata.
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [Reversal-bounded counter machines can accept with all counters zero](accepting-with-all-counters-zero.md)
 - [Languages of reversal-bounded counter machines are closed under reversal](reversal-closure-of-reversal-bounded-counter-languages.md)
 - [Emptiness is undecidable for two-way deterministic machines with two reversal-bounded counters](emptiness-of-two-way-two-counter-machines-is-undecidable.md)
 - [Marked concatenation turns nonemptiness into density](marked-concatenation-turns-nonemptiness-into-density.md)
