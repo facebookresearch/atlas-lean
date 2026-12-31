@@ -104,20 +104,18 @@ private lemma phase_smooth : ContDiff ℝ (⊤ : ℕ∞) phase := by
   simp only [Complex.ofReal_one, one_mul, zero_add]
   exact (Complex.ofRealCLM.contDiff.mul contDiff_const).cexp
 
-private lemma curve_smooth : ContDiff ℝ (⊤ : ℕ∞) trefoilCurve := by
-  have hden (t : ℝ) : 5 - 3 * (phase t ^ 3).re ≠ 0 :=
-    (project_den (by simp [norm_pow, phase_unit])).ne'
-  have hr (n : ℕ) := Complex.reCLM.contDiff.comp (phase_smooth.pow n)
-  have hi (n : ℕ) := Complex.imCLM.contDiff.comp (phase_smooth.pow n)
-  apply (contDiff_piLp 2).2
-  intro i
-  fin_cases i
-  · change ContDiff ℝ _ (fun t => 4 * (phase t ^ 2).re / (5 - 3 * (phase t ^ 3).re))
-    exact (contDiff_const.mul (hr 2)).div (contDiff_const.sub (contDiff_const.mul (hr 3))) hden
-  · change ContDiff ℝ _ (fun t => 4 * (phase t ^ 2).im / (5 - 3 * (phase t ^ 3).re))
-    exact (contDiff_const.mul (hi 2)).div (contDiff_const.sub (contDiff_const.mul (hr 3))) hden
-  · change ContDiff ℝ _ (fun t => 3 * (phase t ^ 3).im / (5 - 3 * (phase t ^ 3).re))
-    exact (contDiff_const.mul (hi 3)).div (contDiff_const.sub (contDiff_const.mul (hr 3))) hden
+/-- The map `(a, b) ↦ project a b` is `C^∞` over `ℝ` at every pair `q` with `5 - 3 * q.1.re ≠ 0`. -/
+private lemma project_smoothAt {q : ℂ × ℂ} (hn : 5 - 3 * q.1.re ≠ 0) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (Function.uncurry project) q := by
+  have hr : ContDiff ℝ (⊤ : ℕ∞) Complex.re := Complex.reCLM.contDiff
+  have hi : ContDiff ℝ (⊤ : ℕ∞) Complex.im := Complex.imCLM.contDiff
+  refine contDiffAt_piLp' 2 fun i => ?_
+  fin_cases i <;> dsimp [Function.uncurry, project] <;> fun_prop (disch := assumption)
+
+private lemma curve_smooth : ContDiff ℝ (⊤ : ℕ∞) trefoilCurve :=
+  contDiff_iff_contDiffAt.mpr fun t =>
+    (project_smoothAt (project_den (by simp [phase_unit])).ne').comp t
+      ((phase_smooth.pow 3).prodMk (phase_smooth.pow 2)).contDiffAt
 
 private lemma curve_coords (t : ℝ) :
     cubicCoord (trefoilCurve t) = phase t ^ 3 ∧ squareCoord (trefoilCurve t) = phase t ^ 2 :=
@@ -134,14 +132,24 @@ private lemma recover_phase (t : ℝ) : phaseCoord (trefoilCurve t) = phase t :=
   have hn : phase t ≠ 0 := circleMap_ne_center one_ne_zero
   field_simp
 
-private lemma squareCoord_differentiable (p : R3) : DifferentiableAt ℝ squareCoord p := by
-  have hd (i : Fin 3) : DifferentiableAt ℝ (fun q : R3 => q i) p :=
-    (EuclideanSpace.proj (𝕜 := ℝ) i).differentiableAt
-  have hr : DifferentiableAt ℝ radiusSq p := by unfold radiusSq; fun_prop
-  have hn : 0 < radiusSq p + 1 := by unfold radiusSq; positivity
-  apply Complex.equivRealProdCLM.symm.differentiableAt.comp (f := fun q : R3 =>
-    (5 * q 0 / (2 * (radiusSq q + 1)), 5 * q 1 / (2 * (radiusSq q + 1))))
-  fun_prop (disch := positivity)
+private lemma radius_pos (p : R3) : 0 < radiusSq p + 1 := by
+  unfold radiusSq
+  positivity
+
+private lemma coords_smooth : ContDiff ℝ (⊤ : ℕ∞) cubicCoord ∧
+    ContDiff ℝ (⊤ : ℕ∞) squareCoord := by
+  have hpr (i : Fin 3) : ContDiff ℝ (⊤ : ℕ∞) (fun p : R3 => p i) :=
+    (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff
+  have hr : ContDiff ℝ (⊤ : ℕ∞) radiusSq := by unfold radiusSq; fun_prop
+  have hn3 (p : R3) : 3 * (radiusSq p + 1) ≠ 0 := mul_ne_zero (by norm_num) (radius_pos p).ne'
+  have hn2 (p : R3) : 2 * (radiusSq p + 1) ≠ 0 := mul_ne_zero (by norm_num) (radius_pos p).ne'
+  constructor
+  · apply Complex.equivRealProdCLM.symm.contDiff.comp (f := fun p : R3 =>
+      (5 * (radiusSq p - 1) / (3 * (radiusSq p + 1)), 10 * p 2 / (3 * (radiusSq p + 1))))
+    fun_prop (disch := assumption)
+  · apply Complex.equivRealProdCLM.symm.contDiff.comp (f := fun p : R3 =>
+      (5 * p 0 / (2 * (radiusSq p + 1)), 5 * p 1 / (2 * (radiusSq p + 1))))
+    fun_prop (disch := assumption)
 
 private def trefoil : Knot where
   curve := trefoilCurve
@@ -155,14 +163,10 @@ private def trefoil : Knot where
     have he : squareCoord ∘ trefoilCurve = fun u => phase u ^ 2 :=
       funext fun u => (curve_coords u).2
     intro hz
-    have h := fderiv_comp_deriv t (squareCoord_differentiable _) (curve_smooth.differentiable
-      (by simp) t)
+    have h := fderiv_comp_deriv t (coords_smooth.2.differentiable (by simp) _)
+      (curve_smooth.differentiable (by simp) t)
     rw [he, ((phase_deriv t).fun_pow 2).deriv, hz, map_zero] at h
     simp [phase, circleMap, Complex.exp_ne_zero, Complex.I_ne_zero] at h
-
-private lemma radius_pos (p : R3) : 0 < radiusSq p + 1 := by
-  unfold radiusSq
-  positivity
 
 private lemma coords_sphere (p : R3) :
     9 * ‖cubicCoord p‖ ^ 2 + 16 * ‖squareCoord p‖ ^ 2 = 25 := by
@@ -284,34 +288,19 @@ private lemma disk_identity (z : ℂ) : diskA z ^ 2 - diskB z ^ 3 = diskDelta z 
 
 private lemma diskB_zero {z : ℂ} (hz : diskB z = 0) :
     (diskA z).re = 0 ∧ diskA z ≠ 0 := by
-  have hc : cutoff z ≠ 0 := by
-    intro h
-    have hz0 : z = 0 := by simpa [diskB, h] using hz
-    simp [hz0, cutoff] at h
-  have hcz : (cutoff z : ℂ) ≠ 0 := by exact_mod_cast hc
-  have h : (z - Complex.I * cutoff z) * (z + Complex.I * cutoff z) = 0 := by
-    unfold diskB at hz
-    linear_combination hz - (cutoff z : ℂ) ^ 2 * Complex.I_sq
-  rcases mul_eq_zero.mp h with h | h
-  · rw [sub_eq_zero.mp h]
-    set c := cutoff z
-    have ec : cutoff (Complex.I * c) = c := by
-      conv_lhs => rw [← sub_eq_zero.mp h]
-    simp only [diskA, ec]
-    have e : (Complex.I * c) ^ 3 - 3 * (Complex.I * c) * c ^ 2 =
-        -4 * Complex.I * c ^ 3 := by linear_combination Complex.I * (c : ℂ) ^ 3 * Complex.I_sq
-    rw [e]
-    simp [Complex.mul_re, Complex.mul_im, ← Complex.ofReal_pow, hc, Complex.I_ne_zero]
-  · have hz' := eq_neg_of_add_eq_zero_left h
-    rw [hz']
-    set c := cutoff z
-    have ec : cutoff (-(Complex.I * c)) = c := by
-      conv_lhs => rw [← hz']
-    simp only [diskA, ec]
-    have e : (-(Complex.I * c)) ^ 3 - 3 * (-(Complex.I * c)) * c ^ 2 =
-        4 * Complex.I * c ^ 3 := by linear_combination -Complex.I * (c : ℂ) ^ 3 * Complex.I_sq
-    rw [e]
-    simp [Complex.mul_re, Complex.mul_im, ← Complex.ofReal_pow, hc, Complex.I_ne_zero]
+  have hz0 : z ≠ 0 := by rintro rfl; norm_num [diskB, cutoff] at hz
+  have hc : cutoff z ≠ 0 := fun h => hz0 (by simpa [diskB, h] using hz)
+  unfold diskB at hz
+  have hr : z.re = 0 := by
+    have h : z ^ 2 = (Complex.I * cutoff z) ^ 2 := by
+      linear_combination hz - (cutoff z : ℂ) ^ 2 * Complex.I_sq
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with h | h <;> simpa using congrArg Complex.re h
+  have hA : diskA z = (-4 * cutoff z ^ 2 : ℝ) * z := by
+    unfold diskA
+    push_cast
+    linear_combination z * hz
+  rw [hA, Complex.re_ofReal_mul, hr, mul_zero]
+  exact ⟨rfl, mul_ne_zero (by simpa using hc) hz0⟩
 
 private lemma disk_family :
     ∃ (P : ℂ → R3) (r : ℂ → ℝ), Continuous P ∧ Continuous r ∧
@@ -345,16 +334,8 @@ private lemma disk_family :
     have := (diskB_zero hB0).1
     simp [a, ← Complex.ofReal_pow, this] at he
   refine ⟨fun z => project (a z) (b z), r, ?_, hr, fun z => ?_, fun t => ?_⟩
-  · apply (PiLp.continuous_toLp 2 _).comp
-    apply continuous_pi
-    intro i
-    fin_cases i
-    · exact (continuous_const.mul (Complex.continuous_re.comp hb)).div
-        (continuous_const.sub (continuous_const.mul (Complex.continuous_re.comp ha))) hd
-    · exact (continuous_const.mul (Complex.continuous_im.comp hb)).div
-        (continuous_const.sub (continuous_const.mul (Complex.continuous_re.comp ha))) hd
-    · exact (continuous_const.mul (Complex.continuous_im.comp ha)).div
-        (continuous_const.sub (continuous_const.mul (Complex.continuous_re.comp ha))) hd
+  · exact continuous_iff_continuousAt.mpr fun z =>
+      (project_smoothAt (hd z)).continuousAt.comp (ha.prodMk hb).continuousAt
   · have e := hs z
     simp only [Complex.sq_norm, Complex.normSq_apply, ← sq] at e
     exact ⟨(hmass z).1, coords_project e (hd z)⟩
@@ -487,21 +468,6 @@ private def coordB (t : ℝ) (p : R3) := squareCoord p / phase t ^ 2
 private def chart (t : ℝ) (p : R3) : ℝ × ℂ :=
   ((coordA t p).im, coordA t p ^ 2 - coordB t p ^ 3)
 
-private lemma coords_smooth : ContDiff ℝ (⊤ : ℕ∞) cubicCoord ∧
-    ContDiff ℝ (⊤ : ℕ∞) squareCoord := by
-  have hpr (i : Fin 3) : ContDiff ℝ (⊤ : ℕ∞) (fun p : R3 => p i) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff
-  have hr : ContDiff ℝ (⊤ : ℕ∞) radiusSq := by unfold radiusSq; fun_prop
-  have hn3 (p : R3) : 3 * (radiusSq p + 1) ≠ 0 := mul_ne_zero (by norm_num) (radius_pos p).ne'
-  have hn2 (p : R3) : 2 * (radiusSq p + 1) ≠ 0 := mul_ne_zero (by norm_num) (radius_pos p).ne'
-  constructor
-  · apply Complex.equivRealProdCLM.symm.contDiff.comp (f := fun p : R3 =>
-      (5 * (radiusSq p - 1) / (3 * (radiusSq p + 1)), 10 * p 2 / (3 * (radiusSq p + 1))))
-    fun_prop (disch := assumption)
-  · apply Complex.equivRealProdCLM.symm.contDiff.comp (f := fun p : R3 =>
-      (5 * p 0 / (2 * (radiusSq p + 1)), 5 * p 1 / (2 * (radiusSq p + 1))))
-    fun_prop (disch := assumption)
-
 private lemma chart_smooth : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry chart) := by
   have hφ : ContDiff ℝ (⊤ : ℕ∞) phase := phase_smooth
   have h₁ := coords_smooth.1
@@ -531,25 +497,6 @@ private lemma chart_curve (s t : ℝ) : chart t (trefoilCurve s) =
   · have he : discr (trefoilCurve s) = 0 := (discr_zero _).mpr ⟨s, rfl⟩
     rw [chart_second, he, zero_div]
 
-private lemma project_diff {a b : ℂ} (hn : 5 - 3 * a.re ≠ 0) :
-    DifferentiableAt ℝ (Function.uncurry project) (a, b) := by
-  apply (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm.differentiableAt.comp
-    (f := fun p : ℂ × ℂ => ![4 * p.2.re / (5 - 3 * p.1.re), 4 * p.2.im / (5 - 3 * p.1.re),
-      3 * p.1.im / (5 - 3 * p.1.re)])
-  apply differentiableAt_pi.mpr
-  intro i
-  have hr : DifferentiableAt ℝ (fun z : ℂ => z.re) a := Complex.reCLM.differentiableAt
-  have hi : DifferentiableAt ℝ (fun z : ℂ => z.im) a := Complex.imCLM.differentiableAt
-  have hr' : DifferentiableAt ℝ (fun z : ℂ => z.re) b := Complex.reCLM.differentiableAt
-  have hi' : DifferentiableAt ℝ (fun z : ℂ => z.im) b := Complex.imCLM.differentiableAt
-  fin_cases i
-  · change DifferentiableAt ℝ (fun x : ℂ × ℂ => 4 * x.2.re / (5 - 3 * x.1.re)) (a, b)
-    fun_prop (disch := assumption)
-  · change DifferentiableAt ℝ (fun x : ℂ × ℂ => 4 * x.2.im / (5 - 3 * x.1.re)) (a, b)
-    fun_prop (disch := assumption)
-  · change DifferentiableAt ℝ (fun x : ℂ × ℂ => 3 * x.1.im / (5 - 3 * x.1.re)) (a, b)
-    fun_prop (disch := assumption)
-
 private lemma normalized_tangent {A B : ℝ → ℂ} {α β : ℂ}
     (hα : HasDerivAt A α 0) (hβ : HasDerivAt B β 0) (ha : A 0 = 1) (hb : B 0 = 1)
     (hs : ∀ s, 9 * ‖A s‖ ^ 2 + 16 * ‖B s‖ ^ 2 = 25)
@@ -574,7 +521,7 @@ private lemma recover_tangent {line : ℝ → R3} {v : R3} (hl : HasDerivAt line
     (hca : HasDerivAt (cubicCoord ∘ line) 0 0)
     (hcb : HasDerivAt (squareCoord ∘ line) 0 0)
     (hn : 5 - 3 * (cubicCoord (line 0)).re ≠ 0) : v = 0 := by
-  have hp := project_diff (b := squareCoord (line 0)) hn
+  have hp := (project_smoothAt (q := (_, squareCoord (line 0))) hn).differentiableAt (by simp)
   have h := hp.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (HasDerivAt.prodMk hca hcb)
   have he : (Function.uncurry project ∘ fun s => (cubicCoord (line s), squareCoord (line s))) =
       line := funext fun s => project_coords _
