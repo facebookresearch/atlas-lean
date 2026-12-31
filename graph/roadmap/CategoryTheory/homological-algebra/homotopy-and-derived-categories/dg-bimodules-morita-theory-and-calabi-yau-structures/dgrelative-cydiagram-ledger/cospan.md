@@ -1,3 +1,4 @@
 # Cospan
 
-The actual DG cospan and its displayed strict pushout square.
+A DG cospan diagram with a strictly commuting square `f ≫ i = g ≫ j`.
+The Morita pushout condition `IsMoritaPushout` is a separate hypothesis.
