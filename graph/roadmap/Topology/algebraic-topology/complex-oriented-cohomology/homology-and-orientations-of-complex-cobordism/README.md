@@ -2,7 +2,8 @@
 
 ## Pages
 
-- [Homology basis of infinite complex projective space](homology-basis-of-infinite-complex-projective-space.md)
+- [Finite projective skeleta have compatible dual homology bases](finite-projective-skeleta-have-compatible-dual-homology-bases.md)
+- [Finite-support coordinates in oriented homology of infinite projective space](finite-support-coordinates-in-oriented-homology-of-infinite-projective-space.md)
 - [Integral homology of complex cobordism](integral-homology-of-complex-cobordism.md)
 - [Generalized homology of complex cobordism](generalized-homology-of-complex-cobordism.md)
 - [Complex orientations on the smash product with $MU$](complex-orientations-on-the-smash-product-with-mu.md)

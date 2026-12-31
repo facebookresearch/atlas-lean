@@ -20,7 +20,7 @@ $$
 - [Complex orientation](../complex-orientation.md)
 - [Finite projective space in a complex oriented theory](../complex-oriented-projective-space.md)
 - [Generalized homology represented by a spectrum](../../stable-homotopy-theory/generalized-homology.md)
-- [Homology basis of infinite complex projective space](homology-basis-of-infinite-complex-projective-space.md): the classes $\beta_j^E$ dual to the orientation powers.
+- [Finite-support coordinates in oriented homology of infinite projective space](finite-support-coordinates-in-oriented-homology-of-infinite-projective-space.md): the classes $\beta_j^E$ dual to the orientation powers.
 - [Complex cobordism](../complex-cobordism.md)
 - [The smash product of spectra](../../stable-homotopy-theory/smash-product-of-spectra.md)
 - [Homotopy groups of a spectrum](../../stable-homotopy-theory/stable-homotopy-groups.md)
@@ -29,7 +29,7 @@ $$
 ## Proof depends on
 
 - [Integral homology of complex cobordism](integral-homology-of-complex-cobordism.md): the polynomial algebra over $\mathbb Z$.
-- [Homology basis of infinite complex projective space](homology-basis-of-infinite-complex-projective-space.md): freeness over $\pi_*(E)$ on the dual classes.
+- [Finite-support coordinates in oriented homology of infinite projective space](finite-support-coordinates-in-oriented-homology-of-infinite-projective-space.md): freeness over $\pi_*(E)$ on the dual classes.
 - [Formal group law of a complex orientation](../orientation-formal-group-law.md)
 - [Atiyah–Hirzebruch spectral sequence](../../spectral-sequences/atiyah-hirzebruch-spectral-sequence.md): the skeletal filtration for finite CW complexes.
 

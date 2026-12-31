@@ -27,7 +27,7 @@ $$
 - [Classifying complex vector bundles](../complex-vector-bundle-classification.md): the universal bundles and their stabilization maps.
 - [Thom isomorphism for complex bundles](../thom-isomorphism.md): multiplicative Thom classes over finite CW complexes.
 - [The integral cohomology ring of infinite complex projective space](../../homology-cohomology/infinite-projective-space-cohomology.md): the ordinary orientation coordinate.
-- [Homology basis of infinite complex projective space](homology-basis-of-infinite-complex-projective-space.md): the dual classes for $E=H\mathbb Z$.
+- [Finite-support coordinates in oriented homology of infinite projective space](finite-support-coordinates-in-oriented-homology-of-infinite-projective-space.md): the dual classes for $E=H\mathbb Z$.
 
 ## Sources
 
