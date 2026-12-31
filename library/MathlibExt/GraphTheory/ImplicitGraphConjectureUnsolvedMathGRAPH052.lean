@@ -77,39 +77,24 @@ most factorial speed has an efficient implicit representation. -/
 def implicitGraphConjecture : Prop :=
   ∀ F : GraphFamily, IsHereditary F → HasFactorialSpeed F → HasEfficientImplicitRepresentation F
 
-private theorem embed {A B : Type} [Finite A] [Finite B]
-    (h : Nat.card A ≤ Nat.card B) : Nonempty (A ↪ B) := by
-  let instLocalAuto1 := Fintype.ofFinite A
-  let instLocalAuto2 := Fintype.ofFinite B
-  apply Function.Embedding.nonempty_of_card_le
-  simpa only [Nat.card_eq_fintype_card] using h
-
 -- A union bound with a common denominator keeps all counts in the natural numbers.
 private theorem cover {A I : Type} [Finite A] [Finite I] (P : A → Prop)
     (Q : I → A → Prop) (h : ∀ a, P a → ∃ i, Q i a)
     {r b : ℕ} (hr : 0 < r) (hq : ∀ i, Nat.card {a // Q i a} * r ≤ b) :
     Nat.card {a // P a} * r ≤ Nat.card I * b := by
+  let := Fintype.ofFinite I
+  let fibers (i : I) := Fintype.ofFinite {a // Q i a}
   choose f hf using fun a : {a // P a} ↦ h a a.property
-  have he (i : I) : Nonempty ({a // Q i a} ↪ Fin (b / r)) := by
-    apply embed
-    rw [Nat.card_fin]
-    exact (Nat.le_div_iff_mul_le hr).mpr (hq i)
-  let e (i : I) := Classical.choice (he i)
-  let enc (a : {a // P a}) := (f a, e (f a) ⟨a.val, hf a⟩)
-  have hi : Function.Injective enc := by
-    intro a a' ha
-    obtain ⟨h₁, h₂⟩ := Prod.mk.inj ha
-    have aux {i j : I} (x : {a // Q i a}) (y : {a // Q j a})
-        (hij : i = j) (heq : e i x = e j y) : x.val = y.val := by
-      subst j
-      exact congrArg Subtype.val ((e _).injective heq)
-    exact Subtype.ext (aux _ _ h₁ h₂)
-  calc
-    _ ≤ Nat.card (I × Fin (b / r)) * r :=
-      Nat.mul_le_mul_right _ (Nat.card_le_card_of_injective enc hi)
-    _ ≤ _ := by
-      rw [Nat.card_prod, Nat.card_fin, Nat.mul_assoc]
-      exact Nat.mul_le_mul_left _ (Nat.div_mul_le_self b r)
+  let enc (a : {a // P a}) : Σ i, {a // Q i a} := ⟨f a, a, hf a⟩
+  have hi : Function.Injective enc := fun _ _ he ↦
+    Subtype.ext (congrArg (fun x : Σ i, {a // Q i a} ↦ x.2.val) he)
+  apply (Nat.le_div_iff_mul_le hr).mp
+  refine (Nat.card_le_card_of_injective enc hi).trans ?_
+  refine le_trans ?_ (Nat.mul_div_le_mul_div_assoc ..)
+  rw [Nat.card_sigma, Nat.card_eq_fintype_card (α := I)]
+  simpa only [Finset.card_univ, nsmul_eq_mul, Nat.cast_id] using
+    Finset.sum_le_card_nsmul Finset.univ (fun i ↦ Nat.card {a // Q i a}) (b / r)
+      (fun i _ ↦ (Nat.le_div_iff_mul_le hr).mpr (hq i))
 
 -- Each side has d groups of size d^9. A table chooses one neighbor for each left
 -- vertex in each group on the right.
@@ -292,11 +277,7 @@ private theorem unique_table {d k : ℕ} {f g : Good d} {D : Decoder k}
 private theorem hard_batch {d k : ℕ} (hd : 2 ≤ d) (hk : 2 * k ≤ d) :
     ∃ F : Batch d, ¬∃ D : Decoder k, ∀ i, ∃ a, reads (F i) D a := by
   by_contra hn
-  have all (F : Batch d) : ∃ D : Decoder k, ∀ i, ∃ a, reads (F i) D a := by
-    by_contra h
-    exact hn ⟨F, h⟩
-  choose D hD using all
-  choose a ha using hD
+  choose D a ha using Classical.not_exists_not.mp hn
   apply (Nat.not_le.mpr (too_many hd hk))
   apply Nat.card_le_card_of_injective (fun F ↦ (D F, a F))
   intro F G h
@@ -355,27 +336,24 @@ private def listed {m : ℕ} (G : SimpleGraph (Fin m)) : Prop :=
 
 private theorem list_small {m d : ℕ} (hm : 0 < m) (h : m ≤ d)
     (f : Good d) (σ : Fin m ↪ Vertex d) : listed ((graph f.val).comap σ) := by
+  classical
   let E (p : Fin m × Fin m) := edge f.val (σ p.1) (σ p.2)
-  have hc : Nat.card {p // E p} ≤ Nat.card (Fin (2 * m)) := by
+  have hc : Fintype.card {p // E p} ≤ Fintype.card (Fin (2 * m)) := by
     by_contra! hn
-    obtain ⟨e⟩ := embed hn.le
+    obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hn.le
     apply f.property
     cases m with
     | zero => omega
     | succ m =>
       exact ⟨⟨m, h⟩, (σ, e.trans (Function.Embedding.subtype E)), fun j ↦ (e j).property⟩
-  obtain ⟨e⟩ := embed hc
-  let s : ListCode m := Function.extend e (fun p ↦ some p.val) (fun _ ↦ none)
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hc
+  let s : ListCode m := fun j ↦ (Function.partialInv e j).map Subtype.val
   have he (p) : E p ↔ ∃ j, s j = some p := by
     constructor
-    · intro hp
-      exact ⟨e ⟨p, hp⟩, e.injective.extend_apply _ _ _⟩
+    · exact fun hp ↦ ⟨e ⟨p, hp⟩, by simp [s, Function.partialInv_left e.injective]⟩
     · rintro ⟨j, hj⟩
-      by_cases hr : ∃ x, e x = j
-      · obtain ⟨x, rfl⟩ := hr
-        rw [show s (e x) = some x.val from e.injective.extend_apply _ _ _] at hj
-        exact (Option.some.inj hj) ▸ x.property
-      · simp [s, Function.extend_apply' _ _ j hr] at hj
+      obtain ⟨q, _, rfl⟩ := Option.map_eq_some_iff.mp hj
+      exact q.property
   exact ⟨s, fun u v ↦ or_congr (he (u, v)) (he (v, u))⟩
 
 private theorem count_listed (m : ℕ) :
@@ -383,10 +361,7 @@ private theorem count_listed (m : ℕ) :
   choose s hs using fun G : {G : SimpleGraph (Fin m) // listed G} ↦ G.property
   have hi : Function.Injective s := by
     intro G H h
-    apply Subtype.ext
-    apply SimpleGraph.ext
-    funext u v
-    apply propext
+    ext u v
     rw [hs G, hs H, h]
   simpa [ListCode, Nat.card_eq_fintype_card] using Nat.card_le_card_of_injective s hi
 
@@ -467,14 +442,9 @@ private theorem speed : HasFactorialSpeed family := by
     rw [← pow_add]
     apply Nat.pow_le_pow_right (by decide)
     nlinarith [Nat.zero_le (m * Nat.log 2 m)]
-  · have hi : Function.Injective (fun _ : {G // family m G} ↦ ()) := by
-      intro G H _
-      apply Subtype.ext
-      apply SimpleGraph.ext
-      funext x
-      exact False.elim (hm (Nat.zero_lt_of_lt x.isLt))
-    refine (Nat.card_le_card_of_injective _ hi).trans ?_
-    simp [show m = 0 by omega]
+  · obtain rfl : m = 0 := by omega
+    refine (Nat.card_le_card_of_injective _ Subtype.val_injective).trans ?_
+    simp
 
 /--
 Resolved false: Hatami and Hatami (Theorem 1.4) construct, for every `δ > 0`, a hereditary graph
