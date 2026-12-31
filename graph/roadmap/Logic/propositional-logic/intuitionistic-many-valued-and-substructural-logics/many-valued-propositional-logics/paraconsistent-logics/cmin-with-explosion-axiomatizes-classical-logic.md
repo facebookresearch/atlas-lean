@@ -25,7 +25,7 @@ The source's claims beyond the statement above. In this axiomatization (Min11) c
 
 ## Proof depends on
 
-- [Cmin with explosion and classical natural deduction simulate each other](cmin-with-explosion-and-classical-deduction.md)
+- [Back translation with a definable contradiction for Cmin](back-translation-with-a-definable-contradiction-for-cmin.md), for both directions of the equivalence
 - [Truth-table evaluation](../../../propositional-natural-deduction/eval-bool.md)
 - [Truth value of a negation](../../../propositional-natural-deduction/eval-bool-neg.md)
 - [Double-negation elimination is true when falsum is false](../../../propositional-natural-deduction/eval-bool-of-mem-cpl.md)
