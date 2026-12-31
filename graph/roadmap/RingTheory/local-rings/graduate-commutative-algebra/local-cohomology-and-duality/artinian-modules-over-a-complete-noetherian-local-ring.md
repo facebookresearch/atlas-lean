@@ -22,12 +22,18 @@ This is the counterpart to the description of the finitely generated modules by 
 
 ## Proof depends on
 
-- [Maps to the injective hull of the residue field separate elements](maps-to-the-injective-hull-of-the-residue-field-separate-elements.md)
-- [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md), for $\operatorname{Hom}_R(E, E) = R$
+- [Maps to the injective hull of the residue field separate elements](maps-to-the-injective-hull-of-the-residue-field-separate-elements.md): a nonzero element of any module, here of $E/N$, is not killed by some map to $E$; the class of $x$ in $E/N$ is nonzero exactly when $x\notin N$ (Mathlib, `Submodule.Quotient.mk_eq_zero`).
+- [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md) and [the power torsion of the injective hull of the residue field](the-power-torsion-of-the-injective-hull-of-the-residue-field.md): $E$ is the union of the $E_n$, and $R/\mathfrak m^n\to\operatorname{Hom}_R(E_n,E_n)$ sends the class of $r$ to multiplication by $r$; so the canonical isomorphism $\widehat R\cong\operatorname{Hom}_R(E,E)$, assembled from these, sends the image of $r\in R$ to multiplication by $r$. As $R$ is $\mathfrak m$-adically complete, $R\to\widehat R$ is an isomorphism, so every endomorphism of $E$ is multiplication by an element of $R$.
+- [Injective hull of a module](injective-hull.md): $\kappa\to E$ is injective and $E$ is an injective module; a finite product of injective modules is injective (Mathlib, `Module.Injective.pi`), so maps into $E^a$ extend along injections (Mathlib, `Module.Injective.extension_property`).
+- The kernel of the quotient map $E^a\to E^a/M$ is $M$, and composing it with the injection $E^a/M\to E^b$ does not change the kernel, so $0\to M\to E^a\to E^b$ is exact at $E^a$ (Mathlib, `Submodule.ker_mkQ`, `LinearMap.ker_comp`, `LinearMap.ker_eq_bot_of_injective`); surjectivity onto $E^b$ is not claimed.
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md): an ascending chain of ideals of $R$ is eventually constant.
+- Submodules, quotients, finite direct sums and injective images of Artinian modules are Artinian, and a nonempty set of submodules of an Artinian module has a minimal element (Mathlib, `isArtinian_submodule'`, `isArtinian_of_quotient_of_artinian`, `isArtinian_pi'`, `isArtinian_of_injective`, `IsArtinian.set_has_minimal`).
+- [Simple modules are the quotients by maximal left ideals](../../../../RepresentationTheory/representations-of-groups/modular-representations-of-finite-groups/simple-modules-and-maximal-left-ideals.md): a simple $R$-module is $R/\mathfrak n$ for a maximal ideal $\mathfrak n$, which is $\mathfrak m$ as $R$ is local, so it is isomorphic to $\kappa$ and killed by $\mathfrak m$.
+- The socle $S=\{x:\mathfrak mx=0\}$ is killed by $\mathfrak m$, so the action of $R$ on it factors through $\kappa=R/\mathfrak m$ and its $R$-submodules are its $\kappa$-subspaces; an Artinian $\kappa$-vector space is finite-dimensional, since an infinite linearly independent family gives a strictly descending chain of subspaces (plain text).
 
 ## Expansion
 
-A good expansion assigns to a submodule $N$ of $E$ the ideal of the elements of $R$ that annihilate $N$, and shows that different submodules in a chain have different ideals.
+- Formalize the description of Artinian modules over a complete Noetherian local ring by submodules of powers of $E$.
 
 ## Sources
 
