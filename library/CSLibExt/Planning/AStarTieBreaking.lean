@@ -301,18 +301,9 @@ private theorem lvl_succ' (s : ℕ × ℕ) (d : ℕ) :
 
 -- Every useful move lowers the sum of the coordinates by one.
 private theorem mem_kids {s c : ℕ × ℕ} (hc : c ∈ kids s) : c.1 + c.2 + 1 = s.1 + s.2 := by
-  simp only [kids, List.mem_append] at hc
-  rcases hc with hc | hc <;> split_ifs at hc with h
-  · rw [List.mem_singleton] at hc
-    subst hc
-    change s.1 - 1 + s.2 + 1 = s.1 + s.2
-    omega
-  · exact absurd hc List.not_mem_nil
-  · rw [List.mem_singleton] at hc
-    subst hc
-    change s.1 + (s.2 - 1) + 1 = s.1 + s.2
-    omega
-  · exact absurd hc List.not_mem_nil
+  obtain ⟨a, b⟩ := c
+  unfold kids at hc
+  split_ifs at hc <;> simp at hc <;> omega
 
 -- The end of a plan of `d` useful moves has its coordinates summing to `d` fewer.
 private theorem mem_lvl {s c : ℕ × ℕ} {d : ℕ} (hc : c ∈ lvl s d) : c.1 + c.2 + d = s.1 + s.2 := by
@@ -338,70 +329,39 @@ private theorem length_lvl_succ (x y d : ℕ) :
   simp only [kids]
   split_ifs <;> simp
 
--- The number of plans of at most `x + y` useful moves from `(x, y)`, plus one.
-private theorem sum_length_lvl (n : ℕ) : ∀ x y, x + y = n →
-    ∑ d ∈ Finset.range (n + 1), (lvl (x, y) d).length + 1 = Nat.choose (n + 2) (x + 1) := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro x y hxy
-    rw [Finset.sum_range_succ']
-    simp only [length_lvl_succ, Finset.sum_add_distrib]
-    have h0 : (lvl (x, y) 0).length = 1 := rfl
-    rw [h0]
-    rcases Nat.eq_zero_or_pos x with hx | hx <;> rcases Nat.eq_zero_or_pos y with hy | hy
-    · subst hx hy
-      subst hxy
-      simp
-    · subst hx
-      simp only [lt_irrefl, ↓reduceIte, hy, Finset.sum_const_zero, zero_add]
-      have h := ih (n - 1) (by omega) 0 (y - 1) (by omega)
-      rw [show n - 1 + 1 = n by omega, show n - 1 + 2 = n + 1 by omega] at h
-      simp only [zero_add, Nat.choose_one_right] at h ⊢
-      omega
-    · subst hy
-      simp only [lt_irrefl, ↓reduceIte, hx, Finset.sum_const_zero, add_zero]
-      have h := ih (n - 1) (by omega) (x - 1) 0 (by omega)
-      rw [show n - 1 + 1 = n by omega, show n - 1 + 2 = n + 1 by omega,
-        show x - 1 + 1 = x by omega] at h
-      have hc : Nat.choose (n + 1) x = n + 1 := by
-        rw [show x = n by omega, Nat.choose_succ_self_right]
-      have hc' : Nat.choose (n + 2) (x + 1) = n + 2 := by
-        rw [show x = n by omega, show n + 2 = (n + 1) + 1 by ring, Nat.choose_succ_self_right]
-      omega
-    · simp only [hx, hy, ↓reduceIte]
-      have h1 := ih (n - 1) (by omega) (x - 1) y (by omega)
-      have h2 := ih (n - 1) (by omega) x (y - 1) (by omega)
-      rw [show n - 1 + 1 = n by omega, show n - 1 + 2 = n + 1 by omega,
-        show x - 1 + 1 = x by omega] at h1
-      rw [show n - 1 + 1 = n by omega, show n - 1 + 2 = n + 1 by omega] at h2
-      have hp : Nat.choose (n + 2) (x + 1) = Nat.choose (n + 1) x + Nat.choose (n + 1) (x + 1) :=
-        Nat.choose_succ_succ (n + 1) x
-      omega
-
--- The number of plans of `x + y` useful moves from `(x, y)`.
-private theorem length_lvl_top (n : ℕ) : ∀ x y, x + y = n →
-    (lvl (x, y) n).length = Nat.choose n x := by
+/-- For natural numbers `x`, `y` and `n` with `x + y = n`, the number of plans from `(x, y)`
+with at most `n` useful moves, plus one, is `Nat.choose (n + 2) (x + 1)`, and the number with
+exactly `n` useful moves is `Nat.choose n x`. -/
+private theorem lvl_lengths (n : ℕ) : ∀ x y, x + y = n →
+    (∑ d ∈ Finset.range (n + 1), (lvl (x, y) d).length) + 1 = Nat.choose (n + 2) (x + 1) ∧
+      (lvl (x, y) n).length = Nat.choose n x := by
   induction n with
   | zero =>
     intro x y hxy
     obtain ⟨rfl, rfl⟩ : x = 0 ∧ y = 0 := by omega
-    rfl
+    rw [Finset.sum_range_one]
+    exact ⟨rfl, rfl⟩
   | succ n ih =>
     intro x y hxy
-    rw [length_lvl_succ]
-    rcases Nat.eq_zero_or_pos x with hx | hx <;> rcases Nat.eq_zero_or_pos y with hy | hy
+    rw [Finset.sum_range_succ', Nat.choose_succ_succ (n + 2) x]
+    have h0 : (lvl (x, y) 0).length = 1 := rfl
+    simp only [length_lvl_succ, Finset.sum_add_distrib, h0]
+    rcases x with _ | x <;> rcases y with _ | y <;>
+      simp only [lt_irrefl, Nat.succ_pos, ↓reduceIte, Nat.succ_sub_one, Finset.sum_const_zero,
+        zero_add, add_zero]
     · omega
-    · subst hx
-      simp only [lt_irrefl, ↓reduceIte, hy, zero_add, Nat.choose_zero_right]
-      rw [ih 0 (y - 1) (by omega), Nat.choose_zero_right]
-    · subst hy
-      simp only [lt_irrefl, ↓reduceIte, hx, add_zero]
-      rw [ih (x - 1) 0 (by omega), show x = n + 1 by omega, Nat.choose_self,
-        show n + 1 - 1 = n by omega, Nat.choose_self]
-    · simp only [hx, hy, ↓reduceIte]
-      rw [ih (x - 1) y (by omega), ih x (y - 1) (by omega)]
-      obtain ⟨x', rfl⟩ : ∃ x', x = x' + 1 := ⟨x - 1, by omega⟩
-      rw [Nat.choose_succ_succ, show x' + 1 - 1 = x' by omega]
+    · obtain ⟨hs, ht⟩ := ih 0 y (by omega)
+      rw [← hs, ht]
+      simp only [Nat.choose_zero_right, Nat.add_comm, and_true]
+    · have hx : x = n := by omega
+      subst x
+      obtain ⟨hs, ht⟩ := ih n 0 rfl
+      rw [← hs, ht]
+      simp only [Nat.choose_self, and_true]
+    · obtain ⟨hs, ht⟩ := ih x (y + 1) (by omega)
+      obtain ⟨hs', ht'⟩ := ih (x + 1) y (by omega)
+      rw [Nat.choose_succ_succ n x, ← hs, ← hs', ht, ht']
+      exact ⟨by omega, rfl⟩
 
 -- The queue after `r` steps from a list of points.
 private theorem bfs_iterate (A B : List (ℕ × ℕ)) :
@@ -457,7 +417,7 @@ private theorem bfs_head_eq (k : ℕ) :
     ∃ Q, bfs^[∑ e ∈ Finset.range (2 * k), (lvl (k, k) e).length] [(k, k)] = (0, 0) :: Q := by
   rw [bfs_iterate_levels]
   have hlen : 0 < (lvl (k, k) (2 * k)).length := by
-    rw [length_lvl_top (2 * k) k k (by ring)]
+    rw [(lvl_lengths (2 * k) k k (by ring)).2]
     exact Nat.choose_pos (by omega)
   obtain ⟨c, Q, hcQ⟩ := List.exists_cons_of_length_pos hlen
   refine ⟨Q, ?_⟩
@@ -470,8 +430,7 @@ private theorem bfs_head_eq (k : ℕ) :
 private theorem sum_length_lvl_add_one (k : ℕ) :
     ∑ e ∈ Finset.range (2 * k), (lvl (k, k) e).length + 1 =
       Nat.choose (2 * k + 2) (k + 1) - Nat.choose (2 * k) k := by
-  have h1 := sum_length_lvl (2 * k) k k (by ring)
-  have h2 := length_lvl_top (2 * k) k k (by ring)
+  obtain ⟨h1, h2⟩ := lvl_lengths (2 * k) k k (by ring)
   rw [Finset.sum_range_succ, h2] at h1
   omega
 
