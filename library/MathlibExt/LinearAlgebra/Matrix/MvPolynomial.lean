@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.MvPolynomial
 public import Mathlib.Algebra.Polynomial.Basic
 
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import MathlibExt.LinearAlgebra.Matrix.DeterminantLemma
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 @[expose] public section
 
@@ -27,8 +27,20 @@ public theorem det_add_smul_vecMulVec {n K : Type*} [Fintype n] [DecidableEq n] 
     (B : Matrix n n K) (u v : n → K) (t : K) :
     det (B + t • vecMulVec u v) =
       det B + t * (det (B + vecMulVec u v) - det B) := by
-  rw [← vecMulVec_smul, det_add_vecMulVec, det_add_vecMulVec, smul_dotProduct, smul_eq_mul,
-    add_sub_cancel_left]
+  -- Border `B` with one extra row and column; the determinant is linear in the new row.
+  let M : Matrix (n ⊕ Unit) (n ⊕ Unit) K := fromBlocks B (replicateCol Unit (-u)) 0 1
+  have h (s : K) : det (B + s • vecMulVec u v) =
+      s * det (M.updateRow (Sum.inr ()) (Sum.elim v 0)) +
+        det (M.updateRow (Sum.inr ()) (Pi.single (Sum.inr ()) 1)) := by
+    rw [← det_updateRow_smul, ← det_updateRow_add, ← vecMulVec_smul, vecMulVec_eq Unit,
+      ← sub_neg_eq_add, ← Matrix.neg_mul, ← det_fromBlocks_one₂₂]
+    congr 1
+    ext (i | i) (j | j) <;> simp [M]
+  have h₀ := h 0
+  have h₁ := h 1
+  rw [zero_smul, add_zero, zero_mul, zero_add] at h₀
+  rw [one_smul, one_mul] at h₁
+  rw [h t, h₁, h₀, add_sub_cancel_right, add_comm]
 
 /-- **First-order term of the determinant.** Let $R$ be a commutative ring and let $A$ and $B$ be
 square matrices over $R$ indexed by a finite type $n$. The first-order term of the determinant
