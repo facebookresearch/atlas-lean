@@ -58,12 +58,8 @@ private lemma weight_nonneg {α β : Type*} [DecidableEq β] (S : Finset α) (f 
 
 private lemma weight_eq_zero {α β : Type*} [DecidableEq β] {S : Finset α} {f : α → β} {x : β}
     (hx : x ∉ S.image f) : weight S f x = 0 := by
-  have he : fiber S f x = ∅ := by
-    apply eq_empty_iff_forall_notMem.mpr
-    intro a ha
-    have hf : f a = x := (mem_filter.mp ha).2
-    exact hx (hf ▸ mem_image_of_mem f (mem_filter.mp ha).1)
-  simp [weight, he]
+  rw [weight, fiber, filter_false_of_mem (fun a ha he => hx (mem_image.mpr ⟨a, ha, he⟩)),
+    card_empty, Nat.cast_zero]
 
 -- The two multiplicities count ordered pairs with a prescribed difference or sum.
 open Classical in
@@ -100,26 +96,11 @@ private lemma dif_le_card (A B : Finset ℝ) (x : ℝ) :
 open Classical in
 private lemma weight_dif_eq (A B : Finset ℝ) (x : ℝ) :
     dif A B x = ((B.filter fun b => x + b ∈ A).card : ℝ) := by
-  unfold dif weight
-  congr 1
-  apply card_bij' (fun a _ => a.2) (fun b _ => (x + b, b))
-  · intro a ha
-    obtain ⟨hab, hx⟩ := mem_filter.mp ha
-    obtain ⟨ha, hb⟩ := mem_product.mp hab
-    exact mem_filter.mpr ⟨hb, (eq_add_of_sub_eq hx).symm ▸ ha⟩
-  · intro b hb
-    obtain ⟨hb, ha⟩ := mem_filter.mp hb
-    exact mem_filter.mpr ⟨mem_product.mpr ⟨ha, hb⟩, by ring⟩
-  · intro a ha
-    exact Prod.ext (eq_add_of_sub_eq (mem_filter.mp ha).2).symm rfl
-  · simp
+  simp only [dif, weight, fiber, card_eq_sum_ones, sum_filter, sum_product_right,
+    sub_eq_iff_eq_add, sum_ite_eq']
 
-private lemma dif_zero (A B : Finset ℝ) {x : ℝ} (hx : x ∉ A - B) : dif A B x = 0 := by
-  classical
-  apply weight_eq_zero
-  intro h
-  obtain ⟨a, ha, he⟩ := mem_image.mp h
-  exact hx (mem_sub.mpr ⟨a.1, (mem_product.mp ha).1, a.2, (mem_product.mp ha).2, he⟩)
+private lemma dif_zero (A B : Finset ℝ) {x : ℝ} (hx : x ∉ A - B) : dif A B x = 0 :=
+  weight_eq_zero hx
 
 private lemma energy_on (A B Z : Finset ℝ) {p : ℝ} (hp : 0 < p) (hZ : A - B ⊆ Z) :
     energy A B p = moment Z (dif A B) p := by
@@ -228,47 +209,19 @@ private lemma exists_band {α : Type*} (S : Finset α) (f : α → ℕ) (n : ℕ
     _ ≤ ∑ _j ∈ range (bins n), g i := sum_le_sum hmax
     _ = _ := by simp [g, mul_assoc]
 
-open Classical in
 private lemma card_slice {α β : Type*} (A : Finset α) (B : Finset β)
     (p : α → β → Prop) [∀ a b, Decidable (p a b)] :
     ((A ×ˢ B).filter fun ab => p ab.1 ab.2).card =
       ∑ a ∈ A, (B.filter (p a)).card := by
-  let S := (A ×ˢ B).filter fun ab => p ab.1 ab.2
-  rw [← sum_fibers_eq S A Prod.fst
-    (fun ab hab => (mem_product.mp (mem_filter.mp hab).1).1)]
-  apply sum_congr rfl
-  intro a ha
-  refine card_bij' (fun ab _ => ab.2) (fun b _ => (a, b)) ?_ ?_ ?_ ?_
-  · intro ab hab
-    simp only [fiber, S, mem_filter, mem_product] at hab
-    exact mem_filter.mpr ⟨hab.1.1.2, hab.2 ▸ hab.1.2⟩
-  · intro b hb
-    exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_product.mpr
-      ⟨ha, (mem_filter.mp hb).1⟩, (mem_filter.mp hb).2⟩, rfl⟩
-  · intro ab hab
-    exact Prod.ext (mem_filter.mp hab).2.symm rfl
-  · intro b _
-    rfl
+  simp only [card_eq_sum_ones, sum_filter, sum_product]
 
 private lemma sum_sq_fibers {α β : Type*} [DecidableEq β] (S : Finset α) (T : Finset β)
     (f : α → β) (hf : ∀ x ∈ S, f x ∈ T) :
     (∑ y ∈ T, (fiber S f y).card ^ 2) =
       ((S ×ˢ S).filter fun xy => f xy.1 = f xy.2).card := by
-  classical
-  let C := (S ×ˢ S).filter fun xy => f xy.1 = f xy.2
-  rw [← sum_fibers_eq C T (fun xy => f xy.1)
-    (fun xy hxy => hf _ (mem_product.mp (mem_filter.mp hxy).1).1)]
-  apply sum_congr rfl
-  intro y _
-  rw [sq, ← card_product]
-  congr 1
-  ext xy
-  simp only [fiber, C, mem_product, mem_filter]
-  constructor
-  · rintro ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩⟩
-    exact ⟨⟨⟨h₁, h₃⟩, h₂.trans h₄.symm⟩, h₂⟩
-  · rintro ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
-    exact ⟨⟨h₁, h₄⟩, ⟨h₂, h₃.symm.trans h₄⟩⟩
+  rw [card_slice S S (fun x y => f x = f y)]
+  simpa only [fiber, sum_const, Nat.nsmul_eq_mul, sq, eq_comm] using
+    sum_fiberwise_of_maps_to' hf (fun y => (fiber S f y).card)
 
 open Classical in
 private lemma card_image_cauchy {α β : Type*} [DecidableEq β] (S : Finset α) (T : Finset β)
@@ -1687,24 +1640,12 @@ private lemma quotient_slice (A J : Finset ℝ) (hA : A.Nonempty)
   obtain ⟨a, ha, hmax⟩ := exists_max_image A (fun a => (T a).card) hA
   let F := (A ×ˢ A).filter fun p => p.2 / p.1 ∈ J
   have hF : F.card = ∑ z ∈ A, (T z).card := card_slice A A (fun a u => u / a ∈ J)
-  have hcard (r : ℝ) :
-      (fiber (A ×ˢ A) (fun p => p.2 / p.1) r).card = (quoSet A r).card := by
-    refine card_bij' (fun p _ => p.1) (fun z _ => (z, r * z)) ?_ ?_ ?_ ?_
-    · intro p hp
-      obtain ⟨hh, hp'⟩ := mem_filter.mp hp
-      obtain ⟨hp₁, hp₂⟩ := mem_product.mp hh
-      exact mem_filter.mpr ⟨hp₁, (div_eq_iff (h₀ _ hp₁)).mp hp' ▸ hp₂⟩
-    · intro z hz
-      obtain ⟨h₁, h₂⟩ := mem_filter.mp hz
-      exact mem_filter.mpr ⟨mem_product.mpr ⟨h₁, h₂⟩, mul_div_cancel_right₀ _ (h₀ _ h₁)⟩
-    · intro p hp
-      exact Prod.ext rfl ((div_eq_iff (h₀ _ (mem_product.mp (mem_filter.mp hp).1).1)).mp
-        (mem_filter.mp hp).2).symm
-    · intro z _
-      rfl
   have hsum : F.card = ∑ r ∈ J, (quoSet A r).card := by
     rw [← sum_fibers (A ×ˢ A) J (fun p => p.2 / p.1)]
-    exact sum_congr rfl fun r _ => hcard r
+    refine sum_congr rfl fun r _ => ?_
+    simp only [fiber, quoSet, card_eq_sum_ones, sum_filter, sum_product]
+    refine sum_congr rfl fun z hz => ?_
+    simp only [div_eq_iff (h₀ z hz), sum_ite_eq']
   refine ⟨a, ha, T a, filter_subset _ _, fun u hu => (mem_filter.mp hu).2, ?_⟩
   calc
     _ = ∑ _r ∈ J, k := by simp
