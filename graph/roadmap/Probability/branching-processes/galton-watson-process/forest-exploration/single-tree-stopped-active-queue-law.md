@@ -24,4 +24,4 @@ The stopped path, rather than a tail of the forest, is the object whose law is c
 
 ## Sources
 
-- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://rhofstad.win.tue.nl/NotesRGCN.pdf), Cambridge University Press, §3.3, (3.3.1)–(3.3.2), Figure 3.4, Lemma 3.6 and the first paragraph after its proof, pp. 90–92.
+- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://doi.org/10.1017/9781316779422), Cambridge University Press, §3.3, (3.3.1)–(3.3.2), Figure 3.4, Lemma 3.6 and the first paragraph after its proof, pp. 90–92.

@@ -17,4 +17,4 @@ None.
 ## Sources
 
 - L. Chaumont, [“Breadth First Search Coding of Multitype Forests with Application to Lamperti Representation”](https://doi.org/10.1007/978-3-319-18585-9_24), *Séminaire de Probabilités XLVII*, Lecture Notes in Mathematics, Springer, 2015, pp. 561–584; [author’s chapter, §3.1 and Figure 2, pp. 7–8](https://chaumont.pages.math.cnrs.fr/rpdfiles/ch7.pdf#page=7) for all roots in one breadth-first order, and §3.2, (10)–(11), p. 10, for the code.
-- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://rhofstad.win.tue.nl/NotesRGCN.pdf), Cambridge University Press, §3.3, Figure 3.4 and the paragraph following (3.3.2), p. 91, for the active-queue interpretation with one root.
+- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://doi.org/10.1017/9781316779422), Cambridge University Press, §3.3, Figure 3.4 and the paragraph following (3.3.2), p. 91, for the active-queue interpretation with one root.

@@ -25,4 +25,4 @@ The [passage-time decomposition](offspring-walk-passage-time-decomposition.md) g
 ## Sources
 
 - J. Pitman, [*Combinatorial Stochastic Processes*](https://doi.org/10.1007/b11601500), Lecture Notes in Mathematics 1875, Springer, 2006, §6.2, Eq. (6.15), p. 128 of the [author's full text](https://www.stat.berkeley.edu/~aldous/206-Exch/Papers/pitman_CSP.pdf); Eq. (15), p. 7 in the [March 2005 chapter draft](https://bibserver.berkeley.edu/csp/march05/006.pdf).
-- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://rhofstad.win.tue.nl/NotesRGCN.pdf), §3.3, Eqs. (3.3.1)–(3.3.2) and Lemma 3.6, pp. 90–92, and §3.5, Eq. (3.5.2) and the paragraph after Theorem 3.14, pp. 97–98, which identifies the law for $k$ ancestors with the hitting time of zero from $k$.
+- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://doi.org/10.1017/9781316779422), §3.3, Eqs. (3.3.1)–(3.3.2) and Lemma 3.6, pp. 90–92, and §3.5, Eq. (3.5.2) and the paragraph after Theorem 3.14, pp. 97–98, which identifies the law for $k$ ancestors with the hitting time of zero from $k$.

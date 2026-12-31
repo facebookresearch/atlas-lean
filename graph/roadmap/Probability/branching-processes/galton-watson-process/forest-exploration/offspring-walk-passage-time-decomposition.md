@@ -7,4 +7,4 @@ For $k\ge2$, the walk cannot reach $-k$ without first visiting $-1$, because no 
 ## Sources
 
 - J. Pitman, [*Combinatorial Stochastic Processes*](https://www.stat.berkeley.edu/~aldous/206-Exch/Papers/pitman_CSP.pdf), Lecture Notes in Mathematics 1875, Springer, 2006, §6.1, p. 124, (6.5) and the passage-time decomposition immediately before (6.6).
-- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://rhofstad.win.tue.nl/NotesRGCN.pdf), §3.5, p. 98, the paragraph deriving Eq. (3.5.2) from Theorem 3.14, after the conditional-probability remark, for the Markov-property argument in the equivalent formulation with the walk starting at $k$.
+- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://doi.org/10.1017/9781316779422), §3.5, p. 98, the paragraph deriving Eq. (3.5.2) from Theorem 3.14, after the conditional-probability remark, for the Markov-property argument in the equivalent formulation with the walk starting at $k$.

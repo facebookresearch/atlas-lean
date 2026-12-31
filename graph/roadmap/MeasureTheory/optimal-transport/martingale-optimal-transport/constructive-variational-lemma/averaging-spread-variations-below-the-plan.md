@@ -30,4 +30,4 @@ to get $\tilde\sigma^+ \le \pi|_{\bigcup_i A_i \times \mathbb R}$, and positivit
 ## Sources
 
 - M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>: Appendix B.2, Lemma B.7 and its proof.
-- arXiv:1208.1509v2 (IMS electronic reprint of *The Annals of Probability* 44(1):42–106, 2016), read, <https://arxiv.org/pdf/1208.1509v2>, PDF SHA-256 `267f2c5fbb1f40baced51c17f17dd74c06d2951a35c0302e2b9666ae3295bf0a`; page locators follow the reprint's pagination.
+- arXiv:1208.1509v2 (IMS electronic reprint of *The Annals of Probability* 44(1):42–106, 2016), read, <https://arxiv.org/abs/1208.1509v2>, PDF SHA-256 `267f2c5fbb1f40baced51c17f17dd74c06d2951a35c0302e2b9666ae3295bf0a`; page locators follow the reprint's pagination.
