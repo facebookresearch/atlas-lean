@@ -13,11 +13,13 @@ $$
 
 ## Proof depends on
 
-The estimates needed for the proof remain to be identified under Expansion.
+- [Zhang–Xiong upper bounds for the $n$th prime](../nth-prime-lt-mul-log-sub-corollary-two.md), with $k=2$, for $n\ge3278841$
+- [Dusart's bound with constant $2$ from a bound in the logarithm](dusart-bound-from-a-bound-in-the-logarithm.md)
+- [Finite range of Dusart's upper bound for the $n$th prime](dusart-upper-bound-finite-range.md)
 
 ## Expansion
 
-Identify the precise estimates for Chebyshev's function $\vartheta(x)=\sum_{p\le x,\ p\text{ prime}}\log p$ used in the upper bound. Separate them from the comparison at $p_n$ and account for the range down to $n=688383$.
+The steps of a proof have pages, listed above. It uses an explicit bound for the $n$th prime in terms of its logarithm, which rests on later estimates for $\vartheta(x)=\sum_{p\le x,\ p\text{ prime}}\log p$ than those of Dusart. It remains to formalize the computation for the finite range, and to compare the proof with the one of Dusart's Proposition 5.15.
 
 ## Sources
 
