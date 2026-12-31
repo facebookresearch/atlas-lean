@@ -10,6 +10,7 @@ provide Hilbert-module constructions used in operator K-theory.
 
 - [Spatial and maximal C-star tensor products](cstar-tensor-products.md).
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
+- [Paths in the direct limit topology on stable invertible matrices](paths-in-the-direct-limit-of-invertible-matrices.md)
 - [Stable idempotent classes](stable-idempotent-classes.md).
 - [Block addition of stable idempotent classes](block-addition-of-stable-idempotent-classes.md).
 - [The map on stable idempotent classes](map-on-stable-idempotent-classes.md).

@@ -11,15 +11,15 @@ norm-continuous path $[0, 1] \to \mathrm{GL}_N(C)$ from $u$ to $v$. The set of a
 
 Every path lies in one finite stage. No topology on $\mathrm{GL}_\infty(C)$ is used.
 
-## Expansion
-
-A good expansion first checks the definition against the source, and adds the comparison with the direct limit topology on
-$\mathrm{GL}_\infty(C)$.
-
 ## Depends on
 
 - [C*-algebra, not necessarily with an identity element](../../cstar-foundations/cstar-algebra.md)
 - [Zero Extend Star Alg Hom](../../matrices-over-c-star-algebras/padding/zero-extend-star-alg-hom.md)
+
+## Related topics
+
+- [Paths in the direct limit topology on stable invertible matrices](paths-in-the-direct-limit-of-invertible-matrices.md): stable
+  path-equivalence is joining by a path for that topology.
 
 ## Sources
 
