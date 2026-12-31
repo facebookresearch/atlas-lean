@@ -23,6 +23,9 @@
 - [The block-and-unlock rewrite system for binary word pairs](block-and-unlock-rewrite-system.md)
 - [The block-and-unlock system is homeomorphic-embedded and convergent](block-and-unlock-system-converges.md)
 - [A correspondence solution with both prescribed suffixes gives a deduction](prescribed-suffixes-give-deduction.md)
+- [Block-and-unlock steps keep the root symbol and the outer word of a term](rewriting-keeps-the-outer-word.md)
+- [A recipe for the block-and-unlock target has exactly one unlock step at the root](one-unlock-step-at-the-root.md)
+- [The block steps at the root spell the two concatenations](block-steps-at-the-root-spell-the-two-words.md)
 - [A deduction in the block-and-unlock frame gives a correspondence solution](deduction-gives-a-correspondence-solution.md)
 
 ## Sources

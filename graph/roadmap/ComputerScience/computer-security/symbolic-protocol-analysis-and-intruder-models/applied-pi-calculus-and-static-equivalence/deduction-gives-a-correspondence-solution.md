@@ -14,7 +14,7 @@ The conclusion does not say that this common word ends in $\alpha_0$ or in $\bet
 
 ## Expansion
 
-Separate the invariance of the root symbol of a term under rewriting, the fact that a rewriting of $\zeta\sigma$ to the target has exactly one unlock step at the root and no block step at the root before it, and the reading of the two concatenations from the block steps at the root that follow.
+The steps of the proof have pages, listed last under the proof prerequisites. It remains to compare the statement with the proof of the lemma cited below.
 
 ## Depends on
 
@@ -24,7 +24,11 @@ Separate the invariance of the root symbol of a term under rewriting, the fact t
 
 ## Proof depends on
 
-- [The block-and-unlock system is homeomorphic-embedded and convergent](block-and-unlock-system-converges.md): convergence, so that $\zeta\sigma$ rewrites to the target
+- [The block-and-unlock system is homeomorphic-embedded and convergent](block-and-unlock-system-converges.md): convergence
+- [The Church–Rosser property is equivalent to confluence](../../../../Logic/first-order-logic/term-rewriting/church-rosser-property-and-confluence.md): two terms that are equal modulo the rules have a common reduct, so that $\zeta\sigma$ rewrites to the target, which is in normal form
+- [Block-and-unlock steps keep the root symbol and the outer word of a term](rewriting-keeps-the-outer-word.md)
+- [A recipe for the block-and-unlock target has exactly one unlock step at the root](one-unlock-step-at-the-root.md)
+- [The block steps at the root spell the two concatenations](block-steps-at-the-root-spell-the-two-words.md)
 
 ## Sources
 
