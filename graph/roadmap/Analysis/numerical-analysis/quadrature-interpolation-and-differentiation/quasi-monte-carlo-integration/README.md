@@ -15,7 +15,8 @@ Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-we
 - [Hlawka–Zaremba identity](hlawka-zaremba-identity.md)
 - [Absolute box increment as a mixed-derivative integral](box-increment-mixed-derivative.md)
 - [Star discrepancy of the van der Corput sequence](van-der-corput-sequence-star-discrepancy.md)
-- [The Halton sequence is uniformly distributed exactly for coprime bases](halton-uniform-distribution-and-coprime-bases.md)
+- [Compatible digit cells for Halton sequences with arbitrary bases](compatible-digit-cells-for-halton-sequences-with-arbitrary-bases.md)
+- [The limiting Halton law and its singularity for shared factors](the-limiting-halton-law-and-its-singularity-for-shared-factors.md)
 - [Integration error of the Halton sequence](halton-integration-error.md)
 
 The discrepancy bound rests on these lemmas:
