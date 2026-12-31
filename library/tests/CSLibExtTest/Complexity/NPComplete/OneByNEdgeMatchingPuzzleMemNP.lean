@@ -17,10 +17,10 @@ Three tiles `(1, 5, 2, 3)`, `(4, 6, 5, 7)` and `(8, 4, 10, 4)`, written as (top,
 left), fill the `1 × 3` strip in this order when the middle tile is turned a quarter turn, but not
 when no tile is turned. The tests run the check of a certificate on records for these tiles (the
 assembly with the turned middle tile, the same tiles unturned, and records that use the last tile
-twice) and the raw check on their encodings, where writing one tile number in two ways, which
-decode to the same number, does not get a repeated tile past the check. Two tiles `(1, 2, 3, 4)`
+twice). They also run the check after decoding the instance and certificate together, so that
+two spellings of the same tile number still fail the distinctness test. Two tiles `(1, 2, 3, 4)`
 and `(5, 6, 7, 8)`, which share no color, fill no strip. On the encodings, the decision problem
-accepts the three tiles and rejects the two tiles, and the raw check rejects every certificate for
+accepts the three tiles and rejects the two tiles, and the verifier rejects every certificate for
 the two tiles.
 -/
 
@@ -51,20 +51,24 @@ example : check threeTiles [(0, 0), (1, 0), (2, 0)] = false := by decide
 -- tile.
 example : check threeTiles [(1, 1), (2, 0), (2, 0)] = false := by decide
 
-/-! ### The raw check -/
+/-! ### The check on encoded inputs -/
 
--- The raw check, evaluated on the encodings of the three tiles and of three record lists: the
--- assembly with the turned middle tile passes, and the unturned tiles and the records that use the
--- last tile twice fail, as the check does on them (above).
+/-- As in `mem_NP_of_polyRaw`, decode the pair of instance and certificate strings and run
+`check` on the resulting tiles and records, rejecting the pair if decoding fails. -/
+private def checkEncoded (x w : List Bool) : Bool :=
+  (bitDecode (α := OneByNEdgeMatchingPuzzleInstance × List (ℕ × ℕ)) (delimit x ++ w)).elim
+    false fun p => check p.1 p.2
+
+-- The three results above persist through encoding and decoding.
 example : ([[(0, 0), (1, 1), (2, 0)], [(0, 0), (1, 0), (2, 0)], [(1, 1), (2, 0), (2, 0)]] :
-    List (List (ℕ × ℕ))).map (fun T => checkRaw (bitEncode threeTiles) (bitEncode T)) =
+    List (List (ℕ × ℕ))).map (fun T => checkEncoded (bitEncode threeTiles) (bitEncode T)) =
       [true, false, false] := by
   decide +kernel
 
 -- The records `(1, 1)`, `(2, 0)`, `(2, 0)` with the tile number `2` written once as `[false]` and
--- once as `[false, true]`: no frame occurs twice, but both spellings decode to `2`, so the raw
--- check, evaluated on this certificate, fails.
-example : checkRaw (bitEncode threeTiles)
+-- once as `[false, true]`: no frame occurs twice, but both spellings decode to `2`, so the
+-- check fails.
+example : checkEncoded (bitEncode threeTiles)
     (delimit (delimit [true] ++ [true]) ++ delimit (delimit [false]) ++
       delimit (delimit [false, true])) = false := by
   decide +kernel
@@ -92,13 +96,19 @@ example : oneByNEdgeMatchingPuzzleDec (bitEncode threeTiles) = true ∧
     decide_eq_false_iff_not]
   exact ⟨check_sound (T := [(0, 0), (1, 1), (2, 0)]) (by decide), fun h => twoTiles_infeasible h.2⟩
 
--- The raw check rejects every certificate for the two tiles: one that does not decode, and one
--- that decodes, through the soundness of the check.
-example (w : List Bool) : checkRaw (bitEncode twoTiles) w = false := by
-  cases hw : bitDecode (α := List (ℕ × ℕ)) w with
-  | none => simp [checkRaw, hw]
-  | some T =>
-    rw [checkRaw_eq (bitDecode_bitEncode _) hw]
+-- Failed decoding rejects immediately; otherwise soundness rules out a passing certificate.
+open Cslib.Complexity.PolynomialEncoding.FrameLoop in
+example (w : List Bool) : checkEncoded (bitEncode twoTiles) w = false := by
+  unfold checkEncoded
+  cases h : bitDecode (α := OneByNEdgeMatchingPuzzleInstance × List (ℕ × ℕ))
+      (delimit (bitEncode twoTiles) ++ w) with
+  | none => rfl
+  | some p =>
+    obtain ⟨i, T⟩ := p
+    have hi := (decode_pair_fields h).1
+    simp only [firstFrame_delimit, bitDecode_bitEncode, Option.some.injEq] at hi
+    subst i
+    change check twoTiles T = false
     cases hc : check twoTiles T with
     | false => rfl
     | true => exact absurd (check_sound hc).2 twoTiles_infeasible
