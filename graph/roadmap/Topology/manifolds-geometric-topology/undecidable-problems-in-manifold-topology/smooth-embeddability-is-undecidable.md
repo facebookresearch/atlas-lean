@@ -18,7 +18,7 @@ Conventions: the dimensions are fixed and the manifold is the input; manifolds w
 
 - [Smooth immersibility of manifolds in Euclidean space is undecidable in a range of even codimension](smooth-immersibility-is-undecidable.md)
 - [Immersibility in Euclidean space is stable under products with discs](immersibility-is-stable-under-products-with-discs.md)
-- [Thickening an immersion into an embedding](thickening-an-immersion-into-an-embedding.md)
+- [Uniform vertical thickening of a separated double locus](uniform-vertical-thickening-of-a-separated-double-locus.md)
 
 ## Sources
 
