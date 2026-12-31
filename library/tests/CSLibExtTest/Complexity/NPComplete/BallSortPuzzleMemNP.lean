@@ -9,11 +9,9 @@ module
 
 import all CSLibExt.Complexity.NPComplete.BallSortPuzzleMemNP
 
-/-! # The ball sort puzzle verifier on encoded instances and certificates -/
+/-! # The ball sort puzzle verifier on decoded instances and certificates -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.BallSortPuzzle
-
-open MetaMathlibExt.BitstringEncoding
 
 example : ballSortPuzzleDec ∈ Cslib.Complexity.NP := ballSortPuzzle_mem_NP
 
@@ -22,36 +20,32 @@ example : ballSortPuzzleDec ∈ Cslib.Complexity.NP := ballSortPuzzle_mem_NP
 private def puzzle : BallSortPuzzleInstance := (2, 1, [[0, 1], [1, 0]])
 
 private def solution : Cert :=
-  ([[]], [[0, 0], [], [1, 1]], [[[0], [1, 0], [1]], [[0, 0], [1], [1]]],
-    [(([], [[1, 0]], []), ([0], []), 1, false, true),
-     (([], [], [[1]]), ([1], []), 0, true, false),
-     (([[0, 0]], [], []), ([], []), 1, true, true)])
+  ([[]], [[[0], [1, 0], [1]], [[0, 0], [1], [1]], [[0, 0], [], [1, 1]]])
 
-example : verify (bitEncode puzzle, bitEncode solution) = true := by decide +kernel
+example : verify (puzzle, solution) = true := by decide +kernel
 
 -- No empty bin is available for the same certificate.
-example : verify (bitEncode ((2, 0, puzzle.2.2) : BallSortPuzzleInstance), bitEncode solution) =
-    false := by decide +kernel
+example : verify ((2, 0, puzzle.2.2), solution) = false := by decide +kernel
 
--- Dropping an intermediate configuration breaks the lockstep checks.
-example : verify (bitEncode puzzle, bitEncode ((solution.1, solution.2.1,
-    solution.2.2.1.tail, solution.2.2.2) : Cert)) = false := by decide +kernel
+-- Dropping an intermediate configuration breaks the check of consecutive configurations.
+example : verify (puzzle, (solution.1, solution.2.tail)) = false := by decide +kernel
+
+-- Each move goes to another bin that is empty or has a top ball of the same color, and that
+-- holds fewer balls than the capacity.
+example : moveCheck 3 [[0, 1]] [[0, 1, 1]] = false := by decide +kernel
+example : moveCheck 2 [[0], [1]] [[], [1, 0]] = false := by decide +kernel
+example : moveCheck 2 [[0], [0]] [[], [0, 0]] = true := by decide +kernel
+example : moveCheck 1 [[0], [0]] [[], [0, 0]] = false := by decide +kernel
 
 -- Zero moves are enough here, even without listing all available empty bins.
-private def idle : Cert := ([], [[0, 0]], [], [])
+private def idle : Cert := ([], [])
 
-example : verify (bitEncode ((2, 1000, [[0, 0]]) : BallSortPuzzleInstance), bitEncode idle) =
-    true := by decide +kernel
+example : verify ((2, 1000, [[0, 0]]), idle) = true := by decide +kernel
 
--- A non-full input bin, a mixed final bin, and malformed frames are all rejected.
-example : verify (bitEncode ((2, 0, [[]]) : BallSortPuzzleInstance),
-    bitEncode (([], [[]], [], []) : Cert)) = false := by decide +kernel
-
-example : verify (bitEncode puzzle, bitEncode (([], puzzle.2.2, [], []) : Cert)) = false := by
-  decide +kernel
-
-example : verify ([true], bitEncode idle) = false := by decide +kernel
-example : verify (bitEncode puzzle, [true]) = false := by decide +kernel
+-- A non-full input bin, a reserved bin that is not empty, and a mixed final bin are all rejected.
+example : verify ((2, 0, [[]]), idle) = false := by decide +kernel
+example : verify ((2, 1, []), ([[0, 0]], [])) = false := by decide +kernel
+example : verify (puzzle, idle) = false := by decide +kernel
 
 #print axioms exists_short_solution
 #print axioms ballSortPuzzle_mem_NP
