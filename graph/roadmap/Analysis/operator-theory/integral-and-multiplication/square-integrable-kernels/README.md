@@ -1,6 +1,7 @@
 # Square-integrable kernels
 
-- [Energy differences determine the exponential type of a conjugated integral kernel](energy-gaps-and-entire-orbits-of-integral-kernels.md)
+- [Recovering a kernel energy band from two imaginary-axis estimates](recovering-a-kernel-energy-band-from-two-imaginary-axis-estimates.md)
+- [Entire Hilbert–Schmidt orbits with sharp horizontal growth rates](entire-hilbertschmidt-orbits-with-sharp-horizontal-growth-rates.md)
 
 A measurable kernel on a product of two σ-finite measure spaces need not have a value that is meaningful at any chosen point. Its square integral nevertheless controls an operator between the two complex $L^2$ spaces. The Hilbert–Schmidt norm recovers the kernel norm exactly, so the operator determines the kernel up to a product null set. For three σ-finite measure spaces, composition can be described directly on kernels: integrate the product of a row and a column over their common measure space. Neither continuity of the kernels nor a choice of coordinates in the $L^2$ spaces is needed.
 - [Dyadic tests for the trace of a positive integral kernel](dyadic-diagonal-tests-for-positive-integral-kernels.md)
