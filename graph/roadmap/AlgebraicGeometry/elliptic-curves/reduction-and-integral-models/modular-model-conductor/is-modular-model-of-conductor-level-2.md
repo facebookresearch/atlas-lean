@@ -1,6 +1,4 @@
-# Exact conductor level gives conductor level
+# Forgetting squarefreeness and reverse divisibility
 
-A modular model of
-exact conductor level is a modular model of conductor level: the same
-level works, and a prime dividing the discriminant divides the level by
-the exactness equivalence.
+A squarefree modular level with the same prime divisors as the model discriminant is in
+particular a positive modular level divisible by all discriminant primes.

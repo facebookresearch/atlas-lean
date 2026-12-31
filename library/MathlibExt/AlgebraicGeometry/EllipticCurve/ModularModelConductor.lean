@@ -39,7 +39,9 @@ public import Mathlib.Algebra.Squarefree.Basic
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.ResidualModularity
+public import MathlibExt.AlgebraicGeometry.EllipticCurve.SemistableModel
 public import MathlibExt.NumberTheory.ModularForms.CuspFormConj
+import Mathlib.Data.Nat.Squarefree
 
 @[expose] public section
 
@@ -54,31 +56,61 @@ def IsModularModelOfLevel (W : WeierstrassCurve ℤ) (N : ℕ) : Prop :=
     ∀ p : ℕ, ∀ hp : p.Prime, W.IsGoodPrimeFor p → ¬ p ∣ N →
       ModularFormClass.qCoeff f p = (W.apOfModel p (hp := ⟨hp⟩) : ℂ)
 
-/-- **Modular model of exact conductor level.** An integral Weierstrass
-curve is a modular model of its exact conductor level when it is a
-modular model of some squarefree level `N` whose prime divisors are
-exactly the primes dividing the discriminant. -/
-def IsModularModelOfExactConductorLevel (W : WeierstrassCurve ℤ) : Prop :=
+/-- An integral Weierstrass equation is modular at a positive squarefree level whose
+prime divisors are exactly the primes dividing the discriminant of this equation. -/
+def IsModularModelOfSquarefreeDiscriminantLevel (W : WeierstrassCurve ℤ) : Prop :=
   ∃ N : ℕ, 0 < N ∧ Squarefree N ∧
     (∀ q : ℕ, q.Prime → (q ∣ N ↔ (q : ℤ) ∣ W.Δ)) ∧
     W.IsModularModelOfLevel N
 
-/-- **Modular model of conductor level.** An integral Weierstrass curve
-is a modular model of conductor level when it is a modular model of some
-positive level `N` divisible by every prime dividing the discriminant. -/
+/-- For a nonzero discriminant, the squarefree level in the definition is precisely
+`W.conductorLevel`, the radical of the absolute discriminant of the given equation. -/
+theorem isModularModelOfSquarefreeDiscriminantLevel_iff {W : WeierstrassCurve ℤ}
+    (hΔ : W.Δ ≠ 0) :
+    W.IsModularModelOfSquarefreeDiscriminantLevel ↔ W.IsModularModelOfLevel W.conductorLevel := by
+  have hs : Squarefree W.conductorLevel := UniqueFactorizationMonoid.squarefree_radical
+  constructor
+  · rintro ⟨N, hN, hsq, hiff, hmod⟩
+    have hp : N.primeFactors = W.conductorLevel.primeFactors := by
+      ext q
+      rw [Nat.mem_primeFactors_of_ne_zero hN.ne', Nat.mem_primeFactors_of_ne_zero (NeZero.ne _)]
+      exact and_congr_right fun hq =>
+        (hiff q hq).trans (W.prime_dvd_conductorLevel_iff hΔ hq).symm
+    have heq : N = W.conductorLevel := by
+      rw [← Nat.prod_primeFactors_of_squarefree hsq, hp, Nat.prod_primeFactors_of_squarefree hs]
+    rwa [← heq]
+  · exact fun hmod => ⟨W.conductorLevel, Nat.pos_of_ne_zero (NeZero.ne _), hs,
+      fun _ hq => W.prime_dvd_conductorLevel_iff hΔ hq, hmod⟩
+
+/-- **Squarefree discriminant level (legacy name).**
+`IsModularModelOfExactConductorLevel` abbreviates `IsModularModelOfSquarefreeDiscriminantLevel`.
+It requires modularity at a positive squarefree level with the same prime divisors as the
+model discriminant. Identifying that level with the arithmetic conductor requires a separate
+argument. -/
+abbrev IsModularModelOfExactConductorLevel (W : WeierstrassCurve ℤ) : Prop :=
+  W.IsModularModelOfSquarefreeDiscriminantLevel
+
+/-- **Modular level divisible by all discriminant primes.**
+An integral Weierstrass model is modular at some positive level divisible by every prime
+dividing its discriminant. This condition alone does not determine the arithmetic conductor. -/
 def IsModularModelOfConductorLevel (W : WeierstrassCurve ℤ) : Prop :=
   ∃ N : ℕ, 0 < N ∧ W.IsModularModelOfLevel N ∧
     ∀ ℓ : ℕ, ℓ.Prime → (ℓ : ℤ) ∣ W.Δ → ℓ ∣ N
 
-/-- **Exact conductor level gives conductor level.** A modular model of
-exact conductor level is a modular model of conductor level: the same
-level works, and a prime dividing the discriminant divides the level by
-the exactness equivalence. -/
-theorem IsModularModelOfExactConductorLevel.isModularModelOfConductorLevel
-    {W : WeierstrassCurve ℤ}
-    (h : W.IsModularModelOfExactConductorLevel) :
+/-- A squarefree discriminant level is divisible by every discriminant prime. -/
+theorem IsModularModelOfSquarefreeDiscriminantLevel.isModularModelOfConductorLevel
+    {W : WeierstrassCurve ℤ} (h : W.IsModularModelOfSquarefreeDiscriminantLevel) :
     W.IsModularModelOfConductorLevel := by
   obtain ⟨N, hN, -, hiff, hmod⟩ := h
   exact ⟨N, hN, hmod, fun ℓ hℓ hdvd => (hiff ℓ hℓ).mpr hdvd⟩
+
+/-- **Forgetting squarefreeness and reverse divisibility.**
+A squarefree modular level with the same prime divisors as the model discriminant is in
+particular a positive modular level divisible by all discriminant primes. -/
+theorem IsModularModelOfExactConductorLevel.isModularModelOfConductorLevel
+    {W : WeierstrassCurve ℤ}
+    (h : W.IsModularModelOfExactConductorLevel) :
+    W.IsModularModelOfConductorLevel :=
+  IsModularModelOfSquarefreeDiscriminantLevel.isModularModelOfConductorLevel h
 
 end WeierstrassCurve

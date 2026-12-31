@@ -9,8 +9,39 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.ModularModelConductor
+import MathlibExt.NumberTheory.ModularForms.CuspFormGamma0Two
+import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 @[expose] public section
+
+-- Both spellings express the same condition on discriminant primes.
+example (W : WeierstrassCurve ℤ) :
+    W.IsModularModelOfSquarefreeDiscriminantLevel ↔ W.IsModularModelOfExactConductorLevel :=
+  Iff.rfl
+
+example {W : WeierstrassCurve ℤ} (h : W.IsModularModelOfSquarefreeDiscriminantLevel) :
+    W.IsModularModelOfConductorLevel :=
+  h.isModularModelOfConductorLevel
+
+-- For y² = x³ − x the equation has discriminant 64. The squarefree condition
+-- forces level 2, where every weight-two cusp form vanishes.
+example : ¬ (⟨0, 0, 0, -1, 0⟩ : WeierstrassCurve ℤ).IsModularModelOfExactConductorLevel := by
+  let W : WeierstrassCurve ℤ := ⟨0, 0, 0, -1, 0⟩
+  have hΔ : W.Δ = 64 := by rfl
+  have hlevel : W.conductorLevel = 2 := by
+    rw [WeierstrassCurve.conductorLevel, hΔ]
+    change UniqueFactorizationMonoid.radical ((2 : ℕ) ^ 6) = 2
+    exact UniqueFactorizationMonoid.radical_pow_of_prime Nat.prime_two.prime (by decide)
+  intro h
+  have hmod := (WeierstrassCurve.isModularModelOfSquarefreeDiscriminantLevel_iff
+    (W := W) (by rw [hΔ]; decide)).mp h
+  rw [hlevel] at hmod
+  obtain ⟨f, hf, _⟩ := hmod
+  have h1 := hf.qCoeff_one
+  rw [ModularForm.S2_Gamma0_2_eq_zero f] at h1
+  have h0 := CuspForm.qCoeff_smul (N := 2) (k := 2) 0 0 1
+  rw [zero_smul, zero_mul] at h0
+  exact zero_ne_one (h0.symm.trans h1)
 
 -- `exactSource` consumer with the original binders.
 example {W : WeierstrassCurve ℤ}
@@ -18,8 +49,7 @@ example {W : WeierstrassCurve ℤ}
     W.IsModularModelOfConductorLevel :=
   h.isModularModelOfConductorLevel
 
--- The exact level can be recovered, with its squarefreeness, from the
--- exact-conductor hypothesis.
+-- The legacy hypothesis still yields a positive squarefree level.
 example {W : WeierstrassCurve ℤ}
     (h : W.IsModularModelOfExactConductorLevel) :
     ∃ N : ℕ, 0 < N ∧ Squarefree N ∧ W.IsModularModelOfLevel N := by
