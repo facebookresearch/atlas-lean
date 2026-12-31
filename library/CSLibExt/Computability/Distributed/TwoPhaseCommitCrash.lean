@@ -144,97 +144,22 @@ the coordinator is waiting, every participant is working and every process is op
 $s$. -/
 def CrashReachable (s : CrashState P) : Prop := (crashLts (P := P)).CanReach crashInitial s
 
-private theorem setPart_part_ne (s : State P) {p q : P} (x : PartState) (h : q ≠ p) :
-    (s.setPart p x).part q = s.part q := Function.update_of_ne h _ _
-
-private theorem inv_setPart {s : State P} (hs : Inv s) (p : P) (x : PartState)
-    (hc : s.coord = .committed → x = .prepared ∨ x = .committed)
-    (hx : x = .committed → s.coord = .committed) : Inv (s.setPart p x) := by
-  refine ⟨fun h q => ?_, fun q hq => ?_⟩
-  · by_cases hqp : q = p
-    · subst hqp
-      simpa [State.setPart] using hc h
-    · rw [setPart_part_ne _ _ hqp]
-      exact hs.coord_committed h q
-  · by_cases hqp : q = p
-    · subst hqp
-      exact hx (by simpa [State.setPart] using hq)
-    · rw [setPart_part_ne _ _ hqp] at hq
-      exact hs.part_committed q hq
-
 private theorem inv_crashStep {s t : CrashState P} {a : CrashAction P} (hs : Inv s.toState)
     (h : CrashStep s a t) : Inv t.toState := by
-  cases h with
-  | voteYes p _ hp =>
-      refine inv_setPart hs p _ (fun hc => ?_) (by simp)
-      rcases hs.coord_committed hc p with h | h <;> simp_all
-  | voteNo p _ hp =>
-      refine inv_setPart hs p _ (fun hc => ?_) (by simp)
-      rcases hs.coord_committed hc p with h | h <;> simp_all
-  | decideCommit _ _ hall => exact ⟨fun _ q => Or.inl (hall q), fun _ _ => rfl⟩
-  | decideAbort _ hc _ =>
-      refine ⟨fun h => by simp at h, fun q hq => ?_⟩
-      have := hs.part_committed q hq
-      simp_all
-  | learnCommit p _ _ hc _ => exact inv_setPart hs p _ (by simp) (fun _ => hc)
-  | learnAbort p _ _ hc _ => exact inv_setPart hs p _ (by simp_all) (by simp)
-  | timeoutCoord _ hc =>
-      refine ⟨fun h => by simp at h, fun q hq => ?_⟩
-      have := hs.part_committed q hq
-      simp_all
-  | timeoutPart p _ hp =>
-      refine inv_setPart hs p _ (fun hc => ?_) (by simp)
-      rcases hs.coord_committed hc p with h | h <;> simp_all
-  | askCommit p q _ _ _ hd => exact inv_setPart hs p _ (by simp) (fun _ => hs.part_committed q hd)
-  | askAbort p q _ _ _ hd =>
-      refine inv_setPart hs p _ (fun hc => ?_) (by simp)
-      rcases hs.coord_committed hc q with h | h <;> simp_all
-  | askWorking p q _ _ _ hd =>
-      refine inv_setPart hs q _ (fun hc => ?_) (by simp)
-      rcases hs.coord_committed hc q with h | h <;> simp_all
-  | crashCoord => exact hs
-  | recoverCoord =>
-      refine ⟨fun h q => ?_, fun q hq => ?_⟩
-      · have hc : s.coord = .committed := by split_ifs at h; exact h
-        exact hs.coord_committed hc q
-      · simp [hs.part_committed q hq]
-  | crash => exact hs
-  | recover p _ =>
-      refine inv_setPart hs p _ (fun hc => ?_) (fun hx => ?_)
-      · rcases hs.coord_committed hc p with h | h <;> simp_all
-      · exact hs.part_committed p (by split_ifs at hx; exact hx)
+  -- Once updates are pointwise, the step guards and the two implications of Inv suffice.
+  obtain ⟨hc, hp⟩ := hs
+  cases h <;> constructor <;> simp only [State.setPart, Function.update_apply] <;> grind only
 
 private theorem inv_crashReachable {s : CrashState P} (h : CrashReachable s) : Inv s.toState :=
   let ⟨_, hm⟩ := h
   LTS.mtrInv_of_trInv (p := fun s : CrashState P => Inv s.toState)
     (fun _ _ _ htr hs => inv_crashStep hs htr) _ _ _ hm inv_initial
 
-private theorem setPart_keeps (u : State P) (p q : P) (x : PartState)
-    (hx : u.part p = .committed ∨ u.part p = .aborted → x = u.part p) :
-    (u.part q = .committed → (u.setPart p x).part q = .committed) ∧
-      (u.part q = .aborted → (u.setPart p x).part q = .aborted) := by
-  by_cases hqp : q = p
-  · subst hqp
-    refine ⟨fun h => ?_, fun h => ?_⟩ <;> simp [State.setPart, hx (by simp [h]), h]
-  · simp [setPart_part_ne _ _ hqp]
-
 private theorem crashStep_keeps {s t : CrashState P} {a : CrashAction P} (h : CrashStep s a t) :
     (s.coord = .committed → t.coord = .committed) ∧ (s.coord = .aborted → t.coord = .aborted) ∧
       ∀ p, (s.part p = .committed → t.part p = .committed) ∧
         (s.part p = .aborted → t.part p = .aborted) := by
-  cases h with
-  | decideCommit _ hc _ => simp_all
-  | decideAbort _ hc _ => simp_all
-  | timeoutCoord _ hc => simp_all
-  | recoverCoord => refine ⟨?_, ?_, fun p => ⟨id, id⟩⟩ <;> intro h <;> simp [h]
-  | crashCoord => exact ⟨id, id, fun _ => ⟨id, id⟩⟩
-  | crash => exact ⟨id, id, fun _ => ⟨id, id⟩⟩
-  | recover p _ =>
-      exact ⟨id, id, fun q => setPart_keeps _ _ q _ (by rintro (h | h) <;> simp [h])⟩
-  | voteYes p _ h | voteNo p _ h | timeoutPart p _ h | askWorking _ p _ _ _ h =>
-      exact ⟨id, id, fun q => setPart_keeps _ _ q _ (by rintro (h' | h') <;> simp_all)⟩
-  | learnCommit p _ _ _ h | learnAbort p _ _ _ h | askCommit p _ _ _ h | askAbort p _ _ _ h =>
-      exact ⟨id, id, fun q => setPart_keeps _ _ q _ (by rintro (h' | h') <;> simp_all)⟩
+  cases h <;> simp only [State.setPart, Function.update_apply] <;> grind only
 
 /-- From a state in which every process is operational and none has aborted, a protocol step
 other than a no vote leads to a state in which every process is operational and none has
@@ -243,23 +168,7 @@ private theorem crashStep_no_abort {s t : CrashState P} {b : Action P}
     (h : CrashStep s (.protocol b) t) (hb : ∀ p, b ≠ .voteNo p)
     (hs : s.coord ≠ .aborted ∧ (∀ p, s.part p ≠ .aborted) ∧ s.coordUp ∧ ∀ p, s.up p) :
     t.coord ≠ .aborted ∧ (∀ p, t.part p ≠ .aborted) ∧ t.coordUp ∧ ∀ p, t.up p := by
-  obtain ⟨hc, hp, hu⟩ := hs
-  have upd : ∀ (q : P) (x : PartState), x ≠ .aborted → ∀ p, (s.setPart q x).part p ≠ .aborted := by
-    intro q x hx p
-    by_cases hpq : p = q
-    · subst hpq
-      simpa [State.setPart] using hx
-    · rw [setPart_part_ne _ _ hpq]
-      exact hp p
-  cases h with
-  | voteYes q => exact ⟨hc, upd q _ (by simp), hu⟩
-  | voteNo q => exact absurd rfl (hb q)
-  | decideCommit => exact ⟨by simp, hp, hu⟩
-  | decideAbort _ _ h =>
-      obtain ⟨q, hq⟩ := h
-      exact absurd hq (hp q)
-  | learnCommit q => exact ⟨hc, upd q _ (by simp), hu⟩
-  | learnAbort _ _ _ hc' => exact absurd hc' hc
+  cases h <;> simp only [State.setPart, Function.update_apply] <;> grind only
 
 /-- A state reached from `crashInitial` by a failure-free run without no votes has no abort, and
 every process in it is operational. -/
@@ -372,17 +281,7 @@ theorem atomic_commitment_and_blocking :
     | refl => exact hp
     | @stepL s₁ a s₂ _ _ htr _ ih =>
         have hr' : a ≠ .recoverCoord := fun h => hr (h ▸ List.mem_cons_self)
-        refine ih (fun h => hr (List.mem_cons_of_mem _ h)) ?_ ?_
-        · cases htr <;> simp_all
-        · cases htr with
-          | crashCoord => exact hp
-          | crash => exact hp
-          | recoverCoord => exact absurd rfl hr'
-          | recover q =>
-              intro p
-              by_cases hpq : p = q
-              · subst hpq; simp [State.setPart, hp p]
-              · rw [setPart_part_ne _ _ hpq]; exact hp p
-          | _ => simp_all
+        refine ih (fun h => hr (List.mem_cons_of_mem _ h)) ?_ ?_ <;>
+          cases htr <;> simp only [State.setPart, Function.update_apply] <;> grind only
 
 end Cslib.Distributed.TwoPhaseCommit
