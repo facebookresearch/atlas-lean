@@ -3452,10 +3452,6 @@ private lemma classification (i : I) (h : J) :
   · intro x; change diagHom _ _ (tx h (sumHom i x)) = 0 ↔ _
     rw [exact0.2, actId, hg, elim]
 
-private lemma xshift (k : J) (v : H) (j : J) : act (spow shift k.val) v j = v (j - k) := by
-  have e : ∀ k j : J, spow shift k.val j = [(j - k, 1)] := by decide +kernel
-  change value v (spow shift k.val j) = _; rw [e]; simp [value]
-
 private lemma addx (v : H) (j : J) : act A v j = -(v j + v (j - 1)) := by
   unfold A
   rw [actTimes, actPlus, actId]; change -1 * (v j + (1 * v (j - 1) + 0)) = _; ring

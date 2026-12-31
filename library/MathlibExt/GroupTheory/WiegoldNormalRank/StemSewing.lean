@@ -78,9 +78,6 @@ public abbrev Edge {k : ℕ} (s r : Fin k → ℕ) := Unit ⊕ (Stem s ⊕ Stem 
 
 private def reverseStem {k : ℕ} {s : Fin k → ℕ} (v : Stem s) : Stem s := ⟨v.1, v.2.rev⟩
 
-private theorem reverseStem_reverse {k : ℕ} {s : Fin k → ℕ} (v : Stem s) :
-    reverseStem (reverseStem v) = v := by cases v; simp [reverseStem]
-
 /-- The edge in position `j` on the outward traversal is identified with position `rev j` on
 the returning traversal, not with position `j`. -/
 public inductive EdgeSeam {k : ℕ} {s r : Fin k → ℕ} : RawEdge s r → RawEdge s r → Prop

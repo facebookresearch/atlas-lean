@@ -241,22 +241,6 @@ private def num (i : I) (c : C) (l : K i) : Fin (16 * p i) :=
     have he := Nat.mul_le_mul_right (p i) (show c.1.val * 4 + c.2.val + 1 ≤ 16 by omega)
     rw [Nat.add_mul, one_mul] at he; omega⟩
 
-private lemma keyInj (i : I) {c d : C} {l t : K i} :
-    num i c l = num i d t ↔ c = d ∧ l = t := by
-  constructor
-  · intro h; have e := congrArg Fin.val h; change _ * p i + l.val = _ * p i + t.val at e
-    have hl := l.val_lt; have ht := t.val_lt
-    have ll : l.val = t.val := by
-      have z := congrArg (fun x => x % p i) e
-      simpa [Nat.add_mod, Nat.mod_eq_of_lt hl, Nat.mod_eq_of_lt ht] using z
-    have cc : c.1.val * 4 + c.2.val = d.1.val * 4 + d.2.val := by
-      rw [ll, add_left_inj] at e; exact Nat.eq_of_mul_eq_mul_right (Nat.succ_pos _) e
-    have ca := c.2.val_lt; have da := d.2.val_lt
-    exact
-      ⟨Prod.ext (ZMod.val_injective 4 (by omega)) (ZMod.val_injective 4 (by omega)),
-        ZMod.val_injective _ ll⟩
-  · rintro ⟨rfl, rfl⟩; rfl
-
 private def h (i : I) : ℕ :=
   (![0, 2, 3, 6] : I → ℕ) i + 1
 

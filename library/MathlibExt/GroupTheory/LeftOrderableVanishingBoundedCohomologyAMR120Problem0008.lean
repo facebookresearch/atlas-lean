@@ -951,9 +951,6 @@ private def fixer (e : ℕ) (c : ℝ) : Subgroup Gam where
     conv_lhs => rw [← ha x hx]
     exact RelIso.inv_apply_self _ _
 
-private lemma mem_fixer {e : ℕ} {c : ℝ} {g : Gam} :
-    g ∈ fixer e c ↔ ∀ x, Near e c 2 x → (g : ℝ ≃o ℝ) x = x := Iff.rfl
-
 /-- The product of the periodic bumps at `q₀ + 1, …, q₀ + l`. -/
 private noncomputable def push (e : ℕ) (q₀ : ℤ) : ℕ → ℝ ≃o ℝ
   | 0 => 1
