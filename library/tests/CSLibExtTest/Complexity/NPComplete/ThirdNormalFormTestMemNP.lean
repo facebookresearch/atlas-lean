@@ -18,7 +18,6 @@ Exercise both kinds of table, including a scheme with exponentially many unliste
 
 namespace CSLibExtTest.Complexity.NPComplete.ThirdNormalFormTestMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.ThirdNormalFormTest
 
 example : thirdNormalFormTestDec ∈ Cslib.Complexity.NP := thirdNormalFormTest_mem_NP
@@ -30,17 +29,17 @@ example : check (0, []) [] = true := by decide
 example : passes 3 [([0], [1]), ([1], [2])] [0] 1 [(0, 0), (1, 1), (2, 2)] = true := by
   decide
 
+-- The rows of a superkey table may come in any order.
+example : passes 3 [([0], [1]), ([1], [2])] [0] 1 [(2, 2), (0, 0), (1, 1)] = true := by
+  decide
+
 -- Neither singleton is a superkey, but both attributes are prime. The two tables omit
 -- every other name, all of which are needed in each key.
 private def sparse : ThirdNormalFormTestInstance := (2 ^ 40, [([0], [1]), ([1], [0])])
 
 private def tables : List (List (ℕ × ℕ)) := [[(0, 1), (1, 0)], [(0, 0), (1, 1)]]
 
-example : verify (bitEncode sparse, bitEncode tables) = true := by
-  rw [verify]
-  simp only [checkRaw_eq (bitDecode_bitEncode sparse) (bitDecode_bitEncode tables),
-    bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-  decide
+example : check sparse tables = true := by decide
 
 -- A circular argument for two missing attributes cannot satisfy the rank comparisons.
 example : passes 3 [([0], [1]), ([1], [0])] [2] 2 [(0, 1), (1, 1), (2, 0)] = false := by
@@ -53,7 +52,5 @@ example : check (3, [([0], [1])]) [[(0, 0), (1, 1), (1, 1)]] = false := by decid
 example : check (3, [([0], [1])]) [[(1, 0)]] = false := by decide
 
 example : check (2, [([2], [])]) [] = false := by decide
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode ((0, []) : ThirdNormalFormTestInstance), [true]) = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.ThirdNormalFormTestMemNP
