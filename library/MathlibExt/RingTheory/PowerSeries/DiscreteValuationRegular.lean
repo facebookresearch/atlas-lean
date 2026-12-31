@@ -39,10 +39,9 @@ import MathlibExt.RingTheory.PowerSeries.RegularLocalRing
 import MathlibExt.RingTheory.MvPowerSeries.AdicComplete
 import MathlibExt.RingTheory.RegularLocalRing.IsDomain
 import MathlibExt.RingTheory.RegularLocalRing.UFD
-import MathlibExt.RingTheory.SerreNormalityCriterion
 import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import Mathlib.RingTheory.Ideal.Height
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+import Mathlib.RingTheory.Ideal.UFD
 import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
@@ -68,7 +67,6 @@ private theorem isRegularRing_of_ringKrullDim_le_two
   haveI : IsDomain R := IsRegularLocalRing.isDomain R
   haveI : UniqueFactorizationMonoid R :=
     IsRegularLocalRing.uniqueFactorizationMonoid_of_ringKrullDim_le_two R hdim
-  haveI : IsIntegrallyClosed R := inferInstance
   rw [isRegularRing_iff]
   intro p _
   by_cases h : p = maximalIdeal R
@@ -82,8 +80,17 @@ private theorem isRegularRing_of_ringKrullDim_le_two
     have hm : (maximalIdeal R).height ≤ 1 + 1 := by
       rw [← IsLocalRing.maximalIdeal_height_eq_ringKrullDim] at hdim
       exact (WithBot.coe_le_coe.mp hdim).trans_eq one_add_one_eq_two.symm
-    exact (isIntegrallyClosed_iff_forall_isRegularLocalRing_and_min_two_le_depth.mp inferInstance).1
-      p ((ENat.add_le_add_iff_right ENat.one_ne_top).mp (h1.trans hm))
+    refine IsRegularLocalRing.of_spanFinrank_maximalIdeal_le _ ?_
+    rw [IsLocalization.AtPrime.ringKrullDim_eq_height p, ← Localization.AtPrime.map_eq_maximalIdeal]
+    rcases Order.le_one_iff.mp ((ENat.add_le_add_iff_right ENat.one_ne_top).mp (h1.trans hm)) with
+      hp | hp
+    · simp [Ideal.height_eq_zero_iff_eq_bot.mp hp]
+    · obtain ⟨x, hx⟩ := UniqueFactorizationMonoid.isPrincipal_of_height_eq_one hp
+      have hmap := congrArg (Ideal.map (algebraMap R (Localization.AtPrime p))) hx
+      rw [Ideal.submodule_span_eq, Ideal.map_span, Set.image_singleton] at hmap
+      rw [hp, hmap]
+      exact_mod_cast (Submodule.spanFinrank_span_le_ncard_of_finite
+        (Set.finite_singleton _)).trans_eq (Set.ncard_singleton _)
 
 end PowerSeriesDVRRegularAux
 
