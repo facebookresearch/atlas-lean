@@ -33,16 +33,6 @@ open MathlibExt.Probability.ThinShell
 
 namespace MathlibExt.Probability.KLS
 
-/-- **Klartag–Lehec polylogarithmic bound on the KLS constant.** There are a real $C > 0$ and an
-integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le C (\log n)^5$.
-
-Source: Klartag and Lehec, GAFA 32 (2022), 1134--1159;
-optimizationproblems `constants/20c.md`, KL2022 row. -/
-public theorem_wanted klartagLehec2022_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.rpow (Real.log n) 5)
-
 /-- **Jambulapati–Lee–Vempala polylogarithmic bound on the KLS constant.** Let
 $\alpha = 1 + \bigl(1 + 7\sqrt{2} + \sqrt{53 - 4\sqrt{2}}\bigr)/8$. There are a real $C > 0$ and an
 integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
