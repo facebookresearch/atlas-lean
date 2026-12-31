@@ -10,19 +10,20 @@ is positive semidefinite. Then the method is [A-stable](../a-stability-and-l-sta
 
 ## Depends on
 
+- [Runge–Kutta method with a general Butcher tableau](../runge-kutta-method.md)
 - [A-stability and L-stability of a Runge–Kutta method](../a-stability-and-l-stability-of-a-runge-kutta-method.md)
+- [A positive semidefinite form vanishes exactly on the kernel](../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/dot-product-mul-vec-zero-iff.md): only the definition in the hypotheses is needed, namely $v^{\mathsf T}Mv\ge0$ for every real vector $v$ when $M$ is real symmetric.
 
 ## Proof depends on
 
-- [Runge–Kutta steps on the test equation multiply by a rational stability function](../stability-function-of-a-runge-kutta-method.md): identifies $R(z)$ with the factor of one step on the test equation.
+- [Squared-modulus balance for a Runge–Kutta stage solution](squared-modulus-balance-for-a-runge-kutta-stage-solution.md)
+- [Zero determinant and nonzero solutions of a homogeneous system](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/zero-determinant-and-nonzero-solutions.md): apply the criterion to $I-zA$ over $\mathbb C$.
+- [Invertibility criterion for a rank-one update](../../../../../LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/matrix-determinant-lemma/is-unit-add-vec-mul-vec-iff.md): take both update vectors zero, so a nonzero determinant over $\mathbb C$ gives invertibility.
+- [Runge–Kutta steps on the test equation multiply by a rational stability function](../stability-function-of-a-runge-kutta-method.md): item 1, with $h=1$, $\lambda=z$ and $y_0=1$, after invertibility is established.
 
 ## Expansion
 
-A good expansion:
-
-- checks the statement against the source on algebraic stability credited below, with an exact theorem and page;
-- gives a page to the identity for $|y_1|^2-|y_0|^2$ on the test equation, in which the matrix $M$ appears;
-- derives from it the invertibility of $I-zA$ and the bound for $R(z)$.
+Check the statement against the source on algebraic stability credited below, with an exact theorem and page. Apply the squared-modulus balance first to an arbitrary homogeneous stage solution: a nonzero stage vector would force $|y_1|^2<0$. Only then use a step from $y_0=1$ to bound the stability function.
 
 ## Sources
 

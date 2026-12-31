@@ -29,6 +29,7 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 ## Algebraic stability
 
 - [Coefficient identity and positive weights of the Gauss methods](coefficient-identity-of-the-gauss-methods.md)
+- [Squared-modulus balance for a Runge–Kutta stage solution](squared-modulus-balance-for-a-runge-kutta-stage-solution.md)
 - [Algebraically stable Runge–Kutta methods are A-stable](algebraically-stable-methods-are-a-stable.md)
 
 ## Sources
