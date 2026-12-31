@@ -23,7 +23,7 @@ is part of the hypothesis.
 
 ## Proof depends on
 
-- [Intrinsic images of faces of a convex polytope](intrinsic-images-of-faces.md): transport the face polygons with their shortest segments and vertex-free interiors.
+- [Distance preserving surface maps carry faces to intrinsic polygons](distance-preserving-surface-maps-carry-faces-to-intrinsic-polygons.md): transport the face polygons with their shortest segments and vertex-free interiors.
 - [Sending a convex boundary to the unit sphere](convex-boundary-to-sphere.md): use sphere charts, compactness and connectedness for the boundaries.
 - [Invariance of domain for charted spaces](../../../../Topology/general-topology/invariance-of-domain/invariance-of-domain-charted-space.md): obtain openness for the surjectivity step.
 
