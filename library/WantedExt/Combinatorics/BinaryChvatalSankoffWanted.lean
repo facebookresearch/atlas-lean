@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Combinatorics.BinaryChvatalSankoff
 public import CSLibExt.Combinatorics.BinaryChvatalSankoffDancikLowerBoundWanted
+public import CSLibExt.Combinatorics.BinaryChvatalSankoffDancikPatersonUpperBound
 public import CSLibExt.Combinatorics.BinaryChvatalSankoffLuekerUpperBound
 
 /-!
@@ -25,7 +26,7 @@ frozen catalogue. The catalogue's additional `0.79970` claim is explicitly AI an
 assisted (unverified). Its proposition is recorded separately; no proof or current resolution
 status is asserted. Historical computational certificates are not replayed here.
 
-Proved targets (`dancikLowerBound_wanted`) are re-exported via the module header above.
+The imports above re-export the proved bounds.
 -/
 
 @[expose] public section
@@ -33,14 +34,6 @@ Proved targets (`dancikLowerBound_wanted`) are re-exported via the module header
 namespace MathlibExt.Combinatorics.BinaryChvatalSankoffWanted
 
 noncomputable section
-
-/-- **Statement of the Dančík–Paterson upper bound.** The proposition that the binary
-Chvátal–Sankoff constant $\gamma$ satisfies $\gamma \le 0.837623$. Here $\gamma$ is the limit
-inferior, as $n \to \infty$, of $\mathbb{E}[L_n]/n$, where $L_n$ is the length of a longest common
-subsequence of two independent uniformly random binary strings of length $n$. -/
-def dancikPatersonUpperBound : Prop :=
-  C31a ≤ (837623 : ℝ) / 1000000
-
 
 /-- **Statement of Lueker's lower bound.** The proposition that the binary
 Chvátal–Sankoff constant $C_{31a}$ is at least $0.788071$. -/
@@ -62,16 +55,6 @@ Chvátal–Sankoff constant $C_{31a}$ is at least $0.79970$.
 This bound was reported in 2026 as AI and computer assisted and has not been verified. -/
 def sourceReportedUnverified2026LowerBound : Prop :=
   (79970 : ℝ) / 100000 ≤ C31a
-
-/-- **Dančík–Paterson upper bound for the binary Chvátal–Sankoff constant.** The binary
-Chvátal–Sankoff constant $\gamma$ satisfies $\gamma \le 0.837623$, where $\gamma$ is the limit
-inferior, as $n \to \infty$, of $\mathbb{E}[L_n]/n$ and $L_n$ is the length of a longest common
-subsequence of two independent uniformly random binary strings of length $n$.
-
-Source: Dančík--Paterson (1995), catalogue upper bound `0.837623`.
-Known literature result; its proof is not supplied here. -/
-theorem_wanted dancikPatersonUpperBound_wanted : dancikPatersonUpperBound
-
 
 /-- **Lueker's lower bound for the binary Chvátal–Sankoff constant.** For each $n$, let $E_n$ be
 the expected length of a longest common subsequence of two independent uniformly random binary
