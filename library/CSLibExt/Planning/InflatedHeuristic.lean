@@ -58,84 +58,11 @@ set_option autoImplicit false
 
 open scoped NNReal ENNReal
 
-
-namespace Cslib.Planning.DeterministicSearch.InflatedHeuristic
-
-open Cslib.Planning.DeterministicSearch
-open Cslib.Planning.DeterministicSearch.BestFirst
-
-variable {State : Type*} {P : Problem State}
-
-/-! ### Selection and one step of the search in tree mode -/
-
--- Selection fails exactly on an empty list of open nodes.
-private theorem select_eq_none_iff {Score : Type*} [LinearOrder Score]
-    (score : State → P.Plan P.initial → ℝ≥0 → Score) (nodes : List (Node P)) :
-    Frontier.select P score nodes = none ↔ nodes = [] := by
-  rw [Frontier.select_eq, Option.map_eq_none_iff, List.min?_eq_none_iff, List.map_eq_nil_iff,
-    List.zipIdx_eq_nil_iff]
-
--- The selected index holds a node whose score is least among the open nodes.
-private theorem select_spec {Score : Type*} [LinearOrder Score]
-    (score : State → P.Plan P.initial → ℝ≥0 → Score) {nodes : List (Node P)} {i : ℕ}
-    (hi : Frontier.select P score nodes = some i) :
-    ∃ n, nodes[i]? = some n ∧ ∀ m ∈ nodes,
-      score n.state (n.prefixPlan (.nil n.state)) n.cost ≤
-        score m.state (m.prefixPlan (.nil m.state)) m.cost := by
-  rw [Frontier.select_eq, Option.map_eq_some_iff] at hi
-  obtain ⟨k, hk, rfl⟩ := hi
-  have hle : ∀ x ∈ (nodes.zipIdx.map fun (⟨s, buildPlan, g⟩, i) =>
-      (toLex (score s (buildPlan (.nil s)) g, i) : Score ×ₗ ℕ)), k ≤ x :=
-    (List.le_min?_iff hk).1 (le_refl k)
-  have hmem := List.min?_mem hk
-  rw [List.mem_map] at hmem
-  obtain ⟨⟨⟨s, b, g⟩, j⟩, hx, rfl⟩ := hmem
-  refine ⟨⟨s, b, g⟩, List.mem_zipIdx_iff_getElem?.1 hx, fun m hm => ?_⟩
-  obtain ⟨j', hj'⟩ := List.mem_iff_getElem?.1 hm
-  have hm' : (m, j') ∈ nodes.zipIdx := List.mem_zipIdx_iff_getElem?.2 hj'
-  have hkm := hle _ (List.mem_map_of_mem hm')
-  obtain ⟨s', b', g'⟩ := m
-  exact (Prod.Lex.toLex_le_toLex'.1 hkm).1
-
-section Step
-
-variable [DecidableEq State] [∀ s, FinEnum (P.Action s)]
-
--- A step that selects a goal returns its plan and cost.
-private theorem advance_of_goal {Score : Type*} [LinearOrder Score]
-    (score : State → P.Plan P.initial → ℝ≥0 → Score) {nodes : List (Node P)}
-    (reached : List (State × ℝ≥0 × Bool)) {i : ℕ} {m : Node P}
-    (hi : Frontier.select P score nodes = some i) (hm : nodes[i]? = some m)
-    (hgoal : P.goal m.state) :
-    Frontier.advance P score .tree ⟨nodes, reached⟩ =
-      .error (.success (m.prefixPlan (.nil m.state)) m.cost) := by
-  obtain ⟨s, b, g⟩ := m
-  rw [Frontier.advance_eq, hi]
-  simp only [Option.bind_some, List.head?_drop, hm, Option.map_some]
-  exact ite_eq_left hgoal
-
--- A step that selects a node that is not a goal removes it and expands it.
-private theorem advance_of_not_goal {Score : Type*} [LinearOrder Score]
-    (score : State → P.Plan P.initial → ℝ≥0 → Score) {nodes : List (Node P)}
-    (reached : List (State × ℝ≥0 × Bool)) {i : ℕ} {m : Node P}
-    (hi : Frontier.select P score nodes = some i) (hm : nodes[i]? = some m)
-    (hgoal : ¬ P.goal m.state) :
-    Frontier.advance P score .tree ⟨nodes, reached⟩ =
-      .ok (Frontier.expand P .tree ⟨nodes.eraseIdx i, reached⟩ m) := by
-  obtain ⟨s, b, g⟩ := m
-  rw [Frontier.advance_eq, hi]
-  simp only [Option.bind_some, List.head?_drop, hm, Option.map_some]
-  exact ite_eq_right hgoal
-
-end Step
-
-end Cslib.Planning.DeterministicSearch.InflatedHeuristic
-
 @[expose] public section
 
 namespace Cslib.Planning.DeterministicSearch
 
-open BestFirst InflatedHeuristic
+open BestFirst
 
 variable {State : Type*} (P : Problem State)
 
@@ -279,14 +206,11 @@ theorem aStarTree_trapProblem {c η w : ℝ≥0} (hc : 1 ≤ c) (hη0 : 0 < η) 
     obtain ⟨k, rfl⟩ : ∃ k, fuel = k + 2 := ⟨fuel - 2, by omega⟩
     set P := trapProblem c η
     set score : Fin 3 → P.Plan P.initial → ℝ≥0 → ℝ≥0 := fun s _ g => g + w * trapHeuristic η s
-    -- the first step expands the root
-    have hroot : Frontier.select P score [⟨P.initial, id, 0⟩] = some 0 := rfl
-    have h1 := advance_of_not_goal score [] hroot rfl (by change ¬((0 : Fin 3) = 2); decide)
-    -- the frontier after it holds the children of the root, the goal first
+    -- the first step expands the root, putting the goal first
     set child0 : Node P := ⟨2, fun tail => .cons (0 : Fin 2) tail, 0 + c⟩
     set child1 : Node P := ⟨1, fun tail => .cons (1 : Fin 2) tail, 0 + η⟩
-    have hF1 : (Frontier.expand P .tree ⟨[⟨P.initial, id, 0⟩].eraseIdx 0, []⟩
-        ⟨P.initial, id, 0⟩) = ⟨[child0, child1], []⟩ := rfl
+    have h1 : Frontier.advance P score .tree (Frontier.initial P .tree) =
+        .ok ⟨[child0, child1], []⟩ := rfl
     -- the second step selects the goal, whose score `c` is below `η + w (1 - η)`
     have hsc0 : score child0.state (child0.prefixPlan (.nil child0.state)) child0.cost = c := by
       change 0 + c + w * trapHeuristic η 2 = c
@@ -296,29 +220,20 @@ theorem aStarTree_trapProblem {c η w : ℝ≥0} (hc : 1 ≤ c) (hη0 : 0 < η) 
       change 0 + η + w * trapHeuristic η 1 = η + w * (1 - η)
       simp [trapHeuristic]
     have hsel : Frontier.select P score [child0, child1] = some 0 := by
-      obtain ⟨i, hi⟩ := Option.ne_none_iff_exists'.1
-        (mt (select_eq_none_iff score [child0, child1]).1 (List.cons_ne_nil _ _))
-      obtain ⟨n, hn, hmin⟩ := select_spec score hi
-      rw [hi]
-      obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.1 hn
-      change i < 2 at hlt
-      by_contra hne
-      have hi1 : i = 1 := by
-        have : i ≠ 0 := fun h => hne (by rw [h])
-        omega
-      subst hi1
-      have hn1 : n = child1 := (Option.some.inj hn).symm
-      subst hn1
-      have := hmin child0 List.mem_cons_self
-      rw [hsc0, hsc1] at this
-      exact absurd hcw (not_lt.2 this)
-    have h2 := advance_of_goal score [] hsel rfl (by change (2 : Fin 3) = 2; rfl)
+      let key (n : Node P) (i : ℕ) := toLex (score n.state (n.prefixPlan (.nil n.state)) n.cost, i)
+      change some (ofLex (min (key child0 0) (key child1 1))).2 = some 0
+      have hle : key child0 0 ≤ key child1 1 := by
+        unfold key
+        rw [hsc0, hsc1]
+        exact Prod.Lex.toLex_le_toLex.2 (.inl hcw)
+      rw [min_eq_left hle]
+      rfl
+    have h2 : Frontier.advance P score .tree ⟨[child0, child1], []⟩ =
+        .error (.success (.cons (0 : Fin 2) (.nil _)) (0 + c)) := by
+      simp only [Frontier.advance, hsel]
+      rfl
     change run P score .tree (k + 2) (Frontier.initial P .tree) = _
-    rw [run_succ, Frontier.initial_tree, h1]
-    dsimp only
-    rw [hF1, run_succ, h2]
-    change Outcome.success _ (0 + c) = _
-    rw [zero_add]
+    simp only [run, h1, h2, zero_add]
     rfl
 
 /-- **No smaller factor works: for every $w > 1$ and $1 \le c < w$ there is a problem of optimal
