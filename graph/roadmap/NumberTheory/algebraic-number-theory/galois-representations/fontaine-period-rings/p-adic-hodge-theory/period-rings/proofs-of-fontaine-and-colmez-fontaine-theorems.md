@@ -9,11 +9,11 @@ This node is still to be broken down. It covers Fontaine–Ouyang's Chapter 9 pr
 
 ## Proof depends on
 
-- [Weakly admissible modules with trivial filtration](weakly-admissible-modules-with-trivial-filtration.md), for Lemma 9.2
+- [A lattice characterization of admissibility in weight zero](a-lattice-characterization-of-admissibility-in-weight-zero.md), for Lemma 9.2
 
 ## Expansion
 
-Lemma 9.2 (an admissible filtered $(\varphi, N)$-module with trivial filtration is pure of slope $0$, with $N = 0$) has a page: [Weakly admissible modules with trivial filtration](weakly-admissible-modules-with-trivial-filtration.md).
+Lemma 9.2 (an admissible filtered $(\varphi, N)$-module with trivial filtration is pure of slope $0$, with $N = 0$) has a page: [Slope-shifting monodromy on a trivially filtered module](slope-shifting-monodromy-on-a-trivially-filtered-module.md).
 A good expansion also states and links:
 
 - §9.1.1: Proposition 9.3 (unramified $p$-adic representations of $G_K$ are crystalline, and $D_{\mathrm{st}}$ is an equivalence onto admissible modules with trivial filtration, that is, étale $\varphi$-modules over $K_0$), proved through [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md) with $E = k$
