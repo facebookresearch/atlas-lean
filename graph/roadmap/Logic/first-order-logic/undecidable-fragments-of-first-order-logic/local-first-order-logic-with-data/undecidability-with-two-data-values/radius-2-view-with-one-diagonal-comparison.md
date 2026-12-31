@@ -12,9 +12,13 @@ and all these nodes keep both of their data values. So $\mathfrak A|^2_a$ is the
 
 - [Local first-order logic with data](../local-first-order-logic-with-data.md)
 
+## Proof depends on
+
+- [Balls of radius 1 and 2 in the data graph with one diagonal comparison](balls-of-radius-1-and-2-with-one-diagonal-comparison.md)
+
 ## Expansion
 
-A good expansion first compares the definition of the data graph and of the view in Section 2 of the paper of Bollig, Sangnier and Stietel with the definition page, in particular the direction of the edges for the diagonal comparison, then lists the vertices of the data graph at distance at most $1$ and at distance $2$ from the two vertices of $a$.
+The vertices of the data graph within distance $1$ and $2$ of the two vertices of $a$ are listed on the page above, for the data graph of the definition page. It remains to compare this definition of the data graph and of the view with Section 2 of the paper of Bollig, Sangnier and Stietel, in particular the direction of the edges for the diagonal comparison, on which the statement depends.
 
 ## Sources
 
