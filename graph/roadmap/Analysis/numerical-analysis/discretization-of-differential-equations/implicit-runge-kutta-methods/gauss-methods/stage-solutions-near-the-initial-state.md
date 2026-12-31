@@ -11,20 +11,27 @@ Consequently the step $y_1(h)=y_0+h\sum_ib_if(t_0+c_ih,g_i(h))$ is a function of
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): at $h=0$ the stage equations read $g_i=y_0$, and their derivative in $(g_1,\dots,g_s)$ is the identity.
-- [Regularity of a composite](../../../../calculus-in-normed-spaces/smooth-maps/composition-of-smooth-maps/regularity-of-a-composite.md): the map whose zeros are the solutions of the stage equations, and the step $y_1$, are of class $C^k$.
+- [Runge–Kutta stage residual at zero step](runge-kutta-stage-residual-at-zero-step.md)
+- [Implicit function theorem](../../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): apply at $(0,G_0)$ with $h$ as parameter and the entire stage tuple as unknown.
+- [Product topology on $\mathrm{PiLp}$](../../../../banach-spaces/sequence-spaces/geometry-of-finite-dimensional-p-spaces/euclidean-topology.md)
+- [Product topology](../../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
+- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): shrink the parameter interval using the preimage of the stage box.
+- [Linear maps on finite-dimensional spaces are continuous](../../../../../Topology/topological-modules/linear-maps-on-finite-dimensional-spaces-are-continuous.md)
+- [Testing an affine map through its linear part](../../../../../Topology/topological-modules/continuity-of-an-affine-map-and-its-linear-part/testing-an-affine-map-through-its-linear-part.md)
+- [A continuous affine map is smooth](../../../../calculus-in-normed-spaces/smooth-maps/smoothness-of-affine-maps-and-coordinates/a-continuous-affine-map-is-smooth.md)
+- [Regularity of a composite](../../../../calculus-in-normed-spaces/smooth-maps/composition-of-smooth-maps/regularity-of-a-composite.md)
+- [Testing smoothness in each coordinate](../../../../calculus-in-normed-spaces/smooth-maps/coordinatewise-smoothness-in-finite-products/testing-smoothness-in-each-coordinate.md)
+- [Composition of continuously differentiable maps on sets](../../../../calculus-in-normed-spaces/smooth-maps/composition-on-sets.md)
+- [Scalar multiplication of continuously differentiable maps on sets](../../../../calculus-in-normed-spaces/smooth-maps/scalar-multiplication-on-sets.md): the final increment is the step size times the weighted sum.
+
+## Expansion
+
+Check the relation to the cited Lipschitz version and locate a local $C^k$ statement with an exact theorem and page. For the local argument, first fit a product of equal-radius balls inside the stage neighbourhood given by the implicit function theorem. Then restrict the step interval so that the branch stays in that product. Uniqueness is only asserted there.
 
 ## Related topics
 
 - [Solvability of the Runge–Kutta stage equations](../solvability-of-the-runge-kutta-stage-equations.md): a global statement for fields that are Lipschitz continuous in the state, with an explicit bound on the step.
-
-## Expansion
-
-A good expansion:
-
-- checks the statement against the source credited below, which has a field that is Lipschitz continuous in the state and steps $h\ge0$ below a bound that depends on the Lipschitz constant, and against a source that states a local version for a field of class $C^k$, if there is one, with an exact theorem and page;
-- gives a page to the map whose zeros are the solutions of the stage equations, with its class $C^k$ and its derivative in $(g_1,\dots,g_s)$ at $h=0$;
-- gets $h_0$ and $\rho$ from the neighbourhoods of the implicit function theorem.
 
 ## Sources
 

@@ -20,6 +20,7 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 ## Order of a Runge–Kutta method
 
 - [Order of a Runge–Kutta method](order-of-a-runge-kutta-method.md)
+- [Runge–Kutta stage residual at zero step](runge-kutta-stage-residual-at-zero-step.md)
 - [Stage solutions near the initial state](stage-solutions-near-the-initial-state.md)
 - [Simplifying conditions B and C](simplifying-conditions-b-and-c.md)
 - [A method of order p satisfies B(p)](order-p-implies-b-p.md)
