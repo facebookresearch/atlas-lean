@@ -339,9 +339,6 @@ private theorem dir_one : dir 1 = (1, 0) := rfl
 private theorem dir_two : dir 2 = (0, -1) := rfl
 private theorem dir_three : dir 3 = (0, 1) := rfl
 
-private theorem cell_eq {r c : ℕ} {q : ℤ × ℤ} (h₁ : (r : ℤ) = q.1) (h₂ : (c : ℤ) = q.2) :
-    cell (r, c) = q := Prod.ext h₁ h₂
-
 -- Each filled square with natural coordinates has a move that fills it, and the number of
 -- squares filled by the tiles of a set is at most the sum of their numbers.
 private theorem cell_source {n : ℕ} {w : ℕ × ℕ → ℕ} {F : List (ℤ × ℤ)}

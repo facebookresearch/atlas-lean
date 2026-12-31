@@ -1364,9 +1364,6 @@ private noncomputable def lead (B : ℕ) (w : ℕ → Λ) : ℕ → List ℕ
 
 variable {ρ Good}
 
-private theorem mem_eraseIdx_of {l : List ℕ} {i x : ℕ} (h : x ∈ l.eraseIdx i) : x ∈ l :=
-  List.mem_of_mem_eraseIdx h
-
 private theorem lead_lt (B : ℕ) (w : ℕ → Λ) (k : ℕ) : ∀ i ∈ lead ρ Good B w k, i < k := by
   induction k with
   | zero => simp [lead]

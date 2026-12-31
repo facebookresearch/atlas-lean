@@ -497,12 +497,6 @@ private lemma continuousOn_psi_two (h : Integrable (fun k : ℕ => (k : ℝ) ^ 2
       nlinarith [Nat.cast_nonneg (α := ℝ) k]
   exact h1.congr fun u hu => (hasDerivWithinAt_psi_one h hu).2
 
-private lemma psi_two_nonneg (h : Integrable (fun k : ℕ => (k : ℝ) ^ 2) ν) {u : ℝ}
-    (hu : u ∈ Set.Icc (0 : ℝ) 1) : 0 ≤ ψ₂ ν u := by
-  rw [(hasDerivWithinAt_psi_one h hu).2]
-  exact tsum_nonneg fun k => mul_nonneg (real_singleton_nonneg ν k)
-    (mul_nonneg (mul_pred_nonneg k) (pow_nonneg hu.1 _))
-
 private lemma exists_pos_mass (h : Integrable (fun k : ℕ => (k : ℝ) ^ 2) ν) (hm : 0 < ψ₁ ν 1) :
     ∃ k : ℕ, 0 < k ∧ 0 < ν.real {k} := by
   by_contra hne

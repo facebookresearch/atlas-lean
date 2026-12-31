@@ -194,14 +194,6 @@ theorem convexOn_leftB (hS : S.Nonempty) :
   have := leftB_le h
   simpa using this
 
--- The right boundary is concave.
-private theorem concaveOn_rightB (hS : S.Nonempty) :
-    ConcaveOn ℝ (Icc (lo S hS : ℝ) (hi S hS)) (rightB S) := by
-  refine ⟨convex_Icc _ _, fun x hx y hy a b ha hb hab ↦ ?_⟩
-  have h := convex_newtonPolygon S (rightB_point_mem hS hx) (rightB_point_mem hS hy) ha hb hab
-  have := le_rightB h
-  simpa using this
-
 end Basic
 
 section PL

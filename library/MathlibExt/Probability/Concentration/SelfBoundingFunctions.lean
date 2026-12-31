@@ -166,11 +166,6 @@ private theorem prodMean_add (f g : (Fin n → α) → ℝ) :
     prodMean p (fun x ↦ f x + g x) = prodMean p f + prodMean p g := by
   simp [prodMean, mul_add, sum_add_distrib]
 
--- The mean of a difference.
-private theorem prodMean_sub (f g : (Fin n → α) → ℝ) :
-    prodMean p (fun x ↦ f x - g x) = prodMean p f - prodMean p g := by
-  simp [prodMean, mul_sub, sum_sub_distrib]
-
 -- A constant factor leaves the mean.
 private theorem prodMean_const_mul (c : ℝ) (f : (Fin n → α) → ℝ) :
     prodMean p (fun x ↦ c * f x) = c * prodMean p f := by
