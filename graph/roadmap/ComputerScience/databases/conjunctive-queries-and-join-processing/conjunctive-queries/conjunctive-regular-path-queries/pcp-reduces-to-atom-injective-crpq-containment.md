@@ -2,10 +2,6 @@
 
 Let $a$ and $b$ be two distinct letters. There is a computable function that sends each finite list $P$ of [dominoes](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/domino.md) over $\{a, b\}$ that has [nonempty words](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/nonempty-words.md) to a finite alphabet $\mathbb A$ and two Boolean [conjunctive regular path queries](crpqs-under-injective-semantics.md) $Q_1$ and $Q_2$ over $\mathbb A$, with $Q_2 \in \mathrm{CRPQ}^{\mathrm{fin}}$, such that $P$ is a [solvable instance of the Post correspondence problem](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp.md) if and only if $Q_1 \not\subseteq_{a\text{-}inj} Q_2$.
 
-## Expansion
-
-The source builds $Q_1$ and $Q_2$ of very simple shape, with no infinite language on the right-hand side. A good expansion adds and links pages for the construction of $Q_1$ and $Q_2$ from the dominoes, for the direction from a PCP solution to an atom-injective expansion of $Q_1$ that no expansion of $Q_2$ maps to as in [the characterization of containment](atom-injective-containment-through-expansions.md), and for the converse: such an expansion spells out a solution. The simple-path requirement does work there that standard semantics cannot, under which this containment problem is decidable.
-
 ## Depends on
 
 - [Conjunctive regular path queries under injective semantics](crpqs-under-injective-semantics.md)
@@ -16,6 +12,15 @@ The source builds $Q_1$ and $Q_2$ of very simple shape, with no infinite languag
 ## Proof depends on
 
 - [Atom-injective containment through atom-injective expansions](atom-injective-containment-through-expansions.md)
+- [Four-path query and finite test for a domino list](four-path-queries-for-a-domino-list.md)
+- [What the incoming atoms of the finite test detect](what-the-incoming-atoms-of-the-finite-test-detect.md)
+- [A domino solution gives an expansion avoiding the finite test](a-domino-solution-gives-an-expansion-avoiding-the-finite-test.md)
+- [An expansion avoiding the finite test gives a domino solution](an-expansion-avoiding-the-finite-test-gives-a-domino-solution.md)
+- [PCP solution](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/is-solution.md)
+
+## Expansion
+
+Check the cited proof separately against its locator. The four-path construction here is independent. For nonempty lists compare the index and letter projections separately. For the empty list take two identical one-edge Boolean queries, so containment holds. The reduction uses only finite unions on the right, and the two forward block languages on the left can be written directly from the domino list.
 
 ## Sources
 
