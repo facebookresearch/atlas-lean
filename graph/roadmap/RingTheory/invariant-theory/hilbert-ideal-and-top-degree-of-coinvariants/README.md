@@ -16,7 +16,8 @@ Kill the positive-degree invariants in the polynomial ring of a finite-dimension
 - [Restricting to a subgroup cannot increase the size of the coinvariants](restricting-the-group.md)
 - [Passing to a subrepresentation cannot increase the size of the coinvariants](restricting-the-representation.md)
 - [The top degree is subadditive on direct sums](direct-sum-bound.md)
-- [A relative top-degree bound from a normal subgroup](normal-subgroup-index-bound.md)
+- [Power containment from orbit differences in a stable ideal](power-containment-from-orbit-differences-in-a-stable-ideal.md)
+- [Index control of the last coinvariant degree](index-control-of-the-last-coinvariant-degree.md)
 
 ## The characteristic matters
 
