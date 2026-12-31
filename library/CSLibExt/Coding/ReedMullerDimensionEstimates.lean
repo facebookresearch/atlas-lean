@@ -136,67 +136,30 @@ public theorem boundedExponentCount_estimates {q m : ℕ} (hq : 2 ≤ q) (hm : 1
     have hhalf : m * ((2 * r / m + 1) - 1) ≤ 2 * r := by simp [Nat.mul_div_le]
     exact (high_half hhalf).trans (Nat.mul_le_mul_left 2 (count_mono_base hbase m r))
 
--- For r at most half the dimension, Vandermonde's identity controls all small binomials
--- by the last one. The central binomial dominates the sum of the rth row of Pascal's triangle.
+/-- For natural numbers `x ≤ y * s` with `0 < s`, the binomial coefficient `(x + k).choose k`
+is at most `s ^ k` times `(y + k).choose k` for every natural number `k`. -/
+private lemma choose_add_le_mul_pow {x y s : ℕ} (k : ℕ) (hx : x ≤ y * s) (hs : 0 < s) :
+    (x + k).choose k ≤ (y + k).choose k * s ^ k := by
+  apply Nat.le_of_mul_le_mul_left _ (Nat.factorial_pos k)
+  simp only [← Nat.mul_assoc, ← Nat.ascFactorial_eq_factorial_mul_choose,
+    Nat.ascFactorial_eq_prod_range]
+  have h (i : ℕ) : x + 1 + i ≤ (y + 1 + i) * s := by
+    rw [Nat.add_assoc, Nat.add_assoc y, Nat.add_mul]
+    exact Nat.add_le_add hx (Nat.le_mul_of_pos_right _ hs)
+  simpa only [prod_mul_distrib, prod_const, card_range] using
+    prod_le_prod (s := range k) (fun i _ ↦ h i)
+
 private lemma choose_small {m r : ℕ} (h : 2 * r ≤ m) :
     (m + r).choose r ≤ (m.choose r) ^ 2 := by
-  have hstep (i : ℕ) (hi : i ≤ r) : m.choose i ≤ m.choose r := by
-    induction hi using Nat.decreasingInduction with
-    | self => rfl
-    | of_succ j hj ih => exact (Nat.choose_le_succ_of_lt_half_left (by omega)).trans ih
   have hpow : 2 ^ r ≤ m.choose r := calc
     _ = ∑ j ∈ range (r + 1), r.choose j := (Nat.sum_range_choose r).symm
     _ ≤ ∑ j ∈ range (r + 1), (r.choose j) ^ 2 := sum_le_sum fun j _ ↦ Nat.le_self_pow (by decide) _
     _ = (2 * r).choose r := Nat.sum_range_choose_sq r
     _ ≤ _ := Nat.choose_le_choose r h
-  rw [Nat.add_choose_eq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  calc
-    _ ≤ ∑ i ∈ range (r + 1), m.choose r * r.choose i := by
-      refine sum_le_sum fun i hi ↦ ?_
-      have hir := mem_range_succ_iff.mp hi
-      rw [Nat.choose_symm hir]
-      exact Nat.mul_le_mul_right _ (hstep i hir)
-    _ = m.choose r * 2 ^ r := by rw [← mul_sum, Nat.sum_range_choose]
-    _ ≤ _ := by rw [sq]; exact Nat.mul_le_mul_left _ hpow
-
--- Encode m exponents by their quotients and remainders modulo s. If r ≤ m*s, the quotient
--- tuple has sum at most m, so it has at most (2m choose m) possibilities.
-private lemma choose_block_bound {m r s : ℕ} (hs : 0 < s) (hr : r ≤ m * s) :
-    (m + r).choose r ≤ (2 * m).choose m * s ^ m := by
-  let T (k : ℕ) := (univ : Finset (Fin (m + 1))).piAntidiag k
-  let quo (a : Fin (m + 1) → ℕ) (i : Fin m) := a i.succ / s
-  let rem (a : Fin (m + 1) → ℕ) (i : Fin m) : Fin s := ⟨a i.succ % s, Nat.mod_lt _ hs⟩
-  let pack (a : Fin (m + 1) → ℕ) : (Fin (m + 1) → ℕ) × (Fin m → Fin s) :=
-    (Fin.cons (m - ∑ i, quo a i) (quo a), rem a)
-  have hsum (a) (ha : a ∈ T r) : a 0 + ∑ i : Fin m, a i.succ = r := by
-    simpa only [← Fin.sum_univ_succ] using (mem_piAntidiag.mp ha).1
-  have hcount := card_le_card_of_injOn (s := T r) (t := T m ×ˢ (univ : Finset (Fin m → Fin s)))
-    pack (by
-      intro a ha
-      have hq : (∑ i, quo a i) ≤ m := by
-        apply Nat.le_of_mul_le_mul_left (c := s) _ hs
-        rw [mul_sum, Nat.mul_comm s m]
-        exact (sum_le_sum fun i _ ↦ Nat.mul_div_le (a i.succ) s).trans
-          (by have := hsum a ha; omega)
-      exact mem_product.mpr ⟨mem_piAntidiag.mpr ⟨by simp [pack, Fin.sum_univ_succ, hq],
-        fun _ _ ↦ mem_univ _⟩, mem_univ _⟩) (by
-      intro a ha b hb he
-      have htail (i : Fin m) : a i.succ = b i.succ := by
-        have hquot : a i.succ / s = b i.succ / s := by
-          simpa [pack, quo] using congrFun (congrArg Prod.fst he) i.succ
-        have hrem : a i.succ % s = b i.succ % s :=
-          congrArg Fin.val (congrFun (congrArg Prod.snd he) i)
-        rw [← Nat.div_add_mod (a i.succ) s, ← Nat.div_add_mod (b i.succ) s, hquot, hrem]
-      funext i
-      cases i using Fin.cases with
-      | zero =>
-        have hh := hsum a ha
-        simp_rw [htail] at hh
-        have := hsum b hb
-        omega
-      | succ i => exact htail i)
-  simpa only [T, card_product, slack_card, card_univ, Fintype.card_fun, Fintype.card_fin,
-    two_mul] using hcount
+  rw [sq]
+  refine le_trans ?_ (Nat.mul_le_mul_left _ hpow)
+  simpa only [Nat.sub_add_cancel (show r ≤ m by omega)] using
+    choose_add_le_mul_pow r (show m ≤ (m - r) * 2 by omega) (by decide)
 
 /-- **Polynomial comparison of the explicit exponent-count bounds.** Take an alphabet of integer
 size $q≥2$, a positive dimension $m$
@@ -247,7 +210,9 @@ public theorem boundedExponentBounds_polynomial {q m : ℕ} (hq : 2 ≤ q) (hm :
         omega
       have hcoef : 2 ^ (2 * m) ≤ (s ^ 2) ^ m := by
         rw [pow_mul]; exact Nat.pow_le_pow_left (Nat.pow_le_pow_left hs _) _
-      calc (m + r).choose r ≤ (2 * m).choose m * s ^ m := choose_block_bound (by omega) hr
+      calc (m + r).choose r ≤ (2 * m).choose m * s ^ m := by
+             rw [← Nat.choose_symm_add, Nat.add_comm m r, two_mul]
+             exact choose_add_le_mul_pow m hr (by omega)
            _ ≤ (s ^ 2) ^ m * s ^ m :=
              Nat.mul_le_mul_right _ ((Nat.choose_le_two_pow ..).trans hcoef)
            _ = (s ^ m) ^ 3 := by rw [← mul_pow]; ring
