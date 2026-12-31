@@ -110,4 +110,115 @@ example :
   refine ⟨?_, rfl, hbad, fun h => hbad ((sound_complete_optimal gc₂ gc add).2.mp h).2⟩
   exact fun y => Prod.ext (cl.gi.l_u_eq y.1) (cl.gi.l_u_eq y.2)
 
+-- Parity abstraction of `Set ℕ` onto `Set (Fin 2)`: a sound and complete non-identity
+-- abstraction whose least fixed points are strictly between `⊥` and `⊤`.
+example :
+    let parity : ℕ → Fin 2 := fun n => ⟨n % 2, Nat.mod_lt n (by decide)⟩
+    let α : Set ℕ →o Set (Fin 2) := ⟨Set.image parity, fun _ _ h => Set.image_mono h⟩
+    let c : Set ℕ →o Set ℕ :=
+      ⟨fun S => insert 0 (S.image (· + 2)),
+        fun _ _ h => Set.insert_subset_insert (Set.image_mono h)⟩
+    let a : Set (Fin 2) →o Set (Fin 2) :=
+      ⟨fun T => insert 0 T, fun _ _ h => Set.insert_subset_insert h⟩
+    α (OrderHom.lfp c) = OrderHom.lfp a ∧
+      OrderHom.lfp a = ({0} : Set (Fin 2)) ∧
+      OrderHom.lfp c ≠ Set.univ := by
+  intro parity α c a
+  let γ : Set (Fin 2) →o Set ℕ := ⟨Set.preimage parity, fun _ _ h => Set.preimage_mono h⟩
+  have gc : GaloisConnection α γ := fun S T => Set.image_subset_iff
+  have heq : ∀ S : Set ℕ, α (c S) = a (α S) := by
+    intro S
+    ext r
+    simp only [c, a, α]
+    constructor
+    · rintro ⟨n, rfl | ⟨m, hm, rfl⟩, rfl⟩
+      · exact Or.inl rfl
+      · refine Or.inr ⟨m, hm, ?_⟩
+        ext
+        simp [parity]
+    · rintro (rfl | ⟨m, hm, rfl⟩)
+      · exact ⟨0, Or.inl rfl, rfl⟩
+      · refine ⟨m + 2, Or.inr ⟨m, hm, rfl⟩, ?_⟩
+        ext
+        simp [parity]
+  have hsound : (soundOptimalCompleteAbstractions _ _ _ _ α γ α γ).1.sound c a :=
+    fun S => (heq S).le
+  have hcomp : (soundOptimalCompleteAbstractions _ _ _ _ α γ α γ).1.complete c a :=
+    fun S => (heq S).ge
+  have hmain : α (OrderHom.lfp c) = OrderHom.lfp a :=
+    abs_lfp_eq_of_sound_complete α γ c a gc hsound hcomp
+  have hlfp_a : OrderHom.lfp a = ({0} : Set (Fin 2)) := by
+    apply le_antisymm
+    · exact OrderHom.lfp_le a (by rintro r (rfl | rfl) <;> rfl)
+    · intro r hr
+      rw [Set.mem_singleton_iff.mp hr, ← a.map_lfp]
+      exact Set.mem_insert 0 _
+  have hne_univ : OrderHom.lfp c ≠ Set.univ := by
+    intro h
+    have : (1 : Fin 2) ∈ OrderHom.lfp a := by
+      rw [← hmain, h]
+      exact ⟨1, Set.mem_univ 1, rfl⟩
+    rw [hlfp_a, Set.mem_singleton_iff] at this
+    exact (by decide : (1 : Fin 2) ≠ 0) this
+  exact ⟨hmain, hlfp_a, hne_univ⟩
+
+-- Non-insertion Galois connection: `α` and `γ` on `Unit` and `Set Unit`.
+example :
+    let α : Unit →o Set Unit := OrderHom.const _ ∅
+    α (OrderHom.lfp (OrderHom.id : Unit →o Unit)) =
+      OrderHom.lfp (OrderHom.id : Set Unit →o Set Unit) := by
+  intro α
+  let γ : Set Unit →o Unit := OrderHom.const _ ()
+  exact abs_lfp_eq_of_sound_complete α γ OrderHom.id OrderHom.id
+    (fun _ _ => iff_of_true bot_le le_rfl) (fun _ => le_rfl) (fun _ => le_rfl)
+
+-- Boundary case: constant top transformer satisfies `abs_lfp_eq_of_sound_complete` on a
+-- Galois insertion where `α ⊤ = ⊤` and `lfp c = ⊤`.
+example :
+    let parity : ℕ → Fin 2 := fun n => ⟨n % 2, Nat.mod_lt n (by decide)⟩
+    let α : Set ℕ →o Set (Fin 2) := ⟨Set.image parity, fun _ _ h => Set.image_mono h⟩
+    α (OrderHom.lfp (OrderHom.const _ (Set.univ : Set ℕ))) =
+      OrderHom.lfp (OrderHom.const _ (Set.univ : Set (Fin 2))) := by
+  intro parity α
+  let γ : Set (Fin 2) →o Set ℕ := ⟨Set.preimage parity, fun _ _ h => Set.preimage_mono h⟩
+  have htop : α Set.univ = Set.univ := by
+    ext r
+    constructor
+    · intro _; trivial
+    · intro _; exact ⟨r.val, Set.mem_univ _, Fin.ext (Nat.mod_eq_of_lt r.isLt)⟩
+  exact abs_lfp_eq_of_sound_complete α γ (OrderHom.const _ Set.univ) (OrderHom.const _ Set.univ)
+    (fun _ _ => Set.image_subset_iff) (fun _ => htop.le) (fun _ => htop.ge)
+
+-- Sharpness: soundness alone does not imply equality (even with the identity Galois connection).
+example :
+    let c : Set Unit →o Set Unit := OrderHom.const _ ∅
+    let a : Set Unit →o Set Unit := OrderHom.const _ Set.univ
+    let p := (idPredicates (Set Unit)).1
+    p.sound c a ∧ ¬p.complete c a ∧ OrderHom.lfp c ≠ OrderHom.lfp a := by
+  intro c a p
+  refine ⟨fun _ => Set.empty_subset _, ?_, ?_⟩
+  · intro hc
+    have hmem : () ∈ (∅ : Set Unit) := hc ∅ (Set.mem_univ ())
+    exact Set.notMem_empty () hmem
+  · have hc : OrderHom.lfp c = ∅ := by rw [← c.map_lfp]; rfl
+    have ha : OrderHom.lfp a = Set.univ := by rw [← a.map_lfp]; rfl
+    rw [hc, ha]
+    exact Set.univ_nonempty.ne_empty.symm
+
+-- Sharpness: completeness alone does not imply equality (even with the identity Galois connection).
+example :
+    let c : Set Unit →o Set Unit := OrderHom.const _ Set.univ
+    let a : Set Unit →o Set Unit := OrderHom.const _ ∅
+    let p := (idPredicates (Set Unit)).1
+    p.complete c a ∧ ¬p.sound c a ∧ OrderHom.lfp c ≠ OrderHom.lfp a := by
+  intro c a p
+  refine ⟨fun _ => Set.empty_subset _, ?_, ?_⟩
+  · intro hs
+    have hmem : () ∈ (∅ : Set Unit) := hs ∅ (Set.mem_univ ())
+    exact Set.notMem_empty () hmem
+  · have hc : OrderHom.lfp c = Set.univ := by rw [← c.map_lfp]; rfl
+    have ha : OrderHom.lfp a = ∅ := by rw [← a.map_lfp]; rfl
+    rw [hc, ha]
+    exact Set.univ_nonempty.ne_empty
+
 end Cslib.AbstractInterpretation.Tests
