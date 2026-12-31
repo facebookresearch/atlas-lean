@@ -16,7 +16,7 @@ import all CSLibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVot
 
 namespace CSLibExtTest.Complexity.NPComplete.CopelandConstructiveControlByAddingVotersMemNP
 
-open MetaMathlibExt.BitstringEncoding Computability
+open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVoters
 
 example (α : ℚ) (h₀ : 0 ≤ α) :
@@ -30,15 +30,15 @@ example : masked [true, false, true] [[1, 0], [0, 1], [1, 0], [0, 1]] = [[1, 0],
 -- The two different encodings of 2 in one ballot must count as a repeated name.
 private def repeated : List Bool := delimit [] ++ delimit [false] ++ delimit [false, true]
 
-example : validVote (encodeNat 3) repeated ≠ true := by
+example : (bitDecode repeated).map (validVote 3) = some false := by
   have h : bitDecode repeated = some ([0, 2, 2] : List ℕ) := by decide +kernel
-  rw [Ne, validVote_iff h, decode_encodeNat]
+  rw [h]
   decide
 
 -- With no voters all candidates tie, so only a singleton can have a unique winner.
 example (α : ℚ) (hα : 0 ≤ α) (n : ℕ) (hn : 0 < n) :
-    verify α (bitEncode ((n, [], [], 0, 0) : Instance), []) = true ↔ n = 1 := by
-  rw [verify_iff hα (bitDecode_bitEncode _)]
+    check α (n, [], [], 0, 0) [] = true ↔ n = 1 := by
+  rw [check_iff hα]
   change (WellFormed ((n, [], [], 0, 0) : Instance) ∧ 0 ≤ 0 ∧ IsUniqueCopelandWinner α n [] 0) ↔ _
   simp [WellFormed, hn, empty_winner α hn]
 
@@ -47,13 +47,15 @@ example : score (1 / 2) [[1, 0, 2], [0, 2, 1]] [1, 0, 2] 0 = 3 ∧
     score (1 / 2) [[1, 0, 2], [0, 2, 1]] [1, 0, 2] 1 = 2 := by
   decide +kernel
 
--- The witness cannot rescue malformed input or select more voters than the budget.
-example (α : ℚ) (w : List Bool) : verify α ([], w) = false := by
-  have h : bitDecode (α := Instance) [] = none := rfl
-  simp [verify, h]
+-- Undecodable input is rejected by the decision problem.
+example (α : ℚ) : copelandConstructiveControlByAddingVotersDec α [] = false := rfl
 
-example : verify 1 (bitEncode ((2, [], [[0, 1]], 0, 0) : Instance), [true]) ≠ true := by
-  rw [Ne, verify_iff (by decide : (0 : ℚ) ≤ 1) (bitDecode_bitEncode _)]
-  exact fun h => Nat.not_succ_le_zero 0 h.2.1
+-- The same winning ballot can be added only when the budget allows it.
+example : check 1 (2, [], [[0, 1]], 0, 0) [true] = false := by decide +kernel
+
+example : check 1 (2, [], [[0, 1]], 0, 1) [true] = true := by decide +kernel
+
+-- Even a ballot left out by the mask must be a ranking.
+example : check 1 (2, [[0, 1]], [[1, 1]], 0, 0) [false] = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.CopelandConstructiveControlByAddingVotersMemNP
