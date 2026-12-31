@@ -114,20 +114,21 @@ private theorem cap_inside (hab : a ≠ b) :
   rw [cap, disk, interior_inter, interior_closedBall _ one_ne_zero]
   exact congrArg (ball (0 : ℂ) 1 ∩ ·) hh.symm
 
+/-- For distinct complex points `a` and `b`, every point of the open unit disk has
+another point in that disk with strictly greater height relative to `a` and `b`. -/
+private theorem exists_h_gt (hab : a ≠ b) {x : ℂ} (hx : x ∈ ball (0 : ℂ) 1) :
+    ∃ y ∈ ball (0 : ℂ) 1, h a b x < h a b y := by
+  have hn := (h_open hab).image_mem_nhds (isOpen_ball.mem_nhds hx)
+  obtain ⟨_, hgt, y, hy, rfl⟩ := Filter.nonempty_of_mem (inter_mem_nhdsWithin (Ioi (h a b x)) hn)
+  exact ⟨y, hy, hgt⟩
+
 private theorem positive (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b) :
     ∃ x ∈ ball (0 : ℂ) 1, 0 < h a b x := by
-  let m := (1 - (1/2 : ℝ)) • a + (1/2 : ℝ) • b
-  have hm : m ∈ openSegment ℝ a b := by
-    rw [openSegment_eq_image]; exact ⟨1/2, by constructor <;> norm_num, rfl⟩
   have hi := (strictConvex_closedBall ℝ _ _).openSegment_subset (sphere_subset_closedBall ha)
-    (sphere_subset_closedBall hb) hab hm
+    (sphere_subset_closedBall hb) hab (midpoint_mem_openSegment a b)
   rw [interior_closedBall _ one_ne_zero] at hi
-  have hn := (h_open hab).image_mem_nhds (isOpen_ball.mem_nhds hi)
-  rw [show h a b m = 0 from h_line hab _] at hn
-  obtain ⟨r, hr, hsub⟩ := Metric.mem_nhds_iff.mp hn
-  obtain ⟨t, ht, ht'⟩ := exists_between hr
-  obtain ⟨x, hx, he⟩ := hsub (show t ∈ ball (0 : ℝ) r by simpa [abs_of_pos ht])
-  exact ⟨x, hx, he ▸ ht⟩
+  rw [← (h_zero ha hb hab (ball_subset_closedBall hi)).mpr (midpoint_mem_segment a b)]
+  exact exists_h_gt hab hi
 
 private theorem cap_body (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b) : Body (cap a b) := by
   obtain ⟨x, hx, hx'⟩ := positive ha hb hab
@@ -158,13 +159,8 @@ private theorem rim_positive (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b) :
   refine ⟨p, ?_, he.trans_le (hm (ball_subset_closedBall hx))⟩
   by_contra hn
   have hl : dist p 0 < 1 := (mem_closedBall.mp hp).lt_of_ne hn
-  have hnb := (h_open hab).image_mem_nhds (isOpen_ball.mem_nhds (mem_ball.mpr hl))
-  obtain ⟨r, hr, hsub⟩ := Metric.mem_nhds_iff.mp hnb
-  obtain ⟨t, ht, ht'⟩ := exists_between hr
-  obtain ⟨y, hy, heq⟩ := hsub (show h a b p + t ∈ ball (h a b p) r by
-    simpa [Real.dist_eq, abs_of_pos ht])
-  have hy' : h a b y ≤ h a b p := hm (ball_subset_closedBall hy)
-  exact (lt_add_of_pos_right (h a b p) ht).not_ge (heq ▸ hy')
+  obtain ⟨y, hy, hgt⟩ := exists_h_gt hab (mem_ball.mpr hl)
+  exact hgt.not_ge (hm (ball_subset_closedBall hy))
 
 private theorem open_arc (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b) :
     ∃ s ⊆ rim, IsPreconnected s ∧ (∀ x ∈ s, 0 < h a b x) ∧ a ∈ closure s ∧ b ∈ closure s := by
@@ -237,17 +233,11 @@ private theorem cap_diff (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b) :
   rw [cap_rim ha hb hab, cap_rim hb ha hab.symm, segment_symm ℝ b a]
   change ((x ∈ rim ∧ 0 ≤ h a b x) ∨ x ∈ segment ℝ a b) ∧
     ¬((x ∈ rim ∧ 0 ≤ h b a x) ∨ x ∈ segment ℝ a b) ↔ x ∈ rim ∧ 0 < h a b x
-  rw [h_flip hab]
-  constructor
-  · rintro ⟨hmem, hn⟩
-    rcases hmem with ⟨hx, he⟩ | he
-    · exact ⟨hx, he.lt_of_ne fun eq ↦ hn (.inl ⟨hx, by linarith⟩)⟩
-    · exact (hn (.inr he)).elim
-  · rintro ⟨hx, ht⟩
-    refine ⟨.inl ⟨hx, ht.le⟩, ?_⟩
-    rintro (⟨_, he⟩ | he)
-    · linarith
-    · exact ht.ne' ((h_zero ha hb hab (sphere_subset_closedBall hx)).mpr he)
+  rw [h_flip hab, neg_nonneg]
+  by_cases hx : x ∈ rim
+  · rw [← h_zero ha hb hab (sphere_subset_closedBall hx)]
+    grind
+  · simp [hx]
 
 private theorem cap_all (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b) :
     cap a b ∪ cap b a = disk ∧
@@ -264,35 +254,15 @@ private theorem cap_all (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b) :
 /-- Any connected subset of a real line in the plane is convex. -/
 public theorem convex_of_line {s : Set ℂ} (hc : IsPreconnected s) {p v : ℂ}
     (hs : ∀ x ∈ s, ∃ t : ℝ, x = p + t • v) : Convex ℝ s := by
-  by_cases hv : v = 0
-  · have h : s.Subsingleton := by
-      intro x hx y hy
-      obtain ⟨t, rfl⟩ := hs x hx
-      obtain ⟨u, rfl⟩ := hs y hy
-      simp [hv]
-    exact h.convex
   let c (x : ℂ) := ((x - p) / v).re
   have hct : Continuous c := by unfold c; fun_prop
-  have eq {x} (hx : x ∈ s) : x = p + c x • v := by
+  have hinv : LeftInvOn (AffineMap.lineMap p (p + v)) c s := by
+    intro x hx
     obtain ⟨t, rfl⟩ := hs x hx
-    simp [c, Complex.real_smul, hv]
-  intro x hx y hy u w hu hw huw
-  have ht : u * c x + w * c y ∈ c '' s := by
-    rcases le_total (c x) (c y) with he | he
-    · exact hc.intermediate_value hx hy hct.continuousOn ((convex_Icc _ _)
-        (left_mem_Icc.mpr he) (right_mem_Icc.mpr he) hu hw huw)
-    · exact hc.intermediate_value hy hx hct.continuousOn ((convex_Icc _ _)
-        (right_mem_Icc.mpr he) (left_mem_Icc.mpr he) hu hw huw)
-  obtain ⟨z, hz, he⟩ := ht
-  have h : z = u • x + w • y := by
-    calc
-      z = p + (u * c x + w * c y) • v := by rw [← he, ← eq hz]
-      _ = u • (p + c x • v) + w • (p + c y • v) := by
-        rw [smul_add, smul_add, ← mul_smul, ← mul_smul, add_smul]
-        have hp : u • p + w • p = p := by rw [← add_smul, huw, one_smul]
-        rw [add_add_add_comm (u • p), hp]
-      _ = _ := by rw [← eq hx, ← eq hy]
-  exact h ▸ hz
+    by_cases hv : v = 0 <;> simp [AffineMap.lineMap_apply_module', c, Complex.real_smul, hv,
+      add_comm]
+  rw [← hinv.image_image]
+  exact (hc.image c hct.continuousOn).convex.affine_image _
 
 /-- A nonconstant complex affine map controls distortion at every point. -/
 private theorem Chart.similarity {s : Set ℂ} {u : ℂ} (hu : u ≠ 0) (v : ℂ) :
@@ -413,12 +383,9 @@ private theorem cap_mark (ha : a ∈ rim) (hb : b ∈ rim) (hab : a ≠ b)
     have cv := (hm.straight _ hmiss (hconn.image _ (hf.cont.mono hs))).closure
     have hc' : closure s ⊆ rim := closure_minimal hs isClosed_sphere
     have him := (hf.cont.mono hc').image_closure
-    have hh := cv.segment_subset (him (mem_image_of_mem _ ha')) (him (mem_image_of_mem _ hb'))
-    have md : (1/2 : ℝ) ∈ Ioo 0 1 := by constructor <;> norm_num
-    have hm' : (1 - (1/2 : ℝ)) • f a + (1/2 : ℝ) • f b ∈ openSegment ℝ (f a) (f b) := by
-      rw [openSegment_eq_image]; exact ⟨_, md, rfl⟩
-    exact disjoint_left.mp havoid ((closure_minimal (image_mono hs) fk)
-      (hh (openSegment_subset_segment _ _ _ hm'))) hm'
+    have hh := cv.openSegment_subset (him (mem_image_of_mem _ ha')) (him (mem_image_of_mem _ hb'))
+    have hm' := midpoint_mem_openSegment (𝕜 := ℝ) (f a) (f b)
+    exact disjoint_left.mp havoid (closure_minimal (image_mono hs) fk (hh hm')) hm'
 
 /-- Reduce filling the disk to two strictly smaller polygons when a diagonal lies in the
 bounded component. The unbounded component `W` witnesses which sides of the rims to use. -/
