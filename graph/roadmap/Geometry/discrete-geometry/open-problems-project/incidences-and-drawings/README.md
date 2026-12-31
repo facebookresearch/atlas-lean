@@ -25,6 +25,7 @@
 - TOPP 45: [Minimum size of a universal planar point set](minimum-size-of-a-universal-planar-point-set.md)
 - TOPP 46: [Two-bend drawings on the cubic lattice](two-bend-drawings-on-the-cubic-lattice.md)
 - [TOPP 46: Orthogonal point-drawings on the cubic lattice](orthogonal-point-drawings-on-the-cubic-lattice.md)
+- [TOPP 46: The outward edge at an extreme vertex of an orthogonal drawing has at least two bends](the-outward-edge-at-an-extreme-vertex.md)
 - [TOPP 46: One bend per edge is not enough, and regular graphs decide the two-bend question](one-bend-is-not-enough-on-the-cubic-lattice.md)
 - [TOPP 51](https://topp.openproblem.net/p51): [Planar graphs have 3D grid drawings of linear volume](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-linear-volume-grid-dr-2.md).
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).

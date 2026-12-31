@@ -15,11 +15,13 @@ So the number two in the [question on two-bend drawings](two-bend-drawings-on-th
 
 ## Proof depends on
 
-- [Orthogonal point-drawings on the cubic lattice](orthogonal-point-drawings-on-the-cubic-lattice.md)
+- [Orthogonal point-drawings on the cubic lattice](orthogonal-point-drawings-on-the-cubic-lattice.md), for the directions at a vertex, subgraphs and disjoint unions
+- [The outward edge at an extreme vertex of an orthogonal drawing has at least two bends](the-outward-edge-at-an-extreme-vertex.md), for item 1
+- [A finite graph of maximum degree at most k is an induced subgraph of a k-regular graph](../../../../GraphTheory/extremal-graph-theory/regular-subgraphs/bounded-degree-graphs-are-induced-subgraphs-of-regular-graphs.md), with $k=6$, for item 2
 
 ## Expansion
 
-First compare the proof of item 1 with the argument in D. R. Wood, *Lower bounds for the number of bends in three-dimensional orthogonal graph drawings* (Journal of Graph Algorithms and Applications 7, 2003), Section 1, p. 34, and Case 2 of the proof of Theorem 9, pp. 52–53, with Figure 20 (not read; unverified). A good expansion considers the edge that leaves an extreme vertex of the drawing in the outward direction, and embeds a graph of maximum degree $6$ in a regular one by joining copies.
+The edge that leaves an extreme vertex of the drawing in the outward direction, and the embedding of a graph of maximum degree $6$ in a regular one, have pages, listed above. It remains to compare the proof of item 1 with the argument in D. R. Wood, *Lower bounds for the number of bends in three-dimensional orthogonal graph drawings* (Journal of Graph Algorithms and Applications 7, 2003), Section 1, p. 34, and Case 2 of the proof of Theorem 9, pp. 52–53, with Figure 20 (not read; unverified).
 
 ## Sources
 
