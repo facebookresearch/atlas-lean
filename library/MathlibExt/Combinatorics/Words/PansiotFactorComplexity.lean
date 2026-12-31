@@ -84,38 +84,6 @@ private lemma tile_locate {A : Type} (a : A) (T : A → List A) {n : ℕ} (hn : 
         show i + j - (T x).length = i - (T x).length + j by omega]
       exact hh j hj
 
-private lemma two_tile_bound {A : Type} [Fintype A] (σ : A → List A) (a : A) (w : ℕ → A)
-    (hpref : ∀ k, tile σ k a = List.ofFn (fun j : Fin (tile σ k a).length => w j))
-    (hlim : Tendsto (fun k => (tile σ k a).length) atTop atTop) {k n H : ℕ} (hn : 0 < n)
-    (hlo : ∀ x, n ≤ (tile σ k x).length) (hhi : ∀ x, (tile σ k x).length ≤ H) :
-    wordFactorComplexity w n ≤ Fintype.card A * (Fintype.card A * H) := by
-  classical
-  let decode (p : A × A × Fin H) : Fin n → A := fun j =>
-    ((tile σ k p.1 ++ tile σ k p.2.1)[p.2.2.val + j.val]?).getD a
-  have cover : InfiniteWord.factorSet w n ⊆ Set.range decode := by
-    rintro f ⟨i, rfl⟩
-    obtain ⟨M, hM⟩ := eventually_atTop.1 ((tendsto_atTop.1 hlim) (i + n))
-    have hlen := hM (k + M) (by omega)
-    have hlen' := hlen
-    rw [tile_add] at hlen'
-    obtain ⟨x, y, d, hd, hj⟩ := tile_locate a (tile σ k) hn hlo (tile σ M a) i hlen'
-    refine ⟨⟨x, y, d, hd.trans_le (hhi x)⟩, funext fun j => ?_⟩
-    have e := hj j.val j.isLt
-    rw [← tile_add] at e
-    have hidx : i + j.val < (tile σ (k + M) a).length := by omega
-    have ep := congrArg (fun u : List A => u[i + j.val]?) (hpref (k + M))
-    have ep' : (tile σ (k + M) a)[i + j.val]? = some (w (i + j.val)) := by
-      simpa [List.getElem?_ofFn, hidx] using ep
-    change ((tile σ k x ++ tile σ k y)[d + j.val]?).getD a = w (i + j.val)
-    rw [← e, ep']
-    rfl
-  calc
-    wordFactorComplexity w n ≤ (Set.range decode).ncard := Set.ncard_le_ncard cover
-    _ ≤ (Set.univ : Set (A × A × Fin H)).ncard := by
-      rw [← Set.image_univ]
-      exact Set.ncard_image_le
-    _ = Fintype.card A * (Fintype.card A * H) := by simp [Nat.card_eq_fintype_card]
-
 private lemma length_flatMap_ge {A : Type} {σ : A → List A} (hσ : ∀ x, σ x ≠ []) (u : List A) :
     u.length ≤ (u.flatMap σ).length := by
   induction u with
@@ -132,75 +100,6 @@ private lemma length_flatMap_le {A : Type} {σ : A → List A} {D : ℕ}
   | cons x u ih =>
     simpa only [List.flatMap_cons, List.length_append, List.length_cons, Nat.mul_succ, add_comm D]
       using Nat.add_le_add (hσ x) ih
-
-private lemma quasi_linear {A : Type} [Finite A] (σ : A → List A) (a : A) (w : ℕ → A)
-    (hσ : ∀ x, σ x ≠ [])
-    (hpref : ∀ k, tile σ k a = List.ofFn (fun j : Fin (tile σ k a).length => w j))
-    (hlim : Tendsto (fun k => (tile σ k a).length) atTop atTop)
-    (hg : ∀ x, ¬ ∃ C, ∀ k, (tile σ k x).length ≤ C) {g : ℕ → ℝ}
-    (hq : ∀ x, (fun k => ((tile σ k x).length : ℝ)) =Θ[atTop] g) :
-    (fun n => (wordFactorComplexity w n : ℝ)) =O[atTop] (fun n => (n : ℝ)) := by
-  classical
-  let _ := Fintype.ofFinite A
-  let L (k : ℕ) (x : A) := (tile σ k x).length
-  have mono (x : A) : Monotone fun k => L k x := by
-    apply monotone_nat_of_le_succ
-    intro k
-    change _ ≤ (tile σ (k + 1) x).length
-    rw [tile_succ]
-    exact length_flatMap_ge hσ _
-  have grows (n : ℕ) : ∃ k, ∀ x, n ≤ L k x := by
-    have hx (x : A) : ∃ k, n ≤ L k x := by
-      by_contra! h
-      exact hg x ⟨n, fun k => (h k).le⟩
-    choose k hk using hx
-    exact ⟨Finset.univ.sup k, fun x => (hk x).trans (mono x (Finset.le_sup (Finset.mem_univ x)))⟩
-  have ratios (x y : A) : ∃ c : ℕ, ∀ᶠ k in atTop, L k x ≤ c * L k y := by
-    obtain ⟨r, _, hr⟩ := ((hq x).isBigO.trans (hq y).symm.isBigO).exists_pos
-    obtain ⟨c, hc⟩ := exists_nat_ge r
-    refine ⟨c, ?_⟩
-    filter_upwards [hr.bound] with k hk
-    simp only [Real.norm_eq_abs, Nat.abs_cast] at hk
-    change ((L k x : ℕ) : ℝ) ≤ r * (L k y : ℝ) at hk
-    exact_mod_cast hk.trans (mul_le_mul_of_nonneg_right hc (Nat.cast_nonneg _))
-  choose c hc using ratios
-  let C := Finset.univ.sup fun p : A × A => c p.1 p.2
-  have every : ∀ᶠ k in atTop, ∀ x y : A, L k x ≤ C * L k y := by
-    apply Filter.eventually_all.mpr
-    intro x
-    apply Filter.eventually_all.mpr
-    intro y
-    filter_upwards [hc x y] with k hk
-    have hc' : c x y ≤ C := Finset.le_sup (f := fun p : A × A => c p.1 p.2)
-      (Finset.mem_univ (x, y))
-    exact hk.trans (Nat.mul_le_mul_right _ hc')
-  obtain ⟨N, hN⟩ := eventually_atTop.1 every
-  let D := Finset.univ.sup fun x : A => (σ x).length
-  have hD (x : A) : (σ x).length ≤ D :=
-    Finset.le_sup (f := fun z : A => (σ z).length) (Finset.mem_univ x)
-  let q := Fintype.card A
-  refine Asymptotics.IsBigO.of_bound ((q * (q * (D * C)) : ℕ) : ℝ) ?_
-  filter_upwards [eventually_ge_atTop (L N a + 1)] with n hn
-  let k := Nat.find (grows n)
-  have hk : ∀ x, n ≤ L k x := Nat.find_spec (grows n)
-  have hNk : N < k := by
-    by_contra! h
-    have hb : n ≤ L N a := (hk a).trans (mono a h)
-    omega
-  have hprev : ¬ ∀ x, n ≤ L (k - 1) x := Nat.find_min (grows n) (show k - 1 < k by omega)
-  push Not at hprev
-  obtain ⟨y, hy⟩ := hprev
-  have upper (x : A) : L k x ≤ D * (C * n) := by
-    have hratio := hN (k - 1) (by omega) x y
-    have hs : L k x ≤ D * L (k - 1) x := by
-      change (tile σ k x).length ≤ _
-      conv_lhs => rw [show k = k - 1 + 1 by omega, tile_succ]
-      exact length_flatMap_le hD _
-    exact hs.trans (Nat.mul_le_mul_left _ (hratio.trans (Nat.mul_le_mul_left _ hy.le)))
-  have hb := two_tile_bound σ a w hpref hlim (by omega : 0 < n) hk upper
-  simp only [Real.norm_eq_abs, Nat.abs_cast]
-  exact_mod_cast (show wordFactorComplexity w n ≤ q * (q * (D * C)) * n by
-    simpa only [q, Nat.mul_assoc] using hb)
 
 private def window {A : Type} (a : A) (n : ℕ) (u : List A) (i : ℕ) : Fin n → A :=
   fun j => u[i + j.val]?.getD a
@@ -334,6 +233,69 @@ private lemma count_between_levels {A : Type} [Fintype A] (σ : A → List A) (a
   have h₂ := iterated_window_count a σ hn hD k r
   have h₃ := internal_window_count a (tile σ k) hn hH
   omega
+
+private lemma quasi_linear {A : Type} [Finite A] (σ : A → List A) (a : A) (w : ℕ → A)
+    (hσ : ∀ x, σ x ≠ [])
+    (hpref : ∀ k, tile σ k a = List.ofFn (fun j : Fin (tile σ k a).length => w j))
+    (hlim : Tendsto (fun k => (tile σ k a).length) atTop atTop)
+    (hg : ∀ x, ¬ ∃ C, ∀ k, (tile σ k x).length ≤ C) {g : ℕ → ℝ}
+    (hq : ∀ x, (fun k => ((tile σ k x).length : ℝ)) =Θ[atTop] g) :
+    (fun n => (wordFactorComplexity w n : ℝ)) =O[atTop] (fun n => (n : ℝ)) := by
+  classical
+  let _ := Fintype.ofFinite A
+  let L (k : ℕ) (x : A) := (tile σ k x).length
+  have mono (x : A) : Monotone fun k => L k x := by
+    apply monotone_nat_of_le_succ
+    intro k
+    change _ ≤ (tile σ (k + 1) x).length
+    rw [tile_succ]
+    exact length_flatMap_ge hσ _
+  have grows (n : ℕ) : ∃ k, ∀ x, n ≤ L k x := by
+    have hx (x : A) : ∃ k, n ≤ L k x := by
+      by_contra! h
+      exact hg x ⟨n, fun k => (h k).le⟩
+    choose k hk using hx
+    exact ⟨Finset.univ.sup k, fun x => (hk x).trans (mono x (Finset.le_sup (Finset.mem_univ x)))⟩
+  have ratios (x y : A) : ∃ c : ℕ, ∀ᶠ k in atTop, L k x ≤ c * L k y := by
+    obtain ⟨r, _, hr⟩ := ((hq x).isBigO.trans (hq y).symm.isBigO).exists_pos
+    obtain ⟨c, hc⟩ := exists_nat_ge r
+    refine ⟨c, ?_⟩
+    filter_upwards [hr.bound] with k hk
+    simp only [Real.norm_eq_abs, Nat.abs_cast] at hk
+    change ((L k x : ℕ) : ℝ) ≤ r * (L k y : ℝ) at hk
+    exact_mod_cast hk.trans (mul_le_mul_of_nonneg_right hc (Nat.cast_nonneg _))
+  choose c hc using ratios
+  let C := Finset.univ.sup fun p : A × A => c p.1 p.2
+  have every : ∀ᶠ k in atTop, ∀ x y : A, L k x ≤ C * L k y := by
+    apply Filter.eventually_all.mpr
+    intro x
+    apply Filter.eventually_all.mpr
+    intro y
+    filter_upwards [hc x y] with k hk
+    have hc' : c x y ≤ C := Finset.le_sup (f := fun p : A × A => c p.1 p.2)
+      (Finset.mem_univ (x, y))
+    exact hk.trans (Nat.mul_le_mul_right _ hc')
+  obtain ⟨N, hN⟩ := eventually_atTop.1 every
+  let D := Finset.univ.sup fun x : A => (σ x).length
+  have hD (x : A) : (σ x).length ≤ D :=
+    Finset.le_sup (f := fun z : A => (σ z).length) (Finset.mem_univ x)
+  let q := Fintype.card A
+  refine Asymptotics.IsBigO.of_bound ((q * C + q * (D + 1) + q * q : ℕ) : ℝ) ?_
+  filter_upwards [eventually_ge_atTop (L N a + 1)] with n hn
+  let k := Nat.find (grows n)
+  have hk : ∀ x, n ≤ L k x := Nat.find_spec (grows n)
+  have hNk : N < k := by
+    by_contra! h
+    have hb : n ≤ L N a := (hk a).trans (mono a h)
+    omega
+  have hprev : ¬ ∀ x, n ≤ L (k - 1) x := Nat.find_min (grows n) (show k - 1 < k by omega)
+  push Not at hprev
+  obtain ⟨y, hy⟩ := hprev
+  have hb := count_between_levels (k := k - 1) (r := 1) σ a w hpref hlim (by omega : 0 < n) hD
+    (fun x => (hN (k - 1) (by omega) x y).trans (Nat.mul_le_mul_left C hy.le))
+    (by rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)])
+  simp only [Real.norm_eq_abs, Nat.abs_cast]
+  exact_mod_cast hb.trans_eq (show _ = (q * C + q * (D + 1) + q * q) * n by ring)
 
 private lemma doubling_power {A : Type} [Finite A] (σ : A → List A)
     (hσ : ∀ x, σ x ≠ []) (hg : ∀ x, ¬ ∃ C, ∀ k, (tile σ k x).length ≤ C) :
@@ -647,25 +609,6 @@ private lemma component_le_flatMap {A : Type} (T : A → List A) (u : List A) {x
     · have hh := ih h
       simp only [List.flatMap_cons, List.length_append]
       omega
-
-private lemma bounded_eventually_periodic {A : Type} [Finite A] {σ : A → List A} {x : A}
-    (hx : ∃ C, ∀ n, (tile σ n x).length ≤ C) :
-    ∃ p N : ℕ, 0 < p ∧ ∀ n ≥ N, tile σ (n + p) x = tile σ n x := by
-  classical
-  obtain ⟨M, hM⟩ := hx
-  let S := {v : List A | v.length ≤ M}
-  have hS : S.Finite := (finite_words_of_length_bound S).2 ⟨M, fun _ hv => hv⟩
-  let _ := hS.fintype
-  let s (n : ℕ) : S := ⟨tile σ n x, hM n⟩
-  obtain ⟨r, t, hne, he⟩ := Finite.exists_ne_map_eq_of_infinite s
-  obtain ⟨r, t, hrt, ht⟩ : ∃ r t : ℕ, r < t ∧ tile σ r x = tile σ t x := by
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact ⟨r, t, h, congrArg Subtype.val he⟩
-    · exact ⟨t, r, h, congrArg Subtype.val he.symm⟩
-  refine ⟨t - r, r, by omega, fun n hn => ?_⟩
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hn
-  rw [show r + d + (t - r) = d + t by omega, show r + d = d + r by omega,
-    tile_add σ d t, tile_add σ d r, ht]
 
 private lemma many_tile_window {A : Type} (a : A) (T : A → List A) {C m : ℕ}
     (hC : 0 < C) (hm : 0 < m) (hT : ∀ x, 2 * C ≤ (T x).length) (u : List A) (i : ℕ)
@@ -1671,40 +1614,6 @@ private lemma bracket_segment {A : Type} (w : ℕ → A) (B : A → Prop)
   have hh := Nat.find_min rex (m := t - (i + n)) (show t - (i + n) < e by omega)
   simpa [Nat.add_sub_of_le (show i + n ≤ t by omega)] using hh
 
-private lemma parent_classes {A : Type} [Finite A] (σ : A → List A) (hne : ∀ x, σ x ≠ [])
-    (q : ℕ) (x : A) : BoundedTile σ x ↔ ∀ y ∈ tile σ q x, BoundedTile σ y := by
-  classical
-  constructor
-  · rintro ⟨C, hC⟩ y hy
-    refine ⟨C, fun n => ?_⟩
-    have h := component_le_flatMap (tile σ n) _ hy
-    rw [← tile_add] at h
-    exact h.trans (hC _)
-  · intro h
-    have ex (y : A) : ∃ C, ∀ n, y ∈ tile σ q x → (tile σ n y).length ≤ C := by
-      by_cases hy : y ∈ tile σ q x
-      · obtain ⟨C, hC⟩ := h y hy; exact ⟨C, fun n _ => hC n⟩
-      · exact ⟨0, fun _ hb => (hy hb).elim⟩
-    choose c hc using ex
-    let _ := Fintype.ofFinite A
-    let C := Finset.univ.sup c
-    have mono : Monotone fun n => (tile σ n x).length := monotone_nat_of_le_succ fun n => by
-      rw [tile_succ]; exact length_flatMap_ge hne _
-    refine ⟨C * (tile σ q x).length, fun n => (mono (Nat.le_add_right n q)).trans ?_⟩
-    change (tile σ (n + q) x).length ≤ _
-    rw [tile_add]
-    let u := tile σ q x
-    have aux (v : List A) (hv : ∀ y ∈ v, y ∈ u) : (v.flatMap (tile σ n)).length ≤ C * v.length := by
-      induction v with
-      | nil => simp
-      | cons y v ih =>
-        have hy := (hc y n (hv y (by simp))).trans (Finset.le_sup (Finset.mem_univ y) : c y ≤ C)
-        have hh := ih (fun z hz => hv z (by simp [hz]))
-        change (tile σ n y).length ≤ C at hy
-        rw [List.flatMap_cons, List.length_append, List.length_cons, Nat.mul_succ]
-        omega
-    exact aux u fun _ hy => hy
-
 private lemma gap_descent {A : Type} (w : ℕ → A) (T : A → List A) (B : A → Prop)
     (hne : ∀ x, T x ≠ []) {D : ℕ} (hD : ∀ x, (T x).length ≤ D)
     (cls : ∀ x, B x ↔ ∀ y ∈ T x, B y) (stable : ∀ x, B x → (T x).flatMap T = T x)
@@ -1950,75 +1859,6 @@ private lemma quadratic_from_gaps {A : Type} [Finite A] (w : ℕ → A) (T : A �
   simp only [Real.norm_eq_abs, abs_pow, Nat.abs_cast]
   exact_mod_cast hfinal
 
-private lemma quadratic_lower {A : Type} [Finite A] (σ : A → List A) (a : A) (w : ℕ → A)
-    (hne : ∀ x, σ x ≠ [])
-    (hp : ∀ k, tile σ k a = List.ofFn (fun j : Fin (tile σ k a).length => w j))
-    (hl : Tendsto (fun k => (tile σ k a).length) atTop atTop) (ha : ¬ IsEventuallyPeriodic w)
-    (hinf : Set.Infinite {v : List A | (∃ i, v = List.ofFn fun j : Fin v.length => w (i + j)) ∧
-      ∀ x ∈ v, BoundedTile σ x}) :
-    (fun n : ℕ => (n : ℝ) ^ 2) =O[atTop] (fun n => (wordFactorComplexity w n : ℝ)) := by
-  classical
-  obtain ⟨q, hq, stable⟩ := bounded_stabilize σ
-  let T := tile σ q
-  let B := BoundedTile σ
-  have ne (x : A) := List.length_pos_iff.mp (tile_pos σ hne q x)
-  have e0 : a = w 0 := by simpa [tile, List.ofFn_succ] using hp 0
-  have nb : ¬B (w 0) := by
-    rw [← e0]; rintro ⟨C, h⟩
-    obtain ⟨k, hk⟩ := eventually_atTop.1 (tendsto_atTop.1 hl (C + 1))
-    exact Nat.not_succ_le_self C ((hk k le_rfl).trans (h k))
-  have top : Tendsto (fun k => q * k) atTop atTop := tendsto_atTop.2 fun b =>
-    (eventually_ge_atTop b).mono fun k hk => hk.trans (Nat.le_mul_of_pos_left _ hq)
-  let len k := (tile T k a).length
-  have lim : Tendsto len atTop atTop := by
-    simpa [len, T, tile_power, Function.comp_def] using hl.comp top
-  have start : 2 ≤ (T (w 0)).length := by
-    rw [← e0]; by_contra! h
-    have e : T a = [a] := by
-      have he := hp q
-      have hpos := tile_pos σ hne q a
-      have h1 : (tile σ q a).length = 1 := by change (tile σ q a).length < 2 at h; omega
-      have es := congrArg (fun u : List A => u[0]?) he
-      cases ht : T a with
-      | nil => exact (ne a ht).elim
-      | cons x xs =>
-        change (T a).length = 1 at h1
-        rw [ht, List.length_cons] at h1
-        have hh : xs = [] := List.length_eq_zero_iff.mp (by omega)
-        change (T a)[0]? = (List.ofFn fun j : Fin (T a).length => w j)[0]? at es
-        have hhd : (T a)[0]? = some (w 0) := by
-          simpa only [List.getElem?_ofFn, dite_eq_left (show 0 < (T a).length from hpos)] using es
-        simpa [ht, hh, ← e0] using hhd
-    have fixed (k : ℕ) : tile T k a = [a] := by
-      induction k with | zero => rfl | succ k ih => rw [tile_succ, ih]; simpa using e
-    obtain ⟨k, hk⟩ := eventually_atTop.1 (tendsto_atTop.1 lim 2)
-    have ht := hk k le_rfl; simp [len, fixed] at ht
-  have img := image_segment σ a w hp hl q
-  have hit := no_bounded_tail T w B ne start stable img ha
-  let _ := Fintype.ofFinite A
-  let D := Finset.univ.sup fun x => (T x).length
-  have hd (x : A) : (T x).length ≤ D :=
-    Finset.le_sup (f := fun z => (T z).length) (Finset.mem_univ x)
-  apply quadratic_from_gaps w T B ne hd (E := 2 * D ^ 2)
-  apply dense_gap_weights w T B ne hd (parent_classes σ hne q) stable img len rfl _ lim
-  · intro z
-    have no := mt (finite_words_of_length_bound _).2 hinf
-    push Not at no
-    obtain ⟨u, ⟨⟨i, hi⟩, hu⟩, hz⟩ := no z
-    have hm (t : ℕ) (ht : t < u.length) : B (w (i + t)) := by
-      apply hu
-      have e : (List.ofFn fun j : Fin u.length => w (i + j.val))[t]? = some (w (i + t)) := by
-        simp [ht]
-      rw [← hi] at e
-      exact List.mem_of_getElem? e
-    obtain ⟨p, r, h, hp', hr⟩ := bracket_segment w B nb hit i u.length (by omega) hm
-    exact ⟨p, r, h, by omega⟩
-  · intro k
-    have he : tile T k a = segment w 0 (len k) := by
-      simpa [T, tile_power, len, segment] using hp (q * k)
-    change (tile T (k + 1) a).length = _
-    rw [tile_succ, he]; rfl
-
 private lemma scaled_flatMap {A : Type} (T : A → List A) (u : List A) (g C : ℝ)
     (h : ∀ x, g ≤ C * (T x).length) : g * u.length ≤ C * (u.flatMap T).length := by
   induction u with
@@ -2168,12 +2008,6 @@ private lemma multiscale_count {A : Type} [Finite A] (w : ℕ → A) (B : A → 
   exact hc
 
 private abbrev Reaches {A : Type} (σ : A → List A) (x y : A) := ∃ k, y ∈ tile σ k x
-
-private lemma reaches_trans {A : Type} {σ : A → List A} {x y z : A}
-    (h : Reaches σ x y) (h' : Reaches σ y z) : Reaches σ x z := by
-  obtain ⟨k, hk⟩ := h
-  obtain ⟨j, hj⟩ := h'
-  exact ⟨j + k, by rw [tile_add]; exact List.mem_flatMap.mpr ⟨y, hk, hj⟩⟩
 
 private abbrev ExponentialCap {A : Type} (σ : A → List A) (β : ℝ) (x : A) :=
   ∃ C : ℝ, 0 < C ∧ ∀ n, ((tile σ n x).length : ℝ) ≤ C * β ^ n
@@ -2644,6 +2478,88 @@ private lemma cap_children {A : Type} [Finite A] (σ : A → List A) (hne : ∀ 
       _ ≤ _ := e
       _ ≤ ((C : ℝ) * b ^ n) * (tile σ q x).length := by gcongr
       _ = _ := by ring
+
+/-- The letter `x` is bounded under `σ` exactly when it has an exponential cap of base `1`. -/
+private lemma bounded_iff_cap {A : Type} {σ : A → List A} {x : A} :
+    BoundedTile σ x ↔ ExponentialCap σ 1 x := by
+  simp only [ExponentialCap, one_pow, mul_one]
+  constructor
+  · rintro ⟨C, h⟩
+    exact ⟨C + 1, by positivity, fun k => by exact_mod_cast (h k).trans (Nat.le_succ C)⟩
+  · rintro ⟨C, _, h⟩
+    obtain ⟨c, hc⟩ := exists_nat_ge C
+    exact ⟨c, fun k => by exact_mod_cast (h k).trans hc⟩
+
+private lemma quadratic_lower {A : Type} [Finite A] (σ : A → List A) (a : A) (w : ℕ → A)
+    (hne : ∀ x, σ x ≠ [])
+    (hp : ∀ k, tile σ k a = List.ofFn (fun j : Fin (tile σ k a).length => w j))
+    (hl : Tendsto (fun k => (tile σ k a).length) atTop atTop) (ha : ¬ IsEventuallyPeriodic w)
+    (hinf : Set.Infinite {v : List A | (∃ i, v = List.ofFn fun j : Fin v.length => w (i + j)) ∧
+      ∀ x ∈ v, BoundedTile σ x}) :
+    (fun n : ℕ => (n : ℝ) ^ 2) =O[atTop] (fun n => (wordFactorComplexity w n : ℝ)) := by
+  classical
+  obtain ⟨q, hq, stable⟩ := bounded_stabilize σ
+  let T := tile σ q
+  let B := BoundedTile σ
+  have ne (x : A) := List.length_pos_iff.mp (tile_pos σ hne q x)
+  have e0 : a = w 0 := by simpa [tile, List.ofFn_succ] using hp 0
+  have nb : ¬B (w 0) := by
+    rw [← e0]; rintro ⟨C, h⟩
+    obtain ⟨k, hk⟩ := eventually_atTop.1 (tendsto_atTop.1 hl (C + 1))
+    exact Nat.not_succ_le_self C ((hk k le_rfl).trans (h k))
+  have top : Tendsto (fun k => q * k) atTop atTop := tendsto_atTop.2 fun b =>
+    (eventually_ge_atTop b).mono fun k hk => hk.trans (Nat.le_mul_of_pos_left _ hq)
+  let len k := (tile T k a).length
+  have lim : Tendsto len atTop atTop := by
+    simpa [len, T, tile_power, Function.comp_def] using hl.comp top
+  have start : 2 ≤ (T (w 0)).length := by
+    rw [← e0]; by_contra! h
+    have e : T a = [a] := by
+      have he := hp q
+      have hpos := tile_pos σ hne q a
+      have h1 : (tile σ q a).length = 1 := by change (tile σ q a).length < 2 at h; omega
+      have es := congrArg (fun u : List A => u[0]?) he
+      cases ht : T a with
+      | nil => exact (ne a ht).elim
+      | cons x xs =>
+        change (T a).length = 1 at h1
+        rw [ht, List.length_cons] at h1
+        have hh : xs = [] := List.length_eq_zero_iff.mp (by omega)
+        change (T a)[0]? = (List.ofFn fun j : Fin (T a).length => w j)[0]? at es
+        have hhd : (T a)[0]? = some (w 0) := by
+          simpa only [List.getElem?_ofFn, dite_eq_left (show 0 < (T a).length from hpos)] using es
+        simpa [ht, hh, ← e0] using hhd
+    have fixed (k : ℕ) : tile T k a = [a] := by
+      induction k with | zero => rfl | succ k ih => rw [tile_succ, ih]; simpa using e
+    obtain ⟨k, hk⟩ := eventually_atTop.1 (tendsto_atTop.1 lim 2)
+    have ht := hk k le_rfl; simp [len, fixed] at ht
+  have img := image_segment σ a w hp hl q
+  have hit := no_bounded_tail T w B ne start stable img ha
+  let _ := Fintype.ofFinite A
+  let D := Finset.univ.sup fun x => (T x).length
+  have hd (x : A) : (T x).length ≤ D :=
+    Finset.le_sup (f := fun z => (T z).length) (Finset.mem_univ x)
+  apply quadratic_from_gaps w T B ne hd (E := 2 * D ^ 2)
+  have cls (x : A) : B x ↔ ∀ y ∈ T x, B y := by
+    simpa only [B, bounded_iff_cap] using cap_children σ hne le_rfl q x
+  apply dense_gap_weights w T B ne hd cls stable img len rfl _ lim
+  · intro z
+    have no := mt (finite_words_of_length_bound _).2 hinf
+    push Not at no
+    obtain ⟨u, ⟨⟨i, hi⟩, hu⟩, hz⟩ := no z
+    have hm (t : ℕ) (ht : t < u.length) : B (w (i + t)) := by
+      apply hu
+      have e : (List.ofFn fun j : Fin u.length => w (i + j.val))[t]? = some (w (i + t)) := by
+        simp [ht]
+      rw [← hi] at e
+      exact List.mem_of_getElem? e
+    obtain ⟨p, r, h, hp', hr⟩ := bracket_segment w B nb hit i u.length (by omega) hm
+    exact ⟨p, r, h, by omega⟩
+  · intro k
+    have he : tile T k a = segment w 0 (len k) := by
+      simpa [T, tile_power, len, segment] using hp (q * k)
+    change (tile T (k + 1) a).length = _
+    rw [tile_succ, he]; rfl
 
 private lemma cap_mono {A : Type} {σ : A → List A} {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v)
     {x : A} : ExponentialCap σ u x → ExponentialCap σ v x := by
