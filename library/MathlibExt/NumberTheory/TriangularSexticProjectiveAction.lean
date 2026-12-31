@@ -561,365 +561,269 @@ private lemma stable : ∃ j : Pt, ∀ g : Gal(L/ℚ), shift (gact g) (pats j) =
   have e : (fun i => g (w i)) = w ∘ gact g := _root_.funext fun i => (eqAct g i).symm
   rw [hj, map_ofNat, e, changeValue, h j] at av; rw [h j, unique (π j) av.symm]
 
+/-- In a monoid, if `x ^ n = y` and `y ^ 2 = z`, then `x ^ (n * 2) = z`. -/
+private lemma powSquareStep {T : Type*} [inst : Monoid T] {x y z : T} {n : ℕ}
+    (h : x ^ n = y) (hz : y ^ 2 = z) : x ^ (n * 2) = z := by
+  rw [pow_mul, h, hz]
+
+/-- In a monoid, if `x ^ n = y` and `y ^ 2 * x = z`, then `x ^ (n * 2 + 1) = z`. -/
+private lemma powSquareMulStep {T : Type*} [inst : Monoid T] {x y z : T} {n : ℕ}
+    (h : x ^ n = y) (hz : y ^ 2 * x = z) : x ^ (n * 2 + 1) = z := by
+  rw [pow_succ, pow_mul, h, hz]
+
 -- Repeated squaring modulo the sextic gives Frobenius periods without identifying its roots.
 private lemma powTable3 {T : Type*} [Field T] [CharP T 3] (x : T) (hx : hor x = 0) :
     x ^ (3 ^ 6) = x ∧
       x ^ (3 ^ 2) = 2 * x + 2 * x ^ 2 ∧ x ^ (3 ^ 3) = 1 + 2 * x ^ 2 + 2 * x ^ 5 := by
   have hp : (3 : T) = 0 := CharP.cast_eq_zero T 3
-  have e2 : x ^ 2 = x ^ 2 := rfl
-  have e4 : x ^ 4 = x ^ 4 := rfl
-  have e9 : x ^ 9 = 2 * x + 2 * x ^ 2 :=
-    calc
-      _ = (x ^ 4 : T) ^ 2 * x := by ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (x + x ^ 2 + x ^ 3) * hx +
-            (-3 * x - 5 * x ^ 2 - 6 * x ^ 3 - 5 * x ^ 4 - 4 * x ^ 5 - 3 * x ^ 6 -
-                  2 * x ^ 7 -
-                1 * x ^ 8) *
-              hp
-  have e3 : x ^ 3 = x ^ 3 := rfl
-  have e6 : x ^ 6 = 2 + x ^ 2 + 2 * x ^ 3 + x ^ 5 :=
-    calc
-      _ = (x ^ 3 : T) ^ 2 := by ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (1) * hx + (-3 - 2 * x - 2 * x ^ 2 - 2 * x ^ 3 - 1 * x ^ 4 - 1 * x ^ 5) * hp
-  have e13 : x ^ 13 = 1 + 2 * x ^ 2 + x ^ 3 + x ^ 5 :=
-    calc
-      _ = (2 + x ^ 2 + 2 * x ^ 3 + x ^ 5 : T) ^ 2 * x := by rw [← e6]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (2 + x + 2 * x ^ 3 + x ^ 4 + x ^ 5) * hx +
-            (-5 - 5 * x - 6 * x ^ 2 - 8 * x ^ 3 - 7 * x ^ 4 - 10 * x ^ 5 - 5 * x ^ 6 -
-                      4 * x ^ 7 -
-                    3 * x ^ 8 -
-                  1 * x ^ 9 -
-                1 * x ^ 10) *
-              hp
-  have e27 : x ^ 27 = 1 + 2 * x ^ 2 + 2 * x ^ 5 :=
-    calc
-      _ = (1 + 2 * x ^ 2 + x ^ 3 + x ^ 5 : T) ^ 2 * x := by rw [← e13]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (2 + x + x ^ 4 + x ^ 5) * hx +
-            (-5 - 6 * x - 6 * x ^ 2 - 3 * x ^ 3 - 5 * x ^ 4 - 6 * x ^ 5 - 3 * x ^ 6 -
-                      3 * x ^ 7 -
-                    1 * x ^ 8 -
-                  1 * x ^ 9 -
-                1 * x ^ 10) *
-              hp
-  have e5 : x ^ 5 = x ^ 5 := rfl
-  have e11 : x ^ 11 = 2 * x ^ 3 + 2 * x ^ 4 :=
-    calc
-      _ = (x ^ 5 : T) ^ 2 * x := by ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (x ^ 3 + x ^ 4 + x ^ 5) * hx +
-            (-3 * x ^ 3 - 5 * x ^ 4 - 6 * x ^ 5 - 5 * x ^ 6 - 4 * x ^ 7 - 3 * x ^ 8 -
-                  2 * x ^ 9 -
-                1 * x ^ 10) *
-              hp
-  have e22 : x ^ 22 = 2 + 2 * x ^ 3 + x ^ 4 :=
-    calc
-      _ = (2 * x ^ 3 + 2 * x ^ 4 : T) ^ 2 := by rw [← e11]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (1 + x ^ 2) * hx +
-            (-3 - 2 * x - 4 * x ^ 2 - 4 * x ^ 3 - 3 * x ^ 4 - 2 * x ^ 5 + 2 * x ^ 7 +
-                x ^ 8) *
-              hp
-  have e45 : x ^ 45 = 1 + x + x ^ 4 + 2 * x ^ 5 :=
-    calc
-      _ = (2 + 2 * x ^ 3 + x ^ 4 : T) ^ 2 * x := by rw [← e22]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (2 + 2 * x ^ 2 + x ^ 3) * hx +
-            (-5 - 3 * x - 8 * x ^ 2 - 9 * x ^ 3 - 5 * x ^ 4 - 5 * x ^ 5 - 4 * x ^ 6 -
-                1 * x ^ 7) *
-              hp
-  have e91 : x ^ 91 = 2 + 2 * x + x ^ 2 + 2 * x ^ 3 + x ^ 4 :=
-    calc
-      _ = (1 + x + x ^ 4 + 2 * x ^ 5 : T) ^ 2 * x := by rw [← e45]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (1 + 2 * x + 2 * x ^ 2 + 2 * x ^ 4 + x ^ 5) * hx +
-            (-3 - 7 * x - 10 * x ^ 2 - 9 * x ^ 3 - 12 * x ^ 4 - 11 * x ^ 5 - 7 * x ^ 6 -
-                      5 * x ^ 7 -
-                    4 * x ^ 8 -
-                  2 * x ^ 9 +
-                x ^ 11) *
-              hp
-  have e182 : x ^ 182 = 2 :=
-    calc
-      _ = (2 + 2 * x + x ^ 2 + 2 * x ^ 3 + x ^ 4 : T) ^ 2 := by rw [← e91]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (2 + 2 * x + x ^ 2) * hx +
-            (-4 - 6 * x - 7 * x ^ 2 - 4 * x ^ 3 - 2 * x ^ 4 - 2 * x ^ 5 - 1 * x ^ 6) * hp
-  have e364 : x ^ 364 = 1 :=
-    calc
-      _ = (2 : T) ^ 2 := by rw [← e182]; ring
-      _ = _ := by dsimp [hor] at hx; linear_combination (0) * hx + (1) * hp
-  have e729 : x ^ 729 = x :=
-    calc
-      _ = (1 : T) ^ 2 * x := by rw [← e364]; ring
-      _ = _ := by dsimp [hor] at hx; linear_combination (0) * hx + (0) * hp
+  dsimp [hor] at hx
+  have e9 : x ^ 9 = 2 * x + 2 * x ^ 2 := by
+    refine powSquareMulStep (n := 4) rfl ?_
+    linear_combination
+      (x + x ^ 2 + x ^ 3) * hx +
+        (-3 * x - 5 * x ^ 2 - 6 * x ^ 3 - 5 * x ^ 4 - 4 * x ^ 5 - 3 * x ^ 6 -
+              2 * x ^ 7 -
+            1 * x ^ 8) *
+          hp
+  have e6 : x ^ 6 = 2 + x ^ 2 + 2 * x ^ 3 + x ^ 5 := by
+    refine powSquareStep (n := 3) rfl ?_
+    linear_combination
+      (1) * hx + (-3 - 2 * x - 2 * x ^ 2 - 2 * x ^ 3 - 1 * x ^ 4 - 1 * x ^ 5) * hp
+  have e13 : x ^ 13 = 1 + 2 * x ^ 2 + x ^ 3 + x ^ 5 := by
+    refine powSquareMulStep e6 ?_
+    linear_combination
+      (2 + x + 2 * x ^ 3 + x ^ 4 + x ^ 5) * hx +
+        (-5 - 5 * x - 6 * x ^ 2 - 8 * x ^ 3 - 7 * x ^ 4 - 10 * x ^ 5 - 5 * x ^ 6 -
+                  4 * x ^ 7 -
+                3 * x ^ 8 -
+              1 * x ^ 9 -
+            1 * x ^ 10) *
+          hp
+  have e27 : x ^ 27 = 1 + 2 * x ^ 2 + 2 * x ^ 5 := by
+    refine powSquareMulStep e13 ?_
+    linear_combination
+      (2 + x + x ^ 4 + x ^ 5) * hx +
+        (-5 - 6 * x - 6 * x ^ 2 - 3 * x ^ 3 - 5 * x ^ 4 - 6 * x ^ 5 - 3 * x ^ 6 -
+                  3 * x ^ 7 -
+                1 * x ^ 8 -
+              1 * x ^ 9 -
+            1 * x ^ 10) *
+          hp
+  have e11 : x ^ 11 = 2 * x ^ 3 + 2 * x ^ 4 := by
+    refine powSquareMulStep (n := 5) rfl ?_
+    linear_combination
+      (x ^ 3 + x ^ 4 + x ^ 5) * hx +
+        (-3 * x ^ 3 - 5 * x ^ 4 - 6 * x ^ 5 - 5 * x ^ 6 - 4 * x ^ 7 - 3 * x ^ 8 -
+              2 * x ^ 9 -
+            1 * x ^ 10) *
+          hp
+  have e22 : x ^ 22 = 2 + 2 * x ^ 3 + x ^ 4 := by
+    refine powSquareStep e11 ?_
+    linear_combination
+      (1 + x ^ 2) * hx +
+        (-3 - 2 * x - 4 * x ^ 2 - 4 * x ^ 3 - 3 * x ^ 4 - 2 * x ^ 5 + 2 * x ^ 7 +
+            x ^ 8) *
+          hp
+  have e45 : x ^ 45 = 1 + x + x ^ 4 + 2 * x ^ 5 := by
+    refine powSquareMulStep e22 ?_
+    linear_combination
+      (2 + 2 * x ^ 2 + x ^ 3) * hx +
+        (-5 - 3 * x - 8 * x ^ 2 - 9 * x ^ 3 - 5 * x ^ 4 - 5 * x ^ 5 - 4 * x ^ 6 -
+            1 * x ^ 7) *
+          hp
+  have e91 : x ^ 91 = 2 + 2 * x + x ^ 2 + 2 * x ^ 3 + x ^ 4 := by
+    refine powSquareMulStep e45 ?_
+    linear_combination
+      (1 + 2 * x + 2 * x ^ 2 + 2 * x ^ 4 + x ^ 5) * hx +
+        (-3 - 7 * x - 10 * x ^ 2 - 9 * x ^ 3 - 12 * x ^ 4 - 11 * x ^ 5 - 7 * x ^ 6 -
+                  5 * x ^ 7 -
+                4 * x ^ 8 -
+              2 * x ^ 9 +
+            x ^ 11) *
+          hp
+  have e182 : x ^ 182 = 2 := by
+    refine powSquareStep e91 ?_
+    linear_combination
+      (2 + 2 * x + x ^ 2) * hx +
+        (-4 - 6 * x - 7 * x ^ 2 - 4 * x ^ 3 - 2 * x ^ 4 - 2 * x ^ 5 - 1 * x ^ 6) * hp
+  have e364 : x ^ 364 = 1 := by
+    refine powSquareStep e182 ?_
+    linear_combination (0) * hx + (1) * hp
+  have e729 : x ^ 729 = x := by
+    refine powSquareMulStep e364 ?_
+    linear_combination (0) * hx + (0) * hp
   exact ⟨e729, e9, e27⟩
 
 private lemma powTable13 {T : Type*} [Field T] [CharP T 13] (x : T) (hx : hor x = 0) :
     x ^ (13 ^ 5) = x ∧
       x ^ (13 ^ 1) = 9 + 4 * x + 12 * x ^ 2 + 7 * x ^ 3 + 2 * x ^ 4 + 3 * x ^ 5 := by
   have hp : (13 : T) = 0 := CharP.cast_eq_zero T 13
-  have e3 : x ^ 3 = x ^ 3 := rfl
-  have e6 : x ^ 6 = 6 + 7 * x + 8 * x ^ 2 + 9 * x ^ 3 + 10 * x ^ 4 + 11 * x ^ 5 :=
-    calc
-      _ = (x ^ 3 : T) ^ 2 := by ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (1) * hx + (-1 - 1 * x - 1 * x ^ 2 - 1 * x ^ 3 - 1 * x ^ 4 - 1 * x ^ 5) * hp
-  have e13 : x ^ 13 = 9 + 4 * x + 12 * x ^ 2 + 7 * x ^ 3 + 2 * x ^ 4 + 3 * x ^ 5 :=
-    calc
-      _ = (6 + 7 * x + 8 * x ^ 2 + 9 * x ^ 3 + 10 * x ^ 4 + 11 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e6]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (8 + 7 * x + 6 * x ^ 2 + 5 * x ^ 3 + 4 * x ^ 4 + 4 * x ^ 5) * hx +
-            (-5 - 5 * x - 4 * x ^ 2 + 6 * x ^ 4 + 13 * x ^ 5 + 24 * x ^ 6 + 25 * x ^ 7 +
-                      24 * x ^ 8 +
-                    21 * x ^ 9 +
-                  16 * x ^ 10 +
-                9 * x ^ 11) *
-              hp
-  have e2 : x ^ 2 = x ^ 2 := rfl
-  have e5 : x ^ 5 = x ^ 5 := rfl
-  have e11 : x ^ 11 = 6 * x ^ 3 + 8 * x ^ 4 :=
-    calc
-      _ = (x ^ 5 : T) ^ 2 * x := by ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (x ^ 3 + 11 * x ^ 4 + x ^ 5) * hx +
-            (-1 * x ^ 3 - 7 * x ^ 4 - 6 * x ^ 5 - 5 * x ^ 6 - 4 * x ^ 7 - 3 * x ^ 8 -
-                  2 * x ^ 9 -
-                1 * x ^ 10) *
-              hp
-  have e22 : x ^ 22 = 7 + 9 * x + 9 * x ^ 2 + x ^ 3 + 6 * x ^ 4 + 11 * x ^ 5 :=
-    calc
-      _ = (6 * x ^ 3 + 8 * x ^ 4 : T) ^ 2 := by rw [← e11]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (12 + 7 * x + 12 * x ^ 2) * hx +
-            (-7 - 10 * x - 15 * x ^ 2 - 12 * x ^ 3 - 10 * x ^ 4 - 8 * x ^ 5 - 2 * x ^ 6 +
-                  5 * x ^ 7 +
-                4 * x ^ 8) *
-              hp
-  have e45 : x ^ 45 = 10 + 8 * x + x ^ 2 + 9 * x ^ 3 + 8 * x ^ 4 + 8 * x ^ 5 :=
-    calc
-      _ = (7 + 9 * x + 9 * x ^ 2 + x ^ 3 + 6 * x ^ 4 + 11 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e22]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (6 + 10 * x + 5 * x ^ 2 + 6 * x ^ 3 + 7 * x ^ 4 + 4 * x ^ 5) * hx +
-            (-4 - 5 * x + 4 * x ^ 3 + x ^ 5 + 12 * x ^ 6 + 17 * x ^ 7 + 12 * x ^ 8 +
-                    2 * x ^ 9 +
-                  9 * x ^ 10 +
-                9 * x ^ 11) *
-              hp
-  have e90 : x ^ 90 = 11 + x + 6 * x ^ 2 + 2 * x ^ 3 + 2 * x ^ 4 + 3 * x ^ 5 :=
-    calc
-      _ = (10 + 8 * x + x ^ 2 + 9 * x ^ 3 + 8 * x ^ 4 + 8 * x ^ 5 : T) ^ 2 := by
-        rw [← e45]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (9 + 2 * x + 3 * x ^ 2 + 12 * x ^ 4) * hx +
-            (2 + 7 * x + 10 * x ^ 3 + 13 * x ^ 4 + 15 * x ^ 5 + 11 * x ^ 6 + 8 * x ^ 7 +
-                    13 * x ^ 8 +
-                  8 * x ^ 9 +
-                4 * x ^ 10) *
-              hp
-  have e181 : x ^ 181 = 4 + 6 * x + 5 * x ^ 2 + 9 * x ^ 3 + 5 * x ^ 4 + 8 * x ^ 5 :=
-    calc
-      _ = (11 + x + 6 * x ^ 2 + 2 * x ^ 3 + 2 * x ^ 4 + 3 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e90]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (5 + x + 11 * x ^ 2 + x ^ 3 + 7 * x ^ 4 + 9 * x ^ 5) * hx +
-            (-3 + 6 * x - 7 * x ^ 2 + 2 * x ^ 3 - 6 * x ^ 4 - 7 * x ^ 5 - 3 * x ^ 6 -
-                      5 * x ^ 7 -
-                    2 * x ^ 8 -
-                  2 * x ^ 9 -
-                1 * x ^ 10) *
-              hp
-  have e362 : x ^ 362 = 1 + 3 * x + 8 * x ^ 2 + 12 * x ^ 3 + x ^ 4 + 8 * x ^ 5 :=
-    calc
-      _ = (4 + 6 * x + 5 * x ^ 2 + 9 * x ^ 3 + 5 * x ^ 4 + 8 * x ^ 5 : T) ^ 2 := by
-        rw [← e181]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (4 + 3 * x + 8 * x ^ 2 + 4 * x ^ 3 + 12 * x ^ 4) * hx +
-            (-1 - 2 * x ^ 2 + x ^ 3 + 5 * x ^ 5 + 9 * x ^ 6 + 7 * x ^ 7 + 9 * x ^ 8 +
-                  4 * x ^ 9 +
-                4 * x ^ 10) *
-              hp
-  have e725 : x ^ 725 = 12 + 12 * x + 4 * x ^ 2 + 6 * x ^ 3 + 7 * x ^ 4 + 9 * x ^ 5 :=
-    calc
-      _ = (1 + 3 * x + 8 * x ^ 2 + 12 * x ^ 3 + x ^ 4 + 8 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e362]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (2 + 6 * x + 3 * x ^ 2 + 4 * x ^ 3 + 5 * x ^ 4 + 12 * x ^ 5) * hx +
-            (-2 - 5 * x - 5 * x ^ 2 - 5 * x ^ 3 - 3 * x ^ 4 - 3 * x ^ 5 + 6 * x ^ 6 +
-                        8 * x ^ 7 +
-                      6 * x ^ 8 +
-                    11 * x ^ 9 -
-                  1 * x ^ 10 +
-                4 * x ^ 11) *
-              hp
-  have e1450 : x ^ 1450 = 9 + 10 * x + 12 * x ^ 2 + 7 * x ^ 3 + 2 * x ^ 4 + 11 * x ^ 5 :=
-    calc
-      _ = (12 + 12 * x + 4 * x ^ 2 + 6 * x ^ 3 + 7 * x ^ 4 + 9 * x ^ 5 : T) ^ 2 := by
-        rw [← e725]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (10 + 7 * x + 12 * x ^ 2 + 3 * x ^ 3 + 3 * x ^ 4) * hx +
-            (5 + 13 * x + 4 * x ^ 2 + 5 * x ^ 3 + 13 * x ^ 4 + 23 * x ^ 5 + 17 * x ^ 6 +
-                      8 * x ^ 7 +
-                    10 * x ^ 8 +
-                  9 * x ^ 9 +
-                6 * x ^ 10) *
-              hp
-  have e2900 : x ^ 2900 = 12 + 5 * x + 2 * x ^ 2 + 6 * x ^ 3 + 5 * x ^ 4 + 12 * x ^ 5 :=
-    calc
-      _ = (9 + 10 * x + 12 * x ^ 2 + 7 * x ^ 3 + 2 * x ^ 4 + 11 * x ^ 5 : T) ^ 2 := by
-        rw [← e1450]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (8 + 7 * x + 9 * x ^ 2 + 10 * x ^ 3 + 4 * x ^ 4) * hx +
-            (1 + 6 * x + 13 * x ^ 2 + 13 * x ^ 3 + 10 * x ^ 4 + 19 * x ^ 5 + 16 * x ^ 6 +
-                      17 * x ^ 7 +
-                    9 * x ^ 8 +
-                  2 * x ^ 9 +
-                9 * x ^ 10) *
-              hp
-  have e5801 : x ^ 5801 = 6 + 2 * x + 7 * x ^ 2 + 2 * x ^ 3 + 10 * x ^ 4 :=
-    calc
-      _ = (12 + 5 * x + 2 * x ^ 2 + 6 * x ^ 3 + 5 * x ^ 4 + 12 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e2900]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (1 + 12 * x + 7 * x ^ 2 + 8 * x ^ 3 + x ^ 4 + x ^ 5) * hx +
-            (-1 + 4 * x - 1 * x ^ 2 - 7 * x ^ 3 + x ^ 4 + 5 * x ^ 5 + 21 * x ^ 6 +
-                        9 * x ^ 7 +
-                      6 * x ^ 8 +
-                    12 * x ^ 9 +
-                  9 * x ^ 10 +
-                11 * x ^ 11) *
-              hp
-  have e11602 : x ^ 11602 = 6 + 4 * x + 9 * x ^ 2 + 12 * x ^ 3 + 7 * x ^ 4 + 2 * x ^ 5 :=
-    calc
-      _ = (6 + 2 * x + 7 * x ^ 2 + 2 * x ^ 3 + 10 * x ^ 4 : T) ^ 2 := by
-        rw [← e5801]
-        ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (8 + 9 * x + 9 * x ^ 2) * hx +
-            (-2 - 7 * x - 6 * x ^ 2 - 7 * x ^ 3 + 5 * x ^ 4 - 1 * x ^ 5 + 7 * x ^ 6 +
-                  x ^ 7 +
-                7 * x ^ 8) *
-              hp
-  have e23205 : x ^ 23205 = 10 + 6 * x + 6 * x ^ 2 + 7 * x ^ 3 + 10 * x ^ 4 + 7 * x ^ 5 :=
-    calc
-      _ = (6 + 4 * x + 9 * x ^ 2 + 12 * x ^ 3 + 7 * x ^ 4 + 2 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e11602]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (6 + x + 12 * x ^ 2 + 6 * x ^ 3 + 7 * x ^ 4 + 4 * x ^ 5) * hx +
-            (-4 - 1 * x - 6 * x ^ 2 - 2 * x ^ 3 + 3 * x ^ 4 + 7 * x ^ 5 + 13 * x ^ 6 +
-                      15 * x ^ 7 +
-                    11 * x ^ 8 +
-                  5 * x ^ 9 +
-                x ^ 10) *
-              hp
-  have e46411 : x ^ 46411 = 8 + 6 * x + 3 * x ^ 2 + 4 * x ^ 3 + 2 * x ^ 5 :=
-    calc
-      _ = (10 + 6 * x + 6 * x ^ 2 + 7 * x ^ 3 + 10 * x ^ 4 + 7 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e23205]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (10 + 3 * x + 7 * x ^ 2 + 6 * x ^ 3 + 3 * x ^ 4 + 10 * x ^ 5) * hx +
-            (-6 + x + x ^ 3 + 6 * x ^ 4 + 11 * x ^ 5 + 16 * x ^ 6 + 12 * x ^ 7 +
-                      12 * x ^ 8 +
-                    12 * x ^ 9 +
-                  9 * x ^ 10 +
-                3 * x ^ 11) *
-              hp
-  have e92823 : x ^ 92823 = 6 + 3 * x + 4 * x ^ 3 + 5 * x ^ 4 + 11 * x ^ 5 :=
-    calc
-      _ = (8 + 6 * x + 3 * x ^ 2 + 4 * x ^ 3 + 2 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e46411]
-        ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (1 + 6 * x + 6 * x ^ 2 + 7 * x ^ 3 + 5 * x ^ 4 + 4 * x ^ 5) * hx +
-            (-1 + x + x ^ 2 - 3 * x ^ 3 - 3 * x ^ 4 - 7 * x ^ 5 - 4 * x ^ 6 - 3 * x ^ 7 -
-                    3 * x ^ 8 -
-                  1 * x ^ 9 -
-                1 * x ^ 10) *
-              hp
-  have e185646 : x ^ 185646 = 11 + 8 * x + 2 * x ^ 3 + 9 * x ^ 4 + 12 * x ^ 5 :=
-    calc
-      _ = (6 + 3 * x + 4 * x ^ 3 + 5 * x ^ 4 + 11 * x ^ 5 : T) ^ 2 := by
-        rw [← e92823]
-        ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (11 + 2 * x + x ^ 2 + 11 * x ^ 3 + 4 * x ^ 4) * hx +
-            (-4 - 4 * x - 5 * x ^ 2 - 7 * x ^ 3 - 5 * x ^ 4 + 3 * x ^ 5 - 1 * x ^ 7 +
-                    6 * x ^ 8 +
-                  7 * x ^ 9 +
-                9 * x ^ 10) *
-              hp
-  have e371293 : x ^ 371293 = x :=
-    calc
-      _ = (11 + 8 * x + 2 * x ^ 3 + 9 * x ^ 4 + 12 * x ^ 5 : T) ^ 2 * x := by
-        rw [← e185646]; ring
-      _ = _ := by
-        dsimp [hor] at hx
-        linear_combination
-          (6 * x + 7 * x ^ 2 + 10 * x ^ 3 + 6 * x ^ 4 + x ^ 5) * hx +
-            (6 * x + 7 * x ^ 2 - 6 * x ^ 3 - 9 * x ^ 4 + 7 * x ^ 5 + 23 * x ^ 6 +
-                        9 * x ^ 7 -
-                      1 * x ^ 8 +
-                    8 * x ^ 9 +
-                  16 * x ^ 10 +
-                11 * x ^ 11) *
-              hp
+  dsimp [hor] at hx
+  have e6 : x ^ 6 = 6 + 7 * x + 8 * x ^ 2 + 9 * x ^ 3 + 10 * x ^ 4 + 11 * x ^ 5 := by
+    refine powSquareStep (n := 3) rfl ?_
+    linear_combination
+      (1) * hx + (-1 - 1 * x - 1 * x ^ 2 - 1 * x ^ 3 - 1 * x ^ 4 - 1 * x ^ 5) * hp
+  have e13 : x ^ 13 = 9 + 4 * x + 12 * x ^ 2 + 7 * x ^ 3 + 2 * x ^ 4 + 3 * x ^ 5 := by
+    refine powSquareMulStep e6 ?_
+    linear_combination
+      (8 + 7 * x + 6 * x ^ 2 + 5 * x ^ 3 + 4 * x ^ 4 + 4 * x ^ 5) * hx +
+        (-5 - 5 * x - 4 * x ^ 2 + 6 * x ^ 4 + 13 * x ^ 5 + 24 * x ^ 6 + 25 * x ^ 7 +
+                  24 * x ^ 8 +
+                21 * x ^ 9 +
+              16 * x ^ 10 +
+            9 * x ^ 11) *
+          hp
+  have e11 : x ^ 11 = 6 * x ^ 3 + 8 * x ^ 4 := by
+    refine powSquareMulStep (n := 5) rfl ?_
+    linear_combination
+      (x ^ 3 + 11 * x ^ 4 + x ^ 5) * hx +
+        (-1 * x ^ 3 - 7 * x ^ 4 - 6 * x ^ 5 - 5 * x ^ 6 - 4 * x ^ 7 - 3 * x ^ 8 -
+              2 * x ^ 9 -
+            1 * x ^ 10) *
+          hp
+  have e22 : x ^ 22 = 7 + 9 * x + 9 * x ^ 2 + x ^ 3 + 6 * x ^ 4 + 11 * x ^ 5 := by
+    refine powSquareStep e11 ?_
+    linear_combination
+      (12 + 7 * x + 12 * x ^ 2) * hx +
+        (-7 - 10 * x - 15 * x ^ 2 - 12 * x ^ 3 - 10 * x ^ 4 - 8 * x ^ 5 - 2 * x ^ 6 +
+              5 * x ^ 7 +
+            4 * x ^ 8) *
+          hp
+  have e45 : x ^ 45 = 10 + 8 * x + x ^ 2 + 9 * x ^ 3 + 8 * x ^ 4 + 8 * x ^ 5 := by
+    refine powSquareMulStep e22 ?_
+    linear_combination
+      (6 + 10 * x + 5 * x ^ 2 + 6 * x ^ 3 + 7 * x ^ 4 + 4 * x ^ 5) * hx +
+        (-4 - 5 * x + 4 * x ^ 3 + x ^ 5 + 12 * x ^ 6 + 17 * x ^ 7 + 12 * x ^ 8 +
+                2 * x ^ 9 +
+              9 * x ^ 10 +
+            9 * x ^ 11) *
+          hp
+  have e90 : x ^ 90 = 11 + x + 6 * x ^ 2 + 2 * x ^ 3 + 2 * x ^ 4 + 3 * x ^ 5 := by
+    refine powSquareStep e45 ?_
+    linear_combination
+      (9 + 2 * x + 3 * x ^ 2 + 12 * x ^ 4) * hx +
+        (2 + 7 * x + 10 * x ^ 3 + 13 * x ^ 4 + 15 * x ^ 5 + 11 * x ^ 6 + 8 * x ^ 7 +
+                13 * x ^ 8 +
+              8 * x ^ 9 +
+            4 * x ^ 10) *
+          hp
+  have e181 : x ^ 181 = 4 + 6 * x + 5 * x ^ 2 + 9 * x ^ 3 + 5 * x ^ 4 + 8 * x ^ 5 := by
+    refine powSquareMulStep e90 ?_
+    linear_combination
+      (5 + x + 11 * x ^ 2 + x ^ 3 + 7 * x ^ 4 + 9 * x ^ 5) * hx +
+        (-3 + 6 * x - 7 * x ^ 2 + 2 * x ^ 3 - 6 * x ^ 4 - 7 * x ^ 5 - 3 * x ^ 6 -
+                  5 * x ^ 7 -
+                2 * x ^ 8 -
+              2 * x ^ 9 -
+            1 * x ^ 10) *
+          hp
+  have e362 : x ^ 362 = 1 + 3 * x + 8 * x ^ 2 + 12 * x ^ 3 + x ^ 4 + 8 * x ^ 5 := by
+    refine powSquareStep e181 ?_
+    linear_combination
+      (4 + 3 * x + 8 * x ^ 2 + 4 * x ^ 3 + 12 * x ^ 4) * hx +
+        (-1 - 2 * x ^ 2 + x ^ 3 + 5 * x ^ 5 + 9 * x ^ 6 + 7 * x ^ 7 + 9 * x ^ 8 +
+              4 * x ^ 9 +
+            4 * x ^ 10) *
+          hp
+  have e725 : x ^ 725 = 12 + 12 * x + 4 * x ^ 2 + 6 * x ^ 3 + 7 * x ^ 4 + 9 * x ^ 5 := by
+    refine powSquareMulStep e362 ?_
+    linear_combination
+      (2 + 6 * x + 3 * x ^ 2 + 4 * x ^ 3 + 5 * x ^ 4 + 12 * x ^ 5) * hx +
+        (-2 - 5 * x - 5 * x ^ 2 - 5 * x ^ 3 - 3 * x ^ 4 - 3 * x ^ 5 + 6 * x ^ 6 +
+                    8 * x ^ 7 +
+                  6 * x ^ 8 +
+                11 * x ^ 9 -
+              1 * x ^ 10 +
+            4 * x ^ 11) *
+          hp
+  have e1450 : x ^ 1450 = 9 + 10 * x + 12 * x ^ 2 + 7 * x ^ 3 + 2 * x ^ 4 + 11 * x ^ 5 := by
+    refine powSquareStep e725 ?_
+    linear_combination
+      (10 + 7 * x + 12 * x ^ 2 + 3 * x ^ 3 + 3 * x ^ 4) * hx +
+        (5 + 13 * x + 4 * x ^ 2 + 5 * x ^ 3 + 13 * x ^ 4 + 23 * x ^ 5 + 17 * x ^ 6 +
+                  8 * x ^ 7 +
+                10 * x ^ 8 +
+              9 * x ^ 9 +
+            6 * x ^ 10) *
+          hp
+  have e2900 : x ^ 2900 = 12 + 5 * x + 2 * x ^ 2 + 6 * x ^ 3 + 5 * x ^ 4 + 12 * x ^ 5 := by
+    refine powSquareStep e1450 ?_
+    linear_combination
+      (8 + 7 * x + 9 * x ^ 2 + 10 * x ^ 3 + 4 * x ^ 4) * hx +
+        (1 + 6 * x + 13 * x ^ 2 + 13 * x ^ 3 + 10 * x ^ 4 + 19 * x ^ 5 + 16 * x ^ 6 +
+                  17 * x ^ 7 +
+                9 * x ^ 8 +
+              2 * x ^ 9 +
+            9 * x ^ 10) *
+          hp
+  have e5801 : x ^ 5801 = 6 + 2 * x + 7 * x ^ 2 + 2 * x ^ 3 + 10 * x ^ 4 := by
+    refine powSquareMulStep e2900 ?_
+    linear_combination
+      (1 + 12 * x + 7 * x ^ 2 + 8 * x ^ 3 + x ^ 4 + x ^ 5) * hx +
+        (-1 + 4 * x - 1 * x ^ 2 - 7 * x ^ 3 + x ^ 4 + 5 * x ^ 5 + 21 * x ^ 6 +
+                    9 * x ^ 7 +
+                  6 * x ^ 8 +
+                12 * x ^ 9 +
+              9 * x ^ 10 +
+            11 * x ^ 11) *
+          hp
+  have e11602 : x ^ 11602 = 6 + 4 * x + 9 * x ^ 2 + 12 * x ^ 3 + 7 * x ^ 4 + 2 * x ^ 5 := by
+    refine powSquareStep e5801 ?_
+    linear_combination
+      (8 + 9 * x + 9 * x ^ 2) * hx +
+        (-2 - 7 * x - 6 * x ^ 2 - 7 * x ^ 3 + 5 * x ^ 4 - 1 * x ^ 5 + 7 * x ^ 6 +
+              x ^ 7 +
+            7 * x ^ 8) *
+          hp
+  have e23205 : x ^ 23205 = 10 + 6 * x + 6 * x ^ 2 + 7 * x ^ 3 + 10 * x ^ 4 + 7 * x ^ 5 := by
+    refine powSquareMulStep e11602 ?_
+    linear_combination
+      (6 + x + 12 * x ^ 2 + 6 * x ^ 3 + 7 * x ^ 4 + 4 * x ^ 5) * hx +
+        (-4 - 1 * x - 6 * x ^ 2 - 2 * x ^ 3 + 3 * x ^ 4 + 7 * x ^ 5 + 13 * x ^ 6 +
+                  15 * x ^ 7 +
+                11 * x ^ 8 +
+              5 * x ^ 9 +
+            x ^ 10) *
+          hp
+  have e46411 : x ^ 46411 = 8 + 6 * x + 3 * x ^ 2 + 4 * x ^ 3 + 2 * x ^ 5 := by
+    refine powSquareMulStep e23205 ?_
+    linear_combination
+      (10 + 3 * x + 7 * x ^ 2 + 6 * x ^ 3 + 3 * x ^ 4 + 10 * x ^ 5) * hx +
+        (-6 + x + x ^ 3 + 6 * x ^ 4 + 11 * x ^ 5 + 16 * x ^ 6 + 12 * x ^ 7 +
+                  12 * x ^ 8 +
+                12 * x ^ 9 +
+              9 * x ^ 10 +
+            3 * x ^ 11) *
+          hp
+  have e92823 : x ^ 92823 = 6 + 3 * x + 4 * x ^ 3 + 5 * x ^ 4 + 11 * x ^ 5 := by
+    refine powSquareMulStep e46411 ?_
+    linear_combination
+      (1 + 6 * x + 6 * x ^ 2 + 7 * x ^ 3 + 5 * x ^ 4 + 4 * x ^ 5) * hx +
+        (-1 + x + x ^ 2 - 3 * x ^ 3 - 3 * x ^ 4 - 7 * x ^ 5 - 4 * x ^ 6 - 3 * x ^ 7 -
+                3 * x ^ 8 -
+              1 * x ^ 9 -
+            1 * x ^ 10) *
+          hp
+  have e185646 : x ^ 185646 = 11 + 8 * x + 2 * x ^ 3 + 9 * x ^ 4 + 12 * x ^ 5 := by
+    refine powSquareStep e92823 ?_
+    linear_combination
+      (11 + 2 * x + x ^ 2 + 11 * x ^ 3 + 4 * x ^ 4) * hx +
+        (-4 - 4 * x - 5 * x ^ 2 - 7 * x ^ 3 - 5 * x ^ 4 + 3 * x ^ 5 - 1 * x ^ 7 +
+                6 * x ^ 8 +
+              7 * x ^ 9 +
+            9 * x ^ 10) *
+          hp
+  have e371293 : x ^ 371293 = x := by
+    refine powSquareMulStep e185646 ?_
+    linear_combination
+      (6 * x + 7 * x ^ 2 + 10 * x ^ 3 + 6 * x ^ 4 + x ^ 5) * hx +
+        (6 * x + 7 * x ^ 2 - 6 * x ^ 3 - 9 * x ^ 4 + 7 * x ^ 5 + 23 * x ^ 6 +
+                    9 * x ^ 7 -
+                  1 * x ^ 8 +
+                8 * x ^ 9 +
+              16 * x ^ 10 +
+            11 * x ^ 11) *
+          hp
   exact ⟨e371293, e13⟩
 
 private lemma frobOrder (q n : ℕ) [Fact q.Prime] (good : (ZF (ZMod q)).Separable)
