@@ -16,13 +16,21 @@ Item 1 holds for every model of this form, for example one with estimated reward
 
 ## Proof depends on
 
-- [The optimal value solves the Bellman optimality equation](../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md)
+- [Bellman optimality operator](../../../../../heuristic-search-and-planning/value-iteration/bellman.md): $(TV)(s)=\max_a\bigl(r(s,a)+\gamma\sum_{s'}p(s,a,s')V(s')\bigr)$.
+- [The optimal value solves the Bellman optimality equation](../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md): $V^*=TV^*$ for $M$ and for $M_K$.
+- At an absorbing state $z$ the transition law is the point mass at $z$, so every action value there is $(1-\gamma)U(s,a)+\gamma V(z)$; the maximum of identical values is that value, and $V(z)=(1-\gamma)U(s,a)+\gamma V(z)$ gives $V(z)=U(s,a)$ after cancelling $1-\gamma>0$ (Mathlib, `Finset.sum_ite_eq`, `Finset.sup'_const`, `mul_left_cancel₀`).
+- [Q-value of an action](../../../../../heuristic-search-and-planning/value-iteration/q-value.md): $Q^*(s,a)=r(s,a)+\gamma\sum_{s'}p(s'\mid s,a)V^*(s')$.
 - [Action values are monotone in the value estimate](../../../../../heuristic-search-and-planning/value-iteration/q-value-mono.md)
+- [The Bellman optimality operator is monotone](../../../../../heuristic-search-and-planning/value-iteration/bellman-mono.md): for the increasing value iterates.
 - [Value iteration converges](../../../../../heuristic-search-and-planning/value-iteration/tendsto-value-iteration.md)
+- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md): $M_K$ is finite and stochastic: its transition probabilities are nonnegative with row sums $1$. Its rewards lie in $[0,1]$: the mean of an integrable reward supported in $[0,1]$ under its probability law lies between the integrals of the constants $0$ and $1$ (Mathlib, `MeasureTheory.integral_mono_ae`, `MeasureTheory.integral_const`), and $0\le(1-\gamma)U\le1$.
+- [Termwise comparison of finite sums](../../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md): for the bounds on the expected next value.
+- A finite maximum is at least each term and at most any common upper bound of the terms (Mathlib, `Finset.le_sup'`, `Finset.sup'_le`).
+- A sequence that is nondecreasing, or stays in a closed interval, keeps the bound in the limit (Mathlib, `monotone_nat_of_le_succ`, `ge_of_tendsto'`, `le_of_tendsto'`, `tendsto_pi_nhds`).
 
 ## Expansion
 
-A good expansion compares the optimal values of $M$ with one Bellman update in $M_K$ and iterates the update.
+- Formalize the optimism of known state-action MDPs.
 
 ## Sources
 
