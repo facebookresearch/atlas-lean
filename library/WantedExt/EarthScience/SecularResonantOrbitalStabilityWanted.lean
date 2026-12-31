@@ -26,18 +26,15 @@ public import Mathlib.Topology.Connected.Basic
 /-!
 # Secular and resonant orbital stability
 
-Formal target statements for five stability theorems of planetary and hierarchical
+Formal target statements for four stability theorems of planetary and hierarchical
 systems:
 
-1. **Lagrange–Laplace**: the linear secular system has real frequencies and conserves
-   the angular-momentum-deficit-like sums $\sum_j \Lambda_j(h_j^2 + k_j^2)$ and
-   $\sum_j \Lambda_j(p_j^2 + q_j^2)$.
-2. **Poisson**: no pure secular terms in the semi-major axes to second order in the
+1. **Poisson**: no pure secular terms in the semi-major axes to second order in the
    planetary masses.
-3. **von Zeipel–Lidov–Kozai**: quadrupole secular oscillations, instability of circular
+2. **von Zeipel–Lidov–Kozai**: quadrupole secular oscillations, instability of circular
    orbits iff $\cos^2 i < 3/5$, and $e_{\max} = \sqrt{1 - \frac{5}{3}\cos^2 i_0}$.
-4. **Gladman / Marchal–Bozis**: Hill stability of two-planet systems.
-5. **Nekhoroshev**: exponential stability of convex near-integrable analytic
+3. **Gladman / Marchal–Bozis**: Hill stability of two-planet systems.
+4. **Nekhoroshev**: exponential stability of convex near-integrable analytic
    Hamiltonians.
 -/
 
