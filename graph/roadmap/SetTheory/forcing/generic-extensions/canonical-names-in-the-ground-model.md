@@ -17,12 +17,10 @@ Koepke states that $\check x$ belongs to $M$ for every $x\in M$ and that $\dot G
 ## Proof depends on
 
 - [Foundation is equivalent to ∈-induction over ZF without Foundation](../../axiomatic-set-theory/zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md)
-
-## Expansion
-
-- The recursion for $x\mapsto\check x$ exists in the ground model.
-- Its values agree with the ambient recursion on members of $M$.
-- The set of pairs defining $\dot G$ exists in $M$ and agrees with the displayed set.
+- [Zermelo–Fraenkel set theory ZF as a first-order theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zf-axioms.md): form the values and the set $\dot G$ in $M$ by Separation, Replacement, Pairing and Union.
+- [Δ₀ formulas are absolute for transitive classes](../../axiomatic-set-theory/transitive-models-and-absoluteness/delta-zero-absoluteness.md): a function in $M$ on a transitive set satisfies the recursion in the sense of $M$ exactly when it satisfies it in the ambient universe.
+- [Equality of Kuratowski pairs](../../axiomatic-set-theory/equality-of-kuratowski-pairs.md): treat functions as sets of ordered pairs.
+- [The union of a set of transitive sets is transitive](../../axiomatic-set-theory/union-of-transitive-sets-transitive.md): glue such functions defined at the members of $x$.
 
 ## Sources
 
