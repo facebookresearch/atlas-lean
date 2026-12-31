@@ -20,11 +20,17 @@ None.
 
 ## Proof depends on
 
-None.
+- [Monotone families converge to their bounded supremum](../../../../Topology/ordered-topological-spaces/bounded-monotone-families-converge-to-their-supr/monotone-families-converge-to-their-bounded-supr.md), for the convergence of the monotone and bounded sequences $y_t$, and of $\psi'(y)$ as $y\to\infty$; the nonincreasing case follows by a change of sign.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md), for the zeros of $g$ and of $\psi'-G/(B\omega^2)$.
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md), for strict monotonicity of $F$ and $g$ on intervals where their derivatives have a sign at interior points, and for the growth $\psi(y)\ge\psi(0)+Ly$ when $\psi'\ge L$ on $[0,\infty)$.
+- The intermediate value theorem for a function decreasing from a positive to a negative value, applied to $-g$ or in the form with reversed endpoint values (plain text; Mathlib, `intermediate_value_Icc'`).
+- Differentiation rules for $F$ and $g$, and for the evenness of $\psi'$: sums, differences, constant multiples and added constants of differentiable functions, the identity, and the chain rule for $y\mapsto\psi(-y)$, which gives $-\psi'(-y)=-\psi'(y)$ from $\psi(-y)=-\psi(y)$ by uniqueness of the derivative (plain text; Mathlib, `HasDerivAt.add`, `HasDerivAt.sub`, `HasDerivAt.const_mul`, `HasDerivAt.add_const`, `HasDerivAt.const_sub`, `hasDerivAt_id`, `HasDerivAt.comp`, `hasDerivAt_neg`, `HasDerivAt.neg`, `HasDerivAt.unique`); strict monotonicity from the sign of the derivative at interior points (plain text; Mathlib, `strictMonoOn_of_deriv_pos`, `strictAntiOn_of_deriv_neg`).
+- If $y_t\to y^*$, then $y_{t+1}\to y^*$ and, $F$ being continuous, $F(y_t)\to F(y^*)$, so $F(y^*)=y^*$ by uniqueness of limits (plain text; Mathlib, `Filter.tendsto_add_atTop_iff_nat`, `Continuous.tendsto`, `Filter.Tendsto.comp`, `tendsto_nhds_unique`).
+- A monotone sequence lies between its first term and its limit, and $|x-\theta|\le M$ exactly when $\theta-M\le x\le\theta+M$ (plain text; Mathlib, `Monotone.ge_of_tendsto`, `Antitone.le_of_tendsto`, `abs_le`).
 
 ## Expansion
 
-A good expansion gives a page to the reduction to an increasing map of the line, whose trajectories are monotone, and one to the shape of the curve of equilibria.
+- Formalize the statement.
 
 ## Related topics
 
