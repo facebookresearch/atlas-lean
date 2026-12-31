@@ -15,11 +15,10 @@ $$
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Proof prerequisites for Thomason’s conservativity theorem for independent modal logics
+- [General frames for normal polymodal logics](../kripke-completeness-undecidability/general-frames-for-polymodal-logics.md)
+- [The canonical general frame validates exactly the given polymodal logic](../kripke-completeness-undecidability/canonical-general-frame.md)
+- [Admissible values of variables suffice for a general frame valuation](../kripke-completeness-undecidability/admissible-valuations.md)
+- [The valid formulas of a general frame form a normal polymodal logic](../kripke-completeness-undecidability/frame-validities-are-normal.md)
 
 ## Sources
 
