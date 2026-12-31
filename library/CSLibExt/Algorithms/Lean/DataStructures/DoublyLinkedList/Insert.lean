@@ -348,169 +348,6 @@ public theorem listInsert_payload {α : Type u} {n : Nat}
     split_ifs <;> simp only [Option.map_some] <;> exact hp.symm
   · split_ifs <;> simp_all <;> rfl
 
-private lemma inserted_nodup {α : Type u} (ids : List α) (x : α) (i : Nat)
-    (hi : i ≤ ids.length) (nd : ids.Nodup) (fresh : x ∉ ids) :
-    (ids.insertIdx i x).Nodup :=
-  (List.perm_insertIdx x ids hi).symm.nodup (List.nodup_cons.mpr ⟨fresh, nd⟩)
-
-private lemma inserted_head {α : Type u} (ids : List α) (x : α) (k : Nat) :
-    (ids.insertIdx (k + 1) x).head? = ids.head? := by
-  cases ids <;> rfl
-
-private lemma represented_next {α : Type u} {n : Nat}
-    {store : Vector (Option (Node α (Fin n))) n} {head : Option (Fin n)}
-    {ids : List (Fin n)} (rep : Represents store head ids)
-    (k : Nat) (hk : k < ids.length) (hy : (store.get ids[k]).isSome) :
-    ((store.get ids[k]).get hy).next = ids[k + 1]? := by
-  obtain ⟨node, hn, _, hnext⟩ := rep.2.2 k hk
-  simpa [hn] using hnext
-
-private lemma successor_ne_fresh {α : Type u} (ids : List α)
-    (x : α) (fresh : x ∉ ids) (k : Nat) : ids[k + 1]? ≠ some x := by
-  intro he
-  obtain ⟨hs, hget⟩ := List.getElem?_eq_some_iff.mp he
-  exact fresh (hget ▸ List.getElem_mem hs)
-
-private lemma inserted_cell {α : Type u} {n : Nat}
-    (store : Vector (Option (Node α (Fin n))) n) (x y : Fin n)
-    (hx : (store.get x).isSome) (hy : (store.get y).isSome)
-    (hs : ∀ z, ((store.get y).get hy).next = some z → (store.get z).isSome)
-    (hxy : x ≠ y) (hsx : ((store.get y).get hy).next ≠ some x) :
-    (listInsert store x y hx hy hs).ret.get x =
-      some { (store.get x).get hx with
-        next := ((store.get y).get hy).next, prev := some y } := by
-  have hyx : y ≠ x := fun he => hxy he.symm
-  rw [listInsert_get]
-  simp [hyx, hsx]
-
-private lemma old_cell {α : Type u} {n : Nat}
-    (store : Vector (Option (Node α (Fin n))) n) (x : Fin n)
-    {head : Option (Fin n)} {ids : List (Fin n)} (rep : Represents store head ids)
-    (fresh : x ∉ ids) (k : Nat) (hk : k < ids.length)
-    (hx : (store.get x).isSome) (hy : (store.get ids[k]).isSome)
-    (hs : ∀ z, ((store.get ids[k]).get hy).next = some z → (store.get z).isSome)
-    (i : Nat) (hi : i < ids.length) (node : Node α (Fin n))
-    (hn : store.get ids[i] = some node) :
-    (listInsert store x ids[k] hx hy hs).ret.get ids[i] =
-      some { node with
-        prev := if i = k + 1 then some x else node.prev
-        next := if i = k then some x else node.next } := by
-  have hxne : x ≠ ids[i] := fun he => fresh (he ▸ List.getElem_mem hi)
-  have hyiff : ids[k] = ids[i] ↔ i = k := by
-    rw [rep.1.getElem_inj_iff]
-    exact eq_comm
-  have hsiff : ids[k + 1]? = some ids[i] ↔ i = k + 1 := by
-    constructor
-    · intro he
-      obtain ⟨hj, hget⟩ := List.getElem?_eq_some_iff.mp he
-      exact (rep.1.getElem_inj_iff.mp hget).symm
-    · intro he
-      subst i
-      exact List.getElem?_eq_some_iff.mpr ⟨hi, rfl⟩
-  rw [listInsert_get, represented_next rep k hk hy]
-  simp only [hxne, ite_false, hn, hyiff, hsiff]
-  by_cases his : i = k + 1 <;> by_cases hiy : i = k <;>
-    simp [his, hiy]
-
-private lemma prefix_links {α : Type u} (ids : List α) (x : α) (k i : Nat)
-    (hik : i ≤ k) (hk : k < ids.length) (prev next : Option α)
-    (hp : prev = if i = 0 then none else ids[i - 1]?) (hn : next = ids[i + 1]?) :
-    prev = (if i = 0 then none else (ids.insertIdx (k + 1) x)[i - 1]?) ∧
-      (if i = k then some x else next) = (ids.insertIdx (k + 1) x)[i + 1]? := by
-  constructor
-  · rw [hp]
-    by_cases hi : i = 0
-    · simp [hi]
-    · rw [List.getElem?_insertIdx_of_lt (by omega)]
-  · by_cases hi : i = k
-    · subst i
-      simp [List.getElem?_insertIdx_self, show k + 1 ≤ ids.length by omega]
-    · rw [ite_eq_right hi, hn, List.getElem?_insertIdx_of_lt (by omega)]
-
-private lemma suffix_links {α : Type u} (ids : List α) (x : α) (k j : Nat)
-    (hkj : k < j) (hk : k < ids.length) (prev next : Option α)
-    (hp : prev = if j = 0 then none else ids[j - 1]?) (hn : next = ids[j + 1]?) :
-    (if j = k + 1 then some x else prev) =
-        (if j + 1 = 0 then none else (ids.insertIdx (k + 1) x)[j + 1 - 1]?) ∧
-      next = (ids.insertIdx (k + 1) x)[j + 1 + 1]? := by
-  have hj0 : j ≠ 0 := by omega
-  simp only [show j + 1 ≠ 0 by omega, ite_false, Nat.add_sub_cancel]
-  constructor
-  · by_cases hj : j = k + 1
-    · subst j
-      simp [List.getElem?_insertIdx_self, show k + 1 ≤ ids.length by omega]
-    · rw [ite_eq_right hj, hp, ite_eq_right hj0,
-        List.getElem?_insertIdx_of_gt (by omega)]
-  · rw [hn, List.getElem?_insertIdx_of_gt (by omega)]
-    congr 1
-
-private lemma prefix_node {α : Type u} {n : Nat}
-    (store : Vector (Option (Node α (Fin n))) n) (x : Fin n)
-    {head : Option (Fin n)} {ids : List (Fin n)} (rep : Represents store head ids)
-    (fresh : x ∉ ids) (k : Nat) (hk : k < ids.length)
-    (hx : (store.get x).isSome) (hy : (store.get ids[k]).isSome)
-    (hs : ∀ z, ((store.get ids[k]).get hy).next = some z → (store.get z).isSome)
-    (i : Nat) (hik : i ≤ k) (hi : i < (ids.insertIdx (k + 1) x).length) :
-    ∃ node, (listInsert store x ids[k] hx hy hs).ret.get
-        (ids.insertIdx (k + 1) x)[i] = some node ∧
-      node.prev = (if i = 0 then none else (ids.insertIdx (k + 1) x)[i - 1]?) ∧
-      node.next = (ids.insertIdx (k + 1) x)[i + 1]? := by
-  have hio : i < ids.length := by omega
-  rw [List.getElem_insertIdx_of_lt (by omega) hi]
-  obtain ⟨node, hn, hp, ht⟩ := rep.2.2 i hio
-  obtain ⟨hpnew, htnew⟩ := prefix_links ids x k i hik hk node.prev node.next hp ht
-  refine ⟨{ node with next := if i = k then some x else node.next }, ?_, hpnew, htnew⟩
-  simpa [show i ≠ k + 1 by omega] using old_cell store x rep fresh k hk hx hy hs i hio node hn
-
-private lemma suffix_node {α : Type u} {n : Nat}
-    (store : Vector (Option (Node α (Fin n))) n) (x : Fin n)
-    {head : Option (Fin n)} {ids : List (Fin n)} (rep : Represents store head ids)
-    (fresh : x ∉ ids) (k : Nat) (hk : k < ids.length)
-    (hx : (store.get x).isSome) (hy : (store.get ids[k]).isSome)
-    (hs : ∀ z, ((store.get ids[k]).get hy).next = some z → (store.get z).isSome)
-    (i : Nat) (hki : k + 1 < i) (hi : i < (ids.insertIdx (k + 1) x).length) :
-    ∃ node, (listInsert store x ids[k] hx hy hs).ret.get
-        (ids.insertIdx (k + 1) x)[i] = some node ∧
-      node.prev = (if i = 0 then none else (ids.insertIdx (k + 1) x)[i - 1]?) ∧
-      node.next = (ids.insertIdx (k + 1) x)[i + 1]? := by
-  have hlen := List.length_insertIdx_of_le_length (show k + 1 ≤ ids.length by omega) x
-  have hio : i - 1 < ids.length := by omega
-  rw [List.getElem_insertIdx_of_gt hki hi]
-  obtain ⟨node, hn, hp, ht⟩ := rep.2.2 (i - 1) hio
-  obtain ⟨hpnew, htnew⟩ := suffix_links ids x k (i - 1) (by omega) hk
-    node.prev node.next hp ht
-  have hind : i - 1 + 1 = i := by omega
-  rw [hind] at hpnew htnew
-  refine ⟨{ node with prev := if i - 1 = k + 1 then some x else node.prev },
-    ?_, hpnew, htnew⟩
-  simpa [show i - 1 ≠ k by omega] using
-    old_cell store x rep fresh k hk hx hy hs (i - 1) hio node hn
-
-private lemma inserted_node {α : Type u} {n : Nat}
-    (store : Vector (Option (Node α (Fin n))) n) (x : Fin n)
-    {head : Option (Fin n)} {ids : List (Fin n)} (rep : Represents store head ids)
-    (fresh : x ∉ ids) (k : Nat) (hk : k < ids.length)
-    (hx : (store.get x).isSome) (hy : (store.get ids[k]).isSome)
-    (hs : ∀ z, ((store.get ids[k]).get hy).next = some z → (store.get z).isSome)
-    (hi : k + 1 < (ids.insertIdx (k + 1) x).length) :
-    ∃ node, (listInsert store x ids[k] hx hy hs).ret.get
-        (ids.insertIdx (k + 1) x)[k + 1] = some node ∧
-      node.prev = (if k + 1 = 0 then none else (ids.insertIdx (k + 1) x)[k + 1 - 1]?) ∧
-      node.next = (ids.insertIdx (k + 1) x)[k + 1 + 1]? := by
-  rw [List.getElem_insertIdx_self hi]
-  have hxy : x ≠ ids[k] := fun he => fresh (he ▸ List.getElem_mem hk)
-  have hsx : ((store.get ids[k]).get hy).next ≠ some x := by
-    rw [represented_next rep k hk hy]
-    exact successor_ne_fresh ids x fresh k
-  refine ⟨{ (store.get x).get hx with
-    next := ((store.get ids[k]).get hy).next
-    prev := some ids[k] }, inserted_cell store x ids[k] hx hy hs hxy hsx, ?_, ?_⟩
-  · simp only [show k + 1 ≠ 0 by omega, ite_false, Nat.add_sub_cancel]
-    rw [List.getElem?_insertIdx_of_lt (by omega)]
-    exact (List.getElem?_eq_some_iff.mpr ⟨hk, rfl⟩).symm
-  · rw [List.getElem?_insertIdx_of_gt (by omega)]
-    simpa using represented_next rep k hk hy
-
 /-- **Insertion into a represented doubly-linked list.** Suppose the store $S$ with head $h$
 represents the list of distinct cells $(i_0, \dots, i_{m-1})$. Let $k < m$, let $x$ be an
 allocated cell not among $i_0, \dots, i_{m-1}$, and assume that cell $i_k$ and its successor in
@@ -527,15 +364,21 @@ public theorem listInsert_represents {α : Type u} {n : Nat}
     (hs : ∀ z, ((store.get ids[k]).get hy).next = some z → (store.get z).isSome) :
     Represents (listInsert store x ids[k] hx hy hs).ret head
       (ids.insertIdx (k + 1) x) := by
-  refine ⟨inserted_nodup ids x (k + 1) (by omega) rep.1 fresh,
-    rep.2.1.trans (inserted_head ids x k).symm, ?_⟩
-  intro i hi
-  by_cases hik : i ≤ k
-  · exact prefix_node store x rep fresh k hk hx hy hs i hik hi
-  · by_cases hie : i = k + 1
-    · subst i
-      exact inserted_node store x rep fresh k hk hx hy hs hi
-    · exact suffix_node store x rep fresh k hk hx hy hs i (by omega) hi
+  obtain ⟨nd, hh, cells⟩ := rep
+  obtain ⟨sel, hsel, -, hnext⟩ := cells k hk
+  refine ⟨(List.perm_insertIdx x ids hk).symm.nodup (nd.cons fresh),
+    hh.trans (by cases ids <;> rfl), fun i hi => ?_⟩
+  rw [List.length_insertIdx_of_le_length hk] at hi
+  -- Match the store writes to the old prefix, the fresh cell and the shifted suffix.
+  simp only [listInsert_get, hsel, Option.get_some, hnext, List.getElem_insertIdx,
+    List.getElem?_insertIdx]
+  split
+  · specialize cells i (by omega)
+    grind
+  split
+  · grind
+  · specialize cells (i - 1) (by omega)
+    grind
 
 /-- **Doubly-linked-list insertion preserves disjoint lists.** Suppose the store $S$ with head
 $h$ represents the list of cells $(i_0, \dots, i_{m-1})$ and with head $h'$ represents a list
@@ -559,10 +402,9 @@ public theorem listInsert_disjoint_represents {α : Type u} {n : Nat}
   have hxne : x ≠ otherIds[i] := fun he => freshOther (he ▸ hm)
   have hyne : ids[k] ≠ otherIds[i] := fun he => disjoint (List.getElem_mem hk) (he ▸ hm)
   have hsne : ((store.get ids[k]).get hy).next ≠ some otherIds[i] := by
-    rw [represented_next rep k hk hy]
-    intro he
-    obtain ⟨hj, hget⟩ := List.getElem?_eq_some_iff.mp he
-    exact disjoint (hget ▸ List.getElem_mem hj) hm
+    obtain ⟨sel, hsel, -, hnext⟩ := rep.2.2 k hk
+    simp only [hsel, Option.get_some, hnext]
+    exact fun he => disjoint (List.mem_of_getElem? he) hm
   refine ⟨node, ?_, hp, ht⟩
   rw [listInsert_frame store x ids[k] otherIds[i] hx hy hs hxne hyne hsne]
   exact hn
