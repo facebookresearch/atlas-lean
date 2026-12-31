@@ -18,11 +18,13 @@ For the coding, number the tiles from $0$ to $n-1$ for $n\geq 0$. Use a natural-
 
 ## Proof depends on
 
+- [The two halting outcomes on the blank tape are recursively inseparable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/the-two-halting-outcomes-are-recursively-inseparable.md)
+- [Machines with two halting states reduce to grid tiling systems](machines-with-two-halting-states-reduce-to-grid-tilings.md)
 - [Computable maps preserving both sides of an inseparable pair](../../../model-theory/undecidable-theories/map.md)
 
 ## Expansion
 
-The missing results are recursive inseparability of the two sets of machine codes distinguished by halting in state $1$ or $2$ on blank input, and an effective assignment of a grid tiling system to each such two-stop-state machine, with a periodic tiling for outcome $1$ and no tiling for outcome $2$.
+The two results that the proof needs have pages, listed first above: the inseparability of the two halting outcomes, and an effective assignment of a grid tiling system to each machine with two halting states. The theorem follows from them by the page on computable maps. What remains is the construction behind the assignment; its page names the steps.
 
 ## Sources
 

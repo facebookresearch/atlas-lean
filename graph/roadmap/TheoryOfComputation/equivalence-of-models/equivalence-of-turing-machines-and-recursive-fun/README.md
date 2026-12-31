@@ -63,6 +63,7 @@
 - [A run halts iff it reaches a configuration without successor](dom-eval-iff-exists-iterate.md)
 - [A run stays stopped after a configuration without successor](iterate-eq-none-of-lt.md)
 - [The halting set of a multi-stack machine is r.e](re-pred-tm2-halts-on.md)
+- [The wrapped machine of a code outputs the value where the code is defined](the-wrapped-machine-outputs-the-value-where-defined.md)
 - [The wrapped machine of a code halts exactly where the code is defined](tm2-halts-on-fwd-tm-iff.md)
 - [Every r.e. predicate is the halting set of a machine with finite alphabets](exists-finite-tm2-halts-on-iff-of-re-pre.md)
 - [Every r.e. predicate is the halting set of a multi-stack machine](exists-tm2-halts-on-iff-of-re-pred.md)

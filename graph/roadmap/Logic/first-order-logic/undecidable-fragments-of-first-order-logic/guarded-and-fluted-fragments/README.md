@@ -16,6 +16,7 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [Grid tiling system](grid-tiling-system.md)
 - [Tiling of the natural-number grid](natural-number-grid-tiling.md)
 - [Periodic tiling of the natural-number grid](periodic-natural-number-grid-tiling.md)
+- [Machines with two halting states reduce to grid tiling systems](machines-with-two-halting-states-reduce-to-grid-tilings.md)
 - [Periodic tiling and failure to tile are recursively inseparable](periodic-tiling-and-failure-to-tile-are-inseparable.md)
 - [A domino criterion for conservative reduction classes](domino-criterion-for-conservative-reductions.md)
 - [Guarded tile constraints for a sentence characterizing grids](guarded-tile-constraints-for-grids.md)

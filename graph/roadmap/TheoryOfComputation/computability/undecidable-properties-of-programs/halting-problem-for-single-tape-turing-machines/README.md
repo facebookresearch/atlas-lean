@@ -10,3 +10,5 @@
 - [Deterministic Turing machines with a left end marker](turing-machines-with-a-left-end-marker.md)
 - [Halting on the empty word](halting-on-the-empty-word.md)
 - [Halting on the empty word is undecidable](halting-on-the-empty-word-is-undecidable.md)
+- [A two-valued partial recursive function as the halting state on the blank tape](a-two-valued-partial-function-as-the-halting-state.md)
+- [The two halting outcomes on the blank tape are recursively inseparable](the-two-halting-outcomes-are-recursively-inseparable.md)
