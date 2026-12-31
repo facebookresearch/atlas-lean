@@ -168,17 +168,7 @@ lemma triangularBox_rootShell_imp_centered_of_le
   have htri2 := siteRadius_triangle x.1 b.1
   rw [centeredRadius_comm b.1 x.1] at htri2
   have hdist : ((k : Int) - (siteRadius x.1 : Int)).natAbs ≤
-      centeredRadius x.1 b.1 := by
-    rw [hrb] at htri1 htri2
-    by_cases h : siteRadius x.1 ≤ k
-    · have habs : ((k : Int) - (siteRadius x.1 : Int)).natAbs =
-          k - siteRadius x.1 := by omega
-      rw [habs]
-      omega
-    · have habs : ((k : Int) - (siteRadius x.1 : Int)).natAbs =
-          siteRadius x.1 - k := by omega
-      rw [habs]
-      omega
+      centeredRadius x.1 b.1 := by omega
   exact triangularBox_reachOpen_hits_centered hreach (hm.trans hdist)
 
 open scoped Classical in
@@ -253,35 +243,43 @@ noncomputable def triangularCenteredDenom
     (fun x => ∑ j ∈ Finset.range n,
       triangularOuterCenteredConn n q beta x j) / (n : Real)
 
+/-- For cluster weight `1 ≤ q` and inverse temperature `0 < beta`, the FK weights with unit
+couplings on the box of radius `n`, wired at its boundary, are nonnegative. -/
+private lemma triangularActiveBCProb_nonneg {n : Nat}
+    [DecidableRel (triangularBoxBoundaryGraph n).Adj] {q beta : Real} (hq : 1 ≤ q)
+    (hbeta : 0 < beta) (omega : ConfigSpace (triangularBoxGraph n).edgeSet) :
+    0 ≤ FK.activeBCProb (triangularBoxGraph n) (triangularBoxBoundaryGraph n)
+      (FK.betaParams (fun _ => 1) beta) q omega :=
+  (FK.activeBCProb_pos _ _
+    (FK.betaParams_pos (fun _ => by norm_num) hbeta)
+    (FK.betaParams_lt_one (fun _ => 1) beta)
+    (zero_lt_one.trans_le hq) omega).le
+
+/-- For cluster weight `1 ≤ q` and inverse temperature `0 < beta`, the constant function `c` has
+mean `c` under the FK measure with unit couplings on the box of radius `n`, wired at its
+boundary. -/
+private lemma mean_triangularActiveBCProb_const {n : Nat}
+    [DecidableRel (triangularBoxBoundaryGraph n).Adj] {q beta : Real} (hq : 1 ≤ q)
+    (hbeta : 0 < beta) (c : Real) :
+    Lindeberg.mean (FK.activeBCProb (triangularBoxGraph n) (triangularBoxBoundaryGraph n)
+      (FK.betaParams (fun _ => 1) beta) q) (fun _ => c) = c :=
+  Lindeberg.mean_const _ (FK.activeBCProb_sum_eq_one _ _
+    (FK.betaParams_pos (fun _ => by norm_num) hbeta)
+    (FK.betaParams_lt_one (fun _ => 1) beta)
+    (zero_lt_one.trans_le hq)) c
+
 open scoped Classical in
 lemma triangularOuterCenteredConn_nonneg
     (n : Nat) (q beta : Real) (hq : 1 ≤ q) (hbeta : 0 < beta)
     (x : TriangularBoxVertex n) (j : Nat) :
-    0 ≤ triangularOuterCenteredConn n q beta x j := by
-  let mu := FK.activeBCProb (triangularBoxGraph (2 * n))
-    (triangularBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
-  unfold triangularOuterCenteredConn
-  exact mean_indicator_nonneg hmu0 _
+    0 ≤ triangularOuterCenteredConn n q beta x j :=
+  mean_indicator_nonneg (triangularActiveBCProb_nonneg hq hbeta) _
 
 open scoped Classical in
 lemma triangularOuterCenteredConn_zero
     (n : Nat) (q beta : Real) (hq : 1 ≤ q) (hbeta : 0 < beta)
     (x : TriangularBoxVertex n) :
     triangularOuterCenteredConn n q beta x 0 = 1 := by
-  let mu := FK.activeBCProb (triangularBoxGraph (2 * n))
-    (triangularBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq)
   have hall : (fun omega : ConfigSpace (triangularBoxGraph (2 * n)).edgeSet =>
       if ConnOpenSet (triangularBoxEndU n) (triangularBoxEndV n)
         (restrictConfig (triangularBoxEdgeLE (by omega : n ≤ 2 * n)) omega)
@@ -293,38 +291,17 @@ lemma triangularOuterCenteredConn_zero
       ReachOpen.refl x⟩
   unfold triangularOuterCenteredConn
   rw [hall]
-  exact Lindeberg.mean_const mu hmu1 1
+  exact mean_triangularActiveBCProb_const hq hbeta 1
 
 open scoped Classical in
 lemma triangularOuterCenteredConn_le_one
     (n : Nat) (q beta : Real) (hq : 1 ≤ q) (hbeta : 0 < beta)
     (x : TriangularBoxVertex n) (j : Nat) :
     triangularOuterCenteredConn n q beta x j ≤ 1 := by
-  let mu := FK.activeBCProb (triangularBoxGraph (2 * n))
-    (triangularBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq)
-  calc
-    triangularOuterCenteredConn n q beta x j ≤
-        Lindeberg.mean mu (fun _ => (1 : Real)) := by
-      unfold triangularOuterCenteredConn Lindeberg.mean
-      apply Finset.sum_le_sum
-      intro omega _
-      apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-      change (if ConnOpenSet (triangularBoxEndU n) (triangularBoxEndV n)
-        (restrictConfig (triangularBoxEdgeLE (by omega : n ≤ 2 * n)) omega)
-        x (triangularBoxCenteredShell n x j) then (1 : Real) else 0) ≤ 1
-      split_ifs <;> norm_num
-    _ = 1 := Lindeberg.mean_const mu hmu1 1
+  refine (Finset.sum_le_sum fun omega _ => mul_le_mul_of_nonneg_right ?_
+    (triangularActiveBCProb_nonneg hq hbeta omega)).trans_eq
+    (mean_triangularActiveBCProb_const hq hbeta 1)
+  split_ifs <;> norm_num
 
 open scoped Classical in
 lemma triangularOuterCenteredConn_antitone
@@ -332,20 +309,21 @@ lemma triangularOuterCenteredConn_antitone
     (x : TriangularBoxVertex n) :
     Antitone (triangularOuterCenteredConn n q beta x) := by
   intro j k hjk
-  let mu := FK.activeBCProb (triangularBoxGraph (2 * n))
-    (triangularBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
-  unfold triangularOuterCenteredConn
-  apply mean_indicator_mono hmu0
+  apply mean_indicator_mono (triangularActiveBCProb_nonneg hq hbeta)
   intro omega hconn
   obtain ⟨b, hb, hreach⟩ := hconn
   have hrad : centeredRadius x.1 b.1 = k := (Finset.mem_filter.mp hb).2
   exact triangularBox_reachOpen_hits_centered hreach (hjk.trans_eq hrad.symm)
+
+/-- On configurations of the box of radius `2 * n`, the indicator that the origin is connected to
+the shell of radius `n` inside the box of radius `n` takes values in `[0, 1]`. -/
+private lemma triangularInnerCrossInd_mem_Icc (n : Nat)
+    (omega : ConfigSpace (triangularBoxGraph (2 * n)).edgeSet) :
+    triangularInnerCrossInd n omega ∈ Set.Icc (0 : Real) 1 := by
+  classical
+  unfold triangularInnerCrossInd
+  rw [Set.indicator_apply]
+  split_ifs <;> norm_num
 
 open scoped Classical in
 lemma triangularOuterInnerTheta_nonneg
@@ -354,20 +332,8 @@ lemma triangularOuterInnerTheta_nonneg
   by_cases hk : k = 0
   · simp [triangularOuterInnerTheta, hk]
   rw [triangularOuterInnerTheta, ite_eq_right hk]
-  unfold triangularInnerCrossInd Lindeberg.mean
-  apply Finset.sum_nonneg
-  intro omega _
-  apply mul_nonneg
-  · change 0 ≤ (openCrossEvent (triangularBoxEndU k) (triangularBoxEndV k)
-      (triangularBoxRoot k) (triangularBoxShell k k)).indicator
-      (fun _ => (1 : Real))
-      (restrictConfig (triangularBoxEdgeLE (by omega : k ≤ 2 * k)) omega)
-    rw [Set.indicator_apply]
-    split_ifs <;> norm_num
-  · exact (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
+  exact Finset.sum_nonneg fun omega _ => mul_nonneg (triangularInnerCrossInd_mem_Icc k omega).1
+    (triangularActiveBCProb_nonneg hq hbeta omega)
 
 @[simp] lemma triangularOuterInnerTheta_zero (q beta : Real) :
     triangularOuterInnerTheta q beta 0 = 1 := by
@@ -440,26 +406,14 @@ lemma triangularCenteredShellEvent_iff_innerCross
       | @step a y z e hopen hpair hrest ih =>
           let eo := iota e
           have heoOpen : omega eo = true := hopen
-          have hepairInner : e.1 = s(a, y) := by
-            have hout : s(triangularBoxEndU k e, triangularBoxEndV k e) = e.1 :=
-              e.1.out_eq
-            rcases hpair with hp | hp
-            · simp [hp.1, hp.2]
-            · simp [hp.1, hp.2, Sym2.eq_swap]
+          have hepairInner : e.1 = s(a, y) :=
+            (triangularBox_end_coherent k e).trans (Sym2.eq_iff.mpr hpair)
           have heoPair : eo.1 = s(incl a, incl y) := by
             change innerEdgeLE 2 (by omega : k ≤ 2 * k) e.1 =
               s(incl a, incl y)
             rw [innerEdgeLE, hepairInner, Sym2.map_mk]
-          have heEnds :
-              ((triangularBoxEndU (2 * k) eo = incl a ∧
-                triangularBoxEndV (2 * k) eo = incl y) ∨
-               (triangularBoxEndU (2 * k) eo = incl y ∧
-                triangularBoxEndV (2 * k) eo = incl a)) := by
-            have hout : s(triangularBoxEndU (2 * k) eo,
-                triangularBoxEndV (2 * k) eo) = eo.1 := eo.1.out_eq
-            rw [heoPair] at hout
-            exact Sym2.eq_iff.mp hout
-          exact ReachOpen.step eo heoOpen heEnds ih
+          exact ReachOpen.step eo heoOpen (Sym2.eq_iff.mp
+            ((triangularBox_end_coherent (2 * k) eo).symm.trans heoPair)) ih
     refine ⟨incl b, ?_, hlift hreach⟩
     have hb' := (Finset.mem_filter.mp hb).2
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb'.1,
@@ -477,10 +431,7 @@ lemma triangularCenteredFullMass_eq_outerInnerTheta
             (1 - Real.exp (-beta)) q omega) =
       triangularOuterInnerTheta q beta k := by
   let p := 1 - Real.exp (-beta)
-  have hp : 0 < p := by
-    unfold p
-    rw [sub_pos]
-    exact Real.exp_lt_one_iff.mpr (by linarith)
+  have hp : 0 < p := by simpa [p] using hbeta
   have hp1 : p < 1 := by unfold p; linarith [Real.exp_pos (-beta)]
   have hq0 : 0 < q := zero_lt_one.trans_le hq
   let G := triangularBoxGraph (2 * k)
@@ -498,11 +449,8 @@ lemma triangularCenteredFullMass_eq_outerInnerTheta
       A.indicator (fun _ => (1 : Real)) := by
     funext omega
     unfold triangularInnerCrossInd
-    rw [Set.indicator_apply, Set.indicator_apply]
-    have hiff := triangularCenteredShellEvent_iff_innerCross k hk omega
-    by_cases h : omega ∈ A
-    · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
-    · rw [ite_eq_right h, ite_eq_right (fun hi => h (hiff.mpr hi))]
+    exact Set.indicator_eq_indicator
+      (triangularCenteredShellEvent_iff_innerCross k hk omega).symm rfl
   have hactive :
       FK.activeBCMean G (boundaryCliqueGraph boundary) (fun _ => p) q
           (A.indicator fun _ => (1 : Real)) =
@@ -515,14 +463,7 @@ lemma triangularCenteredFullMass_eq_outerInnerTheta
   apply Finset.sum_congr rfl
   intro omega _
   have hpre := restrictActive_preimage_triangularCenteredShellEvent (2 * k) k
-  have hiff : restrictActive G omega ∈ A ↔
-      omega ∈ triangularCenteredShellFullEvent (2 * k) k := by
-    rw [← Set.mem_preimage]
-    exact Set.ext_iff.mp hpre omega
-  by_cases h : restrictActive G omega ∈ A
-  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (hiff.mp h)]
-  · rw [Set.indicator_of_notMem h,
-      Set.indicator_of_notMem (fun hf => h (hiff.mpr hf))]
+  exact congrArg (· * _) (Set.indicator_eq_indicator (Set.ext_iff.mp hpre omega).symm rfl)
 
 open scoped Classical in
 lemma triangular_centeredConn_imp_transShell
@@ -623,15 +564,10 @@ lemma triangularOuterCenteredConn_le_theta_strict
     A.indicator (fun _ => (1 : Real))
       (ocd_innerRestrictActive (triangularTransBoxGraph (2 * k) x.1)
         (triangularBoxGraph (2 * n)) transIncl hadjm rho)
-  have hmu0 : ∀ rho, 0 ≤ mu rho := fun rho =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) rho).le
   have hleft : triangularOuterCenteredConn n q beta x k ≤
       Lindeberg.mean mu obs := by
     unfold triangularOuterCenteredConn
-    apply mean_indicator_mono hmu0
+    apply mean_indicator_mono (triangularActiveBCProb_nonneg hq hbeta)
     intro rho hconn
     exact triangular_centeredConn_imp_transShell x hk hkn rho hconn
   have hdom := triangularTransBox_activeBCMean_le x.2 hk hkn q beta hq hbeta
@@ -642,24 +578,8 @@ lemma triangularOuterCenteredConn_le_theta_strict
     k hk q beta hq hbeta
   calc
     triangularOuterCenteredConn n q beta x k ≤ Lindeberg.mean mu obs := hleft
-    _ ≤ FK.activeBCMean (triangularTransBoxGraph (2 * k) x.1)
-        (boundaryCliqueGraph (triangularTransBoxBoundary (2 * k) x.1))
-        (FK.betaParams (fun _ => 1) beta) q
-        (A.indicator fun _ => (1 : Real)) := by
-      exact hdom
-    _ = triangularOuterInnerTheta q beta k := by
-      rw [show FK.activeBCMean (triangularTransBoxGraph (2 * k) x.1)
-          (boundaryCliqueGraph (triangularTransBoxBoundary (2 * k) x.1))
-          (FK.betaParams (fun _ => 1) beta) q
-          (A.indicator fun _ => (1 : Real)) =
-          ∑ omega : ConfigSpace (Sym2 (TriangularBoxVertex (2 * k))),
-            (triangularCenteredShellFullEvent (2 * k) k).indicator
-                (fun _ => (1 : Real)) omega *
-              FK.wiredFkProb (triangularBoxGraph (2 * k))
-                (fun y => y ∈ triangularBoxShell (2 * k) (2 * k))
-                (1 - Real.exp (-beta)) q omega by
-        simpa [A] using htrans]
-      exact hcenter
+    _ ≤ _ := hdom
+    _ = triangularOuterInnerTheta q beta k := htrans.trans hcenter
 
 /-! ## D. The sharp covariance bound -/
 
@@ -710,11 +630,7 @@ lemma triangular_outer_inner_hcov_centered
   have hD : 0 < D := by
     simpa [triangularCenteredDenom, M, D] using
       triangularCenteredDenom_pos n hn q beta hq hbeta
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta)
-      (zero_lt_one.trans_le hq) omega).le
+  have hmu0 : ∀ omega, 0 ≤ mu omega := triangularActiveBCProb_nonneg hq hbeta
   have hsum : ∀ e : (triangularBoxGraph n).edgeSet,
       (∑ k : ↑(Finset.Icc 1 n),
         (Lindeberg.mean mu (fun omega => if ConnOpenSet
@@ -813,44 +729,13 @@ lemma triangular_outer_inner_hcov_sharp_of_strict_comparison
     (FK.betaParams (fun _ => 1) beta) q
   let theta := Lindeberg.mean mu (triangularInnerCrossInd n)
   have htheta0 : 0 ≤ theta := by
-    unfold theta triangularInnerCrossInd Lindeberg.mean
-    exact Finset.sum_nonneg fun omega _ => mul_nonneg (by
-      change 0 ≤ (openCrossEvent (triangularBoxEndU n) (triangularBoxEndV n)
-        (triangularBoxRoot n) (triangularBoxShell n n)).indicator
-        (fun _ => (1 : Real))
-        (restrictConfig (triangularBoxEdgeLE (by omega : n ≤ 2 * n)) omega)
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num) (FK.activeBCProb_pos _ _
-        (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-        (FK.betaParams_lt_one (fun _ => 1) beta)
-        (zero_lt_one.trans_le hq) omega).le
-  have htheta1 : theta ≤ 1 := by
-    let mu1 := FK.activeBCProb (triangularBoxGraph (2 * n))
-      (triangularBoxBoundaryGraph (2 * n))
-      (FK.betaParams (fun _ => 1) beta) q
-    have hmu0 : ∀ omega, 0 ≤ mu1 omega := fun omega =>
-      (FK.activeBCProb_pos _ _
-        (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-        (FK.betaParams_lt_one (fun _ => 1) beta)
-        (zero_lt_one.trans_le hq) omega).le
-    have hmu1 : ∑ omega, mu1 omega = 1 :=
-      FK.activeBCProb_sum_eq_one _ _
-        (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-        (FK.betaParams_lt_one (fun _ => 1) beta)
-        (zero_lt_one.trans_le hq)
-    calc
-      theta ≤ Lindeberg.mean mu1 (fun _ => (1 : Real)) := by
-        unfold theta triangularInnerCrossInd Lindeberg.mean mu mu1
-        apply Finset.sum_le_sum
-        intro omega _
-        apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-        change (openCrossEvent (triangularBoxEndU n) (triangularBoxEndV n)
-          (triangularBoxRoot n) (triangularBoxShell n n)).indicator
-          (fun _ => (1 : Real))
-          (restrictConfig (triangularBoxEdgeLE (by omega : n ≤ 2 * n)) omega) ≤ 1
-        rw [Set.indicator_apply]
-        split_ifs <;> norm_num
-      _ = 1 := Lindeberg.mean_const mu1 hmu1 1
+    simpa [triangularOuterInnerTheta, show n ≠ 0 by omega] using
+      triangularOuterInnerTheta_nonneg q beta hq hbeta n
+  have htheta1 : theta ≤ 1 :=
+    (Finset.sum_le_sum fun omega _ => mul_le_mul_of_nonneg_right
+      (triangularInnerCrossInd_mem_Icc n omega).2
+      (triangularActiveBCProb_nonneg hq hbeta omega)).trans_eq
+      (mean_triangularActiveBCProb_const hq hbeta 1)
   have hnum : 0 ≤ theta * (1 - theta) :=
     mul_nonneg htheta0 (sub_nonneg.mpr htheta1)
   have hDpos := triangularCenteredDenom_pos n hn q beta hq hbeta
@@ -962,46 +847,15 @@ lemma triangularInnerIncident_card_le_six (n : Nat) (hn : 1 ≤ n) :
     rcases heo with heo | heo
     · simp [heo]
     · simp [heo]
-  have hI : I.card ≤
-      ((triangularBoxGraph n).neighborFinset (triangularBoxRoot n)).card := by
-    have hincEq : (triangularBoxGraph n).incidenceFinset (triangularBoxRoot n) =
-        ((triangularBoxGraph n).neighborFinset (triangularBoxRoot n)).image
-          (fun w => s(triangularBoxRoot n, w)) := by
-      ext edge
-      induction edge using Sym2.inductionOn with
-      | _ a b =>
-          simp only [SimpleGraph.mem_incidenceFinset,
-            SimpleGraph.mk'_mem_incidenceSet_iff, Finset.mem_image,
-            SimpleGraph.mem_neighborFinset]
-          constructor
-          · rintro ⟨hab, rfl | rfl⟩
-            · exact ⟨b, hab, rfl⟩
-            · exact ⟨a, hab.symm, Sym2.eq_swap⟩
-          · rintro ⟨w, hw, heq⟩
-            rcases Sym2.eq_iff.mp heq with ⟨hra, hwb⟩ | ⟨hrb, hwa⟩
-            · subst a
-              subst b
-              exact ⟨hw, by simp⟩
-            · subst b
-              subst a
-              exact ⟨hw.symm, by simp⟩
-    have hinj : Set.InjOn (fun w : TriangularBoxVertex n =>
-        s(triangularBoxRoot n, w))
-        ↑((triangularBoxGraph n).neighborFinset (triangularBoxRoot n)) := by
-      intro a ha b hb hab
-      rcases Sym2.eq_iff.mp hab with hab | hab
-      · exact hab.2
-      · exact hab.2.trans hab.1
-    calc
-      I.card = (I.image (fun e => e.1)).card := by
-        symm
-        exact Finset.card_image_of_injective I Subtype.val_injective
-      _ ≤ ((triangularBoxGraph n).incidenceFinset (triangularBoxRoot n)).card :=
-        Finset.card_le_card hsub
-      _ = ((triangularBoxGraph n).neighborFinset (triangularBoxRoot n)).card := by
-        rw [hincEq]
-        exact Finset.card_image_of_injOn hinj
-  exact himage.trans (hI.trans (triangularBox_root_neighbor_card_le_six n hn))
+  calc
+    _ ≤ I.card := himage
+    _ = (I.image (fun e => e.1)).card :=
+      (Finset.card_image_of_injective I Subtype.val_injective).symm
+    _ ≤ ((triangularBoxGraph n).incidenceFinset (triangularBoxRoot n)).card :=
+      Finset.card_le_card hsub
+    _ = (triangularBoxGraph n).degree (triangularBoxRoot n) :=
+      SimpleGraph.card_incidenceFinset_eq_degree _ _
+    _ ≤ 6 := triangularBox_root_degree_le_six n hn
 
 lemma triangularInnerKappa_pos (n : Nat) (beta0 : Real) :
     0 < triangularInnerKappa n beta0 := by
@@ -1041,6 +895,18 @@ lemma triangular_outer_inner_one_sub_lower
   simpa [triangularInnerKappa, triangularOuterInnerTheta, hn0, Lindeberg.mean,
     triangularInnerCrossInd] using hmain
 
+lemma triangularOuterInnerSig_pos
+    (n : Nat) (hn : 1 ≤ n) (q beta : Real)
+    (hq : 1 ≤ q) (hbeta : 0 < beta) :
+    0 < triangularOuterInnerSig n q beta := by
+  have hsingle : triangularOuterInnerTheta q beta 0 ≤
+      ∑ k ∈ Finset.range n, triangularOuterInnerTheta q beta k := by
+    apply Finset.single_le_sum
+      (fun k _ => triangularOuterInnerTheta_nonneg q beta hq hbeta k)
+    simpa using (show 0 < n by omega)
+  rw [triangularOuterInnerTheta_zero] at hsingle
+  exact lt_of_lt_of_le zero_lt_one hsingle
+
 lemma triangular_outer_inner_differential_linear_of_strict_comparison
     (n : Nat) (hn : 1 ≤ n) (q beta beta0 : Real)
     (hq : 1 ≤ q) (hbeta : 0 < beta) (hbeta0 : beta ≤ beta0)
@@ -1053,19 +919,9 @@ lemma triangular_outer_inner_differential_linear_of_strict_comparison
           (8 * triangularOuterInnerSig n q beta / (n : Real))) ≤
       triangularOuterInnerThetaPrime n q beta := by
   have htheta0 := triangularOuterInnerTheta_nonneg q beta hq hbeta n
-  have hDpos : 0 < 8 * triangularOuterInnerSig n q beta / (n : Real) := by
-    have hthetaZero : triangularOuterInnerTheta q beta 0 = 1 :=
-      triangularOuterInnerTheta_zero q beta
-    have hsig : 0 < triangularOuterInnerSig n q beta := by
-      unfold triangularOuterInnerSig
-      have hsingle : triangularOuterInnerTheta q beta 0 ≤
-          ∑ k ∈ Finset.range n, triangularOuterInnerTheta q beta k := by
-        apply Finset.single_le_sum
-          (fun k _ => triangularOuterInnerTheta_nonneg q beta hq hbeta k)
-        simpa using (show 0 < n by omega)
-      linarith
-    have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
-    positivity
+  have hsig := triangularOuterInnerSig_pos n hn q beta hq hbeta
+  have hDpos : 0 < 8 * triangularOuterInnerSig n q beta / (n : Real) :=
+    div_pos (by positivity) (by exact_mod_cast hn)
   have hgap := triangular_outer_inner_one_sub_lower
     n hn q beta beta0 hq hbeta hbeta0
   have hlog := triangular_outer_inner_differential_sharp_of_strict_comparison
@@ -1125,18 +981,6 @@ lemma triangular_outer_inner_differential_linear
   intro x k hk hstrict
   exact triangularOuterCenteredConn_le_theta_strict n k x
     (Finset.mem_Icc.mp hk).1 hstrict q beta hq hbeta
-
-lemma triangularOuterInnerSig_pos
-    (n : Nat) (hn : 1 ≤ n) (q beta : Real)
-    (hq : 1 ≤ q) (hbeta : 0 < beta) :
-    0 < triangularOuterInnerSig n q beta := by
-  have hsingle : triangularOuterInnerTheta q beta 0 ≤
-      ∑ k ∈ Finset.range n, triangularOuterInnerTheta q beta k := by
-    apply Finset.single_le_sum
-      (fun k _ => triangularOuterInnerTheta_nonneg q beta hq hbeta k)
-    simpa using (show 0 < n by omega)
-  rw [triangularOuterInnerTheta_zero] at hsingle
-  exact lt_of_lt_of_le zero_lt_one hsingle
 
 /-- The uniform OSSS constant `e^{-6β₀} / 8` for the triangular lattice. -/
 noncomputable def triangularSharpConstant (beta0 : Real) : Real :=
