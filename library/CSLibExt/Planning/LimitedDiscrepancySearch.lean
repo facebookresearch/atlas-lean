@@ -321,40 +321,25 @@ section Places
 
 variable {d : ℕ} {σ : List (Fin d → Bool)}
 
--- A schedule has one place for each of the `2 ^ d` leaves.
-private theorem length_of_isSchedule (hσ : IsSchedule σ) : σ.length = 2 ^ d := by
-  rw [← List.toFinset_card_of_nodup hσ.1]
-  have : σ.toFinset = univ := eq_univ_of_forall fun b => List.mem_toFinset.2 (hσ.2 b)
-  rw [this, card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
-
--- The leaves with a place before `r` are `min (2 ^ d) r` in number.
+-- In a schedule `σ`, the leaves with a place before `r` are `min r σ.length` in number.
 private theorem card_idxOf_lt (hσ : IsSchedule σ) (r : ℕ) :
-    #{b : Fin d → Bool | σ.idxOf b < r} = min σ.length r := by
-  have hinj : Function.Injective fun b => σ.idxOf b := fun b b' h =>
-    (List.idxOf_inj (hσ.2 b)).1 h
-  have himage : (univ : Finset (Fin d → Bool)).image (fun b => σ.idxOf b) = range σ.length := by
-    refine eq_of_subset_of_card_le (fun i hi => ?_) ?_
-    · obtain ⟨b, -, rfl⟩ := mem_image.1 hi
-      exact mem_range.2 (List.idxOf_lt_length_of_mem (hσ.2 b))
-    · rw [card_image_of_injective _ hinj, card_range, card_univ, length_of_isSchedule hσ]
-      simp
-  have := congrArg card (congrArg (Finset.filter (· < r)) himage)
-  rw [filter_image, card_image_of_injective _ hinj] at this
-  rw [this]
-  have : (range σ.length).filter (· < r) = range (min σ.length r) := by
-    ext i
-    simp only [mem_filter, mem_range, lt_min_iff]
-  rw [this, card_range]
+    #{b : Fin d → Bool | σ.idxOf b < r} = min r σ.length := by
+  have h : ({b | σ.idxOf b < r} : Finset (Fin d → Bool)) = (σ.take r).toFinset := by
+    rw [← coe_inj, coe_filter_univ, List.coe_toFinset]
+    exact Set.ext fun b => (List.mem_take_iff_idxOf_lt (hσ.2 b)).symm
+  rw [h, List.toFinset_card_of_nodup (hσ.1.sublist (List.take_sublist _ _)), List.length_take]
 
--- In a discrepancy order, a leaf placed before another has at most as many discrepancies.
-private theorem discrepancies_le_of_idxOf_lt
+-- In a discrepancy order `σ`, a leaf of `σ` placed no later than another leaf of `σ` has at most as
+-- many discrepancies.
+private theorem discrepancies_le_of_idxOf_le
     (hd : σ.Pairwise fun b b' => discrepancies b ≤ discrepancies b') {b b' : Fin d → Bool}
-    (hb : b ∈ σ) (hb' : b' ∈ σ) (h : σ.idxOf b < σ.idxOf b') :
+    (hb : b ∈ σ) (hb' : b' ∈ σ) (h : σ.idxOf b ≤ σ.idxOf b') :
     discrepancies b ≤ discrepancies b' := by
-  have hi := List.idxOf_lt_length_of_mem hb
-  have hj := List.idxOf_lt_length_of_mem hb'
-  have := List.pairwise_iff_getElem.1 hd _ _ hi hj h
-  rwa [List.getElem_idxOf hi, List.getElem_idxOf hj] at this
+  rcases h.lt_or_eq with h | h
+  · have := List.pairwise_iff_getElem.1 hd _ _ (List.idxOf_lt_length_of_mem hb)
+      (List.idxOf_lt_length_of_mem hb') h
+    rwa [List.getElem_idxOf, List.getElem_idxOf] at this
+  · rw [(List.idxOf_inj hb).1 h]
 
 -- In a discrepancy order the leaves with `k` discrepancies have the places
 -- `N, …, N + C(d, k) - 1`, where `N` counts the leaves with fewer discrepancies.
@@ -364,44 +349,21 @@ private theorem image_idxOf (hσ : IsSchedule σ)
       Ico (∑ j ∈ range k, d.choose j) (∑ j ∈ range k, d.choose j + d.choose k) := by
   have hinj : Function.Injective fun b => σ.idxOf b := fun b b' h =>
     (List.idxOf_inj (hσ.2 b)).1 h
-  have hlen := length_of_isSchedule hσ
   refine eq_of_subset_of_card_le (fun i hi => ?_) ?_
   · obtain ⟨b, hb, rfl⟩ := mem_image.1 hi
     simp only [mem_filter, mem_univ, true_and] at hb
-    have hbσ := hσ.2 b
-    have hlt := List.idxOf_lt_length_of_mem hbσ
-    rw [mem_Ico]
+    have hlt := List.idxOf_lt_length_of_mem (hσ.2 b)
+    rw [mem_Ico, ← sum_range_succ, ← card_discrepancies_lt, ← card_discrepancies_lt]
     constructor
     · -- the leaves with fewer discrepancies come before `b`
-      rw [← card_discrepancies_lt]
-      calc #{b' : Fin d → Bool | discrepancies b' < k}
-          ≤ #{b' : Fin d → Bool | σ.idxOf b' < σ.idxOf b} := by
-            refine card_le_card fun b' hb' => ?_
-            simp only [mem_filter, mem_univ, true_and] at hb' ⊢
-            by_contra hle
-            push Not at hle
-            rcases hle.lt_or_eq with hlt' | heq
-            · have := discrepancies_le_of_idxOf_lt hd hbσ (hσ.2 b') hlt'
-              omega
-            · have := (List.idxOf_inj (hσ.2 b)).1 heq
-              subst this
-              omega
-        _ = σ.idxOf b := by rw [card_idxOf_lt hσ, min_eq_right hlt.le]
+      rw [← min_eq_left hlt.le, ← card_idxOf_lt hσ]
+      refine card_le_card (monotone_filter_right _ fun b' _ hb' => lt_of_not_ge fun h => ?_)
+      have := discrepancies_le_of_idxOf_le hd (hσ.2 b) (hσ.2 b') h
+      omega
     · -- `b` comes before the leaves with more discrepancies
-      have h1 : σ.idxOf b + 1 ≤ ∑ j ∈ range (k + 1), d.choose j := by
-        rw [← card_discrepancies_lt]
-        calc σ.idxOf b + 1 = #{b' : Fin d → Bool | σ.idxOf b' < σ.idxOf b + 1} := by
-              rw [card_idxOf_lt hσ, min_eq_right (by omega)]
-          _ ≤ #{b' : Fin d → Bool | discrepancies b' < k + 1} := by
-              refine card_le_card fun b' hb' => ?_
-              simp only [mem_filter, mem_univ, true_and] at hb' ⊢
-              rcases (Nat.lt_succ_iff.1 hb').lt_or_eq with hlt' | heq
-              · have := discrepancies_le_of_idxOf_lt hd (hσ.2 b') hbσ hlt'
-                omega
-              · have := (List.idxOf_inj (hσ.2 b')).1 heq
-                subst this
-                omega
-      rw [sum_range_succ] at h1
+      rw [← Nat.succ_le_iff, ← min_eq_left (Nat.succ_le_iff.2 hlt), ← card_idxOf_lt hσ]
+      refine card_le_card (monotone_filter_right _ fun b' _ hb' => ?_)
+      have := discrepancies_le_of_idxOf_le hd (hσ.2 b') (hσ.2 b) (Nat.lt_succ_iff.1 hb')
       omega
   · rw [card_image_of_injective _ hinj, card_discrepancies_eq, Nat.card_Ico]
     omega
@@ -458,23 +420,21 @@ theorem expectedLeaves_of_pairwise (p : ℝ) {d : ℕ} {σ : List (Fin d → Boo
 private theorem discrepancies_le {d : ℕ} (b : Fin d → Bool) : discrepancies b ≤ d :=
   (card_filter_le _ _).trans (by simp)
 
+/-- For real `0 ≤ a ≤ c` and natural numbers `j ≤ k ≤ d`, the product `a ^ k * c ^ (d - k)` is at
+most `a ^ j * c ^ (d - j)`. -/
+private theorem pow_mul_pow_sub_le {a c : ℝ} (ha : 0 ≤ a) (hac : a ≤ c) {j k d : ℕ} (hjk : j ≤ k)
+    (hkd : k ≤ d) : a ^ k * c ^ (d - k) ≤ a ^ j * c ^ (d - j) := by
+  have hc := ha.trans hac
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hjk
+  rw [show d - j = m + (d - (j + m)) by omega, pow_add, pow_add, mul_assoc]
+  gcongr
+
 -- For `0 ≤ p ≤ 1/2`, a leaf with more discrepancies is at most as likely.
 private theorem goalProb_le {p : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) {d : ℕ}
     {b b' : Fin d → Bool} (h : discrepancies b ≤ discrepancies b') :
     goalProb p b' ≤ goalProb p b := by
   rw [goalProb_eq, goalProb_eq]
-  have hc' := discrepancies_le b'
-  obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le h
-  have hq : p ≤ 1 - p := by linarith
-  have hq0 : 0 ≤ 1 - p := by linarith
-  rw [hm, show d - discrepancies b = d - (discrepancies b + m) + m by omega, pow_add, pow_add]
-  have h1 : p ^ m ≤ (1 - p) ^ m := pow_le_pow_left₀ hp0 hq m
-  have h2 : 0 ≤ p ^ discrepancies b := pow_nonneg hp0 _
-  have h3 : 0 ≤ (1 - p) ^ (d - (discrepancies b + m)) := pow_nonneg hq0 _
-  calc p ^ discrepancies b * p ^ m * (1 - p) ^ (d - (discrepancies b + m))
-      ≤ p ^ discrepancies b * (1 - p) ^ m * (1 - p) ^ (d - (discrepancies b + m)) := by
-        gcongr
-    _ = p ^ discrepancies b * ((1 - p) ^ (d - (discrepancies b + m)) * (1 - p) ^ m) := by ring
+  exact pow_mul_pow_sub_le hp0 (by linarith) h (discrepancies_le b')
 
 /-- **For $0 \le p \le 1/2$, an order by discrepancies has the least mean cost among all orders of
 the leaves, at most $(1 + 2\sqrt{p(1 - p)})^d$.** For $d \in \mathbb{N}$ and $0 \le p \le 1/2$,
@@ -510,25 +470,12 @@ theorem expectedLeaves_le_of_pairwise {p : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ 1 / 
   have hpow : ∀ k j, j ≤ k → k ≤ d →
       p ^ k * (1 - p) ^ (d - k) ≤ a ^ (k + j) * c ^ ((d - k) + (d - j)) := by
     intro k j hjk hkd
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hjk
-    have e1 : p ^ (j + m) = a ^ (j + m + j) * a ^ m := by
-      rw [← ha2, ← pow_mul, ← pow_add]
-      congr 1
-      ring
-    have e2 : (1 - p) ^ (d - (j + m)) = c ^ (2 * (d - (j + m))) := by
-      rw [← hc2, ← pow_mul]
-    have e3 : c ^ ((d - (j + m)) + (d - j)) = c ^ (2 * (d - (j + m))) * c ^ m := by
-      rw [← pow_add]
-      congr 1
-      omega
-    rw [e1, e2, e3]
-    have h1 : a ^ m ≤ c ^ m := pow_le_pow_left₀ ha0 hac m
-    have h2 : 0 ≤ a ^ (j + m + j) * c ^ (2 * (d - (j + m))) := by positivity
-    calc a ^ (j + m + j) * a ^ m * c ^ (2 * (d - (j + m)))
-        = a ^ (j + m + j) * c ^ (2 * (d - (j + m))) * a ^ m := by ring
-      _ ≤ a ^ (j + m + j) * c ^ (2 * (d - (j + m))) * c ^ m :=
-          mul_le_mul_of_nonneg_left h1 h2
-      _ = a ^ (j + m + j) * (c ^ (2 * (d - (j + m))) * c ^ m) := by ring
+    calc p ^ k * (1 - p) ^ (d - k) = a ^ k * c ^ (d - k) * (a ^ k * c ^ (d - k)) := by
+          rw [← hc2, ← ha2]
+          ring
+      _ ≤ a ^ k * c ^ (d - k) * (a ^ j * c ^ (d - j)) :=
+          mul_le_mul_of_nonneg_left (pow_mul_pow_sub_le ha0 hac hjk hkd) (by positivity)
+      _ = a ^ (k + j) * c ^ ((d - k) + (d - j)) := by ring
   rw [expectedLeaves_of_pairwise p hσ hd]
   calc ∑ k ∈ range (d + 1), (d.choose k : ℝ) * p ^ k * (1 - p) ^ (d - k) *
         ((∑ j ∈ range k, (d.choose j : ℝ)) + ((d.choose k : ℝ) + 1) / 2)
