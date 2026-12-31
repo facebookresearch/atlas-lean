@@ -22,6 +22,15 @@ Any two leaves of a short quartet are joined by a path of at most $2 \operatorna
 
 None.
 
+## Related results
+
+- [Every internal edge of a binary tree has a short quartet around it](every-internal-edge-has-a-short-quartet.md), with the bound for the distance of two leaves of a short quartet
+- [The depth of a binary tree is at most logarithmic in the number of its leaves](the-depth-of-a-binary-tree-is-at-most-logarithmic.md), with the depth of balanced trees
+
+## Expansion
+
+The facts at the end of the statement have pages of their own, listed under Related results. It remains to compare the definitions of the depth and of short quartets with the source.
+
 ## Related topics
 
 - [Is Short Quartet](../../splits-and-quartets/guide-tree-merger-for-disjoint-tree-merging/strict-consensus-merger-of-subset-trees/is-short-quartet.md): the version for trees with edge lengths, with nearest leaves
