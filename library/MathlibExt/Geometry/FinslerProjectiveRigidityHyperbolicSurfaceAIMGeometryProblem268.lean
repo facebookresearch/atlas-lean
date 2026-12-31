@@ -2201,7 +2201,8 @@ private theorem hess_convex {f : E → ℝ} {v : E} (hf : ContDiffAt ℝ 2 f v) 
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp)
   obtain ⟨ε, hε, hd⟩ := Metric.eventually_nhds_iff_ball.mp h1
   exact MathlibExt.Analysis.Convex.SecondOrderCondition.hessian_nonneg_of_convexOn
-    Metric.isOpen_ball (hc.subset (subset_univ _) (convex_ball v ε))
+    ⟨v, mem_interior_iff_mem_nhds.mpr (Metric.ball_mem_nhds v hε)⟩
+    (hc.subset (subset_univ _) (convex_ball v ε))
     (fun z hz => (hd z hz).hasFDerivAt) (Metric.mem_ball_self hε) h2.hasFDerivAt w
 
 end
