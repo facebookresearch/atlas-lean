@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import MathlibExt.Combinatorics.HamiltonicityGameCriticalBias
+import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Nat.Choose.Cast
@@ -50,26 +51,15 @@ eventually lies between `(1/2 + ε) n log n` and `n (n - 1) / 2`. -/
       Filter.Tendsto (fun n => hamiltonianProportion n (M n)) Filter.atTop (nhds 1)
 
 open Finset Filter SimpleGraph
+open scoped BigOperators
 open MathlibExt.Combinatorics.HamiltonicityGameCriticalBiasOWR1782Problem013Wanted
 
 section Layers
 
 variable {α : Type*} {B : Finset α} {m : ℕ}
 
-private noncomputable def avg (B : Finset α) (m : ℕ) (f : Finset α → ℝ) : ℝ :=
-  (∑ M ∈ B.powersetCard m, f M) / B.card.choose m
-
-private lemma avg_le {f g : Finset α → ℝ} (h : ∀ M, f M ≤ g M) :
-    avg B m f ≤ avg B m g :=
-  div_le_div_of_nonneg_right (sum_le_sum fun M _ => h M) (by positivity)
-
-private lemma avg_const (hm : m ≤ B.card) (c : ℝ) : avg B m (fun _ => c) = c := by
-  have h : (B.card.choose m : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hm).ne'
-  rw [avg, sum_const, nsmul_eq_mul, card_powersetCard, mul_div_cancel_left₀ _ h]
-
-private lemma avg_sum {ι : Type*} (I : Finset ι) (f : ι → Finset α → ℝ) :
-    avg B m (fun M => ∑ i ∈ I, f i M) = ∑ i ∈ I, avg B m (f i) := by
-  simp only [avg, sum_comm (s := B.powersetCard m) (t := I), div_eq_mul_inv, sum_mul]
+private noncomputable abbrev avg (B : Finset α) (m : ℕ) (f : Finset α → ℝ) : ℝ :=
+  𝔼 M ∈ B.powersetCard m, f M
 
 variable [DecidableEq α]
 
@@ -102,9 +92,14 @@ private lemma sum_insertions (B : Finset α) (m : ℕ) (f : Finset α → ℝ) :
       rw [mul_sum]
       exact sum_congr rfl fun N hN => by rw [sum_const, nsmul_eq_mul, (mem_powersetCard.mp hN).2]
 
--- Dividing by the whole board instead of the remaining board only weakens a nonnegative drift.
+/-- Let `m < B.card` and let `f` be monotone. Suppose that whenever `0 < g M` there are a real `d`
+and a set `F ⊆ B \ M` such that adding any element of `F` to `M` raises `f` by at least `d`, and
+`B.card * g M ≤ F.card * d`. Then the mean of `g` over the `m`-subsets of `B` is at most the mean
+of `f` over the `(m + 1)`-subsets minus its mean over the `m`-subsets. Dividing by the whole board
+instead of the remaining board only weakens a nonnegative drift. -/
 private lemma avg_drift (hm : m < B.card) (f g : Finset α → ℝ) (hf : Monotone f)
-    (hg : ∀ M, B.card * g M ≤ ∑ e ∈ B \ M, (f (insert e M) - f M)) :
+    (hg : ∀ M, 0 < g M → ∃ d : ℝ, ∃ F ⊆ B \ M,
+      (∀ e ∈ F, d ≤ f (insert e M) - f M) ∧ B.card * g M ≤ F.card * d) :
     avg B m g ≤ avg B (m + 1) f - avg B m f := by
   have h : (↑(B.card - m) : ℝ) * (∑ M ∈ B.powersetCard m, (g M + f M)) ≤
       ∑ M ∈ B.powersetCard m, ∑ e ∈ B \ M, f (insert e M) := by
@@ -113,11 +108,17 @@ private lemma avg_drift (hm : m < B.card) (f g : Finset α → ℝ) (hf : Monoto
     intro M hM
     have hd : (B \ M).card = B.card - m := by
       rw [card_sdiff_of_subset (mem_powersetCard.mp hM).1, (mem_powersetCard.mp hM).2]
+    have nn (e : α) : 0 ≤ f (insert e M) - f M := sub_nonneg.mpr (hf (subset_insert e M))
     have h' : (↑(B.card - m) : ℝ) * g M ≤ ∑ e ∈ B \ M, (f (insert e M) - f M) := by
-      rcases le_total 0 (g M) with hpos | hneg
-      · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.sub_le B.card m) hpos).trans (hg M)
+      rcases le_or_gt (g M) 0 with hneg | hpos
       · exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) hneg).trans
-          (sum_nonneg fun e _ => sub_nonneg.mpr (hf (subset_insert e M)))
+          (sum_nonneg fun e _ => nn e)
+      · obtain ⟨d, F, hF, hgain, hb⟩ := hg M hpos
+        refine (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.sub_le B.card m) hpos.le).trans
+          (hb.trans ?_)
+        rw [← nsmul_eq_mul]
+        exact (card_nsmul_le_sum F _ d hgain).trans
+          (sum_le_sum_of_subset_of_nonneg hF fun e _ _ => nn e)
     rw [sum_sub_distrib, sum_const, nsmul_eq_mul, hd] at h'
     rw [mul_add]
     exact le_sub_iff_add_le.mp h'
@@ -127,7 +128,8 @@ private lemma avg_drift (hm : m < B.card) (f g : Finset α → ℝ) (hf : Monoto
   have h2 : (0 : ℝ) < ↑(B.card - m) := by exact_mod_cast Nat.sub_pos_of_lt hm
   have hc : (B.card.choose (m + 1) : ℝ) * ↑(m + 1) = B.card.choose m * ↑(B.card - m) := by
     exact_mod_cast Nat.choose_succ_right_eq B.card m
-  rw [le_sub_iff_add_le, avg, avg, avg, ← add_div, div_le_div_iff₀ h0 h1]
+  simp only [avg, expect_eq_sum_div_card, card_powersetCard]
+  rw [le_sub_iff_add_le, ← add_div, div_le_div_iff₀ h0 h1]
   apply (mul_le_mul_iff_right₀ h2).mp
   convert mul_le_mul_of_nonneg_left h h1.le using 1
   · ring
@@ -140,10 +142,8 @@ private lemma avg_mono (f : Finset α → ℝ) (hf : Monotone f) {j : ℕ} (h : 
   induction m, h using Nat.le_induction with
   | base => exact le_rfl
   | succ m _ ih =>
-    have hd := avg_drift hm f (fun _ => 0) hf fun M => by
-      rw [mul_zero]
-      exact sum_nonneg fun e _ => sub_nonneg.mpr (hf (subset_insert e M))
-    rw [avg_const (Nat.le_of_succ_le hm)] at hd
+    have hd := avg_drift hm f (fun _ => 0) hf fun _ h => (lt_irrefl _ h).elim
+    rw [avg, expect_const_zero] at hd
     exact (ih (Nat.le_of_succ_le hm)).trans (sub_nonneg.mp hd)
 
 end Layers
@@ -174,36 +174,20 @@ private lemma won_mono (n : ℕ) : Monotone (won (n := n)) := by
 private lemma proportion_eq_avg (n m : ℕ) :
     hamiltonianProportion n m = avg (completeBoard n) m won := by
   classical
-  let A := univ.filter fun G : SimpleGraph (Fin n) => G.edgeFinset.card = m
   let B := (completeBoard n).powersetCard m
   let graph (M : Edges n) := fromEdgeSet (M : Set (Sym2 (Fin n)))
-  have bridge (G : SimpleGraph (Fin n)) (M : Edges n) (hM : M ∈ B) (heq : G = graph M) :
-      G.edgeFinset = M := by
+  have edge (M) (hM : M ∈ B) {_ : Fintype (graph M).edgeSet} : (graph M).edgeFinset = M := by
     ext e
-    rw [mem_edgeFinset, heq]
-    dsimp only [graph]
-    rw [edgeSet_fromEdgeSet, Set.mem_sdiff]
+    rw [mem_edgeFinset, edgeSet_fromEdgeSet, Set.mem_sdiff]
     exact and_iff_left_of_imp fun he => by
       have h := (mem_powersetCard.mp hM).1 (show e ∈ M from he)
       rwa [completeBoard, mem_edgeFinset, edgeSet_top] at h
-  have inv (G : SimpleGraph (Fin n)) : graph G.edgeFinset = G := by
-    simp [graph]
-  have toB (G) (hG : G ∈ A) : G.edgeFinset ∈ B :=
-    mem_powersetCard.mpr ⟨edgeFinset_mono le_top, (mem_filter.mp hG).2⟩
-  have edge (M) (hM : M ∈ B) := bridge (graph M) M hM rfl
-  have toA (M) (hM : M ∈ B) : graph M ∈ A :=
-    mem_filter.mpr ⟨mem_univ _, (congrArg Finset.card (edge M hM)).trans (mem_powersetCard.mp hM).2⟩
-  have hcard : A.card = B.card := card_bij' (fun G _ => G.edgeFinset) (fun M _ => graph M)
-    toB toA (fun G _ => inv G) edge
-  have hsum : ∑ G ∈ A, (if G.IsHamiltonian then (1 : ℝ) else 0) = ∑ M ∈ B, won M := by
-    refine sum_bij' (fun G _ => G.edgeFinset) (fun M _ => graph M) toB toA
-      (fun G _ => inv G) edge ?_
-    intro G _
-    simp [won, HamiltonianTarget]
-  rw [sum_boole] at hsum
-  unfold A B at hcard hsum
-  rw [filter_filter] at hsum
-  rw [hamiltonianProportion, avg, hcard, hsum, card_powersetCard]
+  rw [hamiltonianProportion, ← filter_filter, ← sum_boole, ← expect_eq_sum_div_card]
+  refine expect_bij' (fun G _ => G.edgeFinset) (fun M _ => graph M)
+    (fun G hG => mem_powersetCard.mpr ⟨edgeFinset_mono le_top, (mem_filter.mp hG).2⟩)
+    (fun M hM => mem_filter.mpr ⟨mem_univ _,
+      (congrArg Finset.card (edge M hM)).trans (mem_powersetCard.mp hM).2⟩)
+    (fun G _ => by simp [graph]) (fun M hM => edge M hM) fun G _ => by simp [won, HamiltonianTarget]
 
 section Expansion
 
@@ -283,36 +267,34 @@ private lemma growth_rate (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
       mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
     _ = _ := by ring
 
+/-- Let `0 < n`, `0 < a`, `7 * a ≤ 1` and `S.card ≤ 2 * a * n`. If `2 * (1 - 7 * a) * S.card / n`
+times the weight of `S` at `M` is positive, then there are a real `d` and a set `F` of missing
+edges such that adding any edge of `F` lowers the weight by at least `d`, and `F.card * d` is at
+least that product times the number of edges of the complete graph. -/
 private lemma weight_drift (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
-    (S : Finset (Fin n)) (hs : (S.card : ℝ) ≤ 2 * a * n) (M : Edges n) :
-    (completeBoard n).card * (2 * (1 - 7 * a) * S.card / n * weight a S M) ≤
-      ∑ e ∈ completeBoard n \ M, (-weight a S (insert e M) - -weight a S M) := by
+    (S : Finset (Fin n)) (hs : (S.card : ℝ) ≤ 2 * a * n) (M : Edges n)
+    (hpos : 0 < 2 * (1 - 7 * a) * S.card / n * weight a S M) :
+    ∃ d : ℝ, ∃ F ⊆ completeBoard n \ M, (∀ e ∈ F, d ≤ -weight a S (insert e M) - -weight a S M) ∧
+      (completeBoard n).card * (2 * (1 - 7 * a) * S.card / n * weight a S M) ≤ F.card * d := by
   have ha1 : a ≤ 1 := by linarith
-  have nn (e : Sym2 (Fin n)) : 0 ≤ -weight a S (insert e M) - -weight a S M :=
-    sub_nonneg.mpr (neg_le_neg (weight_anti ha ha1 S (subset_insert e M)))
-  by_cases hd : (boundary S M).card < 2 * S.card
-  · let F := (completeBoard n \ M).filter fun e =>
-      (boundary S M).card < (boundary S (insert e M)).card
-    have shrink (e) (he : e ∈ F) : weight a S (insert e M) ≤ a * weight a S M := by
+  have hd : (boundary S M).card < 2 * S.card := by
+    by_contra hd
+    rw [weight, ite_eq_right hd, mul_zero] at hpos
+    exact lt_irrefl _ hpos
+  refine ⟨(1 - a) * weight a S M, _, filter_subset (fun e =>
+    (boundary S M).card < (boundary S (insert e M)).card) _, fun e he => ?_, ?_⟩
+  · have shrink : weight a S (insert e M) ≤ a * weight a S M := by
       rw [weight, weight, ite_eq_left hd]
       split
       · rw [← mul_div_assoc, ← pow_succ']
         exact div_le_div_of_nonneg_right (pow_le_pow_of_le_one ha.le ha1 (mem_filter.mp he).2)
           (by positivity)
       · positivity
-    have hc : (↑(S.card * (n - 3 * S.card)) : ℝ) ≤ F.card := by
-      exact_mod_cast growth_count S M hd
-    rw [← mul_assoc]
-    calc
-      _ ≤ F.card * (1 - a) * weight a S M := by
-        apply mul_le_mul_of_nonneg_right _ (weight_nonneg ha S M)
-        exact (growth_rate hn ha ha' hs).trans (mul_le_mul_of_nonneg_right hc (by linarith))
-      _ = ∑ _e ∈ F, (1 - a) * weight a S M := by rw [sum_const, nsmul_eq_mul, mul_assoc]
-      _ ≤ ∑ e ∈ F, (-weight a S (insert e M) - -weight a S M) := by
-        exact sum_le_sum fun e he => by linarith [shrink e he]
-      _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun e _ _ => nn e
-  · have hzero : weight a S M = 0 := by rw [weight, ite_eq_right hd]
-    exact (show _ ≤ (0 : ℝ) by rw [hzero, mul_zero, mul_zero]).trans (sum_nonneg fun e _ => nn e)
+    linarith
+  · rw [← mul_assoc, ← mul_assoc]
+    apply mul_le_mul_of_nonneg_right _ (weight_nonneg ha S M)
+    exact (growth_rate hn ha ha' hs).trans (mul_le_mul_of_nonneg_right
+      (by exact_mod_cast growth_count S M hd) (by linarith))
 
 private lemma avg_weight (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
     (S : Finset (Fin n)) (hs : (S.card : ℝ) ≤ 2 * a * n) (hm : m ≤ (completeBoard n).card) :
@@ -321,24 +303,19 @@ private lemma avg_weight (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
   let c := 2 * (1 - 7 * a) * S.card / n
   induction m with
   | zero =>
-    simp only [avg, powersetCard_zero, sum_singleton, Nat.choose_zero_right, Nat.cast_one,
-      div_one, Nat.cast_zero, mul_zero, zero_div, Real.exp_zero, div_pow, one_pow]
-    have hzero : boundary S ∅ = ∅ := by
-      classical
-      apply eq_empty_iff_forall_notMem.mpr
-      intro y hy
-      obtain ⟨_, x, _, hxy⟩ := mem_filter.mp hy
-      exact notMem_empty _ hxy.1
+    simp only [avg, powersetCard_zero, expect_singleton, Nat.cast_zero, mul_zero, zero_div,
+      Real.exp_zero, div_pow, one_pow]
+    have hzero : boundary S ∅ = ∅ := by simp [outside]
     rw [weight, hzero, card_empty, pow_zero]
     split <;> first | exact le_rfl | positivity
   | succ m ih =>
     have hd := avg_drift hm (fun M => -weight a S M) (fun M => c * weight a S M)
       (fun _ _ h => neg_le_neg (weight_anti ha (by linarith) S h)) (weight_drift hn ha ha' S hs)
     have hnon : 0 ≤ avg (completeBoard n) m (weight a S) :=
-      div_nonneg (sum_nonneg fun M _ => weight_nonneg ha S M) (by positivity)
+      expect_nonneg fun M _ => weight_nonneg ha S M
     have hstep : avg (completeBoard n) (m + 1) (weight a S) ≤
         (-c + 1) * avg (completeBoard n) m (weight a S) := by
-      simp only [avg, ← mul_sum, mul_div_assoc, sum_neg_distrib, neg_div] at hd ⊢
+      simp only [avg, ← mul_expect, expect_neg_distrib] at hd ⊢
       linarith
     refine hstep.trans ((mul_le_mul (Real.add_one_le_exp (-c)) (ih (by omega)) hnon
       (Real.exp_pos _).le).trans_eq ?_)
@@ -373,15 +350,6 @@ private lemma expands_of_mass_lt_one (ha : 0 < a) (ha' : 7 * a ≤ 1) (M : Edges
       ∑ T ∈ powersetCard (t + 1) univ, weight a T M)
       (fun _ _ => sum_nonneg fun T _ => weight_nonneg ha T M) (mem_range.mpr (by omega))
 
-private lemma geom_le_twice {q : ℝ} (hq : 0 ≤ q) (hq' : q ≤ 1 / 2) (k : ℕ) :
-    ∑ t ∈ range k, q ^ (t + 1) ≤ 2 * q := by
-  induction k with
-  | zero => simp [hq]
-  | succ k ih =>
-    rw [sum_range_succ']
-    simp only [pow_succ _ (_ + 1), ← sum_mul, zero_add, pow_one]
-    nlinarith [mul_le_mul_of_nonneg_right ih hq]
-
 private lemma avg_mass (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
     (hk : (k : ℝ) ≤ 2 * a * n) (hm : m ≤ (completeBoard n).card) {q : ℝ}
     (hq : n * (Real.exp (-(2 * (1 - 7 * a)) * m / n) / a ^ 2) ≤ q) (hq' : q ≤ 1 / 2) :
@@ -389,11 +357,17 @@ private lemma avg_mass (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
   let x := Real.exp (-(2 * (1 - 7 * a)) * m / n) / a ^ 2
   have hx : 0 ≤ x := by unfold x; positivity
   unfold mass
-  rw [avg_sum (range k) (fun t M => ∑ S ∈ powersetCard (t + 1) univ, weight a S M)]
-  refine le_trans ?_ (geom_le_twice (le_trans (by positivity) hq) hq' k)
+  have hq0 : 0 ≤ q := le_trans (by positivity) hq
+  have geom : ∑ t ∈ range k, q ^ (t + 1) ≤ 2 * q := by
+    have h := geom_sum_Ico_le_of_lt_one (m := 0) (n := k) hq0 (by linarith)
+    rw [← range_eq_Ico, pow_zero, le_div_iff₀ (by linarith)] at h
+    simp only [pow_succ, ← sum_mul]
+    nlinarith [sum_nonneg fun t (_ : t ∈ range k) => pow_nonneg hq0 t]
+  rw [avg, expect_sum_comm]
+  refine le_trans ?_ geom
   apply sum_le_sum
   intro t ht
-  rw [avg_sum _ (weight a)]
+  rw [expect_sum_comm]
   calc
     _ ≤ ∑ _S ∈ powersetCard (t + 1) (univ : Finset (Fin n)), x ^ (t + 1) := by
       apply sum_le_sum
@@ -427,17 +401,12 @@ private lemma rank_drift (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
   let g (M : Edges n) := a ^ 2 * (1 - won M - mass a k M)
   have mean : avg (completeBoard n) m g =
       a ^ 2 * (1 - avg (completeBoard n) m won - avg (completeBoard n) m (mass a k)) := by
-    have ho := avg_const hm.le 1
-    simp only [avg, g, ← mul_sum, sum_sub_distrib, sub_div, mul_div_assoc] at ho ⊢
-    rw [ho]
+    simp only [avg, g, ← mul_expect, expect_sub_distrib,
+      expect_const (powersetCard_nonempty.mpr hm.le)]
   rw [← mean]
   apply avg_drift hm f g hf
-  intro M
-  have nn (e : Sym2 (Fin n)) : 0 ≤ f (insert e M) - f M :=
-    sub_nonneg.mpr (hf (subset_insert e M))
-  by_cases h : 1 ≤ won M + mass a k M
-  · have hg : g M ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg a) (by linarith)
-    exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) hg).trans (sum_nonneg fun e _ => nn e)
+  intro M hpos
+  have h : 0 < 1 - won M - mass a k M := pos_of_mul_pos_right hpos (sq_nonneg a)
   have hm0 := mass_nonneg ha k M
   have hw : ¬ HamiltonianTarget n M := by
     intro hw
@@ -448,20 +417,13 @@ private lemma rank_drift (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
   let F := (completeBoard n \ M).filter fun e => r M < r (insert e M)
   have hcount : (k : ℝ) * k ≤ 2 * F.card := by
     exact_mod_cast grow M k hk0 hw (expands_of_mass_lt_one ha ha' M (by linarith : mass a k M < 1))
-  calc
-    _ ≤ ((n : ℝ) ^ 2 / 2) * a ^ 2 := by
-      have hg : g M ≤ a ^ 2 := mul_le_of_le_one_right (sq_nonneg a) (by linarith)
-      exact (mul_le_mul_of_nonneg_left hg (by positivity)).trans
-        (mul_le_mul_of_nonneg_right (board_le n) (sq_nonneg a))
-    _ ≤ F.card := by nlinarith [mul_self_le_mul_self (by positivity) hk]
-    _ = ∑ _e ∈ F, (1 : ℝ) := by simp
-    _ ≤ ∑ e ∈ F, (f (insert e M) - f M) := by
-      apply sum_le_sum
-      intro e he
-      rw [le_sub_iff_add_le, add_comm]
-      unfold f
-      exact_mod_cast (show r M + 1 ≤ r (insert e M) from (mem_filter.mp he).2)
-    _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun e _ _ => nn e
+  refine ⟨1, F, filter_subset _ _, fun e he => ?_, ?_⟩
+  · rw [le_sub_iff_add_le, add_comm]
+    unfold f
+    exact_mod_cast (show r M + 1 ≤ r (insert e M) from (mem_filter.mp he).2)
+  · have hg : g M ≤ a ^ 2 := mul_le_of_le_one_right (sq_nonneg a) (by linarith)
+    have hb := mul_le_mul (board_le n) hg hpos.le (by positivity)
+    nlinarith [mul_self_le_mul_self (by positivity) hk]
 
 -- Telescope over all layers from `j` to `m`. If a fixed fraction of graphs still fail at `m`,
 -- monotonicity gives at least that fraction throughout this interval.
@@ -482,10 +444,9 @@ private lemma last_layers (hn : 0 < n) (ha : 0 < a) (ha' : 7 * a ≤ 1)
     linarith [avg_mono won (won_mono n) him.le hm, hsmall i hi]
   rw [sum_const, nsmul_eq_mul, Nat.card_Ico, Nat.cast_sub hj, sum_Ico_sub
     (fun i => avg (completeBoard n) i f) hj] at bound
-  have top := avg_le (B := completeBoard n) (m := m) (fun M => (hf M).2)
-  have bot := avg_le (B := completeBoard n) (m := j) (fun M => (hf M).1)
-  rw [avg_const hm] at top
-  rw [avg_const (hj.trans hm)] at bot
+  have top : avg (completeBoard n) m f ≤ 2 * n + 1 :=
+    expect_le (powersetCard_nonempty.mpr hm) fun M _ => (hf M).2
+  have bot : 0 ≤ avg (completeBoard n) j f := expect_nonneg fun M _ => (hf M).1
   linarith
 
 -- A small fixed discount preserves enough of the exponent to beat the `n^s` choices of a set.
@@ -546,8 +507,7 @@ private lemma finite_bound {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) (ha : 0 <
         _ = ε / 4 * Real.log n * n * (a ^ 2 * (η / 2)) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_right gap (by positivity)
   · apply sub_nonneg.mpr
-    refine (avg_le (g := fun _ => 1) ?_).trans_eq (avg_const hmax 1)
-    intro M
+    refine expect_le (powersetCard_nonempty.mpr hmax) fun M _ => ?_
     unfold won
     split <;> norm_num
 
