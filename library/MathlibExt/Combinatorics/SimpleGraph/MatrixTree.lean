@@ -215,13 +215,6 @@ private theorem IsRootedMap.induction {V : Type*} {root : V} {g : V → V}
       rw [hy] at hlt
       exact hstep y hyr (ih (hrank (g y)) hlt (g y) rfl)
 
-/-- N4: a rank function yields reachability to the root. -/
-private theorem forall_iterate_of_isRootedMap {V : Type*} [Finite V]
-    (rt : V) (g : V → V) (h : IsRootedMap rt g) :
-    ∀ x : V, ∃ k : ℕ, (g^[k]) x = rt := by
-  refine h.induction ⟨0, by simp⟩ fun y _ ⟨k, hk⟩ => ?_
-  exact ⟨k + 1, by rw [Function.iterate_succ_apply]; exact hk⟩
-
 /-- N6: non-rooted parent maps give determinant zero. -/
 private theorem det_parentMatrix_eq_zero_of_not_reach {V : Type*} [Fintype V] [DecidableEq V]
     (root : V) (f : { v : V // v ≠ root } → V)
@@ -283,44 +276,29 @@ private theorem isTree_fromRel_of_isRootedMap {V : Type*} [Finite V]
   obtain ⟨hroot, d, hd⟩ := h
   exact MetaMathlibExt.TreewidthDuality.ParentTree.isTree ⟨V, root, g, d, hroot, hd⟩
 
-private theorem fromRel_injective_on_rooted {V : Type*} [Finite V]
+/-- If `g` fixes `root` and `g x = y` with `x ≠ y`, then `x` is not the root. -/
+private theorem ne_root_of_parent_edge {V : Type*} {g : V → V} {root x y : V}
+    (hroot : g root = root) (hne : x ≠ y) (h : g x = y) : x ≠ root := by
+  rintro rfl
+  exact hne (hroot.symm.trans h)
+
+private theorem fromRel_injective_on_rooted {V : Type*}
     (root : V) (g₁ g₂ : V → V) (h₁ : g₁ root = root) (h₂ : IsRootedMap root g₂)
     (heq : SimpleGraph.fromRel (fun u w => g₁ u = w) =
       SimpleGraph.fromRel (fun u w => g₂ u = w)) : g₁ = g₂ := by
-  have := Fintype.ofFinite V
-  classical
   funext x
   refine h₂.induction (P := fun y => g₁ y = g₂ y) (by rw [h₁, h₂.1])
     (fun y hyr hih => ?_) x
-  obtain ⟨_, hrank, hrank_lt⟩ := h₂
-  have hne : g₂ y ≠ y := by
-    intro hcon
-    have hlt := hrank_lt y hyr
-    rw [hcon] at hlt
-    exact lt_irrefl _ hlt
-  have hadj2 : (SimpleGraph.fromRel (fun u w => g₂ u = w)).Adj y (g₂ y) := by
-    rw [SimpleGraph.fromRel_adj]
-    exact ⟨Ne.symm hne, Or.inl rfl⟩
-  have hadj1 : (SimpleGraph.fromRel (fun u w => g₁ u = w)).Adj y (g₂ y) := by
+  obtain ⟨rank, hdrop⟩ := h₂.2
+  have hlt := hdrop y hyr
+  have hadj : (SimpleGraph.fromRel (fun u w => g₁ u = w)).Adj y (g₂ y) := by
     rw [heq]
-    exact hadj2
-  rw [SimpleGraph.fromRel_adj] at hadj1
-  obtain ⟨_, hor⟩ := hadj1
-  cases hor with
-  | inl h => exact h
-  | inr h =>
-    set z := g₂ y with hz
-    have hzroot : z ≠ root := by
-      intro hcon
-      apply hyr
-      rw [← h, hcon, h₁]
-    have hlt : hrank z < hrank y := hrank_lt y hyr
-    have hgz : g₂ z = y := by
-      rw [← hih]
-      exact h
-    have hlt2 : hrank (g₂ z) < hrank z := hrank_lt z hzroot
-    rw [hgz] at hlt2
-    omega
+    exact ⟨fun h => hlt.ne' (congrArg rank h), Or.inl rfl⟩
+  obtain ⟨hne, h | h⟩ := hadj
+  · exact h
+  · have hlt' := hdrop _ (ne_root_of_parent_edge h₁ hne.symm h)
+    rw [← hih, h] at hlt'
+    exact (lt_asymm hlt hlt').elim
 
 /-- If `g` fixes `root` and every vertex `x ≠ root` is adjacent in `H` to `g x`, then the simple
 graph with edges `{x, g x}` for `x ≠ root` is a subgraph of `H`. -/
@@ -328,27 +306,9 @@ private theorem fromRel_le_of_adj {V : Type*} (root : V) (g : V → V) (hgroot :
     (H : SimpleGraph V) (hadj : ∀ x : V, x ≠ root → H.Adj x (g x)) :
     SimpleGraph.fromRel (fun u w => g u = w) ≤ H := by
   rw [SimpleGraph.le_iff_adj]
-  intro v w hadjvw
-  rw [SimpleGraph.fromRel_adj] at hadjvw
-  obtain ⟨hne, hor⟩ := hadjvw
-  cases hor with
-  | inl h =>
-    have hvne : v ≠ root := by
-      intro hcon
-      subst hcon
-      rw [hgroot] at h
-      exact hne h
-    rw [← h]
-    exact hadj v hvne
-  | inr h =>
-    have hwne : w ≠ root := by
-      intro hcon
-      subst hcon
-      rw [hgroot] at h
-      exact hne h.symm
-    have h2 : H.Adj w (g w) := hadj w hwne
-    rw [h] at h2
-    exact SimpleGraph.Adj.symm h2
+  rintro v w ⟨hne, h | h⟩
+  · exact h ▸ hadj v (ne_root_of_parent_edge hgroot hne h)
+  · exact h ▸ (hadj w (ne_root_of_parent_edge hgroot hne.symm h)).symm
 
 private theorem exists_rootedMap_of_isTree {V : Type*} [Finite V]
     (root : V) (H : SimpleGraph V) (hH : H.IsTree) :
