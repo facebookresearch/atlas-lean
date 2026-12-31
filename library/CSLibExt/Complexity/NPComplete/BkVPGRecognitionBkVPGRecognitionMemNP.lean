@@ -11,15 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.BkVPGRecognitionDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Logics.Propositional.CookReckhowProperties
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Prod
 
@@ -546,589 +541,94 @@ private theorem certificate_complete {k : ℕ} {i : BkVPGInstance}
       obtain ⟨z, _, _, rfl⟩ := reduced_source hp
       exact ⟨(projection_le X z.1).trans hX, (projection_le Y z.2).trans hY⟩
 
-/-! ### Polynomial-time checks on framed bit strings -/
+/-! ### A polynomial-time check on decoded certificates -/
 
-open Function MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
-open Cslib.Complexity (isPolyTime_id)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan Computability
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
+open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
--- A raw verifier operates on the original bits, which can contain noncanonical naturals.
-private def Realizes {α σ : Type} [BitstringEncoding α] [BitstringEncoding σ]
-    (spec : α → σ → Prop) : Prop :=
-  ∃ run : Bits → σ, IsPolyTime run ∧
-    ∀ {s a}, bitDecode s = some a → spec a (run s)
+-- The decoded form of `WellFormed z.1 ∧ validCertificate k z.1 z.2`, by `check_iff` below.
+private def check (k : ℕ) (z : BkVPGInstance × Certificate) : Bool :=
+  let es := z.1.2
+  let listed (u : ℕ) := z.2.any fun r => decide (r.1 = u)
+  decide (es.dedup = es) &&
+  (es.all fun e => decide (e.1 < z.1.1 ∧ e.2 < z.1.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es)) &&
+  (z.2.all fun r => decide (r.1 < z.1.1) && !r.2.isEmpty && decide (r.2.dedup = r.2) &&
+    ((r.2.zip r.2.tail).all fun e =>
+      @decide (GridAdj e.1 e.2) (by unfold GridAdj; infer_instance)) &&
+    decide (bends r.2 ≤ k)) &&
+  (es.all fun e => listed e.1 && listed e.2) &&
+  z.2.all fun r => z.2.all fun s => decide (r.1 = s.1) ||
+    decide (((r.1, s.1) ∈ es ∨ (s.1, r.1) ∈ es) ↔ (r.2.any fun p => decide (p ∈ s.2)) = true)
 
-private abbrev Reads {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (f : α → β) :=
-  Realizes (fun a t => bitDecode t = some (f a))
+private theorem chain_iff {α : Type} {R : α → α → Prop} (l : List α) :
+    l.IsChain R ↔ ∀ e ∈ l.zip l.tail, R e.1 e.2 := by
+  induction l with
+  | nil => simp
+  | cons a l ih => cases l <;> simp_all
 
-private abbrev Checks {α : Type} [BitstringEncoding α] (P : α → Prop) :=
-  Realizes (fun a (b : Bool) => b = true ↔ P a)
+private theorem check_iff (k : ℕ) (i : BkVPGInstance) (w : Certificate) :
+    check k (i, w) = true ↔ WellFormed i ∧ validCertificate k i w := by
+  simp only [check, WellFormed, validCertificate, IsGridPath, touch, chain_iff, Bool.and_eq_true,
+    Bool.or_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq, List.dedup_eq_self,
+    Bool.not_eq_true', List.isEmpty_eq_false_iff, and_assoc, or_iff_not_imp_left, ne_eq]
 
-section
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
+attribute [local fun_prop] PolyRaw.le PolyRaw.tail PolyRaw.zip
 
-private theorem decode_packed_iff {s t : Bits} {a : α} {b : β} :
-    bitDecode (delimit s ++ t) = some (a, b) ↔ bitDecode s = some a ∧ bitDecode t = some b := by
-  constructor
-  · intro h
-    simpa using decode_pair_fields h
-  · rintro ⟨hs, ht⟩
-    unfold bitDecode BitstringEncoding.instProd
-    simp only [undelimit_delimit, hs, ht]
-
-private theorem list_frame {s : Bits} {as : List α}
-    (h : bitDecode s = some as) :
-    (as = [] → s = []) ∧
-    (∀ a bs, as = a :: bs → s ≠ [] ∧ bitDecode s = some (a, bs)) := by
-  have hf := h
-  change (undelimitBlocks s).bind (List.mapM bitDecode) = some as at hf
-  obtain ⟨bs, hb, hd⟩ := Option.bind_eq_some_iff.mp hf
-  have hs := blocks_decode_sound hb
-  cases List.mapM_eq_some_iff_forall₂.mp hd with
-  | nil => simp [hs]
-  | @cons b a bs as hba hbts =>
-    refine ⟨by simp, ?_⟩
-    intro x xs h
-    cases h
-    rw [hs]
-    simp only [List.map_cons, List.flatten_cons]
-    refine ⟨by cases b <;> simp [delimit], decode_packed_iff.mpr ⟨hba, ?_⟩⟩
-    change (undelimitBlocks ((bs.map delimit).flatten)).bind (List.mapM bitDecode) = some as
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    exact List.mapM_eq_some_iff_forall₂.mpr hbts
-
-private theorem read_id : Reads (id : α → α) :=
-  ⟨id, isPolyTime_id, fun h => h⟩
-
-private theorem read_const (b : β) : Reads (fun _ : α => b) :=
-  ⟨fun _ => bitEncode b, polyConst _, fun _ => bitDecode_bitEncode b⟩
-
-private theorem pullback {σ : Type} [BitstringEncoding σ] {f : α → β}
-    {spec : β → σ → Prop} (hf : Reads f) (hr : Realizes spec) :
-    Realizes (fun a t => spec (f a) t) := by
-  obtain ⟨read, hread, decode⟩ := hf
-  obtain ⟨run, hrun, correct⟩ := hr
-  exact ⟨run ∘ read, hread.comp hrun, fun h => correct (decode h)⟩
-
-private theorem Reads.fst {f : α → β × γ} (hf : Reads f) : Reads (Prod.fst ∘ f) :=
-  pullback (spec := fun p t => bitDecode t = some p.1) hf
-    ⟨firstFrame, polyFirstFrame, fun h => (decode_pair_fields h).1⟩
-
-private theorem Reads.snd {f : α → β × γ} (hf : Reads f) : Reads (Prod.snd ∘ f) :=
-  pullback (spec := fun p t => bitDecode t = some p.2) hf
-    ⟨afterFrame, polyAfterFrame, fun h => (decode_pair_fields h).2⟩
-
-private theorem check_pullback {P : β → Prop} {f : α → β}
-    (hf : Reads f) (hp : Checks P) : Checks (fun a => P (f a)) :=
-  pullback hf hp
-
-private theorem check_congr {P Q : α → Prop} (e : ∀ a, P a ↔ Q a) (h : Checks P) :
-    Checks Q := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨g, hg, fun ha => (he ha).trans (e _)⟩
-
-private theorem check_and {P Q : α → Prop} (hp : Checks P) (hq : Checks Q) :
-    Checks (fun a => P a ∧ Q a) := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.and hp hq, fun h => by simp [ep h, eq h]⟩
-
-private theorem check_or {P Q : α → Prop} (hp : Checks P) (hq : Checks Q) :
-    Checks (fun a => P a ∨ Q a) := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.or hp hq, fun h => by simp [ep h, eq h]⟩
-
-private theorem check_not {P : α → Prop} (hp : Checks P) : Checks (fun a => ¬ P a) := by
-  obtain ⟨p, hp, ep⟩ := hp
-  exact ⟨_, polyNotB hp, fun h => by simp [Bool.eq_false_iff, ep h]⟩
-
-private theorem check_iff {P Q : α → Prop} (hp : Checks P) (hq : Checks Q) :
-    Checks (fun a => P a ↔ Q a) :=
-  check_congr (fun _ => by tauto)
-    (check_and (check_or (check_not hp) hq) (check_or (check_not hq) hp))
-
-private theorem check_forall {f : α → List β} {P : α → β → Prop} (hf : Reads f)
-    (hp : Checks (fun p : α × β => P p.1 p.2)) : Checks (fun a => ∀ b ∈ f a, P a b) := by
-  classical
-  obtain ⟨g, hg, he⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hp
-  let test := fun s t => q (delimit s ++ t)
-  have htest : IsPolyTime (fun s => test (firstFrame s) (afterFrame s)) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hq
-  refine ⟨_, polyAllF htest isPolyTime_id hg, ?_⟩
-  intro s a hs
-  have hr := allF_decode (P := test) (c := s) (he hs)
-    (Q := fun b => decide (P a b)) fun t b ht => by
-      apply Bool.eq_iff_iff.mpr
-      simpa only [decide_eq_true_eq] using eq (decode_packed_iff.mpr ⟨hs, ht⟩)
-  simpa [List.all_eq_true] using congrArg (· = true) hr |>.to_iff
-
-private theorem check_exists {f : α → List β} {P : α → β → Prop} (hf : Reads f)
-    (hp : Checks (fun p : α × β => P p.1 p.2)) : Checks (fun a => ∃ b ∈ f a, P a b) :=
-  check_congr (P := fun a => ¬ ∀ b ∈ f a, ¬ P a b) (fun _ => by simp)
-    (check_not (check_forall (P := fun a b => ¬ P a b) hf (check_not hp)))
-
-private theorem check_empty {f : α → List β} (hf : Reads f) : Checks (fun a => f a = []) := by
-  obtain ⟨g, hg, he⟩ := hf
-  refine ⟨_, hg.comp polyIsEmpty, ?_⟩
-  intro s a h
-  have hlist := list_frame (he h)
-  cases e : f a with
-  | nil => simp [Function.comp_apply, hlist.1 e, e]
-  | cons b bs => simp [Function.comp_apply, (hlist.2 b bs e).1, e]
-
--- A conditional test on the first cell and remaining cells of a nonempty framed list.
-private theorem check_cons {f : α → List β} {P : α → β → List β → Prop}
-    (hf : Reads f) (hp : Checks (fun p : α × (β × List β) => P p.1 p.2.1 p.2.2)) :
-    Checks (fun a => match f a with | [] => True | b :: bs => P a b bs) := by
-  obtain ⟨g, hg, he⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hp
-  let test := fun s => (g s).isEmpty || q (delimit s ++ g s)
-  refine ⟨test, IsPolyTime.combine Bool.or (hg.comp polyIsEmpty)
-    ((polyPack isPolyTime_id hg).comp hq), ?_⟩
-  intro s a h
-  have hlist := list_frame (he h)
-  cases e : f a with
-  | nil => simp [test, hlist.1 e, e]
-  | cons b bs =>
-    obtain ⟨hn, hb⟩ := hlist.2 b bs e
-    simpa [test, hn, e] using eq (decode_packed_iff.mpr ⟨h, hb⟩)
-end
-
-private theorem read_add {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : Reads f) (hg : Reads g) : Reads (fun a => f a + g a) := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  refine ⟨_, polyEncodeAdd hp hq, ?_⟩
-  intro s a h
-  have h₁ : decodeNat (p s) = f a := Option.some.inj (ep h)
-  have h₂ : decodeNat (q s) = g a := Option.some.inj (eq h)
-  rw [h₁, h₂]
-  exact bitDecode_bitEncode _
-
-private theorem check_eq_nat {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : Reads f) (hg : Reads g) : Checks (fun a => f a = g a) := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  exact ⟨_, polyNatEq hp hq, fun h => by
-    simp [(Option.some.inj (ep h) : decodeNat _ = f _),
-      (Option.some.inj (eq h) : decodeNat _ = g _)]⟩
-
-private theorem check_lt_nat {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : Reads f) (hg : Reads g) : Checks (fun a => f a < g a) := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  exact ⟨_, polyNatLt hp hq, fun h => by
-    simp [(Option.some.inj (ep h) : decodeNat _ = f _),
-      (Option.some.inj (eq h) : decodeNat _ = g _)]⟩
-
-private theorem check_eq_point {α : Type} [BitstringEncoding α] {f g : α → ℕ × ℕ}
-    (hf : Reads f) (hg : Reads g) : Checks (fun a => f a = g a) :=
-  check_congr (fun _ => Prod.ext_iff.symm)
-    (check_and (check_eq_nat hf.fst hg.fst)
-      (check_eq_nat hf.snd hg.snd))
-
-private def eachSuffix {α : Type} (P : List α → Prop) : List α → Prop
-  | [] => True
-  | a :: as => P (a :: as) ∧ eachSuffix P as
-
--- The leading bit keeps the empty successful suffix distinct from a failed run.
-private def advance (q : Bits → Bool) (s : Bits) : Bits :=
-  if !s.isEmpty && (s.tail.isEmpty || q s.tail) then true :: afterFrame s.tail else []
-
-private theorem advance_poly {q : Bits → Bool} (hq : IsPolyTime q) : IsPolyTime (advance q) :=
-  polyIte (IsPolyTime.combine Bool.and (polyNotB polyIsEmpty)
-    (IsPolyTime.combine Bool.or (polyTail.comp polyIsEmpty) (polyTail.comp hq)))
-    (polyAppend (polyConst [true]) (polyTail.comp polyAfterFrame)) (polyConst [])
-
-private theorem advance_length (q : Bits → Bool) (s : Bits) :
-    (bitEncode (advance q s)).length ≤ (bitEncode s).length := by
-  cases s with
-  | nil => rfl
-  | cons b s =>
-    have h := length_afterFrame_le s
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    unfold advance
-    split <;> simp
-    omega
-
-private theorem advance_spec {α : Type} [BitstringEncoding α] {P : List α → Prop}
-    {q : Bits → Bool} (hq : ∀ {s a}, bitDecode s = some a → (q s = true ↔ P a))
-    (fuel : ℕ) {s : Bits} {as : List α} (hs : bitDecode s = some as)
-    (hlen : as.length ≤ fuel) :
-    (!((advance q)^[fuel] (true :: s)).isEmpty) = true ↔ eachSuffix P as := by
-  induction fuel generalizing as s with
-  | zero =>
-    have he : as = [] := List.eq_nil_of_length_eq_zero (by omega)
-    simp [he, eachSuffix]
-  | succ n ih =>
-    rw [Function.iterate_succ_apply]
-    cases as with
-    | nil =>
-      have he := (list_frame hs).1 rfl
-      subst s
-      simpa [advance, afterFrame_nil] using ih hs (Nat.zero_le n)
-    | cons a as =>
-      obtain ⟨hn, ha⟩ := (list_frame hs).2 a as rfl
-      have ht := (decode_pair_fields ha).2
-      have hb : as.length ≤ n := by simpa using hlen
-      have hzero : ∀ m, (advance q)^[m] [] = [] := by
-        intro m
-        induction m with
-        | zero => rfl
-        | succ j hj => simp [Function.iterate_succ_apply, advance, hj]
-      cases h : q s
-      · have hnP : ¬ P (a :: as) := fun e => (by simpa [h] using (hq hs).mpr e : False)
-        simp [advance, hn, h, hzero, eachSuffix, hnP]
-      · simpa [advance, hn, h, eachSuffix, (hq hs).mp h] using ih ht hb
-
-private theorem check_suffixes {α : Type} [BitstringEncoding α] {P : List α → Prop}
-    (hp : Checks P) : Checks (eachSuffix P) := by
-  obtain ⟨q, hq, eq⟩ := hp
-  have hiter := (advance_poly hq).iterate 0 (fun s => by simpa using advance_length q s)
-  refine ⟨_, ((polyAppend (polyConst [true]) isPolyTime_id).comp hiter).comp
-    (polyNotB polyIsEmpty), ?_⟩
-  intro s a hs
-  exact advance_spec eq _ hs ((decoded_list_length_le hs).trans (by
-    rw [length_bitEncode_bits]
-    change s.length ≤ 3 * (s.length + 1) + 1
-    omega))
-
-private theorem read_prod {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β} {g : α → γ} (hf : Reads f) (hg : Reads g) :
-    Reads (fun a => (f a, g a)) := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  exact ⟨_, polyPack hp hq, fun h => decode_packed_iff.mpr ⟨ep h, eq h⟩⟩
-
-private theorem read_tail {α : Type} [BitstringEncoding α] :
-    Reads (List.tail : List α → List α) := by
-  refine ⟨afterFrame, polyAfterFrame, ?_⟩
-  intro s a hs
-  cases a with
-  | nil =>
-    have he := (list_frame hs).1 rfl
-    simpa [he, afterFrame_nil] using hs
-  | cons b bs => exact (decode_pair_fields ((list_frame hs).2 b bs rfl).2).2
-
-private theorem check_mem_point {α : Type} [BitstringEncoding α] {f : α → ℕ × ℕ}
-    {g : α → List (ℕ × ℕ)} (hf : Reads f) (hg : Reads g) : Checks (fun a => f a ∈ g a) := by
-  apply check_congr (P := fun a => ∃ b ∈ g a, f a = b)
-  · intro a
-    simp
-  · apply check_exists hg
-    exact check_eq_point (by
-      obtain ⟨p, hp, he⟩ := hf
-      exact ⟨_, polyFirstFrame.comp hp, fun h => he (decode_pair_fields h).1⟩)
-      read_id.snd
-
-private theorem check_gridAdj : Checks (fun p : (ℕ × ℕ) × (ℕ × ℕ) => GridAdj p.1 p.2) := by
-  have x₁ : Reads (fun p : (ℕ × ℕ) × (ℕ × ℕ) => p.1.1) := read_id.fst.fst
-  have x₂ : Reads (fun p : (ℕ × ℕ) × (ℕ × ℕ) => p.2.1) := read_id.snd.fst
-  have y₁ : Reads (fun p : (ℕ × ℕ) × (ℕ × ℕ) => p.1.2) := read_id.fst.snd
-  have y₂ : Reads (fun p : (ℕ × ℕ) × (ℕ × ℕ) => p.2.2) := read_id.snd.snd
-  exact check_or
-    (check_and (check_eq_nat x₁ x₂) (check_or
-      (check_eq_nat (read_add y₁ (read_const 1)) y₂)
-      (check_eq_nat (read_add y₂ (read_const 1)) y₁)))
-    (check_and (check_eq_nat y₁ y₂) (check_or
-      (check_eq_nat (read_add x₁ (read_const 1)) x₂)
-      (check_eq_nat (read_add x₂ (read_const 1)) x₁)))
-
-private def firstPair {α : Type} (R : α → α → Prop) : List α → Prop
-  | a :: b :: _ => R a b
-  | _ => True
-
-private theorem check_chain {α : Type} [BitstringEncoding α] {R : α → α → Prop}
-    (hR : Checks (fun p : α × α => R p.1 p.2)) : Checks (List.IsChain R) := by
-  apply check_congr (P := eachSuffix (firstPair R))
-  · intro as
-    induction as with
-    | nil => simp [eachSuffix]
-    | cons a as ih =>
-      cases as with
-      | nil => simp [eachSuffix, firstPair]
-      | cons b bs => simp [eachSuffix, firstPair, ← ih, List.isChain_cons_cons]
-  · apply check_suffixes
-    apply check_congr (P := fun as : List α =>
-      match as with
-      | [] => True
-      | a :: bs => match bs with | [] => True | b :: _ => R a b)
-    · intro as
-      rcases as with _ | ⟨a, _ | ⟨b, bs⟩⟩ <;> rfl
-    · apply check_cons (f := id) read_id
-      apply check_cons (f := fun p : List α × (α × List α) => p.2.2)
-        read_id.snd.snd
-      exact check_pullback
-        (read_prod read_id.fst.snd.fst read_id.snd.fst) hR
-
-private theorem check_nodup_point : Checks (List.Nodup : List (ℕ × ℕ) → Prop) := by
-  let firstFresh (as : List (ℕ × ℕ)) : Prop := match as with
-    | [] => True
-    | a :: bs => a ∉ bs
-  apply check_congr (P := eachSuffix firstFresh)
-  · intro as
-    induction as with
-    | nil => simp [eachSuffix]
-    | cons a as ih => simp only [eachSuffix, firstFresh, List.nodup_cons, ih]
-  · apply check_suffixes
-    refine check_congr ?_ (check_cons (f := (id : List (ℕ × ℕ) → _))
-      (P := fun _ a bs => a ∉ bs) read_id ?_)
-    · intro ps
-      cases ps <;> rfl
-    · exact check_not (check_mem_point read_id.snd.fst read_id.snd.snd)
-
-private def startsWithTurn : List (ℕ × ℕ) → Prop
-  | a :: b :: c :: _ => turn a b c
-  | _ => False
-
-private theorem check_noTurn : Checks (fun as => ¬ startsWithTurn as) := by
-  let third (a b : ℕ × ℕ) (cs : List (ℕ × ℕ)) := match cs with
-    | [] => True
-    | c :: _ => ¬ turn a b c
-  let second (a : ℕ × ℕ) (bs : List (ℕ × ℕ)) := match bs with
-    | [] => True
-    | b :: cs => third a b cs
-  apply check_congr (P := fun as => match as with | [] => True | a :: bs => second a bs)
-  · intro as
-    rcases as with _ | ⟨a, _ | ⟨b, _ | ⟨c, cs⟩⟩⟩ <;> simp [startsWithTurn, second, third]
-  · let cell := (ℕ × ℕ) × List (ℕ × ℕ)
-    let ctx := List (ℕ × ℕ) × cell
-    refine check_congr ?_ (check_cons (f := (id : List (ℕ × ℕ) → _))
-      (P := fun _ a bs => second a bs) read_id ?_)
-    · intro ps
-      cases ps <;> rfl
-    refine check_congr ?_ (check_cons (f := fun p : ctx => p.2.2)
-      (P := fun p b cs => third p.2.1 b cs) read_id.snd.snd ?_)
-    · rintro ⟨_, a, bs⟩
-      cases bs <;> rfl
-    refine check_congr ?_ (check_cons (f := fun p : ctx × cell => p.2.2)
-      (P := fun p c _ => ¬ turn p.1.2.1 p.2.1 c) read_id.snd.snd ?_)
-    · rintro ⟨_, b, cs⟩
-      cases cs <;> rfl
-    apply check_not
-    apply check_or <;> apply check_and
-    · exact check_eq_nat
-        read_id.fst.fst.snd.fst.snd
-        read_id.fst.snd.fst.snd
-    · exact check_not (check_eq_nat read_id.fst.snd.fst.snd
-        read_id.snd.fst.snd)
-    · exact check_not (check_eq_nat
-        read_id.fst.fst.snd.fst.snd
-        read_id.fst.snd.fst.snd)
-    · exact check_eq_nat read_id.fst.snd.fst.snd
-        read_id.snd.fst.snd
-
-private theorem bends_zero_iff (ps : List (ℕ × ℕ)) :
-    eachSuffix (fun l => ¬ startsWithTurn l) ps ↔ bends ps ≤ 0 := by
-  induction ps with
-  | nil => simp [bends, eachSuffix]
-  | cons a ps ih =>
-    rcases ps with _ | ⟨b, _ | ⟨c, ps⟩⟩
-    · simp [bends, startsWithTurn, eachSuffix]
-    · simp [bends, startsWithTurn, eachSuffix]
-    · change (¬ turn a b c ∧ _) ↔ _
-      rw [ih, bends_cons_cons_cons]
-      by_cases h : turn a b c <;> simp [h]
-
--- At every bend, the remaining suffix must fit within the smaller bend budget.
-private theorem bends_succ_iff (k : ℕ) (ps : List (ℕ × ℕ)) :
-    eachSuffix (fun l => ¬ startsWithTurn l ∨ bends l.tail ≤ k) ps ↔ bends ps ≤ k + 1 := by
-  induction ps with
-  | nil => simp [bends, eachSuffix]
-  | cons a ps ih =>
-    rcases ps with _ | ⟨b, _ | ⟨c, ps⟩⟩
-    · simp [bends, startsWithTurn, eachSuffix]
-    · simp [bends, startsWithTurn, eachSuffix]
-    · change ((¬ turn a b c ∨ bends (b :: c :: ps) ≤ k) ∧ _) ↔ _
-      rw [ih, bends_cons_cons_cons]
-      by_cases h : turn a b c <;> simp [h]
-      omega
-
-private theorem check_bends (k : ℕ) : Checks (fun ps => bends ps ≤ k) := by
-  induction k with
-  | zero => exact check_congr bends_zero_iff (check_suffixes check_noTurn)
-  | succ k ih =>
-    exact check_congr (bends_succ_iff k)
-      (check_suffixes (check_or check_noTurn (check_pullback read_tail ih)))
-
-private theorem check_path (k : ℕ) : Checks (fun ps => IsGridPath ps ∧ bends ps ≤ k) :=
-  check_and (check_and (check_not (check_empty read_id))
-    (check_and check_nodup_point (check_chain check_gridAdj))) (check_bends k)
-
-private theorem check_edge : Checks (fun p : BkVPGInstance × (ℕ × ℕ) =>
-    p.2.1 < p.1.1 ∧ p.2.2 < p.1.1 ∧ p.2.1 ≠ p.2.2 ∧ (p.2.2, p.2.1) ∉ p.1.2) := by
-  let input := BkVPGInstance × (ℕ × ℕ)
-  have coords := (read_id (α := input)).snd
-  have n := (read_id (α := input)).fst.fst
-  have es := (read_id (α := input)).fst.snd
-  exact check_and (check_lt_nat coords.fst n) (check_and (check_lt_nat coords.snd n)
-    (check_and (check_not (check_eq_nat coords.fst coords.snd))
-      (check_not (check_mem_point (read_prod coords.snd coords.fst) es))))
-
-private theorem check_touch : Checks (fun p : List (ℕ × ℕ) × List (ℕ × ℕ) => touch p.1 p.2) := by
-  apply check_exists (f := Prod.fst) read_id.fst
-  exact check_mem_point read_id.snd read_id.fst.snd
-
-private theorem check_certificate (k : ℕ) :
-    Checks (fun p : BkVPGInstance × Certificate => validCertificate k p.1 p.2) := by
-  apply check_and
-  · apply check_forall (f := Prod.snd) read_id.snd
-    exact check_and (check_lt_nat read_id.snd.fst
-      read_id.fst.fst.fst)
-      (check_pullback read_id.snd.snd (check_path k))
-  · apply check_and
-    · apply check_forall (f := fun p : BkVPGInstance × Certificate => p.1.2)
-        read_id.fst.snd
-      apply check_and <;>
-        apply check_exists (f := fun p : (BkVPGInstance × Certificate) × (ℕ × ℕ) => p.1.2)
-          read_id.fst.snd
-      · exact check_eq_nat read_id.snd.fst
-          read_id.fst.snd.fst
-      · exact check_eq_nat read_id.snd.fst
-          read_id.fst.snd.snd
-    · apply check_forall (f := Prod.snd) read_id.snd
-      apply check_forall (f := fun p : (BkVPGInstance × Certificate) × _ => p.1.2)
-        read_id.fst.snd
-      have guard {a b : ℕ} {H : Prop} : a = b ∨ H ↔ (a ≠ b → H) := by tauto
-      apply check_congr (fun _ => guard)
-      apply check_or
-      · exact check_eq_nat read_id.fst.snd.fst read_id.snd.fst
-      · apply check_iff
-        · have edges : Reads (fun p : ((BkVPGInstance × Certificate) × (ℕ × List (ℕ × ℕ))) ×
-              (ℕ × List (ℕ × ℕ)) => p.1.1.1.2) := read_id.fst.fst.fst.snd
-          apply check_or
-          · exact check_mem_point
-              (read_prod read_id.fst.snd.fst read_id.snd.fst)
-              edges
-          · exact check_mem_point
-              (read_prod read_id.snd.fst read_id.fst.snd.fst)
-              edges
-        · exact check_pullback (P := fun p : List (ℕ × ℕ) × List (ℕ × ℕ) => touch p.1 p.2)
-            (read_prod read_id.fst.snd.snd read_id.snd.snd)
-            check_touch
-
-private theorem verifier (k : ℕ) : ∃ R : Bits × Bits → Bool, IsPolyTime R ∧
-    ∀ x w, R (x, w) = true ↔ ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧
-      WellFormed i ∧ validCertificate k i c := by
-  let checkType := BkVPGInstance × Certificate
-  have hn : PolyDecodable ℕ := polyDecodable_nat
-  have hpt : PolyDecodable (ℕ × ℕ) := polyDecodable_prod hn hn
-  have htype : PolyDecodable checkType :=
-    polyDecodable_prod (polyDecodable_prod hn (polyDecodable_list hpt))
-      (polyDecodable_list (polyDecodable_prod hn (polyDecodable_list hpt)))
-  have wellFormed : Checks WellFormed := check_and
-    (check_pullback read_id.snd check_nodup_point)
-    (check_forall (f := Prod.snd) read_id.snd check_edge)
-  obtain ⟨q, hq, he⟩ := check_and
-    (check_pullback (read_id (α := checkType)).fst wellFormed) (check_certificate k)
-  let F := fun s => (bitDecode (α := checkType) s).isSome && q s
-  have hF : IsPolyTime F := IsPolyTime.combine Bool.and (htype id isPolyTime_id) hq
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hg := (polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp hF
-  refine ⟨fun p => F (delimit p.1 ++ p.2), polyFromRaw hg ?_, ?_⟩
-  · rintro ⟨x, w⟩
-    change F (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-      unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = _
-    simp [unframeBits_encode]
-  · intro x w
-    change ((bitDecode (α := checkType) (delimit x ++ w)).isSome && q (delimit x ++ w)) =
-      true ↔ _
-    constructor
-    · intro accepted
-      obtain ⟨hd, hq⟩ := Bool.and_eq_true_iff.mp accepted
-      obtain ⟨⟨i, c⟩, h⟩ := Option.isSome_iff_exists.mp hd
-      obtain ⟨hx, hw⟩ := decode_packed_iff.mp h
-      exact ⟨i, c, hx, hw, (he h).mp hq⟩
-    · rintro ⟨i, c, hx, hw, hi, hc⟩
-      have h := decode_packed_iff.mpr ⟨hx, hw⟩
-      exact Bool.and_eq_true_iff.mpr ⟨by rw [h]; rfl, (he h).mpr ⟨hi, hc⟩⟩
+private theorem polyRaw_check (k : ℕ) : PolyRaw (check k) := by
+  unfold check GridAdj bends
+  simp only [ne_eq, Bool.decide_and, Bool.decide_or, Bool.decide_iff_dist, Bool.decide_eq_true,
+    Bool.beq_eq_decide_eq, decide_not, List.countP_eq_length_filter]
+  fun_prop
 
 /-! ### Bounding the encoded certificate -/
 
-private theorem encode_list_bound {α : Type} [BitstringEncoding α] (as : List α) (b : ℕ)
-    (hb : ∀ a ∈ as, (bitEncode a).length ≤ b) :
-    (bitEncode as).length ≤ as.length * (2 * b + 1) := by
-  induction as with
-  | nil => exact Nat.zero_le _
-  | cons a as ih =>
-    change (delimit (bitEncode a) ++ bitEncode as).length ≤ _
-    rw [List.length_append, length_delimit,
-      List.length_cons, Nat.succ_mul as.length (2 * b + 1)]
-    have h₁ := hb a (by simp)
-    have h₂ := ih fun a ha => hb a (by simp [ha])
-    omega
-
-private theorem input_bounds {x : Bits} {i : BkVPGInstance} (h : bitDecode x = some i) :
-    i.2.length ≤ x.length ∧ i.1.size ≤ x.length + 1 := by
-  obtain ⟨p, r, rfl, hp, hr⟩ := decoded_pair_parts h
-  have h₁ := decoded_list_length_le hr
-  have hp' : decodeNat p = i.1 := Option.some.inj hp
-  have h₂ := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-  rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hp',
-    BinaryNatEncoding.length_encodeNat] at h₂
-  simp only [List.length_append, length_delimit]
-  omega
-
-private theorem certificate_length {k : ℕ} {x : Bits} {i : BkVPGInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hG : IsBkVPG k (Graph i)) :
-    let b := (2 * (k + 2) + 1) * x.length
-    ∃ w, validCertificate k i w ∧
-      (bitEncode w).length ≤ 2 * x.length *
-        (4 * (x.length + 1) + 2 * ((b + 1) ^ 2 * (6 * b + 3)) + 3) := by
-  dsimp
-  let b := (2 * (k + 2) + 1) * x.length
-  obtain ⟨hm, hn⟩ := input_bounds hx
+-- A well-formed `B_k`-VPG instance has a certificate that passes `check` and has at most this
+-- encoded length, a polynomial in the length `n` of the canonical instance encoding for fixed `k`.
+private theorem exists_check {k : ℕ} {i : BkVPGInstance} (hw : WellFormed i)
+    (hG : IsBkVPG k (Graph i)) :
+    let n := (bitEncode i).length
+    let b := (2 * (k + 2) + 1) * n
+    ∃ w, check k (i, w) = true ∧
+      (bitEncode w).length ≤ 2 * n * (4 * n + 2 * ((b + 1) ^ 2 * (6 * b + 3)) + 3) := by
+  intro n b
+  have hi := PolyRaw.length_encode_prod i
+  rw [BinaryNatEncoding.length_bitEncode] at hi
+  have hm := PolyRaw.length_le_encode_list i.2
   obtain ⟨w, hv, hl, hrows⟩ := certificate_complete hw hG
-  have hb : (2 * (k + 2) + 1) * i.2.length ≤ b := Nat.mul_le_mul_left _ hm
-  have hrow (r : ℕ × List (ℕ × ℕ)) (hr : r ∈ w) :
-      (bitEncode r).length ≤ 2 * (x.length + 1) + (b + 1) ^ 2 * (6 * b + 3) + 1 := by
-    obtain ⟨hidx, hlen, hpts⟩ := hrows r hr
-    have hi := (Nat.size_le_size hidx.le).trans hn
-    have hpts' (p : ℕ × ℕ) (hp : p ∈ r.2) : (bitEncode p).length ≤ 3 * b + 1 := by
-      obtain ⟨h₁, h₂⟩ := hpts p hp
-      have hx : p.1.size ≤ b := (Nat.size_le.mpr Nat.lt_two_pow_self).trans (h₁.trans hb)
-      have hy : p.2.size ≤ b := (Nat.size_le.mpr Nat.lt_two_pow_self).trans (h₂.trans hb)
-      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-      omega
-    have hlen' : r.2.length ≤ (b + 1) ^ 2 :=
-      hlen.trans (Nat.pow_le_pow_left (Nat.succ_le_succ hb) 2)
-    have hpath := (encode_list_bound r.2 (3 * b + 1) hpts').trans
-      (Nat.mul_le_mul_right _ hlen')
-    have he : 2 * (3 * b + 1) + 1 = 6 * b + 3 := by omega
-    rw [he] at hpath
-    change (delimit (bitEncode r.1) ++ bitEncode r.2).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    omega
-  have hsize := (encode_list_bound w _ hrow).trans (Nat.mul_le_mul_right _
-    (hl.le.trans (Nat.mul_le_mul_left 2 hm)))
-  refine ⟨w, hv, ?_⟩
-  change (bitEncode w).length ≤ 2 * x.length *
-    (4 * (x.length + 1) + 2 * ((b + 1) ^ 2 * (6 * b + 3)) + 3)
-  exact hsize.trans (Nat.mul_le_mul_left _ (by omega))
+  have hb : (2 * (k + 2) + 1) * i.2.length ≤ b := Nat.mul_le_mul_left _ (by omega)
+  refine ⟨w, (check_iff k i w).2 ⟨hw, hv⟩,
+    (PolyRaw.length_encode_list_le w (2 * n + (b + 1) ^ 2 * (6 * b + 3) + 1) fun r hr => ?_).trans
+      (Nat.mul_le_mul (by omega) (by omega))⟩
+  obtain ⟨hidx, hlen, hpts⟩ := hrows r hr
+  have hu := Nat.size_le_size hidx.le
+  have hpath := (PolyRaw.length_encode_list_le r.2 (3 * b + 1) fun p hp => by
+    obtain ⟨h₁, h₂⟩ := hpts p hp
+    have hx : p.1.size ≤ p.1 := Nat.size_le.2 Nat.lt_two_pow_self
+    have hy : p.2.size ≤ p.2 := Nat.size_le.2 Nat.lt_two_pow_self
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+    omega).trans (Nat.mul_le_mul_right _
+      (hlen.trans (Nat.pow_le_pow_left (Nat.add_le_add_right hb 1) 2)))
+  rw [show 2 * (3 * b + 1) + 1 = 6 * b + 3 by omega] at hpath
+  rw [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+  omega
 
 /-- **RECOGNITION OF B_k-VPG graphs belongs to NP for every fixed `k`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem bkVPGRecognition_mem_NP (k : ℕ) :
     bkVPGRecognitionDec k ∈ Cslib.Complexity.NP := by
-  obtain ⟨R, hR, hspec⟩ := verifier k
+  have cp := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
   let b : Polynomial ℕ := Polynomial.C (2 * (k + 2) + 1) * Polynomial.X
-  let p : Polynomial ℕ := 2 * Polynomial.X *
-    (4 * (Polynomial.X + 1) + 2 * ((b + 1) ^ 2 * (6 * b + 3)) + 3)
-  refine ⟨p, R, hR, fun x => ⟨?_, ?_⟩⟩
-  · intro hx
-    cases hi : bitDecode (α := BkVPGInstance) x with
-    | none => simp [bkVPGRecognitionDec, hi] at hx
-    | some i =>
-      obtain ⟨hw, hG⟩ : WellFormed i ∧ IsBkVPG k (Graph i) := by
-        simpa [bkVPGRecognitionDec, hi] using hx
-      obtain ⟨w, hv, hl⟩ := certificate_length hi hw hG
-      refine ⟨bitEncode w, ?_, (hspec x _).mpr ⟨i, w, hi, bitDecode_bitEncode w, hw, hv⟩⟩
-      simpa [p, b] using hl
-  · rintro ⟨w, _, h⟩
-    obtain ⟨i, c, hi, _, hw, hc⟩ := (hspec x w).mp h
-    simp [bkVPGRecognitionDec, hi, hw, certificate_sound hc]
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ IsBkVPG k (Graph i))
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list cp))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list dp))
+    (polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_list cp)))
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_list dp)))
+    (fun x => ?_) (polyRaw_check k)
+    (fun i w h => ((check_iff k i w).1 h).imp_right certificate_sound)
+    (2 * Polynomial.X * (4 * Polynomial.X + 2 * ((b + 1) ^ 2 * (6 * b + 3)) + 3))
+    fun i hi => ?_
+  · unfold bkVPGRecognitionDec
+    cases bitDecode (α := BkVPGInstance) x <;> simp
+  · simpa [b] using exists_check hi.1 hi.2
 
 end MetaMathlibExt.Complexity.NPComplete.BkVPGRecognition
