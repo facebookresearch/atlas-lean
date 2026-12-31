@@ -24,6 +24,7 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 - [Simplifying conditions B and C](simplifying-conditions-b-and-c.md)
 - [A method of order p satisfies B(p)](order-p-implies-b-p.md)
 - [The order of an s-stage Runge–Kutta method is at most 2s](order-is-at-most-twice-the-number-of-stages.md)
+- [A positive real bound for a holomorphic germ](a-positive-real-bound-for-a-holomorphic-germ.md)
 - [The stability function of a method of order p approximates the exponential](stability-function-of-a-method-of-order-p.md)
 
 ## Algebraic stability
