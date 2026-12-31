@@ -1,5 +1,4 @@
-# Modular model of conductor level
+# Modular level divisible by all discriminant primes
 
-An integral Weierstrass curve
-is a modular model of conductor level when it is a modular model of some
-positive level `N` divisible by every prime dividing the discriminant.
+An integral Weierstrass model is modular at some positive level divisible by every prime
+dividing its discriminant. This condition alone does not determine the arithmetic conductor.
