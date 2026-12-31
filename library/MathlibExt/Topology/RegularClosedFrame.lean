@@ -22,8 +22,8 @@ This file defines regular closed sets, the three Boolean operations on them, and
 families of regular closed sets containing `∅` and `T` and closed under the three operations,
 which is what a Boolean subalgebra of `RC(T)` with these operations amounts to. It proves that
 the operations preserve regular closedness, so that all regular closed sets form a frame. That
-`RC(T)` is a Boolean algebra with exactly these operations is the separate wanted statement
-`Topology.RegularClosedWanted.exists_booleanAlgebra_regularClosed`.
+`RC(T)` is a Boolean algebra with exactly these operations is proved in
+`MathlibExt.Topology.RegularClosed`.
 -/
 
 @[expose] public section
