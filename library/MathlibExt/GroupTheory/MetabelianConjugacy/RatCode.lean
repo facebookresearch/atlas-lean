@@ -103,12 +103,8 @@ theorem qval_qadd (x y : Qc) : qval (qadd x y) = qval x + qval y := by
 
 /-- The product of rational codes has the product of their values as its value. -/
 theorem qval_qmul (x y : Qc) : qval (qmul x y) = qval x * qval y := by
-  have hx := den_pos x
-  have hy := den_pos y
   unfold qval qmul
-  rw [zval_zmul, den_mul]
-  push_cast
-  field_simp
+  rw [zval_zmul, den_mul, Int.cast_mul, div_mul_div_comm]
 
 /-- The negation of a rational code has the negated value. -/
 theorem qval_qneg (x : Qc) : qval (qneg x) = -qval x := by
@@ -124,85 +120,32 @@ theorem qval_qofZ (z : Zc) : qval (qofZ z) = zval z := by simp [qval, qofZ]
 
 /-- The absolute value code has the absolute value as its value. -/
 theorem qval_qabs (x : Qc) : qval (qabs x) = |qval x| := by
-  have hx := den_pos x
   unfold qval qabs
-  rw [abs_div, abs_of_pos hx]
+  rw [abs_div, abs_of_pos (den_pos x)]
   congr 1
-  have hz : (zval x.1 : ℚ) = (x.1.1 : ℚ) - x.1.2 := by simp [zval]
-  rw [hz]
   split_ifs with h
-  · have h1 : (zval (x.1.1 - x.1.2, 0) : ℚ) = (x.1.1 : ℚ) - x.1.2 := by
-      simp [zval, Nat.cast_sub h]
-    rw [h1, abs_of_nonneg (by have : (x.1.2 : ℚ) ≤ x.1.1 := by exact_mod_cast h
-                              linarith)]
-  · have h' : x.1.1 ≤ x.1.2 := by omega
-    have h1 : (zval (x.1.2 - x.1.1, 0) : ℚ) = (x.1.2 : ℚ) - x.1.1 := by
-      simp [zval, Nat.cast_sub h']
-    rw [h1, abs_of_nonpos (by have : (x.1.1 : ℚ) ≤ x.1.2 := by exact_mod_cast h'
-                              linarith)]
-    ring
-
-private theorem cross_iff (x y : Qc) :
-    qval x < qval y ↔ (zval x.1 : ℚ) * ((y.2 : ℚ) + 1) < (zval y.1 : ℚ) * ((x.2 : ℚ) + 1) := by
-  unfold qval
-  rw [div_lt_div_iff₀ (den_pos x) (den_pos y)]
-
-private theorem cross_le_iff (x y : Qc) :
-    qval x ≤ qval y ↔ (zval x.1 : ℚ) * ((y.2 : ℚ) + 1) ≤ (zval y.1 : ℚ) * ((x.2 : ℚ) + 1) := by
-  unfold qval
-  rw [div_le_div_iff₀ (den_pos x) (den_pos y)]
+  · rw [abs_of_nonneg (a := (zval x.1 : ℚ)) (by simp [zval, h])]
+    simp [zval, Nat.cast_sub h]
+  · have h' := le_of_not_ge h
+    rw [abs_of_nonpos (a := (zval x.1 : ℚ)) (by simp [zval, h'])]
+    simp [zval, Nat.cast_sub h']
 
 /-- Strict comparison of rational codes is strict comparison of their values. -/
 theorem qlt_iff (x y : Qc) : qlt x y ↔ qval x < qval y := by
-  rw [cross_iff]
-  unfold qlt zval
-  have e : ∀ a b c d : ℕ, ((a * (c + 1) + b * (d + 1) : ℕ) : ℚ) =
-      (a : ℚ) * ((c : ℚ) + 1) + (b : ℚ) * ((d : ℚ) + 1) := by intros; push_cast; ring
-  constructor
-  · intro h
-    have h' := (Nat.cast_lt (α := ℚ)).mpr h
-    rw [e, e] at h'
-    push_cast
-    linarith
-  · intro h
-    push_cast at h
-    have h' : ((x.1.1 * (y.2 + 1) + y.1.2 * (x.2 + 1) : ℕ) : ℚ) <
-        ((y.1.1 * (x.2 + 1) + x.1.2 * (y.2 + 1) : ℕ) : ℚ) := by
-      rw [e, e]; linarith
-    exact_mod_cast h'
+  unfold qlt qval zval
+  rw [div_lt_div_iff₀ (den_pos x) (den_pos y), ← Nat.cast_lt (α := ℚ)]
+  push_cast
+  constructor <;> intro h <;> linarith
 
 /-- Comparison of rational codes is comparison of their values. -/
 theorem qle_iff (x y : Qc) : qle x y ↔ qval x ≤ qval y := by
-  rw [cross_le_iff]
-  unfold qle zval
-  have e : ∀ a b c d : ℕ, ((a * (c + 1) + b * (d + 1) : ℕ) : ℚ) =
-      (a : ℚ) * ((c : ℚ) + 1) + (b : ℚ) * ((d : ℚ) + 1) := by intros; push_cast; ring
-  constructor
-  · intro h
-    have h' := (Nat.cast_le (α := ℚ)).mpr h
-    rw [e, e] at h'
-    push_cast
-    linarith
-  · intro h
-    push_cast at h
-    have h' : ((x.1.1 * (y.2 + 1) + y.1.2 * (x.2 + 1) : ℕ) : ℚ) ≤
-        ((y.1.1 * (x.2 + 1) + x.1.2 * (y.2 + 1) : ℕ) : ℚ) := by
-      rw [e, e]; linarith
-    exact_mod_cast h'
+  rw [← not_lt, ← qlt_iff]
+  exact not_lt.symm
 
 /-- Equality test of rational codes is equality of their values. -/
 theorem qeq_iff (x y : Qc) : qeq x y ↔ qval x = qval y := by
-  have h1 := qle_iff x y
-  have h2 := qle_iff y x
-  unfold qle at h1 h2
-  unfold qeq
-  constructor
-  · intro h
-    exact le_antisymm (h1.mp h.le) (h2.mp (by omega))
-  · intro h
-    have a := h1.mpr h.le
-    have b := h2.mpr h.ge
-    omega
+  rw [le_antisymm_iff, ← qle_iff, ← qle_iff]
+  exact le_antisymm_iff
 
 /-- Every rational number is the value of some code. -/
 theorem qval_surjective : Function.Surjective qval := by
