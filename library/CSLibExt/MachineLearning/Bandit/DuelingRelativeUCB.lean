@@ -17,26 +17,32 @@ import Mathlib.Probability.Moments.SubGaussian
 /-!
 # Relative upper confidence bounds for dueling bandits
 
-In a dueling bandit, each round compares two arms, and only the winner of the comparison is
-observed. An arm `a` is a Condorcet winner when it beats every other arm `j` with probability
-`p_j > 1/2`. The relative upper confidence bound rule keeps, for every ordered pair of arms, the
-fraction of won comparisons plus a confidence width `√(α ln t / N)`; it takes as champion an arm
-whose upper bounds against all arms are at least `1/2`, and as challenger an arm with the largest
-upper bound against the champion.
+Each round `t ≥ 1` compares a champion and a challenger among `K ≥ 1` arms. For each opponent
+`j ≠ a` of the winner `a`, the successive scores of `a` against `j` are independent random
+variables on a probability space, almost surely in `[0, 1]` with mean `p_j > 1/2`. No independence
+between opponents is required. Set `Δ_a = 0`, `Δ_j = p_j - 1/2` for `j ≠ a` and `Δ_max = max Δ_j`.
+Regret sums the average gap of the two arms in each round.
 
-Only the comparisons with the winner `a` are random here: the outcomes of the comparisons of `a`
-with an arm `j` are independent with mean `p_j`, while the outcomes between two other arms are
-arbitrary. In a round where every mean of the comparisons with `a` is at least its lower
-confidence bound, `a` is a plausible champion, an arm other than `a` is never compared with
-itself, and the pair compared has had at most `4 α ln t / m²` earlier comparisons, where `m` is
-its smaller nonzero gap `p_j - 1/2`.
+On every outcome, all counts start at zero. For distinct arms, `N` counts all their earlier
+comparisons in either order. Their win totals sum to `N`, and the winner's total against `j ≠ a`
+is the sum of its first `N` scores against `j`. For distinct arms with `N > 0`, the upper bound is
+the win total divided by `N` plus `√(α ln t / N)`; for `N = 0` the bound of `a` against `j ≠ a`
+is at least `p_j`. Self bounds are `1/2`. The champion must have all upper bounds at least `1/2`
+if any arm does, and the challenger maximizes the upper bound against the champion.
 
-* `relativeUCB_regret_le`: for every champion rule, the regret after `n` rounds is at most
+A round is bad if for some `j ≠ a` and `1 ≤ s < t` the first `s` scores against `j` average less
+than `p_j - √(α ln t / s)`. Otherwise, for `α ≥ 0`, only `a` can face itself, and distinct arms
+`i, j` compared in that round have met at most `4 α ln t / m_ij²` times before, where `m_ij` is
+the smallest nonzero gap of the pair.
+
+* `relativeUCB_regret_le`: for `α > 1`, the regret after `n` rounds is at most
   `Δ_max B + ∑_{i < j} ((Δ_i + Δ_j) / 2) (4 α ln n / m_ij² + 1)`, where the number `B` of bad
   rounds has `E B ≤ (K - 1) / (2 (α - 1))`.
-* `relativeUCB_keep_regret_le`: if the champion is kept while it stays plausible, the regret is
-  at most `∑_{j ≠ a} (2 α ln n / Δ_j + Δ_j / 2) + 2 Δ_max (T + D ln (2 D))`, where the last bad
-  round `T` has `E T ≤ (K - 1) α / (α - 1)`.
+* `relativeUCB_keep_regret_le`: for `α > 1/2`, suppose the champion is kept whenever all its upper
+  bounds are at least `1/2` in the next round. Let `D = ∑_{i < j} 4 α / m_ij²` and let `T` be the
+  last bad round (0 if none, `∞` if infinitely many). If `T < ∞`, regret over `n` rounds is at most
+  `∑_{j ≠ a} (2 α ln n / Δ_j + Δ_j / 2) + 2 Δ_max (T + D ln (2 D))`.
+  If `α > 1`, then `E T ≤ (K - 1) α / (α - 1)`.
 
 ## References
 
@@ -90,19 +96,12 @@ private theorem sum_rpow_neg_le {β : ℝ} (hβ : 1 < β) {a : ℝ} (ha : 0 < a)
   have hr : 0 < β - 1 := by linarith
   have h : ∀ u : ℕ, (a + u + 1) ^ (-β) ≤
       ((a + (u : ℕ)) ^ (1 - β) - (a + ((u + 1 : ℕ) : ℝ)) ^ (1 - β)) / (β - 1) := by
-    intro u
-    have := rpow_neg_le_sub (x := a + u) (by positivity) hβ
-    push_cast
-    rwa [← add_assoc]
-  calc ∑ u ∈ range N, (a + u + 1) ^ (-β)
-      ≤ ∑ u ∈ range N, ((a + (u : ℕ)) ^ (1 - β) - (a + ((u + 1 : ℕ) : ℝ)) ^ (1 - β)) / (β - 1) :=
-        sum_le_sum fun u _ => h u
-    _ = (a ^ (1 - β) - (a + N) ^ (1 - β)) / (β - 1) := by
-        rw [← Finset.sum_div, Finset.sum_range_sub' (fun u : ℕ => (a + (u : ℝ)) ^ (1 - β))]
-        simp
-    _ ≤ a ^ (1 - β) / (β - 1) := by
-        gcongr
-        linarith [Real.rpow_nonneg (show (0 : ℝ) ≤ a + N by positivity) (1 - β)]
+    grind [rpow_neg_le_sub]
+  refine (sum_le_sum fun u _ => h u).trans ?_
+  rw [← Finset.sum_div, Finset.sum_range_sub' (fun u : ℕ => (a + (u : ℝ)) ^ (1 - β)),
+    Nat.cast_zero, add_zero]
+  gcongr
+  linarith [Real.rpow_nonneg (show (0 : ℝ) ≤ a + N by positivity) (1 - β)]
 
 -- `∑_{t < N} (t - 1) t^{-2α} ≤ 1 / (2α - 2)`.
 private theorem sum_mul_rpow_le {α : ℝ} (hα : 1 < α) (N : ℕ) :
@@ -140,10 +139,7 @@ private theorem sum_max_rpow_le {α : ℝ} (hα : 1 / 2 < α) {m : ℕ} (hm : 1 
   have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
   have h1 : ∑ s ∈ range (m - 1), f s ≤ (m : ℝ) ^ (1 - 2 * α) := by
     have : ∀ s ∈ range (m - 1), f s = (m : ℝ) ^ (-(2 * α)) := by
-      intro s hs
-      rw [mem_range] at hs
-      simp only [f]
-      rw [max_eq_left (by omega)]
+      grind
     rw [sum_congr rfl this, sum_const, card_range, nsmul_eq_mul,
       show (1 : ℝ) - 2 * α = 1 + -(2 * α) by ring, Real.rpow_add hm0, Real.rpow_one]
     gcongr
@@ -164,9 +160,7 @@ private theorem sum_max_rpow_le {α : ℝ} (hα : 1 / 2 < α) {m : ℕ} (hm : 1 
     _ = ∑ s ∈ range (m - 1), f s + ∑ u ∈ range N, f (m - 1 + u) := Finset.sum_range_add _ _ _
     _ ≤ (m : ℝ) ^ (1 - 2 * α) + (m : ℝ) ^ (1 - 2 * α) / (2 * α - 1) := add_le_add h1 h2
     _ = 2 * α / (2 * α - 1) * (m : ℝ) ^ (1 - 2 * α) := by
-        have : (2 * α - 1) ≠ 0 := by linarith
-        field_simp
-        ring
+        grind
 
 -- `∑_{m < N} (m + 1)^{1 - 2α} ≤ (2α - 1) / (2α - 2)`.
 private theorem sum_succ_rpow_le {α : ℝ} (hα : 1 < α) (N : ℕ) :
@@ -182,17 +176,12 @@ private theorem sum_succ_rpow_le {α : ℝ} (hα : 1 < α) (N : ℕ) :
         · have e : ∀ u ∈ range N, f (1 + u) = ((1 : ℝ) + u + 1) ^ (-(2 * α - 1)) := by
             intro u _
             simp only [f]
-            congr 1
-            · push_cast; ring
-            · ring
+            simp_all
           rw [sum_congr rfl e]
           exact sum_rpow_neg_le (by linarith) one_pos N
     _ = (2 * α - 1) / (2 * α - 2) := by
         rw [Real.one_rpow]
-        have : 2 * α - 2 ≠ 0 := by linarith
-        rw [show 2 * α - 1 - 1 = 2 * α - 2 by ring]
-        field_simp
-        ring
+        grind
 
 -- Hoeffding's inequality for the mean of the first `s` of independent variables in `[0, 1]`.
 private theorem measure_mean_lt_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -234,9 +223,7 @@ private theorem measure_mean_lt_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ :
     _ ≤ ENNReal.ofReal (Real.exp (-(2 * L))) := by
         refine ENNReal.ofReal_le_ofReal (hH.trans (le_of_eq ?_))
         congr 1
-        rw [hε2, hc]
-        field_simp
-        ring
+        grind
 
 
 -- The gap of an arm to the winner `a`: `p_{aj} - 1/2`, and `0` for `a`.
@@ -268,9 +255,7 @@ variable {K : ℕ} {a : Fin K} {q : Fin K → ℝ}
 
 private theorem gap_nonneg (hq : ∀ j, j ≠ a → 1 / 2 < q j) (j : Fin K) : 0 ≤ gap a q j := by
   unfold gap
-  split_ifs with h
-  · exact le_rfl
-  · linarith [hq j h]
+  grind
 
 private theorem gap_pos (hq : ∀ j, j ≠ a → 1 / 2 < q j) {j : Fin K} (hj : j ≠ a) :
     0 < gap a q j := by
@@ -279,41 +264,25 @@ private theorem gap_pos (hq : ∀ j, j ≠ a → 1 / 2 < q j) {j : Fin K} (hj : 
 
 private theorem gap_le_half (hq1 : ∀ j, j ≠ a → q j ≤ 1) (j : Fin K) : gap a q j ≤ 1 / 2 := by
   unfold gap
-  split_ifs with h
-  · norm_num
-  · linarith [hq1 j h]
+  grind
 
 private theorem pairGap_symm (i j : Fin K) : pairGap a q i j = pairGap a q j i := by
   unfold pairGap
-  by_cases hi : i = a <;> by_cases hj : j = a
-  · subst hi; subst hj; rfl
-  · simp [hi, hj]
-  · simp [hi, hj]
-  · simp [hi, hj, min_comm]
+  grind
 
 private theorem pairGap_pos (hq : ∀ j, j ≠ a → 1 / 2 < q j) {i j : Fin K} (hij : i ≠ j) :
     0 < pairGap a q i j := by
   unfold pairGap
-  by_cases hi : i = a
-  · simp only [hi, ↓reduceIte]
-    exact gap_pos hq (fun h => hij (hi.trans h.symm))
-  · by_cases hj : j = a
-    · simp only [hi, hj, ↓reduceIte]; exact gap_pos hq hi
-    · simp only [hi, hj, ↓reduceIte]; exact lt_min (gap_pos hq hi) (gap_pos hq hj)
+  grind [gap_pos]
 
 private theorem pairGap_le_gap {i j : Fin K} (hi : i ≠ a) : pairGap a q i j ≤ gap a q i := by
   unfold pairGap
-  by_cases hj : j = a
-  · simp [hi, hj]
-  · simp only [hi, hj, ↓reduceIte]; exact min_le_left _ _
+  grind
 
 private theorem pairGap_le_half (hq1 : ∀ j, j ≠ a → q j ≤ 1) (i j : Fin K) :
     pairGap a q i j ≤ 1 / 2 := by
   unfold pairGap
-  split_ifs
-  · exact gap_le_half hq1 j
-  · exact gap_le_half hq1 i
-  · exact (min_le_left _ _).trans (gap_le_half hq1 i)
+  grind [gap_le_half]
 
 -- A symmetric nonnegative quantity of the compared pair is one term of the sum over pairs.
 private theorem le_sum_pairs (c d : Fin K) (hcd : c ≠ d) (f : Fin K → Fin K → ℝ)
@@ -329,11 +298,7 @@ private theorem le_sum_pairs (c d : Fin K) (hcd : c ≠ d) (f : Fin K → Fin K 
       (fun i _ => sum_nonneg fun j _ => hnn i j) (mem_univ i))
     exact single_le_sum (f := fun j => if (c = i ∧ d = j) ∨ (c = j ∧ d = i) then f i j else 0)
       (fun j _ => hnn i j) (mem_Ioi.2 hij)
-  rcases lt_or_gt_of_ne hcd with h | h
-  · refine le_trans (le_of_eq ?_) (hsum c d h)
-    simp
-  · refine le_trans (le_of_eq ?_) (hsum d c h)
-    simp [hfs c d]
+  grind
 
 end Gaps
 
@@ -379,26 +344,15 @@ private theorem Run.card_le (hr : Run a q α x c d N w u) {i j : Fin K} (hij : i
     (hS : ∀ t ∈ S, 1 ≤ t ∧ ((c t = i ∧ d t = j) ∨ (c t = j ∧ d t = i)) ∧ (N t i j : ℝ) ≤ X) :
     (S.card : ℝ) ≤ X + 1 := by
   -- At a comparison of the pair the count increases strictly.
-  have hlt : ∀ t ∈ S, ∀ t', t < t' → N t i j < N t' i j := by
-    intro t ht t' h
+  have hlt : StrictMonoOn (fun t => N t i j) S := by
+    intro t ht t' _ h
     have h1 := hr.N_succ t (hS t ht).1 i j hij
     simp only [(hS t ht).2.1, ↓reduceIte] at h1
-    have h2 := hr.N_mono (show 1 ≤ t + 1 by omega) (show t + 1 ≤ t' by omega) hij
-    omega
-  have hinj : Set.InjOn (fun t => N t i j) S := by
-    intro t ht t' ht' he
-    simp only at he
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact absurd he (hlt t ht t' h).ne
-    · exact absurd he (hlt t' ht' t h).ne'
-  have hsub : S.image (fun t => N t i j) ⊆ range (⌊X⌋₊ + 1) := by
-    intro v hv
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 hv
-    exact mem_range.2 (Nat.lt_succ_of_le (Nat.le_floor (hS t ht).2.2))
+    exact lt_of_lt_of_le (by simp [h1]) (hr.N_mono (Nat.succ_pos t) h hij)
   have h1 : S.card ≤ ⌊X⌋₊ + 1 := by
-    rw [← card_image_of_injOn hinj]
-    simpa using card_le_card hsub
+    rw [← card_range (⌊X⌋₊ + 1)]
+    refine card_le_card_of_injOn _ ?_ hlt.injOn
+    exact fun t ht => mem_range.2 (Nat.lt_succ_of_le (Nat.le_floor (hS t ht).2.2))
   calc (S.card : ℝ) ≤ ((⌊X⌋₊ + 1 : ℕ) : ℝ) := by exact_mod_cast h1
     _ ≤ X + 1 := by push_cast; linarith [Nat.floor_le hX]
 
@@ -406,6 +360,15 @@ private theorem Run.card_le (hr : Run a q α x c d N w u) {i j : Fin K} (hij : i
 private def Good (a : Fin K) (q : Fin K → ℝ) (α : ℝ) (N : ℕ → Fin K → Fin K → ℕ)
     (w : ℕ → Fin K → Fin K → ℝ) (t : ℕ) : Prop :=
   ∀ j, j ≠ a → 0 < N t a j → q j - √(α * Real.log t / N t a j) ≤ w t a j / N t a j
+
+-- A round that is not good has a mean below its lower confidence bound.
+private theorem Run.exists_of_not_good (hr : Run a q α x c d N w u) {t : ℕ} (ht : 1 ≤ t)
+    (hg : ¬ Good a q α N w t) : ∃ j, j ≠ a ∧ ∃ s ∈ Ico 1 t,
+      (∑ r ∈ range s, x j r) / s < q j - √(α * Real.log t / s) := by
+  simp only [Good, not_forall, not_le] at hg
+  obtain ⟨j, hj, hN0, hlt⟩ := hg
+  have := hr.N_le ht hj.symm
+  exact ⟨j, hj, N t a j, mem_Ico.2 ⟨hN0, by omega⟩, hr.w_win t ht j hj ▸ hlt⟩
 
 -- In a good round the upper bounds of the winner are at least its means.
 private theorem Run.q_le_u (hr : Run a q α x c d N w u) {t : ℕ} (ht : 1 ≤ t)
@@ -437,62 +400,34 @@ private theorem Run.pair_le (hr : Run a q α x c d N w u) (hq : ∀ j, j ≠ a �
     (hα : 0 ≤ α) {t : ℕ} (ht : 1 ≤ t) (hg : Good a q α N w t) (hcd : c t ≠ d t) :
     (N t (c t) (d t) : ℝ) ≤ 4 * α * Real.log t / pairGap a q (c t) (d t) ^ 2 := by
   have hL : 0 ≤ α * Real.log t := mul_nonneg hα (Real.log_nonneg (by exact_mod_cast ht))
-  -- From `Δ / 2 ≤ √(L / n)` to `n ≤ 4 L / Δ²`.
-  have key : ∀ {n : ℕ} {Δ : ℝ}, 0 < n → 0 < Δ → Δ / 2 ≤ √(α * Real.log t / n) →
-      (n : ℝ) ≤ 4 * α * Real.log t / Δ ^ 2 := by
-    intro n Δ hn hΔ h
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    have h2 := (Real.le_sqrt (by positivity) (by positivity)).1 h
-    rw [le_div_iff₀ hn'] at h2
-    rw [le_div_iff₀ (by positivity)]
-    nlinarith
-  by_cases hca : c t = a
-  · have hj : d t ≠ a := fun h => hcd (hca.trans h.symm)
-    have hpg : pairGap a q (c t) (d t) = q (d t) - 1 / 2 := by
-      simp [pairGap, gap, hj, hca]
-    rw [hpg]
-    rcases Nat.eq_zero_or_pos (N t (c t) (d t)) with hN | hN
-    · rw [hN, Nat.cast_zero]; positivity
-    · refine key hN (by linarith [hq (d t) hj]) ?_
-      have h1 := hr.chall t ht a
-      rw [hca, hr.u_self t ht] at h1
-      rw [hca] at hN ⊢
-      have hsym := hr.N_symm ht a (d t)
-      have hu := hr.u_eq t ht (d t) a hj (by rw [← hsym]; exact hN)
-      have hw := hr.w_sum t ht a (d t) (Ne.symm hj)
-      have hgj := hg (d t) hj hN
-      rw [hu, ← hsym] at h1
-      have hn' : (0 : ℝ) < N t a (d t) := by exact_mod_cast hN
-      have : w t (d t) a / N t a (d t) = 1 - w t a (d t) / N t a (d t) := by
-        field_simp
-        linarith
+  have hpos := pairGap_pos (a := a) (q := q) hq hcd
+  rcases Nat.eq_zero_or_pos (N t (c t) (d t)) with hN | hN
+  · rw [hN, Nat.cast_zero]; positivity
+  have hn : (0 : ℝ) < N t (c t) (d t) := by exact_mod_cast hN
+  -- The gap is at most twice the confidence radius.
+  have key : pairGap a q (c t) (d t) / 2 ≤ √(α * Real.log t / N t (c t) (d t)) := by
+    have hsym := hr.N_symm ht (c t) (d t)
+    have hu := hr.u_eq t ht (d t) (c t) hcd.symm (hsym ▸ hN)
+    have hw := hr.w_sum t ht (c t) (d t) hcd
+    rw [← hsym, show w t (d t) (c t) = N t (c t) (d t) - w t (c t) (d t) by linarith, sub_div,
+      div_self hn.ne'] at hu
+    have h2 := hr.chall t ht a
+    rw [hu] at h2
+    by_cases hca : c t = a
+    · have hj : d t ≠ a := fun h => hcd (hca.trans h.symm)
+      have hgj := hg (d t) hj (hca ▸ hN)
+      rw [hca, hr.u_self t ht] at h2
+      simp only [pairGap, hca, gap, hj, ↓reduceIte]
       linarith
-  · rcases Nat.eq_zero_or_pos (N t (c t) (d t)) with hN | hN
-    · rw [hN, Nat.cast_zero]
-      have := pairGap_pos (a := a) (q := q) hq hcd
-      positivity
-    · have hpos := pairGap_pos (a := a) (q := q) hq hcd
-      have hle : pairGap a q (c t) (d t) ≤ q (c t) - 1 / 2 := by
-        have := pairGap_le_gap (a := a) (q := q) (j := d t) hca
-        simpa [gap, hca] using this
-      have hgi : 0 < q (c t) - 1 / 2 := by linarith [hq (c t) hca]
-      calc (N t (c t) (d t) : ℝ) ≤ 4 * α * Real.log t / (q (c t) - 1 / 2) ^ 2 := by
-            refine key hN hgi ?_
-            have h1 := hr.champ t ht ⟨a, hr.plausible hq ht hg⟩ (d t)
-            have h2 := hr.chall t ht a
-            have h3 := hr.q_le_u ht hg hca
-            have hsym := hr.N_symm ht (c t) (d t)
-            have hu1 := hr.u_eq t ht (c t) (d t) hcd hN
-            have hu2 := hr.u_eq t ht (d t) (c t) (Ne.symm hcd) (by rw [← hsym]; exact hN)
-            have hw := hr.w_sum t ht (c t) (d t) hcd
-            rw [hu1] at h1
-            rw [hu2, ← hsym] at h2
-            have hn' : (0 : ℝ) < N t (c t) (d t) := by exact_mod_cast hN
-            have : w t (c t) (d t) / N t (c t) (d t) + w t (d t) (c t) / N t (c t) (d t) = 1 := by
-              rw [← add_div, hw, div_self hn'.ne']
-            linarith
-        _ ≤ 4 * α * Real.log t / pairGap a q (c t) (d t) ^ 2 := by
-            gcongr
+    · have h1 := hr.champ t ht ⟨a, hr.plausible hq ht hg⟩ (d t)
+      rw [hr.u_eq t ht (c t) (d t) hcd hN] at h1
+      have hle := pairGap_le_gap (a := a) (q := q) (j := d t) hca
+      simp only [gap, hca, ↓reduceIte] at hle
+      linarith [hr.q_le_u ht hg hca]
+  have h2 := (Real.le_sqrt (by positivity) (by positivity)).1 key
+  rw [le_div_iff₀ hn] at h2
+  rw [le_div_iff₀ (by positivity)]
+  nlinarith
 
 -- In a round where `i < j` are compared, the earlier comparisons of `i` and `j` are bounded.
 private theorem Run.pair_le' (hr : Run a q α x c d N w u) (hq : ∀ j, j ≠ a → 1 / 2 < q j)
@@ -511,6 +446,27 @@ private theorem Run.pair_le' (hr : Run a q α x c d N w u) (hq : ∀ j, j ≠ a 
   refine h.trans ?_
   gcongr
 
+-- Group good rounds with distinct arms by unordered pair. Use the average gap as the
+-- symmetric weight for regret, and weight one to count rounds with a different champion.
+private theorem Run.sum_pair_le (hr : Run a q α x c d N w u) (hq : ∀ j, j ≠ a → 1 / 2 < q j)
+    (hα : 0 ≤ α) {f : Fin K → Fin K → ℝ} (hf : ∀ i j, 0 ≤ f i j) (hfs : ∀ i j, f i j = f j i)
+    {S : Finset ℕ} {y : ℝ} (hy : 0 ≤ Real.log y)
+    (hS : ∀ t ∈ S, 1 ≤ t ∧ (t : ℝ) ≤ y ∧ Good a q α N w t ∧ c t ≠ d t) :
+    ∑ t ∈ S, f (c t) (d t) ≤
+      ∑ i, ∑ j ∈ Ioi i, f i j * (4 * α * Real.log y / pairGap a q i j ^ 2 + 1) := by
+  refine (sum_le_sum fun t ht => le_sum_pairs (c t) (d t) (hS t ht).2.2.2 f hf hfs).trans ?_
+  rw [sum_comm]
+  refine sum_le_sum fun i _ => ?_
+  rw [sum_comm]
+  refine sum_le_sum fun j hj => ?_
+  have hij : i ≠ j := (mem_Ioi.1 hj).ne
+  have hpos := pairGap_pos (a := a) (q := q) hq hij
+  rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
+  refine mul_le_mul_of_nonneg_left (hr.card_le hij _ (by positivity) fun t ht => ?_) (hf i j)
+  obtain ⟨ht, htp⟩ := mem_filter.1 ht
+  obtain ⟨h1, h2, h3, -⟩ := hS t ht
+  exact ⟨h1, htp, hr.pair_le' hq hα h1 h3 hij htp h2⟩
+
 open Classical in
 -- The regret of `n` rounds: the bad rounds, and for each pair the comparisons in good rounds.
 private theorem Run.regret_le (hr : Run a q α x c d N w u) (hq : ∀ j, j ≠ a → 1 / 2 < q j)
@@ -527,42 +483,22 @@ private theorem Run.regret_le (hr : Run a q α x c d N w u) (hq : ∀ j, j ≠ a
   set G := (Icc 1 n).filter (fun t => Good a q α N w t)
   rw [← sum_filter_not_add_sum_filter (Icc 1 n) (fun t => Good a q α N w t)]
   refine add_le_add ?_ ?_
-  · calc ∑ t ∈ (Icc 1 n).filter (fun t => ¬ Good a q α N w t), r t
-        ≤ ∑ t ∈ (Icc 1 n).filter (fun t => ¬ Good a q α N w t), M :=
-          sum_le_sum fun t _ => by simp only [r]; linarith [hM (c t), hM (d t)]
-      _ = M * ((Icc 1 n).filter (fun t => ¬ Good a q α N w t)).card := by
-          rw [sum_const, nsmul_eq_mul, mul_comm]
-  · calc ∑ t ∈ G, r t
-        ≤ ∑ t ∈ G, ∑ i, ∑ j ∈ Ioi i,
-            if (c t = i ∧ d t = j) ∨ (c t = j ∧ d t = i) then f i j else 0 := by
-          refine sum_le_sum fun t ht => ?_
-          obtain ⟨ht1, htg⟩ := mem_filter.1 ht
-          have ht1 : 1 ≤ t := (mem_Icc.1 ht1).1
-          by_cases hcd : c t = d t
-          · have hca := hr.eq_of_eq hq ht1 htg hcd
-            have : r t = 0 := by simp only [r]; rw [← hcd, hca]; simp [gap]
-            rw [this]
-            exact sum_nonneg fun i _ => sum_nonneg fun j _ => by split_ifs; exacts [hf i j, le_rfl]
-          · exact le_sum_pairs (c t) (d t) hcd f hf (fun i j => by simp only [f]; ring)
-      _ = ∑ i, ∑ j ∈ Ioi i, f i j *
-            (G.filter (fun t => (c t = i ∧ d t = j) ∨ (c t = j ∧ d t = i))).card := by
-          rw [sum_comm]
-          refine sum_congr rfl fun i _ => ?_
-          rw [sum_comm]
-          refine sum_congr rfl fun j _ => ?_
-          rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
-      _ ≤ _ := by
-          refine sum_le_sum fun i _ => sum_le_sum fun j hj => ?_
-          have hij : i ≠ j := (mem_Ioi.1 hj).ne
-          refine mul_le_mul_of_nonneg_left ?_ (hf i j)
-          have hpos := pairGap_pos (a := a) (q := q) hq hij
-          refine hr.card_le hij _ (by
-            have : 0 ≤ Real.log n := Real.log_natCast_nonneg n
-            positivity) fun t ht => ?_
-          obtain ⟨ht1, htp⟩ := mem_filter.1 ht
-          obtain ⟨ht1, htg⟩ := mem_filter.1 ht1
-          have htn := mem_Icc.1 ht1
-          exact ⟨htn.1, htp, hr.pair_le' hq hα htn.1 htg hij htp (by exact_mod_cast htn.2)⟩
+  · rw [mul_comm, ← nsmul_eq_mul]
+    exact sum_le_card_nsmul _ _ M fun t _ => by linarith [hM (c t), hM (d t)]
+  · rw [← sum_filter_add_sum_filter_not G (fun t => c t = d t)]
+    have h0 : ∑ t ∈ G.filter (fun t => c t = d t), r t = 0 := sum_eq_zero fun t ht => by
+      obtain ⟨ht, hcd⟩ := mem_filter.1 ht
+      obtain ⟨ht1, htg⟩ := mem_filter.1 ht
+      have hca := hr.eq_of_eq hq (mem_Icc.1 ht1).1 htg hcd
+      simp only [r]
+      rw [← hcd, hca]
+      simp [gap]
+    rw [h0, zero_add]
+    refine hr.sum_pair_le hq hα hf (fun i j => by simp only [f]; ring)
+      (Real.log_natCast_nonneg n) fun t ht => ?_
+    obtain ⟨ht, hcd⟩ := mem_filter.1 ht
+    obtain ⟨ht1, htg⟩ := mem_filter.1 ht
+    exact ⟨(mem_Icc.1 ht1).1, by exact_mod_cast (mem_Icc.1 ht1).2, htg, hcd⟩
 
 -- `x ≤ D ln (T + x) + P` with `P ≤ D` and `D = 0` or `D ≥ 1` gives `x ≤ T + 2 D ln (2 D)`.
 private theorem le_of_le_log {x T D P : ℝ} (hx : 0 ≤ x) (hT : 0 ≤ T) (hPD : P ≤ D)
@@ -580,9 +516,7 @@ private theorem le_of_le_log {x T D P : ℝ} (hx : 0 ≤ x) (hT : 0 ≤ T) (hPD 
         linarith
       have h2 : D * Real.log (T + x) ≤ (T + x) / 2 - D + D * Real.log (2 * D) := by
         have := mul_le_mul_of_nonneg_left h1 (show 0 ≤ D by linarith)
-        have e : D * ((T + x) / (2 * D) - 1 + Real.log (2 * D)) =
-            (T + x) / 2 - D + D * Real.log (2 * D) := by field_simp
-        linarith
+        grind
       linarith
 
 open Classical in
@@ -602,8 +536,6 @@ private theorem Run.regret_le_of_keep (hr : Run a q α x c d N w u)
   set D := ∑ i, ∑ j ∈ Ioi i, 4 * α / pairGap a q i j ^ 2
   set P : ℝ := ∑ i : Fin K, ∑ j ∈ Ioi i, (1 : ℝ)
   have hM0 : 0 ≤ M := (gap_nonneg hq a).trans (hM a)
-  have hr0 : ∀ t, 0 ≤ r t := fun t => by
-    have := gap_nonneg hq (c t); have := gap_nonneg hq (d t); simp only [r]; positivity
   have hrM : ∀ t, r t ≤ M := fun t => by simp only [r]; linarith [hM (c t), hM (d t)]
   -- Each pair term of `D` is at least `1`.
   have hterm : ∀ i j, i ≠ j → 1 ≤ 4 * α / pairGap a q i j ^ 2 := by
@@ -644,15 +576,11 @@ private theorem Run.regret_le_of_keep (hr : Run a q α x c d N w u)
     rw [sum_filter_add_sum_filter_not, sum_filter_add_sum_filter_not]
   -- The rounds up to `T₀`.
   have h1 : ∑ t ∈ A₁, r t ≤ M * T₀ := by
-    calc ∑ t ∈ A₁, r t ≤ ∑ t ∈ A₁, M := sum_le_sum fun t _ => hrM t
-      _ = M * A₁.card := by rw [sum_const, nsmul_eq_mul, mul_comm]
-      _ ≤ M * T₀ := by
-          gcongr
-          have : A₁ ⊆ Icc 1 T₀ := fun t ht => by
-            simp only [A₁, mem_filter, mem_Icc] at ht ⊢; omega
-          have := card_le_card this
-          simp only [Nat.card_Icc, add_tsub_cancel_right] at this
-          exact_mod_cast this
+    refine (sum_le_card_nsmul _ _ M fun t _ => hrM t).trans ?_
+    rw [nsmul_eq_mul, mul_comm]
+    gcongr
+    exact (card_le_card (t := Icc 1 T₀) fun t ht => by
+      simp only [A₁, mem_filter, mem_Icc] at ht ⊢; omega).trans (by simp)
   -- The rounds after `T₀` with another champion: at most `T₀ + 2 D ln (2 D)`.
   have h2 : ∑ t ∈ A₂, r t ≤ M * (T₀ + 2 * D * Real.log (2 * D)) := by
     set y := A₂.card
@@ -662,49 +590,26 @@ private theorem Run.regret_le_of_keep (hr : Run a q α x c d N w u)
     have hle : ∀ t ∈ A₂, t ≤ T₀ + y := by
       intro t ht
       have hsub : Ioc T₀ t ⊆ A₂ := by
-        intro t' ht'
-        obtain ⟨h1', h2', h3', h4'⟩ := hmem t ht
-        simp only [mem_Ioc] at ht'
-        simp only [A₂, B, mem_filter, mem_Icc]
-        refine ⟨⟨⟨by omega, by omega⟩, by omega⟩, fun hca => h4' ?_⟩
-        exact hstay t' ht'.1 hca t ht'.2
+        grind
       have := card_le_card hsub
       simp only [Nat.card_Ioc] at this
       omega
     have hcount : (y : ℝ) ≤ D * Real.log (T₀ + y) + P := by
-      have hcd : ∀ t ∈ A₂, c t ≠ d t := fun t ht hcd =>
-        (hmem t ht).2.2.2 (hr.eq_of_eq hq (hmem t ht).1 (hT₀ t (hmem t ht).2.1) hcd)
-      calc (y : ℝ) = ∑ t ∈ A₂, (1 : ℝ) := by simp [y]
-        _ ≤ ∑ t ∈ A₂, ∑ i, ∑ j ∈ Ioi i,
-              if (c t = i ∧ d t = j) ∨ (c t = j ∧ d t = i) then (1 : ℝ) else 0 :=
-            sum_le_sum fun t ht => le_sum_pairs (c t) (d t) (hcd t ht) (fun _ _ => 1)
-              (fun _ _ => zero_le_one) (fun _ _ => rfl)
-        _ = ∑ i, ∑ j ∈ Ioi i,
-              ((A₂.filter (fun t => (c t = i ∧ d t = j) ∨ (c t = j ∧ d t = i))).card : ℝ) := by
-            rw [sum_comm]
-            refine sum_congr rfl fun i _ => ?_
-            rw [sum_comm]
-            refine sum_congr rfl fun j _ => ?_
-            rw [← sum_filter, sum_const, nsmul_eq_mul, mul_one]
-        _ ≤ ∑ i, ∑ j ∈ Ioi i, (4 * α * Real.log (T₀ + y) / pairGap a q i j ^ 2 + 1) := by
-            refine sum_le_sum fun i _ => sum_le_sum fun j hj => ?_
-            have hij : i ≠ j := (mem_Ioi.1 hj).ne
-            have hpos := pairGap_pos (a := a) (q := q) hq hij
-            have hlog : 0 ≤ Real.log ((T₀ : ℝ) + y) := by
-              rw [← Nat.cast_add]; exact Real.log_natCast_nonneg _
-            exact hr.card_le hij _ (by positivity) fun t ht => by
-              obtain ⟨ht2, htp⟩ := mem_filter.1 ht
-              have hm := hmem t ht2
-              exact ⟨hm.1, htp, hr.pair_le' hq hα0 hm.1 (hT₀ t hm.2.1) hij htp
-                (by exact_mod_cast hle t ht2)⟩
-        _ = D * Real.log (T₀ + y) + P := by
-            simp only [D, P, sum_add_distrib, sum_mul]
-            congr 1
-            refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
+      have h := hr.sum_pair_le hq hα0 (f := fun _ _ => 1) (fun _ _ => zero_le_one) (fun _ _ => rfl)
+        (S := A₂) (y := T₀ + y) (by rw [← Nat.cast_add]; exact Real.log_natCast_nonneg _)
+        fun t ht => by
+          have hm := hmem t ht
+          exact ⟨hm.1, by exact_mod_cast hle t ht, hT₀ t hm.2.1, fun hcd =>
+            hm.2.2.2 (hr.eq_of_eq hq hm.1 (hT₀ t hm.2.1) hcd)⟩
+      simp only [sum_const, nsmul_eq_mul, mul_one, one_mul, sum_add_distrib] at h
+      refine h.trans_eq ?_
+      simp only [D, P, sum_mul, sum_const, nsmul_eq_mul, mul_one]
+      congr 1
+      exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
     have hy := le_of_le_log (Nat.cast_nonneg y) (Nat.cast_nonneg T₀) hPD hD hcount
-    calc ∑ t ∈ A₂, r t ≤ ∑ t ∈ A₂, M := sum_le_sum fun t _ => hrM t
-      _ = M * y := by rw [sum_const, nsmul_eq_mul, mul_comm]
-      _ ≤ M * (T₀ + 2 * D * Real.log (2 * D)) := mul_le_mul_of_nonneg_left hy hM0
+    refine (sum_le_card_nsmul _ _ M fun t _ => hrM t).trans ?_
+    rw [nsmul_eq_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_left hy hM0
   -- The rounds after `T₀` with the winner as champion.
   have h3 : ∑ t ∈ A₃, r t ≤
       ∑ j ∈ univ.erase a, (2 * α * Real.log n / gap a q j + gap a q j / 2) := by
@@ -712,16 +617,9 @@ private theorem Run.regret_le_of_keep (hr : Run a q α x c d N w u)
       simp only [A₃, B, mem_filter, mem_Icc, not_not] at ht; omega
     calc ∑ t ∈ A₃, r t = ∑ t ∈ A₃, gap a q (d t) / 2 := sum_congr rfl fun t ht => by
           simp only [r, (hmem t ht).2.2.2, gap, ↓reduceIte, zero_add]
-      _ = ∑ j, ∑ t ∈ A₃.filter (fun t => d t = j), gap a q j / 2 := by
-          rw [← sum_fiberwise A₃ d (fun t => gap a q (d t) / 2)]
-          refine sum_congr rfl fun j _ => sum_congr rfl fun t ht => ?_
-          rw [(mem_filter.1 ht).2]
-      _ = ∑ j, gap a q j / 2 * (A₃.filter (fun t => d t = j)).card := by
-          refine sum_congr rfl fun j _ => ?_
-          rw [sum_const, nsmul_eq_mul, mul_comm]
       _ = ∑ j ∈ univ.erase a, gap a q j / 2 * (A₃.filter (fun t => d t = j)).card := by
-          rw [sum_erase]
-          simp [gap]
+          rw [← sum_fiberwise' A₃ d fun j => gap a q j / 2, sum_erase _ (by simp [gap])]
+          exact sum_congr rfl fun j _ => by rw [sum_const, nsmul_eq_mul, mul_comm]
       _ ≤ _ := by
           refine sum_le_sum fun j hj => ?_
           have hja : j ≠ a := ne_of_mem_erase hj
@@ -754,6 +652,12 @@ end Run
 section Probability
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+
+private theorem sum_erase_ofReal {K : ℕ} (a : Fin K) (y : ℝ) :
+    ∑ _j ∈ univ.erase a, ENNReal.ofReal y = ENNReal.ofReal ((K - 1) * y) := by
+  rw [sum_const, card_erase_of_mem (mem_univ a), card_univ, Fintype.card_fin, nsmul_eq_mul,
+    ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
+    Nat.cast_sub (Fin.pos a : 1 ≤ K), Nat.cast_one]
 
 -- The bad events are measurable.
 private theorem measurableSet_bad {K : ℕ} (a : Fin K) (q : Fin K → ℝ) (α : ℝ)
@@ -895,10 +799,9 @@ theorem relativeUCB_regret_le [IsProbabilityMeasure μ] {K : ℕ} (a : Fin K) (q
             measure_mean_lt_le' hα0 hξm hξ01 hξind hξmean (ne_of_mem_erase hj)
               (mem_Ico.1 hs).1 ht
       _ = ENNReal.ofReal (((K : ℝ) - 1) * ((t - 1 : ℕ) : ℝ) * (t : ℝ) ^ (-(2 * α))) := by
-          rw [sum_const, sum_const, card_erase_of_mem (mem_univ a), card_univ, Fintype.card_fin,
-            Nat.card_Ico, nsmul_eq_mul, nsmul_eq_mul, ← ENNReal.ofReal_natCast (K - 1),
-            ← ENNReal.ofReal_natCast (t - 1), ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
-            ← ENNReal.ofReal_mul (Nat.cast_nonneg _), Nat.cast_sub hK1, Nat.cast_one, mul_assoc]
+          simp only [sum_const (s := Ico 1 t), Nat.card_Ico, nsmul_eq_mul]
+          rw [← ENNReal.ofReal_natCast (t - 1), ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
+            sum_erase_ofReal, mul_assoc]
   have hB : Measurable B := Measurable.tsum fun t => measurable_one.indicator (hbadm t)
   have hEB : ∫⁻ ω, B ω ∂μ ≤ ENNReal.ofReal ((K - 1) / (2 * (α - 1))) := by
     calc ∫⁻ ω, B ω ∂μ = ∑' t, μ (bad t) := by
@@ -923,14 +826,6 @@ theorem relativeUCB_regret_le [IsProbabilityMeasure μ] {K : ℕ} (a : Fin K) (q
     ⟨hN1 ω, hN ω, hwa ω, hw ω, hu ω, hu0 ω, huii ω, hc ω, hd ω⟩
   have hMax : ∀ j, gap a q j ≤ Δmax := fun j => le_sup' Δ (mem_univ j)
   have hΔmax0 : 0 ≤ Δmax := (gap_nonneg hq a).trans (hMax a)
-  -- A round that is not good is bad.
-  have hbad_of : ∀ ω t, 1 ≤ t → ¬ Good a q α (N ω) (w ω) t → ω ∈ bad t := by
-    intro ω t ht hg
-    simp only [Good, not_forall] at hg
-    obtain ⟨j, hj, hN0, hlt⟩ := hg
-    refine ⟨j, hj, N ω t a j, mem_Ico.2 ⟨hN0, ?_⟩, ?_⟩
-    · have := (hrun ω).N_le ht (Ne.symm hj); omega
-    · rw [← hwa ω t ht j hj]; exact lt_of_not_ge hlt
   have hC0 : ∀ n, 0 ≤ C n := fun n => sum_nonneg fun i _ => sum_nonneg fun j _ =>
     mul_nonneg (div_nonneg (add_nonneg (gap_nonneg hq i) (gap_nonneg hq j)) two_pos.le)
       (add_nonneg (div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hα0)
@@ -942,7 +837,8 @@ theorem relativeUCB_regret_le [IsProbabilityMeasure μ] {K : ℕ} (a : Fin K) (q
       calc (S.card : ℝ≥0∞) = ∑ t ∈ S, (1 : ℝ≥0∞) := by simp
         _ ≤ ∑ t ∈ S, Set.indicator (bad t) 1 ω := sum_le_sum fun t ht => by
             obtain ⟨ht1, hg⟩ := mem_filter.1 ht
-            rw [Set.indicator_of_mem (hbad_of ω t (mem_Icc.1 ht1).1 hg)]
+            rw [Set.indicator_of_mem
+              (show ω ∈ bad t from (hrun ω).exists_of_not_good (mem_Icc.1 ht1).1 hg)]
             rfl
         _ ≤ B ω := sum_le_tsum _
     calc ENNReal.ofReal (R n ω) ≤ ENNReal.ofReal (Δmax * S.card + C n) :=
@@ -1085,9 +981,7 @@ theorem relativeUCB_keep_regret_le [IsProbabilityMeasure μ] {K : ℕ} (a : Fin 
           rw [← ENNReal.ofReal_sum_of_nonneg fun s _ => Real.rpow_nonneg (Nat.cast_nonneg _) _]
           exact ENNReal.ofReal_le_ofReal (sum_max_rpow_le hα hk M)
       _ = ENNReal.ofReal (2 * α / (2 * α - 1) * (K - 1) * (k : ℝ) ^ (1 - 2 * α)) := by
-          rw [sum_const, card_erase_of_mem (mem_univ a), card_univ, Fintype.card_fin,
-            nsmul_eq_mul, ← ENNReal.ofReal_natCast (K - 1),
-            ← ENNReal.ofReal_mul (Nat.cast_nonneg _), Nat.cast_sub hK1, Nat.cast_one]
+          rw [sum_erase_ofReal]
           congr 1
           ring
   have hT : Measurable T := Measurable.iSup fun t => measurable_const.indicator (hbadm t)
@@ -1165,21 +1059,11 @@ theorem relativeUCB_keep_regret_le [IsProbabilityMeasure μ] {K : ℕ} (a : Fin 
     have hgood : ∀ t, T₀ < t → Good a q α (N ω) (w ω) t := by
       intro t ht
       by_contra hg
-      have ht1 : 1 ≤ t := by omega
-      simp only [Good, not_forall] at hg
-      obtain ⟨j, hj, hN0, hlt⟩ := hg
-      have hb : ω ∈ bad t := by
-        refine ⟨j, hj, N ω t a j, mem_Ico.2 ⟨hN0, ?_⟩, ?_⟩
-        · have := hrun.N_le ht1 (Ne.symm hj); omega
-        · rw [← hwa ω t ht1 j hj]; exact lt_of_not_ge hlt
+      have hb : ω ∈ bad t := hrun.exists_of_not_good (by omega) hg
       have h1 : (t : ℝ≥0∞) ≤ T ω :=
         le_iSup_of_le (f := fun t => Set.indicator (bad t) (fun _ => (t : ℝ≥0∞)) ω) t
           (by rw [Set.indicator_of_mem hb])
-      have h2 : (t : ℝ) ≤ (T ω).toReal := by
-        have := ENNReal.toReal_mono hTω h1
-        simpa using this
-      have h3 : t ≤ T₀ := Nat.le_floor h2
-      omega
+      exact absurd (Nat.le_floor (by simpa using ENNReal.toReal_mono hTω h1)) (not_le.2 ht)
     refine (hrun.regret_le_of_keep hq hq1 (by linarith) (hkeep ω) hMax hgood n).trans ?_
     exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (add_le_add
       (Nat.floor_le ENNReal.toReal_nonneg) le_rfl) (by linarith))
