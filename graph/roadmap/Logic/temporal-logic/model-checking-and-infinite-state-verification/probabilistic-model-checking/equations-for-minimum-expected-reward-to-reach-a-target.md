@@ -20,4 +20,4 @@ for $s \in S^1_{\max}$, where the sum ranges over the successors $s'$ with $\del
 
 ## Sources
 
-- V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 5.3 (the equations for $E^{\min}_s(F^T_r)$ under the proper-adversary assumption, after Bertsekas and Tsitsiklis and de Alfaro).
+- V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 5.3 (the equations for $E^{\min}_s(F^T_r)$ under the proper-adversary assumption, after Bertsekas and Tsitsiklis and de Alfaro). The source says only that the equations determine these values uniquely; the restriction to $[0, \infty)$, the value $x_{s'} = \infty$ for the successors $s'$ outside $S^1_{\max}$ and the two examples are the page's.
