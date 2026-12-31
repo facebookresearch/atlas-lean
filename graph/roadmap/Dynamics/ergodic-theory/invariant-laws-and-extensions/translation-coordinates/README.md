@@ -10,7 +10,8 @@ An eigenfunction records a phase that advances by a fixed angle at each step. Re
 
 ## Examples
 
-- [Ergodicity of translations of the infinite torus](ergodicity-of-translations-of-the-infinite-torus.md)
+- [Cylinder characters diagonalize translation on the infinite torus](cylinder-characters-diagonalize-translation-on-the-infinite-torus.md)
+- [Ergodicity tested by finite integer relations among shifts](ergodicity-tested-by-finite-integer-relations-among-shifts.md)
 - [Adding one on digit prefixes](adding-one-on-digit-prefixes.md)
 - [Invariant probability of the adding map](invariant-law-of-the-adding-map.md)
 - [Eigenfunctions indexed by fractions modulo one](eigenfunctions-of-the-adding-map.md)
