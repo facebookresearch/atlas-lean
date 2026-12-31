@@ -29,7 +29,7 @@ Separate the comparison of models of $K(C_m,1)$ and the circle bundle over $\mat
 - [Integral cohomology of infinite complex projective space](../../homology-cohomology/infinite-projective-space-cohomology.md)
 - [Homological Leray–Serre spectral sequence](../../spectral-sequences/homological-serre-spectral-sequence.md)
 - [Cohomological Serre spectral sequence](../../spectral-sequences/cohomological-serre-spectral-sequence.md)
-- [Products on the Serre pages and the sign on the second page](../../spectral-sequences/signed-product-on-the-serre-second-page.md)
+- [The fibre-to-base interchange sign on the Serre second page](../../spectral-sequences/the-fibre-to-base-interchange-sign-on-the-serre-second-page.md)
 - [The total-degree Leibniz rule for Serre differentials](../../spectral-sequences/serre-differentials-as-derivations.md)
 
 ## Sources

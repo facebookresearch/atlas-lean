@@ -11,7 +11,8 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 - [The first page of the Serre filtration over characteristic disks](serre-first-page-over-characteristic-disks.md) splits the first page into one copy of the fibre homology per cell.
 - [The first differential of the Serre spectral sequence is the cellular boundary](serre-first-differential-is-cellular-boundary.md) identifies the first differential with the cellular boundary.
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md) gives the cohomological version, including its edge maps.
-- [Products on the Serre pages and the sign on the second page](signed-product-on-the-serre-second-page.md)
+- [Filtered cup products on the cohomological Serre pages](filtered-cup-products-on-the-cohomological-serre-pages.md)
+- [The fibre-to-base interchange sign on the Serre second page](the-fibre-to-base-interchange-sign-on-the-serre-second-page.md)
 - [The total-degree Leibniz rule for Serre differentials](serre-differentials-as-derivations.md)
 - [The Serre filtration and the associated graded cup product](serre-filtration-and-the-associated-graded-cup-product.md)
 - [Worked example: the Hopf fibration](worked-hopf-fibration.md) determines a transgression from a four-entry integral page.
