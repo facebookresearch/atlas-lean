@@ -290,21 +290,14 @@ lemma small_on {K : Set Site} (hk : IsCompact K) (F G : ℝ → Site → ℝ)
     (hf : Continuous fun z : ℝ × Site ↦ F z.1 z.2)
     (hg : Continuous fun z : ℝ × Site ↦ G z.1 z.2)
     (h : ∀ q ∈ K, F 0 q < G 0 q) : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ q ∈ K, F d q < G d q := by
-  obtain ⟨U, V, ho, _, hu, hv, hsub⟩ := generalized_tube_lemma
-    (isCompact_singleton (x := (0 : ℝ))) hk (isOpen_lt hf hg)
-      (by rintro ⟨d, q⟩ ⟨hd, hq⟩; change d = 0 at hd; subst d; exact h q hq)
-  filter_upwards [ho.mem_nhds (hu (mem_singleton 0))] with d hd q hq
-  exact hsub (a := (d, q)) ⟨hd, hv hq⟩
+  exact hk.eventually_forall_of_forall_eventually fun q hq ↦
+    hf.continuousAt.eventually_lt hg.continuousAt (h q hq)
 
 lemma small_lt (F G : ℝ → ℝ) (hf : Continuous F) (hg : Continuous G) (h : F 0 < G 0) :
     ∀ᶠ d in 𝓝 (0 : ℝ), F d < G d := hf.continuousAt.eventually_lt hg.continuousAt h
 
 lemma small_mem {U : Set Site} (hu : IsOpen U) (F : ℝ → Site) (hf : Continuous F)
     (h : F 0 ∈ U) : ∀ᶠ d in 𝓝 (0 : ℝ), F d ∈ U := hf.continuousAt (hu.mem_nhds h)
-
-lemma small_pos {P : ℝ → Prop} (h : ∀ᶠ d in 𝓝 (0 : ℝ), P d) : ∃ d, 0 < d ∧ P d :=
-  ((show ∀ᶠ d in 𝓝[>] (0 : ℝ), 0 < d from self_mem_nhdsWithin).and
-    (h.filter_mono nhdsWithin_le_nhds)).exists
 
 -- First game. For the child with parameter x, add the tangent to the square function
 -- at x², evaluated on the squared horizontal displacement. It wins at both x and -x.
@@ -338,13 +331,10 @@ lemma cap_fan (m : ℕ) (s : Position caps) :
   let A : ℝ := m + 1
   have xpos (i) : 0 < x i := by unfold x; positivity
   have xlt (i) : x i < A := by unfold x A; exact_mod_cast Nat.add_lt_add_right i.isLt 1
-  have xi : Function.Injective x := by
-    intro i j e
-    exact Fin.ext (by exact_mod_cast add_right_cancel e : i.val = j.val)
-  have gap (i j) (hij : i ≠ j) : 0 < (x i ^ 2 - x j ^ 2) ^ 2 := by
-    apply sq_pos_of_ne_zero
-    have h := mt (@xi i j) hij
-    exact sub_ne_zero.mpr (fun he ↦ h (by nlinarith [xpos i, xpos j]))
+  have xi : Function.Injective x :=
+    (add_left_injective (1 : ℝ)).comp (Nat.cast_injective.comp Fin.val_injective)
+  have gap (i j) (hij : i ≠ j) : 0 < (x i ^ 2 - x j ^ 2) ^ 2 :=
+    sq_pos_of_ne_zero (sub_ne_zero.mpr (mt (sq_eq_sq₀ (xpos i).le (xpos j).le).mp (xi.ne hij)))
   let g (d : ℝ) (i) := reflected s.f s.t d (x i)
   let u (d : ℝ) (i) := s.t + d * (-x i)
   let v (d : ℝ) (i) : Site := (s.t + d * x i,
@@ -376,14 +366,14 @@ lemma cap_fan (m : ℕ) (s : Position caps) :
     refine (small_lt (fun d ↦ d ^ 2 * (x i ^ 4 - d)) (fun _ ↦ A * x i - x i ^ 2)
       (by fun_prop) continuous_const (by nlinarith [xpos i, xlt i])).and ?_
     exact eventually_all.mpr fun j ↦ eventually_all.mpr fun h ↦
-      small_lt id _ continuous_id continuous_const (gap i j h)
-  obtain ⟨d, hd, hdK, hg⟩ := small_pos (avoid.and good)
+      eventually_lt_nhds (gap i j h)
+  obtain ⟨d, hd, hdK, hg⟩ := Eventually.exists_gt (avoid.and good)
   have hu (i j) : (g d j).eval (u d i) = s.f.eval (u d i) +
       d ^ 3 * (x i ^ 4 - (x j ^ 2 - x i ^ 2) ^ 2) := by
     simpa only [even_two.neg_pow, (show Even 4 by decide).neg_pow] using
       reflected_eval s.f s.t d (x j) (-x i)
-  have hv : Function.Injective fun i ↦ (v d i).1 := fun _ _ h ↦
-    xi (mul_left_cancel₀ hd.ne' (add_left_cancel h))
+  have hscale := (add_right_injective s.t).comp (mul_right_injective₀ hd.ne')
+  have hv : Function.Injective (Prod.fst ∘ v d) := hscale.comp xi
   refine ⟨⟨v d, g d, u d, {q | B d q < H q}, isOpen_lt (by unfold B Quad.eval; fun_prop)
     (by unfold H; fun_prop), fun i ↦ (hg i).1, hv, ?_, fun i ↦ (hg i).2.2.1,
     ?_, ?_, ?_, ?_, ?_⟩⟩
@@ -407,7 +397,7 @@ lemma cap_fan (m : ℕ) (s : Position caps) :
     unfold u
     linarith only [hpos, show 0 ≤ d ^ 4 * x i ^ 4 by positivity]
   · intro i j e
-    have he := mul_left_cancel₀ hd.ne' (add_left_cancel e : d * (-x i) = d * x j)
+    have he : -x i = x j := hscale e
     linarith [xpos i, xpos j]
   · intro i j hij
     rw [hu, hu]
@@ -418,13 +408,11 @@ lemma cap_fan (m : ℕ) (s : Position caps) :
     · rintro q hq (hk | hk)
       · exact (hdK q hk).not_ge hq.le
       · exact lt_asymm (show H q < B d q from hq) hk
-    · rw [Finset.card_image_of_injective _ (fun i j h ↦ hv (congrArg Prod.fst h)),
-        Finset.card_univ, Fintype.card_fin]
+    · rw [Finset.card_image_of_injective _ hv.of_comp, Finset.card_univ, Fintype.card_fin]
     · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hq
       simp only [mem_ofPred_eq, v]
       linarith only [mul_lt_mul_of_pos_left (hg i).2.2.2.2.1 (pow_pos hd 2)]
-    · intro q hq _
-      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hq
+    · refine Finset.forall_mem_image.mpr fun i _ _ ↦ ?_
       exact (show ∀ k : Fin 3, k ≠ 0 → k ≠ 1 → k = 2 by decide) _ (hc i) (hb i)
 
 -- Only finitely many quadratic tests are needed: choose one for each coloring.
@@ -436,17 +424,13 @@ lemma cap_configuration (m : ℕ) :
   obtain ⟨S, hinj, hw⟩ := force_from_empty (cap_fan m) ⟨0, 0, 0⟩ (by intro q hq; simp at hq)
   let C := {c : S → Color // ∀ i, c i ≠ 0}
   let extend (c : C) (q : Site) : Color := if h : q ∈ S then c.val ⟨q, h⟩ else 1
-  have test (c : C) : ∃ F : Quad,
-      Wins (fun E ↦ E = {q | q.2 < F.eval q.1}) m S (extend c) ∅ := by
-    have hc (q) (hq : q ∈ S) : extend c q ≠ 0 := by
-      simpa [extend, hq] using c.property ⟨q, hq⟩
-    obtain ⟨E, ⟨F, he⟩, h⟩ := hw (extend c) hc
-    exact ⟨F, E, he, h⟩
-  choose F hf using test
+  choose E hE hwin using fun c : C ↦ hw (extend c) fun q hq ↦ by
+    simpa [extend, hq] using c.property ⟨q, hq⟩
+  choose F hf using hE
   refine ⟨S, hinj, Finset.univ.image F, fun c hc ↦ ?_⟩
   let k : C := ⟨fun i ↦ c i, fun i ↦ hc _ i.property⟩
-  obtain ⟨E, he, hd, hcard, j, hj⟩ := hf k
-  exact ⟨E, ⟨F k, Finset.mem_image_of_mem _ (Finset.mem_univ k), he⟩, hd, hcard, j,
+  obtain ⟨hd, hcard, j, hj⟩ := hwin k
+  exact ⟨E k, ⟨F k, Finset.mem_image_of_mem _ (Finset.mem_univ k), hf k⟩, hd, hcard, j,
     fun q hq h ↦ by simpa [extend, hq, k] using hj q hq h⟩
 
 -- Test x² < 1 ± y at ((kx + l)/d, (dky + v)/d²). This is a translation and a
@@ -535,11 +519,10 @@ variable (s₀ : Position lenses)
 -- to that sibling than to any other one.
 lemma offsets {S : Finset Site} (hi : InjOn Prod.fst (S : Set Site)) :
     ∃ e : ℝ, 0 < e ∧ ∀ i j : S, i ≠ j → e ^ 2 < (i.val.1 + e - j.val.1) ^ 2 := by
-  apply small_pos
+  apply Eventually.exists_gt
   refine eventually_all.mpr fun i ↦ eventually_all.mpr fun j ↦ eventually_all.mpr fun h ↦ ?_
-  have hne : i.val.1 ≠ j.val.1 := fun h' ↦ h (Subtype.ext (hi i.property j.property h'))
-  exact small_lt (fun e ↦ e ^ 2) (fun e ↦ (i.val.1 + e - j.val.1) ^ 2)
-    (by fun_prop) (by fun_prop) (by simpa using sq_pos_of_ne_zero (sub_ne_zero.mpr hne))
+  apply ContinuousAt.eventually_lt (by fun_prop) (by fun_prop)
+  simpa using sq_pos_of_ne_zero (sub_ne_zero.mpr (hi.injective.ne h))
 
 -- Old path vertices stay inside the tilted lens. The new vertex is exactly d⁴ below
 -- its upper boundary, and the unused room between the arcs tends to a positive limit.
@@ -563,11 +546,10 @@ lemma tilt_good (p : Site) (w : ℝ) :
   have old : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ q ∈ s₀.p,
       q.2 < (g d).eval q.1 ∧ (g d).eval q.1 < q.2 + width (g d) q.1 := by
     refine (eventually_all_finite s₀.p.finite_toSet).mpr fun q hq ↦ ?_
-    exact (small_lt (fun _ ↦ q.2) (fun d ↦ (g d).eval q.1) continuous_const
-      (by unfold g tilt Quad.eval; fun_prop) (by simpa [g, tilt, Quad.eval] using (hp q hq).1)).and
-      (small_lt (fun d ↦ (g d).eval q.1) (fun d ↦ q.2 + width (g d) q.1)
-        (by unfold g tilt Quad.eval; fun_prop) (by unfold width g tilt; fun_prop)
-        (by simpa [width, g, tilt, Quad.eval] using (hp q hq).2))
+    unfold width g tilt Quad.eval
+    apply Eventually.and <;> apply ContinuousAt.eventually_lt <;> try fun_prop
+    · simpa [Quad.eval] using (hp q hq).1
+    · simpa [width, Quad.eval] using (hp q hq).2
   filter_upwards [old, small_lt (fun _ ↦ 0) (fun d ↦ width (g d) (s₀.t + d ^ 2 * w))
     continuous_const (by unfold width g tilt; fun_prop) (by simpa [width, g, tilt] using hw),
     small_lt (fun d ↦ d ^ 4) (fun d ↦ width (g d) (s₀.t + d ^ 2 * p.1))
@@ -650,33 +632,27 @@ lemma lens_fan {S : Finset Site} (hi : InjOn Prod.fst (S : Set Site)) {J : Finse
     Nonempty (Fan s₀ m univ 0 S) := by
   obtain ⟨e, he, hsep⟩ := offsets hi
   let w (i : S) := i.val.1 + e
-  have hne {i j : S} (hij : i ≠ j) : i.val.1 ≠ j.val.1 :=
-    fun h ↦ hij (Subtype.ext (hi i.property j.property h))
-  obtain ⟨d, hd, htilt, hpair, havoid, hbottom⟩ := small_pos <|
+  obtain ⟨d, hd, htilt, hpair, havoid, hbottom⟩ := Eventually.exists_gt <|
     (eventually_all.mpr fun i : S ↦ tilt_good s₀ i.val (w i)).and <|
     (eventually_all.mpr fun i : S ↦ eventually_all.mpr fun j : S ↦
       eventually_all.mpr fun h : i ≠ j ↦
-        tilt_separates s₀ i.val j.val (hne h) e (hsep i j h)).and <|
+        tilt_separates s₀ i.val j.val (hi.injective.ne h) e (hsep i j h)).and <|
     (eventually_all.mpr fun F : J ↦ bottom_avoids s₀ F.val).and <|
     eventually_all.mpr fun F : J ↦ eventually_all.mpr fun i : S ↦ bottom_good s₀ F.val i.val e he
   let v := place s₀.f s₀.t d
   let g (i : S) := tilt s₀.f s₀.t d i.val
   let u (i : S) := s₀.t + d ^ 2 * w i
   let V : Set Site := {q | ∀ F : J, Y s₀.f F.val s₀.t d q < 0}
-  have hv : InjOn v (S : Set Site) := by
-    intro p hp q hq h
-    exact hi hp hq (mul_left_cancel₀ (pow_ne_zero 2 hd.ne') (add_left_cancel (congrArg Prod.fst h)))
-  refine ⟨⟨fun i ↦ v i.val, g, u, V, ?_, fun i ↦ (htilt i).1, ?_,
+  have hscale := (add_right_injective s₀.t).comp (mul_right_injective₀ (pow_ne_zero 2 hd.ne'))
+  have hv : InjOn (Prod.fst ∘ v) (S : Set Site) := hscale.comp_injOn hi
+  refine ⟨⟨fun i ↦ v i.val, g, u, V, ?_, fun i ↦ (htilt i).1, hv.injective,
     fun i ↦ (htilt i).2.2.2 hd, fun i ↦ (htilt i).2.2.1,
     fun i j h ↦ (hpair i j h hd).1, fun i ↦ ⟨(htilt i).2.1, fun F ↦ (hbottom F i hd).2⟩,
     ?_, fun i j h ↦ (hpair i j h hd).2, ?_⟩⟩
   · simp only [V, Set.ofPred_forall]
     exact isOpen_iInter_of_finite fun F ↦ isOpen_lt (by unfold Y X; fun_prop) continuous_const
-  · intro i j hij
-    exact Subtype.ext (hi i.property j.property (mul_left_cancel₀ (pow_ne_zero 2 hd.ne')
-      (add_left_cancel hij)))
   · intro i j h
-    have hx : i.val.1 + e = j.val.1 := mul_left_cancel₀ (pow_ne_zero 2 hd.ne') (add_left_cancel h)
+    have hx : i.val.1 + e = j.val.1 := hscale h
     by_cases hij : i = j
     · subst j; linarith
     · have := hsep i j hij
@@ -691,15 +667,13 @@ lemma lens_fan {S : Finset Site} (hi : InjOn Prod.fst (S : Set Site)) {J : Finse
     · rintro q hq (hold | hV)
       · exact disjoint_left.mp (havoid j).2 hq hold
       · exact lt_asymm (show 0 < Y s₀.f F s₀.t d q from hq.1) (hV j)
-    · rw [Finset.card_image_of_injOn (hv.mono fun _ h ↦ (ht h).1), hT]
-    · intro q hq
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
+    · rw [Finset.card_image_of_injOn (hv.of_comp.mono fun _ h ↦ (ht h).1), hT]
+    · rw [Finset.coe_image, image_subset_iff]
+      intro p hp
       let i : S := ⟨p, (ht hp).1⟩
       exact ⟨Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩,
         (hbottom j i hd).1.mpr (ht hp).2⟩
-    · intro q hq h
-      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hq
-      exact hk i.val i.property ((hbottom j i hd).1.mp h)
+    · exact Finset.forall_mem_image.mpr fun i _ h ↦ hk i.val i.property ((hbottom j i hd).1.mp h)
 
 lemma lens_configuration (m : ℕ) :
     ∃ S : Finset Site, ∀ c : Site → Color, Wins lensRange m S c ∅ := by
@@ -718,20 +692,15 @@ lemma point_injective : Function.Injective point := by
 def lens : Set Point := {p | p 0 ^ 2 < 1 + p 1 ∧ p 0 ^ 2 < 1 - p 1}
 
 lemma lens_convex : Convex ℝ lens := by
+  apply convex_iff_forall_pos.mpr
   rintro p ⟨hp, hp'⟩ q ⟨hq, hq'⟩ a b ha hb hab
   have h : (a * p 0 + b * q 0) ^ 2 ≤ a * p 0 ^ 2 + b * q 0 ^ 2 := by
-    have h₁ := mul_nonneg (mul_nonneg ha hb) (sq_nonneg (p 0 - q 0))
+    have h₁ := mul_nonneg (mul_nonneg ha.le hb.le) (sq_nonneg (p 0 - q 0))
     linear_combination h₁ + (a * p 0 ^ 2 + b * q 0 ^ 2) * hab
   simp only [lens, mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  constructor
-  · apply h.trans_lt
-    rcases ha.eq_or_lt with he | he
-    · rw [← he] at hab ⊢; simp at hab; simpa [hab] using hq
-    linarith only [mul_lt_mul_of_pos_left hp he, mul_le_mul_of_nonneg_left hq.le hb, hab]
-  · apply h.trans_lt
-    rcases ha.eq_or_lt with he | he
-    · rw [← he] at hab ⊢; simp at hab; simpa [hab] using hq'
-    linarith only [mul_lt_mul_of_pos_left hp' he, mul_le_mul_of_nonneg_left hq'.le hb, hab]
+  constructor <;> apply h.trans_lt
+  · linarith only [mul_lt_mul_of_pos_left hp ha, mul_lt_mul_of_pos_left hq hb, hab]
+  · linarith only [mul_lt_mul_of_pos_left hp' ha, mul_lt_mul_of_pos_left hq' hb, hab]
 
 lemma lens_homothet {E : Set Site} (hE : lensRange E) :
     ∃ a r, 0 < r ∧ ∀ p, point p ∈ homothet lens a r ↔ p ∈ E := by
@@ -744,13 +713,9 @@ lemma lens_homothet {E : Set Site} (hE : lensRange E) :
   have hz : a + r • z = point p := by
     ext i
     fin_cases i <;> simp [a, r, point, z] <;> field_simp <;> ring
-  have hm : point p ∈ homothet lens a r ↔ z ∈ lens := by
-    constructor
-    · rintro ⟨x, hx, he⟩
-      have : x = z := (smul_right_injective Point hr.ne') (add_left_cancel (he.trans hz.symm))
-      exact this ▸ hx
-    · exact fun h ↦ ⟨z, h, hz⟩
-  rw [hm]
+  have hinj : Function.Injective (fun x : Point ↦ a + r • x) :=
+    (add_right_injective a).comp (smul_right_injective Point hr.ne')
+  rw [← hz, homothet, hinj.mem_set_image]
   simp only [lens, z, point, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one, div_pow]
   field_simp
 
