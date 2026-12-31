@@ -49,20 +49,38 @@ namespace LowerBoundConjectureConstant
 
 open Finset Real
 
--- An upper bound for the binary entropy in nats divided by `θ`.
-private theorem entropy_div_le {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) :
-    (-(θ * Real.log θ) - (1 - θ) * Real.log (1 - θ)) / θ ≤ -Real.log θ + 1 := by
+-- For `0 < θ < 1`, the binary entropy in nats divided by `θ` is at most `1 - log θ`.
+private theorem one_div_mul_binEntropy_le {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) :
+    1 / θ * Real.binEntropy θ ≤ 1 - Real.log θ := by
   have h1θ : 0 < 1 - θ := by linarith
-  have hl : -Real.log (1 - θ) ≤ θ / (1 - θ) := by
-    have := Real.log_le_sub_one_of_pos (inv_pos.mpr h1θ)
-    rw [Real.log_inv] at this
-    have : (1 - θ)⁻¹ - 1 = θ / (1 - θ) := by field_simp; ring
-    linarith
-  rw [div_le_iff₀ h0]
-  have : (1 - θ) * (-Real.log (1 - θ)) ≤ θ := by
-    have := mul_le_mul_of_nonneg_left hl h1θ.le
-    rwa [mul_div_cancel₀ _ h1θ.ne'] at this
-  nlinarith
+  have := mul_le_mul_of_nonneg_left (Real.one_sub_inv_le_log_of_pos h1θ) h1θ.le
+  rw [mul_sub, mul_inv_cancel₀ h1θ.ne'] at this
+  rw [one_div_mul_eq_div, div_le_iff₀ h0, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub,
+    Real.negMulLog, Real.negMulLog]
+  linarith
+
+-- The logarithm of the lower bound for `k`, when `0 < θ < 1` and `0 < ε`.
+private theorem log_lower_bound_eq {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hε₀ : 0 < ε) :
+    Real.log (1 / (2 * exp 4) * √ε * (θ * (1 - θ)) ^ (3 / 2 : ℝ) *
+      (1 / (θ ^ θ * (1 - θ) ^ (1 - θ))) ^ (1 / ε)) =
+      -(Real.log 2 + 4) + Real.log ε / 2 + 3 / 2 * (Real.log θ + Real.log (1 - θ)) +
+        1 / ε * Real.binEntropy θ := by
+  have h1θ : 0 < 1 - θ := by linarith
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+    Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity),
+    Real.log_rpow (by positivity), Real.log_sqrt hε₀.le, one_div, Real.log_inv,
+    Real.log_mul (by positivity) (by positivity), Real.log_exp, Real.log_mul hθ₀.ne' h1θ.ne',
+    one_div (θ ^ θ * (1 - θ) ^ (1 - θ)), Real.log_inv,
+    Real.log_mul (by positivity) (by positivity), Real.log_rpow hθ₀, Real.log_rpow h1θ,
+    Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog, Real.negMulLog]
+  ring
+
+-- For positive `x`, `n` and `p`, `x log (x / (n p)) ≤ x (x / (n p) - 1)`, the logarithm expanded.
+private theorem mul_log_ratio_le {x n p : ℝ} (hx : 0 < x) (hn : 0 < n) (hp : 0 < p) :
+    x * (Real.log x - Real.log n - Real.log p) ≤ x * (x / (n * p) - 1) := by
+  have := Real.log_le_sub_one_of_pos (show 0 < x / (n * p) by positivity)
+  rw [Real.log_div hx.ne' (by positivity), Real.log_mul hn.ne' hp.ne'] at this
+  exact mul_le_mul_of_nonneg_left (by linarith) hx.le
 
 private theorem main_regime {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hε₀ : 0 < ε)
     {j k : ℕ} (hm : ((j + k : ℕ) : ℝ) ≤ 1 / ε) (hAm : 1 / ε - 1 / θ ≤ ((j + k : ℕ) : ℝ) + 1)
@@ -80,29 +98,10 @@ private theorem main_regime {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (h
   have hK0 : 0 < K := by rw [hK]; exact_mod_cast Nat.pos_of_ne_zero hk0
   have h1θ : 0 < 1 - θ := by linarith
   have hJK : 0 < J + K := by linarith
-  have heqH : Real.binEntropy θ = -(θ * Real.log θ) - (1 - θ) * Real.log (1 - θ) := by
-    rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
-    simp only [Real.negMulLog_eq_neg]
-    ring
-  have hH0 := heqH ▸ Real.binEntropy_nonneg hθ₀.le hθ₁.le
-  have hH2 := heqH ▸ Real.binEntropy_le_log_two (p := θ)
-  have hHθ := entropy_div_le hθ₀ hθ₁
-  set t := Real.log θ with ht
-  set u := Real.log (1 - θ) with hu
-  set hl := -(θ * t) - (1 - θ) * u with hhl
-  have ht0 : t < 0 := Real.log_neg hθ₀ hθ₁
-  have hu0 : u < 0 := Real.log_neg h1θ (by linarith)
-  -- logarithms of both sides
-  have hlogT : Real.log (1 / (2 * exp 4) * √ε * (θ * (1 - θ)) ^ (3 / 2 : ℝ) *
-      (1 / (θ ^ θ * (1 - θ) ^ (1 - θ))) ^ (1 / ε)) =
-      -(Real.log 2 + 4) + Real.log ε / 2 + 3 / 2 * (t + u) + 1 / ε * hl := by
-    rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity),
-      Real.log_rpow (by positivity), Real.log_sqrt hε₀.le, one_div, Real.log_inv,
-      Real.log_mul (by positivity) (by positivity), Real.log_exp, Real.log_mul hθ₀.ne' h1θ.ne',
-      one_div (θ ^ θ * (1 - θ) ^ (1 - θ)), Real.log_inv,
-      Real.log_mul (by positivity) (by positivity), Real.log_rpow hθ₀, Real.log_rpow h1θ, hhl]
-    ring
+  have hH0 := Real.binEntropy_nonneg hθ₀.le hθ₁.le
+  have hH2 := Real.binEntropy_le_log_two (p := θ)
+  have ht0 : Real.log θ < 0 := Real.log_neg hθ₀ hθ₁
+  have hu0 : Real.log (1 - θ) < 0 := Real.log_neg h1θ (by linarith)
   have hp1 : 1 - J / (J + K) = K / (J + K) := by field_simp; ring
   have hv : (J + K) * (J / (J + K)) * (1 - J / (J + K)) = J * K / (J + K) := by
     rw [hp1]; field_simp
@@ -126,60 +125,38 @@ private theorem main_regime {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (h
   have hLB : 0 < exp ((J + K) * Real.binEntropy (J / (J + K))) /
       √(8 * ((J + K) * (J / (J + K)) * (1 - J / (J + K)))) :=
     div_pos (Real.exp_pos _) (Real.sqrt_pos.mpr (by rw [hv]; positivity))
-  rw [← Real.log_le_log_iff (by positivity) hLB, hlogT, hlogB]
+  rw [← Real.log_le_log_iff (by positivity) hLB, log_lower_bound_eq hθ₀ hθ₁ hε₀, hlogB]
   -- the elementary estimates
   set f := J - θ * (J + K) with hf
   have hf0 : 0 < f := by rw [hf]; linarith
   have hf1 : f ≤ 1 := by rw [hf]; linarith
-  have F1 : J * (Real.log J - Real.log (J + K) - t) ≤ J * (J / ((J + K) * θ) - 1) := by
-    have := Real.log_le_sub_one_of_pos (show 0 < J / ((J + K) * θ) by positivity)
-    rw [Real.log_div hJ0.ne' (by positivity), Real.log_mul hJK.ne' hθ₀.ne'] at this
-    exact mul_le_mul_of_nonneg_left (by linarith) hJ0.le
-  have F2 : K * (Real.log K - Real.log (J + K) - u) ≤ K * (K / ((J + K) * (1 - θ)) - 1) := by
-    have := Real.log_le_sub_one_of_pos (show 0 < K / ((J + K) * (1 - θ)) by positivity)
-    rw [Real.log_div hK0.ne' (by positivity), Real.log_mul hJK.ne' h1θ.ne'] at this
-    exact mul_le_mul_of_nonneg_left (by linarith) hK0.le
+  have F1 := mul_log_ratio_le hJ0 hJK hθ₀
+  have F2 := mul_log_ratio_le hK0 hJK h1θ
   have F3 : J * (J / ((J + K) * θ) - 1) + K * (K / ((J + K) * (1 - θ)) - 1) =
       f ^ 2 / ((J + K) * θ * (1 - θ)) := by
     rw [hf]; field_simp; ring
   have F4 : f ^ 2 / ((J + K) * θ * (1 - θ)) ≤ 1 := by
-    rw [div_le_one (by positivity)]; nlinarith
-  have F5 : -(J * t) - K * u = (J + K) * hl + f * (u - t) := by rw [hhl, hf]; ring
-  have F6 : u ≤ f * (u - t) := by
-    rcases le_or_gt 0 (u - t) with h | h
-    · linarith [mul_nonneg hf0.le h]
-    · have := mul_le_mul_of_nonpos_right hf1 h.le
-      linarith
-  have F7 : (1 / ε - 1 / θ - 1) * hl ≤ (J + K) * hl := mul_le_mul_of_nonneg_right (by linarith) hH0
-  have F8 : 1 / θ * hl ≤ -t + 1 := by rw [one_div_mul_eq_div]; exact hHθ
-  have F10 : Real.log ε - Real.log 2 - t - u ≤ Real.log (J + K) - Real.log J - Real.log K := by
-    have hθJK : (J + K) * θ * (1 - θ) ≤ (J + K) * θ :=
-      mul_le_of_le_one_right (by positivity) (by linarith)
-    have hJle : J ≤ 2 * θ * (J + K) := by linarith
-    have hKle : K ≤ (1 - θ) * (J + K) := by linarith
-    have hprod : J * K ≤ 2 * θ * (1 - θ) * (J + K) ^ 2 := by
-      calc J * K ≤ (2 * θ * (J + K)) * ((1 - θ) * (J + K)) :=
-            mul_le_mul hJle hKle hK0.le (by positivity)
-        _ = 2 * θ * (1 - θ) * (J + K) ^ 2 := by ring
-    have hεJK : ε * (J + K) ≤ 1 := by
-      rw [le_div_iff₀ hε₀] at hm; linarith
-    have hle : ε / (2 * θ * (1 - θ)) ≤ (J + K) / (J * K) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      calc ε * (J * K) ≤ ε * (2 * θ * (1 - θ) * (J + K) ^ 2) :=
-            mul_le_mul_of_nonneg_left hprod hε₀.le
-        _ = 2 * θ * (1 - θ) * (J + K) * (ε * (J + K)) := by ring
-        _ ≤ 2 * θ * (1 - θ) * (J + K) * 1 :=
-            mul_le_mul_of_nonneg_left hεJK (by positivity)
-        _ = (J + K) * (2 * θ * (1 - θ)) := by ring
-    have := Real.log_le_log (by positivity) hle
-    rw [Real.log_div hε₀.ne' (by positivity), Real.log_mul (by positivity) h1θ.ne',
-      Real.log_mul (by norm_num) hθ₀.ne', Real.log_div hJK.ne' (by positivity),
-      Real.log_mul hJ0.ne' hK0.ne'] at this
-    linarith
-  have hl2 : Real.log 2 ≤ 1 := by
-    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
-    linarith
-  linarith [F1, F2, F3, F4, F5, F6, F7, F8, hH2, F10, hl2, ht0, hu0]
+    rw [div_le_one (by positivity)]; exact (pow_le_one₀ hf0.le hf1).trans hreg
+  have F5 : -(J * Real.log θ) - K * Real.log (1 - θ) =
+      (J + K) * Real.binEntropy θ + f * (Real.log (1 - θ) - Real.log θ) := by
+    rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog, Real.negMulLog, hf]
+    ring
+  have F6 : Real.log (1 - θ) ≤ f * (Real.log (1 - θ) - Real.log θ) := by
+    linarith [mul_nonneg hf0.le (neg_pos.mpr ht0).le,
+      mul_nonneg (sub_nonneg.mpr hf1) (neg_pos.mpr hu0).le]
+  have F7 : (1 / ε - 1 / θ - 1) * Real.binEntropy θ ≤ (J + K) * Real.binEntropy θ :=
+    mul_le_mul_of_nonneg_right (by linarith) hH0
+  have F8 := one_div_mul_binEntropy_le hθ₀ hθ₁
+  -- `J ≤ 2 θ (J + K)`, `K ≤ (1 - θ) (J + K)` and `J + K ≤ 1 / ε`, in logarithms
+  have F9 : Real.log J ≤ Real.log 2 + Real.log θ + Real.log (J + K) := by
+    rw [← Real.log_mul two_ne_zero hθ₀.ne', ← Real.log_mul (by positivity) hJK.ne']
+    exact Real.log_le_log hJ0 (by linarith [mul_pos hJK (pow_pos hθ₀ 2)])
+  have F10 : Real.log K ≤ Real.log (1 - θ) + Real.log (J + K) := by
+    rw [← Real.log_mul h1θ.ne' hJK.ne']
+    exact Real.log_le_log hK0 (by linarith)
+  have F11 := Real.log_le_log hJK hm
+  rw [one_div, Real.log_inv] at F11
+  linarith [Real.log_le_sub_one_of_pos (zero_lt_two' ℝ)]
 
 -- The small regime: the target is at most `1`.
 private theorem small_regime {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hε₀ : 0 < ε) (hε : ε < θ)
@@ -187,50 +164,20 @@ private theorem small_regime {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (
     1 / (2 * exp 4) * √ε * (θ * (1 - θ)) ^ (3 / 2 : ℝ) *
         (1 / (θ ^ θ * (1 - θ) ^ (1 - θ))) ^ (1 / ε) ≤ 1 := by
   have h1θ : 0 < 1 - θ := by linarith
-  have heqH : Real.binEntropy θ = -(θ * Real.log θ) - (1 - θ) * Real.log (1 - θ) := by
-    rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
-    simp only [Real.negMulLog_eq_neg]
-    ring
-  have hH0 := heqH ▸ Real.binEntropy_nonneg hθ₀.le hθ₁.le
-  have hH2 := heqH ▸ Real.binEntropy_le_log_two (p := θ)
-  have hHθ := entropy_div_le hθ₀ hθ₁
-  set t := Real.log θ with ht
-  set u := Real.log (1 - θ) with hu
-  set hl := -(θ * t) - (1 - θ) * u with hhl
-  have ht0 : t < 0 := Real.log_neg hθ₀ hθ₁
-  have hu0 : u < 0 := Real.log_neg h1θ (by linarith)
-  -- `hl / (θ (1 - θ)) ≤ 2 - t - u`
-  have hθlog : θ * (-t) ≤ 1 - θ := by
-    have h := Real.log_le_sub_one_of_pos (inv_pos.mpr hθ₀)
-    rw [Real.log_inv] at h
-    have h' := mul_le_mul_of_nonneg_left h hθ₀.le
-    rw [mul_sub, mul_inv_cancel₀ hθ₀.ne', mul_one] at h'
-    rw [ht]; linarith
-  have hHθ' : hl / (1 - θ) ≤ -u + 1 := by
-    rw [div_le_iff₀ h1θ, hhl]; nlinarith
-  have hprod : hl / (θ * (1 - θ)) ≤ 2 - t - u := by
-    have : hl / (θ * (1 - θ)) = hl / θ + hl / (1 - θ) := by field_simp; ring
-    linarith
-  rw [← Real.log_nonpos_iff (by positivity)]
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
-    Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity),
-    Real.log_rpow (by positivity), Real.log_sqrt hε₀.le, one_div (2 * exp 4), Real.log_inv,
-    Real.log_mul (by positivity) (by positivity), Real.log_exp, Real.log_mul hθ₀.ne' h1θ.ne',
-    one_div (θ ^ θ * (1 - θ) ^ (1 - θ)), Real.log_inv,
-    Real.log_mul (by positivity) (by positivity), Real.log_rpow hθ₀, Real.log_rpow h1θ]
-  -- `1 / ε ≤ m + 1 + 1 / θ` and `m ≤ 1 / (θ (1 - θ))`
-  have hm : (m : ℝ) ≤ 1 / (θ * (1 - θ)) := by
-    rw [le_div_iff₀ (by positivity)]; nlinarith
-  have hεθ : Real.log ε ≤ t := Real.log_le_log hε₀ hε.le
-  have hpow : 1 / ε * hl ≤ (1 / (θ * (1 - θ)) + 1 + 1 / θ) * hl :=
-    mul_le_mul_of_nonneg_right (by linarith) hH0
-  have e1 : 1 / (θ * (1 - θ)) * hl ≤ 2 - t - u := by rw [one_div_mul_eq_div]; exact hprod
-  have e2 : 1 / θ * hl ≤ -t + 1 := by rw [one_div_mul_eq_div]; exact hHθ
-  have hl2 : Real.log 2 ≤ 1 := by
-    have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num); linarith
-  have hl20 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  rw [hhl] at hpow e1 e2 hH2
-  nlinarith
+  have ht0 : Real.log θ < 0 := Real.log_neg hθ₀ hθ₁
+  have hu0 : Real.log (1 - θ) < 0 := Real.log_neg h1θ (by linarith)
+  have e₁ := one_div_mul_binEntropy_le hθ₀ hθ₁
+  have e₂ := one_div_mul_binEntropy_le h1θ (by linarith)
+  rw [Real.binEntropy_one_sub] at e₂
+  rw [← Real.log_nonpos_iff (by positivity), log_lower_bound_eq hθ₀ hθ₁ hε₀]
+  -- `1 / ε ≤ m + 1 + 1 / θ` and `m ≤ 1 / (θ (1 - θ)) = 1 / θ + 1 / (1 - θ)`
+  have hm : (m : ℝ) ≤ 1 / θ + 1 / (1 - θ) := by
+    rw [div_add_div _ _ hθ₀.ne' h1θ.ne', le_div_iff₀ (by positivity)]; linarith
+  have hεθ : Real.log ε ≤ Real.log θ := Real.log_le_log hε₀ hε.le
+  have hpow : 1 / ε * Real.binEntropy θ ≤
+      (1 / θ + 1 / (1 - θ) + 1 + 1 / θ) * Real.binEntropy θ :=
+    mul_le_mul_of_nonneg_right (by linarith) (Real.binEntropy_nonneg hθ₀.le hθ₁.le)
+  linarith [Real.binEntropy_le_log_two (p := θ)]
 
 -- Products of distinct subsets of pairwise coprime factors larger than one differ.
 private theorem prod_injOn {ι : Type*} (s : Finset ι) (a : ι → ℕ) (ha : ∀ i ∈ s, 2 ≤ a i)
@@ -249,14 +196,22 @@ private theorem prod_injOn {ι : Type*} (s : Finset ι) (a : ι → ℕ) (ha : �
     omega
   exact Finset.Subset.antisymm (sub hS hS' h) (sub hS' hS h.symm)
 
-private theorem factor_bounds {m M K i : ℕ} (hM : 1 ≤ M) (hi : i < m) :
-    K * M ≤ 1 + (K + i + 1) * M ∧ 1 + (K + i + 1) * M ≤ (K + m + 1) * M := by
+-- For `1 ≤ M` and `S ⊆ {0, …, m - 1}`, the product of the factors `1 + (K + i + 1) M` with `i ∈ S`
+-- lies between the powers `(K M) ^ |S|` and `((K + m + 1) M) ^ |S|`.
+private theorem prod_bounds {m M : ℕ} (K : ℕ) (hM : 1 ≤ M) {S : Finset ℕ} (hS : S ⊆ range m) :
+    ((K : ℝ) * M) ^ #S ≤ ((∏ i ∈ S, (1 + (K + i + 1) * M) : ℕ) : ℝ) ∧
+      ((∏ i ∈ S, (1 + (K + i + 1) * M) : ℕ) : ℝ) ≤ (((K : ℝ) + m + 1) * M) ^ #S := by
   constructor
-  · nlinarith
-  · have : (K + i + 1) * M + M ≤ (K + m + 1) * M := by
-      have : K + i + 1 + 1 ≤ K + m + 1 := by omega
+  · exact_mod_cast Finset.pow_card_le_prod S _ (K * M) fun i _ => by nlinarith
+  · exact_mod_cast Finset.prod_le_pow_card S _ ((K + m + 1) * M) fun i hi => by
+      have := Finset.mem_range.mp (hS hi)
       nlinarith
-    omega
+
+-- For real `0 < x` and `θ`, the powers `x ^ (j - θ m)` and `(x ^ m) ^ θ` multiply to `x ^ j`.
+private theorem rpow_sub_mul_pow_rpow {x θ : ℝ} (hx : 0 < x) (m j : ℕ) :
+    x ^ ((j : ℝ) - θ * m) * (x ^ m) ^ θ = x ^ j := by
+  rw [← Real.rpow_natCast x m, ← Real.rpow_mul hx.le, ← Real.rpow_add hx, mul_comm (m : ℝ),
+    sub_add_cancel, Real.rpow_natCast]
 
 private theorem construction {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hε₀ : 0 < ε)
     {m j : ℕ} (hj0 : 0 < j) (hjm : j ≤ m) (hf : θ * m < j)
@@ -271,7 +226,7 @@ private theorem construction {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (
   have hf0 : 0 < f := by rw [hfdef]; linarith
   set β : ℝ := ε * (m + f / θ) with hβdef
   have hβ1 : 0 < 1 - β := by linarith
-  set B₀ : ℝ := 2 ^ (1 / θ + 1 + m) with hB₀
+  set B₀ : ℝ := 2 * 2 ^ (1 / θ) * 2 ^ m with hB₀
   set C : ℝ := 2 * j * (m + 2) * B₀ ^ ε * (M : ℝ) ^ β with hC
   have hC0 : 0 ≤ C := by positivity
   set K₀ : ℕ := max (4 * j * (m + 1) + m + 2) ⌈C ^ (1 / (1 - β))⌉₊ with hK₀
@@ -289,77 +244,58 @@ private theorem construction {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (
   let P : ℕ → ℕ := fun K => ∏ i ∈ range m, (1 + (K + i + 1) * M)
   have hPpos : ∀ K, 0 < P K := fun K => Finset.prod_pos fun i _ => by positivity
   have hPlow : ∀ K : ℕ, ((K : ℝ) * M) ^ m ≤ (P K : ℝ) := fun K => by
-    have := Finset.pow_card_le_prod (range m) (fun i => 1 + (K + i + 1) * M) (K * M)
-      fun i hi => (factor_bounds hM (Finset.mem_range.mp hi)).1
-    rw [Finset.card_range] at this
-    exact_mod_cast this
-  have hPhigh : ∀ K : ℕ, (P K : ℝ) ≤ (((K : ℝ) + m + 1) * M) ^ m := fun K => by
-    have := Finset.prod_le_pow_card (range m) (fun i => 1 + (K + i + 1) * M) ((K + m + 1) * M)
-      fun i hi => (factor_bounds hM (Finset.mem_range.mp hi)).2
-    rw [Finset.card_range] at this
-    exact_mod_cast this
+    simpa only [Finset.card_range] using (prod_bounds K hM (Finset.Subset.refl (range m))).1
+  have hPhigh : ∀ K : ℕ, m + 2 ≤ K → (P K : ℝ) ≤ 2 ^ m * ((K : ℝ) * M) ^ m := fun K hK => by
+    have hK' : (m : ℝ) + 2 ≤ K := by exact_mod_cast hK
+    rw [← mul_pow]
+    refine (prod_bounds K hM (Finset.Subset.refl (range m))).2.trans ?_
+    rw [Finset.card_range]
+    exact pow_le_pow_left₀ (by positivity) (by nlinarith) m
   let N : ℕ → ℕ := fun K => R * P K
   have hNcast : ∀ K, ((N K : ℕ) : ℝ) = R * P K := fun K => by push_cast [N]; rfl
   have hRnat : 0 < R := by exact_mod_cast hRpos
   have hNpos : ∀ K, 0 < N K := fun K => Nat.mul_pos hRnat (hPpos K)
   -- `K₀` fails the test `N K ^ θ ≤ (K M) ^ j`
   have hfail : ((K₀ : ℝ) * M) ^ j < ((N K₀ : ℕ) : ℝ) ^ θ := by
-    have h1 : ((R : ℝ) * ((K₀ : ℝ) * M) ^ m) ^ θ ≤ ((N K₀ : ℕ) : ℝ) ^ θ := by
-      apply Real.rpow_le_rpow (by positivity) _ hθ₀.le
-      rw [hNcast]
-      exact mul_le_mul_of_nonneg_left (hPlow K₀) hRpos.le
     have hR' : 2 * ((K₀ : ℝ) * M) ^ f ≤ (R : ℝ) ^ θ := by
       have e : ((2 : ℝ) ^ (1 / θ) * ((K₀ : ℝ) * M) ^ (f / θ)) ^ θ = 2 * ((K₀ : ℝ) * M) ^ f := by
         rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by norm_num),
           ← Real.rpow_mul hK₀pos.le, one_div_mul_cancel hθ₀.ne', div_mul_cancel₀ _ hθ₀.ne',
           Real.rpow_one]
       rw [← e]; exact Real.rpow_le_rpow (by positivity) hRge hθ₀.le
-    have hpow : (((K₀ : ℝ) * M) ^ m) ^ θ = ((K₀ : ℝ) * M) ^ (θ * m) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hK₀pos.le, mul_comm (m : ℝ) θ]
-    have h2 : 2 * ((K₀ : ℝ) * M) ^ f * ((K₀ : ℝ) * M) ^ (θ * m) ≤
-        ((R : ℝ) * ((K₀ : ℝ) * M) ^ m) ^ θ := by
-      rw [Real.mul_rpow hRpos.le (by positivity), hpow]
-      exact mul_le_mul_of_nonneg_right hR' (by positivity)
-    have h3 : 2 * ((K₀ : ℝ) * M) ^ f * ((K₀ : ℝ) * M) ^ (θ * m) = 2 * ((K₀ : ℝ) * M) ^ j := by
-      rw [mul_assoc, ← Real.rpow_add hK₀pos, hfdef,
-        show (j : ℝ) - θ * m + θ * m = j by ring, Real.rpow_natCast]
-    have : 0 < ((K₀ : ℝ) * M) ^ j := by positivity
-    linarith
+    calc ((K₀ : ℝ) * M) ^ j < 2 * ((K₀ : ℝ) * M) ^ j := by linarith [pow_pos hK₀pos j]
+      _ = 2 * ((K₀ : ℝ) * M) ^ f * (((K₀ : ℝ) * M) ^ m) ^ θ := by
+          rw [mul_assoc, rpow_sub_mul_pow_rpow hK₀pos]
+      _ ≤ (R : ℝ) ^ θ * (((K₀ : ℝ) * M) ^ m) ^ θ :=
+          mul_le_mul_of_nonneg_right hR' (by positivity)
+      _ = ((R : ℝ) * ((K₀ : ℝ) * M) ^ m) ^ θ := (Real.mul_rpow hRpos.le (by positivity)).symm
+      _ ≤ ((N K₀ : ℕ) : ℝ) ^ θ := by
+          rw [hNcast]
+          exact Real.rpow_le_rpow (by positivity)
+            (mul_le_mul_of_nonneg_left (hPlow K₀) hRpos.le) hθ₀.le
   -- some `K₁ ≥ K₀` passes the test
-  set T : ℝ := ((R : ℝ) ^ θ * 2 ^ (θ * m)) ^ (1 / f) with hT
+  set T : ℝ := ((R : ℝ) ^ θ * (2 ^ m) ^ θ) ^ (1 / f) with hT
   set K₁ : ℕ := max K₀ ⌈T⌉₊ with hK₁
   have hK₁K₀ : K₀ ≤ K₁ := le_max_left _ _
   have hgood : ((N K₁ : ℕ) : ℝ) ^ θ ≤ ((K₁ : ℝ) * M) ^ j := by
     have hK₁T : T ≤ K₁ := (Nat.le_ceil _).trans (by exact_mod_cast le_max_right _ _)
-    have hK₁m : (m : ℝ) + 2 ≤ K₁ := by
-      have : m + 2 ≤ K₁ := by omega
-      exact_mod_cast this
     have hK₁pos : (0 : ℝ) < (K₁ : ℝ) * M := by
-      have : (1 : ℝ) ≤ K₁ := by linarith
+      have : (1 : ℝ) ≤ K₁ := by exact_mod_cast (show 1 ≤ K₁ by omega)
       positivity
-    have hN : ((N K₁ : ℕ) : ℝ) ≤ R * (2 * ((K₁ : ℝ) * M)) ^ m := by
-      rw [hNcast]
-      refine mul_le_mul_of_nonneg_left ((hPhigh K₁).trans ?_) hRpos.le
-      apply pow_le_pow_left₀ (by positivity)
-      nlinarith
-    have hTf : T ^ f = (R : ℝ) ^ θ * 2 ^ (θ * m) := by
-      rw [hT, ← Real.rpow_mul (by positivity), one_div_mul_cancel hf0.ne', Real.rpow_one]
-    have hTle : (R : ℝ) ^ θ * 2 ^ (θ * m) ≤ ((K₁ : ℝ) * M) ^ f := by
-      rw [← hTf]
-      apply Real.rpow_le_rpow (by positivity) _ hf0.le
-      nlinarith
-    calc ((N K₁ : ℕ) : ℝ) ^ θ ≤ ((R : ℝ) * (2 * ((K₁ : ℝ) * M)) ^ m) ^ θ :=
-          Real.rpow_le_rpow (by positivity) hN hθ₀.le
-      _ = (R : ℝ) ^ θ * 2 ^ (θ * m) * ((K₁ : ℝ) * M) ^ (θ * m) := by
-          rw [Real.mul_rpow hRpos.le (by positivity), ← Real.rpow_natCast,
-            ← Real.rpow_mul (by positivity), Real.mul_rpow (by norm_num) hK₁pos.le,
-            mul_comm (m : ℝ) θ,
-            mul_assoc]
-      _ ≤ ((K₁ : ℝ) * M) ^ f * ((K₁ : ℝ) * M) ^ (θ * m) :=
+    have hTle : (R : ℝ) ^ θ * (2 ^ m) ^ θ ≤ ((K₁ : ℝ) * M) ^ f := by
+      rw [← Real.rpow_one ((R : ℝ) ^ θ * (2 ^ m) ^ θ), ← one_div_mul_cancel hf0.ne',
+        Real.rpow_mul (by positivity), ← hT]
+      exact Real.rpow_le_rpow (by positivity) (by nlinarith) hf0.le
+    calc ((N K₁ : ℕ) : ℝ) ^ θ ≤ ((R : ℝ) * (2 ^ m * ((K₁ : ℝ) * M) ^ m)) ^ θ := by
+          rw [hNcast]
+          exact Real.rpow_le_rpow (by positivity)
+            (mul_le_mul_of_nonneg_left (hPhigh K₁ (by omega)) hRpos.le) hθ₀.le
+      _ = (R : ℝ) ^ θ * (2 ^ m) ^ θ * (((K₁ : ℝ) * M) ^ m) ^ θ := by
+          rw [Real.mul_rpow hRpos.le (by positivity),
+            Real.mul_rpow (by positivity) (by positivity), mul_assoc]
+      _ ≤ ((K₁ : ℝ) * M) ^ f * (((K₁ : ℝ) * M) ^ m) ^ θ :=
           mul_le_mul_of_nonneg_right hTle (by positivity)
-      _ = ((K₁ : ℝ) * M) ^ j := by
-          rw [← Real.rpow_add hK₁pos, hfdef, show (j : ℝ) - θ * m + θ * m = j by ring,
-            Real.rpow_natCast]
+      _ = ((K₁ : ℝ) * M) ^ j := rpow_sub_mul_pow_rpow hK₁pos m j
   -- the first `K ≥ K₀` that passes the test
   have hex : ∃ K, K₀ ≤ K ∧ ((N K : ℕ) : ℝ) ^ θ ≤ ((K : ℝ) * M) ^ j := ⟨K₁, hK₁K₀, hgood⟩
   obtain ⟨hKK₀, hKgood⟩ := Nat.find_spec hex
@@ -398,9 +334,6 @@ private theorem construction {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (
   -- the size of `N K`
   set n := N K with hn
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hNpos K
-  have hKm : (m : ℝ) + 2 ≤ K := by
-    have : m + 2 ≤ K := by omega
-    exact_mod_cast this
   have hKj : 4 * (j : ℝ) * (m + 1) ≤ K := by
     have : 4 * j * (m + 1) ≤ K := by omega
     exact_mod_cast this
@@ -412,39 +345,18 @@ private theorem construction {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (
   have hnle : (n : ℝ) ≤ B₀ * ((K : ℝ) * M) ^ (m + f / θ) := by
     have hKM1 : (1 : ℝ) ≤ (K : ℝ) * M := one_le_mul_of_one_le_of_one_le hK1 hMR
     have hfθ : 0 ≤ f / θ := div_nonneg hf0.le hθ₀.le
-    have hR2 : (R : ℝ) ≤ 2 ^ (1 / θ + 1) * ((K : ℝ) * M) ^ (f / θ) := by
-      have hmono : ((K₀ : ℝ) * M) ^ (f / θ) ≤ ((K : ℝ) * M) ^ (f / θ) := by
-        apply Real.rpow_le_rpow hK₀pos.le _ hfθ
-        have : (K₀ : ℝ) ≤ K := by exact_mod_cast hKK₀
-        exact mul_le_mul_of_nonneg_right this (by positivity)
-      have h1 : (1 : ℝ) ≤ ((K : ℝ) * M) ^ (f / θ) := Real.one_le_rpow hKM1 hfθ
-      have h2 : (1 : ℝ) ≤ 2 ^ (1 / θ) := Real.one_le_rpow (by norm_num) (by positivity)
-      have h3 : (1 : ℝ) ≤ 2 ^ (1 / θ) * ((K : ℝ) * M) ^ (f / θ) :=
-        one_le_mul_of_one_le_of_one_le h2 h1
-      have h4 : (2 : ℝ) ^ (1 / θ) * ((K₀ : ℝ) * M) ^ (f / θ) ≤
-          2 ^ (1 / θ) * ((K : ℝ) * M) ^ (f / θ) := mul_le_mul_of_nonneg_left hmono (by positivity)
-      rw [Real.rpow_add (by norm_num), Real.rpow_one]
+    have hR2 : (R : ℝ) ≤ 2 * 2 ^ (1 / θ) * ((K : ℝ) * M) ^ (f / θ) := by
+      have hmono : (2 : ℝ) ^ (1 / θ) * ((K₀ : ℝ) * M) ^ (f / θ) ≤
+          2 ^ (1 / θ) * ((K : ℝ) * M) ^ (f / θ) := by gcongr
+      have h1 : (1 : ℝ) ≤ 2 ^ (1 / θ) * ((K : ℝ) * M) ^ (f / θ) :=
+        one_le_mul_of_one_le_of_one_le (Real.one_le_rpow (by norm_num) (by positivity))
+          (Real.one_le_rpow hKM1 hfθ)
       linarith
-    have hP2 : (P K : ℝ) ≤ 2 ^ m * ((K : ℝ) * M) ^ m := by
-      refine (hPhigh K).trans ?_
-      rw [← mul_pow]
-      apply pow_le_pow_left₀ (by positivity)
-      calc ((K : ℝ) + m + 1) * M ≤ (2 * K) * M :=
-            mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-        _ = 2 * ((K : ℝ) * M) := by ring
     calc (n : ℝ) = R * P K := hNcast K
-      _ ≤ (2 ^ (1 / θ + 1) * ((K : ℝ) * M) ^ (f / θ)) * (2 ^ m * ((K : ℝ) * M) ^ m) :=
-          mul_le_mul hR2 hP2 (by positivity) (by positivity)
+      _ ≤ (2 * 2 ^ (1 / θ) * ((K : ℝ) * M) ^ (f / θ)) * (2 ^ m * ((K : ℝ) * M) ^ m) :=
+          mul_le_mul hR2 (hPhigh K (by omega)) (by positivity) (by positivity)
       _ = B₀ * ((K : ℝ) * M) ^ (m + f / θ) := by
-          have e1 : (2 : ℝ) ^ (1 / θ + 1 + (m : ℝ)) = 2 ^ (1 / θ) * 2 * 2 ^ m := by
-            rw [Real.rpow_add (by norm_num), Real.rpow_add (by norm_num), Real.rpow_one,
-              Real.rpow_natCast]
-          have e2 : ((K : ℝ) * M) ^ ((m : ℝ) + f / θ) =
-              ((K : ℝ) * M) ^ m * ((K : ℝ) * M) ^ (f / θ) := by
-            rw [Real.rpow_add hUpos, Real.rpow_natCast]
-          have e3 : (2 : ℝ) ^ (1 / θ + 1) = 2 ^ (1 / θ) * 2 := by
-            rw [Real.rpow_add (by norm_num), Real.rpow_one]
-          rw [hB₀, e1, e2, e3]
+          rw [hB₀, Real.rpow_add hUpos, Real.rpow_natCast]
           ring
   -- `n ^ (-ε)` is not too small
   have hz : 2 * j * (m + 2) / K ≤ (n : ℝ) ^ (-ε) := by
@@ -469,15 +381,8 @@ private theorem construction {θ ε : ℝ} (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (
     intro S hS
     rw [Finset.mem_powersetCard] at hS
     obtain ⟨hSsub, hScard⟩ := hS
-    have hlo := Finset.pow_card_le_prod S (fun i => 1 + (K + i + 1) * M) (K * M)
-      fun i hi => (factor_bounds hM (Finset.mem_range.mp (hSsub hi))).1
-    have hhi := Finset.prod_le_pow_card S (fun i => 1 + (K + i + 1) * M) ((K + m + 1) * M)
-      fun i hi => (factor_bounds hM (Finset.mem_range.mp (hSsub hi))).2
-    rw [hScard] at hlo hhi
-    have hlo' : ((K : ℝ) * M) ^ j ≤ ((∏ i ∈ S, (1 + (K + i + 1) * M) : ℕ) : ℝ) := by
-      exact_mod_cast hlo
-    have hhi' : ((∏ i ∈ S, (1 + (K + i + 1) * M) : ℕ) : ℝ) ≤ (((K : ℝ) + m + 1) * M) ^ j := by
-      exact_mod_cast hhi
+    obtain ⟨hlo', hhi'⟩ := prod_bounds K hM hSsub
+    rw [hScard] at hlo' hhi'
     refine ⟨hKgood.trans hlo', hhi'.trans ?_⟩
     set z := (n : ℝ) ^ (-ε) with hzdef
     have hz1 : z ≤ 1 := by
@@ -604,18 +509,11 @@ public theorem exists_lower_bound_conjecture_constant :
     have hj₂ : (j : ℝ) ≤ θ * m + 1 := by
       rw [hj]; push_cast; linarith [Nat.floor_le hθm0]
     have hjm : j < m := by
+      have hm0 : (0 : ℝ) < m := by
+        by_contra hcon
+        nlinarith [mul_pos hθ₀ (sub_pos.mpr hθ₁)]
       have hm1 : 1 < (m : ℝ) * (1 - θ) := by
-        have : (m : ℝ) * θ * (1 - θ) < (m : ℝ) * (1 - θ) := by
-          have : 0 < (m : ℝ) * (1 - θ) := by
-            by_contra hcon
-            push Not at hcon
-            have : (m : ℝ) * θ * (1 - θ) ≤ 0 := by
-              have h' : (m : ℝ) * θ * (1 - θ) = θ * ((m : ℝ) * (1 - θ)) := by ring
-              rw [h']; exact mul_nonpos_of_nonneg_of_nonpos hθ₀.le hcon
-            linarith
-          have h' : (m : ℝ) * θ * (1 - θ) = θ * ((m : ℝ) * (1 - θ)) := by ring
-          rw [h']; nlinarith
-        linarith
+        nlinarith [mul_pos hm0 (pow_pos (sub_pos.mpr hθ₁) 2)]
       have : (j : ℝ) < m := by nlinarith
       exact_mod_cast this
     have hβ : ε * (m + (j - θ * m) / θ) < 1 := by
