@@ -42,26 +42,24 @@ open Complex
 
 /-! ### One piece of the polynomial -/
 
+/-- **Trivial bound for a Dirichlet polynomial.** If every `n ∈ S` is positive and `‖c n‖ ≤ 1` for
+every `n ∈ S`, then for real `t` the sum `∑ n ∈ S, c n * n ^ (I * t)` has norm at most the number
+of its terms. -/
+private lemma norm_sum_mul_cpow_le_card {S : Finset ℕ} {c : ℕ → ℂ} (hS : ∀ n ∈ S, 0 < n)
+    (hc : ∀ n ∈ S, ‖c n‖ ≤ 1) (t : ℝ) : ‖∑ n ∈ S, c n * (n : ℂ) ^ (I * t)‖ ≤ S.card := by
+  refine (norm_sum_le_of_le S (n := fun _ => (1 : ℝ)) fun n hn => ?_).trans_eq (by simp)
+  rw [norm_mul, norm_natCast_cpow_of_pos (hS n hn)]
+  simpa using hc n hn
+
 private lemma norm_weightedExpSum_le {X : ℝ} (hX : 1 ≤ X) (τ : ℝ) :
     ‖weightedExpSum X τ‖ ≤ X + 1 := by
   unfold weightedExpSum
-  refine (norm_sum_le _ _).trans ?_
-  have hterm : ∀ n ∈ Finset.Icc ⌈X⌉₊ ⌊2 * X⌋₊,
-      ‖(weight ((n : ℝ) / X) : ℂ) * (n : ℂ) ^ (I * τ)‖ ≤ 1 := by
-    intro n hn
-    have hn1 : (1 : ℝ) ≤ n := by
-      have := (Finset.mem_Icc.mp hn).1
-      have h2 : (1 : ℕ) ≤ ⌈X⌉₊ := Nat.one_le_iff_ne_zero.mpr (by
-        intro h; rw [Nat.ceil_eq_zero] at h; linarith)
-      exact_mod_cast h2.trans this
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (weight_nonneg _),
-      show ((n : ℂ)) = ((n : ℝ) : ℂ) by push_cast; rfl,
-      norm_cpow_eq_rpow_re_of_pos (by linarith)]
-    simp only [mul_re, I_re, ofReal_re, zero_mul, I_im, ofReal_im, mul_zero, sub_self,
-      Real.rpow_zero, mul_one]
+  refine (norm_sum_mul_cpow_le_card
+    (fun n hn => (Nat.ceil_pos.mpr (by linarith)).trans_le (Finset.mem_Icc.mp hn).1)
+    (fun n _ => ?_) τ).trans ?_
+  · rw [Complex.norm_real, Real.norm_of_nonneg (weight_nonneg _)]
     exact weight_le_one _
-  refine (Finset.sum_le_sum hterm).trans ?_
-  rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, mul_one]
+  rw [Nat.card_Icc]
   have h1 : (⌊2 * X⌋₊ : ℝ) ≤ 2 * X := Nat.floor_le (by linarith)
   have h2 : X ≤ (⌈X⌉₊ : ℝ) := Nat.le_ceil X
   rcases le_or_gt ⌈X⌉₊ (⌊2 * X⌋₊ + 1) with h | h
@@ -77,7 +75,7 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
       ‖weightedExpSum X τ‖ ≤ C * (|τ| ^ ((1 : ℝ) / 2) + X * |τ| ^ (-(j : ℝ))))
     {ε : ℝ} (hε : 0 < ε) (hεj : 1 ≤ ε * j) {N : ℕ} {X T V : ℝ} {S : Finset ℕ} (b : ℕ → ℂ)
     {W : Finset ℝ} (hNT : (N : ℝ) ≤ T) (hX1 : 1 ≤ X) (hX2 : X ≤ 2 * N)
-    (hS : S ⊆ Finset.Icc ⌈X⌉₊ ⌊2 * X⌋₊) (hφ : ∀ n ∈ S, 1 ≤ weight ((n : ℝ) / X))
+    (hSX : ∀ n ∈ S, 6 / 5 * X ≤ n ∧ n ≤ 9 / 5 * X)
     (hb : ∑ n ∈ S, ‖b n‖ ^ 2 ≤ 2 * N)
     (hW : ∀ t ∈ W, t ∈ Set.Icc 0 T) (hsep : Separated W 1) (hV0 : 0 < V)
     (hV : 128 * C * N < V ^ 2)
@@ -90,6 +88,11 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
   have hT1 : 1 ≤ T := hN1.trans hNT
   have hT0 : 0 < T := by linarith
   have hC0 : 0 < C := by linarith
+  have hX0 : 0 < X := by linarith
+  have hS : S ⊆ Finset.Icc ⌈X⌉₊ ⌊2 * X⌋₊ := fun n hn => Finset.mem_Icc.mpr
+    ⟨Nat.ceil_le.mpr (by linarith [(hSX n hn).1]), Nat.le_floor (by linarith [(hSX n hn).2])⟩
+  have hφ : ∀ n ∈ S, 1 ≤ weight ((n : ℝ) / X) := fun n hn =>
+    (weight_eq_one ⟨(le_div_iff₀ hX0).mpr (hSX n hn).1, (div_le_iff₀ hX0).mpr (hSX n hn).2⟩).ge
   have hTε : 1 ≤ T ^ ε := Real.one_le_rpow hT1 hε.le
   set T₁ : ℝ := (V ^ 2 / (64 * C * N)) ^ 2 with hT₁
   have hq0 : 0 < V ^ 2 / (64 * C * N) := by positivity
@@ -111,19 +114,13 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
     set Wk := W.filter fun t => f t = k with hWk
     have hWkW : Wk ⊆ W := Finset.filter_subset _ _
     have hclose : ∀ t ∈ Wk, ∀ t' ∈ Wk, |t' - t| ≤ T₁ := by
+      have hmem : ∀ s ∈ Wk, k * T₁ ≤ s ∧ s < (k + 1) * T₁ := fun s hs => by
+        obtain ⟨hsW, hsk⟩ := Finset.mem_filter.mp hs
+        rwa [hf, Nat.floor_eq_iff (div_nonneg (hW s hsW).1 hT₁0.le), le_div_iff₀ hT₁0,
+          div_lt_iff₀ hT₁0] at hsk
       intro t ht t' ht'
-      have h1 := (Finset.mem_filter.mp ht)
-      have h2 := (Finset.mem_filter.mp ht')
-      have ht0 := (hW t h1.1).1
-      have ht'0 := (hW t' h2.1).1
-      have a1 : (k : ℝ) ≤ t / T₁ := by rw [← h1.2]; exact Nat.floor_le (by positivity)
-      have a2 : t / T₁ < k + 1 := by rw [← h1.2]; exact Nat.lt_floor_add_one _
-      have b1 : (k : ℝ) ≤ t' / T₁ := by rw [← h2.2]; exact Nat.floor_le (by positivity)
-      have b2 : t' / T₁ < k + 1 := by rw [← h2.2]; exact Nat.lt_floor_add_one _
-      rw [le_div_iff₀ hT₁0] at a1 b1
-      rw [div_lt_iff₀ hT₁0] at a2 b2
       rw [abs_le]
-      constructor <;> nlinarith
+      constructor <;> linarith [hmem t ht, hmem t' ht']
     -- The kernel bound for the Halász–Montgomery inequality.
     set K₀ : ℝ := 9 * N * T ^ ε + Wk.card * (C * (T₁ ^ ((1 : ℝ) / 2) + 2)) with hK₀
     have hker : ∀ t ∈ Wk, ∑ t' ∈ Wk,
@@ -151,13 +148,10 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
             (fun u hu v hv huv => hsep u (hWkW (Finset.mem_filter.mp hu).1) v
               (hWkW (Finset.mem_filter.mp hv).1) huv)
           linarith
-        calc ∑ t' ∈ Wk with |t' - t| < T ^ ε, ‖weightedExpSum X (t' - t)‖
-            ≤ ∑ t' ∈ Wk with |t' - t| < T ^ ε, (3 * (N : ℝ)) :=
-              Finset.sum_le_sum fun t' _ => (norm_weightedExpSum_le hX1 _).trans (by linarith)
-          _ = ((Wk.filter fun t' => |t' - t| < T ^ ε).card : ℝ) * (3 * N) := by
-              rw [Finset.sum_const, nsmul_eq_mul]
-          _ ≤ (3 * T ^ ε) * (3 * N) := by gcongr
-          _ = 9 * N * T ^ ε := by ring
+        refine (Finset.sum_le_card_nsmul _ _ (3 * (N : ℝ)) fun t' _ =>
+          (norm_weightedExpSum_le hX1 _).trans (by linarith)).trans ?_
+        rw [nsmul_eq_mul]
+        linarith [mul_le_mul_of_nonneg_right hcnt (by positivity : (0 : ℝ) ≤ 3 * N)]
       have hfar : ∑ t' ∈ Wk with ¬|t' - t| < T ^ ε, ‖weightedExpSum X (t' - t)‖ ≤
           Wk.card * (C * (T₁ ^ ((1 : ℝ) / 2) + 2)) := by
         have hterm : ∀ t' ∈ Wk.filter (fun t' => ¬|t' - t| < T ^ ε),
@@ -183,16 +177,10 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
           have e4 : X * |t' - t| ^ (-(j : ℝ)) ≤ 2 :=
             (mul_le_mul_of_nonneg_left e2 (by linarith)).trans e3
           linarith
-        calc ∑ t' ∈ Wk with ¬|t' - t| < T ^ ε, ‖weightedExpSum X (t' - t)‖
-            ≤ ∑ t' ∈ Wk with ¬|t' - t| < T ^ ε, C * (T₁ ^ ((1 : ℝ) / 2) + 2) :=
-              Finset.sum_le_sum hterm
-          _ = ((Wk.filter fun t' => ¬|t' - t| < T ^ ε).card : ℝ) *
-                (C * (T₁ ^ ((1 : ℝ) / 2) + 2)) := by rw [Finset.sum_const, nsmul_eq_mul]
-          _ ≤ Wk.card * (C * (T₁ ^ ((1 : ℝ) / 2) + 2)) := by
-              have hc : ((Wk.filter fun t' => ¬|t' - t| < T ^ ε).card : ℝ) ≤ Wk.card := by
-                exact_mod_cast Finset.card_le_card (Finset.filter_subset _ Wk)
-              have : 0 ≤ C * (T₁ ^ ((1 : ℝ) / 2) + 2) := by positivity
-              exact mul_le_mul_of_nonneg_right hc this
+        refine (Finset.sum_le_card_nsmul _ _ _ hterm).trans ?_
+        rw [nsmul_eq_mul]
+        gcongr
+        exact Finset.filter_subset _ Wk
       rw [hK₀]
       linarith
     have hK0 : 0 ≤ K₀ := by positivity
@@ -204,8 +192,9 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
       hpos' hφ (fun n _ => weight_nonneg _) hK0 hker
     -- Lower bound from the large values.
     have hlow : (Wk.card : ℝ) * V ^ 2 ≤ ∑ t ∈ Wk, ‖∑ n ∈ S, b n * (n : ℂ) ^ (I * t)‖ ^ 2 := by
-      calc (Wk.card : ℝ) * V ^ 2 = ∑ _t ∈ Wk, V ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ _ := Finset.sum_le_sum fun t ht => pow_le_pow_left₀ hV0.le (hlarge t (hWkW ht)) 2
+      rw [← nsmul_eq_mul]
+      exact Finset.card_nsmul_le_sum _ _ _ fun t ht =>
+        pow_le_pow_left₀ hV0.le (hlarge t (hWkW ht)) 2
     have hmain : (Wk.card : ℝ) * V ^ 2 ≤ K₀ * (2 * N) :=
       hlow.trans (hHMk.trans (mul_le_mul_of_nonneg_left hb hK0))
     have hsmall : 2 * N * (C * (T₁ ^ ((1 : ℝ) / 2) + 2)) ≤ V ^ 2 / 16 := by
@@ -234,13 +223,10 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
       field_simp
       ring
     linarith
-  calc (W.card : ℝ) =
-        ∑ k ∈ Finset.range (⌊T / T₁⌋₊ + 1), ((W.filter fun t => f t = k).card : ℝ) := by
-        rw [hcard]; push_cast; rfl
-    _ ≤ ∑ _k ∈ Finset.range (⌊T / T₁⌋₊ + 1), 20 * T ^ ε * (N : ℝ) ^ 2 / V ^ 2 :=
-        Finset.sum_le_sum fun k _ => hclass k
-    _ = ((⌊T / T₁⌋₊ + 1 : ℕ) : ℝ) * (20 * T ^ ε * (N : ℝ) ^ 2 / V ^ 2) := by
-        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  calc (W.card : ℝ) ≤ ((⌊T / T₁⌋₊ + 1 : ℕ) : ℝ) * (20 * T ^ ε * (N : ℝ) ^ 2 / V ^ 2) := by
+        rw [hcard, Nat.cast_sum]
+        refine (Finset.sum_le_card_nsmul _ _ _ fun k _ => hclass k).trans_eq ?_
+        rw [Finset.card_range, nsmul_eq_mul]
     _ ≤ (4096 * C ^ 2 * (N : ℝ) ^ 2 * T / V ^ 4 + 1) * (20 * T ^ ε * (N : ℝ) ^ 2 / V ^ 2) :=
         mul_le_mul_of_nonneg_right hnum (by positivity)
     _ = 20 * T ^ ε * (4096 * C ^ 2 * T * (N : ℝ) ^ 4 / V ^ 6 + (N : ℝ) ^ 2 / V ^ 2) := by
@@ -250,33 +236,20 @@ private lemma piece_card_le (hHM : HalaszMontgomeryInequality) {C : ℝ} (hC : 1
 
 private lemma norm_dirichlet_le {N : ℕ} (hN : 1 ≤ N) {b : ℕ → ℂ} (hb : ∀ n, ‖b n‖ ≤ 1) (t : ℝ) :
     ‖∑ n ∈ Finset.Icc N (2 * N), b n * (n : ℂ) ^ (I * t)‖ ≤ N + 1 := by
-  refine (norm_sum_le _ _).trans ?_
-  have hterm : ∀ n ∈ Finset.Icc N (2 * N), ‖b n * (n : ℂ) ^ (I * t)‖ ≤ 1 := by
-    intro n hn
-    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hN.trans (Finset.mem_Icc.mp hn).1
-    rw [norm_mul, show ((n : ℂ)) = ((n : ℝ) : ℂ) by push_cast; rfl,
-      norm_cpow_eq_rpow_re_of_pos (by linarith)]
-    simp only [mul_re, I_re, ofReal_re, zero_mul, I_im, ofReal_im, mul_zero, sub_self,
-      Real.rpow_zero, mul_one]
-    exact hb n
-  refine (Finset.sum_le_sum hterm).trans ?_
-  rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, mul_one, show 2 * N + 1 - N = N + 1 by omega]
-  push_cast
-  linarith
+  refine (norm_sum_mul_cpow_le_card (fun n hn => hN.trans (Finset.mem_Icc.mp hn).1)
+    (fun n _ => hb n) t).trans_eq ?_
+  rw [Nat.card_Icc, show 2 * N + 1 - N = N + 1 by omega, Nat.cast_succ]
 
 private lemma sum_norm_sq_le_of_subset {N : ℕ} {b : ℕ → ℂ} (hb : ∀ n, ‖b n‖ ≤ 1) {S : Finset ℕ}
     (hS : S ⊆ Finset.Icc N (2 * N)) (hN : 1 ≤ N) : ∑ n ∈ S, ‖b n‖ ^ 2 ≤ 2 * N := by
-  calc ∑ n ∈ S, ‖b n‖ ^ 2 ≤ ∑ _n ∈ S, (1 : ℝ) :=
-        Finset.sum_le_sum fun n _ => pow_le_one₀ (norm_nonneg _) (hb n)
-    _ = S.card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
-    _ ≤ (Finset.Icc N (2 * N)).card := by exact_mod_cast Finset.card_le_card hS
-    _ = N + 1 := by
-        rw [Nat.card_Icc, show 2 * N + 1 - N = N + 1 by omega]
-        push_cast
-        ring
-    _ ≤ 2 * N := by
-        have : (1 : ℝ) ≤ N := by exact_mod_cast hN
-        linarith
+  have hsum := Finset.sum_le_card_nsmul S (fun n => ‖b n‖ ^ 2) 1
+    fun n _ => pow_le_one₀ (norm_nonneg _) (hb n)
+  have hcard : S.card ≤ 2 * N := by
+    have := Finset.card_le_card hS
+    rw [Nat.card_Icc] at this
+    omega
+  rw [nsmul_eq_mul, mul_one] at hsum
+  exact hsum.trans (by exact_mod_cast hcard)
 
 /-- **Assembly of the Montgomery–Halász–Huxley estimate.** The large values estimate
 $|W| \ll_\varepsilon T^{\varepsilon}(N^2 V^{-2} + T N^4 V^{-6})$ follows from the
@@ -313,6 +286,8 @@ public theorem huxleyBound_of_halaszMontgomery (hHM : HalaszMontgomeryInequality
   rw [hz2, hz6]
   have hrhs0 : 0 ≤ Cf * T ^ ε * ((N : ℝ) ^ 2 * (1 / V ^ 2) + T * (N : ℝ) ^ 4 * (1 / V ^ 6)) := by
     positivity
+  have hA : 0 ≤ (N : ℝ) ^ 2 * (1 / V ^ 2) := by positivity
+  have hB : 0 ≤ T * (N : ℝ) ^ 4 * (1 / V ^ 6) := by positivity
   rcases W.eq_empty_or_nonempty with hWe | ⟨t₀, ht₀⟩
   · rw [hWe, Finset.card_empty, Nat.cast_zero]
     exact hrhs0
@@ -331,8 +306,6 @@ public theorem huxleyBound_of_halaszMontgomery (hHM : HalaszMontgomeryInequality
         _ ≤ (512 * C) ^ 3 * (T * (N : ℝ) ^ 4) := by
             have h34 : (N : ℝ) ^ 3 ≤ (N : ℝ) ^ 4 := pow_le_pow_right₀ hN1 (by norm_num)
             exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h34 hT0.le) (by positivity)
-    have hA : 0 ≤ (N : ℝ) ^ 2 * (1 / V ^ 2) := by positivity
-    have hB : 0 ≤ T * (N : ℝ) ^ 4 * (1 / V ^ 6) := by positivity
     calc (W.card : ℝ) ≤ T + 1 := hpack
       _ ≤ 2 * T := by linarith
       _ ≤ 2 * (512 * C) ^ 3 * (T * (N : ℝ) ^ 4 * (1 / V ^ 6)) := by linarith
@@ -352,8 +325,6 @@ public theorem huxleyBound_of_halaszMontgomery (hHM : HalaszMontgomeryInequality
   have hN2 : (2 : ℝ) ≤ N := by nlinarith
   set S₁ := (Finset.Icc N (2 * N)).filter (fun n => 2 * n ≤ 3 * N) with hS₁
   set S₂ := (Finset.Icc N (2 * N)).filter (fun n => ¬ 2 * n ≤ 3 * N) with hS₂
-  set X₁ : ℝ := 5 * N / 6 with hX₁
-  set X₂ : ℝ := 5 * N / 4 with hX₂
   have hsplit : ∀ t : ℝ, ∑ n ∈ Finset.Icc N (2 * N), b n * (n : ℂ) ^ (I * t) =
       ∑ n ∈ S₁, b n * (n : ℂ) ^ (I * t) + ∑ n ∈ S₂, b n * (n : ℂ) ^ (I * t) := fun t =>
     (Finset.sum_filter_add_sum_filter_not _ _ _).symm
@@ -370,70 +341,34 @@ public theorem huxleyBound_of_halaszMontgomery (hHM : HalaszMontgomeryInequality
     have h2 := hcon.2 ht
     have := norm_add_le (∑ n ∈ S₁, b n * (n : ℂ) ^ (I * t)) (∑ n ∈ S₂, b n * (n : ℂ) ^ (I * t))
     linarith
-  have hsep₁ : Separated W₁ 1 := fun u hu v hv huv =>
-    hsep u (Finset.mem_filter.mp hu).1 v (Finset.mem_filter.mp hv).1 huv
-  have hsep₂ : Separated W₂ 1 := fun u hu v hv huv =>
-    hsep u (Finset.mem_filter.mp hu).1 v (Finset.mem_filter.mp hv).1 huv
-  have hV2 : 0 < V / 2 := by linarith
-  have hV2b : 128 * C * N < (V / 2) ^ 2 := by nlinarith
-  have hNpos : (0 : ℝ) < N := by linarith
-  have hS₁sub : S₁ ⊆ Finset.Icc ⌈X₁⌉₊ ⌊2 * X₁⌋₊ := by
-    intro n hn
-    obtain ⟨hn1, hn2⟩ := Finset.mem_filter.mp hn
-    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hn1
-    have hlo' : (N : ℝ) ≤ n := by exact_mod_cast hlo
-    have hn2' : 2 * (n : ℝ) ≤ 3 * N := by exact_mod_cast hn2
-    rw [Finset.mem_Icc]
-    exact ⟨Nat.ceil_le.mpr (by rw [hX₁]; linarith), Nat.le_floor (by rw [hX₁]; linarith)⟩
-  have hS₂sub : S₂ ⊆ Finset.Icc ⌈X₂⌉₊ ⌊2 * X₂⌋₊ := by
-    intro n hn
-    obtain ⟨hn1, hn2⟩ := Finset.mem_filter.mp hn
-    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp hn1
-    have hhi' : (n : ℝ) ≤ 2 * N := by exact_mod_cast hhi
-    have hn2' : 3 * (N : ℝ) < 2 * n := by
-      have : 3 * N < 2 * n := by omega
-      exact_mod_cast this
-    rw [Finset.mem_Icc]
-    exact ⟨Nat.ceil_le.mpr (by rw [hX₂]; linarith), Nat.le_floor (by rw [hX₂]; linarith)⟩
-  have hφ₁ : ∀ n ∈ S₁, 1 ≤ weight ((n : ℝ) / X₁) := by
-    intro n hn
-    obtain ⟨hn1, hn2⟩ := Finset.mem_filter.mp hn
-    have hlo' : (N : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Icc.mp hn1).1
-    have hn2' : 2 * (n : ℝ) ≤ 3 * N := by exact_mod_cast hn2
-    rw [weight_eq_one ⟨?_, ?_⟩]
-    · rw [hX₁, le_div_iff₀ (by positivity)]; linarith
-    · rw [hX₁, div_le_iff₀ (by positivity)]; linarith
-  have hφ₂ : ∀ n ∈ S₂, 1 ≤ weight ((n : ℝ) / X₂) := by
-    intro n hn
-    obtain ⟨hn1, hn2⟩ := Finset.mem_filter.mp hn
-    have hhi' : (n : ℝ) ≤ 2 * N := by exact_mod_cast (Finset.mem_Icc.mp hn1).2
-    have hn2' : 3 * (N : ℝ) < 2 * n := by
-      have : 3 * N < 2 * n := by omega
-      exact_mod_cast this
-    rw [weight_eq_one ⟨?_, ?_⟩]
-    · rw [hX₂, le_div_iff₀ (by positivity)]; linarith
-    · rw [hX₂, div_le_iff₀ (by positivity)]; linarith
-  have hW₁sub : ∀ t ∈ W₁, t ∈ Set.Icc 0 T := fun t ht => hW t (Finset.mem_filter.mp ht).1
-  have hW₂sub : ∀ t ∈ W₂, t ∈ Set.Icc 0 T := fun t ht => hW t (Finset.mem_filter.mp ht).1
-  have h₁ := piece_card_le hHM hC1 hCexp hε hεj b hNT (by rw [hX₁]; linarith)
-    (by rw [hX₁]; linarith) hS₁sub hφ₁
-    (sum_norm_sq_le_of_subset hb (Finset.filter_subset _ _) hN) hW₁sub hsep₁ hV2 hV2b
-    (fun t ht => (Finset.mem_filter.mp ht).2)
-  have h₂ := piece_card_le hHM hC1 hCexp hε hεj b hNT (by rw [hX₂]; linarith)
-    (by rw [hX₂]; linarith) hS₂sub hφ₂
-    (sum_norm_sq_le_of_subset hb (Finset.filter_subset _ _) hN) hW₂sub hsep₂ hV2 hV2b
-    (fun t ht => (Finset.mem_filter.mp ht).2)
+  have hVpos : 0 < V := by linarith
+  have hpiece : ∀ (S : Finset ℕ) (X : ℝ), S ⊆ Finset.Icc N (2 * N) → 1 ≤ X → X ≤ 2 * N →
+      (∀ n ∈ S, 6 / 5 * X ≤ n ∧ n ≤ 9 / 5 * X) →
+      ((W.filter fun t : ℝ => V / 2 ≤ ‖∑ n ∈ S, b n * (n : ℂ) ^ (I * t)‖).card : ℝ) ≤
+        20 * T ^ ε * (262144 * C ^ 2 * (T * (N : ℝ) ^ 4 * (1 / V ^ 6)) +
+          4 * ((N : ℝ) ^ 2 * (1 / V ^ 2))) := by
+    intro S X hS hX1 hX2 hSX
+    refine (piece_card_le hHM hC1 hCexp hε hεj b hNT hX1 hX2 hSX (sum_norm_sq_le_of_subset hb hS hN)
+      (fun t ht => hW t (Finset.mem_filter.mp ht).1)
+      (fun u hu v hv => hsep u (Finset.mem_filter.mp hu).1 v (Finset.mem_filter.mp hv).1)
+      (half_pos hVpos) (by nlinarith) fun t ht => (Finset.mem_filter.mp ht).2).trans_eq ?_
+    field_simp
+    ring
+  have h₁ := hpiece S₁ (5 * N / 6) (Finset.filter_subset _ _) (by linarith) (by linarith)
+    fun n hn => by
+      obtain ⟨hn1, hn2⟩ := Finset.mem_filter.mp hn
+      have hlo : (N : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Icc.mp hn1).1
+      have hhi : 2 * (n : ℝ) ≤ 3 * N := by exact_mod_cast hn2
+      constructor <;> linarith
+  have h₂ := hpiece S₂ (5 * N / 4) (Finset.filter_subset _ _) (by linarith) (by linarith)
+    fun n hn => by
+      obtain ⟨hn1, hn2⟩ := Finset.mem_filter.mp hn
+      have hlo : 3 * (N : ℝ) < 2 * n := by exact_mod_cast not_le.mp hn2
+      have hhi : (n : ℝ) ≤ 2 * N := by exact_mod_cast (Finset.mem_Icc.mp hn1).2
+      constructor <;> linarith
   have hcard : (W.card : ℝ) ≤ W₁.card + W₂.card := by
     have := (Finset.card_le_card hcover).trans (Finset.card_union_le W₁ W₂)
     exact_mod_cast this
-  have hVpos : 0 < V := by linarith
-  have e1 : 4096 * C ^ 2 * T * (N : ℝ) ^ 4 / (V / 2) ^ 6 + (N : ℝ) ^ 2 / (V / 2) ^ 2 =
-      262144 * C ^ 2 * (T * (N : ℝ) ^ 4 * (1 / V ^ 6)) + 4 * ((N : ℝ) ^ 2 * (1 / V ^ 2)) := by
-    field_simp
-    ring
-  rw [e1] at h₁ h₂
-  have hA : 0 ≤ (N : ℝ) ^ 2 * (1 / V ^ 2) := by positivity
-  have hB : 0 ≤ T * (N : ℝ) ^ 4 * (1 / V ^ 6) := by positivity
   have hTεpos : 0 < T ^ ε := by positivity
   calc (W.card : ℝ) ≤ W₁.card + W₂.card := hcard
     _ ≤ 2 * (20 * T ^ ε * (262144 * C ^ 2 * (T * (N : ℝ) ^ 4 * (1 / V ^ 6)) +
@@ -465,6 +400,26 @@ private lemma norm_kernel_neg (S' : Finset ℕ) (φ : ℕ → ℝ) (hpos : ∀ n
     push_cast
     ring_nf
   rw [h, Complex.norm_conj]
+
+/-- **Schur's test for a symmetric kernel.** Let `k` be a kernel that is nonnegative and symmetric.
+If `∑ t' ∈ W, k t t' ≤ K` for every `t ∈ W`, then
+`∑ t ∈ W, ∑ t' ∈ W, d t * d t' * k t t' ≤ K * ∑ t ∈ W, d t ^ 2` for every real function `d`. -/
+private lemma sum_mul_mul_le_of_row_sum_le {W : Finset ℝ} {k : ℝ → ℝ → ℝ} {K : ℝ} (d : ℝ → ℝ)
+    (hk0 : ∀ t t', 0 ≤ k t t') (hsymm : ∀ t t', k t t' = k t' t)
+    (hrow : ∀ t ∈ W, ∑ t' ∈ W, k t t' ≤ K) :
+    ∑ t ∈ W, ∑ t' ∈ W, d t * d t' * k t t' ≤ K * ∑ t ∈ W, d t ^ 2 := by
+  have hamgm : ∑ t ∈ W, ∑ t' ∈ W, d t * d t' * k t t' ≤
+      ∑ t ∈ W, ∑ t' ∈ W, (d t ^ 2 / 2 * k t t' + d t' ^ 2 / 2 * k t' t) := by
+    refine Finset.sum_le_sum fun t _ => Finset.sum_le_sum fun t' _ => ?_
+    rw [hsymm t' t]
+    nlinarith [two_mul_le_add_sq (d t) (d t'), hk0 t t']
+  simp only [Finset.sum_add_distrib] at hamgm
+  rw [Finset.sum_comm (f := fun t t' => d t' ^ 2 / 2 * k t' t)] at hamgm
+  simp only [← Finset.mul_sum] at hamgm
+  have hbound : ∑ t ∈ W, d t ^ 2 / 2 * ∑ t' ∈ W, k t t' ≤ ∑ t ∈ W, d t ^ 2 / 2 * K :=
+    Finset.sum_le_sum fun t ht => mul_le_mul_of_nonneg_left (hrow t ht) (by positivity)
+  rw [← Finset.sum_mul, ← Finset.sum_div] at hbound
+  linarith
 
 /-- **The Halász–Montgomery inequality.** Proof of the statement of the same name: duality,
 the Cauchy–Schwarz inequality with the weight $\varphi$, and $|ab| \le (|a|^2 + |b|^2)/2$. -/
@@ -503,12 +458,9 @@ public theorem halaszMontgomeryInequality : HalaszMontgomeryInequality := by
           exact Finset.sum_congr rfl fun t _ => by ring
   -- Cauchy–Schwarz with the weight.
   have h2 : Q ^ 2 ≤ B * ∑ n ∈ S', φ n * ‖Y n‖ ^ 2 := by
-    have hQn : Q = ‖∑ n ∈ S, b n * Y n‖ := by
-      rw [← h1, Complex.norm_real, Real.norm_of_nonneg hQ0]
     have hle : Q ≤ ∑ n ∈ S, ‖b n‖ * ‖Y n‖ := by
-      rw [hQn]
-      refine (norm_sum_le _ _).trans (le_of_eq ?_)
-      exact Finset.sum_congr rfl fun n _ => norm_mul _ _
+      rw [← Real.norm_of_nonneg hQ0, ← Complex.norm_real, h1]
+      exact norm_sum_le_of_le _ fun n _ => (norm_mul _ _).le
     have hCS := Finset.sum_mul_sq_le_sq_mul_sq S (fun n => ‖b n‖) (fun n => ‖Y n‖)
     have hYS : ∑ n ∈ S, ‖Y n‖ ^ 2 ≤ ∑ n ∈ S', φ n * ‖Y n‖ ^ 2 := by
       calc ∑ n ∈ S, ‖Y n‖ ^ 2 ≤ ∑ n ∈ S, φ n * ‖Y n‖ ^ 2 :=
@@ -547,42 +499,13 @@ public theorem halaszMontgomeryInequality : HalaszMontgomeryInequality := by
             rw [hc]
     have hre : ∑ n ∈ S', φ n * ‖Y n‖ ^ 2 ≤
         ∑ t ∈ W, ∑ t' ∈ W, ‖D t‖ * ‖D t'‖ * ‖Ker (t - t')‖ := by
-      calc ∑ n ∈ S', φ n * ‖Y n‖ ^ 2 = (((∑ n ∈ S', φ n * ‖Y n‖ ^ 2 : ℝ)) : ℂ).re := by
-            rw [Complex.ofReal_re]
-        _ = (∑ t ∈ W, ∑ t' ∈ W, (starRingEnd ℂ) (D t) * D t' * Ker (t - t')).re := by
-            rw [hexp]
-        _ ≤ ‖∑ t ∈ W, ∑ t' ∈ W, (starRingEnd ℂ) (D t) * D t' * Ker (t - t')‖ :=
-            Complex.re_le_norm _
-        _ ≤ ∑ t ∈ W, ‖∑ t' ∈ W, (starRingEnd ℂ) (D t) * D t' * Ker (t - t')‖ := norm_sum_le _ _
-        _ ≤ ∑ t ∈ W, ∑ t' ∈ W, ‖(starRingEnd ℂ) (D t) * D t' * Ker (t - t')‖ :=
-            Finset.sum_le_sum fun t _ => norm_sum_le _ _
-        _ = _ := by
-            refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun t' _ => ?_
-            rw [norm_mul, norm_mul, Complex.norm_conj]
-    have hamgm : ∑ t ∈ W, ∑ t' ∈ W, ‖D t‖ * ‖D t'‖ * ‖Ker (t - t')‖ ≤
-        ∑ t ∈ W, ∑ t' ∈ W, (‖D t‖ ^ 2 / 2 * ‖Ker (t - t')‖ + ‖D t'‖ ^ 2 / 2 * ‖Ker (t - t')‖) := by
-      refine Finset.sum_le_sum fun t _ => Finset.sum_le_sum fun t' _ => ?_
-      have := two_mul_le_add_sq ‖D t‖ ‖D t'‖
-      have hk := norm_nonneg (Ker (t - t'))
-      nlinarith
-    have hsplit : ∑ t ∈ W, ∑ t' ∈ W, (‖D t‖ ^ 2 / 2 * ‖Ker (t - t')‖ +
-        ‖D t'‖ ^ 2 / 2 * ‖Ker (t - t')‖) =
-        ∑ t ∈ W, ‖D t‖ ^ 2 / 2 * ∑ t' ∈ W, ‖Ker (t' - t)‖ +
-        ∑ t' ∈ W, ‖D t'‖ ^ 2 / 2 * ∑ t ∈ W, ‖Ker (t - t')‖ := by
-      simp only [Finset.sum_add_distrib, Finset.mul_sum]
-      congr 1
-      · refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun t' _ => ?_
-        rw [← hkerneg, neg_sub]
-      · exact Finset.sum_comm
-    have hbound1 : ∑ t ∈ W, ‖D t‖ ^ 2 / 2 * ∑ t' ∈ W, ‖Ker (t' - t)‖ ≤ ∑ t ∈ W, ‖D t‖ ^ 2 / 2 * K :=
-      Finset.sum_le_sum fun t ht => mul_le_mul_of_nonneg_left (hker' t ht) (by positivity)
-    have hbound2 : ∑ t' ∈ W, ‖D t'‖ ^ 2 / 2 * ∑ t ∈ W, ‖Ker (t - t')‖ ≤
-        ∑ t' ∈ W, ‖D t'‖ ^ 2 / 2 * K :=
-      Finset.sum_le_sum fun t' ht' => mul_le_mul_of_nonneg_left (hker' t' ht') (by positivity)
-    have hfin : ∑ t ∈ W, ‖D t‖ ^ 2 / 2 * K + ∑ t' ∈ W, ‖D t'‖ ^ 2 / 2 * K = K * Q := by
-      rw [hQ, ← Finset.sum_add_distrib, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun t _ => by ring
-    linarith
+      refine (le_abs_self _).trans ?_
+      rw [← Real.norm_eq_abs, ← Complex.norm_real, hexp]
+      refine norm_sum_le_of_le _ fun t _ => norm_sum_le_of_le _ fun t' _ => ?_
+      rw [norm_mul, norm_mul, Complex.norm_conj]
+    exact hre.trans (sum_mul_mul_le_of_row_sum_le (fun t => ‖D t‖) (fun _ _ => norm_nonneg _)
+      (fun t t' => by rw [← hkerneg, neg_sub])
+      fun t ht => by simpa only [← hkerneg (_ - t), neg_sub] using hker' t ht)
   -- Conclusion.
   rcases hQ0.eq_or_lt with hQz | hQpos
   · rw [← hQz]; positivity
