@@ -84,46 +84,23 @@ private theorem tailGood_iff {n : ℕ} (b : Bool) (t m k : ℕ)
   | succ n ih =>
     rw [← Fin.cons_self_tail e, bounded_cons, ordered_cons, boundary_cons]
     rcases e 0 with ⟨a, s⟩
-    cases s
-    · simp only [tailGood, Fin.cons_zero, Bool.false_eq_true, ↓reduceIte,
-        Fin.tail_cons, ih t.succ k hmk]
-      constructor
-      · rintro ⟨ha, hu, hb, ho, hd⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, hu, hd⟩
-        intro i
-        have hi := hd i
-        cases hiS : (Fin.tail e i).2 <;>
-          cases b <;> simp_all [rel, boundary, lower, upper]
-        all_goals omega
-      · rintro ⟨⟨ha, hb⟩, ⟨_, ho⟩, hu, hd⟩
-        exact ⟨ha, hu, hb, ho, hd⟩
-    · simp only [tailGood, Fin.cons_zero, ↓reduceIte, Fin.tail_cons]
-      constructor
-      · rintro ⟨ha, hl, ht⟩
-        have hka : k ≤ a := by
-          cases b <;> simp_all [lower]
-          omega
-        rcases (ih (t + 1) a (hmk.trans hka) (Fin.tail e)).mp ht with ⟨hb, ho, hd⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, hl, ?_⟩
-        · intro i
-          have hi := hd i
-          cases hiS : (Fin.tail e i).2 <;>
-            cases b <;> simp_all [rel, boundary, lower, upper]
-          all_goals omega
-        · intro i
-          have hi := hd i
-          cases hiS : (Fin.tail e i).2 <;>
-            cases b <;> simp_all [boundary, lower, upper] <;> omega
-      · rintro ⟨⟨ha, hb⟩, ⟨hr, ho⟩, hl, hd⟩
-        have hka : k ≤ a := by
-          cases b <;> simp_all [lower]
-          omega
-        refine ⟨ha, hl, (ih (t + 1) a (hmk.trans hka) (Fin.tail e)).mpr ⟨hb, ho, ?_⟩⟩
-        intro i
-        have hi := hd i
-        have hiR := hr i
-        cases hiS : (Fin.tail e i).2 <;>
-          cases b <;> simp_all [rel, boundary, lower, upper]
+    -- The updated boundary combines the old one with all comparisons to the head.
+    have step (h : if s then lower b k a else upper b m a) :
+        tailGood b n (t + 1) m (if s then a else k) (Fin.tail e) ↔
+          bounded (t + 1) (Fin.tail e) ∧ ordered b (Fin.tail e) ∧
+            (∀ i, rel b (a, s) (Fin.tail e i)) ∧ boundary b m k (Fin.tail e) := by
+      have hm : m ≤ (if s then a else k) := by
+        cases s <;> cases b <;> simp [lower] at h ⊢ <;> omega
+      rw [ih _ _ hm]
+      refine and_congr_right' (and_congr_right' ?_)
+      unfold boundary
+      rw [← forall_and]
+      refine forall_congr' fun i => ?_
+      cases s <;> cases b <;> cases hi : (Fin.tail e i).2 <;>
+        simp [rel, hi, lower, upper] at h ⊢ <;> omega
+    cases s <;> simp only [tailGood, Fin.cons_zero, Fin.tail_cons, Bool.false_eq_true,
+      ↓reduceIte] at step ⊢ <;> rw [and_congr_right step] <;>
+      simp only [and_assoc, and_left_comm, and_comm]
 
 private theorem wordGood_iff {n : ℕ} (b : Bool) (t q : ℕ)
     (e : Fin n → ℕ × Bool) :
@@ -137,37 +114,22 @@ private theorem wordGood_iff {n : ℕ} (b : Bool) (t q : ℕ)
     rcases e 0 with ⟨a, s⟩
     cases s
     · simp only [wordGood, Fin.cons_zero, Bool.false_eq_true, ↓reduceIte,
-        Fin.tail_cons, ih, false_implies, true_and]
-      constructor
-      · rintro ⟨ha, hb, ho, hq⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, ?_⟩
-        · intro i
-          have hi := hq i
-          cases hs : (Fin.tail e i).2 <;> simp_all [rel]
-        · intro i hs
-          exact (le_max_left _ _).trans (hq i hs)
-      · rintro ⟨⟨ha, hb⟩, ⟨hr, ho⟩, hq⟩
-        refine ⟨ha, hb, ho, ?_⟩
-        intro i hs
-        have hi := hr i
-        simp only [rel, Bool.false_eq_true, ↓reduceIte, hs] at hi
-        exact max_le (hq i hs) (by omega)
+        Fin.tail_cons, ih, false_implies, true_and, rel, ite_true_right, max_le_iff,
+        Nat.succ_le_iff, forall_and]
+      simp only [and_assoc, and_left_comm, and_comm]
     · simp only [wordGood, Fin.cons_zero, ↓reduceIte, Fin.tail_cons,
         tailGood_iff b (t + 1) a a le_rfl, true_implies]
-      constructor
-      · rintro ⟨ha, hqa, hb, ho, hd⟩
-        refine ⟨⟨ha, hb⟩, ⟨?_, ho⟩, hqa, ?_⟩
-        · intro i
-          have hi := hd i
-          cases hs : (Fin.tail e i).2 <;> simp_all [rel]
-        · intro i hs
-          have hi := hd i
-          cases b <;> simp_all [boundary, lower] <;> omega
-      · rintro ⟨⟨ha, hb⟩, ⟨hr, ho⟩, hqa, hq⟩
-        refine ⟨ha, hqa, hb, ho, ?_⟩
-        intro i
-        have hi := hr i
-        cases hs : (Fin.tail e i).2 <;> simp_all [rel]
+      by_cases hqa : q ≤ a
+      · have step : boundary b a a (Fin.tail e) ↔
+            (∀ i, rel b (a, true) (Fin.tail e i)) ∧
+              ∀ i, (Fin.tail e i).2 = true → q ≤ (Fin.tail e i).1 := by
+          unfold boundary
+          rw [← forall_and]
+          refine forall_congr' fun i => ?_
+          cases hi : (Fin.tail e i).2 <;> cases b <;> simp [rel, hi, lower] <;> omega
+        rw [step]
+        simp only [and_assoc, and_left_comm, and_comm]
+      · simp [hqa]
 
 private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
   {⟨.gt, true, true⟩, ⟨.eq, true, b⟩, ⟨.lt, true, false⟩,
@@ -175,27 +137,10 @@ private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
 
 private theorem avoids_iff {n : ℕ} (b : Bool) (e : Fin n → ℕ × Bool) :
     (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔ ordered b e := by
-  constructor
-  · intro h i j hij
-    have hp (o : Ordering) (s r : Bool)
-        (hm : (⟨o, s, r⟩ : SignedPattern2) ∈ patterns b)
-        (hs : (e i).2 = s) (hr : (e j).2 = r) : compare (e i).1 (e j).1 ≠ o :=
-      fun hc => h _ hm ⟨i, j, hij, hc, hs, hr⟩
-    have hgt := hp .gt true true (by simp [patterns])
-    have heq := hp .eq true b (by simp [patterns])
-    have hlt := hp .lt true false (by simp [patterns])
-    have heq' := hp .eq false true (by simp [patterns])
-    have hgt' := hp .gt false true (by simp [patterns])
-    cases hs : (e i).2 <;> cases hr : (e j).2 <;> cases b <;>
-      simp_all [rel, lower, upper, compare_lt_iff_lt,
-        compare_gt_iff_gt] <;> omega
-  · intro h p hp
-    rintro ⟨i, j, hij, hc, hs, hr⟩
-    have hi := h i j hij
-    simp only [patterns, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl <;> cases b <;>
-      simp_all [rel, lower, upper, compare_lt_iff_lt,
-        compare_gt_iff_gt] <;> omega
+  rw [signedInvSeqAvoids_iff_pairs, ordered]
+  refine forall_congr' fun i => forall_congr' fun j => forall_congr' fun _ => ?_
+  cases hi : (e i).2 <;> cases hj : (e j).2 <;> cases b <;>
+    simp [patterns, rel, hi, hj, lower, upper, compare_lt_iff_lt, compare_gt_iff_gt] <;> omega
 
 /-- Scan `e` with a fixed value `m` and a running threshold `k`: exchange a barred `k` with an
 unbarred `m`, keep every other entry, and let each barred entry reset the threshold to its
