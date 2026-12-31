@@ -11,8 +11,10 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclicDefs
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Order.FixedPoints
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Order.Interval.Set.Basic
@@ -28,8 +30,9 @@ the arcs. At each vertex, all incident arcs must lie on the same side of each ar
 the vertex. A monotone fixed point turns these orders into a straight-line planar drawing.
 
 A topological order certifies acyclicity. A mask selects the subgraph, where checking incoming
-arcs suffices to establish reachability by induction on the topological order. All four lists
-have length at most twice the number of input arcs, giving a quadratic bit bound.
+arcs suffices to establish reachability by induction on the topological order. For a yes-instance
+we construct an accepted certificate whose ranks and four list lengths are at most twice the
+number of input arcs. This gives a quadratic bound on its encoded length.
 
 ## Attribution
 Problem and planar acyclic equal-weight restriction:
@@ -44,7 +47,7 @@ Problem and planar acyclic equal-weight restriction:
 namespace MetaMathlibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclic
 
 open MetaMathlibExt FiveColor SimpleGraph
-open BitstringEncoding ComplexityTheory Cslib.Complexity.PolynomialEncoding
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding
 
 noncomputable section
 
@@ -839,7 +842,7 @@ private theorem trim {T : List (ℕ × ℕ)} {s : ℕ} {L : List ℕ}
 
 /-! ### Certificates indexed by the arc list and its endpoints -/
 
-variable {α β : Type}
+variable {α : Type}
 
 private def values [DecidableEq α] (l : List α) (w : List ℕ) (v : α) :=
   (l.zip w).flatMap fun p => if p.1 = v then [p.2] else []
@@ -927,9 +930,9 @@ private def budget : Polynomial ℕ :=
   let m := 2 * Polynomial.X + 2
   7 * (m * (2 * m + 1)) + 3
 
-private theorem complete {i : Inst} {x : List Bool} (hd : bitDecode x = some i)
+private theorem complete {i : Inst}
     (h : WellFormed i ∧ DirectedSteinerTreePlanarAcyclicFeasible i) :
-    ∃ w, accepts i w ∧ (bitEncode w).length ≤ budget.eval x.length := by
+    ∃ w, accepts i w ∧ (bitEncode w).length ≤ budget.eval (bitEncode i).length := by
   obtain ⟨⟨nd, hb, ha, hp, hs, nt, ht, pos⟩, T, sub, len, reach⟩ := h
   let instLocalAuto7 : Nonempty (Fin i.1) := ⟨⟨_, hs⟩⟩
   obtain ⟨r, hi, br⟩ := topo ha
@@ -947,9 +950,10 @@ private theorem complete {i : Inst} {x : List Bool} (hd : bitDecode x = some i)
   · change connects _ _ (pick i.2.1 w)
     rw [eq]
     exact hc
-  have la : i.2.1.length ≤ x.length := decoded_middle_list_length_le hd
+  have la : i.2.1.length ≤ (bitEncode i).length :=
+    decoded_middle_list_length_le (bitDecode_bitEncode i)
   have lv : (verts i.2.1).length = 2 * i.2.1.length := by simp [verts, two_mul]
-  let m := 2 * x.length + 2
+  let m := 2 * (bitEncode i).length + 2
   have bound {δ : Type} (l : List δ) (f : δ → ℕ) (hl : l.length < m)
       (hf : ∀ a, f a ≤ l.length) :
       (bitEncode (l.map f)).length ≤ m * (2 * m + 1) := by
@@ -970,61 +974,7 @@ private theorem complete {i : Inst} {x : List Bool} (hd : bitDecode x = some i)
   unfold m at hr hx hz hw
   omega
 
-/-! ### Polynomial-time tests over encoded lists -/
-
-private def flag (p : Prop) := @decide p (Classical.propDecidable p)
-
-@[simp] private theorem flag_true (p : Prop) : flag p = true ↔ p := by simp [flag]
-
-variable [BitstringEncoding α] [BitstringEncoding β]
-
-private def Fast (P : α → Prop) := PolyRaw (fun x => flag (P x))
-
-namespace Fast
-
-variable {P Q : α → Prop} {f g : α → ℕ}
-
-private theorem congr (hp : Fast P) (h : ∀ x, P x ↔ Q x) : Fast Q :=
-  PolyRaw.congr hp (fun x => congrArg flag (propext (h x)))
-
-private theorem conj (hp : Fast P) (hq : Fast Q) : Fast (fun x => P x ∧ Q x) :=
-  (PolyRaw.boolOp Bool.and hp hq).congr fun x => Bool.eq_iff_iff.mpr (by simp)
-
-private theorem disj (hp : Fast P) (hq : Fast Q) : Fast (fun x => P x ∨ Q x) :=
-  (PolyRaw.boolOp Bool.or hp hq).congr fun x => Bool.eq_iff_iff.mpr (by simp)
-
-private theorem neg (hp : Fast P) : Fast (fun x => ¬P x) :=
-  (PolyRaw.boolOp (fun b _ => !b) hp hp).congr fun x =>
-    Bool.eq_iff_iff.mpr (by simp [← Bool.not_eq_true])
-
-private theorem imp (hp : Fast P) (hq : Fast Q) : Fast (fun x => P x → Q x) :=
-  (hp.neg.disj hq).congr fun _ => or_iff_not_imp_left.trans (by simp)
-
-private theorem lt (hf : PolyRaw f) (hg : PolyRaw g) : Fast (fun x => f x < g x) :=
-  ((hf.pair hg).comp PolyRaw.natLt).congr fun _ => Bool.eq_iff_iff.mpr (by simp)
-
-private theorem eqN (hf : PolyRaw f) (hg : PolyRaw g) : Fast (fun x => f x = g x) :=
-  ((hf.pair hg).comp PolyRaw.natEq).congr fun _ => Bool.eq_iff_iff.mpr (by simp)
-
-private theorem eqA {u v : α → (ℕ × ℕ)} (hu : PolyRaw u) (hv : PolyRaw v) :
-    Fast (fun x => u x = v x) :=
-  ((eqN (hu.comp .fst) (hv.comp .fst)).conj
-    (eqN (hu.comp .snd) (hv.comp .snd))).congr fun _ => Prod.ext_iff.symm
-
-private theorem every {l : α → List β} {R : α → β → Prop} (hl : PolyRaw l)
-    (hr : Fast (fun p : α × β => R p.1 p.2)) : Fast (fun x => ∀ b ∈ l x, R x b) := by
-  have h := hl.listFlatMap (f := fun x b => if flag (R x b) then [] else [(0 : ℕ)])
-    (PolyRaw.ite hr .nil (.const [0]))
-  refine (eqN (h.comp .length) (.const 0)).congr fun x => ?_
-  rw [List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp
-
-private theorem someMem {l : α → List β} {R : α → β → Prop} (hl : PolyRaw l)
-    (hr : Fast (fun p : α × β => R p.1 p.2)) : Fast (fun x => ∃ b ∈ l x, R x b) := by
-  refine (every (R := fun x b => ¬R x b) hl hr.neg).neg.congr fun x => ?_
-  simp
-
-end Fast
+/-! ### Polynomial-time verification on decoded values -/
 
 private theorem lastPoly :
     PolyRaw (fun p : ℕ × List ℕ => p.2.foldl (fun _ a => a) p.1) := by
@@ -1041,204 +991,45 @@ private theorem lastPoly :
     simp only [PolyRaw.encode_pair, PolyRaw.encode_cons, List.length_append]
     omega
 
-private def fastEq (β : Type) [BitstringEncoding β] :=
-  Fast (fun p : β × β => p.1 = p.2)
+attribute [local fun_prop] PolyRaw.le PolyRaw.zip lastPoly
 
-private theorem readPoly [DecidableEq β] (he : fastEq β) {l : α → List β}
-    {w : α → List ℕ} {v : α → β} (hl : PolyRaw l) (hw : PolyRaw w) (hv : PolyRaw v) :
-    PolyRaw (fun x => readRank (l x) (w x) (v x)) := by
-  have hz := (hl.pair hw).comp .zip
-  have eq : Fast (fun p : α × β × ℕ => p.2.1 = v p.1) :=
-    ((PolyRaw.snd.comp .fst).pair (PolyRaw.fst.comp hv)).comp
-      (show PolyRaw (fun p : β × β => flag (p.1 = p.2)) from he)
-  have h : PolyRaw (fun p : α × β × ℕ => if p.2.1 = v p.1 then [p.2.2] else []) := by
-    refine (PolyRaw.ite eq (PolyRaw.snd.comp .snd).singleton .nil).congr fun p => ?_
-    simp
-  exact ((PolyRaw.const 0).pair (hz.listFlatMap
-    (f := fun x p => if p.1 = v x then [p.2] else []) h)).comp lastPoly
-
-private theorem pickPoly {l : α → List (ℕ × ℕ)} {w : α → List ℕ} (hl : PolyRaw l)
-    (hw : PolyRaw w) : PolyRaw (fun x => pick (l x) (w x)) := by
-  apply ((hl.pair hw).comp .zip).listFlatMap
-    (f := fun _ p => if p.2 = 1 then [p.1] else [])
-  have h : Fast (fun p : α × (ℕ × ℕ) × ℕ => p.2.2 = 1) :=
-    Fast.eqN (PolyRaw.snd.comp .snd) (.const _)
-  refine (PolyRaw.ite h (PolyRaw.snd.comp .fst).singleton .nil).congr fun p => ?_
-  simp
-
-private theorem vertsPoly {l : α → List (ℕ × ℕ)} (hl : PolyRaw l) :
-    PolyRaw (fun x => verts (l x)) :=
-  (hl.listMap (f := fun _ (e : (ℕ × ℕ)) => e.1) (PolyRaw.snd.comp .fst)).append
-    (hl.listMap (f := fun _ (e : (ℕ × ℕ)) => e.2) (PolyRaw.snd.comp .snd))
-
-omit [BitstringEncoding β] in
-private theorem distinct_iff (l : List β) :
-    l.Nodup ↔ ∀ p ∈ l.zipIdx, ∀ q ∈ l.zipIdx, p.1 = q.1 → p.2 = q.2 := by
-  rw [List.nodup_iff_injective_get]
-  simp only [List.mem_zipIdx_iff_getElem?, List.getElem?_eq_some_iff]
-  constructor
-  · rintro h p ⟨hp, ep⟩ q ⟨hq, eq⟩ e
-    exact congrArg Fin.val (h (a₁ := ⟨_, hp⟩) (a₂ := ⟨_, hq⟩) (ep.trans (e.trans eq.symm)))
-  intro h i j e
-  exact Fin.ext (h (l.get i, i.val) ⟨i.isLt, rfl⟩ (l.get j, j.val) ⟨j.isLt, rfl⟩ e)
-
-private theorem nodupPoly (he : fastEq β) {l : α → List β} (hl : PolyRaw l) :
-    Fast (fun x => (l x).Nodup) := by
-  simp_rw [distinct_iff]
-  apply Fast.every (hl.comp .zipIdx)
-  apply Fast.every (PolyRaw.fst.comp (hl.comp .zipIdx))
-  apply Fast.imp
-  · exact (((PolyRaw.fst.comp .snd).comp .fst).pair (PolyRaw.snd.comp .fst)).comp
-      (show PolyRaw (fun p : β × β => flag (p.1 = p.2)) from he)
-  exact Fast.eqN ((PolyRaw.fst.comp .snd).comp .snd) (PolyRaw.snd.comp .snd)
-
-private theorem natSame : fastEq ℕ := Fast.eqN .fst .snd
-
-private theorem arcSame : fastEq (ℕ × ℕ) := Fast.eqA .fst .snd
-
-private theorem touchPoly {e : α → (ℕ × ℕ)} {v : α → ℕ} (he : PolyRaw e) (hv : PolyRaw v) :
-    Fast (fun x => touches (e x) (v x)) :=
-  (Fast.eqN hv (he.comp .fst)).disj (Fast.eqN hv (he.comp .snd))
-
-private theorem validPoly {l : α → List (ℕ × ℕ)} {X : α → ℕ → ℕ} {Z : α → (ℕ × ℕ) → ℕ}
-    (hl : PolyRaw l) (hx : PolyRaw (fun p : α × ℕ => X p.1 p.2))
-    (hz : PolyRaw (fun p : α × (ℕ × ℕ) => Z p.1 p.2)) :
-    Fast (fun x => valid (l x) (X x) (Z x)) := by
-  unfold valid
-  have hv := vertsPoly hl
-  refine Fast.conj ?_ (Fast.conj ?_ ?_)
-  · apply Fast.every hv
-    apply Fast.every (PolyRaw.fst.comp hv)
-    exact (Fast.eqN (PolyRaw.fst.comp hx)
-      (((PolyRaw.fst.comp .fst).pair .snd).comp hx)).imp
-        (Fast.eqN (PolyRaw.fst.comp .snd) .snd)
-  · apply Fast.every hl
-    apply Fast.every (PolyRaw.fst.comp hl)
-    exact (Fast.eqN (PolyRaw.fst.comp hz)
-      (((PolyRaw.fst.comp .fst).pair .snd).comp hz)).imp
-        (Fast.eqA (PolyRaw.fst.comp .snd) .snd)
-  apply Fast.every hv
-  apply Fast.every (PolyRaw.fst.comp hl)
-  have orig : PolyRaw (fun p : (α × ℕ) × (ℕ × ℕ) => p.1.1) := PolyRaw.fst.comp .fst
-  have left := (orig.pair (PolyRaw.snd.comp .fst)).comp hx
-  have right := (orig.pair (PolyRaw.snd.comp .snd)).comp hx
-  have mid : PolyRaw (fun p : (α × ℕ) × (ℕ × ℕ) => X p.1.1 p.1.2) := PolyRaw.fst.comp hx
-  apply Fast.imp
-  · exact ((Fast.lt left mid).conj (Fast.lt mid right)).disj
-      ((Fast.lt right mid).conj (Fast.lt mid left))
-  apply Fast.every (orig.comp hl)
-  apply Fast.imp (touchPoly .snd (PolyRaw.fst.comp (PolyRaw.fst.comp .snd)))
-  apply Fast.every (PolyRaw.fst.comp (orig.comp hl))
-  apply Fast.imp (touchPoly .snd (PolyRaw.fst.comp (PolyRaw.fst.comp (PolyRaw.fst.comp .snd))))
-  have base : PolyRaw (fun p : (((α × ℕ) × (ℕ × ℕ)) × (ℕ × ℕ)) × (ℕ × ℕ) => p.1.1.1.1) :=
-    PolyRaw.fst.comp (PolyRaw.fst.comp orig)
-  have e := (base.pair (PolyRaw.fst.comp (PolyRaw.fst.comp .snd))).comp hz
-  have f := (base.pair (PolyRaw.fst.comp .snd)).comp hz
-  have g := (base.pair .snd).comp hz
-  exact (Fast.lt f e).imp (Fast.lt g e)
-
-private theorem predPoly {s v : α → ℕ} {T : α → List (ℕ × ℕ)} (hs : PolyRaw s) (ht : PolyRaw T)
-    (hv : PolyRaw v) : Fast (fun x => predOK (s x) (T x) (v x)) := by
-  unfold predOK
-  apply Fast.disj (Fast.eqN hv hs)
-  apply Fast.someMem ht
-  exact Fast.eqN (PolyRaw.snd.comp .snd) (PolyRaw.fst.comp hv)
-
+open Classical in
 private theorem checkPoly :
-    Fast (fun p : Inst × (List ℕ × List ℕ × List ℕ × List ℕ) => accepts p.1 p.2) := by
-  have hn : PolyRaw (fun p : Inst × (List ℕ × List ℕ × List ℕ × List ℕ) => p.1.1) :=
-    PolyRaw.fst.comp .fst
-  have hi : PolyRaw (fun p : Inst × (List ℕ × List ℕ × List ℕ × List ℕ) => p.1.2) :=
-    PolyRaw.fst.comp .snd
-  have ha := hi.comp .fst
-  have hs := (hi.comp .snd).comp .fst
-  have ht := ((hi.comp .snd).comp .snd).comp .fst
-  have hb := ((hi.comp .snd).comp .snd).comp .snd
-  have hw : PolyRaw (fun p : Inst × (List ℕ × List ℕ × List ℕ × List ℕ) => p.2) := .snd
-  have hc := hw.comp .snd
-  have hu := pickPoly ha ((hc.comp .snd).comp .snd)
-  unfold accepts bounded increasing connects
-  refine Fast.conj (nodupPoly arcSame ha) (Fast.conj ?_ (Fast.conj ?_ (Fast.conj ?_
-    (Fast.conj (Fast.lt hs hn) (Fast.conj (nodupPoly natSame ht) (Fast.conj ?_
-      (Fast.conj (Fast.lt (.const 0) hb) (Fast.conj ?_ (Fast.conj ?_ ?_)))))))))
-  · apply Fast.every ha
-    exact (Fast.lt (PolyRaw.snd.comp .fst) (PolyRaw.fst.comp hn)).conj
-      (Fast.lt (PolyRaw.snd.comp .snd) (PolyRaw.fst.comp hn))
-  · apply Fast.every ha
-    exact Fast.lt (readPoly natSame (PolyRaw.fst.comp (vertsPoly ha))
-      (PolyRaw.fst.comp (hw.comp .fst)) (PolyRaw.snd.comp .fst))
-      (readPoly natSame (PolyRaw.fst.comp (vertsPoly ha))
-        (PolyRaw.fst.comp (hw.comp .fst)) (PolyRaw.snd.comp .snd))
-  · apply validPoly ha
-    · exact readPoly natSame (PolyRaw.fst.comp (vertsPoly ha))
-        (PolyRaw.fst.comp (hc.comp .fst)) .snd
-    exact readPoly arcSame (PolyRaw.fst.comp ha)
-      (PolyRaw.fst.comp ((hc.comp .snd).comp .fst)) .snd
-  · apply Fast.every ht
-    exact Fast.lt .snd (PolyRaw.fst.comp hn)
-  · exact (Fast.lt hb (hu.comp .length)).neg.congr fun _ => not_lt
-  · apply Fast.every hu
-    exact predPoly (PolyRaw.fst.comp hs) (PolyRaw.fst.comp hu) (PolyRaw.snd.comp .fst)
-  apply Fast.every ht
-  exact predPoly (PolyRaw.fst.comp hs) (PolyRaw.fst.comp hu) .snd
+    PolyRaw fun z : Inst × (List ℕ × List ℕ × List ℕ × List ℕ) => decide (accepts z.1 z.2) := by
+  have impl (p q : Prop) [Decidable p] [Decidable q] [Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by simp [imp_iff_not_or]
+  simp only [accepts, bounded, increasing, valid, spans, touches, connects, predOK, verts,
+    pick, readRank, values, ← List.dedup_eq_self, List.decide_forall_mem,
+    List.decide_exists_mem, Bool.decide_and, Bool.decide_or, impl]
+  fun_prop
 
 end
 
-/-! ### Verification on arbitrary bitstrings -/
+/-! ### Membership in NP -/
 
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-
-private noncomputable def verify (p : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Inst × (List ℕ × List ℕ × List ℕ × List ℕ)) (delimit p.1 ++ p.2)).elim false
-    (fun q => flag (accepts q.1 q.2))
-
-private theorem verifyPoly : IsPolyTime verify := by
-  have hc : PolyCanonical (Inst × (List ℕ × List ℕ × List ℕ × List ℕ)) := by
-    repeat' first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
-  have hd : PolyDecodable (Inst × (List ℕ × List ℕ × List ℕ × List ℕ)) := by
-    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
-  have pack : PolyRaw (fun p : List Bool × List Bool => delimit p.1 ++ p.2) :=
-    (PolyRaw.fst.comp (PolyRaw.of_bits StreamScan.polyDelimit)).append .snd
-  have check :
-      PolyRaw (fun p : Inst × (List ℕ × List ℕ × List ℕ × List ℕ) => flag (accepts p.1 p.2)) :=
-    checkPoly
-  exact (pack.comp (PolyRaw.of_bits (PolyRaw.decodeElim hc hd check false))).isPolyTime
-
-private theorem decode_inputs {ι κ : Type} [BitstringEncoding ι] [BitstringEncoding κ]
-    (x w : List Bool) : bitDecode (α := ι × κ) (delimit x ++ w) =
-      match bitDecode (α := ι) x, bitDecode (α := κ) w with
-      | some i, some c => some (i, c)
-      | _, _ => none := by
-  change (match undelimit (delimit x ++ w) with
-    | none => none
-    | some (a, b) => match bitDecode (α := ι) a, bitDecode (α := κ) b with
-      | some i, some c => some (i, c)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-
-private theorem verify_iff (x w : List Bool) :
-    verify (x, w) ↔ ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ accepts i c := by
-  simp only [verify, decode_inputs]
-  cases bitDecode (α := Inst) x <;>
-    cases bitDecode (α := (List ℕ × List ℕ × List ℕ × List ℕ)) w <;> simp
 
 /-- **DIRECTED STEINER TREE in planar acyclic graphs with equal weights belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem directedSteinerTreePlanarAcyclic_mem_NP :
     directedSteinerTreePlanarAcyclicDec ∈ Cslib.Complexity.NP := by
-  refine ⟨budget, verify, verifyPoly, fun x => ?_⟩
-  constructor
-  · intro h
-    unfold directedSteinerTreePlanarAcyclicDec at h
-    cases hd : bitDecode (α := Inst) x with
-    | none => simp [hd] at h
-    | some i =>
-      simp only [hd, decide_eq_true_eq] at h
-      obtain ⟨c, hc, bound⟩ := complete hd h
-      exact ⟨bitEncode c, bound, (verify_iff _ _).mpr ⟨i, c, hd, bitDecode_bitEncode c, hc⟩⟩
-  rintro ⟨w, _, hw⟩
-  obtain ⟨i, c, hd, _, hc⟩ := (verify_iff x w).mp hw
-  simp only [directedSteinerTreePlanarAcyclicDec, hd, decide_eq_true_eq]
-  exact sound hc
+  classical
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ DirectedSteinerTreePlanarAcyclicFeasible i)
+    ?_ ?_ ?_ ?_ ?lang checkPoly (fun _ _ h => sound (of_decide_eq_true h)) budget ?short
+  case lang =>
+    intro x
+    unfold directedSteinerTreePlanarAcyclicDec
+    cases bitDecode (α := Inst) x <;> simp
+  case short =>
+    intro i hi
+    simpa only [decide_eq_true_eq] using complete hi
+  all_goals
+    repeat' first
+      | exact polyCanonical_nat
+      | apply polyCanonical_prod
+      | apply polyCanonical_list
+      | exact polyDecodable_nat
+      | apply polyDecodable_prod
+      | apply polyDecodable_list
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedSteinerTreePlanarAcyclic
