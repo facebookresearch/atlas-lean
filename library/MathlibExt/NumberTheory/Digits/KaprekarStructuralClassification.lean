@@ -13,8 +13,6 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Set.Function
 public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Data.List.Sort
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Push
 
 @[expose] public section
@@ -36,9 +34,8 @@ private theorem sort_desc_of_perm {a b c e : ℕ} {l : List ℕ}
   have h1 : (List.insertionSort (· ≥ ·) l).SortedGE := List.sortedGE_insertionSort
   have h2 : [a, b, c, e].SortedGE := by
     apply List.Pairwise.sortedGE
-    rw [List.pairwise_iff_get]
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all <;> omega
+    simp only [List.pairwise_cons_cons_iff_of_trans, List.pairwise_singleton]
+    exact ⟨hab, hbc, hce, trivial⟩
   have hperm2 : (List.insertionSort (· ≥ ·) l).Perm [a, b, c, e] :=
     (List.perm_insertionSort _ l).trans hperm.symm
   exact List.Perm.eq_of_sortedGE h1 h2 hperm2
@@ -104,6 +101,45 @@ private theorem absdiff_mem {B d S : ℕ} (hB : Odd B)
     have h2d : B - 2 * d = 2 * (k - d) + 1 := by omega
     refine ⟨by rw [h2d]; exact ⟨_, rfl⟩, by omega, by omega⟩
 
+/-- For odd `B` and `1 ≤ d2 ≤ d1 < B`, let `S = |2d1 - B|` and `T = |2d2 - B|`.
+`kapFun B (d1, d2)` returns the gaps in decreasing order if distinct, and `(S + 1, S - 1)`
+if they coincide. -/
+private theorem kapFun_of_gaps {B d1 d2 S T : ℕ} (hB : Odd B)
+    (hS : S = if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1)
+    (hT : T = if 2 * d2 ≥ B then 2 * d2 - B else B - 2 * d2)
+    (hB1 : d1 < B) (h2 : d2 ≤ d1) (hd2 : 1 ≤ d2) :
+    kapFun B (d1, d2) = if S = T then (S + 1, S - 1) else (max S T, min S T) := by
+  -- Orient each complementary pair before comparing the two gaps.
+  have hpairs : ∃ a b c e : ℕ, [a, b, c, e].Perm [d1, d2 - 1, B - d2 - 1, B - d1] ∧
+      a + e = B ∧ b + c + 2 = B ∧ a = e + S ∧ b = c + T := by
+    split at hS <;> split at hT
+    · refine ⟨d1, d2 - 1, B - d2 - 1, B - d1, List.Perm.rfl, ?_, ?_, ?_, ?_⟩ <;> omega
+    · refine ⟨d1, B - d2 - 1, d2 - 1, B - d1, perm12 _ _ _ _, ?_, ?_, ?_, ?_⟩ <;> omega
+    · omega
+    · refine ⟨B - d1, B - d2 - 1, d2 - 1, d1, ?_, ?_, ?_, ?_, ?_⟩
+      · exact List.reverse_perm [d1, d2 - 1, B - d2 - 1, B - d1]
+      all_goals omega
+  obtain ⟨a, b, c, e, hp, hae, hbc, ha, hb⟩ := hpairs
+  have eval (w x y z : ℕ) (hperm : [w, x, y, z].Perm [a, b, c, e])
+      (hwx : w ≥ x) (hxy : x ≥ y) (hyz : y ≥ z) :
+      kapFun B (d1, d2) = (w - z, x - y) := by
+    apply kapFun_of_sort
+    rw [ite_eq_right (by omega : d2 ≠ 0)]
+    exact sort_desc_of_perm (hperm.trans hp) hwx hxy hyz
+  obtain ⟨k, hk⟩ := hB
+  rcases lt_trichotomy S T with h | h | h
+  · rw [ite_eq_right h.ne, max_eq_right h.le, min_eq_left h.le,
+      eval b a e c ((perm01 _ _ _ _).trans (perm23 _ _ _ _)) (by omega) (by omega) (by omega)]
+    rw [Prod.mk.injEq]
+    constructor <;> omega
+  · rw [ite_eq_left h, eval a b e c (perm23 _ _ _ _) (by omega) (by omega) (by omega)]
+    rw [Prod.mk.injEq]
+    constructor <;> omega
+  · rw [ite_eq_right h.ne', max_eq_left h.le, min_eq_right h.le,
+      eval a b c e List.Perm.rfl (by omega) (by omega) (by omega)]
+    rw [Prod.mk.injEq]
+    constructor <;> omega
+
 /-- Step 1(ii): closed form when d2 ≥ 1 and S ≠ T. -/
 private theorem kapFun_ne_of_ne {B d1 d2 S T : ℕ} (hB : Odd B)
     (hS : S = if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1)
@@ -111,102 +147,7 @@ private theorem kapFun_ne_of_ne {B d1 d2 S T : ℕ} (hB : Odd B)
     (_h1 : 1 ≤ d1) (hB1 : d1 < B) (h2 : d2 ≤ d1) (hd2 : 1 ≤ d2)
     (hne : S ≠ T) :
     kapFun B (d1, d2) = (max S T, min S T) := by
-  have hSodd : Odd S := (absdiff_mem hB hS _h1 hB1).1
-  have hTodd : Odd T := (absdiff_mem hB hT hd2 (by omega)).1
-  obtain ⟨k, hk⟩ := hB
-  have h3 : S ≥ T + 2 ∨ T ≥ S + 2 := by
-    obtain ⟨a, ha⟩ := hSodd; obtain ⟨b, hb⟩ := hTodd; omega
-  have hne0 : d2 ≠ 0 := by omega
-  by_cases hA : 2 * d1 ≥ B
-  · by_cases hC : 2 * d2 ≥ B
-    · have eS : S = 2 * d1 - B := by simp only [hS, hA, ite_true]
-      have eT : T = 2 * d2 - B := by simp only [hT, hC, ite_true]
-      subst eS; subst eT; clear hS hT hne hSodd hTodd
-      rcases h3 with hST | hST
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [d1, d2 - 1, B - d2 - 1, B - d1] :=
-          sort_desc_of_perm List.Perm.rfl (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 d1 (d2 - 1) (B - d2 - 1) (B - d1)
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_left (by omega), min_eq_right (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [d2 - 1, d1, B - d1, B - d2 - 1] :=
-          sort_desc_of_perm ((perm01 _ _ _ _).trans (perm23 _ _ _ _))
-            (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 (d2 - 1) d1 (B - d1) (B - d2 - 1)
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_right (by omega), min_eq_left (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
-    · have eS : S = 2 * d1 - B := by simp only [hS, hA, ite_true]
-      have eT : T = B - 2 * d2 := by simp only [hT, hC, ite_false]
-      subst eS; subst eT; clear hS hT hne hSodd hTodd
-      rcases h3 with hST | hST
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [d1, B - d2 - 1, d2 - 1, B - d1] :=
-          sort_desc_of_perm (perm12 _ _ _ _)
-            (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 d1 (B - d2 - 1) (d2 - 1) (B - d1)
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_left (by omega), min_eq_right (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [B - d2 - 1, d1, B - d1, d2 - 1] :=
-          sort_desc_of_perm
-            ((perm01 _ _ _ _).trans ((perm23 _ _ _ _).trans (perm12 _ _ _ _)))
-            (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 (B - d2 - 1) d1 (B - d1) (d2 - 1)
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_right (by omega), min_eq_left (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
-  · by_cases hC : 2 * d2 ≥ B
-    · have eS : S = B - 2 * d1 := by simp only [hS, hA, ite_false]
-      have eT : T = 2 * d2 - B := by simp only [hT, hC, ite_true]
-      subst eS; subst eT; clear hS hT hne hSodd hTodd
-      rcases h3 with hST | hST
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [B - d1, d2 - 1, B - d2 - 1, d1] :=
-          sort_desc_of_perm
-            ((perm01 _ _ _ _).trans ((perm12 _ _ _ _).trans ((perm23 _ _ _ _).trans
-              ((perm12 _ _ _ _).trans (perm01 _ _ _ _)))))
-            (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 (B - d1) (d2 - 1) (B - d2 - 1) d1
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_left (by omega), min_eq_right (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [d2 - 1, B - d1, d1, B - d2 - 1] :=
-          sort_desc_of_perm
-            ((perm12 _ _ _ _).trans ((perm23 _ _ _ _).trans (perm01 _ _ _ _)))
-            (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 (d2 - 1) (B - d1) d1 (B - d2 - 1)
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_right (by omega), min_eq_left (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
-    · have eS : S = B - 2 * d1 := by simp only [hS, hA, ite_false]
-      have eT : T = B - 2 * d2 := by simp only [hT, hC, ite_false]
-      subst eS; subst eT; clear hS hT hne hSodd hTodd
-      rcases h3 with hST | hST
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [B - d1, B - d2 - 1, d2 - 1, d1] :=
-          sort_desc_of_perm
-            ((perm23 _ _ _ _).trans ((perm12 _ _ _ _).trans ((perm01 _ _ _ _).trans
-              ((perm23 _ _ _ _).trans ((perm12 _ _ _ _).trans (perm23 _ _ _ _))))))
-            (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 (B - d1) (B - d2 - 1) (d2 - 1) d1
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_left (by omega), min_eq_right (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
-      · have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [B - d2 - 1, B - d1, d1, d2 - 1] :=
-          sort_desc_of_perm
-            ((perm01 _ _ _ _).trans ((perm12 _ _ _ _).trans ((perm01 _ _ _ _).trans
-              ((perm23 _ _ _ _).trans ((perm12 _ _ _ _).trans (perm23 _ _ _ _))))))
-            (by omega) (by omega) (by omega)
-        have hK := kapFun_of_sort B d1 d2 (B - d2 - 1) (B - d1) d1 (d2 - 1)
-          (by simp only [hne0, ite_false]; exact hsort)
-        rw [hK, max_eq_right (by omega), min_eq_left (by omega), Prod.mk.injEq]
-        exact ⟨by omega, by omega⟩
+  rw [kapFun_of_gaps hB hS hT hB1 h2 hd2, ite_eq_right hne]
 
 /-- Step 1(iii): closed form when d2 ≥ 1 and S = T. -/
 private theorem kapFun_of_seq {B d1 d2 S T : ℕ} (hB : Odd B)
@@ -215,59 +156,7 @@ private theorem kapFun_of_seq {B d1 d2 S T : ℕ} (hB : Odd B)
     (_h1 : 1 ≤ d1) (hB1 : d1 < B) (h2 : d2 ≤ d1) (hd2 : 1 ≤ d2)
     (heq : S = T) :
     kapFun B (d1, d2) = (S + 1, S - 1) := by
-  obtain ⟨k, hk⟩ := hB
-  have hne0 : d2 ≠ 0 := by omega
-  by_cases hA : 2 * d1 ≥ B
-  · by_cases hC : 2 * d2 ≥ B
-    · have eS : S = 2 * d1 - B := by simp only [hS, hA, ite_true]
-      have eT : T = 2 * d2 - B := by simp only [hT, hC, ite_true]
-      subst eS; subst eT; clear hS hT
-      have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [d1, d2 - 1, B - d1, B - d2 - 1] :=
-        sort_desc_of_perm (perm23 _ _ _ _)
-          (by omega) (by omega) (by omega)
-      have hK := kapFun_of_sort B d1 d2 d1 (d2 - 1) (B - d1) (B - d2 - 1)
-        (by simp only [hne0, ite_false]; exact hsort)
-      rw [hK, Prod.mk.injEq]
-      exact ⟨by omega, by omega⟩
-    · have eS : S = 2 * d1 - B := by simp only [hS, hA, ite_true]
-      have eT : T = B - 2 * d2 := by simp only [hT, hC, ite_false]
-      subst eS; subst eT; clear hS hT
-      have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [d1, B - d2 - 1, B - d1, d2 - 1] :=
-        sort_desc_of_perm ((perm23 _ _ _ _).trans (perm12 _ _ _ _))
-          (by omega) (by omega) (by omega)
-      have hK := kapFun_of_sort B d1 d2 d1 (B - d2 - 1) (B - d1) (d2 - 1)
-        (by simp only [hne0, ite_false]; exact hsort)
-      rw [hK, Prod.mk.injEq]
-      exact ⟨by omega, by omega⟩
-  · by_cases hC : 2 * d2 ≥ B
-    · have eS : S = B - 2 * d1 := by simp only [hS, hA, ite_false]
-      have eT : T = 2 * d2 - B := by simp only [hT, hC, ite_true]
-      subst eS; subst eT; clear hS hT
-      have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [B - d1, d2 - 1, d1, B - d2 - 1] :=
-        sort_desc_of_perm
-          ((perm01 _ _ _ _).trans ((perm12 _ _ _ _).trans
-            ((perm23 _ _ _ _).trans (perm01 _ _ _ _))))
-          (by omega) (by omega) (by omega)
-      have hK := kapFun_of_sort B d1 d2 (B - d1) (d2 - 1) d1 (B - d2 - 1)
-        (by simp only [hne0, ite_false]; exact hsort)
-      rw [hK, Prod.mk.injEq]
-      exact ⟨by omega, by omega⟩
-    · have eS : S = B - 2 * d1 := by simp only [hS, hA, ite_false]
-      have eT : T = B - 2 * d2 := by simp only [hT, hC, ite_false]
-      subst eS; subst eT; clear hS hT
-      have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
-            = [B - d1, B - d2 - 1, d1, d2 - 1] :=
-        sort_desc_of_perm
-          ((perm12 _ _ _ _).trans ((perm01 _ _ _ _).trans
-            ((perm23 _ _ _ _).trans ((perm12 _ _ _ _).trans (perm23 _ _ _ _)))))
-          (by omega) (by omega) (by omega)
-      have hK := kapFun_of_sort B d1 d2 (B - d1) (B - d2 - 1) d1 (d2 - 1)
-        (by simp only [hne0, ite_false]; exact hsort)
-      rw [hK, Prod.mk.injEq]
-      exact ⟨by omega, by omega⟩
+  rw [kapFun_of_gaps hB hS hT hB1 h2 hd2, ite_eq_left heq]
 
 private def XBset (B : ℕ) : Set (ℕ × ℕ) := {d | 1 ≤ d.1 ∧ d.1 < B ∧ d.2 ≤ d.1}
 private def TBset (B : ℕ) : Set (ℕ × ℕ) :=
@@ -285,39 +174,12 @@ private theorem kap_mem_T_of_STne {B d1 d2 S T : ℕ} (hB : Odd B)
   have h2B : d2 < B := by omega
   obtain ⟨hSodd, hS1, hSB⟩ := absdiff_mem hB hS h1 hB1
   obtain ⟨hTodd, hT1, hTB⟩ := absdiff_mem hB hT hd2 h2B
-  have hK : kapFun B (d1, d2) = (max S T, min S T) :=
-    kapFun_ne_of_ne hB hS hT h1 hB1 h2 hd2 hST
-  rw [hK]
-  have hmax1 : 1 ≤ max S T := by
-    by_cases hle : S ≤ T
-    · rw [max_eq_right hle]; exact hT1
-    · rw [max_eq_left (by omega : T ≤ S)]; exact hS1
-  have hmaxB : max S T < B := by
-    by_cases hle : S ≤ T
-    · rw [max_eq_right hle]; exact hTB
-    · rw [max_eq_left (by omega : T ≤ S)]; exact hSB
-  have hminmax : min S T ≤ max S T :=
-    le_trans (min_le_left _ _) (le_max_left _ _)
-  have hminlt : min S T < max S T := by
-    by_cases hle : S ≤ T
-    · rw [min_eq_left hle, max_eq_right hle]
-      exact lt_of_le_of_ne hle hST
-    · have hle' : T ≤ S := by omega
-      rw [min_eq_right hle', max_eq_left hle']
-      exact lt_of_le_of_ne hle' (Ne.symm hST)
-  have hmin1 : 1 ≤ min S T := by
-    by_cases hle : S ≤ T
-    · rw [min_eq_left hle]; exact hS1
-    · rw [min_eq_right (by omega : T ≤ S)]; exact hT1
-  have hmaxodd : Odd (max S T) := by
-    by_cases hle : S ≤ T
-    · rw [max_eq_right hle]; exact hTodd
-    · rw [max_eq_left (by omega : T ≤ S)]; exact hSodd
-  have hminodd : Odd (min S T) := by
-    by_cases hle : S ≤ T
-    · rw [min_eq_left hle]; exact hSodd
-    · rw [min_eq_right (by omega : T ≤ S)]; exact hTodd
-  refine ⟨⟨hmax1, hmaxB, hminmax⟩, hminlt, hmin1, hmaxodd, hminodd⟩
+  rw [kapFun_ne_of_ne hB hS hT h1 hB1 h2 hd2 hST]
+  rcases lt_or_gt_of_ne hST with h | h
+  · rw [max_eq_right h.le, min_eq_left h.le]
+    exact ⟨⟨hT1, hTB, h.le⟩, h, hS1, hTodd, hSodd⟩
+  · rw [max_eq_left h.le, min_eq_right h.le]
+    exact ⟨⟨hS1, hSB, h.le⟩, h, hT1, hSodd, hTodd⟩
 
 /-- S ≠ T from distinctness facts (for Step 7). -/
 private theorem ST_ne_of {B d1 d2 : ℕ} (hne12 : d1 ≠ d2) (hnesum : d1 + d2 ≠ B) :
@@ -338,19 +200,22 @@ private theorem kap_mem_T_of_ne {B d1 d2 : ℕ} (hB : Odd B)
   have hST := ST_ne_of hne12 hnesum
   exact kap_mem_T_of_STne hB rfl rfl h1 hB1 h2 hd2 hST
 
+/-- For odd `B`, the two gaps of a point of `TBset B` are distinct. -/
+private theorem gaps_ne_of_mem {B : ℕ} (hB : Odd B) {d : ℕ × ℕ} (hd : d ∈ TBset B) :
+    (if 2 * d.1 ≥ B then 2 * d.1 - B else B - 2 * d.1) ≠
+      (if 2 * d.2 ≥ B then 2 * d.2 - B else B - 2 * d.2) := by
+  obtain ⟨-, hlt, -, ho₁, ho₂⟩ := hd
+  apply ST_ne_of hlt.ne'
+  intro heq
+  exact (Nat.not_odd_iff_even.mpr (ho₁.add_odd ho₂)) (heq.symm ▸ hB)
+
 /-- Step 2 (conjunct 1): K maps T to T. -/
 private theorem kap_maps_T (B : ℕ) (hB : Odd B) (_hB3 : 3 < B) :
     Set.MapsTo (kapFun B) (TBset B) (TBset B) := by
   intro d hd
-  simp only [TBset, XBset, Set.mem_ofPred_eq] at hd
-  obtain ⟨⟨h1, hB1, h2⟩, hlt, hpos, hodd1, hodd2⟩ := hd
-  have hne12 : d.1 ≠ d.2 := ne_of_gt hlt
-  have hnesum : d.1 + d.2 ≠ B := by
-    obtain ⟨a, ha⟩ := hodd1; obtain ⟨b, hb⟩ := hodd2; obtain ⟨c, hc⟩ := hB
-    omega
-  have h2' : d.2 ≤ d.1 := le_of_lt hlt
-  have hd2 : 1 ≤ d.2 := hpos
-  exact kap_mem_T_of_ne hB h1 hB1 h2' hd2 hne12 hnesum
+  have hST := gaps_ne_of_mem hB hd
+  obtain ⟨⟨h1, hB1, h2⟩, -, hpos, -⟩ := hd
+  exact kap_mem_T_of_STne hB rfl rfl h1 hB1 h2 hpos hST
 
 private theorem kap_pt1 {B : ℕ} (hB3 : 3 < B) : kapFun B (2, 0) = (B - 2, 1) := by
   have h : kapFun B (2, 0) = (max (2 - 1) (B - 2), min (2 - 1) (B - 2)) :=
@@ -474,41 +339,13 @@ private theorem dbl_preserves {B : ℕ} (hB : Odd B) {S : Finset (Finset (ZMod B
     IsUnit.mul_left_injective hunit2
   have himj : Function.Injective (Finset.image (fun x : ZMod B => x * 2)) :=
     Finset.image_injective hinj
-  simp only [ProjSet, Set.mem_ofPred_eq] at hS ⊢
   obtain ⟨hcard, hmem⟩ := hS
-  rw [Finset.card_eq_two] at hcard
-  obtain ⟨C1, C2, h12, rfl⟩ := hcard
-  obtain ⟨x1, hx10, hx1⟩ := hmem C1 (by simp)
-  obtain ⟨x2, hx20, hx2⟩ := hmem C2 (by simp)
-  have himg1 : Finset.image (fun x : ZMod B => x * 2) C1
-      = {x1 * 2, -(x1 * 2)} := by
-    rw [hx1, Finset.image_insert, Finset.image_singleton, neg_mul]
-  have himg2 : Finset.image (fun x : ZMod B => x * 2) C2
-      = {x2 * 2, -(x2 * 2)} := by
-    rw [hx2, Finset.image_insert, Finset.image_singleton, neg_mul]
-  have hy10 : x1 * 2 ≠ 0 := by
-    intro hz
-    apply hx10
-    apply hinj
-    change x1 * 2 = 0 * 2
-    rw [hz, zero_mul]
-  have hy20 : x2 * 2 ≠ 0 := by
-    intro hz
-    apply hx20
-    apply hinj
-    change x2 * 2 = 0 * 2
-    rw [hz, zero_mul]
-  have h12' : Finset.image (fun x : ZMod B => x * 2) C1 ≠
-      Finset.image (fun x : ZMod B => x * 2) C2 := himj.ne h12
-  rw [himg1] at h12'
-  rw [himg2] at h12'
-  simp only [dblFun, Finset.image_insert, Finset.image_singleton, himg1, himg2]
-  refine ⟨Finset.card_pair h12', ?_⟩
+  refine ⟨(Finset.card_image_of_injective S himj).trans hcard, ?_⟩
   intro C hC
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hC
-  rcases hC with rfl | rfl
-  · exact ⟨x1 * 2, hy10, rfl⟩
-  · exact ⟨x2 * 2, hy20, rfl⟩
+  obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC
+  obtain ⟨x, hx, rfl⟩ := hmem D hD
+  exact ⟨x * 2, by simpa only [zero_mul] using hinj.ne hx,
+    by rw [Finset.image_insert, Finset.image_singleton, neg_mul]⟩
 
 private theorem cast_ne_zero_of_lt {B a : ℕ} (ha0 : 0 < a) (haB : a < B) :
     (↑a : ZMod B) ≠ 0 := by
@@ -532,22 +369,10 @@ private theorem cast_eq_neg {B a b : ℕ} (ha0 : 0 < a) (haB : a < B)
     push_cast
     rw [h, neg_add_cancel]
   have hdvd : B ∣ (a + b) := (ZMod.natCast_eq_zero_iff (a + b) B).mp h0
-  have hle : B ≤ a + b := Nat.le_of_dvd (by omega) hdvd
-  have hlt2 : a + b < 2 * B := by omega
+  have hle : B ≤ a + b := Nat.le_of_dvd (add_pos ha0 hb0) hdvd
   by_contra hne
-  have hgt : B < a + b := lt_of_le_of_ne hle (Ne.symm hne)
-  obtain ⟨k, hk⟩ := hdvd
-  have hk2 : 2 ≤ k := by
-    by_contra hc
-    push Not at hc
-    interval_cases k
-    · simp at hk
-      omega
-    · simp at hk
-      omega
-  have hge : 2 * B ≤ a + b := by
-    have h1 : B * 2 ≤ B * k := Nat.mul_le_mul (le_refl B) hk2
-    omega
+  have hpos : 0 < a + b - B := by omega
+  have := Nat.le_of_dvd hpos (Nat.dvd_sub hdvd (dvd_refl B))
   omega
 
 /-- Equality of two nonzero classes reflects to naturals. -/
@@ -556,12 +381,8 @@ private theorem class_eq_nat {B a b : ℕ} (ha0 : 0 < a) (haB : a < B)
     (h : ({(↑a : ZMod B), -(↑a : ZMod B)} : Finset (ZMod B)) =
       ({(↑b : ZMod B), -(↑b : ZMod B)} : Finset (ZMod B))) :
     a = b ∨ a + b = B := by
-  have hcoe : ({(↑a : ZMod B), -(↑a : ZMod B)} : Set (ZMod B)) =
-      ({(↑b : ZMod B), -(↑b : ZMod B)} : Set (ZMod B)) := by
-    have h2 := congrArg (fun s : Finset (ZMod B) => (s : Set (ZMod B))) h
-    simpa [Finset.coe_pair] using h2
-  rw [Set.pair_eq_pair_iff] at hcoe
-  rcases hcoe with ⟨h1, -⟩ | ⟨h1, -⟩
+  rw [← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair, Set.pair_eq_pair_iff] at h
+  rcases h with ⟨h1, -⟩ | ⟨h1, -⟩
   · exact Or.inl (cast_eq_cast haB hbB h1)
   · exact Or.inr (cast_eq_neg ha0 haB hb0 hbB h1)
 
@@ -634,71 +455,21 @@ private theorem phi_inj {B : ℕ} (hB : Odd B) {d d' : ↥(TBset B)}
   have huB' : (d'.1.1 + d'.1.2) / 2 < B := by omega
   have hvB' : (d'.1.1 - d'.1.2) / 2 < B := by omega
   have hu0' : 0 < (d'.1.1 + d'.1.2) / 2 := by omega
-  set u : ℕ := (d.1.1 + d.1.2) / 2 with hu
-  set v : ℕ := (d.1.1 - d.1.2) / 2 with hv
-  set u' : ℕ := (d'.1.1 + d'.1.2) / 2 with hu'
-  set v' : ℕ := (d'.1.1 - d'.1.2) / 2 with hv'
-  simp only [phiFun] at h
-  have houter : ({{(↑u : ZMod B), -(↑u : ZMod B)},
-      ({(↑v : ZMod B), -(↑v : ZMod B)} : Finset (ZMod B))} :
-      Set (Finset (ZMod B))) =
-      ({{(↑u' : ZMod B), -(↑u' : ZMod B)},
-      ({(↑v' : ZMod B), -(↑v' : ZMod B)} : Finset (ZMod B))} :
-      Set (Finset (ZMod B))) := by
-    have h2 := congrArg (fun s : Finset (Finset (ZMod B)) => (s : Set (Finset (ZMod B)))) h
-    simpa [Finset.coe_pair] using h2
-  rw [Set.pair_eq_pair_iff] at houter
-  have hU : ({(↑u : ZMod B), -(↑u : ZMod B)} : Finset (ZMod B)) =
-      ({(↑u' : ZMod B), -(↑u' : ZMod B)} : Finset (ZMod B)) ∨
-      ({(↑u : ZMod B), -(↑u : ZMod B)} : Finset (ZMod B)) =
-      ({(↑v' : ZMod B), -(↑v' : ZMod B)} : Finset (ZMod B)) := by
-    rcases houter with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact Or.inl h1
-    · exact Or.inr h1
-  have hV : ({(↑v : ZMod B), -(↑v : ZMod B)} : Finset (ZMod B)) =
-      ({(↑v' : ZMod B), -(↑v' : ZMod B)} : Finset (ZMod B)) ∨
-      ({(↑v : ZMod B), -(↑v : ZMod B)} : Finset (ZMod B)) =
-      ({(↑u' : ZMod B), -(↑u' : ZMod B)} : Finset (ZMod B)) := by
-    rcases houter with ⟨-, h2⟩ | ⟨-, h2⟩
-    · exact Or.inl h2
-    · exact Or.inr h2
-  have hUUvv : u = u' ∧ v = v' := by
-    rcases hU with hUu | hUv
-    · -- straight on U
-      rcases class_eq_nat hu0 huB hu0' huB' hUu with hUU | hUU
-      · rcases hV with hVv | hVu
-        · rcases class_eq_nat hv0 hvB hv0' hvB' hVv with hVV | hVV
-          · exact ⟨hUU, hVV⟩
-          · exfalso; omega
-        · rcases class_eq_nat hv0 hvB hu0' huB' hVu with hVV | hVV
-          · exfalso; omega
-          · exfalso; omega
-      · -- u + u' = B contradicts parity
-        rcases hV with hVv | hVu
-        · rcases class_eq_nat hv0 hvB hv0' hvB' hVv with hVV | hVV
-          · have hE : Even ((u + v) + (u' + v')) := Odd.add_odd hodd hodd'
-            have hT : (u + v) + (u' + v') = B + 2 * v := by omega
-            have hO2 : Odd (B + 2 * v) := by
-              obtain ⟨c, hc⟩ := hB
-              exact ⟨c + v, by omega⟩
-            obtain ⟨k, hk⟩ := hE
-            obtain ⟨l, hl⟩ := hO2
-            omega
-          · exfalso; omega
-        · exfalso
-          rcases class_eq_nat hv0 hvB hu0' huB' hVu with hVV | hVV <;> omega
-    · -- crossed: U = V'
-      rcases class_eq_nat hu0 huB hv0' hvB' hUv with hUV | hUV
-      · rcases hV with hVv | hVu
-        · rcases class_eq_nat hv0 hvB hv0' hvB' hVv with hVV | hVV <;> omega
-        · rcases class_eq_nat hv0 hvB hu0' huB' hVu with hVV | hVV <;> omega
-      · rcases hV with hVv | hVu
-        · rcases class_eq_nat hv0 hvB hv0' hvB' hVv with hVV | hVV <;> omega
-        · rcases class_eq_nat hv0 hvB hu0' huB' hVu with hVV | hVV <;> omega
-  obtain ⟨hUU, hVV⟩ := hUUvv
+  -- Keep the two matches together: the classes agree in order or are interchanged.
+  rw [phiFun, phiFun, ← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair,
+    Set.pair_eq_pair_iff] at h
+  obtain ⟨k, hk⟩ := hB
+  obtain ⟨m, hm⟩ := hodd
+  obtain ⟨n, hn⟩ := hodd'
   apply Subtype.ext
   rw [Prod.ext_iff]
-  constructor <;> omega
+  rcases h with ⟨hu, hv⟩ | ⟨hu, hv⟩
+  · have hu' := class_eq_nat hu0 huB hu0' huB' hu
+    have hv' := class_eq_nat hv0 hvB hv0' hvB' hv
+    constructor <;> omega
+  · have hu' := class_eq_nat hu0 huB hv0' hvB' hu
+    have hv' := class_eq_nat hv0 hvB hu0' huB' hv
+    omega
 
 /-- Each nonzero class has a small representative q in [1, (B-1)/2]. -/
 private theorem class_small_rep {B : ℕ} [NeZero B] (hB : Odd B) {x : ZMod B}
@@ -707,11 +478,7 @@ private theorem class_small_rep {B : ℕ} [NeZero B] (hB : Odd B) {x : ZMod B}
       (((q : ℕ) : ZMod B) = x ∨ ((q : ℕ) : ZMod B) = -x) ∧
       (q = x.val ∨ q = B - x.val) := by
   have hrB : x.val < B := ZMod.val_lt x
-  have hr0 : 0 < x.val := by
-    by_contra hc
-    push Not at hc
-    interval_cases h : x.val
-    · exact hx ((ZMod.val_eq_zero x).mp h)
+  have hr0 : 0 < x.val := ZMod.val_pos.mpr hx
   have e1 : ((x.val : ℕ) : ZMod B) = x := ZMod.natCast_zmod_val x
   have e2 : (((B - x.val : ℕ)) : ZMod B) = -x := by
     rw [Nat.cast_sub (le_of_lt hrB), ZMod.natCast_self, e1, zero_sub]
@@ -721,6 +488,27 @@ private theorem class_small_rep {B : ℕ} [NeZero B] (hB : Odd B) {x : ZMod B}
   · refine ⟨x.val, hr0, by omega, Or.inl e1, Or.inl rfl⟩
   · refine ⟨B - x.val, by omega, by omega, Or.inr e2, Or.inr rfl⟩
 
+/-- Residues modulo `B` that agree up to sign give the same unordered pair. -/
+private theorem signPair_eq {B : ℕ} {x y : ZMod B} (h : x = y ∨ x = -y) :
+    ({x, -x} : Finset (ZMod B)) = {y, -y} := by
+  rcases h with rfl | rfl
+  · rfl
+  · rw [neg_neg, Finset.pair_comm]
+
+/-- If `1 ≤ q < u` and `u + q` is odd and below `B`, the sign classes of `q` and `u`
+are the image under `phiFun` of a point in `TBset B`. -/
+private theorem exists_preimage_of_odd_sum {B q u : ℕ} (hq : 1 ≤ q) (hqu : q < u)
+    (hsum : u + q < B) (hodd : Odd (u + q)) :
+    ∃ d : ↥(TBset B), phiFun B d = {{(q : ZMod B), -↑q}, {↑u, -↑u}} := by
+  have hdiff : Odd (u - q) := (Nat.odd_sub hqu.le).mpr (Nat.odd_add.mp hodd)
+  refine ⟨⟨(u + q, u - q), ?_⟩, ?_⟩
+  · simp only [TBset, XBset, Set.mem_ofPred_eq]
+    exact ⟨⟨by omega, hsum, by omega⟩, by omega, by omega, hodd, hdiff⟩
+  · have eU : ((u + q) + (u - q)) / 2 = u := by omega
+    have eV : ((u + q) - (u - q)) / 2 = q := by omega
+    simp only [phiFun]
+    rw [eU, eV, Finset.pair_comm]
+
 /-- From ordered small reps with class correspondence, build a preimage. -/
 private theorem exists_preimage_of_ordered {B : ℕ} (hB : Odd B) (hB3 : 3 < B)
     {q p : ℕ} {A D : Finset (ZMod B)} {xa xb : ZMod B}
@@ -729,61 +517,17 @@ private theorem exists_preimage_of_ordered {B : ℕ} (hB : Odd B) (hB3 : 3 < B)
     (hpa : ((p : ℕ) : ZMod B) = xb ∨ ((p : ℕ) : ZMod B) = -xb)
     (hA : A = {xa, -xa}) (hD : D = {xb, -xb}) :
     ∃ d : ↥(TBset B), phiFun B d = {A, D} := by
-  obtain ⟨c, hc⟩ := hB
-  have hmB : 2 * ((B - 1) / 2) + 1 = B := by omega
-  have hpB : p < B := by omega
+  rw [hA, hD, ← signPair_eq hqa, ← signPair_eq hpa]
   by_cases hodd : Odd (p + q)
-  · have hsumB : p + q < B := by omega
-    obtain ⟨k, hk⟩ := hodd
-    have hodd : Odd (p + q) := ⟨k, hk⟩
-    have hqk : q ≤ k := by omega
-    have hW : p - q = 2 * (k - q) + 1 := by omega
-    have hOdd2 : Odd (p - q) := ⟨k - q, hW⟩
-    refine ⟨⟨(p + q, p - q), ?_⟩, ?_⟩
-    · simp only [TBset, XBset, Set.mem_ofPred_eq]
-      refine ⟨⟨by omega, by omega, by omega⟩, by omega, by omega, hodd, hOdd2⟩
-    · have eU : ((p + q) + (p - q)) / 2 = p := by omega
-      have eV : ((p + q) - (p - q)) / 2 = q := by omega
-      have hV : (({(↑q : ZMod B), -(↑q : ZMod B)} : Finset (ZMod B))) = A := by
-        rcases hqa with hqa | hqa
-        · rw [hqa]; exact hA.symm
-        · rw [hqa, neg_neg, Finset.pair_comm]; exact hA.symm
-      have hU : (({(↑p : ZMod B), -(↑p : ZMod B)} : Finset (ZMod B))) = D := by
-        rcases hpa with hpa | hpa
-        · rw [hpa]; exact hD.symm
-        · rw [hpa, neg_neg, Finset.pair_comm]; exact hD.symm
-      simp only [phiFun]
-      rw [eU, eV, hU, hV, Finset.pair_comm]
-  · have hE : Even (p + q) := by
-      rcases Nat.even_or_odd (p + q) with hE | hO
-      · exact hE
-      · exact absurd hO hodd
-    have hcast : (((B - p : ℕ)) : ZMod B) = -↑p := by
-      rw [Nat.cast_sub (le_of_lt hpB), ZMod.natCast_self, zero_sub]
-    have hsumB : (B - p) + q < B := by omega
-    obtain ⟨r, hr⟩ := hE
-    have hrc : r ≤ c := by omega
-    have hW : (B - p) + q = 2 * ((c - r) + q) + 1 := by omega
-    have hW2 : (B - p) - q = 2 * (c - r) + 1 := by omega
-    have hOdd : Odd ((B - p) + q) := ⟨(c - r) + q, hW⟩
-    have hOdd2 : Odd ((B - p) - q) := ⟨c - r, hW2⟩
-    refine ⟨⟨((B - p) + q, (B - p) - q), ?_⟩, ?_⟩
-    · simp only [TBset, XBset, Set.mem_ofPred_eq]
-      refine ⟨⟨by omega, by omega, by omega⟩, by omega, by omega, hOdd, hOdd2⟩
-    · have eU : (((B - p) + q) + ((B - p) - q)) / 2 = B - p := by omega
-      have eV : (((B - p) + q) - ((B - p) - q)) / 2 = q := by omega
-      have hV : (({(↑q : ZMod B), -(↑q : ZMod B)} : Finset (ZMod B))) = A := by
-        rcases hqa with hqa | hqa
-        · rw [hqa]; exact hA.symm
-        · rw [hqa, neg_neg, Finset.pair_comm]; exact hA.symm
-      have hU : (({(↑(B - p) : ZMod B), -(↑(B - p) : ZMod B)} :
-          Finset (ZMod B))) = D := by
-        rw [hcast, neg_neg]
-        rcases hpa with hpa | hpa
-        · rw [hpa, Finset.pair_comm]; exact hD.symm
-        · rw [hpa, neg_neg]; exact hD.symm
-      simp only [phiFun]
-      rw [eU, eV, hU, hV, Finset.pair_comm]
+  · exact exists_preimage_of_odd_sum hq1 hqp (by omega) hodd
+  -- Reflect the larger representative to change parity without changing its class.
+  have hcast : ((B - p : ℕ) : ZMod B) = -↑p := by
+    rw [Nat.cast_sub (by omega : p ≤ B), ZMod.natCast_self, zero_sub]
+  rw [← signPair_eq (Or.inr hcast)]
+  apply exists_preimage_of_odd_sum hq1 (by omega) (by omega)
+  obtain ⟨c, hc⟩ := hB
+  obtain ⟨r, hr⟩ := Nat.not_odd_iff_even.mp hodd
+  exact ⟨c - r + q, by omega⟩
 
 /-- Phi is surjective onto Proj. -/
 private theorem phi_surj {B : ℕ} (hB : Odd B) (hB3 : 3 < B) {S : Finset (Finset (ZMod B))}
@@ -797,21 +541,10 @@ private theorem phi_surj {B : ℕ} (hB : Odd B) (hB3 : 3 < B) {S : Finset (Finse
   obtain ⟨x2, hx20, hx2⟩ := hmem C2 (by simp)
   obtain ⟨q1, hq11, hq1m, hq1c, -⟩ := class_small_rep hB hx10
   obtain ⟨q2, hq21, hq2m, hq2c, -⟩ := class_small_rep hB hx20
-  have mk : ∀ (x : ZMod B) (C : Finset (ZMod B)) (hC : C = {x, -x})
-      (h : ((q1 : ℕ) : ZMod B) = x ∨ ((q1 : ℕ) : ZMod B) = -x),
-      C = ({((q1 : ℕ) : ZMod B), -((q1 : ℕ) : ZMod B)} : Finset (ZMod B)) := by
-    intro x C hC h
-    rw [hC]
-    rcases h with h | h
-    · rw [←h]
-    · have h' : x = -((q1 : ℕ) : ZMod B) := by rw [h, neg_neg]
-      rw [h', neg_neg, Finset.pair_comm]
   have hne : q1 ≠ q2 := by
     intro heq
     apply h12
-    have e1 := mk x1 C1 hx1 hq1c
-    have e2 := mk x2 C2 hx2 (by rw [heq]; exact hq2c)
-    exact e1.trans e2.symm
+    rw [hx1, hx2, ← signPair_eq hq1c, ← signPair_eq hq2c, heq]
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · obtain ⟨d, hd⟩ := exists_preimage_of_ordered hB hB3 hq11 hlt hq2m hq1c hq2c hx1 hx2
     exact ⟨d, hd⟩
@@ -840,116 +573,58 @@ private theorem dblFun_phiFun {B : ℕ} (p : ↥(TBset B)) :
       ({(((p.1.1 - p.1.2) / 2 : ℕ) : ZMod B) * 2,
         -((((p.1.1 - p.1.2) / 2 : ℕ) : ZMod B) * 2)} : Finset (ZMod B))} :
       Finset (Finset (ZMod B))) := by
-  have hP : phiFun B p =
-      ({{(((p.1.1 + p.1.2) / 2 : ℕ) : ZMod B),
-          -(((p.1.1 + p.1.2) / 2 : ℕ) : ZMod B)},
-        ({(((p.1.1 - p.1.2) / 2 : ℕ) : ZMod B),
-          -(((p.1.1 - p.1.2) / 2 : ℕ) : ZMod B)} : Finset (ZMod B))} :
-        Finset (Finset (ZMod B))) := rfl
-  rw [hP, dblFun_pair]
+  exact dblFun_pair
+
+/-- For `y ≤ x`, the half-sum and half-difference of the ordered gaps `S = |2x - B|`
+and `T = |2y - B|` are `R = |x + y - B|` and `x - y`, in either order. -/
+private theorem half_gaps {B x y S T R : ℕ} (hyx : y ≤ x)
+    (hS : S = if 2 * x ≥ B then 2 * x - B else B - 2 * x)
+    (hT : T = if 2 * y ≥ B then 2 * y - B else B - 2 * y)
+    (hR : R = if x + y ≥ B then x + y - B else B - (x + y)) :
+    ((max S T + min S T) / 2 = R ∧ (max S T - min S T) / 2 = x - y) ∨
+      ((max S T + min S T) / 2 = x - y ∧ (max S T - min S T) / 2 = R) := by
+  split at hS <;> split at hT
+  · left
+    rw [max_eq_left (by omega : T ≤ S), min_eq_right (by omega : T ≤ S)]
+    split at hR <;> omega
+  · right
+    split at hR <;> omega
+  · omega
+  · left
+    rw [max_eq_right (by omega : S ≤ T), min_eq_left (by omega : S ≤ T)]
+    split at hR <;> omega
 
 /-- Step 7 (conjunct 6): Phi conjugates kaprekar to doubling. -/
 private theorem phi_conj {B : ℕ} (hB : Odd B) (p : ↥(TBset B))
     (hmem : kapFun B p.1 ∈ TBset B) :
     phiFun B ⟨kapFun B p.1, hmem⟩ = dblFun B (phiFun B p) := by
-  have hprop : p.1 ∈ TBset B := p.property
-  simp only [TBset, XBset, Set.mem_ofPred_eq] at hprop
-  obtain ⟨⟨h1, hB1, h2⟩, hlt, hpos, hodd1, hodd2⟩ := hprop
-  have h2le : p.1.2 ≤ p.1.1 := le_of_lt hlt
-  have hne12 : p.1.1 ≠ p.1.2 := ne_of_gt hlt
-  have hEven : Even (p.1.1 + p.1.2) := Odd.add_odd hodd1 hodd2
-  have hnesum : p.1.1 + p.1.2 ≠ B := by
-    intro hcon
-    rw [hcon] at hEven
-    obtain ⟨r, hr⟩ := hEven
-    obtain ⟨c, hc⟩ := hB
-    omega
-  have hST : (if 2 * p.1.1 ≥ B then 2 * p.1.1 - B else B - 2 * p.1.1) ≠
-      (if 2 * p.1.2 ≥ B then 2 * p.1.2 - B else B - 2 * p.1.2) :=
-    ST_ne_of hne12 hnesum
-  have hKd := kapFun_ne_of_ne (d1 := p.1.1) (d2 := p.1.2) hB
-    rfl rfl h1 hB1 h2 hpos hST
-  rw [show (p.1.1, p.1.2) = p.1 from Prod.mk.eta] at hKd
+  obtain ⟨⟨h1, hB1, h2⟩, -, hpos, -⟩ := p.property
+  have hKd := kapFun_ne_of_ne hB rfl rfl h1 hB1 h2 hpos (gaps_ne_of_mem hB p.property)
   generalize hK : kapFun B p.1 = K at hmem ⊢
+  rw [Prod.mk.eta] at hKd
   rw [hKd] at hK
-  obtain ⟨h2u, h2v, huv, hd2, hv0, hvu, hsum, hodd⟩ := uv_facts p
-  rw [dblFun_phiFun p]
-  set u : ℕ := (p.1.1 + p.1.2) / 2 with hu
-  set v : ℕ := (p.1.1 - p.1.2) / 2 with hv
-  have hCv : ((((p.1.1 - p.1.2 : ℕ))) : ZMod B) = 2 * (↑v : ZMod B) := by
-    rw [←h2v, Nat.cast_mul, Nat.cast_ofNat]
-  have hCu (hge : p.1.1 + p.1.2 ≥ B) :
-      ((((p.1.1 + p.1.2 - B : ℕ))) : ZMod B) = 2 * (↑u : ZMod B) := by
-    rw [Nat.cast_sub hge, ZMod.natCast_self, sub_zero, ←h2u, Nat.cast_mul,
-      Nat.cast_ofNat]
-  have hCu' (hle : p.1.1 + p.1.2 ≤ B) :
-      ((((B - (p.1.1 + p.1.2) : ℕ))) : ZMod B) = -(2 * (↑u : ZMod B)) := by
-    rw [Nat.cast_sub hle, ZMod.natCast_self, zero_sub, ←h2u, Nat.cast_mul,
-      Nat.cast_ofNat]
-  have hmu : (↑u * 2 : ZMod B) = 2 * (↑u : ZMod B) := mul_comm _ _
-  have hmv : (↑v * 2 : ZMod B) = 2 * (↑v : ZMod B) := mul_comm _ _
-  have hCuC : (({-(2 * (↑u : ZMod B)), -(-(2 * (↑u : ZMod B)))} :
-      Finset (ZMod B))) = {2 * (↑u : ZMod B), -(2 * (↑u : ZMod B))} := by
-    rw [neg_neg, Finset.pair_comm]
-  by_cases hA : 2 * p.1.1 ≥ B <;> by_cases hC : 2 * p.1.2 ≥ B
-  · have eS : (if 2 * p.1.1 ≥ B then 2 * p.1.1 - B else B - 2 * p.1.1)
-        = 2 * p.1.1 - B := ite_eq_left hA
-    have eT : (if 2 * p.1.2 ≥ B then 2 * p.1.2 - B else B - 2 * p.1.2)
-        = 2 * p.1.2 - B := ite_eq_left hC
-    have hSTS : 2 * p.1.2 - B ≤ 2 * p.1.1 - B := by omega
-    have hKd12 : K = (2 * p.1.1 - B, 2 * p.1.2 - B) := by
-      rw [←hK, eS, eT, max_eq_left hSTS, min_eq_right hSTS]
-    subst hKd12
-    rw [phiFun_pair_eq]
-    have eUK : ((2 * p.1.1 - B) + (2 * p.1.2 - B)) / 2 = p.1.1 + p.1.2 - B := by
-      omega
-    have eVK : ((2 * p.1.1 - B) - (2 * p.1.2 - B)) / 2 = p.1.1 - p.1.2 := by
-      omega
-    rw [eUK, eVK, hCu (by omega), hCv, hmu, hmv]
-  · have eS : (if 2 * p.1.1 ≥ B then 2 * p.1.1 - B else B - 2 * p.1.1)
-        = 2 * p.1.1 - B := ite_eq_left hA
-    have eT : (if 2 * p.1.2 ≥ B then 2 * p.1.2 - B else B - 2 * p.1.2)
-        = B - 2 * p.1.2 := ite_eq_right hC
-    have h2lt : 2 * p.1.2 < B := lt_of_not_ge hC
-    by_cases hAB : p.1.1 + p.1.2 ≥ B
-    · have hSTle : B - 2 * p.1.2 ≤ 2 * p.1.1 - B := by omega
-      have hKd12 : K = (2 * p.1.1 - B, B - 2 * p.1.2) := by
-        rw [←hK, eS, eT, max_eq_left hSTle, min_eq_right hSTle]
-      subst hKd12
-      rw [phiFun_pair_eq]
-      have eUK : ((2 * p.1.1 - B) + (B - 2 * p.1.2)) / 2 = p.1.1 - p.1.2 := by
-        omega
-      have eVK : ((2 * p.1.1 - B) - (B - 2 * p.1.2)) / 2 = p.1.1 + p.1.2 - B := by
-        omega
-      rw [eUK, eVK, hCu hAB, hCv, hmu, hmv]
-      exact Finset.pair_comm _ _
-    · have hAB' : p.1.1 + p.1.2 < B := lt_of_not_ge hAB
-      have hSTle : 2 * p.1.1 - B ≤ B - 2 * p.1.2 := by omega
-      have hKd12 : K = (B - 2 * p.1.2, 2 * p.1.1 - B) := by
-        rw [←hK, eS, eT, max_eq_right hSTle, min_eq_left hSTle]
-      subst hKd12
-      rw [phiFun_pair_eq]
-      have eUK : ((B - 2 * p.1.2) + (2 * p.1.1 - B)) / 2 = p.1.1 - p.1.2 := by
-        omega
-      have eVK : ((B - 2 * p.1.2) - (2 * p.1.1 - B)) / 2
-          = B - (p.1.1 + p.1.2) := by omega
-      rw [eUK, eVK, hCu' (le_of_lt hAB'), hCv, hmu, hmv, hCuC]
-      exact Finset.pair_comm _ _
-  · exfalso; omega
-  · have eS : (if 2 * p.1.1 ≥ B then 2 * p.1.1 - B else B - 2 * p.1.1)
-        = B - 2 * p.1.1 := ite_eq_right hA
-    have eT : (if 2 * p.1.2 ≥ B then 2 * p.1.2 - B else B - 2 * p.1.2)
-        = B - 2 * p.1.2 := ite_eq_right hC
-    have hSTle : B - 2 * p.1.1 ≤ B - 2 * p.1.2 := by omega
-    have hKd12 : K = (B - 2 * p.1.2, B - 2 * p.1.1) := by
-      rw [←hK, eS, eT, max_eq_right hSTle, min_eq_left hSTle]
-    subst hKd12
-    rw [phiFun_pair_eq]
-    have eUK : ((B - 2 * p.1.2) + (B - 2 * p.1.1)) / 2
-        = B - (p.1.1 + p.1.2) := by omega
-    have eVK : ((B - 2 * p.1.2) - (B - 2 * p.1.1)) / 2 = p.1.1 - p.1.2 := by
-      omega
-    rw [eUK, eVK, hCu' (by omega), hCv, hmu, hmv, hCuC]
+  subst K
+  rw [phiFun_pair_eq, dblFun_phiFun]
+  obtain ⟨h2u, h2v, -⟩ := uv_facts p
+  set u := (p.1.1 + p.1.2) / 2
+  set v := (p.1.1 - p.1.2) / 2
+  set R := if p.1.1 + p.1.2 ≥ B then p.1.1 + p.1.2 - B else B - (p.1.1 + p.1.2) with hR
+  have hCu : ({(R : ZMod B), -↑R} : Finset (ZMod B)) =
+      {(u : ZMod B) * 2, -((u : ZMod B) * 2)} := by
+    have hcast : ((p.1.1 + p.1.2 : ℕ) : ZMod B) = ↑u * 2 := by
+      rw [← h2u, Nat.cast_mul, Nat.cast_ofNat, mul_comm]
+    apply signPair_eq
+    rw [← hcast, hR]
+    split
+    · left
+      rw [Nat.cast_sub (by omega), ZMod.natCast_self, sub_zero]
+    · right
+      rw [Nat.cast_sub (by omega), ZMod.natCast_self, zero_sub]
+  have hCv : ((p.1.1 - p.1.2 : ℕ) : ZMod B) = ↑v * 2 := by
+    rw [← h2v, Nat.cast_mul, Nat.cast_ofNat, mul_comm]
+  rcases half_gaps h2 rfl rfl hR with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · rw [ha, hb, hCu, hCv]
+  · rw [ha, hb, hCu, hCv, Finset.pair_comm]
 
 /-- The bundled Phi map is bijective. -/
 private theorem phi_bij {B : ℕ} (hB : Odd B) (hB3 : 3 < B) :
