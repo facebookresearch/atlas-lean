@@ -631,26 +631,6 @@ section Disjoint
 
 variable {p q : β → ℝ}
 
-private theorem zipWith_take_right {γ δ : Type*} (f : γ → δ → ℝ) :
-    ∀ (l : List γ) (l' : List δ) (k : ℕ), min l.length l'.length ≤ k →
-      List.zipWith f l l' = List.zipWith f l (l'.take k)
-  | [], _, _, _ => by simp
-  | _ :: _, [], _, _ => by simp
-  | _ :: _, _ :: _, 0, h => by simp at h
-  | a :: l, b :: l', k + 1, h => by
-      simp only [List.zipWith_cons_cons, List.take_succ_cons, List.cons.injEq, true_and]
-      exact zipWith_take_right f l l' k (by simp at h; omega)
-
-private theorem zipWith_take_left {γ δ : Type*} (f : γ → δ → ℝ) :
-    ∀ (l : List γ) (l' : List δ) (k : ℕ), min l.length l'.length ≤ k →
-      List.zipWith f l l' = List.zipWith f (l.take k) l'
-  | [], _, _, _ => by simp
-  | _ :: _, [], _, _ => by simp
-  | _ :: _, _ :: _, 0, h => by simp at h
-  | a :: l, b :: l', k + 1, h => by
-      simp only [List.zipWith_cons_cons, List.take_succ_cons, List.cons.injEq, true_and]
-      exact zipWith_take_left f l l' k (by simp at h; omega)
-
 /-- **Letter-disjoint diagonals are independent.** The diagonal with offset `-i` (starting at
 `(i, 0)`) and the diagonal with offset `j` (starting at `(0, j)`) read disjoint sets of letters
 when the first ends before column `j` and the second ends before row `i`; their score sequences
@@ -669,11 +649,11 @@ theorem twoProb_diag_and_diag_of_disjoint (hp : IsDist p) (hq : IsDist q) (s : �
   have hA : ∀ u v : List β, u.length = m → v.length = n →
       diag s u v (-i) = List.zipWith s (u.drop i) (v.take j) := fun u v hu hv => by
     simp only [diag, diagFrom, neg_neg, Int.toNat_natCast, Int.toNat_neg_natCast, List.drop_zero]
-    exact zipWith_take_right s _ _ _ (by simp [hu, hv]; omega)
+    exact List.ext_getElem (by simp [hu, hv]; omega) fun k _ _ => by simp
   have hB : ∀ u v : List β, u.length = m → v.length = n →
       diag s u v j = List.zipWith s (u.take i) (v.drop j) := fun u v hu hv => by
     simp only [diag, diagFrom, Int.toNat_natCast, Int.toNat_neg_natCast, List.drop_zero]
-    exact zipWith_take_left s _ _ _ (by simp [hu, hv]; omega)
+    exact List.ext_getElem (by simp [hu, hv]; omega) fun k _ _ => by simp
   -- the two marginals, as two-sequence expectations over the blocks they read
   have eA : twoProb p q m n (fun u v => A (diag s u v (-i))) =
       twoExpect p q (m - i) j fun u v => gA (List.zipWith s u v) := by
@@ -1188,20 +1168,9 @@ theorem tendsto_sum_exceedProb_sub_of_abs_le (hp : IsDist p) (hq : IsDist q) {θ
   have htm := tendsto_threshold_div (θ := θ) hm hn hnm x
   have htn : Tendsto (fun N => (log (m N * n N) / θ + x) / n N) atTop (𝓝 0) := by
     simpa only [mul_comm (m _ : ℝ)] using tendsto_threshold_div (θ := θ) hn hm hmn' x
-  rw [Metric.tendsto_atTop]
+  rw [Metric.tendsto_nhds]
   intro ε hε
   obtain ⟨L₀, δ, hδ, η, hη, hL⟩ := htail (ε / (2 * A)) (by positivity)
-  set c := 2 * (1 + C) * A with hc
-  have hc0 : 0 < c := by positivity
-  set ρ := min 1 (ε / (4 * c)) with hρ
-  have hρ0 : 0 < ρ := lt_min one_pos (by positivity)
-  have hρ1 : ρ ≤ 1 := min_le_left _ _
-  have hcρ : c * ρ ^ 2 < ε / 2 := by
-    have h1 : ρ ^ 2 ≤ ρ := by nlinarith
-    have h2 : c * ρ ≤ ε / 4 :=
-      (mul_le_mul_of_nonneg_left (min_le_right 1 (ε / (4 * c))) hc0.le).trans_eq
-        (by field_simp)
-    nlinarith
   -- `r N = L₀ + 1 + t_N / η` is `o(m)` and `o(n)`
   have hr : ∀ k : ℕ → ℕ, Tendsto (fun N => (k N : ℝ)) atTop atTop →
       Tendsto (fun N => (log (m N * n N) / θ + x) / k N) atTop (𝓝 0) →
@@ -1211,16 +1180,12 @@ theorem tendsto_sum_exceedProb_sub_of_abs_le (hp : IsDist p) (hq : IsDist q) {θ
     simp only [mul_zero, zero_div, add_zero] at this
     refine this.congr fun N => ?_
     simp only [Pi.inv_apply]; ring
-  have hev : ∀ᶠ N in atTop, A / δ ≤ m N ∧ A + 1 ≤ (m N : ℝ) * n N ∧
-      (L₀ + 1 + (log (m N * n N) / θ + x) / η) / m N < ρ ∧
-      (L₀ + 1 + (log (m N * n N) / θ + x) / η) / n N < ρ ∧ (0 : ℝ) < m N ∧ (0 : ℝ) < n N :=
-    (hmR.eventually_ge_atTop _).and ((hmn.eventually_ge_atTop _).and
-      (((hr m hmR htm).eventually (gt_mem_nhds hρ0)).and
-        (((hr n hnR htn).eventually (gt_mem_nhds hρ0)).and
-          ((hmR.eventually_gt_atTop 0).and (hnR.eventually_gt_atTop 0)))))
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.1 hev
-  refine ⟨N₀, fun N hN => ?_⟩
-  obtain ⟨h3, h4, hrm, hrn, hmpos, hnpos⟩ := hN₀ N hN
+  have hsq := ((hr m hmR htm).mul (hr n hnR htn)).const_mul (2 * (1 + C) * A)
+  simp only [mul_zero] at hsq
+  filter_upwards [hmR.eventually_ge_atTop (A / δ), hmn.eventually_ge_atTop (A + 1),
+    (hr m hmR htm).eventually_lt_const one_pos, (hr n hnR htn).eventually_lt_const one_pos,
+    hsq.eventually_lt_const (half_pos hε), hmR.eventually_gt_atTop 0,
+    hnR.eventually_gt_atTop 0] with N h3 h4 hrm hrn hsq hmpos hnpos
   set M := (m N : ℝ) * n N with hM
   have hM0 : 0 < M := mul_pos hmpos hnpos
   set t := log M / θ + x with ht
@@ -1230,20 +1195,14 @@ theorem tendsto_sum_exceedProb_sub_of_abs_le (hp : IsDist p) (hq : IsDist q) {θ
       rw [← Real.exp_lt_one_iff, hEt, div_lt_one hM0]; linarith
     nlinarith
   set r := (L₀ : ℝ) + 1 + t / η with hr_def
-  have hrm' : r < ρ * m N := (div_lt_iff₀ hmpos).1 hrm
-  have hrn' : r < ρ * n N := (div_lt_iff₀ hnpos).1 hrn
   set ℓ := max L₀ ⌈t / η⌉₊ with hℓ
   have htη : 0 ≤ t / η := by positivity
   have hℓr : (ℓ : ℝ) ≤ r := by
     rw [hℓ, Nat.cast_max]
     refine max_le (by linarith) ?_
     linarith [Nat.ceil_lt_add_one htη]
-  have hℓm : ℓ ≤ m N := by
-    have : (ℓ : ℝ) ≤ m N := by nlinarith
-    exact_mod_cast this
-  have hℓn : ℓ ≤ n N := by
-    have : (ℓ : ℝ) ≤ n N := by nlinarith
-    exact_mod_cast this
+  have hℓm : ℓ ≤ m N := by exact_mod_cast hℓr.trans ((div_lt_one hmpos).1 hrm).le
+  have hℓn : ℓ ≤ n N := by exact_mod_cast hℓr.trans ((div_lt_one hnpos).1 hrn).le
   have hnδ : (n N : ℝ) * exp (-θ * t) ≤ δ := by
     have hnA : (n N : ℝ) * (A / M) = A / m N := by rw [hM]; field_simp
     rw [hEt, hnA, div_le_iff₀ hmpos]
@@ -1261,18 +1220,11 @@ theorem tendsto_sum_exceedProb_sub_of_abs_le (hp : IsDist p) (hq : IsDist q) {θ
   rw [Real.dist_eq, sub_zero]
   have e1 : κ t * M * (A / M) = κ t * A := by field_simp
   have e2 : ε / (2 * A) * M * (A / M) = ε / 2 := by field_simp
-  have e3 : 2 * (1 + |κ t|) * (ℓ : ℝ) ^ 2 * (A / M) ≤ c * ((ℓ : ℝ) ^ 2 / M) :=
+  have e3 : 2 * (1 + |κ t|) * (ℓ : ℝ) ^ 2 * (A / M) ≤ 2 * (1 + C) * A * (r / m N * (r / n N)) :=
     calc 2 * (1 + |κ t|) * (ℓ : ℝ) ^ 2 * (A / M)
-        ≤ 2 * (1 + C) * (ℓ : ℝ) ^ 2 * (A / M) := by gcongr; exact hκ t
-      _ = c * ((ℓ : ℝ) ^ 2 / M) := by rw [hc]; ring
+        ≤ 2 * (1 + C) * r ^ 2 * (A / M) := by gcongr; exact hκ t
+      _ = 2 * (1 + C) * A * (r / m N * (r / n N)) := by rw [hM]; ring
   rw [e1, e2] at key
-  have hℓ0 : (0 : ℝ) ≤ ℓ := Nat.cast_nonneg _
-  have hsq : (ℓ : ℝ) ^ 2 / M ≤ ρ ^ 2 := by
-    rw [div_le_iff₀ hM0, hM]
-    have h1 : (ℓ : ℝ) ≤ ρ * m N := by linarith
-    have h2 : (ℓ : ℝ) ≤ ρ * n N := by linarith
-    nlinarith
-  have : c * ((ℓ : ℝ) ^ 2 / M) ≤ c * ρ ^ 2 := mul_le_mul_of_nonneg_left hsq hc0.le
   linarith
 
 /-- **The expected number of exceeding diagonals**: at the threshold
