@@ -2,7 +2,8 @@
 
 Circular orbits set the frequencies for resonant forcing. A local patch of the disk resolves shear and vortices, while radial flux balances describe how whole annuli spread and radiate.
 
-- [Radial and vertical oscillations about a circular orbit](oscillations-about-a-circular-orbit.md)
+- [The fixed-momentum Hessian and planar decoupling of circular orbits](the-fixed-momentum-hessian-and-planar-decoupling-of-circular-orbits.md)
+- [Radial and vertical frequencies for central potentials including the point mass](radial-and-vertical-frequencies-for-central-potentials-including-the-point-mass.md)
 - [Energy released by an outward transfer of angular momentum](energy-cost-of-angular-momentum-transfer.md)
 - [Scale height and column density of an isothermal disk](isothermal-vertical-column.md)
 - [Shearing sheet](shearing-sheet/README.md)
