@@ -671,49 +671,37 @@ theorem clusters_triple (t : ℝ) : (triple t).clusters = tripleTree {0, 1} := b
   simp only [triple, clusters, taxa, tripleTree]
   decide
 
+/-- For `i < j` among three labels and real `t`, the weight of the cherry `{i, j}` is
+`1 - (2/3) e^{-t}` if `j = 1` and `(1/3) e^{-t}` otherwise. -/
+private theorem triple_cherry_weight (t : ℝ) (i j : Fin 3) (hij : i < j) :
+    geneTreeProb (triple t) (· = tripleTree {i, j}) =
+      if j = 1 then 1 - 2 / 3 * Real.exp (-t) else 1 / 3 * Real.exp (-t) := by
+  simp only [geneTreeProb, triple, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
+    ite_one_zero_ratCast, integral_randomJoining_ratCast]
+  have key : ∀ a b : ℚ, a = (if j = 1 then 1 else 0) → b = 1 / 3 →
+      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) =
+        if j = 1 then 1 - 2 / 3 * Real.exp (-t) else 1 / 3 * Real.exp (-t) := by
+    rintro _ _ rfl rfl
+    rw [tavareProb_two_one, tavareProb_two_two]
+    split_ifs <;> push_cast <;> ring
+  apply key <;> clear key <;> revert i j <;> decide +kernel
+
 /-- **Three-species concordance** (Hudson 1983; Pamilo & Nei 1988): with one lineage per
 species and internal branch length `t`, the gene tree matches the species tree with
 probability `1 - (2/3) e^{-t}`. (An identity for every real `t`; branch lengths are `t ≥ 0`.) -/
 theorem geneTreeProb_triple_matching (t : ℝ) :
     geneTreeProb (triple t) (· = tripleTree {0, 1}) = 1 - 2 / 3 * Real.exp (-t) := by
-  simp only [geneTreeProb, triple, exitLaw, branchStep]
-  rw [show Icc 1 (1 + 1) = {1, 2} by decide, sum_pair (by decide)]
-  simp only [ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  have key : ∀ a b : ℚ, a = 1 → b = 1 / 3 →
-      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) = 1 - 2 / 3 * Real.exp (-t) := by
-    rintro _ _ rfl rfl
-    rw [tavareProb_two_one, tavareProb_two_two]
-    push_cast
-    ring
-  exact key _ _ (by decide +kernel) (by decide +kernel)
+  exact triple_cherry_weight t 0 1 (by decide)
 
 /-- Each discordant three-species gene tree has probability `(1/3) e^{-t}`: cherry `{0, 2}`. -/
 theorem geneTreeProb_triple_cherry_02 (t : ℝ) :
     geneTreeProb (triple t) (· = tripleTree {0, 2}) = 1 / 3 * Real.exp (-t) := by
-  simp only [geneTreeProb, triple, exitLaw, branchStep]
-  rw [show Icc 1 (1 + 1) = {1, 2} by decide, sum_pair (by decide)]
-  simp only [ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  have key : ∀ a b : ℚ, a = 0 → b = 1 / 3 →
-      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) = 1 / 3 * Real.exp (-t) := by
-    rintro _ _ rfl rfl
-    rw [tavareProb_two_two]
-    push_cast
-    ring
-  exact key _ _ (by decide +kernel) (by decide +kernel)
+  exact triple_cherry_weight t 0 2 (by decide)
 
 /-- Each discordant three-species gene tree has probability `(1/3) e^{-t}`: cherry `{1, 2}`. -/
 theorem geneTreeProb_triple_cherry_12 (t : ℝ) :
     geneTreeProb (triple t) (· = tripleTree {1, 2}) = 1 / 3 * Real.exp (-t) := by
-  simp only [geneTreeProb, triple, exitLaw, branchStep]
-  rw [show Icc 1 (1 + 1) = {1, 2} by decide, sum_pair (by decide)]
-  simp only [ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  have key : ∀ a b : ℚ, a = 0 → b = 1 / 3 →
-      tavareProb 2 1 t * (a : ℝ) + tavareProb 2 2 t * (b : ℝ) = 1 / 3 * Real.exp (-t) := by
-    rintro _ _ rfl rfl
-    rw [tavareProb_two_two]
-    push_cast
-    ring
-  exact key _ _ (by decide +kernel) (by decide +kernel)
+  exact triple_cherry_weight t 1 2 (by decide)
 
 /-- **No anomalous gene trees for three species** (Degnan & Rosenberg 2006): for a positive
 internal branch, each discordant gene tree is strictly less probable than the matching one. -/
@@ -809,33 +797,32 @@ theorem geneTreeProb_caterpillar_matching (x y : ℝ) :
   push_cast
   ring
 
-/-- The symmetric gene tree `((A, C), (B, D))` on the caterpillar species tree has probability
-`g(x, y)` (Degnan & Rosenberg 2006, eq. (2)). -/
-theorem geneTreeProb_caterpillar_AC_BD (x y : ℝ) :
-    geneTreeProb (caterpillar x y) (· = balancedTree 0 2 1 3) = drG x y := by
+/-- For real `x, y`, either balanced gene tree with a discordant split on the caterpillar
+has weight `drG x y`. -/
+private theorem caterpillar_discordant_weight (x y : ℝ) (G : Finset (Finset (Fin 4)))
+    (hG : G = balancedTree 0 2 1 3 ∨ G = balancedTree 0 3 1 2) :
+    geneTreeProb (caterpillar x y) (· = G) = drG x y := by
   simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
     sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
     ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y (0) (0) (0) (1/9) (1/9) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
+  trans catComb x y 0 0 0 (1 / 9) (1 / 9)
+  · apply catComb_congr <;> rcases hG with rfl | rfl <;> decide +kernel
   simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
     tavareProb_three_two, tavareProb_three_three, drG, neg_add, Real.exp_add]
   push_cast
   ring
 
+/-- The symmetric gene tree `((A, C), (B, D))` on the caterpillar species tree has probability
+`g(x, y)` (Degnan & Rosenberg 2006, eq. (2)). -/
+theorem geneTreeProb_caterpillar_AC_BD (x y : ℝ) :
+    geneTreeProb (caterpillar x y) (· = balancedTree 0 2 1 3) = drG x y := by
+  exact caterpillar_discordant_weight x y _ (Or.inl rfl)
+
 /-- The symmetric gene tree `((A, D), (B, C))` on the caterpillar species tree has probability
 `g(x, y)`, the same as `((A, C), (B, D))` (Degnan & Rosenberg 2006). -/
 theorem geneTreeProb_caterpillar_AD_BC (x y : ℝ) :
     geneTreeProb (caterpillar x y) (· = balancedTree 0 3 1 2) = drG x y := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y (0) (0) (0) (1/9) (1/9) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three, drG, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact caterpillar_discordant_weight x y _ (Or.inr rfl)
 
 /-- The symmetric gene tree `((A, B), (C, D))` on the caterpillar species tree has probability
 `h(x, y)` (Degnan & Rosenberg 2006, eq. (3)). -/
@@ -1089,49 +1076,39 @@ def DisplaysSplit (a b : Fin 4) (G : Finset (Finset (Fin 4))) : Prop :=
 instance (a b : Fin 4) : DecidablePred (DisplaysSplit a b) := fun _ =>
   inferInstanceAs (Decidable (_ ∨ _))
 
+/-- For `i ≠ 0` and real branch lengths `x, y`, the weight of the split pairing `0` with `i`
+on the caterpillar depends only on `y` and whether `i = 1`. -/
+private theorem caterpillar_split_weight (x y : ℝ) (i : Fin 4) (hi : i ≠ 0) :
+    geneTreeProb (caterpillar x y) (DisplaysSplit 0 i) =
+      if i = 1 then 1 - 2 / 3 * Real.exp (-y) else 1 / 3 * Real.exp (-y) := by
+  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
+    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
+    ite_one_zero_ratCast, integral_randomJoining_ratCast]
+  trans catComb x y (if i = 1 then 1 else 0) (if i = 1 then 1 else 0) (1 / 3) (1 / 3) (1 / 3)
+  · apply catComb_congr <;> revert i <;> decide +kernel
+  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
+    tavareProb_three_two, tavareProb_three_three]
+  split_ifs <;> push_cast <;> ring
+
 /-- **No anomalous unrooted quartets, caterpillar species tree** (Allman, Degnan & Rhodes 2011):
 the unrooted gene quartet matches the species quartet `01 | 23` with probability
 `1 - (2/3) e^{-y}`, where `y` is the length of the internal edge of the unrooted species
 quartet (the shallower internal branch). -/
 theorem geneTreeProb_caterpillar_split_01 (x y : ℝ) :
     geneTreeProb (caterpillar x y) (DisplaysSplit 0 1) = 1 - 2 / 3 * Real.exp (-y) := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y 1 1 (1 / 3) (1 / 3) (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three]
-  push_cast
-  ring
+  exact caterpillar_split_weight x y 1 (by decide)
 
 /-- On the caterpillar species tree the discordant unrooted gene quartet `02 | 13` has
 probability `(1/3) e^{-y}`. -/
 theorem geneTreeProb_caterpillar_split_02 (x y : ℝ) :
     geneTreeProb (caterpillar x y) (DisplaysSplit 0 2) = 1 / 3 * Real.exp (-y) := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y 0 0 (1 / 3) (1 / 3) (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three]
-  push_cast
-  ring
+  exact caterpillar_split_weight x y 2 (by decide)
 
 /-- On the caterpillar species tree the discordant unrooted gene quartet `03 | 12` has
 probability `(1/3) e^{-y}`. -/
 theorem geneTreeProb_caterpillar_split_03 (x y : ℝ) :
     geneTreeProb (caterpillar x y) (DisplaysSplit 0 3) = 1 / 3 * Real.exp (-y) := by
-  simp only [geneTreeProb, caterpillar, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    sum_Icc_one_three, integral_randomJoining_finsetSum, integral_const_mul, mul_add,
-    ite_one_zero_ratCast, integral_randomJoining_ratCast]
-  refine (catComb_congr x y 0 0 (1 / 3) (1 / 3) (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [catComb, tavareProb_two_one, tavareProb_two_two, tavareProb_three_one,
-    tavareProb_three_two, tavareProb_three_three]
-  push_cast
-  ring
+  exact caterpillar_split_weight x y 3 (by decide)
 
 /-- The gene-tree probability on the balanced species tree, given the random-joining
 probabilities `a, b, c, d` of the event in the four cases for the numbers of lineages leaving
@@ -1148,46 +1125,39 @@ private theorem balComb_congr (y₁ y₂ : ℝ) {a b c d : ℚ} (A B C D : ℚ) 
   subst ha hb hc hd
   rfl
 
+/-- For `i ≠ 0` and real branch lengths `y₁, y₂`, the weight of the split pairing `0` with `i`
+on the balanced tree depends only on `y₁ + y₂` and whether `i = 1`. -/
+private theorem balanced_split_weight (y₁ y₂ : ℝ) (i : Fin 4) (hi : i ≠ 0) :
+    geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 i) =
+      if i = 1 then 1 - 2 / 3 * Real.exp (-(y₁ + y₂)) else 1 / 3 * Real.exp (-(y₁ + y₂)) := by
+  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
+    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
+    integral_randomJoining_ratCast]
+  let p : ℚ := if i = 1 then 1 else 0
+  trans balComb y₁ y₂ p p p (1 / 3)
+  · apply balComb_congr <;> revert i <;> decide +kernel
+  simp only [balComb, tavareProb_two_one, tavareProb_two_two, neg_add, Real.exp_add, p]
+  split_ifs <;> push_cast <;> ring
+
 /-- **No anomalous unrooted quartets, balanced species tree** (Allman, Degnan & Rhodes 2011):
 on `((0, 1), (2, 3))` the unrooted gene quartet matches `01 | 23` with probability
 `1 - (2/3) e^{-(y₁ + y₂)}`, where `y₁ + y₂` is the internal edge of the unrooted species
 quartet. -/
 theorem geneTreeProb_balanced_split_01 (y₁ y₂ : ℝ) :
     geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 1) = 1 - 2 / 3 * Real.exp (-(y₁ + y₂)) := by
-  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
-    integral_randomJoining_ratCast]
-  refine (balComb_congr y₁ y₂ 1 1 1 (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [balComb, tavareProb_two_one, tavareProb_two_two, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact balanced_split_weight y₁ y₂ 1 (by decide)
 
 /-- On the balanced species tree the discordant unrooted gene quartet `02 | 13` has
 probability `(1/3) e^{-(y₁ + y₂)}`. -/
 theorem geneTreeProb_balanced_split_02 (y₁ y₂ : ℝ) :
     geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 2) = 1 / 3 * Real.exp (-(y₁ + y₂)) := by
-  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
-    integral_randomJoining_ratCast]
-  refine (balComb_congr y₁ y₂ 0 0 0 (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [balComb, tavareProb_two_two, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact balanced_split_weight y₁ y₂ 2 (by decide)
 
 /-- On the balanced species tree the discordant unrooted gene quartet `03 | 12` has
 probability `(1/3) e^{-(y₁ + y₂)}`. -/
 theorem geneTreeProb_balanced_split_03 (y₁ y₂ : ℝ) :
     geneTreeProb (balanced y₁ y₂) (DisplaysSplit 0 3) = 1 / 3 * Real.exp (-(y₁ + y₂)) := by
-  simp only [geneTreeProb, balanced, exitLaw, branchStep, Nat.reduceAdd, sum_Icc_one_two,
-    integral_randomJoining_add, integral_const_mul, mul_add, ite_one_zero_ratCast,
-    integral_randomJoining_ratCast]
-  refine (balComb_congr y₁ y₂ 0 0 0 (1 / 3) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)).trans ?_
-  simp only [balComb, tavareProb_two_two, neg_add, Real.exp_add]
-  push_cast
-  ring
+  exact balanced_split_weight y₁ y₂ 3 (by decide)
 
 /-- **The species quartet maximizes quartet support** (Allman, Degnan & Rhodes 2011; Mirarab
 et al. 2014): for a positive internal edge, the unrooted gene quartet matching the species
@@ -1509,16 +1479,10 @@ private theorem not_mem_mergeAlong_of_dirty {n : ℕ} {S : Finset (Fin n)} :
 private theorem card_filter_getElem {α : Type*} (p : α → Prop) [DecidablePred p] :
     ∀ (l : List α) {k : ℕ} (hk : l.length = k),
       #{i : Fin k | p (l[(i : ℕ)]'(by omega))} = l.countP (fun x => decide (p x)) := by
-  intro l
-  induction l with
-  | nil => intro k hk; subst hk; simp
-  | cons a l ih =>
-    intro k hk
-    obtain rfl : k = l.length + 1 := by simp at hk; omega
-    rw [card_filter, Fin.sum_univ_succ, List.countP_cons, ← ih rfl, card_filter]
-    simp only [Fin.val_zero, List.getElem_cons_zero, Fin.val_succ,
-      List.getElem_cons_succ, decide_eq_true_eq]
-    by_cases ha : p a <;> simp [ha, add_comm]
+  intro l k hk
+  subst k
+  simpa only [List.ofFn_getElem, decide_eq_true_eq] using
+    (List.countP_ofFn (fun i : Fin l.length => l[i.val]) (fun x => decide (p x))).symm
 
 /-- The pairs inside a set `I` of `k` positions number `C(#I, 2)`. -/
 private theorem card_pair_subset {k : ℕ} (I : Finset (Fin k)) :
