@@ -11,7 +11,7 @@ Let $L$ be action-friendly. For every formula $F$ of its action model extension 
 ## Proof depends on
 
 - [Reduction axioms for epistemic action logic](reduction-axioms.md)
-- [Replacement of provable equivalents in epistemic action logic](replacement-of-equivalents.md) — admissible replacement in the scope of a fixed action modality.
+- [Simultaneous congruence at disjoint action formula positions](simultaneous-congruence-at-disjoint-action-formula-positions.md) — admissible replacement in the scope of a fixed action modality.
 
 ## Expansion
 
