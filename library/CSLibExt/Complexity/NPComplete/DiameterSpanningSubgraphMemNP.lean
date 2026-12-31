@@ -9,31 +9,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.DiameterSpanningSubgraphDefs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Combinatorics.SimpleGraph.Paths
 
 /-!
 # DIAMETER SPANNING SUBGRAPH belongs to NP
 
-The certificate annotates the edges with suffix sums of the chosen weights and gives an
-all-pairs table. A non-diagonal entry points to a shorter walk in number of hops, not
-necessarily in weighted length: lengths may vanish. For completeness take shortest walks,
-breaking ties by the number of hops. The verifier only scans supplied lists, never a range
-specified by a binary input. Its polynomial-time proof composes tests on decoded values,
-using the raw frame loops even for noncanonical encodings.
+For a well-formed instance with a spanning subgraph meeting the budget and diameter bounds,
+we annotate the edges with suffix sums of the chosen weights. For each pair of vertices we
+record the length and hop count of a shortest walk in that subgraph, breaking ties by hop
+count. Each non-diagonal entry is justified by an entry with fewer hops, since edge lengths
+may vanish. The check scans only supplied lists, never a range specified by a binary input.
+`mem_NP_of_polyRaw` handles decoding and derives membership in NP from this polynomial-time
+check, its soundness and the polynomial size bound on the witness constructed for each
+yes-instance.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DiameterSpanningSubgraph
 
 open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
 
 /-! ### The certificate -/
 
@@ -82,105 +79,32 @@ private def Check (i : Inst) (c : Cert) : Prop :=
 
 /-! ### Polynomial time -/
 
-private theorem testRows : Checks fun x : Inst × Cert => Rows x.1 x.2.1 := by
-  have x := Reads.self (α := Inst × Cert)
-  have rows := x.snd.fst
-  -- Pair each row with its successor, appending the sentinel before taking the tail
-  -- so that the empty list still gives an empty list of pairs.
-  have next : Reads fun z : Inst × Cert => (z.2.1 ++ [stopRow]).tail := by
-    obtain ⟨g, hg, eg⟩ := BusRouting.Reads.snoc rows (Reads.const stopRow)
-    obtain ⟨c, hc, ec⟩ := Decodable.canon (α := List Row)
-    refine ⟨_, (hg.comp hc).comp polyAfterFrame, ?_⟩
-    intro w z hw
-    simp only [Function.comp_apply, ec _ _ (eg w z hw)]
-    cases z.2.1 <;> simp [PolyRaw.encode_cons]
-  unfold Rows
-  simp only [← List.forall₂_eq_eq_eq (α := Edge), List.forall₂_map_left_iff, Prod.ext_iff, ends,
-    List.isChain_iff_forall₂, List.dropLast_concat]
-  apply Checks.and
-  · apply BusRouting.Reads.zip rows x.fst.snd.fst
-    have r := (Reads.self (α := (Inst × Cert) × Row × Edge)).snd
-    exact (Checks.eq r.fst.fst.fst r.snd.fst).and
-      ((Checks.eq r.fst.fst.snd.fst r.snd.snd.fst).and
-        ((Checks.eq r.fst.fst.snd.snd.fst r.snd.snd.snd.fst).and
-          (Checks.eq r.fst.fst.snd.snd.snd r.snd.snd.snd.snd)))
-  apply Checks.and
-  · apply BusRouting.Reads.zip rows next
-    have s := (Reads.self (α := (Inst × Cert) × Row × Row)).snd
-    exact (Checks.lt s.snd.snd.fst s.fst.snd.fst).and
-      (Checks.eq s.fst.snd.snd.snd s.snd.snd.snd.fst)
-  apply Checks.and
-  · apply Checks.all rows
-    have r := (Reads.self (α := (Inst × Cert) × Row)).snd
-    have t := r.snd.snd
-    exact (Checks.lt x.fst.snd.snd.fst.lift t.fst).not.and ((Checks.eq t.fst t.snd).or
-      (Checks.eq (Decoded.Readable.add r.fst.snd.snd.fst t.snd) t.fst))
-  · apply Checks.all rows
-    apply Checks.all rows.lift
-    have b := Reads.self (α := ((Inst × Cert) × Row) × Row)
-    have u := b.fst.snd
-    have v := b.snd
-    exact ((Checks.eq u.fst.fst v.fst.fst).and (Checks.eq u.fst.snd.fst v.fst.snd.fst)).not.or
-      (Checks.eq u.snd.fst v.snd.fst)
+attribute [local fun_prop] PolyRaw.zip in
+open Classical in
+private theorem polyRows : PolyRaw (fun x : Inst × Cert => decide (Rows x.1 x.2.1)) := by
+  -- Pair each row with its successor, including the final link to the sentinel.
+  have chain (rs : List Row) : (rs ++ [stopRow]).IsChain Link ↔
+      ∀ t ∈ rs.zip ((rs ++ [stopRow]).drop 1), Link t.1 t.2 := by
+    rw [List.isChain_iff_forall₂, List.dropLast_concat, List.forall₂_iff_zip, List.drop_one]
+    exact ⟨fun h _ ht => h.2 ht, fun h => ⟨by simp, fun {_ _} ht => h _ ht⟩⟩
+  simp only [Rows, ends, chain, Link, Bool.decide_and, Bool.decide_or, decide_not,
+    List.decide_forall_mem]
+  fun_prop
 
-private theorem testVertices : Checks fun x : Inst × Cert => VertexList x.1.1 x.2.2.1 := by
-  have x := Reads.self (α := Inst × Cert)
-  have vs := x.snd.snd.fst
-  unfold VertexList
-  apply Checks.and ((Checks.eq x.fst.fst (Reads.const 0)).or
-    (Checks.any vs (Checks.eq Reads.self.snd (Reads.const 0))))
-  apply Checks.all vs
-  have v := (Reads.self (α := (Inst × Cert) × ℕ)).snd
-  have next := Decoded.Readable.add v (Reads.const 1)
-  exact (Checks.eq next x.fst.fst.lift).or
-    (Checks.any vs.lift (Checks.eq next.lift Reads.self.snd))
+open Classical in
+private theorem polyRoutes : PolyRaw (fun x : Inst × Cert =>
+    decide (Routes x.2.1 x.2.2.1 x.2.2.2 x.1.2.2.2)) := by
+  simp only [Routes, Joins, ends, Prod.mk.injEq, Bool.decide_and, Bool.decide_or, decide_not,
+    List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
-private theorem testRoutes : Checks fun x : Inst × Cert =>
-    Routes x.2.1 x.2.2.1 x.2.2.2 x.1.2.2.2 := by
-  have x := Reads.self (α := Inst × Cert)
-  have vs := x.snd.snd.fst
-  have ps := x.snd.snd.snd
-  unfold Routes
-  apply Checks.and
-  · apply Checks.all vs
-    apply Checks.all vs.lift
-    apply Checks.any ps.lift.lift
-    have a := Reads.self (α := (((Inst × Cert) × ℕ) × ℕ) × Entry)
-    exact (Checks.eq a.snd.fst a.fst.fst.snd).and ((Checks.eq a.snd.snd.fst a.fst.snd).and
-      (Checks.lt x.fst.snd.snd.snd.lift.lift.lift a.snd.snd.snd.snd).not)
-  apply Checks.all ps
-  have p := (Reads.self (α := (Inst × Cert) × Entry)).snd
-  apply Checks.or (Checks.eq p.fst p.snd.fst)
-  apply Checks.any ps.lift
-  have q := (Reads.self (α := ((Inst × Cert) × Entry) × Entry)).snd
-  apply Checks.and (Checks.eq q.snd.fst p.snd.fst.lift)
-  apply Checks.and (Checks.lt q.snd.snd.fst p.snd.snd.fst.lift)
-  apply Checks.any x.snd.fst.lift.lift
-  have r := (Reads.self (α := (((Inst × Cert) × Entry) × Entry) × Row)).snd
-  have e := r.fst
-  have y := p.lift (γ := Entry) |>.lift (γ := Row)
-  have z := q.lift (γ := Row)
-  simp only [Joins, ends, Prod.mk.injEq]
-  exact (Checks.lt r.snd.snd.snd r.snd.snd.fst).and
-    ((((Checks.eq e.fst y.fst).and (Checks.eq e.snd.fst z.fst)).or
-      ((Checks.eq e.fst z.fst).and (Checks.eq e.snd.fst y.fst))).and
-      (Checks.eq (Decoded.Readable.add e.snd.snd.snd z.snd.snd.snd) y.snd.snd.snd))
-
-private theorem testCheck : Checks fun x : Inst × Cert => Check x.1 x.2 := by
-  have i := (Reads.self (α := Inst × Cert)).fst
-  unfold Check
-  apply Checks.and (Checks.lt (Reads.const 0) i.snd.snd.fst)
-  apply Checks.and (Checks.lt (Reads.const 0) i.snd.snd.snd)
-  refine Checks.and (Checks.all i.snd.fst ?_) (testRows.and (testVertices.and testRoutes))
-  have e := (Reads.self (α := (Inst × Cert) × Edge)).snd
-  apply Checks.and (Checks.lt e.fst i.fst.lift)
-  apply Checks.and (Checks.lt e.snd.fst i.fst.lift)
-  apply Checks.and (Checks.eq e.fst e.snd.fst).not
-  apply Checks.and (Checks.lt (Reads.const 0) e.snd.snd.fst)
-  apply Checks.all i.snd.fst.lift
-  simp only [ends, Prod.mk.injEq]
-  exact ((Checks.eq Reads.self.snd.fst e.snd.fst.lift).and
-    (Checks.eq Reads.self.snd.snd.fst e.fst.lift)).not
+open Classical in
+private theorem polyCheck : PolyRaw (fun x : Inst × Cert => decide (Check x.1 x.2)) := by
+  have hr := polyRows
+  have hp := polyRoutes
+  simp only [Check, VertexList, ends, Prod.mk.injEq, Bool.decide_and, Bool.decide_or, decide_not,
+    List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
 /-! ### Decoding an accepting certificate -/
 
@@ -191,7 +115,7 @@ private def kept (rs : List Row) :=
 
 private theorem kept_mem {rs : List Row} {e : Edge} :
     e ∈ kept rs ↔ ∃ r ∈ rs, r.2.2.2 < r.2.2.1 ∧ r.1 = e := by
-  simp [kept, and_assoc]
+  simp only [kept, List.mem_map, List.mem_filter, decide_eq_true_eq, and_assoc]
 
 private theorem kept_sublist {i : Inst} {rs : List Row} (h : Rows i rs) :
     (kept rs).Sublist i.2.1 := by
@@ -260,9 +184,8 @@ private theorem edge_length {i : Inst} (hw : WellFormed i) {e : Edge} (he : e �
 
 private theorem adj_iff {i : Inst} {es : List Edge} {u v : Fin i.1} :
     (spanning i es).Adj u v ↔ u ≠ v ∧ ∃ e ∈ es, Joins e u v := by
-  simp only [spanning, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, endpoints,
-    List.mem_map, Joins, ends]
-  grind
+  change u ≠ v ∧ ((u.val, v.val) ∈ endpoints es ∨ (v.val, u.val) ∈ endpoints es) ↔ _
+  simp only [endpoints, List.mem_map, Joins, ends, and_or_left, exists_or]
 
 private theorem walk_cons {i : Inst} {G : SimpleGraph (Fin i.1)} {u v w : Fin i.1}
     (a : G.Adj u v) (p : G.Walk v w) :
@@ -449,7 +372,7 @@ private theorem routes_exist {i : Inst} (hw : WellFormed i) {rs : List Row} (hr 
     obtain ⟨⟨u, v⟩, -, rfl⟩ := List.mem_map.mp hp
     exact ⟨u.isLt, v.isLt, optimal_short (ho u v), hk u v⟩
 
-/-! ### Size of the certificate -/
+/-! ### Size of the certificate constructed for a yes-instance -/
 
 -- A vertex other than zero occurs as an endpoint of the first edge on its way to zero.
 private theorem vertex_bound {i : Inst} (h : DiameterSpanningSubgraphFeasible i) :
@@ -527,9 +450,9 @@ private theorem cert_bound {i : Inst} {n : ℕ} (hlen : (bitEncode i).length ≤
   change _ ≤ 300 * m ^ 3
   simp only [length_bitEncode_prod]
   have h1 : 1 ≤ m := by omega
-  have h2 : m ≤ m ^ 2 := by nlinarith only [h1]
-  have h3 : m ^ 2 ≤ m ^ 3 := by nlinarith only [h1, h2]
-  nlinarith only [hrs, hvs, hps, h1, h2, h3]
+  have h2 : m ≤ m ^ 2 := Nat.le_self_pow (by decide) _
+  have h3 : m ^ 2 ≤ m ^ 3 := Nat.pow_le_pow_right h1 (by decide)
+  linarith only [hrs, hvs, hps, h1, h2, h3]
 
 private theorem check_complete {i : Inst} {n : ℕ} (hlen : (bitEncode i).length ≤ n)
     (hw : WellFormed i) (hf : DiameterSpanningSubgraphFeasible i) :
@@ -558,15 +481,15 @@ certificate checkable in polynomial time. -/
 public theorem diameterSpanningSubgraph_mem_NP :
     diameterSpanningSubgraphDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨c, hc, ec⟩ := Decodable.canon (α := Inst)
-  obtain ⟨q, hq⟩ := hc.length_bound
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ DiameterSpanningSubgraphFeasible i)
-    (check := Check) (fun _ h => h.comp Decodable.isSome) (fun _ h => h.comp Decodable.isSome)
-    (Polynomial.C 300 * (q + 1) ^ 3) (fun x => ?_) testCheck (fun _ _ => check_sound)
-    (fun x i hx h => ?_)
+  refine mem_NP_of_polyRaw (α := Inst) (β := Cert) ?ci ?di ?cc ?dc
+    (P := fun i => WellFormed i ∧ DiameterSpanningSubgraphFeasible i)
+    (fun x => ?_) polyCheck (fun _ _ h => check_sound (of_decide_eq_true h))
+    (Polynomial.C 300 * (Polynomial.X + 1) ^ 3) (fun i h => ?_)
+  case ci | cc =>
+    repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  case di | dc =>
+    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
   · cases hx : bitDecode (α := Inst) x <;> simp [diameterSpanningSubgraphDec, hx]
-  · have hlen := hq x
-    rw [ec x i hx] at hlen
-    simpa using check_complete hlen h.1 h.2
+  · simpa using check_complete le_rfl h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.DiameterSpanningSubgraph
