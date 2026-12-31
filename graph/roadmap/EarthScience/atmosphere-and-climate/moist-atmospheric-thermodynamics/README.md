@@ -13,7 +13,8 @@ Follow a rising air parcel from the definitions of humidity and energy to a boun
 - [Cloud work and the time scale of convective adjustment](cloud-work-and-convective-adjustment.md)
 - [Weak temperature gradient balance for dry static energy](weak-temperature-gradient-balance.md)
 - [Advective contribution to the self-aggregation variance budget](self-aggregation-advection.md)
-- [Gross moist stability and the growth of moisture modes](gross-moist-stability-and-moisture-modes.md)
+- [Export normalization and the advective variance contribution](export-normalization-and-the-advective-variance-contribution.md)
+- [Transport growth and propagation in a linear moisture closure](transport-growth-and-propagation-in-a-linear-moisture-closure.md)
 
 ## Related topics
 
