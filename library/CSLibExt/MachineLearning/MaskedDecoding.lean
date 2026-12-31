@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.FiniteProbability
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 
 /-!
 # Masking forbidden tokens and conditioning on the constraint
@@ -45,7 +46,7 @@ first step cancels in $M(y) Z(y)$; a first token that is not live carries no all
 positive probability. The other statements follow from $M Z = \pi \mathbf 1_C$ and from $Z > 0$
 where $M > 0$: for a law $\nu$ on the allowed answers of positive probability,
 $\mathrm{KL}(\nu \Vert \pi_C) = \mathrm{KL}(\nu \Vert \pi) + \log \pi(C)$, and
-$\mathrm{KL}(\nu \Vert \pi_C) \ge 0$ by $\log x \le x - 1$. Relative entropies are the real sums
+$\mathrm{KL}(\nu \Vert \pi_C) \ge 0$ by Gibbs' inequality. Relative entropies are the real sums
 $\sum_y \nu(y) \log(\nu(y) / \mu(y))$. When the next-token weights sum to $1$, $\pi$ is a law and
 these sums are the relative entropies, because in each pair compared the first law charges only
 points charged by the second. For general nonnegative weights they are only real sums, and the
@@ -199,11 +200,15 @@ private lemma prob_cons (H : ℕ) (q : List T → T → ℝ) (b : T) (w : Fin H 
 -- The mass of a set is nonnegative.
 private lemma mass_nonneg (H : ℕ) {q : List T → T → ℝ} (hq : ∀ u a, 0 ≤ q u a)
     (C : Set (Fin H → T)) : 0 ≤ mass H q C := by
+  classical exact sum_nonneg fun y _ => by grind [prob_nonneg]
+
+-- For nonnegative weights, the weight of an answer in `C` is at most the mass of `C`.
+private lemma prob_le_mass (H : ℕ) {q : List T → T → ℝ} (hq : ∀ u a, 0 ≤ q u a)
+    {C : Set (Fin H → T)} {y : Fin H → T} (hy : y ∈ C) : prob H q y ≤ mass H q C := by
   classical
-  refine sum_nonneg fun y _ => ?_
-  split_ifs
-  · exact prob_nonneg H hq y
-  · exact le_rfl
+  have := single_le_sum (f := fun y => if y ∈ C then prob H q y else 0)
+    (fun y _ => by grind [prob_nonneg]) (mem_univ y)
+  rwa [ite_eq_left hy] at this
 
 -- The mass of `C` over the first token.
 private lemma mass_succ (H : ℕ) (q : List T → T → ℝ) (C : Set (Fin (H + 1) → T)) :
@@ -225,35 +230,22 @@ variable {q : List T → T → ℝ}
 -- The weight of the live first tokens is nonnegative.
 private lemma liveMass_nonneg (H : ℕ) (hq : ∀ u a, 0 ≤ q u a) (C : Set (Fin (H + 1) → T)) :
     0 ≤ liveMass H q C := by
-  classical
-  refine sum_nonneg fun b _ => ?_
-  split_ifs
-  · exact hq _ _
-  · exact le_rfl
+  classical exact sum_nonneg fun b _ => by grind
 
 -- A live first token has positive weight, so the live tokens have positive total weight.
 private lemma liveMass_pos (H : ℕ) (hq : ∀ u a, 0 ≤ q u a) {C : Set (Fin (H + 1) → T)} {b : T}
     (hb : live H q C b) : 0 < liveMass H q C := by
   classical
-  have hqb : 0 < q [] b := by
-    by_contra h
-    have h0 : q [] b = 0 := le_antisymm (not_lt.1 h) (hq _ _)
-    rw [live, h0, zero_mul] at hb
-    exact lt_irrefl 0 hb
-  refine lt_of_lt_of_le ?_ (single_le_sum (f := fun b => if live H q C b then q [] b else 0)
-    (fun b _ => by split_ifs <;> simp [hq]) (mem_univ b))
-  simp only [hb, ite_true]
-  exact hqb
+  have := single_le_sum (f := fun b => if live H q C b then q [] b else 0)
+    (fun b _ => by split_ifs <;> simp [hq]) (mem_univ b)
+  rw [ite_eq_left hb] at this
+  exact (by grind [live] : 0 < q [] b).trans_le this
 
 -- After a live first token, the constraint keeps positive probability.
 private lemma mass_pos_of_live (H : ℕ) (hq : ∀ u a, 0 ≤ q u a) {C : Set (Fin (H + 1) → T)}
     {b : T} (hb : live H q C b) :
     0 < mass H (fun u => q (b :: u)) {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} := by
-  rcases (mass_nonneg H (fun _ a => hq _ a) {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C}).lt_or_eq
-    with h | h
-  · exact h
-  · rw [live, ← h, mul_zero] at hb
-    exact absurd hb (lt_irrefl 0)
+  grind [live, mass_nonneg]
 
 -- A positive mass has a live first token.
 private lemma exists_live (H : ℕ) {C : Set (Fin (H + 1) → T)}
@@ -267,9 +259,7 @@ private lemma exists_live (H : ℕ) {C : Set (Fin (H + 1) → T)}
 private lemma masked_nonneg : ∀ (H : ℕ) {q : List T → T → ℝ}, (∀ u a, 0 ≤ q u a) →
     ∀ (C : Set (Fin H → T)) y, 0 ≤ masked H q C y
   | 0, _, _, C, y => by
-    classical
-    simp only [masked]
-    split_ifs <;> norm_num
+    grind [masked]
   | H + 1, q, hq, C, y => by
     classical
     simp only [masked]
@@ -317,16 +307,12 @@ private lemma sum_masked : ∀ (H : ℕ) {q : List T → T → ℝ}, (∀ u a, 0
     have hz := liveMass_pos H hq hb₀
     rw [sum_succ]
     simp_rw [masked_cons, ← mul_sum]
-    have hsub : ∀ b, (if live H q C b then q [] b / liveMass H q C else 0) *
-        ∑ w, masked H (fun u => q (b :: u)) {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} w =
-        (if live H q C b then q [] b else 0) / liveMass H q C := by
-      intro b
-      by_cases hb : live H q C b
-      · simp only [hb, ite_true]
-        rw [sum_masked H (fun _ a => hq _ a) _ (mass_pos_of_live H hq hb), mul_one]
-      · simp [hb]
-    simp_rw [hsub, ← sum_div]
-    exact div_self hz.ne'
+    refine (sum_congr rfl fun b _ => ?_).trans ((sum_div _ _ (liveMass H q C)).symm.trans
+      (div_self hz.ne'))
+    by_cases hb : live H q C b
+    · rw [sum_masked H (fun _ a => hq _ a) _ (mass_pos_of_live H hq hb), mul_one]
+      simp [hb]
+    · simp [hb]
 
 open scoped Classical in
 -- Masked law times normalizer is the probability on the allowed set.
@@ -345,39 +331,13 @@ private lemma masked_mul_normalizer : ∀ (H : ℕ) {q : List T → T → ℝ}, 
     have ih := masked_mul_normalizer H (q := fun u => q (b :: u)) (fun _ a => hq _ a)
       {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} w
     by_cases hb : live H q C b
-    · have hz := liveMass_pos H hq hb
-      simp only [hb, ite_true]
-      calc q [] b / liveMass H q C *
-            masked H (fun u => q (b :: u)) {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} w *
-            (liveMass H q C * normalizer H (fun u => q (b :: u))
-              {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} w)
-          = q [] b * (masked H (fun u => q (b :: u)) {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} w *
-            normalizer H (fun u => q (b :: u)) {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} w) := by
-            field_simp
-        _ = _ := by
-            rw [ih]
-            simp only [Set.mem_ofPred_eq, mul_ite, mul_zero]
+    · grind [liveMass_pos]
     · simp only [hb, ite_false, zero_mul]
       -- A dead first token: every allowed answer that starts with it has probability zero.
-      have hstep : q [] b * mass H (fun u => q (b :: u))
-          {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} = 0 :=
-        le_antisymm (not_lt.1 hb) (mul_nonneg (hq _ _) (mass_nonneg H (fun _ a => hq _ a) _))
       split_ifs with hw
-      · rcases mul_eq_zero.1 hstep with h0 | h0
-        · rw [h0, zero_mul]
-        · have hle : prob H (fun u => q (b :: u)) w ≤ mass H (fun u => q (b :: u))
-              {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} := by
-            rw [mass]
-            refine le_trans (le_of_eq ?_) (single_le_sum (f := fun v =>
-              if v ∈ {w | (Fin.cons b w : Fin (H + 1) → T) ∈ C} then
-                prob H (fun u => q (b :: u)) v else 0) (fun v _ => by
-                  split_ifs
-                  · exact prob_nonneg H (fun _ a => hq _ a) v
-                  · exact le_rfl) (mem_univ w))
-            simp only [Set.mem_ofPred_eq, hw, ite_true]
-          have : prob H (fun u => q (b :: u)) w = 0 :=
-            le_antisymm (h0 ▸ hle) (prob_nonneg H (fun _ a => hq _ a) w)
-          rw [this, mul_zero]
+      · exact le_antisymm (mul_nonneg (hq _ _) (prob_nonneg H (fun _ a => hq _ a) w))
+          ((mul_le_mul_of_nonneg_left (prob_le_mass H (fun _ a => hq _ a) hw) (hq _ _)).trans
+            (not_lt.1 hb))
       · rfl
 
 -- Where the masked law is positive, so is the normalizer.
@@ -409,48 +369,18 @@ private lemma masked_support (hq : ∀ u a, 0 ≤ q u a) (C : Set (Fin H → T))
   classical
   have hpos : 0 < masked H q C y * normalizer H q C y :=
     mul_pos ((masked_nonneg H hq C y).lt_of_ne' hy) (normalizer_pos H hq C y hy)
-  rw [masked_mul_normalizer H hq C y] at hpos
-  by_cases hC : y ∈ C
-  · simp only [hC, ite_true] at hpos
-    exact ⟨hC, hpos⟩
-  · simp [hC] at hpos
+  grind [masked_mul_normalizer]
 
 -- The conditional law is a probability law.
 private lemma cond_nonneg (hq : ∀ u a, 0 ≤ q u a) (C : Set (Fin H → T)) (y : Fin H → T) :
     0 ≤ conditioned H q C y := by
-  classical
-  refine div_nonneg ?_ (mass_nonneg H hq C)
-  split_ifs
-  · exact prob_nonneg H hq y
-  · exact le_rfl
+  classical exact div_nonneg (by grind [prob_nonneg]) (mass_nonneg H hq C)
 
 -- The conditional law sums to one.
 private lemma sum_cond {C : Set (Fin H → T)} (hC : 0 < mass H q C) :
     ∑ y, conditioned H q C y = 1 := by
   unfold conditioned
   rw [← sum_div, ← mass, div_self hC.ne']
-
--- Gibbs' inequality for weights: the relative entropy of a law to a law that charges its
--- support is nonnegative.
-private lemma relEnt_nonneg {Ω : Type*} [Fintype Ω] {ν μ : Ω → ℝ} (hν : ∀ y, 0 ≤ ν y)
-    (hμ : ∀ y, 0 ≤ μ y) (hsum : ∑ y, μ y ≤ ∑ y, ν y) (hsupp : ∀ y, ν y ≠ 0 → 0 < μ y) :
-    0 ≤ relEnt ν μ := by
-  have hterm : ∀ y, ν y - μ y ≤ ν y * Real.log (ν y / μ y) := by
-    intro y
-    by_cases h : ν y = 0
-    · rw [h, zero_mul, zero_sub, neg_nonpos]
-      exact hμ y
-    · have hνp : 0 < ν y := (hν y).lt_of_ne' h
-      have hμp := hsupp y h
-      have hl := Real.log_le_sub_one_of_pos (div_pos hμp hνp)
-      rw [Real.log_div hμp.ne' hνp.ne'] at hl
-      rw [Real.log_div hνp.ne' hμp.ne']
-      have : ν y * (μ y / ν y - 1) = μ y - ν y := by field_simp
-      nlinarith [mul_le_mul_of_nonneg_left hl hνp.le]
-  have := sum_le_sum fun y (_ : y ∈ univ) => hterm y
-  rw [sum_sub_distrib] at this
-  unfold relEnt
-  linarith
 
 open scoped Classical in
 /-- **When the allowed answers have positive weight, the masked law is a probability law, and its
@@ -479,10 +409,7 @@ theorem masked_spec (hq : ∀ u a, 0 ≤ q u a) {C : Set (Fin H → T)} (hC : 0 
     (∀ y, 0 ≤ masked H q C y) ∧ ∑ y, masked H q C y = 1 ∧
     (∀ y, masked H q C y * normalizer H q C y = if y ∈ C then prob H q y else 0) ∧
     ∑ y, masked H q C y * normalizer H q C y = mass H q C := by
-  classical
-  refine ⟨masked_nonneg H hq C, sum_masked H hq C hC, masked_mul_normalizer H hq C, ?_⟩
-  rw [mass]
-  exact sum_congr rfl fun y _ => masked_mul_normalizer H hq C y
+  grind [mass, masked_nonneg, sum_masked, masked_mul_normalizer]
 
 /-- **When the allowed answers have positive weight, weighting masked samples by the normalizer
 recovers the conditional law, and masking is conditioning exactly when the normalizer is constant on
@@ -527,37 +454,14 @@ theorem masked_correction (hq : ∀ u a, 0 ≤ q u a) {C : Set (Fin H → T)} (h
     have hcy : masked H q C y = prob H q y / mass H q C := by
       rw [h, conditioned]
       simp only [hy, ↓reduceIte]
-    have hM : 0 < masked H q C y := by rw [hcy]; exact div_pos hpy hC
-    have := hMZ y
-    simp only [hy, ↓reduceIte] at this
-    rw [hcy] at this
-    field_simp at this
-    nlinarith [this]
+    grind
   · -- A constant normalizer is the mass of the constraint.
     have hsupp : ∀ y, masked H q C y ≠ 0 → normalizer H q C y = c := fun y hy =>
       hc y (masked_support hq C y hy).1 (masked_support hq C y hy).2
     have hcm : c = mass H q C := by
-      rw [← hsumMZ]
-      calc c = ∑ y, masked H q C y * c := by rw [← sum_mul, hM1, one_mul]
-        _ = _ := sum_congr rfl fun y _ => by
-            by_cases hy : masked H q C y = 0
-            · rw [hy, zero_mul, zero_mul]
-            · rw [hsupp y hy]
-    funext y
-    by_cases hy : masked H q C y = 0
-    · rw [hy, conditioned]
-      by_cases hyC : y ∈ C
-      · by_cases hp : prob H q y = 0
-        · simp [hyC, hp]
-        · -- An allowed answer of positive probability is charged by the masked law.
-          have := hMZ y
-          simp only [hy, zero_mul, hyC, ↓reduceIte] at this
-          exact absurd this.symm hp
-      · simp [hyC]
-    · have := hMZ y
-      rw [hsupp y hy, hcm] at this
-      rw [conditioned, ← this]
-      field_simp
+      rw [← hsumMZ, ← one_mul c, ← hM1, sum_mul]
+      exact sum_congr rfl fun y _ => by grind
+    grind [conditioned]
 
 /-- **The cost of masking in relative entropy.** Let $T$ be a finite set of tokens and $H \ge 0$; an
 answer is a sequence $y = (y_1, \dots, y_H)$ of tokens. For every prefix $u$ (a finite sequence of
@@ -598,37 +502,15 @@ theorem masked_cost (hq : ∀ u a, 0 ≤ q u a) {C : Set (Fin H → T)} (hC : 0 
       relEnt (masked H q C) (prob H q) - relEnt (conditioned H q C) (prob H q) := by
   classical
   obtain ⟨hM0, hM1, hMZ, -⟩ := masked_spec hq hC
-  set m := mass H q C with hm
-  -- The relative entropy of the conditional law.
-  have hcondπ : relEnt (conditioned H q C) (prob H q) = -Real.log m := by
-    have hterm : ∀ y, conditioned H q C y * Real.log (conditioned H q C y / prob H q y) =
-        conditioned H q C y * -Real.log m := by
-      intro y
-      by_cases hy : y ∈ C ∧ 0 < prob H q y
-      · have e : conditioned H q C y / prob H q y = m⁻¹ := by
-          rw [conditioned, ← hm]
-          simp only [hy.1, ↓reduceIte]
-          field_simp
-          exact div_self hy.2.ne'
-        rw [e, Real.log_inv]
-      · have h0 : conditioned H q C y = 0 := by
-          rw [conditioned]
-          by_cases hyC : y ∈ C
-          · have hp : prob H q y = 0 :=
-              le_antisymm (not_lt.1 fun h => hy ⟨hyC, h⟩) (prob_nonneg H hq y)
-            simp [hyC, hp]
-          · simp [hyC]
-        rw [h0, zero_mul, zero_mul]
-    unfold relEnt
-    simp_rw [hterm, ← sum_mul, sum_cond hC, one_mul]
+  set m := mass H q C
   -- The decomposition for a law on the allowed answers of positive probability.
   have hdec : ∀ ν : (Fin H → T) → ℝ, (∀ y, 0 ≤ ν y) → ∑ y, ν y = 1 →
       (∀ y, ν y ≠ 0 → y ∈ C ∧ 0 < prob H q y) →
       relEnt ν (prob H q) = relEnt ν (conditioned H q C) - Real.log m ∧
         0 ≤ relEnt ν (conditioned H q C) := by
     intro ν hν0 hν1 hνs
-    refine ⟨?_, relEnt_nonneg hν0 (cond_nonneg hq C) (by rw [sum_cond hC, hν1])
-      fun y hy => ?_⟩
+    refine ⟨?_, (Real.sum_mul_log_div_nonneg_eq_zero_iff ν _ hν0 (cond_nonneg hq C)
+      (fun y _ => by grind [conditioned]) (by rw [hν1, sum_cond hC])).1⟩
     · have hterm : ∀ y, ν y * Real.log (ν y / conditioned H q C y) =
           ν y * Real.log (ν y / prob H q y) + ν y * Real.log m := by
         intro y
@@ -637,19 +519,17 @@ theorem masked_cost (hq : ∀ u a, 0 ≤ q u a) {C : Set (Fin H → T)} (hC : 0 
         · obtain ⟨hyC, hpy⟩ := hνs y hy
           have hνp : 0 < ν y := (hν0 y).lt_of_ne' hy
           have e : ν y / conditioned H q C y = ν y * m / prob H q y := by
-            rw [conditioned, ← hm]
-            simp only [hyC, ↓reduceIte]
-            field_simp
+            grind [conditioned]
           rw [e, Real.log_div (by positivity) hpy.ne', Real.log_mul hνp.ne' hC.ne',
             Real.log_div hνp.ne' hpy.ne']
           ring
       unfold relEnt
       simp_rw [hterm, sum_add_distrib, ← sum_mul, hν1, one_mul]
       ring
-    · obtain ⟨hyC, hpy⟩ := hνs y hy
-      rw [conditioned]
-      simp only [hyC, ↓reduceIte]
-      exact div_pos hpy hC
+  -- The decomposition at the conditional law, whose relative entropy to itself is `0`.
+  have hcondπ : relEnt (conditioned H q C) (prob H q) = -Real.log m := by
+    rw [(hdec _ (cond_nonneg hq C) (sum_cond hC) fun y hy => by grind [conditioned, prob_nonneg]).1]
+    simp_all [relEnt]
   have hMs : ∀ y, masked H q C y ≠ 0 → y ∈ C ∧ 0 < prob H q y := masked_support hq C
   obtain ⟨hMdec, hMgibbs⟩ := hdec (masked H q C) hM0 hM1 hMs
   refine ⟨hcondπ, hdec, ?_, by linarith, by rw [hMdec, hcondπ]; ring⟩
