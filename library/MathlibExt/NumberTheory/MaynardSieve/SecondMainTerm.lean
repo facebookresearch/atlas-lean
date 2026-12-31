@@ -49,6 +49,33 @@ noncomputable def mainTermTwo (W : ℕ) {k : ℕ} (F : (Fin k → ℝ) → ℝ) 
       lamCoeff W F R d * lamCoeff W F R e / ∏ i, (Nat.totient (Nat.lcm (d i) (e i)) : ℝ)
     else 0
 
+/-- **Primes not dividing an even `W` exceed `2`.** For `2 ∣ W` and a prime `p ∤ W`,
+`1 < p - 1`. -/
+private theorem one_lt_natCast_sub_one {W : ℕ} (hW2 : 2 ∣ W) (p : ℕ) (hp : p.Prime)
+    (hpW : ¬ p ∣ W) : (1 : ℝ) < (p : ℝ) - 1 := by
+  have h2 : 2 < p := lt_of_le_of_ne hp.two_le fun h => hpW (h ▸ hW2)
+  have : (2 : ℝ) < p := by exact_mod_cast h2
+  linarith
+
+/-- **The totients of the entries of a sieve tuple are positive.** -/
+private theorem IsSieveTuple.totient_pos {W k : ℕ} {r : Fin k → ℕ} (hr : IsSieveTuple W r)
+    (i : Fin k) : (0 : ℝ) < Nat.totient (r i) :=
+  Nat.cast_pos.mpr (Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hr.ne_zero i)))
+
+/-- **The weight of a sieve tuple.** For a sieve tuple `v`, the product of the weights
+`sqfreeWeight W (vⱼ)` is `∏ 1/φ(vⱼ)`. -/
+private theorem prod_sqfreeWeight_eq {W n : ℕ} {v : Fin n → ℕ} (hv : IsSieveTuple W v) :
+    ∏ j, sqfreeWeight W (v j) = ∏ j, (1 : ℝ) / Nat.totient (v j) :=
+  Finset.prod_congr rfl fun j _ => ite_eq_left ⟨hv.squarefree j, hv.coprime_W j⟩
+
+/-- **Squares of nearby numbers.** If `|a| ≤ A` and `|a - b| ≤ δ`, then `a² - 2 A δ ≤ b²`. -/
+private theorem sq_sub_two_mul_le_sq {a b A δ : ℝ} (ha : |a| ≤ A) (hab : |a - b| ≤ δ) :
+    a ^ 2 - 2 * A * δ ≤ b ^ 2 := by
+  have h : |a * (a - b)| ≤ A * δ := by
+    rw [abs_mul]
+    exact mul_le_mul ha hab (abs_nonneg _) ((abs_nonneg a).trans ha)
+  linarith [(abs_le.mp h).2, sq_nonneg (a - b)]
+
 /-- **`∑_{b ∣ n} μ(b) b = μ(n) φ(n)` for squarefree `n`.** -/
 private theorem sum_divisors_moebius_mul_self {n : ℕ} (hn : Squarefree n) :
     ∑ b ∈ n.divisors, ((ArithmeticFunction.moebius b : ℤ) : ℝ) * b =
@@ -118,19 +145,6 @@ private theorem dualCoeff_yCoeffTwo {W k : ℕ} (hW2 : 2 ∣ W) (m : Fin k) (M :
     dualCoeff W (fun p => (p : ℝ) - 1) M (yCoeffTwo W m M y) d =
       if d m = 1 then dualCoeff W (fun p => (p : ℝ)) M y d else 0 := by
   classical
-  have hg : ∀ {r : Fin k → ℕ}, IsSieveTuple W r → ∀ i,
-      0 < ∏ᵖ p ∣ r i, ((p : ℝ) - 1 - 1) := by
-    intro r hr i
-    rw [prodPrimeFactors_apply (hr.ne_zero i)]
-    refine Finset.prod_pos fun p hp => ?_
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    have hp2 : p ≠ 2 := by
-      rintro rfl
-      exact absurd (Nat.eq_one_of_dvd_coprimes (hr.coprime_W i) (Nat.dvd_of_mem_primeFactors hp)
-        hW2) (by norm_num)
-    have h3 : 3 ≤ p := by have := hpp.two_le; omega
-    have : (3 : ℝ) ≤ p := by exact_mod_cast h3
-    linarith
   by_cases hd : IsSieveTuple W d
   swap
   · unfold dualCoeff
@@ -175,7 +189,7 @@ private theorem dualCoeff_yCoeffTwo {W k : ℕ} (hW2 : 2 ∣ W) (m : Fin k) (M :
         · rw [ite_eq_left hra, ite_eq_left ⟨hdr, hr.2, hra⟩]
           congr 1
           refine Finset.prod_congr rfl fun i _ => ?_
-          have := hg hr.1 i
+          have := hr.1.prodPrimeFactors_pos (one_lt_natCast_sub_one hW2) i
           field_simp
         · rw [ite_eq_right hra, ite_eq_right (fun h => hra h.2.2), mul_zero]
       · rw [ite_eq_right hr, zero_div]
@@ -256,10 +270,8 @@ private theorem dualCoeff_yCoeffTwo {W k : ℕ} (hW2 : 2 ∣ W) (m : Fin k) (M :
         ∏ i ∈ Finset.univ.erase m, (d i : ℝ) / Nat.totient (d i) := by
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun i _ => ?_
-      have hφ : (Nat.totient (a i) : ℝ) ≠ 0 := by
-        exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero (has.ne_zero i))).ne'
-      have hφd : (Nat.totient (d i) : ℝ) ≠ 0 := by
-        exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hd.ne_zero i))).ne'
+      have hφ := (has.totient_pos i).ne'
+      have hφd := (hd.totient_pos i).ne'
       have hμ : ((ArithmeticFunction.moebius (a i) : ℤ) : ℝ) *
           ((ArithmeticFunction.moebius (a i) : ℤ) : ℝ) = 1 := by
         have := ArithmeticFunction.moebius_sq_eq_one_of_squarefree (has.squarefree i)
@@ -294,9 +306,7 @@ private theorem dualCoeff_yCoeffTwo {W k : ℕ} (hW2 : 2 ∣ W) (m : Fin k) (M :
           (y a / ∏ i, (Nat.totient (a i) : ℝ)) else 0) =
       (∏ i ∈ Finset.univ.erase m, (d i : ℝ) / Nat.totient (d i)) *
         ∑ a ∈ Bx, (if ∀ i, d i ∣ a i then y a / ∏ i, (Nat.totient (a i) : ℝ) else 0) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    split_ifs <;> simp
+    simp only [Finset.mul_sum, mul_ite, mul_zero]
   rw [h5, ← mul_assoc]
   congr 1
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ m),
@@ -307,8 +317,7 @@ private theorem dualCoeff_yCoeffTwo {W k : ℕ} (hW2 : 2 ∣ W) (m : Fin k) (M :
   congr 1
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [prodPrimeFactors_sub_one (hd.squarefree i), prodPrimeFactors_natCast (hd.squarefree i)]
-  have hφ : (Nat.totient (d i) : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hd.ne_zero i))).ne'
+  have hφ := (hd.totient_pos i).ne'
   field_simp
 
 /-- **Products over all coordinates but one.** -/
@@ -442,8 +451,7 @@ private theorem sum_multiples_inv_totient_sq_le {W n M : ℕ} {v : Fin n → ℕ
     _ = (1 + sqfreeTotientSqTail W M) ^ n - 1 := by
         rw [sum_tupleBox_prod n M (fun u => sqfreeWeight W u ^ 2)]
         congr 2
-        rw [show Finset.Icc 1 M = Finset.Ico 1 (M + 1) from rfl,
-          Finset.sum_eq_sum_Ico_succ_bot (by omega), sqfreeWeight_one, one_pow]
+        rw [← Finset.add_sum_Ioc_eq_sum_Icc hM, sqfreeWeight_one, one_pow]
         rfl
 
 /-- **The inner sum of `y^{(m)}`, estimated.** With `|y| ≤ B` supported on sieve tuples, and `v` a
@@ -463,8 +471,7 @@ private theorem abs_innerSum_mul_sub_le {W n M : ℕ} (m : Fin (n + 1))
   set f : (Fin n → ℕ) → ℝ := fun u =>
     (∏ j, ((ArithmeticFunction.moebius (u j) : ℤ) : ℝ) / (Nat.totient (u j) : ℝ) ^ 2) *
       lineSum m M y u with hf
-  have hφ : ∀ j, (0 : ℝ) < Nat.totient (v j) := fun j => by
-    exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hvs.ne_zero j))
+  have hφ := hvs.totient_pos
   set Φ := ∏ j, (Nat.totient (v j) : ℝ) ^ 2 with hΦ
   have hΦ0 : 0 < Φ := Finset.prod_pos fun j _ => pow_pos (hφ j) 2
   have h1 : innerSum m M y (Fin.insertNth m 1 v) = f v +
@@ -522,11 +529,10 @@ private theorem abs_innerSum_mul_sub_le {W n M : ℕ} (m : Fin (n + 1))
 private theorem three_le_of_mem_primeFactors {W n p : ℕ} (hW2 : 2 ∣ W) (hn : Nat.Coprime n W)
     (hp : p ∈ n.primeFactors) : (3 : ℝ) ≤ p := by
   have hpp := Nat.prime_of_mem_primeFactors hp
-  have hp2 : p ≠ 2 := by
-    rintro rfl
-    exact absurd (Nat.eq_one_of_dvd_coprimes hn (Nat.dvd_of_mem_primeFactors hp) hW2) (by norm_num)
-  have h3 : 3 ≤ p := by have := hpp.two_le; omega
-  exact_mod_cast h3
+  have h := one_lt_natCast_sub_one hW2 p hpp fun h =>
+    hpp.one_lt.ne' (Nat.eq_one_of_dvd_coprimes hn (Nat.dvd_of_mem_primeFactors hp) h)
+  have h2 : 2 < p := by exact_mod_cast (by linarith : (2 : ℝ) < p)
+  exact_mod_cast h2
 
 /-- **`g(n) n ≤ φ(n)²`** for squarefree odd `n`, where `g(n) = ∏_{p ∣ n} (p - 2)`. -/
 private theorem prodPrimeFactors_sub_two_mul_self_le {W n : ℕ} (hW2 : 2 ∣ W) (hn : Squarefree n)
@@ -582,9 +588,7 @@ private theorem inv_totient_mul_le_sq_yCoeffTwo_div {W n M : ℕ} (hW2 : 2 ∣ W
   have hT0 : 0 ≤ sqfreeTotientSqTail W M := Finset.sum_nonneg fun s _ => sq_nonneg _
   set A := sqfreeTotientSum W M with hA
   set τ := (1 + sqfreeTotientSqTail W M) ^ n - 1 with hτ
-  have hτ0 : 0 ≤ τ := by
-    have : 1 ≤ (1 + sqfreeTotientSqTail W M) ^ n := one_le_pow₀ (by linarith)
-    linarith
+  have hτ0 : 0 ≤ τ := sub_nonneg.mpr (one_le_pow₀ (by linarith))
   set Z := innerSum m M y (Fin.insertNth m 1 v) with hZ
   set ls := lineSum m M y v with hls'
   set s := ∏ j, ((ArithmeticFunction.moebius (v j) : ℤ) : ℝ) with hs
@@ -593,32 +597,19 @@ private theorem inv_totient_mul_le_sq_yCoeffTwo_div {W n M : ℕ} (hW2 : 2 ∣ W
   have hs2 : s ^ 2 = 1 := by
     rw [hs, ← Finset.prod_pow]
     exact Finset.prod_eq_one fun j _ => hμ j
-  have hφ : ∀ j, (0 : ℝ) < Nat.totient (v j) := fun j => by
-    exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hvs.ne_zero j))
-  have hG : ∀ j, 0 < ∏ᵖ p ∣ v j, ((p : ℝ) - 1 - 1) := fun j => by
-    rw [prodPrimeFactors_apply (hvs.ne_zero j)]
-    refine Finset.prod_pos fun p hp => ?_
-    have := three_le_of_mem_primeFactors hW2 (hvs.coprime_W j) hp
-    linarith
+  have hφ := hvs.totient_pos
+  have hG := hvs.prodPrimeFactors_pos (one_lt_natCast_sub_one hW2)
   have hv0 : ∀ j, (0 : ℝ) < v j := fun j => by
     exact_mod_cast Nat.pos_of_ne_zero (hvs.ne_zero j)
   set Φ := ∏ j, (Nat.totient (v j) : ℝ) ^ 2 with hΦ
   have hΦ0 : 0 < Φ := Finset.prod_pos fun j _ => pow_pos (hφ j) 2
   set U := Z * Φ with hU
   have hU2 : ls ^ 2 - 2 * (B * A) ^ 2 * τ ≤ U ^ 2 := by
-    have hs1 : |s| = 1 := by
-      have : |s| ^ 2 = 1 := by rw [sq_abs]; exact hs2
-      nlinarith [abs_nonneg s]
-    have h1 : U ^ 2 = ls ^ 2 + 2 * (s * ls) * (U - s * ls) + (U - s * ls) ^ 2 := by
-      linear_combination ls ^ 2 * hs2
-    have h2 : |2 * (s * ls) * (U - s * ls)| ≤ 2 * (B * A) ^ 2 * τ := by
-      rw [abs_mul, abs_mul, abs_mul, hs1, one_mul, abs_two]
-      calc 2 * |ls| * |U - s * ls| ≤ 2 * (B * A) * (B * A * τ) := by
-            refine mul_le_mul (mul_le_mul_of_nonneg_left hls (by norm_num)) hest (abs_nonneg _)
-              (by positivity)
-        _ = 2 * (B * A) ^ 2 * τ := by ring
-    have h3 := (abs_le.mp h2).1
-    nlinarith [sq_nonneg (U - s * ls)]
+    have hs1 : |s| = 1 := by rw [← abs_one, ← sq_eq_sq_iff_abs_eq_abs, hs2, one_pow]
+    have hsl : |s * ls| ≤ B * A := by rwa [abs_mul, hs1, one_mul]
+    have h := sq_sub_two_mul_le_sq hsl ((abs_sub_comm _ _).trans_le hest)
+    rw [mul_pow, hs2] at h
+    linarith
   have hprodG : ∏ i, ∏ᵖ p ∣ (Fin.insertNth m 1 v : Fin (n + 1) → ℕ) i, ((p : ℝ) - 1 - 1) =
       ∏ j, ∏ᵖ p ∣ v j, ((p : ℝ) - 1 - 1) := by
     rw [Fin.prod_univ_succAbove _ m]
@@ -686,13 +677,8 @@ private theorem abs_yCoeffTwo_le {W n M : ℕ} (hW2 : 2 ∣ W) (m : Fin (n + 1))
     Fintype.mem_piFinset.mpr fun j => (Fintype.mem_piFinset.mp hrB) (m.succAbove j)
   have hest := abs_innerSum_mul_sub_le m hy hB hv hvs hM
   have hls := abs_lineSum_le m M hy hB v
-  have hφ : ∀ j, (0 : ℝ) < Nat.totient (v j) := fun j => by
-    exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero (hvs.ne_zero j))
-  have hG : ∀ j, 0 < ∏ᵖ p ∣ v j, ((p : ℝ) - 1 - 1) := fun j => by
-    rw [prodPrimeFactors_apply (hvs.ne_zero j)]
-    refine Finset.prod_pos fun p hp => ?_
-    have := three_le_of_mem_primeFactors hW2 (hvs.coprime_W j) hp
-    linarith
+  have hφ := hvs.totient_pos
+  have hG := hvs.prodPrimeFactors_pos (one_lt_natCast_sub_one hW2)
   have hμ : ∀ j, |((ArithmeticFunction.moebius (v j) : ℤ) : ℝ)| = 1 := fun j => by
     exact_mod_cast ArithmeticFunction.abs_moebius_eq_one_of_squarefree (hvs.squarefree j)
   rw [hrv, yCoeffTwo_insertNth_one m M y hvs, abs_mul, Finset.abs_prod]
@@ -767,13 +753,7 @@ private theorem mainTermTwo_ge_sum_lineSum {W n : ℕ} (hW2 : 2 ∣ W)
   classical
   set M := ⌊R⌋₊ with hM
   have hM1 : 1 ≤ M := Nat.le_floor (by simpa using hR)
-  have hc : ∀ p : ℕ, p.Prime → ¬ p ∣ W → (1 : ℝ) < (fun p : ℕ => (p : ℝ) - 1) p := by
-    intro p hp hpW
-    have hp2 : p ≠ 2 := by rintro rfl; exact hpW hW2
-    have h3 : 3 ≤ p := by have := hp.two_le; omega
-    have : (3 : ℝ) ≤ p := by exact_mod_cast h3
-    simp only
-    linarith
+  have hc := one_lt_natCast_sub_one hW2
   have hy : ∀ r, yCoeff W F R r ≠ 0 → IsSieveTuple W r := fun r => isSieveTuple_of_yCoeff_ne_zero
   have hyB := abs_yCoeff_le (W := W) hB R
   set y₂ := yCoeffTwo W m M (yCoeff W F R) with hy₂
@@ -927,11 +907,7 @@ private theorem sum_inv_totient_mul_sum_primeFactors_le (W n M : ℕ) :
       refine mul_nonneg (by positivity) (mul_nonneg hw0 ?_)
       split_ifs <;> norm_num
     split_ifs with hvs
-    · have hweq : ∏ j, (1 : ℝ) / Nat.totient (v j) = ∏ i, sqfreeWeight W (v i) := by
-        refine Finset.prod_congr rfl fun i _ => ?_
-        unfold sqfreeWeight
-        rw [ite_eq_left ⟨hvs.squarefree i, hvs.coprime_W i⟩]
-      rw [hweq, Finset.mul_sum]
+    · rw [← prod_sqfreeWeight_eq hvs, Finset.mul_sum]
       refine Finset.sum_le_sum fun j _ => ?_
       rw [Finset.mul_sum]
       have hsub : (v j).primeFactors ⊆ Ps := by
@@ -1026,9 +1002,7 @@ private theorem mainTermTwo_ge_sum_profileLineSum {W n : ℕ} (hW2 : 2 ∣ W)
   have hA0 : 0 ≤ A := Finset.sum_nonneg fun u _ => sqfreeWeight_nonneg W u
   have hT0 : 0 ≤ T := Finset.sum_nonneg fun s _ => sq_nonneg _
   set τ := (1 + T) ^ n - 1 with hτ
-  have hτ0 : 0 ≤ τ := by
-    have : 1 ≤ (1 + T) ^ n := one_le_pow₀ (by linarith)
-    linarith
+  have hτ0 : 0 ≤ τ := sub_nonneg.mpr (one_le_pow₀ (by linarith))
   set t : (Fin n → ℕ) → (Fin n → ℝ) := fun v j => Real.log (v j) / Real.log R with ht
   set ρ : (Fin n → ℕ) → ℝ := fun v => ∑ j, ∑ p ∈ (v j).primeFactors, 1 / ((p : ℝ) - 1) with hρdef
   set Q := (B * A) ^ 2 with hQ
@@ -1041,10 +1015,6 @@ private theorem mainTermTwo_ge_sum_profileLineSum {W n : ℕ} (hW2 : 2 ∣ W)
     intro v _
     by_cases hvs : IsSieveTuple W v
     · rw [ite_eq_left hvs, ite_eq_left hvs]
-      have hweq : ∏ j, sqfreeWeight W (v j) = ∏ j, (1 : ℝ) / Nat.totient (v j) := by
-        refine Finset.prod_congr rfl fun i _ => ?_
-        unfold sqfreeWeight
-        rw [ite_eq_left ⟨hvs.squarefree i, hvs.coprime_W i⟩]
       have hw0 : 0 ≤ ∏ j, (1 : ℝ) / Nat.totient (v j) :=
         Finset.prod_nonneg fun j _ => by positivity
       have hy : yCoeff W (profileLineSum W m F R) R v = profileLineSum W m F R (t v) := by
@@ -1056,15 +1026,10 @@ private theorem mainTermTwo_ge_sum_profileLineSum {W n : ℕ} (hW2 : 2 ∣ W)
       set f := profileLineSum W m F R (t v) with hf
       set ls := lineSum m M (yCoeff W F R) v with hls
       have hsq : f ^ 2 - 2 * Q * ρ v ≤ ls ^ 2 := by
-        have h3 : |2 * f * (f - ls)| ≤ 2 * Q * ρ v := by
-          rw [abs_mul, abs_mul, abs_two]
-          calc 2 * |f| * |f - ls| ≤ 2 * (B * A) * (B * A * ρ v) := by
-                refine mul_le_mul (mul_le_mul_of_nonneg_left h2 (by norm_num)) h1 (abs_nonneg _) ?_
-                exact mul_nonneg (by norm_num) (le_trans (abs_nonneg _) h2)
-            _ = 2 * Q * ρ v := by rw [hQ]; ring
-        have h4 := (abs_le.mp h3).2
-        nlinarith [sq_nonneg (f - ls)]
-      rw [hy, hweq]
+        have h3 := sq_sub_two_mul_le_sq h2 h1
+        rw [hQ]
+        linarith
+      rw [hy, prod_sqfreeWeight_eq hvs]
       have h5 : f ^ 2 / ∏ j, (Nat.totient (v j) : ℝ) =
           (∏ j, (1 : ℝ) / Nat.totient (v j)) * f ^ 2 := by
         rw [Finset.prod_div_distrib, Finset.prod_const_one]; ring
@@ -1150,12 +1115,7 @@ private theorem sum_dualWeight_le {W : ℕ} (hW2 : 2 ∣ W) {M : ℕ} (hM : 1 �
         (1 + ∑ u ∈ Finset.Icc 2 M, dualWeight W (fun p => (p : ℝ) - 1) u ^ 2) := by
   classical
   set wg : ℕ → ℝ := dualWeight W (fun p => (p : ℝ) - 1) with hwg
-  have hwg0 : ∀ u, 0 ≤ wg u := by
-    refine dualWeight_nonneg fun p hp hpW => ?_
-    have hp2 : p ≠ 2 := by rintro rfl; exact hpW hW2
-    have h3 : 3 ≤ p := by have := hp.two_le; omega
-    have : (3 : ℝ) ≤ p := by exact_mod_cast h3
-    linarith
+  have hwg0 : ∀ u, 0 ≤ wg u := dualWeight_nonneg (one_lt_natCast_sub_one hW2)
   have hA0 : 0 ≤ sqfreeTotientSum W M := Finset.sum_nonneg fun u _ => sqfreeWeight_nonneg W u
   have hle : ∀ u, sqfreeWeight W u ≤ wg u := by
     intro u
@@ -1190,42 +1150,26 @@ private theorem sum_dualWeight_le {W : ℕ} (hW2 : 2 ∣ W) {M : ℕ} (hM : 1 �
         have h5 : (p : ℝ) - 1 - 1 ≠ 0 := by linarith
         field_simp
         ring
-      have h2 : ∏ p ∈ u.primeFactors, (1 + 1 / ((p : ℝ) - 1 - 1)) =
-          ∑ S ∈ u.primeFactors.powerset, wg (∏ p ∈ S, p) := by
-        rw [Finset.prod_one_add]
-        refine Finset.sum_congr rfl fun S hS => ?_
-        rw [Finset.mem_powerset] at hS
-        have hSp : ∀ p ∈ S, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors (hS hp)
-        have hdvd : ∏ p ∈ S, p ∣ u := Finset.prod_primes_dvd u (fun p hp => (hSp p hp).prime)
-          fun p hp => Nat.dvd_of_mem_primeFactors (hS hp)
-        simp only [hwg]
-        unfold dualWeight
-        rw [ite_eq_left ⟨hus.1.squarefree_of_dvd hdvd, Nat.Coprime.coprime_dvd_left hdvd hus.2⟩,
-          prodPrimeFactors_apply (Finset.prod_ne_zero_iff.mpr fun p hp => (hSp p hp).ne_zero),
-          Nat.primeFactors_prod hSp, Finset.prod_div_distrib, Finset.prod_const_one]
-      have hinj : Set.InjOn (fun S : Finset ℕ => ∏ p ∈ S, p)
-          (u.primeFactors.powerset : Set (Finset ℕ)) := by
-        intro S hS S' hS' h
-        rw [Finset.mem_coe, Finset.mem_powerset] at hS hS'
-        have h3 : ∀ S : Finset ℕ, S ⊆ u.primeFactors → (∏ p ∈ S, p).primeFactors = S :=
-          fun S hS => Nat.primeFactors_prod fun p hp => Nat.prime_of_mem_primeFactors (hS hp)
-        rw [← h3 S hS, ← h3 S' hS']
-        exact congrArg Nat.primeFactors h
-      rw [h1, h2, ← Finset.sum_image (f := wg) hinj, Finset.mul_sum, ← Finset.sum_filter]
-      calc ∑ d ∈ u.primeFactors.powerset.image (fun S => ∏ p ∈ S, p), sqfreeWeight W u * wg d
-          ≤ ∑ d ∈ (Finset.Icc 1 M).filter (fun d => d ∣ u), sqfreeWeight W u * wg d := by
-            refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun d _ _ =>
-              mul_nonneg (sqfreeWeight_nonneg W u) (hwg0 d)
-            intro d hd
-            obtain ⟨S, hS, rfl⟩ := Finset.mem_image.mp hd
-            rw [Finset.mem_powerset] at hS
-            have hSp : ∀ p ∈ S, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors (hS hp)
-            have hdvd : ∏ p ∈ S, p ∣ u := Finset.prod_primes_dvd u (fun p hp => (hSp p hp).prime)
-              fun p hp => Nat.dvd_of_mem_primeFactors (hS hp)
-            rw [Finset.mem_filter, Finset.mem_Icc]
-            exact ⟨⟨Finset.prod_pos fun p hp => (hSp p hp).pos,
-              (Nat.le_of_dvd hu.1 hdvd).trans hu.2⟩, hdvd⟩
-        _ = _ := Finset.sum_congr rfl fun d _ => mul_comm _ _
+      have h2 : ∏ p ∈ u.primeFactors, (1 + 1 / ((p : ℝ) - 1 - 1)) = ∑ d ∈ u.divisors, wg d := by
+        have h := (ArithmeticFunction.IsMultiplicative.prodPrimeFactors
+          fun p : ℕ => 1 / ((p : ℝ) - 1 - 1)).prodPrimeFactors_one_add_of_squarefree hus.1
+        refine (Finset.prod_congr rfl fun p hp => ?_).trans (h.trans
+          (Finset.sum_congr rfl fun d hd => ?_))
+        · have hpp := Nat.prime_of_mem_primeFactors hp
+          rw [prodPrimeFactors_apply hpp.ne_zero, hpp.primeFactors, Finset.prod_singleton]
+        · have hdvd := Nat.dvd_of_mem_divisors hd
+          have hds := hus.1.squarefree_of_dvd hdvd
+          simp only [hwg]
+          unfold dualWeight
+          rw [ite_eq_left ⟨hds, Nat.Coprime.coprime_dvd_left hdvd hus.2⟩,
+            prodPrimeFactors_apply hds.ne_zero, prodPrimeFactors_apply hds.ne_zero,
+            Finset.prod_div_distrib, Finset.prod_const_one]
+      have h3 : (Finset.Icc 1 M).filter (fun d => d ∣ u) = u.divisors := by
+        ext d
+        rw [Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors]
+        exact ⟨fun h => ⟨h.2, hus.1.ne_zero⟩, fun h => ⟨⟨Nat.pos_of_dvd_of_pos h.1 hu.1,
+          (Nat.le_of_dvd hu.1 h.1).trans hu.2⟩, h.1⟩⟩
+      rw [h1, h2, ← Finset.sum_filter, h3, ← Finset.sum_mul, mul_comm]
     · have : wg u = 0 := ite_eq_right hus
       rw [this]
       refine Finset.sum_nonneg fun d _ => ?_
@@ -1252,10 +1196,7 @@ private theorem sum_dualWeight_le {W : ℕ} (hW2 : 2 ∣ W) {M : ℕ} (hM : 1 �
     _ = sqfreeTotientSum W M * (1 + ∑ u ∈ Finset.Icc 2 M, wg u ^ 2) := by
         rw [← Finset.mul_sum]
         congr 1
-        rw [show Finset.Icc 1 M = Finset.Ico 1 (M + 1) from rfl,
-          Finset.sum_eq_sum_Ico_succ_bot (by omega)]
-        have : wg 1 = 1 := dualWeight_one W _
-        rw [this, one_pow]
+        rw [← Finset.add_sum_Ioc_eq_sum_Icc hM, show wg 1 = 1 from dualWeight_one W _, one_pow]
         rfl
 
 /-- **`J_k^{(m)}` through the marginal profile.** -/
@@ -1294,10 +1235,7 @@ private theorem eventually_sum_profileLineSum_sq_ge {W : ℕ} (hW : 0 < W) {n : 
   set F' : (Fin n → ℝ) → ℝ := fun y => ∫ t in (0 : ℝ)..1, F (Fin.insertNth m t y) with hF'
   obtain ⟨C, hC⟩ := exists_abs_sqfreeTotientSum_sub_le hW
   set c : ℝ := (Nat.totient W : ℝ) / W with hc
-  have hc0 : 0 < c := by
-    have h1 : 0 < (Nat.totient W : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hW
-    have h2 : (0 : ℝ) < W := by exact_mod_cast hW
-    positivity
+  have hc0 : 0 < c := div_pos (Nat.cast_pos.mpr (Nat.totient_pos.mpr hW)) (Nat.cast_pos.mpr hW)
   obtain ⟨K, hK0, hK⟩ := exists_abs_sum_profile_insertNth_sub_le (sqfreeWeight W) hc0
     (fun M hM => hC M hM) hF m
   have hlim := tendsto_sum_prod_mul_profile (sqfreeWeight W) (sqfreeWeight_nonneg W) hc0
@@ -1327,16 +1265,12 @@ private theorem eventually_sum_profileLineSum_sq_ge {W : ℕ} (hW : 0 < W) {n : 
     have h4 := hK R hR (t v)
     change |profileLineSum W m F R (t v) - cl * F' (t v)| ≤ K at h4
     set f := profileLineSum W m F R (t v) with hf
-    have h5 : |2 * (cl * F' (t v)) * (f - cl * F' (t v))| ≤ 2 * cl * B * K := by
-      rw [abs_mul, abs_mul, abs_mul, abs_two, abs_of_pos hcl]
-      calc 2 * (cl * |F' (t v)|) * |f - cl * F' (t v)| ≤ 2 * (cl * B) * K := by
-            refine mul_le_mul (mul_le_mul_of_nonneg_left
-              (mul_le_mul_of_nonneg_left (hB _) hcl.le) (by norm_num)) h4 (abs_nonneg _)
-              (by positivity)
-        _ = 2 * cl * B * K := by ring
-    have h6 := (abs_le.mp h5).1
     have h7 : cl ^ 2 * F' (t v) ^ 2 - 2 * cl * B * K ≤ f ^ 2 := by
-      nlinarith [sq_nonneg (f - cl * F' (t v))]
+      have h5 : |cl * F' (t v)| ≤ cl * B := by
+        rw [abs_mul, abs_of_pos hcl]
+        exact mul_le_mul_of_nonneg_left (hB _) hcl.le
+      have h6 := sq_sub_two_mul_le_sq h5 ((abs_sub_comm _ _).trans_le h4)
+      linarith
     have h8 := mul_le_mul_of_nonneg_left h7 hw0
     linarith
   have hsum := Finset.sum_le_sum hpt
@@ -1396,10 +1330,8 @@ theorem exists_mainTermTwo_ge {k : ℕ} (F : (Fin k → ℝ) → ℝ) (hF : IsLi
   have hW2 : 2 ∣ W := (Nat.prime_two.dvd_primorial_iff).mpr (by omega)
   have hlow := eventually_sum_profileLineSum_sq_ge hW m hF (show 0 < ε / 2 by positivity)
   have hApow := eventually_sqfreeTotientSum_pow_le hW (n + 2)
-  have hc0 : 0 < (Nat.totient W : ℝ) / W := by
-    have h1 : 0 < (Nat.totient W : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hW
-    have h2 : (0 : ℝ) < W := by exact_mod_cast hW
-    positivity
+  have hc0 : 0 < (Nat.totient W : ℝ) / W :=
+    div_pos (Nat.cast_pos.mpr (Nat.totient_pos.mpr hW)) (Nat.cast_pos.mpr hW)
   filter_upwards [hlow, hApow, eventually_ge_atTop (2 : ℝ),
     (Real.tendsto_log_atTop.const_mul_atTop hc0).eventually (eventually_gt_atTop 0)]
     with R h1 h2 hR hcl
@@ -1421,12 +1353,8 @@ theorem exists_mainTermTwo_ge {k : ℕ} (F : (Fin k → ℝ) → ℝ) (hF : IsLi
   have hT0 : 0 ≤ T := Finset.sum_nonneg fun s _ => sq_nonneg _
   have hTg0 : 0 ≤ Tg := Finset.sum_nonneg fun s _ => sq_nonneg _
   have hA0 : 0 ≤ A := Finset.sum_nonneg fun u _ => sqfreeWeight_nonneg W u
-  have hAg0 : 0 ≤ Ag := by
-    refine Finset.sum_nonneg fun u _ => dualWeight_nonneg (fun p hp hpW => ?_) u
-    have hp2 : p ≠ 2 := by rintro rfl; exact hpW hW2
-    have h3 : 3 ≤ p := by have := hp.two_le; omega
-    have : (3 : ℝ) ≤ p := by exact_mod_cast h3
-    linarith
+  have hAg0 : 0 ≤ Ag :=
+    Finset.sum_nonneg fun u _ => dualWeight_nonneg (one_lt_natCast_sub_one hW2) u
   have hcln : 0 < cl ^ (n + 2) := pow_pos hcl _
   -- first error
   have hpow1 : ∀ j : ℕ, ∀ s : ℝ, 0 ≤ s → s ≤ x → 0 ≤ (1 + s) ^ j - 1 ∧
