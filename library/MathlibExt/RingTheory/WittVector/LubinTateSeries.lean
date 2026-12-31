@@ -37,6 +37,7 @@ public import Mathlib.RingTheory.WittVector.DiscreteValuationRing
 public import Mathlib.RingTheory.WittVector.Identities
 
 import Mathlib.RingTheory.MvPowerSeries.Expand
+import Mathlib.RingTheory.WittVector.Complete
 
 @[expose] public section
 
@@ -152,36 +153,16 @@ variable {p : ℕ} [Fact p.Prime] {k : Type*} [Field k] [Fintype k] [CharP k p]
 
 private theorem two_le_card : 2 ≤ Fintype.card k := Fintype.one_lt_card
 
-private theorem card_ne_zero : Fintype.card k ≠ 0 := by
-  have := two_le_card (k := k); omega
-
+omit [Fintype k] in
 private theorem constantCoeff_natCast_p : WittVector.constantCoeff (p : WittVector p k) = 0 := by
   rw [WittVector.constantCoeff_apply, WittVector.coeff_p_zero]
 
 omit [Fintype k] in
-private theorem p_ne_zero' : (p : WittVector p k) ≠ 0 := WittVector.p_nonzero p k
-
 private theorem isUnit_one_sub_pow (r : ℕ) : IsUnit (1 - (p : WittVector p k) ^ (r + 1)) := by
   apply WittVector.isUnit_of_coeff_zero_ne_zero
   rw [← WittVector.constantCoeff_apply, map_sub, map_one, map_pow, constantCoeff_natCast_p,
     zero_pow (Nat.succ_ne_zero r), sub_zero]
   exact one_ne_zero
-
-private theorem one_sub_pow_ne_zero (r : ℕ) : (1 - (p : WittVector p k) ^ (r + 1)) ≠ 0 :=
-  (isUnit_one_sub_pow r).ne_zero
-
-private theorem exists_eq_p_mul_of_coeff_zero (x : WittVector p k) (hx : x.coeff 0 = 0) :
-    ∃ y : WittVector p k, x = (p : WittVector p k) * y := by
-  have h1 : x = WittVector.verschiebung (x.shift 1) := by
-    have := WittVector.eq_iterate_verschiebung (x := x) (n := 1) (by
-      intro i hi
-      have hi0 : i = 0 := by omega
-      subst hi0
-      exact hx)
-    simpa using this
-  obtain ⟨y, hy⟩ := (WittVector.frobenius_bijective p k).2 (x.shift 1)
-  refine ⟨y, ?_⟩
-  rw [h1, ← hy, WittVector.verschiebung_frobenius, mul_comm]
 
 variable (p k)
 
@@ -197,27 +178,19 @@ private def defect {τ : Type*} (θ : MvPowerSeries τ (WittVector p k)) : MvPow
 
 variable {p k}
 
-section Family
+section Leading
 
 variable {τ : Type*}
+omit [CharP k p]
 
 private theorem constantCoeff_fvec (s : τ) : constantCoeff (fvec p k τ s) = 0 := by
   simp only [fvec, map_add, map_mul, constantCoeff_C, constantCoeff_X, mul_zero, map_pow,
-    zero_pow (card_ne_zero (k := k)), add_zero]
+    zero_pow Fintype.card_ne_zero, add_zero]
 
 private theorem hasSubst_fvec [Finite τ] : HasSubst (fvec p k τ) :=
   hasSubst_of_constantCoeff_zero constantCoeff_fvec
 
-private theorem constantCoeff_C_mul_X (s : τ) :
-    constantCoeff (C (p : WittVector p k) * (X s : MvPowerSeries τ (WittVector p k))) = 0 := by
-  rw [map_mul, constantCoeff_X, mul_zero]
-
-end Family
-
-section Leading
-
-variable {τ : Type*} [Fintype τ] [DecidableEq τ]
-
+omit [Fintype k] in
 private theorem finsuppProd_C_mul_X_pow (m : τ →₀ ℕ) :
     (m.prod fun s e => (C (p : WittVector p k) * (X s : MvPowerSeries τ (WittVector p k))) ^ e)
       = C ((p : WittVector p k) ^ m.degree) * monomial m 1 := by
@@ -229,27 +202,29 @@ private theorem finsuppProd_C_mul_X_pow (m : τ →₀ ℕ) :
   congr 2
   rw [Finsupp.degree_apply, Finsupp.prod, Finset.prod_pow_eq_pow_sum]
 
-private theorem coeff_finsuppProd_fvec_pow {d m : τ →₀ ℕ} (hdm : d.degree = m.degree) :
+private theorem coeff_finsuppProd_fvec_pow [DecidableEq τ] {d m : τ →₀ ℕ}
+    (hdm : d.degree = m.degree) :
     coeff d (m.prod fun s e => (fvec p k τ s) ^ e)
       = if d = m then (p : WittVector p k) ^ m.degree else 0 := by
   have hcc : ∀ s, ∀ e : τ →₀ ℕ, e.degree < 2 →
       coeff e (fvec p k τ s) = coeff e (C (p : WittVector p k) * X s) := by
     intro s e he
-    rw [fvec, map_add, add_eq_left, coeff_X_pow, ite_eq_right]
-    intro h
-    subst h
-    rw [Finsupp.degree_single] at he
-    have := two_le_card (k := k)
-    omega
+    rw [fvec, map_add, add_eq_left]
+    exact MvFormalGroup.coeff_pow_eq_zero_of_degree_lt (constantCoeff_X s)
+      (he.trans_le two_le_card)
   have key := MvFormalGroup.coeff_finsuppProd_pow_sub_congr (N := 2) (by norm_num)
     (c := fvec p k τ) (c' := fun s => C (p : WittVector p k) * X s)
-    constantCoeff_fvec constantCoeff_C_mul_X hcc (m := m) (d := d) (by omega)
+    constantCoeff_fvec (fun s => by rw [map_mul, constantCoeff_X, mul_zero]) hcc
+    (m := m) (d := d) (by omega)
   rw [key, finsuppProd_C_mul_X_pow, coeff_C_mul, coeff_monomial]
   split_ifs <;> simp
+
+variable [hτ : Finite τ]
 
 private theorem coeff_subst_fvec {θ : MvPowerSeries τ (WittVector p k)} {n : ℕ}
     (hθ : ∀ e : τ →₀ ℕ, e.degree < n → coeff e θ = 0) {d : τ →₀ ℕ} (hd : d.degree ≤ n) :
     coeff d (subst (fvec p k τ) θ) = (p : WittVector p k) ^ d.degree * coeff d θ := by
+  classical
   rw [coeff_subst hasSubst_fvec, finsum_eq_single _ d]
   · rw [coeff_finsuppProd_fvec_pow rfl, ite_eq_left rfl, smul_eq_mul, mul_comm]
   · intro m hm
@@ -258,6 +233,28 @@ private theorem coeff_subst_fvec {θ : MvPowerSeries τ (WittVector p k)} {n : �
     · rw [coeff_finsuppProd_fvec_pow heq.symm, ite_eq_right (Ne.symm hm), smul_zero]
     · rw [MvFormalGroup.coeff_finsuppProd_pow_eq_zero_of_degree_lt constantCoeff_fvec hgt,
         smul_zero]
+
+/-- Let `p` be prime and `k` a finite field. If two series over the `p`-typical Witt vectors
+of `k` in finitely many variables have zero constant terms and agree below degree `n + 2`,
+then at each index of degree at most `n + 2` the difference of their defect coefficients is
+`p * (1 - p ^ (n + 1))` times the difference of their coefficients. -/
+private theorem coeff_defect_sub {φ ψ : MvPowerSeries τ (WittVector p k)} {n : ℕ}
+    (hφ : constantCoeff φ = 0) (hψ : constantCoeff ψ = 0)
+    (h : ∀ e : τ →₀ ℕ, e.degree < n + 2 → coeff e φ = coeff e ψ)
+    {d : τ →₀ ℕ} (hd : d.degree ≤ n + 2) :
+    coeff d (defect p k φ) - coeff d (defect p k ψ) =
+      (p : WittVector p k) * (1 - (p : WittVector p k) ^ (n + 1)) * (coeff d φ - coeff d ψ) := by
+  have hδ : ∀ e : τ →₀ ℕ, e.degree < n + 2 → coeff e (φ - ψ) = 0 :=
+    fun e he => by rw [map_sub, h e he, sub_self]
+  have hpow := MvFormalGroup.coeff_pow_sub_congr (N := n + 2) (l := Fintype.card k)
+    (d := d) (by omega) hφ hψ h (by have := two_le_card (k := k); omega)
+  simp only [defect, map_sub, map_add, coeff_C_mul, hpow]
+  rw [sub_sub_sub_comm, add_sub_add_right_eq_sub, ← map_sub, ← subst_sub hasSubst_fvec,
+    coeff_subst_fvec hδ hd, map_sub]
+  rcases hd.lt_or_eq with hlt | heq
+  · simp [h d hlt]
+  · rw [heq]
+    ring
 
 end Leading
 
@@ -286,14 +283,14 @@ private theorem map_defect_eq_zero [Finite τ] (θ : MvPowerSeries τ (WittVecto
 
 private theorem exists_coeff_defect_eq_mul [Finite τ] (θ : MvPowerSeries τ (WittVector p k))
     (e : τ →₀ ℕ) : ∃ y : WittVector p k, coeff e (defect p k θ) = (p : WittVector p k) * y := by
-  apply exists_eq_p_mul_of_coeff_zero
+  rw [← dvd_def, ← Ideal.mem_span_singleton, WittVector.mem_span_p_iff_coeff_zero_eq_zero]
   rw [← WittVector.constantCoeff_apply, ← MvPowerSeries.coeff_map, map_defect_eq_zero, map_zero]
 
 end Divisible
 
 section Unique
 
-variable {τ : Type*} [Fintype τ] [DecidableEq τ]
+variable {τ : Type*}
 
 private theorem eq_zero_or_single_of_degree_le_one {d : τ →₀ ℕ} (hd : d.degree ≤ 1) :
     d = 0 ∨ ∃ s, d = Finsupp.single s 1 := by
@@ -307,7 +304,7 @@ private theorem eq_zero_or_single_of_degree_le_one {d : τ →₀ ℕ} (hd : d.d
     obtain ⟨s, hs⟩ := hmem
     exact ⟨s, hs.symm⟩
 
-private theorem eq_of_comm {φ ψ : MvPowerSeries τ (WittVector p k)}
+private theorem eq_of_comm [hτ : Finite τ] {φ ψ : MvPowerSeries τ (WittVector p k)}
     (hφ0 : constantCoeff φ = 0) (hψ0 : constantCoeff ψ = 0)
     (h1 : ∀ s, coeff (Finsupp.single s 1) φ = coeff (Finsupp.single s 1) ψ)
     (hφ : Comm p k φ) (hψ : Comm p k ψ) : φ = ψ := by
@@ -322,34 +319,12 @@ private theorem eq_of_comm {φ ψ : MvPowerSeries τ (WittVector p k)}
     · exact h1 s
   | succ n IH =>
     intro d hd
-    by_cases hlt : d.degree ≤ n + 1
-    · exact IH d hlt
-    have hdeg : d.degree = n + 2 := by omega
-    have hf : HasSubst (fvec p k τ) := hasSubst_fvec
-    have hδ : ∀ e : τ →₀ ℕ, e.degree < n + 2 → coeff e (φ - ψ) = 0 := by
-      intro e he
-      rw [map_sub, IH e (by omega), sub_self]
-    have hpow : coeff d (φ ^ Fintype.card k) = coeff d (ψ ^ Fintype.card k) :=
-      MvFormalGroup.coeff_pow_sub_congr (N := n + 2) (by omega) hφ0 hψ0
-        (fun e he => IH e (by omega)) (by have := two_le_card (k := k); omega)
-    have hsub : coeff d (subst (fvec p k τ) φ) - coeff d (subst (fvec p k τ) ψ)
-        = (p : WittVector p k) ^ (n + 2) * coeff d (φ - ψ) := by
-      rw [← map_sub, ← subst_sub hf, coeff_subst_fvec hδ (le_of_eq hdeg), hdeg]
-    have eφ := congrArg (coeff d) hφ
-    have eψ := congrArg (coeff d) hψ
-    simp only [map_add, coeff_C_mul] at eφ eψ
-    have hc : (p : WittVector p k) * (1 - (p : WittVector p k) ^ (n + 1)) * coeff d (φ - ψ) = 0 :=
-  by
-      have : (p : WittVector p k) * coeff d (φ - ψ)
-          = (p : WittVector p k) ^ (n + 2) * coeff d (φ - ψ) := by
-        rw [← hsub, ← eφ, ← eψ, hpow, map_sub]
-        ring
-      linear_combination this
-    rcases mul_eq_zero.mp hc with h | h
-    · rcases mul_eq_zero.mp h with h' | h'
-      · exact absurd h' p_ne_zero'
-      · exact absurd h' (one_sub_pow_ne_zero n)
-    · rwa [map_sub, sub_eq_zero] at h
+    have h := coeff_defect_sub (n := n) hφ0 hψ0 (fun e he => IH e (by omega)) hd
+    have hφ' : defect p k φ = 0 := sub_eq_zero.mpr hφ
+    have hψ' : defect p k ψ = 0 := sub_eq_zero.mpr hψ
+    rw [hφ', hψ', sub_self, eq_comm, mul_eq_zero_iff_left
+      (mul_ne_zero (WittVector.p_ne_zero p k) (isUnit_one_sub_pow n).ne_zero), sub_eq_zero] at h
+    exact h
 
 end Unique
 
@@ -374,11 +349,13 @@ private def corr (θ : MvPowerSeries τ (WittVector p k)) (n : ℕ) : MvPowerSer
     -(((isUnit_one_sub_pow (p := p) (k := k) n).unit⁻¹ : (WittVector p k)ˣ) : WittVector p k)
       * pdiv (coeff d (defect p k θ)) else 0
 
+omit [Fintype τ] [DecidableEq τ] in
 private theorem coeff_corr (θ : MvPowerSeries τ (WittVector p k)) (n : ℕ) (d : τ →₀ ℕ) :
     coeff d (corr θ n) = if d.degree = n + 2 then
       -(((isUnit_one_sub_pow (p := p) (k := k) n).unit⁻¹ : (WittVector p k)ˣ) : WittVector p k)
         * pdiv (coeff d (defect p k θ)) else 0 := rfl
 
+omit [Fintype τ] [DecidableEq τ] in
 private theorem coeff_corr_of_ne {θ : MvPowerSeries τ (WittVector p k)} {n : ℕ} {d : τ →₀ ℕ}
     (hd : d.degree ≠ n + 2) : coeff d (corr θ n) = 0 := by
   rw [coeff_corr, ite_eq_right hd]
@@ -418,20 +395,12 @@ private theorem coeff_single_approx_zero (c : τ → WittVector p k) (t : τ) :
   · intro h
     exact absurd (Finset.mem_univ t) h
 
+omit [DecidableEq τ] in
 private theorem coeff_approx_of_le (c : τ → WittVector p k) {n m : ℕ} (hnm : n ≤ m) {d : τ →₀ ℕ}
     (hd : d.degree ≤ n + 1) : coeff d (approx c m) = coeff d (approx c n) := by
-  induction m with
-  | zero =>
-    have hn0 : n = 0 := by omega
-    subst hn0
-    rfl
-  | succ m IH =>
-    rcases Nat.lt_or_ge n (m + 1) with hlt | hge
-    · rw [approx_succ, map_add, coeff_corr_of_ne (by omega), add_zero]
-      exact IH (by omega)
-    · have hn : n = m + 1 := by omega
-      subst hn
-      rfl
+  induction m, hnm using Nat.le_induction with
+  | base => rfl
+  | succ m hnm IH => rw [approx_succ, map_add, coeff_corr_of_ne (by omega), add_zero, IH]
 
 private theorem constantCoeff_approx (c : τ → WittVector p k) (n : ℕ) : constantCoeff (approx c n)
   = 0 := by
@@ -446,7 +415,6 @@ private theorem coeff_single_approx (c : τ → WittVector p k) (n : ℕ) (t : �
 
 private theorem coeff_defect_approx (c : τ → WittVector p k) (n : ℕ) {e : τ →₀ ℕ}
     (he : e.degree ≤ n + 1) : coeff e (defect p k (approx c n)) = 0 := by
-  have hf : HasSubst (fvec p k τ) := hasSubst_fvec
   induction n generalizing e with
   | zero =>
 
@@ -459,40 +427,15 @@ private theorem coeff_defect_approx (c : τ → WittVector p k) (n : ℕ) {e : �
     · rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_approx, mul_zero, mul_zero, sub_self]
     · rw [Finsupp.degree_single, pow_one, sub_self]
   | succ n IH =>
-
-    set θ := approx c n with hθ
-    have hθ0 : constantCoeff θ = 0 := constantCoeff_approx c n
-    have hκ : ∀ e' : τ →₀ ℕ, e'.degree < n + 2 → coeff e' (corr θ n) = 0 :=
-      fun e' he' => coeff_corr_of_ne (by omega)
-    have hκ0 : constantCoeff (corr θ n) = 0 := by
-      rw [← coeff_zero_eq_constantCoeff_apply]
-      exact hκ 0 (by rw [map_zero]; omega)
-    have hθ'0 : constantCoeff (θ + corr θ n) = 0 := by rw [map_add, hθ0, hκ0, add_zero]
-
-    have hpow : coeff e ((θ + corr θ n) ^ Fintype.card k) = coeff e (θ ^ Fintype.card k) :=
-      MvFormalGroup.coeff_pow_sub_congr (N := n + 2) (by omega) hθ'0 hθ0
-        (fun e' he' => by rw [map_add, hκ e' he', add_zero])
-        (by have := two_le_card (k := k); omega)
-    have hexp : coeff e (defect p k (θ + corr θ n))
-        = coeff e (defect p k θ) + ((p : WittVector p k) * coeff e (corr θ n)
-            - coeff e (subst (fvec p k τ) (corr θ n))) := by
-      simp only [defect, map_sub, map_add, coeff_C_mul, mul_add, subst_add hf, hpow]
-      ring
-    rw [approx_succ, hexp]
-    rcases Nat.lt_or_ge e.degree (n + 2) with hlt | hge
-    · rw [IH (by omega), coeff_subst_fvec hκ (le_of_lt hlt), hκ e hlt, mul_zero, mul_zero,
-        sub_self, add_zero]
-    · have hedeg : e.degree = n + 2 := by omega
-      rw [coeff_subst_fvec hκ (le_of_eq hedeg), hedeg, coeff_corr, ite_eq_left hedeg]
-      set u : (WittVector p k)ˣ := (isUnit_one_sub_pow (p := p) (k := k) n).unit with hu
-      have hu' : (u : WittVector p k) = 1 - (p : WittVector p k) ^ (n + 1) := rfl
-      have hdiv := pdiv_spec (exists_coeff_defect_eq_mul θ e)
-      set y := pdiv (coeff e (defect p k θ)) with hy
-      rw [hdiv]
-      have hinv : (u : WittVector p k) * ((u⁻¹ : (WittVector p k)ˣ) : WittVector p k) = 1 :=
-        Units.mul_inv u
-      linear_combination (-((p : WittVector p k) * y)) * hinv
-        + ((p : WittVector p k) * y * ((u⁻¹ : (WittVector p k)ˣ) : WittVector p k)) * hu'
+    have h := coeff_defect_sub (n := n) (constantCoeff_approx c (n + 1))
+      (constantCoeff_approx c n) (fun _ hd => coeff_approx_of_le c (Nat.le_succ n) (by omega)) he
+    rw [sub_eq_iff_eq_add'.mp h, approx_succ, map_add, add_sub_cancel_left, coeff_corr]
+    split_ifs with heq
+    · set u := (isUnit_one_sub_pow (p := p) (k := k) n).unit
+      have hu : (u : WittVector p k) = 1 - (p : WittVector p k) ^ (n + 1) := rfl
+      rw [← hu, mul_assoc, neg_mul, mul_neg, Units.mul_inv_cancel_left, mul_neg, add_neg_eq_zero]
+      exact pdiv_spec (exists_coeff_defect_eq_mul (approx c n) e)
+    · rw [IH (by omega), mul_zero, add_zero]
 
 private def ltSeries (c : τ → WittVector p k) : MvPowerSeries τ (WittVector p k) :=
   fun d => coeff d (approx c d.degree)
@@ -501,17 +444,14 @@ omit [DecidableEq τ] in
 private theorem coeff_ltSeries (c : τ → WittVector p k) (d : τ →₀ ℕ) :
     coeff d (ltSeries c) = coeff d (approx c d.degree) := rfl
 
+omit [DecidableEq τ] in
 private theorem coeff_ltSeries_of_le (c : τ → WittVector p k) {n : ℕ} {d : τ →₀ ℕ} (hd : d.degree
   ≤ n + 1) :
     coeff d (ltSeries c) = coeff d (approx c n) := by
   rw [coeff_ltSeries]
-  rcases Nat.lt_or_ge d.degree (n + 1) with h | h
-  · rcases Nat.eq_zero_or_pos d.degree with h0 | hpos
-    · rw [h0]
-      exact (coeff_approx_of_le c (Nat.zero_le n) (by omega)).symm
-    · rw [coeff_approx_of_le c (show d.degree - 1 ≤ d.degree by omega) (by omega)]
-      exact (coeff_approx_of_le c (show d.degree - 1 ≤ n by omega) (by omega)).symm
-  · exact coeff_approx_of_le c (by omega) (by omega)
+  rcases le_total d.degree n with h | h
+  · exact (coeff_approx_of_le c h (Nat.le_succ _)).symm
+  · exact coeff_approx_of_le c h hd
 
 private theorem constantCoeff_ltSeries (c : τ → WittVector p k) :
     constantCoeff (ltSeries c) = 0 := by
@@ -523,31 +463,15 @@ private theorem coeff_single_ltSeries (c : τ → WittVector p k) (t : τ) :
     coeff (Finsupp.single t 1) (ltSeries c) = c t := by
   rw [coeff_ltSeries_of_le c (n := 0) (by rw [Finsupp.degree_single]), coeff_single_approx]
 
-omit [DecidableEq τ] in
-private theorem coeff_defect_congr {θ θ' : MvPowerSeries τ (WittVector p k)} {n : ℕ}
-    (h : ∀ e : τ →₀ ℕ, e.degree ≤ n → coeff e θ = coeff e θ') {d : τ →₀ ℕ} (hd : d.degree ≤ n) :
-    coeff d (defect p k θ) = coeff d (defect p k θ') := by
-  have hf : HasSubst (fvec p k τ) := hasSubst_fvec
-  have hpow : coeff d (θ ^ Fintype.card k) = coeff d (θ' ^ Fintype.card k) :=
-    MvFormalGroup.coeff_pow_congr h hd
-  have hsub : coeff d (subst (fvec p k τ) θ) = coeff d (subst (fvec p k τ) θ') := by
-    rw [← sub_eq_zero, ← map_sub, ← subst_sub hf, coeff_subst hf,
-      finsum_eq_zero_of_forall_eq_zero]
-    intro m
-    rcases Nat.lt_or_ge d.degree m.degree with hlt | hge
-    · rw [MvFormalGroup.coeff_finsuppProd_pow_eq_zero_of_degree_lt constantCoeff_fvec hlt,
-        smul_zero]
-    · rw [map_sub, h m (by omega), sub_self, zero_smul]
-  rw [defect, defect, map_sub, map_sub, map_add, map_add, coeff_C_mul, coeff_C_mul, h d hd, hpow,
-    hsub]
-
 private theorem comm_ltSeries (c : τ → WittVector p k) : Comm p k (ltSeries c) := by
   unfold Comm
   rw [← sub_eq_zero]
   change defect p k (ltSeries c) = 0
   refine MvPowerSeries.ext fun d => ?_
-  rw [map_zero, coeff_defect_congr (θ' := approx c d.degree) (n := d.degree)
-    (fun e he => coeff_ltSeries_of_le c (by omega)) le_rfl]
+  have h := coeff_defect_sub (n := d.degree) (constantCoeff_ltSeries c)
+    (constantCoeff_approx c d.degree) (fun _ he => coeff_ltSeries_of_le c (by omega))
+    (d := d) (by omega)
+  rw [map_zero, sub_eq_iff_eq_add'.mp h, coeff_ltSeries, sub_self, mul_zero, add_zero]
   exact coeff_defect_approx c d.degree (Nat.le_succ _)
 
 end Exists
