@@ -12,6 +12,7 @@ Location, counting and multiplicity of the zeros of polynomials: real-rootedness
 - [Descartes' rule of signs](descartes-rule-of-signs/README.md)
 - [Interlacing families of polynomials](interlacing-families-of-polynomials/README.md)
 - [Stable polynomials](stable-polynomials/README.md)
+- [Modulus comparison after reflecting roots across the real axis](modulus-after-reflecting-polynomial-roots.md)
 - [Sturm's theorem](sturm-s-theorem/README.md)
 - [Taylor expansion and double roots](taylor-expansion-and-double-roots/README.md)
 - [Zeros of positive semidefinite ternary forms](zeros-of-positive-semidefinite-ternary-forms/README.md)
