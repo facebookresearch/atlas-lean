@@ -25,10 +25,12 @@ The return condition includes a stationary solution.
 - [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
 - [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
 - [Composition of flow maps](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
-
-## Expansion
-
-Invariance of the forward and backward limit sets under the maximal flow (Teschl, §6.3, Lemma 6.5, p. 193).
+- [Time translation of the maximal flow domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/mem-maximal-mflow-domain-maximal-mflow-i.md)
+- [Maximality of the domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/subset-maximal-mintegral-curve-domain.md)
+- [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
+- [Closedness and invariance of limit sets](closed-invariant-limit-sets.md)
+- [Compact range of a continuous periodic function](../../../Topology/ordered-topological-spaces/compact-range-of-a-continuous-periodic-function.md)
+- [A compact subset of a Hausdorff space is closed](../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 
 ## Related topics
 
