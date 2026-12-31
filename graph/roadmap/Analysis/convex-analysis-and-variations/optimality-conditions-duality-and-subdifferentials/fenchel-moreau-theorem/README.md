@@ -8,7 +8,8 @@
 - [Simultaneous variance extrema of pure-state ensembles](simultaneous-variance-extrema-of-pure-state-ensembles.md)
 - [Ensemble-average variance of a finite-rank state against its two extremes](ensemble-average-variance-against-its-two-extremes.md)
 - [Fenchel–Moreau theorem](fenchel-moreau.md)
-- [Least kinetic energy at fixed density and momentum](least-kinetic-energy-at-fixed-density-and-momentum.md)
+- [Twisted windings and an ensemble gauge bound at prescribed density](twisted-windings-and-an-ensemble-gauge-bound-at-prescribed-density.md)
+- [All minimizing projectors and convexification across winding ties and nodes](all-minimizing-projectors-and-convexification-across-winding-ties-and-nodes.md)
 - [Fenchel duality in finite dimensions](fenchel-duality-in-finite-dimensions.md)
 
 - [Legendre transform on the gradient image](legendre-transform-on-the-gradient-image/README.md)
