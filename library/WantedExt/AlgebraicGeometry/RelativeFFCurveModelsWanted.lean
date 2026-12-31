@@ -56,10 +56,6 @@ public def_wanted annularSource (S : Base p C) : Source p C S
 /-- Construct the family on its exact relative annular rings and all original base maps. -/
 public def_wanted affineCurveFamily (I : IntegerPresentation p C) : Family p C I
 
-/-- The affine space is the original sheafified representable with its actual residue scalars. -/
-public def_wanted affineRelativeBase (S : Base p C) :
-    MathlibExt.AlgebraicGeometry.RelativePerfectoidBases.AffineModel p C S
-
 /-- Generic source gluing realizes the fixed affine-overlap colimit and every normalized map. -/
 public def_wanted globalCurveFamily (I : IntegerPresentation p C) (A : Family p C I) :
     MathlibExt.AlgebraicGeometry.GlobalFFCurveModels.Family p C I A
