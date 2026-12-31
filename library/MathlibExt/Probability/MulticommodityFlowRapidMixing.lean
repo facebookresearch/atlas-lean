@@ -72,17 +72,7 @@ private theorem suffixFrom_sublist {S : Type*} [DecidableEq S] (x : S) (l : List
 private theorem suffixFrom_eq_of_mem {S : Type*} [DecidableEq S] (x : S) :
     ∀ l : List S, x ∈ l → ∃ t, suffixFrom x l = x :: t := by
   intro l
-  induction l with
-  | nil => intro h; simp at h
-  | cons v l ih =>
-    intro h
-    simp only [suffixFrom]
-    split_ifs with hv
-    · exact ⟨l, by rw [hv]⟩
-    · have hx : x ∈ l := by
-        simp only [List.mem_cons] at h; exact h.resolve_left (fun e => hv e.symm)
-      obtain ⟨t, ht⟩ := ih hx
-      exact ⟨t, ht⟩
+  induction l <;> grind [suffixFrom]
 
 /-- A suffix of a nodup list is nodup. -/
 private theorem suffixFrom_nodup_of_nodup {S : Type*} [DecidableEq S] {x : S} {l : List S}
@@ -92,22 +82,7 @@ private theorem suffixFrom_nodup_of_nodup {S : Type*} [DecidableEq S] {x : S} {l
 /-- A pair occurring in `pathEdges` cannot start at a state absent from the tail. -/
 private theorem not_mem_pathEdges_of_not_mem {S : Type*} {x v : S} {l : List S}
     (h1 : x ∉ v :: l) : ∀ {b : S}, x ∉ b :: l → (x, v) ∉ pathEdges b l := by
-  induction l with
-  | nil => intro b _; simp [pathEdges]
-  | cons w l ih =>
-    intro b h2 hmem
-    simp only [pathEdges, List.mem_cons] at hmem
-    rcases hmem with heq | hmem
-    · rw [Prod.mk.injEq] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      exact h2 (by simp)
-    · have h1' : x ∉ v :: l := fun hm => h1 (by
-        simp only [List.mem_cons] at hm ⊢
-        rcases hm with rfl | hm
-        · exact Or.inl rfl
-        · exact Or.inr (Or.inr hm))
-      have h2' : x ∉ w :: l := fun hm => h2 (List.mem_cons_of_mem b hm)
-      exact ih h1' h2' hmem
+  induction l <;> grind [pathEdges]
 
 /-- The edges of a simple path are distinct. -/
 private theorem pathEdges_nodup {S : Type*} {x : S} {l : List S} (h : (x :: l).Nodup) :
@@ -125,54 +100,14 @@ private theorem pathEnd_suffixFrom {S : Type*} [DecidableEq S] {x : S} :
     ∀ {a : S} {s : List S}, x ∈ a :: s →
     pathEnd x (suffixFrom x (a :: s)).tail = pathEnd a s := by
   intro a s
-  induction s generalizing a with
-  | nil =>
-    intro hx
-    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-    subst hx
-    simp [suffixFrom]
-  | cons b s ih =>
-    intro hx
-    have hstep : suffixFrom x (a :: b :: s) =
-        if a = x then a :: b :: s else suffixFrom x (b :: s) := rfl
-    rw [hstep]
-    split_ifs with hav
-    · subst hav; rfl
-    · have hx' : x ∈ b :: s := by
-        simp only [List.mem_cons] at hx ⊢
-        rcases hx with h | h
-        · exact absurd h.symm hav
-        · exact h
-      exact ih hx'
+  induction s generalizing a <;> grind [suffixFrom, pathEnd]
 
 /-- The edges of a suffix of a path are edges of the path. -/
 private theorem pathEdges_suffixFrom_subset {S : Type*} [DecidableEq S] {x : S} :
     ∀ {a : S} {s : List S}, x ∈ a :: s →
     ∀ e ∈ pathEdges x (suffixFrom x (a :: s)).tail, e ∈ pathEdges a s := by
   intro a s
-  induction s generalizing a with
-  | nil =>
-    intro hx e he
-    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-    subst hx
-    rw [show suffixFrom x [x] = [x] by simp [suffixFrom]] at he
-    exact (List.not_mem_nil he).elim
-  | cons b s ih =>
-    intro hx e he
-    have hstep : suffixFrom x (a :: b :: s) =
-        if a = x then a :: b :: s else suffixFrom x (b :: s) := rfl
-    rw [hstep] at he
-    split_ifs at he with hav
-    · subst hav
-      exact he
-    · have hx' : x ∈ b :: s := by
-        simp only [List.mem_cons] at hx ⊢
-        rcases hx with h | h
-        · exact absurd h.symm hav
-        · exact h
-      have he' := ih hx' e he
-      simp only [pathEdges, List.mem_cons]
-      exact Or.inr he'
+  induction s generalizing a <;> grind [suffixFrom, pathEdges]
 
 /-- Bypass cycles in a path, scanning from the end and dropping the segment between
 two occurrences of the same state. -/
@@ -266,30 +201,11 @@ private theorem mem_walkFinset {S : Type*} [Fintype S] [DecidableEq S] :
 private theorem sum_walkFinset_succ {S : Type*} [Fintype S] [DecidableEq S] {n : ℕ}
     (F : List S → ℝ) :
     ∑ l ∈ walkFinset (S := S) (n + 1), F l = ∑ v, ∑ l ∈ walkFinset n, F (v :: l) := by
-  have hdisj : Set.PairwiseDisjoint ((Finset.univ : Finset S) : Set S)
-      fun v => (walkFinset (S := S) n).image (fun l => v :: l) := by
-    intro v _ w _ hvw
-    change Disjoint _ _
-    rw [Finset.disjoint_left]
-    intro l hl1 hl2
-    simp only [Finset.mem_image] at hl1 hl2
-    obtain ⟨l1, _, h1⟩ := hl1
-    obtain ⟨l2, _, h2⟩ := hl2
-    exact hvw (List.cons.inj (h1.trans h2.symm)).1
-  have hdef : walkFinset (S := S) (n + 1) =
-      (Finset.univ : Finset S).biUnion
-        (fun v : S => (walkFinset (S := S) n).image (fun l => v :: l)) := rfl
-  calc ∑ l ∈ walkFinset (S := S) (n + 1), F l
-      = ∑ l ∈ (Finset.univ : Finset S).biUnion
-          (fun v : S => (walkFinset (S := S) n).image (fun l => v :: l)), F l := by
-        rw [hdef]
-    _ = ∑ v, ∑ l ∈ (walkFinset (S := S) n).image (fun l => v :: l), F l :=
-        Finset.sum_biUnion hdisj
-    _ = ∑ v, ∑ l ∈ walkFinset (S := S) n, F (v :: l) := by
-        refine Finset.sum_congr rfl fun v _ => ?_
-        rw [Finset.sum_image]
-        intro a _ b _ hab
-        exact (List.cons.inj hab).2
+  rw [walkFinset, Finset.sum_biUnion]
+  · simp
+  · intro v _ w _ hvw
+    simp only [Function.onFun, Finset.disjoint_left]
+    grind
 
 /-- The probability of a walk. -/
 private def walkProb {S : Type*} (P : Matrix S S ℝ) : S → List S → ℝ
@@ -349,24 +265,10 @@ private theorem pow_eq_sum_walkProb {S : Type*} [Fintype S] [DecidableEq S]
     by_cases h : x = y <;> simp [h, walkFinset, walkProb, pathEnd]
   | succ n ih =>
     intro x y
-    rw [sum_walkFinset_succ]
-    have hstep : ∀ v, (∑ l ∈ walkFinset (S := S) n,
-        (if pathEnd x (v :: l) = y then walkProb P x (v :: l) else 0)) =
-        P x v * (P ^ n) v y := by
-      intro v
-      calc ∑ l ∈ walkFinset (S := S) n,
-            (if pathEnd x (v :: l) = y then walkProb P x (v :: l) else 0)
-          = ∑ l ∈ walkFinset (S := S) n,
-              P x v * (if pathEnd v l = y then walkProb P v l else 0) := by
-            refine Finset.sum_congr rfl fun l _ => ?_
-            simp only [walkProb, pathEnd]
-            by_cases h : pathEnd v l = y <;> simp [h]
-        _ = P x v * ∑ l ∈ walkFinset (S := S) n,
-              (if pathEnd v l = y then walkProb P v l else 0) :=
-            (Finset.mul_sum ..).symm
-        _ = P x v * (P ^ n) v y := by rw [ih v y]
-    rw [Finset.sum_congr rfl fun v _ => hstep v]
-    rw [pow_succ', Matrix.mul_apply]
+    rw [sum_walkFinset_succ, pow_succ', Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    simp only [ih v y, Finset.mul_sum, mul_ite, mul_zero]
+    rfl
 
 /-- Whether the `k`-th edge of a path from `x` is `(u, v)`. -/
 private def edgeAt {S : Type*} [DecidableEq S] : S → List S → ℕ → S → S → Bool
@@ -388,25 +290,6 @@ private theorem edgeAt_mem_of_mem_pathEdges {S : Type*} [DecidableEq S] {x : S}
     · obtain ⟨k, hk, hke⟩ := ih he
       exact ⟨k + 1, by simpa using Nat.succ_lt_succ hk, hke⟩
 
-/-- An edge occurring at position `k` in a path is an edge of the path. -/
-private theorem mem_pathEdges_of_edgeAt {S : Type*} [DecidableEq S] :
-    ∀ {x : S} {l : List S} {k : ℕ} {u v : S},
-    edgeAt x l k u v = true → (u, v) ∈ pathEdges x l := by
-  intro x l k u v
-  induction l generalizing x k with
-  | nil => intro h; simp [edgeAt] at h
-  | cons w l ih =>
-    intro h
-    cases k with
-    | zero =>
-      simp only [pathEdges, List.mem_cons]
-      have hdec : decide (x = u ∧ w = v) = true := h
-      rw [decide_eq_true_eq] at hdec
-      exact Or.inl (Prod.ext hdec.1.symm hdec.2.symm)
-    | succ k =>
-      simp only [pathEdges, List.mem_cons]
-      exact Or.inr (ih h)
-
 /-- The probability that the `k`-th step of a walk is `(u, v)`. -/
 private theorem sum_edgeAt {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S S ℝ}
     (hP : P ∈ rowStochastic ℝ S) :
@@ -422,67 +305,19 @@ private theorem sum_edgeAt {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S
     rw [sum_walkFinset_succ]
     have hinner : ∀ w : S, (∑ l ∈ walkFinset (S := S) m,
         (if edgeAt x (w :: l) 0 u v then walkProb P x (w :: l) else 0)) =
-        if w = v then (if x = u then P x v else 0) else 0 := by
+        if x = u ∧ w = v then P x w else 0 := by
       intro w
-      by_cases h : x = u ∧ w = v
-      · have hed : ∀ l : List S, edgeAt x (w :: l) 0 u v = true := fun l => by
-          exact decide_eq_true h
-        calc ∑ l ∈ walkFinset (S := S) m,
-              (if edgeAt x (w :: l) 0 u v then walkProb P x (w :: l) else 0)
-            = ∑ l ∈ walkFinset (S := S) m, walkProb P x (w :: l) :=
-              Finset.sum_congr rfl fun l _ => by simp [hed l]
-          _ = P x w := by
-              simp only [walkProb]
-              rw [← Finset.mul_sum, sum_walkProb_eq_one hP m w, mul_one]
-          _ = if w = v then (if x = u then P x v else 0) else 0 := by
-              simp [h.1, h.2]
-      · have hzero : ∀ l ∈ walkFinset (S := S) m,
-            (if edgeAt x (w :: l) 0 u v then walkProb P x (w :: l) else 0) = 0 := by
-          intro l _
-          have hed : edgeAt x (w :: l) 0 u v = false := decide_eq_false h
-          simp [hed]
-        rw [Finset.sum_congr rfl hzero]
-        by_cases hw : w = v
-        · simp [hw, show x ≠ u from fun hx => h ⟨hx, hw⟩]
-        · simp [hw]
-    rw [Finset.sum_congr rfl fun w _ => hinner w]
-    by_cases hx : x = u
-    · subst hx
-      simp [Finset.mem_univ]
-    · have hz : ∀ w : S,
-          (if w = v then (if x = u then P x v else 0) else 0) = 0 := by
-        intro w; by_cases hw : w = v <;> simp [hw, hx]
-      rw [Finset.sum_congr rfl fun w _ => hz w]
-      simp [hx, pow_zero]
+      by_cases h : x = u ∧ w = v <;>
+        simp [edgeAt, walkProb, h, ← Finset.mul_sum, sum_walkProb_eq_one hP]
+    simp only [hinner]
+    by_cases hx : x = u <;> simp [hx]
   | succ k ih =>
     intro N x hN u v
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
-    rw [sum_walkFinset_succ]
-    have hinner : ∀ w : S, (∑ l ∈ walkFinset (S := S) m,
-        (if edgeAt x (w :: l) (k + 1) u v then walkProb P x (w :: l) else 0)) =
-        P x w * ((P ^ k) w u * P u v) := by
-      intro w
-      calc ∑ l ∈ walkFinset (S := S) m,
-            (if edgeAt x (w :: l) (k + 1) u v then walkProb P x (w :: l) else 0)
-          = ∑ l ∈ walkFinset (S := S) m,
-              (if edgeAt w l k u v then P x w * walkProb P w l else 0) := by
-            refine Finset.sum_congr rfl fun l _ => ?_
-            change (if edgeAt w l k u v then walkProb P x (w :: l) else 0) =
-              (if edgeAt w l k u v then P x w * walkProb P w l else 0)
-            simp only [walkProb]
-        _ = P x w * ∑ l ∈ walkFinset (S := S) m,
-              (if edgeAt w l k u v then walkProb P w l else 0) := by
-            rw [Finset.mul_sum]
-            exact Finset.sum_congr rfl fun l _ => by
-              by_cases h : edgeAt w l k u v <;> simp [h]
-        _ = P x w * ((P ^ k) w u * P u v) := by
-            rw [ih m w (by omega) u v]
-    rw [Finset.sum_congr rfl fun w _ => hinner w]
-    calc ∑ w, P x w * ((P ^ k) w u * P u v)
-        = (∑ w, P x w * (P ^ k) w u) * P u v := by
-          rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun w _ => by ring
-      _ = (P ^ (k + 1)) x u * P u v := by
-          rw [pow_succ', Matrix.mul_apply]
+    rw [sum_walkFinset_succ, pow_succ', Matrix.mul_apply, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun w _ => ?_
+    simp only [mul_assoc, ← ih m w (by omega) u v, Finset.mul_sum, mul_ite, mul_zero]
+    rfl
 
 /-- The total probability of the `N`-step walks from `x` to `y` that use the edge
 `(u, v)`. -/
