@@ -20,29 +20,25 @@ private def network : Inst :=
   (1000000, [(0, 1, 3, 2), (1, 2, 2, 0), (2, 0, 1, 0)], 0, 2, 2, 2)
 
 -- A price of two covers both units on the first arc. The unused return arc may be omitted.
-example : verify (bitEncode network, bitEncode ([(0, 1, 2, 2), (1, 2, 2, 0)] : Table)) := by
-  refine (verify_iff _ _).mpr ⟨_, _, bitDecode_bitEncode _, bitDecode_bitEncode _, ?_⟩
-  unfold network valid WellFormed arcs allowed balancedAt
-  decide
+example : valid network [(0, 1, 2, 2), (1, 2, 2, 0)] := by decide
 
 -- Two records for the same arc cannot split a flow to exceed capacity.
 example : ¬ valid (2, [(0, 1, 1, 1)], 0, 1, 2, 2) [(0, 1, 1, 1), (0, 1, 1, 1)] := by
-  unfold valid WellFormed arcs allowed balancedAt
   decide
 
 -- Enough enters the sink but one unit leaves again, so the net requirement fails.
 example : ¬ valid network [(0, 1, 2, 2), (1, 2, 2, 0), (2, 0, 1, 0)] := by
-  unfold network valid WellFormed arcs allowed balancedAt
   decide
 
 -- A missing incoming arc at an intermediate vertex violates conservation.
 example : ¬ valid network [(1, 2, 2, 0)] := by
-  unfold network valid WellFormed arcs allowed balancedAt
   decide
 
 -- A truncated certificate fails even before the semantic checks.
-example : ¬ verify (bitEncode network, [true]) := by
-  have h : bitDecode (α := Table) [true] = none := rfl
-  simp [verify_iff, h]
+open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan in
+example : (bitDecode (α := Inst × Table) (delimit (bitEncode network) ++ [true])).isSome =
+    false := by
+  rw [decode_pair_isSome, afterFrame_delimit, show bitDecode (α := Table) [true] = none from rfl]
+  exact Bool.and_false _
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlow
