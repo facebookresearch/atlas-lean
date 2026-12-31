@@ -437,9 +437,7 @@ and every $v \in V$.
 Source: derived here. -/
 theorem isInvariant_iff {S : Set (Matrix (Fin n) (Fin n) ℝ)} {V : Submodule ℝ (Fin n → ℝ)} :
     IsInvariant S V ↔ ∀ A ∈ S, ∀ v ∈ V, v ᵥ* A ∈ V :=
-  forall₂_congr fun A _ => by
-    rw [Module.End.mem_invtSubmodule]
-    exact ⟨fun h v hv => h hv, fun h v hv => h v hv⟩
+  forall₂_congr fun A _ => Module.End.mem_invtSubmodule_iff_forall_mem_of_mem A.vecMulLinear
 
 /-- **Minimal invariant subspace.** For a family $S$ of $n \times n$ matrices and a subspace
 $W \subseteq \mathbb R^n$ of row vectors, the intersection of all subspaces that contain $W$ and
@@ -497,11 +495,7 @@ theorem IsLumping.span_range_mul_jacobian_le {F : RationalVectorField n}
   obtain ⟨A, hA⟩ := h.exists_mul_jacobian_eq hx
   rw [hA, span_le]
   rintro _ ⟨k, rfl⟩
-  have hk : (A * L) k = ∑ l, A k l • L l := by
-    ext j
-    simp [Matrix.mul_apply, Finset.sum_apply]
-  rw [hk]
-  exact sum_mem fun l _ => smul_mem _ _ (subset_span ⟨l, rfl⟩)
+  exact (range_vecMulLinear L) ▸ LinearMap.mem_range_self L.vecMulLinear (A k)
 
 /-- **The row space of a lumping is invariant.** Let $\mathbf f$ be a rational vector field on
 $\mathbb R^n$ with Jacobian matrix $J$, and let $L$ be a lumping of
@@ -513,16 +507,10 @@ dynamical systems*, arXiv:2201.13373v3, 2022, Section 2.2, the criterion credite
 reference 20 (not read; unverified); Section 3, Lemma 6 (not read; unverified). -/
 theorem IsLumping.isInvariant {F : RationalVectorField n} {L : Matrix (Fin m) (Fin n) ℝ}
     (h : IsLumping F L) : IsInvariant (F.jacobian '' F.domain) (span ℝ (Set.range L)) := by
-  rintro _ ⟨x, hx, rfl⟩ v hv
-  rw [Submodule.mem_comap, Matrix.vecMulLinear_apply]
-  induction hv using Submodule.span_induction with
-  | mem w hw =>
-    obtain ⟨k, rfl⟩ := hw
-    rw [← Matrix.mul_apply_eq_vecMul]
-    exact h.span_range_mul_jacobian_le hx (subset_span ⟨k, rfl⟩)
-  | zero => simp
-  | add u w _ _ hu hw => simpa [Matrix.add_vecMul] using add_mem hu hw
-  | smul c u _ hu => simpa [Matrix.smul_vecMul] using smul_mem _ c hu
+  rintro _ ⟨x, hx, rfl⟩
+  rw [Module.End.mem_invtSubmodule, span_le]
+  rintro _ ⟨k, rfl⟩
+  exact h.span_range_mul_jacobian_le hx (subset_span ⟨k, rfl⟩)
 
 section MinimalInvariant
 
@@ -566,33 +554,20 @@ theorem minimalInvariant_eq_span_words :
       (∀ A ∈ l, A ∈ S) ∧ w ᵥ* l.prod = v} := by
   apply le_antisymm
   · refine minimalInvariant_le (fun w hw => subset_span ⟨w, hw, [], by simp, by simp⟩) ?_
-    intro A hA v hv
-    rw [Submodule.mem_comap, Matrix.vecMulLinear_apply]
-    induction hv using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨w, hw, l, hl, rfl⟩ := hx
-      refine subset_span ⟨w, hw, l ++ [A], fun B hB => ?_, ?_⟩
-      · rcases List.mem_append.mp hB with hB | hB
-        · exact hl B hB
-        · rw [List.mem_singleton.mp hB]
-          exact hA
-      · simp [Matrix.vecMul_vecMul]
-    | zero => simp
-    | add x y _ _ hx hy => simpa [Matrix.add_vecMul] using add_mem hx hy
-    | smul c x _ hx => simpa [Matrix.smul_vecMul] using smul_mem _ c hx
+    intro A hA
+    rw [Module.End.mem_invtSubmodule, span_le]
+    rintro _ ⟨w, hw, l, hl, rfl⟩
+    rw [SetLike.mem_coe, Submodule.mem_comap, Matrix.vecMulLinear_apply]
+    exact subset_span ⟨w, hw, l ++ [A], List.forall_mem_append.mpr ⟨hl, by simpa using hA⟩,
+      by simp [Matrix.vecMul_vecMul]⟩
   · refine span_le.mpr ?_
-    rintro v ⟨w, hw, l, hl, rfl⟩
-    have key : ∀ l : List (Matrix (Fin n) (Fin n) ℝ), (∀ A ∈ l, A ∈ S) →
-        ∀ u ∈ minimalInvariant S W, u ᵥ* l.prod ∈ minimalInvariant S W := by
-      intro l
-      induction l with
-      | nil => intro _ u hu; simpa using hu
-      | cons A l ih =>
-        intro hl u hu
-        rw [List.prod_cons, ← Matrix.vecMul_vecMul]
-        exact ih (fun B hB => hl B (List.mem_cons_of_mem A hB)) _
-          (isInvariant_minimalInvariant A (hl A List.mem_cons_self) hu)
-    exact key l hl w (le_minimalInvariant hw)
+    rintro _ ⟨w, hw, l, hl, rfl⟩
+    induction l using List.reverseRecOn with
+    | nil => simpa using (le_minimalInvariant (S := S) hw)
+    | append_singleton l A ih =>
+      obtain ⟨hl, hA⟩ := List.forall_mem_append.mp hl
+      rw [List.prod_append, List.prod_singleton, ← Matrix.vecMul_vecMul]
+      exact isInvariant_minimalInvariant A (hA A (List.mem_singleton_self A)) (ih hl)
 
 /-- **Invariance under a family is invariance under its span.** A subspace of row vectors is
 invariant under every matrix of a family $S$ of $n \times n$ matrices if and only if it is
@@ -602,12 +577,9 @@ Source: derived here. -/
 theorem isInvariant_span_iff :
     IsInvariant (span ℝ S : Set (Matrix (Fin n) (Fin n) ℝ)) V ↔ IsInvariant S V := by
   refine ⟨fun h A hA => h A (subset_span hA), fun h A hA v hv => ?_⟩
-  rw [Submodule.mem_comap, Matrix.vecMulLinear_apply]
-  induction hA using Submodule.span_induction with
-  | mem B hB => exact h B hB hv
-  | zero => simp
-  | add B C _ _ hB hC => simpa [Matrix.vecMul_add] using add_mem hB hC
-  | smul c B _ hB => simpa [Matrix.vecMul_smul] using smul_mem _ c hB
+  have hspan : span ℝ S ≤ V.comap (Matrix.vecMulBilin ℝ ℝ v) :=
+    span_le.mpr fun B hB => h B hB hv
+  exact hspan hA
 
 /-- **Families with the same span have the same minimal invariant subspaces.** If two families
 $S$ and $T$ of $n \times n$ matrices span the same space of matrices, then for every subspace $W$
@@ -734,12 +706,10 @@ theorem IsLumping.isConstrainedLumping_partitionMatrix {F : RationalVectorField 
     IsConstrainedLumping F (Matrix.of fun (_ : Fin 1) (_ : Fin n) => (1 : ℝ))
       (partitionMatrix c) := by
   refine ⟨h, fun _ => ?_⟩
-  let r : Fin m → Fin n → ℝ := fun j i => if c i = j then 1 else 0
-  have hsum : (fun _ : Fin n => (1 : ℝ)) = ∑ j, r j := by
-    funext i
-    simp [r, Finset.sum_apply]
-  change (fun _ : Fin n => (1 : ℝ)) ∈ _
-  rw [hsum]
-  exact sum_mem fun j _ => subset_span ⟨j, rfl⟩
+  have hsum : (∑ j, fun i => partitionMatrix c j i) ∈ span ℝ (Set.range (partitionMatrix c)) :=
+    sum_mem fun j _ => subset_span ⟨j, rfl⟩
+  convert hsum using 1
+  ext i
+  simp [partitionMatrix_apply, Finset.sum_apply]
 
 end MathlibExt.Dynamics.ExactLinearLumping
