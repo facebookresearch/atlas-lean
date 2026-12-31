@@ -134,6 +134,25 @@ lemma centeredShellEvent_increasing (d k : Nat) :
   obtain ⟨y, hy, hreach⟩ := hrho
   exact ⟨y, hy, hreach.mono (openSub_mono _ hle)⟩
 
+/-- For `k ≤ R`, if `omega` connects the origin to a site `y` with `siteRadius y = k`, then, in the
+  open subgraph of the box graph of radius `R` (with `omega` restricted to that box), the origin
+  reaches a vertex whose `siteRadius` is `k`. -/
+private lemma exists_boxReachable_of_connected {d k R : Nat} (hkR : k <= R)
+    {omega : ConfigSpace (Sym2 (Site d))} {y : Site d}
+    (hy : siteRadius y = k) (hconn : Connected d omega 0 y) :
+    ∃ z : boxVerts d R, siteRadius (z : Site d) = k ∧
+      (openSub (boxGraph d R) (boxRestrict d R omega)).Reachable (IsingFK.boxOrigin d R) z := by
+  obtain ⟨z, hz, hwithin⟩ :=
+    connected_centeredBoundary_has_within ((centeredRadius_zero y).trans hy) hconn
+  let hom := zeroWithinToBoxHom d k R hkR omega
+  exact ⟨hom z, (centeredRadius_zero _).symm.trans hz, by simpa [hom] using hwithin.map hom⟩
+
+/-- For `k ≥ 1`, a vertex of the box of radius `k` whose `siteRadius` is `k` lies on the boundary of
+  that box. -/
+private lemma boxBoundary_of_siteRadius_eq {d k : Nat} (hk : 1 <= k) {z : boxVerts d k}
+    (hz : siteRadius (z : Site d) = k) : boxBoundary d k z :=
+  ⟨z.2, fun hsmall => by have := mem_box_iff_siteRadius_le.mp hsmall; omega⟩
+
 lemma centeredShellEvent_eq_connToBdryEventLE (d k : Nat) (hk1 : 1 <= k) :
     centeredShellEvent d k = connToBdryEventLE d (n_le_two_mul k) := by
   ext rho
@@ -145,53 +164,17 @@ lemma centeredShellEvent_eq_connToBdryEventLE (d k : Nat) (hk1 : 1 <= k) :
     rw [← boxRestrictLE_boxRestrict d (n_le_two_mul k) omega, houter]
   constructor
   · rintro ⟨y, hy, hreach⟩
-    have hamb : Connected d omega 0 (y : Site d) := by
-      have hc := connected_of_boxConnected (2 * k) omega
-        (by simpa [houter] using hreach)
-      exact hc
-    have hyCentered : (y : Site d) ∈ centeredBoundary 0 k := by
-      change centeredRadius 0 (y : Site d) = k
-      rw [centeredRadius_zero]
-      exact hy
-    obtain ⟨z, hz, hwithin⟩ :=
-      connected_centeredBoundary_has_within hyCentered hamb
-    let hom := zeroWithinToBoxHom d k k le_rfl omega
-    have hreachBox := hwithin.map hom
-    have hzBdry : boxBoundary d k (hom z) := by
-      rw [boxBoundary, mem_vertexBoundary]
-      constructor
-      · exact (hom z).2
-      · intro hsmall
-        have hradle : siteRadius (z : Site d) <= k - 1 :=
-          mem_box_iff_siteRadius_le.mp hsmall
-        change centeredRadius 0 (z : Site d) = k at hz
-        rw [centeredRadius_zero] at hz
-        omega
-    refine ⟨hom z, hzBdry, ?_⟩
-    unfold FK.Connected
-    simpa [hinner, hom] using hreachBox
+    rw [← houter] at hreach
+    obtain ⟨z, hz, hreach⟩ :=
+      exists_boxReachable_of_connected le_rfl hy (connected_of_boxConnected _ omega hreach)
+    rw [hinner] at hreach
+    exact ⟨z, boxBoundary_of_siteRadius_eq hk1 hz, hreach⟩
   · rintro ⟨y, hy, hreach⟩
-    have hreach' :
-        (openSub (boxGraph d k) (boxRestrict d k omega)).Reachable
-          (IsingFK.boxOrigin d k) y := by
-      rw [hinner]
-      exact hreach
-    have hamb : Connected d omega 0 (y : Site d) := by
-      exact connected_of_boxConnected k omega hreach'
-    have hyCentered : (y : Site d) ∈ centeredBoundary 0 k := by
-      rw [boxBoundary, mem_vertexBoundary] at hy
-      change centeredRadius 0 (y : Site d) = k
-      rw [centeredRadius_zero]
-      exact siteRadius_eq_of_mem_vertexBoundary hy
-    obtain ⟨z, hz, hwithin⟩ :=
-      connected_centeredBoundary_has_within hyCentered hamb
-    let hom := zeroWithinToBoxHom d k (2 * k) (n_le_two_mul k) omega
-    have hreachOuter := hwithin.map hom
-    refine ⟨hom z, ?_, ?_⟩
-    · change siteRadius (z : Site d) = k
-      change centeredRadius 0 (z : Site d) = k at hz
-      rwa [centeredRadius_zero] at hz
-    · simpa [houter, hom] using hreachOuter
+    rw [← hinner] at hreach
+    obtain ⟨z, hz, hreach⟩ := exists_boxReachable_of_connected (n_le_two_mul k)
+      (siteRadius_eq_of_mem_vertexBoundary hy) (connected_of_boxConnected _ omega hreach)
+    rw [houter] at hreach
+    exact ⟨z, hz, hreach⟩
 
 lemma openSub_boxRestrict_liftActive_eq (d R : Nat)
     (rho : ConfigSpace (Sym2 (boxVerts d R))) :
@@ -200,37 +183,9 @@ lemma openSub_boxRestrict_liftActive_eq (d R : Nat)
           (liftCfg (WiredBoxDifferential.boxActiveEdge d R)
             (restrictActive (boxGraph d R) rho))) =
       openSub (boxGraph d R) rho := by
-  ext u v
-  simp only [openSub_adj]
-  constructor
-  · rintro ⟨hadj, hopen⟩
-    refine ⟨hadj, ?_⟩
-    let e : (boxGraph d R).edgeSet :=
-      ⟨s(u, v), by rw [SimpleGraph.mem_edgeSet]; exact hadj⟩
-    have hlift := liftCfg_apply_edge
-      (WiredBoxDifferential.boxActiveEdge_injective d R)
-      (restrictActive (boxGraph d R) rho) e
-    change liftCfg (WiredBoxDifferential.boxActiveEdge d R)
-      (restrictActive (boxGraph d R) rho)
-        (edgeIncl d R s(u, v)) = true at hopen
-    have hedge : WiredBoxDifferential.boxActiveEdge d R e =
-        edgeIncl d R s(u, v) := rfl
-    rw [← hedge, hlift] at hopen
-    exact hopen
-  · rintro ⟨hadj, hopen⟩
-    refine ⟨hadj, ?_⟩
-    let e : (boxGraph d R).edgeSet :=
-      ⟨s(u, v), by rw [SimpleGraph.mem_edgeSet]; exact hadj⟩
-    have hlift := liftCfg_apply_edge
-      (WiredBoxDifferential.boxActiveEdge_injective d R)
-      (restrictActive (boxGraph d R) rho) e
-    change liftCfg (WiredBoxDifferential.boxActiveEdge d R)
-      (restrictActive (boxGraph d R) rho)
-        (edgeIncl d R s(u, v)) = true
-    have hedge : WiredBoxDifferential.boxActiveEdge d R e =
-        edgeIncl d R s(u, v) := rfl
-    rw [← hedge, hlift]
-    exact hopen
+  exact ecz_openSub_eq_of_edges _ _ _ fun e he =>
+    liftCfg_apply_edge (WiredBoxDifferential.boxActiveEdge_injective d R)
+      (restrictActive (boxGraph d R) rho) ⟨e, SimpleGraph.mem_edgeFinset.mp he⟩
 
 open Classical in
 lemma activeCrossInd_eq_connToBdry_indicator
@@ -251,50 +206,17 @@ lemma activeCrossInd_eq_connToBdry_indicator
       ConnToBdry (boxGraph d R) (boxBoundary d R) rho
         (IsingFK.boxOrigin d R) := by
     constructor
-    · intro hconn
-      obtain ⟨y, hy, hxy⟩ := hconn
-      obtain ⟨z, hz, hwithin⟩ :=
-        connected_centeredBoundary_has_within
-          (show y ∈ centeredBoundary 0 R by
-            change centeredRadius 0 y = R
-            rw [centeredRadius_zero]
-            exact siteRadius_eq_of_mem_vertexBoundary hy)
-          hxy
-      let hom := zeroWithinToBoxHom d R R le_rfl omega
-      have hreach := hwithin.map hom
-      have hzBdry : boxBoundary d R (hom z) := by
-        rw [boxBoundary, mem_vertexBoundary]
-        constructor
-        · exact (hom z).2
-        · intro hsmall
-          have hradle := mem_box_iff_siteRadius_le.mp hsmall
-          rw [zeroWithinToBoxHom_val] at hradle
-          change centeredRadius 0 (z : Site d) = R at hz
-          rw [centeredRadius_zero] at hz
-          omega
-      refine ⟨hom z, hzBdry, ?_⟩
-      change (openSub (boxGraph d R) rho).Reachable
-        (IsingFK.boxOrigin d R) (hom z)
-      rw [← hopenEq]
-      simpa [hom, omega] using hreach
+    · rintro ⟨y, hy, hxy⟩
+      obtain ⟨z, hz, hreach⟩ := exists_boxReachable_of_connected le_rfl
+        (siteRadius_eq_of_mem_vertexBoundary hy) hxy
+      rw [hopenEq] at hreach
+      exact ⟨z, boxBoundary_of_siteRadius_eq hR hz, hreach⟩
     · rintro ⟨y, hy, hreach⟩
-      have hreach' :
-          (openSub (boxGraph d R) (boxRestrict d R omega)).Reachable
-            (IsingFK.boxOrigin d R) y := by
-        rw [hopenEq]
-        exact hreach
-      have hamb := connected_of_boxConnected R omega hreach'
-      refine ⟨(y : Site d), ?_, ?_⟩
-      · simpa [boxBoundary] using hy
-      · exact hamb
+      rw [FK.Connected, ← hopenEq] at hreach
+      exact ⟨y, hy, connected_of_boxConnected R omega hreach⟩
   unfold AdaptiveCovLowerGeom.crossIndG
   rw [Set.indicator_apply, Set.indicator_apply]
-  change (if ConnectedToSet d omega 0 (vertexBoundary d R) then 1 else 0) =
-    (if ConnToBdry (boxGraph d R) (boxBoundary d R) rho
-      (IsingFK.boxOrigin d R) then 1 else 0)
-  by_cases h : ConnectedToSet d omega 0 (vertexBoundary d R)
-  · rw [ite_eq_left h, ite_eq_left (hevent.mp h)]
-  · rw [ite_eq_right h, ite_eq_right (fun hc => h (hevent.mpr hc))]
+  exact if_congr hevent rfl rfl
 
 lemma restrictActive_boxRestrictLE (d : Nat) {r R : Nat} (hrR : r <= R)
     (rho : ConfigSpace (Sym2 (boxVerts d R))) :
@@ -357,6 +279,18 @@ lemma boxActiveEdgeLE_ambient (d : Nat) {r R : Nat} (hrR : r <= R)
       WiredBoxDifferential.boxActiveEdge d r e := by
   exact edgeIncl_innerEdgeLE d hrR e.1
 
+/-- Let `E` be a finite type, `edge` a map from `E` to unordered pairs of sites, `omega` a
+  configuration on `E` and `eta` a configuration on the unordered pairs of sites. If
+  `omega e ≤ eta (edge e)` for every `e`, then the lift of `omega` along `edge` is at most `eta`. -/
+private lemma liftCfg_le {E : Type*} [Fintype E] {d : Nat} {edge : E → Sym2 (Site d)}
+    {omega : ConfigSpace E} {eta : ConfigSpace (Sym2 (Site d))}
+    (h : ∀ e, omega e <= eta (edge e)) : liftCfg edge omega <= eta := by
+  intro s
+  unfold liftCfg
+  split_ifs with hs
+  · exact (h _).trans_eq (congrArg eta hs.choose_spec)
+  · exact Bool.false_le _
+
 lemma openSubgraph_liftInner_le_extendOuter
     (d : Nat) {r R : Nat} (hrR : r <= R)
     (rho : ConfigSpace (Sym2 (boxVerts d R))) :
@@ -365,28 +299,9 @@ lemma openSubgraph_liftInner_le_extendOuter
           (restrictConfig (WiredBoxLocalized.boxActiveEdgeLE d hrR)
             (restrictActive (boxGraph d R) rho))) <=
       openSubgraph d (extendEdge d R rho) := by
-  intro y z hyz
-  rw [openSubgraph_adj] at hyz ⊢
-  refine ⟨hyz.1, ?_⟩
-  obtain ⟨e, he, hpair⟩ := exists_abstract_open_edge
-    (WiredBoxDifferential.boxActiveEdge_eq_endpoints d r) hyz.2
-  let eR := WiredBoxLocalized.boxActiveEdgeLE d hrR e
-  have hrho : rho eR.1 = true := he
-  have hedge : edgeIncl d R eR.1 = s(y, z) := by
-    calc
-      edgeIncl d R eR.1 =
-          WiredBoxDifferential.boxActiveEdge d R eR := rfl
-      _ = WiredBoxDifferential.boxActiveEdge d r e :=
-        boxActiveEdgeLE_ambient d hrR e
-      _ = s(WiredBoxDifferential.boxActiveEndU d r e,
-          WiredBoxDifferential.boxActiveEndV d r e) :=
-        WiredBoxDifferential.boxActiveEdge_eq_endpoints d r e
-      _ = s(y, z) := by
-        rcases hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · rfl
-        · rw [Sym2.eq_swap]
-  rw [← hedge, extendEdge_eq_of_range]
-  exact hrho
+  refine Universality.openSubgraph_mono_dim (liftCfg_le fun e => ?_)
+  rw [← boxActiveEdgeLE_ambient d hrR e]
+  exact (extendEdge_eq_of_range R _ rho).ge
 
 lemma openSubgraph_liftInner_le_liftOuter
     (d : Nat) {r R : Nat} (hrR : r <= R)
@@ -395,28 +310,9 @@ lemma openSubgraph_liftInner_le_liftOuter
         (liftCfg (WiredBoxDifferential.boxActiveEdge d r)
           (restrictConfig (WiredBoxLocalized.boxActiveEdgeLE d hrR) omega)) <=
       openSubgraph d (liftCfg (WiredBoxDifferential.boxActiveEdge d R) omega) := by
-  intro y z hyz
-  rw [openSubgraph_adj] at hyz ⊢
-  refine ⟨hyz.1, ?_⟩
-  obtain ⟨e, he, hpair⟩ := exists_abstract_open_edge
-    (WiredBoxDifferential.boxActiveEdge_eq_endpoints d r) hyz.2
-  let eR := WiredBoxLocalized.boxActiveEdgeLE d hrR e
-  have hopen : omega eR = true := he
-  have hedge : WiredBoxDifferential.boxActiveEdge d R eR = s(y, z) := by
-    calc
-      WiredBoxDifferential.boxActiveEdge d R eR =
-          WiredBoxDifferential.boxActiveEdge d r e :=
-        boxActiveEdgeLE_ambient d hrR e
-      _ = s(WiredBoxDifferential.boxActiveEndU d r e,
-          WiredBoxDifferential.boxActiveEndV d r e) :=
-        WiredBoxDifferential.boxActiveEdge_eq_endpoints d r e
-      _ = s(y, z) := by
-        rcases hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · rfl
-        · rw [Sym2.eq_swap]
-  rw [← hedge, liftCfg_apply_edge
-    (WiredBoxDifferential.boxActiveEdge_injective d R)]
-  exact hopen
+  refine Universality.openSubgraph_mono_dim (liftCfg_le fun e => ?_)
+  rw [← boxActiveEdgeLE_ambient d hrR e]
+  exact (liftCfg_apply_edge (WiredBoxDifferential.boxActiveEdge_injective d R) omega _).ge
 
 open Classical in
 lemma innerCrossInd_le_fullOuterCrossInd
