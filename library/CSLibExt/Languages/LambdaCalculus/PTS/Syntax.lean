@@ -102,23 +102,13 @@ def instantiate {n : ℕ} (b : Tm C (n + 1)) (a : Tm C n) : Tm C n :=
 /-- **Renaming along the identity.** Renaming a pseudo-term along the identity map leaves it
 unchanged. -/
 @[simp] theorem rename_id {n : ℕ} (t : Tm C n) : rename id t = t := by
-  induction t with
-  | var _ => rfl
-  | const _ => rfl
-  | app _ _ ihf iha => simp only [rename, ihf, iha]
-  | lam _ _ ihA ihb => simp only [rename, SystemF.liftRen_id, ihA, ihb]
-  | pi _ _ ihA ihB => simp only [rename, SystemF.liftRen_id, ihA, ihB]
+  induction t <;> simp only [rename, SystemF.liftRen_id, *]; rfl
 
 /-- **Composition of renamings.** Renaming along $\rho$ and then along $\tau$ is renaming along
 $\tau \circ \rho$. -/
 theorem rename_comp {n k l : ℕ} (ρ : Fin n → Fin k) (τ : Fin k → Fin l) (t : Tm C n) :
     rename τ (rename ρ t) = rename (τ ∘ ρ) t := by
-  induction t generalizing k l with
-  | var _ => rfl
-  | const _ => rfl
-  | app _ _ ihf iha => simp only [rename, ihf, iha]
-  | lam _ _ ihA ihb => simp only [rename, SystemF.liftRen_comp, ihA, ihb]
-  | pi _ _ ihA ihB => simp only [rename, SystemF.liftRen_comp, ihA, ihB]
+  induction t generalizing k l <;> simp only [rename, SystemF.liftRen_comp, *]; rfl
 
 /-- **Lifted substitution at the bound variable.** A substitution lifted under a binder sends the
 bound variable $0$ to the variable $0$. -/
@@ -140,12 +130,7 @@ variable gives the substitution that sends each index of the larger scope to its
 /-- **Substitution by variables.** Substituting for each index its own variable leaves a
 pseudo-term unchanged. -/
 @[simp] theorem subst_id {n : ℕ} (t : Tm C n) : subst var t = t := by
-  induction t with
-  | var _ => rfl
-  | const _ => rfl
-  | app _ _ ihf iha => simp only [subst, ihf, iha]
-  | lam _ _ ihA ihb => simp only [subst, liftSub_var, ihA, ihb]
-  | pi _ _ ihA ihB => simp only [subst, liftSub_var, ihA, ihB]
+  induction t <;> simp only [subst, liftSub_var, *]
 
 /-- Lifting a substitution by variables gives the substitution by variables along the lifted
 renaming (helper for `subst_var_rename`). -/
@@ -158,12 +143,7 @@ private theorem liftSub_var_comp {n k : ℕ} (ρ : Fin n → Fin k) :
 $\rho(i)$ is renaming along $\rho$. -/
 @[simp] theorem subst_var_rename {n k : ℕ} (ρ : Fin n → Fin k) (t : Tm C n) :
     subst (var ∘ ρ) t = rename ρ t := by
-  induction t generalizing k with
-  | var _ => rfl
-  | const _ => rfl
-  | app _ _ ihf iha => simp only [subst, rename, ihf, iha]
-  | lam _ _ ihA ihb => simp only [subst, rename, liftSub_var_comp, ihA, ihb]
-  | pi _ _ ihA ihB => simp only [subst, rename, liftSub_var_comp, ihA, ihB]
+  induction t generalizing k <;> simp only [subst, rename, liftSub_var_comp, *]; rfl
 
 /-- A lifted substitution after a lifted renaming is the lift of their composite (helper for
 `subst_rename`). -/
@@ -176,12 +156,7 @@ private theorem liftSub_comp_liftRen {n k l : ℕ} (ρ : Fin n → Fin k) (σ : 
 substituting $\sigma \circ \rho$ into $t$. -/
 theorem subst_rename {n k l : ℕ} (ρ : Fin n → Fin k) (σ : Fin k → Tm C l) (t : Tm C n) :
     subst σ (rename ρ t) = subst (σ ∘ ρ) t := by
-  induction t generalizing k l with
-  | var _ => rfl
-  | const _ => rfl
-  | app _ _ ihf iha => simp only [rename, subst, ihf, iha]
-  | lam _ _ ihA ihb => simp only [rename, subst, ihA, ihb, liftSub_comp_liftRen]
-  | pi _ _ ihA ihB => simp only [rename, subst, ihA, ihB, liftSub_comp_liftRen]
+  induction t generalizing k l <;> simp only [rename, subst, liftSub_comp_liftRen, *]; rfl
 
 /-- Renaming along a lifted renaming after a lifted substitution is the lift of the renamed
 substitution (helper for `rename_subst`). -/
@@ -199,12 +174,7 @@ private theorem rename_liftRen_liftSub {n k l : ℕ} (σ : Fin n → Tm C k) (ρ
 substituting into $t$ the renamings along $\rho$ of the pseudo-terms $\sigma(i)$. -/
 theorem rename_subst {n k l : ℕ} (σ : Fin n → Tm C k) (ρ : Fin k → Fin l) (t : Tm C n) :
     rename ρ (subst σ t) = subst (rename ρ ∘ σ) t := by
-  induction t generalizing k l with
-  | var _ => rfl
-  | const _ => rfl
-  | app _ _ ihf iha => simp only [subst, rename, ihf, iha]
-  | lam _ _ ihA ihb => simp only [subst, rename, ihA, ihb, rename_liftRen_liftSub]
-  | pi _ _ ihA ihB => simp only [subst, rename, ihA, ihB, rename_liftRen_liftSub]
+  induction t generalizing k l <;> simp only [subst, rename, rename_liftRen_liftSub, *]; rfl
 
 /-- Substituting along a lifted substitution after a lifted substitution is the lift of their
 composite (helper for `subst_comp`). -/
@@ -222,12 +192,7 @@ private theorem liftSub_subst_comp {n k l : ℕ} (σ : Fin n → Tm C k) (τ : F
 that sends each index $i$ to the substitution of $\tau$ into $\sigma(i)$. -/
 theorem subst_comp {n k l : ℕ} (σ : Fin n → Tm C k) (τ : Fin k → Tm C l) (t : Tm C n) :
     subst τ (subst σ t) = subst (subst τ ∘ σ) t := by
-  induction t generalizing k l with
-  | var _ => rfl
-  | const _ => rfl
-  | app _ _ ihf iha => simp only [subst, ihf, iha]
-  | lam _ _ ihA ihb => simp only [subst, ihA, ihb, liftSub_subst_comp]
-  | pi _ _ ihA ihB => simp only [subst, ihA, ihB, liftSub_subst_comp]
+  induction t generalizing k l <;> simp only [subst, liftSub_subst_comp, *]; rfl
 
 /-- **Instantiating a shifted body.** A body obtained by shifting the free variables of $t$ up by
 one does not use its bound variable, so instantiating it with any $a$ gives back $t$. -/
