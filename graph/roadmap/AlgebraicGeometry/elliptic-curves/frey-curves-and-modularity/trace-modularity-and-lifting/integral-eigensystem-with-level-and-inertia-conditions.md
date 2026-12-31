@@ -30,7 +30,7 @@ There are a positive integer $N$ and a sequence $a:\mathbb N\to\mathbb Z$ satisf
 ## Proof depends on
 
 - [A surjective representation matching the good traces](surjective-mod-three-representation-with-good-traces.md)
-- [Tame inertia away from three](tame-inertia-away-from-three-for-matching-traces.md)
+- [Inertia images at all primes away from three for matching semistable traces](inertia-images-at-all-primes-away-from-three-for-matching-semistable-traces.md)
 - [Inertia image at three in the presence of a fixed point](inertia-image-at-three-from-a-fixed-point.md)
 - [An explicit section of reduction](explicit-section-of-reduction-modulo-three.md)
 - [Weight-one traces with level control away from three](weight-one-traces-at-a-tame-level.md)
