@@ -2604,6 +2604,12 @@ def own_prerequisites(text: str, page: str = "page.md") -> tuple[list[str], list
     return list(dict.fromkeys(parsed.statement_targets)), list(dict.fromkeys(parsed.proof_targets))
 
 
+def complete(target) -> bool:
+    """Whether the Lean of *target* is complete, a definition or a proved result, so that it records every page its
+    declaration needs: neither a wanted declaration nor one of a module that holds a `sorry` (generate_wiki)."""
+    return target.statement if target.declaration in wiki.DEFINITION_DECLARATIONS else target.proof
+
+
 def cut_exactly(page: str, text: str) -> bool:
     """Whether link_edits drops a page's own dependency sections exactly as Autoform reads them: what it leaves holds
     no dependency link that Autoform reads (own_prerequisites), and every other part of the page, as Autoform splits it
@@ -2663,9 +2669,9 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
 
     The batch links the page when one pull request names it, whose candidates in its topic are exactly one declaration,
     still pageless, which may state no other page a `Graph:` line names; it then writes the page's row as linked_row
-    does and drops the page's own dependency sections (link_edits). It never links a page whose own dependency
-    sections link any page (own_prerequisites): the batch cannot tell whether the declaration's Lean records that
-    prerequisite, as a linked page's must (docs/graph/rules.md, "Leave no gaps"). Otherwise it links nothing, and gives
+    does and drops the page's own dependency sections (link_edits). It links a page whose own dependency sections link
+    any page (own_prerequisites) only to a complete declaration (complete), whose Lean records what it needs, as a
+    linked page's must (docs/graph/pages.md, "Leave no gaps"). Otherwise it links nothing, and gives
     no page to the pageless candidates in the page's topic, or to all the pageless candidates if none is there, of
     every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). For a candidate
     gone or deprecated at *head*, it withholds as well what the merges that took it away added in the page's topic or in
@@ -2686,6 +2692,8 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
         return plan
     rows = article_rows(head)
     states: dict[str, tuple] = {}
+    # What the own dependency sections of each page that the batch may link once its declaration is complete link.
+    needs: dict[str, str] = {}
     for article, numbers in claims.items():
         found = rows.get(article, [])
         if len(found) != 1:
@@ -2699,13 +2707,12 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             prerequisites = own_prerequisites(text, page)
             if prerequisites is None:
                 state, why = "keep", "Autoform cannot read the page: linking it is an editor's call"
-            elif targets := list(dict.fromkeys([*prerequisites[0], *prerequisites[1]])):
-                state, why = "keep", (f"its own dependency sections link {len(targets)} page(s), such as "
-                                      f"`{targets[0].replace('`', '')}`, and the batch cannot tell whether the "
-                                      "declaration's Lean records them: linking it is an editor's call")
             elif not cut_exactly(page, text):
                 state, why = "keep", ("the batch cannot drop its own dependency sections exactly as Autoform reads them: "
                                       "linking it is an editor's call")
+            elif targets := list(dict.fromkeys([*prerequisites[0], *prerequisites[1]])):
+                needs[article] = (f"its own dependency sections link {len(targets)} page(s), such as "
+                                  f"`{targets[0].replace('`', '')}`")
         if state == "linked":
             plan.linked[article] = numbers
         elif state == "none":
@@ -2837,7 +2844,11 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             if state == "keep":
                 pass
             elif len(near) == 1 and near[0] in pageless:
-                target = near[0]
+                if article not in needs or complete(now[near[0]][0]):
+                    target = near[0]
+                else:
+                    why = (f"{needs[article]}, and `{near[0]}`, its one candidate, is not complete, so its Lean may "
+                           "not record all of them: linking it is an editor's call")
             elif len(pool) == 1 and (pool[0] not in now or now[pool[0]][1]):
                 # Renamed, deprecated or removed since: what it became, which may get a page, is the editor's to judge.
                 where = " in its topic" if near else ""

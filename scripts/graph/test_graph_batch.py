@@ -3164,7 +3164,8 @@ class Batches(unittest.TestCase):
             ("far", "3"), ("s1", "4"), ("s2", "5"), ("held", "6"), ("kindless", "7"), ("field", "8"), ("part", "9"),
             ("unlisted", "f0"), ("extra", "0f"), ("twice", "ab"), ("mixed", "cd"), ("listed", "dc"), ("gapped", "fe"),
             ("renamed", "ef"), ("wgap", "ac"), ("vanish", "ca"), ("kept", "bd"), ("pre", "db"), ("shouty", "ae"),
-            ("fenced", "ea"), ("inst", "af"), ("bold", "fa"), ("dep", "b2"), ("proofdep", "b3"), ("moved", "b1"))}
+            ("fenced", "ea"), ("inst", "af"), ("bold", "fa"), ("dep", "b2"), ("proofdep", "b3"), ("moved", "b1"),
+            ("defdep", "b4"), ("sorried", "b5"))}
         sylow, basics = "Algebra/groups/sylow-theorems", "Algebra/groups/group-basics"
         seed = {"source": "mathgraph", "node": "mg_1", "revision": "r"}
         self.planned(f"{sylow}/sylow-counting.md", a["one"], {"org.atlas-wiki": {
@@ -3214,10 +3215,11 @@ class Batches(unittest.TestCase):
         fenced.write_text(fenced.read_text().replace("Fenced holds.\n", "Fenced holds.\n\n```\n## Depends on\n```\n\n"
                                                                           "More prose.\n"))
         self.planned(f"{sylow}/inst.md", a["inst"], {"org.atlas-wiki": {"kind": "instance"}})
-        # Pages whose own `## Depends on`, or `## Proof depends on`, links a linked page, which the declaration's Lean
-        # may not record.
+        # Pages whose own `## Depends on`, or `## Proof depends on`, links a page.
         self.planned(f"{sylow}/dep.md", a["dep"], depends=True)
         self.planned(f"{sylow}/proof-dep.md", a["proofdep"], proof="sylow.md")
+        self.planned(f"{sylow}/def-dep.md", a["defdep"], {"org.atlas-wiki": {"kind": "def"}}, depends=True)
+        self.planned(f"{sylow}/sorried.md", a["sorried"], depends=True)
         self.planned(f"{sylow}/moved.md", a["moved"])
         groups, wanted = "library/MathlibExt/Algebra/Groups.lean", "library/WantedExt/Algebra/SylowWanted.lean"
         (self.root / groups).write_text((self.root / groups).read_text().replace(
@@ -3276,7 +3278,7 @@ class Batches(unittest.TestCase):
         self.merge(21, lambda: self.add(groups, "listed_thm"))
         self.bodies["21"] = {"body": f"- Graph: {a['listed']}\n",
                              "html": f'<ul dir="auto">\n<li>Graph: {a["listed"]}</li>\n</ul>'}
-        # A page whose own `## Depends on` links a planned page: not linked.
+        # A page whose own `## Depends on` links a planned page, and a proved result: linked.
         self.merge(22, lambda: self.add(wanted, "gap_thm"), f"Graph: {a['gapped']}\n")
         # Two candidates as the merge added them, though later Lean takes one away: not linked.
         self.merge(23, lambda: (self.add(wanted, "ren_a"), self.add(wanted, "ren_b")), f"Graph: {a['renamed']}\n")
@@ -3301,9 +3303,14 @@ class Batches(unittest.TestCase):
         self.merge(33, lambda: self.add(groups, "bold_thm"))
         self.bodies["33"] = {"body": f"**Graph:** {a['bold']}\n",
                              "html": f'<p dir="auto"><strong>Graph:</strong> {a["bold"]}</p>'}
-        # One candidate each, but the page's own dependency sections link a page: not linked.
+        # The page's own dependency sections link a page: linked to a proved result or a definition, whose Lean records
+        # what it needs, but not to a result left with a `sorry`.
         self.merge(34, lambda: self.add(wanted, "dep_thm"), f"Graph: {a['dep']}\n")
         self.merge(35, lambda: self.add(wanted, "proofdep_thm"), f"Graph: {a['proofdep']}\n")
+        self.merge(40, lambda: self.declare(wanted, "def", "defdep_def"), f"Graph: {a['defdep']}\n")
+        self.merge(41, lambda: self.write("library/MathlibExt/Algebra/Sorried.lean", "namespace Ext\n\n/-- sorried_thm "
+                                          "holds. -/\ntheorem sorried_thm : True := by sorry\n\nend Ext\n"),
+                   f"Graph: {a['sorried']}\nPlace: MathlibExt/Algebra/Sorried -> Algebra/groups | Sylow theorems\n")
         # A word that is no article id, and a label in another case: notes, and the declarations get their pages.
         self.merge(36, lambda: self.add(groups, "odd_thm"), "Graph: af_ABC123, new\n")
         self.merge(37, lambda: self.add(groups, "cased_thm"), f"graph: af_{'e' * 24}\n")
@@ -3321,7 +3328,8 @@ class Batches(unittest.TestCase):
             "object": [{"location": {"declaration": "Ext.count_one"}}],
             "extensions": {"org.atlas-wiki": {"seed": seed}}})[1])
         linked = {a["one"]: "Ext.count_one", a["part"]: "Ext.part_thm", a["twice"]: "Ext.twice_b",
-                  a["mixed"]: "Ext.mixed_near"}
+                  a["mixed"]: "Ext.mixed_near", a["gapped"]: "Ext.gap_thm", a["dep"]: "Ext.dep_thm",
+                  a["proofdep"]: "Ext.proofdep_thm", a["defdep"]: "Ext.defdep_def"}
         for article, name in linked.items():
             self.assertEqual(rows[article]["object"], [{"location": {"declaration": name}}])
         self.assertEqual({article: row for article, row in rows.items() if article in before and article not in linked},
@@ -3329,19 +3337,23 @@ class Batches(unittest.TestCase):
         roadmap = self.root / "graph/roadmap"
         page = (roadmap / sylow / "sylow-counting.md").read_text()
         self.assertEqual(page, "# Sylow counting\n\nSylow counting holds.\n\n## Sources\n\n- A book.\n")
+        # A linked page loses its own dependency sections: the build writes those its Lean records.
+        for name in ("gapped", "dep", "proof-dep", "def-dep"):
+            self.assertNotIn("epends on", (roadmap / sylow / f"{name}.md").read_text())
         pages = {path.name for path in roadmap.rglob("*.md")}
         withheld = ["far_thm", "held_fix", "several_a", "several_b", "shared_thm", "two_a", "two_b", "kindless_thm",
-                    "unlisted_thm", "extra_thm", "field_thm", "node_thm", "gap_thm", "ren_a", "wgap_stmt", "van_b",
-                    "shouty_thm", "fenced_thm", "inst_helper", "dep_thm", "proofdep_thm", "mv_b"]
-        for name in ["count_one", "part_thm", "twice_b", "mixed_near", *withheld]:
+                    "unlisted_thm", "extra_thm", "field_thm", "node_thm", "ren_a", "wgap_stmt", "van_b",
+                    "shouty_thm", "fenced_thm", "inst_helper", "sorried_thm", "mv_b"]
+        for name in ["count_one", "part_thm", "twice_b", "mixed_near", "gap_thm", "dep_thm", "proofdep_thm", "defdep_def",
+                     *withheld]:
             self.assertNotIn(name.replace("_", "-") + ".md", pages)
         for name in ("rings-thm.md", "edited-thm.md", "hidden-thm.md", "mismatch-thm.md", "twice-a.md", "mixed-far.md",
                      "listed-thm.md", "nobody-thm.md", "bold-thm.md", "odd-thm.md", "cased-thm.md"):
             self.assertIn(name, pages)
         self.assertNotIn("van-a.md", pages)
         self.assertNotIn("mv-a.md", pages)
-        self.assertIn("- 4 planned pages that merged pull requests' `Graph:` lines name linked to a declaration; 21 "
-                      "left for an editor, and 22 declarations that may state them given no page.", text)
+        self.assertIn("- 8 planned pages that merged pull requests' `Graph:` lines name linked to a declaration; 19 "
+                      "left for an editor, and 20 declarations that may state them given no page.", text)
         self.assertEqual((roadmap / sylow / "fenced.md").read_text(), "# Fenced\n\nFenced holds.\n\n```\n## Depends on\n"
                          "```\n\nMore prose.\n\n## Sources\n\n- A book.\n")
         for line in (f"- linked `{a['one']}` (kind `theorem`) to `Ext.count_one` (a Lean `theorem`), from #1's `Graph:` "
@@ -3374,26 +3386,25 @@ class Batches(unittest.TestCase):
                      "counterparts and its seed: linking it is an editor's call; given no page: `Ext.extra_thm`",
                      f"`{a['field']}` (`Algebra/groups/in-field.md`): #15 adds documented declarations that could state "
                      "it, but the page sits right in a field's folder, in no topic; given no page: `Ext.field_thm`",
-                     f"`{a['gapped']}` (`{sylow}/gapped.md`): #22 names it; its own dependency sections link 1 page(s), "
-                     "such as `sylow-several.md`, and the batch cannot tell whether the declaration's Lean records them: "
-                     "linking it is an editor's call; given no page: `Ext.gap_thm`",
-                     f"`{a['dep']}` (`{sylow}/dep.md`): #34 names it; its own dependency sections link 1 page(s), such as "
-                     "`../sylow-theorems/sylow.md`, and the batch cannot tell whether the declaration's Lean records them: "
-                     "linking it is an editor's call; given no page: `Ext.dep_thm`",
-                     f"`{a['proofdep']}` (`{sylow}/proof-dep.md`): #35 names it; its own dependency sections link 1 "
-                     "page(s), such as `sylow.md`, and the batch cannot tell whether the declaration's Lean records them: "
-                     "linking it is an editor's call; given no page: `Ext.proofdep_thm`",
+                     f"- linked `{a['dep']}` (kind `theorem`) to `Ext.dep_thm` (a Lean `theorem`), from #34's `Graph:` "
+                     f"line: `{sylow}/dep.md`\n",
+                     f"- linked `{a['defdep']}` (kind `def`) to `Ext.defdep_def` (a Lean `def`), from #40's `Graph:` "
+                     f"line: `{sylow}/def-dep.md`\n",
+                     f"`{a['sorried']}` (`{sylow}/sorried.md`): #41 names it; its own dependency sections link 1 page(s), "
+                     "such as `../sylow-theorems/sylow.md`, and `Ext.sorried_thm`, its one candidate, is not complete, so "
+                     "its Lean may not record all of them: linking it is an editor's call; given no page: "
+                     "`Ext.sorried_thm`",
                      "#36: 1 word(s) of its `Graph:` line that start like an article id left out: an article id is "
                      "`af_` and 24 lower-case hexadecimal digits",
                      "#37: 1 line(s) labelled as a `Graph:` line in another case left out: only `Graph:` counts",
                      f"`{a['renamed']}` (`{sylow}/renamed.md`): #23 adds 2 documented declarations in its topic that "
                      "could state it; given no page: `Ext.ren_a`",
                      f"`{a['wgap']}` (`{sylow}/wanted-gap.md`): #25 names it; its own dependency sections link 1 "
-                     "page(s), such as `pre-wanted.md`, and the batch cannot tell whether the declaration's Lean records "
-                     "them: linking it is an editor's call; given no page: `Ext.wgap_stmt`",
-                     f"`{a['shouty']}` (`{sylow}/shouty.md`): #30 names it; its own dependency sections link 1 page(s), "
-                     "such as `../sylow-theorems/sylow.md`, and the batch cannot tell whether the declaration's Lean "
-                     "records them: linking it is an editor's call; given no page: `Ext.shouty_thm`",
+                     "page(s), such as `pre-wanted.md`, and `Ext.wgap_stmt`, its one candidate, is not complete, so its "
+                     "Lean may not record all of them: linking it is an editor's call; given no page: `Ext.wgap_stmt`",
+                     f"`{a['shouty']}` (`{sylow}/shouty.md`): #30 names it; the batch cannot drop its own dependency "
+                     "sections exactly as Autoform reads them: linking it is an editor's call; given no page: "
+                     "`Ext.shouty_thm`",
                      f"`{a['fenced']}` (`{sylow}/fenced.md`): #31 names it; the batch cannot drop its own dependency "
                      "sections exactly as Autoform reads them: linking it is an editor's call; given no page: "
                      "`Ext.fenced_thm`",
@@ -3429,10 +3440,9 @@ class Batches(unittest.TestCase):
         self.addCleanup(written.unlink, True)
         result = self.tool("verify", commit, "--body", str(written))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("once the 4 planned pages of the link plan are linked, withholding 22 declarations",
+        self.assertIn("once the 8 planned pages of the link plan are linked, withholding 20 declarations",
                       result.stdout)
-        self.assertIn("The declarations it withholds, so with no page: Ext.dep_thm, Ext.extra_thm, Ext.far_thm, ",
-                      result.stdout)
+        self.assertIn("The declarations it withholds, so with no page: Ext.extra_thm, Ext.far_thm, ", result.stdout)
         self.assertEqual(written.read_text(), text)
 
     def test_what_replaced_a_candidate_is_withheld_for_any_page_left_unlinked(self) -> None:
@@ -3442,7 +3452,7 @@ class Batches(unittest.TestCase):
         self.planned(f"{sylow}/two-renamed.md", two)
         self.planned(f"{sylow}/several-renamed.md", several)
         self.base = self.commit("planned pages")
-        # A page the batch keeps for an editor, whose one candidate a later pull request renames.
+        # A page whose own dependency sections link a page, whose one candidate a later pull request renames.
         self.merge(1, lambda: self.add(wanted, "kr_a"), f"Graph: {kept}\n")
         self.merge(2, lambda: (self.remove(wanted, "kr_a"), self.add(wanted, "kr_b")))
         # A page two pull requests name, one of whose candidates a later pull request renames.
@@ -3458,10 +3468,9 @@ class Batches(unittest.TestCase):
         pages = {path.name for path in (self.root / "graph/roadmap").rglob("*.md")}
         for name in ("kr-b.md", "mr-a2.md", "mr-c.md", "ar-2.md", "ar-3.md"):
             self.assertNotIn(name, pages)
-        for line in (f"- `{kept}` (`{sylow}/kept-renamed.md`): #1 names it; its own dependency sections link 1 page(s), "
-                     "such as `../sylow-theorems/sylow.md`, and the batch cannot tell whether the declaration's Lean "
-                     "records them: linking it is an editor's call; `Ext.kr_a` is gone or deprecated on `main` now, and "
-                     "the pull requests that took it away add `Ext.kr_b` in its topic; given no page: `Ext.kr_b`\n",
+        for line in (f"- `{kept}` (`{sylow}/kept-renamed.md`): `Ext.kr_a`, the one declaration in its topic that #1 adds "
+                     "and that could state it, is gone or deprecated on `main` now, and the pull requests that took it "
+                     "away add these in its topic; given no page: `Ext.kr_b`\n",
                      f"- `{two}` (`{sylow}/two-renamed.md`): #3, #4 name it, and the batch does not choose between them; "
                      "`Ext.mr_a` is gone or deprecated on `main` now, and the pull requests that took it away add "
                      "`Ext.mr_a2` in its topic; given no page: `Ext.mr_a2`, `Ext.mr_c`\n",
@@ -3658,8 +3667,9 @@ class Batches(unittest.TestCase):
         for name in ("br-b.md", "u-b.md", "in-b.md", "s-b.md", "s-far2.md", "s-near.md", "mo-b.md"):
             self.assertNotIn(name, pages)
         self.assertIn("br-y.md", pages)
-        for line in (f"`Ext.br_a` is gone or deprecated on `main` now, and the pull requests that took it away add "
-                     "`Ext.br_b` in its topic; given no page: `Ext.br_b`\n",
+        for line in (f"- `{bridged}` (`{sylow}/bridged.md`): `Ext.br_a`, the one declaration in its topic that #1 adds "
+                     "and that could state it, is gone or deprecated on `main` now, and the pull requests that took it "
+                     "away add these in its topic; given no page: `Ext.br_b`\n",
                      f"- `{unplaced}` (`{sylow}/unplaced-renamed.md`): `Ext.u_a`, the one declaration that #4 adds and "
                      "that could state it, is gone or deprecated on `main` now, and the pull requests that took it away "
                      "add these; given no page: `Ext.u_b`\n",
