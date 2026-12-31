@@ -74,6 +74,15 @@ private theorem le_modularSchurNumber_of_partition_le {m k k' l n : ℕ} (hm : 0
   (le_modularSchurNumber_iff hm (Nat.lt_of_lt_of_le hk hkk')).mpr
     (hasSumFreePartitionMod_mono_colors hkk' h)
 
+/-- Let $m,k,l,n$ be natural numbers with $m,k > 0$. If $\{1,\ldots,n\}$ admits a partition into
+$k$ possibly empty $l$-sum-free classes modulo $m$ but $\{1,\ldots,n+1\}$ does not, then the
+modular Schur number $S_m(k,l)$ equals $n$. -/
+private theorem modularSchurNumber_eq_of_partition {m k l n : ℕ} (hm : 0 < m) (hk : 0 < k)
+    (hn : HasSumFreePartitionMod m k l n) (hsucc : ¬ HasSumFreePartitionMod m k l (n + 1)) :
+    modularSchurNumber m k l = n := by
+  rw [← le_modularSchurNumber_iff hm hk] at hn hsucc
+  exact le_antisymm (Nat.le_of_not_lt hsucc) hn
+
 -- Any `l`-tuple taking values in `{a, b}` sums to `t * a + (l - t) * b` for some `t ≤ l`.
 private theorem exists_linear_eq_sum_pair :
     ∀ {l : ℕ} (a b : ℤ) (x : Fin l → ℤ), (∀ i, x i = a ∨ x i = b) →
@@ -298,74 +307,35 @@ theorem modularSchurNumber_six (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
   · rintro (⟨rfl, hl3⟩ | ⟨hk2, hl4⟩)
     · exact (modularSchurNumber_one_eq_one_iff l 6 hl2 (by decide) h1).mpr (by omega)
     · exact (modularSchurNumber_two_mul k l 3 hk2 (by decide) hl h1).1 hl4
-  · rintro (⟨rfl, rfl⟩ | ⟨hk2, hl35⟩)
-    · have hlt : modularSchurNumber 6 1 3 < 3 :=
-        modularSchurNumber_lt_of_modEq 6 1 3 3 (by decide) (by decide) (by decide) (by decide)
-          (by decide)
-      have hge : 2 ≤ modularSchurNumber 6 1 3 :=
-        (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-          (hasSumFreePartitionMod_of_pair_classes (by decide) ![0, 0] ![1] ![2]
-            (by decide) (by decide))
+  · intro h
+    unfold Nat.ModEq at h
+    have hlmod2 : l ≡ 1 [MOD 6 / Nat.gcd 3 6] := by
+      change l % 2 = 1
       omega
-    · have hgcd : 6 / Nat.gcd 3 6 = 2 := by decide
-      have hlmod2 : l ≡ 1 [MOD 6 / Nat.gcd 3 6] := by
-        rw [hgcd]
-        change l % 2 = 1 % 2
-        rcases hl35 with h3 | h5
-        · change l % 6 = 3 % 6 at h3
-          omega
-        · change l % 6 = 5 % 6 at h5
-          omega
-      have hlt : modularSchurNumber 6 k l < 3 :=
-        modularSchurNumber_lt_of_modEq 6 k l 3 hk hl (by decide) (by decide) hlmod2
-      have hne4 : ¬ l ≡ 3 + 1 [MOD 2 * 3] := by
-        intro h4
-        change l % 6 = 4 % 6 at h4
-        rcases hl35 with h3 | h5
-        · change l % 6 = 3 % 6 at h3
-          omega
-        · change l % 6 = 5 % 6 at h5
-          omega
-      have hge : 2 ≤ modularSchurNumber 6 k l :=
-        (modularSchurNumber_two_mul k l 3 hk2 (by decide) hl h1).2 hne4
+    have hlt : modularSchurNumber 6 k l < 3 :=
+      modularSchurNumber_lt_of_modEq 6 k l 3 hk hl (by decide) (by decide) hlmod2
+    refine le_antisymm (Nat.le_of_lt_succ hlt) ?_
+    rcases h with ⟨rfl, rfl⟩ | ⟨hk2, hl35⟩
+    · exact (le_modularSchurNumber_iff (by decide) hk).mpr
+        (hasSumFreePartitionMod_of_pair_classes hk ![0, 0] ![1] ![2] (by decide) (by decide))
+    · apply (modularSchurNumber_two_mul k l 3 hk2 (by decide) hl h1).2
+      change l % 6 ≠ 4
       omega
   · rintro ⟨rfl, hl02, hl6⟩
-    have hlmod : l % 6 = 0 ∨ l % 6 = 2 := by
-      rcases hl02 with h0 | h2
-      · change l % 6 = 0 % 6 at h0
-        omega
-      · change l % 6 = 2 % 6 at h2
-        omega
-    have hge : 3 ≤ modularSchurNumber 6 2 l :=
-      (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-        (hasSumFreePartitionMod_six_even (k := 1) (by decide) (by omega) (by omega))
-    have hle : modularSchurNumber 6 2 l ≤ 3 := by
-      by_contra! h
-      exact not_hasSumFreePartitionMod_six_two_four hlmod hl6
-        ((le_modularSchurNumber_iff (by decide) (by decide)).mp (by omega))
-    omega
+    change l % 6 = 0 ∨ l % 6 = 2 at hl02
+    exact modularSchurNumber_eq_of_partition (by decide) hk
+      (hasSumFreePartitionMod_six_even (k := 1) (by decide) (by omega) (by omega))
+      (not_hasSumFreePartitionMod_six_two_four hl02 hl6)
   · rintro ⟨rfl, rfl⟩
-    have hge : 4 ≤ modularSchurNumber 6 2 2 :=
-      (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-        (hasSumFreePartitionMod_of_pair_classes (by decide) ![0, 1, 1, 0] ![1, 2] ![4, 3]
-          (by decide) (by decide))
-    have hle : modularSchurNumber 6 2 2 ≤ 4 := by
-      by_contra! h
-      exact not_hasSumFreePartitionMod_six_two_two_five
-        ((le_modularSchurNumber_iff (by decide) (by decide)).mp (by omega))
-    omega
+    exact modularSchurNumber_eq_of_partition (by decide) hk
+      (hasSumFreePartitionMod_of_pair_classes hk ![0, 1, 1, 0] ![1, 2] ![4, 3]
+        (by decide) (by decide))
+      not_hasSumFreePartitionMod_six_two_two_five
   · rintro ⟨hk3, hl02⟩
-    have hlmod : l % 6 = 0 ∨ l % 6 = 2 := by
-      rcases hl02 with h0 | h2
-      · change l % 6 = 0 % 6 at h0
-        omega
-      · change l % 6 = 2 % 6 at h2
-        omega
-    have hge : 5 ≤ modularSchurNumber 6 k l :=
-      le_modularSchurNumber_of_partition_le (m := 6) (k := 3) (by decide) (by decide) hk3
-        (hasSumFreePartitionMod_six_even (k := 2) (by decide) (by omega) (by omega))
-    have hle : modularSchurNumber 6 k l ≤ 5 := modularSchurNumber_le_sub_one (by decide) hk
-    omega
+    change l % 6 = 0 ∨ l % 6 = 2 at hl02
+    refine le_antisymm (modularSchurNumber_le_sub_one (by decide) hk) ?_
+    exact le_modularSchurNumber_of_partition_le (by decide) (by decide) hk3
+      (hasSumFreePartitionMod_six_even (k := 2) (by decide) (by omega) (by omega))
 
 /-- **Modular Schur numbers modulo 7.** Let $k$ and $l$ be positive integers and let $S_7(k, l)$
 be the generalized Schur number modulo $7$. If $l \equiv 1 \pmod 7$, then $S_7(k, l) = 0$.
@@ -397,95 +367,47 @@ theorem modularSchurNumber_seven (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
   · rintro ⟨rfl, hl3⟩
     exact (modularSchurNumber_one_eq_one_iff l 7 hl2 (by decide) h1).mpr (by omega)
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, hl4⟩)
-    · have hge : 2 ≤ modularSchurNumber 7 1 3 :=
-        (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-          (hasSumFreePartitionMod_of_pair_classes (by decide) ![0, 0] ![1] ![2]
-            (by decide) (by decide))
-      have hle : modularSchurNumber 7 1 3 ≤ 2 := by
-        by_contra! h
-        obtain ⟨c, hc⟩ := (le_modularSchurNumber_iff (by decide) (by decide)).mp
-          (by omega : 3 ≤ modularSchurNumber 7 1 3)
-        exact not_same_color_of_pair_sum hc (a := 1) (b := 1) (y := 3) (t := 0)
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-          (Subsingleton.elim _ _) (Subsingleton.elim _ _) (by decide)
-      omega
+    · exact modularSchurNumber_eq_of_partition (by decide) hk
+        (hasSumFreePartitionMod_of_pair_classes hk ![0, 0] ![1] ![2] (by decide) (by decide))
+        (not_hasSumFreePartitionMod_of_pair_sums [(0, 0, 0, 2)] (by decide) (by decide))
     · rcases eq_or_lt_of_le hl4 with rfl | hl5
-      · have hge : 2 ≤ modularSchurNumber 7 2 4 := by
-          simpa only [pow_one] using le_modularSchurNumber_prime_pow 7 1 2 4 Nat.prime_seven
-            (by decide) (by decide) h1 (by decide) (by decide)
-        have hle : modularSchurNumber 7 2 4 ≤ 2 := by
-          by_contra! h
-          exact not_hasSumFreePartitionMod_seven_two_four
-            ((le_modularSchurNumber_iff (by decide) (by decide)).mp (by omega))
-        omega
+      · exact modularSchurNumber_eq_of_partition (by decide) hk
+          (hasSumFreePartitionMod_of_pair_classes hk ![0, 1] ![1, 2] ![1, 2]
+            (by decide) (by decide))
+          not_hasSumFreePartitionMod_seven_two_four
       · exact modularSchurNumber_seven_ge_five_le_six (by decide) (by decide) (by omega) h1
   · rintro (⟨rfl, rfl | rfl⟩ | ⟨rfl, hl5⟩)
-    · have hge : 3 ≤ modularSchurNumber 7 2 2 :=
-        (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-          (hasSumFreePartitionMod_of_pair_classes (by decide) ![0, 1, 0] ![1, 2] ![3, 2]
-            (by decide) (by decide))
-      have hle : modularSchurNumber 7 2 2 ≤ 3 := by
-        by_contra! h
-        exact not_hasSumFreePartitionMod_seven_two_two
-          ((le_modularSchurNumber_iff (by decide) (by decide)).mp (by omega))
-      omega
-    · have hge : 3 ≤ modularSchurNumber 7 2 3 :=
-        (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-          (hasSumFreePartitionMod_of_pair_classes (by decide) ![0, 0, 1] ![1, 3] ![2, 3]
-            (by decide) (by decide))
-      have hle : modularSchurNumber 7 2 3 ≤ 3 := by
-        by_contra! h
-        exact not_hasSumFreePartitionMod_seven_two_three
-          ((le_modularSchurNumber_iff (by decide) (by decide)).mp (by omega))
-      omega
+    · exact modularSchurNumber_eq_of_partition (by decide) hk
+        (hasSumFreePartitionMod_of_pair_classes hk ![0, 1, 0] ![1, 2] ![3, 2]
+          (by decide) (by decide))
+        not_hasSumFreePartitionMod_seven_two_two
+    · exact modularSchurNumber_eq_of_partition (by decide) hk
+        (hasSumFreePartitionMod_of_pair_classes hk ![0, 0, 1] ![1, 3] ![2, 3]
+          (by decide) (by decide))
+        not_hasSumFreePartitionMod_seven_two_three
     · exact modularSchurNumber_seven_ge_five_le_six (by decide) (by decide) hl5 h1
   · rintro ⟨rfl, hl5⟩
     exact modularSchurNumber_seven_ge_five_le_six (by decide) (by decide) hl5 h1
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, hl5⟩)
-    · have hge : 5 ≤ modularSchurNumber 7 3 3 :=
-        (le_modularSchurNumber_iff (by decide) (by decide)).mpr
-          (hasSumFreePartitionMod_of_pair_classes (by decide) ![0, 0, 1, 2, 1] ![1, 3, 4] ![2, 5, 4]
-            (by decide) (by decide))
-      have hle : modularSchurNumber 7 3 3 ≤ 5 := by
-        by_contra! h
-        exact not_hasSumFreePartitionMod_seven_three_three_six
-          ((le_modularSchurNumber_iff (by decide) (by decide)).mp (by omega))
-      omega
+    · exact modularSchurNumber_eq_of_partition (by decide) hk
+        (hasSumFreePartitionMod_of_pair_classes hk ![0, 0, 1, 2, 1] ![1, 3, 4] ![2, 5, 4]
+          (by decide) (by decide))
+        not_hasSumFreePartitionMod_seven_three_three_six
     · exact modularSchurNumber_seven_ge_five_le_six (by decide) (by decide) hl5 h1
-  · rintro (⟨rfl, rfl | rfl⟩ | ⟨hk45, hl2', hl4'⟩ | hk6)
-    · have hge : 6 ≤ modularSchurNumber 7 3 2 :=
-        (le_modularSchurNumber_iff (by decide) (by decide)).mpr
+  · rw [← or_assoc]
+    rintro (h | hk6)
+    · have hk3 : 3 ≤ k := by omega
+      refine le_antisymm (modularSchurNumber_le_sub_one (by decide) hk) ?_
+      rcases (by omega : l = 2 ∨ (l = 3 ∧ 4 ≤ k) ∨ l = 4) with rfl | ⟨rfl, hk4⟩ | rfl
+      · exact le_modularSchurNumber_of_partition_le (by decide) (by decide) hk3
           (hasSumFreePartitionMod_of_pair_classes (by decide)
             ![0, 1, 0, 2, 1, 2] ![1, 2, 4] ![3, 5, 6] (by decide) (by decide))
-      have hle : modularSchurNumber 7 3 2 ≤ 6 :=
-        modularSchurNumber_le_sub_one (by decide) (by decide)
-      omega
-    · have hge : 6 ≤ modularSchurNumber 7 3 4 :=
-        (le_modularSchurNumber_iff (by decide) (by decide)).mpr
+      · exact le_modularSchurNumber_of_partition_le (by decide) (by decide) hk4
+          (hasSumFreePartitionMod_of_pair_classes (by decide)
+            ![0, 0, 1, 2, 1, 3] ![1, 3, 4, 6] ![2, 5, 4, 6] (by decide) (by decide))
+      · exact le_modularSchurNumber_of_partition_le (by decide) (by decide) hk3
           (hasSumFreePartitionMod_of_pair_classes (by decide)
             ![0, 1, 2, 2, 1, 0] ![1, 2, 3] ![6, 5, 4] (by decide) (by decide))
-      have hle : modularSchurNumber 7 3 4 ≤ 6 :=
-        modularSchurNumber_le_sub_one (by decide) (by decide)
-      omega
-    · have hk3 : 3 ≤ k := by omega
-      have hk4 : 4 ≤ k := by omega
-      have hle : modularSchurNumber 7 k l ≤ 6 := modularSchurNumber_le_sub_one (by decide) hk
-      rcases (by omega : l = 2 ∨ l = 3 ∨ l = 4) with rfl | rfl | rfl
-      · have hge : 6 ≤ modularSchurNumber 7 k 2 :=
-          le_modularSchurNumber_of_partition_le (m := 7) (k := 3) (by decide) (by decide) hk3
-            (hasSumFreePartitionMod_of_pair_classes (by decide)
-              ![0, 1, 0, 2, 1, 2] ![1, 2, 4] ![3, 5, 6] (by decide) (by decide))
-        omega
-      · have hge : 6 ≤ modularSchurNumber 7 k 3 :=
-          le_modularSchurNumber_of_partition_le (m := 7) (k := 4) (by decide) (by decide) hk4
-            (hasSumFreePartitionMod_of_pair_classes (by decide)
-              ![0, 0, 1, 2, 1, 3] ![1, 3, 4, 6] ![2, 5, 4, 6] (by decide) (by decide))
-        omega
-      · have hge : 6 ≤ modularSchurNumber 7 k 4 :=
-          le_modularSchurNumber_of_partition_le (m := 7) (k := 3) (by decide) (by decide) hk3
-            (hasSumFreePartitionMod_of_pair_classes (by decide)
-              ![0, 1, 2, 2, 1, 0] ![1, 2, 3] ![6, 5, 4] (by decide) (by decide))
-        omega
     · simpa only [pow_one] using modularSchurNumber_prime_pow_eq 7 1 k l Nat.prime_seven
         (by decide) hl h1 (by simpa only [pow_one] using hk6)
 
