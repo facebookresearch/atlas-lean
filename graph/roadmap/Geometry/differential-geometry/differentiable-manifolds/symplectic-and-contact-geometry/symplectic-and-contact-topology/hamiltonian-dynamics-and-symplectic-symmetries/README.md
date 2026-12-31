@@ -7,6 +7,7 @@ Extends the Euclidean integrability pages in [Liouville–Arnold theorem](../../
 - [Hamiltonian vector fields and the symplectic Poisson bracket](hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
 - [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](hamiltonian-diffeomorphism-group.md)
 - [The Flux homomorphism and the flux group](flux-homomorphism-and-flux-group.md)
+- [Loops of symplectomorphisms with prescribed flux classes](loops-of-symplectomorphisms-with-prescribed-flux-classes.md)
 - [Banyaga's flux characterization of Hamiltonian isotopies](banyaga-flux-characterization.md)
 - [Flux in the cotangent chart of the diagonal](flux-in-the-diagonal-cotangent-chart.md)
 - [Ono's theorem on the discreteness of the flux group](ono-flux-conjecture.md)

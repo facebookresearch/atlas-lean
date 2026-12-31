@@ -26,13 +26,19 @@ $$
 ## Proof depends on
 
 - [The Flux homomorphism and the flux group](flux-homomorphism-and-flux-group.md)
-- [Moser's stability theorem](../linear-and-local-symplectic-geometry/moser-stability-theorem.md)
-- [Hodge decomposition theorem](../../../riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-decomposition-theorem.md)
+- [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](hamiltonian-diffeomorphism-group.md)
+- [Smooth primitives of a smooth family of exact one-forms](../../../differential-forms-and-integration/smooth-primitives-of-a-family-of-exact-one-forms.md), for the Hamiltonian functions of an isotopy whose forms $\iota_{X_t}\omega$ are exact
+- [Loops of symplectomorphisms with prescribed flux classes](loops-of-symplectomorphisms-with-prescribed-flux-classes.md), with the classes $[\iota_{X_t}\omega]$ of the given isotopy
+- [Symplectic vector fields and Cartan's magic formula](../linear-and-local-symplectic-geometry/symplectic-vector-field-and-cartan-formula.md)
 
 ## Expansion
 
-- Existence of smoothly varying primitives for a smooth family of exact $1$-forms.
-- For an isotopy of zero flux, existence of a symplectic isotopy homotopic to the constant identity path relative to its endpoints, with the same instantaneous cohomology classes $[\iota_{X_t}\omega]$ as the given isotopy, where $X_t = \dot\psi_t \circ \psi_t^{-1}$.
+The two steps, smooth primitives for a smooth family of exact one-forms, and a symplectic isotopy that is homotopic to the constant path and has the same instantaneous classes as the given isotopy, have pages, listed above. It remains to compare the statement and its proof with the cited places.
+
+## Related results
+
+- [Moser's stability theorem](../linear-and-local-symplectic-geometry/moser-stability-theorem.md), whose proof uses smooth primitives for a family of exact two-forms
+- [Hodge decomposition theorem](../../../riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-decomposition-theorem.md), which gives another choice of smooth primitives on a closed oriented Riemannian manifold
 
 ## Sources
 
