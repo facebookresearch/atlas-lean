@@ -48,8 +48,7 @@ example (η : GlobalForms ℂ (Coords 1) (Coords 1) 0) :
       ∀ z : Coords 1, z 0 = 0 →
         (wedgeProd fun j ↦ (mvfderiv 𝓘(ℂ, Coords 1) (coord 0 j) z).toLinearMap).wedgeFin
           (η.1 ⟨z, trivial⟩).toAlternatingMap = 0 := by
-  have h := restrict_eq_zero_iff_wedge_eq_zero (d := 1) le_rfl le_rfl contMDiff_coord
-    linearIndependent_coord η
+  have h := restrict_eq_zero_iff_wedge_eq_zero (d := 1) linearIndependent_coord η
   simp only [coord, forall_const] at h
   refine Iff.trans (forall₂_congr fun z _ ↦ ⟨fun h0 ↦ ?_, fun h0 ↦ ?_⟩) h
   · ext v
@@ -121,7 +120,7 @@ example : letI := lineChartedSpace
     pullback ℂ (Coords (2 - 1)) {z | ∀ j, coord 1 j z = 0} (Coords 2) (Coords 2) Subtype.val
       (constForm (EuclideanSpace.proj 0)).1 = 0 := by
   let := lineChartedSpace
-  refine (pullback_subtypeVal_eq_zero_iff le_rfl one_le_two contMDiff_coord linearIndependent_coord
+  refine (pullback_subtypeVal_eq_zero_iff contMDiff_coord linearIndependent_coord
     isImmersion_line _).mpr fun z _ ↦ ?_
   have h : (wedgeProd fun _ : Fin 2 ↦
       (EuclideanSpace.proj 0 : (Coords 2) →L[ℂ] ℂ).toLinearMap) = 0 := by
@@ -138,7 +137,7 @@ example : letI := lineChartedSpace
 example : ¬ ∀ z, (∀ j, coord 1 j z = 0) →
     (wedgeProd fun j ↦ (mvfderiv 𝓘(ℂ, Coords 2) (coord 1 j) z).toLinearMap).wedgeFin
       ((constForm (EuclideanSpace.proj 1)).1 ⟨z, trivial⟩).toAlternatingMap = 0 := by
-  rw [← restrict_eq_zero_iff_wedge_eq_zero le_rfl one_le_two contMDiff_coord linearIndependent_coord]
+  rw [← restrict_eq_zero_iff_wedge_eq_zero linearIndependent_coord]
   intro h
   let v : TangentSpace 𝓘(ℂ, Coords 2) (0 : Coords 2) := (EuclideanSpace.single 1 1 : Coords 2)
   have hv : v ∈ ⨅ j, (mvfderiv 𝓘(ℂ, Coords 2) (coord 1 j) 0).ker := by

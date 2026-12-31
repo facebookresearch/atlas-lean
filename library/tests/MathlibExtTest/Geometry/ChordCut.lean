@@ -43,15 +43,10 @@ private noncomputable def arc (s t : ℝ) : Plane := !₂[t, s * t * (1 - t)]
 private noncomputable def chord : ℝ → Plane := AffineMap.lineMap !₂[0, 0] !₂[1, 0]
 
 example (F U V : Set Plane) (h : jordan F (join (arc 1) (arc (-1))))
-    (hi : openSegment ℝ (!₂[0, 0] : Plane) !₂[1, 0] ⊆ interior F)
     (hu : jordan U (join (arc 1) chord)) (hv : jordan V (join (arc (-1)) chord)) :
     per (join (arc 1) chord) ≤ per (join (arc 1) (arc (-1))) ∧
     per (join (arc (-1)) chord) ≤ per (join (arc 1) (arc (-1))) := by
-  have hn : (!₂[0, 0] : Plane) ≠ !₂[1, 0] := by
-    intro e
-    have := congrArg (fun x : Plane ↦ x 0) e
-    norm_num at this
   have ends (s : ℝ) : arc s 0 = !₂[0, 0] ∧ arc s 1 = !₂[1, 0] := by simp [arc]
   have applyCut (G : Set Plane) (c : ℝ → Plane) :=
-    regions F G (arc 1) (arc (-1)) c _ _ hn (ends 1).1 (ends (-1)).1 (ends 1).2 (ends (-1)).2 h hi
+    regions F G (arc 1) (arc (-1)) c _ _ (ends 1).1 (ends (-1)).1 (ends 1).2 (ends (-1)).2 h
   exact ⟨(applyCut U _ (Or.inl rfl) hu).2.2, (applyCut V _ (Or.inr rfl) hv).2.2⟩

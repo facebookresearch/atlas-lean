@@ -30,8 +30,8 @@ is one for an empty list.
 
 The membership test is `Submodule.mem_colon` with `smul_eq_mul`. Testing the generator uses
 `Ideal.mem_colon_span_singleton` and `Ideal.mem_span_singleton`. The empty product is
-`Fintype.prod_empty`. The hypotheses `_ha` and `_hb` retain the nonzero-ideal assumptions
-but follow from the given factorizations into primes up to units.
+`Fintype.prod_empty`. Nonvanishing of `a` and `b` follows automatically from their prime
+factorizations up to units.
 
 Source: Andreas Gathmann, *Commutative Algebra*,
 <https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf>,
@@ -45,7 +45,7 @@ specialization to the ideals of the integers (not read; unverified). -/
 public theorem quotient {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
     {t : ℕ} (p : Fin t → R) (hp : ∀ i, Prime (p i))
     (hd : Pairwise fun i j => ¬ Associated (p i) (p j)) (u v : Fin t → ℕ)
-    (a b : R) (_ha : a ≠ 0) (_hb : b ≠ 0)
+    (a b : R)
     (hu : Associated a (∏ i, p i ^ u i)) (hv : Associated b (∏ i, p i ^ v i)) :
     (∀ r : R, r ∈ (Ideal.span {a}).colon (Ideal.span {b} : Ideal R) ↔
       ∀ x ∈ Ideal.span {b}, r * x ∈ Ideal.span {a}) ∧

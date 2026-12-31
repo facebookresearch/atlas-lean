@@ -152,10 +152,10 @@ private theorem descent {m : ℕ} (hanis : ∀ w : Fin m → k, ∑ i, w i ^ 2 =
 /-- **A polynomial sum of rational squares has a polynomial representation of the same
 length.** Let $k$ be a field of characteristic different from $2$, let $t$ be an indeterminate,
 and let $K$ be a fraction field of the polynomial ring $k[t]$, such as `FractionRing k[X]` or
-`RatFunc k`; identify $k[t]$ with its image in $K$. For every integer $m \ge 1$ and every
+`RatFunc k`; identify $k[t]$ with its image in $K$. For every natural number $m$ and every
 $f \in k[t]$, $f$ is a sum of $m$ squares of elements of $K$ if and only if it is a sum of $m$
-squares of polynomials. Zero summands are allowed. The hypothesis $m \ge 1$ is not needed: for
-$m = 0$ both sides say $f = 0$.
+squares of polynomials. Zero summands are allowed (at $m = 0$, both sides say $f = 0$, extending
+the cited $m \ge 1$).
 
 Source: derived here. [Y. Hu, *The Pythagoras number and the u-invariant of Laurent series fields
 in several variables* (§2, (2.2)(3), p. 4)][hu2015pythagoras] (not read; unverified); read in
@@ -164,7 +164,7 @@ theorem, for which it cites T. Y. Lam, *Introduction to Quadratic Forms over Fie
 Theorem IX.1.3 (not read; unverified), that $k[t]$ and its fraction field have the same
 Pythagoras number and the same level. -/
 theorem exists_sum_sq_eq_algebraMap_iff {k K : Type*} [Field k] [CommRing K] [Algebra k[X] K]
-    [IsFractionRing k[X] K] (hk : ringChar k ≠ 2) (m : ℕ) (_hm : 1 ≤ m) (f : k[X]) :
+    [IsFractionRing k[X] K] (hk : ringChar k ≠ 2) (m : ℕ) (f : k[X]) :
     (∃ g : Fin m → K, ∑ i, g i ^ 2 = algebraMap k[X] K f) ↔
       ∃ p : Fin m → k[X], ∑ i, p i ^ 2 = f := by
   classical

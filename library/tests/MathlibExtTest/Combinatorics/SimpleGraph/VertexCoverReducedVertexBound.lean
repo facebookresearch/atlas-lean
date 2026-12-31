@@ -16,12 +16,12 @@ namespace SimpleGraph.VertexCoverReducedVertexBound
 -- The empty graph is allowed at budget zero.
 example : Fintype.card (Fin 0) ≤ 2 * 0 ^ 2 :=
   card_verts_le_two_mul_sq_of_reduced (⊥ : SimpleGraph (Fin 0)) 0
-    (by decide) (by decide) (by decide)
+    (by decide) (by decide)
 
 -- At budget one, both ends of a single edge have the maximum allowed degree.
 example : Fintype.card (Fin 2) ≤ 2 * 1 ^ 2 :=
   card_verts_le_two_mul_sq_of_reduced (⊤ : SimpleGraph (Fin 2)) 1
-    (by decide) (by decide) card_edgeFinset_le_card_choose_two
+    (by decide) card_edgeFinset_le_card_choose_two
 
 private abbrev pairs : SimpleGraph (Fin 4 × Bool) :=
   fromRel fun v w => v.1 = w.1
@@ -29,7 +29,7 @@ private abbrev pairs : SimpleGraph (Fin 4 × Bool) :=
 -- Four disjoint edges attain the bound at budget two.
 example : Fintype.card (Fin 4 × Bool) ≤ 2 * 2 ^ 2 := by
   have hdeg : ∀ v, pairs.degree v = 1 := by decide
-  apply pairs.card_verts_le_two_mul_sq_of_reduced 2 (by simp [hdeg]) (by simp [hdeg])
+  apply pairs.card_verts_le_two_mul_sq_of_reduced 2 (by simp [hdeg])
   apply Nat.le_of_mul_le_mul_left _ (by decide : 0 < 2)
   rw [← pairs.sum_degrees_eq_twice_card_edges]
   simp [hdeg]

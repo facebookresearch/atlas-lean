@@ -37,15 +37,15 @@ lines 315–319)][mathlib-v4-36-0]. -/
   p.roots.filter (· ∈ U)
 
 open Classical in
-/-- For a complex polynomial of degree at least two with `1 / 4 < ‖p.leadingCoeff‖ ≤ 1`,
-the multiset of roots in `U` is uniquely determined by full root multiplicity in `U` and zero
-multiplicity outside `U`. The empty region gives the empty multiset, and adding the roots in
-the complement recovers all roots. The proof does not use the degree or coefficient bounds.
+/-- For any complex polynomial `p`, the multiset of roots in `U` is uniquely determined by full
+root multiplicity in `U` and zero multiplicity outside `U`. The empty region gives the empty
+multiset, and adding the roots in the complement recovers all roots (no degree or
+leading-coefficient
+bounds are needed).
 
 These assertions follow from `Multiset.count_filter`, `Polynomial.count_roots`, `Multiset.ext`,
 `Multiset.filter_eq_nil` and `Multiset.filter_add_not`. -/
-public theorem rules (p : ℂ[X]) (_hd : 2 ≤ p.natDegree) (_lo : 1 / 4 < ‖p.leadingCoeff‖)
-    (_hi : ‖p.leadingCoeff‖ ≤ 1) (U : Set ℂ) :
+public theorem rules (p : ℂ[X]) (U : Set ℂ) :
     (∀ z, (inside p U).count z = if z ∈ U then p.rootMultiplicity z else 0) ∧
     (∀ T : Multiset ℂ, T = inside p U ↔ ∀ z,
       (z ∈ U → T.count z = p.rootMultiplicity z) ∧ (z ∉ U → T.count z = 0)) ∧

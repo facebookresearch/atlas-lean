@@ -82,17 +82,15 @@ $S$ as a complex submanifold, are `TransverseZeroSet.range_mfderiv_subtypeVal` a
 $d$-tuples of vectors in the whole tangent space $T_zX$, at the points of $S$ only. For $k = d$ the
 form $\eta$ is a function, and $\iota^*\eta = 0$ says that it vanishes on $S$.
 
-Both sides are conditions at the points of $S$, and their equivalence at a point only needs the
-differentials to be independent there. The compatibility of the charts of $X$ (`_hX`), the bounds
-$1 \le k$ (`_hk`) and $k \le d$ (`_hkd`) and the holomorphy of the $Q_j$ (`_hQ`) belong to the
-setting, but the proof does not use them, nor does it use that $\eta$ is holomorphic.
+Both sides are conditions at the points of $S$, and their equivalence at a point needs only linear
+independence of the differentials `mvfderiv 𝓘(ℂ, Coords d) (Q j) z` (in particular, the source's
+manifold-compatibility, $1 \le k \le d$, and holomorphy assumptions on $Q_j$ and $\eta$ are not
+needed here).
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
 (Appendix A, Exercises A.17–A.18, p. 480; Appendix C, proof of Theorem C.17(i), p. 512) (not read;
 unverified)][pemantle2024acsv]. -/
 theorem restrict_eq_zero_iff_wedge_eq_zero [_hX : IsManifold 𝓘(ℂ, Coords d) ∞ X]
-    (_hk : 1 ≤ k) (_hkd : k ≤ d)
-    (_hQ : ∀ j, ContMDiff 𝓘(ℂ, Coords d) 𝓘(ℂ) ∞ (Q j))
     (hdQ : ∀ z, LinearIndependent ℂ fun j ↦ mvfderiv 𝓘(ℂ, Coords d) (Q j) z)
     (η : GlobalForms ℂ (Coords d) X (d - k)) :
     (∀ z, (∀ j, Q j z = 0) →
@@ -155,15 +153,13 @@ Let $\eta$ be a holomorphic $(d-k)$-form on $X$. Then the pullback $\iota^*\eta$
 $z \in S$ is $\eta_z$ precomposed in every argument with the derivative $d\iota(z) : T_zS \to T_zX$,
 is zero if and only if $(dQ_1 \wedge \cdots \wedge dQ_k \wedge \eta)_z = 0$ for every $z \in S$.
 
-The compatibility of the charts of $X$ (`_hX`) and the bounds $1 \le k$ (`_hk`) and $k \le d$
-(`_hkd`) belong to the setting, but the proof does not use them, nor does it use that $\eta$ is
-holomorphic.
+The source's manifold-compatibility assumption (`_hX`), the bounds $1 \le k \le d$, and holomorphy
+of $\eta$ are not needed for this equivalence.
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
 (Appendix A, Exercises A.17–A.18, p. 480; Appendix C, proof of Theorem C.17(i), p. 512) (not read;
 unverified)][pemantle2024acsv]. -/
 theorem pullback_subtypeVal_eq_zero_iff [_hX : IsManifold 𝓘(ℂ, Coords d) ∞ X]
-    (_hk : 1 ≤ k) (_hkd : k ≤ d)
     (hQ : ∀ j, ContMDiff 𝓘(ℂ, Coords d) 𝓘(ℂ) ∞ (Q j))
     (hdQ : ∀ z, LinearIndependent ℂ fun j ↦ mvfderiv 𝓘(ℂ, Coords d) (Q j) z)
     (hι : Manifold.IsImmersion 𝓘(ℂ, Coords (d - k)) 𝓘(ℂ, Coords d) ∞
@@ -173,7 +169,7 @@ theorem pullback_subtypeVal_eq_zero_iff [_hX : IsManifold 𝓘(ℂ, Coords d) �
     ∀ z, (∀ j, Q j z = 0) →
       (wedgeProd fun j ↦ (mvfderiv 𝓘(ℂ, Coords d) (Q j) z).toLinearMap).wedgeFin
         (η.1 ⟨z, trivial⟩).toAlternatingMap = 0 := by
-  rw [← restrict_eq_zero_iff_wedge_eq_zero _hk _hkd hQ hdQ η, funext_iff]
+  rw [← restrict_eq_zero_iff_wedge_eq_zero hdQ η, funext_iff]
   constructor
   · intro h z hz
     ext v

@@ -20,7 +20,7 @@ example : (Ideal.span {(-12 : ℤ)}).colon (Ideal.span {18} : Ideal ℤ) = Ideal
   have hd : Pairwise fun i j => ¬ Associated (p i) (p j) := by
     simp only [Pairwise, ← Int.natAbs_eq_iff_associated]
     decide
-  have h := PrimeQuotient.quotient p hp hd ![2, 1] ![1, 2] (-12) 18 (by decide) (by decide)
+  have h := PrimeQuotient.quotient p hp hd ![2, 1] ![1, 2] (-12) 18
     (by rw [← Int.natAbs_eq_iff_associated, Fin.prod_univ_two]; decide)
     (by rw [← Int.natAbs_eq_iff_associated, Fin.prod_univ_two]; decide)
   rw [h.2.1, Fin.prod_univ_two]
@@ -29,7 +29,7 @@ example : (Ideal.span {(-12 : ℤ)}).colon (Ideal.span {18} : Ideal ℤ) = Ideal
 -- Unit generators admit the empty list of primes.
 example : (Ideal.span {(-1 : ℤ)}).colon (Ideal.span {1} : Ideal ℤ) = ⊤ := by
   have h := PrimeQuotient.quotient (fun _ : Fin 0 => (1 : ℤ)) (fun i => Fin.elim0 i)
-    (fun {i} => Fin.elim0 i) 0 0 (-1) 1 (by decide) (by decide)
+    (fun {i} => Fin.elim0 i) 0 0 (-1) 1
     (by rw [Fin.prod_univ_zero, ← Int.natAbs_eq_iff_associated]; decide)
     (by rw [Fin.prod_univ_zero, ← Int.natAbs_eq_iff_associated])
   rw [h.2.1, h.2.2 rfl, Ideal.span_singleton_one]

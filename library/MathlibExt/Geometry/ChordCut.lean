@@ -119,18 +119,18 @@ open chord lies in the interior of $F$. Let $F'$ be a Jordan region bounded by e
 $c$ and the chord, traversed once by returning along the segment from $q$ to $p$.
 
 The two frontiers are the stated unions of arc images, and the perimeter of $F'$ is at most
-that of $F$, including infinite lengths. The hypotheses `_ne` and `_inside` specify a genuine
-interior chord. The length comparison itself needs only the shared endpoints, since the
-cut region and its boundary traversal are given. The variation estimates use
+that of $F$, including infinite lengths. The cited lemma takes $p \ne q$ and an interior chord
+$(p, q) \subseteq \operatorname{int} F$; the frontier and length comparison needs only the shared
+endpoints once the cut region and its boundary traversal are given. The variation estimates use
 `eVariationOn.union`, `eVariationOn.comp_eq_of_antitoneOn`, `eVariationOn.edist_le`,
 `MonotoneOn.eVariationOn_eq` and `LipschitzOnWith.comp_eVariationOn_le`.
 
 Source: [Anton Petrunin and Sergio Zamora Barrera, *What is differential geometry?: curves and
 surfaces* (arXiv:2012.11814v7, 2025, §2E, proof of Lemma 2.14,
 p. 21)][petruninZamora2025curves] (not read; unverified). -/
-public theorem regions (F F' : Set Plane) (a b c : ℝ → Plane) (p q : Plane) (_ne : p ≠ q)
+public theorem regions (F F' : Set Plane) (a b c : ℝ → Plane) (p q : Plane)
     (ap : a 0 = p) (bp : b 0 = p) (aq : a 1 = q) (bq : b 1 = q)
-    (h : jordan F (join a b)) (_inside : openSegment ℝ p q ⊆ interior F)
+    (h : jordan F (join a b))
     (arc : c = a ∨ c = b) (h' : jordan F' (join c (AffineMap.lineMap p q))) :
     frontier F = a '' Icc 0 1 ∪ b '' Icc 0 1 ∧ frontier F' = c '' Icc 0 1 ∪ segment ℝ p q ∧
       per (join c (AffineMap.lineMap p q)) ≤ per (join a b) := by

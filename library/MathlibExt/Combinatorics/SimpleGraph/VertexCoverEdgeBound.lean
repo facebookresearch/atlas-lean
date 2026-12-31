@@ -18,17 +18,16 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 namespace SimpleGraph
 
-/-- If every vertex of a finite simple graph has degree between `1` and `b` inclusive
-and a vertex cover has size at most `b`, the graph has at most `b ^ 2` edges.
-The lower bound `_hmin` describes a reduced instance, although the edge count uses
-only the upper degree bound.
+/-- If every vertex of a finite simple graph has degree at most `b` and a vertex cover has size at
+most `b`, the graph has at most `b ^ 2` edges. The cited reduced instance also has minimum degree
+at least `1`, which is not needed for the edge count.
 
 Source: [M. Cygan et al., *Parameterized Algorithms* (§2.2.1, Lemma 2.3, pp. 21–22,
 edge bound)][cygan2015parameterized] (not read; unverified)
 -/
 theorem card_edgeFinset_le_sq_of_isVertexCover {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (b : ℕ)
-    (_hmin : ∀ v, 1 ≤ G.degree v) (hmax : ∀ v, G.degree v ≤ b)
+    (hmax : ∀ v, G.degree v ≤ b)
     (h : ∃ C : Finset V, G.IsVertexCover ↑C ∧ C.card ≤ b) :
     G.edgeFinset.card ≤ b ^ 2 := by
   classical
