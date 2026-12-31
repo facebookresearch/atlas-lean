@@ -9,8 +9,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Dynamics.HyperbolicShadowing
+public import MathlibExt.Dynamics.SmaleHorseshoeMap
 public import MathlibExt.Dynamics.SymbolicDynamics.FullShift
-public import WantedExt.Dynamics.SmaleHorseshoeMapWanted
 public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Homeomorph.Defs
