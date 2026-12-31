@@ -25,18 +25,18 @@ set_option linter.privateModule false
 
 noncomputable section
 
-/-- Every admissible measurable history has the occupation spectrum of an actual
+/-- Every admissible history has the occupation spectrum of an actual
 `(2n−1)`-epoch piecewise-constant history. -/
-theorem exists_history_same_spectrum {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ) (hmeas : Measurable η)
+theorem exists_history_same_spectrum {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ)
     (hη : Admissible η) :
     ∃ h : PiecewiseHistory (2 * n - 1), occupationSpectrum n η = occupationSpectrum n h.sizeFn := by
-  obtain ⟨_, ⟨h, rfl⟩, he⟩ := general_spectrum_realization hn η hmeas hη
+  obtain ⟨_, ⟨h, rfl⟩, he⟩ := general_spectrum_realization hn η hη
   exact ⟨h, by rw [occupationSpectrum_eq (by omega) h, he]⟩
 
 /-- Hence every class of the occupation spectrum of an admissible history is positive. -/
-theorem occupationSpectrum_pos {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ) (hmeas : Measurable η)
+theorem occupationSpectrum_pos {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ)
     (hη : Admissible η) (i : Fin (n - 1)) : 0 < occupationSpectrum n η i :=
-  spectrum_pos hn (by omega) (general_spectrum_realization hn η hmeas hη) i
+  spectrum_pos hn (by omega) (general_spectrum_realization hn η hη) i
 
 /-- The constant unit-size history is admissible. -/
 theorem admissible_one : Admissible (fun _ : ℝ => (1 : ℝ)) where
@@ -71,34 +71,29 @@ theorem admissible_linear : Admissible (fun t : ℝ => (1 + t)⁻¹) where
 
 -- Constant size, three lineages: the spectrum is attained with five epochs.
 example : occupationSpectrum 3 (fun _ => 1) ∈ spectrumSet 3 5 :=
-  general_spectrum_realization (by decide) _ measurable_const admissible_one
+  general_spectrum_realization (by decide) _ admissible_one
 
 -- Reciprocal-affine size, four lineages: the spectrum is attained with seven epochs.
 example : occupationSpectrum 4 (fun t => (1 + t)⁻¹) ∈ spectrumSet 4 7 :=
-  general_spectrum_realization (by decide) _ (measurable_const.add measurable_id).inv
-    admissible_linear
+  general_spectrum_realization (by decide) _ admissible_linear
 
 -- The same spectrum comes from some seven-epoch piecewise-constant history.
 example : ∃ h : PiecewiseHistory 7,
     occupationSpectrum 4 (fun t => (1 + t)⁻¹) = occupationSpectrum 4 h.sizeFn :=
-  exists_history_same_spectrum (n := 4) (by decide) _ (measurable_const.add measurable_id).inv
-    admissible_linear
+  exists_history_same_spectrum (n := 4) (by decide) _ admissible_linear
 
 -- Its three classes are positive, and its normalized spectrum is a probability vector.
 example (i : Fin 3) : 0 < occupationSpectrum 4 (fun t => (1 + t)⁻¹) i :=
-  occupationSpectrum_pos (n := 4) (by decide) _ (measurable_const.add measurable_id).inv
-    admissible_linear i
+  occupationSpectrum_pos (n := 4) (by decide) _ admissible_linear i
 
 example : (∀ i, 0 < normalize (occupationSpectrum 4 (fun t => (1 + t)⁻¹)) i) ∧
     ∑ i, normalize (occupationSpectrum 4 (fun t => (1 + t)⁻¹)) i = 1 :=
   normalized_spectrum_pos_sum (k := 7) (by decide) (by decide)
-    ⟨_, general_spectrum_realization (n := 4) (by decide) _
-      (measurable_const.add measurable_id).inv admissible_linear, rfl⟩
+    ⟨_, general_spectrum_realization (n := 4) (by decide) _ admissible_linear, rfl⟩
 
 -- For two lineages the realization uses three epochs.
 example : occupationSpectrum 2 (fun t => (1 + t)⁻¹) ∈ spectrumSet 2 3 :=
-  general_spectrum_realization (by decide) _ (measurable_const.add measurable_id).inv
-    admissible_linear
+  general_spectrum_realization (by decide) _ admissible_linear
 
 end
 

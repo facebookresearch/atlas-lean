@@ -22,7 +22,7 @@ below the level $\sqrt{\varepsilon / C}$ when it starts below it.
 
 ## Main results
 
-* `scalar_energy_barrier`: the barrier on an interval $[0, S)$ with $0 < S \le \infty$.
+* `scalar_energy_barrier`: the barrier on an interval $[0, S)$ for $S \in [-\infty, \infty]$.
 
 ## References
 
@@ -37,7 +37,8 @@ namespace MathlibExt.Analysis.ODE.ScalarEnergyBarrier
 
 open Set Filter Topology
 
-/-- **Scalar energy barrier for cubic growth and residual forcing.** Let $0 < S \le \infty$ and
+/-- **Scalar energy barrier for cubic growth and residual forcing.** Let $S \in [-\infty, \infty]$
+and
 let $E : [0, S) \to [0, \infty)$ be continuous with $E^2$ differentiable on $(0, S)$. Suppose
 $C, \lambda, \varepsilon > 0$ and
 
@@ -50,14 +51,14 @@ If $4 C \varepsilon < \lambda^2$ and $E(0) < \sqrt{\varepsilon / C}$, then
 $E(\tau) < \sqrt{\varepsilon / C}$ for every $\tau \in [0, S)$.
 
 Here $S$ is an extended real, $E$ is a function on $\mathbb R$ whose values matter only on
-$[0, S)$, and the derivative is `deriv` of $\tau \mapsto E(\tau)^2$. The hypothesis $0 < S$ is kept
-from the statement but not used (`_hS`): for $S \le 0$ the interval $[0, S)$ is empty.
+$[0, S)$, and the derivative is `deriv` of $\tau \mapsto E(\tau)^2$. The cited statement takes
+$0 < S \le \infty$; for $S \le 0$ the interval $[0, S)$ is empty and the conclusion is vacuous.
 
 Source: as stated on the repository page `graph/roadmap/Analysis/fixed-point-theory/`
 `radii-polynomial-and-pde-cap/hou-luo-scalar-energy-barrier.md`, which credits [J. Chen,
 T. Y. Hou and D. Huang, *Asymptotically self-similar blowup of the Hou–Luo model for the 3D
 Euler equations* (§3.13, equation (3.59))][chen2022asymptotically] (not read; unverified). -/
-theorem scalar_energy_barrier {S : EReal} (_hS : 0 < S) {E : ℝ → ℝ} {C lam ε : ℝ}
+theorem scalar_energy_barrier {S : EReal} {E : ℝ → ℝ} {C lam ε : ℝ}
     (hcont : ContinuousOn E {τ | 0 ≤ τ ∧ (τ : EReal) < S})
     (hnonneg : ∀ τ : ℝ, 0 ≤ τ → (τ : EReal) < S → 0 ≤ E τ)
     (hdiff : DifferentiableOn ℝ (fun τ => E τ ^ 2) {τ | 0 < τ ∧ (τ : EReal) < S})

@@ -118,7 +118,7 @@ example (k : Fin 2) : 0 ≤ euler (fun _ ↦ 1) breakage (1 / 2) k := by
     rw [loss_at_unit_state]
     fin_cases i <;> norm_num [kernel, breakage, Fin.sum_univ_two]
   exact (aggregation_breakage_euler_step_nonneg (fun _ ↦ 1) kernel breakage daughters (1 / 2)
-    (fun _ ↦ zero_le_one) (fun i ↦ (hsign i).1) (fun i ↦ (hsign i).2) (by norm_num)).2.1 hstep k
+    (fun _ ↦ zero_le_one) (fun i ↦ (hsign i).1) (by norm_num)).2.1 hstep k
 
 -- The split gain and loss express the same right-hand side as the continuous model's API.
 open Set in

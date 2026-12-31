@@ -106,15 +106,15 @@ private lemma nonneg {a b : ℝ} (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Ioc 0 
   | 0 => sub_nonneg.mpr ha.2
   | k+1 => mul_nonneg (mul_nonneg ha.1 hb.1.le) (pow_nonneg (sub_nonneg.mpr hb.2) k)
 
-/-- **Normalized law, mean excursion duration and tie mass.** For $0\le a\le1$ and $0<b\le1$,
-each excursion completes almost surely. The range of $a$ ensures probabilistic meaning, not
-the algebraic summation. Its mean duration in transitions is $1+a/b$. The sum
-of squared masses (the probability of two equal completed lengths) is $(1-a)^2+a^2b/(2-b)$.
+/-- **Normalized law, mean excursion duration and tie mass.** For $a \in \mathbb{R}$ and
+$0<b\le1$, the weights `weight a b` sum to $1$, have first moment $1+a/b$, and have sum of
+squares $(1-a)^2+a^2b/(2-b)$ (for $0 \le a \le 1$ these are the normalization, mean excursion
+duration, and tie probability of a Markov excursion).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, p. 167, gives a mean number of pairs for an iid coin. These normalization, duration and
 collision formulas concern Markov excursions instead. -/
-theorem law (a b : ℝ) (_ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Ioc 0 1) :
+theorem law (a b : ℝ) (hb : b ∈ Set.Ioc 0 1) :
     let w := weight a b
     HasSum w 1 ∧ HasSum (fun k : ℕ ↦ (k+1)*w k) (1+a/b) ∧
       HasSum (fun k ↦ w k ^ 2) ((1-a)^2+a^2*b/(2-b)) := by
@@ -176,7 +176,7 @@ theorem pair (a b : ℝ) (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Ioc 0 1) :
     event none = T ∧ (∀ bit, event (some bit) = (1-T)/2) ∧
       score a b (fun z ↦ (z.1+1 : ℝ)+(z.2+1)) = 2*(1+a/b) := by
   intro T event; let w := weight a b; let P (z : ℕ × ℕ) := w z.1 * w z.2
-  obtain ⟨hw,hm,ht⟩ := law a b ha hb; have hn := nonneg ha hb
+  obtain ⟨hw,hm,ht⟩ := law a b hb; have hn := nonneg ha hb
   have hP : HasSum P 1 := by simpa [P,w] using pair_sum hw hw hn hn
   let E (o : Option Bool) (z : ℕ × ℕ) := if report z = o then P z else 0
   have hE o : Summable (E o) := hP.summable.of_nonneg_of_le
@@ -222,7 +222,7 @@ noncomputable def reached (a b : ℝ) (f : ℕ × ℕ → ℝ) : ℕ → List �
   | 0, past => ∑' z : ℕ × ℕ, path a b false (encode (past ++ [z.1,z.2])) * f z
   | j+1, past => ∑' k : ℕ, reached a b f j (past ++ [k,k])
 
-private lemma factor (a b : ℝ) (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Ioc 0 1)
+private lemma factor (a b : ℝ) (hb : b ∈ Set.Ioc 0 1)
     (f : ℕ × ℕ → ℝ) (j : ℕ) (past : List ℕ) : reached a b f j past =
       (past.map (weight a b)).prod * ((1-a)^2+a^2*b/(2-b))^j * score a b f := by
   induction j generalizing past with
@@ -234,7 +234,7 @@ private lemma factor (a b : ℝ) (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Ioc 0 
   | succ j ih =>
     simp only [reached,ih,List.map_append,List.prod_append,List.map_cons,List.map_nil,
       List.prod_cons,
-      List.prod_nil,mul_one,← sq,tsum_mul_right,tsum_mul_left,(law a b ha hb).2.2.tsum_eq]; ring
+      List.prod_nil,mul_one,← sq,tsum_mul_right,tsum_mul_left,(law a b hb).2.2.tsum_eq]; ring
 
 /-- **Retry until a strict order: fairness, termination and transition cost.** Suppose
 $0<a\le1$, $0<b\le1$, and $a+b<2$ (so the deterministic alternating chain is excluded), and
@@ -268,22 +268,22 @@ theorem retry (a b : ℝ) (ha : a ∈ Set.Ioc 0 1) (hb : b ∈ Set.Ioc 0 1) (hnd
   have hgeom := hasSum_geometric_of_lt_one hT hT'
   obtain ⟨_,hbit,hcost⟩ := pair a b ha' hb
   have htot : score a b (fun _ ↦ 1) = 1 := by
-    have h := (law a b ha' hb).1; have hn := nonneg ha' hb
+    have h := (law a b hb).1; have hn := nonneg ha' hb
     simpa [score] using (pair_sum h h hn hn).tsum_eq
   refine ⟨hT,hT',?_,?_⟩
   · intro past m; have hpath : m = (past.map (weight a b)).prod := by
       simpa [m,path] using (regenerate a b past []).2
     have hr j : reached a b (fun _ ↦ 1) j past = m*T^j := by
-      rw [factor a b ha' hb, htot,hpath,mul_one]
+      rw [factor a b hb, htot,hpath,mul_one]
     refine ⟨hr,?_,?_⟩
     · simp_rw [hr]; simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hT hT').const_mul m
     · intro bit
       have he : score a b (fun z ↦ if report z = some bit then 1 else 0) = (1-T)/2 := hbit bit
       convert (hgeom.mul_left m).mul_right ((1-T)/2) using 1
-      · funext j; rw [factor a b ha' hb, he,hpath]
+      · funext j; rw [factor a b hb, he,hpath]
       · field_simp
   · convert hgeom.mul_right (2*(1+a/b)) using 1
-    · funext j; rw [factor a b ha' hb, hcost]; simp [T]
+    · funext j; rw [factor a b hb, hcost]; simp [T]
     · ring
 
 /-- **Unique decomposition of every finite observed word.** Starting at zero, any binary

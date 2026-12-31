@@ -88,13 +88,13 @@ public theorem aggregation_breakage_euler_nonneg {M : ℕ} (n : Fin M → ℝ)
 /-- **Positivity of an explicit Euler step, with nonnegative gains and losses.** Take real
 populations `n ≥ 0`, kernel `K`, breakage rates `b` and daughter coefficients `d` on the finite
 bins `Fin M` of masses `k.val + 1`, and write each component of the aggregation–breakage balance
-as `n k' = gain k - loss k * n k`, with `gain = aggregationBreakageGain n K b d` and
-`loss = aggregationBreakageLoss n K b` evaluated at this state and assumed nonnegative. For a
-step `0 ≤ Δt`, the explicit Euler update `n k + Δt * (gain k - loss k * n k)` equals
+as `n k' = gain k - loss k * n k`, with `gain = aggregationBreakageGain n K b d` nonnegative and
+`loss = aggregationBreakageLoss n K b` evaluated at this state. For a step `0 ≤ Δt`, the explicit
+Euler update `n k + Δt * (gain k - loss k * n k)` equals
 `(1 - Δt * loss k) * n k + Δt * gain k`, and it is nonnegative in every bin if
 `Δt * loss k ≤ 1` for every `k`. If the step preserves the mass-weighted sum
 `∑ k, (k.val + 1) * n k`, then `Δt = 0` or the mass-weighted sum of the same right-hand side
-is zero. The nonnegativity of the losses is part of the setting and is not used by the proof.
+is zero (the model setting also has `loss k ≥ 0`, which is not needed here).
 
 `aggregation_breakage_euler_nonneg` is the model instance: when the kernel and breakage rates
 are nonnegative and the active parents have nonnegative daughter coefficients, it proves the
@@ -103,7 +103,7 @@ equivalence. -/
 public theorem aggregation_breakage_euler_step_nonneg {M : ℕ} (n : Fin M → ℝ)
     (K : Fin M → Fin M → ℝ) (b : Fin M → ℝ) (d : Fin M → Fin M → ℝ) (Δt : ℝ)
     (hn : ∀ k, 0 ≤ n k) (hgain : ∀ k, 0 ≤ aggregationBreakageGain n K b d k)
-    (_hloss : ∀ k, 0 ≤ aggregationBreakageLoss n K b k) (hΔt : 0 ≤ Δt) :
+    (hΔt : 0 ≤ Δt) :
     let gain := aggregationBreakageGain n K b d
     let loss := aggregationBreakageLoss n K b
     let rate := fun k ↦ gain k - loss k * n k

@@ -28,7 +28,7 @@ example (M : Entrepreneurs) (hδ : ∀ t, deriv (fun s : ℝ => s) t = M.δ) :
       ((2 : ℝ) ^ t * (1 : ℝ) ^ (1 / 3 : ℝ) * 2) = Real.log 2 := by
   obtain ⟨h₁, h₂⟩ := Entrepreneurs.delta_eq_and_output_growth_eq M (Nbar := 5) (lam := 1 / 2)
     (zbar := 0) (sbar := 1 / 2) (γ := 2) (α := 1 / 3) (n := fun s => s) (R := fun _ => 2)
-    (L := fun _ => 2) (X := fun _ => 1) (by norm_num) (by norm_num) (by norm_num) one_lt_two
+    (L := fun _ => 2) (X := fun _ => 1) (by norm_num) one_lt_two
     (fun _ => by norm_num) (fun t => (hasDerivAt_id' t).congr_deriv (by norm_num)) hδ
     (fun _ => by norm_num) (fun _ => rfl) one_pos
   exact ⟨h₁.trans (by norm_num), fun t => (h₂ t).trans (by norm_num)⟩
@@ -39,7 +39,7 @@ example (M : Entrepreneurs) (hδ : ∀ t, deriv (fun s : ℝ => s / 2) t = M.δ)
       ((2 : ℝ) ^ (t / 2) * (1 : ℝ) ^ (1 / 3 : ℝ) * 2) = Real.log 2 / 2 := by
   obtain ⟨h₁, h₂⟩ := Entrepreneurs.delta_eq_and_output_growth_eq M (Nbar := 5) (lam := 1 / 2)
     (zbar := 1 / 2) (sbar := 1 / 2) (γ := 2) (α := 1 / 3) (n := fun s => s / 2)
-    (R := fun _ => 2) (L := fun _ => 2) (X := fun _ => 1) (by norm_num) (by norm_num) (by norm_num)
+    (R := fun _ => 2) (L := fun _ => 2) (X := fun _ => 1) (by norm_num)
     one_lt_two (fun _ => by norm_num)
     (fun t => ((hasDerivAt_id' t).div_const 2).congr_deriv (by norm_num)) hδ
     (fun _ => by norm_num) (fun _ => rfl) one_pos

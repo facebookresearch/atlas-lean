@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # General spectrum realization
 
-`general_spectrum_realization`: for `n ≥ 2` and an admissible measurable size history `η`,
+`general_spectrum_realization`: for `n ≥ 2` and an admissible size history `η`,
 the occupation spectrum of `η` is the spectrum of a piecewise-constant history with `2n−1`
 epochs.
 
@@ -547,14 +547,13 @@ private lemma coalSet_mono {n k k' : ℕ} (hk : 0 < k) (hkk : k ≤ k') :
 
 end Helpers
 
-set_option linter.unusedVariables false in
-/-- For `n ≥ 2` and measurable `η` positive on nonnegative times, assume locally integrable
+/-- For `n ≥ 2` and `η` positive on nonnegative times, assume locally integrable
 reciprocal size and integrable pair survival `exp(−Rη(t))` on `(0,∞)`. The occupation spectrum
 of `η` is attained by a piecewise-constant history with `2n−1` epochs; adjacent sizes may
 agree. This is the finite-mean formulation of the remark following Theorem 8, not a density
 assertion or an already proved extension of the piecewise formula. -/
 public theorem general_spectrum_realization {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ)
-    (hmeas : Measurable η) (hη : Admissible η) :
+    (hη : Admissible η) :
     occupationSpectrum n η ∈ spectrumSet n (2 * n - 1)
     := by
   have hint : coalVector n η ∈ interior (cellCone n) :=

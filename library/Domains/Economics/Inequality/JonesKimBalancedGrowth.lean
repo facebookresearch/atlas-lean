@@ -43,8 +43,9 @@ open Real
 /-- **Growth and creative destruction on the balanced growth path.** In the general equilibrium
 of the model of entrepreneurs with geometric Brownian productivity, a fixed population $\bar N$
 consists of production workers $L_t$, researchers $R_t$ and a unit measure of entrepreneurs,
-so $L_t + R_t + 1 = \bar N$; write $\bar L = \bar N - 1$. Researchers find new ideas
-at Poisson rate $\lambda > 0$ each, and a fraction $\bar z \in [0, 1)$ of new ideas is blocked.
+so $L_t + R_t + 1 = \bar N$; write $\bar L = \bar N - 1$. For real parameters $\lambda, \bar z$
+(interpreted in the economic model as Poisson rate $\lambda > 0$ and blocked fraction
+$\bar z \in [0, 1)$),
 Each implemented idea moves every variety up the quality ladder by the factor $\gamma > 1$, so
 the rung $n_t$ satisfies $\dot n_t = \lambda (1 - \bar z) R_t$, and the rate $\delta$ of creative
 destruction of the entrepreneurs equals $\dot n_t$ at every $t$. Output is
@@ -59,8 +60,9 @@ $$\delta = \lambda (1 - \bar z)\, \bar s \bar L, \qquad
 For $\bar N = 1$, output is identically zero, and the displayed quotient is zero only by the
 convention $0 / 0 = 0$, not an ordinary growth rate.
 
-The hypotheses $\lambda > 0$ and $\bar z \in [0, 1)$ are the page's; the proof does not use them,
-since both rates follow from the labor constraint and the law of motion of the rung alone. The
+The model assumes $\lambda > 0$ and $\bar z \in [0, 1)$; both identities hold for all real
+$\lambda, \bar z$, since both rates follow from the labor constraint and the law of motion of the
+rung alone. The
 hypothesis $X_t > 0$, which $\dot Y_t / Y_t$ needs, is made explicit here: the page's $X_t$ is a
 mean of entrepreneurs' human capital, which the model keeps at least $x_0 > 0$.
 
@@ -72,7 +74,7 @@ growth path* (`growth-and-creative-destruction-on-the-balanced-growth-path.md` i
 labor constraint (21) and the innovation rate (22) and (23)), Proposition 4 (the output equation
 (24)), and Proposition 5 with (28) and (29))][jones2018schumpeterian] (not read; unverified). -/
 theorem delta_eq_and_output_growth_eq (M : Entrepreneurs) {Nbar lam zbar sbar γ α : ℝ}
-    {n R L X : ℝ → ℝ} (_hlam : 0 < lam) (_hz : zbar ∈ Set.Ico 0 1) (hs : sbar ∈ Set.Ioo 0 1)
+    {n R L X : ℝ → ℝ} (hs : sbar ∈ Set.Ioo 0 1)
     (hγ : 1 < γ) (hpop : ∀ t, L t + R t + 1 = Nbar)
     (hn : ∀ t, HasDerivAt n (lam * (1 - zbar) * R t) t) (hδ : ∀ t, deriv n t = M.δ)
     (hR : ∀ t, R t = sbar * (Nbar - 1)) (hX : ∀ t, X t = X 0) (hX₀ : 0 < X 0) :

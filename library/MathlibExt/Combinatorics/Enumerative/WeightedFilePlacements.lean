@@ -729,10 +729,8 @@ private theorem sum_extensions_eq_zero {b : List ℕ} {G : Finset (ℕ × ℕ)} 
 end sum_filePlacementWeight_block
 
 open Finset weightedFileNumber_factorization sum_filePlacementWeight_block in
--- The chosen level already contains two cells, so the non-rook hypothesis is redundant.
-set_option linter.unusedVariables false in
 /-- **Cancellation of the weights over a block.** Let $m \ge 2$ and let $B$ be a singleton board
-for $m$. Let $F_0$ be a file placement on $B$ that is not an $m$-level rook placement. Let $l$ be a
+for $m$. Let $F_0$ be a file placement on $B$, and let $l$ be a
 level and $c_0$ a cell such that $l$ holds at least two cells of $F_0$ and holds the fewest cells
 of $F_0$ among all such levels (the lowest such level on ties), and $c_0$ is the leftmost cell of
 $F_0$ in level $l$. Then the $m$-weights of the file placements in the block $P(F_0)$ determined
@@ -742,7 +740,7 @@ Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 
 Article A58, Theorem 9 (`integers-2024-A58-thm-9`). -/
 public theorem sum_filePlacementWeight_block (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
     (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
+    (l : ℕ) (c₀ : ℕ × ℕ)
     (hl : IsChosenLevelAndLeftmost m F₀ l c₀) :
     ∑ F ∈ filePlacementBlock m b F₀ l c₀, filePlacementWeight m F = 0 := by
   classical
@@ -1027,7 +1025,7 @@ private theorem bad_weights_cancel {m : ℕ} (hm : 2 ≤ m) {b : List ℕ}
   refine sum_eq_zero fun B hB => ?_
   obtain ⟨F, _, rfl⟩ := mem_image.mp hB
   exact sum_filePlacementWeight_block m hm b hb F.val (bad F.property).1
-    (bad F.property).2.2 (l F) (c F) (hc F)
+    (l F) (c F) (hc F)
 
 end weightedFileNumber_eq_levelRookNumber_of_singleton
 
