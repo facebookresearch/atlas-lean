@@ -16,11 +16,11 @@ Two choices of the cover and of the phase functions give bundles that are canoni
 
 - [Conic Lagrangian submanifolds of $T^*X \setminus 0$](conic-lagrangian-submanifolds-of-cotangent-bundle.md)
 - [Nondegenerate phase functions and local parametrization of conic Lagrangians](nondegenerate-phase-functions-and-parametrization.md)
-- [Signature differences of phase functions that parametrize the same Lagrangian are locally constant](signature-differences-of-phase-functions-are-locally-constant.md)
+- [Local constancy and parity of the difference of phase signatures](local-constancy-and-parity-of-the-difference-of-phase-signatures.md)
 
 ## Proof depends on
 
-- [Signature differences of phase functions that parametrize the same Lagrangian are locally constant](signature-differences-of-phase-functions-are-locally-constant.md)
+- [Local constancy and parity of the difference of phase signatures](local-constancy-and-parity-of-the-difference-of-phase-signatures.md)
 - [Nondegenerate phase functions and local parametrization of conic Lagrangians](nondegenerate-phase-functions-and-parametrization.md), for the existence of the cover
 
 ## Expansion
