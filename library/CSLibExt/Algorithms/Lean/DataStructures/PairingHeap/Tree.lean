@@ -103,21 +103,7 @@ every binary tree `u`. -/
 theorem binaryTree_ind {P : BinaryTree α → Prop}
     (step : ∀ t : BinaryTree α, (∀ s : BinaryTree α, numNodes s < numNodes t → P s) → P t)
     (t : BinaryTree α) : P t := by
-  have key : ∀ n : ℕ, ∀ t : BinaryTree α, numNodes t ≤ n → P t := by
-    intro n
-    induction n with
-    | zero =>
-      intro t hh
-      apply step
-      intro s hlt
-      omega
-    | succ n ih =>
-      intro t hh
-      apply step
-      intro s hlt
-      apply ih
-      omega
-  exact key (numNodes t) t le_rfl
+  exact (measure numNodes).wf.induction t step
 
 /-- The set of labels of a binary tree, defined by
 `setTree .nil = ∅` and
@@ -158,33 +144,12 @@ theorem msetTree_mem {y : α} {t : BinaryTree α} :
     y ∈ msetTree t ↔ y ∈ setTree t := by
   induction t with
   | nil => simp [msetTree, setTree]
-  | node x l r ihl ihr =>
-    simp only [msetTree, Multiset.mem_add, Multiset.mem_singleton,
-      setTree, Set.mem_union, Set.mem_singleton_iff]
-    constructor
-    · rintro ((rfl | hy) | hy)
-      · exact Or.inl (Or.inl rfl)
-      · exact Or.inl (Or.inr (ihl.mp hy))
-      · exact Or.inr (ihr.mp hy)
-    · rintro ((rfl | hy) | hy)
-      · exact Or.inl (Or.inl rfl)
-      · exact Or.inl (Or.inr (ihl.mpr hy))
-      · exact Or.inr (ihr.mpr hy)
+  | node x l r ihl ihr => simp [msetTree, setTree, ihl, ihr, or_assoc]
 
 /-- For every binary tree `t`, `msetTree t = 0 ↔ t = .nil`. -/
 theorem msetTree_eq_zero_iff (t : BinaryTree α) :
     msetTree t = 0 ↔ t = BinaryTree.nil := by
-  cases t with
-  | nil => simp [msetTree_leaf]
-  | node x l r =>
-    constructor
-    · intro hcontra
-      have hc := congrArg Multiset.card hcontra
-      simp only [msetTree_node, Multiset.card_add, Multiset.card_singleton,
-        Multiset.card_zero] at hc
-      omega
-    · intro hcontra
-      simp at hcontra
+  cases t <;> simp [msetTree]
 
 /-- The `Option`-valued root label of a binary tree, defined by
 `getMin .nil = none` and `getMin (.node x l r) = some x` for every
@@ -206,12 +171,7 @@ theorem getMin_node (l r : BinaryTree α) (x : α) :
 `Pairing_Heap_Tree.thy`.) -/
 theorem getMin_mem (t : BinaryTree α) (x : α) (hx : getMin t = some x) :
     x ∈ msetTree t := by
-  cases t with
-  | nil => simp [getMin_leaf] at hx
-  | node y l r =>
-    simp only [getMin_node, Option.some.injEq] at hx
-    subst hx
-    simp [msetTree_node]
+  cases t <;> simp_all [getMin, msetTree]
 
 /-- For a binary tree `t` and a label `x`, if
 `getMin t = some x`, then `x ∈ setTree t`.
@@ -305,11 +265,9 @@ ordered `α`, `∃ l a r, pass1 (.node x hs1 hs) = .node a l r`.
 theorem pass1_struct [LinearOrder α] {hs1 : BinaryTree α} (x : α) (hs : BinaryTree α) :
     ∃ l a r, pass1 (.node x hs1 hs) = .node a l r := by
   cases hs with
-  | nil => exact ⟨hs1, x, BinaryTree.nil, pass1_node_leaf hs1 x⟩
+  | nil => exact ⟨hs1, x, .nil, rfl⟩
   | node y hsy hs' =>
-    rw [pass1_cons2]
-    obtain ⟨l, a, h⟩ := link_struct (hsx := hs1) (x := x) (hsy := hsy) (y := y)
-      (hs := pass1 hs')
+    obtain ⟨l, a, h⟩ := link_struct (hsx := hs1) (x := x) (hsy := hsy) (y := y) (hs := pass1 hs')
     exact ⟨l, a, pass1 hs', h⟩
 
 /-- The second right-spine pass for a linearly ordered `α`,
@@ -333,18 +291,11 @@ ordered `α`, `∃ l a, pass2 (.node x hs1 hs) = .node a l .nil`.
 theorem pass2_struct [LinearOrder α] {hs1 : BinaryTree α} (x : α) (hs : BinaryTree α) :
     ∃ l a, pass2 (.node x hs1 hs) = .node a l .nil := by
   induction hs generalizing hs1 x with
-  | nil =>
-    rw [pass2_cons, pass2_leaf]
-    exact ⟨hs1, x, link_node_leaf hs1 x⟩
+  | nil => exact ⟨hs1, x, rfl⟩
   | node y hsy hs' _ ih =>
-    rw [pass2_cons]
     obtain ⟨l, a, h⟩ := ih (hs1 := hsy) y
-    rw [h]
-    by_cases hc : x < a
-    · rw [link_eq_pos hc]
-      exact ⟨.node a l hs1, x, rfl⟩
-    · rw [link_eq_neg hc]
-      exact ⟨.node x hs1 l, a, rfl⟩
+    rw [pass2_cons, h]
+    exact link_struct
 
 /-- Deletion of the root for a linearly ordered `α`, defined by
 `delMin .nil = .nil` and `delMin (.node x hs r) = pass2 (pass1 hs)`.
@@ -414,34 +365,14 @@ theorem pheap_node [LinearOrder α] (l r : BinaryTree α) (x : α) :
 `Pairing_Heap_Tree.thy`, `is_root_merge`.) -/
 theorem isRoot_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) : isRoot (merge h1 h2) := by
-  cases h1 with
-  | nil => rw [merge_leaf_left]; exact h2r
-  | node x hsx rx =>
-    cases h2 with
-    | nil => rw [merge_leaf_right]; exact h1r
-    | node y hsy ry =>
-      rw [merge_node_node]
-      obtain ⟨l, a, h⟩ := link_struct (hsx := hsx) (x := x) (hsy := hsy) (y := y)
-        (hs := BinaryTree.nil)
-      rw [h]
-      simp [isRoot]
+  cases h1 <;> cases h2 <;> grind [merge, link, isRoot]
 
 /-- For a label `x` and any binary tree `h` over a linearly ordered `α`, `isRoot (insert x h)`.
 Brinkop and Nipkow ("Pairing Heap", AFP 2016, `Pairing_Heap_Tree.thy`, `is_root_insert`) assume
 `isRoot h`; the unconditional statement for arbitrary `h` is derived here. -/
 theorem isRoot_insert [LinearOrder α] {x : α} {h : BinaryTree α} :
     isRoot (insert x h) := by
-  rw [insert_eq]
-  cases h with
-  | nil =>
-    rw [merge_leaf_right]
-    simp [isRoot]
-  | node y hs ry =>
-    rw [merge_node_node]
-    obtain ⟨l, a, h⟩ := link_struct (hsx := BinaryTree.nil) (x := x) (hsy := hs) (y := y)
-      (hs := BinaryTree.nil)
-    rw [h]
-    simp [isRoot]
+  cases h <;> grind [insert, merge, link, isRoot]
 
 /-- For a tree `h` over a linearly ordered `α`, if `isRoot h`,
 then `isRoot (delMin h)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
@@ -449,23 +380,16 @@ then `isRoot (delMin h)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
 theorem isRoot_delMin [LinearOrder α] {h : BinaryTree α} (hr : isRoot h) :
     isRoot (delMin h) := by
   cases h with
-  | nil =>
-    rw [delMin_leaf]
-    simp [isRoot]
+  | nil => trivial
   | node x hs rx =>
-    rw [isRoot_node] at hr
-    subst hr
+    obtain rfl := hr
     rw [delMin_node]
-    cases hs with
-    | nil =>
-      rw [pass1_leaf, pass2_leaf]
-      simp [isRoot]
-    | node y ly ry =>
-      obtain ⟨la, a, ra, hpass1⟩ := pass1_struct (hs1 := ly) (x := y) (hs := ry)
-      rw [hpass1]
-      obtain ⟨lb, b, hpass2⟩ := pass2_struct (hs1 := la) (x := a) (hs := ra)
-      rw [hpass2]
-      simp [isRoot]
+    cases pass1 hs with
+    | nil => trivial
+    | node y l r =>
+      obtain ⟨l', a, h⟩ := pass2_struct (hs1 := l) y r
+      rw [h]
+      rfl
 
 /-- For a tree `t` over a linearly ordered `α`, if `t ≠ .nil`
 and `pheap t`, then `pheap (link t)`.
@@ -475,72 +399,18 @@ theorem pheap_link [LinearOrder α] {t : BinaryTree α} (hne : t ≠ .nil) (hp :
     pheap (link t) := by
   cases t with
   | nil => exact absurd rfl hne
-  | node x hsx hs =>
-    cases hs with
-    | nil =>
-      rw [link_node_leaf]
-      exact hp
-    | node y hsy hs' =>
-      by_cases hc : x < y
-      · rw [link_eq_pos hc]
-        rw [pheap_node, pheap_node] at hp ⊢
-        obtain ⟨hA, hpsx, hB, hpsy, hps'⟩ := hp
-        refine ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩
-        · intro z hz
-          rw [setTree_node] at hz
-          simp only [Set.mem_union, Set.mem_singleton_iff] at hz
-          rcases hz with (rfl | hz) | hz
-          · exact le_of_lt hc
-          · exact le_trans (le_of_lt hc) (hB z hz)
-          · exact hA z hz
-        · intro z hz
-          exact hB z hz
-        · exact hpsy
-        · exact hpsx
-        · exact hps'
-      · rw [link_eq_neg hc]
-        have hyx : y ≤ x := le_of_not_gt hc
-        rw [pheap_node, pheap_node] at hp ⊢
-        obtain ⟨hA, hpsx, hB, hpsy, hps'⟩ := hp
-        refine ⟨?_, ⟨?_, ?_, ?_⟩, ?_⟩
-        · intro z hz
-          rw [setTree_node] at hz
-          simp only [Set.mem_union, Set.mem_singleton_iff] at hz
-          rcases hz with (rfl | hz) | hz
-          · exact hyx
-          · exact le_trans hyx (hA z hz)
-          · exact hB z hz
-        · intro z hz
-          exact hA z hz
-        · exact hpsx
-        · exact hpsy
-        · exact hps'
+  | node x hsx hs => cases hs <;> grind [link, pheap, setTree]
 
 /-- For a tree `t` over a linearly ordered `α`, if `pheap t`,
 then `pheap (pass1 t)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
 `Pairing_Heap_Tree.thy`, `pheap_pass1`.) -/
 theorem pheap_pass1 [LinearOrder α] {t : BinaryTree α} (hp : pheap t) :
     pheap (pass1 t) := by
-  induction t using binaryTree_ind with
-  | step t ih =>
-    cases t with
-    | nil =>
-      rw [pass1_leaf]
-      exact hp
-    | node x l r =>
-      cases r with
-      | nil =>
-        rw [pass1_node_leaf]
-        exact hp
-      | node y m r' =>
-        rw [pass1_cons2]
-        apply pheap_link (by simp)
-        rw [pheap_node, pheap_node] at hp ⊢
-        obtain ⟨hA, hpl, hB, hpm, hpr'⟩ := hp
-        have hlt : numNodes r' < numNodes (BinaryTree.node x l (BinaryTree.node y m r')) := by
-          rw [numNodes_node, numNodes_node]; omega
-        have hpass := ih r' hlt hpr'
-        exact ⟨hA, hpl, hB, hpm, hpass⟩
+  fun_induction pass1 t with
+  | case1 x hsx y hsy hs ih =>
+    obtain ⟨hx, hpx, hy, hpy, hps⟩ := hp
+    exact pheap_link (by simp) ⟨hx, hpx, hy, hpy, ih hps⟩
+  | case2 => exact hp
 
 /-- For a tree `t` over a linearly ordered `α`, if `pheap t`,
 then `pheap (pass2 t)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
@@ -549,12 +419,7 @@ theorem pheap_pass2 [LinearOrder α] {t : BinaryTree α} (hp : pheap t) :
     pheap (pass2 t) := by
   induction t with
   | nil => exact hp
-  | node x l r ihl ihr =>
-    rw [pass2_cons]
-    apply pheap_link (by simp)
-    rw [pheap_node] at hp ⊢
-    obtain ⟨hA, hpl, hpr⟩ := hp
-    exact ⟨hA, hpl, ihr hpr⟩
+  | node x l r _ ihr => exact pheap_link (by simp) ⟨hp.1, hp.2.1, ihr hp.2.2⟩
 
 /-- For a tree `t` over a linearly ordered `α`, if `isRoot t`
 and `pheap t`, then `pheap (delMin t)`.
@@ -563,14 +428,9 @@ and `pheap t`, then `pheap (delMin t)`.
 theorem pheap_delMin [LinearOrder α] {t : BinaryTree α} (hr : isRoot t) (hp : pheap t) :
     pheap (delMin t) := by
   cases t with
-  | nil =>
-    rw [delMin_leaf]
-    exact hp
+  | nil => exact hp
   | node x hs rx =>
-    rw [isRoot_node] at hr
-    subst hr
-    rw [delMin_node]
-    rw [pheap_node] at hp
+    obtain rfl := hr
     exact pheap_pass2 (pheap_pass1 hp.2.1)
 
 /-- For trees `h1` and `h2` over a linearly ordered `α`, if
@@ -580,23 +440,14 @@ theorem pheap_delMin [LinearOrder α] {t : BinaryTree α} (hr : isRoot t) (hp : 
 theorem pheap_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) (h1p : pheap h1) (h2p : pheap h2) :
     pheap (merge h1 h2) := by
-  cases h1 with
-  | nil =>
-    rw [merge_leaf_left]
-    exact h2p
-  | node x hsx rx =>
-    cases h2 with
-    | nil =>
-      rw [merge_leaf_right]
-      exact h1p
-    | node y hsy ry =>
-      rw [isRoot_node] at h1r h2r
-      subst h1r
-      subst h2r
-      rw [merge_node_node]
-      apply pheap_link (by simp)
-      rw [pheap_node] at h1p ⊢
-      exact ⟨h1p.1, h1p.2.1, h2p⟩
+  rcases h1 with _ | ⟨x, hsx, rx⟩
+  · exact h2p
+  rcases h2 with _ | ⟨y, hsy, ry⟩
+  · exact h1p
+  obtain rfl := h1r
+  obtain rfl := h2r
+  rw [merge_node_node]
+  exact pheap_link (by simp) ⟨h1p.1, h1p.2.1, h2p⟩
 
 /-- For every label `x` over a linearly ordered `α`,
 `pheap (.node x .nil .nil)`. -/
@@ -616,20 +467,7 @@ ordered `α`, if `getMin t = some x`, `isRoot t`, `pheap t`, and
 `Pairing_Heap_Tree.thy`, `get_min_min`.) -/
 theorem getMin_le [LinearOrder α] (t : BinaryTree α) (x y : α) (hx : getMin t = some x)
     (hr : isRoot t) (hp : pheap t) (hy : y ∈ setTree t) : x ≤ y := by
-  cases t with
-  | nil => simp [getMin_leaf] at hx
-  | node z l r =>
-    rw [isRoot_node] at hr
-    subst hr
-    simp only [getMin_node, Option.some.injEq] at hx
-    subst hx
-    rw [pheap_node] at hp
-    rw [setTree_node, setTree_leaf] at hy
-    simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_empty_iff_false,
-      or_false] at hy
-    rcases hy with rfl | hy
-    · exact le_refl _
-    · exact hp.1 y hy
+  cases t <;> grind [getMin, isRoot, pheap, setTree]
 
 /-- For a tree `t` and a label `x` over a linearly ordered `α`,
 if `getMin t = some x`, `isRoot t`, and `pheap t`, then
@@ -660,19 +498,11 @@ theorem getMin_defined (t : BinaryTree α) (hne : msetTree t ≠ 0) :
 `Pairing_Heap_Tree.thy`, `mset_link`.) -/
 theorem mset_link [LinearOrder α] (t : BinaryTree α) :
     msetTree (link t) = msetTree t := by
-  cases t with
-  | nil => rfl
-  | node x hsx hs =>
-    cases hs with
-    | nil => rfl
-    | node y hsy hs' =>
-      by_cases hc : x < y
-      · rw [link_eq_pos hc]
-        simp only [msetTree_node]
-        ac_rfl
-      · rw [link_eq_neg hc]
-        simp only [msetTree_node]
-        ac_rfl
+  fun_cases link t with
+  | case3 => rfl
+  | _ =>
+    simp only [msetTree_node]
+    ac_rfl
 
 /-- For every tree `t` over a linearly ordered `α`,
 `msetTree (pass1 t) = msetTree t`.
@@ -680,19 +510,9 @@ theorem mset_link [LinearOrder α] (t : BinaryTree α) :
 `Pairing_Heap_Tree.thy`, `mset_pass1`.) -/
 theorem mset_pass1 [LinearOrder α] (t : BinaryTree α) :
     msetTree (pass1 t) = msetTree t := by
-  induction t using binaryTree_ind with
-  | step t ih =>
-    cases t with
-    | nil => rfl
-    | node x l r =>
-      cases r with
-      | nil => rfl
-      | node y m r' =>
-        rw [pass1_cons2, mset_link]
-        have hlt : numNodes r' < numNodes (BinaryTree.node x l (BinaryTree.node y m r')) := by
-          rw [numNodes_node, numNodes_node]; omega
-        simp only [msetTree_node]
-        rw [ih r' hlt]
+  fun_induction pass1 t with
+  | case1 x hsx y hsy hs ih => simp [mset_link, msetTree, ih]
+  | case2 => rfl
 
 /-- For every tree `t` over a linearly ordered `α`,
 `msetTree (pass2 t) = msetTree t`.
@@ -702,10 +522,7 @@ theorem mset_pass2 [LinearOrder α] (t : BinaryTree α) :
     msetTree (pass2 t) = msetTree t := by
   induction t with
   | nil => rfl
-  | node x l r ihl ihr =>
-    rw [pass2_cons, mset_link]
-    simp only [msetTree_node]
-    rw [ihr]
+  | node x l r _ ihr => simp [pass2, mset_link, msetTree, ihr]
 
 /-- For trees `h1` and `h2` over a linearly ordered `α`, if
 `isRoot h1` and `isRoot h2`, then
@@ -714,22 +531,14 @@ theorem mset_pass2 [LinearOrder α] (t : BinaryTree α) :
 `Pairing_Heap_Tree.thy`, `mset_merge`.) -/
 theorem mset_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) : msetTree (merge h1 h2) = msetTree h1 + msetTree h2 := by
-  cases h1 with
-  | nil =>
-    rw [merge_leaf_left]
-    simp [msetTree_leaf]
-  | node x hsx rx =>
-    cases h2 with
-    | nil =>
-      rw [merge_leaf_right]
-      simp [msetTree_leaf]
-    | node y hsy ry =>
-      rw [isRoot_node] at h1r h2r
-      subst h1r
-      subst h2r
-      rw [merge_node_node, mset_link]
-      simp only [msetTree_node]
-      ac_rfl
+  rcases h1 with _ | ⟨x, hsx, rx⟩
+  · simp [merge, msetTree]
+  rcases h2 with _ | ⟨y, hsy, ry⟩
+  · simp [merge, msetTree]
+  obtain rfl := h1r
+  obtain rfl := h2r
+  simp only [merge, mset_link, msetTree]
+  ac_rfl
 
 /-- For a tree `h` and a label `x` over a linearly ordered `α`,
 if `isRoot h` and `getMin h = some x`, then
@@ -741,13 +550,9 @@ theorem mset_delMin [LinearOrder α] {h : BinaryTree α} (x : α) (hr : isRoot h
   cases h with
   | nil => simp [getMin_leaf] at hx
   | node z hs rx =>
-    rw [isRoot_node] at hr
-    subst hr
-    simp only [getMin_node, Option.some.injEq] at hx
-    subst hx
-    rw [delMin_node, mset_pass2, mset_pass1, msetTree_node]
-    simp only [msetTree_leaf, add_zero]
-    rw [Multiset.sub_singleton, Multiset.singleton_add, Multiset.erase_cons_head]
+    obtain rfl := hr
+    obtain rfl : z = x := Option.some.inj hx
+    simp [delMin, mset_pass2, mset_pass1, msetTree, Multiset.sub_singleton]
 
 /-! ### Priority-queue specifications -/
 
@@ -763,39 +568,17 @@ the definedness clause is derived here.) -/
 theorem priority_queue_merge_locale [LinearOrder α] :
     PriorityQueueMergeSpec (BinaryTree.nil : BinaryTree α) isEmpty merge insert delMin getMin
       (fun t => isRoot t ∧ pheap t) msetTree := by
-  unfold PriorityQueueMergeSpec
-  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ⟨trivial, trivial⟩, ?_, ?_, ?_, ?_⟩
-  · intro t _
-    exact (msetTree_eq_zero_iff t).symm
-  · intro x t hinv
-    obtain ⟨hr, hp⟩ := hinv
-    have hroot : isRoot (BinaryTree.node x BinaryTree.nil BinaryTree.nil) := by simp [isRoot]
-    rw [insert_eq]
-    rw [mset_merge hroot hr]
-    simp only [msetTree_node, msetTree_leaf, add_zero]
-    exact add_comm _ _
-  · intro t x hinv _ hx
-    obtain ⟨hr, -⟩ := hinv
-    exact mset_delMin x hr hx
-  · intro t x hinv _ hx
-    obtain ⟨hr, hp⟩ := hinv
-    exact getMin_isLeast t x hx hr hp
-  · intro t _ hne
-    exact getMin_defined t hne
-  · intro x t hinv
-    obtain ⟨hr, hp⟩ := hinv
-    exact ⟨isRoot_insert, pheap_insert hr hp⟩
-  · intro t hinv _
-    obtain ⟨hr, hp⟩ := hinv
-    exact ⟨isRoot_delMin hr, pheap_delMin hr hp⟩
-  · intro t1 t2 hinv1 hinv2
-    obtain ⟨hr1, -⟩ := hinv1
-    obtain ⟨hr2, -⟩ := hinv2
-    exact mset_merge hr1 hr2
-  · intro t1 t2 hinv1 hinv2
-    obtain ⟨hr1, hp1⟩ := hinv1
-    obtain ⟨hr2, hp2⟩ := hinv2
-    exact ⟨isRoot_merge hr1 hr2, pheap_merge hr1 hr2 hp1 hp2⟩
+  refine ⟨rfl, fun t _ => (msetTree_eq_zero_iff t).symm, ?_,
+    fun _ x h _ hx => mset_delMin x h.1 hx,
+    fun t x h _ hx => getMin_isLeast t x hx h.1 h.2,
+    fun t _ hne => getMin_defined t hne, ⟨trivial, trivial⟩,
+    fun _ _ h => ⟨isRoot_insert, pheap_insert h.1 h.2⟩,
+    fun _ h _ => ⟨isRoot_delMin h.1, pheap_delMin h.1 h.2⟩,
+    fun _ _ h1 h2 => mset_merge h1.1 h2.1,
+    fun _ _ h1 h2 => ⟨isRoot_merge h1.1 h2.1, pheap_merge h1.1 h2.1 h1.2 h2.2⟩⟩
+  intro x t h
+  rw [insert_eq, mset_merge (by simp [isRoot]) h.1]
+  simp [msetTree, add_comm]
 
 /-- `PriorityQueueSpec` holds for a linearly ordered `α` on the
 carrier `BinaryTree α`, with empty tree `BinaryTree.nil`, operations
@@ -813,36 +596,10 @@ The definedness clause is derived here.) -/
 theorem priority_queue_merge_book [LinearOrder α] :
     PriorityQueueSpec (BinaryTree.nil : BinaryTree α) merge insert delMin getMin
       (fun t => isRoot t ∧ pheap t) msetTree := by
-  unfold PriorityQueueSpec
-  refine ⟨rfl, ⟨trivial, trivial⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro x t hinv
-    obtain ⟨hr, hp⟩ := hinv
-    have hroot : isRoot (BinaryTree.node x BinaryTree.nil BinaryTree.nil) := by simp [isRoot]
-    rw [insert_eq, mset_merge hroot hr]
-    simp only [msetTree_node, msetTree_leaf, add_zero]
-    exact add_comm _ _
-  · intro x t hinv
-    obtain ⟨hr, hp⟩ := hinv
-    exact ⟨isRoot_insert, pheap_insert hr hp⟩
-  · intro t x hinv _ hx
-    obtain ⟨hr, -⟩ := hinv
-    exact mset_delMin x hr hx
-  · intro t hinv _
-    obtain ⟨hr, hp⟩ := hinv
-    exact ⟨isRoot_delMin hr, pheap_delMin hr hp⟩
-  · intro t x hinv _ hx
-    obtain ⟨hr, hp⟩ := hinv
-    exact getMin_isLeast t x hx hr hp
-  · intro t _ hne
-    exact getMin_defined t hne
-  · intro t1 t2 hinv1 hinv2
-    obtain ⟨hr1, -⟩ := hinv1
-    obtain ⟨hr2, -⟩ := hinv2
-    exact mset_merge hr1 hr2
-  · intro t1 t2 hinv1 hinv2
-    obtain ⟨hr1, hp1⟩ := hinv1
-    obtain ⟨hr2, hp2⟩ := hinv2
-    exact ⟨isRoot_merge hr1 hr2, pheap_merge hr1 hr2 hp1 hp2⟩
+  obtain ⟨hEmpty, -, hInsert, hDelete, hLeast, hDefined, invEmpty, invInsert, invDelete,
+    hMerge, invMerge⟩ := priority_queue_merge_locale (α := α)
+  exact ⟨hEmpty, invEmpty, hInsert, invInsert, hDelete, invDelete, hLeast, hDefined,
+    hMerge, invMerge⟩
 
 end Tree
 
