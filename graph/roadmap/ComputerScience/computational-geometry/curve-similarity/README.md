@@ -7,6 +7,7 @@ The discrete and continuous Fréchet distance between polygonal curves: definiti
 - [Minimum spanning trees contain bottleneck paths](minimum-spanning-trees-contain-bottleneck-paths.md)
 - [Weak discrete Fréchet distance as a bottleneck path](weak-discrete-frechet-distance-as-a-bottleneck-path.md)
 - [Fréchet distance of curves](frechet-distance-of-curves.md)
+- [Monotone traversals bound the Fréchet distance](monotone-traversals-bound-the-frechet-distance.md)
 - [The free space of two segments is convex](the-free-space-of-two-segments-is-convex.md)
 - [Fréchet distance between two segments](frechet-distance-between-two-segments.md)
 - [Deciding whether the Fréchet distance is at most δ](deciding-whether-the-frechet-distance-is-at-most-delta.md)

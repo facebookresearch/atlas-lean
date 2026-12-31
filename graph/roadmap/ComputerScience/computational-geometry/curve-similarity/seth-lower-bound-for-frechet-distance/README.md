@@ -3,6 +3,7 @@
 Bringmann's construction of two planar polygonal curves from a CNF formula, whose Fréchet distance tells whether the formula is satisfiable, the resulting conditional quadratic lower bound, also for 1.001-approximation, and the discrete Fréchet distance with simultaneous steps that it uses.
 
 - [Discrete Fréchet distance with simultaneous steps](discrete-frechet-distance-with-simultaneous-steps.md)
+- [Traversals of polygonal curves along a walk](traversals-of-polygonal-curves-along-a-walk.md)
 - [The Fréchet distance is at most the discrete Fréchet distance with simultaneous steps](frechet-distance-is-at-most-the-discrete-distance-with-simultaneous-steps.md)
 - [CNF-SAT reduces to the Fréchet distance with a constant gap](cnf-sat-reduces-to-the-frechet-distance-with-a-gap.md)
 - [Clause gadgets of Bringmann's reduction](clause-gadgets-of-bringmanns-reduction.md)
