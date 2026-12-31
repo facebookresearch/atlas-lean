@@ -8,4 +8,4 @@ Let $A$ be a finite alphabet. The languages of level $3/2$ of the [Straubing–T
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746 (not read; unverified): Section 7.1 (the polynomial closure, where the number of markers may be zero), and Section 8.1, Theorem 8.8.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 7.1 (the polynomial closure, where the number of markers may be zero), and Section 8.1, Theorem 8.8.

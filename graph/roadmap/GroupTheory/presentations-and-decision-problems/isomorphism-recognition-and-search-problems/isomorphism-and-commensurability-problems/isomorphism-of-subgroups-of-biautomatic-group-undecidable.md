@@ -33,4 +33,4 @@ Justify both directions of $\hat P_w\cong\hat P_1$ if and only if $w=1$ in $Q$. 
 
 ## Sources
 
-- Gilbert Baumslag, Martin R. Bridson, Charles F. Miller III and Hamish Short, *Fibre products, non-positive curvature, and decision problems*, Comment. Math. Helv. 75 (2000), no. 3, 457–477, https://doi.org/10.1007/s000140050136, read in the open-access publisher copy at https://ems.press/content/serial-article-files/42872: the statement is Theorem B of its introduction, the consequence for manifolds is Corollary C, and the proof is Theorem 4.3 with Lemma 4.4.
+- Gilbert Baumslag, Martin R. Bridson, Charles F. Miller III and Hamish Short, *Fibre products, non-positive curvature, and decision problems*, Comment. Math. Helv. 75 (2000), no. 3, 457–477, https://doi.org/10.1007/s000140050136, read in the open-access publisher copy: the statement is Theorem B of its introduction, the consequence for manifolds is Corollary C, and the proof is Theorem 4.3 with Lemma 4.4.

@@ -32,4 +32,4 @@ Separate the conditions at zero for each parity from the endpoint test at $L$. I
 
 ## Sources
 
-- Victor Ivrii, *Partial Differential Equations*, University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 4.A, p. 168, negative eigenfunctions and scalar equations (4.A.36)–(4.A.37) after the half-interval problems (4.A.30)–(4.A.35); the hyperbolic ansatz is used in Example 4.2.7, p. 136; for the characteristic-exponential solution of the same constant-coefficient ODE see the proof of Proposition 4.1.1, p. 129.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=178), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 4.A, p. 168, negative eigenfunctions and scalar equations (4.A.36)–(4.A.37) after the half-interval problems (4.A.30)–(4.A.35); the hyperbolic ansatz is used in Example 4.2.7, p. 136; for the characteristic-exponential solution of the same constant-coefficient ODE see the proof of Proposition 4.1.1, p. 129.

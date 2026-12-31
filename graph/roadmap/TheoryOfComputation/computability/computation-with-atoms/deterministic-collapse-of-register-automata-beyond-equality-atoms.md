@@ -37,4 +37,4 @@ For input alphabets $S \times \mathbb{A}$ with $S$ finite:
 
 ## Sources
 
-- B. Klin, S. Lasota and S. Toruńczyk, "Nondeterministic and co-Nondeterministic Implies Deterministic, for Data Languages", *Foundations of Software Science and Computation Structures (FoSSaCS 2021)*, LNCS 12650, Springer, 2021, doi:10.1007/978-3-030-71995-1_19, author copy <https://www.cs.ox.ac.uk/people/bartek.klin/papers/fossacs21.pdf>: Section 9 (Final remarks, p. 19: conjecture extending Theorem 1 to arbitrary oligomorphic $\omega$-stable atoms, and open question whether admitting a wqo is necessary for Theorem 2).
+- B. Klin, S. Lasota and S. Toruńczyk, "Nondeterministic and co-Nondeterministic Implies Deterministic, for Data Languages", *Foundations of Software Science and Computation Structures (FoSSaCS 2021)*, LNCS 12650, Springer, 2021, doi:10.1007/978-3-030-71995-1_19, author copy: Section 9 (Final remarks, p. 19: conjecture extending Theorem 1 to arbitrary oligomorphic $\omega$-stable atoms, and open question whether admitting a wqo is necessary for Theorem 2).

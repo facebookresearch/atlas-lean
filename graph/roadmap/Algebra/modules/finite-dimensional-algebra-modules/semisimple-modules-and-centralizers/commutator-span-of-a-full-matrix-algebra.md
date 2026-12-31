@@ -14,10 +14,10 @@ None.
 
 ## Expansion
 
-- Prove that $\operatorname{tr}(XY - YX) = 0$ for all $X, Y \in \mathrm{Mat}_d(k)$ (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52; not read; unverified).
-- Prove that, writing $E_{ij}$ for the matrix with $1$ in row $i$ and column $j$ and $0$ elsewhere, $E_{ij}E_{jm}-E_{jm}E_{ij}=E_{im}$ for $i\neq m$ and $E_{i,i+1}E_{i+1,i}-E_{i+1,i}E_{i,i+1}=E_{ii}-E_{i+1,i+1}$ for $1\le i<d$ (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52; not read; unverified).
-- Prove that the matrices $E_{im}$ with $i \neq m$ and $E_{ii} - E_{i+1,i+1}$ with $1 \le i < d$ form a basis of the trace-zero subspace (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52; not read; unverified).
+- Prove that $\operatorname{tr}(XY - YX) = 0$ for all $X, Y \in \mathrm{Mat}_d(k)$ (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52).
+- Prove that, writing $E_{ij}$ for the matrix with $1$ in row $i$ and column $j$ and $0$ elsewhere, $E_{ij}E_{jm}-E_{jm}E_{ij}=E_{im}$ for $i\neq m$ and $E_{i,i+1}E_{i+1,i}-E_{i+1,i}E_{i,i+1}=E_{ii}-E_{i+1,i+1}$ for $1\le i<d$ (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52).
+- Prove that the matrices $E_{im}$ with $i \neq m$ and $E_{ii} - E_{i+1,i+1}$ with $1 \le i < d$ form a basis of the trace-zero subspace (stated without proof in Etingof et al., 2011, §3.6, proof of Theorem 3.6.2(ii), p. 52).
 
 ## Sources
 
-- P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, 2011, §3.1, the standing assumption that $k$ is algebraically closed, p. 43; §3.6, proof of Theorem 3.6.2(ii), p. 52 (not read; unverified).
+- P. Etingof et al., *Introduction to representation theory*, Student Mathematical Library 59, 2011, read in the authors' PDF of the book (file dated 3 June 2024, SHA-256 ff004d17471bbd344f6c33e6fb9964d49affbf5f111d65167935d7087ece1443): §3.1, the standing assumption that $k$ is algebraically closed, p. 43; §3.6, proof of Theorem 3.6.2(ii), p. 52.

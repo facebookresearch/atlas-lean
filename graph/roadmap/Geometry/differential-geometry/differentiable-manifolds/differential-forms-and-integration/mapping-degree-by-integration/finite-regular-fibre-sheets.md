@@ -19,3 +19,4 @@ Let $f:M\to N$ be smooth between closed oriented Hausdorff second-countable real
 
 - The proof of Theorem 6.58 in the first of Paulin's texts listed on [Measuring degree on a regular fibre](signed-fibres-over-regular-values.md) uses this statement (§6.6.1, p. 272; not read; unverified).
 - F. Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=198), Orsay, 2025–26, PDF dated 23 April 2026 (SHA-256 9566b033857e3313da9ae3ffbe78eb2a5da1f63ce122efb32d6e71632942adf6), §5.5, proof of Lem. 5.13, p. 198.
+- F. Paulin, *Géométrie différentielle élémentaire*, version préliminaire, PDF dated 13 April 2026 (SHA-256 1a5a0a97cf5a2f0d808440192b7c9ab64d96dd0ab5cafc50281ea8fc73e0a224), §6.6.1, proof of Thm. 6.58, p. 272 (not read; unverified).

@@ -40,4 +40,4 @@ statement about identities needed in the construction of a presentation for the 
 
 ## Sources
 
-- Gilbert Baumslag, Martin R. Bridson, Charles F. Miller III and Hamish Short, *Fibre products, non-positive curvature, and decision problems*, Comment. Math. Helv. 75 (2000), no. 3, 457–477, https://doi.org/10.1007/s000140050136, read in the open-access publisher copy at https://ems.press/content/serial-article-files/42872: Introduction, the 1-2-3 Theorem and the type $F_n$ convention, p. 459; Sections 1 and 2, pp. 460–465, especially Section 1.1, Theorem 1.2, Lemma 2.1 and Theorem 2.2.
+- Gilbert Baumslag, Martin R. Bridson, Charles F. Miller III and Hamish Short, *Fibre products, non-positive curvature, and decision problems*, Comment. Math. Helv. 75 (2000), no. 3, 457–477, https://doi.org/10.1007/s000140050136, read in the open-access publisher copy: Introduction, the 1-2-3 Theorem and the type $F_n$ convention, p. 459; Sections 1 and 2, pp. 460–465, especially Section 1.1, Theorem 1.2, Lemma 2.1 and Theorem 2.2.

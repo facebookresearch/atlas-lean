@@ -15,4 +15,4 @@ In dimension one the divergence is $X'$, and Hunter’s boundary graph formulas 
 
 ## Sources
 
-- John K. Hunter, *Notes on Partial Differential Equations* (not read; unverified), UC Davis, June 18, 2014, §1.10.3, p. 16 (outward normal and surface measure in boundary graph coordinates); §1.12, Theorem 1.46, p. 17 (divergence theorem).
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.10.3, p. 16 (outward normal and surface measure in boundary graph coordinates); §1.12, Theorem 1.46, p. 17 (divergence theorem).

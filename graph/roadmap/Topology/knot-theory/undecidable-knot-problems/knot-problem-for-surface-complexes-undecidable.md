@@ -42,4 +42,4 @@ The linked construction pages specify how the annuli, square, and relator disks 
 
 ## Sources
 
-- John C. Stillwell, *Unsolvability of the knot problem for surface complexes*, Bull. Austral. Math. Soc. 20 (1979), no. 1, 131–137, https://doi.org/10.1017/S000497270000914X, read in the open-access copy at <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/1606629E4F78A69D919B5F3C4E93774C/S000497270000914Xa.pdf/div-class-title-unsolvability-of-the-knot-problem-for-surface-complexes-div.pdf>: the statement is in the abstract and the paragraph before Theorem 1, and the reduction is Theorem 1 there.
+- John C. Stillwell, *Unsolvability of the knot problem for surface complexes*, Bull. Austral. Math. Soc. 20 (1979), no. 1, 131–137, https://doi.org/10.1017/S000497270000914X, read in the open-access copy: the statement is in the abstract and the paragraph before Theorem 1, and the reduction is Theorem 1 there.

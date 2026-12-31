@@ -12,4 +12,4 @@ Let $A$ be a finite alphabet. There is an algorithm, running in time polynomial 
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746 (not read; unverified): Section 8.1, Theorem 8.9 and Corollary 8.10.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 8.1, Theorem 8.9 and Corollary 8.10.

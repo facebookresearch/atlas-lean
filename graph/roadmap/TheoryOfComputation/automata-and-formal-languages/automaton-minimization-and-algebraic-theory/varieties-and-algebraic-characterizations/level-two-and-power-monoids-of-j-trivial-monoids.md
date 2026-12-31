@@ -11,4 +11,4 @@ Let $A$ be a finite alphabet. For a monoid $M$, the *power monoid* $P(M)$ is the
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746 (not read; unverified): Section 2.2 (the power monoid $P(M)$), and Section 8.1, the definition of $\mathbf{PV}$ and Theorem 8.12.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 2.2 (the power monoid $P(M)$), and Section 8.1, the definition of $\mathbf{PV}$ and Theorem 8.12.

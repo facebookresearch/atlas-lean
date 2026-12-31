@@ -9,4 +9,4 @@ Let $A$ be a finite alphabet. Level $0$ of the [Straubing–Thérien hierarchy](
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746 (not read; unverified): Section 8.1, Proposition 8.2.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 8.1, Proposition 8.2.

@@ -38,5 +38,5 @@ The linked definitions use letters consisting of a label and an atom, and the la
 
 ## Sources
 
-- B. Klin, S. Lasota and S. Toruńczyk, "Nondeterministic and co-Nondeterministic Implies Deterministic, for Data Languages", *Foundations of Software Science and Computation Structures (FoSSaCS 2021)*, LNCS 12650, Springer, 2021, doi:10.1007/978-3-030-71995-1_19, author copy <https://www.cs.ox.ac.uk/people/bartek.klin/papers/fossacs21.pdf>: Abstract, Section 1 (register automata without guessing), and Section 9 (Final remarks, p. 19: non-extension to disjoint non-complementing pairs and open status of general DRA separability).
+- B. Klin, S. Lasota and S. Toruńczyk, "Nondeterministic and co-Nondeterministic Implies Deterministic, for Data Languages", *Foundations of Software Science and Computation Structures (FoSSaCS 2021)*, LNCS 12650, Springer, 2021, doi:10.1007/978-3-030-71995-1_19, author copy: Abstract, Section 1 (register automata without guessing), and Section 9 (Final remarks, p. 19: non-extension to disjoint non-complementing pairs and open status of general DRA separability).
 - L. Clemente, S. Lasota and R. Piórkowski, "Timed Games and Deterministic Separability", *ICALP 2020*, LIPIcs 168, Schloss Dagstuhl, 2020, pp. 121:1–121:16 (decidability for a fixed number of registers of the separator, cited in FoSSaCS 2021, Section 9).

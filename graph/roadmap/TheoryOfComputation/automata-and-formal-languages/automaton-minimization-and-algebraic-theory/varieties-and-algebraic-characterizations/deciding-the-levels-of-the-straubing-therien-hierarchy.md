@@ -21,4 +21,4 @@ The cited chapter, published in 1997, states that the decidability of level $2$ 
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746 (not read; unverified): Section 8 (the main question and the representations of a recognizable language), Section 8.1 (the levels up to 3/2), and the discussion after Theorem 8.12 (level 2 open).
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 8 (the main question and the representations of a recognizable language), Section 8.1 (the levels up to 3/2), and the discussion after Theorem 8.12 (level 2 open).

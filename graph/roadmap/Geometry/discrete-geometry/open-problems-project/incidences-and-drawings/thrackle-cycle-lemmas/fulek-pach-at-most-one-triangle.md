@@ -23,5 +23,6 @@ For the remaining case, two triangles $vzy$ and $vwu$ share exactly the vertex $
 ## Sources
 
 - R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §1, p. 160, §2, p. 161 (cycle convention), and §3, Lemma 1, p. 162.
-- Fulek and Pach, authors' unrefereed version, arXiv:1708.08037v1, §5, “Omitted proofs,” proof of Lemma 1 and Figure 3, p. 8 (not read; unverified).
+- Fulek and Pach, [authors' unrefereed version, arXiv:1708.08037v1](https://arxiv.org/abs/1708.08037v1), §5, “Omitted proofs,” proof of Lemma 1 and Figure 3, p. 8.
 - L. Lovász, J. Pach, and M. Szegedy, [*On Conway's Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), 369–376, §2, Lemmas 2.1–2.2, pp. 371–372.
+- R. Fulek and J. Pach, [*A computational approach to Conway's thrackle conjecture*](https://doi.org/10.1007/978-3-642-18469-7_21), authors' copy of the proceedings paper, §1, p. 1 of the PDF (restriction to subgraphs).

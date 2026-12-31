@@ -9,4 +9,4 @@ Let $A$ be a finite alphabet and let $L$ be a recognizable language of $A^*$, so
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746 (not read; unverified): Section 3.2 (the syntactic order and the syntactic morphism), and Section 8.1, Proposition 8.4.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 3.2 (the syntactic order and the syntactic morphism), and Section 8.1, Proposition 8.4.
