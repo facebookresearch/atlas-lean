@@ -45,50 +45,40 @@ private abbrev lp : Line := ((2, 0), (0, 0), (1, 0))
 private abbrev lzero : Line := ((0, 0), (0, 0), (0, 0))
 
 -- Three lines concurrent at `(1/3, 1/3)` plus a horizontal line, covered by two points.
-example : verify (bitEncode (([l1, l2, l3, lh], 2) : EuclideanLineCoverInstance),
-    bitEncode ([(l1, l2), (lh, lh)] : Cert)) = true := by decide +kernel
+example : check (([l1, l2, l3, lh], 2), [(l1, l2), (lh, lh)]) = true := by decide +kernel
 
 -- A single vertical line covered by the `a₁ ≠ 0` single-line branch.
-example : verify (bitEncode (([lv], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(lv, lv)] : Cert)) = true := by decide +kernel
+example : check (([lv], 1), [(lv, lv)]) = true := by decide +kernel
 
 -- A degenerate line `(0, 0, 0)` makes the instance ill-formed.
-example : verify (bitEncode (([lzero], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(lzero, lzero)] : Cert)) = false := by decide +kernel
+example : check (([lzero], 1), [(lzero, lzero)]) = false := by decide +kernel
 
 -- A zero pair `(lzero, lzero)` in the certificate covers no line.
-example : verify (bitEncode (([lv], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(lzero, lzero)] : Cert)) = false := by decide +kernel
+example : check (([lv], 1), [(lzero, lzero)]) = false := by decide +kernel
 
 -- A mixed pair `(lv, lzero)` has zero determinant and `a₁ ≠ 0`, so it yields `(3/2, 0)` on `lv`.
-example : verify (bitEncode (([lv], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(lv, lzero)] : Cert)) = true := by decide +kernel
+example : check (([lv], 1), [(lv, lzero)]) = true := by decide +kernel
 
 -- Two parallel lines cannot be covered by one certificate pair.
-example : verify (bitEncode (([lv, lp], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(lv, lp)] : Cert)) = false := by decide +kernel
+example : check (([lv, lp], 1), [(lv, lp)]) = false := by decide +kernel
 
 -- Proportional lines (`2x + y = 1` and `-4x - 2y = -2`) compare equal as point sets and fail
 -- distinctness.
-example : verify (bitEncode (([l1, ((0, 4), (0, 2), (0, 2))], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(l1, l1)] : Cert)) = false := by decide +kernel
+example : check (([l1, ((0, 4), (0, 2), (0, 2))], 1), [(l1, l1)]) = false := by decide +kernel
 
 -- The same line written with shifted `(p, q)` signed representations fails distinctness.
-example : verify (bitEncode (([l1, ((3, 1), (2, 1), (2, 1))], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(l1, l1)] : Cert)) = false := by decide +kernel
+example : check (([l1, ((3, 1), (2, 1), (2, 1))], 1), [(l1, l1)]) = false := by decide +kernel
 
 -- A certificate with more entries than the budget `K` is rejected.
-example : verify (bitEncode (([lv, lp], 1) : EuclideanLineCoverInstance),
-    bitEncode ([(lv, lv), (lp, lp)] : Cert)) = false := by decide +kernel
+example : check (([lv, lp], 1), [(lv, lv), (lp, lp)]) = false := by decide +kernel
 
 -- Empty line list with noncanonical budget four (`[false, false]`) and empty certificate.
-example : verify (delimit [] ++ [false, false], []) = true := by decide
+example : bitDecode (delimit [] ++ [false, false]) = some (([], 4) : EuclideanLineCoverInstance) ∧
+    check (([], 4), []) = true := by decide +kernel
 
 -- Zero budget (with empty or nonempty line list) and malformed encodings are rejected.
-example : verify (bitEncode (([lv], 0) : EuclideanLineCoverInstance), []) = false ∧
-    verify (delimit [], []) = false ∧
-    verify ([true, false], []) = false ∧
-    verify (bitEncode (([lv], 1) : EuclideanLineCoverInstance), [true]) = false := by
-  decide +kernel
+example : check (([lv], 0), []) = false ∧ check (([], 0), []) = false ∧
+    bitDecode (α := EuclideanLineCoverInstance) [true, false] = none ∧
+    bitDecode (α := Cert) [true] = none := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.EuclideanLineCoverMemNP
