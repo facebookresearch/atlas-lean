@@ -17,7 +17,7 @@ Condition 2 implies condition 1. Neither can be dropped in favour of condition 3
 ## Proof depends on
 
 - [D([0,T],E) is Polish for Polish E](d-0-t-e-is-polish-for-polish-e.md)
-- [Aldous's condition controls the modulus w′](aldous-condition-controls-the-modulus-w-prime.md), which turns condition 3 into the modulus condition of the next page
+- [Aldous oscillation control without compact containment](aldous-oscillation-control-without-compact-containment.md), which turns condition 3 into the modulus condition of the next page
 - [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](tightness-in-d-via-the-modulus-w-prime.md)
 - [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](c-tightness-criterion.md)
 

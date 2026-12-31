@@ -1,7 +1,8 @@
 # Skorokhod space
 
 - [Aldous tightness criterion in D([0,T],E) with initial and compact-containment conditions](aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
-- [Aldous's condition controls the modulus w′](aldous-condition-controls-the-modulus-w-prime.md)
+- [Short optional intervals from deterministic Aldous shifts](short-optional-intervals-from-deterministic-aldous-shifts.md)
+- [Aldous oscillation control without compact containment](aldous-oscillation-control-without-compact-containment.md)
 - [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 - [Measurability and laws of càdlàg paths on the half-line](measurability-and-laws-of-cadlag-paths-on-the-half-line.md)
 - [D([0,T],E) is Polish for Polish E](d-0-t-e-is-polish-for-polish-e.md)
