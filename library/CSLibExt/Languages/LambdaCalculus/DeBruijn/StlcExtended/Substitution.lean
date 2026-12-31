@@ -113,62 +113,19 @@ theorem subst_congr {Base : Type u} {B : Ty Base} {Γ Δ : List (Ty Base)} {σ �
     exact h x
   rw [hSub]
 
-/-- **Substitution along the identity.** Applying the identity substitution to a term returns the
-term unchanged. -/
-@[simp] theorem subst_id {Base : Type u} {A : Ty Base} {Γ : List (Ty Base)} (t : Tm Γ A) :
-    subst Sub.id t = t := by
-  have liftId : ∀ {Ξ : List (Ty Base)} {C D : Ty Base} (x : Var (C :: Ξ) D),
-      Sub.lift (Sub.id : Sub Ξ Ξ) x = Sub.id x := fun x =>
-    (Sub.lift_ofRen_apply Var.id x).trans (congrArg Tm.var (Var.lift_id_apply x))
-  induction t with
-  | var x => rfl
-  | lam body ih =>
-      simp only [subst]
-      rw [subst_congr (τ := Sub.id) (fun x => liftId x) body, ih]
-  | app f a ihf iha => simp only [subst, ihf, iha]
-  | unit => rfl
-  | pair a b iha ihb => simp only [subst, iha, ihb]
-  | fst p ih => simp only [subst, ih]
-  | snd p ih => simp only [subst, ih]
-  | inl a ih => simp only [subst, ih]
-  | inr b ih => simp only [subst, ih]
-  | case s l r ihs ihl ihr =>
-      simp only [subst]
-      rw [ihs, subst_congr (τ := Sub.id) (fun x => liftId x) l, ihl,
-        subst_congr (τ := Sub.id) (fun x => liftId x) r, ihr]
-  | tt => rfl
-  | ff => rfl
-  | ite c t e ihc iht ihe => simp only [subst, ihc, iht, ihe]
-  | letIn a b iha ihb =>
-      simp only [subst]
-      rw [iha, subst_congr (τ := Sub.id) (fun x => liftId x) b, ihb]
-
 /-- **Substitution along a renaming.** Applying the substitution induced by a renaming $\rho$ to a
 term is renaming the term along $\rho$. -/
 theorem subst_ofRen {Base : Type u} {A : Ty Base} {Γ Δ : List (Ty Base)} (ρ : Ren Γ Δ)
     (t : Tm Γ A) : subst (Sub.ofRen ρ) t = rename ρ t := by
-  induction t generalizing Δ with
-  | var x => rfl
-  | lam body ih =>
-      simp only [subst, rename]
-      rw [subst_congr (fun x => Sub.lift_ofRen_apply ρ x) body, ih (ρ := Var.lift ρ)]
-  | app f a ihf iha => simp only [subst, rename, ihf, iha]
-  | unit => rfl
-  | pair a b iha ihb => simp only [subst, rename, iha, ihb]
-  | fst p ih => simp only [subst, rename, ih]
-  | snd p ih => simp only [subst, rename, ih]
-  | inl a ih => simp only [subst, rename, ih]
-  | inr b ih => simp only [subst, rename, ih]
-  | case s l r ihs ihl ihr =>
-      simp only [subst, rename]
-      rw [ihs, subst_congr (fun x => Sub.lift_ofRen_apply ρ x) l, ihl (ρ := Var.lift ρ),
-        subst_congr (fun x => Sub.lift_ofRen_apply ρ x) r, ihr (ρ := Var.lift ρ)]
-  | tt => rfl
-  | ff => rfl
-  | ite c t e ihc iht ihe => simp only [subst, rename, ihc, iht, ihe]
-  | letIn a b iha ihb =>
-      simp only [subst, rename]
-      rw [iha, subst_congr (fun x => Sub.lift_ofRen_apply ρ x) b, ihb (ρ := Var.lift ρ)]
+  induction t generalizing Δ <;>
+    simp only [subst, rename, subst_congr (Sub.lift_ofRen_apply _), *]
+  rfl
+
+/-- **Substitution along the identity.** Applying the identity substitution to a term returns the
+term unchanged. -/
+@[simp] theorem subst_id {Base : Type u} {A : Ty Base} {Γ : List (Ty Base)} (t : Tm Γ A) :
+    subst Sub.id t = t :=
+  (subst_ofRen Var.id t).trans (rename_id t)
 
 /-- **Instantiating a binder body.** Given a term $t$ of type $B$ in $A :: \Gamma$ and a term $a$
 of type $A$ in $\Gamma$, the instantiation of $t$ with $a$ is the term of type $B$ in $\Gamma$
