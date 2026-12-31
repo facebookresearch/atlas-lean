@@ -141,10 +141,7 @@ private theorem fits_snoc {p : List Nat} {j c x : Nat} :
     · exact ⟨s, hs.trans (List.sublist_append_left ..), hp, hl, hb⟩
     · refine ⟨s ++ [x], hs.append (.refl _), List.pairwise_append.mpr ?_, by simp [hl], ?_⟩
       · exact ⟨hp, by simp, by simpa using hb⟩
-      · intro y hy
-        rcases List.mem_append.mp hy with hy | hy
-        · exact (hb y hy).trans hx
-        · simpa [List.mem_singleton.mp hy] using hx
+      · grind
 
 private theorem go_cut (a : Array Nat) (x lo hi : Nat) (hh : hi ≤ a.size) (hl : lo ≤ hi)
     (mono : ∀ i j : Nat, i ≤ j → j < a.size → a[j]! ≤ x → a[i]! ≤ x)
@@ -154,22 +151,17 @@ private theorem go_cut (a : Array Nat) (x lo hi : Nat) (hh : hi ≤ a.size) (hl 
     pos ≤ a.size ∧ (∀ j < pos, a[j]! ≤ x) ∧ (∀ j, pos ≤ j → j < a.size → x < a[j]!) := by
   rw [minRearrange.go]
   split
-  · rename_i h
+  · have hi' : lo + (hi - lo) / 2 < a.size := by omega
     dsimp only
     split
     · rename_i hle
       apply go_cut a x _ _ hh (by omega) mono _ right
-      intro j hj
-      apply mono j (lo + (hi - lo) / 2) (by omega) (by omega)
-      simpa [getElem!_pos, show lo + (hi - lo) / 2 < a.size by omega] using hle
+      exact fun j hj => mono j _ (by omega) hi' (by simpa [getElem!_pos, hi'] using hle)
     · rename_i hgt
       apply go_cut a x _ _ (by omega) (by omega) mono left
       intro j hj hja
-      by_contra! hle
-      exact hgt (by simpa [getElem!_pos, show lo + (hi - lo) / 2 < a.size by omega] using
-        (mono _ j hj hja hle))
-  · have : lo = hi := by omega
-    subst lo
+      exact lt_of_not_ge fun hle => hgt (by simpa [getElem!_pos, hi'] using mono _ j hj hja hle)
+  · obtain rfl : hi = lo := by omega
     exact ⟨hh, left, right⟩
 termination_by hi - lo
 decreasing_by all_goals omega
@@ -245,32 +237,18 @@ private theorem loop_best (a dp : Array Nat) (ans i M : Nat) (hi : i ≤ a.size)
         | zero => simp [fits_zero]
         | succ k =>
           rw [inv k (by omega) x hx]
-          constructor
-          · intro hk
-            by_contra! hh
-            have := right k (by omega) (by omega)
-            omega
-          · intro hk
-            exact left k (by omega)
-      rw [prev]
-      split <;> rename_i heq
-      · subst j
-        have := right pos le_rfl hp
-        omega
-      · by_cases hh : j < pos
-        · have := left j hh
+          have := left k
+          have := right k
           omega
-        · omega
+      rw [prev]
+      have := left j
+      have := right j
+      split <;> omega
     · intro j hj
       rw [hset j hj]
-      split <;> rename_i heq
-      · subst j
-        omega
-      · have := active j hj
-        by_cases hh : j < pos
-        · have := left j hh
-          omega
-        · omega
+      have := active j hj
+      have := left j
+      split <;> omega
 termination_by a.size - i
 
 private theorem lis_best (a : Array Nat) : Best a.toList (minRearrange.lis a) := by
@@ -333,54 +311,28 @@ private theorem hits_chain (f : Nat → Nat) (n l r : Nat) (s : List Bool)
   | nil => simp [hits]
   | cons side s ih =>
     simp only [List.length_cons] at hlen
-    cases side
-    · obtain ⟨hp, hb⟩ := ih l (r + 1) (by omega)
-      simp only [hits]
-      split
-      · rename_i heq
-        refine ⟨List.pairwise_cons.mpr ⟨?_, hp⟩, ?_⟩
-        · intro q hq
-          obtain ⟨_, h₁, h₂⟩ := hb q hq
-          exact ⟨h₁, by omega, fun e => by rw [← e] at h₂; dsimp at h₂; omega⟩
-        · intro p h
-          rcases List.mem_cons.mp h with rfl | ht
-          · exact ⟨⟨l, r, by omega, Or.inr ⟨rfl, heq⟩⟩, by simp⟩
-          · obtain ⟨he, h₁, h₂⟩ := hb p ht
-            exact ⟨he, h₁, by omega⟩
-      · exact ⟨hp, fun p h => ⟨(hb p h).1, (hb p h).2.1, by have := (hb p h).2.2; omega⟩⟩
-    · obtain ⟨hp, hb⟩ := ih (l + 1) r (by omega)
-      simp only [hits]
-      split
-      · rename_i heq
-        refine ⟨List.pairwise_cons.mpr ⟨?_, hp⟩, ?_⟩
-        · intro q hq
-          obtain ⟨_, h₁, h₂⟩ := hb q hq
-          exact ⟨by omega, h₂, fun e => by rw [← e] at h₁; dsimp at h₁; omega⟩
-        · intro p h
-          rcases List.mem_cons.mp h with rfl | ht
-          · exact ⟨⟨l, r, by omega, Or.inl ⟨rfl, heq⟩⟩, by simp⟩
-          · obtain ⟨he, h₁, h₂⟩ := hb p ht
-            exact ⟨he, by omega, h₂⟩
-      · exact ⟨hp, fun p h => ⟨(hb p h).1, by have := (hb p h).2.1; omega, (hb p h).2.2⟩⟩
+    have hr := ih l (r + 1) (by omega)
+    have hl := ih (l + 1) r (by omega)
+    have left (he : f l = l + r + 1) : Eligible f n (2 * l + 1, 2 * r) :=
+      ⟨l, r, by omega, .inl ⟨rfl, he⟩⟩
+    have right (he : f (n - r - 1) = l + r + 1) : Eligible f n (2 * l, 2 * r + 1) :=
+      ⟨l, r, by omega, .inr ⟨rfl, he⟩⟩
+    cases side <;> rw [hits] <;> split <;> grind [List.pairwise_cons, Follows]
 
 -- At a matched left edge the input value at this left index fixes the other coordinate.
 -- Hence no later, distinct eligible edge can have the same odd first coordinate.
 private theorem pass_left {f : Nat → Nat} {n l r : Nat} {q : Point}
     (hit : f l = l + r + 1) (hq : Eligible f n q) (hf : Follows (2 * l + 1, 2 * r) q) :
     2 * (l + 1) ≤ q.1 ∧ 2 * r ≤ q.2 := by
-  obtain ⟨u, v, _, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := hq <;>
-    simp [Follows, Prod.ext_iff] at hf ⊢
-  all_goals by_cases e : l = u <;> simp_all
-  all_goals omega
+  obtain ⟨u, v, _, h⟩ := hq
+  grind [Follows]
 
 private theorem pass_right {f : Nat → Nat} {n l r : Nat} {q : Point}
     (hit : f (n - r - 1) = l + r + 1) (hq : Eligible f n q)
     (hf : Follows (2 * l, 2 * r + 1) q) :
     2 * l ≤ q.1 ∧ 2 * (r + 1) ≤ q.2 := by
-  obtain ⟨u, v, _, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩ := hq <;>
-    simp [Follows, Prod.ext_iff] at hf ⊢
-  all_goals by_cases e : r = v <;> simp_all
-  all_goals omega
+  obtain ⟨u, v, _, h⟩ := hq
+  grind [Follows]
 
 /-- Walk toward the first requested midpoint, cross its edge, then cover the remaining chain. -/
 private theorem cover_chain (f : Nat → Nat) (n m l r : Nat) (hn : l + r + m = n)
@@ -399,31 +351,20 @@ private theorem cover_chain (f : Nat → Nat) (n m l r : Nat) (hn : l + r + m = 
     have hm : 0 < m := by
       rcases huv with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> simp at hbp <;> omega
     by_cases hl : 2 * (l + 1) ≤ p.1
-    · obtain ⟨s, hs, hlen⟩ := cover_chain f n (m - 1) (l + 1) r (by omega) (p :: ps) hc he (by
-        intro q hq
-        rcases List.mem_cons.mp hq with rfl | ht
-        · exact ⟨hl, hbp.2⟩
-        · exact ⟨hl.trans (hf q ht).1, (hb q (.tail _ ht)).2⟩)
+    · obtain ⟨s, hs, hlen⟩ := cover_chain f n (m - 1) (l + 1) r (by omega) (p :: ps) hc he
+        (by grind [Follows])
       exact ⟨true :: s, by simp; omega, by rw [hits_left]; omega⟩
     by_cases hr : 2 * (r + 1) ≤ p.2
-    · obtain ⟨s, hs, hlen⟩ := cover_chain f n (m - 1) l (r + 1) (by omega) (p :: ps) hc he (by
-        intro q hq
-        rcases List.mem_cons.mp hq with rfl | ht
-        · exact ⟨hbp.1, hr⟩
-        · exact ⟨(hb q (.tail _ ht)).1, hr.trans (hf q ht).2.1⟩)
+    · obtain ⟨s, hs, hlen⟩ := cover_chain f n (m - 1) l (r + 1) (by omega) (p :: ps) hc he
+        (by grind [Follows])
       exact ⟨false :: s, by simp; omega, by rw [hits_right]; omega⟩
-    rcases huv with ⟨rfl, hit⟩ | ⟨rfl, hit⟩ <;> simp only at hl hr hbp
-    · have eu : u = l := by omega
-      subst u
-      have ev : v = r := by omega
-      subst v
+    rcases huv with ⟨rfl, hit⟩ | ⟨rfl, hit⟩ <;> simp only at hl hr hbp <;>
+      obtain rfl : l = u := by omega
+    · obtain rfl : r = v := by omega
       obtain ⟨s, hs, hlen⟩ := cover_chain f n (m - 1) (l + 1) r (by omega) ps htail het
         (fun q hq => pass_left hit (het q hq) (hf q hq))
       exact ⟨true :: s, by simp; omega, by simp [hits_left, hit]; omega⟩
-    · have eu : u = l := by omega
-      subst u
-      have ev : v = r := by omega
-      subst v
+    · obtain rfl : r = v := by omega
       obtain ⟨s, hs, hlen⟩ := cover_chain f n (m - 1) l (r + 1) (by omega) ps htail het
         (fun q hq => pass_right hit (het q hq) (hf q hq))
       exact ⟨false :: s, by simp; omega, by simp [hits_right, hit]; omega⟩
@@ -465,9 +406,7 @@ private theorem row_peak (k : Nat) (s : List Bool) : Peak (row k s) := by
   | cons side s ih =>
     obtain ⟨b, d, h, hb, hd⟩ := ih (k + 1)
     have hlt (y) (hy : y ∈ b ++ d.reverse) : k < y := by
-      rw [← h] at hy
-      have := (row_perm (k + 1) s).mem_iff.mp hy
-      simp at this
+      rw [← h, (row_perm (k + 1) s).mem_iff, List.mem_range'] at hy
       omega
     cases side
     · refine ⟨b, k :: d, by simp [row, h], hb, List.pairwise_cons.mpr ⟨?_, hd⟩⟩
@@ -478,14 +417,9 @@ private theorem row_peak (k : Nat) (s : List Bool) : Peak (row k s) := by
 private theorem head_of_least {k : Nat} {b : List Nat}
     (hb : b.Pairwise (· < ·)) (hm : k ∈ b) (hl : ∀ y ∈ b, k ≤ y) :
     ∃ t, b = k :: t := by
-  cases b with
-  | nil => simp at hm
-  | cons a b =>
-    rcases List.mem_cons.mp hm with rfl | ht
-    · exact ⟨_, rfl⟩
-    · have := (List.pairwise_cons.mp hb).1 k ht
-      have := hl a (.head _)
-      omega
+  rcases b with _ | ⟨a, t⟩
+  · cases hm
+  · exact ⟨t, by have := hl a (.head _); grind [List.pairwise_cons]⟩
 
 /-- The least unused value is either the first element of the increasing part or the
 last element of the decreasing part. Removing it gives the next choice of end. -/
@@ -500,8 +434,7 @@ private theorem encode (k m : Nat) (xs : List Nat) (hp : Peak xs)
     rw [List.range'_succ] at hperm
     have hleast (y) (h : y ∈ b ++ d.reverse) : k ≤ y := by
       have := hperm.mem_iff.mp h
-      simp at this
-      omega
+      grind [List.mem_range']
     have hk := hperm.mem_iff.mpr (List.mem_cons_self (a := k))
     rcases List.mem_append.mp hk with hm | hm
     · obtain ⟨t, rfl⟩ := head_of_least hb hm (fun y hy => hleast y (by simp [hy]))
@@ -581,25 +514,14 @@ private theorem candidates_nodup (a : Array Nat) : (candidates a).Nodup := by
   rw [List.nodup_append]
   refine ⟨List.pairwise_map.mpr ?_, List.pairwise_map.mpr ?_, ?_⟩
   · apply (hd.sublist List.filter_sublist).imp
-    intro z w hn he
-    have := congrArg Prod.fst he
-    dsimp [leftPoint] at this
-    omega
+    grind [leftPoint]
   · apply (hd.sublist List.filter_sublist).imp_of_mem
-    intro z w hz hw hn he
-    have hz' := List.snd_lt_of_mem_zipIdx (List.mem_filter.mp hz).1
-    have hw' := List.snd_lt_of_mem_zipIdx (List.mem_filter.mp hw).1
-    simp only [Array.length_toList] at hz' hw'
-    have := congrArg Prod.snd he
-    dsimp [rightPoint] at this
-    omega
-  · intro p hp q hq heq
-    subst q
-    obtain ⟨z, _, rfl⟩ := List.mem_map.mp hp
-    obtain ⟨w, _, he⟩ := List.mem_map.mp hq
-    have := congrArg Prod.fst he
-    dsimp [leftPoint, rightPoint] at this
-    omega
+    intro z w hz hw
+    have := List.snd_lt_of_mem_zipIdx (List.mem_filter.mp hz).1
+    have := List.snd_lt_of_mem_zipIdx (List.mem_filter.mp hw).1
+    grind [rightPoint]
+  · simp only [List.mem_map]
+    grind [leftPoint, rightPoint]
 
 private theorem candidates_mem (a : Array Nat) (hmax : ∀ i < a.size, a[i]! ≤ a.size)
     (p : Point) : p ∈ candidates a ↔ Eligible (fun i => a[i]!) a.size p := by
@@ -614,32 +536,19 @@ private theorem candidates_mem (a : Array Nat) (hmax : ∀ i < a.size, a[i]! ≤
       simp [getElem!_pos, hi']
       omega
     · refine ⟨a[i] + i - a.size, a.size - i - 1, by omega, Or.inr ⟨?_, ?_⟩⟩
-      · dsimp [rightPoint]
-        congr 1
-        omega
+      · grind [rightPoint]
       · rw [show a.size - (a.size - i - 1) - 1 = i by omega]
         simp [getElem!_pos, hi']
         omega
   · rintro ⟨u, v, huv, ⟨rfl, h⟩ | ⟨rfl, h⟩⟩
     · have hu : u < a.size := by omega
-      simp [getElem!_pos, hu] at h
-      left
-      refine ⟨(a[u], u), ⟨?_, by dsimp; omega⟩, ?_⟩
-      · simp [List.mem_zipIdx_iff_getElem?, hu]
-      · dsimp [leftPoint]
-        congr 1
-        omega
-    · let i := a.size - v - 1
-      have hi : i < a.size := by dsimp [i]; omega
-      change a[i]! = _ at h
-      simp [getElem!_pos, hi] at h
-      right
-      refine ⟨(a[i], i), ⟨?_, ?_⟩, ?_⟩
-      · simp [List.mem_zipIdx_iff_getElem?, hi]
-      · dsimp [i] at *
-        omega
-      · dsimp [rightPoint, i] at *
-        congr 1 <;> omega
+      refine .inl ⟨(a[u], u), ?_⟩
+      simp [getElem!_pos, List.mem_zipIdx_iff_getElem?, leftPoint, hu] at h ⊢
+      omega
+    · have hi : a.size - v - 1 < a.size := by omega
+      refine .inr ⟨(a[a.size - v - 1], a.size - v - 1), ?_⟩
+      simp [getElem!_pos, List.mem_zipIdx_iff_getElem?, rightPoint, hi] at h ⊢
+      omega
 
 private def ordered (a : Array Nat) := (candidates a).mergeSort cmp
 
@@ -743,32 +652,23 @@ theorem minRearrange_correct {arr : Array Nat} :
   let k := minRearrange.lis ((ordered arr).map Prod.snd).toArray
   have heq : minRearrange arr = arr.size - k := program_eq arr
   obtain ⟨⟨s, hs, hs'⟩, hbound⟩ := optimal_hits arr hmax
-  have dist (s : List Bool) (hlen : s.length = arr.size) :
-      (hits (fun i => arr[i]!) arr.size 0 0 s).length +
-      misses (fun i => arr[i]!) 0 (row 1 s) = arr.size := by
-    simpa [hlen] using hits_add_misses (fun i => arr[i]!) arr.size 0 0 s (by simpa using hlen)
+  have cost (t : List Bool) (ht : t.length = arr.size) :
+      misses (fun i => arr[i]!) 0 (row 1 t) =
+        arr.size - (hits (fun i => arr[i]!) arr.size 0 0 t).length := by
+    have := hits_add_misses (fun i => arr[i]!) arr.size 0 0 t (by simpa using ht)
+    exact Nat.eq_sub_of_add_eq' (this.trans ht)
   constructor
   · let x := (row 1 s).toArray
     have hx : x.Perm (1...=arr.size).toArray :=
       ⟨by rw [one_range, ← hs]; exact row_perm 1 s⟩
     refine ⟨x, hx, (peak_iff x).mp (by simpa [x] using row_peak 1 s), ?_⟩
     rw [diff_eq_misses, heq]
-    change misses (fun i => arr[i]!) 0 (row 1 s) = arr.size - k
-    have hu := hbound s hs
-    change (hits (fun i => arr[i]!) arr.size 0 0 s).length ≤ k at hu
-    change k ≤ (hits (fun i => arr[i]!) arr.size 0 0 s).length at hs'
-    have := dist s hs
-    omega
+    exact (cost s hs).trans (congrArg (arr.size - ·) (Nat.le_antisymm (hbound s hs) hs'))
   · intro x hx huni
     obtain ⟨t, ht, hr⟩ := encode 1 arr.size x.toList ((peak_iff x).mpr huni)
       (by rw [← one_range]; exact hx.toList)
-    rw [diff_eq_misses, heq]
-    change arr.size - k ≤ misses (fun i => arr[i]!) 0 x.toList
-    rw [← hr]
-    have hu := hbound t ht
-    change (hits (fun i => arr[i]!) arr.size 0 0 t).length ≤ k at hu
-    have := dist t ht
-    omega
+    rw [diff_eq_misses, heq, ← hr, cost t ht]
+    exact Nat.sub_le_sub_left (hbound t ht) _
 
 end ProgramVerification
 
