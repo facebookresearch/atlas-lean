@@ -487,22 +487,21 @@ theorem β₁th_lt_β₁Δth (h : p.β₃th < p.β₃) : p.β₁th < p.β₁Δth
   have := Real.sqrt_nonneg (p.η * (p.β₁th + p.η))
   unfold β₁Δth; linarith
 
+/-- For `β₃ > β₃th` and `β₁ > β₁th`, the discriminant is a positive multiple of `β₁ - β₁Δth`. -/
+private theorem disc_eq_pos_mul (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁th < p.β₁) :
+    ∃ k > 0, p.disc = k * (p.β₁ - p.β₁Δth) := by
+  have hη := (p.η_pos h₃).le
+  rw [disc_eq, thr_factor p hη, ← mul_assoc]
+  exact ⟨_, mul_pos (pow_pos p.lA_pos' 2) (sub_pos.mpr ((p.lower_root_le hη).trans_lt h₁)), rfl⟩
+
 /-- **Characterization of `β₁Δth`.** For `β₃ > β₃th` and `β₁ > β₁th`, the discriminant vanishes
 iff `β₁ = β₁Δth`.
 
 Source: Fassoni and Yang, arXiv:1604.08921 (2016), Section 3.1, (4). -/
 theorem disc_eq_zero_iff (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁th < p.β₁) :
     p.disc = 0 ↔ p.β₁ = p.β₁Δth := by
-  have hη := (p.η_pos h₃).le
-  have hl := pow_pos p.lA_pos' 2
-  rw [disc_eq, thr_factor p hη, mul_eq_zero, mul_eq_zero, sub_eq_zero, sub_eq_zero]
-  have := p.lower_root_le hη
-  constructor
-  · rintro (h | h | h)
-    · exact absurd h hl.ne'
-    · linarith
-    · exact h
-  · exact fun h => Or.inr (Or.inr h)
+  obtain ⟨k, hk, h⟩ := p.disc_eq_pos_mul h₃ h₁
+  rw [h, mul_eq_zero, or_iff_right hk.ne', sub_eq_zero]
 
 /-- **Negative discriminant in the cure regime.** If `β₃ > β₃th` and `β₁th < β₁ < β₁Δth`, then
 `b² - 4 a c < 0`.
@@ -510,22 +509,18 @@ theorem disc_eq_zero_iff (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁th < p.β�
 Source: Fassoni and Yang, arXiv:1604.08921 (2016), Section 3.1, (4). -/
 theorem disc_neg (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁th < p.β₁) (h₂ : p.β₁ < p.β₁Δth) :
     p.disc < 0 := by
-  have hη := (p.η_pos h₃).le
-  rw [disc_eq, thr_factor p hη]
-  have := p.lower_root_le hη
-  exact mul_neg_of_pos_of_neg (pow_pos p.lA_pos' 2)
-    (mul_neg_of_pos_of_neg (by linarith) (by linarith))
+  obtain ⟨k, hk, h⟩ := p.disc_eq_pos_mul h₃ h₁
+  rw [h]
+  exact mul_neg_of_pos_of_neg hk (sub_neg.mpr h₂)
 
 /-- **Positive discriminant in the bistable regime.** If `β₃ > β₃th` and `β₁ > β₁Δth`, then
 `b² - 4 a c > 0`.
 
 Source: Fassoni and Yang, arXiv:1604.08921 (2016), Section 3.1, (4). -/
 theorem disc_pos_of_β₁Δth_lt (h₃ : p.β₃th < p.β₃) (h₂ : p.β₁Δth < p.β₁) : 0 < p.disc := by
-  have hη := (p.η_pos h₃).le
-  rw [disc_eq, thr_factor p hη]
-  have := p.lower_root_le hη
-  have := p.β₁th_lt_β₁Δth h₃
-  exact mul_pos (pow_pos p.lA_pos' 2) (mul_pos (by linarith) (by linarith))
+  obtain ⟨k, hk, h⟩ := p.disc_eq_pos_mul h₃ ((p.β₁th_lt_β₁Δth h₃).trans h₂)
+  rw [h]
+  exact mul_pos hk (sub_pos.mpr h₂)
 
 /-- **Positive discriminant in the cancer regime.** If `β₃ < β₃th`, then `b² - 4 a c > 0`.
 
@@ -557,6 +552,19 @@ theorem equilibria_regime_one (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁ < p.�
     rw [hq, mul_zero] at this
     nlinarith [sq_nonneg (2 * p.a * x 1 + p.b)]
 
+/-- With nonnegative discriminant and `x 1 ≥ 0`, equilibria are `P₀` and the points
+corresponding to strictly positive roots. -/
+private theorem field_eq_zero_iff_roots (hd : 0 ≤ p.disc) {x : Fin 2 → ℝ} (hA : 0 ≤ x 1) :
+    p.field x = 0 ↔ x = p.P₀ ∨ (0 < p.A₁ ∧ x = p.P₁) ∨ (0 < p.A₂ ∧ x = p.P₂) := by
+  have root (A : ℝ) : (0 < x 1 ∧ x 1 = A ∧ x 0 = p.tumourN (x 1)) ↔
+      0 < A ∧ x = ![p.tumourN A, A] := by
+    rw [vec_eq_iff]
+    constructor
+    · rintro ⟨h, rfl, hN⟩; exact ⟨h, hN, rfl⟩
+    · rintro ⟨h, hN, rfl⟩; exact ⟨h, rfl, hN⟩
+  rw [p.field_eq_zero_iff hA, p.quad_eq_zero_iff hd, or_and_right, and_or_left, root, root]
+  rfl
+
 /-- **Regime 2 (bistability): three nonnegative equilibria.** If `β₃ > β₃th` and `β₁ > β₁Δth`,
 then `0 < A₁ < A₂`, the equilibria with `A ≥ 0` are exactly `P₀`, `P₁` and `P₂`, these are pairwise
 distinct, and `P₁`, `P₂` have positive coordinates.
@@ -577,25 +585,10 @@ theorem equilibria_regime_two (h₃ : p.β₃th < p.β₃) (h₁ : p.β₁Δth <
   have hA₁ : 0 < p.A₁ := div_pos (by linarith) (by positivity)
   have hA₁₂ : p.A₁ < p.A₂ := div_lt_div_of_pos_right (by linarith) (by positivity)
   have hA₂ : 0 < p.A₂ := hA₁.trans hA₁₂
-  have hP₁ : p.P₁ 1 = p.A₁ := by simp [P₁]
-  have hP₂ : p.P₂ 1 = p.A₂ := by simp [P₂]
-  refine ⟨hA₁, hA₁₂, hd, fun x hA => ?_, ?_, ?_, ?_, ?_, by rw [hP₁]; exact hA₁, ?_,
-    by rw [hP₂]; exact hA₂⟩
-  · rw [p.field_eq_zero_iff hA, p.quad_eq_zero_iff hd.le, P₁, P₂, vec_eq_iff, vec_eq_iff]
-    constructor
-    · rintro (h | ⟨-, h | h, hN⟩)
-      · exact Or.inl h
-      · exact Or.inr (Or.inl ⟨by rw [hN, h], h⟩)
-      · exact Or.inr (Or.inr ⟨by rw [hN, h], h⟩)
-    · rintro (h | ⟨hN, h⟩ | ⟨hN, h⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨by rw [h]; exact hA₁, Or.inl h, by rw [hN, h]⟩
-      · exact Or.inr ⟨by rw [h]; exact hA₂, Or.inr h, by rw [hN, h]⟩
-  · intro h; have := congrFun h 1; simp [P₀, P₁] at this; linarith
-  · intro h; have := congrFun h 1; simp [P₀, P₂] at this; linarith
-  · intro h; have := congrFun h 1; simp [P₁, P₂] at this; linarith
-  · simpa [P₁] using p.tumourN_pos hA₁.le
-  · simpa [P₂] using p.tumourN_pos hA₂.le
+  refine ⟨hA₁, hA₁₂, hd, fun x hA => ?_, fun h => hA₁.ne (congrFun h 1),
+    fun h => hA₂.ne (congrFun h 1), fun h => hA₁₂.ne (congrFun h 1),
+    p.tumourN_pos hA₁.le, hA₁, p.tumourN_pos hA₂.le, hA₂⟩
+  simp only [p.field_eq_zero_iff_roots hd.le hA, hA₁, hA₂, true_and]
 
 /-- **Regime 3 (cancer): `P₀` and a unique positive tumour equilibrium.** If `β₃ < β₃th`, then
 `A₁ < 0 < A₂`, the equilibria with `A ≥ 0` are exactly `P₀` and `P₂`, and `P₂ ≠ P₀` has positive
@@ -616,18 +609,9 @@ theorem equilibria_regime_three (h₃ : p.β₃ < p.β₃th) :
   have hA₁ : p.A₁ < 0 :=
     div_neg_of_neg_of_pos (by linarith [neg_le_abs p.b]) (by positivity)
   have hA₂ : 0 < p.A₂ := div_pos (by linarith [le_abs_self p.b]) (by positivity)
-  refine ⟨hA₁, hA₂, hd, fun x hA => ?_, ?_, by simpa [P₂] using p.tumourN_pos hA₂.le,
-    by simpa [P₂] using hA₂⟩
-  · rw [p.field_eq_zero_iff hA, p.quad_eq_zero_iff hd.le, P₂, vec_eq_iff]
-    constructor
-    · rintro (h | ⟨hpos, h | h, hN⟩)
-      · exact Or.inl h
-      · linarith
-      · exact Or.inr ⟨by rw [hN, h], h⟩
-    · rintro (h | ⟨hN, h⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨by rw [h]; exact hA₂, Or.inr h, by rw [hN, h]⟩
-  · intro h; have := congrFun h 1; simp [P₀, P₂] at this; linarith
+  refine ⟨hA₁, hA₂, hd, fun x hA => ?_, fun h => hA₂.ne (congrFun h 1),
+    p.tumourN_pos hA₂.le, hA₂⟩
+  simp only [p.field_eq_zero_iff_roots hd.le hA, hA₁.not_gt, hA₂, false_and, false_or, true_and]
 
 /-! ### Linearization -/
 
@@ -728,16 +712,12 @@ theorem jacobian_P₁ (hd : 0 < p.disc) (hA : 0 < p.A₁) :
     p.field p.P₁ = 0 ∧ (p.jacobian p.P₁).det = -(p.A₁ * √p.disc) ∧
       (p.jacobian p.P₁).det < 0 ∧
       linearType (p.jacobian p.P₁).trace (p.jacobian p.P₁).det = .saddle := by
-  have hP : p.field p.P₁ = 0 := by
-    rw [p.field_eq_zero_iff (by simpa [P₁] using hA.le)]
-    exact Or.inr ⟨by simpa [P₁] using hA,
-      by simpa [P₁] using ((p.quad_eq_zero_iff hd.le p.A₁).2 (Or.inl rfl)), by simp [P₁]⟩
+  have hP := (p.field_eq_zero_iff_roots hd.le (x := p.P₁) hA.le).2 (Or.inr (Or.inl ⟨hA, rfl⟩))
   have hdet : (p.jacobian p.P₁).det = -(p.A₁ * √p.disc) := by
-    rw [(p.jacobian_of_tumour_equilibrium hP (by simpa [P₁] using hA)).2.2]
-    have h1 : p.P₁ 1 = p.A₁ := by simp [P₁]
-    rw [h1, two_a_A₁_add_b]; ring
-  have hneg : (p.jacobian p.P₁).det < 0 := by
-    rw [hdet]; have := Real.sqrt_pos.2 hd; nlinarith
+    rw [(p.jacobian_of_tumour_equilibrium hP hA).2.2, show p.P₁ 1 = p.A₁ from rfl,
+      two_a_A₁_add_b, mul_neg]
+  have hneg : (p.jacobian p.P₁).det < 0 :=
+    hdet.trans_lt (neg_neg_of_pos (mul_pos hA (Real.sqrt_pos.2 hd)))
   exact ⟨hP, hdet, hneg, linearType_eq_saddle_iff.2 hneg⟩
 
 /-- **`P₂` is linearly stable.** If the discriminant is positive and `A₂ > 0` (as in regimes 2 and
@@ -748,14 +728,10 @@ Source: Fassoni and Yang, arXiv:1604.08921 (2016), Section 3.2. -/
 theorem jacobian_P₂ (hd : 0 < p.disc) (hA : 0 < p.A₂) :
     p.field p.P₂ = 0 ∧ (p.jacobian p.P₂).trace < 0 ∧ (p.jacobian p.P₂).det = p.A₂ * √p.disc ∧
       0 < (p.jacobian p.P₂).det ∧ (p.jacobian p.P₂).IsHurwitz := by
-  have hP : p.field p.P₂ = 0 := by
-    rw [p.field_eq_zero_iff (by simpa [P₂] using hA.le)]
-    exact Or.inr ⟨by simpa [P₂] using hA,
-      by simpa [P₂] using ((p.quad_eq_zero_iff hd.le p.A₂).2 (Or.inr rfl)), by simp [P₂]⟩
-  have hJ := p.jacobian_of_tumour_equilibrium hP (by simpa [P₂] using hA)
+  have hP := (p.field_eq_zero_iff_roots hd.le (x := p.P₂) hA.le).2 (Or.inr (Or.inr ⟨hA, rfl⟩))
+  have hJ := p.jacobian_of_tumour_equilibrium hP hA
   have hdet : (p.jacobian p.P₂).det = p.A₂ * √p.disc := by
-    have h1 : p.P₂ 1 = p.A₂ := by simp [P₂]
-    rw [hJ.2.2, h1, two_a_A₂_add_b]
+    rw [hJ.2.2, show p.P₂ 1 = p.A₂ from rfl, two_a_A₂_add_b]
   have hpos : 0 < (p.jacobian p.P₂).det := by rw [hdet]; exact mul_pos hA (Real.sqrt_pos.2 hd)
   exact ⟨hP, hJ.2.1, hdet, hpos, (isHurwitz_iff_trace_neg_and_det_pos _).2 ⟨hJ.2.1, hpos⟩⟩
 
@@ -983,66 +959,55 @@ private theorem hit_below {u u' : ℝ → ℝ} {T κ L : ℝ} (hκ : 0 < κ)
   have hB' : u s ≤ u T - κ / 2 * (s - T) := hB
   linarith
 
+/-- Let `L ≥ boxUpper i` and `κ > 0`. If `field y i ≤ -κ` for every nonnegative state `y`
+with `y i > L`, then any forward solution `x` with nonnegative initial state eventually
+satisfies `x t i ≤ L`. -/
+private theorem IsSolution.eventually_le_of_drift {x : ℝ → Fin 2 → ℝ} (hx : p.IsSolution x)
+    (hx0 : 0 ≤ x 0) (i : Fin 2) {L κ : ℝ} (hL : p.boxUpper i ≤ L) (hκ : 0 < κ)
+    (hd : ∀ y : Fin 2 → ℝ, 0 ≤ y → L < y i → p.field y i ≤ -κ) :
+    ∀ᶠ t in atTop, x t i ≤ L := by
+  have hn (t) (ht : 0 ≤ t) := (hx.mem_Icc_sup p hx0 ht).1
+  obtain ⟨T, hT, hhit⟩ := hit_below (u := fun t => x t i) hκ
+    (fun t ht => hasDerivAt_pi.1 (hx t ht) i) (fun t ht => hn t ht i)
+    (fun t ht => hd (x t) (hn t ht))
+  filter_upwards [eventually_ge_atTop T] with t ht
+  have hmem := (hx.comp_add p hT).mem_Icc_sup p (by simpa using hn T hT) (sub_nonneg.mpr ht)
+  simp only [add_sub_cancel, add_zero] at hmem
+  exact (hmem.2 i).trans (sup_le hhit hL)
+
 /-- **Eventual confinement to the comparison box.** Every forward solution with nonnegative
 initial state eventually lies in `[0, r_N / μ_N + ε] × [0, l_A K_A / r_A + ε]`, for every `ε > 0`.
 
 Source: Fassoni and Yang, arXiv:1604.08921 (2016), Section 3.3, (6). -/
 theorem IsSolution.eventually_mem_box {x : ℝ → Fin 2 → ℝ} (hx : p.IsSolution x) (hx0 : 0 ≤ x 0)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, x t ∈ Icc 0 (p.boxUpper + fun _ => ε) := by
-  have hbd := fun t (ht : 0 ≤ t) => hx.mem_Icc_sup p hx0 ht
-  have hcomp : ∀ i, ∀ t, 0 ≤ t → HasDerivAt (fun s => x s i) (p.field (x t) i) t :=
-    fun i t ht => hasDerivAt_pi.1 (hx t ht) i
-  have hμ := p.μN_pos; have hr := p.rA_pos; have hK := p.KA_pos; have hl := p.lA_pos'
-  -- normal cells drop below `r_N / μ_N + ε`
-  obtain ⟨T₁, hT₁, hN₁⟩ := hit_below (u := fun s => x s 0) (L := p.rN / p.μN + ε)
-    (κ := p.μN * ε) (by positivity) (fun t ht => hcomp 0 t ht) (fun t ht => (hbd t ht).1 0)
-    (fun t ht hL => by
-      have h := p.fieldN_le ((hbd t ht).1 0) ((hbd t ht).1 1)
-      simp only [field_apply_zero]
-      have : p.rN + p.μN * ε < p.μN * x t 0 := by
-        have := (div_lt_iff₀ hμ).1 (show p.rN / p.μN < x t 0 - ε by linarith); nlinarith
-      linarith)
-  -- from `T₁` on, normal cells stay below it
-  have hy₁ := hx.comp_add p hT₁
-  have hN : ∀ t, T₁ ≤ t → x t 0 ≤ p.rN / p.μN + ε ∧ 0 ≤ x t 0 ∧ 0 ≤ x t 1 := by
-    intro t ht
-    have hmem := hy₁.mem_Icc p (hi := ![p.rN / p.μN + ε, max (x T₁ 1) (p.lA * p.KA / p.rA)])
-      (by simp; linarith) (Or.inr (by simp)) (by
-        refine ⟨fun i => ?_, fun i => ?_⟩ <;> fin_cases i
-        · simpa using (hbd T₁ hT₁).1 0
-        · simpa using (hbd T₁ hT₁).1 1
-        · simpa using hN₁
-        · simp) (show 0 ≤ t - T₁ by linarith)
-    simp only [add_sub_cancel] at hmem
-    exact ⟨by simpa using hmem.2 0, hmem.1 0, hmem.1 1⟩
-  -- tumour cells drop below `l_A K_A / r_A + ε`
-  set K' := p.lA * p.KA / p.rA
-  have hK' : 0 < K' := by positivity
-  obtain ⟨T₂, hT₂, hA₂⟩ := hit_below (u := fun s => x s 1) (L := K' + ε) (T := T₁)
-    (κ := p.rA / p.KA * ε * (K' + ε)) (by positivity) (fun t ht => hcomp 1 t (hT₁.trans ht))
-    (fun t ht => (hN t ht).2.2)
-    (fun t ht hL => by
-      obtain ⟨-, hN0, hA0⟩ := hN t ht
-      simp only [field_apply_one, fieldA_eq]
-      have hlK : p.lA = p.rA / p.KA * K' := by simp only [K']; field_simp
-      have hAp : 0 < x t 1 := by linarith
-      have hc : 0 < p.rA / p.KA := by positivity
-      have h1 : p.lA - p.rA / p.KA * x t 1 - p.β₃ * x t 0 ≤ -(p.rA / p.KA * ε) := by
-        rw [hlK]; nlinarith [mul_nonneg p.β₃_pos.le hN0]
-      have h2 : x t 1 * (p.lA - p.rA / p.KA * x t 1 - p.β₃ * x t 0) ≤
-          x t 1 * (-(p.rA / p.KA * ε)) := mul_le_mul_of_nonneg_left h1 hAp.le
-      nlinarith [mul_pos hc hε])
-  -- from `T₂` on, the solution stays in the enlarged box
-  refine eventually_atTop.2 ⟨T₂, fun t ht => ?_⟩
-  have hT₂0 : 0 ≤ T₂ := hT₁.trans hT₂
-  have hmem := (hx.comp_add p hT₂0).mem_Icc p (hi := p.boxUpper + fun _ => ε)
-    (by simp [boxUpper]; linarith) (Or.inr (by simp [boxUpper]; linarith)) (by
-      refine ⟨fun i => ?_, fun i => ?_⟩ <;> fin_cases i
-      · simpa using (hbd T₂ hT₂0).1 0
-      · simpa using (hbd T₂ hT₂0).1 1
-      · simpa [boxUpper] using (hN T₂ hT₂).1
-      · simpa [boxUpper] using hA₂) (show 0 ≤ t - T₂ by linarith)
-  simpa only [add_sub_cancel] using hmem
+  suffices ∀ i, ∀ᶠ t in atTop, x t i ≤ p.boxUpper i + ε by
+    filter_upwards [eventually_ge_atTop 0, eventually_all.mpr this] with t ht h
+    exact ⟨(hx.mem_Icc_sup p hx0 ht).1, h⟩
+  rw [Fin.forall_fin_two]
+  constructor
+  · refine hx.eventually_le_of_drift p hx0 0 (le_add_of_nonneg_right hε.le)
+      (mul_pos p.μN_pos hε) ?_
+    intro y hy hL
+    change p.rN / p.μN + ε < y 0 at hL
+    apply (p.fieldN_le (hy 0) (hy 1)).trans
+    linarith [(div_lt_iff₀ p.μN_pos).mp (lt_sub_iff_add_lt.mpr hL)]
+  · let K' := p.lA * p.KA / p.rA
+    have hr := p.rA_pos
+    have hK := p.KA_pos
+    have hK' : 0 < K' := div_pos (mul_pos p.lA_pos' hK) hr
+    refine hx.eventually_le_of_drift p hx0 1 (le_add_of_nonneg_right hε.le)
+      (κ := p.rA / p.KA * ε * (K' + ε)) (by positivity) ?_
+    intro y hy hL
+    change K' + ε < y 1 at hL
+    rw [field_apply_one, fieldA_eq]
+    have hlK : p.lA = p.rA / p.KA * K' := by unfold K'; field_simp
+    have h1 : p.lA - p.rA / p.KA * y 1 - p.β₃ * y 0 ≤ -(p.rA / p.KA * ε) := by
+      rw [hlK]
+      linarith [mul_nonneg p.β₃_pos.le (hy 0), mul_lt_mul_of_pos_left hL (div_pos hr hK)]
+    apply (mul_le_mul_of_nonneg_left h1 (hy 1)).trans
+    rw [mul_neg, neg_le_neg_iff, mul_comm]
+    exact mul_le_mul_of_nonneg_right hL.le (by positivity)
 
 /-- **Existence of forward solutions.** From every nonnegative initial state there is a forward
 solution. -/
@@ -1073,37 +1038,15 @@ theorem IsSolution.tendsto_P₀_of_A_eq_zero {x : ℝ → Fin 2 → ℝ} (hx : p
         · simp [hA0]) ht
     exact le_antisymm (by simpa using this.2 1) (this.1 1)
   refine ⟨hzero, ?_⟩
-  set u : ℝ → ℝ := fun t => x t 0 - p.rN / p.μN
-  have hμ := p.μN_pos
-  have hu : ∀ t, 0 ≤ t → HasDerivAt u (-p.μN * u t) t := by
-    intro t ht
-    have h := (hasDerivAt_pi.1 (hx t ht) 0).sub_const (p.rN / p.μN)
-    convert h using 1
-    simp only [field_apply_zero, fieldN, hzero t ht, u]; field_simp; ring
-  have hle : ∀ t, 0 ≤ t → u t ≤ Real.exp (-p.μN * t) * u 0 := fun t ht =>
-    le_exp_mul_of_hasDerivWithinAt_Ici (fun s hs => (hu s hs).hasDerivWithinAt)
-      (fun s _ => le_rfl) ht
-  have hge : ∀ t, 0 ≤ t → -u t ≤ Real.exp (-p.μN * t) * (-u 0) := fun t ht =>
-    le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => -u s)
-      (fun s hs => (hu s hs).neg.hasDerivWithinAt) (fun s _ => by ring_nf; rfl) ht
-  have hexp : Tendsto (fun t => Real.exp (-p.μN * t)) atTop (𝓝 0) := by
-    have := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hμ)
-    refine this.congr fun t => ?_
-    simp [neg_mul]
-  have hu0 : Tendsto u atTop (𝓝 0) := by
-    have hup : Tendsto (fun t => Real.exp (-p.μN * t) * u 0) atTop (𝓝 0) := by
-      simpa using hexp.mul_const (u 0)
-    have hlo : Tendsto (fun t => -(Real.exp (-p.μN * t) * (-u 0))) atTop (𝓝 0) := by
-      simpa using (hexp.mul_const (-u 0)).neg
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hup ?_ ?_
-    · filter_upwards [eventually_ge_atTop 0] with t ht; linarith [hge t ht]
-    · filter_upwards [eventually_ge_atTop 0] with t ht; exact hle t ht
   rw [tendsto_pi_nhds]
   intro i
   fin_cases i
-  · have : Tendsto (fun t => u t + p.rN / p.μN) atTop (𝓝 (0 + p.rN / p.μN)) :=
-      hu0.add_const _
-    simpa [u, P₀] using this
+  · change Tendsto (fun t => x t 0) atTop (𝓝 (p.rN / p.μN))
+    refine tendsto_of_hasDerivAt_mul_sub p.μN_pos ?_ tendsto_const_nhds
+    intro t ht
+    apply (hasDerivAt_pi.1 (hx t ht) 0).congr_deriv
+    rw [field_apply_zero, fieldN, hzero t ht, mul_zero, sub_zero, mul_sub,
+      mul_div_cancel₀ _ p.μN_pos.ne']
   · simp only [P₀]
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 0] with t ht
