@@ -95,16 +95,6 @@ theorem represents_allocated {α : Type u} {capacity : Nat}
   rw [← he, hn]
   rfl
 
-/-- The stored next pointer at position `k` is the following identity. -/
-private lemma represented_next {α : Type u} {capacity : Nat}
-    {store : Vector (Option (Node α (Fin capacity))) capacity}
-    {head : Option (Fin capacity)} {ids : List (Fin capacity)}
-    (rep : Represents store head ids) (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome) :
-    ((store.get ids[k]).get hy).next = ids[k + 1]? := by
-  obtain ⟨node, hn, hnext⟩ := rep.2.2 k hk
-  simpa only [hn, Option.get_some] using hnext
-
 /-- A represented nonempty list splits into its head node and a represented tail. -/
 private lemma represents_cons {α : Type u} {capacity : Nat}
     {store : Vector (Option (Node α (Fin capacity))) capacity}
@@ -128,15 +118,6 @@ private lemma vector_get_set {α : Type u} {n : Nat}
   change (xs.set i.val a i.isLt)[j.val] = if i = j then a else xs[j.val]
   rw [Vector.getElem_set]
   simp only [Fin.ext_iff]
-
-private lemma map_eraseIdx {α β : Type*} (f : α → β) (l : List α) (i : Nat) :
-    (l.eraseIdx i).map f = (l.map f).eraseIdx i := by
-  induction l generalizing i with
-  | nil => cases i <;> rfl
-  | cons b t ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact congrArg (List.cons (f b)) (ih (i := i))
 
 /-- **Payload list of a singly linked list store.** Fix a capacity $n$ and let $s$ be a store
 assigning to each identity below $n$ either nothing or a singly linked list node (a payload
@@ -261,25 +242,14 @@ theorem prepend_represents {α : Type u} {capacity : Nat}
     (ids : List (Fin capacity)) (rep : Represents store head ids) (fresh : x ∉ ids) :
     Represents (prepend store head x hx).1 (prepend store head x hx).2 (x :: ids) := by
   rw [prepend_head]
-  refine ⟨List.nodup_cons.mpr ⟨fresh, rep.1⟩, rfl, ?_⟩
-  intro i hi
+  refine ⟨List.nodup_cons.mpr ⟨fresh, rep.1⟩, rfl, fun i hi => ?_⟩
   cases i with
-  | zero =>
-    refine ⟨{ (store.get x).get hx with next := head }, ?_, ?_⟩
-    · simpa using prepend_node store head x hx
-    · show head = ids[0]?
-      rw [← List.head?_eq_getElem?]
-      exact rep.2.1
+  | zero => exact ⟨_, prepend_node store head x hx, by simpa [List.head?_eq_getElem?] using rep.2.1⟩
   | succ j =>
-    have hj : j < ids.length := by
-      rw [List.length_cons] at hi
-      omega
+    have hj : j < ids.length := by simpa using hi
     obtain ⟨node, hn, hnext⟩ := rep.2.2 j hj
-    have xj : x ≠ ids[j] := fun he => fresh (he ▸ List.getElem_mem hj)
-    refine ⟨node, ?_, ?_⟩
-    · have hcell := (prepend_frame store head x hx ids[j] xj).trans hn
-      simpa using hcell
-    · simpa using hnext
+    have hne : x ≠ ids[j] := fun he => fresh (he ▸ List.getElem_mem hj)
+    exact ⟨node, (prepend_frame store head x hx _ hne).trans hn, by simpa using hnext⟩
 
 /-- **Contents after prepending to a singly linked list.** Let $S$ be a store assigning to each
 identity below $n$ either nothing or a singly linked list node, let $h$ be an identity below $n$
@@ -376,99 +346,6 @@ theorem insertAfter_payload {α : Type u} {capacity : Nat}
     by_cases hyx : y = x <;> simp [hyx, map_payload_eq_some_get _ hx]
   · by_cases hyz : y = z <;> simp [hyz, hxz, Option.map_map, Function.comp_def]
 
-private lemma insertIdx_succ_head? {α : Type*} (l : List α) (a : α) (k : Nat) :
-    (l.insertIdx (k + 1) a).head? = l.head? := by
-  cases l <;> rfl
-
-/-- After insertion, an old cell changes only at the predecessor position. -/
-private lemma insertAfter_old_cell {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity) (x : Fin capacity)
-    {head : Option (Fin capacity)} {ids : List (Fin capacity)}
-    (rep : Represents store head ids) (fresh : x ∉ ids)
-    (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome) (hx : (store.get x).isSome)
-    (i : Nat) (hi : i < ids.length) (node : Node α (Fin capacity))
-    (hn : store.get ids[i] = some node) :
-    (insertAfter store ids[k] x hy hx).get ids[i] =
-      some { node with next := if i = k then some x else node.next } := by
-  have hxne : x ≠ ids[i] := fun he => fresh (he ▸ List.getElem_mem hi)
-  have hyiff : ids[k] = ids[i] ↔ i = k := by
-    rw [rep.1.getElem_inj_iff]
-    exact eq_comm
-  rw [insertAfter_get]
-  simp only [hxne, ite_false, hn, hyiff, Option.map_some]
-  by_cases hik : i = k <;> simp [hik]
-
-/-- The inserted cell keeps its payload and inherits the predecessor's old successor. -/
-private lemma insertAfter_new_cell {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity) (x : Fin capacity)
-    {head : Option (Fin capacity)} {ids : List (Fin capacity)}
-    (rep : Represents store head ids) (fresh : x ∉ ids)
-    (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome) (hx : (store.get x).isSome) :
-    (insertAfter store ids[k] x hy hx).get x =
-      some { (store.get x).get hx with next := ids[k + 1]? } := by
-  have hyx : ids[k] ≠ x := fun he => fresh (he ▸ List.getElem_mem hk)
-  rw [insertAfter_get, ite_eq_right hyx, ite_eq_left rfl,
-    represented_next rep k hk hy]
-
-private lemma insertAfter_prefix {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity) (x : Fin capacity)
-    {head : Option (Fin capacity)} {ids : List (Fin capacity)}
-    (rep : Represents store head ids) (fresh : x ∉ ids)
-    (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome) (hx : (store.get x).isSome)
-    (i : Nat) (hik : i ≤ k) (hi : i < (ids.insertIdx (k + 1) x).length) :
-    ∃ node, (insertAfter store ids[k] x hy hx).get (ids.insertIdx (k + 1) x)[i] =
-        some node ∧
-      node.next = (ids.insertIdx (k + 1) x)[i + 1]? := by
-  have hio : i < ids.length := by omega
-  rw [List.getElem_insertIdx_of_lt (by omega) hi]
-  obtain ⟨node, hn, hnext⟩ := rep.2.2 i hio
-  refine ⟨{ node with next := if i = k then some x else node.next },
-    insertAfter_old_cell store x rep fresh k hk hy hx i hio node hn, ?_⟩
-  by_cases hik' : i = k
-  · subst i
-    simp [List.getElem?_insertIdx_self, show k + 1 ≤ ids.length by omega]
-  · simp only [ite_eq_right hik']
-    rw [hnext, List.getElem?_insertIdx_of_lt (by omega)]
-
-private lemma insertAfter_inserted {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity) (x : Fin capacity)
-    {head : Option (Fin capacity)} {ids : List (Fin capacity)}
-    (rep : Represents store head ids) (fresh : x ∉ ids)
-    (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome) (hx : (store.get x).isSome)
-    (hi : k + 1 < (ids.insertIdx (k + 1) x).length) :
-    ∃ node, (insertAfter store ids[k] x hy hx).get (ids.insertIdx (k + 1) x)[k + 1] =
-        some node ∧
-      node.next = (ids.insertIdx (k + 1) x)[k + 1 + 1]? := by
-  rw [List.getElem_insertIdx_self hi]
-  refine ⟨{ (store.get x).get hx with next := ids[k + 1]? },
-    insertAfter_new_cell store x rep fresh k hk hy hx, ?_⟩
-  rw [List.getElem?_insertIdx_of_gt (by omega)]
-  simp
-
-private lemma insertAfter_suffix {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity) (x : Fin capacity)
-    {head : Option (Fin capacity)} {ids : List (Fin capacity)}
-    (rep : Represents store head ids) (fresh : x ∉ ids)
-    (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome) (hx : (store.get x).isSome)
-    (i : Nat) (hki : k + 1 < i) (hi : i < (ids.insertIdx (k + 1) x).length) :
-    ∃ node, (insertAfter store ids[k] x hy hx).get (ids.insertIdx (k + 1) x)[i] =
-        some node ∧
-      node.next = (ids.insertIdx (k + 1) x)[i + 1]? := by
-  have hlen := List.length_insertIdx_of_le_length (show k + 1 ≤ ids.length by omega) x
-  have hio : i - 1 < ids.length := by omega
-  rw [List.getElem_insertIdx_of_gt hki hi]
-  obtain ⟨node, hn, hnext⟩ := rep.2.2 (i - 1) hio
-  refine ⟨{ node with next := if i - 1 = k then some x else node.next },
-    insertAfter_old_cell store x rep fresh k hk hy hx (i - 1) hio node hn, ?_⟩
-  simp only [ite_eq_right (show i - 1 ≠ k by omega)]
-  rw [hnext, List.getElem?_insertIdx_of_gt (by omega)]
-  simp only [show i - 1 + 1 = i by omega, show i + 1 - 1 = i by omega]
-
 /-- **Insertion into a represented singly linked list.** Suppose the store $S$ with head $h$
 represents the list of distinct identities $(i_0, \dots, i_{m-1})$. Let $k < m$, assume that the
 store entry of $i_k$ is a node, and let $x$ be an identity whose store entry is a node and which
@@ -481,16 +358,23 @@ theorem insertAfter_represents {α : Type u} {capacity : Nat}
     (k : Nat) (hk : k < ids.length)
     (hy : (store.get ids[k]).isSome) (hx : (store.get x).isSome) :
     Represents (insertAfter store ids[k] x hy hx) head (ids.insertIdx (k + 1) x) := by
-  refine ⟨(List.perm_insertIdx x ids (by omega)).symm.nodup
-      (List.nodup_cons.mpr ⟨fresh, rep.1⟩),
-    rep.2.1.trans (insertIdx_succ_head? ids x k).symm, ?_⟩
-  intro i hi
-  by_cases hik : i ≤ k
-  · exact insertAfter_prefix store x rep fresh k hk hy hx i hik hi
-  · by_cases hie : i = k + 1
-    · subst i
-      exact insertAfter_inserted store x rep fresh k hk hy hx hi
-    · exact insertAfter_suffix store x rep fresh k hk hy hx i (by omega) hi
+  obtain ⟨nd, hh, cells⟩ := rep
+  obtain ⟨sel, hs, sn⟩ := cells k hk
+  refine ⟨(List.perm_insertIdx x ids (by omega)).symm.nodup (List.nodup_cons.mpr ⟨fresh, nd⟩),
+    hh.trans (by cases ids <;> rfl), fun i hi => ?_⟩
+  simp only [insertAfter_get, hs, Option.get_some, sn, List.getElem_insertIdx,
+    List.getElem?_insertIdx]
+  split
+  · -- a position up to `k` holds the same identity as before
+    obtain ⟨node, hc, hn⟩ := cells i (by grind)
+    grind [nd.getElem_inj_iff]
+  split
+  · -- position `k + 1` holds the inserted identity
+    grind
+  · -- a later position `j + 1` holds the identity previously at position `j`
+    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+    obtain ⟨node, hc, hn⟩ := cells j (by grind)
+    grind [nd.getElem_inj_iff]
 
 /-- If two stores agree at every identity on whether the cell is empty and, if not, on the payload
 of its node, then their contents agree at every list of identities. -/
@@ -618,51 +502,6 @@ theorem deleteAfter_payload {α : Type u} {capacity : Nat}
     simp [map_payload_eq_some_get _ hy]
   · rw [ite_eq_right hyz]
 
-private lemma eraseIdx_succ_head? {α : Type*} (l : List α) (k : Nat) :
-    (l.eraseIdx (k + 1)).head? = l.head? := by
-  cases l <;> rfl
-
-/-- In a represented list, the splice target is the identity two positions on. -/
-private lemma deleteAfter_next_eq {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity)
-    (head : Option (Fin capacity)) (ids : List (Fin capacity))
-    (rep : Represents store head ids) (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome) :
-    (((store.get ids[k]).get hy).next.bind
-      fun n => (store.get n).bind fun node => node.next) = ids[k + 1 + 1]? := by
-  by_cases h2 : k + 1 < ids.length
-  · obtain ⟨node₂, hn₂, hnext₂⟩ := rep.2.2 (k + 1) h2
-    rw [represented_next rep k hk hy, List.getElem?_eq_getElem h2,
-      Option.bind_some, hn₂, Option.bind_some]
-    exact hnext₂
-  · have hnext : ((store.get ids[k]).get hy).next = none := by
-      rw [represented_next rep k hk hy]
-      exact List.getElem?_eq_none (by omega)
-    rw [hnext]
-    simp only [Option.bind_none]
-    exact (List.getElem?_eq_none (show ids.length ≤ k + 1 + 1 by omega)).symm
-
-/-- After splicing, an old cell changes only at the predecessor position. -/
-private lemma deleteAfter_old_cell {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity)
-    {head : Option (Fin capacity)} {ids : List (Fin capacity)}
-    (rep : Represents store head ids) (k : Nat) (hk : k < ids.length)
-    (hy : (store.get ids[k]).isSome)
-    (j : Nat) (hj : j < ids.length) (node : Node α (Fin capacity))
-    (hn : store.get ids[j] = some node) :
-    (deleteAfter store ids[k] hy).get ids[j] =
-      some { node with next := if j = k then ids[k + 1 + 1]? else node.next } := by
-  by_cases hjk : j = k
-  · subst j
-    have hnode : (store.get ids[k]).get hy = node :=
-      Option.some.inj ((Option.some_get hy).trans hn)
-    have hbind := deleteAfter_next_eq store head ids rep k hk hy
-    rw [deleteAfter_get, hbind, hnode]
-    split_ifs <;> simp_all
-  · have hne : ids[k] ≠ ids[j] :=
-      fun he => hjk (rep.1.getElem_inj_iff.mp he).symm
-    simp [deleteAfter_frame store ids[k] hy ids[j] hne, hn, hjk]
-
 /-- **Deleting a successor removes it from the represented list.** Fix a capacity $n$, let $s$ be a
 store assigning to each identity below $n$ either nothing or a singly linked list node, and
 suppose that $s$ with head $h$ represents the list of identities $L = (i_0, \dots, i_{m-1})$. Let
@@ -676,42 +515,18 @@ theorem deleteAfter_represents {α : Type u} {capacity : Nat}
     (rep : Represents store head ids) (k : Nat) (hk : k < ids.length)
     (hy : (store.get ids[k]).isSome) :
     Represents (deleteAfter store ids[k] hy) head (ids.eraseIdx (k + 1)) := by
-  refine ⟨rep.1.eraseIdx (k + 1),
-    rep.2.1.trans (eraseIdx_succ_head? ids k).symm, ?_⟩
-  intro i hi
-  by_cases hik : i < k + 1
-  · have hio : i < ids.length := by omega
-    obtain ⟨node, hn, hnext⟩ := rep.2.2 i hio
-    refine ⟨{ node with next := if i = k then ids[k + 1 + 1]? else node.next }, ?_, ?_⟩
-    · have hcell := deleteAfter_old_cell store rep k hk hy i hio node hn
-      rw [List.getElem_eraseIdx, dite_eq_left hik]
-      exact hcell
-    · rw [List.getElem?_eraseIdx]
-      by_cases hik' : i = k
-      · subst i
-        simp
-      · have hlt : i + 1 < k + 1 := by omega
-        simp only [ite_eq_right hik', ite_eq_left hlt]
-        exact hnext
-  · by_cases hkn : k + 1 < ids.length
-    · have hlen : (ids.eraseIdx (k + 1)).length = ids.length - 1 :=
-        List.length_eraseIdx_of_lt hkn
-      have hio : i + 1 < ids.length := by omega
-      obtain ⟨node, hn, hnext⟩ := rep.2.2 (i + 1) hio
-      refine ⟨{ node with next :=
-        if i + 1 = k then ids[k + 1 + 1]? else node.next }, ?_, ?_⟩
-      · have hcell := deleteAfter_old_cell store rep k hk hy (i + 1) hio node hn
-        rw [List.getElem_eraseIdx, dite_eq_right hik]
-        exact hcell
-      · rw [List.getElem?_eraseIdx]
-        simp only [ite_eq_right (show i + 1 ≠ k by omega),
-          ite_eq_right (show ¬i + 1 < k + 1 by omega)]
-        exact hnext
-    · exfalso
-      have herase : ids.eraseIdx (k + 1) = ids :=
-        List.eraseIdx_of_length_le (by omega)
-      rw [herase] at hi
-      omega
+  obtain ⟨nd, hh, cells⟩ := rep
+  obtain ⟨sel, hs, sn⟩ := cells k hk
+  refine ⟨nd.eraseIdx (k + 1), hh.trans (by cases ids <;> rfl), fun i hi => ?_⟩
+  simp only [deleteAfter_get, hs, Option.get_some, sn, List.getElem_eraseIdx,
+    List.getElem?_eraseIdx]
+  split
+  · -- a position up to `k` holds the same identity as before
+    obtain ⟨node, hc, hn⟩ := cells i (by grind)
+    grind [nd.getElem_inj_iff]
+  · -- a later position `i` holds the identity previously at position `i + 1`
+    obtain ⟨node, hc, hn⟩ := cells (i + 1) (by grind)
+    grind [nd.getElem_inj_iff]
 
 /-- **Contents after deleting a successor.** Fix a capacity $n$, let $s$ be a store assigning to
 each identity below $n$ either nothing or a singly linked list node, let
@@ -727,7 +542,7 @@ theorem deleteAfter_contents {α : Type u} {capacity : Nat}
     contents (deleteAfter store ids[k] hy) (ids.eraseIdx (k + 1)) =
       (contents store ids).eraseIdx (k + 1) := by
   rw [contents_congr_payload (deleteAfter_payload store ids[k] hy)]
-  exact map_eraseIdx _ ids (k + 1)
+  exact (List.eraseIdx_map ..).symm
 
 /-- **Fuel-bounded search in a singly-linked list.** Given a node pool with $n$ cells, a target
 payload $t$, a fuel $f \in \mathbb{N}$ and a start $h$ that is either an identity in
@@ -768,40 +583,8 @@ theorem searchAux_eq_find? {α : Type u} {capacity : Nat} [DecidableEq α]
     (rep : Represents store head ids) (hlen : ids.length ≤ fuel) :
     searchAux store target fuel head =
       ids.find? (fun i => decide ((store.get i).map Node.payload = some target)) := by
-  revert head ids
-  induction fuel with
-  | zero =>
-    intro head ids rep hlen
-    cases ids with
-    | nil => rfl
-    | cons a rest => simp at hlen
-  | succ fuel ih =>
-    intro head ids rep hlen
-    cases ids with
-    | nil =>
-      have hhead : head = none := rep.2.1
-      subst head
-      rfl
-    | cons a rest =>
-      obtain ⟨node, hn, htail⟩ := represents_cons rep
-      have hhead : head = some a := rep.2.1
-      subst head
-      have hlen' : rest.length ≤ fuel := by
-        rw [List.length_cons] at hlen
-        omega
-      have ih' := ih node.next rest htail hlen'
-      have hL : searchAux store target (fuel + 1) (some a) =
-          if node.payload = target then some a
-          else searchAux store target fuel node.next := by
-        simp only [searchAux, hn]
-      have hR : (a :: rest).find?
-            (fun i => decide ((store.get i).map Node.payload = some target)) =
-          if node.payload = target then some a
-          else rest.find?
-            (fun i => decide ((store.get i).map Node.payload = some target)) := by
-        by_cases hp : node.payload = target <;> simp [hn, hp]
-      rw [hL, hR]
-      by_cases hp : node.payload = target <;> simp [hp, ih']
+  fun_induction searchAux store target fuel head generalizing ids <;>
+    cases ids <;> grind [represents_cons, Represents]
 
 /-- **Represented lists fit in the store.** Fix a capacity $n$, let $s$ be a store assigning to
 each identity below $n$ either nothing or a singly linked list node, and let $\mathrm{head}$ be an
@@ -856,12 +639,6 @@ theorem search_eq_none_iff {α : Type u} {capacity : Nat} [DecidableEq α]
     search store head target = none ↔
       ∀ i ∈ ids, (store.get i).map Node.payload ≠ some target := by
   rw [search_eq_find? store head target ids rep, List.find?_eq_none]
-  constructor
-  · intro h i hi
-    have := h i hi
-    simpa using this
-  · intro h i hi
-    have := h i hi
-    simpa using this
+  simp
 
 end Cslib.Algorithms.Lean.SinglyLinkedList
