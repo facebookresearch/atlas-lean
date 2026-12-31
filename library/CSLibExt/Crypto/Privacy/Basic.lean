@@ -165,9 +165,13 @@ theorem DifferentiallyPrivate.map (h : DifferentiallyPrivate Adj M ε δ) {f : �
   intro x y hxy S hS
   simpa only [Measure.map_apply hf hS] using h hxy _ (hf hS)
 
-/-- Layer-cake step of post-processing: an `(ε, δ)` bound on events gives the same bound on the
-integral of a measurable function with values in `[0, 1]`. -/
-private theorem lintegral_le_of_forall_measurableSet {μ ν : Measure Ω} {c : ℝ≥0∞}
+/-- **For measures $\mu$ and $\nu$ with $\mu(S) \le c\, \nu(S) + \delta$ for every measurable set
+$S$, and a measurable function $g$ with values in $[0, 1]$:
+$\int g \, d\mu \le c \int g \, d\nu + \delta$**, as lower integrals with values in the extended
+nonnegative reals. This is the layer-cake step of post-processing.
+
+Source: derived here. -/
+theorem lintegral_le_of_forall_measurableSet {μ ν : Measure Ω} {c : ℝ≥0∞}
     (h : ∀ S, MeasurableSet S → μ S ≤ c * ν S + δ) {g : Ω → ℝ} (hg : Measurable g)
     (hg0 : ∀ ω, 0 ≤ g ω) (hg1 : ∀ ω, g ω ≤ 1) :
     ∫⁻ ω, ENNReal.ofReal (g ω) ∂μ ≤ c * ∫⁻ ω, ENNReal.ofReal (g ω) ∂ν + δ := by
@@ -203,6 +207,42 @@ private theorem lintegral_le_of_forall_measurableSet {μ ν : Measure Ω} {c : �
               rw [Set.Iio_inter_Ioi, Real.volume_Ioo]
               simp
           _ = δ := mul_one δ
+
+/-- **For an $(\varepsilon, \delta)$-differentially private mechanism $M$ with $\delta \ne \infty$,
+neighbours $x$ and $y$ with probability laws $M(x)$ and $M(y)$, and a measurable function $f$ with
+values in $[0, 1]$: $\int f \, dM(x) \le e^\varepsilon \int f \, dM(y) + \delta$.**
+
+Source: derived here. -/
+theorem dp_integral_le {x y : X} (hM : DifferentiallyPrivate Adj M ε δ) (hxy : Adj x y)
+    [IsProbabilityMeasure (M x)] [IsProbabilityMeasure (M y)]
+    {f : Ω → ℝ} (hf : Measurable f) (hf0 : ∀ ω, 0 ≤ f ω) (hf1 : ∀ ω, f ω ≤ 1)
+    (hδ : δ ≠ ⊤) :
+    ∫ ω, f ω ∂(M x) ≤ Real.exp ε * ∫ ω, f ω ∂(M y) + δ.toReal := by
+  have hxInt : Integrable f (M x) :=
+    Integrable.of_mem_Icc 0 1 hf.aemeasurable (Filter.Eventually.of_forall fun ω ↦ ⟨hf0 ω, hf1 ω⟩)
+  have hyInt : Integrable f (M y) :=
+    Integrable.of_mem_Icc 0 1 hf.aemeasurable (Filter.Eventually.of_forall fun ω ↦ ⟨hf0 ω, hf1 ω⟩)
+  have hx0 : 0 ≤ ∫ ω, f ω ∂(M x) :=
+    integral_nonneg_of_ae (Filter.Eventually.of_forall hf0)
+  have hy0 : 0 ≤ ∫ ω, f ω ∂(M y) :=
+    integral_nonneg_of_ae (Filter.Eventually.of_forall hf0)
+  have key := lintegral_le_of_forall_measurableSet (hM hxy) hf hf0 hf1
+  rw [← ofReal_integral_eq_lintegral_ofReal hxInt (Filter.Eventually.of_forall hf0),
+    ← ofReal_integral_eq_lintegral_ofReal hyInt (Filter.Eventually.of_forall hf0)] at key
+  have hfin : ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ ≠ ⊤ :=
+    ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
+      hδ⟩
+  have hle : (ENNReal.ofReal (∫ ω, f ω ∂(M x))).toReal
+      ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ).toReal :=
+    (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top hfin).mpr key
+  calc ∫ ω, f ω ∂(M x) = (ENNReal.ofReal (∫ ω, f ω ∂(M x))).toReal :=
+        (ENNReal.toReal_ofReal hx0).symm
+    _ ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y)) + δ).toReal := hle
+    _ ≤ (ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (∫ ω, f ω ∂(M y))).toReal
+          + δ.toReal := ENNReal.toReal_add_le
+    _ = Real.exp ε * ∫ ω, f ω ∂(M y) + δ.toReal := by
+        rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (le_of_lt (Real.exp_pos ε)),
+          ENNReal.toReal_ofReal hy0]
 
 /-- **Post-processing by a Markov kernel.** If `M` is `(ε, δ)`-differentially private and
 `κ : Kernel Ω Ω'` is a Markov kernel (a randomized map applied to the output, independent of the
