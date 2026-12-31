@@ -12,6 +12,7 @@ public import CSLibExt.MachineLearning.Bandit.KnownModels
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Nat.Count
 
 /-!
 # Choosing between learning algorithms by balancing their regret bounds
@@ -131,21 +132,32 @@ private theorem count_zero (I : ℕ → ι) (i : ι) : count I i 0 = 0 := by
   simp [count, KnownModels.plays]
 
 omit [Fintype ι] in
-private theorem count_succ (I : ℕ → ι) (i : ι) (t : ℕ) :
+/-- **The count of a learner grows by one at the rounds where it is played.** Let $i_t$ be the
+learner played at round $t = 0, 1, \dots$ and $n_i(t)$ the number of rounds $s < t$ with $i_s = i$.
+Then $n_i(t + 1) = n_i(t) + 1$ if $i_t = i$, and $n_i(t + 1) = n_i(t)$ otherwise.
+
+Source: derived here, from the recursion of the number of $s < t$ with a given property
+(Nat.count_succ). -/
+theorem count_succ (I : ℕ → ι) (i : ι) (t : ℕ) :
     count I i (t + 1) = count I i t + if I t = i then 1 else 0 := by
-  simp only [count, KnownModels.plays, range_add_one, filter_insert]
-  split_ifs with h
-  · rw [card_insert_of_notMem (by simp)]
-  · rfl
+  simpa only [count, KnownModels.plays, Nat.count_eq_card_filter_range] using
+    Nat.count_succ (fun s ↦ I s = i) t
 
 omit [Fintype ι] in
 private theorem count_le (I : ℕ → ι) (i : ι) (t : ℕ) : count I i t ≤ t := by
   simpa [count, KnownModels.plays] using card_filter_le (range t) (I · = i)
 
 omit [Fintype ι] in
-private theorem count_mono (I : ℕ → ι) (i : ι) {t u : ℕ} (h : t ≤ u) :
-    count I i t ≤ count I i u :=
-  card_le_card (filter_subset_filter _ (range_subset_range.2 h))
+/-- **The count of a learner does not decrease.** Let $i_t$ be the learner played at round
+$t = 0, 1, \dots$ and $n_i(t)$ the number of rounds $s < t$ with $i_s = i$. For $t \le u$,
+$n_i(t) \le n_i(u)$.
+
+Source: derived here, from the monotonicity of the number of $s < t$ with a given property
+(Nat.count_monotone). -/
+theorem count_mono (I : ℕ → ι) (i : ι) {t u : ℕ} (h : t ≤ u) :
+    count I i t ≤ count I i u := by
+  simpa only [count, KnownModels.plays, Nat.count_eq_card_filter_range] using
+    Nat.count_monotone (fun s ↦ I s = i) h
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem cumReward_succ (ρ : ι → ℕ → ℝ) (i : ι) (n : ℕ) :
