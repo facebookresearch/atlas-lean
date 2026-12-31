@@ -257,16 +257,8 @@ theorem mem_directedEdgesOfFace {f : List V} {a b : V} :
     (a, b) ∈ directedEdgesOfFace f ↔
       ∃ (i : ℕ) (h : i < f.length),
         f[i] = a ∧ f[(i + 1) % f.length]'(Nat.mod_lt _ (by omega)) = b := by
-  unfold directedEdgesOfFace
-  rw [List.mem_iff_getElem]
-  constructor
-  · rintro ⟨i, hi, he⟩
-    simp only [List.length_zip, List.length_rotate, Nat.min_self] at hi
-    rw [List.getElem_zip, List.getElem_rotate, Prod.mk.injEq] at he
-    exact ⟨i, hi, he.1, he.2⟩
-  · rintro ⟨i, hi, ha, hb⟩
-    refine ⟨i, by simpa using hi, ?_⟩
-    rw [List.getElem_zip, List.getElem_rotate, ha, hb]
+  simp only [directedEdgesOfFace, List.mem_iff_getElem, List.length_zip,
+    List.length_rotate, Nat.min_self, List.getElem_zip, List.getElem_rotate, Prod.mk.injEq]
 
 private theorem succ_mod_reflect {n i : ℕ} (hi : i < n) :
     (n - 1 - (i + 1) % n + 1) % n = n - 1 - i := by
@@ -280,24 +272,16 @@ private theorem succ_mod_reflect {n i : ℕ} (hi : i < n) :
 /-- **Reversed face.** Reversing a face reverses each of its directed edges. -/
 theorem mem_directedEdgesOfFace_reverse {f : List V} {a b : V} :
     (a, b) ∈ directedEdgesOfFace f.reverse ↔ (b, a) ∈ directedEdgesOfFace f := by
-  rw [mem_directedEdgesOfFace, mem_directedEdgesOfFace]
-  simp only [List.length_reverse, List.getElem_reverse]
-  constructor
-  · rintro ⟨i, hi, ha, hb⟩
-    refine ⟨f.length - 1 - (i + 1) % f.length, by omega, hb, ?_⟩
-    rw [← ha]
+  have rev {l : List V} {x y : V} (h : (x, y) ∈ directedEdgesOfFace l.reverse) :
+      (y, x) ∈ directedEdgesOfFace l := by
+    rw [mem_directedEdgesOfFace] at h ⊢
+    simp only [List.length_reverse, List.getElem_reverse] at h
+    obtain ⟨i, hi, hx, hy⟩ := h
+    refine ⟨l.length - 1 - (i + 1) % l.length, by omega, hy, ?_⟩
+    rw [← hx]
     congr 1
     exact succ_mod_reflect hi
-  · rintro ⟨k, hk, hb, ha⟩
-    have hlt : (k + 1) % f.length < f.length := Nat.mod_lt _ (by omega)
-    refine ⟨f.length - 1 - (k + 1) % f.length, by omega, ?_, ?_⟩
-    · rw [← ha]
-      congr 1
-      omega
-    · rw [← hb]
-      congr 1
-      rw [succ_mod_reflect hk]
-      omega
+  exact ⟨rev, fun h => rev (by simpa only [List.reverse_reverse] using h)⟩
 
 /-- **Valid faces use one direction per edge.** Only a face with a repeated vertex or fewer than
 three vertices can traverse an edge in both directions. -/
@@ -310,28 +294,15 @@ theorem swap_notMem_directedEdgesOfFace_of_nodup {f : List V} (hnd : f.Nodup)
   have h1 : k = (i + 1) % f.length := hnd.getElem_inj_iff.mp (hkb.trans hib.symm)
   have h2 : (k + 1) % f.length = i := hnd.getElem_inj_iff.mp (hka.trans hia.symm)
   subst h1
-  rcases Nat.lt_or_ge (i + 1) f.length with hlt | hge
-  · rw [Nat.mod_eq_of_lt hlt] at h2
-    rcases Nat.lt_or_ge (i + 1 + 1) f.length with hlt2 | hge2
-    · rw [Nat.mod_eq_of_lt hlt2] at h2
-      omega
-    · rw [show i + 1 + 1 = f.length by omega, Nat.mod_self] at h2
-      omega
-  · rw [show i + 1 = f.length by omega, Nat.mod_self, Nat.zero_add,
-      Nat.mod_eq_of_lt (by omega)] at h2
-    omega
+  rw [Nat.mod_add_mod] at h2
+  by_cases hi' : i + 1 + 1 < f.length
+  · rw [Nat.mod_eq_of_lt hi'] at h2; omega
+  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h2; omega
 
-private theorem mem_reoriented_of_false {M : Mesh V} {flip : Fin M.faces.length → Bool}
-    {i : Fin M.faces.length} (h : flip i = false) {a b : V} :
-    (a, b) ∈ directedEdgesOfFace (if flip i then M.faces[i].reverse else M.faces[i]) ↔
-      (a, b) ∈ directedEdgesOfFace M.faces[i] := by
-  simp [h]
-
-private theorem mem_reoriented_of_true {M : Mesh V} {flip : Fin M.faces.length → Bool}
-    {i : Fin M.faces.length} (h : flip i = true) {a b : V} :
-    (a, b) ∈ directedEdgesOfFace (if flip i then M.faces[i].reverse else M.faces[i]) ↔
-      (b, a) ∈ directedEdgesOfFace M.faces[i] := by
-  simp [h, mem_directedEdgesOfFace_reverse]
+private theorem mem_reoriented {f : List V} {s : Bool} {a b : V} :
+    (a, b) ∈ directedEdgesOfFace (if s then f.reverse else f) ↔
+      if s then (b, a) ∈ directedEdgesOfFace f else (a, b) ∈ directedEdgesOfFace f := by
+  cases s <;> simp [mem_directedEdgesOfFace_reverse]
 
 end OrientationLemmas
 
@@ -419,12 +390,7 @@ theorem consistentlyOriented_reorient_iff (M : Mesh V) (flip : Fin M.faces.lengt
   have hall : ∀ d, d ∈ allDirectedEdges (reorient M flip) ↔ ∃ i : Fin M.faces.length,
       d ∈ directedEdgesOfFace (if flip i then M.faces[i].reverse else M.faces[i]) := by
     intro d
-    simp only [allDirectedEdges, reorient, List.mem_flatMap, List.mem_ofFn]
-    constructor
-    · rintro ⟨f, ⟨i, rfl⟩, hd⟩
-      exact ⟨i, hd⟩
-    · rintro ⟨i, hd⟩
-      exact ⟨_, ⟨i, rfl⟩, hd⟩
+    simp [allDirectedEdges, reorient, List.mem_flatMap, List.mem_ofFn]
   unfold ConsistentlyOriented
   constructor
   · rintro ⟨h₁, h₂⟩
@@ -446,43 +412,21 @@ consistent orientation. -/
 theorem consistentlyOriented_reorient_of_flipCompatible {M : Mesh V} (hpair : EdgesPaired M)
     {s : Fin M.faces.length → Bool} (hs : FlipCompatible M s) :
     ConsistentlyOriented (reorient M s) := by
-  refine (consistentlyOriented_reorient_iff M s).mpr ⟨fun a b i j hi hj => ?_, fun a b i hi => ?_⟩
-  · by_contra hij
+  apply (consistentlyOriented_reorient_iff M s).mpr
+  simp only [mem_reoriented]
+  simp only [FlipCompatible, sharesSameEdge_iff, sharesOppositeEdge_iff] at hs
+  constructor
+  · intro a b i j hi hj
+    by_contra hij
     obtain ⟨hsame, hopp⟩ := hs i j hij
-    cases hsi : s i <;> cases hsj : s j
-    · rw [mem_reoriented_of_false hsi] at hi
-      rw [mem_reoriented_of_false hsj] at hj
-      exact hsame (sharesSameEdge_iff.mpr ⟨a, b, hi, hj⟩) (hsi.trans hsj.symm)
-    · rw [mem_reoriented_of_false hsi] at hi
-      rw [mem_reoriented_of_true hsj] at hj
-      exact Bool.false_ne_true (hsi.symm.trans
-        ((hopp (sharesOppositeEdge_iff.mpr ⟨a, b, hi, hj⟩)).trans hsj))
-    · rw [mem_reoriented_of_true hsi] at hi
-      rw [mem_reoriented_of_false hsj] at hj
-      exact Bool.false_ne_true (hsj.symm.trans
-        ((hopp (sharesOppositeEdge_iff.mpr ⟨b, a, hi, hj⟩)).symm.trans hsi))
-    · rw [mem_reoriented_of_true hsi] at hi
-      rw [mem_reoriented_of_true hsj] at hj
-      exact hsame (sharesSameEdge_iff.mpr ⟨b, a, hi, hj⟩) (hsi.trans hsj.symm)
-  · cases hsi : s i
-    · rw [mem_reoriented_of_false hsi] at hi
-      rcases hpair i (a, b) hi with hrev | ⟨j, hji, hj | hj⟩
-      · exact ⟨i, (mem_reoriented_of_false hsi).mpr hrev⟩
-      · have hne := (hs i j hji.symm).1 (sharesSameEdge_iff.mpr ⟨a, b, hi, hj⟩)
-        cases hsj : s j
-        · exact absurd (hsi.trans hsj.symm) hne
-        · exact ⟨j, (mem_reoriented_of_true hsj).mpr hj⟩
-      · have heq := (hs i j hji.symm).2 (sharesOppositeEdge_iff.mpr ⟨a, b, hi, hj⟩)
-        exact ⟨j, (mem_reoriented_of_false (heq.symm.trans hsi)).mpr hj⟩
-    · rw [mem_reoriented_of_true hsi] at hi
-      rcases hpair i (b, a) hi with hrev | ⟨j, hji, hj | hj⟩
-      · exact ⟨i, (mem_reoriented_of_true hsi).mpr hrev⟩
-      · have hne := (hs i j hji.symm).1 (sharesSameEdge_iff.mpr ⟨b, a, hi, hj⟩)
-        cases hsj : s j
-        · exact ⟨j, (mem_reoriented_of_false hsj).mpr hj⟩
-        · exact absurd (hsi.trans hsj.symm) hne
-      · have heq := (hs i j hji.symm).2 (sharesOppositeEdge_iff.mpr ⟨b, a, hi, hj⟩)
-        exact ⟨j, (mem_reoriented_of_true (heq.symm.trans hsi)).mpr hj⟩
+    grind
+  · intro a b i hi
+    cases hsi : s i <;> simp only [hsi, Bool.false_eq_true, ↓reduceIte] at hi
+    all_goals
+      rcases hpair i _ hi with hrev | ⟨j, hji, hj⟩
+      · exact ⟨i, by simpa [hsi] using hrev⟩
+      · obtain ⟨hsame, hopp⟩ := hs i j hji.symm
+        exact ⟨j, by grind⟩
 
 /-- **Orientability as parity constraints.** A mesh is orientable exactly when its edges are
 paired (`EdgesPaired`) and some flip assignment satisfies the parity constraints of
@@ -491,42 +435,18 @@ theorem orientable_iff_edgesPaired_and_flipCompatible (M : Mesh V) :
     Orientable M ↔ EdgesPaired M ∧ ∃ flip, FlipCompatible M flip := by
   constructor
   · rintro ⟨s, hs⟩
-    obtain ⟨h₁, h₂⟩ := (consistentlyOriented_reorient_iff M s).mp hs
-    refine ⟨fun i ⟨a, b⟩ hab => ?_, s, fun i j hij => ⟨fun hsame hEq => ?_, fun hopp => ?_⟩⟩
-    · cases hsi : s i
-      · obtain ⟨j, hj⟩ := h₂ a b i ((mem_reoriented_of_false hsi).mpr hab)
-        by_cases hji : j = i
-        · subst hji
-          exact Or.inl ((mem_reoriented_of_false hsi).mp hj)
-        · refine Or.inr ⟨j, hji, ?_⟩
-          cases hsj : s j
-          · exact Or.inr ((mem_reoriented_of_false hsj).mp hj)
-          · exact Or.inl ((mem_reoriented_of_true hsj).mp hj)
-      · obtain ⟨j, hj⟩ := h₂ b a i ((mem_reoriented_of_true hsi).mpr hab)
-        by_cases hji : j = i
-        · subst hji
-          exact Or.inl ((mem_reoriented_of_true hsi).mp hj)
-        · refine Or.inr ⟨j, hji, ?_⟩
-          cases hsj : s j
-          · exact Or.inl ((mem_reoriented_of_false hsj).mp hj)
-          · exact Or.inr ((mem_reoriented_of_true hsj).mp hj)
-    · obtain ⟨a, b, hi, hj⟩ := sharesSameEdge_iff.mp hsame
-      apply hij
-      cases hsi : s i
-      · have hsj : s j = false := hEq.symm.trans hsi
-        exact h₁ a b i j ((mem_reoriented_of_false hsi).mpr hi)
-          ((mem_reoriented_of_false hsj).mpr hj)
-      · have hsj : s j = true := hEq.symm.trans hsi
-        exact h₁ b a i j ((mem_reoriented_of_true hsi).mpr hi)
-          ((mem_reoriented_of_true hsj).mpr hj)
-    · obtain ⟨a, b, hi, hj⟩ := sharesOppositeEdge_iff.mp hopp
-      cases hsi : s i <;> cases hsj : s j
-      · rfl
-      · exact absurd (h₁ a b i j ((mem_reoriented_of_false hsi).mpr hi)
-          ((mem_reoriented_of_true hsj).mpr hj)) hij
-      · exact absurd (h₁ b a i j ((mem_reoriented_of_true hsi).mpr hi)
-          ((mem_reoriented_of_false hsj).mpr hj)) hij
-      · rfl
+    obtain ⟨hunique, hreverse⟩ := (consistentlyOriented_reorient_iff M s).mp hs
+    simp only [mem_reoriented] at hunique hreverse
+    refine ⟨fun i ⟨a, b⟩ hab => ?_, s, fun i j hij => ?_⟩
+    · have hab' := hreverse a b i
+      have hba' := hreverse b a i
+      grind
+    · rw [sharesSameEdge_iff, sharesOppositeEdge_iff]
+      constructor <;> rintro ⟨a, b, hi, hj⟩
+      all_goals
+        have hab := hunique a b i j
+        have hba := hunique b a i j
+        grind
   · rintro ⟨hpair, s, hs⟩
     exact ⟨s, consistentlyOriented_reorient_of_flipCompatible hpair hs⟩
 
@@ -561,34 +481,11 @@ def faceConstraints (M : Mesh V) (j : Fin M.faces.length) : List (Fin M.faces.le
     else (if sharesSameEdge (fs.getD i []) (fs.getD j []) then [(i, true)] else []) ++
       (if sharesOppositeEdge (fs.getD i []) (fs.getD j []) then [(i, false)] else [])
 
-omit [DecidableEq V] in
-private theorem faces_toArray_getD (M : Mesh V) (i : Fin M.faces.length) :
-    M.faces.toArray.getD i [] = M.faces[i] := by
-  simp [Array.getD, i.isLt]
-
 theorem mem_faceConstraints {M : Mesh V} {i j : Fin M.faces.length} {b : Bool} :
     (i, b) ∈ faceConstraints M j ↔ i ≠ j ∧
       (if b then sharesSameEdge M.faces[i] M.faces[j] else
         sharesOppositeEdge M.faces[i] M.faces[j]) = true := by
-  simp only [faceConstraints, faces_toArray_getD, List.mem_flatMap, List.mem_finRange, true_and]
-  constructor
-  · rintro ⟨k, hk⟩
-    by_cases hkj : k = j
-    · simp [hkj] at hk
-    · simp only [hkj, ↓reduceIte, List.mem_append] at hk
-      rcases hk with hk | hk
-      · split_ifs at hk with hsame
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (List.mem_singleton.mp hk)
-          exact ⟨hkj, by simpa using hsame⟩
-        · simp at hk
-      · split_ifs at hk with hopp
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (List.mem_singleton.mp hk)
-          exact ⟨hkj, by simpa using hopp⟩
-        · simp at hk
-  · rintro ⟨hij, hb⟩
-    refine ⟨i, ?_⟩
-    simp only [hij, ↓reduceIte, List.mem_append]
-    cases b <;> simp_all
+  cases b <;> simp [faceConstraints, and_left_comm, and_comm]
 
 /-- **Constraint table.** The constraint lists of all faces, computed once. -/
 def faceConstraintTable (M : Mesh V) : Array (List (Fin M.faces.length × Bool)) :=
@@ -644,14 +541,10 @@ private theorem readFlip_flipStep {n : ℕ} (table : Array (List (Fin n × Bool)
     readFlip (flipStep table arr) = flipStepFun table (readFlip arr) := by
   funext j
   dsimp only [flipStep, flipStepFun]
-  by_cases hgrow : ((List.finRange n).any fun j =>
-      (readFlip arr j).isNone && (pullFlip table (readFlip arr) j).isSome) = true
-  · simp only [hgrow, ↓reduceIte]
-    exact getD_ofFn_toArray _ _ _
-  · simp only [hgrow, Bool.false_eq_true, ↓reduceIte]
-    cases (List.finRange n).find? fun j => (readFlip arr j).isNone with
-    | some k => exact (getD_ofFn_toArray _ j none).trans (by simp only [Option.some.injEq])
-    | none => exact (getD_ofFn_toArray _ j none).trans (by simp)
+  split
+  · exact getD_ofFn_toArray _ _ _
+  · cases (List.finRange n).find? fun j => (readFlip arr j).isNone <;>
+      exact (getD_ofFn_toArray _ j none).trans (by simp)
 
 private theorem readFlip_iterate {n : ℕ} (table : Array (List (Fin n × Bool))) (t : ℕ) :
     readFlip ((flipStep table)^[t] #[]) = (flipStepFun table)^[t] (fun _ => none) := by
@@ -674,12 +567,9 @@ private theorem FlipCompatible.eq_xor {M : Mesh V} {s : Fin M.faces.length → B
     (h : (i, b) ∈ faceConstraints M j) : s j = xor b (s i) := by
   obtain ⟨hij, hb⟩ := mem_faceConstraints.mp h
   obtain ⟨hsame, hopp⟩ := hs i j hij
-  cases b
-  · simp only [Bool.false_eq_true, ↓reduceIte] at hb
-    simp [hopp hb]
-  · simp only [↓reduceIte] at hb
-    have key : ∀ x y : Bool, x ≠ y → y = xor true x := by decide
-    exact key _ _ (hsame hb)
+  cases b <;> simp at hb
+  · simpa using (hopp hb).symm
+  · simpa using Bool.eq_not_of_ne (hsame hb).symm
 
 private theorem pullFlip_spec {M : Mesh V} {a : Fin M.faces.length → Option Bool}
     {j : Fin M.faces.length} {c : Bool}
@@ -688,19 +578,15 @@ private theorem pullFlip_spec {M : Mesh V} {a : Fin M.faces.length → Option Bo
   unfold pullFlip at h
   rw [faceConstraintTable_getD] at h
   obtain ⟨⟨i, b⟩, hmem, hp⟩ := List.exists_of_findSome?_eq_some h
-  cases hai : a i with
-  | none => simp [hai] at hp
-  | some d =>
-    simp only [hai, Option.map_some, Option.some.injEq] at hp
-    exact ⟨i, b, d, hmem, hai, hp.symm⟩
+  obtain ⟨d, hd, he⟩ := Option.map_eq_some_iff.mp hp
+  exact ⟨i, b, d, hmem, hd, he.symm⟩
 
 private theorem pullFlip_eq_none {M : Mesh V} {a : Fin M.faces.length → Option Bool}
     {j : Fin M.faces.length} (h : pullFlip (faceConstraintTable M) a j = none)
     {i : Fin M.faces.length} {b : Bool} (hmem : (i, b) ∈ faceConstraints M j) : a i = none := by
   unfold pullFlip at h
   rw [faceConstraintTable_getD, List.findSome?_eq_none_iff] at h
-  have := h (i, b) hmem
-  cases hai : a i <;> simp_all
+  exact Option.map_eq_none_iff.mp (h (i, b) hmem)
 
 private theorem extends_flipStepFun {M : Mesh V} {a : Fin M.faces.length → Option Bool}
     (ha : Extends M a) : Extends M (flipStepFun (faceConstraintTable M) a) := by
@@ -740,22 +626,15 @@ private theorem extends_flipStepFun {M : Mesh V} {a : Fin M.faces.length → Opt
           exact hi (pullFlip_eq_none (hclosed j hj)
             ((mem_faceConstraints (b := false)).mpr ⟨hij, by simpa using h⟩))
       refine ⟨s', fun i j hij => ⟨fun hsame => ?_, fun hopp => ?_⟩, fun j b hj => ?_⟩
-      · have := (hs i j hij).1 hsame
-        by_cases hi : a i = none <;> by_cases hj : a j = none
-        · simp only [s', hi, hj, ↓reduceIte]
-          have key : ∀ x y z : Bool, x ≠ y → xor x z ≠ xor y z := by decide
-          exact key _ _ _ this
-        · exact absurd ((hcross j i hj hi (Ne.symm hij)).1.symm.trans (sharesSameEdge_comm hsame))
-            Bool.false_ne_true
-        · exact absurd ((hcross i j hi hj hij).1.symm.trans hsame) Bool.false_ne_true
-        · simpa [s', hi, hj] using this
-      · have := (hs i j hij).2 hopp
-        by_cases hi : a i = none <;> by_cases hj : a j = none
-        · simp [s', hi, hj, this]
-        · exact absurd ((hcross j i hj hi (Ne.symm hij)).2.symm.trans
-            (sharesOppositeEdge_comm hopp)) Bool.false_ne_true
-        · exact absurd ((hcross i j hi hj hij).2.symm.trans hopp) Bool.false_ne_true
-        · simpa [s', hi, hj] using this
+      · have hne := (hs i j hij).1 hsame
+        have hcomm := sharesSameEdge_comm hsame
+        have hxor : xor (s i) (s k) ≠ xor (s j) (s k) := by simpa using hne
+        unfold s'
+        grind
+      · have heq := (hs i j hij).2 hopp
+        have hcomm := sharesOppositeEdge_comm hopp
+        unfold s'
+        grind
       · by_cases hjk : j = k
         · subst hjk
           simp only [↓reduceIte, Option.some.injEq] at hj
