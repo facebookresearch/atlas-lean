@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.Covering.DeckTransformations
+import Mathlib.Geometry.Manifold.ChartedSpace
 import Mathlib.GroupTheory.GroupAction.Basic
+import MathlibExt.Topology.Covering.BasedIsomorphism
 
 /-!
 # The deck group of a covering as a normalizer quotient
@@ -45,23 +47,12 @@ namespace DeckNormalizer
 private abbrev H (e : p ⁻¹' {x}) := (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e.2).range
 private abbrev N (e : p ⁻¹' {x}) : Subgroup (FundamentalGroup X x) := Subgroup.normalizer (H hp e)
 
--- Work on an open sheet, then include its path-connected neighbourhoods in the total space.
+/-- If `p : E → X` is a local homeomorphism and `X` is locally path-connected, then `E` is
+locally path-connected. -/
 private lemma locallyPathConnectedSpace_of_localHomeomorph [LocallyPathConnectedSpace X]
     (h : IsLocalHomeomorph p) : LocallyPathConnectedSpace E := by
-  refine locallyPathConnectedSpace_iff_pathComponentIn_mem_nhds.mpr fun e U hU heU ↦ ?_
-  obtain ⟨φ, heφ, _⟩ := h e
-  have := φ.open_target.locallyPathConnectedSpace
-  have := φ.toHomeomorphSourceTarget.symm.locallyPathConnectedSpace
-  let e' : φ.source := ⟨e, heφ⟩
-  let V := (Subtype.val ⁻¹' U : Set φ.source)
-  have hV : IsOpen V := hU.preimage continuous_subtype_val
-  have hmem : e' ∈ pathComponentIn V e' := mem_pathComponentIn_self heU
-  have hpc := (isPathConnected_pathComponentIn (show e' ∈ V from heU)).image
-    (continuous_subtype_val (p := fun z ↦ z ∈ φ.source))
-  have hopen := φ.open_source.isOpenMap_subtype_val _ (hV.pathComponentIn e')
-  apply Filter.mem_of_superset (hopen.mem_nhds ⟨e', hmem, rfl⟩)
-  exact hpc.subset_pathComponentIn ⟨e', hmem, rfl⟩
-    (Set.image_subset_iff.mpr pathComponentIn_subset)
+  let cs : ChartedSpace X E := ⟨univ, fun x ↦ (h x).choose, fun x ↦ (h x).choose_spec.1, by simp⟩
+  exact ChartedSpace.locallyPathConnectedSpace X E
 
 private lemma range_eq_stabilizer (e : p ⁻¹' {x}) :
     let := hp.fundamentalGroupMulAction x
@@ -165,7 +156,7 @@ theorem normalizerQuotientMulEquivDeck_mk_smul
       Set (FundamentalGroup X x))) :
     hp.normalizerQuotientMulEquivDeck e (QuotientGroup.mk γ) • (e : E) =
       hp.monodromy ((γ : FundamentalGroup X x)⁻¹).asHom e := by
-  have := locallyPathConnectedSpace_of_localHomeomorph hp.isLocalHomeomorph
+  have := hp.locallyPathConnectedSpace
   exact representative_smul hp e γ
 
 end IsCoveringMap
