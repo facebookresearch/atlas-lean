@@ -20,7 +20,7 @@ The field is fixed; the points and open sets of the definition of Turing complet
 
 ## Proof depends on
 
-- [Global Cauchy–Kovalevskaya theorem for curl with entire planar data](global-cauchy-kovalevskaya-for-curl.md)
+- [Beltrami continuation of entire planar potential gradients](beltrami-continuation-of-entire-planar-potential-gradients.md)
 - [A weakly robust Turing complete gradient field on the plane](weakly-robust-turing-complete-gradient-field.md)
 - [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
