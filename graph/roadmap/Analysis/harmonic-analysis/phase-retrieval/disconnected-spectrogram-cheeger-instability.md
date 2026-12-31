@@ -38,7 +38,7 @@ Decomposing Grohs and Rathmair's Cheeger stability bound into elementary steps r
 
 ## Proof depends on
 
-- [Overlap bound for phase retrieval of a signal with two components](overlap-bound-for-two-component-phase-retrieval.md), for clause 1
+- [Exact phase separation and equality in the two-component overlap bound](exact-phase-separation-and-equality-in-the-two-component-overlap-bound.md), for clause 1
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 - [Short-Time Fourier Transform](../time-frequency-representations/short-time-fourier-transform.md)
 - [Bargmann transform and Gaussian Short-Time Fourier Transform](../time-frequency-representations/bargmann-transform-and-gaussian-stft.md)
