@@ -15,4 +15,5 @@ Optimality of Shiryaev-Roberts detection, information lower bounds on detection 
 - [Information bounds for detection delay](information-bounds-for-detection-delay/README.md)
 - [Pollak's asymptotic optimality of the Shiryaev–Roberts procedure](pollak-optimality-of-shiryaev-roberts-procedure.md)
 - [Residual sum of squares for two disjoint intervals](residual-sum-of-squares-for-two-disjoint-intervals.md)
-- [Fixed-shift localization and the limit law of the least squares change point](fixed-shift-localization-and-limit-of-the-least-squares-cut.md)
+- [Localization of a fixed mean shift with untrimmed candidate cuts](localization-of-a-fixed-mean-shift-with-untrimmed-candidate-cuts.md)
+- [The joint two-sided argmax law of the fitted mean-change index](the-joint-two-sided-argmax-law-of-the-fitted-mean-change-index.md)
