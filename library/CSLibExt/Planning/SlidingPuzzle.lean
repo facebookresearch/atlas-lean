@@ -136,11 +136,6 @@ def manhattan (b : Fin m × Fin n) (σ : Equiv.Perm (Fin m × Fin n)) : ℕ :=
 
 /-! ### The taxicab distance -/
 
--- The distance is symmetric.
-private theorem taxi_comm (c c' : Fin m × Fin n) : taxi c c' = taxi c' c := by
-  unfold taxi
-  rw [← Int.natAbs_neg, neg_sub, ← Int.natAbs_neg ((c.2 : ℤ) - c'.2), neg_sub]
-
 -- The distance from a cell to itself is zero.
 private theorem taxi_self (c : Fin m × Fin n) : taxi c c = 0 := by
   simp [taxi]

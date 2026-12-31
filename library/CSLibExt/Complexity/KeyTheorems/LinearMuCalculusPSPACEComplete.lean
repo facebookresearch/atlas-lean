@@ -450,8 +450,6 @@ private noncomputable def mk (P : Prog) (c : List Prog) : {c // c ∈ conts P []
 
 private theorem mk_val {c : List Prog} (h : c ∈ conts P []) : (mk P c).1 = c := by simp [mk, h]
 
-private theorem mk_eq (c : {c // c ∈ conts P []}) : mk P c.1 = c := by simp [mk, c.2]
-
 private def act {Q : Type} (i : Fin (k + 1)) (mi : SignType) (w : Option (Option Bool))
     (m : SignType)
     (o : Option Bool) (q : Option Q) : Action (k + 1) Bool Q :=

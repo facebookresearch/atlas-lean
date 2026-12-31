@@ -82,9 +82,6 @@ private def rot {R : Type*} [CommRing R] (v : R × R) : R × R :=
 private lemma rot2 {R : Type*} [CommRing R] (x y : R) : rot (rot (x, y)) = (y - x, -x) :=
   by simp [rot]; ring
 
-private lemma rot3 {R : Type*} [CommRing R] (v : R × R) : rot (rot (rot v)) = v := by
-  rcases v with ⟨x, y⟩; rw [rot2]; simp [rot]
-
 private def rotateHom {R : Type*} [CommRing R] : R × R →+ R × R
     where
   toFun := rot

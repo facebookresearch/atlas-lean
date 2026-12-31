@@ -164,9 +164,6 @@ def chainToLift : diagonal P ⟶ chainLifts P Q F hF where
       (restrictFunctor P θ.unop.toOrderHom).core a.left j
     exact congrArg (fun f => F.map ((coreMap f).app a)) h
 
-private lemma chainToLift_flag :
-    chainToLift hiso F hF ≫ chainLiftsFlag P Q F hF = rowMap hiso := rfl
-
 /-- Let `F` be an exact functor which sends the objects of `P` to objects of `Q`, where `P` is
 stable under isomorphisms. The composite of `chainToLift` with `chainLiftsChain` is the map induced
 by `F` between the diagonals of the S-constructions. -/

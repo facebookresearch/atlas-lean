@@ -121,12 +121,6 @@ theorem exists_near {B : Set G} (hB : B.Nonempty) (u : G) : ∃ p, ℓ.Near B u 
   rw [hn]
   exact Nat.find_min' h ⟨q, hq, rfl⟩
 
-private theorem near_mul {B : Set G} {u p : G} (h : ℓ.Near B u p) (g : G) :
-    ℓ.Near ((fun x => g * x) '' B) (g * u) (g * p) := by
-  refine ⟨⟨p, h.1, rfl⟩, ?_⟩
-  rintro _ ⟨q, hq, rfl⟩
-  simpa using h.2 q hq
-
 /-- `B` is quasiconvex: geodesics between points of `B` stay within distance `κ` of `B`. -/
 def QC (B : Set G) (κ : ℕ) : Prop :=
   ∀ p ∈ B, ∀ q ∈ B, ∀ m, ℓ.D p m + ℓ.D m q = ℓ.D p q → ∃ b ∈ B, ℓ.D m b ≤ κ
