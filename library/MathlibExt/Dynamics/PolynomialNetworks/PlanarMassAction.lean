@@ -255,21 +255,14 @@ private theorem hasNoNegativeCrossEffects_of_isMassActionRealisable
     {f g : MvPolynomial (Fin 2) ℝ} (hfg : IsMassActionRealisable f g) :
     HasNoNegativeCrossEffects f g := by
   obtain ⟨m, N, k, -, hk, hF⟩ := hfg
-  have hx : ∀ x : Fin 2 → ℝ, ![x 0, x 1] = x := fun x => by
-    ext i; fin_cases i <;> rfl
-  have hf : f = coordPoly N k 0 := MvPolynomial.funext fun x => by
-    have h := congrArg Prod.fst (congrFun hF (x 0, x 1))
-    simp only [ReactionNetwork.planarField, polynomialField, hx] at h
-    rw [eval_coordPoly, h]
-  have hg : g = coordPoly N k 1 := MvPolynomial.funext fun x => by
-    have h := congrArg Prod.snd (congrFun hF (x 0, x 1))
-    simp only [ReactionNetwork.planarField, polynomialField, hx] at h
-    rw [eval_coordPoly, h]
-  refine ⟨fun d hd h0 => ?_, fun d hd h1 => ?_⟩
-  · rw [hf] at hd
-    exact (coeff_coordPoly_nonneg N (fun r => (hk r).le) 0 h0).not_gt hd
-  · rw [hg] at hd
-    exact (coeff_coordPoly_nonneg N (fun r => (hk r).le) 1 h1).not_gt hd
+  have hcoord (x : Fin 2 → ℝ) :
+      eval x (coordPoly N k 0) = eval x f ∧ eval x (coordPoly N k 1) = eval x g := by
+    have hx : ![x 0, x 1] = x := funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
+    simpa only [ReactionNetwork.planarField, polynomialField, hx, Prod.mk.injEq, eval_coordPoly]
+      using congrFun hF (x 0, x 1)
+  rw [← MvPolynomial.funext (fun x => (hcoord x).1), ← MvPolynomial.funext (fun x => (hcoord x).2)]
+  have hnonneg := coeff_coordPoly_nonneg N (fun r => (hk r).le)
+  exact ⟨fun _ hd h0 => (hnonneg 0 h0).not_gt hd, fun _ hd h1 => (hnonneg 1 h1).not_gt hd⟩
 
 /-! ### Systems without negative cross-effects are mass-action systems -/
 
@@ -295,8 +288,10 @@ private theorem step_ne {c : ℝ} {a : ℕ} (hc : c < 0 → a ≠ 0) : step c a 
     omega
   · omega
 
-private theorem abs_mul_step_sub {c : ℝ} {a : ℕ} (hc : c < 0 → a ≠ 0) :
-    |c| * ((step c a : ℝ) - a) = c := by
+/-- For a real coefficient $c$, natural exponent $a$ nonzero whenever $c < 0$, and real
+monomial value $z$, multiplying $|c|z$ by the change in exponent gives $cz$. -/
+private theorem abs_mul_step_sub {c : ℝ} {a : ℕ} (hc : c < 0 → a ≠ 0) (z : ℝ) :
+    |c| * z * ((step c a : ℝ) - a) = c * z := by
   unfold step
   split_ifs with h
   · rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr (hc h)), abs_of_neg h]
@@ -331,79 +326,41 @@ private theorem realisingNetwork_isNondegenerate {f g : MvPolynomial (Fin 2) ℝ
     (hc : HasNoNegativeCrossEffects f g) : (realisingNetwork f g).IsNondegenerate := by
   have hf : ∀ d, step (f.coeff d) (d 0) ≠ d 0 := fun d => step_ne (hc.1 d)
   have hg : ∀ d, step (g.coeff d) (d 1) ≠ d 1 := fun d => step_ne (hc.2 d)
+  have hchange (j : Fin 2) : (if j = 0 then 4 else 0 : ℕ) ≠ 2 := by
+    split <;> omega
   refine ⟨?_, ?_, fun s => ⟨Sum.inr 0, Or.inl (by simp [realisingNetwork])⟩⟩
   · rintro ((⟨d, hd⟩ | ⟨d, hd⟩) | j) ((⟨e, he⟩ | ⟨e, he⟩) | j') hEq <;>
       simp only [realisingNetwork, Sum.elim_inl, Sum.elim_inr, Prod.mk.injEq] at hEq <;>
       obtain ⟨hs, hp⟩ := hEq
     · obtain rfl : d = e := DFunLike.coe_injective hs
       rfl
-    · have h0 := congrFun hp 0
-      simp only [Function.update_self, ne_eq, zero_ne_one, not_false_eq_true,
-        Function.update_of_ne] at h0
-      exact absurd (h0.trans (congrFun hs 0).symm) (hf d)
-    · have := congrFun hp 1
-      have h1 := congrFun hs 1
-      simp only [ne_eq, one_ne_zero, not_false_eq_true, Function.update_of_ne] at this h1
-      split_ifs at this <;> omega
-    · have h0 := congrFun hp 0
-      simp only [Function.update_self, ne_eq, zero_ne_one, not_false_eq_true,
-        Function.update_of_ne] at h0
-      exact absurd (h0.symm.trans (congrFun hs 0)) (hf e)
+    · exact absurd ((congrFun hp 0).trans (congrFun hs 0).symm) (hf d)
+    · exact absurd ((congrFun hp 1).symm.trans (congrFun hs 1)) (hchange j')
+    · exact absurd ((congrFun hp 0).symm.trans (congrFun hs 0)) (hf e)
     · obtain rfl : d = e := DFunLike.coe_injective hs
       rfl
-    · have := congrFun hp 0
-      have h0 := congrFun hs 0
-      simp only [ne_eq, zero_ne_one, not_false_eq_true, Function.update_of_ne] at this h0
-      split_ifs at this <;> omega
-    · have := congrFun hp 1
-      have h1 := congrFun hs 1
-      simp only [ne_eq, one_ne_zero, not_false_eq_true, Function.update_of_ne] at this h1
-      split_ifs at this <;> omega
-    · have := congrFun hp 0
-      have h0 := congrFun hs 0
-      simp only [ne_eq, zero_ne_one, not_false_eq_true, Function.update_of_ne] at this h0
-      split_ifs at this <;> omega
+    · exact absurd ((congrFun hp 0).symm.trans (congrFun hs 0)) (hchange j')
+    · exact absurd ((congrFun hp 1).trans (congrFun hs 1).symm) (hchange j)
+    · exact absurd ((congrFun hp 0).trans (congrFun hs 0).symm) (hchange j)
     · have := congrFun hp 0
       fin_cases j <;> fin_cases j' <;> simp_all
-  · rintro ((⟨d, hd⟩ | ⟨d, hd⟩) | j) h <;>
-      simp only [realisingNetwork, Sum.elim_inl, Sum.elim_inr] at h
-    · have := congrFun h 0
-      simp only [Function.update_self] at this
-      exact hf d this.symm
-    · have := congrFun h 1
-      simp only [Function.update_self] at this
-      exact hg d this.symm
-    · have := congrFun h 0
-      split_ifs at this
-      omega
+  · rintro ((⟨d, hd⟩ | ⟨d, hd⟩) | j) h
+    · exact hf d (congrFun h 0).symm
+    · exact hg d (congrFun h 1).symm
+    · exact hchange j (congrFun h 0).symm
 
 private theorem massActionField_realisingNetwork {f g : MvPolynomial (Fin 2) ℝ}
     (hc : HasNoNegativeCrossEffects f g) (x : Fin 2 → ℝ) :
     (realisingNetwork f g).planarField (realisingRates f g) (x 0, x 1) =
       polynomialField f g (x 0, x 1) := by
-  have hx : ![x 0, x 1] = x := by
-    ext i; fin_cases i <;> rfl
-  simp only [ReactionNetwork.planarField, polynomialField, hx, ReactionNetwork.massActionField,
+  simp only [ReactionNetwork.planarField, polynomialField, ReactionNetwork.massActionField,
     Fintype.sum_sum_type, realisingNetwork, realisingRates, Sum.elim_inl, Sum.elim_inr,
     Fin.sum_univ_two, eval_eq', ← Finset.sum_coe_sort f.support, ← Finset.sum_coe_sort g.support]
-  have h10 : (if (1 : Fin 2) = 0 then 4 else 0 : ℕ) = 0 := rfl
-  refine Prod.ext ?_ ?_
-  · simp only [Function.update_self, ne_eq, zero_ne_one, not_false_eq_true, Function.update_of_ne,
-      sub_self, mul_zero, Finset.sum_const_zero, Fin.isValue, ite_true, h10]
-    have hterm : ∀ d : {d // d ∈ f.support}, (|f.coeff d.1| * ∏ s', x s' ^ d.1 s') *
-        ((step (f.coeff d.1) (d.1 0) : ℝ) - (d.1 0 : ℝ)) = f.coeff d.1 * ∏ s', x s' ^ d.1 s' :=
-      fun d => by linear_combination (∏ s', x s' ^ d.1 s') * abs_mul_step_sub (hc.1 d.1)
-    rw [Finset.sum_congr rfl fun d _ => hterm d]
-    push_cast
-    ring
-  · simp only [Function.update_self, ne_eq, one_ne_zero, not_false_eq_true, Function.update_of_ne,
-      sub_self, mul_zero, Finset.sum_const_zero, Fin.isValue, ite_true]
-    have hterm : ∀ d : {d // d ∈ g.support}, (|g.coeff d.1| * ∏ s', x s' ^ d.1 s') *
-        ((step (g.coeff d.1) (d.1 1) : ℝ) - (d.1 1 : ℝ)) = g.coeff d.1 * ∏ s', x s' ^ d.1 s' :=
-      fun d => by linear_combination (∏ s', x s' ^ d.1 s') * abs_mul_step_sub (hc.2 d.1)
-    rw [Finset.sum_congr rfl fun d _ => hterm d]
-    push_cast
-    ring
+  refine Prod.ext ?_ ?_ <;>
+    simp only [Function.update_self, ne_eq, zero_ne_one, one_ne_zero, not_false_eq_true,
+      Function.update_of_ne, sub_self, mul_zero, Finset.sum_const_zero, Fin.isValue, ite_true,
+      ite_false, fun d => abs_mul_step_sub (hc.1 d), fun d => abs_mul_step_sub (hc.2 d)] <;>
+    push_cast <;> ring
 
 /-- Mass-action realisability with reactions indexed by any finite type. -/
 private theorem isMassActionRealisable_of_fintype {f g : MvPolynomial (Fin 2) ℝ} {ρ : Type*}
@@ -534,10 +491,7 @@ private theorem totalDegree_pderiv_le (h : MvPolynomial (Fin 2) ℝ) (i : Fin 2)
 private theorem exists_pderiv_totalDegree (h : MvPolynomial (Fin 2) ℝ) (hh : h.totalDegree ≠ 0) :
     ∃ i, pderiv i h ≠ 0 ∧ (pderiv i h).totalDegree = h.totalDegree - 1 := by
   classical
-  have hne : h.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro h0
-    exact hh (by rw [totalDegree, h0, Finset.sup_empty]; rfl)
+  have hne : h.support.Nonempty := support_nonempty.mpr fun h0 => hh (by simp [h0])
   obtain ⟨d, hd, hdeg⟩ := h.support.exists_mem_eq_sup hne fun s => s.sum fun _ e => e
   have htd : h.totalDegree = d.sum fun _ e => e := hdeg
   obtain ⟨i, hi⟩ : ∃ i, d i ≠ 0 := by
