@@ -20,11 +20,13 @@ by exactly $1$ modulo $2L$ in the other. Its graph distance is written $\|x - y\
 For a finite subgraph of the square lattice, with couplings that can depend on the edge, the model is
 [The finite planar classical O(n) Gibbs law](classical-on-gibbs-law.md).
 
+## Related results
+
+- [Spin O(n) model with coupling constants on a finite graph](../continuous-spin-and-continuum-models/mermin-wagner-and-continuous-spins/spin-on-model-with-coupling-constants-on-a-finite-graph.md): the common generalization of this page and of the page for subgraphs of the square lattice
+
 ## Expansion
 
-A good expansion first checks the definition against the source below, in particular the convention for
-the torus. It then puts the model with one coupling constant per edge on an arbitrary finite graph, so
-that this page and the page for subgraphs of the square lattice are special cases.
+The model with one coupling constant per edge has a page, listed above. It remains to check the definition against the source below, in particular the convention for the torus: the side length, and for $L = 1$ whether the two steps in one coordinate count as one edge, as here, or as two.
 
 ## Depends on
 
