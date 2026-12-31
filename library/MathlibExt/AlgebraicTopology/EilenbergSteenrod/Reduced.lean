@@ -173,45 +173,10 @@ theorem homologyIsoCoefficientBiprodReduced_hom_naturality
     (pointedH E n).map f ≫ (homologyIsoCoefficientBiprodReduced E n Y).hom =
       (homologyIsoCoefficientBiprodReduced E n X).hom ≫
         (coefficientBiprodReduced E n).map f := by
-  let RX : C := (E.Hₚ n).obj (PointedTopCat.pointedPair.obj X)
-  let RY : C := (E.Hₚ n).obj (PointedTopCat.pointedPair.obj Y)
-  let eX : (E.H n).obj X.right ≅ E.coefficientObject n ⊞ RX :=
-    homologyIsoCoefficientBiprodReduced E n X
-  let eY : (E.H n).obj Y.right ≅ E.coefficientObject n ⊞ RY :=
-    homologyIsoCoefficientBiprodReduced E n Y
-  let p : (E.H n).obj X.right ⟶ (E.H n).obj Y.right := (E.H n).map f.right
-  let r : RX ⟶ RY := (E.Hₚ n).map (PointedTopCat.pointedPair.map f)
-  let qX : (E.H n).obj X.right ⟶ E.coefficientObject n :=
-    (E.H n).map (TopCat.isTerminalPUnit.from X.right)
-  let qY : (E.H n).obj Y.right ⟶ E.coefficientObject n :=
-    (E.H n).map (TopCat.isTerminalPUnit.from Y.right)
-  let tX : (E.H n).obj X.right ⟶ RX := E.toRelative n (PointedTopCat.pointedPair.obj X)
-  let tY : (E.H n).obj Y.right ⟶ RY := E.toRelative n (PointedTopCat.pointedPair.obj Y)
-  have heX_fst : eX.hom ≫ biprod.fst = qX :=
-    homologyIsoCoefficientBiprodReduced_hom_fst E n X
-  have heY_fst : eY.hom ≫ biprod.fst = qY :=
-    homologyIsoCoefficientBiprodReduced_hom_fst E n Y
-  have heX_snd : eX.hom ≫ biprod.snd = tX :=
-    homologyIsoCoefficientBiprodReduced_hom_snd E n X
-  have heY_snd : eY.hom ≫ biprod.snd = tY :=
-    homologyIsoCoefficientBiprodReduced_hom_snd E n Y
-  have hpq : p ≫ qY = qX := by
-    change (E.H n).map f.right ≫ (E.H n).map (TopCat.isTerminalPUnit.from Y.right) =
-      (E.H n).map (TopCat.isTerminalPUnit.from X.right)
-    rw [← (E.H n).map_comp]
-    exact congrArg (E.H n).map (TopCat.isTerminalPUnit.hom_ext _ _)
-  have hpt : p ≫ tY = tX ≫ r := by
-    have h := (E.toRelativeNatTrans n).naturality (PointedTopCat.pointedPair.map f)
-    change p ≫ tY = tX ≫ r at h
-    exact h
-  change p ≫ eY.hom = eX.hom ≫ biprod.map (𝟙 _) r
   apply biprod.hom_ext
-  · rw [Category.assoc, heY_fst, Category.assoc, biprod.map_fst,
-      Category.comp_id, heX_fst]
-    exact hpq
-  · rw [Category.assoc, heY_snd, Category.assoc, biprod.map_snd,
-      ← Category.assoc, heX_snd]
-    exact hpt
+  · simpa [← Functor.map_comp] using congrArg (E.H n).map (TopCat.isTerminalPUnit.hom_ext _ _)
+  · simpa [toRelativeNatTrans] using
+      (E.toRelativeNatTrans n).naturality (PointedTopCat.pointedPair.map f)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The reduced splitting is natural in pointed spaces. -/
@@ -236,42 +201,12 @@ theorem homologyIsoCoefficientBiprodReduced_hom_naturality_theory
       (homologyIsoCoefficientBiprodReduced E n X).hom ≫
         biprod.map ((f.hom n).app (TopCat.of PUnit))
           ((f.homₚ n).app (PointedTopCat.pointedPair.obj X)) := by
-  let RE : C := (E.Hₚ n).obj (PointedTopCat.pointedPair.obj X)
-  let RF : C := (F.Hₚ n).obj (PointedTopCat.pointedPair.obj X)
-  let eE : (E.H n).obj X.right ≅ E.coefficientObject n ⊞ RE :=
-    homologyIsoCoefficientBiprodReduced E n X
-  let eF : (F.H n).obj X.right ≅ F.coefficientObject n ⊞ RF :=
-    homologyIsoCoefficientBiprodReduced F n X
-  let τ : (E.H n).obj X.right ⟶ (F.H n).obj X.right := (f.hom n).app X.right
-  let τ₀ : E.coefficientObject n ⟶ F.coefficientObject n :=
-    (f.hom n).app (TopCat.of PUnit)
-  let τR : RE ⟶ RF := (f.homₚ n).app (PointedTopCat.pointedPair.obj X)
-  let qE : (E.H n).obj X.right ⟶ E.coefficientObject n :=
-    (E.H n).map (TopCat.isTerminalPUnit.from X.right)
-  let qF : (F.H n).obj X.right ⟶ F.coefficientObject n :=
-    (F.H n).map (TopCat.isTerminalPUnit.from X.right)
-  let tE : (E.H n).obj X.right ⟶ RE := E.toRelative n (PointedTopCat.pointedPair.obj X)
-  let tF : (F.H n).obj X.right ⟶ RF := F.toRelative n (PointedTopCat.pointedPair.obj X)
-  have heE_fst : eE.hom ≫ biprod.fst = qE :=
-    homologyIsoCoefficientBiprodReduced_hom_fst E n X
-  have heF_fst : eF.hom ≫ biprod.fst = qF :=
-    homologyIsoCoefficientBiprodReduced_hom_fst F n X
-  have heE_snd : eE.hom ≫ biprod.snd = tE :=
-    homologyIsoCoefficientBiprodReduced_hom_snd E n X
-  have heF_snd : eF.hom ≫ biprod.snd = tF :=
-    homologyIsoCoefficientBiprodReduced_hom_snd F n X
-  have hq : τ ≫ qF = qE ≫ τ₀ :=
-    ((f.hom n).naturality (TopCat.isTerminalPUnit.from X.right)).symm
-  have ht : τ ≫ tF = tE ≫ τR :=
-    toRelative_naturality_theory f n (PointedTopCat.pointedPair.obj X)
-  change τ ≫ eF.hom = eE.hom ≫ biprod.map τ₀ τR
   apply biprod.hom_ext
-  · rw [Category.assoc, heF_fst, Category.assoc, biprod.map_fst,
-      ← Category.assoc, heE_fst]
-    exact hq
-  · rw [Category.assoc, heF_snd, Category.assoc, biprod.map_snd,
-      ← Category.assoc, heE_snd]
-    exact ht
+  · simp
+    rfl
+  · rw [Category.assoc, Category.assoc]
+    erw [biprod.map_snd]
+    simpa using toRelative_naturality_theory f n (PointedTopCat.pointedPair.obj X)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The canonical inclusion of reduced homology into absolute homology of a
