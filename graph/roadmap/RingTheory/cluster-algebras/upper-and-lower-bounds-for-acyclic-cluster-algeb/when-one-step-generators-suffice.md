@@ -17,7 +17,8 @@ The criterion asks whether the initial variables and their $n$ exchange partners
 
 - [The cluster algebras lie between the bounds of each seed](bounds-sandwich-the-cluster-algebras.md)
 - [The two seed bounds agree for a coprime acyclic seed](coprime-acyclic-bounds.md)
-- [Additional free coefficients make a seed coprime](free-coefficients-make-a-seed-coprime.md), if the seed is acyclic
+- [Pairwise coprimality from independent positive coefficient tags](pairwise-coprimality-from-independent-positive-coefficient-tags.md), to pass from an acyclic seed to a coprime acyclic seed
+- [Lifting arbitrary BFZ mutation choices through tag specialization](lifting-arbitrary-bfz-mutation-choices-through-tag-specialization.md), to specialize the equality of the lower bound and the cluster algebra back to the original seed
 - [An oriented cycle gives a cluster variable outside the lower bound](cluster-variable-outside-the-lower-bound.md), if the seed is not acyclic
 
 ## Sources

@@ -42,7 +42,8 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 - [The cluster algebras lie between the bounds of each seed](bounds-sandwich-the-cluster-algebras.md)
 - [When one-step exchanges generate the cluster algebra](when-one-step-generators-suffice.md)
 - [An oriented cycle gives a cluster variable outside the lower bound](cluster-variable-outside-the-lower-bound.md)
-- [Additional free coefficients make a seed coprime](free-coefficients-make-a-seed-coprime.md)
+- [Pairwise coprimality from independent positive coefficient tags](pairwise-coprimality-from-independent-positive-coefficient-tags.md)
+- [Lifting arbitrary BFZ mutation choices through tag specialization](lifting-arbitrary-bfz-mutation-choices-through-tag-specialization.md)
 - [A coprime acyclic seed gives equality with the upper cluster algebra](when-the-upper-cluster-algebra-agrees.md)
 - [The matrix prefix criterion for seed mutations](matrix-prefix-criterion-for-seed-mutations.md) — A word lifts to seed mutations exactly when every matrix prefix is sign-skew-symmetric.
 - [The seed bounds are independent of coefficient choices along a fixed mutation word](seed-bounds-independent-of-coefficient-choices.md) — Two seed chains starting at the same seed and following the same directions have equal ending upper bounds and equal ending lower bounds.
