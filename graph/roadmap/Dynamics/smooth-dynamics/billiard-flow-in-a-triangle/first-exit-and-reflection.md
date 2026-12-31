@@ -20,12 +20,8 @@ None.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion starts by checking the reflection law against the book cited below, where the section and page are still to be identified, and
-gives the first exit from a bounded open convex set and the reflection at a side a page each.
+- [First exit from a bounded open convex set](first-exit-from-a-bounded-open-convex-set.md)
+- [Inward reflection at a straight side](inward-reflection-at-a-straight-side.md)
 
 ## Sources
 

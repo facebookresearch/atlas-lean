@@ -7,6 +7,8 @@ uniqueness, the maps of the flow on the phase space of positions and directions,
 ## Chains of collisions
 
 - [Billiard chain in a triangle](billiard-chain-in-a-triangle.md)
+- [First exit from a bounded open convex set](first-exit-from-a-bounded-open-convex-set.md)
+- [Inward reflection at a straight side](inward-reflection-at-a-straight-side.md)
 - [First exit from a triangle and reflection at a side](first-exit-and-reflection.md)
 - [A phase point has at most one regular billiard chain](uniqueness-of-regular-chains.md)
 - [Unfolding a billiard chain into a straight line](unfolding-a-billiard-chain.md)
