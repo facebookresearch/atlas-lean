@@ -9,7 +9,6 @@ module
 
 public import MathlibExt.AlgebraicGeometry.ToricOperationalChow
 import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.Algebra.MonoidAlgebra.Ideal
 import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.LinearAlgebra.FreeModule.PID
@@ -45,29 +44,34 @@ variable {n : ℕ} {σ τ : Cone n}
 
 /-! ## The perpendicular character lattice -/
 
+/-- Characters add pointwise: for any lattice vectors `u`, `v` and any real vector `x`. -/
+private lemma character_add (u v : Lattice n) (x : RealSpace n) :
+    character n (u + v) x = character n u x + character n v x := by
+  simp [character, add_mul, Finset.sum_add_distrib]
+
 private def perpendicular (σ : Cone n) : Submodule ℤ (Lattice n) where
   carrier := {u | ∀ x ∈ σ, character n u x = 0}
   zero_mem' := by simp [character]
   add_mem' := by
     intro u v hu hv x hx
-    simpa [character, add_mul, Finset.sum_add_distrib] using congrArg₂ (· + ·) (hu x hx) (hv x hx)
+    rw [character_add, hu x hx, hv x hx, add_zero]
   smul_mem' := by
     intro k u hu x hx
     simpa [character, mul_assoc, Finset.mul_sum] using congrArg ((k : ℝ) * ·) (hu x hx)
 
--- Casting an integer matrix into the reals preserves the dimension of its column span.
-private lemma rank_cast {m : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) :
+/-- Casting an integer matrix with finitely many rows and `n` columns into the reals preserves the
+dimension of its column span. -/
+private lemma rank_cast {ι : Type*} [Finite ι] (A : Matrix ι (Fin n) ℤ) :
     A.rank = (A.map (Int.cast : ℤ → ℝ)).rank := by
-  let f := (latticeCast m).toIntLinearMap
-  have hi : Function.Injective f := fun a b e ↦ funext fun i ↦ by
-    have : ((a i : ℤ) : ℝ) = (b i : ℤ) := congrFun e i
-    exact_mod_cast this
+  have := Fintype.ofFinite ι
+  let f := (Int.castAddHom ℝ).toIntLinearMap.compLeft ι
+  have hi : Function.Injective f := Int.cast_injective.comp_left
   let T := Set.range A.col
-  let S := span ℤ (Set.range (Pi.basisFun ℝ (Fin m)))
+  let S := span ℤ (Set.range (Pi.basisFun ℝ ι))
   have hle : span ℤ (f '' T) ≤ S := by
     apply span_le.mpr
     rintro _ ⟨v, -, rfl⟩
-    exact ((Pi.basisFun ℝ (Fin m)).mem_span_iff_repr_mem ℤ _).2 fun i ↦ ⟨v i, rfl⟩
+    exact ((Pi.basisFun ℝ ι).mem_span_iff_repr_mem ℤ _).2 fun i ↦ ⟨v i, rfl⟩
   have hd : DiscreteTopology (span ℤ (f '' T)) := DiscreteTopology.of_continuous_injective
     (f := Submodule.inclusion hle) (continuous_subtype_val.subtype_mk _)
     (Submodule.inclusion_injective hle)
@@ -80,30 +84,18 @@ private lemma rank_cast {m : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) :
   rw [map_span]
   exact hr.symm
 
-private lemma generators {σ : Cone n} (h : IsRational σ) :
-    ∃ (m : ℕ) (A : Matrix (Fin m) (Fin n) ℤ),
-      σ = PointedCone.hull ℝ (Set.range (A.map (Int.cast : ℤ → ℝ)).row) := by
-  obtain ⟨s, hs⟩ := h
-  let e := (Fintype.equivFin s).symm
-  let A : Matrix (Fin (Fintype.card s)) (Fin n) ℤ := fun i ↦ (e i).val
-  refine ⟨_, A, hs.trans (congrArg (PointedCone.hull ℝ) ?_)⟩
-  ext x
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    obtain ⟨i, hi⟩ := e.surjective ⟨v, hv⟩
-    exact ⟨i, congrArg (fun j : s ↦ latticeCast n j.val) hi⟩
-  · rintro ⟨i, rfl⟩
-    exact ⟨_, (e i).property, rfl⟩
-
 private lemma perp_rank (σ : Cone n) (hr : IsRational σ) :
     finrank ℤ (perpendicular σ) + coneDimension σ = n := by
-  obtain ⟨m, A, he⟩ := generators hr
+  obtain ⟨s, hs⟩ := hr
+  let A : Matrix s (Fin n) ℤ := fun i ↦ i.val
   let B := A.map (Int.cast : ℤ → ℝ)
+  have he : σ = PointedCone.hull ℝ (Set.range B.row) :=
+    hs.trans (congrArg _ (Set.image_eq_range _ _))
   have hspan : coneSpan σ = span ℝ (Set.range B.row) := by
     apply le_antisymm (span_le.mpr ?_) (span_mono ?_)
     · rw [he]; exact PointedCone.hull_le_span _ _
     · rw [he]; exact PointedCone.subset_hull
-  have heval (u : Lattice n) (i : Fin m) :
+  have heval (u : Lattice n) (i : s) :
       character n u (B.row i) = ((A.mulVec u i : ℤ) : ℝ) := by
     simp [B, character, Matrix.mulVec, dotProduct, mul_comm]
   have hker : perpendicular σ = LinearMap.ker A.mulVecLin := by
@@ -137,21 +129,21 @@ private lemma face_dim_lt {δ σ : Cone n} (h : δ.IsFaceOf σ) (hne : δ ≠ σ
   obtain ⟨a, ha, b, hb, hab⟩ := PointedCone.mem_span.mp hxδ
   exact h.mem_of_add_mem_left hx (h.le hb) (by rwa [hab, sub_add_cancel])
 
+/-- Two characters nonnegative on `τ` have a sum vanishing on `σ` exactly when both vanish on `σ`.
+Only the inclusion of duals `hle` is used; an inclusion of cones `σ ≤ τ` is the special case. -/
+private lemma add_mem_perpendicular {u v : dualSemigroup τ}
+    (hle : dualSemigroup τ ≤ dualSemigroup σ) :
+    u.val + v.val ∈ perpendicular σ ↔ u.val ∈ perpendicular σ ∧ v.val ∈ perpendicular σ := by
+  refine ⟨fun hz ↦ forall₂_and.mp fun x hx ↦ ?_, fun h ↦ add_mem h.1 h.2⟩
+  exact (add_eq_zero_iff_of_nonneg (hle u.property x hx) (hle v.property x hx)).mp
+    ((character_add _ _ x).symm.trans (hz x hx))
+
 private lemma no_dual_le_of_proper_face {δ σ : Cone n} (hd : IsRational δ) (hs : IsRational σ)
     (h : δ.IsFaceOf σ) (hne : δ ≠ σ) : ¬dualSemigroup δ ≤ dualSemigroup σ := by
   intro hle
-  have hperp : perpendicular δ ≤ perpendicular σ := by
-    intro u hu x hx
-    have hp : u ∈ dualSemigroup δ := fun y hy ↦ le_of_eq (hu y hy).symm
-    have hm : -u ∈ dualSemigroup δ := by
-      intro y hy
-      simpa [character, Finset.sum_neg_distrib] using le_of_eq (hu y hy)
-    have hnonneg := hle hp x hx
-    have hnonpos := hle hm x hx
-    have neg : character n (-u) x = -character n u x := by
-      simp [character, Finset.sum_neg_distrib]
-    rw [neg] at hnonpos
-    exact le_antisymm (neg_nonneg.mp hnonpos) hnonneg
+  have hperp : perpendicular δ ≤ perpendicular σ := fun u hu ↦
+    ((add_mem_perpendicular (u := ⟨u, fun y hy ↦ (hu y hy).ge⟩)
+      (v := ⟨-u, fun y hy ↦ (neg_mem hu y hy).ge⟩) hle).mp (by simp)).1
   have h₁ := Submodule.finrank_mono hperp
   have h₂ := perp_rank δ hd
   have h₃ := perp_rank σ hs
@@ -202,101 +194,92 @@ private lemma trdeg_laurent (d : ℕ) :
   have bt := (IsTranscendenceBasis.mvPolynomial (Fin d) ℂ).algebraMap_comp (A := A)
   simpa using bt.cardinalMk_eq_trdeg.symm
 
-private lemma lattice_algebra_trdeg (n : ℕ) (L : Submodule ℤ (Lattice n)) :
-    Algebra.trdeg ℂ (AddMonoidAlgebra ℂ L) = finrank ℤ L := by
-  let b := Module.finBasis ℤ L
-  let e := b.equivFun.toAddEquiv
-  let a := AddMonoidAlgebra.domCongr ℂ ℂ e
-  exact (le_antisymm (trdeg_le_of_injective a.toAlgHom a.injective)
-    (trdeg_le_of_injective a.symm.toAlgHom a.symm.injective)).trans (trdeg_laurent _)
+/-- For a rational cone `σ` in `ℝⁿ`, the complex group algebra of the characters vanishing on `σ`
+has transcendence degree `n - dim σ`. -/
+private lemma perp_trdeg (σ : Cone n) (hr : IsRational σ) :
+    Algebra.trdeg ℂ (AddMonoidAlgebra ℂ (perpendicular σ)) = (n - coneDimension σ : ℕ) := by
+  rw [Nat.sub_eq_of_eq_add (perp_rank σ hr).symm]
+  let e := (finBasis ℤ (perpendicular σ)).equivFun.toAddEquiv
+  exact (AddMonoidAlgebra.domCongr ℂ ℂ e).trdeg_eq.trans (trdeg_laurent _)
+
+/-- For any cone `σ`, the complex group algebra of the characters vanishing on `σ` is a domain. -/
+private lemma perp_domain (σ : Cone n) : IsDomain (AddMonoidAlgebra ℂ (perpendicular σ)) := by
+  have : UniqueSums (perpendicular σ) := UniqueSums.of_injective_addHom
+    (perpendicular σ).subtype.toAddMonoidHom.toAddHom Subtype.val_injective inferInstance
+  infer_instance
 
 /-! ## Prime ideals from restrictions of characters -/
 
-private def trivialOn (σ : Cone n) (u : Lattice n) : Prop := ∀ x ∈ σ, character n u x = 0
+-- Embed the face quotient in the group algebra of characters perpendicular to the orbit cone.
+open Classical in
+private def perpMonomial (h : σ ≤ τ) : Multiplicative (dualSemigroup τ) →*
+    AddMonoidAlgebra ℂ (perpendicular σ) where
+  toFun u := if hz : u.toAdd.val ∈ perpendicular σ then
+    AddMonoidAlgebra.single ⟨u.toAdd.val, hz⟩ 1 else 0
+  map_one' := dite_eq_left (zero_mem (perpendicular σ))
+  map_mul' u v := by
+    have iff := add_mem_perpendicular (u := u.toAdd) (v := v.toAdd) (fun _ hw x hx ↦ hw x (h hx))
+    change (if hz : u.toAdd.val + v.toAdd.val ∈ perpendicular σ then
+      AddMonoidAlgebra.single (⟨u.toAdd.val + v.toAdd.val, hz⟩ : perpendicular σ) (1 : ℂ)
+      else 0) = _
+    by_cases hu : u.toAdd.val ∈ perpendicular σ <;> by_cases hv : v.toAdd.val ∈ perpendicular σ <;>
+      simp [iff, hu, hv]
 
-private lemma trivialOn_zero : trivialOn σ 0 := by simp [trivialOn, character]
-
-/-- Only nonnegativity of the characters on `σ` is used, so the inclusion of duals suffices;
-a face `σ ≤ τ` is the special case. -/
-private lemma trivialOn_add {u v : dualSemigroup τ} (hle : dualSemigroup τ ≤ dualSemigroup σ) :
-    trivialOn σ (u.val + v.val) ↔ trivialOn σ u.val ∧ trivialOn σ v.val := by
-  have add (x : RealSpace n) : character n (u.val + v.val) x =
-      character n u.val x + character n v.val x := by
-    simp [character, add_mul, Finset.sum_add_distrib]
-  constructor
-  · intro hz
-    have eqs (x : RealSpace n) (hx : x ∈ σ) :
-        character n u.val x = 0 ∧ character n v.val x = 0 :=
-      (add_eq_zero_iff_of_nonneg (hle u.property x hx) (hle v.property x hx)).mp
-        ((add x).symm.trans (hz x hx))
-    exact ⟨fun x hx ↦ (eqs x hx).1, fun x hx ↦ (eqs x hx).2⟩
-  · rintro ⟨hu, hv⟩ x hx
-    rw [add, hu x hx, hv x hx, add_zero]
-
-private def faceCharacter (h : σ ≤ τ) : Multiplicative (dualSemigroup τ) →* CoordinateRing ℂ τ := by
-  classical
-  refine { toFun := fun u ↦ if trivialOn σ u.toAdd.val then AddMonoidAlgebra.single u.toAdd 1 else 0
-           map_one' := ?_, map_mul' := ?_ }
-  · change (if trivialOn σ 0 then AddMonoidAlgebra.single 0 1 else 0) = _
-    rw [ite_eq_left trivialOn_zero]; rfl
-  · intro u v
-    change (if trivialOn σ (u.toAdd.val + v.toAdd.val) then
-      AddMonoidAlgebra.single (u.toAdd + v.toAdd) 1 else 0) = _
-    rw [trivialOn_add (u := u.toAdd) (v := v.toAdd) (fun _ hw x hx ↦ hw x (h hx))]
-    by_cases hu : trivialOn σ u.toAdd.val <;> by_cases hv : trivialOn σ v.toAdd.val <;>
-      simp [hu, hv]
-
-private def faceProjection (h : σ ≤ τ) : CoordinateRing ℂ τ →ₐ[ℂ] CoordinateRing ℂ τ :=
-  AddMonoidAlgebra.lift ℂ _ _ (faceCharacter h)
+private def perpMap (h : σ ≤ τ) : CoordinateRing ℂ τ →ₐ[ℂ] AddMonoidAlgebra ℂ (perpendicular σ) :=
+  AddMonoidAlgebra.lift ℂ _ _ (perpMonomial h)
 
 open Classical in
-private lemma coeff_projection (h : σ ≤ τ) (f : CoordinateRing ℂ τ) (u : dualSemigroup τ) :
-    (faceProjection h f).coeff u = (if trivialOn σ u.val then f.coeff u else 0) := by
+private lemma perpMap_single (h : σ ≤ τ) (u : dualSemigroup τ) (c : ℂ) :
+    perpMap h (AddMonoidAlgebra.single u c) =
+      if hz : u.val ∈ perpendicular σ then AddMonoidAlgebra.single ⟨u.val, hz⟩ c else 0 := by
+  by_cases hu : u.val ∈ perpendicular σ <;>
+    simp [perpMap, AddMonoidAlgebra.lift_single, perpMonomial, hu]
+
+/-- For `σ ≤ τ`, `perpMap h` keeps the coefficient of every character `u` nonnegative on `τ` that
+vanishes on `σ`. -/
+private lemma coeff_perpMap (h : σ ≤ τ) (f : CoordinateRing ℂ τ) (u : dualSemigroup τ)
+    (hu : u.val ∈ perpendicular σ) : (perpMap h f).coeff ⟨u.val, hu⟩ = f.coeff u := by
   classical
   induction f using AddMonoidAlgebra.induction_linear with
   | zero => simp
-  | add a b ha hb => by_cases hu : trivialOn σ u.val <;> simp [ha, hb, hu]
+  | add a b ha hb => simp [ha, hb]
   | single v c =>
-    by_cases e : v = u
-    · subst v
-      by_cases hu : trivialOn σ u.val <;>
-        simp [faceProjection, AddMonoidAlgebra.lift_single, faceCharacter, hu]
-    · by_cases hu : trivialOn σ u.val <;> by_cases hv : trivialOn σ v.val <;>
-        simp [faceProjection, AddMonoidAlgebra.lift_single, faceCharacter, hu, hv, e]
+    rw [perpMap_single]
+    by_cases hv : v.val ∈ perpendicular σ
+    · simp [hv, Finsupp.single_apply]
+    · have : v ≠ u := fun e ↦ hv (e ▸ hu)
+      simp [hv, this]
 
+private lemma perpMap_surj (σ : Cone n) : Function.Surjective (perpMap (le_refl σ)) := by
+  intro a
+  induction a using AddMonoidAlgebra.induction_linear with
+  | zero => exact ⟨0, map_zero _⟩
+  | add x y hx hy => obtain ⟨f, rfl⟩ := hx; obtain ⟨g, rfl⟩ := hy; exact ⟨f + g, map_add _ _ _⟩
+  | single u c =>
+    let v : dualSemigroup σ := ⟨u.val, fun x hx ↦ (u.property x hx).symm.le⟩
+    exact ⟨AddMonoidAlgebra.single v c, (perpMap_single _ _ _).trans (dite_eq_left u.property)⟩
+
+/-- When `s` is a face of `t`, the orbit ideal of `s` on the chart of `t` is the kernel of the
+projection onto the group algebra of the characters vanishing on `s`. -/
 private lemma orbitIdeal_eq_ker {F : FiniteFan n} {s t : F.Face} (h : s.val.IsFaceOf t.val) :
-    orbitIdeal F s t = RingHom.ker (faceProjection h.le).toRingHom := by
+    orbitIdeal F s t = RingHom.ker (perpMap h.le).toRingHom := by
   classical
-  let bad : Set (dualSemigroup t.val) := {u | ¬trivialOn s.val u.val}
-  have e : orbitIdeal F s t = Ideal.span (AddMonoidAlgebra.of' ℂ _ '' bad) := by
-    rw [orbitIdeal, ite_eq_left h]
-    congr 1
-    ext x
-    simp [bad, trivialOn, eq_comm, AddMonoidAlgebra.of']
-  ext f
-  rw [e, AddMonoidAlgebra.mem_ideal_span_of'_image, RingHom.mem_ker]
-  change _ ↔ faceProjection h.le f = 0
-  constructor
-  · intro hf
-    ext u
-    rw [coeff_projection]
-    by_cases hu : trivialOn s.val u.val
-    · rw [ite_eq_left hu]
-      by_contra hn
-      obtain ⟨v, hv, d, rfl⟩ := hf u (Finsupp.mem_support_iff.mpr hn)
-      exact hv ((trivialOn_add (u := d) (v := v) (fun _ hw x hx ↦ hw x (h.le hx))).mp hu).2
-    · simp [hu]
-  · intro hf u hu
-    refine ⟨u, ?_, 0, (zero_add _).symm⟩
-    intro hz
-    have eqc := congrArg (fun g : CoordinateRing ℂ t.val ↦ g.coeff u) hf
-    rw [coeff_projection, ite_eq_left hz] at eqc
-    exact (Finsupp.mem_support_iff.mp hu) eqc
+  rw [orbitIdeal, ite_eq_left h]
+  apply le_antisymm
+  · rw [Ideal.span_le]
+    rintro _ ⟨u, hu, rfl⟩
+    exact (perpMap_single _ _ _).trans (dite_eq_right hu)
+  · intro f hf
+    rw [← f.sum_coeff_single]
+    refine Ideal.sum_mem _ fun u hu ↦ ?_
+    have hz : u.val ∉ perpendicular s.val := fun hz ↦ Finsupp.mem_support_iff.mp hu <| by
+      rw [← coeff_perpMap h.le f u hz, show perpMap h.le f = 0 from hf]; rfl
+    rw [← zero_add u, ← mul_one (f.coeff _), ← AddMonoidAlgebra.single_mul_single]
+    exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨u, hz, rfl⟩)
 
 private lemma orbitIdeal_prime {F : FiniteFan n} {s t : F.Face} (h : s.val.IsFaceOf t.val) :
     (orbitIdeal F s t).IsPrime := by
-  let : UniqueSums (dualSemigroup t.val) := UniqueSums.of_injective_addHom
-    (dualSemigroup t.val).subtype.toAddHom Subtype.val_injective inferInstance
+  have := perp_domain s.val
   rw [orbitIdeal_eq_ker h]
   exact RingHom.ker_isPrime _
 
@@ -389,26 +372,20 @@ private lemma ker_chart {F : FiniteFan n} (M : Model F) (s t : F.Face) :
 
 /-! ## Which affine charts meet the orbit closure -/
 
-private lemma faceRingMap_inj (h : σ.IsFaceOf τ) : Function.Injective (faceRingMap ℂ h) :=
-  AddMonoidAlgebra.mapDomain_injective (f := dualInclusion h)
-    (fun _ _ e ↦ Subtype.ext (congrArg (fun x : dualSemigroup σ ↦ x.val) e))
-
-private lemma faceProjection_map (h : σ.IsFaceOf τ) (f : CoordinateRing ℂ τ) :
-    faceProjection (le_refl σ) (faceRingMap ℂ h f) = faceRingMap ℂ h (faceProjection h.le f) := by
+/-- For a face `σ` of `τ`, the projection from the chart ring of `τ` onto the group algebra of the
+characters vanishing on `σ` factors through the restriction to the chart ring of `σ`. -/
+private lemma perpMap_faceRingMap (h : σ.IsFaceOf τ) (f : CoordinateRing ℂ τ) :
+    perpMap (le_refl σ) (faceRingMap ℂ h f) = perpMap h.le f := by
   induction f using AddMonoidAlgebra.induction_linear with
   | zero => simp
   | add f g hf hg => simp [hf, hg]
-  | single v c =>
-    have cv : (dualInclusion h v).val = v.val := rfl
-    by_cases hv : trivialOn σ v.val <;>
-      simp [faceProjection, AddMonoidAlgebra.lift_single, faceCharacter, cv, hv]
+  | single v c => rw [faceRingMap_monomial, perpMap_single, perpMap_single]; rfl
 
 private lemma face_prime_comap {F : FiniteFan n} {s t : F.Face} (h : s.val.IsFaceOf t.val) :
     (orbitIdeal F s s).comap (faceRingMap ℂ h).toRingHom = orbitIdeal F s t := by
   rw [orbitIdeal_eq_ker (PointedCone.IsFaceOf.refl s.val), orbitIdeal_eq_ker h]
   ext f
-  change faceProjection (le_refl s.val) (faceRingMap ℂ h f) = 0 ↔ faceProjection h.le f = 0
-  rw [faceProjection_map, map_eq_zero_iff _ (faceRingMap_inj h)]
+  exact Eq.congr_left (perpMap_faceRingMap h f)
 
 private lemma faceChartIdeal {F : FiniteFan n} (M : Model F) {s t : F.Face}
     (h : s.val.IsFaceOf t.val) :
@@ -476,12 +453,11 @@ private lemma dual_le_if_point_lifts {F : FiniteFan n} {s d : F.Face} (h : d.val
   change AddMonoidAlgebra.single w 1 * f b = f a at hab
   have hb' : b ∉ orbitIdeal F s s := by rw [← hcomp]; exact hb
   rw [orbitIdeal_eq_ker (PointedCone.IsFaceOf.refl s.val)] at hb'
-  change faceProjection (le_refl s.val) b ≠ 0 at hb'
-  obtain ⟨v, hv, hvb⟩ : ∃ v : dualSemigroup s.val, trivialOn s.val v.val ∧ b.coeff v ≠ 0 := by
+  obtain ⟨v, hv, hvb⟩ : ∃ v : dualSemigroup s.val, v.val ∈ perpendicular s.val ∧ b.coeff v ≠ 0 := by
     by_contra! he
-    apply hb'
-    ext v
-    by_cases hz : trivialOn s.val v.val <;> simp [coeff_projection, hz, he]
+    refine hb' (AddMonoidAlgebra.ext (Finsupp.ext fun v ↦ ?_))
+    let w : dualSemigroup s.val := ⟨v.val, fun x hx ↦ (v.property x hx).ge⟩
+    exact (coeff_perpMap _ b w v.property).trans (he w v.property)
   have inj : Function.Injective (dualInclusion h) :=
     fun _ _ e ↦ Subtype.ext (congrArg (fun x : dualSemigroup d.val ↦ x.val) e)
   have c : (f a).coeff (w + dualInclusion h v) ≠ 0 := by
@@ -491,11 +467,7 @@ private lemma dual_le_if_point_lifts {F : FiniteFan n} {s d : F.Face} (h : d.val
   obtain ⟨l, hl⟩ := Finsupp.mem_range_of_mapDomain_ne_zero (f := dualInclusion h) (x := a.coeff) c
   have he : l.val = w.val + v.val := congrArg (fun x : dualSemigroup d.val ↦ x.val) hl
   intro x hx
-  have pos := l.property x hx
-  rw [he] at pos
-  have eqc : character n (w.val + v.val) x = character n w.val x + character n v.val x := by
-    simp [character, add_mul, Finset.sum_add_distrib]
-  simpa only [eqc, hv x hx, add_zero] using pos
+  simpa only [he, character_add, hv x hx, add_zero] using l.property x hx
 
 -- In a chart not containing the face, the point cannot lift to the overlap chart.
 private lemma not_in_chart {F : FiniteFan n} (M : Model F) {s t : F.Face}
@@ -534,58 +506,6 @@ private lemma allChartIdeals {F : FiniteFan n} (M : Model F) (s t : F.Face) :
       (PrimeSpectrum.vanishingIdeal_empty.trans (by simp [orbitIdeal, h]))
 
 /-! ## Dimension on the affine charts -/
-
--- Embed the face quotient in the group algebra of characters perpendicular to the orbit cone.
-open Classical in
-private def perpMonomial (h : σ ≤ τ) : Multiplicative (dualSemigroup τ) →*
-    AddMonoidAlgebra ℂ (perpendicular σ) where
-  toFun u := if hz : trivialOn σ u.toAdd.val then
-    AddMonoidAlgebra.single ⟨u.toAdd.val, hz⟩ 1 else 0
-  map_one' := by dsimp; simp only [dite_eq_left trivialOn_zero]; rfl
-  map_mul' u v := by
-    have iff := trivialOn_add (u := u.toAdd) (v := v.toAdd) (fun _ hw x hx ↦ hw x (h hx))
-    change (if hz : trivialOn σ (u.toAdd.val + v.toAdd.val) then
-      AddMonoidAlgebra.single (⟨u.toAdd.val + v.toAdd.val, hz⟩ : perpendicular σ) (1 : ℂ)
-      else 0) = _
-    by_cases hu : trivialOn σ u.toAdd.val <;> by_cases hv : trivialOn σ v.toAdd.val <;>
-      simp [iff, hu, hv]
-    rfl
-
-private def perpMap (h : σ ≤ τ) : CoordinateRing ℂ τ →ₐ[ℂ] AddMonoidAlgebra ℂ (perpendicular σ) :=
-  AddMonoidAlgebra.lift ℂ _ _ (perpMonomial h)
-
-open Classical in
-private lemma perpMap_single (h : σ ≤ τ) (u : dualSemigroup τ) (c : ℂ) :
-    perpMap h (AddMonoidAlgebra.single u c) =
-      if hz : trivialOn σ u.val then AddMonoidAlgebra.single ⟨u.val, hz⟩ c else 0 := by
-  by_cases hu : trivialOn σ u.val <;> simp [perpMap, AddMonoidAlgebra.lift_single, perpMonomial, hu]
-
-private lemma perpMap_ker {F : FiniteFan n} {s t : F.Face} (h : s.val.IsFaceOf t.val) :
-    orbitIdeal F s t = RingHom.ker (perpMap h.le).toRingHom := by
-  rw [orbitIdeal_eq_ker h]
-  let a := AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ (dualSemigroup t.val).subtype
-  let b := AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ (perpendicular s.val).subtype.toAddMonoidHom
-  have ha : Function.Injective a := AddMonoidAlgebra.mapDomain_injective Subtype.val_injective
-  have hb : Function.Injective b := AddMonoidAlgebra.mapDomain_injective Subtype.val_injective
-  have e (f : CoordinateRing ℂ t.val) : a (faceProjection h.le f) = b (perpMap h.le f) := by
-    induction f using AddMonoidAlgebra.induction_linear with
-    | zero => simp
-    | add f g hf hg => simp [hf, hg]
-    | single u c =>
-      by_cases hu : trivialOn s.val u.val <;>
-        simp [perpMap_single, a, b, faceProjection, faceCharacter, AddMonoidAlgebra.lift_single, hu]
-  ext f
-  change faceProjection h.le f = 0 ↔ perpMap h.le f = 0
-  rw [← map_eq_zero_iff a ha, e, map_eq_zero_iff b hb]
-
-private lemma perpMap_surj (σ : Cone n) : Function.Surjective (perpMap (le_refl σ)) := by
-  intro a
-  induction a using AddMonoidAlgebra.induction_linear with
-  | zero => exact ⟨0, map_zero _⟩
-  | add x y hx hy => obtain ⟨f, rfl⟩ := hx; obtain ⟨g, rfl⟩ := hy; exact ⟨f + g, map_add _ _ _⟩
-  | single u c =>
-    let v : dualSemigroup σ := ⟨u.val, fun x hx ↦ (u.property x hx).symm.le⟩
-    exact ⟨AddMonoidAlgebra.single v c, (perpMap_single _ _ _).trans (dite_eq_left u.property)⟩
 
 private lemma coordinate_finite {F : FiniteFan n} (M : Model F) (t : F.Face) :
     Algebra.FiniteType ℂ (CoordinateRing ℂ t.val) := by
@@ -631,37 +551,27 @@ private lemma dim_piece_le {F : FiniteFan n} (M : Model F) (s t : F.Face) :
   rw [dim_piece]
   by_cases h : s.val.IsFaceOf t.val
   · have := coordinate_finite M t
-    let J := orbitIdeal F s t
-    have : J.IsPrime := orbitIdeal_prime h
-    let A := CoordinateRing ℂ t.val ⧸ J
-    have hx : Algebra.trdeg ℂ A ≤ Algebra.trdeg ℂ (AddMonoidAlgebra ℂ (perpendicular s.val)) := by
-      change Algebra.trdeg ℂ (CoordinateRing ℂ t.val ⧸ orbitIdeal F s t) ≤ _
-      rw [perpMap_ker h]
-      exact trdeg_le_of_injective (Ideal.kerLiftAlg _) (Ideal.kerLiftAlg_injective _)
-    rw [lattice_algebra_trdeg] at hx
-    have e := perp_rank s.val (F.rational _ s.property)
-    have he : Module.finrank ℤ (perpendicular s.val) = n - coneDimension s.val := by omega
-    rw [he] at hx
-    change ringKrullDim A ≤ _
-    rw [Algebra.ringKrullDim_eq_toENat_trdeg_of_finiteType ℂ A]
-    exact WithBot.coe_le_coe.mpr (Cardinal.toENat_le_natCast.mpr hx)
+    have := orbitIdeal_prime h
+    rw [orbitIdeal_eq_ker h] at this ⊢
+    rw [Algebra.ringKrullDim_eq_toENat_trdeg_of_finiteType ℂ _]
+    have hx := trdeg_le_of_injective _ (Ideal.kerLiftAlg_injective (perpMap h.le))
+    exact WithBot.coe_le_coe.mpr (Cardinal.toENat_le_natCast.mpr
+      (hx.trans_eq (perp_trdeg _ (F.rational _ s.property))))
   · rw [orbitIdeal, ite_eq_right h]
     exact ringKrullDim_eq_bot_of_subsingleton.trans_le bot_le
 
 private lemma dim_piece_self {F : FiniteFan n} (M : Model F) (s : F.Face) :
     topologicalKrullDim (piece M s s) = ((n - coneDimension s.val : ℕ) : WithBot ℕ∞) := by
-  rw [dim_piece, perpMap_ker (PointedCone.IsFaceOf.refl s.val)]
+  rw [dim_piece, orbitIdeal_eq_ker (PointedCone.IsFaceOf.refl s.val)]
   let e := Ideal.quotientKerAlgEquivOfSurjective (perpMap_surj s.val)
   refine (ringKrullDim_eq_of_ringEquiv e.toRingEquiv).trans ?_
   have := coordinate_finite M s
   have : Algebra.FiniteType ℂ (AddMonoidAlgebra ℂ (perpendicular s.val)) :=
     Algebra.FiniteType.of_surjective _ (perpMap_surj s.val)
-  have : UniqueSums (perpendicular s.val) := UniqueSums.of_injective_addHom
-    (perpendicular s.val).subtype.toAddMonoidHom.toAddHom Subtype.val_injective inferInstance
-  rw [Algebra.ringKrullDim_eq_toENat_trdeg_of_finiteType ℂ _, lattice_algebra_trdeg]
-  have e' := perp_rank s.val (F.rational _ s.property)
-  have he : Module.finrank ℤ (perpendicular s.val) = n - coneDimension s.val := by omega
-  rw [he, Cardinal.toENat_nat, WithBot.coe_natCast]
+  have := perp_domain s.val
+  rw [Algebra.ringKrullDim_eq_toENat_trdeg_of_finiteType ℂ _,
+    perp_trdeg _ (F.rational _ s.property), Cardinal.toENat_nat, WithBot.coe_natCast]
+
 /-! ## Global dimension and the orbit closures -/
 
 private lemma charts_cover {F : FiniteFan n} (M : Model F) (x : M.source.scheme.left) :
