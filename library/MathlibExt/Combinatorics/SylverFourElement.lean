@@ -150,68 +150,36 @@ private def reply (a b c : ℕ) : Prop :=
   (∃ u, 7 ≤ u ∧ u % 4 = 3 ∧ u < c ∧ pattern a b u) ∨
   (5 < a ∧ b = 14 ∧ c = 11)
 
-set_option maxHeartbeats 800000 in
--- The residue split checks both candidate replies for all three even layers.
 private theorem has_reply {a b c : ℕ} (v : Valid a b c) (ha : 5 ≤ a) (hb : 6 ≤ b)
     (hc : 7 ≤ c) (small : b ≤ 14) (np : ¬ pattern a b c) : reply a b c := by
   rcases v with ⟨ra, rb, rc, aa, ab, bc, cc⟩
+  have bs : b = 6 ∨ b = 10 ∨ b = 14 := by omega
+  by_cases exc : b = 14 ∧ c = 11
+  · exact .inr (.inr (.inr ⟨by omega, exc⟩))
   -- Look up the partner in each direction. If neither odd threshold can be
   -- shortened to its partner, an earlier even layer supplies the reply.
-  have finish (A C : ℕ) (hA : 5 ≤ A ∧ A % 4 = 1 ∧ pattern A b c)
-      (hC : 7 ≤ C ∧ C % 4 = 3 ∧ pattern a b C)
-      (covered : a ≤ A → c ≤ C → (6 < b ∧ pattern a 6 c) ∨ (10 < b ∧ pattern a 10 c)) :
-      reply a b c := by
-    by_cases lt : A < a
-    · exact .inl ⟨A, hA.1, hA.2.1, lt, hA.2.2⟩
-    by_cases lt' : C < c
-    · exact .inr (.inr (.inl ⟨C, hC.1, hC.2.1, lt', hC.2.2⟩))
-    rcases covered (by omega) (by omega) with k | k
-    · exact .inr (.inl ⟨6, by decide, by decide, k.1, k.2⟩)
-    · exact .inr (.inl ⟨10, by decide, by decide, k.1, k.2⟩)
-  have bs : b = 6 ∨ b = 10 ∨ b = 14 := by omega
-  have ar : a % 8 = 1 ∨ a % 8 = 5 := by omega
-  have cr : c % 8 = 3 ∨ c % 8 = 7 := by omega
-  rcases bs with rfl | rfl | rfl
-  · apply finish (c - 2) (a + 2)
-    · exact ⟨by omega, by omega, .inl ⟨rfl, by omega⟩⟩
-    · exact ⟨by omega, by omega, .inl ⟨rfl, rfl⟩⟩
-    · intro le1 le2
-      exact (np (.inl ⟨rfl, by omega⟩)).elim
-  · rcases ar with ar | ar <;> rcases cr with cr | cr
-    · apply finish (c - 6) (a - 2) <;> clear finish
-      all_goals simp +decide [pattern] at np ⊢; omega
-    · apply finish (c + 2) (a - 2) <;> clear finish
-      all_goals simp +decide [pattern] at np ⊢; omega
-    · apply finish (c - 6) (a + 6) <;> clear finish
-      all_goals simp +decide [pattern] at np ⊢; omega
-    · apply finish (c + 2) (a + 6) <;> clear finish
-      all_goals simp +decide [pattern] at np ⊢; omega
-  · by_cases exc : c = 11
-    · exact .inr (.inr (.inr ⟨by omega, rfl, exc⟩))
-    rcases ar with ar | ar <;> rcases cr with cr | cr
-    · apply finish (c + 2) (a + 6) <;> clear finish
-      all_goals simp +decide [pattern] at np ⊢; omega
-    · by_cases ce : c = 7
-      · apply finish (13) (a + 6) <;> clear finish
-        all_goals simp +decide [pattern] at np ⊢; omega
-      · apply finish (c - 6) (a + 6) <;> clear finish
-        all_goals simp +decide [pattern] at np ⊢; omega
-    · by_cases ae : a = 13
-      · apply finish (c + 2) (7) <;> clear finish
-        all_goals simp +decide [pattern] at np ⊢; omega
-      · apply finish (c + 2) (a - 2) <;> clear finish
-        all_goals simp +decide [pattern] at np ⊢; omega
-    · by_cases ce : c = 7
-      · by_cases ae : a = 13
-        · apply finish (13) (7) <;> clear finish
-          all_goals simp +decide [pattern] at np ⊢; omega
-        · apply finish (13) (a - 2) <;> clear finish
-          all_goals simp +decide [pattern] at np ⊢; omega
-      · by_cases ae : a = 13
-        · apply finish (c - 6) (7) <;> clear finish
-          all_goals simp +decide [pattern] at np ⊢; omega
-        · apply finish (c - 6) (a - 2) <;> clear finish
-          all_goals simp +decide [pattern] at np ⊢; omega
+  obtain ⟨A, hA, rA, pA⟩ : ∃ A, 5 ≤ A ∧ A % 4 = 1 ∧ pattern A b c := by
+    rcases bs with rfl | rfl | rfl <;>
+      simp +decide only [pattern, true_and, false_and, and_false, false_or, or_false]
+    · exact ⟨c - 2, by omega⟩
+    · exact if h : c % 8 = 3 then ⟨c - 6, by omega⟩ else ⟨c + 2, by omega⟩
+    · exact if h : c = 7 then ⟨13, by omega⟩ else
+        if h' : c % 8 = 3 then ⟨c + 2, by omega⟩ else ⟨c - 6, by omega⟩
+  obtain ⟨C, hC, rC, pC⟩ : ∃ C, 7 ≤ C ∧ C % 4 = 3 ∧ pattern a b C := by
+    rcases bs with rfl | rfl | rfl <;>
+      simp +decide only [pattern, true_and, false_and, and_false, false_or, or_false]
+    · exact ⟨a + 2, by omega⟩
+    · exact if h : a % 8 = 1 then ⟨a - 2, by omega⟩ else ⟨a + 6, by omega⟩
+    · exact if h : a = 13 then ⟨7, by omega⟩ else
+        if h' : a % 8 = 1 then ⟨a + 6, by omega⟩ else ⟨a - 2, by omega⟩
+  by_cases lt : A < a
+  · exact .inl ⟨A, hA, rA, lt, pA⟩
+  by_cases lt' : C < c
+  · exact .inr (.inr (.inl ⟨C, hC, rC, lt', pC⟩))
+  obtain k | k : (6 < b ∧ pattern a 6 c) ∨ (10 < b ∧ pattern a 10 c) := by
+    rcases bs with rfl | rfl | rfl <;> simp +decide [pattern] at np pA pC ⊢ <;> omega
+  · exact .inr (.inl ⟨6, by decide, by decide, k⟩)
+  · exact .inr (.inl ⟨10, by decide, by decide, k⟩)
 
 private theorem board_response {M : Set ℕ} {a b c : ℕ} (v : Valid a b c) (h : Board M a b c)
     (ha : 5 ≤ a) (hb : 6 ≤ b) (hc : 7 ≤ c) (small : b ≤ 14) (np : ¬ pattern a b c) :
