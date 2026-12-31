@@ -60,14 +60,16 @@ private noncomputable abbrev C (x : ℝ) : ℕ := ((Icc 1 ⌊x⌋₊).filter IsC
 private noncomputable abbrev c (n : ℕ) : ℝ := Nat.nth IsCyclicNumber (n - 1)
 
 open Classical in
+private lemma cyclic_filter_eq (n : ℕ) :
+    (Icc 0 n).filter IsCyclicNumber = (Icc 1 n).filter IsCyclicNumber := by
+  ext m
+  simp only [mem_filter, mem_Icc, zero_le, true_and]
+  exact and_congr_left fun hc ↦ (and_iff_right hc.1).symm
+
+open Classical in
 /-- The inclusive cutoff corresponds to the strict count one step later. -/
 private theorem count_eq (x : ℝ) : C x = Nat.count IsCyclicNumber (⌊x⌋₊ + 1) := by
-  classical
-  rw [Nat.count_eq_card_filter_range]
-  apply congrArg Finset.card
-  ext m
-  simp only [mem_filter, mem_Icc, mem_range]
-  exact ⟨fun ⟨⟨_, hm⟩, hc⟩ ↦ ⟨by omega, hc⟩, fun ⟨hm, hc⟩ ↦ ⟨⟨hc.1, by omega⟩, hc⟩⟩
+  rw [Nat.count_eq_card_filter_range, Nat.range_succ_eq_Icc_zero, cyclic_filter_eq]
 
 private theorem count_bounds {p : ℕ} (hp : IsCyclicNumber p) {x : ℝ} (hpx : (p : ℝ) ≤ x) :
     p ≤ c (C x) ∧ c (C x) ≤ x := by
@@ -107,11 +109,12 @@ private theorem fourth (k : ℕ) :
 
 private noncomputable abbrev L (x : ℝ) := Real.log (Real.log (Real.log x))
 
+private theorem Ltop : Tendsto L atTop atTop :=
+  Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop)
+
 private theorem corr (γ : ℝ) : (fun x : ℝ ↦ 1 - γ / L x) ~[atTop] (fun _ ↦ (1 : ℝ)) := by
   apply (isEquivalent_const_iff_tendsto one_ne_zero).mpr
-  have hL : Tendsto L atTop atTop := Real.tendsto_log_atTop.comp
-    (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop)
-  simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_const_nhds.div_atTop hL :
+  simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_const_nhds.div_atTop Ltop :
     Tendsto (fun x ↦ γ / L x) atTop (𝓝 0))
 
 private theorem fifth_iff_count (C : ℝ → ℕ) (γ : ℝ) (k : ℕ) :
@@ -148,9 +151,6 @@ open Classical in
 private noncomputable abbrev S (k : ℕ) (x : ℝ) :=
   ∑ m ∈ (Icc 1 ⌊x⌋₊).filter IsCyclicNumber, (m : ℝ) ^ k
 
-private theorem Ltop : Tendsto L atTop atTop :=
-  Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop)
-
 private theorem logScale {u : ℝ} (hu : 0 < u) :
     (fun x : ℝ ↦ L (u * x)) ~[atTop] L := by
   have h : (fun x : ℝ ↦ Real.log (u * x)) ~[atTop] Real.log := by
@@ -160,9 +160,15 @@ private theorem logScale {u : ℝ} (hu : 0 < u) :
     exact (Real.log_mul hu.ne' hx.ne').symm
   exact (h.log Real.tendsto_log_atTop).log (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop)
 
+private theorem apos {x : ℝ} (hx : 1 ≤ x) : 0 < A x := by
+  classical
+  apply Nat.cast_pos.mpr
+  apply card_pos.mpr
+  exact ⟨1, mem_filter.mpr ⟨mem_Icc.mpr ⟨le_rfl, Nat.le_floor (by simpa using hx)⟩,
+    by simp [IsCyclicNumber]⟩⟩
+
 private theorem scaled_count {a : ℝ} (h : A ~[atTop] mainCount a)
     {u : ℝ} (hu : 0 < u) : Tendsto (fun x : ℝ ↦ A (u * x) / A x) atTop (𝓝 u) := by
-  classical
   have hc := h.comp_tendsto (tendsto_id.const_mul_atTop hu)
   have hl := logScale hu
   have hform : (fun x ↦ mainCount a (u * x)) ~[atTop] (fun x ↦ u * mainCount a x) := by
@@ -171,14 +177,8 @@ private theorem scaled_count {a : ℝ} (h : A ~[atTop] mainCount a)
     exact hs.congr_right (Eventually.of_forall fun x ↦ by dsimp [mainCount]; ring)
   have hf : (fun x ↦ A (u * x)) ~[atTop] (fun x ↦ u * A x) :=
     hc.trans (hform.trans ((IsEquivalent.refl (u := fun _ : ℝ ↦ u)).mul h.symm))
-  have he : ∀ᶠ x in atTop, A x ≠ 0 := by
-    filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
-    have hC := Nat.count_strict_mono (prime_cyclic Nat.prime_two) (n := ⌊x⌋₊ + 1)
-      (Nat.lt_succ_of_le (Nat.le_floor (by simpa using hx)))
-    rw [← count_eq] at hC
-    exact_mod_cast (Nat.zero_lt_of_lt hC).ne'
   apply ((hf.div (IsEquivalent.refl (u := A))).congr_right (v := (fun x ↦ u * A x) / A)
-    (he.mono fun x hx ↦ mul_div_cancel_right₀ u hx)).tendsto_const
+    ((eventually_ge_atTop 1).mono fun x hx ↦ mul_div_cancel_right₀ u (apos hx).ne')).tendsto_const
 
 open MeasureTheory
 
@@ -187,13 +187,6 @@ private theorem amono : Monotone A := by
   intro x y hxy
   apply Nat.cast_le.mpr
   exact card_le_card (filter_subset_filter _ (Icc_subset_Icc le_rfl (Nat.floor_mono hxy)))
-
-private theorem apos {x : ℝ} (hx : 1 ≤ x) : 0 < A x := by
-  classical
-  apply Nat.cast_pos.mpr
-  apply card_pos.mpr
-  exact ⟨1, mem_filter.mpr ⟨mem_Icc.mpr ⟨le_rfl, Nat.le_floor (by simpa using hx)⟩,
-    by simp [IsCyclicNumber]⟩⟩
 
 /-- After scaling to the unit interval, monotonicity bounds the normalized counts by one. -/
 private theorem normalized_integral {a : ℝ} (h : A ~[atTop] mainCount a) (j : ℕ) :
@@ -229,15 +222,10 @@ private theorem abel_identity (j : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     S (j + 1) x = x ^ (j + 1) * A x - ((j : ℝ) + 1) * ∫ t in (0 : ℝ)..x, t ^ j * A t := by
   classical
   let w (n : ℕ) : ℝ := if IsCyclicNumber n then 1 else 0
-  have hset (t : ℝ) : ((Icc 0 ⌊t⌋₊).filter IsCyclicNumber) =
-      (Icc 1 ⌊t⌋₊).filter IsCyclicNumber := by
-    ext m
-    simp only [mem_filter, mem_Icc, zero_le, true_and]
-    exact ⟨fun ⟨hm, hc⟩ ↦ ⟨⟨hc.1, hm⟩, hc⟩, fun ⟨hm, hc⟩ ↦ ⟨hm.2, hc⟩⟩
   have hsum (t : ℝ) : (∑ n ∈ Icc 0 ⌊t⌋₊, w n) = A t := by
-    simp only [w, sum_boole, hset, A, C]
+    simp only [w, sum_boole, cyclic_filter_eq, A, C]
   have hw : (∑ n ∈ Icc 0 ⌊x⌋₊, (n : ℝ) ^ (j + 1) * w n) = S (j + 1) x := by
-    simp only [w, mul_ite, mul_one, mul_zero, ← sum_filter, hset, S]
+    simp only [w, mul_ite, mul_one, mul_zero, ← sum_filter, cyclic_filter_eq, S]
   have hd : deriv (fun t : ℝ ↦ t ^ (j + 1)) = fun t ↦ ((j : ℝ) + 1) * t ^ j := by
     ext t; simp
   have id := sum_mul_eq_sub_integral_mul (f := fun t : ℝ ↦ t ^ (j + 1)) w hx
@@ -369,12 +357,10 @@ private theorem rough_sandwich {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) {x :
     exact h
   have he : R s x = (((Ioc 0 ⌊x⌋₊).filter P.Coprime).card : ℝ) := by
     apply congrArg (fun t : Finset ℕ ↦ (t.card : ℝ))
-    ext n; simp only [mem_filter, mem_Icc, mem_Ioc, P, mprod, Nat.coprime_prod_left_iff]
-    constructor
-    · rintro ⟨⟨h₁, h₂⟩, h₃⟩
-      exact ⟨⟨h₁, by omega⟩, fun p hp ↦ (hs p hp).coprime_iff_not_dvd.mpr (h₃ p hp)⟩
-    · rintro ⟨⟨h₁, h₂⟩, h₃⟩
-      exact ⟨⟨h₁, by omega⟩, fun p hp ↦ (hs p hp).coprime_iff_not_dvd.mp (h₃ p hp)⟩
+    rw [← Icc_succ_left_eq_Ioc]
+    refine filter_congr fun n _ ↦ ?_
+    simp only [P, mprod, Nat.coprime_prod_left_iff]
+    exact forall_congr' fun p ↦ forall_congr' fun hp ↦ (hs p hp).coprime_iff_not_dvd.symm
   rw [he]
   let b := ⌊x / P⌋₊
   have hb : (b : ℝ) * P ≤ x := (le_div_iff₀ hPR).mp (Nat.floor_le (div_nonneg hx hPR.le))
@@ -635,22 +621,19 @@ private lemma one_of_two_conductors {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h
   have ht : 0 < t := by dsimp [t]; positivity
   have ht1 : t ≤ 1 :=
       pow_le_one₀ (inv_nonneg.mpr (zero_le_one.trans ha.le)) (inv_le_one_of_one_le₀ ha.le)
-  by_cases hf₂ : f ^ 2 = 1
-  case neg =>
-    left
-    exact (pow_le_pow_left₀ (by positivity) (inv_anti₀ (by positivity : (0 : ℝ) < 16 * p)
-        (by linarith)) 8).trans
-      (norm_even_series_lower f hf hf₂ hs)
-  by_cases hg₂ : g ^ 2 = 1
-  case neg =>
-    right
-    exact (pow_le_pow_left₀ (by positivity) (inv_anti₀ (by positivity : (0 : ℝ) < 16 * q)
-        (by linarith)) 8).trans
-      (norm_even_series_lower g hg hg₂ hs)
   by_contra! H
-  have hquad := MulChar.isQuadratic_iff_sq_eq_one.mpr hg₂
+  have quadratic_of_small {r : ℕ} [nr : NeZero r] [fr : Fact (1 < r)]
+      (χ : DirichletCharacter ℂ r) (hχ : χ ≠ 1) (hr : (r : ℝ) ≤ W) (h : V χ s < t) :
+      χ.IsQuadratic := by
+    apply MulChar.isQuadratic_iff_sq_eq_one.mpr
+    by_contra h₂
+    refine h.not_ge (le_trans ?_ (norm_even_series_lower χ hχ h₂ hs))
+    have hr0 : 0 < (r : ℝ) := Nat.cast_pos.mpr r.pos_of_neZero
+    dsimp [t, a]
+    gcongr
+  have hquad := quadratic_of_small g hg hqW H.2
   have hu : 1 < s + t := by linarith
-  have hprod := pair_prod f g (MulChar.isQuadratic_iff_sq_eq_one.mpr hf₂) hquad hu
+  have hprod := pair_prod f g (quadratic_of_small f hf hpW H.1) hquad hu
   have hc := norm_char_series_le _ (prodChar_ne
       ((Nat.coprime_primes hp hq).mpr hpq) f g hf hquad) hu
   have hz : ‖riemannZeta ((s + t : ℝ) : ℂ)‖ ≤ 2 / t := by
@@ -756,57 +739,37 @@ private theorem reciprocal_sum_lower {p : ℕ} (hp : p.Prime) {W z : ℝ} (hW : 
   have hs : 1 < s := lt_add_of_pos_right 1 (inv_pos.mpr hl)
   let S := (⌊z⌋₊.primesLE).filter (fun r : ℕ ↦ (r : ZMod p) = 1)
   let w (r : ℕ) := (r : ℝ) ^ (-s)
-  let F := {r : ℕ | r.Prime}.indicator (fun r ↦ if (r : ZMod p) = 1 then w r else 0)
+  let F := {r : ℕ | r.Prime ∧ (r : ZMod p) = 1}.indicator w
   let G := (S : Set ℕ).indicator (fun r ↦ (r : ℝ)⁻¹)
   let H := {r : ℕ | r.Prime ∧ z < r}.indicator w
   have htail := tsum_rpow_neg_primes_gt_exp_inv_le (inv_pos.mpr hl) (inv_le_one_of_one_le₀ hz)
   rw [one_div, inv_inv, Real.exp_log hz0] at htail
-  have ht : ∑' r, H r ≤ 1 := by
-    change (∑' r : ℕ, {r : ℕ | r.Prime ∧ z < r}.indicator w r) ≤ 1
-    rw [← _root_.tsum_subtype]
-    have hbar : (∑' r : {n : ℕ // n.Prime ∧ z < (n : ℝ)}, (r.val : ℝ) ^ (-s)) ≤ 1 :=
-      le_trans htail (by norm_num)
-    exact hbar
+  have ht : ∑' r, H r ≤ 1 := (_root_.tsum_subtype _ w).symm.le.trans (htail.trans (by norm_num))
+  have hmain := class_one_lower hp hW hs hg
+  have hh : (∑' r : Nat.Primes, if (r.val : ZMod p) = 1 then w r.val else 0) = ∑' r, F r := by
+    refine (_root_.tsum_subtype {r : ℕ | r.Prime}
+      (fun r ↦ if (r : ZMod p) = 1 then w r else 0)).trans ?_
+    exact tsum_congr fun r ↦ by by_cases hr : r.Prime <;> simp [F, Set.indicator, hr]
+  rw [hh, show -Real.log (s - 1) = Real.log (Real.log z) by simp [s]] at hmain
   have hws : Summable w := Real.summable_nat_rpow.mpr (by linarith)
   have hgs : Summable G :=
-      summable_of_hasFiniteSupport (S.finite_toSet.subset (Set.support_indicator_subset ..))
+    summable_of_hasFiniteSupport (S.finite_toSet.subset (Set.support_indicator_subset ..))
   have hhs : Summable H := hws.indicator _
-  have hfs : Summable F := hws.of_nonneg_of_le (fun n ↦ by
-    by_cases hp' : n.Prime <;> by_cases h1 : (n : ZMod p) = 1 <;>
-      simp [F, hp', h1, w, Real.rpow_nonneg]) (fun n ↦ by
-    by_cases hp' : n.Prime <;> by_cases h1 : (n : ZMod p) = 1 <;>
-      simp [F, hp', h1, w, Real.rpow_nonneg])
-  have hfg (r : ℕ) : F r ≤ G r + H r := by
-    have hn : 0 ≤ w r := Real.rpow_nonneg (Nat.cast_nonneg _) _
-    have hG : 0 ≤ G r := Set.indicator_nonneg (fun n _ ↦ inv_nonneg.mpr (Nat.cast_nonneg n)) r
-    have hH : 0 ≤ H r := Set.indicator_nonneg (fun n _ ↦ Real.rpow_nonneg (Nat.cast_nonneg n) _) r
-    by_cases hp' : r.Prime
-    · by_cases hr : (r : ZMod p) = 1
-      · have hf : F r = w r := by simp [F, hp', hr]
-        rw [hf]
-        by_cases hrz : (r : ℝ) ≤ z
-        · have hm : r ∈ S := mem_filter.mpr ⟨Nat.mem_primesLE.mpr ⟨Nat.le_floor hrz, hp'⟩, hr⟩
-          apply le_add_of_le_of_nonneg _ hH
-          simp only [G, Set.indicator_of_mem hm]
-          rw [← Real.rpow_neg_one]
-          exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hp'.one_le) (by linarith)
-        · have htailmem : r ∈ {n : ℕ | n.Prime ∧ z < (n : ℝ)} := ⟨hp', lt_of_not_ge hrz⟩
-          calc
-            w r ≤ G r + w r := by linarith only [hG]
-            _ = G r + H r := by simp only [H, Set.indicator_of_mem htailmem]
-      · have hf : F r = 0 := by simp [F, hp', hr]
-        rw [hf]; positivity
-    · simpa [F, hp'] using add_nonneg hG hH
-  have hu := hfs.tsum_le_tsum hfg (hgs.add hhs)
-  have hsumG : ∑' r, G r = ∑ r ∈ S, (r : ℝ)⁻¹ := (sum_eq_tsum_indicator ..).symm
-  rw [hgs.tsum_add hhs, hsumG] at hu
-  have hmain := class_one_lower hp hW hs hg
-  have hh : (∑' r, F r) = ∑' r : Nat.Primes, if (r.val : ZMod p) = 1 then w r.val else 0 :=
-    (_root_.tsum_subtype {r : ℕ | r.Prime} _).symm
-  change - Real.log (s - 1) / (p.totient : ℝ) - B W ≤ _ at hmain
-  have hv : -Real.log (s - 1) = Real.log (Real.log z) := by simp [s]
-  rw [hv, ← hh] at hmain
-  linarith only [hmain, hu, ht]
+  apply sub_le_iff_le_add.mpr
+  refine hmain.trans (le_trans ?_ (add_le_add (sum_eq_tsum_indicator _ S).symm.le ht))
+  rw [← hgs.tsum_add hhs]
+  refine (hws.indicator _).tsum_le_tsum ?_ (hgs.add hhs)
+  have hG : 0 ≤ G := Set.indicator_nonneg fun n _ ↦ by positivity
+  have hH : 0 ≤ H := Set.indicator_nonneg fun n _ ↦ Real.rpow_nonneg (Nat.cast_nonneg n) _
+  refine Set.indicator_le' ?_ (fun r _ ↦ add_nonneg (hG r) (hH r))
+  rintro r ⟨hr, hmod⟩
+  rcases le_or_gt (r : ℝ) z with hrz | hrz
+  · have hm : r ∈ S := mem_filter.mpr ⟨Nat.mem_primesLE.mpr ⟨Nat.le_floor hrz, hr⟩, hmod⟩
+    apply le_add_of_le_of_nonneg _ (hH r)
+    rw [show G r = (r : ℝ)⁻¹ from Set.indicator_of_mem hm _, ← Real.rpow_neg_one]
+    exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hr.one_le) (by linarith)
+  · apply le_add_of_nonneg_of_le (hG r)
+    exact (Set.indicator_of_mem (show r ∈ {n : ℕ | n.Prime ∧ z < n} from ⟨hr, hrz⟩) w).symm.le
 
 /-- Nonvanishing at one rules out each fixed level eventually. -/
 private theorem fixed_eventually_good {ι : Type*} {l : Filter ι} (p : ℕ) (hp : p.Prime)
@@ -838,6 +801,15 @@ private lemma mults_bound (N : ℕ) {x : ℝ} (hx : (N : ℝ) ≤ x) {d : ℕ} (
   rw [he, Nat.card_multiples']
   exact (le_div_iff₀ (Nat.cast_pos.mpr hd)).mpr ((by exact_mod_cast Nat.div_mul_le_self N d :
     ((N / d : ℕ) : ℝ) * d ≤ (N : ℝ)).trans hx)
+
+/-- If `a` is covered by `b` and the sets `t p` for `p ∈ s`, each of size at most `f p`,
+then the size of `a` is at most the size of `b` plus the sum of these bounds. -/
+private lemma card_le_add_sum_of_cover {a b s : Finset ℕ} {t : ℕ → Finset ℕ} {f : ℕ → ℝ}
+    (h : a ⊆ b ∪ s.biUnion t) (ht : ∀ p ∈ s, ((t p).card : ℝ) ≤ f p) :
+    (a.card : ℝ) ≤ b.card + ∑ p ∈ s, f p := by
+  refine le_trans ?_ (add_le_add_right (sum_le_sum ht) (b.card : ℝ))
+  exact_mod_cast (card_le_card h).trans ((card_union_le ..).trans
+    (Nat.add_le_add_left card_biUnion_le _))
 
 /-- A rough noncyclic number contains a prime square or a forbidden pair of prime factors. -/
 private theorem rough_minus_count {x J : ℝ} {y : ℕ} (hy : 0 < y) (hx : 0 ≤ x) (hJ : 0 ≤ J)
@@ -881,35 +853,23 @@ private theorem rough_minus_count {x J : ℝ} {y : ℕ} (hy : 0 < y) (hx : 0 ≤
     have hpr := Nat.prime_of_mem_primesLE (mem_filter.mp hp).1
     have hpR : 0 < (p : ℝ) := Nat.cast_pos.mpr hpr.pos
     have hsq := mults_bound N (Nat.floor_le hx) (d := p ^ 2) (pow_pos hpr.pos _)
-    have hpair : (((ap p N).biUnion (fun q ↦ mults N (p * q))).card : ℝ) ≤ x / p * recip
-        (ap p N) := by
-      rw [recip, mul_sum]
-      apply (Nat.cast_le.mpr (card_biUnion_le (s := ap p N) (t :=
-          fun q ↦ mults N (p * q))) |>.trans ?_)
-      rw [Nat.cast_sum]
-      refine sum_le_sum fun q hq ↦ ?_
+    have hpair (q : ℕ) (hq : q ∈ ap p N) :
+        ((mults N (p * q)).card : ℝ) ≤ x / p * (q : ℝ)⁻¹ := by
       have hqp := Nat.prime_of_mem_primesLE (mem_filter.mp hq).1
       exact (mults_bound N (Nat.floor_le hx) (Nat.mul_pos hpr.pos hqp.pos)).trans_eq
-          (by push_cast; ring)
-    have hun : ((cover p).card : ℝ) ≤ (mults N (p ^ 2)).card + (((ap p N).biUnion (fun q ↦ mults N
-        (p * q))).card : ℝ) := by
-      exact_mod_cast card_union_le ..
+        (by push_cast; ring)
     have hrec' := mul_le_mul_of_nonneg_left (hrec p hpr) (div_nonneg hx hpR.le)
+    apply (card_le_add_sum_of_cover (b := mults N (p ^ 2)) Subset.rfl hpair).trans
+    rw [← mul_sum]
     push_cast at hsq
-    calc
-      _ ≤ x / (p : ℝ) ^ 2 + (x / p) * (J / p) := hun.trans (add_le_add hsq (hpair.trans hrec'))
-      _ = _ := by ring
+    exact (add_le_add hsq hrec').trans_eq (by ring)
   have hs : s ⊆ Ioc y (max y N) := fun p hp ↦ mem_Ioc.mpr ⟨(mem_filter.mp hp).2,
     (Nat.le_of_mem_primesLE (mem_filter.mp hp).1).trans (le_max_right ..)⟩
   have hinv : (∑ p ∈ s, ((p : ℝ) ^ 2)⁻¹) ≤ (y : ℝ)⁻¹ := by
     apply (sum_le_sum_of_subset_of_nonneg hs (fun _ _ _ ↦ by positivity)).trans
     exact (sum_Ioc_inv_sq_le_sub hy.ne' (le_max_left ..)).trans (sub_le_self _ (by positivity))
-  have hc : (rough.card : ℝ) ≤ good.card + ∑ p ∈ s, ((cover p).card : ℝ) := by
-    exact_mod_cast (card_le_card hsub).trans ((card_union_le ..).trans
-        (Nat.add_le_add_left card_biUnion_le _))
-  change (rough.card : ℝ) ≤ good.card + _
-  apply hc.trans; apply add_le_add_right
-  apply (sum_le_sum hcov).trans
+  apply (card_le_add_sum_of_cover hsub hcov).trans
+  apply add_le_add_right
   rw [← mul_sum, div_eq_mul_inv]
   exact mul_le_mul_of_nonneg_left hinv (by positivity)
 
@@ -948,15 +908,7 @@ private theorem cyclic_upper_sieve : ∃ D : ℝ, 0 < D ∧ ∀ {x H : ℝ} (s :
     rw [Real.exp_le_exp, neg_le_neg_iff]
     apply (hrec p hp).trans_eq
     exact sum_congr (by ext q; simp [P, Nat.mem_primesLE, and_assoc]) (fun _ _ ↦ (one_div _).symm)
-  have hc := (card_le_card hsub).trans ((card_union_le ..).trans
-      (Nat.add_le_add_left card_biUnion_le _))
-  have hcR : A x ≤ R s x + ∑ p ∈ s, ((survivors p).card : ℝ) := by
-    change ((U.filter IsCyclicNumber).card : ℝ) ≤ ((U.filter (fun n ↦ ∀ p ∈ s,
-        ¬p ∣ n)).card : ℝ) + _
-    exact_mod_cast hc
-  apply hcR.trans
-  apply add_le_add_right
-  exact (sum_le_sum hbound).trans_eq (by simp)
+  simpa only [sum_const, nsmul_eq_mul] using! card_le_add_sum_of_cover hsub hbound
 
 
 /-- Parameterize the counting limit by its third iterated logarithm. -/
