@@ -21,7 +21,8 @@ Kill the positive-degree invariants in the polynomial ring of a finite-dimension
 
 ## The characteristic matters
 
-- [Noether numbers bound the top degree in nonmodular characteristic](nonmodular-degree-bound.md)
+- [Indecomposable invariants and the coinvariant cutoff](indecomposable-invariants-and-the-coinvariant-cutoff.md)
+- [Detecting top coinvariant degree after adjoining a summand](detecting-top-coinvariant-degree-after-adjoining-a-summand.md)
 - [Top degree grows without bound on copies of a faithful modular representation](repeated-copies-in-modular-characteristic.md)
 
 ## Related results
