@@ -5,6 +5,8 @@ The pages cover Coxeter word moves, the Davis complex, apartments in buildings a
 - [Strong exchange and deletion conditions for Coxeter groups](coxeter-strong-exchange-and-deletion-conditions.md)
 - [Matsumoto–Tits word theorem for Coxeter groups](matsumoto-tits-word-theorem-coxeter-groups.md)
 - [Davis complex of a Coxeter system](davis-complex-of-a-coxeter-system.md)
+- [Vertex links of the Davis complex](vertex-links-of-the-davis-complex.md)
+- [The Davis complex is simply connected](davis-complex-is-simply-connected.md)
 - [Moussong's theorem: the Davis complex is CAT(0)](davis-complex-is-cat0.md)
 - [Local finiteness of the Davis complex](local-finiteness-of-the-davis-complex.md)
 - [Translates meeting the fundamental chamber of the Davis complex](translates-meeting-the-davis-chamber.md)

@@ -6,16 +6,7 @@ For every Coxeter system $(W, S)$ with $S$ finite, the Davis complex $\Sigma(W, 
 
 ## Expansion
 
-A good expansion links pages for:
-
-- The vertex links of $\Sigma(W, S)$ (Davis, Lemma 12.3.1): every vertex link $\operatorname{Lk}(v, \Sigma(W, S))$ is a finite piecewise spherical simplicial complex with all edge lengths $\ge \pi/2$ that satisfies the metric flag condition: every set of vertices pairwise joined by edges whose matrix of edge-length cosines is positive definite spans a simplex.
-- Moussong's lemma (Davis, Lemma I.7.4): a finite piecewise spherical simplicial complex with all edge lengths $\ge \pi/2$ is $\mathrm{CAT}(1)$ if and only if it satisfies the metric flag condition. So every vertex link of $\Sigma(W, S)$ is $\mathrm{CAT}(1)$ (Davis, Corollary 12.3.2).
-- A connected piecewise Euclidean complex with finitely many isometry types of cells is a complete geodesic space (Davis, Proposition I.3.4).
-- The link condition: a piecewise Euclidean complex with finitely many isometry types of cells is locally $\mathrm{CAT}(0)$ if and only if the link of each of its vertices is $\mathrm{CAT}(1)$ (Davis, Theorem I.3.5).
-- $\Sigma(W, S)$ is locally finite, since its vertex links are isomorphic to the finite nerve $L(W, S)$ (Davis, Proposition 7.3.4), and has finitely many isometry types of Coxeter cells.
-- $\Sigma(W, S)$ is simply connected (Davis, Lemma 7.3.5).
-
-With the Cartan–Hadamard theorem, and the properness of complete, locally compact geodesic spaces, these results give the statement.
+The steps of the proof have pages, listed under Proof depends on. The links of the vertices and the simple connectivity are proved with those pages. The three theorems on piecewise Euclidean and piecewise spherical complexes that Davis uses are planned pages: a complex with finitely many shapes of cells is a complete geodesic space (Davis, Proposition I.3.4), the link condition (Davis, Theorem I.3.5), and Moussong's lemma (Davis, Lemma I.7.4). What is left is the expansion of these three.
 
 ## Depends on
 
@@ -29,6 +20,12 @@ With the Cartan–Hadamard theorem, and the properness of complete, locally comp
 ## Proof depends on
 
 - [Davis complex of a Coxeter system](davis-complex-of-a-coxeter-system.md)
+- [Matsumoto–Tits word theorem for Coxeter groups](matsumoto-tits-word-theorem-coxeter-groups.md), for the intersections of the cells
+- [Vertex links of the Davis complex](vertex-links-of-the-davis-complex.md)
+- [The Davis complex is simply connected](davis-complex-is-simply-connected.md)
+- [Moussong's lemma on piecewise spherical complexes with long edges](../cat-0-geometry-and-flat-torus/moussong-lemma-on-piecewise-spherical-complexes.md), for the links
+- [A piecewise Euclidean complex with finitely many shapes is a complete geodesic space](../cat-0-geometry-and-flat-torus/finitely-many-shapes-give-a-complete-geodesic-space.md)
+- [The link condition for piecewise Euclidean complexes](../cat-0-geometry-and-flat-torus/link-condition-for-piecewise-euclidean-complexes.md)
 - [Metric cube complexes and Gromov's link condition](../cube-complexes/metric-cube-complex-and-gromov-link-condition.md)
 - [Cartan–Hadamard theorem for locally CAT(0) spaces](../cat-0-geometry-and-flat-torus/cartan-hadamard-theorem-for-locally-cat0-spaces.md)
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](../cat-0-geometry-and-flat-torus/cat-0-comparison-and-metric-convexity.md), for contractibility
