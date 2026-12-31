@@ -14,11 +14,9 @@ If $G$ has solvable word problem, such an action can be chosen computable with d
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Separate the bounded-step decomposition into doubly infinite paths from the effective version. In the latter, specify both the procedures for moving to the next and previous vertices and the test for membership in one path.
+- [Word distance of a finite subset of a group](../actions-and-coarse-geometry/hilbert-space-compression/word-dist.md): paths and distances in the Cayley graph of a finite generating set.
+- [Word balls of a finite generating family are finite](../growth-types-and-exponential-growth/generators-and-growth-functions/finite-word-length-le.md): steps of bounded length have finitely many displacements.
+- [Selection for r.e. relations](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/exists-partrec-choose.md): with a solvable word problem, find each longer finite path by a search.
 
 ## Sources
 
