@@ -526,14 +526,19 @@ private lemma unscale_pos {w : ℝ → Fin d → ℝ} {t A B : ℝ} (ht : 0 ≤ 
   div_pos (mul_pos (decay_pos t) (hA.trans_le hi.1))
     (one_sub_mul_pos (decay_le_one ht) (hA.le.trans hi.1) hi.2 hB)
 
+private lemma scaled_mem_Ioo {q : ℝ} (hq : 0 < q) : q / (1 + q) ∈ Ioo (0 : ℝ) 1 :=
+  have h := add_pos zero_lt_one hq
+  ⟨div_pos hq h, (div_lt_one h).mpr (lt_one_add q)⟩
+
+private lemma one_sub_scaled {q : ℝ} (hq : 0 < q) : 1 - q / (1 + q) = (1 + q)⁻¹ := by
+  rw [one_sub_div (add_pos zero_lt_one hq).ne', add_sub_cancel_right, one_div]
+
 private lemma unscale_initial (φ : Fin d → ℝ) (hφ : ∀ i, 0 < φ i)
     {w : ℝ → Fin d → ℝ} (hw : w 0 = fun i => φ i / (1 + φ i)) :
     unscale w 0 = φ := by
   funext i
-  have hden : 1 + φ i ≠ 0 := by linarith [hφ i]
-  have h : 1 - φ i / (1 + φ i) = 1 / (1 + φ i) := by field_simp; ring
-  simp only [unscale, decay, zero_div, neg_zero, exp_zero, one_mul, hw, h]
-  field_simp
+  simp only [unscale, decay, zero_div, neg_zero, exp_zero, one_mul, hw, one_sub_scaled (hφ i),
+    div_inv_eq_mul, div_mul_cancel₀ _ (add_pos zero_lt_one (hφ i)).ne']
 
 -- Stationary averaging and dissipation for the transformed characteristic.
 private noncomputable def pairMean (p : Fin d → ℝ) (P : Matrix (Fin d) (Fin d) ℝ)
@@ -645,26 +650,31 @@ private lemma energy_derivative {p : Fin d → ℝ} {P : Matrix (Fin d) (Fin d) 
   rw [h, pairMean_add, pairMean_sub, pairMean_sub, pairMean_left _ hP, pairMean_right hpP,
     sub_self, zero_sub, pairMean_mul]
 
+private lemma propagate_of_irreducible {P : Matrix (Fin d) (Fin d) ℝ} (hP : P.IsIrreducible)
+    {Q : Fin d → Prop} {i : Fin d} (hi : Q i) (step : ∀ k l, 0 < P k l → Q k → Q l)
+    (j : Fin d) : Q j := by
+  let := P.toQuiver
+  obtain ⟨path, -⟩ := hP.connected i j
+  induction path with
+  | nil => exact hi
+  | cons _ e ih => exact step _ _ e.down ih
+
+private lemma exists_pos_entry {p : Fin d → ℝ} (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1) :
+    ∃ i, 0 < p i := by
+  simpa only [Finset.mem_univ, true_and] using
+    (Finset.sum_pos_iff_of_nonneg (fun i _ => hp i)).mp (hs.symm ▸ zero_lt_one : 0 < ∑ i, p i)
+
 private lemma stationary_pos {p : Fin d → ℝ} (hp : ∀ i, 0 ≤ p i) (hp_sum : ∑ i, p i = 1)
     {P : Matrix (Fin d) (Fin d) ℝ} (hP : P ∈ rowStochastic ℝ (Fin d))
     (hP_irred : P.IsIrreducible) (hpP : p ᵥ* P = p) (j : Fin d) : 0 < p j := by
-  obtain ⟨i, hi⟩ : ∃ i, 0 < p i := by
-    by_contra! h
-    have hs := Finset.sum_nonpos (s := Finset.univ) (fun i _ => h i)
-    linarith
-  obtain ⟨n, _, hn⟩ :=
-    (isIrreducible_iff_exists_pow_pos hP_irred.nonneg).mp hP_irred i j
-  have hpow : ∀ n : ℕ, p ᵥ* P ^ n = p := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ, ← vecMul_vecMul, ih, hpP]
-  have hle : p i * (P ^ n) i j ≤ (p ᵥ* P ^ n) j := by
-    apply Finset.single_le_sum _ (Finset.mem_univ i)
-    intro k _
-    exact mul_nonneg (hp k) (nonneg_of_mem_rowStochastic ((rowStochastic ℝ (Fin d)).pow_mem hP n))
-  rw [hpow] at hle
-  exact (mul_pos hi hn).trans_le hle
+  obtain ⟨i, hi⟩ := exists_pos_entry hp hp_sum
+  refine propagate_of_irreducible hP_irred (Q := fun k => 0 < p k) hi ?_ j
+  intro k l hkl hk
+  have hle : p k * P k l ≤ (p ᵥ* P) l := by
+    apply Finset.single_le_sum _ (Finset.mem_univ k)
+    exact fun m _ => mul_nonneg (hp m) (nonneg_of_mem_rowStochastic hP)
+  rw [hpP] at hle
+  exact (mul_pos hk hkl).trans_le hle
 
 private lemma eq_of_pairMean_sq_eq_zero {p : Fin d → ℝ} (hp : ∀ i, 0 < p i)
     {P : Matrix (Fin d) (Fin d) ℝ} (hP : P ∈ rowStochastic ℝ (Fin d))
@@ -672,34 +682,14 @@ private lemma eq_of_pairMean_sq_eq_zero {p : Fin d → ℝ} (hp : ∀ i, 0 < p i
     (hv : pairMean p P (fun i j => (v j - v i) ^ 2) = 0) (i j : Fin d) : v i = v j := by
   have hterm (i j : Fin d) : 0 ≤ p i * P i j * (v j - v i) ^ 2 :=
     mul_nonneg (mul_nonneg (hp i).le (nonneg_of_mem_rowStochastic hP)) (sq_nonneg _)
-  have hedge (i j : Fin d) (hij : 0 < P i j) : v i = v j := by
-    have hle : p i * P i j * (v j - v i) ^ 2 ≤ pairMean p P (fun i j => (v j - v i) ^ 2) :=
-      (Finset.single_le_sum (fun k _ => hterm i k) (Finset.mem_univ j)).trans
-        (Finset.single_le_sum (fun k _ => Finset.sum_nonneg fun l _ => hterm k l)
-          (Finset.mem_univ i))
-    rw [hv] at hle
-    have hz : (v j - v i) ^ 2 ≤ 0 :=
-      le_of_not_gt fun h => (not_lt_of_ge hle) (mul_pos (mul_pos (hp i) hij) h)
-    nlinarith [sq_nonneg (v j - v i)]
-  have hpath (n : ℕ) (i j : Fin d) (hij : 0 < (P ^ n) i j) : v i = v j := by
-    induction n generalizing i j with
-    | zero =>
-      by_cases h : i = j
-      · rw [h]
-      · simp [Matrix.one_apply_ne h] at hij
-    | succ n ih =>
-      rw [pow_succ, Matrix.mul_apply] at hij
-      obtain ⟨k, hk⟩ : ∃ k, 0 < (P ^ n) i k * P k j := by
-        by_contra! h
-        exact (not_le_of_gt hij) (Finset.sum_nonpos fun k _ => h k)
-      have hkn : 0 ≤ (P ^ n) i k :=
-        nonneg_of_mem_rowStochastic ((rowStochastic ℝ (Fin d)).pow_mem hP n)
-      have hkp : 0 ≤ P k j := nonneg_of_mem_rowStochastic hP
-      exact (ih i k (pos_of_mul_pos_left hk hkp)).trans
-        (hedge k j (pos_of_mul_pos_right hk hkn))
-  obtain ⟨n, _, hn⟩ :=
-    (isIrreducible_iff_exists_pow_pos hP_irred.nonneg).mp hP_irred i j
-  exact hpath n i j hn
+  refine propagate_of_irreducible hP_irred (Q := fun k => v i = v k) (i := i) rfl ?_ j
+  intro k l hkl hik
+  have hrow := (Finset.sum_eq_zero_iff_of_nonneg
+    (fun m _ => Finset.sum_nonneg fun n _ => hterm m n)).mp hv k (Finset.mem_univ k)
+  have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun n _ => hterm k n)).mp hrow l
+    (Finset.mem_univ l)
+  have hsq := (mul_eq_zero.mp hz).resolve_left (mul_pos (hp k) hkl).ne'
+  exact hik.trans (sub_eq_zero.mp (sq_eq_zero_iff.mp hsq)).symm
 
 -- Only a subsequence is needed, since the conditional Laplace transform has a limit.
 private lemma exists_consensus_subsequence [Nonempty (Fin d)]
@@ -763,12 +753,8 @@ private lemma exists_consensus_subsequence [Nonempty (Fin d)]
   choose s hs hsG using hlate
   have hsLim : Tendsto s atTop atTop :=
     tendsto_atTop_mono hs (tendsto_natCast_atTop_atTop (R := ℝ))
-  have hGLim : Tendsto (fun n => G (w (s n))) atTop (𝓝 0) := by
-    refine squeeze_zero (fun _ => hG₀ _) (fun n => (hsG n).le) ?_
-    have hnat : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
-      tendsto_atTop_mono (fun n => le_add_of_nonneg_right zero_le_one)
-        (tendsto_natCast_atTop_atTop (R := ℝ))
-    simpa only [one_div, Function.comp_def] using tendsto_inv_atTop_zero.comp hnat
+  have hGLim : Tendsto (fun n => G (w (s n))) atTop (𝓝 0) :=
+    squeeze_zero (fun _ => hG₀ _) (fun n => (hsG n).le) tendsto_one_div_add_atTop_nhds_zero_nat
   obtain ⟨v, _, k, hk, hlim⟩ := (isCompact_Icc (α := Fin d → ℝ)).tendsto_subseq
     (s := Icc (fun _ => A) (fun _ => B)) (x := w ∘ s) (fun n =>
       ⟨fun i => (hbox _ ((Nat.cast_nonneg n).trans (hs n)) i).1,
@@ -806,8 +792,7 @@ private lemma extinction_mass {P : Matrix (Fin d) (Fin d) ℝ} (hP : P ∈ rowSt
   let a (q : ℝ) := q / (1 + q)
   have hconst (q : ℝ) (hq : 0 < q) :
       laplace (μ t) (fun _ => q) = exp (-(decay t * a q / (1 - decay t * a q))) := by
-    have ha : 0 < a q := div_pos hq (by linarith)
-    have ha' : a q < 1 := (div_lt_one (show 0 < 1 + q by linarith)).mpr (by linarith)
+    obtain ⟨ha, ha'⟩ : a q ∈ Ioo (0 : ℝ) 1 := scaled_mem_Ioo hq
     let w : ℝ → Fin d → ℝ := fun _ _ => a q
     have hw : ∀ (s : ℝ) (i : Fin d), HasDerivAt (fun r => w r i)
         (θ / 2 * mutationField P (decay s) (w s) i) s := by
@@ -821,16 +806,11 @@ private lemma extinction_mass {P : Matrix (Fin d) (Fin d) ℝ} (hP : P ∈ rowSt
   have ha : Tendsto a atTop (𝓝 1) := by
     have htop : Tendsto (fun q : ℝ => 1 + q) atTop atTop :=
       tendsto_atTop_mono (fun q => le_add_of_nonneg_left zero_le_one) tendsto_id
-    have hinv := tendsto_inv_atTop_zero.comp htop
-    have hlim : Tendsto (fun q : ℝ => 1 - (1 + q)⁻¹) atTop (𝓝 (1 - 0)) :=
-      tendsto_const_nhds.sub hinv
-    have he : a =ᶠ[atTop] fun q => 1 - (1 + q)⁻¹ := by
-      filter_upwards [eventually_gt_atTop (0 : ℝ)] with q hq
-      have hn : 1 + q ≠ 0 := by linarith
-      unfold a
-      field_simp [hn]
-      ring
-    simpa using hlim.congr' he.symm
+    have hlim := (tendsto_inv_atTop_zero.comp htop).const_sub 1
+    rw [sub_zero] at hlim
+    refine hlim.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with q hq
+    simp only [Function.comp_apply, ← one_sub_scaled hq, sub_sub_cancel, a]
   have htLap : Tendsto (fun q => laplace (μ t) (fun _ => q)) atTop
       (𝓝 (exp (-(decay t / (1 - decay t))))) := by
     have h := (ha.const_mul (decay t)).div (tendsto_const_nhds.sub (ha.const_mul (decay t)))
@@ -1064,19 +1044,13 @@ private lemma stationaryMean_tendsto {p : Fin d → ℝ} (hp : ∀ i, 0 ≤ p i)
     hasDerivAt_stationaryMean hP hpP
       (fun i => one_sub_mul_pos (decay_le_one ht) (hbox' t ht i).1 (hbox' t ht i).2 hB)
       (hw t ht)
-  have hlim := (intervalIntegral_tendsto_integral_Ioi 0 hint
-    (tendsto_id : Tendsto id atTop (atTop : Filter ℝ))).const_mul (θ / 2)
-  refine (hlim.const_add (p ⬝ᵥ w 0)).congr' ?_
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-  have hcont : ContinuousOn f (Ici 0) := continuousOn_correction hc
-    (fun t ht i => one_sub_mul_pos (decay_le_one ht) (hbox' t ht i).1 (hbox' t ht i).2 hB)
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun s hs => hd s ((uIcc_of_le ht ▸ hs : s ∈ Icc 0 t).1))
-    (ContinuousOn.intervalIntegrable_of_Icc ht
-      ((hcont.const_mul (θ / 2)).mono Icc_subset_Ici_self))
-  rw [intervalIntegral.integral_const_mul] at hFTC
-  change (p ⬝ᵥ w 0) + θ / 2 * (∫ s in 0..t, f s) = p ⬝ᵥ w t
-  linarith
+  have hint' := hint.const_mul (θ / 2)
+  have hlim := tendsto_limUnder_of_hasDerivAt_of_integrableOn_Ioi
+    (fun t ht => hd t ht.le) hint'
+  have hFTC := integral_Ioi_of_hasDerivAt_of_tendsto' hd hint' hlim
+  rw [integral_const_mul] at hFTC
+  rw [eq_sub_iff_add_eq'.mp hFTC]
+  exact hlim
 
 private lemma mutationField_bound {P : Matrix (Fin d) (Fin d) ℝ}
     (hP : P ∈ rowStochastic ℝ (Fin d)) {B r : ℝ} (hB : B < 1) (hr : r ∈ Icc 0 1)
@@ -1209,13 +1183,11 @@ private lemma correctionIntegral_formula (p : Fin d → ℝ) (P : Matrix (Fin d)
       ∑ i, ∑ j, p j * P j i * (1 + φ i) * (1 / (1 + φ j) - 1 / (1 + φ i)) ^ 2 *
         (log (1 + φ i) / φ i) := by
   let a (i : Fin d) := φ i / (1 + φ i)
-  have hpos (i : Fin d) : 0 < 1 + φ i := by linarith [hφ i]
-  have ha (i : Fin d) : 0 < a i := div_pos (hφ i) (hpos i)
-  have ha' (i : Fin d) : a i < 1 := (div_lt_one (hpos i)).mpr (by linarith)
+  have ha (i : Fin d) : a i ∈ Ioo (0 : ℝ) 1 := scaled_mem_Ioo (hφ i)
   let g (i j : Fin d) (t : ℝ) :=
     (p i * P i j * (a j - a i) ^ 2) * (decay t / (1 - decay t * a j))
   have hg (i j : Fin d) : IntegrableOn (g i j) (Ioi 0) :=
-    (integrableOn_decay_div (ha j).le (ha' j)).const_mul _
+    (integrableOn_decay_div (ha j).1.le (ha j).2).const_mul _
   have h : (fun t => correctionIntegrand p P (decay t) a) = fun t => ∑ i, ∑ j, g i j t := by
     funext t
     simp only [correctionIntegrand, pairMean, Finset.mul_sum]
@@ -1231,16 +1203,14 @@ private lemma correctionIntegral_formula (p : Fin d → ℝ) (P : Matrix (Fin d)
   rw [show (∫ t in Ioi 0, g j i t) =
     (p j * P j i * (a i - a j) ^ 2) *
       (∫ t in Ioi 0, decay t / (1 - decay t * a i)) from integral_const_mul _ _,
-    scalar_correction_integral (ha i) (ha' i)]
-  have he (i : Fin d) : 1 - a i = (1 + φ i)⁻¹ := by
-    unfold a
-    field_simp [(hpos i).ne']
-    ring
+    scalar_correction_integral (ha i).1 (ha i).2]
+  have he (i : Fin d) : 1 - a i = (1 + φ i)⁻¹ := one_sub_scaled (hφ i)
   have hd : a i - a j = 1 / (1 + φ j) - 1 / (1 + φ i) := by
     rw [one_div, one_div, ← he i, ← he j]
     ring
   rw [hd, he i, log_inv]
   unfold a
+  have hpos (k : Fin d) := add_pos zero_lt_one (hφ k)
   field_simp [(hpos i).ne', (hpos j).ne', (hφ i).ne']
 
 end
@@ -1286,21 +1256,15 @@ public theorem quasiStationaryLaplace_firstOrder {d : ℕ} (P : Matrix (Fin d) (
         θ * ∑ i, ∑ j, π j * P j i * (1 + φ i) * (1 / (1 + φ j) - 1 / (1 + φ i)) ^ 2 *
           (Real.log (1 + φ i) / φ i))) =o[𝓝[>] 0] fun θ => θ
     := by
-  have : Nonempty (Fin d) := by
-    suffices ∃ i, 0 < x₀ i from ⟨this.choose⟩
-    by_contra! h
-    have hh (i : Fin d) : x₀ i = 0 := le_antisymm (h i) (hx₀_nonneg i)
-    simp [hh] at hx₀_sum
+  have : Nonempty (Fin d) := ⟨(exists_pos_entry hx₀_nonneg hx₀_sum).choose⟩
   let a (i : Fin d) := φ i / (1 + φ i)
-  have hφ' (i : Fin d) : 0 < 1 + φ i := by linarith [hφ i]
-  have ha₀ (i : Fin d) : 0 < a i := div_pos (hφ i) (hφ' i)
-  have ha₁ (i : Fin d) : a i < 1 := (div_lt_one (hφ' i)).mpr (by linarith)
+  have ha₀ (i : Fin d) : a i ∈ Ioo (0 : ℝ) 1 := scaled_mem_Ioo (hφ i)
   obtain ⟨i, -, hi⟩ := Finset.exists_min_image Finset.univ a Finset.univ_nonempty
   obtain ⟨j, -, hj⟩ := Finset.exists_max_image Finset.univ a Finset.univ_nonempty
   let A := a i
   let B := a j
-  have hA : 0 < A := ha₀ i
-  have hB : B < 1 := ha₁ j
+  have hA : 0 < A := (ha₀ i).1
+  have hB : B < 1 := (ha₀ j).2
   have ha (i : Fin d) : a i ∈ Icc A B := ⟨hi i (Finset.mem_univ i), hj i (Finset.mem_univ i)⟩
   have hsol (θ : ℝ) : ∃ w : ℝ → Fin d → ℝ, 0 < θ →
       w 0 = a ∧ (∀ t ≥ 0, ∀ i, w t i ∈ Icc A B) ∧
@@ -1332,14 +1296,12 @@ public theorem quasiStationaryLaplace_firstOrder {d : ℕ} (P : Matrix (Fin d) (
     nth_rw 1 [← hπ_sum]
     rw [dotProduct, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    unfold a
-    field_simp [(hφ' i).ne']
-    ring
+    rw [← mul_one_sub, one_sub_scaled (hφ i), div_eq_mul_inv]
   have hbox (θ : ℝ) (hθ : 0 < θ) (t : ℝ) (ht : 0 ≤ t) (i : Fin d) :
       w θ t i ∈ Icc 0 B :=
     ⟨hA.le.trans ((hw θ hθ).2.1 t ht i).1, ((hw θ hθ).2.1 t ht i).2⟩
   have hInt := tendsto_correctionIntegral hπ_nonneg hπ_sum hP hB
-    (fun i => ⟨(ha₀ i).le, (ha i).2⟩) hbox
+    (fun i => ⟨(ha₀ i).1.le, (ha i).2⟩) hbox
     (fun θ hθ => continuousOn_pi.mpr fun i t ht =>
       ((hw θ hθ).2.2 t ht i).continuousAt.continuousWithinAt)
     (fun t ht i => tendsto_characteristics_zero hP hA hB (fun θ hθ => (hw θ hθ).1)
