@@ -16,13 +16,17 @@ For finitely generated $G$, the character sphere $S(G)$ and the invariant $\Sigm
 ## Proof depends on
 
 - [Recognizing P-by-Z groups among groups of first Betti number one is undecidable](recognizing-p-by-z-groups-of-betti-number-one-undecidable.md): the case fg.
+- [The homomorphisms onto the integers of a group of first Betti number one are computable](computing-the-homomorphisms-onto-the-integers.md): the two points to ask for.
+- [The first Betti number detects infinite cyclic quotients and their uniqueness](first-betti-number-detects-infinite-cyclic-quotients.md): the only base group is the kernel of these homomorphisms.
+- [Finitely generated kernels of characters and the Bieri–Neumann–Strebel invariant](finitely-generated-kernels-and-the-bns-invariant.md)
+
+## Related results
+
+- [A finitely generated group is fg-by-Z exactly when its Bieri–Neumann–Strebel invariant contains two antipodal points](fg-by-z-groups-and-antipodal-points.md), the general form of the last step
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the computation of the two homomorphisms onto $\mathbb Z$ of a finitely presented group of first Betti number $1$, by abelianizing (proof of Theorem 6.4, p. 13);
-- Proposition 6.3, that a finitely generated group is fg-by-$\mathbb Z$ exactly when $\Sigma^1(G, X)$ contains two antipodal points, for a finite generating set $X$ of $G$ (p. 13).
+The steps of the proof have pages, listed above: the computation of the two homomorphisms onto $\mathbb Z$ (proof of Theorem 6.4, p. 13), and the criterion for a finitely generated base group, which is the case of Proposition 6.3 (p. 13) that is needed. It remains to prove those of them that are still planned, and to compare the reduction with the proof in the source.
 
 ## Sources
 
