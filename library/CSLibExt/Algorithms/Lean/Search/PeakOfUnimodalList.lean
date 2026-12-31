@@ -12,7 +12,6 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Combinatorics.Sequences.Unimodal
 import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.Linarith
 
 /-!
 # The number of evaluations that find the peak of a unimodal list
@@ -136,6 +135,16 @@ private theorem pt_val {N : ℕ} (hN : 0 < N) {i : ℕ} (hi : i < N) : (pt hN i)
   simp only [pt]
   omega
 
+-- For a side of length `m > 0` with `m + 1 ≤ fib (n + 3)`, the gap fits on the side
+-- and the lengths before and after the probe satisfy the next two Fibonacci bounds.
+private theorem gap_bounds {n m : ℕ} (hm : 0 < m) (hf : m + 1 ≤ fib (n + 1 + 2)) :
+    1 ≤ gap n m ∧ gap n m ≤ m ∧ gap n m ≤ fib (n + 1) ∧ m + 1 ≤ gap n m + fib (n + 2) := by
+  have hf3 : fib (n + 1 + 2) = fib (n + 1) + fib (n + 2) := fib_add_two
+  have hf1 : 0 < fib (n + 1) := fib_pos.2 (by omega)
+  have hf12 : fib (n + 1) ≤ fib (n + 2) := fib_le_fib_succ
+  unfold gap
+  omega
+
 -- The strategy `build` returns the peak from every good state that contains it.
 private theorem build_correct {N : ℕ} (hN : 0 < N) {f : Fin N → ℝ} {p : Fin N}
     (hp : IsPeak f p) : ∀ (n b L R : ℕ) (vb : ℝ), Good n L R → L ≤ b → b + R < N →
@@ -151,10 +160,10 @@ private theorem build_correct {N : ℕ} (hN : 0 < N) {f : Fin N → ℝ} {p : Fi
     omega
   | succ n ih =>
     intro b L R vb hg hL hR hv h1 h2
-    have hf3 : fib (n + 1 + 2) = fib (n + 1) + fib (n + 2) := fib_add_two
     have hf2 : fib (n + 1 + 1) = fib (n + 2) := rfl
-    have hf12 : fib (n + 1) ≤ fib (n + 2) := fib_mono (by omega)
     have hf1 : 0 < fib (n + 1) := fib_pos.2 (by omega)
+    have hf12 : fib (n + 1) ≤ fib (n + 2) := fib_le_fib_succ
+    have hb : (pt hN b).val = b := pt_val hN (by omega)
     simp only [Good] at hg
     simp only [build]
     split_ifs with h0 hLR
@@ -162,12 +171,8 @@ private theorem build_correct {N : ℕ} (hN : 0 < N) {f : Fin N → ℝ} {p : Fi
       exact ih b 0 0 vb ⟨by simp; omega, by simp; omega⟩ (by omega) (by omega) hv (by omega)
         (by omega)
     · simp only [result]
-      have hd1 : 1 ≤ gap n R := le_max_left _ _
-      have hdR : gap n R ≤ R := by simp only [gap]; omega
-      have hdF : gap n R ≤ fib (n + 1) := by simp only [gap]; omega
-      have hdG : R + 1 ≤ gap n R + fib (n + 2) := by simp only [gap]; omega
+      have hd := gap_bounds (n := n) (m := R) (by omega) (by omega)
       have hx : (pt hN (b + gap n R)).val = b + gap n R := pt_val hN (by omega)
-      have hb : (pt hN b).val = b := pt_val hN (by omega)
       split_ifs with hle
       · have := peak_lt hp (i := pt hN b) (j := pt hN (b + gap n R)) (by omega) (hv ▸ hle)
         exact ih b L (gap n R - 1) vb ⟨by omega, by omega⟩ hL (by omega) hv h1 (by omega)
@@ -176,12 +181,8 @@ private theorem build_correct {N : ℕ} (hN : 0 < N) {f : Fin N → ℝ} {p : Fi
         exact ih (b + gap n R) (gap n R - 1) (R - gap n R) _ ⟨by omega, by omega⟩ (by omega)
           (by omega) rfl (by omega) (by omega)
     · simp only [result]
-      have hd1 : 1 ≤ gap n L := le_max_left _ _
-      have hdL : gap n L ≤ L := by simp only [gap]; omega
-      have hdF : gap n L ≤ fib (n + 1) := by simp only [gap]; omega
-      have hdG : L + 1 ≤ gap n L + fib (n + 2) := by simp only [gap]; omega
+      have hd := gap_bounds (n := n) (m := L) (by omega) (by omega)
       have hx : (pt hN (b - gap n L)).val = b - gap n L := pt_val hN (by omega)
-      have hb : (pt hN b).val = b := pt_val hN (by omega)
       split_ifs with hle
       · have := lt_peak hp (i := pt hN (b - gap n L)) (j := pt hN b) (by omega) (hv ▸ hle)
         exact ih b (gap n L - 1) R vb ⟨by omega, by omega⟩ (by omega) hR hv (by omega) h2
@@ -229,111 +230,35 @@ private def bumpRight {N : ℕ} (g : Fin N → ℝ) (c x : Fin N) : Fin N → �
 private def bumpLeft {N : ℕ} (g : Fin N → ℝ) (c x : Fin N) : Fin N → ℝ := fun i =>
   if x.val ≤ i.val ∧ i.val < c.val then g c + ((c.val : ℝ) - i.val) else g i
 
--- The values of `bumpRight` inside and outside the raised points.
-private theorem bumpRight_in {N : ℕ} {g : Fin N → ℝ} {c x i : Fin N}
-    (h : c.val < i.val ∧ i.val ≤ x.val) : bumpRight g c x i = g c + ((i.val : ℝ) - c.val) := by
-  simp only [bumpRight, h, and_self, ↓reduceIte]
+-- For a strictly unimodal `g` peaking at `c`, move the peak to `x` by raising the values
+-- on `(c, x]` if `c < x` or `[x, c)` if `x < c`. Use the original monotonicity laws outside.
+private theorem bump_peak {N : ℕ} {g : Fin N → ℝ} {c x : Fin N} (hg : IsPeak g c) :
+    (c.val < x.val → IsPeak (bumpRight g c x) x) ∧
+    (x.val < c.val → IsPeak (bumpLeft g c x) x) := by
+  simp only [IsPeak, bumpRight, bumpLeft, Fin.lt_def, Fin.le_def] at hg ⊢
+  constructor <;> intro hx <;> constructor <;> intro i j h₁ h₂
+  all_goals
+    have hij := Nat.cast_lt (α := ℝ) (m := i.val) (n := j.val)
+    have hic := Nat.cast_lt (α := ℝ) (m := i.val) (n := c.val)
+    have hcj := Nat.cast_lt (α := ℝ) (m := c.val) (n := j.val)
+    split_ifs <;> grind [Fin.ext_iff]
 
--- The values of `bumpRight` outside the raised points.
-private theorem bumpRight_out {N : ℕ} {g : Fin N → ℝ} {c x i : Fin N}
-    (h : ¬ (c.val < i.val ∧ i.val ≤ x.val)) : bumpRight g c x i = g i := by
-  simp only [bumpRight, h, ↓reduceIte]
-
--- The values of `bumpLeft` inside the raised points.
-private theorem bumpLeft_in {N : ℕ} {g : Fin N → ℝ} {c x i : Fin N}
-    (h : x.val ≤ i.val ∧ i.val < c.val) : bumpLeft g c x i = g c + ((c.val : ℝ) - i.val) := by
-  simp only [bumpLeft, h, and_self, ↓reduceIte]
-
--- The values of `bumpLeft` outside the raised points.
-private theorem bumpLeft_out {N : ℕ} {g : Fin N → ℝ} {c x i : Fin N}
-    (h : ¬ (x.val ≤ i.val ∧ i.val < c.val)) : bumpLeft g c x i = g i := by
-  simp only [bumpLeft, h, ↓reduceIte]
-
--- Moving the peak to the right.
-private theorem bumpRight_peak {N : ℕ} {g : Fin N → ℝ} {c x : Fin N} (hg : IsPeak g c)
-    (hcx : c.val < x.val) : IsPeak (bumpRight g c x) x := by
-  have hle : ∀ i : Fin N, i.val ≤ c.val → g i ≤ g c := fun i hi => by
-    rcases Nat.lt_or_ge i.val c.val with h | h
-    · exact (hg.1 i c (Fin.lt_def.2 h) le_rfl).le
-    · rw [show i = c from Fin.ext (by omega)]
-  have hlt : ∀ i : Fin N, c.val < i.val → g i < g c := fun i hi =>
-    hg.2 c i le_rfl (Fin.lt_def.2 hi)
-  constructor
-  · intro i j hij hjx
-    rw [Fin.lt_def] at hij
-    rw [Fin.le_def] at hjx
-    by_cases hj : c.val < j.val
-    · rw [bumpRight_in ⟨hj, hjx⟩]
-      have hcj : (c.val : ℝ) < j.val := by exact_mod_cast hj
-      by_cases hi : c.val < i.val
-      · rw [bumpRight_in ⟨hi, by omega⟩]
-        have : (i.val : ℝ) < j.val := by exact_mod_cast hij
-        linarith
-      · rw [bumpRight_out (by omega)]
-        linarith [hle i (by omega)]
-    · rw [bumpRight_out (by omega), bumpRight_out (by omega)]
-      exact hg.1 i j (Fin.lt_def.2 hij) (Fin.le_def.2 (by omega))
-  · intro i j hxi hij
-    rw [Fin.le_def] at hxi
-    rw [Fin.lt_def] at hij
-    rw [bumpRight_out (i := j) (by omega)]
-    by_cases hi : i.val = x.val
-    · rw [bumpRight_in ⟨by omega, by omega⟩]
-      have : (c.val : ℝ) < i.val := by exact_mod_cast (show c.val < i.val by omega)
-      linarith [hlt j (by omega)]
-    · rw [bumpRight_out (by omega)]
-      exact hg.2 i j (Fin.le_def.2 (by omega)) (Fin.lt_def.2 hij)
-
--- Moving the peak to the left.
-private theorem bumpLeft_peak {N : ℕ} {g : Fin N → ℝ} {c x : Fin N} (hg : IsPeak g c)
-    (hxc : x.val < c.val) : IsPeak (bumpLeft g c x) x := by
-  have hle : ∀ i : Fin N, c.val ≤ i.val → g i ≤ g c := fun i hi => by
-    rcases Nat.lt_or_ge c.val i.val with h | h
-    · exact (hg.2 c i le_rfl (Fin.lt_def.2 h)).le
-    · rw [show i = c from Fin.ext (by omega)]
-  have hlt : ∀ i : Fin N, i.val < c.val → g i < g c := fun i hi =>
-    hg.1 i c (Fin.lt_def.2 hi) le_rfl
-  constructor
-  · intro i j hij hjx
-    rw [Fin.lt_def] at hij
-    rw [Fin.le_def] at hjx
-    rw [bumpLeft_out (i := i) (by omega)]
-    by_cases hj : j.val = x.val
-    · rw [bumpLeft_in ⟨by omega, by omega⟩]
-      have : (j.val : ℝ) < c.val := by exact_mod_cast (show j.val < c.val by omega)
-      linarith [hlt i (by omega)]
-    · rw [bumpLeft_out (by omega)]
-      exact hg.1 i j (Fin.lt_def.2 hij) (Fin.le_def.2 (by omega))
-  · intro i j hxi hij
-    rw [Fin.le_def] at hxi
-    rw [Fin.lt_def] at hij
-    by_cases hi : i.val < c.val
-    · rw [bumpLeft_in ⟨hxi, hi⟩]
-      have hic : (i.val : ℝ) < c.val := by exact_mod_cast hi
-      by_cases hj : j.val < c.val
-      · rw [bumpLeft_in ⟨by omega, hj⟩]
-        have : (i.val : ℝ) < j.val := by exact_mod_cast hij
-        linarith
-      · rw [bumpLeft_out (by omega)]
-        linarith [hle j (by omega)]
-    · rw [bumpLeft_out (by omega), bumpLeft_out (by omega)]
-      exact hg.2 i j (Fin.le_def.2 (by omega)) (Fin.lt_def.2 hij)
-
--- If both states after an evaluation are good for `n`, the state before is good for `n + 1`.
-private theorem good_of_good {n L A B : ℕ} (hA : Good n L A) (hB : Good n A B) :
-    Good (n + 1) L (A + B + 1) := by
+-- In a bad state with `n + 1` evaluations left, probing at distance `0 < d ≤ R` to the
+-- right leaves at least one branch bad for `n` evaluations.
+private theorem bad_split {n L R d : ℕ} (hbad : ¬ Good (n + 1) L R) (hd : 0 < d) (hdR : d ≤ R) :
+    ¬ Good n L (d - 1) ∨ ¬ Good n (d - 1) (R - d) := by
+  apply not_and_or.mp
+  rintro ⟨hA, hB⟩
+  apply hbad
   have hf3 : fib (n + 1 + 2) = fib (n + 1) + fib (n + 2) := fib_add_two
   have hf2 : fib (n + 1 + 1) = fib (n + 2) := rfl
-  have hf12 : fib (n + 1) ≤ fib (n + 2) := fib_mono (by omega)
+  have hf12 : fib (n + 1) ≤ fib (n + 2) := fib_le_fib_succ
   simp only [Good] at hA hB ⊢
   omega
 
 -- A good state stays good with more evaluations.
-private theorem good_succ {n L R : ℕ} (h : Good n L R) : Good (n + 1) L R := by
-  have hf12 : fib (n + 1) ≤ fib (n + 1 + 1) := fib_mono (by omega)
-  have hf23 : fib (n + 2) ≤ fib (n + 1 + 2) := fib_mono (by omega)
-  simp only [Good] at h ⊢
-  omega
+private theorem good_succ {n L R : ℕ} (h : Good n L R) : Good (n + 1) L R :=
+  ⟨h.1.trans fib_le_fib_succ, h.2.trans fib_le_fib_succ⟩
 
 -- The condition is symmetric in the two sides.
 private theorem good_comm {n L R : ℕ} : Good n L R ↔ Good n R L := by
@@ -355,13 +280,13 @@ private theorem adversary {N : ℕ} {n : ℕ} (S : Strategy N n) :
     · subst hac
       rcases (show 1 ≤ R ∨ 1 ≤ L by omega) with h | h
       · refine ⟨bumpRight g a ⟨a.val + 1, by omega⟩, ⟨a.val + 1, by omega⟩,
-          bumpRight_peak hg (by simp), by simp only; omega, by simp only; omega,
-          fun i hi => bumpRight_out (by simp only; omega), ?_⟩
+          (bump_peak hg).1 (by simp), by simp only; omega, by simp only; omega,
+          fun i hi => by rw [bumpRight, ite_eq_right (by simp only; omega)], ?_⟩
         · simp only [result, ne_eq, Fin.ext_iff]
           omega
       · refine ⟨bumpLeft g a ⟨a.val - 1, by omega⟩, ⟨a.val - 1, by omega⟩,
-          bumpLeft_peak hg (by simp only; omega), by simp only; omega, by simp only; omega,
-          fun i hi => bumpLeft_out (by simp only; omega), ?_⟩
+          (bump_peak hg).2 (by simp only; omega), by simp only; omega, by simp only; omega,
+          fun i hi => by rw [bumpLeft, ite_eq_right (by simp only; omega)], ?_⟩
         · simp only [result, ne_eq, Fin.ext_iff]
           omega
     · exact ⟨g, c, hg, by omega, by omega, fun _ _ => rfl, hac⟩
@@ -376,34 +301,22 @@ private theorem adversary {N : ℕ} {n : ℕ} (S : Strategy N n) :
     · rcases (show c.val < x.val ∨ x.val < c.val by omega) with hcx | hxc
       · -- the evaluation is on the right of `c`
         set d := x.val - c.val with hd
-        have hsplit : ¬ Good n L (d - 1) ∨ ¬ Good n (d - 1) (R - d) := by
-          by_contra h
-          push Not at h
-          have := good_of_good h.1 h.2
-          rw [show d - 1 + (R - d) + 1 = R by omega] at this
-          exact hbad this
-        rcases hsplit with hb | hb
+        rcases bad_split (d := d) hbad (by omega) (by omega) with hb | hb
         · obtain ⟨f, p, hfp, h1, h2, hfg, hres⟩ := ih (g x) c L (d - 1) g hb hL (by omega) hg
           refine ⟨f, p, hfp, h1, by omega, fun i hi => hfg i (by omega), ?_⟩
           simp only [result, hfg x (by omega)]
           exact hres
         · obtain ⟨f, p, hfp, h1, h2, hfg, hres⟩ :=
             ih (bumpRight g c x x) x (d - 1) (R - d) (bumpRight g c x) hb (by omega) (by omega)
-              (bumpRight_peak hg hcx)
-          have hbg : ∀ i : Fin N, (i.val ≤ c.val ∨ x.val < i.val) → bumpRight g c x i = g i :=
-            fun i hi => bumpRight_out (by omega)
+              ((bump_peak hg).1 hcx)
           refine ⟨f, p, hfp, by omega, by omega, fun i hi => ?_, ?_⟩
-          · rw [hfg i (by omega), hbg i (by omega)]
-          · simp only [result, hfg x (Or.inl rfl)]
-            exact hres
+          · rw [hfg i (by omega), bumpRight, ite_eq_right (by omega)]
+          · simpa only [result, hfg x (Or.inl rfl)] using hres
       · -- the evaluation is on the left of `c`
         set d := c.val - x.val with hd
+        rw [good_comm] at hbad
         have hsplit : ¬ Good n (d - 1) R ∨ ¬ Good n (L - d) (d - 1) := by
-          by_contra h
-          push Not at h
-          have := good_of_good (good_comm.1 h.1) (good_comm.1 h.2)
-          rw [show d - 1 + (L - d) + 1 = L by omega] at this
-          exact hbad (good_comm.1 this)
+          simpa only [good_comm] using bad_split (d := d) hbad (by omega) (by omega)
         rcases hsplit with hb | hb
         · obtain ⟨f, p, hfp, h1, h2, hfg, hres⟩ := ih (g x) c (d - 1) R g hb (by omega) hR hg
           refine ⟨f, p, hfp, by omega, h2, fun i hi => hfg i (by omega), ?_⟩
@@ -411,13 +324,10 @@ private theorem adversary {N : ℕ} {n : ℕ} (S : Strategy N n) :
           exact hres
         · obtain ⟨f, p, hfp, h1, h2, hfg, hres⟩ :=
             ih (bumpLeft g c x x) x (L - d) (d - 1) (bumpLeft g c x) hb (by omega) (by omega)
-              (bumpLeft_peak hg hxc)
-          have hbg : ∀ i : Fin N, (i.val < x.val ∨ c.val ≤ i.val) → bumpLeft g c x i = g i :=
-            fun i hi => bumpLeft_out (by omega)
+              ((bump_peak hg).2 hxc)
           refine ⟨f, p, hfp, by omega, by omega, fun i hi => ?_, ?_⟩
-          · rw [hfg i (by omega), hbg i (by omega)]
-          · simp only [result, hfg x (Or.inl rfl)]
-            exact hres
+          · rw [hfg i (by omega), bumpLeft, ite_eq_right (by omega)]
+          · simpa only [result, hfg x (Or.inl rfl)] using hres
 
 /-- **For $n \ge 1$ evaluations and $N \ge F_{n+2}$ settings, where $F$ is the Fibonacci sequence,
 every adaptive strategy with $n$ evaluations returns a setting other than the peak of some strictly
@@ -437,25 +347,13 @@ theorem needed {n N : ℕ} (hn : 1 ≤ n) (hNF : fib (n + 2) ≤ N) (S : Strateg
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   cases S with
   | eval x next =>
-    set g : Fin N → ℝ := fun i => -|(i.val : ℝ) - x.val| with hgdef
+    let g : Fin N → ℝ := fun i => if i ≤ x then (i.val : ℝ) else -(i.val : ℝ)
     have hg : IsPeak g x := by
-      constructor
-      · intro i j hij hjx
-        rw [Fin.lt_def] at hij
-        rw [Fin.le_def] at hjx
-        have h1 : (i.val : ℝ) < j.val := by exact_mod_cast hij
-        have h2 : (j.val : ℝ) ≤ x.val := by exact_mod_cast hjx
-        simp only [hgdef]
-        rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
-        linarith
-      · intro i j hxi hij
-        rw [Fin.le_def] at hxi
-        rw [Fin.lt_def] at hij
-        have h1 : (i.val : ℝ) < j.val := by exact_mod_cast hij
-        have h2 : (x.val : ℝ) ≤ i.val := by exact_mod_cast hxi
-        simp only [hgdef]
-        rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
-        linarith
+      simp only [IsPeak, g, Fin.lt_def, Fin.le_def]
+      constructor <;> intro i j h₁ h₂
+      all_goals
+        have hij := Nat.cast_lt (α := ℝ) (m := i.val) (n := j.val)
+        split_ifs <;> grind
     have hf3 : fib (m + 1 + 2) = fib (m + 1) + fib (m + 2) := fib_add_two
     have hbad : ¬ Good m x.val (N - 1 - x.val) := by
       simp only [Good]
