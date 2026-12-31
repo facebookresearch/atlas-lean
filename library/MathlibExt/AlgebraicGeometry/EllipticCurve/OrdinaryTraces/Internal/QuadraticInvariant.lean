@@ -180,51 +180,29 @@ variable {O : ValuationSubring ℂ} {p : ℕ} [hp : Fact p.Prime]
 
 namespace ModularCoefficients
 
-private lemma swap_eval (P : ℤ[X][Y]) (x y : LaurentSeries ℚ) :
-    (Bivariate.swap P).eval₂ (aeval (R := ℤ) x).toRingHom y =
-      P.eval₂ (aeval (R := ℤ) y).toRingHom x := by
-  induction P using Polynomial.induction_on' with
-  | add P Q a b => rw [map_add, eval₂_add, eval₂_add, a, b]
-  | monomial i Q =>
-    induction Q using Polynomial.induction_on' with
-    | add Q R a b => rw [map_add, map_add, eval₂_add, eval₂_add, a, b]
-    | monomial j c =>
-      rw [Bivariate.swap_monomial_monomial, eval₂_monomial, eval₂_monomial]
-      simp only [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_def, eval₂_monomial]
-      ring
-
 private lemma swap_coeff (P : ℤ[X][Y]) (i j : ℕ) :
     ((Bivariate.swap P).coeff j).coeff i = (P.coeff i).coeff j := by
   induction P using Polynomial.induction_on' with
   | add P Q a b => simp only [map_add, coeff_add, a, b]
   | monomial m Q =>
-    induction Q using Polynomial.induction_on' with
-    | add Q R a b => simp only [map_add, coeff_add, a, b]
-    | monomial n c =>
-      rw [Bivariate.swap_monomial_monomial]
-      by_cases hi : m = i <;> by_cases hj : n = j <;> simp [hi, hj]
+    rw [Bivariate.swap_monomial, coeff_mul_C, coeff_map, coeff_C_mul_X_pow, coeff_monomial]
+    split <;> simp_all
 
 private lemma coeff_symm (P : ℤ[X][Y]) (h : EvalSymm P) (i j : ℕ) :
     (P.coeff i).coeff j = (P.coeff j).coeff i := by
-  have : Infinite (LaurentSeries ℚ) :=
-    Infinite.of_injective (algebraMap ℚ _) (algebraMap ℚ _).injective
-  have he (x : LaurentSeries ℚ) :
-      (Bivariate.swap P).map (aeval (R := ℤ) x).toRingHom =
-        P.map (aeval (R := ℤ) x).toRingHom := by
+  have : Infinite (LaurentSeries ℚ) := Infinite.of_injective _ PhiGen.evalAtJ_injective
+  have hs : Bivariate.swap P = P := by
+    apply Polynomial.map_injective evalAtJ PhiGen.evalAtJ_injective
     apply Polynomial.funext
     intro y
-    rw [eval_map, eval_map, swap_eval, h]
-  have hh : (Bivariate.swap P).coeff j = P.coeff j := by
-    apply Polynomial.map_injective (algebraMap ℤ (LaurentSeries ℚ)) (by
-      rw [RingHom.ext_int (algebraMap ℤ (LaurentSeries ℚ))
-        ((algebraMap ℚ _).comp (Int.castRingHom ℚ))]
-      exact (algebraMap ℚ _).injective.comp Int.cast_injective)
-    apply Polynomial.funext
-    intro x
-    have hi := congrArg (fun f : (LaurentSeries ℚ)[X] => f.coeff j) (he x)
-    simp only [coeff_map, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_def] at hi
-    rwa [eval_map, eval_map]
-  rw [← swap_coeff, hh]
+    rw [eval_map, eval_map, evalAtJ_def, h jq y]
+    have e : (eval₂RingHom (aeval (R := ℤ) jq).toRingHom y).comp
+        Bivariate.swap.toRingEquiv.toRingHom = eval₂RingHom (aeval (R := ℤ) y).toRingHom jq := by
+      refine Polynomial.ringHom_ext' (Polynomial.ringHom_ext' (RingHom.ext_int _ _) ?_) ?_
+      · simp [Bivariate.swap_X]
+      · simp [Bivariate.swap_Y]
+    exact DFunLike.congr_fun e P
+  rw [← swap_coeff, hs]
 
 variable (d : ModularPolynomialData p)
 
@@ -241,22 +219,15 @@ private lemma support_top {i j : ℕ} (h : (d.Φ.coeff i).coeff j ≠ 0) :
     i + j < 2 * p ∨ (i = p ∧ j = p) := by
   have htop : d.Φ.coeff (p + 1) = 1 := by rw [← degree_main d, d.monic.coeff_natDegree]
   have hp2 := hp.out.two_le
-  have hi : i ≤ p + 1 := by
-    rw [← degree_main d]
-    apply le_natDegree_of_ne_zero
-    rintro e
-    exact h (by rw [e, coeff_zero])
-  have hj := (le_natDegree_of_ne_zero h).trans (degree_upper d i)
-  by_cases hi' : i = p + 1
-  · rw [hi', htop, coeff_one] at h
-    split at h
-    · omega
-    · contradiction
-  by_cases hj' : j = p + 1
-  · rw [coeff_symm _ (d.evalSymm_of_prime p), hj', htop, coeff_one] at h
-    split at h
-    · omega
-    · contradiction
+  have bound {m n : ℕ} (hmn : (d.Φ.coeff m).coeff n ≠ 0) :
+      n ≤ p ∨ (n = p + 1 ∧ m = 0) := by
+    rcases ((le_natDegree_of_ne_zero hmn).trans (degree_upper d m)).lt_or_eq with hlt | rfl
+    · exact .inl (Nat.le_of_lt_succ hlt)
+    rw [coeff_symm _ (d.evalSymm_of_prime p), htop, coeff_one] at hmn
+    exact .inr ⟨rfl, of_not_not fun hm => hmn (ite_eq_right hm)⟩
+  have hj := bound h
+  rw [coeff_symm _ (d.evalSymm_of_prime p)] at h
+  have hi := bound h
   omega
 
 private lemma main_coeff : (d.Φ.coeff p).coeff p = -1 := by
@@ -285,34 +256,29 @@ private def scaledCoeff (u : O) (i : ℕ) : O :=
 private def scaled (u : O) : O[X] :=
   ∑ i ∈ Finset.range (p + 2), C (scaledCoeff d u i) * X ^ (p + 1 - i)
 
-private lemma scaledCoeff_zero {u : O} (hu : residue O u = 0) {i : ℕ} (hi : i ≠ p) :
-    residue O (scaledCoeff d u i) = 0 := by
-  rw [scaledCoeff, map_sum]
-  apply Finset.sum_eq_zero
-  intro j _
-  by_cases hz : (d.Φ.coeff i).coeff j = 0
-  · simp [hz]
-  have hs := (support_top d hz).resolve_right (fun h => hi h.1)
-  rw [map_mul, map_pow, hu, zero_pow (Nat.sub_pos_of_lt hs).ne', mul_zero]
-
-private lemma scaledCoeff_main {u : O} (hu : residue O u = 0) :
-    residue O (scaledCoeff d u p) = -1 := by
+/-- For modular polynomial data `d` of prime level `p` and `u` of zero residue in a valuation
+subring `O` of `ℂ`, the scaled coefficient reduces to `-1` at `i = p` and `0` otherwise. -/
+private lemma scaledCoeff_mod {u : O} (hu : residue O u = 0) (i : ℕ) :
+    residue O (scaledCoeff d u i) = if i = p then -1 else 0 := by
+  have vanish (j : ℕ) (h : ¬(i = p ∧ j = p)) :
+      residue O (((d.Φ.coeff i).coeff j : O) * u ^ (2 * p - (i + j))) = 0 := by
+    by_cases hz : (d.Φ.coeff i).coeff j = 0
+    · simp [hz]
+    have hs := (support_top d hz).resolve_right h
+    rw [map_mul, map_pow, hu, zero_pow (Nat.sub_pos_of_lt hs).ne', mul_zero]
   rw [scaledCoeff, map_sum, Finset.sum_eq_single_of_mem p (Finset.mem_range.2 (by omega))]
-  · rw [main_coeff, show 2 * p - (p + p) = 0 by omega, pow_zero, mul_one]
-    simp
-  intro j _ hj
-  by_cases hz : (d.Φ.coeff p).coeff j = 0
-  · simp [hz]
-  have hs := (support_top d hz).resolve_right (fun h => hj h.2)
-  rw [map_mul, map_pow, hu, zero_pow (Nat.sub_pos_of_lt hs).ne', mul_zero]
+  · split
+    · subst i; simp [main_coeff, two_mul]
+    · rename_i hi
+      exact vanish p (fun h => hi h.1)
+  · exact fun j _ hj => vanish j (fun h => hj h.2)
 
 private lemma scaled_mod {u : O} (hu : residue O u = 0) :
     (scaled d u).map (residue O) = -X := by
   rw [scaled, Polynomial.map_sum, Finset.sum_eq_single_of_mem p (Finset.mem_range.2 (by omega))]
-  · rw [Polynomial.map_mul, map_C, scaledCoeff_main d hu, Polynomial.map_pow, map_X,
-      show p + 1 - p = 1 by omega]; simp
+  · simp [scaledCoeff_mod d hu]
   intro i _ hi
-  rw [Polynomial.map_mul, map_C, scaledCoeff_zero d hu hi, C_0, zero_mul]
+  simp [scaledCoeff_mod d hu, hi]
 
 private lemma scaledCoeff_coe {x : ℂ} (hx : x ≠ 0) {u : O} (hu : O.subtype u = x⁻¹) (i : ℕ) :
     O.subtype (scaledCoeff d u i) = x⁻¹ ^ (2 * p) *
