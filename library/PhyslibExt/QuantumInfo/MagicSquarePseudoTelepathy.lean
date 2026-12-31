@@ -241,12 +241,12 @@ private lemma ops (b : Bool) (r i : Q) :
     simp [line, pauliSquare, Matrix.IsHermitian, Matrix.conjTranspose_kronecker,
       PauliMatrix.pauliMatrix_selfAdjoint, ← Matrix.mul_kronecker_mul]
 
-private lemma comm0 (b : Bool) (r : Q) : Commute (line b r 0) (line b r 1) := by
-  change _ * _ = _ * _
-  ext ⟨i, j⟩ ⟨k, l⟩
-  cases b <;> fin_cases r <;> fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    norm_num [line, pauliSquare, ← Matrix.mul_kronecker_mul, PauliMatrix.pauliMatrix,
-      Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply, Fintype.sum_prod_type]
+private lemma commAll (b : Bool) (r i j : Q) : Commute (line b r i) (line b r j) := by
+  rw [commute_iff_eq]
+  ext x y : 1
+  -- Reversing the product introduces either no sign changes or one in each tensor factor.
+  cases b <;> fin_cases r <;> fin_cases i <;> fin_cases j <;>
+    simp [line, pauliSquare, ← Matrix.mul_kronecker_mul]
 
 private lemma product0 (b : Bool) (r : Q) :
     line b r 0 * line b r 1 * line b r 2 = sg b • (1 : Mat) := by
@@ -282,33 +282,6 @@ private lemma pcSame {A : Mat} (h : A * A = 1) (u : Bool) :
 
 private lemma pcSum (A : Mat) : (∑ u : Bool, piece A u) = 1 := by
   simp [piece, sg, smul_add]; module
-
-private lemma commAll (b : Bool) (r i j : Q) : Commute (line b r i) (line b r j) := by
-  let L := line b r; have h := comm0 b r; have he := product0 b r
-  have hr : L 2 = sg b • (L 1 * L 0) := by
-    calc
-      _ = (L 1 * L 0) * (L 0 * L 1 * L 2) := by
-        rw [show (L 1 * L 0) * (L 0 * L 1 * L 2) = L 1 * (L 0 * L 0) * L 1 * L 2 by
-            simp [Matrix.mul_assoc],
-          (ops b r 0).2, mul_one, (ops b r 1).2, one_mul]
-      _ = _ := by rw [he, Matrix.mul_smul, mul_one]
-  change Commute (L i) (L j); have hc : Commute (L 0) (L 1) := h
-  have ha : Commute (L 0) (L 2) := by
-    rw [hr]
-    exact (hc.mul_right (Commute.refl _)).smul_right _
-  have hb : Commute (L 1) (L 2) := by
-    rw [hr]
-    exact ((Commute.refl _).mul_right hc.symm).smul_right _
-  fin_cases i <;> fin_cases j
-  · exact Commute.refl _
-  · exact hc
-  · exact ha
-  · exact hc.symm
-  · exact Commute.refl _
-  · exact hb
-  · exact ha.symm
-  · exact hb.symm
-  · exact Commute.refl _
 
 /-- **Joint eigenspace for a local answer.** Select row $q$ (`false`) or column $q$ (`true`)
 of the signed Pauli square, with successive observables $M_0,M_1,M_2$. For answer bits $s_j$,
@@ -352,23 +325,22 @@ lemma pauli_relations (column : Bool) (q : Fin 3) :
 private lemma ptotal (b : Bool) (r : Q) : (∑ s : Ans, P b r s) = 1 := by
   simp only [Ans, Fintype.sum_prod_type, P, ← Matrix.mul_sum, pcSum, mul_one]
 
-private lemma pHerm (b : Bool) (r : Q) (s : Ans) : (P b r s)ᴴ = P b r s := by
-  unfold P
-  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]
-  simp_rw [pcHerm (ops b r _).1.eq]
-  rw [(pcPair (commAll b r 1 0) s.2.1 s.1).eq,
-    ((pcPair (commAll b r 2 0) s.2.2 s.1).mul_right
-        (pcPair (commAll b r 2 1) s.2.2 s.2.1)).eq]
-
-private lemma pId (b : Bool) (r : Q) (s : Ans) : P b r s * P b r s = P b r s := by
+private lemma pStarProjection (b : Bool) (r : Q) (s : Ans) : IsStarProjection (P b r s) := by
   let U := fun i : Q ↦ piece (line b r i) (bit s i)
+  have hp (i : Q) : IsStarProjection (U i) :=
+    ⟨pcSame (ops b r i).2 _, pcHerm (ops b r i).1.eq _⟩
   have hc (i j : Q) : Commute (U i) (U j) := pcPair (commAll b r i j) ..
-  have hi (i : Q) : U i * U i = U i := pcSame (ops b r i).2 _
-  change (U 0 * U 1 * U 2) * (U 0 * U 1 * U 2) = U 0 * U 1 * U 2
-  rw [← sq, ((hc 0 2).mul_left (hc 1 2)).mul_pow, hc 0 1 |>.mul_pow]; simp only [sq, hi]
+  exact ((hp 0).mul (hp 1) (hc 0 1)).mul (hp 2) ((hc 0 2).mul_left (hc 1 2))
 
-private lemma ppos (b : Bool) (r : Q) (s : Ans) : (P b r s).PosSemidef := by
-  have h := Matrix.posSemidef_self_mul_conjTranspose (P b r s); rwa [pHerm, pId] at h
+private lemma pHerm (b : Bool) (r : Q) (s : Ans) : (P b r s)ᴴ = P b r s :=
+  (pStarProjection b r s).isSelfAdjoint
+
+private lemma pId (b : Bool) (r : Q) (s : Ans) : P b r s * P b r s = P b r s :=
+  (pStarProjection b r s).isIdempotentElem
+
+open scoped MatrixOrder in
+private lemma ppos (b : Bool) (r : Q) (s : Ans) : (P b r s).PosSemidef :=
+  (pStarProjection b r s).nonneg.posSemidef
 
 private lemma pEig (b : Bool) (r i : Q) (s : Ans) :
     P b r s * line b r i = sg (bit s i) • P b r s := by
@@ -395,10 +367,8 @@ private lemma pOdd (b : Bool) (r : Q) (s : Ans) (h : parity s ≠ sg b) : P b r 
 
 private lemma leftEig (b : Bool) (r i : Q) (s : Ans) :
     line b r i * P b r s = sg (bit s i) • P b r s := by
-  have h := congrArg Matrix.conjTranspose (pEig b r i s)
-  rw [Matrix.conjTranspose_mul, pHerm, (ops b r i).1.eq, Matrix.conjTranspose_smul,
-    pHerm] at h
-  cases hb : bit s i <;> simpa [sg, hb] using h
+  have h (k : Q) := pcComm (commAll b r k i) (bit s k)
+  exact (((h 0).mul_left (h 1)).mul_left (h 2)).eq.symm.trans (pEig b r i s)
 
 private lemma clash {A B M : Mat} {s t : Bool} (hs : s ≠ t) (ha : A * M = sg s • A)
     (hb : M * B = sg t • B) : A * B = 0 := by
@@ -481,16 +451,10 @@ private lemma lose (r c : Q) (s t : Ans) (h : ¬wins r c s t) : born r c s t = 0
 open scoped Classical in
 private lemma sure (r c : Q) :
     ∑ s : Ans, ∑ t : Ans, (if wins r c s t then born r c s t else 0) = 1 := by
-  classical
-  have eq (s t : Ans) : (if wins r c s t then born r c s t else 0) = born r c s t := by
-    by_cases h : wins r c s t
-    · rw [ite_eq_left h]
-    · rw [ite_eq_right h, lose r c s t h]
-  calc
-    _ = ∑ s : Ans, ∑ t : Ans, born r c s t := by
-      apply sum_congr rfl; intro s _
-      apply sum_congr rfl; intro t _; exact eq s t
-    _ = 1 := mass_one r c
+  have eq (s t : Ans) : (if wins r c s t then born r c s t else 0) = born r c s t :=
+    ite_eq_left_iff.mpr fun h ↦ (lose r c s t h).symm
+  simp_rw [eq]
+  exact mass_one r c
 
 /-- **Simultaneous row and column measurements.** For a row (`false`) or column (`true`),
 select one of the three lines. Alice uses the row projectors; Bob uses the transposes of the
