@@ -19,12 +19,12 @@ import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 A normalized newform `f = ∑ aₙ qⁿ` of weight `2` on `Γ₀(N)` (`CuspForm.IsGamma0Newform`) satisfies
 `U_p f = a_p f` for every prime `p ∣ N` (`CuspForm.IsGamma0Newform.heckeULin_eq_smul`), so it is a
 normalized eigenform (`CuspForm.IsGamma0Newform.isNormalizedEigenform`).
-`CuspForm.IsGamma0Newform.heckeULin_eigen` states both. The Fricke sign `f ∣ W_N = -ε f`,
-`ε = ±1`, is `CuspForm.IsGamma0Newform.exists_fricke_eq_neg_smul`.
+`CuspForm.IsGamma0Newform.heckeULin_eq_and_isNormalizedEigenform` states both. The Fricke sign
+`f ∣ W_N = -ε f`, `ε = ±1`, is `CuspForm.IsGamma0Newform.exists_fricke_eq_neg_smul`.
 
-The form `U_p f` is new (`CuspForm.heckeULin_mem_newSubmoduleGamma0`) and has the
-`T_ℓ`-eigenvalues of `f`, since `U_p` commutes with every `T_ℓ`, `ℓ ∤ N`
-(`CuspForm.heckeTLin_heckeULin_comm`). By multiplicity one
+The form `U_p f` belongs to the new subspace (`CuspForm.heckeULin_mem_newSubmoduleGamma0`).
+For every prime `ℓ ∤ N` it satisfies `T_ℓ (U_p f) = a_ℓ (U_p f)`, by
+`CuspForm.heckeTLin_heckeULin_comm` and the eigenform equation for `f`. By multiplicity one
 (`CuspForm.IsGamma0Newform.eq_smul_of_mem_newSubmoduleGamma0_of_heckeTLin_eq`) it is `c f` with
 `c = a₁(U_p f)`, and comparing first coefficients (`ModularFormClass.heckeU_eq_smul_iff`) gives
 `c = a_p`.
@@ -85,8 +85,9 @@ Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2
 
 Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Corollary 3.7 and its proof, p. 4)
 (not read; unverified). -/
-theorem IsGamma0Newform.heckeULin_eigen (hf : IsGamma0Newform f) :
-    (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
+theorem IsGamma0Newform.heckeULin_eq_and_isNormalizedEigenform
+    {N : ℕ} [NeZero N] {f : CuspForm (Gamma0 N) 2} (hf : IsGamma0Newform f) :
+    (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), heckeULin 2 hpN f = qCoeff f p • f) ∧
       f.IsNormalizedEigenform :=
   ⟨fun _ hp hpN => hf.heckeULin_eq_smul hp hpN, hf.isNormalizedEigenform⟩
 

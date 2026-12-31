@@ -20,7 +20,8 @@ example {N p : ℕ} [NeZero N] {k : ℤ} (hp : p.Prime) (hpN : p ∣ N)
     CuspForm.heckeULin k hpN f ∈ CuspForm.oldSubmoduleGamma0 N k :=
   CuspForm.heckeULin_mem_oldSubmoduleGamma0 hp hpN hf
 
--- In particular `U_p` maps the forms `g(pz)` from level `N / p` into the old subspace.
+-- In particular `U_p` maps the forms `p ^ (k - 1) g(pz)`, `g` of level `N / p`, into the old
+-- subspace.
 example {N p : ℕ} [NeZero N] {k : ℤ} (hp : p.Prime) (hpN : p ∣ N)
     (g : CuspForm (Gamma0 (N / p)) k) :
     CuspForm.heckeULin k hpN (CuspForm.rescaleLin (dvd_of_eq (Nat.mul_div_cancel' hpN)) k g) ∈
