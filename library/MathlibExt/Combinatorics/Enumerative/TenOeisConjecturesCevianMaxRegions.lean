@@ -154,16 +154,9 @@ private theorem cell_open (f : ι → E →L[ℝ] ℝ) (t : ι → ℝ) (s : Fin
 
 private theorem card_range_eq_of_code_eq {α β γ : Type*} (f : α → β) (g : α → γ)
     (h : ∀ x y, f x = f y ↔ g x = g y) : Nat.card (range f) = Nat.card (range g) := by
-  classical
-  let F : range f → range g := fun b => ⟨g b.prop.choose, mem_range_self _⟩
-  apply Nat.card_congr (Equiv.ofBijective F ⟨?_, ?_⟩)
-  · intro x y hxy
-    apply Subtype.ext
-    exact x.prop.choose_spec.symm.trans
-      (((h _ _).mpr (congrArg Subtype.val hxy)).trans y.prop.choose_spec)
-  · rintro ⟨_, a, rfl⟩
-    refine ⟨⟨f a, mem_range_self _⟩, Subtype.ext ?_⟩
-    exact (h _ _).mp (Exists.choose_spec (mem_range_self (f := f) a))
+  rw [← Nat.card_congr (Setoid.quotientKerEquivRange f),
+    ← Nat.card_congr (Setoid.quotientKerEquivRange g)]
+  exact Nat.card_congr (Quotient.congrRight h)
 
 private theorem components_card (f : ι → E →L[ℝ] ℝ) (t : ι → ℝ) (s : Finset ι) :
     Nat.card (ConnectedComponents ↥(cutFree f t s)) =
@@ -246,17 +239,8 @@ private theorem patterns_insert (f : ι → E →L[ℝ] ℝ) (t : ι → ℝ) (s
     obtain ⟨x, _, rfl⟩ := mem_patterns.mp ha
     exact fun h => hi (mem_code.mp h).1
   have hcode (x : E) : code f t (insert i s) x =
-      if f i x < t i then insert i (code f t s x) else code f t s x := by
-    ext j
-    by_cases h : f i x < t i
-    · by_cases hji : j = i
-      · subst j
-        simp [mem_code, h]
-      · simp [mem_code, h, hji]
-    · by_cases hji : j = i
-      · subst j
-        simp [mem_code, h]
-      · simp [mem_code, h, hji]
+      if f i x < t i then insert i (code f t s x) else code f t s x :=
+    Finset.filter_insert (fun j => f j x < t j) i s
   have hLR : patterns f t (insert i s) (cutFree f t (insert i s)) =
       L.image (insert i) ∪ R := by
     ext a
@@ -398,39 +382,13 @@ private noncomputable abbrev planeCount (X Y Z : Finset ℝ) : ℕ :=
   let s := marks X Y Z
   (patterns lineFun Prod.snd s (planeFree s)).card
 
-private theorem mem_planeFree {X Y Z : Finset ℝ} {p : Plane} :
-    p ∈ planeFree (marks X Y Z) ↔ p.1 ∉ X ∧ p.2 ∉ Y ∧ p.1 + p.2 ∉ Z := by
-  constructor
-  · intro h
-    exact ⟨fun hx => h (0, p.1) (mem_marks.mpr (Or.inl ⟨rfl, hx⟩)) rfl,
-      fun hy => h (1, p.2) (mem_marks.mpr (Or.inr (Or.inl ⟨rfl, hy⟩))) rfl,
-      fun hz => h (2, p.1 + p.2) (mem_marks.mpr (Or.inr (Or.inr ⟨rfl, hz⟩))) rfl⟩
-  · rintro ⟨hx, hy, hz⟩ ⟨i, r⟩ hi
-    rcases mem_marks.mp hi with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩
-    · intro he
-      change p.1 = r at he
-      exact hx (he.symm ▸ h)
-    · intro he
-      change p.2 = r at he
-      exact hy (he.symm ▸ h)
-    · intro he
-      change p.1 + p.2 = r at he
-      exact hz (he.symm ▸ h)
-
-private theorem plane_code_eq {X Y Z : Finset ℝ} {p q : Plane} :
-    code lineFun Prod.snd (marks X Y Z) p = code lineFun Prod.snd (marks X Y Z) q ↔
-      (∀ r ∈ X, p.1 < r ↔ q.1 < r) ∧ (∀ r ∈ Y, p.2 < r ↔ q.2 < r) ∧
-        (∀ r ∈ Z, p.1 + p.2 < r ↔ q.1 + q.2 < r) := by
-  rw [code_eq_iff]
-  constructor
-  · exact fun h => ⟨fun r hr => h (0, r) (mem_marks.mpr (Or.inl ⟨rfl, hr⟩)),
-      fun r hr => h (1, r) (mem_marks.mpr (Or.inr (Or.inl ⟨rfl, hr⟩))),
-      fun r hr => h (2, r) (mem_marks.mpr (Or.inr (Or.inr ⟨rfl, hr⟩)))⟩
-  · rintro ⟨hX, hY, hZ⟩ ⟨i, r⟩ hr
-    rcases mem_marks.mp hr with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩
-    · exact hX r h
-    · exact hY r h
-    · exact hZ r h
+/-- For finite sets of real levels `X`, `Y`, `Z`, a predicate `P` on `Fin 3 × ℝ` holds on
+all marks iff it holds on `X` tagged by `0`, `Y` tagged by `1` and `Z` tagged by `2`. -/
+private theorem forall_mem_marks {X Y Z : Finset ℝ} {P : Fin 3 × ℝ → Prop} :
+    (∀ i ∈ marks X Y Z, P i) ↔
+      (∀ x ∈ X, P (0, x)) ∧ (∀ y ∈ Y, P (1, y)) ∧ ∀ z ∈ Z, P (2, z) := by
+  classical
+  simp only [marks, Finset.forall_mem_union, Finset.forall_mem_image, and_assoc]
 
 private theorem plane_section (s : Finset (Fin 3 × ℝ)) (U : Set Plane) (R : Finset ℝ)
     (p : ℝ → Plane) (hp : ∀ x, p x ∈ U ↔ x ∈ cutFree realId id R)
@@ -467,12 +425,12 @@ private theorem planeCount_insert_zero (X : Finset ℝ) (r : ℝ) [DecidableEq �
   congr 1
   apply plane_section _ _ ∅ (fun x => (r, x))
   · intro x
-    simp [realCut_iff, mem_planeFree, hr, lineFun]
+    rw [realCut_iff]
+    simp [cutFree, ↓forall_mem_marks, lineFun, ne_eq, ← not_and, ← not_exists, hr]
   · rintro ⟨x, y⟩ ⟨_, h⟩
     exact ⟨y, Prod.ext h.symm rfl⟩
   · intro x y
-    rw [plane_code_eq, code_eq_iff]
-    simp
+    simp [code_eq_iff, ↓forall_mem_marks, lineFun, realId]
 
 private theorem planeCount_insert_one (X Y : Finset ℝ) (r : ℝ) [DecidableEq ℝ]
     (hr : r ∉ Y) :
@@ -484,12 +442,12 @@ private theorem planeCount_insert_one (X Y : Finset ℝ) (r : ℝ) [DecidableEq 
   congr 1
   apply plane_section _ _ X (fun x => (x, r))
   · intro x
-    simp [realCut_iff, mem_planeFree, hr, lineFun]
+    rw [realCut_iff]
+    simp [cutFree, ↓forall_mem_marks, lineFun, ne_eq, ← not_and, ← not_exists, hr]
   · rintro ⟨x, y⟩ ⟨_, h⟩
     exact ⟨x, Prod.ext rfl h.symm⟩
   · intro x y
-    rw [plane_code_eq, code_eq_iff]
-    simp
+    simp [code_eq_iff, ↓forall_mem_marks, lineFun, realId]
 
 private theorem planeCount_insert_two (X Y Z : Finset ℝ) (r : ℝ) [DecidableEq ℝ]
     (hr : r ∉ Z) :
@@ -502,55 +460,22 @@ private theorem planeCount_insert_two (X Y Z : Finset ℝ) (r : ℝ) [DecidableE
   congr 1
   apply plane_section _ _ (X ∪ Y.image (fun y => r - y)) (fun x => (x, r - x))
   · intro x
-    have hx : x + (r - x) = r := by ring
-    simp only [realCut_iff, mem_inter_iff, mem_planeFree, mem_ofPred_eq, lineFun,
-      direction_two, hx, hr, not_false_eq_true, and_true, Finset.mem_union, not_or,
-      Finset.mem_image]
-    constructor
-    · rintro ⟨hX, hY⟩
-      exact ⟨hX, fun ⟨y, hy, he⟩ => hY ((show r - x = y by linarith) ▸ hy)⟩
-    · rintro ⟨hX, hY⟩
-      exact ⟨hX, fun h => hY ⟨r - x, h, by ring⟩⟩
+    rw [realCut_iff]
+    simp [cutFree, ↓forall_mem_marks, lineFun, ne_eq, ← not_and, ← not_exists, hr,
+      Finset.mem_image, sub_eq_iff_comm (c := x)]
   · rintro ⟨x, y⟩ ⟨_, h⟩
     change x + y = r at h
     exact ⟨x, Prod.ext rfl (by dsimp; linarith)⟩
   · intro x y
-    rw [plane_code_eq, code_eq_iff]
-    have hx := realCut_iff.mp x.prop
-    have hy := realCut_iff.mp y.prop
-    have compare (v : ℝ) (hv : v ∈ Y) :
-        (r - x.1 < v ↔ r - y.1 < v) ↔ (x.1 < r - v ↔ y.1 < r - v) := by
-      have hx' : x.1 ≠ r - v := fun h => hx (h ▸ Finset.mem_union_right _
-        (Finset.mem_image_of_mem _ hv))
-      have hy' : y.1 ≠ r - v := fun h => hy (h ▸ Finset.mem_union_right _
-        (Finset.mem_image_of_mem _ hv))
-      have hx'' : r - x.1 < v ↔ ¬ x.1 < r - v := by
-        constructor
-        · intro h₁ h₂
-          linarith
-        · intro h
-          have := lt_of_le_of_ne (le_of_not_gt h) hx'.symm
-          linarith
-      have hy'' : r - y.1 < v ↔ ¬ y.1 < r - v := by
-        constructor
-        · intro h₁ h₂
-          linarith
-        · intro h
-          have := lt_of_le_of_ne (le_of_not_gt h) hy'.symm
-          linarith
-      rw [hx'', hy'', not_iff_not]
-    simp only [realId, ContinuousLinearMap.id_apply, id_eq, add_sub_cancel,
-      iff_self, implies_true, and_true]
-    constructor
-    · rintro ⟨hX, hY⟩ a ha
-      rcases Finset.mem_union.mp ha with h | h
-      · exact hX a h
-      · obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp h
-        exact (compare v hv).mp (hY v hv)
-    · intro h
-      exact ⟨fun a ha => h a (Finset.mem_union_left _ ha),
-        fun v hv => (compare v hv).mpr (h _ (Finset.mem_union_right _
-          (Finset.mem_image_of_mem _ hv)))⟩
+    simp only [code_eq_iff, forall_mem_marks, lineFun, direction_zero, direction_one,
+      direction_two, realId, ContinuousLinearMap.id_apply, id_eq, add_sub_cancel,
+      iff_self, implies_true, and_true, Finset.forall_mem_union, Finset.forall_mem_image]
+    refine and_congr_right' (forall_congr' fun v => forall_congr' fun hv => ?_)
+    have hm : r - v ∈ X ∪ Y.image (fun y => r - y) :=
+      Finset.mem_union_right _ (Finset.mem_image_of_mem _ hv)
+    have flip (u : ℝ) (hu : u ≠ r - v) : r - u < v ↔ ¬ u < r - v := by
+      rw [sub_lt_comm, not_lt, hu.symm.le_iff_lt]
+    rw [flip x (x.prop _ hm), flip y (y.prop _ hm), not_iff_not]
 
 private theorem planeCount_grid (X Y : Finset ℝ) :
     planeCount X Y ∅ = (X.card + 1) * (Y.card + 1) := by
@@ -981,27 +906,8 @@ private theorem balanced_score (n : ℕ) :
   symm
   apply (Nat.ceil_eq_iff hp.ne').mpr
   rw [Nat.cast_sub (Nat.succ_le_of_lt hp), Nat.cast_one]
-  rcases hcases with h | h | h
-  · have h₁ : (n + 1) / 3 = k := by omega
-    have h₂ : (n + 2) / 3 = k := by omega
-    rw [h₁, h₂]
-    rw [h]
-    unfold score
-    push_cast
-    constructor <;> nlinarith
-  · have h₁ : (n + 1) / 3 = k := by omega
-    have h₂ : (n + 2) / 3 = k + 1 := by omega
-    rw [h₁, h₂]
-    rw [h]
-    unfold score
-    push_cast
-    constructor <;> nlinarith
-  · have h₁ : (n + 1) / 3 = k + 1 := by omega
-    have h₂ : (n + 2) / 3 = k + 1 := by omega
-    rw [h₁, h₂]
-    rw [h]
-    unfold score
-    push_cast
+  rcases hcases with h | h | h <;> rw [h] <;>
+    norm_num [Nat.add_assoc, Nat.mul_add_div (by decide : 3 > 0), score] <;>
     constructor <;> nlinarith
 
 private theorem exists_plane_max (n : ℕ) :
