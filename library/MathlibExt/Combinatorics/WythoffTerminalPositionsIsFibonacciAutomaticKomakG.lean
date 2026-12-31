@@ -120,80 +120,44 @@ private theorem A_neg (n s : ℕ)
   dsimp [error] at h
   apply (Nat.floor_eq_iff (mul_nonneg n.cast_nonneg Real.goldenRatio_pos.le)).mpr
   constructor <;> nlinarith [h.1, h.2]
-private theorem step_positive (n s : ℕ) (hn : 0 < n) (hns : n < s)
-    (he : 0 < error (n, s)) (hb : -cap < error (n, s) ∧ error (n, s) < alpha) :
-    komakG s = 1 - komakG n ∧ komakG (s + 1) = 1 := by
-  have h0 : error (fibValuePairStep (n, s) false) < 0 := by
-    rw [error_read]
-    simp only [Bool.false_eq_true, ite_false, add_zero]
-    exact mul_neg_of_neg_of_pos (by linarith [Real.one_lt_goldenRatio]) he
+/-- If the error of `(n, s)` lies strictly between `-cap` and `alpha`, then reading the digit `1`
+gives a pair with positive error, and `A (s + 1) + 1 = n + s + 2`, where `A k` is the floor of
+`k * phi`. -/
+private theorem read_true (n s : ℕ) (hb : -cap < error (n, s) ∧ error (n, s) < alpha) :
+    0 < error (fibValuePairStep (n, s) true) ∧ A (s + 1) + 1 = n + s + 2 := by
   have h1 : 0 < error (fibValuePairStep (n, s) true) := by
-    rw [error_read]
-    simp only [ite_true]
+    rw [error_read, ite_eq_left rfl]
     have h := mul_lt_mul_of_neg_left hb.2 (by linarith [Real.one_lt_goldenRatio] : 1 - phi < 0)
     dsimp [alpha, cap, phi] at *
     nlinarith [Real.goldenRatio_sq]
-  have hf : A n + 1 = s := A_pos n s (by omega) ⟨he, (error_small _ hb).2⟩
-  have hs : A s = n + s := by
-    simpa [fibValuePairStep] using
-      A_neg (fibValuePairStep (n, s) false).1 (fibValuePairStep (n, s) false).2
-        ⟨(error_small _ (read_bounds _ _ hb)).1, h0⟩
-  have hs1 : A (s + 1) + 1 = n + s + 2 := by
-    simpa [fibValuePairStep] using
-      A_pos (fibValuePairStep (n, s) true).1 (fibValuePairStep (n, s) true).2
-        (by simp [fibValuePairStep]) ⟨h1, (error_small _ (read_bounds _ _ hb)).2⟩
-  constructor
-  · apply komak_flip s n hns
-    rw [B_eq]
-    omega
-  · apply komak_gap (s + 1) n
-    · rw [B_eq]
-      omega
-    · have := B_spacing n (n + 1) (by omega)
-      rw [B_eq n] at this
-      omega
+  exact ⟨h1, A_pos (s + 1) (n + s + 2) (by omega)
+    ⟨h1, (error_small _ (read_bounds (n, s) true hb)).2⟩⟩
+private theorem step_positive (n s : ℕ) (hns : n < s)
+    (he : 0 < error (n, s)) (hb : -cap < error (n, s) ∧ error (n, s) < alpha)
+    (h0 : error (fibValuePairStep (n, s) false) < 0) (hs1 : A (s + 1) + 1 = n + s + 2) :
+    komakG s = 1 - komakG n ∧ komakG (s + 1) = 1 := by
+  have hf := A_pos n s (by omega) ⟨he, (error_small _ hb).2⟩
+  have hs := A_neg s (n + s) ⟨(error_small _ (read_bounds (n, s) false hb)).1, h0⟩
+  have hB := B_eq n
+  have hB' := B_spacing n (n + 1) (by omega)
+  exact ⟨komak_flip s n hns (by omega), komak_gap (s + 1) n (by omega) (by omega)⟩
 private theorem step_negative (n s : ℕ) (hn : 0 < n) (hns : n < s)
-    (he : error (n, s) < 0) (hb : -cap < error (n, s) ∧ error (n, s) < alpha) :
+    (he : error (n, s) < 0) (hb : -cap < error (n, s) ∧ error (n, s) < alpha)
+    (h0 : 0 < error (fibValuePairStep (n, s) false)) (hs1 : A (s + 1) + 1 = n + s + 2) :
     komakG s = 1 ∧ komakG (s + 1) = 1 - komakG n := by
-  have h0 : 0 < error (fibValuePairStep (n, s) false) := by
-    rw [error_read]
-    simp only [Bool.false_eq_true, ite_false, add_zero]
-    exact mul_pos_of_neg_of_neg (by linarith [Real.one_lt_goldenRatio]) he
-  have h1 : 0 < error (fibValuePairStep (n, s) true) := by
-    rw [error_read]
-    simp only [ite_true]
-    have h := mul_pos_of_neg_of_neg (by linarith [Real.one_lt_goldenRatio] : 1 - phi < 0) he
-    dsimp [cap]
-    linarith [Real.goldenRatio_lt_two]
-  have hf : A n = s := A_neg n s ⟨(error_small _ hb).1, he⟩
-  have hs : A s + 1 = n + s := by
-    simpa [fibValuePairStep] using
-      A_pos (fibValuePairStep (n, s) false).1 (fibValuePairStep (n, s) false).2
-        (by simp [fibValuePairStep]; omega) ⟨h0, (error_small _ (read_bounds _ _ hb)).2⟩
-  have hs1 : A (s + 1) + 1 = n + s + 2 := by
-    simpa [fibValuePairStep] using
-      A_pos (fibValuePairStep (n, s) true).1 (fibValuePairStep (n, s) true).2
-        (by simp [fibValuePairStep]) ⟨h1, (error_small _ (read_bounds _ _ hb)).2⟩
-  have hp : A (n - 1) + 2 = s := by
-    have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
-    have hf' : A (n - 1) = s - 2 := by
-      apply (Nat.floor_eq_iff (mul_nonneg (n - 1).cast_nonneg Real.goldenRatio_pos.le)).mpr
-      have hs2 : 2 ≤ s := by omega
-      have hcast' : ((s - 2 : ℕ) : ℝ) = (s : ℝ) - 2 := by rw [Nat.cast_sub hs2]; norm_num
-      rw [hcast, hcast']
-      dsimp [error, cap] at he hb
-      constructor <;>
-        nlinarith [hb.1, Real.goldenRatio_sq, Real.one_lt_goldenRatio, Real.goldenRatio_lt_two]
-    omega
-  constructor
-  · apply komak_gap s (n - 1)
-    · rw [B_eq]
-      omega
-    · rw [show n - 1 + 1 = n by omega, B_eq]
-      omega
-  · apply komak_flip (s + 1) n (by omega)
-    rw [B_eq]
-    omega
+  have hf := A_neg n s ⟨(error_small _ hb).1, he⟩
+  have hs := A_pos s (n + s) (by omega) ⟨h0, (error_small _ (read_bounds (n, s) false hb)).2⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨t, rfl⟩ : ∃ t, s = t + 2 := ⟨s - 2, by omega⟩
+  have hp : A m = t := by
+    apply A_neg
+    dsimp [error, cap, phi] at he hb ⊢
+    push_cast at he hb
+    constructor <;>
+      nlinarith [hb.1, Real.goldenRatio_sq, Real.one_lt_goldenRatio, Real.goldenRatio_lt_two]
+  have hB := B_eq m
+  have hB' := B_eq (m + 1)
+  exact ⟨komak_gap (t + 2) m (by omega) (by omega), komak_flip _ (m + 1) (by omega) (by omega)⟩
 private def Spec (p : ℕ × ℕ) (q : Fin 5) : Prop :=
   if q = 0 then p = (0, 0)
   else 0 < p.1 ∧ p.1 < p.2 ∧
@@ -210,36 +174,18 @@ private theorem spec_read (p : ℕ × ℕ) (q : Fin 5) (b : Bool)
   all_goals
     simp only [Spec] at h
     obtain ⟨hn, hns, he, hg⟩ := h
-  all_goals
+    obtain ⟨hr1, hs1⟩ := read_true n s hb
+    have hd : 1 - phi < 0 := by linarith [Real.one_lt_goldenRatio]
     have hr0 : error (fibValuePairStep (n, s) false) = (1 - phi) * error (n, s) := by
       simp [error_read]
-    have hr1 : 0 < error (fibValuePairStep (n, s) true) := by
-      rw [error_read]
-      simp only [ite_true]
-      have hh := mul_lt_mul_of_neg_left hb.2
-        (by linarith [Real.one_lt_goldenRatio] : 1 - phi < 0)
-      dsimp [alpha, cap, phi] at *
-      nlinarith [Real.goldenRatio_sq]
-  · have hg' := step_positive n s hn hns he hb
-    have hr : error (fibValuePairStep (n, s) false) < 0 := by
-      rw [hr0]
-      exact mul_neg_of_neg_of_pos (by linarith [Real.one_lt_goldenRatio]) he
-    cases b <;> simp_all [Spec, delta, output, fibValuePairStep]; omega
-  · have hg' := step_negative n s hn hns he hb
-    have hr : 0 < error (fibValuePairStep (n, s) false) := by
-      rw [hr0]
-      exact mul_pos_of_neg_of_neg (by linarith [Real.one_lt_goldenRatio]) he
-    cases b <;> simp_all [Spec, delta, output, fibValuePairStep]; omega
-  · have hg' := step_positive n s hn hns he hb
-    have hr : error (fibValuePairStep (n, s) false) < 0 := by
-      rw [hr0]
-      exact mul_neg_of_neg_of_pos (by linarith [Real.one_lt_goldenRatio]) he
-    cases b <;> simp_all [Spec, delta, output, fibValuePairStep]; omega
-  · have hg' := step_negative n s hn hns he hb
-    have hr : 0 < error (fibValuePairStep (n, s) false) := by
-      rw [hr0]
-      exact mul_pos_of_neg_of_neg (by linarith [Real.one_lt_goldenRatio]) he
-    cases b <;> simp_all [Spec, delta, output, fibValuePairStep]; omega
+    -- The error is positive in states 1 and 3 and negative in states 2 and 4.
+    first
+    | have hr := hr0.trans_lt (mul_neg_of_neg_of_pos hd he)
+      have hg' := step_positive n s hns he hb hr hs1
+    | have hr := (mul_pos_of_neg_of_neg hd he).trans_eq hr0.symm
+      have hg' := step_negative n s hn hns he hb hr hs1
+    cases b <;> simp_all [Spec, delta, output, fibValuePairStep]
+    omega
 private theorem state_spec (w : List Bool) : Spec (fibValuePair w) (state w) := by
   induction w using List.reverseRecOn with
   | nil => simp [Spec, fibValuePair, state]
