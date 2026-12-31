@@ -14,11 +14,11 @@ The machine may start in any state with any head position on a tape with finitel
 
 ## Proof depends on
 
-- [One step of a counter machine](../../equivalence-of-models/counter-machines/counter-step.md): increment, truncated decrement and the zero test.
+- [The Fractran program of a Turing machine simulates its steps on codes, and from any positive integer halts or reaches a code](fractran-program-follows-the-turing-machine.md), for one transition, for halting on codes and for the integers that are not codes
 
 ## Expansion
 
-The missing results are simulation of each machine transition by finitely many Fractran steps, agreement of halting on configuration codes, and termination on positive integers that are not configuration codes whenever the machine halts from every configuration.
+The three steps, the simulation of one transition by finitely many Fractran steps, the agreement of halting on codes, and the halting on the other positive integers, are on the page listed above, for a program that is written out there. It remains to compare that program with the translation in Section 2 of the source.
 
 ## Sources
 
