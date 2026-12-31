@@ -5,20 +5,48 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.MetricSpace.Holder
+public import PhyslibExt.Electromagnetism.KramersKronigStatic
+import Mathlib.Tactic.Ring
 
-/-! # The Kramers–Kronig dispersion relations -/
+/-!
+# The Kramers–Kronig dispersion relations
 
-open MeasureTheory Filter Topology
+This module assembles the full-line and half-line relations and the passive static sum rule.
+
+## i. Overview
+
+Pulling the Cauchy integral back to a logarithmic rectangle gives independent
+control of the two semicircles. The small arc only needs continuity on the
+closed upper half-plane. The original local Hölder assumption is retained as
+`_h_holder`, since the proof does not require a quantitative modulus.
+
+Crossing symmetry folds both boundary integrals onto positive frequencies.
+The static sum rule follows by exhausting the positive axis with the same
+windows and using passivity to obtain integrability.
+
+## ii. Key results
+
+* `kramers_kronig` combines the two full-line limits, their positive-frequency
+  forms and the passive static sum rule.
+
+## iii. Table of contents
+
+* A. Dispersion relations
+
+## iv. References
+
+* ATLAS, `WantedExt.Physics.kramers_kronig`, task `af_e480caba60fc99952dcbf3d7`.
+* The original source qualifications and equation locators are reproduced below.
+-/
+
+open MeasureTheory Filter Topology Electromagnetism.KramersKronig
 
 namespace WantedExt.Physics
+
+/-! ## A. Dispersion relations -/
 
 /-- **Kramers–Kronig dispersion relations.** Let `χ : ℂ → ℂ` be holomorphic on the open
 upper half-plane, continuous on its closure, and satisfy crossing symmetry
@@ -48,13 +76,13 @@ signs are not credited to these notes); University of Washington, Chemistry 553 
 Lecture 20, "Kramer-Kronig Relations", Eq. (20.7) (the two half-line forms). These notes do not
 state the joint ε → 0⁺, R → ∞ limit, the continuity, power-law and Hölder hypotheses, or the static
 sum rule. -/
-public theorem_wanted kramers_kronig {χ : ℂ → ℂ}
+public theorem kramers_kronig {χ : ℂ → ℂ}
     (h_holo : DifferentiableOn ℂ χ {ω : ℂ | 0 < ω.im})
     (h_cont : ContinuousOn χ {ω : ℂ | 0 ≤ ω.im})
     (h_cross : ∀ ω : ℂ, 0 ≤ ω.im → χ (-star ω) = star (χ ω))
     (h_decay : ∃ C α : ℝ, 0 < C ∧ 0 < α ∧
       ∀ ω : ℂ, 0 ≤ ω.im → ‖χ ω‖ ≤ C * (1 + ‖ω‖) ^ (-α))
-    (h_holder : ∀ ω₀ : ℝ, ∃ β L : NNReal, ∃ δ : ℝ, 0 < β ∧ β ≤ 1 ∧ 0 < δ ∧
+    (_h_holder : ∀ ω₀ : ℝ, ∃ β L : NNReal, ∃ δ : ℝ, 0 < β ∧ β ≤ 1 ∧ 0 < δ ∧
       HolderOnWith L β (fun x : ℝ => χ (x : ℂ)) (Set.Ioo (ω₀ - δ) (ω₀ + δ))) :
     (∀ ω : ℝ,
       Filter.Tendsto
@@ -82,6 +110,35 @@ public theorem_wanted kramers_kronig {χ : ℂ → ℂ}
       (∃ δ : ℝ, 0 < δ ∧
         IntegrableOn (fun x : ℝ => (χ (x : ℂ)).im / x) (Set.Ioo 0 δ))) →
       (χ 0 = ((2 / Real.pi * ∫ x in Set.Ioi (0 : ℝ), (χ (x : ℂ)).im / x : ℝ) : ℂ)) ∧
-      (0 ≤ 2 / Real.pi * ∫ x in Set.Ioi (0 : ℝ), (χ (x : ℂ)).im / x))
+      (0 ≤ 2 / Real.pi * ∫ x in Set.Ioi (0 : ℝ), (χ (x : ℂ)).im / x)) := by
+  have hp := full_line h_holo h_cont h_decay
+  have hodd := fun x => (boundary_parity h_cross x).2
+  have heven := fun x => (boundary_parity h_cross x).1
+  have hc := trace_continuous h_cont
+  have hi : Continuous (fun x : ℝ => (χ ↑x).im) := Complex.continuous_im.comp hc
+  have hr : Continuous (fun x : ℝ => (χ ↑x).re) := Complex.continuous_re.comp hc
+  refine ⟨?_, ?_, ?_⟩
+  · intro ω
+    refine ⟨(hp ω).1, ?_, (hp ω).2⟩
+    have h := half_odd hi hodd ω (hp |ω|).1
+    have heq : (χ ↑|ω|).re = (χ ↑ω).re := by
+      rcases le_or_gt 0 ω with hω | hω
+      · rw [abs_of_nonneg hω]
+      · rw [abs_of_neg hω, heven]
+    rw [heq, show Real.pi * (χ ↑ω).re / 2 = Real.pi / 2 * (χ ↑ω).re by ring] at h
+    exact h
+  · intro ω hω
+    have h := half_even hr heven hω (hp |ω|).2
+    have heq : -Real.pi * (χ ↑|ω|).im / (2 * |ω|) =
+        -Real.pi * (χ ↑ω).im / (2 * ω) := by
+      rcases le_or_gt 0 ω with hw | hw
+      · rw [abs_of_nonneg hw]
+      · rw [abs_of_neg hw, hodd, mul_neg, mul_neg, neg_div_neg_eq]
+    rw [heq] at h
+    exact h
+  · rintro ⟨hn, hlocal⟩
+    have h₀ := (hp 0).1
+    rw [Complex.ofReal_zero] at h₀
+    exact static_value h_cont h_cross h₀ hn hlocal
 
 end WantedExt.Physics
