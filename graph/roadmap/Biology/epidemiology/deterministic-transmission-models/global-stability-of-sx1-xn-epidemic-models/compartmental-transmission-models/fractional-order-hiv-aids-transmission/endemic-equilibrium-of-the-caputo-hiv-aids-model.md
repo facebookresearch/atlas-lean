@@ -12,6 +12,8 @@ with recruitment $\Lambda$, effective contact rate for HIV transmission $\beta$,
 
 $$\mathcal N=\beta\bigl(\xi_2(\xi_1+\rho\eta_A)+\eta_C\phi\xi_1\bigr),\qquad \mathcal D=\mu\bigl(\xi_2(\rho+\xi_1)+\phi\xi_1+\rho d\bigr)+\rho\omega d,\qquad R_0=\frac{\Lambda}{\mu}\frac{\mathcal N}{\mathcal D}.$$
 
+**Conventions.** All parameters are nonnegative, as in the source (§3.2), with $\mu$, $d$, $\rho$ and $\phi$ positive, as the bound $\Lambda/\mu$ and the interior equilibrium need. A solution from time $t_0$ is continuous on $[t_0,\infty)$ and continuously differentiable on $(t_0,\infty)$, and for every $t>t_0$ its Caputo integrals exist and satisfy the system.
+
 **Equilibrium.** If $R_0>1$ there is a unique endemic equilibrium $\Sigma_*=(S^*,I^*,C^*,A^*)$ with
 
 $$S^*=\frac{\mathcal D}{\mathcal N},\quad I^*=\frac{\xi_1\xi_2(\Lambda\mathcal N-\mu\mathcal D)}{\mathcal D\mathcal N},\quad C^*=\frac{\phi\xi_1(\Lambda\mathcal N-\mu\mathcal D)}{\mathcal D\mathcal N},\quad A^*=\frac{\rho\xi_2(\Lambda\mathcal N-\mu\mathcal D)}{\mathcal D\mathcal N}.$$
