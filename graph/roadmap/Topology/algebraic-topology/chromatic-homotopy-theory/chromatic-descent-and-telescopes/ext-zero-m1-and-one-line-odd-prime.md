@@ -15,7 +15,7 @@ For all integers $t \ge 0$, $\operatorname{Ext}^{1,t}(BP_*)$ equals $\operatorna
 ## Proof depends on
 
 - [Brown–Peterson cooperations](../../complex-oriented-cohomology/bp-cooperations.md)
-- [Ext of the rational chromatic module and the $0$-line](rational-chromatic-ext-and-zero-line.md)
+- [Rational chromatic Ext and integral degree-zero primitives](rational-chromatic-ext-and-integral-degree-zero-primitives.md)
 
 ## Expansion
 
