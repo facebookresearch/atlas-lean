@@ -5,9 +5,9 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.LinearProgramming
 public import MathlibExt.Geometry.MixedIntegerLinearProgramming
 public import Mathlib.Order.Bounds.Defs
@@ -27,6 +27,8 @@ point, and in particular at every maximiser of the objective over those points.
   chapter 9][amp1977chapter9] (not read; unverified)
 * [J. Orlin, *Integer programming techniques 1: branch and bound*][orlin2013branchandbound]
 -/
+
+@[expose] public section
 
 namespace MathlibExt.Geometry.MixedIntegerLinearProgram
 
@@ -52,11 +54,14 @@ Sources:
 - [J. Orlin, *Integer programming techniques 1: branch and bound* (slides 24 and
   33)][orlin2013branchandbound], for a maximization program in which every variable is required
   to be an integer, in the form that its optimal value is at most that of its LP relaxation. -/
-public theorem_wanted relaxation_objective_le_of_isLUB {m n : ℕ}
+public theorem relaxation_objective_le_of_isLUB {m n : ℕ}
     (p : MixedIntegerLinearProgram m n) {U : ℝ}
     (hU : IsLUB (p.relaxation.objective '' p.relaxation.feasible) U) :
     (∀ x ∈ p.feasible, p.relaxation.objective x ≤ U) ∧
       ∀ x ∈ p.feasible, IsMaxOn p.relaxation.objective p.feasible x →
-        p.relaxation.objective x ≤ U
+        p.relaxation.objective x ≤ U := by
+  have hle : ∀ x ∈ p.feasible, p.relaxation.objective x ≤ U :=
+    fun x hx ↦ hU.1 ⟨x, p.feasible_subset_relaxation hx, rfl⟩
+  exact ⟨hle, fun x hx _ ↦ hle x hx⟩
 
 end MathlibExt.Geometry.MixedIntegerLinearProgram
