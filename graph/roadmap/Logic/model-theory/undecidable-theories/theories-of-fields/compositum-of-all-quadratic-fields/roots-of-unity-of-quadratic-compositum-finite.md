@@ -12,7 +12,7 @@ Fix an algebraic closure $\mathbb{Q}^{\mathrm{alg}}$ of $\mathbb{Q}$, let $K = \
 
 ## Proof depends on
 
-- [Algebraic integers in the real quadratic compositum with all conjugates in (0, t) form a finite set](bounded-conjugates-in-real-quadratic-compositum.md)
+- [A common number field for bounded totally positive integers in the real quadratic compositum](a-uniform-finite-field-of-definition-for-bounded-totally-positive-integers.md)
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 
 ## Sources
