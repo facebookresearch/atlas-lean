@@ -244,15 +244,6 @@ private theorem natDegree_GAt {ut : S} (hut : row S hS (hgt S hS) = {ut}) (hc : 
   rw [leadingCoeff, hdeg]
   exact hunit
 
-private theorem natDegree_gAt {ut : S} (hut : row S hS (hgt S hS) = {ut}) (hc : c ut ≠ 0) :
-    (gAt x S hS c).natDegree = hgt S hS := by
-  apply natDegree_eq_of_le_of_coeff_ne_zero
-  · rw [natDegree_le_iff_coeff_eq_zero]
-    intro m hm
-    rw [coeff_gAt, coeff_ypoly_eq_zero hS c (by exact_mod_cast hm), map_zero]
-  · rw [coeff_gAt, coeff_ypoly, hut, Finset.sum_singleton, evAt_C_mul_T]
-    exact mul_ne_zero hc (Units.ne_zero _)
-
 private theorem coeff_zero_gAt {ub : S} (hub : row S hS 0 = {ub}) (hc : c ub ≠ 0) :
     (gAt x S hS c).coeff 0 ≠ 0 := by
   rw [coeff_gAt, coeff_ypoly, hub, Finset.sum_singleton, evAt_C_mul_T]

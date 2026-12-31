@@ -1018,9 +1018,6 @@ private noncomputable def actIso (h : IsReversible δ) (s : Fin m × Bool) :
     le_antisymm (dist_act_le h s u v) (by
       simpa only [act_bar_act] using dist_act_le h (bar s) (act h s u) (act h s v))
 
-private theorem actIso_apply (h : IsReversible δ) (s : Fin m × Bool) (u : FreeGroup (Fin n)) :
-    actIso h s u = act h s u := rfl
-
 private theorem actIso_bar (h : IsReversible δ) (s : Fin m × Bool) :
     actIso h (bar s) = (actIso h s)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one]

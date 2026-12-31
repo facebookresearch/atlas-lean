@@ -3775,12 +3775,6 @@ private theorem Den.sq {t : List ℕ} {L : Set (List Bool)} (h : Den t L) :
     Den (t ++ [7]) (concatLang L L) := fun r st => by
   rw [List.append_assoc, h, List.singleton_append, evalPostfix]
 
-private theorem concatLang_nil_right (L : Set (List Bool)) : concatLang L {[]} = L := by
-  ext w
-  constructor
-  · rintro ⟨u, v, rfl, hu, rfl⟩; simpa using hu
-  · intro h; exact ⟨w, [], by simp, h, rfl⟩
-
 private theorem concatLang_nil_left (L : Set (List Bool)) : concatLang {[]} L = L := by
   ext w
   constructor

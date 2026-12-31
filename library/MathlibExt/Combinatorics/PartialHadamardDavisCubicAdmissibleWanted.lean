@@ -651,9 +651,6 @@ private lemma count_nn (n m : ℕ) : 0 ≤ count n m := Nat.cast_nonneg _
 private def remainder (n m : ℕ) (x : Fin n → ℝ) :=
   ∑ A : Good n m, fourth A.val x
 
-private lemma fourth_nn (A : Mat n m) (x : Fin n → ℝ) : 0 ≤ fourth A x :=
-  mul_nonneg (sum_nonneg fun _ _ => by positivity) (exp_pos _).le
-
 private lemma global_error (d : Fin n) (hm : 16 * (n : ℝ) ^ 2 ≤ m) (x : Fin n → ℝ) :
     |(box d).indicator (total n m) x - count n m * gauss m x| ≤
       remainder n m x + (box d).indicator (fun _ => tail n m) x := by

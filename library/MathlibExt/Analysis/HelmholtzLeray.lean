@@ -2128,9 +2128,6 @@ private theorem conv_toLp {F : Type*} [NormedAddCommGroup F] {f : ℕ → E n �
   filter_upwards [(hf k).coeFn_toLp, hw] with x h1 h2
   simp [h1, h2]
 
-private theorem fderiv_eq_gradF (v : E n → ℝ) (x a : E n) : fderiv ℝ v x a = ⟪a, gradF v x⟫ :=
-  (inner_gradF v x a).symm
-
 /-- A field orthogonal to all gradients of test functions on `ℝⁿ` belongs to `H`. -/
 private theorem memH_of_orth (hU : IsBoundedLipschitzDomain U) {u : VelocityL2 U}
     (hu : ∀ v : Tst n, ⟪u, (tstG (U := U) v).toLp (gradF v.1)⟫ = 0) : u ∈ H U := by
