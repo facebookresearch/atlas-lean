@@ -109,41 +109,24 @@ theorem pre_take_drop (n : ℕ) (p : Cantor) : pre (take n p) (drop n p) = p := 
 
 theorem pre_eq_pre {v w : List Bool} {p q : Cantor} (h : v.length = w.length) :
     pre v p = pre w q ↔ v = w ∧ p = q := by
-  constructor
-  · intro e
-    have h1 := take_pre v p
-    have h2 := drop_pre v p
-    rw [e, h] at h1 h2
-    rw [take_pre] at h1
-    rw [drop_pre] at h2
-    exact ⟨h1.symm, h2.symm⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
+  refine ⟨fun e => ⟨?_, ?_⟩, by rintro ⟨rfl, rfl⟩; rfl⟩
+  · rw [← take_pre v p, e, h, take_pre]
+  · rw [← drop_pre v p, e, h, drop_pre]
 
 /- If `pre v p = pre w q` and `v` is not longer than `w`, then `w = v ++ r` and `p = pre r q`
 for some word `r`. -/
 theorem pre_eq_pre_of_le {v w : List Bool} {p q : Cantor} (h : v.length ≤ w.length)
     (e : pre v p = pre w q) : ∃ r, w = v ++ r ∧ p = pre r q := by
-  refine ⟨w.drop v.length, ?_, ?_⟩
-  · have : w.take v.length = v := by
-      have e' : pre v p = pre (w.take v.length) (pre (w.drop v.length) q) := by
-        rw [← pre_append, List.take_append_drop, e]
-      exact ((pre_eq_pre (by simp [h])).mp e').1.symm
-    conv_lhs => rw [← List.take_append_drop v.length w, this]
-  · have e' : pre v p = pre (w.take v.length) (pre (w.drop v.length) q) := by
-      rw [← pre_append, List.take_append_drop, e]
-    exact ((pre_eq_pre (by simp [h])).mp e').2
+  have he : pre v p = pre (w.take v.length) (pre (w.drop v.length) q) := by
+    rw [← pre_append, List.take_append_drop, e]
+  obtain ⟨hv, hp⟩ := (pre_eq_pre (by simp [h])).mp he
+  refine ⟨w.drop v.length, ?_, hp⟩
+  simpa only [← hv] using (List.take_append_drop v.length w).symm
 
 theorem take_pre_of_le {k : ℕ} {w : List Bool} (h : k ≤ w.length) (q : Cantor) :
     take k (pre w q) = w.take k := by
-  induction w generalizing k with
-  | nil =>
-    obtain rfl : k = 0 := by simpa using h
-    rfl
-  | cons b w ih =>
-    cases k with
-    | zero => rfl
-    | succ k => simp [take, ih (by simpa using h)]
+  have he := take_pre (w.take k) (pre (w.drop k) q)
+  rwa [List.length_take_of_le h, ← pre_append, List.take_append_drop] at he
 
 theorem mem_cone_iff (w : List Bool) (p : Cantor) :
     (∃ q, p = pre w q) ↔ take w.length p = w := by
@@ -193,45 +176,30 @@ private theorem Uniform.mul {f g : Cantor → Cantor} {n m : ℕ} (hf : Uniform 
     (hg : Uniform g m) : Uniform (f ∘ g) (m + n) := by
   intro w hw
   obtain ⟨v, hv⟩ := hg (w.take m) (by simp [hw])
-  have hv' : Rule g w (v ++ w.drop m) := by
-    have := hv.append (w.drop m)
-    rwa [List.take_append_drop] at this
-  have hlen : n ≤ (v ++ w.drop m).length := by
-    simp only [List.length_append, List.length_drop]
-    omega
-  obtain ⟨z, hz⟩ := hf ((v ++ w.drop m).take n) (List.length_take_of_le hlen)
-  have hz' : Rule f (v ++ w.drop m) (z ++ (v ++ w.drop m).drop n) := by
-    have := hz.append ((v ++ w.drop m).drop n)
-    rwa [List.take_append_drop] at this
-  exact ⟨_, hv'.comp hz'⟩
+  have hv' := hv.append (w.drop m)
+  rw [List.take_append_drop] at hv'
+  have hlen : n ≤ (v ++ w.drop m).length := by simp [hw]
+  obtain ⟨z, hz⟩ := hf.mono hlen _ rfl
+  exact ⟨z, hv'.comp hz⟩
 
 private theorem Uniform.inv {f : Equiv.Perm Cantor} {n : ℕ} (hf : Uniform f n) :
     ∃ L, Uniform ⇑f⁻¹ L := by
-  have hf' : ∀ w : List Bool, ∃ v : List Bool, w.length = n → Rule f w v := by
-    intro w
-    by_cases hw : w.length = n
-    · obtain ⟨v, hv⟩ := hf w hw
-      exact ⟨v, fun _ => hv⟩
-    · exact ⟨[], fun h => absurd h hw⟩
-  choose v hv using hf'
+  unfold Uniform at hf
+  choose! v hv using hf
   have hfin : {w : List Bool | w.length = n}.Finite := List.finite_length_eq Bool n
   obtain ⟨L, hL⟩ := (hfin.image fun w => (v w).length).bddAbove
   refine ⟨L, fun z hz => ?_⟩
   let p0 := f⁻¹ (pre z (fun _ => false))
   let w := take n p0
   have hw : w.length = n := length_take n p0
-  have hfp : f (pre w (drop n p0)) = pre z (fun _ => false) := by
-    simp only [w, pre_take_drop, p0]
-    simp
-  rw [hv w hw] at hfp
-  have hle : (v w).length ≤ z.length := by
-    rw [hz]
-    exact hL ⟨w, hw, rfl⟩
+  have hfp : pre (v w) (drop n p0) = pre z (fun _ => false) := by
+    rw [← hv w hw]
+    simp [w, pre_take_drop, p0]
+  have hle : (v w).length ≤ z.length := hz.symm ▸ hL ⟨w, hw, rfl⟩
   obtain ⟨r, hr, -⟩ := pre_eq_pre_of_le hle hfp
   refine ⟨w ++ r, ?_⟩
-  have := (hv w hw).append r
-  rw [← hr] at this
-  exact this.inv
+  rw [hr]
+  exact ((hv w hw).append r).inv
 
 /-- **Thompson's group $V$.** Let $C = \{0,1\}^{\mathbb N}$ be the Cantor space of infinite binary
 sequences (sequences of Booleans, with $0$ for false and $1$ for true), and for a finite binary word
@@ -363,11 +331,9 @@ theorem iota_mem {f : Equiv.Perm Cantor} (hf : f ∈ V) (w : List Bool) : iota w
   by_cases hzw : z.take w.length = w
   · obtain ⟨v, hv⟩ := hn (z.drop w.length) (by simp [hz])
     refine ⟨w ++ v, ?_⟩
-    have e : z = w ++ z.drop w.length := by
-      conv_lhs => rw [← List.take_append_drop w.length z]
-      rw [hzw]
-    rw [e]
-    exact hv.iota w
+    have he : w ++ z.drop w.length = z := by
+      simpa only [hzw] using List.take_append_drop w.length z
+    exact he ▸ hv.iota w
   · refine ⟨z, fun q => iota_of_ne ?_ f⟩
     rwa [take_pre_of_le (by omega)]
 
