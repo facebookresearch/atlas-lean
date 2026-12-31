@@ -97,6 +97,14 @@ private theorem mem_representations {A B : Set ℕ} {n : ℕ} {p : ℕ × ℕ} :
   · rintro ⟨ha, hb, h⟩
     exact ⟨⟨⟨ha, by omega⟩, ⟨hb, by omega⟩⟩, h⟩
 
+/-- If every `m ≥ N` is a sum `a + b` with `a ∈ A` and `b ∈ B`, then every `m ≥ N` is a sum
+`b + a` with `b ∈ B` and `a ∈ A`. -/
+private theorem cover_swap {A B : Set ℕ} {N : ℕ}
+    (cover : ∀ m ≥ N, ∃ a ∈ A, ∃ b ∈ B, a + b = m) (m : ℕ) (hm : m ≥ N) :
+    ∃ b ∈ B, ∃ a ∈ A, b + a = m := by
+  obtain ⟨a, ha, b, hb, hs⟩ := cover m hm
+  exact ⟨b, hb, a, ha, by rwa [add_comm]⟩
+
 private theorem card_representations_pos {A B : Set ℕ} {n : ℕ}
     (h : ∃ a ∈ A, ∃ b ∈ B, a + b = n) : 0 < (representations A B n).card := by
   obtain ⟨a, ha, b, hb, h⟩ := h
@@ -115,9 +123,6 @@ private theorem unique_of_card_representations_one {A B : Set ℕ} {n : ℕ}
     mem_representations.mpr ⟨hq.1, hq.2.2, by have := hq.2.1; omega⟩
   exact congrArg Prod.fst (huniq (q, n - q) hmem)
 
-private def boundedPairs (A B : Set ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=
-  ((initialSegment A n ×ˢ initialSegment B n)).filter (fun p ↦ p.1 + p.2 ≤ n)
-
 private def overflow (A B : Set ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=
   ((initialSegment A n ×ˢ initialSegment B n)).filter (fun p ↦ n < p.1 + p.2)
 
@@ -127,10 +132,13 @@ private theorem mem_overflow {A B : Set ℕ} {n : ℕ} {p : ℕ × ℕ} :
   rw [overflow, Finset.mem_filter, Finset.mem_product, mem_prefix, mem_prefix]
   tauto
 
-private theorem boundedPairs_filter_eq {A B : Set ℕ} {n m : ℕ} (hm : m ≤ n) :
-    (boundedPairs A B n).filter (fun p ↦ p.1 + p.2 = m) = representations A B m := by
+/-- For `m ≤ n`, the pairs of `A × B` with entries and sum at most `n` whose sum is `m` are exactly
+the representations of `m`. -/
+private theorem filter_add_eq_representations {A B : Set ℕ} {n m : ℕ} (hm : m ≤ n) :
+    ((initialSegment A n ×ˢ initialSegment B n).filter (fun p ↦ p.1 + p.2 ≤ n)).filter
+      (fun p ↦ p.1 + p.2 = m) = representations A B m := by
   ext p
-  rw [boundedPairs, Finset.mem_filter, Finset.mem_filter, Finset.mem_product,
+  rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_product,
     mem_prefix, mem_prefix, mem_representations]
   constructor
   · rintro ⟨⟨⟨⟨ha, _⟩, ⟨hb, _⟩⟩, _⟩, h⟩
@@ -141,38 +149,14 @@ private theorem boundedPairs_filter_eq {A B : Set ℕ} {n m : ℕ} (hm : m ≤ n
 private theorem card_partition (A B : Set ℕ) (n : ℕ) :
     (initialSegment A n).card * (initialSegment B n).card =
       (∑ m ∈ Finset.range (n + 1), (representations A B m).card) + (overflow A B n).card := by
-  classical
-  let F := Finset.range (n + 1)
-  have hs : (boundedPairs A B n : Set (ℕ × ℕ)).MapsTo (fun p ↦ p.1 + p.2) F := by
-    intro p hp
-    change p ∈ boundedPairs A B n at hp
-    apply Finset.mem_range.mpr
-    exact Nat.lt_succ_of_le (Finset.mem_filter.mp (show p ∈
-      ((initialSegment A n ×ˢ initialSegment B n)).filter (fun q : ℕ × ℕ ↦ q.1 + q.2 ≤ n)
-        from hp)).2
-  have he := Finset.card_eq_sum_card_fiberwise hs
-  have hsums : (boundedPairs A B n).card =
-      ∑ m ∈ F, (representations A B m).card := he.trans (Finset.sum_congr rfl fun m hm ↦ by
-        rw [boundedPairs_filter_eq (Nat.le_of_lt_succ (Finset.mem_range.mp hm))])
-  rw [← Finset.card_product, ← hsums]
-  have disj : Disjoint (boundedPairs A B n) (overflow A B n) := by
-    rw [Finset.disjoint_left]
-    intro p hp hq
-    have hle := (Finset.mem_filter.mp (show p ∈
-      ((initialSegment A n ×ˢ initialSegment B n)).filter (fun q : ℕ × ℕ ↦ q.1 + q.2 ≤ n)
-        from hp)).2
-    exact (not_lt.mpr hle) (mem_overflow.mp hq).2.2
-  have hunion : boundedPairs A B n ∪ overflow A B n =
-      (initialSegment A n ×ˢ initialSegment B n) := by
-    ext p
-    simp only [Finset.mem_union, boundedPairs, overflow, Finset.mem_filter]
-    constructor
-    · rintro (h | h) <;> exact h.1
-    · intro hp
-      by_cases h : p.1 + p.2 ≤ n
-      · exact Or.inl ⟨hp, h⟩
-      · exact Or.inr ⟨hp, lt_of_not_ge h⟩
-  rw [← hunion, Finset.card_union_of_disjoint disj]
+  have hs : ((initialSegment A n ×ˢ initialSegment B n).filter (fun p ↦ p.1 + p.2 ≤ n) :
+      Set (ℕ × ℕ)).MapsTo (fun p ↦ p.1 + p.2) (Finset.range (n + 1)) := fun p hp ↦
+    Finset.mem_coe.mpr (Finset.mem_range_succ_iff.mpr (Finset.mem_filter.mp hp).2)
+  rw [← Finset.card_product, ← Finset.card_filter_add_card_filter_not (fun p ↦ p.1 + p.2 ≤ n),
+    Finset.card_eq_sum_card_fiberwise hs]
+  simp only [overflow, not_le]
+  exact congrArg (· + _) (Finset.sum_congr rfl fun m hm ↦ by
+    rw [filter_add_eq_representations (Finset.mem_range_succ_iff.mp hm)])
 
 private def excessReps (A B : Set ℕ) (N endIndex : ℕ) : ℕ :=
   ∑ m ∈ Finset.range endIndex, if N ≤ m then (representations A B m).card - 1 else 0
@@ -231,16 +215,13 @@ private theorem eventually_unique_of_cofinal_excess_bound (A B : Set ℕ) {N K :
     have h := prefix_product_lower A B N m cover
     change m + 1 - N + M (m + 1) + _ ≤ _ at h
     omega
-  let F := (Finset.range (K + N + 1)).filter (fun j : ℕ ↦ ∃ n, M n = j)
-  have hmem (n : ℕ) : M n ∈ F :=
-    Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (hbound n)), ⟨n, rfl⟩⟩
-  have hF : F.Nonempty := ⟨M 0, hmem 0⟩
-  obtain ⟨j, hj⟩ := (Finset.mem_filter.mp (F.max'_mem hF)).2
+  have hbdd : BddAbove (Set.range M) := ⟨K + N, Set.forall_mem_range.mpr hbound⟩
+  obtain ⟨j, hj⟩ := Nat.sSup_mem (Set.range_nonempty M) hbdd
   let N₀ := max (j + 1) (max N 1)
   refine ⟨N₀, by dsimp [N₀]; omega, fun n hn ↦ ?_⟩
   have hnj : j ≤ n := by dsimp [N₀] at hn; omega
   have hNn : N ≤ n := by dsimp [N₀] at hn; omega
-  have htop : M (n + 1) ≤ M j := hj ▸ Finset.le_max' F (M (n + 1)) (hmem (n + 1))
+  have htop : M (n + 1) ≤ M j := hj ▸ le_csSup hbdd ⟨n + 1, rfl⟩
   have hEq : M (n + 1) = M n := le_antisymm (htop.trans (hmono hnj)) (hmono (Nat.le_succ n))
   have hstep : M (n + 1) = M n + ((representations A B n).card - 1) := by
     simp only [M, excessReps, Finset.sum_range_succ, ite_eq_left hNn]
@@ -461,11 +442,8 @@ private theorem largeGap_or (A B : Set ℕ) {N M K q : ℕ}
   obtain ⟨hCA, hCB⟩ := cutoff_loss_small hupper hAs hBs
   rcases upperHalf_empty A B hnN hnpos hAs hBs hlow hupper (hu' (n / 2) le_rfl) hOF with h | h
   · exact Or.inl (gap_from_empty_half A B hAi hAn h hnN (le_max_right _ _) hlow hCA hu' hOF)
-  · have hCover' (m) (hm : N ≤ m) : ∃ b ∈ B, ∃ a ∈ A, b + a = m := by
-      obtain ⟨a, ha, b, hb, hs⟩ := cover m hm
-      exact ⟨b, hb, a, ha, by simpa only [add_comm] using hs⟩
-    have hOF' : (overflow B A n).card ≤ C :=
-      overflow_card_le B A hCover' (by simpa only [mul_comm] using hnBound)
+  · have hOF' : (overflow B A n).card ≤ C :=
+      overflow_card_le B A (cover_swap cover) (by simpa only [mul_comm] using hnBound)
     have hl' : n + 1 - N ≤ (initialSegment B n).card * (initialSegment A n).card := by
       simpa only [mul_comm] using hlow
     exact Or.inr (gap_from_empty_half B A hBi hBn h hnN (le_max_right _ _) hl' hCB
@@ -487,22 +465,6 @@ private theorem conv_range (f g : ℕ → ℤ) (n : ℕ) :
     conv f g n = ∑ i ∈ range (n + 1), f i * g (n - i) :=
   Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => f i * g j) n
 
-private theorem conv_zero (f g : ℕ → ℤ) : conv f g 0 = f 0 * g 0 := by
-  simp [conv_range]
-
-private theorem conv_succ (f g : ℕ → ℤ) (n : ℕ) :
-    conv f g (n + 1) = f 0 * g (n + 1) + conv (fun i => f (i + 1)) g n := by
-  unfold conv
-  rw [Finset.Nat.sum_antidiagonal_succ]
-
-private theorem conv_add_left (f g h : ℕ → ℤ) (n : ℕ) :
-    conv (fun i => f i + g i) h n = conv f h n + conv g h n := by
-  simp only [conv_range, add_mul, Finset.sum_add_distrib]
-
-private theorem conv_scale_left (c : ℤ) (f g : ℕ → ℤ) (n : ℕ) :
-    conv (fun i => c * f i) g n = c * conv f g n := by
-  simp only [conv_range, mul_assoc, Finset.mul_sum]
-
 private theorem conv_sub_right (f g h : ℕ → ℤ) (n : ℕ) :
     conv f (fun i => g i - h i) n = conv f g n - conv f h n := by
   simp only [conv_range, mul_sub, Finset.sum_sub_distrib]
@@ -517,15 +479,10 @@ private theorem conv_comm (f g : ℕ → ℤ) : conv f g = conv g f := by
 
 private theorem conv_assoc (f g h : ℕ → ℤ) (n : ℕ) :
     conv (conv f g) h n = conv f (conv g h) n := by
-  induction n generalizing f with
-  | zero => simp only [conv_zero, mul_assoc]
-  | succ n ih =>
-    have hshift : (fun i => conv f g (i + 1)) =
-        fun i => f 0 * g (i + 1) + conv (fun j => f (j + 1)) g i := by
-      funext i
-      exact conv_succ f g i
-    rw [conv_succ (conv f g) h n, conv_zero, hshift, conv_add_left, conv_scale_left,
-      ih, conv_succ f (conv g h) n, conv_succ g h n, mul_add, mul_assoc, add_assoc]
+  simp only [conv, Finset.sum_mul, Finset.mul_sum, Finset.sum_sigma']
+  refine Finset.sum_nbij' (fun p => ⟨(p.2.1, p.2.2 + p.1.2), (p.2.2, p.1.2)⟩)
+    (fun p => ⟨(p.1.1 + p.2.1, p.2.2), (p.1.1, p.2.1)⟩) ?_ ?_ ?_ ?_ ?_ <;>
+    aesop (add simp [add_assoc, mul_assoc])
 
 private noncomputable def mark (P : Prop) : ℤ := by
   classical
@@ -557,16 +514,6 @@ private theorem sum_marks_empty {s : Finset ℕ} {P : ℕ → Prop}
     (he : ∀ j ∈ s, ¬ P j) : (∑ j ∈ s, mark (P j)) = 0 := by
   classical
   exact Finset.sum_eq_zero (fun i hi => by simp [mark, he i hi])
-
-private theorem sum_cut {f : ℕ → ℤ} {x n : ℕ} (hxn : x ≤ n)
-    (hf : ∀ i, x < i → f i = 0) :
-    (∑ i ∈ range (n + 1), f i) = ∑ i ∈ range (x + 1), f i := by
-  symm
-  refine Finset.sum_subset (Finset.range_mono (by omega)) ?_
-  intro i _ hi
-  apply hf
-  simp only [Finset.mem_range] at hi
-  omega
 
 /-- If `n` has exactly one representation `a + (n - a)` with `a ≤ n`, `P a` and `Q (n - a)`,
 then the convolution of the marks of `P` and `Q` equals `1` at `n`. -/
@@ -616,23 +563,10 @@ private theorem forcedGap (A B : Set ℕ) {n₀ x y : ℕ} (hn0 : 1 ≤ n₀)
   -- Reversal preserves the total of the truncated indicator.
   have htot (n : ℕ) (hn : x ≤ n) : conv f one n = conv r one n := by
     simp only [conv_range, one, mul_one]
-    rw [sum_cut (f := f) hn hfOut, sum_cut (f := r) hn hrOut]
-    refine Finset.sum_nbij' (fun i => x - i) (fun i => x - i) ?_ ?_ ?_ ?_ ?_
-    · intro i _
-      exact Finset.mem_range.mpr (by omega)
-    · intro i _
-      exact Finset.mem_range.mpr (by omega)
-    · intro i hi
-      have hi' := Finset.mem_range.mp hi
-      omega
-    · intro i hi
-      have hi' := Finset.mem_range.mp hi
-      omega
-    · intro i hi
-      have hi' := Finset.mem_range.mp hi
-      have hix : i ≤ x := by omega
-      have hrev : x - (x - i) = i := by omega
-      simp [f, r, hix, hrev, and_comm]
+    rw [Finset.eventually_constant_sum hfOut (Nat.succ_le_succ hn),
+      Finset.eventually_constant_sum hrOut (Nat.succ_le_succ hn), ← Finset.sum_flip f]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    simp [f, r, Finset.mem_range_succ_iff.mp hi, and_comm]
   -- Convolve the defect of the reverse with f; only indices in the short window matter.
   have hcancel (n : ℕ) (hn : x + n₀ ≤ n) (hny : n < y) : conv f D n = 0 := by
     have hr (n' : ℕ) (hin : n' ∈ range (n + 1)) :
@@ -667,10 +601,12 @@ private theorem forcedGap (A B : Set ℕ) {n₀ x y : ℕ} (hn0 : 1 ≤ n₀)
     · rw [conv_marks, sum_marks_empty (fun i hi hp =>
         hex ⟨i, hp.1, Nat.le_of_lt_succ (Finset.mem_range.mp hi), hp.2⟩)]
       omega
+  -- Written over a range, the vanishing convolution of f and D at u + x.
+  have hsum (u : ℕ) (hu₁ : n₀ ≤ u) (hu₂ : u < 2 * x + n₀) :
+      (∑ a ∈ range (u + x + 1), f a * D (u + x - a)) = 0 :=
+    (conv_range f D (u + x)).symm.trans (hcancel (u + x) (by omega) (by omega))
   -- In the upper band all summands are nonnegative, and the x - summand is D(u).
   have hhigh (u : ℕ) (hu₁ : x + n₀ ≤ u) (hu₂ : u < 2 * x + n₀) : D u = 0 := by
-    have hz : (∑ a ∈ range (u + x + 1), f a * D (u + x - a)) = 0 :=
-      (conv_range f D (u + x)).symm.trans (hcancel (u + x) (by omega) (by omega))
     have hnon (a : ℕ) (_ : a ∈ range (u + x + 1)) : 0 ≤ f a * D (u + x - a) := by
       by_cases hax : a ≤ x
       · exact mul_nonneg (mark_nonneg _) (hDnonneg _ (by omega))
@@ -678,7 +614,7 @@ private theorem forcedGap (A B : Set ℕ) {n₀ x y : ℕ} (hn0 : 1 ≤ n₀)
     have hxmem : x ∈ range (u + x + 1) := Finset.mem_range.mpr (by omega)
     have hsingle := Finset.single_le_sum hnon hxmem
     have hsub : u + x - x = u := by omega
-    rw [hz, hfx, one_mul, hsub] at hsingle
+    rw [hsum u (by omega) hu₂, hfx, one_mul, hsub] at hsingle
     exact le_antisymm hsingle (hDnonneg u hu₁)
   -- Descend from the upper band. At d + x, terms with a<x have argument >d,
   -- and terms with a>x are zero by support, leaving only D(d).
@@ -691,8 +627,7 @@ private theorem forcedGap (A B : Set ℕ) {n₀ x y : ℕ} (hn0 : 1 ≤ n₀)
       intro d hd₁ hd₂ hd₃
       by_cases hk : x + n₀ ≤ d + k
       · exact ih d hd₁ hd₂ hk
-      · have hz : (∑ a ∈ range (d + x + 1), f a * D (d + x - a)) = 0 :=
-          (conv_range f D (d + x)).symm.trans (hcancel (d + x) (by omega) (by omega))
+      · have hz := hsum d hd₁ hd₂
         rw [Finset.sum_eq_single_of_mem x (Finset.mem_range.mpr (by omega))] at hz
         · simpa [hfx] using hz
         · intro a _ hax
@@ -815,11 +750,6 @@ private def cutSet (A : Set ℕ) (x : ℕ) : Set ℕ := {a | a ∈ A ∧ a ≤ x
 
 private def shiftSet (A : Set ℕ) (y : ℕ) : Set ℕ := {a | y + a ∈ A}
 
-private theorem conv_indicator_eq_one {A B : Set ℕ} {n : ℕ}
-    (h : ∃! a : ℕ, a ∈ A ∧ a ≤ n ∧ n - a ∈ B) :
-    GapProof.conv (indicator A) (indicator B) n = 1 := by
-  exact GapProof.conv_marks_eq_one h
-
 private theorem shift_unique (A B : Set ℕ) {N x y n : ℕ} (hn0 : 1 ≤ N)
     (hgap : ∀ ⦃a : ℕ⦄, a ∈ A → x < a → y ≤ a) (_hxy : x < y) (hN : N ≤ n)
     (hnx : n ≤ x)
@@ -855,12 +785,12 @@ private theorem shift_prefix_lower (A B : Set ℕ) {N x y : ℕ} (hn0 : 1 ≤ N)
   let b := indicator B
   have hstepOld : ∀ a ≤ x, N ≤ a → GapProof.conv f b a = 1 := by
     intro a ha hn
-    apply conv_indicator_eq_one
+    apply GapProof.conv_marks_eq_one (P := (· ∈ cutSet A x)) (Q := (· ∈ B))
     obtain ⟨z, hz, huni⟩ := hu a hn
     exact ⟨z, ⟨⟨hz.1, hz.2.1.trans ha⟩, hz.2⟩, fun w hw ↦ huni w ⟨hw.1.1, hw.2⟩⟩
   have hstepNew : ∀ a ≤ x, N ≤ a → GapProof.conv g b a = 1 := by
     intro a ha hn
-    exact conv_indicator_eq_one (shift_unique A B hn0 hgap hxy hn ha forced hu)
+    exact GapProof.conv_marks_eq_one (shift_unique A B hn0 hgap hxy hn ha forced hu)
   have hsmall : ∀ j ≤ x, j < N → GapProof.conv f b j - 1 ≤ (N : ℤ) := by
     intro j _ hj
     change GapProof.conv (indicator (cutSet A x)) (indicator B) j - 1 ≤ (N : ℤ)
@@ -970,15 +900,12 @@ private theorem exact_completion_bound (A B : Set ℕ)
   obtain ⟨K, cofinal⟩ := cofinal_product_bound A B h
   obtain ⟨N, cov⟩ := eventually_atTop.mp covered
   obtain ⟨M, upper⟩ := eventually_ratio_bound A B hprod
-  have cov' (n) (hn : N ≤ n) : ∃ b ∈ B, ∃ a ∈ A, b + a = n := by
-    obtain ⟨a, ha, b, hb, he⟩ := cov n hn
-    exact ⟨b, hb, a, ha, by simpa only [add_comm] using he⟩
   have cofinal' (n : ℕ) :
       ∃ m ≥ n, (initialSegment B m).card * (initialSegment A m).card ≤ m + K := by
     obtain ⟨m, hm, hp⟩ := cofinal n
     exact ⟨m, hm, by simpa only [mul_comm] using hp⟩
   obtain ⟨N₁, hn₁, u₁⟩ := eventually_unique_of_cofinal_excess_bound A B cov cofinal
-  obtain ⟨N₂, _, u₂⟩ := eventually_unique_of_cofinal_excess_bound B A cov' cofinal'
+  obtain ⟨N₂, _, u₂⟩ := eventually_unique_of_cofinal_excess_bound B A (cover_swap cov) cofinal'
   let Q := max N₁ N₂
   have hQ : 1 ≤ Q := hn₁.trans (le_max_left _ _)
   have hu₁ (n) (hn : Q ≤ n) := u₁ n ((le_max_left _ _).trans hn)
