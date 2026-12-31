@@ -22,12 +22,15 @@ $$
 
 ## Proof depends on
 
+- [Contacts beyond the root form a Galton–Watson process](contacts-beyond-the-root-form-a-branching-process.md)
+- [The generating function of the total progeny is a least solution](../../../../../Probability/branching-processes/total-progeny-and-the-hitting-time-theorem/generating-function-of-the-total-progeny.md), for $E(z)$
+- [Mean total progeny equals $1/(1-m)$](../../../../../Probability/branching-processes/total-progeny-and-the-hitting-time-theorem/mean-total-progeny-eq.md), for the mean of $Z$
 - [Extinction probability is the least fixed point](../../../../../Probability/branching-processes/galton-watson-process/is-least-extinction-prob.md)
 - [Galton–Watson extinction criterion](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
 
 ## Expansion
 
-First compare the equations with those for out-components in the cited paper. The proof uses that a vertex reached by a contact has its own period, which that contact does not influence.
+The steps of the proof have pages, listed above: the contacts beyond the root as a Galton–Watson process, in which a vertex reached by a contact has its own period, and the generating function of the total progeny. It remains to compare the equations with those for out-components in the cited paper.
 
 ## Sources
 
