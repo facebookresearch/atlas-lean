@@ -18,13 +18,8 @@ Advances in Applied Mathematics 15 (1994), 251-261, doi:10.1006/aama.1994.1009.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Complexity.NPComplete.IntervalGraphSandwich
 public import CSLibExt.Complexity.NPComplete.IntervalGraphSandwichMemNP
-
-@[expose] public section
-
-namespace MetaMathlibExt.Complexity.NPComplete.IntervalGraphSandwich
 
 /-!
 # INTERVAL GRAPH SANDWICH is NP-complete
@@ -42,17 +37,7 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module imports the proof of membership in `Cslib.Complexity.NP` and states the remaining
-polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Both halves of NP-completeness are proved in the imported modules: membership in
+`Cslib.Complexity.NP`, and the polynomial-time many-one reduction from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-/-- **SAT reduces to INTERVAL GRAPH SANDWICH.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Golumbic and Shamir (1993); Golumbic, Kaplan, and Shamir
-(1994). -/
-public theorem_wanted satDec_polyManyOneRed_intervalGraphSandwich :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec intervalGraphSandwichDec
-
-end MetaMathlibExt.Complexity.NPComplete.IntervalGraphSandwich
