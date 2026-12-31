@@ -14,12 +14,12 @@ Then one can compute from $\mathcal C$ a flat non-strict window formula $\Phi$ a
 1. some strategy makes $M_{\mathcal C}$ satisfy $\forall\mathbf G\,\Phi$ if and only if $\mathcal C$ has a computation;
 2. some strategy makes $M_{\mathcal C}$ satisfy $\forall\mathbf G\,\Phi^+$ if and only if $\mathcal C$ has a recurring computation.
 
-Strategies are history-dependent and randomized, and flat window formulas are as on [the page on finite approximations](global-window-synthesis-by-finite-approximations.md).
+Strategies are history-dependent and randomized, and [flat window formulas](closed-feasibility-sets-for-finite-global-probability-windows.md) allow both strict and non-strict comparisons.
 
 ## Depends on
 
 - [Markov decision processes and adversaries](../markov-decision-processes-and-adversaries.md)
-- [Synthesis for flat non-strict global window formulas is decided by finite approximations in the negative case](global-window-synthesis-by-finite-approximations.md), for flat window formulas
+- [Closed feasibility sets for finite global probability windows](closed-feasibility-sets-for-finite-global-probability-windows.md), for flat window formulas
 
 ## Expansion
 

@@ -17,7 +17,7 @@ With strict inequalities allowed, the synthesis problem for flat global window $
 
 ## Proof depends on
 
-- [Synthesis for flat non-strict global window formulas is decided by finite approximations in the negative case](global-window-synthesis-by-finite-approximations.md): membership in coRE
+- [Effective negative test for randomized non-strict window synthesis](effective-negative-test-for-randomized-non-strict-window-synthesis.md): membership in coRE
 - [Strategies for global window formulas that follow a two-counter machine](two-counter-machines-as-global-window-synthesis.md): both hardness results
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
