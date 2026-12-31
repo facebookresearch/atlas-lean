@@ -51,6 +51,22 @@ private theorem ff3_adjacent_comm {n : ℕ} {x y : TilingCell n} :
   simp only [TilingCell.Adjacent, eq_comm]
   tauto
 
+private def ff3IsDomino {n : ℕ} (d : Finset (TilingCell n)) : Prop :=
+  d.card = 2 ∧
+    ∀ x ∈ d, ∀ y ∈ d, x ≠ y → TilingCell.Adjacent x y
+
+/-- If distinct cells `x` and `y` are adjacent, then `{x, y}` is a domino. -/
+private theorem ff3_pair_isDomino {n : ℕ} {x y : TilingCell n} (hxy : x ≠ y)
+    (hadj : TilingCell.Adjacent x y) : ff3IsDomino {x, y} := by
+  refine ⟨Finset.card_pair hxy, ?_⟩
+  intro a ha b hb hab
+  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+  · exact (hab rfl).elim
+  · exact hadj
+  · exact ff3_adjacent_comm.mp hadj
+  · exact (hab rfl).elim
+
 /-- **Characterization of square and domino tiles.** A set $d$ of cells of the $3 \times n$
 rectangle is a square-or-domino tile if and only if either $d = \{x\}$ for some cell $x$, or
 $d = \{x, y\}$ for some distinct adjacent cells $x$ and $y$. -/
@@ -66,14 +82,7 @@ public theorem isSquareOrDomino_iff {n : ℕ} (d : Finset (TilingCell n)) :
       exact hadj x (by simp) y (by simp) hxy
   · rintro (⟨x, rfl⟩ | ⟨x, y, hxy, hadj, rfl⟩)
     · exact Or.inl (by simp)
-    · refine Or.inr ⟨by simp [hxy], ?_⟩
-      intro a ha b hb hab
-      simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
-      rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-      · exact (hab rfl).elim
-      · exact hadj
-      · exact ff3_adjacent_comm.mp hadj
-      · exact (hab rfl).elim
+    · exact Or.inr (ff3_pair_isDomino hxy hadj)
 
 /-- **Square-and-domino tilings.** A square-and-domino tiling of the $3 \times n$ rectangle is a
 finite family $T$ of sets of cells such that every member of $T$ is a square-or-domino tile (a
@@ -93,10 +102,6 @@ def IsVerticalFaultFree {n : ℕ} (T : Finset (Finset (TilingCell n))) : Prop :=
   ∀ k : ℕ, k + 1 < n →
     ∃ d ∈ T, ∃ x ∈ d, ∃ y ∈ d,
       x.1 = y.1 ∧ x.2.val = k ∧ y.2.val = k + 1
-
-private def ff3IsDomino {n : ℕ} (d : Finset (TilingCell n)) : Prop :=
-  d.card = 2 ∧
-    ∀ x ∈ d, ∀ y ∈ d, x ≠ y → TilingCell.Adjacent x y
 
 private def ff3IsMatching {n : ℕ} (D : Finset (Finset (TilingCell n))) : Prop :=
   (∀ d ∈ D, ff3IsDomino d) ∧
@@ -282,32 +287,12 @@ private def ff3VerticalDomino {n : ℕ} (r : Fin 2) (k : Fin (n + 1)) :
   {(r.castSucc, k), (r.succ, k)}
 
 private theorem ff3_horizontal_isDomino {n : ℕ} (r : Fin 3) (k : Fin n) :
-    ff3IsDomino (ff3HorizontalDomino r k) := by
-  refine ⟨?_, ?_⟩
-  · simp [ff3HorizontalDomino, Fin.ext_iff]
-  · intro x hx y hy hxy
-    simp only [ff3HorizontalDomino, Finset.mem_insert, Finset.mem_singleton] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact (hxy rfl).elim
-    · left
-      simp
-    · left
-      simp
-    · exact (hxy rfl).elim
+    ff3IsDomino (ff3HorizontalDomino r k) :=
+  ff3_pair_isDomino (by simp [Fin.ext_iff]) (Or.inl (by simp))
 
 private theorem ff3_vertical_isDomino {n : ℕ} (r : Fin 2) (k : Fin (n + 1)) :
-    ff3IsDomino (ff3VerticalDomino r k) := by
-  refine ⟨?_, ?_⟩
-  · simp [ff3VerticalDomino, Fin.ext_iff]
-  · intro x hx y hy hxy
-    simp only [ff3VerticalDomino, Finset.mem_insert, Finset.mem_singleton] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact (hxy rfl).elim
-    · right
-      simp
-    · right
-      simp
-    · exact (hxy rfl).elim
+    ff3IsDomino (ff3VerticalDomino r k) :=
+  ff3_pair_isDomino (by simp [Fin.ext_iff]) (Or.inr (by simp))
 
 private theorem ff3_isDomino_iff {n : ℕ} (d : Finset (TilingCell (n + 1))) :
     ff3IsDomino d ↔
@@ -573,79 +558,11 @@ private theorem ff3_columnCount_right (p : ff3Profile) :
 private theorem ff3_columnCount_empty : ff3ColumnCount ∅ ∅ = 3 := by
   decide
 
-private def ff3Path (a : Finset (Fin 3)) : ℕ → Type
-  | 0 => ff3ColumnFilling a ∅
-  | n + 1 => Σ p : ff3Profile,
-      ff3ColumnFilling a (ff3ProfileRows p) × ff3Path (ff3ProfileRows p) n
-
-@[instance_reducible] private noncomputable def ff3PathFintypeDef :
-    (a : Finset (Fin 3)) → (n : ℕ) → Fintype (ff3Path a n)
-  | a, 0 => by
-      change Fintype (ff3ColumnFilling a ∅)
-      infer_instance
-  | a, n + 1 => by
-      change Fintype (Σ p : ff3Profile,
-        ff3ColumnFilling a (ff3ProfileRows p) × ff3Path (ff3ProfileRows p) n)
-      letI : ∀ p : ff3Profile, Fintype (ff3Path (ff3ProfileRows p) n) :=
-        fun p ↦ ff3PathFintypeDef (ff3ProfileRows p) n
-      infer_instance
-
-private noncomputable instance ff3PathFintype (a : Finset (Fin 3)) (n : ℕ) :
-    Fintype (ff3Path a n) := ff3PathFintypeDef a n
-
 private def ff3TailCount (R : Type) [Semiring R] (n : ℕ) (p : ff3Profile) : R :=
   ∑ q, (ff3Matrix R ^ n) p q * ff3Boundary R q
 
 private def ff3TransferCount (R : Type) [Semiring R] (n : ℕ) : R :=
   ∑ p, ff3Boundary R p * ff3TailCount R n p
-
-/-- The number of paths of length `n + 1` starting from rows `a` is the sum, over profiles
-`q`, of the number of column fillings from `a` to `q` times the number of paths of length
-`n` starting from `q`. -/
-private theorem ff3_card_path_succ (a : Finset (Fin 3)) (n : ℕ) :
-    Nat.card (ff3Path a (n + 1)) =
-      ∑ q : ff3Profile, ff3ColumnCount a (ff3ProfileRows q) *
-        Nat.card (ff3Path (ff3ProfileRows q) n) := by
-  change Nat.card (Σ q : ff3Profile,
-    ff3ColumnFilling a (ff3ProfileRows q) × ff3Path (ff3ProfileRows q) n) = _
-  rw [Nat.card_sigma]
-  simp_rw [Nat.card_prod, Nat.card_eq_fintype_card (α := ff3ColumnFilling a _)]
-  rfl
-
-private theorem ff3_card_path_rows (p : ff3Profile) : ∀ n,
-    Nat.card (ff3Path (ff3ProfileRows p) n) = ff3TailCount ℕ n p := by
-  intro n
-  induction n generalizing p with
-  | zero =>
-      change Nat.card (ff3ColumnFilling (ff3ProfileRows p) ∅) = _
-      rw [Nat.card_eq_fintype_card, show Fintype.card
-        (ff3ColumnFilling (ff3ProfileRows p) ∅) =
-          ff3ColumnCount (ff3ProfileRows p) ∅ from rfl, ff3_columnCount_right]
-      classical
-      simp [ff3TailCount, Matrix.one_apply]
-  | succ n ih =>
-      rw [ff3_card_path_succ]
-      simp_rw [ff3_columnCount_profiles, ih]
-      simp only [ff3TailCount, pow_succ', Matrix.mul_apply]
-      simp_rw [Finset.mul_sum]
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro q _
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro r _
-      ring
-
-private theorem ff3_card_path_empty_succ (n : ℕ) :
-    Nat.card (ff3Path ∅ (n + 1)) = ff3TransferCount ℕ n := by
-  rw [ff3_card_path_succ]
-  simp_rw [ff3_columnCount_left, ff3_card_path_rows]
-  rfl
-
-private theorem ff3_card_path_empty_zero : Nat.card (ff3Path ∅ 0) = 3 := by
-  change Nat.card (ff3ColumnFilling ∅ ∅) = 3
-  rw [Nat.card_eq_fintype_card]
-  exact ff3_columnCount_empty
 
 private theorem ff3_matrix_cast_entry (p q : ff3Profile) :
     ((ff3Matrix ℕ p q : ℕ) : ℤ) = ff3Matrix ℤ p q := by
@@ -746,6 +663,20 @@ private abbrev ff3Code (a : Finset (Fin 3)) (n : ℕ) :=
   Σ p : Fin n → ff3Profile,
     ∀ j : Fin (n + 1), ff3ColumnFilling (ff3Incoming a p j) (ff3Outgoing p j)
 
+/-- A cell lies in the horizontal domino at row `r` and columns `k`, `k + 1` exactly when it is in
+row `r` and in one of these two columns. -/
+private theorem ff3_mem_horizontalDomino {n : ℕ} {x : TilingCell (n + 1)} {r : Fin 3}
+    {k : Fin n} :
+    x ∈ ff3HorizontalDomino r k ↔ x.1 = r ∧ (x.2 = k.castSucc ∨ x.2 = k.succ) := by
+  simp [ff3HorizontalDomino, Prod.ext_iff, and_or_left]
+
+/-- A cell lies in the vertical domino at rows `s`, `s + 1` and column `j` exactly when its row is
+one of these two rows and it is in column `j`. -/
+private theorem ff3_mem_verticalDomino {n : ℕ} {x : TilingCell (n + 1)} {s : Fin 2}
+    {j : Fin (n + 1)} :
+    x ∈ ff3VerticalDomino s j ↔ x.1 ∈ ff3VerticalRows (some s) ∧ x.2 = j := by
+  simp [ff3VerticalDomino, ff3VerticalRows, Prod.ext_iff, or_and_right]
+
 private noncomputable def ff3CodeEdges {n : ℕ} (c : ff3Code ∅ n) :
     Finset (ff3Edge n) := by
   classical
@@ -789,38 +720,12 @@ private theorem ff3_code_horizontal_vertical_disjoint {n : ℕ} (c : ff3Code ∅
     Disjoint (ff3HorizontalDomino r k) (ff3VerticalDomino s j) := by
   rw [Finset.disjoint_left]
   intro x hx hxs
-  simp only [ff3HorizontalDomino, Finset.mem_insert, Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl
-  · simp only [ff3VerticalDomino, Finset.mem_insert, Finset.mem_singleton,
-      Prod.mk.injEq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at hxs
-    rcases hxs with ⟨hrow, hcol⟩ | ⟨hrow, hcol⟩
-    · have hj : j = k.castSucc := Fin.ext hcol.symm
-      subst j
-      have hrv : r ∈ ff3VerticalRows (c.2 k.castSucc).1 := by
-        rw [hs]
-        simp [ff3VerticalRows, Fin.ext_iff, hrow]
-      exact Finset.disjoint_left.mp (ff3_code_out_vertical_disjoint c k) hr hrv
-    · have hj : j = k.castSucc := Fin.ext hcol.symm
-      subst j
-      have hrv : r ∈ ff3VerticalRows (c.2 k.castSucc).1 := by
-        rw [hs]
-        simp [ff3VerticalRows, Fin.ext_iff, hrow]
-      exact Finset.disjoint_left.mp (ff3_code_out_vertical_disjoint c k) hr hrv
-  · simp only [ff3VerticalDomino, Finset.mem_insert, Finset.mem_singleton,
-      Prod.mk.injEq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at hxs
-    rcases hxs with ⟨hrow, hcol⟩ | ⟨hrow, hcol⟩
-    · have hj : j = k.succ := Fin.ext hcol.symm
-      subst j
-      have hrv : r ∈ ff3VerticalRows (c.2 k.succ).1 := by
-        rw [hs]
-        simp [ff3VerticalRows, Fin.ext_iff, hrow]
-      exact Finset.disjoint_left.mp (ff3_code_in_vertical_disjoint c k) hr hrv
-    · have hj : j = k.succ := Fin.ext hcol.symm
-      subst j
-      have hrv : r ∈ ff3VerticalRows (c.2 k.succ).1 := by
-        rw [hs]
-        simp [ff3VerticalRows, Fin.ext_iff, hrow]
-      exact Finset.disjoint_left.mp (ff3_code_in_vertical_disjoint c k) hr hrv
+  obtain ⟨rfl, hcol⟩ := ff3_mem_horizontalDomino.mp hx
+  obtain ⟨hrow, rfl⟩ := ff3_mem_verticalDomino.mp hxs
+  rw [← hs] at hrow
+  rcases hcol with hcol | hcol <;> rw [hcol] at hrow
+  · exact Finset.disjoint_left.mp (ff3_code_out_vertical_disjoint c k) hr hrow
+  · exact Finset.disjoint_left.mp (ff3_code_in_vertical_disjoint c k) hr hrow
 
 private theorem ff3_code_horizontal_disjoint {n : ℕ} (c : ff3Code ∅ n)
     (r s : Fin 3) (k l : Fin n) (hr : r ∈ ff3ProfileRows (c.1 k))
@@ -828,28 +733,13 @@ private theorem ff3_code_horizontal_disjoint {n : ℕ} (c : ff3Code ∅ n)
     Disjoint (ff3HorizontalDomino r k) (ff3HorizontalDomino s l) := by
   rw [Finset.disjoint_left]
   intro x hx hxs
-  simp only [ff3HorizontalDomino, Finset.mem_insert, Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl
-  · simp only [ff3HorizontalDomino, Finset.mem_insert, Finset.mem_singleton,
-      Prod.mk.injEq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at hxs
-    rcases hxs with ⟨hrow, hcol⟩ | ⟨hrow, hcol⟩
-    · apply hne
-      exact Prod.ext (Fin.ext hrow) (Fin.ext hcol)
-    · have hkl : l.succ = k.castSucc := Fin.ext hcol.symm
-      have hd := ff3_code_adjacent_disjoint c l k hkl
-      have hrs : r = s := Fin.ext hrow
-      subst s
-      exact Finset.disjoint_left.mp hd hs hr
-  · simp only [ff3HorizontalDomino, Finset.mem_insert, Finset.mem_singleton,
-      Prod.mk.injEq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at hxs
-    rcases hxs with ⟨hrow, hcol⟩ | ⟨hrow, hcol⟩
-    · have hkl : k.succ = l.castSucc := Fin.ext hcol
-      have hd := ff3_code_adjacent_disjoint c k l hkl
-      have hrs : r = s := Fin.ext hrow
-      subst s
-      exact Finset.disjoint_left.mp hd hr hs
-    · apply hne
-      exact Prod.ext (Fin.ext hrow) (Fin.ext (Nat.add_right_cancel hcol))
+  obtain ⟨rfl, hk⟩ := ff3_mem_horizontalDomino.mp hx
+  obtain ⟨rfl, hl⟩ := ff3_mem_horizontalDomino.mp hxs
+  rcases hk with hk | hk <;> rcases hl with hl | hl <;> have h := hk.symm.trans hl
+  · exact hne (by rw [Fin.castSucc_injective n h])
+  · exact Finset.disjoint_left.mp (ff3_code_adjacent_disjoint c l k h.symm) hs hr
+  · exact Finset.disjoint_left.mp (ff3_code_adjacent_disjoint c k l h) hr hs
+  · exact hne (by rw [Fin.succ_injective n h])
 
 private theorem ff3_code_vertical_disjoint {n : ℕ} (c : ff3Code ∅ n)
     (r s : Fin 2) (j l : Fin (n + 1)) (hr : (c.2 j).1 = some r)
@@ -857,16 +747,9 @@ private theorem ff3_code_vertical_disjoint {n : ℕ} (c : ff3Code ∅ n)
     Disjoint (ff3VerticalDomino r j) (ff3VerticalDomino s l) := by
   rw [Finset.disjoint_left]
   intro x hx hxs
-  simp only [ff3VerticalDomino, Finset.mem_insert, Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl
-  · simp only [ff3VerticalDomino, Finset.mem_insert, Finset.mem_singleton,
-      Prod.mk.injEq] at hxs
-    rcases hxs with ⟨_, hcol⟩ | ⟨_, hcol⟩ <;>
-      subst l <;> exact hne (congrArg (fun t ↦ (t, j)) (Option.some.inj (hr.symm.trans hs)))
-  · simp only [ff3VerticalDomino, Finset.mem_insert, Finset.mem_singleton,
-      Prod.mk.injEq] at hxs
-    rcases hxs with ⟨_, hcol⟩ | ⟨_, hcol⟩ <;>
-      subst l <;> exact hne (congrArg (fun t ↦ (t, j)) (Option.some.inj (hr.symm.trans hs)))
+  obtain ⟨_, rfl⟩ := ff3_mem_verticalDomino.mp hx
+  obtain ⟨_, rfl⟩ := ff3_mem_verticalDomino.mp hxs
+  exact hne (by rw [Option.some.inj (hr.symm.trans hs)])
 
 private theorem ff3_codeEdges_isMatching {n : ℕ} (c : ff3Code ∅ n) :
     ff3IsEdgeMatching (ff3CodeEdges c) := by
@@ -915,18 +798,20 @@ private theorem ff3_mem_edgeProfile {n : ℕ} (E : ff3FaultFreeEdgeMatchings n)
   rw [show ff3ProfileRows (ff3EdgeProfile E k) = ff3EdgeProfileRows E k from h]
   simp [ff3EdgeProfileRows]
 
+/-- If edges `e` and `f` of a fault-free edge matching `E` both cover the cell `x`, then
+`e = f`. -/
+private theorem ff3_edge_unique {n : ℕ} (E : ff3FaultFreeEdgeMatchings n) {e f : ff3Edge n}
+    (he : e ∈ E.1) (hf : f ∈ E.1) {x : TilingCell (n + 1)} (hxe : x ∈ ff3EdgeDomino e)
+    (hxf : x ∈ ff3EdgeDomino f) : e = f := by
+  by_contra h
+  exact Finset.disjoint_left.mp (E.property.1 e he f hf h) hxe hxf
+
 private theorem ff3_edge_no_both_vertical {n : ℕ} (E : ff3FaultFreeEdgeMatchings n)
     (j : Fin (n + 1)) :
     ¬(Sum.inr ((0 : Fin 2), j) ∈ E.1 ∧ Sum.inr ((1 : Fin 2), j) ∈ E.1) := by
   rintro ⟨h0, h1⟩
-  have hne : (Sum.inr ((0 : Fin 2), j) : ff3Edge n) ≠ Sum.inr ((1 : Fin 2), j) := by
-    simp
-  have hd := E.property.1 _ h0 _ h1 hne
-  have hm0 : ((1 : Fin 3), j) ∈ ff3EdgeDomino (Sum.inr ((0 : Fin 2), j)) := by
-    simp [ff3EdgeDomino, ff3VerticalDomino]
-  have hm1 : ((1 : Fin 3), j) ∈ ff3EdgeDomino (Sum.inr ((1 : Fin 2), j)) := by
-    simp [ff3EdgeDomino, ff3VerticalDomino]
-  exact Finset.disjoint_left.mp hd hm0 hm1
+  simpa using ff3_edge_unique E h0 h1 (x := (1, j)) (by simp [ff3EdgeDomino, ff3VerticalDomino])
+    (by simp [ff3EdgeDomino, ff3VerticalDomino])
 
 private noncomputable def ff3EdgeVertical {n : ℕ} (E : ff3FaultFreeEdgeMatchings n)
     (j : Fin (n + 1)) : Option (Fin 2) :=
@@ -945,89 +830,57 @@ private theorem ff3_edgeVertical_eq_some_iff {n : ℕ} (E : ff3FaultFreeEdgeMatc
       simp [ff3EdgeVertical, h0, h1]
     · simp [ff3EdgeVertical, h0]
 
+/-- If row `r` is incoming at column `j` for the profiles of a fault-free edge matching `E`, with
+no row incoming at column `0`, then `E` has a horizontal edge in row `r` that ends in column `j`
+and covers `(r, j)`. -/
+private theorem ff3_exists_edge_of_mem_incoming {n : ℕ} (E : ff3FaultFreeEdgeMatchings n)
+    {r : Fin 3} {j : Fin (n + 1)} (h : r ∈ ff3Incoming ∅ (ff3EdgeProfile E) j) :
+    ∃ k : Fin n, k.succ = j ∧ Sum.inl (r, k) ∈ E.1 ∧
+      (r, j) ∈ ff3EdgeDomino (Sum.inl (r, k)) := by
+  cases j using Fin.cases with
+  | zero => simp [ff3Incoming] at h
+  | succ k =>
+      rw [ff3_incoming_succ, ff3_mem_edgeProfile] at h
+      exact ⟨k, rfl, h, by simp [ff3EdgeDomino, ff3HorizontalDomino]⟩
+
+/-- If row `r` is outgoing at column `j` for the profiles of a fault-free edge matching `E`, then
+`E` has a horizontal edge in row `r` that starts in column `j` and covers `(r, j)`. -/
+private theorem ff3_exists_edge_of_mem_outgoing {n : ℕ} (E : ff3FaultFreeEdgeMatchings n)
+    {r : Fin 3} {j : Fin (n + 1)} (h : r ∈ ff3Outgoing (ff3EdgeProfile E) j) :
+    ∃ k : Fin n, k.castSucc = j ∧ Sum.inl (r, k) ∈ E.1 ∧
+      (r, j) ∈ ff3EdgeDomino (Sum.inl (r, k)) := by
+  cases j using Fin.lastCases with
+  | last => simp [ff3Outgoing] at h
+  | cast k =>
+      rw [ff3_outgoing_castSucc, ff3_mem_edgeProfile] at h
+      exact ⟨k, rfl, h, by simp [ff3EdgeDomino, ff3HorizontalDomino]⟩
+
+/-- If row `r` lies in the vertical domino that a fault-free edge matching `E` places in column
+`j`, then `E` has a vertical edge in column `j` that covers `(r, j)`. -/
+private theorem ff3_exists_edge_of_mem_vertical {n : ℕ} (E : ff3FaultFreeEdgeMatchings n)
+    {r : Fin 3} {j : Fin (n + 1)} (h : r ∈ ff3VerticalRows (ff3EdgeVertical E j)) :
+    ∃ s : Fin 2, Sum.inr (s, j) ∈ E.1 ∧ (r, j) ∈ ff3EdgeDomino (Sum.inr (s, j)) := by
+  cases hv : ff3EdgeVertical E j with
+  | none => simp [hv, ff3VerticalRows] at h
+  | some s =>
+      exact ⟨s, (ff3_edgeVertical_eq_some_iff E s j).mp hv,
+        ff3_mem_verticalDomino.mpr ⟨hv ▸ h, rfl⟩⟩
+
 private noncomputable def ff3EdgeFilling {n : ℕ} (E : ff3FaultFreeEdgeMatchings n)
     (j : Fin (n + 1)) :
     ff3ColumnFilling (ff3Incoming ∅ (ff3EdgeProfile E) j)
       (ff3Outgoing (ff3EdgeProfile E) j) := by
-  refine ⟨ff3EdgeVertical E j, ?_, ?_, ?_⟩
-  · rw [Finset.disjoint_left]
-    intro r hin hout
-    simp only [ff3Incoming] at hin
-    split at hin
-    · simp at hin
-    · rename_i hj0
-      simp only [ff3Outgoing] at hout
-      split at hout
-      · rename_i hjn
-        let l : Fin n := ⟨j.val - 1, by omega⟩
-        let k : Fin n := ⟨j.val, hjn⟩
-        have hil : Sum.inl (r, l) ∈ E.1 := by
-          apply (ff3_mem_edgeProfile E r l).mp
-          simpa [l] using hin
-        have hik : Sum.inl (r, k) ∈ E.1 := by
-          apply (ff3_mem_edgeProfile E r k).mp
-          simpa [k] using hout
-        have hne : (Sum.inl (r, l) : ff3Edge n) ≠ Sum.inl (r, k) := by
-          intro h
-          injection h with h
-          have := congrArg (fun e ↦ e.2.val) h
-          simp [l, k] at this
-          omega
-        have hd := E.property.1 _ hil _ hik hne
-        have hjl : l.succ = j := Fin.ext (by simp [l]; omega)
-        have hjk : k.castSucc = j := Fin.ext (by simp [k])
-        have hmil : (r, j) ∈ ff3EdgeDomino (Sum.inl (r, l)) := by
-          simp [ff3EdgeDomino, ff3HorizontalDomino, ← hjl]
-        have hmik : (r, j) ∈ ff3EdgeDomino (Sum.inl (r, k)) := by
-          simp [ff3EdgeDomino, ff3HorizontalDomino, ← hjk]
-        exact Finset.disjoint_left.mp hd hmil hmik
-      · simp at hout
-  · rw [Finset.disjoint_left]
-    intro r hin hrv
-    simp only [ff3Incoming] at hin
-    split at hin
-    · simp at hin
-    · rename_i hj0
-      let l : Fin n := ⟨j.val - 1, by omega⟩
-      have hil : Sum.inl (r, l) ∈ E.1 := by
-        apply (ff3_mem_edgeProfile E r l).mp
-        simpa [l] using hin
-      cases hv : ff3EdgeVertical E j with
-      | none => simp [hv, ff3VerticalRows] at hrv
-      | some s =>
-          have his : Sum.inr (s, j) ∈ E.1 :=
-            (ff3_edgeVertical_eq_some_iff E s j).mp hv
-          have hd := E.property.1 _ hil _ his (by simp)
-          have hjl : l.succ = j := Fin.ext (by simp [l]; omega)
-          have hmil : (r, j) ∈ ff3EdgeDomino (Sum.inl (r, l)) := by
-            simp [ff3EdgeDomino, ff3HorizontalDomino, ← hjl]
-          have hmis : (r, j) ∈ ff3EdgeDomino (Sum.inr (s, j)) := by
-            change (r, j) ∈ ff3VerticalDomino s j
-            simpa [ff3VerticalDomino, ff3VerticalRows, hv] using hrv
-          exact Finset.disjoint_left.mp hd hmil hmis
-  · rw [Finset.disjoint_left]
-    intro r hout hrv
-    simp only [ff3Outgoing] at hout
-    split at hout
-    · rename_i hjn
-      let k : Fin n := ⟨j.val, hjn⟩
-      have hik : Sum.inl (r, k) ∈ E.1 := by
-        apply (ff3_mem_edgeProfile E r k).mp
-        simpa [k] using hout
-      cases hv : ff3EdgeVertical E j with
-      | none => simp [hv, ff3VerticalRows] at hrv
-      | some s =>
-          have his : Sum.inr (s, j) ∈ E.1 :=
-            (ff3_edgeVertical_eq_some_iff E s j).mp hv
-          have hd := E.property.1 _ hik _ his (by simp)
-          have hjk : k.castSucc = j := Fin.ext (by simp [k])
-          have hmik : (r, j) ∈ ff3EdgeDomino (Sum.inl (r, k)) := by
-            simp [ff3EdgeDomino, ff3HorizontalDomino, ← hjk]
-          have hmis : (r, j) ∈ ff3EdgeDomino (Sum.inr (s, j)) := by
-            change (r, j) ∈ ff3VerticalDomino s j
-            simpa [ff3VerticalDomino, ff3VerticalRows, hv] using hrv
-          exact Finset.disjoint_left.mp hd hmik hmis
-    · simp at hout
+  refine ⟨ff3EdgeVertical E j, ?_, ?_, ?_⟩ <;> rw [Finset.disjoint_left] <;> intro r h h'
+  · obtain ⟨l, hl, hlE, hlr⟩ := ff3_exists_edge_of_mem_incoming E h
+    obtain ⟨k, hk, hkE, hkr⟩ := ff3_exists_edge_of_mem_outgoing E h'
+    obtain rfl : l = k := by simpa using ff3_edge_unique E hlE hkE hlr hkr
+    exact Fin.castSucc_lt_succ.ne (hk.trans hl.symm)
+  · obtain ⟨l, _, hlE, hlr⟩ := ff3_exists_edge_of_mem_incoming E h
+    obtain ⟨s, hsE, hsr⟩ := ff3_exists_edge_of_mem_vertical E h'
+    exact Sum.inl_ne_inr (ff3_edge_unique E hlE hsE hlr hsr)
+  · obtain ⟨k, _, hkE, hkr⟩ := ff3_exists_edge_of_mem_outgoing E h
+    obtain ⟨s, hsE, hsr⟩ := ff3_exists_edge_of_mem_vertical E h'
+    exact Sum.inl_ne_inr (ff3_edge_unique E hkE hsE hkr hsr)
 
 private noncomputable def ff3EdgeCode {n : ℕ} (E : ff3FaultFreeEdgeMatchings n) :
     ff3Code ∅ n :=
@@ -1095,18 +948,6 @@ private noncomputable def ff3CodeEdgeEquiv (n : ℕ) :
   left_inv := ff3_edgeCode_codeEdges
   right_inv E := Subtype.ext (ff3_codeEdges_edgeCode E)
 
-private theorem ff3_incoming_tail {a : Finset (Fin 3)} {n : ℕ}
-    (p : Fin (n + 1) → ff3Profile) (j : Fin (n + 1)) :
-    ff3Incoming (ff3ProfileRows (p 0)) (Fin.tail p) j = ff3Incoming a p j.succ := by
-  refine Fin.cases ?_ (fun k ↦ ?_) j
-  · simp [ff3Incoming]
-  · simp [ff3Incoming]
-    congr
-
-private theorem ff3_outgoing_tail {n : ℕ} (p : Fin (n + 1) → ff3Profile)
-    (j : Fin (n + 1)) : ff3Outgoing (Fin.tail p) j = ff3Outgoing p j.succ := by
-  simp [ff3Outgoing, Fin.tail]
-
 private theorem ff3_incoming_cons_succ {a : Finset (Fin 3)} {n : ℕ} (p : ff3Profile)
     (q : Fin n → ff3Profile) (j : Fin (n + 1)) :
     ff3Incoming a (Fin.cons p q) j.succ = ff3Incoming (ff3ProfileRows p) q j := by
@@ -1118,104 +959,65 @@ private theorem ff3_outgoing_cons_succ {n : ℕ} (p : ff3Profile) (q : Fin n →
     (j : Fin (n + 1)) : ff3Outgoing (Fin.cons p q) j.succ = ff3Outgoing q j := by
   simp [ff3Outgoing, Fin.cons]
 
-private def ff3CodeHeadFilling {a : Finset (Fin 3)} {n : ℕ} (c : ff3Code a (n + 1)) :
-    ff3ColumnFilling a (ff3ProfileRows (c.1 0)) := by
-  simpa [ff3Incoming, ff3Outgoing] using c.2 0
-
-private def ff3CodeTail {a : Finset (Fin 3)} {n : ℕ} (c : ff3Code a (n + 1)) :
-    ff3Code (ff3ProfileRows (c.1 0)) n := by
-  refine ⟨Fin.tail c.1, fun j ↦ ?_⟩
-  refine ⟨(c.2 j.succ).1, ?_⟩
-  rw [ff3_incoming_tail (a := a) c.1 j, ff3_outgoing_tail c.1 j]
-  exact (c.2 j.succ).property
-
-private def ff3CodeCons {a : Finset (Fin 3)} {n : ℕ} (p : ff3Profile)
-    (f : ff3ColumnFilling a (ff3ProfileRows p))
-    (c : ff3Code (ff3ProfileRows p) n) : ff3Code a (n + 1) := by
-  refine ⟨Fin.cons p c.1, fun j ↦ Fin.cases ?_ (fun k ↦ ?_) j⟩
-  · refine ⟨f.1, ?_⟩
-    simpa [ff3Incoming, ff3Outgoing] using f.property
-  · refine ⟨(c.2 k).1, ?_⟩
-    simpa only [ff3_incoming_cons_succ, ff3_outgoing_cons_succ] using (c.2 k).property
-
-private theorem ff3_codeCons_head_tail {a : Finset (Fin 3)} {n : ℕ}
-    (c : ff3Code a (n + 1)) :
-    ff3CodeCons (c.1 0) (ff3CodeHeadFilling c) (ff3CodeTail c) = c := by
-  apply ff3_code_ext
-  · exact Fin.cons_self_tail c.1
-  · intro j
-    refine Fin.cases ?_ (fun k ↦ ?_) j
-    · rfl
-    · rfl
-
-private theorem ff3_codeHeadFilling_cons {a : Finset (Fin 3)} {n : ℕ} (p : ff3Profile)
-    (f : ff3ColumnFilling a (ff3ProfileRows p))
-    (c : ff3Code (ff3ProfileRows p) n) :
-    ff3CodeHeadFilling (ff3CodeCons p f c) = f := by
-  apply Subtype.ext
+/-- The number of codes with `n + 1` columns and rows `a` incoming at column `0` is the sum, over
+the choices of the `n` profiles, of the product of the numbers of column fillings. -/
+private theorem ff3_card_code (a : Finset (Fin 3)) (n : ℕ) :
+    Nat.card (ff3Code a n) = ∑ p : Fin n → ff3Profile, ∏ j : Fin (n + 1),
+      ff3ColumnCount (ff3Incoming a p j) (ff3Outgoing p j) := by
+  rw [Nat.card_sigma]
+  simp_rw [Nat.card_pi, Nat.card_eq_fintype_card]
   rfl
 
-private theorem ff3_codeTail_cons {a : Finset (Fin 3)} {n : ℕ} (p : ff3Profile)
-    (f : ff3ColumnFilling a (ff3ProfileRows p))
-    (c : ff3Code (ff3ProfileRows p) n) : ff3CodeTail (ff3CodeCons p f c) = c := by
-  apply ff3_code_ext
-  · funext j
-    rfl
-  · intro j
-    rfl
+/-- The number of codes with one column and rows `a` incoming is the number of column fillings
+from `a` to no rows. -/
+private theorem ff3_card_code_zero (a : Finset (Fin 3)) :
+    Nat.card (ff3Code a 0) = ff3ColumnCount a ∅ := by
+  rw [ff3_card_code]
+  simp [ff3Incoming, ff3Outgoing]
 
-private def ff3CodeZeroFilling {a : Finset (Fin 3)} (c : ff3Code a 0) :
-    ff3ColumnFilling a ∅ := by
-  refine ⟨(c.2 0).1, ?_⟩
-  simpa [ff3Incoming, ff3Outgoing] using (c.2 0).property
+/-- The number of codes with `n + 2` columns and rows `a` incoming at column `0` is the sum, over
+profiles `q`, of the number of column fillings from `a` to `q` times the number of codes with
+`n + 1` columns and the rows of `q` incoming at column `0`. -/
+private theorem ff3_card_code_succ (a : Finset (Fin 3)) (n : ℕ) :
+    Nat.card (ff3Code a (n + 1)) =
+      ∑ q : ff3Profile, ff3ColumnCount a (ff3ProfileRows q) *
+        Nat.card (ff3Code (ff3ProfileRows q) n) := by
+  simp_rw [ff3_card_code, Finset.mul_sum]
+  rw [← (Fin.consEquiv fun _ ↦ ff3Profile).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_
+  change ∏ j, ff3ColumnCount (ff3Incoming a (Fin.cons q p) j) (ff3Outgoing (Fin.cons q p) j) = _
+  simp_rw [Fin.prod_univ_succ (n := n + 1), ff3_incoming_cons_succ, ff3_outgoing_cons_succ]
+  rfl
 
-private def ff3FillingCodeZero {a : Finset (Fin 3)} (f : ff3ColumnFilling a ∅) :
-    ff3Code a 0 := by
-  refine ⟨Fin.elim0, fun j ↦ ?_⟩
-  refine ⟨f.1, ?_⟩
-  have hj : j = 0 := Fin.eq_zero j
-  subst j
-  simpa [ff3Incoming, ff3Outgoing] using f.property
+private theorem ff3_card_code_rows (p : ff3Profile) : ∀ n,
+    Nat.card (ff3Code (ff3ProfileRows p) n) = ff3TailCount ℕ n p := by
+  intro n
+  induction n generalizing p with
+  | zero =>
+      rw [ff3_card_code_zero, ff3_columnCount_right]
+      classical
+      simp [ff3TailCount, Matrix.one_apply]
+  | succ n ih =>
+      rw [ff3_card_code_succ]
+      simp_rw [ff3_columnCount_profiles, ih]
+      simp only [ff3TailCount, pow_succ', Matrix.mul_apply]
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro q _
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro r _
+      ring
 
-private def ff3CodeZeroEquiv (a : Finset (Fin 3)) : ff3Code a 0 ≃ ff3Path a 0 where
-  toFun := ff3CodeZeroFilling
-  invFun := ff3FillingCodeZero
-  left_inv c := by
-    apply ff3_code_ext
-    · funext j
-      exact Fin.elim0 j
-    · intro j
-      have hj : j = 0 := Fin.eq_zero j
-      subst j
-      rfl
-  right_inv f := Subtype.ext rfl
+private theorem ff3_card_code_empty_succ (n : ℕ) :
+    Nat.card (ff3Code ∅ (n + 1)) = ff3TransferCount ℕ n := by
+  rw [ff3_card_code_succ]
+  simp_rw [ff3_columnCount_left, ff3_card_code_rows]
+  rfl
 
-private noncomputable def ff3CodePathEquiv :
-    (a : Finset (Fin 3)) → (n : ℕ) → ff3Code a n ≃ ff3Path a n
-  | a, 0 => ff3CodeZeroEquiv a
-  | a, n + 1 =>
-      { toFun := fun c ↦
-          ⟨c.1 0, ff3CodeHeadFilling c,
-            ff3CodePathEquiv (ff3ProfileRows (c.1 0)) n (ff3CodeTail c)⟩
-        invFun := fun x ↦
-          ff3CodeCons x.1 x.2.1
-            ((ff3CodePathEquiv (ff3ProfileRows x.1) n).symm x.2.2)
-        left_inv := fun c ↦ by
-          change ff3CodeCons (c.1 0) (ff3CodeHeadFilling c)
-            ((ff3CodePathEquiv (ff3ProfileRows (c.1 0)) n).symm
-              (ff3CodePathEquiv (ff3ProfileRows (c.1 0)) n (ff3CodeTail c))) = c
-          rw [Equiv.symm_apply_apply]
-          exact ff3_codeCons_head_tail c
-        right_inv := fun x ↦ by
-          obtain ⟨p, f, t⟩ := x
-          change (⟨p,
-            (ff3CodeHeadFilling
-                (ff3CodeCons p f ((ff3CodePathEquiv (ff3ProfileRows p) n).symm t)),
-              ff3CodePathEquiv (ff3ProfileRows p) n
-                (ff3CodeTail
-                  (ff3CodeCons p f ((ff3CodePathEquiv (ff3ProfileRows p) n).symm t))))⟩ :
-                  ff3Path a (n + 1)) = ⟨p, (f, t)⟩
-          rw [ff3_codeHeadFilling_cons, ff3_codeTail_cons, Equiv.apply_symm_apply] }
+private theorem ff3_card_code_empty_zero : Nat.card (ff3Code ∅ 0) = 3 :=
+  (ff3_card_code_zero ∅).trans ff3_columnCount_empty
 
 /-- **Number of vertical-fault-free tilings of the $3 \times n$ rectangle.** For every natural
 number $n$, this is the number of square-and-domino tilings of the $3 \times n$ rectangle that
@@ -1271,19 +1073,18 @@ private theorem ff3_model_eq_tilingCount :
           ← ih (m + 4) (by omega) (by omega), ← ih (m + 3) (by omega) (by omega)]
         exact ff3_model_recurrence m
 
-private noncomputable def ff3TilingPathEquiv (n : ℕ) :
-    ff3FaultFreeTilings (n + 1) ≃ ff3Path ∅ n :=
+private noncomputable def ff3TilingCodeEquiv (n : ℕ) :
+    ff3FaultFreeTilings (n + 1) ≃ ff3Code ∅ n :=
   (ff3_tilingMatchingEquiv (n + 1)).trans <|
-    (ff3_matchingEdgeEquiv n).symm.trans <|
-      (ff3CodeEdgeEquiv n).symm.trans (ff3CodePathEquiv ∅ n)
+    (ff3_matchingEdgeEquiv n).symm.trans (ff3CodeEdgeEquiv n).symm
 
 private theorem ff3_vertical_count_succ (n : ℕ) :
     verticalFaultFreeTilingCount (n + 1) = ff3ModelCount (n + 1) := by
   unfold verticalFaultFreeTilingCount
-  rw [Nat.card_congr (ff3TilingPathEquiv n)]
+  rw [Nat.card_congr (ff3TilingCodeEquiv n)]
   cases n with
-  | zero => simpa [ff3ModelCount] using ff3_card_path_empty_zero
-  | succ n => simpa [ff3ModelCount] using ff3_card_path_empty_succ n
+  | zero => simpa [ff3ModelCount] using ff3_card_code_empty_zero
+  | succ n => simpa [ff3ModelCount] using ff3_card_code_empty_succ n
 
 /--
 **Recurrence for vertical-fault-free tilings of the $3 \times n$ rectangle.** For $n \ge 1$, let
