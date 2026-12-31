@@ -15,6 +15,7 @@
 - [Singular directions in the completion of a measure-defined form](singular-directions-in-a-measure-form-completion.md)
 - [Cauchy–Schwarz inequality in an inner product space](cauchy-schwarz.md)
 - [Hilbert space](hilbert-space.md)
+- [Isometry between closed spans from equal Gram matrices](isometry-between-closed-spans-from-equal-gram-matrices.md)
 - [Weak Cauchy sequences in a Hilbert space are norm bounded](weak-cauchy-sequences-are-norm-bounded.md)
 - [Weak Cauchy limits characterize closed Hilbert subspaces](weak-cauchy-limits-characterize-closed-hilbert-subspaces.md)
 - [Completing the squared point-evaluation form adds an independent scalar](completion-of-the-squared-point-evaluation-form.md)
