@@ -29,6 +29,12 @@ variables $x_1,\ldots,x_k$, where $k \ge 1$, is realizable if there is a total r
 function $f : \mathbb{N}^k \to \mathbb{N}$ such that for every tuple $(n_1,\ldots,n_k)$,
 $f(n_1,\ldots,n_k)$ realizes the closed instance $\varphi(\underline{n_1},\ldots,\underline{n_k})$.
 
+## Remarks
+
+Troelstra (Section 1.2, pp. 577–578) gives corresponding clauses, with some standard primitive recursive
+pairing $\mathbf{p}$ and its inverses $\mathbf{p}_0, \mathbf{p}_1$ in place of $2^a 3^b$ and with every number
+realizing a true equation $t = s$, and notes that the definition extends to open formulas via universal closure.
+
 ## Depends on
 
 - [Heyting arithmetic](heyting-arithmetic.md)
@@ -47,5 +53,6 @@ None.
 
 ## Sources
 
-- M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*, lecture notes, University of Copenhagen, May 1998: Section 11.5, Definition 11.5.1 and the remarks after it.
+- M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*, lecture notes, University of Copenhagen, May 1998: Section 11.5, Definition 11.5.1, pp. 176–177, and the remarks after it.
+- A. S. Troelstra, "Kleene's Realizability (for Cor Baayen)", in K. R. Apt, A. Schrijver and N. M. Temme (eds.), *From Universal Morphisms to Megabytes: A Baayen Space Odyssey*, Stichting Mathematisch Centrum, Amsterdam, 1994, ISBN 978-90-6196-450-6, pp. 577–592, <https://ir.cwi.nl/pub/13500/13500D.pdf>: Section 1.2, pp. 577–578 (realizability by numbers).
 - ATLAS, [the numbering hypotheses of `MetaMathlibExt.acceptableNumbering_fixed_point`](https://github.com/facebookresearch/atlas-lean/blob/748a763f23e14014678ae008b62cdf7341bf2f13/library/MathlibExt/Computability/RiceTheorem.lean#L41-L47).

@@ -21,5 +21,5 @@ A direct proof, written out here, by strong induction on $|\beta(a)| + |\beta(b)
 
 ## Sources
 
-- Aleksi Saarela, "Hardness Results for Constant-Free Pattern Languages and Word Equations", ICALP 2020, LIPIcs 168, Article 140 (2020), https://doi.org/10.4230/LIPIcs.ICALP.2020.140, Theorem 1, item 4 (Section 2), among folklore results, with the definition of an $L$-nonperiodic morphism before it
+- Aleksi Saarela, "Hardness Results for Constant-Free Pattern Languages and Word Equations", ICALP 2020, LIPIcs 168, Article 140 (2020), https://doi.org/10.4230/LIPIcs.ICALP.2020.140, Theorem 1, item 4 (Section 2), among folklore results, with the definition of an $L$-nonperiodic morphism before it; Lemma 15 (Section 5) uses it to pass from $\{a, b\}$-nonperiodic to injective
 - Joel D. Day, Vijay Ganesh, Nathan Grewal, Matthew Konefal and Florin Manea, "A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, https://doi.org/10.1007/s00224-023-10154-8, Section 2, Lemma 1 (for nonempty words, citing M. Lothaire, *Combinatorics on Words*, Theorem 1.2.5 and Corollary 1.2.6)

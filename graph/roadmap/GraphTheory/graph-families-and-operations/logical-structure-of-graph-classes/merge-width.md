@@ -26,4 +26,4 @@ See also the [construction-sequence definition](merge-width-model-checking/const
 
 ## Sources
 
-- Jan Dreier and Szymon Toruńczyk, “Merge-width and First-Order Model Checking,” STOC 2025, 1944–1955, [doi:10.1145/3717823.3718259](https://doi.org/10.1145/3717823.3718259). Full version: [arXiv:2502.18065v1](https://arxiv.org/abs/2502.18065v1), §3.1, Definitions 3.1 and 3.2 and the paragraph on reachability immediately before them.
+- Jan Dreier and Szymon Toruńczyk, “Merge-width and First-Order Model Checking,” STOC 2025, 1944–1955, [doi:10.1145/3717823.3718259](https://doi.org/10.1145/3717823.3718259). Full version: [arXiv:2502.18065v1](https://arxiv.org/abs/2502.18065v1), §1, boxed definition “Merge-width” and Remark 1.1(1); §3.1, Definitions 3.1 and 3.2 and the paragraph preceding Definition 3.1, for reachability and state width.

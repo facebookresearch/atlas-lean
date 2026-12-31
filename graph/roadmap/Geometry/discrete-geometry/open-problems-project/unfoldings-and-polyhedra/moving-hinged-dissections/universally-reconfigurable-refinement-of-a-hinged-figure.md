@@ -6,7 +6,7 @@ The chain refinement supplies an open chain of strictly obtuse triangles hinged 
 
 A good expansion adds a page stating that straightening theorem for open chains of strictly slender triangles, resting on a refereed source.
 
-Status: Theorem 4 of the preprint arXiv:0901.1322v1 proves straightening for legal open chains of strictly slender polygonal adornments; polygonal adornments that are not strictly slender can lock a chain. The search of the arXiv listing and Crossref on 12 December 2026 did not locate a refereed version.
+Status (arXiv listing and Crossref read 12 December 2026): Theorem 4 of the preprint arXiv:0901.1322v1 proves straightening for legal open chains of strictly slender polygonal adornments; polygonal adornments that are not strictly slender can lock a chain. No refereed version was found.
 
 ## Depends on
 
