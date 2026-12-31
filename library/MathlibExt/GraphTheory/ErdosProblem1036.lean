@@ -30,15 +30,17 @@ import MathlibExt.GraphTheory.RamseyGraphRegularInducedErdosProblem1031
 /-!
 # Counting induced subgraphs of Ramsey graphs (Erdős Problem 1036)
 
-`mainClaim_holds` is Shelah's theorem, and `alonHajnal_holds` is the weaker Alon–Hajnal bound, whose
-proof is outlined below.
+`mainClaim_holds` is Shelah's theorem, whose proof is outlined below. `alonHajnal_holds`, the weaker
+Alon–Hajnal bound, is deduced from it.
 
 Label vertices by their adjacency patterns on a short tuple of marked vertices. We can arrange
 that vertices with the same label have almost identical neighbourhoods. Too few labels would
 then yield many disjoint blocks of equal-labelled vertices, with each pair of blocks joined by
-all edges or none. Inside each block we can find both a clique and an independent set of a
-prescribed constant size. A homogeneous set of blocks therefore amplifies to a homogeneous set
-of vertices exceeding the given bound.
+all edges or none. The blocks have a constant size that forces each of them to contain a clique
+or an independent set of a prescribed constant size. After passing to the complement if
+necessary, at least half of the blocks contain such a clique. Among these, either enough blocks
+are completely joined, and their cliques combine to a clique exceeding the given bound, or enough
+blocks have no edges between them, and one vertex from each gives too large an independent set.
 
 Every subset of the labels not used on the marks now gives an induced graph containing the
 marks. Even after forgetting where the marks are, we retain enough isomorphism types.
@@ -82,7 +84,7 @@ def mainClaim : Prop :=
 
 section Blocks
 
-variable {V α : Type*} {L m d q k : ℕ}
+variable {V α : Type*} {L m d : ℕ}
 
 -- Keep taking whole blocks from a fibre. At most `L` vertices per label are needed as slack.
 private lemma pack_blocks (p : V → α) (P : Finset α) (hL : 0 < L)
@@ -197,71 +199,6 @@ private lemma uniform_blocks [DecidableEq α] (p : V → α)
   exact hp hB hC hne ⟨z, mem_biUnion.mpr ⟨x, hx, mem_biUnion.mpr
     ⟨y, hy, mem_filter.mpr ⟨mem_univ _, hbad⟩⟩⟩, hz⟩
 
--- Amplify a clique of `q` completely joined blocks by taking a `k`-clique inside each block.
-open RamseyGraphRegularInducedErdosProblem1031Wanted in
-omit [Fintype V] in
-private lemma amplify_clique [Finite V] (T : Finset (Finset V)) (ht : #T = q)
-    (hd : (T : Set (Finset V)).PairwiseDisjoint id)
-    (hcard : ∀ B ∈ T, (k + q * k).choose k ≤ #B)
-    (hjoin : ∀ B ∈ T, ∀ C ∈ T, B ≠ C → ∀ x ∈ B, ∀ y ∈ C, G.Adj x y)
-    (hi : G.indepNum < q * k) : q * k ≤ G.cliqueNum := by
-  classical
-  have h : ∀ B ∈ T, ∃ U ⊆ B, #U = k ∧ G.IsClique (U : Set V) := by
-    intro B hB
-    rcases exists_clique_or_indep G k (q * k) B (hcard B hB) with h | ⟨U, -, hc, hu⟩
-    · exact h
-    · exact (hi.not_ge (hc ▸ hu.card_le_indepNum)).elim
-  choose! U hu hc hcl using h
-  have hdis : (T : Set (Finset V)).PairwiseDisjoint U := fun B hB C hC hne =>
-    (hd hB hC hne).mono (hu B hB) (hu C hC)
-  have hbig : G.IsClique (T.biUnion U : Set V) := by
-    intro x hx y hy hne
-    obtain ⟨B, hB, hx⟩ := mem_biUnion.mp hx
-    obtain ⟨C, hC, hy⟩ := mem_biUnion.mp hy
-    by_cases he : B = C
-    · subst C
-      exact hcl B hB hx hy hne
-    exact hjoin B hB C hC he x (hu B hB hx) y (hu C hC hy)
-  have heq : #(T.biUnion U) = q * k := by
-    rw [card_biUnion hdis, sum_congr rfl hc, sum_const, smul_eq_mul, ht]
-  exact heq ▸ hbig.card_le_cliqueNum
-
-open RamseyGraphRegularInducedErdosProblem1031Wanted in
-private lemma many_labels [Nonempty V] [DecidableEq α] (p : V → α)
-    (hclose : ∀ x y, p x = p y → #(differences G x y) ≤ d)
-    (hc : G.cliqueNum < q * k) (hi : G.indepNum < q * k)
-    (hL : (k + q * k).choose k ≤ L)
-    (hn : 2 * (2 ^ (q + q) * (2 * (L * (L * d)) + 1) * L) ≤ Fintype.card V) :
-    Fintype.card V ≤ 2 * #(univ.image p) * L := by
-  classical
-  by_contra! hsmall
-  have hpos := (Nat.choose_pos (Nat.le_add_right k (q * k))).trans_le hL
-  rw [mul_assoc] at hsmall
-  obtain ⟨T, ht, hd, hcard, hu⟩ := uniform_blocks G p (m := 2 ^ (q + q)) hclose hpos
-    (by omega)
-  have hex : ∀ B ∈ T, ∃ x, x ∈ B := fun B hB => card_pos.mp (hcard B hB ▸ hpos)
-  choose! f hf using hex
-  have hadj : ∀ B ∈ T, ∀ C ∈ T, B ≠ C → ∀ x ∈ B, ∀ y ∈ C,
-      G.Adj x y ↔ (G.comap f).Adj B C := by
-    intro B hB C hC hne x hx y hy
-    rw [comap_adj, hu B hB C hC hne x hx (f B) (hf B hB) y hy, adj_comm,
-      hu C hC B hB hne.symm y hy (f C) (hf C hC) (f B) (hf B hB), adj_comm]
-  have hlarge : ∀ B ∈ T, (k + q * k).choose k ≤ #B := fun B hB => hL.trans_eq (hcard B hB).symm
-  rcases exists_clique_or_indep (G.comap f) q q T ((Nat.choose_le_two_pow _ _).trans_eq ht.symm)
-      with ⟨S, hs, he, hcl⟩ | ⟨S, hs, he, hind⟩
-  · apply hc.not_ge
-    exact amplify_clique G S he (Set.Pairwise.mono hs hd) (fun B hB => hlarge B (hs hB))
-      (fun B hB C hC hne x hx y hy => (hadj B (hs hB) C (hs hC) hne x hx y hy).mpr
-        (hcl hB hC hne)) hi
-  · rw [← cliqueNum_compl] at hi
-    apply hi.not_ge
-    refine amplify_clique Gᶜ S he (Set.Pairwise.mono hs hd) (fun B hB => hlarge B (hs hB))
-      ?_ (by simpa using hc)
-    intro B hB C hC hne x hx y hy
-    rw [compl_adj]
-    refine ⟨fun h => disjoint_left.mp (hd (hs hB) (hs hC) hne) hx (h.symm ▸ hy), ?_⟩
-    exact fun h => hind hB hC hne ((hadj B (hs hB) C (hs hC) hne x hx y hy).mp h)
-
 end Blocks
 
 section Counting
@@ -374,7 +311,7 @@ section Estimates
 
 open Real
 
-variable {n a d L p s q r : ℕ}
+variable {n a d L p s r : ℕ}
 
 -- Union bound for ordered pairs, using `log (1 - x) ≤ -x`.
 private lemma marks_estimate (hd : d < n) (ha : 2 * log n < (a : ℝ) * d / n) :
@@ -416,7 +353,7 @@ private lemma count_estimate (hn : 0 < n) (hL : 0 < L) (hp : n ≤ 2 * p * L)
   linarith [mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg (α := ℝ) p),
     mul_le_mul_of_nonneg_left htwo (Nat.cast_nonneg (α := ℝ) a)]
 
--- There is room to pack and thin the blocks. Here `r = 2^q` and `d = r^2`.
+-- There is room to pack and thin the blocks. Here `d = r^2`.
 private lemma room_for_blocks (hr : 2 ≤ r) (hL : L ≤ r) (hn : r ^ 16 ≤ n) :
     2 * (r * r * (2 * (L * (L * (r * r))) + 1) * L) ≤ n := by
   have hr4 : 1 ≤ r ^ 4 := one_le_pow₀ (by omega)
@@ -430,144 +367,7 @@ private lemma room_for_blocks (hr : 2 ≤ r) (hL : L ≤ r) (hn : r ^ 16 ≤ n) 
     _ ≤ r ^ 16 := Nat.pow_le_pow_right (by omega) (by decide)
     _ ≤ n := hn
 
--- Fixing the size of a clique inside a block makes the required block size only polynomial
--- in `q`, so that even after paying for the marks it is dominated by `2^q`.
-private lemma eventually_room (k : ℕ) :
-    ∀ᶠ q : ℕ in atTop, 1024 * q ^ (2 * k + 1) ≤ 2 ^ q := by
-  have h := tendsto_pow_const_div_const_pow_of_one_lt (2 * k + 1) (by norm_num : (1 : ℝ) < 2)
-  filter_upwards [h.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 1024))] with q hq
-  have h' := (div_lt_iff₀ (by positivity : 0 < (2 : ℝ) ^ q)).mp hq
-  exact_mod_cast (show 1024 * (q : ℝ) ^ (2 * k + 1) ≤ 2 ^ q by linarith)
-
-private lemma graph_bound {k : ℕ} (G : SimpleGraph (Fin n))
-    (hc : G.cliqueNum < q * k) (hi : G.indepNum < q * k)
-    (hn : 0 < n) (hq : 1 ≤ q) (hk : 2 * k ≤ q)
-    (hl : 16 * (q : ℝ) ≤ log n) (hu : log n ≤ 32 * (q : ℝ))
-    (hroom : 1024 * q ^ (2 * k + 1) ≤ 2 ^ q) :
-    HasManyNonIsomorphicInducedSubgraphs G (exp ((n : ℝ) / (8 * ↑(q ^ (2 * k))))) := by
-  classical
-  let L := q ^ (2 * k)
-  let r := 2 ^ q
-  let a := n / r + 1
-  have hL : 1 ≤ L := one_le_pow₀ hq
-  have hr : 2 ≤ r := Nat.le_self_pow (by omega) 2
-  have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  have hbound : 1024 * L * q ≤ r := by simpa [L, r, pow_succ, mul_assoc] using hroom
-  have hbound' : 1024 * (L : ℝ) * q ≤ r := by exact_mod_cast hbound
-  have hLr : L ≤ r := by nlinarith
-  have hn' : r ^ 16 ≤ n := by
-    have htwo : log 2 ≤ 1 := by linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-    have h : ((2 : ℝ) ^ q) ^ 16 ≤ n := by
-      rw [← log_le_log_iff (by positivity) (by positivity), log_pow, log_pow]
-      norm_num
-      linarith [mul_le_mul_of_nonneg_left htwo (Nat.cast_nonneg (α := ℝ) q)]
-    exact_mod_cast h
-  have hd : r * r < n := by
-    rw [← sq]
-    exact (pow_lt_pow_right₀ (by omega : 1 < r) (by decide : 2 < 16)).trans_le hn'
-  have hrn : r ≤ n := (Nat.le_mul_of_pos_right r (by omega : 0 < r)).trans hd.le
-  have har : n ≤ a * r := by
-    have hmod := Nat.mod_lt n (by omega : 0 < r)
-    have he := Nat.div_add_mod n r
-    dsimp [a]
-    rw [Nat.succ_mul, mul_comm (n / r)]
-    omega
-  have har' : (a : ℝ) * r ≤ 2 * n := by
-    have : a * r ≤ 2 * n := by
-      dsimp [a]
-      rw [Nat.succ_mul]
-      have := Nat.div_mul_le_self n r
-      omega
-    exact_mod_cast this
-  have hcost : (a : ℝ) * (log n + 1) * (8 * L) ≤ n := by
-    have hsmall : 16 * (log n + 1) * L ≤ (r : ℝ) := by
-      nlinarith [mul_le_mul_of_nonneg_right hu (Nat.cast_nonneg (α := ℝ) L),
-        mul_le_mul_of_nonneg_left hq' (Nat.cast_nonneg (α := ℝ) L)]
-    linarith [mul_le_mul_of_nonneg_left hsmall (Nat.cast_nonneg (α := ℝ) a)]
-  have ha : 2 * log n < (a : ℝ) * ↑(r * r) / n := by
-    have hrlog : 2 * log n < r := by nlinarith
-    rw [Nat.cast_mul, lt_div_iff₀ (by positivity)]
-    have hnr : (n : ℝ) ≤ a * (r : ℝ) := by exact_mod_cast har
-    linarith [mul_lt_mul_of_pos_right hrlog (by positivity : 0 < (n : ℝ)),
-      mul_le_mul_of_nonneg_left hnr (Nat.cast_nonneg (α := ℝ) r)]
-  have hchoose : (k + q * k).choose k ≤ L := by
-    apply (Nat.choose_le_pow _ _).trans
-    rw [show L = (q ^ 2) ^ k by rw [← pow_mul]]
-    exact Nat.pow_le_pow_left (by nlinarith) k
-  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  obtain ⟨t, ht⟩ := exists_marks G (marks_estimate hd ha)
-  have hp := many_labels G (pattern G t) ht hc hi hchoose (by
-    rw [Fintype.card_fin, pow_add]
-    exact room_for_blocks hr hLr hn')
-  rw [Fintype.card_fin] at hp
-  obtain ⟨S, hS, hcnt⟩ := count_patterns G t
-  refine ⟨S, hS, ?_⟩
-  rw [Set.ncard_coe_finset]
-  exact count_estimate hn hL hp hcost hcnt
-
--- Once `log log n ≥ 2k + 1`, the reciprocal of `8q^(2k)` dominates the requested real power.
-private lemma compare_bound {k : ℕ} (hq : 1 ≤ q) (hl : 16 * (q : ℝ) ≤ log n)
-    (hll : ((2 * k + 1 : ℕ) : ℝ) ≤ log (log n)) :
-    exp ((n : ℝ) * log n ^ (-(1 * log (log n)))) ≤
-      exp ((n : ℝ) / (8 * ↑(q ^ (2 * k)))) := by
-  have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hlog : 1 ≤ log n := by linarith
-  rw [one_mul, Real.rpow_neg (by linarith : 0 ≤ log n), div_eq_mul_inv]
-  apply exp_le_exp.mpr
-  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-  apply inv_anti₀ (by positivity)
-  calc
-    _ ≤ log n ^ (2 * k + 1) := by
-      rw [pow_succ', Nat.cast_pow]
-      gcongr <;> linarith
-    _ ≤ log n ^ log (log n) := by
-      rw [← Real.rpow_natCast]
-      exact Real.rpow_le_rpow_of_exponent_le hlog hll
-
 end Estimates
-
-open Real in
-/-- For each real $c > 0$ there is a real $C > 0$ such that, for every sufficiently large $n$,
-any simple graph on $n$ vertices with clique and independence numbers both at most $c \log n$
-has at least $\exp(n (\log n)^{-C \log \log n})$ pairwise non-isomorphic induced subgraphs.
-All logarithms are natural.
-
-Sources:
-- N. Alon and A. Hajnal, *Ramsey graphs contain many distinct induced subgraphs*, Graphs and
-  Combinatorics 7 (1991), 1–6, https://doi.org/10.1007/BF01789457, as credited for Erdős
-  Problems #1036, https://www.erdosproblems.com/1036.
-- Formal Conjectures, record `FC-ErdosProblem1036`, `alon_hajnal` in
-  https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1036.lean
-  (not read; unverified). -/
-theorem alonHajnal_holds : alonHajnal := by
-  intro c hc
-  obtain ⟨k, hk⟩ := exists_nat_gt (32 * c)
-  refine ⟨1, zero_lt_one, ?_⟩
-  have hlog : Tendsto (fun n : ℕ => log n) atTop atTop :=
-    tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have hq : Tendsto (fun n : ℕ => ⌊log n / 16⌋₊) atTop atTop :=
-    tendsto_nat_floor_atTop.comp (hlog.atTop_div_const (by norm_num : (0 : ℝ) < 16))
-  filter_upwards [eventually_gt_atTop 0, hq.eventually_ge_atTop 1,
-    hq.eventually_ge_atTop (2 * k), hq.eventually (eventually_room k),
-    (tendsto_log_atTop.comp hlog).eventually_ge_atTop (↑(2 * k + 1 : ℕ))]
-    with n hn hq1 hqk hr hll G hcG hiG
-  let q := ⌊log n / 16⌋₊
-  have hq' : (1 : ℝ) ≤ q := by exact_mod_cast hq1
-  have hl : 16 * (q : ℝ) ≤ log n := by
-    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    have h : (q : ℝ) ≤ log n / 16 := Nat.floor_le (div_nonneg (log_nonneg hn1) (by norm_num))
-    linarith
-  have hu : log n ≤ 32 * (q : ℝ) := by
-    have h : log n / 16 < (q : ℝ) + 1 := Nat.lt_floor_add_one _
-    linarith
-  have hck : c * log n < ↑(q * k) := by
-    rw [Nat.cast_mul]
-    linarith [mul_le_mul_of_nonneg_left hu hc.le,
-      mul_lt_mul_of_pos_left hk (by linarith : 0 < (q : ℝ))]
-  obtain ⟨S, hS, hs⟩ := graph_bound G (q := q) (k := k) (by exact_mod_cast hcG.trans_lt hck)
-    (by exact_mod_cast hiG.trans_lt hck) hn hq1 hqk hl hu hr
-  exact ⟨S, hS, (compare_bound hq1 hl hll).trans hs⟩
 
 section ConstantBlocks
 
@@ -785,5 +585,35 @@ theorem mainClaim_holds : mainClaim := by
   calc (2 : ℝ) ^ (1 / (8 * L) * n : ℝ) ≤ exp 1 ^ (1 / (8 * L) * n : ℝ) :=
         rpow_le_rpow zero_le_two (by linarith [add_one_le_exp (1 : ℝ)]) (by positivity)
     _ = exp (n / (8 * L)) := by rw [exp_one_rpow, one_div_mul_eq_div]
+
+open Real in
+/-- For each real $c > 0$ there is a real $C > 0$ such that, for every sufficiently large $n$,
+any simple graph on $n$ vertices with clique and independence numbers both at most $c \log n$
+has at least $\exp(n (\log n)^{-C \log \log n})$ pairwise non-isomorphic induced subgraphs.
+All logarithms are natural.
+
+Sources:
+- N. Alon and A. Hajnal, *Ramsey graphs contain many distinct induced subgraphs*, Graphs and
+  Combinatorics 7 (1991), 1–6, https://doi.org/10.1007/BF01789457, as credited for Erdős
+  Problems #1036, https://www.erdosproblems.com/1036.
+- Formal Conjectures, record `FC-ErdosProblem1036`, `alon_hajnal` in
+  https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1036.lean
+  (not read; unverified). -/
+theorem alonHajnal_holds : alonHajnal := by
+  intro c hc
+  obtain ⟨δ, hδ, h⟩ := mainClaim_holds c hc
+  refine ⟨1, one_pos, ?_⟩
+  have hlog : Tendsto (fun n : ℕ => log n) atTop atTop :=
+    tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [h, hlog.eventually_ge_atTop 1, hlog.eventually_ge_atTop (δ * log 2)⁻¹,
+    (tendsto_log_atTop.comp hlog).eventually_ge_atTop 1] with n hn h1 hδn hll G hcG hiG
+  obtain ⟨S, hS, hs⟩ := hn G hcG hiG
+  refine ⟨S, hS, le_trans ?_ hs⟩
+  have hsmall : log n ^ (-(1 * log (log n))) ≤ δ * log 2 := calc
+    _ ≤ log n ^ (-1 : ℝ) := rpow_le_rpow_of_exponent_le h1 (by simpa using hll)
+    _ = (log n)⁻¹ := rpow_neg_one _
+    _ ≤ δ * log 2 := inv_le_of_inv_le₀ (by positivity) hδn
+  rw [rpow_def_of_pos two_pos, exp_le_exp]
+  linarith [mul_le_mul_of_nonneg_left hsmall (Nat.cast_nonneg (α := ℝ) n)]
 
 end MathlibExt.GraphTheory.ErdosProblem1036Wanted
