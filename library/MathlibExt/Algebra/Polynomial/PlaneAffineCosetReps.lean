@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Supported
 public import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
@@ -345,47 +344,37 @@ private noncomputable def affineHomInv (a b c d e f : K) :
   affineHom (d / (a * d - b * c)) (-b / (a * d - b * c)) (-c / (a * d - b * c))
     (a / (a * d - b * c)) (-(d * e - b * f) / (a * d - b * c)) ((c * e - a * f) / (a * d - b * c))
 
-private theorem affineHom_comp_inv {a b c d e f : K} (hD : a * d - b * c ≠ 0) :
-    (affineHom a b c d e f).comp (affineHomInv a b c d e f) = AlgHom.id K _ := by
-  have key : (a * d - b * c) / (a * d - b * c) = 1 := div_self hD
+/-- Over a field, two affine substitutions compose to the identity if the coefficients
+of $x,y,1$ in the composite images of $x$ and $y$ are $(1,0,0)$ and $(0,1,0)$ respectively. -/
+private theorem affineHom_comp_eq_id {a b c d e f a' b' c' d' e' f' : K}
+    (hx : a' * a + b' * c = 1 ∧ a' * b + b' * d = 0 ∧ a' * e + b' * f + e' = 0)
+    (hy : c' * a + d' * c = 0 ∧ c' * b + d' * d = 1 ∧ c' * e + d' * f + f' = 0) :
+    (affineHom a b c d e f).comp (affineHom a' b' c' d' e' f') = AlgHom.id K _ := by
+  have h := apply_affine _ (affineHom_X0 a b c d e f) (affineHom_X1 a b c d e f)
   apply MvPolynomial.algHom_ext
   intro i
   fin_cases i
-  · change affineHom a b c d e f (affineHomInv a b c d e f (X 0)) = X 0
-    rw [affineHomInv, affineHom_X0,
-      apply_affine _ (affineHom_X0 a b c d e f) (affineHom_X1 a b c d e f)]
-    refine (affine_eq_iff.2 ⟨?_, ?_, ?_⟩).trans X0_eq_affine.symm
-    · linear_combination key
-    · ring
-    · ring
-  · change affineHom a b c d e f (affineHomInv a b c d e f (X 1)) = X 1
-    rw [affineHomInv, affineHom_X1,
-      apply_affine _ (affineHom_X0 a b c d e f) (affineHom_X1 a b c d e f)]
-    refine (affine_eq_iff.2 ⟨?_, ?_, ?_⟩).trans X1_eq_affine.symm
-    · ring
-    · linear_combination key
-    · ring
+  · change affineHom a b c d e f (affineHom a' b' c' d' e' f' (X 0)) = X 0
+    rw [affineHom_X0, h]
+    exact (affine_eq_iff.2 hx).trans X0_eq_affine.symm
+  · change affineHom a b c d e f (affineHom a' b' c' d' e' f' (X 1)) = X 1
+    rw [affineHom_X1, h]
+    exact (affine_eq_iff.2 hy).trans X1_eq_affine.symm
+
+private theorem affineHom_comp_inv {a b c d e f : K} (hD : a * d - b * c ≠ 0) :
+    (affineHom a b c d e f).comp (affineHomInv a b c d e f) = AlgHom.id K _ := by
+  have key := div_self hD
+  refine affineHom_comp_eq_id ⟨?_, by ring, by ring⟩ ⟨by ring, ?_, by ring⟩ <;>
+    linear_combination key
 
 private theorem affineHom_inv_comp {a b c d e f : K} (hD : a * d - b * c ≠ 0) :
     (affineHomInv a b c d e f).comp (affineHom a b c d e f) = AlgHom.id K _ := by
-  have key : (a * d - b * c) / (a * d - b * c) = 1 := div_self hD
-  apply MvPolynomial.algHom_ext
-  intro i
-  fin_cases i
-  · change affineHomInv a b c d e f (affineHom a b c d e f (X 0)) = X 0
-    rw [affineHom_X0, affineHomInv,
-      apply_affine _ (affineHom_X0 _ _ _ _ _ _) (affineHom_X1 _ _ _ _ _ _)]
-    refine (affine_eq_iff.2 ⟨?_, ?_, ?_⟩).trans X0_eq_affine.symm
-    · linear_combination key
-    · ring
-    · linear_combination -e * key
-  · change affineHomInv a b c d e f (affineHom a b c d e f (X 1)) = X 1
-    rw [affineHom_X1, affineHomInv,
-      apply_affine _ (affineHom_X0 _ _ _ _ _ _) (affineHom_X1 _ _ _ _ _ _)]
-    refine (affine_eq_iff.2 ⟨?_, ?_, ?_⟩).trans X1_eq_affine.symm
-    · ring
-    · linear_combination key
-    · linear_combination -f * key
+  have key := div_self hD
+  refine affineHom_comp_eq_id ⟨?_, by ring, ?_⟩ ⟨by ring, ?_, ?_⟩
+  · linear_combination key
+  · linear_combination -e * key
+  · linear_combination key
+  · linear_combination -f * key
 
 /-- The affine automorphism with invertible data. -/
 private noncomputable def affineEquiv (a b c d e f : K) (hD : a * d - b * c ≠ 0) : PlaneAut K :=
@@ -408,61 +397,31 @@ private theorem affineEquiv_mem {a b c d e f : K} (hD : a * d - b * c ≠ 0) :
 private theorem exists_affineCosetRep {l : PlaneAut K} (hl : l ∈ affineSubgroup K) :
     ∃ ρ : PlaneAut K, (∃ γ ∈ affineSecondInY K, ρ = l * γ) ∧
       imagePair ρ ∈ affineCosetReps K := by
-  obtain ⟨a, b, c, d, e, f, hD, h0, h1⟩ := id hl
+  obtain ⟨_, _, c, d, _, f, -, -, h1⟩ := id hl
   by_cases hc : c = 0
   · have hlC : l ∈ affineSecondInY K :=
       ⟨hl, by rw [h1, affine_mem_supported_iff]; exact hc⟩
     refine ⟨1, ⟨l⁻¹, (affineSecondInY K).inv_mem hlC, (mul_inv_cancel l).symm⟩, ?_⟩
-    rw [mem_affineCosetReps_iff, imagePair_apply]
-    left
-    rfl
+    exact mem_affineCosetReps_iff.2 (Or.inl rfl)
   · have hσ : (0 : K) * (d / c) - 1 * 1 ≠ 0 := by norm_num
-    have hγ : (b - a * (d / c)) * c - a * 0 ≠ 0 := by
-      have : (b - a * (d / c)) * c - a * 0 = -(a * d - b * c) := by
-        field_simp
-        ring
-      rw [this]
-      exact neg_ne_zero.mpr hD
-    have hγC : affineEquiv (b - a * (d / c)) a 0 c e f hγ ∈ affineSecondInY K :=
-      ⟨affineEquiv_mem hγ, by rw [affineEquiv_X1, affine_mem_supported_iff]⟩
-    have hl' :
-        l = affineEquiv 0 1 1 (d / c) 0 0 hσ * affineEquiv (b - a * (d / c)) a 0 c e f hγ := by
-      apply imagePair_injective
-      rw [imagePair_apply, imagePair_apply, AlgEquiv.mul_apply, AlgEquiv.mul_apply,
-        affineEquiv_X0, affineEquiv_X1,
-        aut_apply_affine _ (affineEquiv_X0 hσ) (affineEquiv_X1 hσ),
-        aut_apply_affine _ (affineEquiv_X0 hσ) (affineEquiv_X1 hσ), h0, h1, Prod.mk.injEq,
-        affine_eq_iff, affine_eq_iff]
-      have hcd : c * (d / c) = d := by
-        field_simp
-      refine ⟨⟨by ring, by ring, by ring⟩, ⟨by ring, ?_, by ring⟩⟩
-      rw [hcd]
-      ring
-    refine ⟨affineEquiv 0 1 1 (d / c) 0 0 hσ,
-      ⟨(affineEquiv (b - a * (d / c)) a 0 c e f hγ)⁻¹, (affineSecondInY K).inv_mem hγC, ?_⟩, ?_⟩
-    · rw [hl', mul_inv_cancel_right]
-    · rw [mem_affineCosetReps_iff, imagePair_apply, affineEquiv_X0, affineEquiv_X1]
-      right
-      exact ⟨d / c, by simp⟩
+    let σ := affineEquiv 0 1 1 (d / c) 0 0 hσ
+    have hy : (σ⁻¹ * l) (X 1) = C 0 * X 0 + C c * X 1 + C f := by
+      rw [AlgEquiv.mul_apply, AlgEquiv.aut_inv, AlgEquiv.symm_apply_eq, h1,
+        aut_apply_affine σ (affineEquiv_X0 hσ) (affineEquiv_X1 hσ), affine_eq_iff]
+      simp [mul_div_cancel₀ _ hc]
+    have hγC : σ⁻¹ * l ∈ affineSecondInY K :=
+      ⟨(affineSubgroup K).mul_mem ((affineSubgroup K).inv_mem (affineEquiv_mem hσ)) hl,
+        by rw [hy, affine_mem_supported_iff]⟩
+    refine ⟨σ, ⟨(σ⁻¹ * l)⁻¹, (affineSecondInY K).inv_mem hγC, by simp⟩, ?_⟩
+    exact mem_affineCosetReps_iff.2 (.inr ⟨d / c, by
+      simp [imagePair_apply, σ, affineEquiv_X0, affineEquiv_X1]⟩)
 
 /-- The extraction of the two cases of a representative pair. -/
 private theorem rep_cases {ρ : PlaneAut K} (r : imagePair ρ ∈ affineCosetReps K) :
     (ρ (X 0) = C 1 * X 0 + C 0 * X 1 + C 0 ∧ ρ (X 1) = C 0 * X 0 + C 1 * X 1 + C 0) ∨
       ∃ k : K, ρ (X 0) = C 0 * X 0 + C 1 * X 1 + C 0 ∧
         ρ (X 1) = C 1 * X 0 + C k * X 1 + C 0 := by
-  rw [mem_affineCosetReps_iff, imagePair_apply] at r
-  rcases r with h | ⟨k, h⟩
-  · rw [Prod.mk.injEq] at h
-    left
-    rw [h.1, h.2]
-    exact ⟨X0_eq_affine, X1_eq_affine⟩
-  · rw [Prod.mk.injEq] at h
-    right
-    refine ⟨k, ?_, ?_⟩
-    · rw [h.1]
-      exact X1_eq_affine
-    · rw [h.2]
-      simp
+  simpa [imagePair_apply] using mem_affineCosetReps_iff.mp r
 
 /-- Two representatives in one left coset of `C` are equal. -/
 private theorem affineCosetRep_unique {ρ₁ ρ₂ δ : PlaneAut K} (hρ : ρ₂ = ρ₁ * δ)
@@ -475,17 +434,14 @@ private theorem affineCosetRep_unique {ρ₁ ρ₂ δ : PlaneAut K} (hρ : ρ₂
   rcases rep_cases r₁ with ⟨h₁0, h₁1⟩ | ⟨k₁, h₁0, h₁1⟩ <;>
     rcases rep_cases r₂ with ⟨h₂0, h₂1⟩ | ⟨k₂, h₂0, h₂1⟩
   · exact imagePair_injective (by rw [imagePair_apply, imagePair_apply, h₁0, h₁1, h₂0, h₂1])
-  · rw [aut_apply_affine ρ₁ h₁0 h₁1, h₂1, affine_eq_iff, hc'] at hX1
-    norm_num at hX1
-  · rw [aut_apply_affine ρ₁ h₁0 h₁1, h₂1, affine_eq_iff, hc'] at hX1
-    obtain ⟨hx, hy, -⟩ := hX1
-    have : d' = 0 := by linear_combination -hx
-    rw [this] at hy
-    norm_num at hy
-  · rw [aut_apply_affine ρ₁ h₁0 h₁1, h₂1, affine_eq_iff, hc'] at hX1
-    obtain ⟨hx, hy, -⟩ := hX1
-    have hd' : d' = 1 := by linear_combination -hx
-    have hk : k₂ = k₁ := by rw [hy, hd']; ring
+  all_goals
+    rw [aut_apply_affine ρ₁ h₁0 h₁1, h₂1, affine_eq_iff, hc'] at hX1
+    simp only [mul_zero, mul_one, zero_add] at hX1
+  · exact (one_ne_zero hX1.1).elim
+  · obtain ⟨hx, hy, -⟩ := hX1
+    simp [← hx] at hy
+  · obtain ⟨hx, hy, -⟩ := hX1
+    have hk : k₂ = k₁ := by simpa [← hx] using hy
     exact imagePair_injective (by rw [imagePair_apply, imagePair_apply, h₁0, h₁1, h₂0, h₂1, hk])
 
 /-- **Left coset representatives in the affine subgroup.** Let $K$ be a field, and write a
