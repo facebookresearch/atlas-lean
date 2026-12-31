@@ -77,14 +77,10 @@ private theorem d_bilin (b : E →L[ℝ] G →L[ℝ] K) {f : M → E} {g : M →
     D (fun y ↦ b (f y) (g y)) x u = b (f x) (D g x u) + b (D f x u) (g x) := by
   have h₁ := (hf.mdifferentiableAt (by simp)).hasMFDerivAt
   have h₂ := (hg.mdifferentiableAt (by simp)).hasMFDerivAt
-  let df : Coordinates n →L[ℝ] E := mfderiv 𝓘(ℝ, Coordinates n) 𝓘(ℝ, E) f x
-  let dg : Coordinates n →L[ℝ] G := mfderiv 𝓘(ℝ, Coordinates n) 𝓘(ℝ, G) g x
-  have hd : HasMFDerivAt 𝓘(ℝ, Coordinates n) 𝓘(ℝ, K) (fun y ↦ b (f y) (g y)) x
-      (b.precompR (Coordinates n) (f x) dg + b.precompL (Coordinates n) df (g x)) := by
-    refine ⟨b.isBoundedBilinearMap.continuous.continuousAt.comp (h₁.1.prodMk h₂.1), ?_⟩
-    have hb := b.hasFDerivWithinAt_of_bilinear (f := f ∘ (extChartAt 𝓘(ℝ, Coordinates n) x).symm)
-      (g := g ∘ (extChartAt 𝓘(ℝ, Coordinates n) x).symm) (f' := df) (g' := dg) h₁.2 h₂.2
-    simpa only [Function.comp_apply, extChartAt_to_inv] using! hb
+  have hp : HasMFDerivAt 𝓘(ℝ, Coordinates n) 𝓘(ℝ, E × G) (fun y ↦ (f y, g y)) x
+      (ContinuousLinearMap.prod (M₁ := Coordinates n) _ _) :=
+    ⟨h₁.1.prodMk h₂.1, h₁.2.prodMk h₂.2⟩
+  have hd := (b.isBoundedBilinearMap.hasFDerivAt (f x, g x)).hasMFDerivAt.comp x hp
   exact congr($(hd.mfderiv) u)
 
 private theorem d_linear (L : E →L[ℝ] G) {f : M → E} {x : M} (hf : SmoothAt f x)
@@ -104,38 +100,15 @@ private abbrev mv : Matrices r →L[ℝ] FiberCoordinates r →L[ℝ] FiberCoord
 
 private theorem smooth_inv {Q : M → Matrices r} {x : M} (hQ : Sm Q x) (hq : IsUnit (Q x)) :
     Sm (fun y ↦ (Q y)⁻¹) x := by
-  have hdet : ContDiff ℝ ∞ (Matrix.det : Matrices r → ℂ) := by
-    change ContDiff ℝ ∞ (fun z : Matrices r ↦ z.det)
-    simp_rw [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
-    fun_prop
-  have hadj : ContDiff ℝ ∞ (Matrix.adjugate : Matrices r → Matrices r) := by
-    apply contDiff_pi.mpr; intro i
-    apply contDiff_pi.mpr; intro j
-    simp only [Matrix.adjugate_apply]
-    apply hdet.comp
-    apply contDiff_pi.mpr; intro k
-    change ContDiff ℝ ∞ (fun z : Matrices r ↦ Function.update z j (Pi.single i 1) k)
-    by_cases hk : k = j
-    · subst k
-      convert! (contDiff_const (𝕜 := ℝ) (n := ∞) (E := Matrices r)
-        (c := (Pi.single i 1 : FiberCoordinates r))) using 1
-      exact funext fun z ↦ Function.update_self ..
-    · convert! (ContinuousLinearMap.proj (R := ℝ)
-        (φ := fun _ : Fin r ↦ FiberCoordinates r) k).contDiff
-        (n := ∞) using 1
-      exact funext fun z ↦ Function.update_of_ne hk _ _
-  have hdq := hdet.comp_contMDiffAt hQ
-  have hn := ((Q x).isUnit_iff_isUnit_det.mp hq).ne_zero
-  have hu := hdq.continuousAt.eventually_ne hn
-  have hs : ContDiff ℝ ∞ (fun p : ℂ × Matrices r ↦ p.1 • p.2) := contDiff_smul
-  have hi : ContDiffAt ℝ ∞ (fun c : ℂ ↦ c⁻¹) (Q x).det := by fun_prop (disch := assumption)
-  have hiq : Sm (fun y ↦ (Q y).det⁻¹) x := hi.comp_contMDiffAt (f := Matrix.det ∘ Q) hdq
-  have haq : Sm (fun y ↦ (Q y).adjugate) x := hadj.comp_contMDiffAt (f := Q) hQ
-  have h := hs.comp_contMDiffAt (hiq.prodMk_space haq)
-  apply h.congr_of_eventuallyEq
-  filter_upwards [hu] with y hy
-  change (Q y)⁻¹ = (Q y).det⁻¹ • (Q y).adjugate
-  simp [Matrix.nonsing_inv_apply _ (isUnit_iff_ne_zero.mpr hy)]
+  let e : Matrices r ≃ₐ[ℂ] (FiberCoordinates r →L[ℂ] FiberCoordinates r) :=
+    Matrix.toLinAlgEquiv'.trans (Module.End.toContinuousLinearMap _)
+  have he := (e.toLinearMap.toContinuousLinearMap.restrictScalars ℝ).contDiff (n := ∞)
+  have he' := (e.symm.toLinearMap.toContinuousLinearMap.restrictScalars ℝ).contDiff (n := ∞)
+  have h := (he'.contDiffAt.comp (e (Q x)) (contDiffAt_ringInverse ℝ (hq.map e).unit)).comp
+    (Q x) he.contDiffAt
+  convert! h.comp_contMDiffAt hQ using 2 with y
+  change (Q y)⁻¹ = e.symm (Ring.inverse (e (Q y)))
+  rw [map_ringInverse, e.symm_apply_apply, Matrix.nonsing_inv_eq_ringInverse]
 
 private abbrev barD {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (f : M → E) (x : M) (u : Coordinates n) : E :=
@@ -167,11 +140,8 @@ private theorem transition_smooth (i j : Fin B.count) {y : M}
 private theorem transition_unit (i j : Fin B.count) {y : M}
     (hi : y ∈ B.core.baseSet i) (hj : y ∈ B.core.baseSet j)
     : IsUnit (transitionMatrix B i j y) := by
-  apply isUnit_iff_exists_inv.mpr
-  refine ⟨transitionMatrix B j i y, ?_⟩
-  apply Matrix.toLin'.injective
-  apply LinearMap.ext
-  intro v
+  refine .of_mul_eq_one (transitionMatrix B j i y)
+    (Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_))
   change (transitionMatrix B i j y * transitionMatrix B j i y) *ᵥ v = (1 : Matrices r) *ᵥ v
   rw [← Matrix.mulVec_mulVec, transition_apply, transition_apply, Matrix.one_mulVec,
     B.core.coordChange_comp i j i y ⟨⟨hi, hj⟩, hi⟩, B.core.coordChange_self i y hi]
@@ -448,19 +418,11 @@ private theorem coordinateMap_injective : Function.Injective (coordinateMap F U 
     funext fun j ↦ congrArg (fun c : HolomorphicScalars (n := n) U ↦ c.val y) (congrFun he j)
   have hcoord := Matrix.mulVec_injective_of_isUnit (Matrix.isUnit_nonsing_inv_iff.mpr
     (F.invertible ⟨y.val, a y.property⟩)) hval
-  let k := B.core.indexAt y.val
-  have hk := B.core.mem_baseSet_at y.val
-  have hi := F.inFrame (a y.property)
-  have eq := congrArg (B.core.coordChange F.originalFrame k y.val) hcoord
-  have back (v : FiberCoordinates r) : B.core.coordChange F.originalFrame k y.val
-      (B.core.coordChange k F.originalFrame y.val v) = v :=
-    (B.core.coordChange_comp k F.originalFrame k y.val ⟨⟨hk, hi⟩, hk⟩ v).trans
-      (B.core.coordChange_self k y.val hk v)
-  have ev (v : RoughSection B U) : coordinateSection B F.originalFrame U v y.val =
-      B.core.coordChange k F.originalFrame y.val (v y) := by
-    simp only [coordinateSection, dite_eq_left y.property, VectorBundleCore.localTriv_apply, k]
-  rw [ev, ev] at eq
-  exact (back (s.val y)).symm.trans (eq.trans (back (t.val y)))
+  let e := B.core.localTriv F.originalFrame
+  have hi : y.val ∈ e.baseSet := F.inFrame (a y.property)
+  simp only [coordinateSection, dite_eq_left y.property] at hcoord
+  exact (e.symm_apply_apply_mk hi (s.val y)).symm.trans
+    ((congrArg (e.symm y.val) hcoord).trans (e.symm_apply_apply_mk hi (t.val y)))
 
 private theorem coordinateMap_surjective : Function.Surjective (coordinateMap F U a) := by
   apply LinearMap.range_eq_top.mp
