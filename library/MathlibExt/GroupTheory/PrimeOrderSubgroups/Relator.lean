@@ -116,8 +116,6 @@ private theorem consec (W : Word ℓ c y d p Y C₀ Λ Λ') {g : G} {i j j' : �
 
 private theorem mem_of_κ {g : G} {i j : ℤ} (h : κ c p i = g • κ c p j) :
     (p i)⁻¹ * (g * p j) ∈ Subgroup.zpowers c := by
-  have e : g • κ c p j = ((g * p j : G) : G ⧸ Subgroup.zpowers c) := rfl
-  rw [e] at h
   exact QuotientGroup.eq.1 h
 
 private theorem fwd (W : Word ℓ c y d p Y C₀ Λ Λ') {s : G} (hs : s ∉ Subgroup.zpowers c)
@@ -147,33 +145,21 @@ private theorem rev (W : Word ℓ c y d p Y C₀ Λ Λ') {s : G} (hs : s ∉ Sub
   have h2 := mem_of_κ h'
   rw [W.step i, hi] at h2
   rw [W.step' j, hj] at h1
-  obtain ⟨f, hf⟩ : ∃ f, f = (p i)⁻¹ * (g * (p (j - 1) * s * c ^ d j)) * (c ^ d j)⁻¹ := ⟨_, rfl⟩
-  obtain ⟨f', hf'⟩ : ∃ f', f' = c ^ d (i + 1) * ((p i * s * c ^ d (i + 1))⁻¹ * (g * p (j - 1))) :=
-    ⟨_, rfl⟩
-  have hfm : f ∈ Subgroup.zpowers c := by
-    rw [hf]
-    exact mul_mem h1 (inv_mem (Subgroup.zpow_mem_zpowers _ _))
-  have hfm' : f' ∈ Subgroup.zpowers c := by
-    rw [hf']
-    exact mul_mem (Subgroup.zpow_mem_zpowers _ _) h2
-  have key : s * f' * s = f := by
-    rw [hf, hf']
-    group
-  have hsq : s * f' * (s * f') = f * f' := by
-    rw [← key]
-    group
+  let t := (p i)⁻¹ * (g * p (j - 1))
+  have ht : t * s ∈ Subgroup.zpowers c := by
+    simpa only [t, mul_assoc, mul_inv_cancel, mul_one] using
+      mul_mem h1 (inv_mem (Subgroup.zpow_mem_zpowers c (d j)))
+  have hu : s⁻¹ * t ∈ Subgroup.zpowers c := by
+    simpa only [t, mul_inv_rev, mul_assoc, mul_inv_cancel_left] using
+      mul_mem (Subgroup.zpow_mem_zpowers c (d (i + 1))) h2
+  have hsq : t * t ∈ Subgroup.zpowers c := by
+    simpa only [mul_assoc, mul_inv_cancel_left] using mul_mem ht hu
   apply hs
-  have hsf : s * f' ∈ Subgroup.zpowers c := by
-    by_cases h3 : s * f' * (s * f') = 1
-    · rw [hinv _ h3]
-      exact one_mem _
-    · refine mal (s * f') (s * f' * (s * f')) (by rw [hsq]; exact mul_mem hfm hfm') h3 ?_
-      have e : s * f' * (s * f' * (s * f')) * (s * f')⁻¹ = f * f' := by
-        rw [← hsq]
-        group
-      rw [e]
-      exact mul_mem hfm hfm'
-  exact (Subgroup.mul_mem_cancel_right _ hfm').1 hsf
+  refine (Subgroup.mul_mem_cancel_left _ ?_).mp ht
+  by_cases e : t * t = 1
+  · rw [hinv _ e]
+    exact one_mem _
+  · exact mal t _ hsq e (by simpa only [← mul_assoc, mul_inv_cancel_right] using hsq)
 
 /-- A translate of a periodic word by `g` follows it boundedly, unless `g` is a power of `r`. -/
 theorem overlap (W : Word ℓ c y d p Y C₀ Λ Λ') (hc : ¬ IsOfFinOrder c) {s r : G} {M : ℕ}
@@ -190,11 +176,8 @@ theorem overlap (W : Word ℓ c y d p Y C₀ Λ Λ') (hc : ¬ IsOfFinOrder c) {s
     intro i₀ i₁ j₀ j₁ hi h0 h1
     by_contra hcon
     obtain ⟨n, rfl⟩ := Int.le.dest hi
-    have hn : 12 < n := by
-      by_contra hc
-      have h2 := W.dist_le i₀ n
-      have h3 : n * (Y + Λ') ≤ 12 * (Y + Λ') := Nat.mul_le_mul_right _ (not_lt.1 hc)
-      omega
+    have hn : 12 < n := lt_of_not_ge fun h =>
+      hcon ((W.dist_le i₀ n).trans (Nat.mul_le_mul_right _ h))
     have cap : ∀ i : ℤ, i₀ + 2 ≤ i → i ≤ i₀ + 10 → ∃ j, κ c p i = g • κ c p j := fun i h2 h3 =>
       W.capture h0 h1 h2 (by omega)
     choose! J hJ using cap
@@ -220,11 +203,6 @@ theorem overlap (W : Word ℓ c y d p Y C₀ Λ Λ') (hc : ¬ IsOfFinOrder c) {s
         obtain ⟨k, hk0, hk3, hk⟩ := hc
         refine ⟨i₀ + 6, by omega, le_rfl, fun k' hk0' hk3' hk' => ?_⟩
         exact two _ _ hk hk' (by omega) (by omega)
-    have r0 := hreg 0 le_rfl (by omega)
-    have r1 := hreg 1 (by omega) (by omega)
-    have r2 := hreg 2 (by omega) (by omega)
-    have r3 := hreg 3 (by omega) le_rfl
-    rw [add_zero] at r0
     have a0 := hJ o (by omega) (by omega)
     have a1 := hJ (o + 1) (by omega) (by omega)
     have a2 := hJ (o + 1 + 1) (by omega) (by omega)
@@ -237,10 +215,11 @@ theorem overlap (W : Word ℓ c y d p Y C₀ Λ Λ') (hc : ¬ IsOfFinOrder c) {s
     have i0 := hJi o (by omega) (by omega)
     have i1 := hJi (o + 1) (by omega) (by omega)
     have i2 := hJi (o + 1 + 1) (by omega) (by omega)
-    have y0 := hy o r0
-    have y1 := hy (o + 1) r1
-    have y2 := hy (o + 1 + 1) (by rwa [add_assoc])
-    have y3 := hy (o + 1 + 1 + 1) (by rwa [add_assoc, add_assoc])
+    have reg (k : ℤ) (h : 0 ≤ k) (h' : k ≤ 3) := hy (o + k) (hreg k h h')
+    have y0 : y o = s := by simpa using reg 0 le_rfl (by omega)
+    have y1 := reg 1 (by omega) (by omega)
+    have y2 : y (o + 1 + 1) = s := by rw [add_assoc]; exact reg 2 (by omega) (by omega)
+    have y3 : y (o + 1 + 1 + 1) = s := by rw [add_assoc, add_assoc]; exact reg 3 (by omega) le_rfl
     obtain ⟨a, ha⟩ : ∃ a, a = J o := ⟨_, rfl⟩
     rw [← ha] at a0 s0 i0
     -- two consecutive regular steps in the same direction
@@ -255,27 +234,17 @@ theorem overlap (W : Word ℓ c y d p Y C₀ Λ Λ') (hc : ¬ IsOfFinOrder c) {s
         injective_zpow_iff_not_isOfFinOrder.2 hc (mul_left_cancel f1)
       obtain ⟨q, hq⟩ := hd _ _ f2
       have f3 := hr (-q) a
-      have e : a + (M : ℤ) * -q = i := by
-        have : (M : ℤ) * -q = -(M * q) := by ring
-        omega
+      have e : a + (M : ℤ) * -q = i := by rw [mul_neg]; omega
       rw [e, ← f0] at f3
       exact hg ⟨-q, mul_right_cancel f3⟩
     rcases s0 with s0 | s0
-    · have s1' : J (o + 1 + 1) = a + 1 + 1 := by omega
-      have s2' : J (o + 1 + 1 + 1) = a + 1 + 1 + 1 := by omega
-      have s3' : J (o + 1 + 1 + 1 + 1) = a + 1 + 1 + 1 + 1 := by omega
-      rw [s0] at a1
-      rw [s1'] at a2
-      rw [s2'] at a3
-      rw [s3'] at a4
+    · rw [s0] at a1
+      rw [show J (o + 1 + 1) = a + 1 + 1 by omega] at a2
+      rw [show J (o + 1 + 1 + 1) = a + 1 + 1 + 1 by omega] at a3
+      rw [show J (o + 1 + 1 + 1 + 1) = a + 1 + 1 + 1 + 1 by omega] at a4
       by_cases ha0 : (M : ℤ) ∣ a ∨ (M : ℤ) ∣ a + 1
       · refine finish _ _ a2 a3 a4 y2 y3 (fun h => ?_) (fun h => ?_)
-        · rcases ha0 with h' | h'
-          · exact two _ _ h' h (by omega) (by omega)
-          · exact two _ _ h' h (by omega) (by omega)
-        · rcases ha0 with h' | h'
-          · exact two _ _ h' h (by omega) (by omega)
-          · exact two _ _ h' h (by omega) (by omega)
+        all_goals rcases ha0 with h' | h' <;> exact two _ _ h' h (by omega) (by omega)
       · push Not at ha0
         exact finish _ _ a0 a1 a2 y0 y1 ha0.1 ha0.2
     · have s1' : J (o + 1 + 1) = a - 1 - 1 := by omega
@@ -307,48 +276,29 @@ def wordZ (c : G) (y : ℤ → G) (d : ℤ → ℤ) (M : ℕ) (i : ℤ) : G :=
 theorem wordZ_step {c : G} {y : ℤ → G} {d : ℤ → ℤ} {M : ℕ} (hM : 0 < M)
     (hy : ∀ i : ℤ, y (i % M) = y i) (hd : ∀ i : ℤ, d (i % M) = d i) (i : ℤ) :
     wordZ c y d M (i + 1) = wordZ c y d M i * y i * c ^ d (i + 1) := by
-  have h0 : 0 ≤ i % M := Int.emod_nonneg _ (by omega)
-  have h1 : i % M < M := Int.emod_lt_of_pos _ (by omega)
-  obtain ⟨t, ht⟩ := Int.eq_ofNat_of_zero_le h0
+  obtain ⟨t, ht⟩ := Int.eq_ofNat_of_zero_le (Int.emod_nonneg i (show (M : ℤ) ≠ 0 by omega))
   have hdiv := Int.mul_ediv_add_emod i M
-  have hyi : y t = y i := by rw [← hy i, ht]
-  have hstep : wordN c y d (t + 1) = wordN c y d t * y i * c ^ d (i + 1) := by
-    have hdi : d ((t : ℤ) + 1) = d (i + 1) := by
-      rw [← hd (i + 1), ← hd ((t : ℤ) + 1)]
-      congr 1
-      rw [← ht, Int.emod_add_emod]
-    change wordN c y d t * y t * c ^ d (t + 1) = _
-    rw [hyi, hdi]
+  have hlt := Int.emod_lt_of_pos i (show (0 : ℤ) < M by omega)
+  have hdi : d ((t : ℤ) + 1) = d (i + 1) := by
+    rw [← hd (i + 1), ← hd ((t : ℤ) + 1), ← ht, Int.emod_add_emod]
+  have step : wordN c y d (t + 1) = wordN c y d t * y i * c ^ d (i + 1) := by
+    rw [wordN, hdi, ← ht, hy]
   unfold wordZ
-  by_cases hlt : t + 1 < M
-  · have e1 : (i + 1) / (M : ℤ) = i / M := by
+  rw [ht, Int.toNat_natCast, mul_assoc (wordN _ _ _ _ ^ _), mul_assoc (wordN _ _ _ _ ^ _),
+    ← step]
+  have hnext := Int.mul_ediv_add_emod (i + 1) M
+  by_cases h : t + 1 < M
+  · have e : (i + 1) / (M : ℤ) = i / M := by
       rw [Int.ediv_eq_iff_of_pos (by omega)]
       constructor <;> nlinarith
-    have e2 : (i + 1) % (M : ℤ) = (t + 1 : ℕ) := by
-      have := Int.mul_ediv_add_emod (i + 1) M
-      rw [e1] at this
-      push_cast
-      omega
-    rw [e1, e2, ht, Int.toNat_natCast, Int.toNat_natCast, hstep]
-    group
-  · have hMt : M = t + 1 := by omega
-    have e1 : (i + 1) / (M : ℤ) = i / M + 1 := by
+    rw [e] at hnext ⊢
+    rw [show ((i + 1) % (M : ℤ)).toNat = t + 1 by omega]
+  · have e : (i + 1) / (M : ℤ) = i / M + 1 := by
       rw [Int.ediv_eq_iff_of_pos (by omega)]
       constructor <;> nlinarith
-    have e2 : (i + 1) % (M : ℤ) = 0 := by
-      have := Int.mul_ediv_add_emod (i + 1) M
-      rw [e1, mul_add, mul_one] at this
-      omega
-    rw [e1, e2, ht, Int.toNat_natCast, zpow_add_one]
-    have e3 : wordN c y d (0 : ℤ).toNat = 1 := rfl
-    rw [e3, mul_one]
-    have hM' : wordN c y d M = wordN c y d t * y i * c ^ d (i + 1) := by
-      rw [hMt]
-      exact hstep
-    have e4 : wordN c y d M ^ (i / (M : ℤ)) * wordN c y d t * y i * c ^ d (i + 1) =
-        wordN c y d M ^ (i / (M : ℤ)) * (wordN c y d t * y i * c ^ d (i + 1)) := by
-      simp only [mul_assoc]
-    rw [e4, ← hM']
+    rw [e, mul_add, mul_one] at hnext
+    rw [e, zpow_add_one, show ((i + 1) % (M : ℤ)).toNat = 0 by omega, wordN, mul_one,
+      show t + 1 = M by omega]
 
 /-- Powers of the product over one period shift the partial products by multiples of `M`. -/
 theorem wordZ_period {c : G} {y : ℤ → G} {d : ℤ → ℤ} {M : ℕ} (hM : 0 < M) (q i : ℤ) :
