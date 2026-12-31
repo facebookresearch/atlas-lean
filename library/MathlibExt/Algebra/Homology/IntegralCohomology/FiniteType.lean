@@ -44,11 +44,6 @@ local notation "Z" => AddCommGrpCat.of ℤ
 
 private abbrev tor (M : Type) [AddCommGroup M] := Submodule.torsion ℤ M
 
-private lemma in_tor {M : Type} [AddCommGroup M] (x : M) : x ∈ tor M ↔ IsOfFinAddOrder x := by
-  change x ∈ (Submodule.torsion ℤ M).toAddSubgroup ↔ _
-  rw [Submodule.torsion_int]
-  rfl
-
 private instance ftTor (A : Type) [AddCommGroup A] [Module.Finite ℤ A] : Finite (torA A) := by
   let _ := Module.Finite.iff_addGroup_fg.mp (inferInstance : Module.Finite ℤ A)
   exact AddCommGroup.finite_torsion_of_fg A
@@ -56,19 +51,14 @@ private instance ftTor (A : Type) [AddCommGroup A] [Module.Finite ℤ A] : Finit
 private def dualFreeModel (M : AddCommGrpCat.{0}) [Module.Finite ℤ M] : (M ⟶ Z) ≃+ (M ⧸ tor M) := by
   classical
   let P := tor M
-  let f := P.mkQ.dualMap
-  have hf : Function.Bijective f := by
-    constructor
-    · exact LinearMap.dualMap_injective_of_surjective P.mkQ_surjective
-    · intro g
-      have hk : P ≤ g.ker := fun x hx ↦
-        (isOfFinAddOrder_iff_eq_zero (g x)).mp
-          (AddCommGroup.le_comap_torsion g.toAddMonoidHom ((in_tor x).mp hx))
-      exact ⟨P.liftQ g hk, rfl⟩
+  have hf : Function.Bijective P.mkQ.dualMap :=
+    ⟨LinearMap.dualMap_injective_of_surjective P.mkQ_surjective, fun g ↦ ⟨P.liftQ g fun x ⟨a, ha⟩ ↦
+      (smul_eq_zero_iff_right (nonZeroDivisors.coe_ne_zero a)).mp
+        ((map_smul g (a : ℤ) x).symm.trans ((congrArg g ha).trans (map_zero g))), rfl⟩⟩
   let b := Module.Free.chooseBasis ℤ (M ⧸ P)
   let _ := Module.Finite.finite_basis b
   exact homAddEquiv.trans ((addMonoidHomLequivInt ℤ).toAddEquiv.trans
-    ((LinearEquiv.ofBijective f hf).symm.toAddEquiv.trans b.toDualEquiv.symm.toAddEquiv))
+    ((LinearEquiv.ofBijective _ hf).symm.toAddEquiv.trans b.toDualEquiv.symm.toAddEquiv))
 
 /-- **Integral characters of a finitely generated group.**
 
@@ -174,6 +164,15 @@ private abbrev lo (K : ChainComplex AddCommGrpCat.{0} ℕ) (n : ℕ) :=
 
 private abbrev cs (K : ChainComplex AddCommGrpCat.{0} ℕ) (n : ℕ) := (co K).sc' n (n + 1) (n + 2)
 
+omit [HasExt.{w} AddCommGrpCat.{0}] in
+/-- For a short complex $X_1 \to X_2 \to X_3$ of abelian groups with $X_3$ projective, the first
+map followed by the chosen retraction onto cycles is the canonical map from $X_1$ to cycles. -/
+private lemma f_retraction (s : ShortComplex AddCommGrpCat.{0}) [Projective s.X₃] :
+    s.f ≫ (retraction s).r = s.toCycles := by
+  rw [← s.toCycles_i]
+  exact (Category.assoc _ _ _).trans
+    ((congrArg (s.toCycles ≫ ·) (retraction s).f_r).trans (Category.comp_id _))
+
 private def restrictCocycle (K : ChainComplex AddCommGrpCat.{0} ℕ) (n : ℕ)
     (z : (cs K n).g.hom.ker) : (up K n).homology ⟶ Z := by
   let s := up K n
@@ -211,34 +210,25 @@ private lemma coordinates_ker_surjective (K : ChainComplex AddCommGrpCat.{0} ℕ
     (coords.{w} K n).ker = (cs K n).abToCycles.range ∧ Function.Surjective (coords.{w} K n) := by
   let s := up K n
   let t := lo K n
-  let J := t.imageCyclesHomologySES
   let _ : Projective s.X₃ := inferInstanceAs (Projective (K.X n))
   let _ : Projective t.X₃ := inferInstanceAs (Projective (K.X _))
   let _ : Projective t.X₂ := inferInstanceAs (Projective (K.X n))
-  let _ : Projective J.X₂ := projective_of_mono t.iCycles
+  let _ : Projective t.imageCyclesHomologySES.X₂ := projective_of_mono t.iCycles
   let r : s.X₂ ⟶ s.cycles := (retraction s).r
   let d : s.X₂ ⟶ Abelian.image t.f := Abelian.factorThruImage t.f
   let q : Abelian.image t.f ⟶ s.X₂ := (retraction s).s
-  let j := t.boundaryCyclesMap
-  let r' : t.X₂ ⟶ t.cycles := (retraction t).r
   have hr : s.iCycles ≫ r = 𝟙 _ := (retraction s).f_r
-  have hr' : t.iCycles ≫ r' = 𝟙 _ := (retraction t).f_r
   have hq : q ≫ d = 𝟙 _ := (retraction s).s_g
+  have hqt : q ≫ t.f = Abelian.image.ι t.f := by simpa [d] using hq =≫ Abelian.image.ι t.f
   have hqr : q ≫ r = 0 := (retraction s).s_r
   have hsum : r ≫ s.iCycles + d ≫ q = 𝟙 _ := (retraction s).id
   have hz : s.iCycles ≫ d = 0 := s.cyclesImageSES.zero
-  have ho : s.f ≫ d = 0 := by
-    apply (cancel_mono (Abelian.image.ι t.f)).mp
-    rw [Category.assoc, Abelian.image.fac, zero_comp]
-    exact K.d_comp_d ..
-  have hi : j ≫ t.iCycles = Abelian.image.ι t.f := t.boundaryCyclesMap_i
   let conn (b : Abelian.image t.f ⟶ Z) :=
     t.imageCyclesHomologySES_shortExact.extClass.comp (Ext.mk₀ b) (add_zero 1)
   have cn (z : (cs K n).g.hom.ker) : coords.{w} K n z =
       (restrictCocycle K n z, conn (q ≫ z.val)) := rfl
-  have cn0 (b : Abelian.image t.f ⟶ Z) :
-      conn b = (0 : Ext.{w} t.homology Z 1) ↔
-        ∃ a : t.cycles ⟶ Z, j ≫ a = b :=
+  have cn0 (b : Abelian.image t.f ⟶ Z) : conn b = (0 : Ext.{w} t.homology Z 1) ↔
+      ∃ a : t.cycles ⟶ Z, t.boundaryCyclesMap ≫ a = b :=
     t.imageCyclesHomologySES_shortExact.extClass_comp_mk₀_eq_zero_iff b
   constructor
   · ext z
@@ -246,61 +236,44 @@ private lemma coordinates_ker_surjective (K : ChainComplex AddCommGrpCat.{0} ℕ
     constructor
     · intro h
       rw [cn] at h
-      have h₁ : restrictCocycle K n z = 0 := congrArg Prod.fst h
-      have h₂ : conn (q ≫ z.val) = 0 := congrArg Prod.snd h
-      obtain ⟨a, ha⟩ := (cn0 _).mp h₂
-      refine ⟨r' ≫ a, Subtype.ext ?_⟩
-      have aux : s.iCycles ≫ z.val = 0 := by rw [← π_restrictCocycle, h₁, comp_zero]
-      calc
-        t.f ≫ r' ≫ a = d ≫ j ≫ t.iCycles ≫ r' ≫ a := by
-          rw [← Category.assoc d, t.factorThruImage_boundaryCyclesMap]
-          simp
-        _ = d ≫ q ≫ z.val := by rw [← Category.assoc t.iCycles, hr', Category.id_comp, ha]
-        _ = z.val := by
-          have hh := congrArg (· ≫ z.val) hsum
-          simpa only [Preadditive.add_comp, Category.assoc, aux, comp_zero,
-            zero_add, Category.id_comp] using hh
+      obtain ⟨a, ha⟩ := (cn0 _).mp (congrArg Prod.snd h)
+      refine ⟨(retraction t).r ≫ a, Subtype.ext ?_⟩
+      have aux : s.iCycles ≫ z.val = 0 := by
+        rw [← π_restrictCocycle, show restrictCocycle K n z = 0 from congrArg Prod.fst h, comp_zero]
+      have hh := congrArg (· ≫ z.val) hsum
+      simp only [Preadditive.add_comp, Category.assoc, aux, comp_zero, zero_add,
+        Category.id_comp] at hh
+      change t.f ≫ (retraction t).r ≫ a = z.val
+      rw [reassoc_of% (f_retraction t), ← t.factorThruImage_boundaryCyclesMap_assoc, ha]
+      exact hh
     · rintro ⟨a, rfl⟩
       rw [cn]
       apply Prod.ext
       · apply (cancel_epi s.homologyπ).mp
         rw [π_restrictCocycle]
         change s.iCycles ≫ s.g ≫ a = s.homologyπ ≫ (0 : s.homology ⟶ Z)
-        rw [← Category.assoc, s.iCycles_g, zero_comp, comp_zero]
-      · apply (cn0 _).mpr
-        refine ⟨t.iCycles ≫ a, ?_⟩
-        change j ≫ t.iCycles ≫ a = q ≫ t.f ≫ a
-        have e : q ≫ t.f = Abelian.image.ι t.f := by
-          calc q ≫ t.f = q ≫ d ≫ Abelian.image.ι t.f :=
-            congrArg (q ≫ ·) (Abelian.image.fac t.f).symm
-               _ = _ := by rw [← Category.assoc, hq, Category.id_comp]
-        rw [← Category.assoc j, hi, ← Category.assoc q, e]
+        rw [s.iCycles_g_assoc, zero_comp, comp_zero]
+      · refine (cn0 _).mpr ⟨t.iCycles ≫ a, ?_⟩
+        change t.boundaryCyclesMap ≫ t.iCycles ≫ a = q ≫ t.f ≫ a
+        rw [t.boundaryCyclesMap_i_assoc, reassoc_of% hqt]
   · rintro ⟨a, e⟩
     obtain ⟨γ, hγ⟩ := (AddCommGrpCat.epi_iff_surjective _).mp
       (t.imageCyclesHomologySES_shortExact.extPresentationSequence_epi Z) e
     obtain ⟨b, rfl⟩ := Ext.addEquiv₀.symm.surjective γ
-    have hb : conn b = e := hγ
     let v : s.X₂ ⟶ Z := r ≫ s.homologyπ ≫ a + d ≫ b
     have closed : s.f ≫ v = 0 := by
-      change s.f ≫ ((r ≫ s.homologyπ ≫ a) + d ≫ b) = 0
-      have hfr : s.f ≫ r = s.toCycles := by
-        rw [← s.toCycles_i, Category.assoc, hr, Category.comp_id]
-      rw [Preadditive.comp_add, ← Category.assoc, hfr, ← Category.assoc,
-        s.toCycles_comp_homologyπ, zero_comp, ← Category.assoc, ho, zero_comp, zero_add]
-    let z : (cs K n).g.hom.ker := ⟨v, closed⟩
-    refine ⟨z, ?_⟩
+      rw [Preadditive.comp_add, reassoc_of% (f_retraction s), s.toCycles_comp_homologyπ_assoc,
+        ← s.toCycles_i_assoc, reassoc_of% hz, zero_comp, zero_comp, comp_zero, zero_add]
+    refine ⟨⟨v, closed⟩, ?_⟩
     rw [cn]
     apply Prod.ext
     · apply (cancel_epi s.homologyπ).mp
       rw [π_restrictCocycle]
-      change s.iCycles ≫ v = _
-      dsimp only [v]
-      rw [Preadditive.comp_add, ← Category.assoc, hr, Category.id_comp,
-        ← Category.assoc, hz, zero_comp, add_zero]
-    · change conn (q ≫ v) = e
-      dsimp only [v]
-      rw [Preadditive.comp_add, ← Category.assoc, hqr, zero_comp, ← Category.assoc,
-        hq, Category.id_comp, zero_add, hb]
+      change s.iCycles ≫ (r ≫ s.homologyπ ≫ a + d ≫ b) = _
+      rw [Preadditive.comp_add, reassoc_of% hr, reassoc_of% hz, zero_comp, add_zero]
+    · change conn (q ≫ (r ≫ s.homologyπ ≫ a + d ≫ b)) = e
+      rw [Preadditive.comp_add, reassoc_of% hqr, reassoc_of% hq, zero_comp, zero_add]
+      exact hγ
 
 private def previousHomologyIso (K : ChainComplex AddCommGrpCat.{0} ℕ) (n : ℕ) :
     K.homology n ≅ (lo K n).homology :=
@@ -313,16 +286,25 @@ private def successorHomologyIso (K : ChainComplex AddCommGrpCat.{0} ℕ) (n : �
 private def dualMove {M N : AddCommGrpCat.{0}} (e : M ≅ N) : (N ⟶ Z) ≃+ (M ⟶ Z) :=
   ((preadditiveYoneda.obj Z).mapIso e.op).addCommGroupIsoToAddEquiv
 
+private def quotientModel (K : ChainComplex AddCommGrpCat.{0} ℕ) (n : ℕ) :=
+  (co K).homologyIsoSc' n (n + 1) (n + 2) (by simp) (by simp) ≪≫ (cs K n).abHomologyIso
+
+/-- For a nonnegative chain complex $K$ of projective abelian groups, integral cocycles in degree
+$n + 1$ modulo coboundaries are isomorphic to $\operatorname{Hom}(H, \mathbb Z) \times
+\operatorname{Ext}^1(H', \mathbb Z)$, where $H$ is the homology of $K_{n+2} \to K_{n+1} \to K_n$
+and $H'$ is the homology at $K_n$ of $K$. -/
+private def cocycleClasses (K : ChainComplex AddCommGrpCat.{0} ℕ) [∀ i, Projective (K.X i)]
+    (n : ℕ) : ((cs K n).g.hom.ker ⧸ (cs K n).abToCycles.range) ≃+
+      ((up K n).homology ⟶ Z) × Ext.{w} (lo K n).homology Z 1 :=
+  let h := coordinates_ker_surjective.{w} K n
+  (QuotientAddGroup.quotientAddEquivOfEq h.1.symm).trans
+    (QuotientAddGroup.quotientKerEquivOfSurjective _ h.2)
+
 private def splitUniversalCoefficient (K : ChainComplex AddCommGrpCat.{0} ℕ)
     [∀ i, Projective (K.X i)] (n : ℕ) :
-    (co K).homology (n + 1) ≃+ ((K.homology (n + 1) ⟶ Z) × Ext.{w} (K.homology n) Z 1) := by
-  let iso := (co K).homologyIsoSc' n (n + 1) (n + 2) (by simp) (by simp) ≪≫ (cs K n).abHomologyIso
-  let c := coords.{w} K n
-  let h := coordinates_ker_surjective.{w} K n
-  exact iso.addCommGroupIsoToAddEquiv.trans ((QuotientAddGroup.quotientAddEquivOfEq h.1.symm).trans
-    ((QuotientAddGroup.quotientKerEquivOfSurjective c h.2).trans
-      ((dualMove (successorHomologyIso K n)).prodCongr
-        (pullIso (previousHomologyIso K n)))))
+    (co K).homology (n + 1) ≃+ ((K.homology (n + 1) ⟶ Z) × Ext.{w} (K.homology n) Z 1) :=
+  (quotientModel K n).addCommGroupIsoToAddEquiv.trans ((cocycleClasses.{w} K n).trans
+    ((dualMove (successorHomologyIso K n)).prodCongr (pullIso (previousHomologyIso K n))))
 
 /-- **Integral cohomology from adjacent finitely generated homology groups.**
 
@@ -353,14 +335,9 @@ private def quotientDual {A B T : Type*} [AddCommGroup A] [AddCommGroup B] [AddC
   let f := (AddMonoidHom.fst B T).comp e.toAddMonoidHom
   have hk : torA A = f.ker := by
     ext x
-    change IsOfFinAddOrder x ↔ (e x).1 = 0
-    constructor
-    · intro hx
-      exact (isOfFinAddOrder_iff_eq_zero _).mp (f.isOfFinAddOrder hx)
-    · intro hx
-      have he : IsOfFinAddOrder (e x) := IsOfFinAddOrder.prod_iff.mpr
-        ⟨(isOfFinAddOrder_iff_eq_zero _).mpr hx, isOfFinAddOrder_of_finite _⟩
-      simpa using e.symm.toAddMonoidHom.isOfFinAddOrder he
+    exact (e.injective.isOfFinAddOrder_iff (f := e.toAddMonoidHom)).symm.trans
+      (IsOfFinAddOrder.prod_iff.trans ((and_iff_left (isOfFinAddOrder_of_finite _)).trans
+        (isOfFinAddOrder_iff_eq_zero _)))
   exact (QuotientAddGroup.quotientAddEquivOfEq hk).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective f (fun x ↦
       ⟨e.symm (x, 0), congrArg Prod.fst (e.apply_symm_apply (x, 0))⟩))
@@ -370,11 +347,10 @@ private lemma quotientDual_mk {A B T : Type*} [AddCommGroup A] [AddCommGroup B] 
     [IsAddTorsionFree B] [Finite T] (e : A ≃+ B × T) (x : A) :
     quotientDual e (QuotientAddGroup.mk x) = (e x).1 := rfl
 
-private instance tfHom (A : AddCommGrpCat.{0}) : IsAddTorsionFree (A ⟶ Z) := by
-  have : IsAddTorsionFree (A →+ ℤ) :=
-    Function.Injective.isAddTorsionFree (AddMonoidHom.coeFn A ℤ) DFunLike.coe_injective
-  exact Function.Injective.isAddTorsionFree (homAddEquiv (M := A) (N := Z)).toAddMonoidHom
-    homAddEquiv.injective
+private instance tfHom (A : AddCommGrpCat.{0}) : IsAddTorsionFree (A ⟶ Z) :=
+  Function.Injective.isAddTorsionFree
+    ((AddMonoidHom.coeFn A ℤ).comp (homAddEquiv (M := A) (N := Z)).toAddMonoidHom)
+    (DFunLike.coe_injective.comp homAddEquiv.injective)
 
 private def onTors {A B : Type*} [AddCommGroup A] [AddCommGroup B] (e : A ≃+ B) :
     torA A ≃+ torA B :=
@@ -422,9 +398,6 @@ public def evaluationModTorsion (K : ChainComplex AddCommGrpCat.{0} ℕ)
   quotientDual (lower K n)
 end
 
-private def quotientModel (K : ChainComplex AddCommGrpCat.{0} ℕ) (n : ℕ) :=
-  (co K).homologyIsoSc' n (n + 1) (n + 2) (by simp) (by simp) ≪≫ (cs K n).abHomologyIso
-
 private lemma eval_read (K : ChainComplex AddCommGrpCat.{0} ℕ) [∀ i, Projective (K.X i)] (n : ℕ)
     [Module.Finite ℤ (K.homology n)]
     (z : (cs K n).g.hom.ker) :
@@ -432,16 +405,13 @@ private lemma eval_read (K : ChainComplex AddCommGrpCat.{0} ℕ) [∀ i, Project
       (QuotientAddGroup.mk ((quotientModel K n).inv
         (QuotientAddGroup.mk (s := (cs K n).abToCycles.range) z))) =
       (successorHomologyIso K n).hom ≫ restrictCocycle K n z := by
-  let e := quotientModel K n
   let q := QuotientAddGroup.mk (s := (cs K n).abToCycles.range) z
-  rw [show evaluationModTorsion K n _ = _ from quotientDual_mk (lower K n) (e.inv q)]
+  rw [show evaluationModTorsion K n _ = _ from quotientDual_mk (lower K n) _]
   let _ : HasExt.{1} AddCommGrpCat.{0} := HasExt.standard _
-  let m := coords.{1} K n
-  let h := coordinates_ker_surjective.{1} K n
-  let v := (QuotientAddGroup.quotientAddEquivOfEq h.1.symm).trans
-    (QuotientAddGroup.quotientKerEquivOfSurjective m h.2)
-  change (successorHomologyIso K n).hom ≫ (v (e.hom (e.inv q))).1 = _
-  rw [show e.hom (e.inv q) = q from ConcreteCategory.congr_hom e.inv_hom_id q]
+  change (successorHomologyIso K n).hom ≫ (cocycleClasses.{1} K n
+    ((quotientModel K n).hom ((quotientModel K n).inv q))).1 = _
+  rw [show (quotientModel K n).hom ((quotientModel K n).inv q) = q from
+    ConcreteCategory.congr_hom (quotientModel K n).inv_hom_id q]
   rfl
 
 /-- **Evaluation modulo torsion on a cocycle and a cycle.**
@@ -461,38 +431,26 @@ public theorem evaluationModTorsion_apply (K : ChainComplex AddCommGrpCat.{0} �
       (show K.X (n + 1) ⟶ Z from (co K).iCycles (n + 1) z) (K.iCycles (n + 1) x) := by
   let S := cs K n
   let C := co K
-  let e := C.homologyIsoSc' n (n + 1) (n + 2) (by simp) (by simp)
   let u := C.cyclesIsoSc' n (n + 1) (n + 2) (by simp) (by simp)
   let φ := S.abCyclesIso.hom (u.hom z)
-  let e' := K.cyclesIsoSc' (n + 2) (n + 1) n (by simp) (by simp)
+  have hπ : C.homologyπ (n + 1) ≫ (quotientModel K n).hom =
+      u.hom ≫ S.abCyclesIso.hom ≫ S.abLeftHomologyData.π :=
+    (C.π_homologyIsoSc'_hom_assoc ..).trans
+      (congrArg (u.hom ≫ ·) S.abLeftHomologyData.homologyπ_comp_homologyIso_hom)
   have hrep : C.homologyπ (n + 1) z =
-      (quotientModel K n).inv (QuotientAddGroup.mk (s := S.abToCycles.range) φ) := by
-    apply (ConcreteCategory.bijective_of_isIso (quotientModel K n).hom).injective
-    rw [show (quotientModel K n).hom ((quotientModel K n).inv _) = _ from
-      ConcreteCategory.congr_hom (quotientModel K n).inv_hom_id _]
-    have he : e.hom (C.homologyπ (n + 1) z) = S.homologyπ (u.hom z) :=
-      ConcreteCategory.congr_hom (C.π_homologyIsoSc'_hom ..) z
-    change S.abHomologyIso.hom (e.hom (C.homologyπ _ z)) = _
-    rw [he]
-    exact ConcreteCategory.congr_hom S.abLeftHomologyData.homologyπ_comp_homologyIso_hom _
+      (quotientModel K n).inv (QuotientAddGroup.mk (s := S.abToCycles.range) φ) :=
+    (ConcreteCategory.congr_hom (quotientModel K n).hom_inv_id _).symm.trans
+      (congrArg (quotientModel K n).inv (ConcreteCategory.congr_hom hπ z))
+  have hx : K.homologyπ (n + 1) ≫ (successorHomologyIso K n).hom ≫ restrictCocycle K n φ =
+      K.iCycles (n + 1) ≫ φ.val := by
+    rw [successorHomologyIso, K.π_homologyIsoSc'_hom_assoc, π_restrictCocycle]
+    exact K.cyclesIsoSc'_hom_iCycles_assoc ..
+  have hφ : φ.val = C.iCycles (n + 1) z :=
+    (ConcreteCategory.congr_hom S.abLeftHomologyData.cyclesIso_hom_comp_i (u.hom z)).trans
+      (ConcreteCategory.congr_hom (C.cyclesIsoSc'_hom_iCycles ..) z)
   rw [hrep, eval_read]
-  change restrictCocycle K n φ ((successorHomologyIso K n).hom (K.homologyπ _ x)) = _
-  have he : (successorHomologyIso K n).hom (K.homologyπ _ x) =
-      (up K n).homologyπ (e'.hom x) :=
-    ConcreteCategory.congr_hom (K.π_homologyIsoSc'_hom ..) x
-  rw [he]
-  refine (ConcreteCategory.congr_hom (π_restrictCocycle K n φ) (e'.hom x)).trans ?_
-  have hx : (up K n).iCycles (e'.hom x) = K.iCycles (n + 1) x :=
-    ConcreteCategory.congr_hom (K.cyclesIsoSc'_hom_iCycles ..) x
-  have hφ : φ.val = C.iCycles (n + 1) z := by
-    have ee := (S.abCyclesIso_inv_apply_iCycles φ).symm
-    have huv : S.abCyclesIso.inv φ = u.hom z :=
-      ConcreteCategory.congr_hom S.abCyclesIso.hom_inv_id _
-    exact ee.trans ((congrArg S.iCycles.hom huv).trans
-      (ConcreteCategory.congr_hom (C.cyclesIsoSc'_hom_iCycles ..) z))
-  change (show K.X (n + 1) ⟶ Z from φ.val) ((up K n).iCycles (e'.hom x)) = _
-  rw [hx]
-  exact congrArg (fun f : K.X (n + 1) ⟶ Z ↦ f (K.iCycles (n + 1) x)) hφ
+  exact (ConcreteCategory.congr_hom hx x).trans
+    (congrArg (fun f : K.X (n + 1) ⟶ Z ↦ f (K.iCycles (n + 1) x)) hφ)
 
 /-- **Degree-zero integral cohomology of a chain complex.**
 
