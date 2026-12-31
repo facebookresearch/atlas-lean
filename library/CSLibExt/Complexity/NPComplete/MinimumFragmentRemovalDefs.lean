@@ -18,6 +18,33 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 The decision problem shared by the NP membership proof and the SAT reduction target. Row
 positions are distinct vertices even when their fragments agree. A hole (`2`) conflicts with
 neither allele. The removal bound counts vertices, not distinct row values.
+
+INSTANCE: an SNP matrix `M`, an `n × m` matrix over `{A, B, -}` whose rows are fragments and
+whose columns are SNPs, and an integer `K`.
+QUESTION: can at most `K` fragments (rows) be removed so that the resulting matrix is feasible?
+
+The definitions are those of Lancia, Bafna, Istrail, Lippert and Schwartz (Section 1.3, pp.
+184-185): two fragments are in conflict if some SNP has value `A` in one and `B` in the other;
+the fragment conflict graph `G_F(M)` has an edge for each pair of fragments in conflict; `M` is
+feasible if `G_F(M)` is bipartite; MFR asks to remove the minimum number of fragments so that the
+resulting matrix is feasible. Theorem 5 (p. 190) proves MFR NP-hard by encoding any graph as the
+conflict graph of an SNP matrix (Lemma 7, p. 190), reducing vertex deletion to a bipartite graph.
+
+The instance and its well-formedness are those of MINIMUM ERROR CORRECTION
+(`MinimumErrorCorrectionDefs`): the number `m` of columns, the rows with entries `0` (`A`),
+`1` (`B`) and `2` (a hole `-`), and `K`. Fragments are the row positions `Fin n`. Conflicts
+depend only on pairs of rows, so the conflict graph of the matrix `M[F - R]` without the rows `R`
+is the subgraph of `G_F(M)` induced on the remaining rows; bipartiteness is Mathlib's
+`SimpleGraph.IsBipartite`. `K` uses the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+## References
+
+* [G. Lancia, V. Bafna, S. Istrail, R. Lippert, and R. Schwartz, *SNPs Problems, Complexity, and
+  Algorithms* (Section 1.3, pp. 184-185; Lemma 7 and Theorem 5, p. 190)][lancia2001snps]
 -/
 
 @[expose] public section
