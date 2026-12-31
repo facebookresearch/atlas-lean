@@ -119,137 +119,56 @@ def cyclicToBarTwo (g : G) :
     (cyclicComplex (k := k) g).X 2 ⟶ (Rep.barComplex k G).X 2 :=
   cyclicToBarTwoRaw (k := k) g
 
+omit [Fintype G] in
+/-- Two morphisms of representations `f` and `f'` from the left regular representation `k[G]` of
+the commutative group `G` over the commutative ring `k` to a representation `A` are equal if they
+agree on the basis vector of `1 : G`. -/
+private theorem leftRegular_hom_ext {A : Rep k G} {f f' : Rep.leftRegular k G ⟶ A}
+    (h : f.hom (MonoidAlgebra.single 1 1) = f'.hom (MonoidAlgebra.single 1 1)) : f = f' :=
+  (Rep.leftRegularHomEquiv A).injective <| by simpa [Rep.homEquiv] using h
+
 set_option backward.isDefEq.respectTransparency false in
 theorem cyclicToBarOne_comm (g : G) :
     cyclicToBarOne (k := k) g ≫ (Rep.barComplex k G).d 1 0 =
       ((Rep.FiniteCyclicGroup.chainComplexFunctor k g).obj
         (Rep.leftRegular k G)).d 1 0 ≫ cyclicToBarZero (k := k) g := by
-  have hone :
-      (cyclicToBarOne (k := k) g).hom (cyclicBasis (k := k) g 1) =
-        cyclicBarBasis (k := k) 1 (fun _ => g) := by
-    change (cyclicToBarOneRaw (k := k) g).hom
-      (MonoidAlgebra.single 1 1) = _
-    simp [cyclicToBarOneRaw]
-  have hsource :
-      ((cyclicComplex (k := k) g).d 1 0).hom
-          (cyclicBasis (k := k) g 1) =
-        MonoidAlgebra.single g 1 - MonoidAlgebra.single 1 1 := by
-    change (Rep.applyAsHom (Rep.leftRegular k G) g - 𝟙 _).hom
-        (MonoidAlgebra.single 1 1) = _
+  have hsource : (Rep.applyAsHom (Rep.leftRegular k G) g - 𝟙 _).hom (MonoidAlgebra.single 1 1) =
+      MonoidAlgebra.single g 1 - MonoidAlgebra.single 1 1 := by
     simp [Rep.sub_hom, Rep.applyAsHom, Representation.ofMulAction_single]
-  have hzero :
-      (cyclicToBarZero (k := k) g).hom
-          (((cyclicComplex (k := k) g).d 1 0).hom
-            (cyclicBasis (k := k) g 1)) =
-        Finsupp.single Fin.elim0 (MonoidAlgebra.single g 1) -
-          Finsupp.single Fin.elim0 (MonoidAlgebra.single 1 1) := by
-    rw [hsource]
-    change (cyclicToBarZeroRaw (k := k) (G := G)).hom
-      (MonoidAlgebra.single g 1 - MonoidAlgebra.single 1 1) = _
-    simp only [map_sub]
-    simp [cyclicToBarZeroRaw, cyclicBarBasis]
-  apply (Rep.leftRegularHomEquiv _).injective
-  dsimp [Rep.leftRegularHomEquiv, Rep.homEquiv,
-    Representation.leftRegularMapEquiv]
-  simp only [MonoidAlgebra.coeffLinearEquiv_symm_apply]
-  change ((Rep.barComplex k G).d 1 0).hom
-      ((cyclicToBarOne (k := k) g).hom (cyclicBasis (k := k) g 1)) =
-    (cyclicToBarZero (k := k) g).hom
-      (((cyclicComplex (k := k) g).d 1 0).hom
-        (cyclicBasis (k := k) g 1))
-  rw [hone, hzero]
+  rw [Rep.barComplex.d_def]
+  apply leftRegular_hom_ext
+  refine Eq.trans ?_ (congrArg (cyclicToBarZeroRaw (k := k) (G := G)).hom hsource).symm
   change (Rep.barComplex.d k G 0).hom
-    (cyclicBarBasis (k := k) 1 (fun _ => g)) = _
-  simp only [cyclicBarBasis]
-  rw [Rep.barComplex.d_single]
-  have h₀ : (fun _ : Fin 0 => g) = Fin.elim0 := Subsingleton.elim _ _
-  have h₁ : Fin.contractNth 0 (fun x₁ x₂ : G => x₁ * x₂)
-      (fun _ : Fin 1 => g) = Fin.elim0 := Subsingleton.elim _ _
-  rw [h₀, Fin.sum_univ_one, h₁]
-  simp [sub_eq_add_neg]
+    ((cyclicToBarOneRaw (k := k) g).hom (MonoidAlgebra.single 1 1)) = _
+  rw [cyclicToBarOneRaw, Rep.leftRegularHom_hom_single, map_one, one_smul, one_apply_eq_self,
+    cyclicBarBasis, Rep.barComplex.d_single, map_sub, Fin.sum_univ_one,
+    Subsingleton.elim (Fin.contractNth _ _ _) Fin.elim0]
+  simp [cyclicToBarZeroRaw, cyclicBarBasis, sub_eq_add_neg,
+    Subsingleton.elim (fun _ : Fin 0 => g) Fin.elim0]
 
 set_option backward.isDefEq.respectTransparency false in
 theorem cyclicToBarTwo_comm (g : G) :
     cyclicToBarTwo (k := k) g ≫ (Rep.barComplex k G).d 2 1 =
       ((cyclicComplex (k := k) g).d 2 1) ≫ cyclicToBarOne (k := k) g := by
-  have htwo :
-      (cyclicToBarTwo (k := k) g).hom (cyclicBasis (k := k) g 2) =
-        ∑ h : G, cyclicBarBasis (k := k) 2 (cyclicBarPairTuple h g) := by
-    change (cyclicToBarTwoRaw (k := k) g).hom
-      (MonoidAlgebra.single 1 1) = _
-    simp [cyclicToBarTwoRaw]
-  have hsource :
-      ((cyclicComplex (k := k) g).d 2 1).hom
-          (cyclicBasis (k := k) g 2) =
-        ∑ h : G, MonoidAlgebra.single h 1 := by
-    change (Rep.leftRegular k G).norm.asHom.hom (MonoidAlgebra.single 1 1) = _
-    simp [Rep.norm, Representation.norm,
-      Representation.ofMulAction_single]
-  have hone :
-      (cyclicToBarOne (k := k) g).hom
-          (((cyclicComplex (k := k) g).d 2 1).hom
-            (cyclicBasis (k := k) g 2)) =
-        ∑ h : G,
-          Finsupp.single (fun _ : Fin 1 => g) (MonoidAlgebra.single h 1) := by
-    rw [hsource, map_sum]
-    apply Finset.sum_congr rfl
-    intro h _
-    change (cyclicToBarOneRaw (k := k) g).hom
-      (MonoidAlgebra.single h 1) = _
-    simp [cyclicToBarOneRaw, cyclicBarBasis, Representation.ofMulAction_single]
-  apply (Rep.leftRegularHomEquiv _).injective
-  dsimp [Rep.leftRegularHomEquiv, Rep.homEquiv,
-    Representation.leftRegularMapEquiv]
-  simp only [MonoidAlgebra.coeffLinearEquiv_symm_apply]
-  change ((Rep.barComplex k G).d 2 1).hom
-      ((cyclicToBarTwo (k := k) g).hom (cyclicBasis (k := k) g 2)) =
-    (cyclicToBarOne (k := k) g).hom
-      (((cyclicComplex (k := k) g).d 2 1).hom
-        (cyclicBasis (k := k) g 2))
-  rw [htwo, hone, map_sum]
-  change (∑ h : G, (Rep.barComplex.d k G 1).hom
-    (cyclicBarBasis (k := k) 2 (cyclicBarPairTuple h g))) = _
-  simp only [cyclicBarBasis]
-  simp_rw [Rep.barComplex.d_single (k := k) (G := G) 1]
-  simp_rw [Fin.sum_univ_succ]
-  simp_rw [cyclicBarPairTuple_tail]
-  simp_rw [cyclicBarPairTuple_contract_zero]
-  simp only [Fin.succ_zero_eq_one]
-  simp_rw [cyclicBarPairTuple_contract_one]
-  simp only [Fin.isValue, Nat.reduceAdd, Fin.coe_ofNat_eq_mod,
-    Nat.zero_mod, zero_add, pow_one, MonoidAlgebra.single_neg,
-    Finsupp.single_neg, Nat.mod_succ, even_two, Even.neg_pow,
-    one_pow, Finset.univ_eq_empty, Fin.val_succ, Fin.val_eq_zero,
-    Finset.sum_empty, add_zero]
-  have hreindex :
-      ((∑ h : G, Finsupp.single (fun _ : Fin 1 => h * g)
-        (MonoidAlgebra.single (1 : G) (1 : k))) :
-          (Rep.barComplex k G).X 1) =
-      ((∑ h : G, Finsupp.single (fun _ : Fin 1 => h)
-        (MonoidAlgebra.single (1 : G) (1 : k))) :
-          (Rep.barComplex k G).X 1) := by
-    simpa using Fintype.sum_bijective (· * g)
-      (Group.mulRight_bijective g)
-      (fun h => Finsupp.single (fun _ : Fin 1 => h * g)
-        (MonoidAlgebra.single (1 : G) (1 : k)))
-      (fun h => Finsupp.single (fun _ : Fin 1 => h)
-        (MonoidAlgebra.single (1 : G) (1 : k)))
-      (fun _ => rfl)
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
-    Finset.sum_neg_distrib]
-  let A₀ : (Rep.barComplex k G).X 1 :=
-    ∑ h : G, Finsupp.single (fun _ : Fin 1 => g)
-    (MonoidAlgebra.single h (1 : k))
-  let B₀ : (Rep.barComplex k G).X 1 :=
-    ∑ h : G, Finsupp.single (fun _ : Fin 1 => h * g)
-    (MonoidAlgebra.single (1 : G) (1 : k))
-  let C₀ : (Rep.barComplex k G).X 1 :=
-    ∑ h : G, Finsupp.single (fun _ : Fin 1 => h)
-    (MonoidAlgebra.single (1 : G) (1 : k))
-  change A₀ + (-B₀ + C₀) = A₀
-  have hBC : B₀ = C₀ := by simpa [B₀, C₀] using hreindex
-  rw [hBC]
-  abel
+  have hreindex : (∑ h : G, Finsupp.single (fun _ : Fin 1 => h * g)
+        (MonoidAlgebra.single (1 : G) (1 : k)) : (Rep.barComplex k G).X 1) =
+      ∑ h : G, Finsupp.single (fun _ : Fin 1 => h) (MonoidAlgebra.single (1 : G) (1 : k)) :=
+    Equiv.sum_comp (Equiv.mulRight g) fun h =>
+      Finsupp.single (fun _ : Fin 1 => h) (MonoidAlgebra.single (1 : G) (1 : k))
+  rw [Rep.barComplex.d_def]
+  apply leftRegular_hom_ext
+  change (Rep.barComplex.d k G 1).hom
+      ((cyclicToBarTwoRaw (k := k) g).hom (MonoidAlgebra.single 1 1)) =
+    (cyclicToBarOneRaw (k := k) g).hom
+      ((Rep.leftRegular k G).norm.asHom.hom (MonoidAlgebra.single 1 1))
+  rw [cyclicToBarTwoRaw, Rep.leftRegularHom_hom_single, map_one, one_smul, one_apply_eq_self,
+    map_sum]
+  simp_rw [cyclicBarBasis, Rep.barComplex.d_single (k := k) (G := G) 1]
+  simp [cyclicToBarOneRaw, cyclicBarBasis, Rep.norm, Representation.norm,
+    Representation.ofMulAction_single, Fin.sum_univ_succ, cyclicBarPairTuple_tail,
+    cyclicBarPairTuple_contract_zero, cyclicBarPairTuple_contract_one, Finset.sum_add_distrib,
+    hreindex]
+  rfl
 
 noncomputable def cyclicToBarAux (g : G)
     (hg : ∀ x, x ∈ Subgroup.zpowers g) :
@@ -357,48 +276,12 @@ theorem cyclicToBarChainMap_f_zero_comp_π
     (cyclicToBarChainMap (k := k) g hg).f 0 ≫
         (Rep.barResolution k G).π.f 0 =
       (Rep.FiniteCyclicGroup.resolution k g hg).π.f 0 := by
-  have hzero :
-      (cyclicToBarZero (k := k) g).hom
-          (cyclicBasis (k := k) g 0) =
-        cyclicBarBasis (k := k) 0 Fin.elim0 := by
-    change (cyclicToBarZeroRaw (k := k) (G := G)).hom
-      (MonoidAlgebra.single 1 1) = _
-    simp [cyclicToBarZeroRaw]
-  have hzero' :
-      (((cyclicToBarChainMap (k := k) g hg).f 0).hom
-        (cyclicBasis (k := k) g 0)) =
-          cyclicBarBasis (k := k) 0 Fin.elim0 := by
-    change (cyclicToBarZero (k := k) g).hom
-      (cyclicBasis (k := k) g 0) = _
-    exact hzero
-  have hcoeff :
-      ((MonoidAlgebra.coeffLinearEquiv k)
-        (MonoidAlgebra.single (1 : G) (1 : k))).sum
-          (fun _ r => r) = 1 := by
-    rw [MonoidAlgebra.coeffLinearEquiv_apply,
-      MonoidAlgebra.coeff_single]
-    simp
-  apply (Rep.leftRegularHomEquiv _).injective
-  dsimp [Rep.leftRegularHomEquiv, Rep.homEquiv,
-    Representation.leftRegularMapEquiv]
-  simp only [MonoidAlgebra.coeffLinearEquiv_symm_apply]
+  apply leftRegular_hom_ext
   change ((Rep.barResolution k G).π.f 0).hom
-      (((cyclicToBarChainMap (k := k) g hg).f 0).hom
-        (cyclicBasis (k := k) g 0)) =
-    ((Rep.FiniteCyclicGroup.resolution k g hg).π.f 0).hom
-      (cyclicBasis (k := k) g 0)
-  rw [hzero', cyclicBarResolution_π_f_zero_basis]
-  simp only [ChainComplex.single₀_obj_zero,
-    Rep.FiniteCyclicGroup.resolution_π,
-    Rep.FiniteCyclicGroup.resolution.π_f, ↓reduceDIte,
-    HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Rep.hom_comp,
-    ConcreteCategory.hom_ofHom, Representation.trivial_apply,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_mk, LinearMap.coe_comp,
-    LinearEquiv.coe_coe, Function.comp_apply,
-    MonoidAlgebra.coeffLinearEquiv_apply, Finsupp.lift_apply,
-    smul_eq_mul, mul_one]
-  exact hcoeff.symm
+      ((cyclicToBarZeroRaw (k := k) (G := G)).hom (MonoidAlgebra.single 1 1)) =
+    (Rep.leftRegularHom (Rep.trivial k G k) 1).hom (MonoidAlgebra.single 1 1)
+  rw [cyclicToBarZeroRaw, Rep.leftRegularHom_hom_single, Rep.leftRegularHom_hom_single]
+  simpa using cyclicBarResolution_π_f_zero_basis
 
 set_option backward.isDefEq.respectTransparency false in
 theorem cyclicToBarChainMap_comp_π
@@ -487,17 +370,8 @@ theorem cyclicBarCochainComparison_f_two
     (cochainsIso₂ A).inv ≫ (cyclicBarCochainComparison A g hg).f 2 =
       cyclicSumTwo A g := by
   ext z
-  simp only [cyclicBarCochainComparison, HomologicalComplex.comp_f,
-    ModuleCat.hom_comp, LinearMap.comp_apply]
-  change (Rep.leftRegularHomEquiv A)
-      (((cyclicToBarChainMap (k := k) g hg).f 2) ≫
-        ((Rep.freeLiftLEquiv k G (Fin 2 → G) A).symm
-          ((cochainsIso₂ A).inv z))) = _
-  rw [cyclicToBarChainMap_f_two]
-  change ((cyclicToBarTwoRaw (k := k) g ≫
-    ((Rep.freeLiftLEquiv k G (Fin 2 → G) A).symm
-      ((cochainsIso₂ A).inv z))) |>
-        Rep.leftRegularHomEquiv A) = _
+  change Rep.leftRegularHomEquiv A (cyclicToBarTwoRaw (k := k) g ≫
+    (Rep.freeLiftLEquiv k G (Fin 2 → G) A).symm ((cochainsIso₂ A).inv z)) = _
   simp [cyclicToBarTwoRaw, cyclicBarBasis, cyclicBarPairTuple, cochainsIso₂,
     Rep.homEquiv, Rep.freeLiftLEquiv]
   rfl
@@ -509,17 +383,8 @@ theorem cyclicBarCochainComparison_f_one
     (cochainsIso₁ A).inv ≫ (cyclicBarCochainComparison A g hg).f 1 =
       cyclicEvalOne A g := by
   ext z
-  simp only [cyclicBarCochainComparison, HomologicalComplex.comp_f,
-    ModuleCat.hom_comp, LinearMap.comp_apply]
-  change (Rep.leftRegularHomEquiv A)
-      (((cyclicToBarChainMap (k := k) g hg).f 1) ≫
-        ((Rep.freeLiftLEquiv k G (Fin 1 → G) A).symm
-          ((cochainsIso₁ A).inv z))) = _
-  rw [cyclicToBarChainMap_f_one]
-  change ((cyclicToBarOneRaw (k := k) g ≫
-    ((Rep.freeLiftLEquiv k G (Fin 1 → G) A).symm
-      ((cochainsIso₁ A).inv z))) |>
-        Rep.leftRegularHomEquiv A) = _
+  change Rep.leftRegularHomEquiv A (cyclicToBarOneRaw (k := k) g ≫
+    (Rep.freeLiftLEquiv k G (Fin 1 → G) A).symm ((cochainsIso₁ A).inv z)) = _
   simp [cyclicToBarOneRaw, cyclicBarBasis, cochainsIso₁,
     Rep.homEquiv, Rep.freeLiftLEquiv]
   rfl
@@ -574,22 +439,14 @@ theorem cyclicEvenComparisonMap_comp_moduleCatHomologyIso
     cyclicEvenComparisonMap A g ≫
         (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatHomologyIso.hom =
       cyclicEvenComparisonQuotientMap A g := by
-  unfold cyclicEvenComparisonMap cyclicEvenComparisonQuotientMap
-  simp only [Category.assoc]
-  rw [cancel_epi]
+  simp only [cyclicEvenComparisonMap, cyclicEvenComparisonQuotientMap,
+    Category.assoc, cancel_epi, Iso.inv_comp_eq]
   let γ := ShortComplex.leftHomologyMapData
     (cyclicEvenComparisonHom A g)
     (shortComplexH2 A).moduleCatLeftHomologyData
     (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatLeftHomologyData
-  change
-    (shortComplexH2 A).moduleCatLeftHomologyData.homologyIso.inv ≫
-        ShortComplex.homologyMap (cyclicEvenComparisonHom A g) ≫
-          (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatLeftHomologyData.homologyIso.hom =
-      ShortComplex.leftHomologyMap' (cyclicEvenComparisonHom A g)
-        (shortComplexH2 A).moduleCatLeftHomologyData
-        (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatLeftHomologyData
-  rw [γ.homologyMap_comm]
-  simpa only [Iso.inv_hom_id_assoc] using γ.leftHomologyMap'_eq.symm
+  rw [γ.leftHomologyMap'_eq]
+  exact γ.homologyMap_comm
 
 set_option backward.isDefEq.respectTransparency false in
 theorem cyclicExplicitH2Iso_hom_H2π
@@ -599,100 +456,35 @@ theorem cyclicExplicitH2Iso_hom_H2π
         ((cyclicExplicitH2Iso A g hg).hom (H2π A z)) =
       (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatLeftHomologyData.π
         (cyclicTwoCocycleInvariant A g z) := by
-  unfold cyclicExplicitH2Iso cyclicBarCochainComparisonH2Iso
-    cyclicEvenPeriodicH2Iso H2π
-  simp only [Iso.trans_hom, HomotopyEquiv.toHomologyIso,
-    cyclicBarCochainComparisonHomotopyEquiv_hom,
-    ModuleCat.hom_comp, LinearMap.comp_apply]
-  let e : (Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).sc 2 ≅
-      Rep.FiniteCyclicGroup.normHomCompSub A g :=
+  let S := Rep.FiniteCyclicGroup.normHomCompSub A g
+  let e : (Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).sc 2 ≅ S :=
     HomologicalComplex.alternatingConstScIsoEven
     (ModuleCat.of k A.V)
     (by ext; simp [Rep.sub_hom])
     (by ext; simp [Rep.sub_hom])
     (by simp) (by simp) (by simp) (by simp)
-  let y := (isoCocycles₂ A).inv z
-  let u := HomologicalComplex.cyclesMap
-    (cyclicBarCochainComparison A g hg) 2 y
-  let v := ShortComplex.cyclesMap e.hom u
-  have h₁ := ConcreteCategory.congr_hom
-    (HomologicalComplex.homologyπ_naturality
-      (cyclicBarCochainComparison A g hg) 2) y
-  have h₂ := ConcreteCategory.congr_hom
-    (ShortComplex.homologyπ_naturality e.hom) u
-  have h₃ := ShortComplex.π_moduleCatCyclesIso_hom_apply
-    (Rep.FiniteCyclicGroup.normHomCompSub A g) v
-  change (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatHomologyIso.hom
-      ((ShortComplex.homologyMap e.hom)
-        (HomologicalComplex.homologyMap
-          (cyclicBarCochainComparison A g hg) 2
-          ((inhomogeneousCochains A).homologyπ 2 y))) = _
-  have hw :
-      (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatCyclesIso.hom v =
-        cyclicTwoCocycleInvariant A g z := by
-    apply Subtype.ext
-    change ((Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatLeftHomologyData.i).hom
-        ((Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatCyclesIso.hom v) =
-      (cyclicTwoCocycleInvariant A g z : A)
-    have hm := (ConcreteCategory.congr_hom
-      (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatCyclesIso_hom_i) v
-    have he := (ConcreteCategory.congr_hom
-      (ShortComplex.cyclesMap_i e.hom)) u
-    have hc := (ConcreteCategory.congr_hom
-      (HomologicalComplex.cyclesMap_i
-        (cyclicBarCochainComparison A g hg) 2)) y
-    have hy := (ConcreteCategory.congr_hom
-      (isoCocycles₂_inv_comp_iCocycles A)) z
-    have hcomp := (ConcreteCategory.congr_hom
-      (cyclicBarCochainComparison_f_two A g hg)) z
-    calc
-      _ = ((Rep.FiniteCyclicGroup.normHomCompSub A g).iCycles).hom v := by
-        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hm
-      _ = e.hom.τ₂.hom
-          (((Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).iCycles 2).hom u) := by
-        change (ConcreteCategory.hom
-            (ShortComplex.cyclesMap e.hom ≫
-              (Rep.FiniteCyclicGroup.normHomCompSub A g).iCycles)) u =
-          (ConcreteCategory.hom
-            (((Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).sc 2).iCycles ≫
-              e.hom.τ₂)) u
-        exact he
-      _ = ((Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).iCycles 2).hom u := by
-        rfl
-      _ = ((cyclicBarCochainComparison A g hg).f 2).hom
-          ((inhomogeneousCochains A).iCycles 2 y) := by
-        change (ConcreteCategory.hom
-            (HomologicalComplex.cyclesMap
-                (cyclicBarCochainComparison A g hg) 2 ≫
-              (Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).iCycles 2)) y =
-          (ConcreteCategory.hom
-            ((inhomogeneousCochains A).iCycles 2 ≫
-              (cyclicBarCochainComparison A g hg).f 2)) y
-        exact hc
-      _ = ((cyclicBarCochainComparison A g hg).f 2).hom
-          ((cochainsIso₂ A).inv z) := congrArg _ hy
-      _ = (cyclicSumTwo A g).hom z := by
-        change (ConcreteCategory.hom
-            ((cochainsIso₂ A).inv ≫
-              (cyclicBarCochainComparison A g hg).f 2)) z =
-          (ConcreteCategory.hom (cyclicSumTwo A g)) z
-        exact hcomp
-      _ = _ := rfl
-  calc
-    _ = (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatHomologyIso.hom
-        ((ShortComplex.homologyMap e.hom)
-          ((Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).homologyπ 2 u)) := by
-      exact congrArg
-        (fun q => (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatHomologyIso.hom
-          ((ShortComplex.homologyMap e.hom) q)) h₁
-    _ = (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatHomologyIso.hom
-        ((Rep.FiniteCyclicGroup.normHomCompSub A g).homologyπ v) := by
-      exact congrArg
-        (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatHomologyIso.hom h₂
-    _ = (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatLeftHomologyData.π
-        ((Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatCyclesIso.hom v) := h₃
-    _ = _ := congrArg
-      (Rep.FiniteCyclicGroup.normHomCompSub A g).moduleCatLeftHomologyData.π hw
+  let c := (isoCocycles₂ A).inv ≫
+    HomologicalComplex.cyclesMap (cyclicBarCochainComparison A g hg) 2 ≫
+      ShortComplex.cyclesMap e.hom ≫ S.moduleCatCyclesIso.hom
+  have hπ : H2π A ≫ (cyclicExplicitH2Iso A g hg).hom ≫ S.moduleCatHomologyIso.hom =
+      c ≫ S.moduleCatLeftHomologyData.π := by
+    change ((isoCocycles₂ A).inv ≫ (inhomogeneousCochains A).homologyπ 2) ≫
+      (HomologicalComplex.homologyMap (cyclicBarCochainComparison A g hg) 2 ≫
+        ShortComplex.homologyMap e.hom) ≫ S.moduleCatHomologyIso.hom = _
+    simp only [c, Category.assoc, HomologicalComplex.homologyπ_naturality_assoc,
+      ← S.π_moduleCatCyclesIso_hom]
+    congr 2
+    exact ShortComplex.homologyπ_naturality_assoc e.hom _
+  have he : ShortComplex.cyclesMap e.hom ≫ S.iCycles =
+      (Rep.FiniteCyclicGroup.moduleCatCochainComplex A g).iCycles 2 :=
+    ShortComplex.cyclesMap_i e.hom
+  have hc : c ≫ S.moduleCatLeftHomologyData.i =
+      (shortComplexH2 A).moduleCatLeftHomologyData.i ≫ cyclicSumTwo A g := by
+    simp only [c, Category.assoc, S.moduleCatCyclesIso_hom_i, he, HomologicalComplex.cyclesMap_i,
+      isoCocycles₂_inv_comp_iCocycles_assoc, cyclicBarCochainComparison_f_two]
+  refine (ConcreteCategory.congr_hom hπ z).trans (congrArg S.moduleCatLeftHomologyData.π ?_)
+  apply Subtype.ext
+  exact ConcreteCategory.congr_hom hc z
 
 set_option backward.isDefEq.respectTransparency false in
 theorem cyclicExplicitH2Iso_hom_eq_cyclicEvenComparisonMap
