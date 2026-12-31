@@ -29,10 +29,14 @@ The ratio is taken for $N$ large enough that $N+1>M(1+\delta)$.
 
 - [Slicing spherical measure into cavity coordinates](spherical-cavity-coordinate-slicing.md): the integral identity for $\lambda_{M+N}$.
 - [Gaussian integration by parts and spin-glass interpolation derivative](../interpolation-and-cavity-methods/gaussian-integration-by-parts-and-sk-interpolation.md): the finite configuration formula.
-
-## Expansion
-
-The comparison needs Gaussian interpolation on $S_N\times A_\delta$ and covariance estimates for the Hamiltonian in cavity coordinates.
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): for $\xi$ in the covariance estimate, and along the interpolation.
+- [Regression calibration is exact for a log-linear risk](../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/measurement-error-in-logistic-regression/integral-exp-affine-gaussian-real.md): the exponential moment of a normal variable.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Almost sure convergence of averages under pairwise independence](../../../Probability/laws-of-large-numbers/the-strong-law-for-pairwise-independent-identica/almost-sure-convergence-of-averages-under-pairwi.md): independent random points of $S_N\times A_\delta$.
+- [Fatou's lemma](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 
 ## Sources
 
