@@ -11,10 +11,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.IntervalFilamentGraphRecognitionDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Sort
@@ -27,12 +26,12 @@ import Mathlib.Tactic.Positivity
 /-!
 # Interval filament graph recognition belongs to NP
 
-A certificate samples each incident vertex's filament at the endpoints and at one intersection
-per edge. Ranks give a polynomial bound on the integer coordinates and heights. The verifier
-checks the samples and the strict height order of each nonadjacent pair on its common domain.
-Linear interpolation realizes the samples, and isolated vertices can be added on disjoint
-intervals beyond the sampled filaments. The verifier checks edge-list well-formedness using
-a coloring witness, since every simple graph on `n` vertices admits a coloring with `n` colors.
+For a well-formed graph with an interval filament representation, sample each incident vertex's
+filament at the endpoint and edge-intersection columns in its domain, choosing one intersection
+per edge. Ranking the coordinates and heights gives a polynomially short certificate. The verifier
+checks the edge list, the samples and the strict height order of each nonadjacent pair on its
+common domain. Linear interpolation realizes the samples, and isolated vertices can be added on
+disjoint intervals beyond the sampled filaments.
 -/
 
 @[expose] public section
@@ -42,8 +41,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.IntervalFilamentGraphRecognition
 open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
-open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
-open GraphColoring.Verification (ok complete sound witness_length_le)
 open scoped BigOperators
 
 /-- A row pairs the vertex and its endpoint columns with a list of column-height pairs. -/
@@ -506,110 +503,39 @@ private theorem cert_complete {i : IntervalFilamentGraphRecognitionInstance}
     have hs := (length_bitEncode_list_le hr).trans (Nat.mul_le_mul_right _ hlen)
     exact hs.trans (by nlinarith only [Nat.zero_le B, Nat.zero_le (B ^ 2), Nat.zero_le (B ^ 3)])
 
-/-! ### Checking the certificate on encoded lists -/
+/-! ### Checking the edge list and the sample rows -/
 
-section
-
-variable {α : Type} [BitstringEncoding α]
-
-private theorem rowTest {r : α → Row} (hr : Decoded.Readable r) :
-    Checks (fun x => RowOK (r x)) := by
-  have ha := hr.fst.snd.fst
-  have hb := hr.fst.snd.snd
-  unfold RowOK start finish
-  apply Checks.and (Checks.lt ha hb)
-  apply Checks.and (Checks.edge hr.snd ha (Reads.const 0))
-  apply Checks.and (Checks.edge hr.snd hb (Reads.const 0))
-  apply Decoded.Test.all hr.snd
-  have p : Decoded.Readable (fun z : α × (ℕ × ℕ) => z.2) := Decoded.Readable.input.snd
-  have q : Decoded.Readable (fun z : (α × (ℕ × ℕ)) × (ℕ × ℕ) => z.2) :=
-    Decoded.Readable.input.snd
-  apply Decoded.Test.and ((Decoded.Test.le ha.lift p.fst).and (Decoded.Test.le p.fst hb.lift))
-  apply Decoded.Test.and
-  · apply Decoded.Test.imp (Decoded.Test.lt ha.lift p.fst)
-    apply Decoded.Test.ex hr.snd.lift
-    exact Decoded.Test.eq (q.fst.add (.const 1)) p.fst.lift
-  · apply Decoded.Test.all hr.snd.lift
-    exact (Decoded.Test.eq p.fst.lift q.fst).imp (Decoded.Test.eq p.snd.lift q.snd)
-
-private theorem pairTest {es : α → List (ℕ × ℕ)} {r s : α → Row}
-    (he : Reads es) (hr : Reads r) (hs : Reads s) :
-    Checks (fun x => PairOK (es x) (r x) (s x)) := by
-  have joined := (Checks.edge he hr.fst.fst hs.fst.fst).or (Checks.edge he hs.fst.fst hr.fst.fst)
-  have below {u v : α → Row} (hu : Reads u) (hv : Reads v) :
-      Checks (fun x => Below (u x) (v x)) := by
-    unfold Below
-    apply Checks.all hu.snd
-    apply Checks.all hv.snd.lift
-    exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).imp
-      (Checks.lt Reads.self.fst.snd.snd Reads.self.snd.snd)
-  unfold PairOK
-  apply Checks.imp (Checks.eq hr.fst.fst hs.fst.fst).not
-  apply Checks.and
-  · apply Checks.imp joined
-    unfold Meets
-    apply Checks.any hr.snd
-    apply Checks.any hs.snd.lift
-    exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).and
-      (Checks.eq Reads.self.fst.snd.snd Reads.self.snd.snd)
-  · exact joined.not.imp ((below hr hs).or (below hs hr))
-
-private theorem certificateTest {es : α → List (ℕ × ℕ)} {rs : α → List Row}
-    (he : Reads es) (hr : Reads rs) : Checks (fun x => Certificate (es x) (rs x)) := by
-  unfold Certificate Covered vertex
-  apply Checks.and
-  · apply Checks.all he
-    exact (Checks.any hr.lift (Checks.eq Reads.self.snd.fst.fst Reads.self.fst.snd.fst)).and
-      (Checks.any hr.lift (Checks.eq Reads.self.snd.fst.fst Reads.self.fst.snd.snd))
-  apply Checks.and
-  · apply Checks.all hr
-    exact rowTest Decoded.Readable.input.snd
-  · apply Checks.all hr
-    apply Checks.all hr.lift
-    exact pairTest he.lift.lift Reads.self.fst.snd Reads.self.snd
-
-end
+attribute [local fun_prop] PolyRaw.le
 
 /-- **RECOGNITION OF INTERVAL FILAMENT GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem intervalFilamentGraphRecognition_mem_NP :
     intervalFilamentGraphRecognitionDec ∈ Cslib.Complexity.NP := by
   classical
-  have pairs := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have coords := polyDecodable_list pairs
-  have row : PolyDecodable Row :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat pairs) coords
-  have hi := polyDecodable_prod polyDecodable_nat coords
-  have hc := polyDecodable_prod coords (polyDecodable_list row)
-  let bound (m : Polynomial ℕ) := Decoded.pairSize (m * (6 * (2 * m) + 3)) (1000 * (m + 1 + 1) ^ 4)
-  refine mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ IntervalFilamentGraphRecognitionFeasible i)
-    (check := fun i c => ok i.1 i.1 i.2 c.1 = true ∧ Certificate i.2 c.2)
-    hi hc (bound Polynomial.X)
-    (fun x => ?_) ?_ (fun i c h => ?_) (fun x i hx hg => ?_)
+  have check : PolyRaw fun z : IntervalFilamentGraphRecognitionInstance × List Row =>
+      decide (WellFormed z.1 ∧ Certificate z.1.2 z.2) := by
+    simp only [WellFormed, Certificate, Covered, RowOK, PairOK, Joined, Meets, Below,
+      vertex, start, finish, ne_eq, ← List.dedup_eq_self]
+    simp only [↓List.decide_forall_mem, ↓List.decide_exists_mem, Bool.decide_and,
+      Bool.decide_or, decide_not, decide_implies, dite_eq_ite, Bool.ite_true_right]
+    fun_prop
+  have pairs := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have pairs' := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have coords := polyCanonical_list pairs
+  have coords' := polyDecodable_list pairs'
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ IntervalFilamentGraphRecognitionFeasible i)
+    (polyCanonical_prod polyCanonical_nat coords) (polyDecodable_prod polyDecodable_nat coords')
+    (polyCanonical_list (polyCanonical_prod (polyCanonical_prod polyCanonical_nat pairs) coords))
+    (polyDecodable_list (polyDecodable_prod (polyDecodable_prod polyDecodable_nat pairs') coords'))
+    (fun x => ?_) check (fun i rs h => ?_) (1000 * (Polynomial.X + 1) ^ 4) (fun i hg => ?_)
   · cases hx : bitDecode (α := IntervalFilamentGraphRecognitionInstance) x <;>
       simp [intervalFilamentGraphRecognitionDec, hx]
-  · exact (Checks.colour Reads.self.fst.fst Reads.self.fst.snd Reads.self.snd.fst).and
-      (certificateTest Reads.self.fst.snd Reads.self.snd.snd)
-  · exact ⟨(sound h.1).1, cert_sound h.2⟩
-  · have hm := decoded_snd_list_length_le hx
-    have hn : i.1.size ≤ x.length + 1 := by
-      rw [← (Option.some.inj (decode_pair_fields hx).1 : decodeNat (firstFrame x) = i.1),
-        ← BinaryNatEncoding.length_encodeNat,
-        ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-      exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans (by
-        have := length_frames x; omega)
-    obtain ⟨rs, hcert, hrs⟩ := cert_complete hg.1 hg.2 (x.length + 1)
-      (hm.trans (Nat.le_succ _)) hn
-    have identityColoring : GraphColoring.GraphColoringFeasible (i.1, i.2, i.1) :=
-      ⟨SimpleGraph.Coloring.mk id (fun h => h.1)⟩
-    obtain ⟨cs, hcheck, hc, hb⟩ := complete (n := i.1) (es := i.2) hg.1 identityColoring
-    refine ⟨(cs, rs), ⟨hcheck, hcert⟩, ?_⟩
-    have hcs := witness_length_le cs (2 * i.2.length) hb
-    rw [hc] at hcs
-    apply (Decoded.pair_bound hcs hrs).trans
-    simp only [bound, Decoded.pairSize, Polynomial.eval_mul, Polynomial.eval_ofNat,
-      Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    gcongr
+  · obtain ⟨hw, hc⟩ := of_decide_eq_true h
+    exact ⟨hw, cert_sound hc⟩
+  · have hm := PolyRaw.length_le_encode_list i.2
+    have hlen := length_bitEncode_prod i
+    rw [BinaryNatEncoding.length_bitEncode] at hlen
+    obtain ⟨rs, hc, hrs⟩ := cert_complete hg.1 hg.2 (bitEncode i).length (by omega) (by omega)
+    exact ⟨rs, decide_eq_true ⟨hg.1, hc⟩, by simpa using hrs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.IntervalFilamentGraphRecognition
