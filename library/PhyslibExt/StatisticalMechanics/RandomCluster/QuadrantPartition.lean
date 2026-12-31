@@ -108,21 +108,11 @@ closed configuration. -/
 lemma qp_fkZ_ge_allClosed {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq1 : 1 ≤ q) :
     (1 - p) ^ G.edgeFinset.card ≤ fkZ G p q := by
-  have hterm : (1 - p) ^ G.edgeFinset.card ≤ fkWeight G p q (fun _ => false) := by
-    unfold fkWeight edgeProduct
-    have hep : (∏ e ∈ G.edgeFinset, (if (fun (_ : Sym2 V) => false) e then p else 1 - p))
-        = (1 - p) ^ G.edgeFinset.card := by
-      have : (∏ e ∈ G.edgeFinset, (if (fun (_ : Sym2 V) => false) e then p else 1 - p))
-          = ∏ _e ∈ G.edgeFinset, (1 - p) := Finset.prod_congr rfl (fun e _ => by simp)
-      rw [this, Finset.prod_const]
-    rw [hep]
-    have hqk : (1 : ℝ) ≤ q ^ numClusters G (fun _ => false) := one_le_pow₀ hq1
-    nlinarith [pow_nonneg (by linarith : (0 : ℝ) ≤ 1 - p) G.edgeFinset.card]
-  calc (1 - p) ^ G.edgeFinset.card ≤ fkWeight G p q (fun _ => false) := hterm
-    _ ≤ fkZ G p q := by
-        unfold fkZ
-        exact Finset.single_le_sum (f := fun ω => fkWeight G p q ω)
-          (fun ω _ => fkWeight_nonneg G hp hp1 (by linarith) ω) (Finset.mem_univ _)
+  calc (1 - p) ^ G.edgeFinset.card ≤ fkWeight G p q (fun _ => false) := by
+        simp only [fkWeight, edgeProduct, Bool.false_eq_true, ite_false, Finset.prod_const]
+        exact le_mul_of_one_le_right (pow_nonneg (sub_nonneg.mpr hp1.le) _) (one_le_pow₀ hq1)
+    _ ≤ fkZ G p q := Finset.single_le_sum (f := fun ω => fkWeight G p q ω)
+      (fun ω _ => fkWeight_nonneg G hp hp1 (zero_lt_one.trans_le hq1) ω) (Finset.mem_univ _)
 
 /-- For `q ≥ 1`, `-log Z ≤ |E| · (-log (1 - p))`. -/
 lemma qp_neglogZ_le_edges {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -204,12 +194,10 @@ lemma qp_left_eq (τ : T) (S : Finset T) (p q : ℝ) :
   change fkZ (((K₀.comap (Subtype.val : {x // tag x ∈ insert τ S} → U)).comap
     (Subtype.val : {x // tag x.1 = τ} → _))) p q
       = fkZ (K₀.comap (Subtype.val : {x // tag x = τ} → U)) p q
-  refine qp_fkZ_comapComap K₀ _ _ _ ?_ Subtype.val_injective ?_ p q
-  · intro a b h; apply Subtype.ext; apply Subtype.ext; exact h
-  · ext u; constructor
-    · rintro ⟨v, rfl⟩; exact ⟨⟨v.1, v.2⟩, rfl⟩
-    · rintro ⟨v, rfl⟩
-      exact ⟨⟨⟨v.1, by rw [v.2]; exact Finset.mem_insert_self τ S⟩, v.2⟩, rfl⟩
+  refine qp_fkZ_comapComap K₀ _ _ _ (Subtype.val_injective.comp Subtype.val_injective)
+    Subtype.val_injective ?_ p q
+  ext u
+  by_cases h : tag u = τ <;> simp [Set.mem_range, Subtype.exists, h]
 
 omit [DecidableRel K₀.Adj] in
 /-- The right part of the restriction to `insert τ S`, split by tag `τ`, has the partition
@@ -220,16 +208,10 @@ lemma qp_right_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
   change fkZ (((K₀.comap (Subtype.val : {x // tag x ∈ insert τ S} → U)).comap
     (Subtype.val : {x // ¬ (tag x.1 = τ)} → _))) p q
       = fkZ (K₀.comap (Subtype.val : {x // tag x ∈ S} → U)) p q
-  refine qp_fkZ_comapComap K₀ _ _ _ ?_ Subtype.val_injective ?_ p q
-  · intro a b h; apply Subtype.ext; apply Subtype.ext; exact h
-  · ext u; constructor
-    · rintro ⟨v, rfl⟩
-      have hv := v.1.2; have hne := v.2; rw [Finset.mem_insert] at hv
-      rcases hv with h | h
-      · exact absurd h hne
-      · exact ⟨⟨v.1.1, h⟩, rfl⟩
-    · rintro ⟨v, rfl⟩
-      exact ⟨⟨⟨v.1, Finset.mem_insert_of_mem v.2⟩, fun hc => hτ (hc ▸ v.2)⟩, rfl⟩
+  refine qp_fkZ_comapComap K₀ _ _ _ (Subtype.val_injective.comp Subtype.val_injective)
+    Subtype.val_injective ?_ p q
+  ext u
+  by_cases h : tag u = τ <;> simp [Set.mem_range, Subtype.exists, h, hτ]
 
 /-- The interface of the left/right split by `P` has at most as many edges as there are edges
 straddling `P`. -/
@@ -246,12 +228,7 @@ lemma qp_interface_le_straddle (P : U → Prop) [DecidablePred P] :
       rw [mem_edgeSet, agl_glueGraph_adj] at hK
       rw [qp_straddleEdges, Finset.mem_filter]
       refine ⟨?_, ?_⟩
-      · simp only [Sym2.map_mk, mem_edgeFinset, mem_edgeSet]
-        match x, y with
-        | Sum.inl a, Sum.inl b => simpa only [agl_sumEquiv_inl] using hK
-        | Sum.inr c, Sum.inr e => simpa only [agl_sumEquiv_inr] using hK
-        | Sum.inl a, Sum.inr e => simpa only [agl_sumEquiv_inl, agl_sumEquiv_inr] using hK
-        | Sum.inr c, Sum.inl b => simpa only [agl_sumEquiv_inr, agl_sumEquiv_inl] using hK
+      · simpa only [Sym2.map_mk, mem_edgeFinset, mem_edgeSet] using hK
       · match x, y with
         | Sum.inl a, Sum.inl b =>
           refine absurd (by rw [mem_edgeSet, SimpleGraph.sum_adj]
@@ -336,29 +313,12 @@ lemma qp_peel_le (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     obtain ⟨I0, hI0le, hI0bd⟩ := ih
     have hpart := agl_neglog_partition_le (qp_restG K₀ tag (insert τ S))
       (fun x => tag x.1 = τ) hp hp1 hq
-    rw [show -Real.log (fkZ (agl_left (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q)
-        = qp_ambientNegLogZ (qp_blkG K₀ tag τ) p q from by rw [qp_ambientNegLogZ, qp_left_eq K₀ tag
-          τ S]] at hpart
-    rw [show -Real.log (fkZ (agl_right (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q)
-        = qp_ambientNegLogZ (qp_restG K₀ tag S) p q from by rw [qp_ambientNegLogZ, qp_right_eq K₀
-          tag τ S hτ]] at hpart
+    rw [qp_left_eq K₀ tag τ S, qp_right_eq K₀ tag τ S hτ] at hpart
     set Istep := agl_interfaceCard (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)
-      with hIstep
     refine ⟨Istep + I0, ?_, ?_⟩
-    · rw [Finset.sum_insert hτ]; push_cast
-      have huu : qp_ambientNegLogZ (qp_restG K₀ tag (insert τ S)) p q
-          ≤ qp_ambientNegLogZ (qp_blkG K₀ tag τ) p q + qp_ambientNegLogZ (qp_restG K₀ tag S) p q
-            - (Istep : ℝ) * Real.log (1 - p) := by rw [qp_ambientNegLogZ]; exact hpart
-      calc qp_ambientNegLogZ (qp_restG K₀ tag (insert τ S)) p q
-          ≤ qp_ambientNegLogZ (qp_blkG K₀ tag τ) p q + qp_ambientNegLogZ (qp_restG K₀ tag S) p q
-              - (Istep : ℝ) * Real.log (1 - p) := huu
-        _ ≤ qp_ambientNegLogZ (qp_blkG K₀ tag τ) p q
-              + ((∑ σ ∈ S, qp_ambientNegLogZ (qp_blkG K₀ tag σ) p q) + (I0 : ℝ) * (-Real.log (1 -
-                p)))
-              - (Istep : ℝ) * Real.log (1 - p) := by linarith [hI0le]
-        _ = (qp_ambientNegLogZ (qp_blkG K₀ tag τ) p q + ∑ σ ∈ S, qp_ambientNegLogZ (qp_blkG K₀ tag
-          σ) p q)
-              + ((Istep : ℝ) + (I0 : ℝ)) * (-Real.log (1 - p)) := by ring
+    · rw [Finset.sum_insert hτ, Nat.cast_add]
+      unfold qp_ambientNegLogZ at hI0le ⊢
+      linarith only [hpart, hI0le]
     · rw [Finset.sum_insert hτ]
       have hIstepbd : Istep ≤ (qp_straddleEdges K₀ (fun u => tag u = τ)).card :=
         le_trans (qp_interface_le_straddle (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ))
@@ -401,16 +361,9 @@ lemma card_shiftDom (d n : ℕ) (i : Fin d) (b : ℤ) (hb : b = 1 ∨ b = -1) :
       = Fintype.piFinset (fun j : Fin d =>
           if j = i then ((Finset.Icc (-(n : ℤ)) n).filter (fun v => v + b ∈ Finset.Icc (-(n:ℤ)) n))
                    else Finset.Icc (-(n : ℤ)) n) := by
-    ext x; rw [Finset.mem_filter, Fintype.mem_piFinset, Fintype.mem_piFinset]
-    constructor
-    · rintro ⟨h1, h2⟩ j; have hj1 := h1 j; by_cases hj : j = i
-      · subst hj; rw [ite_eq_left rfl, Finset.mem_filter]; exact ⟨hj1, h2⟩
-      · rw [ite_eq_right hj]; exact hj1
-    · intro h; refine ⟨fun j => ?_, ?_⟩
-      · have := h j; by_cases hj : j = i
-        · subst hj; rw [ite_eq_left rfl, Finset.mem_filter] at this; exact this.1
-        · rw [ite_eq_right hj] at this; exact this
-      · have := h i; rw [ite_eq_left rfl, Finset.mem_filter] at this; exact this.2
+    ext x
+    rw [Finset.mem_filter, Fintype.mem_piFinset, Fintype.mem_piFinset]
+    grind
   rw [heq, Fintype.card_piFinset]
   have hcard : ∀ j : Fin d,
       (if j = i then ((Finset.Icc (-(n : ℤ)) n).filter (fun v => v + b ∈ Finset.Icc (-(n : ℤ)) n))
@@ -474,38 +427,23 @@ lemma edgeAxisI_eq (d n : ℕ) (i : Fin d) :
     rw [edgeAxisI, Finset.mem_filter, boxSV_mem_edgeF] at hp
     obtain ⟨⟨h1box, h2box, hadj⟩, hne⟩ := hp
     rw [hypercubicLattice_adj] at hadj
-    rw [boxSV_mem_boxF] at h1box h2box
-    have hdiff : (p.1 i - p.2 i).natAbs = 1 := by
-      have hge : 1 ≤ (p.1 i - p.2 i).natAbs := by
-        rcases Nat.eq_zero_or_pos (p.1 i - p.2 i).natAbs with h | h
-        · exact absurd (by omega : p.1 i = p.2 i) hne
-        · omega
-      have hle : (p.1 i - p.2 i).natAbs ≤ ∑ k, (p.1 k - p.2 k).natAbs :=
-        Finset.single_le_sum (f := fun k => (p.1 k - p.2 k).natAbs) (fun _ _ => Nat.zero_le _)
-          (Finset.mem_univ i)
-      omega
     have hother : ∀ j ≠ i, p.1 j = p.2 j :=
       fun j hj => coord_eq_of_sum_natAbs_eq_one p.1 p.2 hadj (Ne.symm hj) hne
-    have hp2 : p.2 = Function.update p.1 i (p.1 i + (p.2 i - p.1 i)) := by
-      funext j; by_cases hj : j = i
-      · subst hj; simp only [Function.update_self]; ring
-      · simp only [Function.update_of_ne hj]; exact (hother j hj).symm
+    rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i) (fun j _ hj => by simp [hother j hj])]
+      at hadj
     have hb : p.2 i - p.1 i = 1 ∨ p.2 i - p.1 i = -1 := by omega
-    have hpeq : ∀ b : ℤ, p.2 i - p.1 i = b → p = shiftMap d n i b p.1 := by
-      intro b hbv; rw [shiftMap]; apply Prod.ext
-      · rfl
-      · rw [hp2]; simp only; congr 1; omega
-    rcases hb with hb | hb
-    · left; refine ⟨p.1, ?_, (hpeq 1 hb).symm⟩
-      rw [shiftDom, Finset.mem_filter]
-      refine ⟨by rw [boxSV_mem_boxF]; exact h1box, ?_⟩
-      have hpval : p.1 i + 1 = p.2 i := by omega
-      rw [hpval]; exact h2box i
-    · right; refine ⟨p.1, ?_, (hpeq (-1) hb).symm⟩
-      rw [shiftDom, Finset.mem_filter]
-      refine ⟨by rw [boxSV_mem_boxF]; exact h1box, ?_⟩
-      have hpval : p.1 i + (-1) = p.2 i := by omega
-      rw [hpval]; exact h2box i
+    have hmem : ∀ b : ℤ, p.2 i - p.1 i = b →
+        ∃ x ∈ shiftDom d n i b, shiftMap d n i b x = p := by
+      rintro b rfl
+      refine ⟨p.1, Finset.mem_filter.2 ⟨h1box, ?_⟩, Prod.ext rfl ?_⟩
+      · rw [add_sub_cancel]
+        exact boxSV_mem_boxF.mp h2box i
+      · change Function.update p.1 i (p.1 i + (p.2 i - p.1 i)) = p.2
+        funext j
+        by_cases hj : j = i
+        · simp [hj]
+        · exact (Function.update_of_ne hj _ _).trans (hother j hj)
+    exact hb.imp (hmem 1) (hmem (-1))
   · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩)
     · exact shiftMap_mem d n i 1 (Or.inl rfl) x hx
     · exact shiftMap_mem d n i (-1) (Or.inr rfl) x hx
@@ -610,36 +548,14 @@ lemma qp_boxTag_some_iff (d K : ℕ) (x : boxVerts d (2 * K + 1)) (s : Fin d →
               else (-(2 * K + 1 : ℤ) ≤ (x : Site d) i ∧ (x : Site d) i ≤ -1) := by
   unfold qp_boxTag
   by_cases hz : ∃ i, (x : Site d) i = 0
-  · rw [ite_eq_left hz]
-    constructor
-    · intro h; exact absurd h (by simp)
-    · intro h; obtain ⟨i, hi⟩ := hz
-      have hh := h i
-      have hb := (qp_natAbs_iff ((x : Site d) i) (2 * K + 1)).mp (by have := x.2 i; omega)
-      by_cases hs : s i <;> simp only [hs, ite_true, Bool.false_eq_true, ite_false] at hh <;>
-        omega
-  · rw [ite_eq_right hz]
+  · grind
+  · rw [ite_eq_right hz, Option.some_inj, funext_iff]
     push Not at hz
-    constructor
-    · intro h
-      rw [Option.some_inj] at h
-      intro i
-      have hb := (qp_natAbs_iff ((x : Site d) i) (2 * K + 1)).mp (by have := x.2 i; omega)
-      have hsi : s i = decide (0 < (x : Site d) i) := by rw [← h]
-      by_cases hs : s i <;> simp only [hs] at hsi ⊢ <;>
-        simp only [ite_true, Bool.false_eq_true, ite_false]
-      · have hpos : 0 < (x : Site d) i :=
-          (decide_eq_true_iff (p := 0 < (x : Site d) i)).mp hsi.symm
-        have hnz := hz i; omega
-      · have hnp : ¬ (0 < (x : Site d) i) :=
-          (decide_eq_false_iff_not (p := 0 < (x : Site d) i)).mp hsi.symm
-        have hnz := hz i; omega
-    · intro h
-      rw [Option.some_inj]; funext i
-      have hh := h i
-      by_cases hs : s i <;> simp only [hs, ite_true, Bool.false_eq_true, ite_false] at hh ⊢
-      · exact (decide_eq_true_iff (p := 0 < (x : Site d) i)).mpr (by omega)
-      · exact (decide_eq_false_iff_not (p := 0 < (x : Site d) i)).mpr (by omega)
+    apply forall_congr'
+    intro i
+    have hb := (qp_natAbs_iff _ _).mp (x.2 i)
+    have hnz := hz i
+    cases s i <;> simp <;> omega
 
 /-- The translation of `Λ_K` onto the sites of `Λ_{2K+1}` with tag `s`. -/
 noncomputable def qp_quadφ (d K : ℕ) (s : Fin d → Bool) :
@@ -748,29 +664,8 @@ lemma qp_Jset_card_le (d K : ℕ) :
 /-- Every vertex of a box has degree at most `2d`. See also
 `MathlibExt...PlanarTopology.degree_le` for `ℤ^d`. -/
 lemma qp_boxGraph_degree_le (d n : ℕ) (v : boxVerts d n) : (boxGraph d n).degree v ≤ 2 * d := by
-  rw [← SimpleGraph.card_incidenceFinset_eq_degree]
-  calc ((boxGraph d n).incidenceFinset v).card
-      ≤ ((hypercubicLattice d).incidenceFinset (v : Site d)).card := by
-        apply Finset.card_le_card_of_injOn (fun e => Sym2.map Subtype.val e)
-        · intro e he
-          rw [Finset.mem_coe, SimpleGraph.mem_incidenceFinset] at he
-          obtain ⟨hmem, hv⟩ := he
-          rw [Finset.mem_coe, SimpleGraph.mem_incidenceFinset]
-          induction e using Sym2.ind with
-          | _ a b =>
-            rw [mem_edgeSet] at hmem
-            have hadj : (hypercubicLattice d).Adj (a : Site d) (b : Site d) := by
-              have : (boxGraph d n).Adj a b := hmem
-              simpa only [boxGraph, comap_adj] using this
-            refine ⟨?_, ?_⟩
-            · simp only [Sym2.map_mk, mem_edgeSet]; exact hadj
-            · simp only [Sym2.map_mk]
-              rcases Sym2.mem_iff.mp hv with rfl | rfl
-              · exact Sym2.mem_mk_left _ _
-              · exact Sym2.mem_mk_right _ _
-        · intro a _ b _ hab; exact Sym2.map.injective Subtype.val_injective hab
-    _ = (hypercubicLattice d).degree (v : Site d) := SimpleGraph.card_incidenceFinset_eq_degree _ _
-    _ ≤ 2 * d := degree_le d _
+  let e : boxGraph d n ↪g hypercubicLattice d := SimpleGraph.Embedding.induce (box d n)
+  exact (e.toCopy.degree_le v).trans (degree_le d _)
 
 /-!
 ### D.3. Edges meeting the hyperplanes
@@ -969,19 +864,8 @@ lemma qp_box_neglog_doubling (d K : ℕ) (t : ℝ) :
           (qp_straddleEdges (boxGraph d (2 * K + 1)) (fun u => qp_boxTag d K u = τ)).card)
         ≤ ∑ _τ ∈ (Finset.univ : Finset (Option (Fin d → Bool))), 2 * d * (qp_Jset d K).card :=
       Finset.sum_le_sum (fun τ _ => qp_straddle_card_le_all d K τ)
-    have h3 : (∑ _τ ∈ (Finset.univ : Finset (Option (Fin d → Bool))), 2 * d * (qp_Jset d K).card)
-        = (2 ^ d + 1) * (2 * d * (qp_Jset d K).card) := by
-      rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
-      congr 1
-      rw [show Fintype.card (Option (Fin d → Bool)) = Fintype.card (Fin d → Bool) + 1 from
-          Fintype.card_option,
-        show Fintype.card (Fin d → Bool) = 2 ^ d from by simp [Fintype.card_bool]]
-    calc (I : ℝ) ≤ ((∑ τ ∈ (Finset.univ : Finset (Option (Fin d → Bool))),
-            (qp_straddleEdges (boxGraph d (2 * K + 1)) (fun u => qp_boxTag d K u = τ)).card : ℕ)
-              : ℝ) := by
-          exact_mod_cast hIbd
-      _ ≤ (((2 ^ d + 1) * (2 * d * (qp_Jset d K).card) : ℕ) : ℝ) := by
-          exact_mod_cast le_trans h2 (le_of_eq h3)
+    apply Nat.cast_le.mpr
+    simpa using hIbd.trans h2
   rw [hrest, hblksum] at hIle
   push_cast at hIle hnone hIbound ⊢
   nlinarith [hIle, hnone, hIbound, hc0, mul_le_mul_of_nonneg_right hIbound hc0]
@@ -1068,14 +952,8 @@ end BoxGeom
 lemma qp_edge_lower (d n : ℕ) (hd : 1 ≤ d) :
     (n : ℝ) * (2 * (n : ℝ) + 1) ^ (d - 1) ≤ ((boxGraph d n).edgeFinset.card : ℝ) := by
   have h1 := boxSV_edge_card_lower (d := d) (n := n) hd
-  rw [fup_edge_card_eq d n] at h1
-  have hnat : n * (2 * n + 1) ^ (d - 1) ≤ (boxGraph d n).edgeFinset.card := by
-    have h2 : 2 * (n * (2 * n + 1) ^ (d - 1)) ≤ 2 * (boxGraph d n).edgeFinset.card := by
-      rw [show 2 * (n * (2 * n + 1) ^ (d - 1)) = (2 * n) * (2 * n + 1) ^ (d - 1) by ring]; exact h1
-    omega
-  calc (n : ℝ) * (2 * (n : ℝ) + 1) ^ (d - 1) = ((n * (2 * n + 1) ^ (d - 1) : ℕ) : ℝ) := by
-        push_cast; ring
-    _ ≤ ((boxGraph d n).edgeFinset.card : ℝ) := by exact_mod_cast hnat
+  rw [fup_edge_card_eq d n, mul_assoc] at h1
+  exact_mod_cast Nat.le_of_mul_le_mul_left h1 (by decide : 0 < 2)
 
 /-- Corrections of order `K_j^{d-1}` divided by `|E(Λ_{K_{j+1}})|` are summable along `K_j =
 2^{j+1} - 1`. -/
