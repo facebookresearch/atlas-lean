@@ -22,8 +22,8 @@ of Claim 6, and it holds for any four reals.
 ## References
 
 * E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, *There Are Not Too Many Magic
-  Configurations*, Discrete Comput. Geom. 39 (2008), 3–16, the proof of Claim 6,
-  https://doi.org/10.1007/s00454-007-9023-0 (not read; unverified).
+  Configurations*, Discrete Comput. Geom. 39 (2008), 3–16, the proof of Claim 6, p. 10,
+  https://doi.org/10.1007/s00454-007-9023-0.
 -/
 
 @[expose] public section
@@ -40,8 +40,8 @@ four reals.
 
 Source: E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, *There Are Not Too Many
 Magic Configurations*, Discrete Comput. Geom. 39 (2008), 3–16, the three equalities and their
-consequence in the proof of Claim 6, with the positivity of the weights from Theorem 3,
-https://doi.org/10.1007/s00454-007-9023-0 (not read; unverified). -/
+consequence in the proof of Claim 6, p. 10, with the positivity of the weights from Theorem 3,
+p. 6, https://doi.org/10.1007/s00454-007-9023-0. -/
 theorem add_eq_half_of_three_half_corners {w₁ w₂ w₃ w₄ : ℝ}
     (_hw₁ : 0 < w₁) (_hw₂ : 0 < w₂) (_hw₃ : 0 < w₃) (_hw₄ : 0 < w₄)
     (h₁₂ : w₁ + w₂ = 1 / 2) (h₂₃ : w₂ + w₃ = 1 / 2) (h₃₄ : w₃ + w₄ = 1 / 2) :

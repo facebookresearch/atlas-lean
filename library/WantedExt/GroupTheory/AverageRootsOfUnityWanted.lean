@@ -23,7 +23,7 @@ sum is zero.
 
 Source: P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina,
 *Introduction to representation theory*, Student Mathematical Library 59, American Mathematical
-Society, 2011; Lemma 4.22, p. 53, in the numbering of the arXiv version (not read; unverified). -/
+Society, 2011; Lemma 4.22, p. 53, in the numbering of arXiv:0901.0827v5. -/
 public theorem_wanted all_eq_or_sum_eq_zero_of_isIntegral_average
     (n : ℕ) (hn : 1 ≤ n) (ε : Fin n → ℂ)
     (hε : ∀ i, ∃ N : ℕ, 0 < N ∧ ε i ^ N = 1)
