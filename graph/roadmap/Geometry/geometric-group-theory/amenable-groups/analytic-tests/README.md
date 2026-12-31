@@ -5,6 +5,7 @@ These articles examine amenability through fixed points, Reiter’s condition, s
 - [Day's fixed-point theorem for amenable groups](day-fixed-point-theorem-for-amenable-groups.md)
 - [Left translation of a function on a group](left-translate.md)
 - [Reiter's condition P_p characterizing amenability](reiter-condition-for-amenability.md)
+- [Reiter's condition on compact sets for an amenable locally compact group](reiter-condition-on-compact-sets.md)
 - [Kesten's spectral radius criterion for amenability](kesten-spectral-radius-criterion-for-amenability.md)
 - [Reduced cogrowth of a free presentation](reduced-cogrowth-of-a-free-presentation.md)
 - [The Grigorchuk–Cohen cogrowth criterion](cogrowth-criterion-for-amenability.md)

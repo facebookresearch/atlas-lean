@@ -11,6 +11,7 @@ These articles relate invariant means to the Følner condition and compare examp
 - [Symmetric integer intervals form a Følner sequence](folner-sequence-of-symmetric-integer-intervals.md)
 - [Finitely generated abelian groups admit left-invariant means](finitely-generated-abelian-invariant-means.md)
 - [Abelian groups admit left-invariant means](abelian-groups-admit-invariant-means.md)
+- [A left-invariant mean on a locally compact group averages to a topologically invariant one](averaged-invariant-mean-on-a-locally-compact-group.md)
 - [The free group of rank two admits no left-invariant mean](free-group-of-rank-two-admits-no-invariant-mean.md)
 - [Subgroups of groups with a left-invariant mean admit one](invariant-means-pass-to-subgroups.md)
 - [Homomorphic images of groups with a left-invariant mean admit one](invariant-means-pass-to-quotients.md)

@@ -18,13 +18,12 @@ where $(\lambda(g)\xi)(x)=\xi(g^{-1}x)$ almost everywhere.
 
 ## Proof depends on
 
+- [Reiter's condition on compact sets for an amenable locally compact group](../amenable-groups/analytic-tests/reiter-condition-on-compact-sets.md)
 - [Left translation of representatives almost everywhere](../../../Analysis/operator-algebras/c-star-dynamical-systems/haar-regular-representation/haar-left-regular-ae-eq.md)
 
 ## Expansion
 
-An expansion should link the implication from a left-invariant mean on bounded continuous
-functions to Reiter's condition $(P_2)$ for locally compact groups, with almost-invariance
-uniform on compact subsets of $G$.
+The implication from a left-invariant mean on the bounded continuous functions to Reiter's condition, uniform on compact subsets of $G$, has a page for the space $L^1$, listed first under Proof depends on, and the square root of a function there gives the vector $\xi$. No further steps need pages. It remains to compare the statement with Theorem G.3.2 of the book cited below.
 
 ## Sources
 
