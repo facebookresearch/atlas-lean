@@ -21,10 +21,8 @@ Each swap fixes every pair outside its specified exchanges.
 ## Proof depends on
 
 - [Orbitwise shifts and controlled swaps generate the one-state group](one-state-finite-state-generators.md)
-
-## Expansion
-
-Separate the encoding of a state by the head position within a block from the correspondence of the one-state generators with the two types of swaps across or within blocks. The shift here is a single step in that encoding, not a translation by a full block.
+- [Subshifts over monoids and groups](../../../../TheoryOfComputation/equivalence-of-models/cellular-automata/group-foundations/subshifts-on-groups.md): the one-state theorem is applied to the subshift of tapes that repeat each symbol $k$ times and mark the copies with the states $1,\ldots,k$.
+- [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): the marked tapes are given by conditions on pairs of adjacent sites, so they form a closed set.
 
 ## Sources
 
