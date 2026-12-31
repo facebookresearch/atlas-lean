@@ -15,32 +15,37 @@ import all CSLibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShopComplet
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShopCompletionTime
 
 open JobShopScheduling (JobShopSchedulingInstance)
-open MetaMathlibExt.BitstringEncoding (bitEncode)
 
 example : threeProcessorUnitNoWaitJobShopCompletionTimeDec ∈ Cslib.Complexity.NP :=
   threeProcessorUnitNoWaitJobShopCompletionTime_mem_NP
 
-private def accepts (i : JobShopSchedulingInstance) (rs : List Row) :=
-  verify (bitEncode i, bitEncode rs)
-
--- Empty job collection, empty job, and malformed encodings on either tape.
-example : accepts (3, [], 1) [] = true := by decide +kernel
-example : accepts (3, [[]], 1) [(1, 1, [])] = false := by decide +kernel
-example : verify ([true], []) = false := by decide +kernel
-example : verify (bitEncode ((3, [], 1) : JobShopSchedulingInstance), [true]) = false := by
-  decide +kernel
+-- Empty job collection and empty job. There must be three processors and a positive bound.
+example : check ((3, [], 1), []) = true := by decide
+example : check ((3, [[]], 1), [0]) = false := by decide
+example : check ((2, [], 1), []) = false := by decide
+example : check ((3, [], 0), []) = false := by decide
 
 -- The two jobs can overlap on different processors. Their completions sum to three.
 private def jobs (K : ℕ) : JobShopSchedulingInstance := (3, [[(1, 1), (1, 2)], [(1, 2)]], K)
 
-private def schedule : List Row := [(3, 2, [(1, 0), (2, 1)]), (1, 1, [(2, 0)])]
+example : check (jobs 3, [0, 0]) = true := by decide
+example : check (jobs 2, [0, 0]) = false := by decide
 
-example : accepts (jobs 3) schedule = true := by decide +kernel
-example : accepts (jobs 2) schedule = false := by decide +kernel
+-- A collision between jobs, and a later start of the second job that avoids it.
+example : check (jobs 4, [0, 1]) = false := by decide
+example : check (jobs 5, [0, 2]) = true := by decide
+example : check (jobs 4, [0, 2]) = false := by decide
 
--- A forged suffix sum, a wait within a job, and a collision between jobs.
-example : accepts (jobs 2) [(2, 2, [(1, 0), (2, 1)]), (1, 1, [(2, 0)])] = false := by decide +kernel
-example : accepts (jobs 4) [(4, 3, [(1, 0), (2, 2)]), (1, 1, [(2, 0)])] = false := by decide +kernel
-example : accepts (jobs 4) [(4, 2, [(1, 0), (2, 1)]), (2, 2, [(2, 1)])] = false := by decide +kernel
+-- A start time that the certificate leaves out counts as `0`, and further entries are ignored.
+example : check (jobs 3, [0]) = true := by decide
+example : check (jobs 4, [1]) = true := by decide
+example : check (jobs 3, [0, 0, 7]) = true := by decide
+
+-- Consecutive tasks of a job on one processor, a task of length two, and a processor out of range.
+example : check ((3, [[(1, 1), (1, 1)]], 4), [0]) = false := by decide
+example : check ((3, [[(1, 1), (1, 2), (1, 1)]], 4), [0]) = true := by decide
+example : check ((3, [[(2, 1)]], 4), [0]) = false := by decide
+example : check ((3, [[(1, 4)]], 4), [0]) = false := by decide
+example : check ((3, [[(1, 0)]], 4), [0]) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShopCompletionTime
