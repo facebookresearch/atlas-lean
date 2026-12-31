@@ -10,19 +10,6 @@ $$N = \{ (z, d) \in Q \times S^1 : z + t d \in E \text{ for some } t \in \mathbb
 
 has measure $0$ for the [phase measure](billiard-maps-of-a-triangle.md) $\mu$.
 
-## Depends on
-
-- [Billiard maps and phase measure of a triangle](billiard-maps-of-a-triangle.md), for $\mu$
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-A good expansion starts by checking, in Chapter 6 of the book cited below, how the null set of the trajectories that reach a vertex is stated, and
-gives its section and page. It then has pages for the countable set $E$ and for the measurability and the measure of $N$.
-
 ## Sources
 
 - I. P. Cornfeld, S. V. Fomin and Ya. G. Sinai, *Ergodic Theory*, Grundlehren der mathematischen Wissenschaften 245, Springer,
