@@ -122,23 +122,13 @@ private theorem krullDimLE_one_of_isAffineOpen (hdim : topologicalKrullDim C ≤
   exact (hU.fromSpec.isOpenEmbedding.isInducing.topologicalKrullDim_le).trans hdim
 
 omit [IsIntegral C] in
-private theorem krullDimLE_one_stalk_of_isAffineOpen (hdim : topologicalKrullDim C ≤ 1)
-    {U : C.Opens} (hU : IsAffineOpen U) (x : U) :
-    Ring.KrullDimLE 1 (C.presheaf.stalk (x : C)) := by
-  have := krullDimLE_one_of_isAffineOpen hdim hU
-  have := hU.isLocalization_stalk x
-  rw [Ring.krullDimLE_iff, IsLocalization.AtPrime.ringKrullDim_eq_height
-    (hU.primeIdealOf x).asIdeal (C.presheaf.stalk (x : C))]
-  exact (Ideal.height_le_ringKrullDim_of_ne_top
-    (hU.primeIdealOf x).isPrime.ne_top).trans (Ring.krullDimLE_iff.mp inferInstance)
-
-omit [IsIntegral C] in
 -- Stalk dimension bound from the topological dimension bound.
 theorem Internal.krullDimLE_one_stalk (hdim : topologicalKrullDim C ≤ 1) (x : C) :
     Ring.KrullDimLE 1 (C.presheaf.stalk x) := by
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-    C.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  exact krullDimLE_one_stalk_of_isAffineOpen hdim hU ⟨x, hxU⟩
+  rw [topologicalKrullDim,
+    Order.krullDim_eq_of_orderIso (irreducibleSetEquivPoints (α := C))] at hdim
+  apply krullDimLE_of_coheight_le
+  exact_mod_cast (Order.coheight_le_krullDim x).trans hdim
 
 variable {k : Type u} [Field k] [Algebra k C.functionField] {f : C ⟶ Spec (.of k)}
 
@@ -163,25 +153,13 @@ private theorem mem_localRings_iff_of_isAffineOpen {U : C.Opens} (hU : IsAffineO
         (hU.primeIdealOf x).asIdeal.primeCompl_le_nonZeroDivisors := by
   have := hU.isLocalization_stalk x
   have := functionField_isScalarTower C U x
-  rw [KrullDimensionOne.mem_ofField_iff]
-  constructor
-  · rintro ⟨s, rfl⟩
-    obtain ⟨a, b, rfl⟩ := IsLocalization.exists_mk'_eq (hU.primeIdealOf x).asIdeal.primeCompl s
-    refine ⟨a, b, b.2, ?_⟩
-    rw [IsScalarTower.algebraMap_apply Γ(C, U) (C.presheaf.stalk (x : C)) C.functionField,
-      IsScalarTower.algebraMap_apply Γ(C, U) (C.presheaf.stalk (x : C)) C.functionField,
-      ← map_mul, IsLocalization.mk'_spec]
-  · rintro ⟨a, b, hb, h⟩
-    have hb0 : algebraMap Γ(C, U) C.functionField b ≠ 0 := by
-      rw [Ne, IsFractionRing.to_map_eq_zero_iff]
-      rintro rfl
-      exact hb (zero_mem _)
-    refine ⟨IsLocalization.mk' _ a (⟨b, hb⟩ : (hU.primeIdealOf x).asIdeal.primeCompl),
-      mul_right_cancel₀ hb0 ?_⟩
-    rw [h, IsScalarTower.algebraMap_apply Γ(C, U) (C.presheaf.stalk (x : C)) C.functionField,
-      IsScalarTower.algebraMap_apply Γ(C, U) (C.presheaf.stalk (x : C)) C.functionField, ← map_mul]
-    exact congrArg _
-      (IsLocalization.mk'_spec _ a (⟨b, hb⟩ : (hU.primeIdealOf x).asIdeal.primeCompl))
+  let P := (hU.primeIdealOf x).asIdeal
+  let ι := IsScalarTower.toAlgHom Γ(C, U) (C.presheaf.stalk (x : C)) C.functionField
+  have e := (IsLocalization.algHom_subsingleton P.primeCompl).elim ι
+    (Localization.mapToFractionRing _ _ _ P.primeCompl_le_nonZeroDivisors)
+  change g ∈ ι.range ↔ _
+  rw [e]
+  exact Localization.subalgebra.mem_range_mapToFractionRing_iff_ofField _ _ _ _ g
 
 private theorem mem_localRings_of_mem {U : C.Opens} [Nonempty U] {x : C} (hx : x ∈ U)
     (a : Γ(C, U)) : C.germToFunctionField U a ∈ localRings hf x :=
@@ -238,13 +216,8 @@ private theorem isLocalFamily_localRings [IsLocallyNoetherian C]
   inv_one_add_mem := by
     rintro x _ ⟨s, rfl⟩ hs
     have hs' := mem_maximalIdeal_of_inv_notMem hf hs
-    have hu : IsUnit (1 + s) := by
-      by_contra h
-      refine (maximalIdeal.isMaximal (C.presheaf.stalk x)).ne_top ((Ideal.eq_top_iff_one _).mpr ?_)
-      have := sub_mem (show 1 + s ∈ maximalIdeal _ from h) hs'
-      rwa [add_sub_cancel_right] at this
-    have h := inv_mem_localRings hf hu
-    rwa [map_add, map_one] at h
+    have hu := isUnit_one_sub_self_of_mem_nonunits (-s) (neg_mem hs')
+    simpa only [sub_neg_eq_add, map_add, map_one] using inv_mem_localRings hf hu
   exists_pow_mul_mem := by
     rintro x _ ⟨s, rfl⟩ hs g
     have hsu := mem_maximalIdeal_of_inv_notMem hf hs
@@ -359,14 +332,9 @@ private theorem exists_forall_inv_pow_mem [IsLocallyNoetherian C]
   obtain ⟨V, hV, hV'⟩ := Ideal.image_subset_nonunits_valuationSubring (maximalIdeal R)
     (maximalIdeal.isMaximal R).ne_top
   refine key V hV (fun r hr ↦ hV' ⟨r, hr, rfl⟩) ?_
-  rcases V.mem_or_inv_mem t with h | h
-  · exact h
-  · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hl.ne'
-    have : t = t ^ (m + 1) * t⁻¹ ^ m := by
-      rw [pow_succ, inv_pow]
-      field_simp
-    rw [this]
-    exact mul_mem (hV hmem) (pow_mem h _)
+  obtain ⟨v, rfl⟩ := IsIntegrallyClosed.exists_algebraMap_eq_of_isIntegral_pow (R := V) (x := t)
+    hl (isIntegral_algebraMap (x := (⟨t ^ l, hV hmem⟩ : V)))
+  exact v.2
 
 /-- On an affine open, a family of rational functions that are regular at almost all points is
 approximated by one rational function, up to functions regular at each point. -/
