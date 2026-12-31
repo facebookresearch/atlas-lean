@@ -50,15 +50,6 @@ public theorem_wanted chen2021_width_bound :
       thinShellWidth n ≤
         ENNReal.ofReal (Real.exp (Real.rpow (Real.log n) (1 / 2 + ε)))
 
-/-- **Klartag–Lehec polylogarithmic thin-shell bound.** There are a real $C > 0$ and a natural
-number $N \ge 3$ such that for every natural number $n \ge N$ the thin-shell width
-$\sigma_n \in [0, \infty]$ of dimension $n$ satisfies $\sigma_n \le C (\log n)^4$.
-
-Source: Klartag and Lehec, GAFA 32 (2022), 1134--1159; catalogue `constants/20a.md`. -/
-public theorem_wanted klartagLehec2022_width_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (Real.log n) 4)
-
 /-- **Jambulapati–Lee–Vempala thin-shell bound.** Let
 $\alpha = \big(1 + 7\sqrt{2} + \sqrt{53 - 4\sqrt{2}}\big)/8$. There are a real $C > 0$ and a
 natural number $N \ge 3$ such that for every natural number $n \ge N$ the thin-shell width
