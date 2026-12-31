@@ -5,6 +5,7 @@
 - [Uniform transport to an independent sample on a manifold](uniform-transport-to-a-manifold-sample.md)
 - [Norm and Dirichlet energy of cell averages](dirichlet-energy-of-cell-averages.md)
 - [Norm and Dirichlet energy of the kernel interpolant](dirichlet-energy-of-kernel-interpolation.md)
+- [The domain of the weighted Dirichlet energy on a closed manifold is compactly embedded](compactly-embedded-domain-of-the-weighted-energy.md)
 - [Min–max formulas for the graph and manifold energies](min-max-for-sampled-manifold-energies.md)
 - [Relative eigenvalue error for the unnormalized graph on a sampled manifold](relative-eigenvalue-error-for-a-sampled-manifold.md)
 - [Almost sure eigenvalue rate at the transport bandwidth](almost-sure-eigenvalue-rate-for-a-manifold-sample.md)
