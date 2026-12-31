@@ -15,7 +15,7 @@ Here $u$ is taken continuous, as is possible for functions in $W^{2,n}$.
 
 ## Proof depends on
 
-- [Superlevel sets of nonnegative supersolutions in nondivergence form decay like a power](measure-estimate-for-nonnegative-supersolutions.md)
+- [Dyadic iteration of the low-set fraction](dyadic-iteration-of-the-low-set-fraction.md)
 - [From Harnack inequalities on small balls to connected sets](harnack-inequality-along-chains-of-balls.md)
 
 ## Expansion
