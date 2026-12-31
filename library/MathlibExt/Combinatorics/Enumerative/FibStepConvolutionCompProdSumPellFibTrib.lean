@@ -19,7 +19,7 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.PellNumberRecurrence
+import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPellMulFib
 
 set_option autoImplicit false
 
@@ -48,21 +48,6 @@ sequences. The proof clears the three generating-function denominators and compa
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
 open PowerSeries
-
-private noncomputable def pellGF : PowerSeries ℚ :=
-  PowerSeries.mk fun n => (MetaMathlibExt.pellNumber n : ℚ)
-
-private lemma pellGF_denom : (1 - 2 * X - X ^ 2) * pellGF = X := by
-  have h : (1 - 2 * X - X ^ 2) * pellGF = pellGF - 2 * (X * pellGF) - X ^ 2 * pellGF := by
-    ring
-  rw [h]
-  ext n
-  rcases n with _ | _ | n
-  · simp [pellGF, MetaMathlibExt.pellNumber_initial]
-  · norm_num [pellGF, MetaMathlibExt.pellNumber_initial, coeff_succ_X_mul, coeff_X_pow_mul']
-  · simp [map_sub, coeff_succ_X_mul, coeff_X_pow_mul', pellGF,
-      show 2 ≤ n + 1 + 1 by omega, show n + 1 + 1 - 2 = n by omega,
-      MetaMathlibExt.pellNumber_succ_succ, coeff_X]
 
 -- Shifting by three leaves only the degree-one correction in the closed form.
 private lemma pellGF_mul_fibStepGF_two_three :
