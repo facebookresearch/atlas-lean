@@ -9,7 +9,8 @@ Positivity and satisfiability questions for families of real polynomials, matrix
 
 - [Free formulas and their truth at a matrix size](free-formulas-on-hermitian-matrix-tuples.md)
 - [Undecidability of nontrivial finite-dimensional unitary representations for finitely presented groups](bridson-wilton-sequence-for-unitary-representations.md)
-- [No algorithm decides whether a free formula holds at some matrix size](no-algorithm-decides-free-formulas-at-some-matrix-size.md)
+- [Uniform elimination of a fixed matrix size from free sentences](uniform-elimination-of-a-fixed-matrix-size-from-free-sentences.md)
+- [Unitary representation encoding for existence of a true matrix size](unitary-representation-encoding-for-existence-of-a-true-matrix-size.md)
 - [Nonnegativity of a cyclically invariant polynomial for all system sizes is undecidable](cyclic-polynomial-nonnegativity-for-all-sizes.md)
 - [Trace polynomials and normalized trace polynomials](trace-polynomials.md)
 - [Product symmetric functions on the infinite probability simplex](product-symmetric-functions-on-the-infinite-simplex.md)
