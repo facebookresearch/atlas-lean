@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.KrullTopology
-public import WantedExt.GroupTheory.FreeProPFixedSubgroupKourovka12Problem70Wanted
+public import MathlibExt.GroupTheory.FreeProPFixedSubgroupKourovka12Problem70
 
 @[expose] public section
 
