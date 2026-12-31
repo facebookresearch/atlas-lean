@@ -15,7 +15,7 @@ then stays at the current world.
 ## Proof depends on
 
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
-- [Memory satisfiability reduces to global sabotage satisfiability](memory-to-global-sabotage.md)
+- [Memory satisfiability reduces to global sabotage satisfiability](pointed-model-transfer-for-arbitrary-memory-formulas-with-empty-initial-memory.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Remarks
@@ -30,7 +30,7 @@ marking edge without moving the evaluation world, and known is tested by $\neg\D
 The construction takes a memory formula in proper normal form, which tests whether the
 world is already known before applying remember (§3, Definition 6, p. 5).
 
-The reduction linked above, [from memory satisfiability to global sabotage satisfiability](memory-to-global-sabotage.md), uses
+The reduction linked above, [from memory satisfiability to global sabotage satisfiability](pointed-model-transfer-for-arbitrary-memory-formulas-with-empty-initial-memory.md), uses
 the same idea and does not need the normal form.
 
 ## Sources
