@@ -21,7 +21,7 @@ using integration by parts and the Gaussian integral for the radial factor $\sqr
 
 ## Remarks
 
-The source's claims beyond the statement above. OpenAI, [*The Gaussian propeller bound in every dimension*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026/main.pdf) (24 September 2026), Theorem 1.1: “The constant is sharp whenever $d\ge2$ and $k\ge3$: three planar sectors of angle $2\pi/3$, multiplied by the orthogonal complement of their plane, attain equality, with any further cells empty.” The source is an unrefereed preprint.
+The source's claims beyond the statement above. OpenAI, [*The Gaussian propeller bound in every dimension*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026/main.pdf) (24 September 2026), Theorem 1.1. The source is an unrefereed preprint.
 
 ## Sources
 
