@@ -374,19 +374,7 @@ private lemma segment_chain {α : Type u} {capacity : Nat}
     (p n : Fin capacity) (ids : List (Fin capacity)) :
     segmentRepresents store p ids n ↔ List.IsChain (circleEdge store) (p :: ids ++ [n]) := by
   induction ids generalizing p with
-  | nil =>
-      change segmentRepresents store p [] n ↔
-        List.IsChain (circleEdge store) (p :: n :: [])
-      rw [List.isChain_cons_cons]
-      simp only [List.isChain_singleton, and_true]
-      constructor
-      · rintro ⟨⟨np, hnp, hp⟩, ⟨nn, hnn, hn⟩, _⟩
-        exact ⟨np, nn, hnp, hnn, hp, hn⟩
-      · rintro ⟨np, nn, hnp, hnn, hp, hn⟩
-        refine ⟨⟨np, hnp, hp⟩, ⟨nn, hnn, hn⟩, ?_⟩
-        intro before a after hsplit
-        have : False := by simpa using congrArg List.length hsplit
-        exact this.elim
+  | nil => grind [segmentRepresents, circleEdge]
   | cons a ids ih =>
       rw [segment_cons]
       change circleEdge store p a ∧ segmentRepresents store a ids n ↔
@@ -407,54 +395,6 @@ private lemma circular_chain {α : Type u} {capacity : Nat}
     have hEq : node = node' := Option.some.inj (hnode.symm.trans hnode')
     subst node'
     exact ⟨hnd, hs, ⟨node, hnode, hn, hp⟩, nodes⟩
-
-private lemma edge_iff_links {α : Type u} {capacity : Nat}
-    (store : Vector (Option (Node α (Fin capacity))) capacity) (a b : Fin capacity) :
-    circleEdge store a b ↔
-      (store.get a).map Node.next = some (some b) ∧
-      (store.get b).map Node.prev = some (some a) := by
-  constructor
-  · rintro ⟨na, nb, ha, hb, hn, hp⟩
-    simp [ha, hb, hn, hp]
-  · cases ha : store.get a <;> cases hb : store.get b <;> simp [ha, hb, circleEdge]
-
-private lemma returned_next {α : Type u} {capacity : Nat}
-  (store : Vector (Option (Node α (Fin capacity))) capacity) (x : Fin capacity)
-  (hx : (store.get x).isSome)
-  (hp : ((store.get x).get hx).prev.isSome)
-  (hn : ((store.get x).get hx).next.isSome)
-  (hprev : ∀ p, ((store.get x).get hx).prev = some p → (store.get p).isSome)
-  (hnext : ∀ n, ((store.get x).get hx).next = some n → (store.get n).isSome)
-  (z : Fin capacity) :
-    ((sentinelDelete store x hx hp hn hprev hnext).ret.get z).map
-      (fun node : Node α (Fin capacity) => node.next) =
-      if ((store.get x).get hx).prev = some z then
-        (store.get z).map (fun _ => ((store.get x).get hx).next)
-      else (store.get z).map (fun node : Node α (Fin capacity) => node.next) := by
-  rw [sentinelDelete_get store x hx hp hn hprev hnext z]
-  dsimp only
-  by_cases hzp : ((store.get x).get hx).prev = some z <;>
-    by_cases hzn : ((store.get x).get hx).next = some z <;>
-    simp only [hzp, hzn, ite_true, ite_false] <;> cases store.get z <;> rfl
-
-private lemma returned_prev {α : Type u} {capacity : Nat}
-  (store : Vector (Option (Node α (Fin capacity))) capacity) (x : Fin capacity)
-  (hx : (store.get x).isSome)
-  (hp : ((store.get x).get hx).prev.isSome)
-  (hn : ((store.get x).get hx).next.isSome)
-  (hprev : ∀ p, ((store.get x).get hx).prev = some p → (store.get p).isSome)
-  (hnext : ∀ n, ((store.get x).get hx).next = some n → (store.get n).isSome)
-  (z : Fin capacity) :
-    ((sentinelDelete store x hx hp hn hprev hnext).ret.get z).map
-      (fun node : Node α (Fin capacity) => node.prev) =
-      if ((store.get x).get hx).next = some z then
-        (store.get z).map (fun _ => ((store.get x).get hx).prev)
-      else (store.get z).map (fun node : Node α (Fin capacity) => node.prev) := by
-  rw [sentinelDelete_get store x hx hp hn hprev hnext z]
-  dsimp only
-  by_cases hzp : ((store.get x).get hx).prev = some z <;>
-    by_cases hzn : ((store.get x).get hx).next = some z <;>
-    simp only [hzp, hzn, ite_true, ite_false] <;> cases store.get z <;> rfl
 
 private lemma selected_edges {α : Type u} {capacity : Nat}
     (store : Vector (Option (Node α (Fin capacity))) capacity)
@@ -482,58 +422,30 @@ private lemma edge_transport {α : Type u} {capacity : Nat}
       circleEdge (sentinelDelete store x hx hp hn hprev hnext).ret a b) ∧
     (∀ a b, circleEdge store a x → circleEdge store x b →
       circleEdge (sentinelDelete store x hx hp hn hprev hnext).ret a b) := by
-  have predLinks := (edge_iff_links store p x).mp pred
-  have succLinks := (edge_iff_links store x n).mp succ
-  have hpv : ((store.get x).get hx).prev = some p := by
-    apply Option.some.inj
-    calc
-      some ((store.get x).get hx).prev = (store.get x).map Node.prev :=
-        congrArg (fun o => o.map Node.prev) (Option.some_get hx)
-      _ = some (some p) := predLinks.2
-  have hnv : ((store.get x).get hx).next = some n := by
-    apply Option.some.inj
-    calc
-      some ((store.get x).get hx).next = (store.get x).map Node.next :=
-        congrArg (fun o => o.map Node.next) (Option.some_get hx)
-      _ = some (some n) := succLinks.1
+  obtain ⟨np, nx, hgetp, hgetx, hpx, hxp⟩ := pred
+  obtain ⟨nx', nn, hgetx', hgetn, hxn, hnx⟩ := succ
+  obtain rfl : nx = nx' := Option.some.inj (hgetx.symm.trans hgetx')
+  have hx' : (store.get x).get hx = nx := Option.some.inj ((Option.some_get hx).trans hgetx)
+  -- Read both fields from the same cell law, including when the neighbours coincide.
+  have cell := sentinelDelete_get store x hx hp hn hprev hnext
+  simp only [hx', hxp, hxn, Option.some.injEq] at cell
   constructor
-  · intro a b ha hb hab
-    have links := (edge_iff_links store a b).mp hab
-    have hpa : ((store.get x).get hx).prev ≠ some a := by
-      intro he
-      have hEq : p = a := Option.some.inj (hpv.symm.trans he)
-      subst p
-      exact hb (Option.some.inj (Option.some.inj (links.1.symm.trans predLinks.1)))
-    have hnb : ((store.get x).get hx).next ≠ some b := by
-      intro he
-      have hEq : n = b := Option.some.inj (hnv.symm.trans he)
-      subst n
-      exact ha (Option.some.inj (Option.some.inj (links.2.symm.trans succLinks.2)))
-    apply (edge_iff_links _ a b).mpr
-    constructor
-    · rw [returned_next store x hx hp hn hprev hnext a]
-      simp only [hpa, ite_false]
-      exact links.1
-    · rw [returned_prev store x hx hp hn hprev hnext b]
-      simp only [hnb, ite_false]
-      exact links.2
-  · intro a b hax hxb
-    have axLinks := (edge_iff_links store a x).mp hax
-    have xbLinks := (edge_iff_links store x b).mp hxb
-    have hap : a = p := Option.some.inj (Option.some.inj
-      (axLinks.2.symm.trans predLinks.2))
-    have hbn : b = n := Option.some.inj (Option.some.inj
-      (xbLinks.1.symm.trans succLinks.1))
-    subst a
-    subst b
-    obtain ⟨np, nx, hgetp, hgetx, _, _⟩ := pred
-    obtain ⟨nx', nn, hgetx', hgetn, _, _⟩ := succ
-    apply (edge_iff_links _ p n).mpr
-    constructor
-    · rw [returned_next store x hx hp hn hprev hnext p]
-      simp only [hpv, hnv, ite_true, hgetp, Option.map_some]
-    · rw [returned_prev store x hx hp hn hprev hnext n]
-      simp only [hpv, hnv, ite_true, hgetn, Option.map_some]
+  · rintro a b ha hb ⟨na, nb, hga, hgb, hab, hba⟩
+    have hpa : p ≠ a := by grind
+    have hnb : n ≠ b := by grind
+    unfold circleEdge
+    rw [cell, cell, ite_eq_right hpa, ite_eq_right hnb, hga, hgb]
+    split_ifs <;> simp [hab, hba]
+  · rintro a b ⟨_, _, _, h₁, _, h₂⟩ ⟨_, _, h₃, _, h₄, _⟩
+    have hap : a = p := by grind
+    have hbn : b = n := by grind
+    subst a b
+    unfold circleEdge
+    rw [cell, cell]
+    by_cases hpn : p = n
+    · subst p
+      simp [hgetn]
+    · simp [hpn, Ne.symm hpn, hgetp, hgetn]
 
 /-- **Sentinel deletion removes a node from its circular list.** Let $S$ be a node store and $x$
 an address whose cell holds a node with previous address $p$ and next address $n$, where the
@@ -553,11 +465,8 @@ public theorem sentinelDelete_circular {α : Type u} {capacity : Nat}
     CircularRepresents (sentinelDelete store x hx hp hn hprev hnext).ret
       s (ids.erase x) := by
   obtain ⟨before, after, hids⟩ := List.mem_iff_append.mp member
-  have ndParts := List.nodup_append.mp (hids ▸ rep.1)
-  have hxBefore : x ∉ before := by
-    intro hm
-    exact ndParts.2.2 x hm x (by simp) rfl
-  have hxAfter : x ∉ after := (List.nodup_cons.mp ndParts.2.1).1
+  have hxParts := (List.nodup_cons.mp (List.nodup_middle.mp (hids ▸ rep.1))).1
+  obtain ⟨hxBefore, hxAfter⟩ := not_or.mp (mt List.mem_append.mpr hxParts)
   have hxs : x ≠ s := fun he => rep.2.1 (he ▸ member)
   have leftNo : x ∉ s :: before := by simpa [hxs] using hxBefore
   have rightNo : x ∉ after ++ [s] := by simp [hxAfter, hxs]
@@ -594,32 +503,21 @@ public theorem sentinelDelete_disjoint_circular {α : Type u} {capacity : Nat}
     (disjoint : (s :: ids).Disjoint (t :: otherIds)) :
     CircularRepresents (sentinelDelete store x hx hp hn hprev hnext).ret
       t otherIds := by
-  obtain ⟨before, after, hids⟩ := List.mem_iff_append.mp member
-  obtain ⟨node, hnode, hpv, hnv⟩ := rep.2.2.2 before x after hids
-  have hNode : (store.get x).get hx = node :=
+  obtain ⟨before, after, rfl⟩ := List.mem_iff_append.mp member
+  obtain ⟨node, hnode, hpv, hnv⟩ := rep.2.2.2 before x after rfl
+  obtain rfl : (store.get x).get hx = node :=
     Option.some.inj ((Option.some_get hx).trans hnode)
   apply sentinelDelete_disjoint_neighbors store x hx hp hn hprev hnext t otherIds
     otherRep
   · intro p he
-    have hpEq : p = before.getLastD s :=
-      Option.some.inj (he.symm.trans (by simpa only [hNode] using hpv))
-    subst p
+    obtain rfl : before.getLastD s = p := Option.some.inj (hpv.symm.trans he)
     apply List.disjoint_left.mp disjoint
-    rw [hids]
-    have hm := List.getLastD_mem_cons (l := before) (a := s)
-    rcases List.mem_cons.mp hm with hs | hb
-    · exact List.mem_cons.mpr (Or.inl hs)
-    · exact List.mem_cons.mpr (Or.inr (List.mem_append.mpr (Or.inl hb)))
+    simp only [List.mem_cons, List.mem_append]
+    exact (List.mem_cons.mp List.getLastD_mem_cons).imp_right Or.inl
   · intro n he
-    have hnEq : n = after.headD s :=
-      Option.some.inj (he.symm.trans (by simpa only [hNode] using hnv))
-    subst n
+    obtain rfl : after.headD s = n := Option.some.inj (hnv.symm.trans he)
     apply List.disjoint_left.mp disjoint
-    rw [hids]
-    have hm := headD_mem_cons s after
-    rcases List.mem_cons.mp hm with hs | ha
-    · exact List.mem_cons.mpr (Or.inl hs)
-    · exact List.mem_cons.mpr (Or.inr (List.mem_append.mpr
-        (Or.inr (List.mem_cons.mpr (Or.inr ha)))))
+    simp only [List.mem_cons, List.mem_append]
+    exact (List.mem_cons.mp (headD_mem_cons s after)).imp_right fun h => .inr (.inr h)
 
 end Cslib.Algorithms.Lean.DoublyLinkedList
