@@ -7,9 +7,15 @@ There is an algorithm that computes, from a deterministic single-tape Turing mac
 - [The team DFA game and its communication variant](the-team-dfa-game-and-its-communication-variant.md)
 - [The history-writing game for two players with private signals](history-writing-game-for-two-players.md)
 
+## Proof depends on
+
+- The transcripts for $M$ and $w$ form a regular language, recognized by a DFA computable from $M$ and $w$; making every state from which a final state is reachable final gives a DFA for the prefixes, and this reachability is decided by a finite search (plain text).
+- One step of $M$ inside a frame is local: each letter of the successor is determined by the letters at the same position and its two neighbours, with a boundary marker beyond each end of the frame, and the step is invalid if the head would leave the frame (plain text).
+- Finitely many finite-state checks run side by side are carried out by one DFA on the product of their state sets (plain text).
+
 ## Expansion
 
-The proof codes one round of the history-writing game by a fixed number of rounds with one bit per player.
+- Formalize the reduction from history-writing games to team DFA games.
 
 ## Sources
 
