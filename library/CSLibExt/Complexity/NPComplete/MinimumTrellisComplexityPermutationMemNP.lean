@@ -10,10 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinimumTrellisComplexityPermutationDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -36,9 +35,8 @@ NP-completeness claim. The membership proof here is independent.
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumTrellisComplexityPermutation
 
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Inst := MinimumTrellisComplexityPermutationInstance
 private abbrev Mat := List (List Bool)
@@ -237,74 +235,6 @@ private theorem rank_complete (hn : Covers u n) (hk : Covers u k) (hM : Rect n k
       · exact ⟨a.isLt, p.isLt, hM⟩
       · exact hsmall x h
 
-/-! ### Compiling the Gaussian elimination checks to frame loops -/
-
-section Tests
-
-variable {α : Type} [BitstringEncoding α]
-
-private theorem truth {f : α → Bool} (hf : Reads f) : Tests (fun x => f x = true) := by
-  obtain ⟨g, hg, eg⟩ := hf
-  exact ⟨_, polyHead hg, fun w a hw => by rw [bool_eq_of_decode (eg w a hw)]; rfl⟩
-
-private theorem gate (op : Bool → Bool → Bool) {f g : α → Bool} (hf : Reads f) (hg : Reads g) :
-    Reads (fun x => op (f x) (g x)) := by
-  obtain ⟨a, ha, ea⟩ := hf
-  obtain ⟨b, hb, eb⟩ := hg
-  have k := (polyHead ha).combine op (polyHead hb)
-  obtain ⟨_, ht, et⟩ := fixed (α := α) true
-  obtain ⟨_, hu, eu⟩ := fixed (α := α) false
-  refine ⟨_, polyIte k ht hu, fun w x hw => ?_⟩
-  simp only [bool_eq_of_decode (ea w x hw), bool_eq_of_decode (eb w x hw), List.headD_cons]
-  cases h : op (f x) (g x)
-  · exact eu w x hw
-  · exact et w x hw
-
-private theorem equalBits {f g : α → Bool} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => f x = g x) := by
-  simpa using truth (gate (· == ·) hf hg)
-
-private theorem readBit {A : α → Mat} {r j : α → ℕ} (hA : Reads A) (hr : Reads r) (hj : Reads j) :
-    Reads (fun x => bit (A x) (r x) (j x)) := (hA.getD hr []).getD hj false
-
-private theorem eachTest {U : α → List ℕ} {m : α → ℕ} {R : α → ℕ → Prop}
-    (hu : Reads U) (hm : Reads m) (h : Tests (fun q : α × ℕ => R q.1 q.2)) :
-    Tests (fun x => Each (U x) (m x) (R x)) :=
-  hu.all (R := fun x j => j < m x → R x j) ((source.right.lt hm.up).imp h)
-
--- A selection predicate must be testable on indices read in any inner loop.
-private def Selects (S : α → ℕ → Prop) :=
-  ∀ {β : Type} [BitstringEncoding β] {f : β → α} {j : β → ℕ},
-    Reads f → Reads j → Tests (fun x => S (f x) (j x))
-
-private theorem traceTest {U : α → List ℕ} {m l : α → ℕ} {S : α → ℕ → Prop}
-    {A : α → Mat} {T : α → Trace} (hu : Reads U) (hn : Reads m) (hk : Reads l)
-    (hs : Selects S) (hA : Reads A) (ht : Reads T) :
-    Tests (fun x => CheckRank (U x) (m x) (l x) (S x) (A x) (T x)) := by
-  unfold CheckRank Same Steps
-  refine (ht.left.le hk).both ((ht.right.lenEq ht.left).both (Tests.both ?_ ?_))
-  · refine eachTest hu hn ((hs source.left source.right).imp (eachTest hu.up hk.up ?_))
-    have b := (ht.right.getD (fixed 0) (0, 0, [])).right.right
-    exact equalBits (readBit hA.up.up source.right source.left.right)
-      (readBit b.up.up source.right source.left.right)
-  · refine eachTest hu ht.left ?_
-    have idx := (source (α := α × ℕ)).right
-    have cur := ht.right.up.getD idx (0, 0, [])
-    have next := (ht.right.up.getD (idx.add (fixed 1)) (0, 0, [])).right.right
-    have a := cur.left
-    have p := cur.right.left
-    have b := cur.right.right
-    unfold Pivot
-    refine (a.lt hk.up).both ((p.lt hn.up).both ((hs source.left p).both
-      ((truth (readBit b a p)).both (eachTest hu.up hn.up ?_))))
-    refine (hs source.left.left source.right).imp (eachTest hu.up.up hk.up.up ?_)
-    have r := (source (α := ((α × ℕ) × ℕ) × ℕ)).right
-    have j := (source (α := ((α × ℕ) × ℕ) × ℕ)).left.right
-    exact equalBits (readBit next.up.up r j) (gate Bool.xor (readBit b.up.up r j)
-      (gate Bool.and (readBit b.up.up a.up.up j) (readBit b.up.up r p.up.up)))
-
-end Tests
-
 /-! ### Verification on decoded instances -/
 
 private abbrev Cert := ℕ × List ℕ × List ℕ × Trace × List (Trace × Trace)
@@ -438,51 +368,16 @@ private theorem complete {i : Inst} {b : ℕ} (hw : WellFormed i)
 
 /-! ### Polynomial time for the complete check -/
 
-private theorem cutTest {α : Type} [BitstringEncoding α] {i : α → Inst}
-    {k t d : α → ℕ} {u pos : α → List ℕ} {z : α → Trace × Trace}
-    (hi : Reads i) (hk : Reads k) (hu : Reads u) (hp : Reads pos) (hd : Reads d)
-    (ht : Reads t) (hz : Reads z) :
-    Tests (fun x => Cut (i x) (k x) (u x) (pos x) (d x) (t x) (z x)) := by
-  have left : Selects (fun x j => (pos x).getD j 0 < t x) := by
-    intro β _ f j h g
-    exact ((h.comp hp).getD g 0).lt (h.comp ht)
-  have right : Selects (fun x j => t x ≤ (pos x).getD j 0) := by
-    intro β _ f j h g
-    exact (h.comp ht).le ((h.comp hp).getD g 0)
-  exact (traceTest hu hi.left hk left hi.right.left hz.left).both
-    ((traceTest hu hi.left hk right hi.right.left hz.right).both
-      ((hz.left.left.add hz.right.left).le (hi.right.right.add hd)))
+attribute [local fun_prop] PolyRaw.le
 
-private theorem checkTest : Tests (fun x : Inst × Cert => Check x.1 x.2) := by
-  have i := (source (α := Inst × Cert)).left
-  have c := (source (α := Inst × Cert)).right
-  have k := c.left
-  have u := c.right.left
-  have pos := c.right.right.left
-  have A := c.right.right.right.left
-  have zs := c.right.right.right.right
-  have wf : Tests (fun x : Inst × Cert => WellFormed x.1) := by
-    unfold WellFormed
-    exact (i.right.left.all (source.right.lenEq i.left.up)).both ((fixed 0).lt i.right.right)
-  have hbody : Tests (fun x : Inst × Cert =>
-      Body x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2) := by
-    unfold Body Indices OrderingOK
-    refine (i.right.left.lenEq k).both (Tests.both ?_ (Tests.both ?_ (Tests.both ?_ ?_)))
-    · refine (u.ex (source.right.eq i.left.up)).both ((u.ex (source.right.eq k.up)).both
-        (u.all (((fixed 0).lt source.right).imp (u.up.ex ?_))))
-      exact (source.right.add (fixed 1)).eq source.left.right
-    · refine eachTest u i.left (((pos.up.getD source.right 0).lt i.left.up).both
-        (eachTest u.up i.left.up ?_))
-      exact ((pos.up.up.getD source.left.right 0).eq (pos.up.up.getD source.right 0)).imp
-        (source.left.right.eq source.right)
-    · refine traceTest u i.left k ?_ i.right.left A
-      intro β _ _ _ _ _
-      simpa using ((fixed (α := β) 0).eq (fixed 0))
-    · exact eachTest u i.left (cutTest i.up k.up u.up pos.up A.left.up
-        (source.right.add (fixed 1)) (zs.up.getD source.right ((0, []), (0, []))))
-  unfold Check
-  apply wf.both
-  simpa only [imp_iff_not_or, not_not] using (i.right.left.lenEq (fixed 0)).neg.imp hbody
+open Classical in
+private theorem polyCheck : PolyRaw (fun z : Inst × Cert => decide (Check z.1 z.2)) := by
+  have xor_eq (a b : Bool) : (a ^^ b) = !decide (a = b) := by cases a <;> cases b <;> rfl
+  simp only [Check, WellFormed, Body, Indices, OrderingOK, Cut, readCut, CheckRank, Same, Steps,
+    Pivot, Each, atStep, update, bit, xor_eq, true_implies, true_and]
+  simp only [↓List.decide_forall_mem, ↓List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_implies, dite_eq_ite, Bool.decide_eq_true]
+  fun_prop
 
 /-! ### Bounding the encoded certificate
 
@@ -514,24 +409,13 @@ private theorem short_nat {a b : ℕ} (h : a ≤ b) : Short b a := by
 
 private theorem short_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {a : α} {b : β} {s t : ℕ} (ha : Short s a) (hb : Short t b) : Short (pairCost s t) (a, b) := by
-  change (delimit (bitEncode a) ++ bitEncode b).length ≤ _
-  rw [List.length_append, length_delimit, pairCost]
-  unfold Short at ha hb
-  omega
+  rw [Short, PolyRaw.length_encode_prod, two_mul, pairCost]
+  exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add ha ha) le_rfl) hb
 
 private theorem short_list {α : Type} [BitstringEncoding α] {l : List α} {b m : ℕ}
     (hl : l.length ≤ b) (he : ∀ x ∈ l, Short m x) : Short (listCost b m) l := by
-  apply le_trans (b := listCost l.length m) _ (Nat.mul_le_mul_right _ hl)
-  induction l with
-  | nil => exact Nat.zero_le _
-  | cons x xs ih =>
-    have hx := he x (by simp)
-    have ht := ih (by simp at hl; omega) (fun y hy => he y (by simp [hy]))
-    change (delimit (bitEncode x) ++ bitEncode xs).length ≤ _
-    rw [List.length_append, length_delimit, listCost, List.length_cons, Nat.add_mul, Nat.one_mul]
-    unfold Short at hx ht
-    unfold listCost at ht
-    omega
+  rw [Short, listCost, ← two_mul]
+  exact (PolyRaw.length_encode_list_le l m he).trans (Nat.mul_le_mul_right _ hl)
 
 private theorem short_trace {b : ℕ} {T : Trace} (hn : n ≤ b) (hk : k ≤ b) (h : Small n k T) :
     Short (traceCost b) T := by
@@ -551,72 +435,43 @@ private theorem short_cert {b : ℕ} {c : Cert} (h : Bounded b n c) : Short (cer
   intro z h
   exact short_pair (short_trace hn hk (hZ z h).1) (short_trace hn hk (hZ z h).2)
 
-private theorem short_witness {x : List Bool} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : MinimumTrellisComplexityPermutationFeasible i) :
-    ∃ c, Check i c ∧ Short (certCost (x.length + 1)) c := by
+private theorem short_witness {i : Inst} (hw : WellFormed i)
+    (hf : MinimumTrellisComplexityPermutationFeasible i) :
+    ∃ c, Check i c ∧ Short (certCost ((bitEncode i).length + 1)) c := by
   by_cases h : i.2.1.length = 0
   · refine ⟨(0, [], [], (0, []), []), ⟨hw, .inl h⟩, short_cert (n := 0) ?_⟩
     simp [Bounded, Small]
-  have hk : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  have hn : i.1 ≤ x.length := by
-    have hg := (decode_pair_fields (decode_pair_fields hx).2).1
-    have hb := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hg
-    have hr : i.2.1.map List.length = i.2.1.map (fun _ => i.1) := List.map_congr_left hw.1
-    rw [hr, List.map_const', List.sum_replicate, smul_eq_mul] at hb
-    have := Nat.le_mul_of_pos_left i.1 (Nat.pos_of_ne_zero h)
-    have := length_frames x
-    have := length_frames (afterFrame x)
-    omega
+  have hM := (PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i)
+  have hk := (PolyRaw.length_le_encode_list i.2.1).trans hM
+  obtain ⟨row, hr⟩ := List.exists_mem_of_length_pos (Nat.pos_of_ne_zero h)
+  have hn : i.1 ≤ (bitEncode i).length := by
+    rw [← hw.1 row hr]
+    exact (PolyRaw.length_le_encode_list row).trans ((PolyRaw.length_encode_mem_le hr).trans hM)
   obtain ⟨c, hc, hl⟩ := complete hw hf (Nat.lt_succ_of_le hn) (Nat.lt_succ_of_le hk)
   exact ⟨c, hc, short_cert hl⟩
 
 /-! ### Verification on arbitrary bit strings -/
-
-private def verify (g : List Bool → Bool) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Inst) q.1).isSome && (bitDecode (α := Cert) q.2).isSome &&
-    g (delimit q.1 ++ q.2)
-
-private theorem polyVerify {g : List Bool → Bool} (hg : IsPolyTime g) : IsPolyTime (verify g) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hi : PolyDecodable Inst := by
-    repeat' first | exact polyDecodable_nat | exact polyDecodable_bool | apply polyDecodable_prod
-                  | apply polyDecodable_list
-  have hc : PolyDecodable Cert := by
-    repeat' first | exact polyDecodable_nat | exact polyDecodable_bool | apply polyDecodable_prod
-                  | apply polyDecodable_list
-  have h := ((hi _ hx).combine Bool.and (hc _ hw)).combine Bool.and ((polyPack hx hw).comp hg)
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
 
 /-- **MINIMUM TRELLIS COMPLEXITY UNDER COORDINATE PERMUTATION belongs to NP.** A yes-instance has
 a polynomially bounded certificate checkable in polynomial time. -/
 public theorem minimumTrellisComplexityPermutation_mem_NP :
     minimumTrellisComplexityPermutationDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨g, hg, he⟩ := checkTest.pair
-  refine ⟨certCost (Polynomial.X + 1), verify g, polyVerify hg, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [minimumTrellisComplexityPermutationDec, hx, verify]
-  | some i =>
-    simp only [minimumTrellisComplexityPermutationDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hlen⟩ := short_witness hx hw hf
-      refine ⟨bitEncode c, ?_, ?_⟩
-      · simpa only [Short, certCost, traceCost, pairCost, listCost, Polynomial.eval_add,
-          Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_one] using hlen
-      · simpa only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and] using
-          (he hx (bitDecode_bitEncode c)).mpr hc
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and] at hv
-        exact sound ((he hx hw).mp hv)
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ MinimumTrellisComplexityPermutationFeasible i)
+    ?canonInst ?decodeInst ?canonCert ?decodeCert (fun x => ?_) polyCheck
+    (fun _ _ h => sound (of_decide_eq_true h)) (certCost (Polynomial.X + 1)) ?_
+  case canonInst | canonCert =>
+    repeat' first | exact polyCanonical_nat | exact polyCanonical_bool | apply polyCanonical_prod
+                  | apply polyCanonical_list
+  case decodeInst | decodeCert =>
+    repeat' first | exact polyDecodable_nat | exact polyDecodable_bool | apply polyDecodable_prod
+                  | apply polyDecodable_list
+  · cases hx : bitDecode (α := Inst) x <;> simp [minimumTrellisComplexityPermutationDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨c, hc, hlen⟩ := short_witness hw hf
+    refine ⟨c, decide_eq_true hc, ?_⟩
+    simpa only [Short, certCost, traceCost, pairCost, listCost, Polynomial.eval_add,
+      Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_one] using hlen
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumTrellisComplexityPermutation
