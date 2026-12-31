@@ -435,34 +435,31 @@ private lemma sum_mul_coeff (W : (Fin 2 → ZMod N) → ℂ) {r : ℕ} (hr : r �
   refine Finset.sum_congr rfl fun w _ ↦ ?_
   ring
 
+omit [NeZero N] in
+/-- For a weight `W` changing by `χ`, a unit `δ` of `ℤ / N ℤ` and `β, a, c` in `ℤ / N ℤ`,
+`W(a δ, c δ⁻¹ - a β) = χ(δ) W(a, c)`. -/
+private lemma IsCharWeight.apply_vec {χ : DirichletCharacter ℂ N} {W : (Fin 2 → ZMod N) → ℂ}
+    (hW : IsCharWeight χ W) (δ : (ZMod N)ˣ) (β a c : ZMod N) :
+    W ![a * δ, c * ((δ⁻¹ : (ZMod N)ˣ) : ZMod N) - a * β] = χ δ * W ![a, c] := by
+  let b : SL(2, ZMod N) := ⟨!![((δ⁻¹ : (ZMod N)ˣ) : ZMod N), β; 0, (δ : ZMod N)], by
+    simp [Matrix.det_fin_two_of]⟩
+  have h : W _ = χ δ * W ![a, c] := hW b rfl ![a, c]
+  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two] at h
+  convert h using 2
+  funext i
+  fin_cases i <;> simp [b, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+  ring
+
 /-- For a weight `W` changing by `χ` and a unit `δ` of `ℤ / N ℤ`, `Ŵ(δ x, δ y) = χ(δ) Ŵ(x, y)`. -/
 private lemma wHat_mul_unit {χ : DirichletCharacter ℂ N} {W : (Fin 2 → ZMod N) → ℂ}
     (hW : IsCharWeight χ W) (δ : (ZMod N)ˣ) (x y : ZMod N) :
     wHat W (δ * x) (δ * y) = χ δ * wHat W x y := by
-  set b₁ : SL(2, ZMod N) := ⟨!![((δ⁻¹ : (ZMod N)ˣ) : ZMod N), 0; 0, (δ : ZMod N)], by
-    rw [Matrix.det_fin_two_of]
-    simp⟩ with hb₁
-  have h10 : b₁ 1 0 = 0 := rfl
-  have h11 : b₁ 1 1 = δ := rfl
-  have hinv : ((b₁⁻¹ : SL(2, ZMod N)) : Matrix (Fin 2) (Fin 2) (ZMod N)) =
-      !![(δ : ZMod N), 0; 0, ((δ⁻¹ : (ZMod N)ˣ) : ZMod N)] := by
-    rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb₁]
-  have hlaw : ∀ a c : ZMod N,
-      W ![a * δ, c * ((δ⁻¹ : (ZMod N)ˣ) : ZMod N)] = χ δ * W ![a, c] := by
-    intro a c
-    have := hW b₁ h10 ![a, c]
-    rw [hinv, h11] at this
-    convert this using 2
-    funext i
-    fin_cases i <;> simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two]
   unfold wHat
   rw [Finset.mul_sum]
   refine Fintype.sum_equiv (Units.mulRight δ) _ _ fun b ↦ ?_
   simp only [Units.mulRight_apply]
-  have h1 := hlaw x (b * δ)
-  rw [mul_assoc, Units.mul_inv, mul_one] at h1
+  have h1 := hW.apply_vec δ 0 x (b * δ)
+  rw [mul_assoc, Units.mul_inv, mul_one, mul_zero, sub_zero] at h1
   rw [mul_comm (δ : ZMod N) x, h1]
   ring_nf
 
@@ -470,21 +467,8 @@ private lemma wHat_mul_unit {χ : DirichletCharacter ℂ N} {W : (Fin 2 → ZMod
 private lemma wHat_eq_zero_of_mul_ne_zero {χ : DirichletCharacter ℂ N}
     {W : (Fin 2 → ZMod N) → ℂ} (hW : IsCharWeight χ W) {x y : ZMod N} (hxy : x * y ≠ 0) :
     wHat W x y = 0 := by
-  set b₂ : SL(2, ZMod N) := ⟨!![1, 1; 0, 1], by rw [Matrix.det_fin_two_of]; simp⟩ with hb₂
-  have h10 : b₂ 1 0 = 0 := rfl
-  have h11 : b₂ 1 1 = 1 := rfl
-  have hinv : ((b₂⁻¹ : SL(2, ZMod N)) : Matrix (Fin 2) (Fin 2) (ZMod N)) = !![1, -1; 0, 1] := by
-    rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb₂]
-  have hlaw : ∀ a c : ZMod N, W ![a, c - a] = W ![a, c] := by
-    intro a c
-    have := hW b₂ h10 ![a, c]
-    rw [hinv, h11, map_one, one_mul] at this
-    convert this using 2
-    funext i
-    fin_cases i <;> simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two]
-    ring
+  have hlaw : ∀ a c : ZMod N, W ![a, c - a] = W ![a, c] := fun a c ↦ by
+    simpa using hW.apply_vec 1 1 a c
   have hne : (ZMod.stdAddChar (x * y) : ℂ) ≠ 0 := by
     rw [ZMod.stdAddChar_apply]
     exact Circle.coe_ne_zero _
@@ -502,30 +486,49 @@ private lemma wHat_eq_zero_of_mul_ne_zero {χ : DirichletCharacter ℂ N}
     rw [sub_mul, one_mul, ← hshift, sub_self]
   exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr (Ne.symm hne1))
 
+/-- For `e, f > 0`, the sum of `F(a / e, m / f)` over the pairs `(a, m)` in `n.divisorsAntidiagonal`
+with `e ∣ a` and `f ∣ m` is the sum of `F` over `(n / (e f)).divisorsAntidiagonal` if `e f ∣ n`, and
+`0` otherwise. -/
+private lemma sum_divisorsAntidiagonal_ite_dvd (F : ℕ → ℕ → ℂ) {e f : ℕ} (he : 0 < e) (hf : 0 < f)
+    (n : ℕ) :
+    ∑ p ∈ n.divisorsAntidiagonal, (if e ∣ p.1 ∧ f ∣ p.2 then F (p.1 / e) (p.2 / f) else 0) =
+      if e * f ∣ n then ∑ p ∈ (n / (e * f)).divisorsAntidiagonal, F p.1 p.2 else 0 := by
+  rw [← Finset.sum_filter]
+  split_ifs with hn
+  · obtain ⟨M, rfl⟩ := hn
+    have hef : 0 < e * f := Nat.mul_pos he hf
+    rw [Nat.mul_div_cancel_left M hef]
+    symm
+    refine Finset.sum_bij (fun p _ ↦ (e * p.1, f * p.2)) ?_ ?_ ?_ ?_
+    · rintro ⟨a, m⟩ h
+      obtain ⟨rfl, hne⟩ := Nat.mem_divisorsAntidiagonal.mp h
+      simp only [Finset.mem_filter, Nat.mem_divisorsAntidiagonal, dvd_mul_right, and_self, and_true]
+      exact ⟨by ring, mul_ne_zero hef.ne' hne⟩
+    · rintro p _ q _ hpq
+      simp only [Prod.mk.injEq] at hpq
+      exact Prod.ext (Nat.eq_of_mul_eq_mul_left he hpq.1) (Nat.eq_of_mul_eq_mul_left hf hpq.2)
+    · rintro ⟨a, m⟩ h
+      simp only [Finset.mem_filter, Nat.mem_divisorsAntidiagonal] at h
+      obtain ⟨⟨ham, hne⟩, ⟨a, rfl⟩, ⟨m, rfl⟩⟩ := h
+      refine ⟨(a, m), Nat.mem_divisorsAntidiagonal.mpr
+        ⟨Nat.eq_of_mul_eq_mul_left hef ?_, right_ne_zero_of_mul hne⟩, rfl⟩
+      rw [← ham]
+      ring
+    · intro p _
+      simp only [Nat.mul_div_cancel_left _ he, Nat.mul_div_cancel_left _ hf]
+  · refine Finset.sum_eq_zero fun p hp ↦ absurd ?_ hn
+    obtain ⟨hp, h1, h2⟩ := Finset.mem_filter.mp hp
+    exact (Nat.mem_divisorsAntidiagonal.mp hp).1 ▸ mul_dvd_mul h1 h2
+
 private lemma sum_divisors_mul_ite (m : ℕ) :
     ∑ d ∈ (N * m).divisors, (((N * m) / d : ℕ) : ℂ) * (if (d : ZMod N) = 0 then 1 else 0) =
       ((ArithmeticFunction.sigma 1 m : ℕ) : ℂ) := by
   have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hsub : m.divisors.image (N * ·) ⊆ (N * m).divisors := by
-    intro d hd
-    obtain ⟨d', hd', rfl⟩ := Finset.mem_image.mp hd
-    rw [Nat.mem_divisors] at hd' ⊢
-    exact ⟨Nat.mul_dvd_mul_left N hd'.1, Nat.mul_ne_zero (NeZero.ne N) hd'.2⟩
-  rw [← Finset.sum_subset hsub, Finset.sum_image fun x _ y _ h ↦ Nat.eq_of_mul_eq_mul_left hN h]
-  · have h1 : ((ArithmeticFunction.sigma 1 m : ℕ) : ℂ) = ∑ d ∈ m.divisors, ((m / d : ℕ) : ℂ) := by
-      rw [ArithmeticFunction.sigma_one_apply, Nat.cast_sum]
-      exact (Nat.sum_div_divisors m _).symm
-    rw [h1]
-    refine Finset.sum_congr rfl fun d _ ↦ ?_
-    simp [Nat.mul_div_mul_left _ _ hN]
-  · intro d hd hnot
-    have h : ¬ ((d : ZMod N) = 0) := by
-      rw [ZMod.natCast_eq_zero_iff]
-      rintro ⟨d', rfl⟩
-      refine hnot (Finset.mem_image.mpr ⟨d', Nat.mem_divisors.mpr ⟨?_, fun h0 ↦ ?_⟩, rfl⟩)
-      · exact Nat.dvd_of_mul_dvd_mul_left hN (Nat.dvd_of_mem_divisors hd)
-      · exact (Nat.mem_divisors.mp hd).2 (by simp [h0])
-    simp [h]
+  have h := sum_divisorsAntidiagonal_ite_dvd (fun _ k ↦ (k : ℂ)) hN one_pos (N * m)
+  rw [Nat.sum_divisorsAntidiagonal
+    (fun d k ↦ if N ∣ d ∧ 1 ∣ k then ((k / 1 : ℕ) : ℂ) else 0), mul_one,
+    Nat.mul_div_cancel_left m hN, Nat.sum_divisorsAntidiagonal' (fun _ k ↦ (k : ℂ))] at h
+  simpa [ZMod.natCast_eq_zero_iff, ArithmeticFunction.sigma_one_apply] using h
 
 /-- An expansion in `q_N = exp(2πiτ / N)` supported on the multiples of `N` is an expansion in
 `q = exp(2πiτ)`. -/
@@ -544,6 +547,12 @@ private lemma hasSum_qParam_one {a : ℕ → ℂ} {S : ℂ} (τ : ℍ) (ha : ∀
     field_simp [Nat.cast_ne_zero.mpr (NeZero.ne N)]
   refine ((hinj.hasSum_iff hzero).mpr h).congr_fun fun n ↦ ?_
   simp only [Function.comp_apply, smul_eq_mul, pow_mul, hQ]
+
+omit [NeZero N] in
+private lemma one_mem_strictPeriods_gamma1 :
+    (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
+  rw [strictPeriods_Gamma1]
+  exact AddSubgroup.mem_zmultiples 1
 
 /-- **The `q`-coefficients of a character combination.** For `N ≥ 1`, an even Dirichlet character
 `χ` modulo `N` (`χ (-1) = 1`), a weight `W` with `W 0 = 0` changing by `χ` and `m ≥ 1`, the
@@ -573,12 +582,10 @@ private lemma qCoeff_combGamma1 {χ : DirichletCharacter ℂ N} (hχ : χ (-1) =
     rw [wHat_eq_zero_of_mul_ne_zero hW hprod,
       wHat_eq_zero_of_mul_ne_zero hW (by rwa [neg_mul_neg]), ite_eq_right hd0]
     ring
-  have hΓ : (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)).strictPeriods :=
-    by rw [strictPeriods_Gamma1]; exact AddSubgroup.mem_zmultiples 1
   have hq : ModularFormClass.qCoeff (combGamma1 χ W hW) m = a (N * m) := by
     rw [ModularFormClass.qCoeff_eq]
-    refine (ModularFormClass.qExpansion_coeff_unique (c := fun n ↦ a (N * n)) one_pos hΓ
-      (fun τ ↦ ?_) m).symm
+    refine (ModularFormClass.qExpansion_coeff_unique (c := fun n ↦ a (N * n)) one_pos
+      one_mem_strictPeriods_gamma1 (fun τ ↦ ?_) m).symm
     refine hasSum_qParam_one τ hsupp ?_
     have h := hasSum_sum (s := Finset.univ) fun (v : {v : Fin 2 → ZMod N // v ≠ 0}) _ ↦
       (hasSum_weierstrassTorsion_qExpansion N v.2 τ).mul_left (W v)
@@ -847,30 +854,13 @@ private lemma sum_strat_mul_coef (hD : D ∣ N) [NeZero (N / D)] (h : ZMod N →
 
 end Lemmas
 
-private lemma sigmaChar_eq_sum_div {u v : ℕ} (ψ : DirichletCharacter ℂ u)
+private lemma sigmaChar_eq_sum_divisorsAntidiagonal {u v : ℕ} (ψ : DirichletCharacter ℂ u)
     (φ : DirichletCharacter ℂ v) (n : ℕ) :
     sigmaChar 1 ψ φ n =
-      ∑ d ∈ n.divisors, ψ (d : ZMod u) * φ ((n / d : ℕ) : ZMod v) * ((n / d : ℕ) : ℂ) := by
-  rw [sigmaChar, ← Nat.sum_div_divisors n
-    (fun m ↦ ψ ((n / m : ℕ) : ZMod u) * φ (m : ZMod v) * (m : ℂ) ^ 1)]
-  refine Finset.sum_congr rfl fun d hd ↦ ?_
-  have hd' := Nat.mem_divisors.mp hd
-  rw [Nat.div_div_self hd'.1 hd'.2, pow_one]
-
-/-- Reindexing a divisor sum along `d' ↦ D d'` when the summand vanishes off the image. -/
-private lemma sum_divisors_eq_of_vanish {a b D : ℕ} (F : ℕ → ℂ) (hD : 0 < D)
-    (hsub : ∀ d' ∈ b.divisors, D * d' ∈ a.divisors)
-    (hvan : ∀ d ∈ a.divisors, F d ≠ 0 → ∃ d' ∈ b.divisors, d = D * d') :
-    ∑ d ∈ a.divisors, F d = ∑ d' ∈ b.divisors, F (D * d') := by
-  rw [← Finset.sum_image (f := F) (g := (D * ·))
-    fun x _ y _ hxy ↦ Nat.eq_of_mul_eq_mul_left hD hxy]
-  symm
-  refine Finset.sum_subset (fun d hd ↦ ?_) (fun d hd hnot ↦ ?_)
-  · obtain ⟨d', hd', rfl⟩ := Finset.mem_image.mp hd
-    exact hsub d' hd'
-  · by_contra hF
-    obtain ⟨d', hd', rfl⟩ := hvan d hd hF
-    exact hnot (Finset.mem_image.mpr ⟨d', hd', rfl⟩)
+      ∑ p ∈ n.divisorsAntidiagonal, ψ (p.1 : ZMod u) * φ (p.2 : ZMod v) * (p.2 : ℂ) := by
+  rw [sigmaChar, Nat.sum_divisorsAntidiagonal' (fun a m ↦ ψ (a : ZMod u) * φ (m : ZMod v) *
+    (m : ℂ))]
+  simp only [pow_one]
 
 /-- For `D, K ∣ N` with `N ∣ D K`, the divisor sum `phiSeq` of `strat N D ψ ⊗ strat N K φ` is
 `K degen σ₁^{ψ,φ} (D K / N)`. -/
@@ -882,58 +872,23 @@ private lemma phiSeq_strat [NeZero N] {D K : ℕ} (hD : D ∣ N) (hK : K ∣ N) 
   have hD0 : 0 < D := Nat.pos_of_dvd_of_pos hD hN
   have hK0 : 0 < K := Nat.pos_of_dvd_of_pos hK hN
   obtain ⟨m, hm⟩ := hDK
-  have hm0 : 0 < m := Nat.pos_of_ne_zero fun h0 ↦ by
-    rw [h0, mul_zero] at hm
-    exact (Nat.mul_pos hD0 hK0).ne' hm
-  have key : ∀ d, d ∣ N * n → D ∣ d → K ∣ N * n / d → m * (d / D * (N * n / d / K)) = n := by
-    intro d hd hDd hKd
-    apply Nat.eq_of_mul_eq_mul_left hN
-    calc N * (m * (d / D * (N * n / d / K))) = (N * m) * (d / D * (N * n / d / K)) := by ring
-      _ = (D * (d / D)) * (K * (N * n / d / K)) := by rw [← hm]; ring
-      _ = N * n := by
-        rw [Nat.mul_div_cancel' hDd, Nat.mul_div_cancel' hKd, Nat.mul_div_cancel' hd]
-  rw [hm, Nat.mul_div_cancel_left m hN]
-  simp only [phiSeq, degen, strat_natCast hD, strat_natCast hK]
-  by_cases hmn : m ∣ n
-  · obtain ⟨n', rfl⟩ := hmn
-    simp only [dvd_mul_right, ↓reduceIte, Nat.mul_div_cancel_left n' hm0]
-    have hNn : N * (m * n') = D * (K * n') := by rw [← mul_assoc, ← hm, mul_assoc]
-    refine (sum_divisors_eq_of_vanish (b := n') _ hD0 ?_ ?_).trans ?_
-    · intro d' hd'
-      rw [Nat.mem_divisors] at hd' ⊢
-      refine ⟨?_, mul_ne_zero hN.ne' (mul_ne_zero hm0.ne' hd'.2)⟩
-      rw [hNn]
-      exact Nat.mul_dvd_mul_left D (Dvd.dvd.mul_left hd'.1 K)
-    · intro d hd hF
-      rw [Nat.mem_divisors] at hd
-      have hDd : D ∣ d := by
-        by_contra hc
-        exact hF (by simp only [hc, ↓reduceIte, zero_mul, mul_zero])
-      have hKd : K ∣ N * (m * n') / d := by
-        by_contra hc
-        exact hF (by simp only [hc, ↓reduceIte, mul_zero])
-      have h2 : d / D * (N * (m * n') / d / K) = n' :=
-        Nat.eq_of_mul_eq_mul_left hm0 (key d hd.1 hDd hKd)
-      refine ⟨d / D, Nat.mem_divisors.mpr ⟨Dvd.intro _ h2, ?_⟩, (Nat.mul_div_cancel' hDd).symm⟩
-      rintro rfl
-      exact hd.2 (by rw [mul_zero, mul_zero])
-    · rw [sigmaChar_eq_sum_div ψ φ n', Finset.mul_sum]
-      refine Finset.sum_congr rfl fun d' hd' ↦ ?_
-      have hd'n : d' ∣ n' := Nat.dvd_of_mem_divisors hd'
-      have e1 : N * (m * n') / (D * d') = K * (n' / d') := by
-        rw [hNn, Nat.mul_div_mul_left _ _ hD0, Nat.mul_div_assoc _ hd'n]
-      simp only [e1, dvd_mul_right, ↓reduceIte, Nat.mul_div_cancel_left _ hD0,
-        Nat.mul_div_cancel_left _ hK0]
-      rw [Nat.cast_mul]
+  have h := sum_divisorsAntidiagonal_ite_dvd
+    (fun a b ↦ (K : ℂ) * (ψ (a : ZMod (N / D)) * φ (b : ZMod (N / K)) * (b : ℂ))) hD0 hK0 (N * n)
+  simp only [hm, Nat.mul_dvd_mul_iff_left hN, Nat.mul_div_mul_left _ _ hN] at h
+  rw [hm, Nat.mul_div_cancel_left m hN, degen, mul_ite, mul_zero,
+    sigmaChar_eq_sum_divisorsAntidiagonal, Finset.mul_sum, ← h, phiSeq,
+    ← Nat.sum_divisorsAntidiagonal
+      (fun d k ↦ (k : ℂ) * (strat N D ψ (d : ZMod N) * strat N K φ (k : ZMod N)))]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  rw [strat_natCast hD, strat_natCast hK]
+  by_cases h1 : D ∣ p.1
+  · by_cases h2 : K ∣ p.2
+    · obtain ⟨b, hb⟩ := h2
+      simp only [h1, hb, dvd_mul_right, and_self, ↓reduceIte, Nat.mul_div_cancel_left b hK0]
+      push_cast
       ring
-  · simp only [hmn, ↓reduceIte, mul_zero]
-    refine Finset.sum_eq_zero fun d hd ↦ ?_
-    rw [Nat.mem_divisors] at hd
-    by_cases hDd : D ∣ d
-    · by_cases hKd : K ∣ N * n / d
-      · exact absurd (Dvd.intro _ (key d hd.1 hDd hKd)) hmn
-      · simp only [hKd, ↓reduceIte, mul_zero]
-    · simp only [hDd, ↓reduceIte, zero_mul, mul_zero]
+    · simp [h2]
+  · simp [h1]
 
 private lemma eq_sum_stratCoef [NeZero N] {D K : ℕ} (hD : D ∣ N) (hK : K ∣ N) [NeZero (N / D)]
     [NeZero (N / K)] (g : ZMod N → ZMod N → ℂ) (x y : ZMod N) :
@@ -1025,14 +980,6 @@ private lemma stratCoef_eq_zero_of_support [NeZero N] {D K : ℕ} (hD : D ∣ N)
 
 /-! #### Divisor sums of lifted characters -/
 
-private lemma sigmaChar_eq_sum_divisorsAntidiagonal {u v : ℕ} (ψ : DirichletCharacter ℂ u)
-    (φ : DirichletCharacter ℂ v) (n : ℕ) :
-    sigmaChar 1 ψ φ n =
-      ∑ p ∈ n.divisorsAntidiagonal, ψ (p.1 : ZMod u) * φ (p.2 : ZMod v) * (p.2 : ℂ) := by
-  rw [sigmaChar, Nat.sum_divisorsAntidiagonal' (fun a m ↦ ψ (a : ZMod u) * φ (m : ZMod v) *
-    (m : ℂ))]
-  simp only [pow_one]
-
 /-- For `u ∣ A`, `(ψ↑A)(a) = ∑_{e ∣ A, e ∣ a} μ(e) ψ(a)`. -/
 private lemma changeLevel_natCast_eq_sum_moebius {u A : ℕ} [NeZero A] (hu : u ∣ A)
     (ψ : DirichletCharacter ℂ u) (a : ℕ) :
@@ -1059,46 +1006,15 @@ private lemma sum_divisorsAntidiagonal_dvd_dvd {u v : ℕ} (ψ : DirichletCharac
     ∑ p ∈ n.divisorsAntidiagonal,
         (if e ∣ p.1 ∧ f ∣ p.2 then ψ (p.1 : ZMod u) * φ (p.2 : ZMod v) * (p.2 : ℂ) else 0) =
       ψ (e : ZMod u) * φ (f : ZMod v) * (f : ℂ) * degen (sigmaChar 1 ψ φ) (e * f) n := by
-  by_cases hn : e * f ∣ n
-  · obtain ⟨M, rfl⟩ := hn
-    have hef : 0 < e * f := Nat.mul_pos he hf
-    have hset : (e * f * M).divisorsAntidiagonal.filter (fun p ↦ e ∣ p.1 ∧ f ∣ p.2) =
-        M.divisorsAntidiagonal.image (fun p ↦ (e * p.1, f * p.2)) := by
-      ext ⟨a, m⟩
-      simp only [Finset.mem_filter, Nat.mem_divisorsAntidiagonal, Finset.mem_image,
-        Prod.mk.injEq, Prod.exists]
-      constructor
-      · rintro ⟨⟨ham, hne⟩, ⟨a', rfl⟩, ⟨m', rfl⟩⟩
-        refine ⟨a', m', ⟨?_, ?_⟩, rfl, rfl⟩
-        · apply Nat.eq_of_mul_eq_mul_left hef
-          rw [← ham]
-          ring
-        · rintro rfl
-          simp at hne
-      · rintro ⟨a', m', ⟨ham, hne⟩, rfl, rfl⟩
-        refine ⟨⟨?_, ?_⟩, dvd_mul_right e a', dvd_mul_right f m'⟩
-        · rw [← ham]
-          ring
-        · exact mul_ne_zero hef.ne' hne
-    have hinj : Set.InjOn (fun p : ℕ × ℕ ↦ (e * p.1, f * p.2))
-        (M.divisorsAntidiagonal : Set (ℕ × ℕ)) := by
-      intro p _ q _ hpq
-      simp only [Prod.mk.injEq] at hpq
-      exact Prod.ext (Nat.eq_of_mul_eq_mul_left he hpq.1) (Nat.eq_of_mul_eq_mul_left hf hpq.2)
-    have hdeg : degen (sigmaChar 1 ψ φ) (e * f) (e * f * M) = sigmaChar 1 ψ φ M := by
-      simp only [degen, dvd_mul_right, ↓reduceIte, Nat.mul_div_cancel_left M hef]
-    rw [← Finset.sum_filter, hset, Finset.sum_image hinj, hdeg,
-      sigmaChar_eq_sum_divisorsAntidiagonal, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
+  have h := sum_divisorsAntidiagonal_ite_dvd (fun a m ↦ ψ ((e * a : ℕ) : ZMod u) *
+    φ ((f * m : ℕ) : ZMod v) * ((f * m : ℕ) : ℂ)) he hf n
+  rw [degen, mul_ite, mul_zero, sigmaChar_eq_sum_divisorsAntidiagonal, Finset.mul_sum]
+  refine (Finset.sum_congr rfl fun p _ ↦ ?_).trans (h.trans ?_)
+  · refine ite_congr rfl (fun hp ↦ ?_) fun _ ↦ rfl
+    rw [Nat.mul_div_cancel' hp.1, Nat.mul_div_cancel' hp.2]
+  · refine ite_congr rfl (fun _ ↦ Finset.sum_congr rfl fun p _ ↦ ?_) fun _ ↦ rfl
     simp only [Nat.cast_mul, map_mul]
     ring
-  · have hdeg : degen (sigmaChar 1 ψ φ) (e * f) n = 0 := by
-      simp only [degen, hn, ↓reduceIte]
-    rw [hdeg, mul_zero]
-    refine Finset.sum_eq_zero fun p hp ↦ ?_
-    have hnot : ¬ (e ∣ p.1 ∧ f ∣ p.2) := fun ⟨h1, h2⟩ ↦
-      hn ((Nat.mem_divisorsAntidiagonal.mp hp).1 ▸ mul_dvd_mul h1 h2)
-    simp only [hnot, ↓reduceIte]
 
 /-- **Divisor sums of lifted characters.** For `u ∣ A` and `v ∣ B`,
 `σ₁^{ψ↑A, φ↑B}(n) = ∑_{e ∣ A} ∑_{f ∣ B} μ(e) μ(f) ψ(e) φ(f) f σ₁^{ψ,φ}(n / (e f))`, the term of
@@ -1163,15 +1079,7 @@ private lemma gcd_val_mem_divisors (x : ZMod N) : Nat.gcd x.val N ∈ N.divisors
 private lemma sum_strata (f : ℂ) (x y : ZMod N) :
     ∑ D ∈ N.divisors, ∑ K ∈ N.divisors,
       (if Nat.gcd x.val N = D ∧ Nat.gcd y.val N = K then f else 0) = f := by
-  rw [Finset.sum_eq_single (Nat.gcd x.val N)]
-  · rw [Finset.sum_eq_single (Nat.gcd y.val N)]
-    · simp
-    · intro K _ hK
-      simp [Ne.symm hK]
-    · exact fun h ↦ absurd (gcd_val_mem_divisors y) h
-  · intro D _ hD
-    exact Finset.sum_eq_zero fun K _ ↦ by simp [Ne.symm hD]
-  · exact fun h ↦ absurd (gcd_val_mem_divisors x) h
+  simp [ite_and, gcd_val_mem_divisors, -Nat.mem_divisors]
 
 omit [NeZero N] in
 private lemma gcd_val_unit_mul (δ : (ZMod N)ˣ) (x : ZMod N) :
@@ -1203,41 +1111,18 @@ private lemma wStr_support {W : (Fin 2 → ZMod N) → ℂ} (hW : IsCharWeight �
 
 private lemma strat_one_apply {D : ℕ} (hD : D ∣ N) (x : ZMod N) :
     strat N D (1 : DirichletCharacter ℂ (N / D)) x = if Nat.gcd x.val N = D then 1 else 0 := by
-  have hD0 : 0 < D := Nat.pos_of_dvd_of_pos hD (Nat.pos_of_ne_zero (NeZero.ne N))
-  unfold strat
-  by_cases hDx : D ∣ x.val
-  · rw [ite_eq_left hDx]
-    obtain ⟨a, ha⟩ := hDx
-    obtain ⟨b, hb⟩ := hD
-    have hb0 : N / D = b := by rw [hb, Nat.mul_div_cancel_left _ hD0]
-    have hgcd : Nat.gcd x.val N = D * Nat.gcd a b := by rw [ha, hb, Nat.gcd_mul_left]
-    have hxa : x.val / D = a := by rw [ha, Nat.mul_div_cancel_left _ hD0]
-    rw [hxa, hgcd]
-    by_cases hab : Nat.gcd a b = 1
-    · rw [MulChar.one_apply (by rw [ZMod.isUnit_iff_coprime, hb0]; exact hab), hab, mul_one]
-      simp
-    · rw [MulChar.map_nonunit _ (by rw [ZMod.isUnit_iff_coprime, hb0]; exact hab)]
-      have : D * Nat.gcd a b ≠ D := fun h ↦
-        hab (Nat.eq_of_mul_eq_mul_left hD0 (h.trans (mul_one D).symm))
-      simp [this]
-  · have : Nat.gcd x.val N ≠ D := fun h ↦ hDx (h ▸ Nat.gcd_dvd_left _ _)
-    simp [hDx, this]
+  by_cases hg : Nat.gcd x.val N = D
+  · obtain ⟨hDx, hu⟩ := isUnit_of_gcd_eq (NeZero.ne N) hg
+    rw [strat, ite_eq_left hDx, ite_eq_left hg, MulChar.one_apply hu]
+  · rw [ite_eq_right hg]
+    exact by_contra fun h ↦ hg (gcd_eq_of_strat_ne_zero hD h)
 
 private lemma strat_self_one_apply (y : ZMod N) :
     strat N N (1 : DirichletCharacter ℂ (N / N)) y = if y = 0 then 1 else 0 := by
-  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hsub : Subsingleton (ZMod (N / N)) := ZMod.subsingleton_iff.mpr (Nat.div_self hN)
-  unfold strat
-  by_cases hy : y = 0
-  · subst hy
-    have hu : IsUnit (((ZMod.val (0 : ZMod N)) / N : ℕ) : ZMod (N / N)) := by
-      rw [Subsingleton.elim (((ZMod.val (0 : ZMod N)) / N : ℕ) : ZMod (N / N)) 1]
-      exact isUnit_one
-    rw [ite_eq_left (by simp), ite_eq_left rfl]
-    exact MulChar.one_apply hu
-  · have : ¬ N ∣ y.val := fun h ↦
-      hy ((ZMod.val_eq_zero y).mp (Nat.eq_zero_of_dvd_of_lt h (ZMod.val_lt y)))
-    simp [hy, this]
+  rw [strat_one_apply dvd_rfl]
+  refine ite_congr (propext ?_) (fun _ ↦ rfl) fun _ ↦ rfl
+  rw [Nat.gcd_eq_right_iff_dvd, ← ZMod.val_eq_zero]
+  exact ⟨fun h ↦ Nat.eq_zero_of_dvd_of_lt h (ZMod.val_lt y), fun h ↦ h ▸ dvd_zero N⟩
 
 /-- **The total weight**: `∑_w W(w) = ∑_{D ∣ N} c_{D,N}(1, 1) φ(N / D)`. -/
 private lemma sum_eq_sum_stratCoef (W : (Fin 2 → ZMod N) → ℂ) :
@@ -1517,15 +1402,8 @@ private lemma stratum_mem {W : (Fin 2 → ZMod N) → ℂ} (hW : IsCharWeight χ
         · simp only [h, ↓reduceIte, add_zero]
           ring
       have hdouble : ∀ X : ℂ, ∑ ψ : DirichletCharacter ℂ (N / D),
-          ∑ φ : DirichletCharacter ℂ (N / K), (if ψ = 1 ∧ φ = 1 then X else 0) = X := by
-        intro X
-        rw [Finset.sum_eq_single (1 : DirichletCharacter ℂ (N / D))]
-        · rw [Finset.sum_eq_single (1 : DirichletCharacter ℂ (N / K))]
-          · simp
-          · exact fun φ _ hφ ↦ by simp [hφ]
-          · exact fun h ↦ absurd (Finset.mem_univ _) h
-        · exact fun ψ _ hψ ↦ Finset.sum_eq_zero fun φ _ ↦ by simp [hψ]
-        · exact fun h ↦ absurd (Finset.mem_univ _) h
+          ∑ φ : DirichletCharacter ℂ (N / K), (if ψ = 1 ∧ φ = 1 then X else 0) = X := fun X ↦ by
+        simp [ite_and]
       rw [Finset.sum_congr rfl fun ψ _ ↦ Finset.sum_congr rfl fun φ _ ↦ hsep ψ φ]
       simp only [Finset.sum_add_distrib]
       rw [hdouble]
@@ -1595,12 +1473,6 @@ end ChangeBasis
 section Basis
 
 variable {N : ℕ} [NeZero N]
-
-omit [NeZero N] in
-private lemma one_mem_strictPeriods_gamma1 :
-    (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
-  rw [strictPeriods_Gamma1]
-  exact AddSubgroup.mem_zmultiples 1
 
 /-- The `q`-expansion at `i∞`, as a linear map on modular forms of weight two for `Γ₁(N)`. -/
 private def qExpansionₗ (N : ℕ) [NeZero N] : ModularForm (Gamma1 N) 2 →ₗ[ℂ] PowerSeries ℂ where
@@ -1783,16 +1655,19 @@ theorem linearIndependent_mkQ_eisensteinTwo (N : ℕ) [NeZero N] {χ : Dirichlet
     have h := DFunLike.congr_fun hF0 T'
     simpa only [hF, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.coe_zero,
       Pi.zero_apply] using h
+  have hφl : ∀ T, φ (Sum.inl T) = Finsupp.single T.1 1 := fun _ ↦ rfl
+  have hφr : ∀ t, φ (Sum.inr t) = Finsupp.single (trivTriple t.2.2.2 one_ne_zero (one_dvd N)) 1 -
+      Finsupp.single (trivTriple t.2.2.2 (zero_lt_one.trans t.2.1).ne' t.2.2.1)
+        (t.1 : ℂ) :=
+    fun _ ↦ rfl
   rcases i with T₀ | t₀
   · have h := hval T₀.1
     rw [Finset.sum_eq_single (Sum.inl T₀)] at h
     · simpa [φ] using h
     · rintro (T | t) _ hne
-      · rw [show φ (Sum.inl T) = Finsupp.single T.1 1 from rfl, Finsupp.single_eq_of_ne
+      · rw [hφl, Finsupp.single_eq_of_ne
           (fun h' ↦ hne (congrArg Sum.inl (Subtype.ext h'.symm))), mul_zero]
-      · rw [show φ (Sum.inr t) = Finsupp.single (trivTriple t.2.2.2 one_ne_zero (one_dvd N)) 1 -
-            Finsupp.single (trivTriple t.2.2.2 (zero_lt_one.trans t.2.1).ne' t.2.2.1)
-              (t.1 : ℂ) from rfl, Finsupp.sub_apply,
+      · rw [hφr, Finsupp.sub_apply,
           Finsupp.single_eq_of_ne (hTne T₀ t.2.2.2 one_ne_zero (one_dvd N)).symm,
           Finsupp.single_eq_of_ne (hTne T₀ t.2.2.2 (zero_lt_one.trans t.2.1).ne' t.2.2.1).symm,
           sub_zero, mul_zero]
@@ -1804,19 +1679,15 @@ theorem linearIndependent_mkQ_eisensteinTwo (N : ℕ) [NeZero N] {χ : Dirichlet
       hne (congrArg CharacterTriple.t h').symm
     have h := hval B₀
     rw [Finset.sum_eq_single (Sum.inr t₀)] at h
-    · rw [show φ (Sum.inr t₀) = Finsupp.single (trivTriple t₀.2.2.2 one_ne_zero (one_dvd N)) 1 -
-          Finsupp.single B₀ (t₀.1 : ℂ) from rfl, Finsupp.sub_apply,
+    · rw [hφr, Finsupp.sub_apply,
         Finsupp.single_eq_of_ne (hBt t₀ one_ne_zero (one_dvd N) (ne_of_lt t₀.2.1)),
         Finsupp.single_eq_same, zero_sub, mul_neg, neg_eq_zero] at h
       exact (mul_eq_zero.mp h).resolve_right ht₀
     · rintro (T | t) _ hne
-      · rw [show φ (Sum.inl T) = Finsupp.single T.1 1 from rfl,
-          Finsupp.single_eq_of_ne (hTne T t₀.2.2.2 (zero_lt_one.trans t₀.2.1).ne' t₀.2.2.1),
+      · rw [hφl, Finsupp.single_eq_of_ne (hTne T t₀.2.2.2 (zero_lt_one.trans t₀.2.1).ne' t₀.2.2.1),
           mul_zero]
       · have htt : t.1 ≠ t₀.1 := fun h' ↦ hne (congrArg Sum.inr (Subtype.ext h'))
-        rw [show φ (Sum.inr t) = Finsupp.single (trivTriple t.2.2.2 one_ne_zero (one_dvd N)) 1 -
-            Finsupp.single (trivTriple t.2.2.2 (zero_lt_one.trans t.2.1).ne' t.2.2.1)
-              (t.1 : ℂ) from rfl, Finsupp.sub_apply,
+        rw [hφr, Finsupp.sub_apply,
           Finsupp.single_eq_of_ne (hBt t one_ne_zero (one_dvd N) (ne_of_lt t₀.2.1)),
           Finsupp.single_eq_of_ne (hBt t (zero_lt_one.trans t.2.1).ne' t.2.2.1 htt), sub_zero,
           mul_zero]
