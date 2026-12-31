@@ -1,6 +1,6 @@
 # Halting from the empty tape is undecidable for deterministic Turing machines
 
-A deterministic Turing machine here has a finite deterministic control, which reads and rewrites one tape symbol, moves left, right or stays, and chooses its next state. All cells of the tape start blank. Acceptance means visiting the designated state.
+A deterministic Turing machine here has a finite tape alphabet that contains a blank symbol, and a finite deterministic control, which reads and rewrites one tape symbol, moves left, right or stays, and chooses its next state. All cells of the tape start blank. Acceptance means visiting the designated state.
 
 The problem of deciding whether such a machine, started in its initial state on the empty tape, accepts is undecidable.
 
