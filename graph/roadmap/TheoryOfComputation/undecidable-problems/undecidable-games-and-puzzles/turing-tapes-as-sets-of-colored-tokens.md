@@ -19,14 +19,19 @@ For a move to the right the same holds for $I \cup \{h + 1\}$ with the two color
 Thus the position of the head is not stored: a step of the machine consists of operations that treat all tokens of one color
 alike and single out only the token with the smallest toughness.
 
-## Expansion
-
-A good expansion adds a page for the control: how the state of the machine and the symbol on the removed token determine
-the token that is added and the direction.
-
 ## Depends on
 
 None.
+
+## Proof depends on
+
+- The cells outside $I$ hold the blank, and $I\cup\{h-1\}$ and $I\cup\{h+1\}$ are intervals containing every cell that is not blank after the step, as $h\in I$ (plain text).
+- Arithmetic of the toughness after a move to the left: for $c>h$, $(c-h+2)+1=(c-(h-1))+2$; for $c<h$, $(h-c+2)-1=((h-1)-c)+2$, which is $2$ exactly when $c=h-1$; and the white token added with toughness $2$ ends with $3=|h-(h-1)|+2$; symmetrically for a move to the right (plain text).
+- One token per represented cell: on each side of the head the toughness $|c-h|+2$ is injective in $c$, the colours distinguish the two sides, and the head token is the only one of toughness $2$; the shifts by $+1$ on one colour and $-1$ on the other keep the toughnesses within each colour distinct, so the operations give a set with exactly one token for each cell of the new interval (plain text).
+
+## Expansion
+
+- Formalize the statement, derived here. The control, how the state and the symbol on the removed token determine the added token and the direction, is on [Running a Turing machine on colored tokens](running-a-turing-machine-on-colored-tokens.md).
 
 ## Sources
 
