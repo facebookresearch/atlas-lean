@@ -26,7 +26,7 @@ into the one-point compactification of $V$, based at $\infty$, induces a based h
 
 ## Proof depends on
 
-- [Collapse maps of open embeddings](collapse-maps-of-products-and-families.md), for the open embedding $V\to D(V)$, $w\mapsto w/\sqrt{1+\|w\|^2}$
+- [Collapse of the exterior of an open chart](../../../not-yet-classified/chart-collapse/collapse.md), for the open embedding $V\to D(V)$, $w\mapsto w/\sqrt{1+\|w\|^2}$
 - [A continuous surjection from a compact space to a Hausdorff space is quotient](../../../compactness/maps-from-compact-to-hausdorff/quotient-map.md)
 - [Fitting a compact neighbourhood inside a given one](../../../compactness/compact-neighbourhood-bases/fitting-a-compact-neighbourhood-inside-a-given-o.md), for the compactness of $D(V)$
 

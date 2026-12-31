@@ -6,7 +6,7 @@ $$
 c_e\colon(\mathbb R^m)^+\longrightarrow\nu^+
 $$
 
-be its [collapse map](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra-and-framed-bordism/collapse-maps-of-products-and-families.md) between the one-point compactifications, based at $\infty$: it sends $e(z)$ to $z$ for $z\in\nu$, and every point outside $e(\nu)$ to $\infty$.
+be its [collapse map](../../../../Topology/not-yet-classified/partial-proper-map/open-proper-extension-fun.md) between the one-point compactifications, based at $\infty$: it sends $e(z)$ to $z$ for $z\in\nu$, and every point outside $e(\nu)$ to $\infty$.
 
 The maps $c_e$, for all tubular neighbourhoods $e$ of $M$, are homotopic as based maps. As $M$ [has a tubular neighbourhood](existence-of-tubular-neighbourhoods.md), they define a class
 
@@ -21,7 +21,7 @@ the *collapse class* of $M$, which depends on the submanifold $M$ only. Its targ
 - [Normal bundle of a submanifold of Euclidean space](normal-bundle-of-a-submanifold-of-euclidean-space.md)
 - [Tubular neighbourhoods of a submanifold of Euclidean space](tubular-neighbourhoods-of-a-submanifold-of-euclidean-space.md)
 - [Existence of tubular neighbourhoods in Euclidean space](existence-of-tubular-neighbourhoods.md), for the definition of $c_M$
-- [Collapse maps of products and of families of open embeddings](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra-and-framed-bordism/collapse-maps-of-products-and-families.md), for $c_e$
+- [Extension by infinity off a domain](../../../../Topology/not-yet-classified/partial-proper-map/open-proper-extension-fun.md), for $c_e$ with the inverse on $e(\nu)$
 - [One-point compactification based at infinity](../../../../Topology/not-yet-classified/pointed-top-cat/one-point-pointed.md)
 - [The one-point compactification of a real vector space as a sphere](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra-and-framed-bordism/one-point-vector-space-sphere.md), for $S^m=(\mathbb R^m)^+$
 - [Thom space of a real vector bundle over a compact base](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra-and-framed-bordism/thom-space-of-a-real-vector-bundle-over-a-compact-base.md), for the description of $\nu^+$
@@ -29,7 +29,7 @@ the *collapse class* of $M$, which depends on the submanifold $M$ only. Its targ
 ## Proof depends on
 
 - [Any two tubular neighbourhoods are joined by a smooth family](smooth-families-joining-tubular-neighbourhoods.md)
-- [Collapse maps of families of open embeddings](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra-and-framed-bordism/collapse-maps-of-products-and-families.md)
+- [Joint continuity of collapse in an interval family](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra-and-framed-bordism/joint-continuity-of-collapse-in-an-interval-family.md)
 - [Inverse function theorem on manifolds](../diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md), for the openness of $(z,t)\mapsto(e_t(z),t)$
 
 ## Expansion

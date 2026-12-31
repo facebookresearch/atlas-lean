@@ -36,7 +36,8 @@ The linked pages on collapse classes give the collapse class of a closed submani
 
 - [Collapse class of a closed submanifold of Euclidean space](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/collapse-class-of-a-closed-submanifold.md)
 - [Collapse class of a product of submanifolds](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/collapse-class-of-a-product-of-submanifolds.md)
-- [Collapse maps of products and of families of open embeddings](../stable-homotopy-theory/spectra-and-framed-bordism/collapse-maps-of-products-and-families.md)
+- [Collapse of a product embedding under compactification](../stable-homotopy-theory/spectra-and-framed-bordism/collapse-of-a-product-embedding-under-compactification.md), for products and stabilization
+- [Joint continuity of collapse in an interval family](../stable-homotopy-theory/spectra-and-framed-bordism/joint-continuity-of-collapse-in-an-interval-family.md), for homotopies of collapse maps
 
 ## Sources
 

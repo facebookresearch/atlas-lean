@@ -19,7 +19,8 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [Framed bordism ring](framed-bordism-ring.md)
 - [The one-point compactification of a real vector space as a sphere](one-point-vector-space-sphere.md)
 - [Properness of projection along a compact factor](proper-compact-projection.md)
-- [Collapse maps of products and of families of open embeddings](collapse-maps-of-products-and-families.md)
+- [Collapse of a product embedding under compactification](collapse-of-a-product-embedding-under-compactification.md)
+- [Joint continuity of collapse in an interval family](joint-continuity-of-collapse-in-an-interval-family.md)
 - [Thom space of a real vector bundle over a compact base](thom-space-of-a-real-vector-bundle-over-a-compact-base.md)
 - [Pontryagin–Thom isomorphism for framed cobordism](pontryagin-thom-framed-bordism.md)
 - [Additivity of the homotopy category of spectra](additivity-homotopy-category-spectra.md) — finite biproducts and the canonical group law on maps.
