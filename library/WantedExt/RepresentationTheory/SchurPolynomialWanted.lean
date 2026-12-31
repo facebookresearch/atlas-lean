@@ -32,7 +32,7 @@ Lean indexes the variables and columns by `Fin N` from zero, so the exponent is
 `μ.rowLen j.val + (N - 1 - j.val)` and the zero partition is `(⊥ : YoungDiagram)`.
 
 Source: P. Etingof et al., *Introduction to Representation Theory*, authors' book copy,
-§5.21, definition preceding Proposition 5.21.1, p. 131 (not read; unverified). -/
+§5.21, definition preceding Proposition 5.21.1, p. 131. -/
 public def_wanted schurPolynomial (R : Type*) [CommRing R] (N : ℕ)
     (μ : YoungDiagram) (hμ : μ.colLen 0 ≤ N) :
     {s : MvPolynomial (Fin N) R // alternant R N ⊥ * s = alternant R N μ}

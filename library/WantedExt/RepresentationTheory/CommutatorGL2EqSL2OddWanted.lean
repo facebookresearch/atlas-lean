@@ -23,7 +23,7 @@ subgroup $[G, G]$ equals $\mathrm{SL}_2(F)$, the subgroup of matrices of determi
 realized as the range of `Matrix.SpecialLinearGroup.toGL`.
 
 Sources: P. Etingof et al., *Introduction to representation theory*,
-§5.25.2, Proposition 5.25.1, pp. 137–138 (not read; unverified). -/
+§5.25.2, Proposition 5.25.1, pp. 137–138. -/
 theorem_wanted commutator_gl2_eq_sl2_odd {F : Type*} [Field F] [Fintype F]
     (hF : Odd (Fintype.card F)) :
     commutator (GL (Fin 2) F) =

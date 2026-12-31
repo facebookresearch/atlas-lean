@@ -75,7 +75,7 @@ on `W`. Determinant localization permits expressions in entries of both `g` and 
 inverse entries are adjugate entries divided by the determinant.
 
 Source: P. Etingof et al., *Introduction to Representation Theory*, §5.23, Definition 5.23.1,
-p. 133 (not read; unverified). -/
+p. 133. -/
 public def_wanted algebraicRepresentationPredicate (k : Type) [Field k] [IsAlgClosed k]
     [CharZero k] (V : Type*) [AddCommGroup V] [Module k V] [FiniteDimensional k V]
     (W : Type*) [AddCommGroup W] [Module k W] [FiniteDimensional k W]

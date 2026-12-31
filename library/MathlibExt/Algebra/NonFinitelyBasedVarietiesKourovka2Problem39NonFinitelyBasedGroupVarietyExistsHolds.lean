@@ -811,7 +811,7 @@ Resolved true: the Kourovka Archive answers 2.39(a) "Yes" (Adian; Ol'shanskii, 1
 proved there are continuum many varieties of groups (Drensky's survey, Theorem 7.1), while finitely
 based varieties are countably many; Adian gave an independent infinite system of laws (Theorem 7.3).
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue (2026) (not read; unverified), Archive of Solved Problems, Problem 2.39 (A. I.
+Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.39 (A. I.
 Mal'cev); resolution: S. I. Adian, Math. USSR-Izv. 4 (1970), 721-739; A. Yu. Ol'shanskii, Math.
 USSR-Izv. 4 (1970), 381-389; A. Ya. Belov, Sb. Math. 191 (2000), 329-340; A. V. Grishin, Fundam.
 Prikl. Mat. 5 (1999), 101-118; V. V. Shchigolev, Fundam. Prikl. Mat. 5 (1999), 307-312; M. R.
