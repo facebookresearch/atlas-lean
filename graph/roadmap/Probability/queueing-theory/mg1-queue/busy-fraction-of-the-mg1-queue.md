@@ -22,7 +22,7 @@ A good expansion states:
 
 ## Proof depends on
 
-- [Busy and idle periods as renewal cycles in an M/G/1 queue](busy-idle-renewal-cycles.md)
+- [Independent idle delays and regeneration at empty-system arrivals](independent-idle-delays-and-regeneration-at-empty-system-arrivals.md)
 - [Renewal-reward theorem](../../point-processes/renewal-processes/renewal-reward-theorem.md)
 - [Exponential interarrival times of a Poisson process](../../point-processes/poisson-processes/has-law-interarrival.md)
 - [Independence of Poisson interarrival times](../../point-processes/poisson-processes/i-indep-fun-interarrival.md)
