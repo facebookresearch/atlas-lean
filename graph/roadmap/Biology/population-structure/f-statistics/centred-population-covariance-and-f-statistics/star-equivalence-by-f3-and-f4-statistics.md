@@ -17,13 +17,16 @@ For $n = 4$ the condition on $f_4$ consists of two independent linear equations,
 
 ## Proof depends on
 
-- [Which drift models have the f-statistics of a star tree](f-equivalence-classes-of-drift-models.md)
-- [f3 in terms of f2](../patterson-s-f-statistics/f3-eq-f2.md)
-- [f4 in terms of f2](../patterson-s-f-statistics/f4-eq-f2.md)
+- [Which drift models have the f-statistics of a star tree](f-equivalence-classes-of-drift-models.md), for star equivalence as the existence of $s\ge0$ with $f_2(i,j)=s_i+s_j$, and then $s_i=f_3(i;j,k)$.
+- [f3 in terms of f2](../patterson-s-f-statistics/f3-eq-f2.md), for $2f_3(i;j,k)=f_2(i,j)+f_2(i,k)-f_2(j,k)$.
+- [f4 in terms of f2](../patterson-s-f-statistics/f4-eq-f2.md), for $2f_4(i,j;k,l)=f_2(i,l)+f_2(j,k)-f_2(i,k)-f_2(j,l)$ and its relabellings.
+- [Population frequencies are square integrable](../patterson-s-f-statistics/mem-lp-freq.md): the allele frequency $p_X=r+\sum_ew(X,e)\,\delta_e$ of each population is square integrable.
+- [Symmetry of the f2 statistic](../patterson-s-f-statistics/f2-comm.md): $f_2(i,j)=f_2(j,i)$; and [f2 of a population with itself is zero](../patterson-s-f-statistics/f2-self.md): $f_2(i,i)=0$.
+- [f4 changes sign when the first pair is swapped](../patterson-s-f-statistics/f4-swap-left.md), [f4 changes sign when the second pair is swapped](../patterson-s-f-statistics/f4-swap-right.md) and [f4 is symmetric under exchanging the two pairs](../patterson-s-f-statistics/f4-comm-pairs.md): $f_4(A,B;C,D)$ changes sign when $A,B$ or $C,D$ are exchanged and is unchanged when the two pairs are exchanged, which reduces the quartet values to three up to sign.
 
 ## Expansion
 
-A good expansion proves first that $f_3(i; j, k)$ does not depend on $j$ and $k$ if the $f_4$ vanish.
+- Formalize the statement.
 
 ## Related topics
 
