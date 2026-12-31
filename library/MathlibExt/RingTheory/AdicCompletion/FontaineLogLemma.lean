@@ -133,9 +133,7 @@ private theorem natCast_pow_mul_eval_trunc {β : P} (ξ : A) (hpβ : (p : P) * �
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi' : i ≤ m := (Finset.mem_range.mp hi).le
   simp only [RingHom.id_apply, PowerSeries.coeff_map, map_mul, map_pow, map_natCast]
-  have hm : (p : P) ^ m = (p : P) ^ (m - i) * (p : P) ^ i := by
-    rw [← pow_add, Nat.sub_add_cancel hi']
-  rw [hm, ← hpβ]
+  rw [← pow_sub_mul_pow (p : P) hi', ← hpβ]
   ring
 
 /-- Modulo `I ^ m`, `p ^ m` times an element of `A⟦β⟧` is the class of an element of `A`. -/
@@ -215,18 +213,11 @@ private theorem exists_eq_pow_mul_of_evalₐ_eq_zero {β : P} (hβI : β ∈ I) 
       algebraMap P (AdicCompletion I P) β ^ i *
         evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) g) := by
   have hsplit := evalPowerSeries_map_eq_trunc_add_pow_mul A I hβI f i
-  have hβi : (Ideal.Quotient.mk (I ^ i) β) ^ i = 0 := by
-    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.pow_mem_pow hβI i
-  have hQ : (trunc i (PowerSeries.map (algebraMap A P) f)).eval β ∈ I ^ i := by
-    have h2 := congrArg (evalₐ I i) hsplit
-    rw [h, map_add, map_mul, map_pow, evalₐ_algebraMap I, evalₐ_algebraMap I, hβi, zero_mul,
-      add_zero] at h2
-    exact (Ideal.Quotient.eq_zero_iff_mem).mp h2.symm
+  rw [evalₐ_evalPowerSeries, Ideal.Quotient.eq_zero_iff_mem] at h
   have hw : algebraMap A P (∑ n ∈ Finset.range i, coeff n f * ξ ^ n * (p : A) ^ (i - n)) ∈
       I ^ i := by
     rw [← natCast_pow_mul_eval_trunc A p ξ hpβ f i]
-    exact Ideal.mul_mem_left _ _ hQ
+    exact Ideal.mul_mem_left _ _ h
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp (hξpow i _ hw)
   have hQc : (trunc i (PowerSeries.map (algebraMap A P) f)).eval β = β ^ i * algebraMap A P c := by
     refine ((IsUnit.of_mul_eq_one _ hpinv).pow i).mul_left_cancel ?_
@@ -298,12 +289,8 @@ private theorem exists_C_pow_mul_logOneSubSeries_eq [Fact p.Prime] {pinv : P}
         exact hn.2 ((multiplicity_dvd_iff_le hn.1).mpr (by rw [← Nat.padicValNat_def]; omega))
       refine ⟨w0 * (p : A) ^ (j - 1 - padicValNat p n), fun _ _ => ?_⟩
       have hle : padicValNat p n ≤ j - 1 := by omega
-      have e1 : (p : P) ^ (j - 1) =
-          (p : P) ^ padicValNat p n * (p : P) ^ (j - 1 - padicValNat p n) := by
-        rw [← pow_add, Nat.add_sub_cancel' hle]
-      have e2 := hinv n hn.1
-      rw [map_mul, map_pow, map_natCast, e1, ← hw0]
-      linear_combination (-(algebraMap A P w0) * (p : P) ^ (j - 1 - padicValNat p n)) * e2
+      rw [map_mul, map_pow, map_natCast, ← pow_mul_pow_sub (p : P) hle, ← hw0,
+        mul_right_comm (algebraMap A P w0), mul_assoc, hinv n hn.1, mul_one]
     · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ hn⟩
   choose w hw using hwex
   refine ⟨PowerSeries.mk fun n => if n = 0 ∨ n = p ^ j ∨ 2 * p ^ j ≤ n then 0 else -w n,
@@ -320,24 +307,12 @@ private theorem exists_C_pow_mul_logOneSubSeries_eq [Fact p.Prime] {pinv : P}
   · by_cases hNn : n = p ^ j
     · subst hNn
       have h2 : ¬ 2 * p ^ j ≤ p ^ j := by omega
-      have e3 : ((p ^ j : ℕ) : P) * inv (p ^ j) = 1 := hinv _ (by omega)
-      have e4 : pinv ^ j * (p : P) ^ j = 1 := by rw [← mul_pow, mul_comm pinv, hpinv, one_pow]
-      have e5 : inv (p ^ j) = pinv ^ j := by
-        calc inv (p ^ j) = (pinv ^ j * (p : P) ^ j) * inv (p ^ j) := by rw [e4, one_mul]
-          _ = pinv ^ j * (((p ^ j : ℕ) : P) * inv (p ^ j)) := by push_cast; ring
-          _ = pinv ^ j := by rw [e3, mul_one]
-      have e7 : pinv ^ j = pinv ^ (j - 1) * pinv := by rw [← pow_succ, Nat.sub_add_cancel hj]
-      have e6 : (p : P) ^ (j - 1) * pinv ^ j = pinv := by
-        rw [e7, ← mul_assoc, ← mul_pow, hpinv, one_pow, one_mul]
-      have hor : p ^ j = 0 ∨ p ^ j = p ^ j ∨ 2 * p ^ j ≤ p ^ j := Or.inr (Or.inl rfl)
-      rw [ite_eq_right h0, ite_eq_left hor, map_zero, ite_eq_left rfl, ite_eq_right h2, add_zero,
-        zero_sub, mul_one, e5]
-      linear_combination -e6
+      have hpow := hinv (p ^ j) hN.ne'
+      rw [Nat.cast_pow, ← mul_pow_sub_one (show j ≠ 0 by omega), mul_assoc] at hpow
+      have heq := (IsUnit.of_mul_eq_one _ hpinv).mul_left_cancel (hpow.trans hpinv.symm)
+      simp [hp.ne_zero, h2, heq]
     · by_cases hbig : 2 * p ^ j ≤ n
-      · have hor : n = 0 ∨ n = p ^ j ∨ 2 * p ^ j ≤ n := Or.inr (Or.inr hbig)
-        rw [ite_eq_right h0, ite_eq_left hor, map_zero, ite_eq_right hNn, ite_eq_left hbig,
-          mul_zero, sub_zero, zero_add, Nat.sub_add_cancel hbig]
-        ring
+      · simp [h0, hNn, hbig, Nat.sub_add_cancel hbig]
       · have hndvd : ¬ p ^ j ∣ n := by
           rintro ⟨c, hc⟩
           rcases c with _ | _ | c
@@ -346,10 +321,7 @@ private theorem exists_C_pow_mul_logOneSubSeries_eq [Fact p.Prime] {pinv : P}
           · apply hbig
             rw [hc]
             nlinarith
-        have hor : ¬ (n = 0 ∨ n = p ^ j ∨ 2 * p ^ j ≤ n) := by omega
-        rw [ite_eq_right h0, ite_eq_right hor, ite_eq_right hNn, ite_eq_right hbig, map_neg,
-          hw n h0 hndvd, mul_zero, sub_zero, add_zero]
-        ring
+        simp [h0, hNn, hbig, hw n h0 hndvd]
 
 /-- **Fontaine's lemma, abstract form**: let `A` be a commutative ring, `P` a commutative
 `A`-algebra, `I` an ideal of `P`, `p` a prime with `p · pinv = 1` in `P`, and `β ∈ I` with
@@ -380,32 +352,10 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
     ⟨_, rfl⟩
   have hpp : (p : AdicCompletion I P) * π = 1 := by
     rw [hπdef, ← map_natCast (algebraMap P (AdicCompletion I P)), ← map_mul, hpinv, map_one]
-  -- `β` is a non-zero-divisor of the completion, since `ξ = p β` is one and `p` is a unit.
-  have hbreg : ∀ x : AdicCompletion I P, b * x = 0 → x = 0 := by
-    intro x hx
-    have h1 : algebraMap P (AdicCompletion I P) (algebraMap A P ξ) * (π * x) = 0 := by
-      rw [← hpβ, map_mul, map_natCast, ← hbdef]
-      have e : (p : AdicCompletion I P) * b * (π * x) =
-          π * (p : AdicCompletion I P) * (b * x) := by
-        ring
-      rw [e, hx, mul_zero]
-    have h2 := hreg _ h1
-    calc x = (p : AdicCompletion I P) * π * x := by rw [hpp, one_mul]
-      _ = (p : AdicCompletion I P) * (π * x) := by ring
-      _ = 0 := by rw [h2, mul_zero]
-  have hbpow : ∀ (k : ℕ) (x y : AdicCompletion I P), b ^ k * x = b ^ k * y → x = y := by
-    intro k
-    induction k with
-    | zero =>
-      intro x y h
-      simpa using h
-    | succ k ih =>
-      intro x y h
-      apply ih
-      have h' : b * (b ^ k * x - b ^ k * y) = 0 := by
-        have e : b * (b ^ k * x - b ^ k * y) = b ^ (k + 1) * x - b ^ (k + 1) * y := by ring
-        rw [e, h, sub_self]
-      exact sub_eq_zero.mp (hbreg _ h')
+  -- Regularity of `ξ = p β` implies regularity of its factor `β`.
+  have hbreg : IsLeftRegular b := by
+    rw [← hpβ, map_mul, ← hbdef] at hreg
+    exact (isLeftRegular_of_non_zero_divisor _ hreg).of_mul
   have hbS : b ∈ S := by
     refine RingHom.mem_range.mpr ⟨X, ?_⟩
     rw [RingHom.comp_apply, PowerSeries.map_X, evalPowerSeries_X' I hβI, hbdef]
@@ -475,18 +425,9 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
       map_mul, evalPowerSeries_C' I hβI, map_pow, map_pow, evalPowerSeries_X' I hβI] at this
     rw [this, hQ'def, hπdef, hbdef, hT'def]
   have hle : r ≤ j - 1 := by omega
-  have hpr : (p : AdicCompletion I P) ^ (j - 1) =
-      (p : AdicCompletion I P) ^ (j - 1 - r) * (p : AdicCompletion I P) ^ r := by
-    rw [← pow_add, Nat.sub_add_cancel hle]
   have hmem1 : (p : AdicCompletion I P) ^ (j - 1) *
       (a' * evalPowerSeries I hβI (logOneSubSeries inv)) ∈ S := by
-    have e : (p : AdicCompletion I P) ^ (j - 1) *
-        (a' * evalPowerSeries I hβI (logOneSubSeries inv)) =
-        (p : AdicCompletion I P) ^ (j - 1 - r) *
-          (a * evalPowerSeries I hβI (logOneSubSeries inv)) := by
-      rw [hpr, haa']
-      ring
-    rw [e]
+    rw [← pow_sub_mul_pow _ hle, mul_assoc, ← mul_assoc _ a', ← haa']
     exact Subring.mul_mem _ (hpS _) hb
   obtain ⟨s1, hs1def⟩ : ∃ s1 : AdicCompletion I P, s1 = a' * Q' -
       (p : AdicCompletion I P) ^ (j - 1) * (a' * evalPowerSeries I hβI (logOneSubSeries inv)) :=
@@ -495,12 +436,7 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
     rw [hs1def, hQ'def]
     exact Subring.sub_mem _ (Subring.mul_mem _ ha'S (evalPowerSeries_map_mem A I hβI q)) hmem1
   have hkey : a' * π * b ^ (p ^ j) = s1 + b ^ (2 * p ^ j) * (a' * T') := by
-    have e : (p : AdicCompletion I P) ^ (j - 1) *
-        (a' * evalPowerSeries I hβI (logOneSubSeries inv)) =
-        a' * ((p : AdicCompletion I P) ^ (j - 1) *
-          evalPowerSeries I hβI (logOneSubSeries inv)) := by
-      ring
-    rw [hs1def, e, hU]
+    rw [hs1def, mul_left_comm _ a', hU]
     ring
   -- `σ = β^{i+N} Z` with `σ ∈ A⟦β⟧`.
   have hσS : s1 - s * b ^ (p ^ j) ∈ S :=
@@ -525,7 +461,7 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
   obtain ⟨g, hg⟩ := exists_eq_pow_mul_of_evalₐ_eq_zero A I p hβI ξ hpβ hpinv hξpow g0
     (i + p ^ j) hev0
   rw [hg0, hσZ, ← hbdef] at hg
-  have hZ := hbpow _ _ _ hg
+  have hZ := hbreg.pow (i + p ^ j) hg
   -- Reduce modulo `I`.
   have hZ1 := congrArg (evalₐ I 1) hZ
   have hβ1 : evalₐ I 1 b = 0 := by
@@ -534,8 +470,7 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
   have hNi0 : p ^ j - i ≠ 0 := by omega
   have htr : evalₐ I 1 (evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) g)) =
       Ideal.Quotient.mk (I ^ 1) (algebraMap A P (coeff 0 g)) := by
-    rw [evalₐ_evalPowerSeries, Polynomial.eval, eval₂_trunc_eq_sum_range, Finset.sum_range_one,
-      pow_zero, mul_one, RingHom.id_apply, PowerSeries.coeff_map]
+    rw [evalₐ_evalPowerSeries, trunc_one_left, Polynomial.eval_C, PowerSeries.coeff_map]
   simp only [map_add, map_sub, map_mul, map_pow, hβ1, zero_pow hNi0, zero_mul, sub_zero,
     add_zero, htr] at hZ1
   rw [hπdef, hc0def, evalₐ_algebraMap I, evalₐ_algebraMap I, ← map_mul, Ideal.Quotient.eq,
