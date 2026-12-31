@@ -20,5 +20,5 @@ Derived here, not stated by the cited sources: for two distinct $6$-cycles whose
 ## Sources
 
 - R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §3, p. 163. The paragraph before Proposition 2 states the no-common-vertex result and cites reference [4], the 2011 journal article.
-- R. Fulek and J. Pach, [*A Computational Approach to Conway's Thrackle Conjecture*](https://doi.org/10.1007/978-3-642-18469-7_21), GD 2010 proceedings, LNCS 6502 (2011), §4, Lemma 4, p. 235; [pre-publication authors' copy of the journal article](https://archiveweb.epfl.ch/dcg.epfl.ch/wp-content/uploads/2018/10/thrckl.pdf), §4, Lemma 6, p. 9.
+- R. Fulek and J. Pach, [*A Computational Approach to Conway's Thrackle Conjecture*](https://doi.org/10.1007/978-3-642-18469-7_21), GD 2010 proceedings, LNCS 6502 (2011), §4, Lemma 4, p. 235; pre-publication authors' copy of the journal article, §4, Lemma 6, p. 9.
 - L. Lovász, J. Pach and M. Szegedy, [*On Conway's Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), §2, Lemma 2.1(i), p. 371.
