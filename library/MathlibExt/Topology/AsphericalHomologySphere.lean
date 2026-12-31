@@ -350,10 +350,6 @@ private theorem connected [ConnectedSpace A] [ConnectedSpace B] [Nonempty W]
   obtain ⟨w⟩ := ‹Nonempty W›
   exact ⟨_, ⟨_, rfl⟩, ⟨g.j w, (g.inl_i w).symm⟩⟩
 
-private theorem locPathConnected [LocallyPathConnectedSpace A] [LocallyPathConnectedSpace B] :
-    LocallyPathConnectedSpace g.Space :=
-  (isQuotientMap_quotient_mk' (s := g.setoid)).locallyPathConnectedSpace
-
 end GlueData
 end
 end MathlibExt.Topology.AsphericalHomologySphere
@@ -620,8 +616,6 @@ private theorem pt_ne {φ : S1} {X : ℝ} (h : 0 < X) : pt φ X ≠ 0 := by
 
 /-- the punctured disc in the punctured torus -/
 private def po (p : S1 × Rp) : F := ⟨pt p.1 p.2, pt_ne p.2.2⟩
-
-private theorem dp1_isOpen_F : IsOpen {v : T2 | v ≠ 0} := isOpen_ne
 
 /-- the radius function as a homeomorphism -/
 private def dp1rr : Rp ≃ₜ Ioo (0 : ℝ) (1 / 4) where
@@ -1243,9 +1237,6 @@ private theorem isOpenEmbedding_pos : IsOpenEmbedding J.pos := isOpenEmbedding_R
 private theorem isOpenEmbedding_neg : IsOpenEmbedding J.neg :=
   (Homeomorph.neg ℝ).isOpenEmbedding.comp isOpenEmbedding_Rp
 
-private theorem kaK_inl (ε : Bool) (p : F × Bool) (h : J0) : kaK ε (sg.inl p, h) =
-    if p.2 then (kg ε).inl (p.1, J.pos h) else (kg ε).inl (BF ε p.1, J.neg h) := rfl
-
 private theorem kaK_inr (ε : Bool) (p : S1 × ℝ) (h : J0) : kaK ε (sg.inr p, h) =
     (kg ε).inr (p.1 + (tw ε (zz p.2 h) : ℝ), ⟨zz p.2 h ^ 2, zz_sq_ne (Or.inr h.2.ne')⟩) := rfl
 
@@ -1849,29 +1840,6 @@ private theorem Pi1Inj.homotopic {f g : C(A, B)} (h : f.Homotopic g) (hf : Pi1In
 private theorem Pi1Inj.of_leftInverse (f : C(A, B)) (r : C(B, A))
     (h : (r.comp f).Homotopic (ContinuousMap.id A)) : Pi1Inj f :=
   Pi1Inj.of_comp r.continuous f.continuous (Pi1Inj.homotopic h.symm piForm_id)
-
-/-- it is enough to look at one point in each path component -/
-private theorem Pi1Inj.of_joined {f : A → B} (S : Set A) (hS : ∀ a, ∃ s ∈ S, Joined s a)
-    (h : ∀ (hf : Continuous f) (a : A) (_ : a ∈ S) (γ : Path a a),
-      (γ.map hf).Homotopic (Path.refl (f a)) → γ.Homotopic (Path.refl a)) : Pi1Inj f := by
-  intro hf a γ hγ
-  obtain ⟨s, hs, ⟨p⟩⟩ := hS a
-  have key := h hf s hs ((p.trans γ).trans p.symm) ?_
-  · rw [piForm_iff] at key ⊢
-    let P := FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk p)
-    let G := FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk γ)
-    have k1 : (P ≫ G) ≫ Groupoid.inv P = 𝟙 _ := key
-    have k2 : P ≫ G = P ≫ 𝟙 _ := by
-      have := congrArg (· ≫ P) k1
-      simpa using this
-    exact (cancel_epi P).1 k2
-  · rw [piForm_iff] at hγ ⊢
-    let P := FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk (p.map hf))
-    let G := FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk (γ.map hf))
-    have hG : G = 𝟙 _ := hγ
-    have k1 : (P ≫ G) ≫ Groupoid.inv P = 𝟙 _ := by rw [hG]; simp
-    rw [Path.map_trans, Path.map_trans, ← Path.map_symm]
-    exact k1
 
 /-- the inclusion of a summand -/
 private theorem piForm_sigmaMk {ι : Type} {B : ι → Type} [∀ i, TopologicalSpace (B i)] (i : ι) :
@@ -2820,15 +2788,17 @@ private theorem mfdA_glue {A B W : Type} [TopologicalSpace A] [TopologicalSpace 
 private theorem mfdA_sub {p : X → Prop} (hp : IsOpen {x | p x}) (h : Mfd n X) :
     Mfd n {x // p x} := .of_isOpenEmbedding hp.isOpenEmbedding_subtypeVal h
 
-private theorem mfdA_bool (h : Mfd n X) : Mfd n (X × Bool) := by
-  refine .of_cover (Xs := fun _ : Bool ↦ X) (fun b x ↦ (x, b)) (fun b ↦ ?_)
-    (fun y ↦ ⟨y.2, y.1, rfl⟩) fun _ ↦ h
+private theorem isOpenEmbedding_bool (b : Bool) : IsOpenEmbedding (fun x : X ↦ (x, b)) := by
   refine .of_continuous_injective_isOpenMap (by fun_prop) (fun x y hxy ↦ congrArg Prod.fst hxy)
     fun s hs ↦ ?_
   have : (fun x : X ↦ (x, b)) '' s = s ×ˢ {b} := by
     ext ⟨x, c⟩; simp [eq_comm]
   rw [this]
   exact hs.prod (isOpen_discrete _)
+
+private theorem mfdA_bool (h : Mfd n X) : Mfd n (X × Bool) :=
+  .of_cover (Xs := fun _ : Bool ↦ X) (fun b x ↦ (x, b)) isOpenEmbedding_bool
+    (fun y ↦ ⟨y.2, y.1, rfl⟩) fun _ ↦ h
 end
 
 /-! ### the pieces are manifolds -/
@@ -3117,9 +3087,6 @@ private theorem mfdb_nu_eq {v : F} (h : v ∉ range po) : mfdbNu v = 1 / 4 := by
   refine le_antisymm (mfdb_nu_le _) (not_lt.mp fun h1 ↦ h ?_)
   obtain ⟨φ, X, h⟩ := mfdb_exists_po h1
   exact ⟨_, h⟩
-
-private theorem mfdb_rr_eq {X : ℝ} (h : 0 ≤ X) : 1 - 4 * rr X = 1 / (1 + X) := by
-  rw [rr]; field_simp; ring
 
 /-- compact pieces of the punctured torus -/
 private theorem mfdb_compact_F {c : ℝ} (hc : 0 < c) : IsCompact {v : F | c ≤ mfdbNu v} := by
@@ -3917,22 +3884,13 @@ private theorem pi_fst_aec {X C : Type} [TopologicalSpace X] [TopologicalSpace C
   have := h.simplyConnected
   pi_fst (.simplyConnected _)
 
+private theorem aspgeob_loop_bool {c : Bool} (γ : Path c c) (t : unitInterval) : γ t = c :=
+  (γ.continuous.isConst_of_preconnectedSpace t 0).trans γ.source
+
 private theorem pi_fst_bool {X : Type} [TopologicalSpace X] :
     Pi1Inj (Prod.fst : X × Bool → X) := by
   refine pi_fst fun _ a γ _ ↦ ?_
-  have : γ = Path.refl a := by
-    refine Path.ext (funext fun t ↦ ?_)
-    exact (γ.continuous.isConst_of_preconnectedSpace t 0).trans γ.source
-  rw [this]
-
-private theorem isOpenEmbedding_bool {X : Type} [TopologicalSpace X] (b : Bool) :
-    IsOpenEmbedding (fun x : X ↦ (x, b)) := by
-  refine .of_continuous_injective_isOpenMap (by fun_prop) (fun x y h ↦ (Prod.mk.inj h).1)
-    fun s hs ↦ ?_
-  have : (fun x : X ↦ (x, b)) '' s = s ×ˢ {b} := by
-    ext ⟨x, c⟩; simp [eq_comm]
-  rw [this]
-  exact hs.prod (isOpen_discrete _)
+  rw [show γ = Path.refl a from Path.ext (funext (aspgeob_loop_bool γ))]
 
 private theorem asph_bool {X : Type} [TopologicalSpace X] (h : Asph X) : Asph (X × Bool) := by
   refine Asph.disjoint (X := fun _ : Bool ↦ X) (fun b x ↦ (x, b)) isOpenEmbedding_bool
@@ -4417,24 +4375,8 @@ private theorem aspgeob_ret {A0 : Type} [TopologicalSpace A0] (f : C(A, B)) (s :
   have := (ContinuousMap.Homotopic.refl f).comp h
   simpa using this
 
-private theorem aspgeob_fst (hC : ∀ (c : C) (γ : Path c c), γ.Homotopic (Path.refl c)) :
-    Pi1Inj (Prod.fst : A × C → A) := by
-  rintro hf ⟨a, c⟩ γ h
-  obtain ⟨F⟩ := h
-  obtain ⟨G⟩ := hC c (γ.map continuous_snd)
-  exact ⟨(Path.Homotopic.prodHomotopy F G).cast (by ext <;> rfl) (by ext <;> rfl)⟩
-
-private theorem aspgeob_loop_bool {c : Bool} (γ : Path c c) (t : unitInterval) : γ t = c := by
-  have := isPreconnected_univ.constant (γ.continuous.continuousOn (s := univ))
-    (mem_univ t) (mem_univ 0)
-  exact this.trans γ.source
-
-private theorem aspgeob_fst_bool : Pi1Inj (Prod.fst : A × Bool → A) :=
-  aspgeob_fst fun c γ ↦ by
-    rw [show γ = Path.refl c from Path.ext (funext fun t ↦ aspgeob_loop_bool γ t)]
-
 private theorem aspgeob_fst_sc [SimplyConnectedSpace C] : Pi1Inj (Prod.fst : A × C → A) :=
-  aspgeob_fst fun _ _ ↦ SimplyConnectedSpace.paths_homotopic _ _
+  pi_fst (.simplyConnected _)
 
 private theorem aspgeob_bool (f : A × Bool → B) (h : ∀ s, Pi1Inj fun a ↦ f (a, s)) : Pi1Inj f := by
   rintro hf ⟨a, s⟩ γ hγ
@@ -6250,16 +6192,6 @@ private theorem homGeoA_sl_T2 : Bijective (sl S1 2 1 rfl : HH 2 T2 → HH 1 S1) 
     obtain ⟨x, hx⟩ := h.2 (0, y)
     exact ⟨x, congrArg Prod.snd hx⟩
 
-private theorem HH_T2_two : Nonempty (HH 2 T2 ≃ₗ[ℤ] ℤ) := by
-  obtain ⟨e⟩ := HH_circle_one
-  exact ⟨(LinearEquiv.ofBijective _ homGeoA_sl_T2).trans e⟩
-
-private theorem homGeoA_T2_high (n : ℤ) (hn : 3 ≤ n) : Subsingleton (HH n T2) := by
-  have h := sl_bijective S1 n (n - 1) (by omega)
-  have := HH_circle_high n (by omega)
-  have := HH_circle_high (n - 1) (by omega)
-  exact h.1.subsingleton
-
 /-- slant products along coordinates -/
 private theorem homGeoA_sl_coord {X : Type} [TopologicalSpace X] (k l : C(X, S1)) (x : HH 2 X) :
     hmap 1 k (sl X 2 1 rfl (hmap 2 (gr l) x)) = sl S1 2 1 rfl (hmap 2 (k.prodMk l) x) := by
@@ -6741,7 +6673,7 @@ private theorem homgeob_ar_open (H : homgeob_MT h q) {c d : ℝ} (hd : d ≤ c +
 private def homgeob_c (b : Bool) : ℝ := if b then 0 else 1 / 2
 
 /-- the overlap of the two arcs -/
-private abbrev homgeob_W (X : Type) [TopologicalSpace X] : Type := Σ _ : Bool, homgeob_IW × X
+private abbrev homgeob_W (X : Type) : Type := Σ _ : Bool, homgeob_IW × X
 
 private def homgeob_i (X : Type) [TopologicalSpace X] : C(homgeob_W X, homgeob_IA × X) :=
   ⟨fun p ↦ (⟨p.2.1 + homgeob_c p.1, by
@@ -7571,8 +7503,6 @@ private theorem add_ne {a b : ℂ} (h : ‖b‖ < ‖a‖) : a + b ≠ 0 := by
   have : a = -b := eq_neg_of_add_eq_zero_left e
   rw [this, norm_neg] at h; exact lt_irrefl _ h
 
-private theorem wi_apply (l : Fin 2) (z : P) : wi l z = argC ((z : ℂ) - ![1, -1] l) := rfl
-
 private theorem norm_combo (t : unitInterval) (θ : S1) :
     ‖(1 - (t : ℝ) : ℂ) * ((1 / 2 : ℝ) * ee θ) + (t : ℝ) * ((1 / 2 : ℝ) * ee 0)‖ ≤ 1 / 2 := by
   have h1 := t.2.1; have h2 := t.2.2
@@ -7728,33 +7658,6 @@ private theorem pair_surj (m n : ℤ) (h : n + 1 = m) (hs : ∀ a b c d, ∃ x, 
     · change hmap m (prX _) _ = _; rw [prX_xS, hx.hc]
     · change sl _ m n h _ = _; rw [sl_naturality, hx.hd]
 
-private theorem pair_inj (m n : ℤ) (h : n + 1 = m) (hs : ∀ x, Sys m n h x 0 0 0 0 → x = 0) :
-    Injective (fun w : HH m WM ↦ (hmap m sM.i w, hmap m sM.j w)) := by
-  have key : ∀ w : HH m WM, hmap m sM.i w = 0 → hmap m sM.j w = 0 → w = 0 := by
-    intro w h1 h2
-    obtain ⟨x, rfl⟩ := (wW_bijective m).2 w
-    rw [i_wW] at h1; rw [j_wW] at h2
-    have h3 : (fun j ↦ hmap m (xS (kh (eps j))) (x j)) = 0 := by
-      apply (HH_sigma (fun j : Fin 3 ↦ H (eps j) × S1) m).1
-      refine Eq.trans h2 ?_
-      simp
-    have : x = 0 := by
-      refine hs x ⟨?_, fun l ↦ ?_, fun j ↦ ?_, fun j ↦ ?_⟩
-      · have := congrArg (hmap m (prP Sg)) h1
-        rw [map_sum, map_zero] at this
-        rw [← this]; exact Finset.sum_congr rfl fun j _ ↦ (prP_Ej m j _).symm
-      · have := congrArg (fun z ↦ sl Sg m n h (hmap m (xP Sg l) z)) h1
-        simp only [map_sum, map_zero] at this
-        refine Eq.trans ?_ this; exact Finset.sum_congr rfl fun j _ ↦ (sl_xP_Ej l j m n h _).symm
-      · rw [← prX_xS, congrFun h3 j]; exact map_zero _
-      · rw [← sl_naturality, congrFun h3 j]; exact map_zero _
-    rw [this]; simp [wW]
-  intro w w' e
-  rw [← sub_eq_zero]
-  refine key _ ?_ ?_
-  · rw [map_sub, sub_eq_zero]; exact congrArg Prod.fst e
-  · rw [map_sub, sub_eq_zero]; exact congrArg Prod.snd e
-
 /-- the kernel of the Mayer–Vietoris map in terms of the linear system -/
 private theorem ker_iff (m n : ℤ) (h : n + 1 = m) (x : Fin 3 → HH m (Sg × S1)) :
     (hmap m sM.i (wW m x) = 0 ∧ hmap m sM.j (wW m x) = 0) ↔ Sys m n h x 0 0 0 0 := by
@@ -7795,6 +7698,19 @@ private theorem ker_iff (m n : ℤ) (h : n + 1 = m) (x : Fin 3 → HH m (Sg × S
         · change hmap m (prX _) _ = hmap m (prX _) 0; rw [prX_xS, hx.hc, map_zero]; rfl
         · change sl _ m n h _ = sl _ m n h 0; rw [sl_naturality, hx.hd, map_zero]; rfl
       rw [this, map_zero]
+
+private theorem pair_inj (m n : ℤ) (h : n + 1 = m) (hs : ∀ x, Sys m n h x 0 0 0 0 → x = 0) :
+    Injective (fun w : HH m WM ↦ (hmap m sM.i w, hmap m sM.j w)) := by
+  have key : ∀ w : HH m WM, hmap m sM.i w = 0 → hmap m sM.j w = 0 → w = 0 := by
+    intro w h1 h2
+    obtain ⟨x, rfl⟩ := (wW_bijective m).2 w
+    rw [hs x ((ker_iff m n h x).mp ⟨h1, h2⟩)]
+    simp [wW]
+  intro w w' e
+  rw [← sub_eq_zero]
+  refine key _ ?_ ?_
+  · rw [map_sub, sub_eq_zero]; exact congrArg Prod.fst e
+  · rw [map_sub, sub_eq_zero]; exact congrArg Prod.snd e
 
 end MathlibExt.Topology.AsphericalHomologySphere
 
