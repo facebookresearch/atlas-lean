@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 
 ## Main results
 
-* `isMaxOn_polymorphicCallProbability`: for a fixed number $C \ge 2$ of lineages, the probability
+* `isMaxOn_polymorphicCallProbability`: for any natural number $C$ of lineages, the probability
   $1 - (1 - p)^C - p^C$ that an error-free biallelic assay reports a polymorphic call is largest,
   over allele frequencies $p \in (0, 1)$, at $p = 1/2$.
 -/
@@ -53,8 +53,8 @@ probability $\Pr(\mathrm{poly} \mid C) = 1 - (1 - p)^C - p^C$ that an error-free
 reports a polymorphic call, viewed as a function of the alternate-allele frequency
 $p \in (0, 1)$, is maximized at $p = 1/2$.
 
-The hypothesis $C \ge 2$ is the page's; the proof does not need it, as the conclusion holds for
-every natural number $C$ (for $C \le 1$ the function is constant).
+The cited setting takes $C \ge 2$; the conclusion holds for every natural number $C$ (for
+$C \le 1$ the function is constant).
 
 It follows from the convexity of $x \mapsto x^C$ on $[0, \infty)$, Mathlib's `convexOn_pow`.
 
@@ -67,7 +67,7 @@ infection using likelihood from single nucleotide polymorphism data* (Methods (b
 alternate-allele counts and the three assay outcomes); Results (Figure 1 and its discussion:
 higher MAF increases separation of the polymorphic-call distributions))][galinsky2015coil] (not
 read; unverified). -/
-theorem isMaxOn_polymorphicCallProbability (C : ℕ) (_hC : 2 ≤ C) :
+theorem isMaxOn_polymorphicCallProbability (C : ℕ) :
     IsMaxOn (polymorphicCallProbability C) (Set.Ioo 0 1) (1 / 2) := by
   -- Jensen's inequality for the convex function `x ↦ x ^ C` on `[0, ∞)` at `p` and `1 - p`, with
   -- weights `1 / 2`, gives `(1 / 2) ^ C ≤ (p ^ C + (1 - p) ^ C) / 2`.

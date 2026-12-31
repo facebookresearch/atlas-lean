@@ -90,13 +90,13 @@ $i$ and zeros elsewhere, then
 $$\sum_{|v| \le D} C_v(a)\,y_v \ne 0$$
 as a polynomial in $F[a_1,\ldots,a_n]$.
 
-The hypothesis $n \ge 1$ is part of the statement but not needed by the proof: for $n = 0$ there
-is no index $i$, so the assumption on $y$ cannot hold.
+For $n = 0$ there is no index $i$, so the assumption on $y$ is vacuous (no explicit $n \ge 1$
+hypothesis is needed).
 
 Source: S. Arora and R. Ge, *New Algorithms for Learning in Presence of Errors*, ICALP 2011
 (ECCC TR10-066 revision 1, Section 3, Equation (9), proof of Theorem 3.3, Equation (11) and
 Lemma 3.4, pp. 8–9, and Appendix D, p. 19) (not read; unverified). -/
-theorem aroraGe_linearizedConstraint_ne_zero {q : ℕ} [Fact q.Prime] {n d : ℕ} (_hn : 1 ≤ n)
+theorem aroraGe_linearizedConstraint_ne_zero {q : ℕ} [Fact q.Prime] {n d : ℕ}
     (hdq : 2 * d + 1 < q) (u : Fin n → ZMod q) (y : (Fin n →₀ ℕ) → ZMod q) (hy0 : y 0 = 1)
     (hy : ∃ i, y (Finsupp.single i 1) ≠ u i) :
     ∑ v ∈ (Finsupp.finite_of_degree_le (σ := Fin n) (2 * d + 1)).toFinset,

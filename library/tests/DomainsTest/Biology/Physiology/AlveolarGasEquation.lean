@@ -31,7 +31,7 @@ example (PAO₂ PACO₂ : ℝ)
     PAO₂ = 98 ∧ (0.2 : ℝ) * (747 - 47) - PACO₂ / (0.2 / 0.25) < PAO₂ := by
   have hVA : alveolarVentilation 0.5 0.1 10 = 4 := by norm_num [alveolarVentilation]
   have h := alveolar_gas_equation 0.5 0.1 10 4.05 0.25 0.2 747 47 0.2 PAO₂ PACO₂
-    (by norm_num) (by norm_num) (by norm_num) (by rw [hVA]; norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by rw [hVA]; norm_num) (by norm_num) (by norm_num)
     hO₂ hCO₂ (by rw [hVA]; norm_num)
   dsimp only at h
   have hC : PACO₂ = 35 := by
@@ -42,13 +42,13 @@ example (PAO₂ PACO₂ : ℝ)
   norm_num
 
 -- When oxygen uptake equals carbon dioxide output (R = 1), the simplified equation is exact.
-example (VT VD f VAI V PB PH₂O F PAO₂ PACO₂ : ℝ) (hF : 0 < F) (hF1 : F < 1)
+example (VT VD f VAI V PB PH₂O F PAO₂ PACO₂ : ℝ) (hF : 0 < F)
     (hP : 0 < PB - PH₂O) (hVA : 0 < alveolarVentilation VT VD f) (hV : 0 < V)
     (hO₂ : VAI * F * (PB - PH₂O) - alveolarVentilation VT VD f * PAO₂ = V * (PB - PH₂O))
     (hCO₂ : alveolarVentilation VT VD f * PACO₂ = V * (PB - PH₂O))
     (hvol : VAI = alveolarVentilation VT VD f + V - V) :
     F * (PB - PH₂O) - PACO₂ / (V / V) = PAO₂ := by
-  have h := alveolar_gas_equation VT VD f VAI V V PB PH₂O F PAO₂ PACO₂ hF hF1 hP hVA hV hV hO₂
+  have h := alveolar_gas_equation VT VD f VAI V V PB PH₂O F PAO₂ PACO₂ hF hP hVA hV hV hO₂
     hCO₂ hvol
   dsimp only at h
   exact h.2.2.1.2 (div_self hV.ne')

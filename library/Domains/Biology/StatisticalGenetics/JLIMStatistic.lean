@@ -157,9 +157,8 @@ $$\Lambda = \frac{L_1(m^*)}{2} \sum_{i \in N^1_\theta(m^*)} e^{\frac12 (z_i^2 - 
 \left(w_i^2 - \max_{j \notin N^2_\theta(i)} w_j^2\right),$$
 
 where $L_1(m^*)$ is the profile likelihood of $Z$ with $S_1$ at $m^*$. The factor $L_1(m^*)/2$
-does not depend on $i$ or $W$, but it depends on $Z$. The condition $0 < \theta < 1$ is kept from
-the page and the condition $|z_i| \le |z_{m^*}|$ for every $i$ from the source; the proof here does
-not use them.
+does not depend on $i$ or $W$, but it depends on $Z$. The cited setting takes $0 < \theta < 1$ and
+$|z_i| \le |z_{m^*}|$ for every $i$; the identity holds for any real $\theta$ and any $m^*$.
 
 Source: [S. Chun et al., *Limited statistical evidence for shared genetic effects of eQTLs and
 autoimmune disease-associated loci in three major immune cell types* (Online Methods, Joint
@@ -168,8 +167,8 @@ most associated with the primary trait, with a user-specified resolution $\theta
 its study); the page takes $0 < \theta < 1$; the general form is derived here. The source writes
 the sum without the factor $L_1(m^*)/2$; the factor is derived here. -/
 theorem jlimStatistic_eq {S₁ S₂ : Matrix (Fin M) (Fin M) ℝ} (hS₁ : S₁.PosDef) (hS₂ : S₂.PosDef)
-    (hd₁ : ∀ i, S₁ i i = 1) (hd₂ : ∀ i, S₂ i i = 1) (θ : ℝ) (_hθ : θ ∈ Set.Ioo 0 1)
-    (Z W : EuclideanSpace ℝ (Fin M)) (m : Fin M) (_hm : ∀ i, |Z i| ≤ |Z m|)
+    (hd₁ : ∀ i, S₁ i i = 1) (hd₂ : ∀ i, S₂ i i = 1) (θ : ℝ)
+    (Z W : EuclideanSpace ℝ (Fin M)) (m : Fin M)
     (hW : ∀ i ∈ ldNeighbourhood S₁ θ m, (ldNeighbourhood S₂ θ i)ᶜ.Nonempty) :
     jlimStatistic S₁ S₂ θ Z W m hW =
       profileLik S₁ Z m / 2 * ∑ i ∈ (ldNeighbourhood S₁ θ m).attach,

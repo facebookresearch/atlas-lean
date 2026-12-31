@@ -53,7 +53,7 @@ example : (network 2 ![1, 2]).prod ⟨1, 2⟩ =
 example : stoichMatrix (network 2 ![1, 2]) *ᵥ (1 : (Σ i : Fin 2, Fin (![1, 2] i + 1)) → ℝ) = 0 := by
   have h : (1 : (Σ i : Fin 2, Fin (![1, 2] i + 1)) → ℝ) ∈
       LinearMap.ker (stoichMatrix (network 2 ![1, 2])).mulVecLin := by
-    rw [(ker_stoichMatrix (by decide) (by decide)).1]
+    rw [(ker_stoichMatrix (n := 2) (m := ![1, 2])).1]
     exact Submodule.mem_span_singleton_self _
   simpa using h
 
@@ -65,7 +65,7 @@ example : stoichMatrix (network 2 ![1, 2]) *ᵥ
   have hk : (Pi.single ⟨0, 0⟩ 1 : (Σ i : Fin 2, Fin (![1, 2] i + 1)) → ℝ) ∈
       LinearMap.ker (stoichMatrix (network 2 ![1, 2])).mulVecLin := by
     simpa using h
-  rw [(ker_stoichMatrix (by decide) (by decide)).1, Submodule.mem_span_singleton] at hk
+  rw [(ker_stoichMatrix (n := 2) (m := ![1, 2])).1, Submodule.mem_span_singleton] at hk
   obtain ⟨c, hc⟩ := hk
   have h₀ := congrFun hc ⟨0, 0⟩
   have h₁ := congrFun hc ⟨1, 0⟩
@@ -74,11 +74,9 @@ example : stoichMatrix (network 2 ![1, 2]) *ᵥ
 
 -- At an equilibrium all net reaction rates are equal.
 example (kf kr : (Σ i : Fin 2, Fin (![1, 2] i + 1)) → ℝ)
-    (x : Fin 2 ⊕ Fin 2 ⊕ (Σ i, Fin (![1, 2] i)) → ℝ) (hkf : ∀ ρ, 0 < kf ρ)
-    (hkr : ∀ ρ : Σ i : Fin 2, Fin (![1, 2] i + 1), (ρ.2 : ℕ) < ![1, 2] ρ.1 → 0 < kr ρ)
-    (hlast : ∀ i, kr ⟨i, Fin.last (![1, 2] i)⟩ = 0)
+    (x : Fin 2 ⊕ Fin 2 ⊕ (Σ i, Fin (![1, 2] i)) → ℝ)
     (hx : stoichMatrix (network 2 ![1, 2]) *ᵥ netRate (network 2 ![1, 2]) kf kr x = 0) :
     netRate (network 2 ![1, 2]) kf kr x ⟨0, 1⟩ = netRate (network 2 ![1, 2]) kf kr x ⟨1, 2⟩ :=
-  (ker_stoichMatrix (by decide) (by decide)).2 kf kr x hkf hkr hlast hx _ _
+  (ker_stoichMatrix (n := 2) (m := ![1, 2])).2 kf kr x hx _ _
 
 end DomainsTest.Biology.Dynamics.FutileCycleStoichiometry

@@ -41,9 +41,8 @@ $$H(P\gamma) \ge H_m,$$
 with equality at each vertex of the simplex that puts all weight on a source $k$ with
 $H_k = H_m$. No admixture is less heterozygous than its least heterozygous source.
 
-The bounds $J \ge 2$ and $K \ge 2$ are the page's setting; the proof does not use them, since it
-bounds $H(P\gamma)$ below by the $\gamma$-weighted mean of the $H_k$, which needs no lower bound on
-the numbers of types or sources.
+The cited setting takes $J \ge 2$ and $K \ge 2$; bounding $H(P\gamma)$ below by the
+$\gamma$-weighted mean of the $H_k$ holds for all $J, K \in \mathbb{N}$.
 
 Source: as stated on the repository page `graph/roadmap/Biology/population-structure/`
 `diversity-and-ancestry-of-admixed-populations/heterozygosity-of-admixed-populations/`
@@ -53,7 +52,7 @@ Source: as stated on the repository page `graph/roadmap/Biology/population-struc
 model of Section 2.4; the tie remark; and the closing paragraph of Section
 3.1)][boca2020heterozygosity] (not read; unverified).
 -/
-theorem admixed_heterozygosity_ge_min_source {J K : ℕ} (_hJ : 2 ≤ J) (_hK : 2 ≤ K)
+theorem admixed_heterozygosity_ge_min_source {J K : ℕ}
     (source : Fin K → StdSimplex ℝ (Fin J)) :
     let p : Fin K → Fin J → ℝ := fun k => (source k).weights
     let P := (Matrix.of p)ᵀ

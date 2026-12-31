@@ -62,6 +62,6 @@ example (u : Fin 1 → ZMod 5) (y : (Fin 1 →₀ ℕ) → ZMod 5) (hy0 : y 0 = 
 example : ∑ v ∈ (Finsupp.finite_of_degree_le (σ := Fin 1) (2 * 1 + 1)).toFinset,
     aroraGeCoeff 1 (0 : Fin 1 → ZMod 5) v * C ((fun _ ↦ 1) v) ≠ 0 :=
   haveI : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  aroraGe_linearizedConstraint_ne_zero le_rfl (by norm_num) 0 (fun _ ↦ 1) rfl ⟨0, by simp⟩
+  aroraGe_linearizedConstraint_ne_zero (by norm_num) 0 (fun _ ↦ 1) rfl ⟨0, by simp⟩
 
 end Cslib.Crypto.PublicKey.Lattice.Tests

@@ -264,25 +264,22 @@ rates, whose entry for a step $y \to y'$ is $k^+ x^{y} - k^- x^{y'}$, where
 $x^{y} = \prod_s x_s^{y_s}$ over the species $s$. If $S\,v(x) = 0$, then all entries of $v(x)$ are
 equal.
 
-The hypotheses $n \ge 1$ and $m_i \ge 1$ are the page's; the proof does not use them, as its
-argument holds for any number of chains of any lengths. The hypotheses on the rate constants are
-the page's; the proof does not use them, as $S\,v = 0$ forces equal entries for every vector $v$.
+The cited model takes $n \ge 1$, $m_i \ge 1$, and positivity/vanishing conditions on the rate
+constants; both conclusions hold for any $n, m$ and any rate constants $k^+, k^-$, since $S\,v = 0$
+forces equal entries for every vector $v$.
 
 Source: as stated on the repository page `graph/roadmap/Biology/systems-biology/`
 `enzyme-kinetics/futile-cycles-and-processive-phosphorylation/`
 `equal-reaction-rates-at-futile-cycle-equilibria.md`, which credits [S. Rao, *Global stability
 of a class of futile cycles* (network (1), Equation (3), Lemma 1)][rao2017global] (not read;
 unverified). -/
-theorem ker_stoichMatrix (_hn : 1 ≤ n) (_hm : ∀ i, 1 ≤ m i) :
+theorem ker_stoichMatrix :
     LinearMap.ker (stoichMatrix (network n m)).mulVecLin =
         Submodule.span ℝ {(1 : (Σ i : Fin n, Fin (m i + 1)) → ℝ)} ∧
-      ∀ (kf kr : (Σ i : Fin n, Fin (m i + 1)) → ℝ) (x : Fin n ⊕ Fin n ⊕ (Σ i, Fin (m i)) → ℝ)
-        (_hkf : ∀ ρ, 0 < kf ρ)
-        (_hkr : ∀ ρ : Σ i : Fin n, Fin (m i + 1), (ρ.2 : ℕ) < m ρ.1 → 0 < kr ρ)
-        (_hlast : ∀ i, kr ⟨i, Fin.last (m i)⟩ = 0),
+      ∀ (kf kr : (Σ i : Fin n, Fin (m i + 1)) → ℝ) (x : Fin n ⊕ Fin n ⊕ (Σ i, Fin (m i)) → ℝ),
         stoichMatrix (network n m) *ᵥ netRate (network n m) kf kr x = 0 →
           ∀ ρ ρ', netRate (network n m) kf kr x ρ = netRate (network n m) kf kr x ρ' := by
-  refine ⟨?_, fun kf kr x _ _ _ hx => (mulVec_eq_zero_iff _).mp hx⟩
+  refine ⟨?_, fun kf kr x hx => (mulVec_eq_zero_iff _).mp hx⟩
   ext v
   rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, mulVec_eq_zero_iff,
     Submodule.mem_span_singleton]

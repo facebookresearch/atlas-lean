@@ -55,14 +55,13 @@ $$P_{AO_2} = F P - \frac{P_{ACO_2}}{R} - F P_{ACO_2} \left( 1 - \frac{1}{R} \rig
 The simplified value $F P - P_{ACO_2} / R$ equals $P_{AO_2}$ exactly when $R = 1$, and is lower
 than it when $R < 1$.
 
-The bound $F < 1$ is the page's; the proof does not use it, since the balances and the comparison
-need only $F > 0$.
+The cited physiological setting takes $F < 1$; the balances and the comparison need only $F > 0$.
 
 Source: as stated on the repository page `graph/roadmap/Biology/physiology/respiration/`
 `alveolar-gas-equation.md`, which credits [P. J. Peyton, *A modal definition of ideal alveolar
 oxygen* (Equation 1 and Appendices 1A–1B)][peyton2023modal] (not read; unverified). -/
 theorem alveolar_gas_equation (VT VD f VAI VO₂ VCO₂ PB PH₂O F PAO₂ PACO₂ : ℝ)
-    (hF : 0 < F) (_hF1 : F < 1) (hP : 0 < PB - PH₂O) (hVA : 0 < alveolarVentilation VT VD f)
+    (hF : 0 < F) (hP : 0 < PB - PH₂O) (hVA : 0 < alveolarVentilation VT VD f)
     (hVO₂ : 0 < VO₂) (hVCO₂ : 0 < VCO₂)
     (hO₂ : VAI * F * (PB - PH₂O) - alveolarVentilation VT VD f * PAO₂ = VO₂ * (PB - PH₂O))
     (hCO₂ : alveolarVentilation VT VD f * PACO₂ = VCO₂ * (PB - PH₂O))

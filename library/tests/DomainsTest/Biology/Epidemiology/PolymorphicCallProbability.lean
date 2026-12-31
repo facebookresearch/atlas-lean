@@ -34,6 +34,6 @@ example (p : ℝ) : polymorphicCallProbability 1 p = 0 := by
 
 -- The theorem with three lineages, at `p = 1 / 4`.
 example : polymorphicCallProbability 3 (1 / 4) ≤ polymorphicCallProbability 3 (1 / 2) :=
-  isMaxOn_iff.mp (isMaxOn_polymorphicCallProbability 3 (by norm_num)) _ ⟨by norm_num, by norm_num⟩
+  isMaxOn_iff.mp (isMaxOn_polymorphicCallProbability 3) _ ⟨by norm_num, by norm_num⟩
 
 end DomainsTest.Biology.Epidemiology.PolymorphicCallProbability
