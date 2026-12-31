@@ -18,12 +18,14 @@ Then the metric on $L$ is semiample. This is a criterion for the metric, not an 
 
 ## Proof depends on
 
+- [Approximating a metric by semiample metrics on tensor powers](semiample-approximation-on-tensor-powers.md), for the uniform comparison in the complex case and descent from a tensor power in the model case.
 - [Lifting products of sections in positive curvature](lifting-products-in-positive-curvature.md)
 
 ## Expansion
 
 Separate the comparison with positive metrics in the complex case from the generation and norm comparison
-on a model in the nonarchimedean case. Record the hypotheses on each model and the passage back from a tensor power.
+on a model in the nonarchimedean case. Check the uniform comparison for the positive approximants
+and the hypotheses ensuring semiampleness of the model metric against Theorem (3.5).
 
 ## Sources
 

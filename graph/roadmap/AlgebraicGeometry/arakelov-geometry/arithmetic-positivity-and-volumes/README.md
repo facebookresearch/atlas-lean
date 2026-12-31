@@ -18,6 +18,7 @@ Positivity of hermitian line bundles, small sections and small elements of norme
 - [Semiample metric on an ample line bundle](semiample-metric-on-an-ample-line-bundle.md)
 - [Local extension of prescribed products of sections](local-extension-of-prescribed-products.md)
 - [Sufficient conditions for a semiample metric](sufficient-conditions-for-a-semiample-metric.md)
+- [Approximating a metric by semiample metrics on tensor powers](semiample-approximation-on-tensor-powers.md)
 - [Global norm on a rational vector space](global-norm-on-a-rational-vector-space.md)
 - [Full-rank and basis radii of a lattice](full-rank-and-basis-radii.md)
 - [Full-rank radius in a two-step filtration](full-rank-radius-in-a-two-step-filtration.md)
