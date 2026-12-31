@@ -230,27 +230,9 @@ private theorem sideBox_update_inter (J : Fin N → Set ℝ) (i : Fin N) (K Z : 
     sideBox (Function.update J i (K ∩ Z)) =
       sideBox (Function.update J i K) ∩ {x : Coord N | x i ∈ Z} := by
   ext x
-  simp only [sideBox, mem_ofPred_eq, mem_inter_iff]
-  constructor
-  · intro h
-    have hi := h i
-    rw [Function.update_self] at hi
-    refine ⟨fun j => ?_, hi.2⟩
-    by_cases hj : j = i
-    · subst hj
-      rw [Function.update_self]
-      exact hi.1
-    · have := h j
-      rw [Function.update_of_ne hj] at this ⊢
-      exact this
-  · rintro ⟨h, hZ⟩ j
-    have hj' := h j
-    by_cases hj : j = i
-    · subst hj
-      rw [Function.update_self] at hj' ⊢
-      exact ⟨hj', hZ⟩
-    · rw [Function.update_of_ne hj] at hj' ⊢
-      exact hj'
+  simp only [sideBox, mem_ofPred_eq, mem_inter_iff,
+    Function.forall_update_iff J (fun j S => x j ∈ S)]
+  exact and_right_comm
 
 private theorem isClosed_side (i : Fin N) {Z : Set ℝ} (hZ : IsClosed Z) :
     IsClosed {x : Coord N | x i ∈ Z} :=
@@ -267,6 +249,13 @@ private theorem isLocallyClosed_sideBox {J : Fin N → Set ℝ} (h : ∀ i, IsLo
   · ext x
     simp only [sideBox, mem_ofPred_eq, mem_inter_iff, hJ]
     exact forall_and
+
+/-- The box in `ℝ^N` with side `K` at coordinate `i` and sides `J j` elsewhere is locally closed
+if `K` is locally closed and `J j` is locally closed for every `j ≠ i`. -/
+private theorem isLocallyClosed_sideBox_update {J : Fin N → Set ℝ} {i : Fin N} {K : Set ℝ}
+    (hK : IsLocallyClosed K) (hJ : ∀ j, j ≠ i → IsLocallyClosed (J j)) :
+    IsLocallyClosed (sideBox (Function.update J i K)) :=
+  isLocallyClosed_sideBox ((Function.forall_update_iff J (fun _ S => IsLocallyClosed S)).2 ⟨hK, hJ⟩)
 
 /-- The smallest class of subsets of the real line which contains the nonempty compact intervals and
 such that `K \ Z` belongs to it if `Z` is closed and `K` and `K ∩ Z` belong to it. -/
@@ -290,11 +279,7 @@ private theorem isSide_punctured {a b e : ℝ} (h : e ∈ Icc a b) : IsSide (Icc
   exact isSide_singleton e
 
 private theorem Ioo_eq_diff (a b : ℝ) : Ioo a b = (Icc a b ∩ {b}ᶜ) ∩ {a}ᶜ := by
-  ext x
-  simp only [mem_Ioo, mem_inter_iff, mem_Icc, mem_compl_iff, mem_singleton_iff]
-  constructor
-  · exact fun h => ⟨⟨⟨h.1.le, h.2.le⟩, h.2.ne⟩, h.1.ne'⟩
-  · exact fun h => ⟨lt_of_le_of_ne h.1.1.1 (Ne.symm h.2), lt_of_le_of_ne h.1.1.2 h.1.2⟩
+  rw [← sdiff_eq, ← sdiff_eq, Icc_sdiff_right, Ico_sdiff_left]
 
 private theorem isSide_Ioo {a b : ℝ} (h : a < b) : IsSide (Ioo a b) := by
   rw [Ioo_eq_diff]
@@ -305,20 +290,10 @@ private theorem isSide_Ioo {a b : ℝ} (h : a < b) : IsSide (Ioo a b) := by
 private theorem Icc_inter_eq {a b : Fin N → ℝ} {i : Fin N} {e : ℝ} (he : e ∈ Icc (a i) (b i)) :
     Icc a b ∩ {x : Coord N | x i ∈ ({e} : Set ℝ)} =
       Icc (Function.update a i e) (Function.update b i e) := by
+  rw [← Icc_inter_le he.2, ← Icc_inter_ge he.1, inter_assoc]
+  congr 1
   ext x
-  simp only [mem_inter_iff, mem_Icc, mem_ofPred_eq, mem_singleton_iff, update_le_iff,
-    le_update_iff]
-  constructor
-  · exact fun h => ⟨⟨h.2.ge, fun j _ => h.1.1 j⟩, ⟨h.2.le, fun j _ => h.1.2 j⟩⟩
-  · refine fun h => ⟨⟨fun j => ?_, fun j => ?_⟩, le_antisymm h.2.1 h.1.1⟩
-    · by_cases hj : j = i
-      · subst hj
-        exact he.1.trans h.1.1
-      · exact h.1.2 j hj
-    · by_cases hj : j = i
-      · subst hj
-        exact h.2.1.trans he.2
-      · exact h.2.2 j hj
+  simp only [mem_ofPred_eq, mem_singleton_iff, mem_inter_iff, le_antisymm_iff, and_comm]
 
 /-- Restriction from a closed box in `ℝ^N` to a nonempty closed box contained in it is bijective on
 the cohomology with compact supports of the constant sheaf `ℚ`. -/
@@ -413,22 +388,17 @@ theorem isHcTrivial_sideBox (i₀ : Fin N) {a b e : ℝ} (he : e ∈ Icc a b) (J
           | @diff K Z hZ hK hKZ ih₁ ih₂ =>
             rw [sideBox_update_inter]
             rw [sideBox_update_inter] at ih₂
-            refine IsHcTrivial.diff (isClosed_side i hZ) (isLocallyClosed_sideBox fun j => ?_)
-              ih₁ ih₂
-            by_cases hj : j = i
-            · subst hj
-              rw [Function.update_self]
-              exact hK.isLocallyClosed
-            · rw [Function.update_of_ne hj]
-              by_cases hj₀ : j = i₀
-              · subst hj₀
-                rw [h₀]
-                exact (isSide_punctured he).isLocallyClosed
-              · by_cases hjs : j ∈ s
-                · exact (hs j (Finset.mem_insert_of_mem hjs) hj₀).isLocallyClosed
-                · obtain ⟨a', b', _, h⟩ := hns j (by simp [hjs, hj]) hj₀
-                  rw [h]
-                  exact isClosed_Icc.isLocallyClosed
+            refine IsHcTrivial.diff (isClosed_side i hZ)
+              (isLocallyClosed_sideBox_update hK.isLocallyClosed fun j hj => ?_) ih₁ ih₂
+            by_cases hj₀ : j = i₀
+            · subst hj₀
+              rw [h₀]
+              exact (isSide_punctured he).isLocallyClosed
+            · by_cases hjs : j ∈ s
+              · exact (hs j (Finset.mem_insert_of_mem hjs) hj₀).isLocallyClosed
+              · obtain ⟨a', b', _, h⟩ := hns j (by simp [hjs, hj]) hj₀
+                rw [h]
+                exact isClosed_Icc.isLocallyClosed
         have := hK (J i) (hs i (Finset.mem_insert_self i s) hi)
         rw [Function.update_eq_self] at this
         exact this
@@ -481,13 +451,8 @@ theorem hcOn_openSides (a b : Fin N → ℝ) (hab : ∀ i, a i < b i) (s : Finse
     have hA : IsHcTrivial A := isHcTrivial_sideBox i hb _ (Function.update_self _ _ _)
       fun j hj => by rw [Function.update_of_ne hj]; exact hJ j
     have hZ : IsClosed {x : Coord N | x i ∈ ({a i} : Set ℝ)} := isClosed_side i isClosed_singleton
-    have hAl : IsLocallyClosed A := isLocallyClosed_sideBox fun j => by
-      by_cases hj : j = i
-      · subst hj
-        rw [Function.update_self]
-        exact (isSide_punctured hb).isLocallyClosed
-      · rw [Function.update_of_ne hj]
-        exact (hJ j).isLocallyClosed
+    have hAl : IsLocallyClosed A := isLocallyClosed_sideBox_update
+      (isSide_punctured hb).isLocallyClosed fun j _ => (hJ j).isLocallyClosed
     have e₁ : A ∩ {x : Coord N | x i ∈ ({a i} : Set ℝ)} = sideBox J := by
       rw [← sideBox_update_inter, inter_singleton_of_mem
         (show a i ∈ Icc (a i) (b i) ∩ {b i}ᶜ from ⟨⟨le_rfl, (hab i).le⟩, (hab i).ne⟩)]
@@ -498,13 +463,8 @@ theorem hcOn_openSides (a b : Fin N → ℝ) (hab : ∀ i, a i < b i) (s : Finse
         sideBox fun j => if j ∈ insert i s then Ioo (a j) (b j) else {a j} := by
       change A ∩ {x : Coord N | x i ∈ ({a i}ᶜ : Set ℝ)} = _
       rw [← sideBox_update_inter, ← Ioo_eq_diff]
-      congr 1
-      funext j
-      by_cases hj : j = i
-      · subst hj
-        rw [Function.update_self, ite_eq_left (Finset.mem_insert_self j s)]
-      · rw [Function.update_of_ne hj]
-        simp only [J, Finset.mem_insert, hj, false_or]
+      exact congrArg sideBox (s.piecewise_insert (fun j => Ioo (a j) (b j))
+        (fun j => {a j}) i).symm
     rw [Finset.card_insert_of_notMem his, ← e₂]
     change (∀ m, m ≠ s.card → Subsingleton (HcOn m (sideBox J))) ∧
       Nonempty (HcOn s.card (sideBox J) ≃ₗ[ℚ] ℚ) at ih
@@ -559,13 +519,8 @@ theorem bijective_enlarge (n : ℕ) (i : Fin N) (J : Fin N → Set ℝ)
     (h : Compat (sideBox (Function.update J i (K ∩ Zᶜ))) (sideBox (Function.update J i K))) :
     Function.Bijective (hcOnMap n h) := by
   have hZ' := isClosed_side i hZ
-  have hA : IsLocallyClosed (sideBox (Function.update J i K)) := isLocallyClosed_sideBox fun j => by
-    by_cases hj : j = i
-    · subst hj
-      rw [Function.update_self]
-      exact hK.isLocallyClosed
-    · rw [Function.update_of_ne hj]
-      exact (hJ j hj).isLocallyClosed
+  have hA : IsLocallyClosed (sideBox (Function.update J i K)) :=
+    isLocallyClosed_sideBox_update hK.isLocallyClosed fun j hj => (hJ j hj).isLocallyClosed
   have ht : IsHcTrivial (sideBox (Function.update J i K) ∩ {x : Coord N | x i ∈ Z}) := by
     rw [← sideBox_update_inter, hKZ]
     exact isHcTrivial_sideBox i he _ (Function.update_self _ _ _) fun j hj => by
@@ -625,14 +580,8 @@ theorem bijective_openBox (n : ℕ) {a b a' b' : Fin N → ℝ} (hab : ∀ i, a 
       have e₀ : Function.update (J s) i (Ioo (a i) (b i)) = J s := by
         rw [Function.update_eq_self_iff]
         simp only [J, ite_eq_right his]
-      have e₂ : Function.update (J s) i (Ioo (a' i) (b' i)) = J (insert i s) := by
-        funext j
-        by_cases hj : j = i
-        · subst hj
-          rw [Function.update_self]
-          simp only [J, ite_eq_left (Finset.mem_insert_self j s)]
-        · rw [Function.update_of_ne hj]
-          simp only [J, Finset.mem_insert, hj, false_or]
+      have e₂ : Function.update (J s) i (Ioo (a' i) (b' i)) = J (insert i s) :=
+        (s.piecewise_insert (fun j => Ioo (a' j) (b' j)) (fun j => Ioo (a j) (b j)) i).symm
       have hab' : a i < b' i := (hab i).trans_le (hb i)
       have ha'b' : a' i < b' i := (ha i).trans_lt hab'
       have s₁ : Ioo (a i) (b' i) ∩ (Ici (b i))ᶜ = Ioo (a i) (b i) := by
@@ -653,26 +602,14 @@ theorem bijective_openBox (n : ℕ) {a b a' b' : Fin N → ℝ} (hab : ∀ i, a 
         simp only [mem_inter_iff, mem_Ioo, mem_Iic, mem_Icc, mem_compl_iff, mem_singleton_iff]
         exact ⟨fun h => ⟨⟨h.1.1.le, h.2⟩, h.1.1.ne'⟩, fun h =>
           ⟨⟨lt_of_le_of_ne h.1.1 (Ne.symm h.2), h.1.2.trans_lt hab'⟩, h.1.2⟩⟩
-      have hU₁ : IsOpen U₁ := isOpen_sideBox fun j => by
-        by_cases hj : j = i
-        · subst hj; rw [Function.update_self]; exact isOpen_Ioo
-        · rw [Function.update_of_ne hj]; exact hJo s j
+      have hU₁ : IsOpen U₁ := isOpen_sideBox <|
+        (Function.forall_update_iff (J s) (fun _ S => IsOpen S)).2 ⟨isOpen_Ioo, fun j _ => hJo s j⟩
       have hsub₁ : sideBox (J s) ⊆ U₁ := by
         rw [← e₀]
-        refine sideBox_mono fun j => ?_
-        by_cases hj : j = i
-        · subst hj
-          rw [Function.update_self, Function.update_self]
-          exact Ioo_subset_Ioo le_rfl (hb j)
-        · rw [Function.update_of_ne hj, Function.update_of_ne hj]
+        exact sideBox_mono (Function.update_mono (Ioo_subset_Ioo le_rfl (hb i)))
       have hsub₂ : U₁ ⊆ sideBox (J (insert i s)) := by
         rw [← e₂]
-        refine sideBox_mono fun j => ?_
-        by_cases hj : j = i
-        · subst hj
-          rw [Function.update_self, Function.update_self]
-          exact Ioo_subset_Ioo (ha j) le_rfl
-        · rw [Function.update_of_ne hj, Function.update_of_ne hj]
+        exact sideBox_mono (Function.update_mono (Ioo_subset_Ioo (ha i) le_rfl))
       have c₀ : Compat (openBox a b) (sideBox (J s)) :=
         Compat.of_subset_isOpen (isOpen_openBox a b) (sideBox_mono (hJa s))
       have c₁ : Compat (sideBox (J s)) U₁ :=
