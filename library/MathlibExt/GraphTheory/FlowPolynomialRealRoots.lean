@@ -217,41 +217,25 @@ private lemma flow_edges {p q : ℤ} (hq : (q : ℝ) ≠ 0) (w : List Step) (d :
   induction w generalizing d n r with
   | nil => simp [edges, flow, value]
   | cons o w ih =>
-    cases o with
-    | extend i =>
+    cases o <;> rw [edges, flow, value, List.length_cons, pow_succ', mul_assoc]
+    case extend i =>
       have hi : ¬ r (d i) n := fun h => (hd i).ne (hn _ _ (.inr le_rfl) h)
-      have h1 := ih (fun k => if k = i then n else d k) (n + 1) (merge r (d i) n)
-        (by grind) (fun a => .inl (hr a)) (by grind [merge])
-      have h2 := ih (fun k => if k = i then n else d k) (n + 1) r (by grind) hr (by grind)
-      rw [show (fun a b => merge r (d i) n (if a = i then n else d a) (if b = i then n else d b)) =
-          fun a b => r (d a) (d b) by
-        funext a b
-        have := hd a; have := hd b; have := hd i
-        grind [merge]] at h1
-      rw [show (fun a b => r (if a = i then n else d a) (if b = i then n else d b)) =
-          isolate (fun a b => r (d a) (d b)) i by
-        funext a b
-        have := hd a; have := hd b
-        grind [isolate]] at h2
-      simp only [edges, flow, hi, ite_false, value, List.length_cons]
+      have hd' (k) : (if k = i then n else d k) < n + 1 := by grind
+      specialize ih (fun k => if k = i then n else d k) (n + 1)
+      rw [ite_eq_right hi, mul_sub,
+        ih (merge r (d i) n) hd' (fun a => .inl (hr a)) (by grind [merge]),
+        ih r hd' hr (by grind)]
       push_cast
-      rw [← h1, ← h2]
-      ring
-    | link i j =>
-      have h1 := ih d n r hd hr hn
-      have h2 := ih d n (merge r (d i) (d j)) hd (fun a => .inl (hr a)) (by
-        have := hd i; have := hd j
-        grind [merge])
-      simp only [edges, flow, value, List.length_cons]
-      split_ifs with h
+      congr 4 <;> funext a b <;> grind [merge, isolate]
+    case link i j =>
+      split_ifs
       · push_cast
-        rw [← h1]
+        rw [← ih d n r hd hr hn]
         field_simp
-        ring
-      · push_cast
-        rw [← h1, show merge (fun a b => r (d a) (d b)) i j =
-          fun a b => merge r (d i) (d j) (d a) (d b) from rfl, ← h2]
-        ring
+      · rw [mul_sub, ih d n r hd hr hn,
+          ih d n (merge r (d i) (d j)) hd (fun a => .inl (hr a)) (by grind [merge])]
+        push_cast
+        rfl
 
 /-- Some step draws an edge at the end of strand `k`. -/
 private def used : List Step → Fin 6 → Bool
@@ -270,40 +254,32 @@ private lemma value_congr (p q : ℤ) (w : List Step) (r s : Fin 6 → Fin 6 →
   induction w generalizing r s with
   | nil => rfl
   | cons o w ih =>
-    cases o with
-    | extend i =>
-      rw [value, value, ih r s (by grind [used]),
-        ih (isolate r i) (isolate s i) (by grind [used, isolate])]
-    | link i j =>
-      rw [value, value, ih r s (by grind [used]),
-        ih (merge r i j) (merge s i j) (by grind [used, merge]),
+    cases o <;> rw [value, value, ih r s (by grind [used])]
+    case extend i => rw [ih (isolate r i) (isolate s i) (by grind [used, isolate])]
+    case link i j =>
+      rw [ih (merge r i j) (merge s i j) (by grind [used, merge]),
         propext (h i j (by simp [used]) (by simp [used]))]
 
 /-- The flow polynomial is zero if some vertex has degree one. -/
 private lemma value_eq_zero (p q : ℤ) (w : List Step) (k : Fin 6) (hk : once w k)
     (r : Fin 6 → Fin 6 → Prop) (h : isolate r k = r) : value p q w r = 0 := by
-  have h' : ∀ a b, a = k ∨ b = k → (r a b ↔ a = b) := by
-    intro a b hab
-    rw [← h]
-    simp [isolate, hab]
   induction w generalizing r with
   | nil => simp [once] at hk
   | cons o w ih =>
+    have h' (a b) (hab : a = k ∨ b = k) : r a b ↔ a = b := by rw [← h]; simp [isolate, hab]
     cases o with
     | extend i =>
       by_cases hi : i = k
-      · rw [value, hi, h, sub_self, mul_zero]
-      · have : isolate (isolate r i) k = isolate r i := by funext a b; grind [isolate]
-        rw [value, ih (by grind [once]) r h h', ih (by grind [once]) _ this (by grind [isolate])]
-        simp
+      · simp [value, hi, h]
+      · specialize ih (by grind [once])
+        simp [value, ih r h, ih (isolate r i) (by funext a b; grind [isolate])]
     | link i j =>
       by_cases hi : i = k ∨ j = k
       · rw [value, value_congr p q w (merge r i j) r (by grind [once, merge]),
           ite_eq_right (by grind [once])]
         simp
-      · have : isolate (merge r i j) k = merge r i j := by funext a b; grind [isolate, merge]
-        rw [value, ih (by grind [once]) r h h', ih (by grind [once]) _ this (by grind [merge])]
-        simp
+      · specialize ih (by grind [once])
+        simp [value, ih r h, ih (merge r i j) (by funext a b; grind [isolate, merge])]
 
 /-! ### Evaluation -/
 
@@ -396,38 +372,25 @@ private lemma total_add (p q : ℤ) (w : List Step) (m : ℕ) (c : ℤ) (t : Lis
   induction t with
   | nil => rfl
   | cons e t ih =>
-    rw [total] at ih
-    rw [add]
-    cases h : Nat.beq m e.1
-    · simp only [Bool.cond_false, total, List.map_cons, List.sum_cons, ih]
-      ring
-    · simp only [Bool.cond_true, total, List.map_cons, List.sum_cons, Nat.eq_of_beq_eq_true h]
-      ring
+    simp only [add, Bool.cond_eq_ite, Nat.beq_eq]
+    split <;> simp_all [total, add_mul, add_comm, add_left_comm, add_assoc]
 
 private lemma total_expand (p q : ℤ) (v w : List Step) (m : ℕ) (c : ℤ) (t : List (ℕ × ℤ)) :
     total p q v (expand p q v w m c t) = c * value p q (w ++ v) (rel m) + total p q v t := by
   induction w generalizing m c t with
   | nil =>
-    rw [expand]
-    cases h : ([0, 1, 2, 3, 4, 5] : List (Fin 6)).any
-      fun k => once v k && Nat.beq (isolateCode m k) m
+    rw [expand, Bool.cond_eq_ite, List.nil_append]
+    split_ifs with h
+    · simp only [List.any_eq_true, Bool.and_eq_true, Nat.beq_eq] at h
+      obtain ⟨k, -, hk, he⟩ := h
+      rw [value_eq_zero p q v k hk _ (by rw [← rel_isolateCode, he]), mul_zero, zero_add]
     · exact total_add p q v m c t
-    · obtain ⟨k, -, h⟩ := List.any_eq_true.1 h
-      obtain ⟨hk, h⟩ := Bool.and_eq_true_iff.1 h
-      rw [Bool.cond_true, List.nil_append, value_eq_zero p q v k hk, mul_zero, zero_add]
-      rw [← rel_isolateCode, Nat.eq_of_beq_eq_true h]
   | cons o w ih =>
-    cases o with
-    | extend i =>
-      rw [expand, ih, ih, List.cons_append, value, rel_isolateCode]
-      ring
-    | link i j =>
-      rw [expand, List.cons_append, value]
-      by_cases h : rel m i j
-      · rw [ite_eq_left h, show m.testBit (6 * i + j) = true from h, Bool.cond_true, ih]
-        ring
-      · rw [ite_eq_right h, Bool.eq_false_of_ne_true h, Bool.cond_false, ih, ih, rel_mergeCode]
-        ring
+    cases o <;> simp only [expand, Bool.cond_eq_ite, apply_ite (total p q v), ih,
+      rel_mergeCode, rel_isolateCode, List.cons_append, value, rel]
+    case extend => ring
+    case link i j =>
+      by_cases h : m.testBit (6 * i + j) = true <;> simp [h] <;> ring
 
 private lemma run_eq (p q : ℤ) (ws : List (List Step)) (t : List (ℕ × ℤ)) :
     run p q ws t = total p q ws.flatten t := by
