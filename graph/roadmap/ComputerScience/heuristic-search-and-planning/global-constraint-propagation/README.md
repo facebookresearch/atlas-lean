@@ -10,6 +10,8 @@ Generalized arc consistency and its weaker bounds and range forms for constraint
 - [Intractability transfers between the GAC decision problems](gac-intractability-transfer.md)
 - [NP-hard propagation rules out GAC-preserving polynomial decompositions](np-hard-gac-rules-out-gac-poly-time-decompositions.md)
 - [CNF decompositions of propagators and consistency checkers](cnf-decomposition-of-a-propagator.md)
+- [Dual-rail clauses of a CNF formula](dual-rail-clauses-of-a-cnf-formula.md)
+- [Unit propagation on the dual-rail clauses](unit-propagation-on-the-dual-rail-clauses.md)
 - [A CNF decomposition of a propagator gives one of its induced checker](propagator-decompositions-give-checker-decompositions.md)
 - [Fan-in two form of monotone flat circuits](fan-in-two-form-of-monotone-flat-circuits.md)
 - [Local Tseitin clauses for a binary monotone circuit](local-tseitin-clauses-for-a-binary-monotone-circuit.md)
