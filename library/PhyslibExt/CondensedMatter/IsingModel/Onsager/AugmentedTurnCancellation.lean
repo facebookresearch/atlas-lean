@@ -81,140 +81,62 @@ private lemma ons_surgery_prod_split
           g (loop k) (loop (k + 1)) := by
   let l := ons_l e rev loop
   let m := ons_m e rev loop
-  have hlm : l ≤ m := ons_l_le_m hrev hloop
-  have hlm' : l < m := by
-    rcases lt_or_eq_of_le hlm with h | h
-    · exact h
-    · have hvm := ons_v_m hrev hloop
-      have heq : loop m = loop l := congrArg loop h.symm
-      rw [heq] at hvm
-      have hfix : rev (loop l) = loop l := hvm.symm
-      have hdirs := congrArg dir hfix
-      rw [hdir] at hdirs
-      generalize hmu : dir (loop l) = mu at hdirs
-      fin_cases mu <;> simp at hdirs
-  let surgery := ons_surgery e rev loop
-  have hs : surgery = ons_revSeg rev l m loop :=
-    ons_surgery_eq_revSeg hloop
-  let T : Finset (Fin n) :=
-    Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m)
-  let reversed : Fin n → M := fun k ↦ g (rev (loop (k + 1))) (rev (loop k))
-  have hlmv : l.val < m.val := hlm'
-  have hmn : m.val < n := m.isLt
-  have hn2 : 2 ≤ n := by omega
-  have soff : ∀ p : Fin n, ¬ (l < p ∧ p < m) →
-      surgery p = loop p := by
-    intro p hp
-    rw [hs]
-    by_cases hin : l ≤ p ∧ p ≤ m
-    · have hple : p = l ∨ p = m := by
-        by_contra hc
-        rw [not_or] at hc
-        exact hp ⟨lt_of_le_of_ne hin.1 (Ne.symm hc.1),
-          lt_of_le_of_ne hin.2 hc.2⟩
-      rcases hple with rfl | rfl
-      · rw [ons_revSeg_inside rev loop (le_refl _) hlm,
-          ons_mir_l hlm, ons_v_m hrev hloop, hrev]
-      · rw [ons_revSeg_inside rev loop hlm (le_refl _),
-          ons_mir_m hlm]
-        exact (ons_v_m hrev hloop).symm
-    · exact ons_revSeg_outside rev loop hin
-  have factor_off : ∀ k : Fin n, ¬ (l ≤ k ∧ k < m) →
-      g (surgery k) (surgery (k + 1)) = g (loop k) (loop (k + 1)) := by
-    intro k hk
-    have h0 : surgery k = loop k := by
-      apply soff
-      rintro ⟨hlk, hkm⟩
-      exact hk ⟨le_of_lt hlk, hkm⟩
-    have h1 : surgery (k + 1) = loop (k + 1) := by
-      apply soff
-      rintro ⟨hlk, hkm⟩
-      apply hk
-      by_cases hkn : k.val + 1 < n
-      · have hv : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' hkn
-        have hlkv : l.val < (k + 1 : Fin n).val := hlk
-        have hkmv : (k + 1 : Fin n).val < m.val := hkm
-        rw [hv] at hlkv hkmv
-        exact ⟨by change l.val ≤ k.val; omega,
-          by change k.val < m.val; omega⟩
-      · have hwrap : (k + 1 : Fin n).val = 0 := by
-          have heq : k.val + 1 = n := by have := k.isLt; omega
-          rw [Fin.val_add, Fin.val_one',
-            Nat.mod_eq_of_lt (by omega : (1 : ℕ) < n), heq, Nat.mod_self]
-        have hlkv : l.val < (k + 1 : Fin n).val := hlk
-        rw [hwrap] at hlkv
-        omega
-    rw [h0, h1]
-  have hsigmaMem : ∀ k ∈ T, ons_mir l m (k + 1) ∈ T := by
-    intro k hk
-    rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk ⊢
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' (by omega)
-    have hval : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
-    exact ⟨Finset.mem_univ _, by change l.val ≤ _; rw [hval]; omega,
-      by change _ < m.val; rw [hval]; omega⟩
-  have hsigmaInv : ∀ k ∈ T,
-      ons_mir l m (ons_mir l m (k + 1) + 1) = k := by
-    intro k hk
-    rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' (by omega)
-    have hsig : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
-    have hsig1 : (ons_mir l m (k + 1) + 1 : Fin n).val =
-        l.val + m.val - k.val := by
-      rw [Fin.val_add_one_of_lt' (by rw [hsig]; omega), hsig]
-      omega
-    apply Fin.ext
-    rw [ons_mir_val (by change l.val ≤ _; rw [hsig1]; omega)
-      (by change _ ≤ m.val; rw [hsig1]; omega), hsig1]
-    omega
-  have hreindex :
-      (∏ k ∈ T, reversed (ons_mir l m (k + 1))) =
-        ∏ k ∈ T, reversed k := by
-    exact Finset.prod_bij'
-      (fun k _ ↦ ons_mir l m (k + 1))
-      (fun k _ ↦ ons_mir l m (k + 1))
-      hsigmaMem hsigmaMem hsigmaInv hsigmaInv (fun k hk ↦ rfl)
-  have factor_in : ∀ k ∈ T,
-      g (surgery k) (surgery (k + 1)) = reversed (ons_mir l m (k + 1)) := by
-    intro k hk
-    rw [show T = Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' (by omega)
-    have hmk : (ons_mir l m k).val = l.val + m.val - k.val :=
-      ons_mir_val hk.2.1 (le_of_lt hk.2.2)
-    have hmk1 : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega), hk1]
-    have hnext : ons_mir l m (k + 1) + 1 = ons_mir l m k := by
-      apply Fin.ext
-      rw [Fin.val_add_one_of_lt' (by rw [hmk1]; omega), hmk1, hmk]
-      omega
-    have hsk : surgery k = rev (loop (ons_mir l m k)) := by
-      rw [hs]
-      exact ons_revSeg_inside rev loop hk.2.1 (le_of_lt hk.2.2)
-    have hsk1 : surgery (k + 1) =
-        rev (loop (ons_mir l m (k + 1))) := by
-      rw [hs]
-      exact ons_revSeg_inside rev loop
-        (by change l.val ≤ (k + 1).val; rw [hk1]; omega)
-        (by change (k + 1).val ≤ m.val; rw [hk1]; omega)
-    simp only [reversed, hsk, hsk1, hnext]
-  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ
-      (fun k ↦ l ≤ k ∧ k < m),
-    show Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m) = T from rfl,
-    Finset.prod_congr rfl factor_in, hreindex]
+  have hs : ons_surgery e rev loop = ons_revSeg rev l m loop := ons_surgery_eq_revSeg hloop
+  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun k ↦ l ≤ k ∧ k < m)]
   congr 1
-  apply Finset.prod_congr rfl
-  intro k hk
-  exact factor_off k (Finset.mem_filter.mp hk).2
+  · -- The edge from k to k + 1 is paired with the edge starting at the mirror of k + 1.
+    let T := Finset.univ.filter (fun k ↦ l ≤ k ∧ k < m)
+    let σ := fun k ↦ ons_mir l m (k + 1)
+    have hval {k : Fin n} (hk : k < m) : (k + 1 : Fin n).val = k.val + 1 :=
+      Fin.val_add_one_of_lt' (lt_of_le_of_lt (Fin.lt_def.mp hk) m.isLt)
+    have hmem {k : Fin n} (hk : l ≤ k ∧ k < m) : l ≤ k + 1 ∧ k + 1 ≤ m := by
+      rw [Fin.le_def, Fin.le_def, hval hk.2]
+      omega
+    have hmir {k : Fin n} (hk : l ≤ k ∧ k < m) : (σ k).val = l.val + m.val - (k.val + 1) := by
+      unfold σ
+      rw [ons_mir_val (hmem hk).1 (hmem hk).2, hval hk.2]
+    have hmaps (k) (hk : k ∈ T) : σ k ∈ T := by
+      have hk' := (Finset.mem_filter.mp hk).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      rw [Fin.le_def, Fin.lt_def, hmir hk']
+      omega
+    have hnext (k) (hk : k ∈ T) : σ k + 1 = ons_mir l m k := by
+      have hk' := (Finset.mem_filter.mp hk).2
+      apply Fin.ext
+      rw [hval (Finset.mem_filter.mp (hmaps k hk)).2.2, hmir hk', ons_mir_val hk'.1 hk'.2.le]
+      omega
+    have hinv (k) (hk : k ∈ T) : σ (σ k) = k := by
+      have hk' := (Finset.mem_filter.mp hk).2
+      change ons_mir l m (σ k + 1) = k
+      rw [hnext k hk, ons_mir_mir hk'.1 hk'.2.le]
+    refine Finset.prod_nbij' σ σ hmaps hmaps hinv hinv fun k hk ↦ ?_
+    have hk' := (Finset.mem_filter.mp hk).2
+    rw [hs, ons_revSeg_inside rev loop hk'.1 hk'.2.le,
+      ons_revSeg_inside rev loop (hmem hk').1 (hmem hk').2, hnext k hk]
+  · -- Surgery fixes both endpoints as well as every position outside the segment.
+    have hoff (p : Fin n) (hp : ¬ (l < p ∧ p < m)) : ons_surgery e rev loop p = loop p := by
+      by_cases hin : l ≤ p ∧ p ≤ m
+      · rcases show p = l ∨ p = m by omega with rfl | rfl
+        · exact ons_surgery_l hrev hloop
+        · exact ons_surgery_m hrev hloop
+      · rw [hs, ons_revSeg_outside rev loop hin]
+    have hn : 1 < n := by
+      have hlt : l < m := (ons_l_le_m hrev hloop).lt_of_ne fun h ↦ by
+        have hdirs := congrArg dir (ons_v_m hrev hloop)
+        rw [hdir, h] at hdirs
+        generalize dir (loop (ons_m e rev loop)) = mu at hdirs
+        fin_cases mu <;> simp at hdirs
+      omega
+    refine Finset.prod_congr rfl fun k hk ↦ ?_
+    have hk' := (Finset.mem_filter.mp hk).2
+    rw [hoff k fun h ↦ hk' ⟨h.1.le, h.2⟩, hoff (k + 1) ?_]
+    rintro ⟨ha, hb⟩
+    rw [Fin.lt_def, Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt hn] at ha hb
+    by_cases hkn : k.val + 1 < n
+    · rw [Nat.mod_eq_of_lt hkn] at ha hb
+      exact hk' (by omega)
+    · rw [show k.val + 1 = n by omega, Nat.mod_self] at ha
+      omega
 
 lemma ons_turnProduct_surgery_sign
     {E : Type*} [Fintype E] [DecidableEq E]
@@ -459,78 +381,19 @@ lemma ons_invariantStateProduct_surgery
       ∏ k, weight (loop k) := by
   let l := ons_l e rev loop
   let m := ons_m e rev loop
-  have hlm : l ≤ m := ons_l_le_m hrev hloop
-  let surgery := ons_surgery e rev loop
-  have hs : surgery = ons_revSeg rev l m loop :=
-    ons_surgery_eq_revSeg hloop
-  let U : Finset (Fin n) :=
-    Finset.univ.filter (fun k ↦ l ≤ k ∧ k ≤ m)
-  let P : ℂ := ∏ k ∈ U, weight (loop k)
-  have hmirror : (∏ k ∈ U, weight (loop (ons_mir l m k))) = P := by
-    rw [show P = ∏ k ∈ U, weight (loop k) from rfl]
-    refine Finset.prod_bij'
-      (fun k _ ↦ ons_mir l m k) (fun k _ ↦ ons_mir l m k)
-      ?_ ?_ ?_ ?_ ?_
-    · intro k hk
-      have hk' : l ≤ k ∧ k ≤ m := by
-        simpa only [U, Finset.mem_filter, Finset.mem_univ, true_and] using hk
-      change ons_mir l m k ∈ U
-      simpa only [U, Finset.mem_filter, Finset.mem_univ, true_and] using
-        ons_mir_mem hk'.1 hk'.2
-    · intro k hk
-      have hk' : l ≤ k ∧ k ≤ m := by
-        simpa only [U, Finset.mem_filter, Finset.mem_univ, true_and] using hk
-      change ons_mir l m k ∈ U
-      simpa only [U, Finset.mem_filter, Finset.mem_univ, true_and] using
-        ons_mir_mem hk'.1 hk'.2
-    · intro k hk
-      have hk' : l ≤ k ∧ k ≤ m := by
-        simpa only [U, Finset.mem_filter, Finset.mem_univ, true_and] using hk
-      exact ons_mir_mir hk'.1 hk'.2
-    · intro k hk
-      have hk' : l ≤ k ∧ k ≤ m := by
-        simpa only [U, Finset.mem_filter, Finset.mem_univ, true_and] using hk
-      exact ons_mir_mir hk'.1 hk'.2
-    · intro k _
-      rfl
-  have hinside : (∏ k ∈ U, weight (surgery k)) = P := by
-    calc
-      (∏ k ∈ U, weight (surgery k)) =
-          ∏ k ∈ U, weight (loop (ons_mir l m k)) := by
-        apply Finset.prod_congr rfl
-        intro k hk
-        rw [show U = Finset.univ.filter (fun k ↦ l ≤ k ∧ k ≤ m) from rfl,
-          Finset.mem_filter] at hk
-        have hsk : surgery k = rev (loop (ons_mir l m k)) := by
-          rw [hs]
-          exact ons_revSeg_inside rev loop hk.2.1 hk.2.2
-        rw [hsk, hweight]
-      _ = P := hmirror
-  have houtside :
-      (∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k ≤ m)),
-          weight (surgery k)) =
-        ∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k ≤ m)),
-          weight (loop k) := by
-    apply Finset.prod_congr rfl
-    intro k hk
-    rw [Finset.mem_filter] at hk
-    have hsk : surgery k = loop k := by
-      rw [hs]
-      exact ons_revSeg_outside rev loop hk.2
-    rw [hsk]
-  calc
-    (∏ k, weight (surgery k)) =
-        (∏ k ∈ U, weight (surgery k)) *
-          ∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k ≤ m)),
-            weight (surgery k) := by
-      rw [show U = Finset.univ.filter (fun k ↦ l ≤ k ∧ k ≤ m) from rfl,
-        Finset.prod_filter_mul_prod_filter_not]
-    _ = P * ∏ k ∈ Finset.univ.filter (fun k ↦ ¬ (l ≤ k ∧ k ≤ m)),
-          weight (loop k) := by rw [hinside, houtside]
-    _ = ∏ k, weight (loop k) := by
-      rw [show P = ∏ k ∈ U, weight (loop k) from rfl,
-        show U = Finset.univ.filter (fun k ↦ l ≤ k ∧ k ≤ m) from rfl,
-        Finset.prod_filter_mul_prod_filter_not]
+  -- Mirror the positions of the operated loop to recover the original weights.
+  let σ : Fin n → Fin n := fun k ↦ if l ≤ k ∧ k ≤ m then ons_mir l m k else k
+  have hσ : Function.Involutive σ := fun k ↦ by
+    by_cases h : l ≤ k ∧ k ≤ m
+    · simp [σ, h, ons_mir_mem h.1 h.2, ons_mir_mir h.1 h.2]
+    · simp [σ, h]
+  have hinv : ons_revSeg rev l m (ons_surgery e rev loop) = loop := by
+    rw [ons_surgery_eq_revSeg hloop, ons_revSeg_involutive hrev]
+  rw [← Equiv.prod_comp hσ.toPerm (fun k ↦ weight (ons_surgery e rev loop k))]
+  refine Finset.prod_congr rfl fun k _ ↦ ?_
+  change weight (ons_surgery e rev loop (σ k)) = weight (loop k)
+  by_cases hk : l ≤ k ∧ k ≤ m <;>
+    simpa [σ, ons_revSeg, hk, hweight] using congrArg weight (congrFun hinv k)
 
 /-- The reversible turn matrix with additional row and column weights on states. -/
 noncomputable def ons_stateWeightedReversibleTurnMatrix
