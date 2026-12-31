@@ -66,7 +66,8 @@
 - [Collapsibility of effect measures without confounding](collapsibility-odds-ratio-non-collapsibility-without-confounding.md)
 - [Average controlled direct effect at a fixed setting](average-controlled-direct-effect-at-a-fixed-setting.md)
 - [Natural direct effect at a single unit](natural-direct-effect-at-a-single-unit.md)
-- [When the two forward natural effects add to the total effect](when-the-forward-natural-effects-add.md)
+- [Forward addition and the antisymmetry defect of the natural direct effect](forward-addition-and-the-antisymmetry-defect-of-the-natural-direct-effect.md)
+- [The exact interaction correction to forward mediation additivity](the-exact-interaction-correction-to-forward-mediation-additivity.md)
 
 ## Truncated endpoints at a horizon
 
