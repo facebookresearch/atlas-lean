@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GroupTheory.OrderFourAutomorphism.Internal.GradedLieRing
-import Mathlib.Tactic.Abel
 
 /-!
 # The class of a Lie ring graded modulo four with few elements of weight zero
@@ -81,6 +80,41 @@ section Class
 
 variable {W : ℤ → AddSubgroup L} {V₁ V₃ : AddSubgroup L} {M N : ℕ}
 
+/-- In a Lie ring, let the additive subgroup `K` contain the brackets of `V₁` with `V₃` and of
+`K` with `V₁ ∪ V₃`. If `v` lies in one of the additive subgroups `V₁`, `V₃` and the letters of `l`
+lie in their union but not all in that same subgroup, then `br v l` lies in `K`. -/
+private theorem mixed_of_start {K : AddSubgroup L}
+    (hK : ∀ k ∈ K, ∀ z, z ∈ V₁ ∨ z ∈ V₃ → ⁅k, z⁆ ∈ K)
+    (h13 : ∀ a ∈ V₁, ∀ b ∈ V₃, ⁅a, b⁆ ∈ K) {P : AddSubgroup L} (hp : P = V₁ ∨ P = V₃)
+    {v : L} (hv : v ∈ P) {l : List L} (hl : ∀ z ∈ l, z ∈ V₁ ∨ z ∈ V₃)
+    (hm : ¬ ∀ z ∈ l, z ∈ P) : br v l ∈ K := by
+  let T := {z | z ∈ V₁ ∨ z ∈ V₃}
+  have inc : ∀ x ∈ P, x ∈ T := by
+    rcases hp with rfl | rfl
+    exacts [fun _ => Or.inl, fun _ => Or.inr]
+  have cross (b : L) (hb : b ∈ T) (hbp : b ∉ P) (a : L) (ha : a ∈ P) : ⁅a, b⁆ ∈ K := by
+    rcases hp with rfl | rfl
+    · exact h13 _ ha _ (hb.resolve_left hbp)
+    · rw [← lie_skew]
+      exact neg_mem (h13 _ (hb.resolve_right hbp) _ ha)
+  have pure (b : L) (hb : b ∈ T) (hbp : b ∉ P) (s : List L) (hs : ∀ z ∈ s, z ∈ P) :
+      ⁅br v s, b⁆ ∈ K := by
+    induction s with
+    | nil => exact cross b hb hbp v hv
+    | cons z s ih =>
+      obtain ⟨hz, ht⟩ := List.forall_mem_cons.mp hs
+      change ⁅⁅br v s, z⁆, b⁆ ∈ K
+      rw [lie_lie, ← lie_skew z ⁅br v s, b⁆, sub_neg_eq_add]
+      exact add_mem (br_lie_mem (T := T) hK (inc _ hv) s (fun w hw => inc _ (ht w hw)) _
+        (cross b hb hbp z hz)) (hK _ (ih ht) _ (inc _ hz))
+  induction l with
+  | nil => simp at hm
+  | cons z l ih =>
+    obtain ⟨hz, ht⟩ := List.forall_mem_cons.mp hl
+    by_cases h : ∀ w ∈ l, w ∈ P
+    · exact pure z hz (fun he => hm (List.forall_mem_cons.mpr ⟨he, h⟩)) l h
+    · exact hK _ (ih ht h) z hz
+
 /-- An iterated commutator of elements of `V₁` and `V₃`, neither all in `V₁` nor all in `V₃`, lies
 in every subgroup `K` that contains the commutators of `V₁` with `V₃` and the commutators of its own
 elements with those of `V₁` and `V₃`. -/
@@ -88,47 +122,9 @@ theorem mixed_mem {K : AddSubgroup L} (hK : ∀ k ∈ K, ∀ z, z ∈ V₁ ∨ z
     (h13 : ∀ a ∈ V₁, ∀ b ∈ V₃, ⁅a, b⁆ ∈ K) {v : L} (hv : v ∈ V₁ ∨ v ∈ V₃) (l : List L)
     (hl : ∀ z ∈ l, z ∈ V₁ ∨ z ∈ V₃) (h1 : ¬ (v ∈ V₁ ∧ ∀ z ∈ l, z ∈ V₁))
     (h3 : ¬ (v ∈ V₃ ∧ ∀ z ∈ l, z ∈ V₃)) : br v l ∈ K := by
-  have hK' : ∀ k ∈ K, ∀ z ∈ {z | z ∈ V₁ ∨ z ∈ V₃}, ⁅k, z⁆ ∈ K := fun k hk z hz => hK k hk z hz
-  -- a pure commutator with a letter of the other kind
-  have pure : ∀ (P Q : AddSubgroup L), (∀ z ∈ P, z ∈ V₁ ∨ z ∈ V₃) → (∀ z ∈ Q, z ∈ V₁ ∨ z ∈ V₃) →
-      (∀ a ∈ P, ∀ b ∈ Q, ⁅a, b⁆ ∈ K) → ∀ v ∈ P, ∀ l : List L, (∀ z ∈ l, z ∈ P) → ∀ b ∈ Q,
-        ⁅br v l, b⁆ ∈ K := by
-    intro P Q hP hQ hPQ v hv l
-    induction l with
-    | nil => exact fun _ b hb => hPQ v hv b hb
-    | cons z l ih =>
-      intro hl b hb
-      have hz := hl z List.mem_cons_self
-      have hl' : ∀ z ∈ l, z ∈ P := fun z hz => hl z (List.mem_cons_of_mem _ hz)
-      change ⁅⁅br v l, z⁆, b⁆ ∈ K
-      have h2 : ⁅⁅br v l, z⁆, b⁆ = ⁅br v l, ⁅z, b⁆⁆ + ⁅⁅br v l, b⁆, z⁆ := by
-        rw [lie_lie, ← lie_skew z ⁅br v l, b⁆]
-        abel
-      rw [h2]
-      exact add_mem (br_lie_mem hK' (hP v hv) l (fun z hz => hP z (hl' z hz)) _ (hPQ z hz b hb))
-        (hK _ (ih hl' b hb) z (hP z hz))
-  have h31 : ∀ b ∈ V₃, ∀ a ∈ V₁, ⁅b, a⁆ ∈ K := fun b hb a ha => by
-    rw [← lie_skew]
-    exact neg_mem (h13 a ha b hb)
-  induction l with
-  | nil =>
-    rcases hv with hv | hv
-    · exact absurd ⟨hv, by simp⟩ h1
-    · exact absurd ⟨hv, by simp⟩ h3
-  | cons z l ih =>
-    have hz := hl z List.mem_cons_self
-    have hl' : ∀ z ∈ l, z ∈ V₁ ∨ z ∈ V₃ := fun z hz => hl z (List.mem_cons_of_mem _ hz)
-    by_cases c1 : v ∈ V₁ ∧ ∀ z ∈ l, z ∈ V₁
-    · refine pure V₁ V₃ (fun _ => Or.inl) (fun _ => Or.inr) h13 v c1.1 l c1.2 z ?_
-      refine hz.resolve_left fun h => h1 ⟨c1.1, fun w hw => ?_⟩
-      rcases List.mem_cons.mp hw with rfl | hw
-      exacts [h, c1.2 w hw]
-    · by_cases c3 : v ∈ V₃ ∧ ∀ z ∈ l, z ∈ V₃
-      · refine pure V₃ V₁ (fun _ => Or.inr) (fun _ => Or.inl) h31 v c3.1 l c3.2 z ?_
-        refine hz.resolve_right fun h => h3 ⟨c3.1, fun w hw => ?_⟩
-        rcases List.mem_cons.mp hw with rfl | hw
-        exacts [h, c3.2 w hw]
-      · exact hK _ (ih hl' c1 c3) z hz
+  rcases hv with hv | hv
+  · exact mixed_of_start hK h13 (.inl rfl) hv hl (fun h => h1 ⟨hv, h⟩)
+  · exact mixed_of_start hK h13 (.inr rfl) hv hl (fun h => h3 ⟨hv, h⟩)
 
 variable (V₁ V₃) in
 /-- For all subgroups `X₁` of `V₁` and `X₃` of `V₃` of index at most `g`, the fourfold commutators
@@ -160,12 +156,12 @@ theorem br_eq_zero [Finite L] (h : Setting W V₁ V₃ M N) {r : ℕ} (hr : 49 �
   have hK : ∀ k ∈ K, ∀ z, z ∈ V₁ ∨ z ∈ V₃ → ⁅k, z⁆ ∈ K := fun k hk z hz => killedSub_lie hk hz
   have h13 : ∀ a ∈ V₁, ∀ b ∈ V₃, ⁅a, b⁆ ∈ K := fun a ha b hb =>
     Killed.of_le (r := 49) (fun l hl h49 => bracket_bracket_eq_zero h hg ha hb l hl h49) hr
-  -- the first three letters and the others
-  obtain ⟨l₀, b, c, d, rfl⟩ : ∃ l₀ b c d, l = l₀ ++ [d, c, b] := by
-    have h1 : l = l.take (4 * r + 9) ++ l.drop (4 * r + 9) := (List.take_append_drop _ _).symm
-    have h2 : (l.drop (4 * r + 9)).length = 3 := by rw [List.length_drop]; omega
-    match hd : l.drop (4 * r + 9), h2 with
-    | [d, c, b], _ => exact ⟨_, b, c, d, by rw [← hd]; exact h1⟩
+  have splitThree (s : List L) (k : ℕ) (hs : s.length = k + 3) :
+      ∃ t b c d, s = t ++ [d, c, b] := by
+    have he : (s.drop k).length = 3 := by rw [List.length_drop]; omega
+    obtain ⟨d, c, b, hd⟩ := List.length_eq_three.mp he
+    exact ⟨s.take k, b, c, d, by rw [← hd, List.take_append_drop]⟩
+  obtain ⟨l₀, b, c, d, rfl⟩ := splitThree l (4 * r + 9) hlen
   have hlen₀ : l₀.length = 4 * r + 9 := by simpa using hlen
   have hl₀ : ∀ z ∈ l₀, z ∈ V₁ ∨ z ∈ V₃ := fun z hz => hl z (List.mem_append_left _ hz)
   have hbcd : ∀ z ∈ [d, c, b], z ∈ V₁ ∨ z ∈ V₃ := fun z hz => hl z (List.mem_append_right _ hz)
@@ -178,53 +174,23 @@ theorem br_eq_zero [Finite L] (h : Setting W V₁ V₃ M N) {r : ℕ} (hr : 49 �
     have hgen : ∀ (P : AddSubgroup L) (i : ℤ), (P = V₁ ∧ i = 1) ∨ (P = V₃ ∧ i = -1) → ∀ x ∈ P,
         GenericL (S₀ : Set (L × ℤ)) x i → Killed {z | z ∈ l₀} (r + 2 + 1) x := by
       intro P i hP x hx hgx l' hl' hl3
-      obtain ⟨l₁, z₁, z₂, z₃, rfl⟩ : ∃ l₁ z₁ z₂ z₃, l' = l₁ ++ [z₃, z₂, z₁] := by
-        have h1 : l' = l'.take r ++ l'.drop r := (List.take_append_drop _ _).symm
-        have h2 : (l'.drop r).length = 3 := by rw [List.length_drop]; omega
-        match hd : l'.drop r, h2 with
-        | [z₃, z₂, z₁], _ => exact ⟨_, z₁, z₂, z₃, by rw [← hd]; exact h1⟩
+      obtain ⟨l₁, z₁, z₂, z₃, rfl⟩ := splitThree l' r hl3
       have hzl : ∀ z ∈ [z₃, z₂, z₁], z ∈ l₀ := fun z hz => hl' z (List.mem_append_right _ hz)
       have hl1 : ∀ z ∈ l₁, z ∈ l₀ := fun z hz => hl' z (List.mem_append_left _ hz)
       have hr1 : l₁.length = r := by simpa using hl3
-      have hx' : x ∈ V₁ ∨ x ∈ V₃ := by
-        rcases hP with ⟨rfl, -⟩ | ⟨rfl, -⟩
-        exacts [Or.inl hx, Or.inr hx]
       rw [br_append]
-      by_cases hpure : (x ∈ V₁ ∧ ∀ z ∈ [z₃, z₂, z₁], z ∈ V₁) ∨ (x ∈ V₃ ∧ ∀ z ∈ [z₃, z₂, z₁], z ∈ V₃)
-      · by_cases hPz : ∀ z ∈ [z₃, z₂, z₁], z ∈ P
-        · -- weight zero
-          have h0 : br x [z₃, z₂, z₁] = 0 := by
-            refine hgx [(z₃, i), (z₂, i), (z₁, i)] (fun w hw => ?_) (by
-              simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]; omega)
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-            rcases hP with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · rcases hw with rfl | rfl | rfl
-              all_goals exact m₁ _ (hzl _ (by simp)) (hPz _ (by simp))
-            · rcases hw with rfl | rfl | rfl
-              all_goals exact m₃ _ (hzl _ (by simp)) (hPz _ (by simp))
-          rw [h0]
-          exact (brHom l₁).map_zero
-        · -- one letter is of the other kind
-          have hmix : br x [z₃, z₂, z₁] ∈ K := by
-            have h31 : ∀ b ∈ V₃, ∀ a ∈ V₁, ⁅b, a⁆ ∈ K := fun b hb a ha => by
-              rw [← lie_skew]
-              exact neg_mem (h13 a ha b hb)
-            have hz1T : z₁ ∈ V₁ ∨ z₁ ∈ V₃ := hl₀ _ (hzl _ (by simp))
-            have hz2T : z₂ ∈ V₁ ∨ z₂ ∈ V₃ := hl₀ _ (hzl _ (by simp))
-            have hz3T : z₃ ∈ V₁ ∨ z₃ ∈ V₃ := hl₀ _ (hzl _ (by simp))
-            have h1 : ⁅x, z₁⁆ ∈ K := by
-              rcases hP with ⟨rfl, -⟩ | ⟨rfl, -⟩
-              · rcases hpure with ⟨-, h⟩ | ⟨-, h⟩
-                · exact absurd h hPz
-                · exact h13 x hx z₁ (h _ (by simp))
-              · rcases hpure with ⟨-, h⟩ | ⟨-, h⟩
-                · exact h31 x hx z₁ (h _ (by simp))
-                · exact absurd h hPz
-            exact hK _ (hK _ h1 z₂ hz2T) z₃ hz3T
-          exact hmix l₁ (fun z hz => hl₀ z (hl1 z hz)) hr1
-      · exact mixed_mem hK h13 hx' [z₃, z₂, z₁] (fun z hz => hl₀ z (hzl z hz))
-          (fun h => hpure (Or.inl h)) (fun h => hpure (Or.inr h)) l₁
-          (fun z hz => hl₀ z (hl1 z hz)) hr1
+      by_cases hPz : ∀ z ∈ [z₃, z₂, z₁], z ∈ P
+      · have h0 : br x [z₃, z₂, z₁] = 0 := by
+          refine hgx [(z₃, i), (z₂, i), (z₁, i)] (fun w hw => ?_) (by
+            simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]; omega)
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+          rcases hP with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+          · rcases hw with rfl | rfl | rfl <;> exact m₁ _ (hzl _ (by simp)) (hPz _ (by simp))
+          · rcases hw with rfl | rfl | rfl <;> exact m₃ _ (hzl _ (by simp)) (hPz _ (by simp))
+        rw [h0]
+        exact (brHom l₁).map_zero
+      · exact mixed_of_start hK h13 (hP.imp And.left And.left) hx (fun z hz => hl₀ _ (hzl z hz))
+          hPz l₁ (fun z hz => hl₀ z (hl1 z hz)) hr1
     have hfour : ∀ x y z w : L, Killed {z | z ∈ l₀} (r + 2 + 1) x →
         Killed {z | z ∈ l₀} (r + 2 + 1) y →
         Killed {z | z ∈ l₀} (r + 2 + 1) z → Killed {z | z ∈ l₀} (r + 2 + 1) w →
@@ -241,26 +207,14 @@ theorem br_eq_zero [Finite L] (h : Setting W V₁ V₃ M N) {r : ℕ} (hr : 49 �
         rcases hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · exact Or.inl ⟨h1, h2 b (by simp), h2 c (by simp), h2 d (by simp)⟩
         · exact Or.inr ⟨h1, h2 b (by simp), h2 c (by simp), h2 d (by simp)⟩)
-    have hker : ∀ t ∈ AddSubgroup.closure
-        ({t | ∃ x ∈ genSub (S₀ : Set (L × ℤ)) V₁ 1, ∃ y ∈ genSub (S₀ : Set (L × ℤ)) V₁ 1,
-            ∃ z ∈ genSub (S₀ : Set (L × ℤ)) V₁ 1, ∃ w ∈ genSub (S₀ : Set (L × ℤ)) V₁ 1,
-              t = ⁅⁅⁅(x : L), (y : L)⁆, (z : L)⁆, (w : L)⁆} ∪
-          {t | ∃ x ∈ genSub (S₀ : Set (L × ℤ)) V₃ (-1), ∃ y ∈ genSub (S₀ : Set (L × ℤ)) V₃ (-1),
-            ∃ z ∈ genSub (S₀ : Set (L × ℤ)) V₃ (-1), ∃ w ∈ genSub (S₀ : Set (L × ℤ)) V₃ (-1),
-              t = ⁅⁅⁅(x : L), (y : L)⁆, (z : L)⁆, (w : L)⁆}) ⊔ J, brHom l₀ t = 0 := by
-      intro t ht
-      refine (sup_le ?_ ?_ : _ ≤ (brHom l₀).ker) ht
-      · refine (AddSubgroup.closure_le _).mpr ?_
-        intro t ht
-        rcases ht with ⟨x, hx, y, hy, z, hz, w, hw, rfl⟩ | ⟨x, hx, y, hy, z, hz, w, hw, rfl⟩
-        · exact hfour _ _ _ _ (hgen V₁ 1 (Or.inl ⟨rfl, rfl⟩) _ x.2 hx)
-            (hgen V₁ 1 (Or.inl ⟨rfl, rfl⟩) _ y.2 hy) (hgen V₁ 1 (Or.inl ⟨rfl, rfl⟩) _ z.2 hz)
-            (hgen V₁ 1 (Or.inl ⟨rfl, rfl⟩) _ w.2 hw)
-        · exact hfour _ _ _ _ (hgen V₃ (-1) (Or.inr ⟨rfl, rfl⟩) _ x.2 hx)
-            (hgen V₃ (-1) (Or.inr ⟨rfl, rfl⟩) _ y.2 hy) (hgen V₃ (-1) (Or.inr ⟨rfl, rfl⟩) _ z.2 hz)
-            (hgen V₃ (-1) (Or.inr ⟨rfl, rfl⟩) _ w.2 hw)
-      · exact fun u hu => Killed.of_le (hJ u hu) (by omega : r ≤ 4 * r + 9) l₀ hl₀ hlen₀
-    exact hker _ hin
+    refine (sup_le ?_ ?_ : _ ≤ (brHom l₀).ker) hin
+    · refine (AddSubgroup.closure_le _).mpr ?_
+      rintro _ (⟨x, hx, y, hy, z, hz, w, hw, rfl⟩ | ⟨x, hx, y, hy, z, hz, w, hw, rfl⟩)
+      · have kill := hgen V₁ 1 (Or.inl ⟨rfl, rfl⟩)
+        exact hfour _ _ _ _ (kill _ x.2 hx) (kill _ y.2 hy) (kill _ z.2 hz) (kill _ w.2 hw)
+      · have kill := hgen V₃ (-1) (Or.inr ⟨rfl, rfl⟩)
+        exact hfour _ _ _ _ (kill _ x.2 hx) (kill _ y.2 hy) (kill _ z.2 hz) (kill _ w.2 hw)
+    · exact fun u hu => Killed.of_le (hJ u hu) (by omega : r ≤ 4 * r + 9) l₀ hl₀ hlen₀
   · -- mixed commutators
     exact Killed.of_le (r := r) (mixed_mem hK h13 hv _ hbcd (fun h => hp (Or.inl h))
       (fun h => hp (Or.inr h))) (by omega : r ≤ 4 * r + 9) l₀ hl₀ hlen₀
