@@ -178,13 +178,9 @@ private lemma map_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) {G : M
 private lemma homogeneousComponent_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : Q ∈ initIdeal 𝔪 t I h𝔪) (m : ℕ) :
     homogeneousComponent m Q ∈ initIdeal 𝔪 t I h𝔪 := by
-  intro n
-  rw [homogeneousComponent_of_mem (homogeneousComponent_mem m Q)]
-  by_cases hnm : n = m
-  · subst hnm
-    rw [ite_eq_left rfl]
-    exact hQ n
-  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [ite_eq_right hnm, map_zero], by simp⟩
+  obtain ⟨G, hG, hmap, hev⟩ := hQ m
+  rw [← hmap]
+  exact map_mem_initIdeal h𝔪 hG hev
 
 private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : 𝔪.FG)
     [IsNoetherianRing (A ⧸ 𝔪)] (I : Ideal A) :
@@ -238,6 +234,14 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
   let J : Ideal A := Ideal.span (y '' ↑T)
   have hJI : J ≤ I := Ideal.span_le.mpr (by rintro _ ⟨p, hp, rfl⟩; exact hyI p hp)
   have hJfg : J.FG := ⟨T.image y, by simp [J, Finset.coe_image]⟩
+  -- Each chosen lift already witnesses membership in the initial ideal of J.
+  have hinit : Ish ≤ initIdeal 𝔪 t J h𝔪t := by
+    refine hIsh_le.trans (Ideal.span_le.mpr ?_)
+    rintro _ ⟨p, hp, rfl⟩
+    rw [← hFmap p hp]
+    apply map_mem_initIdeal h𝔪t (hFh p hp)
+    rw [hFev p hp]
+    exact Submodule.add_mem_sup (Ideal.subset_span ⟨p, hp, rfl⟩) (hm'𝔪 p hp)
   refine ⟨J, hJI, hJfg, fun m => ?_⟩
   induction m with
   | zero => simp
@@ -251,50 +255,13 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
     obtain ⟨G, hGh, hGw⟩ := (Ideal.mem_span_pow_iff_exists_isHomogeneous t w).mp hw
     have hGb : MvPolynomial.map π G ∈ Ish :=
       map_mem_initIdeal h𝔪t hGh (by rw [hGw]; exact Submodule.mem_sup_left hwI)
-    obtain ⟨l, hl, hlG⟩ :=
-      (Finsupp.mem_span_image_iff_linearCombination _).mp (hIsh_le hGb)
-    rw [Finsupp.linearCombination_apply_of_mem_supported _ hl] at hlG
-
-    have hcomp : MvPolynomial.map π G =
-        ∑ p ∈ T with p.2 ≤ m, homogeneousComponent (m - p.2) (l p) * Fb p := by
-      rw [← homogeneousComponent_eq_self (hGh.map π), ← hlG, map_sum, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      have hmul := DirectSum.coe_decompose_mul_of_right_mem (homogeneousSubmodule s (A ⧸ 𝔪))
-        (a := l p) m (hFb_hom p)
-      erw [decomposition.decompose'_apply, decomposition.decompose'_apply] at hmul
-      rw [smul_eq_mul, hmul]
-
-    have hH : ∀ p : MvPolynomial s (A ⧸ 𝔪) × ℕ, ∃ H : MvPolynomial s A,
-        H.IsHomogeneous (m - p.2) ∧
-          MvPolynomial.map π H = homogeneousComponent (m - p.2) (l p) := fun p =>
-      exists_isHomogeneous_map_eq 𝔪 _ (homogeneousComponent_isHomogeneous _ _)
-    choose H hHh hHmap using hH
-    set G' : MvPolynomial s A := G - ∑ p ∈ T with p.2 ≤ m, H p * F p with hG'
-    have hG'h : G'.IsHomogeneous m := by
-      refine hGh.sub (IsHomogeneous.sum _ _ _ fun p hp => ?_)
-      obtain ⟨hpT, hp2⟩ := Finset.mem_filter.mp hp
-      have := (hHh p).mul (hFh p hpT)
-      rwa [Nat.sub_add_cancel hp2] at this
-    have hG'map : MvPolynomial.map π G' = 0 := by
-      rw [hG', map_sub, map_sum, hcomp, sub_eq_zero]
-      refine Finset.sum_congr rfl fun p hp => ?_
-      rw [map_mul, hHmap, hFmap p (Finset.mem_filter.mp hp).1]
-    have hG'ev : eval t G' ∈ 𝔪 ^ (m + 1) :=
-      eval_mem_pow_succ_of_map_eq_zero t 𝔪 h𝔪t hG'h hG'map
-    have hsum : eval t (∑ p ∈ T with p.2 ≤ m, H p * F p) ∈ J ⊔ 𝔪 ^ (m + 1) := by
-      rw [map_sum]
-      refine Submodule.sum_mem _ fun p hp => ?_
-      obtain ⟨hpT, hp2⟩ := Finset.mem_filter.mp hp
-      rw [map_mul, hFev p hpT]
-      exact eval_mul_mem_sup_pow_succ h𝔪t (hHh p) (Nat.sub_add_cancel hp2)
-        (Submodule.add_mem_sup (Ideal.subset_span ⟨p, hpT, rfl⟩) (hm'𝔪 p hpT))
-    have hwmem : w ∈ J ⊔ 𝔪 ^ (m + 1) := by
-      have : w = eval t G' + eval t (∑ p ∈ T with p.2 ≤ m, H p * F p) := by
-        rw [hG', map_sub, sub_add_cancel, hGw]
-      rw [this]
-      exact Submodule.add_mem _ (Submodule.mem_sup_right hG'ev) hsum
-    rw [← hjw]
-    exact Submodule.add_mem _ (Submodule.mem_sup_left hj) hwmem
+    obtain ⟨H, hH, hHmap, hHev⟩ := hinit hGb m
+    rw [homogeneousComponent_eq_self (hGh.map π)] at hHmap
+    have hdiff : eval t (G - H) ∈ 𝔪 ^ (m + 1) :=
+      eval_mem_pow_succ_of_map_eq_zero t 𝔪 h𝔪t (hGh.sub hH) (by rw [map_sub, hHmap, sub_self])
+    rw [← hjw, ← hGw, ← sub_add_cancel G H, map_add]
+    exact Submodule.add_mem _ (Submodule.mem_sup_left hj)
+      (Submodule.add_mem _ (Submodule.mem_sup_right hdiff) hHev)
 
 private theorem isNoetherianRing_of_fg_of_forall_fg_iInf_sup_pow_le (𝔪 : Ideal A) (h𝔪 : 𝔪.FG)
     [IsNoetherianRing (A ⧸ 𝔪)]
