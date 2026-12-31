@@ -33,9 +33,11 @@ $$\Pr\{d_B(D_{S_n},D_M)>c_b\}\le\Pr\{d_H(S_n,M)>c_b\}\le\alpha+O\left((b/n)^{1/4
 
 ## Expansion
 
-No sampling law satisfies the stated local mass regularity. The lower bound on $|\rho_x'(t)|$ near zero forces $\rho_x'(0+)\ne 0$ at every $x\in M$. But on this boundaryless manifold, averages of $\rho_x(t)$ against smooth test functions with respect to manifold volume have no linear term at zero. Under the uniform derivative bound, $\rho_x'(0+)$ must therefore vanish almost everywhere for that volume.
+Combine the simultaneous comparison with the all-subsets tail estimate. Justify evaluating a tail at a random threshold without treating that threshold as independent of the sample. At a jump of the empirical tail the quantile gives an inequality, not necessarily equality.
 
-Restate the mass hypotheses without the derivative lower bound. A sufficient replacement is $a r^d\le P(\overline B(x,r))\le A r^d$ for every $x\in M$ and $0<r<r_0$, with fixed $0<a\le A<\infty$ and $r_0>0$. The manifold tail bound, simultaneous comparison and uniform subsample tail estimate above all assume the same impossible condition. The revised statement needs prerequisites valid without it, such as the [Hausdorff rate under a lower mass bound](hausdorff-rate-under-a-lower-mass-bound.md).
+The source's Assumption A2 is stronger than local mass regularity: it also asks $|\rho_x'(t)|$ to be bounded away from zero for small $t$, as the [noiseless manifold sampling conditions](noiseless-manifold-sampling-conditions.md) explain. No sampling law satisfies this stronger assumption. The lower bound on $|\rho_x'(t)|$ near zero forces $\rho_x'(0+)\ne 0$ at every $x\in M$. But on this boundaryless manifold, averages of $\rho_x(t)$ against smooth test functions with respect to manifold volume have no linear term at zero. Under the uniform derivative bound, $\rho_x'(0+)$ must therefore vanish almost everywhere for that volume.
+
+Local mass regularity and $\rho>0$ can be replaced by a condition without derivatives. A sufficient replacement is $a r^d\le P(\overline B(x,r))\le A r^d$ for every $x\in M$ and $0<r<r_0$, with fixed $0<a\le A<\infty$ and $r_0>0$. The manifold tail bound, simultaneous comparison and uniform subsample tail estimate above all assume local mass regularity. The statement with this replacement needs prerequisites valid without that regularity, such as the [Hausdorff rate under a lower mass bound](hausdorff-rate-under-a-lower-mass-bound.md).
 
 ## Sources
 
