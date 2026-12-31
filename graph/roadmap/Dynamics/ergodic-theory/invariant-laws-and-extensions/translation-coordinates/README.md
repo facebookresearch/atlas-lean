@@ -17,7 +17,8 @@ An eigenfunction records a phase that advances by a fixed angle at each step. Re
 - [Eigenfunctions indexed by fractions modulo one](eigenfunctions-of-the-adding-map.md)
 - [Fourier bases of digit prefixes and their limit](prefix-fourier-bases-for-the-adding-map.md)
 - [The adding map in an integer base is uniquely ergodic with an explicit eigenbasis](adding-map-in-an-integer-base.md)
-- [Circle rotations up to isomorphism modulo null sets](circle-rotations-up-to-isomorphism.md)
+- [Rotation eigenvalue groups survive measurable conjugacy](rotation-eigenvalue-groups-survive-measurable-conjugacy.md)
+- [Generators and arc permutations classify Haar rotations](generators-and-arc-permutations-classify-haar-rotations.md)
 
 ## Overlaps of translates
 
