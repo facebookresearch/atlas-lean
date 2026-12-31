@@ -1593,14 +1593,27 @@ private def back (k : K) (y : Fin (N k)) : Prop := ∀ j : Fin (num k y.val),
   out k (pick k y.val j.val) = y.val ∧ ord k (pick k y.val j.val).val = j.val
 private instance decBack (k : K) (y : Fin (N k)) : Decidable (back k y) := by
   unfold back; infer_instance
+
+/-- If `P` holds at every offset in `Fin len` from `a`, it holds for `a ≤ n < a + len`. -/
+private lemma certRange {P : ℕ → Prop} {a len : ℕ} (cert : ∀ u : Fin len, P (a + u.val))
+    (n : ℕ) (lo : a ≤ n) (hi : n < a + len) : P n := by
+  rw [← Nat.add_sub_of_le lo]
+  exact cert ⟨n - a, Nat.sub_lt_left_of_lt_add lo hi⟩
+
+/-- If `P` holds on both `[a, b)` and `[b, c)`, it holds for every `a ≤ n < c`. -/
+private lemma joinRanges {P : ℕ → Prop} {a b c : ℕ}
+    (left : ∀ n, a ≤ n → n < b → P n) (right : ∀ n, b ≤ n → n < c → P n)
+    (n : ℕ) (lo : a ≤ n) (hi : n < c) : P n :=
+  (lt_or_ge n b).elim (left n lo) fun h => right n h hi
+
 private abbrev fwdK0 (x : ℕ) := fwd 0 (idx 0 x)
 private lemma fwdK0CertAt0 : ∀ u : Fin 9, fwdK0 (0 + u.val) := by decide +kernel
 private lemma fwdK0Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 9) : fwdK0 n := by
-  exact (show 0 + (n-0) = n by omega) ▸ fwdK0CertAt0 ⟨n - 0, by omega⟩
+  exact certRange fwdK0CertAt0 n lo hi
 private abbrev fwdK1 (x : ℕ) := fwd 1 (idx 1 x)
 private lemma fwdK1CertAt0 : ∀ u : Fin 81, fwdK1 (0 + u.val) := by decide +kernel
 private lemma fwdK1Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 81) : fwdK1 n := by
-  exact (show 0 + (n-0) = n by omega) ▸ fwdK1CertAt0 ⟨n - 0, by omega⟩
+  exact certRange fwdK1CertAt0 n lo hi
 private abbrev fwdK2 (x : ℕ) := fwd 2 (idx 2 x)
 private lemma fwdK2CertAt0 : ∀ u : Fin 96, fwdK2 (0 + u.val) := by decide +kernel
 private lemma fwdK2CertAt96 : ∀ u : Fin 96, fwdK2 (96 + u.val) := by decide +kernel
@@ -1611,21 +1624,15 @@ private lemma fwdK2CertAt480 : ∀ u : Fin 96, fwdK2 (480 + u.val) := by decide 
 private lemma fwdK2CertAt576 : ∀ u : Fin 96, fwdK2 (576 + u.val) := by decide +kernel
 private lemma fwdK2CertAt672 : ∀ u : Fin 57, fwdK2 (672 + u.val) := by decide +kernel
 private lemma fwdK2Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 729) : fwdK2 n := by
-  by_cases h0 : n < 96
-  · exact (show 0 + (n-0) = n by omega) ▸ fwdK2CertAt0 ⟨n - 0, by omega⟩
-  by_cases h96 : n < 192
-  · exact (show 96 + (n-96) = n by omega) ▸ fwdK2CertAt96 ⟨n - 96, by omega⟩
-  by_cases h192 : n < 288
-  · exact (show 192 + (n-192) = n by omega) ▸ fwdK2CertAt192 ⟨n - 192, by omega⟩
-  by_cases h288 : n < 384
-  · exact (show 288 + (n-288) = n by omega) ▸ fwdK2CertAt288 ⟨n - 288, by omega⟩
-  by_cases h384 : n < 480
-  · exact (show 384 + (n-384) = n by omega) ▸ fwdK2CertAt384 ⟨n - 384, by omega⟩
-  by_cases h480 : n < 576
-  · exact (show 480 + (n-480) = n by omega) ▸ fwdK2CertAt480 ⟨n - 480, by omega⟩
-  by_cases h576 : n < 672
-  · exact (show 576 + (n-576) = n by omega) ▸ fwdK2CertAt576 ⟨n - 576, by omega⟩
-  exact (show 672 + (n-672) = n by omega) ▸ fwdK2CertAt672 ⟨n - 672, by omega⟩
+  revert n
+  exact joinRanges (certRange fwdK2CertAt0) <|
+    joinRanges (certRange fwdK2CertAt96) <|
+    joinRanges (certRange fwdK2CertAt192) <|
+    joinRanges (certRange fwdK2CertAt288) <|
+    joinRanges (certRange fwdK2CertAt384) <|
+    joinRanges (certRange fwdK2CertAt480) <|
+    joinRanges (certRange fwdK2CertAt576) <|
+    certRange fwdK2CertAt672
 private abbrev fwdK3 (x : ℕ) := fwd 3 (idx 3 x)
 private lemma fwdK3CertAt0 : ∀ u : Fin 96, fwdK3 (0 + u.val) := by decide +kernel
 private lemma fwdK3CertAt96 : ∀ u : Fin 96, fwdK3 (96 + u.val) := by decide +kernel
@@ -1697,155 +1704,94 @@ private lemma fwdK3CertAt6336 : ∀ u : Fin 96, fwdK3 (6336 + u.val) := by decid
 private lemma fwdK3CertAt6432 : ∀ u : Fin 96, fwdK3 (6432 + u.val) := by decide +kernel
 private lemma fwdK3CertAt6528 : ∀ u : Fin 33, fwdK3 (6528 + u.val) := by decide +kernel
 private lemma fwdK3CertFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 1152) : fwdK3 n := by
-  by_cases h0 : n < 96
-  · exact (show 0 + (n-0) = n by omega) ▸ fwdK3CertAt0 ⟨n - 0, by omega⟩
-  by_cases h96 : n < 192
-  · exact (show 96 + (n-96) = n by omega) ▸ fwdK3CertAt96 ⟨n - 96, by omega⟩
-  by_cases h192 : n < 288
-  · exact (show 192 + (n-192) = n by omega) ▸ fwdK3CertAt192 ⟨n - 192, by omega⟩
-  by_cases h288 : n < 384
-  · exact (show 288 + (n-288) = n by omega) ▸ fwdK3CertAt288 ⟨n - 288, by omega⟩
-  by_cases h384 : n < 480
-  · exact (show 384 + (n-384) = n by omega) ▸ fwdK3CertAt384 ⟨n - 384, by omega⟩
-  by_cases h480 : n < 576
-  · exact (show 480 + (n-480) = n by omega) ▸ fwdK3CertAt480 ⟨n - 480, by omega⟩
-  by_cases h576 : n < 672
-  · exact (show 576 + (n-576) = n by omega) ▸ fwdK3CertAt576 ⟨n - 576, by omega⟩
-  by_cases h672 : n < 768
-  · exact (show 672 + (n-672) = n by omega) ▸ fwdK3CertAt672 ⟨n - 672, by omega⟩
-  by_cases h768 : n < 864
-  · exact (show 768 + (n-768) = n by omega) ▸ fwdK3CertAt768 ⟨n - 768, by omega⟩
-  by_cases h864 : n < 960
-  · exact (show 864 + (n-864) = n by omega) ▸ fwdK3CertAt864 ⟨n - 864, by omega⟩
-  by_cases h960 : n < 1056
-  · exact (show 960 + (n-960) = n by omega) ▸ fwdK3CertAt960 ⟨n - 960, by omega⟩
-  exact (show 1056 + (n-1056) = n by omega) ▸ fwdK3CertAt1056 ⟨n - 1056, by omega⟩
+  revert n
+  exact joinRanges (certRange fwdK3CertAt0) <|
+    joinRanges (certRange fwdK3CertAt96) <|
+    joinRanges (certRange fwdK3CertAt192) <|
+    joinRanges (certRange fwdK3CertAt288) <|
+    joinRanges (certRange fwdK3CertAt384) <|
+    joinRanges (certRange fwdK3CertAt480) <|
+    joinRanges (certRange fwdK3CertAt576) <|
+    joinRanges (certRange fwdK3CertAt672) <|
+    joinRanges (certRange fwdK3CertAt768) <|
+    joinRanges (certRange fwdK3CertAt864) <|
+    joinRanges (certRange fwdK3CertAt960) <|
+    certRange fwdK3CertAt1056
 private lemma fwdK3CertFrom1152 (n : ℕ) (lo : 1152 ≤ n) (hi : n < 2304) : fwdK3 n := by
-  by_cases h1152 : n < 1248
-  · exact (show 1152 + (n-1152) = n by omega) ▸ fwdK3CertAt1152 ⟨n - 1152, by omega⟩
-  by_cases h1248 : n < 1344
-  · exact (show 1248 + (n-1248) = n by omega) ▸ fwdK3CertAt1248 ⟨n - 1248, by omega⟩
-  by_cases h1344 : n < 1440
-  · exact (show 1344 + (n-1344) = n by omega) ▸ fwdK3CertAt1344 ⟨n - 1344, by omega⟩
-  by_cases h1440 : n < 1536
-  · exact (show 1440 + (n-1440) = n by omega) ▸ fwdK3CertAt1440 ⟨n - 1440, by omega⟩
-  by_cases h1536 : n < 1632
-  · exact (show 1536 + (n-1536) = n by omega) ▸ fwdK3CertAt1536 ⟨n - 1536, by omega⟩
-  by_cases h1632 : n < 1728
-  · exact (show 1632 + (n-1632) = n by omega) ▸ fwdK3CertAt1632 ⟨n - 1632, by omega⟩
-  by_cases h1728 : n < 1824
-  · exact (show 1728 + (n-1728) = n by omega) ▸ fwdK3CertAt1728 ⟨n - 1728, by omega⟩
-  by_cases h1824 : n < 1920
-  · exact (show 1824 + (n-1824) = n by omega) ▸ fwdK3CertAt1824 ⟨n - 1824, by omega⟩
-  by_cases h1920 : n < 2016
-  · exact (show 1920 + (n-1920) = n by omega) ▸ fwdK3CertAt1920 ⟨n - 1920, by omega⟩
-  by_cases h2016 : n < 2112
-  · exact (show 2016 + (n-2016) = n by omega) ▸ fwdK3CertAt2016 ⟨n - 2016, by omega⟩
-  by_cases h2112 : n < 2208
-  · exact (show 2112 + (n-2112) = n by omega) ▸ fwdK3CertAt2112 ⟨n - 2112, by omega⟩
-  exact (show 2208 + (n-2208) = n by omega) ▸ fwdK3CertAt2208 ⟨n - 2208, by omega⟩
+  revert n
+  exact joinRanges (certRange fwdK3CertAt1152) <|
+    joinRanges (certRange fwdK3CertAt1248) <|
+    joinRanges (certRange fwdK3CertAt1344) <|
+    joinRanges (certRange fwdK3CertAt1440) <|
+    joinRanges (certRange fwdK3CertAt1536) <|
+    joinRanges (certRange fwdK3CertAt1632) <|
+    joinRanges (certRange fwdK3CertAt1728) <|
+    joinRanges (certRange fwdK3CertAt1824) <|
+    joinRanges (certRange fwdK3CertAt1920) <|
+    joinRanges (certRange fwdK3CertAt2016) <|
+    joinRanges (certRange fwdK3CertAt2112) <|
+    certRange fwdK3CertAt2208
 private lemma fwdK3CertFrom2304 (n : ℕ) (lo : 2304 ≤ n) (hi : n < 3456) : fwdK3 n := by
-  by_cases h2304 : n < 2400
-  · exact (show 2304 + (n-2304) = n by omega) ▸ fwdK3CertAt2304 ⟨n - 2304, by omega⟩
-  by_cases h2400 : n < 2496
-  · exact (show 2400 + (n-2400) = n by omega) ▸ fwdK3CertAt2400 ⟨n - 2400, by omega⟩
-  by_cases h2496 : n < 2592
-  · exact (show 2496 + (n-2496) = n by omega) ▸ fwdK3CertAt2496 ⟨n - 2496, by omega⟩
-  by_cases h2592 : n < 2688
-  · exact (show 2592 + (n-2592) = n by omega) ▸ fwdK3CertAt2592 ⟨n - 2592, by omega⟩
-  by_cases h2688 : n < 2784
-  · exact (show 2688 + (n-2688) = n by omega) ▸ fwdK3CertAt2688 ⟨n - 2688, by omega⟩
-  by_cases h2784 : n < 2880
-  · exact (show 2784 + (n-2784) = n by omega) ▸ fwdK3CertAt2784 ⟨n - 2784, by omega⟩
-  by_cases h2880 : n < 2976
-  · exact (show 2880 + (n-2880) = n by omega) ▸ fwdK3CertAt2880 ⟨n - 2880, by omega⟩
-  by_cases h2976 : n < 3072
-  · exact (show 2976 + (n-2976) = n by omega) ▸ fwdK3CertAt2976 ⟨n - 2976, by omega⟩
-  by_cases h3072 : n < 3168
-  · exact (show 3072 + (n-3072) = n by omega) ▸ fwdK3CertAt3072 ⟨n - 3072, by omega⟩
-  by_cases h3168 : n < 3264
-  · exact (show 3168 + (n-3168) = n by omega) ▸ fwdK3CertAt3168 ⟨n - 3168, by omega⟩
-  by_cases h3264 : n < 3360
-  · exact (show 3264 + (n-3264) = n by omega) ▸ fwdK3CertAt3264 ⟨n - 3264, by omega⟩
-  exact (show 3360 + (n-3360) = n by omega) ▸ fwdK3CertAt3360 ⟨n - 3360, by omega⟩
+  revert n
+  exact joinRanges (certRange fwdK3CertAt2304) <|
+    joinRanges (certRange fwdK3CertAt2400) <|
+    joinRanges (certRange fwdK3CertAt2496) <|
+    joinRanges (certRange fwdK3CertAt2592) <|
+    joinRanges (certRange fwdK3CertAt2688) <|
+    joinRanges (certRange fwdK3CertAt2784) <|
+    joinRanges (certRange fwdK3CertAt2880) <|
+    joinRanges (certRange fwdK3CertAt2976) <|
+    joinRanges (certRange fwdK3CertAt3072) <|
+    joinRanges (certRange fwdK3CertAt3168) <|
+    joinRanges (certRange fwdK3CertAt3264) <|
+    certRange fwdK3CertAt3360
 private lemma fwdK3CertFrom3456 (n : ℕ) (lo : 3456 ≤ n) (hi : n < 4608) : fwdK3 n := by
-  by_cases h3456 : n < 3552
-  · exact (show 3456 + (n-3456) = n by omega) ▸ fwdK3CertAt3456 ⟨n - 3456, by omega⟩
-  by_cases h3552 : n < 3648
-  · exact (show 3552 + (n-3552) = n by omega) ▸ fwdK3CertAt3552 ⟨n - 3552, by omega⟩
-  by_cases h3648 : n < 3744
-  · exact (show 3648 + (n-3648) = n by omega) ▸ fwdK3CertAt3648 ⟨n - 3648, by omega⟩
-  by_cases h3744 : n < 3840
-  · exact (show 3744 + (n-3744) = n by omega) ▸ fwdK3CertAt3744 ⟨n - 3744, by omega⟩
-  by_cases h3840 : n < 3936
-  · exact (show 3840 + (n-3840) = n by omega) ▸ fwdK3CertAt3840 ⟨n - 3840, by omega⟩
-  by_cases h3936 : n < 4032
-  · exact (show 3936 + (n-3936) = n by omega) ▸ fwdK3CertAt3936 ⟨n - 3936, by omega⟩
-  by_cases h4032 : n < 4128
-  · exact (show 4032 + (n-4032) = n by omega) ▸ fwdK3CertAt4032 ⟨n - 4032, by omega⟩
-  by_cases h4128 : n < 4224
-  · exact (show 4128 + (n-4128) = n by omega) ▸ fwdK3CertAt4128 ⟨n - 4128, by omega⟩
-  by_cases h4224 : n < 4320
-  · exact (show 4224 + (n-4224) = n by omega) ▸ fwdK3CertAt4224 ⟨n - 4224, by omega⟩
-  by_cases h4320 : n < 4416
-  · exact (show 4320 + (n-4320) = n by omega) ▸ fwdK3CertAt4320 ⟨n - 4320, by omega⟩
-  by_cases h4416 : n < 4512
-  · exact (show 4416 + (n-4416) = n by omega) ▸ fwdK3CertAt4416 ⟨n - 4416, by omega⟩
-  exact (show 4512 + (n-4512) = n by omega) ▸ fwdK3CertAt4512 ⟨n - 4512, by omega⟩
+  revert n
+  exact joinRanges (certRange fwdK3CertAt3456) <|
+    joinRanges (certRange fwdK3CertAt3552) <|
+    joinRanges (certRange fwdK3CertAt3648) <|
+    joinRanges (certRange fwdK3CertAt3744) <|
+    joinRanges (certRange fwdK3CertAt3840) <|
+    joinRanges (certRange fwdK3CertAt3936) <|
+    joinRanges (certRange fwdK3CertAt4032) <|
+    joinRanges (certRange fwdK3CertAt4128) <|
+    joinRanges (certRange fwdK3CertAt4224) <|
+    joinRanges (certRange fwdK3CertAt4320) <|
+    joinRanges (certRange fwdK3CertAt4416) <|
+    certRange fwdK3CertAt4512
 private lemma fwdK3CertFrom4608 (n : ℕ) (lo : 4608 ≤ n) (hi : n < 5760) : fwdK3 n := by
-  by_cases h4608 : n < 4704
-  · exact (show 4608 + (n-4608) = n by omega) ▸ fwdK3CertAt4608 ⟨n - 4608, by omega⟩
-  by_cases h4704 : n < 4800
-  · exact (show 4704 + (n-4704) = n by omega) ▸ fwdK3CertAt4704 ⟨n - 4704, by omega⟩
-  by_cases h4800 : n < 4896
-  · exact (show 4800 + (n-4800) = n by omega) ▸ fwdK3CertAt4800 ⟨n - 4800, by omega⟩
-  by_cases h4896 : n < 4992
-  · exact (show 4896 + (n-4896) = n by omega) ▸ fwdK3CertAt4896 ⟨n - 4896, by omega⟩
-  by_cases h4992 : n < 5088
-  · exact (show 4992 + (n-4992) = n by omega) ▸ fwdK3CertAt4992 ⟨n - 4992, by omega⟩
-  by_cases h5088 : n < 5184
-  · exact (show 5088 + (n-5088) = n by omega) ▸ fwdK3CertAt5088 ⟨n - 5088, by omega⟩
-  by_cases h5184 : n < 5280
-  · exact (show 5184 + (n-5184) = n by omega) ▸ fwdK3CertAt5184 ⟨n - 5184, by omega⟩
-  by_cases h5280 : n < 5376
-  · exact (show 5280 + (n-5280) = n by omega) ▸ fwdK3CertAt5280 ⟨n - 5280, by omega⟩
-  by_cases h5376 : n < 5472
-  · exact (show 5376 + (n-5376) = n by omega) ▸ fwdK3CertAt5376 ⟨n - 5376, by omega⟩
-  by_cases h5472 : n < 5568
-  · exact (show 5472 + (n-5472) = n by omega) ▸ fwdK3CertAt5472 ⟨n - 5472, by omega⟩
-  by_cases h5568 : n < 5664
-  · exact (show 5568 + (n-5568) = n by omega) ▸ fwdK3CertAt5568 ⟨n - 5568, by omega⟩
-  exact (show 5664 + (n-5664) = n by omega) ▸ fwdK3CertAt5664 ⟨n - 5664, by omega⟩
+  revert n
+  exact joinRanges (certRange fwdK3CertAt4608) <|
+    joinRanges (certRange fwdK3CertAt4704) <|
+    joinRanges (certRange fwdK3CertAt4800) <|
+    joinRanges (certRange fwdK3CertAt4896) <|
+    joinRanges (certRange fwdK3CertAt4992) <|
+    joinRanges (certRange fwdK3CertAt5088) <|
+    joinRanges (certRange fwdK3CertAt5184) <|
+    joinRanges (certRange fwdK3CertAt5280) <|
+    joinRanges (certRange fwdK3CertAt5376) <|
+    joinRanges (certRange fwdK3CertAt5472) <|
+    joinRanges (certRange fwdK3CertAt5568) <|
+    certRange fwdK3CertAt5664
 private lemma fwdK3CertFrom5760 (n : ℕ) (lo : 5760 ≤ n) (hi : n < 6561) : fwdK3 n := by
-  by_cases h5760 : n < 5856
-  · exact (show 5760 + (n-5760) = n by omega) ▸ fwdK3CertAt5760 ⟨n - 5760, by omega⟩
-  by_cases h5856 : n < 5952
-  · exact (show 5856 + (n-5856) = n by omega) ▸ fwdK3CertAt5856 ⟨n - 5856, by omega⟩
-  by_cases h5952 : n < 6048
-  · exact (show 5952 + (n-5952) = n by omega) ▸ fwdK3CertAt5952 ⟨n - 5952, by omega⟩
-  by_cases h6048 : n < 6144
-  · exact (show 6048 + (n-6048) = n by omega) ▸ fwdK3CertAt6048 ⟨n - 6048, by omega⟩
-  by_cases h6144 : n < 6240
-  · exact (show 6144 + (n-6144) = n by omega) ▸ fwdK3CertAt6144 ⟨n - 6144, by omega⟩
-  by_cases h6240 : n < 6336
-  · exact (show 6240 + (n-6240) = n by omega) ▸ fwdK3CertAt6240 ⟨n - 6240, by omega⟩
-  by_cases h6336 : n < 6432
-  · exact (show 6336 + (n-6336) = n by omega) ▸ fwdK3CertAt6336 ⟨n - 6336, by omega⟩
-  by_cases h6432 : n < 6528
-  · exact (show 6432 + (n-6432) = n by omega) ▸ fwdK3CertAt6432 ⟨n - 6432, by omega⟩
-  exact (show 6528 + (n-6528) = n by omega) ▸ fwdK3CertAt6528 ⟨n - 6528, by omega⟩
+  revert n
+  exact joinRanges (certRange fwdK3CertAt5760) <|
+    joinRanges (certRange fwdK3CertAt5856) <|
+    joinRanges (certRange fwdK3CertAt5952) <|
+    joinRanges (certRange fwdK3CertAt6048) <|
+    joinRanges (certRange fwdK3CertAt6144) <|
+    joinRanges (certRange fwdK3CertAt6240) <|
+    joinRanges (certRange fwdK3CertAt6336) <|
+    joinRanges (certRange fwdK3CertAt6432) <|
+    certRange fwdK3CertAt6528
 private lemma fwdK3Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 6561) : fwdK3 n := by
-  by_cases h0 : n < 1152
-  · exact fwdK3CertFrom0 n (by omega) (by omega)
-  by_cases h1152 : n < 2304
-  · exact fwdK3CertFrom1152 n (by omega) (by omega)
-  by_cases h2304 : n < 3456
-  · exact fwdK3CertFrom2304 n (by omega) (by omega)
-  by_cases h3456 : n < 4608
-  · exact fwdK3CertFrom3456 n (by omega) (by omega)
-  by_cases h4608 : n < 5760
-  · exact fwdK3CertFrom4608 n (by omega) (by omega)
-  exact fwdK3CertFrom5760 n (by omega) (by omega)
+  revert n
+  exact joinRanges fwdK3CertFrom0 <|
+    joinRanges fwdK3CertFrom1152 <|
+    joinRanges fwdK3CertFrom2304 <|
+    joinRanges fwdK3CertFrom3456 <|
+    joinRanges fwdK3CertFrom4608 <|
+    fwdK3CertFrom5760
 private lemma fwdAll (k : K) (i : Fin (N k)) : fwd k i := by
   fin_cases k
   · have h := fwdK0Cert i.val (by omega) i.isLt
@@ -1859,11 +1805,11 @@ private lemma fwdAll (k : K) (i : Fin (N k)) : fwd k i := by
 private abbrev backK0 (x : ℕ) := back 0 (idx 0 x)
 private lemma backK0CertAt0 : ∀ u : Fin 9, backK0 (0 + u.val) := by decide +kernel
 private lemma backK0Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 9) : backK0 n := by
-  exact (show 0 + (n-0) = n by omega) ▸ backK0CertAt0 ⟨n - 0, by omega⟩
+  exact certRange backK0CertAt0 n lo hi
 private abbrev backK1 (x : ℕ) := back 1 (idx 1 x)
 private lemma backK1CertAt0 : ∀ u : Fin 81, backK1 (0 + u.val) := by decide +kernel
 private lemma backK1Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 81) : backK1 n := by
-  exact (show 0 + (n-0) = n by omega) ▸ backK1CertAt0 ⟨n - 0, by omega⟩
+  exact certRange backK1CertAt0 n lo hi
 private abbrev backK2 (x : ℕ) := back 2 (idx 2 x)
 private lemma backK2CertAt0 : ∀ u : Fin 96, backK2 (0 + u.val) := by decide +kernel
 private lemma backK2CertAt96 : ∀ u : Fin 96, backK2 (96 + u.val) := by decide +kernel
@@ -1874,21 +1820,15 @@ private lemma backK2CertAt480 : ∀ u : Fin 96, backK2 (480 + u.val) := by decid
 private lemma backK2CertAt576 : ∀ u : Fin 96, backK2 (576 + u.val) := by decide +kernel
 private lemma backK2CertAt672 : ∀ u : Fin 57, backK2 (672 + u.val) := by decide +kernel
 private lemma backK2Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 729) : backK2 n := by
-  by_cases h0 : n < 96
-  · exact (show 0 + (n-0) = n by omega) ▸ backK2CertAt0 ⟨n - 0, by omega⟩
-  by_cases h96 : n < 192
-  · exact (show 96 + (n-96) = n by omega) ▸ backK2CertAt96 ⟨n - 96, by omega⟩
-  by_cases h192 : n < 288
-  · exact (show 192 + (n-192) = n by omega) ▸ backK2CertAt192 ⟨n - 192, by omega⟩
-  by_cases h288 : n < 384
-  · exact (show 288 + (n-288) = n by omega) ▸ backK2CertAt288 ⟨n - 288, by omega⟩
-  by_cases h384 : n < 480
-  · exact (show 384 + (n-384) = n by omega) ▸ backK2CertAt384 ⟨n - 384, by omega⟩
-  by_cases h480 : n < 576
-  · exact (show 480 + (n-480) = n by omega) ▸ backK2CertAt480 ⟨n - 480, by omega⟩
-  by_cases h576 : n < 672
-  · exact (show 576 + (n-576) = n by omega) ▸ backK2CertAt576 ⟨n - 576, by omega⟩
-  exact (show 672 + (n-672) = n by omega) ▸ backK2CertAt672 ⟨n - 672, by omega⟩
+  revert n
+  exact joinRanges (certRange backK2CertAt0) <|
+    joinRanges (certRange backK2CertAt96) <|
+    joinRanges (certRange backK2CertAt192) <|
+    joinRanges (certRange backK2CertAt288) <|
+    joinRanges (certRange backK2CertAt384) <|
+    joinRanges (certRange backK2CertAt480) <|
+    joinRanges (certRange backK2CertAt576) <|
+    certRange backK2CertAt672
 private abbrev backK3 (x : ℕ) := back 3 (idx 3 x)
 private lemma backK3CertAt0 : ∀ u : Fin 96, backK3 (0 + u.val) := by decide +kernel
 private lemma backK3CertAt96 : ∀ u : Fin 96, backK3 (96 + u.val) := by decide +kernel
@@ -1960,155 +1900,94 @@ private lemma backK3CertAt6336 : ∀ u : Fin 96, backK3 (6336 + u.val) := by dec
 private lemma backK3CertAt6432 : ∀ u : Fin 96, backK3 (6432 + u.val) := by decide +kernel
 private lemma backK3CertAt6528 : ∀ u : Fin 33, backK3 (6528 + u.val) := by decide +kernel
 private lemma backK3CertFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 1152) : backK3 n := by
-  by_cases h0 : n < 96
-  · exact (show 0 + (n-0) = n by omega) ▸ backK3CertAt0 ⟨n - 0, by omega⟩
-  by_cases h96 : n < 192
-  · exact (show 96 + (n-96) = n by omega) ▸ backK3CertAt96 ⟨n - 96, by omega⟩
-  by_cases h192 : n < 288
-  · exact (show 192 + (n-192) = n by omega) ▸ backK3CertAt192 ⟨n - 192, by omega⟩
-  by_cases h288 : n < 384
-  · exact (show 288 + (n-288) = n by omega) ▸ backK3CertAt288 ⟨n - 288, by omega⟩
-  by_cases h384 : n < 480
-  · exact (show 384 + (n-384) = n by omega) ▸ backK3CertAt384 ⟨n - 384, by omega⟩
-  by_cases h480 : n < 576
-  · exact (show 480 + (n-480) = n by omega) ▸ backK3CertAt480 ⟨n - 480, by omega⟩
-  by_cases h576 : n < 672
-  · exact (show 576 + (n-576) = n by omega) ▸ backK3CertAt576 ⟨n - 576, by omega⟩
-  by_cases h672 : n < 768
-  · exact (show 672 + (n-672) = n by omega) ▸ backK3CertAt672 ⟨n - 672, by omega⟩
-  by_cases h768 : n < 864
-  · exact (show 768 + (n-768) = n by omega) ▸ backK3CertAt768 ⟨n - 768, by omega⟩
-  by_cases h864 : n < 960
-  · exact (show 864 + (n-864) = n by omega) ▸ backK3CertAt864 ⟨n - 864, by omega⟩
-  by_cases h960 : n < 1056
-  · exact (show 960 + (n-960) = n by omega) ▸ backK3CertAt960 ⟨n - 960, by omega⟩
-  exact (show 1056 + (n-1056) = n by omega) ▸ backK3CertAt1056 ⟨n - 1056, by omega⟩
+  revert n
+  exact joinRanges (certRange backK3CertAt0) <|
+    joinRanges (certRange backK3CertAt96) <|
+    joinRanges (certRange backK3CertAt192) <|
+    joinRanges (certRange backK3CertAt288) <|
+    joinRanges (certRange backK3CertAt384) <|
+    joinRanges (certRange backK3CertAt480) <|
+    joinRanges (certRange backK3CertAt576) <|
+    joinRanges (certRange backK3CertAt672) <|
+    joinRanges (certRange backK3CertAt768) <|
+    joinRanges (certRange backK3CertAt864) <|
+    joinRanges (certRange backK3CertAt960) <|
+    certRange backK3CertAt1056
 private lemma backK3CertFrom1152 (n : ℕ) (lo : 1152 ≤ n) (hi : n < 2304) : backK3 n := by
-  by_cases h1152 : n < 1248
-  · exact (show 1152 + (n-1152) = n by omega) ▸ backK3CertAt1152 ⟨n - 1152, by omega⟩
-  by_cases h1248 : n < 1344
-  · exact (show 1248 + (n-1248) = n by omega) ▸ backK3CertAt1248 ⟨n - 1248, by omega⟩
-  by_cases h1344 : n < 1440
-  · exact (show 1344 + (n-1344) = n by omega) ▸ backK3CertAt1344 ⟨n - 1344, by omega⟩
-  by_cases h1440 : n < 1536
-  · exact (show 1440 + (n-1440) = n by omega) ▸ backK3CertAt1440 ⟨n - 1440, by omega⟩
-  by_cases h1536 : n < 1632
-  · exact (show 1536 + (n-1536) = n by omega) ▸ backK3CertAt1536 ⟨n - 1536, by omega⟩
-  by_cases h1632 : n < 1728
-  · exact (show 1632 + (n-1632) = n by omega) ▸ backK3CertAt1632 ⟨n - 1632, by omega⟩
-  by_cases h1728 : n < 1824
-  · exact (show 1728 + (n-1728) = n by omega) ▸ backK3CertAt1728 ⟨n - 1728, by omega⟩
-  by_cases h1824 : n < 1920
-  · exact (show 1824 + (n-1824) = n by omega) ▸ backK3CertAt1824 ⟨n - 1824, by omega⟩
-  by_cases h1920 : n < 2016
-  · exact (show 1920 + (n-1920) = n by omega) ▸ backK3CertAt1920 ⟨n - 1920, by omega⟩
-  by_cases h2016 : n < 2112
-  · exact (show 2016 + (n-2016) = n by omega) ▸ backK3CertAt2016 ⟨n - 2016, by omega⟩
-  by_cases h2112 : n < 2208
-  · exact (show 2112 + (n-2112) = n by omega) ▸ backK3CertAt2112 ⟨n - 2112, by omega⟩
-  exact (show 2208 + (n-2208) = n by omega) ▸ backK3CertAt2208 ⟨n - 2208, by omega⟩
+  revert n
+  exact joinRanges (certRange backK3CertAt1152) <|
+    joinRanges (certRange backK3CertAt1248) <|
+    joinRanges (certRange backK3CertAt1344) <|
+    joinRanges (certRange backK3CertAt1440) <|
+    joinRanges (certRange backK3CertAt1536) <|
+    joinRanges (certRange backK3CertAt1632) <|
+    joinRanges (certRange backK3CertAt1728) <|
+    joinRanges (certRange backK3CertAt1824) <|
+    joinRanges (certRange backK3CertAt1920) <|
+    joinRanges (certRange backK3CertAt2016) <|
+    joinRanges (certRange backK3CertAt2112) <|
+    certRange backK3CertAt2208
 private lemma backK3CertFrom2304 (n : ℕ) (lo : 2304 ≤ n) (hi : n < 3456) : backK3 n := by
-  by_cases h2304 : n < 2400
-  · exact (show 2304 + (n-2304) = n by omega) ▸ backK3CertAt2304 ⟨n - 2304, by omega⟩
-  by_cases h2400 : n < 2496
-  · exact (show 2400 + (n-2400) = n by omega) ▸ backK3CertAt2400 ⟨n - 2400, by omega⟩
-  by_cases h2496 : n < 2592
-  · exact (show 2496 + (n-2496) = n by omega) ▸ backK3CertAt2496 ⟨n - 2496, by omega⟩
-  by_cases h2592 : n < 2688
-  · exact (show 2592 + (n-2592) = n by omega) ▸ backK3CertAt2592 ⟨n - 2592, by omega⟩
-  by_cases h2688 : n < 2784
-  · exact (show 2688 + (n-2688) = n by omega) ▸ backK3CertAt2688 ⟨n - 2688, by omega⟩
-  by_cases h2784 : n < 2880
-  · exact (show 2784 + (n-2784) = n by omega) ▸ backK3CertAt2784 ⟨n - 2784, by omega⟩
-  by_cases h2880 : n < 2976
-  · exact (show 2880 + (n-2880) = n by omega) ▸ backK3CertAt2880 ⟨n - 2880, by omega⟩
-  by_cases h2976 : n < 3072
-  · exact (show 2976 + (n-2976) = n by omega) ▸ backK3CertAt2976 ⟨n - 2976, by omega⟩
-  by_cases h3072 : n < 3168
-  · exact (show 3072 + (n-3072) = n by omega) ▸ backK3CertAt3072 ⟨n - 3072, by omega⟩
-  by_cases h3168 : n < 3264
-  · exact (show 3168 + (n-3168) = n by omega) ▸ backK3CertAt3168 ⟨n - 3168, by omega⟩
-  by_cases h3264 : n < 3360
-  · exact (show 3264 + (n-3264) = n by omega) ▸ backK3CertAt3264 ⟨n - 3264, by omega⟩
-  exact (show 3360 + (n-3360) = n by omega) ▸ backK3CertAt3360 ⟨n - 3360, by omega⟩
+  revert n
+  exact joinRanges (certRange backK3CertAt2304) <|
+    joinRanges (certRange backK3CertAt2400) <|
+    joinRanges (certRange backK3CertAt2496) <|
+    joinRanges (certRange backK3CertAt2592) <|
+    joinRanges (certRange backK3CertAt2688) <|
+    joinRanges (certRange backK3CertAt2784) <|
+    joinRanges (certRange backK3CertAt2880) <|
+    joinRanges (certRange backK3CertAt2976) <|
+    joinRanges (certRange backK3CertAt3072) <|
+    joinRanges (certRange backK3CertAt3168) <|
+    joinRanges (certRange backK3CertAt3264) <|
+    certRange backK3CertAt3360
 private lemma backK3CertFrom3456 (n : ℕ) (lo : 3456 ≤ n) (hi : n < 4608) : backK3 n := by
-  by_cases h3456 : n < 3552
-  · exact (show 3456 + (n-3456) = n by omega) ▸ backK3CertAt3456 ⟨n - 3456, by omega⟩
-  by_cases h3552 : n < 3648
-  · exact (show 3552 + (n-3552) = n by omega) ▸ backK3CertAt3552 ⟨n - 3552, by omega⟩
-  by_cases h3648 : n < 3744
-  · exact (show 3648 + (n-3648) = n by omega) ▸ backK3CertAt3648 ⟨n - 3648, by omega⟩
-  by_cases h3744 : n < 3840
-  · exact (show 3744 + (n-3744) = n by omega) ▸ backK3CertAt3744 ⟨n - 3744, by omega⟩
-  by_cases h3840 : n < 3936
-  · exact (show 3840 + (n-3840) = n by omega) ▸ backK3CertAt3840 ⟨n - 3840, by omega⟩
-  by_cases h3936 : n < 4032
-  · exact (show 3936 + (n-3936) = n by omega) ▸ backK3CertAt3936 ⟨n - 3936, by omega⟩
-  by_cases h4032 : n < 4128
-  · exact (show 4032 + (n-4032) = n by omega) ▸ backK3CertAt4032 ⟨n - 4032, by omega⟩
-  by_cases h4128 : n < 4224
-  · exact (show 4128 + (n-4128) = n by omega) ▸ backK3CertAt4128 ⟨n - 4128, by omega⟩
-  by_cases h4224 : n < 4320
-  · exact (show 4224 + (n-4224) = n by omega) ▸ backK3CertAt4224 ⟨n - 4224, by omega⟩
-  by_cases h4320 : n < 4416
-  · exact (show 4320 + (n-4320) = n by omega) ▸ backK3CertAt4320 ⟨n - 4320, by omega⟩
-  by_cases h4416 : n < 4512
-  · exact (show 4416 + (n-4416) = n by omega) ▸ backK3CertAt4416 ⟨n - 4416, by omega⟩
-  exact (show 4512 + (n-4512) = n by omega) ▸ backK3CertAt4512 ⟨n - 4512, by omega⟩
+  revert n
+  exact joinRanges (certRange backK3CertAt3456) <|
+    joinRanges (certRange backK3CertAt3552) <|
+    joinRanges (certRange backK3CertAt3648) <|
+    joinRanges (certRange backK3CertAt3744) <|
+    joinRanges (certRange backK3CertAt3840) <|
+    joinRanges (certRange backK3CertAt3936) <|
+    joinRanges (certRange backK3CertAt4032) <|
+    joinRanges (certRange backK3CertAt4128) <|
+    joinRanges (certRange backK3CertAt4224) <|
+    joinRanges (certRange backK3CertAt4320) <|
+    joinRanges (certRange backK3CertAt4416) <|
+    certRange backK3CertAt4512
 private lemma backK3CertFrom4608 (n : ℕ) (lo : 4608 ≤ n) (hi : n < 5760) : backK3 n := by
-  by_cases h4608 : n < 4704
-  · exact (show 4608 + (n-4608) = n by omega) ▸ backK3CertAt4608 ⟨n - 4608, by omega⟩
-  by_cases h4704 : n < 4800
-  · exact (show 4704 + (n-4704) = n by omega) ▸ backK3CertAt4704 ⟨n - 4704, by omega⟩
-  by_cases h4800 : n < 4896
-  · exact (show 4800 + (n-4800) = n by omega) ▸ backK3CertAt4800 ⟨n - 4800, by omega⟩
-  by_cases h4896 : n < 4992
-  · exact (show 4896 + (n-4896) = n by omega) ▸ backK3CertAt4896 ⟨n - 4896, by omega⟩
-  by_cases h4992 : n < 5088
-  · exact (show 4992 + (n-4992) = n by omega) ▸ backK3CertAt4992 ⟨n - 4992, by omega⟩
-  by_cases h5088 : n < 5184
-  · exact (show 5088 + (n-5088) = n by omega) ▸ backK3CertAt5088 ⟨n - 5088, by omega⟩
-  by_cases h5184 : n < 5280
-  · exact (show 5184 + (n-5184) = n by omega) ▸ backK3CertAt5184 ⟨n - 5184, by omega⟩
-  by_cases h5280 : n < 5376
-  · exact (show 5280 + (n-5280) = n by omega) ▸ backK3CertAt5280 ⟨n - 5280, by omega⟩
-  by_cases h5376 : n < 5472
-  · exact (show 5376 + (n-5376) = n by omega) ▸ backK3CertAt5376 ⟨n - 5376, by omega⟩
-  by_cases h5472 : n < 5568
-  · exact (show 5472 + (n-5472) = n by omega) ▸ backK3CertAt5472 ⟨n - 5472, by omega⟩
-  by_cases h5568 : n < 5664
-  · exact (show 5568 + (n-5568) = n by omega) ▸ backK3CertAt5568 ⟨n - 5568, by omega⟩
-  exact (show 5664 + (n-5664) = n by omega) ▸ backK3CertAt5664 ⟨n - 5664, by omega⟩
+  revert n
+  exact joinRanges (certRange backK3CertAt4608) <|
+    joinRanges (certRange backK3CertAt4704) <|
+    joinRanges (certRange backK3CertAt4800) <|
+    joinRanges (certRange backK3CertAt4896) <|
+    joinRanges (certRange backK3CertAt4992) <|
+    joinRanges (certRange backK3CertAt5088) <|
+    joinRanges (certRange backK3CertAt5184) <|
+    joinRanges (certRange backK3CertAt5280) <|
+    joinRanges (certRange backK3CertAt5376) <|
+    joinRanges (certRange backK3CertAt5472) <|
+    joinRanges (certRange backK3CertAt5568) <|
+    certRange backK3CertAt5664
 private lemma backK3CertFrom5760 (n : ℕ) (lo : 5760 ≤ n) (hi : n < 6561) : backK3 n := by
-  by_cases h5760 : n < 5856
-  · exact (show 5760 + (n-5760) = n by omega) ▸ backK3CertAt5760 ⟨n - 5760, by omega⟩
-  by_cases h5856 : n < 5952
-  · exact (show 5856 + (n-5856) = n by omega) ▸ backK3CertAt5856 ⟨n - 5856, by omega⟩
-  by_cases h5952 : n < 6048
-  · exact (show 5952 + (n-5952) = n by omega) ▸ backK3CertAt5952 ⟨n - 5952, by omega⟩
-  by_cases h6048 : n < 6144
-  · exact (show 6048 + (n-6048) = n by omega) ▸ backK3CertAt6048 ⟨n - 6048, by omega⟩
-  by_cases h6144 : n < 6240
-  · exact (show 6144 + (n-6144) = n by omega) ▸ backK3CertAt6144 ⟨n - 6144, by omega⟩
-  by_cases h6240 : n < 6336
-  · exact (show 6240 + (n-6240) = n by omega) ▸ backK3CertAt6240 ⟨n - 6240, by omega⟩
-  by_cases h6336 : n < 6432
-  · exact (show 6336 + (n-6336) = n by omega) ▸ backK3CertAt6336 ⟨n - 6336, by omega⟩
-  by_cases h6432 : n < 6528
-  · exact (show 6432 + (n-6432) = n by omega) ▸ backK3CertAt6432 ⟨n - 6432, by omega⟩
-  exact (show 6528 + (n-6528) = n by omega) ▸ backK3CertAt6528 ⟨n - 6528, by omega⟩
+  revert n
+  exact joinRanges (certRange backK3CertAt5760) <|
+    joinRanges (certRange backK3CertAt5856) <|
+    joinRanges (certRange backK3CertAt5952) <|
+    joinRanges (certRange backK3CertAt6048) <|
+    joinRanges (certRange backK3CertAt6144) <|
+    joinRanges (certRange backK3CertAt6240) <|
+    joinRanges (certRange backK3CertAt6336) <|
+    joinRanges (certRange backK3CertAt6432) <|
+    certRange backK3CertAt6528
 private lemma backK3Cert (n : ℕ) (lo : 0 ≤ n) (hi : n < 6561) : backK3 n := by
-  by_cases h0 : n < 1152
-  · exact backK3CertFrom0 n (by omega) (by omega)
-  by_cases h1152 : n < 2304
-  · exact backK3CertFrom1152 n (by omega) (by omega)
-  by_cases h2304 : n < 3456
-  · exact backK3CertFrom2304 n (by omega) (by omega)
-  by_cases h3456 : n < 4608
-  · exact backK3CertFrom3456 n (by omega) (by omega)
-  by_cases h4608 : n < 5760
-  · exact backK3CertFrom4608 n (by omega) (by omega)
-  exact backK3CertFrom5760 n (by omega) (by omega)
+  revert n
+  exact joinRanges backK3CertFrom0 <|
+    joinRanges backK3CertFrom1152 <|
+    joinRanges backK3CertFrom2304 <|
+    joinRanges backK3CertFrom3456 <|
+    joinRanges backK3CertFrom4608 <|
+    backK3CertFrom5760
 private lemma backAll (k : K) (i : Fin (N k)) : back k i := by
   fin_cases k
   · have h := backK0Cert i.val (by omega) i.isLt
