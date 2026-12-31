@@ -1,6 +1,7 @@
 # Elasticity boundary-value problems
 
-- [Surface tractions and footing stresses in an elastic half-space](elastic-half-space-traction-and-footing-problems.md)
+- [Half space point traction kernel and superposition](half-space-point-traction-kernel-and-superposition.md)
+- [Parabolic contact by superposing flat disk layers](parabolic-contact-by-superposing-flat-disk-layers.md)
 - [Huber stress components beneath a parabolic indenter](huber-stress-components-beneath-a-parabolic-indenter.md)
 
 - [Global uniqueness of smooth isotropic Lamé moduli, as a statement](uniqueness-of-smooth-isotropic-lame-moduli.md)
