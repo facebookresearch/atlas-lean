@@ -516,7 +516,7 @@ end Helpers
 Resolved true: the Kourovka Archive answers 9.58 "Yes, it can", citing Vedernikov's paper on local
 formations and Vorob'ev: there are non-local formations `𝔉`, `𝔊` of finite groups whose product `𝔉𝔊`
 is local. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue (2026) (not read; unverified), Archive of Solved Problems, Problem
+Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem
 9.58 (A. N. Skiba and L. A. Shemetkov); resolution: V. A. Vedernikov, Local formations of finite
 groups, Math. Notes 46 (1989), 910-913; N. T. Vorob'ev, in: Proc. 7th Regional Sci. Session Math.,
 Zielona Góra, 1989, 79-86, zbMATH review Zbl 0729.20010 of Vedernikov's paper: an affirmative answer

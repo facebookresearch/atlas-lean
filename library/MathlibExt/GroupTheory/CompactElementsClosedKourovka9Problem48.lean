@@ -301,7 +301,7 @@ locally compact group is closed (Bull. Austral. Math. Soc. 51 (1995), Theorem 2,
 subgroups of Math. Ann. 300 (1994); Theorem 2.8 in Brehm-Gheysens-Le Boudec-Rollin,
 arXiv:1511.09238); the Kourovka Archive answers 9.48 "Yes, it is". Source: E. I. Khukhro and V. D.
 Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue
-(2026) (not read; unverified), Archive of Solved Problems, Problem 9.48 (I. V. Protasov);
+(2026), Archive of Solved Problems, Problem 9.48 (I. V. Protasov);
 resolution: G. A. Willis, The structure of totally disconnected, locally compact groups, Math. Ann.
 300 (1994), 341-363, G. A. Willis, Totally disconnected groups and proofs of conjectures of Hofmann
 and Mukherjea, Bull. Austral. Math. Soc. 51 (1995), 489-494, Theorem 2 (the set P(G) of periodic

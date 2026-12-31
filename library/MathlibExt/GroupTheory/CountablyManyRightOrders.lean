@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.Monoid.TypeTags
 # Groups with countably infinitely many right orders (Kourovka Notebook Problem 16.51)
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue (2026) (not read; unverified), Problem 16.51 (V. M. Kopytov, N. Ya. Medvedev).
+Notebook, 21st issue (2026), Problem 16.51 (V. M. Kopytov, N. Ya. Medvedev).
 UnsolvedMath record UM-00701243 (`KOU-16.51`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The right orders of `G` are the linear orders (as relations) invariant under right multiplication,
@@ -1162,7 +1162,7 @@ Linnell proves this for left orders, which correspond to right orders through
 $a \le' b \iff b^{-1} \le a^{-1}$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue (2026) (not read; unverified), Problem 16.51 (V. M. Kopytov, N. Ya. Medvedev);
+Notebook, 21st issue (2026), Problem 16.51 (V. M. Kopytov, N. Ya. Medvedev);
 resolution: P. A. Linnell, Bull. London Math. Soc. 43 (2011), 200-202; A. Clay, preprint,
 arXiv:0909.0273 (2009); A. Navas and C. Rivas, Algebr. Geom. Topol. 9 (2009), 2079-2100, Linnell,
 Theorem 1.3 (no group can be left-ordered in a countably infinite number of ways), based on A. V.
