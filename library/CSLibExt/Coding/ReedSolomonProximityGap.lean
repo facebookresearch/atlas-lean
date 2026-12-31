@@ -24,6 +24,8 @@ import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.FieldTheory.Separable
 import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Proximity gaps and correlated agreement for Reed–Solomon codes
@@ -143,51 +145,20 @@ end BW
 
 section RowSelect
 
--- An injective matrix over a field has a nonsingular square submatrix on some choice of rows.
-private theorem exists_rows_det_ne_zero {K : Type*} [Field K] {ι : Type*} :
-    ∀ (c : ℕ) (M : Matrix ι (Fin c) K), (∀ v, M *ᵥ v = 0 → v = 0) →
-      ∃ f : Fin c → ι, (M.submatrix f id).det ≠ 0
-  | 0, M, _ => ⟨Fin.elim0, by simp⟩
-  | c + 1, M, hM => by
-    classical
-    -- the first `c` columns are injective too
-    have hM' : ∀ v, (M.submatrix id Fin.castSucc) *ᵥ v = 0 → v = 0 := by
-      intro v hv
-      have : M *ᵥ (Fin.snoc v 0) = 0 := by
-        ext i
-        have := congr_fun hv i
-        simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, id_eq,
-          Pi.zero_apply] at this ⊢
-        rw [Fin.sum_univ_castSucc]
-        simpa using this
-      have h0 := hM _ this
-      funext j
-      have := congr_fun h0 (Fin.castSucc j)
-      simpa using this
-    obtain ⟨f, hf⟩ := exists_rows_det_ne_zero c _ hM'
-    by_contra hall
-    push Not at hall
-    -- cofactors along a last row taken from `M`
-    set cof : Fin (c + 1) → K := fun j ↦
-      (-1) ^ ((Fin.last c : ℕ) + (j : ℕ)) * (M.submatrix f j.succAbove).det with hcof
-    have hker : M *ᵥ cof = 0 := by
-      ext i
-      have h := hall (Fin.snoc f i)
-      rw [Matrix.det_succ_row _ (Fin.last c)] at h
-      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply]
-      rw [← h]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      simp only [hcof, Matrix.submatrix_apply, id_eq, Fin.snoc_last]
-      have : (M.submatrix (Fin.snoc f i) id).submatrix (Fin.last c).succAbove j.succAbove =
-          M.submatrix f j.succAbove := by
-        ext a b
-        simp [Fin.succAbove_last]
-      rw [this]
-      ring
-    have hc0 := congr_fun (hM _ hker) (Fin.last c)
-    simp only [hcof, Fin.succAbove_last, Pi.zero_apply] at hc0
-    have : (-1 : K) ^ ((Fin.last c : ℕ) + (Fin.last c : ℕ)) ≠ 0 := pow_ne_zero _ (by norm_num)
-    exact hf (by simpa [this] using hc0)
+-- A matrix `M` over a field `K` with finitely many rows and columns and `M *ᵥ v = 0` only for
+-- `v = 0` has a nonsingular square submatrix on some choice of rows.
+private theorem exists_rows_det_ne_zero {K ι κ : Type*} [Field K] [Finite ι] [Fintype κ]
+    [DecidableEq κ] (M : Matrix ι κ K) (hM : ∀ v, M *ᵥ v = 0 → v = 0) :
+    ∃ f : κ → ι, (M.submatrix f id).det ≠ 0 := by
+  have hrank : M.rank = Fintype.card κ := by
+    rw [Matrix.rank, LinearMap.finrank_range_of_inj ((injective_iff_map_eq_zero _).mpr hM),
+      Module.finrank_pi]
+  obtain ⟨g, hg, -, hli⟩ := Submodule.exists_fun_fin_finrank_span_eq K (Set.range M.row)
+  choose f hf using hg
+  let e := Fintype.equivFinOfCardEq (hrank.symm.trans M.rank_eq_finrank_span_row)
+  have hrow : (M.submatrix (f ∘ e) id).row = g ∘ e := funext fun i ↦ hf (e i)
+  exact ⟨f ∘ e, ((Matrix.linearIndependent_row_iff_isUnit.mp
+    (hrow ▸ hli.comp e e.injective)).map Matrix.detMonoidHom).ne_zero⟩
 
 end RowSelect
 
@@ -245,40 +216,31 @@ private theorem exists_bw_sol_ratFunc [DecidableEq F] {n k l e : ℕ} {α : Fin 
   set φ := algebraMap F[X] (RatFunc F) with hφ
   set MR : Matrix (Fin n) (Fin (e + 1) ⊕ Fin (e + k)) F[X] :=
     bwMat (fun i ↦ C (α i)) (wZ u) e k with hMR
-  set σ : Fin (e + 1) ⊕ Fin (e + k) ≃ Fin ((e + 1) + (e + k)) := finSumFinEquiv with hσ
-  have hinj : ∀ v, ((MR.map φ).submatrix id σ.symm) *ᵥ v = 0 → v = 0 := by
+  have hinj : ∀ v, MR.map φ *ᵥ v = 0 → v = 0 := by
     intro v hv
-    rw [Matrix.submatrix_mulVec_equiv, Equiv.symm_symm] at hv
     by_contra hv0
-    refine hcon (v ∘ σ) (fun h ↦ hv0 ?_) ?_
-    · funext j
-      have := congr_fun h (σ.symm j)
-      simpa using this
-    · rw [hMR, bwMat_map] at hv
-      simpa using hv
-  obtain ⟨f, hf⟩ := exists_rows_det_ne_zero _ _ hinj
-  set D := (MR.submatrix f σ.symm).det with hD
+    exact hcon v hv0 (by rwa [hMR, bwMat_map] at hv)
+  obtain ⟨f, hf⟩ := exists_rows_det_ne_zero _ hinj
+  set D := (MR.submatrix f id).det with hD
   have hDne : D ≠ 0 := by
     intro h0
     apply hf
-    have : φ D = (((MR.map φ).submatrix id σ.symm).submatrix f id).det := by
+    have : φ D = ((MR.map φ).submatrix f id).det := by
       rw [hD, RingHom.map_det]
       rfl
     rw [← this, h0, map_zero]
   have hdeg : D.natDegree ≤ (l - 1) * (e + 1) := by
-    have h1 := natDegree_det_le_of_col (MR.submatrix f σ.symm)
-      (fun j ↦ Sum.elim (fun _ ↦ l - 1) (fun _ ↦ 0) (σ.symm j)) (fun i j ↦ by
+    have h1 := natDegree_det_le_of_col (MR.submatrix f id)
+      (Sum.elim (fun _ ↦ l - 1) fun _ ↦ 0) (fun i j ↦ by
         simp only [Matrix.submatrix_apply, hMR, bwMat, Matrix.of_apply]
-        rcases σ.symm j with j' | j'
-        · simp only [Sum.elim_inl, natDegree_neg]
+        rcases j with j' | j'
+        · simp only [id_eq, Sum.elim_inl, natDegree_neg]
           refine natDegree_mul_le.trans ?_
           rw [← C_pow, natDegree_C, add_zero]
           exact natDegree_wZ_le u _
-        · simp only [Sum.elim_inr]
+        · simp only [id_eq, Sum.elim_inr]
           rw [← C_pow, natDegree_C])
     refine h1.trans (le_of_eq ?_)
-    rw [Equiv.sum_comp σ.symm (fun j ↦ Sum.elim (fun _ ↦ l - 1) (fun _ ↦ 0) j),
-      Fintype.sum_sum_type]
     simp [mul_comm]
   have hroot : ∀ z ∈ T, D.eval z = 0 := by
     intro z hz
@@ -288,15 +250,9 @@ private theorem exists_bw_sol_ratFunc [DecidableEq F] {n k l e : ℕ} {α : Fin 
       simp
     have : (evalRingHom z) D = 0 := by
       rw [hD, RingHom.map_det]
-      change ((MR.map (evalRingHom z)).submatrix f σ.symm).det = 0
+      change ((MR.map (evalRingHom z)).submatrix f id).det = 0
       rw [hmap]
-      refine Matrix.exists_mulVec_eq_zero_iff.mp ⟨v ∘ σ.symm, fun h ↦ hv0 ?_, ?_⟩
-      · funext j
-        have := congr_fun h (σ j)
-        simpa using this
-      · rw [Matrix.submatrix_mulVec_equiv, Equiv.symm_symm]
-        ext i
-        simp [Function.comp_def, hv]
+      exact Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hv0, funext fun i ↦ congr_fun hv (f i)⟩
     simpa using this
   exact hDne (eq_zero_of_natDegree_lt_card_of_eval_eq_zero' D T hroot (by omega))
 
@@ -1075,18 +1031,13 @@ private theorem henselT_coeff_self (Ψ : A[X][X]) (s : ℕ) :
     coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (henselT_natDegree_le Ψ s) (Nat.lt_succ_self s)),
     zero_add]
 
-private theorem eval_map_mapRingHom {B : Type*} [CommRing B] (φ : A →+* B) (Ψ : A[X][X])
-    (p : A[X]) : (Ψ.map (mapRingHom φ)).eval (p.map φ) = (Ψ.eval p).map φ := by
-  rw [eval_map, ← coe_mapRingHom, Polynomial.eval, Polynomial.hom_eval₂]
-  rfl
-
 -- The recursion commutes with ring homomorphisms.
 private theorem henselT_map {B : Type*} [CommRing B] (φ : A →+* B) (Ψ : A[X][X]) (s : ℕ) :
     henselT (Ψ.map (mapRingHom φ)) s = (henselT Ψ s).map φ := by
   induction s with
   | zero => simp [henselT]
   | succ s ih =>
-    rw [henselT, henselT, ih, eval_map_mapRingHom]
+    rw [henselT, henselT, ih, map_mapRingHom_eval_map]
     simp [coeff_map]
 
 -- Only the coefficients of `W` below `s + 1` matter for the coefficient `s + 1` of `Ψ(X, W)`.
@@ -1432,32 +1383,17 @@ private theorem card_ge_of_double_count {n : ℕ} (T : Finset F) (A : F → Fins
     (hI : ∀ i ∉ I, (T.filter fun z ↦ i ∈ A z).card ≤ N) (hT : n * N < T.card) :
     t ≤ I.card := by
   classical
-  by_contra hlt
-  push Not at hlt
-  have h1 : T.card * t ≤ ∑ z ∈ T, (A z).card := by
-    have : ∑ _z ∈ T, t = T.card * t := by rw [Finset.sum_const, smul_eq_mul]
-    rw [← this]
-    exact Finset.sum_le_sum hA
+  by_contra! hlt
+  have h1 := T.card_nsmul_le_sum _ t hA
   have h2 : ∑ z ∈ T, (A z).card = ∑ i, (T.filter fun z ↦ i ∈ A z).card := by
-    simp only [Finset.card_eq_sum_ones, Finset.sum_filter]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun z _ ↦ ?_
-    simp [Finset.sum_ite_mem]
-  have h3 : ∑ i, (T.filter fun z ↦ i ∈ A z).card ≤ I.card * T.card + n * N := by
-    rw [← Finset.sum_add_sum_compl I]
-    refine Nat.add_le_add ?_ ?_
-    · have : ∑ _i ∈ I, T.card = I.card * T.card := by rw [Finset.sum_const, smul_eq_mul]
-      rw [← this]
-      exact Finset.sum_le_sum fun i _ ↦ Finset.card_filter_le _ _
-    · calc ∑ i ∈ Iᶜ, (T.filter fun z ↦ i ∈ A z).card ≤ ∑ _i ∈ Iᶜ, N :=
-            Finset.sum_le_sum fun i hi ↦ hI i (Finset.mem_compl.mp hi)
-        _ ≤ n * N := by
-          rw [Finset.sum_const, smul_eq_mul]
-          exact Nat.mul_le_mul_right _ ((Finset.card_le_univ _).trans (by simp))
-  have h4 : T.card * t ≤ I.card * T.card + n * N := by omega
-  have h5 : I.card * T.card + T.card ≤ T.card * t := by
-    rw [mul_comm I.card, ← Nat.mul_succ]
-    exact Nat.mul_le_mul_left _ hlt
+    simpa [bipartiteAbove, bipartiteBelow] using
+      sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := T) (t := univ) fun z i ↦ i ∈ A z
+  have h3 := I.sum_le_card_nsmul _ T.card fun i _ ↦ card_filter_le T fun z ↦ i ∈ A z
+  have h4 := Iᶜ.sum_le_card_nsmul _ N fun i hi ↦ hI i (mem_compl.mp hi)
+  have h5 : Iᶜ.card * N ≤ n * N := Nat.mul_le_mul_right _ ((card_le_univ _).trans (by simp))
+  have h6 := Nat.mul_le_mul_left T.card hlt
+  rw [h2, ← sum_add_sum_compl I] at h1
+  simp only [smul_eq_mul, Nat.mul_succ, mul_comm I.card] at h1 h3 h4 h6
   omega
 
 private theorem coeff_swap {R0 : Type*} [CommRing R0] (P : R0[X][X]) (i j : ℕ) :
@@ -3048,21 +2984,6 @@ private theorem need_le_core {n k l r t B D L K : ℕ} (hk : 1 ≤ k) (hkn : k �
   push_cast
   ring
 
--- The count bound for the chosen parameters, against the threshold of the statement.
-private theorem need_le_of_params {n k l r t : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) (hl : 2 ≤ l)
-    {s m : ℝ} (hs : s = Real.sqrt ((k : ℝ) / (n : ℝ))) (hm0 : 0 < m) (hms : m ≤ s / 20)
-    (hr : (r : ℝ) ≤ 2 * s / (3 * m) + 1) (ht : (t : ℝ) ≤ (s + m) * n + 1) :
-    ((3 * (l - 1) * ((t * r - 1) / k) * (r + 1) +
-      (2 * (2 * k - 1) * n * ((t * r - 1) / k) ^ 2 * (3 * (l - 1) * ((t * r - 1) / k) * (r + 1)) +
-        n * ((t * r - 1) / k) ^ 2 * (l - 1) +
-        n * ((t * r - 1) / k) * (3 * (l - 1) * ((t * r - 1) / k) * (r + 1)) +
-        2 * ((t * r - 1) / k) ^ 2 * (3 * (l - 1) * ((t * r - 1) / k) * (r + 1)) +
-        ((t * r - 1) / k) * (3 * (l - 1) * ((t * r - 1) / k) * (r + 1))) +
-      2 * ((t * r - 1) / k) * (t * r - 1) : ℕ) : ℝ) ≤
-      ((l : ℝ) - 1) * (k : ℝ) ^ 2 / (2 * m) ^ 7 :=
-  need_le_core (B := (t * r - 1) / k) (D := t * r - 1) (L := l - 1) (K := 2 * k - 1) hk hkn hl
-    rfl rfl (Nat.sub_le _ _) (le_trans (Nat.div_mul_le_self _ _) (Nat.sub_le _ _)) hs hm0 hms hr ht
-
 end Params
 
 section ParamsHyp
@@ -3169,7 +3090,8 @@ private theorem johnson_closeK [Finite F] {n k l e : ℕ} (α : Fin n → F)
   have htr : 1 ≤ t * r := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
   have hcount := gs_count_of_params (n := n) (l := l) hk htr
     (gs_hyp_of_params hn hk hs hm0 (Nat.le_ceil _) (Nat.le_ceil _))
-  have hneed := need_le_of_params (n := n) (l := l) (r := r) (t := t) hk hkn hl2 hs hm0 hms
+  have hneed := need_le_core hk hkn hl2 rfl rfl (Nat.sub_le (t * r) 1)
+    ((Nat.div_mul_le_self (t * r - 1) k).trans (Nat.sub_le _ 1)) hs hm0 hms
     (Nat.ceil_lt_add_one (by positivity)).le (Nat.ceil_lt_add_one (by positivity)).le
   refine johnson_core α hα hk hke u r (t * r - 1) ((t * r - 1) / k)
     (3 * (l - 1) * ((t * r - 1) / k) * (r + 1)) ?_ hcount T ?_ hgood
