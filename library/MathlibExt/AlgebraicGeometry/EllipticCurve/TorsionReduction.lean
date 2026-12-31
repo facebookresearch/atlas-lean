@@ -151,11 +151,6 @@ section Slopes
 
 variable {L : Type*} [Field L] [DecidableEq L] (EL : WeierstrassCurve.Affine L)
 
-omit [DecidableEq L] in
-private theorem eq_negY_iff' (x y : L) : y = EL.negY x y ↔ 2 * y + EL.a₁ * x + EL.a₃ = 0 := by
-  rw [WeierstrassCurve.Affine.negY]
-  constructor <;> intro h <;> linear_combination h
-
 private theorem slope_eq_of_chord {x₁ x₂ y₁ y₂ m : L} (hx : x₁ ≠ x₂)
     (h : m * (x₁ - x₂) = y₁ - y₂) : EL.slope x₁ x₂ y₁ y₂ = m := by
   rw [slope_of_X_ne hx, ← h, mul_div_cancel_right₀ _ (sub_ne_zero.mpr hx)]
@@ -170,21 +165,35 @@ private theorem slope_eq_of_tangent {x y m : L} (h : EL.Nonsingular x y)
     rcases hn with hn | hn
     · exact hn (by linear_combination hm)
     · exact hn h0
-  have hy : y ≠ EL.negY x y := fun h' => hψ ((eq_negY_iff' EL x y).mp h')
-  refine ⟨hy, ?_⟩
   have hden : y - EL.negY x y = 2 * y + EL.a₁ * x + EL.a₃ := by
     rw [WeierstrassCurve.Affine.negY]; ring
+  have hy : y ≠ EL.negY x y := sub_ne_zero.mp (hden ▸ hψ)
+  refine ⟨hy, ?_⟩
   rw [slope_of_Y_ne rfl hy, hden, ← hm, mul_div_cancel_right₀ _ hψ]
 
-omit [DecidableEq L] in
-private theorem secant_identity {x₁ x₂ y₁ y₂ m : L} (h₁ : EL.Equation x₁ y₁)
-    (h₂ : EL.Equation x₂ y₂) (hx : x₁ ≠ x₂) (h : m * (x₁ - x₂) = y₁ - y₂) :
-    m * (y₁ + y₂ + EL.a₁ * x₁ + EL.a₃) =
+/-- Over a field with decidable equality, if two pairs satisfy the affine Weierstrass
+equation and are not negatives of one another, their slope satisfies both the chord
+equation and the divided difference identity, even when the pairs coincide. -/
+private theorem slope_identities {x₁ x₂ y₁ y₂ : L} (h₁ : EL.Equation x₁ y₁)
+    (h₂ : EL.Equation x₂ y₂) (hxy : ¬(x₁ = x₂ ∧ y₁ = EL.negY x₂ y₂)) :
+    EL.slope x₁ x₂ y₁ y₂ * (x₁ - x₂) = y₁ - y₂ ∧
+    EL.slope x₁ x₂ y₁ y₂ * (y₁ + y₂ + EL.a₁ * x₁ + EL.a₃) =
       x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2 + EL.a₂ * (x₁ + x₂) + EL.a₄ - EL.a₁ * y₂ := by
-  have e₁ := (equation_iff' _ _).mp h₁
-  have e₂ := (equation_iff' _ _).mp h₂
-  apply mul_right_cancel₀ (sub_ne_zero.mpr hx)
-  linear_combination (y₁ + y₂ + EL.a₁ * x₁ + EL.a₃) * h + e₁ - e₂
+  by_cases hx : x₁ = x₂
+  · have hy := (Y_eq_of_X_eq h₁ h₂ hx).resolve_right fun h => hxy ⟨hx, h⟩
+    subst hx hy
+    have hne : y₁ ≠ EL.negY x₁ y₁ := fun h => hxy ⟨rfl, h⟩
+    have hden : y₁ + y₁ + EL.a₁ * x₁ + EL.a₃ = y₁ - EL.negY x₁ y₁ := by
+      rw [negY]; ring
+    rw [sub_self, sub_self, mul_zero, slope_of_Y_ne rfl hne, hden,
+      div_mul_cancel₀ _ (sub_ne_zero.mpr hne)]
+    exact ⟨rfl, by ring⟩
+  · have h : EL.slope x₁ x₂ y₁ y₂ * (x₁ - x₂) = y₁ - y₂ := by
+      rw [slope_of_X_ne hx, div_mul_cancel₀ _ (sub_ne_zero.mpr hx)]
+    refine ⟨h, mul_right_cancel₀ (sub_ne_zero.mpr hx) ?_⟩
+    have e₁ := (equation_iff' _ _).mp h₁
+    have e₂ := (equation_iff' _ _).mp h₂
+    linear_combination (y₁ + y₂ + EL.a₁ * x₁ + EL.a₃) * h + e₁ - e₂
 
 end Slopes
 
@@ -271,53 +280,6 @@ theorem reducePoint_some_of_not_mem {x y : K} (h : (W⁄K).Nonsingular x y) (hx 
     reducePoint hρ (.some x y h) = 0 := by
   simp only [reducePoint, hx, ↓reduceDIte]
 
-private theorem coeffs :
-    (Er⁄L).a₁ = ρ hW.model.a₁ ∧ (Er⁄L).a₂ = ρ hW.model.a₂ ∧ (Er⁄L).a₃ = ρ hW.model.a₃ ∧
-      (Er⁄L).a₄ = ρ hW.model.a₄ :=
-  ⟨(congrArg WeierstrassCurve.a₁ hρ).symm, (congrArg WeierstrassCurve.a₂ hρ).symm,
-    (congrArg WeierstrassCurve.a₃ hρ).symm, (congrArg WeierstrassCurve.a₄ hρ).symm⟩
-
-private theorem map_addX (X₁ X₂ M : O) :
-    ρ (hW.model.toAffine.addX X₁ X₂ M) = (Er⁄L).addX (ρ X₁) (ρ X₂) (ρ M) := by
-  rw [← WeierstrassCurve.Affine.map_addX, hρ]
-
-private theorem map_addY (X₁ X₂ Y₁ M : O) :
-    ρ (hW.model.toAffine.addY X₁ X₂ Y₁ M) = (Er⁄L).addY (ρ X₁) (ρ X₂) (ρ Y₁) (ρ M) := by
-  rw [← WeierstrassCurve.Affine.map_addY, hρ]
-
-private theorem map_negY (X Y : O) :
-    ρ (hW.model.toAffine.negY X Y) = (Er⁄L).negY (ρ X) (ρ Y) := by
-  rw [← WeierstrassCurve.Affine.map_negY, hρ]
-
-omit hρ in
-private theorem coe_model_addX (X₁ X₂ M : O) :
-    ((hW.model.toAffine.addX X₁ X₂ M : O) : K) = (W⁄K).addX X₁ X₂ M := by
-  rw [← model_map hW]
-  exact (WeierstrassCurve.Affine.map_addX O.subtype X₁ X₂ M).symm
-
-omit hρ in
-private theorem coe_model_addY (X₁ X₂ Y₁ M : O) :
-    ((hW.model.toAffine.addY X₁ X₂ Y₁ M : O) : K) = (W⁄K).addY X₁ X₂ Y₁ M := by
-  rw [← model_map hW]
-  exact (WeierstrassCurve.Affine.map_addY O.subtype X₁ Y₁ X₂ M).symm
-
-omit hρ in
-private theorem coe_model_negY (X Y : O) :
-    ((hW.model.toAffine.negY X Y : O) : K) = (W⁄K).negY X Y := by
-  rw [← model_map hW]
-  exact (WeierstrassCurve.Affine.map_negY O.subtype X Y).symm
-
-private theorem tangent {X Y M : O}
-    (h : M * (2 * Y + hW.model.a₁ * X + hW.model.a₃) =
-      3 * X ^ 2 + 2 * hW.model.a₂ * X + hW.model.a₄ - hW.model.a₁ * Y) :
-    ρ M * (2 * ρ Y + (Er⁄L).a₁ * ρ X + (Er⁄L).a₃) =
-      3 * ρ X ^ 2 + 2 * (Er⁄L).a₂ * ρ X + (Er⁄L).a₄ - (Er⁄L).a₁ * ρ Y := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := coeffs hρ
-  have h' := congrArg ρ h
-  simp only [map_add, map_mul, map_sub, map_pow, map_ofNat] at h'
-  rw [h₁, h₂, h₃, h₄]
-  exact h'
-
 private theorem reducePoint_add_some [DecidableEq K] [DecidableEq L] {x₁ y₁ x₂ y₂ : K}
     (h₁ : (W⁄K).Nonsingular x₁ y₁) (h₂ : (W⁄K).Nonsingular x₂ y₂) (hx₁ : x₁ ∈ O) (hx₂ : x₂ ∈ O)
     (hS : IsIntegralPt O (Point.some x₁ y₁ h₁ + Point.some x₂ y₂ h₂)) :
@@ -331,8 +293,9 @@ private theorem reducePoint_add_some [DecidableEq K] [DecidableEq L] {x₁ y₁ 
     symm
     apply Point.add_of_Y_eq
     · exact congrArg ρ (Subtype.ext hxy.1)
-    · rw [← map_negY hρ]
-      exact congrArg ρ (Subtype.ext (hxy.2.trans (coe_model_negY ⟨x₂, hx₂⟩ ⟨y₂, hy₂⟩).symm))
+    · rw [← hρ, Affine.map_negY]
+      exact congrArg ρ (Subtype.ext (hxy.2.trans
+        (hW.model.toAffine.map_negY O.subtype ⟨x₂, hx₂⟩ ⟨y₂, hy₂⟩)))
   · have hS' : (W⁄K).addX x₁ x₂ ((W⁄K).slope x₁ x₂ y₁ y₂) ∈ O := by
       rw [Point.add_some hxy] at hS; exact hS
     have hm := hW.slope_mem hx₁ hx₂ hS'
@@ -341,58 +304,33 @@ private theorem reducePoint_add_some [DecidableEq K] [DecidableEq L] {x₁ y₁ 
     have key : ¬(ρ ⟨x₁, hx₁⟩ = ρ ⟨x₂, hx₂⟩ ∧
         ρ ⟨y₁, hy₁⟩ = (Er⁄L).negY (ρ ⟨x₂, hx₂⟩) (ρ ⟨y₂, hy₂⟩)) ∧
         (Er⁄L).slope (ρ ⟨x₁, hx₁⟩) (ρ ⟨x₂, hx₂⟩) (ρ ⟨y₁, hy₁⟩) (ρ ⟨y₂, hy₂⟩) = ρ ⟨_, hm⟩ := by
-      by_cases hx : x₁ = x₂
-      · have hy : y₁ = y₂ := by
-          rcases Y_eq_of_X_eq h₁.1 h₂.1 hx with hy | hy
-          · exact hy
-          · exact absurd ⟨hx, hy⟩ hxy
-        subst hx hy
-        have hne : y₁ ≠ (W⁄K).negY x₁ y₁ := fun h' => hxy ⟨rfl, h'⟩
-        have hψ : 2 * y₁ + (W⁄K).a₁ * x₁ + (W⁄K).a₃ ≠ 0 :=
-          fun h0 => hne ((eq_negY_iff' _ x₁ y₁).mpr h0)
-        have hK : (W⁄K).slope x₁ x₁ y₁ y₁ * (2 * y₁ + (W⁄K).a₁ * x₁ + (W⁄K).a₃) =
-            3 * x₁ ^ 2 + 2 * (W⁄K).a₂ * x₁ + (W⁄K).a₄ - (W⁄K).a₁ * y₁ := by
-          have hden : y₁ - (W⁄K).negY x₁ y₁ = 2 * y₁ + (W⁄K).a₁ * x₁ + (W⁄K).a₃ := by
-            rw [WeierstrassCurve.Affine.negY]; ring
-          rw [slope_of_Y_ne rfl hne, hden, div_mul_cancel₀ _ hψ]
-        have hO : (⟨_, hm⟩ : O) * (2 * ⟨y₁, hy₁⟩ + hW.model.a₁ * ⟨x₁, hx₁⟩ + hW.model.a₃) =
-            3 * ⟨x₁, hx₁⟩ ^ 2 + 2 * hW.model.a₂ * ⟨x₁, hx₁⟩ + hW.model.a₄ -
-              hW.model.a₁ * ⟨y₁, hy₁⟩ := Subtype.ext (by push_cast; exact hK)
-        obtain ⟨hne', hsl⟩ := slope_eq_of_tangent _ hn₁ (tangent hρ hO)
+      obtain ⟨hch, hsec⟩ := slope_identities _ h₁.1 h₂.1 hxy
+      have hO : (⟨_, hm⟩ : O) * (⟨x₁, hx₁⟩ - ⟨x₂, hx₂⟩) = ⟨y₁, hy₁⟩ - ⟨y₂, hy₂⟩ :=
+        Subtype.ext (by push_cast; exact hch)
+      have hL := congrArg ρ hO
+      simp only [map_mul, map_sub] at hL
+      by_cases hxL : ρ ⟨x₁, hx₁⟩ = ρ ⟨x₂, hx₂⟩
+      · have hyL : ρ ⟨y₁, hy₁⟩ = ρ ⟨y₂, hy₂⟩ := by
+          rw [hxL, sub_self, mul_zero] at hL
+          exact sub_eq_zero.mp hL.symm
+        have hsO : (⟨_, hm⟩ : O) * (⟨y₁, hy₁⟩ + ⟨y₂, hy₂⟩ + hW.model.a₁ * ⟨x₁, hx₁⟩ +
+            hW.model.a₃) = ⟨x₁, hx₁⟩ ^ 2 + ⟨x₁, hx₁⟩ * ⟨x₂, hx₂⟩ + ⟨x₂, hx₂⟩ ^ 2 +
+            hW.model.a₂ * (⟨x₁, hx₁⟩ + ⟨x₂, hx₂⟩) + hW.model.a₄ -
+            hW.model.a₁ * ⟨y₂, hy₂⟩ := Subtype.ext (by push_cast; exact hsec)
+        have hsL := congrArg ρ hsO
+        simp only [map_add, map_mul, map_sub, map_pow, ← hxL, ← hyL] at hsL
+        obtain ⟨hne', hsl⟩ := slope_eq_of_tangent _ hn₁ (m := ρ ⟨_, hm⟩) (by
+          rw [← hρ, map_a₁, map_a₂, map_a₃, map_a₄]
+          linear_combination hsL)
+        rw [← hxL, ← hyL]
         exact ⟨fun h' => hne' h'.2, hsl⟩
-      · have hch : (W⁄K).slope x₁ x₂ y₁ y₂ * (x₁ - x₂) = y₁ - y₂ := by
-          rw [slope_of_X_ne hx, div_mul_cancel₀ _ (sub_ne_zero.mpr hx)]
-        have hO : (⟨_, hm⟩ : O) * (⟨x₁, hx₁⟩ - ⟨x₂, hx₂⟩) = ⟨y₁, hy₁⟩ - ⟨y₂, hy₂⟩ :=
-          Subtype.ext (by push_cast; exact hch)
-        have hL := congrArg ρ hO
-        simp only [map_mul, map_sub] at hL
-        by_cases hxL : ρ ⟨x₁, hx₁⟩ = ρ ⟨x₂, hx₂⟩
-        · have hyL : ρ ⟨y₁, hy₁⟩ = ρ ⟨y₂, hy₂⟩ := by
-            rw [hxL, sub_self, mul_zero] at hL
-            exact (sub_eq_zero.mp hL.symm)
-          have hsec := secant_identity _ h₁.1 h₂.1 hx hch
-          have hsO : (⟨_, hm⟩ : O) * (⟨y₁, hy₁⟩ + ⟨y₂, hy₂⟩ + hW.model.a₁ * ⟨x₁, hx₁⟩ +
-              hW.model.a₃) = ⟨x₁, hx₁⟩ ^ 2 + ⟨x₁, hx₁⟩ * ⟨x₂, hx₂⟩ + ⟨x₂, hx₂⟩ ^ 2 +
-              hW.model.a₂ * (⟨x₁, hx₁⟩ + ⟨x₂, hx₂⟩) + hW.model.a₄ -
-              hW.model.a₁ * ⟨y₂, hy₂⟩ := Subtype.ext (by push_cast; exact hsec)
-          have hsL := congrArg ρ hsO
-          simp only [map_add, map_mul, map_sub, map_pow] at hsL
-          rw [← hxL, ← hyL] at hsL
-          obtain ⟨c₁, c₂, c₃, c₄⟩ := coeffs hρ
-          have htanL : ρ ⟨_, hm⟩ * (2 * ρ ⟨y₁, hy₁⟩ + (Er⁄L).a₁ * ρ ⟨x₁, hx₁⟩ + (Er⁄L).a₃) =
-              3 * ρ ⟨x₁, hx₁⟩ ^ 2 + 2 * (Er⁄L).a₂ * ρ ⟨x₁, hx₁⟩ + (Er⁄L).a₄ -
-                (Er⁄L).a₁ * ρ ⟨y₁, hy₁⟩ := by
-            rw [c₁, c₂, c₃, c₄]
-            linear_combination hsL
-          obtain ⟨hne', hsl⟩ := slope_eq_of_tangent _ hn₁ htanL
-          rw [← hxL, ← hyL]
-          exact ⟨fun h' => hne' h'.2, hsl⟩
-        · exact ⟨fun h' => hxL h'.1, slope_eq_of_chord _ hxL hL⟩
+      · exact ⟨fun h' => hxL h'.1, slope_eq_of_chord _ hxL hL⟩
     obtain ⟨hxy', hsl⟩ := key
-    rw [Point.add_some hxy', Point.some.injEq, hsl, ← map_addX hρ, ← map_addY hρ]
-    exact ⟨congrArg ρ (Subtype.ext (coe_model_addX (hW := hW) ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩ ⟨_, hm⟩).symm),
+    rw [Point.add_some hxy', Point.some.injEq, hsl, ← hρ, Affine.map_addX, Affine.map_addY]
+    exact ⟨congrArg ρ (Subtype.ext
+      (hW.model.toAffine.map_addX O.subtype ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩ ⟨_, hm⟩)),
       congrArg ρ (Subtype.ext
-        (coe_model_addY (hW := hW) ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩ ⟨y₁, hy₁⟩ ⟨_, hm⟩).symm)⟩
+        (hW.model.toAffine.map_addY O.subtype ⟨x₁, hx₁⟩ ⟨y₁, hy₁⟩ ⟨x₂, hx₂⟩ ⟨_, hm⟩))⟩
 
 private theorem reducePoint_add_of_isIntegralPt [DecidableEq K] [DecidableEq L]
     {P Q : (W⁄K).Point} (hP : IsIntegralPt O P) (hQ : IsIntegralPt O Q)
