@@ -23,16 +23,10 @@ where $\log$ is the natural logarithm.
 - [Simultaneous integer congruences for coprime moduli](../../../congruences/covering-systems/minimum-modulus-of-covering-systems/exists-lift-mod-eq.md)
 - [The solution class modulo the product](../../../congruences/congruences-modular-arithmetic/counting-solutions-of-congruences/simultaneous-congruence-modulo-pairwise-coprime/the-solution-class-modulo-the-product.md)
 - [A difference of ceilings counts integer solutions](../../../congruences/congruences-modular-arithmetic/counting-solutions-of-congruences/counting-a-residue-class-in-a-half-open-interval/a-difference-of-ceilings-counts-integer-solution.md)
-- [Selberg level sum](../../../distribution-of-primes/sieve-methods/selberg-sieve/level-sum.md)
-- [Selberg's upper bound with the optimal level weights](../../../distribution-of-primes/sieve-methods/selberg-sieve/sifted-sum-le-total-mass-div-level-sum-a.md)
-- [Error bound for the Selberg level weights](../../../distribution-of-primes/sieve-methods/selberg-sieve/level-weights-err-sum-le.md)
+- [Selberg level sum](../../../distribution-of-primes/sieve-methods/selberg-sieve/level-sum.md): at level $R=\lfloor x^{1/24}\rfloor$ it is at least a constant times $(\log x)^2$ for large $x$.
+- [Selberg's upper bound with the optimal level weights](../../../distribution-of-primes/sieve-methods/selberg-sieve/sifted-sum-le-total-mass-div-level-sum-a.md): sift the values $n(an+b)$ with $1\le n\le x$ by the primes $p\le R$; the density at $p$ is $1/p$ if $p\mid ab$ and $2/p$ otherwise.
+- [Error bound for the Selberg level weights](../../../distribution-of-primes/sieve-methods/selberg-sieve/level-weights-err-sum-le.md): the error is at most $R^{12}\le\sqrt x$.
 - [Harmonic numbers at the floor track the logarithm](../../../special-numbers/harmonic-numbers/harmonic-numbers-and-the-euler-mascheroni-consta/is-big-o-harmonic-floor-sub-log-sub-eule.md)
-
-## Expansion
-
-- Local residue counts for $n(an+b)$.
-- A lower bound for the level sum.
-- The contribution of the small primes.
 
 ## Sources
 
