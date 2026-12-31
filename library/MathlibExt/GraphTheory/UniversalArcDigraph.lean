@@ -355,20 +355,14 @@ private theorem paint_rcons (P : Colors G) (hP : Fixes G P) {i} (p : Word.Pair G
 private theorem coord_step (P : Colors G) (hP : Fixes G P) {i} (m : G i) (hm : m ≠ 1)
     (x : CoprodI G) : ∃ k : G i, k ≠ 1 ∧ coordinatePerm G P hP (of m * x) =
       of k * coordinatePerm G P hP x := by
-  let w : Word G := Word.equiv x
-  let p := Word.equivPair i w
+  let p := Word.equivPair i (Word.equiv x)
   let perm := P p.tail.toList.length i
-  have old : coordinatePerm G P hP x = of (perm p.head) * (paint G P hP p.tail).prod := by
-    rw [coord_apply]; change (paint G P hP w).prod = _
-    have eq : Word.rcons p = w := (Word.equivPair i).symm_apply_apply w
-    conv_lhs => rw [← eq, paint_rcons]
-  have new : coordinatePerm G P hP (of m * x) =
-      of (perm (m * p.head)) * (paint G P hP p.tail).prod := by
-    rw [coord_apply, word_mul, Word.of_smul_def, paint_rcons]
   refine ⟨perm (m * p.head) * (perm p.head)⁻¹, ?_, ?_⟩
-  · intro eq; have h := perm.injective (mul_inv_eq_one.mp eq)
-    exact hm (mul_right_cancel (b := p.head) (h.trans (one_mul _).symm))
-  · rw [new, old]; simp [map_mul, mul_assoc]
+  · simpa only [ne_eq, mul_inv_eq_one, Equiv.apply_eq_iff_eq, mul_eq_right] using hm
+  · have old := paint_rcons G P hP (Word.equivPair i (Word.equiv x))
+    rw [← Word.equivPair_symm, Equiv.symm_apply_apply] at old
+    rw [coord_apply, word_mul, Word.of_smul_def, paint_rcons, coord_apply, old]
+    simp [perm, p, mul_assoc]
 
 private theorem coord_forward (P : Colors G) (hP : Fixes G P) {x y : CoprodI G}
     (edge : (digraph G).Adj x y) :
@@ -425,25 +419,18 @@ private theorem coord_pair (P : Colors G) (hP : Fixes G P) (x : CoprodI G)
 
 omit [∀ i, DecidableEq (G i)] in
 private theorem right_auto (g : CoprodI G) : IsAutomorphism (digraph G) (Equiv.mulRight g) := by
-  intro x y; constructor
-  · rintro ⟨a, b, ha, hb, h⟩; refine ⟨a, b, ha, hb, ?_⟩
-    change y * g = of b * (of a * (x * g)) at h
-    exact mul_right_cancel (b := g) (by simpa only [mul_assoc] using h)
-  · rintro ⟨a, b, ha, hb, rfl⟩; exact ⟨a, b, ha, hb, by simp [mul_assoc]⟩
+  intro x y
+  change (digraph G).Adj (x * g) (y * g) ↔ _
+  simp only [digraph, ← mul_assoc, mul_left_inj]
 
-private def letterSwap {H : Type} [DecidableEq H] {s : ℕ} (a b : Fin s → H) (n : ℕ) :
-    Equiv.Perm H :=
-  if h : n / 2 < s then Equiv.swap (a ⟨n / 2, h⟩) (b ⟨n / 2, h⟩) else Equiv.refl _
-
-private theorem swap_fixes {H : Type} [One H] [DecidableEq H] {s : ℕ} (a b : Fin s → H)
-    (ha : ∀ i, a i ≠ 1) (hb : ∀ i, b i ≠ 1) (n : ℕ) : letterSwap a b n 1 = 1 := by
-  unfold letterSwap; split
-  · exact Equiv.swap_apply_of_ne_of_ne (ha _).symm (hb _).symm
-  · rfl
-
-private theorem swap_matches {H : Type} [DecidableEq H] {s : ℕ} (a b : Fin s → H)
-    (i : Fin s) (n : ℕ) (h : n / 2 = i.val) : letterSwap a b n (a i) = b i := by
-  simp [letterSwap, h, i.isLt]
+omit [∀ i, DecidableEq (G i)] in
+/-- For a directed walk of length $s$ in the digraph of two groups, each step $j<s$ acts
+by left multiplication by a nonidentity letter from each group, in order. -/
+private theorem walk_letters {s : ℕ} {z : ℕ → CoprodI G}
+    (h : ∀ i < s, (digraph G).Adj (z i) (z (i + 1))) (j : Fin s) :
+    ∃ l : ∀ i, {a : G i // a ≠ 1}, z (j.val + 1) = of (l true).val * (of (l false).val * z j) := by
+  obtain ⟨a, b, ha, hb, step⟩ := h j j.isLt
+  exact ⟨fun | false => ⟨a, ha⟩ | true => ⟨b, hb⟩, step⟩
 
 omit [∀ i, DecidableEq (G i)] in
 /-- **High arc transitivity of the free-product digraph.** Any two directed $s$-arcs are
@@ -457,41 +444,33 @@ proved here. -/
 theorem highlyArcTransitive : IsHighlyArcTransitive (digraph G) := by
   classical
   intro s x y hx hy
-  let X := fun i ↦ x i * (x 0)⁻¹
-  let Y := fun i ↦ y i * (y 0)⁻¹
-  have x0 : X 0 = 1 := mul_inv_cancel _
-  have y0 : Y 0 = 1 := mul_inv_cancel _
-  have xarc (i : ℕ) (h : i < s) : (digraph G).Adj (X i) (X (i + 1)) :=
-    (right_auto G _ _ _).mpr (hx.1 _ h)
-  have yarc (i : ℕ) (h : i < s) : (digraph G).Adj (Y i) (Y (i + 1)) :=
-    (right_auto G _ _ _).mpr (hy.1 _ h)
-  choose a b ha hb hX using fun i : Fin s ↦ xarc i i.isLt
-  choose c d hc hd hY using fun i : Fin s ↦ yarc i i.isLt
+  let base (z : ℕ → CoprodI G) (i : ℕ) := z i * (z 0)⁻¹
+  have arc {z} (hz : IsSArc (digraph G) s z) (i : ℕ) (h : i < s) :
+      (digraph G).Adj (base z i) (base z (i + 1)) := (right_auto G _ _ _).mpr (hz.1 i h)
+  choose a hX using walk_letters G (arc hx)
+  choose b hY using walk_letters G (arc hy)
   -- At depths 2i and 2i+1 swap the source letters of step i with their target letters.
-  let P : Colors G := fun n i ↦ match i with
-    | false => letterSwap a c n
-    | true => letterSwap b d n
+  let P : Colors G := fun n i ↦ if h : n / 2 < s then
+    Equiv.swap (a ⟨n / 2, h⟩ i).val (b ⟨n / 2, h⟩ i).val else Equiv.refl _
   have fixed : Fixes G P := by
-    intro n i; cases i
-    · exact swap_fixes a c ha hc n
-    · exact swap_fixes b d hb hd n
+    intro n i; unfold P; split
+    · exact Equiv.swap_apply_of_ne_of_ne (a _ i).2.symm (b _ i).2.symm
+    · rfl
   let T := coordinatePerm G P fixed
-  have matchAt {i : ℕ} (hi : i ≤ s) : T (X i) = Y i := by
+  have matchAt {i : ℕ} (hi : i ≤ s) : T (base x i) = base y i := by
     induction i with
-    | zero => rw [x0, y0]; change (paint G P fixed (Word.equiv 1)).prod = 1; rw [word_one]; rfl
+    | zero => simp only [base, mul_inv_cancel, T, coord_apply, word_one]; rfl
     | succ i ih =>
-      let j : Fin s := ⟨i, by omega⟩
-      obtain ⟨idx, len⟩ := path_shape G X x0 xarc (show i ≤ s by omega)
-      rw [hX j, hY j]; change coordinatePerm G P fixed (of (b j) * (of (a j) * X i)) = _
-      rw [coord_pair G P fixed _ idx (ha j) (hb j), len]
-      have A : P (2 * i) false (a j) = c j := swap_matches a c j _ (by dsimp [j]; omega)
-      have B : P (2 * i + 1) true (b j) = d j := swap_matches b d j _ (by dsimp [j]; omega)
-      rw [A, B]; exact congrArg (fun z ↦ of (d j) * (of (c j) * z)) (ih (by omega))
+      let j : Fin s := ⟨i, hi⟩
+      obtain ⟨idx, len⟩ := path_shape G (base x) (mul_inv_cancel _) (arc hx) (Nat.le_of_lt hi)
+      rw [hX j, hY j, coord_pair G P fixed _ idx (a j false).2 (a j true).2, len,
+        ih (Nat.le_of_lt hi)]
+      simp [P, show (2 * i + 1) / 2 = i by omega, show i < s from hi, j]
   let σ := ((Equiv.mulRight (x 0)⁻¹).trans T).trans (Equiv.mulRight (y 0))
   refine ⟨σ, ?_, ?_⟩
   · intro u v
     exact (right_auto G _ _ _).trans ((coord_auto G P fixed _ _).trans (right_auto G _ _ _))
-  · intro i hi; change T (X i) * y 0 = y i; rw [matchAt hi]; simp [Y, mul_assoc]
+  · intro i hi; change T (base x i) * y 0 = y i; rw [matchAt hi]; simp [base, mul_assoc]
 
 /-- **A directed walk has two reduced syllables per step.** If $x_0,\ldots,x_s$ is a directed
 walk, the reduced word for $x_s x_0^{-1}$ has length $2s$. In particular no positive-length
@@ -527,17 +506,10 @@ private def multiplier (p : Steps G) : CoprodI G := of p.2.val * of p.1.val
 
 omit [∀ i, DecidableEq (G i)] in
 private theorem multiplier_inj : Function.Injective (multiplier G) := by
-  classical
-  have letters (p : Steps G) :
-      (Word.equiv (multiplier G p)).toList = [⟨true, p.2.val⟩, ⟨false, p.1.val⟩] := by
-    rw [multiplier, ← mul_one (of p.1.val),
-      word_pair G 1 (by rw [word_one]; exact nofun) p.1.2 p.2.2]
-    simp only [twoLetters, Word.cons_toList, word_one, Word.empty_toList]
   intro p q eq
-  have words := congrArg (fun z : CoprodI G ↦ (Word.equiv z).toList) eq
-  have := (letters p).symm.trans (words.trans (letters q))
-  have both : p.2.val = q.2.val ∧ p.1.val = q.1.val := by simpa using this
-  exact Prod.ext (Subtype.ext both.2) (Subtype.ext both.1)
+  have project (i : Bool) := congrArg (lift (Pi.mulSingle i (MonoidHom.id (G i)))) eq
+  exact Prod.ext (Subtype.ext (by simpa [multiplier, lift_of] using project false))
+    (Subtype.ext (by simpa [multiplier, lift_of] using project true))
 
 omit [∀ i, DecidableEq (G i)] in
 private theorem step_iff (x y : CoprodI G) :
@@ -561,11 +533,9 @@ theorem degrees [∀ i, Finite (G i)] (x : CoprodI G) :
   classical
   let _ (i : Bool) : Fintype (G i) := Fintype.ofFinite _
   intro n
-  have cards (i : Bool) : Fintype.card {a : G i // a ≠ 1} = Fintype.card (G i) - 1 := by
-    rw [Fintype.card_subtype_compl (· = 1)]; simp
   have num : Nat.card (Steps G) = n := by
-    dsimp [n]
-    simp only [Nat.card_eq_fintype_card, Fintype.card_prod, cards]
+    simp only [Steps, n, Nat.card_eq_fintype_card, Fintype.card_prod, ne_eq,
+      Fintype.card_subtype_compl, Fintype.card_subtype_eq]
   have out : {y | (digraph G).Adj x y} = Set.range (fun p : Steps G ↦ multiplier G p * x) :=
     Set.ext (fun y ↦ step_iff G x y)
   have inc : {y | (digraph G).Adj y x} = Set.range (fun p : Steps G ↦ (multiplier G p)⁻¹ * x) := by
@@ -584,10 +554,9 @@ private theorem infinite_vertices {a : G false} {b : G true} (ha : a ≠ 1) (hb 
   have shape (n : ℕ) : (Word.equiv (t ^ n)).toList.length = 2 * n :=
     (path_shape G (fun j ↦ t ^ j) (pow_zero _)
       (fun i _ ↦ ⟨a, b, ha, hb, by rw [pow_succ']; exact mul_assoc ..⟩) (le_refl n)).2
-  apply Infinite.of_injective (fun n : ℕ ↦ t ^ n)
-  intro i j eq; have h := congrArg (fun g : CoprodI G ↦ (Word.equiv g).toList.length) eq
-  change (Word.equiv (t ^ i)).toList.length = (Word.equiv (t ^ j)).toList.length at h
-  rw [shape, shape] at h; omega
+  refine Infinite.of_injective (fun n : ℕ ↦ t ^ n) (Function.LeftInverse.injective
+    (g := fun x ↦ (Word.equiv x).toList.length / 2) ?_)
+  intro n; simp [shape]
 
 private abbrev CyclicFactors (m n : ℕ) (i : Bool) :=
   Multiplicative (ZMod ((if i then n else m) + 1))
