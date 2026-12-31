@@ -35,9 +35,9 @@ namespace Cslib.MachineLearning.MatrixFactorization
 
 open Matrix
 
-/-- **Change of variables to coefficient coordinates in ER-SpUD.** Let $n$ and $p$ be positive
-integers, let $A$ be an invertible real $n \times n$ matrix, let $X$ be a real $n \times p$ matrix,
-and set $Y = AX$. For a nonzero $r \in \mathbb{R}^n$ put $b = A^{-1} r$, and write $\|u\|_1$ for
+/-- **Change of variables to coefficient coordinates in ER-SpUD.** Let $n, p \in \mathbb{N}$, let
+$A$ be an invertible real $n \times n$ matrix, let $X$ be a real $n \times p$ matrix, and set
+$Y = AX$. For $r \in \mathbb{R}^n$ put $b = A^{-1} r$, and write $\|u\|_1$ for
 the sum of the absolute values of the entries of a vector $u$. Then:
 
 1. the map $w \mapsto z = A^\top w$ is a bijection from $\{w \in \mathbb{R}^n : r^\top w = 1\}$ to
@@ -47,15 +47,15 @@ the sum of the absolute values of the entries of a vector $u$. Then:
    $\|z^\top X\|_1$ on the second, in the sense of `IsMinOn`: no point of the set gives a smaller
    value (the point itself need not lie in the set).
 
-The hypotheses $n \ge 1$, $p \ge 1$ and $r \ne 0$ are the page's. The proof does not use them: the
-three statements hold for all sizes, and for $r = 0$ both sets are empty.
+The cited setting takes $n, p \ge 1$ and $r \ne 0$; all three statements hold for all sizes
+$n, p \in \mathbb{N}$ and all $r \in \mathbb{R}^n$ (for $r = 0$ both hyperplanes are empty).
 
 Source: [D. A. Spielman, H. Wang and J. Wright, *Exact Recovery of Sparsely-Used Dictionaries*
 (published proceedings version, Sections 5–5.1, equations (1)–(2), p. 37.5)][spielman2012exact]
 (not read; unverified). -/
-theorem bijOn_transpose_mulVec_and_isMinOn_iff {n p : ℕ} (_hn : 0 < n) (_hp : 0 < p)
+theorem bijOn_transpose_mulVec_and_isMinOn_iff {n p : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : IsUnit A.det) (X : Matrix (Fin n) (Fin p) ℝ)
-    (r : Fin n → ℝ) (_hr : r ≠ 0) :
+    (r : Fin n → ℝ) :
     Set.BijOn (fun w => Aᵀ *ᵥ w) {w | r ⬝ᵥ w = 1} {z | (A⁻¹ *ᵥ r) ⬝ᵥ z = 1} ∧
       (∀ w : Fin n → ℝ, w ᵥ* (A * X) = (Aᵀ *ᵥ w) ᵥ* X) ∧
       ∀ w : Fin n → ℝ,

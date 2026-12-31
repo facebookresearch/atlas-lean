@@ -14,17 +14,17 @@ public import MathlibExt.Algebra.MvPolynomial.Stable
 
 namespace UpperLine
 
-/-- **Testing stability on lines of strictly positive direction.** Let $n \ge 1$ and let $p$
-be a complex polynomial in $n$ variables. Then $p$ is nonzero whenever all coordinates have
+/-- **Testing stability on lines of strictly positive direction.** Let $n \in \mathbb{N}$ and let
+$p$ be a complex polynomial in $n$ variables. Then $p$ is nonzero whenever all coordinates have
 positive imaginary part if and only if, for every $a,v \in \mathbb R^n$ with $v_j > 0$ for
 all $j$, the polynomial $t \mapsto p(a + vt)$ is not identically zero and has no zero with
-$\operatorname{Im} t > 0$. The hypothesis $n \ge 1$ records the stated range; the argument
-does not need to choose a coordinate.
+$\operatorname{Im} t > 0$. The cited lemma takes $n \ge 1$; the equivalence also holds at
+$n = 0$ (where both sides say the constant polynomial $p$ is nonzero).
 
 Source: [Julius Borcea and Petter Brändén, *Multivariate Pólya-Schur classification problems
 in the Weyl algebra* (arXiv:math/0606360v6, 2009,
 §2, Lemma 2.1, p. 8)][borcea2009multivariatev6] (not read; unverified). -/
-public theorem test {n : ℕ} (_hn : 1 ≤ n) (p : MvPolynomial (Fin n) ℂ) :
+public theorem test {n : ℕ} (p : MvPolynomial (Fin n) ℂ) :
     p.IsStable ↔ ∀ a v : Fin n → ℝ, (∀ j, 0 < v j) →
       let q : Polynomial ℂ := MvPolynomial.aeval
         (fun j => Polynomial.C (a j : ℂ) + Polynomial.C (v j : ℂ) * Polynomial.X) p

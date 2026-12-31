@@ -20,13 +20,13 @@ open MvPolynomial
 
 namespace SplitVariable
 
-/-- **Constant and linear parts in one variable.** Let $f$ be a nonzero real polynomial
-in $n\ge 1$ variables, of degree at most one in each variable. Choose one variable $X_i$.
-Let $h$ be the result of substituting zero for $X_i$ and leaving every other variable
-unchanged, and let $g$ be the formal partial derivative of $f$ with respect to $X_i$.
-Both $h$ and $g$ are images of polynomials in the remaining variables under the inclusion
-of those variables, and $f=h+X_i g$ as a formal polynomial. The choice of $i$ already
-forces $n\ge 1$, and the argument also works for the zero polynomial.
+/-- **Constant and linear parts in one variable.** Let $f$ be a real polynomial in
+$n$ variables, of degree at most one in each variable, and choose one variable $X_i$ (which
+already forces $n \ge 1$). Let $h$ be the result of substituting zero for $X_i$ and leaving
+every other variable unchanged, and let $g$ be the formal partial derivative of $f$ with
+respect to $X_i$. Both $h$ and $g$ are images of polynomials in the remaining variables under
+the inclusion of those variables, and $f=h+X_i g$ as a formal polynomial. The cited proof
+assumes $f \ne 0$; the decomposition also holds for $f = 0$.
 
 Source: [Petter Brändén, *Polynomials with the half-plane property and matroid theory*
 (arXiv:math/0605678v4 (9 May 2007), p. 1 for multiaffinity and §5, the opening of the proof
@@ -36,7 +36,7 @@ Source: [The Mathlib Community, *Mathlib* (MvPolynomial.degreeOf_le_iff in
 Mathlib/Algebra/MvPolynomial/Degrees.lean, line 235, for the exponent bound and
 MvPolynomial.pderiv_monomial in Mathlib/Algebra/MvPolynomial/PDeriv.lean, line 68,
 for the derivative)][mathlib-v4-36-0] (not read; unverified). -/
-lemma decompose {n : ℕ} (_hn : 1 ≤ n) (f : MvPolynomial (Fin n) ℝ) (_hf : f ≠ 0)
+lemma decompose {n : ℕ} (f : MvPolynomial (Fin n) ℝ)
     (h : ∀ j, f.degreeOf j ≤ 1) (i : Fin n) :
     let h₀ := bind₁ (fun j ↦ if j = i then 0 else X j) f
     let g := pderiv i f

@@ -36,15 +36,15 @@ example :
 
 -- The identity `w ᵥ* (A * X) = (Aᵀ *ᵥ w) ᵥ* X` holds for every `w`, not only on the hyperplane.
 example (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : IsUnit A.det) (X : Matrix (Fin 2) (Fin 3) ℝ)
-    (r w : Fin 2 → ℝ) (hr : r ≠ 0) : w ᵥ* (A * X) = (Aᵀ *ᵥ w) ᵥ* X :=
-  (bijOn_transpose_mulVec_and_isMinOn_iff (by norm_num) (by norm_num) A hA X r hr).2.1 w
+    (r w : Fin 2 → ℝ) : w ᵥ* (A * X) = (Aᵀ *ᵥ w) ᵥ* X :=
+  (bijOn_transpose_mulVec_and_isMinOn_iff A hA X r).2.1 w
 
 -- A minimizer on the first hyperplane gives a minimizer on the second.
 example (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : IsUnit A.det) (X : Matrix (Fin 2) (Fin 3) ℝ)
-    (r w : Fin 2 → ℝ) (hr : r ≠ 0)
+    (r w : Fin 2 → ℝ)
     (hw : IsMinOn (fun w => ∑ j, |(w ᵥ* (A * X)) j|) {w | r ⬝ᵥ w = 1} w) :
     IsMinOn (fun z => ∑ j, |(z ᵥ* X) j|) {z | (A⁻¹ *ᵥ r) ⬝ᵥ z = 1} (Aᵀ *ᵥ w) :=
-  ((bijOn_transpose_mulVec_and_isMinOn_iff (by norm_num) (by norm_num) A hA X r hr).2.2 w).1 hw
+  ((bijOn_transpose_mulVec_and_isMinOn_iff A hA X r).2.2 w).1 hw
 
 -- For `r = 0` both hyperplanes are empty, which is why the theorem does not need `r ≠ 0`.
 example (w : Fin 2 → ℝ) : ¬ ((0 : Fin 2 → ℝ) ⬝ᵥ w = 1) := by

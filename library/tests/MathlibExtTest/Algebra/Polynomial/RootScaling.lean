@@ -29,4 +29,4 @@ example : ∃ V : Submodule (ZMod 2) E, Module.finrank (ZMod 2) V = 3 ∧
   refine ⟨V, hV, ?_⟩
   intro _ c
   simpa only [ZMod.card, show (2 : ℕ) ^ 3 = 8 by decide] using
-    RootScaling.extract (by decide) (by decide) hE V hV c
+    RootScaling.extract V hV c

@@ -61,10 +61,10 @@ private theorem clear_denominators (r : Fin n → FractionRing K[X]) (hr : ∑ i
   simp only [Fin.cons_zero, Fin.cons_succ, map_pow, hp, mul_pow, ← Finset.mul_sum, hr,
     mul_neg_one, add_neg_cancel]
 
-/-- Let `K` be a field of characteristic different from two and let `n` be a positive integer.
-If minus one is a sum of `n` squares in the fraction field of `K[X]`, then it is a sum of `n`
-squares in `K`. Zero summands are allowed. The proof does not use the characteristic restriction
-or the positivity of `n`.
+/-- Let `K` be a field and let `n` be a natural number. If minus one is a sum of `n` squares in
+the fraction field of `K[X]`, then it is a sum of `n` squares in `K`. Zero summands are allowed.
+The cited paper states `char K ≠ 2` and `n ≥ 1`; the descent holds without those restrictions
+(at `n = 0`, the premise `0 = -1` is impossible in a field).
 
 Source: [Yong Hu, *The Pythagoras number and the u-invariant of Laurent series fields in several
 variables* (arXiv:1303.1005v2, fixed-length consequence of (2.1), p. 3, and the first display
@@ -72,7 +72,7 @@ of (2.2)(5), p. 4)][hu2015pythagoras] (not read; unverified).
 
 Source: [Yong Hu, *The Pythagoras number and the u-invariant of Laurent series fields in several
 variables* (Journal of Algebra 426 (2015), 243–258)][hu2015pythagoras] (not read; unverified). -/
-public theorem descend (K : Type*) [Field K] (_h2 : (2 : K) ≠ 0) (n : ℕ) (_hn : 1 ≤ n)
+public theorem descend (K : Type*) [Field K] (n : ℕ)
     (r : Fin n → FractionRing K[X]) (hr : ∑ i, r i ^ 2 = -1) :
     ∃ c : Fin n → K, ∑ i, c i ^ 2 = -1 := by
   obtain ⟨p, hne, hz⟩ := clear_denominators r hr

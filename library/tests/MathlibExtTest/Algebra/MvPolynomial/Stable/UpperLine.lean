@@ -16,7 +16,7 @@ open MvPolynomial
 
 -- The converse applies to non-real coefficients.
 example : (C Complex.I : MvPolynomial (Fin 1) ℂ).IsStable := by
-  apply (UpperLine.test (by decide : 1 ≤ 1) _).mpr
+  apply (UpperLine.test _).mpr
   intro a v _
   simp [Polynomial.algebraMap_eq]
 
@@ -25,13 +25,13 @@ example : let p : MvPolynomial (Fin 2) ℂ := X 0 - X 1
     p ≠ 0 ∧ ¬p.IsStable := by
   intro p
   refine ⟨sub_ne_zero.mpr (X_injective.ne (by decide)), fun hp => ?_⟩
-  have h := ((UpperLine.test (by decide) p).mp hp 0 1 (by simp)).1
+  have h := ((UpperLine.test p).mp hp 0 1 (by simp)).1
   simp [p] at h
 
 -- The restriction X - i is nonzero but has the upper-half-plane root i.
 example : ¬(X 0 - C Complex.I : MvPolynomial (Fin 1) ℂ).IsStable := by
   intro hp
-  have h := ((UpperLine.test (by decide : 1 ≤ 1) _).mp hp 0 1 (by simp)).2 Complex.I (by simp)
+  have h := ((UpperLine.test _).mp hp 0 1 (by simp)).2 Complex.I (by simp)
   simp [Polynomial.algebraMap_eq] at h
 
 -- Zero direction would reject the stable polynomial X at the origin, a boundary point.
