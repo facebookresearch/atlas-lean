@@ -276,13 +276,6 @@ private lemma le_cut (s : ι → LineagePair n) (h : RankedHistory n) (b : Kingm
       exact mem_filter.mpr ⟨hs i hc, fun he => H i c hc he hb⟩
     · exact hs i hc
 
-private lemma card_lt_fin (r : ℕ) (hr : r ≤ d) :
-    #{j : Fin d | j.val < r} = r := by
-  rcases hr.eq_or_lt with rfl | h
-  · simp
-  · exact (show univ.filter (fun j : Fin d => j.val < r) = Iio (⟨r, h⟩ : Fin d) by
-      ext; simp [Fin.lt_def]) ▸ Fin.card_Iio (⟨r, h⟩ : Fin d)
-
 open scoped Classical in
 private lemma cut_cost (s : ι → LineagePair n) (h : RankedHistory n) (k : Epoch n)
     (A S : State ι d) (v : ℝ) :
@@ -295,7 +288,7 @@ private lemma cut_cost (s : ι → LineagePair n) (h : RankedHistory n) (k : Epo
     let r := depth s h A (b, ⟨k, j⟩)
     have hr : r ≤ d := (depth_le ..).mpr fun _ a _ _ _ => a.2.isLt
     rw [← show (∑ u : Fin d with u.val < r, v) = (r : ℝ) * v by
-      rw [sum_const, card_lt_fin r hr, nsmul_eq_mul], sum_filter]
+      rw [sum_const, Fin.card_filter_val_lt, min_eq_right hr, nsmul_eq_mul], sum_filter]
     refine sum_congr rfl fun u _ => ?_
     simp only [le_cut _ _ _ _ hs, r]
     split <;> simp_all [not_lt, not_le]
@@ -397,14 +390,7 @@ private lemma drift_sum {α : Type} (B : Finset α) (s : ι → LineagePair n) (
     (V : α → Obs n ι d) {t : ℕ} (ht : t < n - 1) (h : RankedHistory n) (S : State ι d) :
     drift s x (fun u g T => ∑ i ∈ B, V i u g T) ht h S =
       ∑ i ∈ B, drift s x (V i) ht h S := by
-  classical
-  induction B using Finset.induction_on with
-  | empty => simp [drift]
-  | @insert i B hi ih =>
-    simp only [sum_insert hi, ← ih]
-    unfold drift
-    simp only [add_sub_add_comm (V i _ _ _) (∑ j ∈ B, V j _ _ _), sum_add_distrib]
-    ring
+  simp only [drift, ← sum_sub_distrib, sum_add_distrib, ← mul_sum, sum_comm (t := B)]
 
 omit [Fintype ι] in
 private lemma drift_smul (s : ι → LineagePair n) (x c : ℝ) (V : Obs n ι d)
@@ -500,20 +486,12 @@ private lemma gen_le {x : ℝ} (hx : 0 < x) {f g : Bits d → ℝ}
 private lemma gen_solve {x : ℝ} (hx : 0 < x) (f : Bits d → ℝ) :
     ∃ q, gen x q = f := by
   let L : (Bits d → ℝ) →ₗ[ℝ] (Bits d → ℝ) :=
-    { toFun := gen x
-      map_add' := by
-        intro g h
-        ext T
-        simp only [gen, Pi.add_apply, add_sub_add_comm (g T) (h T), sum_add_distrib]
-        ring
-      map_smul' := by
-        intro r g
-        ext T
-        simp only [gen, RingHom.id_apply, Pi.smul_apply, smul_eq_mul, ← mul_sub, ← mul_sum]
-        ring }
-  have hi : Function.Injective L := fun _ _ h =>
-    le_antisymm (gen_le hx (fun T => le_of_eq (congrFun h T)))
-      (gen_le hx (fun T => ge_of_eq (congrFun h T)))
+    .id + (2 * x) • ∑ a, (.id - LinearMap.funLeft ℝ ℝ (trim a))
+  have hL g : L g = gen x g := by ext; simp [L, gen, -sum_sub_distrib]
+  simp only [← hL]
+  have hi : Function.Injective L := fun g h e => by
+    rw [hL, hL] at e
+    exact le_antisymm (gen_le hx fun T => (congrFun e T).le) (gen_le hx fun T => (congrFun e T).ge)
   exact (LinearMap.injective_iff_surjective.mp hi) f
 
 private def win (T : Bits d) : ℝ :=
@@ -544,7 +522,7 @@ private lemma gen_flag (x : ℝ) (a : Flag d) (p : ℝ) (T : Bits d) :
       · simp [trim, h, hf, Ne.symm hf]
     simp only [gen, ite_eq_left h, he, Fintype.sum_prod_type]
     simp only [← ite_sum_zero, ← sum_filter, sum_const,
-      card_lt_fin _ a.2.isLt, nsmul_eq_mul]
+      Fin.card_filter_val_lt, min_eq_right (Nat.succ_le_of_lt a.2.isLt), nsmul_eq_mul]
     rw [show univ.filter (fun b : Bool => a.1 = b) = {a.1} by ext; simp [eq_comm]]
     simp; ring
   · simp [gen, trim, h]
@@ -652,18 +630,13 @@ private lemma shrink {k : ℕ} (u : LineagePair k) (A : Finset ℕ) :
     let B := A.image (mergeIdx (pairLo u) (pairHi u))
     #A ≤ #B + 1 ∧ (#B ≠ #A → joinSet u ⊆ A) := by
   have hl := (pairLo_lt_pairHi u).1
-  have E (a b : ℕ) (hne : a ≠ b)
-      (he : mergeIdx (pairLo u) (pairHi u) a = mergeIdx (pairLo u) (pairHi u) b) :
-      (a = pairLo u ∧ b = pairHi u) ∨ (a = pairHi u ∧ b = pairLo u) := by
-    unfold mergeIdx at he
-    split_ifs at he <;> omega
   constructor
   · have hi : Set.InjOn (mergeIdx (pairLo u) (pairHi u)) ↑(A.erase (pairHi u)) := by
       intro a ha b hb he
       have := (mem_erase.mp ha).1
       have := (mem_erase.mp hb).1
-      by_contra hn
-      rcases E a b hn he with h | h <;> omega
+      have := (mergeIdx_eq_iff hl).mp he
+      omega
     have hc := card_le_card (image_mono (f := mergeIdx (pairLo u) (pairHi u))
       (erase_subset (pairHi u) A))
     rw [card_image_iff.mpr hi, card_erase_eq_ite] at hc
@@ -680,8 +653,8 @@ private lemma shrink {k : ℕ} (u : LineagePair k) (A : Finset ℕ) :
       · rw [min_eq_left h, max_eq_right h]
       · rw [min_eq_right h, max_eq_left h, pair_comm]
     rw [heq]
-    rcases E a b hne he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp_all only [
-      insert_subset_iff, singleton_subset_iff, mem_coe, and_self]
+    rcases ((mergeIdx_eq_iff hl).mp he).resolve_left hne with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp_all only [insert_subset_iff, singleton_subset_iff, mem_coe, and_self]
 
 private lemma count_join {k : ℕ} (A : Finset ℕ) (h : #A ≤ 4) :
     #{u : LineagePair k | joinSet u ⊆ A} ≤ 6 := by
@@ -709,11 +682,22 @@ private lemma apart_mono (h : RankedHistory n) {t : ℕ} (ht : t < n - 1)
     (s : LineagePair n) (u : LineagePair (n - t))
     (ha : PairApart (nextH h ht u) s.val (t + 1)) : PairApart h s.val t := by
   obtain ⟨a, b, _, he⟩ := card_eq_two.mp s.property
-  rw [he, pairApart_update_succ_iff ht (loc_spec h ht.le)] at ha
-  rw [he, pairApart_iff (loc_spec h ht.le)]
-  exact (not_or.mp ha).1
+  rw [he] at ha ⊢
+  exact (pairApart_update_of_le (j := ⟨t, ht⟩) u le_rfl _).mp ha.of_succ
 
 variable {x p : ℝ}
+
+-- For x ≥ 0 the forecast is at most p when the test passes, and it vanishes when it fails.
+private lemma forecast_le (Q : Forecast d x p) (hx : 0 ≤ x) (T : Bits d) :
+    Q.q T ≤ p * win T := by
+  rcases win_binary T with he | he
+  · have E := congrFun Q.eqn T
+    unfold gen at E
+    have := mul_nonneg (show 0 ≤ 2 * x by positivity)
+      (sum_nonneg (s := univ) fun a _ => sub_nonneg.mpr (Q.drop T a))
+    rw [he, mul_zero]; linarith
+  · rw [he, mul_one]; exact Q.hi _
+
 private def predHit (s : ι → LineagePair n) (Q : Forecast d x p) (i : ι) : Obs n ι d :=
   fun t h S => if PairApart h (s i).val t then Q.q (S i) else win (S i)
 
@@ -815,14 +799,7 @@ private lemma merge_bound (s : ι → LineagePair n) (Q : Forecast d x p) (i j :
   have hl : 2 ≤ #A := hi2 ▸ card_le_card hiA
   have hu : #A ≤ 4 := (card_union_le ..).trans (by rw [hi2, hj2])
   have hw := win_binary (S i)
-  have hq : Q.q (S i) ≤ p * win (S i) := by
-    rcases hw with he | he
-    · have E := congrFun Q.eqn (S i)
-      unfold gen at E
-      have H := mul_nonneg (show 0 ≤ 2 * x by positivity)
-        (sum_nonneg (s := univ) fun a _ => sub_nonneg.mpr (Q.drop (S i) a))
-      rw [he, mul_zero]; linarith
-    · rw [he, mul_one]; exact Q.hi _
+  have hq := forecast_le Q hx (S i)
   have hw0 : 0 ≤ win (S i) := by rcases hw with he | he <;> simp [he]
   have hu0 : 0 ≤ mergeCost p #A * win (S i) := by unfold mergeCost; split_ifs <;> positivity
   have hf0 : 0 ≤ penalty p #A * Q.q (S i) := by
@@ -943,14 +920,7 @@ private lemma drift_reserve (s : ι → LineagePair n) (Q : Forecast d x p) (i j
     linarith [mul_le_mul_of_nonneg_left hs (hd i)]
   · simp_rw [← mul_sum]
     rw [mul_left_comm x, cut_sum s Q i ht h S hi]
-    have H : Q.q (S i) ≤ win (S i) / 2 := by
-      rcases win_binary (S i) with he | he
-      · have E := congrFun Q.eqn (S i)
-        unfold gen at E
-        have := mul_nonneg (show 0 ≤ 2 * x by positivity)
-          (sum_nonneg (s := univ) fun a _ => sub_nonneg.mpr (Q.drop (S i) a))
-        linarith
-      · linarith [Q.hi (S i)]
+    have H : Q.q (S i) ≤ win (S i) / 2 := (forecast_le Q hx _).trans (by nlinarith)
     linarith [mul_le_mul_of_nonneg_left H h0]
 
 private def factor (z : ℂ) (a : ℝ) := 1 + z * a
@@ -1027,12 +997,7 @@ private lemma total_sum {α : Type} (B : Finset α) (s : ι → LineagePair n) (
     (V : α → Obs n ι d) {t : ℕ} (ht : t < n - 1) (h : RankedHistory n) (S : State ι d) :
     total s x (fun u g T => ∑ i ∈ B, V i u g T) ht h S =
       ∑ i ∈ B, total s x (V i) ht h S := by
-  classical
-  induction B using Finset.induction_on with
-  | empty => simp [total]
-  | insert i B hi ih =>
-    simp only [sum_insert hi, ← ih]
-    simp only [total, sum_add_distrib]; ring
+  simp only [total, sum_add_distrib, ← mul_sum, sum_comm (t := B)]
 
 private def totalReserve [DecidableEq ι] (s : ι → LineagePair n) (Q : Forecast d x p) : Obs n ι d :=
   fun t h S => ∑ i, ∑ j ∈ univ.erase i, reserve s Q i j t h S
@@ -1177,6 +1142,21 @@ private lemma meas_reading (s : ι → LineagePair n) (d : ℕ) (N δ : ℝ) (i 
     (measurableSet_le measurable_const (measurable_reach ..)).union
       (measurableSet_le measurable_const (measurable_reach ..))
 
+private lemma meas_cf_reading (s : ι → LineagePair n) (d : ℕ) (N δ : ℝ) (z : ι → ℂ) :
+    Measurable (fun ω => cf z (reading s d N δ ω)) := by
+  unfold cf factor
+  have := meas_reading s d N δ
+  fun_prop
+
+-- Each reading is zero or one, so every factor is 1 or 1 + z i. If all ‖1 + z i‖ ≤ 1, the
+-- product has norm at most one.
+private lemma norm_cf_reading_le (s : ι → LineagePair n) (d : ℕ) (N δ : ℝ) {z : ι → ℂ}
+    (hu : ∀ i, ‖1 + z i‖ ≤ 1) (ω : Outcome n) : ‖cf z (reading s d N δ ω)‖ ≤ 1 := by
+  rw [cf, norm_prod]
+  refine prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
+  unfold reading
+  rcases win_binary (readGrid (d := d) s N δ ω i) with e | e <;> simp [factor, e, hu i]
+
 omit [Fintype ι] in
 private lemma grid_mean [Finite ι] (s : ι → LineagePair n) {N δ : ℝ}
     (hN : 0 < N) (hδ : 0 < δ) (Q : Forecast d (δ * N) p) (i : ι) :
@@ -1200,15 +1180,8 @@ private lemma grid_cf (s : ι → LineagePair n) (hs : Function.Injective s)
   classical
   let h : RankedHistory n := Classical.arbitrary _
   let F := fun ω => cf z (reading s d N δ ω)
-  have hm : Measurable F := by
-    unfold F cf factor
-    have := meas_reading s d N δ
-    fun_prop
-  have hi : Integrable F (law n) := .of_bound hm.aestronglyMeasurable 1 (ae_of_all _ fun ω => by
-    unfold F cf; rw [norm_prod]
-    refine prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
-    unfold reading
-    rcases win_binary (readGrid (d := d) s N δ ω i) with e | e <;> simp [factor, e, hu i])
+  have hi : Integrable F (law n) := .of_bound (meas_cf_reading s d N δ z).aestronglyMeasurable 1
+    (ae_of_all _ (norm_cf_reading_le s d N δ hu))
   let y := (∫ ω, F ω ∂law n) - cf z (fun _ => Q.q ⊤)
   obtain ⟨L, hL, hy⟩ := exists_dual_vector' ℝ y
   have hl (u : ℂ) : L u ≤ ‖u‖ :=
@@ -1342,22 +1315,12 @@ private lemma row (s : ι → LineagePair n) (hs : Function.Injective s)
   · intro z r hr hz hu hp
     have hc : Tendsto (fun m => ∫ ω, cf z (trial s N w m ω) ∂law n) atTop
         (nhds (∫ ω, cf z (fun j => hit .spanning N w (s j) ω) ∂law n)) := by
-      refine tendsto_integral_of_dominated_convergence (fun _ => 1) ?_ (integrable_const _) ?_ ?_
-      · intro m
-        apply Measurable.aestronglyMeasurable
-        unfold cf factor trial
-        have := meas_reading s (2 * m + 1) N (mesh w m)
-        fun_prop
-      · intro m
-        refine ae_of_all _ fun ω => ?_
-        unfold cf; rw [norm_prod]
-        refine prod_le_one₀ (fun _ _ => norm_nonneg _) fun j _ => ?_
-        unfold trial reading
-        rcases win_binary (readGrid (d := 2 * m + 1) s N (mesh w m) ω j) with e | e <;>
-          simp [factor, e, hu j]
-      · refine ae_of_all _ fun ω => tendsto_nhds_of_eventually_eq ?_
-        filter_upwards [eventually_all.mpr (trial_eq s N hw ω)] with m hm
-        exact congrArg (cf z) (funext hm)
+      refine tendsto_integral_of_dominated_convergence (fun _ => 1)
+        (fun m => (meas_cf_reading s _ N _ z).aestronglyMeasurable) (integrable_const _)
+        (fun m => ae_of_all _ (norm_cf_reading_le s _ N _ hu)) ?_
+      refine ae_of_all _ fun ω => tendsto_nhds_of_eventually_eq ?_
+      filter_upwards [eventually_all.mpr (trial_eq s N hw ω)] with m hm
+      exact congrArg (cf z) (funext hm)
     have hf : Continuous (fun b : ℝ => cf z (fun _ => b)) := by unfold cf factor; fun_prop
     exact le_of_tendsto_of_tendsto
       (hc.sub ((hf.tendsto a).comp (ht i))).norm
@@ -1528,18 +1491,6 @@ private lemma raw_eq {ℓ : ℕ} (n : ℕ) (N w a : ℝ) (t : Fin ℓ → ℝ)
   simp only [centered, h, pairs]
   ring
 
-private lemma gaussian_cf {ℓ : ℕ} (t : Fin ℓ → ℝ) :
-    (∫ ω, phase (∑ i, t i * ω i) ∂(Measure.pi fun _ : Fin ℓ => gaussianReal 0 1)) =
-      limitCF t := by
-  let f i (y : ℝ) := phase (t i * y)
-  have he (ω : Fin ℓ → ℝ) : phase (∑ i, t i * ω i) = ∏ i, f i (ω i) := by
-    simp only [phase, Complex.ofReal_sum, sum_mul, Complex.exp_sum, f]
-  simp_rw [he]
-  rw [integral_fintype_prod_eq_prod f, limitCF, Complex.ofReal_sum, Complex.exp_sum]
-  refine prod_congr rfl fun i _ => ?_
-  simpa [charFun_apply_real, phase, f] using
-    (charFun_gaussianReal (μ := 0) (v := 1) (t i))
-
 -- A deterministic upper bound on the largest frequency after standardization.
 private def radius (K n v : ℝ) := K * Real.sqrt (24 * (v / n ^ 2))
 
@@ -1676,24 +1627,15 @@ private lemma lift_limit {ℓ : ℕ} {n : ℕ → ℕ} {N w : ℕ → ℝ} (h : 
   have hm k := (WithLp.measurable_toLp 2 _).comp (meas_block ℓ (n k) (N k) (w k))
   refine TendstoInDistribution.of_tendsto_charFun
     (fun k => (hm k).aemeasurable) (WithLp.measurable_toLp 2 _).aemeasurable fun t => ?_
-  have E (y : Fin ℓ → ℝ) : inner ℝ (WithLp.toLp 2 y) t = ∑ i, t.ofLp i * y i := by
-    simp [PiLp.inner_apply, RCLike.inner_apply]
-  have H := raw_limit h t.ofLp
-  rw [← gaussian_cf] at H
-  have calcCF {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → Fin ℓ → ℝ)
-      (hX : Measurable X) :
-      charFun (μ.map (fun ω => WithLp.toLp 2 (X ω))) t =
-      ∫ ω, phase (∑ i, t.ofLp i * X ω i) ∂μ := by
-    have hY : Measurable (fun ω => WithLp.toLp 2 (X ω)) :=
-      (WithLp.measurable_toLp 2 _).comp hX
-    rw [charFun_apply, integral_map hY.aemeasurable (by fun_prop)]
-    simp only [E, phase]
-  have hm' : charFun ((Measure.pi fun _ : Fin ℓ => gaussianReal 0 1).map
-      (WithLp.toLp 2)) t = _ := calcCF (Measure.pi fun _ : Fin ℓ => gaussianReal 0 1)
-        id measurable_id
-  rw [hm']
-  simp_rw [calcCF _ _ (meas_block ℓ _ _ _)]
-  exact H
+  have hraw k : charFun ((law (ℓ * n k)).map
+      fun ω => WithLp.toLp 2 (blockSum (ℓ := ℓ) (n k) (N k) (w k) ω)) t =
+        rawCF (n k) (N k) (w k) t.ofLp := by
+    refine (integral_map (hm k).aemeasurable (by fun_prop)).trans ?_
+    simp [rawCF, phase, PiLp.inner_apply]
+  have hlim : charFun ((Measure.pi fun _ : Fin ℓ => gaussianReal 0 1).map (WithLp.toLp 2)) t =
+      limitCF t.ofLp := by
+    simp [charFun_pi, charFun_gaussianReal, limitCF, ← Complex.exp_sum]
+  simpa only [hraw, hlim] using raw_limit h t.ofLp
 
 end
 
