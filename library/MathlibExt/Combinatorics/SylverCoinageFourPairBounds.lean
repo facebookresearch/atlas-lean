@@ -134,6 +134,15 @@ private theorem legal_iff {M : Set ℕ} {r a b c q : ℕ} (h : Board M r a b c) 
     q ∈ sylverLegalMoves M ↔ ¬ above r a b c q :=
   not_congr (h q)
 
+-- The residue class of a legal move other than `1`, `2`, `3` in a position with thresholds
+-- `(a, b, c)`.
+private theorem move_class {r a b c w : ℕ} (hr : r = 1 ∨ r = 3) (hw : ¬ above r a b c w)
+    (small : ¬ w ≤ 3) :
+    (w % 4 = r ∧ w < a ∧ 5 ≤ w) ∨ (w % 4 = 2 ∧ w < b ∧ 6 ≤ w) ∨
+      (w % 4 = 4 - r ∧ w < c ∧ 5 ≤ w) := by
+  by_contra hcon
+  exact hw ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
+
 /-! ### Game basics -/
 
 private theorem closure_eq_of_board {M M' : Set ℕ} {r a b c : ℕ} (h : Board M r a b c)
@@ -307,102 +316,20 @@ thresholds would give one with thresholds `(c, b - 4, c + b - 8)`, or, when `b �
 with thresholds `(c - 4, b, c + b - 8)`. -/
 
 private theorem chain (c : ℕ) (hc : c % 4 = 3) :
-    ¬ PB 3 c (2 * c) (3 * c - 4) ∧
-      ∀ b, b % 4 = 2 → 6 ≤ b → b + 4 ≤ 2 * c → ¬ PB 3 c b (c + b - 4) := by
+    ∀ b, b % 4 = 2 → 6 ≤ b → b ≤ 2 * c → ¬ PB 3 c b (c + b - 4) := by
   induction c using Nat.strong_induction_on with
   | ind c ih =>
-  have hJ : ∀ b, b % 4 = 2 → 6 ≤ b → b + 4 ≤ 2 * c → ¬ PB 3 c b (c + b - 4) := by
-    intro b
-    induction b using Nat.strong_induction_on with
-    | ind b ihb =>
-    intro rb hb6 hbc hpb
-    have v : Valid 3 c b (c + b - 4) := by constructor <;> omega
-    have hM := board_quad v
-    have hP := hpb.p hM
-    by_cases b6 : b = 6
-    · subst b6
-      obtain ⟨-, hh⟩ := play_c v hM (q := c - 2) (by omega) (by omega)
-      have e1 : min c (min (c - 2 + 6) (3 * (c - 2))) = c := by omega
-      have e2 : min 6 (2 * (c - 2)) = 6 := by omega
-      rw [e1, e2] at hh
-      have hx : (c - 2) % 4 = 1 := by omega
-      have hQ := (isSylverPPosition_four_odd_pair_even (x := c - 2) (by omega)).1 hx
-      have vQ : Valid 3 c 6 (c - 2) := by constructor <;> omega
-      have hbQ : Board ({4, c - 2, c - 2 + 2, 6} : Set ℕ) 3 c 6 (c - 2) := by
-        rw [show c - 2 + 2 = c by omega, Set.insert_comm (c - 2) c, Set.pair_comm (c - 2) 6]
-        exact board_quad vQ
-      have legal : c - 2 ∈ sylverLegalMoves ({4, c, 6, c + 6 - 4} : Set ℕ) := by
-        rw [legal_iff hM]
-        rintro ⟨-, -, k⟩
-        omega
-      exact hP.not_isSylverNPosition (.move legal (hQ.of_closure_eq (closure_eq_of_board hbQ hh)))
-    -- Steal the move `E = c + b - 8`.
-    have hEl : c + b - 8 ∈ sylverLegalMoves ({4, c, b, c + b - 4} : Set ℕ) := by
-      rw [legal_iff hM]
-      rintro ⟨-, -, k⟩
-      omega
-    obtain ⟨u, hu, hEn, hPu⟩ := steal hP hEl (by omega)
-    obtain ⟨vE, hE⟩ := play_c v hM (q := c + b - 8) (by omega) (by omega)
-    have e1 : min c (min (c + b - 8 + b) (3 * (c + b - 8))) = c := by omega
-    have e2 : min b (2 * (c + b - 8)) = b := by omega
-    rw [e1, e2] at vE hE
-    rw [legal_iff hE] at hu
-    have hu0 : u ≠ 0 := by
-      rintro rfl
-      exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-    by_cases small : u ≤ 3
-    · exact not_p_small vE hE (by omega) (by omega) (by omega) (by omega) small hPu
-    have cls : u % 4 = 1 ∨ u % 4 = 2 ∨ u % 4 = 3 := by
-      by_contra hcon
-      exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-    rcases cls with r1 | r2 | r3
-    · -- `u` lies in the class of `E`, below it, so it generates `E`.
-      have lt : u < c + b - 8 := by
-        by_contra hge
-        exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-      obtain ⟨-, hh⟩ := play_c v hM (q := u) (by omega) (by omega)
-      exact hEn ((hh _).mpr ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩)
-    · have lt : u < b := by
-        by_contra hge
-        exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-      obtain ⟨-, hh⟩ := play_b v hM (q := u) r2 lt
-      have ub : u = b - 4 := by
-        by_contra hne
-        exact hEn ((hh _).mpr ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩)
-      subst ub
-      obtain ⟨-, hh'⟩ := play_b vE hE (q := b - 4) r2 lt
-      have f1 : min c (b - 4 + (c + b - 8)) = c := by omega
-      have f2 : min (c + b - 8) (b - 4 + c) = c + (b - 4) - 4 := by omega
-      rw [f1, f2] at hh'
-      exact ihb (b - 4) (by omega) (by omega) (by omega) (by omega) (PB.of hh' hPu)
-    · have lt : u < c := by
-        by_contra hge
-        exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-      obtain ⟨-, hh⟩ := play_a v hM (q := u) r3 lt
-      have uc : u = c - 4 ∧ b + 8 ≤ 2 * c := by
-        by_contra hne
-        exact hEn ((hh _).mpr ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩)
-      obtain ⟨rfl, hb8⟩ := uc
-      obtain ⟨-, hh'⟩ := play_a vE hE (q := c - 4) r3 (by omega)
-      have f1 : min b (2 * (c - 4)) = b := by omega
-      have f2 : min (c + b - 8) (min (c - 4 + b) (3 * (c - 4))) = c + b - 8 := by omega
-      rw [f1, f2] at hh'
-      have hpb' := PB.of hh' hPu
-      have hlt : c - 4 < c := by omega
-      by_cases top : b = 2 * (c - 4)
-      · have g : c + b - 8 = 3 * (c - 4) - 4 := by omega
-        rw [g, top] at hpb'
-        exact (ih (c - 4) hlt (by omega)).1 hpb'
-      · have g : c + b - 8 = c - 4 + b - 4 := by omega
-        rw [g] at hpb'
-        exact (ih (c - 4) hlt (by omega)).2 b rb hb6 (by omega) hpb'
-  refine ⟨fun hq => ?_, hJ⟩
-  have v : Valid 3 c (2 * c) (3 * c - 4) := by constructor <;> omega
+  intro b
+  induction b using Nat.strong_induction_on with
+  | ind b ihb =>
+  intro rb hb6 hbc hpb
+  have v : Valid 3 c b (c + b - 4) := by constructor <;> omega
   have hM := board_quad v
-  have hP := hq.p hM
+  have hP := hpb.p hM
   by_cases c3 : c = 3
   · subst c3
-    have legal : 2 ∈ sylverLegalMoves ({4, 3, 2 * 3, 3 * 3 - 4} : Set ℕ) := by
+    obtain rfl : b = 6 := by omega
+    have legal : 2 ∈ sylverLegalMoves ({4, 3, 6, 3 + 6 - 4} : Set ℕ) := by
       rw [legal_iff hM]
       rintro ⟨-, k, -⟩
       omega
@@ -410,15 +337,32 @@ private theorem chain (c : ℕ) (hc : c % 4 = 3) :
       (isSylverPPosition_of_two_three_mem_closure ?_ (mem_insert_closure _ _) ?_))
     · simp
     · exact AddSubmonoid.subset_closure (by simp)
-  -- Steal the move `E = 3 c - 8`.
-  have hEl : 3 * c - 8 ∈ sylverLegalMoves ({4, c, 2 * c, 3 * c - 4} : Set ℕ) := by
+  by_cases b6 : b = 6
+  · subst b6
+    obtain ⟨-, hh⟩ := play_c v hM (q := c - 2) (by omega) (by omega)
+    have e1 : min c (min (c - 2 + 6) (3 * (c - 2))) = c := by omega
+    have e2 : min 6 (2 * (c - 2)) = 6 := by omega
+    rw [e1, e2] at hh
+    have hx : (c - 2) % 4 = 1 := by omega
+    have hQ := (isSylverPPosition_four_odd_pair_even (x := c - 2) (by omega)).1 hx
+    have vQ : Valid 3 c 6 (c - 2) := by constructor <;> omega
+    have hbQ : Board ({4, c - 2, c - 2 + 2, 6} : Set ℕ) 3 c 6 (c - 2) := by
+      rw [show c - 2 + 2 = c by omega, Set.insert_comm (c - 2) c, Set.pair_comm (c - 2) 6]
+      exact board_quad vQ
+    have legal : c - 2 ∈ sylverLegalMoves ({4, c, 6, c + 6 - 4} : Set ℕ) := by
+      rw [legal_iff hM]
+      rintro ⟨-, -, k⟩
+      omega
+    exact hP.not_isSylverNPosition (.move legal (hQ.of_closure_eq (closure_eq_of_board hbQ hh)))
+  -- Steal the move `E = c + b - 8`.
+  have hEl : c + b - 8 ∈ sylverLegalMoves ({4, c, b, c + b - 4} : Set ℕ) := by
     rw [legal_iff hM]
     rintro ⟨-, -, k⟩
     omega
   obtain ⟨u, hu, hEn, hPu⟩ := steal hP hEl (by omega)
-  obtain ⟨vE, hE⟩ := play_c v hM (q := 3 * c - 8) (by omega) (by omega)
-  have e1 : min c (min (3 * c - 8 + 2 * c) (3 * (3 * c - 8))) = c := by omega
-  have e2 : min (2 * c) (2 * (3 * c - 8)) = 2 * c := by omega
+  obtain ⟨vE, hE⟩ := play_c v hM (q := c + b - 8) (by omega) (by omega)
+  have e1 : min c (min (c + b - 8 + b) (3 * (c + b - 8))) = c := by omega
+  have e2 : min b (2 * (c + b - 8)) = b := by omega
   rw [e1, e2] at vE hE
   rw [legal_iff hE] at hu
   have hu0 : u ≠ 0 := by
@@ -426,32 +370,27 @@ private theorem chain (c : ℕ) (hc : c % 4 = 3) :
     exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
   by_cases small : u ≤ 3
   · exact not_p_small vE hE (by omega) (by omega) (by omega) (by omega) small hPu
-  have cls : u % 4 = 1 ∨ u % 4 = 2 ∨ u % 4 = 3 := by
-    by_contra hcon
-    exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-  rcases cls with r1 | r2 | r3
-  · have lt : u < 3 * c - 8 := by
-      by_contra hge
-      exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-    obtain ⟨-, hh⟩ := play_c v hM (q := u) (by omega) (by omega)
-    exact hEn ((hh _).mpr ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩)
-  · have lt : u < 2 * c := by
-      by_contra hge
-      exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-    obtain ⟨-, hh⟩ := play_b v hM (q := u) r2 lt
-    have uc : u = 2 * c - 4 := by
+  rcases move_class v.hr hu small with ⟨r3, lt, -⟩ | ⟨r2, lt, -⟩ | ⟨r1, lt, -⟩
+  · obtain ⟨-, hh⟩ := play_a v hM r3 lt
+    obtain ⟨rfl, hb8⟩ : u = c - 4 ∧ b ≤ 2 * (c - 4) := by
       by_contra hne
       exact hEn ((hh _).mpr ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩)
-    subst uc
-    obtain ⟨-, hh'⟩ := play_b vE hE (q := 2 * c - 4) r2 lt
-    have f1 : min c (2 * c - 4 + (3 * c - 8)) = c := by omega
-    have f2 : min (3 * c - 8) (2 * c - 4 + c) = c + (2 * c - 4) - 4 := by omega
+    obtain ⟨-, hh'⟩ := play_a vE hE r3 lt
+    have f1 : min b (2 * (c - 4)) = b := by omega
+    have f2 : min (c + b - 8) (min (c - 4 + b) (3 * (c - 4))) = c - 4 + b - 4 := by omega
     rw [f1, f2] at hh'
-    exact hJ (2 * c - 4) (by omega) (by omega) (by omega) (PB.of hh' hPu)
-  · have lt : u < c := by
-      by_contra hge
-      exact hu ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-    obtain ⟨-, hh⟩ := play_a v hM (q := u) r3 lt
+    exact ih (c - 4) lt (by omega) b rb hb6 hb8 (PB.of hh' hPu)
+  · obtain ⟨-, hh⟩ := play_b v hM r2 lt
+    obtain rfl : u = b - 4 := by
+      by_contra hne
+      exact hEn ((hh _).mpr ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩)
+    obtain ⟨-, hh'⟩ := play_b vE hE r2 lt
+    have f1 : min c (b - 4 + (c + b - 8)) = c := by omega
+    have f2 : min (c + b - 8) (b - 4 + c) = c + (b - 4) - 4 := by omega
+    rw [f1, f2] at hh'
+    exact ihb (b - 4) lt r2 (by omega) (by omega) (PB.of hh' hPu)
+  · -- `u` lies in the class of `E`, below it, so it generates `E`.
+    obtain ⟨-, hh⟩ := play_c v hM r1 (by omega)
     exact hEn ((hh _).mpr ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩)
 
 /-! ### Uniqueness along rows and columns -/
@@ -636,15 +575,6 @@ private theorem c_move (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hSL : S < L)
       exact (not_p_pair_even hr' rw hw5 rb (by omega) h'' hp).elim
     · exact ⟨by omega, by omega, PB.of (hh.congr (by omega) (by omega) rfl) hp⟩
 
--- The residue class of a legal move other than `1`, `2`, `3` in a position with thresholds
--- `(a, b, c)`.
-private theorem move_class {r a b c w : ℕ} (hr : r = 1 ∨ r = 3) (hw : ¬ above r a b c w)
-    (small : ¬ w ≤ 3) :
-    (w % 4 = r ∧ w < a ∧ 5 ≤ w) ∨ (w % 4 = 2 ∧ w < b ∧ 6 ≤ w) ∨
-      (w % 4 = 4 - r ∧ w < c ∧ 5 ≤ w) := by
-  by_contra hcon
-  exact hw ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
-
 -- If no odd `y ≥ 5` other than `L` makes `{4, y, S}` a P-position, where `L > S > 7`, each
 -- `b ≡ 2 (mod 4)` with `6 ≤ b < 2 S` has a P-position with thresholds `(S, b, c)` for some `c` in
 -- the odd residue class other than that of `S` with `b < 2 c`, `S < c + b` and `c < S + b`.
@@ -815,7 +745,7 @@ private theorem bounds {S L : ℕ} (hSo : Odd S) (hLo : Odd L) (hS : 7 < S) (hSL
           have hb : 6 + 4 * i = 2 * a - 4 := by omega
           have hLe : L = a + (6 + 4 * i) - 4 := by omega
           rw [hLe, h3] at hpa
-          exact (chain a (by omega)).2 (6 + 4 * i) rb (by omega) (by omega) hpa
+          exact chain a (by omega) (6 + 4 * i) rb (by omega) (by omega) hpa
       obtain ⟨j1, j2, e⟩ := idx_bad hr4 ra haS h3a
       have e' : S - 4 * ((3 * L - S - 8) / 12 + (S - a) / 4 - (3 * L - S - 8) / 12) = a := by
         rw [Nat.add_sub_cancel_left]
