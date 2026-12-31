@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -24,6 +25,8 @@ sys.path.insert(0, str(HERE))
 import close_landed  # noqa: E402
 
 OTHER = "f" * 40
+LONG_AGO = "2020-01-01T00:00:00Z"
+CLOSED = {"state": "CLOSED", "closed": LONG_AGO}
 
 
 def listed(count: int, note: str = "") -> list[close_landed.Row]:
@@ -33,20 +36,22 @@ def listed(count: int, note: str = "") -> list[close_landed.Row]:
 
 class GitHub:
     """What `gh api` answers. Every row is due until a test changes that. `after_look` runs after each query for pull
-    requests, `on_close` right before each close."""
+    requests, `on_close` right before each close. `now` is the time in seconds, and each request takes `lasts`."""
 
     def __init__(self, rows: list[close_landed.Row]) -> None:
         self.rows = rows
-        self.pulls = {row.pr: {"state": "OPEN", "draft": False, "head": row.head, "reopened": False, "comments": []}
-                      for row in rows}
+        self.pulls = {row.pr: {"state": "OPEN", "draft": False, "head": row.head, "reopened": "", "comments": [],
+                               "closed": None} for row in rows}  # `reopened` and `closed` say when, if ever
         self.commits = {row.commit: {"status": "behind", "base": row.commit, "parents": 1} for row in rows
                         if row.commit != "-"}
         self.looks: list[list[str]] = []  # the pull requests that each query asks for
         self.writes: list[str] = []
         self.after_look = self.on_close = lambda: None
+        self.now, self.lasts = 1_800_000_000, 0
 
     def run(self, argv: list[str], **options: object) -> subprocess.CompletedProcess:
         assert isinstance(argv, list) and argv[:2] == ["gh", "api"] and options["check"] and "shell" not in options
+        self.now += self.lasts
         path, given = argv[2].removeprefix(close_landed.REPO), argv[3:]
         if path == "graphql":
             answer = self.look(given[1])
@@ -60,14 +65,16 @@ class GitHub:
 
     def look(self, query: str) -> dict:
         self.looks.append(re.findall(r"p(\d+): pullRequest\(number: \1\)", query))
-        last = int(re.search(r"comments\(last: (\d+)\)", query)[1])
+        last = int((re.search(r"comments\(last: (\d+)\)", query) or [0, 0])[1])
+        assert not last or len(self.looks[-1]) == 1 or all(self.pulls[number]["reopened"] for number in self.looks[-1])
         found = {}
         for number in self.looks[-1]:
             pull = self.pulls.get(number)
             found[f"p{number}"] = pull and {
                 "state": pull["state"], "isDraft": pull["draft"], "headRefOid": pull["head"],
-                "timelineItems": {"nodes": [{"__typename": "ReopenedEvent"}] * pull["reopened"]},
-                "comments": {"nodes": [{"body": body} for body in pull["comments"][-last:]]}}
+                "closedAt": pull["closed"],
+                "timelineItems": {"nodes": [{"createdAt": pull["reopened"]}] if pull["reopened"] else []},
+                "comments": last and {"nodes": [{"body": body} for body in pull["comments"][-last:]]}}
         self.after_look()
         return {"data": {"repository": found}}
 
@@ -83,7 +90,10 @@ class GitHub:
         state = given[3].removeprefix("state=")
         if state == "closed":
             self.on_close()
-        pull["reopened"] |= state == "open"
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.now))
+        if state == "open":
+            pull["reopened"] = pull["reopened"] or now
+        pull["closed"] = now if state == "closed" else None
         pull["state"] = state.upper()
         self.writes.append(f"{state} {number}")
         return {"state": state, "head": {"sha": pull["head"]}}
@@ -91,15 +101,21 @@ class GitHub:
 
 class CloseLanded(unittest.TestCase):
     def run_script(self, github: GitHub) -> list[str]:
-        """The changes that one run of the script makes, each followed by a second's pause."""
+        """The changes that one run of the script makes, each followed by a second's pause. A second also passes before
+        each hundred rows but the first, and so where it asks for the comments of the reopened ones."""
         github.looks, github.writes = [], []
+        numbers = [row.pr for row in github.rows]
+        again = [number for number in numbers if github.pulls.get(number, {}).get("reopened")]
         with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()), \
                 mock.patch.object(subprocess, "run", github.run), mock.patch("time.sleep") as sleep, \
+                mock.patch("time.time", lambda: github.now), mock.patch("time.monotonic", lambda: github.now), \
                 mock.patch.object(close_landed, "LIST", Path(temp) / "list.tsv"):
             lines = ["\t".join(row) for row in [close_landed.Row._fields, *github.rows]]
             close_landed.LIST.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
             close_landed.main()
-        self.assertEqual(sleep.mock_calls, [mock.call(1)] * len(github.writes))
+        later = [part[start:start + 100] for part in (numbers, again) for start in range(100, len(part), 100)]
+        paused = len(github.writes) + sum(look in later for look in github.looks)
+        self.assertEqual(sleep.mock_calls, [mock.call(1)] * paused)
         return github.writes
 
     def test_the_comment_says_how_the_change_got_on_main(self):
@@ -116,7 +132,7 @@ class CloseLanded(unittest.TestCase):
     def test_a_pull_request_that_is_not_due_is_left_alone(self):
         first, last = listed(2, "Except one page.")
         for row, change in itertools.product((first, first._replace(commit="-")), (
-                {"state": "CLOSED"}, {"state": "MERGED"}, {"draft": True}, {"head": OTHER}, {"reopened": True})):
+                {"state": "CLOSED"}, {"state": "MERGED"}, {"draft": True}, {"head": OTHER}, {"reopened": LONG_AGO})):
             with self.subTest(row=row, change=change):
                 github = GitHub([row, last])
                 github.pulls["1"].update(change)
@@ -155,26 +171,121 @@ class CloseLanded(unittest.TestCase):
         self.assertEqual(self.run_script(github), ["comment 1", "closed 1"])
 
     def test_a_list_over_the_limit_stops_the_run_before_its_first_request(self):
-        github = GitHub(listed(close_landed.MOST + 1))
-        with self.assertRaises(SystemExit):
-            self.run_script(github)
-        self.assertEqual(github.looks, [])
-        github.rows.pop()
-        self.assertEqual(self.run_script(github)[:2], ["comment 1", "closed 1"])
+        github = GitHub(listed(3))
+        with mock.patch.object(close_landed, "MOST", 2):
+            with self.assertRaises(SystemExit):
+                self.run_script(github)
+            self.assertEqual(github.looks, [])
+            github.rows.pop()
+            self.assertEqual(self.run_script(github)[:2], ["comment 1", "closed 1"])
 
-    def test_a_run_closes_25_at_most(self):
-        github = GitHub(listed(30))
-        for closes in (25, 5, 0):
+    def test_a_run_closes_50_at_most(self):
+        github = GitHub(listed(55 + 5))
+        for n in range(1, 6):
+            github.pulls[str(n)].update(CLOSED)
+        for closes in (50, 5, 0):
             self.assertEqual(sum(write.startswith("closed") for write in self.run_script(github)), closes)
 
-    def test_the_whole_list_is_read_100_at_a_time(self):
-        github = GitHub(listed(203))
+    def test_no_close_starts_after_eight_minutes(self):
+        for lasts, closes in ((30, 4), (32, 3)):  # one request reads the list, and each close takes five
+            github = GitHub(listed(5))
+            github.lasts = lasts
+            self.assertEqual(sum(write.startswith("closed") for write in self.run_script(github)), closes)
+
+    def test_the_first_five_go_alone_and_the_others_an_hour_later(self):
+        github = GitHub(listed(6))
+        github.pulls["1"].update(CLOSED)
+        self.assertEqual(self.run_script(github), [f"{did} {n}" for n in range(2, 6) for did in ("comment", "closed")])
+        github.now += 60 * 60 - 1
+        self.assertEqual(self.run_script(github), [])
+        github.now += 1
+        self.assertEqual(self.run_script(github), ["comment 6", "closed 6"])
+        github = GitHub(listed(6))
+        self.run_script(github)
+        github.now += 30 * 60
+        for n in range(1, 6):  # somebody reopens all five
+            github.write(f"/pulls/{n}", ["-X", "PATCH", "-f", "state=open"])
+        github.now += 60 * 60 - 1
+        self.assertEqual(self.run_script(github), [])
+        github.now += 1
+        self.assertEqual(self.run_script(github), ["comment 6", "closed 6"])
+
+    def test_the_others_wait_while_none_of_the_first_five_was_closed_or_reopened(self):
+        for change in ({"draft": True}, {"head": OTHER}, "their commits are not on main"):
+            for first in (CLOSED, {"reopened": LONG_AGO}):
+                with self.subTest(change=change, first=first):
+                    github = GitHub(listed(6))
+                    for row in github.rows[:5]:
+                        if isinstance(change, dict):
+                            github.pulls[row.pr].update(change)
+                        else:
+                            github.commits[row.commit]["status"] = "ahead"
+                    self.assertEqual(self.run_script(github), [])
+                    github.pulls["1"].update(first)
+                    self.assertEqual(self.run_script(github), ["comment 6", "closed 6"])
+
+    def test_ten_pull_requests_that_were_reopened_after_the_comment_stop_the_script(self):
+        for reopened in (9, 10):
+            with self.subTest(reopened=reopened):
+                github = GitHub(listed(5 + 11))
+                for n in range(1, 6):
+                    github.pulls[str(n)].update(CLOSED)
+                github.pulls["16"]["draft"] = True
+                self.run_script(github)
+                github.pulls["16"]["draft"] = False
+                for n in range(6, 6 + reopened):  # every other one has been closed again since
+                    github.pulls[str(n)].update(state="OPEN" if n % 2 else "CLOSED", reopened=LONG_AGO)
+                    github.pulls[str(n)]["comments"] += ["Thanks!"] * 19
+                if reopened == 9:
+                    self.assertEqual(self.run_script(github), ["comment 16", "closed 16"])
+                    continue
+                with self.assertRaises(SystemExit):
+                    self.run_script(github)
+                self.assertEqual(github.writes, [])
+        github = GitHub(listed(11))
+        for n in range(1, 11):  # these don't have the comment
+            github.pulls[str(n)]["reopened"] = LONG_AGO
+        self.assertEqual(self.run_script(github), ["comment 11", "closed 11"])
+
+    def test_the_list_is_read_100_at_a_time_and_only_as_far_as_the_run_needs(self):
+        github = GitHub(listed(503))
+        for n in range(1, 81):
+            github.pulls[str(n)].update(CLOSED)
+        for n in range(201, 261):
+            github.pulls[str(n)]["draft"] = True  # so the third hundred has only 40 that are due
+        github.pulls["350"]["reopened"] = "2026-12-30T23:59:59Z"  # before the first run
+        for looks in ([100] * 2, [100] * 4, [100] * 4, [100] * 4, [100] * 5):
+            self.assertEqual(sum(write.startswith("closed") for write in self.run_script(github)), 50)
+            self.assertEqual([len(look) for look in github.looks if len(look) != 1], looks)
+        github.pulls["350"]["reopened"] = ""
         for pull in github.pulls.values():
-            pull["state"] = "CLOSED"
-        with mock.patch.object(close_landed, "MOST", 203):
-            self.run_script(github)
-        self.assertEqual([len(look) for look in github.looks], [100, 100, 3])
+            pull.update(CLOSED)
+        self.assertEqual(self.run_script(github), [])
+        self.assertEqual([len(look) for look in github.looks], [100] * 5 + [3])
         self.assertEqual(sum(github.looks, []), [row.pr for row in github.rows])
+
+    def test_the_comments_are_read_100_at_a_time(self):
+        github = GitHub(listed(150))
+        for n in range(1, 111):
+            github.pulls[str(n)]["reopened"] = LONG_AGO
+        self.assertEqual(sum(write.startswith("closed") for write in self.run_script(github)), 40)
+        self.assertEqual([len(look) for look in github.looks if len(look) != 1], [100, 50, 100, 10])
+
+    def test_all_that_the_script_ever_closed_are_counted_before_the_next_close(self):
+        github = GitHub(listed(400))
+        for n in range(1, 6):
+            github.pulls[str(n)].update(CLOSED)
+        github.pulls["30"]["draft"] = True
+        for _ in range(4):
+            self.run_script(github)
+        self.assertEqual([github.pulls[n]["state"] for n in ("29", "30", "31", "206", "207")],
+                         ["CLOSED", "OPEN", "CLOSED", "CLOSED", "OPEN"])
+        github.pulls["30"]["draft"] = False  # so the first row that is due is far above the last closed ones
+        for n in range(197, 207):
+            github.write(f"/pulls/{n}", ["-X", "PATCH", "-f", "state=open"])
+        with self.assertRaises(SystemExit):
+            self.run_script(github)
+        self.assertEqual(github.writes, [])
 
     def test_a_run_that_failed_halfway_never_comments_twice(self):
         github = GitHub(listed(1))
@@ -182,7 +293,7 @@ class CloseLanded(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             self.run_script(github)
         self.assertEqual(github.writes, ["comment 1"])
-        github.pulls["1"]["comments"].append("Thanks!")
+        github.pulls["1"]["comments"] += ["Thanks!"] * 19
         self.assertEqual(self.run_script(github), ["closed 1"])
 
     def test_a_head_that_moves_during_the_close_reopens_the_pull_request_for_good(self):
@@ -209,6 +320,7 @@ class List(unittest.TestCase):
         self.assertEqual(header.split("\t"), list(close_landed.Row._fields))
         numbers = [row.pr for row in close_landed.read_list()]
         self.assertEqual(len(set(numbers)), len(numbers), "a pull request is listed twice")
+        self.assertEqual(close_landed.MOST, len(numbers))
 
 
 if __name__ == "__main__":
