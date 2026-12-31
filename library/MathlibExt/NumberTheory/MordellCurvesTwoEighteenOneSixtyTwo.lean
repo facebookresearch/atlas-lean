@@ -63,12 +63,9 @@ private lemma exists_cube {v : R} (hc : IsCoprime v (star v)) {n : ℤ} (hn : v.
 
 private lemma coprime_conjugate {d : ℤ} (z : Zsqrtd d)
     (h : IsCoprime z.norm (z - star z).norm) : IsCoprime z (star z) := by
-  obtain ⟨a, b, hab⟩ := h
-  have hh := congrArg (Int.cast : ℤ → Zsqrtd d) hab
-  push_cast at hh
-  rw [Zsqrtd.norm_eq_mul_conj, Zsqrtd.norm_eq_mul_conj] at hh
-  refine ⟨(a : Zsqrtd d) * star z + b * star (z - star z), -b * star (z - star z), ?_⟩
-  linear_combination hh
+  have hh := h.map (Int.castRingHom (Zsqrtd d))
+  simp only [Int.coe_castRingHom, Zsqrtd.norm_eq_mul_conj] at hh
+  simpa using (hh.of_mul_left_left.of_mul_right_left.neg_right.add_mul_left_right 1)
 
 private lemma isCoprime_star {y c : ℤ} (h : IsCoprime (y ^ 2 + 2 * c ^ 2) (8 * c ^ 2)) :
     IsCoprime (⟨y, c⟩ : R) (star ⟨y, c⟩) := by
@@ -115,9 +112,7 @@ private lemma exists_of_coprime_six {x y c : ℤ} (h : y ^ 2 + 2 * c ^ 2 = x ^ 3
 private lemma no_small_imaginary_part {x y c : ℤ} (h : y ^ 2 + 2 * c ^ 2 = x ^ 3)
     (hx : IsCoprime x 6) (hc : c = 3 ∨ c = 9) : False := by
   obtain ⟨a, b, hab⟩ := exists_of_coprime_six h hx (by rcases hc with rfl | rfl <;> norm_num)
-  have hb : b ∣ c := ⟨_, hab⟩
-  have h1 := Int.le_of_dvd (by omega) hb
-  have h2 := Int.le_of_dvd (by omega) (neg_dvd.mpr hb)
+  have hb := Int.natAbs_le_of_dvd_ne_zero (show b ∣ c from ⟨_, hab⟩) (by omega)
   have h3 : -9 ≤ b := by omega
   have h4 : b ≤ 9 := by omega
   have hsq := sq_emod_twelve a
@@ -331,13 +326,9 @@ private lemma units_six (z : S) (hz : z.norm = 1) :
   | ind n ih =>
     have h1 : z.re ^ 2 - 6 * z.im ^ 2 = 1 := by rw [Zsqrtd.norm_def] at hz; linarith
     by_cases hy : z.im = 0
-    · have h2 : z.re = 1 ∨ z.re = -1 := by
-        rw [hy] at h1
-        have hm : (z.re - 1) * (z.re + 1) = 0 := by linarith
-        rcases mul_eq_zero.mp hm with e | e <;> omega
-      refine ⟨z, Or.inl ?_⟩
-      ext <;> rcases h2 with h2 | h2 <;>
-        simp [pow_succ, Zsqrtd.re_mul, Zsqrtd.im_mul, h2, hy]
+    · have hs : star z = z := Zsqrtd.ext rfl (by simp [hy])
+      have h2 : z * z = 1 := by simpa [hs, hz] using (Zsqrtd.norm_eq_mul_conj z).symm
+      exact ⟨z, Or.inl (by rw [pow_succ, sq, h2, one_mul])⟩
     have hlt : 2 * |z.im| < |z.re| := by
       nlinarith [sq_abs z.im, sq_abs z.re, abs_nonneg z.im, abs_nonneg z.re, sq_pos_of_ne_zero hy]
     have hgt : |z.re| < 3 * |z.im| := by
@@ -385,27 +376,21 @@ private lemma cube_six {r t e : ℤ} (hr : ¬ 3 ∣ r) (ht : 3 ∣ t)
       push_cast at hh
       exact (show ∀ a : ZMod 3, a ^ 2 + 1 ≠ 0 by decide) _ hh
     omega
+  have cube_coords (w : S) : w ^ 3 =
+      ⟨w.re * (w.re ^ 2 + 18 * w.im ^ 2), 3 * w.im * (w.re ^ 2 + 2 * w.im ^ 2)⟩ := by
+    ext <;> simp only [pow_succ, pow_zero, one_mul, Zsqrtd.re_mul, Zsqrtd.im_mul] <;> ring
   have hbad (z : S) (hz : z = η ∨ z = star η) (w : S) (he : (⟨r, t⟩ : S) = z * w ^ 3) : False := by
-    have h₁ := congrArg Zsqrtd.re he
-    have h₂ := congrArg Zsqrtd.im he
-    have hi : 3 ∣ (w ^ 3).im := ⟨w.im * (w.re ^ 2 + 2 * w.im ^ 2), by
-      simp only [pow_succ, pow_zero, one_mul, Zsqrtd.re_mul, Zsqrtd.im_mul]; ring⟩
+    obtain ⟨h₁, h₂⟩ := Zsqrtd.ext_iff.mp he
+    have hi : 3 ∣ (w ^ 3).im := by rw [cube_coords]; exact dvd_mul_of_dvd_left (dvd_mul_right _ _) _
     rcases hz with rfl | rfl <;>
       simp only [η, Zsqrtd.re_mul, Zsqrtd.im_mul, Zsqrtd.re_star, Zsqrtd.im_star] at h₁ h₂ <;> omega
   obtain ⟨w, hw | hw | hw⟩ := units_six u hu1
   · have hw' : (⟨r, t⟩ : S) = (g * w) ^ 3 := by rw [← hu, hw, mul_pow]
-    have h₁ := congrArg Zsqrtd.re hw'
-    have h₂ := congrArg Zsqrtd.im hw'
     have h₃ := congrArg Zsqrtd.norm hw'
     rw [hn', Zsqrtd.norm_pow] at h₃
-    refine ⟨(g * w).re, (g * w).im, ?_, ?_, ?_⟩
-    · rw [show r = ((g * w) ^ 3).re from h₁]
-      generalize g * w = v
-      simp only [pow_succ, pow_zero, one_mul, Zsqrtd.re_mul, Zsqrtd.im_mul]; ring
-    · rw [show t = ((g * w) ^ 3).im from h₂]
-      generalize g * w = v
-      simp only [pow_succ, pow_zero, one_mul, Zsqrtd.re_mul, Zsqrtd.im_mul]; ring
-    · rw [Odd.pow_injective (by decide : Odd 3) h₃, Zsqrtd.norm_def]; ring
+    obtain ⟨h₁, h₂⟩ := Zsqrtd.mk.inj (hw'.trans (cube_coords (g * w)))
+    refine ⟨(g * w).re, (g * w).im, h₁, h₂, ?_⟩
+    rw [Odd.pow_injective (by decide : Odd 3) h₃, Zsqrtd.norm_def]; ring
   · exact (hbad η (.inl rfl) (g * w) (by rw [← hu, hw, mul_pow]; ring)).elim
   · exact (hbad (star η) (.inr rfl) (g * w) (by rw [← hu, hw, mul_pow]; ring)).elim
 
@@ -417,16 +402,9 @@ private lemma cop_even {a b : ℤ} (h : IsCoprime a b) (he : 2 ∣ b) : IsCoprim
 
 private lemma int_cubes {a b c : ℤ} (hc : IsCoprime a b) (h : a * b = c ^ 3) :
     ∃ u v : ℤ, a = u ^ 3 ∧ b = v ^ 3 ∧ c = u * v := by
-  have aux {x y : ℤ} (hxy : IsCoprime x y) (he : x * y = c ^ 3) : ∃ u : ℤ, x = u ^ 3 := by
-    obtain ⟨g, hg⟩ := exists_associated_pow_of_mul_eq_pow' hxy he
-    rcases Int.associated_iff.mp hg with e | e
-    · exact ⟨g, e.symm⟩
-    · exact ⟨-g, by linarith⟩
-  obtain ⟨u, hu⟩ := aux hc h
-  obtain ⟨v, hv⟩ := aux hc.symm ((mul_comm _ _).trans h)
-  refine ⟨u, v, hu, hv, Odd.pow_injective (by decide : Odd 3) ?_⟩
-  change c ^ 3 = (u * v) ^ 3
-  rw [mul_pow, ← hu, ← hv, h]
+  have h3 := (by decide : Odd 3)
+  obtain ⟨⟨u, hu⟩, v, hv⟩ := Int.eq_pow_of_mul_eq_pow_odd hc h3 h
+  exact ⟨u, v, hu, hv, h3.pow_injective (by simpa only [hu, hv, mul_pow] using h.symm)⟩
 
 private lemma first_descent {X B Y : ℤ} (h : Good X B Y) :
     ∃ r t : ℤ, X = r ^ 2 + 2 * (3 * t) ^ 2 ∧ Y = r ^ 3 - 6 * r * (3 * t) ^ 2 ∧
@@ -539,7 +517,7 @@ private lemma descend {X B Y : ℤ} (h : Good X B Y) :
     have hb2 := Int.prime_two.dvd_of_dvd_pow
       ((Int.prime_two.dvd_or_dvd hn).resolve_left (by decide))
     have hdiv : 3 * b ∣ B := ⟨a * e, by rw [hB, hd]; ring⟩
-    have hlt := Nat.le_of_dvd (Int.natAbs_pos.mpr h.nz) (Int.natAbs_dvd_natAbs.mpr hdiv)
+    have hlt := Int.natAbs_le_of_dvd_ne_zero hdiv h.nz
     rw [Int.natAbs_mul, show (3 : ℤ).natAbs = 3 by decide] at hlt
     have hnz : b ≠ 0 := by rintro rfl; exact h.nz (by simpa using hdiv)
     refine Or.inl ⟨a, b, m, ⟨hg, hab, ha3, hb2, hnz⟩, by omega, ?_⟩
@@ -674,17 +652,18 @@ private lemma SplitAt.flip {X B Y u v : ℤ} (h : SplitAt X B Y u v) : SplitAt X
     by rw [show -Y - 3 * B ^ 3 = -(Y + 3 * B ^ 3) by ring]; exact dvd_neg.mpr hv,
     by rw [show -Y + 3 * B ^ 3 = -(Y - 3 * B ^ 3) by ring]; exact dvd_neg.mpr hu⟩
 
+/-- For `Good x b c`, the quantity `x - 3b²` is coprime to `3b`. -/
+private lemma Good.coprime_split {x b c : ℤ} (g : Good x b c) :
+    IsCoprime (x - 3 * b ^ 2) (3 * b) := by
+  rw [sq, ← mul_assoc, IsCoprime.sub_mul_left_left_iff]
+  exact (cop_three g.three).mul_right g.prim
+
 private lemma cop_factor {X B Y x b c k u v : ℤ} (g : Good X B Y)
     (he : x ^ 3 = c ^ 2 + 18 * b ^ 6) (hl : Lifted X B Y x b c k)
     (hk : k ∣ 27) (hs : SplitAt X B Y u v) : IsCoprime u (f x b (-c)) := by
   obtain ⟨hd, hu, _⟩ := hs
   have huD : u ∣ X - 3 * B ^ 2 := ⟨_, hd⟩
-  have hcB : IsCoprime u B := by
-    apply IsCoprime.of_isCoprime_of_dvd_left _ huD
-    convert g.prim.add_mul_right_left (-3 * B) using 1; ring
-  have hc3 : IsCoprime u 3 := by
-    apply IsCoprime.of_isCoprime_of_dvd_left _ huD
-    convert (cop_three g.three).add_mul_right_left (-(B ^ 2)) using 1; ring
+  obtain ⟨hc3, hcB⟩ := IsCoprime.mul_right_iff.mp (g.coprime_split.of_isCoprime_of_dvd_left huD)
   have hc2 := cop_even hcB g.even
   have hck : IsCoprime u k := (hc3.pow_right (n := 3)).of_isCoprime_of_dvd_right hk
   have hcb : IsCoprime u b := (hck.mul_right hcB).of_isCoprime_of_dvd_right (by
@@ -738,10 +717,7 @@ private lemma f_local {x b c p : ℤ} (h : IsCoprime p b) (hb : 2 ∣ b)
 private lemma f_step {X B Y x b c u v p q : ℤ} (h : Good X B Y) (g : Good x b c)
     (hl : Lifted X B Y x b c 1) (hs : SplitAt X B Y u v) (ht : SplitAt x b c p q) :
     f x b c ^ 2 = u ^ 2 * (q ^ 2) ^ 3 := by
-  have h1 : IsCoprime (x - 3 * b ^ 2) b := by
-    convert g.prim.add_mul_right_left (-3 * b) using 1; ring
-  have h2 : IsCoprime (x - 3 * b ^ 2) 3 := by
-    convert (cop_three g.three).add_mul_right_left (-(b ^ 2)) using 1; ring
+  obtain ⟨h2, h1⟩ := IsCoprime.mul_right_iff.mp g.coprime_split
   rw [ht.1] at h1 h2
   have hf := f_prod g.eqn hl
   rw [ht.1, hs.1, one_pow] at hf
@@ -753,7 +729,7 @@ private lemma f_step {X B Y x b c u v p q : ℤ} (h : Good X B Y) (g : Good x b 
     (by exact ⟨0, 1, by ring⟩)
 
 private lemma unit_three {x y : ℤ} (h : ¬ 3 ∣ x) (g : ¬ 3 ∣ y) : ¬ 3 ∣ x * y :=
-  fun e => g ((Int.prime_three.dvd_or_dvd e).resolve_left h)
+  Int.prime_three.not_dvd_mul h g
 
 private lemma Precise.plus {d z w : ℤ} (h : Precise d z) (hd : 3 * d ∣ w) :
     Precise d (z + w) := by
@@ -761,12 +737,16 @@ private lemma Precise.plus {d z w : ℤ} (h : Precise d z) (hd : 3 * d ∣ w) :
   obtain ⟨s, hs⟩ := hd
   exact ⟨t + 3 * s, by rw [ht, hs]; ring, by omega⟩
 
+/-- If `t - 1 = d u` and `d = 3w`, then `t³ - 1` is `3d` times a factor congruent to `u` mod 3. -/
+private lemma cube_sub_one {t d u w : ℤ} (hu : t - 1 = d * u) (hw : d = 3 * w) :
+    t ^ 3 - 1 = 3 * d * (u + 3 * (w * u ^ 2 + w ^ 2 * u ^ 3)) := by
+  rw [show t = d * u + 1 by linarith, hw]; ring
+
 private lemma Precise.cube {d t : ℤ} (hd : 3 ∣ d) (h : Precise d (t - 1)) :
     Precise (3 * d) (t ^ 3 - 1) := by
   obtain ⟨u, hu, hn⟩ := h
   obtain ⟨w, hw⟩ := hd
-  rw [show t = d * u + 1 by linarith, hw]
-  exact ⟨u + 3 * (w * u ^ 2 + w ^ 2 * u ^ 3), by ring, by omega⟩
+  exact ⟨_, cube_sub_one hu hw, by omega⟩
 
 private lemma precise_step {d u q f₀ : ℤ} (hd : 3 ∣ d) (hq : Precise d (q ^ 2 - 1))
     (hu : ¬ 3 ∣ u) (hf : 9 * d ∣ f₀ + 1) (he : f₀ ^ 2 = u ^ 2 * (q ^ 2) ^ 3) :
@@ -789,18 +769,12 @@ private lemma step_congr {d X B Y x b c : ℤ} (hd : 3 ∣ d) (hb : d ∣ b)
   obtain ⟨w, hw⟩ := hd
   obtain ⟨t, ht⟩ := hb
   obtain ⟨m, hm⟩ := hx
-  have hd3 : 3 ∣ x - 1 := ⟨3 * w ^ 2 * m, by rw [hm, hw]; ring⟩
-  have hc : 3 ∣ x ^ 2 + x + 1 := by
-    obtain ⟨j, hj⟩ := hd3
-    exact ⟨3 * j ^ 2 + 3 * j + 1, by rw [show x = 3 * j + 1 by omega]; ring⟩
-  have hx3 : 3 * d ^ 2 ∣ x ^ 3 - 1 := by
-    rw [show x ^ 3 - 1 = (x ^ 2 + x + 1) * (x - 1) by ring]
-    exact mul_dvd_mul hc ⟨_, hm⟩
+  have hx3 : 3 * d ^ 2 ∣ x ^ 3 - 1 :=
+    ⟨_, cube_sub_one hm (show d ^ 2 = 3 * (w * d) by rw [hw]; ring)⟩
   have hx9 : (3 * d) ^ 2 ∣ x ^ 9 - 1 := by
     obtain ⟨j, hj⟩ := hx3
-    rw [show x ^ 9 - 1 = (x ^ 3 - 1) * ((x ^ 3) ^ 2 + x ^ 3 + 1) by ring]
-    exact ⟨j * (3 * (d ^ 2 * j) ^ 2 + 3 * d ^ 2 * j + 1), by
-      rw [show x ^ 3 = 3 * d ^ 2 * j + 1 by linarith]; ring⟩
+    rw [show (3 * d) ^ 2 = 3 * (3 * d ^ 2) by ring, show x ^ 9 = (x ^ 3) ^ 3 by ring]
+    exact ⟨_, cube_sub_one hj rfl⟩
   have hd6 : (3 * d) ^ 2 ∣ b ^ 6 := ⟨9 * w ^ 4 * t ^ 6, by rw [ht, hw]; ring⟩
   have hd2 : 9 * d ∣ 3 * b ^ 2 := ⟨w * t ^ 2, by rw [ht, hw]; ring⟩
   constructor
@@ -967,13 +941,8 @@ private lemma invariant {X B Y : ℤ} (h : Good X B Y) : Invariant X B Y := by
 /-- A nontrivial integral solution gives a good triple with a unit factor. -/
 private lemma translate {x y : ℤ} (h : y ^ 2 + 2 = 3 * x ^ 3) (hx : x ≠ 1)
     (hy : y % 3 = 1) (hx3 : x % 3 = 1) : ∃ X B Y v : ℤ, Good X B Y ∧ SplitAt X B Y 1 v := by
-  have hd : 0 < (y + 1).gcd (x - 1) := by
-    have hh := Int.gcd_dvd_right (y + 1) (x - 1)
-    by_contra! hz
-    rw [show (y + 1).gcd (x - 1) = 0 by omega] at hh
-    simp at hh
-    omega
-  obtain ⟨t, B, hcop, ht, hB⟩ := Int.exists_gcd_one hd
+  obtain ⟨t, B, hcop, ht, hB⟩ :=
+    Int.exists_gcd_one (Int.gcd_pos_of_ne_zero_right (y + 1) (sub_ne_zero.mpr hx))
   have hcop' := Int.isCoprime_iff_gcd_eq_one.mpr hcop
   have hb : B ≠ 0 := by rintro rfl; simp at hB; omega
   have hlin : t * (x - 1) = B * (y + 1) := by linear_combination t * hB - B * ht
@@ -1018,8 +987,7 @@ private lemma eq_one_of_three {x y : ℤ} (h : y ^ 2 + 2 = 3 * x ^ 3) (hϖ : ϖ 
     ⟨0, 1, by ring⟩ (by decide)
   by_cases hx : x = 1
   · subst x
-    have : (y - 1) * (y + 1) = 0 := by linarith
-    rcases mul_eq_zero.mp this with he | he <;> omega
+    exact (sq_eq_one_iff.mp (show y ^ 2 = 1 by linarith)).resolve_right (by omega)
   obtain ⟨X, B, Y, v, g, hv⟩ := translate h hx hy hx3
   obtain ⟨d, _, ⟨t, ht, _⟩, _, hh⟩ := invariant g
   obtain ⟨s, hs, hn⟩ := (hh _ _ hv).1
@@ -1033,8 +1001,7 @@ private lemma not_of_nine {x y : ℤ} (h : y ^ 2 + 2 = 9 * x ^ 3) (hϖ : ϖ ∣ 
     False := by
   have hodd : IsCoprime (y ^ 2 + 2 * 1 ^ 2) 2 := by
     have hy := odd_of_sq_add_two (x := x) (y := y) (k := 2) (by linarith)
-    obtain ⟨m, hm⟩ : ∃ m, y = 2 * m + 1 := ⟨y / 2, by omega⟩
-    exact ⟨1, -(2 * m ^ 2 + 2 * m + 1), by rw [hm]; ring⟩
+    exact IsCoprime.add_mul_left_left (Int.isCoprime_two_right.mpr (Int.odd_iff.mpr hy)).pow_left _
   obtain ⟨w, hw, _⟩ := eq_ϖ_pow_mul_cube (x := x) (k := 2) (by linarith)
     (by simpa using hodd.pow_right (n := 3)) hϖ
   have him := congrArg Zsqrtd.im hw
