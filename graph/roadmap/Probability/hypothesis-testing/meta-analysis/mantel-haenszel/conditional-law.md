@@ -26,10 +26,20 @@ The formula includes deterministic exposure sets, zero margins and one-point sup
 ## Proof depends on
 
 - [Normalization of the hypergeometric mass function](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/sum-hypergeometric-real.md)
+- [Joint case counts for a fixed exposure set](joint-case-counts-for-a-fixed-exposure-set.md): given $E=e$, take $p=p_e$ and $q=q_e$; only the positive factor $c_N$ can depend on $e$.
+- [Conditioning a finite mixture with proportional weights](../../../foundations/conditional-expectation-and-conditioning/conditioning-a-finite-mixture-with-proportional-weights.md): take $X=A$, $Y=E$, $H=\{A+B=N\}$ and weights $h(T,M,N,a)\psi^a$ on $I$, zero elsewhere.
+- [Marked items in a uniform random sample](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md): for these margins $h$ vanishes outside $I$.
+- [The extended hypergeometric distribution](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/extended-hypergeometric/ext-hypergeom.md): each feasible weight is positive and the common binomial denominator cancels.
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): for $\psi>0$ the real power with exponent $a$ is $e^{a\log\psi}$.
+- [Real power with a natural exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-nat-cast.md): this real power agrees with the natural power for each feasible count.
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): $e^0=1$.
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): $\log 1=0$.
+- [Zero affinity gives the hypergeometric distribution](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/extended-hypergeometric/ext-hypergeom-zero.md): when $\psi=1$, zero affinity gives the ordinary hypergeometric law.
 
 ## Expansion
 
-Separate the counting law at fixed exposure set, conditional independence under mixing and the null specialization.
+Formalize the conditional law for varying $p_e,q_e$ without assuming that
+conditioning on the total preserves the prior distribution of $E$.
 
 ## Sources
 

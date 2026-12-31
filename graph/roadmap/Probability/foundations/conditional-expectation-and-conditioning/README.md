@@ -9,6 +9,7 @@ Conditional expectation as an L² projection and best predictor, conditioning on
 - [Regular conditional distributions](regular-conditional-distributions/README.md)
 - [Specifying a conditional law by the joint measure](conditional-law-by-joint-measure.md)
 - [Conditioning on a statistic through which the kernel factors](conditioning-through-a-statistic.md)
+- [Conditioning a finite mixture with proportional weights](conditioning-a-finite-mixture-with-proportional-weights.md)
 - [Almost-everywhere uniqueness of the MMSE predictor](ae-eq-cond-exp-of-integral-sq-sub-le.md)
 - [Product Spaces, Conditional Expectations and the Product Estimator](product-spaces-and-conditional-expectations/README.md)
 - [Conditional Bayes formula under an absolutely continuous change of measure](cond-exp-bayes-density.md)

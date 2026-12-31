@@ -18,6 +18,7 @@ The historical motivation is estimation of relative risk for rare disease in ret
 the estimator here targets an odds ratio, not an exact risk ratio.
 
 - [Conditional law of the exposed-case count](conditional-law.md)
+- [Joint case counts for a fixed exposure set](joint-case-counts-for-a-fixed-exposure-set.md)
 - [Moments of the stratified cross-product contrast](contrast-moments.md)
 - [Chi-square limit of the corrected Mantel–Haenszel test](corrected-test-limit.md)
 - [Strong consistency with many bounded strata](bounded-strata.md)
