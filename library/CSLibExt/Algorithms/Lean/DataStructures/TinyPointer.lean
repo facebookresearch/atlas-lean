@@ -271,7 +271,9 @@ theorem pointerLength_eq (T : DereferenceTable U R S n) (r : R) (ops : List (Op 
 the random bits drawn from `μ`, for every valid use under load factor `1 - δ` that ends with an
 allocation of a key `k`, the expected length of the tiny pointer that this allocation returns, a
 failed allocation counting as length `0`, is at most `s`. This is the constraint on variable-size
-tiny pointers.
+tiny pointers. For each such use the length must also be an almost everywhere measurable function
+of the random bits. Otherwise `∫⁻`, which is a lower integral, can be `0` even if `μ` is the Dirac
+measure at random bits for which the length is `1`.
 
 Source: the ATLAS roadmap page *Tiny pointers and dereference tables*; M. A. Bender et al., "Tiny
 Pointers" (not read; unverified); read as arXiv:2111.12800v1: abstract and Section 1
@@ -279,14 +281,16 @@ Pointers" (not read; unverified); read as arXiv:2111.12800v1: abstract and Secti
 def HasExpectedSize [MeasurableSpace R] (T : DereferenceTable U R S n) (μ : Measure R) (δ : ℝ)
     (s : ℝ≥0∞) : Prop :=
   IsProbabilityMeasure μ ∧ ∀ (ops : List (Op U)) (k : U), IsValidUse δ n (ops ++ [.allocate k]) →
-    ∫⁻ r, (T.pointerLength r ops k : ℝ≥0∞) ∂μ ≤ s
+    AEMeasurable (fun r ↦ (T.pointerLength r ops k : ℝ≥0∞)) μ ∧
+      ∫⁻ r, (T.pointerLength r ops k : ℝ≥0∞) ∂μ ≤ s
 
 /-- Bounded expected size, unfolded. -/
 theorem hasExpectedSize_iff [MeasurableSpace R] (T : DereferenceTable U R S n) (μ : Measure R)
     (δ : ℝ) (s : ℝ≥0∞) :
     T.HasExpectedSize μ δ s ↔ IsProbabilityMeasure μ ∧ ∀ (ops : List (Op U)) (k : U),
       IsValidUse δ n (ops ++ [.allocate k]) →
-      ∫⁻ r, (T.pointerLength r ops k : ℝ≥0∞) ∂μ ≤ s := Iff.rfl
+      AEMeasurable (fun r ↦ (T.pointerLength r ops k : ℝ≥0∞)) μ ∧
+        ∫⁻ r, (T.pointerLength r ops k : ℝ≥0∞) ∂μ ≤ s := Iff.rfl
 
 /-- **Failure probability.** The measure `μ` is a probability measure, and with the random bits
 drawn from `μ`, every allocation that ends a valid use under load factor `1 - δ` fails with
