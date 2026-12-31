@@ -20,6 +20,7 @@ module
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.Topology.Covering.Deck
 public import Mathlib.Topology.Homotopy.Lifting
+import MathlibExt.Topology.Covering.LiftingCriterion
 
 /-!
 # Deck transformations of normal and universal coverings
@@ -113,22 +114,10 @@ theorem deck_eq_of_smul_eq [PreconnectedSpace E] (hp : IsCoveringMap p) {g g' : 
 acts transitively. Then `p` is a quotient covering map for the action of `deck p`. -/
 theorem isQuotientCoveringMap_deck [PreconnectedSpace E] (hsurj : Surjective p)
     (htrans : ∀ e₁ e₂ : E, p e₁ = p e₂ → ∃ g : deck p, g • e₁ = e₂) :
-    IsQuotientCoveringMap p (deck p) where
-  __ := hp.isQuotientMap hsurj
-  apply_eq_iff_mem_orbit {e₁ e₂} := by
-    constructor
-    · intro h
-      exact MulAction.mem_orbit_iff.2 (htrans e₂ e₁ h.symm)
-    · rintro ⟨g, rfl⟩
-      exact deck.proj_smul g e₂
-  disjoint e := by
-    obtain ⟨φ, heφ, hφ⟩ := hp.isLocalHomeomorph e
-    refine ⟨φ.source, φ.open_source.mem_nhds heφ, fun g ⟨u, ⟨v, hv, hvu⟩, hu⟩ ↦ ?_⟩
-    subst hvu
-    have hpv : φ (g • v) = φ v :=
-      (congrFun hφ (g • v)).symm.trans ((deck.proj_smul g v).trans (congrFun hφ v))
-    have hgv : g • v = v := φ.injOn hu hv hpv
-    exact hp.deck_eq_of_smul_eq (g' := 1) (e := v) (by rw [hgv, one_smul])
+    IsQuotientCoveringMap p (deck p) :=
+  (isQuotientCoveringMap_iff_isCoveringMap_and p (deck p)).2
+    ⟨hp, hsurj, inferInstance, ⟨fun _ _ _ ↦ hp.deck_eq_of_smul_eq⟩, fun {e₁ e₂} ↦
+      ⟨fun h ↦ htrans e₂ e₁ h.symm, fun ⟨g, hg⟩ ↦ hg ▸ deck.proj_smul g e₂⟩⟩
 
 /-- Let `p` be a covering map with preconnected total space. Then `p` is a quotient covering map
 for the action of `deck p` if and only if `p` is surjective and `deck p` acts transitively on every
@@ -164,21 +153,18 @@ theorem exists_monodromy_eq [PathConnectedSpace E] {x y : X} (e : p ⁻¹' {x}) 
   let γ : Path x y := (Γ.map hp.continuous).cast e.2.symm e'.2.symm
   exact ⟨⟦γ⟧, hp.monodromy_eq_of_map_eq (γ := ⟦γ⟧) (Γ := ⟦Γ⟧) rfl⟩
 
-omit hp in
-/-- Two points in the same fiber of a covering map whose stabilizers under monodromy satisfy
-`Stab e₁ ≤ Stab e₂` are related by a continuous lift of `p`, when `E` is path-connected and
-locally path-connected (the lifting criterion). -/
-private theorem exists_lift_of_le [PathConnectedSpace E] [LocallyPathConnectedSpace E]
-    (hp : IsCoveringMap p) {x : X} (e₁ e₂ : p ⁻¹' {x})
-    (hle : ∀ γ : FundamentalGroup X x,
-      hp.monodromy γ.asHom e₁ = e₁ → hp.monodromy γ.asHom e₂ = e₂) :
-    ∃ F : C(E, E), F e₁ = e₂ ∧ p ∘ F = p := by
-  obtain ⟨e₁, rfl⟩ := e₁
-  obtain ⟨F, hF, -⟩ := hp.existsUnique_continuousMap_lifts_of_range_le
-    (f := ⟨p, hp.continuous⟩) (a₀ := e₁) (e₀ := e₂) e₂.2 (by
-      rintro δ ⟨α, rfl⟩
-      exact (hp.mem_range_mapOfEq_iff_monodromy_eq e₂ _).2 (hle _ (hp.monodromy_map α.asHom)))
-  exact ⟨F, hF.1, hF.2⟩
+/-- Let `p` be a covering map with path-connected, locally path-connected total space, and let
+`e₁` and `e₂` be points of the fiber over `x`. There is a continuous map `F : E → E` with
+`F e₁ = e₂` and `p ∘ F = p` if and only if `p_* π₁(E, e₁) ≤ p_* π₁(E, e₂)` in `π₁(X, x)`. -/
+private theorem exists_lift_iff_range_le [PathConnectedSpace E] [LocallyPathConnectedSpace E]
+    {x : X} {e₁ e₂ : E} (h₁ : p e₁ = x) (h₂ : p e₂ = x) :
+    (∃ F : C(E, E), F e₁ = e₂ ∧ p ∘ F = p) ↔
+      (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ h₁).range ≤
+        (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ h₂).range := by
+  subst h₁
+  rw [show FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ rfl = FundamentalGroup.map _ e₁ from
+    MonoidHom.ext fun _ ↦ CategoryTheory.Iso.refl_conj _]
+  exact hp.exists_lift_iff_range_map_le (f := ⟨p, hp.continuous⟩) h₂
 
 omit hp in
 /-- For a covering map `p` with preconnected total space, let `F` and `G` be continuous maps with
@@ -208,21 +194,15 @@ theorem exists_deck_smul_eq_iff [PathConnectedSpace E] [LocallyPathConnectedSpac
     (∃ g : deck p, g • (e₁ : E) = e₂) ↔
       (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e₁.2).range =
         (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e₂.2).range := by
-  simp only [SetLike.ext_iff, hp.mem_range_mapOfEq_iff_monodromy_eq]
   constructor
-  · rintro ⟨g, hg⟩ γ
-    have h₁ (g : deck p) (e e' : p ⁻¹' {x}) (hg : g • (e : E) = e')
-        (he : hp.monodromy γ.asHom e = e) : hp.monodromy γ.asHom e' = e' := by
-      have := hp.monodromy_deck_smul g γ.asHom e
-      rw [he] at this
-      have he' : (⟨g • (e : E), (deck.proj_smul g (e : E)).trans e.2⟩ : p ⁻¹' {x}) = e' :=
-        Subtype.ext hg
-      rw [he'] at this
-      exact Subtype.ext (this.trans hg)
-    exact ⟨h₁ g e₁ e₂ hg, h₁ g⁻¹ e₂ e₁ (by rw [← hg, inv_smul_smul])⟩
+  · rintro ⟨g, hg⟩
+    have hg' : g⁻¹ • (e₂ : E) = e₁ := inv_smul_eq_iff.2 hg.symm
+    exact le_antisymm
+      ((hp.exists_lift_iff_range_le e₁.2 e₂.2).1 ⟨g.1, hg, deck.comp_eq g⟩)
+      ((hp.exists_lift_iff_range_le e₂.2 e₁.2).1 ⟨g⁻¹.1, hg', deck.comp_eq g⁻¹⟩)
   · intro h
-    obtain ⟨F, hF₁, hF⟩ := exists_lift_of_le hp e₁ e₂ fun γ ↦ (h γ).1
-    obtain ⟨G, hG₂, hG⟩ := exists_lift_of_le hp e₂ e₁ fun γ ↦ (h γ).2
+    obtain ⟨F, hF₁, hF⟩ := (hp.exists_lift_iff_range_le e₁.2 e₂.2).2 h.le
+    obtain ⟨G, hG₂, hG⟩ := (hp.exists_lift_iff_range_le e₂.2 e₁.2).2 h.ge
     exact exists_deck_smul_eq_of_lifts hp F G hF hG hF₁ hG₂
 
 /-- If `E` is path-connected and `deck p` acts transitively on the fiber over `x`, then it acts
@@ -250,46 +230,27 @@ theorem forall_exists_deck_smul_eq_iff_normal [PathConnectedSpace E]
     (∀ e₁ e₂ : E, p e₁ = p e₂ → ∃ g : deck p, g • e₁ = e₂) ↔
       (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e.2).range.Normal := by
   -- The subgroup is the stabilizer of `e` for the monodromy action.
-  let P := hp.monodromyPerm x
-  have hmem (e' : p ⁻¹' {x}) (γ : FundamentalGroup X x) :
-      γ ∈ (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e'.2).range ↔ P γ e' = e' :=
-    hp.mem_range_mapOfEq_iff_monodromy_eq e' γ
-  have hconj (e' : p ⁻¹' {x}) (γ : FundamentalGroup X x)
-      (hN : (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e.2).range.Normal) (he' : P γ e = e')
-      (δ : FundamentalGroup X x) (hδ : P δ e = e) : P δ e' = e' := by
-    have h := (hmem e _).1 (hN.conj_mem _ ((hmem e δ).2 hδ) γ⁻¹)
-    simp only [map_mul, map_inv, inv_inv, Equiv.Perm.mul_apply, Equiv.Perm.inv_def] at h
-    rw [← he']
-    exact (Equiv.symm_apply_eq _).1 h
+  let := hp.fundamentalGroupMulAction x
+  have hstab (e' : p ⁻¹' {x}) : (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e'.2).range =
+      MulAction.stabilizer (FundamentalGroup X x) e' :=
+    Subgroup.ext (hp.mem_range_mapOfEq_iff_monodromy_eq e')
+  have hsmul (e' : p ⁻¹' {x}) : ∃ γ : FundamentalGroup X x, γ • e = e' :=
+    (hp.exists_monodromy_eq e e').imp' .of fun _ ↦ id
+  rw [hstab, Subgroup.normal_iff_map_conj_eq]
   constructor
-  · intro htrans
-    refine ⟨fun δ hδ γ ↦ (hmem e _).2 ?_⟩
-    obtain ⟨g, hg⟩ := htrans e (P γ⁻¹ e) (by rw [(P γ⁻¹ e).2, e.2])
-    have hδ' : P δ (P γ⁻¹ e) = P γ⁻¹ e := by
-      have hstab := ((hp.exists_deck_smul_eq_iff e (P γ⁻¹ e)).1 ⟨g, hg⟩)
-      exact (hmem _ δ).1 (hstab ▸ hδ)
-    rw [map_mul, map_mul, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hδ',
-      ← Equiv.Perm.mul_apply, ← map_mul, mul_inv_cancel, map_one, Equiv.Perm.one_apply]
+  · intro htrans γ
+    obtain ⟨g, hg⟩ := htrans e (γ • e : p ⁻¹' {x}) (e.2.trans (γ • e).2.symm)
+    have h := (hp.exists_deck_smul_eq_iff e (γ • e)).1 ⟨g, hg⟩
+    rw [hstab, hstab, MulAction.stabilizer_smul_eq_stabilizer_map_conj] at h
+    exact h.symm
   · intro hN
     refine hp.forall_exists_deck_smul_eq_of_fiber (fun e₁ e₂ ↦ ?_) e
-    obtain ⟨γ₁, hγ₁⟩ := hp.exists_monodromy_eq e e₁
-    obtain ⟨γ₂, hγ₂⟩ := hp.exists_monodromy_eq e e₂
-    have hstab (e' : p ⁻¹' {x}) (γ : Path.Homotopic.Quotient x x)
-        (hγ : hp.monodromy γ e = e') :
-        (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e.2).range =
-          (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e'.2).range := by
-      let γ' : FundamentalGroup X x := .of γ
-      have hγ' : P γ' e = e' := hγ
-      have hγ'' : P γ'⁻¹ e' = e := by
-        rw [← hγ', ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Equiv.Perm.one_apply]
-      refine le_antisymm (fun δ hδ ↦ (hmem e' δ).2 ?_) (fun δ hδ ↦ (hmem e δ).2 ?_)
-      · exact hconj e' γ' hN hγ' δ ((hmem e δ).1 hδ)
-      · have h := (hmem e _).1 (hN.conj_mem _ ((hmem e (γ'⁻¹ * δ * γ')).2 ?_) γ')
-        · simpa [mul_assoc] using h
-        rw [map_mul, map_mul, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hγ',
-          (hmem e' δ).1 hδ, hγ'']
-    exact (hp.exists_deck_smul_eq_iff e₁ e₂).2 ((hstab e₁ γ₁ hγ₁).symm.trans (hstab e₂ γ₂ hγ₂))
+    obtain ⟨γ₁, rfl⟩ := hsmul e₁
+    obtain ⟨γ₂, rfl⟩ := hsmul e₂
+    rw [hp.exists_deck_smul_eq_iff, hstab, hstab,
+      MulAction.stabilizer_smul_eq_stabilizer_map_conj,
+      MulAction.stabilizer_smul_eq_stabilizer_map_conj]
+    exact (hN γ₁).trans (hN γ₂).symm
 
 /-! ### Universal coverings -/
 
