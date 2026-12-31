@@ -22,7 +22,8 @@ Then $P:U\to U$ is a smooth diffeomorphism preserving each $C_R$ for $R>|a|+r$. 
 - [Two tangents from an exterior point](two-tangents-from-an-exterior-point.md): the count of lines through $x$ tangent to $D$.
 - [Which points of a line lie on a sphere?](line-sphere-intersection.md): the possible intersections of each tangent with $C_{|x|}$.
 - [An interior point lies strictly between the ends of a secant](interior-point-of-a-secant.md): the position of each contact relative to both endpoints.
-- [Smooth choices of contact for every enclosing circle](oriented-tangent-contacts.md): the ordered contact maps on $U$ and the side of each directed chord.
+- [Smooth signed tangency branches on the exterior of a circle](smooth-signed-tangency-branches-on-the-exterior-of-a-circle.md): smoothness of the two signed contact maps on $U$.
+- [Ordering the two directed tangent chords on any enclosing circle](ordering-the-two-directed-tangent-chords-on-any-enclosing-circle.md): the order of the endpoints on $C_{|x|}$ and the side of each directed chord.
 - [The secant construction](../spheres/the-second-intersection-with-a-sphere/the-secant-construction.md): the second intersection as a function of the starting point and direction.
 - [Composition of continuously differentiable maps on sets](../../../Analysis/calculus-in-normed-spaces/smooth-maps/composition-on-sets.md): smoothness of both endpoint maps on the full region $U$, not just on each circle.
 
