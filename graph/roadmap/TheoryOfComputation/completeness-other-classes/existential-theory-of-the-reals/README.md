@@ -4,6 +4,8 @@ The truth of existential sentences over the real numbers as a decision problem, 
 
 - [The problem ETR and the class $\exists\mathbb{R}$](existential-theory-of-the-reals-and-the-class-er.md)
 - [The problem ETR-INV](the-problem-etr-inv.md)
+- [Arithmetic of small numbers in ETR-INV](arithmetic-of-small-numbers-in-etr-inv.md)
+- [An instance of ETR-INV with one solution at a given algebraic number](etr-inv-instance-with-one-algebraic-solution.md)
 - [The problems $\mathrm{ETR}^{c,+,\cdot}$ and $\mathrm{ETR}^{c,+,\cdot}_{[a,b]}$](the-problems-etr-c-plus-times.md)
 - [A degree-4 polynomial whose real zeros project onto the solutions of a formula](degree-four-polynomial-of-a-quantifier-free-formula.md)
 - [Nonempty semialgebraic sets meet a ball of doubly exponential radius](semialgebraic-sets-meet-a-ball-of-doubly-exponential-radius.md)

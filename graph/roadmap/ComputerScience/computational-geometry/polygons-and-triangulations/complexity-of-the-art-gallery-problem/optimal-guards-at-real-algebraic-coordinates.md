@@ -4,7 +4,7 @@ For every real number $\alpha$ that is [algebraic](../../../../FieldTheory/exten
 
 ## Expansion
 
-Pages needed: the reduction from ETR to ETR-INV with affinely related solutions; the correspondence between the solutions of a formula and guard sets; and the isolation of $\alpha$ followed by the change of coordinates.
+The instance of ETR-INV that isolates $\alpha$ has a page, listed under Proof depends on, and the correspondence between its solution and the optimal guard sets is on the page of the reduction to the art gallery problem. So no general reduction from ETR is needed here. It remains to expand the page of the reduction, and to compare the statement with Theorem 2 of the source.
 
 ## Remarks
 
@@ -17,6 +17,7 @@ The source's claims beyond the statement above. Applied to an equation such as $
 
 ## Proof depends on
 
+- [An instance of ETR-INV with one solution at a given algebraic number](../../../../TheoryOfComputation/completeness-other-classes/existential-theory-of-the-reals/etr-inv-instance-with-one-algebraic-solution.md)
 - [ETR-INV reduces to the art gallery problem](reduction-from-etr-inv-to-the-art-gallery-problem.md)
 
 ## Sources
