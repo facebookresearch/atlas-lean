@@ -17,12 +17,13 @@ The two outer witnesses are shared by the whole conjunction. The multiplier $d_i
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Sparse witness polynomials for Diophantine representations](sparse-witness-polynomials.md)
-- [A signed-digit test for a Diophantine zero](signed-digit-test-for-a-diophantine-zero.md)
+- [An interval test for sparse base expansions](sparse-base-digits-interval-test.md), for the code $b$ of the witnesses to a base that is a polynomial in $a$ and $c$
+- [An interval test for a polynomial zero using base encoding](polynomial-zero-base-interval-test.md), for the equation satisfied by the coded witnesses
 
-## Expansion
+## Related results
 
-Normalize the coefficients of a Diophantine polynomial as in (8), then choose the base from a common bound on its witnesses. Separate the test for a legal sparse code in Lemma 2 from the signed-digit test in Lemma 1. Check the conversion of each constraint into an open interval with a nonnegative multiplier, including a lower bound for the signed quotient before shifting it.
+- [A signed-digit test for a Diophantine zero](signed-digit-test-for-a-diophantine-zero.md), another interval test for a zero
+- [Two nonnegative parameters represent enumerable sets by intervals](two-parameter-interval-representation-of-enumerable-sets.md), with intervals no longer than their moduli
 
 ## Sources
 
