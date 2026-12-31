@@ -442,31 +442,28 @@ private def ok (i : Fin 4) (g : ℕ) : Prop :=
             (probe i t = mx i ↔ t = high i) ∧
               (Nat.gcd (t + 1) (w i) = Nat.gcd (w i - (t + 1)) (w i))
 
+/-- A property holding at `k * b + t` for every block `b < m` and offset `t < k` holds at every
+`n < k * m`. -/
+private theorem of_blocks {P : ℕ → Prop} (k m : ℕ) {n : ℕ} (hn : n < k * m)
+    (h : ∀ b : Fin m, ∀ t : Fin k, P (k * b + t)) : P n :=
+  Nat.div_add_mod n k ▸ h ⟨n / k, Nat.div_lt_of_lt_mul hn⟩
+    ⟨n % k, Nat.mod_lt n (Nat.pos_of_mul_pos_right (n.zero_le.trans_lt hn))⟩
+
 private def ok0 (g : ℕ) : Prop :=
   ok 0 g
 
 private theorem v0C0 : ∀ t : Fin 1, ok0 (0 + t.val) := by unfold ok0 ok; decide +kernel
 
-private theorem v0 (n : ℕ) (hn : n ≤ 0) : ok0 n := by
-  let b : Fin 1 := ⟨n / 1, by omega⟩; let t : Fin 1 := Fin.ofNat 1 n;
-  have h : ∀ b : Fin 1, ok0 (1 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact v0C0 t
-  have e : 1 * b.val + t.val = n := by change 1 * (n / 1) + n % 1 = n; omega
-  exact e ▸ h b
+private theorem v0 (n : ℕ) (hn : n ≤ 0) : ok0 n :=
+  n.zero_add ▸ v0C0 ⟨n, by omega⟩
 
 private def ok1 (g : ℕ) : Prop :=
   ok 1 g
 
 private theorem v1C0 : ∀ t : Fin 7, ok1 (0 + t.val) := by unfold ok1 ok; decide +kernel
 
-private theorem v1 (n : ℕ) (hn : n ≤ 6) : ok1 n := by
-  let b : Fin 1 := ⟨n / 7, by omega⟩; let t : Fin 7 := Fin.ofNat 7 n;
-  have h : ∀ b : Fin 1, ok1 (7 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact v1C0 t
-  have e : 7 * b.val + t.val = n := by change 7 * (n / 7) + n % 7 = n; omega
-  exact e ▸ h b
+private theorem v1 (n : ℕ) (hn : n ≤ 6) : ok1 n :=
+  n.zero_add ▸ v1C0 ⟨n, by omega⟩
 
 private def ok2 (g : ℕ) : Prop :=
   ok 2 g
@@ -493,11 +490,9 @@ private theorem v2C9 : ∀ t : Fin 5, ok2 (72 + t.val) := by unfold ok2 ok; deci
 
 private theorem v2 (n : ℕ) (hn : n ≤ 76) : ok2 n := by
   by_cases high : 72 ≤ n
-  · let t : Fin 5 := ⟨n - 72, by omega⟩; have e : 72 + t.val = n := by dsimp [t]; omega
-    exact e ▸ v2C9 t
-  let b : Fin 9 := ⟨n / 8, by omega⟩; let t : Fin 8 := Fin.ofNat 8 n;
-  have h : ∀ b : Fin 9, ok2 (8 * b.val + t.val) := by
-    intro b; fin_cases b
+  · exact Nat.add_sub_of_le high ▸ v2C9 ⟨n - 72, by omega⟩
+  exact of_blocks 8 9 (by omega) fun b t ↦ by
+    fin_cases b
     · exact v2C0 t
     · exact v2C1 t
     · exact v2C2 t
@@ -507,8 +502,6 @@ private theorem v2 (n : ℕ) (hn : n ≤ 76) : ok2 n := by
     · exact v2C6 t
     · exact v2C7 t
     · exact v2C8 t
-  have e : 8 * b.val + t.val = n := by change 8 * (n / 8) + n % 8 = n; omega
-  exact e ▸ h b
 
 private def ok3 (g : ℕ) : Prop :=
   ok 3 g
@@ -767,11 +760,9 @@ private theorem v3C125 : ∀ t : Fin 1, ok3 (1000 + t.val) := by unfold ok3 ok; 
 
 private theorem v3 (n : ℕ) (hn : n ≤ 1000) : ok3 n := by
   by_cases high : 1000 ≤ n
-  · let t : Fin 1 := ⟨n - 1000, by omega⟩; have e : 1000 + t.val = n := by dsimp [t]; omega
-    exact e ▸ v3C125 t
-  let b : Fin 125 := ⟨n / 8, by omega⟩; let t : Fin 8 := Fin.ofNat 8 n;
-  have h : ∀ b : Fin 125, ok3 (8 * b.val + t.val) := by
-    intro b; fin_cases b
+  · exact Nat.add_sub_of_le high ▸ v3C125 ⟨n - 1000, by omega⟩
+  exact of_blocks 8 125 (by omega) fun b t ↦ by
+    fin_cases b
     · exact v3C0 t
     · exact v3C1 t
     · exact v3C2 t
@@ -897,8 +888,6 @@ private theorem v3 (n : ℕ) (hn : n ≤ 1000) : ok3 n := by
     · exact v3C122 t
     · exact v3C123 t
     · exact v3C124 t
-  have e : 8 * b.val + t.val = n := by change 8 * (n / 8) + n % 8 = n; omega
-  exact e ▸ h b
 
 private theorem checkG (i : Fin 4) (g : ℕ) (lt : g < blocksN i) : ok i g := by
   fin_cases i
@@ -928,15 +917,12 @@ private theorem extrema (i : Fin 4) (t : ℕ) (h : t < w i) :
     mn i ≤ err (w i) t ∧
       err (w i) t ≤ mx i ∧
         (err (w i) t = mn i ↔ t = low i) ∧
-          (err (w i) t = mx i ↔ t = high i) ∧
-            (Nat.gcd (t + 1) (w i) = Nat.gcd (w i - (t + 1)) (w i)) := by
+          (err (w i) t = mx i ↔ t = high i) := by
   have v := checkG i (t / 30) (by
   rw [sizeW] at h; omega); have z := v.2 (Fin.ofNat 30 t)
-  dsimp only at z;
-  have e : 30 * (t / 30) + (Fin.ofNat 30 t).val = t := by
-    change 30 * (t / 30) + t % 30 = t
-    omega
-  rw [e, probeEq i t h] at z; exact z
+  have e : 30 * (t / 30) + (Fin.ofNat 30 t).val = t := Nat.div_add_mod t 30
+  simp only [e, probeEq i t h] at z
+  exact ⟨z.1, z.2.1, z.2.2.1, z.2.2.2.1⟩
 
 private theorem endOK (i : Fin 4) :
     st i (w i) =
@@ -949,45 +935,26 @@ private theorem endOK (i : Fin 4) :
             (phi i, (![2, 6, 22, 22] : Fin 4 → ℕ) i, (![18, 118, 1275, 16112] : Fin 4 → ℕ) i))
       i
 
-private theorem rise (w t : ℕ) :
-    count w (t + 1) = count w t + (if Nat.gcd (t + 1) w = 1 then 1 else 0) := by
-  simp only [count, Finset.card_filter, Finset.sum_range_succ]
-
 private theorem periodic (i : Fin 4) (t : ℕ) : err (w i) (w i + t) = err (w i) t := by
   have h : count (w i) (w i + t) = phi i + count (w i) t := by
-    induction t with
-    | zero =>
-      have z : count (w i) (w i) = phi i := congrArg Prod.fst (endOK i)
-      simpa only [Nat.add_zero, show count (w i) 0 = 0 from rfl] using z
-    | succ t ih =>
-      rw [← Nat.add_assoc, rise, rise (w i) t, ih];
-      have e : Nat.gcd (w i + t + 1) (w i) = Nat.gcd (t + 1) (w i) := by
-        rw [show w i + t + 1 = (t + 1) + w i by omega, Nat.gcd_add_self_left]
-      simp only [e]
-      omega
+    rw [← show count (w i) (w i) = phi i from congrArg Prod.fst (endOK i)]
+    simp only [count, ← Nat.count_eq_card_filter_range, Nat.count_add, add_assoc,
+      Nat.gcd_self_add_left]
   unfold err; rw [h, totient]; push_cast; ring
 
 private theorem reflSum (i : Fin 4) (t : ℕ) (h : t < w i) :
     count (w i) t + count (w i) (w i - 1 - t) = phi i := by
   have wp : 1 < w i := (by decide +kernel : ∀ j : Fin 4, 1 < w j) i
-  induction t with
-  | zero =>
-    have z : count (w i) (w i) = phi i := congrArg Prod.fst (endOK i)
-    have e : w i - 1 + 1 = w i := by omega
-    have q := rise (w i) (w i - 1);
-    simp only [e, Nat.gcd_self, show w i ≠ 1 by omega, ite_false, Nat.add_zero] at q;
-    simpa only [show count (w i) 0 = 0 from rfl, Nat.zero_add, Nat.sub_zero] using
-      (q.symm.trans z)
-  | succ t ih =>
-    have hh := ih (by omega); have e : w i - 1 - (t + 1) + 1 = w i - 1 - t := by omega
-    have q := rise (w i) (w i - 1 - (t + 1)); rw [e] at q
-    have v := (extrema i t (by omega)).2.2.2.2
-    have a : w i - 1 - t = w i - (t + 1) := by omega
-    have congrD :
-      (if Nat.gcd (w i - 1 - t) (w i) = 1 then 1 else 0 : ℕ) =
-        (if Nat.gcd (t + 1) (w i) = 1 then 1 else 0) :=
-      by simp only [a, ← v]
-    rw [congrD] at q; rw [rise]; omega
+  have z : count (w i) (t + (w i - 1 - t + 1)) = phi i := by
+    rw [show t + (w i - 1 - t + 1) = w i by omega]; exact congrArg Prod.fst (endOK i)
+  rw [← z]
+  simp only [count, card_filter, sum_range_add _ t, Nat.add_left_cancel_iff]
+  rw [← sum_range_reflect _ (w i - 1 - t + 1), sum_range_succ']
+  simp only [show t + (w i - 1 - t + 1 - 1 - 0) + 1 = w i by omega, Nat.gcd_self, wp.ne', ite_false]
+  refine sum_congr rfl fun j hj ↦ ?_
+  have hj := mem_range.mp hj
+  simp only [show t + (w i - 1 - t + 1 - 1 - (j + 1)) + 1 = w i - (j + 1) by omega,
+    Nat.gcd_self_sub_left (show j + 1 ≤ w i by omega)]
 
 private theorem symmetric (i : Fin 4) (t : ℕ) (h : t < w i) :
     err (w i) t + err (w i) (w i - 1 - t) = (w i).totient := by
@@ -1033,8 +1000,7 @@ public theorem exact_discrepancy_extrema_for_four_primorial_reduced_residue_syst
             ((range (w i)).filter (fun t ↦ 0 < err (w i) t)).card =
               (![18, 118, 1275, 16112] : Fin 4 → ℕ) i := by
   intro w count err mx mn high low i; refine ⟨periodic i, ?_, ?_, ?_⟩
-  · intro t h; have a := extrema i t h;
-    exact ⟨symmetric i t h, a.1, a.2.1, a.2.2.1, a.2.2.2.1⟩
+  · exact fun t h ↦ ⟨symmetric i t h, extrema i t h⟩
   · exact congrArg (fun s : S ↦ s.2.1) (endOK i)
   · exact congrArg (fun s : S ↦ s.2.2) (endOK i)
 
