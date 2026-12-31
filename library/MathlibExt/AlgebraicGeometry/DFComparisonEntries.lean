@@ -36,37 +36,16 @@ namespace MathlibExt.AlgebraicGeometry.DFComparison
 
 section Tensor
 
--- Naturality before specializing the sheafification adjunction.
-variable {P Q : Type*} [Category P] [MonoidalCategory P] [Category Q]
-  {S : P ⥤ Q} {G : Q ⥤ P} (adj : S ⊣ G)
-
-private lemma unit_naturality {A B : Q} (a : A ⟶ B) :
-    S.map (𝟙 (𝟙_ P) ⊗ₘ G.map a) ≫ S.map (λ_ (G.obj B)).hom ≫ adj.counit.app B =
-    (S.map (λ_ (G.obj A)).hom ≫ adj.counit.app A) ≫ a := by
-  rw [Category.assoc, ← Category.assoc, ← S.map_comp, id_tensorHom,
-    leftUnitor_naturality, S.map_comp, Category.assoc]
-  exact congrArg (S.map (λ_ (G.obj A)).hom ≫ ·) (adj.counit.naturality a)
-
-private lemma left_naturality {A B C D E F : P} (a : A ⟶ B) (c : C ⟶ D) (e : E ⟶ F) :
-    S.map ((adj.unit.app (A ⊗ C)) ▷ E) ≫ S.map (G.map (S.map (a ⊗ₘ c)) ⊗ₘ e) =
-      S.map ((a ⊗ₘ c) ⊗ₘ e) ≫ S.map ((adj.unit.app (B ⊗ D)) ▷ F) := by
-  rw [← S.map_comp, ← S.map_comp, whiskerRight_comp_tensorHom, tensorHom_comp_whiskerRight]
-  exact congrArg (fun k => S.map (k ⊗ₘ e)) (adj.unit.naturality (a ⊗ₘ c)).symm
-
-private lemma right_naturality {A B C D E F : P} (a : A ⟶ B) (c : C ⟶ D) (e : E ⟶ F) :
-    S.map ((α_ A C E).hom ≫ A ◁ adj.unit.app (C ⊗ E)) ≫ S.map (a ⊗ₘ G.map (S.map (c ⊗ₘ e))) =
-      S.map ((a ⊗ₘ c) ⊗ₘ e) ≫ S.map ((α_ B D F).hom ≫ B ◁ adj.unit.app (D ⊗ F)) := by
-  rw [← S.map_comp, ← S.map_comp, Category.assoc, whiskerLeft_comp_tensorHom,
-    ← Category.assoc _ (α_ B D F).hom, associator_naturality, Category.assoc,
-    tensorHom_comp_whiskerLeft]
-  exact congrArg (fun k => S.map ((α_ A C E).hom ≫ (a ⊗ₘ k))) (adj.unit.naturality (c ⊗ₘ e)).symm
-
 variable {X : Scheme.{u}} {A B C D E F : X.Modules} (a : A ⟶ B) (c : C ⟶ D) (e : E ⟶ F)
 
 private lemma unit_map : tensorMap (𝟙 (structureModule X)) a ≫ (tensorLeftUnit X B).hom =
     (tensorLeftUnit X A).hom ≫ a := by
-  rw [tensorMap_eq, (forgetModules X).map_id]
-  exact unit_naturality (moduleAdjunction X) a
+  rw [tensorMap_eq, (forgetModules X).map_id, tensorLeftUnit, tensorLeftUnit]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Category.assoc, id_tensorHom]
+  rw [← Functor.map_comp_assoc]
+  erw [leftUnitor_naturality]
+  rw [Functor.map_comp, Category.assoc]
+  exact congrArg (_ ≫ ·) ((moduleAdjunction X).counit.naturality a)
 
 private lemma swap_map :
     tensorMap a c ≫ (tensorSwap X B D).hom = (tensorSwap X A C).hom ≫ tensorMap c a := by
@@ -79,15 +58,18 @@ private def tripleMap : tripleTensor X A C E ⟶ tripleTensor X B D F :=
 
 private lemma left_map :
     tripleLeft X A C E ≫ tensorMap (tensorMap a c) e = tripleMap a c e ≫ tripleLeft X B D F := by
-  rw [tensorMap_eq, tensorMap_eq]
-  exact left_naturality (moduleAdjunction X) ((forgetModules X).map a)
-    ((forgetModules X).map c) ((forgetModules X).map e)
+  rw [tensorMap_eq, tensorMap_eq, tripleLeft, tripleLeft, tripleMap, ← Functor.map_comp,
+    ← Functor.map_comp, whiskerRight_comp_tensorHom, tensorHom_comp_whiskerRight]
+  exact congrArg (fun k => (sheafifyModules X).map (k ⊗ₘ _))
+    ((moduleAdjunction X).unit.naturality (_ ⊗ₘ _)).symm
 
 private lemma right_map :
     tripleRight X A C E ≫ tensorMap a (tensorMap c e) = tripleMap a c e ≫ tripleRight X B D F := by
-  rw [tensorMap_eq, tensorMap_eq]
-  exact right_naturality (moduleAdjunction X) ((forgetModules X).map a)
-    ((forgetModules X).map c) ((forgetModules X).map e)
+  rw [tensorMap_eq, tensorMap_eq, tripleRight, tripleRight, tripleMap, ← Functor.map_comp,
+    ← Functor.map_comp, Category.assoc, whiskerLeft_comp_tensorHom, associator_naturality_assoc,
+    tensorHom_comp_whiskerLeft]
+  exact congrArg (fun k => (sheafifyModules X).map ((α_ _ _ _).hom ≫ (_ ⊗ₘ k)))
+    ((moduleAdjunction X).unit.naturality (_ ⊗ₘ _)).symm
 
 end Tensor
 
@@ -124,6 +106,16 @@ public lemma square {x y : Entry D E} (h : x = y) :
       eqToHom (congrArg D.module (congrArg fst h)) ≫ y.iso.hom := by
   subst y
   simp
+
+/-- Two entries with the same first label `a`, whose second labels are equal by `q`, agree
+exactly when `i`, transported along `q`, is `j`. Here `hi` and `hj` say that `i` and `j`
+carry the section of `D` at `a` to the sections of `E` at `b` and `b'`. -/
+private lemma mk_eq_iff {a : A} {b b' : B} {i : D.module a ≅ E.module b}
+    {j : D.module a ≅ E.module b'} {hi : D.sectionMap a ≫ i.hom = E.sectionMap b}
+    {hj : D.sectionMap a ≫ j.hom = E.sectionMap b'} (q : b = b') :
+    (⟨a, b, i, hi⟩ : Entry D E) = ⟨a, b', j, hj⟩ ↔
+      i.hom ≫ eqToHom (congrArg E.module q) = j.hom :=
+  ⟨fun h => by simpa using square h, fun h => ext rfl q (by simpa using h)⟩
 
 /-- The unit entry has both labels equal to `1`. Its isomorphism goes through the
 structure module via the unit of `D` and the inverse unit of `E`. -/
@@ -178,44 +170,35 @@ private lemma mul_comm_entry (x y : Entry D E) : x * y = y * x := by
     Category.assoc, E.symmetry x.snd y.snd]
   simp
 
-private lemma left_product (x y z : Entry D E) :
-    (tripleLeft X _ _ _ ≫ tensorMap (D.multiplication x.fst y.fst).hom (𝟙 (D.module z.fst)) ≫
-      (D.multiplication (x.fst*y.fst) z.fst).hom) ≫ (x*y*z).iso.hom =
-    tripleMap x.iso.hom y.iso.hom z.iso.hom ≫ tripleLeft X _ _ _ ≫
-      tensorMap (E.multiplication x.snd y.snd).hom (𝟙 (E.module z.snd)) ≫
-      (E.multiplication (x.snd*y.snd) z.snd).hom := by
-  rw [Category.assoc, Category.assoc]
-  erw [mul_iso (x*y) z]
-  rw [← Category.assoc (tensorMap _ _),
-    ← tensorMap_comp, mul_iso, Category.id_comp, ← Category.assoc (tripleMap _ _ _),
-    ← left_map, Category.assoc, ← Category.assoc (tensorMap (tensorMap _ _) _),
-    ← tensorMap_comp, Category.comp_id]
-  rfl
-
-private lemma right_product (x y z : Entry D E) :
-    (tripleRight X _ _ _ ≫ tensorMap (𝟙 (D.module x.fst)) (D.multiplication y.fst z.fst).hom ≫
-      (D.multiplication x.fst (y.fst*z.fst)).hom) ≫ (x*(y*z)).iso.hom =
-    tripleMap x.iso.hom y.iso.hom z.iso.hom ≫ tripleRight X _ _ _ ≫
-      tensorMap (𝟙 (E.module x.snd)) (E.multiplication y.snd z.snd).hom ≫
-      (E.multiplication x.snd (y.snd*z.snd)).hom := by
-  rw [Category.assoc, Category.assoc]
-  erw [mul_iso x (y*z)]
-  rw [← Category.assoc (tensorMap _ _),
-    ← tensorMap_comp, mul_iso, Category.id_comp, ← Category.assoc (tripleMap _ _ _),
-    ← right_map, Category.assoc, ← Category.assoc (tensorMap _ (tensorMap _ _)),
-    ← tensorMap_comp, Category.comp_id]
-  rfl
+/-- Let `f` and `g` map into the source lines of entries `x` and `y`. Assume that `t` followed by
+the tensor of `a` and `b` is `m ≫ t'` (`ht`), that `f ≫ x.iso.hom = a ≫ c` (`hf`) and that
+`g ≫ y.iso.hom = b ≫ d` (`hg`). Then composing `t`, the tensor of `f` and `g`, multiplication
+in `D` and the isomorphism of `x * y` equals composing `m`, `t'`, the tensor of `c` and `d`
+and multiplication in `E`. -/
+private lemma comp_mul_iso (x y : Entry D E) {S T K L M N : X.Modules} {t : S ⟶ moduleTensor X K L}
+    {t' : T ⟶ moduleTensor X M N} {m : S ⟶ T} {f : K ⟶ D.module x.fst} {g : L ⟶ D.module y.fst}
+    {a : K ⟶ M} {b : L ⟶ N} {c : M ⟶ E.module x.snd} {d : N ⟶ E.module y.snd}
+    (ht : t ≫ tensorMap a b = m ≫ t') (hf : f ≫ x.iso.hom = a ≫ c)
+    (hg : g ≫ y.iso.hom = b ≫ d) :
+    (t ≫ tensorMap f g ≫ (D.multiplication x.fst y.fst).hom) ≫ (x * y).iso.hom =
+      m ≫ t' ≫ tensorMap c d ≫ (E.multiplication x.snd y.snd).hom := by
+  rw [Category.assoc, Category.assoc, mul_iso, ← Category.assoc (tensorMap f g), ← tensorMap_comp,
+    hf, hg, tensorMap_comp, Category.assoc, reassoc_of% ht]
 
 private lemma mul_assoc_entry (x y z : Entry D E) : x*y*z = x*(y*z) := by
   apply ext (mul_assoc x.fst y.fst z.fst) (mul_assoc x.snd y.snd z.snd)
-  have p := left_product x y z
-  have q := right_product x y z
+  have p := comp_mul_iso (x*y) z (left_map x.iso.hom y.iso.hom z.iso.hom) (mul_iso x y)
+    ((Category.id_comp _).trans (Category.comp_id _).symm)
+  have q := comp_mul_iso x (y*z) (right_map x.iso.hom y.iso.hom z.iso.hom)
+    ((Category.id_comp _).trans (Category.comp_id _).symm) (mul_iso y z)
+  change (_ ≫ _ ≫ (D.multiplication (x.fst*y.fst) z.fst).hom) ≫ _ =
+    _ ≫ _ ≫ _ ≫ (E.multiplication (x.snd*y.snd) z.snd).hom at p
   rw [D.associativity, E.associativity] at p
   have q' := congrArg (fun k => k ≫ eqToHom
     (congrArg E.module (mul_assoc x.snd y.snd z.snd).symm)) q
   simp only [Category.assoc] at p q'
-  rw [← q'] at p
-  have := (cancel_epi (tripleRight X (D.module x.fst) (D.module y.fst) (D.module z.fst))).mp p
+  have := (cancel_epi (tripleRight X (D.module x.fst) (D.module y.fst) (D.module z.fst))).mp
+    (p.trans q'.symm)
   have := (cancel_epi (tensorIso (Iso.refl (D.module x.fst))
     (D.multiplication y.fst z.fst)).hom).mp this
   have := (cancel_epi (D.multiplication x.fst (y.fst*z.fst)).hom).mp this
@@ -480,8 +463,7 @@ private lemma glue_fixed (hS : S ∈ X.smallEtaleTopology U)
     rw [← cancel_mono (Q.reindex f b).hom, Category.assoc, sq f hf, ← Category.assoc,
       P.reindex_section, Q.reindex_section, he f hf]
   refine ⟨⟨a, b, i, sec⟩, fun V f hf => ?_⟩
-  refine Entry.ext (x := res P Q f ⟨a,b,i,sec⟩) (y := ⟨_, _, e f hf, he f hf⟩) rfl rfl ?_
-  simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
+  refine (Entry.mk_eq_iff rfl).mpr ((Category.comp_id _).trans ?_)
   exact (cancel_epi (P.reindex f a).hom).mp ((res_iso P Q f ⟨a, b, i, sec⟩).trans (sq f hf))
 
 private lemma separated (hS : S ∈ X.smallEtaleTopology U) {x y : At P Q U}
@@ -498,8 +480,7 @@ private lemma separated (hS : S ∈ X.smallEtaleTopology U) {x y : At P Q U}
   have ij : i.hom = j.hom := by
     apply EtaleLineComparison.hom_ext hS ((Q.chart U).line b)
     intro V f hf
-    have w := Entry.square (h f hf)
-    rw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp] at w
+    have w := (Category.comp_id _).symm.trans ((Entry.mk_eq_iff rfl).mp (h f hf))
     apply (cancel_mono (Q.reindex f b).hom).mp
     exact (res_iso P Q f ⟨a,b,i,s⟩).symm.trans
       ((congrArg ((P.reindex f a).hom ≫ ·) w).trans (res_iso P Q f ⟨a,b,j,t⟩))
@@ -561,29 +542,20 @@ variable {M N : MonoidSheaf X} {P : Structure M} {Q : Structure N} {k : M ⟶ N}
   ⟨a, k.hom.app (op U) a, h.comparison U a, h.section_eq U a⟩
 
 private lemma entry_one (U : X.Etale) : entry h U 1 = 1 := by
-  refine Entry.ext (x := entry h U 1) (y := 1) rfl (map_one (k.hom.app (op U)).hom) ?_
-  rw [eqToHom_refl, Category.id_comp, Entry.one_iso, ← cancel_mono (Q.chart U).unit.hom,
-    Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  exact h.unit U
+  refine (Entry.mk_eq_iff (map_one (k.hom.app (op U)).hom)).mpr ?_
+  simpa using (Iso.eq_comp_inv _).mpr ((Category.assoc _ _ _).trans (h.unit U))
 
 private lemma entry_mul (U : X.Etale) (a b : M.obj.obj (op U)) :
     entry h U (a*b) = entry h U a * entry h U b := by
-  refine Entry.ext (x := entry h U (a*b)) (y := entry h U a * entry h U b) rfl
-    (map_mul (k.hom.app (op U)).hom a b) ?_
-  rw [eqToHom_refl, Category.id_comp, ← cancel_epi ((P.chart U).multiplication a b).hom,
-    ← Category.assoc]
-  change (((P.chart U).multiplication a b).hom ≫ (h.comparison U (a*b)).hom) ≫ _ = _
-  rw [← h.multiplication, Category.assoc, Category.assoc, eqToHom_trans,
-    eqToHom_refl, Category.comp_id]
-  exact (Entry.mul_iso (entry h U a) (entry h U b)).symm
+  refine ((Entry.mk_eq_iff (map_mul (k.hom.app (op U)).hom a b).symm).mpr ?_).symm
+  rw [← cancel_epi ((P.chart U).multiplication a b).hom, ← h.multiplication]
+  exact (reassoc_of% (Entry.mul_iso (entry h U a) (entry h U b))) _
 
 private lemma entry_res {U V : X.Etale} (f : V ⟶ U) (a : M.obj.obj (op U)) :
     res P Q f (entry h U a) = entry h V (M.obj.map f.op a) := by
-  refine Entry.ext (x := res P Q f (entry h U a)) (y := entry h V _) rfl
-    (sheafMapNaturality k f a) ?_
-  rw [eqToHom_refl, Category.id_comp, ← cancel_epi (P.reindex f (entry h U a).fst).hom,
-    ← Category.assoc, res_iso, Category.assoc]
-  exact h.reindexing f a
+  refine (Entry.mk_eq_iff (sheafMapNaturality k f a)).mpr ?_
+  rw [← cancel_epi (P.reindex f a).hom, ← h.reindexing]
+  exact (reassoc_of% (res_iso P Q f (entry h U a))) _
 
 /-- The graph of a monoidal cartesian comparison as a morphism of sheaves of monoids. -/
 @[expose] public def graph : M ⟶ sheaf P Q where
@@ -625,30 +597,18 @@ public theorem exists_comparison : ∃ c : ComparisonAlong k P Q, ∀ U a,
     (get s U a).mk_atLabels _ _
   refine ⟨⟨e, he, ?_, ?_, ?_⟩, hv⟩
   · intro U
-    have h : v U 1 = 1 := (hv U 1).trans (map_one (s.hom.app (op U)).hom)
-    have w := Entry.square h
-    rw [eqToHom_refl, Category.id_comp, Entry.one_iso] at w
-    have w' := congrArg (· ≫ (Q.chart U).unit.hom) w
-    rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id] at w'
-    exact w'
+    have w := (Entry.mk_eq_iff (map_one (k.hom.app (op U)).hom)).mp
+      ((hv U 1).trans (map_one (s.hom.app (op U)).hom))
+    simpa using (Category.assoc _ _ _).symm.trans ((Iso.eq_comp_inv _).mp w)
   · intro U a b
-    have h : v U a * v U b = v U (a*b) := by
-      rw [hv, hv, hv]
-      exact (map_mul (s.hom.app (op U)).hom a b).symm
-    have w := Entry.square h
-    rw [eqToHom_refl, Category.id_comp] at w
-    have w' := congrArg (((P.chart U).multiplication (v U a).fst (v U b).fst).hom ≫ ·) w
-    rw [← Category.assoc, Entry.mul_iso, Category.assoc] at w'
-    exact w'
+    have w := (Entry.mk_eq_iff (map_mul (k.hom.app (op U)).hom a b).symm).mp
+      (show v U a * v U b = v U (a*b) by
+        simpa only [hv] using (map_mul (s.hom.app (op U)).hom a b).symm)
+    exact ((reassoc_of% (Entry.mul_iso (v U a) (v U b))) _).symm.trans (congrArg (_ ≫ ·) w)
   · intro U V f a
-    have h : res P Q f (v U a) = v V (M.obj.map f.op a) := by
-      rw [hv, hv]
-      exact sheafMapNaturality s f a
-    have w := Entry.square h
-    rw [eqToHom_refl, Category.id_comp] at w
-    have w' := congrArg ((P.reindex f (v U a).fst).hom ≫ ·) w
-    rw [← Category.assoc, res_iso, Category.assoc] at w'
-    exact w'
+    have w := (Entry.mk_eq_iff (sheafMapNaturality k f a)).mp
+      ((congrArg (res P Q f) (hv U a)).trans ((sheafMapNaturality s f a).trans (hv V _).symm))
+    exact ((reassoc_of% (res_iso P Q f (v U a))) _).symm.trans (congrArg (_ ≫ ·) w)
 
 end Graph
 
