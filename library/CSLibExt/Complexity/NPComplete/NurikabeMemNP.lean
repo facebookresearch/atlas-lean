@@ -10,10 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.NurikabeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.Linarith
@@ -37,7 +37,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.Nurikabe
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory SimpleGraph
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open Cslib.Complexity.PolynomialEncoding.Decoded
 
 private structure Mark where
   tag : ℕ
@@ -547,125 +546,35 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
 
 /-! ### Polynomial-time checks on records -/
 
-section Tests
-
-variable {Γ : Type} [BitstringEncoding Γ] {e f : Γ → Entry}
-
-private structure Fields (e : Γ → Entry) : Prop where
-  r : Readable fun s => (e s).r
-  c : Readable fun s => (e s).c
-  tag : Readable fun s => (e s).a.tag
-  depth : Readable fun s => (e s).a.depth
-  slot : Readable fun s => (e s).a.slot
-  total : Readable fun s => (e s).a.total
-
-private theorem fields {q : Γ → Row} (h : Readable q) : Fields (fun s => readEntry (q s)) :=
-  ⟨h.fst, h.snd.fst, h.snd.snd.fst, h.snd.snd.snd.fst, h.snd.snd.snd.snd.fst,
-    h.snd.snd.snd.snd.snd⟩
-
-private theorem Fields.near (u : Fields e) (v : Fields f) : Test fun s => (e s).Near (f s) :=
-  (((Test.eq (u.r.add (.const 1)) v.r).or (Test.eq (v.r.add (.const 1)) u.r)).and
-    (Test.eq u.c v.c)).or (((Test.eq (u.c.add (.const 1)) v.c).or
-      (Test.eq (v.c.add (.const 1)) u.c)).and (Test.eq u.r v.r))
-
-private theorem Fields.clue {a : Γ → ℕ} (u : Fields e) (hl : Readable a) :
-    Test fun s => (e s).a.Clue (a s) :=
-  (((Test.eq u.tag (.const 0)).or (Test.eq u.depth (.const 0)).not).imp
-    (Test.eq hl (.const 0))).and ((Test.eq u.tag (.const 0)).not.imp
-      ((Test.eq u.depth (.const 0)).imp (Test.eq hl u.total)))
-
-private theorem Fields.pair (u : Fields e) (v : Fields f) : Test fun s => (e s).Pair (f s) := by
-  have eq : Test fun s => (e s).a = (f s).a := by
-    have ext (x y : Mark) : x = y ↔ x.tag = y.tag ∧ x.depth = y.depth ∧
-        x.slot = y.slot ∧ x.total = y.total := by cases x; cases y; simp
-    simp only [ext]
-    exact (Test.eq u.tag v.tag).and ((Test.eq u.depth v.depth).and ((Test.eq u.slot v.slot).and
-      (Test.eq u.total v.total)))
-  have same := (Test.eq u.r v.r).and (Test.eq u.c v.c)
-  have tags := Test.eq u.tag v.tag
-  exact ((Test.eq u.r v.r).imp ((Test.eq u.c v.c).imp eq)).and
-    (((u.near v).imp ((Test.eq u.tag (.const 0)).not.imp
-      ((Test.eq v.tag (.const 0)).not.imp tags))).and
-      (tags.imp ((Test.eq u.total v.total).and (((Test.eq u.slot v.slot).imp same).and
-        ((Test.eq u.depth (.const 0)).imp ((Test.eq v.depth (.const 0)).imp same))))))
-
-private theorem testRow {b : Γ → NurikabeInstance} {w : Γ → List Row} {q : Γ → Row}
-    (hb : Readable b) (hc : Readable fun s => cols (b s)) (hw : Readable w) (hq : Readable q) :
-    Test fun s => entryOk (rows (b s)) (cols (b s)) (fun r c => ((b s).getD r []).getD c 0)
-      (table (w s)) (readEntry (q s)) := by
-  have u := fields hq
-  have a := fields (hq.lift (β := Row))
-  have d := fields (Readable.input (Γ := Γ × Row)).snd
-  have down := Test.eq (a.r.add (.const 1)) d.r
-  have right := Test.eq (a.c.add (.const 1)) d.c
-  have row := Test.eq a.r d.r
-  have col := Test.eq a.c d.c
-  have tag := Test.eq a.tag d.tag
-  have black := Test.eq d.tag (.const 0)
-  unfold entryOk Steps NoPool BlackAt
-  simp only [table, Set.exists_mem_image, Set.forall_mem_image, Set.mem_ofPred_eq]
-  apply Test.and (Test.lt u.r hb.len)
-  apply Test.and (Test.lt u.c hc)
-  apply Test.and
-  · apply Test.or (Test.eq (u.r.add (.const 1)) hb.len)
-    exact Test.ex hw (down.and col)
-  apply Test.and
-  · apply Test.or (Test.eq (u.c.add (.const 1)) hc)
-    exact Test.ex hw (row.and right)
-  apply Test.and (u.clue ((hb.get u.r []).get u.c 0))
-  apply Test.and (Test.all hw (a.pair d))
-  apply Test.and
-  · apply Test.and
-    · apply Test.or (Test.eq u.depth (.const 0))
-      exact Test.ex hw (tag.and ((a.near d).and (Test.lt d.depth a.depth)))
-    apply Test.and (Test.lt u.slot u.total)
-    apply Test.and
-    · apply Test.or (Test.eq u.slot (.const 0))
-      exact Test.ex hw (tag.and (Test.eq (d.slot.add (.const 1)) a.slot))
-    · apply Test.or (Test.eq (u.slot.add (.const 1)) u.total)
-      exact Test.ex hw (tag.and (Test.eq (a.slot.add (.const 1)) d.slot))
-  · apply Test.not
-    apply Test.and (Test.eq u.tag (.const 0))
-    apply Test.and (Test.ex hw (black.and (row.and right)))
-    apply Test.and (Test.ex hw (black.and (down.and col)))
-    exact Test.ex hw (black.and (down.and right))
-
-end Tests
-
-private theorem testAccepts : Test fun s : NurikabeInstance × List Row => accepts s.1 s.2 := by
-  have h := Readable.input (Γ := NurikabeInstance × List Row)
-  have hc : Readable fun s : NurikabeInstance × List Row => cols s.1 := by
-    have eq (i : NurikabeInstance) : cols i = (i.getD 0 []).length := by cases i <;> rfl
-    simp only [eq]
-    exact (h.fst.get (.const 0) []).len
-  unfold accepts WellFormed Check
-  simp only [table, Set.exists_mem_image, Set.forall_mem_image, Set.mem_ofPred_eq]
-  apply Test.and
-  · apply Test.and (Test.lt (.const 0) h.fst.len)
-    apply Test.and (Test.lt (.const 0) hc)
-    apply Test.all h.fst
-    exact Test.eq Readable.input.snd.len hc.lift
-  apply Test.and
-  · apply Test.ex h.snd
-    exact (Test.eq Readable.input.snd.fst (.const 0)).and
-      (Test.eq Readable.input.snd.snd.fst (.const 0))
-  · apply Test.all h.snd
-    exact testRow h.fst.lift hc.lift h.snd.lift Readable.input.snd
-
 /-- **NURIKABE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
 public theorem nurikabe_mem_NP :
     nurikabeDec ∈ Cslib.Complexity.NP := by
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have hr : PolyDecodable Row := polyDecodable_prod hn (polyDecodable_prod hn
-    (polyDecodable_prod hn (polyDecodable_prod hn hp)))
-  refine DecodedInputTests.mem_NP_of_checks (good := fun i => WellFormed i ∧ NurikabeFeasible i)
-    (check := accepts) (polyDecodable_list (polyDecodable_list hn)) (polyDecodable_list hr)
-    (Polynomial.C 40 * (Polynomial.X + 1) ^ 2) (fun x => ?_) testAccepts
-    (fun _ _ h => ⟨h.1, h.2.sound (fun _ => rfl)⟩) (fun _ _ hx h => ?_)
+  classical
+  have test : PolyRaw fun s : NurikabeInstance × List Row => decide (accepts s.1 s.2) := by
+    simp only [accepts, WellFormed, rows, cols, Check, entryOk, Steps, NoPool, BlackAt, table,
+      Set.exists_mem_image, Set.forall_mem_image, Set.mem_ofPred_eq, Mark.Clue, Entry.Pair,
+      Entry.Near, Mark.Same, readEntry, Mark.mk.injEq]
+    -- Keep `∀ x ∈ l, ...` intact until it becomes a list scan, then rewrite implications.
+    simp only [↓List.decide_forall_mem, ↓List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+      ne_eq, decide_not]
+    simp only [imp_iff_not_or, Bool.decide_and, Bool.decide_or, decide_not]
+    fun_prop
+  have rowCanonical : PolyCanonical Row := by
+    repeat' first | exact polyCanonical_nat | apply polyCanonical_prod
+  have rowDecodable : PolyDecodable Row := by
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ NurikabeFeasible i)
+    (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+    (polyCanonical_list rowCanonical) (polyDecodable_list rowDecodable) (fun x => ?_) test ?_
+    (Polynomial.C 40 * (Polynomial.X + 1) ^ 2) ?_
   · cases hx : bitDecode (α := NurikabeInstance) x <;> simp [nurikabeDec, hx]
-  · obtain ⟨hw, p, hs⟩ := h
-    simpa using complete hx hw hs
+  · intro i w h
+    have ha := of_decide_eq_true h
+    exact ⟨ha.1, ha.2.sound (fun _ => rfl)⟩
+  · rintro i ⟨hw, p, hs⟩
+    obtain ⟨w, ha, hl⟩ := complete (bitDecode_bitEncode i) hw hs
+    exact ⟨w, decide_eq_true ha, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Nurikabe
