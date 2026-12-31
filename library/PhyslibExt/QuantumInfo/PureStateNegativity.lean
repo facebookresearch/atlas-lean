@@ -99,22 +99,6 @@ private lemma frame_isometry (hU : U.Isometry) (hV : V.Isometry) : (frame U V).I
   unfold Matrix.Isometry at hC hV ⊢
   rw [frame, conjTranspose_kronecker, ← mul_kronecker_mul, hC, hV, one_kronecker_one]
 
-/- Embedding the Schmidt core in the local spaces preserves its trace norm. -/
-private lemma frame_traceNorm (s : Fin r → ℝ) (hU : U.Isometry) (hV : V.Isometry) :
-    (frame U V * core s * (frame U V)ᴴ).traceNorm = (core s).traceNorm := by
-  -- The trace-norm lemmas use classical equality on the column labels.
-  let : DecidableEq (Fin r × Fin r) := Classical.decEq _
-  have hF : (frame U V).Isometry := by
-    convert frame_isometry hU hV using 1
-  rw [traceNorm_isometry_right hF, traceNorm_isometry_left hF]
-
-/- Embedding the Schmidt core in the local spaces preserves its trace. -/
-private lemma frame_trace (s : Fin r → ℝ) (hU : U.Isometry) (hV : V.Isometry) :
-    (frame U V * core s * (frame U V)ᴴ).trace = (core s).trace := by
-  have hF := frame_isometry hU hV
-  unfold Matrix.Isometry at hF
-  rw [trace_mul_comm, ← Matrix.mul_assoc, hF, Matrix.one_mul]
-
 end
 
 section
@@ -169,58 +153,25 @@ private lemma core_traceNorm (s : Fin r → ℝ) (hs : ∀ i, 0 ≤ s i) :
     flip.permMatrix_mem_unitaryGroup).1
   rw [hcore, Matrix.traceNorm_isometry_left hiso,
     PhyslibExt.QuantumInfo.TraceNormDuality.traceNorm_diagonal]
-  simp only [w, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hs _) (hs _))]
-  rw [Fintype.sum_prod_type, pow_two, Finset.sum_mul]
-  simp only [Finset.mul_sum]
+  simp only [w, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hs _) (hs _)),
+    Fintype.sum_prod_type, pow_two, Fintype.sum_mul_sum]
 
 /- Only fixed points of the flip contribute to the trace. -/
 private lemma core_trace (s : Fin r → ℝ) : (core s).trace = ((∑ i, s i ^ 2 : ℝ) : ℂ) := by
-  rw [Matrix.trace, Fintype.sum_prod_type, Complex.ofReal_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  have hfixed (j : Fin r) : (i, j) = (i, j).swap ↔ j = i := by
-    simp [Prod.mk.injEq, eq_comm]
-  change (∑ j : Fin r, if (i, j) = (i, j).swap then ((s i * s j : ℝ) : ℂ) else 0) = _
-  simp_rw [hfixed]
-  simp [pow_two]
+  simp [Matrix.trace, core, Fintype.sum_prod_type, Prod.ext_iff, eq_comm, pow_two]
 
 end
 
 section
 
-private theorem pure_partialT_trace {a b : Type*} [Fintype a] [Fintype b]
-    [DecidableEq a] [DecidableEq b] (ψ : Ket (a × b)) :
-    (partialTransposeLeft (MState.pure ψ).m).trace = 1 := by
-  have hn : ∑ i, ‖ψ i‖ ^ 2 = 1 := ψ.normalized'
-  calc
-    _ = ∑ i, ((‖ψ i‖ ^ 2 : ℝ) : ℂ) := by
-      simp only [Matrix.trace, diag_apply, partialTransposeLeft, of_apply, MState.pure_apply,
-        Prod.mk.eta]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [Complex.sq_norm, Complex.mul_conj]
-    _ = 1 := by exact_mod_cast hn
-
 private theorem sum_square_split {r : ℕ} (s : Fin r → ℝ) :
     (∑ i, s i) ^ 2 = ∑ i, s i ^ 2 + 2 * (∑ i, ∑ j with i < j, s i * s j) := by
-  have splitTerm (i j : Fin r) : s i * s j =
-      (if i = j then s i ^ 2 else 0) + (if i < j then s i * s j else 0) +
-        (if j < i then s j * s i else 0) := by
-    rcases lt_trichotomy i j with h | rfl | h
-    · simp [h, h.ne, h.not_gt]
-    · simp [pow_two]
-    · simp [h, h.ne', h.not_gt, mul_comm]
-  have hfull := congrArg (fun f : Fin r → Fin r → ℝ ↦ ∑ i, ∑ j, f i j)
-    (funext fun i ↦ funext (splitTerm i))
-  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at hfull
-  have hswap : (∑ i, ∑ j, if j < i then s j * s i else 0) =
-      ∑ i, ∑ j, if i < j then s i * s j else 0 := Finset.sum_comm
-  rw [hswap] at hfull
-  have hp : (∑ i, s i) ^ 2 = ∑ i, ∑ j, s i * s j := by
-    rw [pow_two, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.mul_sum _ _ _
-  rw [hp, hfull, two_mul]
-  simp only [Finset.sum_filter, add_assoc]
+  induction r with
+  | zero => simp
+  | succ n ih =>
+    simp only [Finset.sum_filter] at ih ⊢
+    simp [Fin.sum_univ_succ, add_sq, ih, ← Finset.mul_sum]
+    ring
 
 end
 
@@ -299,11 +250,15 @@ public theorem pure_traceNorm_and_negativity [Fintype a] [Fintype b] [DecidableE
     (partialTransposeLeft (MState.pure ψ).m).traceNorm = (∑ i, s i) ^ 2 ∧
       negativity (MState.pure ψ) = ∑ i, ∑ j with i < j, s i * s j := by
   have h := partialT_pure_factor ψ U V s hψ
-  have ht := pure_partialT_trace ψ
-  rw [h, frame_trace s hU hV, core_trace] at ht
+  have hF := frame_isometry hU hV
+  have ht : (partialTransposeLeft (MState.pure ψ).m).trace = 1 := (MState.pure ψ).tr'
+  rw [h, Matrix.trace_mul_cycle, show (frame U V)ᴴ * frame U V = 1 from hF, Matrix.one_mul,
+    core_trace] at ht
   have hnorm : ∑ i, s i ^ 2 = 1 := by exact_mod_cast ht
   have htn : (partialTransposeLeft (MState.pure ψ).m).traceNorm = (∑ i, s i) ^ 2 := by
-    rw [h, frame_traceNorm s hU hV, core_traceNorm s hs]
+    -- The trace-norm lemmas use classical equality on the column labels.
+    rw [h, traceNorm_isometry_right (by convert hF), traceNorm_isometry_left (by convert hF),
+      core_traceNorm s hs]
   refine ⟨htn, ?_⟩
   rw [negativity, htn, sum_square_split, hnorm]
   ring
