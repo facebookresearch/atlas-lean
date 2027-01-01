@@ -6,5 +6,6 @@
 - [A boundary gap for centered maximal averages of a ball indicator](boundary-gap-for-maximal-averages-of-a-ball-indicator.md)
 - [Centered maximal averages for Radon measures](centered-maximal-averages-for-radon-measures/README.md)
 - [Centered maximal averages of radial powers](centered-maximal-averages-of-radial-powers/README.md)
-- [Selecting covering open intervals with overlap at most two](covering-open-intervals-with-overlap-at-most-two.md)
+- [Three overlapping open intervals have one covered by the other two](three-overlapping-open-intervals-covered-by-two.md)
+- [Finite open interval subcover with overlap at most two](open-interval-subcover-overlap-at-most-two.md)
 - [Uncentered maximal inequalities for Radon measures on the line](uncentered-maximal-inequalities-for-radon-measures-on-the-line.md)

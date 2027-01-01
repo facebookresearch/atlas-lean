@@ -52,7 +52,7 @@ For the nonnegative, possibly infinite $\mathcal M_\mu f$, write its $p$th power
 ## Proof depends on
 
 - [Compactness by finite subcovers](../../../Topology/compactness/compact-subsets/finite-subcover.md): pass from the witnessing intervals to a finite cover of the compact set.
-- [Selecting covering open intervals with overlap at most two](covering-open-intervals-with-overlap-at-most-two.md): keep original intervals that still cover the compact set, with no point in three of them.
+- [Finite open interval subcover with overlap at most two](open-interval-subcover-overlap-at-most-two.md): keep original intervals that still cover the compact set, with no point in three of them.
 - [Countable subadditivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): bound the mass of the compact set by the sum of the interval masses.
 - [Layer-cake formula for powers](../../integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md): slicing the power integral at height $t$ gives its distribution integral; the endpoint at a single height does not change the inner Lebesgue integral.
 - [Tonelli's theorem for iterated integrals](../../integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): exchange the nonnegative height and space integrals.
