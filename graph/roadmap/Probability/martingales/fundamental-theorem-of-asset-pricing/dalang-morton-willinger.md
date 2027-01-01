@@ -15,7 +15,8 @@ None.
 ## Proof depends on
 
 - [Conditional one-period fundamental theorem of asset pricing](conditional-one-period-ftap.md)
-- [No arbitrage reduces to one-period no arbitrage](no-arbitrage-reduces-to-one-period.md)
+- [Multi-period no arbitrage implies conditional one-period no arbitrage](no-arbitrage-implies-one-period-no-arbitrage.md)
+- [Conditional one-period no arbitrage implies multi-period no arbitrage](one-period-no-arbitrage-implies-no-arbitrage.md)
 - [An equivalent measure with bounded density under which the prices are integrable](equivalent-measure-with-integrable-prices.md)
 - [A one-period change of measure keeps the later martingale increments](one-period-change-of-measure-keeps-later-increments.md)
 - [Conditional Bayes formula under an absolutely continuous change of measure](../../foundations/conditional-expectation-and-conditioning/cond-exp-bayes-density.md), which turns the conditional mean 0 of an increment under the measure of the conditional one-period theorem into the hypothesis of the page on the change of measure.
