@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.Numerical.PhysicalErrorBudgets
+import MathlibExt.Analysis.SpecialFunctions.Integrals.AffineReciprocal
 
 /-!
 # Two-cell bar: solve residual, load quadrature and reconstructed displacement error
@@ -235,23 +236,6 @@ private lemma hat_mem_unit {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
   · rw [hat_right ⟨h, hx.2⟩]
     constructor <;> linarith [hx.2]
 
-/-- The integral of a polynomial of degree at most two over `[a, b]`. -/
-private lemma integral_quad (a b c0 c1 c2 : ℝ) :
-    ∫ x in a..b, (c0 + c1 * x + c2 * x ^ 2) =
-      c0 * (b - a) + c1 * (b ^ 2 - a ^ 2) / 2 + c2 * (b ^ 3 - a ^ 3) / 3 := by
-  have hG : ∀ x ∈ Set.uIcc a b, HasDerivAt
-      (fun x => c0 * x + c1 * x ^ 2 / 2 + c2 * x ^ 3 / 3) (c0 + c1 * x + c2 * x ^ 2) x := by
-    intro x _
-    have h := (((hasDerivAt_id' x).const_mul c0).add
-      (((hasDerivAt_pow 2 x).const_mul c1).div_const 2)).add
-      (((hasDerivAt_pow 3 x).const_mul c2).div_const 3)
-    convert h using 1
-    norm_num
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hG
-    ((by fun_prop : Continuous fun x : ℝ => c0 + c1 * x + c2 * x ^ 2).intervalIntegrable _ _)]
-  ring
-
 /-- The interior hat is continuous. -/
 private lemma continuous_hat : Continuous (hat twoCells 1) :=
   continuous_p1 twoCells _
@@ -272,7 +256,7 @@ private lemma integral_hat : ∫ x in (0 : ℝ)..1, hat twoCells 1 x = 1 / 2 := 
     rw [Set.uIcc_of_le (by norm_num)] at hx
     rw [hat_right hx]
     ring
-  rw [e0, e1, integral_quad, integral_quad]
+  rw [e0, e1, integral_quadratic, integral_quadratic]
   norm_num
 
 /-- `∫₀¹ φ² = 1 / 3`. -/
@@ -292,7 +276,7 @@ private lemma integral_hat_sq : ∫ x in (0 : ℝ)..1, hat twoCells 1 x ^ 2 = 1 
     rw [Set.uIcc_of_le (by norm_num)] at hx
     rw [hat_right hx]
     ring
-  rw [e0, e1, integral_quad, integral_quad]
+  rw [e0, e1, integral_quadratic, integral_quadratic]
   norm_num
 
 /-- `∫₀¹ (φ')² = 4`, the assembled unit entry, by `energy_hat_hat`. -/

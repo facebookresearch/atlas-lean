@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/theories-of-fields/finite-undecidability.md"}], "id": "af_0455f99add9af1bc0ecc5692", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.FinitelyUndecidableWanted.FiniteUndecidability"}}]}

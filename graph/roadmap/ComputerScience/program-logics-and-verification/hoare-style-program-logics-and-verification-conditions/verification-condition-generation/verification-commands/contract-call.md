@@ -13,14 +13,6 @@ This describes what a caller may conclude from the contract, not the callee's ex
 
 The separate body check is `assume P(x); body; assert Q(x,r)` in the verification language. Since the parameter is unchanged, it denotes the same input at both assertions. The check does not require the procedure to return and does not model writes to shared memory.
 
-## Depends on
-
-- [Executions of verification commands](executions.md)
-
-## Proof depends on
-
-Definition only.
-
 ## Sources
 
 - Peter Müller, [*Building Deductive Program Verifiers*](https://pm.inf.ethz.ch/publications/Mueller19.pdf), §2.2, “Procedures”: body and call encodings for one parameter and one result without global state, including the fresh temporary when the actual argument mentions the result variable.

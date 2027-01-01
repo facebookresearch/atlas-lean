@@ -27,10 +27,11 @@ This module defines LTI structures (`LTIStructure`) over a parameter domain, com
 state matrices (`IsCompartmentalMatrix`, `IsCompartmental`), the resolvent (`resolvent`) and
 the initial-condition and input transfers (`transferV`, `transferW`), and proves degree
 bounds for every transfer entry in lowest terms at parameters in the domain
-(`transfer_degree_bounds`): under positive state, output and parameter dimensions, a nonempty
-parameter domain, a positive observation horizon, and the almost-everywhere non-equilibrium
-hypothesis when there are no inputs, each denominator has degree at most the state dimension,
-and on compartmental structures each numerator has degree at most one less.
+(`transfer_degree_bounds`): for any dimensions `n, m, k, p : ℕ` and any `LTIStructure`
+(whose parameter domain `Θ` is open by construction), each denominator has degree at most the
+state dimension `n`, and on compartmental structures each numerator has degree at most `n - 1`
+(with natural-number subtraction: at `n = 0` the transfers vanish, their numerators have
+`natDegree` zero, and `0 - 1 = 0`).
 
 ## References
 
@@ -350,37 +351,23 @@ noncomputable def transferW {n m k p : ℕ} (S : LTIStructure n m k p)
   (S.C θ).map RatFunc.C * resolvent S θ * (S.B θ).map RatFunc.C
 
 
-/-- **Degree bounds for LTI transfer functions.** Let `n, k, p > 0`, let `Θ` be nonempty and
-`τ > 0`. For every `θ ∈ Θ`, each entry of `V = C(sI - A)⁻¹x₀` and of `W = C(sI - A)⁻¹B`, in
-lowest terms, has denominator degree at most `n`; if the structure is compartmental, each has
-numerator degree at most `n - 1`. The hypotheses are those of the whole test: positive state,
-output and parameter dimensions, a nonempty open parameter domain, a positive observation
-horizon `τ`, and, when there are no inputs, an initial state that is not an equilibrium
-(`A(θ) x₀(θ) ≠ 0`) for almost every parameter.
+/-- **Degree bounds for LTI transfer functions.** For any dimensions `n, m, k, p : ℕ` and any
+`LTIStructure n m k p` (whose parameter domain `Θ` is open), for every `θ ∈ Θ`, each entry of
+`V = C(sI - A)⁻¹x₀` and of `W = C(sI - A)⁻¹B`, in lowest terms, has denominator degree at most `n`;
+if the structure is compartmental, each has numerator degree at most `n - 1` (in `ℕ`, so at `n = 0`
+the transfers are zero, their numerators have `natDegree` zero, and `n - 1 = 0`).
 
 Source: J. M. Whyte, "Model Structures and Structural Identifiability: What?
 Why? How?", MATRIX Book Series, Springer, 2021, pp. 185–213,
 https://doi.org/10.1007/978-3-030-62497-2_10; preprint arXiv:2101.06382,
 https://doi.org/10.48550/arXiv.2101.06382 (transfer-matrix definition and degree property). -/
-public theorem transfer_degree_bounds (n m k p : ℕ)
-    (hn : 0 < n) (hk : 0 < k) (hp : 0 < p)
-    (S : LTIStructure n m k p) (hΘ : S.Theta.Nonempty)
-    (τ : ℝ) (hτ : 0 < τ)
-    (heq : m = 0 → ∀ᵐ θ ∂(volume.restrict S.Theta),
-      (S.A θ).mulVec (S.x0 θ) ≠ 0) :
+public theorem transfer_degree_bounds (n m k p : ℕ) (S : LTIStructure n m k p) :
     (∀ θ ∈ S.Theta, ∀ i, (transferV S θ i).denom.natDegree ≤ n) ∧
     (∀ θ ∈ S.Theta, ∀ i j, (transferW S θ i j).denom.natDegree ≤ n) ∧
     (IsCompartmental S → ∀ θ ∈ S.Theta,
       (∀ i, (transferV S θ i).num.natDegree ≤ n - 1) ∧
       (∀ i j, (transferW S θ i j).num.natDegree ≤ n - 1))
     := by
-  have _ := hn
-  have _ := hk
-  have _ := hp
-  have _ := hΘ
-  have _ := τ
-  have _ := hτ
-  have _ := heq
   refine ⟨?_, ?_, ?_⟩
   · intro θ _ i
     obtain ⟨Q, hQdeg, hQeq⟩ := transferV_rep (S.A θ) (S.C θ) (S.x0 θ) i

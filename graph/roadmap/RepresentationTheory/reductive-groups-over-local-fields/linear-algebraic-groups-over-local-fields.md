@@ -28,16 +28,8 @@ groups take as their setting.
 
 ## Expansion
 
-A good expansion has definition pages for linear algebraic groups, connected reductive groups and split
-tori, statement pages for the topology of rational points over a local field (the $\ell$-group property
-in the non-archimedean case and the Lie group structure in the real case) and for the existence and
-conjugacy of maximal compact subgroups of real points, each citing a pinned source with locators
-besides those below.
 
-It also writes out these steps of its own proof:
-
-- the local compactness of $\mathrm{M}_N(F) \cong F^{N^2}$ for a local field $F$, and the closedness of the image of a closed embedding, for the topology of rational points.
-- the passage from the identity component $\mathbf{G}(\mathbb{R})^0$ to $\mathbf{G}(\mathbb{R})$, which has finitely many components, for the extension to $\mathbf{G}(\mathbb{R})$.
+The maximal compact subgroup lemma records that every maximal compact subgroup of the full real point group meets every connected component. The remaining steps are to define linear algebraic groups, connected reductive groups, and split tori; prove that the rational-point topology is independent of the embedding and locally compact, with a compact open congruence basis in the non-archimedean case and a Lie group structure in the real case; and use the finiteness of the real components to apply the Lie group theorem on existence and conjugacy of maximal compact subgroups in the full real point group.
 
 ## Depends on
 
@@ -51,6 +43,7 @@ It also writes out these steps of its own proof:
 - [Compactness of the completed ring of integers](../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/is-compact-adic-completion-integers.md), for the local compactness of the completions of number fields, whose rings of integers are compact open subrings
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for the closed subgroup theorem, in the real case; and for E. Cartan's conjugacy theorem and the Cartan decomposition, for the conjugacy of maximal compact subgroups in the connected linear semisimple case; and for the existence and conjugacy of maximal compact subgroups of Lie groups with finitely many components, which with the finiteness of the components of $\mathbf{G}(\mathbb{R})$ gives the extension to $\mathbf{G}(\mathbb{R})$
 - [Finiteness of the connected components of real algebraic varieties and groups](connected-components-of-real-algebraic-groups.md), for the finiteness of the connected components of real algebraic sets and of $\mathbf{G}(\mathbb{R})$, in the real case
+- [Maximal compact subgroups meet every component of the real points of a connected reductive group](maximal-compact-meets-real-components.md), for the intersection of a maximal compact subgroup with every connected component of the full real point group
 
 ## Sources
 

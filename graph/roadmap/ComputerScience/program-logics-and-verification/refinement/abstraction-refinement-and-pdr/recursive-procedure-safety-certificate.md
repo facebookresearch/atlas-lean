@@ -13,14 +13,6 @@ $$
 
 Here $\models_T$ denotes truth in every model of $T$, and an empty tuple contributes no quantifiers.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Komuravelli, A. Gurfinkel, and S. Chaki, "SMT-based Model Checking for Recursive Programs", CAV (2014), arXiv:1405.4028v2, Section 3, p. 7, definition of a safety proof.

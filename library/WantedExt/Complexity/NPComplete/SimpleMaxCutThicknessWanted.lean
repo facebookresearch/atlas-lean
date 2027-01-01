@@ -27,19 +27,13 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutThicknessDefs
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutThicknessHardness
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutThickness
-
-open MetaMathlibExt.Complexity.NPComplete.MaxCut (MaxCutInstance MaxCutFeasible)
 
 /-!
 # SIMPLE MAX CUT on graphs of thickness at most k is NP-complete
@@ -64,10 +58,10 @@ directly and each `Gᵢ` checked by a polynomial-time planarity test.
 
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
 (`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused
-here as in `SimpleMaxCutDegreeThreeWanted`, plus `0 < K` as in [ND16]. The restriction is that
+here as in `SimpleMaxCutDegreeThreeDefs`, plus `0 < K` as in [ND16]. The restriction is that
 the graph has thickness at most `k`: the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and
+`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) holds for the same vertex count and
 edge list with the bound `k` (`withThickness`): the edges are split into `k` classes, each
 spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
 `SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).
@@ -76,53 +70,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The remaining request is membership in `Cslib.Complexity.NP`. The imported hardness theorem
+proves the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the vertex count `n`, the edge list, and the bound `K`; this is the MAXIMUM
-CUT instance type. -/
-abbrev SimpleMaxCutThicknessInstance := MaxCutInstance
-
-/-- The GRAPH THICKNESS instance with the same vertex count and edge list and the bound `k`. -/
-def withThickness (k : ℕ) (i : SimpleMaxCutThicknessInstance) :
-    GraphThickness.GraphThicknessInstance :=
-  (i.1, i.2.1, k)
-
-/-- Well-formedness of an instance for the fixed thickness bound `k`: a well-formed MAXIMUM CUT
-instance (a simple edge list on the vertices `0, ..., n - 1`) whose graph has thickness at most
-`k`, and `0 < K`. -/
-def WellFormed (k : ℕ) (i : SimpleMaxCutThicknessInstance) : Prop :=
-  MaxCut.WellFormed i ∧ GraphThickness.GraphThicknessFeasible (withThickness k i) ∧ 0 < i.2.2
-
-/-- A partition `V₁ = S`, `V₂ = V - S` with at least `K` edges between the two sets (the
-MAXIMUM CUT question). -/
-def SimpleMaxCutThicknessFeasible (i : SimpleMaxCutThicknessInstance) : Prop :=
-  MaxCutFeasible i
-
-open Classical in
-/-- SIMPLE MAX CUT on graphs of thickness at most `k`, for the fixed `k`, as a decision problem
-over bitstrings. -/
-noncomputable def simpleMaxCutThicknessDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SimpleMaxCutThicknessInstance) x with
-  | some i => decide (WellFormed k i ∧ SimpleMaxCutThicknessFeasible i)
-  | none => false
 
 /-- **SIMPLE MAX CUT on graphs of thickness at most `k` belongs to NP for every fixed `k ≥ 2`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted simpleMaxCutThickness_mem_NP (k : ℕ) (_hk : 2 ≤ k) :
     simpleMaxCutThicknessDec k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SIMPLE MAX CUT on graphs of thickness at most `k` for every fixed `k ≥ 2`.**
-The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Johnson (1985), Section 3 and Table 1 (Barahona 1980);
-Garey and Johnson (1979), [ND16], comment; Yannakakis (1978). -/
-public theorem_wanted satDec_polyManyOneRed_simpleMaxCutThickness (k : ℕ) (_hk : 2 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (simpleMaxCutThicknessDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutThickness

@@ -64,12 +64,6 @@ open scoped Simplicial
 universe u
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Construct all original simplex/envelope/common-degeneracy units and canonical coefficient restrictions together. -/
-def_wanted native_moduli_simplex_module_sources (k : Type u) [CommRing k]
-    (T : DGCat k) (F : DGFrame k (oppositeCategory T))
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) (P : StrictPerfectSystem N S)
-    (A : CommAlgCat.{u} k) : ModuliSimplexModuleSources F P A
-
 /-- Construct the prescribed all-chart/cochain/total-left-derived source coherence, with no output comparison input. -/
 def_wanted native_space_pullback_coherence [SourceTheory.{u}] (P : PullbackSystem.{u}) :
     SpacePullbackCoherence P
@@ -86,13 +80,6 @@ variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
 def_wanted native_ordinary_module_realization (A : CommAlgCat.{u} B.ring) :
     Σ G : OrdinaryCoefficientGeometry O L J C D B SB UL T F (N := N) Q FB A,
       OrdinaryModuleRealization O L J C D B SB UL T F Q FB A G
-
-/-- The triangle proof concerns the computed same-unit span images and native two-simplex, not arbitrary edge maps. -/
-def_wanted native_ordinary_realization_triangles (A : CommAlgCat.{u} B.ring)
-    (G : OrdinaryCoefficientGeometry O L J C D B SB UL T F (N := N) Q FB A)
-    (R : OrdinaryModuleRealization O L J C D B SB UL T F Q FB A G)
-    (M : ModuliSimplexModuleSources F P A) :
-    OrdinaryRealizationTriangles O L J C D B SB UL T F P Q FB A G R M
 
 /-- Full geometric RHom is compared on the already computed native all-module DG roof, not supplied as an endpoint. -/
 theorem_wanted native_ordinary_geometric_realization_rHom_quasiIso (A : CommAlgCat.{u} B.ring)
@@ -118,9 +105,6 @@ def_wanted native_ordinary_coefficient_transport {A A' : CommAlgCat.{u} B.ring} 
     (R' : OrdinaryModuleRealization O L J C D B SB UL T F Q FB A' G') :
     OrdinaryCoefficientTransport O L J C D B SB UL T F Q FB f G G' R R'
 
-/-- Relative perfection and universal negative field Ext are preserved by the actual native X_f derived inverse image. -/
-theorem_wanted native_complexes_coefficient_pullback {A A' : CommAlgCat.{u} B.ring} (f : A ⟶ A') :
-    MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations.ComplexesPullbackSource Q L J C (coefficientArrow D B f)
 
 /-- The complete native coefficient diagram transports the actual locus of the SAME realized source objects. -/
 theorem_wanted native_glueable_coefficient_preservation {A A' : CommAlgCat.{u} B.ring} (f : A ⟶ A')

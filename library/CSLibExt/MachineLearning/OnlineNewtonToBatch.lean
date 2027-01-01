@@ -618,6 +618,42 @@ private theorem convexOn_of_expConcave {E : Type*} [AddCommGroup E]
   have hexp := Real.exp_le_exp.1 (hgm.trans h2)
   nlinarith
 
+-- The three online-to-batch bounds use the same pathwise facts, independently of the sample law.
+private theorem onsIter_batch_hypotheses {Ω 𝒵 : Type*} [m𝒵 : MeasurableSpace 𝒵]
+    (Z : ℕ → Ω → 𝒵) (hne : Nonempty 𝒵)
+    {K : Set (EuclideanSpace ℝ ι)} (hK : IsCompact K)
+    {ℓ : EuclideanSpace ℝ ι → 𝒵 → ℝ}
+    {α G D : ℝ} (hα : 0 < α) (hG0 : 0 < G) (hD0 : 0 < D)
+    (hexp : ∀ z, ConcaveOn ℝ K fun w => Real.exp (-(α * ℓ w z)))
+    (hD : Metric.diam K ≤ D)
+    {g : EuclideanSpace ℝ ι → 𝒵 → EuclideanSpace ℝ ι}
+    (hg : Measurable (Function.uncurry g))
+    (hsub : ∀ w ∈ K, ∀ z, ∀ v ∈ K, ℓ w z + ⟪g w z, v - w⟫_ℝ ≤ ℓ v z)
+    (hgb : ∀ w ∈ K, ∀ z, ‖g w z‖ ≤ G)
+    {x0 u : EuclideanSpace ℝ ι} (hx0 : x0 ∈ K) (hu : u ∈ K)
+    {T : ℕ} (hT : 4 ≤ T) :
+    let γ := min (1 / (G * D)) α / 2
+    let ε := 1 / (γ ^ 2 * D ^ 2)
+    let w := fun t ω => onsIter K (fun s x => g x (Z s ω)) γ ε x0 t
+    Convex ℝ K ∧ (∀ z, ConvexOn ℝ K fun x => ℓ x z) ∧
+      (∀ t ω, w t ω ∈ K) ∧ (∀ t, Measurable[pastSigma Z t] (w t)) ∧
+      ∀ ω, ∑ t ∈ Finset.range T, (ℓ (w t ω) (Z t ω) - ℓ u (Z t ω)) ≤
+        2 * (1 / α + G * D) * Fintype.card ι * Real.log T := by
+  intro γ ε w
+  obtain ⟨z0⟩ := hne
+  have hKcvx := (hexp z0).1
+  have hε : 0 < ε := by
+    unfold ε γ
+    positivity
+  have hwK : ∀ t ω, w t ω ∈ K := fun t ω => onsIter_mem hK hε _ _ hx0 t
+  refine ⟨hKcvx, fun z => convexOn_of_expConcave hα (hexp z), hwK,
+    fun t => measurable_onsIter_past hKcvx hg γ ε x0 t, ?_⟩
+  intro ω
+  have hrun := isONSRun_onsIter hK hε (fun s x => g x (Z s ω)) γ hx0
+  exact ons_regret_le_hazan hα hG0 hD0 (fun t => hexp (Z t ω)) hK.isBounded hD
+    (fun t z hz => hsub _ (hwK t ω) (Z t ω) z hz)
+    (fun t => hgb _ (hwK t ω) (Z t ω)) hrun hu hT
+
 /-- Expected risk of the averaged Online Newton Step iterates:
 `∫ ω, risk ℓ ν (T⁻¹ • ∑ t ∈ range T, onsIter …) ∂μ ≤ risk ℓ ν u + 2 * (1 / α + G * D) *
 d * log T / T` with `d = Fintype.card ι`, `γ = min (1 / (G * D)) α / 2` and
@@ -650,41 +686,10 @@ theorem integral_risk_ons_average_le {Ω 𝒵 : Type*} [MeasurableSpace Ω] [Mea
           (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t) ∂μ
       ≤ risk ℓ ν u + 2 * (1 / α + G * D) * Fintype.card ι * Real.log T / T
   := by
-  obtain ⟨z0⟩ := nonempty_of_isProbabilityMeasure ν
-  have hKcvx : Convex ℝ K := (hexp z0).1
-  have hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z :=
-    fun z => convexOn_of_expConcave hα (hexp z)
-  have hεpos : 0 < 1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2) := by
-    apply one_div_pos.mpr
-    positivity
+  obtain ⟨hKcvx, hconv, hwK, hwpast, hreg⟩ :=
+    onsIter_batch_hypotheses Z (nonempty_of_isProbabilityMeasure ν) hK hα hG0 hD0 hexp hD
+      hg hsub hgb hx0 hu hT
   have hTpos : 0 < T := by omega
-  have hwK : ∀ t ω, onsIter K (fun s x => g x (Z s ω))
-      (min (1 / (G * D)) α / 2)
-      (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t ∈ K :=
-    fun t ω => onsIter_mem hK hεpos _ _ hx0 t
-  have hwpast : ∀ t, Measurable[pastSigma Z t]
-      (fun ω => onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t) :=
-    fun t => measurable_onsIter_past hKcvx hg _ _ x0 t
-  have hreg : ∀ ω, ∑ t ∈ Finset.range T,
-      (ℓ (onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t) (Z t ω) -
-        ℓ u (Z t ω)) ≤
-      2 * (1 / α + G * D) * Fintype.card ι * Real.log T := by
-    intro ω
-    have hrun_ω := isONSRun_onsIter hK hεpos
-      (fun s x => g x (Z s ω)) (min (1 / (G * D)) α / 2) hx0
-    have hmem_ω : ∀ t, onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t ∈ K :=
-      fun t => onsIter_mem hK hεpos _ _ hx0 t
-    exact ons_regret_le_hazan hα hG0 hD0
-      (fun t => hexp (Z t ω)) hK.isBounded hD
-      (fun t z hz => hsub _ (hmem_ω t) (Z t ω) z hz)
-      (fun t => hgb _ (hmem_ω t) (Z t ω))
-      hrun_ω hu hT
   exact integral_risk_average_le hKcvx hℓ hconv hbd hZ hind hlaw hwK hwpast
     hu hTpos hreg
 
@@ -723,41 +728,10 @@ theorem measureReal_risk_ons_average_gt_le {Ω 𝒵 : Type*} [MeasurableSpace Ω
           (min (1 / (G * D)) α / 2)
           (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t)} ≤ δ
   := by
-  obtain ⟨z0⟩ := nonempty_of_isProbabilityMeasure ν
-  have hKcvx : Convex ℝ K := (hexp z0).1
-  have hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z :=
-    fun z => convexOn_of_expConcave hα (hexp z)
-  have hεpos : 0 < 1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2) := by
-    apply one_div_pos.mpr
-    positivity
+  obtain ⟨hKcvx, hconv, hwK, hwpast, hreg⟩ :=
+    onsIter_batch_hypotheses Z (nonempty_of_isProbabilityMeasure ν) hK hα hG0 hD0 hexp hD
+      hg hsub hgb hx0 hu hT
   have hTpos : 0 < T := by omega
-  have hwK : ∀ t ω, onsIter K (fun s x => g x (Z s ω))
-      (min (1 / (G * D)) α / 2)
-      (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t ∈ K :=
-    fun t ω => onsIter_mem hK hεpos _ _ hx0 t
-  have hwpast : ∀ t, Measurable[pastSigma Z t]
-      (fun ω => onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t) :=
-    fun t => measurable_onsIter_past hKcvx hg _ _ x0 t
-  have hreg : ∀ ω, ∑ t ∈ Finset.range T,
-      (ℓ (onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t) (Z t ω) -
-        ℓ u (Z t ω)) ≤
-      2 * (1 / α + G * D) * Fintype.card ι * Real.log T := by
-    intro ω
-    have hrun_ω := isONSRun_onsIter hK hεpos
-      (fun s x => g x (Z s ω)) (min (1 / (G * D)) α / 2) hx0
-    have hmem_ω : ∀ t, onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t ∈ K :=
-      fun t => onsIter_mem hK hεpos _ _ hx0 t
-    exact ons_regret_le_hazan hα hG0 hD0
-      (fun t => hexp (Z t ω)) hK.isBounded hD
-      (fun t z hz => hsub _ (hmem_ω t) (Z t ω) z hz)
-      (fun t => hgb _ (hmem_ω t) (Z t ω))
-      hrun_ω hu hT
   exact measureReal_risk_average_gt_le hKcvx hℓ hconv hIcc hZ hind hlaw hwK
     hwpast hu hTpos hreg hδ0
 
@@ -797,41 +771,10 @@ theorem measureReal_risk_ons_average_gt_le_zero_one {Ω 𝒵 : Type*} [Measurabl
           (min (1 / (G * D)) α / 2)
           (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t)} ≤ δ
   := by
-  obtain ⟨z0⟩ := nonempty_of_isProbabilityMeasure ν
-  have hKcvx : Convex ℝ K := (hexp z0).1
-  have hconv : ∀ z, ConvexOn ℝ K fun w => ℓ w z :=
-    fun z => convexOn_of_expConcave hα (hexp z)
-  have hεpos : 0 < 1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2) := by
-    apply one_div_pos.mpr
-    positivity
+  obtain ⟨hKcvx, hconv, hwK, hwpast, hreg⟩ :=
+    onsIter_batch_hypotheses Z (nonempty_of_isProbabilityMeasure ν) hK hα hG0 hD0 hexp hD
+      hg hsub hgb hx0 hu hT
   have hTpos : 0 < T := by omega
-  have hwK : ∀ t ω, onsIter K (fun s x => g x (Z s ω))
-      (min (1 / (G * D)) α / 2)
-      (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t ∈ K :=
-    fun t ω => onsIter_mem hK hεpos _ _ hx0 t
-  have hwpast : ∀ t, Measurable[pastSigma Z t]
-      (fun ω => onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t) :=
-    fun t => measurable_onsIter_past hKcvx hg _ _ x0 t
-  have hreg : ∀ ω, ∑ t ∈ Finset.range T,
-      (ℓ (onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t) (Z t ω) -
-        ℓ u (Z t ω)) ≤
-      2 * (1 / α + G * D) * Fintype.card ι * Real.log T := by
-    intro ω
-    have hrun_ω := isONSRun_onsIter hK hεpos
-      (fun s x => g x (Z s ω)) (min (1 / (G * D)) α / 2) hx0
-    have hmem_ω : ∀ t, onsIter K (fun s x => g x (Z s ω))
-        (min (1 / (G * D)) α / 2)
-        (1 / ((min (1 / (G * D)) α / 2) ^ 2 * D ^ 2)) x0 t ∈ K :=
-      fun t => onsIter_mem hK hεpos _ _ hx0 t
-    exact ons_regret_le_hazan hα hG0 hD0
-      (fun t => hexp (Z t ω)) hK.isBounded hD
-      (fun t z hz => hsub _ (hmem_ω t) (Z t ω) z hz)
-      (fun t => hgb _ (hmem_ω t) (Z t ω))
-      hrun_ω hu hT
   exact measureReal_risk_average_gt_le_zero_one hKcvx hℓ hconv h01 hZ hind
     hlaw hwK hwpast hu hTpos hreg hδ0
 

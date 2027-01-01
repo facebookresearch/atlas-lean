@@ -1,8 +1,10 @@
 # Partitioned coupling schemes
 
-A partitioned scheme solves the fluid and the structure with separate solvers that exchange interface data. When the
-structure is light compared with the added mass of the fluid, as in blood flow, simple exchanges of velocities and
-stresses converge poorly. The page defines a quasi-Newton iteration for the implicit coupling whose approximate tangent
-comes from a reduced fluid model that keeps the added-mass effect.
+The fluid and structure solvers exchange interface displacements and forces. The full solvers give the residual, while the reduced pressure problem supplies the fluid part of the approximate tangent.
 
-- [Reduced-model quasi-Newton iteration for implicit fluid–structure coupling](reduced-model-quasi-newton-iteration-for-fluid-structure-coupling.md)
+- [Interface residual for implicit fluid–structure coupling](interface-residual.md)
+- [Fixed-domain pressure model for fluid–structure coupling](reduced-pressure-model.md)
+- [Discrete pressure increment with a fixed gauge](discrete-pressure-increment-operator.md)
+- [Pressure load on a transported test trace](transported-interface-pressure-load.md)
+- [Matrix-free action of the reduced interface tangent](matrix-free-interface-tangent.md)
+- [Reduced-model quasi-Newton iteration for implicit fluid–structure coupling](quasi-newton-time-step.md)

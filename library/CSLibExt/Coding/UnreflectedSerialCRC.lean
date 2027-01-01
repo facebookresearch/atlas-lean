@@ -159,38 +159,17 @@ private theorem toPolynomial_modByMonic_self (r : ℕ) (taps v : BitVec r) :
 theorem toPolynomial_stepRegister (r : ℕ) (taps w : BitVec r) (b : Bool) :
     (stepRegister r taps w b).toPolynomial =
       (w.toPolynomial * Polynomial.X + bitPoly b) %ₘ taps.monicModulus := by
+  rw [← toPolynomial_modByMonic_self r taps (stepRegister r taps w b)]
+  refine Polynomial.modByMonic_eq_of_dvd_sub (BitVec.monicModulus_monic taps) ?_
   cases r with
   | zero =>
-    have h0 : ∀ (v : BitVec 0), v.toPolynomial = 0 := fun v => by
-      ext i
-      simp [BitVec.coeff_toPolynomial, BitVec.getLsbD_of_ge v i (Nat.zero_le i)]
-    have hmod : taps.monicModulus = 1 := by
-      unfold BitVec.monicModulus
-      rw [h0 taps]
-      simp
-    rw [h0 (stepRegister 0 taps w b), hmod, Polynomial.modByMonic_one]
+    rw [Polynomial.eq_one_of_monic_natDegree_zero (BitVec.monicModulus_monic taps)
+      (BitVec.monicModulus_natDegree taps)]
+    exact one_dvd _
   | succ r =>
-    have hr : 0 < r + 1 := Nat.zero_lt_succ r
-    have hmod := BitVec.monicModulus_monic taps
-    have hstep : (stepRegister (r + 1) taps w b).toPolynomial =
-        w.toPolynomial * Polynomial.X + bitPoly b +
-          (if w.getMsbD 0 then taps.monicModulus else 0) := by
-      unfold stepRegister
-      rw [BitVec.toPolynomial_xor, toPolynomial_mulXMod, toPolynomial_inputBit _ hr]
-      cases hmsb : w.getMsbD 0 <;> simp [hmsb] <;> ring
-    have hdvd : taps.monicModulus ∣ (stepRegister (r + 1) taps w b).toPolynomial -
-        (w.toPolynomial * Polynomial.X + bitPoly b) := by
-      have hring : (stepRegister (r + 1) taps w b).toPolynomial -
-          (w.toPolynomial * Polynomial.X + bitPoly b) =
-          (if w.getMsbD 0 then taps.monicModulus else 0) := by
-        rw [hstep]; ring
-      rw [hring]
-      cases hmsb : w.getMsbD 0
-      · simp [hmsb, dvd_zero]
-      · simp [hmsb, dvd_refl]
-    have heq := Polynomial.modByMonic_eq_of_dvd_sub hmod hdvd
-    rw [toPolynomial_modByMonic_self] at heq
-    exact heq
+    rw [stepRegister, BitVec.toPolynomial_xor, toPolynomial_mulXMod,
+      toPolynomial_inputBit _ r.succ_pos, add_right_comm, add_sub_cancel_left]
+    split <;> simp
 
 private theorem toPolynomial_runState_from (r : ℕ) (taps : BitVec r) (q : BitVec r)
     (bits : List Bool) :
@@ -203,33 +182,13 @@ private theorem toPolynomial_runState_from (r : ℕ) (taps : BitVec r) (q : BitV
     rw [hnil, hexp, messagePoly_nil]
     simp [toPolynomial_modByMonic_self]
   | cons b bits ih =>
-    have hmod := BitVec.monicModulus_monic taps
     rw [Cslib.Automata.MealyMachine.runState_cons]
     have hstep : ((serialLFSR r taps).step q b).1 = stepRegister r taps q b := rfl
     rw [hstep, ih, toPolynomial_stepRegister, messagePoly_cons, List.length_cons]
-    refine Polynomial.modByMonic_eq_of_dvd_sub hmod ?_
-    have hdiv : (q.toPolynomial * Polynomial.X + bitPoly b) %ₘ taps.monicModulus =
-        (q.toPolynomial * Polynomial.X + bitPoly b) -
-          taps.monicModulus * ((q.toPolynomial * Polynomial.X + bitPoly b) /ₘ taps.monicModulus) :=
-      Polynomial.modByMonic_eq_sub_mul_div _ _
-    have h1 : taps.monicModulus ∣
-        ((q.toPolynomial * Polynomial.X + bitPoly b) %ₘ taps.monicModulus) -
-          (q.toPolynomial * Polynomial.X + bitPoly b) :=
-      ⟨-(((q.toPolynomial * Polynomial.X + bitPoly b) /ₘ taps.monicModulus)), by
-        rw [hdiv]; ring⟩
-    have h2 : taps.monicModulus ∣
-        (((q.toPolynomial * Polynomial.X + bitPoly b) %ₘ taps.monicModulus) -
-          (q.toPolynomial * Polynomial.X + bitPoly b)) * Polynomial.X ^ bits.length :=
-      dvd_mul_of_dvd_left h1 _
-    have h3 : (((q.toPolynomial * Polynomial.X + bitPoly b) %ₘ taps.monicModulus) *
-          Polynomial.X ^ bits.length + messagePoly bits) -
-          (q.toPolynomial * Polynomial.X ^ (bits.length + 1) +
-            (bitPoly b * Polynomial.X ^ bits.length + messagePoly bits)) =
-        (((q.toPolynomial * Polynomial.X + bitPoly b) %ₘ taps.monicModulus) -
-          (q.toPolynomial * Polynomial.X + bitPoly b)) * Polynomial.X ^ bits.length := by
-      rw [pow_succ]; ring
-    rw [h3]
-    exact h2
+    refine Polynomial.modByMonic_eq_of_dvd_sub (BitVec.monicModulus_monic taps) ?_
+    convert (Polynomial.dvd_modByMonic_sub (q.toPolynomial * Polynomial.X + bitPoly b)
+      taps.monicModulus).mul_right (Polynomial.X ^ bits.length) using 1
+    ring
 
 /-- Run invariant: after any MSB-first list from the zero register, the register
 represents `messagePoly bits %ₘ (X ^ r + taps)`. -/

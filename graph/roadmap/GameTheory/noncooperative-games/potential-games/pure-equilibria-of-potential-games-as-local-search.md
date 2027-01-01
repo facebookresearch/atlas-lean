@@ -8,19 +8,18 @@ the pure Nash equilibria are exactly the local minima of $\Phi$ under that neigh
 to the external definition of PLS; congestion games with integer delays of polynomial bit size, through Rosenthal's potential, are an
 instance.
 
-## Expansion
-
-This node states a precise result.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: The class PLS.
-
 ## Depends on
 
 - [Exact potential of a finite game](is-exact-potential-2.md)
 - [Pure Nash equilibrium](is-pure-nash.md)
+- [Unilateral deviation step](is-unilateral-step.md)
+- [Improving move](improving-move.md)
+- [Potential minimisers of a finite game are pure Nash equilibria](pure-nash-of-min-potential.md)
 - [Equilibrium search problems](../equilibrium-search-problems.md)
+- [Polynomial-time computable functions](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [The class PLS of polynomial local search problems](../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [Congestion game](congestion-game.md)
+- [Rosenthal's potential](potential.md)
 - [Rosenthal's theorem](is-exact-potential-potential.md)
 
 ## Sources

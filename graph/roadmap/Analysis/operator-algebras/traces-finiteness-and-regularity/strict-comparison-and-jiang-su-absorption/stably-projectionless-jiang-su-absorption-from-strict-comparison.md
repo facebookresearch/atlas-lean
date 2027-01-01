@@ -11,9 +11,14 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 - [Strict comparison of tracial ranks in the matrix stabilization](strict-comparison-of-tracial-ranks.md).
 - [Specified Jiang–Su inductive limit and spatial tensor models](specified-jiang-su-limit-and-spatial-tensor.md).
 
+## Proof depends on
+
+- [Single-contraction criterion for uniform property Gamma](single-contraction-criterion-for-uniform-property-gamma.md)
+
 ## Expansion
 
-- Add pages, each with its source (the OpenAI preprint cited below), for: the star-algebra isomorphism of $A$ onto the nonunital spatial tensor product with the specified Jiang–Su limit, under the stated hypotheses.
+
+- The [single-contraction criterion](single-contraction-criterion-for-uniform-property-gamma.md) gives a local way to establish the [uniform property Gamma assertion](stably-projectionless-uniform-gamma-from-strict-comparison.md) without requiring a projection in $A$ itself. It remains to produce the contractions under the stated hypotheses and to establish, from the preprint cited below, the star-algebra isomorphism onto the specified nonunital spatial tensor product.
 
 ## Sources
 
@@ -21,3 +26,4 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 - J. Castillejos, S. Evington, A. Tikuisis and S. White, *Uniform property Gamma*, Int. Math. Res. Not. IMRN 2022, no. 13, 9864–9908, <https://doi.org/10.1093/imrn/rnaa282>: abstract and Section 1; read in [arXiv:1912.04207v3](https://arxiv.org/abs/1912.04207v3).
 - H. Thiel, *Ranks of operators and pureness of C\*-algebras*, [arXiv:2610.06761](https://arxiv.org/abs/2610.06761) (5 October 2026): abstract. The source is a preprint; no published version is listed.
 - OpenAI, *Tracial projection methods and uniform property Γ* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Tracial-projection-methods-and-uniform-property-Gamma-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

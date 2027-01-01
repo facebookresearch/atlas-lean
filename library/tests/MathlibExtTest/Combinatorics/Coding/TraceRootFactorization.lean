@@ -43,4 +43,20 @@ example : let T := binaryTracePolynomial (GaloisField 2 3) 3
     and_true]
   simp [T, binaryTracePolynomial, sum_range_succ]
 
+-- In degree one the polynomial is X, and the zero fiber is a singleton.
+example : Nat.card {a : ZMod 2 // a = 0} = 1 ∧ (PMF.uniformFintype (ZMod 2)) 0 = 1 / 2 := by
+  have h := (binaryTracePolynomial_uniform (K := ZMod 2) (w := 1) le_rfl
+    (by rw [Nat.card_zmod, pow_one])).2.2.2 0
+  simpa only [binaryTracePolynomial, sum_range_one, pow_zero, pow_one, eval_X, map_zero,
+    Nat.card_zmod, show (2 : ℕ) / 2 = 1 by decide, show (fun x : ZMod 2 ↦ x) = id from rfl,
+    PMF.map_id] using h
+
+-- In degree two the trace kills both prime-field elements, yet the one fiber still has mass 1/2.
+example : letI := Fintype.ofFinite K
+    (PMF.uniformFintype K).map (fun a ↦ a + a ^ 2) 1 = 1 / 2 := by
+  let := Fintype.ofFinite K
+  have h := (binaryTracePolynomial_uniform (K := K) (w := 2) (by decide)
+    (GaloisField.card 2 2 (by decide))).2.2.2 1
+  simpa [binaryTracePolynomial, sum_range_succ] using h.2
+
 end MathlibExtTest.Combinatorics.Coding.TraceRootFactorization

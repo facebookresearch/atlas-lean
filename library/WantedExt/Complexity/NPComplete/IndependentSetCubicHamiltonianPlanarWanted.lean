@@ -72,13 +72,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted independentSetCubicHamiltonianPlanar_mem_NP :
     independentSetCubicHamiltonianPlanarDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to INDEPENDENT SET on cubic Hamiltonian planar graphs.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT20]; Fleischner, Sabidussi and
-Sarvanov (2010). -/
-public theorem_wanted satDec_polyManyOneRed_independentSetCubicHamiltonianPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec independentSetCubicHamiltonianPlanarDec
-
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetCubicHamiltonianPlanar

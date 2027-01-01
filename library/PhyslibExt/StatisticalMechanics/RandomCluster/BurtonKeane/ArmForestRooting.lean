@@ -174,9 +174,10 @@ lemma bc37_downArmSelector_of_singleCutSep (ω : ConfigSpace (Sym2 (Site d))) (n
 
 /-! ## D. Parent funnelling -/
 
-/-- Parent funnelling: arm ends, a rank and a parent map such that removing a trifurcation separates
-its
-end from its parent while the ends of lower trifurcations still reach the parent. -/
+/-- Parent funnelling for the box of radius `n`: arm ends, a rank separating connected
+trifurcations and a parent map, such that removing the higher-ranked of two connected trifurcations
+separates its end from its parent and from the parent's end, while the end of the lower one still
+reaches the parent, unless the lower one is the parent itself. -/
 def bc37_ParentFunneling (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :=
   ∃ (b : Site d → Site d) (rank : Site d → ℕ ×ₗ ℕ) (par : Site d → Site d),
     (∀ x, x ∈ box d n → IsTrifurcation d ω x →
@@ -346,7 +347,6 @@ lemma bc37_parentFunneling_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : �
 
 lemma bc37_parentFunneling_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (b : Site d → Site d)
-    (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
     (hydata : ∀ i, y i ∈ box d n ∧ IsTrifurcation d ω (y i) ∧ x₀ ≠ y i ∧
       Connected d ω x₀ (y i))
     (hyinj : Function.Injective y)

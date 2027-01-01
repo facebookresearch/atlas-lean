@@ -13,7 +13,7 @@ the supremum over all probability distributions $\mu$ on $X \times Y$.
 
 ## Background
 
-- [Yao's minimax principle](../../../randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md): the same exchange of minimum and maximum for an arbitrary finite cost matrix.
+- [Yao's minimax principle](../../../randomized-and-quantum-complexity/randomized-computation/yao-s-minimax-principle/yao-minimax.md): the same exchange of minimum and maximum for an arbitrary finite cost matrix.
 
 ## Sources
 

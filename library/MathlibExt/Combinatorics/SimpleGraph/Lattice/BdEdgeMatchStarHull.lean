@@ -99,7 +99,7 @@ theorem pbs_bdEdgeMatch_of_winding (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (hExt : ∀ z, z ∉ K → ∃ z0 : Site 2, ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support) ∧
       (∀ q ∈ (olb_orbitLoop K hK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (_hz0K : z0 ∈ K)
+    {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop K hK e he)))
     (hInt : ∀ z, z ∈ K → ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop K hK e he).support)) :
@@ -119,13 +119,13 @@ theorem pbs_bdEdgeMatch_starHull_of_winding (K : Set (Site 2))
       ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop (ndt_StarHull K) hSK e he).support) ∧
       (∀ q ∈ (olb_orbitLoop (ndt_StarHull K) hSK e he).support, z0 0 ≤ q 0))
-    {z0 : Site 2} (hz0K : z0 ∈ ndt_StarHull K)
+    {z0 : Site 2}
     (hodd0 : ¬ Even (jec_rayCount z0 (olb_orbitLoop (ndt_StarHull K) hSK e he)))
     (hInt : ∀ z, z ∈ ndt_StarHull K →
       ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop (ndt_StarHull K) hSK e he).support)) :
     pww_BdEdgeMatch (ndt_StarHull K) (olb_orbitLoop (ndt_StarHull K) hSK e he) :=
-  pbs_bdEdgeMatch_of_winding (ndt_StarHull K) hSK e he hExt hz0K hodd0 hInt
+  pbs_bdEdgeMatch_of_winding (ndt_StarHull K) hSK e he hExt hodd0 hInt
 
 theorem pbs_bdEdgeMatch_self {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) :
     pww_BdEdgeMatch (jec_leftRegion Vc) Vc :=
@@ -137,7 +137,6 @@ variable {ω : ConfigSpace (Sym2 (Site 2))}
 
 theorem pbs_bdEdgeMatch_originCluster_of_winding (hfin : (cluster 2 ω (origin 2)).Finite)
     (e : Dart) (he : IsBoundaryDart (cluster 2 ω (origin 2)) e)
-    (ho : origin 2 ∈ cluster 2 ω (origin 2))
     (hExt : ∀ z, z ∉ cluster 2 ω (origin 2) → ∃ z0 : Site 2,
       ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support) ∧
@@ -149,7 +148,7 @@ theorem pbs_bdEdgeMatch_originCluster_of_winding (hfin : (cluster 2 ω (origin 2
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support)) :
     pww_BdEdgeMatch (cluster 2 ω (origin 2))
       (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he) :=
-  pbs_bdEdgeMatch_of_winding (cluster 2 ω (origin 2)) hfin e he hExt ho hodd0 hInt
+  pbs_bdEdgeMatch_of_winding (cluster 2 ω (origin 2)) hfin e he hExt hodd0 hInt
 
 end Lattice
 

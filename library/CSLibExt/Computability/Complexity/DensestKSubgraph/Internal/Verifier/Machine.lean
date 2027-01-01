@@ -161,9 +161,6 @@ def prog : Lab → TM2.Stmt Γ Lab Bool
   | .fin l => mapS finEmb finLabel (VerifierFinish.prog l)
   | .yes | .no => .halt
 
-private theorem dec_ok : Embeds decEmb decLabel Decode.prog prog := by
-  intro l; cases l <;> first | exact Or.inl rfl | exact Or.inr rfl
-
 private theorem cur_ok : Embeds curEmb curLabel MarkedCursor.prog prog := by
   intro l; cases l <;> first | exact Or.inl rfl | exact Or.inr rfl
 

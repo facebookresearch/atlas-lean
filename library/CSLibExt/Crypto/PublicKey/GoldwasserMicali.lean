@@ -254,6 +254,19 @@ def reduction {R : Type*} (A : PubCPAAdversary Bool (ZMod N)ˣ (ZMod N)ˣ R) :
   if (A.choose y r).1 = (A.choose y r).2 then false
   else A.guess y (if (A.choose y r).1 then y * z else z) r
 
+/-- **Planting a residuosity challenge**: for a uniform unit `x`, take the challenge of world `b`
+(`x ^ 2` for `false`, `y * x ^ 2` for `true`) and multiply it by `y` when `a = true`. Any function
+`f` of the result is distributed as `f` of an encryption of the exclusive or of `a` and `b`. For
+`a = b = true` this uses `y (y x²) = (y x)²` and that `x ↦ y x` preserves the uniform
+distribution. -/
+private theorem uniform_map_plant {α : Type*} (y : (ZMod N)ˣ) (a b : Bool) (f : (ZMod N)ˣ → α) :
+    ((uniformOfFintype (ZMod N)ˣ).map fun x =>
+      f (if a then y * (if b then y * x ^ 2 else x ^ 2) else if b then y * x ^ 2 else x ^ 2)) =
+    (uniformOfFintype (ZMod N)ˣ).map fun x => f (encryptBit y (a ^^ b) x) := by
+  cases a <;> cases b <;> try rfl
+  conv_rhs => rw [← uniformOfFintype_map_equiv (Equiv.mulLeft y)]
+  simp [PMF.map_comp, Function.comp_def, encryptBit, mul_pow, sq y, mul_assoc]
+
 /-- **The reduction for one key and one coin.** The two worlds of the
 residuosity experiment and the two worlds of `PubK^eav` satisfy
 `Pr[QR₁ = 1] + Pr[PubK₀ = 1] = Pr[QR₀ = 1] + Pr[PubK₁ = 1]`. -/
@@ -270,23 +283,10 @@ theorem inner_identity {R : Type*} (A : PubCPAAdversary Bool (ZMod N)ˣ (ZMod N)
   · subst h
     simp [reduction, hm, pick]
   · have hm₁ : m₁ = !m₀ := by cases m₀ <;> cases m₁ <;> simp_all
-    subst hm₁
-    have hred : ∀ z, reduction A y z r = A.guess y (if m₀ then y * z else z) r := by
-      intro z; simp [reduction, hm, h]
-    simp only [hred, pick]
-    cases m₀
-    · simp [encryptBit, add_comm]
-    · -- `y * (y * x ^ 2) = (y * x) ^ 2`, and `x ↦ y * x` preserves the uniform distribution
-      have hshift : ((uniformOfFintype (ZMod N)ˣ).map fun x =>
-          A.guess y (y * (y * x ^ 2)) r) =
-          (uniformOfFintype (ZMod N)ˣ).map fun x => A.guess y (x ^ 2) r := by
-        conv_rhs => rw [← uniformOfFintype_map_equiv (Equiv.mulLeft y)]
-        rw [PMF.map_comp]
-        congr 1
-        funext x
-        simp only [Function.comp, Equiv.coe_mulLeft]
-        rw [mul_pow, ← mul_assoc, ← sq]
-      simp [encryptBit, hshift, add_comm]
+    have h₀ := uniform_map_plant y m₀ false fun z => A.guess y z r
+    have h₁ := uniform_map_plant y m₀ true fun z => A.guess y z r
+    simp only [Bool.xor_false, Bool.xor_true, ite_true, Bool.false_eq_true, ite_false] at h₀ h₁
+    simp [reduction, hm, hm₁, h₀, h₁, add_comm]
 
 /-- **Goldwasser–Micali's main theorem for one bit, per adversary** (exact concrete form;
 Goldwasser and Micali, STOC 1982, Section 4 and Theorem 3, for one bit): for every eavesdropper
@@ -345,22 +345,14 @@ theorem one_le_of_forall_qrAdvantage_le {R : Type*} (k : (ZMod N)ˣ × ℕ × �
     1 ≤ ε := by
   classical
   have h := hqr fun _ z _ => decide (¬ IsSquare z)
-  have h1 : qrExp (PMF.pure k) coins (fun _ z _ => decide (¬ IsSquare z)) true = PMF.pure true := by
-    simp only [qrExp, PMF.pure_bind, ite_true]
-    have : (fun x : (ZMod N)ˣ => decide (¬ IsSquare (k.1 * x ^ 2))) = fun _ => true := by
-      funext x
-      simpa [encryptBit] using not_isSquare_encryptBit_true hy x
-    rw [this, show ((uniformOfFintype (ZMod N)ˣ).map fun _ => true) = PMF.pure true from
-      PMF.map_const _ true, PMF.bind_const]
-  have h0 : qrExp (PMF.pure k) coins (fun _ z _ => decide (¬ IsSquare z)) false =
-      PMF.pure false := by
-    simp only [qrExp, PMF.pure_bind, Bool.false_eq_true, ite_false]
-    have : (fun x : (ZMod N)ˣ => decide (¬ IsSquare (x ^ 2))) = fun _ => false := by
-      funext x
-      simpa [encryptBit] using isSquare_encryptBit_false k.1 x
-    rw [this, show ((uniformOfFintype (ZMod N)ˣ).map fun _ => false) = PMF.pure false from
-      PMF.map_const _ false, PMF.bind_const]
-  rw [qrAdvantage, h1, h0, advantage, winProb_pure, winProb_pure] at h
+  have hworld : ∀ b, qrExp (PMF.pure k) coins (fun _ z _ => decide (¬ IsSquare z)) b =
+      PMF.pure b := fun b => by
+    have hb : ∀ x, decide (¬ IsSquare (if b then k.1 * x ^ 2 else x ^ 2)) = b := fun x => by
+      have := isSquare_encryptBit_iff hy b x
+      cases b <;> simpa [encryptBit] using this
+    simp only [qrExp, PMF.pure_bind, hb]
+    exact (congrArg _ (funext fun _ => PMF.map_const _ b)).trans (PMF.bind_const _ _)
+  rw [qrAdvantage, hworld, hworld, advantage, winProb_pure, winProb_pure] at h
   norm_num at h
   exact h
 
@@ -455,11 +447,8 @@ omit [NeZero N] in
 theorem encryptVec_update (y : (ZMod N)ˣ) (m : Fin ℓ → Bool) (xs : Fin ℓ → (ZMod N)ˣ)
     (j : Fin ℓ) (x : (ZMod N)ˣ) :
     encryptVec y m (Function.update xs j x) =
-      Function.update (encryptVec y m xs) j (encryptBit y (m j) x) := by
-  funext i
-  by_cases h : i = j
-  · subst h; simp [encryptVec]
-  · simp [encryptVec, Function.update_of_ne h]
+      Function.update (encryptVec y m xs) j (encryptBit y (m j) x) :=
+  funext fun i => Function.apply_update (fun i => encryptBit y (m i)) xs j x i
 
 /-- **The hybrid reduction at position `j`**: from a distinguisher `D` for `ℓ`-bit ciphertexts and
 a message `u`, on the public key `y`, a residuosity challenge `z` and coins `(r, xs)`, encrypt `u`
@@ -498,33 +487,21 @@ theorem indExp_schemeVec_hybrid {R : Type*} (kgen : PMF ((ZMod N)ˣ × ℕ × �
         qrExp kgen (hybridCoins coins) (hybridReduction D u j) false ∧
       SemanticSecurity.indExp (schemeVec kgen) coins D v =
         qrExp kgen (hybridCoins coins) (hybridReduction D u j) true := by
-  have hvec : ∀ (y : (ZMod N)ˣ) (xs : Fin ℓ → (ZMod N)ˣ), Function.update (encryptVec y v xs) j =
-      Function.update (encryptVec y u xs) j := by
-    intro y xs
-    funext w i
-    by_cases h : i = j
-    · subst h; simp
-    · simp [Function.update_of_ne h, encryptVec, hne i h]
-  constructor
-  · rw [indExp_schemeVec_eq _ _ _ _ j]
-    simp only [qrExp, hybridCoins, hybridReduction, PMF.bind_bind, PMF.bind_map,
-      Function.comp_def, ite_false, Bool.false_eq_true]
-    rfl
-  · rw [indExp_schemeVec_eq _ _ _ _ j]
-    simp only [qrExp, hybridCoins, hybridReduction, PMF.bind_bind, PMF.bind_map,
-      Function.comp_def, ite_true, hvec]
+  have hv : v = Function.update u j (u j ^^ true) :=
+    Function.eq_update_iff.mpr ⟨by simpa using hj, fun i h => (hne i h).symm⟩
+  have hvec : ∀ (y : (ZMod N)ˣ) (c : Bool) (xs : Fin ℓ → (ZMod N)ˣ),
+      encryptVec y (Function.update u j c) xs =
+        Function.update (encryptVec y u xs) j (encryptBit y c (xs j)) := fun y c xs =>
+    funext fun i => Function.apply_update (fun i c => encryptBit y c (xs i)) u j c i
+  have key : ∀ b, SemanticSecurity.indExp (schemeVec kgen) coins D
+      (Function.update u j (u j ^^ b)) =
+        qrExp kgen (hybridCoins coins) (hybridReduction D u j) b := fun b => by
+    simp only [indExp_schemeVec_eq _ _ _ _ j, qrExp, hybridCoins, hybridReduction, PMF.bind_bind,
+      PMF.bind_map, Function.comp_def, hvec, Function.update_idem, Function.update_self]
     congr 1; funext k; congr 1; funext r; congr 1; funext xs
-    cases huj : u j
-    · simp [huj] at hj
-      simp [hj, encryptBit]
-    · simp [huj] at hj
-      simp only [hj, encryptBit, Bool.false_eq_true, ite_false, ite_true]
-      conv_lhs => rw [← uniformOfFintype_map_equiv (Equiv.mulLeft k.1)]
-      rw [PMF.map_comp]
-      congr 1
-      funext x
-      simp only [Function.comp, Equiv.coe_mulLeft]
-      rw [mul_pow, ← mul_assoc, ← sq]
+    exact (uniform_map_plant k.1 (u j) b fun z =>
+      D k.1 (Function.update (encryptVec k.1 u xs) j z) r).symm
+  exact ⟨by simpa using key false, hv ▸ key true⟩
 
 /-- **The `j`-th hybrid message** between `m` and `m'`: the bits of `m'` before position `j` and
 the bits of `m` from position `j` on. -/
@@ -552,28 +529,18 @@ theorem indAdvantage_schemeVec_le {R : Type*} (kgen : PMF ((ZMod N)ˣ × ℕ × 
   rw [Finset.sum_range (fun j => advantage (H j) (H (j + 1)))]
   refine Finset.sum_le_sum fun j _ => ?_
   simp only [hH]
+  have hstep : hybridMsg m m' (j + 1) = Function.update (hybridMsg m m' j) j (m' j) := by
+    refine Function.eq_update_iff.mpr ⟨by simp [hybridMsg], fun i hij => ?_⟩
+    have : i.val ≠ j.val := fun h => hij (Fin.ext h)
+    simp [hybridMsg, show i.val < j.val + 1 ↔ i.val < j.val by omega]
   by_cases hj : m j = m' j
-  · have : hybridMsg m m' (j + 1) = hybridMsg m m' j := by
-      funext i
-      simp only [hybridMsg]
-      by_cases hij : i = j
-      · subst hij; simp [hj]
-      · have : i.val < j.val + 1 ↔ i.val < j.val := by
-          have : i.val ≠ j.val := fun h => hij (Fin.ext h)
-          omega
-        simp [this]
-    rw [this, advantage_self]
+  · have : m' j = hybridMsg m m' j j := by simp [hybridMsg, hj]
+    rw [hstep, this, Function.update_eq_self, advantage_self]
     exact advantage_nonneg _ _
   · have hv : hybridMsg m m' (j + 1) j = !hybridMsg m m' j j := by
-      simp only [hybridMsg, lt_irrefl, ite_false, Nat.lt_succ_self, ite_true]
-      cases h₁ : m j <;> cases h₂ : m' j <;> simp_all
-    have hne : ∀ i, i ≠ j → hybridMsg m m' j i = hybridMsg m m' (j + 1) i := by
-      intro i hij
-      have : i.val < j.val + 1 ↔ i.val < j.val := by
-        have : i.val ≠ j.val := fun h => hij (Fin.ext h)
-        omega
-      simp [hybridMsg, this]
-    obtain ⟨h₁, h₂⟩ := indExp_schemeVec_hybrid kgen coins D hv hne
+      cases h₁ : m j <;> cases h₂ : m' j <;> simp_all [hybridMsg]
+    obtain ⟨h₁, h₂⟩ := indExp_schemeVec_hybrid kgen coins D hv fun i hij => by
+      rw [hstep, Function.update_of_ne hij]
     rw [h₁, h₂, qrAdvantage, advantage_comm]
 
 /-- **Bitwise Goldwasser–Micali loses a factor `ℓ`**: if each of the `ℓ` hybrid reductions built

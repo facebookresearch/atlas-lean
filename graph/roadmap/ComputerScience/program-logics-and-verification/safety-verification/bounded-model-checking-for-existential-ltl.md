@@ -1,13 +1,35 @@
 # Bounded model checking for existential LTL
 
-Let $M$ be a finite Kripke structure with initial states, in which every state has a successor and states are encoded by Boolean vectors, and let $f$ be an LTL formula. Then $M \models \mathbf{E} f$ (some path from an initial state satisfies $f$) if and only if $M \models_k \mathbf{E} f$ for some $k$, where $\models_k$ is the bounded semantics on paths $s_0, \dots, s_k$ from an initial state, read as a $(k, l)$-loop when $s_k \to s_l$ for some $l \le k$ and otherwise as a prefix with no final back-loop, in which earlier states may repeat but $s_k$ has no transition to any $s_l$ with $l \le k$; and for every $k$ the propositional formula $[\![M, f]\!]_k$, the conjunction of the initial-state predicate and $k$ copies of the transition relation with the disjunction of the no-back-loop condition together with the bounded translation of $f$ and, for each $l \le k$, the loop condition for $(k, l)$ together with the translation of $f$ for that loop, is satisfiable if and only if $M \models_k \mathbf{E} f$.
+Let $M$ be a Kripke structure whose states are all $n$-bit vectors, with $n\ge0$.
+For $n=0$ there is one empty vector. Boolean formulas specify the initial set
+(possibly empty), transitions on pairs of states and the truth of each atomic
+proposition. Assume that every state has a successor. Let $f$ be an LTL formula.
 
-## Depends on
+Write $M\models_k\mathbf E f$ if some path $s_0,\ldots,s_k$ of exactly $k$
+transitions starts in the initial set and satisfies $f$ at position zero as
+follows. Earlier states may repeat.
 
-- [Satisfaction of LTL formulas on ω-words](../../../Logic/temporal-logic/linear-temporal-logic/satisfies.md)
-- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfsat.md)
-- [Kripke structures with initial states](../../../Logic/temporal-logic/temporal-specification/kripke-structures-with-initial-states.md)
+- If $s_k\to s_l$ for some $0\le l\le k$, at least one such choice of $l$ must
+  give an infinite path satisfying $f$ by repeating $s_l,\ldots,s_k$.
+- Only when there is no such edge do we use the finite prefix. Push negations
+  to atoms. At position $i$ both next and negated next require $i\lt k$ and
+  test the operand or its negation, respectively, at $i+1$. The formula
+  $g\,\mathbf U\,h$ needs a witness $j$ with $i\le j\le k$, with $h$ at $j$
+  and $g$ from $i$ up to but not including $j$. Its negation needs $\neg g$
+  at such a $j$ and $\neg h$ from $i$ through $j$, inclusive. These rules
+  interpret negation rather than complementing the finite verdict.
+
+The propositional encoding $[\![M,f]\!]_k$ uses a copy of the state bits at
+each position. It conjoins the initial predicate and $k$ transition constraints
+with a disjunction: the no-back-edge condition and the prefix translation of
+$f$, or, for each $l\le k$, the edge $s_k\to s_l$ and the translation of $f$
+for that loop.
+
+Then $M\models\mathbf E f$ (some infinite path from an initial state satisfies
+$f$) if and only if $M\models_k\mathbf E f$ for some natural number $k$.
+For every natural number $k$, including zero, $[\![M,f]\!]_k$ is satisfiable
+if and only if $M\models_k\mathbf E f$.
 
 ## Sources
 
-- A. Biere, A. Cimatti, E. Clarke and Y. Zhu, "Symbolic model checking without BDDs", *TACAS 1999*, LNCS 1579, Springer, 1999, Definitions 1 and 4–15, Theorem 9, Theorem 16 and Corollary 17, <https://fmv.jku.at/papers/BiereCimattiClarkeZhu-TACAS99.pdf>
+- A. Biere, A. Cimatti, E. Clarke and Y. Zhu, "Symbolic model checking without BDDs", *TACAS 1999*, LNCS 1579, Springer, 1999, Definitions 1 and 4–15, Theorem 9, Theorem 16 and Corollary 17 (not read; unverified), <https://fmv.jku.at/papers/BiereCimattiClarkeZhu-TACAS99.pdf>

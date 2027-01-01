@@ -128,9 +128,6 @@ open ExpandedTargetChainGeometry RelativeProjectiveLineModels ExpandedTargetGlui
 
 variable {n n' r g : ℕ} (G : FullType n r) (H : FullType n' r)
   (P Q : RelativePair (k := k)) (W0 : SingularTarget P Q)
-  [LocallyOfFiniteType P.target.hom] [LocallyOfFiniteType Q.target.hom]
-  [LocallyOfFiniteType W0.scheme.hom]
-  [IsNoetherian P.target.left] [IsNoetherian Q.target.left] [IsNoetherian W0.scheme.left]
   (R : ProjectiveLine P.divisor.left (normalLineModule P))
   (R' : ProjectiveLine Q.divisor.left (normalLineModule Q))
   (S : StandardRelativeExpansionModels.StandardSystem P R)

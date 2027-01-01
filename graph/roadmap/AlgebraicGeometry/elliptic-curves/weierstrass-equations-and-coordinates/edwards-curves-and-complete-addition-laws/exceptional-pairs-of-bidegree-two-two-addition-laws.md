@@ -12,11 +12,21 @@ Consequently, two laws whose lines are distinct and meet in a point of $\mathbb{
 
 ## Proof depends on
 
-None.
+- [The complement of the point at infinity](../elliptic-curves-in-projective-coordinates/range-zero-section-eq-compl-basic-open.md): the affine chart $Z\ne 0$ of $E$ away from $O=(0:1:0)$.
+- [Functions with a pole of order at most three at infinity](../weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/valuation-at-infinity-le-exp-three-iff.md): the span of $1,x,y$ in the affine coordinate ring, with $x=X/Z$ and $y=Y/Z$.
+- [The decomposition as $p(x)+q(x)y$](../weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/exists-unique-eq-add-mul-affine-y.md): uniqueness of $p,q\in k[x]$.
 
 ## Expansion
 
-Section 4: let $s:E\times E\to E$ be subtraction and $\Delta=s^{-1}O$ the diagonal. The function $h_0=X_1/Z_1-X_2/Z_2$ has divisor $\Delta+\nabla-2V-2H$, and $Z_0=h_0^3Z_1^2Z_2^2$ is the $Z$-coordinate of a law of bidegree $(2,2)$. Dividing by $h_0^3$ and applying the Lemma of Section 2 identifies the laws of bidegree $(2,2)$ with $\{h:h=0\text{ or }(h)\ge-3\Delta\}$, and pulling back along $s$, an isomorphism onto this space because $s$ has connected fibers, identifies this with $\{h\in k(E):h=0\text{ or }(h)\ge-3O\}$, the space with basis $X/Z$, $Y/Z$, $1$. The law for $(a,b,c)$ has $Z_3=(as^*(X/Z)+bs^*(Y/Z)+c)Z_0$, and its exceptional divisor is the pullback under $s$ of $\operatorname{div}((aX+bY+cZ)/Z)+3O$, whose support is the inverse image under $s$ of $E\cap\{ax+by+cz=0\}$. For the consequence: a pair exceptional for both laws would have $P_1-P_2$ on both lines, hence at their intersection point, which is not on $E$ over any extension. Prerequisites still to add: divisors and pullbacks on $E\times E$, the subtraction map and the diagonal divisor.
+For a divisor $D$ on $T=E$ or $E\times E$, write $L(D)=\{0\}\cup\{f\in k(T)^\times:\operatorname{div}(f)+D\ge 0\}$.
+
+- The identification of $L(3O)$ with the functions in the affine coordinate ring having pole order at most three at $O$.
+- The pullbacks $V,H,\nabla,\Delta$ of $O$ on $E\times E$ under the two projections, addition and subtraction $s(P_1,P_2)=P_1-P_2$, respectively, with $\Delta$ the diagonal.
+- The divisor formula $\operatorname{div}(h_0)=\Delta+\nabla-2V-2H$ for $h_0=X_1/Z_1-X_2/Z_2$.
+- The bidegree $(2,2)$ law with third coordinate $Z_0=h_0^3Z_1^2Z_2^2$.
+- The linear isomorphism $(X_3,Y_3,Z_3)\mapsto Z_3/Z_0$ from the space of bidegree $(2,2)$ laws before quotienting by scalars to $L(3\Delta)$ (Section 2 lemma and Section 4).
+- The pullback isomorphism $s^*:L(3O)\to L(3\Delta)$ for the subtraction map with connected fibres.
+- For a nonzero triple $(a,b,c)\in k^3$, the exceptional divisor $s^*(\operatorname{div}(ax+by+c)+3O)$ of the law with $Z_3=s^*(ax+by+c)Z_0$, with support exactly $s^{-1}(E\cap\{aX+bY+cZ=0\})$.
 
 ## Sources
 

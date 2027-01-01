@@ -35,35 +35,35 @@ example :
       ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 13)‖ =
         ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 117)‖ := by
   exact (kasselReutenauerPoly_norm_almost_multiplicative_sixth sixthRoot sixthRoot_primitive
-    9 13 (by decide) (by decide) (by decide)).1 (Or.inl ⟨rfl, rfl⟩)
+    9 13 (by decide)).1 (Or.inl ⟨rfl, rfl⟩)
 
 example :
     ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 13)‖ *
       ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 25)‖ =
         ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 325)‖ := by
   exact (kasselReutenauerPoly_norm_almost_multiplicative_sixth sixthRoot sixthRoot_primitive
-    13 25 (by decide) (by decide) (by decide)).1 (Or.inr (Or.inl ⟨rfl, rfl⟩))
+    13 25 (by decide)).1 (Or.inr (Or.inl ⟨rfl, rfl⟩))
 
 example :
     ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 13)‖ *
       ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 5)‖ =
         ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 65)‖ := by
   exact (kasselReutenauerPoly_norm_almost_multiplicative_sixth sixthRoot sixthRoot_primitive
-    13 5 (by decide) (by decide) (by decide)).1 (Or.inr (Or.inr ⟨rfl, rfl⟩))
+    13 5 (by decide)).1 (Or.inr (Or.inr ⟨rfl, rfl⟩))
 
 example :
     ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 9)‖ *
       ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 5)‖ =
         2 * ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 45)‖ := by
   exact (kasselReutenauerPoly_norm_almost_multiplicative_sixth sixthRoot sixthRoot_primitive
-    9 5 (by decide) (by decide) (by decide)).2.1 (⟨rfl, rfl⟩)
+    9 5 (by decide)).2.1 (⟨rfl, rfl⟩)
 
 example :
     ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 5)‖ *
       ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 17)‖ =
         4 * ‖aeval (sixthRoot + sixthRoot⁻¹) (kasselReutenauerPoly 85)‖ := by
   exact (kasselReutenauerPoly_norm_almost_multiplicative_sixth sixthRoot sixthRoot_primitive
-    5 17 (by decide) (by decide) (by decide)).2.2 (⟨rfl, rfl⟩)
+    5 17 (by decide)).2.2 (⟨rfl, rfl⟩)
 
 end IntertwinedIntegerSequencesKasselReutenauerPolyNormAlmostMultiplicativeSixth
 end MathlibExtTest.Algebra

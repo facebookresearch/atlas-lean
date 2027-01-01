@@ -99,21 +99,12 @@ private def weave : List ℕ → List ℕ → List ℕ
   | [], d => d
   | a :: p, d => (a :: d.filter (· < a)) ++ weave p (d.filter (a ≤ ·))
 
-private theorem filter_complement (a : ℕ) :
-    (fun x : ℕ => !decide (x < a)) = (fun x => decide (a ≤ x)) := by
-  funext x
-  by_cases hx : x < a
-  · have ha : ¬ a ≤ x := by omega
-    simp [hx, ha]
-  · have ha : a ≤ x := by omega
-    simp [hx, ha]
-
 private theorem weave_perm (p d : List ℕ) : (weave p d).Perm (p ++ d) := by
   induction p generalizing d with
   | nil => simp [weave]
   | cons a p ih =>
     have hf := List.filter_append_perm (fun x => decide (x < a)) d
-    rw [filter_complement] at hf
+    simp only [← decide_not, not_lt] at hf
     have ht := (ih (d.filter (a ≤ ·))).append_left (d.filter (· < a))
     have hc := (List.perm_append_comm (l₁ := d.filter (· < a)) (l₂ := p)).append_right
       (d.filter (a ≤ ·))
@@ -148,6 +139,11 @@ private theorem separated_blocks (u v : List ℕ) (hu : u.Pairwise (· > ·))
       obtain ⟨hb', hc'⟩ := h hb.1
       omega
 
+/-- A natural number `a` bounds `weave p d` from below iff it bounds both `p` and `d` from below. -/
+private theorem weave_lower_bound {a : ℕ} {p d : List ℕ} :
+    (∀ x ∈ weave p d, a ≤ x) ↔ (∀ x ∈ p, a ≤ x) ∧ ∀ x ∈ d, a ≤ x := by
+  simp only [(weave_perm p d).mem_iff, forall_mem_append]
+
 private theorem weave_avoids (p d : List ℕ) (hp : p.Pairwise (· ≤ ·))
     (hd : d.Pairwise (· > ·)) : Avoid true (weave p d) := by
   induction p generalizing d with
@@ -170,12 +166,9 @@ private theorem weave_avoids (p d : List ℕ) (hp : p.Pairwise (· ≤ ·))
         rcases mem_cons.mp hx with rfl | hx
         · rfl
         · exact (of_decide_eq_true (mem_filter.mp hx).2).le
-      have hy' : a ≤ y := by
-        have hm := (weave_perm p (d.filter (a ≤ ·))).mem_iff.mp hy
-        rcases mem_append.mp hm with hy | hy
-        · exact ha y hy
-        · exact of_decide_eq_true (mem_filter.mp hy).2
-      omega
+      have hhigh : ∀ y ∈ weave p (d.filter (a ≤ ·)), a ≤ y :=
+        weave_lower_bound.mpr ⟨ha, fun _ h => of_decide_eq_true (mem_filter.mp h).2⟩
+      exact hx'.trans (hhigh y hy)
 
 private def spine (m : ℕ) : List ℕ → List ℕ
   | [] => []
@@ -190,30 +183,27 @@ private theorem spine_below (m : ℕ) (d w : List ℕ) (hd : ∀ a ∈ d, a < m)
     simpa only [cons_append, spine, ite_eq_right ha.not_ge] using
       ih (fun x hx => hd x (.tail _ hx))
 
+/-- If every entry of `d` is below some entry of `a :: p`, then each entry of `d` at least `a`
+is below some entry of `p`. -/
+private theorem dominated_filter_ge {a : ℕ} {p d : List ℕ}
+    (h : ∀ x ∈ d, ∃ b ∈ a :: p, x < b) : ∀ x ∈ d.filter (a ≤ ·), ∃ b ∈ p, x < b := by
+  intro x hx
+  obtain ⟨hx, hax⟩ := mem_filter.mp hx
+  exact (or_exists_of_exists_mem_cons (h x hx)).resolve_left (not_lt.mpr (of_decide_eq_true hax))
+
 private theorem spine_weave (m : ℕ) (p d : List ℕ) (hp : p.Pairwise (· ≤ ·))
     (hm : ∀ a ∈ p, m ≤ a) (hd : ∀ x ∈ d, ∃ a ∈ p, x < a) :
     spine m (weave p d) = p := by
   induction p generalizing m d with
   | nil =>
-    have he : d = [] := by
-      apply eq_nil_iff_forall_not_mem.mpr
-      intro x hx
-      obtain ⟨a, ha, _⟩ := hd x hx
-      cases ha
+    have he : d = [] := eq_nil_iff_forall_not_mem.mpr (by simpa using hd)
     simp [he, weave, spine]
   | cons a p ih =>
     obtain ⟨ha, hp⟩ := pairwise_cons.mp hp
     have hma := hm a (.head _)
     have hlow : ∀ x ∈ d.filter (· < a), x < a := fun x hx => of_decide_eq_true (mem_filter.mp hx).2
-    have hhigh : ∀ x ∈ d.filter (a ≤ ·), ∃ b ∈ p, x < b := by
-      intro x hx
-      obtain ⟨b, hb, hxb⟩ := hd x (mem_filter.mp hx).1
-      rcases mem_cons.mp hb with rfl | hb
-      · have := of_decide_eq_true (mem_filter.mp hx).2
-        omega
-      · exact ⟨b, hb, hxb⟩
     simp only [weave, cons_append, spine, ite_eq_left hma]
-    rw [spine_below a _ _ hlow, ih a _ hp ha hhigh]
+    rw [spine_below a _ _ hlow, ih a _ hp ha (dominated_filter_ge hd)]
 
 private theorem right_split (a : ℕ) (w : List ℕ) (h : Avoid true (a :: w)) :
     ∃ d v, w = d ++ v ∧ d.Pairwise (· > ·) ∧
@@ -266,14 +256,8 @@ private theorem source_form (w : List ℕ) (h : Avoid false w) :
     obtain ⟨p, d, he, hp, hd, hb⟩ := ih ht
     cases p with
     | nil =>
-      have he' : d = [] := by
-        apply eq_nil_iff_forall_not_mem.mpr
-        intro x hx
-        obtain ⟨b, hb, _⟩ := hb x hx
-        cases hb
-      subst d
-      simp only [nil_append] at he
-      subst w
+      have he' : d = [] := eq_nil_iff_forall_not_mem.mpr (by simpa using hb)
+      subst d w
       exact ⟨[a], [], rfl, by simp, by simp, by simp⟩
     | cons b p =>
       obtain ⟨hb', _⟩ := pairwise_cons.mp hp
@@ -310,6 +294,12 @@ private theorem source_form (w : List ℕ) (h : Avoid false w) :
         · intro x hx
           exact ⟨a, by simp, hw x hx⟩
 
+/-- If `m ≤ a` and every entry of `d` is below `m` or some entry of `a :: p`, then each is
+below `a` or some entry of `p`. -/
+private theorem dominated_tail {m a : ℕ} {p d : List ℕ} (hma : m ≤ a)
+    (h : ∀ x ∈ d, x < m ∨ ∃ b ∈ a :: p, x < b) : ∀ x ∈ d, x < a ∨ ∃ b ∈ p, x < b :=
+  fun x hx => (h x hx).elim (fun hxm => .inl (hxm.trans_le hma)) or_exists_of_exists_mem_cons
+
 private theorem spine_source (m : ℕ) (p d : List ℕ) (hp : p.Pairwise (· ≤ ·))
     (hm : ∀ a ∈ p, m ≤ a) (hd : ∀ x ∈ d, x < m ∨ ∃ a ∈ p, x < a) :
     spine m (p ++ d) = p := by
@@ -321,15 +311,8 @@ private theorem spine_source (m : ℕ) (p d : List ℕ) (hp : p.Pairwise (· ≤
   | cons a p ih =>
     obtain ⟨ha, hp'⟩ := pairwise_cons.mp hp
     have hma := hm a (.head _)
-    have hb : ∀ x ∈ d, x < a ∨ ∃ b ∈ p, x < b := by
-      intro x hx
-      rcases hd x hx with hx | ⟨b, hb, hxb⟩
-      · exact .inl (hx.trans_le hma)
-      · rcases mem_cons.mp hb with rfl | hb
-        · exact .inl hxb
-        · exact .inr ⟨b, hb, hxb⟩
     simp only [cons_append, spine, ite_eq_left hma]
-    rw [ih a hp' ha hb]
+    rw [ih a hp' ha (dominated_tail hma hd)]
 
 private theorem weave_surjective (fuel : ℕ) (w : List ℕ) (hl : w.length ≤ fuel)
     (h : Avoid true w) :
@@ -347,29 +330,12 @@ private theorem weave_surjective (fuel : ℕ) (w : List ℕ) (hl : w.length ≤ 
       obtain ⟨e, v, he, hd, hb, hv, hh⟩ := right_split a w h
       have hvl : v.length ≤ fuel := by simp only [length_cons, he, length_append] at hl; omega
       obtain ⟨p, d, hv', hp, hd', hdom⟩ := ih v hvl hh
-      have hall : ∀ x ∈ p ++ d, a ≤ x := by
-        intro x hx
-        apply hv x
-        rw [hv']
-        exact (weave_perm p d).mem_iff.mpr hx
-      have hp₁ : ∀ x ∈ p, a ≤ x := fun x hx => hall x (mem_append_left d hx)
-      have hd₁ : ∀ x ∈ d, a ≤ x := fun x hx => hall x (mem_append_right p hx)
-      have dlo : d.filter (· < a) = [] := by
-        apply filter_eq_nil_iff.mpr
-        intro x hx
-        simp [Nat.not_lt.mpr (hd₁ x hx)]
-      have dhi : d.filter (a ≤ ·) = d := by
-        apply filter_eq_self.mpr
-        intro x hx
-        simp [hd₁ x hx]
-      have elo : e.filter (· < a) = e := by
-        apply filter_eq_self.mpr
-        intro x hx
-        simp [hb x hx]
-      have ehi : e.filter (a ≤ ·) = [] := by
-        apply filter_eq_nil_iff.mpr
-        intro x hx
-        simp [(hb x hx).not_ge]
+      rw [hv', weave_lower_bound] at hv
+      obtain ⟨hp₁, hd₁⟩ := hv
+      have dlo : d.filter (· < a) = [] := by simpa using hd₁
+      have dhi : d.filter (a ≤ ·) = d := by simpa [filter_eq_self] using hd₁
+      have elo : e.filter (· < a) = e := by simpa [filter_eq_self] using hb
+      have ehi : e.filter (a ≤ ·) = [] := by simpa using hb
       refine ⟨a :: p, d ++ e, ?_, ?_, ?_, ?_⟩
       · simp only [weave, filter_append, dlo, dhi, elo, ehi, nil_append, append_nil,
           cons_append, ← hv', ← he]
@@ -437,17 +403,10 @@ private theorem check_source (m k : ℕ) (p d : List ℕ) (hp : p.Pairwise (· �
   | cons a p ih =>
     obtain ⟨ha, hp'⟩ := pairwise_cons.mp hp
     have hma := hm a (.head _)
-    have hb' : ∀ x ∈ d, x < a ∨ ∃ b ∈ p, x < b := by
-      intro x hx
-      rcases hb x hx with hx | ⟨b, hb, hxb⟩
-      · exact .inl (hx.trans_le hma)
-      · rcases mem_cons.mp hb with rfl | hb
-        · exact .inl hxb
-        · exact .inr ⟨b, hb, hxb⟩
     simp only [cons_append, Check, ite_eq_left hma]
     by_cases hak : a ≤ k
     · simp only [hak, true_and]
-      exact ih a (k + 1) hp' ha (by omega) hb'
+      exact ih a (k + 1) hp' ha (by omega) (dominated_tail hma hb)
     · simp only [hak, false_and]
 
 private theorem check_block (a m k : ℕ) (d v : List ℕ) (hd : d.Pairwise (· > ·))
@@ -474,33 +433,18 @@ private theorem check_weave (m k : ℕ) (p d : List ℕ) (hp : p.Pairwise (· �
     Check m k (weave p d) ↔ Check m k p := by
   induction p generalizing m k d with
   | nil =>
-    have he : d = [] := by
-      apply eq_nil_iff_forall_not_mem.mpr
-      intro x hx
-      obtain ⟨a, ha, _⟩ := hb x hx
-      cases ha
+    have he : d = [] := eq_nil_iff_forall_not_mem.mpr (by simpa using hb)
     simp [weave, he]
   | cons a p ih =>
     obtain ⟨ha, hp'⟩ := pairwise_cons.mp hp
     have hma := hm a (.head _)
-    have hhigh : ∀ x ∈ d.filter (a ≤ ·), ∃ b ∈ p, x < b := by
-      intro x hx
-      obtain ⟨b, hb, hxb⟩ := hb x (mem_filter.mp hx).1
-      rcases mem_cons.mp hb with rfl | hb
-      · have := of_decide_eq_true (mem_filter.mp hx).2
-        omega
-      · exact ⟨b, hb, hxb⟩
     simp only [weave, cons_append, Check, ite_eq_left hma]
     by_cases hak : a ≤ k
     · simp only [hak, true_and]
       rw [check_block a a (k + 1) (d.filter (· < a)) (weave p (d.filter (a ≤ ·)))
         (hd.filter _) (fun x hx => of_decide_eq_true (mem_filter.mp hx).2) le_rfl (by omega) ?_]
-      · exact ih a (k + 1) _ hp' (hd.filter _) ha (by omega) hhigh
-      · intro x hx
-        have hx' := (weave_perm p (d.filter (a ≤ ·))).mem_iff.mp hx
-        rcases mem_append.mp hx' with hx | hx
-        · exact ha x hx
-        · exact of_decide_eq_true (mem_filter.mp hx).2
+      · exact ih a (k + 1) _ hp' (hd.filter _) ha (by omega) (dominated_filter_ge hb)
+      · exact weave_lower_bound.mpr ⟨ha, fun _ h => of_decide_eq_true (mem_filter.mp h).2⟩
     · simp only [hak, false_and]
 
 private theorem weak_check (w : List ℕ) :
@@ -530,23 +474,12 @@ private theorem weak_weave (p d : List ℕ) (hp : p.Pairwise (· ≤ ·))
     (hd : d.Pairwise (· > ·)) (hb : ∀ x ∈ d, ∃ a ∈ p, x < a) :
     IsWeakAscentSeq (p ++ d) ↔ IsWeakAscentSeq (weave p d) := by
   cases p with
-  | nil =>
-    have he : d = [] := by
-      apply eq_nil_iff_forall_not_mem.mpr
-      intro x hx
-      obtain ⟨a, ha, _⟩ := hb x hx
-      cases ha
-    simp [weave, he]
+  | nil => rfl
   | cons a p =>
     by_cases ha : a = 0
     · subst a
       obtain ⟨_, hp'⟩ := pairwise_cons.mp hp
-      have hb' : ∀ x ∈ d, ∃ b ∈ p, x < b := by
-        intro x hx
-        obtain ⟨b, hb, hxb⟩ := hb x hx
-        rcases mem_cons.mp hb with rfl | hb
-        · omega
-        · exact ⟨b, hb, hxb⟩
+      have hb' : ∀ x ∈ d, ∃ b ∈ p, x < b := by simpa using dominated_filter_ge hb
       have h₁ := check_source 0 1 p d hp' hd (by simp) (by omega)
         (fun x hx => .inr (hb' x hx))
       have h₂ := check_weave 0 1 p d hp' hd (by simp) (by omega) hb'

@@ -91,9 +91,7 @@ lemma PeriodicGraph.image_subset_fourShiftTemplate
     (zLeft zRight zBottom zTop : Site 2) :
     S.image (P.shift zLeft) ⊆
       P.fourShiftTemplate S zLeft zRight zBottom zTop := by
-  intro x hx
-  simp only [PeriodicGraph.fourShiftTemplate, Finset.mem_union]
-  exact Or.inl (Or.inl hx)
+  exact Finset.subset_union_left.trans Finset.subset_union_left
 
 omit [Countable V] in
 lemma PeriodicGraph.image_right_subset_fourShiftTemplate
@@ -101,9 +99,7 @@ lemma PeriodicGraph.image_right_subset_fourShiftTemplate
     (zLeft zRight zBottom zTop : Site 2) :
     S.image (P.shift zRight) ⊆
       P.fourShiftTemplate S zLeft zRight zBottom zTop := by
-  intro x hx
-  simp only [PeriodicGraph.fourShiftTemplate, Finset.mem_union]
-  exact Or.inl (Or.inr hx)
+  exact Finset.subset_union_right.trans Finset.subset_union_left
 
 omit [Countable V] in
 lemma PeriodicGraph.image_bottom_subset_fourShiftTemplate
@@ -111,9 +107,7 @@ lemma PeriodicGraph.image_bottom_subset_fourShiftTemplate
     (zLeft zRight zBottom zTop : Site 2) :
     S.image (P.shift zBottom) ⊆
       P.fourShiftTemplate S zLeft zRight zBottom zTop := by
-  intro x hx
-  simp only [PeriodicGraph.fourShiftTemplate, Finset.mem_union]
-  exact Or.inr (Or.inl hx)
+  exact Finset.subset_union_left.trans Finset.subset_union_right
 
 omit [Countable V] in
 lemma PeriodicGraph.image_top_subset_fourShiftTemplate
@@ -121,9 +115,7 @@ lemma PeriodicGraph.image_top_subset_fourShiftTemplate
     (zLeft zRight zBottom zTop : Site 2) :
     S.image (P.shift zTop) ⊆
       P.fourShiftTemplate S zLeft zRight zBottom zTop := by
-  intro x hx
-  simp only [PeriodicGraph.fourShiftTemplate, Finset.mem_union]
-  exact Or.inr (Or.inr hx)
+  exact Finset.subset_union_right.trans Finset.subset_union_right
 
 /-! ## B. Templates in rectangles -/
 
@@ -316,29 +308,11 @@ lemma PeriodicPlaneEmbedding.rectRightConnection_fourShiftTemplate_le
     mu hTI z (-(M : Real)) (M : Real) (-(M : Real)) (M : Real)
       (S.image (P.shift zRight) : Set V)
   rw [hz0, hz1] at htranslate
-  calc
-    _ = mu.real (E.rectSideConnectionEvent
-        (-(M : Real) + width) (M + width : Real)
-        (-(M : Real) + j.val) ((M : Real) + j.val)
-        (P.shift z '' (S.image (P.shift zRight) : Set V))
-        (E.rectRightBoundaryVertices
-          (-(M : Real) + width) (M + width : Real)
-          (-(M : Real) + j.val) ((M : Real) + j.val))) :=
-      htranslate.symm
-    _ ≤ mu.real (E.rectSideConnectionEvent
-        (-(M : Real)) (M + width : Real)
-        (-(M : Real)) (M + height : Real)
-        (P.shift z '' (S.image (P.shift zRight) : Set V))
-        (E.rectRightBoundaryVertices
-          (-(M : Real)) (M + width : Real)
-          (-(M : Real)) (M + height : Real))) := by
-      apply measureReal_mono (μ := mu)
-      apply E.rectRightConnectionEvent_mono_otherBounds
-      · norm_num
-      · norm_num
-      · simpa [add_comm] using add_le_add_left hj (M : Real)
-    _ ≤ _ := E.rectSideConnection_shift_image_measureReal_le mu z
-      (P.image_right_subset_fourShiftTemplate S zLeft zRight zBottom zTop)
+  refine (htranslate.symm.trans_le (measureReal_mono (μ := mu) ?_)).trans
+    (E.rectSideConnection_shift_image_measureReal_le mu z
+      (P.image_right_subset_fourShiftTemplate S zLeft zRight zBottom zTop))
+  exact E.rectRightConnectionEvent_mono_otherBounds _ (by norm_num) (by norm_num)
+    (add_le_add_right hj _)
 
 lemma PeriodicPlaneEmbedding.rectTopConnection_fourShiftTemplate_le
     (E : PeriodicPlaneEmbedding P)
@@ -369,29 +343,11 @@ lemma PeriodicPlaneEmbedding.rectTopConnection_fourShiftTemplate_le
     mu hTI z (-(M : Real)) (M : Real) (-(M : Real)) (M : Real)
       (S.image (P.shift zTop) : Set V)
   rw [hz0, hz1] at htranslate
-  calc
-    _ = mu.real (E.rectSideConnectionEvent
-        (-(M : Real) + i.val) ((M : Real) + i.val)
-        (-(M : Real) + height) (M + height : Real)
-        (P.shift z '' (S.image (P.shift zTop) : Set V))
-        (E.rectTopBoundaryVertices
-          (-(M : Real) + i.val) ((M : Real) + i.val)
-          (-(M : Real) + height) (M + height : Real))) :=
-      htranslate.symm
-    _ ≤ mu.real (E.rectSideConnectionEvent
-        (-(M : Real)) (M + width : Real)
-        (-(M : Real)) (M + height : Real)
-        (P.shift z '' (S.image (P.shift zTop) : Set V))
-        (E.rectTopBoundaryVertices
-          (-(M : Real)) (M + width : Real)
-          (-(M : Real)) (M + height : Real))) := by
-      apply measureReal_mono (μ := mu)
-      apply E.rectTopConnectionEvent_mono_otherBounds
-      · norm_num
-      · simpa [add_comm] using add_le_add_left hi (M : Real)
-      · norm_num
-    _ ≤ _ := E.rectSideConnection_shift_image_measureReal_le mu z
-      (P.image_top_subset_fourShiftTemplate S zLeft zRight zBottom zTop)
+  refine (htranslate.symm.trans_le (measureReal_mono (μ := mu) ?_)).trans
+    (E.rectSideConnection_shift_image_measureReal_le mu z
+      (P.image_top_subset_fourShiftTemplate S zLeft zRight zBottom zTop))
+  exact E.rectTopConnectionEvent_mono_otherBounds _ (by norm_num) (add_le_add_right hi _)
+    (by norm_num)
 
 /-- Four-shift templates of growing orbit boxes meet the infinite cluster with probability tending
 to `1` when an infinite cluster exists almost surely. Assumes translation invariance for `mu`. -/
@@ -405,26 +361,13 @@ lemma PeriodicGraph.fourShiftTemplate_hitsInfinite_tendsto_one
       (P.fourShiftTemplate (P.orbitBox n) (zLeft n) (zRight n)
         (zBottom n) (zTop n) : Set V))) atTop (nhds 1) := by
   have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
-  let left : Nat → Finset V := fun n =>
-    (P.orbitBox n).image (P.shift (zLeft n))
-  have hleft : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite (left n : Set V))) atTop (nhds 1) := by
-    apply hhit.congr'
-    filter_upwards with n
-    have hset : ((left n : Finset V) : Set V) =
-        P.shift (zLeft n) '' (P.orbitBox n : Set V) := by
-      ext v
-      simp [left]
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI,
-      P.setHitsInfinite_orbitBox]
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le
-    hleft tendsto_const_nhds
-  · intro n
-    exact measureReal_mono (μ := mu) (by
-      rintro omega ⟨x, hx, hinfinite⟩
-      exact ⟨x, P.image_subset_fourShiftTemplate (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) hx, hinfinite⟩)
-  · exact fun _ => measureReal_le_one
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hhit tendsto_const_nhds (fun n => ?_)
+    fun _ => measureReal_le_one
+  rw [← P.setHitsInfinite_orbitBox, ← P.setHitsInfinite_translate_measureReal_eq mu hTI (zLeft n),
+    ← Finset.coe_image]
+  refine measureReal_mono (μ := mu) ?_
+  rintro omega ⟨x, hx, hinfinite⟩
+  exact ⟨x, P.image_subset_fourShiftTemplate _ _ _ _ _ hx, hinfinite⟩
 
 /-! ## C. FKG and the dual measure -/
 
@@ -600,45 +543,20 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_boundaryLimits_crossing_max_
     have hL := (tendsto_const_nhds (x := (1 : Real))).sub hpLeftLim
     have hR := (tendsto_const_nhds (x := (1 : Real))).sub hpRightLim
     simpa [epsilon] using (hB.max hT).max (hL.max hR)
-  apply hcross width height hwidth hheight base a b c d epsilon
-    bottom top left right hepsilon
-  · intro n
-    exact (sub_nonneg.mpr (hpBottom n)).trans
-      (le_max_left _ _ |>.trans (le_max_left _ _))
-  · exact hsource
-  · exact hrect
-  · exact hbottomScore
-  · exact htopScore
-  · exact hleftScore
-  · exact hrightScore
-  · intro n i
-    have hTopLe : top n (i, 0) ≤ 1 := by
-      rw [htopScore]
-      exact measureReal_le_one
-    have hdefect : 1 - pBottom n ≤ epsilon n :=
-      (le_max_left _ _).trans (le_max_left _ _)
-    linarith [hbottom n i]
-  · intro n i
-    have hBottomLe : bottom n (i, Fin.last (height n)) ≤ 1 := by
-      rw [hbottomScore]
-      exact measureReal_le_one
-    have hdefect : 1 - pTop n ≤ epsilon n :=
-      (le_max_right _ _).trans (le_max_left _ _)
-    linarith [htop n i]
-  · intro n j
-    have hRightLe : right n (0, j) ≤ 1 := by
-      rw [hrightScore]
-      exact measureReal_le_one
-    have hdefect : 1 - pLeft n ≤ epsilon n :=
-      (le_max_left _ _).trans (le_max_right _ _)
-    linarith [hleft n j]
-  · intro n j
-    have hLeftLe : left n (Fin.last (width n), j) ≤ 1 := by
-      rw [hleftScore]
-      exact measureReal_le_one
-    have hdefect : 1 - pRight n ≤ epsilon n :=
-      (le_max_right _ _).trans (le_max_right _ _)
-    linarith [hright n j]
+  have hdefect (n : Nat) : (1 - pBottom n ≤ epsilon n ∧ 1 - pTop n ≤ epsilon n) ∧
+      1 - pLeft n ≤ epsilon n ∧ 1 - pRight n ≤ epsilon n := by
+    simpa only [epsilon, max_le_iff] using le_refl (epsilon n)
+  have hprefer {p x y δ : Real} {A : Set (ConfigSpace (Sym2 V))}
+      (hx : p ≤ x) (hy : y = mu.real A) (hδ : 1 - p ≤ δ) : y ≤ x + δ :=
+    sub_le_iff_le_add'.mp ((sub_le_sub (hy.trans_le measureReal_le_one) hx).trans hδ)
+  refine hcross width height hwidth hheight base a b c d epsilon
+    bottom top left right hepsilon ?_ hsource hrect hbottomScore htopScore hleftScore hrightScore
+    ?_ ?_ ?_ ?_
+  · exact fun n => (sub_nonneg.mpr (hpBottom n)).trans (hdefect n).1.1
+  · exact fun n i => hprefer (hbottom n i) (htopScore n (i, 0)) (hdefect n).1.1
+  · exact fun n i => hprefer (htop n i) (hbottomScore n (i, Fin.last _)) (hdefect n).1.2
+  · exact fun n j => hprefer (hleft n j) (hrightScore n (0, j)) (hdefect n).2.1
+  · exact fun n j => hprefer (hright n j) (hleftScore n (Fin.last _, j)) (hdefect n).2.2
 
 lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_crossing_max_tendsto_one_of_connector
     (E : PeriodicPlaneEmbedding P)
@@ -717,114 +635,53 @@ lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_crossing_max_tendsto_one_o
       mu hFKG hTI hunique template htemplateHit
   refine ⟨radius, ?_⟩
   intro width height hwidth hheight hconnector
-  let bottom : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
+  let gridScore (side : Real → Real → Real → Real → Set V)
+      (n : Nat) (v : PreferenceGridVertex (width n) (height n)) : Real :=
     mu.real (E.rectSideConnectionEvent
       (-(M n : Real)) (M n + width n : Real)
       (-(M n : Real)) (M n + height n : Real)
       ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectBottomBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
+      (side (-(M n : Real)) (M n + width n : Real)
         (-(M n : Real)) (M n + height n : Real)))
-  let top : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
-    mu.real (E.rectSideConnectionEvent
-      (-(M n : Real)) (M n + width n : Real)
-      (-(M n : Real)) (M n + height n : Real)
-      ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectTopBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
-        (-(M n : Real)) (M n + height n : Real)))
-  let left : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
-    mu.real (E.rectSideConnectionEvent
-      (-(M n : Real)) (M n + width n : Real)
-      (-(M n : Real)) (M n + height n : Real)
-      ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectLeftBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
-        (-(M n : Real)) (M n + height n : Real)))
-  let right : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
-    mu.real (E.rectSideConnectionEvent
-      (-(M n : Real)) (M n + width n : Real)
-      (-(M n : Real)) (M n + height n : Real)
-      ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectRightBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
-        (-(M n : Real)) (M n + height n : Real)))
-  let pBottom : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
+  let squareScore (side : Real → Real → Real → Real → Set V)
+      (z : Nat → Site 2) (n : Nat) : Real :=
+    mu.real (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
       (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zBottom n)) : Set V)
-      (E.rectBottomBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  let pTop : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-      (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zTop n)) : Set V)
-      (E.rectTopBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  let pLeft : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-      (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zLeft n)) : Set V)
-      (E.rectLeftBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  let pRight : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-      (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zRight n)) : Set V)
-      (E.rectRightBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  apply hcross width height hwidth hheight (fun _ => 0)
+      ((P.orbitBox n).image (P.shift (z n)) : Set V)
+      (side (-(M n : Real)) (M n : Real) (-(M n : Real)) (M n : Real)))
+  specialize hcross width height hwidth hheight (fun _ => 0)
     (fun n => -(M n : Real)) (fun n => (M n + width n : Real))
     (fun n => -(M n : Real)) (fun n => (M n + height n : Real))
-    bottom top left right pBottom pTop pLeft pRight
+    (gridScore E.rectBottomBoundaryVertices) (gridScore E.rectTopBoundaryVertices)
+    (gridScore E.rectLeftBoundaryVertices) (gridScore E.rectRightBoundaryVertices)
+    (squareScore E.rectBottomBoundaryVertices zBottom) (squareScore E.rectTopBoundaryVertices zTop)
+    (squareScore E.rectLeftBoundaryVertices zLeft) (squareScore E.rectRightBoundaryVertices zRight)
+  simp only [zero_add] at hcross
+  refine hcross ?_ hconnector (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+    (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+    (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+    ?_ ?_ ?_ ?_ hbottomLimit htopLimit hleftLimit hrightLimit
   · intro n v
-    simpa only [template, zero_add] using
-      E.fourShiftTemplate_preferenceGrid_subset_rect
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n)
-        (hleft n) (hright n) (hbottom n) (htop n) v
-  · intro n v
-    simpa only [zero_add] using hconnector n v
-  · intro n v
-    simp [bottom]
-  · intro n v
-    simp [top]
-  · intro n v
-    simp [left]
-  · intro n v
-    simp [right]
-  · exact fun _ => measureReal_le_one
-  · exact fun _ => measureReal_le_one
-  · exact fun _ => measureReal_le_one
-  · exact fun _ => measureReal_le_one
+    exact E.fourShiftTemplate_preferenceGrid_subset_rect
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n)
+      (hleft n) (hright n) (hbottom n) (htop n) v
   · intro n i
-    simpa only [pBottom, bottom, template] using
-      E.rectBottomConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) i
+    exact E.rectBottomConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) i
   · intro n i
-    simpa only [pTop, top, template] using
-      E.rectTopConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) i
+    exact E.rectTopConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) i
   · intro n j
-    simpa only [pLeft, left, template] using
-      E.rectLeftConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) j
+    exact E.rectLeftConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) j
   · intro n j
-    simpa only [pRight, right, template] using
-      E.rectRightConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) j
-  · simpa only [pBottom] using hbottomLimit
-  · simpa only [pTop] using htopLimit
-  · simpa only [pLeft] using hleftLimit
-  · simpa only [pRight] using hrightLimit
+    exact E.rectRightConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) j
 
 lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_crossing_max_tendsto_one_of_coordinateBounds
     (E : PeriodicPlaneEmbedding P)
@@ -928,95 +785,24 @@ lemma exists_commonSquare_fourShift_crossing_max_tendsto_one_of_coordinateBounds
           (-(M n : Real)) (M n + width n : Real)
           (-(M n : Real)) (M n + height n : Real))))
         atTop (nhds 1) := by
-  obtain ⟨M, baseL, baseR, baseB, baseT,
-      hleft, hright, hbottom, htop,
-      hleftLimit, hrightLimit, hbottomLimit, htopLimit⟩ :=
+  obtain ⟨M, baseL, baseR, baseB, baseT, hplacements⟩ :=
     E.exists_commonSquare_fourBoundaryPlacements mu hFKG hTI hunique
       (fun n => n) (fun _ => le_rfl)
+  have hshiftBox (b z : Site 2) (n : Nat) :
+      P.shift z '' (P.shift b '' (P.orbitBox n : Set V)) =
+        ((P.orbitBox n).image (P.shift (b + z)) : Set V) := by
+    rw [P.shift_image_shift, Finset.coe_image]
+  simp only [hshiftBox] at hplacements
+  obtain ⟨hleft, hright, hbottom, htop,
+      hleftLimit, hrightLimit, hbottomLimit, htopLimit⟩ := hplacements
   let zLeft : Nat → Site 2 := fun n => baseL n + commonRectLeftShift M n
   let zRight : Nat → Site 2 := fun n => baseR n + commonRectRightShift M n
   let zBottom : Nat → Site 2 := fun n => baseB n + commonRectBottomShift M n
   let zTop : Nat → Site 2 := fun n => baseT n + commonRectTopShift M n
-  have hshiftSet (z b : Site 2) (n : Nat) :
-      P.shift z '' (P.shift b '' (P.orbitBox n : Set V)) =
-        P.shift (b + z) '' (P.orbitBox n : Set V) := by
-    ext x
-    constructor
-    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-      exact ⟨u, hu, P.shift_add b z u⟩
-    · rintro ⟨u, hu, rfl⟩
-      exact ⟨P.shift b u, ⟨u, hu, rfl⟩, (P.shift_add b z u).symm⟩
-  have hfinsetSet (z : Site 2) (n : Nat) :
-      ((P.orbitBox n).image (P.shift z) : Set V) =
-        P.shift z '' (P.orbitBox n : Set V) := by
-    ext x
-    simp
-  have hleft' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zLeft n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zLeft]
-    rw [← hshiftSet]
-    exact hleft n
-  have hright' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zRight n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zRight]
-    rw [← hshiftSet]
-    exact hright n
-  have hbottom' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zBottom n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zBottom]
-    rw [← hshiftSet]
-    exact hbottom n
-  have htop' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zTop n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zTop]
-    rw [← hshiftSet]
-    exact htop n
-  have hleftLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zLeft n)) : Set V)
-        (E.rectLeftBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zLeft, ← hshiftSet] using hleftLimit
-  have hrightLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zRight n)) : Set V)
-        (E.rectRightBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zRight, ← hshiftSet] using hrightLimit
-  have hbottomLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zBottom n)) : Set V)
-        (E.rectBottomBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zBottom, ← hshiftSet] using hbottomLimit
-  have htopLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zTop n)) : Set V)
-        (E.rectTopBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zTop, ← hshiftSet] using htopLimit
-  obtain ⟨radius, hcross⟩ :=
+  exact ⟨M, zLeft, zRight, zBottom, zTop,
     E.exists_fourShiftTemplate_crossing_max_tendsto_one_of_coordinateBounds
       mu hFKG hTI hunique M zLeft zRight zBottom zTop
-        hleft' hright' hbottom' htop' hleftLimit' hrightLimit'
-          hbottomLimit' htopLimit'
-  exact ⟨M, zLeft, zRight, zBottom, zTop, radius, hcross⟩
+      hleft hright hbottom htop hleftLimit hrightLimit hbottomLimit htopLimit⟩
 
 end PeriodicPlaneEmbedding
 
@@ -1046,16 +832,8 @@ lemma PeriodicPlanarDualPair.freeBufferedInfiniteVolume_commonUnique_measure_eq_
       P.freeBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq)
     mu D.commonUniqueInfiniteClusterEvent = 0 ↔
       mu D.commonUniqueInfiniteClusterEvent ≠ 1 := by
-  let mu : Measure (ConfigSpace (Sym2 V)) :=
-    P.freeBufferedInfiniteVolume hp hp1 (zero_lt_one.trans_le hq)
-  constructor
-  · intro hzero hone
-    rw [hzero] at hone
-    exact zero_ne_one hone
-  · intro hne
-    rcases D.freeBufferedInfiniteVolume_commonUnique_measure_zero_or_one
-      hp hp1 hq with hzero | hone
-    · exact hzero
-    · exact (hne hone).elim
+  intro mu
+  exact ⟨fun hzero hone => zero_ne_one (hzero.symm.trans hone),
+    (D.freeBufferedInfiniteVolume_commonUnique_measure_zero_or_one hp hp1 hq).resolve_right⟩
 
 end StatMech.FK.PeriodicPlanar

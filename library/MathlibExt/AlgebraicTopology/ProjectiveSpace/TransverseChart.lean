@@ -24,8 +24,9 @@ import MathlibExt.Topology.Category.TopCat.Subspace
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.2.
+* A. Hatcher, *Algebraic Topology*, the author's online edition at Hatcher's Cornell page,
+  retrieved 12 Dec 2026 (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.2,
+  proof of Theorem 3.19, pp. 220–221 (the affine chart and diagram (ii)).
 -/
 
 public noncomputable section
@@ -37,17 +38,16 @@ namespace Projectivization.TransverseChart
 
 universe u
 
-variable (E : Type u) [NormedAddCommGroup E] [NormedSpace ℂ E]
+variable (E : Type u) [AddCommGroup E] [Module ℂ E] [TopologicalSpace E] [ContinuousSMul ℂ E]
 
 abbrev domain := affineOpen (ContinuousLinearMap.fst ℂ ℂ E)
 
-variable {E} in
-omit [NormedSpace ℂ E] in
-private lemma scale_ne {a : ℂ} {x : E} (ha : a ≠ 0) : (a, x) ≠ 0 :=
+private lemma scale_ne {E : Type u} [Zero E] {a : ℂ} {x : E} (ha : a ≠ 0) : (a, x) ≠ 0 :=
   fun h => ha (congrArg Prod.fst h)
 
 private def coords (p : domain E) : E := p.1.rep.1⁻¹ • p.1.rep.2
 
+omit [ContinuousSMul ℂ E] in
 private lemma coords_mk (a : ℂ) (x : E) (ha : a ≠ 0) :
     coords E ⟨mk ℂ (a, x) (scale_ne ha), (mk_mem_affineOpen ..).mpr ha⟩ = a⁻¹ • x := by
   obtain ⟨c, hc⟩ := exists_smul_eq_mk_rep ℂ (a, x) (scale_ne ha)
@@ -57,13 +57,14 @@ private lemma coords_mk (a : ℂ) (x : E) (ha : a ≠ 0) :
   change ((c : ℂ) * a)⁻¹ • ((c : ℂ) • x) = a⁻¹ • x
   rw [smul_smul, mul_inv_rev, mul_assoc, inv_mul_cancel₀ c.ne_zero, mul_one]
 
-/-- **Affine coordinates at a complex projective point.** Let $E$ be a complex normed vector
-space. The open set $U$ of lines $[a:x]$ in $\mathbb P(\mathbb C\oplus E)$ with $a\ne0$ is
+/-- **Affine coordinates at a complex projective point.** Let $E$ be a complex vector space
+with a topology for which scalar multiplication is continuous (for instance a complex normed
+space). The open set $U$ of lines $[a:x]$ in $\mathbb P(\mathbb C\oplus E)$ with $a\ne0$ is
 homeomorphic to $E$: the coordinates are $a^{-1}x$, and the inverse sends $y\in E$ to $[1:y]$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.2, proof of Theorem 3.19, pp. 220–221, for the finite-dimensional affine
-chart; the normed-space version is derived here. -/
+chart, which is the special case $E=\mathbb C^n$; this general version is derived here. -/
 def chart : domain E ≃ₜ E where
   toFun := coords E
   invFun x := ⟨mk ℂ (1, x) (scale_ne one_ne_zero), (mk_mem_affineOpen ..).mpr one_ne_zero⟩
@@ -88,16 +89,11 @@ def chart : domain E ≃ₜ E where
       (continuous_snd.comp (continuous_subtype_val.comp continuous_subtype_val))
   continuous_invFun := (continuous_mk (continuous_const.prodMk continuous_id) _).subtype_mk _
 
-lemma chart_mk (a : ℂ) (x : E) (ha : a ≠ 0) :
-    chart E ⟨mk ℂ (a, x) (fun h => ha (congrArg Prod.fst h)),
-      (mk_mem_affineOpen ..).mpr ha⟩ = a⁻¹ • x :=
-  coords_mk E a x ha
-
 lemma chart_symm_apply (x : E) :
     ((chart E).symm x).1 = mk ℂ (1, x) (fun h => one_ne_zero (congrArg Prod.fst h)) := by rfl
 
-variable (V W : Type u) [NormedAddCommGroup V] [NormedSpace ℂ V]
-  [NormedAddCommGroup W] [NormedSpace ℂ W]
+variable (V W : Type u) [AddCommGroup V] [Module ℂ V] [TopologicalSpace V] [ContinuousSMul ℂ V]
+  [AddCommGroup W] [Module ℂ W] [TopologicalSpace W] [ContinuousSMul ℂ W]
 
 abbrev planeV : Set (ℙ ℂ (ℂ × V × W)) :=
   ((LinearMap.snd ℂ V W).comp (LinearMap.snd ℂ ℂ (V × W))).ker.projectivization
@@ -106,13 +102,15 @@ abbrev planeW : Set (ℙ ℂ (ℂ × V × W)) :=
   ((LinearMap.fst ℂ V W).comp (LinearMap.snd ℂ ℂ (V × W))).ker.projectivization
 
 /-- **Two projective subspaces meet in a single coordinate point.** Let $V,W$ be complex
-normed vector spaces. In $\mathbb P(\mathbb C\oplus V\oplus W)$ the projective subspaces
+vector spaces with topologies for which scalar multiplication is continuous. In
+$\mathbb P(\mathbb C\oplus V\oplus W)$ the projective subspaces
 $\mathbb P(\mathbb C\oplus V\oplus0)$ and $\mathbb P(\mathbb C\oplus0\oplus W)$ have
 intersection exactly $\{[1:0:0]\}$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Theorem 3.19, pp. 220–221, for finite coordinate blocks;
-the normed-space formulation is derived here. -/
+online edition, §3.2, proof of Theorem 3.19, pp. 220–221, for finite coordinate blocks,
+which are the special case $V=\mathbb C^i$, $W=\mathbb C^j$; this general formulation is derived
+here. -/
 theorem inter_planes : planeV V W ∩ planeW V W = {((chart (V × W)).symm 0).1} := by
   ext p
   induction p using Projectivization.ind with | h z hz => ?_
@@ -126,13 +124,15 @@ theorem inter_planes : planeV V W ∩ planeW V W = {((chart (V × W)).symm 0).1}
     rw [← ha]
     simp
 
-/-- **Coordinate factors in the common affine chart.** Let $V,W$ be complex normed vector
-spaces. In the chart $(v,w)\mapsto[1:v:w]$ of $\mathbb P(\mathbb C\oplus V\oplus W)$,
+/-- **Coordinate factors in the common affine chart.** Let $V,W$ be complex vector spaces
+with topologies for which scalar multiplication is continuous. In the chart
+$(v,w)\mapsto[1:v:w]$ of $\mathbb P(\mathbb C\oplus V\oplus W)$,
 membership in the projective subspace with vanishing $W$ coordinate is equivalent to $w=0$;
 membership in the subspace with vanishing $V$ coordinate is equivalent to $v=0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Theorem 3.19, pp. 220–221, in finite dimensions. -/
+online edition, §3.2, proof of Theorem 3.19, pp. 220–221, in finite dimensions, the special
+case $V=\mathbb C^i$, $W=\mathbb C^j$. -/
 theorem chart_planes (z : V × W) :
     (((chart (V × W)).symm z).1 ∈ planeV V W ↔ z.2 = 0) ∧
       (((chart (V × W)).symm z).1 ∈ planeW V W ↔ z.1 = 0) := ⟨Iff.rfl, Iff.rfl⟩
@@ -145,13 +145,16 @@ abbrev puncturedPair := TopPair.ofSubset (X := TopCat.of V) ({0}ᶜ : Set V)
 private lemma off_iff (p : domain (V × W)) : p.1 ∉ planeW V W ↔ (chart (V × W) p).1 ≠ 0 := by
   simpa only [Homeomorph.symm_apply_apply] using not_congr (chart_planes V W (chart _ p)).2
 
-/-- **A transverse slice to a coordinate projective subspace.** Let $V,W$ be complex normed
-vector spaces and $[a:v:w]$ the homogeneous coordinates in $\mathbb P(\mathbb C\oplus V\oplus W)$.
+/-- **A transverse slice to a coordinate projective subspace.** Let $V,W$ be complex vector
+spaces with topologies for which scalar multiplication is continuous, and $[a:v:w]$ the homogeneous
+coordinates in $\mathbb P(\mathbb C\oplus V\oplus W)$.
 Let $U$ be the open set $a\ne0$ and $B$ the subspace $v=0$. The inclusion $v\mapsto[1:v:0]$ defines
 a map of pairs $(V,V\setminus\{0\})\to(U,U\setminus B)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2. The map of pairs for complex normed spaces is constructed here. -/
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026, §3.2, proof of
+Theorem 3.19, pp. 220–221, diagram (ii).
+The map of pairs in this generality is constructed here. -/
 def slice : puncturedPair V ⟶ supportedPair V W := by
   let f : TopCat.of V ⟶ TopCat.of (domain (V × W)) := TopCat.ofHom
     ⟨fun v => (chart _).symm (v, (0 : W)), (chart _).symm.continuous.comp
@@ -231,13 +234,16 @@ private lemma slice_project : slice V W ≫ project V W = 𝟙 _ := by
     intro p
     exact congrArg (Prod.fst : V × W → V) ((chart (V × W)).apply_symm_apply (p, (0 : W)))
 
-/-- **Homotopy equivalence of a transverse slice and a supported chart.** For complex normed
-vector spaces $V,W$, write $[a:v:w]$ for coordinates in $\mathbb P(\mathbb C\oplus V\oplus W)$.
+/-- **Homotopy equivalence of a transverse slice and a supported chart.** For complex vector
+spaces $V,W$ with topologies for which scalar multiplication is continuous, write $[a:v:w]$ for
+coordinates in $\mathbb P(\mathbb C\oplus V\oplus W)$.
 Let $U$ be the open set $a\ne0$ and $B$ the subspace $v=0$. The inclusion $v\mapsto[1:v:0]$ from the
 punctured pair $(V,V\setminus\{0\})$ to $(U,U\setminus B)$ is a homotopy equivalence of pairs.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2. The homotopy equivalence of pairs is constructed here. -/
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026, §3.2, proof of
+Theorem 3.19, pp. 220–221, diagram (ii).
+The homotopy equivalence of pairs is constructed here. -/
 def sliceEquiv : TopPair.HomotopyEquiv (puncturedPair V) (supportedPair V W) where
   hom := slice V W
   inv := project V W
@@ -250,15 +256,17 @@ lemma sliceEquiv_inv_apply (p : domain (V × W)) :
     TopPair.Hom.fst (sliceEquiv V W).inv p = (chart (V × W) p).1 := by rfl
 
 /-- **Relative cohomology restriction to a transverse projective slice.** Let $V,W$ be complex
-normed vector spaces, with coordinates $[a:v:w]$ on $\mathbb P(\mathbb C\oplus V\oplus W)$.
+vector spaces with topologies for which scalar multiplication is continuous, with coordinates
+$[a:v:w]$ on $\mathbb P(\mathbb C\oplus V\oplus W)$.
 Let $U$ be the open set $a\ne0$ and $B$ the subspace $v=0$. For any abelian group $G$ and
 any $k\ge0$, the inclusion
 $v\mapsto[1:v:0]$ induces an isomorphism in relative singular cohomology
 $H^k(U,U\setminus B;G)\to H^k(V,V\setminus\{0\};G)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2. The isomorphism in all degrees with arbitrary abelian coefficients is
-proved here. -/
+author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026, §3.2, proof of
+Theorem 3.19, pp. 220–221, diagram (ii).
+The isomorphism in all degrees with arbitrary abelian coefficients is proved here. -/
 theorem isIso_relativeCohomology_slice (G : AddCommGrpCat.{u}) (k : ℕ) :
     let f := (relativeSingularChainFunctor.{u} AddCommGrpCat.{u} singularIntegralCoefficients).map
       (slice V W)

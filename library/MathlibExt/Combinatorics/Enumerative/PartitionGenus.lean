@@ -618,11 +618,6 @@ private theorem nextPoint_of_not_nonempty {s : Finset (Fin n)} (hs : s.Nonempty)
   unfold nextPoint
   rw [dite_eq_right h]
 
-private theorem nextPoint_congr {s t : Finset (Fin n)} (h : s = t) (hs : s.Nonempty)
-    (ht : t.Nonempty) (k : ℕ) : nextPoint s hs k = nextPoint t ht k := by
-  subst h
-  rfl
-
 -- Two increasing-cycle permutations with the same cycles are equal.
 private theorem eq_of_sameCycle_iff {τ τ' : Perm (Fin n)} (hτ : IsIncreasingCyclePerm τ)
     (hτ' : IsIncreasingCyclePerm τ') (h : ∀ x y, τ.SameCycle x y ↔ τ'.SameCycle x y) :

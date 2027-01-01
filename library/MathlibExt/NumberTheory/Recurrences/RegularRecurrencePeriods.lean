@@ -78,22 +78,23 @@ public theorem IsRegularMod.transfer_shift {a b : ℤ} {u v : ℕ → ℤ}
   convert hscaled.dvd using 1
   ring
 
--- The transfer works for every exponent and does not use invertibility of the companion matrix.
--- The public theorem retains the hypotheses of the source statement.
-set_option linter.unusedVariables false in
-/-- **Lemma 2.2 (vii)**, without the multiplier. If `p` is prime, `p ∤ b` and two recurrences
-`w, w'` with the same parameters `(a, b)` are both `p`-regular, then for every `e ≥ 1` they have the
-same period length `λ(pᵉ)` and the same restricted period `h(pᵉ)`, hence the same
-`E(pᵉ) = λ(pᵉ)/h(pᵉ)`. (The congruence `M_w(pᵉ) ≡ M_{w'}(pᵉ)` of multipliers is not formalized.)
-Here `w` and `w'` both satisfy `x_{n+2} = a x_{n+1} + b x_n`.
+/-- **Regular recurrences with the same parameters share their periods.** If `p` is prime and two
+recurrences `w, w'` with
+the same parameters `(a, b)` are both `p`-regular, then for every natural number `e` they have the
+same period length `λ(pᵉ)` and the same restricted period `h(pᵉ)` (returning `0` when no positive
+period or restricted period exists). (The congruence `M_w(pᵉ) ≡ M_{w'}(pᵉ)` of multipliers is not
+formalized.) Here `w` and `w'` both satisfy `x_{n+2} = a x_{n+1} + b x_n`. The theorem holds for
+every `e : ℕ` and without requiring `p ∤ b`.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (vii) (`integers-2025-A1-lem-2-2`). -/
+25 (2025), Article A1, Lemma 2.2 (vii) (`integers-2025-A1-lem-2-2`) (not read; unverified),
+for `e ≥ 1` and `p ∤ b`; the Lean proof extends the two period equalities to `e = 0` and `p ∣ b`
+here. -/
 public theorem recurrencePeriodMod_eq_of_isRegularMod
     {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {w' : ℕ → ℤ}
         (hw' : ∀ n : ℕ, w' (n + 2) = a * w' (n + 1) + b * w' n)
-    {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e) (hb : ¬ (p : ℤ) ∣ b)
+    {p e : ℕ} [Fact p.Prime]
     (hreg : IsRegularMod w p) (hreg' : IsRegularMod w' p) :
     recurrencePeriodMod w (p ^ e) = recurrencePeriodMod w' (p ^ e) ∧
       recurrenceRestrictedPeriodMod w (p ^ e) = recurrenceRestrictedPeriodMod w' (p ^ e) := by

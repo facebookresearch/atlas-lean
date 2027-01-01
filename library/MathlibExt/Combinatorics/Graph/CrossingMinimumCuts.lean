@@ -43,18 +43,22 @@ private theorem between_union_right (X Y Z : Finset V) (h : Disjoint Y Z) :
   unfold between
   simp_rw [sum_union h, sum_add_distrib]
 
-/-- **Corners of two crossing minimum cuts.** Let $S,T$ be crossing minimum-cut sides of a finite
-undirected network with minimum cut capacity $\lambda>0$. With $A=S\cap T$, $B=S\setminus T$,
-$C=T\setminus S$, and $D=V\setminus(S\cup T)$, all four corners have cut capacity $\lambda$.
-A positive weight joins two distinct vertices; zero means no edge. The assumption $\lambda>0$
-records the connected-network setting. No edge joins $A$ to $D$ or $B$ to $C$. For each of the
-pairs $(A,B),(B,D),(D,C),(C,A)$, the total weight of the joining edges is $\lambda/2$.
+/-- **Corners of two crossing minimum cuts.** Let $V$ be finite with symmetric nonnegative
+real weights on pairs of vertices. The capacity of a cut is the total weight between its two
+sides. Let $S,T$ be sides of cuts of minimum capacity $\lambda$ among cuts with both sides
+nonempty. Suppose the four corners $A=S\cap T$, $B=S\setminus T$, $C=T\setminus S$ and
+$D=V\setminus(S\cup T)$ are all nonempty.
+
+Each corner has cut capacity $\lambda$. The total weight between opposite corners
+$(A,D)$ and $(B,C)$ is zero in each case. Between each pair of consecutive corners
+$(A,B),(B,D),(D,C),(C,A)$ it is $\lambda/2$. This includes $\lambda=0$.
 
 Source: H. Nagamochi and T. Kameda, “Constructing Cactus Representation for All Minimum Cuts in
 an Undirected Network,” [Lemmas 3.1–3.2, pp. 139–140](https://doi.org/10.15807/jorsj.39.135),
-1996. -/
+1996. The source assumes a connected network with positive minimum cut capacity
+(not read; unverified). The result without that restriction is proved here. -/
 theorem crossing_minimum_cut_corners [Fintype V] (w : V → V → ℝ) (hsym : ∀ x y, w x y = w y x)
-    (hn : ∀ x y, 0 ≤ w x y) {L : ℝ} (_hL : 0 < L)
+    (hn : ∀ x y, 0 ≤ w x y) {L : ℝ}
     (hmin : ∀ U : Finset V, U.Nonempty → Uᶜ.Nonempty → L ≤ cutCapacity w U)
     (S T : Finset V) (hS : cutCapacity w S = L) (hT : cutCapacity w T = L)
     (hA : (S ∩ T).Nonempty) (hB : (S \ T).Nonempty) (hC : (T \ S).Nonempty)

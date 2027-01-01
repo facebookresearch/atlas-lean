@@ -58,7 +58,7 @@ example (t : ℕ) :
       State.const 0 ≤ q.2 ∧ q.2 ≤ State.const 1 := by
   refine predictor_encloses (ρ := fun _ => ρ₀) (p := fun _ => 1 / 2) (r := fun _ => 1)
     one_pos (by norm_num) (fun t => ?_) ?_ (fun _ => ?_) ?_ (fun _ => ?_) (fun _ => ?_)
-    (fun _ => ?_) (fun _ => ?_) (fun _ => ?_) (fun _ => ?_) ?_ (fun _ => ?_) ?_ ?_ t
+    (fun _ => ?_) (fun _ => ?_) (fun _ => ?_) ?_ (fun _ => ?_) ?_ ?_ t
   · rw [traj, Function.iterate_succ_apply', ← traj]
   · norm_num [traj, x₀, State.total]
   · simp only [Rates.le_def, ρLo, ρHi, ρ₀]

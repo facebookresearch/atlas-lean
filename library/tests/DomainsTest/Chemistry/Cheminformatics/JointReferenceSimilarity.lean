@@ -90,6 +90,13 @@ example (m : Bool) : IsMedianMolecule refs refs_nonempty sim {false, true} m ↔
     · exact polarized_lt_balanced.le
     · exact le_rfl
 
+-- `jointSimilarity_spec` for the two candidates: the mean is at most one, and a median exists.
+example : (∑ r ∈ refs, sim r false) / (refs.card : ℝ) ≤ 1 ∧
+    ∃ m, IsMedianMolecule refs refs_nonempty sim {false, true} m := by
+  have h := jointSimilarity_spec ℕ Bool refs refs_nonempty sim {false, true} (by simp)
+    (fun r _ m _ => by cases m <;> by_cases h : r = 0 <;> norm_num [sim, balanced, polarized, h])
+  exact ⟨(h.1 false (by simp)).2.2.2.1, h.2.2⟩
+
 -- The geometric mean ranks a zero-containing profile below a strictly positive one,
 -- but unlike the joint score it cannot distinguish different zero-containing profiles.
 example {α : Type*} (M : Finset α) (hM : M.Nonempty) (s t : α → ℝ) {i : α} (hi : i ∈ M)

@@ -48,7 +48,8 @@ Source: G. Gardam, A counterexample to the unit conjecture for group rings, Ann.
 OpenAI, A Torsion-Free Group Algebra with Zero Divisors (preprint, 23 September 2026), Theorem 1.1;
 N. Mghirbi and S. Douglas, Kaplansky's conjectures fail for torsion-free hyperbolic groups in
 positive characteristic, arXiv:2611.04599 (2026), https://arxiv.org/abs/2611.04599.
--/
+
+Sources: One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
 end MathlibExt.Algebra.KaplanskyZeroDivisorWanted

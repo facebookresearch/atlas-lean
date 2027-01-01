@@ -24,7 +24,8 @@ import MathlibExt.NumberTheory.ArithmeticFunction.HBCHalfPrimeProductBounds
 /-!
 # The three-quarter product bound for HBC-admissible tuples
 
-Let $a,d$ be coprime positive integers and $y_1 < \cdots < y_k$ positive integers, with $k \ge 2$.
+Let $a,d$ be positive integers (no coprimality needed) and $y_1 < \cdots < y_k$ positive integers,
+with $k \ge 2$.
 The HBC-admissibility inequalities
 $\prod_{i=1}^{k}(1-1/y_i) \le a/(a+d) < \prod_{i=1}^{k-1}(1-1/y_i)$ force the first term to
 exceed $\alpha = (a+d)/d$. If $y_1 \ne \lfloor 1+\alpha\rfloor$, it then exceeds $1+\alpha$, so
@@ -43,16 +44,17 @@ namespace MetaMathlibExt
 
 open Finset
 
-/-- **Stone's $d^{3/4}$ product bound for HBC-admissible tuples.** Let $a$ and $d$ be coprime
-positive integers, let $k \ge 2$, and let $y_1 < y_2 < \dots < y_k$ be positive integers with
+/-- **Stone's $d^{3/4}$ product bound for HBC-admissible tuples.** Let $a$ and $d$ be positive
+integers, let $k \ge 2$, and let $y_1 < y_2 < \dots < y_k$ be positive integers with
 $\prod_{i=1}^{k} (1 - 1/y_i) \le a/(a + d) < \prod_{i=1}^{k-1} (1 - 1/y_i)$ and
 $y_1 \ne \lfloor 1 + (a + d)/d \rfloor$. Put $\beta = (a + d)/d^{3/4}$. Then
 $a \prod_{i=1}^{k} y_i \le \beta^{2^k} - \beta^{2^{k-1}}$.
 
 Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Corollary 2. -/
+(2024), Article A114, Corollary 2.
+The source assumes $\gcd(a, d) = 1$; the bound without coprimality is derived here. -/
 public theorem hbcAdmissible_prod_le_of_ne_floor (a d k : ℕ) (ha : 0 < a) (hd : 0 < d)
-    (hcop : Nat.Coprime a d) (hk : 2 ≤ k) (y : ℕ → ℕ) (hy0 : 0 < y 1)
+    (hk : 2 ≤ k) (y : ℕ → ℕ) (hy0 : 0 < y 1)
     (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
     (hle : ∏ i ∈ Finset.Icc 1 k, (1 - 1 / (y i : ℝ)) ≤ (a : ℝ) / (a + d))
     (hlt : (a : ℝ) / (a + d) < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ)))
@@ -60,7 +62,6 @@ public theorem hbcAdmissible_prod_le_of_ne_floor (a d k : ℕ) (ha : 0 < a) (hd 
     a * ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
       ((a + d) / (d : ℝ) ^ ((3 : ℝ) / 4)) ^ 2 ^ k -
         ((a + d) / (d : ℝ) ^ ((3 : ℝ) / 4)) ^ 2 ^ (k - 1) := by
-  have _ := hcop
   have hI (f : ℕ → ℝ) (n : ℕ) : ∏ i ∈ Icc 1 n, f i = ∏ i ∈ range n, f (1 + i) := by
     rw [← Ico_add_one_right_eq_Icc, prod_Ico_eq_prod_range, Nat.add_sub_cancel]
   have haR : (0 : ℝ) < a := by exact_mod_cast ha

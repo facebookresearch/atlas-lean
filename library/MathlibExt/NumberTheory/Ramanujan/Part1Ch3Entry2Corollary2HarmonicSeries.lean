@@ -29,6 +29,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.RationallyWeightedBinomialSums
 
 @[expose] public section
 
@@ -201,111 +202,6 @@ private lemma cauchyF_norm_aux (x : ℂ) : Summable (fun k => ‖cauchyF x k‖)
   rw [heq]
   exact h
 
-private lemma choose_ratio_aux (N k : ℕ) :
-    ((Nat.choose N k : ℕ) : ℂ) / ((k + 1 : ℕ) : ℂ) =
-    ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ) / ((N + 1 : ℕ) : ℂ) := by
-  have hN1 : ((N + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
-  have hk1 : ((k + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
-  have hnat : (N + 1) * Nat.choose N k = Nat.choose (N + 1) (k + 1) * (k + 1) :=
-    Nat.add_one_mul_choose_eq N k
-  have hcast : ((N + 1 : ℕ) : ℂ) * ((Nat.choose N k : ℕ) : ℂ)
-      = ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ) * ((k + 1 : ℕ) : ℂ) := by
-    exact_mod_cast hnat
-  field_simp
-  linear_combination hcast
-
-private lemma alt_choose_sum_aux (N : ℕ) :
-    ∑ k ∈ Finset.range (N + 1), (-1 : ℂ) ^ k * ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ) = 1 := by
-  have h := add_pow (-1 : ℂ) (1 : ℂ) (N + 1)
-  have hsim : ∑ m ∈ Finset.range (N + 2), (-1 : ℂ) ^ m * ((Nat.choose (N + 1) m : ℕ) : ℂ)
-      = ((-1 : ℂ) + 1) ^ (N + 1) := by
-    have h2 : ∑ m ∈ Finset.range (N + 1 + 1),
-          (-1 : ℂ) ^ m * (1 : ℂ) ^ (N + 1 - m) * ((Nat.choose (N + 1) m : ℕ) : ℂ)
-        = ∑ m ∈ Finset.range (N + 2), (-1 : ℂ) ^ m * ((Nat.choose (N + 1) m : ℕ) : ℂ) := by
-      apply Finset.sum_congr rfl
-      intro m _
-      simp
-    rw [← h2]
-    rw [← h]
-  have hzero : ((-1 : ℂ) + 1) ^ (N + 1) = 0 := by
-    have h00 : (-1 : ℂ) + 1 = 0 := by ring
-    rw [h00]
-    exact zero_pow (Nat.succ_ne_zero N)
-  rw [hzero] at hsim
-  have hsplit := Finset.sum_range_succ'
-    (fun m => (-1 : ℂ) ^ m * ((Nat.choose (N + 1) m : ℕ) : ℂ)) (N + 1)
-  rw [hsim] at hsplit
-  have h0 : (-1 : ℂ) ^ 0 * ((Nat.choose (N + 1) 0 : ℕ) : ℂ) = 1 := by simp
-  rw [h0] at hsplit
-  have hneg : ∑ k ∈ Finset.range (N + 1),
-      (-1 : ℂ) ^ (k + 1) * ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ) = -1 := by
-    have hsym : (∑ k ∈ Finset.range (N + 1),
-      (-1 : ℂ) ^ (k + 1) * ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ)) + 1 = 0 := hsplit.symm
-    exact eq_neg_of_add_eq_zero_left hsym
-  have hrel : ∑ k ∈ Finset.range (N + 1), (-1 : ℂ) ^ k * ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ)
-      = - (∑ k ∈ Finset.range (N + 1),
-        (-1 : ℂ) ^ (k + 1) * ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ)) := by
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [pow_succ]
-    ring
-  rw [hrel, hneg, neg_neg]
-
-private lemma alt_T_aux (N : ℕ) :
-    ∑ k ∈ Finset.range (N + 1), (-1 : ℂ) ^ k * (((Nat.choose N k : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ))
-      = 1 / (((N + 1 : ℕ)) : ℂ) := by
-  have hterm : ∀ k ∈ Finset.range (N + 1),
-      (-1 : ℂ) ^ k * (((Nat.choose N k : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ))
-      = (1 / (((N + 1 : ℕ)) : ℂ)) * ((-1 : ℂ) ^ k * ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ)) := by
-    intro k _
-    rw [choose_ratio_aux N k]
-    ring
-  rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, alt_choose_sum_aux, mul_one]
-
-private lemma harm_eq_aux (N : ℕ) : (((_root_.harmonic N : ℚ)) : ℂ)
-    = ∑ k ∈ Finset.range N, (-1 : ℂ) ^ k *
-        (((Nat.choose N (k + 1) : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ)) := by
-  induction N with
-  | zero =>
-    simp
-  | succ N ih =>
-    have hHs : (((_root_.harmonic (N + 1) : ℚ)) : ℂ)
-        = (((_root_.harmonic N : ℚ)) : ℂ) + 1 / (((N + 1 : ℕ)) : ℂ) := by
-      have h := harmonic_succ_aux N
-      have hcast : (((_root_.harmonic (N + 1) : ℚ)) : ℂ)
-          = (((_root_.harmonic N : ℚ)) : ℂ) + ((1 / ((N + 1 : ℕ) : ℚ) : ℚ) : ℂ) := by
-        exact_mod_cast h
-      rw [hcast]
-      congr 1
-      push_cast
-      ring
-    rw [hHs, ih]
-    have hsplit : ∀ k ∈ Finset.range (N + 1),
-        (-1 : ℂ) ^ k * (((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ))
-        = (-1 : ℂ) ^ k * (((Nat.choose N k : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ))
-          + (-1 : ℂ) ^ k * (((Nat.choose N (k + 1) : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ)) := by
-      intro k _
-      have hcc : ((Nat.choose (N + 1) (k + 1) : ℕ) : ℂ)
-          = ((Nat.choose N k : ℕ) : ℂ) + ((Nat.choose N (k + 1) : ℕ) : ℂ) := by
-        have hnat : Nat.choose (N + 1) (k + 1) = Nat.choose N k + Nat.choose N (k + 1) :=
-          Nat.choose_succ_succ N k
-        exact_mod_cast hnat
-      rw [hcc, add_div, mul_add]
-    rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
-    have hsecond : ∑ k ∈ Finset.range (N + 1),
-          (-1 : ℂ) ^ k * (((Nat.choose N (k + 1) : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ))
-        = ∑ k ∈ Finset.range N,
-          (-1 : ℂ) ^ k * (((Nat.choose N (k + 1) : ℕ) : ℂ) / (((k + 1 : ℕ)) : ℂ)) := by
-      rw [Finset.sum_range_succ]
-      have hlast : (-1 : ℂ) ^ N * (((Nat.choose N (N + 1) : ℕ) : ℂ) / (((N + 1 : ℕ)) : ℂ)) = 0 := by
-        have hch : Nat.choose N (N + 1) = 0 := Nat.choose_eq_zero_of_lt (Nat.lt_succ_self N)
-        rw [hch]
-        simp
-      rw [hlast, add_zero]
-    rw [hsecond, alt_T_aux]
-    ring
-
 private lemma key_eq_aux (x : ℂ) (N k : ℕ) (hk : k < N) :
     x ^ k * x ^ (N - k) / ((Nat.factorial k : ℂ) * (Nat.factorial (N - k) : ℂ))
       = x ^ N * ((Nat.choose N k : ℕ) : ℂ) / (Nat.factorial N : ℂ) := by
@@ -365,9 +261,9 @@ private lemma conv_eq_aux (x : ℂ) (N : ℕ) :
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
   have hrefl := Finset.sum_range_reflect
     (fun j => (-1 : ℂ) ^ j * (((Nat.choose N (j + 1) : ℕ) : ℂ) / (((j + 1 : ℕ)) : ℂ))) N
-  rw [hrefl, ← harm_eq_aux]
-  unfold cauchyH
-  ring
+  rw [hrefl, cauchyH, mul_comm, ← MetaMathlibExt.sum_neg_one_pow_choose_div_eq_harmonic,
+    ← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
+  simp [Nat.add_comm 1, mul_div_assoc]
 
 private theorem corollary2_core_aux (x : ℂ) :
     Summable (fun j : ℕ => (_root_.harmonic (j + 1) : ℂ) * x ^ (j + 1) /

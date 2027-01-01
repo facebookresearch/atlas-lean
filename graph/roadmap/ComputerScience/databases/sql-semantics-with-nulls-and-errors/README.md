@@ -1,6 +1,8 @@
 # SQL Semantics with Nulls, Bags and Errors
 
 - [SQL truth values form Kleene's strong three-valued logic](sql-kleene-truth-values.md)
+- [Kleene's connectives are monotone in the information order](kleene-connectives-are-monotone-in-the-information-order.md)
+- [SQL and two-valued evaluation agree without nulls](sql-and-two-valued-evaluation-agree-without-nulls.md)
 - [SQL values, NULL and typed rows](sql-values-null-and-rows.md)
 - [Strict semantics of SQL scalar operators](sql-scalar-operator-semantics.md)
 - [Resolved SQL expressions and their evaluation](resolved-sql-expressions.md)

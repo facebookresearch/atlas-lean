@@ -10,9 +10,11 @@ module
 
 public import MathlibExt.NumberTheory.GeneralizedMarkovCongruence
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
 import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
 import Mathlib.Tactic.LinearCombination
@@ -74,7 +76,7 @@ private theorem reflectMatrix_root (k : ℕ) :
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [reflectMatrix, genCohnP1, genCohnQ1, Matrix.adjugate_fin_two] <;> ring
 
-private def interior (k : ℕ) (M : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
+def IsGenCohnInterior (k : ℕ) (M : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
   0 < M 0 0 ∧ M 0 0 + k < M 0 1
 
 private theorem cohn_trace_entries {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
@@ -85,16 +87,17 @@ private theorem cohn_trace_entries {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
   linarith
 
 private theorem interior_reflect {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
-    (hM : IsGenCohnMatrix k M) (h : interior k M) : interior k (reflectMatrix k M) := by
+    (hM : IsGenCohnMatrix k M) (h : IsGenCohnInterior k M) :
+    IsGenCohnInterior k (reflectMatrix k M) := by
   obtain ⟨h0, h1⟩ := h
   obtain ⟨he, hn⟩ := reflectMatrix_entries k M
   have ht := cohn_trace_entries hM
-  dsimp [interior]
+  dsimp [IsGenCohnInterior]
   rw [he, hn]
   constructor <;> linarith
 
 private theorem interior_lower {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
-    (hM : IsGenCohnMatrix k M) (h : interior k M) :
+    (hM : IsGenCohnMatrix k M) (h : IsGenCohnInterior k M) :
     (2 + 3 * (k : ℤ)) * M 0 0 - 1 ≤ M 1 0 ∧ k < M 1 0 := by
   obtain ⟨hu, hv⟩ := h
   have hk := Int.natCast_nonneg k
@@ -112,7 +115,7 @@ private theorem interior_lower {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
   exact ⟨hb, by nlinarith [mul_nonneg hk (by omega : 0 ≤ M 0 0 - 1)]⟩
 
 private theorem interior_product_pos {k : ℕ} {P Q : Matrix (Fin 2) (Fin 2) ℤ}
-    (hQ : IsGenCohnMatrix k Q) (hP : interior k P) (hQi : interior k Q) :
+    (hQ : IsGenCohnMatrix k Q) (hP : IsGenCohnInterior k P) (hQi : IsGenCohnInterior k Q) :
     0 < (P * Q - genCohnS k) 0 0 := by
   have hk := Int.natCast_nonneg k
   have hq := (interior_lower hQ hQi).2
@@ -126,7 +129,7 @@ private theorem interior_product_pos {k : ℕ} {P Q : Matrix (Fin 2) (Fin 2) ℤ
   nlinarith
 
 private theorem interior_left_root_pos {k : ℕ} {Q : Matrix (Fin 2) (Fin 2) ℤ}
-    (hQ : IsGenCohnMatrix k Q) (h : interior k Q) :
+    (hQ : IsGenCohnMatrix k Q) (h : IsGenCohnInterior k Q) :
     0 < (genCohnP1 k (-(k : ℤ)) * Q - genCohnS k) 0 0 := by
   have hl := (interior_lower hQ h).1
   have hk := Int.natCast_nonneg k
@@ -137,7 +140,7 @@ private theorem interior_left_root_pos {k : ℕ} {Q : Matrix (Fin 2) (Fin 2) ℤ
   nlinarith [mul_nonneg hk (by omega : 0 ≤ Q 0 0 - 1)]
 
 private theorem interior_right_root_pos {k : ℕ} {Q : Matrix (Fin 2) (Fin 2) ℤ}
-    (h : interior k Q) :
+    (h : IsGenCohnInterior k Q) :
     0 < (Q * genCohnQ1 k (-(k : ℤ)) - genCohnS k) 0 0 := by
   have hk := Int.natCast_nonneg k
   have hu := h.1
@@ -162,16 +165,16 @@ private theorem reflectMatrix_cohn {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
 
 private theorem interior_of_pos_reflect {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
     (hM : IsGenCohnMatrix k M) (hp : 0 < M 0 0)
-    (hr : 0 < reflectMatrix k M 0 0) : interior k M := by
+    (hr : 0 < reflectMatrix k M 0 0) : IsGenCohnInterior k M := by
   have he := (reflectMatrix_entries k M).1
   have ht := cohn_trace_entries hM
   exact ⟨hp, by linarith⟩
 
 private theorem interior_children {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
     (hT : IsGenCohnTriple k P Q R a b c)
-    (hP : P = genCohnP1 k (-(k : ℤ)) ∨ interior k P) (hQ : interior k Q)
-    (hR : R = genCohnQ1 k (-(k : ℤ)) ∨ interior k R) :
-    interior k (P * Q - genCohnS k) ∧ interior k (Q * R - genCohnS k) := by
+    (hP : P = genCohnP1 k (-(k : ℤ)) ∨ IsGenCohnInterior k P) (hQ : IsGenCohnInterior k Q)
+    (hR : R = genCohnQ1 k (-(k : ℤ)) ∨ IsGenCohnInterior k R) :
+    IsGenCohnInterior k (P * Q - genCohnS k) ∧ IsGenCohnInterior k (Q * R - genCohnS k) := by
   have hfQ := interior_reflect hT.2.1 hQ
   have hcP := hT.1
   have hcQ := hT.2.1
@@ -196,16 +199,16 @@ private theorem interior_children {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2
         exact interior_left_root_pos (reflectMatrix_cohn hcQ) hfQ
       · exact interior_product_pos (reflectMatrix_cohn hcQ) (interior_reflect hcR hi) hfQ
 
-private theorem tree_interior (k : ℕ) (w : List Bool) :
+theorem genCohnTree_interior_bounds (k : ℕ) (w : List Bool) :
     let T := genCohnTree k (-(k : ℤ)) w
-    (T.1 = genCohnP1 k (-(k : ℤ)) ∨ interior k T.1) ∧ interior k T.2.1 ∧
-      (T.2.2 = genCohnQ1 k (-(k : ℤ)) ∨ interior k T.2.2) := by
+    (T.1 = genCohnP1 k (-(k : ℤ)) ∨ IsGenCohnInterior k T.1) ∧ IsGenCohnInterior k T.2.1 ∧
+      (T.2.2 = genCohnQ1 k (-(k : ℤ)) ∨ IsGenCohnInterior k T.2.2) := by
   induction w using List.reverseRecOn with
   | nil =>
     rw [genCohnTree_foldl]
     simp only [List.foldl_nil]
     refine ⟨Or.inl rfl, ?_, Or.inl rfl⟩
-    dsimp [interior]
+    dsimp [IsGenCohnInterior]
     simp [genCohnS, Matrix.mul_apply, Fin.sum_univ_two]
     constructor <;> nlinarith [Int.natCast_nonneg k]
   | append_singleton w d ih =>
@@ -220,27 +223,17 @@ private theorem tree_interior (k : ℕ) (w : List Bool) :
     · exact ⟨ih.1, hstep.1, Or.inr ih.2.1⟩
     · exact ⟨Or.inr ih.2.1, hstep.2, ih.2.2⟩
 
-private theorem tree_reflection (k : ℕ) (w : List Bool) :
-    (reflectMatrix k (genCohnTree k (-(k : ℤ)) w).2.2,
-      reflectMatrix k (genCohnTree k (-(k : ℤ)) w).2.1,
-      reflectMatrix k (genCohnTree k (-(k : ℤ)) w).1) =
-      genCohnTree k (-(k : ℤ)) (w.map Bool.not) := by
-  have hs (v : List Bool) (d : Bool) : genCohnTree k (-(k : ℤ)) (v ++ [d]) =
-      genCohnStep k d (genCohnTree k (-(k : ℤ)) v) := by
-    simpa only [genCohnTree, List.cons_append] using
-      wideGenCohnTree_append_singleton k (-(k : ℤ)) (false :: v) d
+theorem genMarkovTree_reflect_not (k : ℕ) (w : List Bool) :
+    genMarkovTree k (w.map Bool.not) =
+      ((genMarkovTree k w).2.2, (genMarkovTree k w).2.1, (genMarkovTree k w).1) := by
   induction w using List.reverseRecOn with
-  | nil =>
-    simp only [List.map_nil, genCohnTree_foldl, List.foldl_nil]
-    change (reflectMatrix k (genCohnQ1 k (-(k : ℤ))),
-      reflectMatrix k (genCohnP1 k (-(k : ℤ)) * genCohnQ1 k (-(k : ℤ)) - genCohnS k),
-      reflectMatrix k (genCohnP1 k (-(k : ℤ)))) = _
-    rw [reflectMatrix_product, (reflectMatrix_root k).1, (reflectMatrix_root k).2]
-    rfl
+  | nil => simp [genMarkovTree_nil]
   | append_singleton w d ih =>
-    rw [List.map_append, List.map_singleton, hs, hs, ← ih]
-    cases d <;> simp only [genCohnStep, Bool.not_false, Bool.not_true,
-      reflectMatrix_product]
+    simp only [List.map_append, List.map_cons, List.map_nil, genMarkovTree_append_singleton, ih]
+    generalize genMarkovTree k w = T
+    obtain ⟨a, b, c⟩ := T
+    cases d <;> simp [genMarkovVieta, Nat.mul_comm, Nat.mul_left_comm,
+      Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
 
 private theorem cohn_matrix_ext {k : ℕ} {P Q : Matrix (Fin 2) (Fin 2) ℤ}
     (hP : IsGenCohnMatrix k P) (hQ : IsGenCohnMatrix k Q)
@@ -257,24 +250,40 @@ private theorem cohn_matrix_ext {k : ℕ} {P Q : Matrix (Fin 2) (Fin 2) ℤ}
   · exact hlow
   · exact hdiag
 
-private def treeResidue (k : ℕ) (w : List Bool) : ℕ :=
+def genCohnTreeResidue (k : ℕ) (w : List Bool) : ℕ :=
   ((genCohnTree k (-(k : ℤ)) w).2.1 0 0).toNat
 
-private theorem tree_root_mem (k : ℕ) (w : List Bool) :
-    treeResidue k w ∈ (Finset.range (genMarkovTree k w).2.1).filter
+theorem genCohnTreeResidue_cast (k : ℕ) (w : List Bool) :
+    (genCohnTreeResidue k w : ℤ) = (genCohnTree k (-(k : ℤ)) w).2.1 0 0 :=
+  Int.toNat_of_nonneg (genCohnTree_interior_bounds k w).2.1.1.le
+
+-- The middle entry and its bounded root determine the top row, hence the whole path.
+theorem genCohnTree_path_eq_of_residue_eq {k : ℕ} {v w : List Bool}
+    (hn : (genMarkovTree k v).2.1 = (genMarkovTree k w).2.1)
+    (hu : genCohnTreeResidue k v = genCohnTreeResidue k w) : v = w := by
+  have hv := genCohnTree_isGenCohnTriple k (-(k : ℤ)) v
+  have hw := genCohnTree_isGenCohnTriple k (-(k : ℤ)) w
+  apply genCohnTree_snd_injective k (-(k : ℤ))
+  apply cohn_matrix_ext hv.2.1 hw.2.1
+  · rw [hv.upper_right_entries.2.1]
+    exact_mod_cast ((genMarkovTree_isGenMarkovTriple_and_once k).1 v).2.1
+  · rw [← genCohnTreeResidue_cast, ← genCohnTreeResidue_cast, hu]
+  · rw [hv.upper_right_entries.2.1, hw.upper_right_entries.2.1, hn]
+
+theorem genCohnTreeResidue_mem_roots (k : ℕ) (w : List Bool) :
+    genCohnTreeResidue k w ∈ (Finset.range (genMarkovTree k w).2.1).filter
       (fun x => (genMarkovTree k w).2.1 ∣ x ^ 2 + k * x + 1) := by
   have hc := genCohnTree_isGenCohnTriple k (-(k : ℤ)) w
-  have hi := (tree_interior k w).2.1
+  have hi := (genCohnTree_interior_bounds k w).2.1
   have hq := hc.upper_right_entries.2.1
   have ht := cohn_trace_entries hc.2.1
   have hd := hc.2.1.det_eq_one
   rw [Matrix.det_fin_two] at hd
-  have hx : ((treeResidue k w : ℕ) : ℤ) = (genCohnTree k (-(k : ℤ)) w).2.1 0 0 :=
-    Int.toNat_of_nonneg hi.1.le
+  have hx := genCohnTreeResidue_cast k w
   apply Finset.mem_filter.mpr
   constructor
   · apply Finset.mem_range.mpr
-    have : ((treeResidue k w : ℕ) : ℤ) < (genMarkovTree k w).2.1 := by
+    have : ((genCohnTreeResidue k w : ℕ) : ℤ) < (genMarkovTree k w).2.1 := by
       rw [hx, ← hq]
       have := hi.2
       have := Int.natCast_nonneg k
@@ -290,26 +299,10 @@ private theorem tree_root_mem (k : ℕ) (w : List Bool) :
 
 private theorem tree_roots_distinct (k : ℕ) (w : List Bool)
     (hb : (genMarkovTree k w).2.1 ≠ k + 2) :
-    treeResidue k w ≠ treeResidue k (w.map Bool.not) := by
+    genCohnTreeResidue k w ≠ genCohnTreeResidue k (w.map Bool.not) := by
   intro he
-  have hc := genCohnTree_isGenCohnTriple k (-(k : ℤ)) w
-  have hc' := genCohnTree_isGenCohnTriple k (-(k : ℤ)) (w.map Bool.not)
-  have hr := congrArg (fun T => T.2.1) (tree_reflection k w)
-  dsimp only at hr
-  have h0 : (genCohnTree k (-(k : ℤ)) w).2.1 0 0 =
-      (genCohnTree k (-(k : ℤ)) (w.map Bool.not)).2.1 0 0 := by
-    have := congrArg (fun n : ℕ => (n : ℤ)) he
-    simpa only [treeResidue, Int.toNat_of_nonneg (tree_interior k w).2.1.1.le,
-      Int.toNat_of_nonneg (tree_interior k (w.map Bool.not)).2.1.1.le] using this
-  have h1 : (genCohnTree k (-(k : ℤ)) w).2.1 0 1 =
-      (genCohnTree k (-(k : ℤ)) (w.map Bool.not)).2.1 0 1 := by
-    rw [← hr, (reflectMatrix_entries k _).2]
-  have hn : 0 < (genCohnTree k (-(k : ℤ)) w).2.1 0 1 := by
-    rw [hc.upper_right_entries.2.1]
-    exact_mod_cast hc.2.2.2.2.2.2.2.2.1
-  have hm := cohn_matrix_ext hc.2.1 hc'.2.1 hn h0 h1
-  have hw := wideGenCohnTree_snd_injective k (-(k : ℤ)) hm
-  have hw' : w = w.map Bool.not := (List.cons.inj hw).2
+  have hw' : w = w.map Bool.not :=
+    genCohnTree_path_eq_of_residue_eq (by rw [genMarkovTree_reflect_not]) he
   have hnw : w = [] := by
     cases w with
     | nil => rfl
@@ -326,87 +319,44 @@ private theorem tree_same_max {k : ℕ} {v w : List Bool}
     genMarkovTree k v = genMarkovTree k w ∨
       genMarkovTree k v = ((genMarkovTree k w).2.2, (genMarkovTree k w).2.1,
         (genMarkovTree k w).1) := by
-  have hc := genCohnTree_isGenCohnTriple k (-(k : ℤ)) w
-  have hc' := genCohnTree_isGenCohnTriple k (-(k : ℤ)) v
-  have hr := congrArg (fun T => T.2.1) (tree_reflection k w)
-  dsimp only at hr
   have hn' : (genMarkovTree k (w.map Bool.not)).2.1 = (genMarkovTree k w).2.1 := by
-    have ht := genCohnTree_isGenCohnTriple k (-(k : ℤ)) (w.map Bool.not)
-    have he := congrArg (fun M => M 0 1) hr
-    rw [(reflectMatrix_entries k _).2, hc.upper_right_entries.2.1,
-      ht.upper_right_entries.2.1] at he
-    exact_mod_cast he.symm
+    rw [genMarkovTree_reflect_not]
   let S := (Finset.range (genMarkovTree k w).2.1).filter
     (fun x => (genMarkovTree k w).2.1 ∣ x ^ 2 + k * x + 1)
-  have hx := tree_root_mem k w
-  have hy : treeResidue k (w.map Bool.not) ∈ S := by
-    simpa only [hn'] using tree_root_mem k (w.map Bool.not)
-  have hz : treeResidue k v ∈ S := by simpa only [hn] using tree_root_mem k v
+  have hx := genCohnTreeResidue_mem_roots k w
+  have hy : genCohnTreeResidue k (w.map Bool.not) ∈ S := by
+    simpa only [hn'] using genCohnTreeResidue_mem_roots k (w.map Bool.not)
+  have hz : genCohnTreeResidue k v ∈ S := by simpa only [hn] using genCohnTreeResidue_mem_roots k v
   have hne := tree_roots_distinct k w hb
-  have hpair : {treeResidue k w, treeResidue k (w.map Bool.not)} ⊆ S := by
+  have hpair : {genCohnTreeResidue k w, genCohnTreeResidue k (w.map Bool.not)} ⊆ S := by
     intro z hz
     simp only [Finset.mem_insert, Finset.mem_singleton] at hz
     rcases hz with rfl | rfl <;> assumption
   change S.card ≤ 2 at hcount
-  have heq : S = {treeResidue k w, treeResidue k (w.map Bool.not)} := by
+  have heq : S = {genCohnTreeResidue k w, genCohnTreeResidue k (w.map Bool.not)} := by
     apply Eq.symm
     apply Finset.eq_of_subset_of_card_le hpair
-    have hc2 : ({treeResidue k w, treeResidue k (w.map Bool.not)} : Finset ℕ).card = 2 := by
+    have hc2 :
+        ({genCohnTreeResidue k w, genCohnTreeResidue k (w.map Bool.not)} : Finset ℕ).card = 2 := by
       simp [hne]
     simpa only [hc2] using hcount
   rw [heq] at hz
   simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-  have recover (u : List Bool) (hnu : (genMarkovTree k v).2.1 = (genMarkovTree k u).2.1)
-      (hu : treeResidue k v = treeResidue k u) : v = u := by
-    have hcu := genCohnTree_isGenCohnTriple k (-(k : ℤ)) u
-    have h0 : (genCohnTree k (-(k : ℤ)) v).2.1 0 0 =
-        (genCohnTree k (-(k : ℤ)) u).2.1 0 0 := by
-      have he := congrArg (fun n : ℕ => (n : ℤ)) hu
-      simpa only [treeResidue, Int.toNat_of_nonneg (tree_interior k v).2.1.1.le,
-        Int.toNat_of_nonneg (tree_interior k u).2.1.1.le] using he
-    have h1 : (genCohnTree k (-(k : ℤ)) v).2.1 0 1 =
-        (genCohnTree k (-(k : ℤ)) u).2.1 0 1 := by
-      rw [hc'.upper_right_entries.2.1, hcu.upper_right_entries.2.1, hnu]
-    have hn0 : 0 < (genCohnTree k (-(k : ℤ)) v).2.1 0 1 := by
-      obtain ⟨hi0, hi1⟩ := (tree_interior k v).2.1
-      have hk := Int.natCast_nonneg k
-      omega
-    exact (List.cons.inj (wideGenCohnTree_snd_injective k (-(k : ℤ))
-      (cohn_matrix_ext hc'.2.1 hcu.2.1 hn0 h0 h1))).2
   rcases hz with hz | hz
-  · exact Or.inl (congrArg (genMarkovTree k) (recover w hn hz))
-  · have hv := recover (w.map Bool.not) (hn.trans hn'.symm) hz
-    subst v
-    right
-    have ht := genCohnTree_isGenCohnTriple k (-(k : ℤ)) (w.map Bool.not)
-    have he := tree_reflection k w
-    have hp := congrArg (fun T => T.1 0 1) he
-    have hq := congrArg (fun T => T.2.2 0 1) he
-    dsimp only at hp hq
-    rw [(reflectMatrix_entries k _).2, hc.upper_right_entries.2.2,
-      ht.upper_right_entries.1] at hp
-    rw [(reflectMatrix_entries k _).2, hc.upper_right_entries.1,
-      ht.upper_right_entries.2.2] at hq
-    apply Prod.ext
-    · exact_mod_cast hp.symm
-    · apply Prod.ext
-      · exact hn'
-      · exact_mod_cast hq.symm
+  · exact Or.inl (congrArg (genMarkovTree k) (genCohnTree_path_eq_of_residue_eq hn hz))
+  · right
+    rw [genCohnTree_path_eq_of_residue_eq (hn.trans hn'.symm) hz, genMarkovTree_reflect_not]
 
 private theorem tree_max_and_entries (k : ℕ) (w : List Bool) :
     (genMarkovTree k w).1 ≤ (genMarkovTree k w).2.1 ∧
     (genMarkovTree k w).2.2 ≤ (genMarkovTree k w).2.1 ∧
     ((genMarkovTree k w).1 = 1 ∨ ∃ v, (genMarkovTree k v).2.1 = (genMarkovTree k w).1) ∧
     ((genMarkovTree k w).2.2 = 1 ∨ ∃ v, (genMarkovTree k v).2.1 = (genMarkovTree k w).2.2) := by
-  have hs (v : List Bool) (d : Bool) : genMarkovTree k (v ++ [d]) =
-      genMarkovVieta k d (genMarkovTree k v) := by
-    simpa only [genMarkovTree, List.cons_append] using
-      wideGenMarkovTree_append_singleton k (false :: v) d
   induction w using List.reverseRecOn with
   | nil => simp [genMarkovTree_nil]
   | append_singleton w d ih =>
     have ht := (genMarkovTree_isGenMarkovTriple_and_once k).1 w
-    rw [hs]
+    rw [genMarkovTree_append_singleton]
     cases d
     · dsimp only [genMarkovVieta]
       have hb : (genMarkovTree k w).2.1 ≤

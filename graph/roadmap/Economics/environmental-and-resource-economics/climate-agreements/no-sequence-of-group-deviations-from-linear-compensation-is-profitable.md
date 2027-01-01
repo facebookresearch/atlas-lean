@@ -1,27 +1,19 @@
 # No sequence of group deviations from linear compensation is profitable
 
-Consider the repeated public good game of the [linear compensation strategy](linear-compensation-strategy.md), with target $Q^\star$, cost sensitivity $\gamma^\star = \gamma(Q^\star)$, group target marginal benefits $\beta_G = \sum_{i \in G} f_i'(Q^\star)$, and a compensation factor $\alpha$ satisfying the bound of [linear compensation deters one-period group deviations](linear-compensation-deters-one-period-group-deviations.md). Fix a period $t_0$ and any history before it. All players except those in a group $G$ of fewer than $n$ players apply linear compensation from $t_0$ on. The players value payoffs with weights $w_{t_0, r}$ satisfying $w_{t_0, 0} = 1$, $w_{t_0, r} > 0$ and $\sum_r w_{t_0, r} < \infty$, with $w_{t_0, r+1} > \delta\, w_{t_0, r}$ for every $r$. The last condition holds for exponential discounting with factor above $\delta$. Assume also, on this page, the group form of cost sensitivity at the target: for every group $G$ and all contributions whose liabilities sum to $Q^\star$, if $G$ lowers its joint contribution by $x > 0$, its joint cost falls by at most $\gamma^\star x$, and if $x$ is shifted from the other players to $G$ with the total fixed, its joint cost rises by at least $\gamma^\star x$.
+This node records a goal: a claim of Heitzig, Lessmann and Zou about sequences of deviations, which waits for a proof in a corrected model of their game. The [public good game with a cost sensitivity at the target](public-good-game-with-a-cost-sensitivity-at-the-target.md) is a candidate for this model. For it only the [result for one period](linear-compensation-deters-one-period-group-deviations.md) is derived. That result gives neither the comparison for infinitely many deviations nor the convergence of the discounted payoffs after an arbitrary history. The goal is not stated for the [Repeated public good game of Heitzig, Lessmann and Zou](repeated-public-good-game.md) as that page defines it, whose cost conditions force $\gamma^\star = 0$ for a nonempty game (open issue #27764).
 
-**Theorem.** Whatever strategy $G$ follows from $t_0$ on, its joint discounted payoff from $t_0$ is no larger than if it applied linear compensation from $t_0$ on. Hence, when all players apply linear compensation, no group gains by any deviation in any subgame: the profile is a strong Nash equilibrium in every subgame.
+In a nondegenerate model of the source's game with target $Q^\star$, write $\gamma^\star = \gamma(Q^\star)$ and $\beta_G = \sum_{i \in G} f_i'(Q^\star)$. Let the compensation factor $\alpha$ satisfy the bound in [Linear compensation deters one-period group deviations](linear-compensation-deters-one-period-group-deviations.md). Fix a period $t_0$ and any history before it. All players except those in a group $G$ of fewer than $n$ players apply linear compensation from $t_0$ on. The players value payoffs with weights $w_{t_0, r}$ satisfying $w_{t_0, 0} = 1$, $w_{t_0, r} > 0$ and $\sum_r w_{t_0, r} < \infty$, with $w_{t_0, r+1} > \delta\, w_{t_0, r}$ for every $r$. The last condition holds for exponential discounting with factor above $\delta$. Assume also, on this page, the group form of cost sensitivity at the target: for every group $G$ and all contributions whose liabilities sum to $Q^\star$, if $G$ lowers its joint contribution by $x > 0$, its joint cost falls by at most $\gamma^\star x$, and if $x$ is shifted from the other players to $G$ with the total fixed, its joint cost rises by at least $\gamma^\star x$.
 
-A proof is not yet written on this page. The outline below lists its steps.
+**Goal.** The source claims that whatever strategy $G$ follows from $t_0$ on, its joint discounted payoff from $t_0$ is no larger than if it applied linear compensation from $t_0$ on. Hence, when all players apply linear compensation, no group of fewer than $n$ players gains by any deviation in any subgame.
 
-*Sketch.* For a deviation lasting finitely many periods, induct on its length. At the last deviation period the history is the same as for the deviation one period shorter. From there, the one-period result together with the weight-ratio condition shows that the last period of shortfall does not pay, valued at $t_0$. For an infinite deviation with shortfalls $x_t > 0$, split into two cases on the discounted total shortfall $\sum_t w_{t_0, t - t_0}x_t$.
-
-- If it is finite, the cost saving after a late return to compliance is at most $\gamma^\star\sum_{t > t_1} w_{t_0, t - t_0}x_t \to 0$. So a profitable infinite deviation would make a finite truncation profitable, which the finite case rules out.
-- If it is infinite, then $G$'s joint liability stays at least $Q^\star_G$, its joint costs are bounded below, and its joint benefits are at most $f_G(Q^\star) - \beta_Gx_t$. So its payoff is at most
-
-    $$
-    W_{t_0}\big(f_G(Q^\star) - C^{\min}_G\big) - \beta_G\sum_t w_{t_0, t - t_0}x_t = -\infty,
-    $$
-
-    as in the source's bound [7].
-
-This is the source's footnote 7 (finite sequences) and its Appendix (infinite sequences). The weight-ratio condition is added on this page for the finite induction, and the group form of cost sensitivity is assumed on this page; the source states cost sensitivity for a single player, as properties (i) and (ii) of its framework. The source's discounting conditions [6] state $w_{t, 1} > \delta$ for each period $t$.
+The source argues the goal in its footnote 7 (finite sequences) and its Appendix (infinite sequences). The weight-ratio condition is added on this page for the finite induction, and the group form of cost sensitivity is assumed on this page; the source states cost sensitivity for a single player, as properties (i) and (ii) of its framework. The source's discounting conditions [6] state $w_{t, 1} > \delta$ for each period $t$.
 
 ## Depends on
 
-- [Linear compensation strategy in repeated public good games](linear-compensation-strategy.md)
+- [Linear compensation deters one-period group deviations](linear-compensation-deters-one-period-group-deviations.md)
+
+## Proof depends on
+
 - [Linear compensation deters one-period group deviations](linear-compensation-deters-one-period-group-deviations.md)
 
 ## Proof outline
@@ -32,6 +24,14 @@ Proof steps:
 - *Proof step.* The quantitative one-period comparison: a period of joint shortfall $x$ gains at most $x(\gamma^\star - \beta_G)$, costs at least $x(\gamma^\star - \beta_G)/\delta$ in the next period, and leaves all later liabilities unchanged.
 - *Proof step.* The finite-deviation induction under the weight-ratio condition.
 - *Proof step.* The two-case infinite-deviation argument with the lower bound on joint costs $C^{\min}_G$.
+
+## Expansion
+
+A good expansion states this goal for the candidate model, the [public good game with a cost sensitivity at the target](public-good-game-with-a-cost-sensitivity-at-the-target.md), linking the pages for the liabilities, linear compensation and $\beta_G$. It says for which strategies of $G$ the discounted payoffs converge, and it proves the goal along the outline above, with the [result for one period](linear-compensation-deters-one-period-group-deviations.md) as one step. Separately, a good expansion gives an argument for sequences of deviations of the group of all $n$ players, which the source's strong Nash conclusion also needs; for one period this is item 4 of the page on one period.
+
+## Remarks
+
+The source's claims beyond the statement above. Heitzig, Lessmann and Zou (Results, "The strategy of Linear Compensation (LinC)", pp. 4–5, footnote 7, and Appendix) conclude that when all players apply linear compensation, the profile is a strong Nash equilibrium in every subgame. That conclusion also covers deviations of the group of all $n$ players, which this goal does not.
 
 ## Sources
 

@@ -4,7 +4,8 @@ Let $g(\boldsymbol x)$ be the Taylor series of a complex algebraic branch holomo
 
 ## Expansion
 
-A good expansion of Theorem 2.41 follows the proof outline on p. 67 and uses the original proof cited there to identify the prerequisites for branch normalisation and recovery.
+
+The [fixed-coordinate obstruction](fixed-coordinate-elementary-diagonal-obstruction.md) shows that divisibility by $y$ does not guarantee a rational representation as an elementary diagonal in the fixed pair $(y,w)$ (Example 2.38, p. 66). The [exponent map of the monomial substitutions](safonov-monomial-substitution-exponents.md) explains how the blowups in the proof idea for Theorem 2.41 (p. 67) produce a nonnegative unimodular matrix. The remaining steps are to show that branch normalization brings an arbitrary branch under the hypotheses of Proposition 2.36 and to justify recovery of the original coefficients after that normalization. The proof outline refers to Safonov’s Theorem 1 for these details.
 
 ## Depends on
 
@@ -13,6 +14,7 @@ A good expansion of Theorem 2.41 follows the proof outline on p. 67 and uses the
 ## Proof depends on
 
 - [Elementary diagonal representation at a separated algebraic branch](multivariate-elementary-diagonal-formula.md)
+- [Exponent map of Safonov’s monomial substitutions](safonov-monomial-substitution-exponents.md)
 
 ## Sources
 

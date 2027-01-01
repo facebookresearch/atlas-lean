@@ -36,7 +36,6 @@ theorem eq_of_isDrazinInverse {R : Type*} [Monoid R] (A X Y : R) (k : ℕ)
     (hY2 : Y * A * Y = Y)
     (hY3 : A * Y = Y * A) :
     X = Y := by
-  have hcAX : Commute A X := hX3
   have hcAY : Commute A Y := hY3
   have hA_mul_pow : ∀ n : ℕ, A * A ^ n = A ^ (n + 1) := by
     intro n
@@ -47,68 +46,26 @@ theorem eq_of_isDrazinInverse {R : Type*} [Monoid R] (A X Y : R) (k : ℕ)
         _ = A * A ^ n * A := by rw [← mul_assoc]
         _ = A ^ (n + 1) * A := by rw [ih]
         _ = A ^ (n + 2) := by rw [← pow_succ]
-  have hXeq : X = X ^ 2 * A := by
-    calc X = X * A * X := hX2.symm
-      _ = X * (A * X) := by rw [mul_assoc]
-      _ = X * (X * A) := by rw [hX3]
-      _ = X * X * A := by rw [← mul_assoc]
-      _ = X ^ 2 * A := by rw [← sq]
-  have hYeq : Y = Y ^ 2 * A := by
-    calc Y = Y * A * Y := hY2.symm
-      _ = Y * (A * Y) := by rw [mul_assoc]
-      _ = Y * (Y * A) := by rw [hY3]
-      _ = Y * Y * A := by rw [← mul_assoc]
-      _ = Y ^ 2 * A := by rw [← sq]
-  have hX_pow : ∀ n : ℕ, X = X ^ (n + 1) * A ^ n := by
+  have hpow (Z : R) (hZ : Z * A * Z = Z) (hAZ : A * Z = Z * A) :
+      ∀ n : ℕ, Z = Z ^ (n + 1) * A ^ n := by
     intro n
     induction n with
     | zero => simp
     | succ n ih =>
-      have hX_step : X ^ (n + 1) = X ^ (n + 2) * A := by
-        calc X ^ (n + 1) = X ^ n * X := by rw [pow_succ]
-          _ = X ^ n * (X ^ 2 * A) := by rw [← hXeq]
-          _ = X ^ n * X ^ 2 * A := by rw [← mul_assoc]
-          _ = X ^ (n + 2) * A := by rw [← pow_add X n 2]
-      calc X = X ^ (n + 1) * A ^ n := ih
-        _ = X ^ (n + 2) * A * A ^ n := by rw [hX_step]
-        _ = X ^ (n + 2) * (A * A ^ n) := by rw [mul_assoc]
-        _ = X ^ (n + 2) * A ^ (n + 1) := by rw [hA_mul_pow]
-  have hY_pow : ∀ n : ℕ, Y = Y ^ (n + 1) * A ^ n := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have hY_step : Y ^ (n + 1) = Y ^ (n + 2) * A := by
-        calc Y ^ (n + 1) = Y ^ n * Y := by rw [pow_succ]
-          _ = Y ^ n * (Y ^ 2 * A) := by rw [← hYeq]
-          _ = Y ^ n * Y ^ 2 * A := by rw [← mul_assoc]
-          _ = Y ^ (n + 2) * A := by rw [← pow_add Y n 2]
-      calc Y = Y ^ (n + 1) * A ^ n := ih
-        _ = Y ^ (n + 2) * A * A ^ n := by rw [hY_step]
-        _ = Y ^ (n + 2) * (A * A ^ n) := by rw [mul_assoc]
-        _ = Y ^ (n + 2) * A ^ (n + 1) := by rw [hA_mul_pow]
-  have hAX_idem : A * X * (A * X) = A * X := by
-    calc A * X * (A * X) = A * (X * (A * X)) := by rw [mul_assoc]
-      _ = A * (X * A * X) := by rw [← mul_assoc X A X]
-      _ = A * X := by rw [hX2]
-  have hAX_pow : ∀ n : ℕ, (A * X) ^ (n + 1) = A * X := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      calc (A * X) ^ (n + 2) = (A * X) ^ (n + 1) * (A * X) := by rw [pow_succ]
-        _ = A * X * (A * X) := by rw [ih]
-        _ = A * X := hAX_idem
-  have hcomm_pow : X ^ (k + 1) * A ^ (k + 1) = (A * X) ^ (k + 1) := by
-    have h1 : X ^ (k + 1) * A ^ (k + 1) = A ^ (k + 1) * X ^ (k + 1) :=
-      (hcAX.symm.pow_pow (k + 1) (k + 1)).eq
-    rw [h1, ← hcAX.mul_pow]
+      calc Z = Z * A * Z := hZ.symm
+        _ = Z * Z * A := by rw [mul_assoc, hAZ, ← mul_assoc]
+        _ = Z * (Z ^ (n + 1) * A ^ n) * A := by rw [← ih]
+        _ = Z ^ (n + 2) * A ^ (n + 1) := by
+          rw [← mul_assoc Z, ← pow_succ', mul_assoc, ← pow_succ]
+  have hX_pow := hpow X hX2 hX3
+  have hY_pow := hpow Y hY2 hY3
   have hXAY : X = A * X * Y := by
     calc X = X ^ (k + 1) * A ^ k := hX_pow k
       _ = X ^ (k + 1) * (A ^ (k + 1) * Y) := by rw [← hY1]
       _ = X ^ (k + 1) * A ^ (k + 1) * Y := by rw [← mul_assoc]
-      _ = (A * X) ^ (k + 1) * Y := by rw [hcomm_pow]
-      _ = A * X * Y := by rw [hAX_pow k]
+      _ = X ^ (k + 1) * A ^ k * A * Y := by rw [pow_succ A, ← mul_assoc]
+      _ = X * A * Y := by rw [← hX_pow k]
+      _ = A * X * Y := by rw [hX3]
   have hX_iter : ∀ n : ℕ, X = A ^ n * X * Y ^ n := by
     intro n
     induction n with

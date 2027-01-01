@@ -62,4 +62,35 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
   simpa only [one_add_one_eq_two, heq] using
     tendsto_integral_density_logb (v := 1) hU zero_lt_one le_rfl z₀ g
 
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {U : ℕ → ℕ → Ω → ℝ}
+
+-- A joint observable spanning both sides of the threshold, including truncation at cycle zero.
+example (hU : IsUniformArray U μ) {v : ℝ} (hv : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ)
+    (g : BoundedContinuousFunction ℝ ℝ) :
+    Tendsto (fun m : ℕ => ∫ ω, g (density v ((1 + v) ^ m) U z₀ (m + 1) ω -
+        density v ((1 + v) ^ m) U z₀ (m - 1) ω) ∂μ) atTop
+      (𝓝 (∫ ω, g (limitFunction v ((1 + v) * linearLimit v U z₀ ω) -
+        limitFunction v ((1 + v)⁻¹ * linearLimit v U z₀ ω)) ∂μ)) := by
+  let Δ : ContinuousMap (ℤ → ℝ) ℝ :=
+    ⟨fun x => x 1 - x (-1), (continuous_apply 1).sub (continuous_apply (-1))⟩
+  have hs (m : ℕ) : ((m : ℤ) + 1).toNat = m + 1 := by omega
+  have hp (m : ℕ) : ((m : ℤ) + -1).toNat = m - 1 := by omega
+  simpa only [BoundedContinuousFunction.compContinuous_apply, Δ, ContinuousMap.coe_mk,
+    hs, hp, zpow_one, zpow_neg_one] using
+    tendsto_integral_density_sequence hU hv hv1 z₀ (g.compContinuous Δ)
+
+-- At full replication efficiency the limiting trajectory is deterministic.
+example (hU : IsUniformArray U μ) (z₀ : ℕ) (G : BoundedContinuousFunction (ℤ → ℝ) ℝ) :
+    Tendsto (fun m : ℕ => ∫ ω, G (fun k : ℤ =>
+      density 1 (2 ^ m) U z₀ ((m : ℤ) + k).toNat ω) ∂μ) atTop
+      (𝓝 (G (fun k : ℤ => limitFunction 1 ((2 : ℝ) ^ k * z₀)))) := by
+  have h := tendsto_integral_density_sequence (v := 1) hU zero_lt_one le_rfl z₀ G
+  rw [one_add_one_eq_two] at h
+  have he : (fun ω => G (fun k : ℤ => limitFunction 1 ((2 : ℝ) ^ k * linearLimit 1 U z₀ ω)))
+      =ᵐ[μ] fun _ => G (fun k : ℤ => limitFunction 1 ((2 : ℝ) ^ k * z₀)) := by
+    filter_upwards [linearLimit_ae_eq_of_one hU z₀] with ω hω
+    rw [hω]
+  rwa [integral_congr_ae he, integral_const, probReal_univ, one_smul] at h
+
 end DomainsTest.Biology.Biochemistry.PCRThresholdCycle

@@ -12,17 +12,16 @@ The zero-frequency stationary mode is constant for every $\alpha$. For $\alpha\n
 
 ## Proof depends on
 
+- [Separated solutions of the one-dimensional wave equation](separation-of-variables-for-the-wave-equation.md), for $X''=-k^2X$ and $T''=-c^2k^2T$
+- [Complex-valued solutions of y'' = −k²y on an open interval](../../linear-systems-and-fundamental-matrices/complex-solutions-of-the-harmonic-equation.md), for both factors and for the linear independence of $e^{-ickt}$ and $e^{ickt}$
+- [Complex solutions of sin z = β cos z for real β](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/sine-equal-to-a-real-multiple-of-cosine.md), for the frequencies
+- [Sum of squares of complex sine and cosine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/sum-of-squares-of-complex-sine-and-cosine.md), for the case of two time exponentials
 - [Carathéodory solutions of linear systems with locally integrable inputs](../../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
 ## Expansion
 
-A good expansion links:
-
-- the general complex-valued solution on an interval of $y''=-\mu^2y$ for $\mu\in\mathbb C\setminus\{0\}$, and of $y''=0$;
-- the solution set of $\sin z=\beta\cos z$ for complex $z$ and real $\beta$: exactly $z\in\arctan\beta+\pi\mathbb Z$;
-- the separation step: for a nontrivial separated product solving $u_{tt}=c^2u_{xx}$ there is $k\in\mathbb C$ with $X''=-k^2X$ and $T''=-c^2k^2T$;
-- the linear independence of $e^{-ickt}$ and $e^{ickt}$ for $k\ne0$.
+The four steps that the Expansion named have pages of their own, listed under Proof depends on; the separation step and the linear independence of the two time exponentials are on the first two. No further steps need pages.
 
 ## Sources
 

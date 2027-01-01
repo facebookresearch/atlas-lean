@@ -164,7 +164,8 @@ private lemma sheafEdgeFunctional_gen (Y : NisModules (k := k)) (s : ∀ U, Y.ob
   exact (congrArg (fun f ↦ f.app U (rawGenerator F circleObj (op ⦋1⦌) U x)) h).trans
     (edgeFunctionalAt_gen F Y U (s U) x)
 
-private lemma sheafGenerator_ext (X : PointedSpaces (k := k)) (n : SimplexCategoryᵒᵖ)
+/-- Two maps from a term of a reduced free sheaf are equal if they agree on the generators. -/
+public lemma sheafGenerator_ext (X : PointedSpaces (k := k)) (n : SimplexCategoryᵒᵖ)
     (Y : NisModules (k := k)) {f g : ((reducedSimplicialFunctor F).obj X).obj n ⟶ Y}
     (h : ∀ U x, f.hom.app U (reducedGenerator F X n U PUnit.unit x) =
       g.hom.app U (reducedGenerator F X n U PUnit.unit x)) : f = g := by

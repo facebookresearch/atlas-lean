@@ -16,10 +16,10 @@ For an Alexandrov space $X$ of curvature at least $\kappa\in\mathbb R$ with fini
 - [Compactness and diameter of the space of directions](compactness-of-directions.md)
 - [Pointed blow-up to the metric tangent cone](tangent-cone-as-pointed-limit.md)
 - [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
-
-## Expansion
-
-Separate length-space stability from four-point comparison in the limit. Under distance scaling by $\lambda>0$ the lower bound becomes $\kappa/\lambda^2$.
+- [Pointed Gromov–Hausdorff convergence](../../pointed-gromov-hausdorff-convergence/pointed-ghconverges.md): for lifting points of the cone to the rescaled spaces.
+- [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md): for midpoints in the rescaled spaces, which make the limit a length space.
+- [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md): for four-point comparison at every quadruple, with the bound $\kappa/\lambda^2$ after distances are scaled by $\lambda>0$.
+- [Model angle](../four-point-comparison/model-angle.md): for the limit of the comparison angles as this bound tends to zero.
 
 ## Sources
 

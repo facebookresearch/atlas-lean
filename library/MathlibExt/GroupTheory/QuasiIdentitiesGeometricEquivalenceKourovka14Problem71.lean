@@ -316,12 +316,6 @@ private theorem torsion (w : Wreath) : ∃ m, 0 < m ∧ w ^ m = 1 := by
   funext k
   simp [perm3_pow_six]
 
-private theorem support_symm_subset (σ : Equiv.Perm ℕ) :
-    {i | σ.symm i ≠ i} ⊆ {i | σ i ≠ i} := by
-  intro i hi hcon
-  have h2 : σ.symm (σ i) = σ.symm i := congrArg _ hcon
-  rw [Equiv.symm_apply_apply] at h2
-  exact hi h2.symm
 
 private theorem conj_top_base (τ : Equiv.Perm ℕ) (hτ) (f : ℕ → Equiv.Perm (Fin 3)) (hf) :
     top τ hτ * base f hf * (top τ hτ)⁻¹ =

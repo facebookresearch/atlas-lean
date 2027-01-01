@@ -18,7 +18,7 @@ vertices, which passes with the maximal transitive set `{0, 1}` and fails with a
 maximal or not transitive and with a vertex list that misses a vertex; the verifier that NP
 membership provides, on that tournament and on a transitive tournament whose candidate is its
 bottom vertex; and raw lists that write one arc, or one vertex, in two ways, which decode to the
-same value and which the multiplicity check counts together.
+same value and which `nodupRaw` counts as repeated.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BanksWinnerMemNP
@@ -34,13 +34,8 @@ example : banksWinnerDec ∈ Cslib.Complexity.NP :=
 -- The cyclic tournament `0 → 1 → 2 → 0`, with candidate `0`.
 private abbrev cyclic : BanksWinnerInstance := (3, [(0, 1), (1, 2), (2, 0)], 0)
 
--- `{0, 1}` is a maximal transitive set with top vertex `0`: the check passes, on the decoded
--- instance and on its encoding.
+-- `{0, 1}` is a maximal transitive set with top vertex `0`: the check passes.
 example : check cyclic ([0, 1, 2], [0, 1]) = true := by
-  decide
-
-example : verify (bitEncode cyclic, bitEncode (([0, 1, 2], [0, 1]) : List ℕ × List ℕ)) = true := by
-  rw [verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
   decide
 
 -- `{0}` is transitive but not maximal, `{0, 1, 2}` is not transitive, and the vertex lists
@@ -103,17 +98,17 @@ private theorem decode_rawArcs :
     bitDecode (α := List (ℕ × ℕ)) rawArcs = some [(1, 2), (1, 2)] := by
   decide +kernel
 
--- The two frames differ as bit strings, so the multiplicity check passes on them; it fails on
--- their canonical codes, as the decoded arc list repeats an arc.
+-- The two frames differ as bit strings, so the multiplicity check passes on them; `nodupRaw`, which
+-- runs it on their canonical codes, fails, as the decoded arc list repeats an arc.
 example : FrameCount.countCheck false rawArcs [true, true] = true := by
   decide +kernel
 
-example : FrameCount.countCheck false (arcCodes rawArcs) [true, true] = false := by
-  rw [arcCodes, countCheck_canon (fun p e hp => scan_canon_pair hp) decode_rawArcs]
+example : nodupRaw false rawArcs = false := by
+  rw [nodupRaw_pair decode_rawArcs]
   decide
 
--- So the verifier rejects the cyclic tournament with the arc `(1, 2)` repeated in that way, even
--- with the certificate that passes for the cyclic tournament.
+-- The cyclic tournament with the arc `(1, 2)` repeated in that way is a no-instance, and the check
+-- fails on its decoded value even with the certificate that passes for the cyclic tournament.
 private def rawRepeated : List Bool :=
   delimit (encodeNat 3) ++ delimit (bitEncode ([(0, 1), (2, 0)] : List (ℕ × ℕ)) ++ rawArcs) ++
     encodeNat 0
@@ -122,13 +117,15 @@ private theorem decode_rawRepeated : bitDecode (α := BanksWinnerInstance) rawRe
     some (3, [(0, 1), (2, 0), (1, 2), (1, 2)], 0) := by
   decide +kernel
 
-example : verify (rawRepeated, bitEncode (([0, 1, 2], [0, 1]) : List ℕ × List ℕ)) = false := by
-  rw [verify_of_decode decode_rawRepeated (bitDecode_bitEncode _)]
+example : banksWinnerDec rawRepeated = false := by
+  simp [banksWinnerDec, decode_rawRepeated, WellFormed]
+
+example : check (3, [(0, 1), (2, 0), (1, 2), (1, 2)], 0) ([0, 1, 2], [0, 1]) = false := by
   decide
 
 -- A vertex list that writes `2` in two ways and leaves out `1`: its three raw frames differ, so
--- the multiplicity check passes on them, but not on their canonical codes, and the verifier
--- rejects the certificate.
+-- the multiplicity check passes on them, but `nodupRaw` fails, and so does the check on the decoded
+-- vertex list.
 private def rawVertices : List Bool := delimit [false, true] ++ delimit [false] ++ delimit []
 
 private theorem decode_rawVertices : bitDecode (α := List ℕ) rawVertices = some [2, 2, 0] := by
@@ -137,20 +134,11 @@ private theorem decode_rawVertices : bitDecode (α := List ℕ) rawVertices = so
 example : FrameCount.countCheck false rawVertices [true, true] = true := by
   decide +kernel
 
-example : FrameCount.countCheck false (natCodes rawVertices) [true, true] = false := by
-  rw [natCodes, countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp])
-    decode_rawVertices]
+example : nodupRaw true rawVertices = false := by
+  rw [nodupRaw_nat decode_rawVertices]
   decide
 
--- The certificate with that vertex list and the set `{0, 1}`.
-private def rawCertificate : List Bool := delimit rawVertices ++ bitEncode ([0, 1] : List ℕ)
-
-private theorem decode_rawCertificate :
-    bitDecode (α := List ℕ × List ℕ) rawCertificate = some ([2, 2, 0], [0, 1]) := by
-  decide +kernel
-
-example : verify (bitEncode cyclic, rawCertificate) = false := by
-  rw [verify_of_decode (bitDecode_bitEncode _) decode_rawCertificate]
+example : check cyclic ([2, 2, 0], [0, 1]) = false := by
   decide
 
 end CSLibExtTest.Complexity.NPComplete.BanksWinnerMemNP

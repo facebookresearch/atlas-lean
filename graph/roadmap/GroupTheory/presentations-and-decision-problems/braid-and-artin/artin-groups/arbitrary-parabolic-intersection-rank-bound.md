@@ -14,8 +14,13 @@ Antolín and Foniqi (2022) write that "it is conjectured that the same result ho
 
 - [Intersection of two Artin parabolics, as a statement](two-parabolic-subgroups-intersect-parabolically.md)
 
+## Expansion
+
+For even Artin groups, [the unique standard generating set up to conjugacy](even-artin-parabolic-unique-support.md) makes its size well defined, and [strict parabolic containment](proper-inclusion-of-even-artin-parabolics.md) forces that size to drop. [The finite even FC-type intersection theorem](even-fc-artin-parabolic-intersections.md) supplies pairwise parabolicity in that class. The unrestricted proof still needs strict rank drop and pairwise parabolicity for arbitrary labels, followed by a descent argument that selects at most $|S|$ members of the family.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.HarmonicArtin.ParabolicIntersections.unconditional_arbitrary_intersections` in the challenge file [lean/ComparatorChallenges/ArtinParabolicIntersections.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.lean#L106-L111), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - Y. Antolín and I. Foniqi, *Intersection of parabolic subgroups in even Artin groups of FC-type*, Proc. Edinb. Math. Soc. (2) 65 (2022), 938–957, <https://doi.org/10.1017/S0013091522000414>: Section 1; read in the open-access version at that address.
 - OpenAI, *Parabolic Intersections in Artin Groups* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Parabolic-intersections-in-Artin-groups-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

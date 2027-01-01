@@ -22,6 +22,7 @@ public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import MathlibExt.NumberTheory.SchinzelZassenhaus.Defs
+import MathlibExt.Algebra.BigOperators.PeriodicSum
 
 @[expose] public section
 
@@ -354,24 +355,6 @@ private theorem tanh_mul_cosh_add_cosh (a h : ℝ) :
   field_simp
   ring
 
-/-- A window of length `m` of an `m`-periodic sequence has the same sum as `[0, m)`. -/
-private theorem sum_range_periodic_shift {m : ℕ} (H : ℕ → ℝ) (hH : ∀ j, H (j + m) = H j) (k : ℕ) :
-    ∑ i ∈ Finset.range m, H (k + i) = ∑ i ∈ Finset.range m, H i := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [← ih]
-    rcases Nat.eq_zero_or_pos m with hm | hm
-    · subst hm; simp
-    obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-    rw [Finset.sum_range_succ, Finset.sum_range_succ' (fun i => H (k + i))]
-    have : H (k + 1 + m') = H (k + 0) := by
-      rw [show k + 1 + m' = k + (m' + 1) by ring, hH, add_zero]
-    rw [this]
-    congr 1
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    congr 1; ring
-
 /-- Cauchy–Schwarz inequality for a symmetric positive semidefinite bilinear form. -/
 private theorem sq_le_of_psd {ι : Type*} [Fintype ι] (M : ι → ι → ℝ) (hsym : ∀ k l, M k l = M l k)
     (hpsd : ∀ w : ι → ℝ, 0 ≤ ∑ k, ∑ l, w k * w l * M k l) (c v : ι → ℝ) :
@@ -553,7 +536,7 @@ private theorem sum_tanh_add_mul_cosh_abs_eq {m : ℕ} (hm : 0 < m) (q : Fin m �
   have hPlt : ∀ j : Fin m, P j = q j := fun j => extP_of_lt hm q j j.2
   set γ : ℝ → ℝ := fun x => Real.cosh (ξ * (π - toIcoMod Real.two_pi_pos 0 x)) with hγ
   set H : ℕ → ℝ := fun j => (t j + t (j + m - 1)) * γ (P j - P k) with hH
-  have hHper : ∀ j, H (j + m) = H j := by
+  have hHper : Function.Periodic H m := by
     intro j
     simp only [hH, hγ]
     rw [show j + m + m - 1 = (j + m - 1) + m by omega, ht, ht, hP,
@@ -565,10 +548,10 @@ private theorem sum_tanh_add_mul_cosh_abs_eq {m : ℕ} (hm : 0 < m) (q : Fin m �
       cosh_abs_eq_toIcoMod ξ _ (by linarith [h0 l, h2 k]) (by linarith [h0 k, h2 l])]
   change ∑ l : Fin m, (t l + t (l + m - 1)) * Real.cosh (ξ * (π - |q k - q l|)) = _
   simp only [hrow]
-  rw [Fin.sum_univ_eq_sum_range H m, ← sum_range_periodic_shift H hHper k]
+  rw [Fin.sum_univ_eq_sum_range H m, ← hHper.sum_range_add k]
   rw [← sum_tanh_add_mul_cosh_eq hm P hP ξ t (fun j => rfl) k]
   refine Finset.sum_congr rfl (fun i hi => ?_)
-  simp only [hH, hγ]
+  simp only [Nat.add_comm i (k : ℕ), hH, hγ]
   have hi' : i < m := Finset.mem_range.mp hi
   have hlo : P k ≤ P (k + i) := hPm.monotone (by omega)
   have hhi : P (k + i) < P (k + m) := hPm (by omega)
@@ -589,7 +572,7 @@ private theorem sorted_bound {m : ℕ} (hm : 0 < m) (q : Fin m → ℝ) (hq : St
   have hP : ∀ j, P (j + m) = P j + 2 * π := extP_add hm q
   have hPm : StrictMono P := extP_strictMono hm q hq h0 h2
   set t : ℕ → ℝ := fun j => Real.tanh (ξ * (P (j + 1) - P j) / 2) with ht_def
-  have ht : ∀ j, t (j + m) = t j := by
+  have ht : Function.Periodic t m := by
     intro j
     simp only [ht_def]
     rw [show j + m + 1 = (j + 1) + m by ring, hP, hP]
@@ -611,10 +594,7 @@ private theorem sorted_bound {m : ℕ} (hm : 0 < m) (q : Fin m → ℝ) (hq : St
     simp only [hv, Finset.sum_add_distrib]
     rw [Fin.sum_univ_eq_sum_range (fun j => t j) m,
       Fin.sum_univ_eq_sum_range (fun j => t (j + m - 1)) m]
-    have : ∑ i ∈ Finset.range m, t (i + m - 1) = ∑ i ∈ Finset.range m, t (m - 1 + i) :=
-      Finset.sum_congr rfl (fun i _ => by rw [show i + m - 1 = m - 1 + i by omega])
-    rw [this, sum_range_periodic_shift t ht]
-    ring
+    simp only [Nat.add_sub_assoc hm, ht.sum_range_add, two_mul, hT]
   have hTle : T ≤ m * Real.tanh (π * ξ / m) := by
     have hL : ∑ j ∈ Finset.range m, (P (j + 1) - P j) = 2 * π := by
       rw [Finset.sum_range_sub P m]

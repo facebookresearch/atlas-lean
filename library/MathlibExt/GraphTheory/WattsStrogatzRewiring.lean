@@ -254,17 +254,26 @@ private noncomputable def visit (p : I) : List (Slots n k) → Target n k → PM
 private def schedule (n k : ℕ) : List (Slots n k) :=
   (List.finRange k).flatMap (fun r ↦ (List.finRange n).map (fun i ↦ (i, r)))
 
-/-- **Watts–Strogatz graph law.** For $k\ge1$ and $n>2k$, start from the $2k$-regular ring. In
-increasing order of clockwise offset and then of vertex, independently attempt to rewire each
-slot with probability $p$. On an attempt choose uniformly among vertices other than the source
-that are not adjacent to it before deletion. If there are none, or the coin fails, keep the old
-edge. This gives a probability distribution on undirected simple graphs.
+/-- **Watts–Strogatz graph law.** Let $k\ge1$ and $n>2k$, and let $p\in[0,1]$. The vertices are
+the residues $0,\dots,n-1$ modulo $n$. Start from the $2k$-regular ring lattice, in which distinct
+vertices are adjacent when they differ by $1,\dots,k$ modulo $n$. Its $nk$ edges are the clockwise
+slots $(i,r)$, one for each vertex $i$ and each offset $1\le r\le k$: slot $(i,r)$ joins its fixed
+source $i$ to its target, initially $i+r$ modulo $n$. In increasing order of $r$ and then of $i$,
+independently attempt to rewire each slot with probability $p$. On an attempt choose uniformly
+among vertices other than the source that are not adjacent to it before deletion, and make that
+vertex the slot's new target. If there are none, or the coin fails, keep the old edge. The
+outcome is the simple graph whose edges join each slot's source to its target. This gives a
+probability distribution on undirected simple graphs.
 
-Source: D. Watts and S. Strogatz, *Collective dynamics of small-world networks*,
-[Figure 1, p. 440](https://www.nature.com/articles/30918/figures/1),
-for the clockwise laps, uniform reconnection, and exclusion of duplicate edges. Their $k$ is
-total degree. The model here tests eligibility before deletion and keeps the edge if there is
-no candidate; the figure does not explicitly specify these conventions. -/
+Sources:
+- D. Watts and S. Strogatz, *Collective dynamics of small-world networks*,
+  [Figure 1, p. 440](https://www.nature.com/articles/30918/figures/1),
+  for the clockwise laps, uniform reconnection, and exclusion of duplicate edges. Their $k$ is
+  total degree. The model here excludes the source itself as a new endpoint, tests eligibility
+  before deletion and keeps the edge if there is no candidate; these are this definition's
+  conventions, which the figure does not explicitly specify.
+- [M. E. J. Newman, *Networks: An Introduction* (Section 15.1)][newman2010networks]
+  (not read; unverified), for the model. -/
 noncomputable def wattsStrogatz (n k : ℕ) [NeZero n] (p : I) : PMF (SimpleGraph (Fin n)) :=
   (visit p (schedule n k) (latticeTarget n k)).map slotGraph
 
@@ -395,9 +404,9 @@ private theorem draws_miss {α : Type*} [Finite α] [DecidableEq α] (d : PMF (O
       _ = _ := by rw [← Finset.sum_mul, sum, show (P.map f) true = _ from ih, pow_succ']
 
 /-- **Newman–Watts shortcut graph law.** Begin with the ring lattice and make $nk$ fresh
-shortcut trials. With probability $p$ a trial selects an unordered pair of distinct vertices
-uniformly; otherwise it adds nothing. Take the union with the original edges. Repeated
-shortcuts are independent proposals but give just one edge in the resulting simple graph.
+shortcut trials. For $n\ge2$ a trial selects a uniform unordered pair of distinct vertices with
+probability $p$ and otherwise adds nothing; for $n=1$ it always adds nothing. Take the union
+with the original edges. Repeated shortcuts are independent proposals but give just one edge in the resulting simple graph.
 
 Source: M. E. J. Newman and D. J. Watts, *Renormalization group analysis of the small-world
 network model*, [pp. 1–2](https://arxiv.org/pdf/cond-mat/9903357v1#page=1), for addition of uniform shortcuts without deleting lattice edges.

@@ -8,6 +8,8 @@ Short and long exact sequences in abelian categories and their splittings, the s
 - [Quotients of nested images and exact sequences in abelian categories](image-quotient/README.md)
 - [Naturality of the nested-image quotient comparison](image-quotient-naturality/README.md)
 - [Short exact complexes](short-exact-complexes/README.md)
+- [Splittings of short complexes](short-complex-splitting.md)
+- [A short exact sequence with projective last term splits](short-exact-splitting-of-projective.md)
 - [The exact complex of a pushout square](the-exact-complex-of-a-pushout-square/README.md)
 - [Exactness as equality of image and kernel](exactness-as-equality-of-image-and-kernel/README.md)
 - [Finite exact sequences](finite-exact-sequences/README.md)

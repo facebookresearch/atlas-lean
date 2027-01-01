@@ -15,19 +15,14 @@ namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLoca
 example : codeGenerationUnfixedVariableLocationsDec ∈ Cslib.Complexity.NP :=
   codeGenerationUnfixedVariableLocations_mem_NP
 
--- A dangling continuation bit must fail either decoding guard.
-example (w : List Bool) : verifyLayout ([true], w) = false := by
-  have h : BitstringEncoding.bitDecode (α := Input) [true] = none := rfl
-  simp [verifyLayout, h]
+-- A dangling continuation bit fails to decode as either an instance or a certificate.
+example : codeGenerationUnfixedVariableLocationsDec [true] = false := rfl
 
-example (x : List Bool) : verifyLayout (x, [true]) = false := by
-  have h : BitstringEncoding.bitDecode (α := Cert) [true] = none := rfl
-  simp [verifyLayout, h]
+example : BitstringEncoding.bitDecode (α := Cert) [true] = none := rfl
 
--- Exercise the raw verifier on a backward reference and the forward target of that reference.
-example : verifyLayout (BitstringEncoding.bitEncode ((0, [(0, 1), (0, 0)], 2, 2) : Input),
-    BitstringEncoding.bitEncode ((2, 0, 0, [], [(1, 2, 1, 1), (0, 1, 2, 1)]) : Cert)) = true := by
-  decide
+-- A backward reference and the forward target of that reference, with the rows out of order.
+example : verifyLayout ((0, [(0, 1), (0, 0)], 2, 2),
+    (2, 0, 0, [], [(1, 2, 1, 1), (0, 1, 2, 1)])) = true := by decide
 
 -- No rows are needed for variables that never occur as targets, whatever their number.
 example (m : ℕ) (hm : 0 < m) : CodeGenerationUnfixedVariableLocationsFeasible (m, [], 1, m) := by
@@ -35,20 +30,17 @@ example (m : ℕ) (hm : 0 < m) : CodeGenerationUnfixedVariableLocationsFeasible 
   simp [valid, hm]
 
 -- With one unused variable, one referenced variable, and a long instruction, four bytes suffice.
-example : valid (2, [(1, 0)], 1, 4) (1, 1, 0, [2], [(0, 1, 3, 2)]) := by
-  simp [valid, rowOk, compatible, refAt]
+example : verifyLayout ((2, [(1, 0)], 1, 4), (1, 1, 0, [2], [(0, 1, 3, 2)])) = true := by decide
 
 -- The second byte must not coincide with the target.
-example : ¬ valid (2, [(1, 0)], 1, 4) (1, 1, 0, [2], [(0, 1, 2, 1)]) := by
-  simp [valid, rowOk, compatible, refAt]
+example : verifyLayout ((2, [(1, 0)], 1, 4), (1, 1, 0, [2], [(0, 1, 2, 1)])) = false := by decide
 
 -- Two references to the same variable must agree, even when each distance fits on its own.
-example : ¬ valid (1, [(1, 0), (1, 0)], 5, 4)
-    (2, 0, 1, [], [(0, 1, 3, 2), (1, 2, 4, 2)]) := by
-  simp [valid, rowOk, compatible, refAt]
+example : verifyLayout ((1, [(1, 0), (1, 0)], 5, 4),
+    (2, 0, 1, [], [(0, 1, 3, 2), (1, 2, 4, 2)])) = false := by decide
 
 -- A row for the last instruction cannot replace a missing row for its predecessor.
-example : ¬ valid (0, [(0, 0), (0, 1)], 1, 2) (2, 0, 0, [], [(1, 2, 2, 0)]) := by
-  simp [valid]
+example : verifyLayout ((0, [(0, 0), (0, 1)], 1, 2),
+    (2, 0, 0, [], [(1, 2, 2, 0)])) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocations

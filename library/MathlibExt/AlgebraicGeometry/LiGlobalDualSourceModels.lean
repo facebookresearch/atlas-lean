@@ -30,6 +30,10 @@ derived tensors, including arbitrary nonflat coefficient base changes.
 
 The source model and duality maps are construction outputs. In particular,
 no objectwise collection of local isomorphisms supplies the global dual.
+
+The base `k` is any commutative ring: every construction here uses only
+`CommRingCat.of k`. Li's setting, over a field, is the special case
+`[Field k]`; no separate declaration is needed for it.
 Source: Jun Li math/0110113v1 Sections 1--2; the native whole coefficient
 model of Atlas PR4048 e6e3c8d7c02b1baedace4e3044e622070b5217d0; Mathlib
 56a005855ea17e0b0958f73ec801ae140b0a1679 Presheaf/Monoidal and cochain
@@ -48,7 +52,7 @@ open _root_.AlgebraicGeometry GeneralStackGeometry StackCycleGeometry StackAffin
 open scoped TensorProduct
 attribute [local instance] HasDerivedCategory.standard
 
-variable {k : Type} [Field k] (X : Stack (Spec (.of k)))
+variable {k : Type} [CommRing k] (X : Stack (Spec (.of k)))
 
 abbrev SmallModules := ModulePresheaf X
 abbrev LargeModules := PresheafOfModules.{2} (rings X ⋙ forget₂ CommRingCat RingCat)

@@ -24,12 +24,12 @@ and uniquely maximizes $h_\nu(f) - \int \log |\det(Df|_{E^u})|\, d\nu$ among all
 
 ## Expansion
 
-This frontier umbrella theorem splits into the following modular hyperbolic-ergodic components:
-
-- **Markov partitions and symbolic coding:** construct finite Markov partitions on a hyperbolic basic set $\Lambda$ via shadowing and local product structure, semiconjugating $f|_\Lambda$ to a mixing subshift of finite type.
-- **Thermodynamic formalism and Gibbs states:** prove existence and uniqueness of the equilibrium state / Gibbs measure for Hölder-continuous potentials on a mixing subshift of finite type (Ruelle–Perron–Frobenius transfer operator).
-- **Absolute continuity of stable holonomy:** prove that for $C^2$ diffeomorphisms, sliding along local stable leaves between unstable plaques is absolutely continuous with bounded Jacobian, establishing that the Gibbs state for $-\log|\det(Df|_{E^u})|$ has full-volume basin in $U$.
-- **Uniqueness and Pesin identity:** prove that any SRB measure on $\Lambda$ achieves zero pressure and satisfies $h_\mu(f) = \int \log|\det(Df|_{E^u})|\,d\mu$, hence equals the unique equilibrium state.
+- Markov partitions and symbolic coding of the mixing basic set
+- Equilibrium states for Hölder potentials and the Bernoulli property
+- Zero pressure for the negative logarithm of the unstable Jacobian
+- Absolute continuity of unstable conditional measures and uniqueness of the SRB measure
+- Absolute continuity of stable holonomy and full volume of the basin in $U$
+- Pesin's entropy formula and the sum of the positive Lyapunov exponents with multiplicity
 
 ## Depends on
 
@@ -40,6 +40,9 @@ This frontier umbrella theorem splits into the following modular hyperbolic-ergo
 
 - [Physical and Sinai–Ruelle–Bowen measures](physical-srb-measure.md)
 - [Which vectors grow at which rates?](../../ergodic-theory/measured-matrix-cocycles/lyapunov-flags.md)
+- [Intersecting a set with one that contains almost all of it](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/intersection-with-a-relatively-conull-set.md)
+- [Uniqueness of a Hausdorff limit](../../../Analysis/sequences-and-series/limits-of-real-sequences/unique-limit.md)
+- [Finite measures are determined by integrals of bounded continuous functions](../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md)
 
 ## Sources
 

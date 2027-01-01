@@ -13,6 +13,7 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [The rotation group of the plane and its weight-one character](the-rotation-group-of-the-plane-and-its-weight-o/README.md)
 - [Uniqueness of Laplace and Mellin transforms](uniqueness-of-laplace-and-mellin-transforms/README.md)
 - [Ramanujan's master theorem](ramanujan-master-theorem.md)
+- [The height-scaled real part of a Herglotz transform vanishes everywhere on the boundary](vanishing-scaled-real-part-of-a-herglotz-transform.md)
 - [The z-transform: region of convergence, shifts and convolution](z-transform-region-of-convergence-shift-and-convolution.md)
 - [Two-sided Stieltjes inversion for a complex measure](two-sided-stieltjes-inversion-for-a-complex-measure.md)
 
@@ -21,3 +22,4 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [Mellin transform of a positive scaled Gaussian](has-mellin-exp-neg-mul-sq.md)
 - [Power series for a tilted Gaussian Mellin transform](has-sum-gaussian-laplace-mellin.md)
 - [Lipschitz Radon](exists-set-lipschitz-radon.md)
+- [Inversion of the Abel transform](inversion-of-the-abel-transform.md)

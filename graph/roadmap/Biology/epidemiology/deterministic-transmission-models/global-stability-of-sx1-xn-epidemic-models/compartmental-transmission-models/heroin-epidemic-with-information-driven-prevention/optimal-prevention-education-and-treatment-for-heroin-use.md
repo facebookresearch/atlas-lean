@@ -20,7 +20,7 @@ $$ u_1^*(t) = \min\Bigl\{ \max\Bigl\{ 0, \Bigl( \frac{\rho S^*(t) Z^*(t)}{4 B_2}
 
 ## Depends on
 
-- [Heroin epidemic model with information-driven prevention and its reproduction-number threshold](heroin-epidemic-model-with-information-and-its-threshold.md)
+- [Positive invariance of the feasible region of the heroin epidemic model](positive-invariance-of-the-heroin-model-region.md)
 
 ## Expansion
 

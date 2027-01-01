@@ -1265,14 +1265,20 @@ private def fork := Chain.split
 
 private def Excluded (b : ℕ) := ∀ N, ¬Candidate N b
 
-private lemma exclude (b : ℕ) (t : Chain) (ok : t.check b 1 1 = true) : Excluded b := by
+/-- A prime `b` is excluded if the split at `b` passes the chain check from `P = Q = 1`.
+The branches for exponents one and five default to dummy leaves: the check skips them
+when `b % 4 ≠ 1`. -/
+private lemma excludeSplit {b : ℕ} (hb : b.Prime) (two four : Chain) (one : Chain := z)
+    (five : Chain := z)
+    (ok : (fork b hb two four one five).check b 1 1 = true := by decide +kernel) :
+    Excluded b := by
   intro N h
-  exact t.sound h ⟨N, by simp, by simp, by simp⟩ ok
+  exact (fork b hb two four one five).sound h ⟨N, by simp, by simp, by simp⟩ ok
 
 set_option maxHeartbeats 4000000 in
 -- the kernel-checked certificate needs a large elaboration budget
 private lemma exclude3 : Excluded 3 :=
-  exclude 3 (pair 3 pr3 (fork 13 pr13 (fork 61 pr61 (fork 97 pr97 (s 27) (pair 11 pr11 (pair 7 pr7
+  excludeSplit pr3 (fork 13 pr13 (fork 61 pr61 (fork 97 pr97 (s 27) (pair 11 pr11 (pair 7 pr7
     z z) (pair 31 pr31 (s 27) (pair 17351 pr17351 (s 2197) (fork 5 pr5 z z z z)))) (pair 7 pr7 (s
     27) (pair 2801 pr2801 (pair 37 pr37 (s 27) (pair 11 pr11 z z)) (pair 5 pr5 z z))) (s 27))
     (pair 131 pr131 (pair 21491 pr21491 (fork 5 pr5 (pair 31 pr31 z z) z (pair 421 pr421 (s 27) (s
@@ -1435,12 +1441,12 @@ private lemma exclude3 : Excluded 3 :=
     (pair 7 pr7 z z) (pair 202519 pr202519 (pair 7 pr7 z z) (pair 11827061 pr11827061 (pair 397
     pr397 (pair 31 pr31 z z) (pair 523 pr523 (pair 13 pr13 z z) (pair 3491 pr3491 (pair 12190573
     pr12190573 (pair 21472771 pr21472771 (s 243) (s 25)) (pair 181 pr181 (pair 79 pr79 z z) (s
-    161051))) (s 161051)))) (s 161051)))) (s 25)) (s 25))) (s 25)) z))) (by decide +kernel)
+    161051))) (s 161051)))) (s 161051)))) (s 25)) (s 25))) (s 25)) z))
 
 set_option maxHeartbeats 4000000 in
 -- the kernel-checked certificate needs a large elaboration budget
 private lemma exclude5 : Excluded 5 :=
-  exclude 5 (fork 5 pr5 (pair 31 pr31 (s 3) (pair 11 pr11 (pair 7 pr7 (s 3) (pair 19 pr19 (s 3)
+  excludeSplit pr5 (pair 31 pr31 (s 3) (pair 11 pr11 (pair 7 pr7 (s 3) (pair 19 pr19 (s 3)
     (pair 151 pr151 (s 3) (pair 911 pr911 (fork 2801 pr2801 (pair 43 pr43 (s 3) (fork 37 pr37 (s
     3) (fork 41 pr41 (pair 1723 pr1723 (s 3) (pair 4271 pr4271 (pair 199 pr199 (s 3) (pair 331
     pr331 (s 3) (s 125))) (s 125))) (s 125) (s 3) (s 3)) (pair 4933 pr4933 (s 3) (pair 830833
@@ -1496,683 +1502,160 @@ private lemma exclude5 : Excluded 5 :=
     (s 3) (s 3)) (pair 211 pr211 (s 3) (fork 1361 pr1361 (pair 142591 pr142591 (s 3) (fork 13 pr13
     (s 3) (fork 61 pr61 (s 3) (s 3125) (pair 31 pr31 (s 3) (s 3125)) (s 3)) (pair 7 pr7 (s 3)
     (pair 61 pr61 (s 169) (s 3125))) (s 3))) (pair 58044391 pr58044391 (s 3) (s 3125)) (s 3) (s
-    3))))) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude7 : Excluded 7 :=
-  exclude 7 (pair 7 pr7 (s 3) (fork 2801 pr2801 (pair 43 pr43 (s 3) (fork 3500201 pr3500201 (pair
-    28411 pr28411 (s 3) (s 5)) (s 5) (s 3) (s 3))) (s 5) (s 3) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude11 : Excluded 11 :=
-  exclude 11 (pair 11 pr11 (s 7) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude13 : Excluded 13 :=
-  exclude 13 (fork 13 pr13 (s 3) (fork 30941 pr30941 (fork 433 pr433 (s 3) (s 11) (s 7) (s 3)) (s
-    5) (s 3) (s 3)) (s 7) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude17 : Excluded 17 :=
-  exclude 17 (fork 17 pr17 (pair 307 pr307 (s 3) (pair 1051 pr1051 (s 3) (s 5))) (fork 88741
-    pr88741 (s 3) (s 5) (pair 44371 pr44371 (s 3) (s 5)) (s 3)) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude19 : Excluded 19 :=
-  exclude 19 (pair 19 pr19 (s 3) (pair 151 pr151 (s 3) (s 5))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude23 : Excluded 23 :=
-  exclude 23 (pair 23 pr23 (s 7) (fork 292561 pr292561 (s 3) (s 5) (s 19) (s 3))) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude29 : Excluded 29 :=
-  exclude 29 (fork 29 pr29 (s 13) (fork 732541 pr732541 (s 3) (s 5) (pair 7793 pr7793 (s 7) (s
-    11)) (s 3)) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude31 : Excluded 31 :=
-  exclude 31 (pair 31 pr31 (s 3) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude37 : Excluded 37 :=
-  exclude 37 (fork 37 pr37 (s 3) (s 11) (s 19) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude41 : Excluded 41 :=
-  exclude 41 (fork 41 pr41 (pair 1723 pr1723 (s 3) (fork 6101 pr6101 (s 7) (s 5) (s 3) (s 3))) (s
-    5) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude43 : Excluded 43 :=
-  exclude 43 (pair 43 pr43 (s 3) (fork 3500201 pr3500201 (s 13) (s 5) (s 3) (s 3))) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude47 : Excluded 47 :=
-  exclude 47 (pair 47 pr47 (s 37) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude53 : Excluded 53 :=
-  exclude 53 (fork 53 pr53 (s 7) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude59 : Excluded 59 :=
-  exclude 59 (pair 59 pr59 (fork 3541 pr3541 (s 3) (s 5) (s 7) (s 3)) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude61 : Excluded 61 :=
-  exclude 61 (fork 61 pr61 (s 3) (s 5) (s 31) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude67 : Excluded 67 :=
-  exclude 67 (pair 67 pr67 (s 3) (fork 761 pr761 (fork 26881 pr26881 (s 3) (s 5) (pair 13441
-    pr13441 (s 3) (s 5)) (s 3)) (s 5) (s 3) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude71 : Excluded 71 :=
-  exclude 71 (pair 71 pr71 (fork 5113 pr5113 (s 3) (s 11) (pair 2557 pr2557 (s 3) (s 11)) (s 3))
-    (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude73 : Excluded 73 :=
-  exclude 73 (fork 73 pr73 (s 3) (fork 28792661 pr28792661 (s 7) (s 5) (s 3) (s 3)) (s 37) (s 3))
-    (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude79 : Excluded 79 :=
-  exclude 79 (pair 79 pr79 (s 3) (fork 39449441 pr39449441 (s 19) (s 5) (s 3) (s 3))) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude83 : Excluded 83 :=
-  exclude 83 (pair 83 pr83 (s 19) (fork 48037081 pr48037081 (s 3) (s 5) (pair 10037 pr10037 (s 37)
-    (s 11)) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude89 : Excluded 89 :=
-  exclude 89 (fork 89 pr89 (pair 8011 pr8011 (s 3) (s 5)) (pair 691 pr691 (s 3) (s 5)) (s 3) (s
-    3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude97 : Excluded 97 :=
-  exclude 97 (fork 97 pr97 (s 3) (s 11) (s 7) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude101 : Excluded 101 :=
-  exclude 101 (fork 101 pr101 (pair 10303 pr10303 (s 3) (fork 30241 pr30241 (s 3) (s 5) (pair
-    15121 pr15121 (s 3) (s 5)) (s 3))) (s 5) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude103 : Excluded 103 :=
-  exclude 103 (pair 103 pr103 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude107 : Excluded 107 :=
-  exclude 107 (pair 107 pr107 (s 7) (pair 211 pr211 (s 3) (s 5))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude109 : Excluded 109 :=
-  exclude 109 (fork 109 pr109 (s 3) (s 31) (s 5) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude113 : Excluded 113 :=
-  exclude 113 (fork 113 pr113 (s 13) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude127 : Excluded 127 :=
-  exclude 127 (pair 127 pr127 (s 3) (fork 262209281 pr262209281 (s 13) (s 5) (s 3) (s 3))) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude131 : Excluded 131 :=
-  exclude 131 (pair 131 pr131 (fork 17293 pr17293 (s 3) (fork 384481 pr384481 (s 3) (s 5) (s 7) (s
-    3)) (pair 8647 pr8647 (s 3) (s 41)) (s 3)) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude137 : Excluded 137 :=
-  exclude 137 (fork 137 pr137 (s 7) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude139 : Excluded 139 :=
-  exclude 139 (pair 139 pr139 (s 3) (s 41)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude149 : Excluded 149 :=
-  exclude 149 (fork 149 pr149 (s 7) (pair 251 pr251 (s 43) (s 5)) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude151 : Excluded 151 :=
-  exclude 151 (pair 151 pr151 (s 3) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude157 : Excluded 157 :=
-  exclude 157 (fork 157 pr157 (s 3) (s 11) (s 79) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude163 : Excluded 163 :=
-  exclude 163 (pair 163 pr163 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude167 : Excluded 167 :=
-  exclude 167 (pair 167 pr167 (fork 28057 pr28057 (s 3) (s 31) (pair 14029 pr14029 (s 3) (s 11))
-    (s 3)) (s 71)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude173 : Excluded 173 :=
-  exclude 173 (fork 173 pr173 (pair 30103 pr30103 (s 3) (s 31)) (pair 9431 pr9431 (s 7) (s 5)) (s
-    3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude179 : Excluded 179 :=
-  exclude 179 (pair 179 pr179 (s 7) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude181 : Excluded 181 :=
-  exclude 181 (fork 181 pr181 (s 3) (s 5) (s 7) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude191 : Excluded 191 :=
-  exclude 191 (pair 191 pr191 (s 7) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude193 : Excluded 193 :=
-  exclude 193 (fork 193 pr193 (s 3) (fork 1394714501 pr1394714501 (s 19) (s 5) (s 3) (s 3)) (s 97)
-    (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude197 : Excluded 197 :=
-  exclude 197 (fork 197 pr197 (s 19) (pair 991 pr991 (s 3) (s 5)) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude199 : Excluded 199 :=
-  exclude 199 (pair 199 pr199 (s 3) (s 71)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude211 : Excluded 211 :=
-  exclude 211 (pair 211 pr211 (s 3) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude223 : Excluded 223 :=
-  exclude 223 (pair 223 pr223 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude227 : Excluded 227 :=
-  exclude 227 (pair 227 pr227 (s 73) (fork 2666986681 pr2666986681 (s 3) (s 5) (s 29) (s 3))) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude229 : Excluded 229 :=
-  exclude 229 (fork 229 pr229 (s 3) (s 11) (s 5) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude233 : Excluded 233 :=
-  exclude 233 (fork 233 pr233 (s 7) (s 31) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude239 : Excluded 239 :=
-  exclude 239 (pair 239 pr239 (s 19) (fork 3276517921 pr3276517921 (s 3) (s 5) (pair 1638258961
-    pr1638258961 (s 3) (s 5)) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude241 : Excluded 241 :=
-  exclude 241 (fork 241 pr241 (s 3) (s 5) (s 11) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude251 : Excluded 251 :=
-  exclude 251 (pair 251 pr251 (s 43) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude257 : Excluded 257 :=
-  exclude 257 (fork 257 pr257 (s 61) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude263 : Excluded 263 :=
-  exclude 263 (pair 263 pr263 (s 7) (fork 4802611441 pr4802611441 (s 3) (s 5) (pair 379 pr379 (s
-    3) (s 11)) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude269 : Excluded 269 :=
-  exclude 269 (fork 269 pr269 (s 13) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude271 : Excluded 271 :=
-  exclude 271 (pair 271 pr271 (s 3) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude277 : Excluded 277 :=
-  exclude 277 (fork 277 pr277 (s 3) (fork 5908670381 pr5908670381 (s 13) (s 5) (s 3) (s 3)) (s
-    139) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude281 : Excluded 281 :=
-  exclude 281 (fork 281 pr281 (s 109) (s 5) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude283 : Excluded 283 :=
-  exclude 283 (pair 283 pr283 (s 3) (s 31)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude293 : Excluded 293 :=
-  exclude 293 (fork 293 pr293 (pair 86143 pr86143 (s 3) (s 211)) (pair 17911 pr17911 (s 3) (s 5))
-    (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude307 : Excluded 307 :=
-  exclude 307 (pair 307 pr307 (s 3) (pair 1051 pr1051 (s 3) (s 5))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude311 : Excluded 311 :=
-  exclude 311 (pair 311 pr311 (s 19) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude313 : Excluded 313 :=
-  exclude 313 (fork 313 pr313 (s 3) (s 11) (s 157) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude317 : Excluded 317 :=
-  exclude 317 (fork 317 pr317 (s 7) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude331 : Excluded 331 :=
-  exclude 331 (pair 331 pr331 (s 3) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude337 : Excluded 337 :=
-  exclude 337 (fork 337 pr337 (s 3) (fork 12936304421 pr12936304421 (fork 113233 pr113233 (s 3)
-    (fork 1421801 pr1421801 (s 43) (s 5) (s 3) (s 3)) (s 11) (s 3)) (s 5) (s 3) (s 3)) (s 13) (s
-    3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude347 : Excluded 347 :=
-  exclude 347 (pair 347 pr347 (s 7) (s 311)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude349 : Excluded 349 :=
-  exclude 349 (fork 349 pr349 (s 3) (s 31) (s 5) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude353 : Excluded 353 :=
-  exclude 353 (fork 353 pr353 (s 19) (fork 4201 pr4201 (s 3) (s 5) (s 11) (s 3)) (s 3) (s 3)) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude359 : Excluded 359 :=
-  exclude 359 (pair 359 pr359 (s 7) (fork 16656709681 pr16656709681 (s 3) (s 5) (pair 371951
-    pr371951 (s 19) (s 5)) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude367 : Excluded 367 :=
-  exclude 367 (pair 367 pr367 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude373 : Excluded 373 :=
-  exclude 373 (fork 373 pr373 (s 3) (fork 19408913261 pr19408913261 (s 19) (s 5) (s 3) (s 3)) (s
-    11) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude379 : Excluded 379 :=
-  exclude 379 (pair 379 pr379 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude383 : Excluded 383 :=
-  exclude 383 (pair 383 pr383 (fork 147073 pr147073 (s 3) (s 11) (s 151) (s 3)) (s 11)) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude389 : Excluded 389 :=
-  exclude 389 (fork 389 pr389 (s 7) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude397 : Excluded 397 :=
-  exclude 397 (fork 397 pr397 (s 3) (fork 24903325661 pr24903325661 (s 7) (s 5) (s 3) (s 3)) (s
-    199) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude401 : Excluded 401 :=
-  exclude 401 (fork 401 pr401 (s 7) (s 5) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude409 : Excluded 409 :=
-  exclude 409 (fork 409 pr409 (s 3) (s 71) (s 5) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude419 : Excluded 419 :=
-  exclude 419 (pair 419 pr419 (s 13) (s 31)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude421 : Excluded 421 :=
-  exclude 421 (fork 421 pr421 (s 3) (s 5) (s 211) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude431 : Excluded 431 :=
-  exclude 431 (pair 431 pr431 (s 7) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude433 : Excluded 433 :=
-  exclude 433 (fork 433 pr433 (s 3) (s 11) (s 7) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude439 : Excluded 439 :=
-  exclude 439 (pair 439 pr439 (s 3) (fork 37226181521 pr37226181521 (s 7) (s 5) (s 3) (s 3))) (by
-    decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude443 : Excluded 443 :=
-  exclude 443 (pair 443 pr443 (s 7) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude449 : Excluded 449 :=
-  exclude 449 (fork 449 pr449 (s 97) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude457 : Excluded 457 :=
-  exclude 457 (fork 457 pr457 (s 3) (fork 43713558101 pr43713558101 (s 433) (s 5) (s 3) (s 3)) (s
-    229) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude461 : Excluded 461 :=
-  exclude 461 (fork 461 pr461 (s 373) (s 5) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude463 : Excluded 463 :=
-  exclude 463 (pair 463 pr463 (s 3) (fork 881 pr881 (s 19) (s 5) (s 3) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude467 : Excluded 467 :=
-  exclude 467 (pair 467 pr467 (s 19) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude479 : Excluded 479 :=
-  exclude 479 (pair 479 pr479 (s 43) (fork 52753304641 pr52753304641 (s 3) (s 5) (s 19) (s 3)))
-    (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude487 : Excluded 487 :=
-  exclude 487 (pair 487 pr487 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude491 : Excluded 491 :=
-  exclude 491 (pair 491 pr491 (s 37) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude499 : Excluded 499 :=
-  exclude 499 (pair 499 pr499 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude503 : Excluded 503 :=
-  exclude 503 (pair 503 pr503 (s 13) (fork 64141071121 pr64141071121 (s 3) (s 5) (pair 1033 pr1033
-    (s 3) (pair 601 pr601 (s 3) (s 5))) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude509 : Excluded 509 :=
-  exclude 509 (fork 509 pr509 (s 43) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude521 : Excluded 521 :=
-  exclude 521 (fork 521 pr521 (s 31) (s 5) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude523 : Excluded 523 :=
-  exclude 523 (pair 523 pr523 (s 3) (pair 21472771 pr21472771 (s 3) (s 5))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude541 : Excluded 541 :=
-  exclude 541 (fork 541 pr541 (s 3) (s 5) (s 271) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude547 : Excluded 547 :=
-  exclude 547 (pair 547 pr547 (s 3) (s 431)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude557 : Excluded 557 :=
-  exclude 557 (fork 557 pr557 (s 7) (fork 96427561501 pr96427561501 (s 3) (s 5) (s 23) (s 3)) (s
-    3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude563 : Excluded 563 :=
-  exclude 563 (pair 563 pr563 (s 31) (fork 100648118041 pr100648118041 (s 3) (s 5) (pair 769 pr769
-    (s 3) (s 541)) (s 3))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude569 : Excluded 569 :=
-  exclude 569 (fork 569 pr569 (s 7) (s 61) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude571 : Excluded 571 :=
-  exclude 571 (pair 571 pr571 (s 3) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude577 : Excluded 577 :=
-  exclude 577 (fork 577 pr577 (s 3) (s 11) (s 17) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude587 : Excluded 587 :=
-  exclude 587 (pair 587 pr587 (s 547) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude593 : Excluded 593 :=
-  exclude 593 (fork 593 pr593 (s 163) (s 31) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude599 : Excluded 599 :=
-  exclude 599 (pair 599 pr599 (s 7) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude601 : Excluded 601 :=
-  exclude 601 (fork 601 pr601 (s 3) (s 5) (s 7) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude607 : Excluded 607 :=
-  exclude 607 (pair 607 pr607 (s 3) (s 61)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude613 : Excluded 613 :=
-  exclude 613 (fork 613 pr613 (s 3) (s 131) (s 307) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude617 : Excluded 617 :=
-  exclude 617 (fork 617 pr617 (s 97) (fork 145159381141 pr145159381141 (s 3) (s 5) (s 17) (s 3))
-    (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude619 : Excluded 619 :=
-  exclude 619 (pair 619 pr619 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude631 : Excluded 631 :=
-  exclude 631 (pair 631 pr631 (s 3) (s 5)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude641 : Excluded 641 :=
-  exclude 641 (fork 641 pr641 (s 7) (s 5) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude643 : Excluded 643 :=
-  exclude 643 (pair 643 pr643 (s 3) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude647 : Excluded 647 :=
-  exclude 647 (pair 647 pr647 (s 211) (s 11)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude653 : Excluded 653 :=
-  exclude 653 (fork 653 pr653 (s 7) (s 11) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude659 : Excluded 659 :=
-  exclude 659 (pair 659 pr659 (s 13) (s 31)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude661 : Excluded 661 :=
-  exclude 661 (fork 661 pr661 (s 3) (s 5) (s 331) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude673 : Excluded 673 :=
-  exclude 673 (fork 673 pr673 (s 3) (s 421) (s 337) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude677 : Excluded 677 :=
-  exclude 677 (fork 677 pr677 (pair 459007 pr459007 (s 3) (fork 1061 pr1061 (s 7) (s 5) (s 3) (s
-    3))) (s 571) (s 3) (s 3)) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude683 : Excluded 683 :=
-  exclude 683 (pair 683 pr683 (s 7) (pair 1151 pr1151 (s 19) (s 5))) (by decide +kernel)
-
-set_option maxHeartbeats 4000000 in
--- the kernel-checked certificate needs a large elaboration budget
-private lemma exclude691 : Excluded 691 :=
-  exclude 691 (pair 691 pr691 (s 3) (s 5)) (by decide +kernel)
+    3))))) (s 3) (s 3)
 
 private def exclusions : List {b : ℕ // Excluded b} :=
-  [⟨3, exclude3⟩, ⟨5, exclude5⟩, ⟨7, exclude7⟩, ⟨11, exclude11⟩, ⟨13, exclude13⟩, ⟨17, exclude17⟩,
-    ⟨19, exclude19⟩, ⟨23, exclude23⟩, ⟨29, exclude29⟩, ⟨31, exclude31⟩, ⟨37, exclude37⟩, ⟨41,
-    exclude41⟩, ⟨43, exclude43⟩, ⟨47, exclude47⟩, ⟨53, exclude53⟩, ⟨59, exclude59⟩, ⟨61,
-    exclude61⟩, ⟨67, exclude67⟩, ⟨71, exclude71⟩, ⟨73, exclude73⟩, ⟨79, exclude79⟩, ⟨83,
-    exclude83⟩, ⟨89, exclude89⟩, ⟨97, exclude97⟩, ⟨101, exclude101⟩, ⟨103, exclude103⟩, ⟨107,
-    exclude107⟩, ⟨109, exclude109⟩, ⟨113, exclude113⟩, ⟨127, exclude127⟩, ⟨131, exclude131⟩, ⟨137,
-    exclude137⟩, ⟨139, exclude139⟩, ⟨149, exclude149⟩, ⟨151, exclude151⟩, ⟨157, exclude157⟩, ⟨163,
-    exclude163⟩, ⟨167, exclude167⟩, ⟨173, exclude173⟩, ⟨179, exclude179⟩, ⟨181, exclude181⟩, ⟨191,
-    exclude191⟩, ⟨193, exclude193⟩, ⟨197, exclude197⟩, ⟨199, exclude199⟩, ⟨211, exclude211⟩, ⟨223,
-    exclude223⟩, ⟨227, exclude227⟩, ⟨229, exclude229⟩, ⟨233, exclude233⟩, ⟨239, exclude239⟩, ⟨241,
-    exclude241⟩, ⟨251, exclude251⟩, ⟨257, exclude257⟩, ⟨263, exclude263⟩, ⟨269, exclude269⟩, ⟨271,
-    exclude271⟩, ⟨277, exclude277⟩, ⟨281, exclude281⟩, ⟨283, exclude283⟩, ⟨293, exclude293⟩, ⟨307,
-    exclude307⟩, ⟨311, exclude311⟩, ⟨313, exclude313⟩, ⟨317, exclude317⟩, ⟨331, exclude331⟩, ⟨337,
-    exclude337⟩, ⟨347, exclude347⟩, ⟨349, exclude349⟩, ⟨353, exclude353⟩, ⟨359, exclude359⟩, ⟨367,
-    exclude367⟩, ⟨373, exclude373⟩, ⟨379, exclude379⟩, ⟨383, exclude383⟩, ⟨389, exclude389⟩, ⟨397,
-    exclude397⟩, ⟨401, exclude401⟩, ⟨409, exclude409⟩, ⟨419, exclude419⟩, ⟨421, exclude421⟩, ⟨431,
-    exclude431⟩, ⟨433, exclude433⟩, ⟨439, exclude439⟩, ⟨443, exclude443⟩, ⟨449, exclude449⟩, ⟨457,
-    exclude457⟩, ⟨461, exclude461⟩, ⟨463, exclude463⟩, ⟨467, exclude467⟩, ⟨479, exclude479⟩, ⟨487,
-    exclude487⟩, ⟨491, exclude491⟩, ⟨499, exclude499⟩, ⟨503, exclude503⟩, ⟨509, exclude509⟩, ⟨521,
-    exclude521⟩, ⟨523, exclude523⟩, ⟨541, exclude541⟩, ⟨547, exclude547⟩, ⟨557, exclude557⟩, ⟨563,
-    exclude563⟩, ⟨569, exclude569⟩, ⟨571, exclude571⟩, ⟨577, exclude577⟩, ⟨587, exclude587⟩, ⟨593,
-    exclude593⟩, ⟨599, exclude599⟩, ⟨601, exclude601⟩, ⟨607, exclude607⟩, ⟨613, exclude613⟩, ⟨617,
-    exclude617⟩, ⟨619, exclude619⟩, ⟨631, exclude631⟩, ⟨641, exclude641⟩, ⟨643, exclude643⟩, ⟨647,
-    exclude647⟩, ⟨653, exclude653⟩, ⟨659, exclude659⟩, ⟨661, exclude661⟩, ⟨673, exclude673⟩, ⟨677,
-    exclude677⟩, ⟨683, exclude683⟩, ⟨691, exclude691⟩]
+  [⟨3, exclude3⟩, ⟨5, exclude5⟩,
+    ⟨_, excludeSplit pr7 (s 3) (fork 2801 pr2801 (pair 43 pr43 (s 3) (fork 3500201 pr3500201 (pair
+      28411 pr28411 (s 3) (s 5)) (s 5) (s 3) (s 3))) (s 5) (s 3) (s 3))⟩,
+    ⟨_, excludeSplit pr11 (s 7) (s 5)⟩,
+    ⟨_, excludeSplit pr13 (s 3) (fork 30941 pr30941 (fork 433 pr433 (s 3) (s 11) (s 7) (s 3)) (s
+      5) (s 3) (s 3)) (s 7) (s 3)⟩,
+    ⟨_, excludeSplit pr17 (pair 307 pr307 (s 3) (pair 1051 pr1051 (s 3) (s 5))) (fork 88741
+      pr88741 (s 3) (s 5) (pair 44371 pr44371 (s 3) (s 5)) (s 3)) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr19 (s 3) (pair 151 pr151 (s 3) (s 5))⟩,
+    ⟨_, excludeSplit pr23 (s 7) (fork 292561 pr292561 (s 3) (s 5) (s 19) (s 3))⟩,
+    ⟨_, excludeSplit pr29 (s 13) (fork 732541 pr732541 (s 3) (s 5) (pair 7793 pr7793 (s 7) (s 11))
+      (s 3)) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr31 (s 3) (s 5)⟩,
+    ⟨_, excludeSplit pr37 (s 3) (s 11) (s 19) (s 3)⟩,
+    ⟨_, excludeSplit pr41 (pair 1723 pr1723 (s 3) (fork 6101 pr6101 (s 7) (s 5) (s 3) (s 3))) (s
+      5) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr43 (s 3) (fork 3500201 pr3500201 (s 13) (s 5) (s 3) (s 3))⟩,
+    ⟨_, excludeSplit pr47 (s 37) (s 11)⟩,
+    ⟨_, excludeSplit pr53 (s 7) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr59 (fork 3541 pr3541 (s 3) (s 5) (s 7) (s 3)) (s 11)⟩,
+    ⟨_, excludeSplit pr61 (s 3) (s 5) (s 31) (s 3)⟩,
+    ⟨_, excludeSplit pr67 (s 3) (fork 761 pr761 (fork 26881 pr26881 (s 3) (s 5) (pair 13441
+      pr13441 (s 3) (s 5)) (s 3)) (s 5) (s 3) (s 3))⟩,
+    ⟨_, excludeSplit pr71 (fork 5113 pr5113 (s 3) (s 11) (pair 2557 pr2557 (s 3) (s 11)) (s 3)) (s
+      5)⟩,
+    ⟨_, excludeSplit pr73 (s 3) (fork 28792661 pr28792661 (s 7) (s 5) (s 3) (s 3)) (s 37) (s 3)⟩,
+    ⟨_, excludeSplit pr79 (s 3) (fork 39449441 pr39449441 (s 19) (s 5) (s 3) (s 3))⟩,
+    ⟨_, excludeSplit pr83 (s 19) (fork 48037081 pr48037081 (s 3) (s 5) (pair 10037 pr10037 (s 37)
+      (s 11)) (s 3))⟩,
+    ⟨_, excludeSplit pr89 (pair 8011 pr8011 (s 3) (s 5)) (pair 691 pr691 (s 3) (s 5)) (s 3) (s
+      3)⟩,
+    ⟨_, excludeSplit pr97 (s 3) (s 11) (s 7) (s 3)⟩,
+    ⟨_, excludeSplit pr101 (pair 10303 pr10303 (s 3) (fork 30241 pr30241 (s 3) (s 5) (pair 15121
+      pr15121 (s 3) (s 5)) (s 3))) (s 5) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr103 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr107 (s 7) (pair 211 pr211 (s 3) (s 5))⟩,
+    ⟨_, excludeSplit pr109 (s 3) (s 31) (s 5) (s 3)⟩,
+    ⟨_, excludeSplit pr113 (s 13) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr127 (s 3) (fork 262209281 pr262209281 (s 13) (s 5) (s 3) (s 3))⟩,
+    ⟨_, excludeSplit pr131 (fork 17293 pr17293 (s 3) (fork 384481 pr384481 (s 3) (s 5) (s 7) (s
+      3)) (pair 8647 pr8647 (s 3) (s 41)) (s 3)) (s 5)⟩,
+    ⟨_, excludeSplit pr137 (s 7) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr139 (s 3) (s 41)⟩,
+    ⟨_, excludeSplit pr149 (s 7) (pair 251 pr251 (s 43) (s 5)) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr151 (s 3) (s 5)⟩,
+    ⟨_, excludeSplit pr157 (s 3) (s 11) (s 79) (s 3)⟩,
+    ⟨_, excludeSplit pr163 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr167 (fork 28057 pr28057 (s 3) (s 31) (pair 14029 pr14029 (s 3) (s 11)) (s
+      3)) (s 71)⟩,
+    ⟨_, excludeSplit pr173 (pair 30103 pr30103 (s 3) (s 31)) (pair 9431 pr9431 (s 7) (s 5)) (s 3)
+      (s 3)⟩,
+    ⟨_, excludeSplit pr179 (s 7) (s 11)⟩,
+    ⟨_, excludeSplit pr181 (s 3) (s 5) (s 7) (s 3)⟩,
+    ⟨_, excludeSplit pr191 (s 7) (s 5)⟩,
+    ⟨_, excludeSplit pr193 (s 3) (fork 1394714501 pr1394714501 (s 19) (s 5) (s 3) (s 3)) (s 97) (s
+      3)⟩,
+    ⟨_, excludeSplit pr197 (s 19) (pair 991 pr991 (s 3) (s 5)) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr199 (s 3) (s 71)⟩,
+    ⟨_, excludeSplit pr211 (s 3) (s 5)⟩,
+    ⟨_, excludeSplit pr223 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr227 (s 73) (fork 2666986681 pr2666986681 (s 3) (s 5) (s 29) (s 3))⟩,
+    ⟨_, excludeSplit pr229 (s 3) (s 11) (s 5) (s 3)⟩,
+    ⟨_, excludeSplit pr233 (s 7) (s 31) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr239 (s 19) (fork 3276517921 pr3276517921 (s 3) (s 5) (pair 1638258961
+      pr1638258961 (s 3) (s 5)) (s 3))⟩,
+    ⟨_, excludeSplit pr241 (s 3) (s 5) (s 11) (s 3)⟩,
+    ⟨_, excludeSplit pr251 (s 43) (s 5)⟩,
+    ⟨_, excludeSplit pr257 (s 61) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr263 (s 7) (fork 4802611441 pr4802611441 (s 3) (s 5) (pair 379 pr379 (s 3)
+      (s 11)) (s 3))⟩,
+    ⟨_, excludeSplit pr269 (s 13) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr271 (s 3) (s 5)⟩,
+    ⟨_, excludeSplit pr277 (s 3) (fork 5908670381 pr5908670381 (s 13) (s 5) (s 3) (s 3)) (s 139)
+      (s 3)⟩,
+    ⟨_, excludeSplit pr281 (s 109) (s 5) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr283 (s 3) (s 31)⟩,
+    ⟨_, excludeSplit pr293 (pair 86143 pr86143 (s 3) (s 211)) (pair 17911 pr17911 (s 3) (s 5)) (s
+      3) (s 3)⟩,
+    ⟨_, excludeSplit pr307 (s 3) (pair 1051 pr1051 (s 3) (s 5))⟩,
+    ⟨_, excludeSplit pr311 (s 19) (s 5)⟩,
+    ⟨_, excludeSplit pr313 (s 3) (s 11) (s 157) (s 3)⟩,
+    ⟨_, excludeSplit pr317 (s 7) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr331 (s 3) (s 5)⟩,
+    ⟨_, excludeSplit pr337 (s 3) (fork 12936304421 pr12936304421 (fork 113233 pr113233 (s 3) (fork
+      1421801 pr1421801 (s 43) (s 5) (s 3) (s 3)) (s 11) (s 3)) (s 5) (s 3) (s 3)) (s 13) (s 3)⟩,
+    ⟨_, excludeSplit pr347 (s 7) (s 311)⟩,
+    ⟨_, excludeSplit pr349 (s 3) (s 31) (s 5) (s 3)⟩,
+    ⟨_, excludeSplit pr353 (s 19) (fork 4201 pr4201 (s 3) (s 5) (s 11) (s 3)) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr359 (s 7) (fork 16656709681 pr16656709681 (s 3) (s 5) (pair 371951 pr371951
+      (s 19) (s 5)) (s 3))⟩,
+    ⟨_, excludeSplit pr367 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr373 (s 3) (fork 19408913261 pr19408913261 (s 19) (s 5) (s 3) (s 3)) (s 11)
+      (s 3)⟩,
+    ⟨_, excludeSplit pr379 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr383 (fork 147073 pr147073 (s 3) (s 11) (s 151) (s 3)) (s 11)⟩,
+    ⟨_, excludeSplit pr389 (s 7) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr397 (s 3) (fork 24903325661 pr24903325661 (s 7) (s 5) (s 3) (s 3)) (s 199)
+      (s 3)⟩,
+    ⟨_, excludeSplit pr401 (s 7) (s 5) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr409 (s 3) (s 71) (s 5) (s 3)⟩,
+    ⟨_, excludeSplit pr419 (s 13) (s 31)⟩,
+    ⟨_, excludeSplit pr421 (s 3) (s 5) (s 211) (s 3)⟩,
+    ⟨_, excludeSplit pr431 (s 7) (s 5)⟩,
+    ⟨_, excludeSplit pr433 (s 3) (s 11) (s 7) (s 3)⟩,
+    ⟨_, excludeSplit pr439 (s 3) (fork 37226181521 pr37226181521 (s 7) (s 5) (s 3) (s 3))⟩,
+    ⟨_, excludeSplit pr443 (s 7) (s 11)⟩,
+    ⟨_, excludeSplit pr449 (s 97) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr457 (s 3) (fork 43713558101 pr43713558101 (s 433) (s 5) (s 3) (s 3)) (s
+      229) (s 3)⟩,
+    ⟨_, excludeSplit pr461 (s 373) (s 5) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr463 (s 3) (fork 881 pr881 (s 19) (s 5) (s 3) (s 3))⟩,
+    ⟨_, excludeSplit pr467 (s 19) (s 11)⟩,
+    ⟨_, excludeSplit pr479 (s 43) (fork 52753304641 pr52753304641 (s 3) (s 5) (s 19) (s 3))⟩,
+    ⟨_, excludeSplit pr487 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr491 (s 37) (s 5)⟩,
+    ⟨_, excludeSplit pr499 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr503 (s 13) (fork 64141071121 pr64141071121 (s 3) (s 5) (pair 1033 pr1033 (s
+      3) (pair 601 pr601 (s 3) (s 5))) (s 3))⟩,
+    ⟨_, excludeSplit pr509 (s 43) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr521 (s 31) (s 5) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr523 (s 3) (pair 21472771 pr21472771 (s 3) (s 5))⟩,
+    ⟨_, excludeSplit pr541 (s 3) (s 5) (s 271) (s 3)⟩,
+    ⟨_, excludeSplit pr547 (s 3) (s 431)⟩,
+    ⟨_, excludeSplit pr557 (s 7) (fork 96427561501 pr96427561501 (s 3) (s 5) (s 23) (s 3)) (s 3)
+      (s 3)⟩,
+    ⟨_, excludeSplit pr563 (s 31) (fork 100648118041 pr100648118041 (s 3) (s 5) (pair 769 pr769 (s
+      3) (s 541)) (s 3))⟩,
+    ⟨_, excludeSplit pr569 (s 7) (s 61) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr571 (s 3) (s 5)⟩,
+    ⟨_, excludeSplit pr577 (s 3) (s 11) (s 17) (s 3)⟩,
+    ⟨_, excludeSplit pr587 (s 547) (s 11)⟩,
+    ⟨_, excludeSplit pr593 (s 163) (s 31) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr599 (s 7) (s 11)⟩,
+    ⟨_, excludeSplit pr601 (s 3) (s 5) (s 7) (s 3)⟩,
+    ⟨_, excludeSplit pr607 (s 3) (s 61)⟩,
+    ⟨_, excludeSplit pr613 (s 3) (s 131) (s 307) (s 3)⟩,
+    ⟨_, excludeSplit pr617 (s 97) (fork 145159381141 pr145159381141 (s 3) (s 5) (s 17) (s 3)) (s
+      3) (s 3)⟩,
+    ⟨_, excludeSplit pr619 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr631 (s 3) (s 5)⟩,
+    ⟨_, excludeSplit pr641 (s 7) (s 5) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr643 (s 3) (s 11)⟩,
+    ⟨_, excludeSplit pr647 (s 211) (s 11)⟩,
+    ⟨_, excludeSplit pr653 (s 7) (s 11) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr659 (s 13) (s 31)⟩,
+    ⟨_, excludeSplit pr661 (s 3) (s 5) (s 331) (s 3)⟩,
+    ⟨_, excludeSplit pr673 (s 3) (s 421) (s 337) (s 3)⟩,
+    ⟨_, excludeSplit pr677 (pair 459007 pr459007 (s 3) (fork 1061 pr1061 (s 7) (s 5) (s 3) (s 3)))
+      (s 571) (s 3) (s 3)⟩,
+    ⟨_, excludeSplit pr683 (s 7) (pair 1151 pr1151 (s 19) (s 5))⟩,
+    ⟨_, excludeSplit pr691 (s 3) (s 5)⟩]
 
 set_option maxHeartbeats 4000000 in
 -- the kernel-checked certificate needs a large elaboration budget

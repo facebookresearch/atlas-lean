@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Function
@@ -40,6 +41,9 @@ Hartwick result, and its generalized form), and conversely.
 * `valueOfNetInvestment`: the value of net investment `q(t) k̇(t)`, a helper.
 * `Economy.FollowsHartwickRule`, `Economy.FollowsGeneralizedHartwickRule`: the Hartwick investment
   rule and its generalized form.
+* `Economy.IsRegularCompetitive`, `Economy.FollowsRegularHartwickRule` and
+  `Economy.FollowsGeneralizedRegularHartwickRule`: the versions with the regularity and consumer
+  assumptions of the ATLAS roadmap.
 
 ## Main results
 
@@ -50,8 +54,10 @@ Hartwick result, and its generalized form), and conversely.
 
 Investment flows `k̇` and the rental prices `-q̇` are the time derivatives `deriv k` and `deriv q`.
 The source takes paths differentiable as far as its arguments require; the theorem assumes `c`,
-`k`, `k̇` and `q` differentiable on `(0, T)`. The source's assumption that `F` is smooth is not
-stated, as it is not defined for a set; no result here uses it, nor closedness or convexity.
+`k`, `k̇` and `q` differentiable on `(0, T)`. `Economy.IsRegularCompetitive` bundles these
+conditions with a positive horizon, smooth technology and consumer optimization over the entire
+consumption space. The theorem only needs optimization over nonnegative consumption and does not
+use smoothness, closedness or convexity of the technology.
 
 Not stated here: the source's counterexample to the converse of the ordinary Hartwick result in
 the one-good Ramsey model (its Incorrect Claim 1), and its corollaries on egalitarian utility paths.
@@ -166,6 +172,51 @@ def Economy.FollowsGeneralizedHartwickRule (E : Economy m n) (T : ℝ) (c : ℝ 
     (k : ℝ → Fin n → ℝ) (μ : ℝ → ℝ) (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) : Prop :=
   E.IsCompetitive T c k μ p q ∧ ∃ ν, ∀ t ∈ Ioo 0 T, valueOfNetInvestment q k t = ν
 
+/-! ### Competitive paths with smooth technology -/
+
+/-- **Regular competitive path.** In the general capital model with constant population, take a
+path $(c,k)$ feasible from $k(0)$ and competitive on $(0,T)$ at discount factors $\mu$ and prices
+$(p,q)$. Require $T>0$ and differentiability of consumption $c$ and investment $\dot k$ on this
+interval (competitiveness already requires differentiability of $q$ there). The consumer maximizes
+$\mu(t)u(x)-p(t)\cdot x$ over **all** $x\in\mathbb R^m$, not just nonnegative bundles. Utility is
+strictly increasing and concave on this space. Smoothness of the joint technology means that near
+each boundary point it is a sublevel set $f\le 0$ of a $C^1$ function vanishing there with nonzero
+differential.
+
+Source: ATLAS roadmap, *Competitive paths and the Hartwick investment rule*, first two paragraphs.
+The local regular sublevel convention is chosen here for the full set of attainable triples. -/
+structure Economy.IsRegularCompetitive (E : Economy m n) (T : ℝ) (c : ℝ → Fin m → ℝ)
+    (k : ℝ → Fin n → ℝ) (μ : ℝ → ℝ) (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) : Prop where
+  horizon_pos : 0 < T
+  competitive : E.IsCompetitive T c k μ p q
+  smooth_technology : ∀ x ∈ frontier E.F,
+    ∃ (f : (Fin m → ℝ) × (Fin n → ℝ) × (Fin n → ℝ) → ℝ), ∃ V,
+      IsOpen V ∧ x ∈ V ∧ ContDiffOn ℝ 1 f V ∧ f x = 0 ∧ fderiv ℝ f x ≠ 0 ∧
+        ∀ y ∈ V, (y ∈ E.F ↔ f y ≤ 0)
+  strictMono_u : StrictMono E.u
+  concaveOn_u : ConcaveOn ℝ univ E.u
+  consumption_max : ∀ t ∈ Ioo 0 T, ∀ x, μ t * E.u x - p t ⬝ᵥ x ≤ μ t * E.u (c t) - p t ⬝ᵥ c t
+  consumption_diff : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ c t
+  investment_diff : ∀ t ∈ Ioo 0 T, DifferentiableAt ℝ (deriv k) t
+
+/-- **Hartwick investment rule on a regular competitive path.** The path $(c,k)$ is regular
+competitive during $(0,T)$ at discount factors $\mu$ and prices $(p,q)$, and the value of net
+investment $q(t)\cdot\dot k(t)$ vanishes throughout that interval.
+
+Source: ATLAS roadmap, *Competitive paths and the Hartwick investment rule*, last paragraph. -/
+def Economy.FollowsRegularHartwickRule (E : Economy m n) (T : ℝ) (c : ℝ → Fin m → ℝ)
+    (k : ℝ → Fin n → ℝ) (μ : ℝ → ℝ) (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) : Prop :=
+  E.IsRegularCompetitive T c k μ p q ∧ ∀ t ∈ Ioo 0 T, valueOfNetInvestment q k t = 0
+
+/-- **Generalized Hartwick investment rule on a regular competitive path.** The path $(c,k)$ is
+regular competitive during $(0,T)$ at discount factors $\mu$ and prices $(p,q)$, and there is a
+single real number $\nu$ such that $q(t)\cdot\dot k(t)=\nu$ for every $t\in(0,T)$.
+
+Source: ATLAS roadmap, *Competitive paths and the Hartwick investment rule*, last paragraph. -/
+def Economy.FollowsGeneralizedRegularHartwickRule (E : Economy m n) (T : ℝ) (c : ℝ → Fin m → ℝ)
+    (k : ℝ → Fin n → ℝ) (μ : ℝ → ℝ) (p : ℝ → Fin m → ℝ) (q : ℝ → Fin n → ℝ) : Prop :=
+  E.IsRegularCompetitive T c k μ p q ∧ ∃ ν, ∀ t ∈ Ioo 0 T, valueOfNetInvestment q k t = ν
+
 /-! ### The Hartwick result -/
 
 private lemma hasDerivAt_dotProduct {f g : ℝ → Fin n → ℝ} {f' g' : Fin n → ℝ} {t : ℝ}
@@ -177,20 +228,12 @@ private lemma hasDerivAt_dotProduct {f g : ℝ → Fin n → ℝ} {f' g' : Fin n
   rw [← Finset.sum_add_distrib]
   exact h
 
-private lemma single_eq_smul (x : Fin m → ℝ) (i : Fin m) :
-    Pi.single i (x i) = x i • (Pi.single i 1 : Fin m → ℝ) := by
-  ext j
-  by_cases hj : j = i
-  · subst hj
-    simp
-  · simp [hj]
-
 private lemma fderiv_apply_eq_sum (L : (Fin m → ℝ) →L[ℝ] ℝ) (x : Fin m → ℝ) :
     L x = ∑ i, x i * L (Pi.single i 1) := by
   conv_lhs => rw [← Finset.univ_sum_single x]
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [single_eq_smul, map_smul, smul_eq_mul]
+  rw [← smul_eq_mul, ← map_smul, ← Pi.single_smul', smul_eq_mul, mul_one]
 
 /-- **The Hartwick result and its converse.** In an economy of the general capital model, let
 $T > 0$, and let a path $(c, k)$ be competitive during $(0, T)$ at discount factors $\mu$ and

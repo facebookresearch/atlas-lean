@@ -24,14 +24,17 @@ If moreover $K_t(\theta',\theta)\ge c_t\,\pi(\theta)$ for all $\theta$, all $\th
 
 - [SMC sampler: unbiasedness of the normalizing-constant estimator](smc-sampler-unbiasedness-of-the-normalizing-cons.md)
 - [Self-normalized importance sampling: ratio consistency, O(1/n) bias, effective sample size](self-normalized-importance-sampling-ratio-consis.md)
+- [Change of measure for importance weights](integral-weight-mul.md)
+- [Variance of the sample mean](../../../../Probability/laws-of-large-numbers/variance-sample-mean.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Expansion
 
-A full page proves the conditional law of an accepted particle (a rejection step applied to the mixture proposal $q_t$), the importance-weight identity, and consistency from the conditional variance of a self-normalized estimator with weights bounded by $1/c_t$. It should
-
-- verify the identity on a two-point prior with explicit acceptance probabilities;
-- show that $T=1$ reduces to rejection ABC;
-- compare the bounded-ratio hypothesis with the conditions of Beaumont et al. (2009) and replace it by theirs if weaker.
+- The joint conditional law of the accepted particles under the mixture proposal $q_t$.
+- The conditional importance-weight identity for that law.
+- Consistency at fixed $t$ for proposals that vary with the previous population, under the weight bound $1/c_t$.
+- A convention for the estimator and subsequent generations when $\sum_i w_t^i=0$.
+- A comparison of the bounded-ratio hypothesis with the conditions of Beaumont et al. (2009), including any weaker sufficient condition.
 
 ## Sources
 

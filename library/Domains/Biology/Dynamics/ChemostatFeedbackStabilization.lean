@@ -176,58 +176,6 @@ private theorem locallyLipschitzOn_comp {α β γ : Type*} [PseudoEMetricSpace �
   exact ⟨Kf * Kg, v ∩ g ⁻¹' u, inter_mem hv hpre,
     hKf.comp (hKg.mono inter_subset_left) fun y hy => hy.2⟩
 
-/-- A product of locally Lipschitz real functions is locally Lipschitz. -/
-private theorem locallyLipschitzOn_mul {α : Type*} [PseudoMetricSpace α] {s : Set α}
-    {f g : α → ℝ} (hf : LocallyLipschitzOn s f) (hg : LocallyLipschitzOn s g) :
-    LocallyLipschitzOn s fun x => f x * g x := by
-  intro x hx
-  obtain ⟨Kf, u, hu, hKf⟩ := hf hx
-  obtain ⟨Kg, v, hv, hKg⟩ := hg hx
-  have hxu : x ∈ u := mem_of_mem_nhdsWithin hx hu
-  have hxv : x ∈ v := mem_of_mem_nhdsWithin hx hv
-  set w := u ∩ v ∩ Metric.ball x 1
-  have hw : w ∈ 𝓝[s] x :=
-    inter_mem (inter_mem hu hv) (mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds x one_pos))
-  set Bf := |f x| + Kf
-  set Bg := |g x| + Kg
-  have hbf : ∀ y ∈ w, |f y| ≤ Bf := fun y hy => by
-    have h1 := hKf.dist_le_mul y hy.1.1 x hxu
-    have h2 : dist y x < 1 := hy.2
-    rw [Real.dist_eq] at h1
-    have h3 := abs_sub_abs_le_abs_sub (f y) (f x)
-    have h4 : (Kf : ℝ) * dist y x ≤ Kf := by
-      have := NNReal.coe_nonneg Kf
-      nlinarith [dist_nonneg (x := y) (y := x)]
-    simp only [Bf]
-    linarith
-  have hbg : ∀ y ∈ w, |g y| ≤ Bg := fun y hy => by
-    have h1 := hKg.dist_le_mul y hy.1.2 x hxv
-    have h2 : dist y x < 1 := hy.2
-    rw [Real.dist_eq] at h1
-    have h3 := abs_sub_abs_le_abs_sub (g y) (g x)
-    have h4 : (Kg : ℝ) * dist y x ≤ Kg := by
-      have := NNReal.coe_nonneg Kg
-      nlinarith [dist_nonneg (x := y) (y := x)]
-    simp only [Bg]
-    linarith
-  have hBf : 0 ≤ Bf := add_nonneg (abs_nonneg _) (NNReal.coe_nonneg _)
-  have hBg : 0 ≤ Bg := add_nonneg (abs_nonneg _) (NNReal.coe_nonneg _)
-  refine ⟨Real.toNNReal (Bf * Kg + Bg * Kf), w, hw,
-    LipschitzOnWith.of_dist_le_mul fun y hy z hz => ?_⟩
-  rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq]
-  have e : f y * g y - f z * g z = f y * (g y - g z) + g z * (f y - f z) := by ring
-  have h1 := hKg.dist_le_mul y hy.1.2 z hz.1.2
-  have h2 := hKf.dist_le_mul y hy.1.1 z hz.1.1
-  rw [Real.dist_eq] at h1 h2
-  rw [e]
-  calc |f y * (g y - g z) + g z * (f y - f z)|
-      ≤ |f y| * |g y - g z| + |g z| * |f y - f z| := by
-        rw [← abs_mul, ← abs_mul]; exact abs_add_le _ _
-    _ ≤ Bf * (Kg * dist y z) + Bg * (Kf * dist y z) :=
-        add_le_add (mul_le_mul (hbf y hy) h1 (abs_nonneg _) hBf)
-          (mul_le_mul (hbg z hz) h2 (abs_nonneg _) hBg)
-    _ = (Bf * Kg + Bg * Kf) * dist y z := by ring
-
 /-- A map into `Fin 2 → ℝ` whose two components are locally Lipschitz is locally Lipschitz. -/
 private theorem locallyLipschitzOn_pi {α : Type*} [PseudoMetricSpace α] {s : Set α}
     {F : α → Fin 2 → ℝ} (h : ∀ i, LocallyLipschitzOn s fun x => F x i) :
@@ -292,25 +240,25 @@ private theorem locallyLipschitzOn_extra {μ : ℝ → ℝ} (hμ : ContDiffOn �
     have h : LipschitzWith 1 fun y : ℝ => y - μ Sstar :=
       LipschitzWith.of_dist_le_mul fun y z => by simp [Real.dist_eq]
     exact (locallyLipschitz_abs_rpow hα).comp h.locallyLipschitz
-  have hφ := locallyLipschitzOn_comp (hshift.locallyLipschitzOn (s := univ)) hinner
-    (mapsTo_univ _ _)
-  have := locallyLipschitzOn_mul
-    (LocallyLipschitz.const (δ * b / Real.rpow (μ Sstar) (1 + α))).locallyLipschitzOn hφ
-  convert this using 1
-  funext x
-  simp [extra_eq_min hα]
+  have hmul := (contDiff_mul (𝕜 := ℝ) (𝔸 := ℝ) (n := 1)).locallyLipschitz
+  simp only [extra_eq_min hα]
+  exact locallyLipschitzOn_iff_restrict.mpr (hmul.comp
+    ((LocallyLipschitz.const (δ * b / Real.rpow (μ Sstar) (1 + α))).prodMk
+      (hshift.comp hinner.restrict)))
 
 /-- The feedback is locally Lipschitz on the state space. -/
 private theorem locallyLipschitzOn_feedback {μ : ℝ → ℝ} (hμ : ContDiffOn ℝ 1 μ (Ici 0))
     {b Dstar Xstar Sstar δ α : ℝ} (hα : 0 ≤ α) (hSstar : 0 < Sstar) (Sin : ℝ) :
     LocallyLipschitzOn (stateSpace Sin) (feedback μ b Dstar Xstar Sstar δ α) := by
-  have h := (locallyLipschitzOn_mul (locallyLipschitzOn_mul
-    (LocallyLipschitz.const (Dstar / (μ Sstar * Xstar))).locallyLipschitzOn
-      (locallyLipschitzOn_growth_substrate hμ Sin)) (locallyLipschitzOn_coord _ 0)).add
-        (locallyLipschitzOn_extra hμ (b := b) (δ := δ) hα hSstar Sin)
+  have hmul := (contDiff_mul (𝕜 := ℝ) (𝔸 := ℝ) (n := 1)).locallyLipschitz
+  have hrate := hmul.comp ((LocallyLipschitz.const (Dstar / (μ Sstar * Xstar))).prodMk
+    (locallyLipschitzOn_growth_substrate hμ Sin).restrict)
+  have h := (hmul.comp (hrate.prodMk (locallyLipschitzOn_coord _ 0).restrict)).add
+    (locallyLipschitzOn_extra hμ (b := b) (δ := δ) hα hSstar Sin).restrict
+  apply locallyLipschitzOn_iff_restrict.mpr
   convert h using 1
   funext x
-  simp [feedback_eq]
+  exact feedback_eq μ b Dstar Xstar Sstar δ α x
 
 /-- The closed-loop field is locally Lipschitz on the state space. -/
 private theorem locallyLipschitzOn_closedLoopField {μ : ℝ → ℝ} (hμ : ContDiffOn ℝ 1 μ (Ici 0))
@@ -318,19 +266,19 @@ private theorem locallyLipschitzOn_closedLoopField {μ : ℝ → ℝ} (hμ : Con
     LocallyLipschitzOn (stateSpace Sin) (closedLoopField μ p₀ b Sin Dstar Xstar Sstar δ α) := by
   have hD := locallyLipschitzOn_feedback hμ (b := b) (Dstar := Dstar) (Xstar := Xstar)
     (δ := δ) hα hSstar Sin
-  have hm := locallyLipschitzOn_growth_substrate hμ Sin
-  refine locallyLipschitzOn_pi fun i => ?_
+  have hm := (locallyLipschitzOn_growth_substrate hμ Sin).restrict
+  have hX := (locallyLipschitzOn_coord (stateSpace Sin) 0).restrict
+  have hmul := (contDiff_mul (𝕜 := ℝ) (𝔸 := ℝ) (n := 1)).locallyLipschitz
+  refine locallyLipschitzOn_pi fun i => locallyLipschitzOn_iff_restrict.mpr ?_
   fin_cases i
-  · have h := locallyLipschitzOn_mul
-      (((locallyLipschitzOn_mul (LocallyLipschitz.const p₀).locallyLipschitzOn hm).sub
-        (LocallyLipschitz.const b).locallyLipschitzOn).sub hD) (locallyLipschitzOn_coord _ 0)
-    convert h using 1
+  · have hrate := ((hmul.comp ((LocallyLipschitz.const p₀).prodMk hm)).sub
+      (LocallyLipschitz.const b)).sub hD.restrict
+    convert hmul.comp (hrate.prodMk hX) using 1
     funext x
     exact closedLoopField_zero μ p₀ b Sin Dstar Xstar Sstar δ α x
-  · have h := (locallyLipschitzOn_mul hD
-      ((LocallyLipschitz.const Sin).locallyLipschitzOn.sub (locallyLipschitzOn_coord _ 1))).sub
-        (locallyLipschitzOn_mul hm (locallyLipschitzOn_coord _ 0))
-    convert h using 1
+  · have hgap := (LocallyLipschitz.const Sin).sub
+      (locallyLipschitzOn_coord (stateSpace Sin) 1).restrict
+    convert (hmul.comp (hD.restrict.prodMk hgap)).sub (hmul.comp (hm.prodMk hX)) using 1
     funext x
     exact closedLoopField_one μ hp₀ b Sin Dstar Xstar Sstar δ α x
 

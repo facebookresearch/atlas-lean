@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Logics.Testing.MealyConformance
+import Mathlib.Algebra.BigOperators.Fin
 
 /-! # Regressions for Mealy-machine conformance testing -/
 
@@ -80,5 +81,63 @@ example : ¬ infinite.InFaultDomain 1 := by
   have hpos : 0 < Nat.card ℕ := Nat.card_pos_iff.mpr ⟨⟨0⟩, h.1⟩
   have hzero : Nat.card ℕ = 0 := Nat.card_eq_zero_of_infinite
   omega
+
+-- The sole input has two possible one-state output tables. A kernel selected from all
+-- unary words therefore needs at most two words (a table bound, not a minimum bound).
+example : ∃ F : Finset (List Unit), F.card ≤ 2 ∧ spec.MComplete 1 F := by
+  obtain ⟨F, _, bound, verdict⟩ := exists_finite_verdict_kernel.{0} spec 1 Set.univ
+  refine ⟨F, ?_, ?_⟩
+  · simpa [Fin.sum_univ_two, Nat.card_eq_fintype_card] using bound
+  · intro n hn impl pass w
+    have dom : impl.InFaultDomain 1 := ⟨inferInstance, by simpa only [Nat.card_fin] using hn⟩
+    exact ((verdict impl dom).mp pass) w (Set.mem_univ w)
+
+-- An infinite but incomplete suite: every test contains only false letters. The echo
+-- implementation agrees on all such words but is distinguished by [true]. A kernel must
+-- preserve this passing faulty machine, not merely contain arbitrary distinguishing words.
+private def silent : MealyMachine Unit Bool Bool := ⟨fun _ _ => ((), false), ()⟩
+private def echoInput : MealyMachine Unit Bool Bool := ⟨fun _ x => ((), x), ()⟩
+private def falseOnly : Set (List Bool) := {w | ∀ b ∈ w, b = false}
+
+example : falseOnly.Infinite := by
+  apply Set.infinite_of_injective_forall_mem (f := fun n : ℕ => List.replicate n false)
+  · intro m n eq; simpa only [List.length_replicate] using congrArg List.length eq
+  · intro n b hb; exact List.eq_of_mem_replicate hb
+
+private theorem echoPass (w : List Bool) (h : w ∈ falseOnly) :
+    echoInput.transduce w = silent.transduce w := by
+  change echoInput.runOut () w = silent.runOut () w
+  induction w with
+  | nil => rfl
+  | cons b w ih =>
+    have hb := h b (List.mem_cons_self ..)
+    rw [runOut_cons, runOut_cons]; change b :: _ = false :: _
+    rw [hb]; exact congrArg (List.cons false) (ih (fun b hb => h b (List.mem_cons_of_mem _ hb)))
+
+example : ∃ F : Finset (List Bool), ↑F ⊆ falseOnly ∧
+    echoInput.PassesSuite silent F ∧ ¬ silent.MComplete 1 F := by
+  obtain ⟨F, sub, _, verdict⟩ := exists_finite_verdict_kernel.{0} silent 1 falseOnly
+  have dom : echoInput.InFaultDomain 1 := ⟨inferInstance, by simp [Nat.card_eq_fintype_card]⟩
+  have pass := (verdict echoInput dom).mpr echoPass
+  refine ⟨F, sub, pass, fun complete => ?_⟩
+  have bad := complete.conforms_of_passes echoInput dom pass [true]
+  cases bad
+
+-- With no fixed implementation bound, delaying the first true output defeats *every*
+-- finite suite, not just the singleton test used above.
+example (F : Finset (List Unit)) : ¬ ∀ m, spec.MComplete m F := by
+  have hs (w : List Unit) : spec.transduce w = List.replicate w.length false := by
+    change spec.runOut () w = _
+    induction w with
+    | nil => rfl
+    | cons _ w ih => rw [runOut_cons, List.length_cons, List.replicate_succ]; exact congrArg _ ih
+  obtain ⟨impl, pass, fail⟩ := exists_late_fault spec hs F
+  intro h; exact fail (h _ _ le_rfl impl pass _)
+
+-- Specialize the exact set-valued specification, including its quantification over
+-- implementations on arbitrary carriers, and transfer the existing one-state certificate.
+example : (stateConformance.{1} spec).val 1 (↑suite : Set (List Unit)) :=
+  ((stateConformance.{1} spec).property.2.2.2 1 (by decide) _).mpr
+    (fun impl dom pass => complete_one.conforms_of_passes impl dom pass)
 
 end CSLibExtTest.Logics.Testing.MealyConformance

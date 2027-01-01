@@ -62,14 +62,19 @@ def ConvergesOnPuncturedUnitDisc (A : LaurentSeries ℂ) : Prop :=
 
 variable {A B : LaurentSeries ℂ}
 
-/-- For a Laurent series convergent on the punctured unit disc and `0 < ‖w‖ < 1`, the series
-`∑ₙ ‖Aₙ wⁿ‖` converges.
+/-- For a Laurent series convergent on the punctured unit disc and `‖w‖ < 1`, the series
+`∑ₙ ‖Aₙ wⁿ‖` converges. The punctured-disc statement for `0 < ‖w‖ < 1` is the special case
+`w ≠ 0`. At `w = 0` only the `n = 0` term can be nonzero, since `0 ^ n = 0` for `n ≠ 0`.
 
 Source: standard; see L. V. Ahlfors, *Complex Analysis*, 3rd ed., Ch. 5, §1.3 (the Laurent
 series). -/
 theorem ConvergesOnPuncturedUnitDisc.summable_norm (hA : A.ConvergesOnPuncturedUnitDisc)
-    {w : ℂ} (hw0 : w ≠ 0) (hw1 : ‖w‖ < 1) : Summable fun n : ℤ => ‖A.coeff n * w ^ n‖ := by
-  simpa only [norm_mul, norm_zpow] using hA ‖w‖ (norm_pos_iff.mpr hw0) hw1
+    {w : ℂ} (hw1 : ‖w‖ < 1) : Summable fun n : ℤ => ‖A.coeff n * w ^ n‖ := by
+  rcases eq_or_ne w 0 with rfl | hw0
+  · refine summable_of_ne_finset_zero (s := {0}) fun n hn => ?_
+    rw [Finset.mem_singleton] at hn
+    simp [zero_zpow n hn]
+  · simpa only [norm_mul, norm_zpow] using hA ‖w‖ (norm_pos_iff.mpr hw0) hw1
 
 /-- A Laurent series converges on the punctured unit disc if and only if `∑ₙ Aₙ wⁿ` is summable
 for every `w` with `0 < ‖w‖ < 1` (over `ℂ` summability is absolute summability).
@@ -79,7 +84,7 @@ series). -/
 theorem convergesOnPuncturedUnitDisc_iff_summable :
     A.ConvergesOnPuncturedUnitDisc ↔
       ∀ w : ℂ, w ≠ 0 → ‖w‖ < 1 → Summable fun n : ℤ => A.coeff n * w ^ n := by
-  refine ⟨fun hA w hw0 hw1 => (hA.summable_norm hw0 hw1).of_norm, fun h r hr0 hr1 => ?_⟩
+  refine ⟨fun hA w _ hw1 => (hA.summable_norm hw1).of_norm, fun h r hr0 hr1 => ?_⟩
   have hw0 : (r : ℂ) ≠ 0 := by exact_mod_cast hr0.ne'
   have hw1 : ‖(r : ℂ)‖ < 1 := by rwa [Complex.norm_real, Real.norm_of_nonneg hr0.le]
   have hs := summable_norm_iff.mpr (h r hw0 hw1)
@@ -225,7 +230,7 @@ theorem ConvergesOnPuncturedUnitDisc.ext_of_tsum_eq (hA : A.ConvergesOnPunctured
       ∑' n : ℤ, A.coeff n * w ^ n = ∑' n : ℤ, B.coeff n * w ^ n) : A = B := by
   refine sub_eq_zero.mp ((hA.sub hB).eq_zero_of_tsum_eq_zero fun w hw0 hw1 => ?_)
   simp only [HahnSeries.coeff_sub, sub_mul]
-  rw [((hA.summable_norm hw0 hw1).of_norm).tsum_sub ((hB.summable_norm hw0 hw1).of_norm),
+  rw [((hA.summable_norm hw1).of_norm).tsum_sub ((hB.summable_norm hw1).of_norm),
     h w hw0 hw1, sub_self]
 
 end LaurentSeries

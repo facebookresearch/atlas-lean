@@ -27,7 +27,9 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Every finite-dimensional real or complex inner product space has an orthonormal basis](orthonormal-basis-existence-finite-dimensional.md)
 - [Inner product on a finite ℓ² product of inner product spaces](hilbert-direct-sum-finite.md)
 - [Riesz representation theorem for Hilbert spaces](riesz-representation-hilbert.md)
+- [Largest value of an inner product on the unit ball of a subspace](largest-value-of-an-inner-product-on-the-unit-ball-of-a-subspace.md)
 - [Gaussian-process posterior mean is the kernel ridge fit](gaussian-process-posterior-mean-is-the-kernel-ridge-fit.md)
 
 - [Hilbert tensor products](hilbert-tensor-products/README.md)
 - [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
+- [Gaussian-process posterior mean with independent observation noise](gaussian-process-noisy-posterior-mean.md)

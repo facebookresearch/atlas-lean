@@ -6,18 +6,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [COMMON SUBTREE belongs to NP](common-subtree-mem-np.md), and [SAT reduces to COMMON SUBTREE](sat-dec-poly-many-one-red-common-subtree.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [COMMON SUBTREE as a decision problem](common-subtree-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [COMMON SUBTREE belongs to NP](common-subtree-mem-np.md)
-- [SAT reduces to COMMON SUBTREE](sat-dec-poly-many-one-red-common-subtree.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), entry MAXIMUM COMMON SUBTREE.

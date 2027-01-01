@@ -1,3 +1,3 @@
 # Weighted derivation with zero weight
 
-The zero weight determines the zero derivation.
+Over a commutative semiring $R$, the zero weight determines the zero derivation.

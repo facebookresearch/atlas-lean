@@ -14,12 +14,15 @@ where $\inf\varnothing=\infty$. Then $N$ and $H_0$ have the same law on $\mathbb
 
 - [Independent offspring in breadth-first forest exploration](offspring-law-under-forest-exploration.md)
 - [Total size is the first zero in joint breadth-first forest exploration](joint-breadth-first-forest-first-zero.md)
+- [First passage down successive levels of the offspring walk](offspring-walk-passage-time-decomposition.md)
+- [Stopped active-queue law for one Galton–Watson tree](single-tree-stopped-active-queue-law.md)
 
 ## Expansion
 
-Use the stopped law of the breadth-first offspring counts and the pathwise first-zero identity, with both totals allowed to be infinite.
+
+The [passage-time decomposition](offspring-walk-passage-time-decomposition.md) gives a reduction to one root: the walk's first-zero time and the forest's total size both have laws of sums of independent one-root quantities. To finish that proof, use the [stopped active-queue law for one Galton–Watson tree](single-tree-stopped-active-queue-law.md) to identify the one-root laws, retaining the event that the queue never empties. The direct whole-forest proof instead applies the first-zero map to the stopped breadth-first code, assigning infinity to codes that never terminate.
 
 ## Sources
 
 - J. Pitman, [*Combinatorial Stochastic Processes*](https://doi.org/10.1007/b11601500), Lecture Notes in Mathematics 1875, Springer, 2006, §6.2, Eq. (6.15), p. 128 of the [author's full text](https://www.stat.berkeley.edu/~aldous/206-Exch/Papers/pitman_CSP.pdf); Eq. (15), p. 7 in the [March 2005 chapter draft](https://bibserver.berkeley.edu/csp/march05/006.pdf).
-- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://rhofstad.win.tue.nl/NotesRGCN.pdf), §3.3, Eqs. (3.3.1)–(3.3.2) and Lemma 3.6, pp. 90–92, and §3.5, Eq. (3.5.2) and the paragraph after Theorem 3.14, pp. 97–98, which identifies the law for $k$ ancestors with the hitting time of zero from $k$.
+- R. van der Hofstad, [*Random Graphs and Complex Networks*, Vol. I](https://doi.org/10.1017/9781316779422), §3.3, Eqs. (3.3.1)–(3.3.2) and Lemma 3.6, pp. 90–92, and §3.5, Eq. (3.5.2) and the paragraph after Theorem 3.14, pp. 97–98, which identifies the law for $k$ ancestors with the hitting time of zero from $k$.

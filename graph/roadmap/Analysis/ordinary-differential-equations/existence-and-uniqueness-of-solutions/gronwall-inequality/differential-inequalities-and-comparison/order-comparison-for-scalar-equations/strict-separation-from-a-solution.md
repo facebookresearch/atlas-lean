@@ -4,17 +4,14 @@ Let $u$ solve $u^{\prime}=f(t,u)$ on $[t_0,T)$, and let $b$ be a strict upper so
 
 ## Depends on
 
-- [Strict upper and lower solutions of a scalar ODE](strict-lower-and-upper-solutions.md)
+- [Strict upper solution of a scalar ODE](strict-upper-solution.md)
+- [Strict lower solution of a scalar ODE](strict-lower-solution.md)
 - [Fréchet derivative at a point](../../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [Comparison with a strict barrier on an interval](../le-of-lt-on-eq.md): at a contact the derivative of the upper curve minus the solution is strictly positive. The strict-barrier estimate supplies weak order on compact time intervals (translate the starting time).
-- [Positivity where a zero would have a positive derivative](../../pos-of-nonneg-of-has-deriv-at.md): excludes interior contact once weak order is established.
-
-## Expansion
-
-Attach the right-derivative comparison from the initial endpoint for the gap on each closed subinterval; use the right-sided fencing lemma of pinned Mathlib, MeanValue.lean, line 166, rather than an interior derivative at the starting time.
+- [Right-derivative fencing on a closed interval](right-derivative-fencing.md)
+- [Positivity where a zero would have a positive derivative](../../pos-of-nonneg-of-has-deriv-at.md)
 
 ## Sources
 

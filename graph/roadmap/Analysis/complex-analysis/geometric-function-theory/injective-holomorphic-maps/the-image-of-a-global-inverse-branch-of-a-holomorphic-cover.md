@@ -15,10 +15,13 @@ This set is both open and closed **in $E$**. Consequently $g(B)=E$, and $p$ and 
 
 ## Proof depends on
 
+- [A function with a derivative at a point is continuous there](../../../calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md): with $\mathbb K=F=\mathbb C$, at each point of $B$ for $g$ and at each point of $E$ for $p$.
 - [A function on a nonempty set has a left inverse if and only if it is injective](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/one-sided-inverses.md)
 - [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md)
+- [The composite of two continuous maps is continuous](../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-maps-composite-continuous.md)
 - [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md)
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Nonempty clopen subsets of a preconnected space](../../several-complex-variables/zero-sets-of-holomorphic-functions/nonempty-clopen-subsets.md)
 
 ## Related topics
 
@@ -26,11 +29,7 @@ This set is both open and closed **in $E$**. Consequently $g(B)=E$, and $p$ and 
 
 ## Expansion
 
-A good expansion links:
-
-- a page for the continuity of a function at each point where it is complex differentiable;
-- [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md), applied to the inverse branch;
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md), for the clopen-subset argument.
+- Check the covering-map convention against Lebl, *Guide to Cultivating Complex Analysis*, v1.10, §10.2, Definition 10.2.7, printed p. 226.
 
 ## Sources
 

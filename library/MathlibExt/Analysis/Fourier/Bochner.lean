@@ -222,12 +222,19 @@ private lemma charFun_finsetSum_smul_dirac
   simp [ENNReal.toReal_ofReal (hw r hr), Complex.real_smul]
 
 /-- Discrete orthogonality of characters on `ℤ / 2N` (N3). -/
-private lemma sum_range_exp_pi_int_mul_div (N : ℕ) (hN : 1 ≤ N) (q : ℤ)
+private lemma sum_range_exp_pi_int_mul_div (N : ℕ) (q : ℤ)
     (hq : |q| < 2 * (N : ℤ)) :
     (∑ r ∈ Finset.range (2 * N),
       cexp (((Real.pi * (q : ℝ) * ((r : ℝ) - (N : ℝ)) / (N : ℝ) : ℝ) : ℂ)
         * Complex.I))
       = if q = 0 then ((2 * N : ℕ) : ℂ) else 0 := by
+  have hN : 1 ≤ N := by
+    by_contra hN0
+    have h0 : N = 0 := by omega
+    subst h0
+    have := abs_nonneg q
+    simp only [Nat.cast_zero, mul_zero] at hq
+    linarith
   have hNe : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   have hNeC : ((N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   by_cases hq0 : q = 0
@@ -305,16 +312,10 @@ private lemma sum_range_exp_pi_int_mul_div (N : ℕ) (hN : 1 ≤ N) (q : ℤ)
     rw [hsum, geom_sum_eq hBne (2 * N), hBM, sub_self, zero_div, mul_zero]
 
 /-- Toeplitz / Fejér pair counting, `m ≥ 0` case (N4). -/
-private lemma card_fin_pairs_sub_eq_of_nonneg (N : ℕ) (m : ℤ) (hm0 : 0 ≤ m)
-    (hm : |m| ≤ (N : ℤ)) :
+private lemma card_fin_pairs_sub_eq_of_nonneg (N : ℕ) (m : ℤ) (hm0 : 0 ≤ m) :
     (Finset.univ.filter
       (fun p : Fin N × Fin N => (p.1 : ℤ) - (p.2 : ℤ) = m)).card
       = N - m.natAbs := by
-  have hle : m.natAbs ≤ N := by
-    have h : ((m.natAbs : ℕ) : ℤ) ≤ (N : ℤ) := by
-      rw [Int.natCast_natAbs]
-      exact hm
-    exact_mod_cast h
   have hmnat : ((m.natAbs : ℕ) : ℤ) = m := by
     rw [Int.natCast_natAbs, abs_of_nonneg hm0]
   have hcard : (Finset.univ : Finset (Fin (N - m.natAbs))).card
@@ -353,17 +354,14 @@ private lemma card_fin_pairs_sub_eq_of_nonneg (N : ℕ) (m : ℤ) (hm0 : 0 ≤ m
   exact hcard.symm
 
 /-- Toeplitz / Fejér pair counting (N4). -/
-private lemma card_fin_pairs_sub_eq (N : ℕ) (m : ℤ) (hm : |m| ≤ (N : ℤ)) :
+private lemma card_fin_pairs_sub_eq (N : ℕ) (m : ℤ) :
     (Finset.univ.filter
       (fun p : Fin N × Fin N => (p.1 : ℤ) - (p.2 : ℤ) = m)).card
       = N - m.natAbs := by
   rcases le_total 0 m with hm0 | hmneg
-  · exact card_fin_pairs_sub_eq_of_nonneg N m hm0 hm
+  · exact card_fin_pairs_sub_eq_of_nonneg N m hm0
   · have hm0' : 0 ≤ -m := neg_nonneg.mpr hmneg
-    have hm' : |-m| ≤ (N : ℤ) := by
-      rw [abs_neg]
-      exact hm
-    have hmain := card_fin_pairs_sub_eq_of_nonneg N (-m) hm0' hm'
+    have hmain := card_fin_pairs_sub_eq_of_nonneg N (-m) hm0'
     have hneg : (-m).natAbs = m.natAbs := by omega
     rw [hneg] at hmain
     have hmap : (Finset.univ.filter
@@ -394,7 +392,7 @@ private lemma sum_fin_pairs_sub_eq (N : ℕ) (m : ℤ) (hm : |m| ≤ (N : ℤ)) 
     (∑ j : Fin N, ∑ l : Fin N,
       (if (j : ℤ) - (l : ℤ) = m then (1 : ℂ) else 0))
       = (N : ℂ) - (((|m| : ℤ)) : ℂ) := by
-  have hcard := card_fin_pairs_sub_eq N m hm
+  have hcard := card_fin_pairs_sub_eq N m
   rw [← Fintype.sum_prod_type', Finset.sum_boole, hcard]
   have hle : m.natAbs ≤ N := by
     have h : ((m.natAbs : ℕ) : ℤ) ≤ (N : ℤ) := by
@@ -406,14 +404,14 @@ private lemma sum_fin_pairs_sub_eq (N : ℕ) (m : ℤ) (hm : |m| ≤ (N : ℤ)) 
   rw [← Int.natCast_natAbs, Int.cast_natCast]
 
 /-- Exponent combination for the kernel lattice sum (N6-i). -/
-private lemma bochnerKernel_exp_combine (h : ℝ) (hh : 0 < h)
-    (N : ℕ) (hN : 1 ≤ N) (m : ℤ) (j l : Fin N) (r : ℕ) :
+private lemma bochnerKernel_exp_combine (h : ℝ) (hh : h ≠ 0)
+    (N : ℕ) (m : ℤ) (j l : Fin N) (r : ℕ) :
     cexp (↑(-(((j : ℝ) - (l : ℝ)) * h * bochnerNode h N r)) * Complex.I)
       * cexp (↑((m : ℝ) * h * bochnerNode h N r) * Complex.I)
       = cexp (↑(Real.pi * (((m - ((j : ℤ) - (l : ℤ)) : ℤ)) : ℝ)
         * ((r : ℝ) - (N : ℝ)) / (N : ℝ)) * Complex.I) := by
-  have hNe : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-  have hNe' : h ≠ 0 := ne_of_gt hh
+  have hNe : (N : ℝ) ≠ 0 := by exact_mod_cast (Fin.pos j).ne'
+  have hNe' : h ≠ 0 := hh
   have hNh : (N : ℝ) * h ≠ 0 := mul_ne_zero hNe hNe'
   have hξ : h * bochnerNode h N r
       = Real.pi * ((r : ℝ) - (N : ℝ)) / (N : ℝ) := by
@@ -444,8 +442,8 @@ private lemma bochnerKernel_exp_combine (h : ℝ) (hh : 0 < h)
   exact_mod_cast hmain
 
 /-- Inner lattice sum for fixed `j, l` (N6-ii). -/
-private lemma bochnerKernel_inner_sum_eq (h : ℝ) (hh : 0 < h)
-    (N : ℕ) (hN : 1 ≤ N) (m : ℤ) (hm : |m| ≤ (N : ℤ)) (j l : Fin N) :
+private lemma bochnerKernel_inner_sum_eq (h : ℝ) (hh : h ≠ 0)
+    (N : ℕ) (m : ℤ) (hm : |m| ≤ (N : ℤ)) (j l : Fin N) :
     (∑ r ∈ Finset.range (2 * N),
       cexp (↑(-(((j : ℝ) - (l : ℝ)) * h * bochnerNode h N r)) * Complex.I)
         * cexp (↑((m : ℝ) * h * bochnerNode h N r) * Complex.I))
@@ -473,8 +471,8 @@ private lemma bochnerKernel_inner_sum_eq (h : ℝ) (hh : 0 < h)
         cexp (↑(Real.pi * (((m - ((j : ℤ) - (l : ℤ)) : ℤ)) : ℝ)
           * ((r : ℝ) - (N : ℝ)) / (N : ℝ)) * Complex.I) :=
     Finset.sum_congr rfl
-      (fun r _ => bochnerKernel_exp_combine h hh N hN m j l r)
-  rw [hsum, sum_range_exp_pi_int_mul_div N hN (m - ((j : ℤ) - (l : ℤ))) hq]
+      (fun r _ => bochnerKernel_exp_combine h hh N m j l r)
+  rw [hsum, sum_range_exp_pi_int_mul_div N (m - ((j : ℤ) - (l : ℤ))) hq]
   by_cases hc : (j : ℤ) - (l : ℤ) = m
   · rw [ite_eq_left (show m - ((j : ℤ) - (l : ℤ)) = 0 from by omega)]
     rw [ite_eq_left hc]
@@ -533,8 +531,8 @@ private lemma bochnerKernel_collapse {f : ℝ → ℂ} (h : ℝ) (N : ℕ) (m : 
         ring
 
 /-- Kernel lattice sum (N6). -/
-private lemma bochnerKernel_lattice_sum {f : ℝ → ℂ} (h : ℝ) (hh : 0 < h)
-    (N : ℕ) (hN : 1 ≤ N) (m : ℤ) (hm : |m| ≤ (N : ℤ)) :
+private lemma bochnerKernel_lattice_sum {f : ℝ → ℂ} (h : ℝ) (hh : h ≠ 0)
+    (N : ℕ) (m : ℤ) (hm : |m| ≤ (N : ℤ)) :
     (∑ r ∈ Finset.range (2 * N),
       bochnerKernel f h N (bochnerNode h N r)
         * cexp (↑((m : ℝ) * h * bochnerNode h N r) * Complex.I))
@@ -582,7 +580,7 @@ private lemma bochnerKernel_lattice_sum {f : ℝ → ℂ} (h : ℝ) (hh : 0 < h)
           simp only [← Finset.mul_sum]
       _ = f (((j : ℝ) - (l : ℝ)) * h)
           * (if (j : ℤ) - (l : ℤ) = m then ((2 * N : ℕ) : ℂ) else 0) := by
-          rw [bochnerKernel_inner_sum_eq h hh N hN m hm j l]
+          rw [bochnerKernel_inner_sum_eq h hh N m hm j l]
   calc (∑ r ∈ Finset.range (2 * N),
         bochnerKernel f h N (bochnerNode h N r)
           * cexp (↑((m : ℝ) * h * bochnerNode h N r) * Complex.I))
@@ -622,9 +620,11 @@ private lemma charFun_bochnerApprox_lattice {f : ℝ → ℂ}
     (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
       let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
       S.im = 0 ∧ 0 ≤ S.re)
-    (h : ℝ) (hh : 0 < h) (N : ℕ) (hN : 1 ≤ N) (m : ℤ) (hm : |m| ≤ (N : ℤ)) :
+    (h : ℝ) (hh : h ≠ 0) (N : ℕ) (m : ℤ) (hm : |m| ≤ (N : ℤ)) :
     charFun (bochnerApprox f h N) ((m : ℝ) * h)
       = (((N : ℂ) - (((|m| : ℤ)) : ℂ)) / (N : ℂ)) * f ((m : ℝ) * h) := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [bochnerApprox]
   have hNeC : ((N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   have hC : ((2 * N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : 2 * N ≠ 0)
   have hKc : ∀ r ∈ Finset.range (2 * N),
@@ -674,16 +674,19 @@ private lemma charFun_bochnerApprox_lattice {f : ℝ → ℂ}
           * cexp (↑((m : ℝ) * h * bochnerNode h N r) * Complex.I)) from by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl (fun r hr => hterm r hr)]
-  rw [bochnerKernel_lattice_sum h hh N hN m hm, hD]
+  rw [bochnerKernel_lattice_sum h hh N m hm, hD]
   have hCN : ((2 * N : ℕ) : ℂ) * (N : ℂ) ≠ 0 := mul_ne_zero hC hNeC
   field_simp
 
-/-- For `h > 0` and `N ≥ 1`, every lattice node `ξ_r` with `r < 2N` satisfies
-`|ξ_r| ≤ π / h`. -/
-private lemma bochnerNode_abs_le {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 1 ≤ N) {r : ℕ}
+/-- For `h ≥ 0`, every lattice node `ξ_r` with `r < 2N` satisfies `|ξ_r| ≤ π / h`
+(at `h = 0` both sides are `0`, by the convention `x / 0 = 0`). -/
+private lemma bochnerNode_abs_le {h : ℝ} (hh : 0 ≤ h) {N : ℕ} {r : ℕ}
     (hr : r ∈ Finset.range (2 * N)) :
     |bochnerNode h N r| ≤ Real.pi / h := by
+  rcases hh.eq_or_lt with rfl | hh
+  · simp [bochnerNode]
   have hrN : r < 2 * N := Finset.mem_range.mp hr
+  have hN : 1 ≤ N := by omega
   have hNpos : (0 : ℝ) < (N : ℝ) := by
     exact_mod_cast (by omega : 0 < N)
   have hNh : (0 : ℝ) < (N : ℝ) * h := mul_pos hNpos hh
@@ -712,7 +715,7 @@ private lemma bochnerApprox_isProbabilityMeasure_and_support {f : ℝ → ℂ}
       ∧ ∀ᵐ x ∂(bochnerApprox f h N), |x| ≤ Real.pi / h := by
   have hNeC : ((N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
   -- `charFun` at `0` is the total mass; N8 at `m = 0` evaluates it to `f 0 = 1`.
-  have hchar0 := charFun_bochnerApprox_lattice hpd h hh N hN 0 (by simp)
+  have hchar0 := charFun_bochnerApprox_lattice hpd h hh.ne' N 0 (by simp)
   simp only [Int.cast_zero, zero_mul, charFun_zero, abs_zero, sub_zero, div_self hNeC, f0,
     mul_one] at hchar0
   have hreal : (bochnerApprox f h N).real Set.univ = 1 := by
@@ -732,26 +735,13 @@ private lemma bochnerApprox_isProbabilityMeasure_and_support {f : ℝ → ℂ}
     rw [smul_apply, smul_eq_mul]
     have hmem : bochnerNode h N r ∉ {x : ℝ | ¬|x| ≤ Real.pi / h} := by
       simp only [Set.mem_ofPred_eq]
-      exact not_not_intro (bochnerNode_abs_le hh hN hr)
+      exact not_not_intro (bochnerNode_abs_le hh.le hr)
     have hdirac : Measure.dirac (bochnerNode h N r)
         {x : ℝ | ¬|x| ≤ Real.pi / h} = 0 := by
       rw [MeasureTheory.Measure.dirac_apply' _ hmeas]
       exact Set.indicator_of_notMem hmem _
     rw [hdirac, mul_zero]
   · simp
-
-/-- Integrability of the characteristic-function integrand on a finite measure. -/
-private lemma integrable_exp_ofReal_mul (μ : Measure ℝ) [IsFiniteMeasure μ]
-    (t : ℝ) :
-    Integrable (fun y : ℝ => cexp (↑t * ↑y * Complex.I)) μ := by
-  apply Integrable.of_bound (C := 1)
-  · exact ((Complex.continuous_exp.comp
-      ((continuous_const.mul continuous_ofReal).mul continuous_const)).aestronglyMeasurable)
-  · filter_upwards with y
-    rw [show (↑t * ↑y * Complex.I : ℂ) = ↑(t * y) * Complex.I by
-      push_cast
-      ring]
-    rw [Complex.norm_exp_ofReal_mul_I]
 
 /-- The characteristic-function integrand has norm 1. -/
 private lemma norm_cexp_ofReal_mul (a x : ℝ) :
@@ -762,9 +752,16 @@ private lemma norm_cexp_ofReal_mul (a x : ℝ) :
   exact Complex.norm_exp_ofReal_mul_I _
 
 /-- Pointwise modulus bound for `‖exp(sxI) - 1‖` (N10, pointwise part). -/
-private lemma norm_exp_sub_one_le_of_abs_le (h s x ε : ℝ) (hh : 0 < h)
+private lemma norm_exp_sub_one_le_of_abs_le (h s x ε : ℝ)
     (hs : |s| ≤ h / 2) (hx : |x| ≤ Real.pi / h) (hε : 0 < ε) :
     ‖cexp (↑s * ↑x * Complex.I) - 1‖ ≤ ε + (1 - Real.cos (h * x)) / ε := by
+  rcases le_or_gt h 0 with hh0 | hh
+  · have hs0 : s = 0 := abs_nonpos_iff.mp (by linarith)
+    subst hs0
+    have := div_nonneg (by linarith [Real.cos_le_one (h * x)] : (0 : ℝ) ≤ 1 - Real.cos (h * x))
+      hε.le
+    simp only [Complex.ofReal_zero, zero_mul, Complex.exp_zero, sub_self, norm_zero]
+    linarith
   have hform : ∀ a b : ℝ, (↑a * ↑b * Complex.I : ℂ) = ↑(a * b) * Complex.I := by
     intro a b
     push_cast
@@ -928,21 +925,6 @@ private lemma bochnerN_tendsto_atTop :
   refine Filter.Tendsto.atTop_pow ?_ (by norm_num : 0 < 2)
   exact Filter.tendsto_add_atTop_nat 1
 
-/-- Products `N_n * h_n = n+1` tend to infinity. -/
-private lemma bochnerHN_tendsto_atTop :
-    Filter.Tendsto (fun n => (bochnerN n : ℝ) * bochnerH n)
-      Filter.atTop Filter.atTop := by
-  have heq : (fun n => (bochnerN n : ℝ) * bochnerH n)
-      = (fun n : ℕ => (n : ℝ) + 1) := by
-    funext n
-    simp only [bochnerN, bochnerH]
-    push_cast
-    field_simp
-  rw [heq]
-  have hbase : Filter.Tendsto (fun n : ℕ => (n : ℝ)) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop
-  exact Filter.tendsto_atTop_mono (fun n => by simp) hbase
-
 /-- Rounding error for the lattice index. -/
 private lemma bochnerM_round_le (t : ℝ) (n : ℕ) :
     |t / bochnerH n - ((bochnerM t n : ℤ) : ℝ)| ≤ 1 / 2 :=
@@ -979,15 +961,20 @@ private lemma bochnerM_mul_tendsto (t : ℝ) :
     squeeze_zero (fun _ => dist_nonneg) hbound hH2
   exact tendsto_iff_dist_tendsto_zero.mpr hdist
 
-/-- Fejér weight-sum identity: the weights sum to one when `f 0 = 1`. -/
+/-- Fejér weight-sum identity: the weights sum to one when `f 0 = 1`, `h ≠ 0` and `N ≥ 1`. -/
 private lemma bochnerWeight_sum_eq_one
     {f : ℝ → ℂ}
     (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
       let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
       S.im = 0 ∧ 0 ≤ S.re)
-    (f0 : f 0 = 1) (h : ℝ) (hh : 0 < h) (N : ℕ) (hN : 1 ≤ N) :
+    (f0 : f 0 = 1) (h : ℝ) (hh : h ≠ 0) (N : ℕ) (hN : 1 ≤ N) :
     ∑ r ∈ Finset.range (2 * N), bochnerWeight f h N r = 1 := by
-  have hprob := (bochnerApprox_isProbabilityMeasure_and_support hpd f0 h hh N hN).1
+  have hNeC : ((N : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
+  have hchar0 := charFun_bochnerApprox_lattice hpd h hh N 0 (by simp)
+  simp only [Int.cast_zero, zero_mul, charFun_zero, abs_zero, sub_zero, div_self hNeC, f0,
+    mul_one] at hchar0
+  have hreal : (bochnerApprox f h N).real Set.univ = 1 := by
+    simpa using congrArg Complex.re hchar0
   -- The total mass of `∑ r, w_r • δ_{ξ_r}` is `∑ r, w_r`.
   have hmass : (bochnerApprox f h N) Set.univ
       = ENNReal.ofReal (∑ r ∈ Finset.range (2 * N), bochnerWeight f h N r) := by
@@ -997,8 +984,9 @@ private lemma bochnerWeight_sum_eq_one
     intro r _
     rw [MeasureTheory.Measure.dirac_apply_of_mem (Set.mem_univ _)]
     rw [smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_eq_one, ← hmass]
-  exact isProbabilityMeasure_iff.mp hprob
+  rw [measureReal_def, hmass, ENNReal.toReal_ofReal
+    (Finset.sum_nonneg fun r _ => bochnerWeight_nonneg hpd h N r)] at hreal
+  exact hreal
 
 /-- Modulus bound for the first term via the pointwise Fejér estimate. -/
 private lemma bochnerCharFun_sub_bound
@@ -1006,16 +994,34 @@ private lemma bochnerCharFun_sub_bound
     (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
       let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
       S.im = 0 ∧ 0 ≤ S.re)
-    (f0 : f 0 = 1) (h : ℝ) (hh : 0 < h) (N : ℕ) (hN : 1 ≤ N)
+    (f0 : f 0 = 1) (h : ℝ) (N : ℕ)
     (t : ℝ) (m : ℤ) (hs : |t - (m : ℝ) * h| ≤ h / 2)
     (ε : ℝ) (hε : 0 < ε) :
     ‖charFun (bochnerApprox f h N) t
         - charFun (bochnerApprox f h N) ((m : ℝ) * h)‖
       ≤ ε + (∑ r ∈ Finset.range (2 * N),
         bochnerWeight f h N r * (1 - Real.cos (h * bochnerNode h N r))) / ε := by
+  have hS : 0 ≤ ∑ r ∈ Finset.range (2 * N),
+      bochnerWeight f h N r * (1 - Real.cos (h * bochnerNode h N r)) :=
+    Finset.sum_nonneg fun r _ => mul_nonneg (bochnerWeight_nonneg hpd h N r)
+      (by linarith [Real.cos_le_one (h * bochnerNode h N r)])
+  have hSε := div_nonneg hS hε.le
+  rcases le_or_gt h 0 with hh0 | hh
+  · have habs := abs_nonneg (t - (m : ℝ) * h)
+    have h0 : h = 0 := by linarith
+    subst h0
+    have ht : t = (m : ℝ) * 0 := by
+      have habs0 : |t - (m : ℝ) * 0| = 0 := by linarith
+      linarith [abs_eq_zero.mp habs0]
+    rw [← ht, sub_self, norm_zero]
+    linarith
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp only [bochnerApprox, Finset.range_zero, Finset.sum_empty, mul_zero]
+    simp
+    linarith
   have hw : ∀ r ∈ Finset.range (2 * N), 0 ≤ bochnerWeight f h N r :=
     fun r _ => bochnerWeight_nonneg hpd h N r
-  have hsum1 := bochnerWeight_sum_eq_one hpd f0 h hh N hN
+  have hsum1 := bochnerWeight_sum_eq_one hpd f0 h hh.ne' N hN
   have hCt : charFun (bochnerApprox f h N) t
       = ∑ r ∈ Finset.range (2 * N),
         (((bochnerWeight f h N r : ℝ)) : ℂ)
@@ -1035,10 +1041,10 @@ private lemma bochnerCharFun_sub_bound
           - cexp (↑((m : ℝ) * h) * ↑(bochnerNode h N r) * Complex.I)‖
         ≤ ε + (1 - Real.cos (h * bochnerNode h N r)) / ε := by
     intro r hr
-    have hx := bochnerNode_abs_le hh hN hr
+    have hx := bochnerNode_abs_le hh.le hr
     have hs0 : |t - (m : ℝ) * h| ≤ h / 2 := hs
     have hN10 := norm_exp_sub_one_le_of_abs_le h (t - (m : ℝ) * h)
-      (bochnerNode h N r) ε hh hs0 hx hε
+      (bochnerNode h N r) ε hs0 hx hε
     have harg : (↑t * ↑(bochnerNode h N r) * Complex.I : ℂ)
         = (↑((m : ℝ) * h) * ↑(bochnerNode h N r) * Complex.I)
           + (↑(t - (m : ℝ) * h) * ↑(bochnerNode h N r) * Complex.I) := by
@@ -1189,376 +1195,501 @@ private lemma bochnerM_abs_div_N_tendsto (t : ℝ) :
   rw [h_eq1, h_eq2, h_eq3] at h_step
   exact h_step
 
-/-- Pointwise convergence of the Fejér approximations. -/
+/-- A positive-definite function is Hermitian: `f (-x) = conj (f x)`. -/
+private lemma posDef_neg {f : ℝ → ℂ}
+    (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
+      let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
+      S.im = 0 ∧ 0 ≤ S.re) (x : ℝ) :
+    (f (-x)).re = (f x).re ∧ (f (-x)).im = -(f x).im := by
+  have h1 := hpd 1 ![0] ![1]
+  have h2 := hpd 2 ![x, 0] ![1, 1]
+  have h3 := hpd 2 ![x, 0] ![1, Complex.I]
+  simp [Fin.sum_univ_two] at h1 h2 h3
+  constructor <;> linarith [h1.1, h2.1, h3.1]
+
+/-- The three-point positive-definiteness bound `‖f x - f y‖² ≤ 2 (1 - Re f (x - y))`. -/
+private lemma posDef_sq_le {f : ℝ → ℂ}
+    (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
+      let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
+      S.im = 0 ∧ 0 ≤ S.re) (f0 : f 0 = 1) (x y : ℝ) :
+    ‖f x - f y‖ ^ 2 ≤ 2 * (1 - (f (x - y)).re) := by
+  have hx := posDef_neg hpd x
+  have hy := posDef_neg hpd y
+  have hxy := posDef_neg hpd (x - y)
+  have h3 := (hpd 3 ![x, y, 0] ![1, -1, -star (f x - f y)]).2
+  simp [Fin.sum_univ_three, f0] at h3
+  simp only [neg_sub] at hxy h3
+  simp only [hx.1, hx.2, hy.1, hy.2, hxy.1] at h3
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.sub_re, Complex.sub_im]
+  nlinarith [h3]
+
+open Filter Topology in
+/-- A normalised positive-definite function continuous at `0` is continuous. -/
+private lemma posDef_continuous_of_continuousAt_zero {f : ℝ → ℂ}
+    (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
+      let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
+      S.im = 0 ∧ 0 ≤ S.re) (f0 : f 0 = 1) (hc : ContinuousAt f 0) : Continuous f := by
+  have hb : ∀ x y, ‖f x - f y‖ ≤ Real.sqrt (2 * ‖f (x - y) - f 0‖) := by
+    intro x y
+    apply Real.le_sqrt_of_sq_le
+    have hre : 1 - (f (x - y)).re ≤ ‖f (x - y) - f 0‖ := by
+      rw [f0]
+      have := Complex.abs_re_le_norm (f (x - y) - 1)
+      simp only [Complex.sub_re, Complex.one_re] at this
+      linarith [neg_abs_le ((f (x - y)).re - 1)]
+    linarith [posDef_sq_le hpd f0 x y]
+  rw [continuous_iff_continuousAt]
+  intro t
+  have hsub : Tendsto (fun s : ℝ => s - t) (𝓝 t) (𝓝 0) := by
+    simpa using (tendsto_id.sub_const t : Tendsto (fun s : ℝ => s - t) (𝓝 t) (𝓝 (t - t)))
+  have ht : Tendsto (fun s => f (s - t)) (𝓝 t) (𝓝 (f 0)) := hc.tendsto.comp hsub
+  have h2 : Tendsto (fun s => Real.sqrt (2 * ‖f (s - t) - f 0‖)) (𝓝 t) (𝓝 0) := by
+    have := (Real.continuous_sqrt.tendsto _).comp (((ht.sub_const (f 0)).norm).const_mul 2)
+    rwa [sub_self, norm_zero, mul_zero, Real.sqrt_zero] at this
+  rw [ContinuousAt, tendsto_iff_norm_sub_tendsto_zero]
+  exact squeeze_zero (fun _ => norm_nonneg _) (fun s => hb s t) h2
+
+/-- A positive-definite function vanishing at `0` vanishes everywhere. -/
+private lemma posDef_eq_zero_of_map_zero {f : ℝ → ℂ}
+    (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
+      let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
+      S.im = 0 ∧ 0 ≤ S.re) (h0 : f 0 = 0) (x : ℝ) : f x = 0 := by
+  have hx := posDef_neg hpd x
+  have h2 := (hpd 2 ![x, 0] ![1, -star (f x)]).2
+  simp [Fin.sum_univ_two, h0] at h2
+  simp only [hx.1, hx.2] at h2
+  apply Complex.ext <;> simp <;> nlinarith [sq_nonneg (f x).re, sq_nonneg (f x).im]
+
+/-- Pointwise convergence of the Fejér approximations. Continuity at `0` suffices, since
+positive-definiteness then gives continuity everywhere, and no normalisation `f 0 = 1` is needed:
+`f 0 ≥ 0`, the case `f 0 > 0` reduces to `f / f 0`, and `f 0 = 0` forces `f = 0`. -/
 private lemma bochnerSeq_charFun_tendsto
-    {f : ℝ → ℂ} (hcont : Continuous f) (f0 : f 0 = 1)
+    {f : ℝ → ℂ} (hcont : ContinuousAt f 0)
     (hpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
       let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
       S.im = 0 ∧ 0 ≤ S.re)
     (t : ℝ) :
     Filter.Tendsto (fun n => charFun (bochnerSeq f n) t)
       Filter.atTop (nhds (f t)) := by
-  have hH0 := bochnerH_tendsto
-  have hM0 := bochnerM_mul_tendsto t
-  have h_abs_div := bochnerM_abs_div_N_tendsto t
-  have h_f_mh : Filter.Tendsto
-      (fun n => f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-      Filter.atTop (nhds (f t)) :=
-    (hcont.tendsto t).comp hM0
-  have h_f_h : Filter.Tendsto (fun n => f (bochnerH n))
-      Filter.atTop (nhds 1) := by
-    have h1 : Filter.Tendsto (fun n => f (bochnerH n))
-        Filter.atTop (nhds (f 0)) :=
-      (hcont.tendsto 0).comp hH0
-    simpa [f0] using h1
-  have h_h2 : Filter.Tendsto (fun n => bochnerH n ^ 2)
-      Filter.atTop (nhds 0) := by
-    simpa [pow_two] using hH0.mul hH0
-  have h_frac_real : Filter.Tendsto (fun n => (1 : ℝ) - bochnerH n ^ 2)
-      Filter.atTop (nhds 1) := by
-    simpa using tendsto_const_nhds.sub h_h2
-  have h_h2_eq : ∀ n, bochnerH n ^ 2 = 1 / (bochnerN n : ℝ) := by
-    intro n
-    simp only [bochnerH, bochnerN]
-    push_cast
-    field_simp
-  have h_real_eq : ∀ n,
-      ((bochnerN n : ℝ) - 1) / (bochnerN n : ℝ)
-        = 1 - bochnerH n ^ 2 := by
-    intro n
-    have hNpos : (0 : ℝ) < (bochnerN n : ℝ) := by
-      have hpos : 0 < bochnerN n := by
-        have hge := bochnerN_ge_one n
-        omega
-      exact_mod_cast hpos
-    rw [h_h2_eq n, sub_div, div_self (ne_of_gt hNpos)]
-  have h_lat1 : ∀ n, charFun (bochnerSeq f n) (bochnerH n)
-      = ((((bochnerN n : ℕ)) : ℂ) - 1) / ((((bochnerN n : ℕ)) : ℂ))
-        * f (bochnerH n) := by
-    intro n
-    have hN := bochnerN_ge_one n
-    have hm1 : |(1 : ℤ)| ≤ ((bochnerN n : ℕ) : ℤ) := by
-      have h1 : (1 : ℤ) ≤ ((bochnerN n : ℕ) : ℤ) := by
-        exact_mod_cast hN
-      calc |(1 : ℤ)| = 1 := abs_one
-        _ ≤ ((bochnerN n : ℕ) : ℤ) := h1
-    have hlat := charFun_bochnerApprox_lattice hpd (bochnerH n)
-      (bochnerH_pos n) (bochnerN n) hN 1 hm1
-    have h1h : (((1 : ℤ)) : ℝ) * bochnerH n = bochnerH n := by simp
-    have h_abs1 : ((((|(1 : ℤ)| : ℤ))) : ℂ) = 1 := by simp
-    simp only [bochnerSeq] at hlat ⊢
-    rw [h1h, h_abs1] at hlat
-    exact hlat
-  have h_complex_eq : ∀ n,
-      ((((bochnerN n : ℕ)) : ℂ) - 1) / ((((bochnerN n : ℕ)) : ℂ))
-        = ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ) := by
-    intro n
-    rw [← h_real_eq n]
-    norm_cast
-  have h_c : Filter.Tendsto
-      (fun n => ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ))
-      Filter.atTop (nhds 1) := by
-    have h1 : Filter.Tendsto
-        (fun n => ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ))
-        Filter.atTop (nhds ((((1 : ℝ))) : ℂ)) :=
-      (Complex.continuous_ofReal.tendsto 1).comp h_frac_real
-    simpa using h1
-  have h_lat_tend : Filter.Tendsto
-      (fun n => charFun (bochnerSeq f n) (bochnerH n))
-      Filter.atTop (nhds 1) := by
-    have h_eq : ∀ n, charFun (bochnerSeq f n) (bochnerH n)
-        = ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ) * f (bochnerH n) := by
+  have key : ∀ f : ℝ → ℂ, ContinuousAt f 0 → f 0 = 1 →
+      (∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
+        let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)
+        S.im = 0 ∧ 0 ≤ S.re) → ∀ t : ℝ,
+      Filter.Tendsto (fun n => charFun (bochnerSeq f n) t)
+        Filter.atTop (nhds (f t)) := by
+    intro f hcont f0 hpd t
+    have hcont : Continuous f := posDef_continuous_of_continuousAt_zero hpd f0 hcont
+    have hH0 := bochnerH_tendsto
+    have hM0 := bochnerM_mul_tendsto t
+    have h_abs_div := bochnerM_abs_div_N_tendsto t
+    have h_f_mh : Filter.Tendsto
+        (fun n => f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+        Filter.atTop (nhds (f t)) :=
+      (hcont.tendsto t).comp hM0
+    have h_f_h : Filter.Tendsto (fun n => f (bochnerH n))
+        Filter.atTop (nhds 1) := by
+      have h1 : Filter.Tendsto (fun n => f (bochnerH n))
+          Filter.atTop (nhds (f 0)) :=
+        (hcont.tendsto 0).comp hH0
+      simpa [f0] using h1
+    have h_h2 : Filter.Tendsto (fun n => bochnerH n ^ 2)
+        Filter.atTop (nhds 0) := by
+      simpa [pow_two] using hH0.mul hH0
+    have h_frac_real : Filter.Tendsto (fun n => (1 : ℝ) - bochnerH n ^ 2)
+        Filter.atTop (nhds 1) := by
+      simpa using tendsto_const_nhds.sub h_h2
+    have h_h2_eq : ∀ n, bochnerH n ^ 2 = 1 / (bochnerN n : ℝ) := by
       intro n
-      rw [h_lat1 n, h_complex_eq n]
-    have h_fun_eq : (fun n => charFun (bochnerSeq f n) (bochnerH n))
-        = (fun n => ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ)
-          * f (bochnerH n)) :=
-        funext (fun n => h_eq n)
-    rw [h_fun_eq]
-    simpa using h_c.mul h_f_h
-  have h_C_eq : ∀ n,
-      (∑ r ∈ Finset.range (2 * bochnerN n), bochnerWeight f (bochnerH n)
-        (bochnerN n) r
-          * (1 - Real.cos (bochnerH n
-            * bochnerNode (bochnerH n) (bochnerN n) r)))
-        = 1 - (charFun (bochnerSeq f n) (bochnerH n)).re := by
-    intro n
-    have hN := bochnerN_ge_one n
-    have hh := bochnerH_pos n
-    have hsum1 := bochnerWeight_sum_eq_one hpd f0 (bochnerH n) hh
-      (bochnerN n) hN
-    have hCh : charFun (bochnerSeq f n) (bochnerH n)
-        = ∑ r ∈ Finset.range (2 * bochnerN n),
-          ((((bochnerWeight f (bochnerH n) (bochnerN n) r : ℝ))) : ℂ)
-            * cexp (↑(bochnerH n)
-              * ↑(bochnerNode (bochnerH n) (bochnerN n) r)
-              * Complex.I) := by
-      have hbase := charFun_finsetSum_smul_dirac
-        (Finset.range (2 * bochnerN n))
-        (bochnerNode (bochnerH n) (bochnerN n))
-        (bochnerWeight f (bochnerH n) (bochnerN n))
-        (fun r _ => bochnerWeight_nonneg hpd (bochnerH n) (bochnerN n) r) (bochnerH n)
-      simpa only [bochnerSeq, bochnerApprox] using hbase
-    have hRe : (charFun (bochnerSeq f n) (bochnerH n)).re
-        = ∑ r ∈ Finset.range (2 * bochnerN n),
-          bochnerWeight f (bochnerH n) (bochnerN n) r
-            * Real.cos (bochnerH n
-              * bochnerNode (bochnerH n) (bochnerN n) r) := by
-      rw [hCh, Complex.re_sum]
-      apply Finset.sum_congr rfl
-      intro r _
-      have hform : (↑(bochnerH n)
-          * ↑(bochnerNode (bochnerH n) (bochnerN n) r)
-          * Complex.I : ℂ)
-          = ↑(bochnerH n
-            * bochnerNode (bochnerH n) (bochnerN n) r)
-            * Complex.I := by
-        push_cast
-        ring
-      rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        zero_mul, sub_zero, hform, Complex.exp_ofReal_mul_I_re]
-    have h_split : ∀ r ∈ Finset.range (2 * bochnerN n),
-        bochnerWeight f (bochnerH n) (bochnerN n) r
-          * (1 - Real.cos (bochnerH n
-            * bochnerNode (bochnerH n) (bochnerN n) r))
-          = bochnerWeight f (bochnerH n) (bochnerN n) r
-            - bochnerWeight f (bochnerH n) (bochnerN n) r
+      simp only [bochnerH, bochnerN]
+      push_cast
+      field_simp
+    have h_real_eq : ∀ n,
+        ((bochnerN n : ℝ) - 1) / (bochnerN n : ℝ)
+          = 1 - bochnerH n ^ 2 := by
+      intro n
+      have hNpos : (0 : ℝ) < (bochnerN n : ℝ) := by
+        have hpos : 0 < bochnerN n := by
+          have hge := bochnerN_ge_one n
+          omega
+        exact_mod_cast hpos
+      rw [h_h2_eq n, sub_div, div_self (ne_of_gt hNpos)]
+    have h_lat1 : ∀ n, charFun (bochnerSeq f n) (bochnerH n)
+        = ((((bochnerN n : ℕ)) : ℂ) - 1) / ((((bochnerN n : ℕ)) : ℂ))
+          * f (bochnerH n) := by
+      intro n
+      have hN := bochnerN_ge_one n
+      have hm1 : |(1 : ℤ)| ≤ ((bochnerN n : ℕ) : ℤ) := by
+        have h1 : (1 : ℤ) ≤ ((bochnerN n : ℕ) : ℤ) := by
+          exact_mod_cast hN
+        calc |(1 : ℤ)| = 1 := abs_one
+          _ ≤ ((bochnerN n : ℕ) : ℤ) := h1
+      have hlat := charFun_bochnerApprox_lattice hpd (bochnerH n)
+        (bochnerH_pos n).ne' (bochnerN n) 1 hm1
+      have h1h : (((1 : ℤ)) : ℝ) * bochnerH n = bochnerH n := by simp
+      have h_abs1 : ((((|(1 : ℤ)| : ℤ))) : ℂ) = 1 := by simp
+      simp only [bochnerSeq] at hlat ⊢
+      rw [h1h, h_abs1] at hlat
+      exact hlat
+    have h_complex_eq : ∀ n,
+        ((((bochnerN n : ℕ)) : ℂ) - 1) / ((((bochnerN n : ℕ)) : ℂ))
+          = ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ) := by
+      intro n
+      rw [← h_real_eq n]
+      norm_cast
+    have h_c : Filter.Tendsto
+        (fun n => ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ))
+        Filter.atTop (nhds 1) := by
+      have h1 : Filter.Tendsto
+          (fun n => ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ))
+          Filter.atTop (nhds ((((1 : ℝ))) : ℂ)) :=
+        (Complex.continuous_ofReal.tendsto 1).comp h_frac_real
+      simpa using h1
+    have h_lat_tend : Filter.Tendsto
+        (fun n => charFun (bochnerSeq f n) (bochnerH n))
+        Filter.atTop (nhds 1) := by
+      have h_eq : ∀ n, charFun (bochnerSeq f n) (bochnerH n)
+          = ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ) * f (bochnerH n) := by
+        intro n
+        rw [h_lat1 n, h_complex_eq n]
+      have h_fun_eq : (fun n => charFun (bochnerSeq f n) (bochnerH n))
+          = (fun n => ((((1 - bochnerH n ^ 2 : ℝ))) : ℂ)
+            * f (bochnerH n)) :=
+          funext (fun n => h_eq n)
+      rw [h_fun_eq]
+      simpa using h_c.mul h_f_h
+    have h_C_eq : ∀ n,
+        (∑ r ∈ Finset.range (2 * bochnerN n), bochnerWeight f (bochnerH n)
+          (bochnerN n) r
+            * (1 - Real.cos (bochnerH n
+              * bochnerNode (bochnerH n) (bochnerN n) r)))
+          = 1 - (charFun (bochnerSeq f n) (bochnerH n)).re := by
+      intro n
+      have hN := bochnerN_ge_one n
+      have hh := bochnerH_pos n
+      have hsum1 := bochnerWeight_sum_eq_one hpd f0 (bochnerH n) hh.ne'
+        (bochnerN n) hN
+      have hCh : charFun (bochnerSeq f n) (bochnerH n)
+          = ∑ r ∈ Finset.range (2 * bochnerN n),
+            ((((bochnerWeight f (bochnerH n) (bochnerN n) r : ℝ))) : ℂ)
+              * cexp (↑(bochnerH n)
+                * ↑(bochnerNode (bochnerH n) (bochnerN n) r)
+                * Complex.I) := by
+        have hbase := charFun_finsetSum_smul_dirac
+          (Finset.range (2 * bochnerN n))
+          (bochnerNode (bochnerH n) (bochnerN n))
+          (bochnerWeight f (bochnerH n) (bochnerN n))
+          (fun r _ => bochnerWeight_nonneg hpd (bochnerH n) (bochnerN n) r) (bochnerH n)
+        simpa only [bochnerSeq, bochnerApprox] using hbase
+      have hRe : (charFun (bochnerSeq f n) (bochnerH n)).re
+          = ∑ r ∈ Finset.range (2 * bochnerN n),
+            bochnerWeight f (bochnerH n) (bochnerN n) r
               * Real.cos (bochnerH n
                 * bochnerNode (bochnerH n) (bochnerN n) r) := by
-      intro r _
-      ring
-    rw [Finset.sum_congr rfl (fun r hr => h_split r hr),
-      Finset.sum_sub_distrib, hsum1, hRe]
-  have h_Re_tend : Filter.Tendsto
-      (fun n => (charFun (bochnerSeq f n) (bochnerH n)).re)
-      Filter.atTop (nhds 1) := by
-    have h1 : Filter.Tendsto
+        rw [hCh, Complex.re_sum]
+        apply Finset.sum_congr rfl
+        intro r _
+        have hform : (↑(bochnerH n)
+            * ↑(bochnerNode (bochnerH n) (bochnerN n) r)
+            * Complex.I : ℂ)
+            = ↑(bochnerH n
+              * bochnerNode (bochnerH n) (bochnerN n) r)
+              * Complex.I := by
+          push_cast
+          ring
+        rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+          zero_mul, sub_zero, hform, Complex.exp_ofReal_mul_I_re]
+      have h_split : ∀ r ∈ Finset.range (2 * bochnerN n),
+          bochnerWeight f (bochnerH n) (bochnerN n) r
+            * (1 - Real.cos (bochnerH n
+              * bochnerNode (bochnerH n) (bochnerN n) r))
+            = bochnerWeight f (bochnerH n) (bochnerN n) r
+              - bochnerWeight f (bochnerH n) (bochnerN n) r
+                * Real.cos (bochnerH n
+                  * bochnerNode (bochnerH n) (bochnerN n) r) := by
+        intro r _
+        ring
+      rw [Finset.sum_congr rfl (fun r hr => h_split r hr),
+        Finset.sum_sub_distrib, hsum1, hRe]
+    have h_Re_tend : Filter.Tendsto
         (fun n => (charFun (bochnerSeq f n) (bochnerH n)).re)
-        Filter.atTop (nhds ((1 : ℂ).re)) :=
-      (Complex.continuous_re.tendsto 1).comp h_lat_tend
-    simpa [Complex.one_re] using h1
-  have h_C_tend : Filter.Tendsto
-      (fun n => ∑ r ∈ Finset.range (2 * bochnerN n),
-        bochnerWeight f (bochnerH n) (bochnerN n) r
-          * (1 - Real.cos (bochnerH n
-            * bochnerNode (bochnerH n) (bochnerN n) r)))
-      Filter.atTop (nhds 0) := by
-    have h1 : Filter.Tendsto
-        (fun n => 1 - (charFun (bochnerSeq f n) (bochnerH n)).re)
-        Filter.atTop (nhds (1 - 1)) :=
-      tendsto_const_nhds.sub h_Re_tend
-    simpa [h_C_eq] using h1
-  have h_A_tend : Filter.Tendsto
-      (fun n => charFun (bochnerSeq f n) t
-        - charFun (bochnerSeq f n)
-          ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-      Filter.atTop (nhds 0) := by
-    rw [Metric.tendsto_atTop]
-    intro δ hδ
-    have hε0 : (0 : ℝ) < δ / 2 := by linarith
-    have hpos : (0 : ℝ) < δ / 2 * (δ / 2) :=
-      mul_pos hε0 hε0
-    have h_C_ev : ∀ᶠ n in Filter.atTop,
-        (∑ r ∈ Finset.range (2 * bochnerN n),
+        Filter.atTop (nhds 1) := by
+      have h1 : Filter.Tendsto
+          (fun n => (charFun (bochnerSeq f n) (bochnerH n)).re)
+          Filter.atTop (nhds ((1 : ℂ).re)) :=
+        (Complex.continuous_re.tendsto 1).comp h_lat_tend
+      simpa [Complex.one_re] using h1
+    have h_C_tend : Filter.Tendsto
+        (fun n => ∑ r ∈ Finset.range (2 * bochnerN n),
           bochnerWeight f (bochnerH n) (bochnerN n) r
             * (1 - Real.cos (bochnerH n
               * bochnerNode (bochnerH n) (bochnerN n) r)))
-          < δ / 2 * (δ / 2) :=
-      h_C_tend.eventually (Iio_mem_nhds hpos)
-    have h_ev : ∀ᶠ n in Filter.atTop,
-        dist (charFun (bochnerSeq f n) t
-          - charFun (bochnerSeq f n)
-            ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)) 0 < δ := by
-      apply h_C_ev.mono
-      intro n hn
-      have hN := bochnerN_ge_one n
-      have hh := bochnerH_pos n
-      have hround : |t - ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)|
-          ≤ bochnerH n / 2 :=
-        bochnerM_mul_sub_le t n
-      have hbound := bochnerCharFun_sub_bound hpd f0 (bochnerH n) hh
-        (bochnerN n) hN t (bochnerM t n) hround (δ / 2) hε0
-      have hdiv : (∑ r ∈ Finset.range (2 * bochnerN n),
-          bochnerWeight f (bochnerH n) (bochnerN n) r
-            * (1 - Real.cos (bochnerH n
-              * bochnerNode (bochnerH n) (bochnerN n) r))) / (δ / 2)
-          < δ / 2 := by
-        rw [div_lt_iff₀ hε0]
-        exact hn
-      have hlt : ‖charFun (bochnerSeq f n) t
-          - charFun (bochnerSeq f n)
-            ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)‖ < δ := by
-        calc ‖charFun (bochnerSeq f n) t
-              - charFun (bochnerSeq f n)
-                ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)‖
-              ≤ δ / 2 + (∑ r ∈ Finset.range (2 * bochnerN n),
-                bochnerWeight f (bochnerH n) (bochnerN n) r
-                  * (1 - Real.cos (bochnerH n
-                    * bochnerNode (bochnerH n) (bochnerN n) r)))
-                / (δ / 2) :=
-              hbound
-          _ < δ / 2 + δ / 2 := by gcongr
-          _ = δ := by ring
-      simpa [dist_zero_right] using hlt
-    exact Filter.eventually_atTop.mp h_ev
-  have h_ev_le : ∀ᶠ n in Filter.atTop,
-      |(bochnerM t n)| ≤ ((bochnerN n : ℕ) : ℤ) := by
-    have h1 : ∀ᶠ n in Filter.atTop,
-        ((((|(bochnerM t n)| : ℤ)) : ℝ) / (bochnerN n : ℝ)) < 1 :=
-      h_abs_div.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
-    apply h1.mono
-    intro n hn
-    have hNpos : (0 : ℝ) < (bochnerN n : ℝ) := by
-      have hpos : 0 < bochnerN n := by
-        have hge := bochnerN_ge_one n
-        omega
-      exact_mod_cast hpos
-    have hltR : ((((|(bochnerM t n)| : ℤ))) : ℝ) < (bochnerN n : ℝ) := by
-      have hdiv := (div_lt_one hNpos).mp hn
-      exact hdiv
-    have hlt : |(bochnerM t n)| < ((bochnerN n : ℕ) : ℤ) := by
-      exact_mod_cast hltR
-    exact le_of_lt hlt
-  have h_B_tend : Filter.Tendsto
-      (fun n => charFun (bochnerSeq f n)
-        ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-          - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-      Filter.atTop (nhds 0) := by
-    have h_r_tend : Filter.Tendsto
-        (fun n => ((((|(bochnerM t n)| : ℤ)) : ℝ)
-          / (bochnerN n : ℝ)))
-        Filter.atTop (nhds 0) :=
-      h_abs_div
-    have h_smul_tend : Filter.Tendsto
-        (fun n => ((((|(bochnerM t n)| : ℤ)) : ℝ)
-          / (bochnerN n : ℝ))
-            • f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-        Filter.atTop (nhds ((0 : ℝ) • f t)) :=
-      h_r_tend.smul h_f_mh
-    have h_zero : Filter.Tendsto
-        (fun n => ((((|(bochnerM t n)| : ℤ)) : ℝ)
-          / (bochnerN n : ℝ))
-            • f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-        Filter.atTop (nhds 0) := by
-      simpa using h_smul_tend
-    have h_eq_ev : ∀ᶠ n in Filter.atTop,
-        charFun (bochnerSeq f n)
-            ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-              - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-          = -((((((|(bochnerM t n)| : ℤ)) : ℝ)
-            / (bochnerN n : ℝ)) : ℝ) : ℂ)
-            * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
-      apply h_ev_le.mono
-      intro n hn
-      have hN := bochnerN_ge_one n
-      have hh := bochnerH_pos n
-      have hNeC : ((((bochnerN n : ℕ))) : ℂ) ≠ 0 := by
-        exact_mod_cast (by omega : bochnerN n ≠ 0)
-      have hlat := charFun_bochnerApprox_lattice hpd (bochnerH n) hh
-        (bochnerN n) hN (bochnerM t n) hn
-      simp only [bochnerSeq] at hlat ⊢
-      have h_eq1 : ((((bochnerN n : ℕ)) : ℂ)
-          - ((((|(bochnerM t n)| : ℤ))) : ℂ))
-          / ((((bochnerN n : ℕ))) : ℂ)
-          - 1
-          = -(((((|(bochnerM t n)| : ℤ))) : ℂ)
-            / ((((bochnerN n : ℕ))) : ℂ)) := by
-        field_simp
-        ring
-      have h_eq2 : ((((|(bochnerM t n)| : ℤ))) : ℂ)
-          / ((((bochnerN n : ℕ))) : ℂ)
-          = ((((((|(bochnerM t n)| : ℤ)) : ℝ)
-            / (bochnerN n : ℝ)) : ℝ) : ℂ) := by
-        norm_cast
-      calc charFun (bochnerApprox f (bochnerH n) (bochnerN n))
-              ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-              - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-            = ((((bochnerN n : ℕ)) : ℂ)
-              - ((((|(bochnerM t n)| : ℤ))) : ℂ))
-              / ((((bochnerN n : ℕ))) : ℂ)
-              * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-              - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
-              rw [hlat]
-        _ = ((((bochnerN n : ℕ)) : ℂ)
-              - ((((|(bochnerM t n)| : ℤ))) : ℂ))
-              / ((((bochnerN n : ℕ))) : ℂ)
-              * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-              - 1 * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
-              rw [one_mul]
-        _ = (((((bochnerN n : ℕ)) : ℂ)
-              - ((((|(bochnerM t n)| : ℤ))) : ℂ))
-              / ((((bochnerN n : ℕ))) : ℂ) - 1)
-              * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
-              ring
-        _ = -(((((|(bochnerM t n)| : ℤ))) : ℂ)
-              / ((((bochnerN n : ℕ))) : ℂ))
-              * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
-              rw [h_eq1]
-        _ = -((((((|(bochnerM t n)| : ℤ)) : ℝ)
-              / (bochnerN n : ℝ)) : ℝ) : ℂ)
-              * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
-              rw [h_eq2]
-    have h_neg_tend : Filter.Tendsto
-        (fun n => -((((((|(bochnerM t n)| : ℤ)) : ℝ)
-          / (bochnerN n : ℝ)) : ℝ) : ℂ)
-          * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
         Filter.atTop (nhds 0) := by
       have h1 : Filter.Tendsto
+          (fun n => 1 - (charFun (bochnerSeq f n) (bochnerH n)).re)
+          Filter.atTop (nhds (1 - 1)) :=
+        tendsto_const_nhds.sub h_Re_tend
+      simpa [h_C_eq] using h1
+    have h_A_tend : Filter.Tendsto
+        (fun n => charFun (bochnerSeq f n) t
+          - charFun (bochnerSeq f n)
+            ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+        Filter.atTop (nhds 0) := by
+      rw [Metric.tendsto_atTop]
+      intro δ hδ
+      have hε0 : (0 : ℝ) < δ / 2 := by linarith
+      have hpos : (0 : ℝ) < δ / 2 * (δ / 2) :=
+        mul_pos hε0 hε0
+      have h_C_ev : ∀ᶠ n in Filter.atTop,
+          (∑ r ∈ Finset.range (2 * bochnerN n),
+            bochnerWeight f (bochnerH n) (bochnerN n) r
+              * (1 - Real.cos (bochnerH n
+                * bochnerNode (bochnerH n) (bochnerN n) r)))
+            < δ / 2 * (δ / 2) :=
+        h_C_tend.eventually (Iio_mem_nhds hpos)
+      have h_ev : ∀ᶠ n in Filter.atTop,
+          dist (charFun (bochnerSeq f n) t
+            - charFun (bochnerSeq f n)
+              ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)) 0 < δ := by
+        apply h_C_ev.mono
+        intro n hn
+        have hN := bochnerN_ge_one n
+        have hh := bochnerH_pos n
+        have hround : |t - ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)|
+            ≤ bochnerH n / 2 :=
+          bochnerM_mul_sub_le t n
+        have hbound := bochnerCharFun_sub_bound hpd f0 (bochnerH n)
+          (bochnerN n) t (bochnerM t n) hround (δ / 2) hε0
+        have hdiv : (∑ r ∈ Finset.range (2 * bochnerN n),
+            bochnerWeight f (bochnerH n) (bochnerN n) r
+              * (1 - Real.cos (bochnerH n
+                * bochnerNode (bochnerH n) (bochnerN n) r))) / (δ / 2)
+            < δ / 2 := by
+          rw [div_lt_iff₀ hε0]
+          exact hn
+        have hlt : ‖charFun (bochnerSeq f n) t
+            - charFun (bochnerSeq f n)
+              ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)‖ < δ := by
+          calc ‖charFun (bochnerSeq f n) t
+                - charFun (bochnerSeq f n)
+                  ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)‖
+                ≤ δ / 2 + (∑ r ∈ Finset.range (2 * bochnerN n),
+                  bochnerWeight f (bochnerH n) (bochnerN n) r
+                    * (1 - Real.cos (bochnerH n
+                      * bochnerNode (bochnerH n) (bochnerN n) r)))
+                  / (δ / 2) :=
+                hbound
+            _ < δ / 2 + δ / 2 := by gcongr
+            _ = δ := by ring
+        simpa [dist_zero_right] using hlt
+      exact Filter.eventually_atTop.mp h_ev
+    have h_ev_le : ∀ᶠ n in Filter.atTop,
+        |(bochnerM t n)| ≤ ((bochnerN n : ℕ) : ℤ) := by
+      have h1 : ∀ᶠ n in Filter.atTop,
+          ((((|(bochnerM t n)| : ℤ)) : ℝ) / (bochnerN n : ℝ)) < 1 :=
+        h_abs_div.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
+      apply h1.mono
+      intro n hn
+      have hNpos : (0 : ℝ) < (bochnerN n : ℝ) := by
+        have hpos : 0 < bochnerN n := by
+          have hge := bochnerN_ge_one n
+          omega
+        exact_mod_cast hpos
+      have hltR : ((((|(bochnerM t n)| : ℤ))) : ℝ) < (bochnerN n : ℝ) := by
+        have hdiv := (div_lt_one hNpos).mp hn
+        exact hdiv
+      have hlt : |(bochnerM t n)| < ((bochnerN n : ℕ) : ℤ) := by
+        exact_mod_cast hltR
+      exact le_of_lt hlt
+    have h_B_tend : Filter.Tendsto
+        (fun n => charFun (bochnerSeq f n)
+          ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+            - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+        Filter.atTop (nhds 0) := by
+      have h_r_tend : Filter.Tendsto
+          (fun n => ((((|(bochnerM t n)| : ℤ)) : ℝ)
+            / (bochnerN n : ℝ)))
+          Filter.atTop (nhds 0) :=
+        h_abs_div
+      have h_smul_tend : Filter.Tendsto
           (fun n => ((((|(bochnerM t n)| : ℤ)) : ℝ)
             / (bochnerN n : ℝ))
               • f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-          Filter.atTop (nhds 0) :=
-        h_zero
-      have h_eq : ∀ n,
-          -((((((|(bochnerM t n)| : ℤ)) : ℝ)
+          Filter.atTop (nhds ((0 : ℝ) • f t)) :=
+        h_r_tend.smul h_f_mh
+      have h_zero : Filter.Tendsto
+          (fun n => ((((|(bochnerM t n)| : ℤ)) : ℝ)
+            / (bochnerN n : ℝ))
+              • f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+          Filter.atTop (nhds 0) := by
+        simpa using h_smul_tend
+      have h_eq_ev : ∀ᶠ n in Filter.atTop,
+          charFun (bochnerSeq f n)
+              ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+                - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+            = -((((((|(bochnerM t n)| : ℤ)) : ℝ)
+              / (bochnerN n : ℝ)) : ℝ) : ℂ)
+              * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
+        apply h_ev_le.mono
+        intro n hn
+        have hN := bochnerN_ge_one n
+        have hh := bochnerH_pos n
+        have hNeC : ((((bochnerN n : ℕ))) : ℂ) ≠ 0 := by
+          exact_mod_cast (by omega : bochnerN n ≠ 0)
+        have hlat := charFun_bochnerApprox_lattice hpd (bochnerH n) hh.ne'
+          (bochnerN n) (bochnerM t n) hn
+        simp only [bochnerSeq] at hlat ⊢
+        have h_eq1 : ((((bochnerN n : ℕ)) : ℂ)
+            - ((((|(bochnerM t n)| : ℤ))) : ℂ))
+            / ((((bochnerN n : ℕ))) : ℂ)
+            - 1
+            = -(((((|(bochnerM t n)| : ℤ))) : ℂ)
+              / ((((bochnerN n : ℕ))) : ℂ)) := by
+          field_simp
+          ring
+        have h_eq2 : ((((|(bochnerM t n)| : ℤ))) : ℂ)
+            / ((((bochnerN n : ℕ))) : ℂ)
+            = ((((((|(bochnerM t n)| : ℤ)) : ℝ)
+              / (bochnerN n : ℝ)) : ℝ) : ℂ) := by
+          norm_cast
+        calc charFun (bochnerApprox f (bochnerH n) (bochnerN n))
+                ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+                - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+              = ((((bochnerN n : ℕ)) : ℂ)
+                - ((((|(bochnerM t n)| : ℤ))) : ℂ))
+                / ((((bochnerN n : ℕ))) : ℂ)
+                * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+                - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
+                rw [hlat]
+          _ = ((((bochnerN n : ℕ)) : ℂ)
+                - ((((|(bochnerM t n)| : ℤ))) : ℂ))
+                / ((((bochnerN n : ℕ))) : ℂ)
+                * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+                - 1 * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
+                rw [one_mul]
+          _ = (((((bochnerN n : ℕ)) : ℂ)
+                - ((((|(bochnerM t n)| : ℤ))) : ℂ))
+                / ((((bochnerN n : ℕ))) : ℂ) - 1)
+                * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
+                ring
+          _ = -(((((|(bochnerM t n)| : ℤ))) : ℂ)
+                / ((((bochnerN n : ℕ))) : ℂ))
+                * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
+                rw [h_eq1]
+          _ = -((((((|(bochnerM t n)| : ℤ)) : ℝ)
+                / (bochnerN n : ℝ)) : ℝ) : ℂ)
+                * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) := by
+                rw [h_eq2]
+      have h_neg_tend : Filter.Tendsto
+          (fun n => -((((((|(bochnerM t n)| : ℤ)) : ℝ)
             / (bochnerN n : ℝ)) : ℝ) : ℂ)
-            * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-            = -(((((|(bochnerM t n)| : ℤ)) : ℝ)
+            * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+          Filter.atTop (nhds 0) := by
+        have h1 : Filter.Tendsto
+            (fun n => ((((|(bochnerM t n)| : ℤ)) : ℝ)
               / (bochnerN n : ℝ))
-                • f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)) := by
-        intro n
-        simp only [Complex.real_smul, neg_mul]
-      simpa [h_eq] using h1.neg
-    have h_eq_fun : (fun n => charFun (bochnerSeq f n)
-        ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-          - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-        =ᶠ[Filter.atTop] (fun n => -((((((|(bochnerM t n)| : ℤ)) : ℝ)
-          / (bochnerN n : ℝ)) : ℝ) : ℂ)
-          * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)) :=
-      h_eq_ev
-    exact Filter.Tendsto.congr' h_eq_fun.symm h_neg_tend
-  have h_C'_tend : Filter.Tendsto
-      (fun n => f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) - f t)
-      Filter.atTop (nhds 0) := by
-    simpa using h_f_mh.sub_const (f t)
-  have h_sum_tend : Filter.Tendsto
-      (fun n => (charFun (bochnerSeq f n) t
+                • f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+            Filter.atTop (nhds 0) :=
+          h_zero
+        have h_eq : ∀ n,
+            -((((((|(bochnerM t n)| : ℤ)) : ℝ)
+              / (bochnerN n : ℝ)) : ℝ) : ℂ)
+              * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+              = -(((((|(bochnerM t n)| : ℤ)) : ℝ)
+                / (bochnerN n : ℝ))
+                  • f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)) := by
+          intro n
+          simp only [Complex.real_smul, neg_mul]
+        simpa [h_eq] using h1.neg
+      have h_eq_fun : (fun n => charFun (bochnerSeq f n)
+          ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+            - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+          =ᶠ[Filter.atTop] (fun n => -((((((|(bochnerM t n)| : ℤ)) : ℝ)
+            / (bochnerN n : ℝ)) : ℝ) : ℂ)
+            * f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)) :=
+        h_eq_ev
+      exact Filter.Tendsto.congr' h_eq_fun.symm h_neg_tend
+    have h_C'_tend : Filter.Tendsto
+        (fun n => f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) - f t)
+        Filter.atTop (nhds 0) := by
+      simpa using h_f_mh.sub_const (f t)
+    have h_sum_tend : Filter.Tendsto
+        (fun n => (charFun (bochnerSeq f n) t
+          - charFun (bochnerSeq f n)
+            ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+          + ((charFun (bochnerSeq f n)
+            ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
+              - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
+            + (f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) - f t)))
+        Filter.atTop (nhds (0 + (0 + 0))) :=
+      h_A_tend.add (h_B_tend.add h_C'_tend)
+    have h_fun_eq : (fun n => (charFun (bochnerSeq f n) t
         - charFun (bochnerSeq f n)
           ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
         + ((charFun (bochnerSeq f n)
           ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
             - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
           + (f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) - f t)))
-      Filter.atTop (nhds (0 + (0 + 0))) :=
-    h_A_tend.add (h_B_tend.add h_C'_tend)
-  have h_fun_eq : (fun n => (charFun (bochnerSeq f n) t
-      - charFun (bochnerSeq f n)
-        ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-      + ((charFun (bochnerSeq f n)
-        ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n)
-          - f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n))
-        + (f ((((bochnerM t n : ℤ)) : ℝ) * bochnerH n) - f t)))
-      = (fun n => charFun (bochnerSeq f n) t - f t) :=
-    funext (fun n => by ring)
-  have h_sub_tend : Filter.Tendsto
-      (fun n => charFun (bochnerSeq f n) t - f t)
-      Filter.atTop (nhds 0) := by
-    simpa [h_fun_eq] using h_sum_tend
-  have h_add_tend : Filter.Tendsto
-      (fun n => (charFun (bochnerSeq f n) t - f t) + f t)
-      Filter.atTop (nhds (0 + f t)) :=
-    h_sub_tend.add tendsto_const_nhds
-  simpa only [sub_add_cancel, zero_add] using h_add_tend
+        = (fun n => charFun (bochnerSeq f n) t - f t) :=
+      funext (fun n => by ring)
+    have h_sub_tend : Filter.Tendsto
+        (fun n => charFun (bochnerSeq f n) t - f t)
+        Filter.atTop (nhds 0) := by
+      simpa [h_fun_eq] using h_sum_tend
+    have h_add_tend : Filter.Tendsto
+        (fun n => (charFun (bochnerSeq f n) t - f t) + f t)
+        Filter.atTop (nhds (0 + f t)) :=
+      h_sub_tend.add tendsto_const_nhds
+    simpa only [sub_add_cancel, zero_add] using h_add_tend
+  -- Normalise by the real number `a = f 0 ≥ 0`.
+  obtain ⟨him, hre⟩ : (f 0).im = 0 ∧ 0 ≤ (f 0).re := by
+    have h1 := hpd 1 ![0] ![1]
+    simpa using h1
+  set a := (f 0).re with ha
+  have hfa : f 0 = (a : ℂ) := Complex.ext (by simp [ha]) (by simp [him])
+  rcases hre.eq_or_lt with ha0 | hapos
+  · have hf : f = 0 := funext fun x =>
+      posDef_eq_zero_of_map_zero hpd (by rw [hfa, ← ha0]; simp) x
+    subst hf
+    simp [bochnerSeq, bochnerApprox, bochnerWeight, bochnerKernel]
+  · let g : ℝ → ℂ := fun x => f x / (a : ℂ)
+    have haC : (a : ℂ) ≠ 0 := by exact_mod_cast hapos.ne'
+    have hg0 : g 0 = 1 := by simp only [g, hfa]; exact div_self haC
+    have hgc : ContinuousAt g 0 := hcont.div_const _
+    have hgpd : ∀ (n : ℕ) (x : Fin n → ℝ) (c : Fin n → ℂ),
+        let S := ∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * g (x i - x j)
+        S.im = 0 ∧ 0 ≤ S.re := by
+      intro n x c
+      have hS0 := hpd n x c
+      dsimp only at hS0 ⊢
+      have hS : (∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * g (x i - x j))
+          = (∑ i : Fin n, ∑ j : Fin n, star (c i) * c j * f (x i - x j)) / (a : ℂ) := by
+        simp only [g, Finset.sum_div, mul_div_assoc]
+      rw [hS, Complex.div_ofReal_im, Complex.div_ofReal_re]
+      exact ⟨by rw [hS0.1, zero_div], div_nonneg hS0.2 hapos.le⟩
+    have hK : ∀ h N ξ, bochnerKernel f h N ξ = (a : ℂ) * bochnerKernel g h N ξ := by
+      intro h N ξ
+      simp only [bochnerKernel, g, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
+      field_simp
+    have hw : ∀ h N r, bochnerWeight f h N r = a * bochnerWeight g h N r := by
+      intro h N r
+      simp only [bochnerWeight, hK, Complex.re_ofReal_mul]
+      ring
+    have hfg : ∀ n, charFun (bochnerSeq f n) t = (a : ℂ) * charFun (bochnerSeq g n) t := by
+      intro n
+      simp only [bochnerSeq, bochnerApprox]
+      rw [charFun_finsetSum_smul_dirac _ _ _ (fun r _ => bochnerWeight_nonneg hpd _ _ r),
+        charFun_finsetSum_smul_dirac _ _ _ (fun r _ => bochnerWeight_nonneg hgpd _ _ r),
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [hw]
+      push_cast
+      ring
+    have hlim := (key g hgc hg0 hgpd t).const_mul (a : ℂ)
+    have hft : (a : ℂ) * g t = f t := by simp only [g]; field_simp
+    rw [hft] at hlim
+    exact hlim.congr fun n => (hfg n).symm
 
 /--
 **Bochner's theorem.** Let $f : \mathbb{R} \to \mathbb{C}$. Then $f$ is continuous, satisfies
@@ -1596,7 +1727,7 @@ theorem bochner
         (fun n => charFun (bochnerSeq f n) t)
         Filter.atTop (nhds (f t)) := by
       intro t
-      exact bochnerSeq_charFun_tendsto hcont h0 hpd t
+      exact bochnerSeq_charFun_tendsto hcont.continuousAt hpd t
     obtain ⟨μ, hprob, hchar⟩ :=
       exists_charFun_eq_of_tendsto_charFun (ν := bochnerSeq f)
         (g := f) hcont.continuousAt h_tend

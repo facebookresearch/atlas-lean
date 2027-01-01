@@ -315,11 +315,6 @@ private theorem path_le {α : Type*} {σ : α → α → ℤ} {o e t : ℤ} {xs 
   | @left a xs ys p t h ih => cases ys <;> first | (rw [opt_x]; omega) | (rw [opt_both]; omega)
   | @right b xs ys p t h ih => cases xs <;> first | (rw [opt_y]; omega) | (rw [opt_both]; omega)
 
-private theorem max_closed {a b : ℤ} {P : ℤ → Prop} (ha : P a) (hb : P b) : P (max a b) := by
-  rcases le_total a b with h | h
-  · simpa only [max_eq_right h] using hb
-  · simpa only [max_eq_left h] using ha
-
 private theorem opt_path {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (xs ys : List α) (p : GapState) :
     Path σ o e xs ys p (val (optimum σ o e xs ys) p) := by
   cases xs with
@@ -328,14 +323,14 @@ private theorem opt_path {α : Type*} (σ : α → α → ℤ) (o e : ℤ) (xs y
     | nil => rw [optimum]; cases p <;> exact .stop
     | cons b ys =>
       rw [opt_y]
-      exact max_closed .stop (.right (opt_path σ o e [] ys .gapY))
+      exact Std.MaxEqOr.elim .stop (.right (opt_path σ o e [] ys .gapY))
   | cons a xs =>
     cases ys with
-    | nil => rw [opt_x]; exact max_closed .stop (.left (opt_path σ o e xs [] .gapX))
+    | nil => rw [opt_x]; exact Std.MaxEqOr.elim .stop (.left (opt_path σ o e xs [] .gapX))
     | cons b ys =>
       rw [opt_both]
-      exact max_closed .stop (max_closed (.pair (opt_path σ o e xs ys .none))
-        (max_closed (.left (opt_path σ o e xs (b :: ys) .gapX))
+      exact Std.MaxEqOr.elim .stop (Std.MaxEqOr.elim (.pair (opt_path σ o e xs ys .none))
+        (Std.MaxEqOr.elim (.left (opt_path σ o e xs (b :: ys) .gapX))
           (.right (opt_path σ o e (a :: xs) ys .gapY))))
 termination_by xs.length + ys.length
 

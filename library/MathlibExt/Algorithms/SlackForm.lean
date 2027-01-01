@@ -27,8 +27,8 @@ constraints are modelled here, not the objective function.
 * `slackFeasible_of_feasible` (extension): a feasible `x` together with the slack `b - A x` is
   slack-feasible.
 * `feasible_of_slackFeasible` (projection): the `x` part of a slack-feasible pair is feasible.
-* `slack_eq_of_slackFeasible`: the slack of a slack-feasible pair is determined by `x`, namely
-  `s = b - A x`.
+* `slack_eq_of_slackFeasible`: the slack is determined by `x` through the equations alone: if
+  `A x + s = b`, then `s = b - A x`. A slack-feasible pair is the special case.
 * `feasible_iff_exists_slackFeasible`: `x` is feasible exactly when some slack vector `s` makes
   `(x, s)` slack-feasible.
 
@@ -68,10 +68,11 @@ theorem slackFeasible_of_feasible (h : Feasible A b x) :
 theorem feasible_of_slackFeasible (h : SlackFeasible A b x s) : Feasible A b x :=
   ⟨fun i => h.1 i ▸ le_add_of_nonneg_right (h.2.2 i), h.2.1⟩
 
-/-- The slack variables are forced by the equations: the slack of a slack-feasible pair is
-`b - A x`. -/
-theorem slack_eq_of_slackFeasible (h : SlackFeasible A b x s) : s = b - A *ᵥ x :=
-  funext fun i => eq_sub_of_add_eq' (h.1 i)
+/-- The slack variables are forced by the equations: if `A x + s = b`, then `s = b - A x`. The
+sign constraints `x ≥ 0` and `s ≥ 0` are not needed; the slack of a slack-feasible pair `h` is
+the special case `slack_eq_of_slackFeasible h.1`. -/
+theorem slack_eq_of_slackFeasible (h : ∀ i, (A *ᵥ x) i + s i = b i) : s = b - A *ᵥ x :=
+  funext fun i => eq_sub_of_add_eq' (h i)
 
 /-- `x` is feasible exactly when some slack vector `s` makes `(x, s)` slack-feasible. -/
 theorem feasible_iff_exists_slackFeasible :

@@ -1,6 +1,6 @@
 # Prime-power formula for the cyclic order sum
 
-Let $p$ be a prime and let $a\geq 1$ be an integer. Then
+Let $p$ be a prime and let $a\geq 0$ be a natural number. Then
 
 $$
 \psi(C_{p^a})=\frac{p^{2a+1}+1}{p+1}.

@@ -1,3 +1,3 @@
 # Horizontal Total Filtered Object
 
-The total complex with its canonical partial-total filtration.
+In a preadditive category with finite coproducts, the total complex with its canonical partial-total filtration.

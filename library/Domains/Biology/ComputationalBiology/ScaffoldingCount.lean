@@ -907,14 +907,40 @@ theorem card_filter_mem_scaffoldings {p : ℕ} {x y : Fin n × Bool} (hxy : x.1 
 
 /-! ### Prior adjacency probabilities -/
 
--- The proportion of the scaffoldings of `n` contigs into `p` chromosomes that contain the
--- adjacency `s(v₁, v₂)`: the probability that a uniformly random scaffolding contains it.
+/-- **Prior adjacency probability of two extremities.** For $n$ linear contigs, $p$ chromosomes and
+two extremities $v_1$, $v_2$, the probability $P(v_1 \sim v_2)$ that a uniformly random
+scaffolding of the contigs into $p$ chromosomes joins $v_1$ and $v_2$: the number of scaffoldings
+that contain the adjacency $v_1 v_2$, divided by the number $f(n, p)$ of all scaffoldings.
+
+Allowing $n$ and $p$ for which no scaffolding exists is introduced here, where the value is $0$ by
+the convention $x / 0 = 0$; the $1 \le p \le n$ are the intended ones.
+
+Source: as defined on the repository page
+`counting-scaffoldings-and-the-prior-adjacency-probability.md` in the folder
+`phylogenetic-scaffolding-by-ancestral-adjacencies/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`
+`median-and-closest-permutation-problems/`, which credits [Y. Anselmetti, V. Berry, C. Chauve,
+A. Chateau, E. Tannier, S. Bérard, *Ancestral gene synteny reconstruction improves extant species
+scaffolding*][anselmetti2015ancestral] (Methods (partition of adjacencies, a priori adjacency
+probability, Lemma 1 and the dynamic programming scheme)) (not read; unverified). -/
 noncomputable def adjacencyProbability (n p : ℕ) (v₁ v₂ : Fin n × Bool) : ℝ :=
   Nat.card {S : Finset (Sym2 (Fin n × Bool)) // IsScaffolding n p S ∧ s(v₁, v₂) ∈ S} /
     scaffoldingCount n p
 
--- The fragmentation `p(S) = (n - p) / (2 n (n - 1))` of a genome of `n` contigs and `p`
--- chromosomes.
+/-- **The quantity $p(S)$ of a genome.** For a genome $S$ of $n$ contigs scaffolded into $p$
+chromosomes, $p(S) = (n - p)/(2n(n - 1))$.
+
+Allowing every $n$ and $p$ is introduced here, with $x / 0 = 0$ when $n \le 1$; the page's
+$1 \le p < n$ are the intended ones.
+
+Source: as defined on the repository page
+`counting-scaffoldings-and-the-prior-adjacency-probability.md` in the folder
+`phylogenetic-scaffolding-by-ancestral-adjacencies/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`
+`median-and-closest-permutation-problems/`, which credits [Y. Anselmetti, V. Berry, C. Chauve,
+A. Chateau, E. Tannier, S. Bérard, *Ancestral gene synteny reconstruction improves extant species
+scaffolding*][anselmetti2015ancestral] (Methods (partition of adjacencies, a priori adjacency
+probability, Lemma 1 and the dynamic programming scheme)) (not read; unverified). -/
 noncomputable def fragmentation (n p : ℕ) : ℝ := ((n : ℝ) - p) / (2 * n * (n - 1))
 
 theorem natCard_mem_eq_card_filter (n p : ℕ) (P : Finset (Sym2 (Fin n × Bool)) → Prop)
@@ -997,12 +1023,43 @@ def GenesAdjacent (m : Fin n → ℕ) (S : Finset (Sym2 (Fin n × Bool))) (g₁ 
     Prop :=
   DataAdjacent m g₁ g₂ ∨ ∃ x y, s(x, y) ∈ S ∧ endGene m x = g₁ ∧ endGene m y = g₂
 
--- The proportion of the scaffoldings in which the genes `g₁` and `g₂` are adjacent.
+/-- **Prior adjacency probability of two genes.** For $n$ linear contigs, contig $i$ carrying the
+genes $(i, 0), \dots, (i, m_i - 1)$ in order, $p$ chromosomes and two genes $g_1$, $g_2$, the
+probability $P(g_1 \sim g_2)$ that $g_1$ and $g_2$ are adjacent in a uniformly random scaffolding
+of the contigs into $p$ chromosomes: consecutive genes of one contig, or genes at contig ends whose
+extremities the scaffolding joins.
+
+Allowing $n$ and $p$ for which no scaffolding exists is introduced here, where the value is $0$ by
+the convention $x / 0 = 0$; the $1 \le p \le n$ are the intended ones. Allowing contigs with
+$m_i = 0$, whose two extremities both belong to the pair $(i, 0)$, and pairs that are not genes is
+introduced here as well; the page's contigs carry genes, and its $g_1$ and $g_2$ are genes.
+
+Source: as defined on the repository page
+`counting-scaffoldings-and-the-prior-adjacency-probability.md` in the folder
+`phylogenetic-scaffolding-by-ancestral-adjacencies/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`
+`median-and-closest-permutation-problems/`, which credits [Y. Anselmetti, V. Berry, C. Chauve,
+A. Chateau, E. Tannier, S. Bérard, *Ancestral gene synteny reconstruction improves extant species
+scaffolding*][anselmetti2015ancestral] (Methods (partition of adjacencies, a priori adjacency
+probability, Lemma 1 and the dynamic programming scheme)) (not read; unverified). -/
 noncomputable def geneAdjacencyProbability (n p : ℕ) (m : Fin n → ℕ) (g₁ g₂ : Fin n × ℕ) : ℝ :=
   Nat.card {S : Finset (Sym2 (Fin n × Bool)) // IsScaffolding n p S ∧ GenesAdjacent m S g₁ g₂} /
     scaffoldingCount n p
 
--- The correction `ρ`: `4` if both contigs are single genes, `2` if exactly one is, `1` otherwise.
+/-- **Correction factor $\rho$ of a gene adjacency.** For two contigs carrying $m_1$ and $m_2$
+genes, $\rho = 4$ if both contigs are single genes ($m_1 = m_2 = 1$), $2$ if exactly one is, and
+$1$ otherwise.
+
+Allowing contigs with $m = 0$ is introduced here; the page's contigs carry genes.
+
+Source: as defined on the repository page
+`counting-scaffoldings-and-the-prior-adjacency-probability.md` in the folder
+`phylogenetic-scaffolding-by-ancestral-adjacencies/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`
+`median-and-closest-permutation-problems/`, which credits [Y. Anselmetti, V. Berry, C. Chauve,
+A. Chateau, E. Tannier, S. Bérard, *Ancestral gene synteny reconstruction improves extant species
+scaffolding*][anselmetti2015ancestral] (Methods (partition of adjacencies, a priori adjacency
+probability, Lemma 1 and the dynamic programming scheme)) (not read; unverified). -/
 def rho (m₁ m₂ : ℕ) : ℕ := if m₁ = 1 ∧ m₂ = 1 then 4 else if m₁ = 1 ∨ m₂ = 1 then 2 else 1
 
 theorem Admissible.eq_of_mem_of_fst_eq {S : Finset (Sym2 (Fin n × Bool))} (hS : Admissible S)

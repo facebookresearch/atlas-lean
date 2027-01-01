@@ -22,7 +22,7 @@ For finite automata the same property is PSPACE-complete, by the same paper.
 
 ## Proof depends on
 
-- [Language and trace equivalence of labeled Petri nets are undecidable](language-and-trace-equivalence-are-undecidable.md)
+- [Trace equivalence of labeled Petri nets is undecidable](../trace-and-language-equivalence/trace-equivalence-is-undecidable.md) (the language of all finite observations, with no final marking test).
 
 ## Expansion
 

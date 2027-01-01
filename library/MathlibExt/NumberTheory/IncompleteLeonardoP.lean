@@ -41,19 +41,17 @@ Source: Belkhir and Tan, INTEGERS 25 (2025), Article A57, display (4). -/
 theorem incompleteLeonardoP_zero (p n : ℕ) : incompleteLeonardoP p n 0 = 1 := by
   simp [incompleteLeonardoP]
 
--- The binomial identity works for every cutoff and also for p = 0.
-set_option linter.unusedVariables false in
-/-- **Recurrence for incomplete Leonardo p-numbers.** For natural numbers $p \ge 1$, $n > p$ and
-$k \le \lfloor n/(p+1) \rfloor$, the incomplete Leonardo $p$-numbers $\mathcal{L}_{p,m}(j)$
-satisfy
+/-- **Recurrence for incomplete Leonardo p-numbers.** For all natural numbers $p$, $n > p$, and
+$k$, the incomplete Leonardo $p$-numbers $\mathcal{L}_{p,m}(j)$ satisfy
 $$
 \mathcal{L}_{p,n}(k + 1) = \mathcal{L}_{p,n-1}(k + 1) + \mathcal{L}_{p,n-p-1}(k) + p.
 $$
 
 Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 6. -/
-theorem incompleteLeonardoP_succ (p n k : ℕ) (hp : 1 ≤ p) (hn : p < n)
-    (hk : k ≤ n / (p + 1)) :
+Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 6.
+The source assumes $p \ge 1$ and $k \le \lfloor n/(p+1) \rfloor$; the general natural-number case
+is derived here. -/
+theorem incompleteLeonardoP_succ (p n k : ℕ) (hn : p < n) :
     incompleteLeonardoP p n (k + 1) =
       incompleteLeonardoP p (n - 1) (k + 1) + incompleteLeonardoP p (n - p - 1) k + p := by
   have pascal (i : ℕ) :

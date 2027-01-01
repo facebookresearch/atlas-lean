@@ -6,19 +6,11 @@ Start from the unstable base data $\omega_{0,1}(z) := y(z)\,dx(z)$ and $\omega_{
 
 $$K_a(z_0, z) := \frac{\frac{1}{2} \int_{\sigma_a(z)}^z B(z_0, \cdot)}{\omega_{0,1}(z) - \omega_{0,1}(\sigma_a(z))} = \frac{\frac{1}{2} \int_{\sigma_a(z)}^z B(z_0, \cdot)}{(y(z) - y(\sigma_a(z)))\, dx(z)}.$$
 
-Since $dy(a) \ne 0$ and $dx$ has a simple zero at $a$, the denominator $(y(z) - y(\sigma_a(z)))\,dx(z)$ vanishes to order $2$ at $z = a$, while the numerator vanishes to order $1$, so $K_a(z_0, z)$ has a simple pole at $z = a$. For every $(g, n)$ with $2g - 2 + (n + 1) > 0$ and $I = (z_1, \dots, z_n)$, the **Eynard–Orantin topological recursion** defines
+Since $dy(a) \ne 0$ and $dx$ has a simple zero at $a$, the denominator $(y(z) - y(\sigma_a(z)))\,dx(z)$ vanishes to order $2$ at $z = a$, while for fixed $z_0 \ne a$ the numerator vanishes to order at least $1$, so $K_a(z_0, \cdot)$ has at most a simple pole at $a$; both are exact when $B(z_0, a) \ne 0$. For every $(g, n)$ with $2g - 2 + (n + 1) > 0$ and $I = (z_1, \dots, z_n)$, the **Eynard–Orantin topological recursion** defines
 
 $$\omega_{g,n+1}(z_0, I) := \sum_{a \in \mathcal{R}} \operatorname{Res}_{z = a} K_a(z_0, z) \left[ \omega_{g-1, n+2}(z, \sigma_a(z), I) + \sum_{\substack{g_1 + g_2 = g \\ J \sqcup K = I}}^{\text{no }(0,1)} \omega_{g_1, |J|+1}(z, J) \, \omega_{g_2, |K|+1}(\sigma_a(z), K) \right],$$
 
 where the superscript excludes terms containing $\omega_{0,1}$ (i.e., $(g_1, |J|) = (0, 0)$ or $(g_2, |K|) = (0, 0)$), and $\omega_{-1, n} := 0$. Every term inside the brackets has strictly smaller Euler index $2g' - 2 + n'$, so $\omega_{g,n}$ is uniquely determined by induction on $2g - 2 + n \ge 1$.
-
-## Depends on
-
-- [Eynard–Orantin spectral curve](eynard-orantin-spectral-curve.md)
-
-## Proof depends on
-
-- [Eynard–Orantin spectral curve](eynard-orantin-spectral-curve.md)
 
 ## Sources
 

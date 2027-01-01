@@ -80,11 +80,11 @@ private theorem earlyImpulse_transform : zTransform earlyImpulse 2 = 6 := by
 
 -- A delay moves the impulse from `-1` to `1` and changes the exponent from `1` to `-1`.
 example : zTransform (ControlTheory.shiftₗ ℂ ℂ 2 earlyImpulse) 2 = 3 / 2 := by
-  rw [zTransform_shift earlyImpulse_roc, earlyImpulse_transform]
+  rw [zTransform_shift earlyImpulse_roc.1, earlyImpulse_transform]
   norm_num [zpow_neg, zpow_natCast]
 
 example : zTransform (ControlTheory.shiftₗ ℂ ℂ (-1) earlyImpulse) 2 = 12 := by
-  rw [zTransform_shift earlyImpulse_roc, earlyImpulse_transform]
+  rw [zTransform_shift earlyImpulse_roc.1, earlyImpulse_transform]
   norm_num
 
 example : (2 : ℂ) ∈ roc (ControlTheory.shiftₗ ℂ ℂ (-1) earlyImpulse) := by
@@ -106,7 +106,7 @@ private theorem twoTap_roc : (2 : ℂ) ∈ oneSidedRoc twoTap := by
   exact hs (by simp [twoTap_zero_off n hn])
 
 private theorem twoTap_transform : zTransformOneSided twoTap 2 = 5 := by
-  rw [zTransformOneSided_eq_tsum twoTap_roc, tsum_eq_sum (s := ({0, 1} : Finset ℕ))]
+  rw [zTransformOneSided_eq_tsum, tsum_eq_sum (s := ({0, 1} : Finset ℕ))]
   · norm_num [twoTap, Finset.sum_pair, zpow_neg, zpow_natCast]
   · intro n hn
     simp [twoTap_zero_off n hn]

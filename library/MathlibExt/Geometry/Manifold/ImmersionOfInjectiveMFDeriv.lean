@@ -11,8 +11,8 @@ module
 
 public import Mathlib.Geometry.Manifold.Immersion
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.LocallyConvex.HahnBanach
+import MathlibExt.Geometry.Manifold.LocalDiffeomorphOfBijectiveMFDeriv
 
 /-!
 # Immersions from injective manifold differentials
@@ -27,69 +27,6 @@ open scoped Topology ContDiff
 open Function Set Manifold
 
 noncomputable section
-
-private theorem immersionInj_iftHomeomorph
-    {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
-    [IsRCLikeNormedField 𝕜]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    {n : ℕ∞ω} {g : E → F} {U : Set E} {a : E} {g' : E ≃L[𝕜] F}
-    (hn : 1 ≤ n) (hU : IsOpen U) (ha : a ∈ U) (hg : ContDiffOn 𝕜 n g U)
-    (hderiv : HasFDerivAt g (g' : E →L[𝕜] F) a) :
-    ∃ h : OpenPartialHomeomorph E F, a ∈ h.source ∧ h.source ⊆ U ∧
-      ⇑h = g ∧ ContDiffOn 𝕜 n h h.source ∧ ContDiffOn 𝕜 n h.symm h.target := by
-  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
-  have hn0 : n ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hn)
-  have hga : ContDiffAt 𝕜 n g a := hg.contDiffAt (hU.mem_nhds ha)
-  have hcont : ContinuousOn (fderiv 𝕜 g) U :=
-    hg.continuousOn_fderiv_of_isOpen hU hn
-  set W : Set E := U ∩ (fderiv 𝕜 g) ⁻¹'
-    Set.range ContinuousLinearEquiv.toContinuousLinearMap with hWdef
-  have hWopen : IsOpen W := by
-    rw [hWdef]
-    exact hcont.isOpen_inter_preimage hU ContinuousLinearEquiv.isOpen
-  have haW : a ∈ W := by
-    refine ⟨ha, g', ?_⟩
-    exact hderiv.fderiv.symm
-  set h0 := hga.toOpenPartialHomeomorph g hderiv hn0 with hh0def
-  have h0coe : ⇑h0 = g := ContDiffAt.toOpenPartialHomeomorph_coe hga hderiv hn0
-  have hamem : a ∈ h0.source :=
-    ContDiffAt.mem_toOpenPartialHomeomorph_source hga hderiv hn0
-  set h := h0.restrOpen W hWopen with hhdef
-  have hcoe : ⇑h = g := by
-    rw [hhdef, OpenPartialHomeomorph.coe_restrOpen]
-    exact h0coe
-  have hsource : h.source = h0.source ∩ W := by
-    rw [hhdef]
-    exact OpenPartialHomeomorph.restrOpen_source h0 W hWopen
-  refine ⟨h, ?_, ?_, hcoe, ?_, ?_⟩
-  · rw [hsource]
-    exact ⟨hamem, haW⟩
-  · intro z hz
-    rw [hsource, hWdef] at hz
-    exact hz.2.1
-  · rw [hcoe]
-    exact hg.mono fun z hz => by
-      rw [hsource, hWdef] at hz
-      exact hz.2.1
-  · intro y hy
-    have hxy : h.symm y ∈ h0.source ∩ W := by
-      have hbase : h.symm y ∈ h.source := h.map_target hy
-      rwa [hsource] at hbase
-    obtain ⟨-, hxU, hxrange⟩ := hWdef ▸ hxy
-    obtain ⟨e, he⟩ := hxrange
-    have hAt : ContDiffAt 𝕜 n g (h.symm y) := hg.contDiffAt (hU.mem_nhds hxU)
-    have hHas : HasFDerivAt g (e : E →L[𝕜] F) (h.symm y) := by
-      have hbase := (hAt.differentiableAt hn0).hasFDerivAt
-      rw [← he] at hbase
-      exact hbase
-    have hHas' : HasFDerivAt h (e : E →L[𝕜] F) (h.symm y) := by
-      rw [hcoe]
-      exact hHas
-    have hAt' : ContDiffAt 𝕜 n h (h.symm y) := by
-      rw [hcoe]
-      exact hAt
-    exact (h.contDiffAt_symm hy hHas' hAt').contDiffWithinAt
 
 private theorem immersionInj_contDiffOn_writtenInExtChartAt
     {𝕜 E E' H G M N : Type*} [NontriviallyNormedField 𝕜]
@@ -302,21 +239,21 @@ theorem Manifold.IsImmersionAt.of_injective_mfderiv_of_closedComplemented_range
     convert hsum using 1
     ext z
     simp [Ψ, incl, Function.comp_def]
-  obtain ⟨q, hxq, hqsource, hqcoe, hqsmooth, hqsymmsmooth⟩ :=
-    immersionInj_iftHomeomorph (g := Ψ)
-      (U := U ×ˢ (Set.univ : Set hcompl.complement))
-      (a := (x0, (0 : hcompl.complement))) (g' := e) hn
-      (hUopen.prod isOpen_univ)
-      ⟨hxU, mem_univ (0 : hcompl.complement)⟩ hΨsmooth hΨderiv
+  have hΨnear : ∀ᶠ z in 𝓝 (x0, (0 : hcompl.complement)), ContDiffAt 𝕜 n Ψ z := by
+    have hopen : IsOpen (U ×ˢ (Set.univ : Set hcompl.complement)) := hUopen.prod isOpen_univ
+    filter_upwards [hopen.mem_nhds ⟨hxU, mem_univ _⟩] with z hz
+    exact hΨsmooth.contDiffAt (hopen.mem_nhds hz)
+  have hloc := hΨderiv.isLocalDiffeomorphAt hn hΨnear
+  let q := hloc.localInverse.symm.toOpenPartialHomeomorph
   have hyq : extChartAt J (f x) (f x) ∈ q.target := by
-    have h := q.map_source hxq
-    rw [congrFun hqcoe (x0, 0)] at h
+    have h : Ψ (x0, 0) ∈ q.target := hloc.localInverse_mem_source
     simpa [Ψ, g, x0, writtenInExtChartAt, extChartAt_to_inv] using h
   obtain ⟨codChart, hfxcod, hcodAtlas, hcodEq⟩ :=
-    immersionInj_codChart q e hqsmooth hqsymmsmooth (f x) hyq
+    immersionInj_codChart q e hloc.localInverse.symm.contMDiffOn.contDiffOn
+      hloc.contMDiffOn_localInverse.contDiffOn (f x) hyq
   set V : Set E := (fun u => (u, (0 : hcompl.complement))) ⁻¹' q.source with hVdef
   have hVopen : IsOpen V := q.open_source.preimage (continuous_id.prodMk continuous_const)
-  have hxV : x0 ∈ V := hxq
+  have hxV : x0 ∈ V := hloc.localInverse_mem_target
   set s : Set M := (extChartAt I x).source ∩ (extChartAt I x) ⁻¹' V with hsdef
   have hsopen : IsOpen s := by
     rw [hsdef]
@@ -353,11 +290,8 @@ theorem Manifold.IsImmersionAt.of_injective_mfderiv_of_closedComplemented_range
     rwa [hueq] at this
   change codChart.extend J (f ((domChart.extend I).symm u)) = e (u, 0)
   rw [congrFun hcodEq (f ((domChart.extend I).symm u))]
-  change e (q.symm (g u)) = e (u, 0)
-  have hqu : q (u, (0 : hcompl.complement)) = g u := by
-    rw [congrFun hqcoe (u, 0)]
-    simp [Ψ]
-  rw [← hqu, q.left_inv huq]
+  change e (hloc.localInverse (g u)) = e (u, 0)
+  simpa [Ψ] using congrArg e (hloc.localInverse_left_inv huq)
 
 namespace MathlibExt.Geometry.Manifold.ImmersionOfInjectiveMFDerivWanted
 

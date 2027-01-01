@@ -214,7 +214,7 @@ lemma crossWiredGraph_adj_boxVertIncl (d n : ℕ)
 
 lemma crossWiredGraph_adj_inner_right (d n : ℕ)
     (ω : ConfigSpace (Sym2 (boxVerts d n))) {u w : boxVerts d (n + 1)}
-    (_hu : IsInnerVert d n u) (h : (crossWiredGraph d n ω).Adj u w) :
+    (h : (crossWiredGraph d n ω).Adj u w) :
     IsInnerVert d n w := by
   rw [crossWiredGraph, wiredGraph_adj] at h
   rcases h with ⟨_, hopen⟩ | ⟨_, _, hbw⟩
@@ -228,7 +228,7 @@ lemma crossWiredGraph_reachable_inner (d n : ℕ)
   rw [SimpleGraph.reachable_iff_reflTransGen] at h
   induction h with
   | refl => exact hu
-  | tail _ hadj ih => exact crossWiredGraph_adj_inner_right d n ω ih hadj
+  | tail _ hadj _ => exact crossWiredGraph_adj_inner_right d n ω hadj
 
 lemma crossWiredGraph_reachable_of_inner (d n : ℕ)
     (ω : ConfigSpace (Sym2 (boxVerts d n))) {x y : boxVerts d n}
@@ -265,7 +265,7 @@ lemma inner_reachable_of_crossWiredGraph (d n : ℕ)
     (wiredGraph (boxGraph d n) (boxBoundary d n) ω).Reachable x y :=
   reachable_of_reachable_image (boxVertIncl_injective d n)
     (fun x w hxw => (isInnerVert_iff_range d n w).mp
-      (crossWiredGraph_adj_inner_right d n ω (isInnerVert_boxVertIncl d n x) hxw))
+      (crossWiredGraph_adj_inner_right d n ω hxw))
     (fun x y hxy => (crossWiredGraph_adj_boxVertIncl d n ω x y).mp hxy) h
 
 /-! ## C. Clusters of the extended configuration -/
@@ -518,7 +518,7 @@ closed, the random-cluster measure on `Λ_{n+1}` with the boundary of `Λ_n` wir
 random-cluster measure on `Λ_n` (Grimmett, *The Random-Cluster Model*, 2006, Lemma 4.13).
 -/
 theorem condBcProb_crossExt_eq_wiredFkProb (d n : ℕ) {p q : ℝ}
-    (_hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (ω : ConfigSpace (Sym2 (boxVerts d n))) :
+    (hp1 : p < 1) (hq : 0 < q) (ω : ConfigSpace (Sym2 (boxVerts d n))) :
     condBcProb (boxGraph d (n + 1))
         (StatMech.Lattice.boundaryCliqueGraph (innerBdry d n)) p q
         (innerEdgeFinset d n) (fun _ => false) (crossExt d n ω)
@@ -568,7 +568,7 @@ lemma crossWiredGraphAdd_adj_inner_right (d n : ℕ)
     IsInnerVert d n w := by
   rw [crossWiredGraphAdd, SimpleGraph.sup_adj] at h
   rcases h with hcross | hd
-  · exact crossWiredGraph_adj_inner_right d n ω hu hcross
+  · exact crossWiredGraph_adj_inner_right d n ω hcross
   · exact absurd hu (hD hd)
 
 lemma crossWiredGraphAdd_not_adj_inner_annulus (d n : ℕ)
@@ -794,7 +794,7 @@ lemma inducedBcZ_innerEdgeFinset_add (d n : ℕ) {p q : ℝ}
   inducedBcZ_innerEdgeFinset_of_bcWeight d n (fun ω => bcWeight_crossExt_add d n ω hD)
 
 lemma condBcProb_crossExt_eq_wiredFkProb_add (d n : ℕ) {p q : ℝ}
-    (_hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (ω : ConfigSpace (Sym2 (boxVerts d n)))
+    (hp1 : p < 1) (hq : 0 < q) (ω : ConfigSpace (Sym2 (boxVerts d n)))
     {D : SimpleGraph (boxVerts d (n + 1))} [DecidableRel D.Adj]
     (hD : IsAnnulusWiring d n D) :
     condBcProb (boxGraph d (n + 1))

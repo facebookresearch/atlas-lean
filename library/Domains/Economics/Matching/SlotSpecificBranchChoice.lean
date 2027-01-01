@@ -161,7 +161,11 @@ demand if a larger offered set never yields fewer chosen contracts.
 
 The contract $y$ plays the role of $y_2$ in the first example and of $y_1$ in the second.
 
-Source: Derived here from the [statement that slot-specific branch choice can fail unilateral substitutability and the law of aggregate demand](https://github.com/facebookresearch/atlas-lean/blob/adf12ef2541ec281ab7806fdd644fb442d57c3ba/graph/roadmap/GameTheory/matching-markets/school-choice-and-priority-design/slot-specific-priorities/slot-specific-branch-choice-can-fail-unilateral-substitutability-and-the-law-of-aggregate-demand.md), which credits [Kominers and Sönmez, *Matching with slot-specific priorities: Theory* (Section 2.2, Examples 1 and 2)][kominers2016matching] (not read; unverified). -/
+Source: Derived here from the repository page *Slot-specific branch choice can fail unilateral
+substitutability and the law of aggregate demand* in the folder `slot-specific-priorities` under
+`graph/roadmap/GameTheory/matching-markets/school-choice-and-priority-design`, which credits
+[Kominers and Sönmez, *Matching with slot-specific priorities: Theory* (Section 2.2, Examples 1 and
+2)][kominers2016matching] (not read; unverified). -/
 theorem not_isUnilaterallySubstitutable_and_not_satisfiesLawOfAggregateDemand
     (prio prio' : ∀ b : Unit, Fin (twoSlots b) →
       StrictTotalOrder (Option { x : Fin 3 // exampleBranch x = b }))
@@ -274,7 +278,11 @@ demand if a larger offered set never yields fewer chosen contracts.
 
 The contract $y$ plays the role of $y_2$ in the first example and of $y_1$ in the second.
 
-Source: Derived here from the [statement that slot-specific branch choice can fail unilateral substitutability and the law of aggregate demand](https://github.com/facebookresearch/atlas-lean/blob/adf12ef2541ec281ab7806fdd644fb442d57c3ba/graph/roadmap/GameTheory/matching-markets/school-choice-and-priority-design/slot-specific-priorities/slot-specific-branch-choice-can-fail-unilateral-substitutability-and-the-law-of-aggregate-demand.md), which credits [Kominers and Sönmez, *Matching with slot-specific priorities: Theory* (Section 2.2, Examples 1 and 2)][kominers2016matching] (not read; unverified). -/
+Source: Derived here from the repository page *Slot-specific branch choice can fail unilateral
+substitutability and the law of aggregate demand* in the folder `slot-specific-priorities` under
+`graph/roadmap/GameTheory/matching-markets/school-choice-and-priority-design`, which credits
+[Kominers and Sönmez, *Matching with slot-specific priorities: Theory* (Section 2.2, Examples 1 and
+2)][kominers2016matching] (not read; unverified). -/
 theorem exists_not_isUnilaterallySubstitutable_and_not_satisfiesLawOfAggregateDemand :
     ∃ prio prio' : ∀ b : Unit, Fin (twoSlots b) →
         StrictTotalOrder (Option { x : Fin 3 // exampleBranch x = b }),

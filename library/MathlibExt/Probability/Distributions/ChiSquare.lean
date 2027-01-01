@@ -195,11 +195,11 @@ theorem Iio_subset_integrableExpSet_chiSquareMeasure {p : ℕ} (hp : 0 < p) :
   exact Iio_subset_integrableExpSet_gammaMeasure (by positivity) (by norm_num)
 
 theorem Ioo_subset_interior_integrableExpSet_chiSquareMeasure {p : ℕ}
-    (hp : 0 < p) {ε : ℝ} (hε : 0 < ε) (hε2 : ε < 1 / 2) :
+    (hp : 0 < p) {ε : ℝ} (hε2 : ε < 1 / 2) :
     Ioo (-ε) ε ⊆ interior (integrableExpSet id (chiSquareMeasure p)) := by
   unfold chiSquareMeasure
   exact Ioo_subset_interior_integrableExpSet_gammaMeasure (by positivity)
-    (by norm_num) hε hε2
+    (by norm_num) hε2
 
 /-- **The square of a standard normal variable is chi-square with one degree of freedom**, as
 an identity of measures on `ℝ`. (Moved here from the likelihood-ratio development so that
@@ -213,7 +213,7 @@ theorem gaussianReal_map_sq :
     Ioo_subset_interior_integrableExpSet_map_sq_stdGaussian (by norm_num)
   have h2 : Set.Ioo (-(1 / 4 : ℝ)) (1 / 4) ⊆
       interior (integrableExpSet id (chiSquareMeasure 1)) :=
-    Ioo_subset_interior_integrableExpSet_chiSquareMeasure one_pos (by norm_num) (by norm_num)
+    Ioo_subset_interior_integrableExpSet_chiSquareMeasure one_pos (by norm_num)
   have hF : AnalyticOnNhd ℂ (complexMGF id μ) S :=
     analyticOnNhd_complexMGF.mono fun z hz => h1 hz
   have hG : AnalyticOnNhd ℂ (complexMGF id (chiSquareMeasure 1)) S :=

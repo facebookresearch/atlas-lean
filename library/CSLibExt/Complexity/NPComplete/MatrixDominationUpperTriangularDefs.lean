@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.MatrixDominationDefs
 /-!
 # MATRIX DOMINATION for upper triangular matrices: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MatrixDominationUpperTriangularWanted` use, moved here unchanged so
-that their proofs can import them.
+These are the definitions of MATRIX DOMINATION for upper triangular matrices: the restriction
+`UpperTriangular` and the decision problem.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

@@ -18,7 +18,8 @@ composition of coordinate changes.
 
 ## Proof depends on
 
-- [Complex cobordism cooperations](mu-cooperations.md)
+- [Geometric structure maps for complex cobordism cooperations](complex-cobordism-cooperations/geometric-structure-maps.md)
+- [The Landweber–Novikov theorem on complex cobordism cooperations](complex-cobordism-cooperations/landweber-novikov-theorem.md)
 
 ## Sources
 

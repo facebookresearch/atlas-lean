@@ -55,6 +55,20 @@ example (n : ℕ) : ¬ IsNRepresentableDensity n 0 := by
   simp only [Pi.zero_apply, integral_zero] at h
   exact Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n) h.symm
 
+-- Representability does not change when the density changes on a null set.
+example (n : ℕ) {ρ ρ' : PhysicalSpace → ℝ} (h : ρ =ᵐ[volume] ρ')
+    (hρ : IsNRepresentableDensity n ρ) : IsNRepresentableDensity n ρ' := by
+  obtain ⟨h0, ⟨g, hu, hg, hw⟩, hi⟩ := hρ
+  have hsqrt : (fun x => (Real.sqrt (ρ x) : ℂ)) =ᵐ[volume] fun x => (Real.sqrt (ρ' x) : ℂ) :=
+    h.mono fun x hx => by simp only [hx]
+  refine ⟨?_, ⟨g, hu.ae_eq hsqrt, hg, fun φ hφ hc i => ?_⟩, ?_⟩
+  · filter_upwards [h0, h] with x hx hx'
+    rwa [← hx']
+  · rw [← hw φ hφ hc i]
+    exact integral_congr_ae (hsqrt.mono fun x hx => by simp only [← hx])
+  · rw [← hi]
+    exact integral_congr_ae (h.mono fun x hx => hx.symm)
+
 example (q n : ℕ) (y : PhysicalSpace) :
     stateDensity (0 : (Fin (n + 1) → Fin q) → (Fin (n + 1) → PhysicalSpace) → ℂ) y = 0 := by
   simp [stateDensity]

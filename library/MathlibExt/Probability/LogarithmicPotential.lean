@@ -35,7 +35,7 @@ This is defined for every measure `μ`: when both `∫ ℓ⁻` and `∫ ℓ⁺` 
 the value is `-∞` (`⊥`) by the `EReal` subtraction convention `⊤ - ⊤ = ⊥`
 (`EReal.sub_top`). See `logarithmicPotential_locallyIntegrable` for probability measures
 with finite logarithmic moment. -/
-public noncomputable def logarithmicPotential (μ : Measure ℂ) (z : ℂ) : EReal :=
+@[expose] public noncomputable def logarithmicPotential (μ : Measure ℂ) (z : ℂ) : EReal :=
   let ℓ : ℂ → EReal := fun w => ENNReal.log (ENNReal.ofReal ‖z - w‖)
   ((∫⁻ w, (-ℓ w).toENNReal ∂μ) : EReal) - ((∫⁻ w, (ℓ w).toENNReal ∂μ) : EReal)
 

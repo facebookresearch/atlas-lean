@@ -51,7 +51,7 @@ variable {n : ℕ} {Ω : Set (E n)}
 
 -- Flatten the boundary near x by a map with derivative the identity. Its local inverse
 -- maps a bounded piece of the kernel of the defining differential onto a boundary patch.
-private theorem finiteSurface (h : IsSmoothBoundedDomain Ω) :
+public theorem finiteSurface (h : IsSmoothBoundedDomain Ω) :
     IsFiniteMeasure (surfaceMeasure Ω) := by
   obtain ⟨ρ, hρ, heq, hreg⟩ := h.exists_definingFunction
   have hz : ∀ y ∈ frontier Ω, ρ y = 0 := by
@@ -210,7 +210,7 @@ private theorem stepIntegral {τ : ℝ} (hτ : 0 < τ) {f : ℝ → ℝ} (hf : C
 
 -- If the weighted mass increased, localise the rising and falling edges of the test
 -- where its values are separated. Each edge has derivative of integral one before subtraction.
-private theorem weakAntitone {m : ℝ → ℝ} {k q a b τ : ℝ} (ha : 0 < a) (hab : a < b)
+public theorem weakAntitone {m : ℝ → ℝ} {k q a b τ : ℝ} (ha : 0 < a) (hab : a < b)
     (hb : b < τ) (hm : ContinuousOn m (Icc 0 τ))
     (hw : ∀ θ : ℝ → ℝ, IsTimeTest τ θ → (∀ t, 0 ≤ θ t) → (∀ t < a, θ t = 0) →
       (∫ t in Ioo 0 τ, (k * θ t - deriv θ t) * m t) ≤ k * q * ∫ t in Ioo 0 τ, θ t) :

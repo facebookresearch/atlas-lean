@@ -12,6 +12,8 @@ with the [quasi-sure support](quasi-sure-support.md). A set-valued map $\Psi$ fr
 
 $$\Lambda^\circ(\omega) = \{y \in \mathbb R^d : y \cdot X(\omega, \cdot) \ge 0\ \mathcal P(\omega)\text{-quasi surely}\}.$$
 
+For the last identity, suppose that $y \cdot v < 0$ for some $v \in \Lambda(\omega)$. The open half-space $\{z \in \mathbb R^d : y \cdot z < 0\}$ contains $v$, so $X(\omega, \cdot)$ falls into it with positive probability under some $P \in \mathcal P(\omega)$: otherwise $\Lambda(\omega)$ without this half-space would be a smaller closed set of full measure. Thus $P\{y \cdot X(\omega, \cdot) < 0\} > 0$. Conversely, $X(\omega, \cdot) \in \Lambda(\omega)$ almost surely under every $P \in \mathcal P(\omega)$.
+
 ## Depends on
 
 - [Quasi-sure support of a family of laws](quasi-sure-support.md)
@@ -24,11 +26,10 @@ $$\Lambda^\circ(\omega) = \{y \in \mathbb R^d : y \cdot X(\omega, \cdot) \ge 0\ 
 - [Borel images and preimages of analytic sets](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-images-and-preimages-of-analytic-sets.md)
 - [Analytic sets are universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md)
 - [Quasi-sure support of a family of laws](quasi-sure-support.md)
-
-## Expansion
-
-A proof needs two facts from Rockafellar, "Integral functionals, normal integrands and measurable selections" (1976): for set-valued maps into $\mathbb R^d$, measurability against open sets is equivalent to measurability against closed sets (Proposition 1A), and the polar cone of a measurable closed-valued map is measurable. Each needs its own page, linked here. Until these are in place, this page is not ready.
+- [Open hit sets of a quasi-sure support are analytic](analytic-open-hits-of-quasi-sure-support.md)
+- [Open and closed hit tests for closed-valued Euclidean maps](open-and-closed-hit-tests.md)
+- [Universal measurability of the positive polar cone](universal-measurability-of-the-positive-polar-cone.md)
 
 ## Sources
 
-- B. Bouchard and M. Nutz, "Arbitrage and duality in nondominated discrete-time models", *The Annals of Applied Probability* 25(2):823–859, 2015, <https://doi.org/10.1214/14-AAP1011>: Section 4.1, Remark 4.1 and Lemma 4.3 with its proof (PDF pp. 18–20).
+- B. Bouchard and M. Nutz, "Arbitrage and duality in nondominated discrete-time models", *The Annals of Applied Probability* 25(2):823–859, 2015, <https://doi.org/10.1214/14-AAP1011>: Section 4.1, Remark 4.1 and Lemma 4.3 with its proof (PDF pp. 18–20 of [arXiv:1305.6008v3](https://arxiv.org/abs/1305.6008v3)).

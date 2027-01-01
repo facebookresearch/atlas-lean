@@ -90,7 +90,8 @@ E. H. el Abdalaoui, "A generalization of Littlewood's L^α flat theorem, α > 0"
 (2025, unrefereed), https://arxiv.org/abs/2509.04212; P. Balister, B. Bollobás, R. Morris, J.
 Sahasrabudhe and M. Tiba, "Flat Littlewood polynomials exist", Ann. of Math. (2) 192 (2020),
 977–1004.
--/
+
+Sources: One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
 end MathlibExt.Analysis.ErdosProblem1150Wanted

@@ -17,6 +17,14 @@ A clean decomposition writes a ring element as the sum of an invertible element 
 - [Clean decompositions relative to an ideal](relative.md)
 - [The nilradical cleanness criterion for every prime ideal to be maximal](nilradical.md)
 - [Clean decompositions relative to the Jacobson radical](jacobson.md)
+- [Local rings are clean](local-rings-are-clean.md)
+- [Local–global solvability over algebras of a clean ring](clean-ring-local-global-solvability.md)
+- [Zero-ideal cleanness characterizes von Neumann regular rings](zero-clean-von-neumann-regular.md)
+- [Lifting an idempotent by complementing a Jacobson-clean witness](jacobson-clean-idempotent-lift.md)
+- [Testing a nilradical-clean decomposition on the prime spectrum](nilradical-clean-decomposition-on-the-prime-spectrum.md)
+- [Principal vanishing loci and idempotent-generated powers](principal-vanishing-loci-and-idempotent-generated-powers.md)
+- [Principal Zariski opens of the maximal spectrum](maximal-spectrum-principal-opens.md)
+- [Complementary idempotent opens separate principal closed sets for elements summing to one](idempotent-separation-of-principal-closed-sets.md)
 
 ## Sources
 

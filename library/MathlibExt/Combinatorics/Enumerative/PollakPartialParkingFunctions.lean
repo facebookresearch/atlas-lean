@@ -916,95 +916,46 @@ private theorem emb_ne_extra (t : ℕ) (x : Fin t) : emb t x ≠ extra t := by
   rw [emb_val, extra_val] at h
   omega
 
+/-- If `[a, k)` is occupied and `k` is free, the clockwise search stops at `k`,
+including when `k = t` is the extra spot. -/
+private theorem firstFree_of_interval {t : ℕ} {ol : Finset (Fin t)}
+    {occ : Finset (ZMod (t + 1))} (himg : occ = ol.image (emb t)) (hc : occ.card < t + 1)
+    (a : Fin t) (k : ℕ) (ha : a.val ≤ k) (hk : k ≤ t) (hfree : (k : ZMod (t + 1)) ∉ occ)
+    (hfull : ∀ x : Fin t, a.val ≤ x.val → x.val < k → x ∈ ol) :
+    firstFree t occ (emb t a) hc = k := by
+  have hray : emb t a + ↑(k - a.val) = (k : ZMod (t + 1)) := by
+    rw [emb, ← Nat.cast_add, Nat.add_sub_of_le ha]
+  have hfind : Nat.find (ray_free_exists t occ (emb t a) hc) = k - a.val := by
+    refine (Nat.find_eq_iff _).2 ⟨?_, ?_⟩
+    · rwa [hray]
+    · intro j hj hfree'
+      have hjk : a.val + j < k := Nat.lt_sub_iff_add_lt'.mp hj
+      have hmem := hfull ⟨a.val + j, hjk.trans_le hk⟩ (Nat.le_add_right _ _) hjk
+      rw [emb, ← Nat.cast_add, himg] at hfree'
+      exact hfree' (Finset.mem_image_of_mem (emb t) hmem)
+  rw [firstFree, hfind, hray]
+
 /-- Circle parking from a linear-range spot finds the linear take. -/
 private theorem bridge_some (t : ℕ) (ol : Finset (Fin t)) (a b : Fin t)
     (occ : Finset (ZMod (t + 1))) (himg : occ = ol.image (emb t))
     (hc : occ.card < t + 1)
     (hff : linFirstFree t ol a.val = some b) :
     firstFree t occ (emb t a) hc = emb t b := by
-  have hmem := linFirstFree_mem t ol a.val b hff
-  have hle_ab : a.val ≤ b.val := hmem.1
-  have hbn : b ∉ ol := hmem.2
-  have hQ : ∃ j : ℕ, emb t a + ((j : ℕ) : ZMod (t + 1)) ∉ occ :=
-    ray_free_exists t occ (emb t a) hc
-  set d := b.val - a.val with hd
-  have hray : emb t a + ((d : ℕ) : ZMod (t + 1)) = emb t b := by
-    unfold emb
-    rw [← Nat.cast_add]
-    congr 1
-    omega
-  have hmem_at : ∀ j : ℕ, j < d → emb t a + ((j : ℕ) : ZMod (t + 1)) ∈ occ := by
-    intro j hj
-    have hjlt : a.val + j < t := by
-      have hblt := b.isLt
-      omega
-    have hmem_ol : (⟨a.val + j, hjlt⟩ : Fin t) ∈ ol := by
-      by_contra hcon
-      have hle := linFirstFree_le t ol a.val b hff _ (Nat.le_add_right _ _) hcon
-      have hle' : b.val ≤ a.val + j := hle
-      omega
-    have hray_j : emb t a + ((j : ℕ) : ZMod (t + 1)) =
-        emb t (⟨a.val + j, hjlt⟩ : Fin t) := by
-      unfold emb
-      rw [← Nat.cast_add]
-    rw [hray_j, himg, Finset.mem_image]
-    exact ⟨_, hmem_ol, rfl⟩
-  have hfind : Nat.find hQ = d := by
-    apply le_antisymm
-    · apply Nat.find_min' hQ
-      rw [hray, himg]
-      intro hcon
-      rw [Finset.mem_image] at hcon
-      obtain ⟨y, hy, hye⟩ := hcon
-      have heq : y = b := emb_injective t hye
-      rw [heq] at hy
-      exact hbn hy
-    · by_contra hcon
-      have hlt : Nat.find hQ < d := lt_of_not_ge hcon
-      exact (Nat.find_spec hQ) (hmem_at _ hlt)
-  have hfirst : firstFree t occ (emb t a) hc =
-      emb t a + (((Nat.find hQ : ℕ)) : ZMod (t + 1)) := rfl
-  rw [hfirst, hfind, hray]
+  obtain ⟨hab, hb⟩ := linFirstFree_mem t ol a.val b hff
+  have hfree : emb t b ∉ occ := by rwa [himg, (emb_injective t).mem_finset_image]
+  refine firstFree_of_interval himg hc a b.val hab b.isLt.le hfree ?_
+  intro x hx hxb
+  by_contra hx_free
+  exact hxb.not_ge (linFirstFree_le t ol a.val b hff x hx hx_free)
 
 /-- Circle parking fails into the extra spot exactly when linear parking fails. -/
 private theorem bridge_none (t : ℕ) (ol : Finset (Fin t)) (a : Fin t)
     (occ : Finset (ZMod (t + 1))) (himg : occ = ol.image (emb t))
     (hc : occ.card < t + 1) (hce : extra t ∉ occ)
     (hff : linFirstFree t ol a.val = none) :
-    firstFree t occ (emb t a) hc = extra t := by
-  have hQ : ∃ j : ℕ, emb t a + ((j : ℕ) : ZMod (t + 1)) ∉ occ :=
-    ray_free_exists t occ (emb t a) hc
-  set d := t - a.val with hd
-  have hmem_at : ∀ j : ℕ, j < d → emb t a + ((j : ℕ) : ZMod (t + 1)) ∈ occ := by
-    intro j hj
-    have hjlt : a.val + j < t := by
-      have halt := a.isLt
-      omega
-    have hmem_ol : (⟨a.val + j, hjlt⟩ : Fin t) ∈ ol :=
-      linFirstFree_none t ol a.val hff _ (Nat.le_add_right _ _)
-    have hray_j : emb t a + ((j : ℕ) : ZMod (t + 1)) =
-        emb t (⟨a.val + j, hjlt⟩ : Fin t) := by
-      unfold emb
-      rw [← Nat.cast_add]
-    rw [hray_j, himg, Finset.mem_image]
-    exact ⟨_, hmem_ol, rfl⟩
-  have hray_d : emb t a + ((d : ℕ) : ZMod (t + 1)) = extra t := by
-    unfold emb extra
-    rw [← Nat.cast_add]
-    congr 1
-    have halt := a.isLt
-    omega
-  have hQd : emb t a + ((d : ℕ) : ZMod (t + 1)) ∉ occ := by
-    rwa [hray_d]
-  have hfind : Nat.find hQ = d := by
-    apply le_antisymm
-    · exact Nat.find_min' hQ hQd
-    · by_contra hcon
-      have hlt : Nat.find hQ < d := lt_of_not_ge hcon
-      exact (Nat.find_spec hQ) (hmem_at _ hlt)
-  have hfirst : firstFree t occ (emb t a) hc =
-      emb t a + (((Nat.find hQ : ℕ)) : ZMod (t + 1)) := rfl
-  rw [hfirst, hfind, hray_d]
+    firstFree t occ (emb t a) hc = extra t :=
+  firstFree_of_interval himg hc a t a.isLt.le le_rfl hce fun x hx _ =>
+    linFirstFree_none t ol a.val hff x hx
 
 /-- Circle-occupied card bound. -/
 private theorem circle_card_lt (s t : ℕ) (g : Fin s → ZMod (t + 1)) (hst : s ≤ t)
@@ -1012,112 +963,51 @@ private theorem circle_card_lt (s t : ℕ) (g : Fin s → ZMod (t + 1)) (hst : s
   have hle := card_parkOcc_le s t g hst m
   omega
 
+/-- If the extra spot stays free or linear parking succeeds, both runs agree on every prefix. -/
+private theorem parkOcc_eq_image_of_no_overflow (s t : ℕ) (f : Fin s → Fin t) (hst : s ≤ t)
+    (h : extra t ∉ parkOcc s t (lift s t f) hst s ∨ LinSuccess s t f) (m : ℕ) (hm : m ≤ s) :
+    ∃ ol : { occ : Finset (Fin t) // occ.card ≤ m }, linOccAux s t f m = some ol ∧
+      parkOcc s t (lift s t f) hst m = ol.val.image (emb t) := by
+  induction m with
+  | zero => exact ⟨_, linOccAux_zero s t f, (Finset.image_empty _).symm⟩
+  | succ m ih =>
+    have hms : m < s := hm
+    obtain ⟨ol, hol, hcir⟩ := ih hms.le
+    have hcard := circle_card_lt s t (lift s t f) hst m hms.le
+    match hff : linFirstFree t ol.val (f ⟨m, hms⟩).val with
+    | none =>
+      exfalso
+      rcases h with hnot | hsucc
+      · have hce : extra t ∉ parkOcc s t (lift s t f) hst m :=
+          fun hx => hnot (parkOcc_mono s t (lift s t f) hst hms.le hx)
+        have hass : parkAssign s t (lift s t f) hst m hms = extra t :=
+          bridge_none t ol.val (f ⟨m, hms⟩) _ hcir hcard hce hff
+        apply hnot
+        rw [← hass]
+        exact parkAssign_mem_of_le s t (lift s t f) hst m s hms hm
+      · have hsome := linOccAux_some_of_le s t f (m + 1) hm hsucc
+        simp [linOccAux_succ_none_take s t f m ol hol hms hff] at hsome
+    | some b =>
+      have hass : parkAssign s t (lift s t f) hst m hms = emb t b :=
+        bridge_some t ol.val (f ⟨m, hms⟩) b _ hcir hcard hff
+      refine ⟨_, linOccAux_succ_some s t f m ol hol hms b hff, ?_⟩
+      rw [parkOcc_succ_of_lt s t (lift s t f) hst m hms, hass, Finset.image_insert, hcir]
+
 /-- Empty extra spot implies linear success. -/
 private theorem circle_empty_imp_linSuccess (s t : ℕ) (f : Fin s → Fin t)
     (hst : s ≤ t)
     (hmem : extra t ∈ parkEmpty s t (lift s t f) hst) :
     LinSuccess s t f := by
-  have hnot : extra t ∉ parkOcc s t (lift s t f) hst s := by
-    have h := hmem
-    unfold parkEmpty at h
-    exact (Finset.mem_sdiff.mp h).2
-  have key : ∀ m : ℕ, m ≤ s → ∃ ol : { occ : Finset (Fin t) // occ.card ≤ m },
-      linOccAux s t f m = some ol ∧
-        parkOcc s t (lift s t f) hst m = ol.val.image (emb t) := by
-    intro m
-    induction m with
-    | zero =>
-      intro _
-      refine ⟨⟨∅, by simp⟩, linOccAux_zero s t f, ?_⟩
-      change parkOcc s t (lift s t f) hst 0 = (∅ : Finset (Fin t)).image (emb t)
-      simp only [parkOcc, parkOccAux, Finset.image_empty]
-    | succ m ih =>
-      intro hms1
-      have hms : m ≤ s := by omega
-      obtain ⟨ol, hol, hcir⟩ := ih hms
-      have hmlt : m < s := by omega
-      match hff : linFirstFree t ol.val (f ⟨m, hmlt⟩).val with
-      | none =>
-        exfalso
-        have hcard := circle_card_lt s t (lift s t f) hst m (by omega)
-        have hsub := parkOcc_mono s t (lift s t f) hst (by omega : m ≤ s)
-        have hce : extra t ∉ parkOcc s t (lift s t f) hst m :=
-          fun hcon => hnot (hsub hcon)
-        have hbridge := bridge_none t ol.val (f ⟨m, hmlt⟩)
-          (parkOcc s t (lift s t f) hst m) hcir hcard hce hff
-        have hstep := parkOcc_succ_of_lt s t (lift s t f) hst m hmlt
-        have hass : parkAssign s t (lift s t f) hst m hmlt = extra t :=
-          hbridge
-        have hmem1 : extra t ∈ parkOcc s t (lift s t f) hst (m + 1) := by
-          rw [hstep, hass]
-          exact Finset.mem_insert_self _ _
-        have hsub2 := parkOcc_mono s t (lift s t f) hst (by omega : m + 1 ≤ s)
-        exact hnot (hsub2 hmem1)
-      | some b =>
-        have hsucc2 := linOccAux_succ_some s t f m ol hol hmlt b hff
-        have hcard := circle_card_lt s t (lift s t f) hst m (by omega)
-        have hbridge := bridge_some t ol.val (f ⟨m, hmlt⟩) b
-          (parkOcc s t (lift s t f) hst m) hcir hcard hff
-        have hass : parkAssign s t (lift s t f) hst m hmlt = emb t b :=
-          hbridge
-        refine ⟨⟨insert b ol.val, ?_⟩, hsucc2, ?_⟩
-        · have hle := ol.property
-          have hmem := linFirstFree_mem t ol.val (f ⟨m, hmlt⟩).val b hff
-          have hci := Finset.card_insert_le b ol.val
-          omega
-        · rw [parkOcc_succ_of_lt s t (lift s t f) hst m hmlt, hass,
-            Finset.image_insert, hcir]
-  obtain ⟨ol, hol, _⟩ := key s (le_refl s)
-  unfold LinSuccess
-  exact hol.symm ▸ Option.isSome_some
+  obtain ⟨ol, hol, _⟩ := parkOcc_eq_image_of_no_overflow s t f hst
+    (.inl (Finset.mem_sdiff.mp hmem).2) s le_rfl
+  exact Option.isSome_iff_exists.mpr ⟨ol, hol⟩
 
 /-- Linear success keeps the extra spot empty. -/
 private theorem linSuccess_imp_circle_empty (s t : ℕ) (f : Fin s → Fin t)
     (hst : s ≤ t) (hsucc : LinSuccess s t f) :
     extra t ∈ parkEmpty s t (lift s t f) hst := by
-  have key : ∀ m : ℕ, m ≤ s → ∃ ol : { occ : Finset (Fin t) // occ.card ≤ m },
-      linOccAux s t f m = some ol ∧
-        parkOcc s t (lift s t f) hst m = ol.val.image (emb t) := by
-    intro m
-    induction m with
-    | zero =>
-      intro _
-      refine ⟨⟨∅, by simp⟩, linOccAux_zero s t f, ?_⟩
-      change parkOcc s t (lift s t f) hst 0 = (∅ : Finset (Fin t)).image (emb t)
-      simp only [parkOcc, parkOccAux, Finset.image_empty]
-    | succ m ih =>
-      intro hms1
-      have hms : m ≤ s := by omega
-      obtain ⟨ol, hol, hcir⟩ := ih hms
-      have hmlt : m < s := by omega
-      obtain ⟨b, hb⟩ := linTake_some_of_success s t f hsucc m hmlt
-      have hff : linFirstFree t ol.val (f ⟨m, hmlt⟩).val = some b := by
-        have h1 : linTake s t f m hmlt = linFirstFree t ol.val (f ⟨m, hmlt⟩).val :=
-          linTake_eq s t f m hmlt ol hol
-        rwa [h1] at hb
-      have hsucc2 := linOccAux_succ_some s t f m ol hol hmlt b hff
-      have hcard := circle_card_lt s t (lift s t f) hst m (by omega)
-      have hbridge := bridge_some t ol.val (f ⟨m, hmlt⟩) b
-        (parkOcc s t (lift s t f) hst m) hcir hcard hff
-      have hass : parkAssign s t (lift s t f) hst m hmlt = emb t b :=
-        hbridge
-      refine ⟨⟨insert b ol.val, ?_⟩, hsucc2, ?_⟩
-      · have hle := ol.property
-        have hmem := linFirstFree_mem t ol.val (f ⟨m, hmlt⟩).val b hff
-        have hci := Finset.card_insert_le b ol.val
-        omega
-      · rw [parkOcc_succ_of_lt s t (lift s t f) hst m hmlt, hass,
-          Finset.image_insert, hcir]
-  obtain ⟨ol, hol, hcir⟩ := key s (le_refl s)
-  have hne : extra t ∉ ol.val.image (emb t) := by
-    intro hcon
-    rw [Finset.mem_image] at hcon
-    obtain ⟨y, _, hye⟩ := hcon
-    exact emb_ne_extra t y hye
-  rw [← hcir] at hne
-  change extra t ∈ Finset.univ \ parkOcc s t (lift s t f) hst s
-  rw [Finset.mem_sdiff]
-  exact ⟨Finset.mem_univ _, hne⟩
+  obtain ⟨ol, _, hcir⟩ := parkOcc_eq_image_of_no_overflow s t f hst (.inr hsucc) s le_rfl
+  simp [parkEmpty, hcir, emb_ne_extra]
 
 /-- A circle function leaving the extra spot empty never prefers it. -/
 private theorem circle_empty_avoids (s t : ℕ) (g : Fin s → ZMod (t + 1))
@@ -1314,9 +1204,10 @@ items have hash address `≥ k`.
 
 The forward direction counts the cells at or after `k` that the items hashing there must fill; the
 converse is the cluster argument. Both are the two halves of the bijection used for Pollak's count
-below (`pollak_partial_parking_functions_card`). The proof does not use the hypothesis `s ≤ t`;
-it is kept to match the stated setting. -/
-theorem linSuccess_iff_isPartialParkingFunction (s t : ℕ) (f : Fin s → Fin t) (_hst : s ≤ t) :
+below (`pollak_partial_parking_functions_card`). For `s > t` both sides are false (when `t > 0`,
+`k = 0` already has `s > t` items with address `≥ 0`, and when `t = 0`, `Fin s → Fin 0` is
+empty). -/
+theorem linSuccess_iff_isPartialParkingFunction (s t : ℕ) (f : Fin s → Fin t) :
     LinSuccess s t f ↔ IsPartialParkingFunction s t f :=
   ⟨linSuccess_imp_threshold s t f, fun h => threshold_imp_linSuccess s t f h⟩
 

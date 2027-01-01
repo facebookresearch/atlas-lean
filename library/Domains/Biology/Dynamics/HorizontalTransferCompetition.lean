@@ -202,12 +202,6 @@ theorem dulac_divergence {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (hD : β + μ * (
   · have : 0 < C x x * u + C y y * v := by positivity
     exact div_neg_of_neg_of_pos (by linarith) (by positivity)
 
-private theorem update_zero (a b t : ℝ) : Function.update ![a, b] 0 t = ![t, b] := by
-  funext i; fin_cases i <;> simp
-
-private theorem update_one (a b t : ℝ) : Function.update ![a, b] 1 t = ![a, t] := by
-  funext i; fin_cases i <;> simp
-
 private theorem hasDerivAt_logistic (a b t₀ : ℝ) :
     HasDerivAt (fun t => (a - b * t) * t) (a - 2 * b * t₀) t₀ := by
   have := ((hasDerivAt_id t₀).const_mul b |>.const_sub a).mul (hasDerivAt_id t₀)

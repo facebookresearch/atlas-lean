@@ -14,9 +14,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Order.Bounds.Basic
 import Mathlib.Algebra.Order.AbsoluteValue.Int
-import Mathlib.Tactic.ByContra
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
 /-!
@@ -208,31 +206,21 @@ private theorem sum_abs_le (p : Fin n → ℤ) (l : List (Fin n × Fin n × ℤ�
   induction l with
   | nil => simp
   | cons e l ih =>
-    have ih := ih fun e he ↦ hl e (by simp [he])
-    rw [List.foldr_cons, deltaMap_event (hl e (by simp))]
+    obtain ⟨hst, hl⟩ := List.forall_mem_cons.mp hl
+    specialize ih hl
+    rw [List.foldr_cons, deltaMap_event hst, List.length_cons, Nat.cast_add, Nat.cast_one]
     set x := l.foldr (fun e ↦ event e.1 e.2.1 e.2.2) p
-    set u : Fin (n + 1) → ℤ := Pi.single e.1.castSucc (e.2.2 : ℤ) with hu
-    set v : Fin (n + 1) → ℤ := Pi.single e.2.1.succ (e.2.2 : ℤ) with hv
-    have hpt : ∀ k, |deltaEvent e.1 e.2.1 e.2.2 (deltaMap x) k - deltaMap p k| ≤
-        |deltaMap x k - deltaMap p k| + |u k| + |v k| := by
-      intro k
-      have h := abs_add_le (deltaMap x k - deltaMap p k + u k) (-v k)
-      have h' := abs_add_le (deltaMap x k - deltaMap p k) (u k)
-      rw [abs_neg] at h
-      have he : deltaEvent e.1 e.2.1 e.2.2 (deltaMap x) k - deltaMap p k =
-          deltaMap x k - deltaMap p k + u k + -v k := by
-        simp only [deltaEvent, Pi.add_apply, Pi.sub_apply, hu, hv]
-        ring
-      rw [he]
-      linarith
-    calc _ ≤ ∑ k, (|deltaMap x k - deltaMap p k| + |u k| + |v k|) :=
-          Finset.sum_le_sum fun k _ ↦ hpt k
-      _ = ∑ k, |deltaMap x k - deltaMap p k| + 1 + 1 := by
-          rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hu, hv, sum_abs_single,
-            sum_abs_single]
-      _ ≤ 2 * ((e :: l).length : ℤ) := by
-          simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
-          linarith
+    let u : Fin (n + 1) → ℤ := Pi.single e.1.castSucc (e.2.2 : ℤ)
+    let v : Fin (n + 1) → ℤ := Pi.single e.2.1.succ (e.2.2 : ℤ)
+    calc
+      _ ≤ ∑ k, (|deltaMap x k - deltaMap p k| + |u k| + |v k|) := by
+        refine Finset.sum_le_sum fun k _ ↦ ?_
+        change |deltaMap x k + u k - v k - deltaMap p k| ≤ _
+        rw [sub_right_comm, add_sub_right_comm]
+        exact (abs_sub _ _).trans (add_le_add_left (abs_add_le _ _) _)
+      _ ≤ _ := by
+        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, sum_abs_single, sum_abs_single]
+        omega
 
 /-- For distinct entries `i ≠ j` some delta event with `s ≤ t` adds `1` at `i` and `-1` at `j`. -/
 private theorem exists_event (i j : Fin (n + 1)) (hij : i ≠ j) :
@@ -264,25 +252,15 @@ private theorem exists_list (p' : Fin n → ℤ) : ∀ (m : ℕ) (p : Fin n → 
   induction m using Nat.strong_induction_on with
   | _ m ih =>
   intro p hm
-  by_cases hq : ∀ k, deltaMap p' k = deltaMap p k
-  · have hpp := deltaMap_injective (funext hq)
-    exact ⟨[], by simp, by simp [hpp], by simp [hq]⟩
-  push Not at hq
+  by_cases hpp : p' = p
+  · exact ⟨[], by simp [hpp]⟩
   have hsum : ∑ k, (deltaMap p' k - deltaMap p k) = 0 := by
     simp [Finset.sum_sub_distrib, sum_deltaMap]
-  obtain ⟨i, hi⟩ : ∃ i, 0 < deltaMap p' i - deltaMap p i := by
-    by_contra! h
-    obtain ⟨k, hk⟩ := hq
-    exact hk (sub_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonpos fun k _ ↦ h k).1 hsum k
-      (Finset.mem_univ k)))
-  obtain ⟨j, hj⟩ : ∃ j, deltaMap p' j - deltaMap p j < 0 := by
-    by_contra! h
-    obtain ⟨k, hk⟩ := hq
-    exact hk (sub_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦ h k).1 hsum k
-      (Finset.mem_univ k)))
-  have hij : i ≠ j := by
-    rintro rfl
-    omega
+  have hne : ∃ k ∈ Finset.univ, deltaMap p' k - deltaMap p k ≠ 0 := by
+    simpa [sub_ne_zero] using Function.ne_iff.mp (deltaMap_injective.ne hpp)
+  obtain ⟨i, _, hi⟩ := Finset.exists_pos_of_sum_zero_of_exists_nonzero _ hsum hne
+  obtain ⟨j, _, hj⟩ := Finset.exists_neg_of_sum_zero_of_exists_nonzero _ hsum hne
+  have hij : i ≠ j := by rintro rfl; exact hi.asymm hj
   obtain ⟨s, t, b, hst, hδ⟩ := exists_event i j hij
   have hp₁ : deltaMap (event s t b p) = deltaMap p + Pi.single i 1 - Pi.single j 1 := by
     rw [deltaMap_event hst, hδ]
@@ -311,13 +289,8 @@ private theorem exists_list (p' : Fin n → ℤ) : ∀ (m : ℕ) (p : Fin n → 
     Finset.sum_nonneg fun k _ ↦ abs_nonneg _
   obtain ⟨l, hl, hlp, hlen⟩ := ih _ (by omega) (event s t b p) rfl
   refine ⟨l ++ [(s, t, b)], ?_, ?_, ?_⟩
-  · intro e he
-    rcases List.mem_append.1 he with he | he
-    · exact hl e he
-    · rw [List.mem_singleton.1 he]
-      exact hst
-  · rw [List.foldr_append]
-    simpa using hlp
+  · exact List.forall_mem_append.mpr ⟨hl, by simp [hst]⟩
+  · simpa [List.foldr_append] using hlp
   · simp only [List.length_append, List.length_singleton, Nat.cast_add, Nat.cast_one]
     linarith
 
@@ -419,16 +392,10 @@ public theorem zcntDist_closed_form :
         zcntDist p p + zcntDist p p' = zcntDist p p' ∧
         zcntDist p' p + zcntDist p' p' = zcntDist p p' := by
   have hzero (p p' : Fin n → ℤ) : zcntDist p p' = 0 ↔ p = p' := by
-    have h := two_mul_zcntDist p p'
-    constructor
-    · intro hd
-      rw [hd, Nat.cast_zero, mul_zero, eq_comm,
-        Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ abs_nonneg _] at h
-      exact deltaMap_injective (funext fun i ↦ sub_eq_zero.1 (abs_eq_zero.1 (h i
-        (Finset.mem_univ i))))
-    · rintro rfl
-      simp only [sub_self, abs_zero, Finset.sum_const_zero] at h
-      omega
+    rw [← Int.ofNat_eq_zero, ← mul_eq_zero_iff_left (by decide : (2 : ℤ) ≠ 0),
+      two_mul_zcntDist, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ abs_nonneg _,
+      ← deltaMap_injective.eq_iff, funext_iff]
+    simp [sub_eq_zero]
   have hsymm (p p' : Fin n → ℤ) : zcntDist p p' = zcntDist p' p := by
     have h := two_mul_zcntDist p p'
     have h' := two_mul_zcntDist p' p
@@ -446,11 +413,9 @@ public theorem zcntDist_closed_form :
   refine ⟨⟨fun p _ ↦ sum_deltaMap p, deltaMap_injective.injOn, deltaMap_surjOn⟩, ?_, ?_, ?_,
     two_mul_zcntDist, hzero, hsymm, htri, ?_, ?_⟩
   · intro p p' s t b hst
-    refine ⟨fun h ↦ h ▸ deltaMap_event hst b p, fun h ↦ deltaMap_injective ?_⟩
-    rw [h, deltaMap_event hst]
+    rw [← deltaMap_event hst, deltaMap_injective.eq_iff]
   · intro p p' l hl
-    refine ⟨fun h ↦ h ▸ deltaMap_foldr p l hl, fun h ↦ deltaMap_injective ?_⟩
-    rw [h, deltaMap_foldr p l hl]
+    rw [← deltaMap_foldr p l hl, deltaMap_injective.eq_iff]
   · intro s t s' t' b b'
     funext p i
     simp only [Function.comp_apply, event]

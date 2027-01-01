@@ -154,7 +154,7 @@ theorem reaches_of_mem_reach {x₀ y : X} (h : y ∈ Reach T.rsucc x₀) : T.Rea
 theorem exists_smul_mem_rreach {x₀ y : X} (h : T.Reaches x₀ y) :
     ∃ g : RelAut (nestedEqStructure ℕ ℕ), g • y ∈ Reach T.rsucc x₀ := by
   induction h with
-  | refl => exact ⟨1, by rw [one_smul]; exact mem_reach_self _ _⟩
+  | refl => exact ⟨1, by rw [one_smul]; exact Relation.ReflTransGen.refl⟩
   | @tail y z _ hyz ih =>
     obtain ⟨π, hπ⟩ := ih
     obtain ⟨⟨s, p⟩, hz⟩ := hyz

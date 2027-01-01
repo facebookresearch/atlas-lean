@@ -8,4 +8,4 @@ count as gates. No assumption about producing constants with zero inputs is nece
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The fourteen-gate cap on a realizable two-input NAND is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The fourteen-gate cap on a realizable two-input NAND is proved here.

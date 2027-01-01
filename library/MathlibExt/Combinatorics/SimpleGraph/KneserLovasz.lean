@@ -2195,190 +2195,13 @@ private def knFm {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
 
 private theorem knPos_negCell {n : ℕ} (x : Finset (Bool × Fin n)) :
     knPos (knNegCell x) = knNegIdx x := by
-  classical
-  ext i
-  constructor
-  · intro hi
-    obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp hi
-    have hl1 : l.1 = true := (Finset.mem_filter.mp hl).2
-    obtain ⟨m, hm, hml⟩ := knMem_negCell.mp
-      (Finset.mem_of_mem_filter _ hl)
-    have hmb : m.1 = false := by
-      have h1 := congrArg Prod.fst hml
-      rw [hl1] at h1
-      have hfst : (knNegLabel m).1 = (!m.1) := rfl
-      rw [hfst] at h1
-      cases hm1 : m.1 <;> simp_all
-    have hmi : m.2 = i := by
-      have := congrArg Prod.snd hml
-      simp only [knNegLabel] at this
-      omega
-    have hmem : (false, i) ∈ x.filter (fun l => l.1 = false) := by
-      rw [Finset.mem_filter]
-      refine ⟨?_, rfl⟩
-      rw [← hmi]
-      have hme : m = (false, m.2) := Prod.ext hmb rfl
-      rw [hme] at hm
-      exact hm
-    have himg : i ∈ knNegIdx x :=
-      Finset.mem_image.mpr ⟨(false, i), hmem, rfl⟩
-    exact himg
-  · intro hi
-    obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp hi
-    have hl1 : l.1 = false := (Finset.mem_filter.mp hl).2
-    have hlm : l ∈ x := Finset.mem_of_mem_filter _ hl
-    have hmem : knNegLabel l ∈ knNegCell x := knNegLabel_mem_negCell hlm
-    have hmemf : knNegLabel l ∈
-        (knNegCell x).filter (fun l => l.1 = true) := by
-      rw [Finset.mem_filter]
-      refine ⟨hmem, ?_⟩
-      have : (knNegLabel l).1 = true := by
-        rw [knNegLabel]
-        simp [hl1]
-      exact this
-    have himg : (knNegLabel l).2 ∈ knPos (knNegCell x) :=
-      Finset.mem_image.mpr ⟨knNegLabel l, hmemf, rfl⟩
-    rwa [knNegLabel_snd, hll] at himg
+  rw [knPos, knNegCell, Finset.filter_map, Finset.map_eq_image, Finset.image_image]
+  exact congrArg (Finset.image Prod.snd)
+    (Finset.filter_congr fun l _ => by simp [knNegLabelEmb, knNegLabel])
 
 private theorem knNegIdx_negCell {n : ℕ} (x : Finset (Bool × Fin n)) :
     knNegIdx (knNegCell x) = knPos x := by
-  classical
-  ext i
-  constructor
-  · intro hi
-    obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp hi
-    have hl1 : l.1 = false := (Finset.mem_filter.mp hl).2
-    obtain ⟨m, hm, hml⟩ := knMem_negCell.mp
-      (Finset.mem_of_mem_filter _ hl)
-    have hmb : m.1 = true := by
-      have h1 := congrArg Prod.fst hml
-      rw [hl1] at h1
-      have hfst : (knNegLabel m).1 = (!m.1) := rfl
-      rw [hfst] at h1
-      cases hm1 : m.1 <;> simp_all
-    have hmi : m.2 = i := by
-      have h2 := congrArg Prod.snd hml
-      simp only [knNegLabel] at h2
-      omega
-    have hmem : (true, i) ∈ x.filter (fun l => l.1 = true) := by
-      rw [Finset.mem_filter]
-      refine ⟨?_, rfl⟩
-      have hme : m = (true, m.2) := Prod.ext hmb rfl
-      rw [hme] at hm
-      rwa [hmi] at hm
-    exact Finset.mem_image.mpr ⟨(true, i), hmem, rfl⟩
-  · intro hi
-    obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp hi
-    have hl1 : l.1 = true := (Finset.mem_filter.mp hl).2
-    have hlm : l ∈ x := Finset.mem_of_mem_filter _ hl
-    have hmem : knNegLabel l ∈ knNegCell x := knNegLabel_mem_negCell hlm
-    have hmemf : knNegLabel l ∈
-        (knNegCell x).filter (fun l => l.1 = false) := by
-      rw [Finset.mem_filter]
-      refine ⟨hmem, ?_⟩
-      have hfl : (knNegLabel l).1 = false := by
-        rw [knNegLabel]
-        simp [hl1]
-      exact hfl
-    have himg : (knNegLabel l).2 ∈ knNegIdx (knNegCell x) :=
-      Finset.mem_image.mpr ⟨knNegLabel l, hmemf, rfl⟩
-    rwa [knNegLabel_snd, hll] at himg
-
-private theorem knFpFm {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
-    (hk : 0 < k) {x : Finset (Bool × Fin n)} (hcons : knConsistent x)
-    (heq : knFp C x = knFm C x) : knFp C x = 0 := by
-  classical
-  by_contra hpos
-  have hpos' : 0 < knFp C x := Nat.pos_of_ne_zero hpos
-  have hneP : ((knPos x).powersetCard k).Nonempty := by
-    by_contra hempty
-    rw [Finset.not_nonempty_iff_eq_empty] at hempty
-    have hsup0 : knFp C x ≤ 0 := by
-      unfold knFp
-      rw [Finset.sup_le_iff]
-      intro B hB
-      rw [hempty] at hB
-      exact absurd hB (Finset.notMem_empty B)
-    omega
-  obtain ⟨A, hAmem, hAmax⟩ :=
-    Finset.exists_max_image _ (knCp C) hneP
-  have hAsup : knFp C x = knCp C A := by
-    apply le_antisymm
-    · unfold knFp
-      rw [Finset.sup_le_iff]
-      exact hAmax
-    · unfold knFp
-      exact Finset.le_sup hAmem
-  have hAsub : A ⊆ knPos x := (Finset.mem_powersetCard.mp hAmem).1
-  have hAcard : A.card = k := by
-    by_contra hne2
-    have hzero : knCp C A = 0 := knCp_ne C hne2
-    omega
-  have hAval : (C ⟨A, hAcard⟩).val + 1 = knFp C x := by
-    have hcp := knCp_eq C hAcard
-    omega
-  have hneM : ((knNegIdx x).powersetCard k).Nonempty := by
-    by_contra hempty
-    rw [Finset.not_nonempty_iff_eq_empty] at hempty
-    have hsup0 : knFm C x ≤ 0 := by
-      unfold knFm
-      rw [Finset.sup_le_iff]
-      intro B hB
-      rw [hempty] at hB
-      exact absurd hB (Finset.notMem_empty B)
-    omega
-  obtain ⟨B, hBmem, hBmax⟩ :=
-    Finset.exists_max_image _ (knCp C) hneM
-  have hBsup : knFm C x = knCp C B := by
-    apply le_antisymm
-    · unfold knFm
-      rw [Finset.sup_le_iff]
-      exact hBmax
-    · unfold knFm
-      exact Finset.le_sup hBmem
-  have hBsub : B ⊆ knNegIdx x := (Finset.mem_powersetCard.mp hBmem).1
-  have hBcard : B.card = k := by
-    by_contra hne2
-    have hzero : knCp C B = 0 := knCp_ne C hne2
-    omega
-  have hBval : (C ⟨B, hBcard⟩).val + 1 = knFm C x := by
-    have hcp := knCp_eq C hBcard
-    omega
-  have hposmem : ∀ a ∈ A, (true, a) ∈ x := by
-    intro a ha
-    have haP : a ∈ knPos x := hAsub ha
-    obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp haP
-    have hl1 : l.1 = true := (Finset.mem_filter.mp hl).2
-    have hle : l = (true, a) := Prod.ext hl1 hll
-    rw [hle] at hl
-    exact Finset.mem_of_mem_filter _ hl
-  have hnegmem : ∀ a ∈ B, (false, a) ∈ x := by
-    intro a ha
-    have haP : a ∈ knNegIdx x := hBsub ha
-    obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp haP
-    have hl1 : l.1 = false := (Finset.mem_filter.mp hl).2
-    have hle : l = (false, a) := Prod.ext hl1 hll
-    rw [hle] at hl
-    exact Finset.mem_of_mem_filter _ hl
-  have hdisj : Disjoint A B := by
-    rw [Finset.disjoint_left]
-    intro a ha hb
-    have ht := hposmem a ha
-    have hf := hnegmem a hb
-    exact hcons _ ht hf
-  have hneAB : A ≠ B := by
-    intro heqAB
-    have hAne : A.Nonempty := Finset.card_pos.mp (by rw [hAcard]; exact hk)
-    obtain ⟨a, ha⟩ := hAne
-    have haB : a ∈ B := heqAB ▸ ha
-    exact (Finset.disjoint_left.mp hdisj ha) haB
-  have hadjG : (kneserGraph n k).Adj ⟨A, hAcard⟩ ⟨B, hBcard⟩ :=
-    ⟨hdisj, fun he => hneAB (congrArg Subtype.val he)⟩
-  have hCne := C.valid hadjG
-  have hCeq : C ⟨A, hAcard⟩ = C ⟨B, hBcard⟩ := by
-    apply Fin.ext
-    omega
-  exact hCne hCeq
+  rw [← knPos_negCell, knNegCell_invol]
 
 private theorem knFp_le {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
     (x : Finset (Bool × Fin n)) : knFp C x ≤ N := by
@@ -2405,44 +2228,20 @@ private theorem knFm_le {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
     exact Nat.zero_le N
 
 private theorem knPos_mono {n : ℕ} {x y : Finset (Bool × Fin n)}
-    (h : x ⊆ y) : knPos x ⊆ knPos y := by
-  classical
-  intro i hi
-  obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp hi
-  have hlx : l ∈ x := Finset.mem_of_mem_filter _ hl
-  have hl1 : l.1 = true := (Finset.mem_filter.mp hl).2
-  exact Finset.mem_image.mpr ⟨l, Finset.mem_filter.mpr ⟨h hlx, hl1⟩, hll⟩
+    (h : x ⊆ y) : knPos x ⊆ knPos y :=
+  Finset.image_subset_image (Finset.filter_subset_filter _ h)
 
 private theorem knNegIdx_mono {n : ℕ} {x y : Finset (Bool × Fin n)}
-    (h : x ⊆ y) : knNegIdx x ⊆ knNegIdx y := by
-  classical
-  intro i hi
-  obtain ⟨l, hl, hll⟩ := Finset.mem_image.mp hi
-  have hlx : l ∈ x := Finset.mem_of_mem_filter _ hl
-  have hl1 : l.1 = false := (Finset.mem_filter.mp hl).2
-  exact Finset.mem_image.mpr ⟨l, Finset.mem_filter.mpr ⟨h hlx, hl1⟩, hll⟩
+    (h : x ⊆ y) : knNegIdx x ⊆ knNegIdx y :=
+  Finset.image_subset_image (Finset.filter_subset_filter _ h)
 
 private theorem knFp_mono {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
-    {x y : Finset (Bool × Fin n)} (h : x ⊆ y) : knFp C x ≤ knFp C y := by
-  classical
-  unfold knFp
-  rw [Finset.sup_le_iff]
-  intro B hB
-  have hBmem := Finset.mem_powersetCard.mp hB
-  have hBmem2 : B ∈ Finset.powersetCard k (knPos y) :=
-    Finset.mem_powersetCard.mpr ⟨hBmem.1.trans (knPos_mono h), hBmem.2⟩
-  exact Finset.le_sup hBmem2
+    {x y : Finset (Bool × Fin n)} (h : x ⊆ y) : knFp C x ≤ knFp C y :=
+  Finset.sup_mono (Finset.powersetCard_mono (knPos_mono h))
 
 private theorem knFm_mono {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
-    {x y : Finset (Bool × Fin n)} (h : x ⊆ y) : knFm C x ≤ knFm C y := by
-  classical
-  unfold knFm
-  rw [Finset.sup_le_iff]
-  intro B hB
-  have hBmem := Finset.mem_powersetCard.mp hB
-  have hBmem2 : B ∈ Finset.powersetCard k (knNegIdx y) :=
-    Finset.mem_powersetCard.mpr ⟨hBmem.1.trans (knNegIdx_mono h), hBmem.2⟩
-  exact Finset.le_sup hBmem2
+    {x y : Finset (Bool × Fin n)} (h : x ⊆ y) : knFm C x ≤ knFm C y :=
+  Finset.sup_mono (Finset.powersetCard_mono (knNegIdx_mono h))
 
 private theorem knConsistent_snd_inj {n : ℕ} {x : Finset (Bool × Fin n)}
     (hcons : knConsistent x) {l₁ l₂ : Bool × Fin n}
@@ -2513,6 +2312,27 @@ private theorem knPos_neg_disjoint {n : ℕ} {x : Finset (Bool × Fin n)}
   have hneg : knNegLabel (true, i) = (false, i) := rfl
   exact hcons _ hlt (hneg ▸ hmt)
 
+private theorem knFpFm {n k N : ℕ} (C : (kneserGraph n k).Coloring (Fin N))
+    (hk : 0 < k) {x : Finset (Bool × Fin n)} (hcons : knConsistent x)
+    (heq : knFp C x = knFm C x) : knFp C x = 0 := by
+  by_contra hpos
+  obtain ⟨A, hA, hAsup⟩ := Finset.exists_mem_eq_sup (Finset.powersetCard k (knPos x))
+    (Finset.nonempty_iff_ne_empty.mpr fun h => hpos (by simp [knFp, h])) (knCp C)
+  obtain ⟨B, hB, hBsup⟩ := Finset.exists_mem_eq_sup (Finset.powersetCard k (knNegIdx x))
+    (Finset.nonempty_iff_ne_empty.mpr fun h => hpos (by simp [heq, knFm, h])) (knCp C)
+  obtain ⟨hAsub, hAcard⟩ := Finset.mem_powersetCard.mp hA
+  obtain ⟨hBsub, hBcard⟩ := Finset.mem_powersetCard.mp hB
+  have hdisj : Disjoint A B := (knPos_neg_disjoint hcons).mono hAsub hBsub
+  have hne : A ≠ B := by
+    rintro rfl
+    rw [disjoint_self.mp hdisj] at hAcard
+    exact hk.ne hAcard
+  have hadj : (kneserGraph n k).Adj ⟨A, hAcard⟩ ⟨B, hBcard⟩ :=
+    ⟨hdisj, fun h => hne (congrArg Subtype.val h)⟩
+  have hcol : knCp C A = knCp C B := hAsup.symm.trans (heq.trans hBsup)
+  rw [knCp_eq C hAcard, knCp_eq C hBcard] at hcol
+  exact C.valid hadj (Fin.ext (Nat.succ.inj hcol))
+
 private theorem knCp_pos_of_card {n k N : ℕ}
     (C : (kneserGraph n k).Coloring (Fin N))
     {A : Finset (Fin n)} (h : A.card = k) : 0 < knCp C A := by
@@ -2572,19 +2392,8 @@ private theorem knMinIdx_le {n : ℕ} {x : Finset (Bool × Fin n)}
 
 private theorem knNegCell_image_snd {n : ℕ} (x : Finset (Bool × Fin n)) :
     (knNegCell x).image Prod.snd = x.image Prod.snd := by
-  classical
-  ext j
-  constructor
-  · intro hj
-    obtain ⟨l, hl, hlj⟩ := Finset.mem_image.mp hj
-    obtain ⟨m, hm, hml⟩ := knMem_negCell.mp hl
-    refine Finset.mem_image.mpr ⟨m, hm, ?_⟩
-    rw [← hlj, ← hml]
-    rfl
-  · intro hj
-    obtain ⟨m, hm, hmj⟩ := Finset.mem_image.mp hj
-    refine Finset.mem_image.mpr ⟨knNegLabel m, knNegLabel_mem_negCell hm, ?_⟩
-    rw [knNegLabel_snd, hmj]
+  rw [knNegCell, Finset.map_eq_image, Finset.image_image]
+  rfl
 
 private theorem knMinIdx_negCell {n : ℕ} {x : Finset (Bool × Fin n)}
     (hne : x.Nonempty) (hneN : (knNegCell x).Nonempty) :
@@ -2616,24 +2425,6 @@ private theorem knTrue_mem_negCell {n : ℕ} {x : Finset (Bool × Fin n)}
     rwa [hme] at hm
   · intro hm
     exact ⟨(false, i), hm, rfl⟩
-
-private theorem knFalse_mem_negCell {n : ℕ} {x : Finset (Bool × Fin n)}
-    {i : Fin n} :
-    (false, i) ∈ knNegCell x ↔ (true, i) ∈ x := by
-  classical
-  rw [knMem_negCell]
-  constructor
-  · rintro ⟨m, hm, hml⟩
-    have h1 : m.1 = true := by
-      have h := congrArg Prod.fst hml
-      simpa [knNegLabel] using h
-    have h2 : m.2 = i := by
-      have h := congrArg Prod.snd hml
-      simpa [knNegLabel] using h
-    have hme : m = (true, i) := Prod.ext h1 h2
-    rwa [hme] at hm
-  · intro hm
-    exact ⟨(true, i), hm, rfl⟩
 
 private def knLabSmall {n : ℕ} (x : Finset (Bool × Fin n))
     (hne : x.Nonempty) (hn : 0 < n) : Bool × Fin n :=

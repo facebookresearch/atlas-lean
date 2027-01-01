@@ -226,35 +226,18 @@ The extension iterates a chosen successor function from $s_k$, so it uses the ax
 theorem exists_omegaRun_extending_of_serial (hser : Serial lts)
     {ss : ℕ → State} {k : ℕ} (hrun : lts.FiniteRun ss k) :
     ∃ ss', (∀ i, i ≤ k → ss' i = ss i) ∧ lts.OmegaRun ss' := by
-  have hsucc : ∀ x : State, True → ∃ label t, lts.Tr x label t ∧ True := by
-    intro x _
-    obtain ⟨label, t, hstep⟩ := hser x
-    exact ⟨label, t, hstep, trivial⟩
-  obtain ⟨tail, htail0, htailrun, -⟩ :=
-    exists_omegaRun_of_invariant hsucc (s := ss k) trivial
-  let ss' : ℕ → State :=
-    fun i => if i < k then ss i else tail (i - k)
-  have hagree : ∀ i, i ≤ k → ss' i = ss i := by
+  obtain ⟨tail, htail0, htailrun, -⟩ := exists_omegaRun_of_invariant (lts := lts)
+    (P := fun _ => True) (fun x _ => (hser x).imp fun _ ⟨t, h⟩ => ⟨t, h, trivial⟩)
+    (s := ss k) trivial
+  have hagree : ∀ i, i ≤ k → (if i < k then ss i else tail (i - k)) = ss i := by
     intro i hi
-    change (if i < k then ss i else tail (i - k)) = ss i
-    by_cases hik : i < k
-    · simp [hik]
-    · have hik' : i = k := by omega
-      simp [hik', htail0]
-  have htail : ∀ i, k ≤ i → ss' i = tail (i - k) := by
-    intro i hi
-    change (if i < k then ss i else tail (i - k)) = tail (i - k)
-    have hik : ¬i < k := by omega
-    simp [hik]
-  refine ⟨ss', hagree, ?_⟩
-  intro i
+    split_ifs with hik
+    · rfl
+    · rw [show i = k by omega, Nat.sub_self, htail0]
+  refine ⟨_, hagree, fun i => ?_⟩
   by_cases hik : i < k
-  · rw [hagree i (by omega), hagree (i + 1) (by omega)]
-    exact hrun i hik
-  · rw [htail i (by omega), htail (i + 1) (by omega)]
-    have hidx : i + 1 - k = (i - k) + 1 := by omega
-    rw [hidx]
-    exact htailrun (i - k)
+  · simpa only [hagree i hik.le, hagree (i + 1) hik] using hrun i hik
+  · simpa [hik, show ¬ i + 1 < k by omega, Nat.sub_add_comm (not_lt.1 hik)] using htailrun (i - k)
 
 namespace Satisfies
 
@@ -312,30 +295,16 @@ theorem bot_iff :
 
 theorem or_iff : Satisfies lts valuation s (φ.or ψ) ↔
     Satisfies lts valuation s φ ∨ Satisfies lts valuation s ψ := by
-  change ¬(¬Satisfies lts valuation s φ ∧
-      ¬Satisfies lts valuation s ψ) ↔ _
-  constructor
-  · intro h
-    exact Classical.byCases Or.inl
-      (fun hφ => Or.inr (Classical.byContradiction (fun hψ => h ⟨hφ, hψ⟩)))
-  · rintro (hφ | hψ) ⟨hnotφ, hnotψ⟩
-    · exact hnotφ hφ
-    · exact hnotψ hψ
+  rw [Formula.or, not_iff, and_iff, not_iff, not_iff, ← not_or, Classical.not_not]
 
 theorem imp_iff : Satisfies lts valuation s (φ.imp ψ) ↔
     (Satisfies lts valuation s φ → Satisfies lts valuation s ψ) := by
-  rw [Formula.imp, or_iff, not_iff]
-  constructor
-  · rintro (h | h) hφ
-    · exact absurd hφ h
-    · exact h
-  · intro h
-    exact Classical.byCases (fun hφ => Or.inr (h hφ)) Or.inl
+  rw [Formula.imp, or_iff, not_iff, imp_iff_not_or]
 
 theorem iff_iff : Satisfies lts valuation s (φ.iff ψ) ↔
     (Satisfies lts valuation s φ ↔ Satisfies lts valuation s ψ) := by
   rw [Formula.iff, and_iff, imp_iff, imp_iff]
-  exact ⟨fun ⟨h1, h2⟩ => ⟨h1, h2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
+  exact iff_iff_implies_and_implies.symm
 
 /-- **$\mathsf{EF}$ via finite runs.** Let $\varphi$ be a CTL formula. In a labelled transition
 system with a valuation of the atoms at its states, a state $s$ satisfies $\mathsf{EF}\,\varphi$ if
@@ -345,23 +314,16 @@ theorem existsFinally_iff :
     Satisfies lts valuation s φ.existsFinally ↔
       ∃ ss k, ss 0 = s ∧ lts.FiniteRun ss k ∧
         Satisfies lts valuation (ss k) φ := by
-  rw [Formula.existsFinally, existsUntil_iff]
-  constructor
-  · rintro ⟨ss, k, h0, hrun, hφ, -⟩
-    exact ⟨ss, k, h0, hrun, hφ⟩
-  · rintro ⟨ss, k, h0, hrun, hφ⟩
-    exact ⟨ss, k, h0, hrun, hφ, fun _ _ => trivial⟩
+  simp [Formula.existsFinally]
 
 /-- **Prepending a state to a finite run.** If $s_0, s_1, s_2, \dots$ is a finite run of length
 $k$ and there is a transition from $s$ to $s_0$ with some label, then $s, s_0, s_1, \dots$ is a
 finite run of length $k + 1$. -/
 private theorem finiteRun_cons {label : Label} {ss : ℕ → State} {k : ℕ}
     (hstep : lts.Tr s label (ss 0)) (hrun : lts.FiniteRun ss k) :
-    lts.FiniteRun (fun i => match i with | 0 => s | i + 1 => ss i) (k + 1) := by
-  intro i hi
-  cases i with
-  | zero => exact ⟨label, hstep⟩
-  | succ i => exact hrun i (by omega)
+    lts.FiniteRun (fun i => match i with | 0 => s | i + 1 => ss i) (k + 1)
+  | 0, _ => ⟨label, hstep⟩
+  | i + 1, hi => hrun i (by omega)
 
 /-- **One-step expansion of $\mathrm{EU}$.** Let $\varphi$ and $\psi$ be CTL formulas and $s$ a
 state of a labelled transition system with a valuation of the atoms. Then $s$ satisfies
@@ -374,41 +336,15 @@ theorem existsUntil_expansion :
         (Satisfies lts valuation s φ ∧
           Satisfies lts valuation s (.existsNext (.existsUntil φ ψ))) := by
   constructor
-  · rintro ⟨ss, k, h0, hrun, hψ, hφ⟩
-    cases k with
-    | zero =>
-        exact Or.inl (h0 ▸ hψ)
-    | succ n =>
-        right
-        have hφs : Satisfies lts valuation s φ := h0 ▸ hφ 0 (by omega)
-        obtain ⟨label, hstep⟩ := hrun 0 (by omega)
-        rw [h0] at hstep
-        refine ⟨hφs, label, ss 1, hstep, ?_⟩
-        refine ⟨Semantics.shiftSeq ss 1, n, rfl, ?_, ?_, ?_⟩
-        · have hrun' : lts.FiniteRun ss (1 + n) := by
-            have hcomm : (1 : ℕ) + n = n + 1 := by omega
-            rwa [hcomm]
-          exact LTS.finiteRun_shift hrun'
-        · change Satisfies lts valuation (ss (n + 1)) ψ
-          exact hψ
-        · intro j hj
-          change Satisfies lts valuation (ss (j + 1)) φ
-          exact hφ (j + 1) (by omega)
-  · rintro (hψ | ⟨hφs, label, next, hstep, ss, k, h0, hrun, hψ, hφ⟩)
-    · refine ⟨fun _ => s, 0, rfl, LTS.finiteRun_zero, hψ, ?_⟩
-      intro j hj
-      exact (Nat.not_lt_zero j hj).elim
-    · rw [← h0] at hstep
-      refine ⟨fun i => match i with | 0 => s | i + 1 => ss i, k + 1,
-        rfl, finiteRun_cons hstep hrun, ?_, ?_⟩
-      · change Satisfies lts valuation (ss k) ψ
-        exact hψ
-      · intro j hj
-        cases j with
-        | zero => exact hφs
-        | succ j =>
-            change Satisfies lts valuation (ss j) φ
-            exact hφ j (by omega)
+  · rintro ⟨ss, _ | k, rfl, hrun, hψ, hφ⟩
+    · exact .inl hψ
+    · obtain ⟨label, hstep⟩ := hrun 0 k.succ_pos
+      exact .inr ⟨hφ 0 k.succ_pos, label, ss 1, hstep, fun i => ss (i + 1), k, rfl,
+        fun i hi => hrun (i + 1) (by omega), hψ, fun j hj => hφ (j + 1) (by omega)⟩
+  · rintro (hψ | ⟨hφs, label, next, hstep, ss, k, rfl, hrun, hψ, hφ⟩)
+    · exact ⟨fun _ => s, 0, rfl, LTS.finiteRun_zero, hψ, fun _ hj => absurd hj (Nat.not_lt_zero _)⟩
+    · exact ⟨_, k + 1, rfl, finiteRun_cons hstep hrun, hψ,
+        Nat.rec (fun _ => hφs) fun j _ hj => hφ j (by omega)⟩
 
 /-- **$\mathsf{EF}$ means reachability.** Let $\varphi$ be a CTL formula. In a labelled transition
 system with a valuation of the atoms at its states, a state $s$ satisfies $\mathsf{EF}\,\varphi$ if
@@ -419,14 +355,11 @@ theorem existsFinally_iff_reachable :
       ∃ t, lts.CanReach s t ∧ Satisfies lts valuation t φ := by
   rw [existsFinally_iff]
   constructor
-  · rintro ⟨ss, k, h0, hrun, hφ⟩
-    refine ⟨ss k, ?_, hφ⟩
-    have hreach := LTS.finiteRun_canReach hrun
-    rwa [h0] at hreach
+  · rintro ⟨ss, k, rfl, hrun, hφ⟩
+    exact ⟨ss k, LTS.finiteRun_canReach hrun, hφ⟩
   · rintro ⟨t, hreach, hφ⟩
-    obtain ⟨ss, k, h0, hk, hrun⟩ :=
-      LTS.exists_finiteRun_of_canReach hreach
-    exact ⟨ss, k, h0, hrun, hk ▸ hφ⟩
+    obtain ⟨ss, k, h0, rfl, hrun⟩ := LTS.exists_finiteRun_of_canReach hreach
+    exact ⟨ss, k, h0, hrun, hφ⟩
 
 /-- **$\mathrm{AG}$ holds iff every reachable state satisfies the formula.** Let $\varphi$ be a
 CTL formula and $s$ a state of a labelled transition system with a valuation of the atoms.
@@ -435,13 +368,7 @@ Then $s$ satisfies $\mathrm{AG}\,\varphi$ if and only if every state $t$ reachab
 theorem forallGlobally_iff_reachable :
     Satisfies lts valuation s φ.forallGlobally ↔
       ∀ t, lts.CanReach s t → Satisfies lts valuation t φ := by
-  change ¬Satisfies lts valuation s (φ.not).existsFinally ↔ _
-  rw [existsFinally_iff_reachable]
-  constructor
-  · intro h t hreach
-    exact Classical.byContradiction (fun hnot => h ⟨t, hreach, hnot⟩)
-  · rintro h ⟨t, hreach, hnot⟩
-    exact hnot (h t hreach)
+  simp [Formula.forallGlobally, existsFinally_iff_reachable]
 
 /-- **Characterization of $\mathsf{AX}$.** Let $s$ be a state of a labelled transition system
 with an atom valuation, and let $\varphi$ be a CTL formula. Then $s$ satisfies
@@ -450,14 +377,7 @@ any label, satisfies $\varphi$. -/
 theorem forallNext_iff :
     Satisfies lts valuation s φ.forallNext ↔
       ∀ label t, lts.Tr s label t → Satisfies lts valuation t φ := by
-  change ¬(∃ label next, lts.Tr s label next ∧
-      ¬Satisfies lts valuation next φ) ↔ _
-  constructor
-  · intro h label t hstep
-    exact Classical.byContradiction
-      (fun hnot => h ⟨label, t, hstep, hnot⟩)
-  · rintro h ⟨label, t, hstep, hnot⟩
-    exact hnot (h label t hstep)
+  simp [Formula.forallNext]
 
 /-- **Maximal-path form of $\mathrm{AF}$.** Let $\varphi$ be a CTL formula and $s$ a state of a
 labelled transition system with a valuation of the atoms. Then $s$ satisfies
@@ -472,21 +392,7 @@ theorem forallFinally_iff_omega_and_finite :
       (∀ ss k, ss 0 = s → lts.FiniteRun ss k →
         (∀ label t, ¬lts.Tr (ss k) label t) →
         ∃ j, j ≤ k ∧ Satisfies lts valuation (ss j) φ) := by
-  change Satisfies lts valuation s (.forallUntil .top φ) ↔ _
-  rw [forallUntil_iff]
-  constructor
-  · rintro ⟨homega, hfinite⟩
-    refine ⟨fun ss h0 hrun => ?_, fun ss k h0 hrun hdead => ?_⟩
-    · obtain ⟨k, hk, -⟩ := homega ss h0 hrun
-      exact ⟨k, hk⟩
-    · obtain ⟨j, hjk, hj, -⟩ := hfinite ss k h0 hrun hdead
-      exact ⟨j, hjk, hj⟩
-  · rintro ⟨homega, hfinite⟩
-    refine ⟨fun ss h0 hrun => ?_, fun ss k h0 hrun hdead => ?_⟩
-    · obtain ⟨k, hk⟩ := homega ss h0 hrun
-      exact ⟨k, hk, fun _ _ => trivial⟩
-    · obtain ⟨j, hjk, hj⟩ := hfinite ss k h0 hrun hdead
-      exact ⟨j, hjk, hj, fun _ _ => trivial⟩
+  simp [Formula.forallFinally]
 
 /-- **$\mathsf{A}[\varphi\,\mathsf{U}\,\psi]$ at a deadlocked state.** Let $s$ be a state of a
 labelled transition system with an atom valuation, and suppose that $s$ is deadlocked: there is
@@ -499,23 +405,16 @@ theorem forallUntil_deadlock
     (hdead : ∀ label t, ¬lts.Tr s label t) :
     Satisfies lts valuation s (.forallUntil φ ψ) ↔
       Satisfies lts valuation s ψ := by
-  rw [forallUntil_iff]
   constructor
   · intro h
-    obtain ⟨j, hjk, hψ, -⟩ :=
-      h.2 (fun _ => s) 0 rfl LTS.finiteRun_zero hdead
-    have hj : j = 0 := by omega
-    subst hj
+    obtain ⟨_, -, hψ, -⟩ := h.2 (fun _ => s) 0 rfl LTS.finiteRun_zero hdead
     exact hψ
-  · intro hψ
-    constructor
-    · intro ss h0 hrun
+  · refine fun hψ => ⟨?_, ?_⟩
+    · rintro ss rfl hrun
       obtain ⟨label, hstep⟩ := hrun 0
-      rw [h0] at hstep
-      exact (hdead label _ hstep).elim
-    · intro ss k h0 _ _
-      exact ⟨0, Nat.zero_le k, h0 ▸ hψ,
-        fun i hi => (Nat.not_lt_zero i hi).elim⟩
+      exact absurd hstep (hdead label _)
+    · rintro ss k rfl - -
+      exact ⟨0, k.zero_le, hψ, fun _ hi => absurd hi (Nat.not_lt_zero _)⟩
 
 /-- **$\mathrm{AF}$ at a deadlocked state.** Let $\varphi$ be a CTL formula and $s$ a state of a
 labelled transition system with a valuation of the atoms. If $s$ has no outgoing transition,
@@ -538,19 +437,8 @@ theorem forallFinally_iff_not_existsGlobally_not_of_serial
     (hser : Serial lts) :
     Satisfies lts valuation s φ.forallFinally ↔
       ¬Satisfies lts valuation s (.existsGlobally (.not φ)) := by
-  rw [forallFinally_iff_omega_and_finite]
-  constructor
-  · rintro ⟨homega, -⟩ ⟨ss, h0, hrun, hall⟩
-    obtain ⟨k, hk⟩ := homega ss h0 hrun
-    exact hall k hk
-  · intro h
-    constructor
-    · intro ss h0 hrun
-      exact Classical.byContradiction
-        (fun hcon => h ⟨ss, h0, hrun, fun i hi => hcon ⟨i, hi⟩⟩)
-    · intro ss k _ _ hdead
-      obtain ⟨label, t, hstep⟩ := hser (ss k)
-      exact (hdead label t hstep).elim
+  have hdead (x : State) : ¬ ∀ label t, ¬lts.Tr x label t := by simpa using hser x
+  simp [forallFinally_iff_omega_and_finite, hdead]
 
 /-- **Classical form of $\mathsf{A}[\varphi\,\mathsf{U}\,\psi]$ on serial systems.** Let $s$ be a
 state of a serial labelled transition system with an atom valuation, and let $\varphi$ and $\psi$
@@ -568,62 +456,27 @@ theorem forallUntil_iff_classical_of_serial (hser : Serial lts) :
       ¬(Satisfies lts valuation s
           (.existsUntil (.not ψ) (.and (.not φ) (.not ψ))) ∨
         Satisfies lts valuation s (.existsGlobally (.not ψ))) := by
-  rw [forallUntil_iff]
+  classical
   constructor
-  · rintro ⟨homega, -⟩ (hEU | hEG)
-    · obtain ⟨ss, k, h0, hrun, ⟨hnotφ, hnotψ⟩, hbefore⟩ := hEU
-      obtain ⟨ss', hagree, hω⟩ :=
-        exists_omegaRun_extending_of_serial hser hrun
-      have h0' : ss' 0 = s := by
-        rw [hagree 0 (Nat.zero_le k)]
-        exact h0
-      obtain ⟨m, hψm, hφm⟩ := homega ss' h0' hω
-      by_cases hmk : m ≤ k
-      · have hnotψm : ¬Satisfies lts valuation (ss m) ψ := by
-          rcases lt_or_eq_of_le hmk with hlt | heq
-          · exact hbefore m hlt
-          · rw [heq]
-            exact hnotψ
-        rw [hagree m hmk] at hψm
-        exact hnotψm hψm
-      · have hφk := hφm k (by omega)
-        rw [hagree k (by omega)] at hφk
-        exact hnotφ hφk
-    · obtain ⟨ss, h0, hrun, hall⟩ := hEG
-      obtain ⟨m, hψm, -⟩ := homega ss h0 hrun
+  · rintro ⟨homega, -⟩ (⟨ss, k, h0, hrun, ⟨hnotφ, hnotψ⟩, hbefore⟩ | ⟨ss, h0, hrun, hall⟩)
+    · obtain ⟨ss', hagree, hω⟩ := exists_omegaRun_extending_of_serial hser hrun
+      obtain ⟨m, hψm, hφm⟩ := homega ss' ((hagree 0 k.zero_le).trans h0) hω
+      rcases lt_trichotomy m k with hmk | rfl | hmk
+      · exact hbefore m hmk (hagree m hmk.le ▸ hψm)
+      · exact hnotψ (hagree m le_rfl ▸ hψm)
+      · exact hnotφ (hagree k le_rfl ▸ hφm k hmk)
+    · obtain ⟨m, hψm, -⟩ := homega ss h0 hrun
       exact hall m hψm
-  · intro h
-    constructor
-    · intro ss h0 hrun
-      classical
-      by_cases hnone : ∀ i, ¬Satisfies lts valuation (ss i) ψ
-      · exact (h (Or.inr ⟨ss, h0, hrun, hnone⟩)).elim
-      · have hex : ∃ i, Satisfies lts valuation (ss i) ψ :=
-          Classical.byContradiction
-            (fun hcon => hnone (fun i hi => hcon ⟨i, hi⟩))
-        have key : ∀ n, Satisfies lts valuation (ss n) ψ →
-            ∃ k, Satisfies lts valuation (ss k) ψ ∧
-              ∀ i, i < k → ¬Satisfies lts valuation (ss i) ψ := by
-          intro n
-          induction n using Nat.strong_induction_on with
-          | _ n ih =>
-              intro hn
-              by_cases hsmaller : ∃ i, i < n ∧
-                  Satisfies lts valuation (ss i) ψ
-              · obtain ⟨i, hi, hsat⟩ := hsmaller
-                exact ih i hi hsat
-              · exact ⟨n, hn, fun i hi hisat =>
-                  hsmaller ⟨i, hi, hisat⟩⟩
-        obtain ⟨k0, hk0⟩ := hex
-        obtain ⟨k, hkψ, hkmin⟩ := key k0 hk0
-        refine ⟨k, hkψ, fun j hjk => ?_⟩
-        exact Classical.byContradiction (fun hnotφ => h (Or.inl
-          ⟨ss, j, h0, LTS.omegaRun_finiteRun hrun,
-            ⟨hnotφ, hkmin j hjk⟩,
-            fun i hi => hkmin i (by omega)⟩))
-    · intro ss k _ _ hdead
-      obtain ⟨label, t, hstep⟩ := hser (ss k)
-      exact (hdead label t hstep).elim
+  · refine fun h => ⟨fun ss h0 hrun => ?_, fun ss k _ _ hdead => ?_⟩
+    · have hex : ∃ i, Satisfies lts valuation (ss i) ψ := by
+        by_contra hnone
+        exact h (.inr ⟨ss, h0, hrun, not_exists.1 hnone⟩)
+      refine ⟨_, Nat.find_spec hex, fun j hj => ?_⟩
+      by_contra hnotφ
+      exact h (.inl ⟨ss, j, h0, LTS.omegaRun_finiteRun hrun, ⟨hnotφ, Nat.find_min hex hj⟩,
+        fun i hi => Nat.find_min hex (hi.trans hj)⟩)
+    · obtain ⟨label, t, hstep⟩ := hser (ss k)
+      exact absurd hstep (hdead label t)
 
 /-- **One-step expansion of $\mathsf{EF}$.** Let $\varphi$ be a CTL formula. In a labelled
 transition system with a valuation of the atoms at its states, a state $s$ satisfies
@@ -649,22 +502,13 @@ theorem existsGlobally_expansion :
       Satisfies lts valuation s φ ∧
         Satisfies lts valuation s (.existsNext (.existsGlobally φ)) := by
   constructor
-  · rintro ⟨ss, h0, hrun, hall⟩
+  · rintro ⟨ss, rfl, hrun, hall⟩
     obtain ⟨label, hstep⟩ := hrun 0
-    refine ⟨h0 ▸ hall 0, label, ss 1, h0 ▸ hstep, ?_⟩
-    exact ⟨Semantics.shiftSeq ss 1, rfl,
-      LTS.omegaRun_shift hrun 1, fun i => hall (i + 1)⟩
-  · rintro ⟨hφs, label, next, hstep, ss, h0, hrun, hall⟩
-    rw [← h0] at hstep
-    refine ⟨fun i => match i with | 0 => s | i + 1 => ss i, rfl, ?_, ?_⟩
-    · intro i
-      exact finiteRun_cons hstep (LTS.omegaRun_finiteRun (k := i) hrun) i (by omega)
-    · intro i
-      cases i with
-      | zero => exact hφs
-      | succ i =>
-          change Satisfies lts valuation (ss i) φ
-          exact hall i
+    exact ⟨hall 0, label, ss 1, hstep, fun i => ss (i + 1), rfl, fun i => hrun (i + 1),
+      fun i => hall (i + 1)⟩
+  · rintro ⟨hφs, label, next, hstep, ss, rfl, hrun, hall⟩
+    exact ⟨_, rfl, fun i => finiteRun_cons hstep (LTS.omegaRun_finiteRun hrun) i i.lt_succ_self,
+      Nat.rec hφs fun i _ => hall i⟩
 
 /-- **The $\mathsf{EF}$ functional.** Given a labelled transition system, a valuation of the atoms
 at its states, and a CTL formula $\varphi$, this is the map sending a set of states $Z$ to the set
@@ -678,11 +522,8 @@ def existsFinallyFun (lts : LTS State Label)
 
 theorem existsFinallyFun_mono (lts : LTS State Label)
     (valuation : State → Atom → Prop) (φ : Formula Atom) :
-    Monotone (existsFinallyFun lts valuation φ) := by
-  intro Z₁ Z₂ hle s hs
-  rcases hs with h | ⟨label, t, hstep, hZ⟩
-  · exact Or.inl h
-  · exact Or.inr ⟨label, t, hstep, hle t hZ⟩
+    Monotone (existsFinallyFun lts valuation φ) :=
+  fun _ _ hle _ => .imp_right fun ⟨label, t, hstep, hZ⟩ => ⟨label, t, hstep, hle t hZ⟩
 
 /-- **The $\mathsf{EF}$ operator.** Given a labelled transition system, a valuation of the atoms at
 its states, and a CTL formula $\varphi$, this is the monotone operator on sets of states, ordered by
@@ -712,10 +553,8 @@ def existsGloballyFun (lts : LTS State Label)
 
 theorem existsGloballyFun_mono (lts : LTS State Label)
     (valuation : State → Atom → Prop) (φ : Formula Atom) :
-    Monotone (existsGloballyFun lts valuation φ) := by
-  intro Z₁ Z₂ hle s hs
-  obtain ⟨hφ, label, t, hstep, hZ⟩ := hs
-  exact ⟨hφ, label, t, hstep, hle t hZ⟩
+    Monotone (existsGloballyFun lts valuation φ) :=
+  fun _ _ hle _ => .imp_right fun ⟨label, t, hstep, hZ⟩ => ⟨label, t, hstep, hle t hZ⟩
 
 /-- **The $\mathrm{EG}$ functional as a monotone operator.** Given a labelled transition system,
 a valuation of the atoms and a CTL formula $\varphi$, this is the monotone map on predicates on
@@ -743,27 +582,16 @@ fixed point once per step. -/
 theorem existsFinally_eq_lfp (φ : Formula Atom) :
     (fun s => Satisfies lts valuation s φ.existsFinally) =
       (existsFinallyOrderHom lts valuation φ).lfp := by
-  apply le_antisymm
-  · intro s hs
-    rw [existsFinally_iff_reachable] at hs
-    obtain ⟨t, ⟨labels, htrace⟩, hφ⟩ := hs
-    have key : ∀ {a b : State} {labels : List Label},
-        lts.MTr a labels b → Satisfies lts valuation b φ →
-          (existsFinallyOrderHom lts valuation φ).lfp a := by
-      intro a b labels htr
-      induction htr with
-      | refl =>
-          intro hφstate
-          rw [← OrderHom.map_lfp (existsFinallyOrderHom lts valuation φ)]
-          exact Or.inl hφstate
-      | stepL head tail ih =>
-          intro hφtarget
-          rw [← OrderHom.map_lfp (existsFinallyOrderHom lts valuation φ)]
-          exact Or.inr ⟨_, _, head, ih hφtarget⟩
-    exact key htrace hφ
-  · apply OrderHom.lfp_le
-    intro s hs
-    exact existsFinally_expansion.mpr hs
+  refine le_antisymm (fun s hs => ?_) (OrderHom.lfp_le _ fun s hs => existsFinally_expansion.mpr hs)
+  obtain ⟨t, ⟨labels, htrace⟩, hφ⟩ := existsFinally_iff_reachable.1 hs
+  clear hs
+  induction htrace with
+  | refl =>
+      rw [← OrderHom.map_lfp]
+      exact .inl hφ
+  | stepL head tail ih =>
+      rw [← OrderHom.map_lfp]
+      exact .inr ⟨_, _, head, ih hφ⟩
 
 /-- **$\mathsf{EG}$ is a greatest fixed point.** Fix a labelled transition system, a valuation of
 the atoms at its states, and a CTL formula $\varphi$. Write $[\![\varphi]\!]$ for the set of states
@@ -778,25 +606,11 @@ inside the fixed point, so it uses the axiom of choice. -/
 theorem existsGlobally_eq_gfp (φ : Formula Atom) :
     (fun s => Satisfies lts valuation s (.existsGlobally φ)) =
       (existsGloballyOrderHom lts valuation φ).gfp := by
-  apply le_antisymm
-  · apply OrderHom.le_gfp
-    intro s hs
-    exact existsGlobally_expansion.mp hs
-  · intro s hs
-    have hfix : ∀ x : State,
-        (existsGloballyOrderHom lts valuation φ).gfp x →
-          Satisfies lts valuation x φ ∧
-            ∃ label t, lts.Tr x label t ∧
-              (existsGloballyOrderHom lts valuation φ).gfp t := by
-      intro x hx
-      have hmem : existsGloballyOrderHom lts valuation φ
-          (existsGloballyOrderHom lts valuation φ).gfp x := by
-        rw [OrderHom.map_gfp]
-        exact hx
-      exact hmem
-    obtain ⟨ss, h0, hrun, hall⟩ :=
-      exists_omegaRun_of_invariant (fun x hx => (hfix x hx).2) hs
-    exact ⟨ss, h0, hrun, fun i => (hfix _ (hall i)).1⟩
+  refine le_antisymm (OrderHom.le_gfp _ fun s hs => existsGlobally_expansion.mp hs) fun s hs => ?_
+  have hfix (x : State) (hx : (existsGloballyOrderHom lts valuation φ).gfp x) :=
+    (congrFun (OrderHom.map_gfp (existsGloballyOrderHom lts valuation φ)) x).mpr hx
+  obtain ⟨ss, h0, hrun, hall⟩ := exists_omegaRun_of_invariant (fun x hx => (hfix x hx).2) hs
+  exact ⟨ss, h0, hrun, fun i => (hfix _ (hall i)).1⟩
 
 end Satisfies
 

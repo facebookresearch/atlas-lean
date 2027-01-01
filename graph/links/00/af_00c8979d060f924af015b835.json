@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md"}], "id": "af_00c8979d060f924af015b835", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md"}], "id": "af_00c8979d060f924af015b835", "object": [{"location": {"declaration": "Polynomial.exists_mul_of_fraction_map_eq_mul"}}]}

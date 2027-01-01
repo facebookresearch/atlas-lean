@@ -43,6 +43,7 @@ public import Mathlib.Data.NNRat.Defs
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.Positivity
+import MathlibExt.Topology.Algebra.InfiniteSum.ProdPi
 
 /-!
 # Absolute convergence and rectangular tails from coefficient majorants
@@ -69,49 +70,13 @@ No analyticity, differentiation, or reciprocal-evaluation theorem is asserted.
 @[expose] public section
 namespace MvPowerSeries
 
-private theorem hasSum_pi_prod_aux (d : Nat) : ∀ (f : Fin d → ℕ → ℝ) (s : Fin d → ℝ),
-    (∀ i, Summable fun k => ‖f i k‖) → (∀ i, HasSum (f i) (s i)) →
-    HasSum (fun k : Fin d → ℕ => ∏ i, f i (k i)) (∏ i, s i) ∧
-      Summable fun k : Fin d → ℕ => ‖∏ i, f i (k i)‖ := by
-  induction d with
-  | zero =>
-      intro f s _ _
-      simp only [Finset.univ_eq_empty, Finset.prod_empty, norm_one]
-      have h : HasSum (fun _ : Fin 0 → ℕ => (1 : ℝ)) 1 :=
-        hasSum_single (f := fun _ : Fin 0 → ℕ => (1 : ℝ)) Fin.elim0
-          (fun b ne => (ne (Subsingleton.elim _ _)).elim)
-      exact ⟨h, h.summable⟩
-  | succ d ih =>
-      intro f s norms sums
-      obtain ⟨hs, hn⟩ := ih (fun i => f i.succ) (fun i => s i.succ)
-        (fun i => norms i.succ) (fun i => sums i.succ)
-      let e : ℕ × (Fin d → ℕ) ≃ (Fin (d + 1) → ℕ) := Fin.consEquiv (fun _ => ℕ)
-      have comp : ∀ p : ℕ × (Fin d → ℕ),
-          (∏ i, f i (e p i)) = f 0 p.1 * ∏ i : Fin d, f i.succ (p.2 i) := by
-        intro p
-        rw [Fin.prod_univ_succ]
-        rfl
-      have prod := (sums 0).mul hs (summable_mul_of_summable_norm (R := ℝ) (f := f 0)
-        (g := fun k : Fin d → ℕ => ∏ i : Fin d, f i.succ (k i)) (norms 0) hn)
-      have prodn : Summable fun p : ℕ × (Fin d → ℕ) =>
-          ‖f 0 p.1‖ * ‖∏ i : Fin d, f i.succ (p.2 i)‖ :=
-        summable_mul_of_summable_norm (f := fun k => ‖f 0 k‖)
-          (g := fun k : Fin d → ℕ => ‖∏ i : Fin d, f i.succ (k i)‖)
-          (by simpa using norms 0) (by simpa using hn)
-      refine ⟨?_, ?_⟩
-      · rw [Fin.prod_univ_succ, ← e.hasSum_iff]
-        exact prod.congr_fun fun p => comp p
-      · rw [← e.summable_iff]
-        refine prodn.congr fun p => ?_
-        simp only [Function.comp_apply, comp p, norm_mul]
-
 /-- A finite product of absolutely summable one-axis families is summable over
 multi-indices, to the product of the sums. -/
 private theorem hasSum_index_prod {d : Nat} (f : Fin d → ℕ → ℝ) (s : Fin d → ℝ)
     (norms : ∀ i, Summable fun k => ‖f i k‖) (sums : ∀ i, HasSum (f i) (s i)) :
     HasSum (fun α : (Fin d →₀ ℕ) => ∏ i, f i (α i)) (∏ i, s i) := by
   rw [← (Finsupp.equivFunOnFinite (α := Fin d) (M := ℕ)).symm.hasSum_iff]
-  exact (hasSum_pi_prod_aux d f s norms sums).1
+  exact MetaMathlibExt.hasSum_prod_pi_of_summable_norm norms sums
 
 private theorem hasSum_geometric_index {d : Nat} (q : Fin d → ℝ) (h0 : ∀ i, 0 ≤ q i)
     (h1 : ∀ i, q i < 1) :

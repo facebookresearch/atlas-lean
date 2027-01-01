@@ -18,3 +18,6 @@ Archimedean ordered groups and fields, Archimedean classes and the Hahn embeddin
 - [The standard part from an upper real cut](the-standard-part-from-an-upper-real-cut/README.md)
 - [Uniqueness of maps to Archimedean fields](uniqueness-of-maps-to-archimedean-fields/README.md)
 - [Natural-valued floor and ceiling](natural-valued-floor-and-ceiling/README.md)
+- [Nonzero scalars preserve Archimedean classes](nonzero-scalars-preserve-archimedean-classes/README.md)
+- [The additive valuation by Archimedean class](the-additive-valuation-by-archimedean-class/README.md)
+- [The linear Hahn embedding of an ordered module](the-linear-hahn-embedding-of-an-ordered-module/README.md)

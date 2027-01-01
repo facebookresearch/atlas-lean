@@ -38,7 +38,7 @@ Additional source notices
   https://github.com/neelsomani/cpython-listsort-lean, commit
   7a5f47de2501d41980fafa0a363c61c2a2fa688c, and last kept in this repository as
   `Atlas/CPythonListsort/` at revision
-  257af1d307d1ca9a6b5fe7c96b20d70592305014. It models the list sort of CPython
+  3b2f72bf55da429116bc4f16f2ee8eb1d50a7ef7. It models the list sort of CPython
   commit 67e6be72be9c0b75a31795ed42f9afb5eb431d47 (`Objects/listobject.c` and
   `Objects/listsort.txt`). Each `Code/<path>.lean` there is `<path>.lean` here,
   except `Assembly/PowerSortCostRegression.lean`, whose theorem is now in
@@ -59,7 +59,21 @@ Additional source notices
   graph pages of its declarations restate that statement. The pages under
   `graph/roadmap/Analysis/operator-algebras/` that cite the dataset take
   only cross-references from it.
-- `openai/ten-proofs` (https://github.com/openai/ten-proofs, commit
+- *MSC2020-Mathematics Subject Classification System*, by the Associate Editors
+  of Mathematical Reviews and zbMATH, copyright 2020 Mathematical Reviews and
+  zbMATH (https://msc2020.org/MSC_2020.pdf). The document says: "Published under
+  a Creative Commons CC-BY-NC-SA license." It names no version of the license;
+  the current one is 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  Taken from it are the five-character subject codes, the codes of the classes
+  they belong to (such as 47A), the division of mathematics into those subjects,
+  their order and, where the plain name of a subject is one to three words long,
+  that name. They stand on the pages under `graph/roadmap/` that have a line
+  "Mathematics Subject Classification (MSC2020):" and in the `msc` fields of
+  `graph/taxonomy.json`. Changed: longer titles are reworded or shortened, some
+  subjects with several codes share one page, and codes for reference works,
+  teaching, history and for what fits no other code are left out. The
+  descriptions and the lists of results on these pages were written for ATLAS.
+- `openai/ten-proofs` (openai/ten-proofs, commit
   94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6), the Lean companion to OpenAI's
   *Ten Advances in Mathematics and Theoretical Computer Science*, by OpenAI,
   released under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0); its
@@ -81,7 +95,7 @@ Additional source notices
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
   - `library/MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
   - `library/WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
-- `openai/math` (https://github.com/openai/math, commit
+- `openai/math` (openai/math, commit
   3344da59991ed94f9ba711217b29c1d760badfa6), OpenAI's collection of
   mathematical manuscripts and supporting proof artifacts, released under
   Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0); its license names
@@ -91,6 +105,32 @@ Additional source notices
   `library/WantedExt/Probability/ComplementaryPermutationCosetCapsWanted.lean` does the
   same at commit fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb, under the same
   license.
+- `leanprover/lean-eval` (https://github.com/leanprover/lean-eval, commit
+  38361be884302c7edce1908c4aef8296eb2cb27e), released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). The modules that take
+  statements or definitions from it include these; each header names the source
+  module, and the headers that name a copyright holder for those parts give
+  "Copyright 2026 Lean FRO, LLC":
+  - `library/MathlibExt/Algebra/Lie/G2TensorSquare.lean`
+  - `library/MathlibExt/AlgebraicGeometry/Bezout.lean`
+  - `library/MathlibExt/Combinatorics/ConjectureOfMarton.lean`
+  - `library/MathlibExt/Dynamics/KAM.lean`
+  - `library/MathlibExt/Geometry/PicksTheorem.lean`
+  - `library/MathlibExt/GroupTheory/NovikovUnsolvable.lean`
+  - `library/MathlibExt/NumberTheory/AlgebraicIntegers.lean`
+  - `library/MathlibExt/NumberTheory/DirichletPolynomial/LargeValueEstimates.lean`
+  - `library/MathlibExt/NumberTheory/ZagierHoffmanPositiveCharTheoremB.lean`
+  - `library/MathlibExt/Topology/LightSolidification.lean`
+- `AxiomMath/Stacks` (https://github.com/AxiomMath/Stacks), released under
+  Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Project authors, as
+  some of the headers name them: Kenny Lau, Brian Nugent, Ashvin A. Swaminathan
+  and Yunzhou Xie. The modules that adapt parts of it include these, which do so
+  at commit ea58435651f8d008abd1b5ec5e534e75a56957bb; each header names the
+  source file, and none names a copyright holder for those parts:
+  - `library/MathlibExt/Algebra/Homology/DerivedCategory/KInjectiveRightDerived.lean`
+  - `library/MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean`
+  - `library/MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean`
+  - `library/MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean`
 - `google-deepmind/formal-conjectures`
   (https://github.com/google-deepmind/formal-conjectures), copyright 2025 and
   2026 The Formal Conjectures Authors, released under Apache 2.0
@@ -166,6 +206,38 @@ Additional source notices
   (https://github.com/CBirkbeck/mathlib-quality, revision
   19f70887b0fdd0a7035aae793a08251fbafd8abd). The upstream MIT notice is in
   `scripts/redteam/upstream/LICENSE`.
+- Parts of the Lean file proving the Aaronson–Ambainis conjecture closely match
+  the Lean formalisation by David Turturean (Physical Superintelligence),
+  physical-superintelligence/aaronson-ambainis, licensed under the Apache License,
+  Version 2.0.
+- Parts of the Lean file constructing triangle-free graphs with small independence
+  number are adapted from the Lean formalisation by Eonwoo Yoo,
+  ramsey-r3k-short-lean, licensed under the Apache License, Version 2.0.
+- `library/MathlibExt/Geometry/Convex/HadwigerCoveringPrymak2023UpperBound.lean`:
+  the declarations in its `Hadwiger3D` namespace are adapted from the ancillary
+  Lean files of Dror Aiger, Sariel Har-Peled and Goran Žužić, *Hadwiger's
+  Covering Conjecture in Three Dimensions* (arXiv:2611.32334v3,
+  https://arxiv.org/abs/2611.32334v3), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changes were made: the files
+  have been combined, edited and ported to the current Lean version. The
+  module's header names the 26 source files, all from
+  `hadwiger_3d_lean.tar.gz`; the source lists no separate copyright holder.
+- `math-comp/fourcolor` (https://github.com/math-comp/fourcolor), Georges
+  Gonthier's formal proof of the four colour theorem in Coq, distributed under
+  the terms of the CeCILL-B license
+  (http://www.cecill.info/licences/Licence_CeCILL-B_V1-en.html). Author:
+  Georges Gonthier. Its copyright notice reads:
+
+    Copyright (c) 2006-2018 Microsoft Corporation and Inria.
+
+  These modules are based on that software: they port parts of it to Lean, with
+  changes. Each header names the source files, which are in `theories/proof/`
+  there:
+  - `library/MathlibExt/Combinatorics/FourColor/Geometry.lean`: `geometry.v`
+  - `library/MathlibExt/Combinatorics/FourColor/Hypermap.lean`: `hypermap.v`
+    and `geometry.v`
+  - `library/MathlibExt/Combinatorics/FourColor/Jordan.lean`: `jordan.v`
+  - `library/MathlibExt/Combinatorics/FourColor/Walkup.lean`: `walkup.v`
 
 Enriched categories, functors, and Reedy structures
 
@@ -602,3 +674,138 @@ Files:
 /-
 Author: @toskua
 -/
+
+Authors of landed changes
+-------------------------
+
+The commits listed here credit the wrong author or leave out a co-author. This list
+gives the credit. It does not change applicable license terms.
+
+Changes made from pull requests:
+
+- PR #44257: the work is by Anuj-meta; the commit names the wrong author.
+  Commit aefce739836e.
+- PR #44368: the work is by Anuj-meta; the commit names the wrong author.
+  Commit 13b0e0a1a794.
+- PR #51525: the work is by neelsomani; the commit names the wrong author.
+  Commit b0c88dd18707.
+- PR #53250: the work is by neelsomani; the commit names the wrong author.
+  Commit 3dd52a07f723.
+- PR #53452: the work is by neelsomani; the commit names the wrong author.
+  Commit 634223a1fb1f.
+- PR #53577: the work is by neelsomani; the commit names the wrong author.
+  Commit 5b80cefa402c.
+- PR #53578: the work is by neelsomani; the commit names the wrong author.
+  Commit a6c0375ecb27.
+- PR #53580: the work is by Anuj-meta; the commit names the wrong author.
+  Commit 9e901fb4fa58.
+- PR #53633: the work is by neelsomani; the commit names the wrong author.
+  Commit f91d1f5fd630.
+- PR #53658: the work is by neelsomani; the commit names the wrong author.
+  Commit c15dd9fc4552.
+- PR #53793: the work is by neelsomani; the commit names the wrong author.
+  Commit 1066166126d4.
+- PR #53853: the work is by Anuj-meta; the commit names the wrong author.
+  Commit 8539fdc3e578.
+- PR #54120: the work is by Anuj-meta; the commit names the wrong author.
+  Commit 3c6086c33058.
+- PR #54479: the work is by neelsomani; the commit names the wrong author.
+  Commit 29f129a0a300.
+- PR #57715: the work is by Anuj-meta; the commit names the wrong author.
+  Commit c9b2ba2a0455.
+
+Other changes:
+
+- Commit 3a413797efb0: the work is by akiezun; the commit names the wrong author.
+  library/CSLibExt/Complexity/NPComplete/FeedbackVertexSetPerfectEliminationBipartiteDefs.lean
+  library/CSLibExt/Complexity/NPComplete/FeedbackVertexSetPerfectEliminationBipartiteMemNP.lean
+- Commit d928e54549a9: the work is by akiezun; the commit names the wrong author.
+  library/CSLibExt/Complexity/NPComplete/FeedbackVertexSetStarConvexSatDecPolyManyOneRedFeedbackVertexSetStarConvex.lean
+- Commit cff9e4304825: the work is by akiezun; the commit names the wrong author.
+  library/CSLibExt/Complexity/NPComplete/NoWaitFlowShopSchedulingHardness.lean
+- Commit c109f0a9357b: the work is by akiezun; the commit names the wrong author.
+  library/CSLibExt/Complexity/NPComplete/OptimalBlocksWorldPlanningOptimalBlocksWorldPlanningMemNP.lean
+- Commit 4c8cf534c587: the work is by akiezun; the commit names the wrong author.
+  library/CSLibExt/Complexity/NPComplete/PointSetEmbeddabilityMemNP.lean
+- Commit a76e745d14e9: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/AlgebraicGeometry/Bezout.lean
+  library/MathlibExt/AlgebraicGeometry/Bezout/Basic.lean
+  library/MathlibExt/AlgebraicGeometry/Bezout/ChartIndependence.lean
+  library/MathlibExt/AlgebraicGeometry/Bezout/Dehomogenize.lean
+  library/MathlibExt/AlgebraicGeometry/Bezout/HilbertFunction.lean
+  library/MathlibExt/AlgebraicGeometry/Bezout/HomogeneousRegular.lean
+  library/MathlibExt/AlgebraicGeometry/Bezout/LocalLength.lean
+  library/MathlibExt/AlgebraicGeometry/Bezout/SystemOfParameters.lean
+- Commit 7f46177dd02d: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/Combinatorics/Additive/MaxMinIndecomposabilityLunarDecomposableSetNcardLe.lean
+- Commit 1067ffe1274f: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/Combinatorics/LorentzianNonnegSubstitution.lean
+- Commit 60e98698fefa: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/BFreeDirichletConvolutionFqTBFreeDivisorSumModOneIsBigO.lean
+- Commit 0cd178480fb3: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/Digits/ZeckendorfBinaryExpansionForallZeckendorfRevMemIffMemLStarClosure.lean
+- Commit d76ea233dc9f: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/Digits/ZeckendorfBinaryExpansionMemLStarClosureIffZeckendorfRevBarEq.lean
+- Commit 3602e380658b: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/Digits/ZeckendorfBinaryExpansionZeckendorfRevBarZeckendorfRevEq.lean
+- Commit 06000b225f8c: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/EllipticCurveTwoPQRankFinrankPointTwoMulMulEqOneOrThree.lean
+- Commit 95edc3db91f6: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/ModularForms/HeckeOperatorsTypeKEpsilon.lean
+- Commit 187bd2ad5061: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/QMultipleZetaValuesBiBracketMulEqSumWeightedQuasiShuffle.lean
+- Commit 2e44615c0075: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/RogersRamanujanGoldenRatioRogersRamanujanGoldenRatioThetaRelation.lean
+- Commit d7b0b561f2a9: the work is by akiezun; the commit names the wrong author.
+  library/MathlibExt/NumberTheory/Sieve/Kuhn.lean
+  library/MathlibExt/NumberTheory/Sieve/Richert.lean
+  library/MathlibExt/NumberTheory/Sieve/RosserWeights.lean
+- Commit 0b50ce8cf966: the work is by Anuj-meta; the commit names the wrong author.
+  library/Domains/Physics/Mechanics/BenchtopPositioningStage.lean
+- Commit 54d294a8f0cc: the work is by BenjaminisCoding; the commit names the wrong author.
+  library/WantedExt/Biology/Epidemiology/BinaryContactHomophilyWanted.lean
+- Commit eb1e48c0cd31: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/CSLibExt/Complexity/MultilayerDomination.lean
+  library/MathlibExt/Combinatorics/SimpleGraph/MultilayerDomination.lean
+  library/WantedExt/Biology/MultilayerDominationWanted.lean
+- Commit ee2174b10e61: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/MathlibExt/Combinatorics/Enumerative/Partition/PartitionsEvenPartsDistinctPartitionsEvenPartsDistinctMod24FivePower.lean
+- Commit 0f8cc1f4b9ba: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/PhyslibExt/Relativity/KaluzaKleinDefs.lean
+  library/WantedExt/Physics/KaluzaKleinReductionWanted.lean
+- Commit abbab618906f: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/WantedExt/Biology/BiphasicDoseResponseWanted.lean
+- Commit 7d7ba499c972: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/WantedExt/Biology/BurstyGeneExpressionWanted.lean
+- Commit 5ece8aa05219: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/WantedExt/Biology/Epidemiology/SEQIRLockdownWanted.lean
+- Commit e14f4d588601: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/WantedExt/Biology/Epidemiology/StochasticSIRQuasiStationaryWanted.lean
+- Commit d37539da5d0e: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/WantedExt/Economics/SARSEUWanted.lean
+- Commit 5b712ac698e4: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/WantedExt/Logic/VNC1ExpandersWanted.lean
+- Commit 9494731d5cb8: the work is by Paul-Antoine-Bonin; the commit names the wrong author.
+  library/WantedExt/TheoryOfComputation/RandomizedKolmogorovReductionsWanted.lean
+
+Changes with two authors:
+
+- Commit 86813996c7fa: by VivienCabannes and akiezun; the commit names only the first.
+  library/CSLibExt/Complexity/NPComplete/DominatingSetPerfect.lean
+- Commit 2a329b5251db: by VivienCabannes and akiezun; the commit names only the first.
+  library/MathlibExt/Combinatorics/SylverCoinageFourPairBounds.lean
+  library/MathlibExt/Dynamics/KolmogorovSinaiKsEntropyAddCircleRotationEqZero.lean
+  library/MathlibExt/NumberTheory/ArithmeticFunction/CoprimeProductMeanValue.lean
+  library/MathlibExt/NumberTheory/ArithmeticFunction/WintnerMeanValueMultivariable.lean
+  library/MathlibExt/NumberTheory/Digits/KaprekarClassification.lean
+  library/MathlibExt/NumberTheory/Digits/ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear.lean
+  library/MathlibExt/NumberTheory/Digits/ZeckendorfMaxBlockScaling.lean
+  library/WantedExt/Dynamics/KolmogorovSinaiWanted.lean
+- Commit 409fb35542c5: by Paul-Antoine-Bonin and Anuj-meta; the commit names only the first.
+  library/WantedExt/Physics/MajoranaStellarRepresentationWanted.lean
+- Commit 7081eb5f3351: by Paul-Antoine-Bonin and marco-dossantos; the commit names only the first.
+  library/CSLibExt/Complexity/NPComplete/LinearOrderingTournamentMemNP.lean
+- Commit dbfa76fa30ae: by VivienCabannes and Paul-Antoine-Bonin; the commit names only the first.
+  graph/roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/top-income-inequality-from-creative-destruction/README.md
+- Commit d6003b08ff11: by VivienCabannes and Paul-Antoine-Bonin; the commit names only the first.
+  library/MathlibExt/Combinatorics/Enumerative/Partition/PartitionsEvenPartsDistinctPartitionsEvenPartsDistinctMod24Progressions.lean

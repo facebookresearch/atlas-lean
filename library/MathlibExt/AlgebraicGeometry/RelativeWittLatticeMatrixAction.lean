@@ -17,8 +17,12 @@ import Mathlib.RingTheory.WittVector.DiscreteValuationRing
 /-!
 # Matrix action on relative Witt lattices
 
-Invertible matrices over the localized Witt tensor ring act on lattices compatibly with scalar
-extension. Integral invertible matrices fix the standard lattice and preserve every bound.
+Let `B` be a complete discrete valuation ring finite and totally ramified over the Witt ring of
+a perfect field of characteristic `p`. For every perfect test algebra, `parameter_isRegular`
+shows that the image of the uniformizer is a non-zero-divisor in the relative Witt ring.
+Given lattice scalar-extension data, `latticeMatrixAction` constructs the action of invertible
+matrices over the localized ring and proves that it commutes with the supplied scalar extension.
+Integral invertible matrices fix the standard lattice and preserve every bound.
 
 Local rank calculations adapt `matrixLattice` in
 `MathlibExt.AlgebraicGeometry.PeriodGroupPositionsRepresentedLattice` and `latticeMap` in
@@ -178,7 +182,8 @@ private theorem witt_flat [charK : CharP k p] [perfectK : PerfectRing k p]
     exact (hreg.pow m).mul (u.isUnit.map _).isRegular
   infer_instance
 
-private theorem parameter_isRegular (C : CoefficientData p k B pi) (R : PerfectAlgebra p k) :
+/-- The coefficient uniformizer is regular in the relative Witt ring of every perfect test. -/
+public theorem parameter_isRegular (C : CoefficientData p k B pi) (R : PerfectAlgebra p k) :
     IsRegular (parameter p k B pi R) := by
   have charK := C.residueCharacteristic
   have perfectK : PerfectRing k p := ⟨C.perfect⟩

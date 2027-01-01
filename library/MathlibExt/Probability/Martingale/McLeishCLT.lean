@@ -325,10 +325,6 @@ private lemma stopX_eq_of_qvPrefix_le (X : ℕ → Ω → ℝ) {K : ℝ} {m : �
     (h : qvPrefix X m ω ≤ K) {k : ℕ} (hk : k < m) : stopX X K k ω = X k ω := by
   simp only [stopX, (qvPrefix_mono X hk.le ω).trans h, ite_true]
 
-private lemma sq_stopX_le (X : ℕ → Ω → ℝ) (K : ℝ) (k : ℕ) (ω : Ω) :
-    stopX X K k ω ^ 2 ≤ X k ω ^ 2 := by
-  unfold stopX; split_ifs <;> simp [sq_nonneg]
-
 private lemma norm_stopProd_sq (X : ℕ → Ω → ℝ) (K t : ℝ) (k : ℕ) (ω : Ω) :
     ‖stopProd X K t k ω‖ ^ 2 = ∏ j ∈ range k, (1 + (t * stopX X K j ω) ^ 2) := by
   rw [stopProd, norm_prod, ← prod_pow]

@@ -23,6 +23,7 @@ For $k=0$, $G^*=0$ and the minimum is $\|F\|_V^2$. For $k\ge\min(n,r)$, $G^*=F$ 
 - [Rank of a matrix](../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 - [Truncated singular value decomposition](trunc-svd.md)
 - [Singular Seq](singular-seq.md)
+- [Sum of squared singular values from index $k$ onward](singular-tail-sq.md)
 
 ## Proof depends on
 
@@ -33,20 +34,27 @@ For $k=0$, $G^*=0$ and the minimum is $\|F\|_V^2$. For $k\ge\min(n,r)$, $G^*=F$ 
 - [Positive definite matrices are positive semidefinite](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def-pos-semidef.md)
 - [Positive elements are the squares of positive elements](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
 - [Positive square roots are unique](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
+- [Strict positivity of a matrix is positive definiteness](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/is-strictly-positive-iff-pos-def.md)
+- [Strict positivity and the square root](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/strict-positivity-and-square-roots.md)
+- [Inverse of the positive semidefinite square root](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-semidef-inv-sqrt.md)
 - [Weighted Frob Sq eq frob Sq sqrt](../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/generalized-matrix-decomposition-biplot/weighted-frob-sq-eq-frob-sq-sqrt.md)
 - [Rank whiten of pos Def](../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/generalized-matrix-decomposition-biplot/rank-whiten-of-pos-def.md)
 - [Eckart–Young, best-approximation form](is-least-frobenius-sub-sq.md)
+- [Minimum squared error under invertible left and right weights](is-least-frob-sq-whitened.md)
+- [Rank of the truncated SVD is at most $k$](rank-trunc-svd-le.md)
+- [Frobenius error of the truncated SVD](frobenius-sub-trunc-svd-sq.md)
+- [Squared Frobenius norm](frob-sq-eq-norm-sq.md)
+- [Squared Frobenius norm as the sum of all squared singular values](frob-sq-eq-sum-sq-singular-seq.md)
+- [When a singular value vanishes](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/singular-values-eq-zero-iff-le-finrank-range.md)
 
 ## Expansion
 
-- The positive definite square root. No page states that the square root of a symmetric positive definite matrix is
-  positive definite and invertible, or that the square root of $V^{-1}$ is the inverse of the square root of $V$.
-  Leads: Mathlib's `CFC.isUnit_sqrt_iff` and `IsStrictlyPositive.sqrt`
-  (`Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic`), and `Matrix.isStrictlyPositive_iff_posDef`
-  and `Matrix.PosSemidef.inv_sqrt` (`Mathlib.Analysis.Matrix.Order`).
 - A settled statement. No source read states the theorem in this form. Leads: Manton, Mahony and Hua (2003), Theorem 3,
   p. 503, a minimizer, not the minimum value, for a weight $Q_1\otimes Q_2$ with symmetric positive definite factors;
   [Canonical optimal](../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/generalized-matrix-decomposition-biplot/canonical-optimal.md).
+  The [whitening form](is-least-frob-sq-whitened.md) gives the minimum squared error for invertible left and right
+  weights for all $k$ but does not specify the minimizer. The full statement also calls for $G^*$ in the original
+  coordinates, the covariance norm identities, the endpoint cases and the possibility of nonuniqueness at a tie.
 
 ## Sources
 

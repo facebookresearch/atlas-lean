@@ -17,6 +17,7 @@ public import Mathlib.Topology.UnitInterval
 
 public import MathlibExt.Analysis.CStarAlgebra.ContinuousMap.Hom
 import Mathlib.Topology.Path
+import MathlibExt.Analysis.CStarAlgebra.ContinuousMap.IntervalGluing
 
 /-!
 # Point-norm homotopies of nonunital star-algebra homomorphisms
@@ -48,119 +49,20 @@ def Homotopic (φ ψ : A →⋆ₙₐ[ℂ] B) : Prop :=
 
 namespace Homotopic
 
-/-- A homomorphism as a constant homomorphism-valued path. -/
-private def constantPathHom (φ : A →⋆ₙₐ[ℂ] B) :
-    A →⋆ₙₐ[ℂ] C(unitInterval, B) where
-  toFun a := ContinuousMap.const unitInterval (φ a)
-  map_zero' := by ext; simp
-  map_add' _ _ := by ext; simp
-  map_mul' _ _ := by ext; simp
-  map_smul' _ _ := by ext; simp
-  map_star' a := by
-    ext t
-    exact map_star φ a
-
-/-- The path supplied by a homotopy at one coefficient. -/
-private def coefficientPath
-    {φ ψ : A →⋆ₙₐ[ℂ] B}
-    (F : A →⋆ₙₐ[ℂ] C(unitInterval, B))
-    (h0 : ∀ a, F a 0 = φ a) (h1 : ∀ a, F a 1 = ψ a) (a : A) :
-    Path (φ a) (ψ a) where
-  toContinuousMap := F a
-  source' := h0 a
-  target' := h1 a
-
-@[simp]
-private theorem coefficientPath_apply
-    {φ ψ : A →⋆ₙₐ[ℂ] B}
-    (F : A →⋆ₙₐ[ℂ] C(unitInterval, B))
-    (h0 : ∀ a, F a 0 = φ a) (h1 : ∀ a, F a 1 = ψ a)
-    (a : A) (t : unitInterval) :
-    coefficientPath F h0 h1 a t = F a t :=
-  rfl
+open ContinuousMap.IntervalGluing
 
 /-- **Reflexivity of point-norm homotopy.** Let `A,B` be nonunital complex C*-algebras. Every nonunital
 complex star homomorphism `A → B` is point-norm homotopic to itself. -/
 theorem refl (φ : A →⋆ₙₐ[ℂ] B) : φ.Homotopic φ :=
-  ⟨constantPathHom φ, fun _ ↦ rfl, fun _ ↦ rfl⟩
-
-/-- Reverse the path belonging to a homotopy. -/
-private def reversePathHom
-    {φ ψ : A →⋆ₙₐ[ℂ] B}
-    (F : A →⋆ₙₐ[ℂ] C(unitInterval, B))
-    (h0 : ∀ a, F a 0 = φ a) (h1 : ∀ a, F a 1 = ψ a) :
-    A →⋆ₙₐ[ℂ] C(unitInterval, B) where
-  toFun a := (coefficientPath F h0 h1 a).symm.toContinuousMap
-  map_zero' := by
-    ext t
-    simp [coefficientPath]
-  map_add' a b := by
-    ext t
-    simp [coefficientPath]
-  map_mul' a b := by
-    ext t
-    simp [coefficientPath]
-  map_smul' z a := by
-    ext t
-    simp [coefficientPath]
-  map_star' a := by
-    ext t
-    change (F (star a)) (unitInterval.symm t) =
-      star ((F a) (unitInterval.symm t))
-    rw [map_star F a]
-    rfl
+  ⟨(constantHom B).comp φ, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- **Symmetry of point-norm homotopy.** Let `A,B` be nonunital complex C*-algebras. If `φ,ψ : A → B`
 are point-norm homotopic nonunital complex star homomorphisms, then `ψ` is homotopic to `φ`. -/
 theorem symm {φ ψ : A →⋆ₙₐ[ℂ] B} (h : φ.Homotopic ψ) :
     ψ.Homotopic φ := by
   obtain ⟨F, h0, h1⟩ := h
-  refine ⟨reversePathHom F h0 h1, ?_, ?_⟩
-  · intro a
-    exact Path.source (coefficientPath F h0 h1 a).symm
-  · intro a
-    exact Path.target (coefficientPath F h0 h1 a).symm
-
-/-- Concatenate two compatible homomorphism-valued paths. -/
-private noncomputable def transPathHom
-    {φ ψ χ : A →⋆ₙₐ[ℂ] B}
-    (F : A →⋆ₙₐ[ℂ] C(unitInterval, B))
-    (hF0 : ∀ a, F a 0 = φ a) (hF1 : ∀ a, F a 1 = ψ a)
-    (K : A →⋆ₙₐ[ℂ] C(unitInterval, B))
-    (hK0 : ∀ a, K a 0 = ψ a) (hK1 : ∀ a, K a 1 = χ a) :
-    A →⋆ₙₐ[ℂ] C(unitInterval, B) where
-  toFun a :=
-    ((coefficientPath F hF0 hF1 a).trans
-      (coefficientPath K hK0 hK1 a)).toContinuousMap
-  map_zero' := by
-    ext t
-    simp [Path.trans_apply, coefficientPath]
-  map_add' a b := by
-    ext t
-    simp [Path.trans_apply, coefficientPath]
-    split_ifs <;> rfl
-  map_mul' a b := by
-    ext t
-    simp [Path.trans_apply, coefficientPath]
-    split_ifs <;> rfl
-  map_smul' z a := by
-    ext t
-    simp [Path.trans_apply, coefficientPath]
-  map_star' a := by
-    ext t
-    change
-      ((coefficientPath F hF0 hF1 (star a)).trans
-          (coefficientPath K hK0 hK1 (star a))) t =
-        star (((coefficientPath F hF0 hF1 a).trans
-          (coefficientPath K hK0 hK1 a)) t)
-    rw [Path.trans_apply, Path.trans_apply]
-    split_ifs
-    · change (F (star a)) _ = star ((F a) _)
-      rw [map_star F a]
-      rfl
-    · change (K (star a)) _ = star ((K a) _)
-      rw [map_star K a]
-      rfl
+  exact ⟨(reverseHom B).comp F, fun a ↦ (reverseHom_zero B (F a)).trans (h1 a),
+    fun a ↦ (reverseHom_one B (F a)).trans (h0 a)⟩
 
 /-- **Transitivity of point-norm homotopy.** Let `A,B` be nonunital complex C*-algebras. For nonunital
 complex star homomorphisms `φ,ψ,χ : A → B`, homotopies from `φ` to `ψ` and from `ψ` to `χ` give a
@@ -169,13 +71,10 @@ theorem trans {φ ψ χ : A →⋆ₙₐ[ℂ] B}
     (hφψ : φ.Homotopic ψ) (hψχ : ψ.Homotopic χ) : φ.Homotopic χ := by
   obtain ⟨F, hF0, hF1⟩ := hφψ
   obtain ⟨K, hK0, hK1⟩ := hψχ
-  refine ⟨transPathHom F hF0 hF1 K hK0 hK1, ?_, ?_⟩
-  · intro a
-    exact Path.source
-      ((coefficientPath F hF0 hF1 a).trans (coefficientPath K hK0 hK1 a))
-  · intro a
-    exact Path.target
-      ((coefficientPath F hF0 hF1 a).trans (coefficientPath K hK0 hK1 a))
+  let pair := NonUnitalCStarPullback.lift (evalAt B 1) (evalAt B 0) F K
+    (NonUnitalStarAlgHom.ext fun a ↦ (hF1 a).trans (hK0 a).symm)
+  exact ⟨(glueHom (B := B)).comp pair, fun a ↦ (glueHom_zero (pair a)).trans (hF0 a),
+    fun a ↦ (glueHom_one (pair a)).trans (hK1 a)⟩
 
 /-- **Precomposition preserves point-norm homotopy.** Let `A,B,C` be nonunital complex C*-algebras and
 all maps below be nonunital complex star homomorphisms. If `φ,ψ : A → B` are point-norm homotopic

@@ -224,11 +224,15 @@ mean divided by the contact rate tends to zero as that rate decreases to zero, w
 unrounded mean divided by the rate is `1 / 3`. The exposure correspondence is a modelling
 analogy, not an equality of conditional means.
 
+No joint independence assumption across the random draws is needed (linearity of expectation
+suffices for the mean identities); `_hN : 0 < N` is retained with a leading underscore so the
+denominator `N` in `c * S * I / N` is nonzero.
+
 Source: S. Lai, N. W. Ruktanonchai, L. Zhou et al., "Effect of non-pharmaceutical interventions
 to contain COVID-19 in China", Nature 585 (2020), Methods, "Data analysis", subsection
 "Exposure, infection, and recovery", https://doi.org/10.1038/s41586-020-2293-x. -/
 public theorem step_and_mean_correspondence
-    (S E I R N : ℕ) (hN : 0 < N) (htotal : S + E + I + R = N)
+    (S E I R N : ℕ) (_hN : 0 < N) (htotal : S + E + I + R = N)
     (c ε r : ℝ) (hc : 0 ≤ c) (hε : 0 < ε) (hr : 0 < r)
     (pR pI : unitInterval)
     (hpR : (pR : ℝ) = 1 - Real.exp (-r))
@@ -236,7 +240,6 @@ public theorem step_and_mean_correspondence
     (rounding : ℝ → ℕ)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (draw : Fin 2 ⊕ Fin I → Ω → ℕ)
-    (hindep : iIndepFun draw P)
     (hΔR : HasLaw (draw (.inl 0)) (binomial I pR) P)
     (hΔI : HasLaw (draw (.inl 1)) (binomial E pI) P)
     (hZ : ∀ m : Fin I, HasLaw (draw (.inr m)) (poissonMeasure ⟨c, hc⟩) P) :
@@ -274,8 +277,6 @@ public theorem step_and_mean_correspondence
       (∫ k : ℕ, scaledOffspring 1 3 k
         ∂poissonMeasure ⟨a, ha.le⟩) / a = 1 / 3)
     := by
-  have _ := hN
-  have _ := hindep
   have hRmom := binomial_moments P (draw (.inl 0)) I pR hΔR
   have hImom := binomial_moments P (draw (.inl 1)) E pI hΔI
   have hZint : ∀ m : Fin I, Integrable (fun ω => (draw (.inr m) ω : ℝ)) P :=

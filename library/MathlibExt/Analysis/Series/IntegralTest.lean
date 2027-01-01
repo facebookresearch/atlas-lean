@@ -152,8 +152,8 @@ $I = \int_k^\infty f$, then
 
 $$I \le S \le f(k) + I.$$
 
-Source: Lebl, Basic Analysis I, v6.3, Proposition 5.5.13 (Integral test), §5.5.1, p. 222. This states
-the bounds for $f$ that is also nonnegative on $[k, \infty)$; the statement without
+Source: Lebl, Basic Analysis I, v6.3, Proposition 5.5.13 (Integral test), §5.5.1, p. 222. This
+states the bounds for $f$ that is also nonnegative on $[k, \infty)$; the statement without
 nonnegativity is derived here. -/
 theorem le_and_le_add_of_tendsto_sum_of_tendsto_integral (hf : AntitoneOn f (Ici (k : ℝ)))
     {S I : ℝ} (hS : Tendsto (fun N : ℕ => ∑ n ∈ range N, f ((k : ℝ) + n)) atTop (𝓝 S))

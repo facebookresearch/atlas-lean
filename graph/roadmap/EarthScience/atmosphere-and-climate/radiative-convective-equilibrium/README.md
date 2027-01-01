@@ -10,6 +10,7 @@ Two-stream grey radiative transfer in a finite-depth planetary atmosphere, radia
 - [Linear climate feedback decomposition and feedback gain](linear-climate-feedback-decomposition.md)
 - [Equilibrium climate sensitivity and the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
 - [Water-vapor and lapse-rate feedback compensation at constant relative humidity](water-vapor-lapse-rate-compensation.md)
+- [Co2 Step Flux](co2-step-flux.md)
 
 ## Spectral transfer, column adjustment and warming patterns
 
@@ -20,7 +21,8 @@ For each pair, start with the first page and use the second to explore what the 
 - [Manabe–Strickler heat budget for a convective layer](convective-layer-heat-budget.md)
 - [Fixed points of a discretised radiative–convective column](adjusted-column-fixed-points.md)
 - [Ingersoll’s grey tropopause matching relation](ingersoll-tropopause-matching.md)
-- [Moist radiation limits and the runaway greenhouse threshold](moist-radiation-limits.md)
+- [An interior maximum test for grey tropopause matching](an-interior-maximum-test-for-grey-tropopause-matching.md)
+- [A saturated grey column limit and an independent equilibrium test](a-saturated-grey-column-limit-and-an-independent-equilibrium-test.md)
 - [Green’s-function flux response to an ocean warming pattern](ocean-warming-pattern-response.md)
 - [Warming patterns, cloud phase and state-dependent feedback](pattern-and-cloud-phase-feedback.md)
 

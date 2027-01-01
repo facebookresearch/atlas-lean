@@ -1,38 +1,28 @@
 # Analytical hierarchy
 
-The analytical hierarchy classifies sets of natural numbers by definitions that quantify over functions from ℕ to ℕ as
-well as over numbers: $\Sigma^1_n$ and $\Pi^1_n$ count the alternations of function quantifiers in front of an arithmetical
-matrix.
+The analytical hierarchy classifies sets of natural numbers by the function quantifiers in their definitions.
+For $n\in\mathbb N$, the two classes at level $n$ are [$\Sigma^1_n$](is-analytical-sigma.md) and [$\Pi^1_n$](is-analytical-pi.md).
+They [coincide at level zero](is-analytical-sigma-zero-iff-pi.md).
+For reductions by total computable injections, see [$\Sigma^1_n$-hardness](is-analytical-sigma-hard.md),
+[$\Pi^1_n$-hardness](is-analytical-pi-hard.md), [$\Sigma^1_n$-completeness](is-analytical-sigma-complete.md)
+and [$\Pi^1_n$-completeness](is-analytical-pi-complete.md).
 
-Let $\mathcal{F}$ be the set of functions $\mathbb{N} \to \mathbb{N}$. A relation $S \subseteq \mathcal{F}^m \times \mathbb{N}^k$
-is *computable* if its characteristic function is computed by an oracle Turing machine with the functions as oracles. A set
-$R \subseteq \mathbb{N}^l$ is *analytical* if it is computable or has a *predicate form*
+**Truth of a predicate form.** Let $m,k\in\mathbb N$. Evaluate a [prenex oracle formula](analytical-formula.md)
+on a tuple of $m$ functions $\mathbb N\to\mathbb N$ and a tuple of $k$ natural numbers. Either tuple may be empty.
 
-$$
-R = \{(x_1, \dots, x_l) \mid (Q_1 s_1) \cdots (Q_r s_r)\, S(f_1, \dots, f_m, x_1, \dots, x_k)\}
-$$
+- An atom holds exactly when its [oracle matrix](oracle-matrix.md) on these tuples returns the atom's accepting bit.
+- A number quantifier requires the inner formula to hold for some ($\exists$) or every ($\forall$) natural number
+  prepended to the number tuple, leaving the functions fixed.
+- A function quantifier works the same way, prepending a function $\mathbb N\to\mathbb N$ to the function tuple
+  and leaving the numbers fixed.
 
-with $S$ computable, each $Q_i \in \{\forall, \exists\}$, and $s_1, \dots, s_r$ the variables $f_1, \dots, f_m,
-x_{l+1}, \dots, x_k$ in some order. A quantifier over a function variable has *type 1*, over a number variable *type 0*; the
-*reduced prefix* keeps only the type-1 quantifiers. For $n \ge 1$, $R$ is in $\Sigma^1_n$ (resp. $\Pi^1_n$) if it has a
-predicate form whose reduced prefix begins with $\exists^1$ (resp. $\forall^1$) and has $n - 1$ alternations;
-$\Sigma^1_0 = \Pi^1_0$ is the class of arithmetical sets.
+Thus with no free functions and $l$ free numbers, the predicate form defines the set of tuples in $\mathbb N^l$
+on which it holds. A set is called *analytical* if it is computable or given by such a form.
+Sets of tuples, and sets of finite objects such as automata, are identified with sets of naturals through computable codings.
 
-A set $A \subseteq \mathbb{N}$ is *1-reducible* to $B \subseteq \mathbb{N}$, written $A \le_1 B$, if $A = f^{-1}[B]$ for a
-total computable injective $f$. A set is *$\Sigma^1_n$-complete* (resp. *$\Pi^1_n$-complete*) if it belongs to $\Sigma^1_n$
-(resp. $\Pi^1_n$) and every set of that class is 1-reducible to it; it is *hard* if it satisfies the second condition. Sets of
-tuples, and sets of finite objects such as automata, are identified with sets of naturals through computable codings.
+## Remarks
 
-## Depends on
-
-- [The arithmetical class $\Sigma_n$](../arithmetical-hierarchy/is-sigma.md)
-- [The arithmetical class $\Pi_n$](../arithmetical-hierarchy/is-pi.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
+The source's claims beyond the statement above.
 
 For each $n \ge 1$: $\Sigma^1_n \cup \Pi^1_n \subseteq \Sigma^1_{n+1} \cap \Pi^1_{n+1}$, a set is in $\Sigma^1_n$ iff its
 complement is in $\Pi^1_n$, and both $\Sigma^1_n \setminus \Pi^1_n$ and $\Pi^1_n \setminus \Sigma^1_n$ are nonempty.
@@ -45,4 +35,4 @@ blank tape, have an infinite computation entering the initial state infinitely o
 
 ## Sources
 
-- O. Finkel, "Three applications to rational relations of the high undecidability of the infinite Post correspondence problem in a regular ω-language", *International Journal of Foundations of Computer Science* 23(7):1481–1497, 2012, doi:[10.1142/S0129054112400606](https://doi.org/10.1142/S0129054112400606). Numbering of the version read, arXiv:1107.5886v1: Definitions 2.2–2.5, Proposition 2.6, Theorems 2.7 and 2.8, the definitions of 1-reduction and completeness in Section 2, and Theorem 2.10 (Harel).
+- O. Finkel, "Three applications to rational relations of the high undecidability of the infinite Post correspondence problem in a regular ω-language", *International Journal of Foundations of Computer Science* 23(7):1481–1497, 2012, doi:[10.1142/S0129054112400606](https://doi.org/10.1142/S0129054112400606). Numbering of arXiv:1107.5886v1: Definitions 2.2–2.5, Proposition 2.6, Theorems 2.7 and 2.8, the definitions of 1-reduction and completeness in Section 2, and Theorem 2.10 (Harel) (not read; unverified).

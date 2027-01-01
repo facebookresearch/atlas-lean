@@ -75,23 +75,50 @@ open scoped ENNReal
 
 /-! ### Definitions -/
 
--- The expected `i`-th lowest of `m` independent draws from `μ`, for `1 ≤ i ≤ m`, and `0` for
--- other `i`.
+/-- **Expected order statistic.** The expected $i$-th lowest of $m$ independent draws from $\mu$,
+$\mathbb E X_{(i,m)}$, for $1 \le i \le m$: the integral of the $i$-th lowest coordinate against
+the product of $m$ copies of $\mu$. It is $0$ for other $i$.
+
+Source: as defined on the repository page `separating-equilibrium-of-the-matching-contest.md` in
+the folder `assortative-matching-with-costly-signals/` of
+`graph/roadmap/GameTheory/matching-markets/`, which credits [Heidrun C. Hoppe, Benny Moldovanu and
+Aner Sela, *The theory of assortative matching based on costly signals*][hoppe2009theory]
+(Proposition 1 and equation (1) (Section 3.1), and its proof (Appendix B)) (not read;
+unverified). -/
 noncomputable def expectedOrderStat (μ : Measure ℝ) (m i : ℕ) : ℝ :=
   if h : 1 ≤ i ∧ i ≤ m then
     ∫ x, orderStatistic x (⟨i - 1, by omega⟩ : Fin m) ∂(Measure.pi fun _ : Fin m => μ)
   else 0
 
--- The density `f_(i,m)(x) = m C(m - 1, i - 1) F(x)^(i - 1) (1 - F(x))^(m - i) f(x)` of the
--- `i`-th lowest of `m` draws from a distribution with distribution function `F` and density `f`,
--- with `f_(0,m) = 0`.
+/-- **Density of an order statistic.** The density $f_{(i,m)}$ of the $i$-th lowest of $m$
+independent draws from a distribution with distribution function $F$ and density $f$, written as
+$f_{(i,m)}(x) = m \binom{m-1}{i-1} F(x)^{i-1} (1 - F(x))^{m-i} f(x)$ for $i \ge 1$, with
+$f_{(0,m)} = 0$.
+
+Source: as defined on the repository page `separating-equilibrium-of-the-matching-contest.md` in
+the folder `assortative-matching-with-costly-signals/` of
+`graph/roadmap/GameTheory/matching-markets/`, which credits [Heidrun C. Hoppe, Benny Moldovanu and
+Aner Sela, *The theory of assortative matching based on costly signals*][hoppe2009theory]
+(Proposition 1 and equation (1) (Section 3.1), and its proof (Appendix B)) (not read;
+unverified). -/
 noncomputable def orderStatDensity (F f : ℝ → ℝ) (m i : ℕ) (x : ℝ) : ℝ :=
   if i = 0 then 0 else
     m * ((m - 1).choose (i - 1) : ℝ) * F x ^ (i - 1) * (1 - F x) ^ (m - i) * f x
 
--- The signalling function of Hoppe, Moldovanu and Sela for a side with distribution function `F`
--- and density `f`, facing `n` agents of the other side with expected order statistics `e i`:
--- `∫_0^x s [∑_{i=1}^{n-1} (f_(i-1,n-1)(s) - f_(i,n-1)(s)) e i] ds + ∫_0^x s f_(n-1,n-1)(s) e n ds`.
+/-- **Signalling function.** For a side whose attributes have distribution function $F$ and
+density $f$, facing $n$ agents of the other side whose expected order statistics are $e_i$, the
+signalling function
+$\beta(x) = \int_0^x s\, \Sigma(s)\, ds + \int_0^x s\, f_{(n-1,n-1)}(s)\, e_n\, ds$, where
+$\Sigma(s) = \sum_{i=1}^{n-1} (f_{(i-1,n-1)}(s) - f_{(i,n-1)}(s))\, e_i$. With
+$e_i = \mathbb E Y_{(i,n)}$ it is the men's function $\beta$, and with the roles of the sides
+exchanged it is the women's function $\gamma$.
+
+Source: as defined on the repository page `separating-equilibrium-of-the-matching-contest.md` in
+the folder `assortative-matching-with-costly-signals/` of
+`graph/roadmap/GameTheory/matching-markets/`, which credits [Heidrun C. Hoppe, Benny Moldovanu and
+Aner Sela, *The theory of assortative matching based on costly signals*][hoppe2009theory]
+(Proposition 1 and equation (1) (Section 3.1), and its proof (Appendix B)) (not read;
+unverified). -/
 noncomputable def signal (F f : ℝ → ℝ) (e : ℕ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   (∫ s in (0 : ℝ)..x, s * ∑ i ∈ Icc 1 (n - 1),
       (orderStatDensity F f (n - 1) (i - 1) s - orderStatDensity F f (n - 1) i s) * e i) +

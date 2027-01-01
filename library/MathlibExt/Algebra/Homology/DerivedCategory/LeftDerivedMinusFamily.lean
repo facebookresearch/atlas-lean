@@ -33,6 +33,61 @@ universe uC vC uD vD uI vI wC wD
 
 namespace DerivedCategory.LeftDerivedMinusFamily
 
+section Underived
+
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
+  {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
+  {I : Type uI} [Category.{vI} I]
+  (F : I ⥤ (C ⥤ D)) [∀ i : I, (F.obj i).Additive]
+
+/-- For preadditive `C`, abelian `D`, a chosen derived category of `D`, and a family of additive
+`Fᵢ`, the family of termwise mapped bounded-above complexes (`CochainComplex.Minus C`) followed by
+localization. Abelian `C` is a special case. -/
+def underived : I ⥤ (CochainComplex.Minus C ⥤ DerivedCategory.Minus D) where
+  obj i := LeftDerivedMinus.underived (F.obj i)
+  map f := LeftDerivedMinus.underivedMap (F.map f)
+  map_id i := by
+    rw [F.map_id]
+    simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
+      NatTrans.mapCochainComplexMinus_id,
+      Functor.whiskerRight_id']
+  map_comp f g := by
+    rw [F.map_comp]
+    simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
+      NatTrans.mapCochainComplexMinus_comp,
+      Functor.whiskerRight_comp]
+
+/-- For preadditive `C`, abelian `D`, a chosen derived category of `D`, and a family of additive
+`Fᵢ`, evaluation of its termwise-localization family at a bounded-above complex. Abelian `C` is a
+special case. -/
+def atComplex (K : CochainComplex.Minus C) : I ⥤ DerivedCategory.Minus D :=
+  (underived F).flip.obj K
+
+section FamilyMaps
+
+variable {F} {G : I ⥤ (C ⥤ D)} [∀ i : I, (G.obj i).Additive]
+
+/-- For preadditive `C`, abelian `D`, a chosen derived category of `D`, and families with additive
+objects, a family transformation induces the termwise-localization transformation. Abelian `C` is
+a special case. -/
+def underivedMap (τ : F ⟶ G) : underived F ⟶ underived G where
+  app i := LeftDerivedMinus.underivedMap (τ.app i)
+  naturality {i j} f := by
+    dsimp only [underived, LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived]
+    rw [← Functor.whiskerRight_comp, ← NatTrans.mapCochainComplexMinus_comp,
+      τ.naturality f, NatTrans.mapCochainComplexMinus_comp, Functor.whiskerRight_comp]
+
+/-- For preadditive `C`, abelian `D`, a chosen derived category of `D`, and additive parameter
+families, evaluation of an induced termwise-localization transformation. Abelian `C` is a special
+case. -/
+def mapAtComplex (τ : F ⟶ G) (K : CochainComplex.Minus C) : atComplex F K ⟶ atComplex G K :=
+  Functor.whiskerRight (underivedMap τ)
+    ((evaluation (CochainComplex.Minus C) (DerivedCategory.Minus D)).obj K)
+
+end FamilyMaps
+
+end Underived
+
 variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
   [HasDerivedCategory.{wC} C]
@@ -66,23 +121,6 @@ with value `LFᵢ(X)` at `(i,X)`. -/
 def bifunctor : I × DerivedCategory.Minus C ⥤ DerivedCategory.Minus D :=
   Functor.uncurry.obj (derived F)
 
-/-- For abelian `C,D`, a chosen derived category of `D`, and a family of additive `Fᵢ`,
-the family of termwise mapped bounded-above complexes (`CochainComplex.Minus C`) followed by
-localization. -/
-def underived : I ⥤ (CochainComplex.Minus C ⥤ DerivedCategory.Minus D) where
-  obj i := LeftDerivedMinus.underived (F.obj i)
-  map f := LeftDerivedMinus.underivedMap (F.map f)
-  map_id i := by
-    rw [F.map_id]
-    simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
-      NatTrans.mapCochainComplexMinus_id,
-      Functor.whiskerRight_id']
-  map_comp f g := by
-    rw [F.map_comp]
-    simp only [LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived,
-      NatTrans.mapCochainComplexMinus_comp,
-      Functor.whiskerRight_comp]
-
 section FamilyMaps
 
 variable {F} {G : I ⥤ (C ⥤ D)} [∀ i : I, (G.obj i).Additive]
@@ -100,15 +138,6 @@ def derivedMap (τ : F ⟶ G) : derived F ⟶ derived G where
     rw [← Functor.whiskerRight_comp, ← NatTrans.mapCochainComplexMinus_comp,
       τ.naturality f, NatTrans.mapCochainComplexMinus_comp, Functor.whiskerRight_comp]
 
-/-- For abelian `C,D`, a chosen derived category of `D`, and families with additive objects,
-a family transformation induces the termwise-localization transformation. -/
-def underivedMap (τ : F ⟶ G) : underived F ⟶ underived G where
-  app i := LeftDerivedMinus.underivedMap (τ.app i)
-  naturality {i j} f := by
-    dsimp only [underived, LeftDerivedMinus.underivedMap, LeftDerivedMinus.underived]
-    rw [← Functor.whiskerRight_comp, ← NatTrans.mapCochainComplexMinus_comp,
-      τ.naturality f, NatTrans.mapCochainComplexMinus_comp, Functor.whiskerRight_comp]
-
 end FamilyMaps
 
 /-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and a
@@ -116,11 +145,6 @@ family of additive `Fᵢ`, evaluation of its left
 derived family at a bounded-above derived object. -/
 def atObject (X : DerivedCategory.Minus C) : I ⥤ DerivedCategory.Minus D :=
   (derived F).flip.obj X
-
-/-- For abelian `C,D`, a chosen derived category of `D`, and a family of additive `Fᵢ`,
-evaluation of its termwise-localization family at a bounded-above complex. -/
-def atComplex (K : CochainComplex.Minus C) : I ⥤ DerivedCategory.Minus D :=
-  (underived F).flip.obj K
 
 /-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and a
 family of additive `Fᵢ`, the family of counits,
@@ -146,12 +170,6 @@ induced transformation of left derived families. -/
 def mapAtObject (τ : F ⟶ G) (X : DerivedCategory.Minus C) : atObject F X ⟶ atObject G X :=
   Functor.whiskerRight (derivedMap τ)
     ((evaluation (DerivedCategory.Minus C) (DerivedCategory.Minus D)).obj X)
-
-/-- For abelian `C,D`, a chosen derived category of `D`, and additive parameter families,
-evaluation of an induced termwise-localization transformation. -/
-def mapAtComplex (τ : F ⟶ G) (K : CochainComplex.Minus C) : atComplex F K ⟶ atComplex G K :=
-  Functor.whiskerRight (underivedMap τ)
-    ((evaluation (CochainComplex.Minus C) (DerivedCategory.Minus D)).obj K)
 
 /-- For abelian `C,D` with enough projectives in `C`, chosen derived categories of `C,D`, and
 additive parameter families, an induced transformation

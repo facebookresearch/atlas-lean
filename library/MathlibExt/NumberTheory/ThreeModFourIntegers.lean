@@ -25,6 +25,7 @@ import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Harmonic.GammaDeriv
 import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.NumberTheory.LSeries.SumCoeff
 import MathlibExt.NumberTheory.PrimeCounting.ModFourMeanValue
 
 /-!
@@ -44,9 +45,9 @@ here as the limit of `(ln x)^{1/2} ∏_{q ≤ x, q ≡ 1 (4)} (1 - 1/q)`.
 
 ## Proof
 
-The paper derives the formula from Raikov's Tauberian theorem. This file uses only real-variable
-arguments instead. Write `G(s) = ∑ g(n) n^{-s}` and `H(s) = ∑ h(n) n^{-s}` for `s > 1`, where `h`
-is the indicator of the integers with no prime factor `≡ 3 (mod 4)`.
+The paper derives the formula from Raikov's Tauberian theorem. This file instead works with
+Dirichlet series at real `s`. Write `G(s) = ∑ g(n) n^{-s}` and `H(s) = ∑ h(n) n^{-s}` for
+`s > 1`, where `h` is the indicator of the integers with no prime factor `≡ 3 (mod 4)`.
 
 1. The mean-value theorem of `MathlibExt.NumberTheory.PrimeCounting.ModFourMeanValue`,
    applied to the indicator for the progression `3 mod 4`, gives
@@ -274,84 +275,30 @@ private theorem abelSqrtLog_hasSum_div_rpow {c : ℕ → ℝ} (hc : ∀ n, 0 ≤
     (hC : ∀ t : ℝ, 1 ≤ t → ∑ n ∈ Finset.Ioc 0 ⌊t⌋₊, c n ≤ C * t ^ (ε / 2)) :
     HasSum (fun n : ℕ => c n / (n : ℝ) ^ ε)
       (ε * ∫ t in Set.Ioi 1, t ^ (-ε - 1) * ∑ n ∈ Finset.Ioc 0 ⌊t⌋₊, c n) := by
-  set c' : ℕ → ℝ := fun n => if n = 0 then 0 else c n
-  have hc'0 : c' 0 = 0 := by simp [c']
-  have hsum : ∀ m : ℕ, ∑ k ∈ Finset.Icc 0 m, c' k = ∑ k ∈ Finset.Ioc 0 m, c k := by
-    intro m
-    rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le m), Finset.sum_cons, hc'0, zero_add]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    simp [c', (Finset.mem_Ioc.mp hk).1.ne']
-  have hS0 : ∀ t : ℝ, 0 ≤ ∑ n ∈ Finset.Ioc 0 ⌊t⌋₊, c n := fun t =>
-    Finset.sum_nonneg fun i _ => hc i
-  have hderiv : deriv (fun t : ℝ => t ^ (-ε)) = fun t => -ε * t ^ (-ε - 1) :=
-    Real.deriv_rpow_const' _
-  have hf_diff : ∀ t ∈ Set.Ici (1 : ℝ), DifferentiableAt ℝ (fun t : ℝ => t ^ (-ε)) t :=
-    fun t ht => Real.differentiableAt_rpow_const_of_ne _
-      (zero_lt_one.trans_le (Set.mem_Ici.mp ht)).ne'
-  have hf_int : LocallyIntegrableOn (deriv fun t : ℝ => t ^ (-ε)) (Set.Ici 1) := by
-    rw [hderiv]
-    refine ContinuousOn.locallyIntegrableOn ?_ measurableSet_Ici
-    exact continuousOn_const.mul (continuousOn_id.rpow_const fun x hx =>
-      Or.inl (zero_lt_one.trans_le (Set.mem_Ici.mp hx)).ne')
-  have h_lim : Tendsto (fun n : ℕ => (n : ℝ) ^ (-ε) * ∑ k ∈ Finset.Icc 0 n, c' k) atTop
-      (𝓝 0) := by
-    simp_rw [hsum]
-    have hlim : Tendsto (fun n : ℕ => C * (n : ℝ) ^ (-(ε / 2))) atTop (𝓝 0) := by
-      have := ((tendsto_rpow_neg_atTop (by linarith : 0 < ε / 2)).comp
-        tendsto_natCast_atTop_atTop).const_mul C
-      rwa [mul_zero] at this
-    refine squeeze_zero' (Eventually.of_forall fun n => mul_nonneg
-      (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Finset.sum_nonneg fun i _ => hc i)) ?_ hlim
+  have hO : (fun n : ℕ => ∑ k ∈ Finset.Icc 1 n, c k) =O[atTop] fun n : ℕ => (n : ℝ) ^ (ε / 2) := by
+    refine Asymptotics.IsBigO.of_bound C ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn' : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr hn
-    have h1 := hC n hn'
-    rw [Nat.floor_natCast] at h1
-    calc (n : ℝ) ^ (-ε) * ∑ k ∈ Finset.Ioc 0 n, c k
-        ≤ (n : ℝ) ^ (-ε) * (C * (n : ℝ) ^ (ε / 2)) :=
-          mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-      _ = C * ((n : ℝ) ^ (-ε) * (n : ℝ) ^ (ε / 2)) := by ring
-      _ = C * (n : ℝ) ^ (-(ε / 2)) := by
-        rw [← Real.rpow_add (by linarith)]
-        congr 2
-        ring
-  have hg_dom : (fun t : ℝ => deriv (fun t : ℝ => t ^ (-ε)) t *
-      ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c' k) =O[atTop] fun t : ℝ => t ^ (-ε / 2 - 1) := by
-    simp_rw [hderiv, hsum]
-    refine Asymptotics.IsBigO.of_bound (ε * C) ?_
-    filter_upwards [eventually_ge_atTop 1] with t ht
-    have ht0 : 0 < t := by linarith
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg ht0.le _),
-      abs_mul, abs_mul, abs_neg, abs_of_pos hε, abs_of_nonneg (Real.rpow_nonneg ht0.le _),
-      abs_of_nonneg (hS0 t)]
-    calc ε * t ^ (-ε - 1) * ∑ k ∈ Finset.Ioc 0 ⌊t⌋₊, c k
-        ≤ ε * t ^ (-ε - 1) * (C * t ^ (ε / 2)) := by
-          gcongr
-          exact hC t ht
-      _ = ε * C * (t ^ (-ε - 1) * t ^ (ε / 2)) := by ring
-      _ = ε * C * t ^ (-ε / 2 - 1) := by
-        rw [← Real.rpow_add ht0]
-        congr 2
-        ring
-  have hg_int : IntegrableAtFilter (fun t : ℝ => t ^ (-ε / 2 - 1)) atTop :=
-    integrableAtFilter_rpow_atTop_iff.mpr (by linarith)
-  have key := tendsto_sum_mul_atTop_nhds_one_sub_integral₀ c' hc'0 hf_diff hf_int h_lim
-    hg_dom hg_int
-  rw [hasSum_iff_tendsto_nat_of_nonneg
-    (fun n => div_nonneg (hc n) (Real.rpow_nonneg (Nat.cast_nonneg n) ε)),
-    ← tendsto_add_atTop_iff_nat 1]
-  simp_rw [Nat.range_succ_eq_Icc_zero]
-  have hval : (0 : ℝ) - ∫ t in Set.Ioi 1, deriv (fun t : ℝ => t ^ (-ε)) t *
-      ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, c' k =
-      ε * ∫ t in Set.Ioi 1, t ^ (-ε - 1) * ∑ n ∈ Finset.Ioc 0 ⌊t⌋₊, c n := by
-    simp_rw [hderiv, hsum, mul_assoc]
-    rw [integral_const_mul]
-    ring
-  rw [hval] at key
-  refine key.congr fun n => Finset.sum_congr rfl fun k _ => ?_
-  rcases eq_or_ne k 0 with rfl | hk
-  · simp [hc'0, Real.zero_rpow hε.ne']
-  · simp only [c', hk, ↓reduceIte]
-    rw [Real.rpow_neg (Nat.cast_nonneg k), div_eq_inv_mul]
+    rw [Real.norm_of_nonneg (Finset.sum_nonneg fun i _ => hc i),
+      Real.norm_of_nonneg (by positivity)]
+    have h := hC n (Nat.one_le_cast.mpr hn)
+    rw [Nat.floor_natCast] at h
+    exact h
+  have hs : ε / 2 < (ε : ℂ).re := half_lt_self hε
+  have h := (LSeriesSummable_of_sum_norm_bigO_and_nonneg hO hc (half_pos hε).le hs).hasSum
+  rw [← LSeries, LSeries_eq_mul_integral_of_nonneg c (half_pos hε).le hs hO hc] at h
+  rw [← Complex.hasSum_ofReal, Complex.ofReal_mul, ← integral_complex_ofReal]
+  convert h using 1
+  · ext n
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp [Real.zero_rpow hε.ne']
+    · simp [LSeries.term_of_ne_zero hn, Complex.ofReal_cpow]
+  · congr 1
+    refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    have ht0 : 0 ≤ t := (zero_lt_one.trans ht).le
+    simp only [Complex.ofReal_mul, Complex.ofReal_sum, Complex.ofReal_cpow ht0]
+    rw [mul_comm, neg_add']
+    push_cast
+    rfl
 
 end AbelSqrtLogHelpers
 
@@ -833,45 +780,11 @@ private lemma abelLogLog_sum_Icc_tmW_le_rpow {t δ : ℝ} (ht : 1 ≤ t) (hδ : 
 private lemma abelLogLog_isBigO_rpow_mul_sum_Icc_tmW {ε : ℝ} (hε : 0 < ε) :
     (fun t : ℝ => t ^ (-1 - ε) * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k) =O[atTop]
       (fun t : ℝ => t ^ (-1 - ε / 2)) := by
-  refine IsBigO.of_bound (2 + 2 / (ε / 2)) ?_
+  refine (isBigO_refl _ _).mul_atTop_rpow_of_isBigO_rpow (-1 - ε) (ε / 2) _
+    (IsBigO.of_bound (2 + 2 / (ε / 2)) ?_) (by linarith)
   filter_upwards [eventually_ge_atTop 1] with t ht
-  have ht0 : 0 < t := by linarith
-  have hW := abelLogLog_sum_Icc_tmW_nonneg ⌊t⌋₊
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity),
-    abs_of_pos (by positivity)]
-  calc t ^ (-1 - ε) * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k
-      ≤ t ^ (-1 - ε) * ((2 + 2 / (ε / 2)) * t ^ (ε / 2)) := by
-        gcongr
-        exact abelLogLog_sum_Icc_tmW_le_rpow ht (by positivity)
-    _ = (2 + 2 / (ε / 2)) * t ^ (-1 - ε / 2) := by
-        rw [mul_left_comm, ← Real.rpow_add ht0]
-        congr 2
-        ring
-
-private lemma abelLogLog_tendsto_rpow_neg_mul_sum_Icc_tmW {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => (n : ℝ) ^ (-ε) * ∑ k ∈ Finset.Icc 0 n, tmW k) atTop (𝓝 0) := by
-  have hlim : Tendsto (fun n : ℕ => (2 + 2 / (ε / 2)) * (n : ℝ) ^ (-(ε / 2))) atTop (𝓝 0) := by
-    have := ((tendsto_rpow_neg_atTop (by positivity : 0 < ε / 2)).comp
-      tendsto_natCast_atTop_atTop).const_mul (2 + 2 / (ε / 2))
-    simpa using this
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
-  · filter_upwards with n
-    have := abelLogLog_sum_Icc_tmW_nonneg n
-    positivity
-  · filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    have hW := abelLogLog_sum_Icc_tmW_le_rpow hn1 (by positivity : 0 < ε / 2)
-    rw [Nat.floor_natCast] at hW
-    calc (n : ℝ) ^ (-ε) * ∑ k ∈ Finset.Icc 0 n, tmW k
-        ≤ (n : ℝ) ^ (-ε) * ((2 + 2 / (ε / 2)) * (n : ℝ) ^ (ε / 2)) := by gcongr
-      _ = (2 + 2 / (ε / 2)) * (n : ℝ) ^ (-(ε / 2)) := by
-        rw [mul_left_comm, ← Real.rpow_add (by linarith)]
-        congr 2
-        ring
-
-private lemma abelLogLog_integrableAtFilter_rpow {a : ℝ} (ha : a < -1) :
-    IntegrableAtFilter (fun t : ℝ => t ^ a) atTop :=
-  ⟨Set.Ioi 1, Ioi_mem_atTop 1, integrableOn_Ioi_rpow_of_lt ha one_pos⟩
+  rw [Real.norm_of_nonneg (abelLogLog_sum_Icc_tmW_nonneg _), Real.norm_of_nonneg (by positivity)]
+  exact abelLogLog_sum_Icc_tmW_le_rpow ht (half_pos hε)
 
 private lemma abelLogLog_integrableOn_rpow_mul_sum_Icc_tmW {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun t : ℝ => t ^ (-1 - ε) * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k) (Set.Ioi 1) := by
@@ -880,47 +793,18 @@ private lemma abelLogLog_integrableOn_rpow_mul_sum_Icc_tmW {ε : ℝ} (hε : 0 <
     exact continuousOn_id.rpow_const fun t ht => Or.inl (lt_of_lt_of_le one_pos ht).ne'
   have := (locallyIntegrableOn_mul_sum_Icc tmW (m := 0) zero_le_one
     hloc).integrableOn_of_isBigO_atTop (abelLogLog_isBigO_rpow_mul_sum_Icc_tmW hε)
-    (abelLogLog_integrableAtFilter_rpow (by linarith))
+    (integrableAtFilter_rpow_atTop_iff.mpr (by linarith))
   exact this.mono_set Set.Ioi_subset_Ici_self
 
 private lemma abelLogLog_hasSum_tmW_div_rpow {ε : ℝ} (hε : 0 < ε) :
     HasSum (fun n : ℕ => tmW n / (n : ℝ) ^ ε)
       (ε * ∫ t in Set.Ioi 1, t ^ (-1 - ε) * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k) := by
-  have hderiv : ∀ t : ℝ, 0 < t → deriv (fun x : ℝ => x ^ (-ε)) t = -ε * t ^ (-1 - ε) := by
-    intro t ht
-    rw [(Real.hasDerivAt_rpow_const (Or.inl ht.ne')).deriv]
-    congr 2
-    ring
-  have hdiff : ∀ t ∈ Set.Ici (1 : ℝ), DifferentiableAt ℝ (fun x : ℝ => x ^ (-ε)) t :=
-    fun t ht => (Real.hasDerivAt_rpow_const
-      (Or.inl (lt_of_lt_of_le one_pos ht).ne')).differentiableAt
-  have hloc : LocallyIntegrableOn (deriv (fun x : ℝ => x ^ (-ε))) (Set.Ici 1) := by
-    have hc : ContinuousOn (fun t : ℝ => -ε * t ^ (-1 - ε)) (Set.Ici 1) :=
-      continuousOn_const.mul
-        (continuousOn_id.rpow_const fun t ht => Or.inl (lt_of_lt_of_le one_pos ht).ne')
-    exact (hc.congr fun t ht => hderiv t (lt_of_lt_of_le one_pos ht)).locallyIntegrableOn
-      measurableSet_Ici
-  have hO : (fun t : ℝ => deriv (fun x : ℝ => x ^ (-ε)) t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k)
-      =O[atTop] (fun t : ℝ => t ^ (-1 - ε / 2)) := by
-    refine ((abelLogLog_isBigO_rpow_mul_sum_Icc_tmW hε).const_mul_left (-ε)).congr' ?_
-      EventuallyEq.rfl
-    filter_upwards [eventually_gt_atTop 0] with t ht
-    rw [hderiv t ht, mul_assoc]
-  have key := tendsto_sum_mul_atTop_nhds_one_sub_integral₀ (c := tmW) abelLogLog_tmW_zero hdiff hloc
-    (abelLogLog_tendsto_rpow_neg_mul_sum_Icc_tmW hε) hO
-    (abelLogLog_integrableAtFilter_rpow (by linarith))
-  have hI : ∫ t in Set.Ioi 1, deriv (fun x : ℝ => x ^ (-ε)) t * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k
-      = -ε * ∫ t in Set.Ioi 1, t ^ (-1 - ε) * ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, tmW k := by
-    rw [← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-    rw [hderiv t (lt_trans one_pos ht), mul_assoc]
-  rw [hI, zero_sub, neg_mul, neg_neg] at key
-  rw [hasSum_iff_tendsto_nat_of_nonneg
-    (fun n => div_nonneg (abelLogLog_tmW_nonneg n) (by positivity)), ← tendsto_add_atTop_iff_nat 1]
-  refine key.congr fun n => ?_
-  rw [Nat.range_succ_eq_Icc_zero]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Real.rpow_neg (Nat.cast_nonneg k), div_eq_inv_mul]
+  have hsum (m : ℕ) : ∑ k ∈ Finset.Icc 0 m, tmW k = ∑ k ∈ Finset.Ioc 0 m, tmW k := by
+    rw [Finset.Icc_eq_cons_Ioc (Nat.zero_le m), Finset.sum_cons, abelLogLog_tmW_zero, zero_add]
+  simp_rw [hsum, neg_sub_left, neg_add']
+  refine abelSqrtLog_hasSum_div_rpow (C := 2 + 2 / (ε / 2)) abelLogLog_tmW_nonneg hε fun t ht => ?_
+  rw [← hsum]
+  exact abelLogLog_sum_Icc_tmW_le_rpow ht (half_pos hε)
 
 private lemma abelLogLog_integrableOn_rpow_mul_log_log {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun t : ℝ => t ^ (-1 - ε) * Real.log (Real.log t)) (Set.Ioi 1) := by

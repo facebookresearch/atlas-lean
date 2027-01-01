@@ -14,7 +14,7 @@ that is $\dot z = Az + B\phi(z,u)$, $y = Hz$ with $A$, $B$, $H$ block diagonal w
 
 $$\dot{\hat z} = A\hat z + B\phi\big(\hat z, u(\hat z)\big) + G\,(y - H\hat z),$$
 
-and apply the feedback $u(\hat z)$ to the model. Then there is $\epsilon^\star > 0$ such that, for every $0 < \epsilon \le \epsilon^\star$, the set of disease-free equilibria $\{z \in \mathcal Z : z_{2k} = z_{3k} = 0,\ k = 1,\dots,n\}$ is asymptotically stable and pointwise attractive for the closed loop.
+and apply the feedback $u(\hat z)$ to the model. Then there is $\epsilon^\star > 0$ such that, for every $0 < \epsilon \le \epsilon^\star$, the set of disease-free equilibria $\{z \in \mathcal Z : z_{2k} = z_{3k} = 0,\ k = 1,\dots,n\}$ is pointwise attractive for the closed loop: every closed-loop solution with $z(0) \in \mathcal Z$ converges to a point of this set, and the estimation error $z - \hat z$ converges to $0$.
 
 ## Expansion
 

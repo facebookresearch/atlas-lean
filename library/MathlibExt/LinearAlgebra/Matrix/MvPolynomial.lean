@@ -11,91 +11,14 @@ module
 public import Mathlib.LinearAlgebra.Matrix.MvPolynomial
 public import Mathlib.Algebra.Polynomial.Basic
 
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 @[expose] public section
 
 namespace Matrix
 
 open Polynomial
-
-private lemma det_one_add_vecMulVec {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
-    (u v : n → R) :
-    det (1 + vecMulVec u v) = 1 + v ⬝ᵥ u := by
-  rw [show vecMulVec u v = replicateCol Unit u * replicateRow Unit v by
-    ext i j
-    simp [vecMulVec, Matrix.mul_apply, replicateCol, replicateRow]]
-  exact det_one_add_replicateCol_mul_replicateRow u v
-
-private lemma exists_det_add_smul_vecMulVec {n K : Type*}
-    [Fintype n] [DecidableEq n] [Field K] (B : Matrix n n K) (u v : n → K) :
-    ∃ c : K, ∀ t : K, det (B + t • vecMulVec u v) = det B + t * c := by
-  by_cases hu : u = 0
-  · refine ⟨0, fun t ↦ ?_⟩
-    simp [hu]
-  · obtain ⟨i, hi⟩ := Function.ne_iff.mp hu
-    let e : n → K := Pi.single i 1
-    let w : n → K := fun j ↦ if j = i then 0 else u j / u i
-    let E : Matrix n n K := 1 - vecMulVec w e
-    have hwi : w i = 0 := by simp [w]
-    have he_dot (x : n → K) : e ⬝ᵥ x = x i := by
-      rw [dotProduct]
-      calc
-        (∑ j, e j * x j) = e i * x i := by
-          apply Fintype.sum_eq_single i
-          intro j hji
-          simp [e, hji]
-        _ = x i := by simp [e]
-    have hew : e ⬝ᵥ (-w) = 0 := by
-      rw [he_dot]
-      simp [hwi]
-    have hdetE : det E = 1 := by
-      rw [show E = 1 + vecMulVec (-w) e by
-        ext j k
-        simp [E, vecMulVec]
-        ring]
-      rw [det_one_add_vecMulVec, hew, add_zero]
-    have hEu : E *ᵥ u = Pi.single i (u i) := by
-      ext j
-      simp only [E, sub_mulVec, one_mulVec, vecMulVec_mulVec]
-      rw [he_dot]
-      simp only [Pi.sub_apply]
-      change u j - w j * u i = (Pi.single i (u i) : n → K) j
-      by_cases hji : j = i
-      · subst j
-        simp [w]
-      · rw [show w j = u j / u i by simp only [w, hji, ↓reduceIte]]
-        rw [Pi.single_eq_of_ne hji, div_mul_cancel₀ _ hi, sub_self]
-    let D := E * B
-    let c : K := det (updateRow D i ((u i) • v))
-    refine ⟨c, fun t ↦ ?_⟩
-    have hleft : det (E * (B + t • vecMulVec u v)) =
-        det (B + t • vecMulVec u v) := by
-      rw [det_mul, hdetE, one_mul]
-    have hbase : det D = det B := by
-      simp only [D, det_mul, hdetE, one_mul]
-    have hmatrix : E * (B + t • vecMulVec u v) =
-        updateRow D i (D i + (t * u i) • v) := by
-      rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_vecMulVec, hEu]
-      change D + t • vecMulVec (Pi.single i (u i)) v =
-        updateRow D i (D i + (t * u i) • v)
-      ext j k
-      simp only [Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply]
-      by_cases hji : j = i
-      · subst j
-        rw [updateRow_self]
-        simp
-        ring
-      · rw [updateRow_ne hji]
-        simp [hji]
-    rw [← hleft, hmatrix, det_updateRow_add, det_updateRow_smul]
-    rw [updateRow_eq_self, hbase]
-    change _ = det B + t * c
-    change det B + t * u i * det (updateRow D i v) =
-      det B + t * det (updateRow D i ((u i) • v))
-    rw [det_updateRow_smul]
-    ring
 
 /-- **The determinant is affine along a rank-one direction.** Let $K$ be a field, let $B$ be a
 square matrix over $K$ indexed by a finite type $n$, and let $u, v \in K^n$. Then for every
@@ -104,11 +27,20 @@ public theorem det_add_smul_vecMulVec {n K : Type*} [Fintype n] [DecidableEq n] 
     (B : Matrix n n K) (u v : n → K) (t : K) :
     det (B + t • vecMulVec u v) =
       det B + t * (det (B + vecMulVec u v) - det B) := by
-  obtain ⟨c, hc⟩ := exists_det_add_smul_vecMulVec B u v
-  have h1 := hc 1
-  simp only [one_smul, one_mul] at h1
-  rw [hc, h1]
-  ring
+  -- Border `B` with one extra row and column; the determinant is linear in the new row.
+  let M : Matrix (n ⊕ Unit) (n ⊕ Unit) K := fromBlocks B (replicateCol Unit (-u)) 0 1
+  have h (s : K) : det (B + s • vecMulVec u v) =
+      s * det (M.updateRow (Sum.inr ()) (Sum.elim v 0)) +
+        det (M.updateRow (Sum.inr ()) (Pi.single (Sum.inr ()) 1)) := by
+    rw [← det_updateRow_smul, ← det_updateRow_add, ← vecMulVec_smul, vecMulVec_eq Unit,
+      ← sub_neg_eq_add, ← Matrix.neg_mul, ← det_fromBlocks_one₂₂]
+    congr 1
+    ext (i | i) (j | j) <;> simp [M]
+  have h₀ := h 0
+  have h₁ := h 1
+  rw [zero_smul, add_zero, zero_mul, zero_add] at h₀
+  rw [one_smul, one_mul] at h₁
+  rw [h t, h₁, h₀, add_sub_cancel_right, add_comm]
 
 /-- **First-order term of the determinant.** Let $R$ be a commutative ring and let $A$ and $B$ be
 square matrices over $R$ indexed by a finite type $n$. The first-order term of the determinant

@@ -207,38 +207,54 @@ theorem map_empirical [MeasurableSingletonClass α] {β : Type*} [MeasurableSpac
       Measure.map_finset_sum hf.aemeasurable]
     simp [Measure.map_dirac]
 
+/-- Transforms of the draws may depend on the row, in particular on the convention for row zero. -/
+private theorem measurePreserving_world_of_rows {β : Type*} [mβ : MeasurableSpace β]
+    (x : ℕ → α) (ν : ℕ → Measure β) (g : ℕ → α → β)
+    (hg : ∀ n, MeasurePreserving (g n) (empirical x n) (ν n)) :
+    MeasurePreserving (fun ω n k => g n (ω n k)) (world x)
+      (Measure.infinitePi fun n => Measure.infinitePi fun _ : ℕ => ν n) := by
+  have hm (n : ℕ) := (hg n).measurable
+  refine ⟨by fun_prop, ?_⟩
+  unfold world
+  rw [Measure.infinitePi_map_pi
+    (μ := fun n => Measure.infinitePi fun _ : ℕ => empirical x n)
+    (f := fun n (row : ℕ → α) k => g n (row k)) (fun _ => by fun_prop)]
+  congr 1; funext n
+  rw [Measure.infinitePi_map_pi (fun _ : ℕ => empirical x n) (f := fun _ => g n) (fun _ => hm n)]
+  simp_rw [(hg n).map_eq]
+
 /-- If singletons are measurable in `α` and in `β`, transforming every bootstrap draw by a
 measurable map `f` (`hf`) fixing `0` (`hf0`) turns the bootstrap world of `x` into the
 bootstrap world of the transformed data. -/
 theorem map_world [MeasurableSingletonClass α] {β : Type*} [MeasurableSpace β] [Zero β]
     [MeasurableSingletonClass β]
     (x : ℕ → α) {f : α → β} (hf : Measurable f) (hf0 : f 0 = 0) :
-    (world x).map (fun ω n k => f (ω n k)) = world (fun i => f (x i)) := by
-  unfold world
-  refine (Measure.infinitePi_map_pi
-    (μ := fun n => Measure.infinitePi fun _ : ℕ => empirical x n)
-    (f := fun _ (row : ℕ → α) k => f (row k)) (fun _ => by fun_prop)).trans ?_
-  congr 1; funext n
-  rw [Measure.infinitePi_map_pi (fun _ : ℕ => empirical x n) (f := fun _ => f) (fun _ => hf)]
-  simp_rw [map_empirical x n hf hf0]
+    (world x).map (fun ω n k => f (ω n k)) = world (fun i => f (x i)) :=
+  (measurePreserving_world_of_rows x (empirical fun i => f (x i)) (fun _ => f)
+    (fun n => ⟨hf, map_empirical x n hf hf0⟩)).map_eq
+
+-- Encode the positive rows and send row zero to zero, so the encoding need not fix zero.
+-- This generalizes the observation-vector maps in `KMBootstrap` and `CoxBootstrap`.
+theorem measurePreserving_world_encode {β : Type*} [mβ : MeasurableSpace β] [zβ : Zero β]
+    (x : ℕ → α) {f : α → β} (hf : Measurable f) :
+    MeasurePreserving (fun ω n k => if n = 0 then 0 else f (ω n k)) (world x)
+      (world fun i => f (x i)) := by
+  refine measurePreserving_world_of_rows x (empirical fun i => f (x i))
+    (fun n y => if n = 0 then 0 else f y) fun n => ⟨by fun_prop, ?_⟩
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp [empirical]
+  · simp only [hn, ↓reduceIte, empirical_eq_empiricalLaw hn]
+    rw [empiricalLaw, empiricalLaw, Measure.map_map hf measurable_from_nat]
+    rfl
 
 /-- Replacing the unused zero row by `x 0` gives the canonical bootstrap coupling.
 Every positive row is unchanged, so statistics from those rows have exactly the same laws. -/
 theorem map_world_bootstrapMeasure (x : ℕ → α) :
     (world x).map (fun ω n k => if n = 0 then x 0 else ω n k) = bootstrapMeasure x := by
-  unfold world bootstrapMeasure
-  rw [Measure.infinitePi_map_pi
-    (μ := fun n => Measure.infinitePi fun _ : ℕ => empirical x n)
-    (f := fun n (row : ℕ → α) k => if n = 0 then x 0 else row k) (fun _ => by fun_prop)]
-  congr 1
-  funext n
-  rw [Measure.infinitePi_map_pi (fun _ : ℕ => empirical x n)
-    (f := fun _ y => if n = 0 then x 0 else y) (fun _ => by fun_prop)]
-  congr 1
-  funext k
-  by_cases hn : n = 0
-  · subst n
-    simp [Measure.map_const, empiricalLaw_eq]
+  refine (measurePreserving_world_of_rows x (fun n => empiricalLaw x (max n 1))
+    (fun n y => if n = 0 then x 0 else y) fun n => ⟨by fun_prop, ?_⟩).map_eq
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp [Measure.map_const, empiricalLaw_eq]
   · simp [hn, empirical_eq_empiricalLaw hn, max_eq_left (Nat.one_le_iff_ne_zero.2 hn)]
 
 end Generic
@@ -283,50 +299,31 @@ private theorem natCast_mul_sampleMean {x : ℕ → ℝ} {n : ℕ} (hn : n ≠ 0
   have : (n : ℝ) ≠ 0 := by exact_mod_cast hn
   simp [sampleMean_range, ← mul_assoc, mul_inv_cancel₀ this]
 
+-- The sum-to-mean normalization from `KMBootstrap` and `CoxBootstrap`, including `n = 0`.
+theorem inv_sqrt_smul_sum_sub_eq {E : Type*} [addE : AddCommGroup E] [modE : Module ℝ E]
+    (S θ : E) (n : ℕ) : (√(n : ℝ))⁻¹ • (S - n • θ) = √(n : ℝ) • ((n : ℝ)⁻¹ • S - θ) := by
+  rw [smul_sub, smul_sub, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, smul_smul,
+    ← div_eq_inv_mul, Real.div_sqrt, ← div_eq_mul_inv, Real.sqrt_div_self', one_div]
+
 /-- The centred, `√n`-scaled bootstrap mean is the row sum of the triangular array
 `(ω n k - x̄ₙ) / √n`. -/
 theorem sqrt_mul_bootMean_sub (x : ℕ → ℝ) (n : ℕ) (ω : ℕ → ℕ → ℝ) :
     √n * (bootMean n ω - sampleMean x (range n)) =
       ∑ k ∈ range n, (ω n k - sampleMean x (range n)) / √n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  have hn' : (n : ℝ) ≠ 0 := by positivity
-  have hs : √(n : ℝ) ≠ 0 := by positivity
-  have hsq : √(n : ℝ) * √(n : ℝ) = n := Real.mul_self_sqrt (by positivity)
-  rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, card_range, nsmul_eq_mul,
-    bootMean, eq_div_iff hs]
-  calc √(n : ℝ) * ((n : ℝ)⁻¹ * ∑ k ∈ range n, ω n k - sampleMean x (range n)) * √(n : ℝ)
-      = (√(n : ℝ) * √(n : ℝ)) *
-          ((n : ℝ)⁻¹ * ∑ k ∈ range n, ω n k - sampleMean x (range n)) := by ring
-    _ = _ := by rw [hsq]; field_simp
+  rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, card_range, div_eq_inv_mul]
+  exact (inv_sqrt_smul_sum_sub_eq (∑ k ∈ range n, ω n k) (sampleMean x (range n)) n).symm
 
-
-/-- Replace the limit variable of a convergence in distribution by one with the same law. -/
-private theorem tendstoInDistribution_of_map_limit_eq {Ω₁ Ω₁' Ω₂' : Type*} [MeasurableSpace Ω₁]
-    [MeasurableSpace Ω₁'] [MeasurableSpace Ω₂'] {μ₁ : Measure Ω₁} {ν₁ : Measure Ω₁'}
-    {ν₂ : Measure Ω₂'} [IsProbabilityMeasure μ₁] [IsProbabilityMeasure ν₁]
-    [IsProbabilityMeasure ν₂] {Y : ℕ → Ω₁ → ℝ} {Z₁ : Ω₁' → ℝ} {Z₂ : Ω₂' → ℝ}
-    (h : TendstoInDistribution Y atTop Z₁ (fun _ => μ₁) ν₁) (hZ₂ : AEMeasurable Z₂ ν₂)
-    (heq : ν₁.map Z₁ = ν₂.map Z₂) :
-    TendstoInDistribution Y atTop Z₂ (fun _ => μ₁) ν₂ := by
-  refine ⟨h.forall_aemeasurable, hZ₂, ?_⟩
-  have hlim : (⟨ν₂.map Z₂, inferInstance⟩ : ProbabilityMeasure ℝ) =
-      ⟨ν₁.map Z₁, inferInstance⟩ := Subtype.ext heq.symm
-  rw [hlim]
-  exact h.tendsto
-
-/-- Transfer convergence in distribution along a measure-preserving map. -/
-private theorem tendstoInDistribution_comp_of_map_eq {Ω₁ Ω₂ Ω' : Type*} [MeasurableSpace Ω₁]
-    [MeasurableSpace Ω₂] [MeasurableSpace Ω'] {μ₁ : Measure Ω₁} {μ₂ : Measure Ω₂}
-    {μ' : Measure Ω'} [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
-    [IsProbabilityMeasure μ'] {Φ : Ω₁ → Ω₂} (hΦ : Measurable Φ) (hmap : μ₁.map Φ = μ₂)
-    {Y : ℕ → Ω₂ → ℝ} (hY : ∀ n, Measurable (Y n)) {Z : Ω' → ℝ}
+-- Transfer convergence in distribution along a measure-preserving map.
+theorem tendstoInDistribution_comp_measurePreserving {Ω₁ Ω₂ Ω' F : Type*}
+    [m₁ : MeasurableSpace Ω₁] [m₂ : MeasurableSpace Ω₂] [m' : MeasurableSpace Ω']
+    [tF : TopologicalSpace F] [mF : MeasurableSpace F] [oF : OpensMeasurableSpace F]
+    {μ₁ : Measure Ω₁} {μ₂ : Measure Ω₂} {μ' : Measure Ω'} [p₁ : IsProbabilityMeasure μ₁]
+    [p₂ : IsProbabilityMeasure μ₂] [p' : IsProbabilityMeasure μ'] {Φ : Ω₁ → Ω₂}
+    (hΦ : MeasurePreserving Φ μ₁ μ₂) {Y : ℕ → Ω₂ → F} {Z : Ω' → F}
     (h : TendstoInDistribution Y atTop Z (fun _ => μ₂) μ') :
     TendstoInDistribution (fun n ω => Y n (Φ ω)) atTop Z (fun _ => μ₁) μ' := by
-  refine ⟨fun n => ((hY n).comp hΦ).aemeasurable, h.aemeasurable_limit, ?_⟩
-  refine h.tendsto.congr fun n => Subtype.ext ?_
-  change μ₂.map (Y n) = μ₁.map (Y n ∘ Φ)
-  rw [← hmap, Measure.map_map (hY n) hΦ]
+  have hY (n : ℕ) := (hasLaw_map (h.forall_aemeasurable n)).fun_comp hΦ.hasLaw
+  exact h.congr_map (fun n => (hY n).aemeasurable) (fun n => (hY n).map_eq)
 
 /-- **Conditional Lindeberg CLT for the bootstrap mean (Bickel–Freedman).**
 
@@ -358,10 +355,9 @@ theorem tendstoInDistribution_bootMean (x : ℕ → ℝ) {v : ℝ≥0}
   have hLind' := lindebergConditionTriangular_bootstrapRow_of_data x
     (by simpa only [← sampleMean_eq_empiricalMean] using hLind)
   have hc := tendstoInDistribution_sum_bootstrapRow x hvar' hLind'
-  have h := tendstoInDistribution_comp_of_map_eq
-    (Φ := fun (ω : ℕ → ℕ → ℝ) n k => if n = 0 then x 0 else ω n k) (by fun_prop)
-    (map_world_bootstrapMeasure x)
-    (fun n => Finset.measurable_sum _ fun k _ => measurable_bootstrapRow x n k) hc
+  have h := tendstoInDistribution_comp_measurePreserving
+    (Φ := fun (ω : ℕ → ℕ → ℝ) n k => if n = 0 then x 0 else ω n k)
+    ⟨by fun_prop, map_world_bootstrapMeasure x⟩ hc
   refine h.congr (fun n => ae_of_all _ fun ω => ?_) (ae_of_all _ fun _ => rfl)
   by_cases hn : n = 0
   · simp [hn]
@@ -398,14 +394,14 @@ theorem tendstoInDistribution_bootstrap_of_hasStrictDerivAt (x : ℕ → ℝ) {v
     (fun n => (hgm.comp (measurable_bootMean n)).aemeasurable)
   have hlaw : (gaussianReal 0 v).map
       (fun ω => ContinuousLinearMap.toSpanSingleton ℝ g' (id ω)) =
-      (gaussianReal 0 (‖g'‖₊ ^ 2 * v)).map id := by
+      gaussianReal 0 (‖g'‖₊ ^ 2 * v) := by
     have hfun : (fun ω => ContinuousLinearMap.toSpanSingleton ℝ g' (id ω)) =
         fun ω => g' * ω := by
       funext ω; simp [mul_comm]
-    rw [hfun, gaussianReal_map_const_mul, Measure.map_id, mul_zero]
+    rw [hfun, gaussianReal_map_const_mul, mul_zero]
     congr 2
     exact NNReal.eq (by simp)
-  exact tendstoInDistribution_of_map_limit_eq hd measurable_id.aemeasurable hlaw
+  exact hd.congr_hasLaw ⟨hd.aemeasurable_limit, hlaw⟩ HasLaw.id
 
 /-- The plug-in sample variance is the mean of squares minus the squared mean. -/
 theorem empiricalVar_eq {x : ℕ → ℝ} {n : ℕ} (hn : n ≠ 0) :
@@ -628,14 +624,10 @@ theorem tendstoInDistribution_bootMeanVec (x : ℕ → E) {Ω' : Type*} [Measura
   have hinner : Measurable fun y : E => ⟪y, t⟫ := (continuous_id.inner continuous_const).measurable
   -- the scalar bootstrap of the projected data
   have hs := tendstoInDistribution_bootMean (fun i => ⟪x i, t⟫) (hvar t) (hLind t)
-  have hΦ : Measurable fun (ω : ℕ → ℕ → E) (n k : ℕ) => ⟪ω n k, t⟫ := by fun_prop
-  have hY : ∀ n : ℕ, Measurable fun ω : ℕ → ℕ → ℝ =>
-      √(n : ℝ) * (bootMean n ω - sampleMean (fun i => ⟪x i, t⟫) (range n)) := fun n =>
-    measurable_const.mul ((measurable_bootMean n).sub measurable_const)
-  have h1 := tendstoInDistribution_comp_of_map_eq hΦ (map_world x hinner (inner_zero_left _))
-    hY hs
-  have h2 := tendstoInDistribution_of_map_limit_eq (ν₂ := μ') (Z₂ := fun ω => ⟪Z ω, t⟫) h1
-    (hinner.comp_aemeasurable hZ) (by rw [Measure.map_id, (hZlaw t).map_eq])
+  have h1 := tendstoInDistribution_comp_measurePreserving
+    (Φ := fun (ω : ℕ → ℕ → E) n k => ⟪ω n k, t⟫)
+    ⟨by fun_prop, map_world x hinner (inner_zero_left _)⟩ hs
+  have h2 := h1.congr_hasLaw HasLaw.id (hZlaw t)
   refine h2.congr (fun n => ae_of_all _ fun ω => ?_) (ae_of_all _ fun _ => rfl)
   simp [real_inner_smul_left, inner_sub_left, inner_bootMeanVec, inner_sampleMeanVec]
 

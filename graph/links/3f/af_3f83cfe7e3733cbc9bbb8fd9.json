@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/semilattice-logic.md"}], "id": "af_3f83cfe7e3733cbc9bbb8fd9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PositiveRelevant.semilatticeLogic"}}]}

@@ -93,29 +93,6 @@ noncomputable def current (beta u Vds : ℝ) : ℝ :=
   else if Vds ≤ u then triodeCurrent beta u Vds
   else saturationCurrent beta u
 
-/-- If two functions are continuous at `x` and agree there, any
-if-then-else between them is continuous at `x`. -/
-private lemma continuousAt_ite_of_agree {α : Type*} [PseudoMetricSpace α]
-    {β : Type*} [PseudoMetricSpace β]
-    (f g : α → β) (P : α → Prop) [DecidablePred P]
-    (x : α) (hf : ContinuousAt f x) (hg : ContinuousAt g x)
-    (h : f x = g x) :
-    ContinuousAt (fun y => if P y then f y else g y) x := by
-  rw [Metric.continuousAt_iff] at hf hg ⊢
-  intro ε hε
-  obtain ⟨δ₁, hδ₁, h₁⟩ := hf ε hε
-  obtain ⟨δ₂, hδ₂, h₂⟩ := hg ε hε
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y hy => ?_⟩
-  have hy1 : dist y x < δ₁ := lt_of_lt_of_le hy (min_le_left _ _)
-  have hy2 : dist y x < δ₂ := lt_of_lt_of_le hy (min_le_right _ _)
-  have e1 := h₁ hy1
-  have e2 := h₂ hy2
-  by_cases hPy : P y <;> by_cases hPx : P x <;> simp only [hPy, hPx, ite_true, ite_false] at *
-  · exact e1
-  · rw [← h]; exact e1
-  · rw [h]; exact e2
-  · exact e2
-
 /-- Nonnegativity of current, as a helper before its pinned use. -/
 private lemma current_nonneg_aux (beta u Vds : ℝ) (hbeta : 0 < beta)
     (hV : 0 ≤ Vds) :
@@ -231,8 +208,12 @@ private lemma continuousAt_current_of_boundary {X : Type*} [PseudoMetricSpace X]
   have hagree : triodeCurrent beta (U x) (V x) = saturationCurrent beta (U x) := by
     rw [hxeq]
     exact triode_eq_saturation_at_boundary beta (U x)
-  have hgcont : ContinuousAt (fun y => if V y ≤ U y then triodeCurrent beta (U y) (V y) else saturationCurrent beta (U y)) x :=
-    continuousAt_ite_of_agree _ _ (fun y => V y ≤ U y) x htri hsat hagree
+  have hgcont : ContinuousAt (fun y => if V y ≤ U y then triodeCurrent beta (U y) (V y)
+      else saturationCurrent beta (U y)) x := by
+    rw [ContinuousAt, ite_eq_left hxeq.le]
+    refine Tendsto.if' htri.tendsto ?_
+    rw [hagree]
+    exact hsat.tendsto
   have heq : (fun y => current beta (U y) (V y)) =ᶠ[nhds x]
       (fun y => if V y ≤ U y then triodeCurrent beta (U y) (V y) else saturationCurrent beta (U y)) := by
     filter_upwards [hU.eventually (Ioi_mem_nhds hxU)] with y hy

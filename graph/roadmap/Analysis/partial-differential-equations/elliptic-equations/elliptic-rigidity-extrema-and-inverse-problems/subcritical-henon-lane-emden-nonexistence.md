@@ -22,3 +22,4 @@ Separate origin boundary terms under continuity-only hypotheses from the estimat
 
 - OpenAI, [HenonEmden comparator, main_nonexistence](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HenonEmden.lean#L24-L28).
 - OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/370.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

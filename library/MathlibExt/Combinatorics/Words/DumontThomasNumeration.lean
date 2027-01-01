@@ -46,6 +46,8 @@ chain has just $p$ pairs, the quotient is zero.
 * The positive quotient–remainder proof adapts the weighted-length argument from
   `MetaMathlibExt.dumontThomas_numeration` in
   `MathlibExt/Combinatorics/Words/DumontThomasRightNumeration.lean`.
+* `iterate_left_seed` and `left_prefix` come from `DumontThomasRepresentationRange.lean`.
+  The left seed proof mirrors `IsTwoSidedPeriodicPoint.iterate_right_seed`.
 -/
 
 namespace MetaMathlibExt
@@ -181,18 +183,20 @@ private theorem run_append {A : Type*} (η : A → List A) (x : A) (u v : List �
 
 end substitutionAutomaton_admissibleSequence
 
--- Admissibility supplies all the transitions. Keep the named substitution hypothesis.
-set_option linter.unusedVariables false in
-/-- **The automaton reads off the letters of an admissible sequence.** Let $\eta$ be a
-substitution, let $x$ be a letter, let $k \ge 1$, and let $(m_i, a_i)_{i = 0, \dots, k-1}$ be an
-$x$-admissible sequence. Then for every $i < k$, the substitution automaton started at $x$ ends in
-the state $a_i$ after reading the digit word $|m_{k-1}|\,|m_{k-2}| \cdots |m_i|$, whose digits are
-the lengths of $m_{k-1}, \dots, m_i$ in this order.
+/-- **The automaton reads off the letters of an admissible sequence.** Let $\eta : A \to A^*$ be a
+morphism (no non-erasing substitution assumption is needed), let $x$ be a letter, let $k \ge 1$,
+and let $(m_i, a_i)_{i = 0, \dots, k-1}$ be an $x$-admissible sequence. Then for every $i < k$, the
+substitution automaton started at $x$ ends in the state $a_i$ after reading the digit word
+$|m_{k-1}|\,|m_{k-2}| \cdots |m_i|$, whose digits are the lengths of $m_{k-1}, \dots, m_i$ in this
+order.
+
+Labbé and Lepšová (Lemma 3.6) assume $\eta$ is a substitution; the statement for an arbitrary
+letter-to-word map $\eta$ is derived here.
 
 Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
 ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.6. -/
 public theorem substitutionAutomaton_admissibleSequence {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (k : ℕ) (hk : 1 ≤ k) (x : A) (s : ℕ → List A × A)
+    (k : ℕ) (hk : 1 ≤ k) (x : A) (s : ℕ → List A × A)
     (hs : IsLetterAdmissibleSequence η x s (k - 1)) :
     ∀ i < k,
       substitutionAutomaton η x ((List.range (k - i)).map fun t => (s (k - 1 - t)).1.length) =
@@ -908,6 +912,56 @@ public theorem IsTwoSidedPeriodicPoint.iterate_right_seed {A : Type*} {η : A �
     · simp
     · intro i hi _
       simpa only [List.getElem_map, List.getElem_range] using hu.2.1 _ i hi
+
+/-- **The left seed image at a multiple of the period.** If `u` is a two-sided periodic
+point of `η` with period `p` and `p ∣ k`, then the `k`-step image of the left seed is the
+suffix of the left half of `u` of the same length. -/
+public theorem IsTwoSidedPeriodicPoint.iterate_left_seed {A : Type*} {η : A → List A}
+    {u : ℤ → A} {p : ℕ}
+    (hu : IsTwoSidedPeriodicPoint η u p) (k : ℕ) (hk : p ∣ k) :
+    morphIterate η k [u (-1)] =
+      (List.range (morphIterate η k [u (-1)]).length).reverse.map
+        (fun j : ℕ => u (-1 - (j : ℤ))) := by
+  obtain ⟨m, rfl⟩ := hk
+  induction m with
+  | zero => simp [morphIterate_zero, List.range_one]
+  | succ m ih =>
+    rw [Nat.mul_succ, morphIterate_add, ih]
+    apply List.ext_getElem
+    · simp
+    · intro i hi hj
+      let l := morphIterate η p
+        ((List.range (morphIterate η (p * m) [u (-1)]).length).reverse.map
+          (fun j : ℕ => u (-1 - (j : ℤ))))
+      have hidx : l.length - 1 - i < l.length := by dsimp only [l]; omega
+      have hback : l.length - 1 - (l.length - 1 - i) = i := by dsimp only [l]; omega
+      simpa only [l, hback, List.getElem_map, List.getElem_reverse, List.length_range,
+        List.getElem_range] using hu.2.2 _ (l.length - 1 - i) hidx
+
+/-- **Prefixes of the left seed image.** Let $\eta$ send each letter of an alphabet $A$ to a
+finite word over $A$ and act on words by concatenation. Suppose $u : \mathbb{Z} \to A$ is a
+two-sided periodic point of $\eta$ with period $p \ge 1$: $\eta^p$ maps each finite prefix of
+$u_0 u_1 \cdots$ to a prefix of that same half and each finite suffix of $\cdots u_{-2} u_{-1}$
+to a suffix of that half. Let $k$ be a nonnegative multiple of $p$ and put
+$L = |\eta^k(u_{-1})|$. If $m$ is a prefix of $\eta^k(u_{-1})$, then the word
+$(u_{i-L})_{0 \le i < |m|}$ equals $m$. -/
+public theorem IsTwoSidedPeriodicPoint.left_prefix {A : Type*} {η : A → List A} {u : ℤ → A}
+    {p k : ℕ} {m : List A} (hu : IsTwoSidedPeriodicPoint η u p) (hk : p ∣ k)
+    (hm : m <+: morphIterate η k [u (-1)]) :
+    (List.range m.length).map (fun i : ℕ => u ((i : ℤ) - (morphIterate η k [u (-1)]).length)) =
+      m := by
+  have himage := hu.iterate_left_seed k hk
+  have hlen := hm.length_le
+  apply List.ext_getElem
+  · simp
+  · intro i _ hi
+    have he := hm.getElem hi
+    rw [List.getElem_of_eq himage] at he
+    simp only [List.getElem_map, List.getElem_reverse, List.length_range, List.getElem_range] at he
+    simp only [List.getElem_map, List.getElem_range]
+    rw [he]
+    congr 1
+    omega
 
 private theorem length_flatten_map_reverse_range {A : Type*} (n : ℕ) (v : ℕ → List A) :
     ((List.range n).reverse.map v).flatten.length = ∑ j ∈ Finset.range n, (v j).length := by

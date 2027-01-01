@@ -215,13 +215,6 @@ noncomputable def linearHomComplexOfHom {F G : CochainComplex C ℤ} (φ : F ⟶
       change δ 0 i (r • Cochain.ofHom φ) = 0
       rw [δ_smul, δ_ofHom, smul_zero]))
 
-/-- The degree-zero component of `linearHomComplexOfHom` as a morphism in `ModuleCat`. -/
-lemma linearHomComplexOfHom_f_zero {F G : CochainComplex C ℤ} (φ : F ⟶ G) :
-    (linearHomComplexOfHom R φ).f 0 =
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (𝟙_ (ModuleCat.{v} R))).hom ≫
-        ModuleCat.ofHom (LinearMap.toSpanSingleton R (Cochain F G 0) (Cochain.ofHom φ)) :=
-  HomologicalComplex.mkHomFromSingle_f _ _
-
 /-- The degree-zero component of `linearHomComplexOfHom` sends a scalar to that scalar multiple
 of the associated cochain. -/
 @[simp]
@@ -231,7 +224,7 @@ lemma linearHomComplexOfHom_f_zero_apply {F G : CochainComplex C ℤ} (φ : F �
         ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
           (𝟙_ (ModuleCat.{v} R))).inv r)) =
       (r • Cochain.ofHom φ : ModuleCat.of R (Cochain F G 0)) := by
-  rw [linearHomComplexOfHom_f_zero]
+  rw [linearHomComplexOfHom, HomologicalComplex.mkHomFromSingle_f]
   -- `ModuleCat.hom_comp` does not expose application through `ModuleCat.ofHom` in the form
   -- expected by the two characteristic lemmas below.  Align that composite once; no
   -- implementation detail remains after the rewrites.

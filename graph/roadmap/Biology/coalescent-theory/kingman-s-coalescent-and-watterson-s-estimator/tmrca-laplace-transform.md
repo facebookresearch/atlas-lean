@@ -12,12 +12,16 @@ and $E[e^{-sT_{\mathrm{MRCA},n}}] = \infty$ for $s \le -1$, since the smallest r
 - [Time to the most recent common ancestor](tmrca.md)
 - [Time to the most recent common ancestor of the whole population under Kingman’s coalescent](time-to-the-most-recent-common-ancestor-of-the-w.md)
 
-## Expansion
+## Proof depends on
 
-1. The [holding times](kingman-times.md) and their independence.
-2. The transform of one exponential variable and the product over independent factors; the domain $s > -1$.
-3. Convergence of the infinite product ($\sum_k |s|/(\binom k2 + s) < \infty$), the bounded-convergence step for $s \ge 0$, and the monotone-convergence step for $-1 < s < 0$.
-4. Consistency with the [expected TMRCA](integral-tmrca.md) and the [variance of the TMRCA](variance-tmrca.md) through the first two derivatives at $s = 0$.
+- [Moment generating function of the gamma distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md), for the exponential law, which has shape $1$
+- [The integral of a product of independent functions](../../../Probability/foundations/independence-and-zero-one-laws/the-integral-of-a-product-of-independent-functio/the-integral-of-a-product-of-independent-functio.md)
+- [Monotone convergence theorem with suprema](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+
+## Related topics
+
+- [Closed form of the Laplace transform of the coalescent time of the whole population](closed-form-laplace-transform-of-the-population-tmrca.md)
 
 ## Sources
 

@@ -12,15 +12,15 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 public import Mathlib.Topology.Irreducible
 public import Mathlib.Topology.LocallyFinite
-import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.AlgebraicGeometry.Noetherian
 import MathlibExt.AlgebraicGeometry.Group.IrreducibleComponentOfIdentity
 import MathlibExt.AlgebraicGeometry.IrreducibleComponentsStalk
 
 /-!
-# Connected group schemes locally of finite type over a field are irreducible
+# Connected locally Noetherian group schemes over a field are irreducible
 
-* `AlgebraicGeometry.irreducibleSpace_of_connectedSpace_of_grpObj`: a connected group scheme
-  locally of finite type over a field is irreducible.
+* `AlgebraicGeometry.irreducibleSpace_of_connectedSpace_of_grpObj`: a connected, locally
+  Noetherian group scheme over a field is irreducible.
 * `isOpen_of_mem_irreducibleComponents_of_locallyFinite`: in a topological space whose irreducible
   components are pairwise disjoint and form a locally finite family, every irreducible component
   is open.
@@ -28,20 +28,21 @@ import MathlibExt.AlgebraicGeometry.IrreducibleComponentsStalk
 Every point of a group scheme `G` over a field lies on exactly one irreducible component
 (`existsUnique_minimalPrimes_stalk_and_irreducibleComponent_unit` with
 `Scheme.exists_equiv_minimalPrimes_stalk_and_existsUnique_iff`), so distinct components are
-disjoint. If `G` is locally of finite type, it is locally Noetherian, so every point has an affine
-open neighbourhood `U` that is a Noetherian space. Then `U` has finitely many irreducible
-components, and by disjointness a component of `G` meeting `U` is the component of `G` containing
-the image of a component of `U`, so only finitely many components of `G` meet `U`. The complement
+disjoint. If `G` is locally Noetherian, every point has an affine open neighbourhood `U` that is a
+Noetherian space. Then `U` has finitely many irreducible components, and a component `Z` of `G`
+meeting `U` meets it in a component of `U` whose closure is `Z`, so only finitely many components
+of `G` meet `U`. The complement
 of a component is the union of the other components, a locally finite family of closed sets, so
 it is closed. Each component is therefore open and closed, and the connected scheme `G` is the
 component of any of its points.
 
 Reference: the Stacks project, Groupoid Schemes, Lemma 39.7.10 (Tag 0B7Q): "Let G be a group
 scheme over a field k. If G is connected, then G is irreducible." This module proves the case
-where `G` is locally of finite type, by a route that differs from Stacks': Stacks reduces to an
-algebraically closed field and a Jacobson scheme whose closed points are rational, and translates
-the component through the identity; here the proof uses local Noetherianity and the local
-finiteness of the components. The disjointness of distinct components is the step "Then
+where `G` is locally Noetherian, which includes every `G` locally of finite type over `k`
+(`LocallyOfFiniteType.isLocallyNoetherian`), by a route that differs from Stacks': Stacks
+reduces to an algebraically closed field and a Jacobson scheme whose closed points are rational,
+and translates the component through the identity; here the proof uses local Noetherianity and
+the local finiteness of the components. The disjointness of distinct components is the step "Then
 Z ∩ Z′ = ∅" of Stacks' proof (by Lemma 39.7.4, Tag 047M). The local finiteness of the components,
 and the openness of pairwise disjoint, locally finite components: No source cited here states this
 step.
@@ -77,11 +78,11 @@ theorem isOpen_of_mem_irreducibleComponents_of_locallyFinite {X : Type*} [Topolo
 
 namespace AlgebraicGeometry
 
--- With pairwise disjoint irreducible components, those of a locally Noetherian scheme form a
--- locally finite family: each component meeting a Noetherian affine open `U` is the component
--- containing the image of one of the finitely many components of `U`.
+-- The irreducible components of a locally Noetherian scheme form a locally finite family: a
+-- component `Z` meeting a Noetherian affine open `U` meets it in an irreducible component of `U`,
+-- whose closure is `Z`, and `U` has only finitely many components.
 private theorem locallyFinite_irreducibleComponents_of_pairwiseDisjoint {X : Scheme.{u}}
-    [IsLocallyNoetherian X] (hd : (irreducibleComponents X).PairwiseDisjoint id) :
+    [IsLocallyNoetherian X] :
     LocallyFinite ((↑) : irreducibleComponents X → Set X) := by
   intro x
   obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (x := x) (U := ⊤) trivial
@@ -89,20 +90,30 @@ private theorem locallyFinite_irreducibleComponents_of_pairwiseDisjoint {X : Sch
   have : TopologicalSpace.NoetherianSpace U := noetherianSpace_of_isAffineOpen U hU
   have hfin := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents (α := U)
   refine ⟨U, U.isOpen.mem_nhds hxU, ?_⟩
-  let F : (C : Set U) → C ∈ irreducibleComponents U → Set X := fun C hC =>
-    Classical.choose (exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (Subtype.val '' C) (hC.prop.image _ continuous_subtype_val.continuousOn))
-  have hF : ∀ C hC, F C hC ∈ irreducibleComponents X ∧ Subtype.val '' C ⊆ F C hC := fun C hC =>
-    Classical.choose_spec (exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (Subtype.val '' C) (hC.prop.image _ continuous_subtype_val.continuousOn))
-  refine Set.Finite.of_finite_image ((hfin.dependent_image F).subset ?_)
-    Subtype.val_injective.injOn
-  rintro _ ⟨Z, ⟨y, hyZ, hyU⟩, rfl⟩
-  let y' : U := ⟨y, hyU⟩
-  have hC := irreducibleComponent_mem_irreducibleComponents y'
-  refine ⟨irreducibleComponent y', hC, ?_⟩
-  have hyF : y ∈ F _ hC := (hF _ hC).2 ⟨y', mem_irreducibleComponent, rfl⟩
-  exact hd.elim (hF _ hC).1 Z.2 (Set.not_disjoint_iff.2 ⟨y, hyF, hyZ⟩)
+  have hcl : ∀ Z : irreducibleComponents X, ((Z : Set X) ∩ U).Nonempty →
+      (Z : Set X) = closure (Subtype.val '' (Subtype.val ⁻¹' (Z : Set X) : Set U)) := by
+    intro Z hZ
+    have himg : Subtype.val '' (Subtype.val ⁻¹' (Z : Set X) : Set U) = (Z : Set X) ∩ U := by
+      ext y
+      constructor
+      · rintro ⟨⟨y, hy⟩, hyZ, rfl⟩; exact ⟨hyZ, hy⟩
+      · rintro ⟨hyZ, hy⟩; exact ⟨⟨y, hy⟩, hyZ, rfl⟩
+    rw [himg]
+    apply le_antisymm
+    · exact subset_closure_inter_of_isPreirreducible_of_isOpen Z.2.1.2 U.isOpen hZ
+    · exact closure_minimal Set.inter_subset_left (isClosed_of_mem_irreducibleComponents _ Z.2)
+  refine Set.Finite.of_finite_image
+    (f := fun Z : irreducibleComponents X => (Subtype.val ⁻¹' (Z : Set X) : Set U))
+    (hfin.subset ?_) ?_
+  · rintro _ ⟨Z, hZ, rfl⟩
+    refine preimage_mem_irreducibleComponents Z.2 U.isOpen.isOpenEmbedding_subtypeVal ?_
+    obtain ⟨y, hyZ, hyU⟩ := hZ
+    exact ⟨y, hyZ, ⟨y, hyU⟩, rfl⟩
+  · intro Z₁ h₁ Z₂ h₂ h
+    apply Subtype.ext
+    rw [hcl Z₁ h₁, hcl Z₂ h₂]
+    simp only at h
+    rw [h]
 
 -- Every point of a group scheme over a field lies on exactly one irreducible component: the
 -- components through a point correspond to the minimal primes of its local ring, which is unique.
@@ -120,19 +131,18 @@ private theorem pairwiseDisjoint_irreducibleComponents_of_grpObj {k : Type u} [F
   refine Set.disjoint_left.2 fun g hgZ hgZ' => hne ?_
   exact (existsUnique_mem_irreducibleComponents_of_grpObj f g).unique ⟨hZ, hgZ⟩ ⟨hZ', hgZ'⟩
 
-/-- **Connected group schemes are irreducible.** Let `G` be a group scheme over a field `k` whose
-structure morphism `f` is locally of finite type. If `G` is connected, then `G` is irreducible.
-This is the case of the Stacks project, Groupoid Schemes, Lemma 39.7.10 (Tag 0B7Q), where `G` is
-locally of finite type. -/
+/-- **Connected group schemes are irreducible.** Let `G` be a locally Noetherian group scheme over
+a field `k`. If `G` is connected, then `G` is irreducible. This is the case of the Stacks project,
+Groupoid Schemes, Lemma 39.7.10 (Tag 0B7Q), where `G` is locally Noetherian; it includes the case
+where the structure morphism `f` is locally of finite type. -/
 theorem irreducibleSpace_of_connectedSpace_of_grpObj {k : Type u} [Field k]
     {G : Scheme.{u}} (f : G ⟶ Spec (CommRingCat.of k)) [GrpObj (Over.mk f)]
-    [LocallyOfFiniteType f] [ConnectedSpace G] : IrreducibleSpace G := by
-  have := LocallyOfFiniteType.isLocallyNoetherian f
+    [IsLocallyNoetherian G] [ConnectedSpace G] : IrreducibleSpace G := by
   have hd := pairwiseDisjoint_irreducibleComponents_of_grpObj f
   obtain ⟨x⟩ := (inferInstance : Nonempty G)
   have hZ := irreducibleComponent_mem_irreducibleComponents x
   have hopen := isOpen_of_mem_irreducibleComponents_of_locallyFinite hd
-    (locallyFinite_irreducibleComponents_of_pairwiseDisjoint hd) _ hZ
+    locallyFinite_irreducibleComponents_of_pairwiseDisjoint _ hZ
   have huniv : irreducibleComponent x = Set.univ :=
     IsClopen.eq_univ ⟨isClosed_of_mem_irreducibleComponents _ hZ, hopen⟩
       ⟨x, mem_irreducibleComponent⟩

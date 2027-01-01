@@ -15,7 +15,8 @@ Take the disjoint union, negating the final weights in the second component. For
 
 - [Orbit-finitely spanned vector spaces](orbit-finitely-spanned-vector-spaces.md)
 - [Weighted orbit-finite automata and register representations](weighted-orbit-finite-automata.md)
-- [Finite length of linearized orbit-finite sets](finite-length-of-linearized-atom-sets.md)
+- [Finite length over ordered atoms](ordered-atom-orbit-finite-length.md)
+- [Finite length over equality atoms](equality-atom-orbit-finite-length.md)
 
 ## Sources
 

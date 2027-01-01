@@ -18,18 +18,22 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # Dijkstra–Scholten termination detection
 
 Basic messages use the directed computation network; acknowledgements may use its reverse
-edges. Batched delivery engages a disengaged nonroot process through one of the batch's basic
-messages. Passivity and disengagement are distinct: a passive process can still owe its parent
-an acknowledgement while waiting for its own deficit to vanish.
+edges. When a disengaged nonroot process receives a batch containing basic messages, it engages
+through one of them. A passive process can still owe its parent an acknowledgement while waiting
+for its own deficit to vanish.
 
 ## Main results
 
-* `terminationDetection_safety`: on every reachable configuration of the overlay, deficit
-  accounting is exact, the engaged processes form a tree rooted at the root, the overlay's
-  restriction to network neighbours discards no message, and the root's passive, zero-deficit
-  test implies global quiescence. The liveness part of the termination detection guarantee,
-  `terminationDetection_guarantee`, stays a wanted statement in
-  `WantedExt.ComputerScience.DijkstraScholtenWanted`.
+`terminationDetection_safety` assumes a finite network with a designated root and decidable
+equality on processes and basic messages. In each allowed initial state a process is active
+exactly when it is the root. A passive process receiving nothing stays passive and sends no
+basic messages.
+
+After any finite execution from an initial overlay configuration, deficit accounting is exact,
+the parent chains of engaged processes lead to the root, and the network filter discards no
+message in any enabled step. If the root is passive with zero deficit, all processes are passive
+and all channels are empty. The guarantee including liveness, `terminationDetection_guarantee`,
+remains a wanted statement in `WantedExt.ComputerScience.DijkstraScholtenWanted`.
 
 ## References
 
@@ -165,72 +169,34 @@ section Counting
 
 variable {P M : Type*} [DecidableEq P]
 
+-- The basic messages a batch delivers from `i` are counted by the senders `basicDelivery` keeps.
+private theorem card_basicMessages_filter (S : Multiset (P × Message M)) (i : P) :
+    (basicMessages ((S.filter (·.1 = i)).map Prod.snd)).card =
+      ((basicDelivery S).map Prod.fst).count i := by
+  induction S using Multiset.induction_on with
+  | empty => rfl
+  | cons a S ih =>
+    obtain ⟨q, m⟩ := a
+    cases m <;> by_cases h : q = i <;> simp_all [basicMessages, basicDelivery, Ne.symm]
+
 -- Over all recipients, the basic messages of a batch are those `basicDelivery` keeps.
 private theorem sum_card_basicMessages [Fintype P] (S : Multiset (P × Message M)) :
     ∑ j, (basicMessages ((S.filter (·.1 = j)).map Prod.snd)).card = (basicDelivery S).card := by
-  induction S using Multiset.induction_on with
-  | empty => simp [basicMessages, basicDelivery]
-  | cons a S ih =>
-    obtain ⟨q, m⟩ := a
-    cases m with
-    | basic v =>
-      have key : ∀ j, (basicMessages ((((q, .basic v) ::ₘ S).filter (·.1 = j)).map Prod.snd)).card
-          = (basicMessages ((S.filter (·.1 = j)).map Prod.snd)).card + if q = j then 1 else 0 := by
-        intro j
-        by_cases h : q = j <;> simp [h, basicMessages]
-      rw [Finset.sum_congr rfl fun j _ => key j, Finset.sum_add_distrib, ih, Finset.sum_ite_eq]
-      simp [basicDelivery]
-    | ack =>
-      have key : ∀ j, (basicMessages ((((q, .ack) ::ₘ S).filter (·.1 = j)).map Prod.snd)).card
-          = (basicMessages ((S.filter (·.1 = j)).map Prod.snd)).card := by
-        intro j
-        by_cases h : q = j <;> simp [h, basicMessages]
-      rw [Finset.sum_congr rfl fun j _ => key j, ih]
-      simp [basicDelivery]
+  simp_rw [card_basicMessages_filter]
+  rw [Multiset.sum_count_eq_card (by simp), Multiset.card_map]
 
 -- Over all senders, the acknowledgements of a batch.
 private theorem sum_count_ack [Fintype P] [DecidableEq M] (S : Multiset (P × Message M))
     {inst : DecidablePred fun x : P × Message M => x.2 = .ack} :
     ∑ j, ((S.filter (·.1 = j)).map Prod.snd).count .ack =
       (@Multiset.filter _ (fun x => x.2 = .ack) inst S).card := by
-  induction S using Multiset.induction_on with
-  | empty => simp
-  | cons a S ih =>
-    obtain ⟨q, m⟩ := a
-    cases m with
-    | basic v =>
-      have key : ∀ j, ((((q, .basic v) ::ₘ S).filter (·.1 = j)).map Prod.snd).count .ack
-          = ((S.filter (·.1 = j)).map Prod.snd).count .ack := by
-        intro j
-        by_cases h : q = j <;> simp [h]
-      rw [Finset.sum_congr rfl fun j _ => key j, ih]
-      simp
-    | ack =>
-      have key : ∀ j, ((((q, .ack) ::ₘ S).filter (·.1 = j)).map Prod.snd).count .ack
-          = ((S.filter (·.1 = j)).map Prod.snd).count .ack + if q = j then 1 else 0 := by
-        intro j
-        by_cases h : q = j <;> simp [h]
-      rw [Finset.sum_congr rfl fun j _ => key j, Finset.sum_add_distrib, ih, Finset.sum_ite_eq]
-      simp
-
--- The basic messages a batch delivers from `i` are counted by the senders `basicDelivery` keeps.
-private theorem card_basicMessages_filter (S : Multiset (P × Message M)) (i : P) :
-    (basicMessages ((S.filter (·.1 = i)).map Prod.snd)).card =
-      ((basicDelivery S).map Prod.fst).count i := by
-  induction S using Multiset.induction_on with
-  | empty => simp [basicMessages, basicDelivery]
-  | cons a S ih =>
-    obtain ⟨q, m⟩ := a
-    cases m with
-    | basic v =>
-      simp only [basicMessages, basicDelivery] at ih ⊢
-      by_cases h : q = i
-      · subst h
-        simp [ih]
-      · simp [h, Ne.symm h, ih]
-    | ack =>
-      simp only [basicMessages, basicDelivery] at ih ⊢
-      by_cases h : q = i <;> simp [h, ih]
+  let acks := @Multiset.filter _ (fun x => x.2 = .ack) inst S
+  calc
+    _ = ∑ j, (acks.map Prod.fst).count j := by
+      apply Finset.sum_congr rfl
+      intro j _
+      simp [acks, Multiset.count_map, eq_comm, and_comm]
+    _ = acks.card := by rw [Multiset.sum_count_eq_card (by simp), Multiset.card_map]
 
 end Counting
 
@@ -287,39 +253,6 @@ private theorem step_snd (π : Protocol G Q M) (active : Q → Prop) (root i : P
   unfold step
   dsimp only
   split_ifs <;> simp
-
-open Classical in
--- `step_fst` with the number of acknowledgements delivered abstracted.
-private theorem step_fst' (π : Protocol G Q M) (active : Q → Prop) (root i : P) (s : State P Q)
-    (A : Multiset (P × Message M)) (c : ℕ)
-    (hc : ∀ inst, (@Multiset.filter _ (fun x : P × Message M => x.2 = .ack) inst A).card = c) :
-    (step π active root i s A).1 =
-      ⟨(basicStep π i s A).1, s.deficit - c + (basicStep π i s A).2.card,
-        if ¬active (basicStep π i s A).1 ∧ s.deficit - c + (basicStep π i s A).2.card = 0
-          then none
-          else s.parent.or (if i ≠ root ∧ s.parent = none
-            then ((basicDelivery A).map Prod.fst).toList.head? else none)⟩ := by
-  rw [step_fst, hc]
-
-open Classical in
--- `step_snd` with the number of acknowledgements delivered abstracted.
-private theorem step_snd' (π : Protocol G Q M) (active : Q → Prop) (root i : P) (s : State P Q)
-    (A : Multiset (P × Message M)) (c : ℕ)
-    (hc : ∀ inst, (@Multiset.filter _ (fun x : P × Message M => x.2 = .ack) inst A).card = c) :
-    (step π active root i s A).2 =
-      (basicStep π i s A).2.map (fun (p, m) => (p, Message.basic m)) +
-        ((basicDelivery A).map Prod.fst -
-            ((if i ≠ root ∧ s.parent = none
-              then ((basicDelivery A).map Prod.fst).toList.head? else none).toList :
-                Multiset P)).map
-          (fun p => (p, (Message.ack : Message M))) +
-        if ¬active (basicStep π i s A).1 ∧ s.deficit - c + (basicStep π i s A).2.card = 0
-          then ((s.parent.or (if i ≠ root ∧ s.parent = none
-            then ((basicDelivery A).map Prod.fst).toList.head? else none)).toList : Multiset P).map
-              (fun p => (p, Message.ack))
-          else 0 := by
-  rw [step_snd, hc]
-
 
 -- A transition whose filter discards nothing changes the channels by the batch it delivers and
 -- the messages that `step` sends.
@@ -385,30 +318,24 @@ private theorem head?_toList_le (l : Multiset P) :
 private theorem count_ack_map_ack [DecidableEq M] (R : Multiset P) (i : P) :
     ((((R.map fun p => (p, (Message.ack : Message M))).filter (·.1 = i)).map Prod.snd)).count
       .ack = R.count i := by
-  induction R using Multiset.induction_on with
-  | empty => simp
-  | cons a R ih => by_cases h : a = i <;> simp [h, ih, Ne.symm]
+  rw [Multiset.count_map]
+  simp [Multiset.filter_map, Multiset.count_eq_card_filter_eq, eq_comm]
 
 private theorem count_ack_map_basic [DecidableEq M] (B : Multiset (P × M)) (i : P) :
     ((((B.map fun (p, m) => (p, Message.basic m)).filter (·.1 = i)).map Prod.snd)).count
       (.ack : Message M) = 0 := by
-  induction B using Multiset.induction_on with
-  | empty => simp
-  | cons a B ih => by_cases h : a.1 = i <;> simp [h]
+  simp
 
 omit [DecidableEq P] in
 private theorem basicDelivery_map_basic (B : Multiset (P × M)) :
     basicDelivery (B.map fun (p, m) => (p, Message.basic m)) = B := by
-  induction B using Multiset.induction_on with
-  | empty => simp [basicDelivery]
-  | cons a B ih => simpa [basicDelivery] using ih
+  rw [basicDelivery, Multiset.filterMap_map]
+  exact Multiset.filterMap_some _
 
 omit [DecidableEq P] in
 private theorem basicDelivery_map_ack (R : Multiset P) :
     basicDelivery (R.map fun p => (p, (Message.ack : Message M))) = 0 := by
-  induction R using Multiset.induction_on with
-  | empty => simp [basicDelivery]
-  | cons a R ih => simpa [basicDelivery] using ih
+  induction R using Multiset.induction_on <;> simp_all [basicDelivery]
 
 
 omit [DecidableEq P] in
@@ -428,11 +355,10 @@ private theorem accounting_of_tr [Fintype P] [DecidableEq M] {π : Protocol G Q 
   have hle := htr.1
   obtain ⟨p, A⟩ := e
   dsimp only at hchan hstate hle
+  have hnew := step_fst π active root p (C.state p) A
+  have hout := step_snd π active root p (C.state p) A
+  rw [← sum_count_ack] at hnew hout
   set c := ∑ j, ((A.filter (·.1 = j)).map Prod.snd).count (Message.ack : Message M) with hc
-  have hcA : ∀ inst, (@Multiset.filter _ (fun x : P × Message M => x.2 = .ack) inst A).card = c :=
-    fun inst => (sum_count_ack A).symm
-  have hnew := step_fst' π active root p (C.state p) A c hcA
-  have hout := step_snd' π active root p (C.state p) A c hcA
   set out := (step π active root p (C.state p) A).2 with hout_def
   set new := (step π active root p (C.state p) A).1 with hnew_def
   set bout := (basicStep π p (C.state p) A).2 with hbout
@@ -483,11 +409,8 @@ private theorem accounting_of_tr [Fintype P] [DecidableEq M] {π : Protocol G Q 
       (inc - (eng.toList : Multiset P)).count i +
         if det then ((pp.toList : List P) : Multiset P).count i else 0 := by
     rw [hout]
-    split_ifs
-    · simp only [Multiset.filter_add, Multiset.map_add, Multiset.count_add, count_ack_map_basic,
-        count_ack_map_ack, zero_add]
-    · simp only [Multiset.filter_add, Multiset.map_add, Multiset.count_add, count_ack_map_basic,
-        count_ack_map_ack, zero_add, add_zero]
+    split_ifs <;> simp only [Multiset.filter_add, Multiset.map_add, Multiset.count_add,
+      count_ack_map_basic, count_ack_map_ack, zero_add, add_zero]
   have hE : (inc - (eng.toList : Multiset P)).count i +
       ((eng.toList : List P) : Multiset P).count i = inc.count i := by
     have hle' : ((eng.toList : List P) : Multiset P) ≤ inc := by
@@ -502,19 +425,14 @@ private theorem accounting_of_tr [Fintype P] [DecidableEq M] {π : Protocol G Q 
       (((C.state p).parent.toList : List P) : Multiset P).count i +
         ((eng.toList : List P) : Multiset P).count i := by
     rw [hpp, heng]
-    cases hsp : (C.state p).parent with
-    | none => simp
-    | some x => simp
+    cases hsp : (C.state p).parent <;> simp
   have hTold : (if (C.state p).parent = some i then 1 else 0) =
       (((C.state p).parent.toList : List P) : Multiset P).count i := (count_toList_option _ _).symm
   have hpar : new.parent = if det then none else pp := by
     rw [hnew]
   have hTnew : (if new.parent = some i then 1 else 0) =
       if det then 0 else ((pp.toList : List P) : Multiset P).count i := by
-    by_cases hd : det
-    · simp [hpar, hd]
-    · simp only [hpar, hd, ite_false]
-      exact (count_toList_option pp i).symm
+    grind [count_toList_option]
   have hD : (D.state i).deficit = if i = p then (C.state p).deficit - c + bout.card
       else (C.state i).deficit := by
     rw [hstate, Function.update_apply]
@@ -652,16 +570,7 @@ private theorem no_self_parent {G : Digraph P} {active : Q → Prop} {root : P}
   have key : ∀ x, Relation.ReflTransGen (fun p q => (C.state p).parent = some q) x root →
       x = i → False := by
     intro x hx
-    induction hx using Relation.ReflTransGen.head_induction_on with
-    | refl =>
-      intro h
-      rw [← h, hT.1] at hi
-      exact absurd hi (by simp)
-    | head hxy _ ih =>
-      intro h
-      subst h
-      rw [hi, Option.some.injEq] at hxy
-      exact ih hxy.symm
+    induction hx using Relation.ReflTransGen.head_induction_on <;> grind [ParentTree]
   obtain ⟨-, hchain⟩ := hT.2.1 i i hi
   exact key i hchain rfl
 
@@ -676,40 +585,39 @@ private theorem chain_transfer {R R' : P → P → Prop} {p root : P}
     have hc : c ≠ p := fun hcp => hnochild a (hcp ▸ hac)
     exact .head (hRR a c hx hac) (ih hc)
 
+-- With finitely many processes, decidable equality on processes and basic messages, and exact
+-- accounting, the summand for `j` cannot exceed the deficit of `i`.
+private theorem term_le_deficit [Fintype P] [DecidableEq M]
+    {C : Config P (State P Q) (Message M)} (hC : Accounting C) (i j : P) :
+    (basicMessages (C.chan i j)).card + (C.chan j i).count .ack +
+      (if (C.state j).parent = some i then 1 else 0) ≤ (C.state i).deficit := by
+  rw [hC i]
+  exact Finset.single_le_sum_of_canonicallyOrdered
+    (f := fun k => (basicMessages (C.chan i k)).card + (C.chan k i).count .ack +
+      if (C.state k).parent = some i then 1 else 0) (Finset.mem_univ j)
+
 -- Under deficit accounting, a process with zero deficit is nobody's parent.
 private theorem parent_ne_of_deficit_eq_zero [Fintype P] [DecidableEq M]
     {C : Config P (State P Q) (Message M)} (hC : Accounting C) {i : P}
     (hi : (C.state i).deficit = 0) (y : P) : (C.state y).parent ≠ some i := by
-  intro hy
-  have h := hC i
-  rw [hi, eq_comm, Finset.sum_eq_zero_iff] at h
-  have := h y (Finset.mem_univ y)
-  rw [ite_eq_left hy] at this
-  omega
+  grind [term_le_deficit hC i y]
 
 -- Under deficit accounting, a process with a basic message in transit has positive deficit.
 private theorem deficit_pos_of_basic [Fintype P] [DecidableEq M]
     {C : Config P (State P Q) (Message M)} (hC : Accounting C) {j k : P} {v : M}
     (hv : Message.basic v ∈ C.chan j k) : 0 < (C.state j).deficit := by
-  rw [hC j]
   have h1 : 0 < (basicMessages (C.chan j k)).card :=
     Multiset.card_pos_iff_exists_mem.mpr ⟨v, (Multiset.mem_filterMap _ _).mpr ⟨_, hv, rfl⟩⟩
-  have h2 := Finset.single_le_sum (f := fun x => (basicMessages (C.chan j x)).card +
-      (C.chan x j).count .ack + if (C.state x).parent = some j then 1 else 0)
-    (fun _ _ => Nat.zero_le _) (Finset.mem_univ k)
+  have h2 := term_le_deficit hC j k
   omega
-
 
 -- Under deficit accounting, a process with an acknowledgement in transit to it has positive
 -- deficit.
 private theorem deficit_pos_of_ack [Fintype P] [DecidableEq M]
     {C : Config P (State P Q) (Message M)} (hC : Accounting C) {j k : P}
     (hm : (Message.ack : Message M) ∈ C.chan j k) : 0 < (C.state k).deficit := by
-  rw [hC k]
-  have h1 : 0 < (C.chan j k).count .ack := Multiset.count_pos.mpr hm
-  have h2 := Finset.single_le_sum (f := fun x => (basicMessages (C.chan k x)).card +
-      (C.chan x k).count .ack + if (C.state x).parent = some k then 1 else 0)
-    (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
+  have h1 := Multiset.count_pos.mpr hm
+  have h2 := term_le_deficit hC k j
   omega
 
 open Classical in
@@ -727,10 +635,9 @@ private theorem parentTree_of_tr [Fintype P] [DecidableEq M] {π : Protocol G Q 
   have hle := htr.1
   obtain ⟨p, A⟩ := e
   dsimp only at hstate hle
+  have hnew := step_fst π active root p (C.state p) A
+  rw [← sum_count_ack] at hnew
   set c := ∑ j, ((A.filter (·.1 = j)).map Prod.snd).count (Message.ack : Message M) with hc
-  have hcA : ∀ inst, (@Multiset.filter _ (fun x : P × Message M => x.2 = .ack) inst A).card = c :=
-    fun inst => (sum_count_ack A).symm
-  have hnew := step_fst' π active root p (C.state p) A c hcA
   set new := (step π active root p (C.state p) A).1 with hnew_def
   set inc := (basicDelivery A).map Prod.fst with hinc
   set eng := (if p ≠ root ∧ (C.state p).parent = none then inc.toList.head? else none) with heng
@@ -749,47 +656,23 @@ private theorem parentTree_of_tr [Fintype P] [DecidableEq M] {π : Protocol G Q 
     obtain ⟨v, hv⟩ := exists_of_mem_incoming (mem_incoming_of_engagement hj)
     have hm := mem_chan_of_mem_delivered hle hv
     exact ⟨hS j p v hm, deficit_pos_of_basic hC hm⟩
-  -- A process that engages was disengaged.
-  have heng_p : ∀ j, eng = some j → p ≠ root ∧ (C.state p).parent = none := by
-    intro j hj
-    rw [heng] at hj
-    split_ifs at hj with h
-    exact h
-  -- A process whose parent changes has no children.
+  -- If `p` changes parent, it has zero deficit after detaching or before engaging.
   have hnochild : new.parent ≠ (C.state p).parent → ∀ y, (C.state y).parent ≠ some p := by
     intro hne y
     by_cases hd : det
     · have h0 : (D.state p).deficit = 0 := by rw [hDp, hdef]; exact hd.2
       by_cases hyp : y = p
-      · subst hyp
-        exact no_self_parent hT y
+      · exact hyp.symm ▸ no_self_parent hT p
       · rw [← hDo y hyp]
         exact parent_ne_of_deficit_eq_zero hD h0 y
-    · rw [hpar, ite_eq_right hd] at hne
-      cases hp : (C.state p).parent with
-      | some x => rw [hp, Option.some_or] at hne; exact absurd rfl hne
-      | none =>
-        rw [hp, Option.none_or] at hne
-        obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.mp hne
-        obtain ⟨hpr, -⟩ := heng_p j hj
-        exact parent_ne_of_deficit_eq_zero hC (hT.2.2 p hpr hp).2 y
+    · have h0 : (C.state p).deficit = 0 := by grind [ParentTree]
+      exact parent_ne_of_deficit_eq_zero hC h0 y
   refine ⟨?_, ?_, ?_⟩
-  · by_cases hpr : p = root
-    · subst hpr
-      rw [hDp, hpar]
-      split_ifs
-      · rfl
-      · rw [hT.1, Option.none_or, heng, ite_eq_right (fun h => h.1 rfl)]
-    · rw [hDo root (Ne.symm hpr)]
-      exact hT.1
+  · by_cases hpr : p = root <;> grind [ParentTree]
   · intro i j hij
     by_cases hsame : new.parent = (C.state p).parent
     · have hall : ∀ y, (D.state y).parent = (C.state y).parent := fun y => by
-        by_cases hy : y = p
-        · subst hy
-          rw [hDp]
-          exact hsame
-        · rw [hDo y hy]
+        by_cases hy : y = p <;> grind
       rw [hall] at hij
       obtain ⟨hadj, hchain⟩ := hT.2.1 i j hij
       exact ⟨hadj, Relation.ReflTransGen.mono (fun y z h => (hall y).trans h) _ _ hchain⟩
@@ -816,10 +699,7 @@ private theorem parentTree_of_tr [Fintype P] [DecidableEq M] {π : Protocol G Q 
           · cases hpj : (C.state j).parent with
             | none => exact absurd (hT.2.2 j hjr hpj).2 (Nat.pos_iff_ne_zero.mp hpos)
             | some k =>
-              have hji : j ≠ i := fun h => by
-                subst h
-                obtain ⟨hpr, hpn⟩ := heng_p _ hij
-                exact absurd (hT.2.2 _ hpr hpn).2 (Nat.pos_iff_ne_zero.mp hpos)
+              have hji : j ≠ i := fun h => by simp [h, hp] at hpj
               exact chain_transfer hmove hnc hji (hT.2.1 j k hpj).2
       · rw [hDo i hip] at hij
         obtain ⟨hadj, hchain⟩ := hT.2.1 i j hij
@@ -849,19 +729,9 @@ private theorem parentTree_of_tr [Fintype P] [DecidableEq M] {π : Protocol G Q 
           | ack =>
             have := deficit_pos_of_ack hC (mem_chan_of_mem_delivered hle hjm)
             omega
-        have hc0 : c = 0 := by
-          rw [hc, hA0]
-          simp
-        have hb : basicStep π i (C.state i) A = π.trans i (C.state i).localState 0 := by
-          rw [hA0]
-          unfold basicStep
-          simp [basicDelivery]
         obtain ⟨hpas', hsend⟩ := hdiffusing i _ hpas
         apply hd
-        change ¬active (basicStep π i (C.state i) A).1 ∧
-          (C.state i).deficit - c + (basicStep π i (C.state i) A).2.card = 0
-        rw [hb, hc0, hd0, hsend]
-        exact ⟨hpas', rfl⟩
+        simp [hdet, hc, hA0, basicStep, basicDelivery, hd0, hpas', hsend]
     · rw [hDo i hip] at hi ⊢
       exact hT.2.2 i hir hi
 
@@ -909,18 +779,10 @@ private theorem quiescent_of_detected [Fintype P] [DecidableEq M] {active : Q �
       exact absurd hj (by simp)
     · exact parent_ne_of_deficit_eq_zero hC hd0 x hx
   have hall : ∀ i, ¬active (C.state i).localState ∧ (C.state i).deficit = 0 := by
-    intro i
-    by_cases hir : i = root
-    · subst hir
-      exact ⟨hpas, hd0⟩
-    · exact hT.2.2 i hir (hdis i)
+    grind [ParentTree]
   refine ⟨fun i => (hall i).1, fun i j => ?_⟩
-  have hi := hC i
-  rw [(hall i).2, eq_comm, Finset.sum_eq_zero_iff] at hi
-  have hj := hC j
-  rw [(hall j).2, eq_comm, Finset.sum_eq_zero_iff] at hj
-  have h1 := hi j (Finset.mem_univ j)
-  have h2 := hj i (Finset.mem_univ i)
+  have hi := (hall i).2 ▸ term_le_deficit hC i j
+  have hj := (hall j).2 ▸ term_le_deficit hC j i
   refine eq_zero_of_basicMessages_eq_zero (Multiset.card_eq_zero.mp ?_) ?_ <;> omega
 
 

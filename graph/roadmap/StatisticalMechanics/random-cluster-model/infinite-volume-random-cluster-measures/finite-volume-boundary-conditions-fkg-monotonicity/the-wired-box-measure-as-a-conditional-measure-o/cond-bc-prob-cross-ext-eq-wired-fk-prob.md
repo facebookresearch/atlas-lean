@@ -1,6 +1,6 @@
 # Domain Markov property for the wired box measure
 
-Let $d, n \in \mathbb{N}$, $0 < p < 1$, $q > 0$, $\Lambda_m = \{-m, \dots, m\}^d$, and let $F$ be the set of unordered pairs of vertices of $\Lambda_{n+1}$ with both elements in $\Lambda_n$. For every configuration $\omega$ of $\Lambda_n$,
+Let $d, n \in \mathbb{N}$, $p < 1$, $q > 0$ (Grimmett assumes $0 < p < 1$; the identity for arbitrary real $p < 1$ is derived here), $\Lambda_m = \{-m, \dots, m\}^d$, and let $F$ be the set of unordered pairs of vertices of $\Lambda_{n+1}$ with both elements in $\Lambda_n$. For every configuration $\omega$ of $\Lambda_n$,
 
 $$\phi^{K}_{\Lambda_{n+1},p,q}(\tilde\omega \mid F, \mathbf{0}) = \phi^w_{\Lambda_n,\partial\Lambda_n,p,q}(\omega),$$
 

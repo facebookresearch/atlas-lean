@@ -14,6 +14,7 @@ Authors: @toskua
 module
 
 public import Mathlib.Algebra.Category.Grp.Basic
+public import Mathlib.Algebra.Category.Grp.EpiMono
 public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.Algebra.FiveLemma
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
@@ -23,6 +24,10 @@ public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 A commuting ladder of arbitrary group isomorphisms transports multiplicative
 exactness along both complete morphisms. No commutativity hypothesis is needed.
+
+The kernel comparisons need only monomorphisms of groups, and the group five lemma is
+stated in its sharp form (`a₁` epi, `a₂` and `a₄` isomorphisms, `a₅` mono). The versions
+with genuine group isomorphisms throughout are special cases.
 -/
 
 @[expose] public section
@@ -91,22 +96,26 @@ end CategoryTheory
 
 namespace CategoryTheory
 
-/-- A genuine group isomorphism after a map preserves its exact original kernel. -/
+/-- A group monomorphism after a map preserves its exact original kernel. A genuine group
+isomorphism after the map is the special case. -/
 theorem originalGroupMap_kernel_post_iso
-    {A B C : GrpCat.{v}} (f : A ⟶ B) (e : B ⟶ C) [IsIso e] (x : A) :
+    {A B C : GrpCat.{v}} (f : A ⟶ B) (e : B ⟶ C) [Mono e] (x : A) :
     (f ≫ e).hom x = 1 ↔ f.hom x = 1 := by
+  have hinj : Function.Injective e.hom := (GrpCat.mono_iff_injective e).mp inferInstance
   constructor
   · intro h
-    apply (asIso e).groupIsoToMulEquiv.injective
+    apply hinj
     exact h.trans (map_one e.hom).symm
   · intro h
     exact (congrArg e.hom h).trans (map_one e.hom)
 
-/-- The actual same-source double-collapse equations give the full original kernel comparison. -/
+/-- The actual same-source double-collapse equations give the full original kernel comparison.
+The two collapsing maps `L` and `R` need only be group monomorphisms; genuine group
+isomorphisms are the special case. -/
 theorem originalGroupMap_double_collapse_kernel
     {A B C D : GrpCat.{v}}
     (r : A ⟶ B) (L R : B ⟶ C) (ρ : A ⟶ D) (s : D ⟶ C) (b : A ⟶ C)
-    [IsIso L] [IsIso R] (hL : r ≫ L = ρ ≫ s) (hR : r ≫ R = b) (x : A) :
+    [Mono L] [Mono R] (hL : r ≫ L = ρ ≫ s) (hR : r ≫ R = b) (x : A) :
     s.hom (ρ.hom x) = 1 ↔ b.hom x = 1 := by
   change (ρ ≫ s).hom x = 1 ↔ b.hom x = 1
   rw [← hL, ← hR, originalGroupMap_kernel_post_iso,
@@ -116,7 +125,9 @@ end CategoryTheory
 
 namespace CategoryTheory
 
-/-- The genuine group five lemma retains all ten actual groups and every original square. -/
+/-- The genuine group five lemma retains all ten actual groups and every original square.
+It is stated in its sharp form: `a₁` epi, `a₂` and `a₄` isomorphisms, and `a₅` mono suffice.
+The version with all four outer maps genuine group isomorphisms is the special case. -/
 theorem originalGrpCat_fiveLemma
     {A₁ A₂ A₃ A₄ A₅ B₁ B₂ B₃ B₄ B₅ : GrpCat.{v}}
     (f₁ : A₁ ⟶ A₂) (f₂ : A₂ ⟶ A₃) (f₃ : A₃ ⟶ A₄) (f₄ : A₄ ⟶ A₅)
@@ -131,7 +142,7 @@ theorem originalGrpCat_fiveLemma
     (hg₁ : Function.MulExact g₁.hom g₂.hom)
     (hg₂ : Function.MulExact g₂.hom g₃.hom)
     (hg₃ : Function.MulExact g₃.hom g₄.hom)
-    [IsIso a₁] [IsIso a₂] [IsIso a₄] [IsIso a₅] : IsIso a₃ := by
+    [Epi a₁] [IsIso a₂] [IsIso a₄] [Mono a₅] : IsIso a₃ := by
   have hc₁ : g₁.hom.comp a₁.hom = a₂.hom.comp f₁.hom := congrArg GrpCat.Hom.hom h₁
   have hc₂ : g₂.hom.comp a₂.hom = a₃.hom.comp f₂.hom := congrArg GrpCat.Hom.hom h₂
   have hc₃ : g₃.hom.comp a₃.hom = a₄.hom.comp f₃.hom := congrArg GrpCat.Hom.hom h₃
@@ -140,10 +151,10 @@ theorem originalGrpCat_fiveLemma
     f₁.hom f₂.hom f₃.hom f₄.hom g₁.hom g₂.hom g₃.hom g₄.hom
     a₁.hom a₂.hom a₃.hom a₄.hom a₅.hom hc₁ hc₂ hc₃ hc₄
     hf₁ hf₂ hf₃ hg₁ hg₂ hg₃
-    (asIso a₁).groupIsoToMulEquiv.surjective
+    ((GrpCat.epi_iff_surjective a₁).mp inferInstance)
     (asIso a₂).groupIsoToMulEquiv.bijective
     (asIso a₄).groupIsoToMulEquiv.bijective
-    (asIso a₅).groupIsoToMulEquiv.injective
+    ((GrpCat.mono_iff_injective a₅).mp inferInstance)
   let e := (MulEquiv.ofBijective a₃.hom hb).toGrpIso
   have he : e.hom = a₃ := by
     apply GrpCat.hom_ext

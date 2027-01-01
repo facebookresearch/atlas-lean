@@ -123,11 +123,13 @@ private theorem Controls.excursion (H : Controls S a b f h) (he : f b = f a)
     show 2 * (2 * f p - f q) - (2 * f p - f a) - f a = -(2 * (f q - f p)) by ring,
     abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
 
-private theorem dot_le {x y u v r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s)
+private theorem dot_le {x y u v r s : ℝ} (hrs : 0 ≤ r * s)
     (hx : x ^ 2 + y ^ 2 = r ^ 2) (hu : u ^ 2 + v ^ 2 = s ^ 2) : x*u + y*v ≤ r*s := by
   have he : (x*u + y*v)^2 + (x*v - y*u)^2 = (r*s)^2 := by
     rw [mul_pow, ← hx, ← hu]; ring
-  nlinarith [sq_nonneg (x*v - y*u), mul_nonneg hr hs]
+  by_contra hlt
+  have := mul_self_lt_mul_self hrs (not_le.mp hlt)
+  nlinarith [sq_nonneg (x*v - y*u)]
 
 private theorem dist_sq (x y : Plane) :
     dist x y ^ 2 = (x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 := by
@@ -140,7 +142,7 @@ private structure Trace (g : ℝ → Plane) : Prop where
 
 variable {g : ℝ → Plane}
 
-private theorem Trace.disj (H : Trace g) {u v w : ℝ} (hu : 0 ≤ u) (huv : u ≤ v)
+private theorem Trace.disj (H : Trace g) {u v w : ℝ} (hu : 0 ≤ u)
     (hw : w ≤ 1) : AEDisjoint μH[1] (g '' Icc u v) (g '' Icc v w) := by
   change μH[1] (g '' Icc u v ∩ g '' Icc v w) = 0
   refine measure_mono_null (t := {g v, g 1}) ?_ ?_
@@ -148,7 +150,8 @@ private theorem Trace.disj (H : Trace g) {u v w : ℝ} (hu : 0 ≤ u) (huv : u �
     rcases (hy.2.trans hw).eq_or_lt with rfl | hy'
     · exact Or.inr he.symm
     have hxy := hx.2.trans hy.1
-    have e := H.simple ⟨hu.trans hx.1, hxy.trans_lt hy'⟩ ⟨hu.trans huv |>.trans hy.1, hy'⟩ he.symm
+    have e := H.simple ⟨hu.trans hx.1, hxy.trans_lt hy'⟩
+      ⟨(hu.trans (hx.1.trans hx.2)).trans hy.1, hy'⟩ he.symm
     exact Or.inl (congrArg g (le_antisymm hx.2 (e.symm ▸ hy.1)))
   · have := Measure.nullSingletonClass_hausdorff Plane one_pos
     exact ((Set.finite_singleton (g 1)).insert (g v)).measure_zero _
@@ -158,10 +161,10 @@ private theorem Trace.length_add (H : Trace g) {u v w : ℝ} (hu : 0 ≤ u) (huv
     μH[1].real (g '' Icc u w) = μH[1].real (g '' Icc u v) + μH[1].real (g '' Icc v w) := by
   rw [← Icc_union_Icc_eq_Icc huv hvw, image_union]
   exact measureReal_union₀ (isCompact_Icc.image H.cont).measurableSet.nullMeasurableSet
-    (H.disj hu huv hw) (H.finiteOn _ _) (H.finiteOn _ _)
+    (H.disj hu hw) (H.finiteOn _ _) (H.finiteOn _ _)
 
 private theorem Trace.control (H : Trace g) (ha : 0 ≤ a) (hb : b ≤ 1)
-    {x y r : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hr : 0 ≤ r) (he : x ^ 2 + y ^ 2 = r ^ 2) :
+    {x y r : ℝ} (hr : 0 ≤ r) (he : x ^ 2 + y ^ 2 = r ^ 2) :
     Controls (fun u v ↦ r * μH[1].real (g '' Icc u v)) a b
       (fun t ↦ x * g t 0) (fun t ↦ y * g t 1) := by
   refine ⟨?_, ?_⟩
@@ -172,8 +175,9 @@ private theorem Trace.control (H : Trace g) (ha : 0 ≤ a) (hb : b ≤ 1)
     (mem_image_of_mem g (right_mem_Icc.mpr huv)) (mem_image_of_mem g (left_mem_Icc.mpr huv))
   have hd : dist (g v) (g u) ≤ μH[1].real (g '' Icc u v) := by
     simpa [edist_dist, Measure.real] using ENNReal.toReal_mono (H.finiteOn u v) hdist
-  rw [← mul_sub, ← mul_sub, abs_mul, abs_mul, abs_of_nonneg hx, abs_of_nonneg hy]
-  refine (dot_le hr dist_nonneg he ?_).trans (mul_le_mul_of_nonneg_left hd hr)
+  rw [← mul_sub, ← mul_sub, abs_mul, abs_mul]
+  refine (dot_le (x := |x|) (y := |y|) (mul_nonneg hr dist_nonneg)
+    (by rw [sq_abs, sq_abs]; exact he) ?_).trans (mul_le_mul_of_nonneg_left hd hr)
   rw [sq_abs, sq_abs, dist_sq]
 
 /-! ### Rectangular estimates for the two sweeps -/
@@ -254,8 +258,9 @@ private theorem cap_range {r : ℝ} (hr : 0 ≤ r) : 2 * |cap r r - cap r (-r)| 
     abs_of_nonneg (by positivity)]
   ring
 
-private theorem cap_le {r l u M : ℝ} (hl : l ≤ u) (hM : 0 ≤ M)
+private theorem cap_le {r l u M : ℝ} (hl : l ≤ u)
     (h : ∀ x ∈ Icc l u, height r x ≤ M) : |cap r u - cap r l| ≤ M * (u - l) := by
+  have hM : 0 ≤ M := (sqrt_nonneg _).trans (h l ⟨le_rfl, hl⟩)
   let D := ball (0 : Plane) r
   let A (x : ℝ) := D ∩ {p | p 0 < x}
   have hf (x) : volume (A x) ≠ ∞ :=
@@ -294,18 +299,19 @@ private theorem Trace.span (H : Trace g) (hab : a ≤ b) (i : Fin 2) : Nonempty 
   exact ⟨⟨l, u, hl, hu, by rintro _ ⟨t, ht, rfl⟩; exact ⟨hmin ht, hmax ht⟩⟩⟩
 
 private theorem Span.cap_bound {i : Fin 2} (X : Span g a b i) (H : Trace g) {r c M : ℝ}
-    (hM : 0 ≤ M) (hh : ∀ p ∈ g '' Icc a b, height r (p i - c) ≤ M) :
+    (hh : ∀ p ∈ g '' Icc a b, height r (p i - c) ≤ M) :
     |cap r (g b i - c) - cap r (g a i - c)| ≤ M * X.width := by
   have hab := X.left.1.trans X.left.2
   have hb := mem_image_of_mem g (right_mem_Icc.mpr hab)
   have ha := mem_image_of_mem g (left_mem_Icc.mpr hab)
+  have hM : 0 ≤ M := (sqrt_nonneg _).trans (hh _ ha)
   have hc : Continuous (fun p : Plane ↦ p i - c) :=
     (PiLp.continuous_apply _ _ i).sub continuous_const
   have hcon := (isPreconnected_Icc.image g H.cont.continuousOn).image _ hc.continuousOn
     (s := g '' Icc a b)
   have aux (p q : Plane) (hp : p ∈ g '' Icc a b) (hq : q ∈ g '' Icc a b)
       (hle : p i - c ≤ q i - c) : |cap r (q i - c) - cap r (p i - c)| ≤ M * X.width := by
-    apply (cap_le hle hM ?_).trans
+    apply (cap_le hle ?_).trans
     · exact mul_le_mul_of_nonneg_left (by
         unfold width; linarith [(X.bounds p hp).1, (X.bounds q hq).2]) hM
     intro x hx
@@ -316,15 +322,15 @@ private theorem Span.cap_bound {i : Fin 2} (X : Span g a b i) (H : Trace g) {r c
   · rw [abs_sub_comm]; exact aux _ _ hb ha h
 
 private theorem Span.weighted (X : Span g a b 0) (Y : Span g a b 1) (H : Trace g)
-    (ha : 0 ≤ a) (hb : b ≤ 1) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (ha : 0 ≤ a) (hb : b ≤ 1) {x y : ℝ} :
     x * X.width + y * Y.width ≤ √(x ^ 2 + y ^ 2) * μH[1].real (g '' Icc a b) := by
-  have hc := H.control ha hb hx hy (sqrt_nonneg _) (sq_sqrt (by positivity)).symm
+  have hc := H.control ha hb (x := x) (y := y) (sqrt_nonneg _) (sq_sqrt (by positivity)).symm
   obtain ⟨F, hF, heF⟩ := hc.osc _ _ X.left X.right
   obtain ⟨G, hG, heG⟩ := hF.swap.osc _ _ Y.left Y.right
   have h := hG.swap.bound le_rfl (X.left.1.trans X.left.2) le_rfl
   rw [heF, heG, ← mul_sub, ← mul_sub] at h
   change |x * X.width| + |y * Y.width| ≤ _ at h
-  rwa [abs_of_nonneg (mul_nonneg hx X.nonneg), abs_of_nonneg (mul_nonneg hy Y.nonneg)] at h
+  linarith [le_abs_self (x * X.width), le_abs_self (y * Y.width)]
 
 private def rate (c : Plane) (r s : ℝ) (p : Plane) : ℝ :=
   √((height r (p 0 - c 0) + |p 1 - c 1|) ^ 2 + (height s (p 1 - c 1) + |p 0 - c 0|) ^ 2)
@@ -345,30 +351,28 @@ private theorem sweeps_union (c : Plane) (T U : Set Plane) :
 /-- If the two coordinates and the heights vary little, one pair of coefficients
 suffices for both sweeps throughout the arc. -/
 private theorem Trace.local_bound (H : Trace g) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1)
-    (c z : Plane) (r s : ℝ) {ε : ℝ} (hε : 0 ≤ ε)
+    (c z : Plane) (r s : ℝ) {ε : ℝ}
     (h : ∀ p ∈ g '' Icc a b, |p 0 - z 0| ≤ ε ∧ |p 1 - z 1| ≤ ε ∧
       height r (p 0 - c 0) ≤ height r (z 0 - c 0) + ε ∧
       height s (p 1 - c 1) ≤ height s (z 1 - c 1) + ε) :
     sweeps c (g '' Icc a b) + |cap r (g b 0 - c 0) - cap r (g a 0 - c 0)| +
       |cap s (g b 1 - c 1) - cap s (g a 1 - c 1)| ≤
         (rate c r s z + 6 * ε) * μH[1].real (g '' Icc a b) := by
+  have hε : 0 ≤ ε := (abs_nonneg _).trans (h _ (mem_image_of_mem g (left_mem_Icc.mpr hab))).1
   obtain ⟨X⟩ := H.span hab 0
   obtain ⟨Y⟩ := H.span hab 1
   have hX := (shadow_le (show (0 : Fin 2) ≠ 1 by decide) (c := c 0) hε
     (sub_nonneg.mp Y.nonneg) (fun p hp ↦ (h p hp).1) Y.bounds).2
   have hY := (shadow_le (show (1 : Fin 2) ≠ 0 by decide) (c := c 1) hε
     (sub_nonneg.mp X.nonneg) (fun p hp ↦ (h p hp).2.1) X.bounds).2
-  have hR := X.cap_bound H (r := r) (c := c 0) (add_nonneg (sqrt_nonneg _) hε)
-    (fun p hp ↦ (h p hp).2.2.1)
-  have hS := Y.cap_bound H (r := s) (c := c 1) (add_nonneg (sqrt_nonneg _) hε)
-    (fun p hp ↦ (h p hp).2.2.2)
+  have hR := X.cap_bound H (r := r) (c := c 0) (fun p hp ↦ (h p hp).2.2.1)
+  have hS := Y.cap_bound H (r := s) (c := c 1) (fun p hp ↦ (h p hp).2.2.2)
   have hW := X.weighted Y H ha hb
     (x := height r (z 0 - c 0) + |z 1 - c 1|) (y := height s (z 1 - c 1) + |z 0 - c 0|)
-    (add_nonneg (sqrt_nonneg _) (abs_nonneg _)) (add_nonneg (sqrt_nonneg _) (abs_nonneg _))
   have hx : X.width ≤ μH[1].real (g '' Icc a b) := by
-    simpa using X.weighted Y H ha hb zero_le_one (le_refl 0)
+    simpa using X.weighted Y H ha hb (x := 1) (y := 0)
   have hy : Y.width ≤ μH[1].real (g '' Icc a b) := by
-    simpa using X.weighted Y H ha hb (le_refl 0) zero_le_one
+    simpa using X.weighted Y H ha hb (x := 0) (y := 1)
   unfold sweeps rate
   unfold Span.width height at *
   linarith only [hX, hY, hR, hS, hW, mul_le_mul_of_nonneg_left hx hε,
@@ -415,7 +419,7 @@ private theorem Trace.allowance_add (H : Trace g) (c : Plane) (r s ε : ℝ) {u 
     allowance g c r s ε u v + allowance g c r s ε v w ≤ allowance g c r s ε u w := by
   unfold allowance
   rw [H.length_add hu huv hvw hw, ← Icc_union_Icc_eq_Icc huv hvw, image_union,
-    setIntegral_union₀ (H.disj hu huv hw)
+    setIntegral_union₀ (H.disj hu hw)
       (isCompact_Icc.image H.cont).measurableSet.nullMeasurableSet
       (H.integrable c r s u v) (H.integrable c r s v w)]
   linarith only [sweeps_union c (g '' Icc u v) (g '' Icc v w)]
@@ -453,7 +457,7 @@ private theorem Trace.caps (H : Trace g) (c : Plane) (r s : ℝ) {ε : ℝ} (hε
       by simpa [Real.dist_eq] using (mem_ball.mp h1).le, h2.le, h3.le, h4.le⟩
   refine ⟨V, hV, ?_⟩
   intro u v hu huv hv hsub
-  have hd := H.local_bound (ha.trans hu) huv (hv.trans hb) c (g x) r s hε.le (by
+  have hd := H.local_bound (ha.trans hu) huv (hv.trans hb) c (g x) r s (by
     rintro _ ⟨t, ht, rfl⟩
     obtain ⟨h0, h1, h2, h3, _⟩ := hsub ht
     exact ⟨h0, h1, h2, h3⟩)
@@ -465,11 +469,13 @@ private theorem Trace.caps (H : Trace g) (c : Plane) (r s : ℝ) {ε : ℝ} (hε
   linarith only [hint, hd]
 
 private theorem Trace.total (H : Trace g) (he : g 1 = g 0) (c : Plane) (r s : ℝ)
-    (hr : 0 ≤ r) (hs : 0 ≤ s) (X : Span g 0 1 0) (Y : Span g 0 1 1)
+    (X : Span g 0 1 0) (Y : Span g 0 1 1)
     (xl : g X.lo 0 - c 0 = -r) (xu : g X.hi 0 - c 0 = r)
     (yl : g Y.lo 1 - c 1 = -s) (yu : g Y.hi 1 - c 1 = s) :
     sweeps c (g '' Icc 0 1) + π * (r ^ 2 + s ^ 2) ≤
       ∫ p in g '' Icc 0 1, rate c r s p ∂μH[1] := by
+  have hr : 0 ≤ r := by have := X.nonneg; unfold Span.width at this; linarith
+  have hs : 0 ≤ s := by have := Y.nonneg; unfold Span.width at this; linarith
   suffices h : ∀ ε : ℝ, 0 < ε → π * (r ^ 2 + s ^ 2) ≤ allowance g c r s ε 0 1 by
     have ht : Continuous (fun ε ↦ allowance g c r s ε 0 1) := by unfold allowance; fun_prop
     have hh := ge_of_tendsto (ht.continuousWithinAt (s := Ioi 0) (x := 0))
@@ -497,8 +503,18 @@ private theorem stays_in (ho : IsOpen U) {V : Set Plane} (hc : IsPreconnected V)
   exact mem_univ _
 
 /-- Every ray starting inside the region meets the frontier. -/
-private theorem ray (ho : IsOpen U) (hb : Bornology.IsBounded U) {x v : Plane} (hx : x ∈ U)
+private theorem ray (hb : Bornology.IsBounded U) {x v : Plane} (hx : x ∈ U)
     (hv : v ≠ 0) : ∃ t : ℝ, 0 ≤ t ∧ x + t • v ∈ frontier U := by
+  by_cases hfx : x ∈ frontier U
+  · exact ⟨0, le_rfl, by simpa using hfx⟩
+  have hxi : x ∈ interior U := by
+    by_contra hni
+    exact hfx ⟨subset_closure hx, hni⟩
+  suffices key : ∀ {V : Set Plane}, IsOpen V → Bornology.IsBounded V → x ∈ V →
+      ∃ t : ℝ, 0 ≤ t ∧ x + t • v ∈ frontier V by
+    obtain ⟨t, ht, hf⟩ := key isOpen_interior (hb.subset interior_subset) hxi
+    exact ⟨t, ht, frontier_interior_subset hf⟩
+  intro U ho hb hx
   by_contra! hn
   let f (t : ℝ) := x + t • v
   have hc : IsPreconnected (f '' Ici 0) := isPreconnected_Ici.image f (by unfold f; fun_prop)
@@ -515,7 +531,7 @@ private theorem ray (ho : IsOpen U) (hb : Bornology.IsBounded U) {x v : Plane} (
   simp [f, dist_eq_norm, norm_smul, Real.norm_eq_abs, abs_of_pos hRpos,
     div_mul_cancel₀ _ hpos.ne'] at h
 
-private theorem covered (ho : IsOpen U) (hb : Bornology.IsBounded U) {i j : Fin 2}
+private theorem covered (hb : Bornology.IsBounded U) {i j : Fin 2}
     (hij : i ≠ j) (c : ℝ) : U ⊆ shadow i j c (frontier U) := by
   intro x hx
   let d : ℝ := if c ≤ x i then 1 else -1
@@ -527,7 +543,7 @@ private theorem covered (ho : IsOpen U) (hb : Bornology.IsBounded U) {i j : Fin 
     rw [he] at vi
     have : d ≠ 0 := by unfold d; split <;> norm_num
     exact this vi.symm
-  obtain ⟨t, ht, hfront⟩ := ray ho hb hx hv
+  obtain ⟨t, ht, hfront⟩ := ray hb hx hv
   refine ⟨_, hfront, mem_uIcc.mpr ?_, ?_⟩
   · change c ≤ x i ∧ x i ≤ x i + t * v i ∨ x i + t * v i ≤ x i ∧ x i ≤ c
     rw [vi]
@@ -545,7 +561,7 @@ private theorem region_disk (ho : IsOpen U) (hb : Bornology.IsBounded U) (hne : 
     by_contra h
     have hle : r ≤ dist x c := le_of_not_gt h
     have hv : x - c ≠ 0 := sub_ne_zero.mpr (dist_pos.mp (hR.trans_le hle))
-    obtain ⟨t, ht, hp⟩ := ray ho hb hx hv
+    obtain ⟨t, ht, hp⟩ := ray hb hx hv
     have hne : x + t • (x - c) ≠ x := by
       intro he
       rw [he] at hp
@@ -573,8 +589,9 @@ private theorem rate_le {r s : ℝ} {p c : Plane} (hx : |p 0 - c 0| ≤ r) (hy :
   have hR := height_sq hx
   have hS := height_sq hy
   rw [rate, sqrt_le_iff]
-  exact ⟨add_nonneg hr hs, by linarith only [hR, hS, dot_le hr hs hR (by rw [add_comm]; exact hS :
-    |p 1 - c 1| ^ 2 + height s (p 1 - c 1) ^ 2 = s ^ 2)]⟩
+  exact ⟨add_nonneg hr hs, by
+    linarith only [hR, hS, dot_le (mul_nonneg hr hs) hR (by rw [add_comm]; exact hS :
+      |p 1 - c 1| ^ 2 + height s (p 1 - c 1) ^ 2 = s ^ 2)]⟩
 
 private theorem rate_eq {r : ℝ} {p c : Plane} (hx : |p 0 - c 0| ≤ r) (hy : |p 1 - c 1| ≤ r)
     (he : rate c r r p = r + r) : p ∈ sphere c r := by
@@ -633,14 +650,19 @@ private theorem optimise {A L r s I : ℝ} (h₁ : 2 * A + π * (r ^ 2 + s ^ 2) 
   apply le_of_mul_le_mul_left _ pi_pos
   linarith only [he, hr, hs, mul_le_mul_of_nonneg_left h₁ pi_pos.le]
 
-private theorem Trace.estimate (H : Trace g) (hc : Function.Periodic g 1)
-    (hfin : μH[1] (range g) ≠ ∞) (ho : IsOpen U)
-    (hb : Bornology.IsBounded U) (hne : U.Nonempty) (hf : frontier U = range g) :
+private theorem Trace.estimate (H : Trace g) (hc : Function.Periodic g 1) (ho : IsOpen U)
+    (hb : Bornology.IsBounded U) (hf : frontier U = range g) :
     4 * π * volume.real U ≤ μH[1].real (range g) ^ 2 ∧
       (4 * π * volume.real U = μH[1].real (range g) ^ 2 →
         ∃ c : Plane, ∃ r : ℝ, 0 < r ∧ range g = sphere c r) := by
   have he : g 1 = g 0 := by simpa using hc 0
   have him : g '' Icc 0 1 = range g := by simpa using hc.image_Icc one_pos 0
+  have hfin : μH[1] (range g) ≠ ∞ := him ▸ H.finiteOn 0 1
+  have hne : U.Nonempty := by
+    by_contra h
+    rw [not_nonempty_iff_eq_empty] at h
+    rw [h, frontier_empty] at hf
+    exact (range_nonempty g).ne_empty hf.symm
   have hm : MeasurableSet (range g) := him ▸ (isCompact_Icc.image H.cont).measurableSet
   obtain ⟨X⟩ := H.span zero_le_one 0
   obtain ⟨Y⟩ := H.span zero_le_one 1
@@ -662,15 +684,15 @@ private theorem Trace.estimate (H : Trace g) (hc : Function.Periodic g 1)
   have hcov : 2 * volume.real U ≤ sweeps c (range g) := by
     rw [two_mul, sweeps, ← hf]
     apply add_le_add
-    · refine measureReal_mono (covered ho hb (show (0 : Fin 2) ≠ 1 by decide) _) ?_
+    · refine measureReal_mono (covered hb (show (0 : Fin 2) ≠ 1 by decide) _) ?_
       rw [hf]
       exact (shadow_le (by decide : (0 : Fin 2) ≠ 1) hr (sub_nonneg.mp Y.nonneg) hx
         (fun p hp ↦ Y.bounds p (him.symm ▸ hp))).1
-    · refine measureReal_mono (covered ho hb (show (1 : Fin 2) ≠ 0 by decide) _) ?_
+    · refine measureReal_mono (covered hb (show (1 : Fin 2) ≠ 0 by decide) _) ?_
       rw [hf]
       exact (shadow_le (by decide : (1 : Fin 2) ≠ 0) hs (sub_nonneg.mp X.nonneg) hy
         (fun p hp ↦ X.bounds p (him.symm ▸ hp))).1
-  have htot := H.total he c r s hr hs X Y xl xu yl yu
+  have htot := H.total he c r s X Y xl xu yl yu
   have hi := H.integrable c r s 0 1
   rw [him] at htot hi
   have hupper (p) (hp : p ∈ range g) := rate_le (hx p hp) (hy p hp)
@@ -710,14 +732,17 @@ open Isoperimetry
 
 @[expose] public section
 
-/-- **Isoperimetric inequality.** Let $g$ be a continuous, $1$-periodic, Lipschitz map from
+/-- **Isoperimetric inequality.** Let $g$ be a continuous, $1$-periodic map from
 $\mathbb{R}$ to the Euclidean plane $\mathbb{R}^2$ that is injective on $[0, 1)$, so that its
 image $C = g(\mathbb{R})$ is a simple closed curve, and suppose $C$ has finite
-one-dimensional Hausdorff measure. Let $U \subseteq \mathbb{R}^2$ be a bounded, connected open
+one-dimensional Hausdorff measure. Let $U \subseteq \mathbb{R}^2$ be a bounded open
 set whose boundary is $C$. Let $L$ be the one-dimensional Hausdorff measure of $C$ (its
 length) and $A$ the Lebesgue measure of $U$ (its area). Then $4 \pi A \le L^2$, and
 $4 \pi A = L^2$ if and only if $C$ is a circle, that is, $C = \{x : \lVert x - c \rVert = r\}$
 for some point $c \in \mathbb{R}^2$ and some real $r > 0$.
+
+The usual setting, with a Lipschitz parametrisation and a connected region $U$, is a special
+case: neither assumption is needed. $U$ is nonempty because its boundary $C$ is.
 
 Source: https://en.wikipedia.org/wiki/Isoperimetric_inequality (isoperimetric-s1). -/
 theorem isoperimetric_inequality
@@ -726,31 +751,29 @@ theorem isoperimetric_inequality
     {L A : ℝ}
     (hg_cont : Continuous g)
     (hg_closed : Function.Periodic g 1)
-    (hg_lip : ∃ K, LipschitzWith K g)
     (hg_rect : MeasureTheory.Measure.hausdorffMeasure 1 (Set.range g) ≠ ⊤)
     (hg_simple : Set.InjOn g (Set.Ico (0 : ℝ) 1))
     (hL : L = (MeasureTheory.Measure.hausdorffMeasure 1 (Set.range g)).toReal)
     (hA : A = (MeasureTheory.volume U).toReal)
     (hU_open : IsOpen U)
-    (hU_conn : IsConnected U)
     (hU_bdd : Bornology.IsBounded U)
     (hU_front : frontier U = Set.range g) :
     4 * Real.pi * A ≤ L ^ 2 ∧
       (4 * Real.pi * A = L ^ 2 ↔
         ∃ c : EuclideanSpace ℝ (Fin 2), ∃ r : ℝ, 0 < r ∧
           Set.range g = Metric.sphere c r) := by
-  have H : Trace g := by
-    refine ⟨hg_cont, hg_simple, ?_⟩
-    obtain ⟨K, hK⟩ := hg_lip
-    intro a b
-    apply ne_top_of_le_ne_top _ (hK.hausdorffMeasure_image_le zero_le_one (Set.Icc a b))
-    rw [MeasureTheory.hausdorffMeasure_real, Real.volume_Icc, ENNReal.rpow_one]
-    exact ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top
-  obtain ⟨hle, heq⟩ := H.estimate hg_closed hg_rect hU_open hU_bdd hU_conn.nonempty hU_front
+  have H : Trace g := ⟨hg_cont, hg_simple, fun a b ↦
+    ne_top_of_le_ne_top hg_rect (MeasureTheory.measure_mono (Set.image_subset_range g _))⟩
+  have hne : U.Nonempty := by
+    by_contra h
+    rw [Set.not_nonempty_iff_eq_empty] at h
+    rw [h, frontier_empty] at hU_front
+    exact (Set.range_nonempty g).ne_empty hU_front.symm
+  obtain ⟨hle, heq⟩ := H.estimate hg_closed hU_open hU_bdd hU_front
   rw [hA, hL]
   refine ⟨hle, heq, ?_⟩
   rintro ⟨c, r, hr, he⟩
-  have hU := region_disk hU_open hU_bdd hU_conn.nonempty hr (hU_front.trans he).subset
+  have hU := region_disk hU_open hU_bdd hne hr (hU_front.trans he).subset
   rw [hU, he, MeasureTheory.hausdorffMeasure_sphere_of_finrank_eq_two
     (V := EuclideanSpace ℝ (Fin 2)) (by simp), ENNReal.toReal_ofReal (by positivity),
     ← MeasureTheory.Measure.real, disk_area c hr.le]

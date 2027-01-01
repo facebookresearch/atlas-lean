@@ -21,6 +21,7 @@ which grows faster than the Wedderburn–Etherington count $\approx 0.3188\,(2.4
 ## Expansion
 
 A perfect phylogeny with more than one leaf splits at the root into an unordered pair of perfect phylogenies with sample sizes $i$ and $s-i$; ordered pairs are counted twice except when both subtrees coincide, which is possible only for $i = s/2$, hence the $\tfrac12$ terms. The functional equation is the standard Pólya-type equation for unordered binary trees with the leaf generating function replaced by $z/(1-z)$ (a leaf of any positive size). Treating $B(z^2)$ as analytic on a larger disk turns the equation into a quadratic in $B(z)$ with a square-root singularity at $z = r$; singularity analysis then gives the $s^{-3/2}$ law.
+- Singularity analysis of $B(z)$ with $B(z^2)$ analytic on a disk of radius greater than the radius of convergence of $B(z)$.
 
 ## Sources
 

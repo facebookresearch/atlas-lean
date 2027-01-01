@@ -17,11 +17,15 @@ fragment is decidable by Presburger's theorem.
 ## Depends on
 
 - [First-order arithmetic as an assertion language](first-order-arithmetic-as-an-assertion-language.md)
+- [Executions of while programs over a first-order structure](executions-of-while-programs-over-a-structure.md)
 
-## Expansion
+## Proof depends on
 
-State the definability in $\mathcal{N}$ of the terminating execution relation of a while program, for example by coding
-finite sequences of states with Gödel's $\beta$ function.
+- [The execution relation of a while program is arithmetical](execution-relation-of-a-while-program-is-arithmetical.md)
+
+## Related topics
+
+- [While programs compute partial recursive store maps](../arithmetic-assertions-in-imp/while-program-computes-partial-function.md): the source obtains the definability of the execution relation from this fact
 
 ## Sources
 

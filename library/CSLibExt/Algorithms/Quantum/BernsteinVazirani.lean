@@ -94,8 +94,6 @@ private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
   revert a
   decide
 
-private theorem zmod_two_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
-
 private theorem zmod_two_one_add_one : (1 : ZMod 2) + 1 = 0 := rfl
 
 @[simp]

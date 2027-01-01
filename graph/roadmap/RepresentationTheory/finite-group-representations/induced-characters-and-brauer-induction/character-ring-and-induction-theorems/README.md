@@ -7,13 +7,16 @@
 - [The image of induction is an ideal of the character ring](induction-ideal.md)
 - [Rational and complex spanning tests for induced characters](induction-rational-or-complex-span.md)
 - [Artin’s criterion for a family of inducing subgroups](artin-subgroup-criterion.md)
+- [Cyclic induction as a sum over containing subgroups](cyclic-induction-as-an-upper-sum.md)
+- [Möbius inversion for induction of trivial characters from cyclic subgroups](cyclic-induction-coefficients.md)
+- [Lifting compatible virtual characters from cyclic subgroups](compatible-cyclic-characters.md)
 - [The explicit cyclic induction formula for a virtual character](explicit-cyclic-induction.md)
 - [Cyclic permutation characters for representations defined over the rationals](rational-representations-permutation-induction.md)
 - [Brauer’s restriction test for virtual characters](brauer-restriction-test.md)
 
 Artin’s theorem allows rational coefficients and induction from cyclic subgroups. The subgroup covering criterion describes exactly when a family of subgroups suffices.
 
-For the integral induction theorem and the definition of an elementary subgroup, see [Brauer's induction theorem](../../brauer-induction-theorem.md). The separate [Brauer's induction theorem for arbitrary subgroups](../exists-trace-eq-sum-zsmul-induced.md) page does not require its inducing subgroups to be elementary.
+For the integral induction theorem see [Brauer induction from elementary subgroups](../../brauer-induction-from-elementary-subgroups.md). The [elementary group](../../elementary-groups.md) condition distinguishes it from [Brauer's induction theorem for arbitrary subgroups](../exists-trace-eq-sum-zsmul-induced.md).
 
 ## Sources
 

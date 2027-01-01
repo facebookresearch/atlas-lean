@@ -1,43 +1,41 @@
 # Primary and auxiliary Gaussian bilinear min-max problems
 
-The Convex Gaussian Min-Max Theorem compares a bilinear Gaussian matrix saddle-point problem (Primary Optimization $\Phi(G)$) with a vector-coupled Auxiliary Optimization $\phi(g, h)$ whose dimensionality collapses to scalar radial variables.
-
-Let $m, n \ge 1$ be integers, let $S_w \subset \mathbb{R}^n$ and $S_u \subset \mathbb{R}^m$ be nonempty compact sets, and let $\psi : S_w \times S_u \to \mathbb{R}$ be a continuous deterministic function. Let $G \in \mathbb{R}^{m \times n}$ have i.i.d. $\mathcal{N}(0, 1)$ entries, and let $g \sim \mathcal{N}(0, I_m)$ and $h \sim \mathcal{N}(0, I_n)$ be independent standard Gaussian vectors.
-
-**Definition (Primary and Auxiliary Optimizations; Thrampoulidis–Oymak–Hassibi, 2015).**
-
-1. The *Primary Optimization (PO)* problem and its random optimal value $\Phi(G)$ are
+Let $m,n$ be nonnegative integers, let $S_w \subseteq \mathbb{R}^n$ and $S_u \subseteq \mathbb{R}^m$, and let $\psi : S_w \times S_u \to \mathbb{R}$ be continuous. The primary value is a function of a matrix $G \in \mathbb{R}^{m \times n}$, and the auxiliary value is a function of vectors $g \in \mathbb{R}^m$ and $h \in \mathbb{R}^n$:
 
 $$
-\Phi(G) := \min_{w \in S_w} \max_{u \in S_u}\; \Bigl(u^\top G w + \psi(w, u)\Bigr).
+\Phi(G) := \inf_{w \in S_w}\sup_{u \in S_u} \bigl(u^\top G w + \psi(w,u)\bigr),
 $$
 
-2. The *Auxiliary Optimization (AO)* problem and its random optimal value $\phi(g, h)$ are
-
 $$
-\phi(g, h) := \min_{w \in S_w} \max_{u \in S_u}\; \Bigl(\|w\|_2\, g^\top u + \|u\|_2\, h^\top w + \psi(w, u)\Bigr).
-$$
-
-3. (Covariance comparison identity.) Introducing an independent standard Gaussian scalar $\gamma \sim \mathcal{N}(0, 1)$ and setting $X(w, u) := u^\top G w + \gamma \|w\|_2 \|u\|_2$ and $Y(w, u) := \|w\|_2 g^\top u + \|u\|_2 h^\top w$, both Gaussian fields have identical variances $\mathbb{E}[X(w, u)^2] = \mathbb{E}[Y(w, u)^2] = 2 \|w\|_2^2 \|u\|_2^2$, and for all $(w, u), (w', u') \in S_w \times S_u$,
-
-$$
-\mathbb{E}\bigl[X(w, u)\, X(w', u')\bigr] - \mathbb{E}\bigl[Y(w, u)\, Y(w', u')\bigr]
-= \bigl(\|w\|_2 \|w'\|_2 - \langle w, w' \rangle\bigr)\bigl(\|u\|_2 \|u'\|_2 - \langle u, u' \rangle\bigr) \ge 0,
+\phi(g,h) := \inf_{w \in S_w}\sup_{u \in S_u}
+\bigl(\|w\|_2\,g^\top u + \|u\|_2\,h^\top w + \psi(w,u)\bigr),
 $$
 
-with equality whenever $w = w'$ or $u = u'$.
+where $\|\cdot\|_2$ is the Euclidean norm. For nonempty compact $S_w$ and $S_u$, the infimum and supremum are a minimum and maximum. In general, an infimum of an empty or unbounded-below set and a supremum of an empty or unbounded-above set are each taken to be zero. At dimension zero, the Euclidean space consists of just the zero vector. The definitions are deterministic. In the usual Gaussian setting with positive dimensions, the entries of $G$ are independent standard normals, and $g$ and $h$ are independent standard Gaussian vectors.
 
-## Depends on
+## Covariance comparison
 
-None.
+Take a standard normal scalar $\gamma$ independent of $G$, and let
 
-## Proof depends on
+$$
+X(w,u) := u^\top G w + \gamma\|w\|_2\|u\|_2,
+\qquad
+Y(w,u) := \|w\|_2\,g^\top u + \|u\|_2\,h^\top w.
+$$
 
-None.
+The two fields are centered Gaussian fields. Both have variance $2\|w\|_2^2\|u\|_2^2$ at $(w,u)$. Writing $\langle\cdot,\cdot\rangle$ for the Euclidean inner product, for any $(w,u)$ and $(w',u')$,
+
+$$
+\mathbb{E}[X(w,u)X(w',u')] - \mathbb{E}[Y(w,u)Y(w',u')]
+= \bigl(\|w\|_2\|w'\|_2 - \langle w,w'\rangle\bigr)
+  \bigl(\|u\|_2\|u'\|_2 - \langle u,u'\rangle\bigr) \geq 0.
+$$
+
+The difference is zero whenever $w = w'$ or $u = u'$. These field properties are proved in `ProbabilityTheory.gaussianBilinearMinMax_covariance`.
 
 ## Background
 
-- [Gordon's min-max Gaussian comparison inequality](gordon-min-max-gaussian-inequality.md): Gordon's min-max inequality driven by the exact covariance comparison identity
+- [Gordon's min-max Gaussian comparison inequality](gordon-min-max-gaussian-inequality.md)
 
 ## Sources
 

@@ -33,19 +33,3 @@ $\mathbb E[Y_t \mid H_{t-1}, X_t] = f(X_t)$ almost surely.
   International Conference on Machine Learning (ICML 2013), PMLR 28, <https://proceedings.mlr.press/v28/valko13.html>,
   Section 1, equation (1).
 
-## Depends on
-
-- [Interaction of a strategy with noisy evaluations](interaction.md)
-- [Mean-payoff function](../mean-payoff-function.md)
-- [Conditional expectation given a σ-field](../../../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-
-## Proof depends on
-
-- [Conditional law of a reward in the interaction](conditional-law-of-a-reward.md)
-- [The mean-payoff function is measurable with values in the unit interval](../mean-payoff-function-is-measurable.md)
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
-- [Additivity of the integral of integrable functions](../../../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
-- [Homogeneity of the integral](../../../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
-- [Monotonicity of the integral of integrable functions](../../../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-- [Integral of a constant](../../../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
-- [Uniqueness of the conditional expectation](../../../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)

@@ -16,8 +16,11 @@ public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 /-!
 # DOMINATING SET for claw-free graphs: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.DominatingSetClawFreeWanted`
-use, moved here unchanged so that their proofs can import them.
+INSTANCE: a claw-free graph `G = (V, E)` (no induced `K₁,₃`) and a positive integer `K ≤ |V|`.
+QUESTION: is there a dominating set of size at most `K`, i.e. `V' ⊆ V` with `|V'| ≤ K` such that
+every vertex outside `V'` has a neighbour in `V'`?
+
+The proofs that this problem is in NP and that SAT reduces to it import this module.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

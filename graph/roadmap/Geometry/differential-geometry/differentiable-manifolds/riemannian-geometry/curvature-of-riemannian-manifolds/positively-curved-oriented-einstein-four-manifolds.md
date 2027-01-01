@@ -22,3 +22,4 @@ Transport the source frame orientation and verify the chart formulas’ signs fo
 ## Sources
 
 - OpenAI Math, [`orientedClassification`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EinsteinFour.lean#L189-L195) (statement and local definitions).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

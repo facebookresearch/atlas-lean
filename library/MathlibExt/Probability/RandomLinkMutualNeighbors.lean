@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import MathlibExt.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Data.List.Permutation
 public import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Data.Nat.Choose.Cast
@@ -95,14 +96,6 @@ private lemma used {m s} (g : Good s m) : (verts m).card = 2 * m.card := by
   rw [sum_congr rfl (g := fun _ ↦ 2) (fun e h ↦ (mem_edges.mp (g.1 h)).2), sum_const, nsmul_eq_mul,
     mul_comm]
   rfl
-
-private lemma good_erase {s m e} (g : Good s m) (h : e ∈ m) : Good (s \ e) (m.erase e) := by
-  refine ⟨?_, g.2.subset (erase_subset ..)⟩
-  intro f hf
-  obtain ⟨ne, hf⟩ := mem_erase.mp hf
-  have a := mem_edges.mp (g.1 hf)
-  exact mem_edges.mpr ⟨fun x hx ↦ mem_sdiff.mpr ⟨a.1 hx, Finset.disjoint_left.mp (g.2 hf h ne) hx⟩,
-      a.2⟩
 
 private lemma good_insert {s m e} (ed : e ∈ edges s) (g : Good (s \ e) m) :
     Good s (insert e m) := by
@@ -504,18 +497,18 @@ private lemma partner {s : E} {x} (hx : x ∈ s) (p : ↥(perfect s)) :
   have zmem : z ∈ ({x, y} : E) := e ▸ (show z ∈ ({x, z} : E) by simp)
   exact mem_singleton.mp ((mem_insert.mp zmem).resolve_left (mem_erase.mp hz.1).1)
 
-private def oddProd : ℕ → ℕ
-  | 0 =>
-    1
-  | k + 1 =>
-    (2 * k + 1) * oddProd k
+private def oddProd (k : ℕ) : ℕ := (2 * k - 1).doubleFactorial
 
-private lemma odd_pos (k : ℕ) : 0 < oddProd k := by
-  induction k with
-  | zero =>
-    decide
-  | succ k ih =>
-    exact Nat.mul_pos (by omega) ih
+private lemma oddProd_zero : oddProd 0 = 1 := rfl
+
+private lemma oddProd_one : oddProd 1 = 1 := rfl
+
+private lemma oddProd_two : oddProd 2 = 3 := rfl
+
+private lemma oddProd_succ (k : ℕ) : oddProd (k + 1) = (2 * k + 1) * oddProd k :=
+  Nat.doubleFactorial_two_mul_succ_sub_one k
+
+private lemma odd_pos (k : ℕ) : 0 < oddProd k := Nat.doubleFactorial_pos _
 
 private lemma partner_sum {s x} (hx : x ∈ s) (H : F → Prop) [DecidablePred H] :
     ((perfect s).filter H).card = ∑ y ∈ s.erase x, ((perfect s).filter (fun p ↦ H p ∧ {x,
@@ -571,7 +564,7 @@ private lemma perfect_count {s : E} {k} (sz : s.card = 2 * k) : (perfect s).card
         simp
       rw [v, card_sdiff_of_subset (mem_edges.mp (g.1 (mem_singleton_self _))).1, card_pair ne]
       omega
-    rw [sum_congr rfl row, sum_const, nsmul_eq_mul, card_erase_of_mem hx, oddProd]
+    rw [sum_congr rfl row, sum_const, nsmul_eq_mul, card_erase_of_mem hx, oddProd_succ]
     rw [show s.card - 1 = 2 * k + 1 by omega]
     rfl
 
@@ -592,7 +585,7 @@ private lemma w_eq {n h : ℕ} (hn : 2 ≤ n) (fit : 2 * h ≤ n) :
     have e : n - 1 - h = t + 1 := by
       unfold t
       omega
-    rw [e, oddProd, Nat.cast_mul]
+    rw [e, oddProd_succ, Nat.cast_mul]
     have pos : (0 : ℝ) < oddProd (n - 1) := Nat.cast_pos.mpr (odd_pos _)
     change _ = (oddProd t : ℝ) / _
     have b : (2 * (n : ℝ) - 2 * h - 3) = ((2 * t + 1 : ℕ) : ℝ) := by
@@ -1271,7 +1264,7 @@ private def var (n : ℕ) : ℝ := (n : ℝ) * (n - 1) * (n - 2) * (n - 3) / (2 
 
 private lemma mean (n : ℕ) : avg n (fun l ↦ (C l : ℝ)) = mu n := by
   have h := binom_moment n 1
-  simp only [Nat.choose_one_right, Nat.reduceMul, w, oddProd, Nat.cast_zero, mul_zero,
+  simp only [Nat.choose_one_right, Nat.reduceMul, w, oddProd_one, Nat.cast_zero, mul_zero,
     sub_zero] at h
   rw [h, Nat.cast_choose_two]
   unfold mu
@@ -1291,7 +1284,7 @@ private lemma choose4 (n : ℕ) : (n.choose 4 : ℝ) = (n : ℝ) * (n - 1) * (n 
 private lemma moment2 (n : ℕ) : avg n (fun l ↦ ((C l).choose 2 : ℝ)) = (n : ℝ) * (n - 1) * (n - 2) *
     (n - 3) / (8 * (2 * n - 3) * (2 * n - 5)) := by
   rw [binom_moment]
-  norm_num [w, oddProd, choose4]
+  norm_num [w, oddProd_two, choose4]
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
@@ -1329,9 +1322,9 @@ private lemma spread {n : ℕ} (hn : 4 ≤ n) : avg n (fun l ↦ ((C l : ℝ) - 
 private lemma odd_factorial (c : ℕ) : oddProd c * (2 ^ c * c.factorial) = (2 * c).factorial := by
   induction c with
   | zero =>
-    simp [oddProd]
+    simp [oddProd_zero]
   | succ c ih =>
-    rw [oddProd, pow_succ, Nat.factorial_succ, show 2 * (c + 1) = 2 * c + 1 + 1 by omega,
+    rw [oddProd_succ, pow_succ, Nat.factorial_succ, show 2 * (c + 1) = 2 * c + 1 + 1 by omega,
       Nat.factorial_succ (2 * c + 1), Nat.factorial_succ (2 * c), ← ih]
     ring
 
@@ -1340,8 +1333,8 @@ private lemma one_mass {n} (hn : 2 ≤ n) : mass n 1 = (n.factorial : ℝ) / (2 
   have e := congrArg (Nat.cast (R := ℝ)) z
   norm_num only [Nat.factorial, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat] at e
   unfold mass
-  norm_num only [Nat.reduceMul, Nat.reduceSub, oddProd, Nat.descFactorial_self, Nat.cast_one,
-      mul_one]
+  norm_num only [Nat.reduceMul, Nat.reduceSub, oddProd_zero, oddProd_one,
+      Nat.descFactorial_self, Nat.cast_one, mul_one]
   have nz : (0 : ℝ) < oddProd (n - 1) := Nat.cast_pos.mpr (odd_pos _)
   field_simp
   linear_combination e
@@ -1708,13 +1701,9 @@ public theorem matching_law {n} (hn : 2 ≤ n) (Q : Finset (Finset ℕ) → Prop
   rfl
 
 private lemma odd_product (k : ℕ) : (oddProd k : ℝ) = ∏ i ∈ range k, (2 * i + 1 : ℝ) := by
-  induction k with
-  | zero =>
-    simp [oddProd]
-  | succ k ih =>
-    rw [oddProd, Nat.cast_mul, ih, prod_range_succ]
-    push_cast
-    ring
+  rw [oddProd, Nat.doubleFactorial_two_mul_sub_one]
+  push_cast
+  rfl
 
 /-- **Prescribed disjoint pairs.** The inclusion probability for $h$ specified
 pairs is the ratio of two odd products, i.e. the reciprocal of
@@ -1801,12 +1790,7 @@ probability and rate are derived here. -/
 public theorem connectivity {n} (hn : 2 ≤ n) :
     probability (fun o ↦ (graph hn o).Connected) =
       (n.factorial : ℝ) / (2 * (2 * n - 3).doubleFactorial) := by
-  have e (k : ℕ) : oddProd (k + 1) = (2 * k + 1).doubleFactorial := by
-    induction k with
-    | zero =>
-      rfl
-    | succ k ih =>
-      rw [oddProd, ih, show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by omega, Nat.doubleFactorial_add_two]
+  have e (k : ℕ) : oddProd (k + 1) = (2 * k + 1).doubleFactorial := rfl
   rw [conn_mass hn, one_mass hn, show n - 1 = n - 2 + 1 by omega, e, show 2 * (n - 2) + 1 = 2 *
     n - 3 by omega]
 

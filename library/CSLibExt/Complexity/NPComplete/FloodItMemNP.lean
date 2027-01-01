@@ -10,20 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FloodItDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.List.Chain
-import Mathlib.Data.List.Forall2
+import Mathlib.Data.List.Enum
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
@@ -43,9 +35,9 @@ order against a sentinel, without computing the square of the binary side length
 
 namespace MetaMathlibExt.Complexity.NPComplete.FloodIt
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 private abbrev Tile (n : ℕ) := Fin n × Fin n
 
@@ -214,88 +206,6 @@ private def col (a : Entry) := a.2.1
 private def ink (a : Entry) := a.2.2.1
 private def stamp (a : Entry) := a.2.2.2.1
 private def level (a : Entry) := a.2.2.2.2
-private def index (n : ℕ) (a : Entry) := n * row a + col a
-private def marker (n : ℕ) : Entry := (n, 0, 0, 0, 0)
-
-/-- The marker precedes the top left tile and follows the bottom right tile. -/
-private def follows (n : ℕ) (a b : Entry) : Bool :=
-  if row a = n then decide (row b = 0) && decide (col b = 0)
-  else (decide (row a = row b) && decide (col a + 1 = col b)) ||
-    (decide (col a + 1 = n) && decide (row a + 1 = row b) && decide (col b = 0))
-
-private theorem coords {n i j r s : ℕ} (hj : j < n) (hs : s < n)
-    (he : n * i + j = n * r + s) : i = r ∧ j = s := by
-  have h := congrArg (· % n) he
-  simp only [Nat.mul_add_mod, Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt hs] at h
-  exact ⟨Nat.eq_of_mul_eq_mul_left (by omega : 0 < n) (by omega), h⟩
-
-private theorem follows_iff {n : ℕ} {a b : Entry} (ha : row a < n) (hj : col a < n)
-    (hs : col b < n) : follows n a b = true ↔ index n b = index n a + 1 := by
-  simp only [follows, ite_eq_right ha.ne, Bool.or_eq_true, Bool.and_eq_true,
-    decide_eq_true_eq, index]
-  constructor
-  · rintro (⟨hr, hc⟩ | ⟨⟨he, hr⟩, hc⟩)
-    · rw [← hr, ← hc, Nat.add_assoc]
-    · rw [← hr, hc, Nat.mul_succ]; omega
-  · intro he
-    rcases (Nat.succ_le_of_lt hj).lt_or_eq with h | h
-    · exact Or.inl (coords h hs (by omega))
-    · have e := coords (show 0 < n by omega) hs (i := row a + 1) (r := row b)
-        (by rw [Nat.mul_succ]; omega)
-      exact Or.inr ⟨⟨h, e.1⟩, e.2.symm⟩
-
-/-- Checking neighbouring entries is enough to verify every address and the total length. -/
-private theorem layout {n : ℕ} (hn : 0 < n) {R : List Entry}
-    (hb : ∀ a ∈ R, row a < n ∧ col a < n) :
-    List.Forall₂ (fun a b => follows n a b = true) (marker n :: R) (R ++ [marker n]) ↔
-      R.length = n * n ∧ ∀ j (hj : j < R.length), index n R[j] = j := by
-  let L := R ++ [marker n]
-  have hlen : L.length = R.length + 1 := by simp [L]
-  have hlast : L[R.length]'(by omega) = marker n := by simp [L]
-  have hcol (j) (hj : j < L.length) : col L[j] < n := by
-    by_cases h : j < R.length
-    · rw [show L[j] = R[j] from List.getElem_append_left h]
-      exact (hb _ (List.getElem_mem _)).2
-    · obtain rfl : j = R.length := by omega
-      rw [hlast]; exact hn
-  have first : follows n (marker n) L[0] = true ↔ index n L[0] = 0 := by
-    have hr : row (marker n) = n := rfl
-    simp only [follows, ite_eq_left hr, Bool.and_eq_true, decide_eq_true_eq]
-    simp [index, hn.ne']
-  have step (j) (hj : j + 1 < L.length) : follows n L[j] L[j+1] = true ↔
-      index n L[j+1] = index n L[j] + 1 := by
-    have hr : j < R.length := by omega
-    have ha : row L[j] < n := by
-      rw [show L[j] = R[j] from List.getElem_append_left hr]
-      exact (hb _ (List.getElem_mem _)).1
-    exact follows_iff ha (hcol _ _) (hcol _ _)
-  rw [← List.isChain_cons_append_singleton_iff_forall₂, List.cons_append]
-  change (marker n :: L).IsChain _ ↔ _
-  rw [List.isChain_iff_getElem]
-  have he : (∀ j (hj : j < L.length), index n L[j] = j) ↔
-      R.length = n * n ∧ ∀ j (hj : j < R.length), index n R[j] = j := by
-    constructor
-    · intro h
-      have hend := h R.length (by omega)
-      rw [hlast] at hend
-      refine ⟨by simpa [index, marker, row, col] using hend.symm, fun j hj => ?_⟩
-      rw [← show L[j]'(by omega) = R[j] from List.getElem_append_left hj]
-      exact h j _
-    · rintro ⟨hl, h⟩ j hj
-      by_cases hr : j < R.length
-      · rw [show L[j] = R[j] from List.getElem_append_left hr]; exact h j hr
-      · obtain rfl : j = R.length := by omega
-        rw [hlast]; simpa [index, marker, row, col] using hl.symm
-  rw [← he]
-  constructor
-  · intro h j hj
-    induction j with
-    | zero => exact first.mp (h 0 (by simp; omega))
-    | succ j ih => rw [(step j hj).mp (h (j+1) (by simp; omega)), ih (by omega)]
-  · rintro h (_ | j) hj
-    · exact first.mpr (h 0 _)
-    · simp only [List.length_cons] at hj
-      exact (step j (by omega)).mpr (by rw [h, h])
 
 private def earlier (a b : Entry) : Bool :=
   ((decide (row a + 1 = row b) || decide (row b + 1 = row a)) && decide (col a = col b) ||
@@ -310,14 +220,35 @@ private def localCheck (n c k : ℕ) (R : List Entry) (a : Entry) : Bool :=
   R.all (compatible a) &&
     (if row a = 0 ∧ col a = 0 then decide (stamp a = 0) else R.any (earlier a))
 
-private def Checks (n c k : ℕ) (colors : List ℕ) (R : List Entry) : Prop :=
-  0 < n ∧ R.map ink = colors ∧
-  List.Forall₂ (fun a b => follows n a b = true) (marker n :: R) (R ++ [marker n]) ∧
-  ∀ a ∈ R, localCheck n c k R a = true
+-- The position just past the last entry must be the sentinel (n, 0).
+private def check (c : ℕ) (z : FloodItInstance × List Entry) : Bool :=
+  let n := z.1.1
+  let R := z.2
+  decide (0 < n) && decide (R.map ink = z.1.2.1) &&
+    decide (R.length / n = n ∧ R.length % n = 0) &&
+    R.zipIdx.all (fun p => decide (row p.1 = p.2 / n ∧ col p.1 = p.2 % n)) &&
+    R.all (localCheck n c z.1.2.2 R)
+
+attribute [local fun_prop] BinaryNatGcd.mod2
+
+private theorem polyCheck (c : ℕ) : PolyRaw (check c) := by
+  delta check localCheck earlier compatible row col ink stamp level
+  fun_prop
 
 section Table
 
 variable {n c k : ℕ} {colors : List ℕ} {R : List Entry}
+
+private theorem check_iff : check c ((n, colors, k), R) = true ↔
+    0 < n ∧ R.map ink = colors ∧ R.length = n * n ∧
+    (∀ j (hj : j < R.length), row R[j] = j / n ∧ col R[j] = j % n) ∧
+    ∀ a ∈ R, localCheck n c k R a = true := by
+  by_cases hn : 0 < n
+  · have hend : R.length / n = n ∧ R.length % n = 0 ↔ R.length = n * n := by
+      rw [Nat.div_mod_unique hn, Nat.zero_add, and_iff_left hn, eq_comm]
+    simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+      List.forall_mem_zipIdx', hend, and_assoc]
+  · simp [check, hn]
 
 private def entry (b t d : Tile n → ℕ) (x : Tile n) : Entry :=
   (x.1, x.2, b x, t x, d x)
@@ -330,42 +261,30 @@ private theorem mem_table {b t d : Tile n → ℕ} {a : Entry} :
   rw [table, List.mem_ofFn]
   exact ⟨fun ⟨_, he⟩ => ⟨_, he⟩, fun ⟨x, he⟩ => ⟨finProdFinEquiv x, by simpa using he⟩⟩
 
-private theorem table_index (b t d : Tile n → ℕ) {j : ℕ} (hj : j < (table b t d).length) :
-    index n (table b t d)[j] = j := by
-  have he := congrArg Fin.val ((finProdFinEquiv (m := n) (n := n)).apply_symm_apply
-    ⟨j, by simpa [table] using hj⟩)
-  simp only [table, List.getElem_ofFn]
-  simp only [index, row, col, entry, Nat.add_comm (n * _)]
-  exact he
-
 private theorem table_colors (t d : Tile n → ℕ) (hl : colors.length = n * n) :
     (table (board (n, colors, k)) t d).map ink = colors := by
   apply List.ext_getElem (by simp [table, hl])
   intro j hj hj'
-  rw [List.getElem_map]
-  have he := table_index (board (n, colors, k)) t d (j := j) (by simpa using hj)
-  simp only [table, List.getElem_ofFn, ink, entry, board, index, row, col] at he ⊢
-  rw [Nat.mul_comm, he, List.getD_eq_getElem _ _ hj']
+  simp only [List.getElem_map, table, List.getElem_ofFn]
+  change colors.getD (j / n * n + j % n) 0 = colors[j]
+  rw [Nat.div_add_mod', List.getD_eq_getElem _ _ hj']
 
-private theorem recover (hl : R.length = n * n) (hi : ∀ j (hj : j < R.length), index n R[j] = j)
-    (hb : ∀ a ∈ R, row a < n ∧ col a < n) (he : R.map ink = colors) (k : ℕ) :
-    ∃ t d, R = table (board (n, colors, k)) t d := by
+private theorem recover (hl : R.length = n * n)
+    (hi : ∀ j (hj : j < R.length), row R[j] = j / n ∧ col R[j] = j % n)
+    (he : R.map ink = colors) (k : ℕ) : ∃ t d, R = table (board (n, colors, k)) t d := by
   subst colors
   let get (x : Tile n) := R[(finProdFinEquiv x).val]'(hl.symm ▸ (finProdFinEquiv x).isLt)
   refine ⟨stamp ∘ get, level ∘ get, ?_⟩
   apply List.ext_getElem (by simp [hl, table])
   intro j hj hj'
   let x : Tile n := finProdFinEquiv.symm ⟨j, hl ▸ hj⟩
-  have hx : (finProdFinEquiv x).val = j := by simp only [x, Equiv.apply_symm_apply]
-  have hget : get x = R[j] := by simp only [get, hx]
-  have hi' : n * x.1.val + x.2.val = j := by rw [Nat.add_comm]; exact hx
-  have hc := coords (hb _ (List.getElem_mem hj)).2 x.2.isLt ((hi j hj).trans hi'.symm)
+  have hget : get x = R[j] := by simp only [get, x, Equiv.apply_symm_apply]
   have he : board (n, R.map ink, k) x = ink R[j] := by
-    simp only [board, Nat.mul_comm _ n, hi']
-    rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map]
+    change (R.map ink).getD (j / n * n + j % n) 0 = _
+    rw [Nat.div_add_mod', List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map]
   simp only [table, List.getElem_ofFn]
-  change R[j] = (x.1.val, x.2.val, board (n, R.map ink, k) x, stamp (get x), level (get x))
-  rw [he, hget, ← hc.1, ← hc.2]
+  change R[j] = (j / n, j % n, board (n, R.map ink, k) x, stamp (get x), level (get x))
+  rw [he, hget, ← (hi j hj).1, ← (hi j hj).2]
   rfl
 
 private theorem table_ok [NeZero n] {b t d : Tile n → ℕ} :
@@ -410,320 +329,76 @@ private theorem table_ok [NeZero n] {b t d : Tile n → ℕ} :
     · simp [hx, hs.start]
     · simpa [hx] using hs.parent x hx
 
-private theorem sound (h : Checks n c k colors R) :
+private theorem sound (h : check c ((n, colors, k), R) = true) :
     WellFormed c (n, colors, k) ∧ FloodItFeasible c (n, colors, k) := by
-  obtain ⟨hn, he, hstep, hlocal⟩ := h
+  obtain ⟨hn, he, hl, hi, hlocal⟩ := check_iff.mp h
   let : NeZero n := ⟨hn.ne'⟩
-  have hb : ∀ a ∈ R, row a < n ∧ col a < n := by
-    intro a ha
-    have := hlocal a ha
-    simp only [localCheck, Bool.and_eq_true, decide_eq_true_eq] at this
-    exact this.1.1.1.1
-  obtain ⟨hl, hi⟩ := (layout hn hb).mp hstep
-  have hw : WellFormed c (n, colors, k) := by
-    refine ⟨hn, by simp [← he, hl], ?_⟩
-    intro a ha
-    rw [← he] at ha
-    obtain ⟨e, he', rfl⟩ := List.mem_map.mp ha
-    have := hlocal e he'
-    simp only [localCheck, Bool.and_eq_true, decide_eq_true_eq] at this
-    exact this.1.1.1.2
-  obtain ⟨t, d, rfl⟩ := recover hl hi hb he k
+  obtain ⟨t, d, rfl⟩ := recover hl hi he k
   obtain ⟨hc, hs⟩ := table_ok.mp hlocal
-  exact ⟨hw, realize hs hc⟩
+  refine ⟨⟨hn, by simp [← he, hl], ?_⟩, realize hs hc⟩
+  intro a ha
+  rw [← he] at ha
+  obtain ⟨e, he', rfl⟩ := List.mem_map.mp ha
+  obtain ⟨x, rfl⟩ := mem_table.mp he'
+  exact hc x
 
 private theorem complete (hw : WellFormed c (n, colors, k))
     (hf : FloodItFeasible c (n, colors, k)) :
-    ∃ R, Checks n c k colors R ∧ R.length = colors.length ∧
-      ∀ a ∈ R, row a < n ∧ col a < n ∧ ink a < c ∧ stamp a ≤ k ∧ level a < n * n := by
+    ∃ R, check c ((n, colors, k), R) = true ∧
+      (bitEncode R).length ≤ (bitEncode (n, colors, k)).length *
+        (4 * (bitEncode (n, colors, k)).length + 1) := by
   obtain ⟨hn, hl, hc⟩ := hw
   obtain ⟨moves, hk, _, hwin⟩ := hf
   dsimp only at hn hl hc hk hwin
   let : NeZero n := ⟨hn.ne'⟩
-  let b := board (n, colors, k)
-  have hb (x : Tile n) : b x < c := by
+  let b : Tile n → ℕ := board (n, colors, k)
+  have hb (x : Tile n) : b x ∈ colors := by
     have hi : x.1.val * n + x.2.val < colors.length := by
       rw [hl, Nat.mul_comm, Nat.add_comm]; exact (finProdFinEquiv x).isLt
-    apply hc
     simp only [b, board]
     rw [List.getD_eq_getElem _ _ hi]
     exact List.getElem_mem _
-  obtain ⟨t, d, hs, hd⟩ := extract hk hwin
-  have hcoord : ∀ a ∈ table b t d, row a < n ∧ col a < n := by
-    intro a ha
-    obtain ⟨x, rfl⟩ := mem_table.mp ha
-    exact ⟨x.1.isLt, x.2.isLt⟩
-  refine ⟨table b t d, ⟨hn, table_colors t d hl, (layout hn hcoord).mpr
-    ⟨by simp [table], fun _ hj => table_index b t d hj⟩, table_ok.mpr ⟨hb, hs⟩⟩,
-    by simp [table, hl], ?_⟩
-  intro a ha
-  obtain ⟨x, rfl⟩ := mem_table.mp ha
-  exact ⟨x.1.isLt, x.2.isLt, hb x, hs.bound x, hd x⟩
+  obtain ⟨t, d, hs, hd⟩ := extract (n := n) (b := b) hk hwin
+  refine ⟨table b t d, check_iff.mpr ⟨hn, table_colors t d hl, by simp [table], ?_,
+    table_ok.mpr ⟨fun x => hc _ (hb x), hs⟩⟩, ?_⟩
+  · intro j hj
+    simp only [table, List.getElem_ofFn]
+    exact ⟨rfl, rfl⟩
+  · have hlen := length_le_length_bitEncode colors
+    have hsize : ∀ a ∈ table b t d,
+        (bitEncode a).length ≤ 2 * (bitEncode (n, colors, k)).length := by
+      intro a ha
+      obtain ⟨x, rfl⟩ := mem_table.mp ha
+      have hrow := Nat.size_le_size x.1.isLt.le
+      have hcol := Nat.size_le_size x.2.isLt.le
+      have hink := length_bitEncode_le_of_mem (hb x)
+      have htime := Nat.size_le_size (hs.bound x)
+      have hdepth := (size_le_self (d x)).trans (hd x).le
+      simp only [entry, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hink ⊢
+      omega
+    refine (length_bitEncode_list_le hsize).trans (Nat.mul_le_mul ?_ (by omega))
+    simp only [table, List.length_ofFn, length_bitEncode_prod]
+    omega
 
 end Table
 
-/-! ### Bit length of a certificate -/
-
-open Cslib.Complexity.PolynomialEncoding
-
-private theorem short {n c k : ℕ} {colors : List ℕ} {x : List Bool}
-    (hx : bitDecode x = some ((n, colors, k) : FloodItInstance))
-    (hw : WellFormed c (n, colors, k))
-    (hf : FloodItFeasible c (n, colors, k)) :
-    ∃ R, Checks n c k colors R ∧ (bitEncode R).length ≤ 27 * (x.length + c + 1) ^ 2 := by
-  obtain ⟨R, h, hl, hb⟩ := complete hw hf
-  have hlen := decoded_middle_list_length_le hx
-  have hk : k.size ≤ x.length + 1 := by
-    have hd := (decode_pair_fields (decode_pair_fields hx).2).2
-    rw [← Option.some.inj hd, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans
-      (Nat.add_le_add_right ((length_afterFrame_le _).trans (length_afterFrame_le x)) _)
-  let B := x.length + c + 1
-  have hn : n ≤ x.length := by
-    have hn : 0 < n := hw.1
-    have he : colors.length = n * n := hw.2.1
-    nlinarith
-  have he : colors.length = n * n := hw.2.1
-  have hB : 0 < B := Nat.succ_pos _
-  have size (a : ℕ) (ha : a < B) : a.size ≤ B := Nat.size_le.2 (ha.trans Nat.lt_two_pow_self)
-  refine ⟨R, h, (MaximumLeafSpanningTree.length_encode_list_le R (B := 9 * B + 4) ?_).trans ?_⟩
-  · intro a ha
-    obtain ⟨hr, hs, hi, ht, hd⟩ := hb a ha
-    have br := size (row a) (by unfold B; omega)
-    have bs := size (col a) (by unfold B; omega)
-    have bi := size (ink a) (by unfold B; omega)
-    have bt : (stamp a).size ≤ B := (Nat.size_le_size ht).trans (by unfold B; omega)
-    have bd := size (level a) (by unfold B; omega)
-    change (delimit (bitEncode (row a)) ++ (delimit (bitEncode (col a)) ++
-      (delimit (bitEncode (ink a)) ++ (delimit (bitEncode (stamp a)) ++
-        bitEncode (level a))))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    omega
-  · change R.length * _ ≤ 27 * B ^ 2
-    have : R.length ≤ B := by unfold B; omega
-    nlinarith
-
-/-! ### Reading the table on raw strings -/
-
-private abbrev Bits := List Bool
-
-private def readEntry (p : Bits) : Entry :=
-  (decodeNat (firstFrame p), decodeNat (firstFrame (afterFrame p)),
-    decodeNat (firstFrame (afterFrame (afterFrame p))),
-    decodeNat (firstFrame (afterFrame (afterFrame (afterFrame p)))),
-    decodeNat (afterFrame (afterFrame (afterFrame (afterFrame p)))))
-
-private def rawMarker (N : Bits) : Bits := delimit N ++ [false, false, false]
-
-private def readStep (N a b : Bits) := follows (decodeNat N) (readEntry a) (readEntry b)
-private def readColor (_ctx a b : Bits) := decide (ink (readEntry a) = decodeNat b)
-private def readEarlier (a b : Bits) := earlier (readEntry a) (readEntry b)
-private def readCompat (a b : Bits) := compatible (readEntry a) (readEntry b)
-
-/-- The context is the side length and move bound, each framed, followed by the table. -/
-private def readLocal (c : ℕ) (ctx p : Bits) :=
-  let a := readEntry p
-  let R := afterFrame (afterFrame ctx)
-  decide (row a < decodeNat (firstFrame ctx)) && decide (col a < decodeNat (firstFrame ctx)) &&
-    decide (ink a < c) && !decide (decodeNat (firstFrame (afterFrame ctx)) < stamp a) &&
-    allF readCompat p R &&
-    (if row a = 0 ∧ col a = 0 then decide (stamp a = 0) else anyF readEarlier p R)
-
-private def readFields (c : ℕ) (N C K R : Bits) :=
-  decide (0 < decodeNat N) && all2 readColor [] R C &&
-    all2 readStep N (delimit (rawMarker N) ++ R) (R ++ delimit (rawMarker N)) &&
-    allF (readLocal c) (delimit N ++ (delimit K ++ R)) R
-
-private def verify (c : ℕ) (q : Bits × Bits) :=
-  (bitDecode (α := FloodItInstance) q.1).isSome && (bitDecode (α := List Entry) q.2).isSome &&
-    readFields c (firstFrame q.1) (firstFrame (afterFrame q.1)) (afterFrame (afterFrame q.1)) q.2
-
-private theorem readEntry_eq {p : Bits} {a : Entry} (ha : bitDecode p = some a) :
-    readEntry p = a := by
-  obtain ⟨r, s, i, t, d⟩ := a
-  obtain ⟨hr, h⟩ := decode_pair_fields ha
-  obtain ⟨hs, h⟩ := decode_pair_fields h
-  obtain ⟨hi, h⟩ := decode_pair_fields h
-  obtain ⟨ht, hd⟩ := decode_pair_fields h
-  exact Prod.ext (Option.some.inj hr) (Prod.ext (Option.some.inj hs)
-    (Prod.ext (Option.some.inj hi) (Prod.ext (Option.some.inj ht) (Option.some.inj hd))))
-
-private theorem add_marker {w : Bits} {R : List Entry} (hw : bitDecode w = some R) (N : Bits) :
-    bitDecode (delimit (rawMarker N) ++ w) = some (marker (decodeNat N) :: R) ∧
-    bitDecode (w ++ delimit (rawMarker N)) = some (R ++ [marker (decodeNat N)]) := by
-  have hm : bitDecode (rawMarker N) = some (marker (decodeNat N)) := by
-    rw [rawMarker, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit]
-    rfl
-  constructor
-  · rw [decode_list_delimit, hm, hw]; rfl
-  · obtain ⟨bs, hb, hf⟩ := Option.bind_eq_some_iff.mp hw
-    have he : w ++ delimit (rawMarker N) = ((bs ++ [rawMarker N]).map delimit).flatten := by
-      rw [blocks_decode_sound hb]; simp
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [he, undelimitBlocks_flatten_delimit, Option.bind_some]
-    exact List.mapM_eq_some_iff_forall₂.mpr (List.rel_append
-      (List.mapM_eq_some_iff_forall₂.mp hf) (List.Forall₂.cons hm .nil))
-
-private theorem readLocal_eq (c : ℕ) (N K : Bits) {w p : Bits} {R : List Entry} {a : Entry}
-    (hw : bitDecode w = some R) (ha : bitDecode p = some a) :
-    readLocal c (delimit N ++ (delimit K ++ w)) p =
-      localCheck (decodeNat N) c (decodeNat K) R a := by
-  simp only [readLocal, localCheck, readEntry_eq ha, firstFrame_delimit, afterFrame_delimit]
-  have hc : allF readCompat p w = R.all (compatible a) := by
-    refine allF_decode hw fun q b hb => ?_
-    rw [readCompat, readEntry_eq ha, readEntry_eq hb]
-  have he : anyF readEarlier p w = R.any (earlier a) := by
-    refine anyF_decode hw fun q b hb => ?_
-    rw [readEarlier, readEntry_eq ha, readEntry_eq hb]
-  rw [hc, he]
-
-private theorem paired {α β : Type} (l : List α) (r : List β) (P : α → β → Bool) :
-    (decide (l.length = r.length) && (l.zip r).all fun p => P p.1 p.2) = true ↔
-      List.Forall₂ (fun a b => P a b = true) l r := by
-  simp only [List.forall₂_iff_zip, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    Prod.forall]
-
-private theorem verify_iff (c : ℕ) {n k : ℕ} {colors : List ℕ} {R : List Entry} {x w : Bits}
-    (hx : bitDecode x = some ((n, colors, k) : FloodItInstance)) (hw : bitDecode w = some R) :
-    verify c (x, w) = true ↔ Checks n c k colors R := by
-  obtain ⟨hN, h⟩ := decode_pair_fields hx
-  obtain ⟨hC, hK⟩ := decode_pair_fields h
-  obtain ⟨hL, hR⟩ := add_marker hw (firstFrame x)
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, readFields]
-  rw [all2_decode (Q := fun a b => decide (ink a = b)) hw hC (fun p q a b ha hb => by
-        rw [readColor, readEntry_eq ha, Option.some.inj hb]),
-    all2_decode (Q := follows (decodeNat (firstFrame x))) hL hR (fun p q a b ha hb => by
-        rw [readStep, readEntry_eq ha, readEntry_eq hb]),
-    allF_decode hw (fun p a ha => readLocal_eq c _ _ hw ha)]
-  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
-    paired R colors (fun a b => decide (ink a = b)), paired _ _ (follows _)]
-  simp only [List.all_eq_true, Option.some.inj hN, Option.some.inj hK,
-    decide_eq_true_eq, Checks, and_assoc]
-  rw [← List.forall₂_map_left_iff (R := (· = ·)) (f := ink), List.forall₂_eq_eq_eq]
-
-/-! ### Polynomial time on the actual encoding -/
-
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open ResourceConstrainedScheduling (polyAddEq)
-
-private theorem polyStep : IsPolyTime fun s => readStep (firstFrame s) (firstFrame (afterFrame s))
-    (afterFrame (afterFrame s)) := by
-  have hN := polyFirstFrame
-  have ha := polyAfterFrame.comp polyFirstFrame
-  have hb := polyAfterFrame.comp polyAfterFrame
-  have ra := ha.comp polyFirstFrame
-  have rb := hb.comp polyFirstFrame
-  have ca := (ha.comp polyAfterFrame).comp polyFirstFrame
-  have cb := (hb.comp polyAfterFrame).comp polyFirstFrame
-  have hz := polyConst []
-  have ho := polyConst [true]
-  have h := polyIteB (polyNatEq ra hN) (combine Bool.and (polyNatEq rb hz) (polyNatEq cb hz))
-    (combine Bool.or (combine Bool.and (polyNatEq ra rb) (polyAddEq ca ho cb))
-      (combine Bool.and (combine Bool.and (polyAddEq ca ho hN) (polyAddEq ra ho rb))
-        (polyNatEq cb hz)))
-  simp only [decide_eq_true_eq] at h
-  exact h
-
-private theorem polyEarlier : IsPolyTime fun s => readEarlier (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have ra := hF.comp hF
-  have rb := hA.comp hF
-  have ca := (hF.comp hA).comp hF
-  have cb := (hA.comp hA).comp hF
-  have a := ((hF.comp hA).comp hA).comp hA
-  have b := ((hA.comp hA).comp hA).comp hA
-  have ta := a.comp hF
-  have tb := b.comp hF
-  have ho := polyConst [true]
-  exact combine Bool.and (combine Bool.or
-    (combine Bool.and (combine Bool.or (polyAddEq ra ho rb) (polyAddEq rb ho ra))
-      (polyNatEq ca cb))
-    (combine Bool.and (combine Bool.or (polyAddEq ca ho cb) (polyAddEq cb ho ca))
-      (polyNatEq ra rb)))
-    (combine Bool.or (polyNatLt tb ta)
-      (combine Bool.and (polyNatEq tb ta) (polyNatLt (b.comp hA) (a.comp hA))))
-
-private theorem polyLocal (c : ℕ) :
-    IsPolyTime fun s => readLocal c (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hN := hF.comp hF
-  have hK := (hF.comp hA).comp hF
-  have hR := (hF.comp hA).comp hA
-  have hr := hA.comp hF
-  have hs := (hA.comp hA).comp hF
-  have ha := (hA.comp hA).comp hA
-  have hi := ha.comp hF
-  have ht := (ha.comp hA).comp hF
-  have hc := polyNatLt hi (polyConst (bitEncode c))
-  have he : decodeNat (bitEncode c) = c := Option.some.inj (bitDecode_bitEncode c)
-  rw [he] at hc
-  have hz := polyConst []
-  have hcompat : IsPolyTime fun s => readCompat (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyNatEq ((hR.comp hA).comp hF) ht)) (polyNatEq (hR.comp hF) hi)
-  have h := polyIteB (combine Bool.and (polyNatEq hr hz) (polyNatEq hs hz))
-    (polyNatEq ht hz) (polyAnyF polyEarlier hA hR)
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  exact combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (polyNatLt hr hN) (polyNatLt hs hN)) hc)
-      (polyNotB (polyNatLt hK ht))) (polyAllF hcompat hA hR)) h
-
-private theorem polyFields (c : ℕ) {N C K R : Bits → Bits} (hn : IsPolyTime N)
-    (hc : IsPolyTime C) (hk : IsPolyTime K) (hr : IsPolyTime R) :
-    IsPolyTime fun s => readFields c (N s) (C s) (K s) (R s) := by
-  have ha := polyAfterFrame.comp polyFirstFrame
-  have hb := polyAfterFrame.comp polyAfterFrame
-  have hcolor : IsPolyTime fun s => readColor (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatEq (((ha.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame) hb
-  have hm := polyPack hn (polyConst [false, false, false])
-  have hl := polyAll2 polyStep hn (polyPack hm hr)
-    (StreamScan.polyAppend hr (hm.comp StreamScan.polyDelimit))
-  exact combine Bool.and (combine Bool.and
-    (combine Bool.and (polyNatLt (polyConst []) hn) (polyAll2 hcolor (polyConst []) hr hc)) hl)
-    (polyAllF (polyLocal c) (polyPack hn (polyPack hk hr)) hr)
-
-private theorem polyVerify (c : ℕ) : IsPolyTime (verify c) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have ht := hx.comp polyAfterFrame
-  have hfields := polyFields c (hx.comp polyFirstFrame) (ht.comp polyFirstFrame)
-    (ht.comp polyAfterFrame) hw
-  have hn := polyDecodable_nat
-  have hi : PolyDecodable FloodItInstance :=
-    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hn) hn)
-  have hr : PolyDecodable (List Entry) := polyDecodable_list (polyDecodable_prod hn
-    (polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod hn hn))))
-  refine polyFromRaw (combine Bool.and (combine Bool.and (hi _ hx) (hr _ hw)) hfields) ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
--- Membership itself does not need the lower bound on the palette size in the stated result.
-/-- **FLOOD-IT belongs to NP for every fixed number of colors `c ≥ 3`.** A yes-instance has a
+/-- **FLOOD-IT belongs to NP for every fixed number of colors `c : ℕ`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
-public theorem floodIt_mem_NP (c : ℕ) (_hc : 3 ≤ c) :
+public theorem floodIt_mem_NP (c : ℕ) :
     floodItDec c ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 27 * (Polynomial.X + Polynomial.C c + 1) ^ 2, verify c, polyVerify c,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := FloodItInstance) x with
-  | none => simp [floodItDec, hx, verify]
-  | some i =>
-    obtain ⟨n, colors, k⟩ := i
-    simp only [floodItDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨R, h, hb⟩ := short hx hw hf
-      exact ⟨bitEncode R, by simpa using hb, (verify_iff c hx (bitDecode_bitEncode R)).mpr h⟩
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := List Entry) w with
-      | none => simp [verify, hw] at hv
-      | some R => exact sound ((verify_iff c hx hw).mp hv)
+  have a := polyCanonical_nat
+  have d := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed c i ∧ FloodItFeasible c i)
+    (polyCanonical_prod a (polyCanonical_prod (polyCanonical_list a) a))
+    (polyDecodable_prod d (polyDecodable_prod (polyDecodable_list d) d))
+    (polyCanonical_list (polyCanonical_prod a (polyCanonical_prod a
+      (polyCanonical_prod a (polyCanonical_prod a a)))))
+    (polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d
+      (polyDecodable_prod d (polyDecodable_prod d d)))))
+    ?_ (polyCheck c) (fun _ _ => sound) (Polynomial.X * (Polynomial.C 4 * Polynomial.X + 1)) ?_
+  · intro x
+    cases hx : bitDecode (α := FloodItInstance) x <;> simp [floodItDec, hx]
+  · rintro ⟨n, colors, k⟩ ⟨hw, hf⟩
+    simpa using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.FloodIt

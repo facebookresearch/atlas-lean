@@ -1,6 +1,6 @@
 # The individually rational core and the bargaining set of many-to-many matching
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market with preferences $P$, let $\mu$ be a matching.
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) with preferences $P$, let $\mu$ be a matching.
 
 - A block $\langle W', F', \mu' \rangle$ of $\mu$ is *individually rational* if $\mu'(s) = \mathrm{Ch}(\mu'(s), P(s))$ for every $s \in W' \cup F'$. The *individually rational core* $\mathrm{IRC}(P)$ is the set of individually rational matchings with no individually rational block.
 - An *objection* to $\mu$ is a triple $\langle W', F', \mu' \rangle$ with $W' \cup F' \ne \emptyset$ and $\mu'$ a matching such that every $s \in W' \cup F'$ has $\mu'(s) \setminus \mu(s) \subseteq W' \cup F'$ and $\mu'(s) \mathrel{P(s)} \mu(s)$. That is, it satisfies the conditions of a setwise block except individual rationality.
@@ -10,7 +10,10 @@ Write $\mathrm{SW}(P)$ for the set of setwise stable matchings.
 
 ## Depends on
 
-- [Many-to-many matching, pairwise and setwise stability](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md)
+- [Individual rationality of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/individual-rationality.md)
+- [Coalitional block of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/block.md)
+- [Setwise block of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/setwise-block.md)
+- [Setwise stability of a many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/setwise-stability.md)
 
 ## Proof depends on
 

@@ -29,7 +29,7 @@ period theorem](abelian-subvariety-from-the-period-theorem.md). Then:
     $$\Lambda_i \le (9g)^{4g} P^{32 \nu(A_i)} \qquad \text{and} \qquad \Lambda \Lambda' \le
     2^{-116} (9g)^{8g} P^{64 \nu(A)}.$$
 
-All last minima are for the [Rosati metrics](rosati-metric-on-homomorphisms.md) of the principal
+All last minima are for the [Rosati metrics](rosati-metric-on-homomorphism-lattices.md) of the principal
 polarizations.
 
 ## Expansion
@@ -51,7 +51,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the last
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for the last
   minima
 - [Abelian subvariety of bounded degree from the period theorem](abelian-subvariety-from-the-period-theorem.md),
   for $Z(C)$ and the invariant $\nu$

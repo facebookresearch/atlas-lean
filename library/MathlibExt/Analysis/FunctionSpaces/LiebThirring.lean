@@ -142,11 +142,9 @@ private theorem inner_toLp {d : ℕ} {f g : Space d → ℂ}
   rw [h₁, h₂]
   exact mul_comm _ _
 
-private theorem norm_toLp_sq {d : ℕ} {g : Space d → ℂ} (hg : MemLp g 2 volume)
-    (hgcont : Continuous g) (hgcs : HasCompactSupport g) :
+private theorem norm_toLp_sq {d : ℕ} {g : Space d → ℂ} (hg : MemLp g 2 volume) :
     ‖hg.toLp g‖ ^ 2 = ∫ ξ, ‖g ξ‖ ^ 2 := by
-  have hprod : Integrable (fun ξ => star (g ξ) * g ξ) :=
-    ((continuous_star.comp hgcont).mul hgcont).integrable_of_hasCompactSupport hgcs.mul_left
+  have hprod : Integrable (fun ξ => star (g ξ) * g ξ) := hg.star.integrable_mul hg
   rw [norm_sq_eq_re_inner (𝕜 := ℂ), inner_toLp, ← integral_re hprod]
   apply integral_congr_ae
   apply ae_of_all
@@ -220,7 +218,6 @@ private theorem cutoffKernelLp_norm_le {d : ℕ} (t : ℝ) (x : Space d) :
     ‖cutoffKernelLp t x‖ ^ 2 ≤ volume.real (Metric.ball (0 : Space d) (Real.sqrt t)) := by
   calc
     _ = ∫ ξ, ‖cutoffKernel t x ξ‖ ^ 2 := norm_toLp_sq (cutoffKernel_memLp t x)
-      (cutoffKernel_continuous t x) (cutoffKernel_compact t x)
     _ = ∫ ξ : Space d, cutoff t ξ ^ 2 := by
       apply integral_congr_ae
       exact ae_of_all _ fun ξ => by

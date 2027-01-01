@@ -12,4 +12,4 @@ library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom 
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.53 (A. Lucchini); K. Muliarchyk, Coprime generation through coset counts: a counterexample to Kourovka Notebook Problem 16.53, preprint (2026), Section 1, p. 1, Theorem 1, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_16_53_solution.pdf.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Problem 16.53 (A. Lucchini); K. Muliarchyk, Coprime generation through coset counts: a counterexample to Kourovka Notebook Problem 16.53, preprint (2026), Section 1, p. 1, Theorem 1.

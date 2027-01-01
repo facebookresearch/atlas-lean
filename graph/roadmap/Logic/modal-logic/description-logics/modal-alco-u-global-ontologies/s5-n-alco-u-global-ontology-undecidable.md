@@ -10,6 +10,8 @@ The source states, as Theorem 14 (Section 5, p. 89), that, with constant domains
 
 The source's claims beyond the statement above. The source's introduction says that, once ontologies are allowed, constant domains make concept satisfiability undecidable; that the symmetry of the accessibility relations makes constant and expanding domains coincide for $\mathsf{S5}^n$; and that for $\mathsf K^n$ with ontologies it is open whether the problem is decidable under expanding domains (Section 1, p. 83).
 
+The source's whole argument for this case is one sentence, after it derives the case $\mathsf K^n$ from the undecidability of $\mathcal{ML}^n_{\mathrm{Diff}}$ over $\mathsf K^n$ frames and Theorem 10 (2): the result for $\mathsf{S5}^n$ with $n \geq 2$ can be obtained similarly, with Gabbay et al. (2003) given as one reference (Section 5, p. 89). It names no result or page of the cited monograph, D. M. Gabbay, A. Kurucz, F. Wolter and M. Zakharyaschev, *Many-dimensional modal logics: theory and applications*, Studies in Logic and the Foundations of Mathematics 148, Elsevier, 2003.
+
 ## Depends on
 
 - [Modal free description logics with non-rigid designators](../modal-free-description-logics-with-non-rigid.md)
@@ -17,12 +19,18 @@ The source's claims beyond the statement above. The source's introduction says t
 
 ## Proof depends on
 
+- [Concepts of the one-variable modal logic with the elsewhere quantifier](ml-diff-concepts.md)
+- [Global-ontology satisfiability of ML_Diff over Kⁿ frames with constant domains is undecidable](ml-diff-global-ontology-undecidable-over-k-n.md)
 - [Global-ontology satisfiability of ML_Diff reduces to modal ALCO with the universal role](ml-diff-reduces-to-modal-alco-u.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial-time maps run on unencoded bit lists](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/raw-computable.md)
+- [Coded configurations of a multi-stack machine](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/coded-cfg.md)
+- [The coded step on optional configurations](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/opt-step-c.md)
+- [The initial stacks have only relevant symbols](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/relevant-init-list.md)
+- [The coded run simulates the machine's run](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/opt-step-c-iterate.md)
+- [Configurations before a reached one are running](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/running-before-halt.md)
+- [Running a primitive recursive machine is partial recursive](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/partrec-run.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-
-## Expansion
-
-The source's whole argument for this case is one sentence, after it derives the case $\mathsf K^n$ from the undecidability of $\mathcal{ML}^n_{\mathrm{Diff}}$ over $\mathsf K^n$ frames and Theorem 10 (2): the result for $\mathsf{S5}^n$ with $n \geq 2$ can be obtained similarly, with Gabbay et al. (2003) given as one reference (Section 5, p. 89). It names no result or page of the cited monograph, D. M. Gabbay, A. Kurucz, F. Wolter and M. Zakharyaschev, *Many-dimensional modal logics: theory and applications*, Studies in Logic and the Foundations of Mathematics 148, Elsevier, 2003. The missing prerequisite is a settled statement that, for every $n \geq 2$, satisfiability of [$\mathcal{ML}^n_{\mathrm{Diff}}$-concepts](ml-diff-concepts.md) under global ontology over the frames whose $n$ relations are equivalence relations, with constant domains, is undecidable, or another reduction of an undecidable problem to the problem above. With such a page, the [reduction of Theorem 10 (2)](ml-diff-reduces-to-modal-alco-u.md) and the transfer of decidability give the statement, as for [the case Kⁿ](k-n-alco-u-global-ontology-satisfiability-undecidable.md), once the polynomial-time reduction on bitstrings is turned into a many-one reduction between the predicates on natural-number codes, as the Proof sketch of the page for the case Kⁿ explains.
 
 ## Sources
 

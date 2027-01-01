@@ -15,8 +15,8 @@ public import MathlibExt.CategoryTheory.Monad.BarFunctorial
 # Algebra-valued two-sided monadic bar construction
 
 For a monad `T` on `C`, a right `T`-module `R : C ⥤ D`, and a `T`-algebra `alg`,
-the algebra-valued bar `B(R,T,alg) : SimplicialObject D` is the Cat-valued
-two-sided bar at the terminal-index left module of `alg`, evaluated at the
+the algebra-valued bar `B(R,T,alg) : SimplicialObject D` is the functor-valued two-sided
+bar at the terminal-index left module of `alg`, evaluated at the
 unique discrete point with Mathlib's `evaluation` functor.
 
 In degree `n` this is `R(Tⁿ(alg.A))`; faces and degeneracies are inherited from

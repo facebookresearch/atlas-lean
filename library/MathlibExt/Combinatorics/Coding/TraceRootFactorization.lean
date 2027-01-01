@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.FieldTheory.Finite.Trace
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 import Mathlib.GroupTheory.Index
 import Mathlib.Tactic
 
@@ -135,5 +136,44 @@ public theorem binaryTracePolynomial_root_fibers [Finite F] [Algebra (ZMod 2) F]
     Equiv.subtypeEquivRight (fun x ↦ hroot b x)
   rw [Nat.card_congr (e.trans (AddMonoidHom.fiberEquivKerOfSurjective hs b))]
   omega
+
+/-- **The binary trace of a uniform field element is a fair bit.** Let $F$ be an extension of
+$\mathbb F_2$ of order $q=2^w$ with $w\ge 1$. Evaluation of $\sum_{j=0}^{w-1} X^{2^j}$ is the
+surjective linear trace to $\mathbb F_2$ followed by the inclusion into $F$. Each of the values
+zero and one has $q/2=2^{w-1}$ preimages and probability $1/2$ under uniform sampling from $F$.
+The probability statement is derived here from the fiber counts.
+
+Source: The ATLAS page on the characteristic-two trace count cites
+[Victor Shoup, *A Computational Introduction to Number Theory and Algebra*
+(§20.4.2, (20.4), pp. 532–533; §20.5, Stage 2, p. 540)][shoup2008ntb] (not read; unverified). -/
+public theorem binaryTracePolynomial_uniform {K : Type*} [field : Field K] [fin : Fintype K]
+    [alg : Algebra (ZMod 2) K] {w : ℕ} (hw : 1 ≤ w) (hK : Nat.card K = 2 ^ w) :
+    let M := fun a : K ↦ (binaryTracePolynomial K w).eval a
+    M = ⇑((Algebra.linearMap (ZMod 2) K).comp (Algebra.trace (ZMod 2) K)) ∧
+      Function.Surjective (Algebra.trace (ZMod 2) K) ∧
+      Nat.card K / 2 = 2 ^ (w - 1) ∧
+      ∀ b : ZMod 2, Nat.card {a : K // M a = algebraMap (ZMod 2) K b} = Nat.card K / 2 ∧
+        (PMF.uniformFintype K).map M (algebraMap (ZMod 2) K b) = 1 / 2 := by
+  classical
+  intro M
+  have fibers := (binaryTracePolynomial_root_fibers hw hK).2
+  have size : Nat.card K = 2 ^ (w - 1) * 2 := by
+    rw [← pow_succ, Nat.sub_add_cancel hw, hK]
+  have half : Nat.card K / 2 = 2 ^ (w - 1) := by rw [size, Nat.mul_div_cancel _ (by decide)]
+  refine ⟨?_, Algebra.trace_surjective (ZMod 2) K, half, fun b ↦ ?_⟩
+  · funext a
+    have ha := ((fibers (Algebra.trace (ZMod 2) K a)).1 a).mpr rfl
+    simpa only [M, LinearMap.comp_apply, Algebra.linearMap_apply, IsRoot.def, eval_sub, eval_C,
+      sub_eq_zero] using ha
+  · have count : Nat.card {a : K // M a = algebraMap (ZMod 2) K b} = 2 ^ (w - 1) := by
+      simpa only [IsRoot.def, eval_sub, eval_C, sub_eq_zero] using (fibers b).2
+    refine ⟨count.trans half.symm, ?_⟩
+    rw [← PMF.toOuterMeasure_apply_singleton, PMF.toOuterMeasure_map_apply,
+      PMF.toOuterMeasure_uniformFintype_apply, ← Nat.card_eq_fintype_card,
+      ← Nat.card_eq_fintype_card]
+    change (Nat.card {a : K // M a = algebraMap (ZMod 2) K b} : ENNReal) / Nat.card K = _
+    rw [count, size, Nat.cast_mul, Nat.cast_ofNat]
+    simpa only [mul_one] using ENNReal.mul_div_mul_left 1 2
+      (Nat.cast_ne_zero.mpr (by positivity : (2 : ℕ) ^ (w - 1) ≠ 0)) (ENNReal.natCast_ne_top _)
 
 end MathlibExt.Combinatorics.Coding

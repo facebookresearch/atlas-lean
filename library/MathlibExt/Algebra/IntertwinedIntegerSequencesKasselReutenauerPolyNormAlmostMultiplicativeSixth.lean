@@ -129,10 +129,14 @@ private theorem signed_endpoint_eval (r : ℤ) :
       zero_sub]
     exact (sixthPrefix_reflect r).symm
 
-private theorem eval_one_eq_weighted_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_one_eq_weighted_sum (n : ℕ) :
     (kasselReutenauerPoly n).eval 1 =
       paritySign n * ∑ d ∈ n.divisors, divisorWeight d (n / d) := by
   classical
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h0 : kasselReutenauerPoly 0 = 0 := by
+      simp [kasselReutenauerPoly, kasselReutenauerCoeff]
+    simp [h0]
   rw [kasselReutenauerPoly_eq_oddDivisor_sum n hn]
   simp only [eval_sub, eval_finsetSum, Finset.sum_filter, apply_ite, eval_zero]
   rw [← Finset.sum_sub_distrib, Finset.mul_sum]
@@ -147,19 +151,23 @@ private theorem eval_one_eq_weighted_sum (n : ℕ) (hn : 1 ≤ n) :
     simp only [paritySign, hmod]
   · simp [hodd, divisorWeight_even d (n / d) hodd]
 
-private theorem abs_eval_eq_abs_weighted_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem abs_eval_eq_abs_weighted_sum (n : ℕ) :
     |(kasselReutenauerPoly n).eval 1| =
       |∑ d ∈ n.divisors, divisorWeight d (n / d)| := by
-  rw [eval_one_eq_weighted_sum n hn, abs_mul]
+  rw [eval_one_eq_weighted_sum n, abs_mul]
   have hsign : |paritySign n| = 1 := by
     unfold paritySign
     split <;> norm_num
   rw [hsign, one_mul]
-private theorem weighted_sum_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
+private theorem weighted_sum_mul (m n : ℕ)
     (hmn : m.Coprime n) (f : ℕ → ℕ → ℤ) :
     (∑ d ∈ (m * n).divisors, f d (m * n / d)) =
       ∑ a ∈ m.divisors, ∑ b ∈ n.divisors,
         f (a * b) ((m / a) * (n / b)) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
   classical
   rw [← Finset.sum_product']
   symm
@@ -232,14 +240,14 @@ private theorem divisorWeight_product (a b c e : ℕ)
           (thirdWeight a b * thirdWeight c e) := by ring
     _ = _ := by rw [thirdWeight_product a b c e hres]; ring
 
-private theorem weighted_sum_almost_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
+private theorem weighted_sum_almost_mul (m n : ℕ)
     (hmn : m.Coprime n)
     (hres : m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨
       m % 3 = 1 ∧ n % 3 = 2 ∨ m % 3 = 0 ∧ n % 3 = 2 ∨ m % 3 = 2 ∧ n % 3 = 2) :
     (∑ a ∈ m.divisors, divisorWeight a (m / a)) *
       (∑ b ∈ n.divisors, divisorWeight b (n / b)) =
         residueFactor m n * ∑ d ∈ (m * n).divisors, divisorWeight d (m * n / d) := by
-  rw [Finset.sum_mul_sum, weighted_sum_mul m n hm hn hmn divisorWeight, Finset.mul_sum]
+  rw [Finset.sum_mul_sum, weighted_sum_mul m n hmn divisorWeight, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro a ha
   rw [Finset.mul_sum]
@@ -250,19 +258,19 @@ private theorem weighted_sum_almost_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n
   simpa only [hma, hnb] using divisorWeight_product a (m / a) b (n / b)
     (by simpa only [hma, hnb] using hres)
 
-private theorem abs_eval_relation (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
+private theorem abs_eval_relation (m n : ℕ)
     (hmn : m.Coprime n)
     (hres : m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨
       m % 3 = 1 ∧ n % 3 = 2 ∨ m % 3 = 0 ∧ n % 3 = 2 ∨ m % 3 = 2 ∧ n % 3 = 2) :
     |(kasselReutenauerPoly m).eval 1| * |(kasselReutenauerPoly n).eval 1| =
       |residueFactor m n| * |(kasselReutenauerPoly (m * n)).eval 1| := by
-  rw [abs_eval_eq_abs_weighted_sum m hm, abs_eval_eq_abs_weighted_sum n hn,
-    abs_eval_eq_abs_weighted_sum (m * n) (Nat.mul_pos hm hn)]
-  simpa only [abs_mul] using congrArg abs (weighted_sum_almost_mul m n hm hn hmn hres)
+  rw [abs_eval_eq_abs_weighted_sum m, abs_eval_eq_abs_weighted_sum n,
+    abs_eval_eq_abs_weighted_sum (m * n)]
+  simpa only [abs_mul] using congrArg abs (weighted_sum_almost_mul m n hmn hres)
 
 /-- Integer core of almost multiplicativity: the three relations for
 `|(kasselReutenauerPoly _).eval 1|`. -/
-private theorem abs_eval_almost_multiplicative (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
+private theorem abs_eval_almost_multiplicative (m n : ℕ)
     (hmn : m.Coprime n) :
     ((m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 2) →
         |(kasselReutenauerPoly m).eval 1| * |(kasselReutenauerPoly n).eval 1| =
@@ -286,19 +294,20 @@ private theorem abs_eval_almost_multiplicative (m n : ℕ) (hm : 1 ≤ m) (hn : 
       · simp [residueFactor, hm0, hn1]
       · simp [residueFactor, hm1, hn1]
       · simp [residueFactor, hm1, hn2]
-    simpa only [hfactor, abs_one, one_mul] using abs_eval_relation m n hm hn hmn hall
+    simpa only [hfactor, abs_one, one_mul] using abs_eval_relation m n hmn hall
   · rintro ⟨hm0, hn2⟩
-    have hres := abs_eval_relation m n hm hn hmn
+    have hres := abs_eval_relation m n hmn
       (Or.inr (Or.inr (Or.inr (Or.inl ⟨hm0, hn2⟩))))
     simpa [residueFactor, hm0, hn2] using hres
   · rintro ⟨hm2, hn2⟩
-    have hres := abs_eval_relation m n hm hn hmn
+    have hres := abs_eval_relation m n hmn
       (Or.inr (Or.inr (Or.inr (Or.inr ⟨hm2, hn2⟩))))
     simpa [residueFactor, hm2, hn2] using hres
 
 /-- **Almost multiplicativity at a primitive sixth root of unity.** Let $\omega \in \mathbb{C}$ be a
-primitive sixth root of unity, and for $n \ge 1$ let $v_n = |\bar P_n(\omega + \omega^{-1})|$,
-where $\bar P_n$ is the Kassel–Reutenauer polynomial. Let $m, n \ge 1$ be coprime. Then
+primitive sixth root of unity, and for every natural number $n$ let
+$v_n = |\bar P_n(\omega + \omega^{-1})|$, where $\bar P_n$ is the Kassel–Reutenauer polynomial.
+Let $m, n$ be coprime natural numbers. Then
 $v_m v_n = v_{mn}$ if $(m \bmod 3, n \bmod 3)$ is $(0, 1)$, $(1, 1)$ or $(1, 2)$;
 $v_m v_n = 2 v_{mn}$ if $(m \bmod 3, n \bmod 3) = (0, 2)$; and $v_m v_n = 4 v_{mn}$ if
 $(m \bmod 3, n \bmod 3) = (2, 2)$. The residue pairs are ordered: nothing is claimed for the
@@ -307,11 +316,15 @@ swapped pairs.
 Since $|\omega| = 1$, $v_n$ is the absolute value $|P_n(\omega)|$ of the paper's polynomial
 $P_n(q) = q^{n-1} \bar P_n(q + q^{-1})$.
 
+The source's Proposition 2.3 is the special case $m, n \ge 1$. If $m = 0$ or $n = 0$, coprimality
+forces the other index to be $1$ and $v_0 = 0$, since $\bar P_0 = 0$ by the library's convention;
+then only the case $(m \bmod 3, n \bmod 3) = (0, 1)$ can apply, and it reads $0 = 0$.
+
 Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
 Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.3
 (`jis-2026-26.4.4-prop-3`). -/
 public theorem kasselReutenauerPoly_norm_almost_multiplicative_sixth (ω : ℂ)
-    (hω : IsPrimitiveRoot ω 6) (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : m.Coprime n) :
+    (hω : IsPrimitiveRoot ω 6) (m n : ℕ) (hmn : m.Coprime n) :
     ((m % 3 = 0 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 1 ∨ m % 3 = 1 ∧ n % 3 = 2) →
         ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
           ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖) ∧
@@ -322,7 +335,7 @@ public theorem kasselReutenauerPoly_norm_almost_multiplicative_sixth (ω : ℂ)
         ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly n)‖ =
           4 * ‖aeval (ω + ω⁻¹) (kasselReutenauerPoly (m * n))‖)
     := by
-  rcases abs_eval_almost_multiplicative m n hm hn hmn with ⟨h1, h2, h4⟩
+  rcases abs_eval_almost_multiplicative m n hmn with ⟨h1, h2, h4⟩
   simp only [norm_aeval_add_inv ω hω]
   refine ⟨?_, ?_, ?_⟩
   · intro hres

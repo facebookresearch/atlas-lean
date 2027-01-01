@@ -72,9 +72,6 @@ private lemma iota_C_nat (n : ℕ) : (ι (C (n : ℤ)) : RatFunc ℚ) = (n : Rat
 private lemma iota_X : (ι X : RatFunc ℚ) = RatFunc.X := by
   rw [Polynomial.map_X, RatFunc.algebraMap_X]
 
-private lemma iota_add (p q : ℤ[X]) : (ι (p + q) : RatFunc ℚ) = ι p + ι q := by
-  rw [Polynomial.map_add, map_add]
-
 private lemma iota_sub (p q : ℤ[X]) : (ι (p - q) : RatFunc ℚ) = ι p - ι q := by
   rw [Polynomial.map_sub, map_sub]
 
@@ -276,39 +273,32 @@ private lemma fibPoly_two_mul (a b r : ℕ) :
   apply mul_left_cancel₀ (by norm_num : (2 : ℤ[X]) ≠ 0)
   linear_combination h
 
+private lemma fibPoly_odd_products (a b r : ℕ) :
+    𝔽[a, b] (r + 1) * 𝕃[a, b] r = 𝔽[a, b] (2 * r + 1) + C ((-(b : ℤ)) ^ r) ∧
+    𝔽[a, b] r * 𝕃[a, b] (r + 1) = 𝔽[a, b] (2 * r + 1) - C ((-(b : ℤ)) ^ r) := by
+  have hadd := fibPoly_add_eq_mul_lucasPoly_sub a b (m := r + 1) (n := r) (by omega)
+  have h2 := two_mul_fibPoly_add a b (r + 1) r
+  rw [show r + 1 + r = 2 * r + 1 by omega] at hadd h2
+  rw [show r + 1 - r = 1 by omega, generalizedFibonacciPolynomial_one, mul_one] at hadd
+  constructor
+  · linear_combination -hadd
+  · linear_combination hadd - h2
+
 private lemma fibPoly_two_mul_add_one_add (a b r : ℕ) :
     𝔽[a, b] (2 * r + 1) + C ((b : ℤ) ^ r) =
       if Even r then 𝔽[a, b] (r + 1) * 𝕃[a, b] r else 𝔽[a, b] r * 𝕃[a, b] (r + 1) := by
-  have hadd := fibPoly_add_eq_mul_lucasPoly_sub a b (m := r + 1) (n := r) (by omega)
-  rw [show r + 1 + r = 2 * r + 1 by omega, show r + 1 - r = 1 by omega,
-    generalizedFibonacciPolynomial_one, mul_one] at hadd
-  have h2 := two_mul_fibPoly_add a b (r + 1) r
-  rw [show r + 1 + r = 2 * r + 1 by omega] at h2
-  by_cases hr : Even r
-  · rw [ite_eq_left hr]
-    rw [hr.neg_pow] at hadd
-    linear_combination hadd
-  · have hodd : Odd r := Nat.not_even_iff_odd.mp hr
-    rw [ite_eq_right hr]
-    rw [hodd.neg_pow, C_neg] at hadd
-    linear_combination h2 - hadd
+  obtain ⟨hadd, hsub⟩ := fibPoly_odd_products a b r
+  split_ifs with hr
+  · rw [hadd, hr.neg_pow]
+  · rw [hsub, (Nat.not_even_iff_odd.mp hr).neg_pow, C_neg, sub_neg_eq_add]
 
 private lemma fibPoly_two_mul_add_one_sub (a b r : ℕ) :
     𝔽[a, b] (2 * r + 1) - C ((b : ℤ) ^ r) =
       if Even r then 𝔽[a, b] r * 𝕃[a, b] (r + 1) else 𝔽[a, b] (r + 1) * 𝕃[a, b] r := by
-  have hadd := fibPoly_add_eq_mul_lucasPoly_sub a b (m := r + 1) (n := r) (by omega)
-  rw [show r + 1 + r = 2 * r + 1 by omega, show r + 1 - r = 1 by omega,
-    generalizedFibonacciPolynomial_one, mul_one] at hadd
-  have h2 := two_mul_fibPoly_add a b (r + 1) r
-  rw [show r + 1 + r = 2 * r + 1 by omega] at h2
-  by_cases hr : Even r
-  · rw [ite_eq_left hr]
-    rw [hr.neg_pow] at hadd
-    linear_combination h2 - hadd
-  · have hodd : Odd r := Nat.not_even_iff_odd.mp hr
-    rw [ite_eq_right hr]
-    rw [hodd.neg_pow, C_neg] at hadd
-    linear_combination hadd
+  obtain ⟨hadd, hsub⟩ := fibPoly_odd_products a b r
+  split_ifs with hr
+  · rw [hsub, hr.neg_pow]
+  · rw [hadd, (Nat.not_even_iff_odd.mp hr).neg_pow, C_neg, ← sub_eq_add_neg]
 
 private lemma lucasPoly_odd_eq (a b r : ℕ) :
     𝕃[a, b] (2 * r + 1) =
@@ -323,61 +313,31 @@ private lemma lucasPoly_odd_add_eq (a b r : ℕ) :
   have h₁ := lucasPoly_eq a b (2 * r + 1)
   linear_combination h₁
 
+private lemma fibPoly_dvd_odd {a b : ℕ} (hba : b ∣ a) (i : ℕ) :
+    C ((-(b : ℤ)) ^ i) ∣ 𝔽[a, b] (2 * i + 1) := by
+  have h := (fibPoly_even_odd_dvd hba i).2
+  rcases Nat.even_or_odd i with hi | hi
+  · rwa [hi.neg_pow]
+  · rwa [hi.neg_pow, C_neg, neg_dvd]
+
 private lemma fibPoly_dvd_fib_mul_lucas {a b : ℕ} (hba : b ∣ a) (i : ℕ) :
     C ((-(b : ℤ)) ^ i) ∣ 𝔽[a, b] (i + 1) * 𝕃[a, b] i := by
-  rcases Nat.even_or_odd i with ⟨r, rfl⟩ | ⟨r, rfl⟩
-  · rw [show r + r = 2 * r by omega]
-    obtain ⟨he, ho⟩ := fibPoly_even_odd_dvd hba r
-    have hL : C ((b : ℤ) ^ r) ∣ 𝕃[a, b] (2 * r) := by
-      rw [lucasPoly_eq]
-      exact dvd_sub (ho.mul_left _) (he.mul_left _)
-    have hprod := mul_dvd_mul ho hL
-    rw [← C_mul, ← pow_add, show r + r = 2 * r by omega] at hprod
-    rw [Even.neg_pow (even_two_mul r)]
-    exact hprod
-  · obtain ⟨_, ho⟩ := fibPoly_even_odd_dvd hba r
-    obtain ⟨he', _⟩ := fibPoly_even_odd_dvd hba (r + 1)
-    rw [show 2 * (r + 1) = 2 * r + 1 + 1 by omega] at he'
-    have hL : C ((b : ℤ) ^ r) ∣ 𝕃[a, b] (2 * r + 1) := by
-      rw [lucasPoly_eq]
-      have hsub : C ((b : ℤ) ^ r) ∣ C ((b : ℤ) ^ (r + 1)) := by
-        rw [pow_succ', C_mul]; exact dvd_mul_left _ _
-      exact dvd_sub ((hsub.trans he').mul_left _) (ho.mul_left _)
-    have hprod := mul_dvd_mul he' hL
-    rw [← C_mul, ← pow_add, show r + 1 + r = 2 * r + 1 by omega] at hprod
-    rw [Odd.neg_pow (odd_two_mul_add_one r), C_neg]
-    exact neg_dvd.mpr hprod
+  rw [(fibPoly_odd_products a b i).1]
+  exact dvd_add (fibPoly_dvd_odd hba i) dvd_rfl
 
 private lemma fibPoly_dvd_lucas_mul_fib {a b : ℕ} (hba : b ∣ a) (i : ℕ) :
     C ((-(b : ℤ)) ^ i) ∣ 𝕃[a, b] (i + 1) * 𝔽[a, b] i := by
-  rcases Nat.even_or_odd i with ⟨r, rfl⟩ | ⟨r, rfl⟩
-  · rw [show r + r = 2 * r by omega]
-    obtain ⟨he, ho⟩ := fibPoly_even_odd_dvd hba r
-    obtain ⟨he', _⟩ := fibPoly_even_odd_dvd hba (r + 1)
-    rw [show 2 * (r + 1) = 2 * r + 2 by omega] at he'
-    have hL : C ((b : ℤ) ^ r) ∣ 𝕃[a, b] (2 * r + 1) := by
-      rw [lucasPoly_eq]
-      have hsub : C ((b : ℤ) ^ r) ∣ C ((b : ℤ) ^ (r + 1)) := by
-        rw [pow_succ', C_mul]; exact dvd_mul_left _ _
-      exact dvd_sub ((hsub.trans he').mul_left _) (ho.mul_left _)
-    have hprod := mul_dvd_mul hL he
-    rw [← C_mul, ← pow_add, show r + r = 2 * r by omega] at hprod
-    rw [Even.neg_pow (even_two_mul r)]
-    exact hprod
-  · obtain ⟨_, ho⟩ := fibPoly_even_odd_dvd hba r
-    obtain ⟨he', ho'⟩ := fibPoly_even_odd_dvd hba (r + 1)
-    rw [show 2 * (r + 1) = 2 * r + 1 + 1 by omega] at he'
-    rw [show 2 * (r + 1) + 1 = 2 * r + 1 + 1 + 1 by omega] at ho'
-    have hL : C ((b : ℤ) ^ (r + 1)) ∣ 𝕃[a, b] (2 * r + 1 + 1) := by
-      rw [lucasPoly_eq]
-      exact dvd_sub (ho'.mul_left _) (he'.mul_left _)
-    have hprod := mul_dvd_mul hL ho
-    rw [← C_mul, ← pow_add, show r + 1 + r = 2 * r + 1 by omega] at hprod
-    rw [Odd.neg_pow (odd_two_mul_add_one r), C_neg]
-    exact neg_dvd.mpr hprod
+  rw [mul_comm, (fibPoly_odd_products a b i).2]
+  exact dvd_sub (fibPoly_dvd_odd hba i) dvd_rfl
 
 private noncomputable def polyForm (a b : ℕ) (u v : ℤ[X]) : ℤ[X] :=
   v ^ 2 - C (a : ℤ) * X * u * v - C (b : ℤ) * u ^ 2
+
+private lemma polyForm_fib (a b i : ℕ) :
+    polyForm a b (𝔽[a, b] i) (𝔽[a, b] (i + 1)) = C ((-(b : ℤ)) ^ i) := by
+  unfold polyForm
+  rw [← fibPoly_cassini, generalizedFibonacciPolynomial_add_two]
+  ring
 
 private lemma polyForm_advance {a b : ℕ} {c : ℤ} (hc : (a : ℤ) = b * c) (u v : ℤ[X]) :
     polyForm a b (u + C c * X * v) (v + C (a : ℤ) * X * (u + C c * X * v)) =
@@ -1152,6 +1112,136 @@ private lemma evalGenFun_reflect {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hba : b 
   field_simp [hb', hq, hbq]
   ring
 
+private def lucasRatios {K : Type*} [Field K] (φ : ℤ[X] →+* K) (a b : ℕ) (q : K) : Prop :=
+  (∃ i : ℕ, q = φ (𝔽[a, b] i) / φ (𝔽[a, b] (i + 1)) ∨
+      q = φ (𝕃[a, b] i) / φ (𝕃[a, b] (i + 1)) ∨
+      q = -φ (𝕃[a, b] (i + 1)) / (b * φ (𝕃[a, b] i))) ∨
+    ∃ i : ℕ, 0 < i ∧ q = -φ (𝔽[a, b] (i + 1)) / (b * φ (𝔽[a, b] i))
+
+-- The two specializations (inclusion into ℚ(X) and evaluation at 1) use the same
+-- cancellation: the signed denominator is one of the two adjacent products.
+private lemma ratios_of_signed_pell {K : Type*} [Field K] [CharZero K] (φ : ℤ[X] →+* K)
+    {a b : ℕ} (hb : 0 < b) (r : ℕ) {z q : K} (hz : z ≠ 0)
+    (hL : φ (C (a : ℤ) * X) * (z - b ^ r) + 2 * b * z * q = φ (𝕃[a, b] (2 * r + 1)) ∨
+      φ (C (a : ℤ) * X) * (z - b ^ r) + 2 * b * z * q = -φ (𝕃[a, b] (2 * r + 1)))
+    (hF : z - b ^ r = φ (𝔽[a, b] (2 * r + 1)) ∨ z - b ^ r = -φ (𝔽[a, b] (2 * r + 1))) :
+    lucasRatios φ a b q := by
+  let f := fun n => φ (𝔽[a, b] n)
+  let l := fun n => φ (𝕃[a, b] n)
+  have hb' : (b : K) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
+  suffices ∃ d : K, d ≠ 0 ∧ (d = f (r + 1) * l r ∨ d = f r * l (r + 1)) ∧
+      (d * q = f r * l r ∨ b * d * q = -(f (r + 1) * l (r + 1))) by
+    obtain ⟨d, hd, rfl | rfl, hq⟩ := this
+    · obtain ⟨hf, hl⟩ := mul_ne_zero_iff.mp hd
+      rcases hq with hq | hq
+      · refine Or.inl ⟨r, Or.inl ((eq_div_iff hf).mpr ?_)⟩
+        apply mul_right_cancel₀ hl
+        linear_combination hq
+      · refine Or.inl ⟨r, Or.inr (Or.inr ((eq_div_iff (mul_ne_zero hb' hl)).mpr ?_))⟩
+        apply mul_left_cancel₀ hf
+        linear_combination hq
+    · obtain ⟨hf, hl⟩ := mul_ne_zero_iff.mp hd
+      rcases hq with hq | hq
+      · refine Or.inl ⟨r, Or.inr (Or.inl ((eq_div_iff hl).mpr ?_))⟩
+        apply mul_left_cancel₀ hf
+        linear_combination hq
+      · have hr : 0 < r := Nat.pos_of_ne_zero (by rintro rfl; simp [f] at hf)
+        refine Or.inr ⟨r, hr, (eq_div_iff (mul_ne_zero hb' hf)).mpr ?_⟩
+        apply mul_right_cancel₀ hl
+        linear_combination hq
+  have hCb : φ (C (b : ℤ)) = b := by rw [map_natCast C, map_natCast φ]
+  have hodd : l (2 * r + 1) = φ (C (a : ℤ) * X) * f (2 * r + 1) + 2 * b * (f r * l r) := by
+    dsimp only [l, f]
+    rw [lucasPoly_odd_eq, fibPoly_two_mul]
+    simp only [map_add, map_mul, map_ofNat, hCb]
+  have hadd : l (2 * r + 1) + φ (C (a : ℤ) * X) * f (2 * r + 1) =
+      2 * (f (r + 1) * l (r + 1)) := by
+    have h := lucasPoly_odd_add_eq a b r
+    rw [← Nat.mul_succ, fibPoly_two_mul] at h
+    dsimp only [l, f]
+    rw [← map_mul, ← map_add, h, map_mul, map_ofNat, map_mul]
+  have h2 : (2 : K) ≠ 0 := two_ne_zero
+  rcases hF with hF | hF
+  · refine ⟨z, hz, ?_, ?_⟩
+    · have h := congrArg φ (fibPoly_two_mul_add_one_add a b r)
+      rw [map_add, map_pow C, map_pow φ, hCb, ← hF, sub_add_cancel] at h
+      split_ifs at h
+      · exact Or.inl (h.trans (map_mul φ _ _))
+      · exact Or.inr (h.trans (map_mul φ _ _))
+    · rcases hL with hL | hL
+      · left
+        apply mul_left_cancel₀ (mul_ne_zero h2 hb')
+        linear_combination hL - φ (C (a : ℤ) * X) * hF + hodd
+      · right
+        apply mul_left_cancel₀ h2
+        linear_combination hL - φ (C (a : ℤ) * X) * hF - hadd
+  · refine ⟨-z, neg_ne_zero.mpr hz, ?_, ?_⟩
+    · have h := congrArg φ (fibPoly_two_mul_add_one_sub a b r)
+      rw [map_sub, map_pow C, map_pow φ, hCb,
+        show φ (𝔽[a, b] (2 * r + 1)) - (b : K) ^ r = -z by linear_combination hF] at h
+      split_ifs at h
+      · exact Or.inr (h.trans (map_mul φ _ _))
+      · exact Or.inl (h.trans (map_mul φ _ _))
+    · rcases hL with hL | hL
+      · right
+        apply mul_left_cancel₀ h2
+        linear_combination -hL + φ (C (a : ℤ) * X) * hF - hadd
+      · left
+        apply mul_left_cancel₀ (mul_ne_zero h2 hb')
+        linear_combination -hL + φ (C (a : ℤ) * X) * hF + hodd
+
+-- Clear the denominator before specializing, so divisibility in ℤ[X] supplies
+-- both a polynomial witness and (by evaluation at 1) an integer witness.
+private lemma lucas_mem_of_ratios {K : Type*} [Field K] (φ : ℤ[X] →+* K)
+    {a b : ℕ} (hba : b ∣ a)
+    (hf : ∀ i, φ (𝔽[a, b] (i + 1)) ≠ 0) (hl : ∀ i, φ (𝕃[a, b] i) ≠ 0)
+    (hD : ∀ t : K, 1 - φ (C (a : ℤ) * X) * t - b * t ^ 2 ≠ 0)
+    (href : ∀ t : K, t ≠ 0 →
+      (2 - φ (C (a : ℤ) * X) * (-1 / (b * t))) /
+        (1 - φ (C (a : ℤ) * X) * (-1 / (b * t)) - b * (-1 / (b * t)) ^ 2) =
+      2 - (2 - φ (C (a : ℤ) * X) * t) / (1 - φ (C (a : ℤ) * X) * t - b * t ^ 2))
+    {q : K} (hq : lucasRatios φ a b q) :
+    ∃ P : ℤ[X], (2 - φ (C (a : ℤ) * X) * q) / (1 - φ (C (a : ℤ) * X) * q - b * q ^ 2) = φ P := by
+  let g := fun t : K => (2 - φ (C (a : ℤ) * X) * t) / (1 - φ (C (a : ℤ) * X) * t - b * t ^ 2)
+  have value (u v : ℤ[X]) (hv : φ v ≠ 0)
+      (hdvd : polyForm a b u v ∣ v * (2 * v - C (a : ℤ) * X * u)) :
+      ∃ P : ℤ[X], g (φ u / φ v) = φ P := by
+    obtain ⟨P, hP⟩ := hdvd
+    refine ⟨P, (div_eq_iff (hD _)).mpr ?_⟩
+    have h := congrArg φ hP
+    have hCb : φ (C (b : ℤ)) = b := by rw [map_natCast C, map_natCast φ]
+    simp only [polyForm, map_mul, map_pow, map_sub, map_ofNat, hCb] at h
+    rw [map_mul φ]
+    field_simp [hv]
+    linear_combination h
+  have fib_val (i : ℕ) : ∃ P : ℤ[X], g (φ (𝔽[a, b] i) / φ (𝔽[a, b] (i + 1))) = φ P := by
+    apply value _ _ (hf i)
+    rw [polyForm_fib, ← lucasPoly_eq]
+    exact fibPoly_dvd_fib_mul_lucas hba i
+  have lucas_val (i : ℕ) : ∃ P : ℤ[X], g (φ (𝕃[a, b] i) / φ (𝕃[a, b] (i + 1))) = φ P := by
+    apply value _ _ (hl (i + 1))
+    have hden : polyForm a b (𝕃[a, b] i) (𝕃[a, b] (i + 1)) =
+        -((C (a : ℤ) * X) ^ 2 + C (4 * (b : ℤ))) * C ((-(b : ℤ)) ^ i) := by
+      unfold polyForm
+      rw [← lucasPoly_cassini, generalizedFibonacciPolynomial_add_two]
+      ring
+    rw [hden, lucasPoly_succ, neg_mul, neg_dvd, mul_left_comm]
+    exact mul_dvd_mul_left _ (fibPoly_dvd_lucas_mul_fib hba i)
+  have reflect (u v : K) (hu : u ≠ 0) (hv : v ≠ 0) (h : ∃ P : ℤ[X], g (u / v) = φ P) :
+      ∃ P : ℤ[X], g (-v / (b * u)) = φ P := by
+    obtain ⟨P, hP⟩ := h
+    refine ⟨2 - P, ?_⟩
+    have he : -1 / (b * (u / v)) = -v / (b * u) := by
+      rw [← mul_div_assoc, div_div_eq_mul_div, neg_one_mul]
+    rw [← he, map_sub, map_ofNat, ← hP]
+    exact href _ (div_ne_zero hu hv)
+  rcases hq with ⟨i, rfl | rfl | rfl⟩ | ⟨i, hi, rfl⟩
+  · exact fib_val i
+  · exact lucas_val i
+  · exact reflect _ _ (hl i) (hl (i + 1)) (lucas_val i)
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
+    exact reflect _ _ (hf j) (hf (j + 1)) (fib_val (j + 1))
+
 end FibPolyGenFun
 
 open FibPolyGenFun
@@ -1198,12 +1288,8 @@ public theorem fibonacciPolyGenFun_mem_intPoly_iff {a b : ℕ} (ha : 0 < a) (hb 
           exact neg_dvd.mpr hp
       obtain ⟨P, hP⟩ := hcas
       refine ⟨P, ?_⟩
-      have hden_id : 𝔽[a, b] (i + 1) ^ 2 - C (a : ℤ) * X * 𝔽[a, b] i * 𝔽[a, b] (i + 1) -
-          C (b : ℤ) * 𝔽[a, b] i ^ 2 = C ((-(b : ℤ)) ^ i) := by
-        have hc := fibPoly_cassini a b i
-        have hr := generalizedFibonacciPolynomial_add_two
-          (0 : ℤ[X]) 1 (C (a : ℤ) * X) (C (b : ℤ)) i
-        linear_combination hc + 𝔽[a, b] i * hr
+      have hden_id := polyForm_fib a b i
+      unfold polyForm at hden_id
       have hden_ne : (ι (C ((-(b : ℤ)) ^ i)) : RatFunc ℚ) ≠ 0 :=
         iota_ne_zero (C_ne_zero.mpr (pow_ne_zero _
           (neg_ne_zero.mpr (Int.natCast_ne_zero.mpr hb.ne'))))
@@ -1255,6 +1341,10 @@ public theorem lucasPolyGenFun_mem_intPoly_iff {a b : ℕ} (ha : 0 < a) (hb : 0 
           q = -ι (𝕃[a, b] (i + 1)) / ((b : RatFunc ℚ) * ι (𝕃[a, b] i))) ∨
         ∃ i : ℕ, 0 < i ∧ q = -ι (𝔽[a, b] (i + 1)) / ((b : RatFunc ℚ) * ι (𝔽[a, b] i)) := by
   have hb' : (b : RatFunc ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
+  let φ := (algebraMap ℚ[X] (RatFunc ℚ)).comp (Polynomial.mapRingHom (Int.castRingHom ℚ))
+  have hA : φ (C (a : ℤ) * X) = (a : RatFunc ℚ) * RatFunc.X := by
+    change ι (C (a : ℤ) * X) = _
+    rw [iota_mul, iota_C_nat, iota_X]
   constructor
   · rintro ⟨P, hP⟩
     have hD := polyGenFun_denom_ne_zero ha hb q
@@ -1353,272 +1443,31 @@ public theorem lucasPolyGenFun_mem_intPoly_iff {a b : ℕ} (ha : 0 < a) (hb : 0 
       dsimp only [Q₀]
       simp only [Polynomial.map_sub, Polynomial.map_one, map_sub, map_one]
     have hcoord : B * algebraMap ℚ[X] (RatFunc ℚ) P₀ =
-        (a : RatFunc ℚ) * RatFunc.X * (B * algebraMap ℚ[X] (RatFunc ℚ) Q₀) +
-          2 * (b : RatFunc ℚ) * (B * ι P) * q := by
-      rw [hQ₀', hR]
+        φ (C (a : ℤ) * X) * (B * ι P - B) + 2 * (b : RatFunc ℚ) * (B * ι P) * q := by
+      rw [hA, hR]
       dsimp only [R]
       ring
-    have hLodd : (ι (𝕃[a, b] (2 * r + 1)) : RatFunc ℚ) =
-        (a : RatFunc ℚ) * RatFunc.X * ι (𝔽[a, b] (2 * r + 1)) +
-          2 * (b : RatFunc ℚ) * ι (𝔽[a, b] (2 * r)) := by
-      have h := congrArg (algebraMap ℚ[X] (RatFunc ℚ) ∘ Polynomial.map (Int.castRingHom ℚ))
-        (lucasPoly_odd_eq a b r)
-      simpa only [Function.comp_apply, iota_add, iota_mul, iota_C_nat, iota_X, iota_two] using h
-    have hLadd : (ι (𝕃[a, b] (2 * r + 1)) : RatFunc ℚ) +
-        (a : RatFunc ℚ) * RatFunc.X * ι (𝔽[a, b] (2 * r + 1)) =
-        2 * ι (𝔽[a, b] (2 * r + 2)) := by
-      have h := congrArg (algebraMap ℚ[X] (RatFunc ℚ) ∘ Polynomial.map (Int.castRingHom ℚ))
-        (lucasPoly_odd_add_eq a b r)
-      simpa only [Function.comp_apply, iota_add, iota_mul, iota_C_nat, iota_X, iota_two] using h
-    have hF2r : (ι (𝔽[a, b] (2 * r)) : RatFunc ℚ) = ι (𝔽[a, b] r) * ι (𝕃[a, b] r) := by
-      rw [fibPoly_two_mul, iota_mul]
-    have hF2r2 : (ι (𝔽[a, b] (2 * r + 2)) : RatFunc ℚ) =
-        ι (𝔽[a, b] (r + 1)) * ι (𝕃[a, b] (r + 1)) := by
-      rw [show 2 * r + 2 = 2 * (r + 1) by omega, fibPoly_two_mul, iota_mul]
-    have hFadd : (ι (𝔽[a, b] (2 * r + 1)) : RatFunc ℚ) + B =
-        if Even r then ι (𝔽[a, b] (r + 1)) * ι (𝕃[a, b] r)
-        else ι (𝔽[a, b] r) * ι (𝕃[a, b] (r + 1)) := by
-      have h := fibPoly_two_mul_add_one_add a b r
-      replace h := congrArg (fun x => (ι x : RatFunc ℚ)) h
-      simp only [iota_add, iota_C_int, Int.cast_pow, Int.cast_natCast] at h
-      split_ifs with he
-      · rw [ite_eq_left he] at h; rw [h, iota_mul]
-      · rw [ite_eq_right he] at h; rw [h, iota_mul]
-    have hFsub : (ι (𝔽[a, b] (2 * r + 1)) : RatFunc ℚ) - B =
-        if Even r then ι (𝔽[a, b] r) * ι (𝕃[a, b] (r + 1))
-        else ι (𝔽[a, b] (r + 1)) * ι (𝕃[a, b] r) := by
-      have h := fibPoly_two_mul_add_one_sub a b r
-      replace h := congrArg (fun x => (ι x : RatFunc ℚ)) h
-      simp only [iota_sub, iota_C_int, Int.cast_pow, Int.cast_natCast] at h
-      split_ifs with he
-      · rw [ite_eq_left he] at h; rw [h, iota_mul]
-      · rw [ite_eq_right he] at h; rw [h, iota_mul]
-    have hFr1 : (ι (𝔽[a, b] (r + 1)) : RatFunc ℚ) ≠ 0 := iota_ne_zero (fib_ne_zero ha r)
-    have hLr : (ι (𝕃[a, b] r) : RatFunc ℚ) ≠ 0 := iota_ne_zero (lucas_ne_zero ha r)
-    have hLr1 : (ι (𝕃[a, b] (r + 1)) : RatFunc ℚ) ≠ 0 := iota_ne_zero (lucas_ne_zero ha (r + 1))
-    have h2_rf : (2 : RatFunc ℚ) ≠ 0 := two_ne_zero
-    dsimp only [P₁, Q₁] at hLn' hFn'
-    split_ifs at hLn' hFn' with hp hq_sign
-    · -- Case (+1, +1)
-      have hBPeq : B * ι P = ι (𝔽[a, b] (2 * r + 1)) + B := by
-        rw [← hFn', hQ₀']; ring
-      have hqeq : 2 * (b : RatFunc ℚ) * (B * ι P) * q =
-          2 * (b : RatFunc ℚ) * ι (𝔽[a, b] (2 * r)) := by
-        linear_combination -hcoord + hLn' - (a : RatFunc ℚ) * RatFunc.X * hFn' + hLodd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hFadd
-        refine Or.inl ⟨r, Or.inl ?_⟩
-        rw [hBPeq, hFadd, hF2r] at hqeq
-        apply (eq_div_iff hFr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_rf hb') hLr)
-        linear_combination hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hFadd
-        have hFr : (ι (𝔽[a, b] r) : RatFunc ℚ) ≠ 0 := by
-          intro h0
-          apply hBP
-          rw [hBPeq, hFadd, h0, zero_mul]
-        refine Or.inl ⟨r, Or.inr (Or.inl ?_)⟩
-        rw [hBPeq, hFadd, hF2r] at hqeq
-        apply (eq_div_iff hLr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_rf hb') hFr)
-        linear_combination hqeq
-    · -- Case (+1, -1)
-      rw [map_neg, mul_neg] at hFn'
-      have hBPeq : B * ι P = B - ι (𝔽[a, b] (2 * r + 1)) := by
-        linear_combination -hFn' - B * hQ₀'
-      have hqeq : 2 * (b : RatFunc ℚ) * (B * ι P) * q =
-          2 * ι (𝔽[a, b] (2 * r + 2)) := by
-        linear_combination -hcoord + hLn' + (a : RatFunc ℚ) * RatFunc.X * hFn' + hLadd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hFsub
-        have hFr : (ι (𝔽[a, b] r) : RatFunc ℚ) ≠ 0 := by
-          intro h0
-          apply hBP
-          have hsub0 : ι (𝔽[a, b] (2 * r + 1)) - B = 0 := by rw [hFsub, h0, zero_mul]
-          linear_combination hBPeq - hsub0
-        have hr0 : 0 < r := by
-          rcases Nat.eq_zero_or_pos r with hr0' | hpos
-          · rw [hr0'] at hFr; simp at hFr
-          · exact hpos
-        refine Or.inr ⟨r, hr0, ?_⟩
-        rw [show B * ι P = -(ι (𝔽[a, b] (2 * r + 1)) - B) by linear_combination hBPeq,
-          hFsub, hF2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hFr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_rf hLr1)
-        linear_combination -hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hFsub
-        refine Or.inl ⟨r, Or.inr (Or.inr ?_)⟩
-        rw [show B * ι P = -(ι (𝔽[a, b] (2 * r + 1)) - B) by linear_combination hBPeq,
-          hFsub, hF2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hLr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_rf hFr1)
-        linear_combination -hqeq
-    · -- Case (-1, +1)
-      rw [map_neg, mul_neg] at hLn'
-      have hBPeq : B * ι P = ι (𝔽[a, b] (2 * r + 1)) + B := by
-        rw [← hFn', hQ₀']; ring
-      have hqeq : 2 * (b : RatFunc ℚ) * (B * ι P) * q =
-          -(2 * ι (𝔽[a, b] (2 * r + 2))) := by
-        linear_combination -hcoord - hLn' - (a : RatFunc ℚ) * RatFunc.X * hFn' - hLadd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hFadd
-        refine Or.inl ⟨r, Or.inr (Or.inr ?_)⟩
-        rw [hBPeq, hFadd, hF2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hLr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_rf hFr1)
-        linear_combination hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hFadd
-        have hFr : (ι (𝔽[a, b] r) : RatFunc ℚ) ≠ 0 := by
-          intro h0
-          apply hBP
-          rw [hBPeq, hFadd, h0, zero_mul]
-        have hr0 : 0 < r := by
-          rcases Nat.eq_zero_or_pos r with hr0' | hpos
-          · rw [hr0'] at hFr; simp at hFr
-          · exact hpos
-        refine Or.inr ⟨r, hr0, ?_⟩
-        rw [hBPeq, hFadd, hF2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hFr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_rf hLr1)
-        linear_combination hqeq
-    · -- Case (-1, -1)
-      rw [map_neg, mul_neg] at hLn' hFn'
-      have hBPeq : B * ι P = B - ι (𝔽[a, b] (2 * r + 1)) := by
-        linear_combination -hFn' - B * hQ₀'
-      have hqeq : 2 * (b : RatFunc ℚ) * (B * ι P) * q =
-          -(2 * (b : RatFunc ℚ) * ι (𝔽[a, b] (2 * r))) := by
-        linear_combination -hcoord - hLn' + (a : RatFunc ℚ) * RatFunc.X * hFn' - hLodd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hFsub
-        have hFr : (ι (𝔽[a, b] r) : RatFunc ℚ) ≠ 0 := by
-          intro h0
-          apply hBP
-          have hsub0 : ι (𝔽[a, b] (2 * r + 1)) - B = 0 := by rw [hFsub, h0, zero_mul]
-          linear_combination hBPeq - hsub0
-        refine Or.inl ⟨r, Or.inr (Or.inl ?_)⟩
-        rw [show B * ι P = -(ι (𝔽[a, b] (2 * r + 1)) - B) by linear_combination hBPeq,
-          hFsub, hF2r] at hqeq
-        apply (eq_div_iff hLr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_rf hb') hFr)
-        linear_combination -hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hFsub
-        refine Or.inl ⟨r, Or.inl ?_⟩
-        rw [show B * ι P = -(ι (𝔽[a, b] (2 * r + 1)) - B) by linear_combination hBPeq,
-          hFsub, hF2r] at hqeq
-        apply (eq_div_iff hFr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_rf hb') hLr)
-        linear_combination -hqeq
-  · have fib_val (i : ℕ) :
-        ∃ P : ℤ[X], (2 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝔽[a, b] i) / ι (𝔽[a, b] (i + 1)))) /
-            (1 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝔽[a, b] i) / ι (𝔽[a, b] (i + 1))) -
-              (b : RatFunc ℚ) * (ι (𝔽[a, b] i) / ι (𝔽[a, b] (i + 1))) ^ 2) = ι P := by
-      obtain ⟨P, hP⟩ := fibPoly_dvd_fib_mul_lucas hba i
-      refine ⟨P, ?_⟩
-      have hF₁ : (ι (𝔽[a, b] (i + 1)) : RatFunc ℚ) ≠ 0 := iota_ne_zero (fib_ne_zero ha i)
-      have hden_id : 𝔽[a, b] (i + 1) ^ 2 - C (a : ℤ) * X * 𝔽[a, b] i * 𝔽[a, b] (i + 1) -
-          C (b : ℤ) * 𝔽[a, b] i ^ 2 = C ((-(b : ℤ)) ^ i) := by
-        have hc := fibPoly_cassini a b i
-        have hr := generalizedFibonacciPolynomial_add_two
-          (0 : ℤ[X]) 1 (C (a : ℤ) * X) (C (b : ℤ)) i
-        linear_combination hc + 𝔽[a, b] i * hr
-      have hnum_id : 2 * 𝔽[a, b] (i + 1) ^ 2 - C (a : ℤ) * X * 𝔽[a, b] i * 𝔽[a, b] (i + 1) =
-          𝔽[a, b] (i + 1) * 𝕃[a, b] i := by
-        have hL := lucasPoly_eq a b i
-        linear_combination -𝔽[a, b] (i + 1) * hL
-      have hden_ne : (ι (C ((-(b : ℤ)) ^ i)) : RatFunc ℚ) ≠ 0 :=
-        iota_ne_zero (C_ne_zero.mpr (pow_ne_zero _
-          (neg_ne_zero.mpr (Int.natCast_ne_zero.mpr hb.ne'))))
-      have hdiv : (2 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝔽[a, b] i) / ι (𝔽[a, b] (i + 1)))) /
-          (1 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝔽[a, b] i) / ι (𝔽[a, b] (i + 1))) -
-            (b : RatFunc ℚ) * (ι (𝔽[a, b] i) / ι (𝔽[a, b] (i + 1))) ^ 2) =
-          ι (𝔽[a, b] (i + 1) * 𝕃[a, b] i) / ι (C ((-(b : ℤ)) ^ i)) := by
-        rw [← hden_id, ← hnum_id]
-        simp only [iota_sub, iota_pow, iota_mul, iota_C_nat, iota_X, iota_two]
-        field_simp [hF₁]
-      rw [hdiv, div_eq_iff hden_ne, ← iota_mul, hP, mul_comm]
-    have lucas_val (i : ℕ) :
-        ∃ P : ℤ[X], (2 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1)))) /
-            (1 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) -
-              (b : RatFunc ℚ) * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) ^ 2) = ι P := by
-      obtain ⟨P, hP⟩ := fibPoly_dvd_lucas_mul_fib hba i
-      refine ⟨-P, ?_⟩
-      have hL₁ : (ι (𝕃[a, b] (i + 1)) : RatFunc ℚ) ≠ 0 := iota_ne_zero (lucas_ne_zero ha (i + 1))
-      let Δ : ℤ[X] := (C (a : ℤ) * X) ^ 2 + C (4 * (b : ℤ))
-      have hΔ_ne : (ι Δ : RatFunc ℚ) ≠ 0 := by
-        apply iota_ne_zero
-        intro h0
-        have he := congrArg (Polynomial.eval 1) h0
-        simp only [Δ, eval_add, eval_pow, eval_mul, eval_C, eval_X, mul_one, eval_zero] at he
-        have ha' : (0 : ℤ) < a := Int.natCast_pos.mpr ha
-        have hb' : (0 : ℤ) < b := Int.natCast_pos.mpr hb
-        nlinarith only [he, ha', hb']
-      have hden_id : 𝕃[a, b] (i + 1) ^ 2 - C (a : ℤ) * X * 𝕃[a, b] i * 𝕃[a, b] (i + 1) -
-          C (b : ℤ) * 𝕃[a, b] i ^ 2 = -Δ * C ((-(b : ℤ)) ^ i) := by
-        have hc := lucasPoly_cassini a b i
-        have hr := generalizedFibonacciPolynomial_add_two
-          (2 : ℤ[X]) (C (a : ℤ) * X) (C (a : ℤ) * X) (C (b : ℤ)) i
-        dsimp only [Δ]
-        linear_combination hc + 𝕃[a, b] i * hr
-      have hnum_id : 2 * 𝕃[a, b] (i + 1) ^ 2 - C (a : ℤ) * X * 𝕃[a, b] i * 𝕃[a, b] (i + 1) =
-          Δ * (𝕃[a, b] (i + 1) * 𝔽[a, b] i) := by
-        have hs := lucasPoly_succ a b i
-        dsimp only [Δ]
-        linear_combination 𝕃[a, b] (i + 1) * hs
-      have hden_ne : (ι (C ((-(b : ℤ)) ^ i)) : RatFunc ℚ) ≠ 0 :=
-        iota_ne_zero (C_ne_zero.mpr (pow_ne_zero _
-          (neg_ne_zero.mpr (Int.natCast_ne_zero.mpr hb.ne'))))
-      have hdiv : (2 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1)))) /
-          (1 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) -
-            (b : RatFunc ℚ) * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) ^ 2) =
-          -ι (𝕃[a, b] (i + 1) * 𝔽[a, b] i) / ι (C ((-(b : ℤ)) ^ i)) := by
-        have hLHS : (2 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1)))) /
-            (1 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) -
-              (b : RatFunc ℚ) * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) ^ 2) =
-            (ι Δ * ι (𝕃[a, b] (i + 1) * 𝔽[a, b] i)) / (-(ι Δ * ι (C ((-(b : ℤ)) ^ i)))) := by
-          have h1 := congrArg (fun x => (ι x : RatFunc ℚ)) hnum_id
-          have h2 := congrArg (fun x => (ι x : RatFunc ℚ)) hden_id
-          simp only [iota_sub, iota_pow, iota_mul, iota_neg, iota_C_nat, iota_X,
-            iota_two] at h1 h2
-          have hnum' : 2 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) =
-              (ι Δ * ι (𝕃[a, b] (i + 1) * 𝔽[a, b] i)) / (ι (𝕃[a, b] (i + 1))) ^ 2 := by
-            rw [iota_mul, ← h1]
-            field_simp [hL₁]
-          have hden' : 1 - (a : RatFunc ℚ) * RatFunc.X * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) -
-              (b : RatFunc ℚ) * (ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))) ^ 2 =
-              -(ι Δ * ι (C ((-(b : ℤ)) ^ i))) / (ι (𝕃[a, b] (i + 1))) ^ 2 := by
-            rw [← neg_mul, ← h2]
-            field_simp [hL₁]
-          rw [hnum', hden']
-          field_simp [hL₁, hΔ_ne, hden_ne]
-        rw [hLHS]
-        field_simp [hΔ_ne, hden_ne]
-      rw [hdiv, div_eq_iff hden_ne, iota_neg, neg_mul, ← iota_mul, mul_comm P, ← hP]
-    rintro (⟨i, rfl | rfl | rfl⟩ | ⟨i, hi, rfl⟩)
-    · exact fib_val i
-    · exact lucas_val i
-    · obtain ⟨P, hP⟩ := lucas_val i
-      refine ⟨2 - P, ?_⟩
-      let q' : RatFunc ℚ := ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1))
-      have hL₀ : (ι (𝕃[a, b] i) : RatFunc ℚ) ≠ 0 := iota_ne_zero (lucas_ne_zero ha i)
-      have hL₁ : (ι (𝕃[a, b] (i + 1)) : RatFunc ℚ) ≠ 0 := iota_ne_zero (lucas_ne_zero ha (i + 1))
-      have hq' : q' ≠ 0 := div_ne_zero hL₀ hL₁
-      have href : -ι (𝕃[a, b] (i + 1)) / ((b : RatFunc ℚ) * ι (𝕃[a, b] i)) =
-          -1 / ((b : RatFunc ℚ) * q') := by
-        dsimp [q']
-        field_simp [hb', hL₀, hL₁]
-      rw [href, lucasPolyGenFun_reflect ha hb hq', hP, iota_sub, iota_two]
-    · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
-      obtain ⟨P, hP⟩ := fib_val (j + 1)
-      refine ⟨2 - P, ?_⟩
-      let q' : RatFunc ℚ := ι (𝔽[a, b] (j + 1)) / ι (𝔽[a, b] (j + 2))
-      have hF₀ : (ι (𝔽[a, b] (j + 1)) : RatFunc ℚ) ≠ 0 := iota_ne_zero (fib_ne_zero ha j)
-      have hF₁ : (ι (𝔽[a, b] (j + 2)) : RatFunc ℚ) ≠ 0 := iota_ne_zero (fib_ne_zero ha (j + 1))
-      have hq' : q' ≠ 0 := div_ne_zero hF₀ hF₁
-      have href : -ι (𝔽[a, b] (j + 2)) / ((b : RatFunc ℚ) * ι (𝔽[a, b] (j + 1))) =
-          -1 / ((b : RatFunc ℚ) * q') := by
-        dsimp [q']
-        field_simp [hb', hF₀, hF₁]
-      rw [href, lucasPolyGenFun_reflect ha hb hq', hP, iota_sub, iota_two]
+    refine ratios_of_signed_pell φ (a := a) hb r hBP ?_ ?_
+    · rw [← hcoord]
+      dsimp only [P₁] at hLn'
+      split_ifs at hLn'
+      · exact Or.inl hLn'
+      · rw [map_neg, mul_neg, neg_eq_iff_eq_neg] at hLn'
+        exact Or.inr hLn'
+    · rw [show B * ι P - B = B * algebraMap ℚ[X] (RatFunc ℚ) Q₀ by rw [hQ₀']; ring]
+      dsimp only [Q₁] at hFn'
+      split_ifs at hFn'
+      · exact Or.inl hFn'
+      · rw [map_neg, mul_neg, neg_eq_iff_eq_neg] at hFn'
+        exact Or.inr hFn'
+  · intro hq
+    rw [← hA]
+    refine lucas_mem_of_ratios φ hba (fun i => iota_ne_zero (fib_ne_zero ha i))
+      (fun i => iota_ne_zero (lucas_ne_zero ha i)) ?_ ?_ hq
+    · rw [hA]
+      exact polyGenFun_denom_ne_zero ha hb
+    · rw [hA]
+      exact fun _ ht => lucasPolyGenFun_reflect ha hb ht
 
 /-- **Integer values of the generalized Lucas generating function at rationals.** Let $a$ and $b$
 be positive integers with $b \mid a$, and let $F_i(x), L_i(x) \in \mathbb{Z}[x]$ be the
@@ -1642,6 +1491,7 @@ public theorem lucasGenFun_eval_isInt_iff {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
   have hb' : (b : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
   let f : ℕ → ℚ := fun n => (((𝔽[a, b] n).eval 1 : ℤ) : ℚ)
   let l : ℕ → ℚ := fun n => (((𝕃[a, b] n).eval 1 : ℤ) : ℚ)
+  let φ := (Int.castRingHom ℚ).comp (evalRingHom (1 : ℤ))
   constructor
   · rintro ⟨z, hz⟩
     have hD := evalGenFun_denom_ne_zero ha hb hba q
@@ -1685,335 +1535,39 @@ public theorem lucasGenFun_eval_isInt_iff {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     let B : ℚ := (b : ℚ) ^ r
     have hB : B ≠ 0 := pow_ne_zero r hb'
     have hBz : B * (z : ℚ) ≠ 0 := mul_ne_zero hB (Int.cast_ne_zero.mpr hz0)
-    have hcoord : B * (P_int : ℚ) =
-        (a : ℚ) * (B * (Q_int : ℚ)) + 2 * b * (B * z) * q := by
+    have hcoord : B * (P_int : ℚ) = φ (C (a : ℤ) * X) * (B * z - B) + 2 * b * (B * z) * q := by
       have hp' : (P_int : ℚ) = p := hpnum
       rw [hp']
-      dsimp only [p, Q_int]
-      push_cast
+      simp [φ, p]
       ring
-    have hLodd : l (2 * r + 1) = a * f (2 * r + 1) + 2 * b * f (2 * r) := by
-      have h := congrArg (Polynomial.eval 1) (lucasPoly_odd_eq a b r)
-      simp only [eval_add, eval_mul, eval_C, eval_X, mul_one, eval_ofNat] at h
-      dsimp only [f, l]
-      have hq := congrArg (Int.cast (R := ℚ)) h
-      push_cast at hq
-      exact hq
-    have hLadd : l (2 * r + 1) + a * f (2 * r + 1) = 2 * f (2 * r + 2) := by
-      have h := congrArg (Polynomial.eval 1) (lucasPoly_odd_add_eq a b r)
-      simp only [eval_add, eval_mul, eval_C, eval_X, mul_one, eval_ofNat] at h
-      dsimp only [f, l]
-      have hq := congrArg (Int.cast (R := ℚ)) h
-      push_cast at hq
-      exact hq
-    have hf2r : f (2 * r) = f r * l r := by
-      have h := congrArg (Polynomial.eval 1) (fibPoly_two_mul a b r)
-      rw [eval_mul] at h
-      dsimp only [f, l]
-      have hq := congrArg (Int.cast (R := ℚ)) h
-      push_cast at hq
-      exact hq
-    have hf2r2 : f (2 * r + 2) = f (r + 1) * l (r + 1) := by
-      have h := congrArg (Polynomial.eval 1) (fibPoly_two_mul a b (r + 1))
-      rw [show 2 * (r + 1) = 2 * r + 2 by omega, eval_mul] at h
-      dsimp only [f, l]
-      have hq := congrArg (Int.cast (R := ℚ)) h
-      push_cast at hq
-      exact hq
-    have hfadd : f (2 * r + 1) + B =
-        if Even r then f (r + 1) * l r else f r * l (r + 1) := by
-      have h := congrArg (Polynomial.eval 1) (fibPoly_two_mul_add_one_add a b r)
-      dsimp only [f, l, B]
-      split_ifs with he
-      · rw [ite_eq_left he] at h
-        simp only [eval_add, eval_mul, eval_C] at h
-        have hq := congrArg (Int.cast (R := ℚ)) h
-        push_cast at hq
-        exact hq
-      · rw [ite_eq_right he] at h
-        simp only [eval_add, eval_mul, eval_C] at h
-        have hq := congrArg (Int.cast (R := ℚ)) h
-        push_cast at hq
-        exact hq
-    have hfsub : f (2 * r + 1) - B =
-        if Even r then f r * l (r + 1) else f (r + 1) * l r := by
-      have h := congrArg (Polynomial.eval 1) (fibPoly_two_mul_add_one_sub a b r)
-      dsimp only [f, l, B]
-      split_ifs with he
-      · rw [ite_eq_left he] at h
-        simp only [eval_sub, eval_mul, eval_C] at h
-        have hq := congrArg (Int.cast (R := ℚ)) h
-        push_cast at hq
-        exact hq
-      · rw [ite_eq_right he] at h
-        simp only [eval_sub, eval_mul, eval_C] at h
-        have hq := congrArg (Int.cast (R := ℚ)) h
-        push_cast at hq
-        exact hq
-    have hfr1 : f (r + 1) ≠ 0 := Int.cast_ne_zero.mpr (fib_eval_one_pos (b := b) ha r).ne'
-    have hlr : l r ≠ 0 := Int.cast_ne_zero.mpr (lucas_eval_one_pos (b := b) ha r).ne'
-    have hlr1 : l (r + 1) ≠ 0 := Int.cast_ne_zero.mpr (lucas_eval_one_pos (b := b) ha (r + 1)).ne'
     have hLq : B * (P : ℚ) = l (2 * r + 1) := by
-      dsimp only [B, l]
-      have hq := congrArg (Int.cast (R := ℚ)) hL
-      push_cast at hq
-      exact hq
+      simpa only [B, l, Int.cast_mul, Int.cast_pow, Int.cast_natCast] using
+        congrArg (Int.cast (R := ℚ)) hL
     have hFq : B * (Q : ℚ) = f (2 * r + 1) := by
-      dsimp only [B, f]
-      have hq := congrArg (Int.cast (R := ℚ)) hF
-      push_cast at hq
-      exact hq
-    have h2_q : (2 : ℚ) ≠ 0 := two_ne_zero
-    rcases Int.natAbs_eq P_int with hP_eq | hP_eq <;>
-      rcases Int.natAbs_eq Q_int with hQ_eq | hQ_eq
-    · -- Case (+1, +1)
-      have hBP : B * (P_int : ℚ) = l (2 * r + 1) := by rw [hP_eq]; exact hLq
-      have hBQ : B * (Q_int : ℚ) = f (2 * r + 1) := by rw [hQ_eq]; exact hFq
-      have hBzeq : B * (z : ℚ) = f (2 * r + 1) + B := by
-        rw [← hBQ]
-        dsimp only [Q_int]
-        push_cast
-        ring
-      have hqeq : 2 * (b : ℚ) * (B * z) * q = 2 * (b : ℚ) * f (2 * r) := by
-        linear_combination -hcoord + hBP - (a : ℚ) * hBQ + hLodd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hfadd
-        refine Or.inl ⟨r, Or.inl ?_⟩
-        rw [hBzeq, hfadd, hf2r] at hqeq
-        apply (eq_div_iff hfr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_q hb') hlr)
-        linear_combination hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hfadd
-        have hfr : f r ≠ 0 := by
-          intro h0
-          apply hBz
-          rw [hBzeq, hfadd, h0, zero_mul]
-        refine Or.inl ⟨r, Or.inr (Or.inl ?_)⟩
-        rw [hBzeq, hfadd, hf2r] at hqeq
-        apply (eq_div_iff hlr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_q hb') hfr)
-        linear_combination hqeq
-    · -- Case (+1, -1)
-      have hBP : B * (P_int : ℚ) = l (2 * r + 1) := by rw [hP_eq]; exact hLq
-      have hBQ : B * (Q_int : ℚ) = -f (2 * r + 1) := by
-        rw [hQ_eq, Int.cast_neg, Int.cast_natCast, mul_neg, hFq]
-      have hBzeq : B * (z : ℚ) = -(f (2 * r + 1) - B) := by
-        have h' : B * (Q_int : ℚ) = B * (z : ℚ) - B := by
-          dsimp only [Q_int]; push_cast; ring
-        linear_combination hBQ - h'
-      have hqeq : 2 * (b : ℚ) * (B * z) * q = 2 * f (2 * r + 2) := by
-        linear_combination -hcoord + hBP - (a : ℚ) * hBQ + hLadd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hfsub
-        have hfr : f r ≠ 0 := by
-          intro h0
-          apply hBz
-          rw [hBzeq, hfsub, h0, zero_mul, neg_zero]
-        have hr0 : 0 < r := by
-          rcases Nat.eq_zero_or_pos r with rfl | hpos
-          · simp [f] at hfr
-          · exact hpos
-        refine Or.inr ⟨r, hr0, ?_⟩
-        rw [hBzeq, hfsub, hf2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hfr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_q hlr1)
-        linear_combination -hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hfsub
-        refine Or.inl ⟨r, Or.inr (Or.inr ?_)⟩
-        rw [hBzeq, hfsub, hf2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hlr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_q hfr1)
-        linear_combination -hqeq
-    · -- Case (-1, +1)
-      have hBP : B * (P_int : ℚ) = -l (2 * r + 1) := by
-        rw [hP_eq, Int.cast_neg, Int.cast_natCast, mul_neg, hLq]
-      have hBQ : B * (Q_int : ℚ) = f (2 * r + 1) := by rw [hQ_eq]; exact hFq
-      have hBzeq : B * (z : ℚ) = f (2 * r + 1) + B := by
-        rw [← hBQ]; dsimp only [Q_int]; push_cast; ring
-      have hqeq : 2 * (b : ℚ) * (B * z) * q = -(2 * f (2 * r + 2)) := by
-        linear_combination -hcoord + hBP - (a : ℚ) * hBQ - hLadd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hfadd
-        refine Or.inl ⟨r, Or.inr (Or.inr ?_)⟩
-        rw [hBzeq, hfadd, hf2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hlr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_q hfr1)
-        linear_combination hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hfadd
-        have hfr : f r ≠ 0 := by
-          intro h0
-          apply hBz
-          rw [hBzeq, hfadd, h0, zero_mul]
-        have hr0 : 0 < r := by
-          rcases Nat.eq_zero_or_pos r with rfl | hpos
-          · simp [f] at hfr
-          · exact hpos
-        refine Or.inr ⟨r, hr0, ?_⟩
-        rw [hBzeq, hfadd, hf2r2] at hqeq
-        apply (eq_div_iff (mul_ne_zero hb' hfr)).mpr
-        apply mul_left_cancel₀ (mul_ne_zero h2_q hlr1)
-        linear_combination hqeq
-    · -- Case (-1, -1)
-      have hBP : B * (P_int : ℚ) = -l (2 * r + 1) := by
-        rw [hP_eq, Int.cast_neg, Int.cast_natCast, mul_neg, hLq]
-      have hBQ : B * (Q_int : ℚ) = -f (2 * r + 1) := by
-        rw [hQ_eq, Int.cast_neg, Int.cast_natCast, mul_neg, hFq]
-      have hBzeq : B * (z : ℚ) = -(f (2 * r + 1) - B) := by
-        have h' : B * (Q_int : ℚ) = B * (z : ℚ) - B := by
-          dsimp only [Q_int]; push_cast; ring
-        linear_combination hBQ - h'
-      have hqeq : 2 * (b : ℚ) * (B * z) * q = -(2 * (b : ℚ) * f (2 * r)) := by
-        linear_combination -hcoord + hBP - (a : ℚ) * hBQ - hLodd
-      rcases Nat.even_or_odd r with hr | hr
-      · rw [ite_eq_left hr] at hfsub
-        have hfr : f r ≠ 0 := by
-          intro h0
-          apply hBz
-          rw [hBzeq, hfsub, h0, zero_mul, neg_zero]
-        refine Or.inl ⟨r, Or.inr (Or.inl ?_)⟩
-        rw [hBzeq, hfsub, hf2r] at hqeq
-        apply (eq_div_iff hlr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_q hb') hfr)
-        linear_combination -hqeq
-      · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hr)] at hfsub
-        refine Or.inl ⟨r, Or.inl ?_⟩
-        rw [hBzeq, hfsub, hf2r] at hqeq
-        apply (eq_div_iff hfr1).mpr
-        apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero h2_q hb') hlr)
-        linear_combination -hqeq
-  · have fib_val (i : ℕ) :
-        ∃ n : ℤ, (2 - (a : ℚ) * (f i / f (i + 1))) /
-            (1 - a * (f i / f (i + 1)) - b * (f i / f (i + 1)) ^ 2) = n := by
-      have hdiv_int : (-(b : ℤ)) ^ i ∣ (𝔽[a, b] (i + 1)).eval 1 * (𝕃[a, b] i).eval 1 := by
-        have h := map_dvd (evalRingHom (1 : ℤ)) (fibPoly_dvd_fib_mul_lucas hba i)
-        simpa only [coe_evalRingHom, eval_C, eval_mul] using h
-      obtain ⟨n, hn⟩ := hdiv_int
-      refine ⟨n, ?_⟩
-      have hF₁ : f (i + 1) ≠ 0 := Int.cast_ne_zero.mpr (fib_eval_one_pos (b := b) ha i).ne'
-      have hden_id : f (i + 1) ^ 2 - (a : ℚ) * f i * f (i + 1) - b * f i ^ 2 =
-          (-(b : ℚ)) ^ i := by
-        have hc := congrArg (Polynomial.eval 1) (fibPoly_cassini a b i)
-        have hr := congrArg (Polynomial.eval 1) (generalizedFibonacciPolynomial_add_two
-          (0 : ℤ[X]) 1 (C (a : ℤ) * X) (C (b : ℤ)) i)
-        simp only [eval_sub, eval_pow, eval_mul, eval_add, eval_C, eval_X, mul_one] at hc hr
-        have hid : (𝔽[a, b] (i + 1)).eval 1 ^ 2 - (a : ℤ) * (𝔽[a, b] i).eval 1 *
-            (𝔽[a, b] (i + 1)).eval 1 - b * (𝔽[a, b] i).eval 1 ^ 2 = (-(b : ℤ)) ^ i := by
-          linear_combination hc + (𝔽[a, b] i).eval 1 * hr
-        dsimp only [f]
-        have hq := congrArg (Int.cast (R := ℚ)) hid
-        push_cast at hq
-        exact hq
-      have hnum_id : 2 * f (i + 1) ^ 2 - (a : ℚ) * f i * f (i + 1) = f (i + 1) * l i := by
-        have hL := congrArg (Polynomial.eval 1) (lucasPoly_eq a b i)
-        simp only [eval_sub, eval_mul, eval_ofNat, eval_C, eval_X, mul_one] at hL
-        have hid : 2 * (𝔽[a, b] (i + 1)).eval 1 ^ 2 - (a : ℤ) * (𝔽[a, b] i).eval 1 *
-            (𝔽[a, b] (i + 1)).eval 1 = (𝔽[a, b] (i + 1)).eval 1 * (𝕃[a, b] i).eval 1 := by
-          linear_combination -(𝔽[a, b] (i + 1)).eval 1 * hL
-        dsimp only [f, l]
-        have hq := congrArg (Int.cast (R := ℚ)) hid
-        push_cast at hq
-        exact hq
-      have hden_ne : (-(b : ℚ)) ^ i ≠ 0 := pow_ne_zero _ (neg_ne_zero.mpr hb')
-      have hnq : f (i + 1) * l i = (-(b : ℚ)) ^ i * n := by
-        dsimp only [f, l]
-        have hq := congrArg (Int.cast (R := ℚ)) hn
-        push_cast at hq
-        exact hq
-      have hdiv : (2 - (a : ℚ) * (f i / f (i + 1))) /
-          (1 - a * (f i / f (i + 1)) - b * (f i / f (i + 1)) ^ 2) =
-          (f (i + 1) * l i) / (-(b : ℚ)) ^ i := by
-        rw [← hden_id, ← hnum_id]
-        field_simp [hF₁]
-      rw [hdiv, div_eq_iff hden_ne, hnq, mul_comm]
-    have lucas_val (i : ℕ) :
-        ∃ n : ℤ, (2 - (a : ℚ) * (l i / l (i + 1))) /
-            (1 - a * (l i / l (i + 1)) - b * (l i / l (i + 1)) ^ 2) = n := by
-      have hdiv_int : (-(b : ℤ)) ^ i ∣ (𝕃[a, b] (i + 1)).eval 1 * (𝔽[a, b] i).eval 1 := by
-        have h := map_dvd (evalRingHom (1 : ℤ)) (fibPoly_dvd_lucas_mul_fib hba i)
-        simpa only [coe_evalRingHom, eval_C, eval_mul] using h
-      obtain ⟨n, hn⟩ := hdiv_int
-      refine ⟨-n, ?_⟩
-      have hL₁ : l (i + 1) ≠ 0 := Int.cast_ne_zero.mpr (lucas_eval_one_pos (b := b) ha (i + 1)).ne'
-      let Δ : ℚ := (a : ℚ) ^ 2 + 4 * b
-      have hΔ : Δ ≠ 0 := by positivity
-      have hden_id : l (i + 1) ^ 2 - (a : ℚ) * l i * l (i + 1) - b * l i ^ 2 =
-          -Δ * (-(b : ℚ)) ^ i := by
-        have hc := congrArg (Polynomial.eval 1) (lucasPoly_cassini a b i)
-        have hr := congrArg (Polynomial.eval 1) (generalizedFibonacciPolynomial_add_two
-          (2 : ℤ[X]) (C (a : ℤ) * X) (C (a : ℤ) * X) (C (b : ℤ)) i)
-        simp only [eval_sub, eval_pow, eval_mul, eval_add, eval_neg, eval_C, eval_X,
-          mul_one] at hc hr
-        have hid : (𝕃[a, b] (i + 1)).eval 1 ^ 2 - (a : ℤ) * (𝕃[a, b] i).eval 1 *
-            (𝕃[a, b] (i + 1)).eval 1 - b * (𝕃[a, b] i).eval 1 ^ 2 =
-            -((a : ℤ) ^ 2 + 4 * b) * (-(b : ℤ)) ^ i := by
-          linear_combination hc + (𝕃[a, b] i).eval 1 * hr
-        dsimp only [l, Δ]
-        have hq := congrArg (Int.cast (R := ℚ)) hid
-        push_cast at hq
-        exact hq
-      have hnum_id : 2 * l (i + 1) ^ 2 - (a : ℚ) * l i * l (i + 1) = Δ * (l (i + 1) * f i) := by
-        have hs := congrArg (Polynomial.eval 1) (lucasPoly_succ a b i)
-        simp only [eval_sub, eval_mul, eval_add, eval_pow, eval_ofNat, eval_C, eval_X,
-          mul_one] at hs
-        have hid : 2 * (𝕃[a, b] (i + 1)).eval 1 ^ 2 - (a : ℤ) * (𝕃[a, b] i).eval 1 *
-            (𝕃[a, b] (i + 1)).eval 1 = ((a : ℤ) ^ 2 + 4 * b) *
-              ((𝕃[a, b] (i + 1)).eval 1 * (𝔽[a, b] i).eval 1) := by
-          linear_combination (𝕃[a, b] (i + 1)).eval 1 * hs
-        dsimp only [f, l, Δ]
-        have hq := congrArg (Int.cast (R := ℚ)) hid
-        push_cast at hq
-        exact hq
-      have hden_ne : (-(b : ℚ)) ^ i ≠ 0 := pow_ne_zero _ (neg_ne_zero.mpr hb')
-      have hnq : l (i + 1) * f i = (-(b : ℚ)) ^ i * n := by
-        dsimp only [f, l]
-        have hq := congrArg (Int.cast (R := ℚ)) hn
-        push_cast at hq
-        exact hq
-      have hLHS : (2 - (a : ℚ) * (l i / l (i + 1))) /
-          (1 - a * (l i / l (i + 1)) - b * (l i / l (i + 1)) ^ 2) =
-          (Δ * (l (i + 1) * f i)) / (-(Δ * (-(b : ℚ)) ^ i)) := by
-        have hden' : l (i + 1) ^ 2 - (a : ℚ) * l i * l (i + 1) - b * l i ^ 2 =
-            -(Δ * (-(b : ℚ)) ^ i) := by rw [hden_id]; ring
-        rw [← hden', ← hnum_id]
-        field_simp [hL₁]
-      rw [hLHS, show (Δ * (l (i + 1) * f i)) / (-(Δ * (-(b : ℚ)) ^ i)) =
-        -(l (i + 1) * f i) / (-(b : ℚ)) ^ i by field_simp [hΔ, hden_ne]]
-      rw [div_eq_iff hden_ne, hnq]
-      push_cast
-      ring
-    rintro (⟨i, rfl | rfl | rfl⟩ | ⟨i, hi, rfl⟩)
-    · exact fib_val i
-    · exact lucas_val i
-    · obtain ⟨n, hn⟩ := lucas_val i
-      refine ⟨2 - n, ?_⟩
-      let q' : ℚ := l i / l (i + 1)
-      have hL₀ : l i ≠ 0 := Int.cast_ne_zero.mpr (lucas_eval_one_pos (b := b) ha i).ne'
-      have hL₁ : l (i + 1) ≠ 0 := Int.cast_ne_zero.mpr (lucas_eval_one_pos (b := b) ha (i + 1)).ne'
-      have hq' : q' ≠ 0 := div_ne_zero hL₀ hL₁
-      have href : -l (i + 1) / (b * l i) = -1 / (b * q') := by
-        dsimp [q']
-        field_simp [hb', hL₀, hL₁]
-      change (2 - (a : ℚ) * (-l (i + 1) / (b * l i))) /
-        (1 - a * (-l (i + 1) / (b * l i)) - b * (-l (i + 1) / (b * l i)) ^ 2) = ↑(2 - n)
-      rw [href, evalGenFun_reflect ha hb hba hq', hn]
-      push_cast
-      rfl
-    · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
-      obtain ⟨n, hn⟩ := fib_val (j + 1)
-      refine ⟨2 - n, ?_⟩
-      let q' : ℚ := f (j + 1) / f (j + 2)
-      have hF₀ : f (j + 1) ≠ 0 := Int.cast_ne_zero.mpr (fib_eval_one_pos (b := b) ha j).ne'
-      have hF₁ : f (j + 2) ≠ 0 := Int.cast_ne_zero.mpr (fib_eval_one_pos (b := b) ha (j + 1)).ne'
-      have hq' : q' ≠ 0 := div_ne_zero hF₀ hF₁
-      have href : -f (j + 2) / (b * f (j + 1)) = -1 / (b * q') := by
-        dsimp [q']
-        field_simp [hb', hF₀, hF₁]
-      change (2 - (a : ℚ) * (-f (j + 2) / (b * f (j + 1)))) /
-        (1 - a * (-f (j + 2) / (b * f (j + 1))) - b * (-f (j + 2) / (b * f (j + 1))) ^ 2) =
-        ↑(2 - n)
-      rw [href, evalGenFun_reflect ha hb hba hq', hn]
-      push_cast
-      rfl
+      simpa only [B, f, Int.cast_mul, Int.cast_pow, Int.cast_natCast] using
+        congrArg (Int.cast (R := ℚ)) hF
+    refine ratios_of_signed_pell φ (a := a) hb r hBz ?_ ?_
+    · rw [← hcoord]
+      rcases Int.natAbs_eq P_int with h | h
+      · exact Or.inl (by rw [h]; exact hLq)
+      · exact Or.inr (by rw [h, Int.cast_neg, Int.cast_natCast, mul_neg, hLq]; rfl)
+    · rw [show B * (z : ℚ) - B = B * (Q_int : ℚ) by dsimp [Q_int]; push_cast; ring]
+      rcases Int.natAbs_eq Q_int with h | h
+      · exact Or.inl (by rw [h]; exact hFq)
+      · exact Or.inr (by rw [h, Int.cast_neg, Int.cast_natCast, mul_neg, hFq]; rfl)
+  · intro hq
+    have hA : φ (C (a : ℤ) * X) = (a : ℚ) := by simp [φ]
+    have hf : ∀ i, φ (𝔽[a, b] (i + 1)) ≠ 0 := fun i =>
+      Int.cast_ne_zero.mpr (fib_eval_one_pos (b := b) ha i).ne'
+    have hl : ∀ i, φ (𝕃[a, b] i) ≠ 0 := fun i =>
+      Int.cast_ne_zero.mpr (lucas_eval_one_pos (b := b) ha i).ne'
+    have hD : ∀ t : ℚ, 1 - φ (C (a : ℤ) * X) * t - b * t ^ 2 ≠ 0 := by
+      rw [hA]
+      exact evalGenFun_denom_ne_zero ha hb hba
+    obtain ⟨P, hP⟩ := lucas_mem_of_ratios φ hba hf hl hD
+      (by rw [hA]; exact fun _ ht => evalGenFun_reflect ha hb hba ht) (q := q) hq
+    rw [hA] at hP
+    exact ⟨P.eval 1, hP⟩
 
 end
 

@@ -61,17 +61,6 @@ namespace RegularQuotientAux
 
 variable {R : Type u} [CommRing R]
 
-private theorem exists_ringKrullDim_eq_natCast [IsNoetherianRing R] [IsLocalRing R] :
-    ∃ d : ℕ, ringKrullDim R = (d : WithBot ℕ∞) := by
-  have h1 : ringKrullDim R ≠ ⊤ := ringKrullDim_ne_top
-  have h2 : ringKrullDim R ≠ ⊥ := ringKrullDim_ne_bot
-  cases hd : ringKrullDim R with
-  | bot => exact absurd hd h2
-  | coe d =>
-    cases d with
-    | top => exact absurd hd (by simpa using h1)
-    | coe d => exact ⟨d, rfl⟩
-
 private theorem exists_finite_span_eq_maximalIdeal_mem [IsLocalRing R] [IsNoetherianRing R]
     {x : R} (hx : x ∈ maximalIdeal R) (hx2 : x ∉ maximalIdeal R ^ 2) :
     ∃ S : Set R, x ∈ S ∧ S.Finite ∧ S.ncard ≤ (maximalIdeal R).spanFinrank ∧
@@ -135,36 +124,18 @@ private theorem exists_finite_span_eq_maximalIdeal_mem [IsLocalRing R] [IsNoethe
       Set.ncard_sdiff_singleton_add_one hξB hBfin
     omega
 
-private theorem annihilator_self_eq_bot : Module.annihilator R R = ⊥ := by
-  rw [eq_bot_iff]
-  intro r hr
-  simpa using Module.mem_annihilator.mp hr 1
-
 variable [IsLocalRing R] [IsNoetherianRing R]
-
-private theorem ringKrullDim_quotSMulTop_succ_eq_of_forall_notMem_minimalPrimes
-    {x : R} (hx : x ∈ maximalIdeal R) (hxmin : ∀ p ∈ minimalPrimes R, x ∉ p) :
-    ringKrullDim (QuotSMulTop x R) + 1 = ringKrullDim R := by
-  have h1 : ringKrullDim (QuotSMulTop x R) = Module.supportDim R (QuotSMulTop x R) :=
-    (Module.supportDim_quotient_eq_ringKrullDim (x • (⊤ : Submodule R R))).symm
-  rw [h1, ← Module.supportDim_self_eq_ringKrullDim]
-  refine Module.supportDim_quotSMulTop_succ_eq_of_notMem_minimalPrimes_of_mem_jacobson ?_ ?_
-  · intro p hp
-    refine hxmin p ?_
-    rwa [annihilator_self_eq_bot] at hp
-  · rw [annihilator_self_eq_bot, IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
-    exact hx
 
 private theorem ringKrullDim_quotient_span_singleton_succ_eq_of_forall_notMem_minimalPrimes
     {x : R} (hx : x ∈ maximalIdeal R) (hxmin : ∀ p ∈ minimalPrimes R, x ∉ p) :
     ringKrullDim (R ⧸ Ideal.span {x}) + 1 = ringKrullDim R := by
-  have hkey : ringKrullDim (QuotSMulTop x R) + 1 = ringKrullDim R :=
-    ringKrullDim_quotSMulTop_succ_eq_of_forall_notMem_minimalPrimes hx hxmin
   have hspan : Ideal.span {x} = x • (⊤ : Submodule R R) := by
     rw [← Submodule.ideal_span_singleton_smul, Ideal.smul_top_eq_map]
     simp
-  rw [ringKrullDim_eq_of_ringEquiv (Ideal.quotientEquivAlgOfEq R hspan).toRingEquiv]
-  exact hkey
+  rw [ringKrullDim_eq_of_ringEquiv (Ideal.quotientEquivAlgOfEq R hspan).toRingEquiv,
+    ← Module.supportDim_quotient_eq_ringKrullDim, ← Module.supportDim_self_eq_ringKrullDim]
+  exact Module.supportDim_quotSMulTop_succ_eq_of_notMem_minimalPrimes_of_mem_maximalIdeal
+    (by rwa [Module.annihilator_eq_bot.mpr inferInstance]) hx
 
 end RegularQuotientAux
 
@@ -230,7 +201,10 @@ theorem IsRegularLocalRing.quotient_span_singleton_of_notMem_sq_of_forall_minima
     exact_mod_cast hcalc
   have hkey : (maximalIdeal (R ⧸ Ideal.span {x})).spanFinrank + 1 =
       (maximalIdeal R).spanFinrank := by omega
-  obtain ⟨d, hd⟩ := exists_ringKrullDim_eq_natCast (R := R ⧸ Ideal.span {x})
+  obtain ⟨d, hheight⟩ := ENat.ne_top_iff_exists.mp
+    (Ideal.height_ne_top_of_isPrime (I := maximalIdeal (R ⧸ Ideal.span {x})))
+  have hd : ringKrullDim (R ⧸ Ideal.span {x}) = (d : WithBot ℕ∞) := by
+    rw [← maximalIdeal_height_eq_ringKrullDim, ← hheight, WithBot.coe_natCast]
   have hd1 : (d : ℕ) + 1 = (maximalIdeal (R ⧸ Ideal.span {x})).spanFinrank + 1 := by
     have hcast : ((d + 1 : ℕ) : WithBot ℕ∞) =
         (((maximalIdeal (R ⧸ Ideal.span {x})).spanFinrank + 1 : ℕ) : WithBot ℕ∞) := by

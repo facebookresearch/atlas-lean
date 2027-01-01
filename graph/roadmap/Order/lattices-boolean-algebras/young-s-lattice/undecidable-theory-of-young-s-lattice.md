@@ -14,16 +14,32 @@ Theorem 3.16 also states that this theory is "inherently non-finitely axiomatiza
 
 - [Young's lattice](young-s-lattice.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
+- [Prenex form](../../../Logic/first-order-logic/automated-deduction/is-prenex.md)
+- [Deciding membership in a set of sentences](../../../Logic/model-theory/undecidable-theories/decides-sentence-set.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Composing a code with a constant code ignores the input](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/eval-comp-const.md)
+- [The halting set is recognizable](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-halting-set.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Prenex transformation preserves equivalence](../../../Logic/first-order-logic/automated-deduction/prenex-transformation-preserves-equivalence.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Halting is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 
-The proof interprets $\langle \mathbb N, +, \times \rangle$ in $\mathbf Y^\ast$: the partitions $[n]$ with a single part represent the natural numbers, and the ternary relations of addition and multiplication restricted to them are defined by $\Pi_3$ formulas. Undecidability of the positive existential theory of $\langle \mathbb N, +, \times \rangle$, which follows from the Davis–Putnam–Robinson–Matiyasevich theorem together with the undecidability of the halting problem, then gives the undecidability of the $\Sigma_4$ theory of $\mathbf Y^\ast$. Since the elementary theory of a fixed structure is complete, general results on interpretations of arithmetic (Tarski, Mostowski and Robinson) transfer this to undecidability of the theory of $\mathbf Y$. A good expansion links those interpretation results and the definability of addition and multiplication on single-part partitions.
+Write $[a]=(a)$ for a single row of positive length $a$, and take $\mathbb N=\{0,1,\ldots\}$. An expansion should include the following results:
+
+1. **Arithmetic on rows.** Give two ternary $\Pi_3$ formulas in the language of $\mathbf Y^\ast$ (quantifier blocks $\forall\exists\forall$ followed by a quantifier-free matrix). On triples $([a],[b],[d])$ of nonempty rows they should define $a+b=d$ and $ab=d$, respectively.
+2. **Diophantine equations.** Given such formulas, for each $k\ge 0$ and each fixed polynomial $P\in\mathbb Z[X,T_1,\ldots,T_k]$, give a computable map from $n\in\mathbb N$ to a prenex $\Sigma_4$ sentence $\sigma_n$ satisfying
+
+    $$
+    \mathbf Y^\ast\models\sigma_n \quad\Longleftrightarrow\quad \exists (t_1,\ldots,t_k)\in\mathbb N^k,\quad P(n,t_1,\ldots,t_k)=0.
+    $$
+
+3. **Removing the constant.** Give a computable translation of each sentence $\varphi$ in the language with the constant for $(1,1)$ to a sentence $\varphi^\circ$ in the order language such that $\mathbf Y^\ast\models\varphi$ if and only if $\mathbf Y\models\varphi^\circ$.
 
 ## Sources
 

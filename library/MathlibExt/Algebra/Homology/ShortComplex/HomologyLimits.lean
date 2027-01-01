@@ -35,7 +35,11 @@ namespace CategoryTheory.ShortComplex
 
 universe u v uJ vJ
 
-variable {J : Type uJ} [Category.{vJ} J] {C : Type u} [Category.{v} C] [Abelian C]
+variable {J : Type uJ} [Category.{vJ} J] {C : Type u} [Category.{v} C]
+
+section
+
+variable [Abelian C]
 
 /-- Evaluation comparisons identify functor-category homology with pointwise homology. -/
 def homologyDiagramIso (S : J ⥤ ShortComplex C) :
@@ -62,9 +66,15 @@ lemma homologyDiagramIso_hom_app (S : J ⥤ ShortComplex C) (j : J) :
         ((evaluation J C).obj j)).inv ≫
       homologyMap (((functorEquivalence J C).counitIso.app S).app j).hom := rfl
 
+end
+
 section Limits
 
 variable [HasLimitsOfShape J C]
+
+section
+
+variable [HasZeroMorphisms C]
 
 /-- The functor taking a diagram of short complexes to its componentwise limit. -/
 def limitShortComplexFunctor : (J ⥤ ShortComplex C) ⥤ ShortComplex C :=
@@ -144,6 +154,10 @@ lemma limitShortComplexMap_projection {S T : J ⥤ ShortComplex C}
     rw [limitShortComplexProjection_τ₃, limitShortComplexProjection_τ₃]
     exact limit.map_π (Functor.whiskerRight η π₃) j
 
+section
+
+variable [CategoryWithHomology C]
+
 /-- The canonical homology comparison is induced by the limit projections. -/
 def homologyLimitComparison (S : J ⥤ ShortComplex C) :
     (limitShortComplex S).homology ⟶ limit (S ⋙ homologyFunctor C) :=
@@ -188,9 +202,13 @@ lemma homologyLimitComparison_naturality {S T : J ⥤ ShortComplex C} (η : S �
     (congrArg (fun a : (S.obj j).homology ⟶ (T.obj j).homology =>
       homologyMap (limitShortComplexProjection S j) ≫ a) hWhisker.symm)
 
+end
+
+end
+
 section ExactLimits
 
-variable [HasExactLimitsOfShape J C]
+variable [Abelian C] [HasExactLimitsOfShape J C]
 
 /-- Exact-limit and evaluation comparisons make the canonical comparison an isomorphism. -/
 def homologyLimitIso (S : J ⥤ ShortComplex C) :

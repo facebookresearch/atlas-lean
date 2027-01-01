@@ -16,25 +16,38 @@ The source's claims beyond the statement above. The source describes $\mathcal{A
 
 - [The description logic ALCSCC](the-description-logic-alcscc.md)
 - [The description logic ALCSCC++ with global and local cardinality constraints](alcscc-with-global-and-local-cardinality.md)
+- [Quantifier-free formulas](../../../first-order-logic/automated-deduction/is-quantifier-free.md)
+- [Set terms](set-term.md)
+- [Presburger terms](integer-term.md)
+- [Atomic QFBAPA constraints](constraint.md)
+- [Evaluation of set terms](eval.md)
+- [Evaluation of Presburger terms](eval-2.md)
+- [Satisfaction of atomic QFBAPA constraints](holds.md)
 - [Finite Interpretation](finite-interpretation.md)
+- [Role successors](successors.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Two sat-equivalences force a role to be the product of two concept extensions](role-forced-to-product-of-concept-extensions.md)
+- [Counting a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-a-finite-cartesian-product/counting-a-finite-cartesian-product.md)
+- [Indexing a finite type by its cardinal](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/indexing-a-finite-type-by-its-cardinal/indexing-a-finite-type-by-its-cardinal.md)
+- [The simpler Hilbert's tenth problem SHTP](../../../first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem.md)
+- [Every polynomial equation reduces to an input of SHTP with the same solvability over ℕ](../../../first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/polynomial-equations-reduce-to-shtp.md)
+- [The simpler Hilbert's tenth problem SHTP is undecidable](../../../first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem-is-undecidable.md)
 - [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Some multi-stack machine has an undecidable halting set](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-The source reduces the solvability over $\mathbb N$ of finite systems of Diophantine equations, each of the form $x = y \cdot z$, $x = y + z$ or $x = n$, to consistency. Each variable $x$ gets a concept name $A_x$; the equations $x = n$ and $x = y + z$ become the inclusions $\top \sqsubseteq \mathrm{sat}(|A_x| = n)$ and $\top \sqsubseteq \mathrm{sat}(|A_x| = |A_y| + |A_z|)$, and an equation $x = y \cdot z$ becomes inclusions over a fresh role name $r_{\mathfrak e}$, a fresh role name $s_{\mathfrak e}$ and fresh feature names $f_{\mathfrak e}$, $g_{\mathfrak e}$, among them the two equivalences of [the lemma on $r_{\mathfrak e}$](role-forced-to-product-of-concept-extensions.md) (thesis, §9.4, pp. 126–128; extended version, Appendix C.1, pp. 27–28). A complete expansion adds pages, each resting on a source that proves it, for:
+The remaining prerequisites concern feature roles and finite systems of equations over $\mathbb N = \{0,1,\ldots\}$:
 
-- the set term $(f = \mathit{next}\,g)$ that the source builds from $\varphi_=$ (thesis, p. 126), and the relation it denotes;
-- inclusions that encode one equation $x = y \cdot z$, and a lemma that every finite model of them satisfies $|A_x^{\mathcal I}| = |A_y^{\mathcal I}| \cdot |A_z^{\mathcal I}|$;
-- a lemma that a system has a solution over $\mathbb N$ if and only if the TBox built from these inclusions is consistent;
-- the computability of the TBox from the system, and the effective passage from a polynomial equation with integer coefficients, as on the page [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md), to a finite system of the three forms with the same solvability over $\mathbb N$.
+- For feature names $f$ and $g$, the set term $(f = \mathit{next}\,g)$ that the source builds from $\varphi_=$ (thesis, p. 126), and a set term for its converse. In every finite interpretation $\mathcal I$, the first term evaluated at $d \in \Delta^{\mathcal I}$ contains $e \in \Delta^{\mathcal I}$ if and only if the second evaluated at $e$ contains $d$, even for partial features. When $f^{\mathcal I}(d)$ and $g^{\mathcal I}(e)$ are both defined, membership is equivalent to equality of these values.
+- For concept names $A_x,A_y,A_z$, a finite set of inclusions with fresh auxiliary roles and features such that a finite interpretation of the concept names extends on the same domain to a model exactly when $|A_x^{\mathcal I}| = |A_y^{\mathcal I}|\cdot|A_z^{\mathcal I}|$, including when either factor is zero.
+- A computable map from finite systems of equations $x = n$, $x = y + z$ or $x = y \cdot z$, with variables $x,y,z$ and constants $n \in \mathbb N$, to $\mathcal{ALCSCC}^{++}(\mathcal D)$ TBoxes that are consistent if and only if the systems have solutions over $\mathbb N$.
 
 The lead is the construction of §9.4 of the thesis (pp. 126–128), which is Appendix C.1 of the extended version (pp. 27–28).
 

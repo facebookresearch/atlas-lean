@@ -5,4 +5,4 @@ gives the same row as updating and then translating by $v$. The row need not enc
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Equivariance of the update on arbitrary lattice rows is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Equivariance of the update on arbitrary lattice rows is proved here.

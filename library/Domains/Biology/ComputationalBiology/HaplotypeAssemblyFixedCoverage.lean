@@ -114,27 +114,9 @@ open scoped ENNReal NNReal
 
 variable {n : ℕ}
 
-private theorem readLaw_singleton' (p : ℝ) (S : Fin n → Bool) (r : Read n) :
-    readLaw p S {r} = ENNReal.ofReal (readProb p S r) := by
-  rw [readLaw, Measure.sum_smul_dirac_singleton]
-
-private theorem theta_nonneg' {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : 0 ≤ theta p := by
-  unfold theta
-  have : 0 ≤ 1 - p := by linarith
-  positivity
-
 private theorem theta_le_half' (p : ℝ) : theta p ≤ 1 / 2 := by
   unfold theta
   nlinarith [sq_nonneg (2 * p - 1)]
-
-private theorem readProb_nonneg' {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (S : Fin n → Bool)
-    (r : Read n) : 0 ≤ readProb p S r := by
-  obtain ⟨i, a, b⟩ := r
-  rw [readProb_eq]
-  have h0 := theta_nonneg' hp0 hp1
-  have h1 := theta_le_half' p
-  refine mul_nonneg (by positivity) ?_
-  split_ifs <;> linarith
 
 /-- The histogram of a finite sequence of reads. -/
 private def hist (N : ℕ) (x : Fin N → Read n) : Observation n := fun i ab => #{j | x j = (i, ab)}
@@ -145,7 +127,7 @@ private noncomputable def seqWeight (p : ℝ) (S : Fin n → Bool) {N : ℕ} (x 
 
 private theorem seqWeight_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (S : Fin n → Bool) {N : ℕ}
     (x : Fin N → Read n) : 0 ≤ seqWeight p S x :=
-  Finset.prod_nonneg fun j _ => readProb_nonneg' hp0 hp1 S (x j)
+  Finset.prod_nonneg fun j _ => readProb_nonneg hp0 hp1 S (x j)
 
 private theorem fixedObsLaw_real_eq {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (S : Fin n → Bool) (N : ℕ)
     (Q : Observation n → Prop) [DecidablePred Q] :
@@ -162,7 +144,7 @@ private theorem fixedObsLaw_real_eq {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (S
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [Measure.pi_singleton, ENNReal.toReal_prod]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [readLaw_singleton', ENNReal.toReal_ofReal (readProb_nonneg' hp0 hp1 S _)]
+  rw [readLaw_singleton, ENNReal.toReal_ofReal (readProb_nonneg hp0 hp1 S _)]
 
 /-- Reads of pair `i` reporting parity `d`, counted in a sequence. -/
 private theorem parityCount_hist (N : ℕ) (x : Fin N → Read n) (i : Fin (n - 1)) (d : Bool) :
@@ -277,21 +259,10 @@ private theorem fail_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hn : 2 ≤ n)
         exact sum_seq_prod N fun r => readProb p S r * cf i (parity S i) a b r
     _ = _ := by rw [sum_readProb_cf hn]
 
-private theorem sum_readProb' {p : ℝ} (hn : 2 ≤ n) (S : Fin n → Bool) :
-    ∑ r, readProb p S r = 1 := by
-  have h := sum_readProb_cf (p := p) hn S ⟨0, by omega⟩ 1 1
-  have h1 : ∀ r : Read n, cf ⟨0, by omega⟩ (parity S ⟨0, by omega⟩) 1 1 r = 1 := by
-    intro r
-    unfold cf
-    split_ifs <;> rfl
-  simp only [h1, mul_one] at h
-  rw [h]
-  ring
-
 private theorem sum_seqWeight {p : ℝ} (hn : 2 ≤ n) (S : Fin n → Bool) (N : ℕ) :
     ∑ x : Fin N → Read n, seqWeight p S x = 1 := by
   simp_rw [seqWeight]
-  rw [sum_seq_prod, sum_readProb' hn, one_pow]
+  rw [sum_seq_prod, sum_readProb hn, one_pow]
 
 /-- The Bhattacharyya coefficient `2 √(θ (1 - θ))` of the parity of one read. -/
 private noncomputable def rho (p : ℝ) : ℝ := 2 * √(theta p * (1 - theta p))
@@ -302,7 +273,7 @@ private theorem fail_le_rho {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hn : 2 �
     ∑ x : Fin N → Read n with
         parityCount (hist N x i) (parity S i) ≤ parityCount (hist N x i) (!parity S i),
         seqWeight p S x ≤ (1 - ((n - 1 : ℕ) : ℝ)⁻¹ * (1 - rho p)) ^ N := by
-  have ht0 := theta_nonneg' hp0 hp1
+  have ht0 := theta_nonneg hp0 hp1
   have ht1 := theta_le_half' p
   rcases ht0.eq_or_lt with h0 | h0
   · -- no read has the wrong parity
@@ -314,7 +285,7 @@ private theorem fail_le_rho {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hn : 2 �
       rw [parityCount_hist, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
       rintro j - ⟨hj1, hj2⟩
       have hpos : 0 < readProb p S (x j) := by
-        rcases (readProb_nonneg' hp0 hp1 S (x j)).eq_or_lt with h | h
+        rcases (readProb_nonneg hp0 hp1 S (x j)).eq_or_lt with h | h
         · exfalso
           have : seqWeight p S x = 0 := Finset.prod_eq_zero (Finset.mem_univ j) h.symm
           linarith
@@ -553,18 +524,9 @@ private theorem seqWeight_ofParities (p : ℝ) (L : Fin (n - 1) → Bool) {N : �
   rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, Finset.prod_pow_eq_pow_sum,
     parityCount_hist, parityCount_hist, Finset.card_filter, Finset.card_filter]
 
-private theorem pow_mul_pow_le' {A B : ℝ} (hB : 0 ≤ B) (hBA : B ≤ A) {u v : ℕ} (huv : u ≤ v) :
-    A ^ u * B ^ v ≤ A ^ v * B ^ u := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le huv
-  have hA : 0 ≤ A := hB.trans hBA
-  rw [pow_add, pow_add]
-  have h1 : B ^ d ≤ A ^ d := pow_le_pow_left₀ hB hBA d
-  have h2 : 0 ≤ A ^ u * B ^ u := by positivity
-  nlinarith
-
 private theorem lik_le_majP {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (L : Fin (n - 1) → Bool)
     (ω : Observation n) : lik p L ω ≤ lik p (majP ω) ω := by
-  have ht0 := theta_nonneg' hp0 hp1
+  have ht0 := theta_nonneg hp0 hp1
   have ht1 := theta_le_half' p
   refine Finset.prod_le_prod₀
     (fun k _ => mul_nonneg (pow_nonneg (by linarith) _) (pow_nonneg (by linarith) _)) fun k _ => ?_
@@ -581,7 +543,7 @@ private theorem lik_le_majP {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (L : Fin (
         omega
       · simp only [h, decide_false, Bool.not_false]
         omega
-    exact pow_mul_pow_le' (by positivity) (by linarith) hle
+    exact pow_mul_pow_le (by positivity) (by linarith) hle
 
 private theorem bayes_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (N : ℕ)
     (F : (Fin N → Read n) → Fin (n - 1) → Bool) :
@@ -612,7 +574,7 @@ private theorem sum_tail {p : ℝ} (hn : 2 ≤ n) (S : Fin n → Bool) (k : ℕ)
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun y _ => ?_
   split_ifs
-  · rw [← Finset.sum_mul, sum_readProb' hn, one_mul]
+  · rw [← Finset.sum_mul, sum_readProb hn, one_mul]
   · simp
 
 /-- The Bayes success, summed over the parities, of the majority calls from `N` reads. -/

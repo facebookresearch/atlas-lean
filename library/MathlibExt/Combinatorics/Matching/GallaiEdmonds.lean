@@ -7,10 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `2a4dcd009357b93b103d542487dfaa3fa6765d77`.
-
 Original formalization by vonbers (@vonbo); ported with attribution.
-Source: formal-math commit `e369bf2e` (PR #5951).
 -/
 
 module
@@ -18,6 +15,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Combinatorics.SimpleGraph.Tutte
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Combinatorics.SimpleGraph.Subgraph
@@ -60,10 +58,8 @@ states a deliberately weakened structural hypothesis as
 over every maximum matching) with its immediate conditional counting
 corollaries; see the weakening note at the declaration.
 
-Scope note: the unconditional proof of the structure theorem (factor-critical
-`D`-components, perfect matching on `C`) requires alternating-tree / barrier
-machinery beyond this module and is left as future work; the statements here
-are the machine-checked-correct conditional forms.
+The module `MathlibExt.GraphTheory.GallaiEdmondsStructure` proves the full theorem for
+every maximum matching and derives this weaker predicate.
 -/
 
 variable {V : Type*}
@@ -216,61 +212,14 @@ theorem matching_verts_ncard_eq [Finite V] (G : SimpleGraph V)
     M.verts.ncard = 2 * M.edgeSet.ncard := by
   classical
   have := Fintype.ofFinite V
-  have : Finite (Sym2 V) := Quot.finite _
-  have := Fintype.ofFinite (Sym2 V)
-  set C := M.edgeSet.toFinset.biUnion Sym2.toFinset with hCdef
-  have hCeq : (↑C : Set V) = M.verts := by
-    ext v
-    rw [hCdef]
-    simp only [Finset.mem_coe, Finset.mem_biUnion, Sym2.mem_toFinset]
-    constructor
-    · rintro ⟨e, he, hve⟩
-      rw [Set.mem_toFinset] at he
-      exact M.mem_verts_of_mem_edge he hve
-    · intro hv
-      obtain ⟨w, hvw, -⟩ := hM hv
-      refine ⟨s(v, w), ?_, Sym2.mem_mk_left v w⟩
-      rw [Set.mem_toFinset]
-      exact SimpleGraph.Subgraph.mem_edgeSet.mpr hvw
-  have hdisj :
-      (↑M.edgeSet.toFinset : Set (Sym2 V)).PairwiseDisjoint Sym2.toFinset := by
-    intro e₁ he₁ e₂ he₂ hne
-    obtain ⟨x, y⟩ := e₁
-    obtain ⟨p, q⟩ := e₂
-    rw [Finset.mem_coe, Set.mem_toFinset] at he₁ he₂
-    rw [SimpleGraph.Subgraph.mem_edgeSet] at he₁ he₂
-    refine Finset.disjoint_left.mpr fun a ha1 ha2 => ?_
-    rw [Sym2.mem_toFinset] at ha1 ha2
-    rcases Sym2.mem_iff.mp ha1 with rfl | rfl
-    · rcases Sym2.mem_iff.mp ha2 with h | h
-      · subst h
-        have hbd : y = q := hM.eq_of_adj_left he₁ he₂
-        subst hbd
-        exact hne rfl
-      · subst h
-        have hbc : y = p := hM.eq_of_adj_left he₁ (M.adj_symm he₂)
-        subst hbc
-        exact hne Sym2.eq_swap
-    · rcases Sym2.mem_iff.mp ha2 with h | h
-      · subst h
-        have hac : x = q := hM.eq_of_adj_left (M.adj_symm he₁) he₂
-        subst hac
-        exact hne Sym2.eq_swap
-      · subst h
-        have hac : x = p :=
-          hM.eq_of_adj_left (M.adj_symm he₁) (M.adj_symm he₂)
-        subst hac
-        exact hne rfl
-  have h2 : ∀ e ∈ M.edgeSet.toFinset, (Sym2.toFinset e).card = 2 := by
-    intro e he
-    rw [Set.mem_toFinset] at he
-    exact Sym2.card_toFinset_of_not_isDiag e
-      (G.not_isDiag_of_mem_edgeSet (M.edgeSet_subset he))
-  have hcard : C.card = 2 * M.edgeSet.toFinset.card := by
-    rw [hCdef, Finset.card_biUnion hdisj]
-    rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul]
-    exact mul_comm _ _
-  rw [← hCeq, Set.ncard_coe_finset, hcard, Set.ncard_eq_toFinset_card']
+  have hdeg (v : V) : M.spanningCoe.degree v = if v ∈ M.verts then 1 else 0 := by
+    split_ifs with hv
+    · exact SimpleGraph.degree_eq_one_iff_existsUnique_adj.mpr (hM hv)
+    · exact (SimpleGraph.degree_eq_zero_iff_notMem_support _ _).mpr
+        fun ⟨_, hw⟩ => hv (M.edge_vert hw)
+  rw [← M.edgeSet_spanningCoe, ← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset,
+    ← M.spanningCoe.sum_degrees_eq_twice_card_edges, Set.ncard_eq_toFinset_card']
+  simp [hdeg, Set.toFinset]
 
 /-- Exposed vertices plus twice the matching size equals the order of the
 graph. -/
@@ -519,20 +468,16 @@ def gallaiCompOf [Finite V] (G : SimpleGraph V) (d : V) (hd : d ∈ gallaiD G) :
     rw [SimpleGraph.Subgraph.deleteVerts_verts, SimpleGraph.Subgraph.verts_top]
     simpa using hd⟩
 
-/-- The Gallai–Edmonds structural hypothesis (the *conclusion shape* of
-Diestel Theorem 2.2.3 in the 5th edition — Theorem 2.3.1 in the 4th — as a
-predicate): the components of `G[D]` are
-factor-critical, `G[C]` has a perfect matching, and `A` is matched into
-distinct components of `G[D]`.
+/-- **Weak Gallai–Edmonds decomposition.** Let $D,A,C$ be the Gallai–Edmonds partition of a finite
+simple graph $G$. In each component of $G[D]$, deleting any one vertex leaves a graph with a
+perfect matching. There is a perfect matching of $G[C]$, and there is a matching of $G$ that
+pairs each vertex of $A$ with a vertex of $D$, in different components for different vertices
+of $A$. This last matching need not be maximum or extend the matchings in $C$ or the components.
 
-Weakening note: this is deliberately weaker than the full theorem. Diestel
-quantifies over *every maximum matching*; here the `A`-matching is an
-arbitrary matching, not required to be maximum nor to extend the
-component/`C` matchings. The unconditional proof (that every graph satisfies
-this predicate in its full maximum-matching form) requires alternating-tree /
-barrier machinery beyond this module (see the module docstring) and is left
-as future work. The projections and counting corollaries below are the
-machine-checked-correct conditional forms. -/
+Source: D. B. West, *A short proof of the Berge–Tutte Formula and the Gallai–Edmonds Structure
+Theorem*, [Theorem 5(a,b), pp. 3–4](https://dwest.web.illinois.edu/pubs/galledm.pdf#page=3),
+for the stronger statement about every maximum matching. This predicate requires only the stated
+existence properties. -/
 def IsGallaiEdmondsDecomp [Finite V] (G : SimpleGraph V) : Prop :=
   (∀ c : (gallaiGraphD G).ConnectedComponent,
     IsFactorCritical ((gallaiGraphD G).induce c.supp)) ∧

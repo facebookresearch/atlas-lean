@@ -13,33 +13,36 @@ import all CSLibExt.Complexity.NPComplete.UnitOpenShopDelaysWeightedMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnitOpenShopDelaysWeighted
 
-open MetaMathlibExt.BitstringEncoding Computability
+open MetaMathlibExt.BitstringEncoding
 open UnitFlowShopDelaysWeighted (UnitFlowShopDelaysWeightedInstance)
 
 example : unitOpenShopDelaysWeightedDec ∈ Cslib.Complexity.NP :=
   unitOpenShopDelaysWeighted_mem_NP
 
-private def input (js : List (ℕ × ℕ)) (K : ℕ) :=
-  bitEncode ((js, K) : UnitFlowShopDelaysWeightedInstance)
+example : unitOpenShopDelaysWeightedDec [true] = false := by
+  have h : bitDecode (α := UnitFlowShopDelaysWeightedInstance) [true] = none := by decide
+  simp [unitOpenShopDelaysWeightedDec, h]
 
-example : verify (input [] 0, []) = true := by decide
-example : verify ([true], []) = false := by decide
+example : verify (([], 0), []) = true := by decide
+-- A zip must not hide missing or extra start times.
+example : verify (([(1, 3)], 9), []) = false := by decide
+example : verify (([], 0), [(2, 0)]) = false := by decide
 
--- Machine 1 goes first. The two lines of the table certify 3 * 2 via 1 * 2.
-private def sample (n S p : ℕ) :=
-  put n (put 2 (put 0 (put 1 (put S (rows [put 3 (encodeNat p), put 1 (encodeNat 2)])))))
-
-example : verify (input [(1, 3)] 9, rows [sample 1 9 6]) = true := by decide
-example : verify (input [(1, 3)] 8, rows [sample 1 9 6]) = false := by decide
--- A false partial product would bring the cost within budget.
-example : verify (input [(1, 3)] 8, rows [sample 1 8 5]) = false := by decide
+-- Machine 1 goes first. The job finishes at 3, so its weighted cost is 9.
+example : verify (([(1, 3)], 9), [(2, 0)]) = true := by decide
+example : verify (([(1, 3)], 8), [(2, 0)]) = false := by decide
+-- The cost is computed from the starts; a claimed product of 5 cannot lower it to 8.
+example : cost ((1, 3), (2, 0)) = 3 + 6 ∧ cost ((1, 3), (2, 0)) ≠ 3 + 5 := by decide
 -- Increasing the delay makes the same starts illegal.
-example : verify (input [(2, 3)] 9, rows [sample 1 9 6]) = false := by decide
--- Equal starts cannot be reused by two positive-weight jobs.
-example : verify (input [(1, 3), (1, 3)] 18, rows [sample 2 18 6, sample 1 9 6]) = false := by
-  decide +kernel
--- An uncharged job needs just a label, even when its delay exceeds the whole budget.
-example : verify (input [(1, 3), (100, 0)] 9, rows [sample 2 9 6, put 1 []]) = true := by
-  decide
+example : verify (([(2, 3)], 9), [(2, 0)]) = false := by decide
+-- Two charged jobs may swap machines but cannot reuse a start on either machine.
+example : verify (([(1, 3), (1, 3)], 18), [(2, 0), (0, 2)]) = true := by decide
+example : verify (([(1, 3), (1, 3)], 17), [(2, 0), (0, 2)]) = false := by decide
+example : verify (([(1, 3), (1, 3)], 18), [(2, 0), (2, 0)]) = false := by decide
+example : verify (([(1, 3), (1, 3)], 24), [(2, 0), (2, 4)]) = false := by decide
+example : verify (([(1, 3), (1, 3)], 21), [(2, 0), (3, 0)]) = false := by decide
+-- An uncharged job can use a placeholder even when its delay exceeds the whole budget.
+example : verify (([(1, 3), (100, 0)], 9), [(2, 0), (0, 0)]) = true := by decide
+example : verify (([(100, 0), (1, 3)], 9), [(0, 0), (2, 0)]) = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopDelaysWeighted

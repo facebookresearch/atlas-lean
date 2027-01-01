@@ -68,37 +68,18 @@ every term $t$ of the simply typed lambda calculus with references, renaming $t$
 the same term as renaming $t$ by $\rho'$. -/
 theorem rename_congr {ρ ρ' : Nat → Nat} (h : ∀ x, ρ x = ρ' x) (t : Term Base) :
     rename ρ t = rename ρ' t := by
-  induction t generalizing ρ ρ' with
-  | var x => simp [h]
-  | lam T body ih =>
-      simp only [rename_lam]
-      congr 1
-      apply ih
-      intro x
-      cases x <;> simp [h]
-  | app f a ihf iha => simp [ihf h, iha h]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih h]
-  | deref t ih => simp [ih h]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁ h, ih₂ h]
+  rw [funext h]
 
 /-- **Renaming by the identity.** For every term $t$ of the simply typed lambda calculus with
 references, renaming the de Bruijn variables of $t$ by the identity map of $\mathbb{N}$ gives
 back $t$. -/
 @[simp] theorem rename_id (t : Term Base) : rename id t = t := by
   induction t with
-  | var => rfl
   | lam T body ih =>
       simp only [rename_lam]
       rw [rename_congr (ρ' := id) (fun x => by cases x <;> rfl)]
       rw [ih]
-  | app f a ihf iha => simp [ihf, iha]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih]
-  | deref t ih => simp [ih]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁, ih₂]
+  | _ => simp [*]
 
 /-- **Composition of renamings.** For all renamings $\rho, \rho' : \mathbb{N} \to \mathbb{N}$ of
 de Bruijn variables and every term $t$ of the simply typed lambda calculus with references,
@@ -107,19 +88,13 @@ by the composite $\rho' \circ \rho$. -/
 theorem rename_rename (ρ ρ' : Nat → Nat) (t : Term Base) :
     rename ρ' (rename ρ t) = rename (ρ' ∘ ρ) t := by
   induction t generalizing ρ ρ' with
-  | var => rfl
   | lam T body ih =>
       simp only [rename_lam, ih]
       congr 1
       apply rename_congr
       intro x
       cases x <;> rfl
-  | app f a ihf iha => simp [ihf, iha]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih]
-  | deref t ih => simp [ih]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁, ih₂]
+  | _ => simp [*]
 
 /-- **Substitution respects pointwise equality.** Let $\sigma, \sigma'$ be parallel substitutions,
 each sending every de Bruijn index to a term of the simply typed lambda calculus with references,
@@ -127,37 +102,18 @@ with $\sigma(x) = \sigma'(x)$ for every $x \in \mathbb{N}$. Then for every term 
 $\sigma$ to $t$ gives the same term as applying $\sigma'$ to $t$. -/
 theorem subst_congr {σ σ' : Nat → Term Base} (h : ∀ x, σ x = σ' x) (t : Term Base) :
     subst σ t = subst σ' t := by
-  induction t generalizing σ σ' with
-  | var x => simp [h]
-  | lam T body ih =>
-      simp only [subst_lam]
-      congr 1
-      apply ih
-      intro x
-      cases x <;> simp [h]
-  | app f a ihf iha => simp [ihf h, iha h]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih h]
-  | deref t ih => simp [ih h]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁ h, ih₂ h]
+  rw [funext h]
 
 /-- **Substitution by variables is the identity.** For every term $t$ of the simply typed lambda
 calculus with references, applying the parallel substitution that sends each de Bruijn index $x$
 to the variable term $x$ gives back $t$. -/
 @[simp] theorem subst_id (t : Term Base) : subst .var t = t := by
   induction t with
-  | var => rfl
   | lam T body ih =>
       simp only [subst_lam]
       rw [subst_congr (σ' := .var) (fun x => by cases x <;> rfl)]
       rw [ih]
-  | app f a ihf iha => simp [ihf, iha]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih]
-  | deref t ih => simp [ih]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁, ih₂]
+  | _ => simp [*]
 
 /-- **Renaming then substituting.** Let $\rho : \mathbb{N} \to \mathbb{N}$ be a renaming of de
 Bruijn variables, $\sigma$ a parallel substitution sending each index to a term of the simply
@@ -166,19 +122,13 @@ $\sigma$ gives the same term as applying the substitution $\sigma \circ \rho$ to
 theorem subst_rename (ρ : Nat → Nat) (σ : Nat → Term Base) (t : Term Base) :
     subst σ (rename ρ t) = subst (σ ∘ ρ) t := by
   induction t generalizing ρ σ with
-  | var => rfl
   | lam T body ih =>
       simp only [rename_lam, subst_lam, ih]
       congr 1
       apply subst_congr
       intro x
       cases x <;> rfl
-  | app f a ihf iha => simp [ihf, iha]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih]
-  | deref t ih => simp [ih]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁, ih₂]
+  | _ => simp [*]
 
 /-- **Substituting then renaming.** Let $\rho : \mathbb{N} \to \mathbb{N}$ be a renaming of de
 Bruijn variables, $\sigma$ a parallel substitution sending each index to a term of the simply
@@ -188,7 +138,6 @@ index $x$ to the renaming of $\sigma(x)$ by $\rho$. -/
 theorem rename_subst (ρ : Nat → Nat) (σ : Nat → Term Base) (t : Term Base) :
     rename ρ (subst σ t) = subst (rename ρ ∘ σ) t := by
   induction t generalizing ρ σ with
-  | var => rfl
   | lam T body ih =>
       simp only [rename_lam, subst_lam, ih]
       congr 1
@@ -199,12 +148,7 @@ theorem rename_subst (ρ : Nat → Nat) (σ : Nat → Term Base) (t : Term Base)
       | succ x =>
           simp only [Function.comp_apply, liftSub_succ, rename_rename]
           exact rename_congr (fun _ => rfl) _
-  | app f a ihf iha => simp [ihf, iha]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih]
-  | deref t ih => simp [ih]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁, ih₂]
+  | _ => simp [*]
 
 /-- **Composition of substitutions in the lambda calculus with references.** For all parallel
 substitutions $\sigma, \tau$, each sending every de Bruijn index to a term of the simply typed
@@ -214,7 +158,6 @@ the result of applying $\tau$ to $\sigma(x)$. -/
 theorem subst_subst (σ τ : Nat → Term Base) (t : Term Base) :
     subst τ (subst σ t) = subst (fun x => subst τ (σ x)) t := by
   induction t generalizing σ τ with
-  | var => rfl
   | lam T body ih =>
       simp only [subst_lam, ih]
       congr 1
@@ -225,12 +168,7 @@ theorem subst_subst (σ τ : Nat → Term Base) (t : Term Base) :
       | succ x =>
           simp only [liftSub_succ, subst_rename, rename_subst]
           exact subst_congr (fun _ => rfl) _
-  | app f a ihf iha => simp [ihf, iha]
-  | unit => rfl
-  | loc => rfl
-  | ref t ih => simp [ih]
-  | deref t ih => simp [ih]
-  | assign t₁ t₂ ih₁ ih₂ => simp [ih₁, ih₂]
+  | _ => simp [*]
 
 /-- **Instantiating a shifted term.** For all terms $t$ and $s$ of the simply typed lambda calculus
 with references, shift every free de Bruijn variable of $t$ up by one (rename by

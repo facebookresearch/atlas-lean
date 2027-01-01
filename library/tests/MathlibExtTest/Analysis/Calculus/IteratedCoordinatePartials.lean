@@ -35,3 +35,10 @@ example {x : Plane} (hx : x ∈ ball (0 : Plane) 1) :
   have hp : ([1, 0, 0] : List (Fin 2)).Perm [0, 0, 1] :=
     (List.Perm.swap 0 1 [0]).trans ((List.Perm.swap 0 1 []).cons 0)
   exact coordinatePartials_perm isOpen_ball hp (cubic_smooth 3).contDiffOn hx
+
+-- On the unit ball a mixed second partial of the cubic is a value of its second Fréchet
+-- derivative.
+example {x : Plane} (hx : x ∈ ball (0 : Plane) 1) :
+    partialDeriv (partialDeriv cubic 1) 0 x =
+      fderiv ℝ (fderiv ℝ cubic) x (Pi.single 0 1) (Pi.single 1 1) :=
+  two_partials isOpen_ball (cubic_smooth 2).contDiffOn 1 0 hx

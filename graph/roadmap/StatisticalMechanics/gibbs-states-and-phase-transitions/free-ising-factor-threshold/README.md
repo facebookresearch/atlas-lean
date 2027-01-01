@@ -16,3 +16,4 @@ The OpenAI preprint dated 26 September 2026 claims the sharp threshold and gives
 
 - D. Nam, A. Sly and L. Zhang, *Ising model on trees and factors of IID*, Communications in Mathematical Physics 389 (2022), 1009–1046, [DOI](https://doi.org/10.1007/s00220-021-04260-2), [arXiv version](https://arxiv.org/abs/2012.09484v2): abstract and Section 1.
 - OpenAI, *The sharp factor-of-IID threshold for the free Ising model on regular trees* (26 September 2026), [unrefereed preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-sharp-factor-of-IID-threshold-for-the-free-Ising-model-on-regular-trees-September-26-2026/article.pdf).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

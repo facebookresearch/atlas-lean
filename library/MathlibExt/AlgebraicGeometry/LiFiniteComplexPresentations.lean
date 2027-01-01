@@ -85,7 +85,8 @@ structure Replacement (L : LiCechObstructionComplexes.Data A) where
     DerivedCategory.Q.obj (complexAt matrix A 2)
 
 /-- Source terms and differential coincide with the actual tensor matrix;
-the log cochains remain the specified geometric Cech object. -/
+the log cochains of `L` are not constrained here, and their comparison with the geometric Cech
+object must be given separately. -/
 structure SourceBinding (L : LiCechObstructionComplexes.Data A) where
   zero : L.zero ≅ leftCoefficient F I
   one : L.one ≅ rightCoefficient F I

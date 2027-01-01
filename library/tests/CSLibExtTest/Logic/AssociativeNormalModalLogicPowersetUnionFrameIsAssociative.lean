@@ -33,6 +33,10 @@ example : ∃ z, Frame.rel powersetUnionFrame ({0, 1, 2} : Set ℕ) {0} z ∧
       tauto,
       (Set.singleton_union (a := 0) (s := {1})).symm⟩
 
+-- Every formula valid on all associative frames is in the frame's logic.
+example (φ : Formula ℕ) (h : AK2.{0, 0} φ) : φ ∈ powersetUnionLogic :=
+  h (Set ℕ) powersetUnionFrame powersetUnionFrame_isAssociative
+
 -- Associativity makes the subsets of the frame a Boolean semigroup under the binary diamond.
 example : BooleanSemigroup (Set (Set ℕ)) :=
   Frame.complexAlgebra powersetUnionFrame powersetUnionFrame_isAssociative

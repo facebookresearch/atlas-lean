@@ -23,28 +23,28 @@ reliably distinguish one pulse from two. This is not a claim of
 instability in every parameter metric: their Wasserstein-1 distance is
 $\varepsilon$, which does tend to zero.
 
+## Depends on
+
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
+- [Wasserstein distance](../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md), for the exponent $1$
+
 ## Background
 
 - [Single-pulse exponential ancestry covariance](poisson-switch-markov-model-of-local-ancestry-al.md)
 
+## Proof depends on
+
+- [Sharp support separation for two exponential records on a grid](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/sharp-support-separation-for-two-exponential-records-on-a-grid.md), for the uniqueness: a nonempty open interval contains $2k$ equally spaced points
+- [Mixtures of exponentials with disjoint rates and close Laplace transforms](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/mixtures-of-exponentials-with-disjoint-rates-and-close-laplace-transforms.md), the case $n=2$, for the bound
+- [Wasserstein distance as an infimum over couplings](../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-eq-i-inf.md), for the distance $\varepsilon$: the product is the only coupling with a point mass
+
 ## Expansion
 
-Choose a point $d_0$ inside the interval and differentiate $j=0,\ldots,k-1$
-times. The unknowns $w_i e^{-T_i d_0}$ solve a Vandermonde system with
-matrix $((-T_i)^j)_{j,i}$. Its determinant is nonzero for distinct rates,
-so all coefficients vanish. Comparing two representations reduces to
-this statement on the union of their rate sets.
-For the bound, $\cosh u-1\le u^2e^{|u|}/2$ gives
-$e^{-d}(\cosh(\varepsilon d)-1)\le\varepsilon^2 d^2e^{-d/2}/2$.
-The maximum of $d^2e^{-d/2}$ is $16e^{-2}$, so the result follows from
-$8e^{-2}<2$.
-
-Injectivity for arbitrary finite measures on $[0,\infty)$ is the separate
-[uniqueness theorem for Laplace transforms](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md); the finite Vandermonde
-argument above does not establish it.
+The uniqueness, the bound and the Wasserstein distance follow from the pages under Proof depends on. The page stays marked as not ready because its results are derived here and have no Lean proof. A further expansion says how many pulses can be told apart from a decay curve that is known up to a given error. It needs a model of the measurement error, which has to be taken from a source on the dating of admixture.
 
 ## Related topics
 
+- [Exponential sample complexity of inferring structured population histories from coalescence times](../f-statistics/coalescence-times-f-statistics-and-pca/identifiability-of-structured-population-histories/exponential-sample-complexity-of-inferring-structured-population-histories.md)
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
 
 ## Sources

@@ -282,10 +282,4 @@ theorem zero_le_genericSeshadriConstant : 0 ≤ genericSeshadriConstant := by
   exact (Real.sInf_nonneg (fun _ hr => seshadriRatios_nonneg hr)).trans
     (le_csSup bddAbove_genericSeshadriSet hmem)
 
-theorem seshadriConstant10_nonneg : 0 ≤ seshadriConstant10 :=
-  zero_le_genericSeshadriConstant
-
-theorem seshadriConstant10_le_one : seshadriConstant10 ≤ 1 :=
-  genericSeshadriConstant_le_one
-
 end MathlibExt.AlgebraicGeometry.SeshadriConstant

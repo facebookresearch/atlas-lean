@@ -14,7 +14,6 @@ public import MathlibExt.Combinatorics.ArithmeticalStructureCoconutTreeCoconutSm
 import Mathlib.Algebra.BigOperators.Finprod
 import Mathlib.Data.Fin.SuccPred
 import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Finset.Max
 import Mathlib.Data.Set.Card
 import Mathlib.Order.Fin.Basic
 import Mathlib.Order.Monotone.Basic
@@ -124,89 +123,16 @@ private theorem no_zero_path {s : ℕ} (hs : 1 ≤ s)
   have hpos : 0 < d (.inr j0) * r (.inr j0) := Nat.mul_pos (h.1 _) (h.2.1 _)
   omega
 
-private theorem first_eq {p s : ℕ} (hp : 1 ≤ p)
-    {d r : Fin (p + 1) ⊕ Fin s → ℕ} (h : IsArithmeticalStructure (coconutTree (p + 1) s) d r)
-    {i : Fin (p + 1)} (hi : i.val = 0) :
-    d (.inl i) * r (.inl i) = r (.inl ⟨1, by omega⟩) := by
-  have hset : {w | (coconutTree (p + 1) s).Adj (.inl i) w} = {Sum.inl ⟨1, by omega⟩} := by
-    ext (j | j)
-    · rw [Set.mem_ofPred_eq, coconutTree_adj_inl_inl, Set.mem_singleton_iff]
-      constructor
-      · rintro (hh | hh)
-        · have hjval : j.val = 1 := by omega
-          exact congrArg Sum.inl (Fin.ext (by simpa using hjval))
-        · have hfalse : False := by omega
-          exact False.elim hfalse
-      · intro hj
-        have hval : j.val = 1 := Fin.ext_iff.mp (Sum.inl.inj hj)
-        left
-        omega
-    · have hne : i.val ≠ p := by omega
-      rw [Set.mem_ofPred_eq, coconutTree_adj_inl_inr]
-      simp [Set.mem_singleton_iff, hne]
-  rw [h.2.2.1 (.inl i), hset, finsum_mem_singleton]
-
-private theorem interior_eq {p s : ℕ}
-    {d r : Fin (p + 1) ⊕ Fin s → ℕ} (h : IsArithmeticalStructure (coconutTree (p + 1) s) d r)
-    {i : Fin (p + 1)} (hi0 : 0 < i.val) (hi : i.val < p) :
-    d (.inl i) * r (.inl i)
-      = r (.inl ⟨i.val - 1, by omega⟩) + r (.inl ⟨i.val + 1, by omega⟩) := by
-  have hne : (Sum.inl ⟨i.val - 1, by omega⟩ : Fin (p + 1) ⊕ Fin s)
-      ≠ Sum.inl ⟨i.val + 1, by omega⟩ := by
-    intro hh
-    have hval := Fin.ext_iff.mp (Sum.inl.inj hh)
-    simp only at hval
-    omega
-  have hset : {w | (coconutTree (p + 1) s).Adj (.inl i) w}
-      = {Sum.inl ⟨i.val - 1, by omega⟩} ∪ {Sum.inl ⟨i.val + 1, by omega⟩} := by
-    ext (j | j)
-    · rw [Set.mem_ofPred_eq, coconutTree_adj_inl_inl, Set.mem_union, Set.mem_singleton_iff,
-        Set.mem_singleton_iff]
-      constructor
-      · rintro (hh | hh)
-        · right
-          have hjval : j.val = i.val + 1 := by omega
-          exact congrArg Sum.inl (Fin.ext (by simpa using hjval))
-        · left
-          have hjval : j.val = i.val - 1 := by omega
-          exact congrArg Sum.inl (Fin.ext (by simpa using hjval))
-      · rintro (hj | hj)
-        · have hval : j.val = i.val - 1 := by simpa using Fin.ext_iff.mp (Sum.inl.inj hj)
-          right
-          omega
-        · have hval : j.val = i.val + 1 := by simpa using Fin.ext_iff.mp (Sum.inl.inj hj)
-          left
-          omega
-    · have hleaf : i.val ≠ p := by omega
-      rw [Set.mem_ofPred_eq, coconutTree_adj_inl_inr]
-      simp [Set.mem_singleton_iff, hleaf]
-  have hdisj : Disjoint
-      ({Sum.inl ⟨i.val - 1, by omega⟩} : Set (Fin (p + 1) ⊕ Fin s))
-      ({Sum.inl ⟨i.val + 1, by omega⟩} : Set (Fin (p + 1) ⊕ Fin s)) := by
-    rw [Set.disjoint_left]
-    intro x hx hy
-    simp only [Set.mem_singleton_iff] at hx hy
-    subst hx
-    exact hne hy
-  rw [h.2.2.1 (.inl i), hset, finsum_mem_union hdisj (Set.toFinite _) (Set.toFinite _),
-    finsum_mem_singleton, finsum_mem_singleton]
-
 private theorem exists_le_of_smooth {p s : ℕ}
     {x : (Fin (p + 1) ⊕ Fin s → ℕ) × (Fin (p + 1) ⊕ Fin s → ℕ)}
     (hx : IsArithmeticalStructure (coconutTree (p + 1) s) x.1 x.2) {i : Fin (p + 1)}
     (hi : i.val < p) (hd : x.1 (.inl i) = 1) :
     ∃ k : Fin (p + 1), i.val < k.val ∧ x.2 (.inl k) ≤ x.2 (.inl i) := by
-  have hp : 1 ≤ p := by omega
-  by_cases hi0 : i.val = 0
-  · refine ⟨⟨1, by omega⟩, by change i.val < 1; omega, ?_⟩
-    have heq := first_eq hp hx hi0
-    rw [hd, one_mul] at heq
-    omega
-  · have hi0pos : 0 < i.val := Nat.pos_of_ne_zero hi0
-    refine ⟨⟨i.val + 1, by omega⟩, by change i.val < i.val + 1; omega, ?_⟩
-    have heq := interior_eq hx hi0pos hi
-    rw [hd, one_mul] at heq
-    omega
+  refine ⟨⟨i.val + 1, Nat.succ_lt_succ hi⟩, Nat.lt_succ_self _, ?_⟩
+  have heq := hx.2.2.1 (.inl i)
+  rw [hd, one_mul, coconutTree.finsum_adj_inl] at heq
+  rw [heq, ← coconutTree.levelSum_path x.2]
+  exact Nat.le_add_left _ _
 
 end IsArithmeticalStructure
 
@@ -235,24 +161,13 @@ private theorem embedding_of_ancestor {p s q tm : ℕ}
         fun j => hf1path j, fun l => hf1leaf l, ?_⟩
       intro m hm
       have hne : m ≠ i := by
-        intro hcontra
-        subst hcontra
+        rintro rfl
         obtain ⟨k, hlt, hle⟩ := IsArithmeticalStructure.exists_le_of_smooth hx hi hd
-        have hlt' := hm k hlt
-        omega
-      obtain ⟨j0, hj0⟩ := Fin.exists_succAbove_eq hne
-      have hj0min : ∀ k, j0.val < k.val → (coconutSmoothPath i x).2 (.inl j0)
-          < (coconutSmoothPath i x).2 (.inl k) := by
-        intro k hk
-        have hlt1 : j0 < k := Fin.lt_def.mpr hk
-        have hsucc := (Fin.strictMono_succAbove i) hlt1
-        have hval := Fin.lt_def.mp hsucc
-        rw [hj0] at hval
-        change x.2 (.inl (i.succAbove j0)) < x.2 (.inl (i.succAbove k))
-        rw [hj0]
-        exact hm _ hval
-      obtain ⟨j, hj⟩ := hf1min j0 hj0min
-      exact ⟨j, by simp only [hj, hj0]⟩
+        exact (hm k hlt).not_ge hle
+      obtain ⟨j0, rfl⟩ := Fin.exists_succAbove_eq hne
+      obtain ⟨j, hj⟩ := hf1min j0 fun k hk =>
+        hm (i.succAbove k) (Fin.strictMono_succAbove i (Fin.lt_def.mpr hk))
+      exact ⟨j, congrArg i.succAbove hj⟩
   | smoothLeaf x y l hd h1 ih =>
       intro ht _ _
       have hle := (le h1).2
@@ -262,37 +177,6 @@ end CoconutAncestor
 
 namespace RightMin
 
-private theorem exists_min_of_not_min {p : ℕ} (a : Fin p → ℕ) {i : Fin p}
-    (h : ∃ k, i.val < k.val ∧ a k ≤ a i) :
-    ∃ m, i.val < m.val ∧ a m ≤ a i ∧ ∀ l, m.val < l.val → a m < a l := by
-  classical
-  let S : Finset (Fin p) := Finset.univ.filter (fun k => i.val < k.val ∧ a k ≤ a i)
-  have hSnonempty : S.Nonempty := by
-    obtain ⟨k0, hk0lt, hk0le⟩ := h
-    exact ⟨k0, Finset.mem_filter.mpr ⟨Finset.mem_univ k0, hk0lt, hk0le⟩⟩
-  obtain ⟨m0, hm0S, hmin⟩ := Finset.exists_min_image S a hSnonempty
-  have hm0mem : i.val < m0.val ∧ a m0 ≤ a i := (Finset.mem_filter.mp hm0S).2
-  let T : Finset (Fin p) := S.filter (fun k => a k = a m0)
-  have hTnonempty : T.Nonempty := by
-    refine ⟨m0, Finset.mem_filter.mpr ⟨hm0S, rfl⟩⟩
-  obtain ⟨m, hmT, hmax⟩ := Finset.exists_max_image T (fun k => k.val) hTnonempty
-  have hmS : m ∈ S := (Finset.mem_filter.mp hmT).1
-  have hmeq : a m = a m0 := (Finset.mem_filter.mp hmT).2
-  have hmmem : i.val < m.val ∧ a m ≤ a i := (Finset.mem_filter.mp hmS).2
-  refine ⟨m, hmmem.1, hmmem.2, ?_⟩
-  intro l hl
-  by_contra hcon
-  have hle : a l ≤ a m := le_of_not_gt hcon
-  have hlS : l ∈ S := by
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ l, ?_, ?_⟩
-    · omega
-    · omega
-  have hminle : a m0 ≤ a l := hmin l hlS
-  have hleq : a l = a m0 := by omega
-  have hlT : l ∈ T := Finset.mem_filter.mpr ⟨hlS, by omega⟩
-  have hmaxle : l.val ≤ m.val := hmax l hlT
-  omega
-
 private theorem range_eq_minima {p s q : ℕ}
     {x : (Fin p ⊕ Fin s → ℕ) × (Fin p ⊕ Fin s → ℕ)}
     {y : (Fin q ⊕ Fin s → ℕ) × (Fin q ⊕ Fin s → ℕ)} {f : Fin q → Fin p}
@@ -301,31 +185,19 @@ private theorem range_eq_minima {p s q : ℕ}
     (hmono : StrictMono (fun j : Fin q => y.2 (.inl j))) :
     Set.range f = {m | ∀ k, m.val < k.val → x.2 (.inl m) < x.2 (.inl k)} := by
   ext m
-  constructor
-  · rintro ⟨j, rfl⟩
-    by_contra hcon
-    simp only [Set.mem_ofPred_eq] at hcon
-    push Not at hcon
-    obtain ⟨k, hklt, hkle⟩ := hcon
-    obtain ⟨m2, hm2lt, hm2le, hm2min⟩ := exists_min_of_not_min (fun t => x.2 (.inl t))
-      ⟨k, hklt, hkle⟩
-    obtain ⟨j2, hj2⟩ := hfmin m2 hm2min
-    have hflt : f j < f j2 := by
-      have hval : (f j).val < (f j2).val := by
-        rw [hj2]
-        exact hm2lt
-      exact Fin.lt_def.mpr hval
-    have hjlt : j < j2 := by
-      by_contra hcon2
-      have hle2 : j2 ≤ j := le_of_not_gt hcon2
-      have hmon := hfmono.monotone hle2
-      exact absurd hmon (not_le_of_gt hflt)
-    have hrlt : y.2 (.inl j) < y.2 (.inl j2) := hmono hjlt
-    rw [hfpath j, hfpath j2, hj2] at hrlt
-    omega
-  · intro hm
-    obtain ⟨j, hj⟩ := hfmin m hm
-    exact ⟨j, hj⟩
+  refine ⟨?_, hfmin m⟩
+  rintro ⟨j, rfl⟩ k
+  -- A vertex that is not a strict right minimum has a later vertex with an equal or smaller label.
+  induction k using WellFoundedGT.induction with
+  | ind k ih =>
+    intro hjk
+    by_cases hk : ∀ l, k.val < l.val → x.2 (.inl k) < x.2 (.inl l)
+    · obtain ⟨j', rfl⟩ := hfmin k hk
+      rw [← hfpath, ← hfpath]
+      exact hmono (hfmono.lt_iff_lt.mp (Fin.lt_def.mpr hjk))
+    · push Not at hk
+      obtain ⟨l, hkl, hle⟩ := hk
+      exact (ih l hkl (hjk.trans hkl)).trans_le hle
 
 end RightMin
 

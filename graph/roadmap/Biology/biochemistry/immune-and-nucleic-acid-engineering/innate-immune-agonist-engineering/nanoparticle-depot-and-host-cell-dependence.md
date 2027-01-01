@@ -4,7 +4,7 @@ In a melanoma mouse model treated with cyclic-dinucleotide-conjugated polymer na
 
 Reported statements, all abstract-scope:
 
-- Chemistry and the reported stability, loading and therapeutic-window consequences are described in [Why delivering a STING agonist is harder than finding one](./sting-agonist-delivery-constraints.md). The abstract states that the expanded therapeutic window is what enabled the long-term fate of the nanoparticles to be studied.
+- Chemistry and the reported stability, loading and therapeutic-window consequences are described in [Cathepsin-cleavable conjugation of cyclic dinucleotides to polymer nanoparticles](./cathepsin-cleavable-cdn-nanoparticle-conjugation.md). The abstract states that the expanded therapeutic window is what enabled the long-term fate of the nanoparticles to be studied.
 - Mechanistic attribution in the melanoma model: clearance depends on host-cell STING signaling, not cancer-cell STING signaling; immune memory depends on the spleen; cancer cells act as a depot releasing nanoparticles to nearby immune cells over time.
 - Framing by the authors: nanoparticle structure and nano-biointeractions control immunotherapy efficacy.
 
@@ -16,7 +16,7 @@ Research level. The page matters pedagogically because the obvious reading of "d
 
 ## Depends on
 
-- [Why delivering a STING agonist is harder than finding one](./sting-agonist-delivery-constraints.md)
+- [Cathepsin-cleavable conjugation of cyclic dinucleotides to polymer nanoparticles](./cathepsin-cleavable-cdn-nanoparticle-conjugation.md)
 - [The cGAS-STING axis as an engineering target](./cgas-sting-sensing-axis.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
 

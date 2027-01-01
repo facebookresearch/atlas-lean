@@ -8,3 +8,6 @@ The Hodge star of an inner product or perfect bilinear form, its behaviour under
 - [The Hodge star of a perfect bilinear form](hodge-star-of-a-perfect-bilinear-form.md)
 - [The Euclidean Hodge star in an oriented orthonormal coframe](euclidean-hodge-star-on-covectors.md)
 - [The Hodge star under orthogonal pullback](hodge-star-under-orthogonal-pullback.md)
+
+- [Complementary-degree wedge pairing](complementary-degree-wedge-pairing/README.md)
+- [Determinant evaluation on exterior powers](determinant-evaluation-on-exterior-powers/README.md)

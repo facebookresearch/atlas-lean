@@ -61,12 +61,7 @@ private theorem sum_prod_one_sub_eq {n : ℕ} [NeZero n] {ι : Type*}
   have hexp : ∀ χ : DirichletCharacter ℂ n, ∏ i ∈ I, (1 - ξ i * χ (g i)) =
       ∑ T ∈ I.powerset, (∏ i ∈ T, (-ξ i)) * χ (∏ i ∈ T, g i) := by
     intro χ
-    have h := Finset.prod_add (fun i => -ξ i * χ (g i)) (fun _ => (1 : ℂ)) I
-    simp only [Finset.prod_const_one, mul_one] at h
-    rw [show (∏ i ∈ I, (1 - ξ i * χ (g i))) = ∏ i ∈ I, (-ξ i * χ (g i) + 1) from
-      Finset.prod_congr rfl fun i _ => by ring, h]
-    refine Finset.sum_congr rfl fun T _ => ?_
-    rw [Finset.prod_mul_distrib, map_prod]
+    simp only [sub_eq_add_neg, ← neg_mul, Finset.prod_one_add, Finset.prod_mul_distrib, map_prod]
   simp_rw [hexp]
   rw [Finset.sum_comm]
   simp_rw [← Finset.mul_sum, DirichletCharacter.sum_characters_eq]
@@ -77,11 +72,6 @@ private theorem sum_prod_one_sub_eq {n : ℕ} [NeZero n] {ι : Type*}
     simp [h]
   · intro h
     exact absurd (Finset.empty_mem_powerset I) h
-
-private theorem card_dirichletCharacter (n : ℕ) [NeZero n] :
-    Fintype.card (DirichletCharacter ℂ n) = n.totient := by
-  rw [← Nat.card_eq_fintype_card]
-  exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ n
 
 /-- Greedy choice of roots of unity: each factor `1 - ξ χ (g i)` kills at least a `1 / m`
 proportion of the surviving characters. -/
@@ -95,7 +85,8 @@ private theorem exists_xi {n : ℕ} [NeZero n] {m : ℕ} (hm : 0 < m)
   | empty =>
     refine ⟨0, ?_⟩
     simp only [Finset.prod_empty, ne_eq, one_ne_zero, not_false_eq_true, Finset.filter_true,
-      Finset.card_univ, card_dirichletCharacter, Finset.card_empty, pow_zero, mul_one, le_refl]
+      Finset.card_univ, ← Nat.card_eq_fintype_card, Finset.card_empty, pow_zero, mul_one,
+      DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ n, le_refl]
   | insert a I ha ih =>
     obtain ⟨ξ, hξ⟩ := ih fun i hi => hg i (Finset.mem_insert_of_mem hi)
     set S := Finset.univ.filter fun χ : DirichletCharacter ℂ n =>
@@ -112,7 +103,6 @@ private theorem exists_xi {n : ℕ} [NeZero n] {m : ℕ} (hm : 0 < m)
       rw [ht, Polynomial.nthRootsFinset]
       exact (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots m 1)
     have htne : t.Nonempty := ⟨1, by rw [ht, Polynomial.mem_nthRootsFinset hm, one_pow]⟩
-    have hmR : (0 : ℝ) < m := by exact_mod_cast hm
     obtain ⟨w, hw, hcard⟩ := Finset.exists_le_card_fiber_of_nsmul_le_card_of_maps_to hval htne
       (b := (S.card : ℝ) / m) (by
         rw [nsmul_eq_mul]
@@ -134,22 +124,14 @@ private theorem exists_xi {n : ℕ} [NeZero n] {m : ℕ} (hm : 0 < m)
           ∏ i ∈ I, (1 - ξ i * χ (g i)) := by
         refine Finset.prod_congr rfl fun i hi => ?_
         rw [Function.update_of_ne (by rintro rfl; exact ha hi)]
-      rw [hI, mul_ne_zero_iff]
-      have : (1 - w⁻¹ * χ (g a) ≠ 0) ↔ χ (g a) ≠ w := by
-        constructor
-        · intro h1 h2; apply h1; rw [h2, inv_mul_cancel₀ hw0, sub_self]
-        · intro h1 h2; apply h1
-          have h3 : w⁻¹ * χ (g a) = 1 := by linear_combination -h2
-          calc χ (g a) = w * (w⁻¹ * χ (g a)) := by field_simp
-            _ = w := by rw [h3, mul_one]
-      rw [this, and_comm]
+      rw [hI, mul_ne_zero_iff, sub_ne_zero, ne_comm (a := (1 : ℂ)), Ne, inv_mul_eq_one₀ hw0,
+        eq_comm, and_comm]
     rw [hfilter, Finset.card_insert_of_notMem ha, pow_succ, ← mul_assoc]
     have hsplit := Finset.card_filter_add_card_filter_not
       (s := S) (fun χ : DirichletCharacter ℂ n => χ (g a) = w)
     have hsplitR : ((S.filter fun χ => χ (g a) = w).card : ℝ) +
         ((S.filter fun χ => ¬ χ (g a) = w).card : ℝ) = S.card := by exact_mod_cast hsplit
-    have h1m : (0 : ℝ) ≤ 1 - 1 / m := by
-      rw [sub_nonneg, div_le_one hmR]; exact_mod_cast hm
+    have h1m : (0 : ℝ) ≤ 1 - 1 / m := Nat.one_sub_one_div_cast_nonneg m
     calc ((S.filter fun χ => χ (g a) ≠ w).card : ℝ)
         = S.card - (S.filter fun χ => χ (g a) = w).card := by linarith
       _ ≤ S.card - S.card / m := by linarith
@@ -165,38 +147,36 @@ private theorem exists_prod_eq_one {n : ℕ} [NeZero n] {m : ℕ} (hm : 0 < m)
     ∃ T ⊆ I, T.Nonempty ∧ ∏ i ∈ T, g i = 1 := by
   by_contra! hfree
   obtain ⟨ξ, hξ⟩ := exists_xi hm hexp I g hg
-  have hcard : (Finset.univ.filter fun χ : DirichletCharacter ℂ n =>
-      ∏ i ∈ I, (1 - ξ i * χ (g i)) ≠ 0).card = 0 := by
-    have h := hξ.trans_lt hI
-    exact_mod_cast Nat.lt_one_iff.mp (by exact_mod_cast h)
   have hall : ∀ χ : DirichletCharacter ℂ n, ∏ i ∈ I, (1 - ξ i * χ (g i)) = 0 := by
-    intro χ
-    by_contra h
-    have hmem : χ ∈ Finset.univ.filter fun χ : DirichletCharacter ℂ n =>
-        ∏ i ∈ I, (1 - ξ i * χ (g i)) ≠ 0 := by simp [h]
-    rw [Finset.card_eq_zero] at hcard
-    simp [hcard] at hmem
+    have h := Finset.card_eq_zero.mp (Nat.lt_one_iff.mp (by exact_mod_cast hξ.trans_lt hI))
+    simpa [Finset.filter_eq_empty_iff] using h
   have hsum := sum_prod_one_sub_eq I g ξ hfree
   simp only [hall, Finset.sum_const_zero] at hsum
   have hpos : 0 < n.totient := Nat.totient_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne n))
   have : (n.totient : ℂ) ≠ 0 := by exact_mod_cast hpos.ne'
   exact this hsum.symm
 
+private theorem squarefree_prod_primes (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
+    Squarefree (∏ p ∈ s, p) :=
+  Nat.primeFactors_prod hs ▸ Nat.squarefree_prod_primeFactors (∏ p ∈ s, p)
+
 private theorem cardFactors_prod_primes (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
     cardFactors (∏ p ∈ s, p) = s.card := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    have has : a.Prime := hs a (Finset.mem_insert_self a s)
-    have hs' : ∀ p ∈ s, p.Prime := fun p hp => hs p (Finset.mem_insert_of_mem hp)
-    rw [Finset.prod_insert ha, cardFactors_mul has.ne_zero
-      (Finset.prod_ne_zero_iff.mpr fun p hp => (hs' p hp).ne_zero),
-      cardFactors_apply_prime has, ih hs', Finset.card_insert_of_notMem ha, add_comm]
+  have h := squarefree_prod_primes s hs
+  rw [← (cardDistinctFactors_eq_cardFactors_iff_squarefree h.ne_zero).mpr h]
+  exact congrArg Finset.card (Nat.primeFactors_prod hs)
 
-private theorem squarefree_prod_primes (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
-    Squarefree (∏ p ∈ s, p) := by
-  have h := Nat.squarefree_prod_primeFactors (∏ p ∈ s, p)
-  rwa [Nat.primeFactors_prod hs] at h
+/-- A prime dividing a product of distinct primes is one of them. -/
+private theorem mem_of_dvd_prod_primes {Q : Finset ℕ} (hQ : ∀ q ∈ Q, q.Prime) {p : ℕ}
+    (hp : p.Prime) (h : p ∣ ∏ q ∈ Q, q) : p ∈ Q := by
+  obtain ⟨q, hq, hpq⟩ := hp.prime.exists_mem_finset_dvd h
+  rwa [(Nat.prime_dvd_prime_iff_eq hp (hQ q hq)).mp hpq]
+
+/-- A nonempty product of primes is at least `2`. -/
+private theorem two_le_prod_primes {Q : Finset ℕ} (hQ : ∀ q ∈ Q, q.Prime) (hne : Q.Nonempty) :
+    2 ≤ ∏ q ∈ Q, q := by
+  obtain ⟨q, hq⟩ := hne
+  exact (hQ q hq).two_le.trans (Finset.single_le_prod (fun r hr => (hQ r hr).one_lt.le) hq)
 
 /-- Korselt assembly: a prime `P` times distinct primes `p` with `p - 1 ∣ P - 1` and product
 `1` modulo `P - 1` is a Carmichael number. -/
@@ -204,30 +184,20 @@ private theorem carmichael_of_blocks (P : ℕ) (hP : P.Prime) (U : Finset ℕ)
     (hU : ∀ p ∈ U, p.Prime ∧ p - 1 ∣ P - 1) (hPU : P ∉ U) (hUne : U.Nonempty)
     (hprod : ∏ p ∈ U, (p : ZMod (P - 1)) = 1) :
     (P * ∏ p ∈ U, p).IsCarmichael ∧ cardFactors (P * ∏ p ∈ U, p) = U.card + 1 := by
-  have hprimes : ∀ p ∈ insert P U, p.Prime := by
-    intro p hp
-    rcases Finset.mem_insert.mp hp with rfl | hp
-    · exact hP
-    · exact (hU p hp).1
+  have hprimes : ∀ p ∈ insert P U, p.Prime :=
+    (Finset.forall_mem_insert _ _ _).mpr ⟨hP, fun p hp => (hU p hp).1⟩
   have hn : P * ∏ p ∈ U, p = ∏ p ∈ insert P U, p := by rw [Finset.prod_insert hPU]
   refine ⟨?_, ?_⟩
   · rw [Nat.isCarmichael_iff_korselt]
-    obtain ⟨q, hq⟩ := hUne
-    have hqp := (hU q hq).1
-    have hUprod : 2 ≤ ∏ p ∈ U, p := by
-      have : q ∣ ∏ p ∈ U, p := Finset.dvd_prod_of_mem _ hq
-      exact hqp.two_le.trans (Nat.le_of_dvd (Finset.prod_pos fun p hp => (hU p hp).1.pos) this)
+    have hUprod : 2 ≤ ∏ p ∈ U, p := two_le_prod_primes (fun p hp => (hU p hp).1) hUne
     refine ⟨?_, ?_, ?_, ?_⟩
     · nlinarith [hP.two_le]
     · exact Nat.not_prime_mul hP.one_lt.ne' (by omega)
     · rw [hn]; exact squarefree_prod_primes _ hprimes
     · intro r hr hrn
       rw [hn] at hrn
-      have hrmem : r ∈ insert P U := by
-        obtain ⟨p, hp, hrp⟩ := (Prime.dvd_finsetProd_iff hr.prime _).mp hrn
-        rwa [(Nat.prime_dvd_prime_iff_eq hr (hprimes p hp)).mp hrp]
       have h1 : r - 1 ∣ P - 1 := by
-        rcases Finset.mem_insert.mp hrmem with rfl | hr'
+        rcases Finset.mem_insert.mp (mem_of_dvd_prod_primes hprimes hr hrn) with rfl | hr'
         · exact dvd_rfl
         · exact (hU r hr').2
       refine h1.trans ?_
@@ -382,10 +352,8 @@ public theorem exists_pool (C : ℝ) (hCpos : 0 < C)
   have hdsub : ∀ A ⊆ Q, (∏ q ∈ A, q) ∣ L := fun A hA =>
     hL ▸ Finset.prod_dvd_prod_of_subset _ _ _ hA
   have hL0 : 0 < L := hL ▸ Finset.prod_pos fun q hq => (hQp q hq).pos
-  have hdA2 : ∀ A ⊆ Q, A.Nonempty → 2 ≤ ∏ q ∈ A, q := by
-    intro A hA ⟨q, hq⟩
-    exact (hQp q (hA hq)).two_le.trans (Nat.le_of_dvd
-      (Finset.prod_pos fun r hr => (hQp r (hA hr)).pos) (Finset.dvd_prod_of_mem _ hq))
+  have hdA2 : ∀ A ⊆ Q, A.Nonempty → 2 ≤ ∏ q ∈ A, q := fun A hA =>
+    two_le_prod_primes fun q hq => hQp q (hA hq)
   set 𝒜 := Q.powerset.filter Finset.Nonempty with h𝒜
   have hmem𝒜 : ∀ A ∈ 𝒜, A ⊆ Q ∧ A.Nonempty := fun A hA => by
     simpa [h𝒜] using hA
@@ -457,7 +425,6 @@ private theorem totient_mul_lt_one (M m L K E D : ℕ) (hm : 0 < m) (hM : M ≤ 
     (hmle : m ≤ E * K ^ 4) (hL : 1 ≤ L) (hK : 1 ≤ K) (hE : E ≠ 0)
     (hD : Real.log (L * K ^ 2) * (E * K ^ 4) < D) :
     (M.totient : ℝ) * (1 - 1 / m) ^ D < 1 := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
   have hEK : (0 : ℝ) < (E * K ^ 4 : ℕ) := by
     exact_mod_cast Nat.mul_pos (Nat.pos_of_ne_zero hE) (by positivity)
   have hLK : (0 : ℝ) < L * K ^ 2 := by
@@ -466,8 +433,7 @@ private theorem totient_mul_lt_one (M m L K E D : ℕ) (hm : 0 < m) (hM : M ≤ 
     positivity
   have h1 : (M.totient : ℝ) ≤ L * K ^ 2 := by
     exact_mod_cast (Nat.totient_le M).trans hM
-  have h0 : 0 ≤ 1 - 1 / (m : ℝ) := by
-    rw [sub_nonneg, div_le_one hmR]; exact_mod_cast hm
+  have h0 : 0 ≤ 1 - 1 / (m : ℝ) := Nat.one_sub_one_div_cast_nonneg m
   have h2 : (1 - 1 / (m : ℝ)) ^ D ≤ Real.exp (-(D / (E * K ^ 4 : ℕ))) := by
     calc (1 - 1 / (m : ℝ)) ^ D ≤ Real.exp (-(1 / m)) ^ D :=
           pow_le_pow_left₀ h0 (Real.one_sub_le_exp_neg _) D
@@ -502,11 +468,7 @@ private theorem card_le_card_filter_coprime (Q pool : Finset ℕ) (hQp : ∀ q �
     · have hncop : ¬ Nat.Coprime p (L * (k0 * k1)) := fun h => hpbad ⟨h, hPP⟩
       rw [Nat.Prime.coprime_iff_not_dvd hpprime, not_not] at hncop
       rcases (Nat.Prime.dvd_mul hpprime).mp hncop with hpL | hpk
-      · have : p ∈ Q := by
-          rw [hL] at hpL
-          obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hpprime.prime _).mp hpL
-          rwa [(Nat.prime_dvd_prime_iff_eq hpprime (hQp q hq)).mp hpq]
-        simp [this]
+      · simp [mem_of_dvd_prod_primes hQp hpprime (hL ▸ hpL)]
       · rcases (Nat.Prime.dvd_mul hpprime).mp hpk with hpk0 | hpk1
         · exfalso
           have h1 : p ∣ d * k0 := dvd_mul_of_dvd_right hpk0 _
@@ -518,13 +480,10 @@ private theorem card_le_card_filter_coprime (Q pool : Finset ℕ) (hQp : ∀ q �
   have h1 := Finset.card_filter_add_card_filter_not (s := pool)
     (fun p => Nat.Coprime p (L * (k0 * k1)) ∧ p ≠ P)
   have h2 := Finset.card_le_card hbad
-  have h3 : ((Q ∪ Finset.range (K + 1)) ∪ {P}).card ≤ Q.card + (K + 1) + 1 := by
-    calc ((Q ∪ Finset.range (K + 1)) ∪ {P}).card ≤ (Q ∪ Finset.range (K + 1)).card + 1 := by
-          simpa using Finset.card_union_le (Q ∪ Finset.range (K + 1)) {P}
-      _ ≤ Q.card + (K + 1) + 1 := by
-          have := Finset.card_union_le Q (Finset.range (K + 1))
-          rw [Finset.card_range] at this
-          omega
+  have h3 := Finset.card_union_le (Q ∪ Finset.range (K + 1)) {P}
+  have h4 := Finset.card_union_le Q (Finset.range (K + 1))
+  rw [Finset.card_singleton] at h3
+  rw [Finset.card_range] at h4
   omega
 
 /-- The Heath-Brown hypothesis gives a prime `ℓ = a j + 1` with `T ≤ j ≤ J`. -/
@@ -559,23 +518,15 @@ private theorem exists_prime_count (C : ℝ) (hCpos : 0 < C)
 
 private theorem prod_insert_le_pow (P : ℕ) (U : Finset ℕ) (B : ℕ) (hPU : P ∉ U) (hP : P ≤ B)
     (hU : ∀ p ∈ U, p ≤ B) : P * ∏ p ∈ U, p ≤ B ^ (U.card + 1) := by
-  have hall : ∀ p ∈ insert P U, p ≤ B := by
-    intro p hp
-    rcases Finset.mem_insert.mp hp with h | h
-    · rw [h]; exact hP
-    · exact hU p h
-  have := Finset.prod_le_pow_card (insert P U) (fun p => p) B hall
-  rwa [Finset.prod_insert hPU, Finset.card_insert_of_notMem hPU] at this
+  have h := Finset.prod_le_pow_card (insert P U) (fun p => p) B
+    ((Finset.forall_mem_insert _ _ _).mpr ⟨hP, hU⟩)
+  rwa [Finset.prod_insert hPU, Finset.card_insert_of_notMem hPU] at h
 
 private theorem two_pow_le_prod_insert (P : ℕ) (U : Finset ℕ) (hPU : P ∉ U) (hP : 2 ≤ P)
     (hU : ∀ p ∈ U, 2 ≤ p) : 2 ^ (U.card + 1) ≤ P * ∏ p ∈ U, p := by
-  have hall : ∀ p ∈ insert P U, 2 ≤ p := by
-    intro p hp
-    rcases Finset.mem_insert.mp hp with h | h
-    · rw [h]; exact hP
-    · exact hU p h
-  have := Finset.pow_card_le_prod (insert P U) (fun p => p) 2 hall
-  rwa [Finset.prod_insert hPU, Finset.card_insert_of_notMem hPU] at this
+  have h := Finset.pow_card_le_prod (insert P U) (fun p => p) 2
+    ((Finset.forall_mem_insert _ _ _).mpr ⟨hP, hU⟩)
+  rwa [Finset.prod_insert hPU, Finset.card_insert_of_notMem hPU] at h
 
 /-- Assume every coprime residue class modulo `d ≥ 2` contains a prime at most `C d log² d`,
 where `C > 0`. Let `L` be the product of a nonempty finite set `Q` of primes, and `E` a positive
@@ -599,10 +550,8 @@ public theorem main_construction (C : ℝ) (hCpos : 0 < C)
       (ℓ : ℝ) ≤ C * D * T * Real.log (D * T) ^ 2 ∧
       n ≤ (L * K ^ 2 + 1) ^ ℓ ∧ 2 ^ ℓ ≤ n := by
   classical
-  have hL0 : 0 < L := hL ▸ Finset.prod_pos fun q hq => (hQp q hq).pos
-  have hL2 : 2 ≤ L := by
-    obtain ⟨q, hq⟩ := hQne
-    exact (hQp q hq).two_le.trans (Nat.le_of_dvd hL0 (hL ▸ Finset.dvd_prod_of_mem _ hq))
+  have hL2 : 2 ≤ L := hL ▸ two_le_prod_primes hQp hQne
+  have hL0 : 0 < L := two_pos.trans_le hL2
   -- The pool of primes `d k₀ + 1` with `d ∣ L`.
   obtain ⟨k0, hk01, hk0K, pool, hpoolcard, hpoolmem⟩ :=
     exists_pool C hCpos hC Q hQp hQne L hL K hK0 _ hpool
@@ -763,12 +712,10 @@ private theorem lcmUpto_pow_three_le {y : ℝ} (hy : 0 ≤ y) :
         nlinarith
 
 private theorem three_mul_log_four_add_four_lt : 3 * (Real.log 4 + 4) < 19 := by
-  have h := Real.log_two_lt_d9
-  have h4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
-  rw [h4]
-  norm_num at h ⊢
-  linarith
+  linarith [Real.log_two_lt_d9, Real.log_four_eq]
+
+private theorem rpow_le_sq {y θ : ℝ} (hy : 1 ≤ y) (hθ : θ ≤ 2) : y ^ θ ≤ y ^ 2 := by
+  simpa using Real.rpow_le_rpow_of_exponent_le hy hθ
 
 /-- The bound for the multipliers `k₀` and `k₁`. -/
 private noncomputable def bdK (C y : ℝ) : ℕ := ⌈5 * C * y ^ 6⌉₊
@@ -819,9 +766,7 @@ private theorem bdT_le {θ γ y : ℝ} (hθ : θ ≤ 2) (hγ : 0 < γ) (hy : 1 �
     have := Real.log_two_gt_d9; linarith
   have hlogy : 0 ≤ Real.log y := Real.log_nonneg hy
   have hlogy' : Real.log y ≤ y := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-  have hyθ : y ^ θ ≤ y ^ 2 := by
-    have := Real.rpow_le_rpow_of_exponent_le hy hθ
-    simpa using this
+  have hyθ := rpow_le_sq hy hθ
   have hx0 : 0 ≤ γ * y ^ θ * Real.log y / (4 * Real.log 2) := by positivity
   have hx : γ * y ^ θ * Real.log y / (4 * Real.log 2) ≤ γ * y ^ 3 := by
     rw [div_le_iff₀ (by linarith)]
@@ -840,18 +785,18 @@ private theorem two_le_bdT (θ γ y : ℝ) : 2 ≤ bdT θ γ y := by unfold bdT;
 
 private theorem one_le_bdD (C y : ℝ) : 1 ≤ bdD C y := by unfold bdD; omega
 
+private theorem one_le_bdD_mul_bdT (C θ γ y : ℝ) : (1 : ℝ) ≤ bdD C y * bdT θ γ y := by
+  exact_mod_cast Nat.mul_pos (one_le_bdD C y) (two_pos.trans_le (two_le_bdT θ γ y))
+
 private theorem eventually_log_bdK_le {C : ℝ} (hC : 1 ≤ C) :
     ∀ᶠ y in atTop, Real.log (bdK C y) ≤ y ^ 3 := by
   filter_upwards [eventually_mul_pow_le_exp (6 * C) 6 one_pos, eventually_ge_atTop 1]
     with y hy hy1
   have hK := bdK_le hC hy1
   have hK1 : (1 : ℝ) ≤ bdK C y := by exact_mod_cast one_le_bdK hC hy1
-  calc Real.log (bdK C y) ≤ Real.log (Real.exp (1 * y)) :=
-        Real.log_le_log (by linarith) (hK.trans hy)
-    _ = y := by rw [Real.log_exp, one_mul]
-    _ ≤ y ^ 3 := by
-        calc y = y ^ 1 := (pow_one y).symm
-          _ ≤ y ^ 3 := pow_le_pow_right₀ hy1 (by norm_num)
+  rw [one_mul] at hy
+  exact ((Real.log_le_iff_le_exp (by linarith)).mpr (hK.trans hy)).trans
+    (le_self_pow₀ hy1 three_ne_zero)
 
 private theorem eventually_log_bdD_mul_bdT_le {C θ γ : ℝ} (hC : 1 ≤ C) (hθ : θ ≤ 2) (hγ : 0 < γ) :
     ∀ᶠ y in atTop, Real.log (bdD C y * bdT θ γ y) ≤ (3 * (Real.log 4 + 4) + 1) * y := by
@@ -859,27 +804,19 @@ private theorem eventually_log_bdD_mul_bdT_le {C θ γ : ℝ} (hC : 1 ≤ C) (h�
     eventually_ge_atTop 1] with y hy hy1
   have hD := bdD_le hC hy1
   have hT := bdT_le hθ hγ hy1
-  have hD1 : (1 : ℝ) ≤ bdD C y := by exact_mod_cast one_le_bdD C y
-  have hT1 : (2 : ℝ) ≤ bdT θ γ y := by exact_mod_cast two_le_bdT θ γ y
-  have hprod : (bdD C y : ℝ) * bdT θ γ y ≤
-      Real.exp ((3 * (Real.log 4 + 4) + 1) * y) := by
-    calc (bdD C y : ℝ) * bdT θ γ y
-        ≤ (3889 * C ^ 4 * y ^ 27 * Real.exp (3 * (Real.log 4 + 4) * y)) * ((γ + 3) * y ^ 3) := by
-          gcongr
-      _ = (3889 * C ^ 4 * (γ + 3) * y ^ 30) * Real.exp (3 * (Real.log 4 + 4) * y) := by ring
-      _ ≤ Real.exp (1 * y) * Real.exp (3 * (Real.log 4 + 4) * y) := by gcongr
-      _ = Real.exp ((3 * (Real.log 4 + 4) + 1) * y) := by rw [← Real.exp_add]; ring_nf
-  calc Real.log (bdD C y * bdT θ γ y) ≤ Real.log (Real.exp ((3 * (Real.log 4 + 4) + 1) * y)) :=
-        Real.log_le_log (by positivity) hprod
-    _ = _ := Real.log_exp _
+  rw [Real.log_le_iff_le_exp (one_pos.trans_le (one_le_bdD_mul_bdT C θ γ y))]
+  calc (bdD C y : ℝ) * bdT θ γ y
+      ≤ (3889 * C ^ 4 * y ^ 27 * Real.exp (3 * (Real.log 4 + 4) * y)) * ((γ + 3) * y ^ 3) := by
+        gcongr
+    _ = (3889 * C ^ 4 * (γ + 3) * y ^ 30) * Real.exp (3 * (Real.log 4 + 4) * y) := by ring
+    _ ≤ Real.exp (1 * y) * Real.exp (3 * (Real.log 4 + 4) * y) := by gcongr
+    _ = Real.exp ((3 * (Real.log 4 + 4) + 1) * y) := by rw [← Real.exp_add]; ring_nf
 
 private theorem bdJ_le {C θ γ y : ℝ} (hC : 1 ≤ C) (hθ : θ ≤ 2) (hγ : 0 < γ) (hy : 1 ≤ y)
     (hlog : Real.log (bdD C y * bdT θ γ y) ≤ (3 * (Real.log 4 + 4) + 1) * y) :
     (bdJ C θ γ y : ℝ) ≤ (C * (γ + 3) * (3 * (Real.log 4 + 4) + 1) ^ 2 + 1) * y ^ 5 := by
   have hT := bdT_le hθ hγ hy
-  have hD1 : (1 : ℝ) ≤ bdD C y := by exact_mod_cast one_le_bdD C y
-  have hT1 : (2 : ℝ) ≤ bdT θ γ y := by exact_mod_cast two_le_bdT θ γ y
-  have hlog0 : 0 ≤ Real.log (bdD C y * bdT θ γ y) := Real.log_nonneg (by nlinarith)
+  have hlog0 := Real.log_nonneg (one_le_bdD_mul_bdT C θ γ y)
   have hx0 : 0 ≤ C * bdT θ γ y * Real.log (bdD C y * bdT θ γ y) ^ 2 := by positivity
   have h := Nat.ceil_lt_add_one hx0
   have h2 : C * bdT θ γ y * Real.log (bdD C y * bdT θ γ y) ^ 2 ≤
@@ -902,9 +839,7 @@ private theorem eventually_upper {C θ γ : ℝ} (hC : 1 ≤ C) (hθ : θ ∈ Se
     eventually_ge_atTop 1] with y hlog hA hy1
   have hD := bdD_le hC hy1
   have hT := bdT_le hθ.2.le hγ hy1
-  have hD1 : (1 : ℝ) ≤ bdD C y := by exact_mod_cast one_le_bdD C y
-  have hT1 : (2 : ℝ) ≤ bdT θ γ y := by exact_mod_cast two_le_bdT θ γ y
-  have hlog0 : 0 ≤ Real.log (bdD C y * bdT θ γ y) := Real.log_nonneg (by nlinarith)
+  have hlog0 := Real.log_nonneg (one_le_bdD_mul_bdT C θ γ y)
   have hy3 : 3 * y ^ 3 + 1 ≤ 4 * y ^ 3 := by
     have := one_le_pow₀ hy1 (n := 3); linarith
   calc C * bdD C y * bdT θ γ y * Real.log (bdD C y * bdT θ γ y) ^ 2 * (3 * y ^ 3 + 1)
@@ -934,9 +869,7 @@ private theorem eventually_pool {C θ γ : ℝ} (hC : 1 ≤ C) (hθ : θ ∈ Set
   have hK := bdK_le hC hy1
   have hD := bdD_le hC hy1
   have hJ := bdJ_le hC hθ.2.le hγ hy1 hlog
-  have hyθ : y ^ θ ≤ y ^ 2 := by
-    have := Real.rpow_le_rpow_of_exponent_le hy1 hθ.2.le
-    simpa using this
+  have hyθ := rpow_le_sq hy1 hθ.2.le
   have he1 : 1 ≤ Real.exp (c * y) := Real.one_le_exp (by positivity)
   set e := Real.exp (c * y) with he
   have he2 : Real.exp (2 * c * y) = e * e := by rw [he, ← Real.exp_add]; ring_nf
@@ -983,14 +916,9 @@ private theorem eventually_pool {C θ γ : ℝ} (hC : 1 ≤ C) (hθ : θ ∈ Set
     _ ≤ _ := hRHS
 
 private theorem log_le_half {y : ℝ} (hy : 0 < y) : Real.log y ≤ y / 2 := by
-  have h1 := Real.add_one_le_exp (Real.log y - 1)
-  rw [sub_add_cancel, Real.exp_sub, Real.exp_log hy] at h1
-  have he : 2 < Real.exp 1 := by have := Real.exp_one_gt_d9; linarith
-  have hpos : 0 < Real.exp 1 := Real.exp_pos 1
-  rw [le_div_iff₀ hpos] at h1
-  rcases le_or_gt (Real.log y) 0 with h | h
-  · linarith
-  · nlinarith
+  have h := Real.log_le_sub_one_of_pos (half_pos hy)
+  rw [Real.log_div hy.ne' two_ne_zero] at h
+  linarith [Real.log_two_lt_d9]
 
 private theorem log_mul_sq_add_one_le {L K : ℕ} {b : ℝ} (hL : 1 ≤ L) (hK : 1 ≤ K)
     (h : Real.log (L * K ^ 2) ≤ b) : Real.log ((L * K ^ 2 + 1 : ℕ) : ℝ) ≤ b + 1 := by
@@ -1055,9 +983,7 @@ private theorem exists_carmichael_at (C : ℝ) (hC1 : 1 ≤ C)
   set X := y ^ θ with hX
   have hX1 : 1 < X := Real.one_lt_rpow hy hθ0
   have hX0 : 0 < X := by linarith
-  have hXy : X ≤ y ^ 2 := by
-    have := Real.rpow_le_rpow_of_exponent_le hy.le hθ.2.le
-    simpa using this
+  have hXy : X ≤ y ^ 2 := rpow_le_sq hy.le hθ.2.le
   have hlogy : 0 < Real.log y := Real.log_pos hy
   have hlogX : Real.log X = θ * Real.log y := Real.log_rpow hy0 θ
   have hlogX0 : 0 < Real.log X := by rw [hlogX]; positivity

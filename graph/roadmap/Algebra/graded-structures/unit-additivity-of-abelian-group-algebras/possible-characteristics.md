@@ -10,12 +10,14 @@ Let $A$ be a nonzero commutative ring with identity that is unit-additive. If it
 
 ## Proof depends on
 
-- [The subring formed by units and nilpotents](unit-nil-subring.md)
-- [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
+- [The subring formed by units and nilpotents](unit-nil-subring.md): the units together with the nilpotents form a local subring $T$ containing $1_A$.
+- [A unital subsemiring has the same characteristic](../../rings-and-fields/equal-and-mixed-characteristic/characteristic-of-a-unital-subsemiring.md): $T$ and $A$ have the same characteristic because their identities agree.
+- [The characteristic of a local ring is zero or a prime power](../../rings-and-fields/equal-and-mixed-characteristic/characteristic-of-a-commutative-local-ring.md): apply this to $T$, not to $A$.
 
 ## Expansion
 
-The remaining input in Epstein–Shapiro, Corollary 2.2 (p. 4), is the restriction on the positive characteristic of a nonzero local ring.
+Check the use of the local subring in Epstein–Shapiro, Corollary 2.2, p. 4. In particular,
+the prime-power restriction does not require the ambient ring to be local.
 
 ## Sources
 

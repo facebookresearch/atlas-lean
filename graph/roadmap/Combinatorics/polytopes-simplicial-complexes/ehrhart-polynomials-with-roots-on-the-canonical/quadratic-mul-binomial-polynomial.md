@@ -2,7 +2,7 @@
 
 For an integer $n$ and a natural number
 $k$, write $\binom{X+n}{k} = \frac{1}{k!} \prod_{i=0}^{k-1} (X + n - i)$ for the real binomial
-polynomial. Let $d$ and $j$ be natural numbers with $0 < d$ and $j \le d$, and let $c$ be a real
+polynomial. Let $d$ and $j$ be natural numbers, and let $c$ be a real
 number. Then
 
 $$
@@ -18,3 +18,5 @@ The paper assumes $c \ge 1/4$; the identity holds for every real $c$.
 ## Sources
 
 - Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*, INTEGERS 25 (2025), Article A68, Lemma 7.
+
+The source assumes $0 < d$ and $j \le d$; the polynomial identity for all $d, j \in \mathbb{N}$ is derived here.

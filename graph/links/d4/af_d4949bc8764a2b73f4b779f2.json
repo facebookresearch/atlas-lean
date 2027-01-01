@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/vector-borne-disease-models/multigroup-bailey-dietz-vector-borne-model/feasible-states.md"}], "id": "af_d4949bc8764a2b73f4b779f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupBaileyDietz.feasibleStates"}}]}

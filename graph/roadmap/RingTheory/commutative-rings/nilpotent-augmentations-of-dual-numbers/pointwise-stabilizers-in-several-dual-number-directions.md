@@ -27,13 +27,13 @@ Thus a polynomial permutation on the single direction that fixes every constant 
 
 ## Proof depends on
 
+- [Polynomial functions in several dual-number directions](polynomial-functions-in-several-dual-number-directions.md), for the evaluation, the bijectivity test and the fixed constants on $D_k$ and, with $k=1$, on $D_{(i)}$
+
+The proof in the source:
+
 - Proposition 5.2 (v2, pp. 10–11) gives each constant-fixing polynomial permutation a representative $X+h(X)$ with $h\in R[X]$ vanishing everywhere on $R$.
 - Proposition 5.5 (v2, pp. 11–12) identifies the two subgroups of permutations represented over $R$ by evaluating the same polynomial on $D_{(i)}$, so restriction is injective on the stabilizer.
 - Corollary 4.2 (v2, p. 8) ensures that a representative over $R$ permuting one single-direction algebra also permutes $D_k$, since the single-direction algebras are isomorphic over $R$; the representative from Proposition 5.2 still fixes the constants.
-
-## Expansion
-
-Prove that restriction is well defined, respects composition, and has a unique inverse on the indicated stabilizers, without identifying the full permutation groups.
 
 ## Sources
 

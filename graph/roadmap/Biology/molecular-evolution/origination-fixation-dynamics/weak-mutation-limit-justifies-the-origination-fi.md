@@ -14,21 +14,26 @@ A clock in which each individual reproduces at rate $f$, with total intensity $N
 - [Fixation probability of the Moran process](../../population-genetics/moran-model/moran-fixation.md)
 - [Finite-state rare-transition limit for the last-visited absorbing state (Schur-complement form)](rare-transition-limit/last-visit-limit.md)
 
+## Proof depends on
+
+- [Geometric tail of the absorption time in a finite chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
+- [One-step transition probabilities of the two-type Moran chain](../../population-genetics/moran-model/moran-prob.md)
+- [Fixation probability of the two-type Moran chain](../../population-genetics/moran-model/tendsto-mat-pow-moran-matrix-last.md)
+- [Loss probability of the two-type Moran chain](../../population-genetics/moran-model/tendsto-mat-pow-moran-matrix-zero.md)
+- [Fixation probability when all individuals are mutants](../../population-genetics/moran-model/moran-fixation-self.md)
+- [Limiting rates of the scaled trace generator](rare-transition-limit/scaled-generator.md)
+
 ## Expansion
 
-An expansion states and proves separately:
+Missing results and conventions:
 
-- the decomposition $Q_{N\mu}=Q_0+N\mu\,Q_1$ of the Moran generator, with $Q_0$ having absorbing monomorphic states reached almost surely from every polymorphic state, and the computation $\bar q=q_{\mathrm{acc}}$ from the rows of $Q_1$ at monomorphic states and the absorption probabilities $\varphi_1$, $1-\varphi_1$ of a single mutant;
+- the decomposition $Q_{N\mu}=Q_0+N\mu\,Q_1$ of the Moran generator, with $Q_0$ having absorbing monomorphic states reached almost surely from every polymorphic state;
+- the identity $\bar q=q_{\mathrm{acc}}$ for the rates determined by the rows of $Q_1$ at monomorphic states and the absorption probabilities $\varphi_1$, $1-\varphi_1$ of a single mutant;
 - the trace and last-fixed-type conventions and the finite-dimensional mode of convergence;
 - the $N=1$ example, where there are no polymorphic states;
 - the remark that the physical generator is $N\mu$ times the accelerated one, so the stationary law and reversibility are those of the rate model.
 
 The cited sources do not state this fixed-$N$ limit: Champagnat's theorem concerns a logistic birth–death model with population size $K\to\infty$ jointly with $\mu\to0$, and Sella and Hirsh analyse the stationary law of the origination–fixation chain. A statement-level source, or a restatement as Champagnat's theorem, is an open obligation.
-
-Prerequisites:
-
-- [Reversibility of the Moran origination–fixation rate model](../fixation-flux-weak-mutation-chain-is-reversible.md)
-- [Finite-state rare-transition limit for the last-visited absorbing state (Schur-complement form)](rare-transition-limit/last-visit-limit.md)
 
 ## Sources
 

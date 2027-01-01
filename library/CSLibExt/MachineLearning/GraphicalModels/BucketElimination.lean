@@ -13,6 +13,8 @@ public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.Pi
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Bucket elimination over a commutative semiring
@@ -198,44 +200,34 @@ noncomputable def entryM (v : V) (B : List (Factor D R)) (x : ∀ w, D w) :
       ✓
       pure (p + s)
 
-private theorem be_b_mem_foldr_union {W : Type*} [DecidableEq W]
-    (L : List (Finset W)) (g : Finset W) (i : W) :
-    g ∈ L → i ∈ g → i ∈ L.foldr (fun s t : Finset W => s ∪ t) ∅ := by
-  induction L with
-  | nil =>
-    intro hg _
-    simp at hg
-  | cons hd tl ih =>
-    intro hg hi
-    simp only [List.mem_cons] at hg
-    simp only [List.foldr_cons, Finset.mem_union]
-    rcases hg with rfl | hmem
-    · exact Or.inl hi
-    · exact Or.inr (ih hmem hi)
+private theorem mem_message_scope {v u : V} {B : List (Factor D R)} :
+    u ∈ (message v B).scope ↔ u ≠ v ∧ ∃ g ∈ B, u ∈ g.scope := by
+  have h : ∀ B : List (Factor D R),
+      u ∈ (B.map Factor.scope).foldr (· ∪ · : Finset V → Finset V → Finset V) ∅ ↔
+        ∃ g ∈ B, u ∈ g.scope := by
+    intro B
+    induction B with
+    | nil => simp
+    | cons g t ih => simp [ih]
+  rw [message, Finset.mem_erase, h]
+
+private theorem mem_eliminate {v : V} {P : List (Factor D R)} {f : Factor D R} :
+    f ∈ eliminate v P ↔
+      (f ∈ P ∧ v ∉ f.scope) ∨ f = message v (P.filter fun f => v ∈ f.scope) := by
+  simp [eliminate]
 
 /-- **Messages of well-scoped factors are well scoped.** For a variable $v$ and a list $B$ of
 well-scoped factors, the message of $B$ for $v$ is well scoped. -/
 theorem wellScoped_message (v : V) {B : List (Factor D R)} (hB : ∀ f ∈ B, f.WellScoped) :
     (message v B).WellScoped := by
   intro x y hxy
-  simp only [message]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  have hmap : (B.map fun f => f.fn (Function.update x v a)) =
-      (B.map fun f => f.fn (Function.update y v a)) := by
-    refine List.map_congr_left fun f hf => ?_
-    refine hB f hf fun i hi => ?_
-    by_cases hiv : i = v
-    · subst hiv
-      rw [Function.update_self, Function.update_self]
-    · rw [Function.update_of_ne hiv, Function.update_of_ne hiv]
-      have hiF : i ∈ f.scope := Finset.mem_coe.mp hi
-      have hm : f.scope ∈ B.map Factor.scope := List.mem_map.mpr ⟨f, hf, rfl⟩
-      have hfold := be_b_mem_foldr_union (B.map Factor.scope) f.scope i hm hiF
-      have hiS : i ∈ (message v B).scope := by
-        simp only [message, Finset.mem_erase]
-        exact ⟨hiv, hfold⟩
-      exact hxy i (Finset.mem_coe.mpr hiS)
-  rw [hmap]
+  refine Finset.sum_congr rfl fun a _ => congrArg List.prod
+    (List.map_congr_left fun f hf => hB f hf fun i hi => ?_)
+  by_cases hiv : i = v
+  · subst hiv
+    rw [Function.update_self, Function.update_self]
+  · rw [Function.update_of_ne hiv, Function.update_of_ne hiv]
+    exact hxy i (Finset.mem_coe.2 (mem_message_scope.2 ⟨hiv, f, hf, hi⟩))
 
 private theorem be_b_elim_sum_step {W : Type*} {E : W → Type*} {S : Type*}
     [DecidableEq W] [Fintype W] [∀ w, Fintype (E w)] [∀ w, DecidableEq (E w)]
@@ -362,59 +354,29 @@ private theorem be_b_elim_sum_run {W : Type*} {E : W → Type*} {S : Type*}
     obtain ⟨hdFresh, tlNodup⟩ := hl
     have hmemT : order.symm hd ∈ T := hsub hd (List.mem_cons.mpr (Or.inl rfl))
     have hstep := be_b_elim_sum_step (order.symm hd) P T z hmemT hP
-    have hsub' : ∀ i ∈ tl, order.symm i ∈ T.erase (order.symm hd) := by
-      intro i hi
-      have hmem : order.symm i ∈ T := hsub i (List.mem_cons.mpr (Or.inr hi))
-      have hne : i ≠ hd := by
-        rintro rfl
-        exact hdFresh hi
-      have hsym : order.symm i ≠ order.symm hd := by
-        intro hcon
-        apply hne
-        have h2 := congrArg order hcon
-        rwa [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h2
-      exact Finset.mem_erase.mpr ⟨hsym, hmem⟩
+    have hsub' : ∀ i ∈ tl, order.symm i ∈ T.erase (order.symm hd) := fun i hi =>
+      Finset.mem_erase.2 ⟨fun h => hdFresh (order.symm.injective h ▸ hi),
+        hsub i (List.mem_cons_of_mem _ hi)⟩
     have hP' : ∀ f ∈ eliminate (order.symm hd) P, f.WellScoped := by
       intro f hf
-      have helimW : eliminate (order.symm hd) P =
-          P.filter (fun f => order.symm hd ∉ f.scope) ++
-            [message (order.symm hd)
-              (P.filter fun f => order.symm hd ∈ f.scope)] := rfl
-      rw [helimW, List.mem_append] at hf
-      rcases hf with hfO | hfm
-      · rw [List.mem_filter] at hfO
-        exact hP f hfO.1
-      · rw [List.mem_singleton] at hfm
-        subst hfm
-        apply wellScoped_message
-        intro g hg
-        rw [List.mem_filter] at hg
-        exact hP g hg.1
+      rcases mem_eliminate.1 hf with ⟨hf, -⟩ | rfl
+      exacts [hP f hf, wellScoped_message _ fun g hg => hP g (List.mem_of_mem_filter hg)]
     have htail := ih (T.erase (order.symm hd)) (eliminate (order.symm hd) P)
       tlNodup hsub' hP'
     have hSeq : T.filter (fun u => order u ∉ hd :: tl) =
         (T.erase (order.symm hd)).filter (fun u => order u ∉ tl) := by
       ext u
-      simp only [Finset.mem_filter, Finset.mem_erase, List.mem_cons]
-      constructor
-      · rintro ⟨huT, h⟩
-        have hne : order u ≠ hd := fun hcon => h (Or.inl hcon)
-        have hntl : order u ∉ tl := fun hcon => h (Or.inr hcon)
-        refine ⟨⟨?_, huT⟩, hntl⟩
-        intro hcon
-        have h2 := congrArg order hcon
-        rw [Equiv.apply_symm_apply] at h2
-        exact hne h2
-      · rintro ⟨⟨hune, huT⟩, hntl⟩
-        refine ⟨huT, ?_⟩
-        intro hcon
-        rcases hcon with hhd | htl
-        · have h2 := congrArg order.symm hhd
-          rw [Equiv.symm_apply_apply] at h2
-          exact hune h2
-        · exact hntl htl
+      simp only [Finset.mem_filter, Finset.mem_erase, List.mem_cons, ne_eq,
+        order.eq_symm_apply]
+      tauto
     rw [List.foldl_cons, hSeq]
     exact hstep.trans htail
+
+-- The only assignment that agrees with `x` everywhere is `x`.
+private theorem filter_agree_empty [Fintype V] [∀ w, DecidableEq (D w)] (x : ∀ w, D w) :
+    Finset.univ.filter (fun y : ∀ w, D w => ∀ u ∉ (∅ : Finset V), y u = x u) = {x} := by
+  ext y
+  simp [funext_iff]
 
 /-- **Bucket elimination computes the full marginal, for every ordering.** Let $R$ be a
 commutative semiring and $F$ a list of well-scoped factors over finitely many variables with
@@ -434,19 +396,10 @@ theorem bucketElim_eq_fullMarginal [Fintype V] (order : V ≃ Fin n) {F : List (
   have hAuniv : Finset.univ.filter (fun y : ∀ w, D w => ∀ u ∉ Finset.univ, y u = x u) =
       Finset.univ :=
     Finset.filter_true_of_mem (fun y _ u hu => absurd (Finset.mem_univ u) hu)
-  have hAempty : Finset.univ.filter
-      (fun y : ∀ w, D w => ∀ u ∉ (∅ : Finset V), y u = x u) = {x} := by
-    ext y
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro h
-      exact funext fun u => h u (Finset.notMem_empty u)
-    · intro h u _
-      rw [h]
   have hrun := be_b_elim_sum_run order (List.finRange n).reverse Finset.univ F x
     (List.nodup_reverse.mpr (List.nodup_finRange n)) (fun i _ => Finset.mem_univ _)
     hF
-  rw [hAuniv, hEmpty, hAempty, Finset.sum_singleton] at hrun
+  rw [hAuniv, hEmpty, filter_agree_empty, Finset.sum_singleton] at hrun
   exact hrun.symm
 
 /-- **Bucket elimination computes the marginal of the first variable.** Let $F$ be a list of
@@ -508,65 +461,21 @@ theorem prod_pendingAt_eq_marginal [Fintype V] [∀ w, DecidableEq (D w)] (order
       · have hmem : u ∈ Finset.univ.erase v :=
           Finset.mem_erase.mpr ⟨huv, Finset.mem_univ u⟩
         exact absurd hmem huE
-  have hAempty : Finset.univ.filter
-      (fun y : ∀ w, D w => ∀ u ∉ (∅ : Finset V), y u = x u) = {x} := by
-    ext y
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro h
-      exact funext fun u => h u (Finset.notMem_empty u)
-    · intro h u _
-      rw [h]
   have hrun := be_b_elim_sum_run order
     ((List.finRange n).reverse.filter fun i => order v < i) (Finset.univ.erase v) F x
     (List.Nodup.filter _ (List.nodup_reverse.mpr (List.nodup_finRange n))) hsub hF
-  rw [hAeq, hEmpty, hAempty, Finset.sum_singleton] at hrun
+  rw [hAeq, hEmpty, filter_agree_empty, Finset.sum_singleton] at hrun
   exact hrun.symm
-
-private theorem be_a_mem_map_foldr_union {α : Type*} {δ : α → Type*} {ρ : Type*}
-    [DecidableEq α] (B : List (Factor δ ρ)) (u : α) :
-    u ∈ (B.map Factor.scope).foldr (fun s t : Finset α => s ∪ t) ∅ ↔
-      ∃ g ∈ B, u ∈ g.scope := by
-  induction B with
-  | nil => simp
-  | cons g t ih =>
-      simp only [List.map_cons, List.foldr_cons, Finset.mem_union, List.mem_cons, ih]
-      constructor
-      · rintro (h | ⟨g', hmem, h⟩)
-        · exact ⟨g, Or.inl rfl, h⟩
-        · exact ⟨g', Or.inr hmem, h⟩
-      · rintro ⟨g', rfl | hmem, h⟩
-        · exact Or.inl h
-        · exact Or.inr ⟨g', hmem, h⟩
 
 private theorem be_a_mem_eliminate {α : Type*} {δ : α → Type*} {ρ : Type*}
     [DecidableEq α] [∀ v, Fintype (δ v)] [CommSemiring ρ]
     (w : α) (P : List (Factor δ ρ)) (f : Factor δ ρ) (u : α)
     (hf : f ∈ eliminate w P) (hu : u ∈ f.scope) :
     u ≠ w ∧ ∃ g ∈ P, u ∈ g.scope := by
-  have hel : eliminate w P =
-      P.filter (fun f => w ∉ f.scope) ++
-        [message w (P.filter fun f => w ∈ f.scope)] := rfl
-  rw [hel, List.mem_append] at hf
-  cases hf with
-  | inl hf =>
-      have hmem : f ∈ P := List.mem_of_mem_filter hf
-      have hscope : w ∉ f.scope := of_decide_eq_true (List.mem_filter.mp hf).2
-      refine ⟨?_, f, hmem, hu⟩
-      intro heq
-      subst heq
-      exact hscope hu
-  | inr hf =>
-      rw [List.mem_singleton] at hf
-      subst hf
-      have hmsg : (message w (P.filter fun f => w ∈ f.scope)).scope =
-          (((P.filter fun f => w ∈ f.scope).map Factor.scope).foldr
-            (fun s t : Finset α => s ∪ t) ∅).erase w := rfl
-      rw [hmsg, Finset.mem_erase] at hu
-      obtain ⟨hne, hmem⟩ := hu
-      rw [be_a_mem_map_foldr_union] at hmem
-      obtain ⟨g, hgmem, hug⟩ := hmem
-      exact ⟨hne, g, List.mem_of_mem_filter hgmem, hug⟩
+  rcases mem_eliminate.1 hf with ⟨hf, hw⟩ | rfl
+  · exact ⟨fun h => hw (h ▸ hu), f, hf, hu⟩
+  · obtain ⟨hne, g, hg, hug⟩ := mem_message_scope.1 hu
+    exact ⟨hne, g, List.mem_of_mem_filter hg, hug⟩
 
 private theorem be_a_mem_foldl_scope {α : Type*} {δ : α → Type*} {ρ : Type*}
     {m : ℕ} [DecidableEq α] [∀ v, Fintype (δ v)] [CommSemiring ρ]
@@ -698,28 +607,15 @@ private theorem be_ab_isClique_foldl {W : Type*} {m : ℕ} (order : W ≃ Fin m)
           intro x hx y hy hne
           obtain ⟨hxo, hxadj⟩ := hx
           obtain ⟨hyo, hyadj⟩ := hy
-          rw [be_ab_adj_foldl_of_forall_le order _ t _ _ hle] at hxadj
-          rw [be_ab_adj_foldl_of_forall_le order _ t _ _ hle] at hyadj
-          rw [SimpleGraph.fillEarlierNeighbours_adj] at hxadj
-          rw [SimpleGraph.fillEarlierNeighbours_adj] at hyadj
-          have hxH : H.Adj (order.symm j) x := by
-            cases hxadj with
-            | inl hadj => exact hadj
-            | inr h2 =>
-                obtain ⟨-, hlt2, -, -, -⟩ := h2
-                rw [Equiv.apply_symm_apply] at hlt2
-                exact absurd hlt2 (lt_irrefl _)
-          have hyH : H.Adj (order.symm j) y := by
-            cases hyadj with
-            | inl hadj => exact hadj
-            | inr h2 =>
-                obtain ⟨-, hlt2, -, -, -⟩ := h2
-                rw [Equiv.apply_symm_apply] at hlt2
-                exact absurd hlt2 (lt_irrefl _)
+          rw [be_ab_adj_foldl_of_forall_le order _ t _ _ hle] at hxadj hyadj
+          have hH : ∀ z, (SimpleGraph.fillEarlierNeighbours order H (order.symm j)).Adj
+              (order.symm j) z → H.Adj (order.symm j) z := fun z hz =>
+            ((SimpleGraph.fillEarlierNeighbours_adj ..).1 hz).resolve_right fun h =>
+              absurd h.2.1 (by simp)
           have h1adj :
               (SimpleGraph.fillEarlierNeighbours order H (order.symm j)).Adj x y := by
             rw [SimpleGraph.fillEarlierNeighbours_adj]
-            refine Or.inr ⟨hne, ?_, ?_, hxH, hyH⟩
+            refine Or.inr ⟨hne, ?_, ?_, hH x hxadj, hH y hyadj⟩
             · rw [Equiv.apply_symm_apply]
               exact hxo
             · rw [Equiv.apply_symm_apply]
@@ -759,104 +655,26 @@ private theorem be_ab_isClique_scope_run {W : Type*} {δ : W → Type*} {ρ : Ty
             SimpleGraph.fillEarlierNeighbours order H (order.symm i)) H).IsClique
             (g.scope : Set W) := by
         intro g hg
-        have hel : eliminate (order.symm a) P =
-            P.filter (fun f => order.symm a ∉ f.scope) ++
-              [message (order.symm a) (P.filter fun f => order.symm a ∈ f.scope)] := rfl
-        rw [hel, List.mem_append] at hg
-        cases hg with
-        | inl hg => exact hclique g (List.mem_of_mem_filter hg)
-        | inr hg =>
-            rw [List.mem_singleton] at hg
-            subst hg
-            have hS := be_ab_isClique_foldl order H L hL a haL
-            refine SimpleGraph.IsClique.subset ?_ hS
-            intro u hu
-            rw [Finset.mem_coe] at hu
-            have hmsg : (message (order.symm a)
-                (P.filter fun f => order.symm a ∈ f.scope)).scope =
-                (((P.filter fun f => order.symm a ∈ f.scope).map Factor.scope).foldr
-                  (fun s t : Finset W => s ∪ t) ∅).erase (order.symm a) := rfl
-            rw [hmsg, Finset.mem_erase] at hu
-            obtain ⟨hne, hmem⟩ := hu
-            rw [be_a_mem_map_foldr_union] at hmem
-            obtain ⟨g, hgmem, hug⟩ := hmem
-            have hgP : g ∈ P := List.mem_of_mem_filter hgmem
-            have hwg : order.symm a ∈ g.scope :=
-              of_decide_eq_true (List.mem_filter.mp hgmem).2
-            have hclg := hclique g hgP
-            rw [SimpleGraph.isClique_iff] at hclg
-            have hadj :
-                (L.foldl (fun H i =>
-                  SimpleGraph.fillEarlierNeighbours order H (order.symm i)) H).Adj
-                  (order.symm a) u :=
-              hclg (Finset.mem_coe.mpr hwg) (Finset.mem_coe.mpr hug) hne.symm
-            have hlt_a : order u < a := by
-              cases hrank g hgP u hug with
-              | inl hmem2 =>
-                  rw [List.mem_cons] at hmem2
-                  cases hmem2 with
-                  | inl heq =>
-                      exfalso
-                      have h2 : order u = order (order.symm a) := by
-                        rw [heq, Equiv.apply_symm_apply]
-                      have heq2 : u = order.symm a := order.injective h2
-                      subst heq2
-                      exact hne rfl
-                  | inr hmem2 => exact hlt_head _ hmem2
-              | inr hall => exact hall a (by simp)
-            exact ⟨hlt_a, hadj⟩
+        rcases mem_eliminate.1 hg with ⟨hg, -⟩ | rfl
+        · exact hclique g hg
+        · refine (be_ab_isClique_foldl order H L hL a haL).subset fun u hu => ?_
+          obtain ⟨hne, g, hgmem, hug⟩ := mem_message_scope.1 (Finset.mem_coe.1 hu)
+          have hgP : g ∈ P := List.mem_of_mem_filter hgmem
+          have hwg : order.symm a ∈ g.scope := of_decide_eq_true (List.mem_filter.mp hgmem).2
+          refine ⟨?_, hclique g hgP (Finset.mem_coe.2 hwg) (Finset.mem_coe.2 hug) hne.symm⟩
+          rcases hrank g hgP u hug with h | h
+          · rcases List.mem_cons.1 h with h | h
+            exacts [absurd (order.injective (h.trans (order.apply_symm_apply a).symm)) hne,
+              hlt_head _ h]
+          · exact h a List.mem_cons_self
       have hrank' : ∀ g ∈ eliminate (order.symm a) P, ∀ u ∈ g.scope,
           order u ∈ t ∨ ∀ j ∈ t, order u < j := by
         intro g hg u hu
-        have hel : eliminate (order.symm a) P =
-            P.filter (fun f => order.symm a ∉ f.scope) ++
-              [message (order.symm a) (P.filter fun f => order.symm a ∈ f.scope)] := rfl
-        rw [hel, List.mem_append] at hg
-        cases hg with
-        | inl hg =>
-            have hgP : g ∈ P := List.mem_of_mem_filter hg
-            have hnot : order.symm a ∉ g.scope :=
-              of_decide_eq_true (List.mem_filter.mp hg).2
-            cases hrank g hgP u hu with
-            | inl hmem2 =>
-                rw [List.mem_cons] at hmem2
-                cases hmem2 with
-                | inl heq =>
-                    exfalso
-                    have h2 : order u = order (order.symm a) := by
-                      rw [heq, Equiv.apply_symm_apply]
-                    have heq2 : u = order.symm a := order.injective h2
-                    subst heq2
-                    exact hnot hu
-                | inr hmem2 => exact Or.inl hmem2
-            | inr hall =>
-                exact Or.inr (fun j hj => hall j (List.mem_cons_of_mem _ hj))
-        | inr hg =>
-            rw [List.mem_singleton] at hg
-            subst hg
-            have hmsg : (message (order.symm a)
-                (P.filter fun f => order.symm a ∈ f.scope)).scope =
-                (((P.filter fun f => order.symm a ∈ f.scope).map Factor.scope).foldr
-                  (fun s t : Finset W => s ∪ t) ∅).erase (order.symm a) := rfl
-            rw [hmsg, Finset.mem_erase] at hu
-            obtain ⟨hne, hmem⟩ := hu
-            rw [be_a_mem_map_foldr_union] at hmem
-            obtain ⟨g, hgmem, hug⟩ := hmem
-            have hgP : g ∈ P := List.mem_of_mem_filter hgmem
-            cases hrank g hgP u hug with
-            | inl hmem2 =>
-                rw [List.mem_cons] at hmem2
-                cases hmem2 with
-                | inl heq =>
-                    exfalso
-                    have h2 : order u = order (order.symm a) := by
-                      rw [heq, Equiv.apply_symm_apply]
-                    have heq2 : u = order.symm a := order.injective h2
-                    subst heq2
-                    exact hne rfl
-                | inr hmem2 => exact Or.inl hmem2
-            | inr hall =>
-                exact Or.inr (fun j hj => hall j (List.mem_cons_of_mem _ hj))
+        obtain ⟨hne, g, hg, hu⟩ := be_a_mem_eliminate _ _ _ _ hg hu
+        rcases hrank g hg u hu with h | h
+        · rcases List.mem_cons.1 h with h | h
+          exacts [absurd (order.injective (h.trans (order.apply_symm_apply a).symm)) hne, Or.inl h]
+        · exact Or.inr fun j hj => h j (List.mem_cons_of_mem _ hj)
       intro f hf
       exact ih hlt hsubt _ hclique' hrank' _ hf
 
@@ -913,6 +731,18 @@ theorem eq_or_lt_and_adj_of_mem_scope_of_mem_bucket (order : V ≃ Fin n)
       rw [SimpleGraph.isClique_iff] at hcl
       exact hcl (Finset.mem_coe.mpr hv) (Finset.mem_coe.mpr hu) (Ne.symm huv)
 
+omit [DecidableEq V] in
+-- The earlier neighbours of a variable in the induced graph number at most the induced width.
+private theorem card_earlier_le_inducedWidth [Fintype V] (order : V ≃ Fin n) (G : SimpleGraph V)
+    (v : V)
+    [DecidablePred fun u => order u < order v ∧ (SimpleGraph.inducedGraph order G).Adj v u] :
+    (Finset.univ.filter fun u => order u < order v ∧
+      (SimpleGraph.inducedGraph order G).Adj v u).card ≤ SimpleGraph.inducedWidth order G := by
+  classical
+  unfold SimpleGraph.inducedWidth
+  convert Finset.le_sup (s := Finset.univ) (f := fun v => (Finset.univ.filter fun u =>
+    order u < order v ∧ (SimpleGraph.inducedGraph order G).Adj v u).card) (Finset.mem_univ v)
+
 /-- **A bucket has at most $w^* + 1$ variables.** Let $w^*$ be the induced width of an ordering
 for the primal graph of a list $F$ of factors. For every variable $v$, the scope of the message of
 the bucket of $v$ together with $v$, the variables of the bucket's product before $v$ is summed
@@ -928,27 +758,12 @@ theorem card_insert_message_scope_le [Fintype V] (order : V ≃ Fin n) (F : List
         (SimpleGraph.inducedGraph order (primalGraph F)).Adj v u := by
     intro u hu
     rw [Finset.mem_filter]
-    have hmsg : (message v (bucket order F v)).scope =
-        (((bucket order F v).map Factor.scope).foldr
-          (fun s t : Finset V => s ∪ t) ∅).erase v := rfl
-    rw [hmsg, Finset.mem_erase] at hu
-    obtain ⟨hne, hmem⟩ := hu
-    rw [be_a_mem_map_foldr_union] at hmem
-    obtain ⟨g, hgmem, hug⟩ := hmem
-    have h2 := eq_or_lt_and_adj_of_mem_scope_of_mem_bucket order F hgmem hug
-    cases h2 with
-    | inl heq => exact absurd heq hne
-    | inr hlt => exact ⟨Finset.mem_univ u, hlt⟩
+    obtain ⟨hne, g, hgmem, hug⟩ := mem_message_scope.1 hu
+    exact ⟨Finset.mem_univ u,
+      (eq_or_lt_and_adj_of_mem_scope_of_mem_bucket order F hgmem hug).resolve_left hne⟩
   have h1 := Finset.card_insert_le v (message v (bucket order F v)).scope
   have h2c := Finset.card_le_card hsub
-  have h3 : (Finset.univ.filter fun u => order u < order v ∧
-      (SimpleGraph.inducedGraph order (primalGraph F)).Adj v u).card ≤
-      SimpleGraph.inducedWidth order (primalGraph F) := by
-    unfold SimpleGraph.inducedWidth
-    exact Finset.le_sup (s := Finset.univ)
-      (f := fun v => (Finset.univ.filter fun u => order u < order v ∧
-        (SimpleGraph.inducedGraph order (primalGraph F)).Adj v u).card)
-      (Finset.mem_univ v)
+  have h3 := card_earlier_le_inducedWidth order (primalGraph F) v
   omega
 
 /-- **A message has at most $w^*$ variables.** Let $w^*$ be the induced width of an ordering for
@@ -960,12 +775,7 @@ theorem card_message_scope_le [Fintype V] (order : V ≃ Fin n) (F : List (Facto
     (message v (bucket order F v)).scope.card ≤
       SimpleGraph.inducedWidth order (primalGraph F) := by
   have h3 := card_insert_message_scope_le order F v
-  have hnot : v ∉ (message v (bucket order F v)).scope := by
-    have hmsg : (message v (bucket order F v)).scope =
-        (((bucket order F v).map Factor.scope).foldr
-          (fun s t : Finset V => s ∪ t) ∅).erase v := rfl
-    rw [hmsg]
-    exact Finset.notMem_erase v _
+  have hnot : v ∉ (message v (bucket order F v)).scope := fun h => (mem_message_scope.1 h).1 rfl
   have heq := Finset.card_insert_of_notMem hnot
   omega
 
@@ -994,6 +804,34 @@ theorem bucketElimM_ret (order : V ≃ Fin n) (F : List (Factor D R)) (x : ∀ v
   simp only [TimeM.ret_bind, TimeM.ret_pure]
   rw [be_c_run_ret]
 
+-- For a strictly decreasing list of ranks `a :: l`, a sum over the factors pending before each
+-- rank is the term of `a` plus the same sum over `l` after `a` is eliminated.
+private theorem sum_map_foldl_cons (order : V ≃ Fin n) (g : Fin n → List (Factor D R) → ℕ)
+    (P : List (Factor D R)) {a : Fin n} {l : List (Fin n)} (h : (a :: l).Pairwise (· > ·)) :
+    ((a :: l).map fun i => g i (((a :: l).filter fun j => i < j).foldl
+        (fun P j => eliminate (order.symm j) P) P)).sum =
+      g a P + (l.map fun i => g i ((l.filter fun j => i < j).foldl
+        (fun P j => eliminate (order.symm j) P) (eliminate (order.symm a) P))).sum := by
+  rw [List.pairwise_cons] at h
+  have ha : (a :: l).filter (fun j => a < j) = [] := by
+    simp only [List.filter_eq_nil_iff, List.mem_cons, decide_eq_true_eq, not_lt]
+    rintro x (rfl | hx)
+    exacts [le_rfl, (h.1 x hx).le]
+  rw [List.map_cons, List.sum_cons, ha, List.foldl_nil]
+  congr 2
+  refine List.map_congr_left fun i hi => ?_
+  rw [List.filter_cons_of_pos (by simpa using h.1 i hi), List.foldl_cons]
+
+-- For a finite `V`, a sum over all ranks, highest first, of a function of the factors pending
+-- before each rank is the sum of that function over the variables.
+private theorem sum_map_pendingAt [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R))
+    (g : V → List (Factor D R) → ℕ) :
+    ((List.finRange n).reverse.map fun i => g (order.symm i)
+        (((List.finRange n).reverse.filter fun j => i < j).foldl
+          (fun P j => eliminate (order.symm j) P) F)).sum = ∑ v, g v (pendingAt order F v) := by
+  rw [List.map_reverse, List.sum_reverse, ← Fin.sum_univ_def, ← order.symm.sum_comp]
+  simp only [pendingAt, Equiv.apply_symm_apply]
+
 private theorem be_c_run_time_of_pairwise {W : Type*} {E : W → Type*} {S : Type*}
     [DecidableEq W] [∀ w, Fintype (E w)] [CommSemiring S] (order : W ≃ Fin n)
     (F : List (Factor E S)) (l : List (Fin n)) :
@@ -1010,37 +848,10 @@ private theorem be_c_run_time_of_pairwise {W : Type*} {E : W → Type*} {S : Typ
       simp only [List.foldlM_nil, TimeM.time_pure, List.map_nil, List.sum_nil]
   | cons a l ih =>
       intro h
-      rw [List.pairwise_cons] at h
-      obtain ⟨hmem, hpair⟩ := h
-      have hax : ∀ x ∈ a :: l, ¬ a < x := by
-        intro x hx
-        rw [List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · exact lt_irrefl _
-        · exact not_lt_of_ge (le_of_lt (hmem x hx))
-      have hfiltr : ((a :: l).filter fun j => a < j) = [] := by
-        rw [List.filter_eq_nil_iff]
-        intro x hx
-        exact fun hcon => hax x hx (of_decide_eq_true hcon)
-      have hhead : stepCost (order.symm a)
-          (((a :: l).filter fun j => a < j).foldl (fun P j => eliminate (order.symm j) P)
-            F) = stepCost (order.symm a) F := by
-        rw [hfiltr, List.foldl_nil]
-      have hmap : (l.map fun i => stepCost (order.symm i)
-            (((a :: l).filter fun j => i < j).foldl (fun P j => eliminate (order.symm j) P)
-              F)) = l.map fun i => stepCost (order.symm i)
-            ((l.filter fun j => i < j).foldl (fun P j => eliminate (order.symm j) P)
-              (eliminate (order.symm a) F)) := by
-        apply List.map_congr_left
-        intro i hi
-        have hia : decide (i < a) = true := decide_eq_true (hmem i hi)
-        have hfc : ((a :: l).filter fun j => i < j)
-            = a :: (l.filter fun j => i < j) := by
-          simp [hia]
-        rw [hfc, List.foldl_cons]
+      rw [sum_map_foldl_cons order (fun i => stepCost (order.symm i)) F h,
+        ← ih _ (List.pairwise_cons.1 h).2]
       simp only [List.foldlM_cons, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure,
-        TimeM.ret_bind, TimeM.ret_pure, add_zero, List.map_cons, List.sum_cons]
-      rw [ih _ hpair, hhead, hmap]
+        TimeM.ret_bind, TimeM.ret_pure, add_zero]
 
 /-- **Operation count of bucket elimination.** For an ordering of the variables, a list $F$ of
 factors and an assignment $x$, the cost of timed bucket elimination is the sum, over the variables
@@ -1054,162 +865,32 @@ theorem bucketElimM_time [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R
           - 1) := by
   have hbind : ∀ (m : TimeM ℕ (List (Factor D R))) (f : List (Factor D R) → TimeM ℕ R),
       (TimeM.bind m f).time = m.time + (f m.ret).time := fun m f => rfl
-  have hpairL : ((List.finRange n).reverse).Pairwise (· > ·) := by
-    rw [List.pairwise_reverse]
-    exact List.pairwise_lt_finRange n
-  have hrun := be_c_run_time_of_pairwise order F ((List.finRange n).reverse) hpairL
-  have hpend : ∀ i : Fin n, (((List.finRange n).reverse.filter fun j => i < j).foldl
-      (fun P j => eliminate (order.symm j) P) F) = pendingAt order F (order.symm i) := by
-    intro i
-    unfold pendingAt
-    rw [Equiv.apply_symm_apply]
-  have hnodup : ((List.finRange n).reverse).Nodup :=
-    List.nodup_reverse.mpr (List.nodup_finRange n)
-  have hperm : (Finset.univ : Finset (Fin n)).toList.Perm (List.finRange n).reverse := by
-    rw [List.perm_ext_iff_of_nodup (Finset.nodup_toList _) hnodup]
-    intro a
-    simp only [Finset.mem_toList, Finset.mem_univ, List.mem_reverse, List.mem_finRange]
-  have hmap : (((List.finRange n).reverse.map fun i => stepCost (order.symm i)
-      ((((List.finRange n).reverse.filter fun j => i < j).foldl
-        (fun P j => eliminate (order.symm j) P) F))))
-      = (List.finRange n).reverse.map fun i => stepCost (order.symm i)
-        (pendingAt order F (order.symm i)) := by
-    apply List.map_congr_left
-    intro i _
-    simp only [hpend]
-  have hEq1 : (((List.finRange n).reverse.map fun i => stepCost (order.symm i)
-      (pendingAt order F (order.symm i)))).sum
-      = ∑ i : Fin n, stepCost (order.symm i) (pendingAt order F (order.symm i)) := by
-    rw [← Finset.sum_map_toList]
-    exact List.Perm.sum_eq (List.Perm.map _ hperm.symm)
-  have hsum : (((List.finRange n).reverse.map fun i => stepCost (order.symm i)
-      ((((List.finRange n).reverse.filter fun j => i < j).foldl
-        (fun P j => eliminate (order.symm j) P) F)))).sum
-      = ∑ v, stepCost v (pendingAt order F v) := by
-    rw [hmap, hEq1]
-    exact Equiv.sum_comp order.symm (fun v => stepCost v (pendingAt order F v))
+  have hrun := be_c_run_time_of_pairwise order F _
+    (List.pairwise_reverse.2 (List.pairwise_lt_finRange n))
+  rw [sum_map_pendingAt order F stepCost] at hrun
   unfold bucketElimM
   rw [hbind]
   simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero, be_c_run_ret]
-  rw [hrun, hsum]
-
-private theorem be_cd_prod_le_pow_card {α : Type*} (s : Finset α)
-    (g : α → ℕ) (k : ℕ) (h : ∀ i ∈ s, g i ≤ k) :
-    ∏ i ∈ s, g i ≤ k ^ s.card := by
-  classical
-  revert h
-  induction s using Finset.induction_on with
-  | empty =>
-      intro _
-      rw [Finset.prod_empty, Finset.card_empty, pow_zero]
-  | insert a s ha ih =>
-      intro h
-      rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha, pow_succ']
-      exact Nat.mul_le_mul (h a (Finset.mem_insert_self a s))
-        (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
-private theorem be_cd_sum_le_sum {α : Type*} (s : Finset α)
-    (f g : α → ℕ) (h : ∀ i ∈ s, f i ≤ g i) :
-    ∑ i ∈ s, f i ≤ ∑ i ∈ s, g i := by
-  classical
-  revert h
-  induction s using Finset.induction_on with
-  | empty =>
-      intro _
-      rw [Finset.sum_empty, Finset.sum_empty]
-  | insert a s ha ih =>
-      intro h
-      rw [Finset.sum_insert ha, Finset.sum_insert ha]
-      exact Nat.add_le_add (h a (Finset.mem_insert_self a s))
-        (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
-private theorem be_cd_filter_split {W : Type*} {E : W → Type*} {S : Type*}
-    [DecidableEq W] (w : W) (Q : List (Factor E S)) :
-    (Q.filter fun f => w ∉ f.scope).length + (Q.filter fun f => w ∈ f.scope).length =
-      Q.length := by
-  induction Q with
-  | nil => simp only [List.filter_nil, List.length_nil, add_zero]
-  | cons g t ih =>
-      by_cases hg : w ∈ g.scope
-      · have h1 : (g :: t).filter (fun f => w ∉ f.scope) =
-            t.filter (fun f => w ∉ f.scope) := by simp [hg]
-        have h2 : (g :: t).filter (fun f => w ∈ f.scope) =
-            g :: t.filter (fun f => w ∈ f.scope) := by simp [hg]
-        rw [h1, h2]
-        simp only [List.length_cons]
-        omega
-      · have h1 : (g :: t).filter (fun f => w ∉ f.scope) =
-            g :: t.filter (fun f => w ∉ f.scope) := by simp [hg]
-        have h2 : (g :: t).filter (fun f => w ∈ f.scope) =
-            t.filter (fun f => w ∈ f.scope) := by simp [hg]
-        rw [h1, h2]
-        simp only [List.length_cons]
-        omega
+  rw [hrun]
 
 private theorem be_cd_stepCost_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R))
     (v : V) {k : ℕ} (hk : ∀ v, Fintype.card (D v) ≤ k) :
     stepCost v (pendingAt order F v) ≤
       k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
         ((bucket order F v).length + 1) := by
-  have hstep : stepCost v (pendingAt order F v) =
-      (∏ w ∈ (message v (bucket order F v)).scope, Fintype.card (D w)) *
-        entryCost (Fintype.card (D v)) (bucket order F v).length := rfl
-  rw [hstep]
-  by_cases hk0 : k = 0
-  · subst hk0
-    have h0 := hk v
-    have hd : Fintype.card (D v) = 0 := by omega
-    have he0 : entryCost 0 (bucket order F v).length = 0 := by
-      unfold entryCost
-      omega
-    rw [hd, he0, mul_zero]
-    exact Nat.zero_le _
-  · have hkpos : 0 < k := by omega
-    have hj : (bucket order F v).length - 1 ≤ (bucket order F v).length :=
-      Nat.sub_le _ _
-    have h1 : Fintype.card (D v) * ((bucket order F v).length - 1) ≤
-        Fintype.card (D v) * (bucket order F v).length :=
-      Nat.mul_le_mul le_rfl hj
-    have h2 : Fintype.card (D v) - 1 ≤ Fintype.card (D v) := Nat.sub_le _ _
-    have h3 := Nat.add_le_add h1 h2
-    have h4 : Fintype.card (D v) * ((bucket order F v).length + 1) =
-        Fintype.card (D v) * (bucket order F v).length + Fintype.card (D v) := by
-      rw [mul_add, mul_one]
-    have hentry : entryCost (Fintype.card (D v)) (bucket order F v).length ≤
-        Fintype.card (D v) * ((bucket order F v).length + 1) := by
-      unfold entryCost
-      omega
-    have hmsg : (message v (bucket order F v)).scope =
-        (((bucket order F v).map Factor.scope).foldr
-          (fun s t : Finset V => s ∪ t) ∅).erase v := rfl
-    have hnot : v ∉ (message v (bucket order F v)).scope := by
-      rw [hmsg]
-      exact Finset.notMem_erase v _
-    have hprod : (∏ w ∈ (message v (bucket order F v)).scope, Fintype.card (D w)) *
-        Fintype.card (D v) =
-        ∏ w ∈ insert v (message v (bucket order F v)).scope, Fintype.card (D w) := by
-      rw [Finset.prod_insert hnot]
-      exact mul_comm _ _
-    have hle1 : ∏ w ∈ insert v (message v (bucket order F v)).scope, Fintype.card (D w) ≤
-        k ^ (insert v (message v (bucket order F v)).scope).card :=
-      be_cd_prod_le_pow_card _ _ _ fun w _ => hk w
-    have hcard := card_insert_message_scope_le order F v
-    have hle2 : k ^ (insert v (message v (bucket order F v)).scope).card ≤
-        k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) :=
-      Nat.pow_le_pow_right hkpos hcard
-    calc (∏ w ∈ (message v (bucket order F v)).scope, Fintype.card (D w)) *
-            entryCost (Fintype.card (D v)) (bucket order F v).length
-        ≤ (∏ w ∈ (message v (bucket order F v)).scope, Fintype.card (D w)) *
-            (Fintype.card (D v) * ((bucket order F v).length + 1)) :=
-          Nat.mul_le_mul le_rfl hentry
-      _ = ((∏ w ∈ (message v (bucket order F v)).scope, Fintype.card (D w)) *
-            Fintype.card (D v)) * ((bucket order F v).length + 1) := by
-          rw [mul_assoc]
-      _ = (∏ w ∈ insert v (message v (bucket order F v)).scope, Fintype.card (D w)) *
-            ((bucket order F v).length + 1) := by rw [hprod]
-      _ ≤ k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
-            ((bucket order F v).length + 1) :=
-          Nat.mul_le_mul (le_trans hle1 hle2) le_rfl
+  have hnot : v ∉ (message v (bucket order F v)).scope := fun h => (mem_message_scope.1 h).1 rfl
+  have hprod : ∏ w ∈ insert v (message v (bucket order F v)).scope, Fintype.card (D w) ≤
+      k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
+    rcases Nat.eq_zero_or_pos k with rfl | hk0
+    · rw [Finset.prod_eq_zero (Finset.mem_insert_self v _) (Nat.le_zero.1 (hk v))]
+      exact Nat.zero_le _
+    · exact (Finset.prod_le_pow_card _ _ _ fun w _ => hk w).trans
+        (Nat.pow_le_pow_right hk0 (card_insert_message_scope_le order F v))
+  refine le_trans ?_ (Nat.mul_le_mul_right _ hprod)
+  rw [Finset.prod_insert hnot, mul_right_comm, mul_comm]
+  refine Nat.mul_le_mul_left _ ?_
+  rw [entryCost, mul_add, mul_one]
+  exact Nat.add_le_add (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.sub_le _ _)
 
 private theorem be_cd_count_run {W : Type*} {E : W → Type*} {S : Type*}
     [DecidableEq W] [∀ w, Fintype (E w)] [CommSemiring S] (order : W ≃ Fin n)
@@ -1227,49 +908,12 @@ private theorem be_cd_count_run {W : Type*} {E : W → Type*} {S : Type*}
       omega
   | cons a l ih =>
       intro h
-      rw [List.pairwise_cons] at h
-      obtain ⟨hmem, hpair⟩ := h
-      have hax : ∀ x ∈ a :: l, ¬ a < x := by
-        intro x hx
-        rw [List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · exact lt_irrefl _
-        · exact not_lt_of_ge (le_of_lt (hmem x hx))
-      have hfiltr : ((a :: l).filter fun j => a < j) = [] := by
-        rw [List.filter_eq_nil_iff]
-        intro x hx
-        exact fun hcon => hax x hx (of_decide_eq_true hcon)
-      have hhead : ((((a :: l).filter fun j => a < j).foldl
-          (fun P j => eliminate (order.symm j) P) P).filter
-          fun f => order.symm a ∈ f.scope).length =
-          (P.filter fun f => order.symm a ∈ f.scope).length := by
-        rw [hfiltr, List.foldl_nil]
-      have hmap : (l.map fun i => ((((a :: l).filter fun j => i < j).foldl
-          (fun P j => eliminate (order.symm j) P) P).filter
-          fun f => order.symm i ∈ f.scope).length) =
-          l.map fun i => (((l.filter fun j => i < j).foldl
-            (fun P j => eliminate (order.symm j) P)
-            (eliminate (order.symm a) P)).filter
-            fun f => order.symm i ∈ f.scope).length := by
-        apply List.map_congr_left
-        intro i hi
-        have hia : decide (i < a) = true := decide_eq_true (hmem i hi)
-        have hfc : ((a :: l).filter fun j => i < j)
-            = a :: (l.filter fun j => i < j) := by
-          simp [hia]
-        rw [hfc, List.foldl_cons]
-      have hih := ih (eliminate (order.symm a) P) hpair
-      have hlen := be_cd_filter_split (order.symm a) P
-      have hel : (eliminate (order.symm a) P).length =
-          (P.filter fun f => order.symm a ∉ f.scope).length + 1 := by
-        have he : eliminate (order.symm a) P = P.filter
-            (fun f => order.symm a ∉ f.scope) ++
-            [message (order.symm a) (P.filter fun f => order.symm a ∈ f.scope)] := rfl
-        have hsing : [message (order.symm a)
-            (P.filter fun f => order.symm a ∈ f.scope)].length = 1 := rfl
-        rw [he, List.length_append, hsing]
-      simp only [List.map_cons, List.sum_cons, List.foldl_cons, List.length_cons]
-      rw [hhead, hmap]
+      rw [sum_map_foldl_cons order
+        (fun i P => (P.filter fun f => order.symm i ∈ f.scope).length) P h, List.foldl_cons,
+        add_assoc, ih _ (List.pairwise_cons.1 h).2]
+      have hlen := List.length_eq_length_filter_add (l := P) fun f => order.symm a ∈ f.scope
+      simp only [eliminate, List.length_append, List.length_cons, List.length_nil,
+        decide_not] at hlen ⊢
       omega
 
 /-- **Bucket elimination uses $O((|F| + n) k^{w^* + 1})$ semiring operations.** Let $F$ be a list
@@ -1286,104 +930,16 @@ theorem bucketElimM_time_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor 
       (F.length + 2 * n) * k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) +
         (F.length + n) := by
   rw [bucketElimM_time]
-  have hpairL : ((List.finRange n).reverse).Pairwise (· > ·) := by
-    rw [List.pairwise_reverse]
-    exact List.pairwise_lt_finRange n
-  have hpend : ∀ i : Fin n, (((List.finRange n).reverse.filter fun j => i < j).foldl
-      (fun P j => eliminate (order.symm j) P) F) = pendingAt order F (order.symm i) := by
-    intro i
-    unfold pendingAt
-    rw [Equiv.apply_symm_apply]
-  have hnodup : ((List.finRange n).reverse).Nodup :=
-    List.nodup_reverse.mpr (List.nodup_finRange n)
-  have hperm : (Finset.univ : Finset (Fin n)).toList.Perm (List.finRange n).reverse := by
-    rw [List.perm_ext_iff_of_nodup (Finset.nodup_toList _) hnodup]
-    intro a
-    simp only [Finset.mem_toList, Finset.mem_univ, List.mem_reverse, List.mem_finRange]
-  have hcount := be_cd_count_run order F ((List.finRange n).reverse) hpairL
-  have hmap : (((List.finRange n).reverse.map fun i => ((((List.finRange n).reverse.filter
-        fun j => i < j).foldl (fun P j => eliminate (order.symm j) P) F).filter
-        fun f => order.symm i ∈ f.scope).length))
-      = (List.finRange n).reverse.map fun i => (bucket order F (order.symm i)).length := by
-    apply List.map_congr_left
-    intro i _
-    simp only [hpend i, bucket]
-  have hEq1 : (((List.finRange n).reverse.map
-        fun i => (bucket order F (order.symm i)).length)).sum
-      = ∑ i : Fin n, (bucket order F (order.symm i)).length := by
-    rw [← Finset.sum_map_toList]
-    exact List.Perm.sum_eq (List.Perm.map _ hperm.symm)
-  have hsumB : (((List.finRange n).reverse.map fun i => ((((List.finRange n).reverse.filter
-        fun j => i < j).foldl (fun P j => eliminate (order.symm j) P) F).filter
-        fun f => order.symm i ∈ f.scope).length)).sum
-      = ∑ v, (bucket order F v).length := by
-    rw [hmap, hEq1]
-    exact Equiv.sum_comp order.symm (fun v => (bucket order F v).length)
-  have hlenL : ((List.finRange n).reverse).length = n := by
-    rw [List.length_reverse, List.length_finRange]
-  have hBlub : (∑ v, (bucket order F v).length) +
-      (((List.finRange n).reverse.foldl (fun P i => eliminate (order.symm i) P) F).length) =
-      F.length + n := by
-    have hc := hcount
-    rw [hsumB, hlenL] at hc
-    exact hc
-  have hsum : ∑ v, stepCost v (pendingAt order F v) ≤
-      ∑ v, k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
-        ((bucket order F v).length + 1) :=
-    be_cd_sum_le_sum _ _ _ fun v _ => be_cd_stepCost_le order F v hk
-  have hC : (∑ v, k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
-        ((bucket order F v).length + 1)) =
-      k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
-        ((∑ v, (bucket order F v).length) + n) := by
-    rw [← Finset.mul_sum, Finset.sum_add_distrib]
-    congr 1
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_congr order, Fintype.card_fin,
-      smul_eq_mul, mul_one]
-  have hS1 : ∑ v, stepCost v (pendingAt order F v) ≤
-      k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
-        ((∑ v, (bucket order F v).length) + n) := by
-    rw [← hC]
-    exact hsum
-  have hTlen : (((List.finRange n).reverse.foldl
-      (fun P i => eliminate (order.symm i) P) F).length) - 1 ≤ F.length + n := by omega
-  have hCmono : k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
-      ((∑ v, (bucket order F v).length) + n) ≤
-      (F.length + 2 * n) * k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
-    have h1 : (∑ v, (bucket order F v).length) + n ≤ F.length + 2 * n := by omega
-    have h2 : k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) *
-        ((∑ v, (bucket order F v).length) + n) ≤
-        k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) * (F.length + 2 * n) :=
-      Nat.mul_le_mul le_rfl h1
-    have h3 : k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) * (F.length + 2 * n) =
-        (F.length + 2 * n) * k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) :=
-      mul_comm _ _
-    omega
-  exact Nat.add_le_add (le_trans hS1 hCmono) hTlen
-
-private theorem be_ce_prod_le {α : Type*} (s : Finset α) (g : α → ℕ) (k : ℕ)
-    (h : ∀ i ∈ s, g i ≤ k) : ∏ i ∈ s, g i ≤ k ^ s.card := by
-  classical
-  revert h
-  refine Finset.induction_on s ?_ ?_
-  · intro _
-    simp only [Finset.prod_empty, Finset.card_empty, pow_zero, le_refl]
-  · intro a t hat ih h
-    rw [Finset.prod_insert hat, Finset.card_insert_of_notMem hat, pow_succ,
-      mul_comm (k ^ t.card) k]
-    exact Nat.mul_le_mul (h a (Finset.mem_insert_self a t))
-      (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
-
-private theorem be_ce_sum_le {α : Type*} (s : Finset α) (f g : α → ℕ)
-    (h : ∀ i ∈ s, f i ≤ g i) : ∑ i ∈ s, f i ≤ ∑ i ∈ s, g i := by
-  classical
-  revert h
-  refine Finset.induction_on s ?_ ?_
-  · intro _
-    simp only [Finset.sum_empty, le_refl]
-  · intro a t hat ih h
-    rw [Finset.sum_insert hat, Finset.sum_insert hat]
-    exact Nat.add_le_add (h a (Finset.mem_insert_self a t))
-      (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
+  have hcount := be_cd_count_run order F (List.finRange n).reverse
+    (List.pairwise_reverse.2 (List.pairwise_lt_finRange n))
+  rw [sum_map_pendingAt order F fun v P => (P.filter fun f => v ∈ f.scope).length,
+    List.length_reverse, List.length_finRange] at hcount
+  change (∑ v, (bucket order F v).length) + _ = _ at hcount
+  refine Nat.add_le_add ((Finset.sum_le_sum fun v _ => be_cd_stepCost_le order F v hk).trans ?_)
+    (by omega)
+  rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+    Fintype.card_congr order, Fintype.card_fin, smul_eq_mul, mul_one, mul_comm]
+  exact Nat.mul_le_mul_right _ (by omega)
 
 private theorem be_ce_input_scope_le {W : Type*} {E : W → Type*} {S : Type*} {m : ℕ}
     [Fintype W] (order : W ≃ Fin m) (F : List (Factor E S)) (f : Factor E S)
@@ -1406,32 +962,9 @@ private theorem be_ce_input_scope_le {W : Type*} {E : W → Type*} {S : Type*} {
       · have hprim : (primalGraph F).Adj u v := ⟨huv, f, hf, humem, hvmem⟩
         exact (SimpleGraph.le_inducedGraph order (primalGraph F) hprim).symm
     have h2c := Finset.card_le_card hsub
-    have h3 : (Finset.univ.filter fun u => order u < order v ∧
-        (SimpleGraph.inducedGraph order (primalGraph F)).Adj v u).card ≤
-        SimpleGraph.inducedWidth order (primalGraph F) := by
-      unfold SimpleGraph.inducedWidth
-      exact Finset.le_sup (s := Finset.univ)
-        (f := fun v => (Finset.univ.filter fun u => order u < order v ∧
-          (SimpleGraph.inducedGraph order (primalGraph F)).Adj v u).card)
-        (Finset.mem_univ v)
+    have h3 := card_earlier_le_inducedWidth order (primalGraph F) v
     have herase := Finset.card_erase_add_one hvmem
     omega
-
-private theorem be_ce_list_sum_le (l : List ℕ) (c : ℕ)
-    (h : ∀ x ∈ l, x ≤ c) : l.sum ≤ l.length * c := by
-  revert h
-  induction l with
-  | nil =>
-      intro _
-      simp only [List.sum_nil, List.length_nil, zero_mul, le_refl]
-  | cons a t ih =>
-      intro h
-      have ha : a ≤ c := h a (List.mem_cons.mpr (Or.inl rfl))
-      have ht : t.sum ≤ t.length * c :=
-        ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
-      rw [List.sum_cons, List.length_cons, add_mul, one_mul]
-      have hle := Nat.add_le_add ha ht
-      omega
 
 /-- **Bucket elimination uses $O((|F| + n) k^{w^* + 1})$ table entries.** Let $F$ be a list of
 factors over $n$ variables whose domains have at most $k \ge 1$ values each, and let $w^*$ be the
@@ -1444,45 +977,19 @@ theorem tableEntries_le [Fintype V] (order : V ≃ Fin n) (F : List (Factor D R)
         ∑ v, ∏ w ∈ (message v (bucket order F v)).scope, Fintype.card (D w) ≤
       (F.length + n) * k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
   have hinput : ∀ f ∈ F, ∏ w ∈ f.scope, Fintype.card (D w) ≤
-      k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
-    intro f hf
-    have h1 := be_ce_prod_le f.scope (fun w => Fintype.card (D w)) k
-      (fun w _ => hk w)
-    have h2 := be_ce_input_scope_le order F f hf
-    exact le_trans h1 (Nat.pow_le_pow_right hk1 h2)
-  have hmap : ∀ x ∈ F.map (fun f => ∏ w ∈ f.scope, Fintype.card (D w)),
-      x ≤ k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
-    intro x hx
-    rw [List.mem_map] at hx
-    obtain ⟨f, hf, rfl⟩ := hx
-    exact hinput f hf
-  have hsum1 := be_ce_list_sum_le _ _ hmap
-  rw [List.length_map] at hsum1
-  have hmsg : ∀ v : V, ∏ w ∈ (message v (bucket order F v)).scope,
-      Fintype.card (D w) ≤ k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
-    intro v
-    have h1 := be_ce_prod_le (message v (bucket order F v)).scope
-      (fun w => Fintype.card (D w)) k (fun w _ => hk w)
-    have h2 := card_message_scope_le order F v
-    have h3 := Nat.pow_le_pow_right hk1 h2
-    have h4 : k ^ SimpleGraph.inducedWidth order (primalGraph F) ≤
-        k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) :=
-      Nat.pow_le_pow_right hk1 (Nat.le_succ _)
-    exact le_trans (le_trans h1 h3) h4
-  have hsum2 : (∑ v, ∏ w ∈ (message v (bucket order F v)).scope,
-      Fintype.card (D w)) ≤
-      n * k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := by
-    have hle : (∑ v, ∏ w ∈ (message v (bucket order F v)).scope,
-        Fintype.card (D w)) ≤
-        ∑ _ : V, k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) :=
-      be_ce_sum_le _ _ _ (fun v _ => hmsg v)
-    have hcard : Fintype.card V = n := by
-      rw [Fintype.card_congr order, Fintype.card_fin]
-    rw [Finset.sum_const, Finset.card_univ, hcard, smul_eq_mul] at hle
-    exact hle
-  have hfin := Nat.add_le_add hsum1 hsum2
+      k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := fun f hf =>
+    (Finset.prod_le_pow_card _ _ _ fun w _ => hk w).trans
+      (Nat.pow_le_pow_right hk1 (be_ce_input_scope_le order F f hf))
+  have hmsg : ∀ v, ∏ w ∈ (message v (bucket order F v)).scope, Fintype.card (D w) ≤
+      k ^ (SimpleGraph.inducedWidth order (primalGraph F) + 1) := fun v =>
+    (Finset.prod_le_pow_card _ _ _ fun w _ => hk w).trans
+      (Nat.pow_le_pow_right hk1 ((card_message_scope_le order F v).trans (Nat.le_succ _)))
   rw [add_mul]
-  exact hfin
+  refine Nat.add_le_add ?_ ((Finset.sum_le_sum fun v _ => hmsg v).trans (le_of_eq ?_))
+  · simpa using List.sum_le_length_nsmul (F.map fun f => ∏ w ∈ f.scope, Fintype.card (D w)) _
+      (by simpa using hinput)
+  · rw [Finset.sum_const, Finset.card_univ, Fintype.card_congr order, Fintype.card_fin,
+      smul_eq_mul]
 
 private theorem be_c_prodM_ret {S : Type*} [CommSemiring S] (l : List S) :
     (prodM l).ret = l.prod := by

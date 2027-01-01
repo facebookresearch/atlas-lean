@@ -206,11 +206,11 @@ private lemma subset_witness {l : ℕ} (x y : ℕ → ℝ)
     rw [epochSum, epochSum, Finset.sum_range_succ, Finset.sum_range_succ,
       Finset.sum_range_succ, hS, add_assoc, hlast_eq]
 
-/-- **Coal Set strict growth.** For $n \ge 2$ and $1 \le k < \lceil n/2 \rceil$, the $k$-epoch
-coalescence image is a proper subset of the $(k+1)$-epoch image (Proposition 6). -/
-public theorem coalSet_strict_growth {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
+/-- **Coal Set strict growth.** For $1 \le k < \lfloor (n+1)/2 \rfloor$ (which automatically
+forces $n \ge 3$), the $k$-epoch coalescence image is a proper subset of the $(k+1)$-epoch image
+(Proposition 6). -/
+public theorem coalSet_strict_growth {n k : ℕ} (hk : 0 < k)
     (hlt : k < (n + 1) / 2) : coalSet n k ⊂ coalSet n (k + 1) := by
-  have _ := hn
   refine Set.ssubset_iff_subset_ne.mpr ⟨?_, ?_⟩
   · obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
     intro c hc

@@ -23,15 +23,8 @@ For part 2, an equilibrium $(p, x)$ satisfies these conditions, because all pric
 
 For part 3, $\log$ is strictly concave, so all optimal solutions have the same utilities $u_i$. Every good is bought by some buyer, so the equality condition then determines $p_j$.
 
-## Depends on
+## Informally uses
 
-- [Linear Fisher market](linear-model/linear-fisher-market.md)
-- [Feasible allocation of unit supplies](linear-model/feasible-allocation.md)
-- [Equilibrium of a linear Fisher market](linear-model/market-equilibrium.md)
-
-## Proof depends on
-
-- [Equilibrium prices are positive](price-pos.md)
 - [The two definitions of equilibrium agree for positive prices](is-equilibrium-iff-satisfies-equilibrium.md)
 - [Slater's theorem, multiplier form](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-multiplier-of-slater.md)
 - [Sufficiency of the KKT conditions for convex problems](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/kkt-sufficient.md)

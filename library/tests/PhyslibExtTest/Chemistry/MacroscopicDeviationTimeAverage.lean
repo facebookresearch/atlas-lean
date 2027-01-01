@@ -150,9 +150,9 @@ public theorem two_level_time_averages :
       Tendsto (fun T : ℝ => T⁻¹ * ∫ t in (0 : ℝ)..T, (weight t - 1 / 2) ^ 2)
         atTop (𝓝 (72 / 625)) ∧
       (72 / 625 : ℝ) ≤ 1 / 4 := by
-  have h := PhyslibExt.Physics.timeAverage_macroscopicDeviation_of_noResonances (by decide)
-    hamiltonian hamiltonian_hermitian energyBasis energy eigenvectors no_resonances
-    projection projection_idempotent projection_hermitian projection_rank initialState
+  have h := PhyslibExt.Physics.timeAverage_macroscopicDeviation_of_noResonances (d := 1) (by decide)
+    hamiltonian energyBasis energy eigenvectors no_resonances
+    projection projection_idempotent projection_hermitian initialState
     initialState_normalized
   dsimp only at h
   refine ⟨?_, ?_, ?_⟩
@@ -197,8 +197,8 @@ public theorem one_level_time_averages :
   let : IsEmpty {p : Fin 1 × Fin 1 // p.1 ≠ p.2} :=
     ⟨fun p => p.2 (Subsingleton.elim _ _)⟩
   have h := PhyslibExt.Physics.timeAverage_macroscopicDeviation_of_noResonances (d := 1) (by decide)
-    H hH b (fun _ => 7) he hr (1 : Matrix (Fin 1) (Fin 1) ℂ) (by simp)
-    Matrix.isHermitian_one (by simp) (b 0) hn
+    H b (fun _ => 7) he hr (1 : Matrix (Fin 1) (Fin 1) ℂ) (by simp)
+    Matrix.isHermitian_one (b 0) hn
   dsimp only at h
   have hc (α β : Fin 1) : inner ℂ (b α) (b β) = 1 := by
     rw [b.inner_eq_ite, ite_eq_left (Subsingleton.elim _ _)]

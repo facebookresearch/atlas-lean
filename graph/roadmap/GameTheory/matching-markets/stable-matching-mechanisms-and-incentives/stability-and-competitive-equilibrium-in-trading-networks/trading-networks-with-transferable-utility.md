@@ -1,30 +1,22 @@
 # Trading networks with transferable utility
 
-A *trading network* has a finite set $I$ of agents and a finite set $\Omega$ of *trades*. Each trade $\omega$ has a seller $s(\omega)$ and a buyer $b(\omega) \ne s(\omega)$. Several trades may have the same seller and buyer, and trades may form cycles.
+A *trading network* has a set $I$ of agents and a set $\Omega$ of *trades*. Each trade $\omega$ has a seller $s(\omega)$ and a buyer $b(\omega) \ne s(\omega)$. Several trades may have the same seller and buyer, and trades may form cycles.
 
-- A *contract* is a pair $x = (\omega, p_\omega)$ of a trade and a price $p_\omega \in \mathbb R$. For a set $Y$ of contracts:
-    - $\tau(Y)$ is the set of its trades;
-    - $Y_{\to i}$ and $Y_{i \to}$ are its contracts in which $i$ is the buyer and the seller;
-    - $Y_i = Y_{\to i} \cup Y_{i \to}$;
-    - $a(Y)$ is the set of agents named in it.
-- $Y$ is *feasible* if no trade appears in two of its contracts. An *outcome* is a feasible set of contracts.
-- An *arrangement* $[\Psi; p]$ is a set $\Psi \subseteq \Omega$ of trades together with a price vector $p \in \mathbb R^\Omega$ for all trades. Its outcome is $\kappa([\Psi; p]) = \{(\psi, p_\psi) : \psi \in \Psi\}$.
+Each agent $i$ has a valuation $u_i$ on finite sets of trades. The value $u_i(\Psi)$ depends only on the trades $\Psi_i$ of $\Psi$ that involve $i$, as the seller or the buyer. It is a real number or $-\infty$, and $u_i(\emptyset)$ is finite.
 
-Each agent $i$ has a valuation $u_i$ on sets of trades, depending only on the trades $\Psi_i$ that involve $i$. It may take the value $-\infty$, but $u_i(\emptyset)$ is finite. Utility is quasilinear:
+In the source, $I$ and $\Omega$ are finite. This definition does not need it.
 
-$$U_i(Y) = u_i(\tau(Y)) + \sum_{(\omega, p_\omega) \in Y_{i \to}} p_\omega - \sum_{(\omega, p_\omega) \in Y_{\to i}} p_\omega$$
+## Remarks
 
-for a feasible $Y$, and $U_i([\Psi; p]) = U_i(\kappa([\Psi; p]))$.
+Other pages give the remaining definitions of the model:
 
-The *choice correspondence* $C_i(Y)$ is the set of feasible $Z \subseteq Y_i$ maximizing $U_i(Z)$. The *demand correspondence* $D_i(p)$ is the set of $\Psi \subseteq \Omega_i$ maximizing $U_i([\Psi; p])$.
-
-## Depends on
-
-None: the model uses only finite sets, real prices and extended-real valuations.
-
-## Proof depends on
-
-None: a definition has no proof.
+- [Feasible sets of contracts in a trading network](feasible-sets-of-contracts-in-a-trading-network.md)
+- [Contracts that involve an agent in a trading network](contracts-that-involve-an-agent-in-a-trading-network.md)
+- [Agents named in a set of contracts](agents-named-in-a-set-of-contracts.md)
+- [Outcome of an arrangement in a trading network](outcome-of-an-arrangement-in-a-trading-network.md)
+- [Quasilinear utility in a trading network](quasilinear-utility-in-a-trading-network.md)
+- [Choice correspondence in a trading network](choice-correspondence-in-a-trading-network.md)
+- [Demand correspondence in a trading network](demand-correspondence-in-a-trading-network.md)
 
 ## Sources
 

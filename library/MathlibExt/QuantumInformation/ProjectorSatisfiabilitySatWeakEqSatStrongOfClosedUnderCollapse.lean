@@ -14,8 +14,8 @@ public import MathlibExt.QuantumInformation.Foundations.PartialBooleanAlgebra
 # Weak and strong satisfiability coincide under collapse
 
 This module proves `satWeak_eq_satStrong_of_closedUnderCollapse`: weak and strong
-satisfiability coincide on every class of partial Boolean algebras that is closed under
-collapse and omits the trivial algebra, by way of the fact that morphisms commute with
+satisfiability coincide on every class of partial Boolean structures that is closed under
+collapse and omits the trivial structure, by way of the fact that morphisms commute with
 meaningful substitution.
 
 Source: A. Dawar and N. Shah, Complexity of satisfiability in Kochen–Specker partial Boolean
@@ -83,17 +83,18 @@ private theorem eval_hom_comp {A B : Type u} {P : PartialBooleanStructure A}
     exact congrArg _ (h.map_meet _ _ _).symm
 
 /-- **Weak and strong satisfiability coincide under collapse.** If a class of partial Boolean
-algebras is closed under collapse and every member has distinct zero and one, its weakly and
+structures is closed under collapse and every member has distinct zero and one, its weakly and
 strongly satisfiable propositional formulas form the same set. Dawar and Shah state Proposition 3.3
-for isomorphism-closed classes; here it suffices that the class contains a representative of each
-required collapse quotient.
+for isomorphism-closed classes of partial Boolean algebras; the general statement for arbitrary
+classes of partial Boolean structures containing a representative of each required collapse
+quotient (without assuming `IsPartialBooleanAlgebra`) is derived here.
 
 Source: A. Dawar and N. Shah, Complexity of satisfiability in Kochen–Specker partial Boolean
 algebras, LICS 2026, LIPIcs 380, 37:1–37:25, doi:10.4230/LIPIcs.LICS.2026.37; arXiv:2602.24164v1,
 Definitions 2.3, 2.4 and 3.2 and Proposition 3.3. -/
 public theorem satWeak_eq_satStrong_of_closedUnderCollapse
     (C : Set (Σ A : Type u, PartialBooleanStructure A))
-    (hC : ∀ X ∈ C, X.2.IsPartialBooleanAlgebra) (hcol : ClosedUnderCollapse C)
+    (hcol : ClosedUnderCollapse C)
     (hnt : ∀ X ∈ C, X.2.zero ≠ X.2.one) :
     satWeak C = satStrong C := by
   apply Set.eq_of_subset_of_subset
@@ -101,7 +102,6 @@ public theorem satWeak_eq_satStrong_of_closedUnderCollapse
     simp only [satWeak, Set.mem_ofPred_eq, PartialBooleanStructure.WeaklySatisfies] at hφ
     obtain ⟨X, hXmem, α, a, hα, hane⟩ := hφ
     obtain ⟨Y, hYmem, υ, hquot⟩ := hcol X hXmem a hane
-    have _ := hC Y hYmem
     obtain ⟨-, hhom, hresp, -⟩ := hquot
     have hυa : υ a = Y.2.one := by
       have h1 := hresp a X.2.one ⟨rfl, rfl⟩

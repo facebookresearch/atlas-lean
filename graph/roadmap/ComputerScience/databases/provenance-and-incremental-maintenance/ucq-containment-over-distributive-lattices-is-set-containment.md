@@ -10,7 +10,8 @@ $R(x)$ is contained in $S(x)$, which fails under set semantics.
 ## Depends on
 
 - [K-relations and positive relational algebra over a semiring](k-relations-and-positive-relational-algebra-over-a-semiring.md)
-- [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
+- [Rule-based conjunctive queries with equality, unions of conjunctive queries and nonrecursive Datalog](../relational-calculus/rule-based-cqs-with-equality-and-nonrecursive-datalog.md)
+- [Equivalence of SPJRU, SPCU, nonrecursive Datalog and unions of conjunctive queries](../relational-calculus/equivalence-of-spjru-spcu-and-nonrecursive-datalog.md)
 
 ## Proof depends on
 

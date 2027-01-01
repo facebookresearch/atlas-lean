@@ -167,7 +167,7 @@ example :
     A i j = 1 ∧ ∃ s : ℕ, ∀ n ≥ s, (A ^ n) i j = 0 ∧ (A ^ n) z z = 1 := by
   intro T A i j z
   refine ⟨by decide +revert, ?_⟩
-  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod Nat.prime_two 3 (by decide) 1 2
+  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod Nat.prime_two 3 1 2
   refine ⟨s, fun n hn => ⟨?_, ?_⟩⟩
   · exact (congrArg (fun M : Matrix T T (ZMod 8) => M i j) (hs n hn)).trans (by decide +revert)
   · exact (congrArg (fun M : Matrix T T (ZMod 8) => M z z) (hs n hn)).trans (by decide +revert)
@@ -178,5 +178,5 @@ example :
     let A := Matrix.of fun i j : ↥T => if i.val = (3 : ℕ) • j.val then (1 : ZMod 9) else 0
     ∃ s : ℕ, ∀ n ≥ s, A ^ n = 1 := by
   intro T A
-  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod Nat.prime_three 2 (by decide) 1 0
+  obtain ⟨s, hs⟩ := exists_gammaZero_pow_eq_single_zmod Nat.prime_three 2 1 0
   exact ⟨s, fun n hn => (hs n hn).trans (by decide +revert)⟩

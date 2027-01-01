@@ -8,7 +8,8 @@ bundles over $X$.
 ## Depends on
 
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [Isomorphism classes of complex vector bundles](complex-bundle-classes.md)
+- [Isomorphism of complex vector bundles over a fixed base](complex-bundle-isomorphism.md)
+- [Pullback on isomorphism classes of complex vector bundles](pullback-of-complex-bundles.md)
 - [Homotopy of continuous maps](../../homotopy-theory/homotopy.md)
 
 ## Proof depends on

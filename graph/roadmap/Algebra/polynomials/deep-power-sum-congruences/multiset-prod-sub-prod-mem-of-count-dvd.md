@@ -1,7 +1,7 @@
 # Congruence of products over a partition with multiplicities divisible by $p^v$
 
 Let $p$
-be a prime, $A$ a commutative ring and $\mathfrak{a}$ a divided-power ideal of $A$. Let
+be a natural number, $A$ a commutative ring and $\mathfrak{a}$ a divided-power ideal of $A$. Let
 $f, g : \mathbb{N} \to A$ satisfy $f_n - g_n \in \mathfrak{a}$ for every $n \ge 1$. For a
 partition $\lambda = (\lambda_1, \dots, \lambda_k)$ of a natural number $m$, write
 $f_\lambda = f_{\lambda_1} \cdots f_{\lambda_k}$ and
@@ -15,7 +15,9 @@ $g_n = e_n(X^2)$, where $e_n(P)$ is the $n$-th elementary symmetric function of 
 $f_n \equiv g_n \bmod 2$ for all $n$ but $f_2 - g_2 = 2 \notin 4\mathbb{Z}_{(2)}$. The paper's
 proof writes $\lambda = \mu^{p^v}$ in the partition monoid, which uses the multiplicity condition
 stated here. The paper's symmetric functions are abstracted to arbitrary sequences $f, g$, as the
-statement only uses their values.
+statement only uses their values. Corollary 26 is stated for a prime $p$; that is the special case
+of a prime $p$ here. Primality is not needed: if $p^v = 0$, the multiplicity condition forces
+$\lambda$ to be empty.
 
 ## Sources
 

@@ -159,101 +159,45 @@ private lemma sum_pair_const_one (N : ℕ) :
   push_cast
   ring
 
+/-- For natural numbers $p,N$, let $s$ be a subset of the coordinates of the integer box
+$[-N,N]^{p-1}$, with subtraction in the natural numbers. If $M$ is rational and a
+rational-valued function $f$ on pairs of integers sums to $(2N+1)^2 M$ on $[-N,N]^2$,
+then $\prod_{k \in s} f(a_k,b_k)$ sums to $(2N+1)^{2(p-1)} M^{|s|}$ over all pairs
+of vectors $a,b$ in the box. -/
+private lemma sum_box_prod_on (p N : ℕ) (s : Finset (Fin (p - 1))) (f : ℤ → ℤ → ℚ) {M : ℚ}
+    (hf : ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, f x y =
+      (2 * (N : ℚ) + 1) ^ 2 * M) :
+    ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, ∏ k ∈ s, f (a k) (b k) =
+      (2 * (N : ℚ) + 1) ^ (2 * (p - 1)) * M ^ s.card := by
+  let g (k : Fin (p - 1)) (x y : ℤ) := if k ∈ s then f x y else 1
+  have hprod (a b : Fin (p - 1) → ℤ) :
+      ∏ k, g k (a k) (b k) = ∏ k ∈ s, f (a k) (b k) :=
+    Fintype.prod_ite_mem s (fun k => f (a k) (b k))
+  have hsum (k : Fin (p - 1)) :
+      ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g k x y =
+        (2 * (N : ℚ) + 1) ^ 2 * (if k ∈ s then M else 1) := by
+    by_cases hk : k ∈ s
+    · simpa only [g, ite_eq_left hk] using hf
+    · simpa only [g, ite_eq_right hk, mul_one] using sum_pair_const_one N
+  simp_rw [← hprod, sum_sum_box_prod, hsum]
+  rw [Finset.prod_mul_distrib, Fintype.prod_ite_mem, Finset.prod_const, Finset.prod_const,
+    Finset.card_univ, Fintype.card_fin, pow_mul]
+
 -- Box sum of `(a i - b i)^4` for a single coordinate `i`.
 private lemma sum_box_pow_four (p N : ℕ) (i : Fin (p - 1)) :
     ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, ((a i - b i : ℤ) : ℚ) ^ 4 =
       (2 * (N : ℚ) + 1) ^ (2 * (p - 1)) *
         (2 / 15 * N * (N + 1) * (8 * N ^ 2 + 8 * N - 1)) := by
-  let g : Fin (p - 1) → ℤ → ℤ → ℚ := fun k x y => if k = i then ((x - y : ℤ) : ℚ) ^ 4 else 1
-  have hprod : ∀ a b : Fin (p - 1) → ℤ, ∏ k, g k (a k) (b k) = ((a i - b i : ℤ) : ℚ) ^ 4 := by
-    intro a b
-    rw [Finset.prod_eq_single i (fun k _ hk => by simp [g, hk])
-      (fun h => absurd (Finset.mem_univ i) h)]
-    simp [g]
-  simp_rw [← hprod, sum_sum_box_prod]
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-  have hi : ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g i x y =
-      (2 * (N : ℚ) + 1) ^ 2 * (2 / 15 * N * (N + 1) * (8 * N ^ 2 + 8 * N - 1)) := by
-    simpa [g] using sum_pair_sub_four N
-  have hrest :
-      ∏ k ∈ Finset.univ.erase i,
-        ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g k x y =
-        ((2 * (N : ℚ) + 1) ^ 2) ^ (p - 1 - 1) := by
-    have hcongr :
-        ∏ k ∈ Finset.univ.erase i,
-          ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g k x y =
-          ∏ _k ∈ Finset.univ.erase i, (2 * (N : ℚ) + 1) ^ 2 := by
-      refine Finset.prod_congr rfl fun k hk => ?_
-      have hki : k ≠ i := (Finset.mem_erase.mp hk).1
-      simpa [g, hki] using sum_pair_const_one N
-    rw [hcongr, Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ i),
-      Finset.card_univ, Fintype.card_fin]
-  have hp1 : 1 ≤ p - 1 := Nat.pos_of_ne_zero fun h => by
-    have := i.isLt
-    omega
-  rw [hi, hrest, mul_comm ((2 * (N : ℚ) + 1) ^ 2), mul_assoc, ← pow_succ',
-    Nat.sub_add_cancel hp1, ← pow_mul, mul_comm]
+  simpa only [Finset.prod_singleton, Finset.card_singleton, pow_one] using
+    sum_box_prod_on p N {i} (fun x y => ((x - y : ℤ) : ℚ) ^ 4) (sum_pair_sub_four N)
 
 -- Box sum of `(a i - b i)^2 * (a j - b j)^2` for distinct coordinates `i ≠ j`.
 private lemma sum_box_sq_mul_sq_of_ne (p N : ℕ) {i j : Fin (p - 1)} (hij : i ≠ j) :
     ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N,
       ((a i - b i : ℤ) : ℚ) ^ 2 * ((a j - b j : ℤ) : ℚ) ^ 2 =
       (2 * (N : ℚ) + 1) ^ (2 * (p - 1)) * (2 / 3 * N * (N + 1)) ^ 2 := by
-  let g : Fin (p - 1) → ℤ → ℤ → ℚ := fun k x y =>
-    if k = i then ((x - y : ℤ) : ℚ) ^ 2
-    else if k = j then ((x - y : ℤ) : ℚ) ^ 2 else 1
-  have hprod : ∀ a b : Fin (p - 1) → ℤ,
-      ∏ k, g k (a k) (b k) = ((a i - b i : ℤ) : ℚ) ^ 2 * ((a j - b j : ℤ) : ℚ) ^ 2 := by
-    intro a b
-    have h := Fintype.prod_eq_mul (f := fun k => g k (a k) (b k)) i j hij (fun k hk => by
-      simp [g, hk.1, hk.2])
-    simpa [g, hij.symm] using h
-  simp_rw [← hprod, sum_sum_box_prod]
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-  have hjmem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩
-  rw [← Finset.mul_prod_erase _ _ hjmem]
-  have hi : ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g i x y =
-      (2 * (N : ℚ) + 1) ^ 2 * (2 / 3 * N * (N + 1)) := by
-    simpa [g] using sum_pair_sub_sq N
-  have hj : ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g j x y =
-      (2 * (N : ℚ) + 1) ^ 2 * (2 / 3 * N * (N + 1)) := by
-    simpa [g, hij.symm] using sum_pair_sub_sq N
-  have hrest :
-      ∏ k ∈ (Finset.univ.erase i).erase j,
-        ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g k x y =
-        ((2 * (N : ℚ) + 1) ^ 2) ^ (p - 1 - 2) := by
-    have hcongr :
-        ∏ k ∈ (Finset.univ.erase i).erase j,
-          ∑ x ∈ Finset.Icc (-(N : ℤ)) N, ∑ y ∈ Finset.Icc (-(N : ℤ)) N, g k x y =
-          ∏ _k ∈ (Finset.univ.erase i).erase j, (2 * (N : ℚ) + 1) ^ 2 := by
-      refine Finset.prod_congr rfl fun k hk => ?_
-      have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
-      have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hk)).1
-      simpa [g, hki, hkj] using sum_pair_const_one N
-    rw [hcongr, Finset.prod_const, Finset.card_erase_of_mem hjmem,
-      Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-    rfl
-  have hp2 : 2 ≤ p - 1 := by
-    have hcard : 2 ≤ Fintype.card (Fin (p - 1)) :=
-      Fintype.one_lt_card_iff.mpr ⟨i, j, hij⟩
-    simpa using hcard
-  have hexp : 2 + (p - 1 - 2) = p - 1 := by omega
-  rw [hi, hj, hrest]
-  have hpow :
-      (2 * (N : ℚ) + 1) ^ 2 * ((2 * (N : ℚ) + 1) ^ 2 * ((2 * (N : ℚ) + 1) ^ 2) ^ (p - 1 - 2)) =
-        (2 * (N : ℚ) + 1) ^ (2 * (p - 1)) := by
-    calc
-      (2 * (N : ℚ) + 1) ^ 2 * ((2 * (N : ℚ) + 1) ^ 2 * ((2 * (N : ℚ) + 1) ^ 2) ^ (p - 1 - 2)) =
-          ((2 * (N : ℚ) + 1) ^ 2) ^ (2 + (p - 1 - 2)) := by rw [pow_add, pow_two]; ring
-      _ = ((2 * (N : ℚ) + 1) ^ 2) ^ (p - 1) := by rw [hexp]
-      _ = (2 * (N : ℚ) + 1) ^ (2 * (p - 1)) := by rw [← pow_mul]
-  calc
-    (2 * (N : ℚ) + 1) ^ 2 * (2 / 3 * N * (N + 1)) *
-        ((2 * (N : ℚ) + 1) ^ 2 * (2 / 3 * N * (N + 1)) *
-          ((2 * (N : ℚ) + 1) ^ 2) ^ (p - 1 - 2)) =
-        ((2 * (N : ℚ) + 1) ^ 2 * ((2 * (N : ℚ) + 1) ^ 2 *
-          ((2 * (N : ℚ) + 1) ^ 2) ^ (p - 1 - 2))) * (2 / 3 * N * (N + 1)) ^ 2 := by ring
-    _ = (2 * (N : ℚ) + 1) ^ (2 * (p - 1)) * (2 / 3 * N * (N + 1)) ^ 2 := by rw [hpow]
+  simpa only [Finset.prod_pair hij, Finset.card_pair hij] using
+    sum_box_prod_on p N {i, j} (fun x y => ((x - y : ℤ) : ℚ) ^ 2) (sum_pair_sub_sq N)
 
 -- Any product of four coordinate differences with an index of odd multiplicity sums to `0`.
 private lemma sum_box_four_prod_zero_of_odd (p N : ℕ) (i j k l : Fin (p - 1))
@@ -272,24 +216,20 @@ private lemma sum_box_four_prod_zero_of_odd (p N : ℕ) (i j k l : Fin (p - 1))
         ((a i - b i : ℤ) : ℚ) * ((a j - b j : ℤ) : ℚ) *
           ((a k - b k : ℤ) : ℚ) * ((a l - b l : ℤ) : ℚ) := by
     intro a b
-    have hsplit : ∀ r : Fin (p - 1),
-        ∏ t : Fin (p - 1), ((a t - b t : ℤ) : ℚ) ^ (if t = r then 1 else 0) =
-          ((a r - b r : ℤ) : ℚ) := by
-      intro r
-      rw [Finset.prod_eq_single r (fun t _ ht => by simp [ht])
-        (fun h => absurd (Finset.mem_univ r) h)]
-      simp
-    have hrew : ∀ t : Fin (p - 1),
-        g t (a t) (b t) =
-          ((a t - b t : ℤ) : ℚ) ^ (if t = i then 1 else 0) *
-          ((a t - b t : ℤ) : ℚ) ^ (if t = j then 1 else 0) *
-          ((a t - b t : ℤ) : ℚ) ^ (if t = k then 1 else 0) *
-          ((a t - b t : ℤ) : ℚ) ^ (if t = l then 1 else 0) := by
-      intro t
-      simp only [g, exp, pow_add]
-    simp_rw [hrew, Finset.prod_mul_distrib, hsplit]
+    simp only [g, exp, pow_add, Finset.prod_mul_distrib, pow_boole, Fintype.prod_ite_eq']
   simp_rw [← hprod, sum_sum_box_prod]
   exact Finset.prod_eq_zero (Finset.mem_univ m) (sum_pair_sub_odd N (exp m) hodd)
+
+/-- For natural numbers $p,N$ and any rational-valued function of a coordinate and two
+integer vectors of length $p-1$, the coordinate sum commutes with the sum over both
+vectors in the box $[-N,N]^{p-1}$, with subtraction in the natural numbers. -/
+private lemma sum_box_comm (p N : ℕ)
+    (f : Fin (p - 1) → (Fin (p - 1) → ℤ) → (Fin (p - 1) → ℤ) → ℚ) :
+    ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, ∑ i, f i a b =
+      ∑ i, ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, f i a b := by
+  trans ∑ a ∈ cyclotomicBox p N, ∑ i, ∑ b ∈ cyclotomicBox p N, f i a b
+  · exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+  · exact Finset.sum_comm
 
 -- Box sum of `(∑ i, u_i^2) * (∑ j, u_j)^2` equals the box sum of `(∑ i, u_i^2)^2`.
 private lemma sum_box_sq_mul_sum_sq (p N : ℕ) :
@@ -310,19 +250,8 @@ private lemma sum_box_sq_mul_sum_sq (p N : ℕ) :
     simp_rw [Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
       Finset.sum_congr rfl fun k _ => by ring
-  have hswap2 : ∀ f : Fin (p - 1) → (Fin (p - 1) → ℤ) → (Fin (p - 1) → ℤ) → ℚ,
-      ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, ∑ i : Fin (p - 1), f i a b =
-        ∑ i : Fin (p - 1), ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, f i a b := by
-    intro f
-    trans ∑ a ∈ cyclotomicBox p N, ∑ i : Fin (p - 1), ∑ b ∈ cyclotomicBox p N, f i a b
-    · refine Finset.sum_congr rfl fun a _ => Finset.sum_comm
-    · exact Finset.sum_comm
-  simp_rw [hexp]
-  rw [hswap2]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [hswap2]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [hswap2]
+  simp_rw [hexp, sum_box_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.sum_eq_single j]
   · refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
     push_cast; ring
@@ -356,31 +285,7 @@ private lemma sum_box_sum_pow_four (p N : ℕ) (hp : p.Prime) :
     simp_rw [Finset.sum_mul_sum]
     refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ =>
       Finset.sum_congr rfl fun l _ => by ring
-  have hswap2 : ∀ f : Fin (p - 1) → (Fin (p - 1) → ℤ) → (Fin (p - 1) → ℤ) → ℚ,
-      ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, ∑ i : Fin (p - 1), f i a b =
-        ∑ i : Fin (p - 1), ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, f i a b := by
-    intro f
-    trans ∑ a ∈ cyclotomicBox p N, ∑ i : Fin (p - 1), ∑ b ∈ cyclotomicBox p N, f i a b
-    · refine Finset.sum_congr rfl fun a _ => Finset.sum_comm
-    · exact Finset.sum_comm
-  simp_rw [hexp]
-  rw [hswap2]
-  have hpull : ∀ i : Fin (p - 1),
-      ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N,
-        ∑ j : Fin (p - 1), ∑ k : Fin (p - 1), ∑ l : Fin (p - 1),
-          ((a i - b i : ℤ) : ℚ) * ((a j - b j : ℤ) : ℚ) *
-            ((a k - b k : ℤ) : ℚ) * ((a l - b l : ℤ) : ℚ) =
-      ∑ j : Fin (p - 1), ∑ k : Fin (p - 1), ∑ l : Fin (p - 1),
-        ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N,
-          ((a i - b i : ℤ) : ℚ) * ((a j - b j : ℤ) : ℚ) *
-            ((a k - b k : ℤ) : ℚ) * ((a l - b l : ℤ) : ℚ) := by
-    intro i
-    rw [hswap2]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hswap2]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    exact hswap2 _
-  simp_rw [hpull]
+  simp_rw [hexp, sum_box_comm]
   -- Evaluate the inner triple sum for each fixed `i`.
   set M4 : ℚ := (2 * (N : ℚ) + 1) ^ (2 * (p - 1)) *
     (2 / 15 * N * (N + 1) * (8 * N ^ 2 + 8 * N - 1))
@@ -658,16 +563,7 @@ public theorem cyclotomicDistMoment_four (hp : p.Prime) (N : ℕ) :
         intro a b
         rw [sq, Finset.sum_mul_sum]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by push_cast; ring
-      have hswap2 : ∀ f : Fin (p - 1) → (Fin (p - 1) → ℤ) → (Fin (p - 1) → ℤ) → ℚ,
-          ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, ∑ i : Fin (p - 1), f i a b =
-            ∑ i : Fin (p - 1), ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N, f i a b := by
-        intro f
-        trans ∑ a ∈ cyclotomicBox p N, ∑ i : Fin (p - 1), ∑ b ∈ cyclotomicBox p N, f i a b
-        · refine Finset.sum_congr rfl fun a _ => Finset.sum_comm
-        · exact Finset.sum_comm
-      simp_rw [hsq]
-      rw [hswap2]
-      refine Finset.sum_congr rfl fun i _ => hswap2 _
+      simp_rw [hsq, sum_box_comm]
     have hB :
         ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N,
           (∑ i : Fin (p - 1), ((a i - b i : ℤ) : ℚ) ^ 2) *

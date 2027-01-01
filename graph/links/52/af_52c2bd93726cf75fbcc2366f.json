@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/adwords-greedy-half-competitive.md"}], "id": "af_52c2bd93726cf75fbcc2366f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/adwords-greedy-half-competitive.md"}], "id": "af_52c2bd93726cf75fbcc2366f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.greedy_half_competitive"}}]}

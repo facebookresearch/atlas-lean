@@ -27,3 +27,4 @@ Define both error measures across the entire transfer and show the exact inclusi
 ## Sources
 
 - OpenAI, [ExactFourier.lean, batched transforms, joint border and `batchedFourierComplexity`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactFourier.lean#L64-L311).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

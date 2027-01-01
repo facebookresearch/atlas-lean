@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-with-atoms/orbit-finite-atomic-kripke-model.md"}], "id": "af_df874c973ccd8cc91dfda3dd", "object": [{"location": {"declaration": "Cslib.Modal.Atomic.AtomicKripkeModel.IsOrbitFinite"}}]}

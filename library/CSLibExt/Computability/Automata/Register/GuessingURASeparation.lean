@@ -261,7 +261,7 @@ is a quantifier-free formula whose register variables `Fin.castAdd r i` are the 
 structure GuessRule (Q S : Type*) (Sig : ℕ → Type*) (r : ℕ) where
   /-- Source control state. -/
   src : Q
-  /-- Finite input label. -/
+  /-- Input label. -/
   label : S
   /-- Guard over the input atom, the old registers and the new registers. -/
   guard : QFFormula Sig (r + r)
@@ -1615,30 +1615,8 @@ theorem roAcc_t2 {y : Atom} {v : List (SeqLabel × Atom)} :
   rw [roAcc_loop (T := ⟨.t2, fun _ => some y⟩)
     (Pcont := fun p => (p.1 = .red ∨ p.1 = .blue) ∧ p.2 ≠ y)
     (Exit := fun p c' => p = (.q2, y) ∧ c' = ⟨.fin, fun _ => some y⟩) (by simp)
-    (fun p c' => by
-      rw [redOrNRA_step]
-      obtain ⟨l, x⟩ := p
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨h, -⟩ | ⟨-, hl, ⟨y', hy', hne⟩, rfl⟩ | ⟨-, hl, hx, rfl⟩) <;> try cases h
-        · obtain rfl : y = y' := Option.some.inj hy'
-          exact Or.inl ⟨⟨hl, hne⟩, rfl⟩
-        · obtain rfl : y = x := Option.some.inj hx
-          obtain rfl : l = .q2 := hl
-          exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨⟨hl, hne⟩, rfl⟩ | ⟨h, rfl⟩)
-        · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-            Or.inr <| Or.inl ⟨rfl, hl, ⟨y, rfl, hne⟩, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-            Or.inr <| Or.inr ⟨rfl, rfl, rfl, rfl⟩)]
-  constructor
-  · rintro ⟨u, p, c', v', rfl, hu, ⟨rfl, rfl⟩, h⟩
-    obtain rfl := roAcc_fin.mp h
-    exact ⟨u, rfl, (forall_color_ne_iff.mp hu).1, (forall_color_ne_iff.mp hu).2⟩
-  · rintro ⟨u, rfl, hu, hy⟩
-    exact ⟨u, (.q2, y), _, [], rfl, forall_color_ne_iff.mpr ⟨hu, hy⟩, ⟨rfl, rfl⟩,
-      roAcc_fin.mpr rfl⟩
+    (fun _ _ => by simp [redOrNRA_step, Prod.ext_iff, and_assoc, eq_comm])]
+  simp [↓forall_color_ne_iff, roAcc_fin]
 
 /-- From `i2`: a colour word in which the atom of the second query is last red. -/
 theorem roAcc_i2 [DecidableEq Atom] {a : Fin 1 → Option Atom} {v : List (SeqLabel × Atom)} :
@@ -1674,28 +1652,8 @@ theorem roAcc_t1 {y : Atom} {v : List (SeqLabel × Atom)} :
   rw [roAcc_loop (T := ⟨.t1, fun _ => some y⟩)
     (Pcont := fun p => (p.1 = .red ∨ p.1 = .blue) ∧ p.2 ≠ y)
     (Exit := fun p c' => p = (.q1, y) ∧ c' = ⟨.k2, fun _ => some y⟩) (by simp)
-    (fun p c' => by
-      rw [redOrNRA_step]
-      obtain ⟨l, x⟩ := p
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, hl, ⟨y', hy', hne⟩, rfl⟩ | ⟨-, hl, hx, rfl⟩ |
-          ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> try cases h
-        · obtain rfl : y = y' := Option.some.inj hy'
-          exact Or.inl ⟨⟨hl, hne⟩, rfl⟩
-        · obtain rfl : y = x := Option.some.inj hx
-          obtain rfl : l = .q1 := hl
-          exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨⟨hl, hne⟩, rfl⟩ | ⟨h, rfl⟩)
-        · exact Or.inr <| Or.inr <| Or.inr <| Or.inl ⟨rfl, hl, ⟨y, rfl, hne⟩, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl ⟨rfl, rfl, rfl, rfl⟩)]
-  constructor
-  · rintro ⟨u, p, c', v', rfl, hu, ⟨rfl, rfl⟩, h⟩
-    exact ⟨u, v', rfl, (forall_color_ne_iff.mp hu).1, (forall_color_ne_iff.mp hu).2,
-      roAcc_k2.mp h⟩
-  · rintro ⟨u, v', rfl, hu, hy, h⟩
-    exact ⟨u, (.q1, y), _, v', rfl, forall_color_ne_iff.mpr ⟨hu, hy⟩, ⟨rfl, rfl⟩,
-      roAcc_k2.mpr h⟩
+    (fun _ _ => by simp [redOrNRA_step, Prod.ext_iff, and_assoc, eq_comm])]
+  simp [↓forall_color_ne_iff, roAcc_k2, and_assoc]
 
 /-- From `i1`: the whole language. -/
 theorem roAcc_i1 [DecidableEq Atom] {a : Fin 1 → Option Atom} {v : List (SeqLabel × Atom)} :
@@ -1901,30 +1859,8 @@ theorem baAcc_t2 {y : Atom} {v : List (SeqLabel × Atom)} :
   rw [baAcc_loop (T := ⟨.t2, fun _ => some y⟩)
     (Pcont := fun p => (p.1 = .red ∨ p.1 = .blue) ∧ p.2 ≠ y)
     (Exit := fun p c' => p = (.q2, y) ∧ c' = ⟨.fin, fun _ => some y⟩) (by simp)
-    (fun p c' => by
-      rw [blueAndURA_step]
-      obtain ⟨l, x⟩ := p
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨-, hl, ⟨y', hy', hne⟩, rfl⟩ | ⟨-, hl, hx, rfl⟩) <;> try cases h
-        · obtain rfl : y = y' := Option.some.inj hy'
-          exact Or.inl ⟨⟨hl, hne⟩, rfl⟩
-        · obtain rfl : y = x := Option.some.inj hx
-          obtain rfl : l = .q2 := hl
-          exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨⟨hl, hne⟩, rfl⟩ | ⟨h, rfl⟩)
-        · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl
-            ⟨rfl, hl, ⟨y, rfl, hne⟩, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr
-            ⟨rfl, rfl, rfl, rfl⟩)]
-  constructor
-  · rintro ⟨u, p, c', v', rfl, hu, ⟨rfl, rfl⟩, h⟩
-    obtain rfl := baAcc_fin.mp h
-    exact ⟨u, rfl, (forall_color_ne_iff.mp hu).1, (forall_color_ne_iff.mp hu).2⟩
-  · rintro ⟨u, rfl, hu, hy⟩
-    exact ⟨u, (.q2, y), _, [], rfl, forall_color_ne_iff.mpr ⟨hu, hy⟩, ⟨rfl, rfl⟩,
-      baAcc_fin.mpr rfl⟩
+    (fun _ _ => by simp [blueAndURA_step, Prod.ext_iff, and_assoc, eq_comm])]
+  simp [↓forall_color_ne_iff, baAcc_fin]
 
 theorem baAcc_i2 [DecidableEq Atom] {a : Fin 1 → Option Atom} {v : List (SeqLabel × Atom)} :
     BAAcc M ⟨.i2, a⟩ v ↔
@@ -1957,28 +1893,8 @@ theorem baAcc_t1 [DecidableEq Atom] {y : Atom} {v : List (SeqLabel × Atom)} :
   rw [baAcc_loop (T := ⟨.t1, fun _ => some y⟩)
     (Pcont := fun p => (p.1 = .red ∨ p.1 = .blue) ∧ p.2 ≠ y)
     (Exit := fun p c' => p = (.q1, y) ∧ c' = ⟨.i2, fun _ => some y⟩) (by simp)
-    (fun p c' => by
-      rw [blueAndURA_step]
-      obtain ⟨l, x⟩ := p
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨-, hl, ⟨y', hy', hne⟩, rfl⟩ | ⟨-, hl, hx, rfl⟩ |
-          ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> try cases h
-        · obtain rfl : y = y' := Option.some.inj hy'
-          exact Or.inl ⟨⟨hl, hne⟩, rfl⟩
-        · obtain rfl : y = x := Option.some.inj hx
-          obtain rfl : l = .q1 := hl
-          exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨⟨hl, hne⟩, rfl⟩ | ⟨h, rfl⟩)
-        · exact Or.inr <| Or.inr <| Or.inl ⟨rfl, hl, ⟨y, rfl, hne⟩, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact Or.inr <| Or.inr <| Or.inr <| Or.inl ⟨rfl, rfl, rfl, rfl⟩)]
-  constructor
-  · rintro ⟨u, p, c', v', rfl, hu, ⟨rfl, rfl⟩, h⟩
-    exact ⟨u, v', rfl, (forall_color_ne_iff.mp hu).1, (forall_color_ne_iff.mp hu).2,
-      baAcc_i2.mp h⟩
-  · rintro ⟨u, v', rfl, hu, hy, h⟩
-    exact ⟨u, (.q1, y), _, v', rfl, forall_color_ne_iff.mpr ⟨hu, hy⟩, ⟨rfl, rfl⟩,
-      baAcc_i2.mpr h⟩
+    (fun _ _ => by simp [blueAndURA_step, Prod.ext_iff, and_assoc, eq_comm])]
+  simp [↓forall_color_ne_iff, baAcc_i2, and_assoc]
 
 theorem baAcc_i1 [DecidableEq Atom] {a : Fin 1 → Option Atom} {v : List (SeqLabel × Atom)} :
     BAAcc M ⟨.i1, a⟩ v ↔ v ∈ (seqTwoQueryBlueAndLang : Language (SeqLabel × Atom)) := by
@@ -2388,7 +2304,8 @@ inductive GState
   | s1
   /-- Idle in the first segment after its first letter. -/
   | i1
-  /-- Waiting for the first query with an atom that must not occur before it. -/
+  /-- Waiting for the first query with an atom that must not occur again before it: one guessed on
+  the first letter, different from that letter's atom, or one read on a blue letter. -/
   | tx
   /-- Waiting for the first query with a red atom that must not occur again before it. -/
   | tr
@@ -2731,33 +2648,8 @@ theorem gAcc_t2 {y : Atom} {v : List (SeqLabel × Atom)} :
   rw [gAcc_loop (T := ⟨.t2, fun _ => some y⟩)
     (Pcont := fun p => (p.1 = .red ∨ p.1 = .blue) ∧ p.2 ≠ y)
     (Exit := fun p c' => p = (.q2, y) ∧ c' = ⟨.fin, fun _ => some y⟩) (by simp)
-    (fun p c' => by
-      rw [gRedOr_step]
-      obtain ⟨l, x⟩ := p
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, hl, ⟨y', hy', hne⟩,
-          rfl⟩ | ⟨-, hl, hx, rfl⟩) <;> try cases h
-        · obtain rfl : y = y' := Option.some.inj hy'
-          exact Or.inl ⟨⟨hl, hne⟩, rfl⟩
-        · obtain rfl : y = x := Option.some.inj hx
-          obtain rfl : l = .q2 := hl
-          exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨⟨hl, hne⟩, rfl⟩ | ⟨h, rfl⟩)
-        · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-            Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-            Or.inl ⟨rfl, hl, ⟨y, rfl, hne⟩, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-              Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-              Or.inr <| ⟨rfl, rfl, rfl, rfl⟩)]
-  constructor
-  · rintro ⟨u, p, c', v', rfl, hu, ⟨rfl, rfl⟩, h⟩
-    obtain rfl := gAcc_fin.mp h
-    exact ⟨u, rfl, (forall_color_ne_iff.mp hu).1, (forall_color_ne_iff.mp hu).2⟩
-  · rintro ⟨u, rfl, hu, hy⟩
-    exact ⟨u, (.q2, y), _, [], rfl, forall_color_ne_iff.mpr ⟨hu, hy⟩, ⟨rfl, rfl⟩,
-      gAcc_fin.mpr rfl⟩
+    (fun _ _ => by simp [gRedOr_step, Prod.ext_iff, and_assoc, eq_comm])]
+  simp [↓forall_color_ne_iff, gAcc_fin]
 
 theorem gAcc_i2 [DecidableEq Atom] {a : Fin 1 → Option Atom} {v : List (SeqLabel × Atom)} :
     GAcc M ⟨.i2, a⟩ v ↔
@@ -2790,31 +2682,8 @@ theorem gAcc_tr {y : Atom} {v : List (SeqLabel × Atom)} :
   rw [gAcc_loop (T := ⟨.tr, fun _ => some y⟩)
     (Pcont := fun p => (p.1 = .red ∨ p.1 = .blue) ∧ p.2 ≠ y)
     (Exit := fun p c' => p = (.q1, y) ∧ c' = ⟨.k2, fun _ => some y⟩) (by simp)
-    (fun p c' => by
-      rw [gRedOr_step]
-      obtain ⟨l, x⟩ := p
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨h, -⟩ | ⟨-, hl, ⟨y', hy', hne⟩, rfl⟩ | ⟨-, hl, hx, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> try cases h
-        · obtain rfl : y = y' := Option.some.inj hy'
-          exact Or.inl ⟨⟨hl, hne⟩, rfl⟩
-        · obtain rfl : y = x := Option.some.inj hx
-          obtain rfl : l = .q1 := hl
-          exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨⟨hl, hne⟩, rfl⟩ | ⟨h, rfl⟩)
-        · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-            Or.inr <| Or.inr <| Or.inl ⟨rfl, hl, ⟨y, rfl, hne⟩, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-              Or.inr <| Or.inr <| Or.inr <| Or.inl ⟨rfl, rfl, rfl, rfl⟩)]
-  constructor
-  · rintro ⟨u, p, c', v', rfl, hu, ⟨rfl, rfl⟩, h⟩
-    exact ⟨u, v', rfl, (forall_color_ne_iff.mp hu).1, (forall_color_ne_iff.mp hu).2,
-      gAcc_k2.mp h⟩
-  · rintro ⟨u, v', rfl, hu, hy, h⟩
-    exact ⟨u, (.q1, y), _, v', rfl, forall_color_ne_iff.mpr ⟨hu, hy⟩, ⟨rfl, rfl⟩,
-      gAcc_k2.mpr h⟩
+    (fun _ _ => by simp [gRedOr_step, Prod.ext_iff, and_assoc, eq_comm])]
+  simp [↓forall_color_ne_iff, gAcc_k2, and_assoc]
 
 theorem gAcc_tx [DecidableEq Atom] {y : Atom} {v : List (SeqLabel × Atom)} :
     GAcc M ⟨.tx, fun _ => some y⟩ v ↔
@@ -2823,31 +2692,8 @@ theorem gAcc_tx [DecidableEq Atom] {y : Atom} {v : List (SeqLabel × Atom)} :
   rw [gAcc_loop (T := ⟨.tx, fun _ => some y⟩)
     (Pcont := fun p => (p.1 = .red ∨ p.1 = .blue) ∧ p.2 ≠ y)
     (Exit := fun p c' => p = (.q1, y) ∧ c' = ⟨.i2, fun _ => some y⟩) (by simp)
-    (fun p c' => by
-      rw [gRedOr_step]
-      obtain ⟨l, x⟩ := p
-      constructor
-      · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, hl,
-          ⟨y', hy', hne⟩, rfl⟩ | ⟨-, hl, hx, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
-          ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> try cases h
-        · obtain rfl : y = y' := Option.some.inj hy'
-          exact Or.inl ⟨⟨hl, hne⟩, rfl⟩
-        · obtain rfl : y = x := Option.some.inj hx
-          obtain rfl : l = .q1 := hl
-          exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨⟨hl, hne⟩, rfl⟩ | ⟨h, rfl⟩)
-        · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-            Or.inl ⟨rfl, hl, ⟨y, rfl, hne⟩, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-          exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr <|
-              Or.inr <| Or.inl ⟨rfl, rfl, rfl, rfl⟩)]
-  constructor
-  · rintro ⟨u, p, c', v', rfl, hu, ⟨rfl, rfl⟩, h⟩
-    exact ⟨u, v', rfl, (forall_color_ne_iff.mp hu).1, (forall_color_ne_iff.mp hu).2,
-      gAcc_i2.mp h⟩
-  · rintro ⟨u, v', rfl, hu, hy, h⟩
-    exact ⟨u, (.q1, y), _, v', rfl, forall_color_ne_iff.mpr ⟨hu, hy⟩, ⟨rfl, rfl⟩,
-      gAcc_i2.mpr h⟩
+    (fun _ _ => by simp [gRedOr_step, Prod.ext_iff, and_assoc, eq_comm])]
+  simp [↓forall_color_ne_iff, gAcc_i2, and_assoc]
 theorem lastOf_color [DecidableEq Atom] {u : List (SeqLabel × Atom)} {a : Atom} {c : SeqLabel}
     (hu : IsColorSeq u) (h : lastOf u a = some c) : c = .red ∨ c = .blue := by
   obtain ⟨u₁, u₂, rfl, -⟩ := lastOf_eq_some_iff.mp h

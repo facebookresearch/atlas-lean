@@ -12,9 +12,21 @@ These functions form a Cauchy sequence for the norm $\|f\|_2=(\int_0^2|f(x)|^2\,
 
 - [Integral inner product on continuous functions](integral-inner-product-on-continuous-functions.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Normed vector space](../normed-space.md)
+- [Pairwise distances on sufficiently late tails](../../../../Topology/metric-spaces/the-metric-cauchy-criterion/pairwise-distances-on-sufficiently-late-tails.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+
+## Proof depends on
+
+- [Infimum of the reciprocals of positive integers](../../../../SetTheory/number-systems/archimedean-property-of-the-real-line/reciprocal-infimum.md)
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [Integral of a constant](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
+- [Lebesgue measure of a half-open interval](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md)
+- [Monotonicity of a nonnegative integral under almost inclusion](../../../harmonic-analysis/real-variable-methods/fractional-maximal-averages-of-sobolev-gradients/set-integral-comparison-under-almost-inclusion.md)
+- [Strict comparison of interval integrals](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/strict-comparison-of-interval-integrals.md)
+- [A continuous map sends the closure of a set into the closure of its image](../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-image-of-closure.md)
 
 ## Expansion
 

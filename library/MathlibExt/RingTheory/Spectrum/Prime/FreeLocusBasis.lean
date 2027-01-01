@@ -52,7 +52,7 @@ public theorem exists_notMem_basis_localizedModule_of_basis_residueField_tensor
     [Module.FinitePresentation T M]
     (p : Ideal T) [p.IsPrime]
     (hfree : (⟨p, inferInstance⟩ : PrimeSpectrum T) ∈ Module.freeLocus T M)
-    {ι : Type w} [Finite ι] (m : ι → M)
+    {ι : Type w} (m : ι → M)
     (b : Basis ι p.ResidueField (p.ResidueField ⊗[T] M))
     (hb : ∀ i, b i = (1 : p.ResidueField) ⊗ₜ[T] m i) :
     ∃ (t : T) (_ : t ∉ p)
@@ -60,6 +60,7 @@ public theorem exists_notMem_basis_localizedModule_of_basis_residueField_tensor
         (LocalizedModule (Submonoid.powers t) M)),
       ∀ i, b' i = LocalizedModule.mkLinearMap (Submonoid.powers t) M (m i) := by
   classical
+  have : Finite ι := Module.Finite.finite_basis b
   set R := Localization.AtPrime p with hR
   set Mp := LocalizedModule p.primeCompl M with hMp
   set fM : M →ₗ[T] Mp := LocalizedModule.mkLinearMap p.primeCompl M with hfM

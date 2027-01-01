@@ -8,20 +8,45 @@ The all-dimensional O(n)-action and tangential classification below are conditio
 
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
+- [Duals predicates on higher categorical cells](target-duals-predicate.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
+- [Fully dualizable Kan cores and structured preservation](fully-dualizable-core.md)
 - [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
 - [Higher symmetric monoidal transformations with fixed boundaries](gamma-higher-transformations.md)
-- [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
-- [Tricategories and the boundary of strictification](../tricategories-gray-boundary.md)
+- [Adjoint equivalence in a bicategory](../bicategorical-prerequisites/adjoint-equivalences.md)
+- [Strong transformation between pseudofunctors](../bicategorical-prerequisites/transformations/strong-between-pseudo.md)
+- [Modifications of strong transformations between pseudofunctors](../bicategorical-prerequisites/transformations/modifications-pseudo-strong.md)
+- [Bicategory of pseudofunctors and strong transformations](../bicategorical-prerequisites/transformations/pseudo-bicategory.md)
+- [The terminal bicategory](../../constructions-of-bicategories/the-terminal-bicategory-and-canonical-point-pseu/carrier.md)
+- [The tricategory of bicategories](../tricategories/bicat.md)
+- [Trihomomorphisms with weak unit comparisons](../tricategories/trihomomorphisms.md)
+- [Tritransformations, trimodifications and perturbations](../tricategories/higher-cells.md)
+
+## Proof depends on
+
+- [The image of an adjunction under a pseudofunctor](pseudofunctor-adjunctions.md)
+- [Uniqueness of the isomorphism for parallel cancellation paths](../../coherent-loops-in-bicategories/cancellation-paths-descend-through-the-actual-lo/cancel-path-iso-unique.md)
+- [Compatibility of loop normalization with concatenation](../../coherent-loops-in-bicategories/original-word-concatenation-commutes-with-cap-re/normalize-word-append.md)
+- [The point pseudofunctor from the terminal bicategory](../../constructions-of-bicategories/the-terminal-bicategory-and-canonical-point-pseu/normal-functor.md)
+- [The identity comparison of the point pseudofunctor](../../constructions-of-bicategories/the-terminal-bicategory-and-canonical-point-pseu/normal-functor-map-id.md)
+- [The composition comparison of the point pseudofunctor](../../constructions-of-bicategories/the-terminal-bicategory-and-canonical-point-pseu/normal-functor-map-comp.md)
+- [Compatibility of the inverse trivialization with the inverse of the unit](../../coherent-loops-in-bicategories/coherence-of-the-two-chosen-inverse-caps-of-a-lo/inverse-trivialization-forward-cap.md)
+- [Compatibility of the inverse trivialization with the counit](../../coherent-loops-in-bicategories/coherence-of-the-two-chosen-inverse-caps-of-a-lo/inverse-trivialization-inverse-cap.md)
+- [Multiplication law for trivializations of signed loop words](../../coherent-loops-in-bicategories/trivializations-of-coherent-signed-loop-words/signed-word-trivialization-composition.md)
+- [Functorial bicategory extraction and replacement invariance](functorial-bicategories.md), for the height-two presentation maps
+- [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md), for the monoidal structure on the groupoidal truncation
 
 ## Expansion
 
-1. The two-dimensional Serre composite, its inverse and its evaluation/adjunction/symmetry factors.
-2. Pseudonaturality, monoidality, choice comparisons and preservation through structured functor comparisons.
-3. The complete SO(2)-action and its trifunctor coherence.
-4. The bicategory Nat(Δ,ρ) of homotopy fixed points, including tritransformations, modifications and perturbations.
-5. The Serre-trivialization comparison and the framed two-dimensional evaluation comparison.
-6. The separately stated all-dimensional O(n) and tangential comparisons, conditional on the corresponding Cobordism Hypotheses.
+1. The Serre composite at a fully dualizable object, with its evaluation, right adjoint of evaluation, unitors and symmetry, and an adjoint inverse satisfying both triangle identities.
+2. The pseudonatural equivalence of the identity on the fully dualizable core, including naturality in 2-cells, the identity and composition laws, and the tensor and unit comparisons for monoidality.
+3. Coherence under changes of duality and adjunction data, and preservation of the height-two construction under symmetric monoidal comparisons of complete presentations.
+4. The action of the planar rotation group $SO(2)$, with the Serre equivalence on a generating loop and the full trifunctor coherence.
+5. The bicategory of homotopy fixed points of the action, with tritransformations as objects, modifications as 1-cells and perturbations as 2-cells.
+6. The biequivalence with the bicategory of Serre trivializations, including the correspondence on objects and the equivalence on each hom category.
+7. The bicategorical evaluation equivalence for the free coherent fully dualizable presentation and its compatibility with the rotation action. The comparison with framed two-dimensional bordisms is separate.
+8. In each finite dimension $n$, the action of the orthogonal group $O(n)$ on the maximal groupoidal core, conditional on the framed Cobordism Hypothesis.
+9. Under the additional tangential Cobordism Hypothesis, the classification for rank-$n$ inner-product bundles over CW complexes and the homotopy fixed-point comparison for continuous homomorphisms into $O(n)$ with the stated CW hypotheses.
 
 ## Categorical SO(2) action and fixed points
 

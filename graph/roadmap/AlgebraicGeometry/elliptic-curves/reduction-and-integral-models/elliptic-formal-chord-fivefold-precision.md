@@ -1,6 +1,6 @@
 # Fivefold congruence for the formal coordinates of three distinct chord intersections
 
-Let $p$ be a prime of good reduction for the integral short equation $y^2=x^3+Ax+B$.
+Let $p$ be a prime and $A, B \in \mathbb{Z}$ for the integral short equation $y^2=x^3+Ax+B$ (Sutherland assumes good reduction; the congruence for arbitrary integers $A, B$ is derived here).
 In the projective chart $y=1$, take three points $(x_i:1:z_i)$ on it with distinct
 $x$-coordinates. For $n>0$, assume $p^n\mid x_i$ and $p^{3n}\mid z_i$ in the $p$-adic
 integers. If the three points are collinear, then $p^{5n}$ divides $x_1+x_2+x_3$ there.

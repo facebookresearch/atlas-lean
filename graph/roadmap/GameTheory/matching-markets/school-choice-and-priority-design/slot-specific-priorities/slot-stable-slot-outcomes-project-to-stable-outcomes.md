@@ -4,6 +4,7 @@ In [matching with slot-specific priorities](matching-with-slot-specific-prioriti
 
 ## Depends on
 
+- [Matching with slot-specific priorities](matching-with-slot-specific-priorities.md)
 - [The agent–slot market and slot-stability](the-agent-slot-market-and-slot-stability.md)
 
 ## Proof depends on

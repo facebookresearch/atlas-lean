@@ -54,7 +54,7 @@ private lemma mixed_choose (x : ℚ) (j k i : ℕ) (hij : i ≤ j) :
         rw [← mul_assoc, ← Nat.cast_mul, hnat, Nat.cast_mul, mul_assoc]
       _ = _ := by rw [hk]; ring
   · simp [hik, Ring.choose_natCast, Nat.choose_eq_zero_of_lt (by omega : k < i)]
-private lemma weighted_row (b : ℕ → ℕ → ℚ) (x : ℚ) (l j k : ℕ) (hjl : j ≤ l) :
+public theorem weighted_row (b : ℕ → ℕ → ℚ) (x : ℚ) (l j k : ℕ) (hjl : j ≤ l) :
     Ring.choose x l * (l.choose j : ℚ) *
         (∑ i ∈ range (j + 1), b j i *
           (if i ≤ k then Ring.choose (x - j) (k - i) else 0)) =

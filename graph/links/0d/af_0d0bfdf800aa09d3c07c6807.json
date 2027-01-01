@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/tangent-retreat.md"}], "id": "af_0d0bfdf800aa09d3c07c6807", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.tangentRetreat"}}]}

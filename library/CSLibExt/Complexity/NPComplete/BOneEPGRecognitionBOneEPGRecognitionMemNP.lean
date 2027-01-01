@@ -10,23 +10,23 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.BOneEPGRecognitionDefs
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.Nodup
 
 /-!
 # B₁-EPG graph recognition belongs to NP
 
-We prove `bOneEPGRecognition_mem_NP`. Each path has two perpendicular arms, either
-of which may have length zero. Two collinear arms share a grid edge exactly when
-their intervals overlap in positive length. Replacing coordinates by their ranks
-preserves this test. The certificate lists only edge endpoints, so its size stays
-polynomial even when the binary vertex count includes many isolated vertices.
+A grid path with at most one bend has two perpendicular arms, either of which may
+have length zero. Two collinear arms share a grid edge exactly when their intervals
+overlap in positive length. Replacing coordinates by their ranks preserves this test.
+
+For a well-formed instance whose graph has such an edge-intersection representation,
+`table_complete` constructs a table with one row per edge endpoint occurrence. Its
+encoded length is at most `256 * (m + 1) ^ 2`, where `m` is the length of the
+canonical instance encoding. Isolated vertices need no rows.
 -/
 
 @[expose] public section
@@ -37,9 +37,9 @@ open BkVPGRecognition (BkVPGInstance Graph GridAdj IsGridPath bends WellFormed)
 
 section Helpers
 
-private abbrev Point := ℕ × ℕ
+abbrev Point := ℕ × ℕ
 
-private def axis (d : Bool) (p : Point) : ℕ := if d then p.2 else p.1
+def axis (d : Bool) (p : Point) : ℕ := if d then p.2 else p.1
 
 private def atPoint (d : Bool) (x y : ℕ) : Point := if d then (y, x) else (x, y)
 
@@ -53,7 +53,7 @@ private theorem point_axes {d : Bool} {p q : Point}
     (h : axis d p = axis d q) (k : axis (!d) p = axis (!d) q) : p = q := by
   cases d <;> exact Prod.ext (by first | exact h | exact k) (by first | exact h | exact k)
 
-private def Step (d s : Bool) (p q : Point) : Prop :=
+def Step (d s : Bool) (p q : Point) : Prop :=
   axis (!d) p = axis (!d) q ∧
     if s then axis d p + 1 = axis d q else axis d q + 1 = axis d p
 
@@ -255,7 +255,7 @@ private theorem edges_append {d s : Bool} {p a : Point} {l : List Point}
   | nil => rfl
   | cons _ _ ih => simp [edges, ih]
 
-private def Between (a b k : ℕ) : Prop := min a b ≤ k ∧ k < max a b
+def Between (a b k : ℕ) : Prop := min a b ≤ k ∧ k < max a b
 
 private def UnitIn (d : Bool) (p q u v : Point) : Prop :=
   Step d true u v ∧ axis (!d) u = axis (!d) p ∧ Between (axis d p) (axis d q) (axis d u)
@@ -292,21 +292,21 @@ private theorem run_edges {d s : Bool} {p q u v : Point} {l : List Point}
     simp only [hx, edges, List.mem_cons, Prod.mk.injEq]
     cases s <;> simp only [Bool.false_eq_true, ↓reduceIte] at * <;> tauto
 
-private structure Shape where
+structure Shape where
   x : ℕ
   y : ℕ
   xEnd : ℕ
   yEnd : ℕ
 
-private def Shape.corner (a : Shape) : Point := (a.x, a.y)
+def Shape.corner (a : Shape) : Point := (a.x, a.y)
 
-private def Shape.tip (a : Shape) (d : Bool) : Point :=
+def Shape.tip (a : Shape) (d : Bool) : Point :=
   if d then (a.x, a.yEnd) else (a.xEnd, a.y)
 
-private def Shape.has (a : Shape) (d : Bool) (k z : ℕ) : Prop :=
+def Shape.has (a : Shape) (d : Bool) (k z : ℕ) : Prop :=
   z = axis (!d) a.corner ∧ Between (axis d a.corner) (axis d (a.tip d)) k
 
-private def Realizes (P : List Point) (a : Shape) : Prop :=
+def Realizes (P : List Point) (a : Shape) : Prop :=
   ∀ u v, ((u, v) ∈ P.zip P.tail ∨ (v, u) ∈ P.zip P.tail) ↔
     ∃ d, (Step d true u v ∧ a.has d (axis d u) (axis (!d) u)) ∨
       (Step d true v u ∧ a.has d (axis d v) (axis (!d) v))
@@ -329,7 +329,7 @@ private theorem runs_realize {p a q : Point} {l r : List Point} {d s t : Bool}
         simp only [Between, min_comm m n, max_comm m n]]
   exact or_comm
 
-private theorem shape_of_path {P : List Point} (h : IsGridPath P) (hb : bends P ≤ 1) :
+theorem shape_of_path {P : List Point} (h : IsGridPath P) (hb : bends P ≤ 1) :
     ∃ a, Realizes P a := by
   cases P with
   | nil => exact (h.1 rfl).elim
@@ -337,7 +337,7 @@ private theorem shape_of_path {P : List Point} (h : IsGridPath P) (hb : bends P 
     obtain ⟨d, s, t, a, q, xs, ys, rfl, hs, ht, -, -⟩ := decompose p l h.2.1 h.2.2 hb
     exact ⟨_, runs_realize hs ht⟩
 
-private theorem path_of_shape (a : Shape) :
+theorem path_of_shape (a : Shape) :
     ∃ P, IsGridPath P ∧ bends P ≤ 1 ∧ Realizes P a := by
   obtain ⟨l, hl⟩ := run_exists false (decide (a.xEnd ≤ a.x)) (a.tip false) a.corner
     rfl (by simp [Shape.tip, Shape.corner, axis]; omega)
@@ -346,7 +346,7 @@ private theorem path_of_shape (a : Shape) :
   exact ⟨_, ⟨by simp, runs_nodup hl hr, runs_chain hl hr⟩, run_turns hl hr,
     by simpa [Shape.tip, Shape.corner] using runs_realize hl hr⟩
 
-private def Overlap (a b c d : ℕ) : Prop :=
+def Overlap (a b c d : ℕ) : Prop :=
   min a b < max a b ∧ min c d < max c d ∧ min a b < max c d ∧ min c d < max a b
 
 private theorem overlap_iff (a b c d : ℕ) :
@@ -360,7 +360,7 @@ private theorem overlap_iff (a b c d : ℕ) :
     unfold Overlap
     omega
 
-private def Touch (a b : Shape) : Prop :=
+def Touch (a b : Shape) : Prop :=
   (a.y = b.y ∧ Overlap a.x a.xEnd b.x b.xEnd) ∨
     (a.x = b.x ∧ Overlap a.y a.yEnd b.y b.yEnd)
 
@@ -375,7 +375,7 @@ private theorem step_not_flip {d : Bool} {u v : Point} (h : Step d true u v) :
   have hk : axis d v + 1 = axis d u := k.2
   omega
 
-private theorem shares_iff {P Q : List Point} {a b : Shape} (ha : Realizes P a)
+theorem shares_iff {P Q : List Point} {a b : Shape} (ha : Realizes P a)
     (hb : Realizes Q b) : SharesGridEdge P Q ↔ Touch a b := by
   have H : SharesGridEdge P Q ↔ ∃ u v,
       ((u, v) ∈ P.zip P.tail ∨ (v, u) ∈ P.zip P.tail) ∧
@@ -421,83 +421,12 @@ private theorem shares_iff {P Q : List Point} {a b : Shape} (ha : Realizes P a)
 
 /-! ### The certificate and its verifier -/
 
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open GraphColoring.Verification
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding
 
-private abbrev Bits := List Bool
+-- A vertex, the corner coordinates, the horizontal tip's x and the vertical tip's y.
+private abbrev Row := ℕ × ℕ × ℕ × ℕ × ℕ
 
-private def join (a b c d : ℕ) : Bool :=
-  decide (a < b) && decide (c < d) && decide (a < d) && decide (c < b)
-
-private def overlapTest (a b c d : ℕ) : Bool :=
-  join a b c d || join b a c d || join a b d c || join b a d c
-
-private theorem overlapTest_iff (a b c d : ℕ) :
-    overlapTest a b c d = true ↔ Overlap a b c d := by
-  simp only [overlapTest, join, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Overlap]
-  omega
-
-private def touchTest (a b : Shape) : Bool :=
-  (decide (a.y = b.y) && overlapTest a.x a.xEnd b.x b.xEnd) ||
-    (decide (a.x = b.x) && overlapTest a.y a.yEnd b.y b.yEnd)
-
-private theorem touchTest_iff (a b : Shape) : touchTest a b = true ↔ Touch a b := by
-  simp [touchTest, Touch, overlapTest_iff]
-
-private def label (r : Bits) : ℕ := decodeNat (firstFrame r)
-
-private def shape (r : Bits) : Shape :=
-  let a := afterFrame r
-  let b := afterFrame a
-  let c := afterFrame b
-  ⟨decodeNat (firstFrame a), decodeNat (firstFrame b),
-    decodeNat (firstFrame c), decodeNat (afterFrame c)⟩
-
-private def record (v : ℕ) (a : Shape) : Bits :=
-  delimit (encodeNat v) ++ (delimit (encodeNat a.x) ++ (delimit (encodeNat a.y) ++
-    (delimit (encodeNat a.xEnd) ++ encodeNat a.yEnd)))
-
-private theorem label_record (v : ℕ) (a : Shape) : label (record v a) = v := by
-  simp [label, record, decode_encodeNat]
-
-private theorem shape_record (v : ℕ) (a : Shape) : shape (record v a) = a := by
-  cases a
-  simp [shape, record, decode_encodeNat]
-
-private def edgeMatches (c e : Bits) : Bool :=
-  let u := decodeNat (firstFrame c)
-  let v := decodeNat (afterFrame c)
-  let a := decodeNat (firstFrame e)
-  let b := decodeNat (afterFrame e)
-  (decide (u = a) && decide (v = b)) || (decide (v = a) && decide (u = b))
-
-private def compareRows (c s : Bits) : Bool :=
-  let r := firstFrame c
-  decide (label r = label s) ||
-    (touchTest (shape r) (shape s) ==
-      anyF edgeMatches (delimit (firstFrame r) ++ firstFrame s) (afterFrame c))
-
-private def againstRows (c r : Bits) : Bool :=
-  allF compareRows (delimit r ++ firstFrame c) (afterFrame c)
-
-private def hasLabel (v r : Bits) : Bool := decide (decodeNat v = label r)
-
-private def coversEdge (w e : Bits) : Bool :=
-  anyF hasLabel (firstFrame e) w && anyF hasLabel (afterFrame e) w
-
-private def checkTable (es w : Bits) : Bool :=
-  allF (againstRows) (delimit es ++ w) w && allF coversEdge w es
-
--- Using each vertex as its own color makes the coloring check enforce exactly
--- the simple edge list conditions. The table then checks the geometry.
-private def verify (q : Bits × Bits) : Bool :=
-  let n := firstFrame q.1
-  let es := afterFrame q.1
-  (bitDecode (α := BkVPGInstance) q.1).isSome &&
-    gcCheck (delimit n ++ (delimit es ++ n)) es && checkTable es q.2
+private def shape (r : Row) : Shape := ⟨r.2.1, r.2.2.1, r.2.2.2.1, r.2.2.2.2⟩
 
 private theorem graph_adj (i : BkVPGInstance) (u v : Fin i.1) :
     (Graph i).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ i.2 ∨ (v.val, u.val) ∈ i.2) := by
@@ -505,92 +434,30 @@ private theorem graph_adj (i : BkVPGInstance) (u v : Fin i.1) :
 
 -- Repeated labels are harmless because every pair of rows with distinct labels
 -- is checked. This lets us include one row per endpoint occurrence.
-private def Table (es : List (ℕ × ℕ)) (rs : List Bits) : Prop :=
-  (∀ r ∈ rs, ∀ s ∈ rs, label r ≠ label s →
-    (Touch (shape r) (shape s) ↔ (label r, label s) ∈ es ∨ (label s, label r) ∈ es)) ∧
-  ∀ e ∈ es, (∃ r ∈ rs, e.1 = label r) ∧ (∃ s ∈ rs, e.2 = label s)
+private def Table (es : List (ℕ × ℕ)) (rs : List Row) : Prop :=
+  (∀ r ∈ rs, ∀ s ∈ rs, r.1 ≠ s.1 →
+    (Touch (shape r) (shape s) ↔ (r.1, s.1) ∈ es ∨ (s.1, r.1) ∈ es)) ∧
+  ∀ e ∈ es, (∃ r ∈ rs, e.1 = r.1) ∧ (∃ s ∈ rs, e.2 = s.1)
 
-private theorem table_iff {E w : Bits} {es : List (ℕ × ℕ)} {rs : List Bits}
-    (he : bitDecode E = some es) (hw : undelimitBlocks w = some rs) :
-    checkTable E w = true ↔ Table es rs := by
-  have hm (u v : Bits) :
-      anyF edgeMatches (delimit u ++ v) E = true ↔
-        (decodeNat u, decodeNat v) ∈ es ∨ (decodeNat v, decodeNat u) ∈ es := by
-    rw [anyF_decode (Q := fun e =>
-      decide (decodeNat u = e.1) && decide (decodeNat v = e.2) ||
-        decide (decodeNat v = e.1) && decide (decodeNat u = e.2)) he]
-    · simp only [List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-      constructor
-      · rintro ⟨e, hm, h | h⟩
-        · left
-          rwa [h.1, h.2, Prod.mk.eta]
-        · right
-          rwa [h.1, h.2, Prod.mk.eta]
-      · rintro (h | h)
-        · exact ⟨_, h, .inl ⟨rfl, rfl⟩⟩
-        · exact ⟨_, h, .inr ⟨rfl, rfl⟩⟩
-    · intro b e hb
-      obtain ⟨h₁, h₂⟩ := decode_pair_fields hb
-      simp [edgeMatches, Option.some.inj h₁, Option.some.inj h₂]
-  have hc : allF coversEdge w E =
-      es.all (fun e => (rs.any fun r => decide (e.1 = label r)) &&
-        rs.any fun r => decide (e.2 = label r)) := by
-    refine allF_decode he fun b e hb => ?_
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hb
-    simp only [coversEdge, anyF, hw]
-    unfold hasLabel
-    rw [Option.some.inj h₁, Option.some.inj h₂]
-  have hp (r s : Bits) : compareRows (delimit r ++ E) s = true ↔ label r ≠ label s →
-      (Touch (shape r) (shape s) ↔ (label r, label s) ∈ es ∨ (label s, label r) ∈ es) := by
-    simp only [compareRows, firstFrame_delimit, afterFrame_delimit, Bool.or_eq_true,
-      decide_eq_true_eq, beq_iff_eq]
-    rw [Bool.eq_iff_iff, touchTest_iff, hm]
-    unfold label
-    by_cases h : decodeNat (firstFrame r) = decodeNat (firstFrame s) <;> simp [h]
-  rw [checkTable, hc]
-  simp only [allF, hw, List.all_eq_true, againstRows, firstFrame_delimit, afterFrame_delimit,
-    hp, Bool.and_eq_true, List.any_eq_true, decide_eq_true_eq, Table]
+private def check (z : BkVPGInstance × List Row) : Bool :=
+  @decide (WellFormed z.1 ∧ Table z.1.2 z.2) (by
+    unfold WellFormed Table Touch Overlap
+    infer_instance)
 
-private theorem identity_wellFormed (n : ℕ) (es : List (ℕ × ℕ)) :
-    ok n n es es = true ↔ WellFormed (n, es) := by
-  refine ⟨fun h => (sound h).1, ?_⟩
-  rintro ⟨hn, he⟩
-  have hr := recs_map es id
-  simp only [List.map_id_fun, id_eq] at hr
-  simp only [ok, hr, Bool.and_eq_true, beq_self_eq_true, Bool.or_eq_true, beq_iff_eq,
-    bne_iff_ne, List.all_eq_true, allPairs_iff, List.pairwise_map, true_and]
-  refine ⟨⟨em _, ?_⟩, ?_⟩
-  · intro r h
-    obtain ⟨e, hm, rfl⟩ := List.mem_map.mp h
-    obtain ⟨hu, hv, hn, -⟩ := he e hm
-    exact (single_iff _ _ _).mpr ⟨hu, hv, hu, hv, hn, hn⟩
-  · refine hn.imp_of_mem fun {e f} he' hf hne => (pairOk_iff _ _).mpr ?_
-    exact ⟨fun h => hne (Prod.ext h.1 h.2),
-      fun h => (he f hf).2.2.2 ((Prod.ext h.1 h.2 : e = (f.2, f.1)) ▸ he'), id, id, id, id⟩
+private theorem polyCheck : PolyRaw check := by
+  unfold check WellFormed Table Touch Overlap shape
+  simp only [Bool.decide_and, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_or,
+    ne_eq, decide_not, ← List.dedup_eq_self, ← or_iff_not_imp_left, ← decide_eq_decide,
+    min_lt_iff, lt_max_iff]
+  fun_prop
 
-private theorem verify_none {x w : Bits} (hx : bitDecode (α := BkVPGInstance) x = none) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_iff {x w : Bits} {n : ℕ} {es : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, es)) :
-    verify (x, w) = true ↔ WellFormed (n, es) ∧ checkTable (afterFrame x) w = true := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  have hg : bitDecode (α := GraphColoring.GraphColoringInstance)
-      (delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x)) = some (n, es, n) := by
-    simp only [GraphColoring.GraphColoringInstance,
-      Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-      Option.bind_some, hn, he, Option.map_some]
-  simp only [verify, hx, Option.isSome_some, gcCheck, hg, he, Bool.true_and, Bool.and_eq_true,
-    identity_wellFormed]
-
-private theorem table_sound {n : ℕ} {es : List (ℕ × ℕ)} {rs : List Bits}
+private theorem table_sound {n : ℕ} {es : List (ℕ × ℕ)} {rs : List Row}
     (h : Table es rs) : BOneEPGRecognitionFeasible (n, es) := by
   classical
   let empty : Shape := ⟨0, 0, 0, 0⟩
-  let a (v : Fin n) := if hv : ∃ r ∈ rs, v.val = label r then shape hv.choose else empty
-  have ha (v : Fin n) : (∃ r ∈ rs, v.val = label r ∧ a v = shape r) ∨
-      ((∀ r ∈ rs, v.val ≠ label r) ∧ a v = empty) := by
+  let a (v : Fin n) := if hv : ∃ r ∈ rs, v.val = r.1 then shape hv.choose else empty
+  have ha (v : Fin n) : (∃ r ∈ rs, v.val = r.1 ∧ a v = shape r) ∨
+      ((∀ r ∈ rs, v.val ≠ r.1) ∧ a v = empty) := by
     unfold a
     split
     · rename_i hv
@@ -600,7 +467,7 @@ private theorem table_sound {n : ℕ} {es : List (ℕ × ℕ)} {rs : List Bits}
   choose P hp using fun v : Fin n => path_of_shape (a v)
   refine ⟨P, fun v => ⟨(hp v).1, (hp v).2.1⟩, fun u v huv => ?_⟩
   rw [graph_adj, shares_iff (hp u).2.2 (hp v).2.2, and_iff_right huv]
-  have absent {k : ℕ} (hk : ∀ r ∈ rs, k ≠ label r) (j : ℕ) :
+  have absent {k : ℕ} (hk : ∀ r ∈ rs, k ≠ r.1) (j : ℕ) :
       ¬ ((k, j) ∈ es ∨ (j, k) ∈ es) := by
     rintro (he | he)
     · obtain ⟨r, hr, heq⟩ := (h.2 _ he).1
@@ -616,7 +483,7 @@ private theorem table_sound {n : ℕ} {es : List (ℕ × ℕ)} {rs : List Bits}
   · rw [eu]
     simp [absent hn v.val, Touch, Overlap, empty]
 
-/-! ### Bounding the certificate -/
+/-! ### A small table for each well-formed, feasible instance -/
 
 private def coords (a : Shape) : List ℕ := [a.x, a.y, a.xEnd, a.yEnd]
 
@@ -633,11 +500,7 @@ private theorem touch_relabel {S : Finset ℕ} {f : ℕ → ℕ}
     omega
   have ho (w x y z : ℕ) (hw : w ∈ S) (hx : x ∈ S) (hy : y ∈ S) (hz : z ∈ S) :
       Overlap (f w) (f x) (f y) (f z) ↔ Overlap w x y z := by
-    rw [← overlapTest_iff, ← overlapTest_iff]
-    simp only [overlapTest, join, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-      hlt _ hw _ hx, hlt _ hx _ hw, hlt _ hy _ hz, hlt _ hz _ hy,
-      hlt _ hw _ hy, hlt _ hw _ hz, hlt _ hx _ hy, hlt _ hx _ hz,
-      hlt _ hy _ hw, hlt _ hy _ hx, hlt _ hz _ hw, hlt _ hz _ hx]
+    simp only [Overlap, min_lt_iff, lt_max_iff, hlt, hw, hx, hy, hz]
   have ax := ha a.x (by simp [coords])
   have ay := ha a.y (by simp [coords])
   have axEnd := ha a.xEnd (by simp [coords])
@@ -649,10 +512,9 @@ private theorem touch_relabel {S : Finset ℕ} {f : ℕ → ℕ}
   simp only [Touch, relabel, he _ _ ax bx, he _ _ ay by',
     ho _ _ _ _ ax axEnd bx bxEnd, ho _ _ _ _ ay ayEnd by' byEnd]
 
-private theorem table_complete {x : Bits} {n : ℕ} {es : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, es)) (hw : WellFormed (n, es))
-    (hf : BOneEPGRecognitionFeasible (n, es)) :
-    ∃ rs, Table es rs ∧ (rs.map delimit).flatten.length ≤ 256 * (x.length + 1) ^ 2 := by
+private theorem table_complete {n : ℕ} {es : List (ℕ × ℕ)}
+    (hw : WellFormed (n, es)) (hf : BOneEPGRecognitionFeasible (n, es)) :
+    ∃ rs, Table es rs ∧ (bitEncode rs).length ≤ 256 * ((bitEncode (n, es)).length + 1) ^ 2 := by
   classical
   obtain ⟨P, hp, hadj⟩ := hf
   choose A hA using fun v => shape_of_path (hp v).1 (hp v).2
@@ -661,7 +523,9 @@ private theorem table_complete {x : Bits} {n : ℕ} {es : List (ℕ × ℕ)}
   let xs := vs.flatMap fun v => coords (a v)
   let S := xs.toFinset
   let f (z : ℕ) := S.sort.idxOf z
-  let R (v : ℕ) := record v (relabel f (a v))
+  let R (v : ℕ) : Row :=
+    let b := relabel f (a v)
+    (v, b.x, b.y, b.xEnd, b.yEnd)
   have hv (v : ℕ) (h : v ∈ vs) : v < n := by
     rcases List.mem_append.mp h with h | h <;> obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
     · exact (hw.2 e he).1
@@ -677,128 +541,44 @@ private theorem table_complete {x : Bits} {n : ℕ} {es : List (ℕ × ℕ)}
   · intro r hr s hs hne
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hr
     obtain ⟨v, hv', rfl⟩ := List.mem_map.mp hs
-    simp only [R, label_record, shape_record] at hne ⊢
+    dsimp only [R, shape] at hne ⊢
     rw [touch_relabel hlt (hm u hu) (hm v hv')]
     have ha' := hadj ⟨u, hv u hu⟩ ⟨v, hv v hv'⟩ (fun h => hne (congrArg Fin.val h))
     rw [graph_adj, and_iff_right (fun h => hne (congrArg Fin.val h)), shares_iff (hA _) (hA _)]
       at ha'
     simpa [a, hv u hu, hv v hv'] using ha'.symm
   · intro e he
-    exact ⟨⟨R e.1, List.mem_map_of_mem (List.mem_append_left _ (List.mem_map_of_mem he)),
-        (label_record ..).symm⟩,
-      ⟨R e.2, List.mem_map_of_mem (List.mem_append_right _ (List.mem_map_of_mem he)),
-        (label_record ..).symm⟩⟩
-  · have hvs : vs.length ≤ 2 * x.length := by
+    exact ⟨⟨R e.1, List.mem_map_of_mem (List.mem_append_left _ (List.mem_map_of_mem he)), rfl⟩,
+      ⟨R e.2, List.mem_map_of_mem (List.mem_append_right _ (List.mem_map_of_mem he)), rfl⟩⟩
+  · let m := (bitEncode (n, es)).length
+    have hvs : vs.length ≤ 2 * m := by
+      have he : es.length ≤ m :=
+        (PolyRaw.length_le_encode_list es).trans (PolyRaw.length_encode_snd_le (n, es))
       simp only [vs, List.length_append, List.length_map]
-      have := decoded_snd_list_length_le hx
       omega
-    have hsize : n.size ≤ x.length + 1 := by
-      obtain ⟨b, c, hbc, hb, -⟩ := decoded_pair_parts hx
-      have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le b
-      rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-        BinaryNatEncoding.length_encodeNat, show decodeNat b = n from Option.some.inj hb] at h
-      rw [hbc, List.length_append, length_delimit]
-      omega
-    have hf (z : ℕ) : f z ≤ 8 * x.length := by
+    have hs (z : ℕ) : (f z).size ≤ 8 * m := by
+      apply Nat.size_le.mpr
       calc
         f z ≤ S.sort.length := List.idxOf_le_length
         _ = S.card := Finset.length_sort _
         _ ≤ xs.length := List.toFinset_card_le _
         _ = 4 * vs.length := by
           simp [xs, coords, List.length_flatMap, List.map_const', Nat.mul_comm]
-        _ ≤ 8 * x.length := by omega
-    have hs (z : ℕ) : (f z).size ≤ 8 * x.length + 1 := by
-      apply Nat.size_le.mpr
-      exact (hf z).trans_lt ((Nat.lt_succ_self _).trans Nat.lt_two_pow_self)
-    rw [List.length_flatten]
-    refine (List.sum_le_length_nsmul _ (128 * (x.length + 1)) ?_).trans ?_
-    · intro k hk
-      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hk
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hb
+        _ ≤ 8 * m := by omega
+        _ < 2 ^ (8 * m) := Nat.lt_two_pow_self
+    refine (PolyRaw.length_encode_list_le (vs.map R) (60 * (m + 1)) ?_).trans ?_
+    · intro r hr
       obtain ⟨v, hv', rfl⟩ := List.mem_map.mp hr
-      have hl := (Nat.size_le_size (hv v hv').le).trans hsize
+      have hl : (bitEncode v).length ≤ m := (PolyRaw.length_encode_nat_mono (hv v hv').le).trans
+        (PolyRaw.length_encode_fst_le (n, es))
       have h₁ := hs (a v).x
       have h₂ := hs (a v).y
       have h₃ := hs (a v).xEnd
       have h₄ := hs (a v).yEnd
-      simp only [R, record, relabel, length_delimit, List.length_append,
-        BinaryNatEncoding.length_encodeNat]
+      simp only [R, relabel, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at hl ⊢
       omega
-    · simp only [List.length_map, smul_eq_mul]
+    · rw [List.length_map]
       exact (Nat.mul_le_mul_right _ hvs).trans (by nlinarith)
-
-/-! ### Running time -/
-
-private theorem polyJoin {a b c d : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) (hd : IsPolyTime d) :
-    IsPolyTime fun x => join (decodeNat (a x)) (decodeNat (b x)) (decodeNat (c x))
-      (decodeNat (d x)) :=
-  combine Bool.and (combine Bool.and (combine Bool.and (polyNatLt ha hb) (polyNatLt hc hd))
-    (polyNatLt ha hd)) (polyNatLt hc hb)
-
-private theorem polyOverlap {a b c d : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) (hd : IsPolyTime d) :
-    IsPolyTime fun x => overlapTest (decodeNat (a x)) (decodeNat (b x)) (decodeNat (c x))
-      (decodeNat (d x)) :=
-  combine Bool.or (combine Bool.or (combine Bool.or (polyJoin ha hb hc hd) (polyJoin hb ha hc hd))
-    (polyJoin ha hb hd hc)) (polyJoin hb ha hd hc)
-
-private theorem polyTouch {r s : Bits → Bits} (hr : IsPolyTime r) (hs : IsPolyTime s) :
-    IsPolyTime fun x => touchTest (shape (r x)) (shape (s x)) := by
-  have fields {g : Bits → Bits} (hg : IsPolyTime g) :=
-    have a := hg.comp polyAfterFrame
-    have b := a.comp polyAfterFrame
-    have c := b.comp polyAfterFrame
-    And.intro (a.comp polyFirstFrame) (And.intro (b.comp polyFirstFrame)
-      (And.intro (c.comp polyFirstFrame) (c.comp polyAfterFrame)))
-  obtain ⟨rx, ry, re, rf⟩ := fields hr
-  obtain ⟨sx, sy, se, sf⟩ := fields hs
-  exact combine Bool.or (combine Bool.and (polyNatEq ry sy) (polyOverlap rx re sx se))
-    (combine Bool.and (polyNatEq rx sx) (polyOverlap ry rf sy sf))
-
-private theorem polyMatches : IsPolyTime fun x => edgeMatches (firstFrame x) (afterFrame x) := by
-  have a := polyFirstFrame
-  have b := polyAfterFrame
-  exact combine Bool.or (combine Bool.and (polyNatEq (a.comp a) (b.comp a))
-    (polyNatEq (a.comp b) (b.comp b))) (combine Bool.and (polyNatEq (a.comp b) (b.comp a))
-      (polyNatEq (a.comp a) (b.comp b)))
-
-private theorem polyCompare : IsPolyTime fun x => compareRows (firstFrame x) (afterFrame x) := by
-  have a := polyFirstFrame
-  have b := polyAfterFrame
-  have r := a.comp a
-  have u := r.comp a
-  have v := b.comp a
-  exact combine Bool.or (polyNatEq u v) (combine (· == ·) (polyTouch r b)
-    (polyAnyF polyMatches (polyPack u v) (a.comp b)))
-
-private theorem polyAgainst : IsPolyTime fun x => againstRows (firstFrame x) (afterFrame x) := by
-  have a := polyFirstFrame
-  have b := polyAfterFrame
-  exact polyAllF polyCompare (polyPack b (a.comp a)) (a.comp b)
-
-private theorem polyCovers : IsPolyTime fun x => coversEdge (firstFrame x) (afterFrame x) := by
-  have a := polyFirstFrame
-  have b := polyAfterFrame
-  have test : IsPolyTime fun x => hasLabel (firstFrame x) (afterFrame x) :=
-    polyNatEq a (b.comp a)
-  exact combine Bool.and (polyAnyF test (b.comp a) a) (polyAnyF test (b.comp b) a)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have readBits : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp readBits
-  have w := polyAfterFrame.comp readBits
-  have n := x.comp polyFirstFrame
-  have es := x.comp polyAfterFrame
-  have dec := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have good := (polyPair (polyPack n (polyPack es n)) es).comp isPolyTime_gcCheck
-  have table := combine Bool.and (polyAllF polyAgainst (polyPack es w) w) (polyAllF polyCovers w es)
-  apply polyFromRaw (combine Bool.and (combine Bool.and (dec _ x) good) table)
-  rintro ⟨i, c⟩
-  rw [show bitEncode (i, c) = delimit (bitEncode i) ++ bitEncode c from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify, checkTable]
 
 end Helpers
 
@@ -809,21 +589,24 @@ certificate checkable in polynomial time. -/
 public theorem bOneEPGRecognition_mem_NP :
     bOneEPGRecognitionDec ∈ Cslib.Complexity.NP
     := by
-  refine ⟨Polynomial.C 256 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := BkVPGInstance) x with
-  | none => simp [bOneEPGRecognitionDec, hx, verify_none hx]
-  | some i =>
-    obtain ⟨n, es⟩ := i
-    simp only [bOneEPGRecognitionDec, hx, decide_eq_true_eq, verify_iff hx]
-    have he := (decode_pair_fields hx).2
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨rs, ht, hb⟩ := table_complete hx hw hf
-      exact ⟨(rs.map delimit).flatten, by simpa using hb, hw,
-        (table_iff he (undelimitBlocks_flatten_delimit rs)).mpr ht⟩
-    · rintro ⟨w, -, hw, ht⟩
-      cases h : undelimitBlocks w with
-      | none => simp [checkTable, allF, h] at ht
-      | some rs => exact ⟨hw, table_sound ((table_iff he h).mp ht)⟩
+  have hc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have hcRow : PolyCanonical Row := polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat hc))
+  have hdRow : PolyDecodable Row := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat hd))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ BOneEPGRecognitionFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list hc))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list hd))
+    (polyCanonical_list hcRow) (polyDecodable_list hdRow) ?_ polyCheck ?_
+    (Polynomial.C 256 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := BkVPGInstance) x <;> simp [bOneEPGRecognitionDec, hx]
+  · intro i rs h
+    simp only [check, decide_eq_true_eq] at h
+    exact ⟨h.1, table_sound h.2⟩
+  · rintro ⟨n, es⟩ ⟨hw, hf⟩
+    obtain ⟨rs, ht, hb⟩ := table_complete hw hf
+    exact ⟨rs, by simpa only [check, decide_eq_true_eq] using And.intro hw ht, by simpa using hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.BOneEPGRecognition

@@ -54,7 +54,7 @@ discrete-time system $x(k+1) = F(x(k), u(k))$, and let $u_b : X \to U$ be a back
 Write $\phi(i; x)$ for the state reached after $i$ steps under $u_b$ from $x$: $\phi(0; x) = x$
 and $\phi(i + 1; x) = F(\phi(i; x), u_b(\phi(i; x)))$. Let $C_A \subseteq X$ be a constraint set
 and $C_b \subseteq C_A$ a backup set invariant under the backup law: $\phi(1; x) \in C_b$ for
-every $x \in C_b$. For a horizon $N \ge 1$ let
+every $x \in C_b$. For any horizon $N \in \mathbb{N}$ let
 
 $$C_S = \{x \in X : \phi(i; x) \in C_A \text{ for } i = 0, \dots, N - 1, \text{ and }
 \phi(N; x) \in C_b\}.$$
@@ -68,7 +68,6 @@ Then:
    when $F(x(k), u(k)) \in C_S$, and applies $u_b(x(k))$ otherwise. The desired inputs
    $u(0), u(1), \dots$ are arbitrary.
 
-The proof does not use $N \ge 1$: for $N = 0$ the set $C_S$ is $C_b$.
 
 Source: derived here, for the safe backward image (26) and the simulation-based simplex filter,
 Algorithm 2, of K. L. Hobbs, M. L. Mote, M. C. L. Abate, S. D. Coogan and E. M. Feron,
@@ -79,11 +78,12 @@ system (25) with states in a set $X \subseteq \mathbb R^n$ and inputs in a set
 $U \subset \mathbb R^m$. That section states that $C_S$ is forward invariant under $u_b$, and
 that the filter keeps the closed loop in $C_S$. As its reasons, it notes that one backup step
 from any state of $C_S$ stays in $C_S$, and that the trial step under the desired input reveals
-the inputs that would leave $C_S$. The inclusions of part 1, the proofs, and the extension to
-arbitrary sets of states and inputs are derived here. -/
+the inputs that would leave $C_S$. Hobbs et al. assume $N \ge 1$; the inclusions of part 1, the
+proofs, and the extension to
+arbitrary sets of states and inputs and all $N \in \mathbb{N}$ (including $N = 0$) are derived here.
+-/
 theorem safeBackwardImage_backupInvariant {X U : Type*} (F : X → U → X) (ub : X → U)
-    (CA Cb : Set X) (N : ℕ) (hb : Cb ⊆ CA) (hinv : ∀ x ∈ Cb, F x (ub x) ∈ Cb)
-    (_hN : 1 ≤ N) :
+    (CA Cb : Set X) (N : ℕ) (hb : Cb ⊆ CA) (hinv : ∀ x ∈ Cb, F x (ub x) ∈ Cb) :
     let φ : ℕ → X → X := fun i => (fun y => F y (ub y))^[i]
     let CS : Set X := {x | (∀ i < N, φ i x ∈ CA) ∧ φ N x ∈ Cb}
     (Cb ⊆ CS ∧ CS ⊆ CA) ∧ (∀ x ∈ CS, φ 1 x ∈ CS) ∧

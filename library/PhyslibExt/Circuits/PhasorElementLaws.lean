@@ -158,9 +158,9 @@ lemma rmsWaveform_eq_iff {ω : ℝ} (hω : ω ≠ 0) (V W : ℂ) :
 
 /-! ### Element laws as phasor equations -/
 
-/-- **Resistor.** For `R ≥ 0` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`,
+/-- **Resistor.** For any real `R` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`,
 Ohm's law `v = R i` at every time is equivalent to the phasor equation `V = R I`. -/
-lemma resistor_law_iff_phasor (R : ℝ) (hR : 0 ≤ R) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
+lemma resistor_law_iff_phasor (R : ℝ) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
     (v i : ℝ → ℝ) (hv : ∀ t, v t = rmsWaveform V ω t) (hi : ∀ t, i t = rmsWaveform I ω t) :
     (∀ t, v t = R * i t) ↔ V = (R : ℂ) * I := by
   constructor
@@ -208,32 +208,32 @@ private theorem deriv_law_iff_phasor (k : ℝ) {ω : ℝ} (hω : 0 < ω) (X Y : 
   · intro h t
     rw [hy t, hder t, hscale t, h]
 
-/-- **Inductor.** For `L > 0` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`, the law
-`v = L di/dt` at every time is equivalent to the phasor equation `V = i ω L I`. -/
-lemma inductor_law_iff_phasor (L : ℝ) (hL : 0 < L) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
+/-- **Inductor.** For any real `L` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`,
+the law `v = L di/dt` at every time is equivalent to the phasor equation `V = i ω L I`. -/
+lemma inductor_law_iff_phasor (L : ℝ) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
     (v i : ℝ → ℝ) (hv : ∀ t, v t = rmsWaveform V ω t) (hi : ∀ t, i t = rmsWaveform I ω t) :
     (∀ t, v t = L * deriv i t) ↔ V = Complex.I * (ω : ℂ) * (L : ℂ) * I :=
   deriv_law_iff_phasor L hω I V i v hi hv
 
-/-- **Capacitor.** For `C > 0` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`, the
-law `i = C dv/dt` at every time is equivalent to the phasor equation `I = i ω C V`. -/
-lemma capacitor_law_iff_phasor (C : ℝ) (hC : 0 < C) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
+/-- **Capacitor.** For any real `C` and sinusoidal `v`, `i` with RMS phasors `V`, `I` at `ω > 0`,
+the law `i = C dv/dt` at every time is equivalent to the phasor equation `I = i ω C V`. -/
+lemma capacitor_law_iff_phasor (C : ℝ) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
     (v i : ℝ → ℝ) (hv : ∀ t, v t = rmsWaveform V ω t) (hi : ∀ t, i t = rmsWaveform I ω t) :
     (∀ t, i t = C * deriv v t) ↔ I = Complex.I * (ω : ℂ) * (C : ℂ) * V :=
   deriv_law_iff_phasor C hω V I v i hv hi
 
-/-- **Phasor element laws.** Under `R ≥ 0`, `L, C > 0`, `ω > 0` and the RMS
+/-- **Phasor element laws.** For any real `R`, `L`, `C`, `ω > 0`, and the RMS
 `exp (+i ω t)` representation of `v` and `i`, the real resistor, inductor and capacitor laws
 are equivalent to `V = R I`, `V = i ω L I` and `I = i ω C V`. -/
-lemma phasor_element_laws (R L C : ℝ) (hR : 0 ≤ R) (hL : 0 < L) (hC : 0 < C) {ω : ℝ}
+lemma phasor_element_laws (R L C : ℝ) {ω : ℝ}
     (hω : 0 < ω) (V I : ℂ) (v i : ℝ → ℝ) (hv : ∀ t, v t = rmsWaveform V ω t)
     (hi : ∀ t, i t = rmsWaveform I ω t) :
     ((∀ t, v t = R * i t) ↔ V = (R : ℂ) * I) ∧
       ((∀ t, v t = L * deriv i t) ↔ V = Complex.I * (ω : ℂ) * (L : ℂ) * I) ∧
       ((∀ t, i t = C * deriv v t) ↔ I = Complex.I * (ω : ℂ) * (C : ℂ) * V) := by
-  exact ⟨resistor_law_iff_phasor R hR hω V I v i hv hi,
-    inductor_law_iff_phasor L hL hω V I v i hv hi,
-    capacitor_law_iff_phasor C hC hω V I v i hv hi⟩
+  exact ⟨resistor_law_iff_phasor R hω V I v i hv hi,
+    inductor_law_iff_phasor L hω V I v i hv hi,
+    capacitor_law_iff_phasor C hω V I v i hv hi⟩
 
 /-! ### Impedance and admittance forms (nonzero denominators only) -/
 
@@ -259,9 +259,9 @@ lemma capacitor_phasor_iff_impedance (C : ℝ) (hC : 0 < C) {ω : ℝ} (hω : 0 
 
 /-! ### Validation: quadrature, `R = 0`, and DC -/
 
-/-- Inductor quadrature: for `L > 0` and `ω > 0`, under `V = i ω L I` the voltage waveform is `ω L`
-times the current waveform advanced by a quarter period `π / (2 ω)`. -/
-lemma inductor_voltage_leads_current (L : ℝ) (hL : 0 < L) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
+/-- Inductor quadrature: for any real `L` and `ω > 0`, under `V = i ω L I` the voltage waveform
+is `ω L` times the current waveform advanced by a quarter period `π / (2 ω)`. -/
+lemma inductor_voltage_leads_current (L : ℝ) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
     (h : V = Complex.I * (ω : ℂ) * (L : ℂ) * I) (t : ℝ) :
     rmsWaveform V ω t = ω * L * rmsWaveform I ω (t + Real.pi / (2 * ω)) := by
   have hV : V = Complex.I * ((((ω * L : ℝ)) : ℂ) * I) := by
@@ -270,9 +270,9 @@ lemma inductor_voltage_leads_current (L : ℝ) (hL : 0 < L) {ω : ℝ} (hω : 0 
     ring
   rw [hV, rmsWaveform_mul_I_shift _ hω _, rmsWaveform_real_scale]
 
-/-- Capacitor quadrature: for `C > 0` and `ω > 0`, under `I = i ω C V` the current waveform is `ω C`
-times the voltage waveform advanced by a quarter period `π / (2 ω)`. -/
-lemma capacitor_current_leads_voltage (C : ℝ) (hC : 0 < C) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
+/-- Capacitor quadrature: for any real `C` and `ω > 0`, under `I = i ω C V` the current waveform
+is `ω C` times the voltage waveform advanced by a quarter period `π / (2 ω)`. -/
+lemma capacitor_current_leads_voltage (C : ℝ) {ω : ℝ} (hω : 0 < ω) (V I : ℂ)
     (h : I = Complex.I * (ω : ℂ) * (C : ℂ) * V) (t : ℝ) :
     rmsWaveform I ω t = ω * C * rmsWaveform V ω (t + Real.pi / (2 * ω)) := by
   have hI : I = Complex.I * ((((ω * C : ℝ)) : ℂ) * V) := by
@@ -287,7 +287,7 @@ the zero voltage phasor `V = 0`. -/
 lemma short_circuit_law_iff_phasor {ω : ℝ} (hω : 0 < ω) (V I : ℂ) (v i : ℝ → ℝ)
     (hv : ∀ t, v t = rmsWaveform V ω t) (hi : ∀ t, i t = rmsWaveform I ω t) :
     (∀ t, v t = 0 * i t) ↔ V = 0 := by
-  have h := resistor_law_iff_phasor 0 (le_refl 0) hω V I v i hv hi
+  have h := resistor_law_iff_phasor 0 hω V I v i hv hi
   simpa using h
 
 /-- At `R = 0` the admittance form is not equivalent to the multiplicative equation

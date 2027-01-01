@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/bosonic-fock-states-and-passive-beam-splitters/one-mode-coefficient.md"}], "id": "af_e8d200ded7f7f5d71ce22bf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.BeamSplitterFock.oneModeCoefficient"}}]}

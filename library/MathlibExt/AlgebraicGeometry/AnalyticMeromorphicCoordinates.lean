@@ -63,7 +63,9 @@ def divisorKernel {V W : ESpace p E} (f : W ⟶ V)
     Ideal (V.left.obj.space.presheaf.obj (op Z)) :=
   RingHom.ker (f.left.hom.val.c.app (op Z)).hom
 
-/-- A genuine affinoid neighbourhood of the original Cartier divisor. -/
+/-- An affinoid étale chart of `X` on which the pullback of the original divisor is cut out by one
+regular parameter. No field asks that it meets the divisor; `CartierAtlas` asks that the charts
+together cover it. -/
 structure PoleChart where
   space : ESpace p E
   pair : TatePair p

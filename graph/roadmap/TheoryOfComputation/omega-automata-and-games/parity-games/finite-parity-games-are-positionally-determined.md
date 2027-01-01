@@ -1,6 +1,6 @@
 # Finite parity games are positionally determined
 
-Let $G$ be a parity game with finitely many positions, with the max-parity winning condition; as in the definition of a parity game, every position has at least one move, so every play is infinite. Let $d \in \mathbb{N}$ bound every priority of $G$. Then for every position $v$ and every player $p$,
+Let $G$ be a parity game with finitely many positions, with the max-parity winning condition; as in the definition of a parity game, every position has at least one move, so every play is infinite. Since the position set is finite, the priorities are automatically bounded; for every position $v$ and every player $p$,
 
 $$v \in W_p \quad \text{or} \quad v \in W_{\bar p},$$
 

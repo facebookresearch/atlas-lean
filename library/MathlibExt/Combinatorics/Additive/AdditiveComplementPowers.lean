@@ -248,8 +248,7 @@ private theorem escapes_of_shiftedPowerSparse {d : ℕ} (h : ShiftedPowerSparse 
       exact Nat.mul_le_mul_left _ Finset.card_biUnion_le
     have h2 : ∑ c ∈ C, K * ((Finset.range N).filter fun x : ℕ =>
         ∃ y z : ℕ, (x : ℤ) ^ d - c = (y : ℤ) ^ d - (z : ℤ) ^ d).card ≤ C.card * N := by
-      calc _ ≤ ∑ _c ∈ C, N := Finset.sum_le_sum fun c hc => (hN.1 c hc).le
-        _ = C.card * N := by rw [Finset.sum_const, smul_eq_mul]
+      simpa using Finset.sum_le_card_nsmul C _ N fun c hc => (hN.1 c hc).le
     by_contra hge
     push Not at hge
     have : K * N ≤ C.card * N := (Nat.mul_le_mul_left K hge).trans (h1.trans h2)
@@ -325,38 +324,23 @@ private theorem le_natAbs_of_zero_base {d : ℕ} (hd : 2 ≤ d) {c : ℤ}
     (h : (x : ℤ) ^ d - c = (y : ℤ) ^ d - (z : ℤ) ^ d) (h0 : y = 0 ∨ z = 0) :
     x ≤ c.natAbs := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 + 1 := ⟨d - 2, by omega⟩
-  have hxk : (x : ℤ) ≤ (x : ℤ) ^ (k + 1) := by
-    rcases Nat.eq_zero_or_pos x with hx | hx
-    · subst hx; simp
-    · exact_mod_cast Nat.le_self_pow (Nat.succ_ne_zero k) x
-  have hxk2 : (x : ℤ) ^ (k + 1) ≤ (x : ℤ) ^ (k + 1 + 1) := by
-    rcases Nat.eq_zero_or_pos x with hx | hx
-    · subst hx; simp
-    · exact_mod_cast Nat.pow_le_pow_right hx (Nat.le_succ _)
-  have habs : (c : ℤ) ≤ c.natAbs ∧ -(c : ℤ) ≤ c.natAbs := by
-    rw [← Int.abs_eq_natAbs]
-    exact ⟨le_abs_self c, neg_le_abs c⟩
+  have hself : ∀ w j : ℕ, (w : ℤ) ≤ (w : ℤ) ^ (j + 1) := fun w j => by
+    exact_mod_cast Nat.le_self_pow (Nat.succ_ne_zero j) w
+  have habs : c ≤ c.natAbs ∧ -c ≤ c.natAbs := by omega
   suffices (x : ℤ) ≤ c.natAbs by exact_mod_cast this
   rcases h0 with rfl | rfl
   · have hz : (0 : ℤ) ≤ (z : ℤ) ^ (k + 1 + 1) := pow_nonneg (Int.natCast_nonneg z) _
     simp only [Nat.cast_zero, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
       not_false_eq_true, zero_pow, zero_sub] at h
-    linarith
+    linarith [hself x (k + 1)]
   · simp only [Nat.cast_zero, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
       not_false_eq_true, zero_pow, sub_zero] at h
     rcases lt_trichotomy y x with hyx | hyx | hyx
-    · have := pow_le_pow_sub_pow hyx (k + 1)
-      linarith
+    · linarith [pow_le_pow_sub_pow hyx (k + 1), hself x k]
     · subst hyx
       have hc0 : c = 0 := by linarith
       exact absurd (by simp [hc0]) (hc 0)
-    · have := pow_le_pow_sub_pow hyx (k + 1)
-      have hxy : (x : ℤ) ≤ y := by exact_mod_cast hyx.le
-      have hyk : (y : ℤ) ≤ (y : ℤ) ^ (k + 1) := by
-        rcases Nat.eq_zero_or_pos y with hy | hy
-        · subst hy; simp
-        · exact_mod_cast Nat.le_self_pow (Nat.succ_ne_zero k) y
-      linarith
+    · linarith [pow_le_pow_sub_pow hyx (k + 1), hself y k]
 
 /- **Zero bases.** For `d ≥ 2`, the count with positive bases controls the count with natural
 bases: a zero base `y` or `z` leaves at most `|c| + 1` values of `x`. -/
@@ -404,9 +388,7 @@ private theorem lt_and_pow_le_of_solution {d : ℕ} (hd : 2 ≤ d) {c : ℤ}
     (h : (x : ℤ) ^ d - c = (y : ℤ) ^ d - (z : ℤ) ^ d) :
     z < y ∧ (y : ℤ) ^ (d - 1) ≤ (x : ℤ) ^ d - c := by
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 + 1 := ⟨d - 2, by omega⟩
-  have habs : (c : ℤ) ≤ c.natAbs ∧ -(c : ℤ) ≤ c.natAbs := by
-    rw [← Int.abs_eq_natAbs]
-    exact ⟨le_abs_self c, neg_le_abs c⟩
+  have habs : c ≤ c.natAbs ∧ -c ≤ c.natAbs := by omega
   have hxc : (c.natAbs : ℤ) < x := by exact_mod_cast hx
   have hx1 : (1 : ℤ) ≤ x := by omega
   have hxpow : (x : ℤ) ≤ (x : ℤ) ^ (k + 1 + 1) := by
@@ -630,27 +612,12 @@ private theorem sq_ne_of_between {w t m : ℤ} (ht : t ≠ 0) (htw : |t| < w) :
   have habs := abs_lt.mp htw
   rcases lt_or_gt_of_ne ht with htn | htp
   · -- `(w - 1) ^ 2 < m ^ 2 < w ^ 2`
-    have h1 : |m| < w := by
-      by_contra hle
-      push Not at hle
-      nlinarith [abs_nonneg m]
-    have h2 : w - 1 < |m| := by
-      by_contra hle
-      push Not at hle
-      have : |m| ^ 2 ≤ (w - 1) ^ 2 := pow_le_pow_left₀ (abs_nonneg m) hle 2
-      nlinarith
+    have h1 : |m| < w := abs_lt_of_sq_lt_sq (by linarith) hw.le
+    have h2 : w - 1 < |m| := lt_of_pow_lt_pow_left₀ 2 (abs_nonneg m) (by nlinarith)
     omega
   · -- `w ^ 2 < m ^ 2 < (w + 1) ^ 2`
-    have h1 : w < |m| := by
-      by_contra hle
-      push Not at hle
-      have : |m| ^ 2 ≤ w ^ 2 := pow_le_pow_left₀ (abs_nonneg m) hle 2
-      nlinarith
-    have h2 : |m| < w + 1 := by
-      by_contra hle
-      push Not at hle
-      have : (w + 1) ^ 2 ≤ |m| ^ 2 := pow_le_pow_left₀ (by linarith) hle 2
-      nlinarith
+    have h1 : w < |m| := lt_of_pow_lt_pow_left₀ 2 (abs_nonneg m) (by linarith)
+    have h2 : |m| < w + 1 := abs_lt_of_sq_lt_sq (by nlinarith) (by linarith)
     omega
 
 open Polynomial in
@@ -875,11 +842,9 @@ private theorem card_le_sum_of_weight_le {s : ℕ} (μ : Fin s → ℕ × ℕ) (
 
 private theorem two_mul_sum_range_succ (m : ℕ) :
     2 * ∑ n ∈ Finset.range m, (n + 1) = m * (m + 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, mul_add, ih]
-    ring
+  have h := Finset.sum_range_id_mul_two (m + 1)
+  rw [Finset.sum_range_succ'] at h
+  simpa [mul_comm] using h
 
 private theorem sum_sum_range_succ (τ : ℕ) :
     6 * ∑ t ∈ Finset.range τ, ∑ n ∈ Finset.range (t + 1), (n + 1) = τ * (τ + 1) * (τ + 2) := by
@@ -903,10 +868,7 @@ private theorem sum_weight_ge {s : ℕ} (μ : Fin s → ℕ × ℕ) (hμ : Funct
   -- `w i ≥ ∑_{t < τ} [t + 1 ≤ w i]`
   have h1 : ∀ i, (∑ t ∈ Finset.range τ, if t + 1 ≤ w i then (1 : ℤ) else 0) ≤ (w i : ℤ) := by
     intro i
-    have : (∑ t ∈ Finset.range τ, if t + 1 ≤ w i then (1 : ℤ) else 0) =
-        ((Finset.range τ).filter fun t => t + 1 ≤ w i).card := by
-      rw [Finset.sum_boole]
-    rw [this]
+    rw [Finset.sum_boole]
     have hsub : ((Finset.range τ).filter fun t => t + 1 ≤ w i) ⊆ Finset.range (w i) := by
       intro t ht
       simp only [Finset.mem_filter, Finset.mem_range] at ht ⊢
@@ -1595,18 +1557,11 @@ private theorem l1_add_le (f g : Polynomial ℤ) : l1 (f + g) ≤ l1 f + l1 g :=
   exact Finset.sum_le_sum fun n _ => by rw [Polynomial.coeff_add]; exact abs_add_le _ _
 
 private theorem l1_neg (f : Polynomial ℤ) : l1 (-f) = l1 f := by
-  rw [l1, l1, Polynomial.sum_def, Polynomial.sum_def, Polynomial.support_neg]
-  exact Finset.sum_congr rfl fun n _ => by rw [Polynomial.coeff_neg, abs_neg]
+  simp [l1, Polynomial.sum_def]
 
 private theorem l1_sum_le {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℤ) :
-    l1 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, l1 (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [l1_zero]
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    have := l1_add_le (f a) (∑ i ∈ s, f i)
-    linarith
+    l1 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, l1 (f i) :=
+  Finset.le_sum_of_subadditive l1 l1_zero.le l1_add_le s f
 
 private theorem l1_mul_le (f g : Polynomial ℤ) : l1 (f * g) ≤ l1 f * l1 g := by
   rw [Polynomial.mul_eq_sum_sum]
@@ -1625,20 +1580,11 @@ private theorem l1_mul_le (f g : Polynomial ℤ) : l1 (f * g) ≤ l1 f * l1 g :=
         rw [hf, Finset.sum_mul]
 
 private theorem l1_prod_le {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℤ) :
-    l1 (∏ i ∈ s, f i) ≤ ∏ i ∈ s, l1 (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [l1_one]
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.prod_insert ha]
-    exact (l1_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (l1_nonneg _))
+    l1 (∏ i ∈ s, f i) ≤ ∏ i ∈ s, l1 (f i) :=
+  Finset.le_prod_of_submultiplicative_of_nonneg l1 l1_nonneg l1_one.le l1_mul_le s f
 
 private theorem l1_pow_le (f : Polynomial ℤ) (n : ℕ) : l1 (f ^ n) ≤ l1 f ^ n := by
-  induction n with
-  | zero => simp [l1_one]
-  | succ n ih =>
-    rw [pow_succ, pow_succ]
-    exact (l1_mul_le _ _).trans (mul_le_mul_of_nonneg_right ih (l1_nonneg _))
+  simpa using l1_prod_le (Finset.range n) fun _ => f
 
 private theorem l1_det_le {n : ℕ} (M : Matrix (Fin n) (Fin n) (Polynomial ℤ)) {b : ℤ}
     (h : ∀ i j, l1 (M i j) ≤ b) : l1 M.det ≤ n.factorial * b ^ n := by
@@ -1794,11 +1740,8 @@ private theorem exists_prime_few_bad {α : Type*} (S : Finset ℕ) (hS : ∀ p �
   classical
   set Θ := ∑ p ∈ S, Real.log p
   have hL0 : 0 ≤ L := by
-    have : (1 : ℝ) ≤ |(N₀ : ℝ)| := by
-      rw [← Int.cast_abs]
-      exact_mod_cast Int.one_le_abs hN₀
-    have h2 := Real.log_nonneg this
-    linarith
+    rw [Real.log_abs] at hN₀L
+    exact (Real.log_intCast_nonneg N₀).trans hN₀L
   have hlogpos : ∀ p ∈ S, 0 < Real.log p := fun p hp =>
     Real.log_pos (by exact_mod_cast (hS p hp).one_lt)
   set S₁ := S.filter fun p : ℕ => ¬ (p : ℤ) ∣ N₀
@@ -1857,6 +1800,11 @@ private theorem exists_prime_few_bad {α : Type*} (S : Finset ℕ) (hS : ∀ p �
 
 /-! ### Zeros of a nonzero polynomial in two variables over a finite field -/
 
+/- If the specialization of `R` at `x` is zero, the leading coefficient of `R` vanishes at `x`. -/
+private theorem eval_leadingCoeff_eq_zero {A : Type*} [CommRing A] {R : Polynomial (Polynomial A)}
+    {x : A} (h : R.map (Polynomial.evalRingHom x) = 0) : R.leadingCoeff.eval x = 0 := by
+  simpa [Polynomial.coeff_map] using congrArg (fun f => f.coeff R.natDegree) h
+
 private theorem card_zeros_le {F : Type*} [CommRing F] [IsDomain F] [Fintype F] [DecidableEq F]
     (R : Polynomial (Polynomial F)) (hR : R ≠ 0) {δx δz : ℕ} (hdz : R.natDegree ≤ δz)
     (hdx : ∀ j, (R.coeff j).natDegree ≤ δx) :
@@ -1878,12 +1826,7 @@ private theorem card_zeros_le {F : Type*} [CommRing F] [IsDomain F] [Fintype F] 
       δz + (if lc.eval x = 0 then Fintype.card F else 0) := by
     intro x
     by_cases hx : R.map (Polynomial.evalRingHom x) = 0
-    · have hl : lc.eval x = 0 := by
-        have h1 : (R.map (Polynomial.evalRingHom x)).coeff R.natDegree = 0 := by
-          rw [hx, Polynomial.coeff_zero]
-        rw [Polynomial.coeff_map, Polynomial.coe_evalRingHom] at h1
-        exact h1
-      simp only [hl, ↓reduceIte]
+    · simp only [lc, eval_leadingCoeff_eq_zero hx, ↓reduceIte]
       exact le_add_left (Finset.card_le_univ _)
     · refine le_trans ?_ (Nat.le_add_right _ _)
       calc _ ≤ (R.map (Polynomial.evalRingHom x)).natDegree := by
@@ -2092,6 +2035,15 @@ private theorem card_collinear_le {R : Polynomial (Polynomial ℤ)} {δx δz : �
             eval_toQ, (h𝒮 P hP).1, Int.cast_zero]
       _ ≤ δx + δz := natDegree_eval_toQ_le R hdz hdx hρdeg
 
+/- If `|a|, |c| ≤ U`, `|b|, |d| ≤ V` and `2 U V < M`, then `|a b - c d| < M`. -/
+private theorem abs_mul_sub_mul_lt {a b c d U V M : ℤ} (ha : |a| ≤ U) (hb : |b| ≤ V)
+    (hc : |c| ≤ U) (hd : |d| ≤ V) (hM : 2 * (U * V) < M) : |a * b - c * d| < M := by
+  have hU := (abs_nonneg a).trans ha
+  have h1 := mul_le_mul ha hb (abs_nonneg b) hU
+  have h2 := mul_le_mul hc hd (abs_nonneg d) hU
+  rw [← abs_mul] at h1 h2
+  linarith [abs_sub (a * b) (c * d)]
+
 /- **A residue class of zeros of equal order lies on a line.** Let the points of `𝒮` lie in the
 box `[-B, B] ^ 2` with `8 B ^ 2 < p ^ 3`, be congruent modulo the prime `p` to a generic point
 `P₁ ∈ 𝒮`, and have all Hasse derivatives of `R` of order below `m ≥ 1` vanishing, where
@@ -2135,19 +2087,8 @@ private theorem card_class_le {R : Polynomial (Polynomial ℤ)} {δx δz : ℕ} 
     obtain ⟨hx3, hz3, -, hpx3, hpz3⟩ := h𝒮 P hP
     apply collinear_of_lt hp _ (hQ P₁ hP₁) (hQ P₂ hP₂) (hQ P hP) hpx2 hpz2 hpx3 hpz3 hr
     rw [abs_le] at hx1 hz1 hx2 hz2 hx3 hz3
-    have ha : |(P₂.1 - P₁.1) * (P.2 - P₁.2)| ≤ 2 * B * (2 * B) := by
-      rw [abs_mul]
-      exact mul_le_mul (abs_le.mpr ⟨by linarith, by linarith⟩)
-        (abs_le.mpr ⟨by linarith, by linarith⟩) (abs_nonneg _) (by positivity)
-    have hb : |(P.1 - P₁.1) * (P₂.2 - P₁.2)| ≤ 2 * B * (2 * B) := by
-      rw [abs_mul]
-      exact mul_le_mul (abs_le.mpr ⟨by linarith, by linarith⟩)
-        (abs_le.mpr ⟨by linarith, by linarith⟩) (abs_nonneg _) (by positivity)
-    calc |(P₂.1 - P₁.1) * (P.2 - P₁.2) - (P.1 - P₁.1) * (P₂.2 - P₁.2)|
-        ≤ |(P₂.1 - P₁.1) * (P.2 - P₁.2)| + |(P.1 - P₁.1) * (P₂.2 - P₁.2)| := abs_sub _ _
-      _ ≤ 2 * B * (2 * B) + 2 * B * (2 * B) := add_le_add ha hb
-      _ = 8 * (B : ℤ) ^ 2 := by ring
-      _ < (p : ℤ) ^ 3 := hpB
+    refine abs_mul_sub_mul_lt (U := 2 * B) (V := 2 * B) ?_ ?_ ?_ ?_ (by linarith) <;>
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 /-! ### Generic zeros of a plane curve in a box -/
 
@@ -2170,10 +2111,8 @@ private theorem card_generic_le_of_prime {R : Polynomial (Polynomial ℤ)} {δx 
   have hev : ∀ x z : ℤ, (Rb.map (Polynomial.evalRingHom (x : ZMod p))).eval (z : ZMod p) =
       ((ev2 x z R : ℤ) : ZMod p) := by
     intro x z
-    have := ev2_map_hom (Int.castRingHom (ZMod p)) R x z
-    simp only [Int.coe_castRingHom] at this
     rw [hRbdef]
-    exact this
+    exact ev2_map_hom (Int.castRingHom (ZMod p)) R x z
   have hRb : Rb ≠ 0 := by
     intro h0
     apply hQ₀
@@ -2239,9 +2178,7 @@ private theorem card_generic_le_of_prime {R : Polynomial (Polynomial ℤ)} {δx 
           · exact (zOrd_spec hgen.1).2 j (by rw [hord]; exact hj)
           · exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ p).mp hxe.symm
           · exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ p).mp hze.symm
-    · rw [Finset.not_nonempty_iff_eq_empty] at hne
-      rw [hne, Finset.card_empty]
-      exact Nat.zero_le _
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hne]
   have hGood : Good.card ≤ (δx + δz) * t.card :=
     Finset.card_le_mul_card_image_of_maps_to hmaps (δx + δz) hfib
   have ht : t.card ≤ δz * (p * (δx + δz)) := by
@@ -2274,10 +2211,8 @@ private theorem card_generic_zeros_le {R : Polynomial (Polynomial ℤ)} {δx δz
   set Θ := ∑ p ∈ S, Real.log p
   have hS : ∀ p ∈ S, p.Prime := fun p hp => (Finset.mem_filter.mp hp).2
   have hL0 : 0 ≤ L := by
-    have h1 : (1 : ℝ) ≤ |(ev2 Q₀.1 Q₀.2 R : ℝ)| := by
-      rw [← Int.cast_abs]
-      exact_mod_cast Int.one_le_abs hQ₀
-    linarith [Real.log_nonneg h1]
+    rw [Real.log_abs] at hQ₀L
+    exact (Real.log_intCast_nonneg _).trans hQ₀L
   set M : ℤ × ℤ → ℤ := fun P => ev2 P.1 P.2 (Polynomial.hasseDeriv (zOrd R P.1 P.2) R)
   have hM : ∀ P ∈ 𝒢, M P ≠ 0 := fun P hP => (zOrd_spec (h𝒢 P hP).2.2.2.1).1
   obtain ⟨p, hpS, hpQ, hbad⟩ := exists_prime_few_bad S hS 𝒢 M hM hQ₀
@@ -2323,21 +2258,12 @@ private theorem eval_lineH (d : ℕ) (c x₁ z₁ a e t : ℤ) :
 
 private theorem natDegree_lin_le (u v : ℤ) :
     (Polynomial.C u + Polynomial.C v * Polynomial.X).natDegree ≤ 1 :=
-  (Polynomial.natDegree_add_le _ _).trans (max_le (by simp)
-    ((Polynomial.natDegree_C_mul_le _ _).trans (by simp)))
+  add_comm (Polynomial.C u) _ ▸ Polynomial.natDegree_linear_le
 
 private theorem natDegree_lineH_le (d : ℕ) (c x₁ z₁ a e : ℤ) :
     (lineH d c x₁ z₁ a e).natDegree ≤ d := by
-  have h1 : ((Polynomial.C x₁ + Polynomial.C a * Polynomial.X) ^ d).natDegree ≤ d := by
-    refine Polynomial.natDegree_pow_le.trans ?_
-    have := natDegree_lin_le x₁ a
-    nlinarith
-  have h2 : ((Polynomial.C z₁ + Polynomial.C e * Polynomial.X) ^ d).natDegree ≤ d := by
-    refine Polynomial.natDegree_pow_le.trans ?_
-    have := natDegree_lin_le z₁ e
-    nlinarith
-  exact (Polynomial.natDegree_sub_le _ _).trans (max_le
-    ((Polynomial.natDegree_add_le _ _).trans (max_le h1 h2)) (by simp))
+  unfold lineH
+  compute_degree
 
 -- The coefficient of `t ^ d` in `h` is `a ^ d + e ^ d`.
 private theorem coeff_lineH (d : ℕ) (hd : 1 ≤ d) (c x₁ z₁ a e : ℤ) :
@@ -2426,9 +2352,7 @@ private theorem card_line_collinear_le {m : ℕ} (hm : 0 < m) {c : ℤ}
       exact hc n hn
     have hfdeg : f.natDegree ≤ d := by
       refine (Polynomial.natDegree_sub_le _ _).trans (max_le ?_ ?_)
-      · refine Polynomial.natDegree_pow_le.trans ?_
-        have := natDegree_lin_le (Δt * Q₁.2 - Δy * Q₁.1) Δy
-        nlinarith
+      · exact (Polynomial.natDegree_pow_le_of_le d (natDegree_lin_le _ Δy)).trans (mul_one d).le
       · refine Polynomial.natDegree_mul_le.trans ?_
         rw [Polynomial.natDegree_C, zero_add]
         exact natDegree_lineH_le d c x₁ z₁ a e
@@ -2480,21 +2404,8 @@ private theorem card_over_line_le {m : ℕ} (hm : 0 < m) {c : ℤ} (hc : ∀ n :
       intro Q hQ
       rw [Finset.mem_filter] at hQ
       obtain ⟨-, hy0, hyB, -⟩ := h𝒮 Q hQ.1
-      obtain ⟨k, hk⟩ := hQ.2
-      rw [Finset.mem_Icc, hk, Int.mul_ediv_cancel_left _ hp0.ne']
-      have hk1 : 0 < k := by
-        by_contra h
-        push Not at h
-        nlinarith
-      refine ⟨hk1, ?_⟩
-      have hkB : k * p ≤ B := by nlinarith
-      have : (k.toNat * p : ℕ) ≤ B := by
-        have : ((k.toNat : ℕ) : ℤ) = k := Int.toNat_of_nonneg hk1.le
-        exact_mod_cast (by rw [this]; linarith : ((k.toNat : ℕ) : ℤ) * p ≤ B)
-      have h2 : k.toNat ≤ B / p := (Nat.le_div_iff_mul_le hp.pos).mpr this
-      have : ((k.toNat : ℕ) : ℤ) = k := Int.toNat_of_nonneg hk1.le
-      rw [← this]
-      exact_mod_cast h2
+      rw [Finset.mem_Icc, Int.natCast_ediv]
+      exact ⟨Int.ediv_pos_of_pos_of_dvd hy0 hp0.le hQ.2, Int.ediv_le_ediv hp0 hyB⟩
     have hfib : ∀ k ∈ Finset.Icc (1 : ℤ) ((B / p : ℕ) : ℤ),
         ((𝒮.filter fun Q => (p : ℤ) ∣ Q.2).filter fun Q => Q.2 / (p : ℤ) = k).card ≤ d := by
       intro k _
@@ -2546,10 +2457,8 @@ private theorem card_over_line_le {m : ℕ} (hm : 0 < m) {c : ℤ} (hc : ∀ n :
   have hev : ∀ t y : ℤ, (Qb.map (Polynomial.evalRingHom (t : ZMod p))).eval (y : ZMod p) =
       ((ev2 t y (lineQ d c x₁ z₁ a e) : ℤ) : ZMod p) := by
     intro t y
-    have := ev2_map_hom (Int.castRingHom (ZMod p)) (lineQ d c x₁ z₁ a e) t y
-    simp only [Int.coe_castRingHom] at this
     rw [hQbdef]
-    exact this
+    exact ev2_map_hom (Int.castRingHom (ZMod p)) (lineQ d c x₁ z₁ a e) t y
   have hlead : (lineQ d c x₁ z₁ a e).coeff d = 1 := by
     rw [lineQ, Polynomial.coeff_sub, Polynomial.coeff_X_pow_self, Polynomial.coeff_C]
     simp [show d ≠ 0 by omega]
@@ -2638,22 +2547,9 @@ private theorem card_over_line_le {m : ℕ} (hm : 0 < m) {c : ℤ} (hc : ∀ n :
         obtain ⟨ht2, hy2, hyB2, -⟩ := h𝒮 Q₂ hQ₂𝒮
         obtain ⟨ht3, hy3, hyB3, -⟩ := h𝒮 Q hQ𝒮
         rw [abs_le] at ht1 ht2 ht3
-        have ha : |(Q₂.1 - Q₁.1) * (Q.2 - Q₁.2)| ≤ 2 * T * B := by
-          rw [abs_mul]
-          exact mul_le_mul (abs_le.mpr ⟨by linarith, by linarith⟩)
-            (abs_le.mpr ⟨by linarith, by linarith⟩) (abs_nonneg _) (by positivity)
-        have hb : |(Q.1 - Q₁.1) * (Q₂.2 - Q₁.2)| ≤ 2 * T * B := by
-          rw [abs_mul]
-          exact mul_le_mul (abs_le.mpr ⟨by linarith, by linarith⟩)
-            (abs_le.mpr ⟨by linarith, by linarith⟩) (abs_nonneg _) (by positivity)
-        calc |(Q₂.1 - Q₁.1) * (Q.2 - Q₁.2) - (Q.1 - Q₁.1) * (Q₂.2 - Q₁.2)|
-            ≤ |(Q₂.1 - Q₁.1) * (Q.2 - Q₁.2)| + |(Q.1 - Q₁.1) * (Q₂.2 - Q₁.2)| := abs_sub _ _
-          _ ≤ 2 * T * B + 2 * T * B := add_le_add ha hb
-          _ = 4 * (T : ℤ) * B := by ring
-          _ < (p : ℤ) ^ 3 := hpTB
-    · rw [Finset.not_nonempty_iff_eq_empty] at hne
-      rw [hne, Finset.card_empty]
-      exact Nat.zero_le _
+        refine abs_mul_sub_mul_lt (U := 2 * T) (V := B) ?_ ?_ ?_ ?_ (by linarith) <;>
+          exact abs_le.mpr ⟨by linarith, by linarith⟩
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hne]
   have h1 := Nat.mul_le_mul_left d hZ
   linarith
 
@@ -2776,43 +2672,12 @@ private theorem sum_cubeMono_deg (K : ℕ) :
   have h1 : ∑ m, ((cubeMono K m).1 + (cubeMono K m).2.1 + (cubeMono K m).2.2) =
       ∑ q : Fin K × Fin K × Fin K, ((q.1 : ℕ) + q.2.1 + q.2.2) :=
     Equiv.sum_comp (cubeEquiv K) (fun q : Fin K × Fin K × Fin K => (q.1 : ℕ) + q.2.1 + q.2.2)
-  set S0 := ∑ a : Fin K, (a : ℕ)
-  have hs : S0 = ∑ a ∈ Finset.range K, a := Fin.sum_univ_eq_sum_range id K
-  have hg : 2 * S0 = K * (K - 1) := by
-    rw [hs, mul_comm, Finset.sum_range_id_mul_two]
-  have S1 : ∑ q : Fin K × Fin K × Fin K, (q.1 : ℕ) = K * K * S0 := by
-    calc ∑ q : Fin K × Fin K × Fin K, (q.1 : ℕ) = ∑ a : Fin K, ∑ _p : Fin K × Fin K, (a : ℕ) :=
-          Fintype.sum_prod_type _
-      _ = ∑ a : Fin K, K * K * (a : ℕ) := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
-            smul_eq_mul]
-      _ = K * K * S0 := (Finset.mul_sum _ _ _).symm
-  have S2 : ∑ q : Fin K × Fin K × Fin K, (q.2.1 : ℕ) = K * K * S0 := by
-    calc ∑ q : Fin K × Fin K × Fin K, (q.2.1 : ℕ) =
-          ∑ _a : Fin K, ∑ p : Fin K × Fin K, (p.1 : ℕ) := Fintype.sum_prod_type _
-      _ = ∑ _a : Fin K, K * S0 := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Fintype.sum_prod_type]
-          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-          rw [Finset.mul_sum]
-      _ = K * K * S0 := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-          ring
-  have S3 : ∑ q : Fin K × Fin K × Fin K, (q.2.2 : ℕ) = K * K * S0 := by
-    calc ∑ q : Fin K × Fin K × Fin K, (q.2.2 : ℕ) =
-          ∑ _a : Fin K, ∑ p : Fin K × Fin K, (p.2 : ℕ) := Fintype.sum_prod_type _
-      _ = ∑ _a : Fin K, K * S0 := by
-          refine Finset.sum_congr rfl fun a _ => ?_
-          rw [Fintype.sum_prod_type]
-          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-          rfl
-      _ = K * K * S0 := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-          ring
-  rw [h1, Finset.sum_add_distrib, Finset.sum_add_distrib, S1, S2, S3]
-  have : 2 * (K * K * S0 + K * K * S0 + K * K * S0) = 3 * (K * K) * (2 * S0) := by ring
-  rw [this, hg]
+  have hg : 2 * ∑ a : Fin K, (a : ℕ) = K * (K - 1) := by
+    rw [Fin.sum_univ_eq_sum_range (fun a => a) K, mul_comm, Finset.sum_range_id_mul_two]
+  rw [h1, ← hg]
+  simp only [Fintype.sum_prod_type, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+    Fintype.card_prod, Fintype.card_fin, smul_eq_mul, ← Finset.mul_sum]
+  ring
 
 /- The auxiliary polynomial `∑ g m x ^ i y ^ j z ^ l`, as a polynomial in `y` over `ℤ[x][z]`. -/
 private noncomputable def auxPoly {s : ℕ} (mono : Fin s → ℕ × ℕ × ℕ) (g : Fin s → ℤ) :
@@ -3011,13 +2876,7 @@ private theorem exists_ne_zero_in_box {R : Polynomial (Polynomial ℤ)} (hR : R 
   have hlc : R.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hR
   obtain ⟨x₀, hx₀, hlx⟩ := exists_eval_ne_zero_Icc hlc (B := B)
     (by have := hdx R.natDegree; rw [Polynomial.leadingCoeff]; omega)
-  have hRx : R.map (Polynomial.evalRingHom x₀) ≠ 0 := by
-    intro h0
-    apply hlx
-    have h1 : (R.map (Polynomial.evalRingHom x₀)).coeff R.natDegree = 0 := by
-      rw [h0, Polynomial.coeff_zero]
-    rw [Polynomial.coeff_map, Polynomial.coe_evalRingHom] at h1
-    exact h1
+  have hRx : R.map (Polynomial.evalRingHom x₀) ≠ 0 := fun h0 => hlx (eval_leadingCoeff_eq_zero h0)
   obtain ⟨z₀, hz₀, hRz⟩ := exists_eval_ne_zero_Icc hRx (B := B)
     (by have := (Polynomial.natDegree_map_le (f := Polynomial.evalRingHom x₀) (p := R)); omega)
   exact ⟨x₀, z₀, hx₀, hz₀, by rwa [ev2_apply]⟩
@@ -3157,10 +3016,7 @@ private theorem card_class_points_le {m : ℕ} (hm : 0 < m) {c : ℤ}
       rw [Finset.mem_biUnion]
       refine ⟨P.1, ?_, Finset.mem_filter.mpr ⟨hPPts, rfl⟩⟩
       rw [Multiset.mem_toFinset, Polynomial.mem_roots hlc, Polynomial.IsRoot.def]
-      have h1 : (R.map (Polynomial.evalRingHom P.1)).coeff R.natDegree = 0 := by
-        rw [hv, Polynomial.coeff_zero]
-      rw [Polynomial.coeff_map, Polynomial.coe_evalRingHom] at h1
-      exact h1
+      exact eval_leadingCoeff_eq_zero hv
     · right
       rw [Finset.mem_biUnion]
       refine ⟨ρ, Finset.mem_filter.mpr ⟨?_, hρ1⟩, Finset.mem_filter.mpr ⟨hPPts, hρ2⟩⟩
@@ -3207,28 +3063,13 @@ private theorem card_class_points_le {m : ℕ} (hm : 0 < m) {c : ℤ}
         exact le_mul_of_one_le_right (abs_nonneg _) (by linarith)
       push_cast
       linarith
-    · rw [Finset.not_nonempty_iff_eq_empty] at hne
-      rw [hne, Finset.card_empty]
-      exact Nat.zero_le _
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hne]
   have hng : Pn.card ≤ (δx + δz) * lineB := by
-    calc Pn.card ≤ (V.biUnion (fun x₁ => Pts.filter fun P => P.1 = x₁) ∪
-          W.biUnion (fun ρ => Pts.filter fun P => ρ.eval (P.1 : ℚ) = P.2.2)).card :=
-          Finset.card_le_card hcover
-      _ ≤ (V.biUnion (fun x₁ => Pts.filter fun P => P.1 = x₁)).card +
-          (W.biUnion (fun ρ => Pts.filter fun P => ρ.eval (P.1 : ℚ) = P.2.2)).card :=
-          Finset.card_union_le _ _
-      _ ≤ (∑ x₁ ∈ V, (Pts.filter fun P => P.1 = x₁).card) +
-          ∑ ρ ∈ W, (Pts.filter fun P => ρ.eval (P.1 : ℚ) = P.2.2).card :=
-          add_le_add Finset.card_biUnion_le Finset.card_biUnion_le
-      _ ≤ V.card * lineB + W.card * lineB := by
-          refine add_le_add ?_ ?_
-          · calc _ ≤ ∑ _x ∈ V, lineB := Finset.sum_le_sum hvert
-              _ = V.card * lineB := by rw [Finset.sum_const, smul_eq_mul]
-          · calc _ ≤ ∑ _x ∈ W, lineB := Finset.sum_le_sum hrat
-              _ = W.card * lineB := by rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ δx * lineB + δz * lineB := add_le_add (Nat.mul_le_mul_right _ hV)
-          (Nat.mul_le_mul_right _ hW)
-      _ = (δx + δz) * lineB := by ring
+    calc Pn.card ≤ _ := (Finset.card_le_card hcover).trans (Finset.card_union_le _ _)
+      _ ≤ V.card * lineB + W.card * lineB :=
+          add_le_add (Finset.card_biUnion_le_card_mul _ _ _ hvert)
+            (Finset.card_biUnion_le_card_mul _ _ _ hrat)
+      _ ≤ (δx + δz) * lineB := by rw [← add_mul]; gcongr
   have htot : Pts.card = Pg.card + Pn.card := hsplit.symm
   have hng' : (Pn.card : ℝ) ≤ (δx + δz) * (lineB : ℝ) := by exact_mod_cast hng
   rw [htot]
@@ -3381,16 +3222,14 @@ private theorem card_surface_box_le {n m : ℕ} (hn : 1 ≤ n) (hm : 0 < m) (hnm
         intro x z hx hz k
         set bint : ℤ := (2 + |c|) * ((B : ℤ) + 1) ^ d + (∑ m', |g m'|) * ((B : ℤ) + 1) ^ (2 * K)
         have hB0 : (1 : ℤ) ≤ (B : ℤ) + 1 := by linarith [Int.natCast_nonneg B]
+        have h2 : (0 : ℤ) ≤ (∑ m, |g m|) * ((B : ℤ) + 1) ^ (2 * K) :=
+          mul_nonneg (Finset.sum_nonneg fun m _ => abs_nonneg _) (by positivity)
         have hbint1 : 1 ≤ bint := by
           have h1 : (1 : ℤ) ≤ ((B : ℤ) + 1) ^ d := one_le_pow₀ hB0
-          have h2 : (0 : ℤ) ≤ (∑ m, |g m|) * ((B : ℤ) + 1) ^ (2 * K) :=
-            mul_nonneg (Finset.sum_nonneg fun m _ => abs_nonneg _) (by positivity)
           have h3 : (2 : ℤ) ≤ 2 + |c| := by linarith [abs_nonneg c]
           nlinarith
         have hFb : ∀ j, l1 (shiftHom x z ((surfF d c).coeff j)) ≤ bint := by
           intro j
-          have h2 : (0 : ℤ) ≤ (∑ m, |g m|) * ((B : ℤ) + 1) ^ (2 * K) :=
-            mul_nonneg (Finset.sum_nonneg fun m _ => abs_nonneg _) (by positivity)
           rw [coeff_surfF d (by omega) c j]
           split_ifs
           · rw [map_one, l1_one]; exact hbint1
@@ -3410,19 +3249,12 @@ private theorem card_surface_box_le {n m : ℕ} (hn : 1 ≤ n) (hm : 0 < m) (hnm
             bint ^ ((surfF d c).natDegree + G.natDegree) ≤
             ((d + (K - 1)).factorial : ℤ) * bint ^ (d + (K - 1)) := by
           rw [hFdeg]
-          apply mul_le_mul
-          · exact_mod_cast Nat.factorial_le (by omega)
-          · exact pow_le_pow_right₀ hbint1 (by omega)
-          · positivity
-          · positivity
+          gcongr
         have hbR : (bint : ℝ) ≤ bvalR c m K B := by
           set H : ℝ := ((s : ℝ) * (B : ℝ) ^ (3 * (K - 1))) ^ s with hH
           have hsum : ((∑ m', |g m'| : ℤ) : ℝ) ≤ (s : ℝ) * H := by
             rw [Int.cast_sum]
-            calc ∑ m', ((|g m'| : ℤ) : ℝ) ≤ ∑ _m' : Fin s, H :=
-                  Finset.sum_le_sum fun m' _ => hgH m'
-              _ = (s : ℝ) * H := by
-                  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+            simpa using Finset.sum_le_card_nsmul Finset.univ _ H fun m' _ => hgH m'
           have hcast : (bint : ℝ) = (2 + |(c : ℝ)|) * ((B : ℝ) + 1) ^ d +
               ((∑ m', |g m'| : ℤ) : ℝ) * ((B : ℝ) + 1) ^ (2 * K) := by
             simp only [bint]
@@ -3435,11 +3267,9 @@ private theorem card_surface_box_le {n m : ℕ} (hn : 1 ≤ n) (hm : 0 < m) (hnm
           have hpow : (0 : ℝ) ≤ ((B : ℝ) + 1) ^ (2 * K) := by positivity
           have := mul_le_mul_of_nonneg_right hsum hpow
           linarith
-        have hM1 : (1 : ℤ) ≤ ((d + (K - 1)).factorial : ℤ) * bint ^ (d + (K - 1)) := by
-          have h1 : (1 : ℤ) ≤ ((d + (K - 1)).factorial : ℤ) := by
-            exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero _)
-          have h2 : (1 : ℤ) ≤ bint ^ (d + (K - 1)) := one_le_pow₀ hbint1
-          exact one_le_mul_of_one_le_of_one_le h1 h2
+        have hM1 : (1 : ℤ) ≤ ((d + (K - 1)).factorial : ℤ) * bint ^ (d + (K - 1)) :=
+          one_le_mul_of_one_le_of_one_le (by exact_mod_cast Nat.factorial_pos _)
+            (one_le_pow₀ hbint1)
         have hvalM : |ev2 x z (Polynomial.hasseDeriv k R)| ≤
             ((d + (K - 1)).factorial : ℤ) * bint ^ (d + (K - 1)) := hval.trans hmono
         have hN : ((((d + (K - 1)).factorial : ℤ) * bint ^ (d + (K - 1)) : ℤ) : ℝ) ≤
@@ -3462,9 +3292,7 @@ private theorem card_surface_box_le {n m : ℕ} (hn : 1 ≤ n) (hm : 0 < m) (hnm
         push_cast
         ring
       exact_mod_cast this
-    · rw [Finset.not_nonempty_iff_eq_empty] at hne
-      rw [hne, Finset.card_empty]
-      exact Nat.zero_le _
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hne]
   have hmaps : ∀ P ∈ 𝒜, κ P ∈ (Finset.univ : Finset (ZMod p × ZMod p × ZMod p)) :=
     fun P _ => Finset.mem_univ _
   have := Finset.card_le_mul_card_image_of_maps_to hmaps nfib hfib
@@ -3542,51 +3370,33 @@ private theorem LvalR_le (c : ℤ) (m K : ℕ) : ∃ A A' : ℝ, ∀ B : ℕ, 1 
   set C₀ : ℝ := (2 + |(c : ℝ)|) * 2 ^ (4 * m) + (s : ℝ) * (s : ℝ) ^ s * 2 ^ (2 * K)
   refine ⟨Real.log (M.factorial : ℝ) + M * Real.log C₀, M * E₀, fun B hB => ?_⟩
   have hB1 : (1 : ℝ) ≤ B := by exact_mod_cast hB
-  have hB0 : (0 : ℝ) < B := by linarith
-  have hc0 : (0 : ℝ) ≤ |(c : ℝ)| := abs_nonneg _
-  have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
+  have hpow : ∀ j, ((B : ℝ) + 1) ^ j ≤ 2 ^ j * (B : ℝ) ^ j := fun j => by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (by linarith) (by linarith) j
   have hT1 : (2 + |(c : ℝ)|) * ((B : ℝ) + 1) ^ (4 * m) ≤
       (2 + |(c : ℝ)|) * 2 ^ (4 * m) * (B : ℝ) ^ E₀ := by
-    have h1 : ((B : ℝ) + 1) ^ (4 * m) ≤ (2 * (B : ℝ)) ^ (4 * m) :=
-      pow_le_pow_left₀ (by linarith) (by linarith) _
-    have h2 : (B : ℝ) ^ (4 * m) ≤ (B : ℝ) ^ E₀ := pow_le_pow_right₀ hB1 (by omega)
-    rw [mul_pow] at h1
-    calc (2 + |(c : ℝ)|) * ((B : ℝ) + 1) ^ (4 * m)
-        ≤ (2 + |(c : ℝ)|) * (2 ^ (4 * m) * (B : ℝ) ^ (4 * m)) :=
-          mul_le_mul_of_nonneg_left h1 (by linarith)
-      _ ≤ (2 + |(c : ℝ)|) * (2 ^ (4 * m) * (B : ℝ) ^ E₀) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 (by positivity))
-            (by linarith)
-      _ = _ := by ring
+    rw [mul_assoc]
+    gcongr
+    exact (hpow _).trans (by gcongr; omega)
   have hT2 : (s : ℝ) * ((s : ℝ) * (B : ℝ) ^ k) ^ s * ((B : ℝ) + 1) ^ (2 * K) ≤
       (s : ℝ) * (s : ℝ) ^ s * 2 ^ (2 * K) * (B : ℝ) ^ E₀ := by
-    have h1 : ((B : ℝ) + 1) ^ (2 * K) ≤ (2 * (B : ℝ)) ^ (2 * K) :=
-      pow_le_pow_left₀ (by linarith) (by linarith) _
-    have h2 : (B : ℝ) ^ (k * s + 2 * K) ≤ (B : ℝ) ^ E₀ := pow_le_pow_right₀ hB1 (by omega)
-    rw [mul_pow] at h1
     calc (s : ℝ) * ((s : ℝ) * (B : ℝ) ^ k) ^ s * ((B : ℝ) + 1) ^ (2 * K)
-        ≤ (s : ℝ) * ((s : ℝ) * (B : ℝ) ^ k) ^ s * (2 ^ (2 * K) * (B : ℝ) ^ (2 * K)) :=
-          mul_le_mul_of_nonneg_left h1 (by positivity)
+        ≤ (s : ℝ) * ((s : ℝ) * (B : ℝ) ^ k) ^ s * (2 ^ (2 * K) * (B : ℝ) ^ (2 * K)) := by
+          gcongr
+          exact hpow _
       _ = (s : ℝ) * (s : ℝ) ^ s * 2 ^ (2 * K) * (B : ℝ) ^ (k * s + 2 * K) := by
           rw [mul_pow, ← pow_mul, pow_add]
           ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left h2 (by positivity)
+      _ ≤ _ := by gcongr; omega
   have hb : bvalR c m K B ≤ C₀ * (B : ℝ) ^ E₀ := by
     simp only [bvalR]
     calc _ ≤ (2 + |(c : ℝ)|) * 2 ^ (4 * m) * (B : ℝ) ^ E₀ +
           (s : ℝ) * (s : ℝ) ^ s * 2 ^ (2 * K) * (B : ℝ) ^ E₀ := add_le_add hT1 hT2
       _ = C₀ * (B : ℝ) ^ E₀ := by simp only [C₀]; ring
   have hbpos : 0 < bvalR c m K B := by
-    simp only [bvalR]
-    have h1 : 0 < (2 + |(c : ℝ)|) * ((B : ℝ) + 1) ^ (4 * m) := by positivity
-    have h2 : 0 ≤ (s : ℝ) * ((s : ℝ) * (B : ℝ) ^ k) ^ s * ((B : ℝ) + 1) ^ (2 * K) := by
-      positivity
-    linarith
-  have hC₀ : 0 < C₀ := by
-    simp only [C₀]
-    have h1 : 0 < (2 + |(c : ℝ)|) * 2 ^ (4 * m) := by positivity
-    have h2 : 0 ≤ (s : ℝ) * (s : ℝ) ^ s * 2 ^ (2 * K) := by positivity
-    linarith
+    unfold bvalR
+    positivity
+  have hC₀ : 0 < C₀ := by positivity
   have hF : (0 : ℝ) < M.factorial := by exact_mod_cast Nat.factorial_pos M
   have hBE : (0 : ℝ) < (B : ℝ) ^ E₀ := by positivity
   calc LvalR c m K B = Real.log ((M.factorial : ℝ) * bvalR c m K B ^ M) := rfl
@@ -3917,17 +3727,14 @@ private theorem shiftedPowerSparsePos_256 : ShiftedPowerSparsePos (4 * 64) := by
   set Cp : ℝ := max C 0
   -- the box size
   set Bf : ℕ → ℕ := fun N => ⌈(2 * (N : ℝ) ^ (4 * 64)) ^ ((255 : ℝ)⁻¹)⌉₊ with hBf
+  have hroot : ∀ {a b : ℝ}, 0 ≤ a → a ^ 255 ≤ b → a ≤ b ^ ((255 : ℝ)⁻¹) := fun ha hab =>
+    (Real.le_rpow_inv_iff_of_pos ha ((pow_nonneg ha _).trans hab) (by norm_num)).mpr
+      (by exact_mod_cast hab)
   have hBN : ∀ N : ℕ, 1 ≤ N → (N : ℝ) ≤ (2 * (N : ℝ) ^ (4 * 64)) ^ ((255 : ℝ)⁻¹) := by
     intro N hN
     have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-    have h1 : ((N : ℝ) ^ 255) ^ ((255 : ℝ)⁻¹) = N := by
-      have := Real.pow_rpow_inv_natCast (x := (N : ℝ)) (by positivity) (n := 255) (by norm_num)
-      simpa using this
     have : (N : ℝ) ^ 255 ≤ (N : ℝ) ^ (4 * 64) := pow_le_pow_right₀ hN1 (by norm_num)
-    have h2 : (0 : ℝ) ≤ (N : ℝ) ^ (4 * 64) := by positivity
-    calc (N : ℝ) = ((N : ℝ) ^ 255) ^ ((255 : ℝ)⁻¹) := h1.symm
-      _ ≤ (2 * (N : ℝ) ^ (4 * 64)) ^ ((255 : ℝ)⁻¹) :=
-          Real.rpow_le_rpow (by positivity) (by linarith) (by norm_num)
+    exact hroot (by positivity) (by linarith [show (0 : ℝ) ≤ (N : ℝ) ^ (4 * 64) by positivity])
   have hBf_tend : Filter.Tendsto Bf Filter.atTop Filter.atTop := by
     refine Filter.tendsto_atTop_mono' Filter.atTop ?_ Filter.tendsto_id
     filter_upwards [Filter.eventually_ge_atTop 1] with N hN
@@ -3948,21 +3755,13 @@ private theorem shiftedPowerSparsePos_256 : ShiftedPowerSparsePos (4 * 64) := by
       linarith
     have hxpow : (x : ℤ) ^ (4 * 64) ≤ (N : ℤ) ^ (4 * 64) :=
       pow_le_pow_left₀ (by positivity) (by exact_mod_cast hxN.le) _
-    have habs : -c ≤ (c.natAbs : ℤ) := by
-      rw [← Int.abs_eq_natAbs]
-      exact neg_le_abs c
+    have habs : -c ≤ (c.natAbs : ℤ) := by omega
     have hyZ : (y : ℤ) ^ 255 ≤ 2 * (N : ℤ) ^ (4 * 64) := by
       have : (4 * 64 - 1 : ℕ) = 255 := by norm_num
       rw [this] at hy255
       linarith
     have hyR : (y : ℝ) ^ 255 ≤ 2 * (N : ℝ) ^ (4 * 64) := by exact_mod_cast hyZ
-    have hyle : (y : ℝ) ≤ (2 * (N : ℝ) ^ (4 * 64)) ^ ((255 : ℝ)⁻¹) := by
-      have h1 : ((y : ℝ) ^ 255) ^ ((255 : ℝ)⁻¹) = y := by
-        have := Real.pow_rpow_inv_natCast (x := (y : ℝ)) (by positivity) (n := 255) (by norm_num)
-        simpa using this
-      calc (y : ℝ) = ((y : ℝ) ^ 255) ^ ((255 : ℝ)⁻¹) := h1.symm
-        _ ≤ _ := Real.rpow_le_rpow (by positivity) hyR (by norm_num)
-    have hyB : y ≤ Bf N := Nat.cast_le.mp (hyle.trans (Nat.le_ceil _))
+    have hyB : y ≤ Bf N := Nat.cast_le.mp ((hroot (Nat.cast_nonneg y) hyR).trans (Nat.le_ceil _))
     have hxB : x ≤ Bf N := by
       have h := (hBN N hN1).trans (Nat.le_ceil _)
       have : N ≤ Bf N := Nat.cast_le.mp h

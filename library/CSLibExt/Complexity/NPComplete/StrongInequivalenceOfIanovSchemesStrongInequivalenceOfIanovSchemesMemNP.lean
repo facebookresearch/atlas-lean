@@ -12,23 +12,21 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemesDefs
 public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 import CSLibExt.Foundations.Semantics.LTS.LoopFreePaths
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Fintype.Card
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # Strong inequivalence of Ianov schemes belongs to NP
 
-A certificate follows a designated scheme to a halt. The other scheme is tracked only as long
-as it makes the same assignments. Each round uses one predicate valuation for both schemes and
-runs their tests up to the next assignment, halt, or test-only loop.
-There are at most `S.length * (T.length + 1)` rounds needed for this orientation.
+For well-formed schemes `S` and `T` over the same symbols, suppose some interpretation and
+initial value make `S` halt with a value that `T` does not halt with. Starting at instruction
+one in both schemes, a separating path exists with at most `S.length * (T.length + 1)` rounds,
+including the final halt. Each row records the starting counters and a shared predicate
+valuation. The verifier computes the test jumps and stops tracking `T` once the assignments
+diverge. It checks well-formedness and tries both orientations.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemes
@@ -519,741 +517,200 @@ private theorem feasible_iff {i : SchemeInstance} :
         exact Or.inl ⟨v, w, hv, hw, fun e => hn (e ▸ hv)⟩
       · exact Or.inr (Or.inr ⟨h, w, hw⟩)
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_cons length_bitEncode_le_of_mem
+  length_bitEncode_list_le length_bitEncode_prod length_bitEncode_sublist size_le_self)
 
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
+private def schemeCheck (f p : ℕ) (S : IanovScheme) : Bool :=
+  decide (0 < S.length) && (List.range S.length).all fun c =>
+    let q := S.getD c (2, 0, 0, 0)
+    decide (q.2.1 < f ∧ (q.1 = 0 ∧ q.2.2 = (0, 0)) ∧ c + 1 < S.length) ||
+      (decide (q.2.1 < p ∧ q.1 = 1 ∧ 1 ≤ q.2.2.1 ∧ q.2.2.1 ≤ S.length ∧
+        1 ≤ q.2.2.2 ∧ q.2.2.2 ≤ S.length) || decide (q = (2, 0, 0, 0)))
 
-/-- A polynomial-time bitstring operation with its interpretation on decodable inputs. -/
-private structure Wire (α β : Type) [BitstringEncoding α] [BitstringEncoding β] where
-  value : α → β
-  code : Bits → Bits
-  poly : IsPolyTime code
-  correct : ∀ {x a}, bitDecode x = some a → bitDecode (code x) = some (value a)
-
-/-- A predicate with a polynomial-time checker on its bitstring encoding. -/
-private structure Gate (α : Type) [BitstringEncoding α] where
-  holds : α → Prop
-  eval : Bits → Bool
-  poly : IsPolyTime eval
-  correct : ∀ {x a}, bitDecode x = some a → (eval x = true ↔ holds a)
-
-section
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private theorem decode_framed_pair {x y : Bits} {b : β} {c : γ}
-    (hx : bitDecode x = some b) (hy : bitDecode y = some c) :
-    bitDecode (delimit x ++ y) = some (b, c) := by
-  change (match undelimit (delimit x ++ y) with
-    | none => none
-    | some (p, r) => match bitDecode p, bitDecode r with
-      | some u, some v => some (u, v)
-      | _, _ => none) = some (b, c)
-  rw [undelimit_delimit]
-  simp only [hx, hy]
-
-private theorem polyKeep : IsPolyTime (id : Bits → Bits) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
-private def Wire.input : Wire α α := ⟨id, id, polyKeep, id⟩
-
-private def Wire.constant (b : β) : Wire α β :=
-  ⟨fun _ => b, fun _ => bitEncode b, polyConst _, fun _ => bitDecode_bitEncode _⟩
-
-private def Wire.left (w : Wire α (β × γ)) : Wire α β :=
-  ⟨fun a => (w.value a).1, firstFrame ∘ w.code, w.poly.comp polyFirstFrame, fun h =>
-    (decode_pair_fields (w.correct h)).1⟩
-
-private def Wire.right (w : Wire α (β × γ)) : Wire α γ :=
-  ⟨fun a => (w.value a).2, afterFrame ∘ w.code, w.poly.comp polyAfterFrame, fun h =>
-    (decode_pair_fields (w.correct h)).2⟩
-
-private def Wire.lookup (w : Wire α (List β)) (idx : Wire α ℕ) (deflt : β) : Wire α β where
-  value a := (w.value a)[idx.value a]?.getD deflt
-  code x := if frameLt (idx.code x) (w.code x) then frameAt (idx.code x) (w.code x)
-    else bitEncode deflt
-  poly := polyIte (polyFrameLt idx.poly w.poly) (polyFrameAt idx.poly w.poly) (polyConst _)
-  correct {x a} h := by
-    have hw := w.correct h
-    have hi : decodeNat (idx.code x) = idx.value a := Option.some.inj (idx.correct h)
-    rw [frameLt_decode hw, hi]
-    by_cases hb : idx.value a < (w.value a).length
-    · have h' := frameAt_decode hw (j := idx.code _) (hi.symm ▸ hb)
-      simpa [hb, hi, List.getElem?_eq_getElem] using h'
-    · simp [hb]
-
-private def Wire.succ (w : Wire α ℕ) : Wire α ℕ where
-  value a := w.value a + 1
-  code x := encodeNat (decodeNat (w.code x) + decodeNat (encodeNat 1))
-  poly := polyEncodeAdd w.poly (polyConst _)
-  correct h := by
-    have hw : decodeNat (w.code _) = w.value _ := Option.some.inj (w.correct h)
-    change some (decodeNat (encodeNat _)) = some _
-    simp [decode_encodeNat, hw]
-
-private def Gate.top : Gate α :=
-  ⟨fun _ => True, fun _ => true, polyHead (polyConst [true]), by simp⟩
-
-private def Gate.both (p q : Gate α) : Gate α :=
-  ⟨fun a => p.holds a ∧ q.holds a, fun x => p.eval x && q.eval x,
-    IsPolyTime.combine Bool.and p.poly q.poly, fun h => by
-      rw [Bool.and_eq_true, p.correct h, q.correct h]⟩
-
-private def Gate.either (p q : Gate α) : Gate α :=
-  ⟨fun a => p.holds a ∨ q.holds a, fun x => p.eval x || q.eval x,
-    IsPolyTime.combine Bool.or p.poly q.poly, fun h => by
-      rw [Bool.or_eq_true, p.correct h, q.correct h]⟩
-
-private def Gate.neg (p : Gate α) : Gate α :=
-  ⟨fun a => ¬ p.holds a, fun x => !p.eval x, polyNotB p.poly, fun {x _} h => by
-    have hp := p.correct h
-    cases he : p.eval x <;> simp_all⟩
-
-private def Wire.eq (p q : Wire α ℕ) : Gate α :=
-  ⟨fun a => p.value a = q.value a, fun x => decide (decodeNat (p.code x) = decodeNat (q.code x)),
-    polyNatEq p.poly q.poly, fun h => by
-      rw [decide_eq_true_eq, Option.some.inj (p.correct h), Option.some.inj (q.correct h)]⟩
-
-private def Wire.lt (p q : Wire α ℕ) : Gate α :=
-  ⟨fun a => p.value a < q.value a, fun x => decide (decodeNat (p.code x) < decodeNat (q.code x)),
-    polyNatLt p.poly q.poly, fun h => by
-      rw [decide_eq_true_eq, Option.some.inj (p.correct h), Option.some.inj (q.correct h)]⟩
-
-private def Wire.count (p : Wire α (List β)) (q : Wire α ℕ) : Gate α :=
-  ⟨fun a => (p.value a).length = q.value a, fun x => frameCountEq (q.code x) (p.code x),
-    polyFrameCountEq q.poly p.poly, fun h => by
-      rw [frameCountEq_decode (p.correct h), decide_eq_true_eq, Option.some.inj (q.correct h)]⟩
-
-private def Wire.every (p : Wire α (List β)) (q : Gate (α × β)) : Gate α where
-  holds a := ∀ b ∈ p.value a, q.holds (a, b)
-  eval x := allF (fun c b => q.eval (delimit c ++ b)) x (p.code x)
-  poly := polyAllF (P := fun c b => q.eval (delimit c ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp q.poly) polyKeep p.poly
-  correct {x a} hx := by
-    classical
-    rw [allF_decode (p.correct hx) (Q := fun b => decide (q.holds (a, b))), List.all_eq_true]
-    · simp only [decide_eq_true_eq]
-    · intro b y hby
-      apply Bool.eq_iff_iff.mpr
-      rw [decide_eq_true_eq]
-      exact q.correct (decode_framed_pair hx hby)
-
-private def Wire.has (p : Wire α (List β)) (q : Gate (α × β)) : Gate α where
-  holds a := ∃ b ∈ p.value a, q.holds (a, b)
-  eval x := anyF (fun c b => q.eval (delimit c ++ b)) x (p.code x)
-  poly := polyAnyF (P := fun c b => q.eval (delimit c ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp q.poly) polyKeep p.poly
-  correct {x a} hx := by
-    classical
-    rw [anyF_decode (p.correct hx) (Q := fun b => decide (q.holds (a, b))), List.any_eq_true]
-    · simp only [decide_eq_true_eq]
-    · intro b y hby
-      apply Bool.eq_iff_iff.mpr
-      rw [decide_eq_true_eq]
-      exact q.correct (decode_framed_pair hx hby)
-
-private def TailOK {β : Type} (edge : β → β → Prop) (last : β → Prop) :
-    β → List β → Prop
-  | a, [] => last a
-  | a, b :: bs => edge a b ∧ TailOK edge last b bs
-
-private def ChainOK {β : Type} (init : β → Prop) (edge : β → β → Prop) (last : β → Prop) :
-    List β → Prop
-  | [] => False
-  | a :: as => init a ∧ TailOK edge last a as
-
-private theorem some_pair_nonempty {β γ : Type} [BitstringEncoding β] [BitstringEncoding γ]
-    {x : Bits} {v : β × γ} (h : bitDecode x = some v) : x.isEmpty = false := by
-  obtain ⟨p, r, rfl, _, _⟩ := decoded_pair_parts h
-  cases p <;> rfl
-
-private def edgeEval (i l : Gate (α × β)) (e : Gate (α × β × β))
-    (c a b : Bits) : Bool :=
-  if a.isEmpty then i.eval (delimit c ++ b)
-  else if b.isEmpty then l.eval (delimit c ++ a)
-  else e.eval (delimit c ++ (delimit a ++ b))
-
-private theorem polyEdgeEval (i l : Gate (α × β)) (e : Gate (α × β × β)) :
-    IsPolyTime fun x => edgeEval i l e (firstFrame x) (firstFrame (afterFrame x))
-      (afterFrame (afterFrame x)) := by
-  have hc : IsPolyTime firstFrame := polyFirstFrame
-  have ha : IsPolyTime (firstFrame ∘ afterFrame) := polyAfterFrame.comp polyFirstFrame
-  have hb : IsPolyTime (afterFrame ∘ afterFrame) := polyAfterFrame.comp polyAfterFrame
-  exact polyIteB (ha.comp polyIsEmpty) ((polyPack hc hb).comp i.poly)
-    (polyIteB (hb.comp polyIsEmpty) ((polyPack hc ha).comp l.poly)
-      ((polyPack hc (polyPack ha hb)).comp e.poly))
-
-private def Wire.chain {δ : Type} [BitstringEncoding δ] (p : Wire α (List (β × δ)))
-    (i : Gate (α × (β × δ))) (e : Gate (α × (β × δ) × (β × δ)))
-    (l : Gate (α × (β × δ))) : Gate α where
-  holds a := ChainOK (fun b => i.holds (a, b)) (fun b c => e.holds (a, b, c))
-    (fun b => l.holds (a, b)) (p.value a)
-  eval x := !(p.code x).isEmpty &&
-    all2 (edgeEval i l e) x (delimit [] ++ p.code x) (p.code x ++ delimit [])
-  poly := IsPolyTime.combine Bool.and (polyNotB (p.poly.comp polyIsEmpty))
-    (polyAll2 (polyEdgeEval i l e) polyKeep
-      (polyAppend (polyConst _) p.poly) (polyAppend p.poly (polyConst _)))
-  correct {x a} hx := by
-    have hp := p.correct hx
-    change (undelimitBlocks (p.code x)).bind (List.mapM bitDecode) = some (p.value a) at hp
-    obtain ⟨bs, hbs, hs⟩ := Option.bind_eq_some_iff.mp hp
-    have hrel := List.mapM_eq_some_iff_forall₂.mp hs
-    rw [blocks_decode_sound hbs]
-    generalize p.value a = vs at hrel ⊢
-    clear hs hp
-    have ht (b : Bits) (v : β × δ) (hb : bitDecode b = some v) :
-        ∀ {ws vs}, List.Forall₂ (fun z y => bitDecode z = some y) ws vs →
-          (((b :: ws).zip (ws ++ [[]])).all (fun q => edgeEval i l e x q.1 q.2) = true ↔
-            TailOK (fun y z => e.holds (a, y, z)) (fun y => l.holds (a, y)) v vs) := by
-      intro ws vs h
-      induction h generalizing b v with
-      | nil =>
-        simp only [List.nil_append, List.zip_cons_cons, List.zip_nil_left, List.all_cons,
-          List.all_nil, Bool.and_true, TailOK, edgeEval, some_pair_nonempty hb,
-          Bool.false_eq_true, ↓reduceIte, List.isEmpty_nil]
-        exact l.correct (decode_framed_pair hx hb)
-      | @cons w v' ws vs hw _ ih =>
-        simp only [List.cons_append, List.zip_cons_cons, List.all_cons, Bool.and_eq_true, TailOK]
-        rw [ih w v' hw]
-        have he := e.correct (x := delimit x ++ (delimit b ++ w)) (a := (a, v, v'))
-          (decode_framed_pair hx (decode_framed_pair hb hw))
-        simp only [edgeEval, some_pair_nonempty hb, some_pair_nonempty hw,
-          Bool.false_eq_true, ↓reduceIte]
-        rw [he]
-    cases hrel with
-    | nil => simp [ChainOK]
-    | @cons b v bs vs hb hrest =>
-      have he : ((b :: bs).map delimit).flatten ++ delimit [] =
-          (((b :: bs) ++ [[]]).map delimit).flatten := by simp
-      rw [he]
-      change (!_ && all2 _ _ (([] :: b :: bs).map delimit).flatten _) = true ↔ _
-      rw [all2_frames]
-      simp only [List.map_cons, List.flatten_cons, List.length_cons, List.length_append,
-        List.length_nil, Nat.zero_add, List.cons_append, decide_true,
-        Bool.true_and, List.zip_cons_cons, List.all_cons, Bool.and_eq_true, ChainOK]
-      rw [ht b v hb hrest]
-      have hi := i.correct (x := delimit x ++ b) (a := (a, v)) (decode_framed_pair hx hb)
-      cases b <;> simp_all [edgeEval, delimit]
-
-end
-
-section
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def Wire.pair (p : Wire α β) (q : Wire α γ) : Wire α (β × γ) :=
-  ⟨fun a => (p.value a, q.value a), fun x => delimit (p.code x) ++ q.code x,
-    polyPack p.poly q.poly, fun h => decode_framed_pair (p.correct h) (q.correct h)⟩
-
-private def Gate.on (g : Gate β) (w : Wire α β) : Gate α :=
-  ⟨g.holds ∘ w.value, g.eval ∘ w.code, w.poly.comp g.poly, fun h => g.correct (w.correct h)⟩
-
-private def Wire.over (w : Wire β γ) (ctx : Wire α β) : Wire α γ :=
-  ⟨w.value ∘ ctx.value, w.code ∘ ctx.code, ctx.poly.comp w.poly, fun h =>
-    w.correct (ctx.correct h)⟩
-
-private def Wire.num (n : ℕ) : Wire α ℕ := Wire.constant n
-
-end
-
-/-- The start and end counters and the full test trace. The Boolean gives each trace entry
-a pair encoding, whose payload is nonempty for the adjacent-frame scan. -/
-private abbrev Trace := ℕ × ℕ × List (ℕ × Bool)
-
-/-- True predicate symbols, a flag for whether the other scheme is tracked, and both traces. -/
-private abbrev Row := List ℕ × ℕ × Trace × Trace
-
-/-- The two program lengths and the list of rounds, including the final round. -/
-private abbrev Certificate := ℕ × ℕ × List Row
-
-local infixr:35 " ∧ₜ " => Gate.both
-local infixr:30 " ∨ₜ " => Gate.either
-local infix:50 " =ₜ " => Wire.eq
-local infix:50 " <ₜ " => Wire.lt
-
-private def wellFormedGate {α : Type} [BitstringEncoding α] (nf np len : Wire α ℕ)
-    (prog : Wire α IanovScheme) : Gate α :=
-  let g : Wire (α × ℕ × ℕ × ℕ × ℕ) (α × ℕ × ℕ × ℕ × ℕ) := Wire.input
-  let a := g.right.left
-  let r := g.right.right.left
-  let j := g.right.right.right.left
-  let k := g.right.right.right.right
-  let f := nf.over g.left
-  let p := np.over g.left
-  let n := len.over g.left
-  let z := Wire.num 0
-  prog.count len ∧ₜ
-    prog.every (
-      (a =ₜ z ∧ₜ r <ₜ f ∧ₜ j =ₜ z ∧ₜ k =ₜ z) ∨ₜ
-      (a =ₜ Wire.num 1 ∧ₜ r <ₜ p ∧ₜ z <ₜ j ∧ₜ (n <ₜ j).neg ∧ₜ z <ₜ k ∧ₜ (n <ₜ k).neg) ∨ₜ
-      (a =ₜ Wire.num 2 ∧ₜ r =ₜ z ∧ₜ j =ₜ z ∧ₜ k =ₜ z)) ∧ₜ
-    prog.chain Gate.top Gate.top (a =ₜ Wire.num 0).neg
+private theorem schemeCheck_iff (f p : ℕ) (S : IanovScheme) :
+    schemeCheck f p S = true ↔ IsScheme f p S := by
+  simp only [schemeCheck, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.mem_range, List.length_pos_iff, IsScheme]
+  refine and_congr Iff.rfl (forall_congr' fun c => forall_congr' fun hc => ?_)
+  rw [List.getD_eq_getElem _ _ hc, List.getElem?_eq_getElem hc]
+  generalize S[c] = q
+  obtain ⟨a, r, j, k⟩ := q
+  simp only [Option.some.injEq, Prod.mk.injEq]
+  constructor
+  · rintro (⟨hr, ⟨ha, hjk⟩, hc⟩ | ⟨hr, ha, h⟩ | h)
+    · exact .inl ⟨r, hr, ⟨ha, rfl, hjk⟩, hc⟩
+    · exact .inr (.inl ⟨r, hr, j, k, ⟨ha, rfl, rfl, rfl⟩, h⟩)
+    · exact .inr (.inr h)
+  · rintro (⟨s, hs, ⟨ha, rfl, hjk⟩, hc⟩ | ⟨s, hs, i, l, ⟨ha, rfl, rfl, rfl⟩, h⟩ | h)
+    · exact .inl ⟨hs, ⟨ha, hjk⟩, hc⟩
+    · exact .inr (.inl ⟨hs, ha, h⟩)
+    · exact .inr (.inr h)
 
 private def marked (l : List ℕ) (r : ℕ) : Bool := decide (r ∈ l)
 
-private def traceGate {α : Type} [BitstringEncoding α] (prog : Wire α IanovScheme)
-    (len : Wire α ℕ) (val : Wire α (List ℕ)) (tr : Wire α Trace) : Gate α :=
-  let v : Wire (α × (ℕ × Bool)) (α × (ℕ × Bool)) := Wire.input
-  let e : Wire (α × (ℕ × Bool) × (ℕ × Bool)) (α × (ℕ × Bool) × (ℕ × Bool)) := Wire.input
-  let i := e.right.left.left
-  let next := e.right.right.left
-  let row := (prog.over e.left).lookup i (2, 0, 0, 0)
-  let tag := row.left
-  let sym := row.right.left
-  let z : Wire ((α × (ℕ × Bool) × (ℕ × Bool)) × ℕ)
-      ((α × (ℕ × Bool) × (ℕ × Bool)) × ℕ) := Wire.input
-  let test := (val.over e.left).has (sym.over z.left =ₜ z.right)
-  let edge :=
-    (tag =ₜ Wire.num 1 ∧ₜ
-      ((test ∧ₜ next.succ =ₜ row.right.right.left) ∨ₜ
-        (test.neg ∧ₜ next.succ =ₜ row.right.right.right))) ∨ₜ
-    ((tag =ₜ Wire.num 1).neg ∧ₜ next =ₜ i)
-  tr.left <ₜ len ∧ₜ tr.right.right.count len.succ ∧ₜ
-    tr.right.right.chain (v.right.left =ₜ tr.left.over v.left) edge
-      (v.right.left =ₜ tr.right.left.over v.left)
+-- The first field distinguishes assignment, loop and halt. Only assignments carry data.
+private def Outcome.code : Outcome → ℕ × ℕ × ℕ
+  | .assign r d => (0, r, d)
+  | .loop => (1, 0, 0)
+  | .halt => (2, 0, 0)
 
-private def initialGate : Gate ((SchemeInstance × Certificate) × Row) :=
-  let x := @Wire.input ((SchemeInstance × Certificate) × Row) _
-  Wire.num 1 =ₜ x.right.right.left ∧ₜ
-    Wire.num 0 =ₜ x.right.right.right.left.left ∧ₜ
-    Wire.num 0 =ₜ x.right.right.right.right.left
+private def event (S : IanovScheme) (v : List ℕ) (c : ℕ) : ℕ × ℕ × ℕ :=
+  (round S (marked v) c).code
 
-private def rowGate : Gate ((SchemeInstance × Certificate) × Row) :=
-  let x := @Wire.input ((SchemeInstance × Certificate) × Row) _
-  let S := x.left.left.right.right.left
-  let T := x.left.left.right.right.right
-  let m := x.left.right.left
-  let n := x.left.right.right.left
-  let val := x.right.left
-  let flag := x.right.right.left
-  let leftTrace := x.right.right.right.left
-  let rightTrace := x.right.right.right.right
-  traceGate S m val leftTrace ∧ₜ
-    (flag =ₜ Wire.num 0 ∨ₜ (flag =ₜ Wire.num 1 ∧ₜ traceGate T n val rightTrace))
+private theorem jump_eq (S : IanovScheme) (v : List ℕ) (c : ℕ) :
+    jump S (marked v) c =
+      let q := S.getD c (2, 0, 0, 0)
+      if q.1 = 1 then (if q.2.1 ∈ v then q.2.2.1 - 1 else q.2.2.2 - 1) else c := by
+  rcases h : S[c]? with _ | ⟨_ | (_ | a), r, j, k⟩ <;>
+    simp [jump, marked, List.getD_eq_getElem?_getD, h]
 
-private def advanceGate : Gate ((SchemeInstance × Certificate) × Row × Row) :=
-  let x := @Wire.input ((SchemeInstance × Certificate) × Row × Row) _
-  let S := x.left.left.right.right.left
-  let T := x.left.left.right.right.right
-  let flag := x.right.left.right.left
-  let flag' := x.right.right.right.left
-  let lc := x.right.left.right.right.left.right.left
-  let rc := x.right.left.right.right.right.right.left
-  let ls := x.right.right.right.right.left.left
-  let rs := x.right.right.right.right.right.left
-  let li := S.lookup lc (2, 0, 0, 0)
-  let ri := T.lookup rc (2, 0, 0, 0)
-  let matched := flag =ₜ Wire.num 1 ∧ₜ ri.left =ₜ Wire.num 0 ∧ₜ li.right.left =ₜ ri.right.left
-  li.left =ₜ Wire.num 0 ∧ₜ ls =ₜ lc.succ ∧ₜ
-    ((matched ∧ₜ flag' =ₜ Wire.num 1 ∧ₜ rs =ₜ rc.succ) ∨ₜ
-      (matched.neg ∧ₜ flag' =ₜ Wire.num 0))
+private theorem outcome_code (S : IanovScheme) (c : ℕ) :
+    (outcome S c).code =
+      let q := S.getD c (1, 0, 0, 0)
+      if q.1 = 0 then (0, q.2.1, c + 1) else if q = (2, 0, 0, 0) then (2, 0, 0) else (1, 0, 0) := by
+  simp only [outcome, List.getD_eq_getElem?_getD]
+  split
+  · rename_i h; rw [h]; rfl
+  · rename_i h; rw [h]; rfl
+  · rename_i h₀ h₂
+    cases h : S[c]? with
+    | none => rfl
+    | some q =>
+      obtain ⟨a, r, j, k⟩ := q
+      have ha : a ≠ 0 := by rintro rfl; exact h₀ r j k h
+      have hn : (a, r, j, k) ≠ (2, 0, 0, 0) := fun e => h₂ (h.trans (congrArg some e))
+      simp only [Outcome.code, Option.getD_some, ha, hn, ↓reduceIte]
 
-private def finalGate : Gate ((SchemeInstance × Certificate) × Row) :=
-  let x := @Wire.input ((SchemeInstance × Certificate) × Row) _
-  let S := x.left.left.right.right.left
-  let T := x.left.left.right.right.right
-  let flag := x.right.right.left
-  let lc := x.right.right.right.left.right.left
-  let rc := x.right.right.right.right.right.left
-  (S.lookup lc (2, 0, 0, 0)).left =ₜ Wire.num 2 ∧ₜ
-    (flag =ₜ Wire.num 0 ∨ₜ ((T.lookup rc (2, 0, 0, 0)).left =ₜ Wire.num 2).neg)
+-- Even for malformed schemes a jump either keeps the counter or uses a target from the input.
+private theorem polyEvent :
+    PolyRaw (fun z : IanovScheme × List ℕ × ℕ => event z.1 z.2.1 z.2.2) := by
+  have hi := PolyRaw.iterate_ctx (c := fun z : IanovScheme × List ℕ × ℕ => z.2.2)
+    (l := fun z => z.1) (g := fun z => jump z.1 (marked z.2.1)) (by fun_prop) (by fun_prop)
+    (by simp only [jump_eq]; fun_prop) Polynomial.X (by
+      rintro ⟨S, v, c⟩ t -
+      simp only [Polynomial.eval_X, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      induction t with
+      | zero => rw [iterate_zero_apply]; omega
+      | succ t ih =>
+        rw [iterate_succ_apply']
+        unfold jump
+        split
+        · rename_i r j k h
+          have hb := length_bitEncode_le_of_mem (List.mem_of_getElem? h)
+          simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hb
+          split
+          · exact (Nat.size_le_size (Nat.sub_le j 1)).trans (by omega)
+          · exact (Nat.size_le_size (Nat.sub_le k 1)).trans (by omega)
+        · exact ih)
+  simp only [event, round, outcome_code]
+  fun_prop
 
-private def orientedGate : Gate (SchemeInstance × Certificate) :=
-  let x := @Wire.input (SchemeInstance × Certificate) _
-  let nf := x.left.left
-  let np := x.left.right.left
-  let m := x.right.left
-  let n := x.right.right.left
-  let S := x.left.right.right.left
-  let T := x.left.right.right.right
-  let rows := x.right.right.right
-  wellFormedGate nf np m S ∧ₜ wellFormedGate nf np n T ∧ₜ
-    rows.every rowGate ∧ₜ rows.chain initialGate advanceGate finalGate
+private theorem event_comp {α : Type} [BitstringEncoding α] {S : α → IanovScheme}
+    {v : α → List ℕ} {c : α → ℕ} (hs : PolyRaw S) (hv : PolyRaw v) (hc : PolyRaw c) :
+    PolyRaw (fun x => event (S x) (v x) (c x)) :=
+  (hs.pair (hv.pair hc)).comp polyEvent
 
-private def swapWire : Wire (SchemeInstance × Certificate) (SchemeInstance × Certificate) :=
-  let x := @Wire.input (SchemeInstance × Certificate) _
-  (x.left.left.pair (x.left.right.left.pair
-    (x.left.right.right.right.pair x.left.right.right.left))).pair x.right
+attribute [local fun_prop] event_comp PolyRaw.le
 
-private def checkGate : Gate (SchemeInstance × Certificate) :=
-  orientedGate ∨ₜ orientedGate.on swapWire
+-- A row stores the true symbols, the first counter, and the second counter plus one
+-- (zero means that the second scheme is no longer tracked).
+private abbrev Row := List ℕ × ℕ × ℕ
 
-private theorem tailOK_index {α : Type} (edge : α → α → Prop) (last : α → Prop)
-    (d a : α) (xs : List α) :
-    TailOK edge last a xs ↔
-      (∀ j < xs.length, edge ((a :: xs).getD j d) ((a :: xs).getD (j + 1) d)) ∧
-        last ((a :: xs).getD xs.length d) := by
-  induction xs generalizing a with
-  | nil => simp [TailOK]
-  | cons b bs ih =>
-    rw [TailOK, ih]
-    simp only [List.length_cons, List.getD_cons_succ]
-    constructor
-    · rintro ⟨hab, he, hl⟩
-      refine ⟨fun j hj => ?_, hl⟩
-      cases j with
-      | zero => exact hab
-      | succ j => exact he j (by omega)
-    · rintro ⟨he, hl⟩
-      exact ⟨he 0 (by omega), fun j hj => he (j + 1) (by omega), hl⟩
+private def counter : Option ℕ → ℕ
+  | none => 0
+  | some d => d + 1
 
-private theorem chainOK_index {α : Type} {init last : α → Prop} {edge : α → α → Prop}
-    (d : α) (xs : List α) :
-    ChainOK init edge last xs ↔ ∃ n, xs.length = n + 1 ∧ init (xs.getD 0 d) ∧
-      (∀ j < n, edge (xs.getD j d) (xs.getD (j + 1) d)) ∧ last (xs.getD n d) := by
-  cases xs with
-  | nil => simp [ChainOK]
-  | cons a xs =>
-    simp [ChainOK, tailOK_index edge last d]
+private def tracked : ℕ → Option ℕ
+  | 0 => none
+  | d + 1 => some d
 
-private def InstrOK (nf np n : ℕ) (q : ℕ × ℕ × ℕ × ℕ) : Prop :=
-  (q.1 = 0 ∧ q.2.1 < nf ∧ q.2.2.1 = 0 ∧ q.2.2.2 = 0) ∨
-    (q.1 = 1 ∧ q.2.1 < np ∧ 0 < q.2.2.1 ∧ ¬ n < q.2.2.1 ∧
-      0 < q.2.2.2 ∧ ¬ n < q.2.2.2) ∨
-    (q.1 = 2 ∧ q.2.1 = 0 ∧ q.2.2.1 = 0 ∧ q.2.2.2 = 0)
+private theorem tracked_eq (d : ℕ) (p : Option ℕ) : tracked d = p ↔ d = counter p := by
+  cases d <;> cases p <;> simp [tracked, counter]
 
-private theorem wellFormedGate_iff {α : Type} [BitstringEncoding α]
-    (nf np len : Wire α ℕ) (prog : Wire α IanovScheme) (x : α) :
-    (wellFormedGate nf np len prog).holds x ↔
-      (prog.value x).length = len.value x ∧ IsScheme (nf.value x) (np.value x) (prog.value x) := by
-  let S := prog.value x
-  let f := nf.value x
-  let p := np.value x
-  let n := len.value x
-  change (S.length = n ∧ (∀ q ∈ S, InstrOK f p n q) ∧
-    ChainOK (fun _ => True) (fun _ _ => True) (fun q => q.1 ≠ 0) S) ↔ _
-  rw [chainOK_index (2, 0, 0, 0)]
+private def rowPC (r : Row) : PC := (r.2.1, tracked r.2.2)
+
+private def rowLabel (S : IanovScheme) (r : Row) : Label :=
+  ((event S r.1 r.2.1).2.1, marked r.1)
+
+private def advanceCheck (S T : IanovScheme) (r t : Row) : Bool :=
+  let L := event S r.1 r.2.1
+  let R := event T r.1 (r.2.2 - 1)
+  decide (L.1 = 0 ∧ L.2.2 = t.2.1 ∧
+    t.2.2 = if 0 < r.2.2 ∧ R.1 = 0 ∧ R.2.1 = L.2.1 then R.2.2 + 1 else 0)
+
+private theorem advanceCheck_iff (S T : IanovScheme) (r t : Row) :
+    advanceCheck S T r t = true ↔ Advance S T (rowPC r) (rowLabel S r) (rowPC t) := by
+  unfold advanceCheck Advance rowPC rowLabel event
+  dsimp only
+  rw [decide_eq_true_eq, tracked_eq]
+  cases round S (marked r.1) r.2.1 with
+  | halt | loop => simp [Outcome.code]
+  | assign s e =>
+    cases r.2.2 with
+    | zero => simp [follow, tracked, counter, Outcome.code]
+    | succ d =>
+      cases ht : round T (marked r.1) d with
+      | halt | loop => simp [follow, tracked, counter, Outcome.code, ht]
+      | assign a b => by_cases ha : a = s <;> simp [follow, tracked, counter, Outcome.code, ht, ha]
+
+private def finalCheck (S T : IanovScheme) (r : Row) : Bool :=
+  decide ((event S r.1 r.2.1).1 = 2) &&
+    (decide (r.2.2 = 0) || !decide ((event T r.1 (r.2.2 - 1)).1 = 2))
+
+private theorem finalCheck_iff (S T : IanovScheme) (r : Row) :
+    finalCheck S T r = true ↔ Accept S T (rowPC r) (marked r.1) := by
+  have halt (o : Outcome) : o.code.1 = 2 ↔ o = .halt := by cases o <;> simp [Outcome.code]
+  cases h : r.2.2 <;> simp [finalCheck, event, halt, Accept, rowPC, h, tracked]
+
+private def rowAt (rows : List Row) (j : ℕ) : Row := rows.getD j ([], 0, 0)
+
+private def oriented (S T : IanovScheme) (rows : List Row) : Bool :=
+  decide (0 < rows.length) && decide ((rowAt rows 0).2 = (0, 1)) &&
+    (List.range rows.length).all fun j =>
+      if j + 1 < rows.length then advanceCheck S T (rowAt rows j) (rowAt rows (j + 1))
+      else finalCheck S T (rowAt rows j)
+
+private theorem oriented_iff (S T : IanovScheme) (rows : List Row) :
+    oriented S T rows = true ↔ ∃ n, rows.length = n + 1 ∧ rowPC (rowAt rows 0) = (0, some 0) ∧
+      (∀ j < n, Advance S T (rowPC (rowAt rows j)) (rowLabel S (rowAt rows j))
+        (rowPC (rowAt rows (j + 1)))) ∧
+      Accept S T (rowPC (rowAt rows n)) (marked (rowAt rows n).1) := by
+  have start (r : Row) : r.2 = (0, 1) ↔ rowPC r = (0, some 0) := by
+    rw [rowPC, Prod.ext_iff, Prod.ext_iff, tracked_eq]; rfl
+  simp only [oriented, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range, start]
   constructor
-  · rintro ⟨hlen, hq, m, hm, -, -, hlast⟩
-    change S.length = m + 1 at hm
-    refine ⟨hlen, ?_, fun c hc => ?_⟩
-    · intro e
-      change S = [] at e
-      rw [e] at hm
-      simp at hm
-    change c < S.length at hc
-    have hi := hq S[c] (List.getElem_mem hc)
-    generalize he : S[c] = q at hi
-    have hg : S[c]? = some q := (List.getElem?_eq_getElem hc).trans (congrArg some he)
-    obtain ⟨a, r, j, k⟩ := q
-    rcases hi with ⟨ha, hr, hj, hk⟩ | ⟨ha, hr, hj, hj', hk, hk'⟩ | ⟨ha, hr, hj, hk⟩
-    · change a = 0 at ha
-      change j = 0 at hj
-      change k = 0 at hk
-      subst a j k
-      refine Or.inl ⟨r, hr, hg, ?_⟩
-      by_contra hn
-      change ¬ c + 1 < S.length at hn
-      have hcm : c = m := by omega
-      have he : S.getD m (2, 0, 0, 0) = (0, r, 0, 0) := by
-        subst m
-        rw [List.getD_eq_getElem _ _ hc]
-        exact Option.some.inj ((List.getElem?_eq_getElem hc).symm.trans hg)
-      apply hlast
-      rw [he]
-    · change a = 1 at ha
-      change S.length = n at hlen
-      change 0 < j at hj
-      change ¬ n < j at hj'
-      change 0 < k at hk
-      change ¬ n < k at hk'
-      subst a
-      exact Or.inr (Or.inl
-        ⟨r, hr, j, k, hg, hj, hlen.symm ▸ Nat.le_of_not_gt hj', hk,
-          hlen.symm ▸ Nat.le_of_not_gt hk'⟩)
-    · change a = 2 at ha
-      change r = 0 at hr
-      change j = 0 at hj
-      change k = 0 at hk
-      subst a r j k
-      exact Or.inr (Or.inr hg)
-  · rintro ⟨hlen, hs⟩
-    change S.length = n at hlen
-    have hp : 0 < S.length := List.length_pos_iff.mpr hs.1
-    refine ⟨hlen, ?_, S.length - 1, by omega, trivial, fun _ _ => trivial, ?_⟩
-    · intro q hq
-      obtain ⟨c, hc, rfl⟩ := List.mem_iff_getElem.mp hq
-      rcases hs.2 c hc with ⟨r, hr, h, -⟩ | ⟨r, hr, j, k, h, hj, hj', hk, hk'⟩ | h
-      · rw [Option.some.inj ((List.getElem?_eq_getElem hc).symm.trans h)]
-        exact Or.inl ⟨rfl, hr, rfl, rfl⟩
-      · rw [Option.some.inj ((List.getElem?_eq_getElem hc).symm.trans h)]
-        exact Or.inr (Or.inl
-          ⟨rfl, hr, hj, Nat.not_lt.mpr (hlen ▸ hj'), hk, Nat.not_lt.mpr (hlen ▸ hk')⟩)
-      · rw [Option.some.inj ((List.getElem?_eq_getElem hc).symm.trans h)]
-        exact Or.inr (Or.inr ⟨rfl, rfl, rfl, rfl⟩)
-    · have hm : S.length - 1 < S.length := by omega
-      rw [List.getD_eq_getElem _ _ hm]
-      rcases hs.2 _ hm with ⟨r, -, _, hj⟩ | ⟨r, -, j, k, h, -⟩ | h
-      · have he : S.length - 1 + 1 = S.length := Nat.sub_add_cancel hp
-        rw [he] at hj
-        exact (Nat.lt_irrefl _ hj).elim
-      · rw [Option.some.inj ((List.getElem?_eq_getElem hm).symm.trans h)]
-        exact Nat.one_ne_zero
-      · rw [Option.some.inj ((List.getElem?_eq_getElem hm).symm.trans h)]
-        exact (by decide : (2 : ℕ) ≠ 0)
+  · rintro ⟨⟨hpos, h₀⟩, h⟩
+    obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
+    refine ⟨n, hn, h₀, fun j hj => (advanceCheck_iff ..).mp ?_, (finalCheck_iff ..).mp ?_⟩
+    · simpa only [ite_eq_left (show j + 1 < rows.length by omega)] using h j (by omega)
+    · simpa only [ite_eq_right (show ¬ n + 1 < rows.length by omega)] using h n (by omega)
+  · rintro ⟨n, hn, h₀, he, hf⟩
+    refine ⟨⟨by omega, h₀⟩, fun j hj => ?_⟩
+    split
+    · exact (advanceCheck_iff ..).mpr (he j (by omega))
+    · rw [show j = n by omega]
+      exact (finalCheck_iff ..).mpr hf
 
-private def CheckedJump (S : IanovScheme) (v : List ℕ) (c d : ℕ) : Prop :=
-  let q := S[c]?.getD (2, 0, 0, 0)
-  (q.1 = 1 ∧
-    (((∃ r ∈ v, q.2.1 = r) ∧ d + 1 = q.2.2.1) ∨
-      (¬ (∃ r ∈ v, q.2.1 = r) ∧ d + 1 = q.2.2.2))) ∨ (q.1 ≠ 1 ∧ d = c)
-
-private theorem checkedJump_iff {a b : ℕ} {S : IanovScheme} (hs : IsScheme a b S)
-    (v : List ℕ) {c d : ℕ} (hc : c < S.length) :
-    CheckedJump S v c d ↔ d = jump S (marked v) c := by
-  rcases hs.2 c hc with ⟨r, -, h, -⟩ | ⟨r, -, j, k, h, hj, -, hk, -⟩ | h
-  · simp [CheckedJump, jump, h]
-  · by_cases hv : r ∈ v <;> simp [CheckedJump, jump, h, marked, hv] <;> omega
-  · simp [CheckedJump, jump, h]
-
-private def TraceOK (S : IanovScheme) (v : List ℕ) (t : Trace) : Prop :=
-  t.1 < S.length ∧ t.2.2.length = S.length + 1 ∧
-    ∀ j ≤ S.length, (t.2.2.getD j (0, false)).1 = (jump S (marked v))^[j] t.1 ∧
-      (j = S.length → (t.2.2.getD j (0, false)).1 = t.2.1)
-
-private theorem traceGate_iff {α : Type} [BitstringEncoding α]
-    {nf np : ℕ} (prog : Wire α IanovScheme) (len : Wire α ℕ) (val : Wire α (List ℕ))
-    (tr : Wire α Trace) (x : α) (hw : IsScheme nf np (prog.value x))
-    (hl : len.value x = (prog.value x).length) :
-    (traceGate prog len val tr).holds x ↔ TraceOK (prog.value x) (val.value x) (tr.value x) := by
-  let S := prog.value x
-  let v := val.value x
-  let t := tr.value x
-  change (t.1 < len.value x ∧ t.2.2.length = len.value x + 1 ∧
-    ChainOK (fun p => p.1 = t.1) (fun p q => CheckedJump S v p.1 q.1)
-      (fun p => p.1 = t.2.1) t.2.2) ↔ _
-  rw [hl, chainOK_index (0, false), TraceOK]
-  constructor
-  · rintro ⟨hstart, hlen, m, hm, h₀, hs, hf⟩
-    change t.2.2.length = S.length + 1 at hlen
-    change t.2.2.length = m + 1 at hm
-    have he : m = S.length := by omega
-    subst m
-    refine ⟨hstart, hlen, fun j hj => ⟨?_, fun e => e.symm ▸ hf⟩⟩
+private theorem oriented_sound {a b : ℕ} {S T : IanovScheme} (hs : IsScheme a b S)
+    (ht : IsScheme a b T) {rows : List Row} (h : oriented S T rows = true) : Separates S T := by
+  obtain ⟨n, _, h₀, he, hf⟩ := (oriented_iff ..).mp h
+  let path j := rowPC (rowAt rows j)
+  have hv (j : ℕ) (hj : j ≤ n) : ValidPC S T (path j) := by
     induction j with
-    | zero => exact h₀
+    | zero => rw [show path 0 = _ from h₀]; exact valid_start hs ht
     | succ j ih =>
-      change j + 1 ≤ S.length at hj
-      have hlt := Nat.lt_of_succ_le hj
-      have hj' := ih hlt.le
-      have hb := iterate_jump_lt hw (marked v) hstart j
-      have hc := checkedJump_iff hw v (c := (t.2.2.getD j (0, false)).1)
-        (d := (t.2.2.getD (j + 1) (0, false)).1) (by rwa [hj'])
-      rw [iterate_succ_apply', ← hj']
-      exact hc.mp (hs j hlt)
-  · rintro ⟨hstart, hlen, hs⟩
-    refine ⟨hstart, hlen, S.length, hlen, (hs 0 (Nat.zero_le _)).1, ?_,
-      (hs S.length le_rfl).2 rfl⟩
-    intro j hj
-    change j < S.length at hj
-    have ht := (hs j hj.le).1
-    have ht' := (hs (j + 1) (Nat.succ_le_of_lt hj)).1
-    have hb := iterate_jump_lt hw (marked v) hstart j
-    apply (checkedJump_iff hw v (by rwa [ht])).mpr
-    rw [ht, ht', iterate_succ_apply']
+      have hp := ih (by omega)
+      obtain ⟨hS, hT⟩ := he j hj
+      exact ⟨round_assign_lt hs hp.1 hS, fun d hd => follow_lt ht hp.2 (hT.symm.trans hd)⟩
+  obtain ⟨hp, hq⟩ := sound_path hs ht path (fun j => rowLabel S (rowAt rows j)) n hv he hf
+  rw [show path 0 = _ from h₀] at hp hq
+  exact ⟨Option ℕ, _, _, some 0, some n, hp, hq 0 rfl⟩
 
 private theorem getD_ofFn {α : Type} {n j : ℕ} (f : Fin n → α) (d : α) (h : j < n) :
     (List.ofFn f).getD j d = f ⟨j, h⟩ := by
   rw [List.getD_eq_getElem _ _ (by simpa using h), List.getElem_ofFn]
-
-private def mkTrace (S : IanovScheme) (v : List ℕ) (c : ℕ) : Trace :=
-  (c, (jump S (marked v))^[S.length] c,
-    List.ofFn fun j : Fin (S.length + 1) => ((jump S (marked v))^[j.val] c, false))
-
-private theorem mkTrace_ok {S : IanovScheme} {v : List ℕ} {c : ℕ} (h : c < S.length) :
-    TraceOK S v (mkTrace S v c) := by
-  refine ⟨h, List.length_ofFn, fun j hj => ?_⟩
-  simp only [mkTrace, getD_ofFn _ _ (show j < S.length + 1 by omega)]
-  exact ⟨trivial, fun e => by rw [e]⟩
-
-private def instrAt (S : IanovScheme) (c : ℕ) : ℕ × ℕ × ℕ × ℕ := S[c]?.getD (2, 0, 0, 0)
-
-private theorem round_trace {a b : ℕ} {S : IanovScheme} {v : List ℕ} {t : Trace}
-    (hs : IsScheme a b S) (ht : TraceOK S v t) :
-    round S (marked v) t.1 =
-      if (instrAt S t.2.1).1 = 0 then .assign (instrAt S t.2.1).2.1 (t.2.1 + 1)
-      else if (instrAt S t.2.1).1 = 2 then .halt else .loop := by
-  obtain ⟨he, ht'⟩ := ht.2.2 S.length le_rfl
-  have hpc := he.symm.trans (ht' rfl)
-  have hb : t.2.1 < S.length := hpc ▸ iterate_jump_lt hs (marked v) ht.1 S.length
-  rw [round, hpc]
-  rcases hs.2 _ hb with ⟨r, -, h, -⟩ | ⟨r, -, j, k, h, -⟩ | h <;>
-    simp [instrAt, outcome, h]
-
-private def RowOK (S T : IanovScheme) (r : Row) : Prop :=
-  TraceOK S r.1 r.2.2.1 ∧ (r.2.1 = 0 ∨ r.2.1 = 1 ∧ TraceOK T r.1 r.2.2.2)
-
-private def rowPC (r : Row) : PC :=
-  (r.2.2.1.1, if r.2.1 = 1 then some r.2.2.2.1 else none)
-
-private def rowLabel (S : IanovScheme) (r : Row) : Label :=
-  ((instrAt S r.2.2.1.2.1).2.1, marked r.1)
-
-private theorem RowOK.valid {S T : IanovScheme} {r : Row} (h : RowOK S T r) :
-    ValidPC S T (rowPC r) := by
-  refine ⟨h.1.1, fun d hd => ?_⟩
-  rcases h.2 with h | ⟨h, ht⟩
-  · simp [rowPC, h] at hd
-  · have he : r.2.2.2.1 = d := by simpa [rowPC, h] using hd
-    exact he ▸ ht.1
-
-private theorem rowGate_iff {i : SchemeInstance}
-    {cert : Certificate} (r : Row) (hs : WellFormed i)
-    (h₁ : cert.1 = i.2.2.1.length) (h₂ : cert.2.1 = i.2.2.2.length) :
-    rowGate.holds ((i, cert), r) ↔ RowOK i.2.2.1 i.2.2.2 r := by
-  unfold rowGate
-  simp only [Gate.both, Gate.either, Wire.eq]
-  rw [traceGate_iff _ _ _ _ _ hs.1 h₁, traceGate_iff _ _ _ _ _ hs.2 h₂]
-  rfl
-
-private theorem initialGate_iff (z : SchemeInstance × Certificate) (r : Row) :
-    initialGate.holds (z, r) ↔ rowPC r = (0, some 0) := by
-  change (1 = r.2.1 ∧ 0 = r.2.2.1.1 ∧ 0 = r.2.2.2.1) ↔ _
-  by_cases h : r.2.1 = 1
-  · simp [rowPC, h, eq_comm]
-  · simp [rowPC, h, Ne.symm h]
-
-private theorem track_next {flag pc target : ℕ} (hf : flag = 0 ∨ flag = 1)
-    (p : Prop) [Decidable p] :
-    (p ∧ flag = 1 ∧ pc = target) ∨ (¬ p ∧ flag = 0) ↔
-      (if flag = 1 then some pc else none) = (if p then some target else none) := by
-  rcases hf with rfl | rfl <;> by_cases h : p <;> simp [h]
-
-private theorem follow_trace {a b : ℕ} {T : IanovScheme} {r : Row}
-    {symbol : ℕ} (ht : IsScheme a b T)
-    (hr : r.2.1 = 0 ∨ r.2.1 = 1 ∧ TraceOK T r.1 r.2.2.2) :
-    follow T (marked r.1) symbol (rowPC r).2 =
-      if r.2.1 = 1 ∧ (instrAt T r.2.2.2.2.1).1 = 0 ∧
-          symbol = (instrAt T r.2.2.2.2.1).2.1
-      then some (r.2.2.2.2.1 + 1) else none := by
-  rcases hr with hr | ⟨hr, htr⟩
-  · simp [rowPC, follow, hr]
-  · simp only [rowPC, hr, ↓reduceIte, Option.bind_some, follow, true_and]
-    rw [round_trace ht htr]
-    let q := instrAt T r.2.2.2.2.1
-    change (match (if q.1 = 0 then Outcome.assign q.2.1 (r.2.2.2.2.1 + 1)
-      else if q.1 = 2 then .halt else .loop) with
-      | Outcome.assign s d => if s = symbol then some d else none
-      | _ => none) = (if q.1 = 0 ∧ symbol = q.2.1 then some (r.2.2.2.2.1 + 1) else none)
-    by_cases h₀ : q.1 = 0
-    · rw [ite_eq_left h₀]
-      change (if q.2.1 = symbol then some _ else none) = _
-      simp only [h₀, true_and]
-      by_cases he : q.2.1 = symbol
-      · rw [ite_eq_left he, ite_eq_left he.symm]
-      · rw [ite_eq_right he, ite_eq_right (Ne.symm he)]
-    · have hno : ¬ (q.1 = 0 ∧ symbol = q.2.1) := fun h => h₀ h.1
-      rw [ite_eq_right h₀, ite_eq_right hno]
-      by_cases h₂ : q.1 = 2
-      · rw [ite_eq_left h₂]
-      · rw [ite_eq_right h₂]
-
-private theorem advanceGate_iff (z : SchemeInstance × Certificate) (r t : Row)
-    (hs : WellFormed z.1)
-    (hr : RowOK z.1.2.2.1 z.1.2.2.2 r) (ht : RowOK z.1.2.2.1 z.1.2.2.2 t) :
-    advanceGate.holds (z, r, t) ↔
-      Advance z.1.2.2.1 z.1.2.2.2 (rowPC r) (rowLabel z.1.2.2.1 r) (rowPC t) := by
-  let L := instrAt z.1.2.2.1 r.2.2.1.2.1
-  let R := instrAt z.1.2.2.2 r.2.2.2.2.1
-  let M := r.2.1 = 1 ∧ R.1 = 0 ∧ L.2.1 = R.2.1
-  let c := r.2.2.1.2.1 + 1
-  let d := r.2.2.2.2.1 + 1
-  change (L.1 = 0 ∧ t.2.2.1.1 = c ∧
-    ((M ∧ t.2.1 = 1 ∧ t.2.2.2.1 = d) ∨ (¬ M ∧ t.2.1 = 0))) ↔ _
-  change _ ↔ (round _ (marked r.1) r.2.2.1.1 = .assign L.2.1 t.2.2.1.1 ∧
-    (rowPC t).2 = follow _ (marked r.1) L.2.1 (rowPC r).2)
-  rw [round_trace hs.1 hr.1, follow_trace hs.2 hr.2]
-  change _ ↔
-    ((if L.1 = 0 then Outcome.assign L.2.1 c else if L.1 = 2 then .halt else .loop) =
-      .assign L.2.1 t.2.2.1.1 ∧
-      (if t.2.1 = 1 then some t.2.2.2.1 else none) = (if M then some d else none))
-  have htflag : t.2.1 = 0 ∨ t.2.1 = 1 := ht.2.imp id And.left
-  rw [← track_next htflag M]
-  by_cases hL : L.1 = 0
-  · simp only [hL, ite_true, Outcome.assign.injEq, true_and]
-    exact and_congr eq_comm Iff.rfl
-  · by_cases h₂ : L.1 = 2 <;> simp [hL, h₂]
-
-private theorem round_halt_iff {a b : ℕ} {S : IanovScheme} {v : List ℕ} {t : Trace}
-    (hs : IsScheme a b S) (ht : TraceOK S v t) :
-    round S (marked v) t.1 = .halt ↔ (instrAt S t.2.1).1 = 2 := by
-  rw [round_trace hs ht]
-  by_cases h : (instrAt S t.2.1).1 = 0
-  · simp [h]
-  · by_cases h₂ : (instrAt S t.2.1).1 = 2 <;> simp [h, h₂]
-
-private theorem finalGate_iff (z : SchemeInstance × Certificate) (r : Row) (hs : WellFormed z.1)
-    (hr : RowOK z.1.2.2.1 z.1.2.2.2 r) :
-    finalGate.holds (z, r) ↔ Accept z.1.2.2.1 z.1.2.2.2 (rowPC r) (marked r.1) := by
-  change ((instrAt z.1.2.2.1 r.2.2.1.2.1).1 = 2 ∧
-    (r.2.1 = 0 ∨ (instrAt z.1.2.2.2 r.2.2.2.2.1).1 ≠ 2)) ↔
-    (round _ (marked r.1) r.2.2.1.1 = .halt ∧
-      ∀ c, (rowPC r).2 = some c → round _ (marked r.1) c ≠ .halt)
-  rw [round_halt_iff hs.1 hr.1]
-  rcases hr.2 with hr | ⟨hr, ht⟩
-  · simp [rowPC, hr]
-  · simp only [hr, Nat.one_ne_zero, false_or, rowPC, ↓reduceIte, Option.some.injEq]
-    rw [forall_eq']
-    exact and_congr Iff.rfl (not_congr (round_halt_iff hs.2 ht)).symm
-
-private def swap (i : SchemeInstance) :
-    SchemeInstance :=
-  (i.1, i.2.1, i.2.2.2, i.2.2.1)
-
-private theorem orientedGate_iff (i : SchemeInstance)
-    (c : Certificate) :
-    orientedGate.holds (i, c) ↔
-      i.2.2.1.length = c.1 ∧ i.2.2.2.length = c.2.1 ∧ WellFormed i ∧
-        (∀ r ∈ c.2.2, RowOK i.2.2.1 i.2.2.2 r) ∧
-        ChainOK (fun r => rowPC r = (0, some 0))
-          (fun r t => Advance i.2.2.1 i.2.2.2 (rowPC r) (rowLabel i.2.2.1 r) (rowPC t))
-          (fun r => Accept i.2.2.1 i.2.2.2 (rowPC r) (marked r.1)) c.2.2 := by
-  unfold orientedGate
-  simp only [Gate.both, Wire.every, Wire.chain]
-  rw [wellFormedGate_iff, wellFormedGate_iff]
-  change ((_ ∧ _) ∧ (_ ∧ _) ∧ (∀ r ∈ c.2.2, rowGate.holds ((i, c), r)) ∧
-    ChainOK _ _ _ c.2.2) ↔ _
-  let d : Row := ([], 0, (0, 0, []), (0, 0, []))
-  rw [chainOK_index d, chainOK_index d]
-  have mem (j n : ℕ) (hlen : c.2.2.length = n + 1) (hj : j ≤ n) :
-      c.2.2.getD j d ∈ c.2.2 := by
-    have hb : j < c.2.2.length := by omega
-    rw [List.getD_eq_getElem _ _ hb]
-    exact List.getElem_mem hb
-  constructor
-  · rintro ⟨⟨h₁, hs⟩, ⟨h₂, ht⟩, hr, n, hlen, h₀, he, hf⟩
-    have hW : WellFormed i := ⟨hs, ht⟩
-    have h (r : Row) (hm : r ∈ c.2.2) := (rowGate_iff r hW h₁.symm h₂.symm).mp (hr r hm)
-    refine ⟨h₁, h₂, hW, h, n, hlen, (initialGate_iff _ _).mp h₀, fun j hj => ?_, ?_⟩
-    · exact (advanceGate_iff _ _ _ hW (h _ (mem j n hlen hj.le))
-        (h _ (mem (j + 1) n hlen (by omega)))).mp (he j hj)
-    · exact (finalGate_iff _ _ hW (h _ (mem n n hlen le_rfl))).mp hf
-  · rintro ⟨h₁, h₂, hW, hr, n, hlen, h₀, he, hf⟩
-    refine ⟨⟨h₁, hW.1⟩, ⟨h₂, hW.2⟩, fun r hm =>
-      (rowGate_iff r hW h₁.symm h₂.symm).mpr (hr r hm), n, hlen,
-      (initialGate_iff _ _).mpr h₀, fun j hj => ?_, ?_⟩
-    · exact (advanceGate_iff _ _ _ hW (hr _ (mem j n hlen hj.le))
-        (hr _ (mem (j + 1) n hlen (by omega)))).mpr (he j hj)
-    · exact (finalGate_iff _ _ hW (hr _ (mem n n hlen le_rfl))).mpr hf
-
-private theorem oriented_sound {i : SchemeInstance}
-    {c : Certificate} (h : orientedGate.holds (i, c)) :
-    WellFormed i ∧ Separates i.2.2.1 i.2.2.2 := by
-  obtain ⟨_, _, hw, hr, hc⟩ := (orientedGate_iff i c).mp h
-  let d : Row := ([], 0, (0, 0, []), (0, 0, []))
-  obtain ⟨n, hlen, h₀, he, hf⟩ := (chainOK_index d c.2.2).mp hc
-  let row (j : ℕ) := c.2.2.getD j d
-  have hv (j : ℕ) (hj : j ≤ n) : ValidPC i.2.2.1 i.2.2.2 (rowPC (row j)) := by
-    apply RowOK.valid
-    apply hr
-    have hb : j < c.2.2.length := by omega
-    rw [show row j = c.2.2.getD j d from rfl, List.getD_eq_getElem _ _ hb]
-    exact List.getElem_mem hb
-  obtain ⟨hp, hq⟩ := sound_path hw.1 hw.2 (fun j => rowPC (row j))
-    (fun j => rowLabel i.2.2.1 (row j)) n hv he hf
-  change rowPC (row 0) = _ at h₀
-  rw [h₀] at hp hq
-  exact ⟨hw, Option ℕ, _, _, some 0, some n, hp, hq 0 rfl⟩
 
 private def trueSymbols (S T : IanovScheme) (u : ℕ → Bool) : List ℕ :=
   ((S ++ T).map fun q => q.2.1).filter u
@@ -1289,25 +746,11 @@ private theorem trueSymbols_round {S T A : IanovScheme} (u : ℕ → Bool)
   | true => exact decide_eq_true_eq.mpr (List.mem_filter.mpr ⟨hmem, hval⟩)
 
 private def mkRow (S T : IanovScheme) (p : PC) (u : ℕ → Bool) : Row :=
-  let v := trueSymbols S T u
-  (v, if p.2.isSome then 1 else 0, mkTrace S v p.1,
-    match p.2 with
-    | none => (0, 0, [])
-    | some d => mkTrace T v d)
+  (trueSymbols S T u, p.1, counter p.2)
 
 private theorem mkRow_pc (S T : IanovScheme) (p : PC) (u : ℕ → Bool) :
     rowPC (mkRow S T p u) = p := by
   obtain ⟨c, _ | d⟩ := p <;> rfl
-
-private theorem mkRow_ok {S T : IanovScheme} {p : PC} (h : ValidPC S T p) (u : ℕ → Bool) :
-    RowOK S T (mkRow S T p u) := by
-  refine ⟨mkTrace_ok h.1, ?_⟩
-  cases hp : p.2 with
-  | none => exact Or.inl (by simp [mkRow, hp])
-  | some d =>
-    right
-    refine ⟨by simp [mkRow, hp], ?_⟩
-    simpa only [mkRow, hp] using mkTrace_ok (h.2 d hp)
 
 private theorem mkRow_advance {S T : IanovScheme} {p q : PC} {l : Label}
     (h : Advance S T p l q) :
@@ -1317,17 +760,8 @@ private theorem mkRow_advance {S T : IanovScheme} {p q : PC} {l : Label}
     (fun _ h => List.mem_append_left _ h)
   have hT := trueSymbols_round l.2 (A := T) (S := S) (T := T)
     (fun _ h => List.mem_append_right _ h)
-  have hR : round S (marked (trueSymbols S T l.2)) p.1 = .assign l.1 q.1 := by
-    rw [hS]
-    exact h.1
-  obtain ⟨⟨j, k, hI⟩, _⟩ := outcome_assign hR
-  have hL : rowLabel S (mkRow S T p l.2) = (l.1, marked (trueSymbols S T l.2)) := by
-    change ((instrAt S ((jump S (marked (trueSymbols S T l.2)))^[S.length] p.1)).2.1,
-      marked (trueSymbols S T l.2)) = _
-    rw [instrAt, hI]
-    rfl
-  rw [hL]
-  exact ⟨hR, by simpa only [follow, hT] using h.2⟩
+  simpa only [Advance, rowLabel, event, mkRow, hS, h.1, Outcome.code, follow, hT, true_and]
+    using h.2
 
 private theorem mkRow_accept {S T : IanovScheme} {p : PC} {u : ℕ → Bool}
     (h : Accept S T p u) :
@@ -1339,276 +773,77 @@ private theorem mkRow_accept {S T : IanovScheme} {p : PC} {u : ℕ → Bool}
     (fun _ h => List.mem_append_right _ h)
   simpa only [mkRow, Accept, hS, hT] using h
 
-private theorem build_certificate {i : SchemeInstance}
-    (hi : WellFormed i) (hf : Separates i.2.2.1 i.2.2.2) :
-    ∃ (n : ℕ) (path : ℕ → PC) (u : ℕ → ℕ → Bool),
-      n + 1 ≤ i.2.2.1.length * (i.2.2.2.length + 1) ∧
-      (∀ j ≤ n, ValidPC i.2.2.1 i.2.2.2 (path j)) ∧
-      orientedGate.holds (i, i.2.2.1.length, i.2.2.2.length,
-        List.ofFn fun j : Fin (n + 1) => mkRow i.2.2.1 i.2.2.2 (path j.val) (u j.val)) := by
+private theorem row_length {S T : IanovScheme} {p : PC} (hp : ValidPC S T p) (u : ℕ → Bool) :
+    (bitEncode (mkRow S T p u)).length ≤ 4 * (bitEncode (S ++ T)).length + 2 := by
+  have hv : (bitEncode (trueSymbols S T u)).length ≤ (bitEncode (S ++ T)).length := by
+    unfold trueSymbols
+    apply (length_bitEncode_sublist (List.filter_sublist ..)).trans
+    generalize S ++ T = xs
+    induction xs with
+    | nil => exact le_rfl
+    | cons q xs ih =>
+      simp only [List.map_cons, length_bitEncode_cons, length_bitEncode_prod]
+      omega
+  have hd : counter p.2 ≤ T.length := by
+    cases h : p.2 with
+    | none => exact Nat.zero_le _
+    | some d => exact hp.2 d h
+  have hlen := PolyRaw.length_le_encode_list (S ++ T)
+  rw [List.length_append] at hlen
+  simp only [mkRow, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+  have hc := (size_le_self _).trans hp.1.le
+  have ht := (size_le_self _).trans hd
+  omega
+
+private theorem oriented_complete {a b B : ℕ} {S T : IanovScheme} (hs : IsScheme a b S)
+    (ht : IsScheme a b T) (hf : Separates S T) (hb : (bitEncode (S ++ T)).length ≤ B) :
+    ∃ rows, oriented S T rows = true ∧ (bitEncode rows).length ≤ 8 * (B + 1) ^ 3 := by
   classical
   obtain ⟨D, F, P, x, v, ⟨N, hN⟩, hn⟩ := hf
-  have hv := valid_start hi.1 hi.2
+  have hv := valid_start hs ht
   obtain ⟨path, n, hzero, hrun, hvalid, ⟨last, hlast⟩, hlen⟩ :=
-    shortest_accept hv (reaches_accept hi.1 hi.2 F P v N (0, some 0) x hv hN (by
+    shortest_accept hv (reaches_accept hs ht F P v N (0, some 0) x hv hN (by
       intro d hd
       have hd' : 0 = d := Option.some.inj hd
       exact hd' ▸ hn))
   let label (j : ℕ) : Label := if h : j < n then (hrun j h).choose else (0, last)
-  have lstep (j : ℕ) (hj : j < n) :
-      Advance i.2.2.1 i.2.2.2 (path j) (label j) (path (j + 1)) := by
+  have lstep (j : ℕ) (hj : j < n) : Advance S T (path j) (label j) (path (j + 1)) := by
     simpa only [label, dite_eq_left hj] using (hrun j hj).choose_spec.2.1
-  let u : ℕ → ℕ → Bool := fun j => (label j).2
-  let rows := List.ofFn fun j : Fin (n + 1) => mkRow i.2.2.1 i.2.2.2 (path j.val) (u j.val)
-  let deflt : Row := ([], 0, (0, 0, []), (0, 0, []))
-  refine ⟨n, path, u, hlen, hvalid, (orientedGate_iff _ _).mpr
-    ⟨rfl, rfl, hi, ?_, (chainOK_index deflt rows).mpr ?_⟩⟩
-  · intro row hr
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    exact mkRow_ok (hvalid j.val (by omega)) _
-  · have he (j : ℕ) (hj : j ≤ n) :
-        rows.getD j deflt = mkRow i.2.2.1 i.2.2.2 (path j) (u j) :=
-      getD_ofFn _ _ (by omega)
-    refine ⟨n, List.length_ofFn, ?_, fun j hj => ?_, ?_⟩
-    · rw [he 0 (Nat.zero_le _), mkRow_pc, hzero]
-    · rw [he j hj.le, he (j + 1) (by omega)]
-      simpa only [mkRow_pc] using mkRow_advance (lstep j hj)
-    · rw [he n le_rfl]
-      exact mkRow_accept (by simpa [u, label] using hlast)
+  let rows := List.ofFn fun j : Fin (n + 1) => mkRow S T (path j.val) (label j.val).2
+  refine ⟨rows, (oriented_iff ..).mpr ⟨n, List.length_ofFn, ?_, ?_, ?_⟩, ?_⟩
+  · rw [rowAt, getD_ofFn _ _ (by omega), mkRow_pc, hzero]
+  · intro j hj
+    rw [rowAt, rowAt, getD_ofFn _ _ (by omega), getD_ofFn _ _ (by omega)]
+    simpa only [mkRow_pc] using mkRow_advance (lstep j hj)
+  · rw [rowAt, getD_ofFn _ _ (by omega)]
+    exact mkRow_accept (by simpa [label] using hlast)
+  · have hsum := (PolyRaw.length_le_encode_list (S ++ T)).trans hb
+    rw [List.length_append] at hsum
+    have hcount : rows.length ≤ (B + 1) ^ 2 := by
+      rw [List.length_ofFn, pow_two]
+      exact hlen.trans (Nat.mul_le_mul (by omega) (by omega))
+    have hrows := length_bitEncode_list_le (l := rows) (m := 4 * B + 2) (fun r hr => by
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
+      exact (row_length (hvalid j.val (by omega)) _).trans (by omega))
+    calc
+      _ ≤ (B + 1) ^ 2 * (8 * (B + 1)) := hrows.trans (Nat.mul_le_mul hcount (by omega))
+      _ = _ := by ring
 
-private theorem pair_lengths {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {s : Bits} {p : α × β} (h : bitDecode s = some p) :
-    ∃ x y, bitDecode x = some p.1 ∧ bitDecode y = some p.2 ∧
-      x.length ≤ s.length ∧ y.length ≤ s.length := by
-  obtain ⟨x, y, rfl, hx, hy⟩ := decoded_pair_parts h
-  refine ⟨x, y, hx, hy, ?_, ?_⟩ <;> simp only [List.length_append, length_delimit] <;> omega
+private def check (z : SchemeInstance × List Row) : Bool :=
+  let S := z.1.2.2.1
+  let T := z.1.2.2.2
+  schemeCheck z.1.1 z.1.2.1 S && schemeCheck z.1.1 z.1.2.1 T &&
+    (oriented S T z.2 || oriented T S z.2)
 
-private theorem member_code {α : Type} [BitstringEncoding α]
-    {xs : List α} {x : Bits} (h : bitDecode x = some xs) {a : α} (ha : a ∈ xs) :
-    ∃ b, bitDecode b = some a ∧ b.length ≤ x.length := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some xs at h
-  obtain ⟨bs, hb, hs⟩ := Option.bind_eq_some_iff.mp h
-  rw [blocks_decode_sound hb]
-  clear hb h
-  have hm : List.Forall₂ (fun b a => bitDecode b = some a) bs xs :=
-    List.mapM_eq_some_iff_forall₂.mp hs
-  clear hs
-  induction hm with
-  | nil => simp at ha
-  | @cons b y bs ys hy _ ih =>
-    simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit]
-    rcases List.mem_cons.mp ha with rfl | ha
-    · exact ⟨b, hy, by omega⟩
-    · obtain ⟨b', h, hl⟩ := ih ha
-      exact ⟨b', h, by omega⟩
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  simp only [schemeCheck, oriented, rowAt, advanceCheck, finalCheck]
+  fun_prop
 
-private theorem size_of_decode {a : ℕ} {x : Bits} (h : bitDecode x = some a) :
-    a.size ≤ x.length + 1 := by
-  have he : decodeNat x = a := Option.some.inj h
-  rw [← he, ← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le _
-
-private def InputBounds (i : SchemeInstance) (n : ℕ) : Prop :=
-  i.2.2.1.length ≤ n ∧ i.2.2.2.length ≤ n ∧
-    ∀ q ∈ i.2.2.1 ++ i.2.2.2, q.2.1.size ≤ n + 1
-
-private theorem input_bounds {i : SchemeInstance}
-    {x : Bits} (hx : bitDecode x = some i) : InputBounds i x.length := by
-  obtain ⟨_, y, _, hy, _, hylen⟩ := pair_lengths hx
-  obtain ⟨_, z, _, hz, _, hzlen⟩ := pair_lengths hy
-  obtain ⟨s, t, hs, ht, hslen, htlen⟩ := pair_lengths hz
-  refine ⟨(decoded_list_length_le hs).trans (hslen.trans (hzlen.trans hylen)),
-    (decoded_list_length_le ht).trans (htlen.trans (hzlen.trans hylen)), fun q hq => ?_⟩
-  have aux {b : Bits} {A : IanovScheme} (hb : bitDecode b = some A)
-      (hl : b.length ≤ z.length) (hq : q ∈ A) : q.2.1.size ≤ x.length + 1 := by
-    obtain ⟨p, hp, hpl⟩ := member_code hb hq
-    obtain ⟨_, p', _, hp', _, hp'l⟩ := pair_lengths hp
-    obtain ⟨r, _, hr, _, hrl, _⟩ := pair_lengths hp'
-    have := size_of_decode hr
-    omega
-  exact (List.mem_append.mp hq).elim (aux hs hslen) (aux ht htlen)
-
-private theorem pair_budget {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {a : α} {b : β} {m n : ℕ} (ha : (bitEncode a).length ≤ m) (hb : (bitEncode b).length ≤ n) :
-    (bitEncode (a, b)).length ≤ 2 * m + 1 + n := by
-  change (delimit (bitEncode a) ++ bitEncode b).length ≤ _
-  simp only [List.length_append, length_delimit]
-  omega
-
-private theorem enc_list_len {α : Type} [BitstringEncoding α] {xs : List α}
-    {N : ℕ} (h : ∀ a ∈ xs, (bitEncode a).length ≤ N) :
-    (bitEncode xs).length ≤ xs.length * (2 * N + 1) := by
-  induction xs with
-  | nil => exact Nat.zero_le _
-  | cons a xs ih =>
-    have hx := h a (List.mem_cons_self)
-    have ht := ih (fun b hb => h b (List.mem_cons_of_mem _ hb))
-    change (delimit (bitEncode a) ++ bitEncode xs).length ≤ _
-    rw [List.length_append, length_delimit, List.length_cons, Nat.add_mul, one_mul]
-    omega
-
-private theorem enc_small_nat {a B : ℕ} (h : a ≤ B) : (bitEncode a).length ≤ B := by
-  rw [BinaryNatEncoding.length_bitEncode]
-  exact Nat.size_le.mpr (h.trans_lt Nat.lt_two_pow_self)
-
-private theorem trace_length {a b : ℕ} {S : IanovScheme} (hs : IsScheme a b S)
-    {c B : ℕ} (h : c < S.length) (hB : S.length + 1 ≤ B) (v : List ℕ) :
-    (bitEncode (mkTrace S v c)).length ≤ 15 * B ^ 2 := by
-  have hpos : 0 < B := by omega
-  let xs := (mkTrace S v c).2.2
-  have hlen : xs.length = S.length + 1 := List.length_ofFn
-  have bound (i : ℕ) (hi : i < S.length) : (bitEncode i).length ≤ B :=
-    enc_small_nat (by omega)
-  have hver (z : ℕ × Bool) (hz : z ∈ xs) : (bitEncode z).length ≤ 4 * B := by
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hz
-    have H := bound _ (iterate_jump_lt hs (marked v) h j.val)
-    exact (pair_budget H (b := false) (n := 1) le_rfl).trans (by omega)
-  have hb := enc_list_len hver
-  have hmul := Nat.mul_le_mul (show xs.length ≤ B by omega)
-    (show 2 * (4 * B) + 1 ≤ 9 * B by omega)
-  have h1 := bound _ h
-  have h2 := bound _ (iterate_jump_lt hs (marked v) h S.length)
-  change (bitEncode (c, (jump S (marked v))^[S.length] c, xs)).length ≤ _
-  exact (pair_budget h1 (pair_budget h2 (hb.trans hmul))).trans (by nlinarith)
-
-private theorem row_length {i : SchemeInstance} {x : Bits}
-    (hx : InputBounds i x.length) (hi : WellFormed i) {p : PC}
-    (hp : ValidPC i.2.2.1 i.2.2.2 p) (u : ℕ → Bool) :
-    (bitEncode (mkRow i.2.2.1 i.2.2.2 p u)).length ≤ 100 * (x.length + 1) ^ 2 := by
-  let S := i.2.2.1
-  let T := i.2.2.2
-  let B := x.length + 1
-  let v := trueSymbols S T u
-  have hB : 1 ≤ B := by omega
-  obtain ⟨hS, hT, hv⟩ := hx
-  change S.length ≤ x.length at hS
-  change T.length ≤ x.length at hT
-  have hvol : v.length ≤ 2 * B := by
-    have he := List.length_filter_le u ((S ++ T).map (fun q => q.2.1))
-    simp only [List.length_map, List.length_append] at he
-    exact he.trans (by omega)
-  have hvbit : (bitEncode v).length ≤ 6 * B ^ 2 := by
-    have h := enc_list_len (N := B) (xs := v) (fun a ha => by
-      rw [BinaryNatEncoding.length_bitEncode]
-      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp (List.mem_filter.mp ha).1
-      exact hv q hq)
-    have hb := Nat.mul_le_mul hvol (show 2 * B + 1 ≤ 3 * B by omega)
-    nlinarith [h.trans hb]
-  have hsbit := trace_length hi.1 hp.1 (show S.length + 1 ≤ B by omega) v
-  have htbit : (bitEncode (match p.2 with
-      | none => (0, 0, ([] : List (ℕ × Bool)))
-      | some d => mkTrace T v d)).length ≤ 15 * B ^ 2 := by
-    cases h : p.2 with
-    | none =>
-      change 2 ≤ _
-      nlinarith
-    | some d => exact trace_length hi.2 (hp.2 d h) (show T.length + 1 ≤ B by omega) v
-  have hflag : (bitEncode (if p.2.isSome then 1 else 0 : ℕ)).length ≤ 1 :=
-    enc_small_nat (by
-      split
-      · exact le_rfl
-      · exact Nat.zero_le _)
-  change _ ≤ 100 * B ^ 2
-  have hpos : 0 < B ^ 2 := pow_pos (by omega) _
-  exact (pair_budget hvbit (pair_budget hflag (pair_budget hsbit htbit))).trans (by omega)
-
-private theorem certificate_length {i : SchemeInstance} {x : Bits}
-    (hx : InputBounds i x.length) (hi : WellFormed i) {n : ℕ} {path : ℕ → PC}
-    {u : ℕ → ℕ → Bool} (hn : n + 1 ≤ i.2.2.1.length * (i.2.2.2.length + 1))
-    (hp : ∀ j ≤ n, ValidPC i.2.2.1 i.2.2.2 (path j)) :
-    (bitEncode (i.2.2.1.length, i.2.2.2.length,
-      List.ofFn fun j : Fin (n + 1) => mkRow i.2.2.1 i.2.2.2 (path j.val) (u j.val))).length
-      ≤ 220 * (x.length + 1) ^ 4 := by
-  have hb := hx
-  obtain ⟨hS, hT, _⟩ := hb
-  let B := x.length + 1
-  have hB : 1 ≤ B := by omega
-  let rows := List.ofFn fun j : Fin (n + 1) => mkRow i.2.2.1 i.2.2.2 (path j.val) (u j.val)
-  have hR := enc_list_len (xs := rows) (N := 100 * B ^ 2) (fun r hr => by
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    exact row_length (x := x) hx hi (hp j.val (by omega)) _)
-  have hlen : rows.length ≤ B ^ 2 := by
-    rw [List.length_ofFn]
-    have hb := Nat.mul_le_mul (show i.2.2.1.length ≤ B by omega)
-      (show i.2.2.2.length + 1 ≤ B by omega)
-    exact hn.trans (by simpa only [pow_two] using hb)
-  have hmul : (bitEncode rows).length ≤ 201 * B ^ 4 := by
-    have hb : 2 * (100 * B ^ 2) + 1 ≤ 201 * B ^ 2 := by nlinarith
-    have hm := hR.trans (Nat.mul_le_mul hlen hb)
-    nlinarith
-  change (bitEncode (i.2.2.1.length, i.2.2.2.length, rows)).length ≤ 220 * B ^ 4
-  have heS := enc_small_nat (show i.2.2.1.length ≤ B by omega)
-  have heT := enc_small_nat (show i.2.2.2.length ≤ B by omega)
-  have hpow : B ≤ B ^ 4 := by
-    simpa using Nat.pow_le_pow_right hB (show 1 ≤ 4 by decide)
-  exact (pair_budget heS (pair_budget heT hmul)).trans (by nlinarith)
-
-private theorem bounded_certificate {i : SchemeInstance} {x : Bits}
-    (hx : InputBounds i x.length) (hi : WellFormed i) (hf : Separates i.2.2.1 i.2.2.2) :
-    ∃ c : Certificate, orientedGate.holds (i, c) ∧
-      (bitEncode c).length ≤ 220 * (x.length + 1) ^ 4 := by
-  obtain ⟨n, path, u, hn, hp, he⟩ := build_certificate hi hf
-  exact ⟨_, he, certificate_length (x := x) hx hi (path := path) (u := u) hn hp⟩
-
-private theorem check_complete {i : SchemeInstance} {x : Bits}
-    (hx : bitDecode x = some i) (hi : WellFormed i)
-    (hf : StrongInequivalenceOfIanovSchemesFeasible i) :
-    ∃ c : Certificate, checkGate.holds (i, c) ∧ (bitEncode c).length ≤
-      220 * (x.length + 1) ^ 4 := by
-  have hb := input_bounds hx
-  rcases feasible_iff.mp hf with h | h
-  · obtain ⟨c, hc, hl⟩ := bounded_certificate (x := x) hb hi h
-    exact ⟨c, Or.inl hc, hl⟩
-  · have hbounds : InputBounds (swap i) x.length :=
-      ⟨hb.2.1, hb.1, fun q hq => hb.2.2 q (by simpa [swap, List.mem_append, or_comm] using hq)⟩
-    obtain ⟨c, hc, hl⟩ := bounded_certificate (x := x) hbounds ⟨hi.2, hi.1⟩ h
-    exact ⟨c, Or.inr hc, hl⟩
-
-private theorem check_sound {i : SchemeInstance}
-    {c : Certificate} (hc : checkGate.holds (i, c)) :
-    WellFormed i ∧ StrongInequivalenceOfIanovSchemesFeasible i := by
-  change orientedGate.holds (i, c) ∨ orientedGate.holds (swap i, c) at hc
-  rcases hc with h | h
-  · obtain ⟨hw, ht⟩ := oriented_sound h
-    exact ⟨hw, feasible_iff.mpr (Or.inl ht)⟩
-  · obtain ⟨hw, ht⟩ := oriented_sound h
-    exact ⟨⟨hw.2, hw.1⟩, feasible_iff.mpr (Or.inr ht)⟩
-
-/-- Check that the framed input decodes before checking the two executions. -/
-private def checkEncoded (s : Bits) : Bool :=
-  (bitDecode (α := SchemeInstance × Certificate) s).isSome && checkGate.eval s
-
-private theorem checkEncoded_framed (x w : Bits) :
-    checkEncoded (delimit x ++ w) = true ↔
-      ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ checkGate.holds (i, c) := by
-  unfold checkEncoded
-  rw [decode_pair_isSome, undelimit_delimit, firstFrame_delimit, afterFrame_delimit]
-  cases hx : bitDecode (α := SchemeInstance) x with
-  | none => simp
-  | some i =>
-    cases hw : bitDecode (α := Certificate) w with
-    | none => simp
-    | some c => simp [checkGate.correct (decode_framed_pair hx hw)]
-
-open Cslib.Complexity.PolynomialEncoding.StreamScan in
-private theorem poly_checkEncoded :
-    IsPolyTime (fun q : Bits × Bits => checkEncoded (delimit q.1 ++ q.2)) := by
-  have decodable : PolyDecodable (SchemeInstance × Certificate) := by
-    repeat' first
-      | exact polyDecodable_nat
-      | exact polyDecodable_bool
-      | apply polyDecodable_list
-      | apply polyDecodable_prod
-  have hcheck : IsPolyTime checkEncoded :=
-    IsPolyTime.combine Bool.and (decodable id polyKeep) checkGate.poly
-  have hunframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hpack := polyPack (polyFirstFrame.comp hunframe) (polyAfterFrame.comp hunframe)
-  apply polyFromRaw (hpack.comp hcheck)
-  rintro ⟨x, w⟩
-  change checkEncoded (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-    unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = _
-  rw [firstFrame_delimit, afterFrame_delimit, unframeBits_encode, unframeBits_encode]
+private theorem check_iff (i : SchemeInstance) (rows : List Row) :
+    check (i, rows) = true ↔ WellFormed i ∧
+      (oriented i.2.2.1 i.2.2.2 rows = true ∨ oriented i.2.2.2 i.2.2.1 rows = true) := by
+  simp only [check, Bool.and_eq_true, schemeCheck_iff, Bool.or_eq_true, WellFormed]
 
 /-- **STRONG INEQUIVALENCE OF IANOV SCHEMES belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time.
@@ -1617,18 +852,32 @@ For membership: Rutledge (1964), per Garey and Johnson (1979), [PO16]. -/
 public theorem strongInequivalenceOfIanovSchemes_mem_NP :
     strongInequivalenceOfIanovSchemesDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 220 * (Polynomial.X + 1) ^ 4, _, poly_checkEncoded, fun x => ?_⟩
-  cases hx : bitDecode (α := SchemeInstance) x with
-  | none => simp [strongInequivalenceOfIanovSchemesDec, hx, checkEncoded_framed]
-  | some i =>
-    rw [strongInequivalenceOfIanovSchemesDec, hx]
-    simp only [decide_eq_true_eq, checkEncoded_framed]
-    constructor
-    · rintro ⟨hi, hf⟩
-      obtain ⟨c, hc, hl⟩ := check_complete hx hi hf
-      exact ⟨bitEncode c, by simpa using hl, i, c, hx, bitDecode_bitEncode c, hc⟩
-    · rintro ⟨w, -, j, c, hj, -, hc⟩
-      obtain rfl := Option.some.inj (hj.symm.trans hx)
-      exact check_sound hc
+  have hS : PolyCanonical IanovScheme := polyCanonical_list (polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+  have hS' : PolyDecodable IanovScheme := polyDecodable_list (polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod hS hS)))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod hS' hS')))
+    (polyCanonical_list (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+      (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+    (polyDecodable_list (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+    (P := fun i => WellFormed i ∧ StrongInequivalenceOfIanovSchemesFeasible i)
+    (fun x => ?_) polyCheck (fun i rows h => ?_) (Polynomial.C 8 * (Polynomial.X + 1) ^ 3)
+    (fun i hi => ?_)
+  · cases hx : bitDecode (α := SchemeInstance) x <;> simp [strongInequivalenceOfIanovSchemesDec, hx]
+  · obtain ⟨hw, h⟩ := (check_iff i rows).mp h
+    exact ⟨hw, feasible_iff.mpr (h.imp (oriented_sound hw.1 hw.2) (oriented_sound hw.2 hw.1))⟩
+  · obtain ⟨hw, hf⟩ := hi
+    rcases feasible_iff.mp hf with h | h
+    · obtain ⟨rows, he, hl⟩ := oriented_complete (B := (bitEncode i).length) hw.1 hw.2 h (by
+        simp only [PolyRaw.encode_append, List.length_append, length_bitEncode_prod]; omega)
+      exact ⟨rows, (check_iff ..).mpr ⟨hw, .inl he⟩, by simpa using hl⟩
+    · obtain ⟨rows, he, hl⟩ := oriented_complete (B := (bitEncode i).length) hw.2 hw.1 h (by
+        simp only [PolyRaw.encode_append, List.length_append, length_bitEncode_prod]; omega)
+      exact ⟨rows, (check_iff ..).mpr ⟨hw, .inr he⟩, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemes

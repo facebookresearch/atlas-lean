@@ -18,10 +18,23 @@ and $\pi_m \operatorname{Map}_{\mathrm{CAlg}(\mathrm{Sp})}(E(k, \Gamma), E(k', \
 
 ## Expansion
 
-Break the Goerss–Hopkins obstruction-theory proof into: (1) construction of the Goerss–Hopkins obstruction theory for $E_\infty$-ring maps and realizations via André–Quillen cohomology of $E_*(E)$-algebras (in the category of $\Theta$-algebras / Dyer–Lashof operations); (2) proof that the completed cooperation algebra $\pi_* L_{K(n)}(E_n \wedge E_n) \cong \operatorname{Map}_c(\mathbb{G}_n, E_{n,*})$ is ind-étale (pro-étale) over $E_{n,*}$, causing all André–Quillen obstruction groups $H_{\mathrm{AQ}}^s$ ($s \ge 1$) to vanish; and (3) assembly of the discrete mapping-space equivalence and functoriality on $\mathcal{FGL}_p$.
+The remaining inputs are:
+
+- The universal Lubin–Tate deformation and Landweber exactness for each pair $(k, \Gamma)$ over a perfect field of characteristic $p$.
+- The description of the completed cooperations $\pi_* L_{K(n)}(E_n \wedge E_n)$ as continuous functions from $\mathbb{G}_n$ to $\pi_* E_n$ and the corresponding étaleness results after reduction modulo powers of the maximal ideal.
+- The Goerss–Hopkins obstruction theory for $E_\infty$ realizations and maps, the vanishing of the relevant André–Quillen obstruction groups for algebras with power operations, and the compatibility of the mapping-space identification with composition.
 
 ## Depends on
 
+- [Perfect field](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/perfect-field.md)
+- [One-dimensional formal group laws](../../../../RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/formal-group-law.md)
+- [Commutativity of a formal group law](../../../../RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/commutative-formal-group-law.md)
+- [Height of a formal group law](../../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md)
+- [Base change of a formal group law](../../../../RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/base-change-of-a-formal-group-law.md)
+- [Isomorphism of formal group laws](../../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
+- [Homotopy groups of a spectrum](../../stable-homotopy-theory/stable-homotopy-groups.md)
+- [Path component of a point](../../../general-topology/path-component.md)
+- [Higher homotopy groups of a pointed space](../../homotopy-theory/higher-homotopy-groups/homotopy-group.md)
 - [Morava E-theory](../morava-e-theory.md)
 - [Morava stabilizer group](morava-stabilizer-group.md)
 - [Ring spectra](../../stable-homotopy-theory/ring-spectra.md)
@@ -29,6 +42,10 @@ Break the Goerss–Hopkins obstruction-theory proof into: (1) construction of th
 
 ## Proof depends on
 
+- [Reduction and completeness of Witt vectors over a perfect ring](../../../../NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/period-rings/ring-r-and-b-dr/witt-vectors-of-a-perfect-ring.md)
+- [The smash product of spectra](../../stable-homotopy-theory/smash-product-of-spectra.md)
+- [Chromatic localization](../chromatic-localization.md)
+- [Bundled continuous maps](../../../function-spaces/continuous-maps-and-evaluation/bundled-continuous-maps.md)
 - [Morava E-theory](../morava-e-theory.md)
 - [Morava stabilizer group](morava-stabilizer-group.md)
 - [Ring spectra](../../stable-homotopy-theory/ring-spectra.md)

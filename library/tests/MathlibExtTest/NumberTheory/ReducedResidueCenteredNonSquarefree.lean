@@ -33,11 +33,11 @@ example : longestAPLength (-⌈(45 : ℚ) / 2⌉) 45 = 4 := by
 
 -- The new public theorem gives the same values from the radical and largest prime factor.
 example : absLeastAPLength 18 = 3 := by
-  rw [absLeastAPLength_of_not_squarefree_of_not_isPrimePow (by decide) (by decide +kernel)
-    (by decide +kernel), Nat.radical_eq_prod_primeFactors]
+  rw [absLeastAPLength_of_not_squarefree_of_not_isPrimePow (by decide) (by decide +kernel),
+    Nat.radical_eq_prod_primeFactors]
   decide +kernel
 
 example : absLeastAPLength 45 = 4 := by
-  rw [absLeastAPLength_of_not_squarefree_of_not_isPrimePow (by decide) (by decide +kernel)
-    (by decide +kernel), Nat.radical_eq_prod_primeFactors]
+  rw [absLeastAPLength_of_not_squarefree_of_not_isPrimePow (by decide) (by decide +kernel),
+    Nat.radical_eq_prod_primeFactors]
   decide +kernel

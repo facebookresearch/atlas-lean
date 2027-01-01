@@ -8,6 +8,7 @@ The pages describe rooted-tree actions and rigid stabilizers, then consider the 
 - [Rigid vertex stabilizer](is-rigid-at.md)
 - [Rigid stabilizer of a level](rigid-level-stabilizer-2.md)
 - [Branch action](is-branch-action.md)
+- [Rigid level stabilizers as products of conjugate infinite subgroups](rigid-level-stabilizer-product.md)
 - [Branch group](is-branch-group-2.md)
 - [Vertices of the spherically homogeneous rooted tree (Kourovka 15.15)](tree-vertex.md)
 - [Rigid vertex stabilizer (Kourovka 15.15)](rigid-vertex-stabilizer.md)

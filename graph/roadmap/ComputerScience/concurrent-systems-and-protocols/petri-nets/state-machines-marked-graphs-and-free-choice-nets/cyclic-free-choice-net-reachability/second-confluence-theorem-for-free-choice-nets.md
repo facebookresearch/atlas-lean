@@ -13,7 +13,7 @@ Let $N$ be a connected [extended free-choice net](../extended-free-choice-nets.m
 
 ## Proof depends on
 
-- [Rank theorem for free-choice nets](../rank-theorem-for-free-choice-nets.md)
+- [Rank theorem for live and bounded free-choice nets](../rank-theorem/rank-theorem-for-live-and-bounded-free-choice-nets.md)
 - [First Confluence Theorem for free-choice nets](first-confluence-theorem-for-free-choice-nets.md)
 
 ## Sources

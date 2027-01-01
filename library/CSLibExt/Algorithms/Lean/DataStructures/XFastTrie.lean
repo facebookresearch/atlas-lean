@@ -245,64 +245,18 @@ key $z$ of $t$ with $x < z$. -/
 public theorem successor_eq_some_iff {w : Nat} (t : XFastTrie w) (x y : Fin (2 ^ w)) :
     t.successor x = some y ↔
       y ∈ t.contents ∧ x < y ∧ ∀ z ∈ t.contents, x < z → y ≤ z := by
-  by_cases h : (t.contents.filter (fun y => x < y)).Nonempty
-  · have hsucc : t.successor x = some ((t.contents.filter (fun y => x < y)).min' h) := by
-      simp [successor, h]
-    rw [hsucc]
-    constructor
-    · intro hsome
-      have hym : (t.contents.filter (fun y => x < y)).min' h = y := Option.some.inj hsome
-      have hmem := Finset.min'_mem (t.contents.filter (fun y => x < y)) h
-      rw [Finset.mem_filter] at hmem
-      refine ⟨?_, ?_, ?_⟩
-      · rw [← hym]
-        exact hmem.1
-      · rw [← hym]
-        exact hmem.2
-      · intro z hz hxz
-        rw [← hym]
-        exact Finset.min'_le _ z (Finset.mem_filter.mpr ⟨hz, hxz⟩)
-    · rintro ⟨hy, hxy, hleast⟩
-      have hle1 : (t.contents.filter (fun y => x < y)).min' h ≤ y :=
-        Finset.min'_le _ y (Finset.mem_filter.mpr ⟨hy, hxy⟩)
-      have hmem := Finset.min'_mem (t.contents.filter (fun y => x < y)) h
-      rw [Finset.mem_filter] at hmem
-      have hle2 : y ≤ (t.contents.filter (fun y => x < y)).min' h :=
-        hleast _ hmem.1 hmem.2
-      exact congrArg some (le_antisymm hle1 hle2)
-  · have hsucc : t.successor x = none := by
-      simp [successor, h]
-    rw [hsucc]
-    constructor
-    · intro hnone
-      simp at hnone
-    · rintro ⟨hy, hxy, -⟩
-      exact absurd ⟨y, Finset.mem_filter.mpr ⟨hy, hxy⟩⟩ h
+  unfold successor
+  split_ifs with h
+  · simp [Finset.min'_eq_iff, and_assoc]
+  · rw [false_iff]
+    exact fun ⟨hy, hxy, _⟩ => h ⟨y, Finset.mem_filter.mpr ⟨hy, hxy⟩⟩
 
 /-- **When an x-fast trie has no successor.** For an x-fast trie $t$ over $w$-bit keys
 and a key $x < 2^w$, the successor query of $x$ in $t$ returns no key if and only if no
 key stored in $t$ is greater than $x$. -/
 public theorem successor_eq_none_iff {w : Nat} (t : XFastTrie w) (x : Fin (2 ^ w)) :
     t.successor x = none ↔ ∀ z ∈ t.contents, ¬ x < z := by
-  by_cases h : (t.contents.filter (fun y => x < y)).Nonempty
-  · have hsucc : t.successor x = some ((t.contents.filter (fun y => x < y)).min' h) := by
-      simp [successor, h]
-    rw [hsucc]
-    constructor
-    · intro hEq
-      simp at hEq
-    · intro hall
-      obtain ⟨z, hz⟩ := h
-      rw [Finset.mem_filter] at hz
-      exact absurd hz.2 (hall z hz.1)
-  · have hsucc : t.successor x = none := by
-      simp [successor, h]
-    rw [hsucc]
-    constructor
-    · intro _ z hz hxz
-      exact absurd ⟨z, Finset.mem_filter.mpr ⟨hz, hxz⟩⟩ h
-    · intro _
-      rfl
+  simp [successor, Finset.not_nonempty_iff_eq_empty, Finset.filter_eq_empty_iff]
 
 /-- **Characterization of the x-fast trie predecessor.** For an x-fast trie $t$ over
 $w$-bit keys and keys $x, y < 2^w$, the predecessor query of $x$ in $t$ returns $y$ if and
@@ -311,64 +265,18 @@ satisfies $z \le y$. -/
 public theorem predecessor_eq_some_iff {w : Nat} (t : XFastTrie w) (x y : Fin (2 ^ w)) :
     t.predecessor x = some y ↔
       y ∈ t.contents ∧ y < x ∧ ∀ z ∈ t.contents, z < x → z ≤ y := by
-  by_cases h : (t.contents.filter (fun y => y < x)).Nonempty
-  · have hpred : t.predecessor x = some ((t.contents.filter (fun y => y < x)).max' h) := by
-      simp [predecessor, h]
-    rw [hpred]
-    constructor
-    · intro hsome
-      have hym : (t.contents.filter (fun y => y < x)).max' h = y := Option.some.inj hsome
-      have hmem := Finset.max'_mem (t.contents.filter (fun y => y < x)) h
-      rw [Finset.mem_filter] at hmem
-      refine ⟨?_, ?_, ?_⟩
-      · rw [← hym]
-        exact hmem.1
-      · rw [← hym]
-        exact hmem.2
-      · intro z hz hzx
-        rw [← hym]
-        exact Finset.le_max' _ z (Finset.mem_filter.mpr ⟨hz, hzx⟩)
-    · rintro ⟨hy, hyx, hgreatest⟩
-      have hle1 : y ≤ (t.contents.filter (fun y => y < x)).max' h :=
-        Finset.le_max' _ y (Finset.mem_filter.mpr ⟨hy, hyx⟩)
-      have hmem := Finset.max'_mem (t.contents.filter (fun y => y < x)) h
-      rw [Finset.mem_filter] at hmem
-      have hle2 : (t.contents.filter (fun y => y < x)).max' h ≤ y :=
-        hgreatest _ hmem.1 hmem.2
-      exact congrArg some (le_antisymm hle2 hle1)
-  · have hpred : t.predecessor x = none := by
-      simp [predecessor, h]
-    rw [hpred]
-    constructor
-    · intro hnone
-      simp at hnone
-    · rintro ⟨hy, hyx, -⟩
-      exact absurd ⟨y, Finset.mem_filter.mpr ⟨hy, hyx⟩⟩ h
+  unfold predecessor
+  split_ifs with h
+  · simp [Finset.max'_eq_iff, and_assoc]
+  · rw [false_iff]
+    exact fun ⟨hy, hyx, _⟩ => h ⟨y, Finset.mem_filter.mpr ⟨hy, hyx⟩⟩
 
 /-- **When an x-fast trie has no predecessor.** For an x-fast trie $t$ over $w$-bit keys
 and a key $x < 2^w$, the predecessor query of $x$ in $t$ returns no key if and only if
 no key stored in $t$ is smaller than $x$. -/
 public theorem predecessor_eq_none_iff {w : Nat} (t : XFastTrie w) (x : Fin (2 ^ w)) :
     t.predecessor x = none ↔ ∀ z ∈ t.contents, ¬ z < x := by
-  by_cases h : (t.contents.filter (fun y => y < x)).Nonempty
-  · have hpred : t.predecessor x = some ((t.contents.filter (fun y => y < x)).max' h) := by
-      simp [predecessor, h]
-    rw [hpred]
-    constructor
-    · intro hEq
-      simp at hEq
-    · intro hall
-      obtain ⟨z, hz⟩ := h
-      rw [Finset.mem_filter] at hz
-      exact absurd hz.2 (hall z hz.1)
-  · have hpred : t.predecessor x = none := by
-      simp [predecessor, h]
-    rw [hpred]
-    constructor
-    · intro _ z hz hzx
-      exact absurd ⟨z, Finset.mem_filter.mpr ⟨hz, hzx⟩⟩ h
-    · intro _
-      rfl
+  simp [predecessor, Finset.not_nonempty_iff_eq_empty, Finset.filter_eq_empty_iff]
 
 end XFastTrie
 

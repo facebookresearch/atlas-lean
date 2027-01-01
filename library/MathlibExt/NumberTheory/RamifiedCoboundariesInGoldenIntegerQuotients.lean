@@ -163,26 +163,34 @@ private def tab (k : K) := ![tab0,tab1,tab2,tab3,tab4,tab5,tab6,tab7] k
 private def atIndex (k : K) (x : ℕ) : Prop :=
   ∀ b : Bool, cnt k b (Fin.ofNat (m k) x) = tab k b x
 private instance ai (k : K) (x : ℕ) : Decidable (atIndex k x) := by unfold atIndex; infer_instance
+/-- `HoldsOn P a b` says that the predicate `P` holds at every natural number `n` with
+`a ≤ n` and `n < b`. -/
+private def HoldsOn (P : ℕ → Prop) (a b : ℕ) : Prop := ∀ n : ℕ, a ≤ n → n < b → P n
+/-- If `P` holds on `[a, b)` and on `[b, c)`, then `P` holds on `[a, c)`. -/
+private lemma HoldsOn.append {P : ℕ → Prop} {a b c : ℕ} (h : HoldsOn P a b)
+    (h' : HoldsOn P b c) : HoldsOn P a c := fun n lo hi =>
+  (lt_or_ge n b).elim (h n lo) (h' n · hi)
+/-- If `P (a + u)` holds for every `u : Fin l`, then `P` holds on `[a, a + l)`. -/
+private lemma HoldsOn.block {P : ℕ → Prop} {a l : ℕ} (h : ∀ u : Fin l, P (a + u.val)) :
+    HoldsOn P a (a + l) := fun n lo hi =>
+  Nat.add_sub_of_le lo ▸ h ⟨n - a, by omega⟩
+/-- If `P` holds on `[a, b)` and `P (b + u)` holds for every `u : Fin l`, then `P` holds
+on `[a, b + l)`. -/
+private lemma HoldsOn.extend {P : ℕ → Prop} {a b l : ℕ} (h : HoldsOn P a b)
+    (h' : ∀ u : Fin l, P (b + u.val)) : HoldsOn P a (b + l) := h.append (.block h')
 private abbrev check0 := atIndex 0
 private lemma counts0At0 : ∀ u : Fin 5, check0 (0 + u.val) := by decide +kernel
-private lemma counts0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 5) : check0 n := by
-  exact (show 0 + (n-0) = n by omega) ▸ counts0At0 ⟨n - 0, by omega⟩
+private lemma counts0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 5) : check0 n :=
+  HoldsOn.block counts0At0 n lo hi
 private abbrev check1 := atIndex 1
 private lemma counts1At0 : ∀ u : Fin 6, check1 (0 + u.val) := by decide +kernel
 private lemma counts1At6 : ∀ u : Fin 6, check1 (6 + u.val) := by decide +kernel
 private lemma counts1At12 : ∀ u : Fin 6, check1 (12 + u.val) := by decide +kernel
 private lemma counts1At18 : ∀ u : Fin 6, check1 (18 + u.val) := by decide +kernel
 private lemma counts1At24 : ∀ u : Fin 1, check1 (24 + u.val) := by decide +kernel
-private lemma counts1 (n : ℕ) (lo : 0 ≤ n) (hi : n < 25) : check1 n := by
-  by_cases h0 : n < 6
-  · exact (show 0 + (n-0) = n by omega) ▸ counts1At0 ⟨n - 0, by omega⟩
-  by_cases h6 : n < 12
-  · exact (show 6 + (n-6) = n by omega) ▸ counts1At6 ⟨n - 6, by omega⟩
-  by_cases h12 : n < 18
-  · exact (show 12 + (n-12) = n by omega) ▸ counts1At12 ⟨n - 12, by omega⟩
-  by_cases h18 : n < 24
-  · exact (show 18 + (n-18) = n by omega) ▸ counts1At18 ⟨n - 18, by omega⟩
-  exact (show 24 + (n-24) = n by omega) ▸ counts1At24 ⟨n - 24, by omega⟩
+private lemma counts1 (n : ℕ) (lo : 0 ≤ n) (hi : n < 25) : check1 n :=
+  (HoldsOn.block counts1At0 |>.extend counts1At6 |>.extend counts1At12 |>.extend counts1At18
+    |>.extend counts1At24) n lo hi
 private abbrev check2 := atIndex 2
 private lemma counts2At0 : ∀ u : Fin 6, check2 (0 + u.val) := by decide +kernel
 private lemma counts2At6 : ∀ u : Fin 6, check2 (6 + u.val) := by decide +kernel
@@ -205,52 +213,16 @@ private lemma counts2At102 : ∀ u : Fin 6, check2 (102 + u.val) := by decide +k
 private lemma counts2At108 : ∀ u : Fin 6, check2 (108 + u.val) := by decide +kernel
 private lemma counts2At114 : ∀ u : Fin 6, check2 (114 + u.val) := by decide +kernel
 private lemma counts2At120 : ∀ u : Fin 5, check2 (120 + u.val) := by decide +kernel
-private lemma counts2From0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 72) : check2 n := by
-  by_cases h0 : n < 6
-  · exact (show 0 + (n-0) = n by omega) ▸ counts2At0 ⟨n - 0, by omega⟩
-  by_cases h6 : n < 12
-  · exact (show 6 + (n-6) = n by omega) ▸ counts2At6 ⟨n - 6, by omega⟩
-  by_cases h12 : n < 18
-  · exact (show 12 + (n-12) = n by omega) ▸ counts2At12 ⟨n - 12, by omega⟩
-  by_cases h18 : n < 24
-  · exact (show 18 + (n-18) = n by omega) ▸ counts2At18 ⟨n - 18, by omega⟩
-  by_cases h24 : n < 30
-  · exact (show 24 + (n-24) = n by omega) ▸ counts2At24 ⟨n - 24, by omega⟩
-  by_cases h30 : n < 36
-  · exact (show 30 + (n-30) = n by omega) ▸ counts2At30 ⟨n - 30, by omega⟩
-  by_cases h36 : n < 42
-  · exact (show 36 + (n-36) = n by omega) ▸ counts2At36 ⟨n - 36, by omega⟩
-  by_cases h42 : n < 48
-  · exact (show 42 + (n-42) = n by omega) ▸ counts2At42 ⟨n - 42, by omega⟩
-  by_cases h48 : n < 54
-  · exact (show 48 + (n-48) = n by omega) ▸ counts2At48 ⟨n - 48, by omega⟩
-  by_cases h54 : n < 60
-  · exact (show 54 + (n-54) = n by omega) ▸ counts2At54 ⟨n - 54, by omega⟩
-  by_cases h60 : n < 66
-  · exact (show 60 + (n-60) = n by omega) ▸ counts2At60 ⟨n - 60, by omega⟩
-  exact (show 66 + (n-66) = n by omega) ▸ counts2At66 ⟨n - 66, by omega⟩
-private lemma counts2From72 (n : ℕ) (lo : 72 ≤ n) (hi : n < 125) : check2 n := by
-  by_cases h72 : n < 78
-  · exact (show 72 + (n-72) = n by omega) ▸ counts2At72 ⟨n - 72, by omega⟩
-  by_cases h78 : n < 84
-  · exact (show 78 + (n-78) = n by omega) ▸ counts2At78 ⟨n - 78, by omega⟩
-  by_cases h84 : n < 90
-  · exact (show 84 + (n-84) = n by omega) ▸ counts2At84 ⟨n - 84, by omega⟩
-  by_cases h90 : n < 96
-  · exact (show 90 + (n-90) = n by omega) ▸ counts2At90 ⟨n - 90, by omega⟩
-  by_cases h96 : n < 102
-  · exact (show 96 + (n-96) = n by omega) ▸ counts2At96 ⟨n - 96, by omega⟩
-  by_cases h102 : n < 108
-  · exact (show 102 + (n-102) = n by omega) ▸ counts2At102 ⟨n - 102, by omega⟩
-  by_cases h108 : n < 114
-  · exact (show 108 + (n-108) = n by omega) ▸ counts2At108 ⟨n - 108, by omega⟩
-  by_cases h114 : n < 120
-  · exact (show 114 + (n-114) = n by omega) ▸ counts2At114 ⟨n - 114, by omega⟩
-  exact (show 120 + (n-120) = n by omega) ▸ counts2At120 ⟨n - 120, by omega⟩
-private lemma counts2 (n : ℕ) (lo : 0 ≤ n) (hi : n < 125) : check2 n := by
-  by_cases h0 : n < 72
-  · exact counts2From0 n (by omega) (by omega)
-  exact counts2From72 n (by omega) (by omega)
+private lemma counts2From0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 72) : check2 n :=
+  (HoldsOn.block counts2At0 |>.extend counts2At6 |>.extend counts2At12 |>.extend counts2At18
+    |>.extend counts2At24 |>.extend counts2At30 |>.extend counts2At36 |>.extend counts2At42
+    |>.extend counts2At48 |>.extend counts2At54 |>.extend counts2At60 |>.extend counts2At66) n lo hi
+private lemma counts2From72 (n : ℕ) (lo : 72 ≤ n) (hi : n < 125) : check2 n :=
+  (HoldsOn.block counts2At72 |>.extend counts2At78 |>.extend counts2At84 |>.extend counts2At90
+    |>.extend counts2At96 |>.extend counts2At102 |>.extend counts2At108 |>.extend counts2At114
+    |>.extend counts2At120) n lo hi
+private lemma counts2 (n : ℕ) (lo : 0 ≤ n) (hi : n < 125) : check2 n :=
+  HoldsOn.append counts2From0 counts2From72 n lo hi
 private abbrev check3 := atIndex 3
 private lemma counts3At0 : ∀ u : Fin 6, check3 (0 + u.val) := by decide +kernel
 private lemma counts3At6 : ∀ u : Fin 6, check3 (6 + u.val) := by decide +kernel
@@ -357,241 +329,58 @@ private lemma counts3At606 : ∀ u : Fin 6, check3 (606 + u.val) := by decide +k
 private lemma counts3At612 : ∀ u : Fin 6, check3 (612 + u.val) := by decide +kernel
 private lemma counts3At618 : ∀ u : Fin 6, check3 (618 + u.val) := by decide +kernel
 private lemma counts3At624 : ∀ u : Fin 1, check3 (624 + u.val) := by decide +kernel
-private lemma counts3From0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 72) : check3 n := by
-  by_cases h0 : n < 6
-  · exact (show 0 + (n-0) = n by omega) ▸ counts3At0 ⟨n - 0, by omega⟩
-  by_cases h6 : n < 12
-  · exact (show 6 + (n-6) = n by omega) ▸ counts3At6 ⟨n - 6, by omega⟩
-  by_cases h12 : n < 18
-  · exact (show 12 + (n-12) = n by omega) ▸ counts3At12 ⟨n - 12, by omega⟩
-  by_cases h18 : n < 24
-  · exact (show 18 + (n-18) = n by omega) ▸ counts3At18 ⟨n - 18, by omega⟩
-  by_cases h24 : n < 30
-  · exact (show 24 + (n-24) = n by omega) ▸ counts3At24 ⟨n - 24, by omega⟩
-  by_cases h30 : n < 36
-  · exact (show 30 + (n-30) = n by omega) ▸ counts3At30 ⟨n - 30, by omega⟩
-  by_cases h36 : n < 42
-  · exact (show 36 + (n-36) = n by omega) ▸ counts3At36 ⟨n - 36, by omega⟩
-  by_cases h42 : n < 48
-  · exact (show 42 + (n-42) = n by omega) ▸ counts3At42 ⟨n - 42, by omega⟩
-  by_cases h48 : n < 54
-  · exact (show 48 + (n-48) = n by omega) ▸ counts3At48 ⟨n - 48, by omega⟩
-  by_cases h54 : n < 60
-  · exact (show 54 + (n-54) = n by omega) ▸ counts3At54 ⟨n - 54, by omega⟩
-  by_cases h60 : n < 66
-  · exact (show 60 + (n-60) = n by omega) ▸ counts3At60 ⟨n - 60, by omega⟩
-  exact (show 66 + (n-66) = n by omega) ▸ counts3At66 ⟨n - 66, by omega⟩
-private lemma counts3From72 (n : ℕ) (lo : 72 ≤ n) (hi : n < 144) : check3 n := by
-  by_cases h72 : n < 78
-  · exact (show 72 + (n-72) = n by omega) ▸ counts3At72 ⟨n - 72, by omega⟩
-  by_cases h78 : n < 84
-  · exact (show 78 + (n-78) = n by omega) ▸ counts3At78 ⟨n - 78, by omega⟩
-  by_cases h84 : n < 90
-  · exact (show 84 + (n-84) = n by omega) ▸ counts3At84 ⟨n - 84, by omega⟩
-  by_cases h90 : n < 96
-  · exact (show 90 + (n-90) = n by omega) ▸ counts3At90 ⟨n - 90, by omega⟩
-  by_cases h96 : n < 102
-  · exact (show 96 + (n-96) = n by omega) ▸ counts3At96 ⟨n - 96, by omega⟩
-  by_cases h102 : n < 108
-  · exact (show 102 + (n-102) = n by omega) ▸ counts3At102 ⟨n - 102, by omega⟩
-  by_cases h108 : n < 114
-  · exact (show 108 + (n-108) = n by omega) ▸ counts3At108 ⟨n - 108, by omega⟩
-  by_cases h114 : n < 120
-  · exact (show 114 + (n-114) = n by omega) ▸ counts3At114 ⟨n - 114, by omega⟩
-  by_cases h120 : n < 126
-  · exact (show 120 + (n-120) = n by omega) ▸ counts3At120 ⟨n - 120, by omega⟩
-  by_cases h126 : n < 132
-  · exact (show 126 + (n-126) = n by omega) ▸ counts3At126 ⟨n - 126, by omega⟩
-  by_cases h132 : n < 138
-  · exact (show 132 + (n-132) = n by omega) ▸ counts3At132 ⟨n - 132, by omega⟩
-  exact (show 138 + (n-138) = n by omega) ▸ counts3At138 ⟨n - 138, by omega⟩
-private lemma counts3From144 (n : ℕ) (lo : 144 ≤ n) (hi : n < 216) : check3 n := by
-  by_cases h144 : n < 150
-  · exact (show 144 + (n-144) = n by omega) ▸ counts3At144 ⟨n - 144, by omega⟩
-  by_cases h150 : n < 156
-  · exact (show 150 + (n-150) = n by omega) ▸ counts3At150 ⟨n - 150, by omega⟩
-  by_cases h156 : n < 162
-  · exact (show 156 + (n-156) = n by omega) ▸ counts3At156 ⟨n - 156, by omega⟩
-  by_cases h162 : n < 168
-  · exact (show 162 + (n-162) = n by omega) ▸ counts3At162 ⟨n - 162, by omega⟩
-  by_cases h168 : n < 174
-  · exact (show 168 + (n-168) = n by omega) ▸ counts3At168 ⟨n - 168, by omega⟩
-  by_cases h174 : n < 180
-  · exact (show 174 + (n-174) = n by omega) ▸ counts3At174 ⟨n - 174, by omega⟩
-  by_cases h180 : n < 186
-  · exact (show 180 + (n-180) = n by omega) ▸ counts3At180 ⟨n - 180, by omega⟩
-  by_cases h186 : n < 192
-  · exact (show 186 + (n-186) = n by omega) ▸ counts3At186 ⟨n - 186, by omega⟩
-  by_cases h192 : n < 198
-  · exact (show 192 + (n-192) = n by omega) ▸ counts3At192 ⟨n - 192, by omega⟩
-  by_cases h198 : n < 204
-  · exact (show 198 + (n-198) = n by omega) ▸ counts3At198 ⟨n - 198, by omega⟩
-  by_cases h204 : n < 210
-  · exact (show 204 + (n-204) = n by omega) ▸ counts3At204 ⟨n - 204, by omega⟩
-  exact (show 210 + (n-210) = n by omega) ▸ counts3At210 ⟨n - 210, by omega⟩
-private lemma counts3From216 (n : ℕ) (lo : 216 ≤ n) (hi : n < 288) : check3 n := by
-  by_cases h216 : n < 222
-  · exact (show 216 + (n-216) = n by omega) ▸ counts3At216 ⟨n - 216, by omega⟩
-  by_cases h222 : n < 228
-  · exact (show 222 + (n-222) = n by omega) ▸ counts3At222 ⟨n - 222, by omega⟩
-  by_cases h228 : n < 234
-  · exact (show 228 + (n-228) = n by omega) ▸ counts3At228 ⟨n - 228, by omega⟩
-  by_cases h234 : n < 240
-  · exact (show 234 + (n-234) = n by omega) ▸ counts3At234 ⟨n - 234, by omega⟩
-  by_cases h240 : n < 246
-  · exact (show 240 + (n-240) = n by omega) ▸ counts3At240 ⟨n - 240, by omega⟩
-  by_cases h246 : n < 252
-  · exact (show 246 + (n-246) = n by omega) ▸ counts3At246 ⟨n - 246, by omega⟩
-  by_cases h252 : n < 258
-  · exact (show 252 + (n-252) = n by omega) ▸ counts3At252 ⟨n - 252, by omega⟩
-  by_cases h258 : n < 264
-  · exact (show 258 + (n-258) = n by omega) ▸ counts3At258 ⟨n - 258, by omega⟩
-  by_cases h264 : n < 270
-  · exact (show 264 + (n-264) = n by omega) ▸ counts3At264 ⟨n - 264, by omega⟩
-  by_cases h270 : n < 276
-  · exact (show 270 + (n-270) = n by omega) ▸ counts3At270 ⟨n - 270, by omega⟩
-  by_cases h276 : n < 282
-  · exact (show 276 + (n-276) = n by omega) ▸ counts3At276 ⟨n - 276, by omega⟩
-  exact (show 282 + (n-282) = n by omega) ▸ counts3At282 ⟨n - 282, by omega⟩
-private lemma counts3From288 (n : ℕ) (lo : 288 ≤ n) (hi : n < 360) : check3 n := by
-  by_cases h288 : n < 294
-  · exact (show 288 + (n-288) = n by omega) ▸ counts3At288 ⟨n - 288, by omega⟩
-  by_cases h294 : n < 300
-  · exact (show 294 + (n-294) = n by omega) ▸ counts3At294 ⟨n - 294, by omega⟩
-  by_cases h300 : n < 306
-  · exact (show 300 + (n-300) = n by omega) ▸ counts3At300 ⟨n - 300, by omega⟩
-  by_cases h306 : n < 312
-  · exact (show 306 + (n-306) = n by omega) ▸ counts3At306 ⟨n - 306, by omega⟩
-  by_cases h312 : n < 318
-  · exact (show 312 + (n-312) = n by omega) ▸ counts3At312 ⟨n - 312, by omega⟩
-  by_cases h318 : n < 324
-  · exact (show 318 + (n-318) = n by omega) ▸ counts3At318 ⟨n - 318, by omega⟩
-  by_cases h324 : n < 330
-  · exact (show 324 + (n-324) = n by omega) ▸ counts3At324 ⟨n - 324, by omega⟩
-  by_cases h330 : n < 336
-  · exact (show 330 + (n-330) = n by omega) ▸ counts3At330 ⟨n - 330, by omega⟩
-  by_cases h336 : n < 342
-  · exact (show 336 + (n-336) = n by omega) ▸ counts3At336 ⟨n - 336, by omega⟩
-  by_cases h342 : n < 348
-  · exact (show 342 + (n-342) = n by omega) ▸ counts3At342 ⟨n - 342, by omega⟩
-  by_cases h348 : n < 354
-  · exact (show 348 + (n-348) = n by omega) ▸ counts3At348 ⟨n - 348, by omega⟩
-  exact (show 354 + (n-354) = n by omega) ▸ counts3At354 ⟨n - 354, by omega⟩
-private lemma counts3From360 (n : ℕ) (lo : 360 ≤ n) (hi : n < 432) : check3 n := by
-  by_cases h360 : n < 366
-  · exact (show 360 + (n-360) = n by omega) ▸ counts3At360 ⟨n - 360, by omega⟩
-  by_cases h366 : n < 372
-  · exact (show 366 + (n-366) = n by omega) ▸ counts3At366 ⟨n - 366, by omega⟩
-  by_cases h372 : n < 378
-  · exact (show 372 + (n-372) = n by omega) ▸ counts3At372 ⟨n - 372, by omega⟩
-  by_cases h378 : n < 384
-  · exact (show 378 + (n-378) = n by omega) ▸ counts3At378 ⟨n - 378, by omega⟩
-  by_cases h384 : n < 390
-  · exact (show 384 + (n-384) = n by omega) ▸ counts3At384 ⟨n - 384, by omega⟩
-  by_cases h390 : n < 396
-  · exact (show 390 + (n-390) = n by omega) ▸ counts3At390 ⟨n - 390, by omega⟩
-  by_cases h396 : n < 402
-  · exact (show 396 + (n-396) = n by omega) ▸ counts3At396 ⟨n - 396, by omega⟩
-  by_cases h402 : n < 408
-  · exact (show 402 + (n-402) = n by omega) ▸ counts3At402 ⟨n - 402, by omega⟩
-  by_cases h408 : n < 414
-  · exact (show 408 + (n-408) = n by omega) ▸ counts3At408 ⟨n - 408, by omega⟩
-  by_cases h414 : n < 420
-  · exact (show 414 + (n-414) = n by omega) ▸ counts3At414 ⟨n - 414, by omega⟩
-  by_cases h420 : n < 426
-  · exact (show 420 + (n-420) = n by omega) ▸ counts3At420 ⟨n - 420, by omega⟩
-  exact (show 426 + (n-426) = n by omega) ▸ counts3At426 ⟨n - 426, by omega⟩
-private lemma counts3From432 (n : ℕ) (lo : 432 ≤ n) (hi : n < 504) : check3 n := by
-  by_cases h432 : n < 438
-  · exact (show 432 + (n-432) = n by omega) ▸ counts3At432 ⟨n - 432, by omega⟩
-  by_cases h438 : n < 444
-  · exact (show 438 + (n-438) = n by omega) ▸ counts3At438 ⟨n - 438, by omega⟩
-  by_cases h444 : n < 450
-  · exact (show 444 + (n-444) = n by omega) ▸ counts3At444 ⟨n - 444, by omega⟩
-  by_cases h450 : n < 456
-  · exact (show 450 + (n-450) = n by omega) ▸ counts3At450 ⟨n - 450, by omega⟩
-  by_cases h456 : n < 462
-  · exact (show 456 + (n-456) = n by omega) ▸ counts3At456 ⟨n - 456, by omega⟩
-  by_cases h462 : n < 468
-  · exact (show 462 + (n-462) = n by omega) ▸ counts3At462 ⟨n - 462, by omega⟩
-  by_cases h468 : n < 474
-  · exact (show 468 + (n-468) = n by omega) ▸ counts3At468 ⟨n - 468, by omega⟩
-  by_cases h474 : n < 480
-  · exact (show 474 + (n-474) = n by omega) ▸ counts3At474 ⟨n - 474, by omega⟩
-  by_cases h480 : n < 486
-  · exact (show 480 + (n-480) = n by omega) ▸ counts3At480 ⟨n - 480, by omega⟩
-  by_cases h486 : n < 492
-  · exact (show 486 + (n-486) = n by omega) ▸ counts3At486 ⟨n - 486, by omega⟩
-  by_cases h492 : n < 498
-  · exact (show 492 + (n-492) = n by omega) ▸ counts3At492 ⟨n - 492, by omega⟩
-  exact (show 498 + (n-498) = n by omega) ▸ counts3At498 ⟨n - 498, by omega⟩
-private lemma counts3From504 (n : ℕ) (lo : 504 ≤ n) (hi : n < 576) : check3 n := by
-  by_cases h504 : n < 510
-  · exact (show 504 + (n-504) = n by omega) ▸ counts3At504 ⟨n - 504, by omega⟩
-  by_cases h510 : n < 516
-  · exact (show 510 + (n-510) = n by omega) ▸ counts3At510 ⟨n - 510, by omega⟩
-  by_cases h516 : n < 522
-  · exact (show 516 + (n-516) = n by omega) ▸ counts3At516 ⟨n - 516, by omega⟩
-  by_cases h522 : n < 528
-  · exact (show 522 + (n-522) = n by omega) ▸ counts3At522 ⟨n - 522, by omega⟩
-  by_cases h528 : n < 534
-  · exact (show 528 + (n-528) = n by omega) ▸ counts3At528 ⟨n - 528, by omega⟩
-  by_cases h534 : n < 540
-  · exact (show 534 + (n-534) = n by omega) ▸ counts3At534 ⟨n - 534, by omega⟩
-  by_cases h540 : n < 546
-  · exact (show 540 + (n-540) = n by omega) ▸ counts3At540 ⟨n - 540, by omega⟩
-  by_cases h546 : n < 552
-  · exact (show 546 + (n-546) = n by omega) ▸ counts3At546 ⟨n - 546, by omega⟩
-  by_cases h552 : n < 558
-  · exact (show 552 + (n-552) = n by omega) ▸ counts3At552 ⟨n - 552, by omega⟩
-  by_cases h558 : n < 564
-  · exact (show 558 + (n-558) = n by omega) ▸ counts3At558 ⟨n - 558, by omega⟩
-  by_cases h564 : n < 570
-  · exact (show 564 + (n-564) = n by omega) ▸ counts3At564 ⟨n - 564, by omega⟩
-  exact (show 570 + (n-570) = n by omega) ▸ counts3At570 ⟨n - 570, by omega⟩
-private lemma counts3From576 (n : ℕ) (lo : 576 ≤ n) (hi : n < 625) : check3 n := by
-  by_cases h576 : n < 582
-  · exact (show 576 + (n-576) = n by omega) ▸ counts3At576 ⟨n - 576, by omega⟩
-  by_cases h582 : n < 588
-  · exact (show 582 + (n-582) = n by omega) ▸ counts3At582 ⟨n - 582, by omega⟩
-  by_cases h588 : n < 594
-  · exact (show 588 + (n-588) = n by omega) ▸ counts3At588 ⟨n - 588, by omega⟩
-  by_cases h594 : n < 600
-  · exact (show 594 + (n-594) = n by omega) ▸ counts3At594 ⟨n - 594, by omega⟩
-  by_cases h600 : n < 606
-  · exact (show 600 + (n-600) = n by omega) ▸ counts3At600 ⟨n - 600, by omega⟩
-  by_cases h606 : n < 612
-  · exact (show 606 + (n-606) = n by omega) ▸ counts3At606 ⟨n - 606, by omega⟩
-  by_cases h612 : n < 618
-  · exact (show 612 + (n-612) = n by omega) ▸ counts3At612 ⟨n - 612, by omega⟩
-  by_cases h618 : n < 624
-  · exact (show 618 + (n-618) = n by omega) ▸ counts3At618 ⟨n - 618, by omega⟩
-  exact (show 624 + (n-624) = n by omega) ▸ counts3At624 ⟨n - 624, by omega⟩
-private lemma counts3 (n : ℕ) (lo : 0 ≤ n) (hi : n < 625) : check3 n := by
-  by_cases h0 : n < 72
-  · exact counts3From0 n (by omega) (by omega)
-  by_cases h72 : n < 144
-  · exact counts3From72 n (by omega) (by omega)
-  by_cases h144 : n < 216
-  · exact counts3From144 n (by omega) (by omega)
-  by_cases h216 : n < 288
-  · exact counts3From216 n (by omega) (by omega)
-  by_cases h288 : n < 360
-  · exact counts3From288 n (by omega) (by omega)
-  by_cases h360 : n < 432
-  · exact counts3From360 n (by omega) (by omega)
-  by_cases h432 : n < 504
-  · exact counts3From432 n (by omega) (by omega)
-  by_cases h504 : n < 576
-  · exact counts3From504 n (by omega) (by omega)
-  exact counts3From576 n (by omega) (by omega)
+private lemma counts3From0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 72) : check3 n :=
+  (HoldsOn.block counts3At0 |>.extend counts3At6 |>.extend counts3At12 |>.extend counts3At18
+    |>.extend counts3At24 |>.extend counts3At30 |>.extend counts3At36 |>.extend counts3At42
+    |>.extend counts3At48 |>.extend counts3At54 |>.extend counts3At60 |>.extend counts3At66) n lo hi
+private lemma counts3From72 (n : ℕ) (lo : 72 ≤ n) (hi : n < 144) : check3 n :=
+  (HoldsOn.block counts3At72 |>.extend counts3At78 |>.extend counts3At84 |>.extend counts3At90
+    |>.extend counts3At96 |>.extend counts3At102 |>.extend counts3At108 |>.extend counts3At114
+    |>.extend counts3At120 |>.extend counts3At126 |>.extend counts3At132
+    |>.extend counts3At138) n lo hi
+private lemma counts3From144 (n : ℕ) (lo : 144 ≤ n) (hi : n < 216) : check3 n :=
+  (HoldsOn.block counts3At144 |>.extend counts3At150 |>.extend counts3At156 |>.extend counts3At162
+    |>.extend counts3At168 |>.extend counts3At174 |>.extend counts3At180 |>.extend counts3At186
+    |>.extend counts3At192 |>.extend counts3At198 |>.extend counts3At204
+    |>.extend counts3At210) n lo hi
+private lemma counts3From216 (n : ℕ) (lo : 216 ≤ n) (hi : n < 288) : check3 n :=
+  (HoldsOn.block counts3At216 |>.extend counts3At222 |>.extend counts3At228 |>.extend counts3At234
+    |>.extend counts3At240 |>.extend counts3At246 |>.extend counts3At252 |>.extend counts3At258
+    |>.extend counts3At264 |>.extend counts3At270 |>.extend counts3At276
+    |>.extend counts3At282) n lo hi
+private lemma counts3From288 (n : ℕ) (lo : 288 ≤ n) (hi : n < 360) : check3 n :=
+  (HoldsOn.block counts3At288 |>.extend counts3At294 |>.extend counts3At300 |>.extend counts3At306
+    |>.extend counts3At312 |>.extend counts3At318 |>.extend counts3At324 |>.extend counts3At330
+    |>.extend counts3At336 |>.extend counts3At342 |>.extend counts3At348
+    |>.extend counts3At354) n lo hi
+private lemma counts3From360 (n : ℕ) (lo : 360 ≤ n) (hi : n < 432) : check3 n :=
+  (HoldsOn.block counts3At360 |>.extend counts3At366 |>.extend counts3At372 |>.extend counts3At378
+    |>.extend counts3At384 |>.extend counts3At390 |>.extend counts3At396 |>.extend counts3At402
+    |>.extend counts3At408 |>.extend counts3At414 |>.extend counts3At420
+    |>.extend counts3At426) n lo hi
+private lemma counts3From432 (n : ℕ) (lo : 432 ≤ n) (hi : n < 504) : check3 n :=
+  (HoldsOn.block counts3At432 |>.extend counts3At438 |>.extend counts3At444 |>.extend counts3At450
+    |>.extend counts3At456 |>.extend counts3At462 |>.extend counts3At468 |>.extend counts3At474
+    |>.extend counts3At480 |>.extend counts3At486 |>.extend counts3At492
+    |>.extend counts3At498) n lo hi
+private lemma counts3From504 (n : ℕ) (lo : 504 ≤ n) (hi : n < 576) : check3 n :=
+  (HoldsOn.block counts3At504 |>.extend counts3At510 |>.extend counts3At516 |>.extend counts3At522
+    |>.extend counts3At528 |>.extend counts3At534 |>.extend counts3At540 |>.extend counts3At546
+    |>.extend counts3At552 |>.extend counts3At558 |>.extend counts3At564
+    |>.extend counts3At570) n lo hi
+private lemma counts3From576 (n : ℕ) (lo : 576 ≤ n) (hi : n < 625) : check3 n :=
+  (HoldsOn.block counts3At576 |>.extend counts3At582 |>.extend counts3At588 |>.extend counts3At594
+    |>.extend counts3At600 |>.extend counts3At606 |>.extend counts3At612 |>.extend counts3At618
+    |>.extend counts3At624) n lo hi
+private lemma counts3 (n : ℕ) (lo : 0 ≤ n) (hi : n < 625) : check3 n :=
+  (HoldsOn.append counts3From0 counts3From72 |>.append counts3From144 |>.append counts3From216
+    |>.append counts3From288 |>.append counts3From360 |>.append counts3From432
+    |>.append counts3From504 |>.append counts3From576) n lo hi
 private abbrev check4 := atIndex 4
 private lemma counts4At0 : ∀ u : Fin 6, check4 (0 + u.val) := by decide +kernel
 private lemma counts4At6 : ∀ u : Fin 1, check4 (6 + u.val) := by decide +kernel
-private lemma counts4 (n : ℕ) (lo : 0 ≤ n) (hi : n < 7) : check4 n := by
-  by_cases h0 : n < 6
-  · exact (show 0 + (n-0) = n by omega) ▸ counts4At0 ⟨n - 0, by omega⟩
-  exact (show 6 + (n-6) = n by omega) ▸ counts4At6 ⟨n - 6, by omega⟩
+private lemma counts4 (n : ℕ) (lo : 0 ≤ n) (hi : n < 7) : check4 n :=
+  (HoldsOn.block counts4At0 |>.extend counts4At6) n lo hi
 private abbrev check5 := atIndex 5
 private lemma counts5At0 : ∀ u : Fin 6, check5 (0 + u.val) := by decide +kernel
 private lemma counts5At6 : ∀ u : Fin 6, check5 (6 + u.val) := by decide +kernel
@@ -602,31 +391,15 @@ private lemma counts5At30 : ∀ u : Fin 6, check5 (30 + u.val) := by decide +ker
 private lemma counts5At36 : ∀ u : Fin 6, check5 (36 + u.val) := by decide +kernel
 private lemma counts5At42 : ∀ u : Fin 6, check5 (42 + u.val) := by decide +kernel
 private lemma counts5At48 : ∀ u : Fin 1, check5 (48 + u.val) := by decide +kernel
-private lemma counts5 (n : ℕ) (lo : 0 ≤ n) (hi : n < 49) : check5 n := by
-  by_cases h0 : n < 6
-  · exact (show 0 + (n-0) = n by omega) ▸ counts5At0 ⟨n - 0, by omega⟩
-  by_cases h6 : n < 12
-  · exact (show 6 + (n-6) = n by omega) ▸ counts5At6 ⟨n - 6, by omega⟩
-  by_cases h12 : n < 18
-  · exact (show 12 + (n-12) = n by omega) ▸ counts5At12 ⟨n - 12, by omega⟩
-  by_cases h18 : n < 24
-  · exact (show 18 + (n-18) = n by omega) ▸ counts5At18 ⟨n - 18, by omega⟩
-  by_cases h24 : n < 30
-  · exact (show 24 + (n-24) = n by omega) ▸ counts5At24 ⟨n - 24, by omega⟩
-  by_cases h30 : n < 36
-  · exact (show 30 + (n-30) = n by omega) ▸ counts5At30 ⟨n - 30, by omega⟩
-  by_cases h36 : n < 42
-  · exact (show 36 + (n-36) = n by omega) ▸ counts5At36 ⟨n - 36, by omega⟩
-  by_cases h42 : n < 48
-  · exact (show 42 + (n-42) = n by omega) ▸ counts5At42 ⟨n - 42, by omega⟩
-  exact (show 48 + (n-48) = n by omega) ▸ counts5At48 ⟨n - 48, by omega⟩
+private lemma counts5 (n : ℕ) (lo : 0 ≤ n) (hi : n < 49) : check5 n :=
+  (HoldsOn.block counts5At0 |>.extend counts5At6 |>.extend counts5At12 |>.extend counts5At18
+    |>.extend counts5At24 |>.extend counts5At30 |>.extend counts5At36 |>.extend counts5At42
+    |>.extend counts5At48) n lo hi
 private abbrev check6 := atIndex 6
 private lemma counts6At0 : ∀ u : Fin 6, check6 (0 + u.val) := by decide +kernel
 private lemma counts6At6 : ∀ u : Fin 5, check6 (6 + u.val) := by decide +kernel
-private lemma counts6 (n : ℕ) (lo : 0 ≤ n) (hi : n < 11) : check6 n := by
-  by_cases h0 : n < 6
-  · exact (show 0 + (n-0) = n by omega) ▸ counts6At0 ⟨n - 0, by omega⟩
-  exact (show 6 + (n-6) = n by omega) ▸ counts6At6 ⟨n - 6, by omega⟩
+private lemma counts6 (n : ℕ) (lo : 0 ≤ n) (hi : n < 11) : check6 n :=
+  (HoldsOn.block counts6At0 |>.extend counts6At6) n lo hi
 private abbrev check7 := atIndex 7
 private lemma counts7At0 : ∀ u : Fin 6, check7 (0 + u.val) := by decide +kernel
 private lemma counts7At6 : ∀ u : Fin 6, check7 (6 + u.val) := by decide +kernel
@@ -649,52 +422,16 @@ private lemma counts7At102 : ∀ u : Fin 6, check7 (102 + u.val) := by decide +k
 private lemma counts7At108 : ∀ u : Fin 6, check7 (108 + u.val) := by decide +kernel
 private lemma counts7At114 : ∀ u : Fin 6, check7 (114 + u.val) := by decide +kernel
 private lemma counts7At120 : ∀ u : Fin 1, check7 (120 + u.val) := by decide +kernel
-private lemma counts7From0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 72) : check7 n := by
-  by_cases h0 : n < 6
-  · exact (show 0 + (n-0) = n by omega) ▸ counts7At0 ⟨n - 0, by omega⟩
-  by_cases h6 : n < 12
-  · exact (show 6 + (n-6) = n by omega) ▸ counts7At6 ⟨n - 6, by omega⟩
-  by_cases h12 : n < 18
-  · exact (show 12 + (n-12) = n by omega) ▸ counts7At12 ⟨n - 12, by omega⟩
-  by_cases h18 : n < 24
-  · exact (show 18 + (n-18) = n by omega) ▸ counts7At18 ⟨n - 18, by omega⟩
-  by_cases h24 : n < 30
-  · exact (show 24 + (n-24) = n by omega) ▸ counts7At24 ⟨n - 24, by omega⟩
-  by_cases h30 : n < 36
-  · exact (show 30 + (n-30) = n by omega) ▸ counts7At30 ⟨n - 30, by omega⟩
-  by_cases h36 : n < 42
-  · exact (show 36 + (n-36) = n by omega) ▸ counts7At36 ⟨n - 36, by omega⟩
-  by_cases h42 : n < 48
-  · exact (show 42 + (n-42) = n by omega) ▸ counts7At42 ⟨n - 42, by omega⟩
-  by_cases h48 : n < 54
-  · exact (show 48 + (n-48) = n by omega) ▸ counts7At48 ⟨n - 48, by omega⟩
-  by_cases h54 : n < 60
-  · exact (show 54 + (n-54) = n by omega) ▸ counts7At54 ⟨n - 54, by omega⟩
-  by_cases h60 : n < 66
-  · exact (show 60 + (n-60) = n by omega) ▸ counts7At60 ⟨n - 60, by omega⟩
-  exact (show 66 + (n-66) = n by omega) ▸ counts7At66 ⟨n - 66, by omega⟩
-private lemma counts7From72 (n : ℕ) (lo : 72 ≤ n) (hi : n < 121) : check7 n := by
-  by_cases h72 : n < 78
-  · exact (show 72 + (n-72) = n by omega) ▸ counts7At72 ⟨n - 72, by omega⟩
-  by_cases h78 : n < 84
-  · exact (show 78 + (n-78) = n by omega) ▸ counts7At78 ⟨n - 78, by omega⟩
-  by_cases h84 : n < 90
-  · exact (show 84 + (n-84) = n by omega) ▸ counts7At84 ⟨n - 84, by omega⟩
-  by_cases h90 : n < 96
-  · exact (show 90 + (n-90) = n by omega) ▸ counts7At90 ⟨n - 90, by omega⟩
-  by_cases h96 : n < 102
-  · exact (show 96 + (n-96) = n by omega) ▸ counts7At96 ⟨n - 96, by omega⟩
-  by_cases h102 : n < 108
-  · exact (show 102 + (n-102) = n by omega) ▸ counts7At102 ⟨n - 102, by omega⟩
-  by_cases h108 : n < 114
-  · exact (show 108 + (n-108) = n by omega) ▸ counts7At108 ⟨n - 108, by omega⟩
-  by_cases h114 : n < 120
-  · exact (show 114 + (n-114) = n by omega) ▸ counts7At114 ⟨n - 114, by omega⟩
-  exact (show 120 + (n-120) = n by omega) ▸ counts7At120 ⟨n - 120, by omega⟩
-private lemma counts7 (n : ℕ) (lo : 0 ≤ n) (hi : n < 121) : check7 n := by
-  by_cases h0 : n < 72
-  · exact counts7From0 n (by omega) (by omega)
-  exact counts7From72 n (by omega) (by omega)
+private lemma counts7From0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 72) : check7 n :=
+  (HoldsOn.block counts7At0 |>.extend counts7At6 |>.extend counts7At12 |>.extend counts7At18
+    |>.extend counts7At24 |>.extend counts7At30 |>.extend counts7At36 |>.extend counts7At42
+    |>.extend counts7At48 |>.extend counts7At54 |>.extend counts7At60 |>.extend counts7At66) n lo hi
+private lemma counts7From72 (n : ℕ) (lo : 72 ≤ n) (hi : n < 121) : check7 n :=
+  (HoldsOn.block counts7At72 |>.extend counts7At78 |>.extend counts7At84 |>.extend counts7At90
+    |>.extend counts7At96 |>.extend counts7At102 |>.extend counts7At108 |>.extend counts7At114
+    |>.extend counts7At120) n lo hi
+private lemma counts7 (n : ℕ) (lo : 0 ≤ n) (hi : n < 121) : check7 n :=
+  HoldsOn.append counts7From0 counts7From72 n lo hi
 private lemma count (k : K) (b : Bool) (x : Fin (m k)) : cnt k b x=tab k b x.val := by
   have step : atIndex k x.val := by
     fin_cases k

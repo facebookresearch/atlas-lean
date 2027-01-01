@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Factorization.Defs
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisor
+public import MathlibExt.NumberTheory.PrimitiveDivisor
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Rat.Cast.Order
@@ -167,7 +168,10 @@ private theorem sigmaBiunitary_prod_dvd (n : ℕ) (hn : n ≠ 0) (s : Finset ℕ
   rw [sigmaBiunitary_prod n hn]
   exact Finset.prod_dvd_prod_of_subset _ _ _ hs
 
-private theorem sigmaBiunitary_ratio_prod (n : ℕ) (hn : n ≠ 0) :
+/-- **The abundancy ratio as a product.** For $n \ne 0$, $\sigma^{**}(n) / n$ is the product over
+the prime factors $p$ of $n$ of $\sigma^{**}(p^{e_p}) / p^{e_p}$, where $e_p$ is the exponent of $p$
+in $n$. -/
+public theorem sigmaBiunitary_ratio_prod (n : ℕ) (hn : n ≠ 0) :
     (sigmaBiunitary n : ℚ) / n =
       ∏ p ∈ n.primeFactors, (sigmaBiunitary (p ^ n.factorization p) : ℚ) /
         (p : ℚ) ^ n.factorization p := by
@@ -194,7 +198,9 @@ private theorem sigmaBiunitary_ratio_bound (n : ℕ) (hn : n ≠ 0) (s : Finset 
   simpa only [Nat.cast_pow] using sigmaBiunitary_ratio_ge_one
     (p ^ n.factorization p) (pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero)
 
-private theorem not_thirtyTwo_dvd_sigmaBiunitary (n : ℕ) (hn : n ≠ 0)
+/-- **32 does not divide $\sigma^{**}(n)$.** If $\sigma^{**}(n) = 3 n$ with $n \ne 0$ and $2^4$
+exactly divides $n$, then $32$ does not divide $\sigma^{**}(n)$. -/
+public theorem not_thirtyTwo_dvd_sigmaBiunitary (n : ℕ) (hn : n ≠ 0)
     (hσ : sigmaBiunitary n = 3 * n) (he : n.factorization 2 = 4) :
     ¬ 32 ∣ sigmaBiunitary n := by
   intro h
@@ -218,64 +224,6 @@ private theorem force_prime (n p q : ℕ) (hn : n ≠ 0) (hσ : sigmaBiunitary n
   rw [hσ] at h
   exact (hq.dvd_mul.mp h).resolve_left
     (fun hqdiv => hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp hqdiv))
-
-private theorem prime_power_sum (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
-    sigmaBiunitary (p ^ e) = ∑ i ∈ Finset.range (e + 1),
-      if 2 * i = e then 0 else p ^ i := by
-  have hmem (i : ℕ) (hi : i ≤ e) :
-      gcdUnitary (p ^ i) (p ^ e / p ^ i) = 1 ↔ 2 * i ≠ e := by
-    rw [Nat.pow_div hi hp.pos]
-    constructor
-    · intro h hmid
-      have heq : e - i = i := by omega
-      have hm : p ^ i ∈ (p ^ i).unitaryDivisors := by
-        simp [Nat.unitaryDivisors_prime_pow hp]
-      rw [heq] at h
-      have hle := le_gcdUnitary hm hm
-      rw [h] at hle
-      exact (Nat.one_lt_pow (by omega : i ≠ 0) hp.one_lt).not_ge hle
-    · intro hmid
-      obtain ⟨h₁, h₂⟩ := gcdUnitary_mem_unitaryDivisors
-        (pow_ne_zero i hp.ne_zero) (pow_ne_zero (e - i) hp.ne_zero)
-      simp only [Nat.unitaryDivisors_prime_pow hp, Finset.mem_insert,
-        Finset.mem_singleton] at h₁ h₂
-      rcases h₁ with h | h
-      · exact h
-      rcases h₂ with h' | h'
-      · exact h'
-      have heq := Nat.pow_right_injective hp.two_le (h.symm.trans h')
-      omega
-  rw [sigmaBiunitary, biunitaryDivisors, Finset.sum_filter, Nat.sum_divisors_prime_pow hp]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp [hmem i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), ite_not]
-
-private theorem prime_power_blocks (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
-    sigmaBiunitary (p ^ e) = (p ^ (e / 2 + 1) + 1) *
-      ∑ i ∈ Finset.range ((e + 1) / 2), p ^ i := by
-  let n := e / 2 + 1
-  let k := (e + 1) / 2
-  have hsplit : e + 1 = n + k := by dsimp [n, k]; omega
-  have hblocks : n = k ∨ n = k + 1 := by dsimp [n, k]; omega
-  let f (i : ℕ) := if 2 * i = e then 0 else p ^ i
-  have low : ∑ i ∈ Finset.range k, f i = ∑ i ∈ Finset.range k, p ^ i := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    have := Finset.mem_range.mp hi
-    simp [f, show 2 * i ≠ e by omega]
-  have lowBlock : ∑ i ∈ Finset.range n, f i = ∑ i ∈ Finset.range k, p ^ i := by
-    rcases hblocks with h | h
-    · rwa [h]
-    · rw [h, Finset.sum_range_succ, low]
-      simp [f, show 2 * k = e by omega]
-  rw [prime_power_sum p e hp he]
-  change (∑ i ∈ Finset.range (e + 1), f i) =
-    (p ^ n + 1) * (∑ i ∈ Finset.range k, p ^ i)
-  rw [hsplit, Finset.sum_range_add, lowBlock, add_mul, one_mul, add_comm, Finset.mul_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  simp [f, show 2 * (n + i) ≠ e by omega, pow_add]
 
 private theorem prime_power_two (p : ℕ) (hp : p.Prime) :
     sigmaBiunitary (p ^ 2) = 1 + p ^ 2 := by
@@ -454,7 +402,7 @@ private theorem five_exponent_eq_two (n : ℕ) (hn : n ≠ 0)
 
 private theorem even_prime_power_sum (p e : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (he : 0 < e) : 2 ∣ sigmaBiunitary (p ^ e) := by
-  rw [prime_power_blocks p e hp he]
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum hp e he]
   exact dvd_mul_of_dvd_left (even_iff_two_dvd.mp
     ((show Odd (p ^ (e / 2 + 1)) from (hp.odd_of_ne_two hp2).pow).add_odd odd_one)) _
 
@@ -471,18 +419,22 @@ private theorem odd_prime_product_dvd_sigma (n : ℕ) (hn : n ≠ 0) (s : Finset
     (fun p hp => even_prime_power_sum p _ (hs p hp).1 (hs p hp).2.2
       ((hs p hp).1.dvd_iff_one_le_factorization hn |>.mp (hs p hp).2.1))
 
-private theorem three_formula (f t η : ℕ) (hη : η ≤ 1) (hft : f + 1 + η = 2 * t)
+/-- **The biunitary divisor sum of a power of three.** If $\eta \le 1$, $f > 0$ and
+$f + 1 + \eta = 2 t$, then $2 \sigma^{**}(3^f) = (3^t + 1)(3^{t - \eta} - 1)$. -/
+public theorem three_formula (f t η : ℕ) (hη : η ≤ 1) (hft : f + 1 + η = 2 * t)
     (hf : 0 < f) : 2 * sigmaBiunitary (3 ^ f) =
       (3 ^ t + 1) * (3 ^ (t - η) - 1) := by
   have ht : f / 2 + 1 = t := by omega
   have hk : (f + 1) / 2 = t - η := by omega
-  rw [prime_power_blocks 3 f Nat.prime_three hf, ht, hk]
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_three f hf, ht, hk]
   calc
     2 * ((3 ^ t + 1) * ∑ i ∈ Finset.range (t - η), 3 ^ i) =
         (3 ^ t + 1) * ((∑ i ∈ Finset.range (t - η), 3 ^ i) * (3 - 1)) := by ring
     _ = _ := by rw [geom_sum_mul_of_one_le (by decide : 1 ≤ (3 : ℕ))]
 
-private theorem primitive_minus_outside (k : ℕ) (hk : 5 ≤ k) :
+/-- **A primitive prime divisor of $3^k - 1$ outside $\{2, 3, 5, 13\}$.** For $k \ge 5$, the
+sequence $3^m - 1$ has a primitive prime divisor of index $k$ not in $\{2, 3, 5, 13\}$. -/
+public theorem primitive_minus_outside (k : ℕ) (hk : 5 ≤ k) :
     ∃ q, IntegerSequence.IsPrimitivePrimeDivisor (fun m => (3 : ℤ) ^ m - 1) k q ∧
       q ∉ ({2, 3, 5, 13} : Finset ℕ) := by
   obtain ⟨q, hq⟩ := bangZsigmondy_exists_primitivePrimeDivisor (a := 3) (b := 1)
@@ -661,7 +613,9 @@ private theorem not_four_odd_primes (n : ℕ) (hn : n ≠ 0)
     hqout.2.1, hqout.2.2.1, hqout.2.2.2, ne_comm] at hd
   exact not_thirtyTwo_dvd_sigmaBiunitary n hn hσ he hd
 
-private theorem not_prime_dvd_sigma_prime_power (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
+/-- **A prime does not divide the biunitary divisor sum of its powers.** For a prime $p$ and
+$e > 0$, $p$ does not divide $\sigma^{**}(p^e)$. -/
+public theorem not_prime_dvd_sigma_prime_power (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
     ¬ p ∣ sigmaBiunitary (p ^ e) := by
   let k := (e + 1) / 2
   have hk : 0 < k := by dsimp [k]; omega
@@ -670,7 +624,7 @@ private theorem not_prime_dvd_sigma_prime_power (p e : ℕ) (hp : p.Prime) (he :
     nth_rw 1 [show k = k - 1 + 1 by omega]
     rw [Finset.sum_range_succ']
     simp [pow_succ', Finset.mul_sum, add_comm]
-  rw [prime_power_blocks p e hp he]
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum hp e he]
   change ¬ p ∣ (p ^ (e / 2 + 1) + 1) * ∑ i ∈ Finset.range k, p ^ i
   rw [hs, Nat.dvd_iff_mod_eq_zero]
   simp [Nat.mul_mod, Nat.add_mod, Nat.pow_mod, Nat.mod_eq_of_lt hp.one_lt]

@@ -15,11 +15,11 @@ Let $H_\alpha$ be the self-adjoint realization of $\tau u=r^{-1}(-(pu')'+qu)$ in
 
 ## Proof depends on
 
+- [Boundary tests for absence of subordinacy and for the selected solution](../../../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/subordinacy-and-weyl-boundary-values/boundary-tests-for-absence-and-selected-subordinacy.md): for the boundary test of the solution selected by the left condition.
+- [Divided difference of the Weyl coefficient](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/normal-operator-coefficient-measures/green-rows-in-scalar-spectral-coordinates/divided-difference-of-the-weyl-coefficient.md), [Spectral coordinate of the right Weyl solution](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/normal-operator-coefficient-measures/green-rows-in-scalar-spectral-coordinates/spectral-coordinate-of-the-right-weyl-solution.md), [Conjugation of the normalized right solution and Weyl coefficient](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/normal-operator-coefficient-measures/green-rows-in-scalar-spectral-coordinates/conjugation-of-the-normalized-weyl-solution.md) and [Weighted mass of the scalar Weyl measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/normal-operator-coefficient-measures/green-rows-in-scalar-spectral-coordinates/weighted-mass-of-the-scalar-weyl-measure.md): for the Herglotz representation of the Weyl coefficient with measure $\mu_\alpha$.
+- [Almost-everywhere density from the boundary imaginary part](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/pointwise-density-tests-at-the-real-boundary/almost-everywhere-density-from-the-boundary-imaginary-part.md): for the carrier of the singular component.
+- [Full vertical boundary values for a Herglotz function](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/complex-boundary-values-of-half-plane-self-maps/full-vertical-boundary-values-for-a-herglotz-function.md): for finite boundary limits at Lebesgue-almost every energy.
 - [Essential closure of energies without a subordinate solution](essential-closure-of-energies-without-a-subordinate-solution.md): the no-subordinate set does not depend on the angle. An interval contained in it is disjoint from the selected subordinate set for each angle, so the carrier statement excludes singular mass there.
-
-## Expansion
-
-Attach the selected-direction Weyl test in Corollary 9.25 and the singular carrier and full boundary-limit results in (3.79), Theorem 3.27 and Corollary 3.29: the exceptional set where the modulus is unbounded without imaginary-part blow-up is Lebesgue-null.
 
 ## Sources
 

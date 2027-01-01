@@ -8,10 +8,6 @@ $$
 
 A function $f \in \mathcal F$ is called *good* if $f$ is sub-additive and $f(0) = 0$; equivalently $f(0) = 0$ and $f = f \otimes f$, or $f = \bar f$. The condition $f(0) = 0$ cannot be dropped from the second form: the absorbing zero $\varepsilon$ ($+\infty$ for $t \ge 0$) satisfies $\varepsilon \otimes \varepsilon = \varepsilon$ but is not good, and its closure is $\delta_0$.
 
-## Depends on
-
-- [Min-plus convolution and deconvolution](min-plus-convolution-and-deconvolution.md)
-
 ## Sources
 
 - J.-Y. Le Boudec and P. Thiran, *Network Calculus: A Theory of Deterministic Queuing Systems for the Internet*, Lecture Notes in Computer Science 2050, Springer, 2001; online version of 2022, <https://leboudec.github.io/netcal/latex/netCalBook.pdf>, whose numbering is used here, Section 3.1.7, Definition 3.1.11 (sub-additive function), Section 3.1.8, Definition 3.1.12 (sub-additive closure) and Corollary 3.1.1, and Section 1.2.3, Definition 1.2.4 (good functions).

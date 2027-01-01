@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/three-stage-gene-expression/protein-count.md"}], "id": "af_80cde3d2b3a1beb86576d5b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ThreeStageGeneExpression.proteinCount"}}]}

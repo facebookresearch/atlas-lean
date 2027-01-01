@@ -1,6 +1,6 @@
 # Quadratic form of the Gramian
 
-For every $\eta \in E$,
+Let $E$ and $U$ be complete real inner product spaces, $A : E \to E$ and $B : U \to E$ bounded linear maps, $T \in \mathbb{R}$, and $W_T$ the [controllability Gramian](gramian.md). For every $\eta \in E$,
 
 $$\langle \eta, W_T \eta \rangle = \int_0^T \lVert B^* e^{sA^*} \eta \rVert^2 \, ds.$$
 

@@ -522,16 +522,6 @@ section Rewriting
 
 variable {C : Circuit ι ν} {I : ι → Bool}
 
-private theorem termDerives_toTerm {e : CircuitExpr ι ν} {b : Bool} (h : C.Derives I e b) :
-    TermDerives C I e.toTerm b := by
-  induction h with
-  | input i => exact .input i
-  | var _ ih => exact .var ih
-  | not _ ih => exact .not ih
-  | or_left _ ih => exact .or_left ih
-  | or_right _ ih => exact .or_right ih
-  | or_false _ _ ih₁ ih₂ => exact .or_false ih₁ ih₂
-
 private theorem derives_of_termDerives {t : CircuitTerm ι ν} {b : Bool}
     (h : TermDerives C I t b) : ∀ e : CircuitExpr ι ν, e.toTerm = t → C.Derives I e b := by
   induction h with

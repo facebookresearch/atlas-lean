@@ -63,13 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The polynomial-time many-one reduction is proved and re-exported by the module
-header above; only NP membership remains wanted here.
+Membership in `Cslib.Complexity.NP` is proved by `steinerTreeLineGraphs_mem_NP` in
+`CSLibExt.Complexity.NPComplete.SteinerTreeLineGraphsMemNP`. The polynomial-time many-one
+reduction is proved and re-exported by the module header above.
 -/
-
-/-- **STEINER TREE IN GRAPHS with unit weights belongs to NP for line graphs.** A yes-instance has
-a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted steinerTreeLineGraphs_mem_NP :
-    steinerTreeLineGraphsDec ∈ Cslib.Complexity.NP
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeLineGraphs

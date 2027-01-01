@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Distributed.AsyncMessagePassing
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Nat.Log
 import CSLibExt.Algorithms.Lean.Graph.BottleneckPath
+import MathlibExt.Combinatorics.SimpleGraph.Lattice.CycleRank
 
 /-!
 # Gallager–Humblet–Spira fragment invariants and progress
@@ -194,67 +195,27 @@ private lemma exists_isMinimumSpanningTree {V : Type*} [Finite V] {G : SimpleGra
     (Set.toFinite _) ⟨T₀, hT₀G, hT₀⟩
   exact ⟨T, isMinimumSpanningTree_iff.mpr ⟨hTG, hT, fun H hHG hH ↦ hmin H ⟨hHG, hH⟩⟩⟩
 
-private lemma reachable_sup_edge_iff {V : Type*} {B : SimpleGraph V} {u v a b : V} :
-    (B ⊔ SimpleGraph.edge u v).Reachable a b ↔
-      B.Reachable a b ∨ B.Reachable a u ∧ B.Reachable v b ∨
-        B.Reachable a v ∧ B.Reachable u b := by
-  constructor
-  · intro h
-    rw [SimpleGraph.reachable_iff_reflTransGen] at h
-    induction h with
-    | refl => exact Or.inl SimpleGraph.Reachable.rfl
-    | @tail c d _ hcd ih =>
-      rw [SimpleGraph.sup_adj, SimpleGraph.edge_adj] at hcd
-      rcases hcd with hcd | ⟨⟨hc, hd⟩ | ⟨hc, hd⟩, -⟩
-      · rcases ih with h | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-        · exact Or.inl (h.trans hcd.reachable)
-        · exact Or.inr (Or.inl ⟨h₁, h₂.trans hcd.reachable⟩)
-        · exact Or.inr (Or.inr ⟨h₁, h₂.trans hcd.reachable⟩)
-      · subst hc hd
-        rcases ih with h | ⟨h₁, h₂⟩ | ⟨h₁, -⟩
-        · exact Or.inr (Or.inl ⟨h, SimpleGraph.Reachable.rfl⟩)
-        · exact Or.inl (h₁.trans h₂.symm)
-        · exact Or.inl h₁
-      · subst hc hd
-        rcases ih with h | ⟨h₁, -⟩ | ⟨h₁, h₂⟩
-        · exact Or.inr (Or.inr ⟨h, SimpleGraph.Reachable.rfl⟩)
-        · exact Or.inl h₁
-        · exact Or.inl (h₁.trans h₂.symm)
-  · have huv : (B ⊔ SimpleGraph.edge u v).Reachable u v := by
-      by_cases h : u = v
-      · subst h
-        exact SimpleGraph.Reachable.rfl
-      · exact SimpleGraph.Adj.reachable (by simp [SimpleGraph.edge_adj, h])
-    rintro (h | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
-    · exact h.mono le_sup_left
-    · exact (h₁.mono le_sup_left).trans (huv.trans (h₂.mono le_sup_left))
-    · exact (h₁.mono le_sup_left).trans (huv.symm.trans (h₂.mono le_sup_left))
+private lemma mem_fragment_union_of_reachable {V : Type*} {G : SimpleGraph V} {s : State G}
+    {u v x y : V} (hx : x ∈ s.fragment u ∪ s.fragment v) (hxy : s.branch.Reachable x y) :
+    y ∈ s.fragment u ∪ s.fragment v :=
+  hx.imp (fun h ↦ h.trans hxy) (fun h ↦ h.trans hxy)
 
 private lemma fragment_join_of_mem {V : Type*} {G : SimpleGraph V} {s : State G} {u v x : V}
     (hx : x ∈ s.fragment u ∪ s.fragment v) :
     (join s u v).fragment x = s.fragment u ∪ s.fragment v := by
   ext y
-  change (s.branch ⊔ SimpleGraph.edge u v).Reachable x y ↔
-    s.branch.Reachable u y ∨ s.branch.Reachable v y
-  change s.branch.Reachable u x ∨ s.branch.Reachable v x at hx
-  rw [reachable_sup_edge_iff]
-  rcases hx with hx | hx
-  · constructor
-    · rintro (h | ⟨-, h⟩ | ⟨-, h⟩)
-      · exact Or.inl (hx.trans h)
-      · exact Or.inr h
-      · exact Or.inl h
-    · rintro (h | h)
-      · exact Or.inl (hx.symm.trans h)
-      · exact Or.inr (Or.inl ⟨hx.symm, h⟩)
-  · constructor
-    · rintro (h | ⟨-, h⟩ | ⟨-, h⟩)
-      · exact Or.inr (hx.trans h)
-      · exact Or.inr h
-      · exact Or.inl h
-    · rintro (h | h)
-      · exact Or.inr (Or.inr ⟨hx.symm, h⟩)
-      · exact Or.inl (hx.symm.trans h)
+  change (s.branch ⊔ SimpleGraph.edge u v).Reachable x y ↔ _
+  rw [StatMech.Lattice.reachable_sup_edge]
+  constructor
+  · rintro (h | ⟨-, h⟩ | ⟨-, h⟩)
+    · exact mem_fragment_union_of_reachable hx h
+    · exact Or.inr h
+    · exact Or.inl h
+  · rcases hx with hx | hx <;> rintro (hy | hy)
+    · exact Or.inl (hx.symm.trans hy)
+    · exact Or.inr (Or.inl ⟨hx.symm, hy⟩)
+    · exact Or.inr (Or.inr ⟨hx.symm, hy⟩)
+    · exact Or.inl (hx.symm.trans hy)
 
 private lemma fragment_join_of_notMem {V : Type*} {G : SimpleGraph V} {s : State G}
     {u v x : V} (hx : x ∉ s.fragment u ∪ s.fragment v) :
@@ -262,7 +223,7 @@ private lemma fragment_join_of_notMem {V : Type*} {G : SimpleGraph V} {s : State
   ext y
   change (s.branch ⊔ SimpleGraph.edge u v).Reachable x y ↔ s.branch.Reachable x y
   change ¬(s.branch.Reachable u x ∨ s.branch.Reachable v x) at hx
-  rw [reachable_sup_edge_iff]
+  rw [StatMech.Lattice.reachable_sup_edge]
   constructor
   · rintro (h | ⟨h, -⟩ | ⟨h, -⟩)
     · exact h
@@ -270,32 +231,15 @@ private lemma fragment_join_of_notMem {V : Type*} {G : SimpleGraph V} {s : State
     · exact absurd (Or.inr h.symm) hx
   · exact Or.inl
 
-private lemma level_join_of_lt {V : Type*} {G : SimpleGraph V} {s : State G} {u v x : V}
-    (hx : x ∈ s.fragment u ∪ s.fragment v) (h : s.level u < s.level v) :
-    (join s u v).level x = s.level v := by
-  unfold join
-  dsimp only
-  rw [ite_eq_left hx, ite_eq_right h.ne, max_eq_right h.le]
-
-private lemma level_join_of_eq {V : Type*} {G : SimpleGraph V} {s : State G} {u v x : V}
-    (hx : x ∈ s.fragment u ∪ s.fragment v) (h : s.level u = s.level v) :
-    (join s u v).level x = s.level u + 1 := by
-  unfold join
-  dsimp only
-  rw [ite_eq_left hx, ite_eq_left h]
+private lemma level_join_of_mem {V : Type*} {G : SimpleGraph V} {s : State G} {u v x : V}
+    (hx : x ∈ s.fragment u ∪ s.fragment v) :
+    (join s u v).level x =
+      if s.level u = s.level v then s.level u + 1 else max (s.level u) (s.level v) := by
+  simp only [join, ite_eq_left hx]
 
 private lemma level_join_of_notMem {V : Type*} {G : SimpleGraph V} {s : State G} {u v x : V}
     (hx : x ∉ s.fragment u ∪ s.fragment v) : (join s u v).level x = s.level x := by
-  unfold join
-  dsimp only
-  rw [ite_eq_right hx]
-
-private lemma level_join_eq {V : Type*} {G : SimpleGraph V} {s : State G} {u v x y : V}
-    (hx : x ∈ s.fragment u ∪ s.fragment v) (hy : y ∈ s.fragment u ∪ s.fragment v) :
-    (join s u v).level x = (join s u v).level y := by
-  unfold join
-  dsimp only
-  rw [ite_eq_left hx, ite_eq_left hy]
+  simp only [join, ite_eq_right hx]
 
 /-- The invariant of reachable states, for every minimum spanning tree at once. -/
 private structure Invariant {V : Type*} [Finite V] {G : SimpleGraph V} (w : G.edgeSet → ℝ)
@@ -348,26 +292,25 @@ private lemma invariant_join {V : Type*} [Finite V] {G : SimpleGraph V} {w : G.e
   level_eq x y hy := by
     by_cases hx : x ∈ s.fragment u ∪ s.fragment v
     · rw [fragment_join_of_mem hx] at hy
-      exact level_join_eq hy hx
+      rw [level_join_of_mem hy, level_join_of_mem hx]
     · rw [fragment_join_of_notMem hx] at hy
-      have hy' : y ∉ s.fragment u ∪ s.fragment v := by
-        rintro (h' | h')
-        · exact hx (Or.inl (h'.trans hy.symm))
-        · exact hx (Or.inr (h'.trans hy.symm))
+      have hy' : y ∉ s.fragment u ∪ s.fragment v :=
+        fun h ↦ hx (mem_fragment_union_of_reachable h hy.symm)
       rw [level_join_of_notMem hx, level_join_of_notMem hy']
       exact hs.level_eq x y hy
   card_le x := by
     by_cases hx : x ∈ s.fragment u ∪ s.fragment v
     · have hdisj : Disjoint (s.fragment u) (s.fragment v) :=
         Set.disjoint_left.mpr fun y hu hv ↦ hc.2.1 (hu.trans hv.symm)
-      rw [fragment_join_of_mem hx, Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _)]
+      rw [level_join_of_mem hx, fragment_join_of_mem hx,
+        Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _)]
       rcases hc.2.2.2.2 with hlt | ⟨heq, -⟩
-      · rw [level_join_of_lt hx hlt]
+      · rw [ite_eq_right hlt.ne, max_eq_right hlt.le]
         exact (hs.card_le v).trans (Nat.le_add_left _ _)
       · have h₁ := hs.card_le u
         have h₂ := hs.card_le v
         rw [← heq] at h₂
-        rw [level_join_of_eq hx heq, pow_succ, mul_two]
+        rw [ite_eq_left heq, pow_succ, mul_two]
         exact Nat.add_le_add h₁ h₂
     · rw [fragment_join_of_notMem hx, level_join_of_notMem hx]
       exact hs.card_le x
@@ -448,6 +391,13 @@ private lemma not_halted_of_stepAt {V : Type*} [Finite V] {G : SimpleGraph V}
   · exact hc.1
   · exact hc.1
 
+private lemma exists_stepAt_of_not_halted {V : Type*} [inst : Finite V] {G : SimpleGraph V}
+    {w : G.edgeSet → ℝ} (hw : Function.Injective w) (hG : G.Connected)
+    {s : State G} (hs : Reachable w s) (hh : ¬s.Halted) : ∃ p t, StepAt w s p t := by
+  obtain ⟨u, v, h, hc⟩ := exists_canJoin w hG
+    (fun a b hab hr ↦ ((invariant_of_reachable hw hs).rejected a b hab hr).1) hh
+  exact ⟨u, join s u v, u, v, h, SimpleGraph.Reachable.refl u, Or.inr ⟨hc, rfl⟩⟩
+
 private lemma exists_halted {V : Type*} [Finite V] {G : SimpleGraph V} {w : G.edgeSet → ℝ}
     (hw : Function.Injective w) (hG : G.Connected) {s : State G} (hs : Reachable w s) :
     ∃ t : State G, Relation.ReflTransGen (fun a b ↦ ∃ p, StepAt w a p b) s t ∧ t.Halted := by
@@ -456,13 +406,10 @@ private lemma exists_halted {V : Type*} [Finite V] {G : SimpleGraph V} {w : G.ed
   | _ n ih =>
     by_cases hh : s.Halted
     · exact ⟨s, Relation.ReflTransGen.refl, hh⟩
-    · obtain ⟨u, v, h, hc⟩ := exists_canJoin w hG
-        (fun a b hab hr ↦ ((invariant_of_reachable hw hs).rejected a b hab hr).1) hh
-      have hstep : StepAt w s u (join s u v) :=
-        ⟨u, v, h, SimpleGraph.Reachable.refl u, Or.inr ⟨hc, rfl⟩⟩
+    · obtain ⟨p, s', hstep⟩ := exists_stepAt_of_not_halted hw hG hs hh
       obtain ⟨t, hrt, ht⟩ := ih _ (hn ▸ potential_lt hstep)
-        (Relation.ReflTransGen.tail hs ⟨u, hstep⟩) rfl
-      exact ⟨t, Relation.ReflTransGen.head ⟨u, hstep⟩ hrt, ht⟩
+        (Relation.ReflTransGen.tail hs ⟨p, hstep⟩) rfl
+      exact ⟨t, Relation.ReflTransGen.head ⟨p, hstep⟩ hrt, ht⟩
 
 private lemma isTree_induce_fragment {V : Type*} {G : SimpleGraph V} {s : State G}
     (h : s.branch.IsAcyclic) (u : V) : (s.branch.induce (s.fragment u)).IsTree := by
@@ -510,17 +457,15 @@ private lemma eventually_halted {V : Type*} [Finite V] {G : SimpleGraph V}
           exact potential_lt hp
         · exact (potential_lt hp).trans h'
   have hdec (k : ℕ) (hk : ¬(ss k).Halted) : ∃ j, potential (ss j) < potential (ss k) := by
-    obtain ⟨u, v, h, hc⟩ := exists_canJoin w hG
-      (fun a b hab hr ↦ ((invariant_of_reachable hw (hreach k)).rejected a b hab hr).1) hk
-    obtain ⟨j, hkj, hproc, hdel⟩ := hfair u k
+    obtain ⟨p, hp⟩ := exists_stepAt_of_not_halted hw hG (hreach k) hk
+    obtain ⟨j, hkj, hproc, hdel⟩ := hfair p k
     rcases hmono k j hkj with heq | hlt
     · refine ⟨j + 1, ?_⟩
       rcases (hstep j).1 hdel with hst | ⟨hno, -⟩
       · rw [← heq]
         exact potential_lt hst
-      · refine absurd ?_ hno
-        rw [heq, hproc]
-        exact ⟨join (ss k) u v, u, v, h, SimpleGraph.Reachable.refl u, Or.inr ⟨hc, rfl⟩⟩
+      · rw [heq, hproc] at hno
+        exact absurd hp hno
     · exact ⟨j, hlt⟩
   classical
   have hex : ∃ n, ∃ k, potential (ss k) = n := ⟨_, 0, rfl⟩

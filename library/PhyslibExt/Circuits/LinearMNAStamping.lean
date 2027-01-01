@@ -19,6 +19,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Combinatorics.Graph.ArcNetwork
 public import PhyslibExt.Circuits.NetworkStorageBalance
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Linear modified nodal analysis stamping
@@ -221,117 +222,6 @@ def satisfiesStampedEquations {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
     (∀ t : ℝ, (voltageSourceIncidence B Sset)ᵀ *ᵥ v t =
       fun e : ↥Sset => sourceVal (e : Fin nB))
 
-/-! ### Private proof helpers -/
-
-private theorem restrictVector_apply {nB : ℕ} (s : Finset (Fin nB)) (u : Fin nB → ℝ)
-    (e : ↥s) : restrictVector s u e = u (e : Fin nB) := rfl
-
-private theorem sum_subtype_eq_sum_mem {nB : ℕ} (s : Finset (Fin nB)) (f : Fin nB → ℝ) :
-    (∑ e : ↥s, f e) = ∑ e ∈ s, f e := by
-  have h := Finset.sum_attach s f
-  rwa [← Finset.univ_eq_attach] at h
-
-private theorem diagonal_mulVec_pt {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (d : κ → ℝ) (z : κ → ℝ) (e : κ) :
-    (Matrix.diagonal d *ᵥ z) e = d e * z e := by
-  simp only [Matrix.mulVec, dotProduct, Matrix.diagonal_apply]
-  rw [Finset.sum_eq_single e]
-  · simp
-  · intro j _ hje
-    rw [ite_eq_right (fun h => hje h.symm), zero_mul]
-  · intro h
-    exact absurd (Finset.mem_univ e) h
-
-private theorem differentiableAt_pi_apply {ι : Type*} [Fintype ι] {f : ℝ → ι → ℝ}
-    {t : ℝ} (h : DifferentiableAt ℝ f t) (m : ι) :
-    DifferentiableAt ℝ (fun s => f s m) t := by
-  have hL : DifferentiableAt ℝ
-      (⇑(ContinuousLinearMap.proj (R := ℝ) (φ := fun _ => ℝ) m)) (f t) :=
-    ContinuousLinearMap.differentiableAt
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ => ℝ) m)
-  have hC := DifferentiableAt.fun_comp' (f := f) (x := t) hL h
-  simpa only [ContinuousLinearMap.proj_apply] using hC
-
-private theorem deriv_pi_apply {ι : Type*} [Fintype ι] {f : ℝ → ι → ℝ} {t : ℝ}
-    (h : DifferentiableAt ℝ f t) (m : ι) : deriv (fun s => f s m) t = deriv f t m := by
-  have hCLM : HasFDerivAt
-      (⇑(ContinuousLinearMap.proj (R := ℝ) (φ := fun _ => ℝ) m))
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ => ℝ) m) (f t) :=
-    ContinuousLinearMap.hasFDerivAt
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ => ℝ) m)
-  have hC := HasFDerivAt.comp t hCLM h.hasFDerivAt
-  have hD : HasDerivAt (fun s => f s m)
-      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ => ℝ) m).comp (fderiv ℝ f t)) 1) t :=
-    hC.hasDerivAt
-  have hderiv : deriv f t = fderiv ℝ f t 1 := rfl
-  rw [hD.deriv, hderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply]
-
-private theorem mulVec_deriv_apply {κ : Type*} {n : ℕ}
-    (A : Matrix κ (Fin n) ℝ)
-    {v : ℝ → Fin n → ℝ} {t : ℝ} (hv : DifferentiableAt ℝ v t) (i : κ) :
-    (A *ᵥ deriv v t) i = deriv (fun s => (A *ᵥ v s) i) t := by
-  simp only [Matrix.mulVec, dotProduct]
-  rw [deriv_fun_sum (fun j _ => ((differentiableAt_pi_apply hv j).const_mul (A i j)))]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [deriv_const_mul _ (differentiableAt_pi_apply hv j), deriv_pi_apply hv j]
-
-private theorem capacitorIncidence_transpose_mulVec_apply {nN nB : ℕ}
-    (B : Matrix (Fin nN) (Fin nB) ℝ) (Cset : Finset (Fin nB)) (w : Fin nN → ℝ)
-    (e : ↥Cset) :
-    ((capacitorIncidence B Cset)ᵀ *ᵥ w) e = (Bᵀ *ᵥ w) (e : Fin nB) := by
-  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, capacitorIncidence]
-
-private theorem resistorIncidence_transpose_mulVec_apply {nN nB : ℕ}
-    (B : Matrix (Fin nN) (Fin nB) ℝ) (Rset : Finset (Fin nB)) (w : Fin nN → ℝ)
-    (e : ↥Rset) :
-    ((resistorIncidence B Rset)ᵀ *ᵥ w) e = (Bᵀ *ᵥ w) (e : Fin nB) := by
-  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, resistorIncidence]
-
-private theorem inductorIncidence_transpose_mulVec_apply {nN nB : ℕ}
-    (B : Matrix (Fin nN) (Fin nB) ℝ) (Lset : Finset (Fin nB)) (w : Fin nN → ℝ)
-    (e : ↥Lset) :
-    ((inductorIncidence B Lset)ᵀ *ᵥ w) e = (Bᵀ *ᵥ w) (e : Fin nB) := by
-  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, inductorIncidence]
-
-private theorem voltageSourceIncidence_transpose_mulVec_apply {nN nB : ℕ}
-    (B : Matrix (Fin nN) (Fin nB) ℝ) (Sset : Finset (Fin nB)) (w : Fin nN → ℝ)
-    (e : ↥Sset) :
-    ((voltageSourceIncidence B Sset)ᵀ *ᵥ w) e = (Bᵀ *ᵥ w) (e : Fin nB) := by
-  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, voltageSourceIncidence]
-
-private theorem nodalCapacitance_mulVec_apply {nN nB : ℕ}
-    (B : Matrix (Fin nN) (Fin nB) ℝ) (Cset : Finset (Fin nB)) (Cval : Fin nB → ℝ)
-    (w : Fin nN → ℝ) (n : Fin nN) :
-    (nodalCapacitance B Cset Cval *ᵥ w) n =
-      ∑ e : ↥Cset, B n e * (Cval e * ((capacitorIncidence B Cset)ᵀ *ᵥ w) e) := by
-  have hD : (Matrix.diagonal (fun e : ↥Cset => Cval (e : Fin nB)) *ᵥ
-      ((capacitorIncidence B Cset)ᵀ *ᵥ w)) =
-      (fun e : ↥Cset => Cval (e : Fin nB) * ((capacitorIncidence B Cset)ᵀ *ᵥ w) e) :=
-    funext (fun e => diagonal_mulVec_pt _ _ e)
-  simp only [nodalCapacitance]
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hD]
-  simp only [Matrix.mulVec, dotProduct, capacitorIncidence]
-
-private theorem nodalConductance_mulVec_apply {nN nB : ℕ}
-    (B : Matrix (Fin nN) (Fin nB) ℝ) (Rset : Finset (Fin nB)) (Rval : Fin nB → ℝ)
-    (w : Fin nN → ℝ) (n : Fin nN) :
-    (nodalConductance B Rset Rval *ᵥ w) n =
-      ∑ e : ↥Rset, B n e * ((Rval e)⁻¹ * ((resistorIncidence B Rset)ᵀ *ᵥ w) e) := by
-  have hD : (Matrix.diagonal (fun e : ↥Rset => (Rval (e : Fin nB))⁻¹) *ᵥ
-      ((resistorIncidence B Rset)ᵀ *ᵥ w)) =
-      (fun e : ↥Rset => (Rval (e : Fin nB))⁻¹ * ((resistorIncidence B Rset)ᵀ *ᵥ w) e) :=
-    funext (fun e => diagonal_mulVec_pt _ _ e)
-  simp only [nodalConductance]
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hD]
-  simp only [Matrix.mulVec, dotProduct, resistorIncidence]
-
-private theorem inductanceDiagonal_mulVec_apply {nB : ℕ}
-    (Lset : Finset (Fin nB)) (Lval : Fin nB → ℝ) (z : ↥Lset → ℝ) (e : ↥Lset) :
-    (inductanceDiagonal Lset Lval *ᵥ z) e = Lval e * z e := by
-  simp only [inductanceDiagonal]
-  exact diagonal_mulVec_pt _ _ e
-
 /-! ### C. Column-partition conversion -/
 
 /-- The electrical incidence matrix is the negation of the arc
@@ -387,7 +277,7 @@ lemma incidence_mulVec_eq_sum_restricted {nN nB : ℕ}
     Finset.disjoint_union_left.mpr ⟨Finset.disjoint_union_left.mpr ⟨hRS, hLS⟩, hCS⟩
   funext n
   have hclass : ∀ s : Finset (Fin nB), (∑ e : ↥s, B n e * iB e) = ∑ e ∈ s, B n e * iB e :=
-    fun s => sum_subtype_eq_sum_mem s (fun e => B n e * iB e)
+    fun s => Finset.sum_coe_sort s fun e => B n e * iB e
   simp only [Pi.add_apply, Matrix.mulVec, dotProduct, capacitorIncidence, resistorIncidence,
     inductorIncidence, voltageSourceIncidence, restrictVector, hclass]
   rw [← hunion, Finset.sum_union dRLCS, Finset.sum_union dRLC, Finset.sum_union hRL]
@@ -406,13 +296,13 @@ private theorem nodalCapacitance_mulVec_deriv_eq {nN nB : ℕ}
     (hi : ∀ e : Fin nB, e ∈ Cset → i e = Cval e * deriv (fun s => vb s e) t) :
     nodalCapacitance B Cset Cval *ᵥ deriv v t =
       capacitorIncidence B Cset *ᵥ restrictVector Cset i := by
-  funext n
-  rw [nodalCapacitance_mulVec_apply]
-  show _ = ∑ e : ↥Cset, B n e * i e
-  apply Finset.sum_congr rfl
-  intro e _
-  rw [hi e e.property, mulVec_deriv_apply _ hv]
-  simp only [capacitorIncidence_transpose_mulVec_apply, hvb]
+  rw [nodalCapacitance, ← mulVec_mulVec, ← mulVec_mulVec]
+  congr 1
+  funext e
+  rw [mulVec_diagonal, restrictVector, hi e e.property]
+  simp only [hvb]
+  exact congrArg _ (HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
+    (hasDerivAt_pi.1 hv.hasDerivAt j).const_mul (B j e)).deriv.symm
 
 /-- For resistances positive on `Rset` and branch voltages `vb = Bᵀ *ᵥ w`, the conductance block
 applied to `w` equals the resistor incidence applied to `restrictVector Rset i`, for any branch
@@ -423,13 +313,11 @@ private theorem nodalConductance_mulVec_eq {nN nB : ℕ}
     (hvb : vb = Bᵀ *ᵥ w) (i : Fin nB → ℝ) (hi : ∀ e : Fin nB, e ∈ Rset → vb e = Rval e * i e) :
     nodalConductance B Rset Rval *ᵥ w = resistorIncidence B Rset *ᵥ restrictVector Rset i := by
   subst hvb
-  funext n
-  rw [nodalConductance_mulVec_apply]
-  show _ = ∑ e : ↥Rset, B n e * i e
-  apply Finset.sum_congr rfl
-  intro e _
-  rw [resistorIncidence_transpose_mulVec_apply, hi e e.property,
-    inv_mul_cancel_left₀ (hRpos e e.property).ne']
+  rw [nodalConductance, ← mulVec_mulVec, ← mulVec_mulVec]
+  congr 1
+  funext e
+  rw [mulVec_diagonal, inv_mul_eq_iff_eq_mul₀ (hRpos e e.property).ne']
+  exact hi e e.property
 
 /-- Forward stamping: under the stamping hypotheses, branch equations with node potentials and
 restricted inductor currents differentiable on `ℝ` give the stamped equations for the restricted
@@ -487,15 +375,9 @@ theorem satisfiesStampedEquations_of_satisfiesBranchEquations
     intro t
     funext e
     simp only [Pi.sub_apply, Pi.zero_apply]
-    rw [inductanceDiagonal_mulVec_apply]
-    have hfun : (fun s => (fun t => restrictVector Lset (iB t)) s e) =
-        (fun s => iB s (e : Fin nB)) := rfl
-    have h1 := deriv_pi_apply (hiL t) (m := e)
-    rw [hfun] at h1
-    rw [← h1]
-    have hBl : ((inductorIncidence B Lset)ᵀ *ᵥ v t) e = vb t (e : Fin nB) := by
-      rw [inductorIncidence_transpose_mulVec_apply]
-      exact (congrFun (hvb t) (e : Fin nB)).symm
+    rw [inductanceDiagonal, mulVec_diagonal, ← (hasDerivAt_pi.1 (hiL t).hasDerivAt e).deriv]
+    have hBl : ((inductorIncidence B Lset)ᵀ *ᵥ v t) e = vb t (e : Fin nB) :=
+      (congrFun (hvb t) (e : Fin nB)).symm
     have hLe := hL t (e : Fin nB) e.property
     rw [hBl, hLe]
     exact sub_self _
@@ -503,12 +385,7 @@ theorem satisfiesStampedEquations_of_satisfiesBranchEquations
       fun e : ↥Sset => sourceVal (e : Fin nB) := by
     intro t
     funext e
-    show ((voltageSourceIncidence B Sset)ᵀ *ᵥ v t) e = sourceVal (e : Fin nB)
-    rw [voltageSourceIncidence_transpose_mulVec_apply]
-    have hb : (Bᵀ *ᵥ v t) (e : Fin nB) = vb t (e : Fin nB) :=
-      (congrFun (hvb t) _).symm
-    have hSe := hS t (e : Fin nB) e.property
-    rw [hb, hSe]
+    exact (congrFun (hvb t) _).symm.trans (hS t e e.property)
   exact ⟨hground, hnodal, hind, hsrc⟩
 
 /-- Backward assembly: under the stamping hypotheses, stamped equations with node potentials and
@@ -630,21 +507,16 @@ theorem exists_satisfiesBranchEquations_of_satisfiesStampedEquations
       funext (fun s => hiB_L s e he)
     have hderiv : deriv (fun s => iB s e) t = deriv iL t ⟨e, he⟩ := by
       rw [hfun]
-      exact deriv_pi_apply (hiL t) ⟨e, he⟩
+      exact (hasDerivAt_pi.1 (hiL t).hasDerivAt ⟨e, he⟩).deriv
     rw [hderiv]
-    have hBl : ((inductorIncidence B Lset)ᵀ *ᵥ v t) ⟨e, he⟩ = vb t e := by
-      rw [inductorIncidence_transpose_mulVec_apply]
+    have hBl : ((inductorIncidence B Lset)ᵀ *ᵥ v t) ⟨e, he⟩ = vb t e := rfl
     have hindt := congrFun (hind t) (⟨e, he⟩ : ↥Lset)
     simp only [Pi.sub_apply, Pi.zero_apply] at hindt
-    rw [inductanceDiagonal_mulVec_apply, hBl] at hindt
+    rw [inductanceDiagonal, mulVec_diagonal, hBl] at hindt
     exact (eq_of_sub_eq_zero hindt).symm
   have hBS : ∀ (t : ℝ) (e : Fin nB), e ∈ Sset → vb t e = sourceVal e := by
     intro t e he
-    have hBv : ((voltageSourceIncidence B Sset)ᵀ *ᵥ v t) ⟨e, he⟩ = vb t e := by
-      rw [voltageSourceIncidence_transpose_mulVec_apply]
-    have hsrct := congrFun (hsrc t) (⟨e, he⟩ : ↥Sset)
-    rw [hBv] at hsrct
-    exact hsrct
+    exact congrFun (hsrc t) (⟨e, he⟩ : ↥Sset)
   have hkcl' : ∀ t : ℝ, B *ᵥ iB t = j t := by
     intro t
     have hpart_sum :=

@@ -1,26 +1,22 @@
 # Transmission-based false discovery rate for de novo mutations
 
-Suppose $y \ge 1$ putative de novo mutations (DNMs) are called in an individual of generation F1, of which an unknown number $w \in \{0, 1, \dots, y\}$ are real. Assume that each real DNM is independently observed in a given F2 offspring with known probability $q \in (0, 1)$ (about $1/2$, adjusted for detection power), and that false calls are never observed in the F2. Then the number $z$ of putative DNMs observed in the F2 satisfies
+For $y$ putative de novo mutations (DNMs) and a fitted number $\hat w$ of real calls, both nonnegative integers, the **fitted false discovery fraction** is
 
-$$z \mid w \sim \mathrm{Binomial}(w, q),$$
+$$\widehat{\mathrm{FDR}}(y,\hat w)=\frac{\max(y-\hat w,0)}{y}.$$
 
-and the per-trio false discovery rate is estimated by $\widehat{\mathrm{FDR}} = 1 - \hat w / y$, where $\hat w$ maximizes the likelihood over integers $z \le w \le y$.
+The subtraction is truncated at zero and division is real, with division by zero defined to give zero. Thus the fraction is zero if $y=0$ or $\hat w>y$. For $y\ge 1$ and $\hat w\le y$ it [equals the proportion of calls fitted as false](../../false-discovery-fraction-eq.md), $1-\hat w/y$.
 
-**Proposition (closed form).** If $z \ge 1$, the likelihood $L(w) = \binom{w}{z} q^z (1-q)^{w-z}$ satisfies, for $w > z$,
+## Fitting the true count from transmission
 
-$$\frac{L(w)}{L(w - 1)} = \frac{w (1 - q)}{w - z},$$
+For a trio with $y\ge 1$ calls in the parent, let $z$ count the calls observed in the child and let $q\in(0,1)$ be the probability of observing a real call. The [observation model](../../has-law-observed-count.md) supplies the likelihood for the number of real calls. Fit $\hat w$ by [maximizing this likelihood](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/binomial-size-mle.md) over integers from $z$ to $y$.
 
-which is $\ge 1$ iff $w \le z/q$. Hence $L$ increases up to $\lfloor z/q \rfloor$ and decreases after it, and the constrained maximum likelihood estimate is
+The [successive likelihood ratio](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/binomial-size-likelihood-ratio.md) helps compare candidate counts. For [ties](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/is-max-on-binomial-size-iff-floor.md), see the [least fitted false discovery fraction](../../is-least-fitted-false-discovery-fraction.md). For two children, see the [sibling observation counts](../../has-law-sibling-counts.md) and [pattern probabilities](../../measure-real-sibling-pattern.md).
 
-$$\hat w = \min\big(y, \lfloor z / q \rfloor\big)$$
+## Remarks
 
-(when $z/q$ is an integer not exceeding $y$, both $z/q$ and $z/q - 1$ are maximizers). If $z = 0$ then $\hat w = 0$. In particular $\widehat{\mathrm{FDR}} = \max\big(0, 1 - \lfloor z/q \rfloor / y\big)$.
+The source's claims beyond the statement above.
 
-With two F2 siblings and independent transmissions to each, the four observation patterns (seen in neither, first only, second only, both) are multinomial with probabilities $\big((1-q_1)(1-q_2), q_1(1-q_2), (1-q_1)q_2, q_1q_2\big)$ given $w$.
-
-## Expansion
-
-The ratio follows from $\binom{w}{z} / \binom{w-1}{z} = w/(w - z)$. Since $z/q \ge z$, the unimodal likelihood restricted to $[z, y]$ peaks at $\min(y, \lfloor z/q \rfloor)$. For $z = 0$, $L(w) = (1 - q)^w$ is decreasing. Wu et al. take $q$ from simulated DNMs passed through the same pipeline, rather than exactly $1/2$, because detection power is below one and joint calling up-weights variants seen several times; for one human trio, $44$ of $89$ DNMs were seen in the offspring against an expected $89 \times 0.492 \approx 44$, giving $\widehat{\mathrm{FDR}} \approx 0$, consistent with Sanger validation.
+Wu et al. take $q$ from simulated DNMs passed through the same pipeline, rather than exactly $1/2$, because detection power is below one and joint calling up-weights variants seen several times; for one human trio, $44$ of $89$ DNMs were seen in the offspring against an expected $89 \times 0.492 \approx 44$, giving $\widehat{\mathrm{FDR}} \approx 0$, consistent with Sanger validation.
 
 ## Sources
 

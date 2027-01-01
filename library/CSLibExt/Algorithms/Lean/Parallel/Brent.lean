@@ -269,6 +269,18 @@ theorem levelTime_lt {p : ℕ} (hp : 1 ≤ p) (v : Fin n) :
   unfold levelTime
   omega
 
+/-- In Brent's level schedule on $p \ge 1$ processors, a task $v$ of depth less than $e$ runs
+before the first step of level $e$. -/
+private theorem levelTime_lt_offset {p : ℕ} (hp : 1 ≤ p) {v : Fin n} {e : ℕ}
+    (h : depth G v < e) : levelTime G p v < offset G p e :=
+  lt_of_lt_of_le (levelTime_lt G hp v) (offset_add_le G (p := p) h)
+
+/-- In Brent's level schedule on $p \ge 1$ processors, a task $u$ of smaller depth than a task
+$v$ runs in an earlier step than $v$. -/
+private theorem levelTime_lt_levelTime {p : ℕ} (hp : 1 ≤ p) {u v : Fin n}
+    (h : depth G u < depth G v) : levelTime G p u < levelTime G p v :=
+  (levelTime_lt_offset G hp h).trans_le (Nat.le_add_right _ _)
+
 /-- **No step of Brent's level schedule mixes levels.** Let $G$ be a computation DAG and
 $p \ge 1$. If two tasks $u$ and $v$ run in the same step of Brent's level-by-level schedule on
 $p$ processors, then $u$ and $v$ have the same depth. -/
@@ -276,14 +288,8 @@ theorem depth_eq_of_levelTime_eq {p : ℕ} (hp : 1 ≤ p) {u v : Fin n}
     (h : levelTime G p u = levelTime G p v) : depth G u = depth G v := by
   by_contra hne
   rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
-  · have h1 := levelTime_lt G hp u
-    have h2 := offset_add_le G (p := p) hlt
-    have h3 : offset G p (depth G v) ≤ levelTime G p v := Nat.le_add_right _ _
-    omega
-  · have h1 := levelTime_lt G hp v
-    have h2 := offset_add_le G (p := p) hlt
-    have h3 : offset G p (depth G u) ≤ levelTime G p u := Nat.le_add_right _ _
-    omega
+  · exact absurd h (Nat.ne_of_lt (levelTime_lt_levelTime G hp hlt))
+  · exact absurd h (Nat.ne_of_gt (levelTime_lt_levelTime G hp hlt))
 
 /-- **Ranks increase within a level.** In a computation DAG, if tasks $u$ and $v$ have the same
 depth and $u$ has a smaller number than $v$, then the rank of $u$ is smaller than the rank of
@@ -308,12 +314,7 @@ It runs the tasks level by level, in order of depth, each level of $L_d$ tasks i
 $\lceil L_d / p \rceil$ steps of at most $p$ tasks. -/
 def levelSchedule {p : ℕ} (hp : 1 ≤ p) : Schedule G p where
   time := levelTime G p
-  prec v u hu := by
-    have hlt := depth_lt_of_mem G hu
-    have h1 := levelTime_lt G hp u
-    have h2 := offset_add_le G (p := p) hlt
-    have h3 : offset G p (depth G v) ≤ levelTime G p v := Nat.le_add_right _ _
-    omega
+  prec v u hu := by exact levelTime_lt_levelTime G hp (depth_lt_of_mem G hu)
   cap t := by
     by_cases hne : (Finset.univ.filter fun v => levelTime G p v = t).Nonempty
     · obtain ⟨w, hw⟩ := hne
@@ -363,12 +364,8 @@ theorem levelSchedule_length {p : ℕ} (hp : 1 ≤ p) :
     p * (levelSchedule G hp).length ≤ n + (p - 1) * span G := by
   set D := span G
   -- the length is at most the first step after the last level
-  have hlen : (levelSchedule G hp).length ≤ offset G p (D + 1) := Finset.sup_le fun v _ => by
-    have h1 := levelTime_lt G hp v
-    have h2 := offset_add_le G (p := p)
-      (show depth G v < D + 1 from Nat.lt_succ_of_le (depth_le_span G v))
-    change levelTime G p v + 1 ≤ _
-    omega
+  have hlen : (levelSchedule G hp).length ≤ offset G p (D + 1) := Finset.sup_le fun v _ =>
+    levelTime_lt_offset G hp (Nat.lt_succ_of_le (depth_le_span G v))
   -- `p` times the steps of each level is at most its tasks plus `p - 1`
   have hsteps : ∀ d, p * levelSteps G p d ≤ levelCard G d + (p - 1) := fun d => by
     unfold levelSteps

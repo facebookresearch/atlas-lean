@@ -5,46 +5,29 @@ $k$ and $D$ a very ample divisor on $A$. Then the self-intersection number $(D^g
 \cdot D)$ is positive: it is the degree of $A$ in the projective embedding $A \hookrightarrow
 \mathbb{P}^N$ that the complete linear system of $D$ defines.
 
-Milne's proof, from the [steps](self-intersection-of-a-very-ample-divisor-proof/README.md): the linear
-system containing $D$ consists of all the
-[hyperplane sections](self-intersection-of-a-very-ample-divisor-proof/linear-system-of-a-very-ample-divisor.md)
-of $A$ in the embedding $A \hookrightarrow \mathbb{P}^N$ that $D$ defines, at least once any fixed
-component is removed; intersection numbers of divisors are
-[invariant under linear equivalence](self-intersection-of-a-very-ample-divisor-proof/intersection-numbers-under-linear-equivalence.md),
-and in forming $(D^g)$ Milne replaces $D$ with hyperplane sections $H_1 \cap A, \ldots, H_g \cap A$
-that intersect properly; for
-[such hyperplanes](self-intersection-of-a-very-ample-divisor-proof/hyperplane-sections-in-general-position.md),
-$((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0$, and, over an algebraic closure
-$\bar{k}$ of $k$, for hyperplanes chosen as in Milne's parenthetical remark,
-$H_1 \cap \ldots \cap H_g \cap A_{\bar{k}}$ is a set of $\deg(A)$ points. Two steps are still to be
-broken down (see below).
-
-## Expansion
-
-This node is still to be broken down at two steps. A good expansion states and links:
-
-- a page, resting on a settled source, comparing the intersection numbers of divisors of the steps,
-  defined over a perfect field through divisors that intersect properly, with the intersection numbers
-  of line bundles of
-  [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md);
-- a page, resting on a settled source, for the passage from an arbitrary field $k$ to an algebraic
-  closure $\bar{k}$ in this statement: the abelian variety $A_{\bar{k}}$, the divisor $D_{\bar{k}}$ and
-  its self-intersection number.
-
 ## Depends on
 
-- [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
-- [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md),
-  for intersection numbers
+- [Abelian scheme](../../abelian-schemes/abelian-scheme.md)
+- [Projective space](../../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-space/projective-space.md)
+- [Closed immersion by sections](../../../not-yet-classified/polarised-abelian-scheme/closed-immersion-by-sections.md)
+- [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md)
 
 ## Proof depends on
 
-- [The linear system of a very ample divisor on an abelian variety consists of its hyperplane sections](self-intersection-of-a-very-ample-divisor-proof/linear-system-of-a-very-ample-divisor.md),
-  for replacing $D$ with hyperplane sections
-- [Intersection numbers of divisors are invariant under linear equivalence](self-intersection-of-a-very-ample-divisor-proof/intersection-numbers-under-linear-equivalence.md),
-  for the invariance of $(D^g)$
-- [Hyperplane sections of an abelian variety in general position](self-intersection-of-a-very-ample-divisor-proof/hyperplane-sections-in-general-position.md),
-  for $((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0$
+- [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md)
+- [Base change of abelian schemes](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/base-change.md)
+- [Closed immersions are stable under base change](../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/closed-and-open-immersions/of-is-pullback.md)
+- [Injective integral maps preserve Krull dimension](../../../../RingTheory/local-rings/krull-dimension/ring-krull-dim-eq-of-integral-of-injecti.md)
+- [Irreducible components of smooth schemes are open and closed](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-clopen-of-mem-irreducible-components-2.md)
+- [Standard results of coherent cohomology on projective varieties](../../../birational-geometry/standard-results-of-coherent-cohomology.md)
+- [The linear system of a very ample divisor on an abelian variety consists of its hyperplane sections](self-intersection-of-a-very-ample-divisor-proof/linear-system-of-a-very-ample-divisor.md)
+- [Intersection numbers of divisors are invariant under linear equivalence](self-intersection-of-a-very-ample-divisor-proof/intersection-numbers-under-linear-equivalence.md)
+- [Hyperplane sections of an abelian variety in general position](self-intersection-of-a-very-ample-divisor-proof/hyperplane-sections-in-general-position.md)
+- [Zariski's lemma](../../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/zariski-lemma.md)
+- [Stalks of smooth schemes over a regular ring are regular](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-regular-local-ring-stalk-of-smooth.md)
+- [Regular local rings are domains](../../../../RingTheory/local-rings/regular-local-rings/regular-local-rings-are-domains/is-domain.md)
+- [Quotient of a regular local ring by a regular parameter is regular](../../../../RingTheory/local-rings/regular-local-rings/quotient-span-singleton-of-not-mem-sq-of.md)
+- [Positive-degree exactness of the Koszul complex of a weakly regular family](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/positive-degree-exactness-of-weakly-regular-kosz/family-complex-homology-is-zero-of-is-we.md)
 
 ## Sources
 

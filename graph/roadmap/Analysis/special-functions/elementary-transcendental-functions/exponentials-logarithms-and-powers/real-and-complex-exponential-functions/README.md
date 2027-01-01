@@ -1,5 +1,7 @@
 # Real and complex exponential functions
 
+- [Complex exponential](complex-exponential.md)
+- [Complex solutions of sin z = β cos z for real β](sine-equal-to-a-real-multiple-of-cosine.md)
 - [Complex exponential in real coordinates](complex-exponential-in-real-coordinates.md)
 - [Value of the complex exponential at zero](value-of-the-complex-exponential-at-zero.md)
 - [Addition law for the complex exponential](addition-law-for-the-complex-exponential.md)
@@ -11,7 +13,10 @@
 - [The complex exponential is holomorphic and equal to its own derivative](complex-exponential-derivative.md)
 - [Branches of complex powers and exponentials](branches-of-complex-powers-and-exponentials/README.md)
 - [Linear lower bound for the exponential](add-one-le-exp.md)
+- [Growth of the real exponential at positive infinity](tendsto-exp-at-top.md)
+- [Regularity of the real exponential](cont-diff-exp.md)
 - [Convexity of the real exponential](convex-on-exp.md)
+- [Real sine and cosine](real-sine-and-cosine/README.md)
 - [Complex sine](complex-sine.md)
 - [Complex cosine](complex-cosine.md)
 - [Zeros of the complex sine](zeros-of-the-complex-sine.md)
@@ -21,9 +26,13 @@
 - [Periodicity of the complex tangent](periodicity-of-the-complex-tangent.md)
 - [Periodicity of the complex cotangent](periodicity-of-the-complex-cotangent.md)
 - [Complex hyperbolic sine](complex-hyperbolic-sine.md)
+- [Zeros of the complex hyperbolic sine](zeros-of-the-complex-hyperbolic-sine.md)
+- [Real hyperbolic sine](real-hyperbolic-sine.md)
 - [Complex hyperbolic cosine](complex-hyperbolic-cosine.md)
 - [Complex hyperbolic tangent](complex-hyperbolic-tangent.md)
-- [Complex hyperbolic cotangent](complex-hyperbolic-cotangent.md)
+- [Complex hyperbolic tangent as a quotient](hyperbolic-tangent-as-a-quotient.md)
+- [Complex hyperbolic cotangent as a quotient](complex-hyperbolic-cotangent-as-a-quotient.md)
+- [Exponential formula for the complex hyperbolic cotangent](complex-hyperbolic-cotangent-in-exponential-form.md)
 - [Identities for complex sine and cosine](identities-for-complex-sine-and-cosine/README.md)
 
 ## In Mathlib

@@ -4,10 +4,14 @@ A real function $k$ on $X \times X$ is a positive-definite kernel when every ker
 
 - [Positive-definite kernel](is-pos-def-kernel.md)
 - [Aronszajn's theorem](is-pos-def-kernel-iff-exists-feature-map.md)
+- [The third compressed heat return and the least energy ceiling](third-compressed-heat-return-and-least-energy-ceiling.md)
 - [Feature map of a positive-definite kernel](exists-feature-map-of-is-pos-def-kernel.md)
+- [Spectral bands from compressed resolvent samples](spectral-bands-from-compressed-resolvent-samples.md)
 - [Inner products of features form a positive-definite kernel](is-pos-def-kernel-of-eq-inner.md)
+- [The next matrix moment and the dimension of a unitary realization](next-matrix-moment-and-dimension-of-a-unitary-realization.md)
 - [A positive-definite kernel is a positive semidefinite matrix on the whole set](pos-semidef-of-is-pos-def-kernel.md)
 - [Rank of a Pick matrix from the support of a Herglotz measure](pick-matrix-rank-from-the-herglotz-measure.md)
+- [The Pick matrix of $a+bz+\int(\frac1{t-z}-\frac t{1+t^2})\,d\mu(t)$ is $b+\int\frac{d\mu(t)}{(t-z_j)(t-\overline{z_k})}$](integral-form-of-the-pick-matrix-of-a-herglotz-function.md)
 
 ## Related topics
 

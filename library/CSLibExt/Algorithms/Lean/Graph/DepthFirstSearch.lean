@@ -46,10 +46,6 @@ structure Traversal (V : Type u) where
   parents : List (V × V)
 deriving Repr, DecidableEq
 
-private def RootedReachable {V : Type u} (graph : DirectedAdjacency V)
-    (roots : List V) (vertex : V) : Prop :=
-  ∃ root ∈ roots, graph.Reachable root vertex
-
 namespace Internal
 
 inductive Frame (V : Type u) where
@@ -176,249 +172,267 @@ abbrev Steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
 
 end Internal
 
+/-- **Occurring before in a list.** For elements $x$ and $y$ and a list $xs$, $x$ occurs before
+$y$ in $xs$ when there are lists $a$, $b$ and $c$ such that $xs$ is the concatenation of $a$, the
+element $x$, $b$, the element $y$ and $c$; that is, some occurrence of $x$ lies at a strictly
+earlier position than some occurrence of $y$. -/
+def Before {V : Type u} (x y : V) (xs : List V) : Prop :=
+  ∃ a b c, xs = a ++ x :: b ++ y :: c
+
+/-- **Parent relation of a list of pairs.** Given a list $P$ of (child, parent) pairs, $p$ is a
+parent of $c$ in $P$ when the pair $(c, p)$ occurs in $P$. -/
+def ParentRel {V : Type u} (parents : List (V × V)) (child parent : V) : Prop :=
+  (child, parent) ∈ parents
+
+/-- The vertices of the `exit` frames of a work list, in work-list order. -/
 private def exitVertices {V : Type u} : List (Frame V) → List V
   | [] => []
   | Frame.enter _ _ :: work => exitVertices work
   | Frame.exit v :: work => v :: exitVertices work
 
-@[simp] private theorem exitVertices_append {V : Type u} (a b : List (Frame V)) :
-    exitVertices (a ++ b) = exitVertices a ++ exitVertices b := by
-  induction a with
-  | nil => rfl
-  | cons f a ih => cases f <;> simp [exitVertices, ih]
-
-@[simp] private theorem exitVertices_enterFrames {V : Type u}
-    (parent : Option V) (xs : List V) : exitVertices (enterFrames parent xs) = [] := by
+private theorem exitVertices_push {V : Type u} (parent : Option V) (xs : List V)
+    (work : List (Frame V)) : exitVertices (enterFrames parent xs ++ work) = exitVertices work := by
   induction xs with
   | nil => rfl
+  | cons x xs ih => exact ih
+
+/-- In a valid work list, every `enter` frame with no parent holds a scheduled root, and every
+`enter` frame for `v` with parent `u` comes from an edge from `u` to `v` and is followed, somewhere
+later in the list, by an `exit` frame for `u`. -/
+private def WorkValid {V : Type u} (adj : DirectedAdjacency V) (roots : List V) :
+    List (Frame V) → Prop
+  | [] => True
+  | Frame.enter none v :: work => v ∈ roots ∧ WorkValid adj roots work
+  | Frame.enter (some u) v :: work =>
+      (adj.Edge u v ∧ u ∈ exitVertices work) ∧ WorkValid adj roots work
+  | Frame.exit _ :: work => WorkValid adj roots work
+
+private theorem WorkValid.initial {V : Type u} {adj : DirectedAdjacency V} {roots xs : List V}
+    (h : ∀ x ∈ xs, x ∈ roots) : WorkValid adj roots (enterFrames none xs) := by
+  induction xs with
+  | nil => trivial
   | cons x xs ih =>
-    change exitVertices (Frame.enter parent x :: enterFrames parent xs) = []
-    simp [exitVertices, ih]
+      obtain ⟨hx, hxs⟩ := List.forall_mem_cons.mp h
+      exact ⟨hx, ih hxs⟩
 
-@[simp] private theorem exitVertices_map_enter {V : Type u}
-    (parent : Option V) (xs : List V) :
-    exitVertices (xs.map (Frame.enter parent)) = [] := by
-  change exitVertices (enterFrames parent xs) = []
-  exact exitVertices_enterFrames parent xs
+private theorem WorkValid.push {V : Type u} {adj : DirectedAdjacency V} {roots xs : List V} {v : V}
+    {work : List (Frame V)} (hw : WorkValid adj roots work) (h : ∀ x ∈ xs, adj.Edge v x) :
+    WorkValid adj roots (enterFrames (some v) xs ++ Frame.exit v :: work) := by
+  induction xs with
+  | nil => exact hw
+  | cons x xs ih =>
+      obtain ⟨hx, hxs⟩ := List.forall_mem_cons.mp h
+      refine ⟨⟨hx, ?_⟩, ih hxs⟩
+      change v ∈ exitVertices (enterFrames (some v) xs ++ Frame.exit v :: work)
+      rw [exitVertices_push]
+      exact List.mem_cons_self
 
-private def DiscoveryInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V] (s : Machine V) : Prop :=
-  (∀ v, v ∈ s.visited ↔ v ∈ s.preorderRev) ∧ s.preorderRev.Nodup
-
-private def FinishInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V] (s : Machine V) : Prop :=
-  (∀ v, v ∈ s.visited ↔ v ∈ exitVertices s.work ∨ v ∈ s.postorderRev) ∧
-  (exitVertices s.work).Nodup ∧ s.postorderRev.Nodup ∧
-  List.Disjoint (exitVertices s.work) s.postorderRev
-
-private theorem discoveryInv_initial {V : Type u}
-    [BEq V] [Hashable V] [LawfulBEq V] (roots : List V) :
-    DiscoveryInv (initial roots) := by
-  simp [DiscoveryInv, initial]
-
-private theorem finishInv_initial {V : Type u} [BEq V] [Hashable V] [LawfulBEq V] (roots : List V) :
-    FinishInv (initial roots) := by
-  simp [FinishInv, initial, enterFrames]
-
-private theorem discoveryInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : DiscoveryInv a) : DiscoveryInv b := by
-  cases hab with
-  | skip parent v work hw hv => exact ha
-  | exit v work hw => exact ha
-  | discover parent v work hw hv =>
-      rcases ha with ⟨hmem, hnodup⟩
-      constructor
-      · intro x
-        change x ∈ a.visited.insert v ↔ x ∈ v :: a.preorderRev
-        constructor
-        · intro hx
-          rcases Std.HashSet.mem_insert.mp hx with hx | hx
-          · exact List.mem_cons.mpr (Or.inl (beq_iff_eq.mp hx).symm)
-          · exact List.mem_cons.mpr (Or.inr ((hmem x).mp hx))
-        · intro hx
-          rcases List.mem_cons.mp hx with hx | hx
-          · exact Std.HashSet.mem_insert.mpr (Or.inl (beq_iff_eq.mpr hx.symm))
-          · exact Std.HashSet.mem_insert.mpr (Or.inr ((hmem x).mpr hx))
-      · exact List.nodup_cons.mpr ⟨fun h => hv ((hmem v).mpr h), hnodup⟩
-
-private theorem finishInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : FinishInv a) : FinishInv b := by
-  cases hab <;> simp_all [FinishInv, exitVertices, enterFrames, List.disjoint_cons_left,
-    List.disjoint_cons_right] <;> aesop
-
-private def ReachInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) : Prop :=
-  (∀ parent v, Frame.enter parent v ∈ s.work → RootedReachable adj roots v) ∧
-  (∀ v, v ∈ s.visited → RootedReachable adj roots v)
-
-private theorem reachable_edge {V : Type u} {adj : DirectedAdjacency V} {roots : List V} {u v : V}
-    (hu : RootedReachable adj roots u) (huv : adj.Edge u v) : RootedReachable adj roots v := by
-  rcases hu with ⟨r, hr, hru⟩
-  exact ⟨r, hr, hru.tail huv⟩
-
-private theorem reachInv_initial {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V)
-    (roots : List V) : ReachInv adj roots (initial roots) := by
+private theorem before_iff {V : Type u} {x y : V} {xs : List V} :
+    Before x y xs ↔ [x, y].Sublist xs := by
   constructor
-  · intro parent v h
-    have h' : v ∈ roots ∧ none = parent := by
-      simpa [initial, enterFrames] using h
-    rcases h' with ⟨hv, rfl⟩
-    exact ⟨v, hv, .refl⟩
-  · simp [initial]
+  · rintro ⟨a, b, c, rfl⟩
+    exact List.cons_sublist_iff.mpr ⟨a ++ [x], b ++ y :: c, by simp, by simp, by simp⟩
+  · intro h
+    obtain ⟨_, _, rfl, hx, hy⟩ := List.cons_sublist_iff.mp h
+    obtain ⟨a, b, rfl⟩ := List.append_of_mem hx
+    obtain ⟨c, d, rfl⟩ := List.append_of_mem (List.singleton_sublist.mp hy)
+    exact ⟨a, b ++ c, d, by simp⟩
 
-private theorem reachInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : ReachInv adj roots a) : ReachInv adj roots b := by
-  rcases ha with ⟨hwork, hvisited⟩
+private theorem before_reverse {V : Type u} {x y : V} {xs : List V}
+    (h : Before x y xs) : Before y x xs.reverse :=
+  before_iff.mpr (before_iff.mp h).reverse
+
+section Invariant
+
+variable {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
+
+/-- The recorded postorder followed by the vertices of the `exit` frames of the work list, in
+work-list order. -/
+private def finishOrder (s : Machine V) : List V :=
+  s.postorderRev.reverse ++ exitVertices s.work
+
+/-- A vertex is pending when it is in the recorded preorder or has an `enter` frame in the work
+list. -/
+private def Pending (s : Machine V) (v : V) : Prop :=
+  v ∈ s.preorderRev ∨ ∃ parent, Frame.enter parent v ∈ s.work
+
+/-- The invariant of the search. The visited set holds exactly the vertices of the recorded
+preorder, which has no repeated vertex and is a permutation of `finishOrder`. The work list is
+valid. Every scheduled root and every out-neighbour of a discovered vertex is pending. Every
+recorded (child, parent) pair is an edge from the parent to the child, with the child before the
+parent in the reversed preorder and in `finishOrder`; no vertex is recorded twice as a child; and
+zero or more recorded pairs lead from every discovered vertex to a scheduled root. -/
+private structure Inv (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) : Prop where
+  visited : ∀ v, v ∈ s.visited ↔ v ∈ s.preorderRev
+  preorder : s.preorderRev.Nodup
+  finish : (finishOrder s).Perm s.preorderRev
+  work : WorkValid adj roots s.work
+  roots_pending : ∀ r ∈ roots, Pending s r
+  edges_pending : ∀ u ∈ s.preorderRev, ∀ v, adj.Edge u v → Pending s v
+  parents : ∀ child parent, (child, parent) ∈ s.parentsRev →
+    adj.Edge parent child ∧ Before child parent s.preorderRev ∧
+      Before child parent (finishOrder s)
+  children : (s.parentsRev.map Prod.fst).Nodup
+  chains : ∀ v ∈ s.preorderRev, ∃ r ∈ roots, Relation.ReflTransGen (ParentRel s.parentsRev) v r
+
+private theorem inv_initial (adj : DirectedAdjacency V) (roots : List V) :
+    Inv adj roots (initial roots) := by
+  have none_exit : finishOrder (initial roots) = [] := by
+    simpa [exitVertices, finishOrder, initial] using exitVertices_push none roots []
+  refine ⟨by simp [initial], by simp [initial], none_exit ▸ .nil, WorkValid.initial fun _ h => h,
+    ?_, ?_, ?_, ?_, ?_⟩ <;> simp [initial, Pending, enterFrames]
+
+private theorem Pending.step {adj : DirectedAdjacency V} {roots : List V} {a b : Machine V}
+    (hab : Step adj roots a b) (visited : ∀ v, v ∈ a.visited ↔ v ∈ a.preorderRev) {v : V}
+    (h : Pending a v) : Pending b v := by
+  rcases h with h | ⟨p, h⟩
+  · cases hab with
+    | discover => exact Or.inl (List.mem_cons_of_mem _ h)
+    | skip | exit => exact Or.inl h
+  · cases hab with
+    | skip parent w work hw hv =>
+        rw [hw, List.mem_cons] at h
+        rcases h with h | h
+        · cases h
+          exact Or.inl ((visited v).mp hv)
+        · exact Or.inr ⟨p, h⟩
+    | discover parent w work hw hv =>
+        rw [hw, List.mem_cons] at h
+        rcases h with h | h
+        · cases h
+          exact Or.inl List.mem_cons_self
+        · exact Or.inr ⟨p, by simp [h]⟩
+    | exit w work hw => exact Or.inr ⟨p, by simpa [hw] using h⟩
+
+private theorem Inv.step {adj : DirectedAdjacency V} {roots : List V} {a b : Machine V}
+    (hab : Step adj roots a b) (ha : Inv adj roots a) : Inv adj roots b := by
+  obtain ⟨visited, preorder, finish, work, roots_pending, edges_pending, parents, children,
+    chains⟩ := ha
+  have roots_pending := fun r hr => (roots_pending r hr).step hab visited
+  have edges_pending := fun u hu v e => (edges_pending u hu v e).step hab visited
   cases hab with
-  | skip parent v work hw hv =>
-      constructor
-      · intro p x hx
-        apply hwork p x
-        rw [hw]
-        exact List.mem_cons_of_mem _ hx
-      · exact hvisited
-  | discover parent v work hw hv =>
-      have hreachv : RootedReachable adj roots v := hwork parent v (by simp [hw])
-      constructor
-      · intro p x hx
-        have hx' : (x ∈ adj.adjacency v ∧ some v = p) ∨
-            Frame.enter p x ∈ work := by
-          simpa [enterFrames] using hx
-        rcases hx' with hx | hx
-        · rcases hx with ⟨hEdge, _⟩
-          exact reachable_edge hreachv hEdge
-        · apply hwork p x
-          rw [hw]
-          exact List.mem_cons_of_mem _ hx
-      · intro x hx
-        rw [Std.HashSet.mem_insert] at hx
-        rcases hx with hx | hx
-        · have : v = x := by simpa using hx
-          subst x
-          exact hreachv
-        · exact hvisited x hx
-  | exit v work hw =>
-      constructor
-      · intro p x hx
-        exact hwork p x (by simp [hw, hx])
-      · exact hvisited
+  | skip parent v rest hw hv =>
+      have same : finishOrder { a with work := rest } = finishOrder a := by
+        simp [finishOrder, hw, exitVertices]
+      refine ⟨visited, preorder, same ▸ finish, ?_, roots_pending, edges_pending, same ▸ parents,
+        children, chains⟩
+      rw [hw] at work
+      cases parent <;> exact work.2
+  | exit v rest hw =>
+      have same : finishOrder { a with work := rest, postorderRev := v :: a.postorderRev } =
+          finishOrder a := by
+        simp [finishOrder, hw, exitVertices]
+      refine ⟨visited, preorder, same ▸ finish, ?_, roots_pending, edges_pending, same ▸ parents,
+        children, chains⟩
+      rw [hw] at work
+      exact work
+  | discover parent v rest hw hv =>
+      rw [visited] at hv
+      rw [hw] at work
+      have order : finishOrder a = a.postorderRev.reverse ++ exitVertices rest := by
+        simp [finishOrder, hw, exitVertices]
+      rw [order] at finish parents
+      have order' (parentsRev : List (V × V)) : finishOrder (V := V) ⟨
+          enterFrames (some v) (adj.adjacency v) ++ Frame.exit v :: rest, a.visited.insert v,
+          v :: a.preorderRev, a.postorderRev, parentsRev⟩ =
+          a.postorderRev.reverse ++ v :: exitVertices rest := by
+        simp [finishOrder, exitVertices_push, exitVertices]
+      have old {child p : V} (h : (child, p) ∈ a.parentsRev) :
+          adj.Edge p child ∧ Before child p (v :: a.preorderRev) ∧
+            Before child p (a.postorderRev.reverse ++ v :: exitVertices rest) :=
+        ⟨(parents child p h).1, before_iff.mpr ((before_iff.mp (parents child p h).2.1).cons v),
+          before_iff.mpr ((before_iff.mp (parents child p h).2.2).trans
+            ((List.sublist_cons_self v _).append_left _))⟩
+      refine ⟨fun x => ?_, List.nodup_cons.mpr ⟨hv, preorder⟩, ?_, ?_, roots_pending, ?_, ?_, ?_,
+        ?_⟩
+      · simp [visited, eq_comm (a := x)]
+      · rw [order']
+        exact List.perm_middle.trans (finish.cons v)
+      · refine WorkValid.push ?_ fun x hx => hx
+        cases parent <;> exact work.2
+      · intro u hu x hux
+        rcases List.mem_cons.mp hu with rfl | hu
+        · exact Or.inr ⟨some u, by simp [enterFrames, show x ∈ adj.adjacency u from hux]⟩
+        · exact edges_pending u hu x hux
+      · rw [order']
+        cases parent with
+        | none => exact fun child p => old
+        | some u =>
+            intro child p h
+            rcases List.mem_cons.mp h with h | h
+            · cases h
+              have hu : u ∈ a.preorderRev :=
+                finish.subset (List.mem_append_right _ work.1.2)
+              refine ⟨work.1.1, before_iff.mpr (.cons_cons v (List.singleton_sublist.mpr hu)), ?_⟩
+              obtain ⟨x, y, h⟩ := List.append_of_mem work.1.2
+              exact ⟨a.postorderRev.reverse, x, y, by simp [h]⟩
+            · exact old h
+      · cases parent with
+        | none => exact children
+        | some u =>
+            refine List.nodup_cons.mpr ⟨fun h => hv ?_, children⟩
+            obtain ⟨⟨child, p⟩, h, eq⟩ := List.mem_map.mp h
+            obtain ⟨x, y, z, before⟩ := (parents child p h).2.1
+            obtain rfl : child = v := eq
+            simp [before]
+      · cases parent with
+        | none =>
+            exact List.forall_mem_cons.mpr ⟨⟨v, work.1, .refl⟩, chains⟩
+        | some u =>
+            have lift {x r : V} (h : Relation.ReflTransGen (ParentRel a.parentsRev) x r) :
+                Relation.ReflTransGen (ParentRel ((v, u) :: a.parentsRev)) x r :=
+              Relation.ReflTransGen.mono (fun _ _ => List.mem_cons_of_mem _) _ _ h
+            refine List.forall_mem_cons.mpr ⟨?_, fun x hx => ?_⟩
+            · obtain ⟨r, hr, h⟩ := chains u (finish.subset (List.mem_append_right _ work.1.2))
+              exact ⟨r, hr, .head List.mem_cons_self (lift h)⟩
+            · obtain ⟨r, hr, h⟩ := chains x hx
+              exact ⟨r, hr, lift h⟩
 
-private def PendingInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) : Prop :=
-  (∀ r, r ∈ roots → r ∈ s.visited ∨ ∃ parent, Frame.enter parent r ∈ s.work) ∧
-  (∀ u, u ∈ s.visited → ∀ v, adj.Edge u v →
-    v ∈ s.visited ∨ ∃ parent, Frame.enter parent v ∈ s.work)
-
-private theorem pendingInv_initial {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V)
-    (roots : List V) : PendingInv adj roots (initial roots) := by
-  constructor
-  · intro r hr
-    right
-    exact ⟨none, by simp [initial, enterFrames, hr]⟩
-  · simp [initial]
-
-/-- One DFS step keeps a vertex that is visited or has a pending `enter` frame in the work list
-visited or pending. -/
-private theorem visitedOrPending_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) {r : V}
-    (h : r ∈ a.visited ∨ ∃ parent, Frame.enter parent r ∈ a.work) :
-    r ∈ b.visited ∨ ∃ parent, Frame.enter parent r ∈ b.work := by
-  cases hab with
-  | skip parent v work hw hv =>
-      rcases h with h | ⟨p, hp⟩
-      · exact Or.inl h
-      · rw [hw] at hp
-        simp only [List.mem_cons, Frame.enter.injEq] at hp
-        rcases hp with ⟨rfl, rfl⟩ | hp
-        · exact Or.inl hv
-        · exact Or.inr ⟨p, hp⟩
-  | discover parent v work hw hv =>
-      rcases h with h | ⟨p, hp⟩
-      · exact Or.inl (Std.HashSet.mem_insert.mpr (Or.inr h))
-      · rw [hw] at hp
-        simp only [List.mem_cons, Frame.enter.injEq] at hp
-        rcases hp with ⟨rfl, rfl⟩ | hp
-        · exact Or.inl Std.HashSet.mem_insert_self
-        · exact Or.inr ⟨p, by simp [hp]⟩
-  | exit v work hw =>
-      rcases h with h | ⟨p, hp⟩
-      · exact Or.inl h
-      · exact Or.inr ⟨p, by simpa [hw] using hp⟩
-
-private theorem pendingInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : PendingInv adj roots a) : PendingInv adj roots b := by
-  rcases ha with ⟨hroots, hedges⟩
-  constructor
-  · intro r hr
-    exact visitedOrPending_step adj roots a b hab (hroots r hr)
-  · intro u hu x hux
-    by_cases hua : u ∈ a.visited
-    · exact visitedOrPending_step adj roots a b hab (hedges u hua x hux)
-    · cases hab with
-      | skip parent v work hw hv => exact absurd hu hua
-      | exit v work hw => exact absurd hu hua
-      | discover parent v work hw hv =>
-          rw [Std.HashSet.mem_insert] at hu
-          rcases hu with hu | hu
-          · have : v = u := by simpa using hu
-            subst u
-            right
-            refine ⟨some v, ?_⟩
-            simp only [List.mem_append]
-            left
-            simpa [enterFrames, DirectedAdjacency.Edge] using hux
-          · exact absurd hu hua
-
-/-- A property of machines that every DFS step preserves holds after any finite run of steps
-from a machine where it holds. -/
-private theorem steps_invariant {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    {adj : DirectedAdjacency V} {roots : List V} {P : Machine V → Prop}
-    (hstep : ∀ a b, Step adj roots a b → P a → P b) {a b : Machine V}
-    (hab : Steps adj roots a b) (ha : P a) : P b := by
-  let preserves : Machine V → Machine V → Prop := fun source target => P source → P target
-  have : Std.Refl preserves := ⟨fun _ h => h⟩
-  have : IsTrans (Machine V) preserves := ⟨fun _ _ _ hab hbc ha => hbc (hab ha)⟩
-  exact Relation.reflTransGen_le_of_le (r := preserves) hstep a b hab ha
-
-private theorem discoveryInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : DiscoveryInv a) : DiscoveryInv b :=
-  steps_invariant (discoveryInv_step adj roots) hab ha
-
-private theorem finishInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : FinishInv a) : FinishInv b :=
-  steps_invariant (finishInv_step adj roots) hab ha
-
-private theorem reachInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : ReachInv adj roots a) : ReachInv adj roots b :=
-  steps_invariant (reachInv_step adj roots) hab ha
-
-private theorem pendingInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : PendingInv adj roots a) : PendingInv adj roots b :=
-  steps_invariant (pendingInv_step adj roots) hab ha
-
-private theorem loop_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) :
+private theorem loop_steps (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) :
     Steps adj roots s (loop adj roots s) ∧ (loop adj roots s).work = [] := by
   fun_induction loop adj roots s
-  case case1 s hw => exact ⟨Relation.ReflTransGen.refl, hw⟩
-  case case2 s v work hw ih =>
-    exact ⟨Relation.ReflTransGen.head
-      (Step.exit (adj := adj) (roots := roots) s v work hw) ih.1, ih.2⟩
-  case case3 s parent v work hw hv ih =>
-    exact ⟨Relation.ReflTransGen.head
-      (Step.skip (adj := adj) (roots := roots) s parent v work hw hv) ih.1, ih.2⟩
+  case case1 s hw => exact ⟨.refl, hw⟩
+  case case2 s v work hw ih => exact ⟨.head (.exit s v work hw) ih.1, ih.2⟩
+  case case3 s parent v work hw hv ih => exact ⟨.head (.skip s parent v work hw hv) ih.1, ih.2⟩
   case case4 s parent v work hw hv parents ih =>
-    exact ⟨Relation.ReflTransGen.head
-      (Step.discover (adj := adj) (roots := roots) s parent v work hw hv) ih.1, ih.2⟩
+    exact ⟨.head (.discover s parent v work hw hv) ih.1, ih.2⟩
+
+private theorem final_inv (adj : DirectedAdjacency V) (roots : List V) :
+    Inv adj roots (loop adj roots (initial roots)) := by
+  suffices ∀ s, Steps adj roots (initial roots) s → Inv adj roots s from
+    this _ (loop_steps adj roots (initial roots)).1
+  intro s steps
+  induction steps with
+  | refl => exact inv_initial adj roots
+  | tail _ step ih => exact ih.step step
+
+private theorem dfs_finishOrder (adj : DirectedAdjacency V) (roots : List V) :
+    (dfs adj roots).postorder = finishOrder (loop adj roots (initial roots)) := by
+  simp [dfs, finish, finishOrder, (loop_steps adj roots (initial roots)).2, exitVertices]
+
+private theorem loop_eq_of_step (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
+    (hab : Step adj roots a b) : loop adj roots a = loop adj roots b := by
+  obtain ⟨work, visited, preorderRev, postorderRev, parentsRev⟩ := a
+  cases hab with
+  | skip parent v work hw hv =>
+      cases hw
+      rw [loop]
+      simp [show v ∈ visited from hv]
+  | discover parent v work hw hv =>
+      cases hw
+      rw [loop]
+      cases parent <;> simp [show v ∉ visited from hv]
+  | exit v work hw =>
+      cases hw
+      rw [loop]
+
+private theorem loop_eq_of_steps (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
+    (hab : Steps adj roots a b) : loop adj roots a = loop adj roots b := by
+  induction hab with
+  | refl => rfl
+  | tail h step ih => exact ih.trans (loop_eq_of_step adj roots _ _ step)
+
+end Invariant
 
 /-- **Left-first depth-first traversals.** Let $G$ be a finite directed graph given by ordered
 adjacency lists and let $r = (r_1, \dots, r_k)$ be a list of root vertices. A traversal $T$ is a
@@ -448,47 +462,6 @@ theorem dfs_is_left_first {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
   exact ⟨loop adj roots (initial roots), (loop_steps adj roots (initial roots)).1,
     (loop_steps adj roots (initial roots)).2, rfl⟩
 
-private theorem loop_eq_of_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) : loop adj roots a = loop adj roots b := by
-  cases hab with
-  | skip parent v work hw hv =>
-      cases a with
-      | mk scheduled visited preorderRev postorderRev parentsRev =>
-          simp only at hw
-          subst scheduled
-          simp only at hv
-          rw (occs := .pos [1]) [loop.eq_1]
-          simp only
-          split <;> rename_i h
-          · rfl
-          · exact (h hv).elim
-  | discover parent v work hw hv =>
-      cases a with
-      | mk scheduled visited preorderRev postorderRev parentsRev =>
-          simp only at hw
-          subst scheduled
-          simp only at hv
-          rw (occs := .pos [1]) [loop.eq_1]
-          simp only
-          split <;> rename_i h
-          · exact (hv h).elim
-          · cases parent <;> rfl
-  | exit v work hw =>
-      cases a with
-      | mk scheduled visited preorderRev postorderRev parentsRev =>
-          simp only at hw
-          subst scheduled
-          simp only at ⊢
-          rw (occs := .pos [1]) [loop.eq_1]
-
-private theorem loop_eq_of_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) : loop adj roots a = loop adj roots b := by
-  induction hab with
-  | refl => rfl
-  | tail h step ih => exact ih.trans (loop_eq_of_step adj roots _ _ step)
-
 /-- **The left-first DFS specification determines the traversal.** Let $G$ be a directed graph
 with ordered adjacency lists, fix an ordered list of roots, and let $T$ be a traversal. If $T$
 conforms to left-first DFS for $G$ and these roots, then $T$ equals the traversal computed by
@@ -507,30 +480,6 @@ theorem IsLeftFirstDFS.eq_dfs {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
   rw [hterminal] at hloop
   rw [← hfinish, dfs, hloop]
 
-private theorem final_discoveryInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) :
-    DiscoveryInv (loop adj roots (initial roots)) :=
-  discoveryInv_steps adj roots _ _ (loop_steps adj roots (initial roots)).1
-    (discoveryInv_initial roots)
-
-private theorem final_finishInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) :
-    FinishInv (loop adj roots (initial roots)) :=
-  finishInv_steps adj roots _ _ (loop_steps adj roots (initial roots)).1
-    (finishInv_initial roots)
-
-private theorem final_reachInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) :
-    ReachInv adj roots (loop adj roots (initial roots)) :=
-  reachInv_steps adj roots _ _ (loop_steps adj roots (initial roots)).1
-    (reachInv_initial adj roots)
-
-private theorem final_pendingInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) :
-    PendingInv adj roots (loop adj roots (initial roots)) :=
-  pendingInv_steps adj roots _ _ (loop_steps adj roots (initial roots)).1
-    (pendingInv_initial adj roots)
-
 /-- **Depth-first search discovers only reachable vertices.** Let $G$ be a finite directed graph
 given by ordered adjacency lists and let $R$ be a list of roots. Every vertex in the preorder
 (discovery order) of the depth-first search of $G$ from $R$ is reachable in $G$ from some root
@@ -539,30 +488,12 @@ theorem preorder_sound {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (v : V)
     (hv : v ∈ (dfs adj roots).preorder) :
     ∃ root ∈ roots, adj.Reachable root v := by
-  change RootedReachable adj roots v
-  have hmem : v ∈ (loop adj roots (initial roots)).preorderRev := by
-    simpa [dfs, finish] using hv
-  have hvisited := (final_discoveryInv adj roots).1 v |>.mpr hmem
-  exact (final_reachInv adj roots).2 v hvisited
-
-private theorem final_roots_visited {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (r : V) (hr : r ∈ roots) :
-    r ∈ (loop adj roots (initial roots)).visited := by
-  rcases (final_pendingInv adj roots).1 r hr with h | ⟨parent, hp⟩
-  · exact h
-  · have hempty := (loop_steps adj roots (initial roots)).2
-    rw [hempty] at hp
-    simp at hp
-
-private theorem final_edge_closed {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (u v : V)
-    (hu : u ∈ (loop adj roots (initial roots)).visited) (huv : adj.Edge u v) :
-    v ∈ (loop adj roots (initial roots)).visited := by
-  rcases (final_pendingInv adj roots).2 u hu v huv with h | ⟨parent, hp⟩
-  · exact h
-  · have hempty := (loop_steps adj roots (initial roots)).2
-    rw [hempty] at hp
-    simp at hp
+  obtain ⟨root, hroot, chain⟩ := (final_inv adj roots).chains v (by simpa [dfs, finish] using hv)
+  refine ⟨root, hroot, ?_⟩
+  clear hv
+  induction chain using Relation.ReflTransGen.head_induction_on with
+  | refl => exact .refl
+  | head step _ ih => exact ih.tail ((final_inv adj roots).parents _ _ step).1
 
 /-- **Depth-first search discovers every reachable vertex.** Let $G$ be a finite directed graph
 given by ordered adjacency lists and let $R$ be a list of roots. If a vertex $v$ is reachable in
@@ -572,14 +503,14 @@ theorem preorder_complete {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (v : V)
     (hv : ∃ root ∈ roots, adj.Reachable root v) :
     v ∈ (dfs adj roots).preorder := by
-  change RootedReachable adj roots v at hv
-  rcases hv with ⟨r, hr, hrv⟩
-  have hvisited : v ∈ (loop adj roots (initial roots)).visited := by
-    induction hrv with
-    | refl => exact final_roots_visited adj roots r hr
-    | tail h huv ih => exact final_edge_closed adj roots _ _ ih huv
-  have hmem := (final_discoveryInv adj roots).1 v |>.mp hvisited
-  simpa [dfs, finish] using hmem
+  obtain ⟨root, hroot, reachable⟩ := hv
+  have seen {x : V} (h : Pending (loop adj roots (initial roots)) x) :
+      x ∈ (loop adj roots (initial roots)).preorderRev := by
+    simpa [Pending, (loop_steps adj roots (initial roots)).2] using h
+  suffices v ∈ (loop adj roots (initial roots)).preorderRev by simpa [dfs, finish] using this
+  induction reachable with
+  | refl => exact seen ((final_inv adj roots).roots_pending root hroot)
+  | tail _ edge ih => exact seen ((final_inv adj roots).edges_pending _ ih _ edge)
 
 /-- **Depth-first search discovers exactly the reachable vertices.** Let $G$ be a finite directed
 graph and $R$ a list of root vertices. A vertex $v$ occurs in the discovery order (preorder) of
@@ -596,15 +527,7 @@ given by ordered adjacency lists and every list $R$ of roots, the preorder (disc
 the depth-first search of $G$ from $R$ contains no vertex twice. -/
 theorem preorder_nodup {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) : (dfs adj roots).preorder.Nodup := by
-  simpa [dfs, finish] using (final_discoveryInv adj roots).2
-
-private theorem final_mem_postorderRev_iff_visited {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (v : V) :
-    v ∈ (loop adj roots (initial roots)).postorderRev ↔
-      v ∈ (loop adj roots (initial roots)).visited := by
-  have h := (final_finishInv adj roots).1 v
-  rw [(loop_steps adj roots (initial roots)).2] at h
-  simpa [exitVertices] using h.symm
+  simpa [dfs, finish] using (final_inv adj roots).preorder
 
 /-- **Depth-first search finishes exactly the reachable vertices.** Let $G$ be a finite directed
 graph and $R$ a list of root vertices. A vertex $v$ occurs in the finish order (postorder) of the
@@ -614,375 +537,17 @@ theorem mem_postorder_iff_reachable {V : Type u} [BEq V] [Hashable V] [LawfulBEq
     (adj : DirectedAdjacency V) (roots : List V) (v : V) :
     v ∈ (dfs adj roots).postorder ↔
       ∃ root ∈ roots, adj.Reachable root v := by
-  rw [← mem_preorder_iff_reachable adj roots v]
-  simp only [dfs, finish, List.mem_reverse]
-  exact (final_mem_postorderRev_iff_visited adj roots v).trans
-    ((final_discoveryInv adj roots).1 v)
+  rw [← mem_preorder_iff_reachable adj roots v, dfs_finishOrder,
+    (final_inv adj roots).finish.mem_iff]
+  simp [dfs, finish]
 
 /-- **DFS finishes each vertex at most once.** Let $G$ be a finite directed graph and $R$ a list of
 root vertices. The finish order (postorder) of the depth-first search of $G$ from $R$ contains no
 vertex twice. -/
 theorem postorder_nodup {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) : (dfs adj roots).postorder.Nodup := by
-  have h := (final_finishInv adj roots).2.2.1
-  simpa [dfs, finish] using h
-
-/-- **Occurring before in a list.** For elements $x$ and $y$ and a list $xs$, $x$ occurs before
-$y$ in $xs$ when there are lists $a$, $b$ and $c$ such that $xs$ is the concatenation of $a$, the
-element $x$, $b$, the element $y$ and $c$; that is, some occurrence of $x$ lies at a strictly
-earlier position than some occurrence of $y$. -/
-def Before {V : Type u} (x y : V) (xs : List V) : Prop :=
-  ∃ a b c, xs = a ++ x :: b ++ y :: c
-
-/-- **Parent relation of a list of pairs.** Given a list $P$ of (child, parent) pairs, $p$ is a
-parent of $c$ in $P$ when the pair $(c, p)$ occurs in $P$. -/
-def ParentRel {V : Type u} (parents : List (V × V)) (child parent : V) : Prop :=
-  (child, parent) ∈ parents
-
-private def WorkForestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) : Prop :=
-  ∀ parent v, Frame.enter parent v ∈ s.work →
-    match parent with
-    | none => v ∈ roots
-    | some u => u ∈ s.visited ∧ adj.Edge u v
-
-private theorem workForestInv_initial {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) : WorkForestInv adj roots (initial roots) := by
-  intro parent v h
-  have h' : v ∈ roots ∧ none = parent := by
-    simpa [initial, enterFrames] using h
-  rcases h' with ⟨hv, rfl⟩
-  exact hv
-
-private theorem workForestInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : WorkForestInv adj roots a) :
-    WorkForestInv adj roots b := by
-  cases hab with
-  | skip parent v work hw hv =>
-      intro p x hx
-      apply ha p x
-      rw [hw]
-      exact List.mem_cons_of_mem _ hx
-  | discover parent v work hw hv =>
-      intro p x hx
-      have hx' : (x ∈ adj.adjacency v ∧ some v = p) ∨
-          Frame.enter p x ∈ work := by
-        simpa [enterFrames] using hx
-      rcases hx' with hx | hx
-      · rcases hx with ⟨hEdge, hp⟩
-        cases hp
-        exact ⟨Std.HashSet.mem_insert_self, hEdge⟩
-      · have hold := ha p x (by
-          rw [hw]
-          exact List.mem_cons_of_mem _ hx)
-        cases p with
-        | none => exact hold
-        | some u =>
-            exact ⟨Std.HashSet.mem_insert.mpr (Or.inr hold.1), hold.2⟩
-  | exit v work hw =>
-      intro p x hx
-      apply ha p x
-      rw [hw]
-      exact List.mem_cons_of_mem _ hx
-
-private theorem before_cons {V : Type u} {x y z : V} {xs : List V}
-    (h : Before x y xs) : Before x y (z :: xs) := by
-  rcases h with ⟨a, b, c, rfl⟩
-  exact ⟨z :: a, b, c, by simp⟩
-
-private theorem before_cons_of_mem {V : Type u} {x y : V} {xs : List V}
-    (hy : y ∈ xs) : Before x y (x :: xs) := by
-  rcases List.append_of_mem hy with ⟨a, b, rfl⟩
-  exact ⟨[], a, b, by simp⟩
-
-private theorem before_cons_cases {V : Type u} {x y z : V} {xs : List V}
-    (h : Before x y (z :: xs)) : (x = z ∧ y ∈ xs) ∨ Before x y xs := by
-  rcases h with ⟨a, b, c, h⟩
-  cases a with
-  | nil =>
-      simp only [List.nil_append] at h
-      rcases h with ⟨rfl, rfl⟩
-      exact Or.inl ⟨rfl, by simp⟩
-  | cons q a =>
-      simp only [List.cons_append, List.cons.injEq] at h
-      rcases h with ⟨rfl, h⟩
-      exact Or.inr ⟨a, b, c, h⟩
-
-private def WorkOrder {V : Type u} : List (Frame V) → Prop
-  | [] => True
-  | Frame.enter none _ :: work => WorkOrder work
-  | Frame.enter (some parent) _ :: work => Frame.exit parent ∈ work ∧ WorkOrder work
-  | Frame.exit _ :: work => WorkOrder work
-
-private theorem workOrder_enterNone {V : Type u} (roots : List V) :
-    WorkOrder (enterFrames none roots) := by
-  induction roots with
-  | nil => trivial
-  | cons r roots ih => exact ih
-
-private theorem workOrder_push {V : Type u} (v : V) (neighbors : List V)
-    (work : List (Frame V)) (h : WorkOrder work) :
-    WorkOrder (enterFrames (some v) neighbors ++ Frame.exit v :: work) := by
-  induction neighbors with
-  | nil => exact h
-  | cons x xs ih =>
-      constructor
-      · simp
-      · exact ih
-
-private theorem workOrder_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : WorkOrder a.work) : WorkOrder b.work := by
-  cases hab with
-  | skip parent v work hw hv =>
-      rw [hw] at ha
-      cases parent with
-      | none => exact ha
-      | some u => exact ha.2
-  | discover parent v work hw hv =>
-      rw [hw] at ha
-      have htail : WorkOrder work := by
-        cases parent with
-        | none => exact ha
-        | some u => exact ha.2
-      exact workOrder_push v (adj.adjacency v) work htail
-  | exit v work hw =>
-      rw [hw] at ha
-      exact ha
-
-private theorem exit_mem_exitVertices {V : Type u} {v : V} {work : List (Frame V)}
-    (h : Frame.exit v ∈ work) : v ∈ exitVertices work := by
-  induction work with
-  | nil => simp at h
-  | cons f work ih =>
-      cases f with
-      | enter parent x =>
-          simp only [List.mem_cons] at h
-          rcases h with h | h
-          · cases h
-          · exact ih h
-      | exit x =>
-          simp only [List.mem_cons, Frame.exit.injEq] at h
-          simp only [exitVertices, List.mem_cons]
-          rcases h with rfl | h
-          · exact Or.inl rfl
-          · exact Or.inr (ih h)
-
-private def FinishForestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (s : Machine V) : Prop :=
-  ∀ child parent, (child, parent) ∈ s.parentsRev →
-    Before child parent (exitVertices s.work) ∨
-    (child ∈ s.postorderRev ∧ parent ∈ exitVertices s.work) ∨
-    Before parent child s.postorderRev
-
-private theorem finishForestInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (horder : WorkOrder a.work)
-    (ha : FinishForestInv a) : FinishForestInv b := by
-  cases hab with
-  | skip parent v work hw hv =>
-      simpa [FinishForestInv, hw, exitVertices] using ha
-  | discover parent v work hw hv =>
-      unfold FinishForestInv at ha ⊢
-      rw [hw] at ha horder
-      intro child p hcp
-      cases parent with
-      | none =>
-          rcases ha child p hcp with hactive | hfinished | hdone
-          · exact Or.inl (by simpa [exitVertices] using before_cons (z := v) hactive)
-          · have hpactive : p ∈ exitVertices (Frame.exit v :: work) := by
-              simpa [exitVertices] using List.mem_cons_of_mem v hfinished.2
-            exact Or.inr (Or.inl ⟨hfinished.1, by simpa [exitVertices] using hpactive⟩)
-          · exact Or.inr (Or.inr hdone)
-      | some u =>
-          simp only [List.mem_cons, Prod.mk.injEq] at hcp
-          rcases hcp with hnew | hcp
-          · have hc : child = v := hnew.1
-            have hp : p = u := hnew.2
-            subst child
-            subst p
-            have hexit : Frame.exit u ∈ work := horder.1
-            exact Or.inl (by simpa [exitVertices] using
-              before_cons_of_mem (x := v) (exit_mem_exitVertices hexit))
-          · rcases ha child p hcp with hactive | hfinished | hdone
-            · exact Or.inl (by simpa [exitVertices] using before_cons (z := v) hactive)
-            · have hpactive : p ∈ exitVertices (Frame.exit v :: work) := by
-                simpa [exitVertices] using List.mem_cons_of_mem v hfinished.2
-              exact Or.inr (Or.inl ⟨hfinished.1, by simpa [exitVertices] using hpactive⟩)
-            · exact Or.inr (Or.inr hdone)
-  | exit v work hw =>
-      intro child parent hcp
-      rcases ha child parent hcp with hactive | hfinished | hdone
-      · rw [hw] at hactive
-        simp only [exitVertices] at hactive
-        rcases before_cons_cases hactive with ⟨rfl, hparent⟩ | hactive
-        · exact Or.inr (Or.inl ⟨by simp, hparent⟩)
-        · exact Or.inl hactive
-      · rw [hw] at hfinished
-        simp only [exitVertices, List.mem_cons] at hfinished
-        rcases hfinished.2 with rfl | hparent
-        · exact Or.inr (Or.inr (before_cons_of_mem hfinished.1))
-        · exact Or.inr (Or.inl ⟨by simp [hfinished.1], hparent⟩)
-      · exact Or.inr (Or.inr (before_cons hdone))
-
-private def FullFinishInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V] (s : Machine V) : Prop :=
-  WorkOrder s.work ∧ FinishForestInv s
-
-private theorem fullFinishInv_initial {V : Type u}
-    [BEq V] [Hashable V] [LawfulBEq V] (roots : List V) :
-    FullFinishInv (initial roots) := by
-  constructor
-  · exact workOrder_enterNone roots
-  · simp [FinishForestInv, initial]
-
-private theorem fullFinishInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : FullFinishInv a) : FullFinishInv b :=
-  ⟨workOrder_step adj roots a b hab ha.1,
-    finishForestInv_step adj roots a b hab ha.1 ha.2⟩
-
-private theorem fullFinishInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : FullFinishInv a) : FullFinishInv b :=
-  steps_invariant (fullFinishInv_step adj roots) hab ha
-
-private theorem final_finishForestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) :
-    FinishForestInv (loop adj roots (initial roots)) :=
-  (fullFinishInv_steps adj roots _ _ (loop_steps adj roots (initial roots)).1
-    (fullFinishInv_initial roots)).2
-
-private def ForestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) : Prop :=
-  (∀ child parent, (child, parent) ∈ s.parentsRev →
-    adj.Edge parent child ∧ child ∈ s.visited ∧ parent ∈ s.visited ∧
-      Before child parent s.preorderRev) ∧
-  (s.parentsRev.map Prod.fst).Nodup ∧
-  (∀ v, v ∈ s.visited → ∃ r ∈ roots,
-    Relation.ReflTransGen (ParentRel s.parentsRev) v r)
-
-private theorem forestInv_initial {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) : ForestInv adj roots (initial roots) := by
-  simp [ForestInv, initial]
-
-private theorem forestInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (hwork : WorkForestInv adj roots a)
-    (hdisc : DiscoveryInv a) (ha : ForestInv adj roots a) : ForestInv adj roots b := by
-  cases hab with
-  | skip parent v work hw hv => exact ha
-  | exit v work hw => exact ha
-  | discover parent v work hw hv =>
-      rcases ha with ⟨hfacts, hnodup, hchains⟩
-      have hparent := hwork parent v (by simp [hw])
-      cases parent with
-      | none =>
-          change (∀ child p, (child, p) ∈ a.parentsRev →
-              adj.Edge p child ∧ child ∈ a.visited.insert v ∧
-                p ∈ a.visited.insert v ∧ Before child p (v :: a.preorderRev)) ∧
-            (a.parentsRev.map Prod.fst).Nodup ∧
-            (∀ x, x ∈ a.visited.insert v → ∃ r ∈ roots,
-              Relation.ReflTransGen (ParentRel a.parentsRev) x r)
-          refine ⟨?_, hnodup, ?_⟩
-          · intro child p hcp
-            rcases hfacts child p hcp with ⟨hedge, hc, hp, hbefore⟩
-            exact ⟨hedge, Std.HashSet.mem_insert.mpr (Or.inr hc),
-              Std.HashSet.mem_insert.mpr (Or.inr hp), before_cons hbefore⟩
-          · intro x hx
-            rw [Std.HashSet.mem_insert] at hx
-            rcases hx with hxv | hx
-            · have : v = x := by simpa using hxv
-              subst x
-              exact ⟨v, hparent, .refl⟩
-            · exact hchains x hx
-      | some u =>
-          rcases hparent with ⟨hu, hedge⟩
-          have humem : u ∈ a.preorderRev := (hdisc.1 u).mp hu
-          have hvchildren : v ∉ a.parentsRev.map Prod.fst := by
-            intro h
-            simp only [List.mem_map, Prod.exists] at h
-            rcases h with ⟨child, p, hcp, hchild⟩
-            subst child
-            exact hv (hfacts v p hcp).2.1
-          change (∀ child p, (child, p) ∈ (v, u) :: a.parentsRev →
-              adj.Edge p child ∧ child ∈ a.visited.insert v ∧
-                p ∈ a.visited.insert v ∧ Before child p (v :: a.preorderRev)) ∧
-            (((v, u) :: a.parentsRev).map Prod.fst).Nodup ∧
-            (∀ x, x ∈ a.visited.insert v → ∃ r ∈ roots,
-              Relation.ReflTransGen (ParentRel ((v, u) :: a.parentsRev)) x r)
-          refine ⟨?_, ?_, ?_⟩
-          · intro child p hcp
-            simp only [List.mem_cons, Prod.mk.injEq] at hcp
-            rcases hcp with hnew | hcp
-            · have hc : child = v := hnew.1
-              have hp : p = u := hnew.2
-              subst child
-              subst p
-              exact ⟨hedge, Std.HashSet.mem_insert_self,
-                Std.HashSet.mem_insert.mpr (Or.inr hu), before_cons_of_mem humem⟩
-            · rcases hfacts child p hcp with ⟨he, hc, hp, hb⟩
-              exact ⟨he, Std.HashSet.mem_insert.mpr (Or.inr hc),
-                Std.HashSet.mem_insert.mpr (Or.inr hp), before_cons hb⟩
-          · simpa using List.Nodup.cons hvchildren hnodup
-          · intro x hx
-            rw [Std.HashSet.mem_insert] at hx
-            rcases hx with hxv | hx
-            · have : v = x := by simpa using hxv
-              subst x
-              rcases hchains u hu with ⟨r, hroot, hchain⟩
-              have hchain' : Relation.ReflTransGen
-                  (ParentRel ((v, u) :: a.parentsRev)) u r :=
-                Relation.ReflTransGen.mono
-                  (r := ParentRel a.parentsRev)
-                  (p := ParentRel ((v, u) :: a.parentsRev))
-                  (by intro c p h; exact List.mem_cons_of_mem _ h) u r hchain
-              exact ⟨r, hroot, Relation.ReflTransGen.head
-                (r := ParentRel ((v, u) :: a.parentsRev))
-                (a := v) (b := u) (c := r) (by simp [ParentRel]) hchain'⟩
-            · rcases hchains x hx with ⟨r, hroot, hchain⟩
-              have hchain' : Relation.ReflTransGen
-                  (ParentRel ((v, u) :: a.parentsRev)) x r :=
-                Relation.ReflTransGen.mono
-                  (r := ParentRel a.parentsRev)
-                  (p := ParentRel ((v, u) :: a.parentsRev))
-                  (by intro c p h; exact List.mem_cons_of_mem _ h) x r hchain
-              exact ⟨r, hroot, hchain'⟩
-
-private def FullForestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) : Prop :=
-  DiscoveryInv s ∧ WorkForestInv adj roots s ∧ ForestInv adj roots s
-
-private theorem fullForestInv_initial {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) : FullForestInv adj roots (initial roots) :=
-  ⟨discoveryInv_initial roots, workForestInv_initial adj roots,
-    forestInv_initial adj roots⟩
-
-private theorem fullForestInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Step adj roots a b) (ha : FullForestInv adj roots a) :
-    FullForestInv adj roots b :=
-  ⟨discoveryInv_step adj roots a b hab ha.1,
-    workForestInv_step adj roots a b hab ha.2.1,
-    forestInv_step adj roots a b hab ha.2.1 ha.1 ha.2.2⟩
-
-private theorem fullForestInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : FullForestInv adj roots a) :
-    FullForestInv adj roots b :=
-  steps_invariant (fullForestInv_step adj roots) hab ha
-
-private theorem final_forestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) :
-    ForestInv adj roots (loop adj roots (initial roots)) :=
-  (fullForestInv_steps adj roots _ _ (loop_steps adj roots (initial roots)).1
-    (fullForestInv_initial adj roots)).2.2
-
-private theorem before_reverse {V : Type u} {x y : V} {xs : List V}
-    (h : Before x y xs) : Before y x xs.reverse := by
-  rcases h with ⟨a, b, c, rfl⟩
-  refine ⟨c.reverse, b.reverse, a.reverse, ?_⟩
-  simp [List.reverse_append]
+  rw [dfs_finishOrder]
+  exact (final_inv adj roots).finish.nodup_iff.mpr (final_inv adj roots).preorder
 
 /-- **Roots of a DFS forest.** The forest roots of a traversal $T$ are the vertices of the preorder
 of $T$ that do not occur as the child in any (child, parent) pair recorded by $T$, listed in the
@@ -1019,10 +584,8 @@ vertices, and run depth-first search on $G$ from $R$. If the pair $(c, p)$ occur
 (child, parent) pairs recorded by the search, then $G$ has a directed edge from $p$ to $c$. -/
 theorem parent_edge {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (child parent : V)
-    (h : (child, parent) ∈ (dfs adj roots).parents) : adj.Edge parent child := by
-  have hrev : (child, parent) ∈ (loop adj roots (initial roots)).parentsRev := by
-    simpa [dfs, finish] using h
-  exact (final_forestInv adj roots).1 child parent hrev |>.1
+    (h : (child, parent) ∈ (dfs adj roots).parents) : adj.Edge parent child :=
+  ((final_inv adj roots).parents child parent (by simpa [dfs, finish] using h)).1
 
 /-- **No vertex is recorded twice as a DFS child.** Let $G$ be a finite directed graph and $R$ a
 list of root vertices, and run depth-first search on $G$ from $R$. In the list of
@@ -1031,7 +594,7 @@ entry; that is, the list of children has no repeated entries. -/
 theorem parent_children_nodup {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) :
     ((dfs adj roots).parents.map Prod.fst).Nodup := by
-  simpa [dfs, finish] using (final_forestInv adj roots).2.1
+  simpa [dfs, finish] using (final_inv adj roots).children
 
 /-- **Every discovered vertex is a forest root or has a unique parent.** Let $G$ be a finite
 directed graph given by ordered adjacency lists, let $r$ be a list of root vertices, and let $v$
@@ -1066,10 +629,8 @@ theorem parent_before_child {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (child parent : V)
     (h : (child, parent) ∈ (dfs adj roots).parents) :
     Before parent child (dfs adj roots).preorder := by
-  have hrev : (child, parent) ∈ (loop adj roots (initial roots)).parentsRev := by
-    simpa [dfs, finish] using h
-  have hb := (final_forestInv adj roots).1 child parent hrev |>.2.2.2
-  simpa [dfs, finish] using before_reverse hb
+  have := ((final_inv adj roots).parents child parent (by simpa [dfs, finish] using h)).2.1
+  simpa [dfs, finish] using before_reverse this
 
 /-- **A DFS child finishes before its parent.** Let the vertices be hashable, with a Boolean
 equality test that agrees with equality. Let $G$ be a directed graph with ordered adjacency lists
@@ -1080,13 +641,8 @@ theorem child_before_parent_postorder {V : Type u} [BEq V] [Hashable V] [LawfulB
     (adj : DirectedAdjacency V) (roots : List V) (child parent : V)
     (h : (child, parent) ∈ (dfs adj roots).parents) :
     Before child parent (dfs adj roots).postorder := by
-  have hrev : (child, parent) ∈ (loop adj roots (initial roots)).parentsRev := by
-    simpa [dfs, finish] using h
-  have hf := final_finishForestInv adj roots child parent hrev
-  rw [(loop_steps adj roots (initial roots)).2] at hf
-  have hf' : Before parent child (loop adj roots (initial roots)).postorderRev := by
-    simpa [Before, exitVertices, List.append_assoc] using hf
-  simpa [dfs, finish] using before_reverse hf'
+  rw [dfs_finishOrder]
+  exact ((final_inv adj roots).parents child parent (by simpa [dfs, finish] using h)).2.2
 
 /-- **Decreasing finish order.** For a directed graph $G$ with ordered adjacency lists and an
 ordered list of roots, the decreasing finish order is the reverse of the postorder of the
@@ -1124,23 +680,7 @@ theorem decreasingFinish_nodup {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (decreasingFinish adj roots).Nodup := by
   simpa [decreasingFinish] using postorder_nodup adj roots
 
-private theorem parent_chain_reaches_scheduled_root {V : Type u}
-    [BEq V] [Hashable V] [LawfulBEq V]
-    (adj : DirectedAdjacency V) (roots : List V) (v : V)
-    (hv : v ∈ (dfs adj roots).preorder) :
-    ∃ r ∈ roots, Relation.ReflTransGen (ParentRel (dfs adj roots).parents) v r := by
-  have hpre : v ∈ (loop adj roots (initial roots)).preorderRev := by
-    simpa [dfs, finish] using hv
-  have hvisited := (final_discoveryInv adj roots).1 v |>.mpr hpre
-  rcases (final_forestInv adj roots).2.2 v hvisited with ⟨r, hr, hchain⟩
-  have hchain' : Relation.ReflTransGen (ParentRel (dfs adj roots).parents) v r :=
-    Relation.ReflTransGen.mono
-      (r := ParentRel (loop adj roots (initial roots)).parentsRev)
-      (p := ParentRel (dfs adj roots).parents)
-      (by intro c p h; simpa [dfs, finish, ParentRel] using h) v r hchain
-  exact ⟨r, hr, hchain'⟩
-
-private theorem idxOf_lt_of_before {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
+private theorem idxOf_lt_of_before {V : Type u} [BEq V] [LawfulBEq V]
     {x y : V} {xs : List V} (hn : xs.Nodup) (h : Before x y xs) :
     xs.idxOf x < xs.idxOf y := by
   rcases h with ⟨a, b, c, rfl⟩
@@ -1227,34 +767,19 @@ theorem parent_relation_acyclic {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
         (parent_before_child adj roots child parent hparent)) v v hcycle
   omega
 
-
-private theorem reflTransGen_eq_of_no_head {V : Type u} {relation : V → V → Prop}
-    {source target : V} (steps : Relation.ReflTransGen relation source target)
-    (noStep : ∀ next, ¬ relation source next) : source = target := by
-  induction steps with
-  | refl => rfl
-  | tail steps step induction =>
-      cases induction
-      exact (noStep _ step).elim
-
 /-- **DFS forest roots are scheduled roots.** Let $G$ be a finite directed graph given by ordered
 adjacency lists, let $r$ be a list of root vertices, and let $v$ be a vertex. If $v$ is a forest
 root of the left-first depth-first search of $G$ from $r$, then $v$ occurs in $r$. -/
 theorem forestRoot_mem_roots {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (root : V)
     (hroot : root ∈ (dfs adj roots).forestRoots) : root ∈ roots := by
-  have hroot' : root ∈ (dfs adj roots).preorder ∧
-      root ∉ (dfs adj roots).parents.map Prod.fst := by
-    simpa [Traversal.forestRoots] using hroot
-  have hpre : root ∈ (dfs adj roots).preorder := hroot'.1
-  rcases parent_chain_reaches_scheduled_root adj roots root hpre with
-    ⟨scheduled, hs, chain⟩
-  have noStep : ∀ parent,
-      ¬ ParentRel (dfs adj roots).parents root parent := by
-    intro parent hparent
-    exact forestRoot_has_no_parent adj roots root parent hroot hparent
-  have : root = scheduled := reflTransGen_eq_of_no_head chain noStep
-  rwa [this]
+  have hpre : root ∈ (dfs adj roots).preorder := (List.mem_filter.mp hroot).1
+  obtain ⟨scheduled, hs, chain⟩ :=
+    (final_inv adj roots).chains root (by simpa [dfs, finish] using hpre)
+  rcases chain.cases_head with rfl | ⟨parent, hparent, _⟩
+  · exact hs
+  · exact absurd (by simpa [dfs, finish, ParentRel] using hparent)
+      (forestRoot_has_no_parent adj roots root parent hroot)
 
 /-- **Depth-first search of the whole graph.** For a directed graph $G$ with ordered adjacency
 lists, the whole-graph traversal is the left-first depth-first search of $G$ whose roots are all

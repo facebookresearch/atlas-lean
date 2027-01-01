@@ -81,16 +81,16 @@ statements use without proof. The setting is given in each item. The targets are
 
 In 7 and 8 the variety is complete, not assumed projective, since 8 is an input of the projectivity
 of abelian varieties. Item 5 uses only the definition of nef by degrees on curves, so that the page
-on nef and big line bundles, which uses 6, does not form a cycle with this node. A good expansion
-has separate pages for the independent results: the projection formula and the Leray degeneration
-(Stacks Project, Tags 01E8, 01F2 and 01F4); Serre vanishing and the generation of twists by global
+on nef and big line bundles, which uses 6, does not form a cycle with this node. The
+[projection formula](../schemes-and-morphisms/sheaves-of-modules-on-schemes/tensor-products-of-module-sheaves/projection-formula-for-higher-direct-images.md) and the [two cases of the Leray spectral sequence](../../Topology/sheaves-on-spaces/direct-and-inverse-images-of-sheaves/cohomology-from-direct-images-in-two-degenerate-cases.md)
+in 1 and [Bertini's theorem](bertini-theorem-for-base-point-free-linear-systems.md) in 4 have pages of their own. A good expansion
+has separate pages for the other independent results: Serre vanishing and the generation of twists by global
 sections over a noetherian base (Tags 0B5U and 01Q3; Esnault–Viehweg, Theorem 1.1); Serre duality
 for vector bundles and for coherent sheaves (Tags 0FVV and 0FW0); GAGA (Serre, §12, Theorems 1–3);
 the finiteness of the higher direct images of coherent sheaves under proper morphisms (EGA III,
 Théorème (3.2.1)); flat base change along flat ring maps (Tag 02KH; Esnault–Viehweg, 8.1, for field
 extensions); the Euler polynomial of a coherent sheaf (Tags 0BEM, 0BEN and 0BEP) and, separately,
-Hirzebruch–Riemann–Roch on smooth projective varieties (Tag 02UO, a statement); Bertini's theorem
-(Kleiman, *Bertini and his two fundamental theorems*, Theorem 4.1 and its proof); Seshadri's and
+Hirzebruch–Riemann–Roch on smooth projective varieties (Tag 02UO, a statement); Seshadri's and
 Nakai's criteria, with the definitions of ample and nef line bundles kept on a page of their own
 (Keeler, Propositions 2.10, 2.13 and 2.14); and the embedding and descent criteria (Milne; Stacks
 Project, Tags 0E8S, 0BDC and 0BDG).
@@ -101,6 +101,9 @@ Project, Tags 0E8S, 0BDC and 0BDG).
 
 ## Proof depends on
 
+- [Projection formula for higher direct images and a finite locally free sheaf](../schemes-and-morphisms/sheaves-of-modules-on-schemes/tensor-products-of-module-sheaves/projection-formula-for-higher-direct-images.md), for 1
+- [Cohomology of a sheaf from its direct images in two degenerate cases](../../Topology/sheaves-on-spaces/direct-and-inverse-images-of-sheaves/cohomology-from-direct-images-in-two-degenerate-cases.md), for 1
+- [Bertini’s theorem for linear systems without base points in characteristic zero](bertini-theorem-for-base-point-free-linear-systems.md), for 4
 - [Noether normalization for nonzero finite-type commutative algebras over a field](../../RingTheory/integral-extensions/noether-normalization.md),
   for the residue fields of closed points of schemes of finite type over a field $k$, finite over
   $k$ and equal to $k$ when $k$ is algebraically closed, in the proofs of 7 and 8 (Stacks Project,

@@ -28,8 +28,8 @@ naturals and set variables over finite sets of naturals.
   (not Cantor's diagonal pairing) with one tag per constructor, injective
   (`codeWS1STerm_injective`, `codeWS1S_injective`).
 
-Decidability of WS1S over these codes is deferred: `Cslib.Logic.WS1SWanted.ws1s_decidable` in
-`WantedExt.TheoryOfComputation.WS1SDecidabilityWanted`.
+The set of `codeWS1S` codes of formulas valid under every assignment is computable:
+`Cslib.Logic.WS1SWanted.ws1s_decidable` in `CSLibExt.TheoryOfComputation.WS1SDecidability`.
 -/
 
 @[expose] public section
@@ -116,22 +116,7 @@ determines its term (by unpairing the tag, then recursing), so the
 supplied formula rather than of some other formula sharing its code. -/
 theorem codeWS1STerm_injective : Function.Injective codeWS1STerm := by
   intro a b h
-  induction a generalizing b with
-  | var i =>
-    cases b with
-    | var j => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; rw [h.2]
-    | zero => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; exact absurd h.1 (by decide)
-    | succ _ => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; exact absurd h.1 (by decide)
-  | zero =>
-    cases b with
-    | var _ => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; exact absurd h.1 (by decide)
-    | zero => rfl
-    | succ _ => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; exact absurd h.1 (by decide)
-  | succ t ih =>
-    cases b with
-    | var _ => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; exact absurd h.1 (by decide)
-    | zero => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; exact absurd h.1 (by decide)
-    | succ t' => simp only [codeWS1STerm, Nat.pair_eq_pair] at h; rw [ih h.2]
+  induction a generalizing b <;> cases b <;> grind [codeWS1STerm, Nat.pair_eq_pair]
 
 /-- Gödel numbering of WS1S formulas, via Mathlib's `Nat.pair`, the square-shell pairing
 (not Cantor's diagonal pairing), with a disjoint tag per
@@ -152,60 +137,7 @@ def codeWS1S : WS1SFormula → Nat
 of `codeWS1STerm`, and recursion. -/
 theorem codeWS1S_injective : Function.Injective codeWS1S := by
   intro a b h
-  induction a generalizing b with
-  | eq t₁ t₂ =>
-    cases b with
-    | eq s₁ s₂ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      rw [codeWS1STerm_injective h.2.1, codeWS1STerm_injective h.2.2]
-    | lt _ _ | mem _ _ | falsum | imp _ _ | all _ | allSet _ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      exact absurd h.1 (by decide)
-  | lt t₁ t₂ =>
-    cases b with
-    | lt s₁ s₂ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      rw [codeWS1STerm_injective h.2.1, codeWS1STerm_injective h.2.2]
-    | eq _ _ | mem _ _ | falsum | imp _ _ | all _ | allSet _ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      exact absurd h.1 (by decide)
-  | mem t i =>
-    cases b with
-    | mem s j =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      rw [codeWS1STerm_injective h.2.1, h.2.2]
-    | eq _ _ | lt _ _ | falsum | imp _ _ | all _ | allSet _ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      exact absurd h.1 (by decide)
-  | falsum =>
-    cases b with
-    | falsum => rfl
-    | eq _ _ | lt _ _ | mem _ _ | imp _ _ | all _ | allSet _ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      exact absurd h.1 (by decide)
-  | imp φ ψ ihφ ihψ =>
-    cases b with
-    | imp φ' ψ' =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      rw [ihφ h.2.1, ihψ h.2.2]
-    | eq _ _ | lt _ _ | mem _ _ | falsum | all _ | allSet _ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      exact absurd h.1 (by decide)
-  | all φ ih =>
-    cases b with
-    | all ψ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      rw [ih h.2]
-    | eq _ _ | lt _ _ | mem _ _ | falsum | imp _ _ | allSet _ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      exact absurd h.1 (by decide)
-  | allSet φ ih =>
-    cases b with
-    | allSet ψ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      rw [ih h.2]
-    | eq _ _ | lt _ _ | mem _ _ | falsum | imp _ _ | all _ =>
-      simp only [codeWS1S, Nat.pair_eq_pair] at h
-      exact absurd h.1 (by decide)
+  induction a generalizing b <;> cases b <;>
+    grind [codeWS1S, Nat.pair_eq_pair, codeWS1STerm_injective.eq_iff]
 
 end Cslib.Logic.WS1S

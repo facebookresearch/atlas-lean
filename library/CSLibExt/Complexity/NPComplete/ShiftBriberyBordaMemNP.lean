@@ -10,14 +10,12 @@ module
 public import CSLibExt.Complexity.NPComplete.ShiftBriberyBordaDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Algorithms.Lean.Online.ListUpdate
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PairProjection
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # SHIFT BRIBERY for Borda belongs to NP
@@ -34,167 +32,14 @@ its width. To sum binary entries, read the target produced by the PARTITION redu
 namespace MetaMathlibExt.Complexity.NPComplete.ShiftBriberyBorda
 
 open MetaMathlibExt ComplexityTheory BitstringEncoding Computability
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open DecodedInputTests
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Decoded.Readable (get len add)
 open BordaManipulationTwoManipulators (IsVote bordaVector bordaScore)
 open CoalitionalManipulationBorda (points score)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-/-! ### Reading an election and checking its tables on arbitrary decodable inputs -/
+open Decoded.Test (le)
 
 private abbrev Bits := List Bool
-
-section
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
--- No canonicality assumption on the input or on an intermediate representation.
-private def Reads (f : α → β) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ {s x}, bitDecode s = some x → bitDecode (g s) = some (f x)
-
-private def Tests (P : α → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ {s x}, bitDecode s = some x → (g s = true ↔ P x)
-
-private theorem Reads.input : Reads (fun x : α => x) :=
-  ⟨id, isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst, fun h => h⟩
-
-private theorem Reads.const (b : β) : Reads (fun _ : α => b) :=
-  ⟨_, polyConst (bitEncode b), fun _ => bitDecode_bitEncode b⟩
-
-private theorem Reads.fst {f : α → β × γ} (h : Reads f) : Reads (fun x => (f x).1) := by
-  obtain ⟨g, hg, e⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun hx => (decode_pair_fields (e hx)).1⟩
-
-private theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads (fun x => (f x).2) := by
-  obtain ⟨g, hg, e⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun hx => (decode_pair_fields (e hx)).2⟩
-
-private theorem Reads.up {f : α → β} (h : Reads f) : Reads (fun x : α × ℕ => f x.1) := by
-  obtain ⟨g, hg, e⟩ := h
-  exact ⟨_, polyFirstFrame.comp hg, fun hx => e (decode_pair_fields hx).1⟩
-
-private theorem Reads.getD {f : α → List β} {i : α → ℕ} (h : Reads f) (hi : Reads i) (d : β) :
-    Reads (fun x => (f x).getD (i x) d) := by
-  obtain ⟨g, hg, eg⟩ := h
-  obtain ⟨j, hj, ej⟩ := hi
-  refine ⟨_, polyIte (polyFrameLt hj hg) (polyFrameAt hj hg) (polyConst (bitEncode d)), ?_⟩
-  intro s x hx
-  have e : decodeNat (j s) = i x := Option.some.inj (ej hx)
-  dsimp only
-  rw [frameLt_decode (eg hx), ← e]
-  by_cases hl : decodeNat (j s) < (f x).length
-  · rw [ite_eq_left (decide_eq_true hl), List.getD_eq_getElem _ _ hl]
-    exact frameAt_decode (eg hx) hl
-  · simp [hl]
-
-private theorem Reads.cons {a : α → ℕ} {f : α → List ℕ} (ha : Reads a) (hf : Reads f) :
-    Reads (fun x => a x :: f x) := by
-  obtain ⟨g, hg, eg⟩ := ha
-  obtain ⟨j, hj, ej⟩ := hf
-  refine ⟨_, polyPack hg hj, ?_⟩
-  intro s x hx
-  simp [decode_list_delimit, eg hx, ej hx]
-
-private theorem Reads.sum {f : α → List ℕ} (h : Reads f) : Reads (fun x => (f x).sum) := by
-  obtain ⟨g, hg, eg⟩ := h
-  refine ⟨_, (hg.comp Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp
-    (polyField true false), ?_⟩
-  intro s x hx
-  simp only [Function.comp_apply, Partition.reduceToSubsetSum, eg hx,
-    Cslib.Complexity.Karp.encodeSS, field_delimit, ↓reduceIte, Bool.false_eq_true, List.append_nil]
-  exact bitDecode_bitEncode _
-
-private theorem Reads.add {a b : α → ℕ} (ha : Reads a) (hb : Reads b) :
-    Reads (fun x => a x + b x) := by
-  simpa using (ha.cons (hb.cons (Reads.const []))).sum
-
-private theorem Reads.len {f : α → List β} (h : Reads f) : Reads (fun x => (f x).length) := by
-  have ones : Reads (fun x => List.replicate (f x).length 1) := by
-    obtain ⟨g, hg, e⟩ := h
-    refine ⟨fun s => marks (delimit (bitEncode (1 : ℕ))) (g s), hg.comp (polyBlocks ..), ?_⟩
-    intro s x hx
-    have hd := e hx
-    change (undelimitBlocks (g s)).bind (List.mapM bitDecode) = some (f x) at hd
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hd
-    dsimp only
-    rw [blocks_decode_sound hb, marks_frames, length_eq_of_mapM_eq_some bitDecode hm]
-    convert bitDecode_bitEncode (List.replicate bs.length (1 : ℕ)) using 2
-    change _ = (((List.replicate _ _).map bitEncode).map delimit).flatten
-    rw [List.map_replicate, List.map_replicate]
-  simpa using ones.sum
-
-private theorem Reads.eq {a b : α → ℕ} (ha : Reads a) (hb : Reads b) :
-    Tests (fun x => a x = b x) := by
-  obtain ⟨g, hg, eg⟩ := ha
-  obtain ⟨j, hj, ej⟩ := hb
-  refine ⟨_, polyNatEq hg hj, ?_⟩
-  intro s x hx
-  rw [decide_eq_true_iff, Option.some.inj (eg hx : some (decodeNat (g s)) = _),
-    Option.some.inj (ej hx : some (decodeNat (j s)) = _)]
-
-private theorem Reads.lt {a b : α → ℕ} (ha : Reads a) (hb : Reads b) :
-    Tests (fun x => a x < b x) := by
-  obtain ⟨g, hg, eg⟩ := ha
-  obtain ⟨j, hj, ej⟩ := hb
-  refine ⟨_, polyNatLt hg hj, ?_⟩
-  intro s x hx
-  rw [decide_eq_true_iff, Option.some.inj (eg hx : some (decodeNat (g s)) = _),
-    Option.some.inj (ej hx : some (decodeNat (j s)) = _)]
-
-private theorem Tests.not {P : α → Prop} (h : Tests P) : Tests (fun x => ¬P x) := by
-  obtain ⟨g, hg, e⟩ := h
-  refine ⟨_, polyNotB hg, ?_⟩
-  intro s x hx
-  simp [← e hx]
-
-private theorem Reads.le {a b : α → ℕ} (ha : Reads a) (hb : Reads b) :
-    Tests (fun x => a x ≤ b x) := by simpa using (hb.lt ha).not
-
-private theorem Tests.and {P Q : α → Prop} (h : Tests P) (k : Tests Q) :
-    Tests (fun x => P x ∧ Q x) := by
-  obtain ⟨g, hg, eg⟩ := h
-  obtain ⟨j, hj, ej⟩ := k
-  exact ⟨_, combine Bool.and hg hj,
-    fun hx => Bool.and_eq_true_iff.trans (and_congr (eg hx) (ej hx))⟩
-
-private theorem Tests.or {P Q : α → Prop} (h : Tests P) (k : Tests Q) :
-    Tests (fun x => P x ∨ Q x) := by
-  obtain ⟨g, hg, eg⟩ := h
-  obtain ⟨j, hj, ej⟩ := k
-  exact ⟨_, combine Bool.or hg hj, fun hx => Bool.or_eq_true_iff.trans (or_congr (eg hx) (ej hx))⟩
-
-private theorem Tests.imp {P Q : α → Prop} (h : Tests P) (k : Tests Q) :
-    Tests (fun x => P x → Q x) := by simpa only [imp_iff_not_or] using h.not.or k
-
-private theorem Reads.all {f : α → List ℕ} {P : α × ℕ → Prop} (h : Reads f) (k : Tests P) :
-    Tests (fun x => ∀ i ∈ f x, P (x, i)) := by
-  classical
-  obtain ⟨g, hg, eg⟩ := h
-  obtain ⟨j, hj, ej⟩ := k
-  refine ⟨_, polyAllF (P := fun c b => j (delimit c ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp hj)
-    (isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst) hg, ?_⟩
-  intro s x hx
-  rw [allF_decode (Q := fun i => decide (P (x, i))) (eg hx)]
-  · simp
-  intro b i hi
-  apply Bool.eq_iff_iff.mpr
-  rw [decide_eq_true_iff]
-  apply ej
-  change bitDecode (α := α × ℕ) (delimit s ++ b) = some (x, i)
-  conv_lhs => whnf
-  simp [hx, hi]
-
-private theorem Reads.mem {i : α → ℕ} {f : α → List ℕ} (hi : Reads i) (hf : Reads f) :
-    Tests (fun x => i x ∈ f x) := by
-  have e := (hf.all (hi.up.eq (Reads.input (α := α × ℕ)).snd).not).not
-  simpa [eq_comm] using e
-
-private theorem Tests.branch {P Q R : α → Prop} [∀ x, Decidable (P x)] (h : Tests P)
-    (k : Tests Q) (l : Tests R) : Tests (fun x => if P x then Q x else R x) := by
-  simpa only [ite_prop_iff_and] using (h.imp k).and (h.not.imp l)
-
-end
 
 /-! ### Local tests on the proposed prices and scores -/
 
@@ -235,40 +80,50 @@ section
 variable {α : Type} [BitstringEncoding α] {m p k d a : α → ℕ} {cs : α → List ℕ} {w : α → Row}
 
 private theorem testsCovers (hc : Reads cs) (hm : Reads m) :
-    Tests (fun x => covers (cs x) (m x)) := by
-  have i := (Reads.input (α := α × ℕ)).snd
-  have nxt := i.add (Reads.const 1)
-  exact ((hm.eq (Reads.const 0)).or ((Reads.const 0).mem hc)).and
-    (hc.all ((i.lt hm.up).and ((nxt.eq hm.up).or (nxt.mem hc.up))))
+    Checks (fun x => covers (cs x) (m x)) := by
+  refine Checks.and ((Checks.eq hm (Reads.const 0)).or (Checks.mem (Reads.const 0) hc)) ?_
+  apply Checks.all hc
+  have i := (Reads.self (α := α × ℕ)).snd
+  have nxt := add i (Reads.const 1)
+  exact (Checks.lt i hm.lift).and ((Checks.eq nxt hm.lift).or (Checks.mem nxt hc.lift))
 
 private theorem testsRow (hm : Reads m) (hp : Reads p) (hc : Reads cs) (hw : Reads w)
     (hk : Reads k) (ha : Reads a) :
-    Tests (fun x => rowOK (m x) (p x) (cs x) (w x) (k x) (a x)) := by
-  have i := (Reads.input (α := α × ℕ)).snd
-  have j := (Reads.input (α := (α × ℕ) × ℕ)).snd
-  have prices := hw.snd.up.up
-  have sorted := hc.all (hc.up.all ((i.up.lt j).imp ((j.lt prices.len).imp
-    ((prices.getD i.up 0).le (prices.getD j 0)))))
-  have paid := ha.eq (((Reads.const 0).cons hw.snd).getD hk 0)
-  exact (hw.fst.len.eq hm).and ((hc.all (i.mem hw.fst.up)).and ((hw.snd.len.lt hm).and
-    (((hw.fst.getD hw.snd.len 0).eq hp).and (sorted.and ((hk.le hw.snd.len).and paid)))))
+    Checks (fun x => rowOK (m x) (p x) (cs x) (w x) (k x) (a x)) := by
+  have paid := Checks.eq ha (get (Decoded.Reads.cons (Reads.const 0) hw.snd) hk 0)
+  have pos := len hw.snd
+  refine (Checks.lengthEq hw.fst hm).and (Checks.and ?_ ((Checks.lt pos hm).and
+    ((Checks.eq (get hw.fst pos 0) hp).and (Checks.and ?_ (Checks.and (le hk pos) paid)))))
+  · apply Checks.all hc
+    exact Checks.mem Reads.self.snd hw.fst.lift
+  · apply Checks.all hc
+    apply Checks.all hc.lift
+    have ij := Reads.self (α := (α × ℕ) × ℕ)
+    have prices := hw.snd.lift (γ := ℕ) |>.lift (γ := ℕ)
+    exact (Checks.lt ij.fst.snd ij.snd).imp ((Checks.lt ij.snd (len prices)).imp
+      (le (get prices ij.fst.snd 0) (get prices ij.snd 0)))
 
 private theorem testsPoints (hm : Reads m) (hp : Reads p) (hc : Reads cs) (hw : Reads w)
     (hk : Reads k) (hd : Reads d) (ha : Reads a) :
-    Tests (fun x => pointsOK (m x) (p x) (cs x) (w x) (k x) (d x) (a x)) := by
-  have r := (Reads.input (α := α × ℕ)).snd
-  have t := ha.up.add r
-  have j := hw.snd.len.up
-  have passed := (r.lt j).and (j.le (r.add hk.up))
-  exact hc.all (((hw.fst.up.getD r 0).eq hd.up).imp ((hd.up.eq hp.up).branch
-    ((t.add (Reads.const 1)).eq (hm.up.add hk.up)) (passed.branch
-      ((t.add (Reads.const 2)).eq hm.up) ((t.add (Reads.const 1)).eq hm.up))))
+    Checks (fun x => pointsOK (m x) (p x) (cs x) (w x) (k x) (d x) (a x)) := by
+  unfold pointsOK
+  apply Checks.all hc
+  have r := (Reads.self (α := α × ℕ)).snd
+  have t := add ha.lift r
+  have j := len (hw.snd.lift (γ := ℕ))
+  have passed := (Checks.lt r j).and (le j (add r hk.lift))
+  have pref := Checks.eq (hd.lift (γ := ℕ)) hp.lift
+  refine (Checks.eq (get hw.fst.lift r 0) hd.lift).imp ?_
+  simp only [ite_prop_iff_and]
+  exact (pref.imp (Checks.eq (add t (Reads.const 1)) (add hm.lift hk.lift))).and
+    (pref.not.imp ((passed.imp (Checks.eq (add t (Reads.const 2)) hm.lift)).and
+      (passed.not.imp (Checks.eq (add t (Reads.const 1)) hm.lift))))
 
 end
 
-private theorem testsCheck : Tests (fun q : ShiftBriberyBordaInstance × Certificate =>
+private theorem testsCheck : Checks (fun q : ShiftBriberyBordaInstance × Certificate =>
     check q.1 q.2) := by
-  have q := Reads.input (α := ShiftBriberyBordaInstance × Certificate)
+  have q := Reads.self (α := ShiftBriberyBordaInstance × Certificate)
   have m := q.fst.fst
   have p := q.fst.snd.fst
   have v := q.fst.snd.snd.fst
@@ -277,17 +132,22 @@ private theorem testsCheck : Tests (fun q : ShiftBriberyBordaInstance × Certifi
   have ks := q.snd.snd.snd.fst
   have costs := q.snd.snd.snd.snd.fst
   have table := q.snd.snd.snd.snd.snd
-  have i := (Reads.input (α := (ShiftBriberyBordaInstance × Certificate) × ℕ)).snd
-  have j := (Reads.input (α := ((ShiftBriberyBordaInstance × Certificate) × ℕ) × ℕ)).snd
-  have rows := is.all (testsRow m.up p.up cs.up (v.up.getD i ([], [])) (ks.up.getD i 0)
-    (costs.up.getD i 0))
-  have col := table.up.getD i []
-  have pts := is.up.all (testsPoints m.up.up p.up.up cs.up.up (v.up.up.getD j ([], []))
-    (ks.up.up.getD j 0) i.up (col.up.getD j 0))
-  have win := cs.all ((col.len.eq v.len.up).and ((col.sum.le (table.getD p []).sum.up).and pts))
-  exact (p.lt m).and ((v.len.eq (Reads.const 0)).or ((testsCovers is v.len).and
-    ((testsCovers cs m).and ((costs.len.eq v.len).and (rows.and
-      ((costs.sum.le q.fst.snd.snd.snd).and win))))))
+  refine (Checks.lt p m).and ((Checks.lengthEq v (Reads.const 0)).or ((testsCovers is (len v)).and
+    ((testsCovers cs m).and ((Checks.lengthEq costs (len v)).and (Checks.and ?_ (Checks.and
+      (le (Decoded.Readable.sum costs) q.fst.snd.snd.snd) ?_))))))
+  · apply Checks.all is
+    have i := (Reads.self (α := (ShiftBriberyBordaInstance × Certificate) × ℕ)).snd
+    exact testsRow m.lift p.lift cs.lift (get v.lift i ([], [])) (get ks.lift i 0)
+      (get costs.lift i 0)
+  · apply Checks.all cs
+    have d := (Reads.self (α := (ShiftBriberyBordaInstance × Certificate) × ℕ)).snd
+    have col := get table.lift d []
+    refine (Checks.lengthEq col (len v.lift)).and (Checks.and
+      (le (Decoded.Readable.sum col) (Decoded.Readable.sum (get table.lift p.lift []))) ?_)
+    apply Checks.all is.lift
+    have i := (Reads.self (α := ((ShiftBriberyBordaInstance × Certificate) × ℕ) × ℕ)).snd
+    exact testsPoints m.lift.lift p.lift.lift cs.lift.lift (get v.lift.lift i ([], []))
+      (get ks.lift.lift i 0) d.lift (get (Decoded.Readable.lift col) i 0)
 
 /-! ### Correctness of the local checks -/
 
@@ -545,19 +405,13 @@ private theorem certificate_bound {s : Bits} {x : ShiftBriberyBordaInstance}
     exact Nat.mul_le_mul_right _ (by simpa [charges] using hn.le)
   let cols := List.ofFn fun d : Fin x.1 => column x k d.val
   have hcols : (bitEncode cols).length ≤ n * (2 * u + 1) := by
-    change ((cols.map bitEncode).map delimit).flatten.length ≤ _
-    rw [List.length_flatten]
-    refine (List.sum_le_length_nsmul _ (2 * u + 1) ?_).trans ?_
-    · intro z hz
-      simp only [List.mem_map, cols, List.mem_ofFn] at hz
-      obtain ⟨_, ⟨_, ⟨_, ⟨d, rfl⟩, rfl⟩, rfl⟩, rfl⟩ := hz
-      rw [length_delimit]
-      have he : (bitEncode (column x k d.val)).length ≤ u := by
-        apply bounded_nat_list_encode_length_le _ n (by simpa [column] using hn.le)
-        intro a ha
-        obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
-        rw [borda_points]
-        omega
+    refine (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le (l := cols) (m := u) ?_).trans ?_
+    · intro col hcol
+      obtain ⟨d, rfl⟩ := List.mem_ofFn.mp hcol
+      apply bounded_nat_list_encode_length_le _ n (by simpa [column] using hn.le)
+      intro a ha
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
+      rw [borda_points]
       omega
     · simpa [cols] using Nat.mul_le_mul_right (2 * u + 1) hm.le
   change (delimit (bitEncode (List.range x.2.2.1.length)) ++
@@ -570,68 +424,28 @@ private theorem certificate_bound {s : Bits} {x : ShiftBriberyBordaInstance}
   have hrm := hr _ hm
   omega
 
-/-! ### The bitstring verifier -/
-
-private theorem verifier : ∃ r : Bits × Bits → Bool, IsPolyTime r ∧ ∀ s w,
-    r (s, w) = true ↔ ∃ x c, bitDecode s = some x ∧ bitDecode w = some c ∧ check x c := by
-  obtain ⟨test, ht, he⟩ := testsCheck
-  let input := ShiftBriberyBordaInstance × Certificate
+/-- **SHIFT BRIBERY for Borda belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem shiftBriberyBorda_mem_NP :
+    shiftBriberyBordaDec ∈ Cslib.Complexity.NP := by
+  classical
   have ns := polyDecodable_list polyDecodable_nat
   have inst : PolyDecodable ShiftBriberyBordaInstance :=
     polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
       (polyDecodable_prod (polyDecodable_list (polyDecodable_prod ns ns)) polyDecodable_nat))
   have cert : PolyDecodable Certificate := polyDecodable_prod ns (polyDecodable_prod ns
     (polyDecodable_prod ns (polyDecodable_prod ns (polyDecodable_list ns))))
-  let r := fun b : Bits => (bitDecode (α := input) b).isSome && test b
-  have h : IsPolyTime unframeBits := polyBlocks ..
-  have pack := polyPack ((polyField true false).comp h) ((polyField false true).comp h)
-  refine ⟨fun q => r (delimit q.1 ++ q.2), polyFromRaw
-    (combine Bool.and (polyDecodable_prod inst cert _ pack) (pack.comp ht)) ?_, ?_⟩
-  · intro q
-    have eq : bitEncode q = delimit (bitEncode q.1) ++ bitEncode q.2 := rfl
-    simp [eq, field_delimit, unframeBits_encode, r, input]
-  · intro s w
-    constructor
-    · intro hyes
-      obtain ⟨ok, yes⟩ := Bool.and_eq_true_iff.mp hyes
-      obtain ⟨⟨x, c⟩, hd⟩ := Option.isSome_iff_exists.mp ok
-      obtain ⟨p, q, hpq, hx, hc⟩ := decoded_pair_parts hd
-      have e := congrArg undelimit hpq
-      simp only [undelimit_delimit, Option.some.injEq, Prod.mk.injEq] at e
-      obtain ⟨rfl, rfl⟩ := e
-      exact ⟨x, c, hx, hc, (he hd).mp yes⟩
-    · rintro ⟨x, c, hx, hc, hcheck⟩
-      have hd : bitDecode (delimit s ++ w) = some (x, c) := by
-        conv_lhs => whnf
-        simp [hx, hc]
-      exact Bool.and_eq_true_iff.mpr ⟨Option.isSome_iff_exists.mpr ⟨_, hd⟩, (he hd).mpr hcheck⟩
-
-/-- **SHIFT BRIBERY for Borda belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem shiftBriberyBorda_mem_NP :
-    shiftBriberyBordaDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨r, hr, spec⟩ := verifier
-  refine ⟨bound, r, hr, fun s => ?_⟩
-  constructor
-  · intro h
-    unfold shiftBriberyBordaDec at h
-    cases hx : bitDecode (α := ShiftBriberyBordaInstance) s with
-    | none => simp [hx] at h
-    | some x =>
-      simp only [hx, decide_eq_true_iff] at h
-      obtain ⟨hw, k, hk, hb, hwin⟩ := h
-      by_cases h0 : x.2.2.1.length = 0
-      · let c : Certificate := ([], [], [], [], [])
-        refine ⟨bitEncode c, ?_, (spec _ _).mpr ⟨x, c, hx, bitDecode_bitEncode _, hw.1, .inl h0⟩⟩
-        change 4 ≤ _
-        simp only [bound, Polynomial.eval_add, Polynomial.eval_C]
-        omega
-      have budget : (charges x k).sum ≤ x.2.2.2 := by rwa [charges, List.sum_ofFn]
-      simp only [score_eq] at hwin
-      exact ⟨_, certificate_bound hx hw h0 hk budget, (spec _ _).mpr
-        ⟨x, _, hx, bitDecode_bitEncode _, complete hw hk budget hwin⟩⟩
-  · rintro ⟨w, _, hw⟩
-    obtain ⟨x, c, hx, _, hc⟩ := (spec _ _).mp hw
-    simp [shiftBriberyBordaDec, hx, (sound hc).1, (sound hc).2]
+  refine mem_NP_of_checks (good := fun x => WellFormed x ∧ ShiftBriberyBordaFeasible x)
+    (check := check) inst cert bound (fun s => ?_) testsCheck (fun _ _ h => sound h) ?_
+  · cases hx : bitDecode (α := ShiftBriberyBordaInstance) s <;> simp [shiftBriberyBordaDec, hx]
+  · rintro s x hx ⟨hw, k, hk, hb, hwin⟩
+    by_cases h0 : x.2.2.1.length = 0
+    · refine ⟨([], [], [], [], []), ⟨hw.1, .inl h0⟩, ?_⟩
+      change 4 ≤ _
+      simp only [bound, Polynomial.eval_add, Polynomial.eval_C]
+      omega
+    have budget : (charges x k).sum ≤ x.2.2.2 := by rwa [charges, List.sum_ofFn]
+    simp only [score_eq] at hwin
+    exact ⟨_, complete hw hk budget hwin, certificate_bound hx hw h0 hk budget⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ShiftBriberyBorda

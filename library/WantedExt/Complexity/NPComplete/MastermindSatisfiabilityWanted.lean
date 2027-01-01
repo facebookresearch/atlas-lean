@@ -15,6 +15,7 @@ Science 5(2) (2006), 25-28, arXiv:cs/0512049 (Definition 2.1, Section 2.1, Theor
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.MastermindSatisfiabilitySatDecPolyManyOneRedMastermindSatisfiability
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MastermindSatisfiabilityDefs
@@ -51,14 +52,5 @@ SAT (`Cslib.CookLevin.satDec`), one of the two halves of NP-completeness describ
 `Cslib.Complexity.NP`, is proved in the module `MastermindSatisfiabilityMemNP` of
 `CSLibExt.Complexity.NPComplete`.
 -/
-
-/-- **SAT reduces to MASTERMIND SATISFIABILITY.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Stuckman and Zhang (2006), Theorem 2.1 (membership: a code
-is checked against every guess; hardness: a reduction from VERTEX COVER). -/
-public theorem_wanted satDec_polyManyOneRed_mastermindSatisfiability :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec mastermindSatisfiabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.MastermindSatisfiability

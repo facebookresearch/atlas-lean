@@ -95,12 +95,8 @@ lemma PeriodicPlaneEmbedding.axisSwap_bottomBoundaryVertices
     (E : PeriodicPlaneEmbedding P) (a b c d : Real) :
     E.axisSwap.rectBottomBoundaryVertices a b c d =
       E.rectLeftBoundaryVertices c d a b := by
-  ext x
-  constructor
-  · rintro ⟨hx, y, hxy, hy⟩
-    exact ⟨by simpa only [E.axisSwap_rectVertices] using hx, y, hxy, hy⟩
-  · rintro ⟨hx, y, hxy, hy⟩
-    exact ⟨by simpa only [E.axisSwap_rectVertices] using hx, y, hxy, hy⟩
+  simp only [PeriodicPlaneEmbedding.rectBottomBoundaryVertices, E.axisSwap_rectVertices]
+  rfl
 
 omit [Countable V] in
 /-- After swapping the two axes, the top boundary of `[a, b] × [c, d]` is the right boundary of `[c,
@@ -109,12 +105,8 @@ lemma PeriodicPlaneEmbedding.axisSwap_topBoundaryVertices
     (E : PeriodicPlaneEmbedding P) (a b c d : Real) :
     E.axisSwap.rectTopBoundaryVertices a b c d =
       E.rectRightBoundaryVertices c d a b := by
-  ext x
-  constructor
-  · rintro ⟨hx, y, hxy, hy⟩
-    exact ⟨by simpa only [E.axisSwap_rectVertices] using hx, y, hxy, hy⟩
-  · rintro ⟨hx, y, hxy, hy⟩
-    exact ⟨by simpa only [E.axisSwap_rectVertices] using hx, y, hxy, hy⟩
+  simp only [PeriodicPlaneEmbedding.rectTopBoundaryVertices, E.axisSwap_rectVertices]
+  rfl
 
 omit [Countable V] in
 /-- After swapping the axes, bottom-side connection events become left-side connection events of the
@@ -125,10 +117,8 @@ lemma PeriodicPlaneEmbedding.axisSwap_bottomBoundaryEvent
         (E.axisSwap.rectBottomBoundaryVertices a b c d) =
       E.rectSideConnectionEvent c d a b S
         (E.rectLeftBoundaryVertices c d a b) := by
-  change P.infiniteSetConnectionWithin
-    (E.axisSwap.rectVertices a b c d) S
-      (E.axisSwap.rectBottomBoundaryVertices a b c d) = _
-  rw [E.axisSwap_rectVertices, E.axisSwap_bottomBoundaryVertices]
+  rw [PeriodicPlaneEmbedding.rectSideConnectionEvent, E.axisSwap_rectVertices,
+    E.axisSwap_bottomBoundaryVertices]
   rfl
 
 omit [Countable V] in
@@ -140,10 +130,8 @@ lemma PeriodicPlaneEmbedding.axisSwap_topBoundaryEvent
         (E.axisSwap.rectTopBoundaryVertices a b c d) =
       E.rectSideConnectionEvent c d a b S
         (E.rectRightBoundaryVertices c d a b) := by
-  change P.infiniteSetConnectionWithin
-    (E.axisSwap.rectVertices a b c d) S
-      (E.axisSwap.rectTopBoundaryVertices a b c d) = _
-  rw [E.axisSwap_rectVertices, E.axisSwap_topBoundaryVertices]
+  rw [PeriodicPlaneEmbedding.rectSideConnectionEvent, E.axisSwap_rectVertices,
+    E.axisSwap_topBoundaryVertices]
   rfl
 
 /-! ## B. A common edge-arc bound and the macro array -/
@@ -164,17 +152,8 @@ lemma PeriodicPlanarDualPair.exists_common_nat_edgeArc_displacement_bound
   obtain ⟨R, hRpos, hRp, hRd⟩ :=
     D.exists_common_edgeArc_displacement_bound
   obtain ⟨B, hBR⟩ := exists_nat_gt R
-  have hBpos : 0 < B := by
-    by_contra hB
-    have hB0 : B = 0 := Nat.eq_zero_of_not_pos hB
-    subst B
-    norm_num at hBR
-    linarith
-  refine ⟨B, hBpos, ?_, ?_⟩
-  · intro x y hxy t i
-    exact (hRp hxy t i).trans hBR.le
-  · intro x y hxy t i
-    exact (hRd hxy t i).trans hBR.le
+  exact ⟨B, by exact_mod_cast hRpos.trans hBR, fun hxy t i => (hRp hxy t i).trans hBR.le,
+    fun hxy t i => (hRd hxy t i).trans hBR.le⟩
 
 /-- The height increment `8B + 1` of the macro array, slightly more than eight edge-arc lengths. -/
 def sheffieldMacroIncrement (B : Nat) : Nat := 8 * B + 1
@@ -205,11 +184,7 @@ lemma sheffieldMacroArrayCoordinates_adjacent
       (q n k).2.2.2 - 4 * B + (T + 4 * B : Nat) := by
   dsimp only [sheffieldMacroArrayCoordinates]
   push_cast
-  constructor
-  · ring
-  constructor
-  · ring
-  constructor <;> ring
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
 
 /-- If the base rectangles are wider and taller than `10B` and `T > 8B`, every macro-array rectangle
 is wider and taller than `10B`. -/
@@ -222,18 +197,11 @@ lemma sheffieldMacroArrayCoordinates_spans
     (∀ n k, (q n k).1 + 5 * B < (q n k).2.1 - 5 * B) ∧
     ∀ n k, (q n k).2.2.1 + 5 * B < (q n k).2.2.2 - 5 * B := by
   dsimp only [sheffieldMacroArrayCoordinates]
-  constructor
-  · intro n k
-    have h := hspanX0 n
-    have hk : (0 : Real) ≤ k := by positivity
-    have hBk : (0 : Real) ≤ (B : Real) * k := mul_nonneg (by positivity) hk
-    nlinarith
-  · intro n k
-    have h := hspanY0 n
-    have hTR : (8 : Real) * B < T := by exact_mod_cast hT
-    have hk : (0 : Real) ≤ k := by positivity
-    nlinarith [mul_nonneg (show (0 : Real) ≤ (T : Real) - 4 * B by
-      linarith) hk]
+  have hTR : (8 : Real) * B < T := by exact_mod_cast hT
+  have hB : (0 : Real) ≤ B := B.cast_nonneg
+  refine ⟨fun n k => ?_, fun n k => ?_⟩
+  · linarith [hspanX0 n, mul_nonneg hB (k.cast_nonneg (α := Real))]
+  · nlinarith [hspanY0 n, k.cast_nonneg (α := Real)]
 
 /-! ## C. Crossings at adjacent heights -/
 
@@ -268,55 +236,12 @@ lemma PeriodicPlaneEmbedding.finiteAdjacentHeightJoinedVerticalEvent_subset_vert
     (ht : 0 ≤ t) (L U : Finset V) :
     E.finiteAdjacentHeightJoinedVerticalEvent a b c d t L U ⊆
       E.verticalCrossingEvent a b c (d + t) := by
-  intro omega homega
-  obtain ⟨x, hxL, hxinf, xb, hxbBottom, hxxb⟩ := homega.1.1
-  obtain ⟨y, hyU, hyinf, yt, hytTop, hyyt⟩ := homega.1.2
-  have hxy : omega ∈
-      P.connectedWithinSet (E.rectVertices a b c (d + t)) x y := by
-    by_contra hnot
-    apply homega.2
-    apply Set.mem_iUnion.2
-    refine ⟨x, Set.mem_iUnion.2 ⟨hxL, Set.mem_iUnion.2 ⟨y,
-      Set.mem_iUnion.2 ⟨hyU, ?_⟩⟩⟩⟩
-    exact ⟨⟨hxinf, hyinf⟩, hnot⟩
-  obtain ⟨qxb, hqxb⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxxb
-  obtain ⟨qxy, hqxy⟩ := P.connectedWithinSet_exists_openSubgraphWalk hxy
-  obtain ⟨qyt, hqyt⟩ := P.connectedWithinSet_exists_openSubgraphWalk hyyt
-  let q : (P.openSubgraph omega).Walk xb yt :=
-    qxb.reverse.append (qxy.append qyt)
   have htR : (0 : Real) ≤ t := by exact_mod_cast ht
-  have hRsubset : E.rectVertices a b c d ⊆
-      E.rectVertices a b c (d + t) :=
-    E.rectVertices_mono le_rfl le_rfl le_rfl (by linarith)
-  have hR'subset : E.rectVertices a b (c + t) (d + t) ⊆
-      E.rectVertices a b c (d + t) :=
-    E.rectVertices_mono le_rfl le_rfl (by linarith) le_rfl
-  have hqRect : ∀ v ∈ q.support, v ∈ E.rectVertices a b c (d + t) := by
-    intro v hv
-    dsimp only [q] at hv
-    rw [SimpleGraph.Walk.support_append,
-      SimpleGraph.Walk.support_reverse] at hv
-    rcases List.mem_append.mp hv with hv | hv
-    · exact hRsubset (hqxb v (by simpa using hv))
-    · rw [SimpleGraph.Walk.support_append] at hv
-      rcases List.mem_append.mp (List.mem_of_mem_tail hv) with hv | hv
-      · exact hqxy v hv
-      · exact hR'subset (hqyt v (List.mem_of_mem_tail hv))
-  have hxbRect := hqRect xb q.start_mem_support
-  have hytRect := hqRect yt q.end_mem_support
-  have hbottom : E.rectBottomBoundary a b c (d + t) ⟨xb, hxbRect⟩ := by
-    exact hxbBottom.2
-  have htop : E.rectTopBoundary a b c (d + t) ⟨yt, hytRect⟩ := by
-    exact hytTop.2
-  have hreach :
-      ((P.openSubgraph omega).induce (E.rectVertices a b c (d + t))).Reachable
-        ⟨xb, hxbRect⟩ ⟨yt, hytRect⟩ :=
-    ⟨q.induce (E.rectVertices a b c (d + t)) hqRect⟩
-  change E.rectRestrict a b c (d + t) omega ∈
-    E.finiteVerticalCrossing a b c (d + t)
-  refine ⟨⟨xb, hxbRect⟩, ⟨yt, hytRect⟩, hbottom, htop, ?_⟩
-  rw [E.openSub_rectRestrict_eq_induce]
-  exact hreach
+  exact (Set.sdiff_subset_sdiff_left (Set.inter_subset_inter
+    (E.rectBottomConnectionEvent_mono_otherBounds _ le_rfl le_rfl (le_add_of_nonneg_right htR))
+    (E.rectTopConnectionEvent_mono_otherBounds _ le_rfl le_rfl
+      (le_add_of_nonneg_right htR)))).trans
+    (E.finiteRectangleJoinedVerticalEvent_subset_verticalCrossing a b c (d + t) L U)
 
 /-- FKG bound at adjacent heights: `μ(L → bottom) μ(U → top of raised rectangle) - μ(merge error) ≤
 μ(vertical crossing of [a, b] × [c, d + t])`. -/
@@ -331,30 +256,13 @@ lemma PeriodicPlaneEmbedding.adjacentHeightVerticalCrossing_measureReal_ge_side_
         (E.rectTopBoundaryVertices a b (c + t) (d + t))) -
       mu.real (E.rectanglePairMergeErrorUnion a b c (d + t) L U) ≤
         mu.real (E.verticalCrossingEvent a b c (d + t)) := by
-  let A := E.rectSideConnectionEvent a b c d (L : Set V)
-    (E.rectBottomBoundaryVertices a b c d)
-  let T := E.rectSideConnectionEvent a b (c + t) (d + t) (U : Set V)
-    (E.rectTopBoundaryVertices a b (c + t) (d + t))
-  let M := E.rectanglePairMergeErrorUnion a b c (d + t) L U
-  have hinter : mu.real A * mu.real T ≤ mu.real (A ∩ T) :=
-    hFKG.probability A T
-      (E.rectSideConnectionEvent_measurableSet a b c d (L : Set V)
-        (E.rectBottomBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_measurableSet a b (c + t) (d + t)
-        (U : Set V) (E.rectTopBoundaryVertices a b (c + t) (d + t)))
-      (E.rectSideConnectionEvent_isIncreasing a b c d (L : Set V)
-        (E.rectBottomBoundaryVertices a b c d))
-      (E.rectSideConnectionEvent_isIncreasing a b (c + t) (d + t)
-        (U : Set V) (E.rectTopBoundaryVertices a b (c + t) (d + t)))
-  have hdiff : mu.real (A ∩ T) - mu.real M ≤
-      mu.real ((A ∩ T) \ M) := le_measureReal_sdiff
-  have hjoined : mu.real ((A ∩ T) \ M) ≤
-      mu.real (E.verticalCrossingEvent a b c (d + t)) :=
-    measureReal_mono
-      (E.finiteAdjacentHeightJoinedVerticalEvent_subset_verticalCrossing
-        a b c d t ht L U)
-  dsimp only [A, T, M] at hinter hdiff hjoined ⊢
-  linarith
+  refine (sub_le_sub_right (hFKG.probability _ _
+    (E.rectSideConnectionEvent_measurableSet a b c d _ _)
+    (E.rectSideConnectionEvent_measurableSet a b (c + t) (d + t) _ _)
+    (E.rectSideConnectionEvent_isIncreasing a b c d _ _)
+    (E.rectSideConnectionEvent_isIncreasing a b (c + t) (d + t) _ _)) _).trans ?_
+  exact le_trans le_measureReal_sdiff (measureReal_mono
+    (E.finiteAdjacentHeightJoinedVerticalEvent_subset_verticalCrossing a b c d t ht L U))
 
 /-- Approximate preferred-side transfer at adjacent heights: if `R` prefers the top side up to `ε`,
 then `A (H A - M_transfer - ε) - M_join ≤ μ(vertical crossing of [a, b] × [c, d + t])`, where `U` is
@@ -380,42 +288,17 @@ lemma PeriodicPlaneEmbedding.adjacentHeightVerticalCrossing_ge_approxPreferredSi
     A * (H * A - Mtransfer - epsilon) - Mjoin ≤
       mu.real (E.verticalCrossingEvent a b c (d + t)) := by
   dsimp only
-  let U := R.image (P.shift (verticalShift t))
   have htransfer := E.rectSide_measureReal_ge_hits_mul_side_sub_mergeError
     mu hFKG a b c d L R (E.rectBottomBoundaryVertices a b c d)
-  have htopR :
-      mu.real (P.setHitsInfinite (R : Set V)) *
-          mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-            (E.rectBottomBoundaryVertices a b c d)) -
-          mu.real (E.rectanglePairMergeErrorUnion a b c d L R) - epsilon ≤
-        mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
-          (E.rectTopBoundaryVertices a b c d)) := by
-    linarith
   have htranslate := E.rectTopConnection_translate_measureReal_eq
     mu hTI (verticalShift t) a b c d (R : Set V)
-  have htopU :
-      mu.real (P.setHitsInfinite (R : Set V)) *
-          mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-            (E.rectBottomBoundaryVertices a b c d)) -
-          mu.real (E.rectanglePairMergeErrorUnion a b c d L R) - epsilon ≤
-        mu.real (E.rectSideConnectionEvent a b (c + t) (d + t)
-          (U : Set V) (E.rectTopBoundaryVertices a b (c + t) (d + t))) := by
-    have htranslate' :
-        mu.real (E.rectSideConnectionEvent a b (c + t) (d + t)
-          (U : Set V) (E.rectTopBoundaryVertices a b (c + t) (d + t))) =
-        mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
-          (E.rectTopBoundaryVertices a b c d)) := by
-      simpa [U, verticalShift] using htranslate
-    rwa [htranslate']
-  have hAnonneg : 0 ≤
-      mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-        (E.rectBottomBoundaryVertices a b c d)) := measureReal_nonneg
-  have hmul := mul_le_mul_of_nonneg_left htopU hAnonneg
-  have hcross :=
-    E.adjacentHeightVerticalCrossing_measureReal_ge_side_mul_sub_mergeError
-      mu hFKG a b c d t ht L U
-  dsimp only [U] at hcross ⊢
-  nlinarith
+  have hcross := E.adjacentHeightVerticalCrossing_measureReal_ge_side_mul_sub_mergeError
+    mu hFKG a b c d t ht L (R.image (P.shift (verticalShift t)))
+  simp only [verticalShift_zero_apply, verticalShift_one_apply, Int.cast_zero, add_zero]
+    at htranslate
+  rw [Finset.coe_image, htranslate] at hcross
+  refine le_trans (sub_le_sub_right (mul_le_mul_of_nonneg_left ?_ measureReal_nonneg) _) hcross
+  linarith
 
 /-! ## D. Outward padding and its crossing limits -/
 
@@ -447,76 +330,26 @@ lemma PeriodicPlaneEmbedding.outwardVerticalCrossing_ge_approxPreferredSide_tran
     A * (H * A - Mtransfer - epsilon) - Mjoin ≤
       mu.real (E.verticalCrossingEvent a b (c - pad) (d + pad)) := by
   dsimp only
-  let Ldown := L.image (P.shift (verticalShift (-pad)))
-  let Rdown := R.image (P.shift (verticalShift (-pad)))
-  let Rup := R.image (P.shift (verticalShift pad))
-  have hbottomTranslate := E.rectBottomConnection_translate_measureReal_eq
-    mu hTI (verticalShift (-pad)) a b c d (L : Set V)
-  have htopTranslate := E.rectTopConnection_translate_measureReal_eq
+  have hbottom (S : Finset V) := E.rectBottomConnection_translate_measureReal_eq
+    mu hTI (verticalShift (-pad)) a b c d (S : Set V)
+  have htop := E.rectTopConnection_translate_measureReal_eq
     mu hTI (verticalShift (-pad)) a b c d (R : Set V)
-  have hbottomEq :
-      mu.real (E.rectSideConnectionEvent a b (c - pad) (d - pad)
-        (Ldown : Set V) (E.rectBottomBoundaryVertices a b
-          (c - pad) (d - pad))) =
-      mu.real (E.rectSideConnectionEvent a b c d (L : Set V)
-        (E.rectBottomBoundaryVertices a b c d)) := by
-    simpa [Ldown, verticalShift, ← sub_eq_add_neg] using hbottomTranslate
-  have hbottomREq :
-      mu.real (E.rectSideConnectionEvent a b (c - pad) (d - pad)
-        (Rdown : Set V) (E.rectBottomBoundaryVertices a b
-          (c - pad) (d - pad))) =
-      mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
-        (E.rectBottomBoundaryVertices a b c d)) := by
-    have h := E.rectBottomConnection_translate_measureReal_eq
-      mu hTI (verticalShift (-pad)) a b c d (R : Set V)
-    simpa [Rdown, verticalShift, ← sub_eq_add_neg] using h
-  have htopREq :
-      mu.real (E.rectSideConnectionEvent a b (c - pad) (d - pad)
-        (Rdown : Set V) (E.rectTopBoundaryVertices a b
-          (c - pad) (d - pad))) =
-      mu.real (E.rectSideConnectionEvent a b c d (R : Set V)
-        (E.rectTopBoundaryVertices a b c d)) := by
-    simpa [Rdown, verticalShift, ← sub_eq_add_neg] using htopTranslate
-  have hOppositeDown :
-      mu.real (E.rectSideConnectionEvent a b (c - pad) (d - pad)
-        (Rdown : Set V) (E.rectBottomBoundaryVertices a b
-          (c - pad) (d - pad))) ≤
-      mu.real (E.rectSideConnectionEvent a b (c - pad) (d - pad)
-        (Rdown : Set V) (E.rectTopBoundaryVertices a b
-          (c - pad) (d - pad))) + epsilon := by
-    rw [hbottomREq, htopREq]
-    exact hOpposite
-  have hRup : Rdown.image (P.shift (verticalShift (2 * pad))) = Rup := by
-    ext x
-    simp only [Rdown, Rup, Finset.mem_image]
-    constructor
-    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-      refine ⟨u, hu, ?_⟩
-      rw [← P.shift_add]
-      congr 2
-      ext i
-      fin_cases i <;> simp [verticalShift]; omega
-    · rintro ⟨u, hu, rfl⟩
-      refine ⟨P.shift (verticalShift (-pad)) u, ⟨u, hu, rfl⟩, ?_⟩
-      rw [← P.shift_add]
-      congr 2
-      ext i
-      fin_cases i <;> simp [verticalShift]; omega
-  have hraw :=
-    E.adjacentHeightVerticalCrossing_ge_approxPreferredSide_transfer
-      mu hFKG hTI a b (c - pad) (d - pad) (2 * pad)
-      (mul_nonneg (by norm_num) hpad) Ldown Rdown epsilon hOppositeDown
+  simp only [verticalShift_zero_apply, verticalShift_one_apply, Int.cast_zero, add_zero,
+    Int.cast_neg, ← sub_eq_add_neg, ← Finset.coe_image] at hbottom htop
+  have hRup : (R.image (P.shift (verticalShift (-pad)))).image (P.shift (verticalShift (2 * pad))) =
+      R.image (P.shift (verticalShift pad)) := by
+    apply Finset.coe_injective
+    simp only [Finset.coe_image, P.shift_image_vertical_add]
+    rw [show -pad + 2 * pad = pad by ring]
+  have hraw := E.adjacentHeightVerticalCrossing_ge_approxPreferredSide_transfer
+    mu hFKG hTI a b (c - pad) (d - pad) (2 * pad) (mul_nonneg (by norm_num) hpad)
+    (L.image (P.shift (verticalShift (-pad)))) (R.image (P.shift (verticalShift (-pad)))) epsilon
+    (by rwa [hbottom, htop])
   have hHits := P.setHitsInfinite_translate_measureReal_eq
     mu hTI (verticalShift (-pad)) (R : Set V)
-  rw [hRup, hbottomEq] at hraw
-  have hHits' :
-      mu.real (P.setHitsInfinite (Rdown : Set V)) =
-        mu.real (P.setHitsInfinite (R : Set V)) := by
-    simpa [Rdown, Finset.coe_image] using hHits
-  rw [hHits'] at hraw
   dsimp only at hraw
-  simp only [Ldown, Rdown, Rup] at hraw
-  convert hraw using 1 <;> push_cast <;> ring
+  rwa [hRup, hbottom, Finset.coe_image, hHits,
+    show d - pad + ((2 * pad : Int) : Real) = d + pad by push_cast; ring] at hraw
 
 /-- Horizontal version of `outwardVerticalCrossing_ge_approxPreferredSide_transfer`, for
 `[a - pad, b + pad] × [c, d]`. Assumes positive association (FKG) and translation invariance for
@@ -545,48 +378,22 @@ lemma PeriodicPlaneEmbedding.outwardHorizontalCrossing_ge_approxPreferredSide_tr
     A * (H * A - Mtransfer - epsilon) - Mjoin ≤
       mu.real (E.horizontalCrossingEvent (a - pad) (b + pad) c d) := by
   dsimp only
-  have hOppositeSwap :
-      mu.real (E.axisSwap.rectSideConnectionEvent c d a b (R : Set V)
-        (E.axisSwap.rectBottomBoundaryVertices c d a b)) ≤
-      mu.real (E.axisSwap.rectSideConnectionEvent c d a b (R : Set V)
-        (E.axisSwap.rectTopBoundaryVertices c d a b)) + epsilon := by
-    simpa only [E.axisSwap_bottomBoundaryEvent,
-      E.axisSwap_topBoundaryEvent] using hOpposite
-  have haxis :=
-    E.axisSwap.outwardVerticalCrossing_ge_approxPreferredSide_transfer
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI)
-      c d a b pad hpad L R epsilon hOppositeSwap
-  dsimp only at haxis
-  have hshift (S : Finset V) (t : Int) :
-      S.image (P.axisSwap.shift (verticalShift t)) =
-        S.image (P.shift (horizontalShift t)) := by
-    apply Finset.image_congr
-    intro x hx
-    change P.shift (siteAxisSwap (verticalShift t)) x =
-      P.shift (horizontalShift t) x
-    congr 2
+  have haxis := E.axisSwap.outwardVerticalCrossing_ge_approxPreferredSide_transfer
+    mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) c d a b pad hpad L R epsilon
+    (by simpa only [E.axisSwap_bottomBoundaryEvent, E.axisSwap_topBoundaryEvent] using hOpposite)
+  have hshift (t : Int) : P.axisSwap.shift (verticalShift t) = P.shift (horizontalShift t) := by
+    change P.shift (siteAxisSwap (verticalShift t)) = _
+    congr 1
     ext i
-    fin_cases i <;> simp [siteAxisSwap, verticalShift, horizontalShift]
+    fin_cases i <;> simp [siteAxisSwap]
   have hmerge (x y : Real) (S T : Finset V) :
       E.axisSwap.rectanglePairMergeErrorUnion c d x y S T =
         E.rectanglePairMergeErrorUnion x y c d S T := by
-    unfold PeriodicPlaneEmbedding.rectanglePairMergeErrorUnion
-    rw [E.axisSwap_rectVertices]
-    have hcluster (omega : ConfigSpace (Sym2 V)) (v : V) :
-        P.axisSwap.cluster omega v = P.cluster omega v := rfl
-    have hconnected (u v : V) :
-        P.axisSwap.connectedWithinSet (E.rectVertices x y c d) u v =
-          P.connectedWithinSet (E.rectVertices x y c d) u v := rfl
-    simp only [hcluster, hconnected]
-  rw [E.axisSwap_bottomBoundaryEvent] at haxis
-  simp only [hshift, hmerge] at haxis
-  have hcross : mu.real (E.axisSwap.verticalCrossingEvent
-      c d (a - pad) (b + pad)) ≤
-      mu.real (E.horizontalCrossingEvent (a - pad) (b + pad) c d) :=
-    measureReal_mono
-      (E.axisSwap_verticalCrossingEvent_subset_horizontalCrossingEvent
-        c d (a - pad) (b + pad))
-  exact haxis.trans hcross
+    rw [PeriodicPlaneEmbedding.rectanglePairMergeErrorUnion, E.axisSwap_rectVertices]
+    rfl
+  simp only [E.axisSwap_bottomBoundaryEvent, hshift, hmerge] at haxis
+  exact haxis.trans (measureReal_mono
+    (E.axisSwap_verticalCrossingEvent_subset_horizontalCrossingEvent c d (a - pad) (b + pad)))
 
 /-- On a preference grid whose boundary scores prefer the outer sides up to `ε`, some site and king
 neighbours satisfy the fourth-root bound and one of the two outward transfer bounds. See also
@@ -665,42 +472,16 @@ lemma PeriodicPlaneEmbedding.exists_outward_approxPreferredSide_crossing_branch
     exists_common_weak_approximate_preference_grid_witness
       hwidth hheight epsilon hepsilon bottom top left right
       hbottom htop hleft hright
+  simp only [hbottomScore, htopScore, hleftScore, hrightScore]
+    at hxBottom hxLeft hxVerticalOpposite hxHorizontalOpposite ⊢
   have hpref := E.preference_max_bottom_left_add_epsilon_ge_fourthRoot
-    mu hFKG a b c d (source x : Set V) epsilon hepsilon (hsource x)
-    (by simpa [hbottomScore x, htopScore x] using hxBottom)
-    (by simpa [hleftScore x, hrightScore x] using hxLeft)
-  have hpref' :
-      1 - Real.sqrt (Real.sqrt
-          (1 - mu.real (P.setHitsInfinite (source x : Set V)))) ≤
-        max (bottom x) (left x) + epsilon := by
-    simpa [hbottomScore x, hleftScore x] using hpref
-  refine ⟨x, xVertical, xHorizontal, hxVertical, hxHorizontal, ?_⟩
-  by_cases hLB : left x ≤ bottom x
-  · left
-    have hroot : 1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source x : Set V)))) ≤
-        bottom x + epsilon := by
-      simpa [max_eq_left hLB] using hpref'
-    have htransfer :=
-      E.outwardVerticalCrossing_ge_approxPreferredSide_transfer
-        mu hFKG hTI a b c d pad hpad (source x) (source xVertical)
-        epsilon (by simpa [hbottomScore xVertical, htopScore xVertical]
-          using hxVerticalOpposite)
-    rw [← hbottomScore x] at htransfer
-    exact ⟨hroot, htransfer⟩
-  · right
-    have hBL : bottom x ≤ left x := le_of_not_ge hLB
-    have hroot : 1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source x : Set V)))) ≤
-        left x + epsilon := by
-      simpa [max_eq_right hBL] using hpref'
-    have htransfer :=
-      E.outwardHorizontalCrossing_ge_approxPreferredSide_transfer
-        mu hFKG hTI a b c d pad hpad (source x) (source xHorizontal)
-        epsilon (by simpa [hleftScore xHorizontal, hrightScore xHorizontal]
-          using hxHorizontalOpposite)
-    rw [← hleftScore x] at htransfer
-    exact ⟨hroot, htransfer⟩
+    mu hFKG a b c d (source x : Set V) epsilon hepsilon (hsource x) hxBottom hxLeft
+  rw [← max_add_add_right, le_max_iff] at hpref
+  exact ⟨x, xVertical, xHorizontal, hxVertical, hxHorizontal, hpref.imp
+    (⟨·, E.outwardVerticalCrossing_ge_approxPreferredSide_transfer
+      mu hFKG hTI a b c d pad hpad _ _ epsilon hxVerticalOpposite⟩)
+    (⟨·, E.outwardHorizontalCrossing_ge_approxPreferredSide_transfer
+      mu hFKG hTI a b c d pad hpad _ _ epsilon hxHorizontalOpposite⟩)⟩
 
 /-- Let `source n v` be `template n` translated by `base n + preferenceGridSite v`, where
 `template n` hits the infinite cluster with probability tending to one, let `bottom n v` and
@@ -755,87 +536,49 @@ private lemma PeriodicPlaneEmbedding.crossing_max_tendsto_one_of_preferenceGrid_
               left n (x n) - mu.real (Mh0 n) - epsilon n) - mu.real (Mh1 n) ≤
           mu.real (Ch n))) :
     Tendsto (fun n => max (mu.real (Cv n)) (mu.real (Ch n))) atTop (nhds 1) := by
-  classical
-  let Mv : Nat → Real := fun n => mu.real (Mv0 n) + mu.real (Mv1 n)
-  let Mh : Nat → Real := fun n => mu.real (Mh0 n) + mu.real (Mh1 n)
-  have hMv : Tendsto Mv atTop (nhds 0) := by
-    simpa [Mv] using hMv0.add hMv1
-  have hMh : Tendsto Mh atTop (nhds 0) := by
-    simpa [Mh] using hMh0.add hMh1
-  let Hv : Nat → Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xVertical n) : Set V))
-  let Hh : Nat → Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V))
-  let root : Nat → Real := fun n =>
-    1 - Real.sqrt (Real.sqrt
-      (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V))))
-  let verticalBranch : Nat → Prop := fun n =>
-    root n ≤ bottom n (x n) + epsilon n ∧
-      bottom n (x n) * (Hv n * bottom n (x n) - mu.real (Mv0 n) - epsilon n) -
-          mu.real (Mv1 n) ≤ mu.real (Cv n)
-  let A : Nat → Real := fun n =>
-    if verticalBranch n then bottom n (x n) else left n (x n)
-  have htranslatedHit (y : (n : Nat) →
-      PreferenceGridVertex (width n) (height n)) : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite (source n (y n) : Set V)))
-      atTop (nhds 1) := by
-    apply htemplateHit.congr'
-    filter_upwards with n
-    have hset : ((source n (y n) : Finset V) : Set V) =
-        P.shift (base n + preferenceGridSite (y n)) ''
-          (template n : Set V) := by
-      ext v
-      simp [hsource]
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI]
-  have hroot : Tendsto root atTop (nhds 1) := by
-    have hhit := htranslatedHit x
-    have hmiss : Tendsto (fun n =>
-        1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))
-        atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
-    simpa [root] using tendsto_const_nhds.sub hmiss.sqrt.sqrt
-  have hHv : Tendsto Hv atTop (nhds 1) := by
-    simpa [Hv] using htranslatedHit xVertical
-  have hHh : Tendsto Hh atTop (nhds 1) := by
-    simpa [Hh] using htranslatedHit xHorizontal
-  have hrootA (n : Nat) : root n ≤ A n + epsilon n := by
-    by_cases hv : verticalBranch n
-    · simpa [A, hv] using hv.1
-    · simpa [A, root, hv] using ((hbranch n).resolve_left hv).1
-  have hAupper (n : Nat) : A n ≤ 1 := by
-    by_cases hv : verticalBranch n
-    · simp only [A, ite_eq_left hv]
-      rw [hbottomScore n (x n)]
-      exact measureReal_le_one
-    · simp only [A, ite_eq_right hv]
-      rw [hleftScore n (x n)]
-      exact measureReal_le_one
-  have hcrossingBranch (n : Nat) :
-      A n * (Hv n * A n - Mv n - epsilon n) - Mv n ≤ mu.real (Cv n) ∨
-      A n * (Hh n * A n - Mh n - epsilon n) - Mh n ≤ mu.real (Ch n) := by
-    by_cases hv : verticalBranch n
-    · left
-      have hraw := hv.2
-      have hA0 : 0 ≤ bottom n (x n) := by
-        rw [hbottomScore]
-        exact measureReal_nonneg
-      have hM0 : 0 ≤ mu.real (Mv0 n) := measureReal_nonneg
-      have hM1 : 0 ≤ mu.real (Mv1 n) := measureReal_nonneg
-      simp only [A, ite_eq_left hv, Mv]
-      nlinarith
-    · right
-      have hraw := ((hbranch n).resolve_left hv).2
-      have hA0 : 0 ≤ left n (x n) := by
-        rw [hleftScore]
-        exact measureReal_nonneg
-      have hM0 : 0 ≤ mu.real (Mh0 n) := measureReal_nonneg
-      have hM1 : 0 ≤ mu.real (Mh1 n) := measureReal_nonneg
-      simp only [A, ite_eq_right hv, Hh, Mh]
-      nlinarith
-  exact crossing_max_tendsto_one_of_approxPreferredSide_root_branches
-    root A Hv Hh Mv Mh epsilon (fun n => mu.real (Cv n)) (fun n => mu.real (Ch n))
-    hroot hrootA hAupper hHv hHh hMv hMh hepsilon hcrossingBranch
+  have hhit (y : (n : Nat) → PreferenceGridVertex (width n) (height n)) :
+      Tendsto (fun n => mu.real (P.setHitsInfinite (source n (y n) : Set V))) atTop (nhds 1) := by
+    simpa only [hsource, Finset.coe_image, P.setHitsInfinite_translate_measureReal_eq mu hTI]
+      using htemplateHit
+  have hroot := (((hhit x).const_sub 1).sqrt.sqrt).const_sub 1
+  simp only [sub_self, Real.sqrt_zero, sub_zero] at hroot
+  simp only [hbottomScore, hleftScore] at hbranch
+  have hsum {A H M0 M1 e C : Real} (hA : 0 ≤ A) (hM0 : 0 ≤ M0) (hM1 : 0 ≤ M1)
+      (h : A * (H * A - M0 - e) - M1 ≤ C) :
+      A * (H * A - (M0 + M1) - e) - (M0 + M1) ≤ C := by
+    linarith [mul_nonneg hA hM1]
+  have hcase (n : Nat) : ∃ A : Real,
+      1 - √√(1 - mu.real (P.setHitsInfinite (source n (x n) : Set V))) ≤ A + epsilon n ∧ A ≤ 1 ∧
+      (A * (mu.real (P.setHitsInfinite (source n (xVertical n) : Set V)) * A -
+          (mu.real (Mv0 n) + mu.real (Mv1 n)) - epsilon n) -
+            (mu.real (Mv0 n) + mu.real (Mv1 n)) ≤ mu.real (Cv n) ∨
+        A * (mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V)) * A -
+          (mu.real (Mh0 n) + mu.real (Mh1 n)) - epsilon n) -
+            (mu.real (Mh0 n) + mu.real (Mh1 n)) ≤ mu.real (Ch n)) :=
+    (hbranch n).elim
+      (fun h => ⟨_, h.1, measureReal_le_one, .inl <|
+        hsum measureReal_nonneg measureReal_nonneg measureReal_nonneg h.2⟩)
+      (fun h => ⟨_, h.1, measureReal_le_one, .inr <|
+        hsum measureReal_nonneg measureReal_nonneg measureReal_nonneg h.2⟩)
+  choose A hrootA hAupper hcross using hcase
+  exact crossing_max_tendsto_one_of_approxPreferredSide_root_branches _ A _ _ _ _ epsilon _ _
+    hroot hrootA hAupper (hhit xVertical) (hhit xHorizontal) (by simpa using hMv0.add hMv1)
+    (by simpa using hMh0.add hMh1) hepsilon hcross
     (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+
+omit [Countable V] in
+private lemma PeriodicGraph.exists_shifted_king_neighbor
+    (P : PeriodicGraph V) (template : Finset V) (base : Site 2)
+    {x y : Site 2} (hxy : KingAdj x y) :
+    ∃ ij : Fin 3 × Fin 3, ∀ s t : Site 2,
+      (template.image (P.shift (preferenceKingOffset ij + t))).image (P.shift (base + x + s)) =
+        (template.image (P.shift (base + y))).image (P.shift (s + t)) := by
+  obtain ⟨ij, rfl⟩ := exists_preferenceKingOffset_of_kingAdj hxy
+  refine ⟨ij, fun s t => ?_⟩
+  apply Finset.coe_injective
+  simp only [Finset.coe_image, P.shift_image_shift]
+  rw [show preferenceKingOffset ij + t + (base + x + s) =
+    base + (x + preferenceKingOffset ij) + (s + t) by abel]
 
 /-- Under FKG, translation invariance and a.s. existence and uniqueness of the infinite cluster, a
 uniform radius makes the larger of the padded vertical and horizontal crossing probabilities tend to
@@ -942,161 +685,43 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_outwardPreference_crossing_m
       (hbottom n) (htop n) (hleft n) (hright n)
   choose x xVertical xHorizontal hxVadj hxHadj hbranch using hwitness
   choose ijV hijV using fun n =>
-    exists_preferenceKingOffset_of_kingAdj (hxVadj n)
+    P.exists_shifted_king_neighbor (template n) (base n) (hxVadj n)
   choose ijH hijH using fun n =>
-    exists_preferenceKingOffset_of_kingAdj (hxHadj n)
-  let source : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Finset V := fun n v =>
-    (template n).image (P.shift (base n + preferenceGridSite v))
-  let zV : Nat → Site 2 := fun n =>
-    base n + preferenceGridSite (x n) + verticalShift (-(pad n))
-  let zH : Nat → Site 2 := fun n =>
-    base n + preferenceGridSite (x n) + horizontalShift (-(pad n))
-  have hneighbor (z : Nat → Site 2) (n : Nat)
-      (q : Fin 3 × (Fin 3 × Fin 3)) :
-      (neighbor n q).image (P.shift (z n)) =
-        (template n).image (P.shift (z n + preferenceKingOffset q.2 +
-          if q.1.val = 0 then 0 else if q.1.val = 1 then
-            verticalShift (2 * pad n) else horizontalShift (2 * pad n))) := by
-    simp only [neighbor, Finset.image_image]
-    apply Finset.image_congr
-    intro u hu
-    change P.shift (z n) (P.shift (preferenceKingOffset q.2 +
-        (if q.1.val = 0 then 0 else if q.1.val = 1 then
-          verticalShift (2 * pad n) else horizontalShift (2 * pad n))) u) =
-      P.shift (z n + preferenceKingOffset q.2 +
-        (if q.1.val = 0 then 0 else if q.1.val = 1 then
-          verticalShift (2 * pad n) else horizontalShift (2 * pad n))) u
-    rw [← P.shift_add]
-    congr 2
-    abel
-  have hzV (n : Nat) :
-      zV n + preferenceKingOffset (ijV n) =
-        base n + preferenceGridSite (xVertical n) +
-          verticalShift (-(pad n)) := by
-    dsimp only [zV]
-    rw [hijV n]
-    abel
-  have hzH (n : Nat) :
-      zH n + preferenceKingOffset (ijH n) =
-        base n + preferenceGridSite (xHorizontal n) +
-          horizontalShift (-(pad n)) := by
-    dsimp only [zH]
-    rw [hijH n]
-    abel
-  have hMv00 := hmerge zV (fun n => ((0 : Fin 3), ijV n))
-    a b (fun n => c n - pad n) (fun n => d n - pad n)
-    (fun n => hconnectorV0 n (x n))
-  have hMv10 := hmerge zV (fun n => ((1 : Fin 3), ijV n))
-    a b (fun n => c n - pad n) (fun n => d n + pad n)
-    (fun n => hconnectorV1 n (x n))
-  have hMh00 := hmerge zH (fun n => ((0 : Fin 3), ijH n))
-    (fun n => a n - pad n) (fun n => b n - pad n) c d
-    (fun n => hconnectorH0 n (x n))
-  have hMh10 := hmerge zH (fun n => ((2 : Fin 3), ijH n))
-    (fun n => a n - pad n) (fun n => b n + pad n) c d
-    (fun n => hconnectorH1 n (x n))
-  let Ldown : Nat → Finset V := fun n =>
-    (source n (x n)).image (P.shift (verticalShift (-(pad n))))
-  let Rdown : Nat → Finset V := fun n =>
-    (source n (xVertical n)).image (P.shift (verticalShift (-(pad n))))
-  let Rup : Nat → Finset V := fun n =>
-    (source n (xVertical n)).image (P.shift (verticalShift (pad n)))
-  let Lleft : Nat → Finset V := fun n =>
-    (source n (x n)).image (P.shift (horizontalShift (-(pad n))))
-  let Rleft : Nat → Finset V := fun n =>
-    (source n (xHorizontal n)).image (P.shift (horizontalShift (-(pad n))))
-  let Rright : Nat → Finset V := fun n =>
-    (source n (xHorizontal n)).image (P.shift (horizontalShift (pad n)))
-  have htranslatedSource (n : Nat)
-      (v : PreferenceGridVertex (width n) (height n)) (s : Site 2) :
-      (source n v).image (P.shift s) =
-        (template n).image
-          (P.shift (base n + preferenceGridSite v + s)) := by
-    simp only [source, Finset.image_image]
-    apply Finset.image_congr
-    intro u hu
-    change P.shift s (P.shift (base n + preferenceGridSite v) u) =
-      P.shift (base n + preferenceGridSite v + s) u
-    rw [← P.shift_add]
-  have hLdown (n : Nat) :
-      (template n).image (P.shift (zV n)) = Ldown n := by
-    exact (htranslatedSource n (x n) (verticalShift (-(pad n)))).symm
-  have hRdown (n : Nat) :
-      (neighbor n ((0 : Fin 3), ijV n)).image (P.shift (zV n)) =
-        Rdown n := by
-    rw [hneighbor]
-    simp only [Fin.val_zero, ↓reduceIte, add_zero]
-    rw [hzV]
-    exact (htranslatedSource n (xVertical n)
-      (verticalShift (-(pad n)))).symm
-  have hRup (n : Nat) :
-      (neighbor n ((1 : Fin 3), ijV n)).image (P.shift (zV n)) =
-        Rup n := by
-    rw [hneighbor]
-    simp only [Fin.val_one, one_ne_zero, ↓reduceIte]
-    have hs : zV n + preferenceKingOffset (ijV n) +
-        verticalShift (2 * pad n) =
-      base n + preferenceGridSite (xVertical n) + verticalShift (pad n) := by
-      rw [hzV]
-      ext i
-      fin_cases i <;> simp [verticalShift]; omega
-    rw [hs]
-    exact (htranslatedSource n (xVertical n) (verticalShift (pad n))).symm
-  have hLleft (n : Nat) :
-      (template n).image (P.shift (zH n)) = Lleft n := by
-    exact (htranslatedSource n (x n) (horizontalShift (-(pad n)))).symm
-  have hRleft (n : Nat) :
-      (neighbor n ((0 : Fin 3), ijH n)).image (P.shift (zH n)) =
-        Rleft n := by
-    rw [hneighbor]
-    simp only [Fin.val_zero, ↓reduceIte, add_zero]
-    rw [hzH]
-    exact (htranslatedSource n (xHorizontal n)
-      (horizontalShift (-(pad n)))).symm
-  have hRright (n : Nat) :
-      (neighbor n ((2 : Fin 3), ijH n)).image (P.shift (zH n)) =
-        Rright n := by
-    rw [hneighbor]
-    change (template n).image (P.shift
-      (zH n + preferenceKingOffset (ijH n) +
-        horizontalShift (2 * pad n))) = Rright n
-    have hs : zH n + preferenceKingOffset (ijH n) +
-        horizontalShift (2 * pad n) =
-      base n + preferenceGridSite (xHorizontal n) + horizontalShift (pad n) := by
-      rw [hzH]
-      ext i
-      fin_cases i <;> simp [horizontalShift]; omega
-    rw [hs]
-    exact (htranslatedSource n (xHorizontal n)
-      (horizontalShift (pad n))).symm
-  let Mv0 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rectanglePairMergeErrorUnion (a n) (b n)
-      (c n - pad n) (d n - pad n) (Ldown n) (Rdown n)
-  let Mv1 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rectanglePairMergeErrorUnion (a n) (b n)
-      (c n - pad n) (d n + pad n) (Ldown n) (Rup n)
-  let Mh0 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rectanglePairMergeErrorUnion (a n - pad n) (b n - pad n)
-      (c n) (d n) (Lleft n) (Rleft n)
-  let Mh1 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rectanglePairMergeErrorUnion (a n - pad n) (b n + pad n)
-      (c n) (d n) (Lleft n) (Rright n)
-  have hMv0 : Tendsto (fun n => mu.real (Mv0 n)) atTop (nhds 0) := by
-    simpa only [Mv0, hLdown, hRdown] using hMv00
-  have hMv1 : Tendsto (fun n => mu.real (Mv1 n)) atTop (nhds 0) := by
-    simpa only [Mv1, hLdown, hRup] using hMv10
-  have hMh0 : Tendsto (fun n => mu.real (Mh0 n)) atTop (nhds 0) := by
-    simpa only [Mh0, hLleft, hRleft] using hMh00
-  have hMh1 : Tendsto (fun n => mu.real (Mh1 n)) atTop (nhds 0) := by
-    simpa only [Mh1, hLleft, hRright] using hMh10
-  exact E.crossing_max_tendsto_one_of_preferenceGrid_branches mu hTI
-    template htemplateHit base a b c d epsilon hepsilon source (fun _ _ => rfl)
-    bottom left hbottomScore hleftScore x xVertical xHorizontal
-    Mv0 Mv1 Mh0 Mh1
+    P.exists_shifted_king_neighbor (template n) (base n) (hxHadj n)
+  have hV (n : Nat) : verticalShift (-(pad n)) + verticalShift (2 * pad n) =
+      verticalShift (pad n) := by
+    rw [← verticalShift_add, show -(pad n) + 2 * pad n = pad n by ring]
+  have hH (n : Nat) : horizontalShift (-(pad n)) + horizontalShift (2 * pad n) =
+      horizontalShift (pad n) := by
+    ext i
+    fin_cases i <;> simp; ring
+  have hsource' (n : Nat) (s : Site 2) :
+      (template n).image (P.shift (base n + preferenceGridSite (x n) + s)) =
+        ((template n).image (P.shift (base n + preferenceGridSite (x n)))).image (P.shift s) := by
+    apply Finset.coe_injective
+    simp only [Finset.coe_image, P.shift_image_shift]
+  have hijV0 (n : Nat) (s : Site 2) := hijV n s 0
+  have hijH0 (n : Nat) (s : Site 2) := hijH n s 0
+  simp only [add_zero] at hijV0 hijH0
+  refine E.crossing_max_tendsto_one_of_preferenceGrid_branches mu hTI
+    template htemplateHit base a b c d epsilon hepsilon _ (fun _ _ => rfl)
+    bottom left hbottomScore hleftScore x xVertical xHorizontal _ _ _ _
     (fun n => E.verticalCrossingEvent (a n) (b n) (c n - pad n) (d n + pad n))
     (fun n => E.horizontalCrossingEvent (a n - pad n) (b n + pad n) (c n) (d n))
-    hMv0 hMv1 hMh0 hMh1 hbranch
+    ?_ ?_ ?_ ?_ hbranch
+  · simpa [neighbor, hijV0, hsource'] using hmerge _ (fun n => ((0 : Fin 3), ijV n))
+      a b (fun n => c n - pad n) (fun n => d n - pad n) (fun n => hconnectorV0 n (x n))
+  · simpa [neighbor, hijV, hsource', hV] using hmerge _ (fun n => ((1 : Fin 3), ijV n))
+      a b (fun n => c n - pad n) (fun n => d n + pad n) (fun n => hconnectorV1 n (x n))
+  · simpa [neighbor, hijH0, hsource'] using hmerge _ (fun n => ((0 : Fin 3), ijH n))
+      (fun n => a n - pad n) (fun n => b n - pad n) c d (fun n => hconnectorH0 n (x n))
+  · simpa [neighbor, hijH, hsource', hH] using hmerge _ (fun n => ((2 : Fin 3), ijH n))
+      (fun n => a n - pad n) (fun n => b n + pad n) c d (fun n => hconnectorH1 n (x n))
+
+private lemma measureReal_le_add_one_sub_of_le {Ω : Type*} [m : MeasurableSpace Ω]
+    {mu : Measure Ω} [hmu : IsZeroOrProbabilityMeasure mu] {S T : Set Ω} {p : Real}
+    (hp : p ≤ mu.real T) : mu.real S ≤ mu.real T + (1 - p) :=
+  measureReal_le_one.trans (by linarith only [hp])
 
 /-- Variant of `exists_uniformTemplate_outwardPreference_crossing_max_tendsto_one` with boundary
 side-connection scores bounded below by `p n → 1` instead of preference inequalities. Assumes
@@ -1175,66 +800,15 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_outwardBoundaryScores_crossi
   intro width height hwidth hheight base a b c d p
     hplim hp hsource hconnectorV0 hconnectorV1 hconnectorH0 hconnectorH1
     hbottom htop hleft hright
-  let epsilon : Nat → Real := fun n ↦ 1 - p n
-  let bottom : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v ↦ mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectBottomBoundaryVertices (a n) (b n) (c n) (d n)))
-  let top : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v ↦ mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectTopBoundaryVertices (a n) (b n) (c n) (d n)))
-  let left : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v ↦ mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectLeftBoundaryVertices (a n) (b n) (c n) (d n)))
-  let right : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v ↦ mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectRightBoundaryVertices (a n) (b n) (c n) (d n)))
-  apply hcross width height hwidth hheight base a b c d epsilon
-    bottom top left right
-  · simpa [epsilon] using
-      (tendsto_const_nhds (x := (1 : Real))).sub hplim
-  · exact fun n ↦ sub_nonneg.mpr (hp n)
-  · exact hsource
-  · exact hconnectorV0
-  · exact hconnectorV1
-  · exact hconnectorH0
-  · exact hconnectorH1
-  · intro n v
-    rfl
-  · intro n v
-    rfl
-  · intro n v
-    rfl
-  · intro n v
-    rfl
-  · intro n i
-    have hTop : top n (i, 0) ≤ 1 := measureReal_le_one
-    have hBottom := hbottom n i
-    dsimp only [top, bottom, epsilon]
-    linarith
-  · intro n i
-    have hBottom : bottom n (i, Fin.last (height n)) ≤ 1 :=
-      measureReal_le_one
-    have hTop := htop n i
-    dsimp only [top, bottom, epsilon]
-    linarith
-  · intro n j
-    have hRight : right n (0, j) ≤ 1 := measureReal_le_one
-    have hLeft := hleft n j
-    dsimp only [left, right, epsilon]
-    linarith
-  · intro n j
-    have hLeft : left n (Fin.last (width n), j) ≤ 1 := measureReal_le_one
-    have hRight := hright n j
-    dsimp only [left, right, epsilon]
-    linarith
+  refine hcross width height hwidth hheight base a b c d (fun n => 1 - p n)
+    _ _ _ _ ?_ (fun n => sub_nonneg.mpr (hp n)) hsource
+    hconnectorV0 hconnectorV1 hconnectorH0 hconnectorH1
+    (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+    (fun n i => measureReal_le_add_one_sub_of_le (hbottom n i))
+    (fun n i => measureReal_le_add_one_sub_of_le (htop n i))
+    (fun n j => measureReal_le_add_one_sub_of_le (hleft n j))
+    (fun n j => measureReal_le_add_one_sub_of_le (hright n j))
+  simpa using (tendsto_const_nhds (x := (1 : Real))).sub hplim
 
 /-! ## E. Adjacent-height crossing limits -/
 
@@ -1305,41 +879,16 @@ lemma PeriodicPlaneEmbedding.exists_adjacentHeight_approxPreferredSide_crossing_
     exists_common_weak_approximate_preference_grid_witness
       hwidth hheight epsilon hepsilon bottom top left right
       hbottom htop hleft hright
+  simp only [hbottomScore, htopScore, hleftScore, hrightScore]
+    at hxBottom hxLeft hxVerticalOpposite hxHorizontalOpposite ⊢
   have hpref := E.preference_max_bottom_left_add_epsilon_ge_fourthRoot
-    mu hFKG a b c d (source x : Set V) epsilon hepsilon (hsource x)
-    (by simpa [hbottomScore x, htopScore x] using hxBottom)
-    (by simpa [hleftScore x, hrightScore x] using hxLeft)
-  have hpref' :
-      1 - Real.sqrt (Real.sqrt
-          (1 - mu.real (P.setHitsInfinite (source x : Set V)))) ≤
-        max (bottom x) (left x) + epsilon := by
-    simpa [hbottomScore x, hleftScore x] using hpref
-  refine ⟨x, xVertical, xHorizontal, hxVertical, hxHorizontal, ?_⟩
-  by_cases hLB : left x ≤ bottom x
-  · left
-    have hroot : 1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source x : Set V)))) ≤
-        bottom x + epsilon := by
-      simpa [max_eq_left hLB] using hpref'
-    have htransfer :=
-      E.adjacentHeightVerticalCrossing_ge_approxPreferredSide_transfer
-        mu hFKG hTI a b c d t ht (source x) (source xVertical) epsilon
-        (by simpa [hbottomScore xVertical, htopScore xVertical] using
-          hxVerticalOpposite)
-    rw [← hbottomScore x] at htransfer
-    exact ⟨hroot, htransfer⟩
-  · right
-    have hBL : bottom x ≤ left x := le_of_not_ge hLB
-    have hroot : 1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source x : Set V)))) ≤
-        left x + epsilon := by
-      simpa [max_eq_right hBL] using hpref'
-    have htransfer := E.horizontalCrossing_ge_approxPreferredSide_transfer
-      mu hFKG a b c d (source x) (source xHorizontal) epsilon
-      (by simpa [hleftScore xHorizontal, hrightScore xHorizontal] using
-        hxHorizontalOpposite)
-    rw [← hleftScore x] at htransfer
-    exact ⟨hroot, htransfer⟩
+    mu hFKG a b c d (source x : Set V) epsilon hepsilon (hsource x) hxBottom hxLeft
+  rw [← max_add_add_right, le_max_iff] at hpref
+  exact ⟨x, xVertical, xHorizontal, hxVertical, hxHorizontal, hpref.imp
+    (⟨·, E.adjacentHeightVerticalCrossing_ge_approxPreferredSide_transfer
+      mu hFKG hTI a b c d t ht _ _ epsilon hxVerticalOpposite⟩)
+    (⟨·, E.horizontalCrossing_ge_approxPreferredSide_transfer
+      mu hFKG a b c d _ _ epsilon hxHorizontalOpposite⟩)⟩
 
 /-- Under FKG, translation invariance and a.s. existence and uniqueness of the infinite cluster, a
 uniform radius makes
@@ -1425,88 +974,32 @@ PeriodicPlaneEmbedding.exists_uniformTemplate_adjacentHeightPreference_crossing_
       (hbottom n) (htop n) (hleft n) (hright n)
   choose x xVertical xHorizontal hxVadj hxHadj hbranch using hwitness
   choose ijV hijV using fun n =>
-    exists_preferenceKingOffset_of_kingAdj (hxVadj n)
+    P.exists_shifted_king_neighbor (template n) (base n) (hxVadj n)
   choose ijH hijH using fun n =>
-    exists_preferenceKingOffset_of_kingAdj (hxHadj n)
-  let source : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Finset V := fun n v =>
-    (template n).image (P.shift (base n + preferenceGridSite v))
-  let shiftedVerticalSource : Nat → Finset V := fun n =>
-    (source n (xVertical n)).image (P.shift (verticalShift (step n)))
-  let z : Nat → Site 2 := fun n => base n + preferenceGridSite (x n)
-  have hzV (n : Nat) : z n + preferenceKingOffset (ijV n) =
-      base n + preferenceGridSite (xVertical n) := by
-    dsimp only [z]
-    rw [hijV n]
-    simp only [add_assoc]
-  have hzH (n : Nat) : z n + preferenceKingOffset (ijH n) =
-      base n + preferenceGridSite (xHorizontal n) := by
-    dsimp only [z]
-    rw [hijH n]
-    simp only [add_assoc]
-  have hneighbor0 (n : Nat) (ij : Fin 3 × Fin 3) :
-      (neighbor n ((0 : Fin 2), ij)).image (P.shift (z n)) =
-        (template n).image
-          (P.shift (z n + preferenceKingOffset ij)) := by
-    simp only [neighbor, Fin.isValue, Fin.val_zero, ↓reduceIte, add_zero,
-      Finset.image_image]
-    apply Finset.image_congr
-    intro u hu
-    simpa [add_comm] using
-      (P.shift_add (preferenceKingOffset ij) (z n) u).symm
-  have hneighbor1 (n : Nat) (ij : Fin 3 × Fin 3) :
-      (neighbor n ((1 : Fin 2), ij)).image (P.shift (z n)) =
-        ((template n).image
-          (P.shift (z n + preferenceKingOffset ij))).image
-            (P.shift (verticalShift (step n))) := by
-    simp only [neighbor, Fin.isValue, Fin.val_one, one_ne_zero, ↓reduceIte,
-      Finset.image_image]
-    apply Finset.image_congr
-    intro u hu
-    change P.shift (z n)
-        (P.shift (preferenceKingOffset ij + verticalShift (step n)) u) =
-      P.shift (verticalShift (step n))
-        (P.shift (z n + preferenceKingOffset ij) u)
-    rw [← P.shift_add, ← P.shift_add]
-    congr 2
-    abel
-  have hconnectorHull (n : Nat)
-      (v : PreferenceGridVertex (width n) (height n)) :
-      (P.shift (base n + preferenceGridSite v) ''
-        (P.orbitBox (P.bufferedRadius (radius n)) : Set V)) ⊆
-          E.rectVertices (a n) (b n) (c n) (d n + step n) := by
-    have hstepR : (0 : Real) ≤ step n := by exact_mod_cast hstep n
-    exact Set.Subset.trans (hconnector n v)
-      (E.rectVertices_mono le_rfl le_rfl le_rfl (by linarith))
-  have hMv00 := hmerge z (fun n => ((0 : Fin 2), ijV n)) a b c d
-    (fun n => hconnector n (x n))
-  have hMv10 := hmerge z (fun n => ((1 : Fin 2), ijV n))
-    a b c (fun n => d n + step n) (fun n => hconnectorHull n (x n))
-  have hMh0 := hmerge z (fun n => ((0 : Fin 2), ijH n)) a b c d
-    (fun n => hconnector n (x n))
-  let Mv0 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      (source n (x n)) (source n (xVertical n))
-  let Mv1 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n + step n)
-      (source n (x n)) (shiftedVerticalSource n)
-  let Mh : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
-    E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      (source n (x n)) (source n (xHorizontal n))
-  have hMv0 : Tendsto (fun n => mu.real (Mv0 n)) atTop (nhds 0) := by
-    simpa only [Mv0, source, z, hneighbor0, hzV] using hMv00
-  have hMv1 : Tendsto (fun n => mu.real (Mv1 n)) atTop (nhds 0) := by
-    simpa only [Mv1, source, shiftedVerticalSource, z, hneighbor1, hzV]
-      using hMv10
-  have hMh : Tendsto (fun n => mu.real (Mh n)) atTop (nhds 0) := by
-    simpa only [Mh, source, z, hneighbor0, hzH] using hMh0
-  simpa only [max_comm] using
-    E.crossing_max_tendsto_one_of_preferenceGrid_branches mu hTI
-      template htemplateHit base a b c d epsilon hepsilon source (fun _ _ => rfl)
-      bottom left hbottomScore hleftScore x xVertical xHorizontal Mv0 Mv1 Mh Mh
-      (fun n => E.verticalCrossingEvent (a n) (b n) (c n) (d n + step n))
-      (fun n => E.horizontalCrossingEvent (a n) (b n) (c n) (d n))
-      hMv0 hMv1 hMh hMh hbranch
+    P.exists_shifted_king_neighbor (template n) (base n) (hxHadj n)
+  have hijV0 (n : Nat) := hijV n 0
+  have hijV00 (n : Nat) := hijV n 0 0
+  have hijH0 (n : Nat) := hijH n 0 0
+  have hzero (S : Finset V) : S.image (P.shift 0) = S := by simp [P.shift_zero]
+  simp only [add_zero, zero_add, hzero] at hijV0 hijV00 hijH0
+  have hMh : Tendsto (fun n => mu.real (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
+      ((template n).image (P.shift (base n + preferenceGridSite (x n))))
+      ((template n).image (P.shift (base n + preferenceGridSite (xHorizontal n))))))
+      atTop (nhds 0) := by
+    simpa only [neighbor, Fin.val_zero, ↓reduceIte, add_zero, hijH0] using
+      hmerge _ (fun n => ((0 : Fin 2), ijH n)) a b c d fun n => hconnector n (x n)
+  simp only [max_comm (mu.real (E.horizontalCrossingEvent _ _ _ _))]
+  refine E.crossing_max_tendsto_one_of_preferenceGrid_branches mu hTI
+    template htemplateHit base a b c d epsilon hepsilon _ (fun _ _ => rfl)
+    bottom left hbottomScore hleftScore x xVertical xHorizontal _ _ _ _
+    (fun n => E.verticalCrossingEvent (a n) (b n) (c n) (d n + step n))
+    (fun n => E.horizontalCrossingEvent (a n) (b n) (c n) (d n)) ?_ ?_ hMh hMh hbranch
+  · simpa only [neighbor, Fin.val_zero, ↓reduceIte, add_zero, hijV00] using
+      hmerge _ (fun n => ((0 : Fin 2), ijV n)) a b c d fun n => hconnector n (x n)
+  · simpa [neighbor, hijV0] using hmerge _ (fun n => ((1 : Fin 2), ijV n))
+      a b c (fun n => d n + step n) fun n => (hconnector n (x n)).trans
+        (E.rectVertices_mono le_rfl le_rfl le_rfl
+          (le_add_of_nonneg_right (by exact_mod_cast hstep n)))
 
 /-- Variant of `exists_uniformTemplate_adjacentHeightPreference_crossing_max_tendsto_one` with
 boundary scores bounded below by `p n → 1`. Assumes positive association (FKG), translation
@@ -1565,63 +1058,14 @@ PeriodicPlaneEmbedding.exists_uniformTemplate_adjacentHeightBoundaryScores_cross
   refine ⟨radius, ?_⟩
   intro width height hwidth hheight base a b c d p
     hplim hp hsource hconnector hbottom htop hleft hright
-  let epsilon : Nat → Real := fun n => 1 - p n
-  let bottom : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v => mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectBottomBoundaryVertices (a n) (b n) (c n) (d n)))
-  let top : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v => mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectTopBoundaryVertices (a n) (b n) (c n) (d n)))
-  let left : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v => mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectLeftBoundaryVertices (a n) (b n) (c n) (d n)))
-  let right : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real :=
-    fun n v => mu.real (E.rectSideConnectionEvent
-      (a n) (b n) (c n) (d n)
-      ((template n).image (P.shift (base n + preferenceGridSite v)) : Set V)
-      (E.rectRightBoundaryVertices (a n) (b n) (c n) (d n)))
-  apply hcross width height hwidth hheight base a b c d epsilon
-    bottom top left right
-  · simpa [epsilon] using
-      (tendsto_const_nhds (x := (1 : Real))).sub hplim
-  · exact fun n => sub_nonneg.mpr (hp n)
-  · exact hsource
-  · exact hconnector
-  · intro n v
-    rfl
-  · intro n v
-    rfl
-  · intro n v
-    rfl
-  · intro n v
-    rfl
-  · intro n i
-    have hTop : top n (i, 0) ≤ 1 := measureReal_le_one
-    have hBottom := hbottom n i
-    dsimp only [top, bottom, epsilon]
-    linarith
-  · intro n i
-    have hBottom : bottom n (i, Fin.last (height n)) ≤ 1 :=
-      measureReal_le_one
-    have hTop := htop n i
-    dsimp only [top, bottom, epsilon]
-    linarith
-  · intro n j
-    have hRight : right n (0, j) ≤ 1 := measureReal_le_one
-    have hLeft := hleft n j
-    dsimp only [left, right, epsilon]
-    linarith
-  · intro n j
-    have hLeft : left n (Fin.last (width n), j) ≤ 1 := measureReal_le_one
-    have hRight := hright n j
-    dsimp only [left, right, epsilon]
-    linarith
+  refine hcross width height hwidth hheight base a b c d (fun n => 1 - p n)
+    _ _ _ _ ?_ (fun n => sub_nonneg.mpr (hp n)) hsource hconnector
+    (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+    (fun n i => measureReal_le_add_one_sub_of_le (hbottom n i))
+    (fun n i => measureReal_le_add_one_sub_of_le (htop n i))
+    (fun n j => measureReal_le_add_one_sub_of_le (hleft n j))
+    (fun n j => measureReal_le_add_one_sub_of_le (hright n j))
+  simpa using (tendsto_const_nhds (x := (1 : Real))).sub hplim
 
 /-! ## F. The macro-array contradiction -/
 
@@ -1680,38 +1124,15 @@ lemma PeriodicPlanarDualPair.macroArray_contradiction_of_crossing_limits
             ((q n (k n)).2.2.1 + 4 * B)
             ((q n (k n)).2.2.2 - 4 * B)))) atTop (nhds 1)) : False := by
   let q := sheffieldMacroArrayCoordinates B T a0 b0 c0 d0
-  let a : Nat → Nat → Real := fun n k => (q n k).1
-  let b : Nat → Nat → Real := fun n k => (q n k).2.1
-  let c : Nat → Nat → Real := fun n k => (q n k).2.2.1
-  let d : Nat → Nat → Real := fun n k => (q n k).2.2.2
   have hspans := sheffieldMacroArrayCoordinates_spans B T hT
     a0 b0 c0 d0 hspanX0 hspanY0
-  apply D.adjacent_rectangles_contradiction_of_max_limits mu
-    (B := (B : Real)) (by exact_mod_cast hBpos) hBp hBd a b c d K
-  · simpa only [a, b, c, d, q] using hspans.1
-  · simpa only [a, b, c, d, q] using hspans.2
-  · simpa only [a, b, c, d, q, sheffieldMacroArrayCoordinates,
+  refine D.adjacent_rectangles_contradiction_of_max_limits mu
+    (B := (B : Real)) (by exact_mod_cast hBpos) hBp hBd (fun n k => (q n k).1)
+    (fun n k => (q n k).2.1) (fun n k => (q n k).2.2.1) (fun n k => (q n k).2.2.2) K
+    hspans.1 hspans.2 ?_ hhorizontalEnd
+    (fun k hk => (hprimalAdjacent k hk).congr fun n => ?_) hdual
+  · simpa only [q, sheffieldMacroArrayCoordinates,
       Nat.cast_zero, mul_zero, sub_zero, add_zero] using hverticalStart
-  · simpa only [a, b, c, d, q] using hhorizontalEnd
-  · intro k hk
-    have hlim := hprimalAdjacent k hk
-    apply hlim.congr'
-    filter_upwards with n
-    apply congrArg (fun x : Real => x)
-    congr 3
-    · dsimp only [a, q, sheffieldMacroArrayCoordinates]
-      push_cast
-      ring
-    · dsimp only [b, q, sheffieldMacroArrayCoordinates]
-      push_cast
-      ring
-    · dsimp only [c, q, sheffieldMacroArrayCoordinates]
-      push_cast
-      ring
-    · dsimp only [d, q, sheffieldMacroArrayCoordinates]
-      push_cast
-      ring
-  · intro k
-    simpa only [a, b, c, d, q] using hdual k
+  · congr 3 <;> simp only [q, sheffieldMacroArrayCoordinates] <;> push_cast <;> ring
 
 end StatMech.FK.PeriodicPlanar

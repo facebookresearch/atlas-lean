@@ -7,7 +7,8 @@ A stationary probability gives the fraction of time spent at a state in equilibr
 ## Depends on
 
 - [Weak-mutation limit justifies the origination–fixation chain](weak-mutation-limit-justifies-the-origination-fi.md)
-- [Selected origination flux and its weak-selection scaling function](../substitution-rate-with-selection.md)
+- [Expected number of successful mutation origins](../selected-origination-flux/successful-origins.md)
+- [Weak-selection substitution rate](../selected-origination-flux/weak-selection-rate.md)
 - [Reversibility of the Moran origination–fixation rate model](../fixation-flux-weak-mutation-chain-is-reversible.md)
 
 ## Sources

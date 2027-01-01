@@ -1537,7 +1537,11 @@ private theorem conclusions_of_tiling {C : ℝ} (hC : 0 ≤ C)
 
 open scoped Pointwise
 
-private noncomputable def walkCost (a : PlanarPoint) : List PlanarPoint → PlanarPoint → ℝ
+/-- **Length of a walk.** For points $a$, $b$ and a finite list $x_1, \dots, x_k$ of points of the
+Euclidean plane, the length $\lVert a - x_1 \rVert + \lVert x_1 - x_2 \rVert + \dots +
+\lVert x_k - b \rVert$ of the walk from $a$ to $b$ that visits $x_1, \dots, x_k$ in this order; for
+the empty list it is $\lVert a - b \rVert$. -/
+noncomputable def walkCost (a : PlanarPoint) : List PlanarPoint → PlanarPoint → ℝ
   | [], b => dist a b
   | x :: xs, b => dist a x + walkCost x xs b
 
@@ -1595,7 +1599,11 @@ private lemma tour_of_range {k n : ℕ} (u : Fin n → PlanarPoint) (v : Fin k �
           (fun t => h (Equiv.swap i (Fin.last (n + 1)) t.castSucc))
         linarith
 
-private lemma tour_le_walk {n : ℕ} (v : Fin n → PlanarPoint) (b : PlanarPoint)
+/-- **Shortest tour versus a closed walk.** Let $v_0, \dots, v_{n-1}$ be points of the Euclidean
+plane, possibly repeated, with $n \ge 0$. Fix a planar point $b$ and a finite list $X$ of planar
+points. If each $v_i$ equals $b$ or occurs in $X$, the shortest closed tour through the $v_i$
+has length at most that of the walk from $b$ through $X$ in order and back to $b$. -/
+lemma tour_le_walk {n : ℕ} (v : Fin n → PlanarPoint) (b : PlanarPoint)
     (xs : List PlanarPoint) (h : ∀ i, v i ∈ b :: xs) : shortestTourLength v ≤ walkCost b xs b := by
   let u : Fin (xs.length + 1) → PlanarPoint := Fin.cons b xs.get
   have hlist : List.ofFn u = b :: xs := by simp [u, List.ofFn_succ]
@@ -1682,7 +1690,11 @@ private lemma cell_mixture (m : ℕ) (hm : 0 < m) {A : Set PlanarPoint} (hA : Me
     hmass] at hc
   exact le_antisymm (by linarith) hl
 
-private lemma splice_cost (s b t : PlanarPoint) (l k : List PlanarPoint) :
+/-- **Length of a walk split at a vertex.** For points $s,b,t$ and finite lists $L,K$ of points
+in the Euclidean plane, the length of the walk from $s$ through $L$, then $b$, then $K$ to $t$
+equals the sum of the lengths of the walk from $s$ through $L$ to $b$ and the walk from $b$
+through $K$ to $t$. Each list is traversed in order and may be empty. -/
+lemma splice_cost (s b t : PlanarPoint) (l k : List PlanarPoint) :
     walkCost s (l ++ b :: k) t = walkCost s l b + walkCost b k t := by
   induction l generalizing s with
   | nil => rfl
@@ -1709,7 +1721,14 @@ private lemma splice_walk (a b c : PlanarPoint) (l k : List PlanarPoint) (hc : c
       · exact fun y hy => List.mem_cons_of_mem _ (h₂ y hy)
       · simp only [walkCost, he]; ring
 
-private lemma splice_family {ι : Type*} (a : ι → PlanarPoint)
+/-- **Combining closed walks.** In the Euclidean plane, let $W$ be the walk from $b$ through a
+finite list $X$ and back to $b$. For each $i$ in an arbitrary index set $I$, let $W_i$ be the
+walk from $a_i$ through a finite list $L_i$ and back to $a_i$, with each list taken in order.
+Suppose that for every $i \in I$, either $a_i = b$ or $a_i$ occurs in $X$. For any finite
+$S \subseteq I$, there is a finite list $K$ such that every point in $X$ or in some $L_i$
+with $i \in S$ equals $b$ or occurs in $K$. The walk from $b$ through $K$ in order and back
+to $b$ has length equal to that of $W$ plus the sum of the lengths of $W_i$ over $i \in S$. -/
+lemma splice_family {ι : Type*} (a : ι → PlanarPoint)
     (l : ι → List PlanarPoint) (b : PlanarPoint) (xs : List PlanarPoint)
     (ha : ∀ i, a i ∈ b :: xs) (s : Finset ι) : ∃ k : List PlanarPoint,
       (∀ x ∈ b :: xs, x ∈ b :: k) ∧ (∀ i ∈ s, ∀ x ∈ l i, x ∈ b :: k) ∧
@@ -1773,7 +1792,11 @@ private lemma stitched_tour {m n : ℕ} (q : Fin n → Cell m) (v : Fin n → Pl
     intro c _
     exact (hcost c).trans_eq (by rw [placed_tour]; dsimp [R]; ring)
 
-private lemma line_cost {s : ℕ} (u : Fin (s + 1) → PlanarPoint)
+/-- **Length bound for a closed walk with short steps.** Let $s$ be a nonnegative integer and
+$u_0, \dots, u_s$ points of the Euclidean plane. If $\lVert u_j - u_{j+1} \rVert \le 1/(s+1)$
+for every $0 \le j < s$ and $\lVert u_s - u_0 \rVert \le 1$, the walk from $u_0$ through
+$u_0, \dots, u_s$ in order and back to $u_0$ has length at most $2$. -/
+lemma line_cost {s : ℕ} (u : Fin (s + 1) → PlanarPoint)
     (h : ∀ j : Fin s, dist (u j.castSucc) (u j.succ) ≤ ((s : ℝ) + 1)⁻¹)
     (he : dist (u (Fin.last s)) (u 0) ≤ 1) : walkCost (u 0) (List.ofFn u) (u 0) ≤ 2 := by
   rw [List.ofFn_succ, walkCost, dist_self, zero_add, walk_ofFn]

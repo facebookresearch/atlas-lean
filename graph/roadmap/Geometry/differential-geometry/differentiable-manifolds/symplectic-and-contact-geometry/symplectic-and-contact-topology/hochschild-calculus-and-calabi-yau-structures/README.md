@@ -15,3 +15,7 @@ Builds on [Calabi–Yau structures and cyclic homology of dg categories](../../.
 - [Categorical Mukai pairing and Shklyarov's Riemann–Roch identity](mukai-pairing-on-hochschild-homology.md)
 - [Kontsevich–Soibelman strictification of cyclic Calabi–Yau structures](kontsevich-soibelman-strictification-of-cyclic-calabi-yau-structures.md)
 - [Formal $A_\infty$-deformations and Hochschild obstruction theory](deformations-and-hochschild-obstruction-theory-of-a-infinity-algebras.md)
+- [The completed cyclic de Rham complex](formal-cyclic-de-rham-complex.md)
+- [Poincaré lemma for positive-degree cyclic forms](formal-cyclic-poincare-lemma.md)
+- [Constant cyclic forms and cyclic multiplications](constant-cyclic-forms-and-a-infinity.md)
+- [Closed cyclic two-forms as one-forms modulo exact forms](cyclic-two-forms-and-primitives.md)

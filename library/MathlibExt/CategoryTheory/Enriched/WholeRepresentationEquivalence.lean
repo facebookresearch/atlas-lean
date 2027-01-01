@@ -135,12 +135,12 @@ theorem fromWholeEnrichedFunctors_map_app {F G : WholeEnrichedFunctor V C} (f : 
 /-- The equivalence recovers the complete original action map. -/
 theorem enrichedEquivalence_action (X : WholeRepresentation V C) (x y : C) :
     (enrichedEquivalence.inverse.obj (enrichedEquivalence.functor.obj X)).action x y =
-      X.action x y := of_to_action X x y
+      X.action x y := MonoidalClosed.uncurry_curry _
 
 /-- The equivalence recovers every whole original enriched Hom map. -/
 theorem enrichedEquivalence_map (F : WholeEnrichedFunctor V C) (x y : C) :
     (enrichedEquivalence.functor.obj (enrichedEquivalence.inverse.obj F)).functor.map x y =
-      F.functor.map x y := to_of_map F.functor x y
+      F.functor.map x y := MonoidalClosed.curry_uncurry _
 
 /-- Uncurrying after currying recovers the complete original action representation. -/
 theorem of_to (X : WholeRepresentation V C) : ofEnrichedFunctor X.toEnrichedFunctor = X := by

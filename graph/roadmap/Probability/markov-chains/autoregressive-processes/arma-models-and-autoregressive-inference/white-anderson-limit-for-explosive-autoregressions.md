@@ -12,15 +12,37 @@ where $U'$ is an independent copy of $U$. If the $Z_t$ are $N(0, \sigma^2)$, the
 
 ## Expansion
 
-The node needs: $\beta^{-t}X_t = \sum_{s=1}^t \beta^{-s}Z_s \to U$ almost surely and in $L^2$; the denominator asymptotics $\beta^{-2n}\sum_{t \le n} X_{t-1}^2 \to U^2/(\beta^2 - 1)$ almost surely; the numerator $\sum_t X_{t-1}Z_t \approx U\sum_{t \le n}\beta^{t-1}Z_t = U\beta^{n-1}V_n$ with $V_n = \sum_{j=0}^{n-1}\beta^{-j}Z_{n-j}$, so $\beta^{-n}\sum_t X_{t-1}Z_t \approx U\,\beta^{-1}V_n$, where $\beta^{-1}V_n$ has the same law as $\sum_{s=1}^n\beta^{-s}Z_s$ and is asymptotically independent of $U$ (they depend on early and late innovations respectively); hence $(\beta^{-1}V_n, U) \rightsquigarrow (U', U)$ with independent copies, and the ratio gives the limit. With $|\beta|^n$ instead of $\beta^n$ and $\beta < -1$ the sign alternates with the parity of $n$, so for asymmetric limits no full-sequence limit exists; this is why the signed normalization is used.
+Write $U_n=\sum_{s=1}^n\beta^{-s}Z_s$, $R_n=\sum_{s=1}^n\beta^{-s}Z_{n+1-s}$ and $D_n=\sum_{t=1}^n X_{t-1}^2$. The remaining results are:
+
+- $\beta^{-n}X_n=U_n\to U$ almost surely and in $L^2$, and $\mathbb P(U=0)=0$ whenever $Z_1$ has an atomless law.
+- $\beta^{-2n}D_n\to U^2/(\beta^2-1)$ almost surely and $\mathbb P(D_n=0)\to 0$.
+- $R_n$ has the law of $U_n$, and $(R_n,U)\rightsquigarrow(U',U)$ with independent coordinates in the limit.
+- $\beta^{-n}\sum_{t=1}^n X_{t-1}Z_t-U R_n\to 0$ in probability.
+- The ratio of independent centred normal variables of the same positive variance has the standard Cauchy law.
+- For $\beta<-1$, the error normalized by $|\beta|^n/(\beta^2-1)$ converges in distribution to $U'/U$ along even indices and to $-U'/U$ along odd indices.
 
 ## Depends on
 
 - [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
 
+- [Independent random variables](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Expected value of a random variable](../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Gaussian distribution on the real line](../../../distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
+- [Cauchy distribution with location and scale](../../../distributions/continuous/the-cauchy-distribution-including-zero-scale/location-and-nonnegative-scale.md)
+- [Convergence in distribution through bounded continuous functions](../../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md)
+
 ## Proof depends on
 
 - [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+
+- [Variance of a finite sum](../../../moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
+- [The $L^p$ martingale convergence theorem](../../../martingales/martingale-convergence-theorems/tendsto-e-lp-norm-limit-process-of-e-lp.md)
+- [Joint law of a finite independent family](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Independence of measurable functions of disjoint blocks](../../../foundations/independence-and-zero-one-laws/i-indep-fun-block-functions.md)
+- [Joint convergence in distribution of independent blocks](../../../random-walks/tendsto-in-distribution-to-lp-of-indep-f.md)
+- [Slutsky's theorem (sum form)](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/add-of-tendsto-in-measure-const.md)
+- [Continuous mapping theorem on a Polish space](../../../convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous-2.md)
+- [Series of independent centred Gaussians](../../../distributions/continuous/gaussian-and-log-normal-laws/exists-tendsto-e-lp-norm-sum-has-law-gau.md)
 
 ## Sources
 

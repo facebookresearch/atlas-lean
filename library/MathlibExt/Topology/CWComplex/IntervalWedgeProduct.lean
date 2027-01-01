@@ -300,12 +300,6 @@ instance instCompactlyGeneratedSpace : CompactlyGeneratedSpace (IntervalWedge ι
   let := graphCW ι
   exact CWComplex.uCompactlyGeneratedSpace_of_classicalCW _
 
--- The indexing data of this particular CW structure, in each dimension.
-theorem graphCW_cells (ι : Type*) :
-    Nonempty ((graphCW ι).cell 0 ≃ Option ι) ∧ Nonempty ((graphCW ι).cell 1 ≃ ι) ∧
-    ∀ n, IsEmpty ((graphCW ι).cell (n + 2)) := by
-  exact ⟨⟨Equiv.refl _⟩, ⟨Equiv.refl _⟩, fun _ ↦ inferInstanceAs (IsEmpty PEmpty)⟩
-
 def edgeLabels (ι : Type*) : ι ≃ (graphCW ι).cell 1 := by exact Equiv.refl _
 
 theorem closedCell_edge (i : ι) :

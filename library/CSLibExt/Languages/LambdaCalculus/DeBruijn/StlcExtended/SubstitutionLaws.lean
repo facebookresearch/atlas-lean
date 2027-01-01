@@ -88,32 +88,9 @@ substitution that sends each variable $x$ of $\Gamma$ to $\sigma(x)$ renamed by 
 theorem rename_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (ρ : Ren Δ Ξ)
     (σ : Sub Γ Δ) (t : Tm Γ A) : rename ρ (subst σ t) = subst (fun x ↦ rename ρ (σ x)) t :=
   by
-    induction t generalizing Δ Ξ with
-    | var x => rfl
-    | lam body ih =>
-        simp only [subst, rename]
-        rw [ih (ρ := Var.lift ρ) (σ := Sub.lift σ)]
-        congr 1
-        exact subst_congr (fun x ↦ rename_lift_apply σ ρ x) _
-    | app f a ihf iha => simp only [subst, rename, ihf, iha]
-    | unit => rfl
-    | pair a b iha ihb => simp only [subst, rename, iha, ihb]
-    | fst p ih => simp only [subst, rename, ih]
-    | snd p ih => simp only [subst, rename, ih]
-    | inl a ih => simp only [subst, rename, ih]
-    | inr b ih => simp only [subst, rename, ih]
-    | case s l r ihs ihl ihr =>
-        simp only [subst, rename]
-        rw [ihs, ihl (ρ := Var.lift ρ) (σ := Sub.lift σ), ihr (ρ := Var.lift ρ) (σ := Sub.lift σ)]
-        congr 1 <;> exact subst_congr (fun x ↦ rename_lift_apply σ ρ x) _
-    | tt => rfl
-    | ff => rfl
-    | ite c t e ihc iht ihe => simp only [subst, rename, ihc, iht, ihe]
-    | letIn a b iha ihb =>
-        simp only [subst, rename]
-        rw [iha, ihb (ρ := Var.lift ρ) (σ := Sub.lift σ)]
-        congr 1
-        exact subst_congr (fun x ↦ rename_lift_apply σ ρ x) _
+    induction t generalizing Δ Ξ <;> simp only [subst, rename, *]
+    -- Only the bodies of lambdas, case branches and let bindings need lifted substitutions.
+    all_goals congr 1 <;> exact subst_congr (fun x ↦ rename_lift_apply σ ρ x) _
 
 /-- **Substitution after renaming.** Let $\rho$ be a renaming from $\Gamma$ to $\Delta$, $\sigma$
 a substitution from $\Delta$ to $\Xi$ and $t$ a term of type $A$ in $\Gamma$. Renaming $t$ by
@@ -122,42 +99,11 @@ each variable $x$ of $\Gamma$ to $\sigma(\rho(x))$. -/
 theorem subst_rename {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (σ : Sub Δ Ξ)
     (ρ : Ren Γ Δ) (t : Tm Γ A) : subst σ (rename ρ t) = subst (fun x ↦ σ (ρ x)) t :=
   by
-    induction t generalizing Δ Ξ with
-    | var x => rfl
-    | lam body ih =>
-        simp only [rename, subst]
-        rw [ih (σ := Sub.lift σ) (ρ := Var.lift ρ)]
-        congr 1
-        apply subst_congr
-        intro C x
-        cases x <;> rfl
-    | app f a ihf iha => simp only [rename, subst, ihf, iha]
-    | unit => rfl
-    | pair a b iha ihb => simp only [rename, subst, iha, ihb]
-    | fst p ih => simp only [rename, subst, ih]
-    | snd p ih => simp only [rename, subst, ih]
-    | inl a ih => simp only [rename, subst, ih]
-    | inr b ih => simp only [rename, subst, ih]
-    | case s l r ihs ihl ihr =>
-        simp only [rename, subst]
-        rw [ihs, ihl (σ := Sub.lift σ) (ρ := Var.lift ρ), ihr (σ := Sub.lift σ) (ρ := Var.lift ρ)]
-        congr 1
-        · apply subst_congr
-          intro C x
-          cases x <;> rfl
-        · apply subst_congr
-          intro C x
-          cases x <;> rfl
-    | tt => rfl
-    | ff => rfl
-    | ite c t e ihc iht ihe => simp only [rename, subst, ihc, iht, ihe]
-    | letIn a b iha ihb =>
-        simp only [rename, subst]
-        rw [iha, ihb (σ := Sub.lift σ) (ρ := Var.lift ρ)]
-        congr 1
-        apply subst_congr
-        intro C x
-        cases x <;> rfl
+    induction t generalizing Δ Ξ <;> simp only [rename, subst, *]
+    all_goals congr 1 <;> apply subst_congr
+    all_goals
+      intro C x
+      cases x <;> rfl
 
 /-- **Lifted substitution commutes with weakening.** Let $\sigma$ be a substitution from $\Gamma$
 to $\Delta$, $t$ a term of type $A$ in $\Gamma$, and $B$ a type. Weakening $t$ by a new
@@ -191,32 +137,8 @@ composite substitution `Sub.comp σ τ`. -/
 theorem subst_subst {Base : Type u} {A : Ty Base} {Γ Δ Ξ : List (Ty Base)} (σ : Sub Γ Δ)
     (τ : Sub Δ Ξ) (t : Tm Γ A) : subst τ (subst σ t) = subst (Sub.comp σ τ) t :=
   by
-    induction t generalizing Δ Ξ with
-    | var x => rfl
-    | lam body ih =>
-        simp only [subst]
-        rw [ih (σ := Sub.lift σ) (τ := Sub.lift τ)]
-        congr 1
-        exact subst_congr (fun x ↦ comp_lift_apply σ τ x) _
-    | app f a ihf iha => simp only [subst, ihf, iha]
-    | unit => rfl
-    | pair a b iha ihb => simp only [subst, iha, ihb]
-    | fst p ih => simp only [subst, ih]
-    | snd p ih => simp only [subst, ih]
-    | inl a ih => simp only [subst, ih]
-    | inr b ih => simp only [subst, ih]
-    | case s l r ihs ihl ihr =>
-        simp only [subst]
-        rw [ihs, ihl (σ := Sub.lift σ) (τ := Sub.lift τ), ihr (σ := Sub.lift σ) (τ := Sub.lift τ)]
-        congr 1 <;> exact subst_congr (fun x ↦ comp_lift_apply σ τ x) _
-    | tt => rfl
-    | ff => rfl
-    | ite c t e ihc iht ihe => simp only [subst, ihc, iht, ihe]
-    | letIn a b iha ihb =>
-        simp only [subst]
-        rw [iha, ihb (σ := Sub.lift σ) (τ := Sub.lift τ)]
-        congr 1
-        exact subst_congr (fun x ↦ comp_lift_apply σ τ x) _
+    induction t generalizing Δ Ξ <;> simp only [subst, *]
+    all_goals congr 1 <;> exact subst_congr (fun x ↦ comp_lift_apply σ τ x) _
 
 end Tm
 

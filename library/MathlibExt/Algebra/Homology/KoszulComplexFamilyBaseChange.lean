@@ -39,12 +39,21 @@ universe u v w
 
 namespace KoszulComplex
 
-variable (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
-variable {I : Type w} [Fintype I]
+section Semiring
+
+variable (R : Type u) (S : Type v) [CommSemiring R] [Semiring S] [Algebra R S]
+variable {I : Type w}
 
 /-- The image of a finite family under the algebra map. -/
 def mappedFamily (a : I → R) : I → S :=
   fun i => algebraMap R S (a i)
+
+end Semiring
+
+section CommSemiring
+
+variable (R : Type u) (S : Type v) [CommSemiring R] [CommSemiring S] [Algebra R S]
+variable {I : Type w} [Fintype I]
 
 /-- Canonical algebra-level scalar extension of the standard finite free
 module. -/
@@ -69,6 +78,11 @@ Koszul consumers. -/
 def familyModuleBaseChangeEquiv :
     S ⊗[R] (I → R) ≃ₗ[S] (I → S) :=
   (familyModuleBaseChangeAlgEquiv R S (I := I)).toLinearEquiv
+
+end CommSemiring
+
+variable (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
+variable {I : Type w} [Fintype I]
 
 /-- The finite-family coefficient functional commutes with scalar extension
 and the canonical finite-product comparison. -/

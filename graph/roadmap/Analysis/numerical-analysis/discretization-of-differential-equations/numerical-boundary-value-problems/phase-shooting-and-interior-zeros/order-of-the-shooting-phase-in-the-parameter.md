@@ -1,12 +1,10 @@
 # The left shooting phase increases with the parameter
 
-Keep the coefficients, left endpoint and initial angle fixed for the left-normalized Prüfer phase. For $\lambda_0<\lambda_1$ and each $x\in(a,b]$,
+Let $a<b$, let $p\in C^1[a,b]$ and $q,r\in C[a,b]$ be real with $p,r>0$, and fix an angle $\alpha\in[0,\pi)$. Let $\theta_a(\lambda,\cdot)$ be the [left-normalized shooting phase](left-normalized-shooting-phase.md) for the parameter $\lambda\in\mathbb R$, so that $\theta_a(\lambda,a)=\alpha$ for every $\lambda$. If $\lambda_0<\lambda_1$, then
 
 $$
-\theta_a(\lambda_0,x)<\theta_a(\lambda_1,x).
+\theta_a(\lambda_0,x)<\theta_a(\lambda_1,x)\qquad\text{for every }x\in(a,b].
 $$
-
-At the initial endpoint both phases equal $\alpha$.
 
 ## Depends on
 
@@ -14,13 +12,8 @@ At the initial endpoint both phases equal $\alpha$.
 
 ## Proof depends on
 
-- [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
-- [The Prüfer phase crosses half-turns upwards](upward-half-turn-crossings.md)
-
-## Expansion
-
-Attach the scalar comparison and persistence-of-strict-order result (Theorem 1.3, p. 27), together with strict separation to the right of the common initial phase using (5.85) and the crossings in (5.87), as used in §5.5, p. 168.
+- [A larger parameter gives a larger Prüfer phase](larger-parameters-give-larger-phases.md)
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=179), AMS Graduate Studies in Mathematics 140, §5.5, p. 168, paragraph following (5.88) and the left normalization (5.89); (5.85), p. 167.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=179), AMS Graduate Studies in Mathematics 140, §5.5, p. 168, the normalization (5.89) and the monotonicity in $\lambda$ stated after it.

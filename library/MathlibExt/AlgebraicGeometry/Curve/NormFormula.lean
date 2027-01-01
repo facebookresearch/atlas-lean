@@ -332,49 +332,25 @@ theorem count_normalizedFactors_conductorIdeal {w : Place K F'} (hw : w.restrict
   exact (Ideal.IsDedekindDomain.ramificationIdx'_eq_normalizedFactors_count
     (conductorIdeal_ne_bot (F' := F') v) inferInstance (fiberCenter F' v hw).ne_bot).symm
 
+/-- For a finite separable extension `F'/F` of fields over `K` and a place `v` of `F` over `K`,
+every nonzero ideal of the integral closure of the valuation ring of `v` in `F'` is the product
+of the centers of the places above `v`, raised to their multiplicities in the ideal. -/
+private theorem ideal_eq_prod_fiberCenter {I : Ideal (integralClosureAt F' v)} (hI : I ≠ ⊥) :
+    I = ∏ w ∈ (v.fiberOver F').attach,
+      (fiberCenter F' v ((mem_fiberOver v).mp w.2)).asIdeal ^
+        (normalizedFactors I).count (fiberCenter F' v ((mem_fiberOver v).mp w.2)).asIdeal := by
+  let e : ↥(v.fiberOver F') ≃ HeightOneSpectrum (integralClosureAt F' v) :=
+    (Equiv.subtypeEquivRight fun _ => mem_fiberOver v).trans (fiberEquiv F' v)
+  refine (Ideal.finprod_heightOneSpectrum_factorization (I := I) hI).symm.trans ?_
+  rw [← finprod_comp_equiv e, finprod_eq_prod_of_fintype]
+  exact Finset.prod_congr rfl fun w _ => (e w).maxPowDividing_eq_pow_multiset_count hI
+
 theorem conductorIdeal_eq_prod_fiber :
     conductorIdeal (F' := F') v = ∏ w ∈ v.fiberOver F', fiberIdeal v w := by
-  classical
-  have hbot := conductorIdeal_ne_bot (F' := F') v
-  set S : Multiset (Ideal (integralClosureAt F' v)) := normalizedFactors (conductorIdeal v)
-    with hS
-  have hfactor : ∀ Q ∈ S.toFinset, ∃ w' : Place K F', ∃ hw' : w'.restrict F = v,
-      (fiberCenter F' v hw').asIdeal = Q := by
-    intro Q hQ
-    rw [Multiset.mem_toFinset] at hQ
-    have hQprime : Prime Q := prime_of_normalized_factor Q hQ
-    have hQbot : Q ≠ ⊥ := hQprime.ne_zero
-    have : Q.IsPrime := Ideal.isPrime_of_prime hQprime
-    exact ⟨placeOfPrime ⟨Q, inferInstance, hQbot⟩, restrict_placeOfPrime _,
-      congrArg HeightOneSpectrum.asIdeal (fiberCenter_placeOfPrime
-        (⟨Q, inferInstance, hQbot⟩ : HeightOneSpectrum (integralClosureAt F' v)))⟩
-  set T : Finset (Ideal (integralClosureAt F' v)) := (v.fiberOver F').attach.image
-    (fun w' => (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal) with hT
-  have hsub : S.toFinset ⊆ T := by
-    intro Q hQ
-    obtain ⟨w', hw', rfl⟩ := hfactor Q hQ
-    exact Finset.mem_image.mpr ⟨⟨w', (mem_fiberOver _).mpr hw'⟩, Finset.mem_attach _ _, rfl⟩
-  have hinj : Set.InjOn (fun w' : {x // x ∈ v.fiberOver F'} =>
-      (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal) (v.fiberOver F').attach := by
-    intro w₁ _ w₂ _ h
-    exact Subtype.ext (eq_of_fiberCenter_eq ((mem_fiberOver _).mp w₁.2) ((mem_fiberOver _).mp w₂.2)
-      (HeightOneSpectrum.ext h))
-  calc
-    conductorIdeal (F' := F') v = ∏ Q ∈ S.toFinset, Q ^ S.count Q := by
-          rw [← Finset.prod_multiset_count, hS, Ideal.prod_normalizedFactors_eq_self hbot]
-    _ = ∏ Q ∈ T, Q ^ S.count Q := by
-          refine Finset.prod_subset hsub fun Q _ hQ => ?_
-          rw [Multiset.count_eq_zero_of_notMem
-            (fun h => hQ (Multiset.mem_toFinset.mpr h)), pow_zero]
-    _ = ∏ w' ∈ (v.fiberOver F').attach,
-          (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal
-            ^ S.count (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal := by
-          rw [hT, Finset.prod_image hinj]
-    _ = ∏ w' ∈ (v.fiberOver F').attach, fiberIdeal v w'.1 := by
-          refine Finset.prod_congr rfl fun w' _ => ?_
-          rw [hS, count_normalizedFactors_conductorIdeal v ((mem_fiberOver _).mp w'.2),
-            fiberIdeal_of_mem v ((mem_fiberOver _).mp w'.2)]
-    _ = ∏ w ∈ v.fiberOver F', fiberIdeal v w := Finset.prod_attach (v.fiberOver F') (fiberIdeal v)
+  rw [ideal_eq_prod_fiberCenter v (conductorIdeal_ne_bot v), ← Finset.prod_attach (v.fiberOver F')]
+  refine Finset.prod_congr rfl fun w _ => ?_
+  have hw := (mem_fiberOver v).mp w.2
+  rw [count_normalizedFactors_conductorIdeal v hw, fiberIdeal_of_mem v hw]
 
 theorem prod_fiberIdeal_le_of_subset {s t : Finset (Place K F')} (hst : s ⊆ t) :
     ∏ w ∈ t, fiberIdeal v w ≤ ∏ w ∈ s, fiberIdeal v w := by
@@ -797,75 +773,11 @@ theorem relNorm_span_singleton {c : integralClosureAt F' v}
           ^ (∑ w ∈ v.fiberOver F',
               w.inertiaDeg F * (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat) := by
   have hspan : (Ideal.span {c} : Ideal (integralClosureAt F' v)) ≠ ⊥ := by simpa using hc
-  set S : Multiset (Ideal (integralClosureAt F' v)) := normalizedFactors (Ideal.span {c})
-    with hS
-  have hfactor : ∀ Q ∈ S.toFinset, ∃ w' : Place K F', ∃ hw' : w'.restrict F = v,
-      (fiberCenter F' v hw').asIdeal = Q := by
-    intro Q hQ
-    rw [Multiset.mem_toFinset] at hQ
-    have hQprime : Prime Q := prime_of_normalized_factor Q hQ
-    have hQbot : Q ≠ ⊥ := hQprime.ne_zero
-    have : Q.IsPrime := Ideal.isPrime_of_prime hQprime
-    exact ⟨placeOfPrime ⟨Q, inferInstance, hQbot⟩, restrict_placeOfPrime _,
-      congrArg HeightOneSpectrum.asIdeal (fiberCenter_placeOfPrime
-        (⟨Q, inferInstance, hQbot⟩ : HeightOneSpectrum (integralClosureAt F' v)))⟩
-  set T : Finset (Ideal (integralClosureAt F' v)) := (v.fiberOver F').attach.image
-    (fun w' => (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal) with hT
-  have hsub : S.toFinset ⊆ T := by
-    intro Q hQ
-    obtain ⟨w', hw', rfl⟩ := hfactor Q hQ
-    exact Finset.mem_image.mpr ⟨⟨w', (mem_fiberOver _).mpr hw'⟩, Finset.mem_attach _ _, rfl⟩
-  have hinj : Set.InjOn (fun w' : {x // x ∈ v.fiberOver F'} =>
-      (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal) (v.fiberOver F').attach := by
-    intro w₁ _ w₂ _ h
-    exact Subtype.ext (eq_of_fiberCenter_eq ((mem_fiberOver _).mp w₁.2) ((mem_fiberOver _).mp w₂.2)
-      (HeightOneSpectrum.ext h))
-  calc
-    Ideal.relNorm v.toValuationSubring (Ideal.span {c})
-        = Ideal.relNorm v.toValuationSubring (∏ Q ∈ S.toFinset, Q ^ S.count Q) := by
-          rw [← Finset.prod_multiset_count, hS, Ideal.prod_normalizedFactors_eq_self hspan]
-    _ = ∏ Q ∈ S.toFinset, Ideal.relNorm v.toValuationSubring Q ^ S.count Q := by
-          rw [map_prod]
-          exact Finset.prod_congr rfl fun Q _ => map_pow _ Q _
-    _ = ∏ Q ∈ S.toFinset, IsLocalRing.maximalIdeal v.toValuationSubring
-          ^ (Q.inertiaDeg v.toValuationSubring * S.count Q) := by
-          refine Finset.prod_congr rfl fun Q hQ => ?_
-          obtain ⟨w', hw', rfl⟩ := hfactor Q hQ
-          rw [relNorm_fiberCenter hw', ← pow_mul, inertiaDeg_eq_inertiaDeg_fiberCenter _ hw']
-    _ = IsLocalRing.maximalIdeal v.toValuationSubring
-          ^ (∑ Q ∈ S.toFinset,
-              Q.inertiaDeg v.toValuationSubring * S.count Q) :=
-          Finset.prod_pow_eq_pow_sum S.toFinset
-            (fun Q => Q.inertiaDeg v.toValuationSubring * S.count Q)
-            (IsLocalRing.maximalIdeal v.toValuationSubring)
-    _ = IsLocalRing.maximalIdeal v.toValuationSubring
-          ^ (∑ w ∈ v.fiberOver F',
-              w.inertiaDeg F * (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat) := by
-          congr 1
-          calc
-            ∑ Q ∈ S.toFinset,
-                Q.inertiaDeg v.toValuationSubring * S.count Q
-                = ∑ Q ∈ T,
-                    Q.inertiaDeg v.toValuationSubring
-                      * S.count Q := by
-                  refine Finset.sum_subset hsub fun Q _ hQ => ?_
-                  rw [Multiset.count_eq_zero_of_notMem
-                    (fun h => hQ (Multiset.mem_toFinset.mpr h)), mul_zero]
-            _ = ∑ w' ∈ (v.fiberOver F').attach,
-                  (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal.inertiaDeg
-                      v.toValuationSubring
-                    * S.count (fiberCenter F' v ((mem_fiberOver _).mp w'.2)).asIdeal := by
-                  rw [hT, Finset.sum_image hinj]
-            _ = ∑ w' ∈ (v.fiberOver F').attach, (w'.1.inertiaDeg F
-                  * (w'.1.ord (algebraMap (integralClosureAt F' v) F' c)).toNat) := by
-                  refine Finset.sum_congr rfl fun w' _ => ?_
-                  rw [← inertiaDeg_eq_inertiaDeg_fiberCenter _ ((mem_fiberOver _).mp w'.2),
-                    count_normalizedFactors_span_singleton ((mem_fiberOver _).mp w'.2) hc]
-            _ = ∑ w ∈ v.fiberOver F',
-                  w.inertiaDeg F
-                    * (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat :=
-                  Finset.sum_attach (v.fiberOver F') fun w =>
-                    w.inertiaDeg F * (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat
+  rw [ideal_eq_prod_fiberCenter v hspan, map_prod, ← Finset.prod_pow_eq_pow_sum,
+    ← Finset.prod_attach (v.fiberOver F')]
+  refine Finset.prod_congr rfl fun w _ => ?_
+  have hw := (mem_fiberOver v).mp w.2
+  rw [map_pow, relNorm_fiberCenter hw, count_normalizedFactors_span_singleton hw hc, pow_mul]
 
 end IdealNorm
 

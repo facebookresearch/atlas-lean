@@ -36,10 +36,14 @@ public import Mathlib.RingTheory.Noetherian.Defs
 public import Mathlib.RingTheory.FiniteType
 public import Mathlib.Algebra.Module.LocalizedModule.Basic
 import Mathlib.Algebra.MvPolynomial.Equiv
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.TensorProduct.Finiteness
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import Mathlib.RingTheory.Flat.Localization
 import Mathlib.RingTheory.Flat.Tensor
 import Mathlib.RingTheory.Localization.BaseChange
+import Mathlib.RingTheory.Localization.FractionRing
+import Mathlib.RingTheory.Localization.Free
 import Mathlib.RingTheory.Noetherian.Basic
 import Mathlib.RingTheory.Polynomial.Basic
 
@@ -75,41 +79,37 @@ section Basic
 
 variable {M N : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
 
-private lemma KT.mul_right {a : A} (c : A) (h : KT a M) : KT (a * c) M := fun I k hk => by
+/-- If, for every ideal `I` of `A`, every element of the kernel of `M ⊗ I → M ⊗ A` is killed by a
+power of `a`, and `a` divides `b`, then every such element is killed by a power of `b`. -/
+private lemma KT.of_dvd {a b : A} (h : KT a M) (hab : a ∣ b) : KT b M := fun I k hk => by
   obtain ⟨n, hn⟩ := h I k hk
+  obtain ⟨c, rfl⟩ := hab
   exact ⟨n, by rw [mul_pow, mul_comm, mul_smul, hn, smul_zero]⟩
 
 private lemma KT.of_pow {a : A} {m : ℕ} (h : KT (a ^ m) M) : KT a M := fun I k hk => by
   obtain ⟨n, hn⟩ := h I k hk
   exact ⟨m * n, by rw [pow_mul, hn]⟩
 
-private lemma KT.of_linearEquiv {a : A} (e : M ≃ₗ[A] N) (h : KT a M) : KT a N :=
-  fun I k hk => by
-  have hk' : LinearMap.lTensor M I.subtype (LinearMap.rTensor I e.symm.toLinearMap k) = 0 := by
-    rw [← LinearMap.comp_apply, LinearMap.lTensor_comp_rTensor,
-      ← LinearMap.rTensor_comp_lTensor, LinearMap.comp_apply, hk, map_zero]
-  obtain ⟨n, hn⟩ := h I _ hk'
-  refine ⟨n, ?_⟩
-  have : k = LinearMap.rTensor I e.toLinearMap (LinearMap.rTensor I e.symm.toLinearMap k) := by
-    rw [← LinearMap.comp_apply, ← LinearMap.rTensor_comp]
-    simp
-  rw [this, ← map_smul, hn, map_zero]
+/-- For an `A`-linear map `g : M → N` and an ideal `I` of `A`, the two composites
+`M ⊗ I → N ⊗ I → N ⊗ A` and `M ⊗ I → M ⊗ A → N ⊗ A` agree. -/
+private lemma lTensor_rTensor (g : M →ₗ[A] N) (I : Ideal A) (k : M ⊗[A] I) :
+    LinearMap.lTensor N I.subtype (LinearMap.rTensor I g k) =
+      LinearMap.rTensor A g (LinearMap.lTensor M I.subtype k) := by
+  rw [← LinearMap.comp_apply, LinearMap.lTensor_comp_rTensor, ← LinearMap.rTensor_comp_lTensor,
+    LinearMap.comp_apply]
 
-private lemma KT.of_flat (a : A) [Module.Flat A M] : KT a M := fun I k hk =>
-  ⟨0, by
-    have := Module.Flat.lTensor_preserves_injective_linearMap (M := M) I.subtype
-      I.injective_subtype
-    rw [pow_zero, one_smul]
-    exact this (by rw [hk, map_zero])⟩
+/-- For an injective `A`-linear map `ι : M → N` and an ideal `I` of `A`, an element of `M ⊗ I` whose
+image in `N ⊗ I` maps to zero in `N ⊗ A` maps to zero in `M ⊗ A`. -/
+private lemma lTensor_eq_zero_of_injective {ι : M →ₗ[A] N} (hι : Function.Injective ι)
+    {I : Ideal A} {k : M ⊗[A] I}
+    (hk : LinearMap.lTensor N I.subtype (LinearMap.rTensor I ι k) = 0) :
+    LinearMap.lTensor M I.subtype k = 0 :=
+  Module.Flat.rTensor_preserves_injective_linearMap ι hι (by rw [← lTensor_rTensor, hk, map_zero])
 
-private lemma smul_tensor_eq_zero {a : A} (h : ∀ m : M, a • m = 0) {P : Type*}
-    [AddCommGroup P] [Module A P] (k : M ⊗[A] P) : a • k = 0 := by
-  induction k using TensorProduct.inductionOn with
-  | tmul m x => rw [TensorProduct.smul_tmul', h, TensorProduct.zero_tmul]
-  | add x y hx hy => rw [smul_add, hx, hy, add_zero]
-
-private lemma KT.of_smul_eq_zero {a : A} (h : ∀ m : M, a • m = 0) : KT a M := fun _ k _ =>
-  ⟨1, by rw [pow_one]; exact smul_tensor_eq_zero h k⟩
+private lemma KT.of_linearEquiv {a : A} (e : M ≃ₗ[A] N) (h : KT a M) : KT a N := fun I k hk => by
+  obtain ⟨k, rfl⟩ := LinearMap.rTensor_surjective I e.surjective k
+  obtain ⟨n, hn⟩ := h I k (lTensor_eq_zero_of_injective e.injective hk)
+  exact ⟨n, by rw [← map_smul, hn, map_zero]⟩
 
 end Basic
 
@@ -118,36 +118,13 @@ section Extension
 variable {M₁ M₂ M₃ : Type*} [AddCommGroup M₁] [Module A M₁] [AddCommGroup M₂] [Module A M₂]
   [AddCommGroup M₃] [Module A M₃]
 
-private lemma rid_rTensor (ι : M₁ →ₗ[A] M₂) (z : M₁ ⊗[A] A) :
-    TensorProduct.rid A M₂ (LinearMap.rTensor A ι z) = ι (TensorProduct.rid A M₁ z) := by
-  induction z using TensorProduct.inductionOn with
-  | tmul m r => simp
-  | add u v hu hv => simp only [map_add, hu, hv]
-
-private lemma rTensor_injective_of_injective (ι : M₁ →ₗ[A] M₂) (hι : Function.Injective ι) :
-    Function.Injective (LinearMap.rTensor A ι) := by
-  intro x y hxy
-  have h := congrArg (TensorProduct.rid A M₂) hxy
-  rw [rid_rTensor, rid_rTensor] at h
-  exact (TensorProduct.rid A M₁).injective (hι h)
-
 private theorem KT.extension {a₁ a₃ : A} (ι : M₁ →ₗ[A] M₂) (π : M₂ →ₗ[A] M₃)
     (hι : Function.Injective ι) (hex : Function.Exact ι π) (hπ : Function.Surjective π)
     (h₁ : KT a₁ M₁) (h₃ : KT a₃ M₃) : KT (a₁ * a₃) M₂ := by
   intro I k hk
-  have hk3 : LinearMap.lTensor M₃ I.subtype (LinearMap.rTensor I π k) = 0 := by
-    rw [← LinearMap.comp_apply, LinearMap.lTensor_comp_rTensor,
-      ← LinearMap.rTensor_comp_lTensor, LinearMap.comp_apply, hk, map_zero]
-  obtain ⟨n, hn⟩ := h₃ I _ hk3
-  have hmem : a₃ ^ n • k ∈ Set.range (LinearMap.rTensor I ι) := by
-    refine (_root_.rTensor_exact (↥I) hex hπ _).mp ?_
-    rw [map_smul, hn]
-  obtain ⟨y, hy⟩ := hmem
-  have hy0 : LinearMap.lTensor M₁ I.subtype y = 0 := by
-    apply rTensor_injective_of_injective ι hι
-    rw [map_zero, ← LinearMap.comp_apply, LinearMap.rTensor_comp_lTensor,
-      ← LinearMap.lTensor_comp_rTensor, LinearMap.comp_apply, hy, map_smul, hk, smul_zero]
-  obtain ⟨m, hm⟩ := h₁ I y hy0
+  obtain ⟨n, hn⟩ := h₃ I (LinearMap.rTensor I π k) (by rw [lTensor_rTensor, hk, map_zero])
+  obtain ⟨y, hy⟩ := (_root_.rTensor_exact (↥I) hex hπ (a₃ ^ n • k)).mp (by rw [map_smul, hn])
+  obtain ⟨m, hm⟩ := h₁ I y (lTensor_eq_zero_of_injective hι (by rw [hy, map_smul, hk, smul_zero]))
   refine ⟨m + n, ?_⟩
   have e1 : (a₁ * a₃) ^ (m + n) = (a₁ ^ n * a₃ ^ m) * (a₁ ^ m * a₃ ^ n) := by ring
   rw [e1, mul_smul, mul_smul (a₁ ^ m), ← hy, ← map_smul, hm, map_zero, smul_zero]
@@ -161,74 +138,43 @@ variable {M : Type*} [AddCommGroup M] [Module A M]
 private theorem KT.of_directed_cover {ι' : Type*} (N : ι' → Submodule A M)
     (hdir : Directed (· ≤ ·) N) (hcov : ∀ m : M, ∃ i, m ∈ N i) {a : A}
     (h : ∀ i, KT a (N i)) : KT a M := by
-  classical
   intro I k hk
-  have hlift : ∀ k : M ⊗[A] I, ∃ i, k ∈ Set.range (LinearMap.rTensor I (N i).subtype) := by
-    intro k
-    induction k using TensorProduct.inductionOn with
-    | tmul m x =>
-      obtain ⟨i, hi⟩ := hcov m
-      exact ⟨i, ⟨m, hi⟩ ⊗ₜ x, rfl⟩
-    | add x y hx hy =>
-      obtain ⟨i, x', hx'⟩ := hx
-      obtain ⟨j, y', hy'⟩ := hy
-      obtain ⟨l, hil, hjl⟩ := hdir i j
-      refine ⟨l, LinearMap.rTensor I (Submodule.inclusion hil) x' +
-        LinearMap.rTensor I (Submodule.inclusion hjl) y', ?_⟩
-      rw [map_add, ← LinearMap.comp_apply, ← LinearMap.rTensor_comp, ← LinearMap.comp_apply,
-        ← LinearMap.rTensor_comp, Submodule.subtype_comp_inclusion,
-        Submodule.subtype_comp_inclusion, hx', hy']
-  obtain ⟨i, k', rfl⟩ := hlift k
-  have hk' : LinearMap.lTensor (N i) I.subtype k' = 0 := by
-    apply rTensor_injective_of_injective (N i).subtype (N i).injective_subtype
-    rw [map_zero, ← LinearMap.comp_apply, LinearMap.rTensor_comp_lTensor,
-      ← LinearMap.lTensor_comp_rTensor, LinearMap.comp_apply, hk]
-  obtain ⟨n, hn⟩ := h i I k' hk'
+  obtain ⟨P, hP, hkP⟩ := TensorProduct.exists_finite_submodule_left_of_setFinite {k}
+    (Set.finite_singleton k)
+  obtain ⟨i, hi⟩ : ∃ i, P ≤ N i := by
+    obtain ⟨s, rfl⟩ := Module.Finite.iff_fg.mp hP
+    choose j hj using hcov
+    have : Nonempty ι' := ⟨j 0⟩
+    classical
+    obtain ⟨i, hi⟩ := hdir.finset_le (s.image j)
+    exact ⟨i, Submodule.span_le.mpr fun m hm => hi _ (Finset.mem_image_of_mem j hm) (hj m)⟩
+  obtain ⟨k', rfl⟩ := hkP rfl
+  rw [← Submodule.subtype_comp_inclusion P (N i) hi, LinearMap.rTensor_comp,
+    LinearMap.comp_apply] at hk ⊢
+  obtain ⟨n, hn⟩ := h i I _ (lTensor_eq_zero_of_injective (N i).injective_subtype hk)
   exact ⟨n, by rw [← map_smul, hn, map_zero]⟩
 
 end Union
 
 section Base
 
-variable [IsDomain A] {M : Type*} [AddCommGroup M] [Module A M] [Module.Finite A M]
+variable [IsDomain A] [IsNoetherianRing A] {M : Type*} [AddCommGroup M] [Module A M]
+  [Module.Finite A M]
 
+open nonZeroDivisors in
 private theorem base_case : ∃ a : A, a ≠ 0 ∧ KT a M := by
-  classical
-  obtain ⟨G, hG⟩ := Module.Finite.fg_top (R := A) (M := M)
-  let v : ↥G → M := fun g => (g : M)
-  obtain ⟨T, hTind, hTmax⟩ := exists_maximal_linearIndepOn A v
-  set F : Submodule A M := Submodule.span A (Set.range fun x : T => v x) with hFdef
-  have hFeq : Submodule.span A (v '' T) = F := by rw [hFdef, Set.image_eq_range]
-  have hli : LinearIndependent A (fun x : T => v x) := hTind
-  have : Module.Free A F := Module.Free.of_basis (Module.Basis.span hli)
-  choose! c hc0 hc using hTmax
-  let a : A := ∏ g ∈ Finset.univ.filter (fun g : ↥G => g ∉ T), c g
-  have ha : a ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr fun g hg => hc0 g (Finset.mem_filter.mp hg).2
-  have hgen : ∀ g : ↥G, a • v g ∈ F := by
-    intro g
-    by_cases hgT : g ∈ T
-    · exact F.smul_mem a (Submodule.subset_span ⟨⟨g, hgT⟩, rfl⟩)
-    · have hmem : g ∈ Finset.univ.filter (fun g : ↥G => g ∉ T) :=
-        Finset.mem_filter.mpr ⟨by simp, hgT⟩
-      obtain ⟨d, hd⟩ : c g ∣ a := Finset.dvd_prod_of_mem c hmem
-      rw [hd, mul_comm, mul_smul, ← hFeq]
-      exact Submodule.smul_mem _ d (hc g hgT)
-  have haF : ∀ m : M, a • m ∈ F := by
-    intro m
-    have hm : m ∈ Submodule.span A (G : Set M) := by rw [hG]; trivial
-    induction hm using Submodule.span_induction with
-    | mem x hx => exact hgen ⟨x, hx⟩
-    | zero => simp
-    | add x y _ _ hx hy => rw [smul_add]; exact F.add_mem hx hy
-    | smul r x _ hx => rw [smul_comm]; exact F.smul_mem r hx
-  refine ⟨a, ha, ?_⟩
-  have h := KT.extension (a₁ := 1) (a₃ := a) F.subtype F.mkQ F.injective_subtype
-    (LinearMap.exact_subtype_mkQ F) (Submodule.mkQ_surjective F) (KT.of_flat 1)
-    (KT.of_smul_eq_zero fun q => by
-      obtain ⟨m, rfl⟩ := F.mkQ_surjective q
-      rw [← map_smul, Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero F).mpr (haF m)])
-  rwa [one_mul] at h
+  have := Module.finitePresentation_of_finite A M
+  have : Module.Free (FractionRing A) (LocalizedModule A⁰ M) := .of_divisionRing _ _
+  obtain ⟨a, ha, _, -⟩ := Module.FinitePresentation.exists_free_localizedModule_powers A⁰
+    (LocalizedModule.mkLinearMap A⁰ M) (FractionRing A)
+  have : Module.Flat A (LocalizedModule.Away a M) := .trans A (Localization (.powers a)) _
+  refine ⟨a, nonZeroDivisors.ne_zero ha, fun I k hk => ?_⟩
+  let g := LocalizedModule.mkLinearMap (.powers a) M
+  have h : TensorProduct.AlgebraTensorModule.rTensor A I g k = 0 :=
+    Module.Flat.lTensor_preserves_injective_linearMap I.subtype I.injective_subtype
+      ((lTensor_rTensor g I k).trans (by rw [hk, map_zero, map_zero]))
+  obtain ⟨⟨_, n, rfl⟩, hn⟩ := (IsLocalizedModule.eq_zero_iff (.powers a) _).mp h
+  exact ⟨n, hn⟩
 
 end Base
 
@@ -300,8 +246,7 @@ private lemma toGr_apply (i : ℕ) (m : M') :
   rfl
 
 private lemma ker_toGr (i : ℕ) : LinearMap.ker (toGr f M' i) = K f M' i := by
-  ext m
-  rw [LinearMap.mem_ker, toGr_apply, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, mem_K]
+  rw [toGr, LinearMap.ker_comp, Submodule.ker_mkQ]
   rfl
 
 private lemma toGr_surjective (i : ℕ) : Function.Surjective (toGr f M' i) := by
@@ -336,14 +281,8 @@ private theorem KT_filt_succ {a : A} (i : ℕ) (ih : KT a (filt f M' i))
   have hex : Function.Exact ι π := by
     intro x
     change Submodule.Quotient.mk x = 0 ↔
-      x ∈ Set.range (Submodule.inclusion (filt_le_succ f M' i))
-    rw [Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, Submodule.subtype_apply,
-      Set.mem_range]
-    constructor
-    · intro hx
-      exact ⟨⟨x, hx⟩, rfl⟩
-    · rintro ⟨y, rfl⟩
-      exact y.2
+      x ∈ LinearMap.range (Submodule.inclusion (filt_le_succ f M' i))
+    rw [Submodule.Quotient.mk_eq_zero, Submodule.range_inclusion]
   have h := KT.extension ι π hι hex hπ ih hGr
   rw [← pow_two] at h
   exact h.of_pow
@@ -370,17 +309,7 @@ private theorem poly_step
   let M' : Submodule B' M := Submodule.span B' (G : Set M)
   have : Module.Finite B' M' := Module.Finite.iff_fg.mpr (Submodule.fg_span G.finite_toSet)
   have : IsNoetherian B' M' := isNoetherian_of_isNoetherianRing_of_finite B' M'
-  let f : M →ₗ[B'] M :=
-    { toFun := fun m => (X : B'[X]) • m
-      map_add' := fun x y => smul_add _ _ _
-      map_smul' := fun b m => by
-        rw [RingHom.id_apply, ← algebraMap_smul (A := B'[X]) b,
-          ← algebraMap_smul (A := B'[X]) b, smul_smul, smul_smul, mul_comm] }
-  have hf : ∀ (j : ℕ) (m : M), (f ^ j) m = (X ^ j : B'[X]) • m := by
-    intro j m
-    induction j with
-    | zero => simp
-    | succ j ih => rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_smul]; rfl
+  let f : M →ₗ[B'] M := Algebra.lsmul B' B' M (X : B'[X])
   obtain ⟨i₀, hi₀⟩ :=
     (monotone_stabilizes_iff_noetherian.mpr (inferInstance : IsNoetherian B' M'))
       ⟨K f M', K_mono f M'⟩
@@ -394,24 +323,19 @@ private theorem poly_step
     (Finset.dvd_prod_of_mem aa (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))).mul_left a₀
   have hall : ∀ i, KT a (M' ⧸ K f M' i) := by
     intro i
-    by_cases hi : i ≤ i₀
-    · obtain ⟨d, hd⟩ := hdvd i hi
-      rw [hd]
-      exact (hKT i).mul_right d
-    · have hle : i₀ ≤ i := le_of_not_ge hi
-      have heq : K f M' i₀ = K f M' i := hi₀ i hle
-      obtain ⟨d, hd⟩ := hdvd i₀ le_rfl
-      rw [hd]
-      exact ((hKT i₀).mul_right d).of_linearEquiv
-        ((Submodule.quotEquivOfEq _ _ heq).restrictScalars A)
+    have heq : K f M' (min i i₀) = K f M' i := by
+      rcases le_total i i₀ with hi | hi
+      · rw [min_eq_left hi]
+      · rw [min_eq_right hi]
+        exact hi₀ i hi
+    exact ((hKT _).of_dvd (hdvd _ (min_le_right i i₀))).of_linearEquiv
+      ((Submodule.quotEquivOfEq _ _ heq).restrictScalars A)
   have hfilt : ∀ i, KT a (filt f M' i) := by
     intro i
     induction i with
-    | zero => exact hKT₀.mul_right _
+    | zero => exact hKT₀.of_dvd (dvd_mul_right _ _)
     | succ i ih =>
-      have hGr : KT a (Gr f M' i) :=
-        (hall i).of_linearEquiv ((grEquiv f M' i).restrictScalars A)
-      exact KT_filt_succ f M' i ih hGr
+      exact KT_filt_succ f M' i ih ((hall i).of_linearEquiv ((grEquiv f M' i).restrictScalars A))
   have hcov : ∀ m : M, ∃ i, m ∈ filt f M' i := by
     intro m
     have hm : m ∈ Submodule.span B'[X] (G : Set M) := by rw [hG]; trivial
@@ -425,19 +349,13 @@ private theorem poly_step
         (filt_mono f M' (le_max_right i j) hj)⟩
     | smul q x _ hx =>
       obtain ⟨i, hi⟩ := hx
-      induction q using Polynomial.induction_on' with
-      | add q₁ q₂ h₁ h₂ =>
-        obtain ⟨i₁, hi₁⟩ := h₁
-        obtain ⟨i₂, hi₂⟩ := h₂
-        refine ⟨max i₁ i₂, ?_⟩
-        rw [add_smul]
-        exact Submodule.add_mem _ (filt_mono f M' (le_max_left _ _) hi₁)
-          (filt_mono f M' (le_max_right _ _) hi₂)
-      | monomial n b =>
-        refine ⟨i + n, ?_⟩
-        rw [← Polynomial.C_mul_X_pow_eq_monomial, mul_smul, ← hf, Polynomial.C_eq_algebraMap,
-          algebraMap_smul]
-        exact Submodule.smul_mem _ b (pow_apply_mem_filt f M' hi n)
+      refine ⟨i + q.natDegree, ?_⟩
+      have hq : q • x = aeval f q x := by
+        rw [aeval_algHom_apply, aeval_X_left_apply, Algebra.lsmul_apply]
+      rw [hq, aeval_endomorphism, Polynomial.sum_def]
+      exact Submodule.sum_mem _ fun n hn => Submodule.smul_mem _ _ <|
+        filt_mono f M' (Nat.add_le_add_left (le_natDegree_of_mem_supp n hn) i)
+          (pow_apply_mem_filt f M' hi n)
   refine ⟨a, ha, ?_⟩
   refine KT.of_directed_cover (ι' := ℕ) (fun i => (filt f M' i).restrictScalars A) ?_ hcov hfilt
   exact (Monotone.directed_le fun i j hij => (filt_mono f M' hij : _))
@@ -454,19 +372,10 @@ private lemma finite_of_surjective_ringHom {R S : Type*} [CommRing R] [CommRing 
     (φ : R →+* S) (hφ : Function.Surjective φ) (M : Type*) [AddCommGroup M] [Module S M]
     [Module R M] (hsmul : ∀ (r : R) (m : M), r • m = φ r • m) [Module.Finite S M] :
     Module.Finite R M := by
-  obtain ⟨G, hG⟩ := Module.Finite.fg_top (R := S) (M := M)
-  refine ⟨G, ?_⟩
-  rw [eq_top_iff]
-  rintro m -
-  have hm : m ∈ Submodule.span S (G : Set M) := by rw [hG]; trivial
-  induction hm using Submodule.span_induction with
-  | mem x hx => exact Submodule.subset_span hx
-  | zero => exact Submodule.zero_mem _
-  | add x y _ _ hx hy => exact Submodule.add_mem _ hx hy
-  | smul s x _ hx =>
-    obtain ⟨r, rfl⟩ := hφ s
-    rw [← hsmul]
-    exact Submodule.smul_mem _ r hx
+  let := φ.toAlgebra
+  have : IsScalarTower R S M := .of_algebraMap_smul fun r m => (hsmul r m).symm
+  have : Module.Finite R S := .of_surjective (Algebra.linearMap R S) hφ
+  exact .trans S M
 
 private theorem mvPolynomial_case (n : ℕ) :
     ∀ (M : Type uM) [AddCommGroup M] [Module A M] [Module (MvPolynomial (Fin n) A) M]
@@ -515,75 +424,27 @@ section Convert
 
 variable {M M' : Type*} [AddCommGroup M] [Module A M] [AddCommGroup M'] [Module A M']
 
-private theorem flat_of_isLocalizedModule (S : Submonoid A) (g : M →ₗ[A] M')
-    [IsLocalizedModule S g]
-    (h : ∀ (I : Ideal A) (k : M ⊗[A] I), LinearMap.lTensor M I.subtype k = 0 →
-      ∃ s ∈ S, s • k = 0) :
-    Module.Flat A M' := by
+/-- If, for every ideal `I` of `A`, every element of the kernel of `M ⊗ I → M ⊗ A` is killed by a
+power of `a`, then any localization `g : M → M'` of `M` at the powers of `a` has `M'` flat over
+`A`. -/
+private theorem KT.flat {a : A} (h : KT a M) (g : M →ₗ[A] M')
+    [IsLocalizedModule (Submonoid.powers a) g] : Module.Flat A M' := by
   rw [Module.Flat.iff_lTensor_injective']
   intro I
   let GX := TensorProduct.AlgebraTensorModule.rTensor A (↥I) g
   let GY := TensorProduct.AlgebraTensorModule.rTensor A A g
-  have : IsLocalizedModule S GX := inferInstance
-  have : IsLocalizedModule S GY := inferInstance
-  have hmap : IsLocalizedModule.map S GX GY
-      (TensorProduct.AlgebraTensorModule.lTensor A M I.subtype) =
-      TensorProduct.AlgebraTensorModule.lTensor A M' I.subtype :=
-    IsLocalizedModule.map_lTensor A S I.subtype g
   refine (injective_iff_map_eq_zero _).mpr fun z hz => ?_
-  obtain ⟨⟨k, s⟩, rfl⟩ := IsLocalizedModule.mk'_surjective S GX z
-  simp only [Function.uncurry_apply_pair] at hz ⊢
-  have h1 : IsLocalizedModule.mk' GY
-      (TensorProduct.AlgebraTensorModule.lTensor A M I.subtype k) s = 0 := by
-    rw [← IsLocalizedModule.map_mk' S GX GY, hmap,
-      TensorProduct.AlgebraTensorModule.coe_lTensor, hz]
-  obtain ⟨s', hs'⟩ := (IsLocalizedModule.mk'_eq_zero' GY s).mp h1
-  have h2 : LinearMap.lTensor M I.subtype (s'.1 • k) = 0 := by
-    rw [map_smul, ← TensorProduct.AlgebraTensorModule.coe_lTensor (A := A)]
-    exact hs'
-  obtain ⟨s'', hs''S, hs''⟩ := h I _ h2
-  rw [IsLocalizedModule.mk'_eq_zero' GX s]
-  refine ⟨⟨s'', hs''S⟩ * s', ?_⟩
-  rw [Submonoid.smul_def, Submonoid.coe_mul, mul_smul]
-  exact hs''
-
-variable {B : Type*} [CommRing B] [Algebra A B] [Module B M] [IsScalarTower A B M]
-
-private theorem isLocalizedModule_powers (a : A) :
-    IsLocalizedModule (Submonoid.powers a)
-      ((TensorProduct.mk B (Localization (Submonoid.powers (algebraMap A B a))) M
-        1).restrictScalars A) := by
-  set T : Submonoid B := Submonoid.powers (algebraMap A B a)
-  set Ba := Localization T
-  have hT : IsLocalizedModule T (TensorProduct.mk B Ba M 1) := inferInstance
-  have hmemT : ∀ t ∈ T, ∃ n : ℕ, algebraMap A B (a ^ n) = t := fun t ht => by
-    obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp ht
-    exact ⟨n, map_pow _ _ _⟩
-  refine (isLocalizedModule_iff _ _).mpr ⟨?_, ?_, ?_⟩
-  · rintro ⟨s, n, rfl⟩
-    have hu := hT.map_units ⟨algebraMap A B a ^ n, n, rfl⟩
-    rw [Module.End.isUnit_iff] at hu ⊢
-    have heq : ⇑((algebraMap A (Module.End A (Ba ⊗[B] M))) (a ^ n)) =
-        ⇑((algebraMap B (Module.End B (Ba ⊗[B] M))) (algebraMap A B a ^ n)) := by
-      funext y
-      change (a ^ n) • y = (algebraMap A B a ^ n) • y
-      rw [← map_pow, algebraMap_smul]
-    rw [heq]
-    exact hu
-  · intro y
-    obtain ⟨⟨m, t, ht⟩, hmt⟩ := hT.surj y
-    obtain ⟨n, hn⟩ := hmemT t ht
-    refine ⟨⟨m, ⟨a ^ n, n, rfl⟩⟩, ?_⟩
-    change (a ^ n) • y = _
-    rw [← algebraMap_smul B (a ^ n) y, hn]
-    exact hmt
-  · intro x₁ x₂ hx
-    obtain ⟨⟨t, ht⟩, htx⟩ := hT.exists_of_eq hx
-    obtain ⟨n, hn⟩ := hmemT t ht
-    refine ⟨⟨a ^ n, n, rfl⟩, ?_⟩
-    change (a ^ n) • x₁ = (a ^ n) • x₂
-    rw [← algebraMap_smul B (a ^ n) x₁, ← algebraMap_smul B (a ^ n) x₂, hn]
-    exact htx
+  obtain ⟨⟨k, s⟩, hk : s • z = GX k⟩ := IsLocalizedModule.surj (Submonoid.powers a) GX z
+  have hGY : GY (LinearMap.lTensor M I.subtype k) = 0 :=
+    (lTensor_rTensor g I k).symm.trans ((congrArg _ hk.symm).trans (by
+      rw [Submonoid.smul_def, map_smul, hz, smul_zero]))
+  obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers a) GY).mp hGY
+  obtain ⟨n, hn⟩ := h I (t • k) (by rw [Submonoid.smul_def, map_smul]; exact ht)
+  have hz' : (⟨a ^ n, n, rfl⟩ * t : Submonoid.powers a) • k = 0 := by rw [mul_smul]; exact hn
+  apply IsLocalizedModule.smul_injective GX s
+  dsimp only
+  rw [hk, smul_zero]
+  exact (IsLocalizedModule.eq_zero_iff (Submonoid.powers a) GX).mpr ⟨_, hz'⟩
 
 end Convert
 
@@ -604,9 +465,7 @@ public theorem Module.Flat.exists_ne_zero_flat_localization_tensorProduct
       Module.Flat A (Localization (Submonoid.powers (algebraMap A B a)) ⊗[B] M) := by
   obtain ⟨a, ha, hKT⟩ := finiteType_case (A := A) (B := B) M
   refine ⟨a, ha, ?_⟩
-  have := isLocalizedModule_powers (M := M) (B := B) a
-  refine flat_of_isLocalizedModule (Submonoid.powers a)
-    ((TensorProduct.mk B (Localization (Submonoid.powers (algebraMap A B a))) M
-      1).restrictScalars A) fun I k hk => ?_
-  obtain ⟨n, hn⟩ := hKT I k hk
-  exact ⟨a ^ n, ⟨n, rfl⟩, hn⟩
+  have := IsLocalizedModule.restrictScalars_powers a
+    (TensorProduct.mk B (Localization (Submonoid.powers (algebraMap A B a))) M 1)
+  exact hKT.flat ((TensorProduct.mk B (Localization (Submonoid.powers (algebraMap A B a))) M
+    1).restrictScalars A)

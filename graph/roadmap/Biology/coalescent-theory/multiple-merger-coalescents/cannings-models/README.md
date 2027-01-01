@@ -1,4 +1,5 @@
 # Cannings models
+- [Sampling probability for a specified tuple of parents](specified-parent-tuple-prob.md)
 
 ## The model
 

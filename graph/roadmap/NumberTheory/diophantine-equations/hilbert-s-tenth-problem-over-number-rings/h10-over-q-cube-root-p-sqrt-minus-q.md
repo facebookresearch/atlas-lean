@@ -20,10 +20,12 @@ Conventions: Hilbert's tenth problem over $\mathcal{O}_{L_{p,q}}$ takes polynomi
 - [An elliptic curve that keeps its positive rank makes a ring of integers Diophantine in a larger one](rank-preserving-elliptic-curve-gives-diophantine.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Coprime degrees give linear disjointness](../../../FieldTheory/extensions-and-closure/linearly-disjoint-field-extensions/coprime-degrees-give-linear-disjointness.md)
+- [The degree of a linearly disjoint compositum](../../../FieldTheory/extensions-and-closure/linearly-disjoint-field-extensions/degree-of-a-linearly-disjoint-compositum.md)
 
 ## Expansion
 
-The method, due to García-Fritz and Pasten, works with $F = \mathbb{Q}(\sqrt[3]{p})$ and the imaginary quadratic field $K = \mathbb{Q}(\sqrt{-q})$, whose compositum is $L_{p,q}$. As a consequence of Shlapentokh's criterion, if an elliptic curve $E$ over $\mathbb{Q}$ has rank $0$ over $F$ and positive rank over $K$, then $\mathcal{O}_F$ is Diophantine in $\mathcal{O}_{L_{p,q}}$, so undecidability over $\mathcal{O}_F$ transfers to $\mathcal{O}_{L_{p,q}}$; over $\mathcal{O}_F$ it is known because $F$ has exactly one pair of complex conjugate embeddings. Kundu, Lei and Sprung give a direct proof, without Iwasawa theory, of a vanishing theorem for certain Selmer groups of an auxiliary curve (of conductor $557$) over $F$, which forces rank $0$ over $F$ for $p \in \mathcal{P}$, and obtain $\mathcal{Q}$ from rank-one quadratic twists of that curve by results of Kriz and Li. A good expansion links the criterion that rank $0$ over $F$ and positive rank over $K$ make $L_{p,q}/F$ integrally Diophantine (Proposition 3.1 of the source, from García-Fritz and Pasten), the Selmer vanishing theorem behind $\mathcal{P}$ (Theorem 3.5), the rank-one quadratic twists of Kriz and Li behind $\mathcal{Q}$, and the undecidability of Hilbert's tenth problem over rings of integers of number fields with exactly one complex place.
+The degree of $\mathbb{Q}(\sqrt[3]{p},\sqrt{-q})$ over $\mathbb{Q}$; the García-Fritz–Pasten rank criterion for integral Diophantineness (Kundu–Lei–Sprung, Proposition 3.1); Selmer group vanishing for the conductor-$557$ curve (Theorem 3.5); rank-one quadratic twists of Kriz and Li; Hilbert's tenth problem for rings of integers of number fields with exactly one complex place.
 
 ## Sources
 

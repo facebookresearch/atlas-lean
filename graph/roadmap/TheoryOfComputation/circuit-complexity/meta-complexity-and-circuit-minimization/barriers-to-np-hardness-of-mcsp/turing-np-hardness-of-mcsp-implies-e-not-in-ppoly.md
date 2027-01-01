@@ -12,29 +12,40 @@ Every language in P reduces to MCSP under parametric honest Turing reductions, s
 
 ## Expansion
 
-For item 3, take a tally language in E but not in P, which exists by diagonalization, and simulate the reduction on $0^n$ answering every query "yes". Each query is produced from $0^n$ in polynomial time, so it has Kt complexity $O(\log n)$, below its parameter $n^{\varepsilon}$; all "yes" answers are therefore correct and the tally language would be in P. For item 1, simulate a parametric honest reduction from SAT answering every query "yes". If this decides SAT, then $\mathrm{P}=\mathrm{NP}$, and $\mathrm{E}\subseteq\mathrm{SIZE}(\mathrm{poly})$ would collapse E into $\Sigma_2^p=\mathrm{P}$ by the Karp–Lipton theorem for E, contradicting the time hierarchy (by padding, $\mathrm{E}\subseteq\mathrm{P}$ would give $\mathrm{EXP}\subseteq\mathrm{P}$). Otherwise the Gutfreund–Shaltiel–Ta-Shma refuter produces, from $1^n$ in polynomial time, instances on which the simulation fails; the first wrongly answered query is a truth table needing circuits of size $n^{\varepsilon}$, and the concatenation of all queries is an E-computable truth table on $O(\log n)$ variables that needs exponential-size circuits. Item 2 uses indirect diagonalization with robustly-often simulations.
-
-
-Known unstated proof prerequisites needed before this node is ready for formalization:
-
+- The equivalence between polynomial advice in polynomial time and polynomial-size Boolean circuit families
 - Meyer's Karp–Lipton theorem for E (Saks–Santhanam, proof of Lemma 9)
-- Gutfreund–Shaltiel–Ta-Shma refuter construction
-- A tally set in $\mathrm{E}$ but not in $\mathrm{P}$ (standard diagonalization; Saks–Santhanam, proof of Theorem 7)
+- The implication $\mathrm{E}\subseteq\mathrm{P}\Rightarrow\mathrm{EXP}\subseteq\mathrm{P}$
+- The Gutfreund–Shaltiel–Ta-Shma theorem on polynomial-time refuters for SAT
+- A tally set in $\mathrm{E}$ but not in $\mathrm{P}$ (Saks–Santhanam, proof of Theorem 7)
+- The $O(\log n)$ bound on $Kt$ for strings in a list computable in polynomial time from $0^n$
 - Saks–Santhanam Propositions 3 and 4, used in the proof of Lemma 9: robustly-often simulation of $\Sigma_2^p$ from SAT (a parameterized form of Fortnow–Santhanam Theorem 12), and $\mathrm{E}$ is not robustly often in $\mathrm{DTIME}(T)$ for time-constructible $T = o(2^n)$
 - Circuit size of substrings of a truth table (Murray–Williams, *Theory of Computing* Lemma 2.3, used in the proof of Saks–Santhanam Theorem 8)
 
 ## Depends on
 
+- [Polynomial-time Turing (Cook) reduction](../../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/closure-of-ip-under-reductions/polynomial-time-turing-reduction.md)
 - [Natural and parametric honest reductions to MCSP](natural-and-parametric-honest-reductions-to-mcsp.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
-- [The minimum Kt problem MKtP](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
+- [Minimum Circuit Size Problem and its gap version](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
+- [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [The minimum Kt problem MKtP](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minimum-kt-problem.md)
 - [The class E](../../../complexity-classes/time-and-space-complexity-classes/e.md)
 - [Polynomial time with polynomial advice](../../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 
+- [SAT as a decision problem](../../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/sat-dec.md)
+- [Cook–Levin theorem: SAT is NP-complete](../../../np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [An NP-complete problem in P gives P = NP](../../../complexity-classes/the-classes-p-np-and-conp/consequences-of-canonical-polynomial-time-reduct/p-eq-np.md)
+- [If P = NP then the polynomial hierarchy collapses to P](../../../complexity-classes/polynomial-hierarchy/ph-collapses.md)
+- [The class $\Sigma_k^p$](../../../complexity-classes/time-and-space-complexity-classes/sigma-k.md)
+- [The class EXP](../../../complexity-classes/time-and-space-complexity-classes/exp.md)
+- [Deterministic time classes on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
 - [There is an EXP language outside P (time-hierarchy separation)](../../../computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/p-ne-exp.md)
+- [$\mathsf{P}$-refuters](../../../computational-complexity/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/constructive-lower-bounds-and-refuters/is-prefuter.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [The logarithm grows more slowly than every positive power](../../../../Analysis/asymptotic-analysis/growth-rates-and-asymptotic-scales/logarithm-is-little-o-of-every-positive-power.md)
 
 ## Sources
 

@@ -8,11 +8,11 @@ There are absolute constants $c>0$ and $n_0\ge2$ such that every set $P$ of $n\g
 
 ## Proof depends on
 
-Use the energy inequality in Lemma 2.1 and the equal-positive-length quadruple bound in Proposition 2.2. The latter comes from counting orientation-preserving motions by the number of point matches, then applying the incidence bound. The argument is for arbitrary planar point sets, not only sets with a condition on collinearity.
-
-## Expansion
-
-The [proof outline](README.md) separates the Cauchy–Schwarz step from the motion count. The next pieces are the exact quadruple-to-motion multiplicity, the translation contribution, and the incidence bound for the rotation lines. The loss $\log n$ appears when summing over match multiplicities; do not replace the final bound by the larger square-grid order.
+- [Counting rich nontranslation motions gives a distance lower bound](counting-rich-nontranslation-motions-gives-a-distance-lower-bound.md)
+- [Rotations that carry one point to another form a line in space](rotations-between-points-as-lines-in-space.md)
+- [At most four n lines of a planar set lie on one regulus](lines-of-rotations-on-a-regulus.md)
+- [The Guth–Katz bound for two-rich points](../../../../part-04/lines-in-three-dimensional-euclidean-space/two-rich-points-bound.md), for motions with at least two matches
+- [The Guth–Katz rich-point bound with a plane cap](../../../../part-04/lines-in-three-dimensional-euclidean-space/rich-points-plane-cap.md), for motions with at least $k\ge3$ matches
 
 ## Sources
 

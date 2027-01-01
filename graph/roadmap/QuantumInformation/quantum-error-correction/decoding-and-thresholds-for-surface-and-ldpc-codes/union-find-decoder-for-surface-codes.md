@@ -1,8 +1,8 @@
 # Union-Find decoder for surface codes and almost-linear decoding complexity
 
-The Delfosse–Nickerson Union-Find decoder grows odd-parity syndrome clusters into a spanning forest and solves the resulting erasure problem by peeling; on any distance-$d$ surface code of $n$ qubits, it corrects every combination of $t$ erasures and $s$ Pauli errors with $t + 2s < d$ in worst-case time $O(n\,\alpha(n))$, where $\alpha$ is the inverse Ackermann function.
+The Delfosse–Nickerson Union-Find decoder grows odd-parity syndrome clusters into a spanning forest and solves the resulting erasure problem by peeling; on the distance-$d$ toric code of $n$ qubits, it corrects every combination of $t$ erasures and $s$ Pauli errors with $t + 2s < d$ in worst-case time $O(n\,\alpha(n))$, where $\alpha$ is the inverse Ackermann function.
 
-Let $\mathcal{C}$ be a planar or toric surface code of distance $d \ge 2$ on $n$ physical qubits, and let a qubit error pattern consist of a known set of $t \ge 0$ erased qubits together with $s \ge 0$ unknown $X$ (or $Z$) Pauli errors on the remaining qubits.
+Let $\mathcal{C}$ be a toric surface code of distance $d \ge 2$ on $n$ physical qubits, and let a qubit error pattern consist of a known set of $t \ge 0$ erased qubits together with $s \ge 0$ unknown $X$ (or $Z$) Pauli errors on the remaining qubits. The source states that the decoder generalizes to surface codes with boundaries, such as the planar surface code, where a cluster can also become valid by merging with a rough boundary; its definition of the surface code, its proof of Theorem 1 and its simulations are on the torus.
 
 (Delfosse–Nickerson 2021, Theorem 1, Section 4 and Table 1)
 

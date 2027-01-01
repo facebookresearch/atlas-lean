@@ -36,20 +36,17 @@ open PowerSeries Finset
 private abbrev oddMult := setMultiplicity {a | Odd a}
 
 -- For unrestricted length, the logarithmic coefficient is the circular count divided by n.
-private theorem coeff_bridge (μ : ℕ → ℕ) {n : ℕ}
-    (hc : (circularCompositionCountMod μ 1 0 n : ℚ) =
-      ∑ j ∈ range (n + 1), (n : ℚ) / j * coeff n (partSeries μ ^ j)) :
+private theorem coeff_bridge (μ : ℕ → ℕ) {n : ℕ} (hn : 0 < n) :
     (n : ℚ) * coeff n ((logSeriesMod 1 0).subst (partSeries μ)) =
       circularCompositionCountMod μ 1 0 n := by
-  rw [coeff_logSeriesMod_subst, mul_sum, hc]
+  rw [coeff_logSeriesMod_subst, mul_sum,
+    circularCompositionCountMod_eq_sum_coeff_partSeries_pow μ (by decide : 0 < 1) hn]
   apply sum_congr rfl; intro j _
   by_cases hj : j = 0
   · simp [hj]
   · simp [hj, Nat.mod_one, div_eq_mul_inv, mul_assoc]
 
-private theorem burnside_scaled (μ : ℕ → ℕ) {n : ℕ} (hn : 0 < n)
-    (bridge : ∀ t : ℕ, 0 < t → (t : ℚ) * coeff t ((logSeriesMod 1 0).subst (partSeries μ)) =
-      circularCompositionCountMod μ 1 0 t) :
+private theorem burnside_scaled (μ : ℕ → ℕ) {n : ℕ} (hn : 0 < n) :
     (n : ℚ) * cyclicCompositionCountMod μ 1 0 n =
       ∑ k ∈ n.divisors, (k.totient : ℚ) * circularCompositionCountMod μ 1 0 (n / k) := by
   rw [cyclicCompositionCountMod_eq_sum_logSeriesMod_mult μ (by decide : 0 < 1), mul_sum]
@@ -57,24 +54,11 @@ private theorem burnside_scaled (μ : ℕ → ℕ) {n : ℕ} (hn : 0 < n)
   have hd := Nat.dvd_of_mem_divisors hk
   have hp := Nat.pos_of_mem_divisors hk
   have hq := Nat.div_pos (Nat.le_of_dvd hn hd) hp
-  rw [← bridge _ hq]
+  rw [← coeff_bridge μ hq]
   simp only [Nat.mod_one, filter_true, range_one, sum_singleton]
   have eq : (n : ℚ) = (n / k : ℕ) * (k : ℚ) := by exact_mod_cast (Nat.div_mul_cancel hd).symm
   conv_lhs => lhs; rw [eq]
   field_simp
-
-private theorem scaled_odd {n : ℕ} (hn : 0 < n) :
-    (n : ℚ) * cyclicCompositionCountMod oddMult 1 0 n =
-      ∑ k ∈ n.divisors, (k.totient : ℚ) * circularCompositionCountMod oddMult 1 0 (n / k) :=
-  burnside_scaled oddMult hn (fun t ht ↦ coeff_bridge _ (by
-    simpa only [one_mul, zero_add] using
-      odd_circular_eq_power_sum (m := 1) (q := 0) (by decide) ht))
-
-private theorem scaled_colors {n : ℕ} (hn : 0 < n) :
-    (n : ℚ) * cyclicCompositionCountMod id 1 0 n =
-      ∑ k ∈ n.divisors, (k.totient : ℚ) * circularCompositionCountMod id 1 0 (n / k) :=
-  burnside_scaled id hn (fun t ht ↦ coeff_bridge _ (by
-    simpa only [one_mul, zero_add] using id_circular_eq_power_sum (m := 1) (q := 0) (by decide) ht))
 
 private theorem circular_double {n : ℕ} (hn : 0 < n) :
     circularCompositionCountMod id 1 0 n = circularCompositionCountMod oddMult 1 0 (2 * n) := by
@@ -153,7 +137,8 @@ for the logarithmic series and the circular-to-cyclic divisor relation. -/
 public theorem cyclicOddComposition_mul_eq_sum_circular {n : ℕ} (hn : 0 < n) :
     n * (cyclicCompositionCountMod (setMultiplicity {a | Odd a}) 1 0 n : ℚ) =
       ∑ k ∈ n.divisors, (k.totient : ℚ) *
-        circularCompositionCountMod (setMultiplicity {a | Odd a}) 1 0 (n / k) := scaled_odd hn
+        circularCompositionCountMod (setMultiplicity {a | Odd a}) 1 0 (n / k) :=
+  burnside_scaled _ hn
 
 /-- **Totient–Lucas formula for odd-part cyclic compositions of any positive size.**
 For $n>0$, the cyclic count $d_O(n)$ satisfies
@@ -199,15 +184,15 @@ private theorem defect_pow_mul (a u : ℕ) (hu : Odd u) :
   have up : 0 < u := by obtain ⟨d, e⟩ := hu; omega
   have np : 0 < n := by dsimp [n]; positivity
   have o : ((2 * n : ℕ) : ℚ) * cyclicCompositionCountMod oddMult 1 0 (2 * n) =
-      weighted (circ oddMult) (2 * n) := scaled_odd (by omega)
+      weighted (circ oddMult) (2 * n) := burnside_scaled oddMult (by omega)
   have c : (n : ℚ) * cyclicCompositionCountMod id 1 0 n =
       weighted (fun i ↦ circ oddMult (2 * i)) n := by
-    rw [scaled_colors np, weighted]
+    rw [burnside_scaled id np, weighted]
     apply sum_congr rfl; intro k hk
     rw [circular_double (Nat.div_pos (Nat.le_of_dvd np (Nat.dvd_of_mem_divisors hk))
       (Nat.pos_of_mem_divisors hk))]
   have d : (u : ℚ) * cyclicCompositionCountMod oddMult 1 0 u = weighted (circ oddMult) u :=
-    scaled_odd up
+    burnside_scaled oddMult up
   have split := weighted_double (circ oddMult) hu a
   rw [← show 2 * n = 2 ^ (a + 1) * u by dsimp [n]; ring, ← c, ← d] at split
   rw [← o] at split

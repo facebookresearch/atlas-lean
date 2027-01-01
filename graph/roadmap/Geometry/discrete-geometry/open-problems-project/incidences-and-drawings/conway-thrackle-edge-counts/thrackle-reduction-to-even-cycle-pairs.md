@@ -29,7 +29,7 @@ Derived here, not stated by the cited sources: after doubling an odd cycle, acco
 
 ## Remarks
 
-This is the reduction for topological thrackles, not a solution of [the extremal question posed by the Open Problems Project](conways-question-on-thrackle-edge-counts.md). Lovász, Pach, and Szegedy also assume that no three edges cross at the same point (§1, p. 369); the drawing convention above follows Fulek's thesis.
+This is the reduction for topological thrackles, not a solution of [Conway’s upper-bound conjecture](conways-thrackle-edge-bound-conjecture.md). Lovász, Pach, and Szegedy also assume that no three edges cross at the same point (§1, p. 369); the drawing convention above follows Fulek's thesis.
 
 ## Sources
 

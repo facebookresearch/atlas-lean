@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/order-dimension/order-dimension-set.md"}], "id": "af_bd2bbd33b7e9ea3ecb80d2e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.orderDimension_set"}}]}

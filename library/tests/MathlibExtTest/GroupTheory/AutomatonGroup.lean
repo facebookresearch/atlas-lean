@@ -66,7 +66,8 @@ example (p : Fin 2) (w : List (Fin 2)) : carryAutomaton.statePerm p w = carryAut
 example (p : Fin 2) (w : List (Fin 2)) :
     (carryAutomaton.statePerm p).symm w = carryAutomaton.decode p w := rfl
 
-example : carryAutomaton.group.FG := carryAutomaton.group_fg
+example : carryAutomaton.group.FG :=
+  (Subgroup.fg_iff _).2 ⟨Set.range carryAutomaton.statePerm, rfl, Set.finite_range _⟩
 
 example : Group.FG carryAutomaton.group := inferInstance
 

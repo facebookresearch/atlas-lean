@@ -24,12 +24,12 @@ These assertions do not assume $T$ is normal, compact, or norm attaining. The be
 
 ## Proof depends on
 
+- [Squared deviation from a scalar at a unit vector is the vector variance plus the squared distance to the expectation](deviation-from-a-scalar-at-a-unit-vector.md)
+- [If no scalar shift of the inclusion lowers the norm of a map from a nonzero finite-dimensional subspace, some norming unit vector is orthogonal to its image](norming-vector-orthogonal-to-its-image-in-finite-dimension.md)
+- [The commutator map of an operator on a nonzero Hilbert space is bounded by twice its distance to each scalar, and reflections in lines are unitary test operators](commutator-norm-bounded-by-twice-the-scalar-distance.md)
 - [Existence of best approximations in finite-dimensional subspaces](exists-best-approximation-of-finite-dime.md)
-- [Spectral theorem for compact normal operators](../../operator-theory/spectral-theory/compact-normal-hilbert-basis.md)
-- [Toeplitz–Hausdorff theorem](../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/toeplitz-hausdorff.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md)
 - [Compactness by finite subcovers](../../../Topology/compactness/compact-subsets/finite-subcover.md)
-- [Numerical range](../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/numerical-range.md)
 - [Norm of a multiplication operator on L²](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm.md)
 
 ## Related topics
@@ -38,14 +38,8 @@ These assertions do not assume $T$ is normal, compact, or norm attaining. The be
 
 ## Expansion
 
-A good expansion links:
-
-- The identity $\|(T-cI)x\|^2=v_T(x)+|q_x-c|^2$ for unit $x$; no page yet.
-- Finite-dimensional case: if $S$ is a linear map from a finite-dimensional subspace $F$ into $H$ with $\|S-tJ\|\ge\|S\|$ for all $t\in\mathbb C$, where $J$ is the inclusion, then some unit $z\in F$ has $\|Sz\|=\|S\|$ and $\langle z,Sz\rangle=0$; no page yet. Related: [Toeplitz–Hausdorff theorem](../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/toeplitz-hausdorff.md) and [Birkhoff–James orthogonality](../../banach-spaces/geometry-of-banach-spaces/birkhoff-james-orthogonality/birkhoff-james-orthogonal.md).
-- [Existence of best approximations in finite-dimensional subspaces](exists-best-approximation-of-finite-dime.md), for a best scalar on each finite-dimensional subspace.
-- [Compactness by finite subcovers](../../../Topology/compactness/compact-subsets/finite-subcover.md), to pass from finitely many unit vectors to all of them.
-- The commutator map satisfies $\|D_T\|\le2\|T-cI\|$ for every scalar $c$, with reflections $R_x$ as unitary test operators; no page yet.
-- [Norm of a multiplication operator on L²](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm.md), for the example where neither supremum is attained.
+- Settle the three lemma pages linked first under `## Proof depends on`; they are own results whose derivations are given with the change that adds them.
+- State on a page of its own the example, built from a multiplication operator on $L^2$ (see [Norm of a multiplication operator on L²](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm.md)), in which no unit vector attains the variance supremum and no reflection in a line attains the commutator supremum.
 
 ## Sources
 

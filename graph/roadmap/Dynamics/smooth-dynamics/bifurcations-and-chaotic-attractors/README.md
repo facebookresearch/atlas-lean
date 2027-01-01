@@ -16,7 +16,7 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Sharkovsky order on the positive integers](sharkovsky-order.md)
 - [Sharkovsky forcing theorem](sharkovsky-forcing-theorem.md)
 - [Sharkovsky period-spectrum realization theorem](sharkovsky-period-spectrum-realization.md)
-- [Feigenbaum's renormalization fixed point and its hyperbolicity](feigenbaum-renormalization-and-period-doubling-universality.md)
+- [Feigenbaum's renormalization fixed point and its hyperbolicity](real-renormalization-fixed-point.md)
 
 ## Hyperbolic chaos, SRB measures, and dimension
 
@@ -36,6 +36,8 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Entropy, dimension and Lyapunov exponents](../entropy-dimension-and-lyapunov-exponents/README.md) and [Measured matrix cocycles](../../ergodic-theory/measured-matrix-cocycles/README.md)
 - [Li–Yorke theorem: period three implies all periods](../../low-dimensional-dynamics/li-yorke-period-three-implies-periods.md) and [Poincaré–Bendixson theorem](../../low-dimensional-dynamics/poincar-bendixson-theorem/README.md)
 - [Full shift and cellular automata](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md) and [Topological entropy](../../topological-symbolic-dynamics/topological-entropy/README.md)
+- [Complex Taylor Coefficient](complex-taylor-coefficient.md)
+- [First Lyapunov Coefficient](first-lyapunov-coefficient.md)
 
 
 - [Exponent of `2` in a positive integer](two-exp.md)

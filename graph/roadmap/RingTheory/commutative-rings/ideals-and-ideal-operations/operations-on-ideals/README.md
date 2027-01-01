@@ -12,6 +12,7 @@ Sums, intersections, products and colons of ideals in a commutative ring, comaxi
 - [Powers of comaximal ideals are comaximal](powers-of-comaximal-ideals-are-comaximal.md)
 - [Chinese remainder theorem for pairwise comaximal ideals](chinese-remainder-theorem-for-rings.md)
 - [Distinct maximal ideals are pairwise comaximal](distinct-maximal-ideals-are-comaximal.md)
+- [Writing one using a maximal left ideal and an element outside it](one-from-maximal-left-ideal-and-outside-element.md)
 - [First isomorphism theorem for commutative rings](first-isomorphism-theorem-for-rings.md)
 - [Second isomorphism theorem for rings](second-isomorphism-theorem-for-rings.md)
 - [Third isomorphism theorem for commutative rings](third-isomorphism-theorem-for-rings.md)

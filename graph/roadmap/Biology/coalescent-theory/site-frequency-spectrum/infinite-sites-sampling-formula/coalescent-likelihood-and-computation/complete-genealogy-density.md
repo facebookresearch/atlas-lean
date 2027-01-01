@@ -12,12 +12,28 @@ each specified merger contributing rate $1$ and each interval its survival facto
 - [Clock and epoch lengths of the variable-size coalescent](../../site-frequency-spectrum-under-variable-populatio/deterministic-coalescent-time-change.md)
 - [Number of ranked labeled histories](../../../ranked-labeled-histories-of-coalescent-trees/card-ranked-history.md)
 - [Log-likelihood of one coalescent interval in the skyline model](../../../skyline-plot-estimates-of-population-size/skyline-log-lik.md)
+- [Ranked labelled histories](../../../ranked-labeled-histories-of-coalescent-trees/ranked-history.md)
+- [Joint law of Kingman holding times and a random-joining history](../../pairwise-differences-under-poisson-mutation/kingman-genealogy-measure.md)
+- [Cumulative coalescence intensity](../../site-frequency-spectrum-under-variable-populatio/cum-rate.md)
+- [Piecewise-constant population-size histories](../../site-frequency-spectrum-under-variable-populatio/piecewise-history.md)
+- [Unranked labelled topology of a merger history](../../../ranked-gene-trees-on-dated-species-trees/topology.md)
+- [Compatible rankings of a labelled topology](../../../ranked-gene-trees-on-dated-species-trees/rankings.md)
+
+## Proof depends on
+
+- [Independence of Kingman’s holding times and jump chain](../../../partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md)
+- [Probability of a specified history under random joining](../../../ranked-labeled-histories-of-coalescent-trees/random-joining-singleton-eq-inv.md)
+- [Density of a finite product of measures](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/products-of-measures-with-densities/pi-with-density.md)
+- [Rates of specified mergers for the merger measure $\delta_0$](../../../coalescents/merger-rate-dirac-zero.md)
+- [Total merger rate for $\delta_0$](../../../coalescents/total-merger-rate-dirac-zero.md)
+- [Affine formula for the cumulative intensity on each constant-size interval](../../site-frequency-spectrum-under-variable-populatio/cum-rate-piece.md)
+- [Subdensity and mass at infinity of the pairwise coalescence time](../../site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md)
 
 ## Expansion
 
-1. The density of a ranked labelled history with holding times, from the independence of the jump chain and the holding times.
-2. The variable-size density of a ranked labelled history from the holding-time density under an unbounded cumulative rate, its form for piecewise-constant sizes, and the subdensity with mass at infinity when the cumulative rate is bounded.
-3. Densities of unranked labelled trees by summation over compatible rankings.
+1. The constant-size joint density with respect to counting measure on ranked labelled histories and Lebesgue measure on the nonnegative holding times.
+2. The variable-size joint density for an unbounded clock, including holding intervals spanning several constant-size pieces. For a bounded clock, the subdensity of complete genealogies and the probability of never reaching a common ancestor.
+3. The joint density of an unranked labelled topology and the same holding times, with multiplicity equal to the number of compatible rankings.
 
 ## Sources
 

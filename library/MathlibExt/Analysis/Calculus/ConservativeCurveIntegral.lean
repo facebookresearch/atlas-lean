@@ -40,13 +40,12 @@ private theorem innerSL_eq_toDual (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) :
     (innerSL_apply_apply _ v w).trans InnerProductSpace.toDual_apply_apply.symm
 
 private theorem innerSL_eq_neg_fderiv (n : ℕ) (φ : EuclideanSpace ℝ (Fin n) → ℝ)
-    (E : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
-    (U : Set (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n))
-    (hE : ∀ x ∈ U, E x = -∇ φ x) (hx : x ∈ U) :
+    (E : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (x : EuclideanSpace ℝ (Fin n))
+    (hE : E x = -∇ φ x) :
     innerSL ℝ (E x) = -(fderiv ℝ φ x) := by
   apply ContinuousLinearMap.ext
   intro w
-  rw [hE x hx, innerSL_apply_apply, inner_neg_left,
+  rw [hE, innerSL_apply_apply, inner_neg_left,
     ← InnerProductSpace.toDual_apply_apply, toDual_gradient]
   simp
 
@@ -128,16 +127,15 @@ private theorem curveIntegral_innerSL_neg_gradient_eq_sub_aux (n : ℕ)
     (φ : EuclideanSpace ℝ (Fin n) → ℝ)
     (E : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) (a b : EuclideanSpace ℝ (Fin n)) (γ : Path a b)
-    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ U, E x = -∇ φ x)
+    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ range γ, E x = -∇ φ x)
     (hγ : ContDiffOn ℝ 1 γ.extend I) (hγU : range γ ⊆ U) :
     ∫ᶜ x in γ, innerSL ℝ (E x) = φ a - φ b := by
-  have hmem : ∀ t : ℝ, γ.extend t ∈ U :=
-    range_subset_iff.1 (γ.extend_range.trans_subset hγU)
+  have hmem : ∀ t : ℝ, γ.extend t ∈ range γ := fun t => γ.extend_range ▸ mem_range_self t
   have hfun : curveIntegralFun (fun x => innerSL ℝ (E x)) γ
       = curveIntegralFun (fun x => -(fderiv ℝ φ x)) γ := by
     funext t
     simp only [curveIntegralFun_def,
-      innerSL_eq_neg_fderiv n φ E U (γ.extend t) hE (hmem t)]
+      innerSL_eq_neg_fderiv n φ E (γ.extend t) (hE _ (hmem t))]
   have hmain := curveIntegral_fderiv_eq_sub _ φ U a b γ hU hφ hγ hγU
   calc ∫ᶜ x in γ, innerSL ℝ (E x)
         = ∫ᶜ x in γ, -(fderiv ℝ φ x) := by
@@ -147,12 +145,13 @@ private theorem curveIntegral_innerSL_neg_gradient_eq_sub_aux (n : ℕ)
       _ = φ a - φ b := by ring
 
 /-- **Electrostatic line integral, coordinate form.** For `φ` C1 on an open neighbourhood `U`
-of a C1 path `γ` from `a` to `b` in `ℝⁿ` and `E = -∇φ` on `U`,
-`∫₀¹ ⟪E (γ t), γ' t⟫ dt = φ a - φ b`. -/
+of a C1 path `γ` from `a` to `b` in `ℝⁿ` and `E = -∇φ` along the range of `γ`,
+`∫₀¹ ⟪E (γ t), γ' t⟫ dt = φ a - φ b`. The usual setting `E = -∇φ` on all of `U` is the special
+case obtained by restricting along `range γ ⊆ U`. -/
 theorem integral_inner_neg_gradient_eq_sub (n : ℕ) (φ : EuclideanSpace ℝ (Fin n) → ℝ)
     (E : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) (a b : EuclideanSpace ℝ (Fin n)) (γ : Path a b)
-    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ U, E x = -∇ φ x)
+    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ range γ, E x = -∇ φ x)
     (hγ : ContDiffOn ℝ 1 γ.extend I) (hγU : range γ ⊆ U) :
     ∫ t in (0 : ℝ)..1, ⟪E (γ.extend t), deriv γ.extend t⟫ = φ a - φ b := by
   rw [← curveIntegral_innerSL_eq_integral_inner_deriv]
@@ -163,7 +162,7 @@ theorem integral_inner_neg_gradient_eq_sub (n : ℕ) (φ : EuclideanSpace ℝ (F
 theorem curveIntegral_innerSL_neg_gradient_eq_sub (n : ℕ) (φ : EuclideanSpace ℝ (Fin n) → ℝ)
     (E : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) (a b : EuclideanSpace ℝ (Fin n)) (γ : Path a b)
-    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ U, E x = -∇ φ x)
+    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ range γ, E x = -∇ φ x)
     (hγ : ContDiffOn ℝ 1 γ.extend I) (hγU : range γ ⊆ U) :
     ∫ᶜ x in γ, innerSL ℝ (E x) = φ a - φ b := by
   exact curveIntegral_innerSL_neg_gradient_eq_sub_aux n φ E U a b γ hU hφ hE hγ hγU
@@ -174,7 +173,7 @@ theorem curveIntegral_innerSL_neg_gradient_eq_sub (n : ℕ) (φ : EuclideanSpace
 theorem curveIntegral_symm_innerSL_neg_gradient_eq_sub (n : ℕ)
     (φ : EuclideanSpace ℝ (Fin n) → ℝ) (E : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) (a b : EuclideanSpace ℝ (Fin n)) (γ : Path a b)
-    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ U, E x = -∇ φ x)
+    (hU : IsOpen U) (hφ : ContDiffOn ℝ 1 φ U) (hE : ∀ x ∈ range γ, E x = -∇ φ x)
     (hγ : ContDiffOn ℝ 1 γ.extend I) (hγU : range γ ⊆ U) :
     ∫ᶜ x in γ.symm, innerSL ℝ (E x) = φ b - φ a := by
   rw [curveIntegral_symm]
@@ -304,17 +303,20 @@ theorem not_exists_potential_rotationalField :
       (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x))
       = φ (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) - φ (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) :=
     curveIntegral_innerSL_neg_gradient_eq_sub 2 φ rotationalField U _ _ _
-      hU hφ hE (contDiffOn_extend_segment _ _) hseg1U
+      hU hφ (fun x hx => hE x (hseg1U hx))
+      (contDiffOn_extend_segment _ _) hseg1U
   have h2 : (∫ᶜ x in Path.segment (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))
       (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x))
       = φ (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)) - φ (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) :=
     curveIntegral_innerSL_neg_gradient_eq_sub 2 φ rotationalField U _ _ _
-      hU hφ hE (contDiffOn_extend_segment _ _) hseg2U
+      hU hφ (fun x hx => hE x (hseg2U hx))
+      (contDiffOn_extend_segment _ _) hseg2U
   have h3 : (∫ᶜ x in Path.segment (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))
       (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)), innerSL ℝ (rotationalField x))
       = φ (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) - φ (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) :=
     curveIntegral_innerSL_neg_gradient_eq_sub 2 φ rotationalField U _ _ _
-      hU hφ hE (contDiffOn_extend_segment _ _) hseg3U
+      hU hφ (fun x hx => hE x (hseg3U hx))
+      (contDiffOn_extend_segment _ _) hseg3U
   have hsum : (∫ᶜ x in triangleLoop, innerSL ℝ (rotationalField x))
       = (φ (!₂[0, 0] : EuclideanSpace ℝ (Fin 2)) - φ (!₂[1, 0] : EuclideanSpace ℝ (Fin 2)))
         + ((φ (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))

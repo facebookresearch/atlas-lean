@@ -16,3 +16,4 @@
 - [Hadamard products of rational series](hadamard-product-rational.md)
 - [Rational series with geometric coefficients on residue classes](rational-series-with-geometric-coefficients-on-r/README.md)
 - [Resultant identity for pairwise products](prod-one-sub-mul-eq-resultant.md)
+- [Computing a rational Hadamard product by partial fractions](hadamard-products-by-partial-fractions.md)

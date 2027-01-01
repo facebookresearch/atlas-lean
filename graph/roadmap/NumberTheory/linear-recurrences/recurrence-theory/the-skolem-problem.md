@@ -36,6 +36,8 @@ A good expansion separates:
 
 This page records the cited state of the question, not a certification of its present status.
 
+The [large-zero definition](large-zero-of-an-integer-linear-recurrence.md) gives the height-dependent threshold used by Luca, Ouaknine and Worrell. Their [sparsity theorem](sparsity-of-large-zero-indices.md) bounds how many indices can occur as large zeros in the stated class; it does not show that there are no such indices or settle the general decision question. See [Skolem sets and universal Skolem sets](universal-skolem-set-definition.md) for the related problem of deciding whether a zero occurs in a prescribed set.
+
 ## Sources
 
 - J. Worrell, *The Skolem landscape*, invited talk, ICALP 2023, LIPIcs 261, 5:1–5:2, abstract. <https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2023.5>

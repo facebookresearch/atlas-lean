@@ -21,26 +21,36 @@ has no morphism to $V'$. The lemma shows that
 
 ## Depends on
 
-- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for the conventions on varieties
+- [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
+- [Proper morphisms of schemes](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-scheme-morphisms.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
+- [Separated scheme morphisms](../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/separated-scheme-morphisms/statement.md)
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md)
 
 ## Proof depends on
 
-- [Morphisms into the spectrum of an algebra](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/affine-group-schemes-and-hopf-algebras/morphisms-to-the-spectrum-of-an-algebra.md),
-  for the case of an affine target over an affine open subscheme $\operatorname{Spec} R$ of $S$,
-  where morphisms into $\operatorname{Spec} B$ over $\operatorname{Spec} R$ are the $R$-algebra maps
-  from $B$ to global sections; these glue over $S$ to the correspondence of Robert, Remark 2.3.9,
-  and the cohomological flatness of $\pi$ is a further input
+- [Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/proper-schemes-over-a-field/constant-global-sections-over-a-field.md)
+- [Morphisms into the spectrum of an algebra](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/affine-group-schemes-and-hopf-algebras/morphisms-to-the-spectrum-of-an-algebra.md)
+- [Local finite presentation over a locally noetherian base](../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/local-finite-presentation-over-a-locally-noetherian-base.md)
+- [Flat morphisms locally of finite presentation are universally open](../../schemes-and-morphisms/flat-morphisms-and-descent/universal-openness-of-flat-morphisms-locally-of-finite-presentation.md)
+- [Lifting compatible points to a fibre product](../../schemes-and-morphisms/covers-gluing-and-limits/lifting-compatible-points-to-a-fibre-product/statement.md)
+- [Open maps and fibres contained in a closed set](../../../Topology/topological-spaces/open-and-closed-sets/open-maps-and-fibres.md)
+- [Closed maps and fibres contained in an open set](../../../Topology/topological-spaces/open-and-closed-sets/closed-maps-and-fibres.md)
+- [Nonempty clopen subsets of a preconnected space](../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/nonempty-clopen-subsets.md)
+- [Flat surjections of schemes are epimorphisms](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-surjections-are-epimorphisms.md)
+- [Descent along a morphism which stays an epimorphism over open subschemes](../../schemes-and-morphisms/properties-of-morphisms/invariant-scheme-descent/exists-comp-eq-of-open-cover.md)
 
 ## Expansion
 
-A good expansion has pages for: the cohomological flatness of $\pi$ in dimension zero, that is,
-$\mathcal{O}_{S'} \cong (\pi_{S'})_* \mathcal{O}_{V \times_S S'}$ for the base change $\pi_{S'}
-\colon V \times_S S' \to S'$ of $\pi$ along every $S' \to S$, under the hypothesis on the fibres
-(Robert, Lemma A.2.1); the case of an affine target, where $S$-morphisms $V \to V'$ correspond to
-homomorphisms of unital quasi-coherent $\mathcal{O}_S$-algebras $\pi'_* \mathcal{O}_{V'} \to \pi_*
-\mathcal{O}_V$, for $\pi' \colon V' \to S$ the structure morphism of $V'$ (Robert, Remark 2.3.9);
-and Mumford's argument reducing the general case to an affine neighbourhood of the image of a fibre
-(*Geometric Invariant Theory*, Proposition 6.1).
+Two results still need pages:
+
+- Cohomological flatness of $\pi$ in dimension zero: under the hypothesis on the fibres, the
+  natural map $\mathcal{O}_{S'} \to (\pi_{S'})_* \mathcal{O}_{V \times_S S'}$ is an isomorphism
+  for the base change $\pi_{S'} \colon V \times_S S' \to S'$ of $\pi$ along every $S' \to S$
+  (Robert, Lemma A.2.1).
+- The relative affine correspondence: when $\pi' \colon V' \to S$ is affine, $S$-morphisms
+  $V \to V'$ correspond to homomorphisms of unital quasi-coherent $\mathcal{O}_S$-algebras
+  $\pi'_* \mathcal{O}_{V'} \to \pi_* \mathcal{O}_V$ (Robert, Remark 2.3.9).
 
 ## Sources
 

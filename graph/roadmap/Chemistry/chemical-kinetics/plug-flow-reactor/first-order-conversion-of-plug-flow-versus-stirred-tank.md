@@ -22,17 +22,11 @@ $1 - c_{\mathrm{ss}}/c_{Af}$ for the
 $e^{\mathrm{Da}} \ge 1 + \mathrm{Da}$, strict for $\mathrm{Da} \ne 0$.
 
 The ordering is a property of these kinetics, not of the two reactors. For the order $-1$ rate
-$r(c) = k/c$ with $c_{Af} = 1$ and $k\tau = 1/4$, the plug-flow balance $dc/d\tau = -k/c$ gives the
-outlet $c = 1/\sqrt{2}$, while the stirred-tank balance $c_{Af} - c = \tau\, r(c)$ gives
-$c = 1/2$: the stirred tank converts more.
-
-## Depends on
-
-## Proof depends on
-
-- [A constant-flow plug-flow reactor is a batch reactor in residence time](plug-flow-reactor-as-a-batch-reactor-in-residence-time.md), for the plug-flow outlet
-- [Uniqueness of the first-order solution](../rate-laws/first-order-sol-unique.md), for the batch state $c_{Af} e^{-k\tau}$
-- [Steady concentration of a continuous stirred-tank reactor](../continuous-stirred-tank-reactor/steady.md), for $c_{\mathrm{ss}} = c_{Af}/(1 + k\tau)$
+$r(c) = k/c$ with $c_{Af} = 1$ and $k\tau = 1/4$, let $c(s) > 0$ be the concentration at the
+position with residence time $s$, $0 \le s \le \tau$, along the plug-flow reactor. The balance
+$dc/ds = -k/c$ with $c(0) = 1$ gives $c(s)^2 = 1 - 2ks \ge 1/2$ and the outlet $c(\tau) = 1/\sqrt{2}$,
+while the stirred-tank balance $c_{Af} - c = \tau\, r(c)$ with $c > 0$ gives $c = 1/2$: the stirred
+tank converts more.
 
 ## Sources
 

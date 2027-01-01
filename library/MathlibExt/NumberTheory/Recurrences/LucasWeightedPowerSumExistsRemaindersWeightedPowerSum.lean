@@ -64,24 +64,16 @@ private theorem power_error (a b x s : ℝ) (t : ℕ)
     (hab : |a - b| * x = 1 / s) (ht : 2 ≤ t) :
     |a ^ t - b ^ t| < x ^ (t - 2) / 2 := by
   have hspos : 0 < s := by linarith
-  have he : |a - b| = 1 / (s * x) := by
-    apply (eq_div_iff (ne_of_gt (mul_pos hspos hx))).2
-    calc
-      |a - b| * (s * x) = s * (|a - b| * x) := by ring
-      _ = 1 := by rw [hab]; field_simp
+  have he : |a - b| = 1 / (s * x) := by rw [← div_div, ← hab, mul_div_cancel_right₀ _ hx.ne']
   have hbabs : |b| = x / s := by rw [hb, abs_of_pos (div_pos hx hspos)]
   have hbase : |a ^ 2 - b ^ 2| < 1 / 2 := by
     have hsum : |a + b| ≤ 2 * (x / s) + |a - b| := by
-      calc
-        |a + b| = |(a - b) + (b + b)| := by congr 1; ring
-        _ ≤ |a - b| + |b + b| := abs_add_le _ _
-        _ = 2 * (x / s) + |a - b| := by
-          rw [abs_of_pos (by rw [hb]; positivity : 0 < b + b), hb]
-          ring
+      have hb0 : 0 < x / s := div_pos hx hspos
+      rw [← hb] at hb0 ⊢
+      exact abs_le.mpr ⟨by linarith [neg_abs_le (a - b)], by linarith [le_abs_self (a - b)]⟩
     have hprod : |a ^ 2 - b ^ 2| ≤ |a - b| * (2 * (x / s) + |a - b|) := by
-      calc
-        |a ^ 2 - b ^ 2| = |a - b| * |a + b| := by rw [← abs_mul]; congr 1; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
+      rw [sq_sub_sq, abs_mul, mul_comm]
+      exact mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
     rw [he] at hprod
     have hh : 1 / (s * x) * (2 * (x / s) + 1 / (s * x)) < 1 / 2 := by
       have heq : 1 / (s * x) * (2 * (x / s) + 1 / (s * x)) =
@@ -117,49 +109,35 @@ private theorem power_error (a b x s : ℝ) (t : ℕ)
         _ < (3 / 4 * x) * (x ^ r / 2) :=
           mul_lt_mul_of_pos_left (by simpa using ih) (by positivity)
         _ = _ := by rw [pow_succ]; ring
+    rw [show a ^ (r + 1 + 2) - b ^ (r + 1 + 2) =
+      a * (a ^ (r + 2) - b ^ (r + 2)) + b ^ (r + 2) * (a - b) by ring]
     calc
-      |a ^ (r + 1 + 2) - b ^ (r + 1 + 2)| =
-          |a * (a ^ (r + 2) - b ^ (r + 2)) + b ^ (r + 2) * (a - b)| := by
-        congr 1
-        rw [show r + 1 + 2 = (r + 2) + 1 by omega]
-        simp only [pow_succ]
-        ring
-      _ ≤ |a * (a ^ (r + 2) - b ^ (r + 2))| + |b ^ (r + 2) * (a - b)| := abs_add_le _ _
-      _ = |a| * |a ^ (r + 2) - b ^ (r + 2)| + |b| ^ (r + 2) * |a - b| := by
-        rw [abs_mul, abs_mul, abs_pow]
+      _ ≤ |a| * |a ^ (r + 2) - b ^ (r + 2)| + |b| ^ (r + 2) * |a - b| := by
+        rw [← abs_pow, ← abs_mul, ← abs_mul]
+        exact abs_add_le _ _
       _ < 3 / 8 * x ^ (r + 1) + x ^ (r + 1) / 8 := add_lt_add_of_lt_of_le haterm hbterm
       _ = x ^ (r + 1 + 2 - 2) / 2 := by simp; ring
 
 private theorem weighted_negative_root (β : ℝ) (k : ℕ) (hk : 3 ≤ k)
     (hlow : -2 / 3 ≤ β) (hneg : β ≤ 0) :
     |∑ j ∈ Finset.Icc 1 k, (j : ℝ) * β ^ j| ≤ 2 / 3 := by
-  let S := ∑ j ∈ Finset.Icc 1 k, (j : ℝ) * β ^ j
-  have hid := ag_identity β k
-  change S * (β - 1) ^ 2 = _ at hid
   let r := -β
   have hr0 : 0 ≤ r := neg_nonneg.mpr hneg
   have hr : r ≤ 2 / 3 := by dsimp [r]; linarith
-  have hf (l : ℕ) (hl : 3 ≤ l) :
-      (l * r + (l + 1)) * r ^ (l + 1) ≤ (3 * r + 4) * r ^ 4 := by
-    obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hl
-    induction i with
-    | zero => norm_num
-    | succ i ih =>
-      have hstep : ((i + 4 : ℕ) * r + (i + 4 + 1)) * r ≤
-          (i + 3 : ℕ) * r + (i + 3 + 1) := by
+  have htail : (k * r + (k + 1)) * r ^ (k + 1) ≤ (3 * r + 4) * r ^ 4 := by
+    induction k, hk using Nat.le_induction with
+    | base => norm_num
+    | succ i hi ih =>
+      have hi' : (3 : ℝ) ≤ i := by exact_mod_cast hi
+      have hstep : ((i + 1 : ℕ) * r + ((i + 1 : ℕ) + 1)) * r ≤ i * r + (i + 1) := by
         push_cast
-        have hr2 : r ^ 2 ≤ 4 / 9 := by nlinarith
-        have hh := mul_nonneg (by positivity : 0 ≤ (i : ℝ) + 4) (sub_nonneg.mpr hr2)
-        nlinarith
-      calc
-        _ = (((i + 4 : ℕ) * r + (i + 4 + 1)) * r) * r ^ (i + 3 + 1) := by
-          rw [show i + 1 + 3 + 1 = (i + 3 + 1) + 1 by omega, pow_succ]
-          push_cast
-          ring
-        _ ≤ ((i + 3 : ℕ) * r + (i + 3 + 1)) * r ^ (i + 3 + 1) :=
-          mul_le_mul_of_nonneg_right hstep (pow_nonneg hr0 _)
-        _ ≤ _ := by simpa only [Nat.cast_add, Nat.cast_ofNat] using ih (by omega)
-  have htail := hf k hk
+        nlinarith [mul_nonneg (by positivity : 0 ≤ (i : ℝ) + 1)
+          (by nlinarith : 0 ≤ 4 / 9 - r ^ 2)]
+      rw [pow_succ', ← mul_assoc]
+      exact (mul_le_mul_of_nonneg_right hstep (pow_nonneg hr0 _)).trans ih
+  let S := ∑ j ∈ Finset.Icc 1 k, (j : ℝ) * β ^ j
+  have hid := ag_identity β k
+  change S * (β - 1) ^ 2 = _ at hid
   have hr3 : r ^ 3 ≤ (2 / 3 : ℝ) ^ 3 := pow_le_pow_left₀ hr0 hr _
   have hr4 : r ^ 4 ≤ 8 / 27 * r := by nlinarith [mul_le_mul_of_nonneg_right hr3 hr0]
   have hpoly : (3 * r + 4) * r ^ 4 + r ≤ 2 / 3 * (1 + r) ^ 2 := by
@@ -193,22 +171,13 @@ private theorem weighted_small_root (β : ℝ) (k : ℕ) (hk : 3 ≤ k)
   · have hn : 0 ≤ S :=
       Finset.sum_nonneg fun j _ => mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hpos _)
     rw [abs_of_nonneg hn]
-    have htail : (k * β - (k + 1)) * β ^ (k + 1) ≤ 0 := by
-      apply mul_nonpos_of_nonpos_of_nonneg
-      · have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg _
-        nlinarith
-      · exact pow_nonneg hpos _
-    by_cases hzero : β = 0
-    · subst β
-      simp only [zero_sub, neg_sq, one_pow, mul_one, mul_zero,
-        zero_pow (by omega : k + 1 ≠ 0), zero_add] at hid
+    rcases hpos.eq_or_lt with rfl | hpos'
+    · simp only [ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false, not_false_eq_true, zero_pow,
+        mul_zero, zero_sub, neg_sq, one_pow, mul_one, add_zero] at hid
       linarith
-    · have htail' : (k * β - (k + 1)) * β ^ (k + 1) < 0 := by
-        apply mul_neg_of_neg_of_pos
-        · nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-        · exact pow_pos (lt_of_le_of_ne hpos (Ne.symm hzero)) _
-      have hdpos : 0 < (β - 1) ^ 2 := sq_pos_of_ne_zero (by linarith)
-      nlinarith
+    · have htail : (k * β - (k + 1)) * β ^ (k + 1) < 0 :=
+        mul_neg_of_neg_of_pos (by nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]) (pow_pos hpos' _)
+      nlinarith [sq_pos_of_ne_zero (by linarith : β - 1 ≠ 0)]
   · exact (weighted_negative_root β k hk hlow hneg).trans_lt (by norm_num)
 
 private theorem root_data (P : LucasSequenceParams)
@@ -219,12 +188,7 @@ private theorem root_data (P : LucasSequenceParams)
     2 < s ∧ 5 ≤ s ^ 2 ∧ 3 / 2 < α ∧ 2 < α ^ 2 ∧
     α + β = P.p ∧ α * β = P.q ∧ α - β = s ∧ |β| * α = 1 ∧
     ((0 ≤ β ∧ β < 1 ∧ β ≤ (1 - β) ^ 2) ∨ (-2 / 3 ≤ β ∧ β ≤ 0)) := by
-  dsimp
-  let s : ℝ := Real.sqrt (P.p ^ 2 - 4 * P.q)
-  let α : ℝ := (P.p + s) / 2
-  let β : ℝ := (P.p - s) / 2
-  change 2 < s ∧ 5 ≤ s ^ 2 ∧ 3 / 2 < α ∧ 2 < α ^ 2 ∧
-    α + β = P.p ∧ α * β = P.q ∧ α - β = s ∧ |β| * α = 1 ∧ _
+  intro s α β
   have hx1 : (1 : ℝ) ≤ P.p := by exact_mod_cast (show 1 ≤ P.p by omega)
   have hd5 : (5 : ℝ) ≤ P.p ^ 2 - 4 * P.q := by
     have hh : 5 ≤ P.p ^ 2 - 4 * P.q := by
@@ -244,29 +208,18 @@ private theorem root_data (P : LucasSequenceParams)
   have hsum : α + β = P.p := by dsimp [α, β]; ring
   have hprod : α * β = P.q := by dsimp [α, β]; nlinarith
   have hdiff : α - β = s := by dsimp [α, β]; ring
-  refine ⟨hs, by linarith, hα, hα2, hsum, hprod, hdiff, ?_, ?_⟩
-  · rcases hy with h | h
-    · have hq : (P.q : ℝ) = 1 := by exact_mod_cast h
-      have hβ : 0 < β := by nlinarith
-      rw [abs_of_pos hβ]
-      nlinarith
-    · have hq : (P.q : ℝ) = -1 := by exact_mod_cast h
-      have hβ : β < 0 := by nlinarith
-      rw [abs_of_neg hβ]
-      nlinarith
-  · rcases hy with h | h
-    · have hq : (P.q : ℝ) = 1 := by exact_mod_cast h
-      have hx3 : (3 : ℝ) ≤ P.p := by
-        have hh : 3 ≤ P.p := by rw [h] at hD; nlinarith
-        exact_mod_cast hh
-      have hβ : 0 ≤ β := by nlinarith
-      refine Or.inl ⟨hβ, by nlinarith, ?_⟩
-      have hh : β ^ 2 - P.p * β + 1 = 0 := by nlinarith
-      nlinarith [mul_nonneg (sub_nonneg.mpr hx3) hβ]
-    · have hq : (P.q : ℝ) = -1 := by exact_mod_cast h
-      have hβ : β ≤ 0 := by nlinarith
-      refine Or.inr ⟨?_, hβ⟩
-      nlinarith
+  have hab : |β| * α = 1 := by
+    rw [← abs_of_pos hα0, ← abs_mul, mul_comm, hprod]
+    rcases hy with h | h <;> simp [h]
+  refine ⟨hs, by linarith, hα, hα2, hsum, hprod, hdiff, hab, ?_⟩
+  rcases hy with h | h
+  · have hq : (P.q : ℝ) = 1 := by exact_mod_cast h
+    have hx3 : (3 : ℝ) ≤ P.p := by exact_mod_cast (by rw [h] at hD; nlinarith : 3 ≤ P.p)
+    have hβ : 0 ≤ β := by nlinarith
+    refine Or.inl ⟨hβ, by nlinarith, ?_⟩
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx3) hβ]
+  · have hq : (P.q : ℝ) = -1 := by exact_mod_cast h
+    exact Or.inr ⟨by nlinarith, by nlinarith⟩
 
 private theorem binet_error_bound (α β s u : ℝ) (m t : ℕ) (hm : 0 < m) (ht : 2 ≤ t)
     (hα : 3 / 2 < α) (hs : 2 < s) (hs2 : 5 ≤ s ^ 2) (hprod : |β| * α = 1)
@@ -287,8 +240,7 @@ private theorem binet_error_bound (α β s u : ℝ) (m t : ℕ) (hm : 0 < m) (ht
     rw [hu, abs_div, abs_of_pos (by linarith : 0 < s)]
     apply (div_le_iff₀ (by linarith : 0 < s)).2
     have hh : |α ^ m - β ^ m| ≤ x + |β ^ m| := by
-      simpa only [sub_zero, zero_sub, abs_neg, abs_of_pos (pow_pos hα0 m), x] using
-        abs_sub_le (α ^ m) 0 (β ^ m)
+      simpa only [abs_of_pos hx] using abs_sub x (β ^ m)
     have hh₂ := mul_nonneg (by positivity : 0 ≤ 3 / 4 * x) (by linarith : 0 ≤ s - 2)
     nlinarith
   have hab : |u - x / s| * x = 1 / s := by
@@ -318,22 +270,14 @@ private theorem linear_solution_index (P : LucasSequenceParams)
     (n k : ℕ) (hn : 0 < n) (hk : 3 ≤ k)
     (hsol : ∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P j = lucasU P n) : 3 ≤ n := by
   have hpos (m : ℕ) : 0 ≤ lucasU P m := by
-    rcases root_data P hy hx hD with ⟨hs, hs2, hα, hα2, hsum, hprod, hdiff, hab, hβ⟩
-    let s : ℝ := Real.sqrt (P.p ^ 2 - 4 * P.q)
-    let α : ℝ := (P.p + s) / 2
-    let β : ℝ := (P.p - s) / 2
-    have hα0 : 0 < α := by dsimp [α, s]; linarith
-    have hβabs : |β| ≤ α := by
-      have hα1 : 1 ≤ α := by dsimp [α, s]; linarith
-      change |β| * α = 1 at hab
-      nlinarith [abs_nonneg β]
-    have hh : β ^ m ≤ α ^ m := by
-      exact (le_abs_self _).trans (by rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) hβabs _)
-    have hbin := lucasU_real_binet P α β s hsum hprod hdiff (by dsimp [s]; linarith) m
-    have hnon : (0 : ℝ) ≤ lucasU P m := by
-      rw [hbin]
-      exact div_nonneg (sub_nonneg.mpr hh) (by linarith)
-    exact_mod_cast hnon
+    obtain rfl | rfl | hm : m = 0 ∨ m = 1 ∨ 2 ≤ m := by omega
+    · exact le_rfl
+    · exact zero_le_one
+    · have hy' : |P.q + 1| ≤ P.p := by
+        rcases hy with h | h <;> rw [h] at hD ⊢ <;> norm_num <;> nlinarith
+      have hh := (lucasU_lucasV_alpha_bounds P hx hy' hD hm).1
+      have hp : (0 : ℝ) < P.p := by exact_mod_cast hx
+      exact Int.cast_nonneg_iff.mp (hh.trans' (by positivity))
   have hsum : 3 * lucasU P 3 ≤ lucasU P n := by
     rw [← hsol]
     exact Finset.single_le_sum (fun j _ => mul_nonneg (Int.natCast_nonneg _) (hpos j))
@@ -341,10 +285,10 @@ private theorem linear_solution_index (P : LucasSequenceParams)
   have hu3 : lucasU P 3 = P.p ^ 2 - P.q := by simp [lucasU]; ring
   rw [hu3] at hsum
   by_contra h
-  have hh : n = 1 ∨ n = 2 := by omega
-  rcases hh with rfl | rfl <;> simp only [lucasU, mul_one, mul_zero, sub_zero] at hsum
-  · rcases hy with hy | hy <;> rw [hy] at hsum hD <;> nlinarith
-  · rcases hy with hy | hy <;> rw [hy] at hsum hD <;> nlinarith
+  obtain rfl | rfl : n = 1 ∨ n = 2 := by omega
+  all_goals
+    simp only [lucasU, mul_one, mul_zero, sub_zero] at hsum
+    rcases hy with hy | hy <;> rw [hy] at hsum hD <;> nlinarith
 
 private theorem linear_solution_cancels (P : LucasSequenceParams) (α β s : ℝ)
     (hy : P.q = 1 ∨ P.q = -1) (hx : 0 < P.p) (hD : 0 < P.p ^ 2 - 4 * P.q)
@@ -357,22 +301,17 @@ private theorem linear_solution_cancels (P : LucasSequenceParams) (α β s : ℝ
   let S := ∑ j ∈ Finset.Icc 1 k, (j : ℝ) * β ^ j
   let z : ℤ := -P.q * ((∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P (j - 1)) - lucasU P (n - 1))
   have hroot : β ^ 2 - P.p * β + P.q = 0 := by rw [← hsum, ← hprod]; ring
+  have hsol' : (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (lucasU P j : ℝ)) = lucasU P n := by
+    exact_mod_cast hsol
   have he : S - β ^ n = (z : ℝ) := by
-    dsimp [S, z]
-    rw [real_root_pow P β hroot n hn]
-    have hh : (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * β ^ j) =
-        β * (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (lucasU P j : ℝ)) -
+    have hh : S = β * (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (lucasU P j : ℝ)) -
         P.q * (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (lucasU P (j - 1) : ℝ)) := by
-      simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro j hj
+      simp only [S, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun j hj => ?_
       rw [real_root_pow P β hroot j (Finset.mem_Icc.mp hj).1]
       ring
-    rw [hh]
-    have hsol' : (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (lucasU P j : ℝ)) = lucasU P n := by
-      exact_mod_cast hsol
-    rw [hsol']
-    push_cast
+    rw [real_root_pow P β hroot n hn, hh, hsol']
+    push_cast [z]
     ring
   have hz : |(z : ℝ)| < 1 := by
     rw [← he]
@@ -391,9 +330,7 @@ private theorem linear_solution_cancels (P : LucasSequenceParams) (α β s : ℝ
         rw [abs_pow]
         exact (pow_le_pow_left₀ (abs_nonneg _) hβabs _).trans
           (pow_le_pow_of_le_one (by norm_num) (by norm_num) hn3)
-      have htriangle : |S - β ^ n| ≤ |S| + |β ^ n| := by
-        simpa only [sub_zero, zero_sub, abs_neg] using abs_sub_le S 0 (β ^ n)
-      exact htriangle.trans_lt (by dsimp [S] at *; norm_num at hpow ⊢; linarith)
+      exact (abs_sub S (β ^ n)).trans_lt (by dsimp [S] at *; norm_num at hpow ⊢; linarith)
   have hz0 : z = 0 := by
     have hh := abs_lt.mp hz
     have hlo : (-1 : ℤ) < z := by exact_mod_cast hh.1
@@ -402,19 +339,9 @@ private theorem linear_solution_cancels (P : LucasSequenceParams) (α β s : ℝ
   have hbin (m : ℕ) : α ^ m - β ^ m = s * (lucasU P m : ℝ) := by
     have hh := lucasU_real_binet P α β s hsum hprod hdiff (by linarith) m
     exact (div_eq_iff (by linarith : s ≠ 0)).1 hh.symm |>.trans (by ring)
-  have hsol' : (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (lucasU P j : ℝ)) = lucasU P n := by
-    exact_mod_cast hsol
   have hsum' : (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * α ^ j) - S = s * lucasU P n := by
-    dsimp [S]
-    rw [← Finset.sum_sub_distrib]
-    simp_rw [← mul_sub, hbin]
-    rw [show (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (s * lucasU P j)) =
-      s * (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * lucasU P j) by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intros
-        ring]
-    rw [hsol']
+    rw [← hsol', ← Finset.sum_sub_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by rw [← mul_sub, hbin]; ring
   rw [hz0, Int.cast_zero] at he
   linarith [hbin n]
 
@@ -538,8 +465,7 @@ private theorem exists_auxiliary_remainders (P : LucasSequenceParams) (α β s :
         linarith
       refine ⟨0, E₂ - E₁, by simpa using hB₁, ?_, by simpa using he⟩
       calc
-        |E₂ - E₁| ≤ |E₂| + |E₁| := by
-          simpa only [sub_zero, zero_sub, abs_neg] using abs_sub_le E₂ 0 E₁
+        |E₂ - E₁| ≤ |E₂| + |E₁| := abs_sub _ _
         _ < α ^ ((n : ℝ) * ((q : ℝ) - 2)) / 2 + 1 / 2 := add_lt_add he₂ he₁
         _ ≤ _ := by linarith
   · have hp2 : 2 ≤ p := by omega
@@ -598,20 +524,12 @@ public theorem exists_remainders_weighted_power_sum (P : LucasSequenceParams)
           α ^ (q * n) =
         D ^ ((q : ℝ) / 2) * R₂ - D ^ ((q : ℝ) / 2) * R₁ -
           D ^ (((q : ℝ) - p) / 2) * α ^ p / (α ^ p - 1) ^ 2 := by
-  let D : ℝ := P.p ^ 2 - 4 * P.q
+  intro D α
   let s := Real.sqrt D
-  let α : ℝ := (P.p + s) / 2
   let β : ℝ := (P.p - s) / 2
-  change ∃ R₁ R₂ : ℝ, |R₁| < (k : ℝ) ^ 2 * α ^ ((k : ℝ) * ((p : ℝ) - 2)) ∧
-    |R₂| < α ^ ((n : ℝ) * ((q : ℝ) - 2)) ∧
-    D ^ (((q : ℝ) - p) / 2) * (k * α ^ p - (k + 1)) / (α ^ p - 1) ^ 2 * α ^ (p * (k + 1)) -
-      α ^ (q * n) = D ^ ((q : ℝ) / 2) * R₂ - D ^ ((q : ℝ) / 2) * R₁ -
-      D ^ (((q : ℝ) - p) / 2) * α ^ p / (α ^ p - 1) ^ 2
   have hD0 : 0 < D := by dsimp [D]; exact_mod_cast hD
-  have hr := root_data P hy hx hD
-  change 2 < s ∧ 5 ≤ s ^ 2 ∧ 3 / 2 < α ∧ 2 < α ^ 2 ∧ α + β = P.p ∧
-    α * β = P.q ∧ α - β = s ∧ |β| * α = 1 ∧ _ at hr
-  rcases hr with ⟨hs, hs2, hα, hα2, hsum, hprod, hdiff, hab, hβ⟩
+  obtain ⟨(hs : 2 < s), (hs2 : 5 ≤ s ^ 2), (hα : 3 / 2 < α), -, (hsum : α + β = P.p),
+    (hprod : α * β = P.q), (hdiff : α - β = s), (hab : |β| * α = 1), hβ⟩ := root_data P hy hx hD
   obtain ⟨R₁, R₂, hR₁, hR₂, hd⟩ := exists_auxiliary_remainders P α β s hy hx hD n k p q
     hn hp hq hk hsol hα hs hs2 hsum hprod hdiff hab hβ
   refine ⟨R₁, R₂, hR₁, hR₂, ?_⟩
@@ -621,10 +539,7 @@ public theorem exists_remainders_weighted_power_sum (P : LucasSequenceParams)
     rw [show ((q : ℝ) - p) / 2 = (q : ℝ) / 2 - (p : ℝ) / 2 by ring,
       Real.rpow_sub hD0, hsp, hsp]
   have hα0 : 0 < α := by linarith
-  have hαp : 1 < α ^ p := by
-    have hh : α ^ 1 ≤ α ^ p := pow_le_pow_right₀ (by linarith) hp
-    simp only [pow_one] at hh
-    linarith
+  have hαp : 1 < α ^ p := one_lt_pow₀ (by linarith) hp.ne'
   have hE : (α ^ p - 1) ^ 2 ≠ 0 := pow_ne_zero _ (by linarith)
   have hag : (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * α ^ (j * p)) * (α ^ p - 1) ^ 2 =
       (k * α ^ p - (k + 1)) * α ^ (p * (k + 1)) + α ^ p := by
@@ -664,14 +579,11 @@ public theorem remainder_bound_of_neg (P : LucasSequenceParams) (hyP : P.q = -1)
   have hx0 : 0 < x := zero_lt_one.trans_le hx1
   have hD : 0 < P.p ^ 2 - 4 * P.q := by rw [hyP]; nlinarith [sq_nonneg P.p]
   have hD0 : 0 < D := by dsimp only [D]; exact_mod_cast hD
-  obtain ⟨hs, hs2, hα, _, hsum, hprod, hdiff, hab, _⟩ := root_data P (Or.inr hyP) hx hD
-  change α + β = x at hsum
-  change α * β = (P.q : ℝ) at hprod
-  change α - β = s at hdiff
-  change |β| * α = 1 at hab
-  have hα1 : 1 < α := by change 3 / 2 < α at hα; linarith
+  obtain ⟨(hs : 2 < s), (hs2 : 5 ≤ s ^ 2), (hα : 3 / 2 < α), -, (hsum : α + β = x),
+    (hprod : α * β = P.q), (hdiff : α - β = s), (hab : |β| * α = 1), -⟩ :=
+    root_data P (Or.inr hyP) hx hD
+  have hα1 : 1 < α := by linarith
   have hα0 : 0 < α := zero_lt_one.trans hα1
-  change 2 < s at hs
   have hs0 : 0 < s := by linarith
   have hBinet : U n = (α ^ n - β ^ n) / s := lucasU_real_binet P α β s hsum hprod hdiff hs0 n
   have hrem := power_remainder_bound P α β s n q hn hq hα hs hs2 hab hBinet
@@ -681,10 +593,7 @@ public theorem remainder_bound_of_neg (P : LucasSequenceParams) (hyP : P.q = -1)
     have hy : |P.q + 1| ≤ P.p := by rw [hyP, neg_add_cancel, abs_zero]; exact hx.le
     have hb := lucasU_lucasV_alpha_bounds P hx' hy hD hj
     exact ⟨hb.1, hb.2.1 (by rw [hyP]; decide)⟩
-  have hUone : U 1 = 1 := by
-    have h : lucasU P 1 = 1 := by simpa using lucasU_eq_sum_choose P (r := 1) (by decide)
-    dsimp only [U]
-    exact_mod_cast h
+  have hUone : U 1 = 1 := by simp only [U, lucasU_one, Int.cast_one]
   have hU (j : ℕ) (hj : 1 ≤ j) : 1 ≤ U j ∧ U j ≤ α ^ (j - 1) := by
     by_cases h : j = 1
     · subst j
@@ -760,8 +669,7 @@ public theorem remainder_bound_of_neg (P : LucasSequenceParams) (hyP : P.q = -1)
       rw [← hdiff, hroot]
       linarith only [neg_le_abs β, hβ, mul_le_mul_of_nonneg_right hx1 hα0.le]
     have habsq : β ^ 2 * α ^ 2 = 1 := by
-      have h : (|β| * α) ^ 2 = (1 : ℝ) ^ 2 := congrArg (fun t : ℝ => t ^ 2) hab
-      simpa only [mul_pow, sq_abs, one_pow] using h
+      rw [← mul_pow, ← sq_abs, abs_mul, abs_of_pos hα0, hab, one_pow]
     have hβterm : s * β ^ 2 < 1 := calc
       _ < α ^ 2 * β ^ 2 := mul_lt_mul_of_pos_right hslt (sq_pos_of_ne_zero (by
         intro h; simp [h] at hab))
@@ -772,9 +680,7 @@ public theorem remainder_bound_of_neg (P : LucasSequenceParams) (hyP : P.q = -1)
       _ < D * x + 1 := by linarith only [congrArg (· * x) hsquare, hβterm]
       _ = (D + 1 / x) * x := by rw [add_mul, one_div, inv_mul_cancel₀ hx0.ne']
   have hthree : 3 ≤ D + 1 / x := by
-    have hs2' : 5 ≤ s ^ 2 := hs2
-    have hinv : 0 ≤ 1 / x := by positivity
-    linarith only [hsquare, hs2', hinv]
+    linarith only [hsquare, hs2, (by positivity : 0 ≤ 1 / x)]
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hq0 : (0 : ℝ) < q := zero_lt_one.trans_le hq1
   have hcut : (k : ℝ) - 2 < ((n : ℝ) - 1) * q := by

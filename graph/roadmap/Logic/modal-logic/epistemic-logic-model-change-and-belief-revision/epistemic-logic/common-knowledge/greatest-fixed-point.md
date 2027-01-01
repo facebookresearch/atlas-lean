@@ -34,10 +34,16 @@ the zero-step path from $w$ to itself also allowed. Paths may repeat worlds.
 
 ## Proof depends on
 
+- [Iterates of the box operator of a relation and paths](iterates-of-the-box-operator-and-paths.md), for item 1 and for $C_G^0(P)$ as an intersection
+- [Greatest fixed points by iteration for maps that preserve infima](../../../../../Order/fixed-points-domain-theory/iteration-for-maps-that-preserve-infima.md), for item 2
 - [Satisfaction in an epistemic model](../sat.md)
 - [First step of a positive-length path](first-step-of-a-positive-length-path.md)
 - [Fixed-point property of common knowledge](sat-common-iff.md)
 - [General induction principle for common knowledge](sat-common-induction.md)
+
+## Expansion
+
+The description by iteration and the greatest fixed point have pages of their own, for an arbitrary relation and for complete lattices, listed above. Items 3 and 4 follow from the description by paths. It remains to compare the statement with the cited places of the article by Halpern and Moses and with the book of Fagin, Halpern, Moses and Vardi, and to look for a published form of items 2 to 4 for arbitrary relations.
 
 ## Sources
 

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSDivergence
+public import Domains.Biology.PopulationGenetics.Coalescent.SFSDivergenceKlDivSiteLawLeRelativeLength
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSGrowth
 public import Domains.Biology.PopulationGenetics.Coalescent.Tajima
@@ -21,9 +22,10 @@ public import Mathlib.Algebra.Polynomial.Coeff
 /-!
 # Divergence of one-site frequency laws for neutral size histories
 
-Proves all six theorems from `SFSDivergenceWanted` following Terhorst and Song, *Fundamental
-limits on the accuracy of demographic inference based on the sample frequency spectrum*,
-PNAS 112 (2015), 7677–7682, doi:10.1073/pnas.1503717112 (arXiv:1505.04228v1, §§2–3, §5).
+Proves the five remaining theorems from `SFSDivergenceWanted` (`klDiv_siteLaw_le_relativeLength`
+having landed in `SFSDivergenceKlDivSiteLawLeRelativeLength`) following Terhorst and Song,
+*Fundamental limits on the accuracy of demographic inference based on the sample frequency
+spectrum*, PNAS 112 (2015), 7677–7682, doi:10.1073/pnas.1503717112 (arXiv:1505.04228v1, §§2–3, §5).
 -/
 
 @[expose] public section
@@ -732,114 +734,6 @@ private lemma epochMean_le_of_cut {η ζ : ℝ → ℝ} (hη : Admissible η) (h
             (cumRate_nonneg hζ (le_trans hc hu.le))
           have h1 : C / ζ u ≤ 1 := (div_le_one (hζ.pos u (le_trans hc hu.le))).mpr (hCζ u hu)
           nlinarith
-
-private lemma siteDivergence_eq_sum {η ζ : ℝ → ℝ} (hη : Admissible η) (hζ : Admissible ζ)
-    {n : ℕ} (hn : 2 ≤ n) :
-    siteDivergence η ζ n =
-      ((∑ b : Fin (n - 1), siteMass η n b * Real.log (siteMass η n b / siteMass ζ n b) : ℝ) :
-        EReal) := by
-  have hη_pos : ∀ b : Fin (n - 1), 0 < classLength η n (b.val + 1) :=
-    fun b => ((classLength_representation hη hn).1 b).1
-  have hζ_pos : ∀ b : Fin (n - 1), 0 < classLength ζ n (b.val + 1) :=
-    fun b => ((classLength_representation hζ hn).1 b).1
-  have : IsProbabilityMeasure (siteLaw η n) := isProbabilityMeasure_siteLaw_of_pos hn hη_pos
-  have : IsProbabilityMeasure (siteLaw ζ n) := isProbabilityMeasure_siteLaw_of_pos hn hζ_pos
-  have hb0 : Fin (n - 1) := ⟨0, by omega⟩
-  have hLη : 0 < totalLength η n :=
-    sum_pos' (fun b _ => (hη_pos b).le) ⟨hb0, mem_univ hb0, hη_pos hb0⟩
-  have hLζ : 0 < totalLength ζ n :=
-    sum_pos' (fun b _ => (hζ_pos b).le) ⟨hb0, mem_univ hb0, hζ_pos hb0⟩
-  have hqη : ∀ b, 0 < siteMass η n b := fun b => div_pos (hη_pos b) hLη
-  have hqζ : ∀ b, 0 < siteMass ζ n b := fun b => div_pos (hζ_pos b) hLζ
-  have hac : siteLaw η n ≪ siteLaw ζ n := by
-    intro S hS
-    have hempty : S = ∅ := by
-      by_contra hne
-      obtain ⟨b, hb⟩ := Set.nonempty_iff_ne_empty.mpr hne
-      have h1 := measure_mono (μ := siteLaw ζ n) (Set.singleton_subset_iff.mpr hb)
-      rw [hS, siteLaw_singleton] at h1
-      exact (ENNReal.ofReal_pos.mpr (hqζ b)).ne' (nonpos_iff_eq_zero.mp h1)
-    rw [hempty, measure_empty]
-  have hkl_ne_top := InformationTheory.klDiv_ne_top hac Integrable.of_finite
-  have htoReal : (InformationTheory.klDiv (siteLaw η n) (siteLaw ζ n)).toReal =
-      ∑ b : Fin (n - 1), siteMass η n b * Real.log (siteMass η n b / siteMass ζ n b) := by
-    rw [InformationTheory.toReal_klDiv_eq_sum hac (by simp)]
-    refine sum_congr rfl fun b _ => ?_
-    simp only [measureReal_def, siteLaw_singleton, ENNReal.toReal_ofReal (hqη b).le,
-      ENNReal.toReal_ofReal (hqζ b).le]
-  unfold siteDivergence
-  rw [← ENNReal.ofReal_toReal hkl_ne_top, htoReal, EReal.coe_ennreal_ofReal]
-  have hnn : 0 ≤ (InformationTheory.klDiv (siteLaw η n) (siteLaw ζ n)).toReal :=
-    ENNReal.toReal_nonneg
-  rw [htoReal] at hnn
-  rw [max_eq_left hnn]
-
-/-- Theorem 1, equation (6): let `η` and `ζ` be admissible histories that coincide on
-`[0, cut]`, with `η(t) ≤ ζ(u)` for every pair `t, u > cut` (not merely at equal times). Then
-for every `n ≥ 2`, `D(q^η ‖ q^ζ) ≤ ⟨c^ζ − c^η, Vₙ⟩ / Lₙ(η)`, where the right side is
-`relativeFirstWaitLength η ζ n` and `D` is `siteDivergence`, taken from the first one-site
-law to the second: the relative change of the first-wait total length. -/
-theorem klDiv_siteLaw_le_relativeLength {η ζ : ℝ → ℝ} (hη : Admissible η)
-    (hζ : Admissible ζ) {n : ℕ} (hn : 2 ≤ n) {cut : ℝ} (hc : 0 ≤ cut)
-    (hpre : Set.EqOn η ζ (Set.Icc 0 cut)) (htail : ∀ t > cut, ∀ u > cut, η t ≤ ζ u) :
-    siteDivergence η ζ n ≤ (relativeFirstWaitLength η ζ n : EReal) := by
-  have hcum_pre : Set.EqOn (cumRate η) (cumRate ζ) (Set.Icc 0 cut) := by
-    intro t ht
-    unfold cumRate
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [Set.uIcc_of_le ht.1] at hs
-    rw [hpre ⟨hs.1, le_trans hs.2 ht.2⟩]
-  have hepoch : ∀ k ∈ Icc 2 n, epochMean η n k ≤ epochMean ζ n k := fun k hk =>
-    epochMean_le_of_cut hη hζ (mem_Icc.mp hk).1 (mem_Icc.mp hk).2 hc
-      (fun t ht => hcum_pre ⟨ht.1.le, ht.2⟩) (hcum_pre ⟨hc, le_rfl⟩) htail
-  have hclass_le : ∀ b : Fin (n - 1),
-      classLength η n (b.val + 1) ≤ classLength ζ n (b.val + 1) := by
-    intro b
-    simp only [classLength, variableSFS, div_self (by norm_num : (2 : ℝ) ≠ 0), one_mul]
-    exact sum_le_sum fun k hk => mul_le_mul_of_nonneg_left (hepoch k hk)
-      (SFSGrowth.sfsKernel_nonneg _ _ _)
-  have hη_rep := classLength_representation hη hn
-  have hζ_rep := classLength_representation hζ hn
-  have hb0 : Fin (n - 1) := ⟨0, by omega⟩
-  have hLη : 0 < totalLength η n :=
-    sum_pos' (fun b _ => (hη_rep.1 b).1.le) ⟨hb0, mem_univ hb0, (hη_rep.1 hb0).1⟩
-  have hLζ : 0 < totalLength ζ n :=
-    sum_pos' (fun b _ => (hζ_rep.1 b).1.le) ⟨hb0, mem_univ hb0, (hζ_rep.1 hb0).1⟩
-  rw [siteDivergence_eq_sum hη hζ hn, EReal.coe_le_coe_iff]
-  have hsum_q : ∑ b : Fin (n - 1), siteMass η n b = 1 := sum_siteMass hLη.ne'
-  have hterm : ∀ b : Fin (n - 1),
-      siteMass η n b * Real.log (siteMass η n b / siteMass ζ n b) ≤
-        siteMass η n b * Real.log (totalLength ζ n / totalLength η n) := by
-    intro b
-    have hqη_pos : 0 < siteMass η n b := div_pos (hη_rep.1 b).1 hLη
-    have hratio : siteMass η n b / siteMass ζ n b =
-        (classLength η n (b.val + 1) / classLength ζ n (b.val + 1)) *
-          (totalLength ζ n / totalLength η n) := by
-      simp only [siteMass]
-      field_simp [hLη.ne', hLζ.ne', (hζ_rep.1 b).1.ne']
-    rw [hratio, Real.log_mul (div_pos (hη_rep.1 b).1 (hζ_rep.1 b).1).ne'
-      (div_pos hLζ hLη).ne', mul_add]
-    have hlog_le : Real.log (classLength η n (b.val + 1) / classLength ζ n (b.val + 1)) ≤ 0 :=
-      Real.log_nonpos (div_nonneg (hη_rep.1 b).1.le (hζ_rep.1 b).1.le)
-        ((div_le_one (hζ_rep.1 b).1).mpr (hclass_le b))
-    nlinarith
-  have hrel : relativeFirstWaitLength η ζ n =
-      (totalLength ζ n - totalLength η n) / totalLength η n := by
-    unfold relativeFirstWaitLength
-    congr 1
-    rw [hζ_rep.2.1, hη_rep.2.1]
-    unfold pairSum
-    rw [← sum_sub_distrib]
-    refine sum_congr rfl fun m _ => ?_
-    by_cases hm : 2 ≤ m.val <;> simp [hm, sub_mul]
-  calc ∑ b : Fin (n - 1), siteMass η n b * Real.log (siteMass η n b / siteMass ζ n b)
-      ≤ ∑ b : Fin (n - 1), siteMass η n b * Real.log (totalLength ζ n / totalLength η n) :=
-        sum_le_sum fun b _ => hterm b
-    _ = Real.log (totalLength ζ n / totalLength η n) := by rw [← sum_mul, hsum_q, one_mul]
-    _ ≤ totalLength ζ n / totalLength η n - 1 :=
-        Real.log_le_sub_one_of_pos (div_pos hLζ hLη)
-    _ = (totalLength ζ n - totalLength η n) / totalLength η n := by field_simp [hLη.ne']
-    _ = relativeFirstWaitLength η ζ n := hrel.symm
 
 /-! ### Theorem 4: constant population size lengths -/
 

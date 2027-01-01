@@ -24,7 +24,7 @@ private theorem harmonic_two_eq : harmonic 2 = 3 / 2 := by
 
 -- At (n, m) = (2, 1), the identity determines the sign convention for B₁.
 example : bernoulli 1 = -1 / 2 := by
-  have h := MetaMathlibExt.sum_bernoulli_harmonic_power_identity 2 1 (by decide) (by decide)
+  have h := MetaMathlibExt.sum_bernoulli_harmonic_power_identity 2 1
   rw [show Icc 1 2 = {1, 2} by decide, sum_pair (by decide : (1 : ℕ) ≠ 2), Icc_self,
     sum_singleton] at h
   norm_num only [Nat.choose_one_right, Nat.choose_self, Nat.cast_ofNat, Nat.cast_one,
@@ -33,7 +33,7 @@ example : bernoulli 1 = -1 / 2 := by
 
 -- At (n, m) = (1, 2), the left side vanishes and the identity gives H₂.
 example : harmonic 2 = 3 / 2 := by
-  have h := MetaMathlibExt.sum_bernoulli_harmonic_power_identity 1 2 (by decide) (by decide)
+  have h := MetaMathlibExt.sum_bernoulli_harmonic_power_identity 1 2
   rw [Icc_self, sum_singleton, show Icc 1 2 = {1, 2} by decide,
     sum_pair (by decide : (1 : ℕ) ≠ 2)] at h
   norm_num only [Nat.choose_self, Nat.cast_ofNat, Nat.cast_one, div_one, pow_one,

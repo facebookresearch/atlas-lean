@@ -8,7 +8,7 @@ Since adding $z$ with $|z| \le \gamma_2$ to $r$ moves its high part by at most o
 
 ## Depends on
 
-- [Power2Round, Decompose, HighBits and LowBits](ml-dsa-decompositions.md)
+- [ML-DSA Decompose, HighBits and LowBits](../decompose.md)
 
 ## Proof depends on
 

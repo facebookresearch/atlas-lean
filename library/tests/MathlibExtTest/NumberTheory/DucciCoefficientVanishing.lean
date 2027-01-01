@@ -29,8 +29,7 @@ example : ((ducciCoeff 6 9 4 : ℤ) : ZMod 3) = 1 := by
   decide
 
 example : ((ducciCoeff 6 9 2 : ℤ) : ZMod 3) = 0 := by
-  refine ducciCoeff_vanish_mod 3 1 2 3 2 (by decide) (by decide) (by decide) (by decide)
-    (by decide) ?_
+  refine ducciCoeff_vanish_mod 3 1 2 3 2 (by decide) (by decide) (by decide) ?_
   rintro ⟨b, _, hb⟩
   simp only [pow_one] at hb
   omega

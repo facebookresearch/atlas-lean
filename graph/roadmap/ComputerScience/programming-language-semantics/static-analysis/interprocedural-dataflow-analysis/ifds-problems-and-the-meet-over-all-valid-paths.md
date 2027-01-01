@@ -15,7 +15,8 @@ where $\top$ is the top element of $(2^D, \sqcap)$, which is $\emptyset$ when th
 
 ## Depends on
 
-- [Supergraphs and valid paths](supergraphs-and-valid-paths.md)
+- [Supergraphs](supergraphs-and-valid-paths.md)
+- [Valid paths and IVP](valid-paths-and-ivp.md)
 
 ## Sources
 

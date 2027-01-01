@@ -262,7 +262,7 @@ lemma plusMeasure_ne_minusMeasure_of_fvMagOrigin_ne_zero (n : ℕ) (β : ℝ)
   rw [fvMagOrigin_minus_eq_neg] at hmag
   exact hm (by linarith [hmag])
 
-lemma peierls_lro_criterion (hd : 2 ≤ d) (n : ℕ) (β : ℝ)
+lemma peierls_lro_criterion (n : ℕ) (β : ℝ)
     (hPeierls : 0 < fvMagOrigin (plusField d) n (bondFinsetTouch d n) β 0) :
     plusMeasure d n β 0 ≠ minusMeasure d n β 0 :=
   plusMeasure_ne_minusMeasure_of_fvMagOrigin_ne_zero n β hPeierls.ne'

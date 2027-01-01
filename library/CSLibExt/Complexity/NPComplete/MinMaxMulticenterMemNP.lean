@@ -9,17 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MinMaxMulticenterDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Combinatorics.SimpleGraph.Paths
-import Mathlib.Data.List.GetD
 
 /-!
 # MIN-MAX MULTICENTER belongs to NP
@@ -31,12 +25,11 @@ on total length and number of hops. Edge lengths and vertex weights may be zero.
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinMaxMulticenter
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MinimumSpanningTreeDeletingKEdges (Reads Tests Edge Bits pack_ok)
-open MaximumWeightConnectedSubgraph (length_encode_list_le size_decodeNat_le)
 
 private abbrev Inst := MinMaxMulticenterInstance
+private abbrev Edge := ℕ × ℕ × ℕ
 private abbrev Point (i : Inst) := Fin i.1 × Fin i.1 × ℝ
 -- Endpoints, common denominator, and the two numerators.
 private abbrev Site := ℕ × ℕ × ℕ × ℕ × ℕ
@@ -255,51 +248,28 @@ private structure Bounds (i : Inst) (m : ℕ) : Prop where
   length : ∀ s, edgeLength i s < 2 ^ m
   slope : ∀ v, weight i v * i.2.2.2.2.2 < 2 ^ (m + m)
 
-private theorem bounds {x : Bits} {i : Inst} (hx : bitDecode x = some i) (hw : WellFormed i) :
-    Bounds i (x.length + 1) := by
-  let m := x.length + 1
-  have small {α : Type} [BitstringEncoding α] (f : α → ℕ)
-      (hf : ∀ b a, bitDecode b = some a → (f a).size ≤ b.length + 1)
-      {xs : List α} {y : Bits} (hy : bitDecode y = some xs) (hl : y.length ≤ x.length)
-      (a : α) (ha : a ∈ xs) : f a < 2 ^ m := by
-    have h := sum_le_of_decode (fun a => (f a).size - 1) (fun b t hb => by
-      have := hf b t hb
-      omega) hy
-    have := (List.le_sum_of_mem (List.mem_map_of_mem (f := fun a => (f a).size - 1) ha)).trans h
-    rw [← Nat.size_le]
-    unfold m
+private theorem bounds {i : Inst} (hw : WellFormed i) : Bounds i ((bitEncode i).length + 1) := by
+  refine ⟨Nat.succ_pos _, ?_, ?_, ?_⟩
+  · have hn := hw.2.1.symm.trans_le (PolyRaw.length_le_encode_list i.2.2.1)
+    simp only [PolyRaw.length_encode_prod]
     omega
-  obtain ⟨_, y, hxy, -, hy⟩ := decoded_pair_parts hx
-  obtain ⟨e, z, hyz, he, hz⟩ := decoded_pair_parts hy
-  obtain ⟨w, t, hzt, hw', ht⟩ := decoded_pair_parts hz
-  have hl : e.length ≤ x.length ∧ w.length ≤ x.length ∧ t.length ≤ x.length := by
-    rw [hxy, hyz, hzt]
-    simp only [List.length_append, length_delimit]
-    omega
-  refine ⟨Nat.succ_pos _, hw.2.1 ▸ (decoded_list_length_le hw').trans (hl.2.1.trans
-    (Nat.le_succ _)), ?_, ?_⟩
   · intro s
     unfold edgeLength
     cases h : i.2.1.find? (fun g => s.map Fin.val = s(g.1, g.2.1)) with
     | none => exact pow_pos (by decide) _
     | some a =>
-      refine small (fun g : Edge => g.2.2) ?_ he hl.1 a (List.mem_of_find?_eq_some h)
-      intro b g hb
-      rw [← Option.some.inj (decode_pair_fields (decode_pair_fields hb).2).2]
-      exact (size_decodeNat_le _).trans (Nat.succ_le_succ
-        ((length_afterFrame_le _).trans (length_afterFrame_le b)))
+      have ha := PolyRaw.length_encode_mem_le (List.mem_of_find?_eq_some h)
+      change a.2.2 < 2 ^ _
+      rw [← Nat.size_le]
+      simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at ha ⊢
+      omega
   · intro v
-    have hv : v.val < i.2.2.1.length := hw.2.1.symm ▸ v.isLt
-    have hwv : weight i v < 2 ^ m := by
-      rw [weight, List.getD_eq_getElem _ _ hv]
-      exact small id (fun b a ha => by rw [← Option.some.inj ha]; exact size_decodeNat_le b)
-        hw' hl.2.1 _ (List.getElem_mem _)
-    have hq : i.2.2.2.2.2 < 2 ^ m := by
-      rw [← Nat.size_le, ← Option.some.inj (decode_pair_fields (decode_pair_fields ht).2).2]
-      exact (size_decodeNat_le _).trans (Nat.succ_le_succ
-        ((length_afterFrame_le _).trans ((length_afterFrame_le t).trans hl.2.2)))
-    rw [pow_add]
-    exact Nat.mul_lt_mul_of_le_of_lt hwv.le hq (by positivity)
+    have hv := PolyRaw.length_encode_getD_le i.2.2.1 v.val 0
+    rw [← Nat.size_le, weight]
+    refine (size_mul_le _ _).trans ?_
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode,
+      Nat.size_zero] at hv ⊢
+    omega
 
 private def row {i : Inst} {a b : Fin i.1} (W : (Graph i).Walk a b) : Route :=
   (a.val, b.val, walkLength i W, W.length)
@@ -343,17 +313,13 @@ private theorem short_site {i : Inst} {m : ℕ} (hw : WellFormed i) (hb : Bounds
         exact one_lt_pow₀ (by decide) (by have := hb.pos; omega)
       · obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp h
         exact hb.slope v
-    have hs : (L * d).size ≤ m + (m + m) := by
-      rw [Nat.size_le, pow_add]
-      exact Nat.mul_lt_mul_of_le_of_lt (hb.length _).le hd' (by positivity)
+    have hd'' := Nat.size_le.mpr hd'
+    have hs := (size_mul_le L d).trans (Nat.add_le_add (Nat.size_le.mpr (hb.length _)) hd'')
     have ha := Nat.size_le.mpr ((a.isLt.trans_le hb.count).trans Nat.lt_two_pow_self)
     have hb' := Nat.size_le.mpr ((b.isLt.trans_le hb.count).trans Nat.lt_two_pow_self)
-    have hd'' := Nat.size_le.mpr hd'
     have hu' := (Nat.size_le_size hle).trans hs
     have hw'' := (Nat.size_le_size (show w ≤ L * d by omega)).trans hs
-    change (delimit (bitEncode a.val) ++ (delimit (bitEncode b.val) ++
-      (delimit (bitEncode d) ++ (delimit (bitEncode u) ++ bitEncode w)))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
   · intro v r hdist hvr
     have short {y : Fin i.1} (W : (Graph i).Walk v y) : W.bypass.length < i.1 ∧
@@ -395,9 +361,7 @@ private theorem row_bound {i : Inst} {m : ℕ} (hb : Bounds i m) {a b : Fin i.1}
   have ha := Nat.size_le.mpr ((a.isLt.trans_le hb.count).trans Nat.lt_two_pow_self)
   have hb' := Nat.size_le.mpr ((b.isLt.trans_le hb.count).trans Nat.lt_two_pow_self)
   have hh := Nat.size_le.mpr ((hn.trans_le hb.count).trans Nat.lt_two_pow_self)
-  change (delimit (bitEncode a.val) ++ (delimit (bitEncode b.val) ++
-    (delimit (bitEncode (walkLength i W)) ++ bitEncode W.length))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  simp only [row, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
 -- The suffix records stay valid in any table containing them.
@@ -424,12 +388,11 @@ private theorem suffixes {i : Inst} {m : ℕ} (hw : WellFormed i) (hb : Bounds i
     · obtain ⟨hu, hs, hstep⟩ := hT r hr
       exact ⟨hu, hs, fun R hR => hstep R fun _ hm' => hR (List.mem_cons_of_mem _ hm')⟩
 
-private theorem complete {x : Bits} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : MinMaxMulticenterFeasible i) :
-    ∃ z, Check i z ∧ (bitEncode z).length ≤ 120 * (x.length + 1) ^ 3 := by
+private theorem complete {i : Inst} (hw : WellFormed i) (hf : MinMaxMulticenterFeasible i) :
+    ∃ z, Check i z ∧ (bitEncode z).length ≤ 120 * ((bitEncode i).length + 1) ^ 3 := by
   classical
-  let m := x.length + 1
-  have hb : Bounds i m := bounds hx hw
+  let m := (bitEncode i).length + 1
+  have hb : Bounds i m := bounds hw
   obtain ⟨P, hk, hp, cover⟩ := hf
   choose! site hvalid hsize hserves using fun p (h : p ∈ P) => short_site hw hb p (hp p h)
   let C := P.toList.map site
@@ -470,176 +433,46 @@ private theorem complete {x : Bits} {i : Inst} (hx : bitDecode x = some i)
       rw [List.length_map, List.length_finRange, smul_eq_mul] at h
       rw [show R = _ from rfl, List.length_flatMap]
       exact h.trans (Nat.mul_le_mul_right _ hb.count)
-    have sites := length_encode_list_le (17 * m + 4) C fun c hc => by
+    have sites := PolyRaw.length_encode_list_le C (17 * m + 4) fun c hc => by
       obtain ⟨p, h, rfl⟩ := List.mem_map.mp hc
       exact hsize p (Finset.mem_toList.mp h)
-    have rows := length_encode_list_le (9 * m + 3) R fun r hr => by
+    have rows := PolyRaw.length_encode_list_le R (9 * m + 3) fun r hr => by
       obtain ⟨v, -, h⟩ := List.mem_flatMap.mp hr
       exact (hstep v r h).2.1
     have hm := hb.pos
     have hc' := sites.trans (Nat.mul_le_mul ((hC.trans hw.2.2.2.1).trans hb.count)
       (show 2 * (17 * m + 4) + 1 ≤ 43 * m by omega))
     have hr' := rows.trans (Nat.mul_le_mul hlen (show 2 * (9 * m + 3) + 1 ≤ 25 * m by omega))
-    change (delimit (bitEncode C) ++ bitEncode R).length ≤ 120 * m ^ 3
-    rw [List.length_append, length_delimit]
+    change _ ≤ 120 * m ^ 3
+    simp only [PolyRaw.length_encode_prod]
     linarith only [hc', hr', Nat.pow_le_pow_right hm (by decide : 2 ≤ 3), Nat.one_le_pow 3 m hm]
 
-/-! ### Polynomial time on the supplied frames -/
+/-! ### Polynomial time on decoded instances and certificates -/
 
-section
+attribute [local fun_prop] PolyRaw.le
 
-variable {A : Type} [BitstringEncoding A]
-
-private theorem eitherTest {P Q : A → Prop} (h : Tests P) (k : Tests Q) :
-    Tests fun x => P x ∨ Q x :=
-  (h.neg.and k.neg).neg.congr fun _ => by tauto
-
-private theorem arithmetic (op : ℕ → ℕ → ℕ)
-    (poly : ∀ {a b : Bits → Bits}, IsPolyTime a → IsPolyTime b →
-      IsPolyTime fun x => encodeNat (op (decodeNat (a x)) (decodeNat (b x))))
-    {f g : A → ℕ} (hf : Reads f) (hg : Reads g) : Reads fun x => op (f x) (g x) := by
-  obtain ⟨a, ha, h⟩ := hf
-  obtain ⟨b, hb, k⟩ := hg
-  refine ⟨_, poly ha hb, fun hx => ?_⟩
-  dsimp only
-  rw [← Option.some.inj (h hx), ← Option.some.inj (k hx)]
-  exact bitDecode_bitEncode _
-
-private theorem readSum {f g : A → ℕ} (hf : Reads f) (hg : Reads g) :
-    Reads fun x => f x + g x := arithmetic (· + ·) polyEncodeAdd hf hg
-
-private theorem readProduct {f g : A → ℕ} (hf : Reads f) (hg : Reads g) :
-    Reads fun x => f x * g x := arithmetic (· * ·) polyEncodeMul hf hg
-
-private theorem testJoins {e : A → Edge} {a b : A → ℕ} (he : Reads e) (ha : Reads a)
-    (hb : Reads b) : Tests fun x => Joins (e x) (a x) (b x) :=
-  eitherTest ((he.fst.eq ha).and (he.snd.fst.eq hb)) ((he.fst.eq hb).and (he.snd.fst.eq ha))
-
-private theorem testValid {i : A → Inst} {c : A → Site} (hi : Reads i) (hc : Reads c) :
-    Tests fun x => Valid (i x) (c x) := by
-  have a := hc.fst
-  have b := hc.snd.fst
-  have d := hc.snd.snd.fst
-  have total := readSum hc.snd.snd.snd.fst hc.snd.snd.snd.snd
-  refine (a.lt hi.fst).and ((b.lt hi.fst).and (((Reads.const 0).lt d).and
-    (eitherTest ((a.eq b).and (total.eq (.const 0))) ?_)))
-  apply hi.snd.fst.existsMem (r := fun x e => Joins e (c x).1 (c x).2.1 ∧
-    (c x).2.2.2.1 + (c x).2.2.2.2 = e.2.2 * (c x).2.2.1)
-  have e := (Reads.input (α := A × Edge)).snd
-  exact (testJoins e a.pre b.pre).and (total.pre.eq (readProduct e.snd.snd d.pre))
-
-private theorem testStep {i : A → Inst} {R : A → List Route} {r : A → Route}
-    (hi : Reads i) (hR : Reads R) (hr : Reads r) : Tests fun x => Step (i x) (R x) (r x) := by
-  refine eitherTest (hr.fst.eq hr.snd.fst) ?_
-  apply hR.existsMem (r := fun x s => s.2.1 = (r x).2.1 ∧ s.2.2.2 < (r x).2.2.2 ∧
-    ∃ e ∈ (i x).2.1, Joins e (r x).1 s.1 ∧ e.2.2 + s.2.2.1 = (r x).2.2.1)
-  have s := (Reads.input (α := A × Route)).snd
-  refine (s.snd.fst.eq hr.snd.fst.pre).and ((s.snd.snd.snd.lt hr.snd.snd.snd.pre).and ?_)
-  apply hi.snd.fst.pre.existsMem (r := fun (x : A × Route) e => Joins e (r x.1).1 x.2.1 ∧
-    e.2.2 + x.2.2.2.1 = (r x.1).2.2.1)
-  have e := (Reads.input (α := (A × Route) × Edge)).snd
-  exact (testJoins e hr.fst.pre.pre s.fst.pre).and
-    ((readSum e.snd.snd s.snd.snd.fst.pre).eq hr.snd.snd.fst.pre.pre)
-
-private theorem readSlope {i : A → Inst} {v : A → ℕ} (hi : Reads i) (hv : Reads v) :
-    Reads fun x => (i x).2.2.1.getD (v x) 0 * (i x).2.2.2.2.2 := by
-  obtain ⟨w, hw, h⟩ := hi.snd.snd.fst
-  obtain ⟨j, hj, k⟩ := hv
-  apply readProduct _ hi.snd.snd.snd.snd.snd
-  refine ⟨_, polyFrameAt hj hw, ?_⟩
-  intro x a hx
-  have hd := h hx
-  rw [decode_list_nat] at hd
-  obtain ⟨bs, hb, he⟩ := Option.map_eq_some_iff.mp hd
-  dsimp only at he ⊢
-  rw [← he, ← Option.some.inj (k hx), frameAt, hb]
-  exact congrArg some (List.getD_map bs [] decodeNat).symm
-
-private theorem testServes {i : A → Inst} {v : A → ℕ} {r : A → Route} {c : A → Site}
-    (hi : Reads i) (hv : Reads v) (hr : Reads r) (hc : Reads c) :
-    Tests fun x => Serves (i x) (v x) (r x) (c x) := by
-  have d := hc.snd.snd.fst
-  have k := readProduct hr.snd.snd.fst d
-  have p := readProduct hi.snd.snd.snd.snd.fst d
-  have side {u : A → ℕ} (hu : Reads u) := (readProduct (readSlope hi hv) (readSum k hu)).le p
-  exact (hr.fst.eq hv).and (eitherTest
-    ((hr.snd.fst.eq hc.fst).and (side hc.snd.snd.snd.fst))
-    ((hr.snd.fst.eq hc.snd.fst).and (side hc.snd.snd.snd.snd)))
-
-end
-
-private abbrev Input := Inst × Cert
-
-private theorem testRows : Tests fun x : Input × Route => RowOK x.1.1 x.1.2 x.2 := by
-  have x := Reads.input (α := Input × Route)
-  have R := x.fst.snd.snd
-  have n := readSum x.snd.fst (.const 1)
-  have s := (Reads.input (α := (Input × Route) × Route)).snd
-  refine (testStep x.fst.fst R x.snd).and ((eitherTest (n.eq x.fst.fst.fst) ?_).and ?_)
-  · exact R.existsMem (r := fun x s => x.2.1 + 1 = s.1) (n.pre.eq s.fst)
-  · apply R.existsMem (r := fun x s => ∃ c ∈ x.1.2.1, Serves x.1.1 x.2.1 s c)
-    exact x.fst.snd.fst.pre.existsMem (r := fun x c => Serves x.1.1.1 x.1.2.1 x.2 c)
-      (testServes x.fst.fst.pre.pre x.snd.fst.pre.pre s.pre Reads.input.snd)
-
-private theorem testCheck : Tests fun x : Input => Check x.1 x.2 := by
-  have x := Reads.input (α := Input)
-  have i := x.fst
-  have k := i.snd.snd.snd.fst
-  have w := i.snd.snd.fst
-  have z := Reads.const (α := Input) 0
-  have wf : Tests fun x : Input => WellFormed x.1 :=
-    (i.snd.fst.simple i.fst).and ((w.count i.fst).and ((z.lt k).and ((k.le i.fst).and
-      ((z.lt i.snd.snd.snd.snd.fst).and (z.lt i.snd.snd.snd.snd.snd)))))
-  have count : Tests fun x : Input => x.2.1.length ≤ x.1.2.2.2.1 := by
-    obtain ⟨_, hp, h⟩ := x.snd.fst
-    obtain ⟨_, hq, h'⟩ := k
-    refine ⟨_, polyNotB (polyFrameLt hq hp), fun hx => ?_⟩
-    simp [frameLt_decode (h hx), Option.some.inj (h' hx)]
-  refine wf.and (count.and ((x.snd.fst.all (r := fun x c => Valid x.1 c)
-    (testValid i.pre Reads.input.snd)).and (Tests.and ?_ ?_)))
-  · exact x.snd.snd.existsMem (r := fun _ r => r.1 = 0) (Reads.input.snd.fst.eq (.const 0))
-  · exact x.snd.snd.all (r := fun x r => RowOK x.1 x.2 r) testRows
+open Classical in
+private theorem polyCheck : PolyRaw (fun x : Inst × Cert => decide (Check x.1 x.2)) := by
+  simp only [Check, WellFormed, Valid, RowOK, Step, Serves, Within, Joins, ← List.dedup_eq_self,
+    ne_eq, Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem,
+    List.decide_exists_mem]
+  fun_prop
 
 /-- **MIN-MAX MULTICENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem minMaxMulticenter_mem_NP :
     minMaxMulticenterDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨F, hF, spec⟩ := testCheck
-  let verify (q : Bits × Bits) := (bitDecode (α := Inst) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && F (delimit q.1 ++ q.2)
-  have poly : IsPolyTime verify := by
-    have nat := polyDecodable_nat
-    have pair := polyDecodable_prod nat nat
-    have tri := polyDecodable_prod nat pair
-    have route := polyDecodable_prod nat tri
-    have inst : PolyDecodable Inst := polyDecodable_prod nat (polyDecodable_prod
-      (polyDecodable_list tri) (polyDecodable_prod (polyDecodable_list nat) tri))
-    have cert : PolyDecodable Cert := polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod nat route)) (polyDecodable_list route)
-    have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-      (IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (inst _ hx) (cert _ hw))
-        ((polyPack hx hw).comp hF)) ?_
-    rintro ⟨x, w⟩
-    simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-      Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-      verify]
-  refine ⟨Polynomial.C 120 * (Polynomial.X + 1) ^ 3, verify, poly, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [minMaxMulticenterDec, hx, verify]
-  | some i =>
-    simp only [minMaxMulticenterDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨z, hz, hlen⟩ := complete hx hw hf
-      refine ⟨bitEncode z, by simpa using hlen, ?_⟩
-      simpa [verify, hx] using (spec (pack_ok hx (bitDecode_bitEncode z))).mpr hz
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some z => exact sound ((spec (pack_ok hx hw)).mp (by simpa [verify, hx, hw] using hv))
+  refine mem_NP_of_polyRaw (P := fun i : Inst => WellFormed i ∧ MinMaxMulticenterFeasible i)
+    ?canInst ?decInst ?canCert ?decCert ?_ polyCheck (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 120 * (Polynomial.X + 1) ^ 3) ?_
+  case canInst | canCert =>
+    repeat' first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+  case decInst | decCert =>
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
+  · intro x
+    cases h : bitDecode (α := Inst) x <;> simp [minMaxMulticenterDec, h]
+  · rintro i ⟨hw, hf⟩
+    simpa using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.MinMaxMulticenter

@@ -1,6 +1,6 @@
 # Wave relations and load reflection on a lossless line
 
-Let `L > 0`, `C > 0`, `ω > 0` and `Z₀ > 0`, with `β = ω √(L C)` the
+Let `L > 0`, `C > 0`, `Z₀ > 0`, and `ω` be real, with `β = ω √(L C)` the
 [phase constant](phase-constant.md) and `Z₀ = √(L / C)` the
 [characteristic impedance](characteristic-impedance.md), and let `A₊`, `A₋` and `Z_L` be complex.
 Then:

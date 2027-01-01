@@ -235,24 +235,50 @@ def twistClasses (T : TwistingGeometry F I B J C) :
     rcases hH with ⟨b⟩
     exact ⟨T.twist.mapIso (pairIso a b)⟩)
 
+/-- The one group law on `H1` not supplied by `O`: the inverse pushout is a left inverse.
+Associativity, the unit laws and commutativity hold for every `O`; they are the theorems
+`H1GroupLaws.assoc`, `H1GroupLaws.unit_left`, `H1GroupLaws.unit_right` and
+`H1GroupLaws.commutative`. -/
 structure H1GroupLaws (O : BandTorsorOperations F C) : Prop where
-  assoc : ∀ a b c, h1Multiply F C O (h1Multiply F C O a b) c =
-    h1Multiply F C O a (h1Multiply F C O b c)
-  unit_left : ∀ a, h1Multiply F C O (h1Unit F C O) a = a
-  unit_right : ∀ a, h1Multiply F C O a (h1Unit F C O) = a
   inverse_left : ∀ a, h1Multiply F C O (h1Inverse F C O a) a = h1Unit F C O
-  commutative : ∀ a b, h1Multiply F C O a b = h1Multiply F C O b a
+
+/-- Multiplication on `H1` is associative, by the associator of `O.tensor`. -/
+theorem H1GroupLaws.assoc (O : BandTorsorOperations F C) (a b c : H1 F C) :
+    h1Multiply F C O (h1Multiply F C O a b) c = h1Multiply F C O a (h1Multiply F C O b c) := by
+  induction a using Quotient.ind
+  induction b using Quotient.ind
+  induction c using Quotient.ind
+  exact Quotient.sound ⟨O.tensor.associator _ _ _ _⟩
+
+/-- The unit class is a left unit, by the left unitor of `O.tensor`. -/
+theorem H1GroupLaws.unit_left (O : BandTorsorOperations F C) (a : H1 F C) :
+    h1Multiply F C O (h1Unit F C O) a = a := by
+  induction a using Quotient.ind
+  exact Quotient.sound ⟨O.tensor.leftUnit _ _⟩
+
+/-- The unit class is a right unit, by the right unitor of `O.tensor`. -/
+theorem H1GroupLaws.unit_right (O : BandTorsorOperations F C) (a : H1 F C) :
+    h1Multiply F C O a (h1Unit F C O) = a := by
+  induction a using Quotient.ind
+  exact Quotient.sound ⟨O.tensor.rightUnit _ _⟩
+
+/-- Multiplication on `H1` is commutative, by the symmetry of `O.tensor`. -/
+theorem H1GroupLaws.commutative (O : BandTorsorOperations F C) (a b : H1 F C) :
+    h1Multiply F C O a b = h1Multiply F C O b a := by
+  induction a using Quotient.ind
+  induction b using Quotient.ind
+  exact Quotient.sound ⟨O.tensor.symmetry _ _ _⟩
 
 @[instance_reducible] def h1Group (O : BandTorsorOperations F C)
     (L : H1GroupLaws F C O) : CommGroup (H1 F C) where
   mul := h1Multiply F C O
   one := h1Unit F C O
   inv := h1Inverse F C O
-  mul_assoc := L.assoc
-  one_mul := L.unit_left
-  mul_one := L.unit_right
+  mul_assoc := H1GroupLaws.assoc F C O
+  one_mul := H1GroupLaws.unit_left F C O
+  mul_one := H1GroupLaws.unit_right F C O
   inv_mul_cancel := L.inverse_left
-  mul_comm := L.commutative
+  mul_comm := H1GroupLaws.commutative F C O
 
 /-- The source action law refers to the fixed native quotient operations. -/
 structure TwistingCoherence (O : BandTorsorOperations F C)

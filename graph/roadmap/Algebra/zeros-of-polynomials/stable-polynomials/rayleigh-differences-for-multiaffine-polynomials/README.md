@@ -5,6 +5,8 @@ For a nonzero real multiaffine polynomial, a sign test on real space detects whe
 - [Rayleigh difference of a polynomial](rayleigh-difference.md)
 - [Constant and linear parts of a multiaffine polynomial in one variable](constant-and-linear-parts-in-one-variable.md)
 - [Rayleigh differences after separating one variable](rayleigh-difference-in-the-remaining-variables.md)
+- [Real stability of a polynomial affine in one variable](real-stability-in-one-affine-variable.md)
+- [Nonnegative Rayleigh differences of real stable multiaffine polynomials](nonnegative-rayleigh-differences.md)
 - [The Rayleigh difference criterion for real stability](all-real-points.md)
 - [A determinant test for real stability in two variables](two-variable-determinant.md)
 

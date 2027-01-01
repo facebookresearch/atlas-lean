@@ -35,6 +35,7 @@ import Mathlib.Data.Nat.Choose.Factorization
 import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.PrimeCounting
+import MathlibExt.NumberTheory.PrimeCounting.MertensSecondTheorem
 
 /-!
 # A Mertens-type bound for a product over the first primes with one prime omitted
@@ -45,16 +46,17 @@ $$\prod_{1 \le \ell \le k+1,\ \ell \ne j} \frac{p_\ell + 1}{p_\ell} \le
 \log(p_{k+1}) \exp\Bigl(B - \frac{1}{p_j} + \frac{5}{\log p_{k+1}}\Bigr),$$
 where $B$ is the Meissel–Mertens constant.
 
-The proof is elementary. Write $S(n) = \sum_{p \le n} 1/p$ and $M(n) = \sum_{p \le n} \log p / p$.
+Write $S(n) = \sum_{p \le n} 1/p$ and $M(n) = \sum_{p \le n} \log p / p$.
 
 * Legendre's formula $\log n! = \sum_{p \le n} v_p(n!) \log p$, with
   $n/p - 1 \le v_p(n!) \le n/(p-1)$, $\theta(n) \le n \log 4$, $n! \le n^n$, $n^n/n! \le e^n$ and
   $\sum_p \log p/(p(p-1)) \le 2$, gives $\log n - 3 \le M(n) \le \log n + \log 4$ for $n \ge 1$.
 * For a constant $c$ put $G_c(n) = S(n) - \log\log n - (M(n) - \log n + c)/\log n$. Then
   $G_c(n+1) - G_c(n) = (M(n) + c)(1/\log n - 1/\log(n+1)) - (\log\log(n+1) - \log\log n)$,
-  so $G_{7/2}$ is nondecreasing and $G_{-\log 4}$ is nonincreasing on $n \ge 2$.
-* Hence $G_{7/2}$ converges, which shows that the limit defining $B$ exists, and for every
-  $x \ge 2$ we get $S(x) \le \log\log x + B + (\log 4 + 7/2)/\log x \le \log\log x + B + 5/\log x$.
+  so $G_{7/2}$ is nondecreasing on $n \ge 2$.
+* For $n \ge x \ge 2$, $G_{7/2}(x) \le G_{7/2}(n) \le S(n) - \log\log n$.
+  By Mertens' second theorem the right-hand side tends to $B$, giving
+  $S(x) \le \log\log x + B + (\log 4 + 7/2)/\log x \le \log\log x + B + 5/\log x$.
 * Finally $(p+1)/p \le e^{1/p}$, and the primes up to $p_{k+1}$ are exactly $p_1, \dots, p_{k+1}$.
 
 ## References
@@ -67,7 +69,7 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-open Filter Topology Real
+open Filter Real
 
 section Helpers
 
@@ -281,26 +283,6 @@ private lemma gF_step_ge (c : ℝ) (n : ℕ) (hn : 2 ≤ n) (h : log ((n : ℝ) 
   have := gF_succ_sub c n hn
   linarith
 
-private lemma gF_step_le (c : ℝ) (n : ℕ) (hn : 2 ≤ n) (h : mS n + c ≤ log (n : ℝ)) :
-    gF c (n + 1) ≤ gF c n := by
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hA : 0 < log (n : ℝ) := log_pos (by linarith)
-  have hAB : log (n : ℝ) < log ((n : ℝ) + 1) := log_lt_log (by linarith) (by linarith)
-  have hB : 0 < log ((n : ℝ) + 1) := hA.trans hAB
-  have hd : 0 ≤ 1 / log (n : ℝ) - 1 / log ((n : ℝ) + 1) :=
-    sub_nonneg.mpr (one_div_le_one_div_of_le hA hAB.le)
-  have hll : 1 - log (n : ℝ) / log ((n : ℝ) + 1) ≤
-      log (log ((n : ℝ) + 1)) - log (log (n : ℝ)) := by
-    rw [← log_div hB.ne' hA.ne']
-    have := one_sub_inv_le_log_of_pos (div_pos hB hA)
-    rwa [inv_div] at this
-  have hm := mul_le_mul_of_nonneg_right h hd
-  have he : log (n : ℝ) * (1 / log (n : ℝ) - 1 / log ((n : ℝ) + 1)) =
-      1 - log (n : ℝ) / log ((n : ℝ) + 1) := by
-    rw [mul_sub, mul_one_div, mul_one_div, div_self hA.ne']
-  have := gF_succ_sub c n hn
-  linarith
-
 private lemma log_succ_le (n : ℕ) (hn : 2 ≤ n) : log ((n : ℝ) + 1) ≤ log (n : ℝ) + 1 / 2 := by
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (0 : ℝ) < n := by linarith
@@ -321,68 +303,6 @@ private lemma gF_mono_from (x : ℕ) (hx : 2 ≤ x) (n : ℕ) (hn : x ≤ n) :
     have h1 := mS_ge n (by omega)
     have h2 := log_succ_le n (by omega)
     linarith
-
-private lemma log_four_pos : 0 < log (4 : ℝ) := log_pos (by norm_num)
-
-private lemma gF_antitone_from_two (n : ℕ) (hn : 2 ≤ n) :
-    gF (-log 4) n ≤ gF (-log 4) 2 := by
-  induction n, hn using Nat.le_induction with
-  | base => exact le_rfl
-  | succ n hn ih =>
-    refine (gF_step_le _ n hn ?_).trans ih
-    have := mS_le n (by omega)
-    linarith
-
-private lemma gF_le_bound (n : ℕ) (hn : 2 ≤ n) : gF (7 / 2) n ≤ gF (-log 4) 2 := by
-  refine le_trans ?_ (gF_antitone_from_two n hn)
-  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hA : 0 < log (n : ℝ) := log_pos (by linarith)
-  have := log_four_pos
-  have h : (mS n - log (n : ℝ) + -log 4) / log (n : ℝ) ≤
-      (mS n - log (n : ℝ) + 7 / 2) / log (n : ℝ) :=
-    div_le_div_of_nonneg_right (by linarith) hA.le
-  simp only [gF]
-  linarith
-
-private lemma tendsto_rS_sub :
-    Tendsto (fun n : ℕ => rS n - log (log (n : ℝ))) atTop (𝓝 meisselMertensConstant) := by
-  set u : ℕ → ℝ := fun n => gF (7 / 2) (n + 2) with hu
-  have hmono : Monotone u :=
-    monotone_nat_of_le_succ fun n => gF_step_ge _ (n + 2) (by omega) (by
-      have h1 := mS_ge (n + 2) (by omega)
-      have h2 := log_succ_le (n + 2) (by omega)
-      linarith)
-  have hbdd : BddAbove (Set.range u) :=
-    ⟨gF (-log 4) 2, by
-      rintro _ ⟨n, rfl⟩
-      exact gF_le_bound (n + 2) (by omega)⟩
-  have hL := tendsto_atTop_ciSup hmono hbdd
-  have hlog : Tendsto (fun n : ℕ => log ((n + 2 : ℕ) : ℝ)) atTop atTop :=
-    tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2))
-  have hr : Tendsto (fun n : ℕ => (mS (n + 2) - log ((n + 2 : ℕ) : ℝ) + 7 / 2) /
-      log ((n + 2 : ℕ) : ℝ)) atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => ?_) (fun n => ?_)
-      ((tendsto_const_nhds (x := log 4 + 7 / 2)).div_atTop hlog)
-    · have hn2 : (2 : ℝ) ≤ ((n + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ n + 2)
-      have hA : 0 < log ((n + 2 : ℕ) : ℝ) := log_pos (by linarith)
-      have := mS_ge (n + 2) (by omega)
-      exact div_nonneg (by linarith) hA.le
-    · have hn2 : (2 : ℝ) ≤ ((n + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ n + 2)
-      have hA : 0 < log ((n + 2 : ℕ) : ℝ) := log_pos (by linarith)
-      have := mS_le (n + 2) (by omega)
-      exact div_le_div_of_nonneg_right (by linarith) hA.le
-  have h : Tendsto (fun n : ℕ => rS (n + 2) - log (log ((n + 2 : ℕ) : ℝ))) atTop
-      (𝓝 (⨆ n, u n)) := by
-    have := hL.add hr
-    rw [add_zero] at this
-    refine this.congr fun n => ?_
-    simp only [hu, gF]
-    ring
-  have h2 : Tendsto (fun n : ℕ => rS n - log (log (n : ℝ))) atTop (𝓝 (⨆ n, u n)) :=
-    (tendsto_add_atTop_iff_nat (f := fun n : ℕ => rS n - log (log (n : ℝ))) 2).mp h
-  have hm : meisselMertensConstant = ⨆ n, u n := h2.limUnder_eq
-  rw [hm]
-  exact h2
 
 private lemma log_four_lt : log (4 : ℝ) < 3 / 2 := by
   have h4 : log (4 : ℝ) = 2 * log 2 := by
@@ -410,7 +330,7 @@ private lemma rS_le (x : ℕ) (hx : 2 ≤ x) :
       div_le_div_of_nonneg_right (by linarith) hlx.le
     simp only [gF] at h1
     linarith
-  have := ge_of_tendsto tendsto_rS_sub hev
+  have := ge_of_tendsto tendsto_sum_primesLE_one_div_sub_log_log hev
   linarith
 
 /-- The primes up to `p_{k+1}` are exactly `p_1, …, p_{k+1}`. -/

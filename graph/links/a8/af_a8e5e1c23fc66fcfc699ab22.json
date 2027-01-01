@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/duality-of-lp-spaces/positive-lp-functionals-from-order-intervals.md"}], "id": "af_a8e5e1c23fc66fcfc699ab22", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "MathlibExt.Analysis.FunctionalAnalysis.realDualJordan", "relation": "variant"}]}}}

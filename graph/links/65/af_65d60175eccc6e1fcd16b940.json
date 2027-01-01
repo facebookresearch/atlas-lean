@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/encoded-quantum-circuit-semantics/gate-unitarity.md"}], "id": "af_65d60175eccc6e1fcd16b940", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.gateMatrix_mem_unitaryGroup"}}]}

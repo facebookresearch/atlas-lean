@@ -23,8 +23,10 @@ in each pair are scalar Clifford units. This includes $p=q=1$.
 ## Proof depends on
 
 - [Block rotations in the identity component of an orthogonal group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/maximal-compact-block-rotations.md)
-- [Maximal compact preimage under a finite Lie group cover](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/maximal-compact-preimage-under-a-finite-lie-cover.md)
-- [Double covers by Spin and reduced Spin](pin-and-spin-double-cover-exact-sequences.md)
+- [A covering with finite fibres is proper](../../../../Topology/algebraic-topology/covering-spaces-and-quotient-coverings/is-proper-map-iff-finite-preimage-single.md), for the compactness of $K_{p,q}$
+- [Double covers by Spin and reduced Spin](pin-and-spin-double-cover-exact-sequences.md), also for the kernels $\{\pm1\}$ of the Euclidean covers and $\mathrm{Spin}(0,q)\cong\mathrm{Spin}(q)$
+- [Pin, Spin and reduced Spin groups](pin-spin-and-spinc-groups-definitions.md), for the description of $\mathrm{Pin}(p,q)$ by products of vectors with $Q=\pm1$
+- [The algebra presented by a quadratic form](../../../multilinear-algebra/clifford-algebras/the-algebra-presented-by-a-quadratic-form.md), for the algebra maps $C\ell(p,0)\to C\ell(p,q)$ and $C\ell(0,q)\to C\ell(p,q)$ induced by the two coordinate subspaces
 - [Spin in dimension one](spin-in-dimension-one.md)
 - [Compactness of the Euclidean spin group](compactness-of-euclidean-spin.md)
 - [A path between the two elements of the spin kernel](path-between-the-spin-kernel-elements.md)
@@ -32,7 +34,7 @@ in each pair are scalar Clifford units. This includes $p=q=1$.
 
 ## Expansion
 
-For $p+q\ge3$ verify the connected semisimple finite-cover hypotheses, then identify the inverse image of the maximal compact block subgroup and the kernel of the product of compact spin factors. For $p=q=1$ use the separate cover $\mathbb R^\times\to\mathbb R_{>0}$, $u\mapsto u^2$, with compact kernel $\{1,-1\}$.
+The steps of the proof have pages, listed above. It remains to compare the statement with Theorem 5.3.7(ii) of the notes of Varadarajan cited below.
 
 ## Sources
 

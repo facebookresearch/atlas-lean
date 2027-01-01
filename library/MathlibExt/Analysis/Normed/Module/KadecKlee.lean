@@ -245,8 +245,9 @@ theorem tendsto_iff_tendsto_weakSpace_and_tendsto_norm {u : ℕ → E} {x : E} :
         (𝓝 (toWeakSpace ℝ E x)) ∧
         Tendsto (fun n => ‖u n‖) atTop (𝓝 ‖x‖) := by
   refine ⟨fun h =>
-    ⟨MathlibExt.Analysis.Normed.Module.WeakConvergence.tendsto_weakSpace_of_forall_tendsto
-      (𝕜 := ℝ) (fun f => (f.continuous.tendsto x).comp h),
+    ⟨(WeakBilin.tendsto_iff_forall_eval_tendsto (topDualPairing ℝ E).flip
+      (separatingDual_iff_injective.mp (inferInstance : SeparatingDual ℝ E))).mpr
+      (fun f => (f.continuous.tendsto x).comp h),
     (continuous_norm.tendsto x).comp h⟩, fun h => ?_⟩
   exact tendsto_of_tendsto_weakSpace_and_tendsto_norm h.1 h.2
 

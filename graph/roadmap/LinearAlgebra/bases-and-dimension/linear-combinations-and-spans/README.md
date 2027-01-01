@@ -9,6 +9,9 @@ For the single generator $(2,0)$ in the integer plane, the combination map sends
 ## Statements
 
 - [The image of the linear combination map](the-image-of-the-linear-combination-map.md) (`Finsupp.range_linearCombination`)
+- [Membership in the span of one vector](membership-in-the-span-of-one-vector.md) (`Submodule.mem_span_singleton`)
+- [The linear combination map for a finite family](linear-combination-map-for-a-finite-family.md): the map on all coefficient functions for a finite index set.
+- [Agreement of linear combination maps on a finite index set](agreement-of-linear-combination-maps-on-a-finite-index-set.md): compatibility with the finitely supported map in the main statement.
 
 ## In Mathlib
 

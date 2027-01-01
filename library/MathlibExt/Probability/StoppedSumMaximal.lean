@@ -56,16 +56,6 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbability
 private noncomputable def maxAbs (f : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one (fun k => |f k ω|)
 
-private theorem measurable_of_isStoppingTime {ℱ : Filtration ℕ m0} {T : Ω → ℕ}
-    (hT : IsStoppingTime ℱ (fun ω => (T ω : WithTop ℕ))) : Measurable T := by
-  apply measurable_to_nat
-  intro ω
-  have hset : T ⁻¹' {T ω} = {ω' | (T ω' : WithTop ℕ) = (T ω : WithTop ℕ)} := by
-    ext ω'
-    simp [Nat.cast_inj]
-  rw [hset]
-  exact (ℱ.le (T ω)) _ (hT.measurableSet_eq (T ω))
-
 private def partialSum (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range n, X i ω
 
@@ -117,19 +107,6 @@ private theorem martingale_partialSum {X : ℕ → Ω → ℝ}
     · exact (hXi_int n).integrableOn
   rw [hsum, hsplit, hXs, add_zero]
 
-
-private theorem memLp_partialSum {Ω : Type*} {m0 : MeasurableSpace Ω}
-    {μ : Measure Ω} {X : ℕ → Ω → ℝ}
-    (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
-    (hX_meas : ∀ i, Measurable (X i))
-    (hX_sq_int : Integrable (fun ω => (X 0 ω) ^ 2) μ) (n : ℕ) :
-    MemLp (partialSum X n) 2 μ := by
-  have hXi : ∀ i, MemLp (X i) 2 μ := fun i =>
-    (memLp_two_iff_integrable_sq (hX_meas i).aestronglyMeasurable).mpr
-      (((hX_iid i 0).comp (measurable_id.pow_const 2)).integrable_iff.mpr hX_sq_int)
-  change MemLp (fun ω => ∑ i ∈ Finset.range n, X i ω) 2 μ
-  exact memLp_finsetSum (Finset.range n) (fun i _ => hXi i)
-
 omit [IsProbabilityMeasure μ] in
 private theorem memLp_maxAbs {f : ℕ → Ω → ℝ} (hf : ∀ k, MemLp (f k) 2 μ) (n : ℕ) :
     MemLp (maxAbs f n) 2 μ := by
@@ -159,18 +136,6 @@ private theorem maxAbs_sq_eq {f : ℕ → Ω → ℝ} (n : ℕ) (ω : Ω) :
     exact pow_le_pow_left₀ (abs_nonneg _)
       (Finset.le_sup' (fun k => |f k ω|) hk) 2
 
-private theorem stopped_partialSum_eq {X : ℕ → Ω → ℝ} {τ : Ω → ℕ} (n : ℕ) (ω : Ω) :
-    stoppedProcess (partialSum X) (fun ω => (τ ω : WithTop ℕ)) n ω =
-      partialSum X (min n (τ ω)) ω := by
-  by_cases h : n ≤ τ ω
-  · rw [stoppedProcess_eq_of_le (u := partialSum X)
-      (τ := fun ω => (τ ω : WithTop ℕ)) (ω := ω) (WithTop.coe_le_coe.mpr h), min_eq_left h]
-  · rw [stoppedProcess_eq_of_ge (u := partialSum X)
-      (τ := fun ω => (τ ω : WithTop ℕ)) (ω := ω)
-      (WithTop.coe_le_coe.mpr (not_le.mp h).le),
-      min_eq_right (not_le.mp h).le]
-    rfl
-
 private theorem martingale_stoppedProcess {f : ℕ → Ω → ℝ} {ℱ : Filtration ℕ m0}
     (hmart : Martingale f ℱ μ) {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ) :
     Martingale (stoppedProcess f τ) ℱ μ := by
@@ -183,17 +148,6 @@ private theorem martingale_stoppedProcess {f : ℕ → Ω → ℝ} {ℱ : Filtra
   rw [heq] at hneg
   simpa only [neg_neg] using hneg.neg
 
-omit [IsProbabilityMeasure μ] in
-private theorem integrable_min_natCast {ℱ : Filtration ℕ m0} {τ : Ω → ℕ}
-    (hT : IsStoppingTime ℱ (fun ω => (τ ω : WithTop ℕ)))
-    (hτ_int : Integrable (fun ω => (τ ω : ℝ)) μ) (n : ℕ) :
-    Integrable (fun ω => ((min n (τ ω) : ℕ) : ℝ)) μ := by
-  have hmeas : Measurable (fun ω => ((min n (τ ω) : ℕ) : ℝ)) :=
-    Nat.cast_continuous.measurable.comp (measurable_const.min (measurable_of_isStoppingTime hT))
-  exact hτ_int.mono' hmeas.aestronglyMeasurable (Eventually.of_forall fun ω => by
-    rw [Real.norm_of_nonneg (Nat.cast_nonneg (min n (τ ω)))]
-    exact Nat.cast_le.mpr (min_le_right _ _))
-
 private theorem integral_maxAbs_stopped_partialSum_sq_le {X : ℕ → Ω → ℝ}
     (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
     (hX_meas : ∀ i, Measurable (X i)) (hX_int : Integrable (X 0) μ)
@@ -202,41 +156,27 @@ private theorem integral_maxAbs_stopped_partialSum_sq_le {X : ℕ → Ω → ℝ
     (hIndep : ∀ k, Indep (ℱ k) (MeasurableSpace.comap (X k) inferInstance) μ)
     (hadapt : ∀ k, Measurable[ℱ (k + 1)] (X k))
     {τ : Ω → ℕ} (hT : IsStoppingTime ℱ (fun ω => (τ ω : WithTop ℕ)))
-    (hτ_int : Integrable (fun ω => (τ ω : ℝ)) μ) (n : ℕ) :
+    (hτ_int : Integrable (fun ω => (τ ω : ℝ)) μ)
+    (hL2 : ∀ k, MemLp (stoppedProcess (partialSum X) (fun ω => (τ ω : WithTop ℕ)) k) 2 μ)
+    (n : ℕ) :
     ∫ ω, (maxAbs (stoppedProcess (partialSum X) (fun ω => (τ ω : WithTop ℕ))) n ω) ^ 2 ∂μ ≤
       4 * ((∫ ω, (X 0 ω) ^ 2 ∂μ) * (∫ ω, (τ ω : ℝ) ∂μ)) := by
   let g := stoppedProcess (partialSum X) (fun ω => (τ ω : WithTop ℕ))
   have hS := martingale_partialSum hX_iid hX_meas hX_int hmean hIndep hadapt
   have hg : Martingale g ℱ μ := martingale_stoppedProcess hS hT
-  have hL2 : ∀ k, MemLp (g k) 2 μ := fun k =>
-    memLp_stoppedProcess hT (memLp_partialSum hX_iid hX_meas hX_sq_int) k
-  have hminStop : IsStoppingTime ℱ (fun ω => ((min n (τ ω) : ℕ) : WithTop ℕ)) := by
-    have heq : (fun ω => ((min n (τ ω) : ℕ) : WithTop ℕ)) =
-        fun ω => min (τ ω : WithTop ℕ) (n : WithTop ℕ) := by
-      funext ω
-      by_cases h : n ≤ τ ω
-      · rw [min_eq_left h]
-        exact (min_eq_right (WithTop.coe_le_coe.mpr h)).symm
-      · rw [min_eq_right (not_le.mp h).le]
-        exact (min_eq_left (WithTop.coe_le_coe.mpr (not_le.mp h).le)).symm
-    rw [heq]
-    exact hT.min_const n
+  have hmin : Integrable (fun ω => ((min n (τ ω) : ℕ) : ℝ)) μ := by
+    simp only [Nat.cast_min]
+    exact (integrable_const (n : ℝ)).inf hτ_int
   have hwald := wald_second_equation hX_iid hX_int hmean hX_sq_int
-    (T := fun ω => min n (τ ω)) hminStop (fun k => (hIndep k).symm) hadapt
-    (integrable_min_natCast hT hτ_int n)
-  have hgn : (fun ω => (g n ω) ^ 2) =
-      fun ω => (∑ i ∈ Finset.range (min n (τ ω)), X i ω) ^ 2 := by
-    funext ω
-    change (stoppedProcess (partialSum X) (fun ω => (τ ω : WithTop ℕ)) n ω) ^ 2 = _
-    rw [stopped_partialSum_eq]
-    rfl
+    (T := fun ω => min n (τ ω)) ((isStoppingTime_const ℱ n).min hT)
+    (fun k => (hIndep k).symm) hadapt hmin
   have hE : ∫ ω, ((min n (τ ω) : ℕ) : ℝ) ∂μ ≤ ∫ ω, (τ ω : ℝ) ∂μ :=
-    integral_mono_ae (integrable_min_natCast hT hτ_int n) hτ_int
+    integral_mono_ae hmin hτ_int
       (Eventually.of_forall fun ω => Nat.cast_le.mpr (min_le_right _ _))
   calc ∫ ω, (maxAbs g n ω) ^ 2 ∂μ ≤ 4 * ∫ ω, (g n ω) ^ 2 ∂μ :=
       hg.doob_sq_maximal_ineq hL2 n
-    _ = 4 * ((∫ ω, (X 0 ω) ^ 2 ∂μ) * ∫ ω, ((min n (τ ω) : ℕ) : ℝ) ∂μ) := by
-      rw [hgn, hwald]
+    _ = 4 * ((∫ ω, (X 0 ω) ^ 2 ∂μ) * ∫ ω, ((min n (τ ω) : ℕ) : ℝ) ∂μ) :=
+      congrArg (4 * ·) hwald
     _ ≤ 4 * ((∫ ω, (X 0 ω) ^ 2 ∂μ) * ∫ ω, (τ ω : ℝ) ∂μ) :=
       mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_left hE (integral_nonneg fun ω => sq_nonneg _)) (by norm_num)
@@ -248,10 +188,9 @@ private theorem maxAbs_stopped_eq {X : ℕ → Ω → ℝ} {τ : Ω → ℕ}
   unfold maxAbs
   apply le_antisymm
   · apply Finset.sup'_le
-    intro k hk
-    rw [stopped_partialSum_eq]
+    intro k _
     exact Finset.le_sup' (fun j => |partialSum X j ω|)
-      (Finset.mem_range.mpr (Nat.lt_succ_of_le (min_le_right _ _)))
+      (Finset.mem_range.mpr (Nat.lt_succ_of_le (min_le_right k (τ ω))))
   · apply Finset.sup'_le
     intro k hk
     have hkτ : k ≤ τ ω := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -314,9 +253,12 @@ private theorem integrable_sup_stopped_partialSum_sq_of_integrable_tau {X : ℕ 
     Integrable (fun ω => (Finset.range (τ ω + 1)).sup'
       ⟨0, Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.zero_le _))⟩
       (fun k => (partialSum X k ω) ^ 2)) μ := by
+  have hX0 : MemLp (X 0) 2 μ :=
+    (memLp_two_iff_integrable_sq hX_int.aestronglyMeasurable).mpr hX_sq_int
   have hG2 : ∀ k, MemLp
-      (stoppedProcess (partialSum X) (fun ω => (τ ω : WithTop ℕ)) k) 2 μ := fun k =>
-    memLp_stoppedProcess hT (memLp_partialSum hX_iid hX_meas hX_sq_int) k
+      (stoppedProcess (partialSum X) (fun ω => (τ ω : WithTop ℕ)) k) 2 μ :=
+    memLp_stoppedProcess hT fun n =>
+      memLp_finsetSum (Finset.range n) fun i _ => (hX_iid i 0).memLp_iff.mpr hX0
   have hU : Integrable (fun ω => (maxAbs (partialSum X) (τ ω) ω) ^ 2) μ :=
     integrable_of_uniform_integral_bound
       (F := fun n ω => (maxAbs (stoppedProcess (partialSum X)
@@ -324,8 +266,8 @@ private theorem integrable_sup_stopped_partialSum_sq_of_integrable_tau {X : ℕ 
       (fun n => (memLp_maxAbs hG2 n).integrable_sq)
       (fun n ω => sq_nonneg _) (fun ω => sq_nonneg _)
       (fun ω => (tendsto_maxAbs_stopped (X := X) (τ := τ) ω).pow 2)
-      (fun n => integral_maxAbs_stopped_partialSum_sq_le hX_iid hX_meas hX_int
-        hX_sq_int hmean hIndep hadapt hT hτ_int n)
+      (integral_maxAbs_stopped_partialSum_sq_le hX_iid hX_meas hX_int
+        hX_sq_int hmean hIndep hadapt hT hτ_int hG2)
   exact hU.congr (Eventually.of_forall fun ω => maxAbs_sq_eq (τ ω) ω)
 
 private theorem integrable_stopped_partialSum_sq_of_integrable_tau {X : ℕ → Ω → ℝ}

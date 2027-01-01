@@ -23,15 +23,27 @@ The statement assumes a solution; it does not assert that one exists. Existence 
 - [Martingale problems](../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
 - [Pitman's merger rate](merger-rate.md)
 - [Generator of the Λ-coalescent block-counting process](block-counting-generator.md)
+- [Generator](../multiple-merger-coalescents/site-frequency-spectrum-under-coalescents/generator.md)
+- [Path of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 
 ## Proof depends on
 
 - [Pitman's consistency relation](merger-rate-consistent.md)
-
-## Expansion
-
-1. The generator identity, by expanding $x(x + y(1 - x))^n + (1 - x)(x(1 - y))^n - x^n$ in powers of $y$ and integrating against $y^{-2} \Lambda(dy)$, with the atom at $0$ giving the Kingman term. Check the identity symbolically for $n \le 4$ and for $\Lambda = \delta_0$, $\delta_1$ and the uniform measure.
-2. The duality from the generator identity for any solution of the martingale problem, with the solution carried as a hypothesis.
+- [Binomial theorem in a commutative semiring](../../../Combinatorics/binomial-coefficients/binomial-sums/binomial-theorem.md)
+- [Moment duality with Kingman's coalescent](../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-pow.md)
+- [Kingman's coalescent](merger-rate-dirac-zero.md)
+- [The star coalescent merges at total rate one](../multiple-merger-coalescents/site-frequency-spectrum-under-coalescents/total-merger-rate-dirac-one.md)
+- [Merger rates of the Bolthausen–Sznitman coalescent](merger-rate-volume.md)
+- [Λ-coalescent block-counting generator is a rate matrix](is-rate-matrix-block-counting-generator.md)
+- [The Λ-coalescent rate matrix on partitions of a finite sample](the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
+- [Transition semigroup of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
+- [Transition probabilities of the constructed chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-eq.md)
+- [Kolmogorov backward equation](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/has-deriv-at-ctmc-transition-backward.md)
+- [Moment closure for polynomial-preserving generators](../../../Probability/markov-chains/martingale-problems/polynomial-preserving-generators-and-moment-clos.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Uniqueness in Pitman's representation](eq-of-merger-rate-eq.md)
+- [Uniqueness for martingale problems on a metric space by duality](../../../Probability/markov-chains/martingale-problems/uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md)
 
 ## Sources
 

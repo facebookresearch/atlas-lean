@@ -22,7 +22,8 @@ import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.Topology.MetricSpace.Thickening
-import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry1Powersum
+public import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry1Powersum
+import MathlibExt.NumberTheory.LSeries.PrimeLog
 
 /-!
 # The classical zero-free region of the Riemann zeta function
@@ -71,7 +72,7 @@ open MetaMathlibExt (bernoulliKernel bernoulliKernel_norm_le)
 
 /-- Maximum modulus principle on a closed disc: a bound on the boundary circle holds on the whole
 closed disc. -/
-private lemma norm_le_of_forall_mem_sphere {f : ℂ → ℂ} {s0 : ℂ} {R C : ℝ} (hR : 0 < R)
+lemma norm_le_of_forall_mem_sphere {f : ℂ → ℂ} {s0 : ℂ} {R C : ℝ} (hR : 0 < R)
     (hf : DifferentiableOn ℂ f (closedBall s0 R)) (hC : ∀ z ∈ sphere s0 R, ‖f z‖ ≤ C) :
     ∀ z ∈ closedBall s0 R, ‖f z‖ ≤ C := by
   intro z hz
@@ -82,13 +83,12 @@ private lemma norm_le_of_forall_mem_sphere {f : ℂ → ℂ} {s0 : ℂ} {R C : �
   · rwa [frontier_ball s0 hR.ne']
   · rwa [closure_ball s0 hR.ne']
 
-/-- The zero-free case of Landau's lemma. If `g` is holomorphic on the closed disc of radius `R`
-around `s0`, has no zero in the closed disc of radius `R / 3`, and satisfies
-`‖g z‖ ≤ exp M * ‖g s0‖` on the boundary circle, then `‖g'(s) / g(s)‖ ≤ 72 M / R` whenever
-`‖s - s0‖ ≤ R / 6`. The proof takes a holomorphic logarithm `h` of `g / g s0` on the disc of radius
-`R / 3` (a primitive of `g' / g`), bounds `‖h‖` by the Borel–Carathéodory theorem since
-`Re h ≤ M`, and bounds `h'` by a Cauchy estimate. -/
-private lemma norm_deriv_div_le {g : ℂ → ℂ} {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
+/-- **Zero-free case of Landau's lemma.** Let $g : \mathbb C \to \mathbb C$ be complex
+differentiable on the closed disc of radius $R > 0$ around $s_0$ and nonvanishing on the
+concentric closed disc of radius $R/3$. Suppose $M > 0$ and
+$|g(z)| \le e^M |g(s_0)|$ whenever $|z-s_0| = R$. Then for $|s-s_0| \le R/6$,
+$|g'(s)/g(s)| \le 72 M/R$. -/
+lemma norm_deriv_div_le {g : ℂ → ℂ} {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
     (hg : DifferentiableOn ℂ g (closedBall s0 R))
     (hg0 : ∀ z ∈ closedBall s0 (R / 3), g z ≠ 0)
     (hB : ∀ z ∈ sphere s0 R, ‖g z‖ ≤ Real.exp M * ‖g s0‖)
@@ -209,7 +209,7 @@ private lemma differentiableOn_dslope_and_eq {f : ℂ → ℂ} {s0 ρ : ℂ} {R 
     exact this.symm
 
 /-- Logarithmic derivative of `(z - ρ) * f₁ z`. -/
-private lemma deriv_div_eq {f f1 : ℂ → ℂ} {ρ s : ℂ} (hfz : ∀ z, f z = (z - ρ) * f1 z)
+lemma deriv_div_eq {f f1 : ℂ → ℂ} {ρ s : ℂ} (hfz : ∀ z, f z = (z - ρ) * f1 z)
     (hf1 : DifferentiableAt ℂ f1 s) (hsρ : s ≠ ρ) (hf1s : f1 s ≠ 0) :
     deriv f s / f s = 1 / (s - ρ) + deriv f1 s / f1 s := by
   have hfeq : f = fun z => (z - ρ) * f1 z := funext hfz
@@ -230,7 +230,7 @@ private lemma re_one_div_pos {w : ℂ} (hw : 0 < w.re) : 0 < (1 / w).re := by
 
 /-- Removing a zero `ρ` with `‖ρ - s0‖ ≤ R / 3` halves the constant in a bound
 `‖f z‖ ≤ A * ‖f s0‖` on the circle of radius `R` around `s0`. -/
-private lemma norm_dslope_le_half {f f1 : ℂ → ℂ} {s0 ρ : ℂ} {R A : ℝ} (hR : 0 < R)
+lemma norm_dslope_le_half {f f1 : ℂ → ℂ} {s0 ρ : ℂ} {R A : ℝ} (hR : 0 < R)
     (hρ : ρ ∈ closedBall s0 (R / 3)) (hfz : ∀ z, f z = (z - ρ) * f1 z)
     (hB : ∀ z ∈ sphere s0 R, ‖f z‖ ≤ A * ‖f s0‖) (hA : 0 ≤ A) :
     ∀ z ∈ sphere s0 R, ‖f1 z‖ ≤ (A / 2) * ‖f1 s0‖ := by
@@ -357,15 +357,15 @@ private theorem neg_re_logDeriv_le_of_zero {f : ℂ → ℂ} {s0 s ρ₀ : ℂ} 
   rw [hlog, Complex.add_re]
   linarith
 
-/-- Norm of a complex power of a positive natural number. -/
-private lemma norm_chapter7NatCpow {n : ℕ} (hn : 0 < n) (r : ℂ) :
+-- Norm of a complex power of a positive natural number.
+lemma norm_chapter7NatCpow {n : ℕ} (hn : 0 < n) (r : ℂ) :
     ‖chapter7NatCpow n r‖ = (n : ℝ) ^ r.re := by
   unfold chapter7NatCpow
   exact Complex.norm_natCast_cpow_of_pos hn r
 
-/-- The Euler–Maclaurin expansion of `ζ s` with one Bernoulli correction, valid for `s ≠ 1` and
-`Re s > -2`. -/
-private lemma riemannZeta_eq_expansion {s : ℂ} (hs1 : s ≠ 1) (hs : -2 < s.re) :
+-- The Euler–Maclaurin expansion of `ζ s` with one Bernoulli correction, valid for `s ≠ 1` and
+-- `Re s > -2`.
+lemma riemannZeta_eq_expansion {s : ℂ} (hs1 : s ≠ 1) (hs : -2 < s.re) :
     riemannZeta s = chapter7PowerSum (-s) 2 - chapter7NatCpow 2 (-s + 1) / (-s + 1)
       - chapter7NatCpow 2 (-s) / 2 - chapter7Entry1Term (-s) 2 0
       + powerSumRemainderFactor 1 (-s) * powerSumTail 1 (-s) 2 := by
@@ -376,8 +376,8 @@ private lemma riemannZeta_eq_expansion {s : ℂ} (hs1 : s ≠ 1) (hs : -2 < s.re
   rw [h]
   ring
 
-/-- The integral tail of the expansion is bounded when `Re s ≥ -3 / 2`. -/
-private lemma norm_powerSumTail_le {C : ℝ} (hC : ∀ x, ‖bernoulliKernel (2 * 1 + 1) x‖ ≤ C) {s : ℂ}
+-- The integral tail of the expansion is bounded when `Re s ≥ -3 / 2`.
+lemma norm_powerSumTail_le {C : ℝ} (hC : ∀ x, ‖bernoulliKernel (2 * 1 + 1) x‖ ≤ C) {s : ℂ}
     (hs : -3 / 2 ≤ s.re) : ‖powerSumTail 1 (-s) 2‖ ≤ 2 * C := by
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   set a : ℝ := -s.re - 3 with ha_def
@@ -419,9 +419,9 @@ private lemma two_rpow_le {x : ℝ} {n : ℕ} (hx : x ≤ n) : (2 : ℝ) ^ x ≤
   rw [← Real.rpow_natCast]
   exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hx
 
-/-- **Polynomial growth of `ζ`.** For `Re s ≥ -3 / 2` and `|Im s| ≥ 1`,
-`‖ζ s‖ ≤ C * (‖s‖ + 2) ^ 3`. -/
-private lemma norm_riemannZeta_le : ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, -3 / 2 ≤ s.re → 1 ≤ |s.im| →
+-- **Polynomial growth of `ζ`.** For `Re s ≥ -3 / 2` and `|Im s| ≥ 1`,
+-- `‖ζ s‖ ≤ C * (‖s‖ + 2) ^ 3`.
+lemma norm_riemannZeta_le : ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, -3 / 2 ≤ s.re → 1 ≤ |s.im| →
     ‖riemannZeta s‖ ≤ C * (‖s‖ + 2) ^ 3 := by
   obtain ⟨CB, hCB⟩ := bernoulliKernel_norm_le 1 one_pos
   have hCB0 : 0 ≤ CB := (norm_nonneg _).trans (hCB 0)
@@ -653,15 +653,6 @@ private lemma three_four_one {σ t : ℝ} (hσ : 1 < σ) :
     ← ((r0.mul_left 3).add (r1.mul_left 4)).tsum_add r2]
   exact tsum_nonneg fun n => re_term_vonMangoldt_comb_nonneg
 
-/-- The entire function `(s - 1) ζ(s)` does not vanish on `Re s ≥ 1`. -/
-private lemma riemannZeta₁_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) : riemannZeta₁ s ≠ 0 := by
-  rcases eq_or_ne s 1 with rfl | hs1
-  · simp
-  · intro h
-    have := riemannZeta_eq_inv_sub_mul hs1
-    rw [h, mul_zero] at this
-    exact riemannZeta_ne_zero_of_one_le_re hs this
-
 /-- **Bounded imaginary parts.** For every `T`, there is `ε > 0` such that `ζ` has no zero
 `s ≠ 1` with `|Im s| ≤ T` and `Re s > 1 - ε`; this follows by compactness from the non-vanishing of
 `(s - 1) ζ(s)` on `Re s ≥ 1`. -/
@@ -673,7 +664,7 @@ private lemma riemannZeta_ne_zero_of_abs_im_le (T : ℝ) : ∃ ε : ℝ, 0 < ε 
   have hU : IsOpen U := isOpen_ne_fun differentiable_riemannZeta₁.continuous continuous_const
   have hKU : K ⊆ U := by
     rintro _ ⟨y, _, rfl⟩
-    exact riemannZeta₁_ne_zero_of_one_le_re (by simp)
+    exact Nat.Primes.riemannZeta₁_ne_zero_of_one_le_re (by simp)
   obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open hU hKU
   refine ⟨δ, hδ, fun s hsT hsre hs1 => ?_⟩
   rcases le_or_gt 1 s.re with h | h

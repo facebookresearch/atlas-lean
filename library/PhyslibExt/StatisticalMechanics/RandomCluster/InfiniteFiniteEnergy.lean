@@ -80,59 +80,66 @@ variable {d : ℕ}
 lemma boxRestrictLE_setOpen {N m : ℕ} (hNm : N ≤ m)
     (eb : Sym2 (boxVerts d N)) (omega : ConfigSpace (Sym2 (boxVerts d m))) :
     boxRestrictLE d hNm (setOpen (innerEdgeLE d hNm eb) omega) =
-      setOpen eb (boxRestrictLE d hNm omega) := by
-  funext x
-  by_cases hx : x = eb
-  · subst x
-    simp [boxRestrictLE]
-  · have himg : innerEdgeLE d hNm x ≠ innerEdgeLE d hNm eb :=
-      fun heq => hx (dfi_innerEdgeLE_injective d hNm heq)
-    rw [boxRestrictLE, setOpen_of_ne himg, setOpen_of_ne hx]
-    rfl
+      setOpen eb (boxRestrictLE d hNm omega) :=
+  Function.update_comp_eq_of_injective omega (dfi_innerEdgeLE_injective d hNm) eb true
 
 /-- Restricting to a box commutes with forcing a box edge open. -/
 lemma boxRestrict_setOpen (N : ℕ) (eb : Sym2 (boxVerts d N))
     (omega : ConfigSpace (Sym2 (Site d))) :
     boxRestrict d N (setOpen (edgeIncl d N eb) omega) =
-      setOpen eb (boxRestrict d N omega) := by
-  funext x
-  by_cases hx : x = eb
-  · subst x
-    simp [boxRestrict]
-  · have himg : edgeIncl d N x ≠ edgeIncl d N eb :=
-      fun heq => hx (edgeIncl_injective d N heq)
-    rw [boxRestrict, setOpen_of_ne himg, setOpen_of_ne hx]
-    rfl
+      setOpen eb (boxRestrict d N omega) :=
+  Function.update_comp_eq_of_injective omega (edgeIncl_injective d N) eb true
 
 /-- Restricting to a smaller box commutes with forcing an inner edge closed. -/
 lemma boxRestrictLE_setClosed {N m : ℕ} (hNm : N ≤ m)
     (eb : Sym2 (boxVerts d N)) (omega : ConfigSpace (Sym2 (boxVerts d m))) :
     boxRestrictLE d hNm (setClosed (innerEdgeLE d hNm eb) omega) =
-      setClosed eb (boxRestrictLE d hNm omega) := by
-  funext x
-  by_cases hx : x = eb
-  · subst x
-    simp [boxRestrictLE]
-  · have himg : innerEdgeLE d hNm x ≠ innerEdgeLE d hNm eb :=
-      fun heq => hx (dfi_innerEdgeLE_injective d hNm heq)
-    rw [boxRestrictLE, setClosed_of_ne himg, setClosed_of_ne hx]
-    rfl
+      setClosed eb (boxRestrictLE d hNm omega) :=
+  Function.update_comp_eq_of_injective omega (dfi_innerEdgeLE_injective d hNm) eb false
 
 /-- Restricting to a box commutes with forcing a box edge closed. -/
 lemma boxRestrict_setClosed (N : ℕ) (eb : Sym2 (boxVerts d N))
     (omega : ConfigSpace (Sym2 (Site d))) :
     boxRestrict d N (setClosed (edgeIncl d N eb) omega) =
-      setClosed eb (boxRestrict d N omega) := by
-  funext x
-  by_cases hx : x = eb
-  · subst x
-    simp [boxRestrict]
-  · have himg : edgeIncl d N x ≠ edgeIncl d N eb :=
-      fun heq => hx (edgeIncl_injective d N heq)
-    rw [boxRestrict, setClosed_of_ne himg, setClosed_of_ne hx]
-    rfl
+      setClosed eb (boxRestrict d N omega) :=
+  Function.update_comp_eq_of_injective omega (edgeIncl_injective d N) eb false
 
 /-! ## B. Single-edge bounds in finite volume -/
+
+private lemma finite_singleEdge_preimage_bound {N m : ℕ} (hNm : N ≤ m) {p q : ℝ}
+    (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
+    (C : SimpleGraph (boxVerts d m)) [inst : DecidableRel C.Adj]
+    {μ : Measure (ConfigSpace (Sym2 (Site d)))}
+    (hμ : ∀ T : Set (ConfigSpace (Sym2 (boxVerts d m))),
+      μ.real (boxRestrict d m ⁻¹' T) =
+        ∑ ω, T.indicator (fun _ => (1 : ℝ)) ω * bcProb (boxGraph d m) C p q ω)
+    (eb : Sym2 (boxVerts d N)) (b : Bool) (S : Set (ConfigSpace (Sym2 (boxVerts d N)))) :
+    cFE p q * μ.real (boxRestrict d N ⁻¹' ((if b then setOpen eb else setClosed eb) ⁻¹' S)) ≤
+      μ.real (boxRestrict d N ⁻¹' S) := by
+  let em := innerEdgeLE d hNm eb
+  let T := boxRestrictLE d hNm ⁻¹' S
+  have hset : setPattern {em} (fun _ => b) = if b then setOpen em else setClosed em := by
+    funext omega x
+    by_cases hx : x = em
+    · subst x
+      cases b <;> simp [setPattern]
+    · rw [setPattern_of_not_mem _ (by simpa using hx)]
+      split
+      · exact (setOpen_of_ne hx omega).symm
+      · exact (setClosed_of_ne hx omega).symm
+  have hevent : boxRestrict d N ⁻¹' S = boxRestrict d m ⁻¹' T := by
+    ext omega
+    simp only [Set.mem_preimage, T, boxRestrictLE_boxRestrict]
+  have hpreEvent : boxRestrict d N ⁻¹' ((if b then setOpen eb else setClosed eb) ⁻¹' S) =
+      boxRestrict d m ⁻¹' (setPattern {em} (fun _ => b) ⁻¹' T) := by
+    ext omega
+    simp only [Set.mem_preimage, hset, T, em]
+    split
+    · rw [boxRestrictLE_setOpen, boxRestrictLE_boxRestrict]
+    · rw [boxRestrictLE_setClosed, boxRestrictLE_boxRestrict]
+  rw [hevent, hpreEvent, hμ, hμ]
+  simpa only [Finset.card_singleton, pow_one] using
+    cFE_pow_mul_bcPreimage_le_event (boxGraph d m) C hp hp1 hq {em} (fun _ => b) T
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for opening one edge under the wired finite-volume
 measure `φ` of the box `Λ_m`: for `N ≤ m`, every edge `e` of `Λ_N` and every event `S` of `Λ_N`,
@@ -147,42 +154,12 @@ lemma wiredFinite_singleOpen_preimage_bound
           (boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S)) ≤
       (wiredFiniteMeasure d m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  let em := innerEdgeLE d hNm eb
-  let T := boxRestrictLE d hNm ⁻¹' S
-  let eta : ConfigSpace ↥({em} : Finset (Sym2 (boxVerts d m))) := fun _ => true
-  have hset : setPattern ({em} : Finset (Sym2 (boxVerts d m))) eta = setOpen em := by
-    funext omega x
-    by_cases hx : x = em
-    · subst x
-      simp [setPattern, eta]
-    · rw [setPattern_of_not_mem eta (by simpa using hx), setOpen_of_ne hx]
-  have hpreT : boxRestrictLE d hNm ⁻¹' (setOpen eb ⁻¹' S) = setOpen em ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [boxRestrictLE_setOpen]
-  have hevent : boxRestrict d N ⁻¹' S = boxRestrict d m ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, boxRestrictLE_boxRestrict]
-  have hpreEvent : boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S) =
-      boxRestrict d m ⁻¹' (setOpen em ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [boxRestrictLE_setOpen, boxRestrictLE_boxRestrict]
-  have hmeasT : MeasurableSet (boxRestrict d m ⁻¹' T) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  have hmeasPre : MeasurableSet (boxRestrict d m ⁻¹' (setOpen em ⁻¹' T)) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  rw [hevent, hpreEvent,
-    fkgq_wiredFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) T hmeasT,
-    fkgq_wiredFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) (setOpen em ⁻¹' T) hmeasPre]
-  have hbound := cFE_pow_mul_bcPreimage_le_event (boxGraph d m)
-    (boundaryCliqueGraph (boxBoundary d m)) hp hp1 hq ({em} : Finset _)
-    eta T
-  rw [hset] at hbound
-  simpa only [Finset.card_singleton, pow_one, bcProb_clique_eq_wiredFkProb] using hbound
+  refine finite_singleEdge_preimage_bound hNm hp hp1 hq
+    (boundaryCliqueGraph (boxBoundary d m)) ?_ eb true S
+  intro T
+  simpa only [bcProb_clique_eq_wiredFkProb] using
+    fkgq_wiredFiniteMeasure_real_boxRestrictEvent m hp hp1 (zero_lt_one.trans_le hq)
+      T (measurableSet_boxRestrict_preimage m T)
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for opening one edge under the free finite-volume
 measure `φ` of the box `Λ_m`: for `N ≤ m`, every edge `e` of `Λ_N` and every event `S` of `Λ_N`,
@@ -197,36 +174,12 @@ lemma freeFinite_singleOpen_preimage_bound
           (boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S)) ≤
       (freeFiniteMeasure d m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  let em := innerEdgeLE d hNm eb
-  let T := boxRestrictLE d hNm ⁻¹' S
-  let eta : ConfigSpace ↥({em} : Finset (Sym2 (boxVerts d m))) := fun _ => true
-  have hset : setPattern ({em} : Finset (Sym2 (boxVerts d m))) eta = setOpen em := by
-    funext omega x
-    by_cases hx : x = em
-    · subst x
-      simp [setPattern, eta]
-    · rw [setPattern_of_not_mem eta (by simpa using hx), setOpen_of_ne hx]
-  have hevent : boxRestrict d N ⁻¹' S = boxRestrict d m ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, boxRestrictLE_boxRestrict]
-  have hpreEvent : boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S) =
-      boxRestrict d m ⁻¹' (setOpen em ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [boxRestrictLE_setOpen, boxRestrictLE_boxRestrict]
-  have hmeasT : MeasurableSet (boxRestrict d m ⁻¹' T) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  have hmeasPre : MeasurableSet (boxRestrict d m ⁻¹' (setOpen em ⁻¹' T)) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  rw [hevent, hpreEvent,
-    freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (zero_lt_one.trans_le hq) T hmeasT,
+  refine finite_singleEdge_preimage_bound hNm hp hp1 hq
+    ⊥ ?_ eb true S
+  intro T
+  simpa only [bcProb_bot_eq_fkProb] using
     freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (zero_lt_one.trans_le hq)
-      (setOpen em ⁻¹' T) hmeasPre]
-  have hbound := cFE_pow_mul_bcPreimage_le_event (boxGraph d m)
-    (⊥ : SimpleGraph (boxVerts d m)) hp hp1 hq ({em} : Finset _) eta T
-  rw [hset] at hbound
-  simpa only [Finset.card_singleton, pow_one, bcProb_bot_eq_fkProb] using hbound
+      T (measurableSet_boxRestrict_preimage m T)
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for closing one edge under the wired finite-volume
 measure `φ` of the box `Λ_m`: for `N ≤ m`, every edge `e` of `Λ_N` and every event `S` of `Λ_N`,
@@ -241,38 +194,12 @@ lemma wiredFinite_singleClosed_preimage_bound
           (boxRestrict d N ⁻¹' (setClosed eb ⁻¹' S)) ≤
       (wiredFiniteMeasure d m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  let em := innerEdgeLE d hNm eb
-  let T := boxRestrictLE d hNm ⁻¹' S
-  let eta : ConfigSpace ↥({em} : Finset (Sym2 (boxVerts d m))) := fun _ => false
-  have hset : setPattern ({em} : Finset (Sym2 (boxVerts d m))) eta = setClosed em := by
-    funext omega x
-    by_cases hx : x = em
-    · subst x
-      simp [setPattern, eta]
-    · rw [setPattern_of_not_mem eta (by simpa using hx), setClosed_of_ne hx]
-  have hevent : boxRestrict d N ⁻¹' S = boxRestrict d m ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, boxRestrictLE_boxRestrict]
-  have hpreEvent : boxRestrict d N ⁻¹' (setClosed eb ⁻¹' S) =
-      boxRestrict d m ⁻¹' (setClosed em ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [boxRestrictLE_setClosed, boxRestrictLE_boxRestrict]
-  have hmeasT : MeasurableSet (boxRestrict d m ⁻¹' T) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  have hmeasPre : MeasurableSet (boxRestrict d m ⁻¹' (setClosed em ⁻¹' T)) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  rw [hevent, hpreEvent,
-    fkgq_wiredFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) T hmeasT,
-    fkgq_wiredFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) (setClosed em ⁻¹' T) hmeasPre]
-  have hbound := cFE_pow_mul_bcPreimage_le_event (boxGraph d m)
-    (boundaryCliqueGraph (boxBoundary d m)) hp hp1 hq ({em} : Finset _)
-    eta T
-  rw [hset] at hbound
-  simpa only [Finset.card_singleton, pow_one, bcProb_clique_eq_wiredFkProb] using hbound
+  refine finite_singleEdge_preimage_bound hNm hp hp1 hq
+    (boundaryCliqueGraph (boxBoundary d m)) ?_ eb false S
+  intro T
+  simpa only [bcProb_clique_eq_wiredFkProb] using
+    fkgq_wiredFiniteMeasure_real_boxRestrictEvent m hp hp1 (zero_lt_one.trans_le hq)
+      T (measurableSet_boxRestrict_preimage m T)
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for closing one edge under the free finite-volume
 measure `φ` of the box `Λ_m`: for `N ≤ m`, every edge `e` of `Λ_N` and every event `S` of `Λ_N`,
@@ -287,38 +214,26 @@ lemma freeFinite_singleClosed_preimage_bound
           (boxRestrict d N ⁻¹' (setClosed eb ⁻¹' S)) ≤
       (freeFiniteMeasure d m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  let em := innerEdgeLE d hNm eb
-  let T := boxRestrictLE d hNm ⁻¹' S
-  let eta : ConfigSpace ↥({em} : Finset (Sym2 (boxVerts d m))) := fun _ => false
-  have hset : setPattern ({em} : Finset (Sym2 (boxVerts d m))) eta = setClosed em := by
-    funext omega x
-    by_cases hx : x = em
-    · subst x
-      simp [setPattern, eta]
-    · rw [setPattern_of_not_mem eta (by simpa using hx), setClosed_of_ne hx]
-  have hevent : boxRestrict d N ⁻¹' S = boxRestrict d m ⁻¹' T := by
-    ext omega
-    simp only [Set.mem_preimage, T, boxRestrictLE_boxRestrict]
-  have hpreEvent : boxRestrict d N ⁻¹' (setClosed eb ⁻¹' S) =
-      boxRestrict d m ⁻¹' (setClosed em ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage, T, em]
-    rw [boxRestrictLE_setClosed, boxRestrictLE_boxRestrict]
-  have hmeasT : MeasurableSet (boxRestrict d m ⁻¹' T) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  have hmeasPre : MeasurableSet (boxRestrict d m ⁻¹' (setClosed em ⁻¹' T)) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  rw [hevent, hpreEvent,
-    freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (zero_lt_one.trans_le hq) T hmeasT,
+  refine finite_singleEdge_preimage_bound hNm hp hp1 hq
+    ⊥ ?_ eb false S
+  intro T
+  simpa only [bcProb_bot_eq_fkProb] using
     freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (zero_lt_one.trans_le hq)
-      (setClosed em ⁻¹' T) hmeasPre]
-  have hbound := cFE_pow_mul_bcPreimage_le_event (boxGraph d m)
-    (⊥ : SimpleGraph (boxVerts d m)) hp hp1 hq ({em} : Finset _) eta T
-  rw [hset] at hbound
-  simpa only [Finset.card_singleton, pow_one, bcProb_bot_eq_fkProb] using hbound
+      T (measurableSet_boxRestrict_preimage m T)
 
 /-! ## C. Cylinder bounds in infinite volume -/
+
+/-- If probability measures `φₙ` on configurations over a countable set converge weakly to a
+probability measure `μ`, `A` and `B` are clopen events, and `c · φₙ(A) ≤ φₙ(B)` for all large `n`,
+then `c · μ(A) ≤ μ(B)`. -/
+private lemma mul_real_le_of_weakConvergesTo {E : Type*} [Countable E]
+    {phi : ℕ → ProbabilityMeasure (ConfigSpace E)} {mu : ProbabilityMeasure (ConfigSpace E)}
+    (hconv : WeakConvergesTo phi mu) {c : ℝ}
+    {A B : Set (ConfigSpace E)} (hA : IsClopen A) (hB : IsClopen B)
+    (h : ∀ᶠ n in atTop, c * (phi n : Measure _).real A ≤ (phi n : Measure _).real B) :
+    c * (mu : Measure _).real A ≤ (mu : Measure _).real B :=
+  le_of_tendsto_of_tendsto ((hconv.tendsto_real_of_isClopen hA).const_mul c)
+    (hconv.tendsto_real_of_isClopen hB) h
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for opening one box edge under the wired
 infinite-volume measure `φ`, on box events: for every edge `e` of `Λ_N` and every event `S` of
@@ -332,17 +247,10 @@ lemma wiredInfinite_singleOpen_cylinder_bound
           (boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S)) ≤
       (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  obtain ⟨phi, hphi, hconv⟩ :=
-    wiredInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
-  have hpre := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N (setOpen eb ⁻¹' S))
-  have hbase := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N S)
-  have hc : Tendsto (fun _ : ℕ => cFE p q) atTop (𝓝 (cFE p q)) := tendsto_const_nhds
-  have hlhs := hc.mul hpre
-  apply le_of_tendsto_of_tendsto hlhs hbase
-  filter_upwards [hphi.tendsto_atTop.eventually (eventually_ge_atTop N)] with n hn
-  exact wiredFinite_singleOpen_preimage_bound N (phi n) hn hp hp1 hq eb S
+  obtain ⟨phi, hphi, hconv⟩ := wiredInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
+  exact mul_real_le_of_weakConvergesTo hconv (isClopen_boxRestrict_preimage N _)
+    (isClopen_boxRestrict_preimage N S) ((hphi.tendsto_atTop.eventually_ge_atTop N).mono
+      fun n hn => wiredFinite_singleOpen_preimage_bound N (phi n) hn hp hp1 hq eb S)
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for opening one box edge under the free
 infinite-volume measure `φ`, on box events: for every edge `e` of `Λ_N` and every event `S` of
@@ -356,17 +264,10 @@ lemma freeInfinite_singleOpen_cylinder_bound
           (boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S)) ≤
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  obtain ⟨phi, hphi, hconv⟩ :=
-    freeInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
-  have hpre := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N (setOpen eb ⁻¹' S))
-  have hbase := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N S)
-  have hc : Tendsto (fun _ : ℕ => cFE p q) atTop (𝓝 (cFE p q)) := tendsto_const_nhds
-  have hlhs := hc.mul hpre
-  apply le_of_tendsto_of_tendsto hlhs hbase
-  filter_upwards [hphi.tendsto_atTop.eventually (eventually_ge_atTop N)] with n hn
-  exact freeFinite_singleOpen_preimage_bound N (phi n) hn hp hp1 hq eb S
+  obtain ⟨phi, hphi, hconv⟩ := freeInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
+  exact mul_real_le_of_weakConvergesTo hconv (isClopen_boxRestrict_preimage N _)
+    (isClopen_boxRestrict_preimage N S) ((hphi.tendsto_atTop.eventually_ge_atTop N).mono
+      fun n hn => freeFinite_singleOpen_preimage_bound N (phi n) hn hp hp1 hq eb S)
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for closing one box edge under the wired
 infinite-volume measure `φ`, on box events: for every edge `e` of `Λ_N` and every event `S` of
@@ -380,16 +281,10 @@ lemma wiredInfinite_singleClosed_cylinder_bound
           (boxRestrict d N ⁻¹' (setClosed eb ⁻¹' S)) ≤
       (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  obtain ⟨phi, hphi, hconv⟩ :=
-    wiredInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
-  have hpre := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N (setClosed eb ⁻¹' S))
-  have hbase := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N S)
-  have hc : Tendsto (fun _ : ℕ => cFE p q) atTop (𝓝 (cFE p q)) := tendsto_const_nhds
-  apply le_of_tendsto_of_tendsto (hc.mul hpre) hbase
-  filter_upwards [hphi.tendsto_atTop.eventually (eventually_ge_atTop N)] with n hn
-  exact wiredFinite_singleClosed_preimage_bound N (phi n) hn hp hp1 hq eb S
+  obtain ⟨phi, hphi, hconv⟩ := wiredInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
+  exact mul_real_le_of_weakConvergesTo hconv (isClopen_boxRestrict_preimage N _)
+    (isClopen_boxRestrict_preimage N S) ((hphi.tendsto_atTop.eventually_ge_atTop N).mono
+      fun n hn => wiredFinite_singleClosed_preimage_bound N (phi n) hn hp hp1 hq eb S)
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for closing one box edge under the free
 infinite-volume measure `φ`, on box events: for every edge `e` of `Λ_N` and every event `S` of
@@ -403,16 +298,10 @@ lemma freeInfinite_singleClosed_cylinder_bound
           (boxRestrict d N ⁻¹' (setClosed eb ⁻¹' S)) ≤
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  obtain ⟨phi, hphi, hconv⟩ :=
-    freeInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
-  have hpre := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N (setClosed eb ⁻¹' S))
-  have hbase := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N S)
-  have hc : Tendsto (fun _ : ℕ => cFE p q) atTop (𝓝 (cFE p q)) := tendsto_const_nhds
-  apply le_of_tendsto_of_tendsto (hc.mul hpre) hbase
-  filter_upwards [hphi.tendsto_atTop.eventually (eventually_ge_atTop N)] with n hn
-  exact freeFinite_singleClosed_preimage_bound N (phi n) hn hp hp1 hq eb S
+  obtain ⟨phi, hphi, hconv⟩ := freeInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
+  exact mul_real_le_of_weakConvergesTo hconv (isClopen_boxRestrict_preimage N _)
+    (isClopen_boxRestrict_preimage N S) ((hphi.tendsto_atTop.eventually_ge_atTop N).mono
+      fun n hn => freeFinite_singleClosed_preimage_bound N (phi n) hn hp hp1 hq eb S)
 
 /-- Forcing a pattern on `insert e I` is forcing it on `I` and then forcing edge `e`. -/
 lemma setPattern_insert_eq
@@ -426,27 +315,38 @@ lemma setPattern_insert_eq
       else setClosed e (setPattern I etaI psi) := by
   dsimp only
   funext x
-  by_cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ = true
-  · simp only [heta, ite_true]
-    by_cases hxe : x = e
-    · subst x
-      simp [setPattern, he, heta]
-    · by_cases hxI : x ∈ I
-      · rw [setOpen_of_ne hxe]
-        simp [setPattern, hxI, hxe]
-      · rw [setOpen_of_ne hxe]
-        simp [setPattern, hxI, hxe]
-  · have heta0 : eta ⟨e, Finset.mem_insert_self e I⟩ = false :=
-      Bool.eq_false_of_not_eq_true heta
-    simp only [heta0, Bool.false_eq_true, ite_false]
-    by_cases hxe : x = e
-    · subst x
-      simp [setPattern, he, heta0]
-    · by_cases hxI : x ∈ I
-      · rw [setClosed_of_ne hxe]
-        simp [setPattern, hxI, hxe]
-      · rw [setClosed_of_ne hxe]
-        simp [setPattern, hxI, hxe]
+  by_cases hxe : x = e
+  · subst x
+    cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ <;> simp [setPattern, he, heta]
+  · split
+    · rw [setOpen_of_ne hxe]
+      simp [setPattern, hxe]
+    · rw [setClosed_of_ne hxe]
+      simp [setPattern, hxe]
+
+private lemma pattern_preimage_bound_of_single {V : Type*} [inst : DecidableEq V]
+    (P : Set (ConfigSpace (Sym2 V)) → ℝ) {c : ℝ} (hc : 0 ≤ c)
+    (hopen : ∀ e S, c * P (setOpen e ⁻¹' S) ≤ P S)
+    (hclosed : ∀ e S, c * P (setClosed e ⁻¹' S) ≤ P S)
+    (I : Finset (Sym2 V)) (eta : ConfigSpace ↥I) (S : Set (ConfigSpace (Sym2 V))) :
+    c ^ I.card * P (setPattern I eta ⁻¹' S) ≤ P S := by
+  induction I using Finset.induction generalizing S with
+  | empty =>
+      have hset : setPattern ∅ eta = id := funext (setPattern_empty eta)
+      simp [hset]
+  | @insert e I he ih =>
+      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
+      let force := if eta ⟨e, Finset.mem_insert_self e I⟩ then setOpen e else setClosed e
+      have hpre : setPattern (insert e I) eta ⁻¹' S = setPattern I etaI ⁻¹' (force ⁻¹' S) := by
+        ext psi
+        simp only [Set.mem_preimage, setPattern_insert_eq he, etaI, force, ite_apply]
+      have hone : c * P (force ⁻¹' S) ≤ P S := by
+        unfold force
+        split
+        · exact hopen e S
+        · exact hclosed e S
+      rw [Finset.card_insert_of_notMem he, pow_succ', mul_assoc, hpre]
+      exact (mul_le_mul_of_nonneg_left (ih etaI (force ⁻¹' S)) hc).trans hone
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for forcing a pattern under the wired
 infinite-volume measure `φ`, on box events: for every set `I` of edges of `Λ_N`, every pattern `η`
@@ -461,63 +361,11 @@ lemma wiredInfinite_pattern_cylinder_bound
           (boxRestrict d N ⁻¹' (setPattern I eta ⁻¹' S)) ≤
       (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  induction I using Finset.induction generalizing S with
-  | empty =>
-      simp only [Finset.card_empty, pow_zero, one_mul]
-      have hset : setPattern ∅ eta = id := by
-        funext psi
-        exact setPattern_empty eta psi
-      rw [hset]
-      rfl
-  | @insert e I he ih =>
-      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
-      have hdecomp := setPattern_insert_eq he eta
-      rw [Finset.card_insert_of_notMem he, pow_succ]
-      by_cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ = true
-      · have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setOpen e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta, ite_true, etaI]
-        rw [hpre]
-        have hih := ih etaI (setOpen e ⁻¹' S)
-        have hone := wiredInfinite_singleOpen_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setOpen e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hone
-      · have heta0 : eta ⟨e, Finset.mem_insert_self e I⟩ = false :=
-          Bool.eq_false_of_not_eq_true heta
-        have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setClosed e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta0, Bool.false_eq_true,
-            ite_false, etaI]
-        rw [hpre]
-        have hih := ih etaI (setClosed e ⁻¹' S)
-        have hclosed := wiredInfinite_singleClosed_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setClosed e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hclosed
+  exact pattern_preimage_bound_of_single
+    (fun T => (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
+      (boxRestrict d N ⁻¹' T)) (cFE_pos hp hp1 hq).le
+    (wiredInfinite_singleOpen_cylinder_bound N hp hp1 hq)
+    (wiredInfinite_singleClosed_cylinder_bound N hp hp1 hq) I eta S
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for forcing a pattern under the free
 infinite-volume measure `φ`, on box events: for every set `I` of edges of `Λ_N`, every pattern `η`
@@ -532,63 +380,11 @@ lemma freeInfinite_pattern_cylinder_bound
           (boxRestrict d N ⁻¹' (setPattern I eta ⁻¹' S)) ≤
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (boxRestrict d N ⁻¹' S) := by
-  classical
-  induction I using Finset.induction generalizing S with
-  | empty =>
-      simp only [Finset.card_empty, pow_zero, one_mul]
-      have hset : setPattern ∅ eta = id := by
-        funext psi
-        exact setPattern_empty eta psi
-      rw [hset]
-      rfl
-  | @insert e I he ih =>
-      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
-      have hdecomp := setPattern_insert_eq he eta
-      rw [Finset.card_insert_of_notMem he, pow_succ]
-      by_cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ = true
-      · have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setOpen e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta, ite_true, etaI]
-        rw [hpre]
-        have hih := ih etaI (setOpen e ⁻¹' S)
-        have hone := freeInfinite_singleOpen_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setOpen e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setOpen e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hone
-      · have heta0 : eta ⟨e, Finset.mem_insert_self e I⟩ = false :=
-          Bool.eq_false_of_not_eq_true heta
-        have hpre : setPattern (insert e I) eta ⁻¹' S =
-            setPattern I etaI ⁻¹' (setClosed e ⁻¹' S) := by
-          ext psi
-          simp only [Set.mem_preimage, hdecomp psi, heta0, Bool.false_eq_true,
-            ite_false, etaI]
-        rw [hpre]
-        have hih := ih etaI (setClosed e ⁻¹' S)
-        have hclosed := freeInfinite_singleClosed_cylinder_bound N hp hp1 hq e S
-        have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-        calc
-          cFE p q ^ I.card * cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S))) =
-              cFE p q * (cFE p q ^ I.card *
-                (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                  (boxRestrict d N ⁻¹' (setPattern I etaI ⁻¹' (setClosed e ⁻¹' S)))) := by ring
-          _ ≤ cFE p q *
-              (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-                (boxRestrict d N ⁻¹' (setClosed e ⁻¹' S)) :=
-            mul_le_mul_of_nonneg_left hih hc
-          _ ≤ _ := hclosed
+  exact pattern_preimage_bound_of_single
+    (fun T => (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
+      (boxRestrict d N ⁻¹' T)) (cFE_pos hp hp1 hq).le
+    (freeInfinite_singleOpen_cylinder_bound N hp hp1 hq)
+    (freeInfinite_singleClosed_cylinder_bound N hp hp1 hq) I eta S
 
 /-! ## D. Lifting patterns between boxes -/
 
@@ -817,95 +613,45 @@ lemma pattern_bound_of_cylinders
       c * mu.real (f ⁻¹' C) ≤ mu.real C)
     (A : Set (ConfigSpace E)) (hA : MeasurableSet A) :
     c * mu.real (f ⁻¹' A) ≤ mu.real A := by
-  let nu : Measure (ConfigSpace E) := mu.map f
-  let lam : Measure (ConfigSpace E) := mu + nu
-  have hfA : MeasurableSet (f ⁻¹' A) := hA.preimage hf
+  let lam : Measure (ConfigSpace E) := mu + mu.map f
   refine le_of_forall_pos_le_add fun eps heps => ?_
-  let delta : ℝ := eps / (c + 1)
   have hc1 : 0 < c + 1 := by linarith
-  have hdelta : 0 < delta := div_pos heps hc1
+  have hdelta : 0 < eps / (c + 1) := div_pos heps hc1
   obtain ⟨C, hCmem, happrox⟩ := fmc_exists_cylinder_symmDiff_lt lam hA
-    (ε := ENNReal.ofReal delta) (by simpa using hdelta)
+    (ε := ENNReal.ofReal (eps / (c + 1))) (by simpa using hdelta)
   have hC : MeasurableSet C := MeasurableSet.of_mem_measurableCylinders hCmem
-  have hsd : MeasurableSet (C ∆ A) := hC.symmDiff hA
-  have hlamReal : lam.real (C ∆ A) < delta := by
-    have htop : lam (C ∆ A) ≠ ⊤ := measure_ne_top lam _
-    have h := (ENNReal.toReal_lt_toReal htop (by simp)).2 happrox
-    rwa [ENNReal.toReal_ofReal hdelta.le] at h
-  have hmu_le : mu.real (C ∆ A) ≤ lam.real (C ∆ A) := by
-    unfold Measure.real
-    apply ENNReal.toReal_mono (measure_ne_top lam _)
-    exact Measure.le_iff'.mp (Measure.le_add_right le_rfl) (C ∆ A)
-  have hnu_le : nu.real (C ∆ A) ≤ lam.real (C ∆ A) := by
-    unfold Measure.real
-    apply ENNReal.toReal_mono (measure_ne_top lam _)
-    exact Measure.le_iff'.mp (Measure.le_add_left le_rfl) (C ∆ A)
-  have hmuDiff : |mu.real C - mu.real A| < delta :=
-    lt_of_le_of_lt
-      (abs_measureReal_sub_le_measureReal_symmDiff hC.nullMeasurableSet hA.nullMeasurableSet)
-      (hmu_le.trans_lt hlamReal)
-  have hnuMap : nu.real (C ∆ A) = mu.real (f ⁻¹' (C ∆ A)) := by
-    unfold nu Measure.real
-    rw [Measure.map_apply hf hsd]
-  have hpreSd : (f ⁻¹' (C ∆ A)) = (f ⁻¹' C) ∆ (f ⁻¹' A) :=
-    by ext x; simp
-  have hnuDiff : |mu.real (f ⁻¹' C) - mu.real (f ⁻¹' A)| < delta := by
-    have hpreC : MeasurableSet (f ⁻¹' C) := hC.preimage hf
-    have habs : |mu.real (f ⁻¹' C) - mu.real (f ⁻¹' A)| ≤
-        mu.real ((f ⁻¹' C) ∆ (f ⁻¹' A)) :=
-      abs_measureReal_sub_le_measureReal_symmDiff
-        hpreC.nullMeasurableSet hfA.nullMeasurableSet
-    rw [← hpreSd, ← hnuMap] at habs
-    exact lt_of_le_of_lt habs (hnu_le.trans_lt hlamReal)
+  have hlam : mu.real (C ∆ A) + mu.real (f ⁻¹' (C ∆ A)) < eps / (c + 1) := by
+    rw [← map_measureReal_apply hf (hC.symmDiff hA), ← measureReal_add_apply]
+    exact (ENNReal.lt_ofReal_iff_toReal_lt (measure_ne_top lam _)).1 happrox
+  have hmu := (abs_le.mp <| abs_measureReal_sub_le_measureReal_symmDiff (μ := mu)
+    hC.nullMeasurableSet hA.nullMeasurableSet).2
+  have hnu := (abs_le.mp <| abs_measureReal_sub_le_measureReal_symmDiff (μ := mu)
+    (hC.preimage hf).nullMeasurableSet (hA.preimage hf).nullMeasurableSet).1
+  rw [← Set.preimage_symmDiff] at hnu
+  have h0 : 0 ≤ mu.real (C ∆ A) := measureReal_nonneg
+  have h1 : 0 ≤ mu.real (f ⁻¹' (C ∆ A)) := measureReal_nonneg
   have hCbound := hcyl C hCmem
-  obtain ⟨hmuLower, hmuUpper⟩ := abs_lt.mp hmuDiff
-  obtain ⟨hnuLower, hnuUpper⟩ := abs_lt.mp hnuDiff
-  dsimp [delta] at hmuLower hmuUpper hnuLower hnuUpper
   nlinarith [div_mul_cancel₀ eps (ne_of_gt hc1)]
 
 /-- Forcing an edge open is measurable. -/
 lemma measurable_setOpen {E : Type*} [DecidableEq E] (e : E) :
-    Measurable (setOpen e : ConfigSpace E → ConfigSpace E) := by
-  apply Measurable.of_eval
-  intro x
-  by_cases hx : x = e
-  · subst x
-    simp
-  · rw [show (fun omega => setOpen e omega x) = fun omega => omega x by
-      funext omega
-      rw [setOpen_of_ne hx]]
-    exact measurable_pi_apply x
+    Measurable (setOpen e : ConfigSpace E → ConfigSpace E) :=
+  measurable_update_left
 
 /-- Forcing an edge closed is measurable. -/
 lemma measurable_setClosed {E : Type*} [DecidableEq E] (e : E) :
-    Measurable (setClosed e : ConfigSpace E → ConfigSpace E) := by
-  apply Measurable.of_eval
-  intro x
-  by_cases hx : x = e
-  · subst x
-    simp
-  · rw [show (fun omega => setClosed e omega x) = fun omega => omega x by
-      funext omega
-      rw [setClosed_of_ne hx]]
-    exact measurable_pi_apply x
+    Measurable (setClosed e : ConfigSpace E → ConfigSpace E) :=
+  measurable_update_left
 
 /-- Forcing a finite pattern is measurable. -/
 lemma measurable_setPattern {V : Type*} [DecidableEq V]
     (I : Finset (Sym2 V)) (eta : ConfigSpace ↥I) :
     Measurable (setPattern I eta :
       ConfigSpace (Sym2 V) → ConfigSpace (Sym2 V)) := by
-  apply Measurable.of_eval
-  intro e
+  refine Measurable.of_eval fun e => ?_
   by_cases he : e ∈ I
-  · rw [show (fun omega => setPattern I eta omega e) =
-        fun _ => eta ⟨e, he⟩ by
-      funext omega
-      exact setPattern_of_mem eta he omega]
-    exact measurable_const
-  · rw [show (fun omega => setPattern I eta omega e) = fun omega => omega e by
-      funext omega
-      exact setPattern_of_not_mem eta he omega]
-    exact measurable_pi_apply e
+  · simpa only [setPattern_of_mem eta he] using measurable_const
+  · simpa only [setPattern_of_not_mem eta he] using measurable_pi_apply e
 
 /-- A bound `c · μ(f⁻¹ A) ≤ μ(A)` with `c > 0` on measurable events gives `μ.map f ≪ μ`. -/
 lemma map_absolutelyContinuous_of_real_preimage_bound
@@ -915,28 +661,11 @@ lemma map_absolutelyContinuous_of_real_preimage_bound
     (hbound : ∀ A : Set E, MeasurableSet A →
       c * mu.real (f ⁻¹' A) ≤ mu.real A) :
     mu.map f ≪ mu := by
-  intro A hmuA
-  let B := toMeasurable mu A
-  have hAB : A ⊆ B := subset_toMeasurable mu A
-  have hBmeas : MeasurableSet B := measurableSet_toMeasurable mu A
-  have hmuB : mu B = 0 := by
-    change mu (toMeasurable mu A) = 0
-    rw [measure_toMeasurable, hmuA]
-  have hmuBreal : mu.real B = 0 :=
-    (measureReal_eq_zero_iff (measure_ne_top mu B)).2 hmuB
-  have hpreReal : mu.real (f ⁻¹' B) = 0 := by
-    have h := hbound B hBmeas
-    rw [hmuBreal] at h
-    have hnonneg : 0 ≤ mu.real (f ⁻¹' B) := measureReal_nonneg
-    nlinarith
-  have hpre : mu (f ⁻¹' B) = 0 :=
-    (measureReal_eq_zero_iff (measure_ne_top mu _)).1 hpreReal
-  apply le_antisymm
-  · calc
-      mu.map f A ≤ mu.map f B := measure_mono hAB
-      _ = mu (f ⁻¹' B) := Measure.map_apply hf hBmeas
-      _ = 0 := hpre
-  · exact bot_le
+  refine Measure.AbsolutelyContinuous.mk fun A hA hmuA => ?_
+  have h := hbound A hA
+  rw [measureReal_def mu A, hmuA, ENNReal.toReal_zero] at h
+  rw [Measure.map_apply hf hA, ← measureReal_eq_zero_iff (measure_ne_top mu _)]
+  exact le_antisymm (nonpos_of_mul_nonpos_right h hc) measureReal_nonneg
 
 /-! ## G. Absolute continuity of edge modifications -/
 
@@ -946,15 +675,10 @@ lemma wiredInfinite_setOpen_absolutelyContinuous
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (e : Sym2 (Site d)) :
     (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).map (setOpen e) ≪
-      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  apply map_absolutelyContinuous_of_real_preimage_bound
-    (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setOpen e) (measurable_setOpen e) (cFE p q) (cFE_pos hp hp1 hq)
-  intro A hA
-  exact pattern_bound_of_cylinders
-    (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setOpen e) (measurable_setOpen e) (cFE p q) (cFE_pos hp hp1 hq).le
-    (wiredInfinite_singleOpen_fullCylinder_bound hp hp1 hq e) A hA
+      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  map_absolutelyContinuous_of_real_preimage_bound _ _ (measurable_setOpen e) _ (cFE_pos hp hp1 hq)
+    (pattern_bound_of_cylinders _ _ (measurable_setOpen e) _ (cFE_pos hp hp1 hq).le
+      (wiredInfinite_singleOpen_fullCylinder_bound hp hp1 hq e))
 
 /-- For `0 < p < 1` and `q ≥ 1`, forcing an edge open preserves null sets of the free
 infinite-volume measure. -/
@@ -962,15 +686,10 @@ lemma freeInfinite_setOpen_absolutelyContinuous
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (e : Sym2 (Site d)) :
     (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).map (setOpen e) ≪
-      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  apply map_absolutelyContinuous_of_real_preimage_bound
-    (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setOpen e) (measurable_setOpen e) (cFE p q) (cFE_pos hp hp1 hq)
-  intro A hA
-  exact pattern_bound_of_cylinders
-    (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setOpen e) (measurable_setOpen e) (cFE p q) (cFE_pos hp hp1 hq).le
-    (freeInfinite_singleOpen_fullCylinder_bound hp hp1 hq e) A hA
+      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  map_absolutelyContinuous_of_real_preimage_bound _ _ (measurable_setOpen e) _ (cFE_pos hp hp1 hq)
+    (pattern_bound_of_cylinders _ _ (measurable_setOpen e) _ (cFE_pos hp hp1 hq).le
+      (freeInfinite_singleOpen_fullCylinder_bound hp hp1 hq e))
 
 /-- For `0 < p < 1` and `q ≥ 1`, forcing an edge closed preserves null sets of the wired
 infinite-volume measure. -/
@@ -978,15 +697,10 @@ lemma wiredInfinite_setClosed_absolutelyContinuous
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (e : Sym2 (Site d)) :
     (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).map (setClosed e) ≪
-      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  apply map_absolutelyContinuous_of_real_preimage_bound
-    (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setClosed e) (measurable_setClosed e) (cFE p q) (cFE_pos hp hp1 hq)
-  intro A hA
-  exact pattern_bound_of_cylinders
-    (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setClosed e) (measurable_setClosed e) (cFE p q) (cFE_pos hp hp1 hq).le
-    (wiredInfinite_singleClosed_fullCylinder_bound hp hp1 hq e) A hA
+      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  map_absolutelyContinuous_of_real_preimage_bound _ _ (measurable_setClosed e) _
+    (cFE_pos hp hp1 hq) (pattern_bound_of_cylinders _ _ (measurable_setClosed e) _
+      (cFE_pos hp hp1 hq).le (wiredInfinite_singleClosed_fullCylinder_bound hp hp1 hq e))
 
 /-- For `0 < p < 1` and `q ≥ 1`, forcing an edge closed preserves null sets of the free
 infinite-volume measure. -/
@@ -994,15 +708,10 @@ lemma freeInfinite_setClosed_absolutelyContinuous
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (e : Sym2 (Site d)) :
     (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).map (setClosed e) ≪
-      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  apply map_absolutelyContinuous_of_real_preimage_bound
-    (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setClosed e) (measurable_setClosed e) (cFE p q) (cFE_pos hp hp1 hq)
-  intro A hA
-  exact pattern_bound_of_cylinders
-    (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (setClosed e) (measurable_setClosed e) (cFE p q) (cFE_pos hp hp1 hq).le
-    (freeInfinite_singleClosed_fullCylinder_bound hp hp1 hq e) A hA
+      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  map_absolutelyContinuous_of_real_preimage_bound _ _ (measurable_setClosed e) _
+    (cFE_pos hp hp1 hq) (pattern_bound_of_cylinders _ _ (measurable_setClosed e) _
+      (cFE_pos hp hp1 hq).le (freeInfinite_singleClosed_fullCylinder_bound hp hp1 hq e))
 
 /-- If forcing any single edge open or closed preserves null sets, so does forcing any finite
 pattern. -/
@@ -1017,36 +726,19 @@ lemma setPattern_absolutelyContinuous_of_single
   induction I using Finset.induction with
   | empty =>
       intro eta
-      have hempty : setPattern (∅ : Finset (Sym2 V)) eta = id := by
-        funext omega
-        exact setPattern_empty eta omega
-      rw [hempty, Measure.map_id]
+      rw [show setPattern (∅ : Finset (Sym2 V)) eta = id from funext (setPattern_empty eta),
+        Measure.map_id]
   | @insert e I he ih =>
       intro eta
-      let etaI : ConfigSpace ↥I :=
-        fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
-      have hdecomp := setPattern_insert_eq he eta
-      by_cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ = true
-      · have hfun : setPattern (insert e I) eta =
-            setOpen e ∘ setPattern I etaI := by
-          funext omega
-          simpa [etaI, heta] using hdecomp omega
-        have hmap := (ih etaI).map (measurable_setOpen e)
-        have htrans := hmap.trans (hopen e)
-        rw [Measure.map_map (measurable_setOpen e)
-          (measurable_setPattern I etaI)] at htrans
-        rwa [hfun]
-      · have heta0 : eta ⟨e, Finset.mem_insert_self e I⟩ = false :=
-          Bool.eq_false_of_not_eq_true heta
-        have hfun : setPattern (insert e I) eta =
-            setClosed e ∘ setPattern I etaI := by
-          funext omega
-          simpa [etaI, heta0] using hdecomp omega
-        have hmap := (ih etaI).map (measurable_setClosed e)
-        have htrans := hmap.trans (hclosed e)
-        rw [Measure.map_map (measurable_setClosed e)
-          (measurable_setPattern I etaI)] at htrans
-        rwa [hfun]
+      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
+      have hfun := funext (setPattern_insert_eq he eta)
+      split at hfun
+      · rw [show setPattern (insert e I) eta = setOpen e ∘ setPattern I etaI from hfun,
+          ← Measure.map_map (measurable_setOpen e) (measurable_setPattern I etaI)]
+        exact ((ih etaI).map (measurable_setOpen e)).trans (hopen e)
+      · rw [show setPattern (insert e I) eta = setClosed e ∘ setPattern I etaI from hfun,
+          ← Measure.map_map (measurable_setClosed e) (measurable_setPattern I etaI)]
+        exact ((ih etaI).map (measurable_setClosed e)).trans (hclosed e)
 
 /-- For `0 < p < 1` and `q ≥ 1`, forcing a finite pattern preserves null sets of the wired
 infinite-volume measure. -/
@@ -1055,12 +747,9 @@ lemma wiredInfinite_setPattern_absolutelyContinuous
     (I : Finset (Sym2 (Site d))) (eta : ConfigSpace ↥I) :
     (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).map
         (setPattern I eta) ≪
-      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  exact setPattern_absolutelyContinuous_of_single
-    (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (fun e => wiredInfinite_setOpen_absolutelyContinuous (d := d) hp hp1 hq e)
-    (fun e => wiredInfinite_setClosed_absolutelyContinuous (d := d) hp hp1 hq e)
-    I eta
+      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  setPattern_absolutelyContinuous_of_single _ (wiredInfinite_setOpen_absolutelyContinuous hp hp1 hq)
+    (wiredInfinite_setClosed_absolutelyContinuous hp hp1 hq) I eta
 
 /-- For `0 < p < 1` and `q ≥ 1`, forcing a finite pattern preserves null sets of the free
 infinite-volume measure. -/
@@ -1069,12 +758,9 @@ lemma freeInfinite_setPattern_absolutelyContinuous
     (I : Finset (Sym2 (Site d))) (eta : ConfigSpace ↥I) :
     (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).map
         (setPattern I eta) ≪
-      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  exact setPattern_absolutelyContinuous_of_single
-    (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
-    (fun e => freeInfinite_setOpen_absolutelyContinuous (d := d) hp hp1 hq e)
-    (fun e => freeInfinite_setClosed_absolutelyContinuous (d := d) hp hp1 hq e)
-    I eta
+      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  setPattern_absolutelyContinuous_of_single _ (freeInfinite_setOpen_absolutelyContinuous hp hp1 hq)
+    (freeInfinite_setClosed_absolutelyContinuous hp hp1 hq) I eta
 
 /-! ## H. Finite-energy merging -/
 
@@ -1116,23 +802,15 @@ lemma hasFiniteEnergyMerge_of_singleOpen
 lemma wiredInfiniteVolume_hasFiniteEnergyMerge
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     StatMech.Percolation.HasFiniteEnergyMerge (d := d)
-      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  let mu : Measure (ConfigSpace (Sym2 (Site d))) :=
-    wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  change StatMech.Percolation.HasFiniteEnergyMerge (d := d) mu
-  exact hasFiniteEnergyMerge_of_singleOpen mu
-    (fun e => wiredInfinite_setOpen_absolutelyContinuous (d := d) hp hp1 hq e)
+      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  hasFiniteEnergyMerge_of_singleOpen _ (wiredInfinite_setOpen_absolutelyContinuous hp hp1 hq)
 
 /-- For `q ≥ 1`, the free infinite-volume random-cluster measure has finite-energy merging. -/
 lemma freeInfiniteVolume_hasFiniteEnergyMerge
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     StatMech.Percolation.HasFiniteEnergyMerge (d := d)
-      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) := by
-  let mu : Measure (ConfigSpace (Sym2 (Site d))) :=
-    freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  change StatMech.Percolation.HasFiniteEnergyMerge (d := d) mu
-  exact hasFiniteEnergyMerge_of_singleOpen mu
-    (fun e => freeInfinite_setOpen_absolutelyContinuous (d := d) hp hp1 hq e)
+      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _) :=
+  hasFiniteEnergyMerge_of_singleOpen _ (freeInfinite_setOpen_absolutelyContinuous hp hp1 hq)
 
 end FK
 end StatMech

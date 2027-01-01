@@ -23,7 +23,10 @@ The law $Q(x)=m(x)/Z$ attains both minima: $R(Q)=\min_q R(q)=Z$ and
 $\ln R(Q)=\min_q \ln R(q)=\ln Z$. Regret is in nats, with $\ln(+\infty)=+\infty$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §13.3, Remark 13.1, (13.11)–(13.15), p. 249, on a finite outcome space.
+of August 16, 2024, §13.3, Remark 13.1, (13.11)–(13.13) and (13.15), p. 249, for the
+individual log-regret criterion and its normalized maximum-likelihood minimizer. Here the
+finite-outcome proof also gives the unlogged ratio minimum and treats zero masses by extended
+nonnegative division; logarithmic regret is expressed in nats.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem shtarkov_individual_regret {Θ A : Type*} [Nonempty Θ] [Fintype A] (P : Θ → PMF A) :
     let m := fun x => ⨆ θ, P θ x

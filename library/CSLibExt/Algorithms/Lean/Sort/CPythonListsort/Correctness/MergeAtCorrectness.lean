@@ -336,6 +336,89 @@ private theorem PendingRunsCover.pair_member_separation
       · exact (htail.member_spec (run := left) (by simp)).1
       · exact hbefore run hrun
 
+private theorem PendingRunsCorrect.sortedRange_of_selected
+    {lt : BoolComparator alpha} {input : Array alpha}
+    {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat} {run : PendingRun}
+    (h : PendingRunsCorrect lt input pre scanned) (hselected : pre.pending[i]? = some run) :
+    Sorted (occurrenceComparator lt) (sortSliceRangeKeys pre.data run.base run.len.toNat) := by
+  rw [← pendingRunOccurrenceKeys_eq_sortSliceRangeKeys]
+  apply h.runSorted
+  rw [← Array.getElem?_toList] at hselected
+  exact List.mem_iff_getElem?.mpr ⟨i, hselected⟩
+
+private theorem PendingRunsCorrect.stablePair
+    {lt : BoolComparator alpha} {input : Array alpha}
+    {pre : MergeState (Occurrence alpha) nu} {scanned : Nat}
+    {before after : List PendingRun} {left right : PendingRun}
+    (h : PendingRunsCorrect lt input pre scanned)
+    (hsplit : pre.pending.toList = before ++ left :: right :: after) :
+    StableOccurrencePermutation lt
+      ((pendingRunOccurrenceKeys pre left).toList ++
+        (pendingRunOccurrenceKeys pre right).toList)
+      ((pendingRunOccurrenceKeys pre left).toList ++
+        (pendingRunOccurrenceKeys pre right).toList) := by
+  refine ⟨List.Perm.refl _, h.pending_stable.sublist ?_⟩
+  rw [pendingOccurrenceKeys_pair_decomposition hsplit,
+    List.append_assoc (pendingOccurrenceKeysOf pre before)]
+  exact (List.sublist_append_right ..).trans (List.sublist_append_left ..)
+
+private theorem gallopRightPartition_of_sorted_range
+    {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
+    {state : MergeState (Occurrence alpha) nu} {slice : SortSlice (Occurrence alpha) nu}
+    {base n : Nat} {key : Occurrence alpha} {trim : GallopResult}
+    (hcompare : state.key_compare = occurrenceComparator lt)
+    (hstop : base + n ≤ slice.entries.size)
+    (hsorted : Sorted (occurrenceComparator lt) (sortSliceRangeKeys slice base n))
+    (hn : 0 < n) (hmax : n ≤ PY_LIST_MAX)
+    (htrim : gallopRight? state slice (Int.ofNat base) key n 0 = some trim) :
+    GallopRightPartition (occurrenceComparator lt) slice (Int.ofNat base) key n trim.index := by
+  obtain ⟨actual, hactual, _, hpartition⟩ := gallopRight_correct_of_sorted state
+    (.main slice (Int.ofNat base)) slice (Int.ofNat base) key n 0 (sortSliceRangeKeys slice base n)
+    (GallopKeySource.main_validRange_of_base_add_le slice base n hstop) (by simp)
+    (gallopKeyArrayAgreement_main_range slice base n hstop)
+    (hcompare ▸ horder.occurrenceComparator) (hcompare ▸ hsorted) hn hn hmax
+  have heq := Option.some.inj (hactual.symm.trans htrim)
+  rwa [hcompare, heq] at hpartition
+
+private theorem gallopLeftPartition_of_sorted_range
+    {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
+    {state : MergeState (Occurrence alpha) nu} {slice : SortSlice (Occurrence alpha) nu}
+    {base n : Nat} {key : Occurrence alpha} {trim : GallopResult}
+    (hcompare : state.key_compare = occurrenceComparator lt)
+    (hstop : base + n ≤ slice.entries.size)
+    (hsorted : Sorted (occurrenceComparator lt) (sortSliceRangeKeys slice base n))
+    (hn : 0 < n) (hmax : n ≤ PY_LIST_MAX)
+    (htrim : gallopLeft? state slice (Int.ofNat base) key n (n - 1) = some trim) :
+    GallopLeftPartition (occurrenceComparator lt) slice (Int.ofNat base) key n trim.index := by
+  obtain ⟨actual, hactual, _, hpartition⟩ := gallopLeft_correct_of_sorted state
+    (.main slice (Int.ofNat base)) slice (Int.ofNat base) key n (n - 1)
+    (sortSliceRangeKeys slice base n)
+    (GallopKeySource.main_validRange_of_base_add_le slice base n hstop) (by simp)
+    (gallopKeyArrayAgreement_main_range slice base n hstop)
+    (hcompare ▸ horder.occurrenceComparator) (hcompare ▸ hsorted) hn
+    (Nat.sub_lt hn Nat.zero_lt_one) hmax
+  have heq := Option.some.inj (hactual.symm.trans htrim)
+  rwa [hcompare, heq] at hpartition
+
+private theorem GallopRightPartition.prefix_not_lt
+    {lt : BoolComparator alpha} {slice : SortSlice alpha nu}
+    {base n k : Nat} {key : alpha}
+    (h : GallopRightPartition lt slice (Int.ofNat base) key n k)
+    (hstop : base + n ≤ slice.entries.size) :
+    ∀ entry ∈ (sortSliceRangeEntries slice base k).toList, lt key entry.key = false := by
+  have hprefixStop := (Nat.add_le_add_left h.1 base).trans hstop
+  intro entry hentry
+  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hentry
+  have hjlt : j < k := by
+    obtain ⟨hlt, _⟩ := List.getElem?_eq_some_iff.mp hj
+    simpa only [Array.length_toList, sortSliceRangeEntries_size slice base k hprefixStop] using hlt
+  obtain ⟨found, hfound, hcompare⟩ := h.2.1 j hjlt
+  rw [rangeEntries_getElem?_eq_read slice base k j hprefixStop hjlt] at hj
+  have hread : slice.read? (Int.ofNat (base + j)) = some found := by
+    simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using hfound
+  rw [← Option.some.inj (hread.symm.trans hj)]
+  exact hcompare
+
 /-- All semantic facts carried from the two `merge_at` gallops to either
 directional merge implementation. -/
 private structure MergeAtCallCorrectnessPre
@@ -383,14 +466,8 @@ private theorem mergeAtCall_correctnessPre
   rcases Array.exists_pair_split_of_getElem?_eq_some
       hevidence.leftSelected hevidence.rightSelected with
     ⟨before, after, _hbeforeLength, hsplit⟩
-  have hleftMember : call.left ∈ pre.pending.toList := by
-    rw [hsplit]
-    simp
-  have hrightMember : call.right ∈ pre.pending.toList := by
-    rw [hsplit]
-    simp
-  have hleftFullSorted := hcorrect.runSorted call.left hleftMember
-  have hrightFullSorted := hcorrect.runSorted call.right hrightMember
+  have hleftFullSorted := hcorrect.sortedRange_of_selected hevidence.leftSelected
+  have hrightFullSorted := hcorrect.sortedRange_of_selected hevidence.rightSelected
   have hpairGeometry := hcorrect.layout.adjacentPair_geometry
     hevidence.leftSelected hevidence.rightSelected
   have hleftStop :
@@ -416,41 +493,6 @@ private theorem mergeAtCall_correctnessPre
         call.right.base + call.right.len.toNat ≤ pre.basekeys + scanned := by
       simpa only [PendingRun.endIndex] using hpairGeometry.rightEnd
     exact hrightEnd.trans (hscan.trans hcorrect.layout.2.1)
-  have hcallOrder : BoolStrictWeakOrder call.state.key_compare := by
-    rw [hcallComparator]
-    exact horder.occurrenceComparator
-  have hleftCallSorted : Sorted call.state.key_compare
-      (sortSliceRangeKeys call.state.data call.left.base
-        call.left.len.toNat) := by
-    rw [hcallComparator, hevidence.data_eq]
-    simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-      hleftFullSorted
-  have hrightCallSorted : Sorted call.state.key_compare
-      (sortSliceRangeKeys call.state.data call.right.base
-        call.right.len.toNat) := by
-    rw [hcallComparator, hevidence.data_eq]
-    simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-      hrightFullSorted
-  have hleftValid :
-      (GallopKeySource.main call.state.data
-        (Int.ofNat call.left.base)).ValidRange call.left.len.toNat := by
-    apply GallopKeySource.main_validRange_of_base_add_le
-    rw [hevidence.data_eq]
-    exact hleftStop
-  have hrightValid :
-      (GallopKeySource.main call.state.data
-        (Int.ofNat call.right.base)).ValidRange call.right.len.toNat := by
-    apply GallopKeySource.main_validRange_of_base_add_le
-    rw [hevidence.data_eq]
-    exact hrightStop
-  have hleftAgreement := gallopKeyArrayAgreement_main_range call.state.data
-    call.left.base call.left.len.toNat (by
-      rw [hevidence.data_eq]
-      exact hleftStop)
-  have hrightAgreement := gallopKeyArrayAgreement_main_range call.state.data
-    call.right.base call.right.len.toNat (by
-      rw [hevidence.data_eq]
-      exact hrightStop)
   have hleftLenMax : call.left.len.toNat ≤ PY_LIST_MAX :=
     le_trans (le_trans
       ((Nat.le_add_right call.left.len.toNat call.right.len.toNat).trans
@@ -461,38 +503,14 @@ private theorem mergeAtCall_correctnessPre
       ((Nat.le_add_left call.right.len.toNat call.left.len.toNat).trans
         hpairGeometry.pairSpan)
       hpairGeometry.scannedBound) hmax
-  rcases gallopRight_correct_of_sorted call.state
-      (.main call.state.data (Int.ofNat call.left.base)) call.state.data
-      (Int.ofNat call.left.base) call.firstB.key call.left.len.toNat 0
-      (sortSliceRangeKeys call.state.data call.left.base call.left.len.toNat)
-      hleftValid (by simp) hleftAgreement hcallOrder hleftCallSorted
-      hpairGeometry.leftPositive hpairGeometry.leftPositive hleftLenMax with
-    ⟨trimA, htrimA, _htrimAFuel, hleftPartitionRaw⟩
-  have htrimAEq : trimA = call.trimA := by
-    exact Option.some.inj (htrimA.symm.trans hevidence.rightGallop)
-  subst trimA
-  have hleftPartition : GallopRightPartition (occurrenceComparator lt)
-      call.state.data (Int.ofNat call.left.base) call.firstB.key
-      call.left.len.toNat call.trimA.index := by
-    rw [← hcallComparator]
-    exact hleftPartitionRaw
-  rcases gallopLeft_correct_of_sorted call.state
-      (.main call.state.data (Int.ofNat call.right.base)) call.state.data
-      (Int.ofNat call.right.base) call.lastA.key call.right.len.toNat
-      (call.right.len.toNat - 1)
-      (sortSliceRangeKeys call.state.data call.right.base call.right.len.toNat)
-      hrightValid (by simp) hrightAgreement hcallOrder hrightCallSorted
-      hpairGeometry.rightPositive
-      (Nat.sub_lt hpairGeometry.rightPositive (by omega)) hrightLenMax with
-    ⟨trimB, htrimB, _htrimBFuel, hrightPartitionRaw⟩
-  have htrimBEq : trimB = call.trimB := by
-    exact Option.some.inj (htrimB.symm.trans hevidence.leftGallop)
-  subst trimB
-  have hrightPartition : GallopLeftPartition (occurrenceComparator lt)
-      call.state.data (Int.ofNat call.right.base) call.lastA.key
-      call.right.len.toNat call.trimB.index := by
-    rw [← hcallComparator]
-    exact hrightPartitionRaw
+  have hleftPartition := gallopRightPartition_of_sorted_range horder hcallComparator
+    (by rw [hevidence.data_eq]; exact hleftStop)
+    (by rw [hevidence.data_eq]; exact hleftFullSorted)
+    hpairGeometry.leftPositive hleftLenMax hevidence.rightGallop
+  have hrightPartition := gallopLeftPartition_of_sorted_range horder hcallComparator
+    (by rw [hevidence.data_eq]; exact hrightStop)
+    (by rw [hevidence.data_eq]; exact hrightFullSorted)
+    hpairGeometry.rightPositive hrightLenMax hevidence.leftGallop
   have hssaNat : call.ssa.toNat = call.left.base + call.trimA.index := by
     rw [hevidence.ssa_eq]
     rfl
@@ -505,16 +523,14 @@ private theorem mergeAtCall_correctnessPre
     apply sorted_subrange (occurrenceComparator lt) pre.data call.left.base
       call.left.len.toNat call.trimA.index
       (call.left.len.toNat - call.trimA.index)
-    · simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-        hleftFullSorted
+    · exact hleftFullSorted
     · exact Nat.add_sub_of_le hleftPartition.1 |>.le
   have hrightTrimSorted : Sorted (occurrenceComparator lt)
       (sortSliceRangeKeys call.state.data call.ssb.toNat call.nb) := by
     rw [hevidence.data_eq, hssbNat, hevidence.rightRemainder]
     apply sorted_subrange (occurrenceComparator lt) pre.data call.right.base
       call.right.len.toNat 0 call.trimB.index
-    · simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-        hrightFullSorted
+    · exact hrightFullSorted
     · simpa using hrightPartition.1
   have hfirstStrict : ∃ firstLeft firstRight,
       call.state.data.read? call.ssa = some firstLeft ∧
@@ -565,26 +581,7 @@ private theorem mergeAtCall_correctnessPre
       rightSorted := hrightTrimSorted
       firstStrict := hfirstStrict
       lastStrict := hlastStrict }
-  have hglobalDecomposition := pendingOccurrenceKeys_pair_decomposition hsplit
-  have hfullSublist :
-      ((pendingRunOccurrenceKeys pre call.left).toList ++
-        (pendingRunOccurrenceKeys pre call.right).toList).Sublist
-          (pendingOccurrenceKeys pre) := by
-    rw [hglobalDecomposition]
-    simpa only [List.nil_append, List.append_nil, List.append_assoc] using
-      (((List.nil_sublist (pendingOccurrenceKeysOf pre before)).append
-        ((List.Sublist.refl
-          (pendingRunOccurrenceKeys pre call.left).toList).append
-          (List.Sublist.refl
-            (pendingRunOccurrenceKeys pre call.right).toList))).append
-        (List.nil_sublist (pendingOccurrenceKeysOf pre after)))
-  have hfullPairwise := hcorrect.pending_stable.sublist hfullSublist
-  have hfullStable : StableOccurrencePermutation lt
-      ((pendingRunOccurrenceKeys pre call.left).toList ++
-        (pendingRunOccurrenceKeys pre call.right).toList)
-      ((pendingRunOccurrenceKeys pre call.left).toList ++
-        (pendingRunOccurrenceKeys pre call.right).toList) :=
-    ⟨List.Perm.refl _, hfullPairwise⟩
+  have hfullStable := hcorrect.stablePair hsplit
   have hleftTrimEq :
       (sortSliceRangeKeys call.state.data call.ssa.toNat call.na).toList =
         (pendingRunOccurrenceKeys pre call.left).toList.drop
@@ -608,19 +605,15 @@ private theorem mergeAtCall_correctnessPre
         (pendingRunOccurrenceKeys pre call.right).toList) := by
     rw [hleftTrimEq, hrightTrimEq]
     exact (List.drop_sublist _ _).append (List.take_sublist _ _)
-  have htrimmedPairwise := hfullPairwise.sublist htrimmedSublist
+  have htrimmedPairwise := hfullStable.2.sublist htrimmedSublist
   exact
     { evidence := hevidence
       geometry := hgeometry
       pairGeometry := hpairGeometry
       leftStop := hleftStop
       rightStop := hrightStop
-      leftFullSorted := by
-        simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-          hleftFullSorted
-      rightFullSorted := by
-        simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-          hrightFullSorted
+      leftFullSorted := hleftFullSorted
+      rightFullSorted := hrightFullSorted
       fullStable := hfullStable
       leftPartition := hleftPartition
       rightPartition := hrightPartition
@@ -653,52 +646,12 @@ private theorem stableEntryMerge_eq_append_of_gallopRight_end
       (sortSliceRangeEntries slice rightBase rightCount).toList =
       (sortSliceRangeEntries slice leftBase leftCount).toList ++
         (sortSliceRangeEntries slice rightBase rightCount).toList := by
-  have hstateOrder : BoolStrictWeakOrder state.key_compare := by
-    rw [hcompare]
-    exact horder.occurrenceComparator
-  have hleftStateSorted : Sorted state.key_compare
-      (sortSliceRangeKeys slice leftBase leftCount) := by
-    rw [hcompare]
-    exact hleftSorted
-  rcases gallopRight_correct_of_sorted state
-      (.main slice (Int.ofNat leftBase)) slice (Int.ofNat leftBase)
-      firstB.key leftCount 0 (sortSliceRangeKeys slice leftBase leftCount)
-      (GallopKeySource.main_validRange_of_base_add_le slice leftBase leftCount
-        hleftStop) (by simp)
-      (gallopKeyArrayAgreement_main_range slice leftBase leftCount hleftStop)
-      hstateOrder hleftStateSorted hleftPositive hleftPositive hleftMax with
-    ⟨actualA, hactualA, _hfuelA, hpartitionRaw⟩
-  have hactualAEq : actualA = trimA :=
-    Option.some.inj (hactualA.symm.trans htrimA)
-  subst actualA
-  have hpartition : GallopRightPartition (occurrenceComparator lt) slice
-      (Int.ofNat leftBase) firstB.key leftCount trimA.index := by
-    rw [← hcompare]
-    exact hpartitionRaw
+  have hpartition := gallopRightPartition_of_sorted_range horder hcompare hleftStop
+    hleftSorted hleftPositive hleftMax htrimA
   rcases rangeEntries_eq_cons_of_first_read slice rightBase rightCount firstB
       hrightStop hrightPositive hfirstB with ⟨rightTail, hright⟩
-  have hblock : ∀ entry ∈
-      (sortSliceRangeEntries slice leftBase leftCount).toList,
-      lt firstB.key.value entry.key.value = false := by
-    intro entry hentry
-    rcases List.mem_iff_getElem?.mp hentry with ⟨j, hj⟩
-    have hjlt : j < leftCount := by
-      rcases List.getElem?_eq_some_iff.mp hj with ⟨hjlt, _⟩
-      simpa only [Array.length_toList,
-        sortSliceRangeEntries_size slice leftBase leftCount hleftStop] using
-        hjlt
-    rcases hpartition.2.1 j (by omega) with
-      ⟨found, hfound, hcomparison⟩
-    have hentryRead : slice.read? (Int.ofNat (leftBase + j)) = some entry := by
-      rw [← rangeEntries_getElem?_eq_read slice leftBase leftCount j
-        hleftStop hjlt]
-      exact hj
-    have hfoundRead : slice.read? (Int.ofNat (leftBase + j)) = some found := by
-      simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using hfound
-    have hfoundEq : found = entry :=
-      Option.some.inj (hfoundRead.symm.trans hentryRead)
-    subst found
-    exact hcomparison
+  rw [hend] at hpartition
+  have hblock := hpartition.prefix_not_lt hleftStop
   rw [hright]
   simpa [stableEntryMerge] using stableEntryMerge_left_prefix lt
     (sortSliceRangeEntries slice leftBase leftCount).toList [] firstB
@@ -735,28 +688,8 @@ theorem mergeAt_secondTrimZero_impossible
     (htrimB : gallopLeft? state slice (Int.ofNat rightBase)
       lastA.key rightCount (rightCount - 1) = some trimB)
     (hzero : trimB.index = 0) : False := by
-  have hstateOrder : BoolStrictWeakOrder state.key_compare := by
-    rw [hcompare]
-    exact horder.occurrenceComparator
-  have hleftStateSorted : Sorted state.key_compare
-      (sortSliceRangeKeys slice leftBase leftCount) := by
-    rw [hcompare]
-    exact hleftSorted
-  rcases gallopRight_correct_of_sorted state
-      (.main slice (Int.ofNat leftBase)) slice (Int.ofNat leftBase)
-      firstB.key leftCount 0 (sortSliceRangeKeys slice leftBase leftCount)
-      (GallopKeySource.main_validRange_of_base_add_le slice leftBase leftCount
-        hleftStop) (by simp)
-      (gallopKeyArrayAgreement_main_range slice leftBase leftCount hleftStop)
-      hstateOrder hleftStateSorted hleftPositive hleftPositive hleftMax with
-    ⟨actualA, hactualA, _hfuelA, hpartitionARaw⟩
-  have hactualAEq : actualA = trimA :=
-    Option.some.inj (hactualA.symm.trans htrimA)
-  subst actualA
-  have hpartitionA : GallopRightPartition (occurrenceComparator lt) slice
-      (Int.ofNat leftBase) firstB.key leftCount trimA.index := by
-    rw [← hcompare]
-    exact hpartitionARaw
+  have hpartitionA := gallopRightPartition_of_sorted_range horder hcompare hleftStop
+    hleftSorted hleftPositive hleftMax htrimA
   have htrimAlt : trimA.index < leftCount := by omega
   rcases hpartitionA.2.2 trimA.index (by omega) htrimAlt with
     ⟨firstA, hfirstA, hfirstStrict⟩
@@ -826,27 +759,8 @@ theorem mergeAt_secondTrimZero_impossible
       exact Bool.eq_false_iff.mpr (horder.irrefl firstA.key.value)
   have hfirstLast : lt firstB.key.value lastA.key.value = true :=
     horder.strict_of_strict_of_not_reverse hfirstStrict hlastNotBefore
-  have hrightStateSorted : Sorted state.key_compare
-      (sortSliceRangeKeys slice rightBase rightCount) := by
-    rw [hcompare]
-    exact hrightSorted
-  rcases gallopLeft_correct_of_sorted state
-      (.main slice (Int.ofNat rightBase)) slice (Int.ofNat rightBase)
-      lastA.key rightCount (rightCount - 1)
-      (sortSliceRangeKeys slice rightBase rightCount)
-      (GallopKeySource.main_validRange_of_base_add_le slice rightBase
-        rightCount hrightStop) (by simp)
-      (gallopKeyArrayAgreement_main_range slice rightBase rightCount hrightStop)
-      hstateOrder hrightStateSorted hrightPositive
-      (Nat.sub_lt hrightPositive (by omega)) hrightMax with
-    ⟨actualB, hactualB, _hfuelB, hpartitionBRaw⟩
-  have hactualBEq : actualB = trimB :=
-    Option.some.inj (hactualB.symm.trans htrimB)
-  subst actualB
-  have hpartitionB : GallopLeftPartition (occurrenceComparator lt) slice
-      (Int.ofNat rightBase) lastA.key rightCount trimB.index := by
-    rw [← hcompare]
-    exact hpartitionBRaw
+  have hpartitionB := gallopLeftPartition_of_sorted_range horder hcompare hrightStop
+    hrightSorted hrightPositive hrightMax htrimB
   rcases hpartitionB.2.2 0 (by omega) hrightPositive with
     ⟨rightHead, hrightHead, hnotStrict⟩
   have hrightHeadRead : slice.read? (Int.ofNat rightBase) =
@@ -958,36 +872,9 @@ private theorem mergeAtCall_lift_full_pair
   have hrightHead' :
       mergeAtRightEntries pre call.right = call.firstB :: rightTail := by
     exact hrightHead
-  have hprefixBefore : ∀ entry ∈
-      (sortSliceRangeEntries pre.data call.left.base
-        call.trimA.index).toList,
-      lt call.firstB.key.value entry.key.value = false := by
-    have hprefixStop :
-        call.left.base + call.trimA.index ≤ pre.data.entries.size := by
-      have htrim := h.leftPartition.1
-      exact (Nat.add_le_add_left htrim call.left.base).trans h.leftStop
-    intro entry hentry
-    rcases List.mem_iff_getElem?.mp hentry with ⟨j, hj⟩
-    have hjlt : j < call.trimA.index := by
-      rcases List.getElem?_eq_some_iff.mp hj with ⟨hjlt, _⟩
-      simpa only [Array.length_toList,
-        sortSliceRangeEntries_size pre.data call.left.base
-          call.trimA.index hprefixStop] using hjlt
-    rcases h.leftPartition.2.1 j hjlt with
-      ⟨found, hfound, hcompare⟩
-    have hentryRead :
-        pre.data.read? (Int.ofNat (call.left.base + j)) = some entry := by
-      rw [← rangeEntries_getElem?_eq_read pre.data call.left.base
-        call.trimA.index j hprefixStop hjlt]
-      exact hj
-    have hfoundRead :
-        pre.data.read? (Int.ofNat (call.left.base + j)) = some found := by
-      rw [← h.evidence.data_eq]
-      simpa only [Int.ofNat_eq_natCast, Nat.cast_add, add_assoc] using hfound
-    have hfoundEq : found = entry :=
-      Option.some.inj (hfoundRead.symm.trans hentryRead)
-    subst found
-    exact hcompare
+  have hpartition := h.leftPartition
+  rw [h.evidence.data_eq] at hpartition
+  have hprefixBefore := hpartition.prefix_not_lt h.leftStop
   have hleftPeeled := stableEntryMerge_left_prefix lt
     (sortSliceRangeEntries pre.data call.left.base call.trimA.index).toList
     (sortSliceRangeEntries call.state.data call.ssa.toNat call.na).toList
@@ -1098,29 +985,28 @@ private theorem mergeAtCall_lift_full_pair
     rw [hleftDecomp, hrightHead', hleftPeeled, hrightHead'.symm,
       hrightDecomp, hrightAppended]
     simp only [List.append_assoc]
-  have hafter :
-      (sortSliceRangeEntries after call.left.base
-        (call.left.len.toNat + call.right.len.toNat)).toList =
-      (sortSliceRangeEntries pre.data call.left.base
-        call.trimA.index).toList ++
-      stableEntryMerge lt
-        (sortSliceRangeEntries call.state.data call.ssa.toNat call.na).toList
-        (sortSliceRangeEntries call.state.data call.ssb.toNat call.nb).toList ++
-      (sortSliceRangeEntries pre.data (call.right.base + call.nb)
-        (call.right.len.toNat - call.nb)).toList := by
-    rw [show call.left.len.toNat + call.right.len.toNat =
-      call.trimA.index +
-        ((call.na + call.nb) + (call.right.len.toNat - call.nb)) by omega]
-    rw [sortSliceRangeEntries_toList_add,
-      sortSliceRangeEntries_toList_add]
-    rw [hprefixEq]
-    rw [show call.left.base + call.trimA.index = call.ssa.toNat by omega]
-    rw [hlocalExact]
-    rw [show call.ssa.toNat + (call.na + call.nb) =
-      call.right.base + call.nb by exact hmiddleEnd]
-    rw [hsuffixEq]
-    simp only [List.append_assoc]
-  exact ⟨hafter.trans htarget.symm, hfullFrame⟩
+  refine ⟨?_, hfullFrame⟩
+  rw [htarget]
+  rw [show call.left.len.toNat + call.right.len.toNat =
+    call.trimA.index +
+      ((call.na + call.nb) + (call.right.len.toNat - call.nb)) by omega]
+  rw [sortSliceRangeEntries_toList_add,
+    sortSliceRangeEntries_toList_add]
+  rw [hprefixEq]
+  rw [show call.left.base + call.trimA.index = call.ssa.toNat by omega]
+  rw [hlocalExact]
+  rw [show call.ssa.toNat + (call.na + call.nb) =
+    call.right.base + call.nb by exact hmiddleEnd]
+  rw [hsuffixEq]
+  simp only [List.append_assoc]
+
+private theorem mergeAtPairEntries_of_adjacent
+    (pre : MergeState (Occurrence alpha) nu) {left right : PendingRun}
+    (hadjacent : left.endIndex = right.base) :
+    (sortSliceRangeEntries pre.data left.base (left.len.toNat + right.len.toNat)).toList =
+      mergeAtLeftEntries pre left ++ mergeAtRightEntries pre right := by
+  rw [sortSliceRangeEntries_toList_add, show left.base + left.len.toNat = right.base from hadjacent]
+  rfl
 
 /-- Close one selected-pair certificate to the global pending, snapshot, and
 consumed-prefix invariants expected by scan and collapse consumers. -/
@@ -1148,16 +1034,13 @@ private theorem mergeAtCorrectnessPost_of_selected
     exact hcorrect.layout.2.2.2
   rcases hcover.pair_member_separation with
     ⟨hbeforeDisjoint, hafterDisjoint⟩
+  have hpairEnd : left.base + (left.len.toNat + right.len.toNat) = right.endIndex := by
+    rw [← Nat.add_assoc, show left.base + left.len.toNat = right.base from hpairGeometry.adjacent]
+    rfl
   have hpairStop :
       left.base + (left.len.toNat + right.len.toNat) ≤
         pre.data.entries.size := by
-    have hend : left.base + (left.len.toNat + right.len.toNat) =
-        right.endIndex := by
-      have hadj : left.base + left.len.toNat = right.base := by
-        simpa only [PendingRun.endIndex] using hpairGeometry.adjacent
-      simp only [PendingRun.endIndex]
-      omega
-    rw [hend]
+    rw [hpairEnd]
     exact hpairGeometry.rightEnd.trans
       ((Nat.add_le_add_left hcorrect.layout.2.2.1 pre.basekeys).trans
         hcorrect.layout.2.1)
@@ -1173,13 +1056,7 @@ private theorem mergeAtCorrectnessPost_of_selected
     intro run hrun
     apply pendingRunOccurrenceKeys_eq_of_equalOutsideRange run hselected.frame
     right
-    have hstart : left.base + (left.len.toNat + right.len.toNat) =
-        right.endIndex := by
-      have hadj : left.base + left.len.toNat = right.base := by
-        simpa only [PendingRun.endIndex] using hpairGeometry.adjacent
-      simp only [PendingRun.endIndex]
-      omega
-    rw [hstart]
+    rw [hpairEnd]
     exact hafterDisjoint run hrun
   have hmergedSorted : Sorted (occurrenceComparator lt)
       (pendingRunOccurrenceKeys result.state merged) := by
@@ -1196,33 +1073,19 @@ private theorem mergeAtCorrectnessPost_of_selected
     hsafety.stableFrame.basekeys hbeforePending (by
       simpa [merged] using hafterPending) hbeforeKeys hafterKeys
     hmergedSorted hmergedStable
-  have hprePairEntries :
-      (sortSliceRangeEntries pre.data left.base
-        (left.len.toNat + right.len.toNat)).toList =
-      mergeAtLeftEntries pre left ++ mergeAtRightEntries pre right := by
-    rw [sortSliceRangeEntries_toList_add]
-    unfold mergeAtLeftEntries mergeAtRightEntries
-    rw [show left.base + left.len.toNat = right.base by
-      simpa only [PendingRun.endIndex] using hpairGeometry.adjacent]
   have hpairPerm :
       (sortSliceRangeEntries result.state.data left.base
         (left.len.toNat + right.len.toNat)).toList.Perm
       (sortSliceRangeEntries pre.data left.base
         (left.len.toNat + right.len.toNat)).toList := by
-    rw [hprePairEntries]
+    rw [mergeAtPairEntries_of_adjacent pre hpairGeometry.adjacent]
     exact hselected.rangeEntriesPerm
   have hentrySnapshot := hsnapshot.preserve_mergeRange hselected.frame
     hpairStop hpairPerm
   have hconsumedFrame : SortSlice.EqualOutsideRange pre.data result.state.data
       pre.basekeys scanned := by
     apply hselected.frame.widen hpairGeometry.leftBase
-    have hstop : left.base + (left.len.toNat + right.len.toNat) =
-        right.endIndex := by
-      have hadj : left.base + left.len.toNat = right.base := by
-        simpa only [PendingRun.endIndex] using hpairGeometry.adjacent
-      simp only [PendingRun.endIndex]
-      omega
-    rw [hstop]
+    rw [hpairEnd]
     exact hpairGeometry.rightEnd
   exact
     { safety := hsafety
@@ -1231,6 +1094,63 @@ private theorem mergeAtCorrectnessPost_of_selected
       entrySnapshot := hentrySnapshot
       comparator := hsafety.stableFrame.comparator.trans hcompare
       consumedFrame := hconsumedFrame }
+
+private theorem MergeAtSafetyPost.finish_eq
+    {pre : MergeState alpha nu} {scanned i : Nat} {result : MergeAtResult alpha nu}
+    {prepared : MergeAtPreparation alpha nu}
+    (h : MergeAtSafetyPost pre scanned i (mergeAtTraced? pre i) result)
+    (hprepare : prepareMergeAt? pre i = some prepared) :
+    finishMergeAtPreparation? prepared = some result := by
+  have hmerge : mergeAt? pre i = some result := h.exactErasure.symm.trans h.resultEq
+  unfold mergeAt? at hmerge
+  rwa [hprepare, mergeAt_bindOptionAcross_some] at hmerge
+
+private theorem MergeAtSafetyPost.pendingSplice_of_selected
+    {pre : MergeState alpha nu} {scanned i : Nat} {result : MergeAtResult alpha nu}
+    {left right : PendingRun}
+    (h : MergeAtSafetyPost pre scanned i (mergeAtTraced? pre i) result)
+    (hlayout : PendingLayout pre scanned)
+    (hleft : pre.pending[i]? = some left) (hright : pre.pending[i + 1]? = some right) :
+    ∃ before after, before.length = i ∧
+      pre.pending.toList = before ++ left :: right :: after ∧
+      result.state.pending.toList =
+        before ++ ({ left with len := left.len + right.len } : PendingRun) :: after ∧
+      (left.len + right.len).toNat = left.len.toNat + right.len.toNat := by
+  obtain ⟨before, a, b, after, hlen, hsplit, hsplice, _, _, _, _, _, hsum, _⟩ :=
+    mergeAt_preserves_pendingLayout pre scanned i result hlayout
+      (h.exactErasure.symm.trans h.resultEq)
+  have ha : pre.pending[i]? = some a := by
+    rw [← Array.getElem?_toList, hsplit, ← hlen]
+    simp
+  have hb : pre.pending[i + 1]? = some b := by
+    rw [← Array.getElem?_toList, hsplit, ← hlen]
+    simp
+  rw [← Option.some.inj (ha.symm.trans hleft), ← Option.some.inj (hb.symm.trans hright)]
+  exact ⟨before, after, hlen, hsplit, hsplice, hsum⟩
+
+private theorem mergeAt_selected_of_trimmed
+    {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
+    {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
+    {result : MergeAtResult (Occurrence alpha) nu} {call : MergeAtCall (Occurrence alpha) nu}
+    (hlayout : PendingLayout pre scanned)
+    (hsafety : MergeAtSafetyPost pre scanned i (mergeAtTraced? pre i) result)
+    (h : MergeAtCallCorrectnessPre lt pre scanned i call)
+    (hexact : (sortSliceRangeEntries result.state.data call.ssa.toNat (call.na + call.nb)).toList =
+      stableEntryMerge lt
+        (sortSliceRangeEntries call.state.data call.ssa.toNat call.na).toList
+        (sortSliceRangeEntries call.state.data call.ssb.toNat call.nb).toList)
+    (hframe : SortSlice.EqualOutsideRange call.state.data result.state.data
+      call.ssa.toNat (call.na + call.nb)) :
+    MergeAtSelectedPairCorrectness lt pre i result call.left call.right := by
+  obtain ⟨before, after, hlen, hsplit, hsplice, hsum⟩ := hsafety.pendingSplice_of_selected
+    hlayout h.evidence.leftSelected h.evidence.rightSelected
+  have hlift := mergeAtCall_lift_full_pair horder h hexact hframe
+  exact mergeAtSelectedPairCorrectness_of_exactRange horder
+    h.evidence.leftSelected h.evidence.rightSelected ⟨before, after, hlen, hsplit, hsplice⟩
+    hsum h.leftFullSorted h.rightFullSorted (by
+      simpa [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys,
+        mergeAtLeftEntries, mergeAtRightEntries, sortSliceRangeKeys] using h.fullStable)
+    hlift.1 hlift.2
 
 private theorem mergeAt_correct_mergeLo
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
@@ -1248,16 +1168,10 @@ private theorem mergeAt_correct_mergeLo
     (hprep : MergeAtPreparationSafetyPost pre i
       (prepareMergeAtTraced? pre i) (.mergeLo call)) :
     ∃ result, MergeAtCorrectnessPost lt input source pre scanned i result := by
-  have hprepare : prepareMergeAt? pre i = some (.mergeLo call) := by
-    calc
-      prepareMergeAt? pre i = (prepareMergeAtTraced? pre i).erase :=
-        hprep.exactErasure.symm
-      _ = (prepareMergeAtTraced? pre i).result := rfl
-      _ = some (.mergeLo call) := hprep.resultEq
-  have hcallComparator : call.state.key_compare = occurrenceComparator lt := by
-    have hframe : call.state.key_compare = pre.key_compare := by
-      simpa [MergeAtPreparation.state] using hprep.stableFrame.comparator
-    exact hframe.trans hcompare
+  have hprepare : prepareMergeAt? pre i = some (.mergeLo call) :=
+    hprep.exactErasure.symm.trans hprep.resultEq
+  have hcallComparator : call.state.key_compare = occurrenceComparator lt :=
+    hprep.stableFrame.comparator.trans hcompare
   have hgeometry := mergeLo_callsite_safety_geometry pre scanned i call
     hcorrect.layout hmax hprepare
   have hcallPre := mergeAtCall_correctnessPre horder hcorrect hmax
@@ -1270,75 +1184,14 @@ private theorem mergeAt_correct_mergeLo
       hcorrect.layout hmax hprepare hInv hLive hMode hcallComparator
       hcallPre.trimmedStable hcallPre.semantic with
     ⟨loResult, hlo⟩
-  have hlocalExact :
-      (sortSliceRangeEntries loResult.state.data call.ssa.toNat
-        (call.na + call.nb)).toList =
-      stableEntryMerge lt
-        (sortSliceRangeEntries call.state.data call.ssa.toNat call.na).toList
-        (sortSliceRangeEntries call.state.data call.ssb.toNat call.nb).toList := by
-    simpa [mergeLoTargetEntries, mergeLoLeftEntries, mergeLoRightEntries] using
-      hlo.exactRange
-  have hlift := mergeAtCall_lift_full_pair horder hcallPre hlocalExact hlo.frame
   rcases mergeAt_safe pre scanned i hcorrect.layout hmax hposition hInv hLive
       hMode with ⟨result, hsafety⟩
-  have hmerge : mergeAt? pre i = some result := by
-    rw [← hsafety.exactErasure]
-    exact hsafety.resultEq
-  have hfinish : finishMergeAtPreparation? (.mergeLo call) = some result := by
-    unfold mergeAt? at hmerge
-    rw [hprepare, mergeAt_bindOptionAcross_some] at hmerge
-    exact hmerge
-  have hresultEq : result =
-      ({ state := loResult.state
-         returnCode := loResult.returnCode
-         fuelExhausted := loResult.fuelExhausted } :
-        MergeAtResult (Occurrence alpha) nu) := by
-    simp only [finishMergeAtPreparation?, hlo.safety.rawResultEq,
-      fromMergeLo_eq, Option.some.injEq] at hfinish
-    exact hfinish.symm
+  have hfinish := hsafety.finish_eq hprepare
+  simp only [finishMergeAtPreparation?, hlo.safety.rawResultEq,
+    fromMergeLo_eq, Option.some.injEq] at hfinish
   subst result
-  rcases mergeAt_preserves_pendingLayout pre scanned i
-      ({ state := loResult.state
-         returnCode := loResult.returnCode
-         fuelExhausted := loResult.fuelExhausted } :
-        MergeAtResult (Occurrence alpha) nu)
-      hcorrect.layout hmerge with
-    ⟨before, left, right, after, hbeforeLength, hbeforePending,
-      hafterPending, _hleftNN, _hleftPos, _hrightNN, _hrightPos,
-      _hadjacent, hcombinedLength, _hlayout⟩
-  have hactualLeft : pre.pending[i]? = some left := by
-    rw [← Array.getElem?_toList, hbeforePending, ← hbeforeLength]
-    simp
-  have hleftEq : left = call.left :=
-    Option.some.inj (hactualLeft.symm.trans hcallPre.evidence.leftSelected)
-  have hrightEq : right = call.right := by
-    have hselectedRight := hcallPre.evidence.rightSelected
-    have hactualRight : pre.pending[i + 1]? = some right := by
-      rw [← Array.getElem?_toList, hbeforePending, ← hbeforeLength]
-      simp
-    exact Option.some.inj (hactualRight.symm.trans hselectedRight)
-  subst left
-  subst right
-  have hpendingSplice : ∃ before after,
-      before.length = i ∧
-      pre.pending.toList = before ++ call.left :: call.right :: after ∧
-      loResult.state.pending.toList =
-        before ++
-          ({ call.left with len := call.left.len + call.right.len } :
-            PendingRun) :: after :=
-    ⟨before, after, hbeforeLength, hbeforePending, hafterPending⟩
-  have hselected : MergeAtSelectedPairCorrectness lt pre i
-      ({ state := loResult.state
-         returnCode := loResult.returnCode
-         fuelExhausted := loResult.fuelExhausted } :
-        MergeAtResult (Occurrence alpha) nu) call.left call.right :=
-    mergeAtSelectedPairCorrectness_of_exactRange horder
-    hcallPre.evidence.leftSelected hcallPre.evidence.rightSelected
-    hpendingSplice hcombinedLength hcallPre.leftFullSorted
-    hcallPre.rightFullSorted (by
-      simpa [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys,
-        mergeAtLeftEntries, mergeAtRightEntries, sortSliceRangeKeys] using
-        hcallPre.fullStable) hlift.1 hlift.2
+  have hselected := mergeAt_selected_of_trimmed horder hcorrect.layout hsafety
+    hcallPre hlo.exactRange hlo.frame
   exact ⟨_, mergeAtCorrectnessPost_of_selected hcorrect hsnapshot hcompare
     hsafety hselected⟩
 
@@ -1358,16 +1211,10 @@ private theorem mergeAt_correct_mergeHi
     (hprep : MergeAtPreparationSafetyPost pre i
       (prepareMergeAtTraced? pre i) (.mergeHi call)) :
     ∃ result, MergeAtCorrectnessPost lt input source pre scanned i result := by
-  have hprepare : prepareMergeAt? pre i = some (.mergeHi call) := by
-    calc
-      prepareMergeAt? pre i = (prepareMergeAtTraced? pre i).erase :=
-        hprep.exactErasure.symm
-      _ = (prepareMergeAtTraced? pre i).result := rfl
-      _ = some (.mergeHi call) := hprep.resultEq
-  have hcallComparator : call.state.key_compare = occurrenceComparator lt := by
-    have hframe : call.state.key_compare = pre.key_compare := by
-      simpa [MergeAtPreparation.state] using hprep.stableFrame.comparator
-    exact hframe.trans hcompare
+  have hprepare : prepareMergeAt? pre i = some (.mergeHi call) :=
+    hprep.exactErasure.symm.trans hprep.resultEq
+  have hcallComparator : call.state.key_compare = occurrenceComparator lt :=
+    hprep.stableFrame.comparator.trans hcompare
   have hgeometry := mergeHi_callsite_safety_geometry pre scanned i call
     hcorrect.layout hmax hprepare
   have hcallPre := mergeAtCall_correctnessPre horder hcorrect hmax
@@ -1380,74 +1227,14 @@ private theorem mergeAt_correct_mergeHi
       hcorrect.layout hmax hprepare hInv hLive hMode hcallComparator
       hcallPre.trimmedStable hcallPre.semantic with
     ⟨hiResult, hhi⟩
-  have hlocalExact :
-      (sortSliceRangeEntries hiResult.state.data call.ssa.toNat
-        (call.na + call.nb)).toList =
-      stableEntryMerge lt
-        (sortSliceRangeEntries call.state.data call.ssa.toNat call.na).toList
-        (sortSliceRangeEntries call.state.data call.ssb.toNat call.nb).toList := by
-    simpa [mergeHiTargetEntries, mergeHiLeftEntries, mergeHiRightEntries] using
-      hhi.exactRange
-  have hlift := mergeAtCall_lift_full_pair horder hcallPre hlocalExact hhi.frame
   rcases mergeAt_safe pre scanned i hcorrect.layout hmax hposition hInv hLive
       hMode with ⟨result, hsafety⟩
-  have hmerge : mergeAt? pre i = some result := by
-    rw [← hsafety.exactErasure]
-    exact hsafety.resultEq
-  have hfinish : finishMergeAtPreparation? (.mergeHi call) = some result := by
-    unfold mergeAt? at hmerge
-    rw [hprepare, mergeAt_bindOptionAcross_some] at hmerge
-    exact hmerge
-  have hresultEq : result =
-      ({ state := hiResult.state
-         returnCode := hiResult.returnCode
-         fuelExhausted := hiResult.fuelExhausted } :
-        MergeAtResult (Occurrence alpha) nu) := by
-    simp only [finishMergeAtPreparation?, hhi.safety.rawResultEq,
-      fromMergeHi_eq, Option.some.injEq] at hfinish
-    exact hfinish.symm
+  have hfinish := hsafety.finish_eq hprepare
+  simp only [finishMergeAtPreparation?, hhi.safety.rawResultEq,
+    fromMergeHi_eq, Option.some.injEq] at hfinish
   subst result
-  rcases mergeAt_preserves_pendingLayout pre scanned i
-      ({ state := hiResult.state
-         returnCode := hiResult.returnCode
-         fuelExhausted := hiResult.fuelExhausted } :
-        MergeAtResult (Occurrence alpha) nu)
-      hcorrect.layout hmerge with
-    ⟨before, left, right, after, hbeforeLength, hbeforePending,
-      hafterPending, _hleftNN, _hleftPos, _hrightNN, _hrightPos,
-      _hadjacent, hcombinedLength, _hlayout⟩
-  have hactualLeft : pre.pending[i]? = some left := by
-    rw [← Array.getElem?_toList, hbeforePending, ← hbeforeLength]
-    simp
-  have hleftEq : left = call.left :=
-    Option.some.inj (hactualLeft.symm.trans hcallPre.evidence.leftSelected)
-  have hactualRight : pre.pending[i + 1]? = some right := by
-    rw [← Array.getElem?_toList, hbeforePending, ← hbeforeLength]
-    simp
-  have hrightEq : right = call.right :=
-    Option.some.inj (hactualRight.symm.trans hcallPre.evidence.rightSelected)
-  subst left
-  subst right
-  have hpendingSplice : ∃ before after,
-      before.length = i ∧
-      pre.pending.toList = before ++ call.left :: call.right :: after ∧
-      hiResult.state.pending.toList =
-        before ++
-          ({ call.left with len := call.left.len + call.right.len } :
-            PendingRun) :: after :=
-    ⟨before, after, hbeforeLength, hbeforePending, hafterPending⟩
-  have hselected : MergeAtSelectedPairCorrectness lt pre i
-      ({ state := hiResult.state
-         returnCode := hiResult.returnCode
-         fuelExhausted := hiResult.fuelExhausted } :
-        MergeAtResult (Occurrence alpha) nu) call.left call.right :=
-    mergeAtSelectedPairCorrectness_of_exactRange horder
-      hcallPre.evidence.leftSelected hcallPre.evidence.rightSelected
-      hpendingSplice hcombinedLength hcallPre.leftFullSorted
-      hcallPre.rightFullSorted (by
-        simpa [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys,
-          mergeAtLeftEntries, mergeAtRightEntries, sortSliceRangeKeys] using
-          hcallPre.fullStable) hlift.1 hlift.2
+  have hselected := mergeAt_selected_of_trimmed horder hcorrect.layout hsafety
+    hcallPre hhi.exactRange hhi.frame
   exact ⟨_, mergeAtCorrectnessPost_of_selected hcorrect hsnapshot hcompare
     hsafety hselected⟩
 
@@ -1508,22 +1295,8 @@ private theorem prepareMergeAt_finished_target
         _ ≤ scanned := hgeometry.pairSpan
         _ ≤ pre.listlen.toNat := hgeometry.scannedBound
         _ ≤ PY_LIST_MAX := hmax
-    rcases Array.exists_pair_split_of_getElem?_eq_some hleft hright with
-      ⟨before, after, _hbeforeLength, hpendingSplit⟩
-    have hleftMember : left ∈ pre.pending.toList := by
-      rw [hpendingSplit]
-      simp
-    have hrightMember : right ∈ pre.pending.toList := by
-      rw [hpendingSplit]
-      simp
-    have hleftSorted : Sorted (occurrenceComparator lt)
-        (sortSliceRangeKeys pre.data left.base left.len.toNat) := by
-      simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-        hcorrect.runSorted left hleftMember
-    have hrightSorted : Sorted (occurrenceComparator lt)
-        (sortSliceRangeKeys pre.data right.base right.len.toNat) := by
-      simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-        hcorrect.runSorted right hrightMember
+    have hleftSorted := hcorrect.sortedRange_of_selected hleft
+    have hrightSorted := hcorrect.sortedRange_of_selected hright
     let call : MergeState (Occurrence alpha) nu :=
       { pre with
         pending :=
@@ -1649,109 +1422,36 @@ private theorem mergeAt_correct_finished
     (hprep : MergeAtPreparationSafetyPost pre i
       (prepareMergeAtTraced? pre i) (.finished early)) :
     ∃ result, MergeAtCorrectnessPost lt input source pre scanned i result := by
-  have hprepare : prepareMergeAt? pre i = some (.finished early) := by
-    calc
-      prepareMergeAt? pre i = (prepareMergeAtTraced? pre i).erase :=
-        hprep.exactErasure.symm
-      _ = (prepareMergeAtTraced? pre i).result := rfl
-      _ = some (.finished early) := hprep.resultEq
+  have hprepare : prepareMergeAt? pre i = some (.finished early) :=
+    hprep.exactErasure.symm.trans hprep.resultEq
   have hsuccess := hprep.finishedSuccess early rfl
   rcases prepareMergeAt_finished_target horder pre scanned i early hcorrect
       hcompare hmax hprepare hsuccess.1 hsuccess.2 with
-    ⟨selectedLeft, selectedRight, hselectedLeft, hselectedRight,
+    ⟨left, right, hactualLeft, hactualRight,
       hearlyData, htarget⟩
   rcases mergeAt_safe pre scanned i hcorrect.layout hmax hposition hInv hLive
       hMode with ⟨result, hsafety⟩
-  have hmerge : mergeAt? pre i = some result := by
-    rw [← hsafety.exactErasure]
-    exact hsafety.resultEq
-  have hresultEq : result = early := by
-    unfold mergeAt? at hmerge
-    rw [hprepare, mergeAt_bindOptionAcross_some] at hmerge
-    change some early = some result at hmerge
-    exact (Option.some.inj hmerge).symm
+  have hresultEq : result = early := (Option.some.inj (hsafety.finish_eq hprepare)).symm
   subst result
-  rcases mergeAt_preserves_pendingLayout pre scanned i early
-      hcorrect.layout hmerge with
-    ⟨before, left, right, after, hbeforeLength, hbeforePending,
-      hafterPending, _hleftNN, _hleftPos, _hrightNN, _hrightPos,
-      _hadjacent, hcombinedLength, _hlayout⟩
-  have hactualLeft : pre.pending[i]? = some left := by
-    rw [← Array.getElem?_toList, hbeforePending, ← hbeforeLength]
-    simp
-  have hleftEq : left = selectedLeft :=
-    Option.some.inj (hactualLeft.symm.trans hselectedLeft)
-  subst selectedLeft
-  have hactualRight : pre.pending[i + 1]? = some right := by
-    rw [← Array.getElem?_toList, hbeforePending, ← hbeforeLength]
-    simp
-  have hrightEq : right = selectedRight :=
-    Option.some.inj (hactualRight.symm.trans hselectedRight)
-  subst selectedRight
-  have hleftMember : left ∈ pre.pending.toList := by
-    rw [hbeforePending]
-    simp
-  have hrightMember : right ∈ pre.pending.toList := by
-    rw [hbeforePending]
-    simp
-  have hleftSorted : Sorted (occurrenceComparator lt)
-      (sortSliceRangeKeys pre.data left.base left.len.toNat) := by
-    simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-      hcorrect.runSorted left hleftMember
-  have hrightSorted : Sorted (occurrenceComparator lt)
-      (sortSliceRangeKeys pre.data right.base right.len.toNat) := by
-    simpa only [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys] using
-      hcorrect.runSorted right hrightMember
-  have hglobalDecomposition :=
-    pendingOccurrenceKeys_pair_decomposition hbeforePending
-  have hfullSublist :
-      ((pendingRunOccurrenceKeys pre left).toList ++
-        (pendingRunOccurrenceKeys pre right).toList).Sublist
-          (pendingOccurrenceKeys pre) := by
-    rw [hglobalDecomposition]
-    simpa only [List.nil_append, List.append_nil, List.append_assoc] using
-      (((List.nil_sublist (pendingOccurrenceKeysOf pre before)).append
-        ((List.Sublist.refl
-          (pendingRunOccurrenceKeys pre left).toList).append
-          (List.Sublist.refl
-            (pendingRunOccurrenceKeys pre right).toList))).append
-        (List.nil_sublist (pendingOccurrenceKeysOf pre after)))
-  have hfullStable : StableOccurrencePermutation lt
-      ((pendingRunOccurrenceKeys pre left).toList ++
-        (pendingRunOccurrenceKeys pre right).toList)
-      ((pendingRunOccurrenceKeys pre left).toList ++
-        (pendingRunOccurrenceKeys pre right).toList) :=
-    ⟨List.Perm.refl _, hcorrect.pending_stable.sublist hfullSublist⟩
-  have hpairGeometry := hcorrect.layout.adjacentPair_geometry
-    hactualLeft hactualRight
-  have hprePair :
-      (sortSliceRangeEntries pre.data left.base
-        (left.len.toNat + right.len.toNat)).toList =
-      mergeAtLeftEntries pre left ++ mergeAtRightEntries pre right := by
-    rw [sortSliceRangeEntries_toList_add]
-    unfold mergeAtLeftEntries mergeAtRightEntries
-    rw [show left.base + left.len.toNat = right.base by
-      simpa only [PendingRun.endIndex] using hpairGeometry.adjacent]
+  obtain ⟨before, after, hbeforeLength, hbeforePending, hafterPending, hcombinedLength⟩ :=
+    hsafety.pendingSplice_of_selected hcorrect.layout hactualLeft hactualRight
+  have hleftSorted := hcorrect.sortedRange_of_selected hactualLeft
+  have hrightSorted := hcorrect.sortedRange_of_selected hactualRight
+  have hfullStable := hcorrect.stablePair hbeforePending
+  have hpairGeometry := hcorrect.layout.adjacentPair_geometry hactualLeft hactualRight
   have hexact :
       (sortSliceRangeEntries early.state.data left.base
         (left.len.toNat + right.len.toNat)).toList =
       mergeAtTargetEntries lt pre left right := by
-    rw [hearlyData, hprePair]
+    rw [hearlyData, mergeAtPairEntries_of_adjacent pre hpairGeometry.adjacent]
     exact htarget.symm
   have hframe : SortSlice.EqualOutsideRange pre.data early.state.data
       left.base (left.len.toNat + right.len.toNat) :=
     SortSlice.EqualOutsideRange.of_eq hearlyData.symm _ _
-  have hpendingSplice : ∃ before after,
-      before.length = i ∧
-      pre.pending.toList = before ++ left :: right :: after ∧
-      early.state.pending.toList =
-        before ++
-          ({ left with len := left.len + right.len } : PendingRun) :: after :=
-    ⟨before, after, hbeforeLength, hbeforePending, hafterPending⟩
   have hselected : MergeAtSelectedPairCorrectness lt pre i early left right :=
-    mergeAtSelectedPairCorrectness_of_exactRange horder hactualLeft
-      hactualRight hpendingSplice hcombinedLength hleftSorted hrightSorted
-      (by
+    mergeAtSelectedPairCorrectness_of_exactRange horder hactualLeft hactualRight
+      ⟨before, after, hbeforeLength, hbeforePending, hafterPending⟩
+      hcombinedLength hleftSorted hrightSorted (by
         simpa [pendingRunOccurrenceKeys_eq_sortSliceRangeKeys,
           mergeAtLeftEntries, mergeAtRightEntries, sortSliceRangeKeys] using
           hfullStable) hexact hframe

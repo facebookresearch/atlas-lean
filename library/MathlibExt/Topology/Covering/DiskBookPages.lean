@@ -546,7 +546,7 @@ private lemma based_trivial (p : Path (base d) (base d)) :
     FundamentalGroup.fromPath (.mk p) = 1 := by
   obtain ⟨w, e⟩ :=
     FundamentalGroup.exists_prod_loops_of_openCover (neighborhood d) (base_in d)
-      (openCover d) (intersects d) p
+      (openCover d) (fun i j _ => intersects d i j) p
   rw [← e]; apply List.prod_eq_one; intro z hz
   obtain ⟨⟨i, l⟩, _, rfl⟩ := List.mem_map.mp hz; let _ := patch_contract d i
   rw [show FundamentalGroup.fromPath (.mk l) = 1 from Subsingleton.elim .., map_one]; rfl

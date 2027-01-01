@@ -82,7 +82,8 @@ intersection multiplicities and symbolic powers of prime ideals, Compositio Math
 Multiplicity (preprint, 23 September 2026), Theorem 1.1,
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Positivity-of-Serres-Intersection-Multiplicity-September-23-2026/paper.pdf;
 L. Ma, A short proof of Serre positivity, arXiv:2611.31796 (2026), https://arxiv.org/abs/2611.31796.
--/
+
+Sources: One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_holds : conjecture
 
 end MathlibExt.Algebra.SerrePositivityConjectureWanted

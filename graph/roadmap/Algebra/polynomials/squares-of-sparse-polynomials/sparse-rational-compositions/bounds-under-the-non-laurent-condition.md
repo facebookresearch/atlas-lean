@@ -20,6 +20,9 @@ $$
 ## Depends on
 
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Polynomial fractions with regular denominators](../../../../FieldTheory/transcendental-extensions/rational-functions-over-a-commutative-ring/total-fractions.md)
 - [Term count of a chosen rational presentation](terms-in-a-rational-presentation.md)
 - [The non-Laurent condition for a rational function](non-laurent-condition.md)
 - [Rational function fields](../../../../FieldTheory/transcendental-extensions/exists-alg-equiv-apply-x-eq-moebius.md)
@@ -29,12 +32,27 @@ $$
 ## Proof depends on
 
 - [Nonconstant rational functions are transcendental over the constants](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/nonconstant-transcendental.md)
-- [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md), for the degree of a composition.
-- The multiplicity and function-field unit estimates are Lemmas 2.1–2.2, pp. 181–182. For the local expansions and conjugate estimates see Lemma 2.4, pp. 183–184, and Lemmas 3.1–3.2, pp. 187–192.
+- [Extending a domain embedding by taking quotients](../../../rings-and-fields/integral-domains-and-fields-of-fractions/extension-to-fractions.md)
+- [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+- [Coefficients after a power substitution](coefficients-after-power-substitution.md)
+- [Contracting a product with a polynomial in a power of the variable](contraction-of-a-product.md)
+- [The normalized numerator and denominator are coprime](../../../../FieldTheory/transcendental-extensions/evaluating-rational-functions-at-a-point/coprime-representatives.md)
+- [A polynomial relation for the indeterminate over a rational subfield](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/polynomial-relation.md)
+- [The reduced relation polynomial over the generated field is irreducible](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/irreducible-relation.md)
+- [Separability of irreducibles in characteristic zero](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/irreducibles-in-characteristic-zero.md)
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
+- [Testing conjugacy by evaluating one minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/conjugate-elements-and-their-minimal-polynomials/integral-root-test.md)
+- [Viète’s formulas for a product of linear factors](../../multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md)
+- [Root multiplicity under a regular scaling factor](../../univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/multiplicity.md)
+- [One monic multiple of minimum weight for each support](../../../zeros-of-polynomials/taylor-expansion-and-double-roots/sparse-multiples-with-prescribed-support/minimum-weight.md)
 
 ## Expansion
 
-Carry out the normalizations and the reduction to the two cases (H1) and (H2) of §3. Separate the pole and zero at the origin as in §§4.1–4.2. Formalize the gap in the exponents, the estimates for a conjugate and the induction on the number of terms, retaining the hypothesis on every right factor.
+One missing prerequisite is invariance of the attainable pairs of numerator and denominator term counts under power substitution: for $F\in k(x)$ and a positive integer $d$, the pairs for $F(x^d)$ and $F(x)$ are the same, counting before cancellation.
+
+Other prerequisites: the normalization for cases (H1) and (H2) of §3, the exponent-gap bounds and the term-count recurrence for a pole or a zero at the origin (§§4.1–4.2), all with the hypothesis on every right factor.
+
+The multiplicity and function-field unit estimates are Lemmas 2.1–2.2, pp. 181–182. For the local expansions and conjugate estimates see Lemma 2.4, pp. 183–184, and Lemmas 3.1–3.2, pp. 187–192.
 
 ## Sources
 

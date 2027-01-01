@@ -17,9 +17,9 @@ public import MathlibExt.Analysis.CStarAlgebra.FiniteCoordinateAmplification
 # Actual finite coordinate amplification preserves original double-commutant membership
 
 The original diagonal operator map has literal finite l² coordinates.
-Entries of an operator commuting with the amplified source algebra are
+Entries of an operator commuting with the amplified source set are
 actual original-H operators obtained by coordinate projection and inclusion.
-They commute with the source algebra; original T in its double commutant
+They commute with the source set; original T in its double commutant
 commutes with every such entry. The finite coordinate decomposition then
 proves amplified T commutes with the entire amplified commutant. No entry,
 amplification, closure, basis or operator-model certificate is input.
@@ -41,16 +41,16 @@ universe u
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- **Bicommutant membership under finite amplification.** Let `H` be a complete complex Hilbert space,
-let `S ⊆ B(H)` be a unital complex star subalgebra, and let `T` belong to its bicommutant. For every
+let `S ⊆ B(H)` be any set of bounded operators, and let `T` belong to its bicommutant. For every
 `n ∈ ℕ`, the diagonal amplification of `T` to the Hilbert sum of `n` copies of `H` belongs to the
-bicommutant of the diagonally amplified algebra `S`. -/
+bicommutant of the diagonal amplification of `S`. The classical von Neumann bicommutant setting,
+where `S` is a unital complex star subalgebra and the amplified set is the range of the amplified
+algebra, is the special case. -/
 theorem finiteCoordinateStarAlgHom_mem_bicommutant (n : ℕ)
-    (S : StarSubalgebra ℂ (H →L[ℂ] H)) (T : H →L[ℂ] H)
-    (hT : T ∈ Set.centralizer (Set.centralizer (S : Set (H →L[ℂ] H)))) :
+    (S : Set (H →L[ℂ] H)) (T : H →L[ℂ] H)
+    (hT : T ∈ Set.centralizer (Set.centralizer S)) :
     finiteCoordinateStarAlgHom (H := H) n T ∈
-      Set.centralizer (Set.centralizer
-        (((finiteCoordinateStarAlgHom (H := H) n).comp S.subtype).range :
-          Set (PiLp 2 (fun _ : Fin n => H) →L[ℂ] PiLp 2 (fun _ : Fin n => H)))) := by
+      Set.centralizer (Set.centralizer (finiteCoordinateStarAlgHom (H := H) n '' S)) := by
   classical
   let V := PiLp 2 (fun _ : Fin n => H)
   let d := finiteCoordinateStarAlgHom (H := H) n
@@ -79,10 +79,10 @@ theorem finiteCoordinateStarAlgHom_mem_bicommutant (n : ℕ)
   apply Set.mem_centralizer_iff.mpr
   intro C hC
   let entry (i j : Fin n) : H →L[ℂ] H := (project i).comp (C.comp (inclusion j))
-  have hentry (i j : Fin n) : entry i j ∈ Set.centralizer (S : Set (H →L[ℂ] H)) := by
+  have hentry (i j : Fin n) : entry i j ∈ Set.centralizer S := by
     apply Set.mem_centralizer_iff.mpr
     intro A hAS
-    have hA : d A ∈ ((d.comp S.subtype).range : Set (V →L[ℂ] V)) := ⟨⟨A, hAS⟩, rfl⟩
+    have hA : d A ∈ (d '' S : Set (V →L[ℂ] V)) := ⟨A, hAS, rfl⟩
     have hAC := (Set.mem_centralizer_iff.mp hC) (d A) hA
     apply ContinuousLinearMap.ext
     intro w

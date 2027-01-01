@@ -44,7 +44,7 @@ namespace exp_signedPowerSumSeries_eq_sum_partitions
 variable {A : Type*} [CommRing A] [Algebra ℚ A]
 
 private theorem subst_exp_add {f g : PowerSeries A}
-    (hf : constantCoeff f = 0) (hg : constantCoeff g = 0) :
+    (hf : HasSubst f) (hg : HasSubst g) :
     (exp ℚ).subst (f + g) = (exp ℚ).subst f * (exp ℚ).subst g := by
   -- Prove the identity in two formal variables, then substitute the given series.
   let x : Fin 2 → MvPowerSeries (Fin 2) ℚ := MvPowerSeries.X
@@ -63,7 +63,7 @@ private theorem subst_exp_add {f g : PowerSeries A}
     exact h
   let inputs : Fin 2 → PowerSeries A := ![f, g]
   have hinputs : MvPowerSeries.HasSubst inputs :=
-    MvPowerSeries.hasSubst_of_constantCoeff_zero (by
+    MvPowerSeries.hasSubst_of_constantCoeff_nilpotent (by
       intro i
       fin_cases i
       · exact hf
@@ -81,18 +81,26 @@ private theorem subst_exp_add {f g : PowerSeries A}
   simpa [x, inputs, MvPowerSeries.subst_X hinputs] using h
 
 private theorem subst_exp_sum {ι : Type*} (f : ι → PowerSeries A)
-    (hf : ∀ i, constantCoeff (f i) = 0) (s : Finset ι) :
+    (hf : ∀ i, HasSubst (f i)) (s : Finset ι) :
     (exp ℚ).subst (∑ i ∈ s, f i) = ∏ i ∈ s, (exp ℚ).subst (f i) := by
   induction s using Finset.cons_induction with
   | empty => simp [subst_zero_eq_C_constantCoeff]
   | cons i s hi ih =>
-      rw [sum_cons, prod_cons, subst_exp_add (hf i) (by simp [hf]), ih]
+      rw [sum_cons, prod_cons, subst_exp_add (hf i)
+        (Finset.sum_induction _ HasSubst (fun _ _ => HasSubst.add) HasSubst.zero' fun j _ => hf j),
+        ih]
 
 private theorem coeff_subst_exp_congr {f g : PowerSeries A} {n : ℕ}
-    (hf : constantCoeff f = 0) (hg : constantCoeff g = 0)
+    (hf : HasSubst f)
     (h : ∀ j ≤ n, coeff j f = coeff j g) :
     coeff n ((exp ℚ).subst f) = coeff n ((exp ℚ).subst g) := by
-  rw [coeff_subst' (.of_constantCoeff_zero' hf), coeff_subst' (.of_constantCoeff_zero' hg)]
+  have hg : HasSubst g := by
+    have h0 := h 0 (Nat.zero_le n)
+    rw [coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply] at h0
+    change IsNilpotent (constantCoeff g)
+    rw [← h0]
+    exact hf
+  rw [coeff_subst' hf, coeff_subst' hg]
   refine finsum_congr fun k ↦ congrArg (_ • ·) ?_
   rw [coeff_pow, coeff_pow]
   refine sum_congr rfl fun l hl ↦ prod_congr rfl fun i hi ↦ h (l i) ?_
@@ -146,13 +154,16 @@ private theorem subst_exp_monomial_eq [TopologicalSpace A] [T2Space A]
   · have hne (j : ℕ) : n ≠ d * (j + 1) := fun h ↦ hdiv ⟨j + 1, h⟩
     simp [hdiv, hne]
 
-private theorem subst_exp_eq_genFun [TopologicalSpace A] [T2Space A] (c : ℕ → A) :
+private theorem subst_exp_eq_genFun (c : ℕ → A) :
     (exp ℚ).subst (PowerSeries.mk fun i ↦ if i = 0 then 0 else c i) =
       Nat.Partition.genFun (fun i k ↦ (1 / (k.factorial : ℚ)) • c i ^ k) := by
+  let : TopologicalSpace A := ⊥
+  let : DiscreteTopology A := ⟨rfl⟩
   have hprod (s : Finset ℕ) :
       (exp ℚ).subst (∑ i ∈ s, monomial (i + 1) (c (i + 1))) =
         ∏ i ∈ s, (exp ℚ).subst (monomial (i + 1) (c (i + 1))) :=
-    subst_exp_sum _ (fun i ↦ by simp [← coeff_zero_eq_constantCoeff, coeff_monomial]) s
+    subst_exp_sum _ (fun i ↦ .of_constantCoeff_zero'
+      (by simp [← coeff_zero_eq_constantCoeff, coeff_monomial])) s
   -- To compute coefficient n, every partial sum containing degrees 1 through n suffices.
   have h : HasProd (fun i : ℕ ↦ (exp ℚ).subst (monomial (i + 1) (c (i + 1))))
       ((exp ℚ).subst (PowerSeries.mk fun i ↦ if i = 0 then 0 else c i)) := by
@@ -160,9 +171,8 @@ private theorem subst_exp_eq_genFun [TopologicalSpace A] [T2Space A] (c : ℕ �
     intro n
     refine tendsto_atTop_of_eventually_const (i₀ := range n) fun s hs ↦ ?_
     rw [← hprod]
-    refine coeff_subst_exp_congr ?_ ?_ fun j hj ↦ ?_
+    refine coeff_subst_exp_congr (.of_constantCoeff_zero' ?_) fun j hj ↦ ?_
     · simp [← coeff_zero_eq_constantCoeff, coeff_monomial]
-    · simp
     rcases j with _ | j
     · simp [coeff_monomial]
     rw [coeff_mk, ite_eq_right (Nat.succ_ne_zero j), map_sum]
@@ -214,8 +224,6 @@ public theorem exp_signedPowerSumSeries_eq_sum_partitions (σ : Type*) [Fintype 
         ((-1 : ℚ) ^ (n - Multiset.card l.parts) /
           ((l.parts.toFinset.prod fun a => a ^ l.parts.count a * (l.parts.count a).factorial :
             ℕ) : ℚ)) • (l.parts.map (MvPolynomial.psum σ ℚ)).prod := by
-  let : TopologicalSpace (MvPolynomial σ ℚ) := ⊥
-  let : DiscreteTopology (MvPolynomial σ ℚ) := ⟨rfl⟩
   let c (i : ℕ) := if i ∈ S then ((-1 : ℚ) ^ (i - 1) / i) • MvPolynomial.psum σ ℚ i else 0
   have hseries : (PowerSeries.mk fun i => if i ∈ S ∧ i ≠ 0 then
       ((-1 : ℚ) ^ (i - 1) / i) • MvPolynomial.psum σ ℚ i else 0) =
@@ -276,7 +284,8 @@ private theorem exp_signedPowerSumSeries_eq_prod (σ : Type*) [Fintype σ] :
     rw [Finset.smul_sum]
     refine sum_congr rfl fun i _ ↦ ?_
     rw [Algebra.smul_def, mul_comm]
-  rw [hsum, exp_signedPowerSumSeries_eq_sum_partitions.subst_exp_sum L hL]
+  rw [hsum, exp_signedPowerSumSeries_eq_sum_partitions.subst_exp_sum L
+    fun i ↦ .of_constantCoeff_zero' (hL i)]
   exact prod_congr rfl fun i _ ↦ subst_exp_rescale_log (MvPolynomial.X i)
 
 private theorem coeff_prod_one_add_X (σ : Type*) [Fintype σ] (n : ℕ) :

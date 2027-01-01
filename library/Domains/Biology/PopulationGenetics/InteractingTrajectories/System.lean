@@ -74,15 +74,15 @@ def IsOrderedInput (n : ℕ) (t a : ℕ → ℝ) : Prop :=
 -- A state of the event-driven system: an event time, the heights and right slopes at it, the number
 -- of indices born and the set of those that have reached height `0` from above.
 structure State where
-  -- the event time
+  /-- the event time -/
   time : ℝ
-  -- the heights at `time`
+  /-- the heights at `time` -/
   height : ℕ → ℝ
-  -- the right slopes at `time`
+  /-- the right slopes at `time` -/
   slope : ℕ → ℝ
-  -- the indices `1, …, born` are born
+  /-- the indices `1, …, born` are born -/
   born : ℕ
-  -- the indices that have reached height `0` from above
+  /-- the indices that have reached height `0` from above -/
   dead : Finset ℕ
 
 namespace State

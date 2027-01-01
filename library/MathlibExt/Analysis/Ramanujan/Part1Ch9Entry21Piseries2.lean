@@ -42,6 +42,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.SpecialFunctions.Trigonometric.TanBounds
 
 @[expose] public section
 
@@ -184,27 +185,6 @@ private lemma summable_cosine (x : ℝ) : Summable (chapter9Entry21CosineTerm x)
         _ ≤ 1 / (((j : ℝ) + 1) ^ 3) :=
             one_div_le_one_div_of_le (by positivity) hle
 
-private lemma aux_abs_tan_le_one (x : ℝ) (hx : |x| ≤ Real.pi / 4) :
-    |Real.tan x| ≤ 1 := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hx1 : -(Real.pi / 4) ≤ x := (abs_le.mp hx).1
-  have hx2 : x ≤ Real.pi / 4 := (abs_le.mp hx).2
-  have hmem : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hmem1 : -(Real.pi / 4) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hmem2 : (Real.pi / 4) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hneg : Real.tan (-(Real.pi / 4)) = -1 := by
-    rw [Real.tan_neg, Real.tan_pi_div_four]
-  have hlo : -1 ≤ Real.tan x := by
-    rw [← hneg]
-    exact (Real.strictMonoOn_tan.le_iff_le hmem1 hmem).mpr hx1
-  have hhi : Real.tan x ≤ 1 := by
-    rw [← Real.tan_pi_div_four]
-    exact (Real.strictMonoOn_tan.le_iff_le hmem hmem2).mpr hx2
-  exact abs_le.mpr ⟨hlo, hhi⟩
-
 private lemma aux_sqrt_self_le (n : ℕ) : Real.sqrt ((n : ℝ)) ≤ (n : ℝ) := by
   rcases Nat.eq_zero_or_pos n with rfl | hpos
   · simp
@@ -292,7 +272,7 @@ private lemma aux_summable_shift_threehalves :
 private lemma aux_left_norm_le (x : ℝ) (j : ℕ) (hx : |x| ≤ Real.pi / 4) :
     ‖chapter9Entry21LeftTerm x j‖ ≤
       (1 / 2 : ℝ) / ((((j + 1 : ℕ))) : ℝ) ^ ((3 / 2 : ℝ)) := by
-    have htan : |Real.tan x| ≤ 1 := aux_abs_tan_le_one x hx
+    have htan : |Real.tan x| ≤ 1 := Real.abs_tan_le_one_of_abs_le_pi_div_four hx
     have hH : chapter9OddHarmonic (j + 1)
         ≤ 2 * Real.sqrt ((((j + 1 : ℕ))) : ℝ) :=
       aux_oddHarmonic_le (j + 1)
@@ -735,9 +715,6 @@ private lemma aux_deriv_norm_le (b x : ℝ) (j : ℕ) (hb0 : 0 ≤ b)
       _ = (1 / (2 * Real.cos b ^ 2)) * Real.tan b ^ (2 * j + 1) := by
           ring
 
-private lemma aux_tan_pow_split (b : ℝ) (j : ℕ) :
-    Real.tan b ^ (2 * j + 1) = Real.tan b * (Real.tan b ^ 2) ^ j := by
-  rw [pow_add, pow_one, pow_mul, mul_comm]
 
 private lemma aux_majorant_summable (b : ℝ) (hb0 : 0 ≤ b) (hb : b < Real.pi / 4) :
     Summable (fun j => (1 / (2 * Real.cos b ^ 2)) * Real.tan b ^ (2 * j + 1)) := by

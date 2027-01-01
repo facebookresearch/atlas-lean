@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import all MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2
+import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2
 import all MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SuffixBars
 import Mathlib.Tactic.FinCases
 
@@ -16,7 +16,7 @@ import Mathlib.Tactic.FinCases
 
 namespace MetaMathlibExt.signedInvSeq_wilf_b1b0_b10_b0b0.Tests
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (Seen toggle)
+open SignedInvSeqBarToggle
 
 -- The 1 at position 1 cannot be barred, since a 0 follows it. The bars on the
 -- two eligible magnitudes extend independently, including over an intervening magnitude.

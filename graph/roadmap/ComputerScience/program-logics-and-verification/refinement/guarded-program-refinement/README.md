@@ -3,7 +3,8 @@
 A whole-state specification fixes a precondition and a required set of final states. Refining it by a guarded program asks for total correctness, not just correctness when the program terminates.
 
 - [Monotone predicate transformers](monotone-predicate-transformers.md)
-- [Composition and choice of predicate transformers](composition-and-choice.md)
+- [Sequential application of monotone predicate transformers](sequential-application-of-monotone-predicate-transformers.md)
+- [Pointwise demonic and angelic choices](pointwise-demonic-and-angelic-choices.md)
 - [Whole-state specification statements](whole-state-specifications.md)
 - [Refinement of guarded programs](guarded-program-order.md)
 - [Specification refinement and total correctness](specification-refinement-and-total-correctness.md)
@@ -12,6 +13,8 @@ The distinction between programs and specifications matters for an impossible po
 A specification $[P,\varnothing]$ with $P\ne\varnothing$ is miraculous, whereas Dijkstra's programs obey the law of the excluded miracle.
 
 ## Related topics
+
+For sequential composition in the guarded-command language, see [Weakest preconditions of guarded commands](../../hoare-style-program-logics-and-verification-conditions/hoare-logic-metatheory/guarded-commands-and-weakest-preconditions/weakest-preconditions-of-guarded-commands.md).
 
 For IMP with big-step semantics, see [Weakest precondition for total correctness](../../hoare-style-program-logics-and-verification-conditions/hoare-logic/wp.md) and [Validity of total-correctness Hoare triples](../../hoare-style-program-logics-and-verification-conditions/hoare-logic/tvalid.md).
 

@@ -1,7 +1,9 @@
-# Convergence under every functional gives weak convergence
+# Convergence in a weak bilinear topology via pointwise evaluation
 
-Let $E$ be a normed space
-over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $(u_n)_{n \in \mathbb{N}}$ be a sequence in
-$E$ and let $x \in E$. If $f(u_n) \to f(x)$ as $n \to \infty$ for every continuous linear
-functional $f \colon E \to \mathbb{K}$, then $u_n \to x$ in the weak topology of $E$ (the
-topology induced by all continuous linear functionals $E \to \mathbb{K}$).
+Let $\mathbb{K}$ be a commutative semiring equipped with a topology, let $E$ and $F$ be
+$\mathbb{K}$-semimodules, and let $B \colon E \times F \to \mathbb{K}$ be a bilinear pairing,
+equipping $E$ with the topology induced by $x \mapsto (B(x, y))_{y \in F}$ into the product space
+$\mathbb{K}^F$. Assume that the map $x \mapsto (B(x, y))_{y \in F}$ is injective. For any filter
+$l$ on a type $\alpha$, family $f \colon \alpha \to E$, and point $x \in E$, $f$ tends to $x$
+along $l$ in this weak topology if and only if $B(f(i), y)$ tends to $B(x, y)$ along $l$ for every
+$y \in F$.

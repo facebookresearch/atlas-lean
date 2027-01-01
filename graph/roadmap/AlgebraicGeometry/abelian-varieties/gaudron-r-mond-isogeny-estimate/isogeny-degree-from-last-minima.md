@@ -14,7 +14,7 @@ $$\Lambda = \Lambda\bigl(\operatorname{Hom}_K(Z(A''), Z(A))\bigr), \quad \Lambda
 \Lambda\bigl(\operatorname{Hom}_K(Z(A''), Z(A'))\bigr), \quad \Lambda_i =
 \Lambda\bigl(\operatorname{End}_K(Z(A_i))\bigr)$$
 
-be the last minima for the [Rosati metrics](rosati-metric-on-homomorphisms.md) of these principal
+be the last minima for the [Rosati metrics](rosati-metric-on-homomorphism-lattices.md) of these principal
 polarizations. Fix also ample invertible sheaves $L_i$ on $A_{i, \bar K}$ and $\widehat L_i$ on
 $\widehat A_{i, \bar K}$, over an algebraic closure $\bar K$ of $K$, whose
 [polarizations](../rigidity-line-bundles-and-duality/polarization.md) $\phi_{L_i}$ and $\phi_{\widehat L_i}$ are defined over $K$ and
@@ -90,7 +90,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the last
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for the last
   minima $\Lambda$, $\Lambda'$ and $\Lambda_i$
 - [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), for the principal polarizations of $Z(A)$, $Z(A')$ and
   $Z(A_i)$
@@ -102,7 +102,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 
-- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the lattices
+- [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphism-lattices.md), for the lattices
   of homomorphisms with their Rosati metrics
 - [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md), for the principal polarizations, which make the bounds
   independent of the polarizations of $A$ and $A'$
@@ -110,6 +110,7 @@ This node is still to be broken down. A good expansion states and links:
   minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/covolume-le-last-minimum-pow.md), for $\operatorname{vol}(\Gamma) \le
   \Lambda(\Gamma)^n$ in item 3 (Lemme 6.1)
 - [Siegel avoidance in a normed lattice](siegel-avoidance-for-lattices.md)
+- [Real powers of a base at least one are nondecreasing in the exponent](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-le-rpow-of-exponent-le.md)
 
 ## Sources
 

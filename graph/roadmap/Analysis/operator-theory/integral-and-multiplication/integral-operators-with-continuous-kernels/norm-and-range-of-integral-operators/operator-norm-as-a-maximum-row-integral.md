@@ -19,10 +19,14 @@ $$
 - [Evaluation formula for the integral operator](../kernel-operator-apply.md): evaluation at a fixed output point gives integration against one row.
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bounding $|f|$ by one gives the absolute row integral as an upper bound at each output point.
 - [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): uniform continuity of $k$ on the square makes $x\mapsto\int_0^1|k(x,y)|\,dy$ continuous, so it attains its maximum on $[0,1]$.
-
-## Expansion
-
-Supply the matching lower bound in the proof of the row-integral formula; the equality is stated in Example 5.17, p. 99, and its proof is posed as an exercise in Exercise 5.5, p. 121.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md)
+- [Continuity on a compact uniform space implies uniform continuity](../../../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
+- [Continuous maps are Borel measurable](../../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
+- [Lebesgue measure of a half-open interval](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md)
+- [Integrability of bounded measurable functions for finite measures](../../../../../Probability/correlation-inequalities/harris-fkg-bk/continuous-fkg/integrable-of-bdd.md)
+- [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [Additivity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Integral of a constant](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
 
 ## Sources
 

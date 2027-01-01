@@ -198,7 +198,7 @@ once the top slot is nonzero. This is the record's stopping condition, not a cla
 winner of an arbitrary play.
 
 Source: Calude et al., *Deciding parity games in quasipolynomial time*, authors' preprint, §2. -/
-def DeclaredWin (r : G.WinRecord) : Prop := r.entry (Fin.last _) ≠ 0
+@[expose] def DeclaredWin (r : G.WinRecord) : Prop := r.entry (Fin.last _) ≠ 0
 
 /-- **When an update declares a win.** After reading a positive priority `b`, the top slot is
 nonzero precisely if it was already nonzero, or if `b` and all lower entries have the player's

@@ -21,7 +21,7 @@ supply the endpoints needed for Brown preservation and the adjoint-map criteria.
 
 This is the cancellation direction used in Mandell–May–Schwede–Shipley,
 *Model categories of diagram spectra*, Corollary 10.5 via Lemma A.2(ii).
-The original Formal-Math development is by Tsutomu Okano.
+The original development is by Tsutomu Okano.
 -/
 
 @[expose] public section

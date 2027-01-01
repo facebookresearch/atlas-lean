@@ -21,3 +21,4 @@ Identify the native Brownian and Loewner models, prove the small-radius gauge co
 - [Claimed statement: `SLELowerPositivity.lean`, lines 78–80](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SLELowerPositivity.lean#L78-L80)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/230.md)
 - [Accompanying manuscript: An explicit exact Hausdorff gauge for SLE: A regular formula from quantitative tails and dense visits](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-explicit-exact-Hausdorff-gauge-for-SLE-September-26-2026/An-explicit-exact-Hausdorff-gauge-for-SLE-September-26-2026.pdf)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

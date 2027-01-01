@@ -9,4 +9,7 @@ Microsupport (singular support) of complexes of sheaves on manifolds, conic clos
 - [Functorial microsupport bounds under direct and inverse images](functorial-microsupport-estimates.md)
 - [Lagrangian microsupport of $\mathbb{R}$- and $\mathbb{C}$-constructible sheaves](microsupport-of-constructible-sheaves.md)
 - [Kashiwara–Schapira involutivity theorem for microsupport](kashiwara-schapira-involutivity-theorem.md)
+- [Microsupport avoidance defines a thick subcategory](microsupport-avoidance-is-thick.md)
+- [Local cohomology tests for microlocal arrows](local-cohomology-tests-for-microlocal-arrows.md)
+- [The microlocal category over a subset of the cotangent bundle](microlocal-category-over-a-cotangent-subset.md)
 - [Sato microlocalization, $\mu\operatorname{hom}$, and microlocal sheaf categories](sato-microlocalization-and-microlocal-sheaf-quantization.md)

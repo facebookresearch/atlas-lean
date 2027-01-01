@@ -18,15 +18,23 @@ As $a,b$ vary, these combinations give the general solution.
 
 - [Airy’s ordinary differential equation](airy-equation.md)
 - [Normalized power series for Airy’s equation](normalized-series.md)
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivative at zero is the second initial datum.
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [Coefficient recurrence for Airy’s equation at zero](coefficient-recurrence.md): iterating the two free coefficients gives the two normalized series.
+- [Coefficient recurrence for Airy’s equation at zero](coefficient-recurrence.md)
+- [The radius from uniform coefficient bounds](../../calculus-in-normed-spaces/analytic-maps/radius-of-convergence-of-multilinear-power-serie/the-radius-from-uniform-coefficient-bounds.md)
+- [The sum of a power series is analytic on its ball of convergence](../../sequences-and-series/power-series/sum-analytic-on-ball-of-convergence.md)
+- [The constant coefficient gives the value at the centre](constant-coefficient-at-the-centre.md)
+- [The linear coefficient gives a derivative](../../calculus-in-normed-spaces/analytic-maps/differentiating-an-analytic-expansion/the-linear-coefficient-gives-a-derivative.md)
+- [Termwise higher derivatives on a real interval](../../calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/has-sum-iterated-real-deriv-of-power-ser.md)
+- [Global existence and uniqueness for homogeneous linear ODEs](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Wronskian](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md)
+- [Testing independence of solutions at one point](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/independence-of-solutions-from-one-wronskian.md)
 
 ## Expansion
 
-Attach the evaluation of the constant and linear coefficients as the value and derivative at zero in Lebl, §7.1.3–4, pp. 330–331, and Example 7.2.2, p. 338.
+Positive radii of convergence for $U$ and $V$, and the sufficiency of the Airy coefficient recurrence, including the vanishing quadratic term, for a convergent power series to solve Airy’s equation near $0$.
 
 ## Sources
 

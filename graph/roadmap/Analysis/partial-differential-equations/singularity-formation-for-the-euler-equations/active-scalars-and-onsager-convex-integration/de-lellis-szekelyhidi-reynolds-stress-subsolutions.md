@@ -1,34 +1,16 @@
 # De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions
 
-Reformulating the incompressible Euler equations as a linear conservation law coupled to a pointwise constitutive inclusion—or as the Euler–Reynolds system with a symmetric trace-free Reynolds stress tensor—provides the subsolution framework for convex integration.
+Reformulating the incompressible Euler equations as a linear conservation law coupled to a pointwise constitutive inclusion—or as the Euler–Reynolds system with a symmetric trace-free Reynolds stress tensor—provides the subsolution framework for convex integration. The first form is on other pages: the [Euler equations as a differential inclusion](euler-equations-as-a-differential-inclusion.md), the [open relaxation](open-relaxation-of-the-unit-speed-constraint.md) of the constraint for unit speed, and the [subsolution set](subsolution-set-of-the-euler-equations.md). This page defines the second.
 
-1. **Differential inclusion and subsolution set (De Lellis–Székelyhidi 2009, Section 2, Lemma 2.1, and Section 4):** For $n \ge 2$, let $\mathcal{S}_0^n$ be the space of symmetric trace-free $n \times n$ matrices. Bounded fields $(v, u, q) \in L^\infty(\mathbb{R}^n_x \times \mathbb{R}_t; \mathbb{R}^n \times \mathcal{S}_0^n \times \mathbb{R})$ solve the linear conservation system
-
-$$
-\partial_t v + \operatorname{div} u + \nabla q = 0, \qquad \operatorname{div} v = 0
-$$
-
-distributionally together with $u = v \otimes v - \frac{1}{n}|v|^2 I_n$ a.e. if and only if $u$ has this form and $v$, $p := q - \frac{1}{n}|v|^2$ solve the incompressible Euler equations distributionally. For unit-speed weak solutions, defining the constitutive set and open relaxation set
+**Euler–Reynolds system.** Let $T > 0$ and $\mathbb{T}^3 = \mathbb{R}^3 / \mathbb{Z}^3$. Let $v$, $p$ and $\mathring{R}$ be functions on $\mathbb{T}^3 \times [0, T]$ with values in $\mathbb{R}^3$, in $\mathbb{R}$ and in the real $3 \times 3$ matrices, all smooth up to the times $0$ and $T$. The triple $(v, p, \mathring{R})$ solves the **Euler–Reynolds system** if $\mathring{R}$ is symmetric everywhere and
 
 $$
-K := \left\{ (v, u) \in \mathbb{S}^{n-1} \times \mathcal{S}_0^n : u = v \otimes v - \frac{1}{n} I_n \right\}, \qquad U := \operatorname{int}\left( K^{\mathrm{co}} \times [-1, 1] \right),
+\partial_t v + \operatorname{div}(v \otimes v) + \nabla p = \operatorname{div} \mathring{R}, \qquad \operatorname{div} v = 0, \qquad \operatorname{tr} \mathring{R} = 0, \qquad \int_{\mathbb{T}^3} p(x, t) \, dx = 0 \quad (t \in [0, T]).
 $$
 
-smooth solutions of the linear system supported in a bounded open space-time domain $\Omega$ and taking values in $U$ form the subsolution set $X_0$ of Section 4.2 (with $0 \in U$ by Lemma 4.2).
+So $\mathring{R}$ takes values in the space of [symmetric trace-free matrices](symmetric-trace-free-matrices.md). The divergence of a matrix field is $(\operatorname{div} \mathring{R})_i = \sum_j \partial_j \mathring{R}_{ij}$. Smoothness and the derivatives in $x$ are those of the periodic lifts to $\mathbb{R}^3$, and the derivatives in $t$ are one-sided at $0$ and $T$.
 
-2. **Euler–Reynolds system (Buckmaster–De Lellis–Székelyhidi–Vicol 2019, Section 2.1, Eqs. (2.2)–(2.4)):** On $\mathbb{T}^3 \times [0, T]$, a smooth triple $(v, p, \mathring{R})$ with symmetric matrix field $\mathring{R}$ solves the **Euler–Reynolds system** if
-
-$$
-\partial_t v + \operatorname{div}(v \otimes v) + \nabla p = \operatorname{div} \mathring{R}, \qquad \operatorname{div} v = 0, \qquad \operatorname{tr} \mathring{R} = 0, \qquad \int_{\mathbb{T}^3} p(x, t) \, dx = 0.
-$$
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+As a definition, the condition takes any real $T$. For $T = 0$ the first equation asks nothing, and for $T < 0$ every triple satisfies the condition.
 
 ## Sources
 

@@ -120,10 +120,6 @@ private lemma intC (z : ℤ) : C (z:ℚ)∈𝒵 := by
   rw [coefTest]; intro j; rw [coeff_C]; split <;> simp
 private lemma intX : (X:ℚ[X])∈𝒵 := by
   rw [coefTest]; intro j; rw [coeff_X]; split <;> simp
-private lemma compMem {f g : ℚ[X]} (hf : f ∈ 𝒵)
-    (hg : g ∈ 𝒵) : f.comp g ∈ 𝒵 := by
-  rw [← lifts_iff_liftsRing] at *
-  obtain ⟨u,rfl⟩:=hf; obtain ⟨v,rfl⟩:=hg; exact ⟨u.comp v,map_comp _ _ _⟩
 private lemma denTest (a : ℚ) (m : ℕ) : ((m:ℚ)*a).den=1 ↔ a.den∣m := by
   have nn : (a.den:ℚ)≠0 := by exact_mod_cast a.den_nz
   have eq : (m:ℚ)*a=((a.num*(m:ℤ):ℤ):ℚ)/(a.den:ℤ) := by

@@ -11,4 +11,5 @@ Exactly solvable dynamics and structure results of nonrelativistic quantum mecha
 
 ## Short-time survival measurements
 
+- [A tail criterion for sublinear loss of the cosine transform](cosine-loss-and-probability-tails.md)
 - [Energy-tail tests for the short-time survival probability](energy-tail-tests-for-short-time-survival.md)

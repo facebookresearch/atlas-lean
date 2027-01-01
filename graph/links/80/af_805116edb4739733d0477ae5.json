@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/run-length-bwt-indexing/phi-from-run-samples.md"}], "id": "af_805116edb4739733d0477ae5", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/run-length-bwt-indexing/phi-from-run-samples.md"}], "id": "af_805116edb4739733d0477ae5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.varphi_determined_by_run_start_samples"}}]}

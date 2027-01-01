@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.DeligneCubicalModelsTensorComparisonIndependent
 public import MathlibExt.AlgebraicGeometry.OpenDeligneSymbolSources
 
 /-!
@@ -63,10 +64,6 @@ public def_wanted fullKoszulAffine {X Y : Scheme.{0}} (f : X ⟶ Y) (m : ℕ)
     (R : CommRingCat.{0}) (a : Spec R ⟶ Y) (P : Presentations f L R a) :
     FullKoszulAffineSource f L s K R a P
 
-/-- Native open mates and tensor/cochain comparisons are constructed on the original source. -/
-public def_wanted openSources {X Y : Scheme.{0}} (f : X ⟶ Y) (n : ℕ)
-    (scope : RelativeScope f n) (L : Fin (n+1) → X.Modules) (U : Y.Opens) : OpenSources f L U
-
 /-- Construct the full canonical regular section, allowing its actual Cartier zeros
 and a finite nonflat final flag. Dense normalization uses the SAME P and native δ.
 The sections are regular in every order (`allOrders`, with the same sections): the
@@ -81,28 +78,12 @@ public def_wanted regularSection {X Y : Scheme.{0}} (I : DeterminantSources)
     (sameSections : allOrders.sectionValue = s.sectionValue) :
     CanonicalRegularSection I f n L P D s
 
-/-- The full source regular section is independent on the original normal integral base. -/
-public theorem_wanted regularSection_independent {X Y : Scheme.{0}} (I : DeterminantSources)
-    (f : X ⟶ Y) (n : ℕ) (scope : FiniteTorRelativeScope f n) (L : Fin (n+1) → X.Modules)
-    (P : ∀ (R : CommRingCat.{0}) (a : Spec R ⟶ Y), Presentations f L R a)
-    (D : DeligneLine I f n L P) (s : StrongRegularTuple f n L)
-    (S T : CanonicalRegularSection I f n L P D s) : S.sectionValue = T.sectionValue
-
 /-- The canonical tensor comparator has literal shared-cube/exterior coefficient normalization. -/
 public def_wanted tensorComparison {X Y : Scheme.{0}} (I : DeterminantSources)
     (f : X ⟶ Y) (n : ℕ) (C : CubicalSources I f n) (N : Fin (n+1) → X.Modules)
     (hN : ∀ i, IsLineBundle (N i)) (j : Fin (n+1)) (B A : X.Modules)
     (hB : IsLineBundle B) (hA : IsLineBundle A)
     (e : CurvePositivity.moduleTensor X (N j) B ≅ A) : TensorComparisonSources I f n C N j B A e
-
-/-- Same source tensors have a unique normalized comparator, including localization descent. -/
-public theorem_wanted tensorComparison_independent {X Y : Scheme.{0}} (I : DeterminantSources)
-    (f : X ⟶ Y) (n : ℕ) (C : CubicalSources I f n) (N : Fin (n+1) → X.Modules)
-    (j : Fin (n+1)) (B A : X.Modules) (e : CurvePositivity.moduleTensor X (N j) B ≅ A)
-    (S T : TensorComparisonSources I f n C N j B A e)
-    (R : CommRingCat.{0}) (a : Spec R ⟶ Y)
-    (P : ∀ face : Fin 3, Presentations f (splitFaceLines n N j B A face) R a) :
-    S.comparison R a P = T.comparison R a P
 
 /-- Construct the tensor quotient source tree from every actual signed regular fraction branch. -/
 public def_wanted rationalSymbols {X Y : Scheme.{0}} (I : DeterminantSources)

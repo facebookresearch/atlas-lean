@@ -6,14 +6,20 @@ This joint well-posedness does not follow from the separate results for selectio
 
 ## Depends on
 
+- [Martingale problem for the Wright–Fisher diffusion with selection and two-way mutation](two-way-mutation-and-selection-wright-fisher-mar.md)
+- [Generator of the Wright–Fisher diffusion with selection and mutation](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator.md)
 - [Existence of the Wright–Fisher diffusion with selection and mutation by an exponential tilt](existence-of-the-selection-mutation-wf-diffusion.md)
 - [Martingale problem under exponential tilt (generic)](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md)
 - [Well-posedness of the Wright–Fisher martingale problem with mutation](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md)
 
-## Expansion
+## Proof depends on
 
-1. The inverse tilt and the identification of the law.
-2. A check: $\alpha = 0$ is [the well-posedness with mutation](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md).
+- [Without selection the generator is the mutation generator](../wright-fisher-diffusion-with-selection-and-mutat/selection-mutation-generator-zero-left.md)
+- [Exponential martingale of a positive test function in a martingale problem](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md)
+- [Extension of consistent measures on the canonical filtration of continuous paths](../../../../Probability/foundations/consistent-measures-on-continuous-path-space.md)
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Tilted path measure on a canonical space](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/tilted-path-measure-on-a-canonical-space-generic.md)
+- [Averaging a second transition over the first](../../../../Probability/kernels/the-integral-formula-for-kernel-composition/averaging-a-second-transition-over-the-first.md)
 
 ## Sources
 

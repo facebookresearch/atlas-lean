@@ -60,24 +60,5 @@ public theorem_wanted rationalFinite
     (hℓ : ℓ ≠ ringChar k) :
     FiniteDimensional ℚ_[ℓ] (RationalCohomology ℓ X.left n)
 
-/-- Let $\ell$ be a prime, $k$ an algebraically closed field of characteristic different from
-$\ell$, and $X$ a proper $k$-scheme that is smooth of relative dimension $d$. Then
-$H^n(X, \mathbb{Z}_\ell) = 0$ for every $n > 2d$. -/
-public theorem_wanted integralVanish
-    (k : Type u) [Field k] [IsAlgClosed k]
-    (X : Over (Spec (.of k))) (d n : ℕ)
-    [IsProper X.hom] [SmoothOfRelativeDimension d X.hom]
-    (hℓ : ℓ ≠ ringChar k) (hn : 2 * d < n) :
-    Subsingleton (X.left.EllAdicCohomology ℓ n)
-
-/-- Let $\ell$ be a prime, $k$ an algebraically closed field of characteristic different from
-$\ell$, and $X$ a proper $k$-scheme that is smooth of relative dimension $d$. Then
-$\mathbb{Q}_\ell \otimes_{\mathbb{Z}_\ell} H^n(X, \mathbb{Z}_\ell) = 0$ for every $n > 2d$. -/
-public theorem_wanted rationalVanish
-    (k : Type u) [Field k] [IsAlgClosed k]
-    (X : Over (Spec (.of k))) (d n : ℕ)
-    [IsProper X.hom] [SmoothOfRelativeDimension d X.hom]
-    (hℓ : ℓ ≠ ringChar k) (hn : 2 * d < n) :
-    Subsingleton (RationalCohomology ℓ X.left n)
 
 end WantedExt.AlgebraicGeometry.EllAdicCohomologyWanted

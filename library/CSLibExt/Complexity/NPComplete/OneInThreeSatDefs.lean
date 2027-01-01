@@ -23,9 +23,9 @@ public import CSLibExt.Logics.Propositional.CNF.Semantics
 /-!
 # 1-IN-3-SAT: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.OneInThreeSatWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions of 1-IN-3-SAT used by
+`CSLibExt.Complexity.NPComplete.OneInThreeSatMemNP` and
+`CSLibExt.Complexity.NPComplete.OneInThreeSatHardness`.
 
 A 3-CNF formula: every clause has exactly three literals. The question is whether some
 assignment makes exactly one literal true in every clause.

@@ -19,7 +19,9 @@ The total space has its actual subspace topology in the trivial real bundle.
 The native image-bundle theorem is the completed TauCeti source port, with
 local model fibres supplied by actual range equivalences. No constant rank
 is imposed on the whole real variety. The classifying map is the original
-orthogonal projection matrix, and pullback composes that same matrix family.
+orthogonal projection matrix, and pullback composes that same matrix family;
+it only needs that composite matrix family to be continuous (in particular
+any continuous map of real points will do).
 
 Sources: Kucharz--Kurdyka, 1308.4376v1, Definitions 1.1--1.2; TauCeti
 62bbc0596dc3539d488232e4e924a338548ea0a9, Topology/VectorBundle/IdempotentRange
@@ -141,20 +143,22 @@ structure RegularMap {a b : ℕ} (X : RealVariety a) (Y : RealVariety b) where
   map_continuous : Continuous map
 
 def pullback {m : ℕ} (Y : RealVariety m) (f : Y.locus → X.locus)
-    (hf : Continuous f) : ProjectionBundle Y r where
+    (hf : Continuous (P.projection ∘ f)) : ProjectionBundle Y r where
   projection := P.projection ∘ f
-  continuous := P.continuous.comp hf
+  continuous := hf
   idempotent y := P.idempotent (f y)
   symmetric y := P.symmetric (f y)
 
 theorem pullback_fiber {m : ℕ} (Y : RealVariety m) (f : Y.locus → X.locus)
-    (hf : Continuous f) (y : Y.locus) : (pullback P Y f hf).fiber y = P.fiber (f y) := rfl
+    (hf : Continuous (P.projection ∘ f)) (y : Y.locus) :
+    (pullback P Y f hf).fiber y = P.fiber (f y) := rfl
 
 theorem pullback_classifying {m : ℕ} (Y : RealVariety m) (f : Y.locus → X.locus)
-    (hf : Continuous f) : classifying (pullback P Y f hf) = classifying P ∘ f := rfl
+    (hf : Continuous (P.projection ∘ f)) :
+    classifying (pullback P Y f hf) = classifying P ∘ f := rfl
 
 def regularPullback {m : ℕ} (Y : RealVariety m) (f : RegularMap Y X) : ProjectionBundle Y r :=
-  pullback P Y f.map f.map_continuous
+  pullback P Y f.map (P.continuous.comp f.map_continuous)
 
 theorem regularPullback_fiber {m : ℕ} (Y : RealVariety m) (f : RegularMap Y X)
     (y : Y.locus) : (regularPullback P Y f).fiber y = P.fiber (f.map y) := rfl

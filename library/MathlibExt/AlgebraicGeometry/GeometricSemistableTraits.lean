@@ -30,6 +30,11 @@ pullbacks and prescribed ring maps. Decomposition and inertia are the
 actual stabilizer and ideal inertia groups. No alternative cohomology,
 normalization scheme or field action is selected.
 
+The declarations assume only what they use: `GeometricTrait` needs no assumption on R beyond
+`CommRing`, and the maximal ideal and residue field of R are formed under `[IsLocalRing R]`.
+The cited setting, in which R is a discrete valuation ring with fraction field K, is the
+special case.
+
 Reference: SGA 7 I, section 2; Illusie, Astérisque 223, Exposé I, section
 3.1. Axiom's strict-local fibre/maps and TauCeti's local-field normalization
 and inertia producers are source-covered dependencies, not new requests.
@@ -46,7 +51,7 @@ open _root_.CategoryTheory _root_.CategoryTheory.Limits
 open _root_.AlgebraicGeometry _root_.AlgebraicGeometry.Scheme
 open scoped Pointwise
 
-variable (R : Type) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+variable (R : Type) [CommRing R] [IsLocalRing R]
   (K L : Type) [Field K] [Field L] [Algebra R K] [IsFractionRing R K]
   [Algebra K L] [Algebra R L] [IsScalarTower R K L]
 
@@ -63,21 +68,42 @@ instance galoisScalarComm : SMulCommClass (Galois K L) R L where
       rw [IsScalarTower.algebraMap_apply R K L, σ.commutes]
     rw [h]
 
-/-- Characterized facts about the actual geometric normalization. -/
+/-- Characterized facts about the actual geometric normalization. Only `CommRing R` is
+assumed: the maximality of `point` (instance `GeometricTrait.maximal`) and, for a local ring
+`R`, its lying over the maximal ideal of `R` (theorem `GeometricTrait.liesOver`) are derived
+from `point_eq_maximal`. The discrete valuation ring setting of SGA 7 I, section 2 is a special
+case. `[IsAlgClosure K L]` is not used by any field; it is retained because it is the only
+binder that keeps `K` a parameter of the structure. -/
 structure GeometricTrait (π : R) [IsAlgClosure K L] where
   point : Ideal (normalRing R L)
-  [maximal : point.IsMaximal]
   [normalHenselian : HenselianLocalRing (normalRing R L)]
   point_eq_maximal : point = IsLocalRing.maximalIdeal (normalRing R L)
-  liesOver : point.comap (algebraMap R (normalRing R L)) =
-    IsLocalRing.maximalIdeal R
   residueAlgClosed :
+    letI : point.IsMaximal := point_eq_maximal ▸ IsLocalRing.maximalIdeal.isMaximal _
     letI := Ideal.Quotient.field point
     IsAlgClosed (normalRing R L ⧸ point)
   [genericLocalization : IsLocalization.Away
     (algebraMap R (normalRing R L) π) L]
 
-attribute [instance] GeometricTrait.maximal
+namespace GeometricTrait
+variable {R K L} {π : R} [IsAlgClosure K L] (T : GeometricTrait R K L π)
+
+omit [IsFractionRing R K] in
+/-- Former field `maximal`, derived from `point_eq_maximal`. -/
+instance maximal : T.point.IsMaximal :=
+  haveI := T.normalHenselian
+  T.point_eq_maximal ▸ IsLocalRing.maximalIdeal.isMaximal _
+
+omit [Algebra R K] [IsFractionRing R K] [IsScalarTower R K L] in
+/-- Former field `liesOver`, derived: the comap of a maximal ideal along the integral
+extension `R → normalRing R L` is maximal, hence is the maximal ideal of the local ring `R`. -/
+theorem liesOver : T.point.comap (algebraMap R (normalRing R L)) =
+    IsLocalRing.maximalIdeal R := by
+  have h : (T.point.comap (algebraMap R (normalRing R L))).IsMaximal :=
+    Ideal.IsMaximal.under R T.point
+  exact IsLocalRing.eq_maximalIdeal h
+
+end GeometricTrait
 
 variable {R K L} (π : R) [IsAlgClosure K L]
   (T : GeometricTrait R K L π)
@@ -153,7 +179,7 @@ def genericBaseMap : Spec (.of L) ⟶ Spec (.of R) :=
 def specialBaseMap : Spec (.of (Residue π T)) ⟶ Spec (.of R) :=
   specialIntoNormal π T ≫ normalizationMap (R := R) (L := L)
 
-omit [IsDomain R] [IsDiscreteValuationRing R] in
+omit [IsLocalRing R] in
 theorem generic_normalization :
     genericIntoNormal (R := R) (L := L) ≫
       normalizationMap (R := R) (L := L) =
@@ -220,14 +246,14 @@ class InertiaSchemeCompatibility : Prop where
   specialSquare : ∀ σ : Inertia π T,
     specialArrow π T X ≫ normalGalois (K := K) X σ.1.1 = specialArrow π T X
 
-omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [IsAlgClosure K L] in
+omit [IsLocalRing R] [IsFractionRing R K] [IsAlgClosure K L] in
 @[reassoc (attr := simp)]
 theorem normalGalois_fst (σ : Galois K L) :
     normalGalois (K := K) X σ ≫ pullback.fst X.hom (normalizationMap (R := R) (L := L)) =
       pullback.fst X.hom (normalizationMap (R := R) (L := L)) :=
   pullback.lift_fst _ _ _
 
-omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [IsAlgClosure K L] in
+omit [IsLocalRing R] [IsFractionRing R K] [IsAlgClosure K L] in
 @[reassoc (attr := simp)]
 theorem normalGalois_snd (σ : Galois K L) :
     normalGalois (K := K) X σ ≫ pullback.snd X.hom (normalizationMap (R := R) (L := L)) =
@@ -235,42 +261,42 @@ theorem normalGalois_snd (σ : Galois K L) :
         Spec.map (CommRingCat.ofHom (normalAction (R := R) σ).toRingHom) :=
   pullback.lift_snd _ _ _
 
-omit [IsDomain R] [IsDiscreteValuationRing R] in
+omit [IsLocalRing R] in
 @[reassoc (attr := simp)]
 theorem genericArrow_fst :
     genericArrow (L := L) X ≫ pullback.fst X.hom (normalizationMap (R := R) (L := L)) =
       pullback.fst _ _ :=
   pullback.lift_fst _ _ _
 
-omit [IsDomain R] [IsDiscreteValuationRing R] in
+omit [IsLocalRing R] in
 @[reassoc (attr := simp)]
 theorem genericArrow_snd :
     genericArrow (L := L) X ≫ pullback.snd X.hom (normalizationMap (R := R) (L := L)) =
       pullback.snd _ _ ≫ genericIntoNormal (R := R) (L := L) :=
   pullback.lift_snd _ _ _
 
-omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [IsAlgClosure K L] in
+omit [IsLocalRing R] [IsFractionRing R K] [IsAlgClosure K L] in
 @[reassoc (attr := simp)]
 theorem genericGalois_fst (σ : Galois K L) :
     genericGalois (K := K) X σ ≫ pullback.fst X.hom (genericBaseMap (R := R) (L := L)) =
       pullback.fst _ _ :=
   pullback.lift_fst _ _ _
 
-omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] [IsAlgClosure K L] in
+omit [IsLocalRing R] [IsFractionRing R K] [IsAlgClosure K L] in
 @[reassoc (attr := simp)]
 theorem genericGalois_snd (σ : Galois K L) :
     genericGalois (K := K) X σ ≫ pullback.snd X.hom (genericBaseMap (R := R) (L := L)) =
       pullback.snd _ _ ≫ Spec.map (CommRingCat.ofHom σ.toRingHom) :=
   pullback.lift_snd _ _ _
 
-omit [Algebra R K] [IsFractionRing R K] [IsScalarTower R K L] in
+omit [IsLocalRing R] [Algebra R K] [IsFractionRing R K] [IsScalarTower R K L] in
 @[reassoc (attr := simp)]
 theorem specialArrow_fst :
     specialArrow π T X ≫ pullback.fst X.hom (normalizationMap (R := R) (L := L)) =
       pullback.fst _ _ :=
   pullback.lift_fst _ _ _
 
-omit [Algebra R K] [IsFractionRing R K] [IsScalarTower R K L] in
+omit [IsLocalRing R] [Algebra R K] [IsFractionRing R K] [IsScalarTower R K L] in
 @[reassoc (attr := simp)]
 theorem specialArrow_snd :
     specialArrow π T X ≫ pullback.snd X.hom (normalizationMap (R := R) (L := L)) =

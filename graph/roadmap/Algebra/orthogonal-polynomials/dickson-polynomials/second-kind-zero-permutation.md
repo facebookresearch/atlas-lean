@@ -1,22 +1,6 @@
 # Permutation by a second-kind Dickson polynomial at parameter zero
 
-Let $E_n(X;0)$ denote the second-kind Dickson polynomial of index $n\ge 1$ with parameter zero over the finite field $\mathbb F_q$. Its value map is bijective exactly when $n$ is coprime to $q-1$.
-
-## Depends on
-
-- [Dickson polynomials with a kind and a parameter](recurrence.md)
-- [The second kind at parameter zero gives the monomials](zero-parameter.md), identifying the polynomial in the criterion with $X^n$.
-- [Permutation polynomial over a finite field](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md)
-- [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
-
-## Proof depends on
-
-- [The second kind at parameter zero gives the monomials](zero-parameter.md)
-- [Monomial permutation polynomials of a finite field](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial-x-pow-iff-copr.md), applied after substituting $E_n(X;0)=X^n$.
-
-## Expansion
-
-Formalize the specialization of Vishwakarma–Singh, Lemma 2 (p. 3), to the second-kind polynomial at parameter zero via its monomial identity.
+Let $q=p^m$ for a prime $p$ and a positive integer $m$. For an integer $n\ge 1$, let $E_n(X;0)$ denote the [second-kind Dickson polynomial](recurrence.md) of index $n$ [at parameter zero](zero-parameter.md) over the [finite field $\mathbb F_q$](../../../FieldTheory/finite-fields/finite-field-existence.md). It is a [permutation polynomial](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md) (its value map on $\mathbb F_q$ is bijective) exactly when $n$ is coprime to $q-1$.
 
 ## Sources
 

@@ -22,11 +22,12 @@ $$
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Separate the choice of intervals with prescribed integral from the construction of continuous densities with support strictly inside them. Treat increasing moduli without imposing continuity away from zero.
+- [Antitone bounded functions are interval integrable](../../infinite-divisibility-regular-variation/truncated-moments-of-regularly-varying-tails/interval-integrable-of-antitone-bdd.md): for $h^{-2}$ on compact subintervals of $(0,1]$.
+- [Norm of an integral under a constant bound](../../../Analysis/harmonic-analysis/real-variable-methods/fractional-maximal-averages-of-sobolev-gradients/integral-norm-under-a-constant-bound.md): for continuity of the integrals and of the moving averages of $h^{-2}$.
+- [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): for divergence of the integrals of $h^{-2}$ at zero.
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): for the endpoints $a_n$.
+- [Interval cutoff](../../../Analysis/real-functions/continuity-and-functional-equations/trapezoidal-cutoff-functions/interval-cutoff.md): for supports strictly inside the intervals.
+- [Continuity of the interval cutoff](../../../Analysis/real-functions/continuity-and-functional-equations/trapezoidal-cutoff-functions/interval-cutoff-continuous.md): for continuity of the kernels.
 
 ## Sources
 

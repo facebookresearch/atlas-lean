@@ -96,9 +96,13 @@ theorem injective_extraction {K R : ℕ → Type*} [∀ s, Nonempty (R s)]
       exact collAdvantage_eq_zero_of_injective (H s) (hinj s) (A s)
     rw [hz]
     exact negligibleAdv_zero
-  obtain ⟨ha, hb, hn⟩ := stateExtraction H size queries default coins run hqueries
+  obtain ⟨ha, hb, _⟩ := stateExtraction H size default coins run
     (fun _ => True) hCR trivial
-  refine ⟨?_, ?_, hn⟩
+  -- Use one run per opening. The query bound is precisely the required run bound.
+  have hn := (multiOpeningExtraction H (fun s => size.eval s) queries default coins
+    (fun s k ρ => ((run s k ρ).1, ⟨(run s k ρ).2.map fun o => [o],
+      by simpa only [List.length_map] using hqueries s k ρ⟩)) (fun _ => True) hCR trivial).2.2
+  refine ⟨?_, ?_, ?_⟩
   · intro s k ρ
     rcases ha s k ρ with ⟨T, rfl, hT⟩ | hc
     · exact hT
@@ -107,6 +111,38 @@ theorem injective_extraction {K R : ℕ → Type*} [∀ s, Nonempty (R s)]
     have h := hb s
     rw [collAdvantage_eq_zero_of_injective (H s) (hinj s)] at h
     exact le_antisymm h (winProb_nonneg _)
+  · simpa only [← List.flatMap_def, List.flatMap_singleton'] using hn
+
+-- The length 2 - s decreases. Only at s = 0 does the hash ignore its inputs, so failure
+-- can occur there even under asymptotic security. Split the conflicting claims across runs.
+example (t : Fin 2 → ℕ) :
+    ∃ o : Fin 2 × ℕ × List ℕ, MerkleTree.verify (fun _ _ => 0) 2 o.1 o.2.1 o.2.2 0 = true ∧
+      t o.1 ≠ o.2.1 ∧ ∃ c, MerkleTree.findCollision (fun _ _ => 0) (List.ofFn t)
+        o.1 o.2.1 o.2.2 = some c ∧ MerkleTree.IsCollision (fun _ _ => 0) c := by
+  let H : ℕ → HashFamily Unit (ℕ × ℕ) ℕ := fun s =>
+    ⟨PMF.pure (), fun _ p => if s = 0 then 0 else pairHash p⟩
+  have hCR : CollisionResistant H (fun _ => Unit) (fun _ => True) := by
+    intro A _
+    refine ⟨fun s => if s = 0 then 1 else 0, ?_, ?_⟩
+    · intro c
+      refine ⟨1, fun s hs => ?_⟩
+      simp only [show s ≠ 0 by omega, ↓reduceIte]
+      positivity
+    · intro s
+      by_cases hs : s = 0
+      · simpa [hs, collAdvantage] using winProb_le_one (collGame (H s) (A s))
+      · have hinj : ∀ k, Function.Injective ((H s).hash k) := by
+          rintro k ⟨a, b⟩ ⟨c, d⟩ he
+          simpa [H, hs, pairHash, Nat.pair_eq_pair] using he
+        simp [collAdvantage_eq_zero_of_injective (H s) hinj, hs]
+  let prover : (s : ℕ) → Unit → Unit →
+      ℕ × {runs : List (List (Fin (2 - s) × ℕ × List ℕ)) // runs.length ≤ (2 : Polynomial ℕ).eval s}
+    | 0, _, _ => (0, ⟨[[(0, 0, [0])], [(0, 1, [0])]], by simp⟩)
+    | _ + 1, _, _ => (0, ⟨[], by simp⟩)
+  have h := (multiOpeningExtraction H (fun s => 2 - s) 2 (fun _ => 0)
+    (fun _ => PMF.pure ()) prover (fun _ => True) hCR trivial).1 0 () ()
+  obtain ⟨_, _, o, _, hv, ht, hc⟩ := h t
+  exact ⟨o, hv, ht, hc rfl⟩
 
 end CSLibExtTest.ComputerScience.MerkleStateExtraction
 

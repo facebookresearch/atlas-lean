@@ -282,25 +282,14 @@ private theorem merge_comm (P : Finset (Finset X)) (A B : Finset X) :
 private theorem IsMaximalChain.isBlocks_card {π : ℕ → Finset (Finset X)} (hπ : IsMaximalChain π)
     {i : ℕ} (hi : 1 ≤ i) (hin : i ≤ Fintype.card X) :
     IsBlocks (π i) ∧ (π i).card = i := by
-  have key : ∀ k, k < Fintype.card X →
-      IsBlocks (π (Fintype.card X - k)) ∧ (π (Fintype.card X - k)).card = Fintype.card X - k := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      rw [Nat.sub_zero, hπ.1]
-      exact ⟨isBlocks_singletons, by
-        rw [Finset.card_image_of_injective _ Finset.singleton_injective, Finset.card_univ]⟩
-    | succ k ih =>
-      intro hk
-      obtain ⟨hb, hc⟩ := ih (by omega)
-      have hi' : Fintype.card X - (k + 1) + 1 = Fintype.card X - k := by omega
-      obtain ⟨A, hA, B, hB, hAB, heq⟩ := hπ.2 (Fintype.card X - (k + 1)) (by omega) (by omega)
-      rw [hi'] at hA hB heq
-      rw [heq]
-      exact ⟨hb.merge hA hB, by have := hb.card_merge hA hB hAB; omega⟩
-  have := key (Fintype.card X - i) (by omega)
-  rwa [Nat.sub_sub_self hin] at this
+  refine Nat.decreasingInduction' ?_ hin ?_
+  · rintro j hjn hij ⟨hb, hc⟩
+    obtain ⟨A, hA, B, hB, hAB, heq⟩ := hπ.2 j (hi.trans hij) hjn
+    rw [heq]
+    exact ⟨hb.merge hA hB, Nat.succ.inj ((hb.card_merge hA hB hAB).trans hc)⟩
+  · rw [hπ.1]
+    exact ⟨isBlocks_singletons, by
+      rw [Finset.card_image_of_injective _ Finset.singleton_injective, Finset.card_univ]⟩
 
 /-- Along a maximal chain, every block of `π j` lies inside a block of `π i` when
 `1 ≤ i ≤ j ≤ n`. -/
@@ -322,22 +311,6 @@ private theorem IsMaximalChain.exists_superset {π : ℕ → Finset (Finset X)}
     obtain ⟨D, hD, hCD⟩ := hstep
     obtain ⟨D', hD', hDD'⟩ := ih (by omega) hD
     exact ⟨D', hD', hCD.trans hDD'⟩
-
-/-- Along a maximal chain, the block of `π i` containing a taxon of a block `E` of `π (i + 1)`
-is the merged block if `E` is one of the two merged blocks, and `E` itself otherwise. -/
-private theorem IsMaximalChain.block_eq {π : ℕ → Finset (Finset X)} (hπ : IsMaximalChain π)
-    {i : ℕ} (hi : 1 ≤ i) (hin : i < Fintype.card X) {A B : Finset X} (hA : A ∈ π (i + 1))
-    (hB : B ∈ π (i + 1)) (heq : π i = insert (A ∪ B) (((π (i + 1)).erase A).erase B))
-    {E G : Finset X} (hE : E ∈ π (i + 1)) (hG : G ∈ π i) {x : X} (hxE : x ∈ E) (hxG : x ∈ G) :
-    (G = A ∪ B ∧ (E = A ∨ E = B)) ∨ G = E := by
-  have hb := (hπ.isBlocks_card (i := i + 1) (by omega) (by omega)).1
-  rw [heq] at hG
-  rcases Finset.mem_insert.mp hG with rfl | hG
-  · refine Or.inl ⟨rfl, ?_⟩
-    rcases Finset.mem_union.mp hxG with h | h
-    · exact Or.inl (hb.eq_of_mem hE hA hxE h)
-    · exact Or.inr (hb.eq_of_mem hE hB hxE h)
-  · exact Or.inr (hb.eq_of_mem (mem_of_mem_erase_erase hG) hE hxG hxE)
 
 /-! ### The average linkage -/
 
@@ -424,30 +397,21 @@ private theorem upgmaReturns_of_strictSteps {π : ℕ → Finset (Finset X)} (h�
 private theorem reaches_of_upgmaReturns {π : ℕ → Finset (Finset X)} (hπ : IsMaximalChain π)
     {d : X → X → ℝ} (hR : UpgmaReturns d π) {i : ℕ} (hi : 1 ≤ i) (hin : i ≤ Fintype.card X) :
     ∃ c, UpgmaReaches d (π i) c := by
-  have key : ∀ k, k < Fintype.card X → ∃ c, UpgmaReaches d (π (Fintype.card X - k)) c := by
-    intro k
-    induction k with
-    | zero => intro _; rw [Nat.sub_zero, hπ.1]; exact ⟨_, UpgmaReaches.init⟩
-    | succ k ih =>
-      intro hk
-      obtain ⟨c, hc⟩ := ih (by omega)
-      obtain ⟨hb, hcard⟩ := hπ.isBlocks_card (i := Fintype.card X - k) (by omega) (by omega)
-      -- The least-average-linkage step follows the proof of `exists_upgmaReaches_univ` in `Splits`.
-      have hne : (π (Fintype.card X - k)).offDiag.Nonempty := by
-        obtain ⟨E, hE, F, hF, hEF⟩ :=
-          Finset.one_lt_card.mp (show 1 < (π (Fintype.card X - k)).card by omega)
-        exact ⟨(E, F), Finset.mem_offDiag.mpr ⟨hE, hF, hEF⟩⟩
-      obtain ⟨p, hp, hmin⟩ := Finset.exists_min_image _ (fun p => avgDist d p.1 p.2) hne
-      obtain ⟨hp1, hp2, hp12⟩ := Finset.mem_offDiag.mp hp
-      have hstep := UpgmaReaches.step hc hp1 hp2 hp12 fun E hE F hF hEF =>
-        hmin (E, F) (Finset.mem_offDiag.mpr ⟨hE, hF, hEF⟩)
-      have hret := hR _ _ hstep
-      have hcm := hb.card_merge hp1 hp2 hp12
-      rw [show (insert (p.1 ∪ p.2) (((π (Fintype.card X - k)).erase p.1).erase p.2)).card =
-        Fintype.card X - (k + 1) by omega] at hret
-      exact ⟨_, hret ▸ hstep⟩
-  have := key (Fintype.card X - i) (by omega)
-  rwa [Nat.sub_sub_self hin] at this
+  refine Nat.decreasingInduction' ?_ hin ?_
+  · rintro j hjn hij ⟨c, hc⟩
+    obtain ⟨hb, hcard⟩ := hπ.isBlocks_card (Nat.succ_pos j) hjn
+    obtain ⟨A, hA, B, hB, hAB, -⟩ := hπ.2 j (hi.trans hij) hjn
+    -- The least-average-linkage step follows the proof of `exists_upgmaReaches_univ` in `Splits`.
+    have hne : (π (j + 1)).offDiag.Nonempty := ⟨(A, B), Finset.mem_offDiag.mpr ⟨hA, hB, hAB⟩⟩
+    obtain ⟨p, hp, hmin⟩ := Finset.exists_min_image _ (fun p => avgDist d p.1 p.2) hne
+    obtain ⟨hp1, hp2, hp12⟩ := Finset.mem_offDiag.mp hp
+    have hstep := UpgmaReaches.step hc hp1 hp2 hp12 fun E hE F hF hEF =>
+      hmin (E, F) (Finset.mem_offDiag.mpr ⟨hE, hF, hEF⟩)
+    have hret := hR _ _ hstep
+    rw [Nat.succ.inj ((hb.card_merge hp1 hp2 hp12).trans hcard)] at hret
+    exact ⟨_, hret ▸ hstep⟩
+  · rw [hπ.1]
+    exact ⟨_, UpgmaReaches.init⟩
 
 /-- If UPGMA returns the chain, each pair of least average linkage at a step is merged there. -/
 private theorem union_mem_of_upgmaReturns {π : ℕ → Finset (Finset X)} (hπ : IsMaximalChain π)
@@ -552,37 +516,21 @@ private theorem chainDepth_other {π : ℕ → Finset (Finset X)} (hπ : IsMaxim
       (Finset.Icc 1 (Fintype.card X)).filter fun j => ∀ G ∈ π j, x ∈ G → y ∉ G := by
     intro j hj
     obtain ⟨hij, hjn⟩ := Finset.mem_Icc.mp hj
-    refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hjn⟩, ?_⟩
-    rcases Nat.lt_or_ge i j with hlt | hle
+    refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hi.trans hij, hjn⟩, ?_⟩
+    rcases hij.lt_or_eq with hlt | he
     · exact hπ.separated hi hlt hjn hE hF hEF hx hy
-    · have hj : j = i := le_antisymm hle hij
-      subst hj
+    · subst j
       intro G hG hxG hyG
-      obtain ⟨A₀, hA₀, B₀, hB₀, hAB₀, heq⟩ := hπ.2 j hi hin
-      have hb := (hπ.isBlocks_card (i := j + 1) (by omega) (by omega)).1
-      rcases hπ.block_eq hi hin hA₀ hB₀ heq hE hG hx hxG with ⟨hG1, hE1⟩ | hGE <;>
-        rcases hπ.block_eq hi hin hA₀ hB₀ heq hF hG hy hyG with ⟨-, hF1⟩ | hGF
+      obtain ⟨A, hA, B, hB, -, heq⟩ := hπ.2 i hi hin
+      have hb := (hπ.isBlocks_card (Nat.succ_pos i) hin).1
+      rw [heq] at hG hEFi
+      rcases Finset.mem_insert.mp hG with rfl | hG
       · apply hEFi
-        rw [heq]
-        rcases hE1 with rfl | rfl <;> rcases hF1 with rfl | rfl
-        · exact absurd rfl hEF
-        · exact Finset.mem_insert_self _ _
-        · rw [Finset.union_comm]; exact Finset.mem_insert_self _ _
-        · exact absurd rfl hEF
-      · -- `F = A₀ ∪ B₀` would contain both merged blocks
-        obtain ⟨a, ha⟩ := hb.nonempty hA₀
-        obtain ⟨b, hb'⟩ := hb.nonempty hB₀
-        have hFA : A₀ = F := hb.eq_of_mem hA₀ hF ha (hGF ▸ hG1 ▸ Finset.mem_union_left _ ha)
-        have hFB : B₀ = F := hb.eq_of_mem hB₀ hF hb' (hGF ▸ hG1 ▸ Finset.mem_union_right _ hb')
-        exact hAB₀ (hFA.trans hFB.symm)
-      · obtain ⟨a, ha⟩ := hb.nonempty hA₀
-        obtain ⟨b, hb'⟩ := hb.nonempty hB₀
-        rcases hπ.block_eq hi hin hA₀ hB₀ heq hF hG hy hyG with ⟨hG2, -⟩ | hGF'
-        · have hEA : A₀ = E := hb.eq_of_mem hA₀ hE ha (hGE ▸ hG2 ▸ Finset.mem_union_left _ ha)
-          have hEB : B₀ = E := hb.eq_of_mem hB₀ hE hb' (hGE ▸ hG2 ▸ Finset.mem_union_right _ hb')
-          exact hAB₀ (hEA.trans hEB.symm)
-        · exact hEF (hGE.symm.trans hGF')
-      · exact hEF (hGE.symm.trans hGF)
+        apply (hb.union_mem_merge_iff hA hB hE hF hEF).mpr
+        have hE' := (Finset.mem_union.mp hxG).imp (hb.eq_of_mem hE hA hx) (hb.eq_of_mem hE hB hx)
+        have hF' := (Finset.mem_union.mp hyG).imp (hb.eq_of_mem hF hA hy) (hb.eq_of_mem hF hB hy)
+        grind only
+      · exact hπ.separated hi le_rfl hin hE hF hEF hx hy G (mem_of_mem_erase_erase hG) hxG hyG
   have hcard := Finset.card_le_card hsub
   rw [Nat.card_Icc] at hcard
   omega
@@ -764,21 +712,15 @@ theorem upgmaReaches_of_mem_upgmaCone {π : ℕ → Finset (Finset X)} (hπ : Is
     {d : X → X → ℝ} (hd : d ∈ upgmaCone π) {i : ℕ} (hi : 1 ≤ i) (hin : i ≤ Fintype.card X) :
     ∃ c, UpgmaReaches d (π i) c := by
   rw [upgmaCone_eq_setOf hπ] at hd
-  have key : ∀ k, k < Fintype.card X → ∃ c, UpgmaReaches d (π (Fintype.card X - k)) c := by
-    intro k
-    induction k with
-    | zero => intro _; rw [Nat.sub_zero, hπ.1]; exact ⟨_, UpgmaReaches.init⟩
-    | succ k ih =>
-      intro hk
-      obtain ⟨c, hc⟩ := ih (by omega)
-      have hj : Fintype.card X - (k + 1) + 1 = Fintype.card X - k := by omega
-      obtain ⟨A, hA, B, hB, hAB, heq⟩ := hπ.2 (Fintype.card X - (k + 1)) (by omega) (by omega)
-      have hABi : A ∪ B ∈ π (Fintype.card X - (k + 1)) := heq ▸ Finset.mem_insert_self _ _
-      have hmin := hd.2 _ (by omega) (by omega) A hA B hB hAB hABi
-      rw [hj] at hA hB hmin heq
-      exact ⟨_, heq ▸ UpgmaReaches.step hc hA hB hAB hmin⟩
-  have := key (Fintype.card X - i) (by omega)
-  rwa [Nat.sub_sub_self hin] at this
+  refine Nat.decreasingInduction' ?_ hin ?_
+  · rintro j hjn hij ⟨c, hc⟩
+    obtain ⟨A, hA, B, hB, hAB, heq⟩ := hπ.2 j (hi.trans hij) hjn
+    have hABj : A ∪ B ∈ π j := heq ▸ Finset.mem_insert_self _ _
+    have hmin := hd.2 j (hi.trans hij) hjn A hA B hB hAB hABj
+    rw [heq]
+    exact ⟨_, UpgmaReaches.step hc hA hB hAB hmin⟩
+  · rw [hπ.1]
+    exact ⟨_, UpgmaReaches.init⟩
 
 /-! ### Traversals, comb chains and UPGMA regions -/
 

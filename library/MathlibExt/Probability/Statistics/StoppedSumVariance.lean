@@ -24,10 +24,6 @@ plus `Var[N] * (E[X]) ^ 2`.
 -/
 open MeasureTheory ProbabilityTheory
 namespace MathlibExt.Probability.Finance.FiniteCollectiveVariance
-private theorem variance_congr_ae {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {f g : Ω → ℝ} (h : f =ᵐ[μ] g) :
-    ProbabilityTheory.variance f μ = ProbabilityTheory.variance g μ :=
-  ProbabilityTheory.variance_congr h
 private theorem indepFun_integral_mul_eq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {G H : Ω → ℝ} (h : ProbabilityTheory.IndepFun G H μ)
     (hG : AEStronglyMeasurable G μ) (hH : AEStronglyMeasurable H μ) :
@@ -238,7 +234,7 @@ theorem variance_stopped_sum_finite {Ω : Type*} [MeasurableSpace Ω]
           - (∫ ω, (if i < N ω then (1 : ℝ) else (0 : ℝ)) ∂μ) *
             (∫ ω, (if j < N ω then (1 : ℝ) else (0 : ℝ)) ∂μ))
         = (∫ ω, X 0 ω ∂μ) ^ 2 * ProbabilityTheory.variance (fun ω => (N ω : ℝ)) μ := by
-      rw [← variance_congr_ae hA_N, variance_fun_sum' (fun i _ => ha2 i)]
+      rw [← ProbabilityTheory.variance_congr hA_N, variance_fun_sum' (fun i _ => ha2 i)]
       simp only [← Finset.mul_sum]
       congr 1
       exact Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ =>
@@ -304,7 +300,7 @@ theorem variance_stopped_sum_finite {Ω : Type*} [MeasurableSpace Ω]
   have hcongr : ProbabilityTheory.variance (fun ω => ∑ i ∈ Finset.range (N ω), X i ω) μ
       = ProbabilityTheory.variance
         (fun ω => ∑ i ∈ Finset.range nmax, X i ω * (if i < N ω then (1 : ℝ) else (0 : ℝ))) μ :=
-    variance_congr_ae hF_S.symm
+    ProbabilityTheory.variance_congr hF_S.symm
   rw [hcongr, hmain]
   ring
 end MathlibExt.Probability.Finance.FiniteCollectiveVariance

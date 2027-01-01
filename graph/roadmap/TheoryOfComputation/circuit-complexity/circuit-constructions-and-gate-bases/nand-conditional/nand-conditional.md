@@ -6,4 +6,4 @@ and the second at $1$.
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-branch NAND selector and its input order are defined here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The two-branch NAND selector and its input order are defined here.

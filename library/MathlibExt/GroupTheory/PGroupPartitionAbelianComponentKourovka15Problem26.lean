@@ -203,8 +203,7 @@ Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.26 (Ya. G. Berkovich
 Cat, A Frattini-free component in every partition, and Kourovka 15.26, preprint (2026), AI-generated
 solution confirmed by E. I. Khukhro, Theorem B (a partition of a finite p-group into nontrivial
 components has an abelian component), derived from Theorem A; the Kourovka Notebook (21st issue)
-marks 15.26 solved,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/08/kourovka_15-26-ai.pdf.
+marks 15.26 solved.
 -/
 public theorem pGroupPartitionHasAbelianComponent_holds : pGroupPartitionHasAbelianComponent := by
   intro p hp G _ _ hG C hC

@@ -16,14 +16,6 @@ then $i_r$ is not part of the minGMEC and can be pruned.
 
 **Greedy estimation of minimization.** Since $I$ depends on the unknown $g$, guess $I_0 \ge 0$, prune with $I' = I_0$, and let A* enumerate the surviving assignments in increasing order of $E^-$, minimizing each, with $b$ the best minimized assignment found. Put $I_1 := E(b) - E^-(a^\ast)$. If $I_1 \le I_0$ then $I \le I_0$, so no pruning step removed $g$ and $b$ is the minGMEC; otherwise $I \le I_1$ and one more pruning and search with $I' = I_1$ is guaranteed to find the minGMEC.
 
-## Expansion
-
-Suppose $g$ uses $i_r$, and let $g'$ be $g$ with $i_r$ replaced by $i_t$. Only terms involving position $i$ change, so
-
-$$E^-(g') - E^-(g) = \Bigl[E^-(i_t) + \sum_j E^-(i_t, j_{g_j})\Bigr] - \Bigl[E^-(i_r) + \sum_j E^-(i_r, j_{g_j})\Bigr] < -I' \le -I,$$
-
-using the max bound on the first bracket and the min bound on the second. Hence $E^-(g') < E^-(g) - I \le E(g) - I = E^-(a^\ast)$, contradicting the minimality of $E^-(a^\ast)$. The GEM check uses $E(b) \ge E(g)$, so $I_1 \ge I$ always. The earlier MinDEE criterion needed upper bounds on voxel energies to absorb every possible minimization-induced change; those upper bounds can be loose by tens of kcal/mol for packed aromatic pairs, whereas a single interval term keeps pruning close to rigid-rotamer DEE. Rigid DEE is the special case in which every voxel is a point, so $E^- = E$, $I = 0$, and the criterion becomes the classical Desmet condition.
-
 ## Sources
 
 - P. Gainza, K. E. Roberts, B. R. Donald, "Protein design using continuous rotamers", PLoS Computational Biology 8 (2012) e1002335, Results, sections "Rigid DEE criterion", "Greedy Estimation of Minimization (GEM)" and "Interval MinDEE", Equations (6)–(8), Propositions 1 and 2, <https://doi.org/10.1371/journal.pcbi.1002335> (PMC3257257).

@@ -11,20 +11,20 @@ are an integer $m \ge 1$ and an embedding of $K$ into $\mathbb{Q}(\zeta_m)$, wit
 
 ## Proof depends on
 
-- [Local Kronecker–Weber theorem](local-kronecker-weber-theorem.md)
+- [Local Kronecker–Weber theorem](local-abelian-cyclotomic-embedding.md)
 - [Finiteness of the set of ramified primes](../../discriminants-ramification/ramification-in-extensions-of-number-fields/finite-ramified-primes.md)
 - [Galois automorphisms of a compositum](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/galois-automorphisms-of-a-compositum.md)
-- [Inertia above ramified primes after adjoining roots of unity](inertia-at-ramified-primes.md)
+- [Inertia after adjoining the ramified prime-power levels](inertia-after-adjoining-prime-power-levels.md)
 - [Cyclotomic fields are unramified away from primes dividing their level](../ramification-and-inertia-in-cyclotomic-fields/is-unramified-in-of-not-dvd.md)
 - [Inertia groups at ramified primes generate the Galois group over $\mathbb Q$](inertia-groups-generate.md)
 - [The Galois group of a cyclotomic field over $\mathbb Q$](../galois-group-of-a-cyclotomic-field.md)
 
 ## Expansion
 
-The global argument still needs pages for the identification of decomposition groups with
-Galois groups of completions, the treatment of primes unramified in $K$ when passing to
-$K(\zeta_m)$, and the comparison of $[K(\zeta_m):\mathbb Q]$ with $[\mathbb Q(\zeta_m):\mathbb Q]$.
-Here $m$ is the product in the [inertia calculation](inertia-at-ramified-primes.md).
+Use the [identification of decomposition groups with Galois groups of completions](decomposition-and-inertia-under-completion.md).
+Separate the treatment of primes unramified in $K$ when passing to $K(\zeta_m)$ from
+the comparison of $[K(\zeta_m):\mathbb Q]$ with $[\mathbb Q(\zeta_m):\mathbb Q]$.
+Here $m$ is the product in the [inertia calculation](inertia-after-adjoining-prime-power-levels.md).
 
 ## Sources
 

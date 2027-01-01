@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Order.Fin.InsertNth
 
 @[expose] public section
@@ -373,81 +374,30 @@ public theorem erdos_szekeres {r s : ℕ} (hr : 0 < r) (hs : 0 < s)
     (∃ ψ : Fin s → Fin ((r - 1) * (s - 1) + 1),
       (∀ i j : Fin s, i < j → ψ i < ψ j) ∧
       (∀ i j : Fin s, i < j → f (ψ j) < f (ψ i))) := by
-  classical
-  by_cases hr1 : r = 1
-  · have hNpos : 0 < (r - 1) * (s - 1) + 1 := Nat.succ_pos _
-    subst hr1
-    refine Or.inl ⟨fun _ => ⟨0, hNpos⟩, ?_, ?_⟩ <;> intro i j hij <;>
-      exact False.elim (fin1_false hij)
-  · by_cases hs1 : s = 1
-    · have hNpos : 0 < (r - 1) * (s - 1) + 1 := Nat.succ_pos _
-      subst hs1
-      refine Or.inr ⟨fun _ => ⟨0, hNpos⟩, ?_, ?_⟩ <;> intro i j hij <;>
-        exact False.elim (fin1_false hij)
-    · have hr2 : 1 < r := by omega
-      have hs2 : 1 < s := by omega
-      by_cases ha : ∃ p, r ≤ incrLen f p
-      · obtain ⟨p, hp⟩ := ha
-        obtain ⟨_, φ, hsub, _⟩ := incrLen_isEnd f p
-        obtain ⟨φ', hsub'⟩ := truncIncr hsub hp
-        exact Or.inl ⟨φ', hsub'.1, hsub'.2⟩
-      · by_cases hb : ∃ p, s ≤ decrLen f p
-        · obtain ⟨p, hp⟩ := hb
-          obtain ⟨_, φ, hsub, _⟩ := decrLen_isEnd f p
-          obtain ⟨ψ, hsub'⟩ := truncDecr hsub hp
-          exact Or.inr ⟨ψ, hsub'.1, hsub'.2⟩
-        · have ha' : ∀ p, incrLen f p < r :=
-            fun p => not_le.mp (fun h => ha ⟨p, h⟩)
-          have hb' : ∀ p, decrLen f p < s :=
-            fun p => not_le.mp (fun h => hb ⟨p, h⟩)
-          have hmem1 : ∀ p : Fin ((r - 1) * (s - 1) + 1),
-              incrLen f p - 1 < r - 1 := by
-            intro p
-            have h1 := incrLen_ge_one f p
-            have h2 := ha' p
-            omega
-          have hmem2 : ∀ p : Fin ((r - 1) * (s - 1) + 1),
-              decrLen f p - 1 < s - 1 := by
-            intro p
-            have h1 := decrLen_ge_one f p
-            have h2 := hb' p
-            omega
-          have hcard :
-              (Finset.univ : Finset (Fin (r - 1) × Fin (s - 1))).card <
-              (Finset.univ : Finset (Fin ((r - 1) * (s - 1) + 1))).card := by
-            rw [Finset.card_univ, Finset.card_univ, Fintype.card_prod,
-              Fintype.card_fin, Fintype.card_fin, Fintype.card_fin]
-            exact Nat.lt_succ_self _
-          have hmap : Set.MapsTo
-              (fun p : Fin ((r - 1) * (s - 1) + 1) =>
-                ((⟨incrLen f p - 1, hmem1 p⟩ : Fin (r - 1)),
-                  (⟨decrLen f p - 1, hmem2 p⟩ : Fin (s - 1))))
-              ↑(Finset.univ : Finset (Fin ((r - 1) * (s - 1) + 1)))
-              ↑(Finset.univ : Finset (Fin (r - 1) × Fin (s - 1))) := by
-            intro x _
-            exact Finset.mem_univ _
-          obtain ⟨x, _, y, _, hne, heq⟩ :=
-            Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmap
-          have ha_mk : (⟨incrLen f x - 1, hmem1 x⟩ : Fin (r - 1)) =
-              ⟨incrLen f y - 1, hmem1 y⟩ :=
-            congrArg Prod.fst heq
-          have hb_mk : (⟨decrLen f x - 1, hmem2 x⟩ : Fin (s - 1)) =
-              ⟨decrLen f y - 1, hmem2 y⟩ :=
-            congrArg Prod.snd heq
-          have ha_sub : incrLen f x - 1 = incrLen f y - 1 :=
-            Fin.ext_iff.mp ha_mk
-          have hb_sub : decrLen f x - 1 = decrLen f y - 1 :=
-            Fin.ext_iff.mp hb_mk
-          have ha_eq : incrLen f x = incrLen f y := by
-            have h1 := incrLen_ge_one f x
-            have h2 := incrLen_ge_one f y
-            omega
-          have hb_eq : decrLen f x = decrLen f y := by
-            have h1 := decrLen_ge_one f x
-            have h2 := decrLen_ge_one f y
-            omega
-          rcases lt_or_gt_of_ne hne with hxy | hyx
-          · exact absurd ⟨ha_eq, hb_eq⟩ (lengths_ne_of_lt hinj hxy)
-          · exact absurd ⟨ha_eq.symm, hb_eq.symm⟩ (lengths_ne_of_lt hinj hyx)
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
+  by_contra h
+  have hi (p) : incrLen f p ≤ r := by
+    refine le_of_not_gt fun hp => ?_
+    obtain ⟨_, φ, hφ, _⟩ := incrLen_isEnd f p
+    exact h (.inl (truncIncr hφ hp))
+  have hd (p) : decrLen f p ≤ s := by
+    refine le_of_not_gt fun hp => ?_
+    obtain ⟨_, ψ, hψ, _⟩ := decrLen_isEnd f p
+    exact h (.inr (truncDecr hψ hp))
+  -- The two lengths start at one, so their predecessors label positions in an r × s grid.
+  let label (p : Fin (r * s + 1)) : Fin r × Fin s :=
+    (⟨incrLen f p - 1, (sub_one_lt_of_pos (incrLen_ge_one f p)).trans_le (hi p)⟩,
+      ⟨decrLen f p - 1, (sub_one_lt_of_pos (decrLen_ge_one f p)).trans_le (hd p)⟩)
+  have hne {x y : Fin (r * s + 1)} (hxy : x < y) : label x ≠ label y := by
+    intro heq
+    apply lengths_ne_of_lt hinj hxy
+    simpa only [label, Prod.mk.injEq, Fin.mk.injEq, tsub_left_inj, incrLen_ge_one,
+      decrLen_ge_one] using heq
+  obtain ⟨x, y, hxy, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt label (by
+    simp only [Fintype.card_prod, Fintype.card_fin, Nat.lt_succ_self])
+  rcases lt_or_gt_of_ne hxy with hlt | hgt
+  · exact hne hlt heq
+  · exact hne hgt heq.symm
 
 end MathlibExt.Combinatorics.Order.ErdosSzekeres

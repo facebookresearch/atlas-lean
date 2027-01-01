@@ -16,10 +16,17 @@ public import Mathlib.LinearAlgebra.Alternating.Basic
 /-!
 # Low-degree Lie–Rinehart cochains
 
-For a Lie–Rinehart algebra `L` over `R → A`, the first cochains with coefficients in `A` are
-`A`, the `A`-linear forms on `L`, and the alternating `A`-bilinear forms on `L`. The coboundaries
-are `R`-linear: the Lie–Rinehart Leibniz identities make their *values* multilinear over `A`,
-not the coboundaries themselves. The two maps form a short complex whose middle homology is `H¹`.
+For an `A`-module `L`, the first cochains with coefficients in `A` are `A`, the `A`-linear forms
+on `L`, and the alternating `A`-bilinear forms on `L`. The two cochain types only need `A` to be a
+semiring and `L` an additive commutative monoid; the wedge product needs `A` commutative.
+
+The coboundaries are defined for a Lie ring `L` acting on the commutative ring `A` by derivations,
+with the Lie–Rinehart Leibniz identities (`LieRinehartRing A L`), and an `R`-linear action
+(`LieModule R L A`). A Lie–Rinehart algebra `L` over `R → A` (`LieRinehartAlgebra R A L`, the
+setting of Rinehart) is the special case: its compatibility `IsScalarTower R A L` is not needed.
+The coboundaries are `R`-linear: the Lie–Rinehart Leibniz identities make their *values*
+multilinear over `A`, not the coboundaries themselves. The two maps form a short complex whose
+middle homology is `H¹`.
 
 See G. S. Rinehart, *Differential forms on general commutative algebras*, Trans. Amer. Math. Soc.
 108 (1963), 195–222.
@@ -34,16 +41,20 @@ namespace LieRinehartCohomology
 
 universe uA uL
 
-variable {A : Type uA} {L : Type uL} [CommRing A] [AddCommGroup L] [Module A L]
+section Cochains
+
+variable {A : Type uA} {L : Type uL} [Semiring A] [AddCommMonoid L] [Module A L]
 
 /-- A degree-one cochain on the `A`-module `L` with coefficients in `A` is a bundled
-`A`-linear map `L →ₗ[A] A`. -/
-abbrev OneCochain (A L : Type*) [CommRing A] [AddCommGroup L] [Module A L] := L →ₗ[A] A
+`A`-linear map `L →ₗ[A] A`. Here `A` may be any semiring and `L` any additive commutative
+monoid. -/
+abbrev OneCochain (A L : Type*) [Semiring A] [AddCommMonoid L] [Module A L] := L →ₗ[A] A
 
 /-- A degree-two cochain is a bundled `AlternatingMap A L A (Fin 2)`: an `A`-bilinear map
 from ordered pairs of elements of `L` to `A`. Its value on `(x, y)` is `ω ![x, y]`, and
-`ω ![x, x] = 0` even in characteristic two; skew symmetry alone does not suffice. -/
-abbrev TwoCochain (A L : Type*) [CommRing A] [AddCommGroup L] [Module A L] :=
+`ω ![x, x] = 0` even in characteristic two; skew symmetry alone does not suffice. Here `A` may be
+any semiring and `L` any additive commutative monoid. -/
+abbrev TwoCochain (A L : Type*) [Semiring A] [AddCommMonoid L] [Module A L] :=
   L [⋀^Fin 2]→ₗ[A] A
 
 /-- Two-cochains are determined by their values on ordered pairs. -/
@@ -82,6 +93,10 @@ private def ofBilinear (value : L → L → A)
     · change tuple 1 = tuple 0 at heq
       rw [heq, diag]
     · exact (hne rfl).elim
+
+end Cochains
+
+variable {A : Type uA} {L : Type uL} [CommRing A] [AddCommGroup L] [Module A L]
 
 private def wedgePair (α β : OneCochain A L) : TwoCochain A L :=
   ofBilinear (fun x y ↦ α x * β y - α y * β x)
@@ -148,7 +163,7 @@ section Differential
 
 variable (R : Type*) [CommRing R] {A : Type uA} {L : Type uL} [CommRing A] [Algebra R A]
   [LieRing L] [Module A L] [LieRingModule L A] [LieRinehartRing A L] [LieAlgebra R L]
-  [LieRinehartAlgebra R A L]
+  [LieModule R L A]
 
 /-- The degree-zero coboundary is an `R`-linear map from `A` to `OneCochain A L`.
 It sends `f : A` to the `A`-linear form `x ↦ ⁅x, f⁆`, the anchor of `x` acting on `f`. -/

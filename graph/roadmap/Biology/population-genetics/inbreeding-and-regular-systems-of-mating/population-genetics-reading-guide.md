@@ -92,7 +92,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [General Triallelic Frequency Spectrum Under Demographic Models with Variable Population Size](<https://doi.org/10.1534/genetics.113.158584>). *Genetics*.
 - [Critical population and error threshold on the sharp peak landscape for a Moran model](<https://doi.org/10.1090/memo/1096>). *Memoirs of the American Mathematical Society*.
-- [Universality of fixation probabilities in randomly structured populations](<https://doi.org/10.1038/srep06692>). *Scientific Reports*. Cited on the roadmap: [Universality of Moran fixation on random graphs](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/universality-of-moran-fixation-on-random-graphs.md).
+- [Universality of fixation probabilities in randomly structured populations](<https://doi.org/10.1038/srep06692>). *Scientific Reports*. Cited on the roadmap: [Universality of Moran fixation on random graphs with normalized weights](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/universality-for-random-graphs-with-normalized-weights.md).
 - [Fast and accurate site frequency spectrum estimation from low coverage sequence data](<https://doi.org/10.1093/bioinformatics/btu725>). *Bioinformatics*.
 - [A novel spectral method for inferring general diploid selection from time series genetic data](<https://doi.org/10.1214/14-aoas764>). *The Annals of Applied Statistics*.
 
@@ -113,7 +113,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2016
 
-- [An individual-based model for the Lenski experiment, and the deceleration of the relative fitness](<https://doi.org/10.1016/j.spa.2016.01.009>). *Stochastic Processes and their Applications*. Cited on the roadmap: [Kingman limit of the neutral serial-transfer Cannings model](../haldane-s-survival-probability-of-a-beneficial-m/serial-transfer-model-of-the-lenski-experiment/kingman-limit-of-the-serial-transfer-cannings-model.md).
+- [An individual-based model for the Lenski experiment, and the deceleration of the relative fitness](<https://doi.org/10.1016/j.spa.2016.01.009>). *Stochastic Processes and their Applications*. Cited on the roadmap: [Serial-transfer ancestral partitions converge to Kingman's coalescent](../haldane-s-survival-probability-of-a-beneficial-m/serial-transfer-model-of-the-lenski-experiment/tendsto-serial-transfer-kingman.md).
 - [Bayesian Inference of Natural Selection from Allele Frequency Time Series](<https://doi.org/10.1534/genetics.116.187278>). *Genetics*.
 - [Inferring the Frequency Spectrum of Derived Variants to Quantify Adaptive Molecular Evolution in Protein-Coding Genes of Drosophila melanogaster](<https://doi.org/10.1534/genetics.116.188102>). *Genetics*.
 - [Stationary Stability for Evolutionary Dynamics in Finite Populations](<https://doi.org/10.3390/e18090316>). *Entropy*.

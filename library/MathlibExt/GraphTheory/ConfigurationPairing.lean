@@ -156,23 +156,8 @@ private theorem realize {n : ℕ} (d : Fin n → ℕ) (A : Fin n → Fin n → �
     _ = ∑ y : Bins A, if y.1 = i ∧ y.2.1 = j then 1 else 0 :=
       Fintype.sum_equiv lift _ _ (fun ⟨a, t⟩ ↦ rfl)
     _ = A i j := by
-      rw [Fintype.sum_sigma, Finset.sum_eq_single i]
-      · rw [Fintype.sum_sigma, Finset.sum_eq_single j]
-        · simp
-        · intro b _ ne; simp [ne]
-        · simp
-      · intro a _ ne; simp [ne]
-      · simp
-
-private theorem uniformLaw {n : ℕ} [NeZero n] (d : Fin n → ℕ) (m : ℕ)
-    (size : ∑ i, d i = 2 * m) :
-    let _ := havePairing d m size
-    (undirectedConfigurationModel d m size).val = (PMF.uniformFintype (Matching d)).map mult := by
-  let _ := havePairing d m size
-  obtain ⟨U, hu, eq⟩ := (undirectedConfigurationModel d m size).property
-  have h : U = PMF.uniformFintype _ :=
-    PMF.ext fun x ↦ (hu x).trans (PMF.uniformFintype_apply x).symm
-  rw [eq, h]
+      simp only [Fintype.sum_sigma, ite_and, ← ite_sum_zero, Fintype.sum_ite_eq']
+      simp [apply_ite Finset.card]
 
 /-- **Exact support of the undirected configuration model.** For a finite degree sequence of
 sum $2m$ on a nonempty vertex set, a natural-valued matrix occurs with positive probability
@@ -193,7 +178,7 @@ public theorem configurationModel_support {n : ℕ} [NeZero n] (d : Fin n → �
   classical
   let _ := havePairing d m size
   intro P
-  have eq : P = (PMF.uniformFintype (Matching d)).map mult := uniformLaw d m size
+  have eq : P = (PMF.uniformFintype (Matching d)).map mult := rfl
   rw [eq]; constructor
   · rw [← PMF.mem_support_iff, PMF.mem_support_map_iff]
     constructor
@@ -239,6 +224,24 @@ private noncomputable def completions {H : Type*} (S : Set H) (π : Pairs S) :
   · exact (yes _ ⟨x, h⟩).trans (σ.prop ⟨x, h⟩).symm
   · exact no _ ⟨x, h⟩
 
+/-- On a type with decidable equality, a perfect matching of the type agrees with a
+perfect matching of $\{x,y\}$ exactly when the former pairs $x$ with $y$. -/
+private theorem agrees_pair {H : Type*} [dec : DecidableEq H] (x y : H)
+    (π : Pairs ↥({x, y} : Finset H)) (σ : Pairs H) :
+    σ.val x = y ↔ ∀ u : ({x, y} : Finset H), σ.val u.val = (π.val u).val := by
+  let a : ({x, y} : Finset H) := ⟨x, mem_insert_self ..⟩
+  have xy : (π.val a).val = y := by
+    have h := (π.val a).prop
+    simp only [mem_insert, mem_singleton] at h
+    exact h.resolve_left fun e ↦ (π.prop a).1 (Subtype.ext e)
+  refine ⟨fun h u ↦ ?_, fun h ↦ (h a).trans xy⟩
+  have hu := u.prop
+  simp only [mem_insert, mem_singleton] at hu
+  rcases hu with hx | hy
+  · obtain rfl : u = a := Subtype.ext hx; exact h.trans xy.symm
+  · obtain rfl : u = π.val a := Subtype.ext (hy.trans xy.symm)
+    rw [(π.prop a).2, xy.trans h.symm, (σ.prop x).2]
+
 private abbrev count (m : ℕ) := ∏ j ∈ range m, (2 * j + 1)
 
 private theorem pair_count (m : ℕ) {H : Type*} [Fintype H] (size : Fintype.card H = 2 * m) :
@@ -257,27 +260,13 @@ private theorem pair_count (m : ℕ) {H : Type*} [Fintype H] (size : Fintype.car
     let Y := {y : H // y ≠ x}
     let partner (σ : Pairs H) : Y := ⟨σ.val x, (σ.prop x).1⟩
     have fiber (y : Y) : Nat.card {σ : Pairs H // partner σ = y} = count m := by
-      let S : Set H := {x, y.val}
+      let S : Finset H := {x, y.val}
       let T := {a : H // a ∉ S}
-      have small : Fintype.card S = 2 := by rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq];
-                                               exact Set.ncard_pair y.prop.symm
+      have small : Fintype.card S = 2 := by rw [Fintype.card_coe]; exact card_pair y.prop.symm
       let π := makePairs S 1 (by omega)
-      let xx : S := ⟨x, Or.inl rfl⟩
-      let yy : S := ⟨y.val, Or.inr rfl⟩
-      have xy : π.val xx = yy := by
-        rcases (π.val xx).prop with hx | hy
-        · exact ((π.prop xx).1 (Subtype.ext hx)).elim
-        · exact Subtype.ext hy
-      have pred (σ : Pairs H) : partner σ = y ↔ ∀ a : S, σ.val a.val = (π.val a).val := by
-        constructor
-        · intro h a; have hxy : σ.val x = y.val := congrArg Subtype.val h
-          rcases a.prop with hx | hy
-          · obtain rfl : a = xx := Subtype.ext hx; exact hxy.trans (congrArg Subtype.val xy).symm
-          · obtain rfl : a = yy := Subtype.ext hy
-            have yx := (π.prop xx).2; rw [xy] at yx
-            exact (hxy ▸ (σ.prop x).2).trans (congrArg Subtype.val yx).symm
-        · intro h; exact Subtype.ext ((h xx).trans (congrArg Subtype.val xy))
-      have eqv := (Equiv.subtypeEquiv (Equiv.refl _) pred).trans (completions S π)
+      have pred (σ : Pairs H) : partner σ = y ↔ ∀ a : S, σ.val a.val = (π.val a).val :=
+        Subtype.ext_iff.trans (agrees_pair x y.val π σ)
+      have eqv := (Equiv.subtypeEquiv (Equiv.refl _) pred).trans (completions (S : Set H) π)
       have rest : Fintype.card T = 2 * m := by
         rw [show Fintype.card T = _ from Fintype.card_subtype_compl (· ∈ S), small]; omega
       exact (Nat.card_congr eqv).trans (ih rest)
@@ -350,22 +339,8 @@ public theorem configurationModel_partner {n : ℕ} (d : Fin n → ℕ) (m : ℕ
   let S : Finset (HalfEdge d) := {x, y}
   have small : S.card = 2 := card_pair eq
   let π := makePairs S 1 (by simpa using small)
-  let a : S := ⟨x, mem_insert_self ..⟩
-  let b : S := ⟨y, mem_insert_of_mem (mem_singleton_self _)⟩
-  have xy : π.val a = b := by
-    have mem := (π.val a).prop; change (π.val a).val ∈ ({x, y} : Finset _) at mem
-    simp only [mem_insert, mem_singleton] at mem
-    exact mem.elim (fun h ↦ ((π.prop a).1 (Subtype.ext h)).elim) (fun h ↦ Subtype.ext h)
-  have agree (σ : Matching d) : y = σ.val x ↔ ∀ u : S, σ.val u.val = (π.val u).val := by
-    constructor
-    · intro h u; have hu := u.prop; change u.val ∈ ({x, y} : Finset _) at hu
-      simp only [mem_insert, mem_singleton] at hu
-      rcases hu with left | right
-      · obtain rfl : u = a := Subtype.ext left; exact h.symm.trans (congrArg Subtype.val xy).symm
-      · obtain rfl : u = b := Subtype.ext right
-        have yx := (π.prop a).2; rw [xy] at yx
-        exact ((congrArg σ.val h).trans (σ.prop x).2).trans (congrArg Subtype.val yx).symm
-    · intro h; exact ((h a).trans (congrArg Subtype.val xy)).symm
+  have agree (σ : Matching d) : y = σ.val x ↔ ∀ u : S, σ.val u.val = (π.val u).val :=
+    eq_comm.trans (agrees_pair x y π σ)
   obtain ⟨den, num, _⟩ :=
     configurationModel_prescribed_pairs d m size S 1 small π.val π.prop U uniform
   simp only [decide_eq_true_eq] at num
@@ -468,21 +443,12 @@ private theorem simple_fiber {n : ℕ} (d : Fin n → ℕ) (A : Fin n → Fin n 
   let pair (l : L) : Matching d := transfer (lift l) ⟨inv.toPerm _, fun x ↦ ⟨fix x, inv x⟩⟩
   have tally (l : L) (i j : Fin n) : mult (pair l) i j = A i j := by
     change (univ.filter (fun x : HalfEdge d ↦ x.1 = i ∧ (l x.1 x.2).val = j)).card = _
-    rw [card_filter, Fintype.sum_sigma, sum_eq_single i]
-    · simp only [true_and]
-      rw [Fintype.sum_equiv (l i) _ (fun v : N i ↦ if v.val = j then 1 else 0) (fun _ ↦ rfl)]
-      by_cases h : A i j = 1
-      · let z : N i := ⟨j, h⟩
-        rw [sum_eq_single z]
-        · simp [z, h]
-        · intro y _ ne; exact ite_eq_right (fun eq ↦ ne (Subtype.ext eq))
-        · simp
-      · have zero : A i j = 0 := by have := simple i j; omega
-        rw [zero]; apply sum_eq_zero; intro y _
-        have ne : y.val ≠ j := fun eq ↦ h (eq ▸ y.prop)
-        simp [ne]
-    · intro a _ ne; simp [ne]
-    · simp
+    simp only [card_filter, Fintype.sum_sigma, ite_and, ← ite_sum_zero, Fintype.sum_ite_eq']
+    rw [Fintype.sum_equiv (l i) _ (fun v : N i ↦ if v.val = j then 1 else 0) (fun _ ↦ rfl),
+      ← sum_subtype (p := fun v ↦ A i v = 1) (univ.filter fun v ↦ A i v = 1) (by simp)
+        (fun v ↦ if v = j then 1 else 0), sum_ite_eq']
+    simp only [mem_filter, mem_univ, true_and]
+    have := simple i j; split <;> omega
   let realize (l : L) : C := ⟨pair l, funext fun i ↦ funext (tally l i)⟩
   have left (σ : C) : realize (label σ) = σ := by
     apply Subtype.ext; apply Subtype.ext; apply Equiv.Perm.ext; intro x

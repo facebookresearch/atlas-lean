@@ -127,56 +127,6 @@ private theorem eq_or_snd_eq_one_of_cone_inl_eq (X : TopCat.{u}) (p q : ↑(X �
   · exact Or.inl h'
   · exact Or.inr ⟨rfl, rfl⟩
 
-/-- The inclusion of a space as the base of its topological cone is an embedding. -/
-theorem coneBase_isEmbedding (X : TopCat.{u}) :
-    Topology.IsEmbedding (coneBase X) := by
-  have zero_ne_one_I : (0 : I.{u}) ≠ 1 := by
-    intro h
-    exact zero_ne_one (congrArg (fun t : I.{u} ↦ (I.homeomorph t : ℝ)) h)
-  have isOpen_ne_one_I : IsOpen ({t : I.{u} | t ≠ 1}) := by
-    have h : IsOpen ({t : unitInterval | t ≠ 1}) :=
-      isClosed_singleton.isOpen_compl
-    convert h.preimage I.homeomorph.continuous using 1
-    ext t
-    constructor
-    · intro ht heq
-      apply ht
-      apply I.homeomorph.injective
-      simpa using heq
-    · intro ht heq
-      apply ht
-      simp [heq]
-  refine ⟨⟨?inducing⟩, ?injective⟩
-  · refine (coneBase X).hom.continuous.le_induced.antisymm ?_
-    intro s hs
-    let cylinderPredicate : X ⊗ I ⟶ TopCat.of (ULift.{u} Prop) :=
-      TopCat.ofHom ⟨fun p ↦ ULift.up.{u, 0} (p.1 ∈ s ∧ p.2 ≠ 1),
-        (show Continuous (ULift.up : Prop → ULift.{u, 0} Prop) from
-          continuous_uliftUp).comp (continuous_Prop.mpr
-          (hs.prod isOpen_ne_one_I))⟩
-    let pointPredicate : TopCat.of PUnit ⟶ TopCat.of (ULift.{u} Prop) :=
-      TopCat.ofHom ⟨fun _ ↦ ULift.up.{u, 0} False, continuous_const⟩
-    have hcompat : ι₁ ≫ cylinderPredicate =
-        isTerminalPUnit.from X ≫ pointPredicate := by
-      apply ConcreteCategory.hom_ext
-      intro x
-      change ULift.up.{u, 0} (x ∈ s ∧ (1 : I) ≠ 1) = ULift.up.{u, 0} False
-      simp
-    let predicate : cone X ⟶ TopCat.of (ULift.{u} Prop) :=
-      pushout.desc cylinderPredicate pointPredicate hcompat
-    refine ⟨{x | (predicate x).down},
-      continuous_Prop.mp ((show Continuous (ULift.down : ULift.{u, 0} Prop → Prop) from
-        continuous_uliftDown).comp predicate.hom.continuous), ?_⟩
-    ext x
-    change (predicate ((pushout.inl ι₁ (isTerminalPUnit.from X)) (ι₀ x))).down ↔ x ∈ s
-    rw [← ConcreteCategory.comp_apply, pushout.inl_desc]
-    change (ULift.up.{u, 0} (x ∈ s ∧ (0 : I) ≠ 1)).down ↔ x ∈ s
-    simp [zero_ne_one_I]
-  · intro x y hxy
-    obtain hEq | ⟨h0, -⟩ := eq_or_snd_eq_one_of_cone_inl_eq X (ι₀ x) (ι₀ y) hxy
-    · exact congrArg Prod.fst hEq
-    · exact absurd h0 zero_ne_one_I
-
 /-- The apex of the topological cone on `X`: the map from a point given by the
 second leg of the pushout defining the cone, collapsing all of `X × {1}`. -/
 noncomputable def conePoint (X : TopCat.{u}) : TopCat.of PUnit ⟶ cone X :=
@@ -1470,11 +1420,18 @@ theorem isClosedMap_coneMap {X Y : TopCat.{u}} {f : X ⟶ Y}
 
 /-- The cone base inclusion is a closed embedding. -/
 theorem isClosedEmbedding_coneBase (X : TopCat.{u}) :
-    Topology.IsClosedEmbedding (TopCat.coneBase X) :=
-  Topology.IsClosedEmbedding.of_continuous_injective_isClosedMap
-    (TopCat.coneBase X).hom.continuous
-    (TopCat.coneBase_isEmbedding X).injective
-    (isClosedMap_coneBase X)
+    Topology.IsClosedEmbedding (TopCat.coneBase X) := by
+  refine Topology.IsClosedEmbedding.of_continuous_injective_isClosedMap
+    (TopCat.coneBase X).hom.continuous ?_ (isClosedMap_coneBase X)
+  intro x y hxy
+  obtain hEq | ⟨h0, -⟩ := coneCylinder_eq_or X (ι₀ x) (ι₀ y) hxy
+  · exact congrArg Prod.fst hEq
+  · exact absurd h0 zero_ne_one_I
+
+/-- The inclusion of a space as the base of its topological cone is an embedding. -/
+theorem coneBase_isEmbedding (X : TopCat.{u}) :
+    Topology.IsEmbedding (coneBase X) :=
+  (isClosedEmbedding_coneBase X).isEmbedding
 
 /-- A cone map of a closed embedding is a closed embedding. -/
 theorem isClosedEmbedding_coneMap {X Y : TopCat.{u}} {f : X ⟶ Y}

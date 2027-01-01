@@ -61,71 +61,13 @@ private theorem genLeonardo_mono_succ (k : ℤ) (hk : 0 ≤ k) (n : ℕ) :
   have h := genLeonardo_nonneg k hk n
   linarith
 
-private theorem L3 (K : ℤ) : genLeonardo K 3 = 2 * K + 3 := by
-  have h2 : genLeonardo K 2 = 2 + K := rfl
-  have h1 : genLeonardo K 1 = 1 := rfl
-  have h3 : genLeonardo K 3 = genLeonardo K 2 + genLeonardo K 1 + K := rfl
-  rw [h3, h2, h1]; ring
-
-private theorem L4 (K : ℤ) : genLeonardo K 4 = 4 * K + 5 := by
-  have h2 : genLeonardo K 2 = 2 + K := rfl
-  have h3 := L3 K
-  have h4 : genLeonardo K 4 = genLeonardo K 3 + genLeonardo K 2 + K := rfl
-  rw [h4, h3, h2]; ring
-
-private theorem L5 (K : ℤ) : genLeonardo K 5 = 7 * K + 8 := by
-  have h3 := L3 K
-  have h4 := L4 K
-  have h5 : genLeonardo K 5 = genLeonardo K 4 + genLeonardo K 3 + K := rfl
-  rw [h5, h4, h3]; ring
-
 private theorem case_n4 (K : ℤ) (hK : 1 ≤ K) :
     genLeonardo K 4 ^ (2 * 4) ≤ genLeonardo K 3 ^ 3 * genLeonardo K 5 ^ 5 := by
-  rw [L3 K, L4 K, L5 K]
-  set a : ℤ := 2 * K + 3 with ha_def
-  set b : ℤ := 4 * K + 5 with hb_def
-  set c : ℤ := 7 * K + 8 with hc_def
-  set A : ℤ := a * c with hA_def
-  set D : ℤ := b ^ 2 - A with hD_def
-  have ha_pos : (0:ℤ) < a := by rw [ha_def]; linarith
-  have hb_pos : (0:ℤ) < b := by rw [hb_def]; linarith
-  have hc_pos : (0:ℤ) < c := by rw [hc_def]; linarith
-  have hA_pos : (0:ℤ) < A := by rw [hA_def]; exact mul_pos ha_pos hc_pos
-  have hb2 : (0:ℤ) ≤ b ^ 2 := sq_nonneg b
-  have hAD : A + D = b ^ 2 := by rw [hD_def]; ring
-  have h3a : 3 * a ≤ c := by rw [ha_def, hc_def]; linarith
-  have h4D : 4 * D ≤ A := by
-    rw [hD_def, hA_def, ha_def, hb_def, hc_def]
-    nlinarith [sq_nonneg K, hK]
-  have h4le : 4 * (A + D) ≤ 5 * A := by linarith [h4D]
-  have h4nn : (0:ℤ) ≤ 4 * (A + D) := by
-    have : (0:ℤ) ≤ A + D := by rw [hAD]; exact hb2
-    linarith
-  have hpow := pow_le_pow_left₀ h4nn h4le 4
-  have h256 : 256 * (A + D) ^ 4 ≤ 625 * A ^ 4 := by
-    have e1 : (4 * (A + D)) ^ 4 = 256 * (A + D) ^ 4 := by ring
-    have e2 : (5 * A) ^ 4 = 625 * A ^ 4 := by ring
-    rw [e1, e2] at hpow
-    linarith
-  have hA4 : (0:ℤ) ≤ A ^ 4 := by positivity
-  have h625 : 625 * A ^ 4 ≤ 3 * 256 * A ^ 4 := by
-    have : (625:ℤ) ≤ 3 * 256 := by norm_num
-    nlinarith [hA4, this, mul_le_mul_of_nonneg_right this hA4]
-  have h3pow : (A + D) ^ 4 ≤ 3 * A ^ 4 := by
-    have h256' : 256 * ((A + D) ^ 4) ≤ 256 * (3 * A ^ 4) := by linarith [h256, h625]
-    have hpos : (0:ℤ) < 256 := by norm_num
-    exact le_of_mul_le_mul_left h256' hpos
-  have ha3c4 : (0:ℤ) ≤ a ^ 3 * c ^ 4 := by positivity
-  have h3A : 3 * A ^ 4 ≤ a ^ 3 * c ^ 5 := by
-    have e1 : 3 * A ^ 4 = (a ^ 3 * c ^ 4) * (3 * a) := by rw [hA_def]; ring
-    have e2 : a ^ 3 * c ^ 5 = (a ^ 3 * c ^ 4) * c := by ring
-    rw [e1, e2]
-    exact mul_le_mul_of_nonneg_left h3a ha3c4
-  have hpow2 : (b ^ (2 * 4)) = (A + D) ^ 4 := by
-    have e : b ^ (2 * 4) = (b ^ 2) ^ 4 := by rw [pow_mul]
-    rw [e, ← hAD]
-  rw [hpow2]
-  linarith [h3pow, h3A]
+  -- The difference (2K + 3)³ (7K + 8)⁵ - (4K + 5)⁸ has positive coefficients.
+  simp only [genLeonardo]
+  apply sub_nonneg.mp
+  ring_nf
+  positivity
 
 private theorem fib_linear_id (m : ℕ) :
     (Nat.fib (m + 4) : ℤ) + Nat.fib (m + 6) - 2 * Nat.fib (m + 5) = Nat.fib (m + 2) := by

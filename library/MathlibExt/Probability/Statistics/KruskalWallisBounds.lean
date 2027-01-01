@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.KruskalWallis
 
-import Mathlib.Algebra.BigOperators.Intervals
+import MathlibExt.Probability.Statistics.RankPowerSums
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -58,35 +58,17 @@ private theorem scatter_eq_pairwise {ι : Type*} [Fintype ι] (x : ι → ℝ)
   field_simp
   ring
 
-private theorem sum_sq_consecutive (n : ℕ) :
-    (∑ j : Fin n, ((j : ℕ) + 1 : ℝ) ^ 2) = (n : ℝ) * (n + 1) * (2 * n + 1) / 6 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last, ih, Nat.cast_succ]
-    ring
-
 private theorem scatter_consecutive {n : ℕ} (hn : 0 < n) (c : ℝ) :
     scatter (fun j : Fin n => (j : ℕ) + c) = ((n : ℝ) ^ 3 - n) / 12 := by
   have hcard : 0 < Fintype.card (Fin n) := by simpa using hn
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  have hSum : (∑ j : Fin n, ((j : ℕ) + 1 : ℝ)) = (n : ℝ) * (n + 1) / 2 := by
-    have h : (∑ k ∈ Finset.range n, (k : ℝ)) * 2 = (n : ℝ) * ((n : ℝ) - 1) := by
-      have h := congrArg (fun m : ℕ => (m : ℝ)) (Finset.sum_range_id_mul_two n)
-      have hn₁ : 1 ≤ n := hn
-      simpa only [Nat.cast_mul, Nat.cast_sum, Nat.cast_ofNat, Nat.cast_sub hn₁, Nat.cast_one]
-        using h
-    rw [Fin.sum_univ_eq_sum_range (fun k : ℕ => (k : ℝ) + 1), Finset.sum_add_distrib]
-    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-    linarith
   calc
     _ = scatter (fun j : Fin n => (j : ℕ) + (1 : ℝ)) := by
       rw [scatter_eq_pairwise _ hcard, scatter_eq_pairwise _ hcard]
       congr 1
       exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
     _ = _ := by
-      rw [scatter, sum_sq_consecutive, hSum, Fintype.card_fin]
+      rw [scatter, sum_sq_ranks, sum_ranks, Fintype.card_fin]
       field_simp
       ring
 
@@ -147,7 +129,7 @@ private theorem statistic_add_within (g : Fin N → Fin C) (hN : 0 < N)
   have hSq : (∑ i, ∑ k : {k // g k = i}, r k ^ 2) = (N : ℝ) * (N + 1) * (2 * N + 1) / 6 := by
     simp_rw [hFiber _ (fun k => r k ^ 2)]
     rw [Finset.sum_fiberwise]
-    exact (Equiv.sum_comp σ (fun k => ((k : ℕ) + 1 : ℝ) ^ 2)).trans (sum_sq_consecutive N)
+    exact (Equiv.sum_comp σ (fun k => ((k : ℕ) + 1 : ℝ) ^ 2)).trans (sum_sq_ranks N)
   change _ + ∑ i, scatter (fun k : {k // g k = i} => r k) = _
   have hCard (i : Fin C) : Fintype.card {k // g k = i} = sampleSize g i :=
     Fintype.card_subtype _

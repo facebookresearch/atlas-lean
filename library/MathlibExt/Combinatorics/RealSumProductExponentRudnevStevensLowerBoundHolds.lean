@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.RealSumProductExponent
+public import MathlibExt.Combinatorics.RealSumProductExponentBloomLowerBoundHolds.WeightedSlices
 import MathlibExt.Combinatorics.SolymosiSumProduct
 import MathlibExt.Geometry.SzemerediTrotter
 import Mathlib.Combinatorics.Additive.Energy
@@ -221,22 +222,19 @@ private lemma differencePairs_card_pos {A B : Finset ℝ} {d : ℝ} (hd : d ∈ 
 private noncomputable def productFactors (U V : Finset ℝ) (a : ℝ) : Finset ℝ :=
   U.filter fun u => a / u ∈ V
 
-private lemma richProduct_difference_count {C T : ℝ} (hC : 0 < C)
+private lemma productFactors_sum_le {C : ℝ} (hC : 0 < C)
     (hgrid : ∀ (X Y : Finset ℝ) (L : Finset (ℝ × ℝ)), (∀ l ∈ L, l.1 ≠ 0) →
       ((gridIncidences X Y L).card : ℝ) ≤
         C * (((X.card : ℝ) * Y.card * L.card) ^ (2 / 3 : ℝ) + L.card))
     (A B D U V : Finset ℝ) (hD : D ⊆ A - B)
-    (hU : ∀ u ∈ U, u ≠ 0) (hUV : U.card ≤ V.card) (hAV : A.card ≤ V.card)
-    (hT : ∀ a ∈ A, T ≤ ((productFactors U V a).card : ℝ)) :
-    T * ∑ d ∈ D, ((differencePairs A B d).card : ℝ) ≤
+    (hU : ∀ u ∈ U, u ≠ 0) (hUV : U.card ≤ V.card) (hAV : A.card ≤ V.card) :
+    (∑ e ∈ ((A ×ˢ B).filter fun e => e.1 - e.2 ∈ D),
+        ((productFactors U V e.1).card : ℝ)) ≤
       2 * C * (((V.card : ℝ) * B.card * (U.card * (D.card : ℝ))) ^ (2 / 3 : ℝ)) := by
   classical
   let E := (A ×ˢ B).filter fun p => p.1 - p.2 ∈ D
   let F := (E ×ˢ U).filter fun p => p.1.1 / p.2 ∈ V
   let L := U ×ˢ (-D)
-  have hE : E.card = ∑ d ∈ D, (differencePairs A B d).card := by
-    unfold E differencePairs
-    exact (sum_card_fiberwise_eq_card_filter _ _ _).symm
   have hF : F.card = ∑ p ∈ E, (productFactors U V p.1).card := by
     rw [card_filter, sum_product]
     exact sum_congr rfl fun p _ => (card_filter _ _).symm
@@ -260,11 +258,6 @@ private lemma richProduct_difference_count {C T : ℝ} (hC : 0 < C)
       change p.1.2 = q.1.2 at hbp
       change -(p.1.1 - p.1.2) = -(q.1.1 - q.1.2) at hd
       exact Prod.ext (Prod.ext (by linarith) hbp) hu
-  have hF' : T * (E.card : ℝ) ≤ F.card := by
-    rw [hF, Nat.cast_sum]
-    calc
-      _ = ∑ _p ∈ E, T := by simp [mul_comm]
-      _ ≤ _ := sum_le_sum fun p hp => hT _ (mem_product.mp (mem_filter.mp hp).1).1
   let n : ℝ := (V.card : ℝ) * B.card
   let m : ℝ := (U.card : ℝ) * D.card
   have hn : 0 ≤ n := by dsimp [n]; positivity
@@ -288,9 +281,8 @@ private lemma richProduct_difference_count {C T : ℝ} (hC : 0 < C)
       (Real.rpow_nonneg (mul_nonneg hn hm) _)
     rw [pow_two_thirds_cube (mul_nonneg hn hm), mul_pow n m, pow_succ m 2]
     simpa only [mul_comm] using mul_le_mul_of_nonneg_right hmn (sq_nonneg m)
-  rw [← Nat.cast_sum, ← hE]
   calc
-    _ ≤ (F.card : ℝ) := hF'
+    _ = (F.card : ℝ) := by rw [hF, Nat.cast_sum]
     _ ≤ ((gridIncidences V B L).card : ℝ) := by exact_mod_cast hmap
     _ ≤ C * ((n * m) ^ (2 / 3 : ℝ) + m) := by
       rw [← hL]
@@ -298,15 +290,34 @@ private lemma richProduct_difference_count {C T : ℝ} (hC : 0 < C)
     _ ≤ 2 * C * ((n * m) ^ (2 / 3 : ℝ)) := by
       nlinarith [mul_le_mul_of_nonneg_left hm_pow hC.le]
 
-private noncomputable def differenceEnergy (A B : Finset ℝ) (k : ℕ) : ℝ :=
-  ∑ d ∈ A - B, ((differencePairs A B d).card : ℝ) ^ k
-
-private lemma richProduct_cubic_energy {C T : ℝ} (hC : 0 < C) (hTpos : 0 < T)
+private lemma richProduct_difference_count {C T : ℝ} (hC : 0 < C)
     (hgrid : ∀ (X Y : Finset ℝ) (L : Finset (ℝ × ℝ)), (∀ l ∈ L, l.1 ≠ 0) →
       ((gridIncidences X Y L).card : ℝ) ≤
         C * (((X.card : ℝ) * Y.card * L.card) ^ (2 / 3 : ℝ) + L.card))
-    (A B U V : Finset ℝ) (hU : ∀ u ∈ U, u ≠ 0) (hUV : U.card ≤ V.card)
-    (hAV : A.card ≤ V.card) (hT : ∀ a ∈ A, T ≤ ((productFactors U V a).card : ℝ)) :
+    (A B D U V : Finset ℝ) (hD : D ⊆ A - B)
+    (hU : ∀ u ∈ U, u ≠ 0) (hUV : U.card ≤ V.card) (hAV : A.card ≤ V.card)
+    (hT : ∀ a ∈ A, T ≤ ((productFactors U V a).card : ℝ)) :
+    T * ∑ d ∈ D, ((differencePairs A B d).card : ℝ) ≤
+      2 * C * (((V.card : ℝ) * B.card * (U.card * (D.card : ℝ))) ^ (2 / 3 : ℝ)) := by
+  classical
+  let E := (A ×ˢ B).filter fun p => p.1 - p.2 ∈ D
+  have hE : E.card = ∑ d ∈ D, (differencePairs A B d).card := by
+    unfold E differencePairs
+    exact (sum_card_fiberwise_eq_card_filter _ _ _).symm
+  rw [← Nat.cast_sum, ← hE]
+  calc
+    _ = ∑ _p ∈ E, T := by simp [mul_comm]
+    _ ≤ ∑ p ∈ E, ((productFactors U V p.1).card : ℝ) :=
+      sum_le_sum fun p hp => hT _ (mem_product.mp (mem_filter.mp hp).1).1
+    _ ≤ _ := productFactors_sum_le hC hgrid A B D U V hD hU hUV hAV
+
+private noncomputable def differenceEnergy (A B : Finset ℝ) (k : ℕ) : ℝ :=
+  ∑ d ∈ A - B, ((differencePairs A B d).card : ℝ) ^ k
+
+private lemma cubic_energy_of_difference_count {C T : ℝ} (hC : 0 < C) (hTpos : 0 < T)
+    (A B U V : Finset ℝ) (hcount : ∀ D ⊆ A - B,
+      T * ∑ d ∈ D, ((differencePairs A B d).card : ℝ) ≤
+        2 * C * (((V.card : ℝ) * B.card * (U.card * (D.card : ℝ))) ^ (2 / 3 : ℝ))) :
     differenceEnergy A B 3 * T ^ 3 ≤
       8 * (2 * C) ^ 3 * (Nat.log 2 A.card + 1 : ℝ) *
         ((V.card : ℝ) * B.card * U.card) ^ 2 := by
@@ -343,8 +354,7 @@ private lemma richProduct_cubic_energy {C T : ℝ} (hC : 0 < C) (hTpos : 0 < T)
         calc
           _ = ∑ _d ∈ D, k := by simp [N, mul_comm]
           _ ≤ _ := sum_le_sum fun d hd => (hsize d hd).1
-      have hinc := richProduct_difference_count hC hgrid A B D U V (filter_subset _ _)
-        hU hUV hAV hT
+      have hinc := hcount D (filter_subset _ _)
       have hcount : T * (k * N) ≤ 2 * C * ((Q * N) ^ (2 / 3 : ℝ)) := by
         exact (mul_le_mul_of_nonneg_left hlow hTpos.le).trans (by
           simpa only [Q, N, mul_assoc] using hinc)
@@ -368,6 +378,18 @@ private lemma richProduct_cubic_energy {C T : ℝ} (hC : 0 < C) (hTpos : 0 < T)
         _ = 8 * (N * (k * T) ^ 3) := by simp only [sum_const, nsmul_eq_mul, N]; ring
         _ ≤ _ := by linarith
     _ = _ := by simp only [sum_const, nsmul_eq_mul, I, card_range, Nat.cast_add, Nat.cast_one]; ring
+
+private lemma richProduct_cubic_energy {C T : ℝ} (hC : 0 < C) (hTpos : 0 < T)
+    (hgrid : ∀ (X Y : Finset ℝ) (L : Finset (ℝ × ℝ)), (∀ l ∈ L, l.1 ≠ 0) →
+      ((gridIncidences X Y L).card : ℝ) ≤
+        C * (((X.card : ℝ) * Y.card * L.card) ^ (2 / 3 : ℝ) + L.card))
+    (A B U V : Finset ℝ) (hU : ∀ u ∈ U, u ≠ 0) (hUV : U.card ≤ V.card)
+    (hAV : A.card ≤ V.card) (hT : ∀ a ∈ A, T ≤ ((productFactors U V a).card : ℝ)) :
+    differenceEnergy A B 3 * T ^ 3 ≤
+      8 * (2 * C) ^ 3 * (Nat.log 2 A.card + 1 : ℝ) *
+        ((V.card : ℝ) * B.card * U.card) ^ 2 := by
+  exact cubic_energy_of_difference_count hC hTpos A B U V fun D hD =>
+    richProduct_difference_count hC hgrid A B D U V hD hU hUV hAV hT
 
 private lemma dyadic_pigeonhole {α : Type*} (S : Finset α) (r : α → ℕ) (n j : ℕ)
     (hr : ∀ a ∈ S, 0 < r a ∧ r a ≤ n) :
@@ -638,66 +660,6 @@ private lemma popularDifference_lower (A R D : Finset ℝ) (hR : R ⊆ popularPa
   change _ ≤ 4 * differenceEnergy A A 3 * (E.card : ℝ)
   nlinarith only [pow_le_pow_left₀ (by positivity) hF' 2, hcs]
 
-private lemma sum_mul_sixth_le {α : Type*} (S : Finset α) (f g : α → ℝ)
-    (hf : ∀ a ∈ S, 0 ≤ f a) (hg : ∀ a ∈ S, 0 ≤ g a) :
-    (∑ a ∈ S, f a * g a) ^ 6 ≤
-      (∑ a ∈ S, f a) ^ 3 * (∑ a ∈ S, f a ^ 3) * (∑ a ∈ S, g a ^ 3) ^ 2 := by
-  let X := ∑ a ∈ S, f a * g a ^ 2
-  let Y := ∑ a ∈ S, f a ^ 2 * g a
-  let F := ∑ a ∈ S, f a ^ 3
-  let G := ∑ a ∈ S, g a ^ 3
-  have hX : 0 ≤ X := sum_nonneg fun a ha => mul_nonneg (hf a ha) (sq_nonneg _)
-  have hY : 0 ≤ Y := sum_nonneg fun a ha => mul_nonneg (sq_nonneg _) (hg a ha)
-  have hF : 0 ≤ F := sum_nonneg fun a ha => pow_nonneg (hf a ha) _
-  have hG : 0 ≤ G := sum_nonneg fun a ha => pow_nonneg (hg a ha) _
-  have h₁ : (∑ a ∈ S, f a * g a) ^ 2 ≤ (∑ a ∈ S, f a) * X := by
-    have h := sum_mul_sq_le_sq_mul_sq S (fun a => Real.sqrt (f a))
-      (fun a => Real.sqrt (f a) * g a)
-    have hab (a) (ha : a ∈ S) :
-        Real.sqrt (f a) * (Real.sqrt (f a) * g a) = f a * g a := by
-      rw [← mul_assoc, ← sq, Real.sq_sqrt (hf a ha)]
-    have hright (a) (ha : a ∈ S) : (Real.sqrt (f a) * g a) ^ 2 = f a * g a ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt (hf a ha)]
-    rw [sum_congr rfl hab, sum_congr rfl (fun a ha => Real.sq_sqrt (hf a ha)),
-      sum_congr rfl hright] at h
-    exact h
-  have haux (u v : α → ℝ) (hv : ∀ a ∈ S, 0 ≤ v a) :
-      (∑ a ∈ S, u a * v a ^ 2) ^ 2 ≤
-        (∑ a ∈ S, u a ^ 2 * v a) * (∑ a ∈ S, v a ^ 3) := by
-    have h := sum_mul_sq_le_sq_mul_sq S (fun a => u a * Real.sqrt (v a))
-      (fun a => v a * Real.sqrt (v a))
-    have hab (a) (ha : a ∈ S) : u a * Real.sqrt (v a) * (v a * Real.sqrt (v a)) =
-        u a * v a ^ 2 := by
-      rw [show u a * Real.sqrt (v a) * (v a * Real.sqrt (v a)) =
-        u a * v a * (Real.sqrt (v a)) ^ 2 by ring, Real.sq_sqrt (hv a ha)]
-      ring
-    have hleft (a) (ha : a ∈ S) : (u a * Real.sqrt (v a)) ^ 2 = u a ^ 2 * v a := by
-      rw [mul_pow, Real.sq_sqrt (hv a ha)]
-    have hright (a) (ha : a ∈ S) : (v a * Real.sqrt (v a)) ^ 2 = v a ^ 3 := by
-      rw [mul_pow, Real.sq_sqrt (hv a ha), ← pow_succ]
-    rwa [sum_congr rfl hab, sum_congr rfl hleft, sum_congr rfl hright] at h
-  have h₂ : X ^ 2 ≤ Y * G := haux f g hg
-  have h₃ : Y ^ 2 ≤ X * F := by
-    simpa only [X, Y, F, mul_comm] using haux g f hf
-  have h₄ : X ^ 3 ≤ F * G ^ 2 := by
-    rcases hX.eq_or_lt with hzero | hpos
-    · rw [← hzero, zero_pow (by decide : 3 ≠ 0)]
-      exact mul_nonneg hF (sq_nonneg _)
-    apply (mul_le_mul_iff_left₀ hpos).mp
-    calc
-      X ^ 3 * X = (X ^ 2) ^ 2 := by ring
-      _ ≤ (Y * G) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) h₂ _
-      _ ≤ (X * F) * G ^ 2 := by
-        rw [mul_pow]
-        exact mul_le_mul_of_nonneg_right h₃ (sq_nonneg _)
-      _ = _ := by ring
-  calc
-    _ = ((∑ a ∈ S, f a * g a) ^ 2) ^ 3 := by ring
-    _ ≤ ((∑ a ∈ S, f a) * X) ^ 3 := pow_le_pow_left₀ (sq_nonneg _) h₁ _
-    _ ≤ _ := by
-      rw [mul_pow, mul_assoc]
-      exact mul_le_mul_of_nonneg_left h₄ (pow_nonneg (sum_nonneg hf) _)
-
 private lemma differenceEnergy_comm (A B : Finset ℝ) (k : ℕ) :
     differenceEnergy A B k = differenceEnergy B A k := by
   classical
@@ -790,12 +752,32 @@ private lemma popularDifference_upper (A D : Finset ℝ) {d : ℝ} (hd : 0 ≤ d
         (fun _ _ _ => pow_nonneg (Nat.cast_nonneg _) _)
   have h₀ : 0 ≤ q * (E.card : ℝ) := by dsimp [q]; positivity
   have hcast : (F.card : ℝ) ≤ U.card := by exact_mod_cast hmap
+  have hr : ∀ t ∈ A - D, 0 ≤ r t := fun _ _ => Nat.cast_nonneg _
+  have hrs : ∀ t ∈ A - D, 0 ≤ r t * s t ^ 2 := fun t ht => mul_nonneg (hr t ht) (sq_nonneg _)
   calc
     _ ≤ (∑ t ∈ A - D, r t * s t) ^ 6 :=
       pow_le_pow_left₀ h₀ (hlow.trans (hcast.trans_eq hU)) _
+    _ = ((∑ t ∈ A - D, r t * s t) ^ 2) ^ 3 := by rw [← pow_mul]
+    _ ≤ ((∑ t ∈ A - D, r t) * ∑ t ∈ A - D, r t * s t ^ 2) ^ 3 := by
+      apply pow_le_pow_left₀ (sq_nonneg _)
+      exact sum_sq_le_sum_mul_sum_of_sq_le_mul _ hr hrs
+        (fun t _ => by rw [mul_pow, sq (r t), mul_assoc])
     _ ≤ (∑ t ∈ A - D, r t) ^ 3 * (∑ t ∈ A - D, r t ^ 3) *
-        (∑ t ∈ A - D, s t ^ 3) ^ 2 :=
-      sum_mul_sixth_le _ _ _ (fun _ _ => Nat.cast_nonneg _) (fun _ _ => Nat.cast_nonneg _)
+        (∑ t ∈ A - D, s t ^ 3) ^ 2 := by
+      rw [mul_pow, mul_assoc]
+      refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg (sum_nonneg hr) _)
+      have hpq : Real.HolderConjugate 3 (3 / 2) := by norm_num [Real.holderConjugate_iff]
+      have hh := Real.inner_le_Lp_mul_Lq_of_nonneg (A - D) (g := fun t => s t ^ 2) hpq hr
+        (fun _ _ => sq_nonneg _)
+      have hs (t : ℝ) : 0 ≤ s t := Nat.cast_nonneg _
+      have hpow (t : ℝ) : (s t ^ 2) ^ (3 / 2 : ℝ) = s t ^ 3 := by
+        rw [← Real.rpow_natCast_mul (hs t)]
+        norm_num
+      simp only [hpow, Real.rpow_ofNat] at hh
+      refine (pow_le_pow_left₀ (sum_nonneg hrs) hh 3).trans_eq ?_
+      rw [mul_pow, ← Real.rpow_mul_natCast (sum_nonneg fun t ht => pow_nonneg (hr t ht) 3),
+        ← Real.rpow_mul_natCast (sum_nonneg fun t _ => pow_nonneg (hs t) 3)]
+      norm_num
     _ ≤ ((A.card : ℝ) * D.card) ^ 3 * (d * (D.card : ℝ) ^ 2) *
         (d * (S.card : ℝ) ^ 2) ^ 2 := by
       rw [hr₁]
@@ -907,6 +889,30 @@ private lemma card_pow_le_of_cubic_energy (A : Finset ℝ) (hA : A.Nonempty)
     _ ≤ (64 * l * s) ^ 9 * (4 ^ 12 * d ^ 11 * s ^ 10) := by gcongr
     _ = _ := by ring
 
+private lemma card_pow_le_of_cubic_estimate {C T : ℝ} (hC : 0 < C) (hT : 0 < T)
+    (A P : Finset ℝ) (hA : A.Nonempty)
+    (henergy : ∀ B : Finset ℝ, differenceEnergy A B 3 * T ^ 3 ≤
+      8 * (2 * C) ^ 3 * (Nat.log 2 A.card + 1 : ℝ) *
+        ((P.card : ℝ) * B.card * P.card) ^ 2) :
+    (A.card : ℝ) ^ 41 * T ^ 33 ≤
+      4 ^ 12 * 64 ^ 9 * (8 * (2 * C) ^ 3) ^ 11 * (Nat.log 2 A.card + 1 : ℝ) ^ 20 *
+        (P.card : ℝ) ^ 44 * ((A + A).card : ℝ) ^ 19 := by
+  let c : ℝ := 8 * (2 * C) ^ 3
+  let l : ℝ := Nat.log 2 A.card + 1
+  let d := c * l * (P.card : ℝ) ^ 4 / T ^ 3
+  have h₀ : 0 ≤ d := by dsimp [d, c, l]; positivity
+  have h (B : Finset ℝ) : differenceEnergy A B 3 ≤ d * (B.card : ℝ) ^ 2 := by
+    have hc := henergy B
+    apply (mul_le_mul_iff_left₀ (pow_pos hT 3)).mp
+    calc
+      _ ≤ c * l * ((P.card : ℝ) * B.card * (P.card : ℝ)) ^ 2 := hc
+      _ = _ := by dsimp [d]; field_simp
+  have hb := card_pow_le_of_cubic_energy A hA h₀ h
+  calc
+    _ ≤ (4 ^ 12 * (64 * l) ^ 9 * d ^ 11 * ((A + A).card : ℝ) ^ 19) * T ^ 33 := by
+      exact mul_le_mul_of_nonneg_right hb (pow_nonneg hT.le _)
+    _ = _ := by dsimp [d, c, l]; field_simp
+
 private lemma card_pow_le_of_rich_ratios {C : ℝ} (hC : 0 < C)
     (hgrid : ∀ (X Y : Finset ℝ) (L : Finset (ℝ × ℝ)), (∀ l ∈ L, l.1 ≠ 0) →
       ((gridIncidences X Y L).card : ℝ) ≤
@@ -917,24 +923,50 @@ private lemma card_pow_le_of_rich_ratios {C : ℝ} (hC : 0 < C)
     (A.card : ℝ) ^ 41 * T ^ 33 ≤
       4 ^ 12 * 64 ^ 9 * (8 * (2 * C) ^ 3) ^ 11 * (Nat.log 2 A.card + 1 : ℝ) ^ 20 *
         (P.card : ℝ) ^ 44 * ((A + A).card : ℝ) ^ 19 := by
-  let c : ℝ := 8 * (2 * C) ^ 3
-  let l : ℝ := Nat.log 2 A.card + 1
-  let d := c * l * (P.card : ℝ) ^ 4 / T ^ 3
-  have h₀ : 0 ≤ d := by dsimp [d, c, l]; positivity
-  have h (B : Finset ℝ) : differenceEnergy A B 3 ≤ d * (B.card : ℝ) ^ 2 := by
-    have hc := richProduct_cubic_energy hC hT hgrid A B P⁻¹ P (by
-      intro u hu he
-      subst u
-      exact hP (by simpa using hu)) (by simp) hAP hrep
-    apply (mul_le_mul_iff_left₀ (pow_pos hT 3)).mp
-    calc
-      _ ≤ c * l * ((P.card : ℝ) * B.card * (P.card : ℝ)) ^ 2 := by simpa using hc
-      _ = _ := by dsimp [d]; field_simp
-  have hb := card_pow_le_of_cubic_energy A hA h₀ h
-  calc
-    _ ≤ (4 ^ 12 * (64 * l) ^ 9 * d ^ 11 * ((A + A).card : ℝ) ^ 19) * T ^ 33 := by
-      exact mul_le_mul_of_nonneg_right hb (pow_nonneg hT.le _)
-    _ = _ := by dsimp [d, c, l]; field_simp
+  apply card_pow_le_of_cubic_estimate hC hT A P hA
+  intro B
+  simpa using richProduct_cubic_energy hC hT hgrid A B P⁻¹ P (by
+    intro u hu he
+    subst u
+    exact hP (by simpa using hu)) (by simp) hAP hrep
+
+/-- There is an absolute `K > 0` with the following property. Let `H` be a nonempty
+subset of a finite set `A` of positive reals. If each element of `H` has weight at least
+`T > 0` for `A, A * A`, then `|H|^41 T^33` is at most
+`K (1 + ⌊log₂ |H|⌋)^20 |A|^33 |A * A|^44 |H + H|^19`. -/
+public theorem exists_productWeight_upper_bound :
+    ∃ K : ℝ, 0 < K ∧ ∀ A H : Finset ℝ, (∀ x ∈ A, 0 < x) → H ⊆ A → H.Nonempty →
+      ∀ T : ℝ, 0 < T → (∀ a ∈ H, T ≤ (productWeight A (A * A) a : ℝ)) →
+        (H.card : ℝ) ^ 41 * T ^ 33 ≤ K * (Nat.log 2 H.card + 1 : ℝ) ^ 20 *
+          (A.card : ℝ) ^ 33 * ((A * A).card : ℝ) ^ 44 * ((H + H).card : ℝ) ^ 19 := by
+  obtain ⟨C, hC, hgrid⟩ := exists_gridIncidence_bound
+  refine ⟨4 ^ 12 * 64 ^ 9 * (8 * (2 * C) ^ 3) ^ 11, by positivity, ?_⟩
+  intro A H hpos hHA hH T hT hw
+  let P := A * A
+  obtain ⟨a, ha⟩ := hH
+  have hA := hHA ha
+  have hn : (0 : ℝ) < A.card := by exact_mod_cast card_pos.mpr ⟨a, hA⟩
+  have hP : ∀ u ∈ P, u ≠ 0 := by
+    intro u hu
+    obtain ⟨x, hx, y, hy, rfl⟩ := mem_mul.mp hu
+    exact (mul_pos (hpos x hx) (hpos y hy)).ne'
+  have hHP : H.card ≤ P.card := (card_le_card hHA).trans
+    (card_le_card_mul_left_of_injective hA (mul_right_injective₀ (hpos a hA).ne'))
+  have hC' := mul_pos hn hC
+  have henergy (B : Finset ℝ) := cubic_energy_of_difference_count hC' hT H B P P (by
+    intro D hD
+    rw [show 2 * ((A.card : ℝ) * C) = A.card * (2 * C) by ring, mul_assoc]
+    refine weighted_difference_count A P D B H _ T hw ?_
+    intro x hx
+    have hxP : ({x} * P⁻¹).card = P.card := by
+      exact (card_image₂_singleton_left P⁻¹ (mul_right_injective₀ (hpos x hx).ne')).trans
+        (card_inv P)
+    have hinc := productFactors_sum_le hC hgrid H B D P ({x} * P⁻¹) hD hP hxP.ge
+      (hHP.trans hxP.ge)
+    rwa [hxP] at hinc)
+  refine (card_pow_le_of_cubic_estimate hC' hT H P ⟨a, ha⟩ henergy).trans_eq ?_
+  dsimp only [P]
+  ring
 
 private noncomputable def secant (p q : ℝ × ℝ) : ℝ × ℝ :=
   let m := (q.2 - p.2) / (q.1 - p.1)
@@ -1682,14 +1714,13 @@ private lemma productFactors_card_ge (A : Finset ℝ) (hA : ∀ a ∈ A, 0 < a) 
   rw [div_inv_eq_mul, mul_left_comm]
   exact mul_mem_mul ha hrb
 
-private lemma exists_slice (A D : Finset ℝ) (hA : A.Nonempty) (hA₀ : 0 ∉ A)
+private lemma exists_slice_base (A D : Finset ℝ) (hA : A.Nonempty) (hA₀ : 0 ∉ A)
     (k : ℕ) (hsize : ∀ r ∈ D, k ≤ (slopeAbscissas A r).card) :
-    ∃ B ⊆ D, D.card * k ≤ A.card * B.card ∧ B.card ≤ A.card ∧
-      (B + B).card ≤ (A + A).card := by
+    ∃ a ∈ A, ∃ B ⊆ D, D.card * k ≤ A.card * B.card ∧ ∀ r ∈ B, r * a ∈ A := by
   classical
   let R (a : ℝ) := D.filter fun r => a ∈ slopeAbscissas A r
   obtain ⟨a, ha, hamax⟩ := exists_max_image A (fun a => (R a).card) hA
-  refine ⟨R a, filter_subset _ _, ?_, ?_, ?_⟩
+  refine ⟨a, ha, R a, filter_subset _ _, ?_, ?_⟩
   · have he : (∑ r ∈ D, (slopeAbscissas A r).card) = ∑ x ∈ A, (R x).card := by
       have hl (r : ℝ) : slopeAbscissas A r = A.filter fun x => x ∈ slopeAbscissas A r := by
         ext x
@@ -1705,21 +1736,22 @@ private lemma exists_slice (A D : Finset ℝ) (hA : A.Nonempty) (hA₀ : 0 ∉ A
       _ = _ := he
       _ ≤ ∑ _x ∈ A, (R a).card := sum_le_sum fun _ hx => hamax _ hx
       _ = _ := by simp
-  · apply card_le_card_of_injOn (a * ·)
-    · intro r hr
-      have hh := ((mem_slopeAbscissas hA₀).mp (mem_filter.mp hr).2).2
-      change a * r ∈ A
-      simpa only [mul_comm] using hh
-    · exact (fun _ _ _ _ he => mul_left_cancel₀ (fun h => hA₀ (h ▸ ha)) he)
-  · apply card_le_card_of_injOn (a * ·)
+  · exact fun _ hr => ((mem_slopeAbscissas hA₀).mp (mem_filter.mp hr).2).2
+
+private lemma exists_slice (A D : Finset ℝ) (hA : A.Nonempty) (hA₀ : 0 ∉ A)
+    (k : ℕ) (hsize : ∀ r ∈ D, k ≤ (slopeAbscissas A r).card) :
+    ∃ B ⊆ D, D.card * k ≤ A.card * B.card ∧ B.card ≤ A.card ∧
+      (B + B).card ≤ (A + A).card := by
+  obtain ⟨a, ha, B, hB, hcard, hmul⟩ := exists_slice_base A D hA hA₀ k hsize
+  refine ⟨B, hB, hcard, ?_, ?_⟩
+  · exact card_le_card_of_injOn (· * a) hmul (mul_left_injective₀ (fun h => hA₀ (h ▸ ha))).injOn
+  · apply card_le_card_of_injOn (· * a)
     · intro r hr
       obtain ⟨x, hx, y, hy, rfl⟩ := mem_add.mp hr
-      have hx' := ((mem_slopeAbscissas hA₀).mp (mem_filter.mp hx).2).2
-      have hy' := ((mem_slopeAbscissas hA₀).mp (mem_filter.mp hy).2).2
-      change a * (x + y) ∈ A + A
-      rw [mul_add, mul_comm a x, mul_comm a y]
-      exact add_mem_add hx' hy'
-    · exact (fun _ _ _ _ he => mul_left_cancel₀ (fun h => hA₀ (h ▸ ha)) he)
+      change (x + y) * a ∈ A + A
+      rw [add_mul]
+      exact add_mem_add (hmul x hx) (hmul y hy)
+    · exact (mul_left_injective₀ (fun h => hA₀ (h ▸ ha))).injOn
 
 private lemma finite_bound_algebra {c a n l p s d k b t : ℝ}
     (hn : 0 < n) (hd : 0 < d) (hc : 0 ≤ c) (_ha : 0 ≤ a)
@@ -1761,24 +1793,25 @@ private lemma finite_bound_algebra {c a n l p s d k b t : ℝ}
       mul_le_mul_of_nonneg_right hmain (by positivity)
     _ = _ := by ring
 
-private lemma positive_finite_bound :
-    ∃ K : ℝ, 0 < K ∧ ∀ A : Finset ℝ, 2 ≤ A.card → (∀ a ∈ A, 0 < a) →
-      (A.card : ℝ) ^ 1558 ≤ K * (Nat.log 2 A.card + 1 : ℝ) ^ 655 *
-        (sumProductMaxCard A : ℝ) ^ 1167 := by
+private lemma good_slopes_or_small {C : ℝ} (hC : 0 < C)
+    (hgrid : ∀ (X Y : Finset ℝ) (L : Finset (ℝ × ℝ)), (∀ l ∈ L, l.1 ≠ 0) →
+      ((gridIncidences X Y L).card : ℝ) ≤
+        C * (((X.card : ℝ) * Y.card * L.card) ^ (2 / 3 : ℝ) + L.card))
+    (A : Finset ℝ) (hA : 2 ≤ A.card) (hpos : ∀ a ∈ A, 0 < a) :
+    let n : ℝ := A.card
+    let p : ℝ := (A * A).card
+    let s : ℝ := (A + A).card
+    let l : ℝ := Nat.log 2 A.card + 1
+    let c₀ : ℝ := 256 + 2 * 1296
+    n ^ 6 ≤ 32 * c₀ * p ^ 2 * l ^ 2 * s ^ 2 ∨
+      ∃ (G : Finset ℝ) (k : ℕ) (d T : ℝ), G.Nonempty ∧ 0 < k ∧ 0 < d ∧ 0 < T ∧ T ≤ p ∧
+        n ^ 4 ≤ 4 * p * l * (d * (k : ℝ) ^ 2) ∧
+        n ^ 36 ≤ (16 * collisionConstant C * c₀ ^ 8) * l ^ 14 * d * T ^ 2 * p ^ 8 * s ^ 16 ∧
+        d ≤ 2 * (G.card : ℝ) ∧ (∀ r ∈ G, k ≤ (slopeAbscissas A r).card) ∧
+        (∀ r ∈ G, T ≤ ((productFactors (A * A)⁻¹ (A * A) r).card : ℝ)) := by
   classical
-  obtain ⟨C, hC, hgrid⟩ := exists_gridIncidence_bound
   let c₀ : ℝ := 256 + 2 * 1296
   let c := 16 * collisionConstant C * c₀ ^ 8
-  let a : ℝ := 4 ^ 12 * 64 ^ 9 * (8 * (2 * C) ^ 3) ^ 11
-  let C₁ := 2 ^ 82 * 4 ^ 41 * c ^ 41 * a ^ 2
-  let C₂ := (32 * c₀) ^ 260
-  have hc₀ : 0 < c₀ := by dsimp [c₀]; positivity
-  have hc : 0 < c := by dsimp [c, collisionConstant]; positivity
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hC₁ : 0 < C₁ := by dsimp [C₁]; positivity
-  have hC₂ : 0 < C₂ := by dsimp [C₂]; positivity
-  refine ⟨max C₁ C₂, hC₁.trans_le (le_max_left _ _), ?_⟩
-  intro A hA hpos
   have hAne : A.Nonempty := card_pos.mp (by omega)
   have hA₀ : 0 ∉ A := fun h => (hpos _ h).false
   let n : ℝ := A.card
@@ -1786,13 +1819,8 @@ private lemma positive_finite_bound :
   let p : ℝ := P.card
   let s : ℝ := (A + A).card
   let l : ℝ := Nat.log 2 A.card + 1
-  let M : ℝ := sumProductMaxCard A
   have hn₁ : 1 ≤ n := by dsimp only [n]; exact_mod_cast one_le_card.mpr hAne
   have hn : 0 < n := zero_lt_one.trans_le hn₁
-  have hP : 0 ∉ P := by
-    intro h
-    obtain ⟨x, hx, y, hy, he⟩ := mem_mul.mp h
-    exact (mul_pos (hpos _ hx) (hpos _ hy)).ne' he
   have hAP : A.card ≤ P.card := by
     obtain ⟨x, hx⟩ := hAne
     exact card_le_card_of_injOn (x * ·) (fun y hy => mul_mem_mul hx hy)
@@ -1804,9 +1832,6 @@ private lemma positive_finite_bound :
     dsimp only [s]; exact_mod_cast card_pos.mpr ⟨x + x, add_mem_add hx hx⟩
   have hl : 1 ≤ l := le_add_of_nonneg_left (Nat.cast_nonneg _)
   have hl' : 0 < l := zero_lt_one.trans_le hl
-  have hpM : p ≤ M := by dsimp [p, P, M]; rw [sumProductMaxCard_eq]; exact_mod_cast le_max_right _ _
-  have hsM : s ≤ M := by dsimp [s, M]; rw [sumProductMaxCard_eq]; exact_mod_cast le_max_left _ _
-  have hM : 1 ≤ M := hn₁.trans (hnp.trans hpM)
   obtain ⟨k, hk, D, _, hsize, hE⟩ := dyadic_pigeonhole (A / A)
     (fun r => (ratioPairs A r).card) A.card 2 (by
       intro r hr
@@ -1885,25 +1910,7 @@ private lemma positive_finite_bound :
         _ ≤ (32 * p * l * n ^ 2) * (c₀ * p * l * s ^ 2) :=
           mul_le_mul_of_nonneg_left hNhigh (by positivity)
         _ = _ := by ring
-    change n ^ 1558 ≤ max C₁ C₂ * l ^ 655 * M ^ 1167
-    calc
-      _ ≤ n ^ 1560 := pow_le_pow_right₀ hn₁ (by decide)
-      _ = (n ^ 6) ^ 260 := by ring
-      _ ≤ ((32 * c₀) * p ^ 2 * l ^ 2 * s ^ 2) ^ 260 :=
-        pow_le_pow_left₀ (by positivity) he _
-      _ = C₂ * l ^ 520 * p ^ 520 * s ^ 520 := by
-        simp only [C₂, mul_pow, ← pow_mul, Nat.reduceMul]
-        ac_rfl
-      _ ≤ (max C₁ C₂ * l ^ 655) * M ^ 520 * M ^ 520 := by
-        have hLp := pow_le_pow_right₀ hl (by decide : (520 : ℕ) ≤ 655)
-        have hPp := pow_le_pow_left₀ hp.le hpM 520
-        have hSp := pow_le_pow_left₀ hs.le hsM 520
-        have hK := mul_le_mul (le_max_right C₁ C₂) hLp (by positivity) (by positivity)
-        exact mul_le_mul (mul_le_mul hK hPp (by positivity) (by positivity))
-          hSp (by positivity) (by positivity)
-      _ = (max C₁ C₂ * l ^ 655) * M ^ 1040 := by rw [mul_assoc, ← pow_add]
-      _ ≤ _ := mul_le_mul_of_nonneg_left
-        (pow_le_pow_right₀ hM (by decide : (1040 : ℕ) ≤ 1167)) (by positivity)
+    exact Or.inl he
   let good (r : ℝ) := n ^ 4 ≤
     16 * collisionConstant C * l ^ 6 * d * ((A * slopeAbscissas A r).card : ℝ) ^ 2 * (N : ℝ) ^ 8
   let G := D.filter good
@@ -1972,27 +1979,97 @@ private lemma positive_finite_bound :
           unfold collisionConstant
           positivity)
       _ = _ := by dsimp [c]; ring
-  obtain ⟨B, hBG, hslice, hBA, hS⟩ := exists_slice A G hAne hA₀ k (fun z hz => by
+  refine Or.inr ⟨G, k, d, T, hGne, hk, hd, hT, hTp, hmass, hrich, ?_, ?_, ?_⟩
+  · dsimp only [d]; exact_mod_cast hG
+  · intro z hz
     rw [slopeAbscissas_card hA₀]
-    exact (hsize z (hGsub hz)).1)
+    exact (hsize z (hGsub hz)).1
+  · intro z hz
+    dsimp only [T]
+    exact_mod_cast (hmin z hz).trans (productFactors_card_ge A hpos z)
+
+private lemma positive_finite_bound :
+    ∃ K : ℝ, 0 < K ∧ ∀ A : Finset ℝ, 2 ≤ A.card → (∀ a ∈ A, 0 < a) →
+      (A.card : ℝ) ^ 1558 ≤ K * (Nat.log 2 A.card + 1 : ℝ) ^ 655 *
+        (sumProductMaxCard A : ℝ) ^ 1167 := by
+  classical
+  obtain ⟨C, hC, hgrid⟩ := exists_gridIncidence_bound
+  let c₀ : ℝ := 256 + 2 * 1296
+  let c := 16 * collisionConstant C * c₀ ^ 8
+  let a : ℝ := 4 ^ 12 * 64 ^ 9 * (8 * (2 * C) ^ 3) ^ 11
+  let C₁ := 2 ^ 82 * 4 ^ 41 * c ^ 41 * a ^ 2
+  let C₂ := (32 * c₀) ^ 260
+  have hc₀ : 0 < c₀ := by dsimp [c₀]; positivity
+  have hc : 0 < c := by dsimp [c, collisionConstant]; positivity
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hC₁ : 0 < C₁ := by dsimp [C₁]; positivity
+  have hC₂ : 0 < C₂ := by dsimp [C₂]; positivity
+  refine ⟨max C₁ C₂, hC₁.trans_le (le_max_left _ _), ?_⟩
+  intro A hA hpos
+  have hAne : A.Nonempty := card_pos.mp (by omega)
+  have hA₀ : 0 ∉ A := fun h => (hpos _ h).false
+  let n : ℝ := A.card
+  let P := A * A
+  let p : ℝ := P.card
+  let s : ℝ := (A + A).card
+  let l : ℝ := Nat.log 2 A.card + 1
+  let M : ℝ := sumProductMaxCard A
+  have hn₁ : 1 ≤ n := by dsimp only [n]; exact_mod_cast one_le_card.mpr hAne
+  have hn : 0 < n := zero_lt_one.trans_le hn₁
+  have hP : 0 ∉ P := by
+    intro h
+    obtain ⟨x, hx, y, hy, he⟩ := mem_mul.mp h
+    exact (mul_pos (hpos _ hx) (hpos _ hy)).ne' he
+  have hAP : A.card ≤ P.card := by
+    obtain ⟨x, hx⟩ := hAne
+    exact card_le_card_of_injOn (x * ·) (fun y hy => mul_mem_mul hx hy)
+      (fun _ _ _ _ h => mul_left_cancel₀ (hpos x hx).ne' h)
+  have hnp : n ≤ p := by dsimp only [n, p]; exact_mod_cast hAP
+  have hp : 0 < p := hn.trans_le hnp
+  have hs : 0 < s := by
+    obtain ⟨x, hx⟩ := hAne
+    dsimp only [s]; exact_mod_cast card_pos.mpr ⟨x + x, add_mem_add hx hx⟩
+  have hl : 1 ≤ l := le_add_of_nonneg_left (Nat.cast_nonneg _)
+  have hl' : 0 < l := zero_lt_one.trans_le hl
+  have hpM : p ≤ M := by dsimp [p, P, M]; rw [sumProductMaxCard_eq]; exact_mod_cast le_max_right _ _
+  have hsM : s ≤ M := by dsimp [s, M]; rw [sumProductMaxCard_eq]; exact_mod_cast le_max_left _ _
+  have hM : 1 ≤ M := hn₁.trans (hnp.trans hpM)
+  rcases good_slopes_or_small hC hgrid A hA hpos with he |
+    ⟨G, k, d, T, hGne, hk, hd, hT, hTp, hmass, hrich, hG, hsize, hrep⟩
+  · change n ^ 6 ≤ 32 * c₀ * p ^ 2 * l ^ 2 * s ^ 2 at he
+    change n ^ 1558 ≤ max C₁ C₂ * l ^ 655 * M ^ 1167
+    calc
+      _ ≤ n ^ 1560 := pow_le_pow_right₀ hn₁ (by decide)
+      _ = (n ^ 6) ^ 260 := by ring
+      _ ≤ ((32 * c₀) * p ^ 2 * l ^ 2 * s ^ 2) ^ 260 :=
+        pow_le_pow_left₀ (by positivity) he _
+      _ = C₂ * l ^ 520 * p ^ 520 * s ^ 520 := by
+        simp only [C₂, mul_pow, ← pow_mul, Nat.reduceMul]
+        ac_rfl
+      _ ≤ (max C₁ C₂ * l ^ 655) * M ^ 520 * M ^ 520 := by
+        have hLp := pow_le_pow_right₀ hl (by decide : (520 : ℕ) ≤ 655)
+        have hPp := pow_le_pow_left₀ hp.le hpM 520
+        have hSp := pow_le_pow_left₀ hs.le hsM 520
+        have hK := mul_le_mul (le_max_right C₁ C₂) hLp (by positivity) (by positivity)
+        exact mul_le_mul (mul_le_mul hK hPp (by positivity) (by positivity))
+          hSp (by positivity) (by positivity)
+      _ = (max C₁ C₂ * l ^ 655) * M ^ 1040 := by rw [mul_assoc, ← pow_add]
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+        (pow_le_pow_right₀ hM (by decide : (1040 : ℕ) ≤ 1167)) (by positivity)
+  obtain ⟨B, hBG, hslice, hBA, hS⟩ := exists_slice A G hAne hA₀ k hsize
   have hB : B.Nonempty := card_pos.mp (by
     by_contra! hb
     rw [Nat.eq_zero_of_le_zero hb, mul_zero] at hslice
     exact (Nat.mul_pos hGne.card_pos hk).not_ge hslice)
   let b : ℝ := B.card
-  have hslice' : d * t ≤ 2 * n * b := by
-    dsimp [d, t, n, b]
-    exact_mod_cast (by
-      calc
-        D.card * k ≤ (2 * G.card) * k := Nat.mul_le_mul_right _ hG
-        _ = 2 * (G.card * k) := by ring
-        _ ≤ 2 * (A.card * B.card) := Nat.mul_le_mul_left _ hslice
-        _ = 2 * A.card * B.card := by ring)
+  have hslice' : d * (k : ℝ) ≤ 2 * n * b := by
+    have h : (G.card : ℝ) * k ≤ n * b := by dsimp [n, b]; exact_mod_cast hslice
+    calc
+      _ ≤ (2 * (G.card : ℝ)) * k := by gcongr
+      _ ≤ _ := by rw [mul_assoc, mul_assoc]; gcongr
   have hadd : b ^ 41 * T ^ 33 ≤ a * l ^ 20 * p ^ 44 * s ^ 19 := by
-    have hh := card_pow_le_of_rich_ratios hC hgrid B P hB (hBA.trans hAP) hP hT (by
-      intro z hz
-      dsimp only [T, P]
-      exact_mod_cast (hmin z (hBG hz)).trans (productFactors_card_ge A hpos z))
+    have hh := card_pow_le_of_rich_ratios hC hgrid B P hB (hBA.trans hAP) hP hT
+      (fun z hz => hrep z (hBG hz))
     have hlB : (Nat.log 2 B.card + 1 : ℝ) ≤ l := by
       dsimp [l]
       exact_mod_cast Nat.add_le_add_right (Nat.log_mono_right hBA) 1
@@ -2002,7 +2079,7 @@ private lemma positive_finite_bound :
     change b ^ 41 * T ^ 33 ≤ a * (Nat.log 2 B.card + 1 : ℝ) ^ 20 * p ^ 44 *
       ((B + B).card : ℝ) ^ 19 at hh
     exact hh.trans (by gcongr)
-  have hfinal := finite_bound_algebra hn hd hc.le ha.le hl'.le hp.le hs.le ht.le
+  have hfinal := finite_bound_algebra hn hd hc.le ha.le hl'.le hp.le hs.le (Nat.cast_nonneg k)
     (Nat.cast_nonneg B.card) hT.le hmass hrich hTp hslice' hadd
   change n ^ 1558 ≤ max C₁ C₂ * l ^ 655 * M ^ 1167
   calc
@@ -2130,6 +2207,71 @@ private lemma positive_set_of_large_card (A : Finset ℝ) (hA : 2 ≤ A.card) :
             (image_add (s := Z.erase 0) (t := Z.erase 0) (negAddMonoidHom : ℝ →+ ℝ)).symm
           simp only [sumProductMaxCard_eq, he, card_neg, N, neg_mul_neg]
         _ ≤ _ := mono hE
+
+private lemma weight_lower_algebra {n d k b t w p s c l : ℝ}
+    (hn : 0 < n) (hd : 0 ≤ d) (hk : 0 ≤ k) (ht : 0 ≤ t) (hp : 0 ≤ p)
+    (hl : 0 ≤ l) (hc : 0 ≤ c) (hmass : n ^ 4 ≤ 4 * p * l * (d * k ^ 2))
+    (hrich : n ^ 36 ≤ c * l ^ 14 * d * t ^ 2 * p ^ 8 * s ^ 16)
+    (hslice : d * k ≤ 2 * n * b) (hw : b * t ≤ w) :
+    n ^ 38 ≤ 16 * c * l ^ 15 * p ^ 9 * s ^ 16 * w ^ 2 := by
+  apply le_of_mul_le_mul_left _ (sq_pos_of_pos hn)
+  have h : d * k * t ≤ 2 * n * w := by
+    calc
+      _ ≤ 2 * n * b * t := mul_le_mul_of_nonneg_right hslice ht
+      _ = 2 * n * (b * t) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hw (by positivity)
+  calc
+    _ = n ^ 4 * n ^ 36 := by ring
+    _ ≤ 4 * p * l * (d * k ^ 2) * (c * l ^ 14 * d * t ^ 2 * p ^ 8 * s ^ 16) :=
+      mul_le_mul hmass hrich (by positivity) (by positivity)
+    _ = 4 * c * l ^ 15 * p ^ 9 * s ^ 16 * (d * k * t) ^ 2 := by ring
+    _ ≤ 4 * c * l ^ 15 * p ^ 9 * s ^ 16 * (2 * n * w) ^ 2 := by gcongr
+    _ = _ := by ring
+
+/-- There is an absolute `K > 0` such that each finite real set `S` of size at least two
+admits a positive set `A` of size between `|S|/3` and `|S|` with no larger sum-product maximum.
+For every `V ⊆ A` of size `v ≥ 2`, put `l = 1 + ⌊log₂ v⌋`, `p = |V * V|` and `s = |V + V|`.
+Either `v^6 ≤ K p^2 l^2 s^2`, or some `b ∈ V` of weight `w` for `A, A * A` satisfies
+`v^38 ≤ K l^15 p^9 s^16 w^2`. -/
+public theorem exists_productWeight_lower_bound :
+    ∃ K : ℝ, 0 < K ∧ ∀ S : Finset ℝ, 2 ≤ S.card →
+      ∃ A : Finset ℝ, (∀ a ∈ A, 0 < a) ∧ S.card ≤ 3 * A.card ∧ A.card ≤ S.card ∧
+        sumProductMaxCard A ≤ sumProductMaxCard S ∧ ∀ V ⊆ A, 2 ≤ V.card →
+          let v : ℝ := V.card
+          let l : ℝ := Nat.log 2 V.card + 1
+          let p : ℝ := (V * V).card
+          let s : ℝ := (V + V).card
+          v ^ 6 ≤ K * p ^ 2 * l ^ 2 * s ^ 2 ∨
+            ∃ b ∈ V, v ^ 38 ≤
+              K * l ^ 15 * p ^ 9 * s ^ 16 * (productWeight A (A * A) b : ℝ) ^ 2 := by
+  obtain ⟨C, hC, hgrid⟩ := exists_gridIncidence_bound
+  let c₀ : ℝ := 256 + 2 * 1296
+  let c := 16 * collisionConstant C * c₀ ^ 8
+  have hc₀ : 0 < c₀ := by dsimp [c₀]; positivity
+  have hc : 0 < c := by dsimp [c, collisionConstant]; positivity
+  refine ⟨max (32 * c₀) (16 * c), by positivity, ?_⟩
+  intro S hS
+  obtain ⟨A, hpos, hsize, hAS, hmax⟩ := positive_set_of_large_card S hS
+  refine ⟨A, hpos, hsize, hAS, hmax, ?_⟩
+  intro V hVA hV
+  have hv : (0 : ℝ) < V.card := by exact_mod_cast (by omega : 0 < V.card)
+  have hV₀ : 0 ∉ V := fun h => (hpos _ (hVA h)).false
+  rcases good_slopes_or_small hC hgrid V hV (fun x hx => hpos x (hVA hx)) with he |
+    ⟨G, k, d, T, _, _, hd, hT, _, hmass, hrich, hG, hslopes, hrep⟩
+  · exact Or.inl (he.trans (by gcongr; exact le_max_left _ _))
+  obtain ⟨a, ha, R, hRG, hslice, hmul⟩ :=
+    exists_slice_base V G (card_pos.mp (by omega)) hV₀ k hslopes
+  have hs : d * k ≤ 2 * (V.card : ℝ) * R.card := by
+    calc
+      _ ≤ 2 * (G.card : ℝ) * k := by gcongr
+      _ ≤ _ := by rw [mul_assoc, mul_assoc]; exact_mod_cast Nat.mul_le_mul_left 2 hslice
+  have hw := card_mul_le_productWeight A (A * A) (V * V) R (mul_subset_mul hVA hVA)
+    a (hpos _ (hVA ha)).ne' (fun r hr => ⟨by
+      rintro rfl
+      exact hV₀ (by simpa using hmul _ hr), hVA (hmul r hr)⟩) T (fun r hr => hrep r (hRG hr))
+  refine Or.inr ⟨a, ha, ?_⟩
+  exact (weight_lower_algebra hv hd.le (Nat.cast_nonneg k) hT.le (Nat.cast_nonneg _)
+    (by positivity) hc.le hmass hrich hs hw).trans (by gcongr; exact le_max_right _ _)
 
 private lemma finite_bound :
     ∃ K : ℝ, 0 < K ∧ ∀ A : Finset ℝ, 2 ≤ A.card →

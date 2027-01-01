@@ -75,8 +75,8 @@ A good expansion also writes out these steps of its own proof:
 - [Mirabolic restriction and Bernstein–Zelevinsky derivatives](bernstein-zelevinsky-derivatives.md), for the Kirillov models and the representation theory of the mirabolic subgroup, in which the uniqueness, outside finitely many values of $q^{-s}$, of the quasi-invariant bilinear forms behind the local functional equation is proved (Cogdell, Lecture 6, §3, Proposition 6.4, p. 48; Theorem 6.2 is the resulting functional equation)
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](../representations-of-p-adic-reductive-groups/parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for the Bruhat decomposition, which the proof of that uniqueness also uses (ibid.)
 - [Functional equation of Hecke L-functions](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-functional-equation.md), for the global functional equation of Hecke $L$-functions with the standard adelic character and self-dual measures, from which Deligne's global argument for the local constants starts; it does not state the local functional equations for arbitrary $(\chi, \psi, dx)$
-- [Tate's local functional equation](../../../NumberTheory/zeta-l-functions/tate-local-functional-equation.md), for Tate's local functional equation for every nontrivial additive character $\psi$ and Haar measure $dx$ (Poonen, Theorem 4.18 (e), pp. 19–20), for Tate's local factors
-- [Brauer's induction theorem](../../finite-group-representations/brauer-induction-theorem.md), for Brauer's induction theorem in the virtual form needed for inductivity in degree zero (Česnavičius, Proposition 5.3 (b), after Deligne)
+- [Tate's local functional equation](../../../NumberTheory/zeta-l-functions/tate-equation-with-arbitrary-additive-haar-measure.md), for Tate's local functional equation for every nontrivial additive character $\psi$ and Haar measure $dx$ (Poonen, Theorem 4.18 (e), pp. 19–20), for Tate's local factors
+- [Brauer induction in degree zero](../../finite-group-representations/brauer-induction-in-degree-zero.md), for the inductivity of local constants on virtual representations of degree zero
 
 ## Sources
 
@@ -100,7 +100,7 @@ A good expansion also writes out these steps of its own proof:
   Henniart (2002, §1.2).
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 6, for unitary
+  2004; author's version: Lecture 6, for unitary
   generic representations and the case $m < n$ ("The m = n theory is analogous"): §1,
   Proposition 6.1 and Remark 3, p. 46 (the asymptotics of Whittaker functions on the diagonal torus,
   through finite functions that come from the Jacquet module), §2, Proposition 6.2, p. 47 (convergence

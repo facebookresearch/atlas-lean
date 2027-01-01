@@ -7,6 +7,7 @@ correspondence, Chapter 3, and Taylor–Yoshida, §1.
 
 - [Inertia and tame inertia of a p-adic field](inertia-and-tame-inertia-of-a-p-adic-field.md)
 - [Weil group of a p-adic field](weil-group-of-a-p-adic-field.md)
+- [Induction of unramified representations along an unramified extension](induction-of-unramified-representations-along-an-unramified-extension.md)
 - [Weil–Deligne representations](weil-deligne-representations.md)
 - [Grothendieck's ℓ-adic monodromy theorem](grothendieck-l-adic-monodromy-theorem.md)
 - [Weil–Deligne representation of an ℓ-adic representation](weil-deligne-representation-of-an-l-adic-representation.md)

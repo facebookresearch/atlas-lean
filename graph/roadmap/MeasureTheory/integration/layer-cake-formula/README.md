@@ -21,6 +21,7 @@ distribution functions.
 
 - [Layer-cake formula for powers](lintegral-rpow-eq-lintegral-meas-le-mul.md)
 - [The integral from upper level sets](integral-from-upper-level-sets.md) — specializes the power formula to $p=1$, so each height is weighted equally.
+- [Weighted layer cake with strict upper level sets](weighted-layer-cake-with-strict-upper-level-sets.md)
 
 ## Background
 

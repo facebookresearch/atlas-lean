@@ -14,46 +14,40 @@ import all CSLibExt.Complexity.NPComplete.PathGraphCompletionMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.PathGraphCompletionMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.PathGraphCompletion
 
 private def star (k : ℕ) : PathGraphCompletionInstance := (1000, [(0, 1), (0, 2)], k)
 
 -- The centre uses both branches. Each leaf has a singleton path, and the other 997 vertices
 -- need no certificate rows.
-private def fork : Cert := ([(0, 1), (0, 2)], [],
+private def fork : Cert := ([],
   [(0, 0, [0, 1], [0, 2]), (1, 1, [0, 1], [0, 1]), (2, 2, [0, 2], [0, 2])])
 
-example : verify (bitEncode (star 0), bitEncode fork) = true := by
-  simp only [verify, bitDecode_bitEncode]; decide
+example : Accept (star 0) fork := by decide
 
 -- Coincident singleton paths add the edge between the leaves.
-private def triangle : Cert := (fork.1, [(1, 2)],
+private def triangle : Cert := ([(1, 2)],
   [(0, 0, [0], [0]), (1, 0, [0], [0]), (2, 0, [0], [0])])
 
-example : verify (bitEncode (star 1), bitEncode triangle) = true := by
-  simp only [verify, bitDecode_bitEncode]; decide
+example : Accept (star 1) triangle := by decide
 
-example : verify (bitEncode (star 0), bitEncode triangle) = false := by
-  simp only [verify, bitDecode_bitEncode]; decide
+example : ¬Accept (star 0) triangle := by decide
 
 -- An affordable fill is not enough: the witness must actually account for the extra edge.
-example : verify (bitEncode (star 1), bitEncode ((triangle.1, [], triangle.2.2) : Cert)) =
-    false := by
-  simp only [verify, bitDecode_bitEncode]; decide
+example : ¬Accept (star 1) ([], triangle.2) := by decide
 
 -- The first leaf shares label 1 but omits its ancestor 0.
-private def inconsistent : Cert := (fork.1, [],
+private def inconsistent : Cert := ([],
   [(0, 0, [0, 1], [0, 2]), (1, 1, [1], [1]), (2, 2, [0, 2], [0, 2])])
 
-example : verify (bitEncode (star 0), bitEncode inconsistent) = false := by
-  simp only [verify, bitDecode_bitEncode]; decide
+example : ¬Accept (star 0) inconsistent := by decide
 
-example : verify (bitEncode ((2, [(0, 1), (1, 0)], 1) : PathGraphCompletionInstance),
-    bitEncode ([(0, 1), (1, 0)], triangle.2)) = false := by
-  simp only [verify, bitDecode_bitEncode]; decide
+example : ¬Accept (2, [(0, 1), (1, 0)], 1) triangle := by decide
 
-example : verify ([], bitEncode fork) = false := by decide
-example : verify (bitEncode (star 0), []) = false := by decide
+-- The paths still fit the star, but each input violates a different well-formedness check.
+example : ¬Accept (3, [(0, 1), (0, 2), (1, 0)], 0) fork := by decide
+example : ¬Accept (3, [(0, 1), (0, 2), (0, 1)], 0) fork := by decide
+example : ¬Accept (3, [(0, 1), (0, 2), (1, 1)], 0) fork := by decide
+example : ¬Accept (2, [(0, 1), (0, 2)], 0) fork := by decide
 
 end CSLibExtTest.Complexity.NPComplete.PathGraphCompletionMemNP

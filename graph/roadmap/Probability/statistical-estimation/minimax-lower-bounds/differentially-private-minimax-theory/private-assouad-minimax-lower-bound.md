@@ -18,12 +18,14 @@ $$
 
 ## Depends on
 
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Locally private minimax risk](locally-private-minimax-risk.md)
 - [Locally private mutual-information and χ² contraction for mixture families](private-chi-square-contraction-for-mixtures.md)
 - [Assouad's lemma](../mul-one-sub-le-minimax.md)
 
 ## Proof depends on
 
+- [Law of the private transcript](private-transcript-law.md)
 - [Locally private mutual-information and χ² contraction for mixture families](private-chi-square-contraction-for-mixtures.md)
 - [Assouad's lemma](../mul-one-sub-le-minimax.md)
 - [Pinsker's inequality](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/total-variation-dist-le-sqrt-kl-div.md)

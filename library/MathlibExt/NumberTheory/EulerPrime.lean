@@ -12,6 +12,7 @@ public import Mathlib.Data.Nat.Factorization.Defs
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.NumberTheory.Divisors
 import Mathlib.Algebra.BigOperators.Associated
+import Mathlib.Algebra.BigOperators.Ring.Nat
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.NormNum
@@ -46,8 +47,8 @@ only; the public API of this module consists of `EulerianForm`, `IsEulerPrime`,
 their projections, `euler_odd_perfect_form`, the divisor fact
 `two_minFac_le_succ_of_euler`, and their combination by exponents,
 `euler_odd_perfect_factorization`, at the end of the file.
-Elementary parity steps reuse Mathlib (`Odd.mul`, `Odd.pow`, `Even.add_odd`,
-`Odd.add_odd`, `Even.add_one`, `Odd.add_one`, `Nat.not_even_iff_odd`, `odd_one`); only
+Elementary parity steps reuse Mathlib (`Odd.mul`, `Odd.pow`,
+`Finset.odd_sum_iff_odd_card_odd`, `Nat.not_even_iff_odd`, `odd_one`); only
 the facts below need local proofs. -/
 
 private theorem prod_odd_of_all_odd {f : ℕ → ℕ} : ∀ (s : Finset ℕ),
@@ -65,46 +66,6 @@ private theorem prod_odd_of_all_odd {f : ℕ → ℕ} : ∀ (s : Finset ℕ),
       Finset.prod_insert hat
     rw [hp]
     exact Odd.mul ha ihp
-
-private theorem geom_odd_iff_even {p e : ℕ} (hp : Odd p) :
-    Odd (Finset.sum (Finset.range (e + 1)) (fun i => p ^ i)) ↔ Even e := by
-  induction e with
-  | zero =>
-    have hsum : Finset.sum (Finset.range (0 + 1)) (fun i => p ^ i) = 1 := by
-      rw [Finset.sum_range_succ]; simp
-    rw [hsum]
-    constructor
-    · intro _; exact ⟨0, rfl⟩
-    · intro _; exact odd_one
-  | succ e ih =>
-    have hpow : Odd (p ^ (e + 1)) := Odd.pow hp
-    have hsum_succ : Finset.sum (Finset.range (e + 1 + 1)) (fun i => p ^ i) =
-        Finset.sum (Finset.range (e + 1)) (fun i => p ^ i) + p ^ (e + 1) := by
-      rw [Finset.sum_range_succ]
-    rw [hsum_succ]
-    by_cases hS : Even (Finset.sum (Finset.range (e + 1)) (fun i => p ^ i))
-    · have hOddSum : Odd (Finset.sum (Finset.range (e + 1)) (fun i => p ^ i) +
-          p ^ (e + 1)) := Even.add_odd hS hpow
-      have hNotOddS : ¬ Odd (Finset.sum (Finset.range (e + 1)) (fun i => p ^ i)) :=
-        fun ho => Nat.not_even_iff_odd.mpr ho hS
-      have hNotEvenE : ¬ Even e := fun he => hNotOddS (ih.mpr he)
-      have hOddE : Odd e := Nat.not_even_iff_odd.mp hNotEvenE
-      have hEvenSucc : Even (e + 1) := Odd.add_one hOddE
-      constructor
-      · intro _; exact hEvenSucc
-      · intro _; exact hOddSum
-    · have hOddS : Odd (Finset.sum (Finset.range (e + 1)) (fun i => p ^ i)) :=
-        Nat.not_even_iff_odd.mp hS
-      have hEvenE : Even e := ih.mp hOddS
-      have hEvenSum : Even (Finset.sum (Finset.range (e + 1)) (fun i => p ^ i) +
-          p ^ (e + 1)) := Odd.add_odd hOddS hpow
-      have hNotOddSum : ¬ Odd (Finset.sum (Finset.range (e + 1)) (fun i => p ^ i) +
-          p ^ (e + 1)) := fun ho => Nat.not_even_iff_odd.mpr ho hEvenSum
-      have hOddSucc : Odd (e + 1) := Even.add_one hEvenE
-      have hNotEvenSucc : ¬ Even (e + 1) := Nat.not_even_iff_odd.mpr hOddSucc
-      constructor
-      · intro ho; exact absurd ho hNotOddSum
-      · intro he; exact absurd he hNotEvenSucc
 
 @[expose] public section
 
@@ -236,7 +197,8 @@ public theorem euler_odd_perfect_form (n : ℕ) (hodd : Odd n) (hperf : n.Perfec
         Even (n.factorization p) := by
     intro p hp
     have hp_odd := hprime_odd p hp
-    exact geom_odd_iff_even hp_odd
+    rw [Finset.odd_sum_iff_odd_card_odd, Finset.filter_true_of_mem fun _ _ => hp_odd.pow,
+      Finset.card_range, Nat.odd_add_one, Nat.not_odd_iff_even]
   have hexists_even : ∃ q ∈ n.primeFactors,
       Even (Finset.sum (Finset.range (n.factorization q + 1))
         (fun i => q ^ i)) := by

@@ -12,7 +12,6 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.Group.Abs
 
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-! # Shewhart control limits with bounded reading error -/
 
@@ -39,41 +38,20 @@ theorem shewhart_signal_of_calibrated_reading (μ reading : ℝ) {h σ ε : ℝ}
   have hr : 0 ≤ h * σ := mul_nonneg hh.le hσ.le
   constructor
   · intro x hcal
-    have hcal' : |x - reading| ≤ ε := by rwa [abs_sub_comm]
-    constructor
-    · intro hout
-      have htri := abs_sub_le reading x μ
-      linarith
-    · intro hin
-      have htri := abs_sub_le x reading μ
-      linarith
+    have hd := abs_abs_sub_abs_le_abs_sub (reading - μ) (x - μ)
+    rw [sub_sub_sub_cancel_right] at hd
+    obtain ⟨hout, hin⟩ := abs_sub_le_iff.mp (hd.trans hcal)
+    constructor <;> intro hbound <;> linarith
   · intro hlo hhi
-    by_cases hside : μ ≤ reading
-    · have hd : |reading - μ| = reading - μ := abs_of_nonneg (sub_nonneg.mpr hside)
-      rw [hd] at hlo hhi
-      constructor
-      · refine ⟨reading + ε, ?_, ?_⟩
-        · rw [show reading - (reading + ε) = -ε by ring, abs_neg, abs_of_nonneg hε]
-        · rw [abs_of_nonneg (by linarith : 0 ≤ reading + ε - μ)]
-          linarith
-      · by_cases hin : reading - μ ≤ h * σ
-        · exact ⟨reading, by simpa using hε, hd.trans_le hin⟩
-        · refine ⟨μ + h * σ, ?_, ?_⟩
-          · rw [abs_of_nonneg (by linarith : 0 ≤ reading - (μ + h * σ))]
-            linarith
-          · rw [show μ + h * σ - μ = h * σ by ring, abs_of_nonneg hr]
-    · have hd : |reading - μ| = -(reading - μ) := abs_of_nonpos (by linarith)
-      rw [hd] at hlo hhi
-      constructor
-      · refine ⟨reading - ε, ?_, ?_⟩
-        · rw [show reading - (reading - ε) = ε by ring, abs_of_nonneg hε]
-        · rw [abs_of_nonpos (by linarith : reading - ε - μ ≤ 0)]
-          linarith
-      · by_cases hin : -(reading - μ) ≤ h * σ
-        · exact ⟨reading, by simpa using hε, hd.trans_le hin⟩
-        · refine ⟨μ - h * σ, ?_, ?_⟩
-          · rw [abs_of_nonpos (by linarith : reading - (μ - h * σ) ≤ 0)]
-            linarith
-          · rw [show μ - h * σ - μ = -(h * σ) by ring, abs_neg, abs_of_nonneg hr]
+    constructor
+    · rcases lt_abs.mp hlo with hu | hl
+      · exact ⟨reading + ε, by simp [abs_of_nonneg hε], lt_abs.mpr (.inl (by linarith))⟩
+      · exact ⟨reading - ε, by simp [abs_of_nonneg hε], lt_abs.mpr (.inr (by linarith))⟩
+    · obtain ⟨hu, hl⟩ := abs_sub_le_iff.mp hhi
+      -- The larger lower endpoint belongs to both closed intervals.
+      refine ⟨max (reading - ε) (μ - h * σ),
+        abs_sub_le_iff.mpr ⟨sub_le_comm.mpr (le_max_left ..), ?_⟩,
+        abs_sub_le_iff.mpr ⟨?_, sub_le_comm.mpr (le_max_right ..)⟩⟩
+      all_goals exact sub_le_iff_le_add.mpr (max_le (by linarith) (by linarith))
 
 end OperationsResearch.QualityControl

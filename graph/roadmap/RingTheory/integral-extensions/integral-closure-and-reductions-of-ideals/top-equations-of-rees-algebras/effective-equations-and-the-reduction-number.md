@@ -34,10 +34,12 @@ Thus one additional equation suffices in degree $r+1$, and equations of degree a
 - Remark 2.1 identifies the new degree-$n$ relations ($n\ge2$) with the degree-$n$ part of the first homology of the finite-family Koszul complex ([Family Complex](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/koszul-complexes-of-finite-families/family-complex.md)) on $x_1t,\ldots,x_st,yt$ over $R[It]$.
 - Lemma 3.1 relates that homology to the displayed colon quotient by a short exact sequence obtained by adjoining $yt$ to the list $x_1t,\ldots,x_st$.
 - Lemma 3.3 gives the vanishing of first Koszul homology on $x_1t,\ldots,x_st$ in degrees $n\ge2$ under the two regularity hypotheses, so the map to the colon quotient is an isomorphism.
+- [Relations on a regular sequence with coefficients in an ideal power](filtered-relations-on-a-regular-sequence.md): a direct way to remove the terms containing an $X_i$ after subtracting a lower-degree equation times $Y$.
+- [The first unit colon for a reduction with one extra generator](first-unit-colon-and-the-reduction-number.md): the top nonzero quotient in the reduction case.
 
 ## Expansion
 
-Identify the evaluation map in the exact sequence; in the reduction case, show that the degree-$r+1$ quotient is nonzero and cyclic, that the displayed monic form maps to the class of $1$, and that higher quotients vanish.
+Check the source for the identification in the exact sequence. Alternatively, lift a colon element to an equation with the given pure $Y$ coefficient and use the filtered relations to identify the kernel modulo lower degrees. In the reduction case lift $1$ in the first unit colon to the displayed monic form. Deduce generation of the whole ideal by induction on the degree, using the vanishing of higher quotients.
 
 ## Related results
 

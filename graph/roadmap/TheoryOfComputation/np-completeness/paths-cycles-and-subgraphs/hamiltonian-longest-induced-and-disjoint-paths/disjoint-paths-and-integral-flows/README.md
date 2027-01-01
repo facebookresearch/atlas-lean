@@ -19,6 +19,8 @@
 - [Integral flows for a commodity](commodity-flow.md)
 - [Feasible instances of DIRECTED TWO-COMMODITY INTEGRAL FLOW](directed-two-commodity-integral-flow-fea.md)
 - [DIRECTED TWO-COMMODITY INTEGRAL FLOW as a decision problem](directed-two-commodity-integral-flow-dec.md)
+- [Sum](sum.md)
+- [Add](add.md)
 - [DIRECTED TWO-COMMODITY INTEGRAL FLOW belongs to NP](directed-two-commodity-integral-flow-mem.md)
 - [SAT reduces to DIRECTED TWO-COMMODITY INTEGRAL FLOW](sat-dec-poly-many-one-red-directed-two-c-3.md)
 - [DIRECTED TWO-COMMODITY INTEGRAL FLOW is NP-complete](directed-two-commodity-integral-flow-np.md)

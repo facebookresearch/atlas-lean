@@ -14,6 +14,7 @@ public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
+import MathlibExt.Probability.ProbabilityMassFunction.ExpectationBind
 
 /-!
 # Finite latent-mixture moments
@@ -31,42 +32,6 @@ success curves under `pi`.
 namespace MathlibExt.Probability.Statistics.Measurement
 
 open MeasureTheory ProbabilityTheory
-
-/-! ## Helpers -/
-
-private theorem bind_integral_eq {Z α : Type*} [Fintype Z] [Fintype α]
-    [MeasurableSpace α] [MeasurableSingletonClass α]
-    (pi : PMF Z) (K : Z → PMF α) (f : α → ℝ) :
-    ∫ x, f x ∂(pi.bind K).toMeasure
-      = ∑ z, (pi z).toReal * (∫ x, f x ∂(K z).toMeasure) := by
-  have hbind : ∀ x, ((pi.bind K) x).toReal
-      = ∑ z, (pi z).toReal * ((K z) x).toReal := by
-    intro x
-    rw [PMF.bind_apply, tsum_fintype]
-    rw [ENNReal.toReal_sum (fun a _ => by
-      apply ENNReal.mul_ne_top
-      · exact pi.apply_ne_top a
-      · exact (K a).apply_ne_top x)]
-    apply Finset.sum_congr rfl
-    intro z _
-    rw [ENNReal.toReal_mul]
-  have hK : ∀ z, (∫ x, f x ∂(K z).toMeasure) = ∑ x, ((K z) x).toReal * f x := by
-    intro z
-    rw [PMF.integral_eq_sum _ f]
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [smul_eq_mul]
-  rw [PMF.integral_eq_sum _ f]
-  simp_rw [hbind, smul_eq_mul, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  simp_rw [hK]
-  apply Finset.sum_congr rfl
-  intro z _
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  ring
-
 
 /-- **Latent-mixture coordinate moments.** Let `Z` (latent states) and `ι`
 (items) be finite, `pi : PMF Z` a latent law with no support restriction,
@@ -95,13 +60,14 @@ theorem latentMixture_coordinate_moments {Z ι : Type*} [Fintype Z] [Fintype ι]
             (pi.bind fun z => localIndepPMF (q z) (hq0 z) (hq1 z)).toMeasure
           = MathlibExt.Probability.FiniteProbability.covariance
               (fun z => (pi z).toReal) (fun z => q z i) (fun z => q z j)) := by
+  let : MeasurableSpace Z := ⊤
   have h1 : ∀ i, ∫ x, (if x i then (1 : ℝ) else 0)
         ∂(pi.bind fun z => localIndepPMF (q z) (hq0 z) (hq1 z)).toMeasure
       = MathlibExt.Probability.FiniteProbability.expectation
           (fun z => (pi z).toReal) (fun z => q z i) := by
     intro i
-    rw [bind_integral_eq]
-    simp_rw [(localIndepPMF_coordinate_moments (q _) (hq0 _) (hq1 _)).1 i]
+    rw [← PMF.expect, PMF.expect_bind, PMF.expect_eq_sum]
+    simp_rw [PMF.expect, (localIndepPMF_coordinate_moments (q _) (hq0 _) (hq1 _)).1 i]
     rfl
   have h2 : ∀ i j, i ≠ j →
         ∫ x, (if x i then (1 : ℝ) else 0) * (if x j then (1 : ℝ) else 0)
@@ -109,8 +75,8 @@ theorem latentMixture_coordinate_moments {Z ι : Type*} [Fintype Z] [Fintype ι]
         = MathlibExt.Probability.FiniteProbability.expectation
             (fun z => (pi z).toReal) (fun z => q z i * q z j) := by
     intro i j hij
-    rw [bind_integral_eq]
-    simp_rw [(localIndepPMF_coordinate_moments (q _) (hq0 _) (hq1 _)).2 i j hij]
+    rw [← PMF.expect, PMF.expect_bind, PMF.expect_eq_sum]
+    simp_rw [PMF.expect, (localIndepPMF_coordinate_moments (q _) (hq0 _) (hq1 _)).2 i j hij]
     rfl
   have h3 : ∀ i j, i ≠ j →
         ProbabilityTheory.covariance (fun x : ι → Bool => if x i then (1 : ℝ) else 0)

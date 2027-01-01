@@ -51,10 +51,9 @@ example (U : ℝ) (hU : 1 ≤ U) :
         -oesterleIntegral 1 1 0 (fun s => LSeries LSeries.delta s - partialEuler 0 0 0 0 U s) 2 := by
   have h := oesterle_fundamental_identity (d := 1) (M := 1) (ψ := 0) (g := LSeries.delta)
     (α := 0) (β := 0) (α' := 0) (β' := 0) one_pos one_pos
-    (fun s _ => LSeriesSummable_zero) (fun s _ => lSeriesSummable_delta s)
     (fun s _ => by simp [eulerFactor_zero, LSeries_delta])
     (fun p _ => by simp [Real.sqrt_nonneg])
-    (fun _ => 0) (differentiable_const 0) (fun s _ => by simp)
+    (fun _ => 0) (fun s _ => by simp)
     (rapidDecay_zero _) (fun _ => rfl) ⟨fun _ => 0, differentiable_const 0, fun _ => by simp⟩
     ⟨Set.univ, fun _ => 0, isOpen_univ, Set.subset_univ _, differentiableOn_const 0,
       fun s _ => by simp, by simpa using rapidDecay_zero (Set.Ici 1)⟩

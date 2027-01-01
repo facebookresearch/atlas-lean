@@ -10,26 +10,34 @@ $$
 \mathcal{L}_{g_1}(c) = \mathcal{L}_{g_2}(c) \qquad \text{for every nontrivial free homotopy class } c \in \mathcal{C},
 $$
 
-then there exists a smooth diffeomorphism $\psi : M \to M$ isotopic to the identity such that $\psi^* g_2 = g_1$. (Croke's theorem extends to nonpositively curved surfaces as well.)
+then there exists a smooth diffeomorphism $\psi : M \to M$ isotopic to the identity such that $\psi^* g_2 = g_1$.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Croke's theorem extends to nonpositively curved surfaces as well.
 
 ## Expansion
 
-A complete expansion of the global two-dimensional marked-length-spectrum rigidity proof should break down into:
-
-- **Liouville geodesic currents and intersection numbers (Otal 1990):** identify the Liouville measure on the space of geodesics of the universal cover $\widetilde{M}$ with a $\pi_1(M)$-invariant geodesic current, and prove that $\mathcal{L}_{g_1} = \mathcal{L}_{g_2}$ forces the two Liouville currents to have identical intersection numbers with all closed geodesics, hence to coincide identically on $(\partial_\infty \widetilde{M})^2 \setminus \Delta$.
-- **Equality of cross-ratios and angle-preserving conjugacy:** deduce from equality of Liouville currents that the canonical boundary-induced homeomorphism of geodesic spaces preserves angles between intersecting geodesics (or, in Croke's approach, saturate the Santaló–Cauchy–Schwarz inequality for the flip-invariant conjugacy between $S_{g_1} M$ and $S_{g_2} M$).
-- **Projection to a smooth global isometry:** prove that the angle-preserving conjugacy between $S_{g_1} M$ and $S_{g_2} M$ commutes with the base projections and descends to a smooth isometry $\psi : (M, g_1) \to (M, g_2)$ isotopic to the identity.
+- Concurrence of the images of all geodesic lines through a point under the angle-preserving correspondence.
+- Realisation of the correspondence by a deck-equivariant distance isometry of the universal covers.
+- Smoothness of the descended distance isometry.
+- Isotopy to the identity of a diffeomorphism of $M$ with a lift commuting with every deck transformation.
 
 ## Depends on
 
 - [Marked length spectrum and the Burns–Katok rigidity conjecture](marked-length-spectrum-and-burns-katok-conjecture.md)
 - [Geodesic flows on negatively curved manifolds are contact Anosov](../anosov-and-contact-flows/geodesic-flow-negative-curvature-is-contact-anosov.md)
+- [Isometric diffeomorphisms](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-group/is-isometry-diffeomorph.md): the pullback condition.
 
 ## Proof depends on
 
-- [Marked length spectrum and the Burns–Katok rigidity conjecture](marked-length-spectrum-and-burns-katok-conjecture.md)
-- [Geodesic flows on negatively curved manifolds are contact Anosov](../anosov-and-contact-flows/geodesic-flow-negative-curvature-is-contact-anosov.md)
-- [Santaló's integral formula on unit tangent bundles](santalo-formula.md)
+- [Marked lengths determine the Liouville current](marked-lengths-determine-the-liouville-current.md).
+- [Equality of Liouville currents preserves crossing angles](liouville-current-and-crossing-angles.md).
+- [Gauss–Bonnet for surfaces with boundary](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/gauss-bonnet-with-boundary.md): the angle defect of a geodesic triangle.
+- [Intersection with the Liouville current gives length](liouville-intersection-and-length.md): the mass of lines crossing a segment.
+- [Santaló's integral formula on unit tangent bundles](santalo-formula.md): boundary integration for non-trapping domains with strictly convex boundary.
 
 ## Sources
 

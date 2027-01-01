@@ -22,14 +22,6 @@ $$
 
 The variables $x,y,z$ are distinct where they occur together. There is one additional pattern $\psi$ for each operation symbol $f$ as above: start with $f(x_1,\ldots,x_n)\to f(y_1,\ldots,y_n)$ and prepend, as right-associated implication antecedents in order, $x_1\to y_1,y_1\to x_1,\ldots,x_n\to y_n,y_n\to x_n$. For $n=0$ the replacement rule has no premises and the additional pattern is $f\to f$. Consequence means derivability by finitely many uses of rule instances from the given premises.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Tommaso Moraschini, "A computational glimpse at the Leibniz and Frege hierarchies", Annals of Pure and Applied Logic 169(1):1–20 (2018), doi:10.1016/j.apal.2017.07.003; arXiv:1908.00922v1, Definition 5.1, p. 16.

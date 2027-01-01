@@ -78,12 +78,10 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.exists_gluedModules_of_baseCh
       (∀ i j t, (Wl i j).τ₀ (p₀ i t) = (Wr i j).τ₀ (p₀ j t)) ∧
       (∀ i j t, (Wl i j).τ₁ (p₁ i t) = (Wr i j).τ₁ (p₁ j t)) := by
   classical
-  let mC₀ : ∀ i j, Module B (Q₂ i j).T₀ := fun i j => Module.compHom _ (algebraMap B (C i j))
-  have tC₀ : ∀ i j, IsScalarTower B (C i j) (Q₂ i j).T₀ := fun i j => ⟨fun b c t => by
-    change (b • c) • t = algebraMap B (C i j) b • (c • t); rw [Algebra.smul_def, mul_smul]⟩
-  let mC₁ : ∀ i j, Module B (Q₂ i j).T₁ := fun i j => Module.compHom _ (algebraMap B (C i j))
-  have tC₁ : ∀ i j, IsScalarTower B (C i j) (Q₂ i j).T₁ := fun i j => ⟨fun b c t => by
-    change (b • c) • t = algebraMap B (C i j) b • (c • t); rw [Algebra.smul_def, mul_smul]⟩
+  let mC₀ (i j : Fin k) := Module.restrictScalars B (C i j) (Q₂ i j).T₀
+  have tC₀ (i j : Fin k) := IsScalarTower.restrictScalars B (C i j) (Q₂ i j).T₀
+  let mC₁ (i j : Fin k) := Module.restrictScalars B (C i j) (Q₂ i j).T₁
+  have tC₁ (i j : Fin k) := IsScalarTower.restrictScalars B (C i j) (Q₂ i j).T₁
   have ex3 : ∀ i j l : Fin k, ∃ Q₃ : DrinfeldDatum (K := K) π (D3 f C i j l),
       (Q₂ j l).IsBaseChangeAlong (IsScalarTower.toAlgHom 𝒪 (C j l) (D3 f C i j l)) Q₃ :=
     fun i j l => DrinfeldDatum.exists_isBaseChangeAlong_of_isLocalization (Q₂ j l)
@@ -91,14 +89,10 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.exists_gluedModules_of_baseCh
   choose Q₃ hQ₃ using ex3
   let W₃ : ∀ i j l, (Q₂ j l).BaseChangeAlong
       (IsScalarTower.toAlgHom 𝒪 (C j l) (D3 f C i j l)) (Q₃ i j l) := fun i j l => (hQ₃ i j l).some
-  let mD₀ : ∀ i j l, Module B (Q₃ i j l).T₀ := fun i j l =>
-    Module.compHom _ (algebraMap B (D3 f C i j l))
-  have tD₀ : ∀ i j l, IsScalarTower B (D3 f C i j l) (Q₃ i j l).T₀ := fun i j l => ⟨fun b c t => by
-    change (b • c) • t = algebraMap B (D3 f C i j l) b • (c • t); rw [Algebra.smul_def, mul_smul]⟩
-  let mD₁ : ∀ i j l, Module B (Q₃ i j l).T₁ := fun i j l =>
-    Module.compHom _ (algebraMap B (D3 f C i j l))
-  have tD₁ : ∀ i j l, IsScalarTower B (D3 f C i j l) (Q₃ i j l).T₁ := fun i j l => ⟨fun b c t => by
-    change (b • c) • t = algebraMap B (D3 f C i j l) b • (c • t); rw [Algebra.smul_def, mul_smul]⟩
+  let mD₀ (i j l : Fin k) := Module.restrictScalars B (D3 f C i j l) (Q₃ i j l).T₀
+  have tD₀ (i j l : Fin k) := IsScalarTower.restrictScalars B (D3 f C i j l) (Q₃ i j l).T₀
+  let mD₁ (i j l : Fin k) := Module.restrictScalars B (D3 f C i j l) (Q₃ i j l).T₁
+  have tD₁ (i j l : Fin k) := IsScalarTower.restrictScalars B (D3 f C i j l) (Q₃ i j l).T₁
   have huC : ∀ i j, IsUnit (algebraMap B (C i j) (f i)) ∧ IsUnit (algebraMap B (C i j) (f j)) :=
     fun i j => ⟨IsLocalization.Away.isUnit_of_dvd (f i * f j) (Dvd.intro _ rfl),
       IsLocalization.Away.isUnit_of_dvd (f i * f j) (Dvd.intro_left _ rfl)⟩
@@ -159,41 +153,34 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.exists_gluedModules_of_baseCh
       · intro b; exact (@IsScalarTower.algebraMap_apply B _ _ _ _ _ _ (_) _ (towBl i i) b).symm
       · intro b; exact (@IsScalarTower.algebraMap_apply B _ _ _ _ _ _ (_) _ (towBr i i) b).symm)
       (Wl i i) (Wr i i)
+  have hcoc₁ (i j l : Fin k) :=
+    comp_eq_comp _ _ _ _ (hm12 i j l) (Wl i j) (W₁ i j l) (Wl i l) (W₂ i j l)
+  have hcoc₂ (i j l : Fin k) :=
+    comp_eq_comp _ _ _ _ (hm1 i j l) (Wr i j) (W₁ i j l) (Wl j l) (W₃ i j l)
+  have hcoc₃ (i j l : Fin k) :=
+    comp_eq_comp _ _ _ _ (hm2 i j l) (Wr i l) (W₂ i j l) (Wr j l) (W₃ i j l)
+  have hAway : ∀ i j, IsLocalization.Away (algebraMap B (Localization.Away (f j)) (f i))
+      (C i j) := fun i j => by
+    have : IsLocalization.Away (f j * f i) (C i j) := by rw [mul_comm]; infer_instance
+    exact away_cancel (f j) (f i)
   let ρl₀ : ∀ i j, (Q i).T₀ →ₗ[B] (Q₂ i j).T₀ := fun i j =>
     linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (Wl i j).τ₀
   let ρr₀ : ∀ i j, (Q j).T₀ →ₗ[B] (Q₂ i j).T₀ := fun i j =>
     linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (Wr i j).τ₀
-  have hρr₀ : ∀ i j, IsLocalizedModule (Submonoid.powers (f i)) (ρr₀ i j) := fun i j => by
-    have : IsLocalization.Away (f j * f i) (C i j) := by rw [mul_comm]; infer_instance
-    have : IsLocalization.Away (algebraMap B (Localization.Away (f j)) (f i)) (C i j) :=
-      away_cancel (f j) (f i)
-    exact isLocalizedModule_linB (f i) (Wr i j).τ₀ (Wr i j).span_range_τ₀
-  let σ₃₀ : ∀ i j l, (Q₂ j l).T₀ →ₗ[B] (Q₃ i j l).T₀ := fun i j l =>
-    linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (W₃ i j l).τ₀
-  have hσ₃₀ : ∀ i j l, IsLocalizedModule (Submonoid.powers (f i)) (σ₃₀ i j l) := fun i j l =>
-    isLocalizedModule_linB (f i) (W₃ i j l).τ₀ (W₃ i j l).span_range_τ₀
-  let σ₁₀ : ∀ i j l, (Q₂ i j).T₀ →ₗ[B] (Q₃ i j l).T₀ := fun i j l =>
-    linB (h1 i j l) (hh1 i j l) (W₁ i j l).τ₀
-  let σ₂₀ : ∀ i j l, (Q₂ i l).T₀ →ₗ[B] (Q₃ i j l).T₀ := fun i j l =>
-    linB (h2 i j l) (hh2 i j l) (W₂ i j l).τ₀
-  have hdiag₀ : ∀ i, ρl₀ i i = ρr₀ i i := fun i =>
-    LinearMap.ext fun t => (hWW i).1 t
-  have hcoc₁₀ : ∀ i j l, σ₁₀ i j l ∘ₗ ρl₀ i j = σ₂₀ i j l ∘ₗ ρl₀ i l := fun i j l =>
-    LinearMap.ext fun t =>
-      (comp_eq_comp _ _ _ _ (hm12 i j l) (Wl i j) (W₁ i j l) (Wl i l) (W₂ i j l)).1 t
-  have hcoc₂₀ : ∀ i j l, σ₁₀ i j l ∘ₗ ρr₀ i j = σ₃₀ i j l ∘ₗ ρl₀ j l := fun i j l =>
-    LinearMap.ext fun t =>
-      (comp_eq_comp _ _ _ _ (hm1 i j l) (Wr i j) (W₁ i j l) (Wl j l) (W₃ i j l)).1 t
-  have hcoc₃₀ : ∀ i j l, σ₂₀ i j l ∘ₗ ρr₀ i l = σ₃₀ i j l ∘ₗ ρr₀ j l := fun i j l =>
-    LinearMap.ext fun t =>
-      (comp_eq_comp _ _ _ _ (hm2 i j l) (Wr i l) (W₂ i j l) (Wr j l) (W₃ i j l)).1 t
-  have hid₀ : ∀ i, IsLocalizedModule (Submonoid.powers (f i))
-      (LinearMap.id : (Q i).T₀ →ₗ[B] (Q i).T₀) := fun i =>
-    isLocalizedModule_id (Submonoid.powers (f i)) ((Q i).T₀) (Localization.Away (f i))
+  have hρr₀ : ∀ i j, IsLocalizedModule (Submonoid.powers (f i)) (ρr₀ i j) := fun i j =>
+    isLocalizedModule_linB (f i) (Wr i j).τ₀ (Wr i j).span_range_τ₀
   obtain ⟨T₀, _iT₀a, _iT₀m, p₀, hp₀, hp₀c⟩ :=
     IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top f
-      (fun i => (Q i).T₀) hid₀ (fun i j => (Q₂ i j).T₀) ρl₀ ρr₀ hρr₀ hdiag₀
-      (fun i j l => (Q₃ i j l).T₀) σ₁₀ σ₂₀ σ₃₀ hσ₃₀ hcoc₁₀ hcoc₂₀ hcoc₃₀
+      (fun i => (Q i).T₀) (fun i => isLocalizedModule_id _ _ (Localization.Away (f i)))
+      (fun i j => (Q₂ i j).T₀) ρl₀ ρr₀ hρr₀ (fun i => LinearMap.ext (hWW i).1)
+      (fun i j l => (Q₃ i j l).T₀)
+      (fun i j l => linB (h1 i j l) (hh1 i j l) (W₁ i j l).τ₀)
+      (fun i j l => linB (h2 i j l) (hh2 i j l) (W₂ i j l).τ₀)
+      (fun i j l => linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (W₃ i j l).τ₀)
+      (fun i j l => isLocalizedModule_linB (f i) (W₃ i j l).τ₀ (W₃ i j l).span_range_τ₀)
+      (fun i j l => LinearMap.ext (hcoc₁ i j l).1)
+      (fun i j l => LinearMap.ext (hcoc₂ i j l).1)
+      (fun i j l => LinearMap.ext (hcoc₃ i j l).1)
   have hinv₀ : Module.Invertible B T₀ :=
     Module.Invertible.of_isLocalizedModule_of_span_range_eq_top f hf T₀ (fun i => (Q i).T₀)
       (fun i => Localization.Away (f i)) p₀ hp₀ (fun i => (Q i).invertible₀)
@@ -201,37 +188,20 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.exists_gluedModules_of_baseCh
     linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (Wl i j).τ₁
   let ρr₁ : ∀ i j, (Q j).T₁ →ₗ[B] (Q₂ i j).T₁ := fun i j =>
     linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (Wr i j).τ₁
-  have hρr₁ : ∀ i j, IsLocalizedModule (Submonoid.powers (f i)) (ρr₁ i j) := fun i j => by
-    have : IsLocalization.Away (f j * f i) (C i j) := by rw [mul_comm]; infer_instance
-    have : IsLocalization.Away (algebraMap B (Localization.Away (f j)) (f i)) (C i j) :=
-      away_cancel (f j) (f i)
-    exact isLocalizedModule_linB (f i) (Wr i j).τ₁ (Wr i j).span_range_τ₁
-  let σ₃₁ : ∀ i j l, (Q₂ j l).T₁ →ₗ[B] (Q₃ i j l).T₁ := fun i j l =>
-    linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (W₃ i j l).τ₁
-  have hσ₃₁ : ∀ i j l, IsLocalizedModule (Submonoid.powers (f i)) (σ₃₁ i j l) := fun i j l =>
-    isLocalizedModule_linB (f i) (W₃ i j l).τ₁ (W₃ i j l).span_range_τ₁
-  let σ₁₁ : ∀ i j l, (Q₂ i j).T₁ →ₗ[B] (Q₃ i j l).T₁ := fun i j l =>
-    linB (h1 i j l) (hh1 i j l) (W₁ i j l).τ₁
-  let σ₂₁ : ∀ i j l, (Q₂ i l).T₁ →ₗ[B] (Q₃ i j l).T₁ := fun i j l =>
-    linB (h2 i j l) (hh2 i j l) (W₂ i j l).τ₁
-  have hdiag₁ : ∀ i, ρl₁ i i = ρr₁ i i := fun i =>
-    LinearMap.ext fun t => (hWW i).2 t
-  have hcoc₁₁ : ∀ i j l, σ₁₁ i j l ∘ₗ ρl₁ i j = σ₂₁ i j l ∘ₗ ρl₁ i l := fun i j l =>
-    LinearMap.ext fun t =>
-      (comp_eq_comp _ _ _ _ (hm12 i j l) (Wl i j) (W₁ i j l) (Wl i l) (W₂ i j l)).2 t
-  have hcoc₂₁ : ∀ i j l, σ₁₁ i j l ∘ₗ ρr₁ i j = σ₃₁ i j l ∘ₗ ρl₁ j l := fun i j l =>
-    LinearMap.ext fun t =>
-      (comp_eq_comp _ _ _ _ (hm1 i j l) (Wr i j) (W₁ i j l) (Wl j l) (W₃ i j l)).2 t
-  have hcoc₃₁ : ∀ i j l, σ₂₁ i j l ∘ₗ ρr₁ i l = σ₃₁ i j l ∘ₗ ρr₁ j l := fun i j l =>
-    LinearMap.ext fun t =>
-      (comp_eq_comp _ _ _ _ (hm2 i j l) (Wr i l) (W₂ i j l) (Wr j l) (W₃ i j l)).2 t
-  have hid₁ : ∀ i, IsLocalizedModule (Submonoid.powers (f i))
-      (LinearMap.id : (Q i).T₁ →ₗ[B] (Q i).T₁) := fun i =>
-    isLocalizedModule_id (Submonoid.powers (f i)) ((Q i).T₁) (Localization.Away (f i))
+  have hρr₁ : ∀ i j, IsLocalizedModule (Submonoid.powers (f i)) (ρr₁ i j) := fun i j =>
+    isLocalizedModule_linB (f i) (Wr i j).τ₁ (Wr i j).span_range_τ₁
   obtain ⟨T₁, _iT₁a, _iT₁m, p₁, hp₁, hp₁c⟩ :=
     IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top f
-      (fun i => (Q i).T₁) hid₁ (fun i j => (Q₂ i j).T₁) ρl₁ ρr₁ hρr₁ hdiag₁
-      (fun i j l => (Q₃ i j l).T₁) σ₁₁ σ₂₁ σ₃₁ hσ₃₁ hcoc₁₁ hcoc₂₁ hcoc₃₁
+      (fun i => (Q i).T₁) (fun i => isLocalizedModule_id _ _ (Localization.Away (f i)))
+      (fun i j => (Q₂ i j).T₁) ρl₁ ρr₁ hρr₁ (fun i => LinearMap.ext (hWW i).2)
+      (fun i j l => (Q₃ i j l).T₁)
+      (fun i j l => linB (h1 i j l) (hh1 i j l) (W₁ i j l).τ₁)
+      (fun i j l => linB (h2 i j l) (hh2 i j l) (W₂ i j l).τ₁)
+      (fun i j l => linB (IsScalarTower.toAlgHom 𝒪 _ _) toAlgHom_algebraMap (W₃ i j l).τ₁)
+      (fun i j l => isLocalizedModule_linB (f i) (W₃ i j l).τ₁ (W₃ i j l).span_range_τ₁)
+      (fun i j l => LinearMap.ext (hcoc₁ i j l).2)
+      (fun i j l => LinearMap.ext (hcoc₂ i j l).2)
+      (fun i j l => LinearMap.ext (hcoc₃ i j l).2)
   have hinv₁ : Module.Invertible B T₁ :=
     Module.Invertible.of_isLocalizedModule_of_span_range_eq_top f hf T₁ (fun i => (Q i).T₁)
       (fun i => Localization.Away (f i)) p₁ hp₁ (fun i => (Q i).invertible₁)
@@ -776,36 +746,24 @@ theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.exists_forall_isBaseChangeAlo
       ∀ i : Fin k, Qg.IsBaseChangeAlong
         (IsScalarTower.toAlgHom 𝒪 B (Localization.Away (f i))) (Q i) := by
   classical
-  let : ∀ i : Fin k, Module B (Q i).T₀ := fun i =>
-    Module.compHom _ (algebraMap B (Localization.Away (f i)))
-  have : ∀ i : Fin k, IsScalarTower B (Localization.Away (f i)) (Q i).T₀ :=
-      fun i => ⟨fun b a t => by
-    change (b • a) • t = algebraMap B (Localization.Away (f i)) b • (a • t)
-    rw [Algebra.smul_def, mul_smul]⟩
-  let : ∀ i : Fin k, Module B (Q i).T₁ := fun i =>
-    Module.compHom _ (algebraMap B (Localization.Away (f i)))
-  have : ∀ i : Fin k, IsScalarTower B (Localization.Away (f i)) (Q i).T₁ :=
-      fun i => ⟨fun b a t => by
-    change (b • a) • t = algebraMap B (Localization.Away (f i)) b • (a • t)
-    rw [Algebra.smul_def, mul_smul]⟩
-  let : ∀ i j : Fin k, Module B (Q₂ i j).T₀ := fun i j => Module.compHom _ (algebraMap B (C i j))
-  have : ∀ i j : Fin k, IsScalarTower B (C i j) (Q₂ i j).T₀ := fun i j => ⟨fun b a t => by
-    change (b • a) • t = algebraMap B (C i j) b • (a • t); rw [Algebra.smul_def, mul_smul]⟩
-  let : ∀ i j : Fin k, Module B (Q₂ i j).T₁ := fun i j => Module.compHom _ (algebraMap B (C i j))
-  have : ∀ i j : Fin k, IsScalarTower B (C i j) (Q₂ i j).T₁ := fun i j => ⟨fun b a t => by
-    change (b • a) • t = algebraMap B (C i j) b • (a • t); rw [Algebra.smul_def, mul_smul]⟩
+  let mQ₀ (i : Fin k) := Module.restrictScalars B (Localization.Away (f i)) (Q i).T₀
+  have tQ₀ (i : Fin k) := IsScalarTower.restrictScalars B (Localization.Away (f i)) (Q i).T₀
+  let mQ₁ (i : Fin k) := Module.restrictScalars B (Localization.Away (f i)) (Q i).T₁
+  have tQ₁ (i : Fin k) := IsScalarTower.restrictScalars B (Localization.Away (f i)) (Q i).T₁
+  let mC₀ (i j : Fin k) := Module.restrictScalars B (C i j) (Q₂ i j).T₀
+  have tC₀ (i j : Fin k) := IsScalarTower.restrictScalars B (C i j) (Q₂ i j).T₀
+  let mC₁ (i j : Fin k) := Module.restrictScalars B (C i j) (Q₂ i j).T₁
+  have tC₁ (i j : Fin k) := IsScalarTower.restrictScalars B (C i j) (Q₂ i j).T₁
   let Wl := fun i j => (hl i j).some
   let Wr := fun i j => (hr i j).some
   obtain ⟨T₀, T₁, _, _, _, _, _, _, Pi₀, Pi₁, p₀, p₁, hP10, hP01, hp₀, hp₁, hPi₀, hPi₁, hc₀, hc₁⟩ :=
     DrinfeldDatum.exists_gluedModules_of_baseChangeAlong_overlap f hf Q C Q₂ Wl Wr
   have : ∀ i, IsLocalizedModule (Submonoid.powers (f i)) (p₀ i) := hp₀
   have : ∀ i, IsLocalizedModule (Submonoid.powers (f i)) (p₁ i) := hp₁
-  let : Module 𝒪 T₀ := Module.compHom T₀ (algebraMap 𝒪 B)
-  have : IsScalarTower 𝒪 B T₀ := ⟨fun r b t => by
-    change (r • b) • t = algebraMap 𝒪 B r • (b • t); rw [Algebra.smul_def, mul_smul]⟩
-  let : Module 𝒪 T₁ := Module.compHom T₁ (algebraMap 𝒪 B)
-  have : IsScalarTower 𝒪 B T₁ := ⟨fun r b t => by
-    change (r • b) • t = algebraMap 𝒪 B r • (b • t); rw [Algebra.smul_def, mul_smul]⟩
+  let := Module.restrictScalars 𝒪 B T₀
+  have := IsScalarTower.restrictScalars 𝒪 B T₀
+  let := Module.restrictScalars 𝒪 B T₁
+  have := IsScalarTower.restrictScalars 𝒪 B T₁
   have hpt : ∀ (i j : Fin k) (y : PrimeSpectrum (Localization.Away (f i)))
       (z : PrimeSpectrum (Localization.Away (f j))),
       pointUnder (IsScalarTower.toAlgHom 𝒪 B (Localization.Away (f i))) y =

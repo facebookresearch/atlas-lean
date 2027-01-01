@@ -18,12 +18,15 @@ The envelope is monotone, additive and nonnegatively homogeneous on this cone: f
 
 ## Proof depends on
 
+
 - [Variation measure from unit tests on open sets](variation-from-unit-tests-on-open-sets.md): the open-set suprema give upper bounds on localized tests and admit unit tests arbitrarily close to those bounds.
 - [Urysohn's lemma](../../../../Topology/general-topology/urysohn-lemma.md): cutoffs between zero and one localize nonnegative scalar weights on finitely many level strips.
+- [Level-strip bounds for the weighted envelope](weighted-envelope-strip-bounds.md)
+- [Level-strip bounds for the integral of a weight](integral-level-strip-bounds.md)
 
 ## Expansion
 
-Attach the level-strip approximation that identifies the weighted envelope with integration in Kinnunen, Theorem 5.6, proof step (6), pp. 127–128.
+Choose finitely many disjoint open level strips covering the positive set of the weight up to variation-measure zero, with the largest gap between successive levels tending to zero and the top level bounded. Construct compact cores and continuous cutoffs in the strips that meet both the individual envelope-deficit bounds and the measure bound for the remaining positive-weight region. Apply the two strip estimates and let the mesh and cutoff errors tend to zero to identify the envelope with the integral.
 
 ## Sources
 

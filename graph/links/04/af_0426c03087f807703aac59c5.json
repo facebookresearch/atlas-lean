@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/minimax-lower-bounds/differentially-private-minimax-theory/sequential-ldp-channel.md"}], "id": "af_0426c03087f807703aac59c5", "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.IsSequentialLDPChannel"}}]}

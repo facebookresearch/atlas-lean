@@ -32,101 +32,21 @@ private theorem ac_cnt_split (ω : ℕ → Fin 3) (a : Fin 3) {i j k : ℕ}
     Finset.card_union_of_disjoint]
   exact Finset.disjoint_filter_filter (Finset.Ico_disjoint_Ico_consecutive i j k)
 
-private theorem ac_cnt_total (ω : ℕ → Fin 3) {i j : ℕ} :
-    ac_cnt ω 0 i j + ac_cnt ω 1 i j + ac_cnt ω 2 i j = j - i := by
-  have ne01 : (0 : Fin 3) ≠ 1 := by decide
-  have ne02 : (0 : Fin 3) ≠ 2 := by decide
-  have ne12 : (1 : Fin 3) ≠ 2 := by decide
-  have d01 : Disjoint ((Finset.Ico i j).filter (fun k => ω k = 0))
-      ((Finset.Ico i j).filter (fun k => ω k = 1)) := by
-    rw [Finset.disjoint_left]
-    intro k hk0 hk1
-    rw [Finset.mem_filter] at hk0 hk1
-    exact ne01 (hk0.2.symm.trans hk1.2)
-  have d012 : Disjoint (((Finset.Ico i j).filter (fun k => ω k = 0)) ∪
-      ((Finset.Ico i j).filter (fun k => ω k = 1)))
-      ((Finset.Ico i j).filter (fun k => ω k = 2)) := by
-    rw [Finset.disjoint_left]
-    intro k hk01 hk2
-    rw [Finset.mem_union] at hk01
-    rw [Finset.mem_filter] at hk2
-    refine hk01.elim (fun hk0 => ?_) (fun hk1 => ?_)
-    · rw [Finset.mem_filter] at hk0
-      exact ne02 (hk0.2.symm.trans hk2.2)
-    · rw [Finset.mem_filter] at hk1
-      exact ne12 (hk1.2.symm.trans hk2.2)
-  have hunion : ((((Finset.Ico i j).filter (fun k => ω k = 0)) ∪
-      ((Finset.Ico i j).filter (fun k => ω k = 1))) ∪
-      ((Finset.Ico i j).filter (fun k => ω k = 2))) = Finset.Ico i j := by
-    ext k
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Ico]
-    constructor
-    · intro hk
-      refine hk.elim (fun hk01 => ?_) (fun hk2 => hk2.1)
-      refine hk01.elim (fun hk0 => hk0.1) (fun hk1 => hk1.1)
-    · intro h
-      have tri : ∀ a : Fin 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
-      refine (tri (ω k)).elim (fun h0 => Or.inl (Or.inl ⟨h, h0⟩)) (fun h12 => ?_)
-      refine h12.elim (fun h1 => Or.inl (Or.inr ⟨h, h1⟩)) (fun h2 => Or.inr ⟨h, h2⟩)
-  unfold ac_cnt
-  rw [← Finset.card_union_of_disjoint d01, ← Finset.card_union_of_disjoint d012,
-    hunion, Nat.card_Ico]
-
--- List total
-private theorem ac_list_total (u : List (Fin 3)) :
-    u.length = u.count 0 + u.count 1 + u.count 2 := by
-  induction u with
-  | nil => rfl
-  | cons hd tl ih =>
-    have tri : ∀ a : Fin 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
-    simp only [List.length_cons, List.count_cons]
-    have e01 : ((0 : Fin 3) == 1) = false := rfl
-    have e02 : ((0 : Fin 3) == 2) = false := rfl
-    have e10 : ((1 : Fin 3) == 0) = false := rfl
-    have e12 : ((1 : Fin 3) == 2) = false := rfl
-    have e20 : ((2 : Fin 3) == 0) = false := rfl
-    have e21 : ((2 : Fin 3) == 1) = false := rfl
-    refine (tri hd).elim (fun h0 => ?_) (fun h12 => ?_)
-    · subst h0; simp [e01, e02]; omega
-    · refine h12.elim (fun h1 => ?_) (fun h2 => ?_)
-      · subst h1; simp [e10, e12]; omega
-      · subst h2; simp [e20, e21]; omega
+-- Singleton window count is an indicator.
+private theorem ac_cnt_single (ω : ℕ → Fin 3) (a : Fin 3) (k : ℕ) :
+    ac_cnt ω a k (k + 1) = (if ω k = a then 1 else 0) := by
+  rw [ac_cnt, Nat.Ico_succ_singleton, Finset.filter_singleton]
+  split <;> simp
 
 -- In range-map form
 private theorem ac_cnt_range (ω : ℕ → Fin 3) (a : Fin 3) (i L : ℕ) :
     ac_cnt ω a i (i + L) = ((List.range L).map (fun k => ω (i + k))).count a := by
-  induction L generalizing i with
+  induction L with
   | zero => simp [ac_cnt]
   | succ L ih =>
-    have hsplit : Finset.Ico i (i + (L + 1)) =
-        Finset.Ico i (i + L) ∪ Finset.Ico (i + L) (i + L + 1) := by
-      have e : i + (L + 1) = i + L + 1 := by omega
-      rw [e, Finset.Ico_union_Ico_eq_Ico] <;> omega
-    have hsing : Finset.Ico (i + L) (i + L + 1) = {i + L} := by
-      ext k
-      simp only [Finset.mem_Ico, Finset.mem_singleton]
-      constructor
-      · intro h; obtain ⟨h1, h2⟩ := h; omega
-      · intro h; subst h; exact ⟨le_refl _, Nat.lt_succ_self _⟩
-    have hdisj : Disjoint ((Finset.Ico i (i + L)).filter (fun k => ω k = a))
-        ((Finset.Ico (i + L) (i + L + 1)).filter (fun k => ω k = a)) :=
-      Finset.disjoint_filter_filter
-        (Finset.Ico_disjoint_Ico_consecutive i (i + L) (i + L + 1))
-    have hcard1 : (((Finset.Ico (i + L) (i + L + 1)).filter
-        (fun k => ω k = a))).card = (if ω (i + L) = a then 1 else 0) := by
-      rw [hsing, Finset.filter_singleton]
-      by_cases h : ω (i + L) = a <;> simp [h]
-    have hmap : ((List.range (L + 1)).map (fun k => ω (i + k))) =
-        ((List.range L).map (fun k => ω (i + k))) ++ [ω (i + L)] := by
-      rw [List.range_succ, List.map_append]
-      congr 1
-    have hsplit' : ac_cnt ω a i (i + (L + 1)) =
-        ac_cnt ω a i (i + L) + (if ω (i + L) = a then 1 else 0) := by
-      unfold ac_cnt
-      rw [hsplit, Finset.filter_union, Finset.card_union_of_disjoint hdisj, hcard1]
-    have hsingle : ([ω (i + L)].count a) = (if ω (i + L) = a then 1 else 0) := by
-      by_cases h : ω (i + L) = a <;> simp [h]
-    rw [hsplit', hmap, List.count_append, hsingle, ih]
+    rw [← Nat.add_assoc, ac_cnt_split ω a (Nat.le_add_right i L) (Nat.le_succ _), ih,
+      ac_cnt_single, List.range_succ, List.map_append, List.count_append]
+    simp [List.count_singleton]
 
 private def ac_hImg : Fin 3 → List (Fin 3)
   | 0 => [0, 0, 2, 0, 0, 1]
@@ -363,21 +283,8 @@ private theorem ac_list_factor_bridge (ω : ℕ → Fin 3) (B n : ℕ)
             (B + (p.length + x.length) + y.length) =
           ac_cnt ω a (B + ((p.length + x.length) + y.length))
             (B + ((p.length + x.length) + y.length) + z.length)) := by
-  have hlen : x.length = y.length ∧ y.length = z.length := by
-    have hx2 := ac_list_total x
-    have hy2 := ac_list_total y
-    have hz2 := ac_list_total z
-    have exy : x.count 0 + x.count 1 + x.count 2 =
-        y.count 0 + y.count 1 + y.count 2 := by
-      rw [hxy 0, hxy 1, hxy 2]
-    have eyz : y.count 0 + y.count 1 + y.count 2 =
-        z.count 0 + z.count 1 + z.count 2 := by
-      rw [hyz 0, hyz 1, hyz 2]
-    constructor <;> omega
-  have hℓ : 1 ≤ x.length := by
-    by_contra hcon
-    have hz0 : x.length = 0 := by omega
-    exact hx (List.length_eq_zero_iff.mp hz0)
+  have hxyLen := (List.perm_iff_count.mpr hxy).length_eq
+  have hyzLen := (List.perm_iff_count.mpr hyz).length_eq
   have hfac_x : W = p ++ (x ++ ((y ++ z) ++ s)) := by
     simp only [hfac, List.append_assoc]
   have hfac_y : W = (p ++ x) ++ (y ++ ((z ++ s))) := by
@@ -397,30 +304,8 @@ private theorem ac_list_factor_bridge (ω : ℕ → Fin 3) (B n : ℕ)
     ac_block_eq_map ω B n W hW ((p ++ x) ++ y) z s
       (B + ((p.length + x.length) + y.length)) z.length hfac_z
       (by rw [List.length_append, List.length_append]) rfl
-  have cx : ∀ a : Fin 3, ac_cnt ω a (B + p.length) (B + p.length + x.length) =
-      x.count a := by
-    intro a
-    have h := ac_cnt_range ω a (B + p.length) x.length
-    rw [hxmap] at h
-    exact h
-  have cy : ∀ a : Fin 3, ac_cnt ω a (B + (p.length + x.length))
-      (B + (p.length + x.length) + y.length) = y.count a := by
-    intro a
-    have h := ac_cnt_range ω a (B + (p.length + x.length)) y.length
-    rw [hymap] at h
-    exact h
-  have cz : ∀ a : Fin 3, ac_cnt ω a (B + ((p.length + x.length) + y.length))
-      (B + ((p.length + x.length) + y.length) + z.length) = z.count a := by
-    intro a
-    have h := ac_cnt_range ω a (B + ((p.length + x.length) + y.length)) z.length
-    rw [hzmap] at h
-    exact h
-  refine ⟨hℓ, hlen.1.symm, hlen.2.symm.trans hlen.1.symm, fun a => ?_⟩
-  constructor
-  · rw [cx a, cy a]
-    exact hxy a
-  · rw [cy a, cz a]
-    exact hyz a
+  refine ⟨List.length_pos_iff.mpr hx, hxyLen.symm, (hxyLen.trans hyzLen).symm, fun a => ?_⟩
+  simpa only [ac_cnt_range, hxmap, hymap, hzmap] using And.intro (hxy a) (hyz a)
 
 private def ac_pre (u : List (Fin 3)) (r : ℕ) : ℤ × ℤ × ℤ :=
   ((u.take r).count 0, (u.take r).count 1, (u.take r).count 2)
@@ -732,20 +617,20 @@ private def ac_pu (u : List (Fin 3)) (i j : ℕ) : ℤ × ℤ × ℤ :=
   let s := (u.drop i).take (j - i)
   (s.count 0, s.count 1, s.count 2)
 
-private def ac_baseCheck : Bool :=
-  (List.finRange 3).all (fun a => (List.finRange 3).all (fun b =>
+private def ac_baseCheck (a : Fin 3) : Bool :=
+  (List.finRange 3).all (fun b =>
     let u := ac_hImg a ++ ac_hImg b
-    (List.range 12).all (fun p0 => (List.range 12).all (fun p1 =>
-      (List.range 12).all (fun p2 => (List.range 12).all (fun p3 =>
-        if p0 ≤ p1 ∧ p1 ≤ p2 ∧ p2 ≤ p3 ∧ p0 ≤ 5 ∧ 1 ≤ p3 - p0 ∧ p3 - p0 ≤ 5 then
+    -- Choose the span first, then the two ordered cuts within it.
+    (List.range 6).all (fun p0 => (List.range' (p0 + 1) 5).all (fun p3 =>
+      (List.range' p0 (p3 + 1 - p0)).all (fun p1 =>
+        (List.range' p1 (p3 + 1 - p1)).all (fun p2 =>
           let q01 := ac_pu u p0 p1
           let q12 := ac_pu u p1 p2
           let q23 := ac_pu u p2 p3
           let t : ac_Tpl := ((u.getD p0 0, u.getD p1 0, u.getD p2 0, u.getD p3 0),
             ((q12.1 - q01.1, q12.2.1 - q01.2.1, q12.2.2 - q01.2.2),
              (q23.1 - q12.1, q23.2.1 - q12.2.1, q23.2.2 - q12.2.2)))
-          !(ac_T.contains t)
-        else true))))))
+          !(ac_T.contains t))))))
 
 private def ac_noaaCheck : Bool :=
   (List.finRange 3).all (fun a => (List.finRange 3).all (fun b =>
@@ -770,14 +655,16 @@ private theorem ac_pre_ex : ac_pre (ac_hImg 0) 3 = (2, 0, 1) := by decide
 -- Holds (kernel check)
 private theorem ac_noaaCheck_ok : ac_noaaCheck = true := by decide
 
--- N6(a,b,c): `#eval` returns true for each; plain `decide` exceeds the
--- elaborator heartbeat budget, so evaluate in the kernel instead.
+-- Check the finite tables in the kernel; plain `decide` exceeds the heartbeat budget.
 private theorem ac_closedCheck_ok : ac_closedCheck = true := by
   decide +kernel
 private theorem ac_zeroCheck_ok : ac_zeroCheck = true := by
   decide +kernel
-private theorem ac_baseCheck_ok : ac_baseCheck = true := by
-  decide +kernel
+
+-- Check one initial letter at a time to bound the kernel's working set.
+private theorem ac_baseCheck_zero : ac_baseCheck 0 = true := by decide +kernel
+private theorem ac_baseCheck_one : ac_baseCheck 1 = true := by decide +kernel
+private theorem ac_baseCheck_two : ac_baseCheck 2 = true := by decide +kernel
 
 -- Parikh difference triple over two consecutive windows
 private noncomputable def ac_pdiff (ω : ℕ → Fin 3) (i j k : ℕ) : ℤ × ℤ × ℤ :=
@@ -920,208 +807,38 @@ private theorem ac_descent (ω δ' : ℕ → Fin 3) (blk : ℕ → List (Fin 3))
         (δ' (i1 / 6), ac_pre (blk (i1 / 6)) (i1 % 6)),
         (δ' (i2 / 6), ac_pre (blk (i2 / 6)) (i2 % 6)),
         (δ' (i3 / 6), ac_pre (blk (i3 / 6)) (i3 % 6))) = some p := by
-  have hi0 : i0 = 6 * (i0 / 6) + i0 % 6 := (Nat.div_add_mod i0 6).symm
-  have hi1 : i1 = 6 * (i1 / 6) + i1 % 6 := (Nat.div_add_mod i1 6).symm
-  have hi2 : i2 = 6 * (i2 / 6) + i2 % 6 := (Nat.div_add_mod i2 6).symm
-  have hi3 : i3 = 6 * (i3 / 6) + i3 % 6 := (Nat.div_add_mod i3 6).symm
-  have hr0 : i0 % 6 < 6 := Nat.mod_lt _ (by decide)
-  have hr1 : i1 % 6 < 6 := Nat.mod_lt _ (by decide)
-  have hr2 : i2 % 6 < 6 := Nat.mod_lt _ (by decide)
-  have hr3 : i3 % 6 < 6 := Nat.mod_lt _ (by decide)
   obtain ⟨g0, g1, g2, g3, pd1, pd2⟩ := hr
   obtain ⟨hSpos, hSlt⟩ := ac_span_descent hspan
-  have o0 : (δ' (i0 / 6), ac_pre (blk (i0 / 6)) (i0 % 6)) ∈ ac_opts ch t.1.1 := by
-    apply ac_mem_opts _ _ _ _ _ hr0 (hmem _) _
-    have e : ω (6 * (i0 / 6) + i0 % 6) = t.1.1 := by rw [← hi0]; exact g0
-    rw [hω _ _ hr0] at e
-    exact e
-  have o1 : (δ' (i1 / 6), ac_pre (blk (i1 / 6)) (i1 % 6)) ∈ ac_opts ch t.1.2.1 := by
-    apply ac_mem_opts _ _ _ _ _ hr1 (hmem _) _
-    have e : ω (6 * (i1 / 6) + i1 % 6) = t.1.2.1 := by rw [← hi1]; exact g1
-    rw [hω _ _ hr1] at e
-    exact e
-  have o2 : (δ' (i2 / 6), ac_pre (blk (i2 / 6)) (i2 % 6)) ∈ ac_opts ch t.1.2.2.1 := by
-    apply ac_mem_opts _ _ _ _ _ hr2 (hmem _) _
-    have e : ω (6 * (i2 / 6) + i2 % 6) = t.1.2.2.1 := by rw [← hi2]; exact g2
-    rw [hω _ _ hr2] at e
-    exact e
-  have o3 : (δ' (i3 / 6), ac_pre (blk (i3 / 6)) (i3 % 6)) ∈ ac_opts ch t.1.2.2.2 := by
-    apply ac_mem_opts _ _ _ _ _ hr3 (hmem _) _
-    have e : ω (6 * (i3 / 6) + i3 % 6) = t.1.2.2.2 := by rw [← hi3]; exact g3
-    rw [hω _ _ hr3] at e
-    exact e
-  have e1_0 : (ac_cnt ω 0 i1 i2 : ℤ) - (ac_cnt ω 0 i0 i1 : ℤ) = t.2.1.1 := by
-    have h := congrArg (fun v : ℤ × ℤ × ℤ => v.1) pd1
-    simpa [ac_pdiff] using h
-  have e1_1 : (ac_cnt ω 1 i1 i2 : ℤ) - (ac_cnt ω 1 i0 i1 : ℤ) = t.2.1.2.1 := by
-    have h := congrArg (fun v : ℤ × ℤ × ℤ => v.2.1) pd1
-    simpa [ac_pdiff] using h
-  have e1_2 : (ac_cnt ω 2 i1 i2 : ℤ) - (ac_cnt ω 2 i0 i1 : ℤ) = t.2.1.2.2 := by
-    have h := congrArg (fun v : ℤ × ℤ × ℤ => v.2.2) pd1
-    simpa [ac_pdiff] using h
-  have e2_0 : (ac_cnt ω 0 i2 i3 : ℤ) - (ac_cnt ω 0 i1 i2 : ℤ) = t.2.2.1 := by
-    have h := congrArg (fun v : ℤ × ℤ × ℤ => v.1) pd2
-    simpa [ac_pdiff] using h
-  have e2_1 : (ac_cnt ω 1 i2 i3 : ℤ) - (ac_cnt ω 1 i1 i2 : ℤ) = t.2.2.2.1 := by
-    have h := congrArg (fun v : ℤ × ℤ × ℤ => v.2.1) pd2
-    simpa [ac_pdiff] using h
-  have e2_2 : (ac_cnt ω 2 i2 i3 : ℤ) - (ac_cnt ω 2 i1 i2 : ℤ) = t.2.2.2.2 := by
-    have h := congrArg (fun v : ℤ × ℤ × ℤ => v.2.2) pd2
-    simpa [ac_pdiff] using h
-  have key10 : 4 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1 +
-        2 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1 +
-        (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2
-      = t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).1 := by
-    have h := ac_window_diff ω δ' blk hlen hω hM 0 h01 h12
-    simp only [ac_M_row0, e1_0] at h
-    exact h
-  have key11 : (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1 +
-        3 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1 +
-        (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2
-      = t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 := by
-    have h := ac_window_diff ω δ' blk hlen hω hM 1 h01 h12
-    simp only [ac_M_row1, e1_1] at h
-    exact h
-  have key12 : (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1 +
-        (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1 +
-        4 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2
-      = t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2 := by
-    have h := ac_window_diff ω δ' blk hlen hω hM 2 h01 h12
-    simp only [ac_M_row2, e1_2] at h
-    exact h
-  have key20 : 4 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1 +
-        2 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1 +
-        (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2
-      = t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).1 := by
-    have h := ac_window_diff ω δ' blk hlen hω hM 0 h12 h23
-    simp only [ac_M_row0, e2_0] at h
-    exact h
-  have key21 : (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1 +
-        3 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1 +
-        (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2
-      = t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1 := by
-    have h := ac_window_diff ω δ' blk hlen hω hM 1 h12 h23
-    simp only [ac_M_row1, e2_1] at h
-    exact h
-  have key22 : (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1 +
-        (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1 +
-        4 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2
-      = t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2 := by
-    have h := ac_window_diff ω δ' blk hlen hω hM 2 h12 h23
-    simp only [ac_M_row2, e2_2] at h
-    exact h
-  obtain ⟨n1a, n1b, n1c⟩ := ac_adj_mul key10 key11 key12
-  obtain ⟨n2a, n2b, n2c⟩ := ac_adj_mul key20 key21 key22
-  have hdiv : (11 * (t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).1)
-      - 7 * (t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1)
-      - (t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2)) % 36 = 0
-      ∧ (-3 * (t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).1)
-      + 15 * (t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1)
-      - 3 * (t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2)) % 36 = 0
-      ∧ (-2 * (t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).1)
-      - 2 * (t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1)
-      + 10 * (t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2)) % 36 = 0
-      ∧ (11 * (t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).1)
-      - 7 * (t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1)
-      - (t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2)) % 36 = 0
-      ∧ (-3 * (t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).1)
-      + 15 * (t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1)
-      - 3 * (t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2)) % 36 = 0
-      ∧ (-2 * (t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).1)
-      - 2 * (t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1)
-      + 10 * (t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2)) % 36 = 0 := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
-  have hq : (11 * (t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).1)
-      - 7 * (t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1)
-      - (t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2)) / 36
-        = (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1
-      ∧ (-3 * (t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).1)
-      + 15 * (t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1)
-      - 3 * (t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2)) / 36
-        = (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1
-      ∧ (-2 * (t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).1)
-      - 2 * (t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1 - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1)
-      + 10 * (t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-        + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2)) / 36
-        = (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2
-      ∧ (11 * (t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).1)
-      - 7 * (t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1)
-      - (t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2)) / 36
-        = (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1
-      ∧ (-3 * (t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).1)
-      + 15 * (t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1)
-      - 3 * (t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2)) / 36
-        = (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1
-      ∧ (-2 * (t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).1)
-      - 2 * (t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1)
-      + 10 * (t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-        + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-        - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2)) / 36
-        = (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2 := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+  let pre (i : ℕ) := ac_pre (blk (i / 6)) (i % 6)
+  have opts {i : ℕ} {a : Fin 3} (ha : ω i = a) : (δ' (i / 6), pre i) ∈ ac_opts ch a := by
+    have h : i % 6 < 6 := Nat.mod_lt _ (by decide)
+    apply ac_mem_opts _ _ _ _ _ h (hmem _)
+    rw [← hω _ _ h, Nat.div_add_mod, ha]
+  -- The adjugate recovers 36 times the parent difference from each corrected window.
+  have adj {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) {d : ℤ × ℤ × ℤ}
+      (hd : ac_pdiff ω i j k = d) :
+      ac_adjMul (d.1 - (pre i).1 + 2 * (pre j).1 - (pre k).1,
+        d.2.1 - (pre i).2.1 + 2 * (pre j).2.1 - (pre k).2.1,
+        d.2.2 - (pre i).2.2 + 2 * (pre j).2.2 - (pre k).2.2) =
+      (36 * (ac_pdiff δ' (i / 6) (j / 6) (k / 6)).1,
+       36 * (ac_pdiff δ' (i / 6) (j / 6) (k / 6)).2.1,
+       36 * (ac_pdiff δ' (i / 6) (j / 6) (k / 6)).2.2) := by
+    subst d
+    have h0 := ac_window_diff ω δ' blk hlen hω hM 0 hij hjk
+    have h1 := ac_window_diff ω δ' blk hlen hω hM 1 hij hjk
+    have h2 := ac_window_diff ω δ' blk hlen hω hM 2 hij hjk
+    rw [ac_M_row0] at h0
+    rw [ac_M_row1] at h1
+    rw [ac_M_row2] at h2
+    obtain ⟨e0, e1, e2⟩ := ac_adj_mul h0 h1 h2
+    exact Prod.ext e0 (Prod.ext e1 e2)
   refine ⟨((δ' (i0 / 6), δ' (i1 / 6), δ' (i2 / 6), δ' (i3 / 6)),
       (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6),
         ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6))),
-    ?_, hSpos, hSlt, o0, o1, o2, o3, ?_⟩
-  · refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-  · simp only [ac_parent, ac_adjMul, hdiv, hq, true_and, ite_true, Prod.mk.eta]
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hSpos, hSlt, opts g0, opts g1, opts g2, opts g3, ?_⟩
+  dsimp only [pre] at adj
+  simp only [ac_parent, adj h01 h12 pd1, adj h12 h23 pd2, Int.mul_emod_right,
+    Int.mul_ediv_cancel_left _ (show (36 : ℤ) ≠ 0 by decide), true_and, ite_true, Prod.mk.eta]
 
 -- Divisibility extracted from a successful parent computation.
 private theorem ac_parent_div_of_some (t : ac_Tpl)
@@ -1232,27 +949,15 @@ private theorem ac_base_spec (a b : Fin 3) (p0 p1 p2 p3 : ℕ)
           - (ac_pu (ac_hImg a ++ ac_hImg b) p1 p2).2.1,
         (ac_pu (ac_hImg a ++ ac_hImg b) p2 p3).2.2
           - (ac_pu (ac_hImg a ++ ac_hImg b) p1 p2).2.2))) = false := by
-  have hchk := ac_baseCheck_ok
-  unfold ac_baseCheck at hchk
-  rw [List.all_eq_true] at hchk
-  have hp0lt : p0 < 12 := by omega
-  have hp1lt : p1 < 12 := by omega
-  have hp2lt : p2 < 12 := by omega
-  have hp3lt : p3 < 12 := by omega
-  have hx := hchk a (by simp)
-  simp only [] at hx
-  rw [List.all_eq_true] at hx
-  have hxb := hx b (by simp)
-  rw [List.all_eq_true] at hxb
-  have hx0 := hxb p0 (List.mem_range.mpr hp0lt)
-  rw [List.all_eq_true] at hx0
-  have hx1 := hx0 p1 (List.mem_range.mpr hp1lt)
-  rw [List.all_eq_true] at hx1
-  have hx2 := hx1 p2 (List.mem_range.mpr hp2lt)
-  rw [List.all_eq_true] at hx2
-  have hx3 := hx2 p3 (List.mem_range.mpr hp3lt)
-  simp only [h01, h12, h23, hp0, hpos, hle5, true_and, ite_true] at hx3
-  simpa using hx3
+  have hchk : ac_baseCheck a = true := by
+    fin_cases a
+    · exact ac_baseCheck_zero
+    · exact ac_baseCheck_one
+    · exact ac_baseCheck_two
+  simp only [ac_baseCheck, List.all_eq_true] at hchk
+  simpa using hchk b (by simp) p0 (List.mem_range.mpr (by omega))
+    p3 (List.mem_range'_1.mpr (by omega)) p1 (List.mem_range'_1.mpr (by omega))
+    p2 (List.mem_range'_1.mpr (by omega))
 
 private theorem ac_noaa_spec (a b : Fin 3) (c c' : Bool) (i : ℕ) (hi : i < 10) :
     ¬ ((ac_img c a ++ ac_img c' b).getD i 0
@@ -1298,23 +1003,6 @@ private theorem ac_base_contra (t : ac_Tpl) (ht : ac_T.contains t = true)
     (hpos : 1 ≤ i3 - i0) (hle5 : i3 - i0 ≤ 5)
     (hr : ac_realizes ac_delta t i0 i1 i2 i3) : False := by
   set Q : ℕ := i0 / 6 with hQdef
-  have h6Q0 : 6 * Q ≤ i0 := by omega
-  have hi0e : i0 = 6 * Q + (i0 - 6 * Q) := (Nat.add_sub_cancel' h6Q0).symm
-  have h6Q1 : 6 * Q ≤ i1 := by omega
-  have hi1e : i1 = 6 * Q + (i1 - 6 * Q) := (Nat.add_sub_cancel' h6Q1).symm
-  have h6Q2 : 6 * Q ≤ i2 := by omega
-  have hi2e : i2 = 6 * Q + (i2 - 6 * Q) := (Nat.add_sub_cancel' h6Q2).symm
-  have h6Q3 : 6 * Q ≤ i3 := by omega
-  have hi3e : i3 = 6 * Q + (i3 - 6 * Q) := (Nat.add_sub_cancel' h6Q3).symm
-  have hp0 : i0 - 6 * Q < 6 := by omega
-  have hp1 : i1 - 6 * Q < 12 := by omega
-  have hp2 : i2 - 6 * Q < 12 := by omega
-  have hp3 : i3 - 6 * Q < 12 := by omega
-  have hp0b : i0 - 6 * Q < 12 := by omega
-  have hq01 : i0 - 6 * Q ≤ i1 - 6 * Q := by omega
-  have hq12 : i1 - 6 * Q ≤ i2 - 6 * Q := by omega
-  have hq23 : i2 - 6 * Q ≤ i3 - 6 * Q := by omega
-  have hspan : (i3 - 6 * Q) - (i0 - 6 * Q) = i3 - i0 := by omega
   set u : List (Fin 3) :=
     ac_hImg (ac_delta Q) ++ ac_hImg (ac_delta (Q + 1)) with hudef
   have hulen : u.length = 12 := by
@@ -1345,156 +1033,30 @@ private theorem ac_base_contra (t : ac_Tpl) (ht : ac_T.contains t = true)
         exact hδu (t + m) htm
       rw [eδ, List.getD_eq_getElem _ _ hlen_m, List.getElem_take,
         List.getElem_drop]
+  have letter {i : ℕ} (lo : i0 ≤ i) (hi : i ≤ i3) :
+      ac_delta i = u.getD (i - 6 * Q) 0 := by
+    simpa only [Nat.add_sub_of_le (show 6 * Q ≤ i by omega)] using
+      hδu (i - 6 * Q) (by omega)
+  have window {i j : ℕ} (lo : i0 ≤ i) (hij : i ≤ j) (hi : j ≤ i3) (a : Fin 3) :
+      ac_cnt ac_delta a i j = ((u.drop (i - 6 * Q)).take ((j - 6 * Q) - (i - 6 * Q))).count a := by
+    have h := hwin (i - 6 * Q) ((j - 6 * Q) - (i - 6 * Q)) (by omega) a
+    rwa [Nat.add_assoc, Nat.add_sub_of_le (Nat.sub_le_sub_right hij _),
+      Nat.add_sub_of_le (show 6 * Q ≤ i by omega), Nat.add_sub_of_le (show 6 * Q ≤ j by omega)] at h
+  have w01 := window le_rfl h01 (h12.trans h23)
+  have w12 := window h01 h12 h23
+  have w23 := window (h01.trans h12) h23 le_rfl
   obtain ⟨g0, g1, g2, g3, pd1, pd2⟩ := hr
-  have e0 : t.1.1 = u.getD (i0 - 6 * Q) 0 := by
-    have h' := hδu (i0 - 6 * Q) hp0b
-    rw [← hi0e] at h'
-    exact g0.symm.trans h'
-  have e1 : t.1.2.1 = u.getD (i1 - 6 * Q) 0 := by
-    have h' := hδu (i1 - 6 * Q) hp1
-    rw [← hi1e] at h'
-    exact g1.symm.trans h'
-  have e2 : t.1.2.2.1 = u.getD (i2 - 6 * Q) 0 := by
-    have h' := hδu (i2 - 6 * Q) hp2
-    rw [← hi2e] at h'
-    exact g2.symm.trans h'
-  have e3 : t.1.2.2.2 = u.getD (i3 - 6 * Q) 0 := by
-    have h' := hδu (i3 - 6 * Q) hp3
-    rw [← hi3e] at h'
-    exact g3.symm.trans h'
-  have w01 : ∀ a : Fin 3, ac_cnt ac_delta a i0 i1 =
-      (((u.drop (i0 - 6 * Q)).take ((i1 - 6 * Q) - (i0 - 6 * Q))).count a) := by
-    intro a
-    have h' := hwin (i0 - 6 * Q) ((i1 - 6 * Q) - (i0 - 6 * Q)) (by omega) a
-    rw [← hi0e] at h'
-    have hi01 : i0 + ((i1 - 6 * Q) - (i0 - 6 * Q)) = i1 := by omega
-    rw [hi01] at h'
-    exact h'
-  have w12 : ∀ a : Fin 3, ac_cnt ac_delta a i1 i2 =
-      (((u.drop (i1 - 6 * Q)).take ((i2 - 6 * Q) - (i1 - 6 * Q))).count a) := by
-    intro a
-    have h' := hwin (i1 - 6 * Q) ((i2 - 6 * Q) - (i1 - 6 * Q)) (by omega) a
-    rw [← hi1e] at h'
-    have hi12 : i1 + ((i2 - 6 * Q) - (i1 - 6 * Q)) = i2 := by omega
-    rw [hi12] at h'
-    exact h'
-  have w23 : ∀ a : Fin 3, ac_cnt ac_delta a i2 i3 =
-      (((u.drop (i2 - 6 * Q)).take ((i3 - 6 * Q) - (i2 - 6 * Q))).count a) := by
-    intro a
-    have h' := hwin (i2 - 6 * Q) ((i3 - 6 * Q) - (i2 - 6 * Q)) (by omega) a
-    rw [← hi2e] at h'
-    have hi23 : i2 + ((i3 - 6 * Q) - (i2 - 6 * Q)) = i3 := by omega
-    rw [hi23] at h'
-    exact h'
-  have hd1 : t.2.1 = ((ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).1,
-      (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.1,
-      (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.2) := by
-    have c0 : (ac_cnt ac_delta 0 i1 i2 : ℤ) - (ac_cnt ac_delta 0 i0 i1 : ℤ) =
-        (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1
-          - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).1 := by
-      have q1 : (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1 =
-          (((u.drop (i1 - 6 * Q)).take ((i2 - 6 * Q) - (i1 - 6 * Q))).count 0 :
-            ℤ) := rfl
-      have q0 : (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).1 =
-          (((u.drop (i0 - 6 * Q)).take ((i1 - 6 * Q) - (i0 - 6 * Q))).count 0 :
-            ℤ) := rfl
-      rw [q1, q0, ← w12 0, ← w01 0]
-    have c1 : (ac_cnt ac_delta 1 i1 i2 : ℤ) - (ac_cnt ac_delta 1 i0 i1 : ℤ) =
-        (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1
-          - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.1 := by
-      have q1 : (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1 =
-          (((u.drop (i1 - 6 * Q)).take ((i2 - 6 * Q) - (i1 - 6 * Q))).count 1 :
-            ℤ) := rfl
-      have q0 : (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.1 =
-          (((u.drop (i0 - 6 * Q)).take ((i1 - 6 * Q) - (i0 - 6 * Q))).count 1 :
-            ℤ) := rfl
-      rw [q1, q0, ← w12 1, ← w01 1]
-    have c2 : (ac_cnt ac_delta 2 i1 i2 : ℤ) - (ac_cnt ac_delta 2 i0 i1 : ℤ) =
-        (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2
-          - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.2 := by
-      have q1 : (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2 =
-          (((u.drop (i1 - 6 * Q)).take ((i2 - 6 * Q) - (i1 - 6 * Q))).count 2 :
-            ℤ) := rfl
-      have q0 : (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.2 =
-          (((u.drop (i0 - 6 * Q)).take ((i1 - 6 * Q) - (i0 - 6 * Q))).count 2 :
-            ℤ) := rfl
-      rw [q1, q0, ← w12 2, ← w01 2]
-    have hpd : ac_pdiff ac_delta i0 i1 i2 = ((ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).1,
-      (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.1,
-      (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.2) :=
-      Prod.ext c0 (Prod.ext c1 c2)
-    exact pd1.symm.trans hpd
-  have hd2 : t.2.2 = ((ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).1
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1,
-      (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.1
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1,
-      (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.2
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2) := by
-    have c0 : (ac_cnt ac_delta 0 i2 i3 : ℤ) - (ac_cnt ac_delta 0 i1 i2 : ℤ) =
-        (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).1
-          - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1 := by
-      have q1 : (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).1 =
-          (((u.drop (i2 - 6 * Q)).take ((i3 - 6 * Q) - (i2 - 6 * Q))).count 0 :
-            ℤ) := rfl
-      have q0 : (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1 =
-          (((u.drop (i1 - 6 * Q)).take ((i2 - 6 * Q) - (i1 - 6 * Q))).count 0 :
-            ℤ) := rfl
-      rw [q1, q0, ← w23 0, ← w12 0]
-    have c1 : (ac_cnt ac_delta 1 i2 i3 : ℤ) - (ac_cnt ac_delta 1 i1 i2 : ℤ) =
-        (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.1
-          - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1 := by
-      have q1 : (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.1 =
-          (((u.drop (i2 - 6 * Q)).take ((i3 - 6 * Q) - (i2 - 6 * Q))).count 1 :
-            ℤ) := rfl
-      have q0 : (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1 =
-          (((u.drop (i1 - 6 * Q)).take ((i2 - 6 * Q) - (i1 - 6 * Q))).count 1 :
-            ℤ) := rfl
-      rw [q1, q0, ← w23 1, ← w12 1]
-    have c2 : (ac_cnt ac_delta 2 i2 i3 : ℤ) - (ac_cnt ac_delta 2 i1 i2 : ℤ) =
-        (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.2
-          - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2 := by
-      have q1 : (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.2 =
-          (((u.drop (i2 - 6 * Q)).take ((i3 - 6 * Q) - (i2 - 6 * Q))).count 2 :
-            ℤ) := rfl
-      have q0 : (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2 =
-          (((u.drop (i1 - 6 * Q)).take ((i2 - 6 * Q) - (i1 - 6 * Q))).count 2 :
-            ℤ) := rfl
-      rw [q1, q0, ← w23 2, ← w12 2]
-    have hpd : ac_pdiff ac_delta i1 i2 i3 = ((ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).1
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1,
-      (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.1
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1,
-      (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.2
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2) :=
-      Prod.ext c0 (Prod.ext c1 c2)
-    exact pd2.symm.trans hpd
-  have teq : t = ((u.getD (i0 - 6 * Q) 0, u.getD (i1 - 6 * Q) 0,
-      u.getD (i2 - 6 * Q) 0, u.getD (i3 - 6 * Q) 0),
-    (((ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).1,
-      (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.1,
-      (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2
-        - (ac_pu u (i0 - 6 * Q) (i1 - 6 * Q)).2.2),
-     ((ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).1
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).1,
-      (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.1
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.1,
-      (ac_pu u (i2 - 6 * Q) (i3 - 6 * Q)).2.2
-        - (ac_pu u (i1 - 6 * Q) (i2 - 6 * Q)).2.2))) :=
-    ac_tpl_eq t _ e0 e1 e2 e3 hd1 hd2
   have hfalse := ac_base_spec (ac_delta Q) (ac_delta (Q + 1)) (i0 - 6 * Q)
-    (i1 - 6 * Q) (i2 - 6 * Q) (i3 - 6 * Q) hq01 hq12 hq23 (by omega)
-    (by omega) (by omega)
-  rw [teq, hudef] at ht
-  rw [hfalse] at ht
-  simp at ht
+    (i1 - 6 * Q) (i2 - 6 * Q) (i3 - 6 * Q) (by omega) (by omega) (by omega)
+    (by omega) (by omega) (by omega)
+  refine Bool.false_ne_true (hfalse.symm.trans (Eq.trans ?_ ht))
+  apply congrArg ac_T.contains
+  symm
+  refine ac_tpl_eq _ _ (g0.symm.trans (letter le_rfl (by omega)))
+    (g1.symm.trans (letter h01 (h12.trans h23))) (g2.symm.trans (letter (h01.trans h12) h23))
+    (g3.symm.trans (letter (by omega) le_rfl)) ?_ ?_
+  · simpa only [ac_pdiff, ac_pu, w01, w12] using pd1.symm
+  · simpa only [ac_pdiff, ac_pu, w12, w23] using pd2.symm
 
 -- No member of T is realized in δ with positive span.
 private theorem ac_delta_no_T_aux : ∀ S : ℕ, ∀ (t : ac_Tpl),
@@ -1645,19 +1207,6 @@ private theorem ac_omega_cubeFree (b : ℕ → Bool) (i ℓ : ℕ) (hℓ : 1 ≤
     exact ac_delta_no_T p hpmem (i / 6) ((i + ℓ) / 6) ((i + 2 * ℓ) / 6)
       ((i + 3 * ℓ) / 6) hq01 hq12 hq23 hpos' hreal
 
--- Singleton window count is an indicator.
-private theorem ac_cnt_single (ω : ℕ → Fin 3) (a : Fin 3) (k : ℕ) :
-    ac_cnt ω a k (k + 1) = (if ω k = a then 1 else 0) := by
-  unfold ac_cnt
-  have hsing : Finset.Ico k (k + 1) = {k} := by
-    ext j
-    simp only [Finset.mem_Ico, Finset.mem_singleton]
-    constructor
-    · intro hj; obtain ⟨hj1, hj2⟩ := hj; omega
-    · intro hj; subst hj; exact ⟨le_refl _, Nat.lt_succ_self _⟩
-  rw [hsing, Finset.filter_singleton]
-  by_cases h : ω k = a <;> simp [h]
-
 -- Strengthened: exact closed forms for all three letter counts.
 private theorem ac_delta_count_all (j : ℕ) :
     12 * (ac_cnt ac_delta 0 0 (6 ^ j) : ℤ)
@@ -1669,25 +1218,9 @@ private theorem ac_delta_count_all (j : ℕ) :
         = 4 * ((6 ^ j : ℕ) : ℤ) - 4 * ((3 ^ j : ℕ) : ℤ) := by
   induction j with
   | zero =>
-    have ne01 : (0 : Fin 3) ≠ 1 := by decide
-    have ne02 : (0 : Fin 3) ≠ 2 := by decide
-    have s0 : ac_cnt ac_delta 0 0 1 = 1 := by
-      have h := ac_cnt_single ac_delta 0 0
-      rw [ac_delta_zero] at h
-      simp only [ite_true] at h
-      exact h
-    have s1 : ac_cnt ac_delta 1 0 1 = 0 := by
-      have h := ac_cnt_single ac_delta 1 0
-      rw [ac_delta_zero] at h
-      simp only [ne01, ite_false] at h
-      exact h
-    have s2 : ac_cnt ac_delta 2 0 1 = 0 := by
-      have h := ac_cnt_single ac_delta 2 0
-      rw [ac_delta_zero] at h
-      simp only [ne02, ite_false] at h
-      exact h
-    simp only [pow_zero, s0, s1, s2]
-    norm_num
+    have h (a : Fin 3) : ac_cnt ac_delta a 0 1 = if (0 : Fin 3) = a then 1 else 0 := by
+      simpa only [ac_delta_zero] using ac_cnt_single ac_delta a 0
+    norm_num [h]
   | succ j ih =>
     obtain ⟨ih0, ih1, ih2⟩ := ih
     have e6 : (6 : ℕ) ^ (j + 1) = 6 * 6 ^ j := by rw [pow_succ, mul_comm]

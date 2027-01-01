@@ -45,21 +45,20 @@ of the lengths of the lists whose elements are `ε'`-independent of their predec
 
 ## Proof of the linear bound
 
-Let `x_1, …, x_τ` be admissible at `ε`, each `ε'`-independent of its predecessors for one
-`ε' ≥ ε > 0`. For the `k`-th element there are two functions of the class, with parameters at
-distance `w_k`, `‖w_k‖ ≤ 2S`, such that `∑_{j < k} ⟨φ(x_j), w_k⟩² ≤ ε'²` and
-`|⟨φ(x_k), w_k⟩| > ε'`. With `λ = ε'² / (4S² + 1)` and the Gram matrices
-`V_k = λ I + ∑_{j < k} φ(x_j) φ(x_j)ᵀ`, this gives `w_kᵀ V_k w_k ≤ 2ε'²`, and the Cauchy–Schwarz
-inequality for the inner product of `V_k` gives `φ(x_k)ᵀ V_k⁻¹ φ(x_k) > 1/2`. The elliptical
-potential lemma (`LinearBandit.elliptical_potential_lemma`) then bounds `τ / 2` by
-`2d log(1 + τ L² / (d λ))`, hence `τ ≤ d (8 log(1 + L² (4S² + 1) / ε²) + 8 log 8)`, which is finite
-and at most `17 d log(1/ε)` for `ε` small enough.
-
-For the explicit bound, take `λ = ε'² / (4S²)`, so that `φ(x_k)ᵀ V_k⁻¹ φ(x_k) > 1/2` still holds.
-Then each `q_k / (1 + q_k) ≥ 1/3`, and the determinant gain
+Let `L` and `S` bound the feature and parameter norms respectively. In a nonempty admissible list
+`x_1, …, x_τ` at `ε > 0`, each element is `ε'`-independent of its predecessors for one `ε' ≥ ε`.
+For the `k`-th element two functions have parameter difference `w_k` with `‖w_k‖ ≤ 2S`,
+`∑_{j < k} ⟨φ(x_j), w_k⟩² ≤ ε'²` and `|⟨φ(x_k), w_k⟩| > ε'`. In particular `S > 0`.
+Take `λ = ε'² / (4S²)` and the Gram matrices
+`V_k = λ I + ∑_{j < k} φ(x_j) φ(x_j)ᵀ`. Then `w_kᵀ V_k w_k ≤ 2ε'²`, and the Cauchy–Schwarz
+inequality for the inner product of `V_k` gives `q_k = φ(x_k)ᵀ V_k⁻¹ φ(x_k) > 1/2`.
+Thus each `q_k / (1 + q_k) ≥ 1/3`, and the determinant gain
 `∑_{k < τ} q_k / (1 + q_k) ≤ log det V_τ - log det V_0` with the determinant–trace inequality
-gives `τ / 3 ≤ d log(1 + τ L² / (d λ))`. With `x = τ / d`, `log x ≤ log 3 + x / (3e)` turns this
-into `τ ≤ 3d (e / (e - 1)) log(3 (1 + (2LS/ε)²))`.
+gives `τ / 3 ≤ d log(1 + τ L² / (d λ))` for `d > 0`. With `x = τ / d`, `log x ≤ log 3 + x / (3e)`
+yields `τ ≤ 3d (e / (e - 1)) log(3 (1 + (2LS/ε)²))`. In dimension zero the list is empty.
+
+For the asymptotic bound, use the same estimate with the positive parameter bound `S + 1`.
+For fixed `B = 2L(S + 1)` and sufficiently small `ε > 0`, `3 (1 + (B/ε)²) ≤ (1/ε)³`.
 
 ## References
 
@@ -104,6 +103,20 @@ The definition accepts any real `ε`. -/
 @[expose]
 public noncomputable def eluderDimension {A : Type u} (F : Set (A → ℝ)) (ε : ℝ) : ℕ∞ :=
   sSup {n | ∃ xs : List A, Admissible F ε xs ∧ n = (xs.length : ℕ∞)}
+
+/- A real bound on admissible lengths also bounds their supremum, which is then finite. -/
+private theorem eluderDimension_le_of_length_le {A : Type u} {F : Set (A → ℝ)} {ε R : ℝ}
+    (hlen : ∀ xs : List A, Admissible F ε xs → (xs.length : ℝ) ≤ R) :
+    eluderDimension F ε < ⊤ ∧ ((eluderDimension F ε).toNat : ℝ) ≤ R := by
+  have hR : 0 ≤ R := by simpa using hlen [] ⟨ε, le_rfl, fun i ↦ i.elim0⟩
+  have hdim : eluderDimension F ε ≤ (⌊R⌋₊ : ℕ∞) := by
+    refine sSup_le fun n ⟨xs, hxs, hn⟩ ↦ ?_
+    rw [hn, Nat.cast_le]
+    exact Nat.le_floor (hlen xs hxs)
+  refine ⟨hdim.trans_lt (ENat.natCast_lt_top _), ?_⟩
+  have h := ENat.toNat_le_toNat hdim (ENat.natCast_ne_top _)
+  rw [ENat.toNat_natCast] at h
+  exact (Nat.cast_le.2 h).trans (Nat.floor_le hR)
 
 /-! ### Linear classes -/
 
@@ -162,21 +175,6 @@ private theorem sum_map_take_eq {β : Type*} (xs : List β) (h : β → ℝ) :
     rw [List.take_add_one, List.getElem?_eq_getElem hi', List.map_append, List.sum_append,
       sum_map_take_eq xs h i hi'.le, Finset.sum_range_succ]
     simp [hi']
-
-/- The arithmetic of the bound: for `x, B ≥ 0`, `x ≤ 4 log(1 + x B)` gives
-`x ≤ 8 log(1 + B) + 8 log 8`. -/
-private theorem le_of_le_four_mul_log {x B : ℝ} (hx : 0 ≤ x) (hB : 0 ≤ B)
-    (h : x ≤ 4 * Real.log (1 + x * B)) : x ≤ 8 * Real.log (1 + B) + 8 * Real.log 8 := by
-  have h1 : Real.log (1 + x * B) ≤ Real.log (1 + x) + Real.log (1 + B) := by
-    rw [← Real.log_mul (by positivity) (by positivity)]
-    exact Real.log_le_log (by positivity) (by nlinarith)
-  have h2 : Real.log (1 + x) ≤ Real.log 8 + ((1 + x) / 8 - 1) := by
-    have e : 1 + x = 8 * ((1 + x) / 8) := by ring
-    rw [e, Real.log_mul (by norm_num) (by positivity)]
-    have := Real.log_le_sub_one_of_pos (show 0 < (1 + x) / 8 by positivity)
-    rw [show 8 * ((1 + x) / 8) / 8 = (1 + x) / 8 by ring]
-    linarith
-  linarith
 
 variable {A : Type u} {d : ℕ} {φ : A → EuclideanSpace ℝ (Fin d)} {F : Set (A → ℝ)} {L S : ℝ}
 
@@ -265,83 +263,6 @@ private theorem half_lt_ellipticalQuadratic (hS : 0 ≤ S)
   have : (features φ xs k ⬝ᵥ w) ^ 2 ≤ 2 * ε' ^ 2 * (1 / 2) :=
     hcs.trans (mul_le_mul hquad hcon (le_trans hq0 (le_of_eq rfl)) (by positivity))
   nlinarith
-
-/- The length bound: let the features have norms at most `L ≥ 0` and the parameters of the
-functions of `F` norms at most `S ≥ 0`, and let `ε > 0`. Every list admissible for `F` at `ε` has
-length at most `d (8 log(1 + L² (4S² + 1) / ε²) + 8 log 8)`. -/
-private theorem length_le_of_admissible (hS : 0 ≤ S) (hφ : ∀ a, ‖φ a‖ ≤ L)
-    (hF : ∀ f ∈ F, ∃ ρ : EuclideanSpace ℝ (Fin d), ‖ρ‖ ≤ S ∧ ∀ a, f a = inner ℝ (φ a) ρ)
-    {ε : ℝ} (hε : 0 < ε) {xs : List A} (hxs : Admissible F ε xs) :
-    (xs.length : ℝ) ≤
-      d * (8 * Real.log (1 + L ^ 2 * (4 * S ^ 2 + 1) / ε ^ 2) + 8 * Real.log 8) := by
-  obtain ⟨ε', hεε', hind⟩ := hxs
-  have hε' : 0 < ε' := hε.trans_le hεε'
-  set lam := ε' ^ 2 / (4 * S ^ 2 + 1) with hlam_def
-  have hlam : 0 < lam := by positivity
-  have hV0 : (lam • (1 : Matrix (Fin d) (Fin d) ℝ)).PosDef := Matrix.PosDef.one.smul hlam
-  have hlamS : lam * (4 * S ^ 2) ≤ ε' ^ 2 := by
-    calc lam * (4 * S ^ 2) ≤ lam * (4 * S ^ 2 + 1) := by nlinarith
-      _ = ε' ^ 2 := by rw [hlam_def]; field_simp
-  have hhalf := half_lt_ellipticalQuadratic hS hF hε' hind hlam hlamS
-  set τ := xs.length with hτ
-  have hlog8 : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num)
-  have hB0 : 0 ≤ L ^ 2 * (4 * S ^ 2 + 1) / ε ^ 2 := by positivity
-  have hlogB : 0 ≤ Real.log (1 + L ^ 2 * (4 * S ^ 2 + 1) / ε ^ 2) :=
-    Real.log_nonneg (by linarith)
-  rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- in dimension `0` every quadratic form is `0`, so the list is empty
-    subst hd
-    rcases Nat.eq_zero_or_pos τ with h0 | hpos
-    · simp [h0]
-    · have := hhalf 0 hpos
-      simp [ellipticalQuadratic, dotProduct] at this
-      linarith
-  -- the elliptical potential lemma
-  have ha : ∀ k < τ, features φ xs k ⬝ᵥ features φ xs k ≤ L ^ 2 := by
-    intro k hk
-    have hk' : k < xs.length := hk
-    simp only [features, hk', ↓reduceDIte, ofLp_dotProduct_self]
-    exact pow_le_pow_left₀ (norm_nonneg _) (hφ _) 2
-  have hcard : 0 < Fintype.card (Fin d) := by simpa using hd
-  obtain ⟨h1, h2⟩ := elliptical_potential_lemma hV0 (features φ xs) τ ha hcard
-  -- each potential exceeds `1/2`
-  have hpot : (τ : ℝ) * (1 / 2) ≤
-      ∑ k ∈ Finset.range τ, ellipticalPotential (lam • 1) (features φ xs) k := by
-    have : ∀ k ∈ Finset.range τ, (1 / 2 : ℝ) ≤ ellipticalPotential (lam • 1) (features φ xs) k :=
-      fun k hk ↦ le_min (by norm_num) (hhalf k (Finset.mem_range.1 hk)).le
-    simpa [mul_comm] using Finset.card_nsmul_le_sum _ _ _ this
-  -- the right side of the lemma
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-  have htr : (lam • (1 : Matrix (Fin d) (Fin d) ℝ)).trace = lam * d := by
-    rw [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
-  have hdet : (lam • (1 : Matrix (Fin d) (Fin d) ℝ)).det ^ ((Fintype.card (Fin d) : ℝ)⁻¹) =
-      lam := by
-    rw [Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin, ← Real.rpow_natCast,
-      ← Real.rpow_mul hlam.le, mul_inv_cancel₀ hdR.ne', Real.rpow_one]
-  rw [htr, hdet, Fintype.card_fin] at h2
-  set x : ℝ := τ / d with hx_def
-  set B : ℝ := L ^ 2 / lam with hB_def
-  have hratio : (lam * d + τ * L ^ 2) / (d * lam) = 1 + x * B := by
-    rw [hx_def, hB_def]; field_simp
-  rw [hratio] at h2
-  have hmain : x ≤ 4 * Real.log (1 + x * B) := by
-    have : (τ : ℝ) ≤ 4 * d * Real.log (1 + x * B) := by linarith
-    rw [hx_def, div_le_iff₀ hdR]
-    linarith
-  have hx0 : 0 ≤ x := by positivity
-  have hB : 0 ≤ B := by positivity
-  have hx := le_of_le_four_mul_log hx0 hB hmain
-  -- `B ≤ L² (4S² + 1) / ε²`, as `ε ≤ ε'`
-  have hBε : B ≤ L ^ 2 * (4 * S ^ 2 + 1) / ε ^ 2 := by
-    rw [hB_def, hlam_def, div_div_eq_mul_div]
-    exact div_le_div_of_nonneg_left (by positivity) (by positivity)
-      (pow_le_pow_left₀ hε.le hεε' 2)
-  have hlogle : Real.log (1 + B) ≤ Real.log (1 + L ^ 2 * (4 * S ^ 2 + 1) / ε ^ 2) :=
-    Real.log_le_log (by linarith) (by linarith)
-  have : x ≤ 8 * Real.log (1 + L ^ 2 * (4 * S ^ 2 + 1) / ε ^ 2) + 8 * Real.log 8 := by
-    linarith
-  rw [hx_def, div_le_iff₀ hdR] at this
-  linarith
 
 /- The determinant gain: for a positive definite `V_0`, the quadratic forms
 `q_k = a_kᵀ V_k⁻¹ a_k` satisfy `∑_{k < n} q_k / (1 + q_k) ≤ log det V_n - log det V_0`. -/
@@ -538,62 +459,39 @@ public theorem eluderDimension_linear (L S : ℝ) (hS : 0 ≤ S) :
         Asymptotics.IsBigOWith C (𝓝[>] (0 : ℝ))
           (fun ε : ℝ ↦ ((eluderDimension F ε).toNat : ℝ))
           (fun ε : ℝ ↦ (d : ℝ) * Real.log (1 / ε)) := by
-  refine ⟨17, by norm_num, fun A d φ F hφ hF ↦ ?_⟩
-  set c : ℝ := L ^ 2 * (4 * S ^ 2 + 1) with hc_def
-  have hc : 0 ≤ c := by positivity
-  -- the bound at a tolerance `ε > 0`, its floor, and the dimension below it
-  let R : ℝ → ℝ := fun ε ↦ d * (8 * Real.log (1 + c / ε ^ 2) + 8 * Real.log 8)
-  have hR0 : ∀ ε, 0 ≤ R ε := fun ε ↦ by
-    have hcε : 0 ≤ c / ε ^ 2 := div_nonneg hc (sq_nonneg ε)
-    have : 0 ≤ Real.log (1 + c / ε ^ 2) := Real.log_nonneg (by linarith)
-    have : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num)
-    positivity
-  have hdim : ∀ ε, 0 < ε → eluderDimension F ε ≤ (⌊R ε⌋₊ : ℕ∞) := fun ε hε ↦ by
-    refine sSup_le fun n ⟨xs, hxs, hn⟩ ↦ ?_
-    rw [hn, Nat.cast_le]
-    exact Nat.le_floor (length_le_of_admissible hS hφ hF hε hxs)
-  have htoNat : ∀ ε, 0 < ε → ((eluderDimension F ε).toNat : ℝ) ≤ R ε := fun ε hε ↦ by
-    have h := ENat.toNat_le_toNat (hdim ε hε) (ENat.natCast_ne_top _)
-    rw [ENat.toNat_natCast] at h
-    exact (Nat.cast_le.2 h).trans (Nat.floor_le (hR0 ε))
-  refine ⟨fun ε hε ↦ (hdim ε hε).trans_lt (ENat.natCast_lt_top _), ?_⟩
-  -- below `ε₀ = min 1 (exp (-K))`, `R ε ≤ 17 d log(1/ε)`
-  set K : ℝ := 8 * Real.log (1 + c) + 8 * Real.log 8 with hK_def
-  have hK : 0 ≤ K := by
-    have : 0 ≤ Real.log (1 + c) := Real.log_nonneg (by linarith)
-    have : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num)
-    positivity
-  have hε₀ : 0 < min 1 (Real.exp (-K)) := lt_min one_pos (Real.exp_pos _)
+  let q := Real.exp 1 / (Real.exp 1 - 1)
+  have hq : 0 < q := div_pos (Real.exp_pos _) (sub_pos.mpr (Real.one_lt_exp_iff.mpr one_pos))
+  refine ⟨9 * q, by positivity, fun A d φ F hφ hF ↦ ?_⟩
+  -- Use a strictly positive parameter bound even when `S = 0`.
+  let B := 2 * L * (S + 1)
+  have hbound (ε : ℝ) (hε : 0 < ε) : eluderDimension F ε < ⊤ ∧
+      ((eluderDimension F ε).toNat : ℝ) ≤ 3 * d * q * Real.log ((1 + (B / ε) ^ 2) * 3) := by
+    apply eluderDimension_le_of_length_le
+    intro xs hxs
+    refine length_le_explicit (show 0 < S + 1 by positivity) hφ ?_ hε hxs
+    intro f hf
+    obtain ⟨ρ, hρ, heq⟩ := hF f hf
+    exact ⟨ρ, hρ.trans (le_add_of_nonneg_right zero_le_one), heq⟩
+  refine ⟨fun ε hε ↦ (hbound ε hε).1, ?_⟩
   rw [Asymptotics.isBigOWith_iff]
-  filter_upwards [Ioo_mem_nhdsGT hε₀] with ε hε
-  obtain ⟨hε0, hε1⟩ := hε
-  have hεle1 : ε ≤ 1 := (hε1.trans_le (min_le_left _ _)).le
-  have hεK : ε < Real.exp (-K) := hε1.trans_le (min_le_right _ _)
-  have hlogε : K < Real.log (1 / ε) := by
-    rw [one_div, Real.log_inv]
-    have := Real.log_lt_log hε0 hεK
-    rw [Real.log_exp] at this
-    linarith
-  have hlog_nonneg : 0 ≤ Real.log (1 / ε) := hK.trans hlogε.le
-  -- `log(1 + c/ε²) ≤ log(1 + c) + 2 log(1/ε)`
-  have hlogc : Real.log (1 + c / ε ^ 2) ≤ Real.log (1 + c) + 2 * Real.log (1 / ε) := by
-    have hε2 : 0 < ε ^ 2 := by positivity
-    have e : 1 + c / ε ^ 2 = (ε ^ 2 + c) * (1 / ε) ^ 2 := by field_simp
-    rw [e, Real.log_mul (by positivity) (by positivity), Real.log_pow]
-    have : ε ^ 2 ≤ 1 := pow_le_one₀ hε0.le hεle1
-    have := Real.log_le_log (by positivity) (show ε ^ 2 + c ≤ 1 + c by linarith)
-    push_cast
-    linarith
-  have hRle : R ε ≤ 17 * (d * Real.log (1 / ε)) := by
-    have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-    have : 8 * Real.log (1 + c / ε ^ 2) + 8 * Real.log 8 ≤ 17 * Real.log (1 / ε) := by
-      linarith
-    calc R ε = d * (8 * Real.log (1 + c / ε ^ 2) + 8 * Real.log 8) := rfl
-      _ ≤ d * (17 * Real.log (1 / ε)) := mul_le_mul_of_nonneg_left this hd0
-      _ = 17 * (d * Real.log (1 / ε)) := by ring
+  filter_upwards [Ioo_mem_nhdsGT (show 0 < 1 / ((1 + B ^ 2) * 3) by positivity)] with ε hε
+  obtain ⟨hε0, hεB⟩ := hε
+  have hB : (1 + B ^ 2) * 3 ≤ 1 / ε := (le_one_div (by positivity) hε0).2 hεB.le
+  have hone : 1 ≤ 1 / ε := le_trans (by linarith [sq_nonneg B]) hB
+  have hcube : (1 + (B / ε) ^ 2) * 3 ≤ (1 / ε) ^ 3 := by
+    calc
+      _ ≤ (1 + B ^ 2) * 3 * (1 / ε) ^ 2 := by
+        rw [← mul_one_div B ε, mul_pow]
+        linarith [one_le_pow₀ (n := 2) hone]
+      _ ≤ 1 / ε * (1 / ε) ^ 2 := mul_le_mul_of_nonneg_right hB (sq_nonneg _)
+      _ = _ := by ring
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _),
-    Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg d) hlog_nonneg)]
-  exact (htoNat ε hε0).trans hRle
+    Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg d) (Real.log_nonneg hone))]
+  refine (hbound ε hε0).2.trans ?_
+  calc
+    _ ≤ 3 * d * q * Real.log ((1 / ε) ^ 3) :=
+      mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) hcube) (by positivity)
+    _ = _ := by rw [Real.log_pow]; push_cast; ring
 
 /-- **Eluder dimension of linear models.** Let `X` be a set, let `p` be a natural number, let `C_θ`
 and `C_φ` be real numbers, let `φ : X → ℝ^p` satisfy `‖φ(x)‖₂ ≤ C_φ` for every `x ∈ X`, and let
@@ -657,13 +555,7 @@ public theorem eluderDimension_linear_le {A : Type u} {p : ℕ}
         rw [hf, hg, hf0, hg0, inner_zero_right, sub_zero, abs_zero] at hgap
         linarith
     exact length_le_explicit hCθ hφ hF hε ⟨ε', hεε', hind⟩
-  have hdim : eluderDimension F ε ≤ (⌊R + 1⌋₊ : ℕ∞) := by
-    refine sSup_le fun n ⟨xs, hxs, hn⟩ ↦ ?_
-    rw [hn, Nat.cast_le]
-    exact Nat.le_floor ((hlen xs hxs).trans (by linarith))
-  refine ⟨hdim.trans_lt (ENat.natCast_lt_top _), ?_⟩
-  have h := ENat.toNat_le_toNat hdim (ENat.natCast_ne_top _)
-  rw [ENat.toNat_natCast] at h
-  exact (Nat.cast_le.2 h).trans (Nat.floor_le (by linarith))
+  obtain ⟨hfin, hle⟩ := eluderDimension_le_of_length_le hlen
+  exact ⟨hfin, hle.trans (le_add_of_nonneg_right zero_le_one)⟩
 
 end Cslib.MachineLearning.EluderDimension

@@ -19,6 +19,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.RingTheory.FiniteType
 public import MathlibExt.GroupTheory.ResiduallyFiniteP
 import Mathlib.Algebra.Algebra.ZMod
 import Mathlib.RingTheory.Flat.TorsionFree
@@ -107,7 +108,7 @@ private theorem large_primes (R : Type*) [CommRing R] [IsDomain R] [CharZero R]
   change algebraMap ℤ R (p : ℤ) ∈ q.asIdeal at hpq
   simpa only [map_natCast] using hpq
 
-private theorem finite_residue (R : Type*) [CommRing R] [Algebra.FiniteType ℤ R]
+theorem finite_residue (R : Type*) [CommRing R] [Algebra.FiniteType ℤ R]
     (p : ℕ) (hp : p.Prime) (m : Ideal R) (hm : m.IsMaximal)
     (hpm : (p : R) ∈ m) : Finite (R ⧸ m) := by
   have : m.IsMaximal := hm
@@ -127,7 +128,7 @@ private theorem finite_residue (R : Type*) [CommRing R] [Algebra.FiniteType ℤ 
   exact Module.finite_of_finite (ZMod p)
 
 open scoped Pointwise in
-private theorem coefficient_ring {K : Type} [Field K] {n : ℕ}
+theorem coefficient_ring {K : Type} [Field K] {n : ℕ}
     (G : Subgroup (Matrix.GeneralLinearGroup (Fin n) K)) (hFG : Group.FG G) :
     ∃ B : Subalgebra ℤ K, Algebra.FiniteType ℤ B ∧
       ∃ φ : G →* Matrix.GeneralLinearGroup (Fin n) B, Function.Injective φ := by
@@ -228,7 +229,7 @@ private theorem congruence_step {R : Type*} [CommRing R] {n : Type*}
     rw [← Matrix.diagonal_natCast, Matrix.mul_diagonal]
     exact Ideal.mul_mem_right _ _ hdeep
 
-private theorem congruence_iter {R : Type*} [CommRing R] {n : Type*}
+theorem congruence_iter {R : Type*} [CommRing R] {n : Type*}
     [Fintype n] [DecidableEq n] (I : Ideal R) (p : ℕ) (hIp : (p : R) ∈ I)
     (A : Matrix n n R) (hA : ∀ i j, (A - 1) i j ∈ I) (k : ℕ) :
     ∀ i j, (A ^ p ^ k - 1) i j ∈ I ^ (k + 1) := by

@@ -304,7 +304,7 @@ theorem outcomeProb_of_dvd {Y : Type*} [Fintype Y] [DecidableEq Y] {q r : ℕ} {
   have hpow : (Complex.exp (2 * Real.pi * Complex.I / (s : ℂ))) ^ s = 1 :=
     hprim.pow_eq_one
   have hsum := MathlibExt.Quantum.RootsFilter.roots_filter
-    (Complex.exp (2 * Real.pi * Complex.I / (s : ℂ))) hs_pos hpow (c : ℕ)
+    (Complex.exp (2 * Real.pi * Complex.I / (s : ℂ))) hpow (c : ℕ)
   have hiff : (Complex.exp (2 * Real.pi * Complex.I / (s : ℂ))) ^ (c : ℕ) = 1 ↔
       s ∣ (c : ℕ) :=
     hprim.pow_eq_one_iff_dvd (c : ℕ)

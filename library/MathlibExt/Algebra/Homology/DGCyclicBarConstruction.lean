@@ -15,9 +15,10 @@ import MathlibExt.AlgebraicTopology.SimplicialObject.DataRev
 /-!
 # The cyclic bar of a DG algebra
 
-Use the two-sided monadic bar on left modules. The monad appends an algebra factor on the
-right. Its two endpoint maps are right multiplication on the regular module and the left
-module action after braiding the last factor to the front.
+For a DG algebra `A` over a commutative ring `k`, `dg_cyclic_bar_model` constructs a simplicial
+cochain complex with degree-`n` term identified with `A^{⊗(n+1)}`. The faces multiply adjacent
+factors; the last face first rotates the last factor to the front with the Koszul sign. Each
+degeneracy inserts the unit after the indicated factor.
 
 Sources: J.-L. Loday, *Cyclic Homology*, second edition, §1.1; J. P. May, *The Geometry of
 Iterated Loop Spaces*, Chapter 9, Construction 9.6 (the two-sided bar).
@@ -114,9 +115,10 @@ private def regularAlg (A : C) [MonObj A] : (appendMonad A).Algebra where
     change ((α_ A A A).hom ≫ A ◁ μ[A]) ≫ μ[A] = μ[A] ▷ A ≫ μ[A]
     simp [MonObj.mul_assoc])
 
-variable [SymmetricCategory C]
+private def wrap [BraidedCategory C] (M : Mod C A) : M.X ⊗ A ⟶ M.X :=
+  (β_ M.X A).hom ≫ M.mod.smul
 
-private def wrap (M : Mod C A) : M.X ⊗ A ⟶ M.X := (β_ M.X A).hom ≫ M.mod.smul
+variable [SymmetricCategory C]
 
 private def cyclicModule (A : C) [MonObj A] : RightModule (appendMonad A) C :=
   RightModule.mk (Mod.forget A)
@@ -339,7 +341,8 @@ private def degreeIso (A : DGAlgebra k) (n : ℕ) :
     (barGenerators A).obj n ≅ tensorPower A.X (n + 1) :=
   (Mod.forget A.X).mapIso (coords A n (Mod.regular A.X))
 
-private lemma faceFirst (A : DGAlgebra k) (n : ℕ) : internalFace A n 0 =
+/-- The zeroth interior face multiplies the first two factors and leaves the tail unchanged. -/
+public lemma internalFace_zero (A : DGAlgebra k) (n : ℕ) : internalFace A n 0 =
     (α_ A.X A.X (tensorPower A.X n)).inv ≫ μ[A.X] ▷ tensorPower A.X n := by
   cases n <;> exact congrArg (_ ≫ ·) (tensorHom_id _ _)
 
@@ -358,7 +361,7 @@ private lemma middle (A : DGAlgebra k) (n : ℕ) (i : Fin (n + 1)) :
       (coords A n (Mod.regular A.X)).hom.hom =
       (coords A (n + 1) (Mod.regular A.X)).hom.hom ≫ internalFace A n 0
     refine (coords_nat A n (regularAlg A.X).a).trans ?_
-    rw [faceFirst, coords_succ A n (Mod.regular A.X)]
+    rw [internalFace_zero, coords_succ A n (Mod.regular A.X)]
     simp only [Category.assoc]
     exact congrArg ((coords A n ((shift A.X).obj (Mod.regular A.X))).hom.hom ≫ ·)
       (Iso.hom_inv_id_assoc (α_ A.X A.X (tensorPower A.X n)) (μ[A.X] ▷ tensorPower A.X n)).symm
@@ -398,7 +401,7 @@ private lemma wrapped (A : DGAlgebra k) (n : ℕ) :
     wrap ((monadPow (appendMonad A.X) n).obj M) ≫ (coords A n M).hom.hom at w
   change (eqToHom (monadPow_succ_obj_eq (appendMonad A.X) n M)).hom ≫
     wrap ((monadPow (appendMonad A.X) n).obj M) ≫ (coords A n M).hom.hom = _
-  rw [← w, ← Category.assoc, split_coords A n M, rotation_split, faceFirst]
+  rw [← w, ← Category.assoc, split_coords A n M, rotation_split, internalFace_zero]
   have hs : (splitLast A.X (n + 1)).hom = A.X ◁ (splitLast A.X n).hom ≫
       (α_ A.X (tensorPower A.X n) A.X).inv := rfl
   rw [hs]

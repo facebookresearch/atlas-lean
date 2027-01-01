@@ -10,17 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CapacitatedLotSizingSetupTimesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.Hall.Multiplicity
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Positivity
@@ -28,16 +22,16 @@ import Mathlib.Tactic.Positivity
 /-!
 # Capacitated lot sizing with setup times belongs to NP
 
-For binary input data and nonnegative real production quantities, feasibility has a
-polynomial-time verifier with certificate length bounded by a cubic in the input bit length.
+For binary input data and nonnegative real production quantities, the polynomial-time verifier
+checks a table of integral workloads. Each well-formed feasible instance has an accepted table
+whose encoded length is bounded by a cubic in the length of the canonical instance encoding.
 The verifier rejects undecodable inputs and instances with inconsistent list lengths.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CapacitatedLotSizingSetupTimes
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory Finset
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt BitstringEncoding Finset
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### Assigning integral units to periods -/
 
@@ -263,316 +257,106 @@ private theorem lotValid.complete {i : Lot} (h : CapacitatedLotSizingSetupTimesF
     unfold w
     split_ifs <;> omega
 
-/-! ### Indexed checks on the raw frames -/
+/-! ### Checking a decoded workload table -/
 
--- Loop bounds come from actual frames, never from a binary number. The sum of a tabulated
--- list is the target field of the PARTITION reduction, also for noncanonical payloads.
+private def lotPrefix (periods row : List ℕ) (t : ℕ) : ℕ :=
+  (periods.map fun u => if u ≤ t then row.getD u 0 else 0).sum
 
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits)
+-- Use the actual list lengths for the loops, never the binary period count.
+private def lotCheck (q : Lot × List (List ℕ)) : Bool :=
+  let i := q.1
+  let items := List.range i.2.1.length
+  let periods := List.range i.2.2.length
+  let item j := i.2.1.getD j (0, 0, [])
+  let row j := q.2.getD j []
+  (decide (i.2.2.length = i.1) && i.2.1.all fun it => decide (it.2.2.length = i.1)) &&
+    (items.all fun j => periods.all fun t =>
+      let D := lotPrefix periods (item j).2.2 t
+      let W := lotPrefix periods (row j) t
+      decide ((item j).1 * D ≤ W) && (decide (D = 0) || decide (0 < W))) &&
+    periods.all fun t =>
+      let used := (items.map fun j =>
+        lotCharge (item j).1 (item j).2.1 ((row j).getD t 0)).sum
+      decide (used ≤ i.2.2.getD t 0)
 
-private def lotSpan (b : Bits) := (FrameMap.frameMarks b).length
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
-private theorem lotSpan_eq {α : Type} [BitstringEncoding α] {b : Bits} {l : List α}
-    (h : bitDecode b = some l) : lotSpan b = l.length := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  rw [lotSpan, blocks_decode_sound hb, FrameMap.frameMarks_frames, List.length_replicate]
-  exact (length_eq_of_mapM_eq_some bitDecode hm).symm
+private theorem lotCheckPoly : PolyRaw lotCheck := by
+  unfold lotCheck
+  dsimp only [lotPrefix, lotCharge]
+  fun_prop
 
-private def lotAll (b : Bits) (p : ℕ → Bool) := (List.range (lotSpan b)).all p
+-- Missing entries count as zero, and only entries in the instance's rectangle matter.
+private def lotPlan (i : Lot) (rows : List (List ℕ)) : LotPlan i := fun j t =>
+  (rows.getD j.val []).getD t.val 0
 
-private theorem lotAll_eq {b : Bits} {n : ℕ} (h : lotSpan b = n) (p : ℕ → Bool) :
-    lotAll b p = true ↔ ∀ k : Fin n, p k.val = true := by
-  simp [lotAll, h, Fin.forall_iff]
-
-private def lotSum (b : Bits) (f : ℕ → Bits) :=
-  encodeNat (∑ k : Fin (lotSpan b), decodeNat (f k.val))
-
-private theorem lotSum_eq {b : Bits} {n : ℕ} (h : lotSpan b = n) (f : ℕ → Bits) :
-    decodeNat (lotSum b f) = ∑ k : Fin n, decodeNat (f k.val) := by
-  subst n
-  exact decode_encodeNat _
-
-private theorem lotIndexPoly : IsPolyTime (fun s => encodeNat (firstFrame s).length) := by
-  have h := (polyFirstFrame.comp CardinalitySubsetSum.polyFramedLength).comp polyFirstFrame
-  convert h using 2 with s
-  simpa using (firstFrame_delimit (encodeNat (firstFrame s).length) []).symm
-
-private theorem lotAllPoly {b : Bits → Bits} (hb : IsPolyTime b)
-    {p : Bits → ℕ → Bool} (hp : IsPolyTime fun s => p (afterFrame s) (firstFrame s).length) :
-    IsPolyTime fun s => lotAll (b s) (p s) := by
-  have hi : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  have h := polyTabulate (hb.comp (polyScan FrameMap.marksStep (fun _ => []) false)) hi
-    (f := fun k s => if p s k.length then [] else [false])
-    (polyIte hp (polyConst []) (polyConst [false]))
-  convert h.comp polyIsEmpty using 2 with s
-  apply Bool.eq_iff_iff.mpr
-  simp [lotAll, lotSpan, FrameMap.frameMarks, List.flatMap_eq_nil_iff]
-
-private theorem lotSumPoly {b : Bits → Bits} (hb : IsPolyTime b)
-    {f : Bits → ℕ → Bits} (hf : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
-    IsPolyTime fun s => lotSum (b s) (f s) := by
-  have hi : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  have h := polyTabulate (hb.comp (polyScan FrameMap.marksStep (fun _ => []) false)) hi
-    (f := fun k s => delimit (f s k.length)) (hf.comp polyDelimit)
-  convert (h.comp Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp polyFirstFrame
-    using 2 with s
-  let l := (List.range (lotSpan (b s))).map (f s)
-  have he : (List.range (lotSpan (b s))).flatMap
-      (fun i => delimit (f (id s) (List.replicate i false).length)) = (l.map delimit).flatten := by
-    simp [l, List.flatMap_def, Function.comp_def]
-  simp only [Function.comp_apply]
-  unfold lotSpan FrameMap.frameMarks at he
-  rw [he, Partition.reduceToSubsetSum, decode_list_nat, undelimitBlocks_flatten_delimit]
-  simp only [Option.map_some, Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, lotSum]
-  rw [Fin.sum_univ_def]
-  have hl : (List.finRange (lotSpan (b s))).map Fin.val = List.range (lotSpan (b s)) := by
-    simp
-  simp only [l, ← hl, List.map_map, Function.comp_def]
-
-private def lotPrefix (periods t row : Bits) :=
-  lotSum periods fun u => if decide (decodeNat t < decodeNat (encodeNat u)) then []
-    else frameAt (encodeNat u) row
-
-private def lotRow (periods item row t : Bits) :=
-  let D := lotPrefix periods t (afterFrame (afterFrame item))
-  let W := lotPrefix periods t row
-  let required := encodeNat (decodeNat (firstFrame item) * decodeNat D)
-  !decide (decodeNat W < decodeNat required) &&
-    (decide (decodeNat D = 0) || decide (0 < decodeNat W))
-
-private def lotCost (item work : Bits) :=
-  let time := if decide (decodeNat (firstFrame item) = 0) then [] else work
-  let setup := if decide (decodeNat work = 0) then [] else firstFrame (afterFrame item)
-  encodeNat (decodeNat time + decodeNat setup)
-
-private def lotColumn (items periods w t : Bits) :=
-  let used := lotSum items fun j => lotCost (frameAt (encodeNat j) items)
-    (frameAt t (frameAt (encodeNat j) w))
-  !decide (decodeNat (frameAt t periods) < decodeNat used)
-
--- All words are allowed as certificates: frame lookup and natural decoding are total.
-private def lotCheck (x w : Bits) :=
-  let items := firstFrame (afterFrame x)
-  let periods := afterFrame (afterFrame x)
-  (bitDecode (α := Lot) x).isSome && frameCountEq (firstFrame x) periods &&
-    (lotAll items fun j =>
-      let item := frameAt (encodeNat j) items
-      frameCountEq (firstFrame x) (afterFrame (afterFrame item)) &&
-        lotAll periods fun t => lotRow periods item (frameAt (encodeNat j) w) (encodeNat t)) &&
-    lotAll periods fun t => lotColumn items periods w (encodeNat t)
-
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-private theorem lotPrefixPoly {p t r : Bits → Bits} (hp : IsPolyTime p)
-    (ht : IsPolyTime t) (hr : IsPolyTime r) : IsPolyTime fun s => lotPrefix (p s) (t s) (r s) := by
-  unfold lotPrefix
-  apply lotSumPoly hp
-  exact polyIte (polyNatLt (polyAfterFrame.comp ht) lotIndexPoly) (polyConst [])
-    (polyFrameAt lotIndexPoly (polyAfterFrame.comp hr))
-
-private theorem lotRowPoly {p i r t : Bits → Bits} (hp : IsPolyTime p)
-    (hi : IsPolyTime i) (hr : IsPolyTime r) (ht : IsPolyTime t) :
-    IsPolyTime fun s => lotRow (p s) (i s) (r s) (t s) := by
-  have hD := lotPrefixPoly hp ht ((hi.comp polyAfterFrame).comp polyAfterFrame)
-  have hW := lotPrefixPoly hp ht hr
-  exact combine Bool.and (polyNotB (polyNatLt hW (polyEncodeMul (hi.comp polyFirstFrame) hD)))
-    (combine Bool.or (polyNatEq hD (polyConst [])) (polyNatLt (polyConst []) hW))
-
-private theorem lotColumnPoly {i p w t : Bits → Bits} (hi : IsPolyTime i)
-    (hp : IsPolyTime p) (hw : IsPolyTime w) (ht : IsPolyTime t) :
-    IsPolyTime fun s => lotColumn (i s) (p s) (w s) (t s) := by
-  unfold lotColumn
-  refine polyNotB (polyNatLt (polyFrameAt ht hp) (lotSumPoly hi ?_))
-  have hitem := polyFrameAt lotIndexPoly (polyAfterFrame.comp hi)
-  have hwork := polyFrameAt (polyAfterFrame.comp ht)
-    (polyFrameAt lotIndexPoly (polyAfterFrame.comp hw))
-  exact polyEncodeAdd
-    (polyIte (polyNatEq (hitem.comp polyFirstFrame) (polyConst [])) (polyConst []) hwork)
-    (polyIte (polyNatEq hwork (polyConst [])) (polyConst [])
-      ((hitem.comp polyAfterFrame).comp polyFirstFrame))
-
-private theorem lotCheckPoly : IsPolyTime (fun q : Bits × Bits => lotCheck q.1 q.2) := by
-  have hn := polyDecodable_nat
-  have hl := polyDecodable_list hn
-  have hd : PolyDecodable Lot := polyDecodable_prod hn (polyDecodable_prod
-    (polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hl))) hl)
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hi := (hx.comp polyAfterFrame).comp polyFirstFrame
-  have hp := (hx.comp polyAfterFrame).comp polyAfterFrame
-  have ht := hx.comp polyFirstFrame
-  have check : IsPolyTime fun s => lotCheck (unframeBits (firstFrame s))
-      (unframeBits (afterFrame s)) := by
-    unfold lotCheck
-    refine combine Bool.and (combine Bool.and (combine Bool.and (hd _ hx)
-      (polyFrameCountEq ht hp)) (lotAllPoly hi ?_)) (lotAllPoly hp ?_)
-    · have hitem := polyFrameAt lotIndexPoly (polyAfterFrame.comp hi)
-      have hrow := polyFrameAt lotIndexPoly (polyAfterFrame.comp hw)
-      have hper := polyAfterFrame.comp hp
-      exact combine Bool.and (polyFrameCountEq (polyAfterFrame.comp ht)
-        ((hitem.comp polyAfterFrame).comp polyAfterFrame))
-        (lotAllPoly hper (lotRowPoly (polyAfterFrame.comp hper) (polyAfterFrame.comp hitem)
-          (polyAfterFrame.comp hrow) lotIndexPoly))
-    · exact lotColumnPoly (polyAfterFrame.comp hi) (polyAfterFrame.comp hp)
-        (polyAfterFrame.comp hw) lotIndexPoly
-  refine polyFromRaw check ?_
-  rintro ⟨x, w⟩
-  change lotCheck (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w)))
-    (unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = lotCheck x w
-  simp [unframeBits_encode]
-
-/-! ### Agreement with the integer inequalities -/
-
-private def lotPlan (i : Lot) (w : Bits) : LotPlan i := fun j t =>
-  decodeNat (frameAt (encodeNat t.val) (frameAt (encodeNat j.val) w))
-
-private theorem lotEntry {α : Type} [BitstringEncoding α] {b : Bits} {l : List α}
-    (h : bitDecode b = some l) {k : ℕ} (hk : k < l.length) :
-    bitDecode (frameAt (encodeNat k) b) = some l[k] := by
-  simpa only [decode_encodeNat] using frameAt_decode h (j := encodeNat k)
-    (by simpa only [decode_encodeNat] using hk)
-
-private theorem lotRead {b : Bits} {l : List ℕ} (h : bitDecode b = some l)
-    {k : ℕ} (hk : k < l.length) : decodeNat (frameAt (encodeNat k) b) = l.getD k 0 := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact Option.some.inj (lotEntry h hk)
-
-private theorem lotPrefix_eq {p : Bits} {n : ℕ} (hp : lotSpan p = n) (t : Fin n)
-    (r : Bits) : decodeNat (lotPrefix p (encodeNat t.val) r) =
-      ∑ u ∈ univ.filter (· ≤ t), decodeNat (frameAt (encodeNat u.val) r) := by
-  simp only [lotPrefix, lotSum_eq hp, decode_encodeNat, sum_filter]
-  apply sum_congr rfl
-  intro u _
-  by_cases h : u ≤ t
-  · simp [h, not_lt.mpr (show u.val ≤ t.val from h)]
-  · simp only [h, ite_false, show t.val < u.val from lt_of_not_ge h, decide_true, ite_true]
-    rfl
-
-private theorem lotRow_eq {i : Lot} {p item : Bits} (hp : lotSpan p = i.1)
-    (j : Fin i.2.1.length) (t : Fin i.1) (w : Bits) (hi : bitDecode item = some (i.2.1.get j))
-    (hl : (i.2.1.get j).2.2.length = i.1) :
-    lotRow p item (frameAt (encodeNat j.val) w) (encodeNat t.val) = true ↔
-      let D := ∑ u ∈ univ.filter (· ≤ t), lotDemand i j u
-      let W := ∑ u ∈ univ.filter (· ≤ t), lotPlan i w j u
-      (i.2.1.get j).1 * D ≤ W ∧ (D = 0 ∨ 0 < W) := by
-  have ha : decodeNat (firstFrame item) = (i.2.1.get j).1 :=
-    Option.some.inj (decode_pair_fields hi).1
-  have hd := (decode_pair_fields (decode_pair_fields hi).2).2
-  have he : decodeNat (lotPrefix p (encodeNat t.val) (afterFrame (afterFrame item))) =
-      ∑ u ∈ univ.filter (· ≤ t), lotDemand i j u := by
-    rw [lotPrefix_eq hp t]
-    exact sum_congr rfl fun u _ => lotRead hd (hl.symm ▸ u.isLt)
-  simp only [lotRow, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    decide_eq_true_eq, decode_encodeNat, ha, he, lotPrefix_eq hp t, not_lt, lotPlan]
-
-private theorem lotCost_eq {b : Bits} {it : ℕ × ℕ × List ℕ} (h : bitDecode b = some it)
-    (v : Bits) : decodeNat (lotCost b v) = lotCharge it.1 it.2.1 (decodeNat v) := by
-  have ha : decodeNat (firstFrame b) = it.1 := Option.some.inj (decode_pair_fields h).1
-  have hs : decodeNat (firstFrame (afterFrame b)) = it.2.1 :=
-    Option.some.inj (decode_pair_fields (decode_pair_fields h).2).1
-  simp only [lotCost, decode_encodeNat, ha, apply_ite decodeNat, hs, decide_eq_true_eq, lotCharge]
-  rfl
-
-private theorem lotColumn_eq {i : Lot} {b p : Bits} (hi : bitDecode b = some i.2.1)
-    (hp : bitDecode p = some i.2.2) (hl : i.2.2.length = i.1) (w : Bits) (t : Fin i.1) :
-    lotColumn b p w (encodeNat t.val) = true ↔
-      ∑ j, lotCharge (i.2.1.get j).1 (i.2.1.get j).2.1 (lotPlan i w j t) ≤ lotCap i t := by
-  have ht : t.val < i.2.2.length := hl.symm ▸ t.isLt
-  simp only [lotColumn, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    lotSum_eq (lotSpan_eq hi), lotRead hp ht]
-  refine iff_of_eq (congrArg (· ≤ lotCap i t) (sum_congr rfl ?_))
-  exact fun j _ => lotCost_eq (lotEntry hi j.isLt) _
-
-private theorem lotCheck_eq {i : Lot} {x : Bits} (hx : bitDecode x = some i) (w : Bits) :
-    lotCheck x w = true ↔ WellFormed i ∧ lotValid i (lotPlan i w) := by
-  have ht : decodeNat (firstFrame x) = i.1 := Option.some.inj (decode_pair_fields hx).1
-  obtain ⟨hi, hp⟩ := decode_pair_fields (decode_pair_fields hx).2
-  have hit (j : Fin i.2.1.length) :
-      bitDecode (frameAt (encodeNat j.val) (firstFrame (afterFrame x))) = some (i.2.1.get j) :=
-    lotEntry hi j.isLt
-  have hlen (j : Fin i.2.1.length) := frameCountEq_decode
-    (decode_pair_fields (decode_pair_fields (hit j)).2).2 (firstFrame x)
-  simp only [lotCheck, hx, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    frameCountEq_decode hp, ht, decide_eq_true_eq, lotAll_eq (lotSpan_eq hi), hlen]
-  by_cases hl : i.2.2.length = i.1
-  · have hn := (lotSpan_eq hp).trans hl
-    simp only [lotAll_eq hn, lotColumn_eq hi hp hl]
-    constructor
-    · rintro ⟨⟨-, h⟩, hc⟩
-      refine ⟨⟨hl, ?_⟩, fun j t => (lotRow_eq hn j t w (hit j) (h j).1).mp ((h j).2 t), hc⟩
-      intro it hm
-      obtain ⟨j, rfl⟩ := List.mem_iff_get.mp hm
-      exact (h j).1
-    · rintro ⟨hw, h, hc⟩
-      refine ⟨⟨hl, fun j => ?_⟩, hc⟩
-      have hj := hw.2 _ (List.get_mem _ j)
-      exact ⟨hj, fun t => (lotRow_eq hn j t w (hit j) hj).mpr (h j t)⟩
-  · simp [hl, WellFormed]
+private theorem lotCheck_eq (i : Lot) (rows : List (List ℕ)) :
+    lotCheck (i, rows) = true ↔ WellFormed i ∧ lotValid i (lotPlan i rows) := by
+  by_cases h : i.2.2.length = i.1
+  · have item (j : Fin i.2.1.length) : i.2.1.getD j.val (0, 0, []) = i.2.1.get j :=
+      List.getD_eq_getElem _ _ j.isLt
+    simp only [lotCheck, lotPrefix, h, ← List.map_coe_finRange_eq_range, List.all_map,
+      List.map_map, Function.comp_def, List.all_eq_true, List.mem_finRange, true_implies,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, item, WellFormed, lotValid,
+      lotDemand, lotCap, lotPlan, sum_filter, Fin.le_def, Fin.sum_univ_def, and_assoc]
+  · simp [lotCheck, WellFormed, h]
 
 /-! ### Size and membership -/
 
-private def lotWitness {i : Lot} (w : LotPlan i) := bitEncode (List.ofFn fun j => List.ofFn (w j))
+private def lotWitness {i : Lot} (w : LotPlan i) := List.ofFn fun j => List.ofFn (w j)
 
 private theorem lotWitness_eq {i : Lot} (w : LotPlan i) : lotPlan i (lotWitness w) = w := by
   funext j t
-  have hrow := lotEntry (bitDecode_bitEncode (List.ofFn fun k => List.ofFn (w k)))
-    (k := j.val) (by simp)
-  rw [List.getElem_ofFn] at hrow
-  have he := lotEntry hrow (k := t.val) (by simp)
-  rw [List.getElem_ofFn] at he
-  exact Option.some.inj he
+  simp [lotPlan, lotWitness, List.getD]
 
-private theorem lotWitness_bound {x : Bits} {i : Lot} (hx : bitDecode x = some i)
-    (hw : WellFormed i) {w : LotPlan i} (hb : ∀ j t, w j t ≤ lotCap i t + 1) :
-    (lotWitness w).length ≤ x.length * (2 * (x.length * (2 * (x.length + 2) + 1)) + 1) := by
-  have hj : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  have hp := (decode_pair_fields (decode_pair_fields hx).2).2
-  have hl : (afterFrame (afterFrame x)).length ≤ x.length :=
-    (length_afterFrame_le _).trans (length_afterFrame_le _)
-  have ht : i.1 ≤ x.length := hw.1 ▸ (decoded_list_length_le hp).trans hl
-  have hs := sum_le_of_decode (fun n : ℕ => n.size - 1) (by
-    intro b n hn
-    have h := MaximumWeightConnectedSubgraph.size_decodeNat_le b
-    rw [Option.some.inj hn] at h
-    omega) hp
-  have hcap (t : Fin i.1) : (lotCap i t).size ≤ x.length + 1 := by
-    have hlt : t.val < i.2.2.length := hw.1.symm ▸ t.isLt
-    have h := (List.le_sum_of_mem (List.mem_map_of_mem (f := fun n : ℕ => n.size - 1)
-      (List.getElem_mem hlt))).trans (hs.trans hl)
-    rw [lotCap, List.getD_eq_getElem _ _ hlt]
-    omega
-  let m := x.length * (2 * (x.length + 2) + 1)
-  refine (MaximumWeightConnectedSubgraph.length_encode_list_le m
-    (List.ofFn fun j => List.ofFn (w j)) ?_).trans (Nat.mul_le_mul_right _ (by simpa using hj))
+private theorem lotWitness_bound {i : Lot} (hw : WellFormed i) {w : LotPlan i}
+    (hb : ∀ j t, w j t ≤ lotCap i t + 1) :
+    let n := (bitEncode i).length
+    (bitEncode (lotWitness w)).length ≤ n * (2 * (n * (2 * (n + 2) + 1)) + 1) := by
+  intro n
+  have hi := PolyRaw.length_encode_snd_le i
+  have hp := (PolyRaw.length_encode_snd_le i.2).trans hi
+  have hj : i.2.1.length ≤ n :=
+    (PolyRaw.length_le_encode_list _).trans ((PolyRaw.length_encode_fst_le i.2).trans hi)
+  have ht : i.1 ≤ n := hw.1 ▸ (PolyRaw.length_le_encode_list _).trans hp
+  refine (PolyRaw.length_encode_list_le (lotWitness w) (n * (2 * (n + 2) + 1)) ?_).trans
+    (Nat.mul_le_mul_right _ (by simpa [lotWitness] using hj))
   intro row hr
   obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-  refine (list_nat_encode_length_le _ (x.length + 2) ?_).trans
+  refine (PolyRaw.length_encode_list_le _ (n + 2) ?_).trans
     (Nat.mul_le_mul_right _ (by simpa using ht))
-  intro n hn
-  obtain ⟨t, rfl⟩ := List.mem_ofFn.mp hn
-  have h₁ := Nat.size_le.mp (hcap t)
-  have h₂ := hb j t
-  rw [Nat.size_le, pow_succ]
-  omega
+  intro a ha
+  obtain ⟨t, rfl⟩ := List.mem_ofFn.mp ha
+  have hc : (bitEncode (lotCap i t)).length ≤ n :=
+    (PolyRaw.length_encode_getD_le i.2.2 t.val 0).trans hp
+  exact (PolyRaw.length_encode_nat_mono (hb j t)).trans
+    ((PolyRaw.length_encode_add_le _ _).trans (Nat.add_le_add_right hc 2))
 
 /-- **MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem capacitatedLotSizingSetupTimes_mem_NP :
     capacitatedLotSizingSetupTimesDec ∈ Cslib.Complexity.NP := by
   classical
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have dn := polyDecodable_nat
+  have dl := polyDecodable_list dn
+  have hc : PolyCanonical Lot := polyCanonical_prod cn (polyCanonical_prod
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cl))) cl)
+  have hd : PolyDecodable Lot := polyDecodable_prod dn (polyDecodable_prod
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dl))) dl)
   let X := Polynomial.X (R := ℕ)
-  refine ⟨X * (2 * (X * (2 * (X + 2) + 1)) + 1), _, lotCheckPoly, fun x => ?_⟩
-  cases hx : bitDecode (α := Lot) x with
-  | none => simp [capacitatedLotSizingSetupTimesDec, lotCheck, hx]
-  | some i =>
-    simp only [capacitatedLotSizingSetupTimesDec, hx, decide_eq_true_eq, lotCheck_eq hx]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, hv, hb⟩ := lotValid.complete hf
-      exact ⟨lotWitness w, by simpa [X] using lotWitness_bound hx hw hb,
-        hw, by rwa [lotWitness_eq]⟩
-    · rintro ⟨w, -, hw, hv⟩
-      exact ⟨hw, hv.sound⟩
+  refine mem_NP_of_polyRaw hc hd (polyCanonical_list cl) (polyDecodable_list dl)
+    (P := fun i => WellFormed i ∧ CapacitatedLotSizingSetupTimesFeasible i) ?_ lotCheckPoly ?_
+    (X * (2 * (X * (2 * (X + 2) + 1)) + 1)) ?_
+  · intro x
+    cases hx : bitDecode (α := Lot) x <;> simp [capacitatedLotSizingSetupTimesDec, hx]
+  · intro i rows h
+    obtain ⟨hw, hv⟩ := (lotCheck_eq i rows).mp h
+    exact ⟨hw, hv.sound⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨w, hv, hb⟩ := lotValid.complete hf
+    refine ⟨lotWitness w, (lotCheck_eq _ _).mpr ⟨hw, by rwa [lotWitness_eq]⟩, ?_⟩
+    simpa [X] using lotWitness_bound hw hb
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedLotSizingSetupTimes

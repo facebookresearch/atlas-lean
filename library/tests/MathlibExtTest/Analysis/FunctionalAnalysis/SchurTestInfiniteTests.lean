@@ -70,7 +70,7 @@ example : schurInfOperator (fun i j : ℕ => if i = j then (1 : ℝ) else 0)
 example : ‖schurInfOperator (fun i j : ℕ => if i = j then (1 : ℝ) else 0)
     diagOne_row_summable (fun i => le_of_eq (diagOne_row_sum i))
     diagOne_col_summable (fun j => le_of_eq (diagOne_col_sum j))‖ ≤ 1 :=
-  norm_schurInfOperator_le_of_le _ (by norm_num) diagOne_row_summable
+  norm_schurInfOperator_le_of_le _ diagOne_row_summable
     (fun i => le_of_eq (diagOne_row_sum i)) diagOne_col_summable
     (fun j => le_of_eq (diagOne_col_sum j))
 
@@ -140,7 +140,7 @@ example (x : ℓ²(ℕ, ℝ)) (i : ℕ) :
 example : ‖schurInfOperator (fun i j : ℕ => if i = j then (1 / 2 : ℝ) ^ i else 0)
     diagGeom_row_summable diagGeom_row_sum_le
     diagGeom_col_summable diagGeom_col_sum_le‖ ≤ 1 :=
-  norm_schurInfOperator_le_of_le _ (by norm_num) diagGeom_row_summable
+  norm_schurInfOperator_le_of_le _ diagGeom_row_summable
     diagGeom_row_sum_le diagGeom_col_summable diagGeom_col_sum_le
 
 /-- Row summability for the dyadic matrix `(1/2)^(i+j)`. -/
@@ -206,7 +206,7 @@ example (i : ℕ) :
 example : ‖schurInfOperator (fun i j : ℕ => (1 / 2 : ℝ) ^ (i + j))
     dyadic_row_summable dyadic_row_sum_le
     dyadic_col_summable dyadic_col_sum_le‖ ≤ 2 :=
-  norm_schurInfOperator_le_of_le _ (by norm_num) dyadic_row_summable
+  norm_schurInfOperator_le_of_le _ dyadic_row_summable
     dyadic_row_sum_le dyadic_col_summable dyadic_col_sum_le
 
 /-- The dyadic operator is self-adjoint: its matrix is real and symmetric,

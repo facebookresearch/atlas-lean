@@ -158,66 +158,6 @@ theorem scheffe_lemma {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
     (ENNReal.add_ne_top.mpr ⟨hg.eLpNorm_lt_top.ne, hg.eLpNorm_lt_top.ne⟩)
     C_le_liminf
 
-/-- If `f n → g` in `L¹`, then the `L¹` norms converge:
-`‖f n‖₁ → ‖g‖₁`. This is the reverse triangle inequality for `eLpNorm`. -/
-private theorem tendsto_eLpNorm_of_tendsto_eLpNorm_sub {α : Type*} {m : MeasurableSpace α}
-    {μ : Measure α} {f : ℕ → α → ℝ} {g : α → ℝ}
-    (hg_ne_top : eLpNorm g 1 μ ≠ ⊤)
-    (h : Tendsto (fun n => eLpNorm (f n - g) 1 μ) atTop (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (f n) 1 μ) atTop (𝓝 (eLpNorm g 1 μ)) := by
-  rw [ENNReal.tendsto_nhds hg_ne_top]
-  intro ε hε
-  rw [ENNReal.tendsto_nhds_zero] at h
-  filter_upwards [h ε hε] with n hn
-  refine ⟨?_, ?_⟩
-  · have h1 : eLpNorm g 1 μ ≤ eLpNorm (f n) 1 μ + ε := by
-      calc eLpNorm g 1 μ
-          = eLpNorm ((g - f n) + f n) 1 μ := by ring_nf
-        _ ≤ eLpNorm (g - f n) 1 μ + eLpNorm (f n) 1 μ :=
-            eLpNorm_add_le le_rfl
-        _ = eLpNorm (f n - g) 1 μ + eLpNorm (f n) 1 μ := by
-            rw [show g - f n = -(f n - g) from by ring, eLpNorm_neg]
-        _ ≤ ε + eLpNorm (f n) 1 μ := by gcongr
-        _ = eLpNorm (f n) 1 μ + ε := add_comm _ _
-    exact tsub_le_iff_right.mpr h1
-  · calc eLpNorm (f n) 1 μ
-        = eLpNorm ((f n - g) + g) 1 μ := by ring_nf
-      _ ≤ eLpNorm (f n - g) 1 μ + eLpNorm g 1 μ :=
-          eLpNorm_add_le le_rfl
-      _ ≤ ε + eLpNorm g 1 μ := by gcongr
-      _ = eLpNorm g 1 μ + ε := add_comm _ _
-
-/-- If `f n → g` in `L¹` and `f n, g` are in `L¹`, then the `eLpNorm`s of
-`f n` are uniformly bounded by some `C : ℝ≥0`. -/
-private theorem eLpNorm_uniformly_bounded_of_tendsto_eLpNorm_sub {α : Type*}
-    {m : MeasurableSpace α} {μ : Measure α} {f : ℕ → α → ℝ} {g : α → ℝ}
-    (hf : ∀ n, MemLp (f n) 1 μ) (hg : MemLp g 1 μ)
-    (hL1 : Tendsto (fun n => eLpNorm (f n - g) 1 μ) atTop (𝓝 0)) :
-    ∃ C : ℝ≥0, ∀ i, eLpNorm (f i) 1 μ ≤ C := by
-  rw [ENNReal.tendsto_nhds_zero] at hL1
-  obtain ⟨N, hN⟩ := (hL1 1 one_pos).exists_forall_of_atTop
-  have hg_ne : eLpNorm g 1 μ ≠ ⊤ := hg.eLpNorm_lt_top.ne
-  set Ctail : ℝ≥0 := 1 + (eLpNorm g 1 μ).toNNReal
-  set Cinit : ℝ≥0 := (Finset.range N).sup fun n => (eLpNorm (f n) 1 μ).toNNReal
-  refine ⟨Cinit ⊔ Ctail, fun i => ?_⟩
-  by_cases hi : i < N
-  · have h1 : (eLpNorm (f i) 1 μ).toNNReal ≤ Cinit :=
-      Finset.le_sup (f := fun n => (eLpNorm (f n) 1 μ).toNNReal) (Finset.mem_range.mpr hi)
-    calc eLpNorm (f i) 1 μ
-        = ↑((eLpNorm (f i) 1 μ).toNNReal) := (ENNReal.coe_toNNReal (hf i).eLpNorm_lt_top.ne).symm
-      _ ≤ ↑Cinit := ENNReal.coe_le_coe.mpr h1
-      _ ≤ ↑(Cinit ⊔ Ctail) := ENNReal.coe_le_coe.mpr le_sup_left
-  · simp only [not_lt] at hi
-    calc eLpNorm (f i) 1 μ
-        = eLpNorm ((f i - g) + g) 1 μ := by ring_nf
-      _ ≤ eLpNorm (f i - g) 1 μ + eLpNorm g 1 μ :=
-          eLpNorm_add_le le_rfl
-      _ ≤ 1 + eLpNorm g 1 μ := by gcongr; exact hN i hi
-      _ = ↑(1 : ℝ≥0) + ↑((eLpNorm g 1 μ).toNNReal) := by
-          rw [ENNReal.coe_toNNReal hg_ne, ENNReal.coe_one]
-      _ = ↑Ctail := by push_cast; rfl
-      _ ≤ ↑(Cinit ⊔ Ctail) := ENNReal.coe_le_coe.mpr le_sup_right
-
 /-- **Scheffé's lemma for convergence in measure.** Let $\mu$ be a measure on a measurable space
 $\alpha$, let $f_n : \alpha \to \mathbb{R}$ ($n \in \mathbb{N}$) and $g : \alpha \to \mathbb{R}$ be
 in $L^1(\mu)$, and write $\|h\|_1 = \int |h| \, d\mu$. If $f_n \to g$ in $\mu$-measure (for every
@@ -260,9 +200,11 @@ theorem uniformIntegrable_of_tendstoInMeasure_of_tendsto_eLpNorm
     (hnorm : Tendsto (fun n => eLpNorm (f n) 1 μ) atTop (𝓝 (eLpNorm g 1 μ))) :
     UniformIntegrable f 1 μ := by
   have hL1 := tendsto_eLpNorm_one_of_tendstoInMeasure_of_tendsto_eLpNorm hf hg hfg hnorm
-  exact ⟨unifIntegrable_of_tendsto_Lp le_rfl ENNReal.one_ne_top hf hg hL1,
-    (iSup_le (eLpNorm_uniformly_bounded_of_tendsto_eLpNorm_sub hf hg hL1).choose_spec).trans_lt
-      ENNReal.coe_lt_top⟩
+  obtain ⟨C, hC⟩ := ((ENNReal.tendsto_toNNReal hg.eLpNorm_ne_top).comp hnorm).bddAbove_range
+  refine ⟨unifIntegrable_of_tendsto_Lp le_rfl ENNReal.one_ne_top hf hg hL1,
+    (iSup_le fun i => ?_).trans_lt (ENNReal.coe_lt_top (r := C))⟩
+  rw [← ENNReal.coe_toNNReal (hf i).eLpNorm_ne_top, ENNReal.coe_le_coe]
+  exact hC ⟨i, rfl⟩
 
 /-- **Uniform integrability equivalences.** Let $\mu$ be a finite measure on a measurable space
 $\alpha$, let $f_n : \alpha \to \mathbb{R}$ ($n \in \mathbb{N}$) and $g : \alpha \to \mathbb{R}$ be
@@ -287,8 +229,9 @@ theorem uniformIntegrable_tfae_of_tendstoInMeasure
   tfae_have 1 → 2 := fun hUI =>
     tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top
       (fun n => (hf n).aestronglyMeasurable) hg hUI.unifIntegrable hfg
-  tfae_have 2 → 3 := fun hL1 =>
-    tendsto_eLpNorm_of_tendsto_eLpNorm_sub hg.eLpNorm_lt_top.ne hL1
+  tfae_have 2 → 3 := by
+    intro hL1
+    simpa only [Lp.eNorm_toLp] using ((Lp.tendsto_Lp_iff_tendsto_eLpNorm'' f hf g hg).mpr hL1).eNorm
   tfae_have 3 → 1 := fun hnorm =>
     uniformIntegrable_of_tendstoInMeasure_of_tendsto_eLpNorm hf hg hfg hnorm
   tfae_finish

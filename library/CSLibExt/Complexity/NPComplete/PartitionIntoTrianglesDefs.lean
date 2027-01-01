@@ -14,10 +14,6 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # PARTITION INTO TRIANGLES: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PartitionIntoTrianglesWanted` use, moved here so that their proofs
-can import them.
-
 An undirected graph. The question is whether the vertices can be partitioned into triples, each
 inducing a triangle (all three pairs adjacent).
 

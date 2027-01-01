@@ -1,4 +1,5 @@
 # Ideals of multivariate power series rings
+- [Apolar ideals of cubics with quadratic tails](apolar-ideals-of-cubics-with-quadratic-tails/README.md)
 
 Extending an ideal from the coefficient ring means generating an ideal by its constant series. Testing membership in that extension involves all coefficients of a series, not just its constant term.
 

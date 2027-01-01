@@ -1,19 +1,30 @@
 # ω-like sequences in Euclidean space are copies of the naturals
 
-Let $T \subseteq \mathbb R^n$ with its [betweenness relation](affine-betweenness-structures.md) $\beta$, write $\beta^*(s, u, t)$ when $\beta(s, u, t)$ and $u \ne s, t$. A *sequence* in $T$ is a nonempty subset of a line in $T$. A sequence $Q$ is *discretely spaced* if for all distinct $s, t \in Q$ some $u \in T \setminus \{s\}$ has $\beta(s, u, t)$ and no point of $Q$ strictly between $s$ and $u$; it is *discretely infinite* if it is discretely spaced and some $s \in Q$ has, for each $u \in Q$, a point $v \in Q \setminus \{u\}$ with $\beta(s, u, v)$. A point $s \in Q$ is a *zero-point* of $Q$ if no $u, v \in Q \setminus \{s\}$ have $\beta(u, s, v)$. A discretely infinite sequence $Q$ with a zero-point is *ω-like* if every $r \in T$ with $\beta(s, r, u)$ for some $s, u \in Q \setminus \{r\}$ also has $\beta(s', r, u')$ for some $s', u' \in Q \setminus \{r\}$ such that no point of $Q$ other than $r$ lies strictly between $s'$ and $u'$. Let $P \subseteq T$ be an ω-like sequence in $T$ with zero-point $z$, and let $E \subseteq P \times P$ be its successor relation: the pairs $(u, v)$ of distinct points of $P$ with no point of $P$ strictly between them and with $\beta(z, u, v)$. Then there is an embedding of $(\mathbb N, \mathrm{succ})$ into $(P, E)$ sending $0$ to $z$, and if $T = \mathbb R^n$ this embedding is an isomorphism.
+Let $n\ge 1$ be an integer, let $T\subseteq\mathbb R^n$ carry the restriction of Euclidean betweenness, and let $P$ be an ω-like sequence in $T$ with zero-point $z$ and successor relation $E$. Write $\mathbb N=\{0,1,2,\ldots\}$ and let $\mathrm{succ}=\{(i,i+1):i\in\mathbb N\}$.
+
+There is an injective map $h\colon\mathbb N\to P$ with $h(0)=z$ such that, for all $i,j\in\mathbb N$,
+
+$$
+(i,j)\in\mathrm{succ}\quad\Longleftrightarrow\quad(h(i),h(j))\in E.
+$$
+
+If $T=\mathbb R^n$, this map is surjective and hence is an isomorphism of the two relational structures.
 
 ## Depends on
 
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [ω-like sequences and their successor relation](omega-like-sequences-and-their-successor-relation.md)
 
 ## Proof depends on
 
-None.
+- [A zero-point is the unique base point](zero-point-is-the-unique-base-point.md)
+- [Every point of an ω-like sequence has a unique successor](omega-like-sequences-have-unique-successors.md)
 
-## Expansion
+## Remarks
 
-- Prove that no discretely infinite sequence has two distinct zero-points (stated without proof in Kuusisto, Meyers and Virtema, 2013, arXiv:1310.8200v3, after Definition 4.3).
+Orient the containing line so that $z$ is the least point of $P$; all other points lie on one side of $z$ by the zero-point condition. Iterating the unique successor from $z$ gives a strictly increasing map $h$. Uniqueness of each successor ensures that $h$ also reflects the successor relation.
+
+If some $t\in P$ is omitted, then $t$ is above every $h(i)$: it is above $h(0)=z$ and cannot equal the next iterate or lie strictly between consecutive iterates. In the real coordinate on the oriented line, let $s$ be the least upper bound of the iterates. No iterate equals $s$. If $s\in P$, discrete spacing from $s$ toward $z$ gives an interval immediately below $s$ with no points of $P$, contradicting the least-upper-bound property. If $s\notin P$ and $T=\mathbb R^n$, then $s\in T$ and lies strictly between $z$ and $t$. The ω-like condition puts $s$ between two points of $P$ with no point of $P$ strictly between them. An iterate lies strictly between the lower of those two points and $s$, again a contradiction.
 
 ## Sources
 
-- A. Kuusisto, J. Meyers and J. Virtema, "Undecidable First-Order Theories of Affine Geometries", *Logical Methods in Computer Science* 9(4), 2013, paper 26, doi:10.2168/LMCS-9(4:26)2013; read as arXiv:1310.8200v3, <https://arxiv.org/abs/1310.8200v3>: Definitions 4.1 to 4.4 and 4.6, and Lemma 4.7 with its proof.
+- A. Kuusisto, J. Meyers and J. Virtema, “Undecidable First-Order Theories of Affine Geometries,” *Logical Methods in Computer Science* 9(4:26), 2013, <https://arxiv.org/pdf/1310.8200v3>, §4.1, Definition 4.6 (p. 12) and Lemma 4.7 and its proof (pp. 12–13).

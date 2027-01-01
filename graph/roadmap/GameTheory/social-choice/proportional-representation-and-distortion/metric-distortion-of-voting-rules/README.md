@@ -8,7 +8,6 @@
 - [Metric distortion of a randomized voting rule](randomized-distortion.md)
 - [No deterministic voting rule has metric distortion below three](deterministic-distortion-lower-bound-three.md)
 - [Domination graph of a candidate](domination-graph-of-a-candidate.md)
-- [Random dictatorship has metric distortion 3 - 2/n](random-dictatorship-distortion.md)
 - [Metric distortion of plurality, Borda and Copeland](plurality-borda-copeland-distortion.md)
 - [A perfect matching in the domination graph certifies distortion three](domination-matching-certifies-distortion-three.md)
 - [Ranking-matching lemma: some candidate has a perfectly matchable domination graph](ranking-matching-lemma.md)

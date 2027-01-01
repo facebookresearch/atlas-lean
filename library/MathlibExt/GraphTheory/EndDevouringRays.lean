@@ -177,15 +177,10 @@ private theorem maximalFamily (G : SimpleGraph V) (o : ℕ → V) :
     exact (hc ht).1 r hr
   refine ⟨R, he, hp, fun r hr => ?_⟩
   by_contra hn
-  have hd (s) (hs : s ∈ R) : Disjoint (range r) (range s) := by
-    rw [disjoint_left]
-    rintro _ ⟨i, rfl⟩ ⟨j, hj⟩
-    exact hn ⟨s, hs, i, j, hj.symm⟩
-  have hin : insert r R ∈ P := by
-    refine ⟨?_, Set.Pairwise.insert hp fun s hs _ => ⟨hd s hs, (hd s hs).symm⟩⟩
-    rintro s (rfl | hs)
-    · exact hr
-    · exact he s hs
+  have hd (s) (hs : s ∈ R) : Disjoint (range r) (range s) :=
+    disjoint_range_iff.mpr fun i j e => hn ⟨s, hs, i, j, e⟩
+  have hin : insert r R ∈ P :=
+    ⟨forall_mem_insert.mpr ⟨hr, he⟩, Set.Pairwise.insert hp fun s hs _ => ⟨hd s hs, (hd s hs).symm⟩⟩
   exact hn ⟨r, hmax hin (subset_insert _ _) (mem_insert _ _), 0, 0, rfl⟩
 
 private theorem jointInjective {D : Set (ℕ → V)} (he : ∀ s ∈ D, IsEndRay G o s)
@@ -193,8 +188,7 @@ private theorem jointInjective {D : Set (ℕ → V)} (he : ∀ s ∈ D, IsEndRay
   rintro ⟨s, i⟩ ⟨t, j⟩ (e : s.val i = t.val j)
   have h : s = t := by
     by_contra h
-    exact disjoint_left.mp (hp s.property t.property (Subtype.val_injective.ne h))
-      (mem_range_self i) ⟨j, e.symm⟩
+    exact disjoint_range_iff.mp (hp s.property t.property (Subtype.val_injective.ne h)) i j e
   subst t
   rw [(he s s.property).1.1 e]
 
@@ -242,15 +236,16 @@ private def Escape (G : SimpleGraph V) (o : ℕ → V) (S : Set V) (x : V) : Pro
 
 private def Suffix (s t : ℕ → V) : Prop := ∃ k, ∀ i, s (k + i) = t i
 
--- Move the start to a neighbor. If this would create a loop, cut the loop off instead.
-private theorem moveStart (hr : IsEndRay G o r) {x : V} (e : G.Adj x (r 0)) :
-    ∃ s, IsEndRay G o s ∧ s 0 = x ∧ range s ⊆ insert x (range r) ∧
+/-- If an end-ray relative to `o` avoids `S` and a vertex `x` outside `S` is adjacent to its start,
+there is an end-ray relative to `o` from `x` avoiding `S` that retains every suffix of the
+original ray not containing `x`. -/
+private theorem moveStart (hr : IsEndRay G o r) {x : V} (e : G.Adj x (r 0))
+    {S : Set V} (hx : x ∉ S) (ha : ∀ i, r i ∉ S) :
+    ∃ s, IsEndRay G o s ∧ s 0 = x ∧ (∀ i, s i ∉ S) ∧
       ∀ t, Suffix r t → x ∉ range t → Suffix s t := by
   by_cases h : x ∈ range r
   · obtain ⟨k, rfl⟩ := h
-    refine ⟨_, dropRay hr k, rfl, ?_, ?_⟩
-    · rintro _ ⟨i, rfl⟩
-      exact Or.inr (mem_range_self _)
+    refine ⟨_, dropRay hr k, rfl, fun i => ha (k + i), ?_⟩
     rintro t ⟨j, hj⟩ ht
     have hkj : k < j := by
       by_contra! h
@@ -268,20 +263,15 @@ private theorem moveStart (hr : IsEndRay G o r) {x : V} (e : G.Adj x (r 0)) :
       · exact e
       · exact hr.1.2 i
   refine ⟨s, extendRay hr hs 1 (fun i => by rw [Nat.add_comm]), rfl, ?_, ?_⟩
-  · rintro _ ⟨(_ | i), rfl⟩
-    · exact Or.inl rfl
-    · exact Or.inr ⟨i, rfl⟩
+  · exact fun i => Nat.casesOn (motive := fun n => s n ∉ S) i hx ha
   rintro t ⟨k, hk⟩ _
   exact ⟨k + 1, fun i => by rw [Nat.succ_add]; exact hk i⟩
 
 private theorem Escape.step {S : Set V} {x y : V} (hy : Escape G o S y)
     (e : G.Adj x y) (hx : x ∉ S) : Escape G o S x := by
   obtain ⟨r, hr, rfl, ha⟩ := hy
-  obtain ⟨s, hs, hsx, sub, _⟩ := moveStart hr e
-  refine ⟨s, hs, hsx, fun i => ?_⟩
-  rcases sub (mem_range_self i) with h | ⟨j, h⟩
-  · exact h.symm ▸ hx
-  · exact h ▸ ha j
+  obtain ⟨s, hs, hsx, hfree, _⟩ := moveStart hr e hx ha
+  exact ⟨s, hs, hsx, hfree⟩
 
 -- B is the union of the completed rays, A the finite set we must not disturb.
 -- The zone is reached from B outside A without touching the missed ray r.
@@ -306,13 +296,10 @@ private theorem connectZone {t : ℕ → V} (ht : ∀ i, ¬Zone G A B r (t i))
   | @step u y hu eu ha hnot ih =>
     by_cases hy : y ∈ B
     · exact ⟨_, hy, ha, s, hs, e, hb, h⟩
-    obtain ⟨w, hw, hw0, sub, keep⟩ := moveStart hs e
-    refine ih hw (by rwa [hw0]) (fun i => ?_) (keep t h ?_)
-    · rcases sub (mem_range_self i) with h' | ⟨j, h'⟩
-      · exact h'.symm ▸ hy
-      · exact h' ▸ hb j
-    · rintro ⟨i, hi⟩
-      exact ht i (hi.symm ▸ Zone.step hu eu ha hnot)
+    obtain ⟨w, hw, hw0, hfree, keep⟩ := moveStart hs e hy hb
+    refine ih hw (by rwa [hw0]) hfree (keep t h ?_)
+    rintro ⟨i, hi⟩
+    exact ht i (hi.symm ▸ Zone.step hu eu ha hnot)
 
 private def Frontier (G : SimpleGraph V) (A B : Set V) (r : ℕ → V) (p : ℕ) : Prop :=
   ∃ x, Zone G A B r x ∧ G.Adj x (r p)
@@ -335,54 +322,38 @@ private theorem frontier_exists (ho : IsRay G o) (hr : IsEndRay G o r)
 -- If a ray from a vertex outside the zone reaches the zone, the last step into it
 -- must come from r at or beyond the first frontier. Here those vertices up to p are
 -- forbidden, so we can turn onto the tail of r and never enter the zone.
-private theorem avoidZone (hr : IsEndRay G o r) (hd : ∀ i, r i ∉ B) (ha : ∀ i, r i ∉ A)
+private theorem avoidZone (hr : IsEndRay G o r) (ha : ∀ i, r i ∉ A ∪ {x | Zone G A B r x})
     {p k : ℕ} (hkp : k ≤ p) (hp : ∀ j, Frontier G A B r j → p ≤ j)
     (h : Escape G o (A ∪ r '' Icc k p) (r 0)) :
     Escape G o ((A ∪ {x | Zone G A B r x}) ∪ r '' Icc k p) (r 0) := by
   obtain ⟨s, hs, h0, hfree⟩ := h
   let S := (A ∪ {x | Zone G A B r x}) ∪ r '' Icc k p
-  have hstart : ¬Zone G A B r (s 0) := fun hz => zone_outside hd hz ⟨0, h0.symm⟩
+  have outside (n) (hz : ¬Zone G A B r (s n)) : s n ∉ S := by
+    rintro ((h' | h') | h')
+    · exact hfree n (.inl h')
+    · exact hz h'
+    · exact hfree n (.inr h')
   rw [← h0]
-  by_cases hex : ∃ n, Zone G A B r (s n)
-  · classical
-    have aux (n : ℕ) (hz : Zone G A B r (s n))
-        (hmin : ∀ m < n, ¬Zone G A B r (s m)) : Escape G o S (s 0) := by
-      cases n with
-      | zero => exact (hstart hz).elim
-      | succ n =>
-        have e := (hs.1.2 n).symm
-        have hmem : s n ∈ range r := by
-          by_contra hn
-          exact hmin n (by omega) (.step hz e (fun h' => hfree n (.inl h')) hn)
-        obtain ⟨j, hj⟩ := hmem
-        have hle := hp j ⟨_, hz, by rwa [hj]⟩
-        have hjp : p < j := by
-          by_contra! h'
-          exact hfree n (.inr ⟨j, ⟨le_trans hkp hle, h'⟩, hj⟩)
-        have hesc : Escape G o S (s n) := by
-          refine ⟨_, dropRay hr j, hj, fun i h' => ?_⟩
-          rcases h' with (h' | h') | ⟨l, hl, he⟩
-          · exact ha _ h'
-          · exact zone_outside hd h' (mem_range_self _)
-          · have := hr.1.1 he
-            have := hl.2
-            omega
-        have back (m : ℕ) (hm : m ≤ n) (he : Escape G o S (s m)) : Escape G o S (s 0) := by
-          induction m with
-          | zero => exact he
-          | succ m ih =>
-            refine ih (by omega) (he.step (hs.1.2 m) ?_)
-            rintro ((hm' | hm') | hm')
-            · exact hfree m (.inl hm')
-            · exact hmin m (by omega) hm'
-            · exact hfree m (.inr hm')
-        exact back n le_rfl hesc
-    exact aux (Nat.find hex) (Nat.find_spec hex) (fun _ => Nat.find_min hex)
-  refine ⟨s, hs, rfl, fun i => ?_⟩
-  rintro ((h' | h') | h')
-  · exact hfree i (.inl h')
-  · exact hex ⟨i, h'⟩
-  · exact hfree i (.inr h')
+  by_contra hno
+  -- Until the first entry into the zone, any escape would propagate back to the start.
+  have blocked (n) : s n ∉ S ∧ ¬Escape G o S (s n) := by
+    induction n with
+    | zero => exact ⟨outside 0 fun hz => ha 0 (.inr (h0 ▸ hz)), hno⟩
+    | succ n ih =>
+      refine ⟨outside _ ?_, fun he => ih.2 (he.step (hs.1.2 n) ih.1)⟩
+      intro hz
+      have e := (hs.1.2 n).symm
+      have hmem : s n ∈ range r := by
+        by_contra hn
+        exact ih.1 (.inl (.inr (Zone.step hz e (fun h' => hfree n (.inl h')) hn)))
+      obtain ⟨j, hj⟩ := hmem
+      have hle := hp j ⟨_, hz, by rwa [hj]⟩
+      have hjp : p < j := lt_of_not_ge fun h' => hfree n (.inr ⟨j, ⟨hkp.trans hle, h'⟩, hj⟩)
+      refine ih.2 ⟨_, dropRay hr j, hj, fun i => ?_⟩
+      rintro (h' | ⟨l, hl, he⟩)
+      · exact ha _ h'
+      · exact hjp.not_ge ((Nat.le_add_right j i).trans ((hr.1.1 he) ▸ hl.2))
+  exact hno ⟨s, hs, rfl, fun n => (blocked n).1⟩
 
 -- Follow r backwards from p to k, then take an escape from k which avoids that segment.
 private theorem turnBack {S : Set V} (hr : IsRay G r) (ha : ∀ i, r i ∉ S) {k p : ℕ}
@@ -404,67 +375,54 @@ private theorem turnBack {S : Set V} (hr : IsRay G r) (ha : ∀ i, r i ∉ S) {k
     intro hnp
     obtain ⟨t, ht, h0, ht', hsub⟩ := ih (by omega)
     have e : G.Adj (r (n + 1)) (t 0) := by rw [h0]; exact (hr.2 n).symm
-    obtain ⟨s, hs, hs0, sub, keep⟩ := moveStart ht e
+    have hx : r (n + 1) ∉ S ∪ r '' Ioc (n + 1) p := by
+      rintro (h | ⟨j, hj, heq⟩)
+      · exact ha _ h
+      · exact hj.1.ne' (hr.1 heq)
+    have sub : S ∪ r '' Ioc (n + 1) p ⊆ S ∪ r '' Ioc n p :=
+      union_subset_union_right S (image_mono (Ioc_subset_Ioc_left (Nat.le_succ n)))
+    obtain ⟨s, hs, hs0, hfree, keep⟩ := moveStart ht e hx (fun i h => ht' i (sub h))
     obtain ⟨l, hl⟩ := keep t ⟨0, by simp⟩ (by
       rintro ⟨i, hi⟩
       exact ht' i (.inr ⟨_, ⟨Nat.lt_succ_self n, hnp⟩, hi.symm⟩))
-    refine ⟨s, hs, hs0, fun i => ?_, ?_⟩
-    · rcases sub (mem_range_self i) with h | ⟨j, h⟩
-      · rw [h]
-        rintro (h' | ⟨j, hj, heq⟩)
-        · exact ha _ h'
-        · exact hj.1.ne' (hr.1 heq)
-      · rw [← h]
-        rintro (h' | ⟨m, hm, heq⟩)
-        · exact ht' j (.inl h')
-        · exact ht' j (.inr ⟨_, ⟨lt_trans (Nat.lt_succ_self n) hm.1, hm.2⟩, heq⟩)
-    · rintro _ ⟨j, hj, rfl⟩
-      rcases hj.2.eq_or_lt with h | h
-      · exact ⟨0, by rw [h, hs0]⟩
-      obtain ⟨i, hi⟩ := hsub ⟨j, ⟨hj.1, Nat.le_of_lt_succ h⟩, rfl⟩
-      exact ⟨l + i, (hl i).trans hi⟩
+    refine ⟨s, hs, hs0, hfree, ?_⟩
+    rintro _ ⟨j, hj, rfl⟩
+    rcases hj.2.eq_or_lt with h | h
+    · exact ⟨0, by rw [h, hs0]⟩
+    obtain ⟨i, hi⟩ := hsub ⟨j, ⟨hj.1, Nat.le_of_lt_succ h⟩, rfl⟩
+    exact ⟨l + i, (hl i).trans hi⟩
 
 -- With p the first frontier, choose the least k permitting the turn. Then the
 -- segment [k,p] together with A blocks every escape from r 0.
-private theorem blockingSegment (hr : IsEndRay G o r) (hd : ∀ i, r i ∉ B)
-    (ha : ∀ i, r i ∉ A) {p : ℕ} (hp : ∀ j, Frontier G A B r j → p ≤ j) :
+private theorem blockingSegment (hr : IsEndRay G o r) (hs : ∀ i, r i ∉ A ∪ {x | Zone G A B r x})
+    {p : ℕ} (hp : ∀ j, Frontier G A B r j → p ≤ j) :
     ∃ k ≤ p, ¬Escape G o (A ∪ r '' Icc k p) (r 0) ∧
       Escape G o ((A ∪ {x | Zone G A B r x}) ∪ r '' Ioc k p) (r k) := by
   classical
   let S := A ∪ {x | Zone G A B r x}
-  have hs (i) : r i ∉ S := by
-    rintro (h | h)
-    · exact ha i h
-    · exact zone_outside hd h (mem_range_self _)
   have hex : ∃ k, k ≤ p ∧ Escape G o (S ∪ r '' Ioc k p) (r k) := by
-    refine ⟨p, le_rfl, _, dropRay hr p, rfl, fun i => ?_⟩
-    rintro (h | ⟨j, hj, _⟩)
-    · exact hs _ h
-    · exact hj.1.not_ge hj.2
-  let k := Nat.find hex
+    refine ⟨p, le_rfl, ?_⟩
+    rw [Ioc_self, image_empty, union_empty]
+    exact ⟨_, dropRay hr p, rfl, fun i => hs (p + i)⟩
   obtain ⟨hk, he⟩ := Nat.find_spec hex
-  refine ⟨k, hk, ?_, he⟩
+  refine ⟨_, hk, ?_, he⟩
   intro h
-  have h0 := avoidZone hr hd ha hk hp h
-  have hpos : 0 < k := by
-    by_contra! h'
+  have h0 := avoidZone hr hs hk hp h
+  generalize hfind : Nat.find hex = k at hk h0
+  cases k with
+  | zero =>
     obtain ⟨t, _, ht, ht'⟩ := h0
-    exact ht' 0 (.inr ⟨0, ⟨h', Nat.zero_le _⟩, ht.symm⟩)
-  have back (n : ℕ) (hn : n < k) : Escape G o (S ∪ r '' Icc k p) (r n) := by
-    induction n with
-    | zero => exact h0
-    | succ n ih =>
-      refine (ih (by omega)).step (hr.1.2 n).symm ?_
-      rintro (h' | ⟨i, hi, hi'⟩)
-      · exact hs _ h'
-      · exact hn.not_ge ((hr.1.1 hi') ▸ hi.1)
-  obtain ⟨t, ht, ht0, ht'⟩ := back (k - 1) (by omega)
-  refine Nat.find_min hex (show k - 1 < k by omega) ⟨(Nat.sub_le k 1).trans hk,
-    t, ht, ht0, fun i => ?_⟩
-  rintro (h' | ⟨j, hj, hj'⟩)
-  · exact ht' i (.inl h')
-  · have := hj.1
-    exact ht' i (.inr ⟨j, ⟨by omega, hj.2⟩, hj'⟩)
+    exact ht' 0 (.inr ⟨0, ⟨le_rfl, hk⟩, ht.symm⟩)
+  | succ k =>
+    have back (n : ℕ) (hn : n ≤ k) : Escape G o (S ∪ r '' Ioc k p) (r n) := by
+      induction n with
+      | zero => exact h0
+      | succ n ih =>
+        refine (ih (by omega)).step (hr.1.2 n).symm ?_
+        rintro (h' | ⟨i, hi, hi'⟩)
+        · exact hs _ h'
+        · exact hi.1.not_ge ((hr.1.1 hi').symm ▸ hn)
+    exact Nat.find_min hex (show k < Nat.find hex by omega) ⟨by omega, back k le_rfl⟩
 
 private theorem reroute (ho : IsRay G o) (hr : IsEndRay G o r) (hA : A.Finite)
     (hAB : A ⊆ B) (hd : ∀ i, r i ∉ B) (hs : IsEndRay G o s) (hb : ∀ i, s i ∈ B) :
@@ -475,11 +433,11 @@ private theorem reroute (ho : IsRay G o) (hr : IsEndRay G o r) (hA : A.Finite)
   have hex := frontier_exists ho hr hA hd hs hb
   let p := Nat.find hex
   obtain ⟨x, hx, e⟩ := Nat.find_spec hex
-  obtain ⟨k, hk, hblock, he⟩ := blockingSegment hr hd ha (p := p) (fun _ => Nat.find_min' hex)
   have hfree (i) : r i ∉ A ∪ {x | Zone G A B r x} := by
     rintro (h | h)
     · exact ha i h
     · exact zone_outside hd h (mem_range_self _)
+  obtain ⟨k, hk, hblock, he⟩ := blockingSegment hr hfree (p := p) (fun _ => Nat.find_min' hex)
   obtain ⟨t, ht, ht0, ht', hsub⟩ := turnBack hr.1 hfree hk he
   have hz (i) : ¬Zone G A B r (t i) := fun h => ht' i (.inr h)
   have htB (i) : t i ∉ B := fun h => hz i (.base h (fun a => ht' i (.inl a)))
@@ -579,13 +537,8 @@ private theorem canBlock [Nonempty I] (ho : IsRay G o) (a : Stage G o b)
       Prod.ext he rfl⟩, rfl⟩
   let c : Stage G o b := ⟨g, hg, L ∪ g ⁻¹' M, hL.union (hm.preimage hg.inj.injOn)⟩
   refine ⟨c, ⟨hin.trans subset_union_left, fun p hp => (hagree (hin hp)).trans (hfix hp)⟩, ?_⟩
-  have hcover : f '' L ∪ M ⊆ g '' c.locked := by
-    rintro v (⟨p, hp, rfl⟩ | hv)
-    · exact ⟨p, Or.inl hp, hagree hp⟩
-    · obtain ⟨p, rfl⟩ := hnew (hsub hv)
-      exact ⟨p, Or.inr hv, rfl⟩
-  rintro ⟨t, ht, ht0, ht'⟩
-  exact hblock ⟨t, ht, ht0, fun i h => ht' i (hcover h)⟩
+  change ¬Escape G o (g '' (L ∪ g ⁻¹' M)) (r 0)
+  rwa [image_union, hagree.image_eq, image_preimage_eq_of_subset (hsub.trans hnew)]
 
 private def Decides (a : Stage G o b) (v : V) : Prop :=
   Blocks a v ∨ ¬∃ c ≥ a, Blocks c v
@@ -706,9 +659,7 @@ public theorem endDevouringRays_holds : endDevouringRays := by
   · rintro _ ⟨i, rfl⟩
     exact hg.ends i
   · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ hij
-    rw [disjoint_left]
-    rintro _ ⟨m, rfl⟩ ⟨n, h⟩
-    exact hij (congrArg F (congrArg Prod.fst (hg.inj h.symm)))
+    exact disjoint_range_iff.mpr fun _ _ h => hij (congrArg F (congrArg Prod.fst (hg.inj h)))
   · intro s hs
     obtain ⟨k, ⟨i, n⟩, e⟩ := hhit s hs
     exact ⟨F i, mem_range_self i, k, n, e.symm⟩

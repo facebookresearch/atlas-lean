@@ -34,12 +34,13 @@ namespace MathlibExt.AlgebraicGeometry.AnalyticTropicalSupport
 open _root_.AlgebraicGeometry CategoryTheory TopologicalSpace
 open ValuativeTropicalization
 
-variable (K : Type) [NormedField K] (n : ℕ)
-  (I : Ideal (CoordinateRing K n))
-
-def coordinateSection (i : Fin n) : Γ((subscheme I).left, ⊤) :=
+def coordinateSection (K : Type) [CommRing K] (n : ℕ) (I : Ideal (CoordinateRing K n))
+    (i : Fin n) : Γ((subscheme I).left, ⊤) :=
   (Scheme.ΓSpecIso (CommRingCat.of (CoordinateRing K n ⧸ I))).inv
     (Ideal.Quotient.mk I ((characterUnit K n (coordinateExponent i)) : CoordinateRing K n))
+
+variable (K : Type) [NormedField K] (n : ℕ)
+  (I : Ideal (CoordinateRing K n))
 
 def coordinateAbsolute (p : BerkovichAnalytification.Point K (subscheme I)) (i : Fin n) : ℝ :=
   p.eval (coordinateSection K n I i) (by trivial)

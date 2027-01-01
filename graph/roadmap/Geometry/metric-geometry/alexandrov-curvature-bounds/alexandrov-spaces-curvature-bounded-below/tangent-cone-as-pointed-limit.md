@@ -24,7 +24,7 @@ in the pointed Gromov–Hausdorff sense, where $o$ is the vertex of the Euclidea
 - [Angle of a geodesic hinge](angle-of-a-hinge.md)
 - [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
 - [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
-- [Uniqueness of proper pointed length space limits](uniqueness-of-proper-pointed-limits.md)
+- [Uniqueness of a pointed proper length space limit](uniqueness-of-a-pointed-proper-length-space-limit.md)
 
 ## Expansion
 

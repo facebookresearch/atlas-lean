@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/timed-automata-as-rectangular-automata.md"}], "id": "af_1b84df2a3b9d381dfe2464f0", "object": [{"location": {"declaration": "ControlTheory.Hybrid.RectangularAutomaton.IsTimed"}}]}

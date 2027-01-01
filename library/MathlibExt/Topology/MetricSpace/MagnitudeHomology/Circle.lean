@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Topology.MetricSpace.MagnitudeHomology.Basic
 
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import Mathlib.Algebra.Order.Field.Pi
 
 /-!
 # Third magnitude homology of the metric circle
@@ -211,74 +212,23 @@ private def circleStep (p : ℝ) [Fact (0 < p)] (ε : ℝ) (a b : AddCircle p) :
 private lemma circleStep_between (p : ℝ) [Fact (0 < p)] {ε : ℝ} (he : 0 < ε)
     (a b : AddCircle p) (hab : ε < dist a b) :
     MetricBetween a (circleStep p ε a b) b ∧ dist a (circleStep p ε a b) = ε := by
-  let s := circleCoord p (b - a)
-  have hs : |s| = dist a b := circleCoord_dist p a b
-  have hsr := circleCoord_range p (b - a)
-  have hb : b = a + (s : AddCircle p) := by
-    dsimp [s]
-    rw [circleCoord_coe, add_sub_cancel]
-  have ha : a = a + ((0 : ℝ) : AddCircle p) := by simp
-  have hehalf : ε < p / 2 := lt_of_lt_of_le hab (circle_dist_bound p a b)
-  by_cases hpos : 0 < s
-  · have hes : ε < s := by rw [abs_of_pos hpos] at hs; linarith
-    have hu : circleStep p ε a b = a + (ε : AddCircle p) := by simp [circleStep, s, hpos]
-    have hdu : dist a (circleStep p ε a b) = ε := by
-      rw [hu]
-      calc
-        dist a (a + (ε : AddCircle p)) = |0 - ε| := by
-          conv_lhs => lhs; rw [ha]
-          exact circle_arc_dist p a (by simpa [abs_of_pos he] using hehalf.le)
-        _ = ε := by simp [abs_of_pos he]
-    have hdub : dist (circleStep p ε a b) b = s - ε := by
-      rw [hu, hb, circle_arc_dist p a]
-      · rw [abs_of_nonpos (by linarith : ε - s ≤ 0)]; ring
-      · rw [abs_of_nonpos (by linarith : ε - s ≤ 0)]
-        dsimp [s] at hes ⊢
-        linarith [hsr.2]
-    refine ⟨⟨?_, ?_, ?_⟩, hdu⟩
-    · exact dist_pos.mp (by rw [hdu]; exact he)
-    · exact dist_pos.mp (by rw [hdub]; linarith)
-    · rw [hdu, hdub, ← hs, abs_of_pos hpos]; ring
-  · have hsneg : s < 0 := by
-      have hsle : s ≤ 0 := le_of_not_gt hpos
-      rw [abs_of_nonpos hsle] at hs
-      linarith
-    have hes : s < -ε := by rw [abs_of_neg hsneg] at hs; linarith
-    have hu : circleStep p ε a b = a + ((-ε : ℝ) : AddCircle p) := by
-      simp [circleStep, s, hpos]
-    have hdu : dist a (circleStep p ε a b) = ε := by
-      rw [hu]
-      calc
-        dist a (a + ((-ε : ℝ) : AddCircle p)) = |0 - -ε| := by
-          conv_lhs => lhs; rw [ha]
-          exact circle_arc_dist p a (by simpa [abs_of_pos he] using hehalf.le)
-        _ = ε := by simp [abs_of_pos he]
-    have hdub : dist (circleStep p ε a b) b = -s - ε := by
-      rw [hu, hb, circle_arc_dist p a]
-      · rw [abs_of_nonneg (by linarith : 0 ≤ -ε - s)]; ring
-      · rw [abs_of_nonneg (by linarith : 0 ≤ -ε - s)]
-        dsimp [s]
-        linarith [hsr.1]
-    refine ⟨⟨?_, ?_, ?_⟩, hdu⟩
-    · exact dist_pos.mp (by rw [hdu]; exact he)
-    · exact dist_pos.mp (by rw [hdub]; linarith)
-    · rw [hdu, hdub, ← hs, abs_of_neg hsneg]; ring
-
-private lemma real_direction_sum {s t : ℝ} (hs : s ≠ 0)
-    (h : |s + t| = |s| + |t|) : (0 < s + t ↔ 0 < s) := by
-  by_cases hsp : 0 < s
-  · simp only [hsp, iff_true]
-    by_contra hn
-    have hn' : s + t ≤ 0 := le_of_not_gt hn
-    have ht : t < 0 := by linarith
-    rw [abs_of_nonpos hn', abs_of_pos hsp, abs_of_neg ht] at h
-    linarith
-  · simp only [hsp, iff_false]
-    intro hp
-    have hsn : s < 0 := lt_of_le_of_ne (le_of_not_gt hsp) hs
-    have ht : 0 < t := by linarith
-    rw [abs_of_pos hp, abs_of_neg hsn, abs_of_pos ht] at h
-    linarith
+  have hs := circleCoord_dist p a b
+  have hhalf := circle_dist_bound p a b
+  obtain ⟨hstep, hrest⟩ : |if 0 < circleCoord p (b - a) then ε else -ε| = ε ∧
+      |(if 0 < circleCoord p (b - a) then ε else -ε) - circleCoord p (b - a)| = dist a b - ε := by
+    split_ifs with h
+    · rw [abs_of_pos h] at hs
+      exact ⟨abs_of_pos he, by rw [abs_of_neg (by linarith), hs]; ring⟩
+    · rw [abs_of_nonpos (not_lt.mp h)] at hs
+      exact ⟨by rw [abs_neg, abs_of_pos he], by rw [abs_of_pos (by linarith), ← hs]; ring⟩
+  have hdu : dist a (circleStep p ε a b) = ε := by
+    have h := circle_arc_dist p a (s := 0)
+      (t := if 0 < circleCoord p (b - a) then ε else -ε) (by rw [zero_sub, abs_neg]; linarith)
+    rwa [AddCircle.coe_zero, add_zero, zero_sub, abs_neg, hstep] at h
+  have hdub : dist (circleStep p ε a b) b = dist a b - ε := by
+    have h := circle_arc_dist p a (t := circleCoord p (b - a)) (hrest.trans_le (by linarith))
+    rwa [circleCoord_coe, add_sub_cancel, hrest] at h
+  exact ⟨⟨dist_pos.mp (by rwa [hdu]), dist_pos.mp (by linarith), by linarith⟩, hdu⟩
 
 private lemma circleStep_consistent (p : ℝ) [Fact (0 < p)] (ε : ℝ)
     {a b c : AddCircle p} (h : MetricBetween a b c) (hac : dist a c < p / 2) :
@@ -297,12 +247,12 @@ private lemma circleStep_consistent (p : ℝ) [Fact (0 < p)] (ε : ℝ)
   have hc : circleCoord p (c - a) = s + t := circleCoord_unique p hstlt hcoe
   have heq : |s + t| = |s| + |t| := by
     rw [← hc, circleCoord_dist, hst]
-  have hsn : s ≠ 0 := by
-    intro hz
-    have hab := dist_pos.mpr h.1
-    rw [hz, abs_zero] at hs
-    linarith
-  have hdir := real_direction_sum hsn heq
+  have hsn : 0 < |s| := hs ▸ dist_pos.mpr h.1
+  have hdir : 0 < s + t ↔ 0 < s := by
+    rcases (abs_add_eq_add_abs_iff s t).mp heq with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · have := h₁.lt_of_ne' (abs_pos.mp hsn)
+      exact iff_of_true (by linarith) this
+    · exact iff_of_false (by linarith) h₁.not_gt
   simp only [circleStep, hc]
   change a + (↑(if 0 < s then ε else -ε) : AddCircle p) =
     a + (↑(if 0 < s + t then ε else -ε) : AddCircle p)
@@ -460,20 +410,6 @@ private lemma insertion_boundary (p : ℝ) [Fact (0 < p)] {ℓ ε : ℝ}
     · rw [ite_eq_right habc]
       exact (magnitudeBoundaries3 (AddCircle p) ℓ).zero_mem
 
-private lemma finite_positive_lower_bound {A : Type*} (s : Finset A) (f : A → ℝ)
-    (hf : ∀ a ∈ s, 0 < f a) : ∃ ε : ℝ, 0 < ε ∧ ∀ a ∈ s, ε < f a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨1, zero_lt_one, by simp⟩
-  | @insert a s ha ih =>
-    have hfa := hf a (Finset.mem_insert_self a s)
-    obtain ⟨ε, he, hε⟩ := ih (fun b hb => hf b (Finset.mem_insert_of_mem hb))
-    refine ⟨min ε (f a / 2), lt_min he (half_pos hfa), ?_⟩
-    intro b hb
-    rcases Finset.mem_insert.mp hb with rfl | hb
-    · exact lt_of_le_of_lt (min_le_right _ _) (by linarith)
-    · exact lt_of_le_of_lt (min_le_left _ _) (hε b hb)
-
 private lemma map_sum_generators {A M : Type*} [AddCommGroup M] [Module ℤ M]
     (L : (A →₀ ℤ) →ₗ[ℤ] M) (c : A →₀ ℤ) :
     L c = c.sum (fun a n => n • L (Finsupp.single a 1)) := by
@@ -485,26 +421,15 @@ private lemma map_sum_generators {A M : Type*} [AddCommGroup M] [Module ℤ M]
       simp only [Finsupp.sum, map_sum, map_zsmul]
 
 open scoped Classical in
-private lemma conditional_add {M : Type*} [AddZeroClass M] (P : Prop) (x y : M) :
-    (if P then x + y else 0) = (if P then x else 0) + (if P then y else 0) := by
-  by_cases h : P <;> simp [h]
-
-open scoped Classical in
 private lemma conditional_neg {M : Type*} [AddGroup M] (P : Prop) (x : M) :
     (if P then -x else 0) = -(if P then x else 0) := by
   by_cases h : P <;> simp [h]
 
 open scoped Classical in
-private lemma conditional_map {M N : Type*} [AddCommGroup M] [Module ℤ M]
-    [AddCommGroup N] [Module ℤ N] (L : M →ₗ[ℤ] N) (P : Prop) (x : M) :
-    L (if P then x else 0) = if P then L x else 0 := by
-  by_cases h : P <;> simp [h]
-
-open scoped Classical in
 private lemma boundary_squared_gen {X : Type*} [MetricSpace X] (a b c d e : X) :
     magnitudeBoundary3 X (magnitudeBoundary4 X (gen4 a b c d e)) = 0 := by
-  simp only [boundary4_gen, map_sub, map_add, map_neg, conditional_map,
-    boundary3_gen, conditional_add, conditional_neg, ← ite_and]
+  simp only [boundary4_gen, map_sub, map_add, map_neg, map_zero, apply_ite (magnitudeBoundary3 X),
+    boundary3_gen, ite_add_zero, conditional_neg, ← ite_and]
   simp only [between_associative (a := a) (b := b) (c := c) (d := d),
     between_associative (a := b) (b := c) (c := d) (d := e),
     and_comm (a := MetricBetween c d e) (b := MetricBetween a b c)]
@@ -524,27 +449,11 @@ private lemma boundary4_preserves_length {X : Type*} [MetricSpace X] {ℓ : ℝ}
     magnitudeBoundary4 X (gen4 a b c d e) ∈ magnitudeChains3 X ℓ := by
   rcases h with ⟨hab, hbc, hcd, hde, hlen⟩
   rw [boundary4_gen]
-  apply Submodule.sub_mem
-  · apply Submodule.add_mem
-    · apply Submodule.neg_mem
-      split_ifs with h
-      · apply Finsupp.single_mem_supported ℤ 1
-        refine ⟨between_ne h, hcd, hde, ?_⟩
-        have heq := h.2.2
-        linarith
-      · exact Submodule.zero_mem _
-    · split_ifs with h
-      · apply Finsupp.single_mem_supported ℤ 1
-        refine ⟨hab, between_ne h, hde, ?_⟩
-        have heq := h.2.2
-        linarith
-      · exact Submodule.zero_mem _
-  · split_ifs with h
-    · apply Finsupp.single_mem_supported ℤ 1
-      refine ⟨hab, hbc, between_ne h, ?_⟩
-      have heq := h.2.2
-      linarith
-    · exact Submodule.zero_mem _
+  refine sub_mem (add_mem (neg_mem ?_) ?_) ?_ <;>
+    refine ite_mem.mpr ⟨fun h => Finsupp.single_mem_supported ℤ 1 ?_, fun _ => zero_mem _⟩
+  · exact ⟨between_ne h, hcd, hde, by linarith [h.2.2]⟩
+  · exact ⟨hab, between_ne h, hde, by linarith [h.2.2]⟩
+  · exact ⟨hab, hbc, between_ne h, by linarith [h.2.2]⟩
 
 private lemma boundaries_are_cycles {X : Type*} [MetricSpace X] (ℓ : ℝ) :
     magnitudeBoundaries3 X ℓ ≤ magnitudeCycles3 X ℓ := by
@@ -565,20 +474,10 @@ private lemma boundary3_preserves_length {X : Type*} [MetricSpace X] {ℓ : ℝ}
         v.1 ≠ v.2.1 ∧ v.2.1 ≠ v.2.2 ∧ dist v.1 v.2.1 + dist v.2.1 v.2.2 = ℓ} := by
   rcases h with ⟨hab, hbc, hcd, hlen⟩
   rw [boundary3_gen]
-  apply Submodule.add_mem
-  · apply Submodule.neg_mem
-    split_ifs with h
-    · apply Finsupp.single_mem_supported ℤ 1
-      refine ⟨between_ne h, hcd, ?_⟩
-      have heq := h.2.2
-      linarith
-    · exact Submodule.zero_mem _
-  · split_ifs with h
-    · apply Finsupp.single_mem_supported ℤ 1
-      refine ⟨hab, between_ne h, ?_⟩
-      have heq := h.2.2
-      linarith
-    · exact Submodule.zero_mem _
+  refine add_mem (neg_mem ?_) ?_ <;>
+    refine ite_mem.mpr ⟨fun h => Finsupp.single_mem_supported ℤ 1 ?_, fun _ => zero_mem _⟩
+  · exact ⟨between_ne h, hcd, by linarith [h.2.2]⟩
+  · exact ⟨hab, between_ne h, by linarith [h.2.2]⟩
 
 private lemma boundary3_chains {X : Type*} [MetricSpace X] {ℓ : ℝ} (z : (X × X × X × X) →₀ ℤ)
     (hz : z ∈ magnitudeChains3 X ℓ) :
@@ -591,35 +490,14 @@ private lemma boundary3_chains {X : Type*} [MetricSpace X] {ℓ : ℝ} (z : (X �
   apply Submodule.smul_mem
   exact boundary3_preserves_length (hz hv)
 
-private lemma homology3_subsingleton_iff {X : Type*} [MetricSpace X] (ℓ : ℝ) :
-    Subsingleton (MagnitudeHomology3 X ℓ) ↔
-      magnitudeBoundaries3 X ℓ = magnitudeCycles3 X ℓ := by
-  unfold MagnitudeHomology3
-  constructor
-  · intro h
-    apply le_antisymm (boundaries_are_cycles ℓ)
-    intro z hz
-    have he : (Submodule.Quotient.mk (⟨z, hz⟩ : magnitudeCycles3 X ℓ) :
-        magnitudeCycles3 X ℓ ⧸
-          (magnitudeBoundaries3 X ℓ).comap (magnitudeCycles3 X ℓ).subtype) = 0 := h.elim _ _
-    exact (Submodule.Quotient.mk_eq_zero
-      ((magnitudeBoundaries3 X ℓ).comap (magnitudeCycles3 X ℓ).subtype)).mp he
-  · intro h
-    apply subsingleton_of_forall_eq 0
-    intro x
-    refine Submodule.Quotient.induction_on _ x (fun z => ?_)
-    apply (Submodule.Quotient.mk_eq_zero _).mpr
-    change z.val ∈ magnitudeBoundaries3 X ℓ
-    rw [h]
-    exact z.property
-
 private lemma circle_cycle_is_boundary (p : ℝ) [Fact (0 < p)] (ℓ : ℝ)
     (z : ((AddCircle p) × (AddCircle p) × (AddCircle p) × (AddCircle p)) →₀ ℤ)
     (hz : z ∈ magnitudeCycles3 (AddCircle p) ℓ) :
     z ∈ magnitudeBoundaries3 (AddCircle p) ℓ := by
   have hproper : ∀ v ∈ z.support, ProperTripleStep ℓ v := hz.1
-  obtain ⟨ε, hε, hεbound⟩ := finite_positive_lower_bound z.support (insertionBound p)
-    (fun ⟨a, b, c, d⟩ hv => insertionBound_pos p (hproper (a, b, c, d) hv))
+  obtain ⟨ε, hε, hεbound⟩ := Pi.exists_forall_pos_add_lt (x := fun _ : z.support => 0)
+    (y := fun v => insertionBound p v)
+    fun ⟨(a, b, c, d), hv⟩ => insertionBound_pos p (hproper (a, b, c, d) hv)
   let L := (LinearMap.id : (_ →₀ ℤ) →ₗ[ℤ] (_ →₀ ℤ)) +
     (insert3 p ε).comp (magnitudeBoundary3 (AddCircle p))
   have hL : L z ∈ magnitudeBoundaries3 (AddCircle p) ℓ := by
@@ -628,7 +506,8 @@ private lemma circle_cycle_is_boundary (p : ℝ) [Fact (0 < p)] (ℓ : ℝ)
     intro v hv
     apply Submodule.smul_mem
     rcases v with ⟨a, b, c, d⟩
-    exact insertion_boundary p hε (hproper (a, b, c, d) hv) (hεbound (a, b, c, d) hv)
+    exact insertion_boundary p hε (hproper (a, b, c, d) hv)
+      (by simpa only [zero_add] using hεbound ⟨(a, b, c, d), hv⟩)
   have hzero : magnitudeBoundary3 (AddCircle p) z = 0 := hz.2
   simpa only [L, LinearMap.add_apply, LinearMap.id_apply, LinearMap.comp_apply,
     hzero, map_zero, add_zero] using hL
@@ -638,9 +517,8 @@ end TupleProof
 private theorem circleTuple_vanishes (r : ℝ) (hr : 0 < r) (ℓ : ℝ) :
     Subsingleton (MagnitudeHomology3 (AddCircle (2 * Real.pi * r)) ℓ) := by
   let : Fact (0 < 2 * Real.pi * r) := ⟨mul_pos (mul_pos zero_lt_two Real.pi_pos) hr⟩
-  apply (homology3_subsingleton_iff ℓ).mpr
-  apply le_antisymm (boundaries_are_cycles ℓ)
-  exact fun z hz => circle_cycle_is_boundary (2 * Real.pi * r) ℓ z hz
+  exact Submodule.Quotient.subsingleton_iff.mpr (Submodule.comap_subtype_eq_top.mpr
+    fun z hz => circle_cycle_is_boundary (2 * Real.pi * r) ℓ z hz)
 
 section TupleAgreement
 

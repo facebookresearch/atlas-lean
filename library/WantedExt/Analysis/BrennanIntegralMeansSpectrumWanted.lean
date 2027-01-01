@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.MeasureTheory.Integral.CircleAverage
-public import WantedExt.Analysis.HadamardProductCircleBoundWanted
+public import MathlibExt.Analysis.HadamardProductCircleBound
 
 /-!
 # Brennan's conjecture as the value of the integral means spectrum at minus two

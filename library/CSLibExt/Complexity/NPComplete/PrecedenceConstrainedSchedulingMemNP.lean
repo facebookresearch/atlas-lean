@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -57,7 +58,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.FrameMap Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
+open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
@@ -279,26 +280,7 @@ private def slotOkRaw (D _ s : List Bool) : Bool := decide (decodeNat s < decode
 private def precOkRaw (S p : List Bool) : Bool :=
   decide (decodeNat (frameAt (firstFrame p) S) < decodeNat (frameAt (afterFrame p) S))
 
--- Copy of the private `natStep`, `natFinish`, `scan_nat_aux` and `scan_nat` of
--- `KAnonymityMemNP.lean`: the scan that appends `true` to a payload that ends in `false`.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
+open KAnonymity (natStep natFinish) in
 /-- The check on a raw instance `x` and a raw certificate `w`. -/
 private def checkRaw (x w : List Bool) : Bool :=
   allF lengthOkRaw [] (firstFrame x) &&
@@ -387,6 +369,7 @@ private theorem precOkRaw_eq {S p : List Bool} {s : List ℕ} {q : ℕ × ℕ}
   simp only [precOkRaw, decodeNat_frameAt hS, decodeNat_eq_of_decode ha,
     decodeNat_eq_of_decode hb]
 
+open KAnonymity (natStep natFinish scan_nat) in
 /-- The multiplicity check on the normalized raw start times compares the multiplicity of each
 start time with the length of `u`. -/
 private theorem countCheck_eq {S : List Bool} {s : List ℕ} (hS : bitDecode S = some s)
@@ -458,6 +441,7 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
+open KAnonymity (natStep natFinish) in
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame

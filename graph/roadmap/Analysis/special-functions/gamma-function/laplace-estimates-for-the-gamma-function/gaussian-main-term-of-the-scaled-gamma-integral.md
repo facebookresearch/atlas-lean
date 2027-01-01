@@ -33,4 +33,4 @@ Attach the uniform central-window estimate and a quadratic lower bound for the p
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=72), MAT 205A, revision of May 14, 2020, §17.4, proof of Theorem 39, estimates on the two parts of the central interval and the resulting main term, printed pp. 68–69.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §17.4, proof of Theorem 39, estimates on the two parts of the central interval and the resulting main term, printed pp. 68–69.

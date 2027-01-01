@@ -16,18 +16,8 @@ automata is undecidable as well, and the result shows that residuality does not 
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The proof reduces the universality problem for nondeterministic nominal automata, which is undecidable (Bojańczyk). From an
-automaton $\mathcal{A} = (\Sigma, Q, I, F, \delta)$, extend the alphabet with two fresh symbols $\underline{q}$ and $q$ per state, and build two
-automata: $\mathcal{A}_{\mathrm{anc}}$ adds states $\underline{q}$ with transitions $\underline{q} \xrightarrow{\underline{q}} \underline{q}$ and
-$\underline{q} \xrightarrow{q} q$, making every state reachable by an anchoring word; $\mathcal{A}_\top$ adds moreover an initial accepting
-state $\top$ with a loop on every letter of $\Sigma$, and drops the original initial states. Both are residual, corresponding states
-accept the same languages, and $\mathcal{L}(\mathcal{A}_{\mathrm{anc}}) \cap \Sigma^* = \mathcal{L}(\mathcal{A})$ while
-$\mathcal{L}(\mathcal{A}_\top) \cap \Sigma^* = \Sigma^*$. Hence $\mathcal{A}$ is universal exactly when $\mathcal{A}_{\mathrm{anc}}$ and $\mathcal{A}_\top$
-are equivalent. The constructions introduce no guessing, so the argument works for non-guessing automata.
+- [Universality of non-guessing two-support nominal automata](universality-of-non-guessing-two-support-nominal-automata.md)
+- [Two residual nominal automata that are equivalent exactly when a given one is universal](residual-nominal-automata-from-a-universality-question.md)
 
 ## Sources
 

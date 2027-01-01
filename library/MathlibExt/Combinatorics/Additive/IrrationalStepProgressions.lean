@@ -340,37 +340,34 @@ private theorem not_isMSTDSet_intervalAP_shifted (n m j c : ℕ) (d : ℝ) (hn :
     Finset.card_image_of_injective _ (evalStep_injective hirr), not_lt]
   exact lattice_card_add_le_card_sub n m j c hn hm hj hc
 
--- Retain the named positivity hypothesis of the source statement.
-set_option linter.unusedVariables false in
 /-- **Interval plus irrational-step progression with natural start is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. For natural numbers $n \ge 3$, $m \ge 2$ and $x \ge n + 1$, and a positive
-irrational real number $d$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
+sets of reals. For natural numbers $n \ge 3$, $m \ge 2$ and $x \ge n + 1$, and any irrational
+real number $d$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
 
 Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
 with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 4
-(`integers-2026-A58-lem-4`). -/
+(`integers-2026-A58-lem-4`).
+The source assumes $d > 0$; the case $d < 0$ is derived here. -/
 public theorem not_isMSTDSet_intervalAP_irrational_diff (n m x : ℕ) (d : ℝ) (hn : 3 ≤ n)
     (hm : 2 ≤ m) (hirr : Irrational d)
-    (hd : 0 < d) (hx : n + 1 ≤ x) :
+    (hx : n + 1 ≤ x) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m d) := by
   simpa only [Nat.cast_zero, zero_mul, sub_zero] using
     not_isMSTDSet_intervalAP_shifted n m 0 x d hn (by omega) (Nat.zero_le _) (by omega) hirr
 
--- Retain the separate nonnatural-start hypothesis of the source statement.
-set_option linter.unusedVariables false in
 /-- **Interval plus irrational-step progression meeting the naturals is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
 sets of reals. Let $n \ge 3$ and $m$ be natural numbers, $d$ a positive irrational real number
-and $x > n - 1$ a real number that is not a natural number, and suppose that $x + jd$ is a
-natural number for some integer $j$ with $1 \le j \le m$. Then $I_n \cup J(x, m, d)$ is not
-an MSTD set.
+and $x > n - 1$ a real number, and suppose that $x + jd$ is a natural number for some integer
+$j$ with $1 \le j \le m$ (which already implies $x \notin \mathbb{N}$ since $d$ is irrational).
+Then $I_n \cup J(x, m, d)$ is not an MSTD set.
 
 Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
 with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 9
 (`integers-2026-A58-lem-9`). -/
 public theorem not_isMSTDSet_intervalAP_irrational_of_exists_nat (n m : ℕ) (x d : ℝ)
-    (hn : 3 ≤ n) (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
+    (hn : 3 ≤ n)
     (hirr : Irrational d) (hd : 0 < d) (hx : (n : ℝ) - 1 < x)
     (hnat : ∃ j, 1 ≤ j ∧ j ≤ m ∧ x + j * d ∈ Set.range ((↑) : ℕ → ℝ)) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d) := by

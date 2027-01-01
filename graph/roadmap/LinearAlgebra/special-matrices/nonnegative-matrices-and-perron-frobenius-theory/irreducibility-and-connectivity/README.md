@@ -15,3 +15,5 @@ Irreducible nonnegative matrices through positive entries of powers and strong c
 - [Spectral radius from a Perron–Frobenius eigenpair](spectral-radius-eq-of-perron.md)
 - [Positive eigenvectors of the block products of a block anti-diagonal matrix](exists-pos-eigenvector-mul-of-is-irreduc.md)
 - [Positive entries of the powers of a nonnegative matrix](exists-pow-apply-pos-iff-refl-trans-gen.md)
+
+- [Irreducibility detected by positive entries of powers](irreducibility-detected-by-positive-entries-of-p/README.md)

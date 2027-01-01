@@ -65,6 +65,8 @@ A good expansion also states and links:
   to $J_X$, through which semistable reduction passes from $J_X$ to $A$ (Conrad, proof of
   Proposition 4.3)
 
+The [comparison with a semi-abelian model](stable-faltings-height/semi-abelian-model-and-neron-identity-component.md) identifies the relative identity component of the Néron model. [Base change in the semistable case](stable-faltings-height/neron-identity-component-base-change.md) shows that this component is preserved under local extensions of discrete valuation rings. These results are separate from Néron's existence construction and the reduction arguments above.
+
 ## Sources
 
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),

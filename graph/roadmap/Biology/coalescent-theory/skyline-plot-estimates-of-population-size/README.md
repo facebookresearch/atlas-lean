@@ -30,7 +30,7 @@
 - [IBD-based estimation of recent effective population size](ibd-based-estimation-of-recent-effective-size/README.md)
 - [Forward-backward coalescent with competitive interactions](forward-backward-coalescent-with-competitive-interactions/README.md)
 - [Classical, generalized and heterochronous skyline estimates](grouped-skyline-and-bayesian-skyline.md)
-- [Smoothed skyline models: skyride and skygrid](smoothed-skyline-skyride-skygrid.md)
+- [Smoothed skyline models: skyride and skygrid](smoothed-skyline/README.md)
 
 ## The skygrid multilocus coalescent model
 

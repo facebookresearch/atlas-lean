@@ -379,31 +379,6 @@ private theorem exists_lt_of_pair_sublist_ops {s : List (Action n X)} {a b : Op 
   exact ⟨f 0, f 1, f.strictMono Nat.zero_lt_one, by simpa using (hf 0).symm,
     by simpa using (hf 1).symm⟩
 
-private theorem findIdx_le_of_getElem? {α : Type*} {p : α → Bool} {l : List α} {r : ℕ} {c : α}
-    (hr : l[r]? = some c) (hc : p c = true) : l.findIdx p ≤ r := by
-  by_contra hlt
-  obtain ⟨hrl, hrc⟩ := List.getElem?_eq_some_iff.mp hr
-  have := List.not_of_lt_findIdx (Nat.lt_of_not_le hlt)
-  simp [hrc, hc] at this
-
-/-- In a two-phase schedule, every lock request of `t` comes before its first release. -/
-private theorem lt_findIdx_of_lock {s : List (Action n X)} (h2 : TwoPhase s) {t : Fin n} {q : ℕ}
-    {x : X} {m : LockMode} (hq : s[q]? = some (.lock t x m)) :
-    q < s.findIdx (Action.isUnlockBy t) := by
-  by_contra hle
-  have hlen : s.findIdx (Action.isUnlockBy t) < s.length :=
-    lt_of_le_of_lt (Nat.le_of_not_lt hle) (List.getElem?_eq_some_iff.mp hq).1
-  have hu := List.findIdx_getElem (w := hlen)
-  generalize hc : s[s.findIdx (Action.isUnlockBy t)] = c at hu
-  cases c with
-  | unlock t' y =>
-    simp only [Action.isUnlockBy, beq_iff_eq] at hu
-    subst hu
-    have := h2 t' _ q y x m (by rw [List.getElem?_eq_some_iff]; exact ⟨hlen, hc⟩) hq
-    omega
-  | op => simp [Action.isUnlockBy] at hu
-  | lock => simp [Action.isUnlockBy] at hu
-
 private theorem conflict_mode {a b : Op n X} (h : a.Conflicts b) :
     a.access.mode = .exclusive ∨ b.access.mode = .exclusive := by
   rcases h.2.2 with h | h
@@ -436,9 +411,22 @@ theorem TwoPhase.conflictSerializable {s : List (Action n X)}
   · -- `a`'s lock comes first: `a.txn` must release `x` before `b.txn` acquires it.
     by_cases hrel : ∃ r, qa < r ∧ r < qb + 1 ∧ s[r]? = some (.unlock a.txn a.item)
     · obtain ⟨r, -, hr, hru⟩ := hrel
-      have h1 := findIdx_le_of_getElem? (p := Action.isUnlockBy a.txn) hru
-        (by simp [Action.isUnlockBy])
-      have h2' := lt_findIdx_of_lock h2 hlb
+      have h1 : s.findIdx (Action.isUnlockBy a.txn) ≤ r := by
+        refine Nat.le_of_not_gt fun h => ?_
+        simpa [(List.getElem?_eq_some_iff.mp hru).2, Action.isUnlockBy] using
+          List.not_of_lt_findIdx h
+      have h2' : qb < s.findIdx (Action.isUnlockBy b.txn) := by
+        have hlen := (List.getElem?_eq_some_iff.mp hlb).1
+        apply List.lt_findIdx_of_not hlen
+        intro j hj
+        have hjlen := Nat.lt_of_le_of_lt hj hlen
+        cases e : s[j] with
+        | op | lock => simp [Action.isUnlockBy]
+        | unlock t x =>
+          simp only [Action.isUnlockBy, beq_iff_eq]
+          rintro rfl
+          exact Nat.not_lt_of_ge hj (h2 b.txn j qb x a.item mb
+            (List.getElem?_eq_some_iff.mpr ⟨hjlen, e⟩) hlb)
       change s.findIdx (Action.isUnlockBy a.txn) < s.findIdx (Action.isUnlockBy b.txn)
       omega
     · push Not at hrel

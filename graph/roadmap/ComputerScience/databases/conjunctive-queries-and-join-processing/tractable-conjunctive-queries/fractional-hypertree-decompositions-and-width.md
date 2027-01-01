@@ -19,8 +19,14 @@ hypergraph.
 
 - [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
 - [Natural join queries, their hypergraphs and fractional edge covers](../join-processing/natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
-- [Generalized hypertree decompositions and width](generalized-hypertree-decompositions-and-width.md)
+- [Generalized Hypertree Decomposition](../generalized-hypertree-decompositions/generalized-hypertree-decomposition.md)
+- [Generalized hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth.md)
+- [Hypergraph](../generalized-hypertree-decompositions/hypergraph.md)
 - [Constraint satisfaction instances and their hypergraphs](constraint-satisfaction-instances-and-their-hypergraphs.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

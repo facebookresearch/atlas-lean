@@ -9,4 +9,4 @@ nothing. Repeated outputs are allowed. No completeness assumption is needed.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The compression bound with the input projections already available is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The compression bound with the input projections already available is proved here.

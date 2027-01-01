@@ -26,7 +26,7 @@ variable {α : Type*} {Q : Type}
 $uu^R$ for each root $u\in L$, with $u^R$ denoting reversal. No finiteness is required here.
 
 Source: Root-language formulation of Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercises 6.1(7), p. 249, and 10.1(7), p. 373 (not read; unverified).
 Both predicates test the root. -/
 def mirrorImage (L : Language α) : Language α := {w | ∃ u ∈ L, w = u ++ u.reverse}
@@ -35,7 +35,7 @@ def mirrorImage (L : Language α) : Language α := {w | ∃ u ∈ L, w = u ++ u.
 of a language $L$ exactly when the root $u$ belongs to $L$; $u^R$ denotes reversal.
 
 Source: Root test for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercises 6.1(7), p. 249, and 10.1(7), p. 373 (not read; unverified). -/
 theorem mem_mirrorImage_self_iff (L : Language α) (u : List α) :
     u ++ u.reverse ∈ mirrorImage L ↔ u ∈ L := by
@@ -52,7 +52,7 @@ at the initial state. For each state $q$ and letter $a$ use $q\to a\,\delta(q,a)
 add $q\to\varepsilon$ precisely at accepting states. Here $\delta$ is the transition of $M$.
 
 Source: Construction chosen here for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercise 10.1(7), p. 373, restricted to regular root predicates
 (not read; unverified). -/
 noncomputable abbrev mirrorGrammar [Fintype α] [Fintype Q] (M : DFA α Q) :
@@ -102,7 +102,7 @@ on a finite alphabet with finitely many states, its mirror grammar generates exa
 for roots $u$ accepted by $M$, where $u^R$ is $u$ written backwards.
 
 Source: Grammar chosen here for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercise 10.1(7), p. 373, for regular root predicates (not read; unverified). -/
 theorem mirrorGrammar_language [Fintype α] [Fintype Q] (M : DFA α Q) :
     (mirrorGrammar M).language = mirrorImage M.accepts := by
@@ -114,7 +114,7 @@ theorem mirrorGrammar_language [Fintype α] [Fintype Q] (M : DFA α Q) :
 language $L$, the words $uu^R$ with $u\in L$ form a context-free language; $R$ denotes reversal.
 
 Source: Regular-root conclusion for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercises 6.1(7), p. 249, and 10.1(7), p. 373 (not read; unverified). -/
 theorem mirrorImage_isContextFree_of_isRegular [Finite α] {L : Language α} (h : L.IsRegular) :
     (mirrorImage L).IsContextFree := by
@@ -135,8 +135,14 @@ private theorem rev_sandwich (i j k : ℕ) : (sandwich i j k).reverse = sandwich
 /-- **Even binary palindromes need not be regular.** Mirroring the universal binary root
 language produces all words $uu^R$ over $\{0,1\}$, a nonregular language.
 
+Source: Jeff Erickson, *Models of Computation*,
+Spring 2018, compilation of 28 December 2018, Lecture 3, Lemma 3.7, p. 15,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lemma proves
+nonregularity of even palindromes using the symbols zero and one. Here the same binary language is
+written as the mirror image of all roots.
+
 Source: Counterexample for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercise 6.1(7), p. 249, taking both predicates to accept every root
 (not read; unverified). -/
 theorem mirrorImage_univ_not_isRegular : ¬ (mirrorImage (⊤ : Language Bool)).IsRegular := by
@@ -163,7 +169,7 @@ theorem mirrorImage_univ_not_isRegular : ¬ (mirrorImage (⊤ : Language Bool)).
 mirrored image consists precisely of $0^n1^{2n}0^n$, including the empty word for $n=0$.
 
 Source: Witness language chosen here for Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercise 10.1(7), p. 373, with context-free root predicates (not read; unverified).
 -/
 theorem mirrorImage_eqPowLang_binary : mirrorImage (eqPowLang false true) =
@@ -239,7 +245,7 @@ language $L=\{0^n1^n:n\ge0\}$. Although $L$ is context-free, the language of $uu
 $u\in L$ is not context-free. Here the second half reverses the first.
 
 Source: Counterexample for context-free roots in Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercise 10.1(7), p. 373 (not read; unverified);
 it does not give a counterexample with regular roots. -/
 theorem mirrorImage_eqPowLang_not_isContextFree : (eqPowLang false true).IsContextFree ∧
@@ -271,7 +277,7 @@ Regular $F,G$ always give context-free $H$, but can give nonregular $H$. Context
 can give $H$ outside the context-free class.
 
 Source: Boaz Barak,
-[*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf),
+*Introduction to Theoretical Computer Science*,
 6 December 2023, Exercise 6.1(7), p. 249, and Exercise 10.1(7), p. 373 (not read; unverified).
 The latter names
 context-free inputs but asks for regular inputs in its counterexample clause; only the former

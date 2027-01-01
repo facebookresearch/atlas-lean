@@ -68,7 +68,8 @@ theorem dyadicTrunc_le {L : Type*} {π : L → ℝ} (hπ : ∀ l, 0 ≤ π l) (t
   exact hle
 
 /-- per-label truncation error -/
-theorem sub_dyadicTrunc_lt {L : Type*} {π : L → ℝ} (hπ : ∀ l, 0 ≤ π l) (t : ℕ) (l : L) : π l - dyadicTrunc π t l < 1 / 2 ^ t := by
+theorem sub_dyadicTrunc_lt {L : Type*} {π : L → ℝ} (t : ℕ) (l : L) :
+    π l - dyadicTrunc π t l < 1 / 2 ^ t := by
   unfold dyadicTrunc
   have h2 : (0 : ℝ) < 2 ^ t := by positivity
   have h2ne : (2 : ℝ) ^ t ≠ 0 := ne_of_gt h2
@@ -107,11 +108,12 @@ theorem dyadicLeftover_nonneg {L : Type*} [Fintype L] {π : L → ℝ} (hπ : �
   rw [hsum] at hle
   linarith
 
-theorem dyadicLeftover_le {L : Type*} [Fintype L] {π : L → ℝ} (hπ : ∀ l, 0 ≤ π l) (hsum : ∑ l, π l = 1) (t : ℕ) : dyadicLeftover π t ≤ Fintype.card L / 2 ^ t := by
+theorem dyadicLeftover_le {L : Type*} [Fintype L] {π : L → ℝ} (hsum : ∑ l, π l = 1) (t : ℕ) :
+    dyadicLeftover π t ≤ Fintype.card L / 2 ^ t := by
   rw [dyadicLeftover_eq_sum_sub π hsum t]
   calc ∑ l, (π l - dyadicTrunc π t l)
       ≤ ∑ _ : L, ((1 : ℝ) / 2 ^ t) :=
-        Finset.sum_le_sum (fun l _ => le_of_lt (sub_dyadicTrunc_lt hπ t l))
+        Finset.sum_le_sum (fun l _ => le_of_lt (sub_dyadicTrunc_lt t l))
     _ = Fintype.card L / 2 ^ t := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one_div]
 
@@ -123,7 +125,7 @@ theorem sum_abs_sub_dyadicTrunc_add_leftover_le {L : Type*} [Fintype L] {π : L 
     rw [dyadicLeftover_eq_sum_sub π hsum t]
     exact Finset.sum_congr rfl (fun l _ => habs l)
   rw [hsum']
-  have hle := dyadicLeftover_le hπ hsum t
+  have hle := dyadicLeftover_le hsum t
   calc dyadicLeftover π t + dyadicLeftover π t
       ≤ 2 * (Fintype.card L / 2 ^ t) := by linarith
     _ = 2 * Fintype.card L / 2 ^ t := (mul_div_assoc _ _ _).symm

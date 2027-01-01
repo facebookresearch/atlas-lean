@@ -45,6 +45,15 @@ public noncomputable def remainderConstant : ℝ :=
   ∑' p : Nat.Primes, (1 / ((p : ℝ) * ((p : ℝ) + 1))) *
     ∏ q ∈ (Finset.range p).filter Nat.Prime, (1 - 1 / (q : ℝ))
 
+/-- For `n ≥ 2`, the bound `r * ((n - r).minFac + 1) < n` rules out `n - r = 1`,
+so the least factor of `n - r` is prime. -/
+private theorem prime_minFac_sub_of_bound {n r : ℕ} (hn : 2 ≤ n)
+    (hr : r * ((n - r).minFac + 1) < n) : (n - r).minFac.Prime := by
+  apply Nat.minFac_prime
+  intro h
+  rw [h, Nat.minFac_one] at hr
+  omega
+
 private theorem remainder_membership_minFac (n r : ℕ) (hn : 2 ≤ n) :
     r ∈ remainderSet n ↔ r * ((n - r).minFac + 1) < n := by
   constructor
@@ -67,11 +76,7 @@ private theorem remainder_membership_minFac (n r : ℕ) (hn : 2 ≤ n) :
   · intro hr
     have hp0 := Nat.minFac_pos (n - r)
     have hrn : r < n := by nlinarith
-    have hm1 : n - r ≠ 1 := by
-      intro hm
-      rw [hm, Nat.minFac_one] at hr
-      omega
-    have hp := Nat.minFac_prime hm1
+    have hp := prime_minFac_sub_of_bound hn hr
     let k := (n - r) / (n - r).minFac
     have hmk : (n - r).minFac * k = n - r :=
       Nat.mul_div_cancel' (Nat.minFac_dvd (n - r))
@@ -121,6 +126,34 @@ private theorem sum_primeDensity (y : ℕ) :
     rfl
   rw [hsum] at h
   linarith
+
+/-- For `a > 0` and prime `p`, the count of numbers in `(a, a + t]` with least prime
+factor `p` differs from `t * primeDensity p` by at most `2 ^ p`. -/
+private theorem minFac_interval_error {a p : ℕ} (t : ℕ) (ha : 0 < a) (hp : p.Prime) :
+    |(((Icc (a + 1) (a + t)).filter (fun m => m.minFac = p)).card : ℝ) -
+      t * primeDensity p| ≤ (2 : ℝ) ^ p := by
+  have hset : (Icc (a + 1) (a + t)).filter (fun m => m.minFac = p) =
+      (Icc (a + 1) (a + t)).filter (fun m => p ∣ m ∧ ∀ q < p, q.Prime → ¬ q ∣ m) := by
+    apply filter_congr
+    intro m hm
+    exact minFac_sieve_iff m p (by have := (mem_Icc.mp hm).1; omega) hp
+  have hcount : (p - 1).primeCounting ≤ p := by
+    simpa only [Nat.primeCounting, Nat.primeCounting', Nat.sub_add_cancel hp.one_lt.le] using
+      (Nat.count_le (p := Nat.Prime) (n := p))
+  rw [hset]
+  simpa only [primeDensity, mul_assoc] using
+    (card_leastPrimeFactor_interval_error (a := a) (t := t) hp).trans
+      (pow_le_pow_right₀ (by norm_num) hcount)
+
+/-- A nonnegative uniform bound `B` on `|f p|` for primes `p ≤ y` gives a bound of
+`(y + 1) * B` on the absolute value of their sum. -/
+private theorem abs_sum_primesLE_le {y : ℕ} {f : ℕ → ℝ} {B : ℝ} (hB : 0 ≤ B)
+    (hf : ∀ p ∈ y.primesLE, |f p| ≤ B) : |∑ p ∈ y.primesLE, f p| ≤ (y + 1) * B := by
+  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_card_nsmul _ _ _ hf).trans ?_)
+  rw [nsmul_eq_mul, Nat.primesLE_card_eq_primeCounting]
+  gcongr
+  exact_mod_cast (Nat.count_le (p := Nat.Prime) (n := y + 1))
+
 private theorem rough_interval_error (a t y : ℕ) (ha : 0 < a) :
     |(((Icc (a + 1) (a + t)).filter (fun m => y < m.minFac)).card : ℝ) -
       t * ∏ p ∈ y.primesLE, (1 - 1 / (p : ℝ))| ≤ (y + 1) * (2 : ℝ) ^ y := by
@@ -140,32 +173,6 @@ private theorem rough_interval_error (a t y : ℕ) (ha : 0 < a) :
     have hc' : s.card = t := by dsimp [s]; simp
     rw [hc'] at hc
     exact_mod_cast hc
-  have herror (p : ℕ) (hp : p ∈ y.primesLE) :
-      |((s.filter (fun m => m.minFac = p)).card : ℝ) - t * primeDensity p| ≤
-        (2 : ℝ) ^ y := by
-    have hprime := (Nat.mem_primesLE.mp hp).2
-    have hset : s.filter (fun m => m.minFac = p) = s.filter
-        (fun m => p ∣ m ∧ ∀ q < p, q.Prime → ¬ q ∣ m) := by
-      apply filter_congr
-      intro m hm
-      apply minFac_sieve_iff m p (by have := (mem_Icc.mp hm).1; omega) hprime
-    rw [hset]
-    have h := MetaMathlibExt.card_leastPrimeFactor_interval_error (a := a) (t := t) hprime
-    have hcount : (p - 1).primeCounting ≤ p := by
-      simpa only [Nat.primeCounting, Nat.primeCounting',
-        Nat.sub_add_cancel (by have := hprime.two_le; omega : 1 ≤ p)] using
-        (Nat.count_le (p := Nat.Prime) (n := p))
-    have hle' : (p - 1).primeCounting ≤ y :=
-      hcount.trans (Nat.mem_primesLE.mp hp).1
-    have hpow : (2 : ℝ) ^ (p - 1).primeCounting ≤ (2 : ℝ) ^ y :=
-      pow_le_pow_right₀ (by norm_num) hle'
-    change |((s.filter (fun m => p ∣ m ∧ ∀ q < p, q.Prime → ¬ q ∣ m)).card : ℝ) -
-      t * (1 / (p : ℝ) * ∏ q ∈ (range p).filter Nat.Prime, (1 - 1 / (q : ℝ)))| ≤ _
-    have hb : |((s.filter (fun m => p ∣ m ∧ ∀ q < p, q.Prime → ¬ q ∣ m)).card : ℝ) -
-        t * (1 / (p : ℝ) * ∏ q ∈ (range p).filter Nat.Prime, (1 - 1 / (q : ℝ)))| ≤
-        (2 : ℝ) ^ (p - 1).primeCounting := by
-      simpa only [mul_assoc] using h
-    exact hb.trans hpow
   have heq : ((s.filter (fun m => y < m.minFac)).card : ℝ) -
       t * ∏ p ∈ y.primesLE, (1 - 1 / (p : ℝ)) =
       -∑ p ∈ y.primesLE, (((s.filter (fun m => m.minFac = p)).card : ℝ) -
@@ -173,14 +180,10 @@ private theorem rough_interval_error (a t y : ℕ) (ha : 0 < a) :
     rw [sum_sub_distrib, ← mul_sum, sum_primeDensity]
     linarith
   rw [heq, abs_neg]
-  calc
-    _ ≤ ∑ p ∈ y.primesLE, |((s.filter (fun m => m.minFac = p)).card : ℝ) -
-        t * primeDensity p| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _p ∈ y.primesLE, (2 : ℝ) ^ y := sum_le_sum herror
-    _ ≤ (y + 1) * (2 : ℝ) ^ y := by
-      simp only [sum_const, nsmul_eq_mul, Nat.primesLE_card_eq_primeCounting]
-      gcongr
-      exact_mod_cast (Nat.count_le (p := Nat.Prime) (n := y + 1))
+  apply abs_sum_primesLE_le (by positivity)
+  intro p hp
+  obtain ⟨hpy, hprime⟩ := Nat.mem_primesLE.mp hp
+  exact (minFac_interval_error t ha hprime).trans (pow_le_pow_right₀ (by norm_num) hpy)
 
 private theorem prime_product_le_inv_log (y : ℕ) (hy : 1 ≤ y) :
     ∏ p ∈ (range (y + 1)).filter Nat.Prime, (1 - 1 / (p : ℝ)) ≤
@@ -260,29 +263,35 @@ private theorem ratio_limit_of_error (f : ℕ → ℝ) (c : ℝ)
 private def remainderPrimeCell (n p : ℕ) : Finset ℕ :=
   (Icc (n - (n - 1) / (p + 1)) n).filter (fun m => m.minFac = p)
 
+/-- Subtracting from `n` is injective on its remainder set. -/
+private theorem remainder_sub_injOn (n : ℕ) : Set.InjOn (n - ·) (remainderSet n) := by
+  apply Set.LeftInvOn.injOn (f₁' := (n - ·))
+  intro r hr
+  obtain ⟨k, _, rfl⟩ := mem_image.mp hr
+  exact Nat.sub_sub_self (Nat.mod_le n k)
+
+/-- For `n ≥ 2` and `r ∈ remainderSet n`, a lower bound `y` on the least prime
+factor of `n - r` puts `n - r` in the last `⌊(n - 1) / (y + 1)⌋ + 1` positions up to `n`. -/
+private theorem remainder_sub_mem_Icc {n r y : ℕ} (hn : 2 ≤ n) (hr : r ∈ remainderSet n)
+    (hy : y ≤ (n - r).minFac) : n - r ∈ Icc (n - (n - 1) / (y + 1)) n := by
+  have hmul : r * (y + 1) < n :=
+    (Nat.mul_le_mul_left r (Nat.succ_le_succ hy)).trans_lt
+      ((remainder_membership_minFac n r hn).mp hr)
+  have hrq := (Nat.le_div_iff_mul_le (Nat.succ_pos y)).mpr (Nat.le_sub_one_of_lt hmul)
+  exact mem_Icc.mpr ⟨Nat.sub_le_sub_left hrq n, Nat.sub_le n r⟩
+
 private theorem remainder_fiber_card (n p : ℕ) (hn : 2 ≤ n) :
     ((remainderSet n).filter (fun r => (n - r).minFac = p)).card =
       (remainderPrimeCell n p).card := by
   have hbound (r : ℕ) : r * (p + 1) < n ↔ r ≤ (n - 1) / (p + 1) := by
     rw [Nat.le_div_iff_mul_le (by omega : 0 < p + 1)]
     omega
-  have hquot : (n - 1) / (p + 1) < n :=
-    (Nat.div_le_self _ _).trans_lt (by omega)
   apply card_bij (fun r _ => n - r)
   · intro r hr
     obtain ⟨hr, hfac⟩ := mem_filter.mp hr
-    have hmem := (remainder_membership_minFac n r hn).mp hr
-    rw [hfac, hbound] at hmem
-    have hrn : r < n := hmem.trans_lt hquot
-    exact mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, by omega⟩, hfac⟩
+    exact mem_filter.mpr ⟨remainder_sub_mem_Icc hn hr hfac.ge, hfac⟩
   · intro r hr s hs heq
-    have hmemr := (remainder_membership_minFac n r hn).mp (mem_filter.mp hr).1
-    have hmems := (remainder_membership_minFac n s hn).mp (mem_filter.mp hs).1
-    have hpr := Nat.minFac_pos (n - r)
-    have hps := Nat.minFac_pos (n - s)
-    have hrn : r < n := by nlinarith
-    have hsn : s < n := by nlinarith
-    omega
+    exact remainder_sub_injOn n (mem_filter.mp hr).1 (mem_filter.mp hs).1 heq
   · intro m hm
     obtain ⟨hmi, hfac⟩ := mem_filter.mp hm
     obtain ⟨hml, hmn⟩ := mem_Icc.mp hmi
@@ -300,13 +309,7 @@ private theorem remainder_small_count (n y : ℕ) (hn : 2 ≤ n) :
     apply filter_congr
     intro r hr
     have hmem := (remainder_membership_minFac n r hn).mp hr
-    have hp0 := Nat.minFac_pos (n - r)
-    have hrn : r < n := by nlinarith
-    have hm1 : n - r ≠ 1 := by
-      intro h
-      rw [h, Nat.minFac_one] at hmem
-      omega
-    simp only [Nat.mem_primesLE, Nat.minFac_prime hm1, and_true]
+    simp only [Nat.mem_primesLE, prime_minFac_sub_of_bound hn hmem, and_true]
   rw [← hset, ← sum_card_fiberwise_eq_card_filter]
   apply sum_congr rfl
   intro p hp
@@ -319,46 +322,18 @@ private theorem remainder_large_count_le (n y : ℕ) (hn : 2 ≤ n) :
   apply card_le_card_of_injOn (fun r => n - r)
   · intro r hr
     obtain ⟨hr, hfac⟩ := mem_filter.mp hr
-    have hmem := (remainder_membership_minFac n r hn).mp hr
-    have hp0 := Nat.minFac_pos (n - r)
-    have hrn : r < n := by nlinarith
-    have hmul : r * (y + 1) < n :=
-      (Nat.mul_le_mul_left r (by omega : y + 1 ≤ (n - r).minFac + 1)).trans_lt hmem
-    have hrq : r ≤ (n - 1) / (y + 1) := by
-      apply (Nat.le_div_iff_mul_le (by omega : 0 < y + 1)).mpr
-      omega
-    refine mem_filter.mpr ⟨mem_Icc.mpr ⟨?_, ?_⟩, hfac⟩
-    · change n - (n - 1) / (y + 1) ≤ n - r
-      omega
-    · change n - r ≤ n
-      omega
-  · intro r hr s hs heq
-    have hmemr := (remainder_membership_minFac n r hn).mp (mem_filter.mp hr).1
-    have hmems := (remainder_membership_minFac n s hn).mp (mem_filter.mp hs).1
-    have hpr := Nat.minFac_pos (n - r)
-    have hps := Nat.minFac_pos (n - s)
-    have hrn : r < n := by nlinarith
-    have hsn : s < n := by nlinarith
-    change n - r = n - s at heq
-    omega
+    exact mem_filter.mpr ⟨remainder_sub_mem_Icc hn hr hfac.le, hfac⟩
+  · exact (remainder_sub_injOn n).mono (filter_subset _ _)
 
 private theorem primeDensity_bounds (p : ℕ) :
     0 ≤ primeDensity p ∧ primeDensity p ≤ 1 / (p : ℝ) := by
-  have hprod0 : 0 ≤ ∏ q ∈ (range p).filter Nat.Prime, (1 - 1 / (q : ℝ)) := by
-    apply prod_nonneg
-    intro q hq
+  have hfactor (q : ℕ) (hq : q ∈ (range p).filter Nat.Prime) : 0 ≤ 1 - 1 / (q : ℝ) := by
     have hq1 : (1 : ℝ) < q := by exact_mod_cast (mem_filter.mp hq).2.one_lt
     simpa only [one_div] using sub_nonneg.mpr (inv_lt_one_of_one_lt₀ hq1).le
-  have hprod1 : ∏ q ∈ (range p).filter Nat.Prime, (1 - 1 / (q : ℝ)) ≤ 1 := by
-    apply prod_le_one₀
-    · intro q hq
-      have hq1 : (1 : ℝ) < q := by exact_mod_cast (mem_filter.mp hq).2.one_lt
-      simpa only [one_div] using sub_nonneg.mpr (inv_lt_one_of_one_lt₀ hq1).le
-    · intro q _
-      have : 0 ≤ (1 : ℝ) / q := by positivity
-      linarith
   dsimp [primeDensity]
-  exact ⟨mul_nonneg (by positivity) hprod0, mul_le_of_le_one_right (by positivity) hprod1⟩
+  refine ⟨mul_nonneg (by positivity) (prod_nonneg hfactor),
+    mul_le_of_le_one_right (by positivity) (prod_le_one₀ hfactor ?_)⟩
+  exact fun q _ => sub_le_self _ (by positivity)
 
 private noncomputable def primeWeight (p : ℕ) : ℝ :=
   if p.Prime then primeDensity p / (p + 1) else 0
@@ -429,57 +404,36 @@ private theorem remainderConstant_tail_le (y : ℕ) :
   by_cases hp : p.Prime <;> by_cases hy : y < p <;>
     simp [g, Set.indicator, Nat.mem_primesLE, hp, hy, not_lt.mp, not_le.mpr]
 
+/-- For `n ≥ 2` and `y ≥ 1`, the interval from `n - (n - 1) / (y + 1)` to `n`
+is `(a, a + t]` with `a > 0` and length between `n / (y + 1)` and `n / (y + 1) + 1`
+in the reals. -/
+private theorem remainder_interval {n y : ℕ} (hn : 2 ≤ n) (hy : 1 ≤ y) :
+    ∃ a t : ℕ, 0 < a ∧ Icc (n - (n - 1) / (y + 1)) n = Icc (a + 1) (a + t) ∧
+      (n : ℝ) / (y + 1) ≤ t ∧ (t : ℝ) ≤ n / (y + 1) + 1 := by
+  let q := (n - 1) / (y + 1)
+  have hq : q < n - 1 := Nat.div_lt_self (by omega) (by omega)
+  refine ⟨n - (q + 1), q + 1, by omega, ?_, ?_, ?_⟩
+  · change Icc (n - q) n = _
+    congr 1 <;> omega
+  · apply (div_le_iff₀ (by positivity : (0 : ℝ) < y + 1)).mpr
+    have h : n - 1 < (q + 1) * (y + 1) := by
+      rw [Nat.mul_comm]
+      exact Nat.lt_mul_div_succ _ (Nat.succ_pos y)
+    exact_mod_cast (show n ≤ (q + 1) * (y + 1) by omega)
+  · rw [Nat.cast_add, Nat.cast_one]
+    apply add_le_add_left
+    apply (le_div_iff₀ (by positivity : (0 : ℝ) < y + 1)).mpr
+    exact_mod_cast (Nat.div_mul_le_self (n - 1) (y + 1)).trans (Nat.sub_le n 1)
+
 private theorem cell_interval_error (n p : ℕ) (hn : 2 ≤ n) (hp : p.Prime) :
     |((remainderPrimeCell n p).card : ℝ) - n * primeWeight p| ≤ (2 : ℝ) ^ p + 1 := by
-  let q := (n - 1) / (p + 1)
-  let t := q + 1
-  let a := n - t
-  have hq : q < n - 1 := by
-    dsimp [q]
-    exact Nat.div_lt_self (by omega : 0 < n - 1)
-      (by have := hp.two_le; omega : 1 < p + 1)
-  have ht : 0 < t := Nat.succ_pos q
-  have htn : t ≤ n := by change q + 1 ≤ n; omega
-  have ha : 0 < a := by change 0 < n - (q + 1); omega
-  have hat : a + t = n := by dsimp [a]; omega
-  have hat' : a + 1 = n - q := by change n - (q + 1) + 1 = n - q; omega
-  have hcell : remainderPrimeCell n p = (Icc (a + 1) (a + t)).filter
-      (fun m => p ∣ m ∧ ∀ r < p, r.Prime → ¬ r ∣ m) := by
-    rw [hat, hat']
-    apply filter_congr
-    intro m hm
-    exact minFac_sieve_iff m p (by have := (mem_Icc.mp hm).1; omega) hp
-  have hbase := card_leastPrimeFactor_interval_error (a := a) (t := t) hp
-  have hcount : (p - 1).primeCounting ≤ p := by
-    simpa only [Nat.primeCounting, Nat.primeCounting',
-      Nat.sub_add_cancel (by have := hp.two_le; omega : 1 ≤ p)] using
-      (Nat.count_le (p := Nat.Prime) (n := p))
+  obtain ⟨a, t, ha, hI, hlo, hhi⟩ := remainder_interval hn hp.pos
   have herr : |((remainderPrimeCell n p).card : ℝ) - t * primeDensity p| ≤ (2 : ℝ) ^ p := by
-    rw [hcell]
-    exact (show |(((Icc (a + 1) (a + t)).filter
-      (fun m => p ∣ m ∧ ∀ r < p, r.Prime → ¬ r ∣ m)).card : ℝ) - t * primeDensity p| ≤
-        (2 : ℝ) ^ (p - 1).primeCounting from by
-      simpa only [primeDensity, mul_assoc] using hbase).trans
-        (pow_le_pow_right₀ (by norm_num) hcount)
+    rw [remainderPrimeCell, hI]
+    exact minFac_interval_error t ha hp
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hp1 : (0 : ℝ) < p + 1 := by positivity
-  have hqt : (q : ℝ) * (p + 1) ≤ n := by
-    have h := Nat.div_mul_le_self (n - 1) (p + 1)
-    have h' : q * (p + 1) ≤ n := h.trans (Nat.sub_le n 1)
-    exact_mod_cast h'
-  have hnqt : (n : ℝ) ≤ t * (p + 1) := by
-    have h := Nat.lt_mul_div_succ (n - 1) (by omega : 0 < p + 1)
-    have h' : n ≤ (q + 1) * (p + 1) := by
-      have h'' : n - 1 < (q + 1) * (p + 1) := by
-        simpa only [q, Nat.mul_comm] using h
-      omega
-    exact_mod_cast h'
-  have htq : (t : ℝ) = q + 1 := by dsimp [t]; push_cast; rfl
-  have hround : 0 ≤ (t : ℝ) - n / (p + 1) ∧ (t : ℝ) - n / (p + 1) ≤ 1 := by
-    constructor
-    · exact sub_nonneg.mpr ((div_le_iff₀ hp1).mpr hnqt)
-    · have hqle := (le_div_iff₀ hp1).mpr hqt
-      linarith
+  have hround : 0 ≤ (t : ℝ) - n / (p + 1) ∧ (t : ℝ) - n / (p + 1) ≤ 1 :=
+    ⟨sub_nonneg.mpr hlo, sub_le_iff_le_add'.mpr hhi⟩
   have hd := primeDensity_bounds p
   have hd1 : primeDensity p ≤ 1 := hd.2.trans (by
     rw [div_le_one hp0]
@@ -517,46 +471,21 @@ private theorem remainder_finite_error (n y : ℕ) (hn : 2 ≤ n) (hy : 1 ≤ y)
     change |(∑ p ∈ y.primesLE, ((remainderPrimeCell n p).card : ℝ)) -
       n * (∑ p ∈ y.primesLE, primeWeight p)| ≤ _
     rw [mul_sum, ← sum_sub_distrib]
-    calc
-      _ ≤ ∑ p ∈ y.primesLE, |((remainderPrimeCell n p).card : ℝ) - n * primeWeight p| :=
-        abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _p ∈ y.primesLE, ((2 : ℝ) ^ y + 1) := by
-        apply sum_le_sum
-        intro p hp
-        have hcell := cell_interval_error n p hn (Nat.mem_primesLE.mp hp).2
-        have hpow : (2 : ℝ) ^ p ≤ (2 : ℝ) ^ y :=
-          pow_le_pow_right₀ (by norm_num) (Nat.mem_primesLE.mp hp).1
-        linarith
-      _ ≤ _ := by
-        simp only [sum_const, nsmul_eq_mul, Nat.primesLE_card_eq_primeCounting]
-        gcongr
-        exact_mod_cast (Nat.count_le (p := Nat.Prime) (n := y + 1))
-  let q := (n - 1) / (y + 1)
-  let t := q + 1
-  let a := n - t
-  have hq : q < n - 1 := Nat.div_lt_self (by omega : 0 < n - 1) (by omega : 1 < y + 1)
-  have ht : 0 < t := Nat.succ_pos q
-  have htn : t ≤ n := by change q + 1 ≤ n; omega
-  have ha : 0 < a := by change 0 < n - (q + 1); omega
-  have hat : a + t = n := by dsimp [a]; omega
-  have hat' : a + 1 = n - q := by change n - (q + 1) + 1 = n - q; omega
+    apply abs_sum_primesLE_le (by positivity)
+    intro p hp
+    obtain ⟨hpy, hprime⟩ := Nat.mem_primesLE.mp hp
+    exact (cell_interval_error n p hn hprime).trans
+      (add_le_add_left (pow_le_pow_right₀ (by norm_num) hpy) 1)
+  obtain ⟨a, t, ha, hI, -, htle⟩ := remainder_interval hn hy
   have hrough := rough_interval_error a t y ha
   have hlarge := remainder_large_count_le n y hn
-  change large ≤ ((Icc (n - q) n).filter (fun m => y < m.minFac)).card at hlarge
-  conv_rhs at hlarge => rw [← hat', ← hat]
+  rw [hI] at hlarge
   have hlarge' : (large : ℝ) ≤
       t * ∏ p ∈ y.primesLE, (1 - 1 / (p : ℝ)) + (y + 1) * (2 : ℝ) ^ y := by
     have hle : (large : ℝ) ≤
         (((Icc (a + 1) (a + t)).filter (fun m => y < m.minFac)).card : ℝ) := by
       exact_mod_cast hlarge
     exact hle.trans (by linarith [(abs_le.mp hrough).2])
-  have htle : (t : ℝ) ≤ (n : ℝ) / (y + 1) + 1 := by
-    have h : q * (y + 1) ≤ n := (Nat.div_mul_le_self (n - 1) (y + 1)).trans (Nat.sub_le n 1)
-    have h' : (q : ℝ) * (y + 1) ≤ n := by exact_mod_cast h
-    have hd := (le_div_iff₀ (by positivity : (0 : ℝ) < y + 1)).mpr h'
-    change ((q + 1 : ℕ) : ℝ) ≤ _
-    push_cast
-    linarith
   have hE : ∏ p ∈ y.primesLE, (1 - 1 / (p : ℝ)) ≤ 1 / Real.log (y + 1) :=
     prime_product_le_inv_log y hy
   have hlog : 0 < Real.log (y + 1) :=

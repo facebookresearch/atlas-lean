@@ -5,6 +5,7 @@ Named transcendental functions and their series, integral representations and id
 - [Hermite’s equation at zero](hermite-equation-at-zero/README.md)
 - [Bessel kernel](bessel-kernel/README.md)
 - [Gamma and digamma functions](gamma-function/README.md)
+- [Mittag–Leffler functions](mittag-leffler-functions/README.md)
 - [Hypergeometric functions](hypergeometric-functions/README.md)
 - [Exponential, logarithmic and related functions](elementary-transcendental-functions/README.md)
 - [Bernoulli polynomials, polylogarithms and Clausen functions](bernoulli-polylog-clausen/README.md)

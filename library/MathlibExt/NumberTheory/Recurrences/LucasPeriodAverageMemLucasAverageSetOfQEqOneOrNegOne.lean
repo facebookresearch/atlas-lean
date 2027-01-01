@@ -385,7 +385,7 @@ public theorem mem_lucasAverageSet_of_q_eq_one_of_dvd_discr (params : LucasSeque
         · obtain ⟨hmem, havg⟩ := hsmooth.2.1 hP1 hqm1 _ (Or.inr ⟨i, j, rfl⟩)
           exact ⟨hmem, havg _ (lucasU_add_two params)⟩
         · -- Theorem 2.22: the primes `2` and `3` both have `P ≡ -1` and `-Q ≡ -1`.
-          obtain ⟨h1, -, -⟩ := isLeast_lucasAverageSet_of_three_dvd params hnd
+          obtain ⟨h1, -, -⟩ := isLeast_lucasAverageSet_of_three_dvd params
             (2 ^ (i + 1) * 3 ^ (j + 1)) (by positivity)
             (Dvd.dvd.mul_left (dvd_pow_self 3 (by omega)) _) fun ℓ hℓ h => by
               rw [hq]
@@ -406,7 +406,7 @@ public theorem mem_lucasAverageSet_of_q_eq_one_of_dvd_discr (params : LucasSeque
         htodd htD
     · intro hP12
       have hm : 2 ^ (i + 2) * 3 ^ (j + 1) ∈ lucasAverageSet params :=
-        (isLeast_lucasAverageSet_of_four_dvd params hnd (i + 2) (3 ^ (j + 1)) (by omega)
+        (isLeast_lucasAverageSet_of_four_dvd params (i + 2) (3 ^ (j + 1)) (by omega)
           (Odd.pow (by decide)) (Int.ModEq.of_dvd ⟨3, by norm_num⟩ hP12) (by rw [hq])
           fun ℓ hℓ h => by
             rw [hcong3 _ ℓ hℓ h, hq]

@@ -10,10 +10,11 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import MathlibExt.Combinatorics.Enumerative.Stirling
 import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Tactic.FieldSimp
-import MathlibExt.Combinatorics.Enumerative.Stirling
+import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 
 /-!
 # Products of two cyclic permutations
@@ -27,7 +28,7 @@ permutations having a prescribed number of cycles, counting fixed points as cycl
 
 namespace MetaMathlibExt
 
-private theorem zagCard_fullCycles (n : ℕ) (hn : 0 < n) :
+public theorem zagCard_fullCycles (n : ℕ) (hn : 0 < n) :
     Fintype.card {σ : Equiv.Perm (Fin n) //
       Multiset.card σ.cycleType + Fintype.card (Function.fixedPoints σ) = 1} =
       (n - 1).factorial := by
@@ -514,12 +515,6 @@ private def zagBlockSwap {n : ℕ} (a b c : Fin n) (hab : a < b) (hbc : b < c) :
   left_inv p := Fin.ext (zagBlockUnswapNat_swap (p := p) hab hbc)
   right_inv p := Fin.ext (zagBlockSwapNat_unswap (p := p) hab hbc)
 
-private theorem zagBlockSwap_congr_right {n : ℕ} (a b c d : Fin n)
-    (hab : a < b) (hbc : b < c) (hbd : b < d) (hcd : c = d) :
-    zagBlockSwap a b c hab hbc = zagBlockSwap a b d hab hbd := by
-  subst d
-  rfl
-
 @[simp]
 private theorem zagBlockSwap_val {n : ℕ} (a b c p : Fin n)
     (hab : a < b) (hbc : b < c) :
@@ -549,15 +544,6 @@ private theorem zagBlockMiddle_bounds {n : ℕ} (a b c : Fin n)
       zagBlockMiddle a b c hab hbc < c := by
   constructor <;> rw [Fin.lt_def] <;>
     simp only [zagBlockMiddle_val] <;> omega
-
-private theorem zagBlockMiddle_reverse {n : ℕ} (a b c : Fin n)
-    (hab : a < b) (hbc : b < c) :
-    zagBlockMiddle a (zagBlockMiddle a b c hab hbc) c
-      (zagBlockMiddle_bounds a b c hab hbc).1
-      (zagBlockMiddle_bounds a b c hab hbc).2 = b := by
-  apply Fin.ext
-  simp only [zagBlockMiddle_val]
-  omega
 
 private theorem zagBlockSwap_apply_left {n : ℕ} (a b c : Fin n)
     (hab : a < b) (hbc : b < c) :
@@ -605,13 +591,6 @@ private theorem zagBlockSwap_preserves_leftCut {n : ℕ}
   rw [Fin.le_iff_val_le_val, Fin.le_iff_val_le_val]
   simp only [zagBlockSwap_val, zagBlockSwapNat]
   split_ifs <;> omega
-
-private theorem zagBlockSwap_symm_preserves_leftCut {n : ℕ}
-    (a b c p : Fin n) (hab : a < b) (hbc : b < c) :
-    a ≤ (zagBlockSwap a b c hab hbc).symm p ↔ a ≤ p := by
-  have h := zagBlockSwap_preserves_leftCut a b c
-    ((zagBlockSwap a b c hab hbc).symm p) hab hbc
-  simpa using h.symm
 
 private theorem zagBlockMiddle_le_unswap {n : ℕ}
     (a b c p : Fin n) (hab : a < b) (hbc : b < c)
@@ -701,16 +680,6 @@ private theorem zagTriangle_mul_reverse {α : Type*} [DecidableEq α]
   simp only [zagTriangle, Equiv.Perm.mul_apply, Equiv.Perm.one_apply,
     Equiv.swap_apply_def]
   split_ifs <;> simp_all
-
-private theorem zagTriangle_inv {α : Type*} [DecidableEq α]
-    {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    (zagTriangle a b c)⁻¹ = zagTriangle a c b := by
-  have hrev := zagTriangle_mul_reverse hab hac hbc
-  calc
-    (zagTriangle a b c)⁻¹ = (zagTriangle a b c)⁻¹ * 1 := by rw [mul_one]
-    _ = (zagTriangle a b c)⁻¹ *
-        (zagTriangle a b c * zagTriangle a c b) := by rw [hrev]
-    _ = zagTriangle a c b := by group
 
 private def zagRotateNat (last p : ℕ) : ℕ :=
   if p = last then 0 else p + 1
@@ -2411,1246 +2380,301 @@ private theorem zagSlice_merge_vertical {n : ℕ}
   change (π * zagTriangle a b c) * zagTriangle a c b = π
   rw [mul_assoc, zagTriangle_mul_reverse hab hac hbc, mul_one]
 
-private theorem zagMarkedTriple_pairwise {n : ℕ}
-    {e π : Equiv.Perm (Fin n)} (m : ZagMarkedTriple e π) :
+/-- If `f * zagTriangle a b c` sends `x` to `c`, and neither `a` nor `b` is in the cycle of `c`
+under `f`, then `x = b`, or `x ≠ c` and `f` itself sends `x` to `c`. -/
+private theorem zagTriangle_apply_eq_right {α : Type*} [DecidableEq α]
+    (f : Equiv.Perm α) {a b c x : α} (hac : ¬f.SameCycle a c)
+    (hbc : ¬f.SameCycle b c) (hx : (f * zagTriangle a b c) x = c) :
+    x = b ∨ x ≠ c ∧ f x = c := by
+  by_cases hxb : x = b
+  · exact .inl hxb
+  rw [Equiv.Perm.mul_apply] at hx
+  have hxa : x ≠ a := by
+    rintro rfl
+    rw [zagTriangle_apply_left hxb fun h => hbc (h.sameCycle f)] at hx
+    exact hbc ⟨1, by simpa using hx⟩
+  have hxc : x ≠ c := by
+    rintro rfl
+    rw [zagTriangle, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hxa hxb,
+      Equiv.swap_apply_right] at hx
+    exact hac ⟨1, by simpa using hx⟩
+  rw [zagTriangle_apply_of_ne hxa hxb hxc] at hx
+  exact .inr ⟨hxc, hx⟩
+
+/-- Cut data for merging along a marked triple `m` of `(e, π)`: a third cut position `last` right of
+`m.middle` whose label `e last` is in the `π`-cycle with minimal position `m.third`, and a label
+`point` that the merged vertical permutation sends to `e last` and that is `e m.middle` or has its
+position in `e` right of `last`. -/
+private structure ZagMergeData {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    (m : ZagMarkedTriple e π) where
+  last : Fin n
+  point : Fin n
+  middle_lt_last : m.middle < last
+  cycleMinPos_last : zagCycleMinPos e π (e last) = m.third
+  apply_point : (π * zagTriangle (e m.first) (e m.middle) (e last)) point = e last
+  point_eq_or_lt : point = e m.middle ∨ last < e.symm point
+
+/-- The merge data of a marked triple `m` whose third cut position is `m.third`; its point is the
+preimage of `e m.third` under the merged vertical permutation. -/
+private def zagTerminalMerge {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    (m : ZagMarkedTriple e π) : ZagMergeData m where
+  last := m.third
+  point := (π * zagTriangle (e m.first) (e m.middle) (e m.third)).symm (e m.third)
+  middle_lt_last := m.middle_lt_third
+  cycleMinPos_last := (zag_mem_cycleMinima_iff e π m.third).mp m.third_mem
+  apply_point := Equiv.apply_symm_apply _ _
+  point_eq_or_lt := by
+    refine (zagTriangle_apply_eq_right π
+      (zagCycleMinima_not_same_of_lt e π m.first_mem m.third_mem
+        (m.first_lt_middle.trans m.middle_lt_third))
+      (zagCycleMinima_not_same_of_lt e π m.middle_mem m.third_mem m.middle_lt_third)
+      (Equiv.apply_symm_apply _ _)).imp_right fun ⟨hne, hπ⟩ => ?_
+    have hle := zagCycleMinPos_le e π ⟨1, by simpa using hπ⟩
+    rw [(zag_mem_cycleMinima_iff e π m.third).mp m.third_mem] at hle
+    exact lt_of_le_of_ne hle fun h => hne (e.symm_apply_eq.mp h.symm)
+
+/-- The merge data of a marked triple `m` at a nontrivial anti-exceedance `ε` (hypothesis `hε`)
+whose cycle has minimal position `m.third` (hypothesis `hthird`): the third cut position is that of
+`π ε`, and the point is `ε`. -/
+private def zagResidualMerge {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    (m : ZagMarkedTriple e π) (ε : Fin n) (hε : zagNontrivialAntiExceedance e π ε)
+    (hthird : zagCycleMinPos e π ε = m.third) : ZagMergeData m where
+  last := e.symm (π ε)
+  point := ε
+  middle_lt_last := m.middle_lt_third.trans (hthird ▸ zagNTAE_min_lt_image e π hε)
+  cycleMinPos_last := by
+    rw [e.apply_symm_apply, ← hthird]
+    exact zagCycleMinPos_eq_of_sameCycle e π (Equiv.Perm.SameCycle.refl π ε).apply_left
+  apply_point := by
+    have hlast := zagNTAE_image_lt e π hε
+    have hthird' := (hthird ▸ zagNTAE_min_lt_image e π hε).trans hlast
+    have hmiddle := m.middle_lt_third.trans hthird'
+    have hne {i : Fin n} (hi : i < e.symm ε) : ε ≠ e i := fun h =>
+      hi.ne' (e.symm_apply_eq.mpr h)
+    rw [Equiv.Perm.mul_apply, zagTriangle_apply_of_ne
+      (hne (m.first_lt_middle.trans hmiddle)) (hne hmiddle) (hne hlast), e.apply_symm_apply]
+  point_eq_or_lt := .inr (zagNTAE_image_lt e π hε)
+
+/-- The order obtained from `e` by swapping the two blocks cut out by the merge data `d`. -/
+private def ZagMergeData.order {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) : Equiv.Perm (Fin n) :=
+  e * zagBlockSwap m.first m.middle d.last m.first_lt_middle d.middle_lt_last
+
+/-- The vertical permutation obtained from `π` by joining the cycles of the three cut labels of the
+merge data `d`. -/
+private def ZagMergeData.vertical {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) : Equiv.Perm (Fin n) :=
+  π * zagTriangle (e m.first) (e m.middle) (e d.last)
+
+/-- The merged vertical permutation of `d` sends its point to the label of its third cut. -/
+private theorem ZagMergeData.vertical_point {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    d.vertical d.point = e d.last :=
+  d.apply_point
+
+/-- The position of the label `e x` in the merged order of `d`. -/
+private theorem ZagMergeData.order_symm_apply {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) (x : Fin n) :
+    d.order.symm (e x) =
+      (zagBlockSwap m.first m.middle d.last m.first_lt_middle d.middle_lt_last).symm x :=
+  congrArg (zagBlockSwap m.first m.middle d.last m.first_lt_middle d.middle_lt_last).symm
+    (e.symm_apply_apply x)
+
+/-- The merged order of `d` agrees with `e` at every position `x` with `x ≤ m.first`. -/
+private theorem ZagMergeData.order_of_le {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) {x : Fin n} (hx : x ≤ m.first) :
+    d.order x = e x :=
+  congrArg e (Fin.ext (ite_eq_left hx))
+
+/-- The label at the third cut position in the merged order of `d` is `e m.middle`. -/
+private theorem ZagMergeData.order_last {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    d.order d.last = e m.middle :=
+  congrArg e (zagBlockSwap_apply_right _ _ _ _ _)
+
+/-- The label of the third cut moves to the middle cut position in the merged order of `d`. -/
+private theorem ZagMergeData.order_symm_last {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    d.order.symm (e d.last) =
+      zagBlockMiddle m.first m.middle d.last m.first_lt_middle d.middle_lt_last :=
+  (d.order_symm_apply _).trans (zagBlockSwap_symm_apply_right _ _ _ _ _)
+
+/-- A cycle minimum `r` of `(e, π)` with `r < m.third` is not in the cycle of the third cut of the
+merge data `d`. -/
+private theorem ZagMergeData.not_sameCycle_last {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) {r : Fin n}
+    (hr : r ∈ zagCycleMinima e π) (hrt : r < m.third) :
+    ¬π.SameCycle (e r) (e d.last) := fun h => by
+  have hmin := zagCycleMinPos_eq_of_sameCycle e π h
+  rw [(zag_mem_cycleMinima_iff e π r).mp hr, d.cycleMinPos_last] at hmin
+  exact hrt.ne hmin
+
+/-- The three cut labels of the merge data `d` lie in pairwise different cycles of `π`. -/
+private theorem ZagMergeData.pairwise {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
     ¬π.SameCycle (e m.first) (e m.middle) ∧
-      ¬π.SameCycle (e m.first) (e m.third) ∧
-      ¬π.SameCycle (e m.middle) (e m.third) := by
-  have hfirst := (zag_mem_cycleMinima_iff e π m.first).mp m.first_mem
-  have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-  have hthird := (zag_mem_cycleMinima_iff e π m.third).mp m.third_mem
-  constructor
-  · intro hsame
-    have hmin := zagCycleMinPos_eq_of_sameCycle e π hsame
-    rw [hfirst, hmiddle] at hmin
-    exact m.first_lt_middle.ne hmin
-  constructor
-  · intro hsame
-    have hmin := zagCycleMinPos_eq_of_sameCycle e π hsame
-    rw [hfirst, hthird] at hmin
-    exact (m.first_lt_middle.trans m.middle_lt_third).ne hmin
-  · intro hsame
-    have hmin := zagCycleMinPos_eq_of_sameCycle e π hsame
-    rw [hmiddle, hthird] at hmin
-    exact m.middle_lt_third.ne hmin
+      ¬π.SameCycle (e m.first) (e d.last) ∧
+      ¬π.SameCycle (e m.middle) (e d.last) :=
+  ⟨zagCycleMinima_not_same_of_lt e π m.first_mem m.middle_mem m.first_lt_middle,
+    d.not_sameCycle_last m.first_mem (m.first_lt_middle.trans m.middle_lt_third),
+    d.not_sameCycle_last m.middle_mem m.middle_lt_third⟩
 
-private noncomputable def zagMergeOrder {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    Equiv.Perm (Fin n) :=
-  e * zagBlockSwap m.first m.middle m.third
-    m.first_lt_middle m.middle_lt_third
-
-private noncomputable def zagMergeVertical {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    Equiv.Perm (Fin n) :=
-  π * zagTriangle (e m.first) (e m.middle) (e m.third)
-
-private noncomputable def zagMergePoint {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) : Fin n :=
-  (zagMergeVertical e π m).symm (e m.third)
-
-private theorem zagMergeOrder_symm_apply {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (x : Fin n) :
-    (zagMergeOrder e π m).symm (e x) =
-      (zagBlockSwap m.first m.middle m.third
-        m.first_lt_middle m.middle_lt_third).symm x := by
-  let B := zagBlockSwap m.first m.middle m.third
-    m.first_lt_middle m.middle_lt_third
-  change ((e * B)⁻¹) (e x) = B⁻¹ x
-  rw [mul_inv_rev, Equiv.Perm.mul_apply]
-  change B.symm (e.symm (e x)) = B.symm x
-  rw [e.symm_apply_apply]
-
-private theorem zagMergeVertical_sameCycles {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    let π' := zagMergeVertical e π m
-    π'.SameCycle (e m.first) (e m.middle) ∧
-      π'.SameCycle (e m.first) (e m.third) := by
-  obtain ⟨hfm, hft, hmt⟩ := zagMarkedTriple_pairwise m
-  exact zagTriangle_merge_sameCycles π hfm hft hmt
-
-private theorem zagMergeVertical_apply_point {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    zagMergeVertical e π m (zagMergePoint e π m) = e m.third := by
-  exact Equiv.apply_symm_apply _ _
-
-private theorem zagMergePoint_eq_middle_of_fixed {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π)
-    (hfix : π.symm (e m.third) = e m.third) :
-    zagMergePoint e π m = e m.middle := by
-  have hfm : e m.first ≠ e m.middle :=
-    e.injective.ne (ne_of_lt m.first_lt_middle)
-  have hft : e m.first ≠ e m.third :=
-    e.injective.ne (ne_of_lt (m.first_lt_middle.trans m.middle_lt_third))
-  have hmt : e m.middle ≠ e m.third :=
-    e.injective.ne (ne_of_lt m.middle_lt_third)
-  rw [zagMergePoint, zagMergeVertical]
-  change (zagTriangle (e m.first) (e m.middle) (e m.third))⁻¹
-      (π.symm (e m.third)) = e m.middle
-  rw [zagTriangle_inv hfm hft hmt, hfix,
-    zagTriangle_apply_middle]
-
-private theorem zagMergePoint_eq_preimage_of_not_fixed {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π)
-    (hfix : π.symm (e m.third) ≠ e m.third) :
-    zagMergePoint e π m = π.symm (e m.third) := by
-  let y := π.symm (e m.third)
-  have hyc : π.SameCycle y (e m.third) := by
-    have h := (Equiv.Perm.SameCycle.rfl : π.SameCycle y y).apply_left
-    simpa [y] using h.symm
-  obtain ⟨hfm_cycle, hft_cycle, hmt_cycle⟩ := zagMarkedTriple_pairwise m
-  have hyf : y ≠ e m.first := fun hy => hft_cycle (by simpa [hy] using hyc)
-  have hym : y ≠ e m.middle := fun hy => hmt_cycle (by simpa [hy] using hyc)
-  have hyt : y ≠ e m.third := hfix
-  have hfm : e m.first ≠ e m.middle :=
-    e.injective.ne (ne_of_lt m.first_lt_middle)
-  have hft : e m.first ≠ e m.third :=
-    e.injective.ne (ne_of_lt (m.first_lt_middle.trans m.middle_lt_third))
-  have hmt : e m.middle ≠ e m.third :=
-    e.injective.ne (ne_of_lt m.middle_lt_third)
-  rw [zagMergePoint, zagMergeVertical]
-  change (zagTriangle (e m.first) (e m.middle) (e m.third))⁻¹ y = y
-  rw [zagTriangle_inv hfm hft hmt,
-    zagTriangle_apply_of_ne hyf hyt hym]
-
-private theorem zagMergePoint_nontrivialAntiExceedance {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    zagNontrivialAntiExceedance (zagMergeOrder e π m)
-      (zagMergeVertical e π m) (zagMergePoint e π m) := by
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let q := zagBlockMiddle m.first m.middle m.third
-    m.first_lt_middle m.middle_lt_third
-  have hq := zagBlockMiddle_bounds m.first m.middle m.third
-    m.first_lt_middle m.middle_lt_third
-  have hpos_first : e'.symm (e m.first) = m.first := by
-    change (zagMergeOrder e π m).symm (e m.first) = m.first
-    rw [zagMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_left]
-  have hpos_middle : e'.symm (e m.middle) = m.third := by
-    change (zagMergeOrder e π m).symm (e m.middle) = m.third
-    rw [zagMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_middle]
-  have hpos_third : e'.symm (e m.third) = q := by
-    change (zagMergeOrder e π m).symm (e m.third) = q
-    rw [zagMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_right]
-  have happ : π' ε = e m.third := by
-    exact zagMergeVertical_apply_point e π m
-  constructor
-  · intro hexc
-    simp only [zagExceedance] at hexc
-    change e'.symm ε < e'.symm (π' ε) at hexc
-    rw [happ, hpos_third] at hexc
-    by_cases hfix : π.symm (e m.third) = e m.third
-    · have hε := zagMergePoint_eq_middle_of_fixed e π m hfix
-      change ε = e m.middle at hε
-      rw [hε, hpos_middle] at hexc
-      exact (not_lt_of_ge hq.2.le) hexc
-    · let y := π.symm (e m.third)
-      have hyc : π.SameCycle y (e m.third) := by
-        have h := (Equiv.Perm.SameCycle.rfl : π.SameCycle y y).apply_left
-        simpa [y] using h.symm
-      have hmin := zagCycleMinPos_le e π hyc
-      have hthird := (zag_mem_cycleMinima_iff e π m.third).mp m.third_mem
-      rw [hthird] at hmin
-      have hpos_ne : e.symm y ≠ m.third := by
-        intro heq
-        apply hfix
-        apply e.symm.injective
-        simpa [y] using heq
-      have hlt : m.third < e.symm y := lt_of_le_of_ne hmin hpos_ne.symm
-      have hpos_y : e'.symm y = e.symm y := by
-        change (zagMergeOrder e π m).symm y = e.symm y
-        have hs := zagMergeOrder_symm_apply e π m (e.symm y)
-        simp only [e.apply_symm_apply] at hs
-        rw [hs, zagBlockSwap_symm_apply_of_right _ _ _ _
-          m.first_lt_middle m.middle_lt_third hlt]
-      have hε := zagMergePoint_eq_preimage_of_not_fixed e π m hfix
-      change ε = y at hε
-      rw [hε, hpos_y] at hexc
-      omega
-  · intro htriv
-    simp only [zagTrivialAntiExceedance] at htriv
-    have hmin_eq : zagCycleMinPos e' π' ε = q := by
-      calc
-        zagCycleMinPos e' π' ε = e'.symm (e' (zagCycleMinPos e' π' ε)) := by
-          rw [e'.symm_apply_apply]
-        _ = e'.symm (π' ε) := by rw [htriv]
-        _ = e'.symm (e m.third) := by rw [happ]
-        _ = q := hpos_third
-    obtain ⟨hfm, hft⟩ := zagMergeVertical_sameCycles e π m
-    change π'.SameCycle (e m.first) (e m.middle) at hfm
-    change π'.SameCycle (e m.first) (e m.third) at hft
-    have htε : π'.SameCycle (e m.third) ε := by
-      have h := (Equiv.Perm.SameCycle.rfl : π'.SameCycle ε ε).apply_left
-      simpa [happ] using h
-    have hfε : π'.SameCycle (e m.first) ε := hft.trans htε
-    have hle := zagCycleMinPos_le e' π' hfε
-    rw [hmin_eq, hpos_first] at hle
-    exact (not_le_of_gt hq.1) hle
-
-private theorem zagMerge_cycleMinPos {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    zagCycleMinPos (zagMergeOrder e π m) (zagMergeVertical e π m)
-      (zagMergePoint e π m) = m.first := by
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  have hpos_first : e'.symm (e m.first) = m.first := by
-    change (zagMergeOrder e π m).symm (e m.first) = m.first
-    rw [zagMergeOrder_symm_apply, zagBlockSwap_symm_apply_left]
-  obtain ⟨hfm, hft, hmt⟩ := zagMarkedTriple_pairwise m
-  obtain ⟨hmerge_middle, hmerge_third⟩ :=
-    zagMergeVertical_sameCycles e π m
-  change π'.SameCycle (e m.first) (e m.middle) at hmerge_middle
-  change π'.SameCycle (e m.first) (e m.third) at hmerge_third
-  have happ : π' ε = e m.third := zagMergeVertical_apply_point e π m
-  have htε : π'.SameCycle (e m.third) ε := by
-    have h := (Equiv.Perm.SameCycle.rfl : π'.SameCycle ε ε).apply_left
-    simpa [happ] using h
-  have hfε : π'.SameCycle (e m.first) ε := hmerge_third.trans htε
-  apply le_antisymm
-  · have hle := zagCycleMinPos_le e' π' hfε
-    rwa [hpos_first] at hle
-  · let d := zagCycleMinPos e' π' ε
-    let z := e' d
-    have hzε : π'.SameCycle z ε := by
-      exact zagCycleMinPos_mem e' π' ε
-    have hfz : π'.SameCycle (e m.first) z := hfε.trans hzε.symm
-    have hcases : π.SameCycle (e m.first) z ∨
-        π.SameCycle (e m.middle) z ∨ π.SameCycle (e m.third) z := by
-      apply zagTriangle_merge_cases π hfm hft hmt
-      simpa only [π', zagMergeVertical] using hfz
-    have hfirst := (zag_mem_cycleMinima_iff e π m.first).mp m.first_mem
-    have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-    have hthird := (zag_mem_cycleMinima_iff e π m.third).mp m.third_mem
-    have htarget : m.first ≤ e.symm z := by
-      rcases hcases with hfz' | hmz' | htz'
-      · have hle := zagCycleMinPos_le e π hfz'.symm
-        rwa [hfirst] at hle
-      · have hle := zagCycleMinPos_le e π hmz'.symm
-        rw [hmiddle] at hle
-        exact m.first_lt_middle.le.trans hle
-      · have hle := zagCycleMinPos_le e π htz'.symm
-        rw [hthird] at hle
-        exact (m.first_lt_middle.trans m.middle_lt_third).le.trans hle
-    have hswap : m.first ≤
-        (zagBlockSwap m.first m.middle m.third
-          m.first_lt_middle m.middle_lt_third).symm (e.symm z) :=
-      (zagBlockSwap_symm_preserves_leftCut _ _ _ _
-        m.first_lt_middle m.middle_lt_third).mpr htarget
-    have horder := zagMergeOrder_symm_apply e π m (e.symm z)
-    simp only [e.apply_symm_apply] at horder
-    calc
-      m.first ≤ e'.symm z := by
-        change m.first ≤ (zagMergeOrder e π m).symm z
-        rwa [horder]
-      _ = d := by simp [z]
-
-private theorem zagMerge_cycleMinPos_before {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (r : Fin n)
-    (hr : r ∈ zagCycleMinima e π) (hrf : r < m.first) :
-    r ∈ zagCycleMinima (zagMergeOrder e π m)
-      (zagMergeVertical e π m) := by
-  classical
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  have her : e' r = e r := by
-    simp only [e', zagMergeOrder, Equiv.Perm.mul_apply]
-    congr 1
-    apply Fin.ext
-    simp [zagBlockSwap_val, zagBlockSwapNat,
-      show (r : ℕ) ≤ (m.first : ℕ) from hrf.le]
-  have hrf_cycle : ¬π.SameCycle (e r) (e m.first) :=
-    zagCycleMinima_not_same_of_lt e π hr m.first_mem hrf
-  have hrm_cycle : ¬π.SameCycle (e r) (e m.middle) :=
-    zagCycleMinima_not_same_of_lt e π hr m.middle_mem
-      (hrf.trans m.first_lt_middle)
-  have hrt_cycle : ¬π.SameCycle (e r) (e m.third) :=
-    zagCycleMinima_not_same_of_lt e π hr m.third_mem
-      (hrf.trans (m.first_lt_middle.trans m.middle_lt_third))
-  rw [zag_mem_cycleMinima_iff] at hr ⊢
-  let d := zagCycleMinPos e' π' (e' r)
-  have hdcycle : π.SameCycle (e r) (e' d) := by
-    apply (zagSameCycle_mul_triangle_iff_of_disjoint π
-      hrf_cycle hrm_cycle hrt_cycle).mp
-    have hnew : π'.SameCycle (e r) (e' d) := by
-      rw [← her]
-      exact (zagCycleMinPos_mem e' π' (e' r)).symm
-    simpa only [π', zagMergeVertical] using hnew
-  have hpos : r ≤ e.symm (e' d) := by
-    have hle := zagCycleMinPos_le e π hdcycle.symm
-    rwa [hr] at hle
-  have hrd : r ≤ d := by
-    by_cases hdf : d < m.first
-    · have hed : e' d = e d := by
-        simp only [e', zagMergeOrder, Equiv.Perm.mul_apply]
-        congr 1
-        apply Fin.ext
-        simp [zagBlockSwap_val, zagBlockSwapNat,
-          show (d : ℕ) ≤ (m.first : ℕ) from hdf.le]
-      rwa [hed, e.symm_apply_apply] at hpos
-    · exact hrf.le.trans (le_of_not_gt hdf)
-  have hdr : d ≤ r := by
-    have hle := zagCycleMinPos_le e' π'
-      (Equiv.Perm.SameCycle.rfl : π'.SameCycle (e' r) (e' r))
-    simpa only [e'.symm_apply_apply] using hle
-  exact le_antisymm hdr hrd
-
-private theorem zagMerge_cutHit {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    let e' := zagMergeOrder e π m
-    let π' := zagMergeVertical e π m
-    let ε := zagMergePoint e π m
-    zagCutHit e' π' ε =
-      zagReturnTime π (e m.middle) + zagReturnTime π (e m.third) := by
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let a := e m.first
-  let b := e m.middle
-  let c := e m.third
-  let Lb := zagReturnTime π b
-  let Lc := zagReturnTime π c
-  obtain ⟨hab, hac, hbc⟩ := zagMarkedTriple_pairwise m
-  have hac' : π'.SameCycle a c := by
-    exact (zagMergeVertical_sameCycles e π m).2
-  have hac_ne : a ≠ c := fun h => hac (h.sameCycle π)
-  have hsum : (π' ^ (Lb + Lc)) a = c := by
-    have hp := zagTriangle_merge_pow_after_left π hab hac hbc
-      (zagReturnTime_pos π c) (le_refl (zagReturnTime π c))
-    simpa only [π', zagMergeVertical, a, b, c, Lb, Lc] using
-      hp.trans (zagReturnTime_spec π c)
-  have hno (r : ℕ) (hr0 : 0 < r) (hr : r < Lb + Lc) :
-      (π' ^ r) a ≠ c := by
-    by_cases hrb : r ≤ Lb
-    · have hp := zagTriangle_merge_pow_left π hab hbc hr0 hrb
-      intro hrc
-      apply hbc
-      refine ⟨(r : ℤ), ?_⟩
-      rw [zpow_natCast]
-      have hp' : (π' ^ r) a = (π ^ r) b := by
-        simpa only [π', zagMergeVertical, a, b, c] using hp
-      exact hp'.symm.trans hrc
-    · let s := r - Lb
-      have hs0 : 0 < s := by omega
-      have hslt : s < Lc := by omega
-      have hp := zagTriangle_merge_pow_after_left π hab hac hbc hs0 hslt.le
-      have hpr : (π' ^ r) a = (π ^ s) c := by
-        simpa only [π', zagMergeVertical, a, b, c, Lb, Lc, s,
-          show Lb + (r - Lb) = r by omega] using hp
-      intro hrc
-      exact zagReturnTime_no_return π c hs0 hslt (hpr.symm.trans hrc)
-  let H := zagCycleHit π' a c hac'
-  have hHle : H ≤ Lb + Lc :=
-    zagCycleHit_minimal π' a c hac' hsum
-  have hleH : Lb + Lc ≤ H := by
-    by_contra h
-    have hHlt : H < Lb + Lc := by omega
-    have hHpos := zagCycleHit_pos π' hac_ne hac'
-    exact hno H hHpos hHlt (zagCycleHit_spec π' a c hac')
-  have hH : H = Lb + Lc := le_antisymm hHle hleH
-  change zagCutHit e' π' ε = Lb + Lc
-  rw [zagCutHit]
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagMerge_cycleMinPos e π m
-  have hfirst : e' m.first = a := by
-    change zagMergeOrder e π m m.first = e m.first
-    simp [zagMergeOrder, Equiv.Perm.mul_apply, zagBlockSwap_apply_left]
-  have happ : π' ε = c := zagMergeVertical_apply_point e π m
-  have hstart : e' (zagCycleMinPos e' π' ε) = a := by
-    rw [hmin, hfirst]
-  calc
-    zagCycleHit π' (e' (zagCycleMinPos e' π' ε)) (π' ε) _ = H := by
-      congr 1
-    _ = Lb + Lc := hH
-
-private theorem zagMerge_third_mem_cutCandidates {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    let e' := zagMergeOrder e π m
-    let π' := zagMergeVertical e π m
-    let ε := zagMergePoint e π m
-    m.third ∈ zagCutCandidates e' π' ε := by
-  classical
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let q := zagBlockMiddle m.first m.middle m.third
-    m.first_lt_middle m.middle_lt_third
-  obtain ⟨hab, hac, hbc⟩ := zagMarkedTriple_pairwise m
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagMerge_cycleMinPos e π m
-  have happ : π' ε = e m.third := zagMergeVertical_apply_point e π m
-  have hpos_image : e'.symm (π' ε) = q := by
-    rw [happ]
-    change (zagMergeOrder e π m).symm (e m.third) = q
-    rw [zagMergeOrder_symm_apply, zagBlockSwap_symm_apply_right]
-  have hfirst : e' m.first = e m.first := by
-    change zagMergeOrder e π m m.first = e m.first
-    simp [zagMergeOrder, Equiv.Perm.mul_apply, zagBlockSwap_apply_left]
-  have hthird : e' m.third = e m.middle := by
-    change zagMergeOrder e π m m.third = e m.middle
-    simp [zagMergeOrder, Equiv.Perm.mul_apply, zagBlockSwap_apply_right]
-  have hpow :
-      (π' ^ zagReturnTime π (e m.middle)) (e m.first) = e m.middle := by
-    have hp := zagTriangle_merge_pow_left π hab hbc
-      (zagReturnTime_pos π (e m.middle))
-      (le_refl (zagReturnTime π (e m.middle)))
-    have hp' : (π' ^ zagReturnTime π (e m.middle)) (e m.first) =
-        (π ^ zagReturnTime π (e m.middle)) (e m.middle) := by
-      simpa only [π', zagMergeVertical] using hp
-    exact hp'.trans
-      (zagReturnTime_spec π (e m.middle))
-  change m.third ∈ Finset.univ.filter fun i =>
-    e'.symm (π' ε) < i ∧ ∃ t : ℕ,
-      0 < t ∧ t < zagCutHit e' π' ε ∧
-        (π' ^ t) (e' (zagCycleMinPos e' π' ε)) = e' i
-  rw [Finset.mem_filter]
-  refine ⟨Finset.mem_univ _, ?_, zagReturnTime π (e m.middle),
-    zagReturnTime_pos π (e m.middle), ?_, ?_⟩
-  · rw [hpos_image]
-    exact (zagBlockMiddle_bounds m.first m.middle m.third
-      m.first_lt_middle m.middle_lt_third).2
-  · rw [zagMerge_cutHit]
-    have hcpos := zagReturnTime_pos π (e m.third)
-    omega
-  · rw [hmin, hfirst, hthird]
-    exact hpow
-
-private theorem zagMerge_cutCandidate_ge_third {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) {x : Fin n}
-    (hx : x ∈ zagCutCandidates (zagMergeOrder e π m)
-      (zagMergeVertical e π m) (zagMergePoint e π m)) :
-    m.third ≤ x := by
-  classical
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let q := zagBlockMiddle m.first m.middle m.third
-    m.first_lt_middle m.middle_lt_third
-  let Lb := zagReturnTime π (e m.middle)
-  let Lc := zagReturnTime π (e m.third)
-  obtain ⟨hab, hac, hbc⟩ := zagMarkedTriple_pairwise m
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagMerge_cycleMinPos e π m
-  have hfirst : e' m.first = e m.first := by
-    change zagMergeOrder e π m m.first = e m.first
-    simp [zagMergeOrder, Equiv.Perm.mul_apply, zagBlockSwap_apply_left]
-  have hpos_image : e'.symm (π' ε) = q := by
-    have happ : π' ε = e m.third := zagMergeVertical_apply_point e π m
-    rw [happ]
-    change (zagMergeOrder e π m).symm (e m.third) = q
-    rw [zagMergeOrder_symm_apply, zagBlockSwap_symm_apply_right]
-  change x ∈ Finset.univ.filter (fun i =>
-    e'.symm (π' ε) < i ∧ ∃ t : ℕ,
-      0 < t ∧ t < zagCutHit e' π' ε ∧
-        (π' ^ t) (e' (zagCycleMinPos e' π' ε)) = e' i) at hx
-  obtain ⟨hqx, t, ht0, htcut, hpath⟩ := (Finset.mem_filter.mp hx).2
-  rw [hpos_image] at hqx
-  have ht : t < Lb + Lc := by
-    rw [zagMerge_cutHit] at htcut
-    exact htcut
-  rw [hmin, hfirst] at hpath
-  have horder : e' x = e ((zagBlockSwap m.first m.middle m.third
-      m.first_lt_middle m.middle_lt_third) x) := by
-    simp [e', zagMergeOrder, Equiv.Perm.mul_apply]
-  by_cases htb : t ≤ Lb
-  · have hp := zagTriangle_merge_pow_left π hab hbc ht0 htb
-    have hp' : (π' ^ t) (e m.first) = (π ^ t) (e m.middle) := by
-      simpa only [π', zagMergeVertical] using hp
-    have heq : (π ^ t) (e m.middle) = e' x := hp'.symm.trans hpath
-    have hcycle : π.SameCycle (e m.middle) ((π ^ t) (e m.middle)) :=
-      ⟨(t : ℤ), by rw [zpow_natCast]⟩
-    have hle := zagCycleMinPos_le e π hcycle.symm
-    have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-    rw [hmiddle, heq, horder, e.symm_apply_apply] at hle
-    exact zagBlockSwap_right_of_middle_le _ _ _ _
-      m.first_lt_middle m.middle_lt_third hqx hle
-  · let s := t - Lb
-    have hs0 : 0 < s := by omega
-    have hslt : s < Lc := by omega
-    have hp := zagTriangle_merge_pow_after_left π hab hac hbc hs0 hslt.le
-    have hp' : (π' ^ t) (e m.first) = (π ^ s) (e m.third) := by
-      simpa only [π', zagMergeVertical, Lb, Lc, s,
-        show Lb + (t - Lb) = t by omega] using hp
-    have heq : (π ^ s) (e m.third) = e' x := hp'.symm.trans hpath
-    have hcycle : π.SameCycle (e m.third) ((π ^ s) (e m.third)) :=
-      ⟨(s : ℤ), by rw [zpow_natCast]⟩
-    have hle := zagCycleMinPos_le e π hcycle.symm
-    have hthird := (zag_mem_cycleMinima_iff e π m.third).mp m.third_mem
-    rw [hthird, heq, horder, e.symm_apply_apply] at hle
-    have hmiddle_le := m.middle_lt_third.le.trans hle
-    exact zagBlockSwap_right_of_middle_le _ _ _ _
-      m.first_lt_middle m.middle_lt_third hqx hmiddle_le
-
-private theorem zagMerge_cutPos {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    let hε := zagMergePoint_nontrivialAntiExceedance e π m
-    zagCutPos (zagMergeOrder e π m) (zagMergeVertical e π m)
-      (zagMergePoint e π m) hε = m.third := by
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let hε := zagMergePoint_nontrivialAntiExceedance e π m
-  apply le_antisymm
-  · apply zagCutPos_min e' π' ε hε
-    exact zagMerge_third_mem_cutCandidates e π m
-  · apply zagMerge_cutCandidate_ge_third e π m
-    exact zagCutPos_mem e' π' ε hε
-
-private theorem zagSlice_merge_order_from_marked {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    let e' := zagMergeOrder e π m
-    let π' := zagMergeVertical e π m
-    let ε := zagMergePoint e π m
-    let hε := zagMergePoint_nontrivialAntiExceedance e π m
-    zagSliceOrder e' π' ε hε = e := by
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let hε := zagMergePoint_nontrivialAntiExceedance e π m
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagMerge_cycleMinPos e π m
-  have happ : π' ε = e m.third := zagMergeVertical_apply_point e π m
-  have himage : e'.symm (π' ε) =
-      zagBlockMiddle m.first m.middle m.third
-        m.first_lt_middle m.middle_lt_third := by
-    rw [happ]
-    change (zagMergeOrder e π m).symm (e m.third) = _
-    rw [zagMergeOrder_symm_apply, zagBlockSwap_symm_apply_right]
-  have hcut : zagCutPos e' π' ε hε = m.third := zagMerge_cutPos e π m
-  change e' * zagBlockSwap (zagCycleMinPos e' π' ε) (e'.symm (π' ε))
-      (zagCutPos e' π' ε hε) _ _ = e
-  simp only [hmin, himage, hcut]
-  change (e * zagBlockSwap m.first m.middle m.third
-      m.first_lt_middle m.middle_lt_third) *
-    zagBlockSwap m.first
-      (zagBlockMiddle m.first m.middle m.third
-        m.first_lt_middle m.middle_lt_third) m.third _ _ = e
-  rw [mul_assoc, zagBlockSwap_mul_reverse, mul_one]
-
-private theorem zagSlice_merge_vertical_from_marked {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    let e' := zagMergeOrder e π m
-    let π' := zagMergeVertical e π m
-    let ε := zagMergePoint e π m
-    let hε := zagMergePoint_nontrivialAntiExceedance e π m
-    zagSliceVertical e' π' ε hε = π := by
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let hε := zagMergePoint_nontrivialAntiExceedance e π m
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagMerge_cycleMinPos e π m
-  have happ : π' ε = e m.third := zagMergeVertical_apply_point e π m
-  have hcut : zagCutPos e' π' ε hε = m.third := zagMerge_cutPos e π m
-  have hfirst : e' m.first = e m.first := by
-    change zagMergeOrder e π m m.first = e m.first
-    simp [zagMergeOrder, Equiv.Perm.mul_apply, zagBlockSwap_apply_left]
-  have hthird : e' m.third = e m.middle := by
-    change zagMergeOrder e π m m.third = e m.middle
-    simp [zagMergeOrder, Equiv.Perm.mul_apply, zagBlockSwap_apply_right]
-  have hfm : e m.first ≠ e m.middle :=
-    e.injective.ne (ne_of_lt m.first_lt_middle)
-  have hft : e m.first ≠ e m.third :=
-    e.injective.ne (ne_of_lt (m.first_lt_middle.trans m.middle_lt_third))
-  have hmt : e m.middle ≠ e m.third :=
-    e.injective.ne (ne_of_lt m.middle_lt_third)
-  change π' * zagTriangle (e' (zagCycleMinPos e' π' ε)) (π' ε)
-      (e' (zagCutPos e' π' ε hε)) = π
-  simp only [hmin, happ, hcut, hfirst, hthird]
-  change (π * zagTriangle (e m.first) (e m.middle) (e m.third)) *
-      zagTriangle (e m.first) (e m.third) (e m.middle) = π
-  rw [mul_assoc, zagTriangle_mul_reverse hfm hft hmt, mul_one]
-
-private theorem zagMerge_residual_cycleMinPos {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π)
-    (hres : zagNontrivialAntiExceedance e π (zagMergePoint e π m)) :
-    zagCycleMinPos e π (zagMergePoint e π m) = m.third := by
-  have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-  have hthird := (zag_mem_cycleMinima_iff e π m.third).mp m.third_mem
-  have hnotfixed : π.symm (e m.third) ≠ e m.third := by
-    intro hfix
-    have hε := zagMergePoint_eq_middle_of_fixed e π m hfix
-    rw [hε] at hres
-    by_cases hb : π (e m.middle) = e m.middle
-    · apply hres.2
-      simp only [zagTrivialAntiExceedance, hmiddle, hb]
-    · apply hres.1
-      simp only [zagExceedance, e.symm_apply_apply]
-      have hsame : π.SameCycle (π (e m.middle)) (e m.middle) :=
-        (Equiv.Perm.SameCycle.rfl :
-          π.SameCycle (e m.middle) (e m.middle)).apply_left
-      have hle := zagCycleMinPos_le e π hsame
-      rw [hmiddle] at hle
-      exact lt_of_le_of_ne hle fun heq => hb (e.symm.injective (by simpa using heq.symm))
-  have hε := zagMergePoint_eq_preimage_of_not_fixed e π m hnotfixed
-  have hsame : π.SameCycle (zagMergePoint e π m) (e m.third) := by
-    rw [hε]
-    exact (Equiv.Perm.SameCycle.rfl :
-      π.SameCycle (e m.third) (e m.third)).symm_apply_left
-  rw [zagCycleMinPos_eq_of_sameCycle e π hsame, hthird]
-
-private theorem zagSlice_merge_marked_from_marked {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    let e' := zagMergeOrder e π m
-    let π' := zagMergeVertical e π m
-    let ε := zagMergePoint e π m
-    let hε := zagMergePoint_nontrivialAntiExceedance e π m
-    zagSliceMarked e' π' ε hε = m.toFinset := by
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let hε := zagMergePoint_nontrivialAntiExceedance e π m
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagMerge_cycleMinPos e π m
-  have happ : π' ε = e m.third := zagMergeVertical_apply_point e π m
-  have himage : e'.symm (π' ε) =
-      zagBlockMiddle m.first m.middle m.third
-        m.first_lt_middle m.middle_lt_third := by
-    rw [happ]
-    change (zagMergeOrder e π m).symm (e m.third) = _
-    rw [zagMergeOrder_symm_apply, zagBlockSwap_symm_apply_right]
-  have hcut : zagCutPos e' π' ε hε = m.third := zagMerge_cutPos e π m
-  have hmiddle_reverse :
-      zagBlockMiddle m.first
-        (zagBlockMiddle m.first m.middle m.third
-          m.first_lt_middle m.middle_lt_third) m.third _ _ = m.middle :=
-    zagBlockMiddle_reverse m.first m.middle m.third
-      m.first_lt_middle m.middle_lt_third
-  have horder : zagSliceOrder e' π' ε hε = e :=
-    zagSlice_merge_order_from_marked e π m
-  have hvertical : zagSliceVertical e' π' ε hε = π :=
-    zagSlice_merge_vertical_from_marked e π m
-  by_cases hres : zagNontrivialAntiExceedance
-      (zagSliceOrder e' π' ε hε) (zagSliceVertical e' π' ε hε) ε
-  · have hres' : zagNontrivialAntiExceedance e π ε := by
-      simpa only [horder, hvertical] using hres
-    have hresmin : zagCycleMinPos e π ε = m.third :=
-      zagMerge_residual_cycleMinPos e π m hres'
-    have hs := zagSliceMarked_eq_residual e' π' ε hε hres
-    dsimp only at hs
-    simpa only [hmin, himage, hcut, hmiddle_reverse, horder, hvertical,
-      hresmin, ZagMarkedTriple.toFinset] using hs
-  · have hs := zagSliceMarked_eq_terminal e' π' ε hε hres
-    dsimp only at hs
-    simpa only [hmin, himage, hcut, hmiddle_reverse,
-      ZagMarkedTriple.toFinset] using hs
-
-private theorem zagResidual_middle_lt_image {n : ℕ}
-    {e π : Equiv.Perm (Fin n)} (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    m.middle < e.symm (π ε) := by
-  have h := zagNTAE_min_lt_image e π hε
-  rw [hthird] at h
-  exact m.middle_lt_third.trans h
-
-private noncomputable def zagResidualMergeOrder {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) : Equiv.Perm (Fin n) :=
-  e * zagBlockSwap m.first m.middle (e.symm (π ε))
-    m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)
-
-private noncomputable def zagResidualMergeVertical {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n) :
-    Equiv.Perm (Fin n) :=
-  π * zagTriangle (e m.first) (e m.middle) (π ε)
-
-private theorem zagResidual_critical_pairwise {n : ℕ}
-    {e π : Equiv.Perm (Fin n)} (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    ¬π.SameCycle (e m.first) (e m.middle) ∧
-      ¬π.SameCycle (e m.first) (π ε) ∧
-      ¬π.SameCycle (e m.middle) (π ε) := by
-  have hfirst := (zag_mem_cycleMinima_iff e π m.first).mp m.first_mem
-  have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-  have himage : zagCycleMinPos e π (π ε) = m.third := by
-    rw [zagCycleMinPos_eq_of_sameCycle e π
-      ((Equiv.Perm.SameCycle.rfl : π.SameCycle ε ε).apply_left), hthird]
-  constructor
-  · exact (zagMarkedTriple_pairwise m).1
-  constructor
-  · intro hsame
-    have hmin := zagCycleMinPos_eq_of_sameCycle e π hsame
-    rw [hfirst, himage] at hmin
-    exact (m.first_lt_middle.trans m.middle_lt_third).ne hmin
-  · intro hsame
-    have hmin := zagCycleMinPos_eq_of_sameCycle e π hsame
-    rw [hmiddle, himage] at hmin
-    exact m.middle_lt_third.ne hmin
-
-private theorem zagResidualMergeOrder_symm_apply {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε x : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    (zagResidualMergeOrder e π m ε hε hthird).symm (e x) =
-      (zagBlockSwap m.first m.middle (e.symm (π ε))
-        m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)).symm x := by
-  let B := zagBlockSwap m.first m.middle (e.symm (π ε))
-    m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)
-  change ((e * B)⁻¹) (e x) = B⁻¹ x
-  rw [mul_inv_rev, Equiv.Perm.mul_apply]
-  change B.symm (e.symm (e x)) = B.symm x
-  rw [e.symm_apply_apply]
-
-private theorem zagResidualMergeVertical_apply_point {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    zagResidualMergeVertical e π m ε ε = π ε := by
-  have hfirst := (zag_mem_cycleMinima_iff e π m.first).mp m.first_mem
-  have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-  have hεf : ε ≠ e m.first := by
-    intro heq
-    have hm : zagCycleMinPos e π ε = m.first := by simpa [heq] using hfirst
-    rw [hm] at hthird
-    exact (m.first_lt_middle.trans m.middle_lt_third).ne hthird
-  have hεm : ε ≠ e m.middle := by
-    intro heq
-    have hm : zagCycleMinPos e π ε = m.middle := by simpa [heq] using hmiddle
-    rw [hm] at hthird
-    exact m.middle_lt_third.ne hthird
-  have hεb : ε ≠ π ε := by
-    intro heq
-    have hlt := zagNTAE_image_lt e π hε
-    rw [← heq] at hlt
-    exact (lt_irrefl _ hlt).elim
-  simp only [zagResidualMergeVertical, Equiv.Perm.mul_apply]
-  rw [zagTriangle_apply_of_ne hεf hεm hεb]
-
-private theorem zagResidualMergePoint_nontrivialAntiExceedance {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    zagNontrivialAntiExceedance
-      (zagResidualMergeOrder e π m ε hε hthird)
-      (zagResidualMergeVertical e π m ε) ε := by
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let l := e.symm (π ε)
-  let q := zagBlockMiddle m.first m.middle l m.first_lt_middle
-    (zagResidual_middle_lt_image m ε hε hthird)
-  have hbounds := zagBlockMiddle_bounds m.first m.middle l
-    m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)
-  have happ : π' ε = π ε :=
-    zagResidualMergeVertical_apply_point e π m ε hε hthird
-  have hpos_image : e'.symm (π ε) = q := by
-    rw [← e.apply_symm_apply (π ε)]
-    change (zagResidualMergeOrder e π m ε hε hthird).symm (e l) = q
-    rw [zagResidualMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_right]
-  have hpos_eps : e'.symm ε = e.symm ε := by
-    have hs := zagResidualMergeOrder_symm_apply e π m ε (e.symm ε) hε hthird
-    simp only [e.apply_symm_apply] at hs
-    have hlast : l < e.symm ε := zagNTAE_image_lt e π hε
-    rw [hs, zagBlockSwap_symm_apply_of_right _ _ _ _
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird) hlast]
-  constructor
-  · intro hexc
-    simp only [zagExceedance] at hexc
-    change e'.symm ε < e'.symm (π' ε) at hexc
-    rw [happ, hpos_image, hpos_eps] at hexc
-    have hlast : l < e.symm ε := zagNTAE_image_lt e π hε
-    exact (not_lt_of_ge (hbounds.2.le.trans hlast.le)) hexc
-  · intro htriv
-    simp only [zagTrivialAntiExceedance] at htriv
-    obtain ⟨hfm, hfb, hmb⟩ := zagResidual_critical_pairwise m ε hthird
-    have hmerge := zagTriangle_merge_sameCycles π hfm hfb hmb
-    have hAimage : π'.SameCycle (e m.first) (π ε) := by
-      exact hmerge.2
-    have himageε : π'.SameCycle (π ε) ε := by
-      have h := (Equiv.Perm.SameCycle.rfl : π'.SameCycle ε ε).apply_left
-      simpa [happ] using h
-    have hAε := hAimage.trans himageε
-    have hle := zagCycleMinPos_le e' π' hAε
-    have hpos_first : e'.symm (e m.first) = m.first := by
-      change (zagResidualMergeOrder e π m ε hε hthird).symm
-        (e m.first) = m.first
-      rw [zagResidualMergeOrder_symm_apply,
-        zagBlockSwap_symm_apply_left]
-    have hmin_eq : zagCycleMinPos e' π' ε = q := by
-      calc
-        zagCycleMinPos e' π' ε = e'.symm (e' (zagCycleMinPos e' π' ε)) := by
-          rw [e'.symm_apply_apply]
-        _ = e'.symm (π' ε) := by rw [htriv]
-        _ = e'.symm (π ε) := by rw [happ]
-        _ = q := hpos_image
-    rw [hmin_eq, hpos_first] at hle
-    exact (not_le_of_gt hbounds.1) hle
-
-private theorem zagResidualMerge_cycleMinPos {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    zagCycleMinPos (zagResidualMergeOrder e π m ε hε hthird)
-      (zagResidualMergeVertical e π m ε) ε = m.first := by
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  have hpos_first : e'.symm (e m.first) = m.first := by
-    change (zagResidualMergeOrder e π m ε hε hthird).symm
-      (e m.first) = m.first
-    rw [zagResidualMergeOrder_symm_apply, zagBlockSwap_symm_apply_left]
-  obtain ⟨hfm, hfb, hmb⟩ := zagResidual_critical_pairwise m ε hthird
-  obtain ⟨hmerge_middle, hmerge_image⟩ :=
-    zagTriangle_merge_sameCycles π hfm hfb hmb
-  change π'.SameCycle (e m.first) (e m.middle) at hmerge_middle
-  change π'.SameCycle (e m.first) (π ε) at hmerge_image
-  have happ : π' ε = π ε :=
-    zagResidualMergeVertical_apply_point e π m ε hε hthird
-  have himageε : π'.SameCycle (π ε) ε := by
-    have h := (Equiv.Perm.SameCycle.rfl : π'.SameCycle ε ε).apply_left
-    simpa [happ] using h
-  have hfε : π'.SameCycle (e m.first) ε := hmerge_image.trans himageε
-  apply le_antisymm
-  · have hle := zagCycleMinPos_le e' π' hfε
-    rwa [hpos_first] at hle
-  · let d := zagCycleMinPos e' π' ε
-    let z := e' d
-    have hzε : π'.SameCycle z ε := zagCycleMinPos_mem e' π' ε
-    have hfz : π'.SameCycle (e m.first) z := hfε.trans hzε.symm
-    have hcases : π.SameCycle (e m.first) z ∨
-        π.SameCycle (e m.middle) z ∨ π.SameCycle (π ε) z := by
-      apply zagTriangle_merge_cases π hfm hfb hmb
-      simpa only [π', zagResidualMergeVertical] using hfz
-    have hfirst := (zag_mem_cycleMinima_iff e π m.first).mp m.first_mem
-    have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-    have himage : zagCycleMinPos e π (π ε) = m.third := by
-      rw [zagCycleMinPos_eq_of_sameCycle e π
-        ((Equiv.Perm.SameCycle.rfl : π.SameCycle ε ε).apply_left), hthird]
-    have htarget : m.first ≤ e.symm z := by
-      rcases hcases with hfz' | hmz' | hbz'
-      · have hle := zagCycleMinPos_le e π hfz'.symm
-        rwa [hfirst] at hle
-      · have hle := zagCycleMinPos_le e π hmz'.symm
-        rw [hmiddle] at hle
-        exact m.first_lt_middle.le.trans hle
-      · have hle := zagCycleMinPos_le e π hbz'.symm
-        rw [himage] at hle
-        exact (m.first_lt_middle.trans m.middle_lt_third).le.trans hle
-    have hswap : m.first ≤
-        (zagBlockSwap m.first m.middle (e.symm (π ε))
-          m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)).symm
-          (e.symm z) :=
-      (zagBlockSwap_symm_preserves_leftCut _ _ _ _
-        m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)).mpr htarget
-    have horder := zagResidualMergeOrder_symm_apply e π m ε (e.symm z) hε hthird
-    simp only [e.apply_symm_apply] at horder
-    calc
-      m.first ≤ e'.symm z := by
-        change m.first ≤
-          (zagResidualMergeOrder e π m ε hε hthird).symm z
-        rwa [horder]
-      _ = d := by simp [z]
-
-private theorem zagResidualMerge_cycleMinPos_before {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε r : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third)
-    (hr : r ∈ zagCycleMinima e π) (hrf : r < m.first) :
-    r ∈ zagCycleMinima (zagResidualMergeOrder e π m ε hε hthird)
-      (zagResidualMergeVertical e π m ε) := by
-  classical
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  have her : e' r = e r := by
-    simp only [e', zagResidualMergeOrder, Equiv.Perm.mul_apply]
-    congr 1
-    apply Fin.ext
-    simp [zagBlockSwap_val, zagBlockSwapNat,
-      show (r : ℕ) ≤ (m.first : ℕ) from hrf.le]
-  have hrf_cycle : ¬π.SameCycle (e r) (e m.first) :=
-    zagCycleMinima_not_same_of_lt e π hr m.first_mem hrf
-  have hrm_cycle : ¬π.SameCycle (e r) (e m.middle) :=
-    zagCycleMinima_not_same_of_lt e π hr m.middle_mem
-      (hrf.trans m.first_lt_middle)
-  have hrt_cycle : ¬π.SameCycle (e r) (e m.third) :=
-    zagCycleMinima_not_same_of_lt e π hr m.third_mem
-      (hrf.trans (m.first_lt_middle.trans m.middle_lt_third))
-  have hrimage_cycle : ¬π.SameCycle (e r) (π ε) := by
-    intro hsame
-    apply hrt_cycle
-    exact hsame.trans ((Equiv.Perm.SameCycle.rfl : π.SameCycle ε ε).apply_left |>.trans
-      (by
-        have hmem := zagCycleMinPos_mem e π ε
-        rw [hthird] at hmem
-        exact hmem.symm))
-  rw [zag_mem_cycleMinima_iff] at hr ⊢
-  let d := zagCycleMinPos e' π' (e' r)
-  have hdcycle : π.SameCycle (e r) (e' d) := by
-    apply (zagSameCycle_mul_triangle_iff_of_disjoint π
-      hrf_cycle hrm_cycle hrimage_cycle).mp
-    have hnew : π'.SameCycle (e r) (e' d) := by
-      rw [← her]
-      exact (zagCycleMinPos_mem e' π' (e' r)).symm
-    simpa only [π', zagResidualMergeVertical] using hnew
-  have hpos : r ≤ e.symm (e' d) := by
-    have hle := zagCycleMinPos_le e π hdcycle.symm
-    rwa [hr] at hle
-  have hrd : r ≤ d := by
-    by_cases hdf : d < m.first
-    · have hed : e' d = e d := by
-        simp only [e', zagResidualMergeOrder, Equiv.Perm.mul_apply]
-        congr 1
-        apply Fin.ext
-        simp [zagBlockSwap_val, zagBlockSwapNat,
-          show (d : ℕ) ≤ (m.first : ℕ) from hdf.le]
-      rwa [hed, e.symm_apply_apply] at hpos
-    · exact hrf.le.trans (le_of_not_gt hdf)
-  have hdr : d ≤ r := by
-    have hle := zagCycleMinPos_le e' π'
-      (Equiv.Perm.SameCycle.rfl : π'.SameCycle (e' r) (e' r))
-    simpa only [e'.symm_apply_apply] using hle
-  exact le_antisymm hdr hrd
-
-private theorem zagResidualMerge_cutHit {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    let e' := zagResidualMergeOrder e π m ε hε hthird
-    let π' := zagResidualMergeVertical e π m ε
-    zagCutHit e' π' ε =
-      zagReturnTime π (e m.middle) + zagReturnTime π (π ε) := by
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let a := e m.first
-  let b := e m.middle
-  let c := π ε
-  let Lb := zagReturnTime π b
-  let Lc := zagReturnTime π c
-  obtain ⟨hab, hac, hbc⟩ := zagResidual_critical_pairwise m ε hthird
-  have hac' : π'.SameCycle a c := by
+/-- After merging along `d`, the cycle of its point has minimal position `m.first`. -/
+private theorem ZagMergeData.cycleMinPos_point {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    zagCycleMinPos d.order d.vertical d.point = m.first := by
+  obtain ⟨hab, hac, hbc⟩ := d.pairwise
+  have hpoint : d.vertical.SameCycle (e m.first) d.point := by
+    rw [← Equiv.Perm.sameCycle_apply_right, d.vertical_point]
     exact (zagTriangle_merge_sameCycles π hab hac hbc).2
-  have hac_ne : a ≠ c := fun h => hac (h.sameCycle π)
-  have hsum : (π' ^ (Lb + Lc)) a = c := by
-    have hp := zagTriangle_merge_pow_after_left π hab hac hbc
-      (zagReturnTime_pos π c) (le_refl (zagReturnTime π c))
-    simpa only [π', zagResidualMergeVertical, a, b, c, Lb, Lc] using
-      hp.trans (zagReturnTime_spec π c)
-  have hno (r : ℕ) (hr0 : 0 < r) (hr : r < Lb + Lc) :
-      (π' ^ r) a ≠ c := by
-    by_cases hrb : r ≤ Lb
-    · have hp := zagTriangle_merge_pow_left π hab hbc hr0 hrb
-      intro hrc
-      apply hbc
-      refine ⟨(r : ℤ), ?_⟩
-      rw [zpow_natCast]
-      have hp' : (π' ^ r) a = (π ^ r) b := by
-        simpa only [π', zagResidualMergeVertical, a, b, c] using hp
-      exact hp'.symm.trans hrc
-    · let s := r - Lb
-      have hs0 : 0 < s := by omega
-      have hslt : s < Lc := by omega
-      have hp := zagTriangle_merge_pow_after_left π hab hac hbc hs0 hslt.le
-      have hpr : (π' ^ r) a = (π ^ s) c := by
-        simpa only [π', zagResidualMergeVertical, a, b, c, Lb, Lc, s,
-          show Lb + (r - Lb) = r by omega] using hp
-      intro hrc
-      exact zagReturnTime_no_return π c hs0 hslt (hpr.symm.trans hrc)
-  let H := zagCycleHit π' a c hac'
-  have hHle : H ≤ Lb + Lc := zagCycleHit_minimal π' a c hac' hsum
-  have hleH : Lb + Lc ≤ H := by
-    by_contra h
-    have hHlt : H < Lb + Lc := by omega
-    have hHpos := zagCycleHit_pos π' hac_ne hac'
-    exact hno H hHpos hHlt (zagCycleHit_spec π' a c hac')
-  have hH : H = Lb + Lc := le_antisymm hHle hleH
-  change zagCutHit e' π' ε = Lb + Lc
-  rw [zagCutHit]
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagResidualMerge_cycleMinPos e π m ε hε hthird
-  have hfirst : e' m.first = a := by
-    change zagResidualMergeOrder e π m ε hε hthird m.first = e m.first
-    simp [zagResidualMergeOrder, Equiv.Perm.mul_apply,
-      zagBlockSwap_apply_left]
-  have happ : π' ε = c :=
-    zagResidualMergeVertical_apply_point e π m ε hε hthird
-  have hstart : e' (zagCycleMinPos e' π' ε) = a := by rw [hmin, hfirst]
-  calc
-    zagCycleHit π' (e' (zagCycleMinPos e' π' ε)) (π' ε) _ = H := by
-      congr 1
-    _ = Lb + Lc := hH
-
-private theorem zagResidualMerge_last_mem_cutCandidates {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    let e' := zagResidualMergeOrder e π m ε hε hthird
-    let π' := zagResidualMergeVertical e π m ε
-    e.symm (π ε) ∈ zagCutCandidates e' π' ε := by
-  classical
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let l := e.symm (π ε)
-  let q := zagBlockMiddle m.first m.middle l m.first_lt_middle
-    (zagResidual_middle_lt_image m ε hε hthird)
-  obtain ⟨hab, hac, hbc⟩ := zagResidual_critical_pairwise m ε hthird
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagResidualMerge_cycleMinPos e π m ε hε hthird
-  have happ : π' ε = π ε :=
-    zagResidualMergeVertical_apply_point e π m ε hε hthird
-  have hpos_image : e'.symm (π' ε) = q := by
-    rw [happ, ← e.apply_symm_apply (π ε)]
-    change (zagResidualMergeOrder e π m ε hε hthird).symm (e l) = q
-    rw [zagResidualMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_right]
-  have hfirst : e' m.first = e m.first := by
-    change zagResidualMergeOrder e π m ε hε hthird m.first = e m.first
-    simp [zagResidualMergeOrder, Equiv.Perm.mul_apply,
-      zagBlockSwap_apply_left]
-  have hlast : e' l = e m.middle := by
-    change e ((zagBlockSwap m.first m.middle (e.symm (π ε))
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird))
-        (e.symm (π ε))) = e m.middle
-    rw [zagBlockSwap_apply_right]
-  have hpow :
-      (π' ^ zagReturnTime π (e m.middle)) (e m.first) = e m.middle := by
-    have hp := zagTriangle_merge_pow_left π hab hbc
-      (zagReturnTime_pos π (e m.middle))
-      (le_refl (zagReturnTime π (e m.middle)))
-    have hp' : (π' ^ zagReturnTime π (e m.middle)) (e m.first) =
-        (π ^ zagReturnTime π (e m.middle)) (e m.middle) := by
-      simpa only [π', zagResidualMergeVertical] using hp
-    exact hp'.trans (zagReturnTime_spec π (e m.middle))
-  change l ∈ Finset.univ.filter fun i =>
-    e'.symm (π' ε) < i ∧ ∃ t : ℕ,
-      0 < t ∧ t < zagCutHit e' π' ε ∧
-        (π' ^ t) (e' (zagCycleMinPos e' π' ε)) = e' i
-  rw [Finset.mem_filter]
-  refine ⟨Finset.mem_univ _, ?_, zagReturnTime π (e m.middle),
-    zagReturnTime_pos π (e m.middle), ?_, ?_⟩
-  · rw [hpos_image]
-    exact (zagBlockMiddle_bounds m.first m.middle l m.first_lt_middle
-      (zagResidual_middle_lt_image m ε hε hthird)).2
-  · rw [zagResidualMerge_cutHit]
-    have hcpos := zagReturnTime_pos π (π ε)
-    omega
-  · rw [hmin, hfirst, hlast]
-    exact hpow
-
-private theorem zagResidualMerge_cutCandidate_ge_last {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) {x : Fin n}
-    (hx : x ∈ zagCutCandidates
-      (zagResidualMergeOrder e π m ε hε hthird)
-      (zagResidualMergeVertical e π m ε) ε) :
-    e.symm (π ε) ≤ x := by
-  classical
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let l := e.symm (π ε)
-  let q := zagBlockMiddle m.first m.middle l m.first_lt_middle
-    (zagResidual_middle_lt_image m ε hε hthird)
-  let Lb := zagReturnTime π (e m.middle)
-  let Lc := zagReturnTime π (π ε)
-  obtain ⟨hab, hac, hbc⟩ := zagResidual_critical_pairwise m ε hthird
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagResidualMerge_cycleMinPos e π m ε hε hthird
-  have hfirst : e' m.first = e m.first := by
-    change zagResidualMergeOrder e π m ε hε hthird m.first = e m.first
-    simp [zagResidualMergeOrder, Equiv.Perm.mul_apply,
-      zagBlockSwap_apply_left]
-  have hpos_image : e'.symm (π' ε) = q := by
-    have happ : π' ε = π ε :=
-      zagResidualMergeVertical_apply_point e π m ε hε hthird
-    rw [happ, ← e.apply_symm_apply (π ε)]
-    change (zagResidualMergeOrder e π m ε hε hthird).symm (e l) = q
-    rw [zagResidualMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_right]
-  change x ∈ Finset.univ.filter (fun i =>
-    e'.symm (π' ε) < i ∧ ∃ t : ℕ,
-      0 < t ∧ t < zagCutHit e' π' ε ∧
-        (π' ^ t) (e' (zagCycleMinPos e' π' ε)) = e' i) at hx
-  obtain ⟨hqx, t, ht0, htcut, hpath⟩ := (Finset.mem_filter.mp hx).2
-  rw [hpos_image] at hqx
-  have ht : t < Lb + Lc := by
-    rw [zagResidualMerge_cutHit] at htcut
-    exact htcut
-  rw [hmin, hfirst] at hpath
-  have horder : e' x = e ((zagBlockSwap m.first m.middle l
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)) x) := by
-    change e ((zagBlockSwap m.first m.middle (e.symm (π ε))
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)) x) =
-        e ((zagBlockSwap m.first m.middle l m.first_lt_middle
-          (zagResidual_middle_lt_image m ε hε hthird)) x)
-    rfl
-  by_cases htb : t ≤ Lb
-  · have hp := zagTriangle_merge_pow_left π hab hbc ht0 htb
-    have hp' : (π' ^ t) (e m.first) = (π ^ t) (e m.middle) := by
-      simpa only [π', zagResidualMergeVertical] using hp
-    have heq : (π ^ t) (e m.middle) = e' x := hp'.symm.trans hpath
-    have hcycle : π.SameCycle (e m.middle) ((π ^ t) (e m.middle)) :=
-      ⟨(t : ℤ), by rw [zpow_natCast]⟩
-    have hle := zagCycleMinPos_le e π hcycle.symm
-    have hmiddle := (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem
-    rw [hmiddle, heq, horder, e.symm_apply_apply] at hle
-    exact zagBlockSwap_right_of_middle_le _ _ _ _
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird) hqx hle
-  · let s := t - Lb
-    have hs0 : 0 < s := by omega
-    have hslt : s < Lc := by omega
-    have hp := zagTriangle_merge_pow_after_left π hab hac hbc hs0 hslt.le
-    have hp' : (π' ^ t) (e m.first) = (π ^ s) (π ε) := by
-      simpa only [π', zagResidualMergeVertical, Lb, Lc, s,
-        show Lb + (t - Lb) = t by omega] using hp
-    have heq : (π ^ s) (π ε) = e' x := hp'.symm.trans hpath
-    have hcycle : π.SameCycle (π ε) ((π ^ s) (π ε)) :=
-      ⟨(s : ℤ), by rw [zpow_natCast]⟩
-    have hle := zagCycleMinPos_le e π hcycle.symm
-    have himage : zagCycleMinPos e π (π ε) = m.third := by
-      rw [zagCycleMinPos_eq_of_sameCycle e π
-        ((Equiv.Perm.SameCycle.rfl : π.SameCycle ε ε).apply_left), hthird]
-    rw [himage, heq, horder, e.symm_apply_apply] at hle
-    have hmiddle_le := m.middle_lt_third.le.trans hle
-    exact zagBlockSwap_right_of_middle_le _ _ _ _
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)
-      hqx hmiddle_le
-
-private theorem zagResidualMerge_cutPos {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    let e' := zagResidualMergeOrder e π m ε hε hthird
-    let π' := zagResidualMergeVertical e π m ε
-    let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-      e π m ε hε hthird
-    zagCutPos e' π' ε hε' = e.symm (π ε) := by
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-    e π m ε hε hthird
   apply le_antisymm
-  · apply zagCutPos_min e' π' ε hε'
-    exact zagResidualMerge_last_mem_cutCandidates e π m ε hε hthird
-  · apply zagResidualMerge_cutCandidate_ge_last e π m ε hε hthird
-    exact zagCutPos_mem e' π' ε hε'
+  · have hle := zagCycleMinPos_le d.order d.vertical hpoint
+    rwa [d.order_symm_apply, zagBlockSwap_symm_apply_left] at hle
+  · rw [← zagBlockSwap_preserves_leftCut m.first m.middle d.last _
+      m.first_lt_middle d.middle_lt_last, ← e.symm_apply_apply (zagBlockSwap _ _ _ _ _ _)]
+    rcases zagTriangle_merge_cases π hab hac hbc (hpoint.trans
+      (zagCycleMinPos_mem d.order d.vertical d.point).symm) with h | h | h
+    · have hle := zagCycleMinPos_le e π h.symm
+      rwa [(zag_mem_cycleMinima_iff e π m.first).mp m.first_mem] at hle
+    · have hle := zagCycleMinPos_le e π h.symm
+      rw [(zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem] at hle
+      exact m.first_lt_middle.le.trans hle
+    · have hle := zagCycleMinPos_le e π h.symm
+      rw [d.cycleMinPos_last] at hle
+      exact (m.first_lt_middle.trans m.middle_lt_third).le.trans hle
 
-private theorem zagResidualSlice_merge_order {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    let e' := zagResidualMergeOrder e π m ε hε hthird
-    let π' := zagResidualMergeVertical e π m ε
-    let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-      e π m ε hε hthird
-    zagSliceOrder e' π' ε hε' = e := by
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let l := e.symm (π ε)
-  let q := zagBlockMiddle m.first m.middle l m.first_lt_middle
-    (zagResidual_middle_lt_image m ε hε hthird)
-  let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-    e π m ε hε hthird
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagResidualMerge_cycleMinPos e π m ε hε hthird
-  have happ : π' ε = π ε :=
-    zagResidualMergeVertical_apply_point e π m ε hε hthird
-  have himage : e'.symm (π' ε) = q := by
-    rw [happ, ← e.apply_symm_apply (π ε)]
-    change (zagResidualMergeOrder e π m ε hε hthird).symm (e l) = q
-    rw [zagResidualMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_right]
-  have hcut : zagCutPos e' π' ε hε' = l :=
-    zagResidualMerge_cutPos e π m ε hε hthird
-  change e' * zagBlockSwap (zagCycleMinPos e' π' ε) (e'.symm (π' ε))
-      (zagCutPos e' π' ε hε') _ _ = e
-  simp only [hmin, himage, hcut]
-  change (e * zagBlockSwap m.first m.middle (e.symm (π ε))
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird)) *
-    zagBlockSwap m.first
-      (zagBlockMiddle m.first m.middle (e.symm (π ε))
-        m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird))
-      (e.symm (π ε)) _ _ = e
+/-- Merging along `d` keeps every cycle minimum `r` of `(e, π)` with `r < m.first`. -/
+private theorem ZagMergeData.mem_cycleMinima_of_lt {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) {r : Fin n}
+    (hr : r ∈ zagCycleMinima e π) (hrf : r < m.first) :
+    r ∈ zagCycleMinima d.order d.vertical := by
+  have hiff {y : Fin n} : d.vertical.SameCycle (e r) y ↔ π.SameCycle (e r) y :=
+    zagSameCycle_mul_triangle_iff_of_disjoint π
+      (zagCycleMinima_not_same_of_lt e π hr m.first_mem hrf)
+      (zagCycleMinima_not_same_of_lt e π hr m.middle_mem (hrf.trans m.first_lt_middle))
+      (d.not_sameCycle_last hr (hrf.trans (m.first_lt_middle.trans m.middle_lt_third)))
+  rw [zag_mem_cycleMinima_iff] at hr ⊢
+  rw [d.order_of_le hrf.le]
+  have hle := zagCycleMinPos_le d.order d.vertical (Equiv.Perm.SameCycle.refl d.vertical (e r))
+  rw [d.order.symm_apply_eq.mpr (d.order_of_le hrf.le).symm] at hle
+  refine hle.antisymm ?_
+  have hpos := zagCycleMinPos_le e π
+    (hiff.mp (zagCycleMinPos_mem d.order d.vertical (e r)).symm).symm
+  rwa [hr, d.order_of_le (hle.trans hrf.le), e.symm_apply_apply] at hpos
+
+/-- After merging along `d`, the cut hit of its point is the sum of the return times of the second
+and third cut labels. -/
+private theorem ZagMergeData.cutHit {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    zagCutHit d.order d.vertical d.point =
+      zagReturnTime π (e m.middle) + zagReturnTime π (e d.last) := by
+  obtain ⟨hab, hac, hbc⟩ := d.pairwise
+  have hstart : d.order (zagCycleMinPos d.order d.vertical d.point) = e m.first := by
+    rw [d.cycleMinPos_point, d.order_of_le le_rfl]
+  have hspec := zagCutHit_spec d.order d.vertical d.point
+  apply le_antisymm
+  · apply zagCycleHit_minimal
+    rw [hstart, d.vertical_point]
+    exact (zagTriangle_merge_pow_after_left π hab hac hbc (zagReturnTime_pos π _) le_rfl).trans
+      (zagReturnTime_spec π _)
+  · have hpos : 0 < zagCutHit d.order d.vertical d.point := by
+      apply zagCycleHit_pos
+      rw [hstart, d.vertical_point]
+      exact fun h => hac (h.sameCycle π)
+    rw [hstart, d.vertical_point] at hspec
+    by_contra! hlt
+    rcases le_or_gt (zagCutHit d.order d.vertical d.point)
+      (zagReturnTime π (e m.middle)) with hb | hb
+    · exact hbc ⟨zagCutHit d.order d.vertical d.point, by
+        rw [zpow_natCast, ← zagTriangle_merge_pow_left π hab hbc hpos hb]
+        exact hspec⟩
+    · obtain ⟨s, hs⟩ := Nat.exists_eq_add_of_lt hb
+      have hpow := zagTriangle_merge_pow_after_left π hab hac hbc (r := s + 1)
+        (by omega) (by omega)
+      rw [← add_assoc, ← hs] at hpow
+      exact zagReturnTime_no_return π _ (by omega) (by omega) (hpow.symm.trans hspec)
+
+/-- The point of the merge data `d` is a nontrivial anti-exceedance after merging. -/
+private theorem ZagMergeData.nontrivialAntiExceedance {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    zagNontrivialAntiExceedance d.order d.vertical d.point := by
+  have hq := (zagBlockMiddle_bounds m.first m.middle d.last
+    m.first_lt_middle d.middle_lt_last).2.le
+  constructor
+  · rw [zagExceedance, d.vertical_point, d.order_symm_last, not_lt]
+    rcases d.point_eq_or_lt with h | h
+    · rwa [h, d.order_symm_apply, zagBlockSwap_symm_apply_middle]
+    · rw [← e.apply_symm_apply d.point, d.order_symm_apply,
+        zagBlockSwap_symm_apply_of_right _ _ _ _ _ _ h]
+      exact hq.trans h.le
+  · rw [zagTrivialAntiExceedance, d.vertical_point, d.cycleMinPos_point,
+      d.order_of_le le_rfl]
+    exact e.injective.ne (m.first_lt_middle.trans d.middle_lt_last).ne'
+
+/-- After merging along `d`, the cut position of its point is the third cut position `d.last`. -/
+private theorem ZagMergeData.cutPos {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    zagCutPos d.order d.vertical d.point d.nontrivialAntiExceedance = d.last := by
+  obtain ⟨hab, hac, hbc⟩ := d.pairwise
+  have hmem (x : Fin n) : x ∈ zagCutCandidates d.order d.vertical d.point ↔
+      zagBlockMiddle m.first m.middle d.last m.first_lt_middle d.middle_lt_last < x ∧
+        ∃ t : ℕ, 0 < t ∧ t < zagReturnTime π (e m.middle) + zagReturnTime π (e d.last) ∧
+          (d.vertical ^ t) (e m.first) = d.order x := by
+    simp only [zagCutCandidates, Finset.mem_filter, Finset.mem_univ, true_and, d.vertical_point,
+      d.order_symm_last, d.cutHit, d.cycleMinPos_point, d.order_of_le le_rfl]
+  apply le_antisymm
+  · apply zagCutPos_min
+    rw [hmem, d.order_last]
+    exact ⟨(zagBlockMiddle_bounds _ _ _ _ _).2, zagReturnTime π (e m.middle),
+      zagReturnTime_pos π _, Nat.lt_add_of_pos_right (zagReturnTime_pos π _),
+      (zagTriangle_merge_pow_left π hab hbc (zagReturnTime_pos π _) le_rfl).trans
+        (zagReturnTime_spec π _)⟩
+  · have hcut := zagCutPos_mem d.order d.vertical d.point d.nontrivialAntiExceedance
+    generalize zagCutPos d.order d.vertical d.point d.nontrivialAntiExceedance = x at hcut ⊢
+    obtain ⟨hqx, t, ht0, ht, hpath⟩ := (hmem x).mp hcut
+    refine zagBlockSwap_right_of_middle_le _ _ _ _ _ _ hqx ?_
+    rw [← e.symm_apply_apply (zagBlockSwap _ _ _ _ _ _)]
+    change m.middle ≤ e.symm (d.order x)
+    rw [← hpath, ZagMergeData.vertical]
+    rcases le_or_gt t (zagReturnTime π (e m.middle)) with htb | htb
+    · rw [zagTriangle_merge_pow_left π hab hbc ht0 htb]
+      have hle := zagCycleMinPos_le e π
+        ((Equiv.Perm.SameCycle.refl π (e m.middle)).pow_left (n := t))
+      rwa [(zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem] at hle
+    · obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_lt htb
+      rw [add_assoc, zagTriangle_merge_pow_after_left π hab hac hbc (by omega) (by omega)]
+      have hle := zagCycleMinPos_le e π
+        ((Equiv.Perm.SameCycle.refl π (e d.last)).pow_left (n := s + 1))
+      rw [d.cycleMinPos_last] at hle
+      exact m.middle_lt_third.le.trans hle
+
+/-- Slicing the merge along `d` at its point recovers the order `e`. -/
+private theorem ZagMergeData.sliceOrder {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    zagSliceOrder d.order d.vertical d.point d.nontrivialAntiExceedance = e := by
+  simp only [zagSliceOrder, d.cycleMinPos_point, d.vertical_point, d.order_symm_last, d.cutPos]
+  change e * zagBlockSwap m.first m.middle d.last _ _ * _ = e
   rw [mul_assoc, zagBlockSwap_mul_reverse, mul_one]
 
-private theorem zagResidualSlice_merge_vertical {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    let e' := zagResidualMergeOrder e π m ε hε hthird
-    let π' := zagResidualMergeVertical e π m ε
-    let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-      e π m ε hε hthird
-    zagSliceVertical e' π' ε hε' = π := by
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let l := e.symm (π ε)
-  let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-    e π m ε hε hthird
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagResidualMerge_cycleMinPos e π m ε hε hthird
-  have happ : π' ε = π ε :=
-    zagResidualMergeVertical_apply_point e π m ε hε hthird
-  have hcut : zagCutPos e' π' ε hε' = l :=
-    zagResidualMerge_cutPos e π m ε hε hthird
-  have hfirst : e' m.first = e m.first := by
-    change zagResidualMergeOrder e π m ε hε hthird m.first = e m.first
-    simp [zagResidualMergeOrder, Equiv.Perm.mul_apply,
-      zagBlockSwap_apply_left]
-  have hlast : e' l = e m.middle := by
-    change e ((zagBlockSwap m.first m.middle (e.symm (π ε))
-      m.first_lt_middle (zagResidual_middle_lt_image m ε hε hthird))
-        (e.symm (π ε))) = e m.middle
-    rw [zagBlockSwap_apply_right]
-  obtain ⟨hfm, hfb, hmb⟩ := zagResidual_critical_pairwise m ε hthird
-  have hfm_ne : e m.first ≠ e m.middle := fun h => hfm (h.sameCycle π)
-  have hfb_ne : e m.first ≠ π ε := fun h => hfb (h.sameCycle π)
-  have hmb_ne : e m.middle ≠ π ε := fun h => hmb (h.sameCycle π)
-  change π' * zagTriangle (e' (zagCycleMinPos e' π' ε)) (π' ε)
-      (e' (zagCutPos e' π' ε hε')) = π
-  simp only [hmin, happ, hcut, hfirst, hlast]
-  change (π * zagTriangle (e m.first) (e m.middle) (π ε)) *
-      zagTriangle (e m.first) (π ε) (e m.middle) = π
-  rw [mul_assoc, zagTriangle_mul_reverse hfm_ne hfb_ne hmb_ne, mul_one]
+/-- Slicing the merge along `d` at its point recovers the vertical permutation `π`. -/
+private theorem ZagMergeData.sliceVertical {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    zagSliceVertical d.order d.vertical d.point d.nontrivialAntiExceedance = π := by
+  rw [zagSliceVertical, d.cycleMinPos_point, d.vertical_point, d.cutPos, d.order_last,
+    d.order_of_le le_rfl, ZagMergeData.vertical, mul_assoc, zagTriangle_mul_reverse, mul_one]
+  exacts [e.injective.ne m.first_lt_middle.ne,
+    e.injective.ne (m.first_lt_middle.trans d.middle_lt_last).ne,
+    e.injective.ne d.middle_lt_last.ne]
 
-private theorem zagResidualSlice_merge_marked {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hthird : zagCycleMinPos e π ε = m.third) :
-    let e' := zagResidualMergeOrder e π m ε hε hthird
-    let π' := zagResidualMergeVertical e π m ε
-    let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-      e π m ε hε hthird
-    zagSliceMarked e' π' ε hε' = m.toFinset := by
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let l := e.symm (π ε)
-  let q := zagBlockMiddle m.first m.middle l m.first_lt_middle
-    (zagResidual_middle_lt_image m ε hε hthird)
-  let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-    e π m ε hε hthird
-  have hmin : zagCycleMinPos e' π' ε = m.first :=
-    zagResidualMerge_cycleMinPos e π m ε hε hthird
-  have happ : π' ε = π ε :=
-    zagResidualMergeVertical_apply_point e π m ε hε hthird
-  have himage : e'.symm (π' ε) = q := by
-    rw [happ, ← e.apply_symm_apply (π ε)]
-    change (zagResidualMergeOrder e π m ε hε hthird).symm (e l) = q
-    rw [zagResidualMergeOrder_symm_apply,
-      zagBlockSwap_symm_apply_right]
-  have hcut : zagCutPos e' π' ε hε' = l :=
-    zagResidualMerge_cutPos e π m ε hε hthird
-  have hmiddle_reverse :
-      zagBlockMiddle m.first
-        (zagBlockMiddle m.first m.middle l m.first_lt_middle
-          (zagResidual_middle_lt_image m ε hε hthird)) l _ _ = m.middle :=
-    zagBlockMiddle_reverse m.first m.middle l m.first_lt_middle
-      (zagResidual_middle_lt_image m ε hε hthird)
-  have horder : zagSliceOrder e' π' ε hε' = e :=
-    zagResidualSlice_merge_order e π m ε hε hthird
-  have hvertical : zagSliceVertical e' π' ε hε' = π :=
-    zagResidualSlice_merge_vertical e π m ε hε hthird
-  have hres : zagNontrivialAntiExceedance
-      (zagSliceOrder e' π' ε hε') (zagSliceVertical e' π' ε hε') ε := by
-    simpa only [horder, hvertical] using hε
-  have hs := zagSliceMarked_eq_residual e' π' ε hε' hres
-  dsimp only at hs
-  simpa only [hmin, himage, hcut, q, l, hmiddle_reverse, horder, hvertical,
-    hthird, ZagMarkedTriple.toFinset] using hs
+/-- Slicing the merge along `d` at its point recovers the marks of the triple `m`. -/
+private theorem ZagMergeData.sliceMarked {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) :
+    zagSliceMarked d.order d.vertical d.point d.nontrivialAntiExceedance = m.toFinset := by
+  simp only [zagSliceMarked, d.sliceOrder, d.sliceVertical, d.cycleMinPos_point,
+    d.order_of_le le_rfl, d.vertical_point, d.cutPos, d.order_last, d.cycleMinPos_last,
+    (zag_mem_cycleMinima_iff e π m.first).mp m.first_mem,
+    (zag_mem_cycleMinima_iff e π m.middle).mp m.middle_mem, ZagMarkedTriple.toFinset]
+  rw [Finset.pair_comm]
 
 private theorem zagCycleMinimum_not_nontrivialAntiExceedance {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (i : Fin n)
@@ -3670,24 +2694,20 @@ private theorem zagCycleMinimum_not_nontrivialAntiExceedance {n : ℕ}
     exact lt_of_le_of_ne hle fun heq =>
       hfix (e.symm.injective (by simpa using heq.symm))
 
-private theorem zagMergePoint_not_nontrivialAntiExceedance {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    ¬zagNontrivialAntiExceedance e π (zagMergePoint e π m) := by
-  by_cases hfix : π.symm (e m.third) = e m.third
-  · have hpoint := zagMergePoint_eq_middle_of_fixed e π m hfix
-    rw [hpoint]
+/-- The point of the merge data of a marked triple `m` cut at `m.third` is not a nontrivial
+anti-exceedance of `(e, π)`. -/
+private theorem zagTerminalMerge_not_nontrivialAntiExceedance {n : ℕ}
+    {e π : Equiv.Perm (Fin n)} (m : ZagMarkedTriple e π) :
+    ¬zagNontrivialAntiExceedance e π (zagTerminalMerge m).point := by
+  obtain ⟨-, hac, hbc⟩ := (zagTerminalMerge m).pairwise
+  rcases zagTriangle_apply_eq_right π hac hbc (zagTerminalMerge m).apply_point with
+    h | ⟨-, h⟩
+  · rw [h]
     exact zagCycleMinimum_not_nontrivialAntiExceedance e π m.middle m.middle_mem
-  · intro hε
-    have hpoint := zagMergePoint_eq_preimage_of_not_fixed e π m hfix
-    apply hε.2
-    simp only [zagTrivialAntiExceedance]
-    have hsame : π.SameCycle (zagMergePoint e π m) (e m.third) := by
-      rw [hpoint]
-      exact (Equiv.Perm.SameCycle.rfl :
-        π.SameCycle (e m.third) (e m.third)).symm_apply_left
-    have hmin := zagCycleMinPos_eq_of_sameCycle e π hsame
-    have hthird := (zag_mem_cycleMinima_iff e π m.third).mp m.third_mem
-    rw [hmin, hthird, hpoint, π.apply_symm_apply]
+  · refine fun hε => hε.2 ?_
+    rw [zagTrivialAntiExceedance, zagCycleMinPos_eq_of_sameCycle e π
+      (Equiv.Perm.SameCycle.refl π _).apply_right, h, (zagTerminalMerge m).cycleMinPos_last]
+    rfl
 
 private noncomputable def zagSliceTerminalTriple {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -3880,136 +2900,57 @@ private noncomputable def zagSliceStep {n : ℕ} (p : ZagPointedPlane n) :
         p.point_property hres
     }
 
+/-- The merged order and vertical permutation of the merge data `d`, with its point. -/
+private def ZagMergeData.pointed {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m : ZagMarkedTriple e π} (d : ZagMergeData m) : ZagPointedPlane n :=
+  ⟨d.order, d.vertical, d.point, d.nontrivialAntiExceedance⟩
+
 private noncomputable def zagMergeStep {n : ℕ} :
     ZagMarkedPlane n ⊕ ZagResidualMarkedPlane n → ZagPointedPlane n
-  | Sum.inl p => {
-      order := zagMergeOrder p.order p.vertical p.marked
-      vertical := zagMergeVertical p.order p.vertical p.marked
-      point := zagMergePoint p.order p.vertical p.marked
-      point_property := zagMergePoint_nontrivialAntiExceedance
-        p.order p.vertical p.marked
-    }
-  | Sum.inr p => {
-      order := zagResidualMergeOrder p.order p.vertical p.marked p.point
-        p.point_property p.point_cycle_min
-      vertical := zagResidualMergeVertical p.order p.vertical p.marked p.point
-      point := p.point
-      point_property := zagResidualMergePoint_nontrivialAntiExceedance
-        p.order p.vertical p.marked p.point p.point_property p.point_cycle_min
-    }
+  | Sum.inl p => (zagTerminalMerge p.marked).pointed
+  | Sum.inr p =>
+      (zagResidualMerge p.marked p.point p.point_property p.point_cycle_min).pointed
 
-private theorem zagMerge_slice_terminal_order {n : ℕ}
+/-- Merging undoes the slice of `(e, π)` at a nontrivial anti-exceedance `ε` (hypothesis `hε`), for
+merge data `d` of a marked triple `m` of the slice such that `m.first` is the minimal position of
+the cycle of `ε` (`hfirst`), `m.middle` is the middle position of the sliced blocks (`hmiddle`) and
+`d.last` is the cut position of `ε` (`hlast`). -/
+private theorem ZagMergeData.pointed_of_slice {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
     (hε : zagNontrivialAntiExceedance e π ε)
-    (hterm : ¬zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    zagMergeOrder (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε)
-      (zagSliceTerminalTriple e π ε hε hterm) = e := by
-  simpa only [zagMergeOrder, zagSliceTerminalTriple] using
-    zagSlice_merge_order e π ε hε
-
-private theorem zagMerge_slice_terminal_vertical {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hterm : ¬zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    zagMergeVertical (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε)
-      (zagSliceTerminalTriple e π ε hε hterm) = π := by
-  simpa only [zagMergeVertical, zagSliceTerminalTriple] using
-    zagSlice_merge_vertical e π ε hε
-
-private theorem zagMerge_slice_terminal_point {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hterm : ¬zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    zagMergePoint (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε)
-      (zagSliceTerminalTriple e π ε hε hterm) = ε := by
-  let e' := zagSliceOrder e π ε hε
-  let π' := zagSliceVertical e π ε hε
-  let m := zagSliceTerminalTriple e π ε hε hterm
-  have hv : zagMergeVertical e' π' m = π :=
-    zagMerge_slice_terminal_vertical e π ε hε hterm
-  have hl : e' m.third = π ε := by
-    change zagSliceOrder e π ε hε (zagCutPos e π ε hε) = π ε
-    exact zagSliceOrder_apply_right e π ε hε
-  change (zagMergeVertical e' π' m).symm (e' m.third) = ε
-  rw [hv, hl, π.symm_apply_apply]
-
-private theorem zagResidualMerge_slice_order {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hres : zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    zagResidualMergeOrder (zagSliceOrder e π ε hε)
-      (zagSliceVertical e π ε hε)
-      (zagSliceResidualTriple e π ε hε hres) ε hres
-      (zagSliceResidualTriple_third e π ε hε hres) = e := by
-  let e' := zagSliceOrder e π ε hε
-  let π' := zagSliceVertical e π ε hε
-  let l := zagCutPos e π ε hε
-  have hlast : e'.symm (π' ε) = l := by
-    apply e'.injective
-    rw [e'.apply_symm_apply]
-    exact (zagSlice_residual_apply e π ε hε hres).trans
-      (zagSliceOrder_apply_right e π ε hε).symm
-  simp only [zagResidualMergeOrder, zagSliceResidualTriple]
-  let i := zagCycleMinPos e π ε
-  let j := e.symm (π ε)
-  let hij := zagNTAE_min_lt_image e π hε
-  let hjl := zagImage_lt_cutPos e π ε hε
-  let q := zagBlockMiddle i j l hij hjl
-  have hiq : i < q := (zagBlockMiddle_bounds i j l hij hjl).1
-  have hql : q < l := (zagBlockMiddle_bounds i j l hij hjl).2
-  have hqactual : q < e'.symm (π' ε) := by rw [hlast]; exact hql
-  have hB : zagBlockSwap i q (e'.symm (π' ε)) hiq hqactual =
-      zagBlockSwap i q l hiq hql :=
-    zagBlockSwap_congr_right i q (e'.symm (π' ε)) l
-      hiq hqactual hql hlast
-  rw [hB]
-  exact zagSlice_merge_order e π ε hε
-
-private theorem zagResidualMerge_slice_vertical {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hres : zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    zagResidualMergeVertical (zagSliceOrder e π ε hε)
-      (zagSliceVertical e π ε hε)
-      (zagSliceResidualTriple e π ε hε hres) ε = π := by
-  let e' := zagSliceOrder e π ε hε
-  let π' := zagSliceVertical e π ε hε
-  let i := zagCycleMinPos e π ε
-  let l := zagCutPos e π ε hε
-  let j := e.symm (π ε)
-  let q := zagBlockMiddle i j l (zagNTAE_min_lt_image e π hε)
-    (zagImage_lt_cutPos e π ε hε)
-  have hpoint : π' ε = π ε := zagSlice_residual_apply e π ε hε hres
-  have hright : e' l = π ε := zagSliceOrder_apply_right e π ε hε
-  change π' * zagTriangle (e' i) (e' q) (π' ε) = π
-  rw [hpoint, ← hright]
-  exact zagSlice_merge_vertical e π ε hε
+    {m : ZagMarkedTriple (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε)}
+    (d : ZagMergeData m) (hfirst : m.first = zagCycleMinPos e π ε)
+    (hmiddle : m.middle = zagBlockMiddle (zagCycleMinPos e π ε) (e.symm (π ε))
+      (zagCutPos e π ε hε) (zagNTAE_min_lt_image e π hε) (zagImage_lt_cutPos e π ε hε))
+    (hlast : d.last = zagCutPos e π ε hε) :
+    d.pointed = ⟨e, π, ε, hε⟩ := by
+  have hvertical : d.vertical = π := by
+    simp only [ZagMergeData.vertical, hfirst, hmiddle, hlast]
+    exact zagSlice_merge_vertical e π ε hε
+  refine zagPointedPlane_ext ?_ hvertical (π.injective ?_)
+  · simp only [ZagMergeData.pointed, ZagMergeData.order, hfirst, hmiddle, hlast]
+    exact zagSlice_merge_order e π ε hε
+  · have hpoint := d.vertical_point
+    rwa [hvertical, hlast, zagSliceOrder_apply_right] at hpoint
 
 private theorem zagSliceStep_mergeStep_terminal {n : ℕ} (p : ZagMarkedPlane n) :
     zagSliceStep (zagMergeStep (Sum.inl p)) = Sum.inl p := by
   rcases p with ⟨e, π, m⟩
-  let e' := zagMergeOrder e π m
-  let π' := zagMergeVertical e π m
-  let ε := zagMergePoint e π m
-  let hε := zagMergePoint_nontrivialAntiExceedance e π m
-  have he : zagSliceOrder e' π' ε hε = e :=
-    zagSlice_merge_order_from_marked e π m
-  have hπ : zagSliceVertical e' π' ε hε = π :=
-    zagSlice_merge_vertical_from_marked e π m
+  let d := zagTerminalMerge m
+  let e' := d.order
+  let π' := d.vertical
+  let ε := d.point
+  let hε : zagNontrivialAntiExceedance e' π' ε := d.nontrivialAntiExceedance
+  have he : zagSliceOrder e' π' ε hε = e := d.sliceOrder
+  have hπ : zagSliceVertical e' π' ε hε = π := d.sliceVertical
   have hterm : ¬zagNontrivialAntiExceedance
       (zagSliceOrder e' π' ε hε) (zagSliceVertical e' π' ε hε) ε := by
     intro hres
-    apply zagMergePoint_not_nontrivialAntiExceedance e π m
+    apply zagTerminalMerge_not_nontrivialAntiExceedance m
     simpa only [he, hπ] using hres
   have hset :
       (zagSliceTerminalTriple e' π' ε hε hterm).toFinset = m.toFinset :=
-    (zagSliceTerminalTriple_toFinset e' π' ε hε hterm).trans
-      (zagSlice_merge_marked_from_marked e π m)
+    (zagSliceTerminalTriple_toFinset e' π' ε hε hterm).trans d.sliceMarked
   have hm : HEq (zagSliceTerminalTriple e' π' ε hε hterm) m :=
     zagMarkedTriple_heq_of_toFinset he hπ hset
   have hp : ZagMarkedPlane.mk (zagSliceOrder e' π' ε hε)
@@ -4025,21 +2966,18 @@ private theorem zagSliceStep_mergeStep_residual {n : ℕ}
     (p : ZagResidualMarkedPlane n) :
     zagSliceStep (zagMergeStep (Sum.inr p)) = Sum.inr p := by
   rcases p with ⟨e, π, m, ε, hε, hthird⟩
-  let e' := zagResidualMergeOrder e π m ε hε hthird
-  let π' := zagResidualMergeVertical e π m ε
-  let hε' := zagResidualMergePoint_nontrivialAntiExceedance
-    e π m ε hε hthird
-  have he : zagSliceOrder e' π' ε hε' = e :=
-    zagResidualSlice_merge_order e π m ε hε hthird
-  have hπ : zagSliceVertical e' π' ε hε' = π :=
-    zagResidualSlice_merge_vertical e π m ε hε hthird
+  let d := zagResidualMerge m ε hε hthird
+  let e' := d.order
+  let π' := d.vertical
+  let hε' : zagNontrivialAntiExceedance e' π' ε := d.nontrivialAntiExceedance
+  have he : zagSliceOrder e' π' ε hε' = e := d.sliceOrder
+  have hπ : zagSliceVertical e' π' ε hε' = π := d.sliceVertical
   have hres : zagNontrivialAntiExceedance
       (zagSliceOrder e' π' ε hε') (zagSliceVertical e' π' ε hε') ε := by
     simpa only [he, hπ] using hε
   have hset :
       (zagSliceResidualTriple e' π' ε hε' hres).toFinset = m.toFinset :=
-    (zagSliceResidualTriple_toFinset e' π' ε hε' hres).trans
-      (zagResidualSlice_merge_marked e π m ε hε hthird)
+    (zagSliceResidualTriple_toFinset e' π' ε hε' hres).trans d.sliceMarked
   have hm : HEq (zagSliceResidualTriple e' π' ε hε' hres) m :=
     zagMarkedTriple_heq_of_toFinset he hπ hset
   have hp : ZagResidualMarkedPlane.mk (zagSliceOrder e' π' ε hε')
@@ -4494,15 +3432,11 @@ private noncomputable def zagFullMergeCore {n : ℕ}
   classical
   cases marks with
   | terminal m =>
-      let e' := zagMergeOrder e π m
-      let π' := zagMergeVertical e π m
-      let ε := zagMergePoint e π m
-      let hε := zagMergePoint_nontrivialAntiExceedance e π m
       exact {
-        out := ⟨e', π', ε, hε⟩
-        root_eq := zagMerge_cycleMinPos e π m
-        preserves_before := fun r hr hmem =>
-          zagMerge_cycleMinPos_before e π m r hmem hr
+        out := (zagTerminalMerge m).pointed
+        root_eq := (zagTerminalMerge m).cycleMinPos_point
+        preserves_before := fun _ hr hmem =>
+          (zagTerminalMerge m).mem_cycleMinima_of_lt hmem hr
       }
   | prepend _ middle third first_mem middle_mem first_lt_middle
       middle_lt_third tail =>
@@ -4530,27 +3464,13 @@ private noncomputable def zagFullMergeCore {n : ℕ}
         first_lt_middle := first_lt_middle
         middle_lt_third := middle_lt_third
       }
-      let e' := zagResidualMergeOrder next.out.order next.out.vertical m
-        next.out.point next.out.point_property next.root_eq
-      let π' := zagResidualMergeVertical next.out.order next.out.vertical m
-        next.out.point
-      let hε := zagResidualMergePoint_nontrivialAntiExceedance next.out.order
-        next.out.vertical m next.out.point next.out.point_property next.root_eq
+      let d := zagResidualMerge m next.out.point next.out.point_property next.root_eq
       exact {
-        out := ⟨e', π', next.out.point, hε⟩
-        root_eq := by
-          simpa only [m] using
-            zagResidualMerge_cycleMinPos next.out.order next.out.vertical
-              m next.out.point next.out.point_property next.root_eq
-        preserves_before := by
-          intro r hr hmem
-          apply zagResidualMerge_cycleMinPos_before next.out.order
-            next.out.vertical m next.out.point r next.out.point_property
-            next.root_eq
-          · apply next.preserves_before r
-            · exact hr.trans (first_lt_middle.trans middle_lt_third)
-            · exact hmem
-          · simpa only [m] using hr
+        out := d.pointed
+        root_eq := d.cycleMinPos_point
+        preserves_before := fun r hr hmem =>
+          d.mem_cycleMinima_of_lt (next.preserves_before r
+            (hr.trans (first_lt_middle.trans middle_lt_third)) hmem) hr
       }
 termination_by sizeOf marks
 
@@ -4561,9 +3481,7 @@ private noncomputable def zagFullMerge {n : ℕ} (q : ZagOddMarkedPlane n) :
 
 private theorem zagFullMerge_terminal_out {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (m : ZagMarkedTriple e π) :
-    (zagFullMerge ⟨e, π, m.first, .terminal m⟩).out =
-      ⟨zagMergeOrder e π m, zagMergeVertical e π m,
-        zagMergePoint e π m, zagMergePoint_nontrivialAntiExceedance e π m⟩ := by
+    (zagFullMerge ⟨e, π, m.first, .terminal m⟩).out = (zagTerminalMerge m).pointed := by
   change (zagFullMergeCore e π (.terminal m)).out = _
   rw [zagFullMergeCore.eq_1]
 
@@ -4590,12 +3508,7 @@ private theorem zagFullMerge_prepend_out {n : ℕ}
     }
     (zagFullMerge ⟨e, π, first, .prepend first middle third first_mem middle_mem
       first_lt_middle middle_lt_third tail⟩).out =
-      ⟨zagResidualMergeOrder next.out.order next.out.vertical m next.out.point
-          next.out.point_property next.root_eq,
-        zagResidualMergeVertical next.out.order next.out.vertical m next.out.point,
-        next.out.point,
-        zagResidualMergePoint_nontrivialAntiExceedance next.out.order
-          next.out.vertical m next.out.point next.out.point_property next.root_eq⟩ := by
+      (zagResidualMerge m next.out.point next.out.point_property next.root_eq).pointed := by
   dsimp only [zagFullMerge]
   rw [zagFullMergeCore.eq_1]
 
@@ -4645,23 +3558,14 @@ private theorem zagFullMerge_fullSlice {n : ℕ} (p : ZagPointedPlane n) :
         exact zagResidualMarkedPlane_ext he hπ hm hpoint
       change zagMergeStep (Sum.inr r₂) = p
       rw [hr]
-      apply zagPointedPlane_ext
-      · exact
-          zagResidualMerge_slice_order p.order p.vertical p.point
-            p.point_property hres
-      · exact
-          zagResidualMerge_slice_vertical p.order p.vertical p.point
-            p.point_property hres
-      · rfl
+      refine ZagMergeData.pointed_of_slice p.order p.vertical p.point p.point_property
+        _ rfl rfl ((Equiv.symm_apply_eq _).mpr ?_)
+      exact (zagSlice_residual_apply p.order p.vertical p.point p.point_property hres).trans
+        (zagSliceOrder_apply_right p.order p.vertical p.point p.point_property).symm
   | case2 p e' π' hterm m =>
       rw [zagFullMerge_terminal_out]
-      apply zagPointedPlane_ext
-      · exact zagMerge_slice_terminal_order p.order p.vertical p.point
-          p.point_property hterm
-      · exact zagMerge_slice_terminal_vertical p.order p.vertical p.point
-          p.point_property hterm
-      · exact zagMerge_slice_terminal_point p.order p.vertical p.point
-          p.point_property hterm
+      exact ZagMergeData.pointed_of_slice p.order p.vertical p.point p.point_property
+        _ rfl rfl rfl
 
 private theorem zagFullSlice_fullMerge {n : ℕ} (q : ZagOddMarkedPlane n) :
     (zagFullSlice (zagFullMerge q).out).out = q := by
@@ -4822,16 +3726,14 @@ private theorem zagHorizontal_cycleCount {n : ℕ}
   simpa only [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints] using
     zagFinRotate_cycleCount n hn
 
-private theorem zagCycleType_eq_finRotate_of_cycleCount_one {n : ℕ}
-    (hn : 0 < n) (s : Equiv.Perm (Fin n))
-    (hs : cycleQuotientCount s = 1) :
+public theorem zagCycleType_eq_finRotate_of_cycleCount_one {n : ℕ}
+    (s : Equiv.Perm (Fin n)) (hs : cycleQuotientCount s = 1) :
     s.cycleType = (finRotate n).cycleType := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  cases m with
-  | zero =>
+  match n, s, hs with
+  | 0, s, _ | 1, s, _ =>
       congr 1
-      exact Subsingleton.elim s (finRotate 1)
-  | succ m =>
+      exact Subsingleton.elim _ _
+  | m + 2, s, hs =>
       have hs' : Multiset.card s.cycleType +
           ((m + 2) - s.cycleType.sum) = 1 := by
         simpa only [cycleQuotientCount_eq,
@@ -4902,7 +3804,7 @@ private noncomputable def zagAnchoredOrderEquivFullCycle (n : ℕ)
       _ = f.1 i := zagHorizontal_pow_base f.1 i
   · intro s
     have htype : (finRotate n).cycleType = s.1.cycleType :=
-      (zagCycleType_eq_finRotate_of_cycleCount_one hn s.1 s.2).symm
+      (zagCycleType_eq_finRotate_of_cycleCount_one s.1 s.2).symm
     have hconj := Equiv.Perm.isConj_of_cycleType_eq htype
     obtain ⟨e, he⟩ := isConj_iff.mp hconj
     let y : Fin n := e.symm z
@@ -5166,13 +4068,6 @@ private theorem zagCard_reflected_exceedances {n : ℕ} (hn : 0 < n)
     Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
     hspecial, hanti, Nat.card_eq_fintype_card]
 
-private theorem zagCycleQuotientCount_inv {n : ℕ}
-    (f : Equiv.Perm (Fin n)) :
-    cycleQuotientCount f⁻¹ = cycleQuotientCount f := by
-  rw [cycleQuotientCount_eq, cycleQuotientCount_eq,
-    Equiv.Perm.card_fixedPoints, Equiv.Perm.card_fixedPoints,
-    Equiv.Perm.cycleType_inv]
-
 private abbrev ZagOriginalPoints {n : ℕ} {hn : 0 < n} {k l : ℕ}
     (q : ZagPlaneConfigBy n hn k l) :=
   {x : Fin n // zagNontrivialAntiExceedance q.1.1.1 q.1.2 x}
@@ -5193,7 +4088,7 @@ private theorem zagCard_original_add_reflected {n k : ℕ} (hn : 0 < n)
   have hπ : cycleQuotientCount π = k := q.2.1
   have hD : cycleQuotientCount D = 1 := q.2.2
   have hDinv : cycleQuotientCount D⁻¹ = 1 := by
-    rw [zagCycleQuotientCount_inv, hD]
+    rw [cycleQuotientCount_inv, hD]
   have horig : Nat.card (ZagOriginalPoints q) = n - exc - k := by
     simpa only [e, π, exc, hπ] using zagCard_nontrivialAntiExceedances e π
   have hrefExc : Nat.card {x : Fin n //
@@ -5395,17 +4290,6 @@ private theorem zagCard_originalTotal_eq_sum_depth
   rw [Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul,
     Nat.card_eq_fintype_card, Nat.mul_comm]
 
-private theorem zagCycleQuotientCount_le {n : ℕ}
-    (σ : Equiv.Perm (Fin n)) : cycleQuotientCount σ ≤ n := by
-  rw [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints]
-  simp only [Fintype.card_fin]
-  have hsum : σ.cycleType.sum ≤ n := by
-    simpa using σ.sum_cycleType_le
-  have hcard : Multiset.card σ.cycleType ≤ σ.cycleType.sum :=
-    zagMultiset_card_le_sum σ.cycleType fun a ha =>
-      (Equiv.Perm.two_le_of_mem_cycleType ha).trans' (by omega)
-  omega
-
 private theorem zagVertical_cycleCount_odd {n k j : ℕ} (hn : 0 < n)
     (hparity : Even (n - k)) (e π : Equiv.Perm (Fin n))
     (hj : cycleQuotientCount π = j)
@@ -5443,8 +4327,7 @@ private theorem zagVertical_cycleCount_odd {n k j : ℕ} (hn : 0 < n)
         simpa only [hjOdd.neg_one_pow, hsEven.neg_one_pow] using hsign
       exact (by decide : (-1 : ℤˣ) ≠ 1) hone
   have hjle : j ≤ n := by
-    rw [← hj]
-    exact zagCycleQuotientCount_le π
+    simpa only [hj, Fintype.card_fin] using cycleQuotientCount_le_card π
   rw [Nat.even_sub' hjle, Nat.even_sub' (by omega : 1 ≤ n)] at hpowParity
   simp only [odd_one, iff_true] at hpowParity
   by_cases hnOdd : Odd n
@@ -5574,8 +4457,7 @@ private noncomputable def zagOddVerticalDecompositionEquiv
         simp only [mul_zero, zero_add] at hr
         exact hjOne hr
       have hjle : j ≤ n := by
-        exact (show cycleQuotientCount q.1.2 ≤ n from
-          zagCycleQuotientCount_le q.1.2)
+        simpa only [Fintype.card_fin] using cycleQuotientCount_le_card q.1.2
       let d : Fin n := ⟨r - 1, by omega⟩
       have hjDepth : j = 2 * d.val + 3 := by
         dsimp only [d]
@@ -5620,8 +4502,8 @@ private noncomputable def zagReflectConfig
   ⟨(⟨zagReverseOrder hn q.1.1.1,
       zagReverseOrder_basePoint hn q.1.1.1 q.1.1.2⟩,
       (zagDiagonal q.1.1.1 q.1.2)⁻¹),
-    ⟨by rw [zagCycleQuotientCount_inv, q.2.2], by
-      rw [zagDiagonal_reflected, zagCycleQuotientCount_inv, q.2.1]⟩⟩
+    ⟨by rw [cycleQuotientCount_inv, q.2.2], by
+      rw [zagDiagonal_reflected, cycleQuotientCount_inv, q.2.1]⟩⟩
 
 private theorem zagReflectConfig_involutive
     (n : ℕ) (hn : 0 < n) (k l : ℕ)
@@ -5731,7 +4613,7 @@ private noncomputable def zagPlanePairsEquivCyclePairs (n k : ℕ) :
     · have hfirst : q.1.2 * q.1.1.1⁻¹ =
           (q.1.1.1 * q.1.2⁻¹)⁻¹ := by
         simp only [mul_inv_rev, inv_inv]
-      rw [hfirst, zagCycleQuotientCount_inv, q.2.2]
+      rw [hfirst, cycleQuotientCount_inv, q.2.2]
     · have hproduct : (q.1.2 * q.1.1.1⁻¹) * q.1.1.1 = q.1.2 := by group
       rw [hproduct, q.2.1]
   invFun p := by
@@ -5739,7 +4621,7 @@ private noncomputable def zagPlanePairsEquivCyclePairs (n k : ℕ) :
     have hdiag : p.1.2 * (p.1.1 * p.1.2)⁻¹ = p.1.1⁻¹ := by
       simp only [mul_inv_rev]
       group
-    rw [hdiag, zagCycleQuotientCount_inv, p.2.1]
+    rw [hdiag, cycleQuotientCount_inv, p.2.1]
   left_inv q := by
     apply Subtype.ext
     apply Prod.ext
@@ -6098,8 +4980,8 @@ private theorem zagCyclePairs_card_eq_zero_of_lt (n k : ℕ) (hnk : n < k) :
   rw [Nat.card_eq_fintype_card, Fintype.card_eq_zero_iff]
   constructor
   intro p
-  have hle := zagCycleQuotientCount_le (p.1.1 * p.1.2)
-  rw [p.2.2.2] at hle
+  have hle := cycleQuotientCount_le_card (p.1.1 * p.1.2)
+  rw [p.2.2.2, Fintype.card_fin] at hle
   omega
 
 private theorem zagCyclePairs_cross_mul_gap

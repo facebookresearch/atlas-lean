@@ -18,16 +18,14 @@ open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete
 open UnitMultipleIntervalRecognition
 
-example (d : ℕ) (hd : 2 ≤ d) : unitMultipleIntervalRecognitionDec d ∈ Cslib.Complexity.NP :=
-  unitMultipleIntervalRecognition_mem_NP d hd
+example (d : ℕ) : unitMultipleIntervalRecognitionDec d ∈ Cslib.Complexity.NP :=
+  unitMultipleIntervalRecognition_mem_NP d
 
 -- A single edge with isolated vertices. The two closed intervals meet only at one endpoint.
 private abbrev sparse : UnitMultipleIntervalRecognitionInstance := (1000, [(0, 1)])
 private abbrev touching : Cert := (2, [((0, 0), 0, 2), ((1, 1), 2, 4)])
 
-example : verify 2 (bitEncode sparse, bitEncode touching) = true := by
-  rw [verify_iff 2 (bitDecode_bitEncode sparse) (bitDecode_bitEncode touching)]
-  simp [WellFormed, BalancedTwoIntervalGraphRecognition.WellFormed, Valid, Meet, Linked]
+example : verify 2 (sparse, touching) = true := by decide
 
 -- The identical contact is forbidden between slots of one vertex or on a non-edge.
 example : ¬ Valid 2 [] 2 [((0, 0), 0, 2), ((0, 1), 2, 4)] := by
@@ -40,8 +38,8 @@ example : ¬ Valid 2 [] 2 touching.2 := by
 example : ¬ Valid 2 [] 2 [((0, 0), 0, 2), ((0, 0), 3, 5)] := by
   simp [Valid, Meet, Linked]
 
-example : verify 2 (bitEncode sparse, [true]) = false := by
-  have bad : bitDecode (α := Cert) [true] = none := rfl
-  simp [verify, bad]
+-- The shared verifier rejects a malformed certificate when decoding the pair fails.
+example : (bitDecode (delimit (bitEncode sparse) ++ [true])).elim false (verify 2) = false := by
+  rfl
 
 end CSLibExtTest.Complexity.NPComplete.UnitMultipleIntervalRecognitionMemNP

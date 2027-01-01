@@ -2,6 +2,14 @@
 
 ## Ancestral selection graph duality
 
+The [finite-time duality](process-level-selection-duality-with-the-asg-lin.md) concerns a Wright–Fisher frequency $X$ started at $x$ under a probability measure $\mu$, with selection coefficient $\sigma\ge 0$ and no mutation. At each fixed time $t$, all solutions with that start have the same moments of $1-X_t$ and hence the same one-time law by [moment determinacy on a compact set](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/moment-determinacy-on-compact-subsets-of-r-d-sim.md). This is distinct from a statement about entire paths.
+
+For the long-time application, let $n\ge 1$. With $\sigma>0$, the [positive-class limit](asg-line-count-positive-recurrence-and-convergen.md), [stationary weights](asg-stationary.md) $\pi_k^\sigma$ and [their generating function](has-sum-asg-stationary-mul-one-sub-pow.md) enter the formula
+
+$$\lim_{t\to\infty}\mathbb E_\mu[(1-X_t)^n]=\sum_{k\ge1}\pi_k^\sigma(1-x)^k=1-u_\sigma(x),$$
+
+where $u_\sigma$ is [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md). For $\sigma=0$ the limit is $1-x$. The zeroth moment stays one in both cases. The [fixation argument](fixation-probability-from-the-asg.md) also uses [absorption in finite time](../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md).
+
 - [Generator of the ancestral selection graph line-counting process](asg-generator.md)
 - [Selection duality](generator-one-sub-pow.md)
 - [Selection duality in operator form](generator-one-sub-pow-eq-asg-generator.md)
@@ -116,6 +124,7 @@
 
 - [Type of the common ancestor under selection and mutation](common-ancestor-type-distribution.md)
 - [The ancestral selection graph line count as a non-explosive chain](realized-asg-line-counting-process-countable-ctm.md)
+- [Line counts of the killed and ordinary ancestral selection graphs without mutation](killed-asg-line-count-without-mutation.md)
 - [Selection duality for every solution of the Wright–Fisher martingale problem](process-level-selection-duality-with-the-asg-lin.md)
 - [Positive recurrence and convergence of the ancestral selection graph line count](asg-line-count-positive-recurrence-and-convergen.md)
 - [Fixation probability via the ancestral selection graph line count](fixation-probability-from-the-asg.md)

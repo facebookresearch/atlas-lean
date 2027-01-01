@@ -28,7 +28,7 @@ carries a graded-commutative associative pairing agreeing on $E_2$ with the Yone
 
 ## Expansion
 
-Break the construction into: (1) exact couple of the Adams tower $Y_{s+1} \to Y_s \to K_s$ under $[X, -]_*$; (2) identification of $E_1^{s,t} = [\Sigma^{t-s} X, K_s] \cong \operatorname{Hom}_{\mathcal{A}_p}^t(H^*(\Sigma^s K_s; \mathbb{F}_p), H^*(X; \mathbb{F}_p))$ using $H^*(H\mathbb{F}_p; \mathbb{F}_p) \cong \mathcal{A}_p$ and hence $E_2^{s,t} \cong \operatorname{Ext}_{\mathcal{A}_p}^{s,t}(H^*(Y; \mathbb{F}_p), H^*(X; \mathbb{F}_p))$; (3) dual equivalence with comodule $\operatorname{Ext}_{\mathcal{A}_*}$ via the cobar complex of $\mathcal{A}_*$; and (4) pairing of Adams resolutions constructing the multiplicative structure and Leibniz rule.
+Extend the [exact couple](adams-tower-exact-couple.md), the [first-page Hom complex](adams-first-page-complex.md) and the [cobar comparison](degreewise-duality-of-the-steenrod-bar-and-cobar-calculations.md) from maps out of the sphere to maps out of a [finite spectrum](../finite-spectra.md) $X$, naturally in $X$. Lift maps of spectra to [Adams resolutions](adams-resolution.md) and compare the induced maps from $E_2$ onward for different lifts. Transport the [sphere pairing](adams-resolution-pairing.md) from the canonical resolution to any resolution of the sphere.
 
 ## Depends on
 
@@ -45,6 +45,10 @@ Break the construction into: (1) exact couple of the Adams tower $Y_{s+1} \to Y_
 - [Milnor dual Steenrod algebra](milnor-dual-steenrod-algebra.md)
 - [Triangulated structure on the stable homotopy category](../spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
 - [Exact couples](../../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
+- [Exact couple of the mod-p Adams tower](adams-tower-exact-couple.md)
+- [The first Adams page as a Hom complex over the Steenrod algebra](adams-first-page-complex.md)
+- [Degreewise duality of the Steenrod bar and cobar calculations](degreewise-duality-of-the-steenrod-bar-and-cobar-calculations.md)
+- [Pairing of Adams resolutions of the sphere](adams-resolution-pairing.md)
 
 ## Sources
 

@@ -1,10 +1,13 @@
 # Factor-critical graphs and near-perfect matchings
 
-A finite simple graph $H$ with at least one vertex is *factor-critical* if for every vertex $v$ of $H$ the graph $H - v$ has a perfect matching. A *near-perfect matching* of a graph on $2k + 1$ vertices is a matching with $k$ edges, that is, a matching missing exactly one vertex. A factor-critical graph has an odd number of vertices, since $H - v$ has an even number of vertices, and it is connected: if it had two components $C_1 \ne C_2$, then choosing $v \in C_1$ would give every component other than $C_1$ a perfect matching and choosing $v \in C_2$ would give $C_1$ one, so every component would be even and $|V(H)|$ would be even. Every odd cycle and every complete graph on an odd number of vertices is factor-critical.
+A simple graph $G$ is *factor-critical* if for every vertex $v$ of $G$ the graph $G - v$, the subgraph of $G$ induced on the vertices other than $v$, has a perfect matching, that is, a set of edges of $G - v$ such that every vertex of $G - v$ lies on exactly one of them. The case of main interest is a finite graph with at least one vertex, but the definition makes neither assumption. A graph with no vertices satisfies the condition vacuously, and a graph with one vertex satisfies it through the empty matching.
 
-## Depends on
+## Related topics
 
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Size of a near-perfect matching](../factor-critical-lifting/near-perfect-iff-single-missed.md): a *near-perfect matching* of a graph on $2k + 1$ vertices is a matching with $k$ edges, that is, a matching missing exactly one vertex.
+- [Exposing a prescribed vertex](../factor-critical-lifting/factor-critical-iff-exposes-every-vertex.md): the same condition in terms of matchings of $G$ itself.
+- [Factor-critical graphs are connected and have odd order](../factor-critical-lifting/factor-critical-connected-odd.md), when they are finite with at least one vertex.
+- [Odd cycles and odd cliques are factor-critical](../factor-critical-lifting/factor-critical-odd-cycle-and-clique.md).
 
 ## Sources
 

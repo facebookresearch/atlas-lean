@@ -8,6 +8,7 @@ polynomial growth are polynomials, a harmonic function on a connected open set i
 one point, and sequences bounded in $L^1$ on compact sets have subsequences converging with all their derivatives.
 
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md)
+- [Angular energy bandwidth of harmonic fields on an annulus](angular-energy-bandwidth-of-harmonic-fields-on-an-annulus.md)
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
 - [Regularity of convolution with a compactly supported right factor](regularity-of-convolution-with-a-compactly-supported-right-factor.md)
 - [Harmonicity from spherical means at all small radii](harmonicity-from-spherical-means-at-all-small-radii.md)
@@ -17,14 +18,18 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
 - [Exact tip gradient and integrability threshold for a harmonic slit-disk solution](tip-gradient-of-the-harmonic-slit-disk-solution.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
+- [Compatibility of Neumann data at the two infinite edges of a strip](two-moment-conditions-for-neumann-data-on-a-strip.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
 - [A sharp three-circle deficit bound for approximation by one harmonic degree](three-circle-deficit-for-harmonic-series.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
 - [A square-root mode where Dirichlet and conormal data meet on a straight edge](square-root-mode-at-a-dirichlet-conormal-junction.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
-- [Which pairs of radii determine a harmonic function on a disk?](harmonic-disk-data-on-two-radii.md)
+- [Sampled restrictions of a harmonic function to two radii](sampled-restrictions-of-a-harmonic-function-to-two-radii.md)
+- [Exact angular obstruction to two-ray harmonic recovery](exact-angular-obstruction-to-two-ray-harmonic-recovery.md)
 - [Compactness of sequences of harmonic functions bounded in $L^1$ on compact sets](compactness-of-locally-integrable-bounded-harmonic-sequences.md)
 - [Radius derivative of the spherical mean](spherical-mean-radius-derivative.md)
+- [One-point tests for convergence of nonnegative harmonic functions](one-point-tests-for-convergence-of-nonnegative-harmonic-functions.md)
+- [The circular mean square of a harmonic function on a disk is the sum of those of its homogeneous components, and each component is the best approximation of its degree](circular-mean-squares-of-harmonic-components.md)
 
 ## Related topics
 

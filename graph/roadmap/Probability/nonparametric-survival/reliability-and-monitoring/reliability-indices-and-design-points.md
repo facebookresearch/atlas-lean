@@ -5,13 +5,19 @@ first-order reliability method and its design-point search, and second-order cor
 
 ## Depends on
 
+- [The least-probability supporting half-space for a standardized failure region](the-least-probability-supporting-half-space-for-a-standardized-failure-region.md)
+- [Reliability from the design-point norm and its sharp affine case](reliability-from-the-design-point-norm-and-its-sharp-affine-case.md)
+
 ## Proof depends on
+
+None.
 
 ## Expansion
 
-Select the transformation and the first-order reliability method from a checked source and state the design-point characterization and
-the resulting approximation precisely.
+- Transformations to standard normal space beyond diagonal Gaussian standardization.
+- The design-point characterization and first-order approximation for general limit states.
+- Second-order corrections.
 
 ## Sources
 
-- A. M. Hasofer and N. C. Lind, Exact and invariant second-moment code format, *Journal of the Engineering Mechanics Division* 100 (1974) 111–121.
+- A. M. Hasofer and N. C. Lind, Exact and invariant second-moment code format, *Journal of the Engineering Mechanics Division* 100 (1974) 111–121 (not read; unverified).

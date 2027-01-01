@@ -25,3 +25,4 @@ Prove the normalized count estimate by a fixed-band approximation with uniform d
 ## Sources
 
 - [TotientAsymptotic.lean — `totient_asymptotic_formula`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientAsymptotic.lean#L118-L127)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

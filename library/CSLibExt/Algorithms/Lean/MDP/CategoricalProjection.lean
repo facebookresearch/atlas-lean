@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.MDP.CramerDistance
 public import CSLibExt.Algorithms.Lean.MDP.ReturnDistribution
 public import MathlibExt.Probability.CategoricalProjection
+import MathlibExt.Probability.CategoricalProjectionCramer
 
 /-!
 # The categorical projection of a return-distribution function
@@ -27,6 +29,8 @@ functions.
 
 * `ReturnDistribution.categoricalProjection_mem_gridMeasures`: each component of the projection
   is a probability measure on the grid.
+* `ReturnDistribution.supCramerDistance_categoricalProjection_le`: the projection does not expand
+  the supremum Cramér metric.
 
 ## References
 
@@ -41,6 +45,7 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution
 
 open MathlibExt.Analysis.Integration MathlibExt.Probability.CategoricalProjection
+  MathlibExt.Probability.CramerDistance
 
 variable {S A : Type*} {a b : ℝ}
 
@@ -86,5 +91,21 @@ probability measure on $\{z_1, \dots, z_K\}$: it lies in $\mathscr{P}_{\mathcal{
 theorem categoricalProjection_mem_gridMeasures (η : ReturnDistribution S A) (P : Partition a b)
     (s : S) (x : A) : η.categoricalProjection P s x ∈ gridMeasures P :=
   categoricalProj_mem_gridMeasures P (η s x)
+
+/-- **The categorical projection does not expand the supremum Cramér metric, for every grid of K ≥ 1
+points.** Let $\mathcal{X}$ and $\mathcal{A}$ be sets of states and actions, not necessarily finite
+or nonempty, and fix a grid $a = z_1 < z_2 < \dots < z_K = b$ of $K \ge 1$ real numbers. For all
+return-distribution functions $\eta$ and $\mu$, the supremum Cramér metric satisfies
+$\bar\ell_2(\Pi_{\mathcal{C}} \eta, \Pi_{\mathcal{C}} \mu) \le \bar\ell_2(\eta, \mu)$ in
+$[0, \infty]$.
+
+Source: in substance, M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis
+of Categorical Distributional Reinforcement Learning*, AISTATS 2018; derived here from the bound for
+each component. -/
+theorem supCramerDistance_categoricalProjection_le (η μ : ReturnDistribution S A)
+    (P : Partition a b) :
+    supCramerDistance (η.categoricalProjection P) (μ.categoricalProjection P) ≤
+      supCramerDistance η μ :=
+  iSup₂_mono fun _ _ ↦ cramerDistance_categoricalProj_le P _ _
 
 end Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution

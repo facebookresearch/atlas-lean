@@ -31,7 +31,7 @@ example : ¬ IsRegularMod (fun n => (2 : ℤ) ^ n) 5 := by
     rw [pow_succ, pow_succ]
     ring
   have h := not_isRegularMod_iff_of_legendreSym_eq_one hw (p := 5) (by decide)
-    (by decide) (by decide) (by norm_num [legendreSym])
+    (by decide) (by norm_num [legendreSym])
   exact (h.2 (2 : ZMod 5) 1 (by norm_num) (by norm_num)).2.1.mpr (Or.inl (by norm_num))
 
 -- The repeated-root criterion also applies to regular sequences, e.g. w_n=n modulo3.
@@ -41,7 +41,7 @@ example : IsRegularMod (fun n : ℕ => (n : ℤ)) 3 := by
     intro n
     omega
   have h := not_isRegularMod_iff_of_dvd_discr hw (p := 3) (by decide)
-    (by decide) (by decide) (by decide)
+    (by decide) (by decide)
   by_contra hi
   have hbad := h.2.1.mp hi
   norm_num at hbad

@@ -25,4 +25,4 @@ The floor is coordinatewise, and $t$ tends to infinity through the reals. The as
 
 ## Sources
 
-- A. Auffinger, M. Damron and J. Hanson, *50 Years of First-Passage Percolation*, AMS University Lecture Series 68 (2017); [authors’ copy dated 8 November 2015](https://sites.math.northwestern.edu/~auffing/FPPSurvey.pdf), §1.1, (1.1) for the floor convention (p. 4); §2.1, Theorems 2.1, 2.5 and 2.6 and (2.4) for the norm (pp. 8–11); §2.3, Theorem 2.16 and (2.6)–(2.8), and the explanation of convergence along rays after Remark 2.19 (pp. 15–16).
+- A. Auffinger, M. Damron and J. Hanson, *50 Years of First-Passage Percolation*, AMS University Lecture Series 68 (2017), authors’ copy dated 8 November 2015, §1.1, (1.1) for the floor convention (p. 4); §2.1, Theorems 2.1, 2.5 and 2.6 and (2.4) for the norm (pp. 8–11); §2.3, Theorem 2.16 and (2.6)–(2.8), and the explanation of convergence along rays after Remark 2.19 (pp. 15–16).

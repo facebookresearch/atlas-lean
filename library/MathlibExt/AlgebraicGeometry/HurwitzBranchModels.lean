@@ -48,6 +48,8 @@ open MathlibExt.AlgebraicGeometry.ModuleDerivedSquares
 open MathlibExt.AlgebraicGeometry.BirationalDualityReferences
 attribute [local instance] HasDerivedCategory.standard
 
+section
+
 variable {k : Type} [Field k] (D : Over (Spec (.of k)))
 
 /-- The actual degree-d target curve class, with its length-weighted fundamental cycle. -/
@@ -105,6 +107,12 @@ structure DegreeBaseChange [LocallyOfFiniteType D.hom] [IsNoetherian D.left]
       (M.stack.toPseudofunctor.mapComp j.op.toLoc f.op.toLoc)).hom.app x) ≫
         map f ((M.stack.toPseudofunctor.map j.op.toLoc).toFunctor.obj x) ≫ map j x
 
+end
+
+section
+
+variable {k : Type} [CommRing k] (D : Over (Spec (.of k)))
+
 /-- The actual target/base product of a stable-map family. -/
 def relativeTarget (T : Over (Spec (.of k))) : Over (Spec (.of k)) :=
   Over.mk (pullback.snd D.hom T.hom ≫ T.hom)
@@ -136,12 +144,13 @@ theorem familyMap_over {n g : ℕ} {T : Over (Spec (.of k))}
 
 variable [HasDerivedPushforwards.{0}]
 
-/-- Complete native branch-complex inputs for the same actual family. -/
+/-- Complete native branch-complex inputs for the same actual family. Its family map lies over
+`T` (`familyMap_over`), the special case of a relative derivative over `T`. -/
 structure BranchComplexData {n g : ℕ} {T : Over (Spec (.of k))}
     (F : Family D.hom n g T.left T.hom) where
   source : RelativeFormsData (sourceCurve D F) T (sourceProjection D F)
   target : RelativeFormsData (relativeTarget D T) T (targetProjection D T)
-  differential : RelativeFormsMap (familyMap D F) (familyMap_over D F) source target
+  differential : RelativeFormsMap (familyMap D F) source target
   proper : ProperReference F.curve.π
   fundamental : NodalFundamentalClass source (properCanonicalModule proper 1)
 
@@ -169,6 +178,10 @@ structure DivisorScheme (r : ℕ) where
       (family T (f ≫ a)).inclusion ≫
         pullback.map D.hom T.hom D.hom U.hom (𝟙 D.left) f.left (𝟙 _)
           (by simp) (by simp)
+
+end
+
+variable {k : Type} [Field k] (D : Over (Spec (.of k))) [HasDerivedPushforwards.{0}]
 
 /-- A branch map is natural on all moduli objects; its ideal is fixed
 by the native branch complex. -/

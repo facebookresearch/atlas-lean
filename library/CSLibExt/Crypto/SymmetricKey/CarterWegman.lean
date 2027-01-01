@@ -303,6 +303,32 @@ theorem IsPairwiseUnpredictable.isDifferenceUnpredictable {Key Msg Digest : Type
   rw [heq] at hle
   exact hle
 
+/-- For a forgery `p` made without queries, the two checks of the forgery experiment reduce to the
+tag comparison: no message was queried, so the freshness check always passes. -/
+private theorem evalLog_pure_map_verify {Msg Digest : Type*} [DecidableEq Msg]
+    [DecidableEq Digest] (tag : Msg → Digest) (p : Msg × Digest) :
+    ((OracleComp.evalLog (fun m => PMF.pure (tag m)) (.pure p)).map fun q =>
+      decide (q.1.2 = tag q.1.1) && decide (q.1.1 ∉ q.2.map Prod.fst)) =
+      PMF.pure (decide (p.2 = tag p.1)) := by
+  rw [OracleComp.evalLog_pure, PMF.pure_map]
+  congr 1
+  simp
+
+/-- A forgery computed from the tag of one message `m₀` is a pairwise prediction: if `hash` is an
+`ε`-PUF, then under a uniform key the forgery is valid and on a message other than `m₀` with
+probability at most `ε`. -/
+private theorem IsPairwiseUnpredictable.winProb_guess_le {Key Msg Digest : Type*} [Fintype Key]
+    [Nonempty Key] [DecidableEq Msg] [DecidableEq Digest] {hash : Key → Msg → Digest} {ε : ℝ}
+    (h : IsPairwiseUnpredictable hash ε) (m₀ : Msg) (guess : Digest → Msg × Digest) :
+    winProb ((Cslib.Probability.PMF.uniformOfFintype Key).map fun k =>
+      decide ((guess (hash k m₀)).2 = hash k (guess (hash k m₀)).1) &&
+        decide ((guess (hash k m₀)).1 ≠ m₀)) ≤ ε := by
+  rw [winProb_map_uniform]
+  have hle := h.2.2 m₀ guess
+  unfold pairwisePredictionProbability at hle
+  convert hle using 5 with k
+  rw [Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq, and_comm, eq_comm (b := hash k _)]
+
 /-- **A pairwise-unpredictable hash is a one-time MAC** (Boneh and Shoup, Theorem 7.12). Let
 `hash` be an `ε`-PUF on a message type with at least two elements, and let the MAC tag `m` with
 `hash k m` under a uniform key `k` and verify by recomputing the tag (`Framework.Migration.prfMac`).
@@ -313,49 +339,18 @@ theorem IsPairwiseUnpredictable.macAdvantage_prfMac_le {Key Msg Digest R : Type*
     {hash : Key → Msg → Digest} {ε : ℝ} (h : IsPairwiseUnpredictable hash ε)
     (A : MACForger Msg Digest R) (hA : A.QueryBounded 1) :
     macAdvantage (prfMac hash) A ≤ ε := by
-  obtain ⟨_hne, _hε, hpuf⟩ := h
   simp only [macAdvantage, macGame, prfMac, EncryptThenMac.detMac_gen,
     EncryptThenMac.detMac_tag, EncryptThenMac.detMac_verify]
   rw [PMF.bind_comm]
   obtain ⟨r, _hr, hle⟩ :=
     Cslib.Probability.PMF.exists_mem_support_bind_apply_le A.coins _ true
-  refine (Cslib.Crypto.EncryptThenMac.winProb_mono hle).trans ?_
+  refine (ENNReal.toReal_mono (PMF.apply_ne_top _ _) hle).trans ?_
   obtain (⟨p, hp⟩ | ⟨m₀, cont, hlm, hk⟩) := queryBounded_one_cases (A.forge r) (hA r)
   · -- The forger asks no query: predict its constant output.
-    rw [hp]
-    have hppure : ∀ k : Key, (OracleComp.evalLog (fun m => PMF.pure (hash k m))
-        (.pure p)).map
-        (fun q => decide (q.1.2 = hash k q.1.1) && decide (q.1.1 ∉ q.2.map Prod.fst))
-        = PMF.pure (decide (p.2 = hash k p.1)) := by
-      intro k
-      rw [OracleComp.evalLog_pure_comp, PMF.pure_map]
-      congr 1
-      change (decide (p.2 = hash k p.1) &&
-        decide (p.1 ∉ ([] : List (Msg × Digest)).map Prod.fst)) = decide (p.2 = hash k p.1)
-      simp
-    simp only [hppure]
-    change winProb ((Cslib.Probability.PMF.uniformOfFintype Key).map
-      fun k => decide (p.2 = hash k p.1)) ≤ ε
-    rw [winProb_map_uniform]
-    change (((Finset.univ.filter fun k => decide (p.2 = hash k p.1) = true).card : ℝ) /
-      Fintype.card Key ≤ ε)
-    obtain ⟨m₀', hm₀'⟩ := exists_ne p.1
-    have hcard : (Finset.univ.filter fun k => decide (p.2 = hash k p.1) = true) =
-        (Finset.univ.filter fun k => ((fun _ : Digest => p) (hash k m₀')).1 ≠ m₀' ∧
-          hash k ((fun _ : Digest => p) (hash k m₀')).1 =
-            ((fun _ : Digest => p) (hash k m₀')).2) := by
-      apply Finset.filter_congr
-      intro k _
-      simp only [decide_eq_true_eq]
-      constructor
-      · intro hcon
-        exact ⟨Ne.symm hm₀', hcon.symm⟩
-      · intro hcon
-        exact hcon.2.symm
-    rw [hcard]
-    have hle := hpuf m₀' (fun _ => p)
-    unfold pairwisePredictionProbability at hle
-    rw [Finset.filter_congr_decidable] at hle
+    obtain ⟨m₀, hm₀⟩ := exists_ne p.1
+    simp only [hp, evalLog_pure_map_verify]
+    have hle := h.winProb_guess_le m₀ fun _ => p
+    simp only [ne_eq, hm₀.symm, not_false_eq_true, decide_true, Bool.and_true] at hle
     exact hle
   · -- The forger asks one query: its continuation is the pairwise prediction.
     rw [hlm]
@@ -384,30 +379,7 @@ theorem IsPairwiseUnpredictable.macAdvantage_prfMac_le {Key Msg Digest R : Type*
       have hfst : (Prod.fst ∘ fun x => (x, hash k x)) = id := rfl
       simp only [List.map_map, hfst, List.map_id, List.mem_singleton]
     simp only [hquery]
-    change winProb ((Cslib.Probability.PMF.uniformOfFintype Key).map
-      fun k => decide ((guess (hash k m₀)).2 = hash k (guess (hash k m₀)).1) &&
-        decide ((guess (hash k m₀)).1 ≠ m₀)) ≤ ε
-    rw [winProb_map_uniform]
-    change (((Finset.univ.filter fun k => (decide ((guess (hash k m₀)).2 =
-        hash k (guess (hash k m₀)).1) && decide ((guess (hash k m₀)).1 ≠ m₀)) = true).card : ℝ) /
-      Fintype.card Key ≤ ε)
-    have hcard : (Finset.univ.filter fun k => (decide ((guess (hash k m₀)).2 =
-        hash k (guess (hash k m₀)).1) && decide ((guess (hash k m₀)).1 ≠ m₀)) = true) =
-        (Finset.univ.filter fun k => (guess (hash k m₀)).1 ≠ m₀ ∧
-          hash k (guess (hash k m₀)).1 = (guess (hash k m₀)).2) := by
-      apply Finset.filter_congr
-      intro k _
-      simp only [Bool.and_eq_true, decide_eq_true_eq]
-      constructor
-      · rintro ⟨h1, h2⟩
-        exact ⟨h2, h1.symm⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨h2.symm, h1⟩
-    rw [hcard]
-    have hle := hpuf m₀ guess
-    unfold pairwisePredictionProbability at hle
-    rw [Finset.filter_congr_decidable] at hle
-    exact hle
+    exact h.winProb_guess_le m₀ guess
 
 /-- **The Carter–Wegman one-time MAC** (Boneh and Shoup, Section 7.6.3). Let `hash` be an `ε`-DUF
 with digests in a finite abelian group, on a message type with at least two elements. The MAC with
@@ -465,15 +437,8 @@ theorem macAdvantage_prfMac_padHash_of_queryBounded_zero {Key Msg Digest R : Typ
     obtain ⟨x, hx, -⟩ := FreeM.eq_pure_of_isQueryBoundedWith_zero h0
     exact ⟨x, hx⟩
   choose f hf using hpure
-  have hgame : ∀ (k : Key × Digest) (r : R),
-      ((OracleComp.evalLog (fun m => PMF.pure (padHash hash k m)) (A.forge r)).map fun p =>
-        decide (p.1.2 = padHash hash k p.1.1) && decide (p.1.1 ∉ p.2.map Prod.fst)) =
-      PMF.pure (decide ((f r).2 = padHash hash k (f r).1)) := fun k r => by
-    rw [hf r, OracleComp.evalLog_pure, PMF.pure_map]
-    congr 1
-    simp
   simp only [macAdvantage, macGame, prfMac, EncryptThenMac.detMac_gen,
-    EncryptThenMac.detMac_tag, EncryptThenMac.detMac_verify, hgame]
+    EncryptThenMac.detMac_tag, EncryptThenMac.detMac_verify, hf, evalLog_pure_map_verify]
   rw [PMF.bind_comm]
   obtain ⟨r₀, -⟩ := A.coins.support_nonempty
   refine winProb_bind_eq_of_forall_eq _ _ ⟨r₀⟩ ?_

@@ -12,13 +12,33 @@ import MathlibExt.GraphTheory.ErdosProblem1036
 
 open Filter MathlibExt.GraphTheory.ErdosProblem1036Wanted
 
--- Unfold both statements, in particular the quantifier order and the real exponent.
+-- Unfold the statements, in particular the quantifier order and the real exponent.
 example (c : ℝ) (hc : 0 < c) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ G : SimpleGraph (Fin n),
       (G.cliqueNum : ℝ) ≤ c * Real.log n → (G.indepNum : ℝ) ≤ c * Real.log n →
       ∃ S : Set (Set (Fin n)), (S.Pairwise fun s t => IsEmpty (G.induce s ≃g G.induce t)) ∧
         Real.exp (n * Real.log n ^ (-(C * Real.log (Real.log n)))) ≤ (S.ncard : ℝ) :=
   alonHajnal_holds c hc
+
+example (c : ℝ) (hc : 0 < c) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop, ∀ G : SimpleGraph (Fin n),
+      (G.cliqueNum : ℝ) ≤ c * Real.log n → (G.indepNum : ℝ) ≤ c * Real.log n →
+      ∃ S : Set (Set (Fin n)), (S.Pairwise fun s t => IsEmpty (G.induce s ≃g G.induce t)) ∧
+        (2 : ℝ) ^ (δ * n) ≤ (S.ncard : ℝ) :=
+  mainClaim_holds c hc
+
+-- The hypotheses on `cliqueNum` and `indepNum` say that no clique or independent set is large.
+example (c : ℝ) (hc : 0 < c) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop, ∀ G : SimpleGraph (Fin n),
+      (∀ s : Finset (Fin n), G.IsClique (s : Set (Fin n)) ∨ G.IsIndepSet (s : Set (Fin n)) →
+        (s.card : ℝ) ≤ c * Real.log n) →
+      HasManyNonIsomorphicInducedSubgraphs G ((2 : ℝ) ^ (δ * n)) := by
+  obtain ⟨δ, hδ, h⟩ := mainClaim_holds c hc
+  refine ⟨δ, hδ, h.mono fun n hn G hG => hn G ?_ ?_⟩
+  · obtain ⟨s, hs⟩ := G.exists_isNClique_cliqueNum
+    exact hs.card_eq ▸ hG s (Or.inl hs.isClique)
+  · obtain ⟨s, hs⟩ := G.exists_isNIndepSet_indepNum
+    exact hs.card_eq ▸ hG s (Or.inr hs.isIndepSet)
 
 -- The empty vertex set counts as one induced subgraph even when the ambient graph is empty.
 example (G : SimpleGraph (Fin 0)) : HasManyNonIsomorphicInducedSubgraphs G 1 := by

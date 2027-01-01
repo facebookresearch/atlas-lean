@@ -50,34 +50,6 @@ universe u
 
 open IsLocalRing
 
-namespace RegularDomainAux
-
-private theorem maximalIdeal_ne_bot_of_ringKrullDim_pos (R : Type u) [CommRing R]
-    [IsLocalRing R] (hdim : 0 < ringKrullDim R) : maximalIdeal R ≠ ⊥ := by
-  intro hbot
-  rw [ringKrullDim_eq_zero_of_isField
-    (IsLocalRing.isField_iff_maximalIdeal_eq.mpr hbot)] at hdim
-  exact hdim.false
-
-private theorem maximalIdeal_notMem_minimalPrimes_of_ringKrullDim_pos
-    (R : Type u) [CommRing R] [IsLocalRing R] (hdim : 0 < ringKrullDim R) :
-    maximalIdeal R ∉ minimalPrimes R := by
-  intro hmem
-  have hall : ∀ p : PrimeSpectrum R, p.asIdeal = maximalIdeal R := fun p =>
-    le_antisymm (IsLocalRing.le_maximalIdeal p.isPrime.ne_top)
-      (hmem.2 ⟨p.isPrime, bot_le⟩ (IsLocalRing.le_maximalIdeal p.isPrime.ne_top))
-  have : Subsingleton (PrimeSpectrum R) :=
-    ⟨fun p q => PrimeSpectrum.ext ((hall p).trans (hall q).symm)⟩
-  have heq : ringKrullDim R = 0 := by
-    rw [ringKrullDim]
-    have : Nonempty (PrimeSpectrum R) := ⟨⟨maximalIdeal R, inferInstance⟩⟩
-    let _ : Unique (PrimeSpectrum R) := uniqueOfSubsingleton (Classical.arbitrary _)
-    exact Order.krullDim_eq_zero_of_unique
-  rw [heq] at hdim
-  exact hdim.false
-
-end RegularDomainAux
-
 /-- In a Noetherian local ring of positive Krull dimension, there is a
 parameter in the maximal ideal, outside its square and outside every
 minimal prime. -/
@@ -87,8 +59,8 @@ theorem IsLocalRing.exists_mem_maximalIdeal_notMem_sq_forall_minimalPrimes_notMe
     ∃ x ∈ maximalIdeal R, x ∉ (maximalIdeal R) ^ 2 ∧
       ∀ p ∈ minimalPrimes R, x ∉ p := by
   classical
-  have hbot : maximalIdeal R ≠ ⊥ :=
-    RegularDomainAux.maximalIdeal_ne_bot_of_ringKrullDim_pos R hdim
+  have hbot : maximalIdeal R ≠ ⊥ := fun h =>
+    hdim.ne' (ringKrullDim_eq_zero_of_isField (isField_iff_maximalIdeal_eq.mpr h))
   have hfin : (insert ((maximalIdeal R) ^ 2) (minimalPrimes R)).Finite :=
     Set.Finite.insert _ (minimalPrimes.finite_of_isNoetherianRing R)
   have hnotle : ¬ ∃ I ∈ hfin.toFinset, maximalIdeal R ≤ I := by
@@ -103,7 +75,8 @@ theorem IsLocalRing.exists_mem_maximalIdeal_notMem_sq_forall_minimalPrimes_notMe
       have heq : I = maximalIdeal R :=
         (IsLocalRing.le_maximalIdeal hp_prime.ne_top).antisymm hle
       rw [heq] at hI
-      exact RegularDomainAux.maximalIdeal_notMem_minimalPrimes_of_ringKrullDim_pos R hdim hI
+      rw [← maximalIdeal_height_eq_ringKrullDim, Ideal.height_eq_zero_iff.mpr hI] at hdim
+      exact hdim.false
   have havoid : ¬ ((maximalIdeal R : Set R) ⊆
       ⋃ I ∈ (hfin.toFinset : Set (Ideal R)), (I : Set R)) := by
     intro hsub

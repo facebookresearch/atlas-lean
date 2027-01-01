@@ -12,7 +12,9 @@ Equivalently, in this basis the matrix of every $\rho(x)$ is upper triangular. T
 
 For $V\ne0$, Milne obtains a common eigenvector (Corollary 3.8, p. 35). This is the algebraically closed, finite-dimensional special case of [Lie's theorem: a common eigenvector for a solvable Lie algebra](../../../../RepresentationTheory/lie-and-topological-representations/lie-theorem.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lie algebra](lie-algebra.md)
 - [Field](../../../rings-and-fields/field.md)
@@ -20,7 +22,7 @@ For $V\ne0$, Milne obtains a common eigenvector (Corollary 3.8, p. 35). This is 
 - [Solvable Lie algebra](solvable-lie-algebra.md)
 - [Representation of a Lie algebra](lie-algebra-representation.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lie's theorem: a common eigenvector for a solvable Lie algebra](../../../../RepresentationTheory/lie-and-topological-representations/lie-theorem.md), applied to $V$ and then to successive quotients of $V$
 

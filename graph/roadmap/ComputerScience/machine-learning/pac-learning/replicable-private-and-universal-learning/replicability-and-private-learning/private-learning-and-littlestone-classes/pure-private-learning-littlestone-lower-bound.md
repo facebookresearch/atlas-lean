@@ -1,6 +1,6 @@
 # Pure private learning needs at least the Littlestone dimension many samples
 
-For every class $H$, the sample complexity of pure ($\delta = 0$) $\varepsilon$-differentially private PAC learning with constant accuracy satisfies $\mathrm{SC}_{\varepsilon,0}(H) = \Omega(\mathrm{Ldim}(H)/\varepsilon)$, and at constant accuracy and confidence $\mathrm{SC}_{\varepsilon,0}(H) = \Theta\big(R^{\to,\mathrm{pub}}(H)/\varepsilon\big)$, where $R^{\to,\mathrm{pub}}(H)$ is the public-coin randomized one-way communication complexity of the evaluation problem $(h, x) \mapsto h(x)$ for $h \in H$ held by Alice and $x \in X$ held by Bob (the shared random string corresponds to the random choice of hypothesis set in a probabilistic representation; private-coin protocols correspond instead to deterministic representations). In particular, for a fixed privacy parameter, such as $\varepsilon = 1$, the pure private sample complexity equals this public-coin communication complexity up to constant factors. Consequently, for every $t$ there is a class with Littlestone dimension $2$ whose pure private sample complexity is at least $t$, and there are classes (lines in $\mathbb{Z}_p^2$) for which, at constant accuracy, pure $\varepsilon$-private learning needs $\Omega(t/\varepsilon)$ samples while $(\varepsilon, \delta)$-private learning needs only $O(\log(1/\delta)/\varepsilon)$.
+For every class $H$ and every sample size $n$ at which some pure ($\delta = 0$) $\varepsilon$-differentially private PAC learner for $H$ over the realizable family of $H$ (accurate on every $H$-realizable distribution) with constant accuracy exists, $n = \Omega(\mathrm{Ldim}(H)/\varepsilon)$. At constant accuracy and confidence, every such sample size is $n = \Omega\big(R^{\to,\mathrm{pub}}(H)/\varepsilon\big)$, and when $R^{\to,\mathrm{pub}}(H)$ is finite there is one with $n = O\big(R^{\to,\mathrm{pub}}(H)/\varepsilon\big)$, where $R^{\to,\mathrm{pub}}(H)$ is the public-coin randomized one-way communication complexity of the evaluation problem $(h, x) \mapsto h(x)$ for $h \in H$ held by Alice and $x \in X$ held by Bob (the shared random string corresponds to the random choice of hypothesis set in a probabilistic representation; private-coin protocols correspond instead to deterministic representations). In particular, for a fixed privacy parameter, such as $\varepsilon = 1$, the least sample size of a pure private learner, when one exists, equals this public-coin communication complexity up to constant factors. Consequently, for every $t$ there is a class with Littlestone dimension $2$ on which every pure private learner needs at least $t$ samples, and there are classes (lines in $\mathbb{Z}_p^2$) for which, at constant accuracy, pure $\varepsilon$-private learning needs $\Omega(t/\varepsilon)$ samples while $(\varepsilon, \delta)$-private learning needs only $O(\log(1/\delta)/\varepsilon)$.
 
 ## Proof sketch
 
@@ -8,7 +8,8 @@ A pure private learner is a distribution over hypotheses with the property that 
 
 ## Depends on
 
-- [Private PAC learners and their sample complexity](private-pac-learner.md)
+- [Private PACLearner Model](private-paclearner-model.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 - [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 
 ## Proof depends on

@@ -14,8 +14,7 @@ $$
 
 ## Expansion
 
-- Prove that the orbit segment with indices $0,\ldots,\varphi_m(y)-1$ [partitions](../../../Combinatorics/set-partitions/noncrossing-partitions/noncrossing-partitions-and-the-refinement-order/set-partition.md) into $m$ excursions of lengths $\varphi(T_Y^jy)$, $0\le j<m$, for almost every $y\in Y$ (Zweimüller, 2009, Section 3, proof of Lemma 2(i), p. 14).
-- Prove that $\int_Y(1_B)_Y\,d\mu=\sum_{n=0}^{\infty}\int_Y1_{\{\varphi>n\}}(y)1_B(T^ny)\,d\mu(y)$ for every measurable $B\subseteq X$ (Zweimüller, 2009, Section 3, proof of Lemma 2(ii), p. 15).
+The two steps have pages of their own, listed under Proof depends on: the partition of an orbit segment into excursions, and the occupation identity for the indicator of a set. It remains to compare the statement with Lemma 2 of the lecture notes cited below.
 
 ## Depends on
 
@@ -33,6 +32,9 @@ $$
 - [Return times, invariant section probability and induced ergodicity](return-clock-and-section-law.md)
 - [Summing an observable over one excursion](induced-function.md)
 - [Set partition](../../../Combinatorics/set-partitions/noncrossing-partitions/noncrossing-partitions-and-the-refinement-order/set-partition.md)
+- [The excursions partition an orbit segment of the induced map](excursions-partition-the-orbit-segment.md), for the first identity
+- [The measure of a set recovered from the excursions from a section](measure-of-a-set-from-the-excursions.md), for the second identity with $f=1_B$
+- [Approximation of nonnegative measurable functions by simple functions](../../../MeasureTheory/integration/approximation-by-simple-functions/exists-monotone-tendsto.md) and [Monotone convergence theorem with suprema](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md), for the second identity with any $f$
 
 ## Sources
 

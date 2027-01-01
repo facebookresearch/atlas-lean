@@ -18,10 +18,8 @@ The localization on the left uses multiplication by the first copy of $B$.
 
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
-
-## Expansion
-
-The key missing input is inversion in a ring modulo a nilpotent difference: inverting the first copy of a denominator suffices to invert its second copy in the truncated diagonal algebra.
+- [Adding a nilpotent element preserves units](unit-plus-nilpotent.md)
+- [The universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Related results
 

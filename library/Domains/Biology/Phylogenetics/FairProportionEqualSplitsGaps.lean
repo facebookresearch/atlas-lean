@@ -686,50 +686,79 @@ private theorem caterpillar_card_pathVerts (hn : 2 ≤ n) :
         ⟨by simp only; omega, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩),
       caterpillar_card_pathVerts hn j (k + 1) (by omega)]
 
+/-- Spine vertex `j` lies above exactly `n - j` taxa. -/
+private theorem caterpillar_card_descendantTaxa {j : ℕ} (hj : j < n - 1) :
+    (descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
+      ⟨j, by omega⟩).card = n - j := by
+  classical
+  have hset : descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
+      ⟨j, by omega⟩ = Finset.Ici (⟨j, by omega⟩ : Fin n) := by
+    ext x
+    simp only [descendantTaxa, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ici,
+      Fin.le_def]
+    refine ⟨fun h => ?_, caterpillar_reach_label hj x⟩
+    have := caterpillar_reach_ge hj h
+    have hx : (caterpillarLabel n x).val.val = n - 1 + x.val := rfl
+    omega
+  rw [hset, Fin.card_Ici]
+
+/-- Distance from a spine vertex to the last taxon's leaf. -/
+private theorem caterpillar_cherry_pathVerts {j : ℕ} (hj : j < n - 1) :
+    (pathVerts (caterpillar n) ⟨j, by omega⟩
+      (caterpillarLabel n ⟨n - 1, by omega⟩).val).card = n - 1 - j := by
+  have hlab : (caterpillarLabel n ⟨n - 1, by omega⟩).val = ⟨2 * n - 2, by omega⟩ :=
+    Fin.ext (by change n - 1 + (n - 1) = 2 * n - 2; omega)
+  rw [hlab, caterpillar_card_pathVerts (n := n) (by omega) (n - 2 - j) j (by omega)]
+  omega
+
+/-- For `n ≥ 3` the edge from the root to vertex `1` lies above every nonzero taxon. -/
+private theorem caterpillar_first_edge (hn : 3 ≤ n) {t : Fin n} (ht : 1 ≤ t.val) :
+    (⟨0, by omega⟩, ⟨1, by omega⟩) ∈
+      pathEdges (caterpillar n) (fun x => (caterpillarLabel n x).val) t :=
+  mem_pathEdges.2 ⟨⟨by simp only; omega, Or.inl ⟨rfl, by simp only; omega⟩⟩,
+    caterpillar_reach_label (i := 1) (by omega) t ht⟩
+
+private theorem caterpillar_one_pathVerts (hn : 3 ≤ n) :
+    (pathVerts (caterpillar n) ⟨1, by omega⟩
+      (caterpillarLabel n ⟨1, by omega⟩).val).card = 1 := by
+  have hT := caterpillar_isRootedTree (n := n) (by omega)
+  rw [card_pathVerts_of_adj hT (c := (caterpillarLabel n ⟨1, by omega⟩).val)
+    ⟨by simp only; omega, Or.inr (Or.inl rfl)⟩ ReflTransGen.refl, pathVerts_self hT]
+  rfl
+
 /-- Heights on the caterpillar: `0` at the root, `1 + (k - 1) ε` at a spine vertex `k ≥ 1`, and
 `1 + (n - 2) ε` at every leaf. -/
 private noncomputable def catHeight (n : ℕ) (ε : ℝ) (v : Fin (2 * n - 1)) : ℝ :=
   if v.val = 0 then 0
   else if v.val < n - 1 then 1 + ((v.val : ℝ) - 1) * ε else 1 + ((n : ℝ) - 2) * ε
 
-private theorem catHeight_lt (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) {u v : Fin (2 * n - 1)}
+/-- Every spine vertex is strictly below the common leaf height. -/
+private theorem catHeight_lt_leaf {ε : ℝ} (hε : 0 < ε) {u : Fin (2 * n - 1)}
+    (hu : u.val < n - 1) : catHeight n ε u < 1 + ((n : ℝ) - 2) * ε := by
+  have h : (u.val : ℝ) + 2 ≤ n := by exact_mod_cast (show u.val + 2 ≤ n by omega)
+  rw [catHeight, ite_eq_left hu]
+  split
+  · have hn : (2 : ℝ) ≤ n := by exact_mod_cast (show 2 ≤ n by omega)
+    nlinarith
+  · exact add_lt_add_right (mul_lt_mul_of_pos_right (by linarith) hε) _
+
+private theorem catHeight_lt {ε : ℝ} (hε : 0 < ε) {u v : Fin (2 * n - 1)}
     (h : (caterpillar n).Adj u v) : catHeight n ε u < catHeight n ε v := by
   simp only at h
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  unfold catHeight
   obtain ⟨hu1, hv⟩ := h
   have hv0 : v.val ≠ 0 := by omega
-  rw [ite_eq_right hv0]
-  rcases hv with ⟨hvu, hv1⟩ | hvu | ⟨hu2, hv2⟩
-  · rw [ite_eq_left hv1]
+  conv_rhs => rw [catHeight, ite_eq_right hv0]
+  by_cases hv1 : v.val < n - 1
+  · rw [ite_eq_left hv1, catHeight]
+    have hvu : v.val = u.val + 1 := by omega
     have hvr : (v.val : ℝ) = u.val + 1 := by exact_mod_cast hvu
     by_cases hu0 : u.val = 0
     · rw [ite_eq_left hu0, hvr, show (u.val : ℝ) = 0 by exact_mod_cast hu0]
       norm_num
     · rw [ite_eq_right hu0, ite_eq_left hu1, hvr]
       linarith
-  · rw [ite_eq_right (by omega : ¬ v.val < n - 1)]
-    by_cases hu0 : u.val = 0
-    · rw [ite_eq_left hu0]
-      nlinarith
-    · rw [ite_eq_right hu0, ite_eq_left hu1]
-      have : (u.val : ℝ) + 1 ≤ n - 1 := by
-        have : u.val + 1 + 1 ≤ n := by omega
-        have : ((u.val + 1 + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast this
-        push_cast at this
-        linarith
-      nlinarith
-  · rw [ite_eq_right (by omega : ¬ v.val < n - 1)]
-    by_cases hu0 : u.val = 0
-    · rw [ite_eq_left hu0]
-      nlinarith
-    · rw [ite_eq_right hu0, ite_eq_left hu1]
-      have : (u.val : ℝ) + 1 ≤ n - 1 := by
-        have : u.val + 1 + 1 ≤ n := by omega
-        have : ((u.val + 1 + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast this
-        push_cast at this
-        linarith
-      nlinarith
+  · rw [ite_eq_right hv1]
+    exact catHeight_lt_leaf hε hu1
 
 private theorem catHeight_label (hn : 2 ≤ n) (ε : ℝ) (x : Fin n) :
     catHeight n ε (caterpillarLabel n x).val = 1 + ((n : ℝ) - 2) * ε := by
@@ -792,6 +821,49 @@ private theorem fairProportion_nonneg {V X : Type*} [Fintype V] [Fintype X] {G :
 
 variable {n : ℕ}
 
+/-- Both indices lie between the share of the unit first edge and that share plus the
+remaining path length. -/
+private theorem caterpillar_index_bounds (hn : 3 ≤ n) {ε : ℝ} (hε : 0 < ε) {t : Fin n}
+    (ht : 1 ≤ t.val) {m : ℕ}
+    (hm : (pathVerts (caterpillar n) ⟨1, by omega⟩ (caterpillarLabel n t).val).card = m) :
+    let lab := fun x => (caterpillarLabel n x).val
+    let len := fun u v => catHeight n ε v - catHeight n ε u
+    fairProportion (caterpillar n) lab len t ∈
+        Set.Icc (1 / ((n : ℝ) - 1)) (1 / ((n : ℝ) - 1) + ((n : ℝ) - 2) * ε) ∧
+      esLocal (caterpillar n) lab len t ∈
+        Set.Icc (1 / 2 ^ m) (1 / 2 ^ m + ((n : ℝ) - 2) * ε) := by
+  intro lab len
+  let e₀ : Fin (2 * n - 1) × Fin (2 * n - 1) := (⟨0, by omega⟩, ⟨1, by omega⟩)
+  have he₀ : e₀ ∈ pathEdges (caterpillar n) lab t := caterpillar_first_edge hn ht
+  have h1 : 1 < n - 1 := by omega
+  have hlen₀ : len e₀.1 e₀.2 = 1 := by simp [len, e₀, catHeight, h1]
+  have hrest : ∑ e ∈ (pathEdges (caterpillar n) lab t).erase e₀, len e.1 e.2 =
+      ((n : ℝ) - 2) * ε := by
+    rw [Finset.sum_erase_eq_sub he₀, hlen₀, caterpillar_sum_pathEdges (by omega)]
+    ring
+  have bounds (d : Fin (2 * n - 1) → ℝ) (hd : ∀ v, 1 ≤ d v) :
+      (∑ e ∈ pathEdges (caterpillar n) lab t, len e.1 e.2 / d e.2) ∈
+        Set.Icc (1 / d e₀.2) (1 / d e₀.2 + ((n : ℝ) - 2) * ε) := by
+    have hpos : ∀ e ∈ (pathEdges (caterpillar n) lab t).erase e₀, 0 ≤ len e.1 e.2 :=
+      fun e he => (sub_pos.2 (catHeight_lt hε
+        (mem_pathEdges.1 (Finset.mem_of_mem_erase he)).1)).le
+    rw [← Finset.add_sum_erase _ _ he₀, hlen₀, ← hrest]
+    exact ⟨le_add_of_nonneg_right (Finset.sum_nonneg fun e he =>
+      div_nonneg (hpos e he) (zero_le_one.trans (hd _))),
+      add_le_add_right (Finset.sum_le_sum fun e he => div_le_self (hpos e he) (hd _)) _⟩
+  rw [fairProportion_eq_sum, equalSplits_eq_sum_two_pow caterpillar_binary]
+  constructor
+  · have hd : (descendantTaxa (caterpillar n) lab e₀.2).card = n - 1 :=
+      caterpillar_card_descendantTaxa h1
+    have h := bounds (fun v => (descendantTaxa (caterpillar n) lab v).card) fun v => by
+      exact_mod_cast (descendantTaxa_nonempty (caterpillar_isRootedTree (by omega))
+        (caterpillarLabel n) v).card_pos
+    simpa only [hd, Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one] using h
+  · have h := bounds (fun v => 2 ^ (pathVerts (caterpillar n) v (lab t)).card)
+      fun _ => one_le_pow₀ (by norm_num)
+    change (pathVerts (caterpillar n) e₀.2 (lab t)).card = m at hm
+    simpa only [hm] using h
+
 /-- On the caterpillar with heights `catHeight n ε`, the cherry taxon `n - 1` has
 `FP / ES ≥ (1 / (n - 1)) / (2 ^ (2 - n) + (n - 2) ε)`. -/
 private theorem caterpillar_fpDivEs_ge (hn : 3 ≤ n) {ε : ℝ} (hε : 0 < ε) :
@@ -800,65 +872,12 @@ private theorem caterpillar_fpDivEs_ge (hn : 3 ≤ n) {ε : ℝ} (hε : 0 < ε) 
           (fun u v => catHeight n ε v - catHeight n ε u) ⟨n - 1, by omega⟩ /
         esLocal (caterpillar n) (fun x => (caterpillarLabel n x).val)
           (fun u v => catHeight n ε v - catHeight n ε u) ⟨n - 1, by omega⟩ := by
-  have hT := caterpillar_isRootedTree (n := n) (by omega)
-  set lab := fun x => (caterpillarLabel n x).val
-  set len := fun u v => catHeight n ε v - catHeight n ε u
-  set c : Fin n := ⟨n - 1, by omega⟩
-  have hpos : ∀ u v, (caterpillar n).Adj u v → 0 < len u v :=
-    fun u v h => sub_pos.2 (catHeight_lt (by omega) hε h)
-  set e₀ : Fin (2 * n - 1) × Fin (2 * n - 1) := (⟨0, by omega⟩, ⟨1, by omega⟩)
-  have hadj : (caterpillar n).Adj e₀.1 e₀.2 :=
-    ⟨by simp only [e₀]; omega, Or.inl ⟨rfl, by simp only [e₀]; omega⟩⟩
-  have he₀ : e₀ ∈ pathEdges (caterpillar n) lab c :=
-    mem_pathEdges.2 ⟨hadj, caterpillar_reach_label (i := 1) (by omega) c (by simp [c]; omega)⟩
-  have hlen₀ : len e₀.1 e₀.2 = 1 := by
-    have h1 : 1 < n - 1 := by omega
-    simp [len, e₀, catHeight, h1]
-  -- the Fair Proportion index is at least the share of the edge into the spine vertex `1`
-  have hd := card_descendantTaxa_lt hT (caterpillar_binary) (caterpillarLabel n) hadj
-  have hdpos := (descendantTaxa_nonempty hT (caterpillarLabel n) e₀.2).card_pos
-  simp only [Fintype.card_fin] at hd
-  have hFP : 1 / ((n : ℝ) - 1) ≤ fairProportion (caterpillar n) lab len c := by
-    rw [fairProportion_eq_sum]
-    refine le_trans ?_ (Finset.single_le_sum (f := fun e => len e.1 e.2 /
-      ((descendantTaxa (caterpillar n) lab e.2).card : ℝ))
-      (fun e he => div_nonneg (hpos _ _ (mem_pathEdges.1 he).1).le (Nat.cast_nonneg _)) he₀)
-    simp only [hlen₀]
-    apply one_div_le_one_div_of_le (by exact_mod_cast hdpos)
-    have : ((descendantTaxa (caterpillar n) lab e₀.2).card + 1 : ℝ) ≤ n := by exact_mod_cast hd
-    linarith
-  -- the Equal Splits index is at most that edge's share plus the rest of the root path
-  have hm : (pathVerts (caterpillar n) e₀.2 (lab c)).card = n - 2 := by
-    have := caterpillar_card_pathVerts (n := n) (by omega) (n - 3) 1 (by omega)
-    rw [show n - 3 + 1 = n - 2 by omega] at this
-    rw [show lab c = ⟨2 * n - 2, by omega⟩ from
-      Fin.ext (by change n - 1 + (n - 1) = 2 * n - 2; omega)]
-    exact this
-  have hES : esLocal (caterpillar n) lab len c ≤ 1 / 2 ^ (n - 2) + ((n : ℝ) - 2) * ε := by
-    rw [equalSplits_eq_sum_two_pow caterpillar_binary, ← Finset.add_sum_erase _ _ he₀, hm,
-      hlen₀]
-    have hrest : ∑ e ∈ (pathEdges (caterpillar n) lab c).erase e₀, len e.1 e.2 =
-        ((n : ℝ) - 2) * ε := by
-      have := caterpillar_sum_pathEdges (n := n) (by omega) ε c
-      rw [← Finset.add_sum_erase _ _ he₀] at this
-      simp only [len] at hlen₀ ⊢
-      linarith
-    have hle : ∑ e ∈ (pathEdges (caterpillar n) lab c).erase e₀,
-        len e.1 e.2 / 2 ^ (pathVerts (caterpillar n) e.2 (lab c)).card ≤
-          ∑ e ∈ (pathEdges (caterpillar n) lab c).erase e₀, len e.1 e.2 := by
-      refine Finset.sum_le_sum fun e he => ?_
-      have hl := (hpos _ _ (mem_pathEdges.1 (Finset.mem_of_mem_erase he)).1).le
-      exact div_le_self hl (one_le_pow₀ (by norm_num))
-    linarith
-  have hESpos : 0 < esLocal (caterpillar n) lab len c := by
-    rw [equalSplits_eq_sum_two_pow caterpillar_binary]
-    refine lt_of_lt_of_le ?_ (Finset.single_le_sum (f := fun e => len e.1 e.2 /
-      2 ^ (pathVerts (caterpillar n) e.2 (lab c)).card)
-      (fun e he => div_nonneg (hpos _ _ (mem_pathEdges.1 he).1).le
-        (pow_nonneg zero_le_two _)) he₀)
-    simp only [hlen₀]
-    positivity
-  exact div_le_div₀ (fairProportion_nonneg lab (fun u v h => (hpos u v h).le) c) hFP hESpos hES
+  have hm := caterpillar_cherry_pathVerts (n := n) (j := 1) (by omega)
+  rw [show n - 1 - 1 = n - 2 by omega] at hm
+  obtain ⟨hFP, hES⟩ := caterpillar_index_bounds hn hε (by simp only; omega) hm
+  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  exact div_le_div₀ ((div_nonneg zero_le_one (by linarith)).trans hFP.1) hFP.1
+    (lt_of_lt_of_le (by positivity) hES.1) hES.2
 
 /-- On the caterpillar with heights `catHeight n ε`, the taxon `1` has
 `ES / FP ≥ (1 / 2) / (1 / (n - 1) + (n - 2) ε)`. -/
@@ -868,83 +887,11 @@ private theorem caterpillar_esDivFp_ge (hn : 3 ≤ n) {ε : ℝ} (hε : 0 < ε) 
           (fun u v => catHeight n ε v - catHeight n ε u) ⟨1, by omega⟩ /
         fairProportion (caterpillar n) (fun x => (caterpillarLabel n x).val)
           (fun u v => catHeight n ε v - catHeight n ε u) ⟨1, by omega⟩ := by
-  have hT := caterpillar_isRootedTree (n := n) (by omega)
-  set lab := fun x => (caterpillarLabel n x).val
-  set len := fun u v => catHeight n ε v - catHeight n ε u
-  set t : Fin n := ⟨1, by omega⟩
-  have hpos : ∀ u v, (caterpillar n).Adj u v → 0 < len u v :=
-    fun u v h => sub_pos.2 (catHeight_lt (by omega) hε h)
-  set e₀ : Fin (2 * n - 1) × Fin (2 * n - 1) := (⟨0, by omega⟩, ⟨1, by omega⟩)
-  have hadj : (caterpillar n).Adj e₀.1 e₀.2 :=
-    ⟨by simp only [e₀]; omega, Or.inl ⟨rfl, by simp only [e₀]; omega⟩⟩
-  have he₀ : e₀ ∈ pathEdges (caterpillar n) lab t :=
-    mem_pathEdges.2 ⟨hadj, caterpillar_reach_label (i := 1) (by omega) t (by simp [t])⟩
-  have hlen₀ : len e₀.1 e₀.2 = 1 := by
-    have h1 : 1 < n - 1 := by omega
-    simp [len, e₀, catHeight, h1]
-  -- the Equal Splits index is at least half the length of the edge into the spine vertex `1`
-  have hm : (pathVerts (caterpillar n) e₀.2 (lab t)).card = 1 := by
-    rw [card_pathVerts_of_adj hT (c := lab t)
-      ⟨by simp only [e₀]; omega, Or.inr (Or.inl (by simp [e₀, lab, t, caterpillarLabel]))⟩
-      ReflTransGen.refl, pathVerts_self hT]
-    rfl
-  have hES : 1 / 2 ≤ esLocal (caterpillar n) lab len t := by
-    rw [equalSplits_eq_sum_two_pow caterpillar_binary]
-    refine le_trans ?_ (Finset.single_le_sum (f := fun e => len e.1 e.2 /
-      2 ^ (pathVerts (caterpillar n) e.2 (lab t)).card)
-      (fun e he => div_nonneg (hpos _ _ (mem_pathEdges.1 he).1).le
-        (pow_nonneg zero_le_two _)) he₀)
-    simp only [hlen₀, hm]
-    norm_num
-  -- the Fair Proportion index is at most `1 / (n - 1)` plus the rest of the root path
-  have hd : n - 1 ≤ (descendantTaxa (caterpillar n) lab e₀.2).card := by
-    have hsub : (Finset.univ.erase (⟨0, by omega⟩ : Fin n)) ⊆
-        descendantTaxa (caterpillar n) lab e₀.2 := by
-      intro x hx
-      have hx0 : x ≠ ⟨0, by omega⟩ := Finset.ne_of_mem_erase hx
-      have : 1 ≤ x.val := by
-        by_contra h
-        exact hx0 (Fin.ext (by simp; omega))
-      classical
-      simp only [descendantTaxa, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact caterpillar_reach_label (i := 1) (by omega) x this
-    have := Finset.card_le_card hsub
-    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-      at this
-    exact this
-  have hFP : fairProportion (caterpillar n) lab len t ≤ 1 / ((n : ℝ) - 1) + ((n : ℝ) - 2) * ε := by
-    rw [fairProportion_eq_sum, ← Finset.add_sum_erase _ _ he₀, hlen₀]
-    have hrest : ∑ e ∈ (pathEdges (caterpillar n) lab t).erase e₀, len e.1 e.2 =
-        ((n : ℝ) - 2) * ε := by
-      have := caterpillar_sum_pathEdges (n := n) (by omega) ε t
-      rw [← Finset.add_sum_erase _ _ he₀] at this
-      simp only [len] at hlen₀ ⊢
-      linarith
-    have hle : ∑ e ∈ (pathEdges (caterpillar n) lab t).erase e₀,
-        len e.1 e.2 / ((descendantTaxa (caterpillar n) lab e.2).card : ℝ) ≤
-          ∑ e ∈ (pathEdges (caterpillar n) lab t).erase e₀, len e.1 e.2 := by
-      refine Finset.sum_le_sum fun e he => ?_
-      have hl := (hpos _ _ (mem_pathEdges.1 (Finset.mem_of_mem_erase he)).1).le
-      have h1 := (descendantTaxa_nonempty hT (caterpillarLabel n) e.2).card_pos
-      exact div_le_self hl (by exact_mod_cast h1)
-    have h1 : 1 / ((descendantTaxa (caterpillar n) lab e₀.2).card : ℝ) ≤ 1 / ((n : ℝ) - 1) := by
-      apply one_div_le_one_div_of_le (by
-        have : (3 : ℝ) ≤ n := by exact_mod_cast hn
-        linarith)
-      have : ((n - 1 : ℕ) : ℝ) ≤ (descendantTaxa (caterpillar n) lab e₀.2).card := by
-        exact_mod_cast hd
-      rw [Nat.cast_sub (by omega)] at this
-      simpa using this
-    linarith
-  have hFPpos : 0 < fairProportion (caterpillar n) lab len t := by
-    have : (0 : ℝ) < 1 / 2 := by norm_num
-    have hle := equalSplits_le_mul_fairProportion hT caterpillar_binary (caterpillarLabel n)
-      (by simp; omega) (fun u v h => (hpos u v h).le) t
-    have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
-    simp only [Fintype.card_fin] at hle
-    nlinarith
-  exact div_le_div₀ (equalSplits_nonneg caterpillar_binary lab (fun u v h => (hpos u v h).le) t)
-    hES hFPpos hFP
+  obtain ⟨hFP, hES⟩ := caterpillar_index_bounds hn hε (by simp) (caterpillar_one_pathVerts hn)
+  rw [pow_one] at hES
+  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  exact div_le_div₀ ((by norm_num : (0 : ℝ) ≤ 1 / 2).trans hES.1) hES.1
+    (lt_of_lt_of_le (div_pos one_pos (by linarith)) hFP.1) hFP.2
 
 private theorem isLUB_fpDivEs (n : ℕ) (hn : 3 ≤ n)
     (adm : ∀ {V : Type} [Fintype V], Digraph V → (Fin n → V) → (V → V → ℝ) → Prop)
@@ -970,7 +917,7 @@ private theorem isLUB_fpDivEs (n : ℕ) (hn : 3 ≤ n)
         caterpillarRoot n (by omega), caterpillarLabel n,
         fun u v => catHeight n ε v - catHeight n ε u, ⟨n - 1, by omega⟩,
         caterpillar_isRootedTree (by omega), caterpillar_binary,
-        fun u v h => sub_pos.2 (catHeight_lt (by omega) hε h), hadm ε hε, rfl⟩
+        fun u v h => sub_pos.2 (catHeight_lt hε h), hadm ε hε, rfl⟩
     have hcont : ContinuousAt
         (fun ε : ℝ => (1 / ((n : ℝ) - 1)) / (1 / 2 ^ (n - 2) + ((n : ℝ) - 2) * ε)) 0 :=
       ContinuousAt.div continuousAt_const (by fun_prop) (by simp)
@@ -1005,7 +952,7 @@ private theorem isLUB_esDivFp (n : ℕ) (hn : 3 ≤ n)
         caterpillarRoot n (by omega), caterpillarLabel n,
         fun u v => catHeight n ε v - catHeight n ε u, ⟨1, by omega⟩,
         caterpillar_isRootedTree (by omega), caterpillar_binary,
-        fun u v h => sub_pos.2 (catHeight_lt (by omega) hε h), hadm ε hε, rfl⟩
+        fun u v h => sub_pos.2 (catHeight_lt hε h), hadm ε hε, rfl⟩
     have hcont : ContinuousAt
         (fun ε : ℝ => (1 / 2) / (1 / ((n : ℝ) - 1) + ((n : ℝ) - 2) * ε)) 0 := by
       refine ContinuousAt.div continuousAt_const (by fun_prop) ?_
@@ -1349,7 +1296,6 @@ private theorem caterpillar_fpSubEs_ge {k : ℕ} (hk1 : 1 ≤ k) (hkn : k + 2 �
           (catLen n (⟨n - 2 - k, by omega⟩, ⟨n - 1 - k, by omega⟩) L ε) ⟨n - 1, by omega⟩ -
         esLocal (caterpillar n) (fun x => (caterpillarLabel n x).val)
           (catLen n (⟨n - 2 - k, by omega⟩, ⟨n - 1 - k, by omega⟩) L ε) ⟨n - 1, by omega⟩ := by
-  have hT := caterpillar_isRootedTree (n := n) (by omega)
   have hadj : (caterpillar n).Adj ⟨n - 2 - k, by omega⟩ ⟨n - 1 - k, by omega⟩ :=
     ⟨by simp only; omega, Or.inl ⟨by simp only; omega, by simp only; omega⟩⟩
   have he₀ : ((⟨n - 2 - k, by omega⟩, ⟨n - 1 - k, by omega⟩) :
@@ -1357,35 +1303,11 @@ private theorem caterpillar_fpSubEs_ge {k : ℕ} (hk1 : 1 ≤ k) (hkn : k + 2 �
         pathEdges (caterpillar n) (fun x => (caterpillarLabel n x).val) ⟨n - 1, by omega⟩ :=
     mem_pathEdges.2 ⟨hadj, caterpillar_reach_label (i := n - 1 - k) (by omega) _
       (by simp only; omega)⟩
-  have hlab : (caterpillarLabel n ⟨n - 1, by omega⟩).val = ⟨2 * n - 2, by omega⟩ :=
-    Fin.ext (by change n - 1 + (n - 1) = 2 * n - 2; omega)
-  have hm : (pathVerts (caterpillar n) ⟨n - 1 - k, by omega⟩
-      (caterpillarLabel n ⟨n - 1, by omega⟩).val).card = k := by
-    have := caterpillar_card_pathVerts (n := n) (by omega) (k - 1) (n - 1 - k) (by omega)
-    rw [show k - 1 + 1 = k by omega] at this
-    rw [hlab]
-    exact this
-  have hlow : (pathVerts (caterpillar n) ⟨n - 1 - k, by omega⟩
-      (caterpillarLabel n ⟨n - 1, by omega⟩).val).card <
-        (descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
-          ⟨n - 1 - k, by omega⟩).card :=
-    card_pathVerts_lt hT caterpillar_binary (caterpillarLabel n) _ (mem_pathEdges.1 he₀).2
-  have hsub : descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
-      ⟨n - 1 - k, by omega⟩ ⊆ Finset.univ.filter (fun x : Fin n => ¬ (x : ℕ) < n - 1 - k) := by
-    intro x hx
-    classical
-    simp only [descendantTaxa, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    have := caterpillar_reach_ge (j := n - 1 - k) (by omega) hx
-    have hxv : (caterpillarLabel n x).val.val = n - 1 + x.val := rfl
-    omega
-  have hcard := Finset.card_le_card hsub
-  have hsplit := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset (Fin n))) (fun x : Fin n => (x : ℕ) < n - 1 - k)
-  rw [Fin.card_filter_val_lt, Finset.card_univ, Fintype.card_fin,
-    min_eq_right (by omega : n - 1 - k ≤ n)] at hsplit
-  have hd : (descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
-      ⟨n - 1 - k, by omega⟩).card = k + 1 := by
-    omega
+  have hj : n - 1 - k < n - 1 := by omega
+  have hm := caterpillar_cherry_pathVerts hj
+  have hd := caterpillar_card_descendantTaxa hj
+  rw [show n - 1 - (n - 1 - k) = k by omega] at hm
+  rw [show n - (n - 1 - k) = k + 1 by omega] at hd
   have hlen₀ : catLen n (⟨n - 2 - k, by omega⟩, ⟨n - 1 - k, by omega⟩) L ε
       ⟨n - 2 - k, by omega⟩ ⟨n - 1 - k, by omega⟩ = L - ε := by
     simp [catLen]
@@ -1412,37 +1334,9 @@ private theorem caterpillar_esSubFp_ge (hn : 3 ≤ n) {L ε : ℝ} (hε : 0 < ε
         fairProportion (caterpillar n) (fun x => (caterpillarLabel n x).val)
           (catLen n (⟨0, by omega⟩, ⟨1, by omega⟩) L ε) ⟨1, by omega⟩ := by
   have hT := caterpillar_isRootedTree (n := n) (by omega)
-  have hadj : (caterpillar n).Adj ⟨0, by omega⟩ ⟨1, by omega⟩ :=
-    ⟨by simp only; omega, Or.inl ⟨rfl, by simp only; omega⟩⟩
-  have he₀ : ((⟨0, by omega⟩, ⟨1, by omega⟩) : Fin (2 * n - 1) × Fin (2 * n - 1)) ∈
-      pathEdges (caterpillar n) (fun x => (caterpillarLabel n x).val) ⟨1, by omega⟩ :=
-    mem_pathEdges.2 ⟨hadj, caterpillar_reach_label (i := 1) (by omega) _ (by simp)⟩
-  have hm : (pathVerts (caterpillar n) ⟨1, by omega⟩
-      (caterpillarLabel n ⟨1, by omega⟩).val).card = 1 := by
-    rw [card_pathVerts_of_adj hT (c := (caterpillarLabel n ⟨1, by omega⟩).val)
-      ⟨by simp only; omega, Or.inr (Or.inl (by simp [caterpillarLabel]))⟩
-      ReflTransGen.refl, pathVerts_self hT]
-    rfl
-  have hup : (descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
-      ⟨1, by omega⟩).card < Fintype.card (Fin n) :=
-    card_descendantTaxa_lt hT caterpillar_binary (caterpillarLabel n) hadj
-  rw [Fintype.card_fin] at hup
-  have hsub : (Finset.univ.erase (⟨0, by omega⟩ : Fin n)) ⊆
-      descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val) ⟨1, by omega⟩ := by
-    intro x hx
-    have hx0 : x ≠ ⟨0, by omega⟩ := Finset.ne_of_mem_erase hx
-    have : 1 ≤ x.val := by
-      by_contra h
-      exact hx0 (Fin.ext (by simp; omega))
-    classical
-    simp only [descendantTaxa, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact caterpillar_reach_label (i := 1) (by omega) x this
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-    at hcard
-  have hd : (descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
-      ⟨1, by omega⟩).card = n - 1 := by
-    omega
+  have he₀ := caterpillar_first_edge hn (t := ⟨1, by omega⟩) le_rfl
+  have hm := caterpillar_one_pathVerts hn
+  have hd := caterpillar_card_descendantTaxa (n := n) (j := 1) (by omega)
   have hlen₀ : catLen n (⟨0, by omega⟩, ⟨1, by omega⟩) L ε ⟨0, by omega⟩ ⟨1, by omega⟩ =
       L - ε := by
     simp [catLen]
@@ -1760,35 +1654,6 @@ open Digraph Filter Topology
 
 variable {n : ℕ}
 
-/-- The spine vertex `j ≥ 1` of the caterpillar lies above exactly `n - j` taxa. -/
-private theorem caterpillar_card_descendantTaxa {j : ℕ} (hj1 : 1 ≤ j) (hj : j + 2 ≤ n) :
-    (descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
-      ⟨j, by omega⟩).card = n - j := by
-  have hT := caterpillar_isRootedTree (n := n) (by omega)
-  have hlab : (caterpillarLabel n ⟨n - 1, by omega⟩).val = ⟨2 * n - 2, by omega⟩ :=
-    Fin.ext (by change n - 1 + (n - 1) = 2 * n - 2; omega)
-  have hm : (pathVerts (caterpillar n) ⟨j, by omega⟩
-      (caterpillarLabel n ⟨n - 1, by omega⟩).val).card = n - 1 - j := by
-    rw [hlab, caterpillar_card_pathVerts (n := n) (by omega) (n - 2 - j) j (by omega)]
-    omega
-  have hlow := card_pathVerts_lt hT caterpillar_binary (caterpillarLabel n) ⟨n - 1, by omega⟩
-    (caterpillar_reach_label (n := n) (i := j) (by omega) ⟨n - 1, by omega⟩ (by simp only; omega))
-  rw [hm] at hlow
-  have hsub : descendantTaxa (caterpillar n) (fun x => (caterpillarLabel n x).val)
-      ⟨j, by omega⟩ ⊆ Finset.univ.filter (fun x : Fin n => ¬ (x : ℕ) < j) := by
-    intro x hx
-    classical
-    simp only [descendantTaxa, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    have := caterpillar_reach_ge (j := j) (by omega) hx
-    have hxv : (caterpillarLabel n x).val.val = n - 1 + x.val := rfl
-    omega
-  have hcard := Finset.card_le_card hsub
-  have hsplit := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset (Fin n))) (fun x : Fin n => (x : ℕ) < j)
-  rw [Fin.card_filter_val_lt, Finset.card_univ, Fintype.card_fin,
-    min_eq_right (by omega : j ≤ n)] at hsplit
-  omega
-
 /-- On the caterpillar with every edge of length `lmax`, the cherry taxon has
 `FP - ES = lmax ∑_{j < n - 1} (1 / (j + 1) - 1 / 2 ^ j)`. -/
 private theorem caterpillar_fpSubEs_maxLength (hn : 2 ≤ n) {lmax : ℝ} (hl : 0 ≤ lmax) :
@@ -1819,15 +1684,9 @@ private theorem caterpillar_fpSubEs_maxLength (hn : 2 ≤ n) {lmax : ℝ} (hl : 
         rw [heq, pathVerts_self hT]
         rfl
       rw [card_descendantTaxa_eq_one (caterpillarLabel n) c hreach hm0, hm0]
-    · -- the child endpoint is a spine vertex `j ≥ 1`
-      have hj1 : 1 ≤ j := by
-        omega
-      have hd := caterpillar_card_descendantTaxa (n := n) (j := j) hj1 (by omega)
-      have hm : (pathVerts (caterpillar n) ⟨j, hj⟩ (caterpillarLabel n c).val).card =
-          n - 1 - j := by
-        rw [hlab, caterpillar_card_pathVerts (n := n) hn (n - 2 - j) j (by omega)]
-        omega
-      rw [hd, hm]
+    · -- the child endpoint is a spine vertex
+      have hj' : j < n - 1 := by omega
+      rw [caterpillar_card_descendantTaxa hj', caterpillar_cherry_pathVerts hj']
       omega
   -- the numbers of vertices below the path edges are `0, …, n - 2`
   have hrange : Finset.range (n - 1) ⊆
@@ -1845,7 +1704,7 @@ private theorem caterpillar_fpSubEs_maxLength (hn : 2 ≤ n) {lmax : ℝ} (hl : 
         ⟨⟨by simp only; omega, Or.inl ⟨by simp only; omega, by simp only; omega⟩⟩,
           caterpillar_reach_label (i := n - 1 - j) (by omega) c (by simp only [c]; omega)⟩, ?_⟩
       simp only
-      rw [hlab, caterpillar_card_pathVerts (n := n) hn (j - 1) (n - 1 - j) (by omega)]
+      rw [caterpillar_cherry_pathVerts (j := n - 1 - j) (by omega)]
       omega
   rw [fairProportion_eq_sum, equalSplits_eq_sum_two_pow caterpillar_binary,
     ← Finset.sum_sub_distrib]

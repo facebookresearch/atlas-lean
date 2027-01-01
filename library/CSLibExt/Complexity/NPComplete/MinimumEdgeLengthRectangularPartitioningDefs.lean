@@ -14,9 +14,7 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MINIMUM EDGE LENGTH RECTANGULAR PARTITIONING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MinimumEdgeLengthRectangularPartitioningWanted` use, moved here
-from that module so that their proofs can import them from `CSLibExt`.
+These definitions are shared by the membership proof and the reduction from SAT.
 
 INSTANCE: a rectilinear figure `P` (rectilinear polygons with rectilinear holes, integer
 coordinates) and a number `k`.

@@ -163,7 +163,7 @@ private theorem quadratic_identity (n j : ℕ) (hj : j ≤ n) (c : ℝ) :
       norm_num
     linear_combination -(X ^ 2 + X + C (c : ℂ)) * hh
   · have h := congrArg (Polynomial.map Complex.ofRealHom)
-      (quadratic_mul_binomialPolynomial (n + 1) j (by omega) hj c)
+      (quadratic_mul_binomialPolynomial (n + 1) j c)
     simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
       Polynomial.map_X, Polynomial.map_C, map_binomial] at h
     simp only [Complex.ofRealHom_eq_coe] at h

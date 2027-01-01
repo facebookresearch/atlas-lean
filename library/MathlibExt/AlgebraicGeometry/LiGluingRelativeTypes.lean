@@ -222,8 +222,6 @@ def IsStable (F : Family P R S G T) : Prop :=
   ∀ (Ω : Type) [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ T.left),
     Finite (GeometricAutomorphism P R S G T F Ω x)
 
-variable [LocallyOfFiniteType P.target.hom] [IsNoetherian P.target.left]
-
 /-- Each vertex map has its numerical class on every geometric fibre (Li, Def. 4.6): a locally
 constant condition, so the stable families with these classes form a union of connected
 components of the moduli of stable relative maps. -/
@@ -288,9 +286,10 @@ section RootGroup
 
 variable {n r : ℕ} (G : FullType n r) {A : Type*} (beta : Fin G.vertices → A)
 
-/-- A permutation of the relative markings is induced by a vertex permutation preserving genera,
-numerical classes, the ordinary markings and contact orders. This is
-`RelativeRootEquivalenceGroups.eligible` for possibly empty types. -/
+/-- A permutation of the relative markings preserves contact orders and is compatible with
+some vertex permutation that preserves genera, numerical classes and the vertices of the
+ordinary markings: it sends the markings on each vertex to markings on the image vertex, in
+any order. This is `RelativeRootEquivalenceGroups.eligible` for possibly empty types. -/
 def eligible (s : Equiv.Perm (Fin r)) : Prop :=
   ∃ v : Equiv.Perm (Fin G.vertices),
     (∀ i, G.genus (v i) = G.genus i) ∧ (∀ i, beta (v i) = beta i) ∧

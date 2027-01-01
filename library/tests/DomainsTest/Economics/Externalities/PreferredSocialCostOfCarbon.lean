@@ -133,7 +133,7 @@ example : (∀ t, quad (emissionsAtMinimum quad univ (damage 0) t) -
     (U := fun _ => univ)
     (fun _ => isOpen_univ)
     (fun _ x _ => (hasDerivAt_quad x).differentiableAt.differentiableWithinAt)
-    (fun _ => strictAntiOn_deriv_quad) (fun j => by fin_cases j <;> norm_num [damage]) (i := 0)
+    (fun j => by fin_cases j <;> norm_num [damage]) (i := 0)
     (s := 4) ⟨6, mem_univ _, by rw [deriv_quad]; norm_num [damage]⟩ hmax
     (x' := fun _ => -1) (fun j => hasDerivAt_emissionsAtMinimum_quad (hd j)) (by norm_num)
   have hsum : ∑ j ∈ Finset.univ.erase (0 : Fin 2), (fun _ : Fin 2 => (-1 : ℝ)) j = -1 := by
@@ -167,7 +167,7 @@ example : (4 : ℝ) = globalSocialCostOfCarbon damage₀ := by
   have hpscc := preferred_social_cost_of_carbon (B := fun _ => quad) (α := damage₀)
     (U := fun _ => univ) (fun _ => isOpen_univ)
     (fun _ x _ => (hasDerivAt_quad x).differentiableAt.differentiableWithinAt)
-    (fun _ => strictAntiOn_deriv_quad) (fun _ => by norm_num [damage₀]) (i := 0) (s := 4)
+    (fun _ => by norm_num [damage₀]) (i := 0) (s := 4)
     ⟨6, mem_univ _, by rw [deriv_quad]; norm_num [damage₀]⟩ hmax (x' := fun _ => -1)
     (fun _ => hasDerivAt_emissionsAtMinimum_quad (by norm_num [damage₀])) (by norm_num)
   exact hpscc.2.2.1 (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)

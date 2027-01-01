@@ -150,23 +150,6 @@ noncomputable def reconstructedAlgebraic {n m : Type*} [Fintype n] [Fintype m] [
 
 /-! ### B. Provider hypotheses and the reduction on the horizon -/
 
-private lemma contDiff_reducedForcingPath {n m : Type*} [Fintype n] [Fintype m]
-    [DecidableEq m] (B : Matrix n m ℝ) (D : Matrix m m ℝ) [Invertible D]
-    (f : ℝ → n → ℝ) (g : ℝ → m → ℝ) (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g) :
-    ContDiff ℝ 2 (reducedForcingPath B D f g) := by
-  have hopB : ∀ v : m → ℝ, (LinearMap.toContinuousLinearMap (Matrix.toLin' B)) v
-      = B *ᵥ v := fun v => by simp [Matrix.toLin'_apply]
-  have hopD : ∀ v : m → ℝ, (LinearMap.toContinuousLinearMap (Matrix.toLin' D⁻¹)) v
-      = D⁻¹ *ᵥ v := fun v => by simp [Matrix.toLin'_apply]
-  have hfun : reducedForcingPath B D f g = fun s =>
-      f s - (LinearMap.toContinuousLinearMap (Matrix.toLin' B))
-        ((LinearMap.toContinuousLinearMap (Matrix.toLin' D⁻¹)) (g s)) := by
-    ext s
-    simp [reducedForcingPath, reducedForcing, hopB, hopD]
-  rw [hfun]
-  exact hf.sub ((LinearMap.toContinuousLinearMap (Matrix.toLin' B)).contDiff.comp
-    ((LinearMap.toContinuousLinearMap (Matrix.toLin' D⁻¹)).contDiff.comp hg))
-
 /-- **C² hypothesis of the provider.** `C²` forcing gives a `C²` reduced field. -/
 lemma contDiff_reducedField {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (C : Matrix m n ℝ) (D : Matrix m m ℝ) [Invertible D]
@@ -184,7 +167,8 @@ lemma contDiff_reducedField {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m
     rw [hop]
   rw [hfun]
   exact ((schur A B C D).mulVecLin.toContinuousLinearMap.contDiff.comp contDiff_snd).add
-    ((contDiff_reducedForcingPath B D f g hf hg).comp contDiff_fst)
+    ((hf.sub (B.mulVecLin.toContinuousLinearMap.contDiff.comp
+      (D⁻¹.mulVecLin.toContinuousLinearMap.contDiff.comp hg))).comp contDiff_fst)
 
 /-- **Lipschitz hypothesis of the provider.** At every time the reduced field is Lipschitz in
 the state with constant `reducedLipschitzConstant`. -/

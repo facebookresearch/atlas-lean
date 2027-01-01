@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.DrugWindowTumorControl
+public import Domains.Biology.CancerGenomics.DrugWindowTumorControlExistsUniqueIsState
 
 /-!
 # Existence and penalty approximation of drug-window-constrained tumor control
@@ -23,11 +24,12 @@ Kovtanyuk, Kuttler, Koshel and Chebotarev's results on the anti-tumor therapy mo
 `Domains.Biology.CancerGenomics.DrugWindowTumorControlExistsIsOptimal` proves existence of a
 constrained optimal control under condition (6) (`exists_isOptimal`, Theorem 1) and the penalized
 optimality system for continuously differentiable `d` (`exists_isAdjointState`, Theorem 4).
-Under the standing hypotheses, the three results below remain wanted:
+`Domains.Biology.CancerGenomics.DrugWindowTumorControlPenalty` proves that the penalized problem
+has a solution for every `ε > 0` (`exists_isPenaltyOptimal`, Theorem 2).
+Under the standing hypotheses, the two results below remain wanted:
 
 * `existsUnique_isState`: for each supply `u ∈ L²(0, T)`, the state equation has a unique weak
   solution (Lemma 2);
-* `exists_isPenaltyOptimal`: for every `ε > 0`, the penalized problem has a solution (Theorem 2);
 * `exists_tendsto_isOptimal`: under condition (6), penalized solutions converge along a sequence
   `ε → 0⁺` to a constrained optimal solution (Theorem 3).
 
@@ -51,38 +53,6 @@ open Domains.Biology.CancerGenomics.DrugWindowConcentration
 @[expose] public section
 
 namespace WantedExt.Biology.CancerGenomics.DrugWindowTumorControlWanted
-
-/-- **Well-posedness of the tumor-density state equation.** Let the model `M` satisfy (i)–(ii)
-(`Model.Hypotheses`: `Ω ⊆ ℝⁿ` bounded and open, `k` measurable with `0 < k₀ ≤ k ≤ k₁` on `Ω`,
-`y₀ ∈ L²(Ω)`, `d(s) (s - s_m) < 0` for `s ≠ s_m`, `d` Lipschitz on each `[-a, a]`, `M₀ > 0`,
-`T > 0`). Then for every supply `u ∈ L²(0, T)` the state equation
-`y_t - ∇ · (k ∇y) = d(s(t)) y` in `Q = (0, T) × Ω`, `y = 0` on `∂Ω`, `y(0) = y₀`, with
-`s(t) = ∫₀ᵗ e^{-M₀ (t - τ)} u(τ) dτ`, has a weak solution `(y, g)` in `L²(0, T; H¹₀(Ω))`
-(`Model.IsState`), and any two weak solutions agree, together with their spatial gradients, almost
-everywhere on `Q`.
-
-Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
-anti-tumor therapy model*, arXiv:2407.08345 (2024), Lemma 2,
-https://doi.org/10.48550/arXiv.2407.08345. -/
-public theorem_wanted existsUnique_isState {n : ℕ} (M : Model n) (hM : M.Hypotheses)
-    {u : ℝ → ℝ} (hu : MemLp u 2 (volume.restrict (Ioo 0 M.T))) :
-    (∃ y g, M.IsState u y g) ∧
-      ∀ y₁ g₁ y₂ g₂, M.IsState u y₁ g₁ → M.IsState u y₂ g₂ →
-        Function.uncurry y₁ =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry y₂ ∧
-          Function.uncurry g₁ =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry g₂
-
-/-- **Existence of a penalized optimal control.** Let the problem `P` satisfy (i)–(ii) with
-`λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`). Then for every `ε > 0` the penalized
-Problem (P_ε) has a solution: a supply `u ∈ L²(0, T)` with state `(y, g)` minimizing
-`J_ε(y, u) = J(y, u) + ε⁻¹ (∫_{(0, T)} (s - s₊)₊² + ∫_{(t₀, T)} (s₋ - s)₊²)` among all supplies in
-`L²(0, T)` with a state (`Problem.IsPenaltyOptimal`).
-
-Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
-anti-tumor therapy model*, arXiv:2407.08345 (2024), Theorem 2,
-https://doi.org/10.48550/arXiv.2407.08345. -/
-public theorem_wanted exists_isPenaltyOptimal {n : ℕ} (P : Problem n) (hP : P.Hypotheses)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ y g u, P.IsPenaltyOptimal ε y g u
 
 /-- **Penalty approximation of the drug-window-constrained optimal control.** Let the problem `P`
 satisfy (i)–(ii) with `λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`) and the window

@@ -47,9 +47,9 @@ theorem isApproxDP_zero_iff {D A : Type*} {M : D → PMF A}
     add_zero, true_and]
 
 private theorem event_le_one {A : Type*} (p : PMF A) (s : Set A) :
-    p.toOuterMeasure s ≤ 1 := by
-  rw [PMF.toOuterMeasure_apply, ← p.tsum_coe]
-  exact ENNReal.tsum_le_tsum fun a => Set.indicator_le_self s p a
+    p.toOuterMeasure s ≤ 1 :=
+  (p.toOuterMeasure_mono (Set.subset_univ _)).trans_eq
+    ((p.toOuterMeasure_apply_eq_one_iff _).mpr (Set.subset_univ _))
 
 private theorem excess_le {A : Type*} (p q : PMF A)
     {c δ : ℝ≥0∞} (hc : c ≠ ⊤)
@@ -134,20 +134,6 @@ theorem isApproxDP_bind {D A B : Type*} {M : D → PMF A}
   exact (isApproxDP_iff_bounded_test.mp hM).2.2 d d' ha
     (fun a => (k a).toOuterMeasure s) (fun a => event_le_one (k a) s)
 
-private theorem joint_event {A B : Type*} (p : PMF A) (k : A → PMF B)
-    (s : Set (A × B)) :
-    (p.bind fun a => (k a).bind fun b => PMF.pure (a, b)).toOuterMeasure s =
-      ∑' a, p a * (k a).toOuterMeasure {b | (a, b) ∈ s} := by
-  rw [PMF.toOuterMeasure_bind_apply]
-  apply tsum_congr
-  intro a
-  congr 1
-  rw [PMF.toOuterMeasure_bind_apply, PMF.toOuterMeasure_apply]
-  apply tsum_congr
-  intro b
-  by_cases h : (a, b) ∈ s <;>
-    simp [PMF.toOuterMeasure_pure_apply, h]
-
 private theorem capped_test_le {A : Type*} (p : PMF A)
     (f g : A → ℝ≥0∞) {δ : ℝ≥0∞}
     (hf : ∀ a, f a ≤ 1) (h : ∀ a, f a ≤ g a + δ) :
@@ -176,8 +162,8 @@ theorem isApproxDP_comp_bind_pair {D A B : Type*} {M : D → PMF A}
   refine ⟨add_nonneg hM.1 hε₂, add_nonneg hM.2.1 hδ₂, ?_⟩
   intro d d' ha s
   let c₂ := ENNReal.ofReal (Real.exp ε₂)
-  let f := fun a => (K a d).toOuterMeasure {b | (a, b) ∈ s}
-  let g := fun a => (K a d').toOuterMeasure {b | (a, b) ∈ s}
+  let f := fun a => (K a d).toOuterMeasure (Prod.mk a ⁻¹' s)
+  let g := fun a => (K a d').toOuterMeasure (Prod.mk a ⁻¹' s)
   have hc := capped_test_le (M d) f (fun a => c₂ * g a)
     (fun a => event_le_one _ _) (fun a => (hK a).2.2 d d' ha _)
   have ht := (isApproxDP_iff_bounded_test.mp hM).2.2 d d' ha
@@ -189,8 +175,10 @@ theorem isApproxDP_comp_bind_pair {D A B : Type*} {M : D → PMF A}
     intro a
     exact (mul_le_mul' le_rfl (min_le_left _ _)).trans_eq
       (mul_left_comm _ _ _)
-  rw [joint_event, joint_event, Real.exp_add,
-    ENNReal.ofReal_mul (Real.exp_pos _).le,
+  change ((M d).bind fun a => (K a d).map (Prod.mk a)).toOuterMeasure s ≤
+    _ * ((M d').bind fun a => (K a d').map (Prod.mk a)).toOuterMeasure s + _
+  simp only [PMF.toOuterMeasure_bind_apply, PMF.toOuterMeasure_map_apply]
+  rw [Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le,
     ENNReal.ofReal_add hM.2.1 hδ₂]
   exact (hc.trans (add_le_add ht le_rfl)).trans
     ((add_le_add (add_le_add (mul_le_mul' le_rfl hg) le_rfl) le_rfl).trans_eq

@@ -17,19 +17,21 @@ example : twoMachineUnitNoWaitJobShopWeightedTardinessDec ∈ Cslib.Complexity.N
 
 -- Two jobs start on machine 1 one tick apart. Their intervals overlap but their tracks differ.
 -- The first job contributes 2 * 3; the second has weight zero and finishes early.
-private def rows : List Row :=
-  [((2, 6), (1, 0, 3), (3, 6), [(1, 2)]), ((1, 0), (1, 1, 3), (0, 0), [])]
+private def rows : List Row := [((1, 3, 0, 2), 0), ((1, 2, 4, 0), 1)]
 
-example : Accept ([(1, 3, 0, 2), (1, 2, 4, 0)], 6) rows := by
-  simp [Accept, rows, Valid, Ledger, Link, Product, DigitStep, Separate, SameTrack, blank,
-    List.forall₂_cons]
+example : check (([(1, 3, 0, 2), (1, 2, 4, 0)], 6), rows) = true := by decide
 
 -- Changing the second machine at the same start creates a collision at time 1.
-example : ¬Separate (1, 0, 3) (2, 1, 3) := by simp [Separate, SameTrack]
+example : apart ((1, 3, 0, 2), 0) ((2, 2, 4, 0), 1) = false := by decide
 
--- An incorrect intermediate product must not certify the correct final cost.
-example : ¬Product 2 (3, 6) [(1, 3)] := by simp [Product, DigitStep, List.forall₂_cons]
+example : check (([(1, 3, 0, 2), (2, 2, 4, 0)], 6), [((1, 3, 0, 2), 0), ((2, 2, 4, 0), 1)]) =
+    false := by decide
 
-example : Accept ([], 0) [] := by simp [Accept, Ledger, Link, blank]
+-- The same schedule exceeds a budget of 5, and the rows must list exactly the jobs of the instance.
+example : check (([(1, 3, 0, 2), (1, 2, 4, 0)], 5), rows) = false := by decide
+
+example : check (([(1, 3, 0, 2)], 6), rows) = false := by decide
+
+example : check (([], 0), []) = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopWeightedTardiness

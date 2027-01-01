@@ -9,7 +9,7 @@ Let $\mathcal{C}$ be a class of lattices. A finite *presentation* $(\Pi, \bar c)
 1. the restricted word problem for $\mathcal{C}$ is unsolvable, already for a presentation with $5$ generators;
 2. the triviality problem for $\mathcal{C}$ is unsolvable.
 
-Equivalently, for $\mathcal{C}$ the class of all modular lattices, there is a finitely presented modular lattice with unsolvable word problem. For classes of finite modular lattices the restricted word problem is a separate question, answered by Herrmann through Slobodskoi's theorem on finite groups; and the word problem for the free modular lattice on five generators, a uniform question about all presentations without relations, is Freese's theorem.
+Equivalently, for $\mathcal{C}$ the class of all modular lattices, there is a finitely presented modular lattice with unsolvable word problem.
 
 ## Depends on
 
@@ -20,13 +20,18 @@ Equivalently, for $\mathcal{C}$ the class of all modular lattices, there is a fi
 
 ## Proof depends on
 
+- [The group of a 4-frame in a modular lattice](group-of-a-four-frame.md)
+- [The general linear group as the group of a frame of subspaces](general-linear-group-as-the-group-of-a-frame.md)
+- [A 4-frame with two elements of its group is given by five elements](four-frame-with-two-group-elements-from-five-elements.md)
+- [A finitely presented group with two generators and unsolvable word problem](../../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/two-generator-group-with-unsolvable-word-problem.md)
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Free product of monoids and groups](../../../../GroupTheory/free-groups/free-products/free-product.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Related topics
 
-The reduction uses von Neumann's coordinate rings of frames. To a finite group presentation $(\Pi, \bar g)$ one adds to a $4$-frame $\Phi$ one generator for each $g_i$, the relations that make it a unit of the coordinate ring $R(\Phi)$, and the relations $w_i(\bar g) = c_{13}$ for the group relations $w_i = e$, with $c_{13}$ the unit of $R(\Phi)$. If $w = e$ follows from $\Pi$ in all groups, then $w(\bar g) = c_{13}$ follows in all modular lattices, since the units of $R(\Phi, L)$ form a group. Conversely, a group $G$ with $w(\bar h) \ne e$ gives a model inside the subspace lattice of a vector space of dimension $4|G|$ over a field, through the lattice of submodules of $F[G]^4$; for infinite $G$ this vector space is infinite-dimensional. A finitely presented group with unsolvable word problem then gives a lattice presentation with unsolvable restricted word problem, and frames have equivalent presentations with $4$ generators, which brings the count down to $5$.
-
-A good expansion adds and links pages for von Neumann's coordinatization of frames in modular lattices, the reduction of $n$-frames to equivalent presentations with $4$ generators, and the reduction behind the triviality problem; the finitely presented group with unsolvable word problem is the linked Novikov–Boone theorem.
+- [The restricted word problem is unsolvable for finite modular lattices with subspace lattices of unbounded dimension](restricted-word-problem-finite-modular-lattices.md), a separate question
+- [Freese’s five-generator word problem for modular lattices](freese-five-generator-word-problem.md), on the free modular lattice
 
 ## Sources
 

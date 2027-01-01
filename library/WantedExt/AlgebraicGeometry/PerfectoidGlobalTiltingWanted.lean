@@ -64,15 +64,6 @@ public theorem_wanted relativeTiltingContinuous (p : ℕ) [Fact p.Prime]
     (relativeTilting p K).IsContinuous (relativeVTopology p K)
       ((topology p).over K.tilt.pair)
 
-/-- Tilting preserves étale maps: for a prime $p$, the tilt of every étale map of affine perfectoid
-untilts is étale. -/
-public theorem_wanted tiltingPreservesEtale (p : ℕ) [Fact p.Prime] : PreservesEtale p
-
-/-- Tilting preserves pro-étale maps: for a prime $p$, the tilt of every pro-étale map of affine
-perfectoid untilts is pro-étale. -/
-public theorem_wanted tiltingPreservesProEtale (p : ℕ) [Fact p.Prime] :
-    PreservesProEtale p
-
 /-- The tilting unit is an isomorphism: let $p$ be a prime and $K$ an affine perfectoid untilt whose
 ring is a field, and assume the relative tilting functor continuous for the v-topologies and
 restriction of sheaves along it (`untiltSheaves`) a right adjoint, with left adjoint `tiltSheaves`.

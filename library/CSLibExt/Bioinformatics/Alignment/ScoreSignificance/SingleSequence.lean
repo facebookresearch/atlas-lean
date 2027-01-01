@@ -125,55 +125,22 @@ per score (`maxSegScore_cons` recovers the first-step recursion). -/
 def maxSegScore (l : List ℝ) : ℝ :=
   (l.foldl (fun p a => (max 0 (p.1 + a), max p.2 (max 0 (p.1 + a)))) (0, 0)).2
 
-/-- The fold behind `maxSegScore` satisfies the first-step recursion and, from any
-starting state `(w, m)` with `0 ≤ w ≤ m`, ends at `max m (max (maxSegScore l) (w + walkMax l))`:
-the best run either lies in `l`, or starts before `l` and then contributes `w` plus a prefix
-of `l`. -/
-private theorem maxSegScore_foldl_and_cons (l : List ℝ) :
-    (∀ w m : ℝ, 0 ≤ w → w ≤ m →
+/-- For each list `l` of real scores there is a value `z` such that, from any initial state
+`(w, m)` with `0 ≤ w ≤ m`, the final best score is the largest of `m`, `z` and `w + walkMax l`. -/
+private theorem maxSegScore_foldl_invariant (l : List ℝ) :
+    ∃ z : ℝ, ∀ w m : ℝ, 0 ≤ w → w ≤ m →
       (l.foldl (fun p a => (max 0 (p.1 + a), max p.2 (max 0 (p.1 + a)))) (w, m)).2 =
-        max m (max (maxSegScore l) (w + walkMax l))) ∧
-    (∀ a : ℝ, maxSegScore (a :: l) = max (maxSegScore l) (walkMax (a :: l))) := by
+        max m (max z (w + walkMax l)) := by
   induction l with
   | nil =>
-    refine ⟨fun w m hw hwm => ?_, fun a => ?_⟩
-    · simp [maxSegScore, walkMax, max_eq_right hw, max_eq_left hwm]
-    · simp [maxSegScore, walkMax]
-  | cons b l ih =>
-    obtain ⟨ihB, ihA⟩ := ih
-    have hW : 0 ≤ walkMax l := walkMax_nonneg l
-    have hMW : walkMax l ≤ maxSegScore l := by
-      have h : maxSegScore l = max (0 : ℝ) (max (maxSegScore l) (0 + walkMax l)) :=
-        ihB 0 0 le_rfl le_rfl
-      rw [h]
-      exact le_max_of_le_right (by simp [le_max_right (maxSegScore l) (walkMax l)])
-    have hB' : ∀ w m : ℝ, 0 ≤ w → w ≤ m →
-        ((b :: l).foldl (fun p a => (max 0 (p.1 + a), max p.2 (max 0 (p.1 + a)))) (w, m)).2 =
-          max m (max (maxSegScore (b :: l)) (w + walkMax (b :: l))) := by
-      intro w m hw hwm
-      simp only [List.foldl_cons]
-      rw [ihB _ _ (le_max_left _ _) (le_max_right _ _), ihA b, walkMax_cons]
-      simp only [max_def]
-      split_ifs <;> linarith [hW, hMW, hw, hwm]
-    refine ⟨hB', fun a => ?_⟩
-    have hMWb : walkMax (b :: l) ≤ maxSegScore (b :: l) := by
-      have h : maxSegScore (b :: l) =
-          max (0 : ℝ) (max (maxSegScore (b :: l)) (0 + walkMax (b :: l))) :=
-        hB' 0 0 le_rfl le_rfl
-      rw [h]
-      exact le_max_of_le_right (by simp [le_max_right (maxSegScore (b :: l))
-        (walkMax (b :: l))])
-    have h := hB' (max 0 a) (max 0 a) (le_max_left _ _) le_rfl
-    have hhead : maxSegScore (a :: b :: l) =
-        ((b :: l).foldl (fun p a => (max 0 (p.1 + a), max p.2 (max 0 (p.1 + a))))
-          (max 0 a, max 0 a)).2 := by
-      simp only [maxSegScore, List.foldl_cons]
-      congr 1
-      simp
-    rw [hhead, h, show walkMax (a :: b :: l) = max 0 (a + walkMax (b :: l)) from
-      walkMax_cons a (b :: l)]
-    simp only [max_def]
-    split_ifs <;> linarith [walkMax_nonneg (b :: l), hMWb, le_max_left (0 : ℝ) a]
+    refine ⟨0, fun w m hw hwm => ?_⟩
+    simp [max_eq_right hw, max_eq_left hwm]
+  | cons a l ih =>
+    obtain ⟨z, hz⟩ := ih
+    refine ⟨max z (walkMax l), fun w m hw hwm => ?_⟩
+    rw [List.foldl_cons, hz _ _ (le_max_left _ _) (le_max_right _ _), walkMax_cons]
+    have := walkMax_nonneg l
+    grind
 
 /-- The **Lindley (reflected) walk** `W₀ = 0`, `W_{k+1} = max 0 (W_k + x_k)`, run over the whole
 list. `lindley_eq_walkMax_reverse`: `Wₙ = max_{i ≤ n} (Sₙ - S_i)`, the walk maximum of the
@@ -183,8 +150,12 @@ def lindley (l : List ℝ) : ℝ := ProbabilityTheory.ReflectedWalk.endpoint l
 @[simp] theorem maxSegScore_nil : maxSegScore [] = 0 := rfl
 
 theorem maxSegScore_cons (a : ℝ) (l : List ℝ) :
-    maxSegScore (a :: l) = max (maxSegScore l) (walkMax (a :: l)) :=
-  (maxSegScore_foldl_and_cons l).2 a
+    maxSegScore (a :: l) = max (maxSegScore l) (walkMax (a :: l)) := by
+  obtain ⟨z, hz⟩ := maxSegScore_foldl_invariant l
+  simp only [maxSegScore, List.foldl_cons, zero_add, max_eq_right (le_max_left (0 : ℝ) a)]
+  rw [hz _ _ (le_max_left _ _) le_rfl, hz 0 0 le_rfl le_rfl, walkMax_cons]
+  have := walkMax_nonneg l
+  grind
 
 /-- Every prefix sum is at most the walk maximum. -/
 theorem sum_le_walkMax_of_prefix {s l : List ℝ} (h : s <+: l) : s.sum ≤ walkMax l :=
@@ -629,20 +600,12 @@ theorem scoreExpect_reverse (n : ℕ) (F : List ℝ → ℝ) :
     scoreExpect q f n (fun l => F l.reverse) = scoreExpect q f n F := by
   unfold scoreExpect
   refine Fintype.sum_equiv (Equiv.arrowCongr Fin.revPerm (Equiv.refl β)) _ _ fun w => ?_
-  have hrev : (List.ofFn fun i => f (w i)).reverse =
-      List.ofFn fun i => f ((Equiv.arrowCongr Fin.revPerm (Equiv.refl β)) w i) := by
-    refine List.ext_getElem (by simp) fun i h1 h2 => ?_
-    simp only [List.getElem_reverse, List.getElem_ofFn, List.length_ofFn, Equiv.arrowCongr_apply,
-      Equiv.coe_refl, Function.comp_apply, id]
-    simp at h1
-    congr 2
-    ext
-    simp [Fin.rev]
-    omega
-  beta_reduce
-  rw [hrev]
   congr 1
-  exact (Fintype.prod_equiv Fin.revPerm _ _ fun i => by simp).symm
+  · exact (Fintype.prod_equiv Fin.revPerm _ _ fun i => by simp).symm
+  · apply congrArg F
+    refine List.ext_getElem (by simp) fun i _ _ => ?_
+    simp only [List.getElem_reverse, List.getElem_ofFn]
+    exact congrArg (fun j => f (w j)) (Fin.ext (by simp [Nat.sub_sub, Nat.add_comm 1]))
 
 theorem scoreProb_reverse (n : ℕ) (P : List ℝ → Prop) :
     scoreProb q f n (fun l => P l.reverse) = scoreProb q f n P := by

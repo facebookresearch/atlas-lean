@@ -9,4 +9,4 @@
 
 - [Pushforward Obj](pushforward-obj.md)
 - [Pushforward Map](pushforward-map.md)
-- [Pushforward Obj proj](pushforward-obj-proj.md)
+- [Codomain of a lifted morphism lies over the target base object](pushforward-obj-proj.md)

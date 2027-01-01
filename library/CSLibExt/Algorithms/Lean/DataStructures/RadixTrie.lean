@@ -561,221 +561,132 @@ theorem insert_cons_some_cons_cons {α : Type u} {β : Type v} [DecidableEq α]
   dsimp only
   rw [ite_eq_right hk, ite_eq_right hl]
 
+-- The subtree just below a split: keep the unconsumed part of the old label, if any.
+private def underLabel {α : Type u} {β : Type v} (label : List α) (child : RadixTrie α β) :
+    RadixTrie α β :=
+  match label with
+  | [] => child
+  | _ :: _ => .node none [(label, child)]
+
+private theorem lookup_underLabel {α : Type u} {β : Type v} [DecidableEq α]
+    (label : List α) (child : RadixTrie α β) (keys : List α) :
+    (underLabel label child).lookup keys =
+      if commonPrefix keys label = label then child.lookup (keys.drop label.length) else none := by
+  cases label with
+  | nil => simp [underLabel, commonPrefix_nil_right]
+  | cons l ls =>
+    cases keys with
+    | nil => simp [underLabel, commonPrefix_nil_left]
+    | cons d ds =>
+      by_cases h : l = d
+      · simp [underLabel, lookup_node_cons, findEdge_cons, h]
+      · simp [underLabel, lookup_node_cons, findEdge_cons, findEdge_nil, commonPrefix_cons_cons,
+          h, Ne.symm h]
+
+-- All four insertion cases amount to inserting the key suffix below the common prefix.
+private theorem insert_split_edge {α : Type u} {β : Type v} [DecidableEq α]
+    (current : Option β) {children : List (List α × RadixTrie α β)} {c : α}
+    (ks : List α) (value : β) {label : List α} {child : RadixTrie α β}
+    (hfind : findEdge c children = some (label, child)) :
+    let p := commonPrefix (c :: ks) label
+    let below := underLabel (label.drop p.length) child
+    insert (.node current children) (c :: ks) value =
+      .node current (replaceEdge c (p, below.insert ((c :: ks).drop p.length) value) children) := by
+  obtain ⟨-, hlabel, hdiv⟩ := commonPrefix_drop_spec (c :: ks) label
+  dsimp only
+  set p := commonPrefix (c :: ks) label with hp
+  by_cases hl : label.drop p.length = []
+  · rw [hl, List.append_nil] at hlabel
+    rw [hl, underLabel]
+    by_cases hk : (c :: ks).drop p.length = []
+    · rw [insert_cons_some_nil_nil _ _ _ _ _ _ _ hfind hk hl, hk, ← hlabel]
+    · rw [insert_cons_some_cons_nil _ _ _ _ _ _ _ hfind hk hl, ← hp, ← hlabel]
+  · by_cases hk : (c :: ks).drop p.length = []
+    · rw [insert_cons_some_nil_cons _ _ _ _ _ _ _ hfind hk hl, hk]
+      obtain ⟨l, ls, hs⟩ := List.exists_cons_of_ne_nil hl
+      rw [hs, underLabel, insert_nil]
+    · obtain ⟨k, kt, l, lt, hkt, hlt, hne⟩ := (hdiv.resolve_left hk).resolve_left hl
+      rw [insert_cons_some_cons_cons _ _ _ _ _ _ _ hfind hk hl, hkt, hlt, underLabel]
+      have hmiss : findEdge k [(l :: lt, child)] = none := by simp [findEdge, Ne.symm hne]
+      rw [insert_cons_none _ _ _ _ _ hmiss]
+      simp [replaceEdge, Ne.symm hne, p]
+
+private theorem lookup_insert {α : Type u} {β : Type v} [DecidableEq α]
+    (trie : RadixTrie α β) (insertedKeys keys : List α) (value : β) :
+    (trie.insert insertedKeys value).lookup keys =
+      if keys = insertedKeys then some value else trie.lookup keys := by
+  induction hlen : insertedKeys.length using Nat.strongRecOn
+      generalizing trie insertedKeys keys with
+  | _ n ih =>
+    obtain ⟨current, children⟩ := trie
+    cases insertedKeys with
+    | nil => cases keys <;> simp [insert_nil, lookup_node_cons]
+    | cons c ks =>
+      cases hfind : findEdge c children with
+      | none =>
+        rw [insert_cons_none _ _ _ _ _ hfind]
+        cases keys with
+        | nil => simp
+        | cons d ds =>
+          rw [lookup_node_cons, lookup_node_cons]
+          by_cases hd : d = c
+          · subst d
+            rw [findEdge_replaceEdge_same (newEdge := (c :: ks, .node (some value) [])) rfl,
+              hfind]
+            dsimp only
+            by_cases hp : commonPrefix (c :: ds) (c :: ks) = c :: ks
+            · rw [ite_eq_left hp, lookup_leaf]
+              conv_rhs => rw [append_of_commonPrefix_eq hp]
+              simp only [List.append_right_eq_self]
+            · have hne : c :: ds ≠ c :: ks := fun he => hp (he ▸ commonPrefix_self _)
+              rw [ite_eq_right hp, ite_eq_right hne]
+          · rw [findEdge_replaceEdge_ne hd (newEdge := (c :: ks, .node (some value) [])) rfl]
+            simp [hd]
+      | some edge =>
+        obtain ⟨label, child⟩ := edge
+        obtain ⟨ls, rfl⟩ := exists_cons_of_head?_eq_some (findEdge_some_head hfind)
+        rw [insert_split_edge current ks value hfind]
+        cases keys with
+        | nil => simp
+        | cons d ds =>
+          obtain ⟨hkey, hlabel, -⟩ := commonPrefix_drop_spec (c :: ks) (c :: ls)
+          set p := commonPrefix (c :: ks) (c :: ls)
+          have hhead : p.head? = some c := by simp [p, commonPrefix_cons_cons]
+          let below := underLabel ((c :: ls).drop p.length) child
+          let rest := (c :: ks).drop p.length
+          let newEdge := (p, below.insert rest value)
+          rw [lookup_node_cons, lookup_node_cons]
+          by_cases hd : d = c
+          · subst d
+            rw [findEdge_replaceEdge_same (newEdge := newEdge) hhead, hfind]
+            dsimp only [newEdge]
+            by_cases hp : commonPrefix (c :: ds) p = p
+            · have hshort : rest.length < n := by
+                rw [← hlen, List.length_drop]
+                exact Nat.sub_lt (by simp) (by simp [p, commonPrefix_cons_cons])
+              rw [ite_eq_left hp, ih _ hshort below rest _ rfl, lookup_underLabel]
+              -- Once the prefix matches, both lookups concern just the suffixes.
+              conv_rhs => rw [append_of_commonPrefix_eq hp, hkey, hlabel]
+              simp only [commonPrefix_append_append, List.append_cancel_left_eq,
+                List.length_append, ← List.drop_drop, List.drop_append_length, rest]
+            · have hne : c :: ds ≠ c :: ks := fun he =>
+                hp (commonPrefix_eq_of_append (he.trans hkey))
+              have hmiss : commonPrefix (c :: ds) (c :: ls) ≠ c :: ls := by
+                intro he
+                have h := append_of_commonPrefix_eq he
+                rw [hlabel, List.append_assoc] at h
+                exact hp (commonPrefix_eq_of_append h)
+              rw [ite_eq_right hp, ite_eq_right hne, ite_eq_right hmiss]
+          · rw [findEdge_replaceEdge_ne hd (newEdge := newEdge) hhead]
+            simp [hd]
+
 /-- **Lookup of a key just inserted into a radix trie.** For every radix trie $T$, key $k$ and
 value $v$, looking up $k$ in the trie obtained from $T$ by inserting $v$ at $k$ returns $v$. -/
 @[simp]
 theorem lookup_insert_same {α : Type u} {β : Type v} [DecidableEq α]
     (trie : RadixTrie α β) (keys : List α) (value : β) :
     (trie.insert keys value).lookup keys = some value := by
-  induction hlen : keys.length using Nat.strongRecOn generalizing trie keys with
-  | _ n ih =>
-      cases keys with
-      | nil =>
-          cases trie with
-          | node current children => simp [insert_nil]
-      | cons c ks =>
-          cases trie with
-          | node current children =>
-              cases hfind : findEdge c children with
-              | none =>
-                  rw [insert_cons_none current children c ks value hfind,
-                    lookup_node_cons,
-                    findEdge_replaceEdge_same
-                      (newEdge := ((c :: ks), .node (some value) [])) (by rfl)
-                      children]
-                  show (if commonPrefix (c :: ks) (c :: ks) = (c :: ks) then
-                      lookup (.node (some value) []) ((c :: ks).drop (c :: ks).length)
-                    else none) = some value
-                  rw [commonPrefix_self, ite_eq_left rfl,
-                    List.drop_of_length_le (Nat.le_refl _), lookup_nil]
-              | some edge =>
-                  rcases edge with ⟨label, child⟩
-                  have hhead := findEdge_some_head hfind
-                  obtain ⟨ls, rfl⟩ := exists_cons_of_head?_eq_some hhead
-                  have hcp : commonPrefix (c :: ks) (c :: ls) =
-                      c :: commonPrefix ks ls := by
-                    rw [commonPrefix_cons_cons, ite_eq_left rfl]
-                  have hPhead : (commonPrefix (c :: ks) (c :: ls)).head? =
-                      some c := by
-                    simp only [hcp, List.head?_cons]
-                  obtain ⟨hkey, hlabel, hdiv⟩ :=
-                    commonPrefix_drop_spec (c :: ks) (c :: ls)
-                  cases hK : (c :: ks).drop
-                      (commonPrefix (c :: ks) (c :: ls)).length with
-                  | nil =>
-                      cases hL : (c :: ls).drop
-                          (commonPrefix (c :: ks) (c :: ls)).length with
-                      | nil =>
-                          have e1 : (c :: ks) =
-                              commonPrefix (c :: ks) (c :: ls) := by
-                            have h2 := hkey
-                            rw [hK, List.append_nil] at h2
-                            exact h2
-                          have e2 : (c :: ls) =
-                              commonPrefix (c :: ks) (c :: ls) := by
-                            have h2 := hlabel
-                            rw [hL, List.append_nil] at h2
-                            exact h2
-                          rw [insert_cons_some_nil_nil current children c ks
-                              value (c :: ls) child hfind hK hL,
-                            lookup_node_cons,
-                            findEdge_replaceEdge_same
-                              (newEdge := ((c :: ls), child.insert [] value))
-                              (findEdge_some_head hfind) children]
-                          show (if commonPrefix (c :: ks) (c :: ls) = (c :: ls)
-                              then lookup (child.insert [] value)
-                                ((c :: ks).drop (c :: ls).length)
-                            else none) = some value
-                          rw [ite_eq_left e2.symm,
-                            show (c :: ks) = (c :: ls) from e1.trans e2.symm,
-                            List.drop_of_length_le (Nat.le_refl _)]
-                          cases child with
-                          | node cv cch => rw [insert_nil, lookup_nil]
-                      | cons l ls' =>
-                          have hLne : (c :: ls).drop
-                              (commonPrefix (c :: ks) (c :: ls)).length ≠ [] := by
-                            simp [hL]
-                          rw [insert_cons_some_nil_cons current children c ks
-                              value (c :: ls) child hfind hK hLne, hL,
-                            lookup_node_cons,
-                            findEdge_replaceEdge_same
-                              (newEdge := (commonPrefix (c :: ks) (c :: ls),
-                                .node (some value) [(l :: ls', child)]))
-                              hPhead children]
-                          show (if commonPrefix (c :: ks)
-                                (commonPrefix (c :: ks) (c :: ls)) =
-                                commonPrefix (c :: ks) (c :: ls)
-                              then lookup (.node (some value) [(l :: ls', child)])
-                                ((c :: ks).drop
-                                  (commonPrefix (c :: ks) (c :: ls)).length)
-                            else none) = some value
-                          rw [ite_eq_left (commonPrefix_eq_of_append hkey), hK,
-                            lookup_nil]
-                  | cons k' ks' =>
-                      cases hL : (c :: ls).drop
-                          (commonPrefix (c :: ks) (c :: ls)).length with
-                      | nil =>
-                          have hKne : (c :: ks).drop
-                              (commonPrefix (c :: ks) (c :: ls)).length ≠ [] := by
-                            simp [hK]
-                          have e2 : (c :: ls) =
-                              commonPrefix (c :: ks) (c :: ls) := by
-                            have h2 := hlabel
-                            rw [hL, List.append_nil] at h2
-                            exact h2
-                          have hlt : ((c :: ks).drop (c :: ls).length).length <
-                              n := by
-                            have h3 : (c :: ls).length =
-                                (commonPrefix ks ls).length + 1 := by
-                              have h4 := congrArg List.length e2
-                              rw [hcp] at h4
-                              simp only [List.length_cons] at h4 ⊢
-                              omega
-                            have h5 : 0 < (c :: ks).length := by
-                              rw [List.length_cons]
-                              omega
-                            rw [← hlen, List.length_drop]
-                            omega
-                          rw [insert_cons_some_cons_nil current children c ks
-                              value (c :: ls) child hfind hKne hL,
-                            lookup_node_cons,
-                            findEdge_replaceEdge_same
-                              (newEdge := ((c :: ls), child.insert
-                                ((c :: ks).drop
-                                  (commonPrefix (c :: ks) (c :: ls)).length)
-                                value))
-                              (findEdge_some_head hfind) children]
-                          show (if commonPrefix (c :: ks) (c :: ls) = (c :: ls)
-                              then lookup (child.insert
-                                  ((c :: ks).drop
-                                    (commonPrefix (c :: ks) (c :: ls)).length)
-                                  value)
-                                ((c :: ks).drop (c :: ls).length)
-                            else none) = some value
-                          rw [ite_eq_left e2.symm, ← e2]
-                          exact ih _ hlt child _ rfl
-                      | cons l ls' =>
-                          have hKne : (c :: ks).drop
-                              (commonPrefix (c :: ks) (c :: ls)).length ≠ [] := by
-                            simp [hK]
-                          have hLne : (c :: ls).drop
-                              (commonPrefix (c :: ks) (c :: ls)).length ≠ [] := by
-                            simp [hL]
-                          have hne : k' ≠ l := by
-                            rcases hdiv with h1 | h2 |
-                              ⟨x, xs'', y, ys'', hx, hy, hxy⟩
-                            · rw [hK] at h1
-                              simp at h1
-                            · rw [hL] at h2
-                              simp at h2
-                            · rw [hK] at hx
-                              rw [hL] at hy
-                              obtain ⟨rfl, -⟩ := List.cons.inj hx
-                              obtain ⟨rfl, -⟩ := List.cons.inj hy
-                              exact hxy
-                          rw [insert_cons_some_cons_cons current children c ks
-                              value (c :: ls) child hfind hKne hLne, hK, hL,
-                            lookup_node_cons,
-                            findEdge_replaceEdge_same
-                              (newEdge := (commonPrefix (c :: ks) (c :: ls),
-                                .node none [(l :: ls', child),
-                                  ((k' :: ks'), .node (some value) [])]))
-                              hPhead children]
-                          show (if commonPrefix (c :: ks)
-                                (commonPrefix (c :: ks) (c :: ls)) =
-                                commonPrefix (c :: ks) (c :: ls)
-                              then lookup
-                                (.node none [(l :: ls', child),
-                                  ((k' :: ks'), .node (some value) [])])
-                                ((c :: ks).drop
-                                  (commonPrefix (c :: ks) (c :: ls)).length)
-                            else none) = some value
-                          rw [ite_eq_left (commonPrefix_eq_of_append hkey), hK,
-                            lookup_node_cons]
-                          have hlk : (l :: ls').head? ≠ some k' := by
-                            rw [List.head?_cons]
-                            exact fun hEq => Ne.symm hne (Option.some.inj hEq)
-                          rw [findEdge_cons, ite_eq_right hlk, findEdge_cons,
-                            ite_eq_left (show (k' :: ks').head? = some k' from
-                              rfl)]
-                          show (if commonPrefix (k' :: ks') (k' :: ks') =
-                                (k' :: ks')
-                              then lookup (.node (some value) [])
-                                ((k' :: ks').drop (k' :: ks').length)
-                            else none) = some value
-                          rw [commonPrefix_self, ite_eq_left rfl,
-                            List.drop_of_length_le (Nat.le_refl _), lookup_nil]
-
-private theorem commonPrefix_append_eq_iff {α : Type u} [DecidableEq α]
-    (P ρ L' : List α) :
-    (commonPrefix (P ++ ρ) (P ++ L') = (P ++ L')) ↔ commonPrefix ρ L' = L' := by
-  rw [commonPrefix_append_append]
-  constructor
-  · intro hEq
-    have h2 := congrArg (List.drop P.length) hEq
-    rwa [List.drop_append_length, List.drop_append_length] at h2
-  · intro hEq
-    rw [hEq]
-
-private theorem drop_append_length_add {α : Type u} (P ρ L' : List α) :
-    (P ++ ρ).drop (P ++ L').length = ρ.drop L'.length := by
-  rw [List.length_append, ← List.drop_drop, List.drop_append_length]
-
-private theorem lookup_nil_insert_cons {α : Type u} {β : Type v}
-    [DecidableEq α] (current : Option β)
-    (children : List (List α × RadixTrie α β)) (c : α) (ks : List α) (value : β) :
-    lookup (insert (.node current children) (c :: ks) value) [] = current := by
-  cases hfind : findEdge c children with
-  | none => rw [insert_cons_none _ _ _ _ _ hfind, lookup_nil]
-  | some edge =>
-      rcases edge with ⟨label, child⟩
-      by_cases hk : (c :: ks).drop (commonPrefix (c :: ks) label).length = []
-      · by_cases hl : label.drop (commonPrefix (c :: ks) label).length = []
-        · rw [insert_cons_some_nil_nil _ _ _ _ _ _ _ hfind hk hl, lookup_nil]
-        · rw [insert_cons_some_nil_cons _ _ _ _ _ _ _ hfind hk hl, lookup_nil]
-      · by_cases hl : label.drop (commonPrefix (c :: ks) label).length = []
-        · rw [insert_cons_some_cons_nil _ _ _ _ _ _ _ hfind hk hl, lookup_nil]
-        · rw [insert_cons_some_cons_cons _ _ _ _ _ _ _ hfind hk hl, lookup_nil]
+  rw [lookup_insert, ite_eq_left rfl]
 
 /-- **Insertion into a radix trie leaves lookups of other keys unchanged.** For every radix
 trie $T$, all keys $k \ne k'$ and every value $v$, looking up $k$ in the trie obtained from $T$
@@ -785,578 +696,7 @@ theorem lookup_insert_of_ne {α : Type u} {β : Type v} [DecidableEq α]
     (trie : RadixTrie α β) {insertedKeys keys : List α} (value : β)
     (h : keys ≠ insertedKeys) :
     (trie.insert insertedKeys value).lookup keys = trie.lookup keys := by
-  suffices hsuff : ∀ (trie : RadixTrie α β) (insertedKeys keys : List α),
-      keys ≠ insertedKeys →
-      (trie.insert insertedKeys value).lookup keys = trie.lookup keys from
-    hsuff trie insertedKeys keys h
-  intro trie insertedKeys
-  induction hlen : insertedKeys.length using Nat.strongRecOn
-      generalizing trie insertedKeys with
-  | _ n ih =>
-      intro keys h
-      cases insertedKeys with
-      | nil =>
-          cases keys with
-          | nil => exact (h rfl).elim
-          | cons c' ks' =>
-              cases trie with
-              | node current children =>
-                  rw [insert_nil, lookup_node_cons, lookup_node_cons]
-      | cons c ks =>
-          cases keys with
-          | nil =>
-              cases trie with
-              | node current children =>
-                  rw [lookup_nil_insert_cons, lookup_nil]
-          | cons c' ks' =>
-              cases trie with
-              | node current children =>
-                  by_cases hcc : c' = c
-                  · obtain rfl : c = c' := hcc.symm
-                    cases hfind : findEdge c children with
-                    | none =>
-                        rw [insert_cons_none current children c ks value hfind,
-                          lookup_node_cons, lookup_node_cons, hfind,
-                          findEdge_replaceEdge_same
-                            (newEdge := ((c :: ks), .node (some value) []))
-                            (by rfl) children]
-                        show (if commonPrefix (c :: ks') (c :: ks) = (c :: ks)
-                            then lookup (.node (some value) [])
-                              ((c :: ks').drop (c :: ks).length)
-                          else none) = none
-                        by_cases hcpK :
-                            commonPrefix (c :: ks') (c :: ks) = (c :: ks)
-                        · rw [ite_eq_left hcpK, lookup_leaf]
-                          by_cases hd :
-                              (c :: ks').drop (c :: ks).length = []
-                          · have hcontra : (c :: ks') = (c :: ks) := by
-                              have h2 := append_of_commonPrefix_eq hcpK
-                              rw [hd, List.append_nil] at h2
-                              exact h2
-                            exact (h hcontra).elim
-                          · rw [ite_eq_right hd]
-                        · rw [ite_eq_right hcpK]
-                    | some edge =>
-                        rcases edge with ⟨label, child⟩
-                        have hhead := findEdge_some_head hfind
-                        obtain ⟨ls, rfl⟩ := exists_cons_of_head?_eq_some hhead
-                        have hcp : commonPrefix (c :: ks) (c :: ls) =
-                            c :: commonPrefix ks ls := by
-                          rw [commonPrefix_cons_cons, ite_eq_left rfl]
-                        have hPhead :
-                            (commonPrefix (c :: ks) (c :: ls)).head? =
-                              some c := by
-                          simp only [hcp, List.head?_cons]
-                        obtain ⟨hkey, hlabel, hdiv⟩ :=
-                          commonPrefix_drop_spec (c :: ks) (c :: ls)
-                        cases hK : (c :: ks).drop
-                            (commonPrefix (c :: ks) (c :: ls)).length with
-                        | nil =>
-                            cases hL : (c :: ls).drop
-                                (commonPrefix (c :: ks) (c :: ls)).length with
-                            | nil =>
-                                have e1 : (c :: ks) =
-                                    commonPrefix (c :: ks) (c :: ls) := by
-                                  have h2 := hkey
-                                  rw [hK, List.append_nil] at h2
-                                  exact h2
-                                have e2 : (c :: ls) =
-                                    commonPrefix (c :: ks) (c :: ls) := by
-                                  have h2 := hlabel
-                                  rw [hL, List.append_nil] at h2
-                                  exact h2
-                                rw [insert_cons_some_nil_nil current children c
-                                    ks value (c :: ls) child hfind hK hL,
-                                  lookup_node_cons, lookup_node_cons, hfind,
-                                  findEdge_replaceEdge_same
-                                    (newEdge := ((c :: ls),
-                                      child.insert [] value))
-                                    (findEdge_some_head hfind) children]
-                                show (if commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                    then lookup (child.insert [] value)
-                                      ((c :: ks').drop (c :: ls).length)
-                                  else none) =
-                                    (if commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                    then lookup child
-                                      ((c :: ks').drop (c :: ls).length)
-                                  else none)
-                                by_cases hcond :
-                                    commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                · rw [ite_eq_left hcond, ite_eq_left hcond]
-                                  have hρ : (c :: ks').drop (c :: ls).length ≠
-                                      [] := by
-                                    intro hd
-                                    have h2 := append_of_commonPrefix_eq hcond
-                                    rw [hd, List.append_nil] at h2
-                                    exact h (h2.trans (e1.trans e2.symm).symm)
-                                  have hlt0 : ([] : List α).length < n := by
-                                    rw [List.length_nil, ← hlen,
-                                      List.length_cons]
-                                    omega
-                                  exact ih _ hlt0 child [] rfl _ hρ
-                                · rw [ite_eq_right hcond, ite_eq_right hcond]
-                            | cons l ls' =>
-                                have hLne : (c :: ls).drop
-                                    (commonPrefix (c :: ks) (c :: ls)).length ≠
-                                      [] := by
-                                  simp [hL]
-                                have e1 : (c :: ks) =
-                                    commonPrefix (c :: ks) (c :: ls) := by
-                                  have h2 := hkey
-                                  rw [hK, List.append_nil] at h2
-                                  exact h2
-                                have hlab : (c :: ls) =
-                                    commonPrefix (c :: ks) (c :: ls) ++
-                                      (l :: ls') := by
-                                  have h2 := hlabel
-                                  rwa [hL] at h2
-                                rw [insert_cons_some_nil_cons current children c
-                                    ks value (c :: ls) child hfind hK hLne, hL,
-                                  lookup_node_cons, lookup_node_cons, hfind,
-                                  findEdge_replaceEdge_same
-                                    (newEdge := (commonPrefix (c :: ks)
-                                      (c :: ls),
-                                      .node (some value) [(l :: ls', child)]))
-                                    hPhead children]
-                                show (if commonPrefix (c :: ks')
-                                      (commonPrefix (c :: ks) (c :: ls)) =
-                                      commonPrefix (c :: ks) (c :: ls)
-                                    then lookup
-                                      (.node (some value) [(l :: ls', child)])
-                                      ((c :: ks').drop
-                                        (commonPrefix (c :: ks)
-                                          (c :: ls)).length)
-                                  else none) =
-                                    (if commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                    then lookup child
-                                      ((c :: ks').drop (c :: ls).length)
-                                  else none)
-                                by_cases hP : commonPrefix (c :: ks')
-                                    (commonPrefix (c :: ks) (c :: ls)) =
-                                    commonPrefix (c :: ks) (c :: ls)
-                                · rw [ite_eq_left hP]
-                                  set P := commonPrefix (c :: ks) (c :: ls)
-                                    with hPgen
-                                  cases hρ : (c :: ks').drop P.length with
-                                  | nil =>
-                                      have hcontra : (c :: ks') = (c :: ks) := by
-                                        have h2 := append_of_commonPrefix_eq hP
-                                        rw [hρ, List.append_nil] at h2
-                                        exact h2.trans e1.symm
-                                      exact (h hcontra).elim
-                                  | cons d ρs =>
-                                      have hκ : (c :: ks') =
-                                          P ++ (d :: ρs) := by
-                                        have h2 := append_of_commonPrefix_eq hP
-                                        rwa [hρ] at h2
-                                      have hcond : (commonPrefix (c :: ks')
-                                            (c :: ls) = (c :: ls)) ↔
-                                          commonPrefix (d :: ρs) (l :: ls') =
-                                            (l :: ls') := by
-                                        rw [hκ, hlab]
-                                        exact commonPrefix_append_eq_iff _ _ _
-                                      have hdrop : (c :: ks').drop
-                                            (c :: ls).length =
-                                          (d :: ρs).drop (l :: ls').length := by
-                                        rw [hκ, hlab]
-                                        exact drop_append_length_add _ _ _
-                                      rw [lookup_node_cons]
-                                      by_cases hd : d = l
-                                      · obtain rfl : l = d := hd.symm
-                                        rw [findEdge_cons,
-                                          ite_eq_left
-                                            (show (l :: ls').head? = some l from
-                                              rfl)]
-                                        show (if commonPrefix (l :: ρs)
-                                              (l :: ls') = (l :: ls')
-                                            then lookup child
-                                              ((l :: ρs).drop (l :: ls').length)
-                                          else none) =
-                                            (if commonPrefix (c :: ks')
-                                              (c :: ls) = (c :: ls)
-                                            then lookup child
-                                              ((c :: ks').drop (c :: ls).length)
-                                          else none)
-                                        by_cases hc2 : commonPrefix (l :: ρs)
-                                            (l :: ls') = (l :: ls')
-                                        · rw [ite_eq_left hc2,
-                                            ite_eq_left (hcond.mpr hc2), hdrop]
-                                        · rw [ite_eq_right hc2,
-                                            ite_eq_right
-                                              (fun hcc => hc2 (hcond.mp hcc))]
-                                      · have hlk : (l :: ls').head? ≠
-                                            some d := by
-                                          rw [List.head?_cons]
-                                          exact fun hEq =>
-                                            hd (Option.some.inj hEq).symm
-                                        rw [findEdge_cons, ite_eq_right hlk,
-                                          findEdge_nil]
-                                        show none =
-                                          (if commonPrefix (c :: ks')
-                                              (c :: ls) = (c :: ls)
-                                          then lookup child
-                                            ((c :: ks').drop (c :: ls).length)
-                                          else none)
-                                        have hcR : ¬ commonPrefix (c :: ks')
-                                            (c :: ls) = (c :: ls) := by
-                                          intro hcc
-                                          have h2 := hcond.mp hcc
-                                          rw [commonPrefix_cons_cons,
-                                            ite_eq_right hd] at h2
-                                          cases h2
-                                        rw [ite_eq_right hcR]
-                                · rw [ite_eq_right hP]
-                                  have hcR : ¬ commonPrefix (c :: ks')
-                                      (c :: ls) = (c :: ls) := by
-                                    intro hcc
-                                    apply hP
-                                    have h2 := append_of_commonPrefix_eq hcc
-                                    rw [hlab, List.append_assoc] at h2
-                                    exact commonPrefix_eq_of_append h2
-                                  rw [ite_eq_right hcR]
-                        | cons k' kd =>
-                            cases hL : (c :: ls).drop
-                                (commonPrefix (c :: ks) (c :: ls)).length with
-                            | nil =>
-                                have hKne : (c :: ks).drop
-                                    (commonPrefix (c :: ks) (c :: ls)).length ≠
-                                      [] := by
-                                  simp [hK]
-                                have e2 : (c :: ls) =
-                                    commonPrefix (c :: ks) (c :: ls) := by
-                                  have h2 := hlabel
-                                  rw [hL, List.append_nil] at h2
-                                  exact h2
-                                have hlt : ((c :: ks).drop
-                                      (c :: ls).length).length < n := by
-                                  have h3 : (c :: ls).length =
-                                      (commonPrefix ks ls).length + 1 := by
-                                    have h4 := congrArg List.length e2
-                                    rw [hcp] at h4
-                                    simp only [List.length_cons] at h4 ⊢
-                                    omega
-                                  have h5 : 0 < (c :: ks).length := by
-                                    rw [List.length_cons]
-                                    omega
-                                  rw [← hlen, List.length_drop]
-                                  omega
-                                rw [insert_cons_some_cons_nil current children c
-                                    ks value (c :: ls) child hfind hKne hL,
-                                  lookup_node_cons, lookup_node_cons, hfind,
-                                  findEdge_replaceEdge_same
-                                    (newEdge := ((c :: ls), child.insert
-                                      ((c :: ks).drop
-                                        (commonPrefix (c :: ks)
-                                          (c :: ls)).length) value))
-                                    (findEdge_some_head hfind) children]
-                                show (if commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                    then lookup (child.insert
-                                        ((c :: ks).drop
-                                          (commonPrefix (c :: ks)
-                                            (c :: ls)).length) value)
-                                      ((c :: ks').drop (c :: ls).length)
-                                  else none) =
-                                    (if commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                    then lookup child
-                                      ((c :: ks').drop (c :: ls).length)
-                                  else none)
-                                by_cases hcond :
-                                    commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                · rw [ite_eq_left hcond, ite_eq_left hcond,
-                                    ← e2]
-                                  have hρ : (c :: ks').drop (c :: ls).length ≠
-                                      (c :: ks).drop (c :: ls).length := by
-                                    intro hd
-                                    have h2 := append_of_commonPrefix_eq hcond
-                                    have h3 := hkey
-                                    rw [← e2] at h3
-                                    rw [hd] at h2
-                                    exact h (h2.trans h3.symm)
-                                  exact ih _ hlt child _ rfl _ hρ
-                                · rw [ite_eq_right hcond, ite_eq_right hcond]
-                            | cons l ls' =>
-                                have hKne : (c :: ks).drop
-                                    (commonPrefix (c :: ks) (c :: ls)).length ≠
-                                      [] := by
-                                  simp [hK]
-                                have hLne : (c :: ls).drop
-                                    (commonPrefix (c :: ks) (c :: ls)).length ≠
-                                      [] := by
-                                  simp [hL]
-                                have hne : k' ≠ l := by
-                                  rcases hdiv with h1 | h2 |
-                                    ⟨x, xs'', y, ys'', hx, hy, hxy⟩
-                                  · rw [hK] at h1
-                                    simp at h1
-                                  · rw [hL] at h2
-                                    simp at h2
-                                  · rw [hK] at hx
-                                    rw [hL] at hy
-                                    obtain ⟨rfl, -⟩ := List.cons.inj hx
-                                    obtain ⟨rfl, -⟩ := List.cons.inj hy
-                                    exact hxy
-                                have hlab : (c :: ls) =
-                                    commonPrefix (c :: ks) (c :: ls) ++
-                                      (l :: ls') := by
-                                  have h2 := hlabel
-                                  rwa [hL] at h2
-                                rw [insert_cons_some_cons_cons current children
-                                    c ks value (c :: ls) child hfind hKne
-                                    hLne, hK, hL,
-                                  lookup_node_cons, lookup_node_cons, hfind,
-                                  findEdge_replaceEdge_same
-                                    (newEdge := (commonPrefix (c :: ks)
-                                      (c :: ls),
-                                      .node none [(l :: ls', child),
-                                        ((k' :: kd),
-                                          .node (some value) [])]))
-                                    hPhead children]
-                                show (if commonPrefix (c :: ks')
-                                      (commonPrefix (c :: ks) (c :: ls)) =
-                                      commonPrefix (c :: ks) (c :: ls)
-                                    then lookup
-                                      (.node none [(l :: ls', child),
-                                        ((k' :: kd),
-                                          .node (some value) [])])
-                                      ((c :: ks').drop
-                                        (commonPrefix (c :: ks)
-                                          (c :: ls)).length)
-                                  else none) =
-                                    (if commonPrefix (c :: ks') (c :: ls) =
-                                      (c :: ls)
-                                    then lookup child
-                                      ((c :: ks').drop (c :: ls).length)
-                                  else none)
-                                by_cases hP : commonPrefix (c :: ks')
-                                    (commonPrefix (c :: ks) (c :: ls)) =
-                                    commonPrefix (c :: ks) (c :: ls)
-                                · rw [ite_eq_left hP]
-                                  set P := commonPrefix (c :: ks) (c :: ls)
-                                    with hPgen
-                                  cases hρ : (c :: ks').drop P.length with
-                                  | nil =>
-                                      rw [lookup_nil]
-                                      have hcR : ¬ commonPrefix (c :: ks')
-                                          (c :: ls) = (c :: ls) := by
-                                        intro hcc
-                                        have hκ : (c :: ks') =
-                                            P ++ [] := by
-                                          have h2 :=
-                                            append_of_commonPrefix_eq hP
-                                          rwa [hρ] at h2
-                                        have hcond : (commonPrefix (c :: ks')
-                                              (c :: ls) = (c :: ls)) ↔
-                                            commonPrefix ([] : List α)
-                                              (l :: ls') = (l :: ls') := by
-                                          rw [hκ, hlab]
-                                          exact
-                                            commonPrefix_append_eq_iff _ _ _
-                                        have h2 := hcond.mp hcc
-                                        rw [commonPrefix_nil_left] at h2
-                                        cases h2
-                                      rw [ite_eq_right hcR]
-                                  | cons d ρs =>
-                                      have hκ : (c :: ks') =
-                                          P ++ (d :: ρs) := by
-                                        have h2 := append_of_commonPrefix_eq hP
-                                        rwa [hρ] at h2
-                                      have hcond : (commonPrefix (c :: ks')
-                                            (c :: ls) = (c :: ls)) ↔
-                                          commonPrefix (d :: ρs) (l :: ls') =
-                                            (l :: ls') := by
-                                        rw [hκ, hlab]
-                                        exact commonPrefix_append_eq_iff _ _ _
-                                      have hdrop : (c :: ks').drop
-                                            (c :: ls).length =
-                                          (d :: ρs).drop (l :: ls').length := by
-                                        rw [hκ, hlab]
-                                        exact drop_append_length_add _ _ _
-                                      rw [lookup_node_cons]
-                                      by_cases hd : d = l
-                                      · obtain rfl : l = d := hd.symm
-                                        rw [findEdge_cons,
-                                          ite_eq_left
-                                            (show (l :: ls').head? = some l from
-                                              rfl)]
-                                        show (if commonPrefix (l :: ρs)
-                                              (l :: ls') = (l :: ls')
-                                            then lookup child
-                                              ((l :: ρs).drop (l :: ls').length)
-                                          else none) =
-                                            (if commonPrefix (c :: ks')
-                                              (c :: ls) = (c :: ls)
-                                            then lookup child
-                                              ((c :: ks').drop (c :: ls).length)
-                                          else none)
-                                        by_cases hc2 : commonPrefix (l :: ρs)
-                                            (l :: ls') = (l :: ls')
-                                        · rw [ite_eq_left hc2,
-                                            ite_eq_left (hcond.mpr hc2), hdrop]
-                                        · rw [ite_eq_right hc2,
-                                            ite_eq_right
-                                              (fun hcc => hc2 (hcond.mp hcc))]
-                                      · have hlk : (l :: ls').head? ≠
-                                            some d := by
-                                          rw [List.head?_cons]
-                                          exact fun hEq =>
-                                            hd (Option.some.inj hEq).symm
-                                        have hcR : ¬ commonPrefix (c :: ks')
-                                            (c :: ls) = (c :: ls) := by
-                                          intro hcc
-                                          have h2 := hcond.mp hcc
-                                          rw [commonPrefix_cons_cons,
-                                            ite_eq_right hd] at h2
-                                          cases h2
-                                        by_cases hd2 : d = k'
-                                        · subst hd2
-                                          rw [findEdge_cons, ite_eq_right hlk,
-                                            findEdge_cons,
-                                            ite_eq_left
-                                              (show (d :: kd).head? = some d
-                                                from rfl)]
-                                          show (if commonPrefix (d :: ρs)
-                                                (d :: kd) = (d :: kd)
-                                              then lookup (.node (some value)
-                                                  [])
-                                                ((d :: ρs).drop
-                                                  (d :: kd).length)
-                                            else none) =
-                                              (if commonPrefix (c :: ks')
-                                                (c :: ls) = (c :: ls)
-                                              then lookup child
-                                                ((c :: ks').drop
-                                                  (c :: ls).length)
-                                            else none)
-                                          rw [ite_eq_right hcR]
-                                          by_cases hcpρ :
-                                              commonPrefix (d :: ρs) (d :: kd) =
-                                                (d :: kd)
-                                          · rw [ite_eq_left hcpρ, lookup_leaf]
-                                            by_cases hd3 : (d :: ρs).drop
-                                                (d :: kd).length = []
-                                            · have hκ2 : (d :: ρs) =
-                                                  (d :: kd) := by
-                                                have h2 :=
-                                                  append_of_commonPrefix_eq hcpρ
-                                                rwa [hd3, List.append_nil] at h2
-                                              have hins : (c :: ks) =
-                                                  commonPrefix (c :: ks)
-                                                    (c :: ls) ++ (d :: kd) := by
-                                                have h2 := hkey
-                                                rwa [hK] at h2
-                                              have hκ3 : (c :: ks') =
-                                                  commonPrefix (c :: ks)
-                                                    (c :: ls) ++ (d :: kd) := by
-                                                rwa [hκ2] at hκ
-                                              exact (h (hκ3.trans
-                                                hins.symm)).elim
-                                            · rw [ite_eq_right hd3]
-                                          · rw [ite_eq_right hcpρ]
-                                        · have hkk : (k' :: kd).head? ≠
-                                              some d := by
-                                            rw [List.head?_cons]
-                                            exact fun hEq =>
-                                              hd2 (Option.some.inj hEq).symm
-                                          rw [findEdge_cons, ite_eq_right hlk,
-                                            findEdge_cons, ite_eq_right hkk,
-                                            findEdge_nil]
-                                          show none =
-                                            (if commonPrefix (c :: ks')
-                                                (c :: ls) = (c :: ls)
-                                            then lookup child
-                                              ((c :: ks').drop (c :: ls).length)
-                                            else none)
-                                          rw [ite_eq_right hcR]
-                                · rw [ite_eq_right hP]
-                                  have hcR : ¬ commonPrefix (c :: ks')
-                                      (c :: ls) = (c :: ls) := by
-                                    intro hcc
-                                    apply hP
-                                    have h2 := append_of_commonPrefix_eq hcc
-                                    rw [hlab, List.append_assoc] at h2
-                                    exact commonPrefix_eq_of_append h2
-                                  rw [ite_eq_right hcR]
-                  · cases hfind : findEdge c children with
-                    | none =>
-                        rw [insert_cons_none current children c ks value hfind,
-                          lookup_node_cons, lookup_node_cons,
-                          findEdge_replaceEdge_ne hcc
-                            (newEdge := ((c :: ks), .node (some value) []))
-                            (by rfl) children]
-                    | some edge =>
-                        rcases edge with ⟨label, child⟩
-                        by_cases hk : (c :: ks).drop
-                            (commonPrefix (c :: ks) label).length = []
-                        · by_cases hl : label.drop
-                              (commonPrefix (c :: ks) label).length = []
-                          · rw [insert_cons_some_nil_nil current children c ks
-                                value label child hfind hk hl,
-                              lookup_node_cons, lookup_node_cons,
-                              findEdge_replaceEdge_ne hcc
-                                (newEdge := (label, child.insert [] value))
-                                (findEdge_some_head hfind) children]
-                          · obtain ⟨ls, rfl⟩ :=
-                              exists_cons_of_head?_eq_some
-                                (findEdge_some_head hfind)
-                            have hcp : commonPrefix (c :: ks) (c :: ls) =
-                                c :: commonPrefix ks ls := by
-                              rw [commonPrefix_cons_cons, ite_eq_left rfl]
-                            have hPhead :
-                                (commonPrefix (c :: ks) (c :: ls)).head? =
-                                  some c := by
-                              simp only [hcp, List.head?_cons]
-                            rw [insert_cons_some_nil_cons current children c
-                                ks value (c :: ls) child hfind hk hl,
-                              lookup_node_cons, lookup_node_cons,
-                              findEdge_replaceEdge_ne hcc
-                                (newEdge := (commonPrefix (c :: ks) (c :: ls),
-                                  .node (some value)
-                                    [((c :: ls).drop
-                                      (commonPrefix (c :: ks)
-                                        (c :: ls)).length, child)]))
-                                hPhead children]
-                        · by_cases hl : label.drop
-                              (commonPrefix (c :: ks) label).length = []
-                          · rw [insert_cons_some_cons_nil current children c
-                                ks value label child hfind hk hl,
-                              lookup_node_cons, lookup_node_cons,
-                              findEdge_replaceEdge_ne hcc
-                                (newEdge := (label, child.insert
-                                  ((c :: ks).drop
-                                    (commonPrefix (c :: ks) label).length)
-                                  value))
-                                (findEdge_some_head hfind) children]
-                          · obtain ⟨ls, rfl⟩ :=
-                              exists_cons_of_head?_eq_some
-                                (findEdge_some_head hfind)
-                            have hcp : commonPrefix (c :: ks) (c :: ls) =
-                                c :: commonPrefix ks ls := by
-                              rw [commonPrefix_cons_cons, ite_eq_left rfl]
-                            have hPhead :
-                                (commonPrefix (c :: ks) (c :: ls)).head? =
-                                  some c := by
-                              simp only [hcp, List.head?_cons]
-                            rw [insert_cons_some_cons_cons current children c
-                                ks value (c :: ls) child hfind hk hl,
-                              lookup_node_cons, lookup_node_cons,
-                              findEdge_replaceEdge_ne hcc
-                                (newEdge := (commonPrefix (c :: ks) (c :: ls),
-                                  .node none
-                                    [((c :: ls).drop
-                                      (commonPrefix (c :: ks)
-                                        (c :: ls)).length, child),
-                                      ((c :: ks).drop
-                                        (commonPrefix (c :: ks)
-                                          (c :: ls)).length,
-                                        .node (some value) [])]))
-                                hPhead children]
+  rw [lookup_insert, ite_eq_right h]
 
 private theorem length_le_replaceEdge {α : Type u} {β : Type v} [DecidableEq α]
     (c : α) (newEdge : List α × RadixTrie α β)

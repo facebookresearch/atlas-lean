@@ -32,12 +32,6 @@ $$
 
 - [Expansion law for the parallel composition of two finite sums](../expansion-law-and-head-normal-forms-in-ccs/parallel-sum-bisimilar-expansion.md)
 
-## Depends on
-
-- [CCS labels](../calculus-of-communicating-systems/label.md)
-- [Complementary labels](../calculus-of-communicating-systems/complementary.md)
-- [Finite CCS processes](../calculus-of-communicating-systems/process.md)
-
 ## Sources
 
 - L. Aceto, V. Castiglioni, A. Ingólfsdóttir, B. Luttik and M. R. Pedersen, "On the axiomatisability of parallel composition", *Logical Methods in Computer Science* 18(1):15, 2022, <https://arxiv.org/abs/2102.11166v5> (the journal version), §2.1 (p. 15:4, the language with prefixing, choice, $\mathbf{0}$ and parallel composition), §2.3 and Table 3 (p. 15:6, axioms A0 to A3 and substitution instances), and §7 with Table 12 (pp. 15:39–15:40, complementary actions, the action $\tau$, the empty sum and the schema ELC3).

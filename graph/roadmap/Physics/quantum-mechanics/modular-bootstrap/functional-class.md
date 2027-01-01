@@ -1,6 +1,6 @@
 # Odd radial functionals, vacuum feasibility, and last sign threshold
 
-For fixed $c\ge40$ let $\overline{\mathcal A}$ consist of real continuous $g:[0,\infty)\to\mathbb R$ with $\int_0^\infty|g|\,dt<\infty$, $\widehat g=-g$ on $[0,\infty)$ for the [radial transform](radial-j0-transform.md), and finite [Cardy-weighted mass](cardy-weight.md) $M[g]$. No differentiability, analytic continuation, or prescribed decay rate is an additional membership hypothesis.
+For fixed $c\ge40$ let $\overline{\mathcal A}$ consist of real continuous $g:[0,\infty)\to\mathbb R$ with $\int_0^\infty|g|\,dt<\infty$, $\widehat g=-g$ on $[0,\infty)$ for the [radial transform](radial-j0-transform.md), and finite [Cardy-weighted mass](cardy-mass.md) $M[g]$. No differentiability, analytic continuation, or prescribed decay rate is an additional membership hypothesis.
 
 For $0<\alpha\le a$, define the value below the threshold by
 
@@ -13,11 +13,20 @@ The formula agrees at $\alpha=0$ with the value given by $\widehat g(0)=-g(0)$. 
 ## Depends on
 
 - [Planar radial transform](radial-j0-transform.md)
-- [Cardy weight and vacuum action](cardy-weight.md)
+- [Cardy kernel](cardy-kernel.md)
+- [Cardy weight](cardy-weight-2.md)
+- [Cardy density](cardy-density.md)
+- [Cardy-weighted mass](cardy-mass.md)
+- [Vacuum action](cardy-vacuum-action.md)
+
+## Proof depends on
+
+- [Negative Cardy mass at a weakly feasible threshold](weak-feasibility-half-mass.md)
+- [Compactly supported temperature distributions give odd radial functionals](finite-order-crossing-functionals.md)
 
 ## Expansion
 
-Break out the comparison between $K_\alpha$ and $V$, including at $\alpha=a$, to prove absolute convergence and continuity of the below-threshold extension and compatibility at zero. Establish the paper's zero-threshold exclusion for nonzero weakly feasible functions. The negative part of such a function is supported in $[0,t_1(g)]$, and weak vacuum feasibility then gives $\int_0^{t_1(g)}\max(-g(t),0)V(t)\,dt\ge M[g]/2$. Prove separately that compactly supported finite-order distributions in $\beta\in(0,\infty)$ applied to the crossing kernel give members, including odd Laguerre derivative functionals of every finite order (Lemma 2.6).
+The [Cardy half-mass lemma](weak-feasibility-half-mass.md) excludes nonpositive thresholds for nonzero weakly feasible functionals and gives the half-mass bound at $T=t_1(g)$. The [finite-order inclusion lemma](finite-order-crossing-functionals.md) covers compactly supported temperature distributions, including every finite odd Laguerre combination. It remains to compare $K_\alpha$ with the Cardy weight $V$ uniformly through $\alpha=a$, and to use that comparison to prove absolute convergence and continuity of the below-threshold extension for general $g\in\overline{\mathcal A}$, including agreement with $g(0)$.
 
 ## Sources
 

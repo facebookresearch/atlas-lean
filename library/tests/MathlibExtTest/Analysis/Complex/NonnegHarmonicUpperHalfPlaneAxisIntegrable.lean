@@ -18,14 +18,15 @@ open Filter InnerProductSpace MeasureTheory Set
 open MathlibExt.Analysis.Complex.NonnegHarmonicUpperHalfPlaneAxisIntegrableWanted
 open scoped Topology
 
--- Exercise the public theorem with the source hypotheses and named arguments.
+-- Exercise the public theorem with the source hypotheses (the case `T = 0` of the tail
+-- condition) and named arguments.
 example (f : ℂ → ℝ)
     (hharm : HarmonicOnNhd f UpperHalfPlane.upperHalfPlaneSet)
     (hnonneg : ∀ z ∈ UpperHalfPlane.upperHalfPlaneSet, 0 ≤ f z)
     (hint : IntegrableOn (fun y : ℝ => |f (Complex.I * (y : ℂ))|) (Ioi (0 : ℝ))) :
     ∀ z ∈ UpperHalfPlane.upperHalfPlaneSet, f z = 0 :=
   eq_zero_of_harmonicOnNhd_upperHalfPlane_of_nonneg_of_integrableOn_imagAxis
-    (f := f) (hharm := hharm) (hnonneg := hnonneg) (hint := hint)
+    (f := f) (hharm := hharm) (hnonneg := hnonneg) (hint := ⟨0, hint⟩)
 
 private noncomputable def lowerHalfPlaneValue (z : ℂ) : ℝ :=
   max 0 (-z.im)
@@ -51,7 +52,7 @@ example :
     refine integrableOn_zero.congr_fun (fun y (hy : 0 < y) => ?_) measurableSet_Ioi
     rw [lowerHalfPlaneValue_eq_zero (by simpa [Complex.mul_im] using hy), abs_zero]
   refine ⟨eq_zero_of_harmonicOnNhd_upperHalfPlane_of_nonneg_of_integrableOn_imagAxis
-    lowerHalfPlaneValue hharm hnonneg hint _ ?_, ?_⟩
+    lowerHalfPlaneValue hharm hnonneg ⟨0, hint⟩ _ ?_, ?_⟩
   · change 0 < (1 + Complex.I).im
     simp
   · simp [lowerHalfPlaneValue]

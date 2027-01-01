@@ -1,10 +1,10 @@
 # Peak-minimizing intervention in the SIR model under an L1 budget
 
-**Problem.** In the SIR model with an intervention $u(t)\in[0,1]$ that scales down transmission,
+**Problem.** In the SIR model with an intervention $u$ that scales down transmission,
 
 $$\dot S=-\beta SI(1-u),\qquad \dot I=\beta SI(1-u)-\gamma I ,$$
 
-with $\mathcal R_0=\beta/\gamma>1$, herd-immunity threshold $S_h=\gamma/\beta$ and initial state $(S_0,I_0)$ with $S_0>0$, $I_0>0$, $S_0+I_0\le1$ and $S_0>S_h$, minimize the epidemic peak $\max_{t\ge0}I(t)$ over measurable controls with total budget
+with $\beta > 0$, $\gamma > 0$, $\mathcal R_0=\beta/\gamma>1$, herd-immunity threshold $S_h=\gamma/\beta$ and initial state $(S_0,I_0)$ with $S_0>0$, $I_0>0$, $S_0+I_0\le1$ and $S_0>S_h$, minimize the epidemic peak $\max_{t\ge0}I(t)$ over admissible controls, i.e. controls integrable on $(0,\infty)$ satisfying $u(t)\in[0,1]$ for almost every $t>0$, with total budget $Q \ge 0$
 
 $$\int_0^\infty u(t)\,dt\le Q .$$
 
@@ -18,7 +18,7 @@ do nothing until $I$ reaches $\bar I$, then hold $I\equiv\bar I$ (a singular arc
 
 **Theorem.**
 
-1. Under the NSN feedback $\max_tI(t)=\bar I$, the control never exceeds $u_{\max}(\bar I)=1-S_h/\bar S<1$, where $\bar S$ solves $\bar S-S_h\log\bar S=S_0+I_0-S_h\log S_0-\bar I$, and the control switches off continuously at the end of the singular arc.
+1. Under the NSN feedback $\max_tI(t)=\bar I$, the control never exceeds $u_{\max}(\bar I)=1-S_h/\bar S<1$, where $\bar S \in [S_h, S_0]$ solves $\bar S-S_h\log\bar S=S_0+I_0-S_h\log S_0-\bar I$, and the control switches off continuously at the end of the singular arc.
 2. Its total cost is
 
 $$\mathcal L(\bar I)=\int_0^\infty u\,dt=\frac{I_h-\bar I}{\beta S_h\bar I}.$$

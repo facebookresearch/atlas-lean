@@ -151,7 +151,7 @@ lemma ccb_peierls_of_anchoredBoundaryWalk
     (h : ∀ (n ℓ : ℕ), ccb_AnchoredBoundaryWalkExists n ℓ) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       Ising.plusMeasure 2 n β 0 ≠ Ising.minusMeasure 2 n β 0 :=
-  ccb_peierls_long_range_order_of_encoding (d := 2) le_rfl
+  ccb_peierls_long_range_order_of_encoding (d := 2)
     (fun n ℓ => ccb_contourEncodingExists_of_anchoredBoundaryWalk n ℓ (h n ℓ))
 
 end Lattice

@@ -1,12 +1,15 @@
 # Sums of squares of orthogonal subspaces add
 
-Let $N \ge 1$ and give $\mathbb R^N$ the [inner product](../../../../Analysis/hilbert-spaces/hilbert-direct-sum-finite.md) $\langle s, t\rangle = \sum_{k=1}^N s_kt_k$, with norm $\|t\| = \langle t, t\rangle^{1/2}$. A subspace $U$ of $\mathbb R^N$ is finite-dimensional and so [complete](../../../../Topology/topological-modules/complete-of-finite-dimensional.md); write $P_U$ for its [orthogonal projection](../../../../Analysis/hilbert-spaces/of-complete-space.md), the map sending $y$ to the vector $P_Uy \in U$ with $y - P_Uy$ orthogonal to every vector of $U$. Let $U_1$ and $U_2$ be orthogonal [subspaces](../../../../Algebra/modules/submodule.md) of $\mathbb R^N$, that is, $\langle u_1, u_2\rangle = 0$ for all $u_1 \in U_1$ and $u_2 \in U_2$, and let $U_1 + U_2 = \{u_1 + u_2 : u_1 \in U_1,\ u_2 \in U_2\}$. Then for every $y \in \mathbb R^N$
+Let $N \in \mathbb{N}$ and give $\mathbb R^N$ the [inner product](../../../../Analysis/hilbert-spaces/hilbert-direct-sum-finite.md) $\langle s, t\rangle = \sum_{k=1}^N s_kt_k$, with norm $\|t\| = \langle t, t\rangle^{1/2}$. A subspace $U$ of $\mathbb R^N$ is finite-dimensional and so [complete](../../../../Topology/topological-modules/complete-of-finite-dimensional.md); write $P_U$ for its [orthogonal projection](../../../../Analysis/hilbert-spaces/of-complete-space.md), the map sending $y$ to the vector $P_Uy \in U$ with $y - P_Uy$ orthogonal to every vector of $U$. Let $U_1$ and $U_2$ be orthogonal [subspaces](../../../../Algebra/modules/submodule.md) of $\mathbb R^N$, that is, $\langle u_1, u_2\rangle = 0$ for all $u_1 \in U_1$ and $u_2 \in U_2$, and let $U_1 + U_2 = \{u_1 + u_2 : u_1 \in U_1,\ u_2 \in U_2\}$. Then for every $y \in \mathbb R^N$
 
 $$\|P_{U_1 + U_2}\,y\|^2 = \|P_{U_1}y\|^2 + \|P_{U_2}y\|^2 .$$
 
 ## Remarks
 
 The source's claims beyond the statement above. Oehlert considers a pair of models $M_1$, $M_2$ and their sum $M_{12} = M_1 \dot{+} M_2$, which the book calls their union (App. A.4, p. 571), and concludes that the sums of squares of $M_1$ and $M_2$ add up to that of $M_{12}$ exactly when the two models are orthogonal (App. A.4, p. 572).
+
+
+Oehlert states this for $N \ge 1$; the statement for all $N \in \mathbb{N}$ is proved here.
 
 ## Depends on
 

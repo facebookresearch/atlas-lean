@@ -24,10 +24,14 @@ In the second case the identity has order $1=p^0$. The power of $p$ bounding the
 - [A prime-order obstruction in the group algebra](prime-order-obstruction.md)
 - [Nilpotent basis differences after reduction to characteristic p](p-power-differences.md)
 - [Unit-additivity is unchanged modulo a nil ideal](nil-quotient.md)
+- [An order bound from a nilpotent basis difference](order-bound-from-a-nilpotent-basis-difference.md)
+- If $g$ has finite order $d$ and a prime $q$ divides $d$, then $g^{d/q}$ has order $q$ by the [order divisibility criterion](../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md).
+- A positive integer other than one has a prime divisor. An integer with no prime factors except $p$ is a power of $p$ when positive.
+- In a commutative ring the nilpotent elements form an ideal. The augmentation is onto by the constant terms, so the quotient by its kernel is the coefficient ring.
 
 ## Expansion
 
-The remaining necessity input is the positivity criterion for the torsion-free quotient in Epstein–Shapiro, Proposition 3.4 (p. 9) and Theorem 3.6 (p. 10); the prime-order obstruction alone does not exclude infinite order.
+For the group case one can bypass the positivity criterion for the torsion-free quotient in Epstein–Shapiro, Proposition 3.4 (p. 9) and Theorem 3.6 (p. 10). Use the order bound first, then the prime-order obstruction. In the reverse direction lift nilpotence of each basis difference across reduction modulo $p$ before taking finite sums in the augmentation ideal.
 
 ## Sources
 

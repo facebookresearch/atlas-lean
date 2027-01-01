@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/search-frictions-matching-and-efficiency/agent-payoff.md"}], "id": "af_5e6505dfda5e52c3f8306b7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.CompetitiveSearchWanted.agentPayoff"}}]}

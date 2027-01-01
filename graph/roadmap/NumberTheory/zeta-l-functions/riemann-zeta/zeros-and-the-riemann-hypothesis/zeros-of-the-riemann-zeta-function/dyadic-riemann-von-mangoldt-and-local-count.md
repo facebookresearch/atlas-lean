@@ -16,11 +16,9 @@ and $N(t,t+1)\le A\log(|t|+3)$ for **all** real $t$ and some $A\ge1$. In the fir
 
 ## Proof depends on
 
-- [Argument principle for a piecewise smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
-
-## Expansion
-
-First prove the folded contour identity for endpoints avoiding zeros. Evaluate the gamma term by vertical Stirling estimates and bound the horizontal zeta term by Backlund’s estimate. Use the local unit-window bound to pass to arbitrary half-open boundaries, including zero ordinates at either endpoint.
+- [Zeros of the Riemann zeta function between two heights, counted by arguments](zeros-of-zeta-between-two-heights.md), for heights that are not ordinates of zeros, with the main term
+- [Change of the argument of the Riemann zeta function on a horizontal segment](argument-of-zeta-on-a-horizontal-segment.md), for the error term
+- [Number of zeros of the Riemann zeta function in a window of height one](zeros-of-zeta-in-a-window-of-height-one.md), for the second estimate and for arbitrary heights in the first one
 
 ## Sources
 

@@ -5,7 +5,7 @@ A fixed-point binder $\sigma X.\varphi$, with $\sigma\in\{\mu,\nu\}$, is guarded
 ## Depends on
 
 - [Well-named formulas and their binding function](well-named-mu-calculus-binding.md)
-- [The cover construction and disjunctive formulas of the modal μ-calculus](cover-modality-and-disjunctive-mu-formulas.md)
+- [Multimodal μ-calculus formulas with the cover constructor](multimodal-mu-formulas.md)
 
 ## Proof depends on
 

@@ -1,8 +1,10 @@
 # Eakin–Nagata theorem
 
-Let $A$ and $B$ be commutative rings and let $B$ be an $A$-algebra
-that is finitely generated as an $A$-module. If the structure map $A \to B$ is injective and $B$
-is Noetherian, then $A$ is Noetherian.
+Let $A$ be a commutative ring and let $B$ be a ring, not necessarily
+commutative, that is an $A$-algebra finitely generated as an $A$-module. If the structure map
+$A \to B$ is injective and $B$ is left Noetherian, then $A$ is Noetherian. Eakin's theorem for
+commutative rings $A$ and $B$, as stated in the source below, is the special case in which $B$ is
+commutative.
 
 ## Sources
 

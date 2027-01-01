@@ -451,33 +451,8 @@ complex. The induced projection map satisfies Hᵢ(Π) ≫ ηᵢ.hom = 1_{Hᵢ(K
 @[reassoc]
 lemma Splitting.homologyProjection_homologyMap_hom (s : Splitting K) (i : ι) :
     homologyMap s.homologyProjection i ≫
-        (homologyZeroComplexHomologyIso K i).hom = 𝟙 (K.homology i) := by
-  let L : HomologicalComplex C c := homologyZeroComplex K
-  let q : K ⟶ L := s.homologyProjection
-  let e : L.homology i ≅ K.homology i := homologyZeroComplexHomologyIso K i
-  let π : K.cycles i ⟶ K.homology i := K.homologyπ i
-  let π' : L.cycles i ⟶ L.homology i := L.homologyπ i
-  let z : K.cycles i ⟶ L.cycles i := cyclesMap q i
-  let m : K.homology i ⟶ L.homology i := homologyMap q i
-  have hm : π ≫ m = z ≫ π' := homologyπ_naturality q i
-  have he : π' ≫ e.hom = L.iCycles i := homologyZeroComplexHomologyIso_π K i
-  have hz : z ≫ L.iCycles i = K.iCycles i ≫ q.f i := cyclesMap_i q i
-  have hq : K.iCycles i ≫ q.f i = π := s.iCycles_homologyProjection_f i
-  apply (cancel_epi π).1
-  change π ≫ (m ≫ e.hom) = π ≫ 𝟙 (K.homology i)
-  have hFirst : π ≫ (m ≫ e.hom) = (π ≫ m) ≫ e.hom :=
-    (Category.assoc π m e.hom).symm
-  have hMap : (π ≫ m) ≫ e.hom = (z ≫ π') ≫ e.hom :=
-    congrArg (fun t : K.cycles i ⟶ L.homology i => t ≫ e.hom) hm
-  have hAssoc : (z ≫ π') ≫ e.hom = z ≫ (π' ≫ e.hom) :=
-    Category.assoc z π' e.hom
-  let ιL : L.cycles i ⟶ K.homology i := L.iCycles i
-  have hCycle : z ≫ (π' ≫ e.hom) = z ≫ ιL :=
-    congrArg (fun t : L.cycles i ⟶ K.homology i => z ≫ t) he
-  have hNative : z ≫ ιL = K.iCycles i ≫ q.f i := hz
-  have hLast : π = π ≫ 𝟙 (K.homology i) := (Category.comp_id π).symm
-  exact hFirst.trans (hMap.trans (hAssoc.trans
-    (hCycle.trans (hNative.trans (hq.trans hLast)))))
+        (homologyZeroComplexHomologyIso K i).hom = 𝟙 (K.homology i) :=
+  homologyMap_hom_eq_id_of_iCycles s.homologyProjection i (s.iCycles_homologyProjection_f i)
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and

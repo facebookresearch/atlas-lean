@@ -5,7 +5,6 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 ## Definitions
 
 - [Spinless Reduced Partition](spinless-reduced-partition.md)
-- [Admissible Spinless Spectrum](admissible-spinless-spectrum.md)
 - [Admissible spectrum for spinless modular crossing](admissible-spectrum.md)
 - [Planar radial Fourier transform in the shifted-dimension variable](radial-j0-transform.md)
 - [Cardy Kernel](cardy-kernel.md)
@@ -14,10 +13,11 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Cardy Mass](cardy-mass.md)
 - [Cardy Vacuum Action](cardy-vacuum-action.md)
 - [The Cardy weight and its transforms](cardy-weight-laplace-transforms.md)
-- [The Cardy weight and the vacuum action](cardy-weight.md)
 - [Odd radial functionals, vacuum feasibility, and last sign threshold](functional-class.md)
 - [Best gap certificate in the Virasoro functional class](best-gap-certificate.md)
 - [The slit-strip extremal potential and zero law](strip-potential-and-zero-law.md)
+- [Detuned strip sites and locally uniform paired hyperbolic product](detuned-strip-sites-and-locally-uniform-paired-hyperbolic-product.md)
+- [Schwartz radial lift and Fourier-odd detuning](schwartz-radial-lift-and-fourier-odd-detuning.md)
 - [The explicit detuned attaining functional](explicit-attaining-functional.md)
 
 ## Results
@@ -29,3 +29,7 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Attainment by the explicit detuned Fourier-odd functional](attainment-by-detuned-functional.md)
 - [The large-charge primary-gap bound for admissible theories](primary-gap-bound-for-theories.md)
 - [Rigidity of the limiting zero law for slope-attaining functionals](rigidity-of-the-zero-law.md)
+- [Weighted mass bound on the strip edges](cardy-strip-edge-bound.md)
+- [Real-axis slit-strip bound with explicit tip dependence](real-axis-slit-strip-bound.md)
+- [Negative Cardy mass at a weakly feasible threshold](weak-feasibility-half-mass.md)
+- [Compactly supported temperature distributions give odd radial functionals](finite-order-crossing-functionals.md)

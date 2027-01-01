@@ -32,3 +32,4 @@ Represent the bounded key family and its measures at the same indices before con
 - [Rejection runtime and accepted laws](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L14896-L14963)
 - [Computed coarse/rejection product and branch guard](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L14971-L15066)
 - [Full law and accepted projection](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L15155-L15205)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

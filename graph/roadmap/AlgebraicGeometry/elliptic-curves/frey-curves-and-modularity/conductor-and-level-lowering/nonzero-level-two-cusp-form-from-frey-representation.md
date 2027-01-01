@@ -12,10 +12,6 @@ For every Frey package, if its rational Frey curve is modular in the good-prime 
 - [Realization at a Frey conductor level](residual-modularity-at-a-frey-conductor-level.md)
 - [Lowering from a Frey conductor level](nonzero-level-two-cusp-form-from-frey-conductor-level.md)
 
-## Expansion
-
-Pass through conductor-supported residual modularity, keeping the source’s explicit modularity premise.
-
 ## Conventions
 
 For the input carrier and the integral-to-rational comparison, see [Frey packages and their models](../trace-modularity-and-lifting/normalized-fermat-solutions-and-frey-curves.md).

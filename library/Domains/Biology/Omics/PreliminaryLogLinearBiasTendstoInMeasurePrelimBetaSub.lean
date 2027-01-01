@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Omics.PreliminaryLogLinearBias
+import MathlibExt.Probability.Moments.WeightedSumVariance
+import MathlibExt.Probability.Statistics.SampleMeanSquaredDeviation
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import Mathlib.MeasureTheory.Function.LpSeminorm.SMul
@@ -42,6 +44,7 @@ namespace WantedExt.Biology.Omics.PreliminaryLogLinearBiasWanted
 open Filter MeasureTheory ProbabilityTheory Matrix
 open scoped Topology BigOperators
 open Domains.Biology.Omics.PreliminaryLogLinearBias MathlibExt.Probability.Statistics.LinearModel
+open MathlibExt.Probability.FiniteProbability (sampleMean_eq_sum_div sum_sq_sub_sampleMean_le)
 
 -- Helper: sum of squared OLS row equals Gram inverse diagonal, unconditionally.
 private theorem sum_sq_olsMatrix_eq {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
@@ -80,80 +83,25 @@ private theorem prelimBeta_sub_eq {ι κ τ : Type*} [Fintype ι] [DecidableEq �
   rw [prelimBeta_eq_olsEstimator hX, hfun, olsEstimator_add hX, commonShift, mulVec_add]
   abel
 -- Centered OLS error as a linear combination of the raw errors.
-private theorem centered_ols_eq_sum {κ : Type*} [Fintype κ] [DecidableEq κ] (n : ℕ)
-    (X : Matrix (Fin n) κ ℝ) (e : Fin n → ℝ) (k : κ) :
-    (olsMatrix X *ᵥ (fun i => e i - 𝔼 i', e i')) k =
-      ∑ i, (olsMatrix X k i - (∑ i', olsMatrix X k i') / (n : ℝ)) * e i := by
-  by_cases hn : n = 0
-  · subst hn
-    simp
-  · have hcard : (Fintype.card (Fin n) : ℝ) = (n : ℝ) := by
-      rw [Fintype.card_fin]
-    have hexp : (𝔼 i', e i') = (∑ i', e i') / (n : ℝ) := by
-      rw [Fintype.expect_eq_sum_div_card, hcard]
-    simp only [Matrix.mulVec, dotProduct, hexp, mul_sub, Finset.sum_sub_distrib]
-    have hRHS : (∑ i, (olsMatrix X k i - (∑ i', olsMatrix X k i') / (n : ℝ)) * e i) =
-        (∑ i, olsMatrix X k i * e i) -
-          ((∑ i', olsMatrix X k i') / (n : ℝ)) * (∑ i, e i) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => by ring
-    have hLHS2 : (∑ x, olsMatrix X k x * ((∑ i', e i') / (n : ℝ))) =
-        (∑ i', olsMatrix X k i') * ((∑ i', e i') / (n : ℝ)) := by
-      rw [Finset.sum_mul]
-    rw [hRHS, hLHS2]
-    congr 1
-    ring
-private theorem sum_sq_sub_mean_le {κ : Type*} [Fintype κ] [DecidableEq κ] (n : ℕ)
-    (X : Matrix (Fin n) κ ℝ) (k : κ) :
-    ∑ i, (olsMatrix X k i - (∑ i', olsMatrix X k i') / (n : ℝ)) ^ 2 ≤
-      ∑ i, olsMatrix X k i ^ 2 := by
-  by_cases hn : n = 0
-  · subst hn
-    simp
-  · have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn
-    have hexpand : (∑ i, (olsMatrix X k i - (∑ i', olsMatrix X k i') / (n : ℝ)) ^ 2) =
-        (∑ i, olsMatrix X k i ^ 2) -
-          (∑ i', olsMatrix X k i') ^ 2 / (n : ℝ) := by
-      have h1 : ∀ i : Fin n, (olsMatrix X k i - (∑ i', olsMatrix X k i') / (n : ℝ)) ^ 2 =
-          olsMatrix X k i ^ 2 -
-            2 * ((∑ i', olsMatrix X k i') / (n : ℝ)) * olsMatrix X k i +
-            ((∑ i', olsMatrix X k i') / (n : ℝ)) ^ 2 := by
-        intro i
-        ring
-      simp only [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-      have h2 : (∑ i : Fin n, 2 * ((∑ i', olsMatrix X k i') / (n : ℝ)) * olsMatrix X k i) =
-          2 * ((∑ i', olsMatrix X k i') / (n : ℝ)) * (∑ i', olsMatrix X k i') := by
-        rw [Finset.mul_sum]
-      have h3 : (∑ _i : Fin n, ((∑ i', olsMatrix X k i') / (n : ℝ)) ^ 2) =
-          (n : ℝ) * (((∑ i', olsMatrix X k i') / (n : ℝ)) ^ 2) := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      rw [h2, h3]
-      field_simp
-      ring
-    rw [hexpand]
-    have hnonneg : 0 ≤ (∑ i', olsMatrix X k i') ^ 2 / (n : ℝ) := by
-      apply div_nonneg (sq_nonneg _)
-      exact Nat.cast_nonneg _
-    linarith
+private theorem centered_ols_eq_sum {ι κ τ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    [DecidableEq κ] (X : Matrix ι κ ℝ) (e : ι → τ → ℝ) (j : τ) (k : κ) :
+    (olsMatrix X *ᵥ (fun i => sampleCenter e i j)) k =
+      ∑ i, (olsMatrix X * centering ι) k i * e i j :=
+  congrFun (mulVec_mulVec (fun i => e i j) (olsMatrix X) (centering ι)) k
+-- Centering the rows of the OLS matrix does not increase their sums of squares.
+private theorem sum_sq_olsMatrix_mul_centering_le {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] (X : Matrix ι κ ℝ) (k : κ) :
+    ∑ i, (olsMatrix X * centering ι) k i ^ 2 ≤ ((Xᵀ * X)⁻¹ k k) := by
+  simp only [← sum_sq_olsMatrix_eq, mul_centering_apply, ← sampleMean_eq_sum_div]
+  simpa only [sub_zero] using sum_sq_sub_sampleMean_le (olsMatrix X k) 0
 -- Each coordinate of the centered OLS error is square-integrable.
 private theorem memLp_centered_ols {κ τ : Type*} [Fintype κ] [DecidableEq κ]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (X : (n : ℕ) → Matrix (Fin n) κ ℝ) (e : (n : ℕ) → Ω → Fin n → τ → ℝ) (j : τ)
     (hL2 : ∀ n i, MemLp (fun ω => e n ω i j) 2 μ) (n : ℕ) (k : κ) :
     MemLp (fun ω => (olsMatrix (X n) *ᵥ (fun i => sampleCenter (e n ω) i j)) k) 2 μ := by
-  have hfun : (fun ω => (olsMatrix (X n) *ᵥ (fun i => sampleCenter (e n ω) i j)) k) =
-      (∑ i : Fin n, fun ω =>
-        (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) * e n ω i j) := by
-    funext ω
-    have hcent : ∀ i : Fin n, sampleCenter (e n ω) i j =
-        (fun i' => e n ω i' j) i - 𝔼 i', (fun i' => e n ω i' j) i' := by
-      intro i
-      exact meanCenter_apply _ _
-    simp only [hcent]
-    rw [centered_ols_eq_sum]
-    simp only [Finset.sum_apply]
-  rw [hfun]
-  exact memLp_finsetSum' _ fun i _ => (hL2 n i).const_mul _
+  simp only [centered_ols_eq_sum]
+  exact memLp_finsetSum _ fun i _ => (hL2 n i).const_mul _
 -- Each coordinate of the centered OLS error has mean zero.
 private theorem integral_centered_ols {κ τ : Type*} [Fintype κ] [DecidableEq κ]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -161,17 +109,8 @@ private theorem integral_centered_ols {κ τ : Type*} [Fintype κ] [DecidableEq 
     (hL2 : ∀ n i, MemLp (fun ω => e n ω i j) 2 μ)
     (hmean : ∀ n i, ∫ ω, e n ω i j ∂μ = 0) (n : ℕ) (k : κ) :
     ∫ ω, (olsMatrix (X n) *ᵥ (fun i => sampleCenter (e n ω) i j)) k ∂μ = 0 := by
-  have hfun : (fun ω => (olsMatrix (X n) *ᵥ (fun i => sampleCenter (e n ω) i j)) k) =
-      (fun ω => ∑ i : Fin n,
-        (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) * e n ω i j) := by
-    funext ω
-    have hcent : ∀ i : Fin n, sampleCenter (e n ω) i j =
-        (fun i' => e n ω i' j) i - 𝔼 i', (fun i' => e n ω i' j) i' := by
-      intro i
-      exact meanCenter_apply _ _
-    simp only [hcent]
-    rw [centered_ols_eq_sum]
-  rw [hfun, integral_finsetSum _]
+  simp only [centered_ols_eq_sum]
+  rw [integral_finsetSum _]
   · simp only [integral_const_mul, hmean, mul_zero, Finset.sum_const_zero]
   · intro i _
     exact ((hL2 n i).const_mul _).integrable (by norm_num)
@@ -184,71 +123,15 @@ private theorem variance_centered_ols_le {κ τ : Type*} [Fintype κ] [Decidable
     (hvar : ∀ n i, variance (fun ω => e n ω i j) μ ≤ C) (n : ℕ) (k : κ) :
     variance (fun ω => (olsMatrix (X n) *ᵥ (fun i => sampleCenter (e n ω) i j)) k) μ ≤
       C * (((X n)ᵀ * X n)⁻¹ k k) := by
-  -- Rewrite as a sum of scaled independent errors.
-  have hfun : (fun ω => (olsMatrix (X n) *ᵥ (fun i => sampleCenter (e n ω) i j)) k) =
-      (∑ i : Fin n, fun ω =>
-        (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) * e n ω i j) := by
-    funext ω
-    have hcent : ∀ i : Fin n, sampleCenter (e n ω) i j =
-        (fun i' => e n ω i' j) i - 𝔼 i', (fun i' => e n ω i' j) i' := by
-      intro i
-      exact meanCenter_apply _ _
-    simp only [hcent]
-    rw [centered_ols_eq_sum]
-    simp only [Finset.sum_apply]
-  rw [hfun]
-  -- Independence of the scaled errors.
-  have hmeas : ∀ i : Fin n,
-      Measurable (fun x : ℝ =>
-        (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) * x) := by
-    intro i
-    exact measurable_id.const_mul _
-  have hcomp := (hindep n).comp
-    (fun i x => (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) * x)
-    hmeas
-  have hpair : Set.Pairwise (↑(Finset.univ : Finset (Fin n)) : Set (Fin n))
-      (fun a b => IndepFun
-        (fun ω => (olsMatrix (X n) k a - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) *
-          e n ω a j)
-        (fun ω => (olsMatrix (X n) k b - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) *
-          e n ω b j) μ) := by
-    intro x _ y _ hxy
-    exact hcomp.indepFun hxy
-  have hmem : ∀ i ∈ (Finset.univ : Finset (Fin n)),
-      MemLp (fun ω => (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) *
-        e n ω i j) 2 μ := by
-    intro i _
-    exact (hL2 n i).const_mul _
-  have hvarsum := IndepFun.variance_sum hmem hpair
-  rw [hvarsum]
-  -- Bound each term and the coefficient sum.
-  have hterm : ∀ i : Fin n,
-      variance (fun ω => (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) *
-        e n ω i j) μ =
-        (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) ^ 2 *
-          variance (fun ω => e n ω i j) μ := by
-    intro i
-    exact variance_const_mul _ _ _
-  simp only [hterm]
-  have hle : (∑ i : Fin n, (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) ^ 2 *
-      variance (fun ω => e n ω i j) μ) ≤
-      (∑ i : Fin n, (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) ^ 2) * C := by
-    rw [Finset.sum_mul]
-    exact Finset.sum_le_sum fun i _ =>
-      mul_le_mul_of_nonneg_left (hvar n i) (sq_nonneg _)
-  have hcoeff : (∑ i : Fin n,
-      (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) ^ 2) ≤
-      ((X n)ᵀ * X n)⁻¹ k k := by
-    calc (∑ i : Fin n, (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) ^ 2)
-        ≤ ∑ i, olsMatrix (X n) k i ^ 2 := sum_sq_sub_mean_le n (X n) k
-      _ = ((X n)ᵀ * X n)⁻¹ k k := sum_sq_olsMatrix_eq (X n) k
-  calc (∑ i : Fin n, (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) ^ 2 *
-      variance (fun ω => e n ω i j) μ)
-      ≤ (∑ i : Fin n, (olsMatrix (X n) k i - (∑ i', olsMatrix (X n) k i') / (n : ℝ)) ^ 2) * C :=
-        hle
-    _ ≤ (((X n)ᵀ * X n)⁻¹ k k) * C :=
-        mul_le_mul_of_nonneg_right hcoeff hC
-    _ = C * (((X n)ᵀ * X n)⁻¹ k k) := by ring
+  simp only [centered_ols_eq_sum]
+  rw [variance_sum_const_mul_of_pairwise_indepFun (hL2 n) fun _ _ h => (hindep n).indepFun h]
+  calc ∑ i, (olsMatrix (X n) * centering (Fin n)) k i ^ 2 * variance (fun ω => e n ω i j) μ
+      ≤ ∑ i, (olsMatrix (X n) * centering (Fin n)) k i ^ 2 * C :=
+        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hvar n i) (sq_nonneg _)
+    _ = C * ∑ i, (olsMatrix (X n) * centering (Fin n)) k i ^ 2 := by
+        rw [← Finset.sum_mul, mul_comm]
+    _ ≤ C * (((X n)ᵀ * X n)⁻¹ k k) :=
+        mul_le_mul_of_nonneg_left (sum_sq_olsMatrix_mul_centering_le (X n) k) hC
 /-- **Consistency of the preliminary coefficient estimators.** Let $\mu$ be a probability
 measure. For each sample size $n$ let $X_n$ be an $n\times p$ design matrix whose column $k_0$ is
 the intercept ($x_{n,ik_0}=1$), with $X_n^{\mathsf T}X_n$ invertible for all large $n$ and every

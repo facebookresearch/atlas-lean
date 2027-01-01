@@ -12,8 +12,23 @@ Impartiality lets an agent's ballot decide between other candidates but never hi
 - [No impartial nomination rule satisfies both unanimity axioms](no-impartial-rule-satisfies-both-unanimities.md)
 - [A unanimous nominee wins with probability (n − 1)/n under symmetric impartial rules](symmetric-impartial-rules-and-unanimous-nominees.md): the randomized step
 - [No monotone impartial nomination rule excludes no one and is negatively unanimous](no-monotone-impartial-rule-excludes-no-one-and-is-negatively-unanimous.md): the corollary for monotone rules
-- [Nomination rules and their axioms](nomination-rule.md): the model and the axioms
-- [Randomized nomination rules and symmetrization](randomized-nomination-rule.md): the randomized model
+- [Nomination profiles](nomination-profile.md)
+- [Nomination rules](nomination-rule.md)
+- [Nomination scores](nomination-score.md)
+- [Changing one nomination](ballot-update.md)
+- [Renaming the agents in a nomination profile](profile-renaming.md)
+- [Randomized nomination rules](randomized-rule.md)
+- [The randomized rule of a nomination rule](randomized-rule-of-a-nomination-rule.md)
+- [Impartiality of a randomized nomination rule](randomized-impartiality.md)
+- [Negative unanimity of a randomized nomination rule](randomized-negative-unanimity.md)
+- [Symmetry of a randomized nomination rule](randomized-symmetry.md)
+- [Symmetrization of a randomized nomination rule](symmetrization.md)
+- [Impartiality of a nomination rule](impartiality.md)
+- [Positive unanimity of a nomination rule](positive-unanimity.md)
+- [Negative unanimity of a nomination rule](negative-unanimity.md)
+- [No exclusion by a nomination rule](no-exclusion.md)
+- [Monotonicity of a nomination rule](monotonicity.md)
+- [Anonymous ballots for a nomination rule](anonymous-ballots.md)
 
 ## Sources
 

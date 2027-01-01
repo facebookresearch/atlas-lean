@@ -217,18 +217,18 @@ private theorem chordIdx_mem_lower {n m : ℕ} (hm : 0 < m) :
     (Nat.zero_le n) (by rw [ballVol_zero]; omega)
   exact h
 
-private theorem chordIdx_mem_upper {n m : ℕ} :
-    m < ballVol n (chordIdx n m + 1) ∨ chordIdx n m = n := by
-  by_cases h : chordIdx n m < n
-  · left
-    by_contra hc
-    have hle : ballVol n (chordIdx n m + 1) ≤ m := Nat.le_of_not_gt hc
-    have hlt : chordIdx n m + 1 ≤ chordIdx n m :=
-      Nat.le_findGreatest (by omega) hle
+/-- For `m ≠ 0` and `m < 2 ^ n`, the chord index `i = chordIdx n m` satisfies `i < n` and
+`ballVol n i ≤ m < ballVol n (i + 1)`. -/
+private theorem chordIdx_spec {n m : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n) :
+    chordIdx n m < n ∧ ballVol n (chordIdx n m) ≤ m ∧ m < ballVol n (chordIdx n m + 1) := by
+  have hlo := chordIdx_mem_lower (n := n) (Nat.pos_of_ne_zero hm0)
+  have hidx : chordIdx n m < n := by
+    refine lt_of_le_of_ne (chordIdx_le n m) fun heq => ?_
+    rw [heq, ballVol_eq_pow le_rfl] at hlo
     omega
-  · right
-    have hle := chordIdx_le n m
-    omega
+  refine ⟨hidx, hlo, Nat.lt_of_not_ge fun hc => ?_⟩
+  have hle : chordIdx n m + 1 ≤ chordIdx n m := Nat.le_findGreatest hidx hc
+  omega
 
 private theorem chordSlope_mul (n j : ℕ) (h : j + 1 ≤ n) :
     chordSlope n j * (n.choose (j + 1) : ℚ) = (n.choose (j + 2) : ℚ) := by
@@ -264,18 +264,7 @@ private theorem chord_eq_of_mem {n m j : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n)
     (hj : j < n) (hlo : ballVol n j ≤ m) (hhi : m ≤ ballVol n (j + 1)) :
     chord n m = (ballVol n (j + 1) : ℚ)
       + chordSlope n j * ((m : ℚ) - (ballVol n j : ℚ)) := by
-  have hidx : chordIdx n m < n := by
-    by_contra hc
-    have hle := chordIdx_le n m
-    have heq : chordIdx n m = n := by omega
-    have hlo' := chordIdx_mem_lower (n := n) (m := m) (by omega)
-    rw [heq, ballVol_eq_pow le_rfl] at hlo'
-    omega
-  have hup : m < ballVol n (chordIdx n m + 1) := by
-    rcases chordIdx_mem_upper (n := n) (m := m) with h | h
-    · exact h
-    · omega
-  have hlo' := chordIdx_mem_lower (n := n) (m := m) (by omega)
+  obtain ⟨hidx, hlo', -⟩ := chordIdx_spec hm0 hlt
   have hle_j : j ≤ chordIdx n m :=
     Nat.le_findGreatest (P := fun j => ballVol n j ≤ m) (by omega) hlo
   unfold chord
@@ -316,18 +305,27 @@ private theorem chordSlope_nonneg (n j : ℕ) : 0 ≤ chordSlope n j := by
   unfold chordSlope
   positivity
 
+/-- For `m ≠ 0`, `ballVol n (i + 1) ≤ chord n m`, where `i = chordIdx n m`. -/
+private theorem ballVol_le_chord {n m : ℕ} (hm0 : m ≠ 0) :
+    (ballVol n (chordIdx n m + 1) : ℚ) ≤ chord n m := by
+  have hlo : (ballVol n (chordIdx n m) : ℚ) ≤ m := by
+    exact_mod_cast chordIdx_mem_lower (Nat.pos_of_ne_zero hm0)
+  rw [chord, ite_eq_right hm0]
+  linarith [mul_nonneg (chordSlope_nonneg n (chordIdx n m)) (sub_nonneg.mpr hlo)]
+
+/-- For `m ≠ 0` and `m < 2 ^ n`, `chord n m ≤ ballVol n (i + 2)`, where `i = chordIdx n m`. -/
+private theorem chord_le_ballVol {n m : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n) :
+    chord n m ≤ (ballVol n (chordIdx n m + 2) : ℚ) := by
+  obtain ⟨hidx, -, hup⟩ := chordIdx_spec hm0 hlt
+  have hup' : (m : ℚ) ≤ ballVol n (chordIdx n m + 1) := by exact_mod_cast hup.le
+  rw [chord, ite_eq_right hm0, ← chordSlope_cont hidx]
+  gcongr
+  exact chordSlope_nonneg n _
+
 private theorem chord_nonneg (n m : ℕ) : 0 ≤ chord n m := by
-  unfold chord
-  split_ifs with h0
-  · exact le_rfl
-  · have hlo := chordIdx_mem_lower (n := n) (m := m) (by omega)
-    have hs := chordSlope_nonneg n (chordIdx n m)
-    have hV : (0 : ℚ) ≤ (ballVol n (chordIdx n m + 1) : ℚ) := by positivity
-    have hdiff : (0 : ℚ) ≤ (m : ℚ) - (ballVol n (chordIdx n m) : ℚ) := by
-      have hle : (ballVol n (chordIdx n m) : ℚ) ≤ (m : ℚ) := by exact_mod_cast hlo
-      linarith
-    have hmul := mul_nonneg hs hdiff
-    linarith
+  by_cases hm0 : m = 0
+  · rw [chord, ite_eq_left hm0]
+  · exact (Nat.cast_nonneg _).trans (ballVol_le_chord hm0)
 
 private theorem chord_eq_pow {n m : ℕ} (h : 2 ^ n ≤ m) :
     chord n m = (((2 ^ n : ℕ)) : ℚ) := by
@@ -385,93 +383,23 @@ private theorem chordSlope_eq (n j : ℕ) (h : j + 1 ≤ n) :
     rw [c2, e0]
     simp only [Nat.cast_zero, zero_div]
 
-private theorem ballVol_pascal_pred {n c : ℕ} (hc : 1 ≤ c) :
-    ballVol (n + 1) c = ballVol n c + ballVol n (c - 1) := by
-  have h := ballVol_pascal n (c - 1)
-  have e : c - 1 + 1 = c := by omega
-  rwa [e] at h
+/-- If `j + 1 ≤ n`, passing from `n` to `n + 1` raises the slope on interval `j` by
+`1 / (j + 2)`. -/
+private theorem chordSlope_succ_left {n j : ℕ} (h : j + 1 ≤ n) :
+    chordSlope (n + 1) j = chordSlope n j + 1 / ((j : ℚ) + 2) := by
+  rw [chordSlope_eq n j h, chordSlope_eq (n + 1) j (by omega), Nat.cast_sub h,
+    Nat.cast_sub (by omega)]
+  push_cast
+  ring
 
-private theorem chordSlope_caseB {n c : ℕ} (hc1 : 1 ≤ c) (hcn : c + 1 ≤ n) :
-    chordSlope (n + 1) c ≤ chordSlope n (c - 1) := by
-  have hs1 := chordSlope_eq (n + 1) c (by omega)
-  have hs2 := chordSlope_eq n (c - 1) (by omega)
-  have e1 : (n + 1) - (c + 1) = n - c := by omega
-  have e2 : n - (c - 1 + 1) = n - c := by omega
-  have e3 : c - 1 + 2 = c + 1 := by omega
-  rw [e1] at hs1
-  rw [e2, e3] at hs2
-  rw [hs1, hs2]
-  have hB1 : (0 : ℚ) < (((c + 1 : ℕ)) : ℚ) := by
-    exact_mod_cast (by omega : 0 < c + 1)
-  have hB2 : (0 : ℚ) < (((c + 2 : ℕ)) : ℚ) := by
-    exact_mod_cast (by omega : 0 < c + 2)
-  rw [div_le_div_iff₀ hB2 hB1]
-  have hle : (((c + 1 : ℕ)) : ℚ) ≤ (((c + 2 : ℕ)) : ℚ) := by
-    exact_mod_cast (by omega : c + 1 ≤ c + 2)
-  have hA : (0 : ℚ) ≤ (((n - c : ℕ)) : ℚ) := by positivity
-  exact mul_le_mul_of_nonneg_left hle hA
-
-private theorem chordSlope_caseHi {n c : ℕ} (hcn : c + 1 ≤ n) :
-    chordSlope n c ≤ chordSlope (n + 1) c := by
-  have hs1 := chordSlope_eq n c hcn
-  have hs2 := chordSlope_eq (n + 1) c (by omega)
-  rw [hs1, hs2]
-  have hB : (0 : ℚ) < (((c + 2 : ℕ)) : ℚ) := by
-    exact_mod_cast (by omega : 0 < c + 2)
-  rw [div_le_div_iff₀ hB hB]
-  have hle : n - (c + 1) ≤ (n + 1) - (c + 1) := by omega
-  have hleQ : (((n - (c + 1) : ℕ)) : ℚ) ≤ ((((n + 1) - (c + 1) : ℕ)) : ℚ) := by
-    exact_mod_cast hle
-  exact mul_le_mul_of_nonneg_right hleQ (le_of_lt hB)
-
-private theorem chordIdx_interval {n m : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n) :
-    ∃ c, c < n ∧ ballVol n c ≤ m ∧ m ≤ ballVol n (c + 1) := by
-  have hidx : chordIdx n m < n := by
-    by_contra hc
-    have hle := chordIdx_le n m
-    have heq : chordIdx n m = n := by omega
-    have hlo' := chordIdx_mem_lower (n := n) (m := m) (by omega)
-    rw [heq, ballVol_eq_pow le_rfl] at hlo'
-    omega
-  refine ⟨chordIdx n m, hidx,
-    chordIdx_mem_lower (n := n) (m := m) (by omega), ?_⟩
-  rcases chordIdx_mem_upper (n := n) (m := m) with h | h
-  · exact Nat.le_of_lt h
-  · omega
-
-private theorem choose_logConcave (m k : ℕ) (h : k + 1 ≤ m) :
-    (m.choose (k + 2)) * (m.choose k)
-      ≤ (m.choose (k + 1)) * (m.choose (k + 1)) := by
-  by_cases h2 : k + 2 ≤ m
-  · have eA := Nat.choose_succ_right_eq m k
-    have eB := Nat.choose_succ_right_eq m (k + 1)
-    rw [show k + 1 + 1 = k + 2 from rfl] at eB
-    have hsub : m - (k + 1) = m - k - 1 := by omega
-    rw [hsub] at eB
-    have hX : (0 : ℕ) < (m - k) * (k + 2) :=
-      Nat.mul_pos (by omega) (by omega)
-    have hY : (k + 1) * (m - k - 1) ≤ (m - k) * (k + 2) := by
-      calc (k + 1) * (m - k - 1) ≤ (k + 1) * (m - k) :=
-            Nat.mul_le_mul le_rfl (Nat.sub_le _ _)
-        _ = (m - k) * (k + 1) := by ring
-        _ ≤ (m - k) * (k + 2) := Nat.mul_le_mul le_rfl (by omega)
-    have hmul : (m.choose (k + 2) * m.choose k) * ((m - k) * (k + 2))
-        = ((m.choose (k + 1) * m.choose (k + 1)))
-          * ((k + 1) * (m - k - 1)) := by
-      calc (m.choose (k + 2) * m.choose k) * ((m - k) * (k + 2))
-          = (m.choose (k + 2) * (k + 2)) * (m.choose k * (m - k)) := by ring
-        _ = (m.choose (k + 1) * (m - k - 1)) * (m.choose (k + 1) * (k + 1)) := by
-            rw [eB, ← eA]
-        _ = ((m.choose (k + 1) * m.choose (k + 1)))
-            * ((k + 1) * (m - k - 1)) := by ring
-    have hle : (m.choose (k + 2) * m.choose k) * ((m - k) * (k + 2))
-        ≤ ((m.choose (k + 1) * m.choose (k + 1))) * ((m - k) * (k + 2)) := by
-      rw [hmul]
-      exact Nat.mul_le_mul le_rfl hY
-    exact le_of_mul_le_mul_right hle hX
-  · have hz : m.choose (k + 2) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [hz, zero_mul]
-    exact Nat.zero_le _
+/-- If `j + 1 ≤ n`, the slope for `n + 1` on interval `j + 1` is `1 - 1 / (j + 3)` times the
+slope for `n` on interval `j`. -/
+private theorem chordSlope_succ_succ {n j : ℕ} (h : j + 1 ≤ n) :
+    chordSlope (n + 1) (j + 1) = (1 - 1 / (((j + 1 : ℕ) : ℚ) + 2)) * chordSlope n j := by
+  rw [chordSlope_eq n j h, chordSlope_eq (n + 1) (j + 1) (by omega), Nat.add_sub_add_right]
+  push_cast
+  field_simp
+  ring
 
 private theorem chord_le_pow (n m : ℕ) : chord n m ≤ (((2 ^ n : ℕ)) : ℚ) := by
   by_cases h : 2 ^ n ≤ m
@@ -480,59 +408,8 @@ private theorem chord_le_pow (n m : ℕ) : chord n m ≤ (((2 ^ n : ℕ)) : ℚ)
     · unfold chord
       rw [ite_eq_left hm0]
       positivity
-    · have hlt : m < 2 ^ n := Nat.lt_of_not_ge h
-      have hidx : chordIdx n m < n := by
-        by_contra hc
-        have hle := chordIdx_le n m
-        have heq : chordIdx n m = n := by omega
-        have hlo' := chordIdx_mem_lower (n := n) (m := m) (by omega)
-        rw [heq, ballVol_eq_pow le_rfl] at hlo'
-        omega
-      have hlo := chordIdx_mem_lower (n := n) (m := m) (by omega)
-      have hup : m < ballVol n (chordIdx n m + 1) := by
-        rcases chordIdx_mem_upper (n := n) (m := m) with h' | h'
-        · exact h'
-        · omega
-      rw [chord_eq_of_mem hm0 hlt hidx hlo (Nat.le_of_lt hup)]
-      have hs := chordSlope_nonneg n (chordIdx n m)
-      have hmul := chordSlope_mul n (chordIdx n m) (by omega)
-      have hdiff : ((m : ℚ) - ballVol n (chordIdx n m) : ℚ)
-          ≤ ((ballVol n (chordIdx n m + 1) : ℕ) : ℚ)
-            - ballVol n (chordIdx n m) := by
-        have hle : (m : ℚ) ≤ (ballVol n (chordIdx n m + 1) : ℚ) := by
-          exact_mod_cast Nat.le_of_lt hup
-        linarith
-      have hC : ((ballVol n (chordIdx n m + 1) : ℕ) : ℚ)
-          - (ballVol n (chordIdx n m) : ℕ)
-          = (n.choose (chordIdx n m + 1) : ℚ) := by
-        have hq : ((ballVol n (chordIdx n m + 1) : ℕ) : ℚ)
-            = ((ballVol n (chordIdx n m) : ℕ) : ℚ)
-              + (n.choose (chordIdx n m + 1) : ℚ) := by
-          exact_mod_cast ballVol_succ n (chordIdx n m)
-        linarith
-      have hV2 : ballVol n (chordIdx n m + 2) ≤ 2 ^ n := ballVol_le_pow n _
-      have hstep : ballVol n (chordIdx n m + 1) + n.choose (chordIdx n m + 2)
-          = ballVol n (chordIdx n m + 2) := by
-        have h := ballVol_succ n (chordIdx n m + 1)
-        rw [show chordIdx n m + 1 + 1 = chordIdx n m + 2 from rfl] at h
-        exact h.symm
-      have hdiff' : ((m : ℚ) - ballVol n (chordIdx n m) : ℚ)
-          ≤ (n.choose (chordIdx n m + 1) : ℚ) := by
-        rw [← hC]
-        exact hdiff
-      have hle : chordSlope n (chordIdx n m) * ((m : ℚ) - ballVol n (chordIdx n m))
-          ≤ (n.choose (chordIdx n m + 2) : ℚ) := by
-        rw [← hmul]
-        exact mul_le_mul_of_nonneg_left hdiff' hs
-      have hfin : ((ballVol n (chordIdx n m + 1) : ℕ) : ℚ)
-          + (n.choose (chordIdx n m + 2) : ℚ) ≤ (((2 ^ n : ℕ)) : ℚ) := by
-        have heq : ((ballVol n (chordIdx n m + 1) : ℕ) : ℚ)
-            + (n.choose (chordIdx n m + 2) : ℚ)
-            = ((ballVol n (chordIdx n m + 2) : ℕ) : ℚ) := by
-          exact_mod_cast hstep
-        rw [heq]
-        exact_mod_cast hV2
-      linarith [hle]
+    · exact (chord_le_ballVol hm0 (Nat.lt_of_not_ge h)).trans
+        (by exact_mod_cast ballVol_le_pow n _)
 
 private theorem chord_zero (n : ℕ) : chord n 0 = 0 := by
   unfold chord
@@ -546,775 +423,120 @@ private theorem chord_mono {n a b : ℕ} (h : a ≤ b) : chord n a ≤ chord n b
   · by_cases hb : 2 ^ n ≤ b
     · rw [chord_eq_pow hb]
       exact chord_le_pow n a
-    · have hblt : b < 2 ^ n := Nat.lt_of_not_ge hb
+    · have hb0 : b ≠ 0 := by omega
       have halt : a < 2 ^ n := by omega
-      have ha0' : 0 < a := by omega
-      have hb0 : 0 < b := by omega
-      have hi : chordIdx n a < n := by
-        by_contra hc
-        have hle := chordIdx_le n a
-        have heq : chordIdx n a = n := by omega
-        have hlo' := chordIdx_mem_lower (n := n) (m := a) ha0'
-        rw [heq, ballVol_eq_pow le_rfl] at hlo'
-        omega
-      have hj : chordIdx n b < n := by
-        by_contra hc
-        have hle := chordIdx_le n b
-        have heq : chordIdx n b = n := by omega
-        have hlo' := chordIdx_mem_lower (n := n) (m := b) hb0
-        rw [heq, ballVol_eq_pow le_rfl] at hlo'
-        omega
-      have hia : ballVol n (chordIdx n a) ≤ a :=
-        chordIdx_mem_lower (n := n) (m := a) ha0'
-      have hib : ballVol n (chordIdx n b) ≤ b :=
-        chordIdx_mem_lower (n := n) (m := b) hb0
-      have hua : a < ballVol n (chordIdx n a + 1) := by
-        rcases chordIdx_mem_upper (n := n) (m := a) with h' | h'
-        · exact h'
-        · omega
-      have hub : b < ballVol n (chordIdx n b + 1) := by
-        rcases chordIdx_mem_upper (n := n) (m := b) with h' | h'
-        · exact h'
-        · omega
-      have hij : chordIdx n a ≤ chordIdx n b := by
-        have hmem : ballVol n (chordIdx n a) ≤ b := by omega
-        exact Nat.le_findGreatest (P := fun j => ballVol n j ≤ b)
-          (chordIdx_le n a) hmem
-      rw [chord_eq_of_mem (n := n) (m := a) (j := chordIdx n a)
-        ha0 halt hi hia (Nat.le_of_lt hua)]
-      rw [chord_eq_of_mem (n := n) (m := b) (j := chordIdx n b)
-        (by omega) hblt hj hib (Nat.le_of_lt hub)]
-      by_cases heq : chordIdx n a = chordIdx n b
-      · rw [heq]
-        have hs := chordSlope_nonneg n (chordIdx n b)
-        have hle : ((a : ℚ) - ballVol n (chordIdx n b) : ℚ)
-            ≤ ((b : ℚ) - ballVol n (chordIdx n b) : ℚ) := by
-          have hab : (a : ℚ) ≤ (b : ℚ) := by exact_mod_cast h
-          linarith
-        have hmul := mul_le_mul_of_nonneg_left hle hs
-        linarith
-      · have hlt_ij : chordIdx n a < chordIdx n b := by omega
-        have hs_a := chordSlope_nonneg n (chordIdx n a)
-        have hs_b := chordSlope_nonneg n (chordIdx n b)
-        have hup_a : (ballVol n (chordIdx n a + 1) : ℚ)
-            + chordSlope n (chordIdx n a) * ((a : ℚ) - ballVol n (chordIdx n a))
-            ≤ (ballVol n (chordIdx n a + 2) : ℚ) := by
-          have hle : ((a : ℚ) - ballVol n (chordIdx n a) : ℚ)
-              ≤ ((ballVol n (chordIdx n a + 1) : ℕ) : ℚ)
-                - ballVol n (chordIdx n a) := by
-            have hab : (a : ℚ) ≤ (ballVol n (chordIdx n a + 1) : ℚ) := by
-              exact_mod_cast Nat.le_of_lt hua
-            linarith
-          have hmul_le : chordSlope n (chordIdx n a)
-              * ((a : ℚ) - ballVol n (chordIdx n a))
-              ≤ chordSlope n (chordIdx n a)
-                * (((ballVol n (chordIdx n a + 1) : ℕ) : ℚ)
-                  - ballVol n (chordIdx n a)) :=
-            mul_le_mul_of_nonneg_left hle hs_a
-          have hcont := chordSlope_cont (n := n) (j := chordIdx n a) (by omega)
-          linarith
-        have hlo_b : ((ballVol n (chordIdx n b + 1) : ℕ) : ℚ)
-            ≤ (ballVol n (chordIdx n b + 1) : ℚ)
-              + chordSlope n (chordIdx n b)
-                * ((b : ℚ) - ballVol n (chordIdx n b)) := by
-          have hdiff : (0 : ℚ) ≤ ((b : ℚ) - ballVol n (chordIdx n b) : ℚ) := by
-            have hle : (ballVol n (chordIdx n b) : ℚ) ≤ (b : ℚ) := by
-              exact_mod_cast hib
-            linarith
-          have hmul := mul_nonneg hs_b hdiff
-          linarith
-        have hVV : (ballVol n (chordIdx n a + 2) : ℚ)
-            ≤ (ballVol n (chordIdx n b + 1) : ℚ) := by
-          have hmono : ballVol n (chordIdx n a + 2)
-              ≤ ballVol n (chordIdx n b + 1) :=
-            ballVol_mono (by omega)
-          exact_mod_cast hmono
-        linarith [hup_a, hlo_b, hVV]
+      obtain ⟨hi, hia, -⟩ := chordIdx_spec ha0 halt
+      have hij : chordIdx n a ≤ chordIdx n b :=
+        Nat.le_findGreatest (P := fun j => ballVol n j ≤ b) hi.le (hia.trans h)
+      rcases hij.eq_or_lt with heq | hlt_ij
+      · rw [chord, chord, ite_eq_right ha0, ite_eq_right hb0, heq]
+        gcongr
+        exact chordSlope_nonneg n _
+      · calc chord n a ≤ (ballVol n (chordIdx n a + 2) : ℚ) := chord_le_ballVol ha0 halt
+          _ ≤ (ballVol n (chordIdx n b + 1) : ℚ) := by
+            exact_mod_cast ballVol_mono (by omega)
+          _ ≤ chord n b := ballVol_le_chord hb0
 
 /-- Chord combination across a cube split (Harper induction step inequality). -/
 private theorem chord_combine {n u v : ℕ} (hvu : v ≤ u) (hu : u ≤ 2 ^ n) :
     chord n u + max (u : ℚ) (chord n v) ≥ chord (n + 1) (u + v) := by
+  have hmaxu := le_max_left (u : ℚ) (chord n v)
+  have hmaxv := le_max_right (u : ℚ) (chord n v)
+  have h2n : (2 : ℕ) ^ (n + 1) = 2 ^ n + 2 ^ n := by ring
   by_cases hJ0 : u + v = 0
-  · have hu0 : u = 0 := by omega
-    have hv0 : v = 0 := by omega
-    rw [hu0, hv0, show (0 : ℕ) + 0 = 0 from rfl]
-    simp only [chord_zero, Nat.cast_zero, max_self, add_zero, le_refl]
-  · by_cases hJcap : 2 ^ (n + 1) ≤ u + v
-    · have h2n : (2 : ℕ) ^ (n + 1) = 2 * 2 ^ n := by rw [pow_succ]; ring
-      have hu2 : u = 2 ^ n := by omega
-      have hv2 : v = 2 ^ n := by omega
-      have e1 : (2 : ℕ) ^ n + 2 ^ n = 2 ^ (n + 1) := by rw [pow_succ]; ring
-      rw [hu2, hv2, e1, chord_eq_pow (n := n + 1) (m := 2 ^ (n + 1)) le_rfl,
-        chord_eq_pow (n := n) (m := 2 ^ n) le_rfl]
-      have e1q : ((2 ^ n : ℕ) : ℚ) + ((2 ^ n : ℕ) : ℚ)
-          = ((2 ^ (n + 1) : ℕ) : ℚ) := by exact_mod_cast e1
-      simp only [max_self]
-      linarith [e1q]
-    · have hJlt : u + v < 2 ^ (n + 1) := Nat.lt_of_not_ge hJcap
-      have hJpos : 0 < u + v := by omega
-      obtain ⟨c, hc_lt, hc_lo, hc_hi⟩ := chordIdx_interval (n := n + 1) (m := u + v)
-        (by omega) hJlt
-      by_cases hcn : c = n
-      · rw [hcn] at hc_lo hc_hi
-        have hUn : ballVol (n + 1) n = 2 ^ (n + 1) - 1 := by
-          have h1 := ballVol_eq_pow (n := n + 1) (k := n + 1) le_rfl
-          have h2 := ballVol_succ (n + 1) n
-          have h3 : (n + 1).choose (n + 1) = 1 := Nat.choose_self _
-          omega
-        have h2n : (2 : ℕ) ^ (n + 1) = 2 * 2 ^ n := by rw [pow_succ]; ring
-        have hu2 : u = 2 ^ n := by omega
-        rw [hu2, chord_eq_pow (n := n) (m := 2 ^ n) le_rfl]
-        have hmax : max ((2 ^ n : ℕ) : ℚ) (chord n v) = ((2 ^ n : ℕ) : ℚ) :=
-          max_eq_left (chord_le_pow n v)
-        rw [hmax]
-        have e1 : (2 : ℕ) ^ n + 2 ^ n = 2 ^ (n + 1) := by rw [pow_succ]; ring
-        have e1q : ((2 ^ n : ℕ) : ℚ) + ((2 ^ n : ℕ) : ℚ)
-            = ((2 ^ (n + 1) : ℕ) : ℚ) := by exact_mod_cast e1
-        rw [e1q]
-        exact chord_le_pow (n + 1) (2 ^ n + v)
-      · have hcn' : c < n := by omega
-        by_cases hB : u < ballVol n c
-        · have hc1 : 1 ≤ c := by
-            by_contra hc0
-            have hc0' : c = 0 := by omega
-            rw [hc0'] at hB
-            have hW0 := ballVol_zero n
-            omega
-          have hU := ballVol_pascal n c
-          have hUpred := ballVol_pascal_pred (n := n) (c := c) hc1
-          have hv_lo : ballVol n (c - 1) < v := by omega
-          have ecm1 : c - 1 + 1 = c := by omega
-          have ecm2 : c - 1 + 2 = c + 1 := by omega
-          have hu_int : ballVol n (c - 1) ≤ u ∧ u ≤ ballVol n c := by
-            constructor
-            · omega
-            · exact Nat.le_of_lt hB
-          have hv_int : ballVol n (c - 1) ≤ v ∧ v ≤ ballVol n c := by
-            constructor
-            · exact Nat.le_of_lt hv_lo
-            · omega
-          have hu_lt : u < 2 ^ n := by
-            calc u < ballVol n c := hB
-              _ ≤ ballVol n n := ballVol_mono (by omega)
-              _ = 2 ^ n := ballVol_eq_pow le_rfl
-          have hv_lt : v < 2 ^ n := by omega
-          have hu0 : u ≠ 0 := by omega
-          have hv0 : v ≠ 0 := by omega
-          have hu_hi : u ≤ ballVol n (c - 1 + 1) := by
-            rw [ecm1]
-            exact hu_int.2
-          have hv_hi : v ≤ ballVol n (c - 1 + 1) := by
-            rw [ecm1]
-            exact hv_int.2
-          have hcu := chord_eq_of_mem (n := n) (m := u) (j := c - 1) hu0 hu_lt
-            (by omega) hu_int.1 hu_hi
-          rw [ecm1] at hcu
-          have hcv := chord_eq_of_mem (n := n) (m := v) (j := c - 1) hv0 hv_lt
-            (by omega) hv_int.1 hv_hi
-          rw [ecm1] at hcv
-          have hmax : max (u : ℚ) (chord n v) = chord n v := by
-            apply max_eq_right
-            rw [hcv]
-            have hs := chordSlope_nonneg n (c - 1)
-            have hdiff : (0 : ℚ) ≤ ((v : ℚ) - ballVol n (c - 1)) := by
-              have hle : ((ballVol n (c - 1) : ℕ) : ℚ) ≤ (v : ℚ) := by
-                exact_mod_cast hv_int.1
-              linarith
-            have hmul := mul_nonneg hs hdiff
-            have huW : (u : ℚ) < ((ballVol n c : ℕ) : ℚ) := by exact_mod_cast hB
-            linarith
-          have hJU : chord (n + 1) (u + v)
-              = (ballVol (n + 1) (c + 1) : ℚ)
-                + chordSlope (n + 1) c
-                  * ((((u + v : ℕ)) : ℚ) - ballVol (n + 1) c) :=
-            chord_eq_of_mem (n := n + 1) (m := u + v) (j := c) (by omega) hJlt
-              (by omega) hc_lo hc_hi
-          have hJcast : ((((u + v : ℕ))) : ℚ) = (u : ℚ) + (v : ℚ) :=
-            Nat.cast_add u v
-          have hW1 : ballVol n c = ballVol n (c - 1) + n.choose c := by
-            have h := ballVol_succ n (c - 1)
-            rwa [ecm1] at h
-          have hmul' := chordSlope_mul n (c - 1) (by omega)
-          rw [ecm1, ecm2] at hmul'
-          have hslope : chordSlope (n + 1) c ≤ chordSlope n (c - 1) :=
-            chordSlope_caseB (n := n) (c := c) hc1 (by omega)
-          have hUq : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-              = ((ballVol n (c + 1) : ℕ) : ℚ) + ((ballVol n c : ℕ) : ℚ) := by
-            exact_mod_cast hU
-          have hUpredq : ((ballVol (n + 1) c : ℕ) : ℚ)
-              = ((ballVol n c : ℕ) : ℚ) + ((ballVol n (c - 1) : ℕ) : ℚ) := by
-            exact_mod_cast hUpred
-          have hW1q : ((ballVol n c : ℕ) : ℚ)
-              = ((ballVol n (c - 1) : ℕ) : ℚ) + ((n.choose c : ℕ) : ℚ) := by
-            exact_mod_cast hW1
-          have eUc : ((ballVol (n + 1) c : ℕ) : ℚ)
-              - 2 * ((ballVol n (c - 1) : ℕ) : ℚ)
-              = ((n.choose c : ℕ) : ℚ) := by linarith [hUpredq, hW1q]
-          have h0 : 2 * ((ballVol n c : ℕ) : ℚ)
-              + chordSlope n (c - 1)
-                * (((ballVol (n + 1) c : ℕ) : ℚ)
-                  - 2 * ((ballVol n (c - 1) : ℕ) : ℚ))
-              = ((ballVol (n + 1) (c + 1) : ℕ) : ℚ) := by
-            rw [eUc, hmul']
-            have hWc1 : ballVol n (c + 1) = ballVol n c + n.choose (c + 1) :=
-              ballVol_succ n c
-            have hWc1q : ((ballVol n (c + 1) : ℕ) : ℚ)
-                = ((ballVol n c : ℕ) : ℚ) + ((n.choose (c + 1) : ℕ) : ℚ) := by
-              exact_mod_cast hWc1
-            linarith [hUq, hWc1q]
-          have hval' : (chord n u + max (u : ℚ) (chord n v))
-              - chord (n + 1) (u + v)
-              = (chordSlope n (c - 1) - chordSlope (n + 1) c)
-                * ((((u + v : ℕ)) : ℚ) - ((ballVol (n + 1) c : ℕ) : ℚ)) := by
-            rw [hcu, hmax, hcv, hJU]
-            linear_combination h0 - (chordSlope n (c - 1)) * hJcast
-          have hslope_nn : 0 ≤ chordSlope n (c - 1) - chordSlope (n + 1) c := by
-            linarith [hslope]
-          have hJnn : (0 : ℚ)
-              ≤ ((((u + v : ℕ))) : ℚ) - ((ballVol (n + 1) c : ℕ) : ℚ) := by
-            have hle : ((ballVol (n + 1) c : ℕ) : ℚ)
-                ≤ ((((u + v : ℕ))) : ℚ) := by exact_mod_cast hc_lo
-            linarith
-          have hprod := mul_nonneg hslope_nn hJnn
-          linarith [hval', hprod]
-        · by_cases hHi : ballVol n (c + 1) ≤ u
-          · have hU := ballVol_pascal n c
-            have hvW : v ≤ ballVol n c := by omega
-            have hchordv : chord n v ≤ (u : ℚ) := by
-              calc chord n v ≤ chord n (ballVol n c) := chord_mono hvW
-                _ = (ballVol n (c + 1) : ℚ) := chord_ballVol hcn'
-                _ ≤ (u : ℚ) := by exact_mod_cast hHi
-            have hmax : max (u : ℚ) (chord n v) = (u : ℚ) := max_eq_left hchordv
-            have hchordu : ((ballVol n (c + 2) : ℕ) : ℚ) ≤ chord n u := by
-              by_cases hc1 : c + 1 < n
-              · have hcb := chord_ballVol (n := n) (j := c + 1) hc1
-                have e : c + 1 + 1 = c + 2 := rfl
-                rw [e] at hcb
-                rw [← hcb]
-                exact chord_mono hHi
-              · have hcn1 : c + 1 = n := by omega
-                have hu2 : u = 2 ^ n := by
-                  have hW : ballVol n (c + 1) = 2 ^ n := by
-                    rw [hcn1]
-                    exact ballVol_eq_pow le_rfl
-                  omega
-                rw [hu2, chord_eq_pow (n := n) (m := 2 ^ n) le_rfl]
-                have hle : ballVol n (c + 2) ≤ 2 ^ n := ballVol_le_pow n _
-                exact_mod_cast hle
-            have hJU : chord (n + 1) (u + v)
-                = (ballVol (n + 1) (c + 1) : ℚ)
-                  + chordSlope (n + 1) c
-                    * ((((u + v : ℕ)) : ℚ) - ballVol (n + 1) c) :=
-              chord_eq_of_mem (n := n + 1) (m := u + v) (j := c) (by omega) hJlt
-                (by omega) hc_lo hc_hi
-            rw [hJU, hmax]
-            have hs := chordSlope_nonneg (n + 1) c
-            have hmul := chordSlope_mul (n + 1) c (by omega)
-            have hJle : ((((u + v : ℕ)) : ℚ) - ballVol (n + 1) c : ℚ)
-                ≤ (((n + 1).choose (c + 1) : ℕ) : ℚ) := by
-              have h1 : ((((u + v : ℕ))) : ℚ)
-                  ≤ ((ballVol (n + 1) (c + 1) : ℕ) : ℚ) := by
-                exact_mod_cast hc_hi
-              have h2 : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                  - ((ballVol (n + 1) c : ℕ) : ℚ)
-                  = ((((n + 1).choose (c + 1) : ℕ)) : ℚ) := by
-                have hq : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                    = ((ballVol (n + 1) c : ℕ) : ℚ)
-                      + ((((n + 1).choose (c + 1) : ℕ)) : ℚ) := by
-                  exact_mod_cast ballVol_succ (n + 1) c
-                linarith
-              linarith
-            have hsJ : chordSlope (n + 1) c
-                * ((((u + v : ℕ)) : ℚ) - ballVol (n + 1) c)
-                ≤ ((((n + 1).choose (c + 2) : ℕ)) : ℚ) := by
-              rw [← hmul]
-              exact mul_le_mul_of_nonneg_left hJle hs
-            have hW2 : ballVol n (c + 2)
-                = ballVol n (c + 1) + n.choose (c + 2) := by
-              have h := ballVol_succ n (c + 1)
-              rwa [show c + 1 + 1 = c + 2 from rfl] at h
-            have hW1 : ballVol n (c + 1) = ballVol n c + n.choose (c + 1) :=
-              ballVol_succ n c
-            have hpas := Nat.choose_succ_succ' n (c + 1)
-            have hUq : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                = ((ballVol n (c + 1) : ℕ) : ℚ)
-                  + ((ballVol n c : ℕ) : ℚ) := by exact_mod_cast hU
-            have hW2q : ((ballVol n (c + 2) : ℕ) : ℚ)
-                = ((ballVol n (c + 1) : ℕ) : ℚ)
-                  + ((n.choose (c + 2) : ℕ) : ℚ) := by exact_mod_cast hW2
-            have hW1q : ((ballVol n (c + 1) : ℕ) : ℚ)
-                = ((ballVol n c : ℕ) : ℚ) + ((n.choose (c + 1) : ℕ) : ℚ) := by
-              exact_mod_cast hW1
-            have hpasq : ((((n + 1).choose (c + 2)) : ℕ) : ℚ)
-                = (((n.choose (c + 1)) : ℕ) : ℚ)
-                  + (((n.choose (c + 2)) : ℕ) : ℚ) := by exact_mod_cast hpas
-            have huW : ((ballVol n (c + 1) : ℕ) : ℚ) ≤ (u : ℚ) := by
-              exact_mod_cast hHi
-            linarith [hchordu, hsJ, hUq, hW2q, hW1q, hpasq, huW]
-          · have h1 : ballVol n c ≤ u := Nat.le_of_not_gt hB
-            have h2 : u < ballVol n (c + 1) := not_le.mp hHi
-            by_cases hvC : v ≤ ballVol n c
-            · by_cases hc0 : c = 0
-              · subst hc0
-                have hW0v : ballVol n 0 = 1 := ballVol_zero n
-                have hU0v : ballVol (n + 1) 0 = 1 := ballVol_zero (n + 1)
-                have hW1v : ballVol n 1 = n + 1 := by
-                  have h := ballVol_succ n 0
-                  have e01 : (0 : ℕ) + 1 = 1 := by omega
-                  rw [e01, ballVol_zero, Nat.choose_one_right] at h
-                  omega
-                have hU1v : ballVol (n + 1) 1 = n + 2 := by
-                  have h := ballVol_succ (n + 1) 0
-                  have e01 : (0 : ℕ) + 1 = 1 := by omega
-                  rw [e01, ballVol_zero, Nat.choose_one_right] at h
-                  omega
-                have hn1 : 1 ≤ n := hcn'
-                have hu_lt : u < 2 ^ n := by
-                  calc u < ballVol n 1 := h2
-                    _ ≤ ballVol n n := ballVol_mono (by omega)
-                    _ = 2 ^ n := ballVol_eq_pow le_rfl
-                have hu0 : u ≠ 0 := by omega
-                have hcu : chord n u = (ballVol n 1 : ℚ)
-                    + chordSlope n 0 * (((u : ℕ) : ℚ) - ballVol n 0) :=
-                  chord_eq_of_mem (n := n) (m := u) (j := 0) hu0 hu_lt
-                    (by omega) (by omega) (Nat.le_of_lt h2)
-                have hJU : chord (n + 1) (u + v)
-                    = (ballVol (n + 1) 1 : ℚ)
-                      + chordSlope (n + 1) 0
-                        * ((((u + v : ℕ)) : ℚ) - ballVol (n + 1) 0) :=
-                  chord_eq_of_mem (n := n + 1) (m := u + v) (j := 0) (by omega)
-                    hJlt (by omega) hc_lo hc_hi
-                have hJcast : ((((u + v : ℕ))) : ℚ) = (u : ℚ) + (v : ℚ) :=
-                  Nat.cast_add u v
-                have seq1 := chordSlope_eq n 0 hn1
-                have seq2 := chordSlope_eq (n + 1) 0 (by omega)
-                have i1 : n - (0 + 1) = n - 1 := by omega
-                have i2 : (0 : ℕ) + 2 = 2 := by omega
-                have i3 : (n + 1) - (0 + 1) = n := by omega
-                rw [i1, i2] at seq1
-                rw [i3, i2] at seq2
-                have hW1q : ((ballVol n 1 : ℕ) : ℚ) = (n : ℚ) + 1 := by
-                  exact_mod_cast hW1v
-                have hU1q : ((ballVol (n + 1) 1 : ℕ) : ℚ) = (n : ℚ) + 2 := by
-                  exact_mod_cast hU1v
-                have hW0q : ((ballVol n 0 : ℕ) : ℚ) = 1 := by
-                  exact_mod_cast hW0v
-                have hU0q : ((ballVol (n + 1) 0 : ℕ) : ℚ) = 1 := by
-                  exact_mod_cast hU0v
-                rcases Nat.eq_zero_or_pos v with rfl | hpos
-                · have hch0 : chord n 0 = 0 := chord_zero n
-                  have hmax0 : max (u : ℚ) (chord n 0) = (u : ℚ) := by
-                    rw [hch0]
-                    exact max_eq_left (by positivity)
-                  have hJu : chord (n + 1) u = (ballVol (n + 1) 1 : ℚ)
-                      + chordSlope (n + 1) 0
-                        * (((u : ℕ) : ℚ) - ballVol (n + 1) 0) :=
-                    chord_eq_of_mem (n := n + 1) (m := u) (j := 0) hu0
-                      (by
-                        have h2' : (2 : ℕ) ^ n < 2 ^ (n + 1) := by
-                          have hpos' : 0 < 2 ^ n := by positivity
-                          rw [pow_succ]
-                          omega
-                        omega)
-                      (by omega) (by omega) (by omega)
-                  rw [hcu, hmax0, add_zero, hJu, seq1, seq2, hW1q, hU1q, hW0q,
-                    hU0q]
-                  have hu1 : (1 : ℚ) ≤ (u : ℚ) := by
-                    have h1' : 1 ≤ u := by omega
-                    exact_mod_cast h1'
-                  have hnm1 : ((n - 1 : ℕ) : ℚ) = (n : ℚ) - 1 := by
-                    rw [Nat.cast_sub (by omega : 1 ≤ n)]
-                    simp
-                  nlinarith [hu1, hnm1]
-                · have hv1 : v = 1 := by omega
-                  subst hv1
-                  have hch1 : chord n 1 = ((ballVol n 1 : ℕ) : ℚ) := by
-                    have hcb := chord_ballVol (n := n) (j := 0) (by omega)
-                    rw [hW0v] at hcb
-                    exact hcb
-                  have hmax1 : max (u : ℚ) (chord n 1)
-                      = ((ballVol n 1 : ℕ) : ℚ) := by
-                    rw [hch1]
-                    exact max_eq_right (by exact_mod_cast Nat.le_of_lt h2)
-                  have hJ1 : chord (n + 1) (u + 1)
-                      = (ballVol (n + 1) 1 : ℚ)
-                        + chordSlope (n + 1) 0
-                          * ((((u + 1 : ℕ)) : ℚ) - ballVol (n + 1) 0) := by
-                    apply chord_eq_of_mem (n := n + 1) (m := u + 1) (j := 0)
-                    · omega
-                    · have h1 : u + 1 ≤ 2 ^ n := by omega
-                      have h2' : (2 : ℕ) ^ n < 2 ^ (n + 1) := by
-                        have hpos' : 0 < 2 ^ n := by positivity
-                        rw [pow_succ]
-                        omega
-                      omega
-                    · omega
-                    · omega
-                    · omega
-                  have hJc : ((((u + 1 : ℕ))) : ℚ) = (u : ℚ) + 1 := by
-                    rw [Nat.cast_add, Nat.cast_one]
-                  rw [hcu, hmax1, hJ1, seq1, seq2, hW1q, hU1q, hW0q, hU0q, hJc]
-                  have huW1 : (u : ℚ) ≤ (n : ℚ) + 1 := by
-                    have hW1v' : ballVol n (0 + 1) = n + 1 := hW1v
-                    have hle : u ≤ n + 1 := by omega
-                    exact_mod_cast hle
-                  have hnm1 : ((n - 1 : ℕ) : ℚ) = (n : ℚ) - 1 := by
-                    rw [Nat.cast_sub (by omega : 1 ≤ n)]
-                    simp
-                  nlinarith [huW1, hnm1]
-              · have hc1 : 1 ≤ c := by omega
-                have hU := ballVol_pascal n c
-                have hUpred := ballVol_pascal_pred (n := n) (c := c) hc1
-                have ecm1 : c - 1 + 1 = c := by omega
-                have ecm2 : c - 1 + 2 = c + 1 := by omega
-                have hu_lt : u < 2 ^ n := by
-                  calc u < ballVol n (c + 1) := h2
-                    _ ≤ ballVol n n := ballVol_mono (by omega)
-                    _ = 2 ^ n := ballVol_eq_pow le_rfl
-                have hu0 : u ≠ 0 := by
-                  have hWpos := ballVol_pos n c
-                  omega
-                have hcu : chord n u = (ballVol n (c + 1) : ℚ)
-                    + chordSlope n c * (((u : ℕ) : ℚ) - ballVol n c) :=
-                  chord_eq_of_mem (n := n) (m := u) (j := c) hu0 hu_lt hcn'
-                    h1 (Nat.le_of_lt h2)
-                have hJU : chord (n + 1) (u + v)
-                    = (ballVol (n + 1) (c + 1) : ℚ)
-                      + chordSlope (n + 1) c
-                        * ((((u + v : ℕ)) : ℚ) - ballVol (n + 1) c) :=
-                  chord_eq_of_mem (n := n + 1) (m := u + v) (j := c) (by omega)
-                    hJlt (by omega) hc_lo hc_hi
-                have hJcast : ((((u + v : ℕ))) : ℚ) = (u : ℚ) + (v : ℚ) :=
-                  Nat.cast_add u v
-                have hs1 := chordSlope_eq n c (by omega)
-                have hs2 := chordSlope_eq n (c - 1) (by omega)
-                have hsU := chordSlope_eq (n + 1) c (by omega)
-                have eN : (n + 1) - (c + 1) = n - c := by omega
-                rw [ecm1, ecm2] at hs2
-                rw [eN] at hsU
-                have hsub1 : ((n - (c + 1) : ℕ) : ℚ)
-                    = (n : ℚ) - (c : ℚ) - 1 := by
-                  have hle : c + 1 ≤ n := by omega
-                  have h1x : ((n - (c + 1) : ℕ) : ℚ)
-                      = (n : ℚ) - ((c + 1 : ℕ) : ℚ) := by
-                    rw [Nat.cast_sub hle]
-                  rw [h1x]
-                  push_cast
-                  ring
-                have hsub2 : ((n - c : ℕ) : ℚ) = (n : ℚ) - (c : ℚ) := by
-                  have hle : c ≤ n := by omega
-                  rw [Nat.cast_sub hle]
-                have d1ne : ((c + 1 : ℕ) : ℚ) ≠ 0 := by
-                  have hpos : (0 : ℚ) < ((c + 1 : ℕ) : ℚ) := by
-                    exact_mod_cast (by omega : 0 < c + 1)
-                  exact ne_of_gt hpos
-                have d2ne : ((c + 2 : ℕ) : ℚ) ≠ 0 := by
-                  have hpos : (0 : ℚ) < ((c + 2 : ℕ) : ℚ) := by
-                    exact_mod_cast (by omega : 0 < c + 2)
-                  exact ne_of_gt hpos
-                have hkey : (chordSlope n c + 1 - chordSlope (n + 1) c)
-                    * chordSlope n (c - 1) = chordSlope (n + 1) c := by
-                  rw [hs1, hs2, hsU, hsub1, hsub2]
-                  field_simp
-                  push_cast
-                  ring
-                have hnn1 : 0 ≤ chordSlope n c + 1 - chordSlope (n + 1) c := by
-                  have hexpr : chordSlope n c + 1 - chordSlope (n + 1) c
-                      = ((c + 1 : ℕ) : ℚ) / ((c + 2 : ℕ) : ℚ) := by
-                    rw [hs1, hsU, hsub1, hsub2]
-                    field_simp
-                    push_cast
-                    ring
-                  rw [hexpr]
-                  positivity
-                have hsle : chordSlope n c ≤ chordSlope (n + 1) c :=
-                  chordSlope_caseHi (n := n) (c := c) (by omega)
-                have hUq : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                    = ((ballVol n (c + 1) : ℕ) : ℚ)
-                      + ((ballVol n c : ℕ) : ℚ) := by
-                  exact_mod_cast hU
-                have hUpredq : ((ballVol (n + 1) c : ℕ) : ℚ)
-                    = ((ballVol n c : ℕ) : ℚ)
-                      + ((ballVol n (c - 1) : ℕ) : ℚ) := by
-                  exact_mod_cast hUpred
-                by_cases hvLow : v ≤ ballVol n (c - 1)
-                · have hmax_ge : (u : ℚ) ≤ max (u : ℚ) (chord n v) :=
-                    le_max_left _ _
-                  have hA : (0 : ℚ)
-                      ≤ (u : ℚ) - ((ballVol n c : ℕ) : ℚ) := by
-                    have hle : ((ballVol n c : ℕ) : ℚ) ≤ (u : ℚ) := by
-                      exact_mod_cast h1
-                    linarith
-                  have hB : (v : ℚ) - ((ballVol n (c - 1) : ℕ) : ℚ) ≤ 0 := by
-                    have hle : (v : ℚ)
-                        ≤ ((ballVol n (c - 1) : ℕ) : ℚ) := by
-                      exact_mod_cast hvLow
-                    linarith
-                  have hsU_nn := chordSlope_nonneg (n + 1) c
-                  have hleJV : ((((u + v : ℕ))) : ℚ)
-                      - ((ballVol (n + 1) c : ℕ) : ℚ)
-                      ≤ (u : ℚ) - ((ballVol n c : ℕ) : ℚ) := by
-                    linarith [hJcast, hUpredq, hB]
-                  have hle1 : chordSlope (n + 1) c
-                      * ((((u + v : ℕ)) : ℚ)
-                        - ((ballVol (n + 1) c : ℕ) : ℚ))
-                      ≤ chordSlope (n + 1) c
-                        * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ)) :=
-                    mul_le_mul_of_nonneg_left hleJV hsU_nn
-                  have hle2 : chordSlope (n + 1) c
-                      * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                      ≤ (chordSlope n c + 1)
-                        * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ)) :=
-                    mul_le_mul_of_nonneg_right (by linarith [hnn1]) hA
-                  have hexpand : (chordSlope n c + 1)
-                      * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                      = chordSlope n c * ((u : ℚ)
-                        - ((ballVol n c : ℕ) : ℚ))
-                        + ((u : ℚ) - ((ballVol n c : ℕ) : ℚ)) := by
-                    ring
-                  have hmono_max : chord n u + (u : ℚ)
-                      ≤ chord n u + max (u : ℚ) (chord n v) := by
-                    linarith [hmax_ge]
-                  have hstep : chord (n + 1) (u + v)
-                      ≤ chord n u + (u : ℚ) := by
-                    rw [hcu, hJU]
-                    linarith [hle1, hle2, hexpand, hUq]
-                  exact le_trans hstep hmono_max
-                · have hv_ge : ballVol n (c - 1) ≤ v := by omega
-                  have hv_lt : v < 2 ^ n := by
-                    calc v ≤ ballVol n c := hvC
-                      _ < ballVol n (c + 1) :=
-                        ballVol_strict_succ (by omega)
-                      _ ≤ ballVol n n := ballVol_mono (by omega)
-                      _ = 2 ^ n := ballVol_eq_pow le_rfl
-                  have hv0 : v ≠ 0 := by
-                    have hWpos := ballVol_pos n (c - 1)
-                    omega
-                  have hv_hi : v ≤ ballVol n (c - 1 + 1) := by
-                    rw [ecm1]
-                    exact hvC
-                  have hcv : chord n v = (ballVol n c : ℚ)
-                      + chordSlope n (c - 1)
-                        * (((v : ℕ) : ℚ) - ballVol n (c - 1)) := by
-                    have h := chord_eq_of_mem (n := n) (m := v) (j := c - 1)
-                      hv0 hv_lt (by omega) hv_ge hv_hi
-                    rwa [ecm1] at h
-                  have hDecomp : ((((u + v : ℕ))) : ℚ)
-                      - ((ballVol (n + 1) c : ℕ) : ℚ)
-                      = ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                        + ((v : ℚ)
-                          - ((ballVol n (c - 1) : ℕ) : ℚ)) := by
-                    linarith [hJcast, hUpredq]
-                  by_cases hmax : (u : ℚ) ≤ chord n v
-                  · have hmax_eq : max (u : ℚ) (chord n v)
-                        = chord n v := max_eq_right hmax
-                    have hA_le : (u : ℚ) - ((ballVol n c : ℕ) : ℚ)
-                        ≤ chordSlope n (c - 1)
-                          * ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)) := by
-                      linarith [hmax, hcv]
-                    have hkey2 : (chordSlope (n + 1) c - chordSlope n c)
-                        * chordSlope n (c - 1)
-                        = chordSlope n (c - 1)
-                          - chordSlope (n + 1) c := by
-                      linear_combination -hkey
-                    have hnn2 : (0 : ℚ)
-                        ≤ chordSlope (n + 1) c - chordSlope n c := by
-                      linarith [hsle]
-                    have hmul_le : (chordSlope (n + 1) c - chordSlope n c)
-                        * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                        ≤ (chordSlope (n + 1) c - chordSlope n c)
-                          * (chordSlope n (c - 1)
-                            * ((v : ℚ)
-                              - ((ballVol n (c - 1) : ℕ) : ℚ))) :=
-                      mul_le_mul_of_nonneg_left hA_le hnn2
-                    have hmul_eq : (chordSlope (n + 1) c - chordSlope n c)
-                        * (chordSlope n (c - 1)
-                          * ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)))
-                        = (chordSlope n (c - 1)
-                          - chordSlope (n + 1) c)
-                          * ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)) := by
-                      rw [← mul_assoc, hkey2]
-                    have hex1 : (chordSlope (n + 1) c - chordSlope n c)
-                        * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                        = chordSlope (n + 1) c
-                          * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                          - chordSlope n c
-                            * ((u : ℚ)
-                              - ((ballVol n c : ℕ) : ℚ)) := by
-                      ring
-                    have hex2 : (chordSlope n (c - 1)
-                        - chordSlope (n + 1) c)
-                        * ((v : ℚ) - ((ballVol n (c - 1) : ℕ) : ℚ))
-                        = chordSlope n (c - 1)
-                          * ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ))
-                          - chordSlope (n + 1) c
-                            * ((v : ℚ)
-                              - ((ballVol n (c - 1) : ℕ) : ℚ)) := by
-                      ring
-                    have hdist : chordSlope (n + 1) c
-                        * (((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                          + ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)))
-                        = chordSlope (n + 1) c
-                          * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                          + chordSlope (n + 1) c
-                            * ((v : ℚ)
-                              - ((ballVol n (c - 1) : ℕ) : ℚ)) := by
-                      ring
-                    rw [hcu, hmax_eq, hcv, hJU, hDecomp, hdist]
-                    linarith [hmul_le, hmul_eq, hex1, hex2, hUq]
-                  · have hlt : chord n v < (u : ℚ) := not_le.mp hmax
-                    have hle : chord n v ≤ (u : ℚ) := le_of_lt hlt
-                    have hmax_eq : max (u : ℚ) (chord n v)
-                        = (u : ℚ) := max_eq_left hle
-                    have hge : chordSlope n (c - 1)
-                        * ((v : ℚ)
-                          - ((ballVol n (c - 1) : ℕ) : ℚ))
-                        ≤ (u : ℚ) - ((ballVol n c : ℕ) : ℚ) := by
-                      linarith [hle, hcv]
-                    have hmul_le : (chordSlope n c + 1
-                        - chordSlope (n + 1) c)
-                        * (chordSlope n (c - 1)
-                          * ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)))
-                        ≤ (chordSlope n c + 1
-                          - chordSlope (n + 1) c)
-                          * ((u : ℚ)
-                            - ((ballVol n c : ℕ) : ℚ)) :=
-                      mul_le_mul_of_nonneg_left hge hnn1
-                    have hmul_eq : (chordSlope n c + 1
-                        - chordSlope (n + 1) c)
-                        * (chordSlope n (c - 1)
-                          * ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)))
-                        = chordSlope (n + 1) c
-                          * ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)) := by
-                      rw [← mul_assoc, hkey]
-                    have hex1 : (chordSlope n c + 1
-                        - chordSlope (n + 1) c)
-                        * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                        = chordSlope n c
-                          * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                          + ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                          - chordSlope (n + 1) c
-                            * ((u : ℚ)
-                              - ((ballVol n c : ℕ) : ℚ)) := by
-                      ring
-                    have hdist : chordSlope (n + 1) c
-                        * (((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                          + ((v : ℚ)
-                            - ((ballVol n (c - 1) : ℕ) : ℚ)))
-                        = chordSlope (n + 1) c
-                          * ((u : ℚ) - ((ballVol n c : ℕ) : ℚ))
-                          + chordSlope (n + 1) c
-                            * ((v : ℚ)
-                              - ((ballVol n (c - 1) : ℕ) : ℚ)) := by
-                      ring
-                    rw [hcu, hmax_eq, hJU, hDecomp, hdist]
-                    linarith [hmul_le, hmul_eq, hex1, hUq]
-            · have hv' : ballVol n c < v := not_le.mp hvC
-              have hu_lt : u < 2 ^ n := by
-                calc u < ballVol n (c + 1) := h2
-                  _ ≤ ballVol n n := ballVol_mono (by omega)
-                  _ = 2 ^ n := ballVol_eq_pow le_rfl
-              have hv_lt : v < 2 ^ n := by omega
-              have hu0 : u ≠ 0 := by
-                have hWpos := ballVol_pos n c
-                omega
-              have hv0 : v ≠ 0 := by
-                have hWpos := ballVol_pos n c
-                omega
-              have hcu : chord n u = (ballVol n (c + 1) : ℚ)
-                  + chordSlope n c * (((u : ℕ) : ℚ) - ballVol n c) :=
-                chord_eq_of_mem (n := n) (m := u) (j := c) hu0 hu_lt hcn'
-                  h1 (Nat.le_of_lt h2)
-              have hcv : chord n v = (ballVol n (c + 1) : ℚ)
-                  + chordSlope n c * (((v : ℕ) : ℚ) - ballVol n c) :=
-                chord_eq_of_mem (n := n) (m := v) (j := c) hv0 hv_lt hcn'
-                  (Nat.le_of_lt hv') (by omega)
-              have hmax : max (u : ℚ) (chord n v) = chord n v := by
-                apply max_eq_right
-                rw [hcv]
-                have hs := chordSlope_nonneg n c
-                have hdiff : (0 : ℚ) ≤ ((v : ℚ) - ballVol n c) := by
-                  have hle : ((ballVol n c : ℕ) : ℚ) ≤ (v : ℚ) := by
-                    exact_mod_cast Nat.le_of_lt hv'
-                  linarith
-                have hmul := mul_nonneg hs hdiff
-                have huW : (u : ℚ) ≤ ((ballVol n (c + 1) : ℕ) : ℚ) := by
-                  exact_mod_cast Nat.le_of_lt h2
-                linarith
-              have hJU : chord (n + 1) (u + v)
-                  = (ballVol (n + 1) (c + 1) : ℚ)
-                    + chordSlope (n + 1) c
-                      * ((((u + v : ℕ)) : ℚ) - ballVol (n + 1) c) :=
-                chord_eq_of_mem (n := n + 1) (m := u + v) (j := c) (by omega)
-                  hJlt (by omega) hc_lo hc_hi
-              have hJcast : ((((u + v : ℕ))) : ℚ) = (u : ℚ) + (v : ℚ) :=
-                Nat.cast_add u v
-              have hU := ballVol_pascal n c
-              have hW1 : ballVol n (c + 1) = ballVol n c + n.choose (c + 1) :=
-                ballVol_succ n c
-              have hU2 : ballVol (n + 1) (c + 1)
-                  = ballVol (n + 1) c + (n + 1).choose (c + 1) :=
-                ballVol_succ (n + 1) c
-              have hmul1 := chordSlope_mul n c (by omega)
-              have hmul2 := chordSlope_mul (n + 1) c (by omega)
-              have hpas := Nat.choose_succ_succ' n (c + 1)
-              have hslope : chordSlope n c ≤ chordSlope (n + 1) c :=
-                chordSlope_caseHi (n := n) (c := c) (by omega)
-              have hUq : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                  = ((ballVol n (c + 1) : ℕ) : ℚ)
-                    + ((ballVol n c : ℕ) : ℚ) := by exact_mod_cast hU
-              have hW1q : ((ballVol n (c + 1) : ℕ) : ℚ)
-                  = ((ballVol n c : ℕ) : ℚ) + ((n.choose (c + 1) : ℕ) : ℚ) := by
-                exact_mod_cast hW1
-              have hU2q : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                  = ((ballVol (n + 1) c : ℕ) : ℚ)
-                    + ((((n + 1).choose (c + 1) : ℕ)) : ℚ) := by
-                exact_mod_cast hU2
-              have hpasq : ((((n + 1).choose (c + 2)) : ℕ) : ℚ)
-                  = (((n.choose (c + 1)) : ℕ) : ℚ)
-                    + (((n.choose (c + 2)) : ℕ) : ℚ) := by exact_mod_cast hpas
-              have eA : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                  - 2 * ((ballVol n c : ℕ) : ℚ)
-                  = ((n.choose (c + 1) : ℕ) : ℚ) := by linarith [hUq, hW1q]
-              have eB : ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                  - ((ballVol (n + 1) c : ℕ) : ℚ)
-                  = ((((n + 1).choose (c + 1) : ℕ)) : ℚ) := by
-                linarith [hU2q]
-              have h0' : 2 * ((ballVol n (c + 1) : ℕ) : ℚ)
-                  + chordSlope n c
-                    * (((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                      - 2 * ((ballVol n c : ℕ) : ℚ))
-                  = ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                    + chordSlope (n + 1) c
-                      * (((ballVol (n + 1) (c + 1) : ℕ) : ℚ)
-                        - ((ballVol (n + 1) c : ℕ) : ℚ)) := by
-                rw [eA, eB, hmul1, hmul2]
-                linarith [hUq, hW1q, hpasq]
-              have hval' : (chord n u + max (u : ℚ) (chord n v))
-                  - chord (n + 1) (u + v)
-                  = (chordSlope n c - chordSlope (n + 1) c)
-                    * ((((u + v : ℕ)) : ℚ)
-                      - ((ballVol (n + 1) (c + 1) : ℕ) : ℚ)) := by
-                rw [hcu, hmax, hcv, hJU]
-                linear_combination h0' - (chordSlope n c) * hJcast
-              have hslope_nn : chordSlope n c - chordSlope (n + 1) c ≤ 0 := by
-                linarith [hslope]
-              have hJnn : ((((u + v : ℕ))) : ℚ)
-                  - ((ballVol (n + 1) (c + 1) : ℕ) : ℚ) ≤ 0 := by
-                have hle : ((((u + v : ℕ))) : ℚ)
-                    ≤ ((ballVol (n + 1) (c + 1) : ℕ) : ℚ) := by
-                  exact_mod_cast hc_hi
-                linarith
-              have hprod := mul_nonneg_of_nonpos_of_nonpos hslope_nn hJnn
-              linarith [hval', hprod]
+  · obtain ⟨rfl, rfl⟩ : u = 0 ∧ v = 0 := by omega
+    simp [chord_zero]
+  by_cases hu2 : u = 2 ^ n
+  · have hJ := chord_le_pow (n + 1) (u + v)
+    rw [h2n, ← hu2, Nat.cast_add] at hJ
+    rw [chord_eq_pow hu2.ge, ← hu2]
+    linarith
+  have hJlt : u + v < 2 ^ (n + 1) := by omega
+  -- `c` is the chord interval of `u + v` in dimension `n + 1`.
+  obtain ⟨hc, hc_lo, hc_hi⟩ := chordIdx_spec hJ0 hJlt
+  have hJU : chord (n + 1) (u + v) = (ballVol (n + 1) (chordIdx (n + 1) (u + v) + 1) : ℚ)
+      + chordSlope (n + 1) (chordIdx (n + 1) (u + v))
+        * ((u : ℚ) + v - ballVol (n + 1) (chordIdx (n + 1) (u + v))) := by
+    rw [chord, ite_eq_right hJ0, Nat.cast_add]
+  generalize chordIdx (n + 1) (u + v) = c at hc hc_lo hc_hi hJU
+  have hcn : c < n := by
+    refine lt_of_le_of_ne (by omega) fun h => ?_
+    have hU := ballVol_succ (n + 1) n
+    rw [ballVol_eq_pow le_rfl, Nat.choose_self] at hU
+    rw [h] at hc_lo
+    omega
+  have hUq : (ballVol (n + 1) (c + 1) : ℚ) = ballVol n (c + 1) + ballVol n c := by
+    exact_mod_cast ballVol_pascal n c
+  have hUq' : (ballVol (n + 1) (c + 2) : ℚ) = ballVol n (c + 2) + ballVol n (c + 1) := by
+    exact_mod_cast ballVol_pascal n (c + 1)
+  have hc_loq : (ballVol (n + 1) c : ℚ) ≤ u + v := by exact_mod_cast hc_lo
+  have hc_hiq : (u : ℚ) + v ≤ ballVol (n + 1) (c + 1) := by exact_mod_cast hc_hi.le
+  by_cases hHi : ballVol n (c + 1) ≤ u
+  · -- Both chords are monotone, so compare them at `ballVol (n + 1) (c + 1)` and
+    -- `ballVol n (c + 1)`.
+    have hJ : chord (n + 1) (u + v) ≤ (ballVol (n + 1) (c + 2) : ℚ) :=
+      (chord_mono hc_hi.le).trans_eq (harperChordBallVolAll (n + 1) (c + 1))
+    have hu' : (ballVol n (c + 2) : ℚ) ≤ chord n u :=
+      (harperChordBallVolAll n (c + 1)).symm.trans_le (chord_mono hHi)
+    have hHiq : (ballVol n (c + 1) : ℚ) ≤ u := by exact_mod_cast hHi
+    linarith
+  have hu_lt : u < 2 ^ n := by omega
+  have hslope := chordSlope_succ_left hcn
+  have hfrac : 1 / ((c : ℚ) + 2) ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    linarith [(Nat.cast_nonneg c : (0 : ℚ) ≤ c)]
+  have hfrac0 : 0 ≤ 1 / ((c : ℚ) + 2) := by positivity
+  have hcu : ballVol n c ≤ u → chord n u
+      = (ballVol n (c + 1) : ℚ) + chordSlope n c * ((u : ℚ) - ballVol n c) := fun h =>
+    chord_eq_of_mem (by omega) hu_lt hcn h (by omega)
+  rw [ge_iff_le, hJU]
+  by_cases hvC : ballVol n c ≤ v
+  · -- `u` and `v` both lie on interval `c`.
+    have hcv := chord_eq_of_mem (n := n) (m := v) (j := c) (by have := ballVol_pos n c; omega)
+      (by omega) hcn hvC (by omega)
+    have hcont := chordSlope_cont (n := n) hcn
+    have hcontU := chordSlope_cont (n := n + 1) hc
+    have hs : chordSlope n c ≤ chordSlope (n + 1) c := by linarith
+    have hprod := mul_nonneg (sub_nonneg.mpr hs) (sub_nonneg.mpr hc_hiq)
+    rw [hcu (by omega)]
+    rw [hUq] at hprod hcontU ⊢
+    linarith
+  by_cases hvLow : v + ballVol n c ≤ ballVol (n + 1) c
+  · -- `v ≤ ballVol n (c - 1)` (or `c = v = 0`): the lower bound `u` on the maximum suffices.
+    have hvLowq : (v : ℚ) + ballVol n c ≤ ballVol (n + 1) c := by exact_mod_cast hvLow
+    have huq : (ballVol n c : ℚ) ≤ u := by linarith
+    have hprod := mul_nonneg (chordSlope_nonneg (n + 1) c) (sub_nonneg.mpr hvLowq)
+    have hprod' := mul_nonneg (sub_nonneg.mpr hfrac) (sub_nonneg.mpr huq)
+    rw [hcu (by exact_mod_cast huq), hUq]
+    rw [hslope] at hprod ⊢
+    linarith
+  -- `v` lies on interval `d = c - 1`.
+  obtain _ | d := c
+  · simp only [ballVol_zero] at hvC hvLow
+    omega
+  have hUd := ballVol_pascal n d
+  have hUdq : (ballVol (n + 1) (d + 1) : ℚ) = ballVol n (d + 1) + ballVol n d := by
+    exact_mod_cast hUd
+  have hcv := chord_eq_of_mem (n := n) (m := v) (j := d) (by omega) (by omega) (by omega)
+    (by omega) (by omega)
+  have hslope' := chordSlope_succ_succ (n := n) (j := d) (by omega)
+  rw [hUq]
+  rw [hUdq] at hc_loq ⊢
+  by_cases huC : ballVol n (d + 1) ≤ u
+  · -- `u` lies on interval `c`: average the lower bounds `u` and `chord n v` on the maximum
+    -- with weights `1 / (c + 2)` and `1 - 1 / (c + 2)`.
+    have hprod := mul_nonneg hfrac0 (sub_nonneg.mpr hmaxu)
+    have hprod' := mul_nonneg (sub_nonneg.mpr hfrac) (sub_nonneg.mpr (hcv.ge.trans hmaxv))
+    rw [hcu huC]
+    linear_combination hprod + hprod' + ((u : ℚ) - ballVol n (d + 1)) * hslope
+      + ((v : ℚ) - ballVol n d) * hslope'
+  · -- `u` also lies on interval `d`.
+    have hs := mul_le_of_le_one_left (chordSlope_nonneg n d) (sub_le_self 1 hfrac0)
+    have hprod := mul_nonneg (sub_nonneg.mpr (hslope'.trans_le hs)) (sub_nonneg.mpr hc_loq)
+    have hcontd := chordSlope_cont (n := n) (j := d) (by omega)
+    rw [chord_eq_of_mem (n := n) (m := u) (j := d) (by omega) hu_lt (by omega) (by omega)
+      (by omega)]
+    linarith
 
 private theorem harperHammingDistCons {β : Type*} [DecidableEq β] (n : ℕ) (a b : β)
     (x y : Fin n → β) :
@@ -1381,145 +603,76 @@ private theorem harperCardSliceLe (n : ℕ) (A : Finset (Fin (n + 1) → Bool))
         Finset.card_le_univ _
     _ = 2 ^ n := by rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
 
-private theorem harperCardSliceAdd (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) :
-    A.card = (harperCubeSlice n A false).card
-      + (harperCubeSlice n A true).card := by
-  have hA : A = (harperCubeSlice n A false).map (harperConsEmb n false) ∪
-      (harperCubeSlice n A true).map (harperConsEmb n true) := by
+/-- For any `b`, `S` and `T`, the images of `S` and `T` in the opposite halves `b` and `!b` of
+the `(n + 1)`-cube are disjoint. -/
+private theorem harperConsEmbDisjoint (n : ℕ) (b : Bool) (S T : Finset (Fin n → Bool)) :
+    Disjoint (S.map (harperConsEmb n b)) (T.map (harperConsEmb n (!b))) := by
+  rw [Finset.disjoint_left]
+  intro z hz0 hz1
+  obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hz0
+  obtain ⟨y', _, heq⟩ := Finset.mem_map.mp hz1
+  have hcongr := congrFun heq 0
+  simp [harperConsEmbApply] at hcongr
+
+/-- For any `b`, the size of `A` is the sum of the sizes of its slices at `b` and `!b`. -/
+private theorem harperCardSliceAdd (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) (b : Bool) :
+    A.card = (harperCubeSlice n A b).card + (harperCubeSlice n A (!b)).card := by
+  have hA : A = (harperCubeSlice n A b).map (harperConsEmb n b) ∪
+      (harperCubeSlice n A (!b)).map (harperConsEmb n (!b)) := by
     ext z
-    simp only [Finset.mem_union, Finset.mem_map, harperConsEmbApply]
+    simp only [Finset.mem_union, Finset.mem_map, harperConsEmbApply, harperCubeSliceMem]
     constructor
     · intro hz
-      match hz0 : z 0 with
-      | false =>
-        left
-        have hdecomp : z = Fin.cons (α := fun _ => Bool) false
-            (Fin.tail (α := fun _ => Bool) z) := by
-          have h := (Fin.cons_self_tail z).symm
-          rwa [hz0] at h
-        refine ⟨Fin.tail (α := fun _ => Bool) z, ?_, hdecomp.symm⟩
-        rw [harperCubeSliceMem, ← hdecomp]
-        exact hz
-      | true =>
-        right
-        have hdecomp : z = Fin.cons (α := fun _ => Bool) true
-            (Fin.tail (α := fun _ => Bool) z) := by
-          have h := (Fin.cons_self_tail z).symm
-          rwa [hz0] at h
-        refine ⟨Fin.tail (α := fun _ => Bool) z, ?_, hdecomp.symm⟩
-        rw [harperCubeSliceMem, ← hdecomp]
-        exact hz
-    · rintro (⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩)
-      · rw [harperCubeSliceMem] at hy
-        exact hy
-      · rw [harperCubeSliceMem] at hy
-        exact hy
-  have hdisj : Disjoint
-      ((harperCubeSlice n A false).map (harperConsEmb n false))
-      ((harperCubeSlice n A true).map (harperConsEmb n true)) := by
-    rw [Finset.disjoint_left]
-    intro z hz0 hz1
-    obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hz0
-    obtain ⟨y', _, heq⟩ := Finset.mem_map.mp hz1
-    rw [harperConsEmbApply, harperConsEmbApply] at heq
-    have hcongr := congrFun heq 0
-    simp only [Fin.cons_zero] at hcongr
-    simp at hcongr
+      have hhalf : ∀ b', z 0 = b' → ∃ y, Fin.cons (α := fun _ => Bool) b' y ∈ A ∧
+          Fin.cons (α := fun _ => Bool) b' y = z := by
+        rintro _ rfl
+        exact ⟨Fin.tail z, by rwa [Fin.cons_self_tail], Fin.cons_self_tail z⟩
+      exact (Bool.eq_or_eq_not (z 0) b).imp (hhalf _) (hhalf _)
+    · rintro (⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩) <;> exact hy
   conv_lhs => rw [hA]
-  rw [Finset.card_union_of_disjoint hdisj, Finset.card_map, Finset.card_map]
+  rw [Finset.card_union_of_disjoint (harperConsEmbDisjoint n b _ _), Finset.card_map,
+    Finset.card_map]
 
-private theorem harperSliceImageSubset (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) :
-    ((Hamming.expansion (harperCubeSlice n A false) 1 ∪ harperCubeSlice n A true).map
-      (harperConsEmb n false) ⊆ Hamming.expansion A 1) ∧
-    ((Hamming.expansion (harperCubeSlice n A true) 1 ∪ harperCubeSlice n A false).map
-      (harperConsEmb n true) ⊆ Hamming.expansion A 1) := by
-  constructor
-  · intro z hz
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hz
-    rw [harperConsEmbApply]
-    rcases Finset.mem_union.mp hy with hyN | hyA
-    · obtain ⟨a, ha, hdist⟩ := Hamming.mem_expansion.mp hyN
-      exact Hamming.mem_expansion_of_mem ((harperCubeSliceMem n A false a).mp ha)
-        (by rwa [harperHammingDistConsEq])
-    · exact Hamming.mem_expansion_of_mem ((harperCubeSliceMem n A true y).mp hyA)
-        (harperHammingDistConsLe n false true y)
-  · intro z hz
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hz
-    rw [harperConsEmbApply]
-    rcases Finset.mem_union.mp hy with hyN | hyA
-    · obtain ⟨a, ha, hdist⟩ := Hamming.mem_expansion.mp hyN
-      exact Hamming.mem_expansion_of_mem ((harperCubeSliceMem n A true a).mp ha)
-        (by rwa [harperHammingDistConsEq])
-    · exact Hamming.mem_expansion_of_mem ((harperCubeSliceMem n A false y).mp hyA)
-        (harperHammingDistConsLe n true false y)
+/-- For any `A` and `b`, the half `b` of the expansion of `A` by one contains the expansion by one
+of the slice at `b` and the slice at `!b`. -/
+private theorem harperSliceImageSubset (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) (b : Bool) :
+    (Hamming.expansion (harperCubeSlice n A b) 1 ∪ harperCubeSlice n A (!b)).map
+      (harperConsEmb n b) ⊆ Hamming.expansion A 1 := by
+  intro z hz
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hz
+  rw [harperConsEmbApply]
+  rcases Finset.mem_union.mp hy with hyN | hyA
+  · obtain ⟨a, ha, hdist⟩ := Hamming.mem_expansion.mp hyN
+    exact Hamming.mem_expansion_of_mem ((harperCubeSliceMem n A b a).mp ha)
+      (by rwa [harperHammingDistConsEq])
+  · exact Hamming.mem_expansion_of_mem ((harperCubeSliceMem n A (!b) y).mp hyA)
+      (harperHammingDistConsLe n b (!b) y)
 
-private theorem harperSliceUnionCard (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) :
-    (Hamming.expansion (harperCubeSlice n A false) 1 ∪ harperCubeSlice n A true).card
-      + (Hamming.expansion (harperCubeSlice n A true) 1
-        ∪ harperCubeSlice n A false).card
+/-- For any `A` and `b`, let `S` and `T` be the slices of `A` at `b` and `!b`, and write `N` for
+expansion by one. Then `|N S| + max |S| |N T| ≤ |N A|`. -/
+private theorem harperSliceLe (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) (b : Bool) :
+    (Hamming.expansion (harperCubeSlice n A b) 1).card
+      + max (harperCubeSlice n A b).card
+        (Hamming.expansion (harperCubeSlice n A (!b)) 1).card
       ≤ (Hamming.expansion A 1).card := by
-  obtain ⟨h0, h1⟩ := harperSliceImageSubset n A
-  have hdisj : Disjoint
-      ((Hamming.expansion (harperCubeSlice n A false) 1 ∪ harperCubeSlice n A true).map
-        (harperConsEmb n false))
-      ((Hamming.expansion (harperCubeSlice n A true) 1 ∪ harperCubeSlice n A false).map
-        (harperConsEmb n true)) := by
-    rw [Finset.disjoint_left]
-    intro z hz0 hz1
-    obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hz0
-    obtain ⟨y', _, heq⟩ := Finset.mem_map.mp hz1
-    rw [harperConsEmbApply, harperConsEmbApply] at heq
-    have hcongr := congrFun heq 0
-    simp only [Fin.cons_zero] at hcongr
-    simp at hcongr
-  calc (Hamming.expansion (harperCubeSlice n A false) 1 ∪ harperCubeSlice n A true).card
-        + (Hamming.expansion (harperCubeSlice n A true) 1
-          ∪ harperCubeSlice n A false).card
-      = (((Hamming.expansion (harperCubeSlice n A false) 1
-          ∪ harperCubeSlice n A true).map (harperConsEmb n false)) ∪
-        ((Hamming.expansion (harperCubeSlice n A true) 1
-          ∪ harperCubeSlice n A false).map (harperConsEmb n true))).card := by
-        rw [Finset.card_union_of_disjoint hdisj, Finset.card_map, Finset.card_map]
+  have h := harperSliceImageSubset n A (!b)
+  rw [Bool.not_not] at h
+  calc (Hamming.expansion (harperCubeSlice n A b) 1).card
+        + max (harperCubeSlice n A b).card
+          (Hamming.expansion (harperCubeSlice n A (!b)) 1).card
+      ≤ (Hamming.expansion (harperCubeSlice n A b) 1 ∪ harperCubeSlice n A (!b)).card
+        + (Hamming.expansion (harperCubeSlice n A (!b)) 1 ∪ harperCubeSlice n A b).card :=
+        add_le_add (Finset.card_le_card Finset.subset_union_left)
+          (max_le (Finset.card_le_card Finset.subset_union_right)
+            (Finset.card_le_card Finset.subset_union_left))
+    _ = ((Hamming.expansion (harperCubeSlice n A b) 1 ∪ harperCubeSlice n A (!b)).map
+          (harperConsEmb n b) ∪
+        (Hamming.expansion (harperCubeSlice n A (!b)) 1 ∪ harperCubeSlice n A b).map
+          (harperConsEmb n (!b))).card := by
+        rw [Finset.card_union_of_disjoint (harperConsEmbDisjoint n b _ _), Finset.card_map,
+          Finset.card_map]
     _ ≤ (Hamming.expansion A 1).card :=
-        Finset.card_le_card (Finset.union_subset h0 h1)
-
-private theorem harperSliceLe0 (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) :
-    (Hamming.expansion (harperCubeSlice n A false) 1).card
-      + max (harperCubeSlice n A false).card
-        (Hamming.expansion (harperCubeSlice n A true) 1).card
-      ≤ (Hamming.expansion A 1).card := by
-  have h := harperSliceUnionCard n A
-  have g0 : (Hamming.expansion (harperCubeSlice n A false) 1).card
-      ≤ (Hamming.expansion (harperCubeSlice n A false) 1
-        ∪ harperCubeSlice n A true).card :=
-    Finset.card_le_card Finset.subset_union_left
-  have g1 : max (harperCubeSlice n A false).card
-      (Hamming.expansion (harperCubeSlice n A true) 1).card
-      ≤ (Hamming.expansion (harperCubeSlice n A true) 1
-        ∪ harperCubeSlice n A false).card := by
-    apply max_le
-    · exact Finset.card_le_card Finset.subset_union_right
-    · exact Finset.card_le_card Finset.subset_union_left
-  omega
-
-private theorem harperSliceLe1 (n : ℕ) (A : Finset (Fin (n + 1) → Bool)) :
-    (Hamming.expansion (harperCubeSlice n A true) 1).card
-      + max (harperCubeSlice n A true).card
-        (Hamming.expansion (harperCubeSlice n A false) 1).card
-      ≤ (Hamming.expansion A 1).card := by
-  have h := harperSliceUnionCard n A
-  have g0 : (Hamming.expansion (harperCubeSlice n A true) 1).card
-      ≤ (Hamming.expansion (harperCubeSlice n A true) 1
-        ∪ harperCubeSlice n A false).card :=
-    Finset.card_le_card Finset.subset_union_left
-  have g1 : max (harperCubeSlice n A true).card
-      (Hamming.expansion (harperCubeSlice n A false) 1).card
-      ≤ (Hamming.expansion (harperCubeSlice n A false) 1
-        ∪ harperCubeSlice n A true).card := by
-    apply max_le
-    · exact Finset.card_le_card Finset.subset_union_right
-    · exact Finset.card_le_card Finset.subset_union_left
-  omega
+        Finset.card_le_card (Finset.union_subset (harperSliceImageSubset n A b) h)
 
 private theorem harperChordLeCardExpansionOne (n : ℕ)
     (A : Finset (Fin n → Bool)) :
@@ -1541,57 +694,23 @@ private theorem harperChordLeCardExpansionOne (n : ℕ)
         simpa using hle
       exact le_trans h2 h1
   | succ n IH =>
-    have hcard : A.card = (harperCubeSlice n A false).card
-        + (harperCubeSlice n A true).card := harperCardSliceAdd n A
-    have hb0 : (harperCubeSlice n A false).card ≤ 2 ^ n :=
-      harperCardSliceLe n A false
-    have hb1 : (harperCubeSlice n A true).card ≤ 2 ^ n :=
-      harperCardSliceLe n A true
-    have ih0 : chord n (harperCubeSlice n A false).card
-        ≤ (((Hamming.expansion (harperCubeSlice n A false) 1).card : ℕ) : ℚ) :=
-      IH _
-    have ih1 : chord n (harperCubeSlice n A true).card
-        ≤ (((Hamming.expansion (harperCubeSlice n A true) 1).card : ℕ) : ℚ) :=
-      IH _
-    by_cases hle : (harperCubeSlice n A true).card
-        ≤ (harperCubeSlice n A false).card
-    · have hN6 := chord_combine (n := n)
-        (u := (harperCubeSlice n A false).card)
-        (v := (harperCubeSlice n A true).card) hle hb0
-      have hN9 := harperSliceLe0 n A
-      rw [hcard]
-      calc chord (n + 1)
-            ((harperCubeSlice n A false).card + (harperCubeSlice n A true).card)
-          ≤ chord n (harperCubeSlice n A false).card
-            + max ((harperCubeSlice n A false).card : ℚ)
-              (chord n (harperCubeSlice n A true).card) := hN6
-        _ ≤ (((Hamming.expansion (harperCubeSlice n A false) 1).card : ℕ) : ℚ)
-            + max (((harperCubeSlice n A false).card : ℕ) : ℚ)
-              (((Hamming.expansion (harperCubeSlice n A true) 1).card : ℕ) : ℚ) :=
-            add_le_add ih0 (max_le_max le_rfl ih1)
-        _ ≤ (((Hamming.expansion A 1).card : ℕ) : ℚ) := by
-            exact_mod_cast hN9
-    · push Not at hle
-      have hle' : (harperCubeSlice n A false).card
-          ≤ (harperCubeSlice n A true).card := le_of_lt hle
-      have hcard' : A.card = (harperCubeSlice n A true).card
-          + (harperCubeSlice n A false).card := by omega
-      have hN6 := chord_combine (n := n)
-        (u := (harperCubeSlice n A true).card)
-        (v := (harperCubeSlice n A false).card) hle' hb1
-      have hN9 := harperSliceLe1 n A
-      rw [hcard']
-      calc chord (n + 1)
-            ((harperCubeSlice n A true).card + (harperCubeSlice n A false).card)
-          ≤ chord n (harperCubeSlice n A true).card
-            + max ((harperCubeSlice n A true).card : ℚ)
-              (chord n (harperCubeSlice n A false).card) := hN6
-        _ ≤ (((Hamming.expansion (harperCubeSlice n A true) 1).card : ℕ) : ℚ)
-            + max (((harperCubeSlice n A true).card : ℕ) : ℚ)
-              (((Hamming.expansion (harperCubeSlice n A false) 1).card : ℕ) : ℚ) :=
-            add_le_add ih1 (max_le_max le_rfl ih0)
-        _ ≤ (((Hamming.expansion A 1).card : ℕ) : ℚ) := by
-            exact_mod_cast hN9
+    -- `b` is the half with the larger slice.
+    obtain ⟨b, hle⟩ : ∃ b, (harperCubeSlice n A (!b)).card ≤ (harperCubeSlice n A b).card := by
+      rcases le_total (harperCubeSlice n A true).card (harperCubeSlice n A false).card with h | h
+      · exact ⟨false, h⟩
+      · exact ⟨true, h⟩
+    rw [harperCardSliceAdd n A b]
+    calc chord (n + 1) ((harperCubeSlice n A b).card + (harperCubeSlice n A (!b)).card)
+        ≤ chord n (harperCubeSlice n A b).card
+          + max ((harperCubeSlice n A b).card : ℚ)
+            (chord n (harperCubeSlice n A (!b)).card) :=
+          chord_combine hle (harperCardSliceLe n A b)
+      _ ≤ ((Hamming.expansion (harperCubeSlice n A b) 1).card : ℚ)
+          + max ((harperCubeSlice n A b).card : ℚ)
+            ((Hamming.expansion (harperCubeSlice n A (!b)) 1).card : ℚ) :=
+          add_le_add (IH _) (max_le_max le_rfl (IH _))
+      _ ≤ ((Hamming.expansion A 1).card : ℚ) := by
+          exact_mod_cast harperSliceLe n A b
 
 private theorem harperExpansionAddOne {ι F : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype F] [DecidableEq F] (A : Finset (ι → F)) (t : ℕ) :

@@ -8,4 +8,4 @@ data cannot give success probability greater than $3/4$.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quarter-error lower bound for each fixed program word is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The quarter-error lower bound for each fixed program word is proved here.

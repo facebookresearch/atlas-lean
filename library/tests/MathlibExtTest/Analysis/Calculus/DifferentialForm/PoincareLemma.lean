@@ -94,18 +94,22 @@ example (c : Space [⋀^Fin 2]→L[ℝ] ℝ) :
 example (c : Space [⋀^Fin 2]→L[ℝ] ℝ) :
     exteriorDerivative ℝ Space Space (radialHomotopyOn 0 (constForm c)) +
       radialHomotopyOn 0 (exteriorDerivative ℝ Space Space (constForm c)) = constForm c :=
-  starConvex_unitBall.exteriorDerivative_radialHomotopyOn_add (isSmooth_constForm c)
+  starConvex_unitBall.exteriorDerivative_radialHomotopyOn_add
+    (((isSmooth_iff_contDiffOn_extendByZero _).mp (isSmooth_constForm c)).of_le
+      (by exact_mod_cast le_top))
 
 -- A closed smooth form on the ball has the radial homotopy as a primitive, and in degree zero the
 -- radial homotopy of the derivative is the difference of values.
 example {α : RoughForm ℝ Space Space unitBall 2} (hα : IsSmooth ℝ Space Space α)
     (hdα : exteriorDerivative ℝ Space Space α = 0) :
     exteriorDerivative ℝ Space Space (radialHomotopyOn 0 α) = α :=
-  starConvex_unitBall.exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero hα hdα
+  starConvex_unitBall.exteriorDerivative_radialHomotopyOn_of_exteriorDerivative_eq_zero
+    (((isSmooth_iff_contDiffOn_extendByZero α).mp hα).of_le (by exact_mod_cast le_top)) hdα
 
 example {f : RoughForm ℝ Space Space unitBall 0} (hf : IsSmooth ℝ Space Space f) (x : unitBall) :
     radialHomotopyOn 0 (exteriorDerivative ℝ Space Space f) x =
       extendByZero f x.val - extendByZero f 0 :=
-  starConvex_unitBall.radialHomotopyOn_exteriorDerivative_eq_sub hf x
+  starConvex_unitBall.radialHomotopyOn_exteriorDerivative_eq_sub
+    (((isSmooth_iff_contDiffOn_extendByZero f).mp hf).of_le (by exact_mod_cast le_top)) x
 
 end MathlibExtTest.Analysis.Calculus.DifferentialForm.PoincareLemma

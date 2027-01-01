@@ -87,27 +87,28 @@ theorem concaveOn_mul_one_sub (b : ℝ) : ConcaveOn ℝ (Icc 0 1) (fun q : ℝ =
     simp only [smul_eq_mul]; have : v = 1 - u := by linarith
     subst this; ring)⟩
 
-private lemma sum_update_fst (x : Fin n → ℝ × ℝ) (k : Fin n) (v : ℝ × ℝ) :
-    ∑ i, (Function.update x k v i).1 = ∑ i, (x i).1 + (v.1 - (x k).1) := by
-  have h := Finset.add_sum_erase Finset.univ (fun i => (Function.update x k v i).1)
-    (Finset.mem_univ k)
-  have h' := Finset.add_sum_erase Finset.univ (fun i => (x i).1) (Finset.mem_univ k)
-  have he : ∑ i ∈ Finset.univ.erase k, (Function.update x k v i).1 =
-      ∑ i ∈ Finset.univ.erase k, (x i).1 :=
-    Finset.sum_congr rfl fun i hi => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
-  simp only [Function.update_self] at h
-  linarith
+private lemma sum_update_proj (f : ℝ × ℝ → ℝ) (x : Fin n → ℝ × ℝ) (k : Fin n) (v : ℝ × ℝ) :
+    ∑ i, f (Function.update x k v i) = ∑ i, f (x i) + (f v - f (x k)) := by
+  rw [funext (Function.apply_update (fun _ => f) x k v),
+    Finset.sum_update_of_mem (Finset.mem_univ k), Finset.sdiff_singleton_eq_erase,
+    ← Finset.add_sum_erase _ (fun i => f (x i)) (Finset.mem_univ k)]
+  ring
 
-private lemma sum_update_snd (x : Fin n → ℝ × ℝ) (k : Fin n) (v : ℝ × ℝ) :
-    ∑ i, (Function.update x k v i).2 = ∑ i, (x i).2 + (v.2 - (x k).2) := by
-  have h := Finset.add_sum_erase Finset.univ (fun i => (Function.update x k v i).2)
-    (Finset.mem_univ k)
-  have h' := Finset.add_sum_erase Finset.univ (fun i => (x i).2) (Finset.mem_univ k)
-  have he : ∑ i ∈ Finset.univ.erase k, (Function.update x k v i).2 =
-      ∑ i ∈ Finset.univ.erase k, (x i).2 :=
-    Finset.sum_congr rfl fun i hi => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
-  simp only [Function.update_self] at h
-  linarith
+private lemma mem_chopCapped_iff {x : Fin n → ℝ × ℝ} :
+    x ∈ chopCapped r a r₀ ↔
+      (∀ i, r i 0 ≤ (x i).1 ∧ 0 ≤ (x i).2 ∧ (x i).2 ≤ (x i).1 ∧ (x i).1 ≤ r i (a i)) ∧
+      ChopFeasible r a r₀ x :=
+  ⟨fun h => ⟨fun i => ⟨(h.1.1 i).1, (h.1.1 i).2.1, (h.1.1 i).2.2, h.2 i⟩, h.1.2⟩,
+    fun ⟨h, hf⟩ => ⟨⟨fun i => ⟨(h i).1, (h i).2.1, (h i).2.2.1⟩, hf⟩, fun i => (h i).2.2.2⟩⟩
+
+private lemma mem_chopCapped_update {x : Fin n → ℝ × ℝ} (hx : x ∈ chopCapped r a r₀)
+    {k : Fin n} {c d : ℝ} (hk : r k 0 ≤ c ∧ 0 ≤ d ∧ d ≤ c ∧ c ≤ r k (a k))
+    (hf : ChopFeasible r a r₀ (Function.update x k (c, d))) :
+    Function.update x k (c, d) ∈ chopCapped r a r₀ := by
+  refine mem_chopCapped_iff.mpr ⟨?_, hf⟩
+  exact (Function.forall_update_iff x (fun i v =>
+    r i 0 ≤ v.1 ∧ 0 ≤ v.2 ∧ v.2 ≤ v.1 ∧ v.1 ≤ r i (a i))).mpr
+      ⟨hk, fun i _ => (mem_chopCapped_iff.mp hx).1 i⟩
 
 /-- At every `q ∈ [0, 1]`, a curve of Lemma 2 shape satisfies `f q ≤ f b`. -/
 theorem le_apply_knot {f : ℝ → ℝ} {b : ℝ} (h0 : 0 ≤ f 0) (hb0 : 0 < b) (hb1 : b < 1)
@@ -137,6 +138,72 @@ theorem hullChop_apply_knot (f : ℝ → ℝ) {b : ℝ} (hb1 : b < 1) (c d : ℝ
   have h1b : (1 - b) ≠ 0 := by linarith
   rw [mul_div_assoc, div_self h1b, mul_one, min_self]
 
+private lemma interceptHull_apply_knot_of_shape {f : ℝ → ℝ} {b c : ℝ}
+    (hc : ContinuousOn f (Icc 0 1)) (h0 : 0 ≤ f 0) (hb : b ∈ Ioo (0 : ℝ) 1)
+    (hmono : MonotoneOn f (Icc 0 b)) (hlin : ∀ q ∈ Icc b 1, f q = f b * (1 - q) / (1 - b))
+    (hcb : c ≤ f b) : interceptHull f c b = f b :=
+  interceptHull_apply_knot hc (fun _ hq => le_apply_knot h0 hb.1 hb.2 hmono hlin hq)
+    ⟨hb.1.le, hb.2.le⟩ hcb
+
+private lemma chopLaws_update {x : Fin n → ℝ × ℝ} {k : Fin n} {v : ℝ × ℝ} {b : ℝ} {s : ℝ → ℝ}
+    (hb : r₀ + ∑ i, (Function.update x k v i).2 = b)
+    (hs : valueLaw (hullChop (r k) (a k) v.1 v.2) = valueLaw s) :
+    (fun j => (chopLaws r a r₀ (Function.update x k v) j : Measure ℝ)) =
+      (Fin.cons (valueLaw fun q => b * (1 - q))
+        (fun i => valueLaw (Function.update
+          (fun i => hullChop (r i) (a i) (x i).1 (x i).2) k s i)) :
+        Fin (n + 1) → Measure ℝ) := by
+  funext j
+  refine Fin.cases ?_ (fun i => ?_) j
+  · rw [Fin.cons_zero, chopLaws_zero, hb]
+  · rw [Fin.cons_succ, chopLaws_succ]
+    by_cases hik : i = k
+    · rw [hik, Function.update_self, Function.update_self]; exact hs
+    · rw [Function.update_of_ne hik, Function.update_of_ne hik]
+
+private lemma cons_valueLaw' (e : ℝ → ℝ) (rr : Fin n → ℝ → ℝ) :
+    (Fin.cons (valueLaw e) (fun i => valueLaw (rr i)) : Fin (n + 1) → Measure ℝ) =
+      fun j => valueLaw ((Fin.cons e rr : Fin (n + 1) → ℝ → ℝ) j) := by
+  funext j
+  refine Fin.cases rfl (fun i => rfl) j
+
+-- Comparing two replacements of buyer k only requires comparing their curves.
+private lemma integral_anonymousReceipt_cons_update_mono {b p : ℝ} (hb : 0 ≤ b)
+    (gs : Fin n → ℝ → ℝ) (k : Fin n)
+    (hgs : ∀ i ≠ k, ConcaveOn ℝ (Icc 0 1) (gs i) ∧ ContinuousOn (gs i) (Icc 0 1) ∧ 0 ≤ gs i 0)
+    {s t : ℝ → ℝ} (hs : ConcaveOn ℝ (Icc 0 1) s ∧ ContinuousOn s (Icc 0 1) ∧ 0 ≤ s 0)
+    (ht : ConcaveOn ℝ (Icc 0 1) t ∧ ContinuousOn t (Icc 0 1))
+    (hle : ∀ q ∈ Icc (0 : ℝ) 1, s q ≤ t q) (hp : 0 ≤ p) :
+    ∫ v, anonymousReceipt p v ∂Measure.pi (Fin.cons (valueLaw fun q => b * (1 - q))
+        (fun i => valueLaw (Function.update gs k s i)) : Fin (n + 1) → Measure ℝ) ≤
+      ∫ v, anonymousReceipt p v ∂Measure.pi (Fin.cons (valueLaw fun q => b * (1 - q))
+        (fun i => valueLaw (Function.update gs k t i)) : Fin (n + 1) → Measure ℝ) := by
+  rw [cons_valueLaw', cons_valueLaw']
+  let curves (f : ℝ → ℝ) : Fin (n + 1) → ℝ → ℝ :=
+    Fin.cons (fun q => b * (1 - q)) (Function.update gs k f)
+  have hshape {f : ℝ → ℝ} (hf : ConcaveOn ℝ (Icc 0 1) f ∧ ContinuousOn f (Icc 0 1) ∧ 0 ≤ f 0) :
+      ∀ j, ConcaveOn ℝ (Icc 0 1) (curves f j) ∧ ContinuousOn (curves f j) (Icc 0 1) ∧
+        0 ≤ curves f j 0 := by
+    intro j
+    refine Fin.cases ?_ (fun i => ?_) j
+    · simp only [curves, Fin.cons_zero]
+      exact ⟨concaveOn_mul_one_sub b, by fun_prop, by simpa using hb⟩
+    · simp only [curves, Fin.cons_succ]
+      by_cases hik : i = k
+      · rw [hik, Function.update_self]; exact hf
+      · rw [Function.update_of_ne hik]; exact hgs i hik
+  have hA := hshape hs
+  have hB := hshape (f := t) ⟨ht.1, ht.2, hs.2.2.trans (hle 0 ⟨le_rfl, zero_le_one⟩)⟩
+  refine integral_anonymousReceipt_mono (fun j => (hA j).1) (fun j => (hA j).2.1)
+    (fun j => (hA j).2.2) (fun j => (hB j).1) (fun j => (hB j).2.1) ?_ hp
+  intro j q hq
+  refine Fin.cases ?_ (fun i => ?_) j
+  · simp only [curves, Fin.cons_zero, le_refl]
+  · simp only [curves, Fin.cons_succ]
+    by_cases hik : i = k
+    · rw [hik, Function.update_self, Function.update_self]; exact hle q hq
+    · rw [Function.update_of_ne hik, Function.update_of_ne hik]
+
 /-- **No feasible capped intercept raise at the lexicographic maximizer.** Let base curves `r i`
 be concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`, monotone on `[0, a i]`,
 and linear `(r i (a i)) * (1 - q) / (1 - a i)` on `[a i, 1]`, with `r₀ ≥ 0` and `IsLexMax r a r₀
@@ -161,94 +228,40 @@ theorem exists_one_lt_integral_anonymousReceipt_of_raise
         Fin (n + 1) → Measure ℝ) := by
   by_contra hno
   push Not at hno
-  have hbox : ∀ i, r i 0 ≤ (x i).1 ∧ 0 ≤ (x i).2 ∧ (x i).2 ≤ (x i).1 ∧ (x i).1 ≤ r i (a i) :=
-    fun i => ⟨(hmax.1.1.1 i).1, (hmax.1.1.1 i).2.1, (hmax.1.1.1 i).2.2, hmax.1.2 i⟩
+  have hbox := (mem_chopCapped_iff.mp hmax.1).1
   have hsh := fun i => hullChop_shape (hr i) (hc i) (h0 i) (ha i).1 (ha i).2 (hmono i) (hlin i)
     (hbox i).1 (hbox i).2.2.2 (hbox i).2.2.1
   obtain ⟨hgc, hgcont, hg0, hg0nn, hgmono, hglin⟩ := hsh k
   set g := hullChop (r k) (a k) (x k).1 (x k).2 with hgdef
-  have hknot : interceptHull (r k) (x k).1 (a k) = r k (a k) :=
-    interceptHull_apply_knot (hc k) (fun q hq => le_apply_knot (h0 k) (ha k).1 (ha k).2 (hmono k)
-      (hlin k) hq)
-      ⟨(ha k).1.le, (ha k).2.le⟩ (hbox k).2.2.2
+  have hknot := interceptHull_apply_knot_of_shape (hc k) (h0 k) (ha k) (hmono k) (hlin k) hcap.le
   have hga : g (a k) = r k (a k) - (x k).2 := by
     rw [hgdef, hullChop_apply_knot _ (ha k).2, hknot]
   obtain ⟨⟨hHc, hHcont, hH0, -, -⟩, -⟩ := interceptHull_shape_of_le hgc hgcont hg0nn (ha k).1
     (ha k).2 hgmono hglin hc0.le hca
   set y := Function.update x k ((x k).2 + c, (x k).2) with hydef
-  have hyk : y k = ((x k).2 + c, (x k).2) := Function.update_self k _ x
-  have hyi : ∀ i, i ≠ k → y i = x i := fun i hi => Function.update_of_ne hi _ x
-  have hybox : ∀ i, r i 0 ≤ (y i).1 ∧ 0 ≤ (y i).2 ∧ (y i).2 ≤ (y i).1 ∧ (y i).1 ≤ r i (a i) := by
-    intro i
-    by_cases hik : i = k
-    · subst hik; rw [hyk]
-      rw [hg0] at hc0
-      rw [hga] at hca
-      exact ⟨by linarith [(hbox i).1], (hbox i).2.1, by linarith [(hbox i).2.2.1], by linarith⟩
-    · rw [hyi i hik]; exact hbox i
-  have hsum : ∑ i, (y i).2 = ∑ i, (x i).2 := by rw [hydef, sum_update_snd]; simp
+  have hgain : (x k).1 < (x k).2 + c := by rw [hg0] at hc0; linarith
+  have hy0 := (hbox k).1.trans hgain.le
+  have hyd := (hbox k).2.2.1.trans hgain.le
+  have hycap : (x k).2 + c ≤ r k (a k) := by rw [hga] at hca; linarith
   set b := r₀ + ∑ i, (x i).2 with hbdef
   have hb : 0 ≤ b := add_nonneg hr₀ (Finset.sum_nonneg fun i _ => (hbox i).2.1)
-  set rr : Fin (n + 1) → ℝ → ℝ :=
-    Fin.cons (fun q => b * (1 - q)) (fun i => hullChop (r i) (a i) (y i).1 (y i).2) with hrr
-  set ss : Fin (n + 1) → ℝ → ℝ := Fin.cons (fun q => b * (1 - q))
-    (Function.update (fun i => hullChop (r i) (a i) (x i).1 (x i).2) k (interceptHull g c))
-    with hss
-  have hshy := fun i => hullChop_shape (hr i) (hc i) (h0 i) (ha i).1 (ha i).2 (hmono i) (hlin i)
-    (hybox i).1 (hybox i).2.2.2 (hybox i).2.2.1
-  have hrrp : ∀ j, ConcaveOn ℝ (Icc 0 1) (rr j) ∧ ContinuousOn (rr j) (Icc 0 1) ∧ 0 ≤ rr j 0 := by
-    intro j
-    refine Fin.cases ?_ (fun i => ?_) j
-    · simp only [hrr, Fin.cons_zero]
-      exact ⟨concaveOn_mul_one_sub b, by fun_prop, by simpa using hb⟩
-    · simp only [hrr, Fin.cons_succ]
-      exact ⟨(hshy i).1, (hshy i).2.1, (hshy i).2.2.2.1⟩
-  have hssp : ∀ j, ConcaveOn ℝ (Icc 0 1) (ss j) ∧ ContinuousOn (ss j) (Icc 0 1) := by
-    intro j
-    refine Fin.cases ?_ (fun i => ?_) j
-    · simp only [hss, Fin.cons_zero]
-      exact ⟨concaveOn_mul_one_sub b, by fun_prop⟩
-    · simp only [hss, Fin.cons_succ]
-      by_cases hik : i = k
-      · rw [hik, Function.update_self]; exact ⟨hHc, hHcont⟩
-      · rw [Function.update_of_ne hik]; exact ⟨(hsh i).1, (hsh i).2.1⟩
+  have hmass : r₀ + ∑ i, (y i).2 = b := by rw [hydef, sum_update_proj Prod.snd]; simp [hbdef]
+  have hshy := hullChop_shape (hr k) (hc k) (h0 k) (ha k).1 (ha k).2 (hmono k) (hlin k)
+    hy0 hycap hyd
   have hd : (x k).2 ≤ interceptHull (r k) (x k).1 (a k) := by
     rw [hknot]; linarith [(hbox k).2.2.1, (hbox k).2.2.2]
-  have hle : ∀ j, ∀ q ∈ Icc (0 : ℝ) 1, rr j q ≤ ss j q := by
-    intro j q hq
-    refine Fin.cases ?_ (fun i => ?_) j
-    · simp only [hrr, hss, Fin.cons_zero, le_refl]
-    · simp only [hrr, hss, Fin.cons_succ]
-      by_cases hik : i = k
-      · subst hik
-        rw [Function.update_self, hyk]
-        exact hullChop_le_interceptHull (hc i) (h0 i) (ha i).1 (ha i).2 (hmono i) (hlin i)
-          (hbox i).2.1 hd hgcont (by linarith) hq
-      · rw [Function.update_of_ne hik, hyi i hik]
-  have hlawy : (fun j => (chopLaws r a r₀ y j : Measure ℝ)) = fun j => valueLaw (rr j) := by
-    funext j
-    refine Fin.cases ?_ (fun i => ?_) j
-    · simp only [hrr, Fin.cons_zero]; rw [chopLaws_zero, hsum]
-    · simp only [hrr, Fin.cons_succ]; rfl
-  have hlawx : (Fin.cons (valueLaw fun q => b * (1 - q))
-      (fun i => valueLaw (Function.update (fun i => hullChop (r i) (a i) (x i).1 (x i).2) k
-        (interceptHull g c) i)) : Fin (n + 1) → Measure ℝ) = fun j => valueLaw (ss j) := by
-    funext j
-    refine Fin.cases ?_ (fun i => ?_) j
-    · simp only [hss, Fin.cons_zero]
-    · simp only [hss, Fin.cons_succ]
   have hfy : ChopFeasible r a r₀ y := by
     intro p hp
-    rw [hlawy]
-    refine le_trans (integral_anonymousReceipt_mono (fun j => (hrrp j).1) (fun j => (hrrp j).2.1)
-      (fun j => (hrrp j).2.2) (fun j => (hssp j).1) (fun j => (hssp j).2) hle (by linarith)) ?_
-    rw [← hlawx]
-    exact hno p hp
-  have hymem : y ∈ chopCapped r a r₀ :=
-    ⟨⟨fun i => ⟨(hybox i).1, (hybox i).2.1, (hybox i).2.2.1⟩, hfy⟩, fun i => (hybox i).2.2.2⟩
+    rw [hydef, chopLaws_update hmass rfl]
+    refine le_trans ?_ (hno p hp)
+    refine integral_anonymousReceipt_cons_update_mono hb _ k
+      (fun i _ => ⟨(hsh i).1, (hsh i).2.1, (hsh i).2.2.2.1⟩)
+      ⟨hshy.1, hshy.2.1, hshy.2.2.2.1⟩ ⟨hHc, hHcont⟩ ?_ (by linarith)
+    exact fun q hq => hullChop_le_interceptHull (hc k) (h0 k) (ha k).1 (ha k).2 (hmono k)
+      (hlin k) (hbox k).2.1 hd hgcont (by linarith) hq
+  have hymem := mem_chopCapped_update hmax.1 ⟨hy0, (hbox k).2.1, hyd, hycap⟩ hfy
   have hsum1 : ∑ i, (y i).1 = ∑ i, (x i).1 + ((x k).2 + c - (x k).1) := by
-    rw [hydef, sum_update_fst]
-  have hgain : 0 < (x k).2 + c - (x k).1 := by rw [hg0] at hc0; linarith
+    rw [hydef, sum_update_proj Prod.fst]
   rcases hmax.2 y hymem with h | ⟨h, -⟩ <;> linarith
 
 /-- Value laws depend on the curve only on `(0, 1]`. -/
@@ -311,8 +324,7 @@ theorem exists_lt_chord_of_lt
       (hullChop (r k) (a k) (x k).1 (x k).2 u - hullChop (r k) (a k) (x k).1 (x k).2 0) / u := by
   by_contra hno
   push Not at hno
-  have hbox : ∀ i, r i 0 ≤ (x i).1 ∧ 0 ≤ (x i).2 ∧ (x i).2 ≤ (x i).1 ∧ (x i).1 ≤ r i (a i) :=
-    fun i => ⟨(hmax.1.1.1 i).1, (hmax.1.1.1 i).2.1, (hmax.1.1.1 i).2.2, hmax.1.2 i⟩
+  have hbox := (mem_chopCapped_iff.mp hmax.1).1
   have hsh := fun i => hullChop_shape (hr i) (hc i) (h0 i) (ha i).1 (ha i).2 (hmono i) (hlin i)
     (hbox i).1 (hbox i).2.2.2 (hbox i).2.2.1
   obtain ⟨-, -, hg0, -, hgmono, hglin⟩ := hsh k
@@ -336,43 +348,23 @@ theorem exists_lt_chord_of_lt
       linarith))
     (fun p hp => by rw [← hlawx]; exact hmax.1.1.2 p hp)
   set y := Function.update x k ((x k).1, (x k).1) with hydef
-  have hyk : y k = ((x k).1, (x k).1) := Function.update_self k _ x
-  have hyi : ∀ i, i ≠ k → y i = x i := fun i hi => Function.update_of_ne hi _ x
-  have hybox : ∀ i, r i 0 ≤ (y i).1 ∧ 0 ≤ (y i).2 ∧ (y i).2 ≤ (y i).1 ∧ (y i).1 ≤ r i (a i) := by
-    intro i
-    by_cases hik : i = k
-    · subst hik; rw [hyk]
-      exact ⟨(hbox i).1, by linarith [(hbox i).2.1], le_rfl, (hbox i).2.2.2⟩
-    · rw [hyi i hik]; exact hbox i
   have hsum2 : ∑ i, (y i).2 = ∑ i, (x i).2 + ((x k).1 - (x k).2) := by
-    rw [hydef, sum_update_snd]
+    rw [hydef, sum_update_proj Prod.snd]
   have hmass : r₀ + ∑ i, (y i).2 = b + gs k 0 := by rw [hsum2, hg0', hbdef]; ring
-  have hknot : interceptHull (r k) (x k).1 (a k) = r k (a k) :=
-    interceptHull_apply_knot (hc k) (fun q hq => le_apply_knot (h0 k) (ha k).1 (ha k).2 (hmono k)
-      (hlin k) hq)
-      ⟨(ha k).1.le, (ha k).2.le⟩ (hbox k).2.2.2
+  have hknot := interceptHull_apply_knot_of_shape (hc k) (h0 k) (ha k) (hmono k) (hlin k)
+    (hbox k).2.2.2
   obtain ⟨⟨-, -, -, hHmono, -⟩, hHzero⟩ := interceptHull_shape_of_le (hr k) (hc k) (h0 k)
     (ha k).1 (ha k).2 (hmono k) (hlin k) (hbox k).1 (hbox k).2.2.2
   have hchop : ∀ q, 0 ≤ q → chop (gs k) (a k) q = hullChop (r k) (a k) (x k).1 (x k).1 q :=
     fun q hq => chop_hullChop (ha k).1.le (ha k).2 hHmono hHzero
       (by rw [hknot]; linarith [(hbox k).2.2.1, (hbox k).2.2.2]) hq
-  have hlawy : (fun j => (chopLaws r a r₀ y j : Measure ℝ)) =
-      (Fin.cons (valueLaw fun q => (b + gs k 0) * (1 - q))
-        fun i => valueLaw (Function.update gs k (chop (gs k) (a k)) i) :
-        Fin (n + 1) → Measure ℝ) := by
-    funext j
-    refine Fin.cases ?_ (fun i => ?_) j
-    · simp only [Fin.cons_zero]; rw [chopLaws_zero, hmass]
-    · simp only [Fin.cons_succ]
-      rw [chopLaws_succ]
-      by_cases hik : i = k
-      · rw [hik, Function.update_self, hyk]
-        exact valueLaw_congr_Ioc fun q hq => (hchop q hq.1.le).symm
-      · rw [Function.update_of_ne hik, hyi i hik]
-  have hfy : ChopFeasible r a r₀ y := fun p hp => by rw [hlawy]; exact hre p hp
-  have hymem : y ∈ chopCapped r a r₀ :=
-    ⟨⟨fun i => ⟨(hybox i).1, (hybox i).2.1, (hybox i).2.2.1⟩, hfy⟩, fun i => (hybox i).2.2.2⟩
-  have hsum1 : ∑ i, (y i).1 = ∑ i, (x i).1 := by rw [hydef, sum_update_fst]; simp
+  have hfy : ChopFeasible r a r₀ y := by
+    intro p hp
+    rw [hydef, chopLaws_update hmass (valueLaw_congr_Ioc fun q hq => (hchop q hq.1.le).symm)]
+    exact hre p hp
+  have hymem := mem_chopCapped_update hmax.1
+    ⟨(hbox k).1, (hbox k).2.1.trans hdc.le, le_rfl, (hbox k).2.2.2⟩ hfy
+  have hsum1 : ∑ i, (y i).1 = ∑ i, (x i).1 := by rw [hydef, sum_update_proj Prod.fst]; simp
   rcases hmax.2 y hymem with h | ⟨-, h⟩ <;> linarith
 
 /-- For continuous `f` on `[0, 1]`, the hull at each unit quantile is nondecreasing in its
@@ -381,12 +373,6 @@ private lemma interceptHull_mono_c {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0
     (hcc : c ≤ c') {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) : interceptHull f c q ≤ interceptHull f c' q :=
   csInf_le_csInf (bddBelow_interceptHull hq) ((interceptMajorants_nonempty hf c').image _)
     (image_mono fun _ hab => ⟨hcc.trans hab.1, hab.2⟩)
-
-private lemma cons_valueLaw' (e : ℝ → ℝ) (rr : Fin n → ℝ → ℝ) :
-    (Fin.cons (valueLaw e) (fun i => valueLaw (rr i)) : Fin (n + 1) → Measure ℝ) =
-      fun j => valueLaw ((Fin.cons e rr : Fin (n + 1) → ℝ → ℝ) j) := by
-  funext j
-  refine Fin.cases rfl (fun i => rfl) j
 
 /-- **No feasible continuous raise at the capped lexicographic maximizer.** Under the Lemma 2
 base-curve hypotheses and `IsLexMax r a r₀ x` with `r₀ ≥ 0`, if `(x k).1 < r k (a k)`, `c > g_k
@@ -411,16 +397,12 @@ theorem exists_one_lt_integral_anonymousReceipt_of_raise_of_continuousOn
         Fin (n + 1) → Measure ℝ) := by
   by_contra hno
   push Not at hno
-  have hbox : ∀ i, r i 0 ≤ (x i).1 ∧ 0 ≤ (x i).2 ∧ (x i).2 ≤ (x i).1 ∧ (x i).1 ≤ r i (a i) :=
-    fun i => ⟨(hmax.1.1.1 i).1, (hmax.1.1.1 i).2.1, (hmax.1.1.1 i).2.2, hmax.1.2 i⟩
+  have hbox := (mem_chopCapped_iff.mp hmax.1).1
   have hsh := fun i => hullChop_shape (hr i) (hc i) (h0 i) (ha i).1 (ha i).2 (hmono i) (hlin i)
     (hbox i).1 (hbox i).2.2.2 (hbox i).2.2.1
   obtain ⟨hgc, hgcont, hg0, hg0nn, hgmono, hglin⟩ := hsh k
   set g := hullChop (r k) (a k) (x k).1 (x k).2 with hgdef
-  have hknot : interceptHull (r k) (x k).1 (a k) = r k (a k) :=
-    interceptHull_apply_knot (hc k) (fun q hq => le_apply_knot (h0 k) (ha k).1 (ha k).2 (hmono k)
-      (hlin k) hq)
-      ⟨(ha k).1.le, (ha k).2.le⟩ (hbox k).2.2.2
+  have hknot := interceptHull_apply_knot_of_shape (hc k) (h0 k) (ha k) (hmono k) (hlin k) hcap.le
   have hga : g (a k) = r k (a k) - (x k).2 := by
     rw [hgdef, hullChop_apply_knot _ (ha k).2, hknot]
   set c' := min c (g (a k)) with hc'def
@@ -433,34 +415,11 @@ theorem exists_one_lt_integral_anonymousReceipt_of_raise_of_continuousOn
   set b := r₀ + ∑ i, (x i).2 with hbdef
   have hb : 0 ≤ b := add_nonneg hr₀ (Finset.sum_nonneg fun i _ => (hbox i).2.1)
   set gs : Fin n → ℝ → ℝ := fun i => hullChop (r i) (a i) (x i).1 (x i).2 with hgs
-  rw [cons_valueLaw'] at hlt hle1
-  have hp' : ∀ (H : ℝ → ℝ), ConcaveOn ℝ (Icc 0 1) H → ContinuousOn H (Icc 0 1) → 0 ≤ H 0 →
-      ∀ j, ConcaveOn ℝ (Icc 0 1)
-        ((Fin.cons (fun q => b * (1 - q)) (Function.update gs k H) : Fin (n + 1) → ℝ → ℝ) j) ∧
-      ContinuousOn
-        ((Fin.cons (fun q => b * (1 - q)) (Function.update gs k H) : Fin (n + 1) → ℝ → ℝ) j)
-        (Icc 0 1) ∧
-      0 ≤ (Fin.cons (fun q => b * (1 - q)) (Function.update gs k H) : Fin (n + 1) → ℝ → ℝ) j 0 := by
-    intro H hH hHc hH0 j
-    refine Fin.cases ?_ (fun i => ?_) j
-    · simp only [Fin.cons_zero]
-      exact ⟨concaveOn_mul_one_sub b, by fun_prop, by simpa using hb⟩
-    · simp only [Fin.cons_succ]
-      by_cases hik : i = k
-      · rw [hik, Function.update_self]; exact ⟨hH, hHc, hH0⟩
-      · rw [Function.update_of_ne hik]; exact ⟨(hsh i).1, (hsh i).2.1, (hsh i).2.2.2.1⟩
-  have hH0 : 0 ≤ interceptHull g c 0 := hg0nn.trans (le_interceptHull hgcont ⟨le_rfl, zero_le_one⟩)
-  have hA := hp' _ hHc' hHcont' hH0'
-  have hB := hp' _ (concaveOn_interceptHull hgcont) hHcont hH0
-  have hmon := integral_anonymousReceipt_mono (fun j => (hA j).1) (fun j => (hA j).2.1)
-    (fun j => (hA j).2.2) (fun j => (hB j).1) (fun j => (hB j).2.1) (fun j q hq => by
-      refine Fin.cases ?_ (fun i => ?_) j
-      · simp only [Fin.cons_zero, le_refl]
-      · simp only [Fin.cons_succ]
-        by_cases hik : i = k
-        · rw [hik, Function.update_self, Function.update_self]
-          exact interceptHull_mono_c hgcont (min_le_left _ _) hq
-        · rw [Function.update_of_ne hik, Function.update_of_ne hik]) (p := p) (by linarith)
-  linarith
+  have hmon := integral_anonymousReceipt_cons_update_mono hb gs k
+    (fun i _ => ⟨(hsh i).1, (hsh i).2.1, (hsh i).2.2.2.1⟩)
+    (s := interceptHull g c') (t := interceptHull g c) ⟨hHc', hHcont', hH0'⟩
+    ⟨concaveOn_interceptHull hgcont, hHcont⟩ (fun _ hq => interceptHull_mono_c hgcont
+      (min_le_left _ _) hq) (p := p) (by linarith)
+  exact (not_lt_of_ge (hmon.trans hle1)) hlt
 
 end MathlibExt.GameTheory.MechanismDesign.JQCompact

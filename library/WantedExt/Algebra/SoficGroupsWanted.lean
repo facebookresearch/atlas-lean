@@ -61,7 +61,8 @@ non-sofic group, arXiv:2608.02025v2 (2026), https://arxiv.org/abs/2608.02025v2; 
 Nonsofic wreath products of residually finite groups, arXiv:2608.06222v3 (2026),
 https://arxiv.org/abs/2608.06222v3; H. Sandhu and A. Thom, An example of a non-sofic hyperbolic
 group, arXiv:2610.24836v1 (2026), https://arxiv.org/abs/2610.24836v1.
--/
+
+Sources: One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it. -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
 end MathlibExt.Algebra.SoficGroupsWanted

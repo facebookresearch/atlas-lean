@@ -69,122 +69,59 @@ theorem IsDRARecognizable.compl {Sig : ℕ → Type*} {Atom S : Type*} [Finite S
   obtain ⟨q₀, hq₀, huniq⟩ := hdet.1
   let _ := Fintype.ofFinite Q
   let _ := Fintype.ofFinite S
-  let Rfin : Finset (TransitionRule Q S Sig r) := A.rules_finite.toFinset
   let Q' := Option (Q × Finset (Fin r))
   let activeRules (q : Q) (D : Finset (Fin r)) (s : S) : List (TransitionRule Q S Sig r) :=
-    (Rfin.filter fun t => t.src = q ∧ t.label = s ∧ t.guard.usedRegs ⊆ D).toList
-  let goodRule (q : Q) (D : Finset (Fin r)) (t : TransitionRule Q S Sig r) :
-      TransitionRule Q' S Sig r :=
-    ⟨some (q, D), t.label, t.guard, t.store, some (t.dst, updateDefined D t.store)⟩
+    (A.rules_finite.toFinset.filter fun t =>
+      t.src = q ∧ t.label = s ∧ t.guard.usedRegs ⊆ D).toList
+  have mem_activeRules {q D s t} : t ∈ activeRules q D s ↔
+      t ∈ A.rules ∧ t.src = q ∧ t.label = s ∧ t.guard.usedRegs ⊆ D := by
+    simp only [activeRules, Finset.mem_toList, Finset.mem_filter, Set.Finite.mem_toFinset]
+  let goodRule (t : TransitionRule Q S Sig r) (D : Finset (Fin r)) : TransitionRule Q' S Sig r :=
+    ⟨some (t.src, D), t.label, t.guard, t.store, some (t.dst, updateDefined D t.store)⟩
   let missRule (q : Q) (D : Finset (Fin r)) (s : S) : TransitionRule Q' S Sig r :=
     ⟨some (q, D), s, QFFormula.neg (QFFormula.bigOr ((activeRules q D s).map (·.guard))),
       none, none⟩
   let sinkRule (s : S) : TransitionRule Q' S Sig r :=
     ⟨none, s, .top, none, none⟩
   let rulesSet : Set (TransitionRule Q' S Sig r) :=
-    (⋃ q : Q, ⋃ D : Finset (Fin r), ⋃ t ∈ Rfin,
-        if t.src = q ∧ t.guard.usedRegs ⊆ D then {goodRule q D t} else ∅) ∪
+    (⋃ t ∈ A.rules, goodRule t '' {D | t.guard.usedRegs ⊆ D}) ∪
     (Set.range fun p : Q × Finset (Fin r) × S => missRule p.1 p.2.1 p.2.2) ∪
     (Set.range sinkRule)
-  have hrules_fin : rulesSet.Finite := by
-    refine ((Set.finite_iUnion fun q => Set.finite_iUnion fun D =>
-      Rfin.finite_toSet.biUnion fun t _ => ?_).union (Set.finite_range _)).union
-      (Set.finite_range _)
-    split_ifs
-    · exact Set.finite_singleton _
-    · exact Set.finite_empty
+  have hrules_fin : rulesSet.Finite :=
+    ((A.rules_finite.biUnion fun t _ => (Set.toFinite _).image (goodRule t)).union
+      (Set.finite_range _)).union (Set.finite_range _)
   let B : RegisterAutomaton M S Q' r :=
     { init := {some (q₀, ∅)}
       accept := {st | match st with | none => True | some (q, _) => q ∉ A.accept}
       rules := rulesSet
       rules_finite := hrules_fin }
-  have hmem_good : ∀ {q D t}, t ∈ A.rules → t.src = q → t.guard.usedRegs ⊆ D →
-      goodRule q D t ∈ B.rules := by
-    intro q D t ht hsrc hsub
-    refine Or.inl (Or.inl ?_)
-    refine Set.mem_iUnion.mpr ⟨q, Set.mem_iUnion.mpr ⟨D, Set.mem_iUnion₂.mpr
-      ⟨t, A.rules_finite.mem_toFinset.mpr ht, ?_⟩⟩⟩
-    have hc : t.src = q ∧ t.guard.usedRegs ⊆ D := ⟨hsrc, hsub⟩
-    simp [hc]
   have hBdet : B.IsDeterministic := by
+    -- A lifted rule's guard occurs in the disjunction negated by the matching miss rule.
+    have noMiss {t : TransitionRule Q S Sig r} {D D' : Finset (Fin r)} {q : Q} {s : S}
+        {reg : Fin r → Atom} {x : Atom} (ht : t ∈ A.rules) (hsub : t.guard.usedRegs ⊆ D)
+        (hsrc : (t.src, D) = (q, D')) (hlab : t.label = s)
+        (hg : QFFormula.evalTotal M reg x t.guard) :
+        ¬ QFFormula.evalTotal M reg x (missRule q D' s).guard := by
+      obtain ⟨hq, rfl⟩ := Prod.mk.inj hsrc
+      have hmem : t ∈ activeRules q D s := mem_activeRules.mpr ⟨ht, hq, hlab, hsub⟩
+      intro hm
+      exact hm ((QFFormula.evalTotal_bigOr M reg x _).mpr ⟨t.guard, List.mem_map_of_mem hmem, hg⟩)
     refine ⟨⟨some (q₀, ∅), rfl, fun _ h => h⟩, ?_⟩
-    intro t₁ ht₁ t₂ ht₂ hsrc hlab hsat
-    rcases ht₁ with (ht₁ | ⟨⟨q₁, D₁, s₁⟩, rfl⟩) | ⟨s₁, rfl⟩
-    · obtain ⟨q₁, D₁, t₁', ht₁'R, hc₁, hEq₁⟩ :
-          ∃ q₁ D₁, ∃ t₁' ∈ Rfin, (t₁'.src = q₁ ∧ t₁'.guard.usedRegs ⊆ D₁) ∧
-            t₁ = goodRule q₁ D₁ t₁' := by
-        simp only [Set.mem_iUnion, exists_prop] at ht₁
-        obtain ⟨q₁, D₁, t₁', ht₁', hmem⟩ := ht₁
-        split_ifs at hmem with hc
-        · exact ⟨q₁, D₁, t₁', ht₁', hc, hmem⟩
-        · exact False.elim hmem
-      subst hEq₁
-      rcases ht₂ with (ht₂ | ⟨⟨q₂, D₂, s₂⟩, rfl⟩) | ⟨s₂, rfl⟩
-      · obtain ⟨q₂, D₂, t₂', ht₂'R, hc₂, hEq₂⟩ :
-            ∃ q₂ D₂, ∃ t₂' ∈ Rfin, (t₂'.src = q₂ ∧ t₂'.guard.usedRegs ⊆ D₂) ∧
-              t₂ = goodRule q₂ D₂ t₂' := by
-          simp only [Set.mem_iUnion, exists_prop] at ht₂
-          obtain ⟨q₂, D₂, t₂', ht₂', hmem⟩ := ht₂
-          split_ifs at hmem with hc
-          · exact ⟨q₂, D₂, t₂', ht₂', hc, hmem⟩
-          · exact False.elim hmem
-        subst hEq₂
-        have hqD : (q₁, D₁) = (q₂, D₂) := Option.some.inj hsrc
-        have hq : q₁ = q₂ := congrArg Prod.fst hqD
-        have hD : D₁ = D₂ := congrArg Prod.snd hqD
-        obtain ⟨hst, hdst⟩ := hdet.2 t₁' (A.rules_finite.mem_toFinset.mp ht₁'R)
-          t₂' (A.rules_finite.mem_toFinset.mp ht₂'R)
-          (hc₂.1.symm ▸ hq ▸ hc₁.1) hlab hsat
-        exact ⟨hst, by simp [goodRule, hdst, hst, hD]⟩
-      · exfalso
-        have hqD : (q₁, D₁) = (q₂, D₂) := Option.some.inj hsrc
-        have hq : q₁ = q₂ := congrArg Prod.fst hqD
-        have hD : D₁ = D₂ := congrArg Prod.snd hqD
-        have hs : t₁'.label = s₂ := hlab
-        subst hq; subst hD; subst hs
-        obtain ⟨reg, x, h1, h2⟩ := hsat
-        simp only [missRule, QFFormula.evalTotal, QFFormula.evalTotal_bigOr,
-          List.mem_map, not_exists, not_and] at h2
-        have ht₁'mem : t₁' ∈ activeRules q₁ D₁ t₁'.label := by
-          simp only [activeRules, Finset.mem_toList, Finset.mem_filter]
-          exact ⟨ht₁'R, hc₁.1, trivial, hc₁.2⟩
-        exact h2 t₁'.guard ⟨t₁', ht₁'mem, rfl⟩ h1
-      · cases hsrc
-    · rcases ht₂ with (ht₂ | ⟨⟨q₂, D₂, s₂⟩, rfl⟩) | ⟨s₂, rfl⟩
-      · exfalso
-        obtain ⟨q₂, D₂, t₂', ht₂'R, hc₂, hEq₂⟩ :
-            ∃ q₂ D₂, ∃ t₂' ∈ Rfin, (t₂'.src = q₂ ∧ t₂'.guard.usedRegs ⊆ D₂) ∧
-              t₂ = goodRule q₂ D₂ t₂' := by
-          simp only [Set.mem_iUnion, exists_prop] at ht₂
-          obtain ⟨q₂, D₂, t₂', ht₂', hmem⟩ := ht₂
-          split_ifs at hmem with hc
-          · exact ⟨q₂, D₂, t₂', ht₂', hc, hmem⟩
-          · exact False.elim hmem
-        subst hEq₂
-        have hqD : (q₁, D₁) = (q₂, D₂) := Option.some.inj hsrc
-        have hq : q₁ = q₂ := congrArg Prod.fst hqD
-        have hD : D₁ = D₂ := congrArg Prod.snd hqD
-        have hs : s₁ = t₂'.label := hlab
-        subst hq; subst hD; subst hs
-        obtain ⟨reg, x, h1, h2⟩ := hsat
-        simp only [missRule, QFFormula.evalTotal, QFFormula.evalTotal_bigOr,
-          List.mem_map, not_exists, not_and] at h1
-        have ht₂'mem : t₂' ∈ activeRules q₁ D₁ t₂'.label := by
-          simp only [activeRules, Finset.mem_toList, Finset.mem_filter]
-          exact ⟨ht₂'R, hc₂.1, trivial, hc₂.2⟩
-        exact h1 t₂'.guard ⟨t₂', ht₂'mem, rfl⟩ h2
-      · exact ⟨rfl, rfl⟩
-      · cases hsrc
-    · rcases ht₂ with (ht₂ | ⟨⟨q₂, D₂, s₂⟩, rfl⟩) | ⟨s₂, rfl⟩
-      · simp only [Set.mem_iUnion, exists_prop] at ht₂
-        obtain ⟨q₂, D₂, t₂', -, hmem⟩ := ht₂
-        split_ifs at hmem with hc
-        · rw [Set.mem_singleton_iff] at hmem
-          rw [hmem] at hsrc
-          cases hsrc
-        · exact False.elim hmem
-      · cases hsrc
-      · exact ⟨rfl, rfl⟩
+    rintro u₁ hu₁ u₂ hu₂ hsrc hlab ⟨reg, x, hg₁, hg₂⟩
+    simp only [B, rulesSet, Set.mem_union, Set.mem_iUnion₂] at hu₁ hu₂
+    rcases hu₁ with (⟨t₁, ht₁, D₁, hsub₁, rfl⟩ | ⟨⟨q₁, D₁, s₁⟩, rfl⟩) | ⟨s₁, rfl⟩ <;>
+      rcases hu₂ with (⟨t₂, ht₂, D₂, hsub₂, rfl⟩ | ⟨⟨q₂, D₂, s₂⟩, rfl⟩) | ⟨s₂, rfl⟩
+    · obtain ⟨hq, hD⟩ := Prod.mk.inj (Option.some.inj hsrc)
+      obtain ⟨hst, hdst⟩ := hdet.2 t₁ ht₁ t₂ ht₂ hq hlab ⟨reg, x, hg₁, hg₂⟩
+      exact ⟨hst, by simp [goodRule, hdst, hst, hD]⟩
+    · exact (noMiss ht₁ hsub₁ (Option.some.inj hsrc) hlab hg₁ hg₂).elim
+    · cases hsrc
+    · exact (noMiss ht₂ hsub₂ (Option.some.inj hsrc.symm) hlab.symm hg₂ hg₁).elim
+    · exact ⟨rfl, rfl⟩
+    · cases hsrc
+    · cases hsrc
+    · cases hsrc
+    · exact ⟨rfl, rfl⟩
   have hsim : ∀ w : List (S × Atom),
       (∃ c : Config Q Atom r, c ∈ A.reachable w ∧
           (⟨some (c.state, definedRegs c.regs), c.regs⟩ : Config Q' Atom r) ∈ B.reachable w) ∨
@@ -210,8 +147,9 @@ theorem IsDRARecognizable.compl {Sig : ℕ → Type*} {Atom S : Type*} [Finite S
             exact ⟨q₁, hq₁, hr₁.append (.cons ⟨t, ht, hsrc, hlab, hdst, hguard, hregs⟩ (.nil _))⟩
           · obtain ⟨q₁, hq₁, hr₁⟩ := hcB
             refine ⟨q₁, hq₁, hr₁.append (.cons ?_ (.nil _))⟩
-            refine ⟨goodRule c.state (definedRegs c.regs) t,
-              hmem_good ht hsrc hsubD, rfl, hlab, ?_, hguard, hregs⟩
+            refine ⟨goodRule t (definedRegs c.regs),
+              Or.inl (Or.inl (Set.mem_iUnion₂.mpr ⟨t, ht, _, hsubD, rfl⟩)),
+              by simp [goodRule, hsrc], hlab, ?_, hguard, hregs⟩
             simp only [goodRule, hdst, hregs, definedRegs_update]
         · right
           refine ⟨?_, c.regs, ?_⟩
@@ -236,18 +174,16 @@ theorem IsDRARecognizable.compl {Sig : ℕ → Type*} {Atom S : Type*} [Finite S
                 apply QFFormula.usedRegs_bigOr_subset
                 intro φ hφ
                 obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hφ
-                simp only [activeRules, Finset.mem_toList, Finset.mem_filter] at ht
-                exact ht.2.2.2
+                exact (mem_activeRules.mp ht).2.2.2
               exact (Finset.mem_filter.mp (hsub hi)).2
             · simp only [missRule, QFFormula.evalTotal, QFFormula.evalTotal_bigOr, List.mem_map,
                 not_exists, not_and]
               rintro φ ⟨t, ht, rfl⟩ heval
-              simp only [activeRules, Finset.mem_toList, Finset.mem_filter] at ht
-              have htA : t ∈ A.rules := A.rules_finite.mem_toFinset.mp ht.1
+              obtain ⟨htA, hsrc, hlab, hsub⟩ := mem_activeRules.mp ht
               have hdef : ∀ i ∈ t.guard.usedRegs, (c.regs i).isSome := fun i hi =>
-                (Finset.mem_filter.mp (ht.2.2.2 hi)).2
+                (Finset.mem_filter.mp (hsub hi)).2
               exact hstep ⟨⟨t.dst, Config.update c.regs t.store p.2⟩,
-                t, htA, ht.2.1, ht.2.2.1, rfl, ⟨hdef, heval⟩, rfl⟩
+                t, htA, hsrc, hlab, rfl, ⟨hdef, heval⟩, rfl⟩
       · right
         refine ⟨?_, regs, ?_⟩
         · ext c'

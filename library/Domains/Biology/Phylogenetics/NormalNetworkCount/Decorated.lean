@@ -170,23 +170,33 @@ private def children : MarkedTree μ → List (MarkedTree μ)
 private theorem mem_subtrees_self (t : MarkedTree μ) : t ∈ t.subtrees := by
   cases t <;> simp [subtrees]
 
-private theorem mem_subtrees_trans {s t u : MarkedTree μ} (h : s ∈ t.subtrees)
-    (hu : u ∈ s.subtrees) : u ∈ t.subtrees := by
+/-- If `P` holds at `t` and passes from each binary node to both children and from each
+marked node to its child, it holds at every subtree of `t`. -/
+private theorem forall_mem_subtrees (P : MarkedTree μ → Prop) {t : MarkedTree μ} (ht : P t)
+    (hn : ∀ v l r, P (node v l r) → P l ∧ P r) (hm : ∀ m v c, P (mark m v c) → P c) :
+    ∀ s ∈ t.subtrees, P s := by
   induction t with
-  | leaf v =>
-    simp only [subtrees, List.mem_singleton] at h
-    subst h; exact hu
+  | leaf v => simpa [subtrees] using ht
   | node v l r ihl ihr =>
-    simp only [subtrees, List.mem_cons, List.mem_append] at h ⊢
-    rcases h with rfl | h | h
-    · simpa [subtrees] using hu
-    · exact Or.inr (Or.inl (ihl h))
-    · exact Or.inr (Or.inr (ihr h))
+    rw [subtrees, List.forall_mem_cons, List.forall_mem_append]
+    obtain ⟨hl, hr⟩ := hn v l r ht
+    exact ⟨ht, ihl hl, ihr hr⟩
   | mark m v c ih =>
-    simp only [subtrees, List.mem_cons] at h ⊢
-    rcases h with rfl | h
-    · simpa [subtrees] using hu
-    · exact Or.inr (ih h)
+    rw [subtrees, List.forall_mem_cons]
+    exact ⟨ht, ih (hm m v c ht)⟩
+
+/-- If `s` is a subtree of `t`, its preorder traversal is a sublist of that of `t`. -/
+private theorem subtrees_sublist {s t : MarkedTree μ} (h : s ∈ t.subtrees) :
+    s.subtrees.Sublist t.subtrees := by
+  refine forall_mem_subtrees (fun u => u.subtrees.Sublist t.subtrees) (.refl _) ?_ ?_ s h
+  · intro v l r hnode
+    exact ⟨(List.Sublist.cons _ (List.sublist_append_left _ _)).trans hnode,
+      (List.Sublist.cons _ (List.sublist_append_right _ _)).trans hnode⟩
+  · exact fun _ _ _ hmark => (List.Sublist.cons _ (.refl _)).trans hmark
+
+private theorem mem_subtrees_trans {s t u : MarkedTree μ} (h : s ∈ t.subtrees)
+    (hu : u ∈ s.subtrees) : u ∈ t.subtrees :=
+  (subtrees_sublist h).subset hu
 
 private theorem child_mem_subtrees {s c : MarkedTree μ} (h : c ∈ s.children) :
     c ∈ s.subtrees := by
@@ -234,96 +244,36 @@ private theorem eq_of_root_eq {t s s' : MarkedTree μ} (ht : t.labels.Nodup)
 
 private theorem labels_sublist {s t : MarkedTree μ} (h : s ∈ t.subtrees) :
     s.labels.Sublist t.labels := by
-  induction t with
-  | leaf v =>
-    simp only [subtrees, List.mem_singleton] at h
-    subst h; exact List.Sublist.refl _
-  | node v l r ihl ihr =>
-    simp only [subtrees, List.mem_cons, List.mem_append] at h
-    rcases h with rfl | h | h
-    · exact List.Sublist.refl _
-    · exact (ihl h).trans (List.Sublist.cons v (List.sublist_append_left _ _))
-    · exact (ihr h).trans (List.Sublist.cons v (List.sublist_append_right _ _))
-  | mark m v c ih =>
-    simp only [subtrees, List.mem_cons] at h
-    rcases h with rfl | h
-    · exact List.Sublist.refl _
-    · exact (ih h).trans (List.Sublist.cons v (List.Sublist.refl _))
+  rw [← map_root_subtrees, ← map_root_subtrees t]
+  exact (subtrees_sublist h).map root
 
 private theorem marks_sublist {s t : MarkedTree μ} (h : s ∈ t.subtrees) :
     s.marks.Sublist t.marks := by
-  induction t with
-  | leaf v =>
-    simp only [subtrees, List.mem_singleton] at h
-    subst h; exact List.Sublist.refl _
-  | node v l r ihl ihr =>
-    simp only [subtrees, List.mem_cons, List.mem_append] at h
-    rcases h with rfl | h | h
-    · exact List.Sublist.refl _
-    · exact (ihl h).trans (List.sublist_append_left _ _)
-    · exact (ihr h).trans (List.sublist_append_right _ _)
-  | mark m v c ih =>
-    simp only [subtrees, List.mem_cons] at h
-    rcases h with rfl | h
-    · exact List.Sublist.refl _
-    · exact (ih h).trans (List.Sublist.cons m (List.Sublist.refl _))
+  refine forall_mem_subtrees (fun u => u.marks.Sublist t.marks) (.refl _) ?_ ?_ s h
+  · intro v l r hnode
+    exact ⟨(List.sublist_append_left _ _).trans hnode, (List.sublist_append_right _ _).trans hnode⟩
+  · exact fun m _ _ hmark => (List.Sublist.cons m (.refl _)).trans hmark
 
 private theorem mem_edges {t : MarkedTree μ} {x y : ℕ} :
     (x, y) ∈ t.edges ↔ ∃ s ∈ t.subtrees, s.root = x ∧ ∃ c ∈ s.children, c.root = y := by
   induction t with
   | leaf v => simp [edges, subtrees, children]
   | node v l r ihl ihr =>
-    have hch : (node v l r).children = [l, r] := rfl
-    simp only [edges, subtrees, List.mem_cons, List.mem_append, ihl, ihr, Prod.mk.injEq]
-    constructor
-    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨s, hs, h⟩ | ⟨s, hs, h⟩)
-      · exact ⟨_, Or.inl rfl, rfl, l, by simp [hch], rfl⟩
-      · exact ⟨_, Or.inl rfl, rfl, r, by simp [hch], rfl⟩
-      · exact ⟨s, Or.inr (Or.inl hs), h⟩
-      · exact ⟨s, Or.inr (Or.inr hs), h⟩
-    · rintro ⟨s, rfl | hs | hs, rfl, c, hc, rfl⟩
-      · rw [hch] at hc
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-        rcases hc with rfl | rfl
-        · exact Or.inl ⟨rfl, rfl⟩
-        · exact Or.inr (Or.inl ⟨rfl, rfl⟩)
-      · exact Or.inr (Or.inr (Or.inl ⟨s, hs, rfl, c, hc, rfl⟩))
-      · exact Or.inr (Or.inr (Or.inr ⟨s, hs, rfl, c, hc, rfl⟩))
+    rw [subtrees, List.exists_mem_cons_iff]
+    simp [edges, children, root_node, or_and_right, exists_or, and_or_left, or_assoc,
+      ihl, ihr, eq_comm]
   | mark m v c ih =>
-    have hch : (mark m v c).children = [c] := rfl
-    simp only [edges, subtrees, List.mem_cons, ih, Prod.mk.injEq]
-    constructor
-    · rintro (⟨rfl, rfl⟩ | ⟨s, hs, h⟩)
-      · exact ⟨_, Or.inl rfl, rfl, c, by simp [hch], rfl⟩
-      · exact ⟨s, Or.inr hs, h⟩
-    · rintro ⟨s, rfl | hs, rfl, c', hc, rfl⟩
-      · rw [hch, List.mem_singleton] at hc
-        subst hc; exact Or.inl ⟨rfl, rfl⟩
-      · exact Or.inr ⟨s, hs, rfl, c', hc, rfl⟩
+    rw [subtrees, List.exists_mem_cons_iff]
+    simp [edges, children, root_mark, ih, eq_comm]
 
 private theorem mem_markedVertices {t : MarkedTree μ} {m : μ} {x : ℕ} :
     (m, x) ∈ t.markedVertices ↔ ∃ c, mark m x c ∈ t.subtrees := by
   induction t with
   | leaf v => simp [markedVertices, subtrees]
   | node v l r ihl ihr =>
-    simp only [markedVertices, subtrees, List.mem_append, ihl, ihr, List.mem_cons,
-      reduceCtorEq, false_or]
-    constructor
-    · rintro (⟨c, h⟩ | ⟨c, h⟩)
-      · exact ⟨c, Or.inl h⟩
-      · exact ⟨c, Or.inr h⟩
-    · rintro ⟨c, h | h⟩
-      · exact Or.inl ⟨c, h⟩
-      · exact Or.inr ⟨c, h⟩
+    simp [markedVertices, subtrees, ihl, ihr, exists_or]
   | mark m' v c ih =>
-    simp only [markedVertices, subtrees, List.mem_cons, ih, Prod.mk.injEq, mark.injEq]
-    constructor
-    · rintro (⟨rfl, rfl⟩ | ⟨c', h⟩)
-      · exact ⟨c, Or.inl ⟨rfl, rfl, rfl⟩⟩
-      · exact ⟨c', Or.inr h⟩
-    · rintro ⟨c', ⟨rfl, rfl, rfl⟩ | h⟩
-      · exact Or.inl ⟨rfl, rfl⟩
-      · exact Or.inr ⟨c', h⟩
+    simp [markedVertices, subtrees, ih, exists_or]
 
 private theorem map_fst_markedVertices (t : MarkedTree μ) :
     t.markedVertices.map Prod.fst = t.marks := by
@@ -449,45 +399,20 @@ private theorem mem_marks_of_mem_markedVertices {t s : MarkedTree μ} (ht : t.la
 -- Every vertex of a subtree is reachable from its root by tree edges.
 private theorem reflTransGen_edges {t s : MarkedTree μ} (hs : s ∈ t.subtrees) {y : ℕ}
     (hy : y ∈ s.labels) : Relation.ReflTransGen (fun a b => (a, b) ∈ t.edges) s.root y := by
-  induction s with
-  | leaf v =>
-    simp only [labels, List.mem_singleton] at hy
-    subst hy; exact .refl
-  | node v l r ihl ihr =>
-    simp only [labels, List.mem_cons, List.mem_append] at hy
-    rcases hy with rfl | hy | hy
-    · exact .refl
-    · have hl : l ∈ (node v l r).children := by simp [children]
-      exact .head (mem_edges.2 ⟨_, hs, rfl, l, hl, rfl⟩)
-        (ihl (mem_subtrees_trans hs (child_mem_subtrees hl)) hy)
-    · have hr : r ∈ (node v l r).children := by simp [children]
-      exact .head (mem_edges.2 ⟨_, hs, rfl, r, hr, rfl⟩)
-        (ihr (mem_subtrees_trans hs (child_mem_subtrees hr)) hy)
-  | mark m v c ih =>
-    simp only [labels, List.mem_cons] at hy
-    rcases hy with rfl | hy
-    · exact .refl
-    · have hc : c ∈ (mark m v c).children := by simp [children]
-      exact .head (mem_edges.2 ⟨_, hs, rfl, c, hc, rfl⟩)
-        (ih (mem_subtrees_trans hs (child_mem_subtrees hc)) hy)
+  obtain ⟨u, hu, rfl⟩ := mem_labels_iff.1 hy
+  let P (v : MarkedTree μ) := v ∈ t.subtrees ∧
+    Relation.ReflTransGen (fun a b => (a, b) ∈ t.edges) s.root v.root
+  have step {v c : MarkedTree μ} (hv : P v) (hc : c ∈ v.children) : P c :=
+    ⟨mem_subtrees_trans hv.1 (child_mem_subtrees hc),
+      hv.2.tail (mem_edges.2 ⟨v, hv.1, rfl, c, hc, rfl⟩)⟩
+  refine (forall_mem_subtrees P ⟨hs, .refl⟩ ?_ ?_ u hu).2
+  · intro v l r h
+    exact ⟨step h (by simp [children]), step h (by simp [children])⟩
+  · exact fun _ _ _ h => step h (by simp [children])
 
 private theorem avoids_of_mem_subtrees {F : μ → μ → Prop} {t s : MarkedTree μ}
-    (ht : t.Avoids F) (hs : s ∈ t.subtrees) : s.Avoids F := by
-  induction t with
-  | leaf v =>
-    simp only [subtrees, List.mem_singleton] at hs
-    subst hs; exact ht
-  | node v l r ihl ihr =>
-    simp only [subtrees, List.mem_cons, List.mem_append] at hs
-    rcases hs with rfl | hs | hs
-    · exact ht
-    · exact ihl ht.1 hs
-    · exact ihr ht.2 hs
-  | mark m v c ih =>
-    simp only [subtrees, List.mem_cons] at hs
-    rcases hs with rfl | hs
-    · exact ht
-    · exact ih ht.2 hs
+    (ht : t.Avoids F) (hs : s ∈ t.subtrees) : s.Avoids F :=
+  forall_mem_subtrees (Avoids F) ht (fun _ _ _ h => h) (fun _ _ _ h => h.2) s hs
 
 end MarkedTree
 
@@ -652,12 +577,8 @@ private theorem mark_eq (hd : d.WF n) {b c : Option (Fin k)} {m m' : NetMark k} 
 -- Every vertex of a block is reachable from the root of each subtree containing it.
 private theorem reflTransGen_of_mem {b : Option (Fin k)} {s : MarkedTree (NetMark k)}
     (hs : s ∈ (d.block b).subtrees) {y : ℕ} (hy : y ∈ s.labels) :
-    Relation.ReflTransGen d.Adj s.root y := by
-  have h := reflTransGen_edges hs hy
-  clear hy
-  induction h with
-  | refl => exact .refl
-  | tail _ h ih => exact ih.tail (adj_of_edges h)
+    Relation.ReflTransGen d.Adj s.root y :=
+  Relation.ReflTransGen.mono (fun _ _ h => adj_of_edges h) s.root y (reflTransGen_edges hs hy)
 
 private theorem exists_vertex_of_mem_marks {b : Option (Fin k)} {s : MarkedTree (NetMark k)}
     (hs : s ∈ (d.block b).subtrees) {m : NetMark k} (hm : m ∈ s.marks) :
@@ -675,17 +596,15 @@ private theorem transGen_root_of_blockArc (hD : d.PlacedBy D) {b c : Option (Fin
 
 private theorem reflTransGen_root_of_blockArc (hD : d.PlacedBy D) {b c : Option (Fin k)}
     (h : Relation.ReflTransGen (blockArc D) b c) :
-    Relation.ReflTransGen d.Adj (d.block b).root (d.block c).root := by
-  induction h with
-  | refl => exact .refl
-  | tail _ h ih => exact ih.trans (transGen_root_of_blockArc hD h).to_reflTransGen
+    Relation.ReflTransGen d.Adj (d.block b).root (d.block c).root :=
+  Relation.ReflTransGen.lift' (fun i => (d.block i).root)
+    (fun _ _ he => (transGen_root_of_blockArc hD he).to_reflTransGen) b c h
 
 private theorem transGen_root_of_transGen_blockArc (hD : d.PlacedBy D) {b c : Option (Fin k)}
     (h : Relation.TransGen (blockArc D) b c) :
-    Relation.TransGen d.Adj (d.block b).root (d.block c).root := by
-  induction h with
-  | single h => exact transGen_root_of_blockArc hD h
-  | tail _ h ih => exact ih.trans (transGen_root_of_blockArc hD h)
+    Relation.TransGen d.Adj (d.block b).root (d.block c).root :=
+  Relation.TransGen.lift' (fun i => (d.block i).root)
+    (fun _ _ he => transGen_root_of_blockArc hD he) b c h
 
 /-! #### Acyclicity -/
 
@@ -877,48 +796,27 @@ private theorem adj_root_iff (hd : d.WF n) {b : Option (Fin k)} {s : MarkedTree 
     · exact adj_of_edges ((mem_edges_root (labels_nodup hd b) hs).2 h)
     · exact adj_of_markedVertices hm
 
+/-- In a well-formed tuple, the neighbours reached from the root of a subtree of block `b`
+are its child roots and, if the root carries a mark, the corresponding reticulation. -/
+private theorem adj_subtree_iff (hd : d.WF n) {b : Option (Fin k)} {s : MarkedTree (NetMark k)}
+    (hs : s ∈ (d.block b).subtrees) (y : ℕ) :
+    d.Adj s.root y ↔ (∃ c ∈ s.children, c.root = y) ∨
+      ∃ m, (∃ c, s = mark m s.root c) ∧ y = d.red m.idx := by
+  simp only [adj_root_iff hd hs, mem_markedVertices_root (labels_nodup hd b) hs]
+
 private theorem not_adj_leaf (hd : d.WF n) {b : Option (Fin k)} {x : ℕ}
     (hs : leaf x ∈ (d.block b).subtrees) (y : ℕ) : ¬ d.Adj x y := by
-  intro h
-  rcases (adj_root_iff hd hs).1 h with ⟨c, hc, -⟩ | ⟨m, hm, -⟩
-  · simp [children] at hc
-  · obtain ⟨c, hc⟩ := (mem_markedVertices_root (labels_nodup hd b) hs).1 hm
-    cases hc
+  simpa [children, root] using adj_subtree_iff hd hs y
 
 private theorem adj_node_iff (hd : d.WF n) {b : Option (Fin k)} {x : ℕ}
     {l r : MarkedTree (NetMark k)} (hs : node x l r ∈ (d.block b).subtrees) {y : ℕ} :
     d.Adj x y ↔ y = l.root ∨ y = r.root := by
-  refine (adj_root_iff hd hs).trans ?_
-  constructor
-  · rintro (⟨c, hc, rfl⟩ | ⟨m, hm, -⟩)
-    · have hc' : c ∈ [l, r] := hc
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc'
-      rcases hc' with rfl | rfl
-      · exact Or.inl rfl
-      · exact Or.inr rfl
-    · obtain ⟨c, hc⟩ := (mem_markedVertices_root (labels_nodup hd b) hs).1 hm
-      cases hc
-  · rintro (rfl | rfl)
-    · exact Or.inl ⟨l, by simp [children], rfl⟩
-    · exact Or.inl ⟨r, by simp [children], rfl⟩
+  simpa [children, root, eq_comm] using adj_subtree_iff hd hs y
 
 private theorem adj_mark_iff (hd : d.WF n) {b : Option (Fin k)} {m : NetMark k} {x : ℕ}
     {c : MarkedTree (NetMark k)} (hs : mark m x c ∈ (d.block b).subtrees) {y : ℕ} :
     d.Adj x y ↔ y = c.root ∨ y = d.red m.idx := by
-  refine (adj_root_iff hd hs).trans ?_
-  constructor
-  · rintro (⟨c', hc', rfl⟩ | ⟨m', hm', rfl⟩)
-    · have hc'' : c' ∈ [c] := hc'
-      rw [List.mem_singleton] at hc''
-      subst hc''
-      exact Or.inl rfl
-    · obtain ⟨c'', hc''⟩ := (mem_markedVertices_root (labels_nodup hd b) hs).1 hm'
-      injection hc'' with h1 h2 h3
-      subst h1
-      exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact Or.inl ⟨c, by simp [children], rfl⟩
-    · exact Or.inr ⟨m, (mem_markedVertices_root (labels_nodup hd b) hs).2 ⟨c, rfl⟩, rfl⟩
+  simpa [children, root, eq_comm] using adj_subtree_iff hd hs y
 
 private theorem adj_red_iff (hd : d.WF n) {i : Fin k} {w : ℕ} :
     d.Adj (d.red i) w ↔ w = (d.block (some i)).root := by
@@ -1180,10 +1078,8 @@ private theorem reflTransGen_fin (hd : d.WF n) {a b : ℕ} (h : Relation.ReflTra
   · exact (transGen_fin hd h ha hb).to_reflTransGen
 
 private theorem transGen_val {a b : Fin n} (h : Relation.TransGen (d.digraph n).Adj a b) :
-    Relation.TransGen d.Adj a.1 b.1 := by
-  induction h with
-  | single h => exact .single h
-  | tail _ h ih => exact ih.tail h
+    Relation.TransGen d.Adj a.1 b.1 :=
+  Relation.TransGen.lift Fin.val (fun _ _ he => he) a b h
 
 /-! #### Normality -/
 

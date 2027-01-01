@@ -14,10 +14,13 @@ import Mathlib.CategoryTheory.Limits.Shapes.Multiequalizer
 /-!
 # Native free cone-vertex relation diagrams
 
-An ordered family of original vertices gives native free cone
-coefficients and whole coherent path relations. The relation maps
-are the original cone action and the genuine free evaluation map.
-The canonical cocone uses the full original cone actions. No diagram
+A family of original vertices gives native free cone coefficients
+and, over a linearly ordered index, whole coherent path relations.
+The family need not be monotone: the free coefficients and legs use
+no order on the index, and the order only shapes the relations. An
+order-preserving family is the special case. The relation maps are
+the original cone action and the genuine free evaluation map. The
+canonical cocone uses the full original cone actions. No diagram
 model structure or source-presentation outcome is part of the data.
 -/
 
@@ -29,8 +32,9 @@ open scoped Simplicial
 namespace SSet.Marked.CoherentWeight
 attribute [local instance] markedSimplicialCategory enrichedDiagramCategory vertexDecidableEq
 
-variable {n : ℕ} {ι : Type v} [LinearOrder ι] (e : ι →o Vertex.{u} n)
+variable {n : ℕ} {ι : Type v} [LinearOrder ι] (e : ι → Vertex.{u} n)
 
+omit [LinearOrder ι] in
 /-- Each designated original vertex contributes its actual free cone coefficient. -/
 def coneVertexFreeObject (j : ι) : EnrichedDiagram (Index.{u} n)ᵒᵖ :=
   enrichedFreeDiagram (Index.{u} n)ᵒᵖ (op (SimplicialThickening.mk (e j))) (coneWeight (e j))
@@ -49,11 +53,13 @@ def coneVertexFreeSpan : MultispanIndex (.ofLinearOrder ι) (EnrichedDiagram (In
   snd p := enrichedFreeExtend (Index.{u} n)ᵒᵖ (op (SimplicialThickening.mk (e p.val.1)))
     (coneVertexRelationValue (ι := ι) e p) (coneVertexFreeObject (ι := ι) e p.val.2) (𝟙 _)
 
+omit [LinearOrder ι] in
 /-- The original free cone coefficient enters the original whole cone by its identity coefficient extension. -/
 def coneVertexFreeLeg (j : ι) : coneVertexFreeObject e j ⟶ coneDiagram n :=
   enrichedFreeExtend (Index.{u} n)ᵒᵖ (op (SimplicialThickening.mk (e j))) (coneWeight (e j))
     (coneDiagram n) (𝟙 (coneWeight (e j)))
 
+omit [LinearOrder ι] in
 /-- Every full coefficient of the canonical free leg is precisely the original cone path action. -/
 theorem coneVertexFreeLeg_app (i : Vertex.{u} n) (j : ι) :
     (coneVertexFreeLeg e j).app (op (SimplicialThickening.mk i)) = coneAction i (e j) := by

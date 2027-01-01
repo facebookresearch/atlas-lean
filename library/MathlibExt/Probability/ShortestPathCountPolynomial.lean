@@ -69,9 +69,6 @@ def pathEquiv (ω : G.edgeSet → Bool) : (realized G ω).Path s t ≃
 theorem pathEquiv_length (ω : G.edgeSet → Bool) (h : (realized G ω).Path s t) :
     ((pathEquiv G s t ω h).val.val).length = h.val.length := Walk.length_transfer ..
 
-theorem pathEquiv_edges (ω : G.edgeSet → Bool) (h : (realized G ω).Path s t) :
-    ((pathEquiv G s t ω h).val.val).edges = h.val.edges := Walk.edges_transfer ..
-
 /-- Multiplicity of the least length in a finite multiset of natural lengths, zero if empty. -/
 def leastMultiplicity (L : Multiset ℕ) : ℕ :=
   if h : L.toFinset.Nonempty then L.count (L.toFinset.min' h) else 0

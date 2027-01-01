@@ -113,12 +113,6 @@ private theorem theta_apply (L : List ℕ) (m i : ℕ) :
   classical
   simp [periodicTheta, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq']
 
-private theorem block_apply_above {L : List ℕ} {δ : ℕ →₀ ℕ} {j m i : ℕ}
-    (h : IsLBlock L δ j m) (hi : j < i) : δ i = periodicTheta L m i := by
-  rcases h.2.2 with ⟨_, rfl⟩ | ⟨hf, _, _⟩
-  · rfl
-  · simpa only [Finsupp.filter_apply, ite_eq_left hi] using DFunLike.congr_fun hf i
-
 private theorem block_zero {L : List ℕ} {δ : ℕ →₀ ℕ} {j m i : ℕ}
     (h : IsLBlock L δ j m) (hi : i < j ∨ m ≤ i) : δ i = 0 := by
   rcases hi with hi | hi
@@ -126,7 +120,7 @@ private theorem block_zero {L : List ℕ} {δ : ℕ →₀ ℕ} {j m i : ℕ}
     · omega
     · simpa only [Finsupp.filter_apply, ite_eq_left hi, Finsupp.zero_apply] using
         DFunLike.congr_fun hf i
-  · rw [block_apply_above h (by have := h.2.1; omega), theta_apply, ite_eq_right (not_lt.mpr hi)]
+  · rw [h.digit_eq (by have := h.2.1; omega), theta_apply, ite_eq_right (not_lt.mpr hi)]
 
 private abbrev Block := (ℕ →₀ ℕ) × ℕ × ℕ
 
@@ -183,7 +177,7 @@ private theorem fits_blocks {L : List ℕ} (he : 0 < digit L 0) (n : ℕ)
               (hi' : i < b.2.1 + 1 + (n - b.2.1)) :
               (b.1 + μ) i = digit L (0 + (b.2.1 + 1 + (n - b.2.1) - 1 - i)) := by
             simp only [Finsupp.add_apply, hz i (by omega), add_zero, zero_add]
-            rw [block_apply_above (hb b hmem) (by omega), theta_apply, ite_eq_left (by omega)]
+            rw [(hb b hmem).digit_eq (by omega), theta_apply, ite_eq_left (by omega)]
             congr 1
             omega
           have ht : Fits L (b.1 + μ : ℕ →₀ ℕ) (b.2.1 + 1) (0 + (n - b.2.1)) := by

@@ -55,14 +55,14 @@ example : (1 / 32 : ℝ) ≤ ∫ x in (0 : ℝ)..1,
   have hz : PiecesLE 1 (fun _ : ℝ => (0 : ℝ)) :=
     ⟨∅, by simp [Finset.card_empty], fun x y z _ _ _ => by simp⟩
   have h1 : ((1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (2 ^ 2) := by norm_num
-  exact tentIter_l1_ge_of_piecesLE 2 (by norm_num) _ hz h1
+  exact tentIter_l1_ge_of_piecesLE 2 _ hz h1
 
 example : (1 / 32 : ℝ) ≤ ∫ x in (0 : ℝ)..1,
     |tentIter (2 ^ 2 + 2) x - 1| := by
   have hc : PiecesLE 1 (fun _ : ℝ => (1 : ℝ)) :=
     ⟨∅, by simp [Finset.card_empty], fun x y z _ _ _ => by simp⟩
   have h1 : ((1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (2 ^ 2) := by norm_num
-  exact tentIter_l1_ge_of_piecesLE 2 (by norm_num) _ hc h1
+  exact tentIter_l1_ge_of_piecesLE 2 _ hc h1
 
 -- T3: the deep realization identity at `L = 2`, plus axiom audits.
 example : ∀ x : ℝ, (tentNet.forward (2 * (2 ^ 2 + 2)) (single x)) 0

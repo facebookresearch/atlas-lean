@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/school-choice-with-strict-priorities/school-choice-model.md"}], "id": "af_c4ee4490819ba84c4ff1a555", "extensions": {"org.atlas-wiki": {"kind": "def"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CapacityExpansion.SchoolChoice.IsStableMatching"}}]}

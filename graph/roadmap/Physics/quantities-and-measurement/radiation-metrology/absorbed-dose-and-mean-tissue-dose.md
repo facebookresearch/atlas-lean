@@ -8,7 +8,9 @@ $$
 D_T=\frac{\bar\varepsilon_T}{m_T}.
 $$
 
-For a finite partition of the tissue into disjoint parts of positive mass, both the imparted mean energies and masses add. The whole-tissue dose is therefore the mass-weighted average of the doses to those parts. A mean over a region need not be the dose at any specified point.
+For a finite partition of the tissue into measurable disjoint parts of positive mass (so measurability of $T$ follows automatically), both the imparted mean energies and masses add. The whole-tissue dose is therefore the mass-weighted average of the doses to those parts. A mean over a region need not be the dose at any specified point.
+
+The IAEA handbook assumes a measurable region $T$; the broader statement omitting the redundant standalone measurability hypothesis on $T$ (implied by its finite measurable partition) is derived here.
 
 ## Sources
 

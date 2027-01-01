@@ -17,11 +17,23 @@ Over such data words TPTL is strictly more expressive than MTL, in contrast with
 ## Depends on
 
 - [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
+- [ω-data words over the natural numbers](../mtl-and-tptl-on-data-words/omega-data-words.md)
+- [MTL formulas with integer intervals](../mtl-and-tptl-on-data-words/mtl-formulas.md)
+- [MTL satisfaction on ω-data words](../mtl-and-tptl-on-data-words/mtl-satisfaction.md)
+- [TPTL formulas with registers](../mtl-and-tptl-on-data-words/tptl-formulas.md)
+- [TPTL satisfaction on ω-data words](../mtl-and-tptl-on-data-words/tptl-satisfaction.md)
+- [Freeze LTL as a fragment of TPTL](../mtl-and-tptl-on-data-words/freeze-ltl.md)
+- [Unary TPTL](../mtl-and-tptl-on-data-words/unary-tptl.md)
+- [Until-rank in MTL and TPTL](../mtl-and-tptl-on-data-words/until-rank.md)
+- [Definability over ω-data words](../mtl-and-tptl-on-data-words/definability.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Undecidability of definability in MTL](../mtl-and-tptl-on-data-words/mtl-definability.md)
+- [Undecidability of definability in freeze LTL and in unary TPTL](../mtl-and-tptl-on-data-words/fragment-definability.md)
+- [Undecidability of lowering the until-rank](../mtl-and-tptl-on-data-words/lowering-until-rank.md)
 
 ## Expansion
 

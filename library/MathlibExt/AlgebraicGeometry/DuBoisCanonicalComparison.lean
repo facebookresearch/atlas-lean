@@ -133,7 +133,10 @@ def canonicalDualizing (V : NormalVariety k n)
     (D : CanonicalWeilReference V) : FourierMukai.D V.X.left :=
   (derivedPullback D.inclusion.left).obj (properDuality D.properReference)
 
-/-- Desired normalized degree-minus-dimension dual-unit comparison on the actual modules. -/
+/-- Desired normalized degree-minus-dimension dual-unit comparison on the actual modules.
+The reference `D` is meant to be the canonical-divisor reference, `D.divisor = canonicalDivisor KX`
+(KSS 0801.1541 §2.B), but no field mentions that equation, so the structure does not take it as a
+parameter: a statement that a comparison exists assumes it alongside `D`. -/
 structure CanonicalComparison (V : NormalVariety k n) (KX : CanonicalData V)
     (M : CanonicalModel V KX)
     (G : ReducedExceptional M)
@@ -142,7 +145,7 @@ structure CanonicalComparison (V : NormalVariety k n) (KX : CanonicalData V)
     (C : LogCanonicalPushforward V KX M G)
     {S : Over (Spec (.of k))} {I : S.left.IdealSheafData} {R : Principalization S I}
     (F : ExceptionalMap R) (e : EmbeddedIdentification V I)
-    (D : CanonicalWeilReference V) (canonicalNormalized : D.divisor = canonicalDivisor KX)
+    (D : CanonicalWeilReference V)
     [((derivedTensor V.X.left).obj (embeddedObject V F e)).IsLeftAdjoint]
     [((derivedTensor V.X.left).obj (derivedUnit V.X.left)).IsLeftAdjoint] where
   source : (Scheme.Modules.pushforward M.map.left).obj (logCanonicalModule M G) ≅

@@ -64,7 +64,7 @@ public theorem two_pow_solutions (p x y z : ℕ) (hp : p.Prime)
       exact Or.inr (Or.inr ⟨rfl, (one_add_pow_eq_sq p y z hp (by omega)).mp h⟩)
     exfalso
     obtain ⟨k, rfl⟩ := even_iff_two_dvd.mp
-      (even_of_pos_exp 2 p x y z hp (Or.inl rfl) (Nat.pos_of_ne_zero hy) h)
+      (even_of_pos_exp 2 p x y z (Or.inl rfl) (Nat.pos_of_ne_zero hy) h)
     rcases Nat.even_or_odd' y with ⟨m, rfl | rfl⟩
     · -- Both exponents are even, so both powers are `1` modulo `3`.
       have h5p : 5 * p % 3 = 1 ∨ 5 * p % 3 = 2 := by

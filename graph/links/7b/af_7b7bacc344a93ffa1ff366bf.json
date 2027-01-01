@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/lassos-for-phylogenetic-trees/ncard-edge-set.md"}], "id": "af_7b7bacc344a93ffa1ff366bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTwoDTree.ncard_edgeSet"}}]}

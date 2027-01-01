@@ -1,25 +1,31 @@
 # Foster's criterion for positive recurrence
 
-Let $X$ be an irreducible [Markov chain](../construction-of-markov-chains/markov-chain-construction.md) on a countable state space $S$ with transition matrix $P$, and let $\tau_{x^*} = \min\{n \ge 1 : X_n = x^*\}$ be the return time to a state $x^*$. Suppose there are a function $V : S \to [0, \infty)$, a finite set $F \subset S$ and a constant $b < \infty$ with
+Let $X=(X_n)_{n\ge 0}$ be an irreducible discrete-time [Markov chain](../construction-of-markov-chains/markov-chain-construction.md) on a nonempty countable state space $S$ with transition matrix $P$. Thus for each $x,y\in S$ some $n\ge 0$ has $P^n(x,y)>0$. Write $E_x$ for expectation starting from $x$ and $\tau_{x^*}=\inf\{n\ge 1:X_n=x^*\}$ for the first visit to $x^*\in S$ after time zero. If there is no such visit, the time is infinite.
+
+Suppose there are a function $V:S\to[0,\infty)$, a finite set $F\subseteq S$ and a real constant $b$ such that
 
 $$
-PV(x) - V(x) \le -1 + b\,\mathbf 1_F(x) \qquad \text{for all } x \in S .
+PV(x) - V(x) \le -1 + b\,\mathbf 1_F(x) \qquad \text{for all } x \in S ,
 $$
 
-Then $X$ has an invariant probability distribution (it is positive recurrent), and for every $x^*$ there is $b_{x^*} < \infty$ with $E_x[\tau_{x^*}] \le V(x) + b_{x^*}$ for all $x$. Conversely, a positive recurrent irreducible chain admits such a $V$, $F$ and $b$.
+where $PV(x)=\sum_{y\in S}P(x,y)V(y)$ and $\mathbf 1_F$ is the indicator of $F$.
+
+Then $X$ has an invariant probability distribution $\pi$ ($\pi P=\pi$) and is positive recurrent, meaning $E_x[\tau_x]<\infty$ for every $x\in S$. For each $x^*\in S$ there is a finite constant $b_{x^*}$ such that $E_x[\tau_{x^*}]\le V(x)+b_{x^*}$ for all $x\in S$. Conversely, a positive recurrent irreducible chain admits such a $V$, $F$ and $b$.
 
 For example, the length of a queue observed at departure epochs, $L_{k+1} = L_k - \mathbf 1\{L_k > 0\} + A_{k+1}$ with i.i.d. arrival counts of mean $\rho < 1$, satisfies the drift condition with $V(n) = n/(1 - \rho)$ and $F = \{0\}$.
 
 ## Depends on
 
-- [Markov chain construction](../construction-of-markov-chains/markov-chain-construction.md)
+- [Markov chain construction](../construction-of-markov-chains/markov-chain-construction.md): path law.
+- [Step mean](step-mean.md): one-step expectation.
+- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md): first visit after time zero.
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once these prerequisites are stated:
-
-- invariant probability distributions and positive recurrence of chains on a countable state space, with the equivalence between an invariant probability distribution and finite mean return times for irreducible chains;
-- the comparison theorem for nonnegative functions satisfying a drift inequality (Theorem 3.2 of the first source), which gives the bound on $E_x[\tau_{x^*}]$.
+- [Positive recurrence and stationary probability on a countable state space](stationary-probability-and-positive-recurrence.md): finite mean return times and invariance.
+- [Drift comparison up to a stopping time](drift-comparison-up-to-a-stopping-time.md): bound on $E_x[\tau_{x^*}]$.
+- [Strong Markov property for a.s.-finite stopping times](../markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md): successive visits to $F$.
+- [Markov property](../markov-and-strong-markov-properties/markov-property-full.md): first-step decomposition for the converse.
 
 ## Sources
 

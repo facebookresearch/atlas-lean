@@ -24,10 +24,6 @@ $$\max_{i \in \mathcal{C}} w_i \;\le\; w(\mathcal{C}) \;\le\; \min\Bigl(1, \sum_
 
 and $w(\mathcal{C}) = \sum_{i \in \mathcal{C}} w_i$ exactly when at most one weight in $\mathcal{C}$ is positive. The right inequality is strict when no weight equals $1$ and at least two weights are positive; it can be an equality otherwise, for example for weights $(1, \tfrac12, \tfrac12)$, where $w(\mathcal{C}) = 1 = \min(1, 2)$. Hence $a_i(\mathcal{C}) \le w_i$, and the comorbidity-adjusted $\mathrm{YLD}$ of a cause never exceeds its unadjusted $\mathrm{YLD}$, with equality exactly when, almost surely, no positive-weight state of the cause co-occurs with another positive-weight state.
 
-## Depends on
-
-- [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/structured-population-models-and-demography/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
-
 ## Remarks
 
 The product form is the statement that disabilities compose on the *remaining health* scale: a state with weight $w$ leaves the fraction $1 - w$ of full health, and independent states multiply those fractions, so the combined loss is $1 - \prod_i (1-w_i)$. Subadditivity follows by induction on $\lvert \mathcal{C} \rvert$: for two states, $1-(1-w_1)(1-w_2) = w_1 + w_2 - w_1 w_2 \le w_1 + w_2$, strictly when both weights are positive, and $\ge \max(w_1,w_2)$ because $w_1 w_2 \le \min(w_1,w_2)$. The bound $w(\mathcal{C}) \le 1$ holds because every factor $1 - w_i$ lies in $[0,1]$, and $w(\mathcal{C}) < 1$ when no weight is $1$; combined with strict subadditivity this gives the strict inequality under the stated condition. Without such a rule, a person with many conditions could be assigned more than one year of disability per year lived, and cause-specific burdens would not sum to a coherent total.

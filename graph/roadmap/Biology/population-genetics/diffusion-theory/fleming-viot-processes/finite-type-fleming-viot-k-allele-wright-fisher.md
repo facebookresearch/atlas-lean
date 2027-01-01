@@ -12,7 +12,7 @@ $$L\varphi(z)=\frac12\sum_{a,b=1}^d z_a(\delta_{ab}-z_b)\,\partial_a\partial_b\v
 
 The measure-to-mass-vector homeomorphism gives a bijection between solution laws of the polynomial Fleming–Viot martingale problem and the Wright–Fisher martingale problem on $C^2$ test functions defined on a neighborhood of the simplex, with corresponding initial laws and the same path class on both sides (continuous, or càdlàg). This is an operator and solution-class correspondence, not a proof of existence, uniqueness, or continuity of every càdlàg solution. For $d=1$ both operators vanish on the one-point simplex.
 
-## Polynomial computation and test-function class
+## Cylinder indicators
 
 For a multi-index $\mathbf n\in\mathbb N_0^d$, write $m=\sum_a n_a$ and $\varphi_{\mathbf n}(z)=\prod_a z_a^{n_a}$. Choose the cylinder indicator requiring $n_a$ sampled inputs to equal type $a$. Its mutation contribution is
 
@@ -22,9 +22,7 @@ and its reproduction contribution is
 
 $$\sum_{a:n_a\ge2}\binom{n_a}{2}\varphi_{\mathbf n-e_a}(z)-\binom m2\varphi_{\mathbf n}(z).$$
 
-These are precisely the first- and second-order parts of $L\varphi_{\mathbf n}$. The restricted sums avoid undefined negative exponents, including on boundary faces. Constants ($m=0$) have generator zero. Cylinder indicators span every finite-input $f$, so linearity gives the full polynomial identity. Drift and covariance are tangent to the simplex, so the operator depends only on the restricted polynomial, not its ambient representation.
-
-For a $C^2$ function on a neighborhood of the simplex, first extend it to a $C^2$ function on a box, agreeing near the simplex. Approximate it there by polynomials together with every partial derivative of order at most two, uniformly. Boundedness of the generator coefficients on the simplex then gives uniform convergence of both test functions and generators. Dominated convergence in the bounded-time martingale identities extends the polynomial problem to this $C^2$ class. Uniform approximation of function values alone is not enough. Conversely, the $C^2$ class contains every polynomial.
+These are precisely the first- and second-order parts of $L\varphi_{\mathbf n}$. The restricted sums avoid undefined negative exponents, including on boundary faces. Constants ($m=0$) have generator zero.
 
 ## Parent-independent mutation and merging types
 
@@ -38,17 +36,35 @@ Partition the types into nonempty classes $C_1,\ldots,C_\ell$, and define $y_A=\
 
 $$\sum_{a\in C_A}\frac\theta2(\nu_a-z_a)=\frac\theta2(\nu'_A-y_A),\qquad \sum_{a\in C_A,b\in C_B}z_a(\delta_{ab}-z_b)=y_A(\delta_{AB}-y_B).$$
 
-The chain rule therefore gives $L_d(g\circ R)=(L_\ell g)\circ R$. Applying the source martingale identity to $g\circ R$ shows that aggregation maps each parent-independent solution to a solution with target law $\nu'$ and the same $\theta$. This includes merging all types to the constant one-type process. Aggregation is a pushforward, not a bijection of solution laws.
+For every $C^2$ test $g$ on a neighborhood of the smaller simplex, $L_d(g\circ R)=(L_\ell g)\circ R$. Aggregation maps each parent-independent solution to a solution with target law $\nu'$ and the same $\theta$. This includes merging all types to the constant one-type process. Aggregation is a pushforward, not a bijection of solution laws.
 
-General mutation does not permit arbitrary merging. For $E=\{a,b,c\}$, let $q_{ac}=1$, $q_{bc}=2$, all other off-diagonal rates zero, and choose the diagonals to make row sums zero. After merging $\{a,b\}$, the drift into $c$ is $z_a+2z_b$. The states $(1,0,0)$ and $(0,1,0)$ have the same aggregated state but different drift, one and two. Thus no common aggregate generator valid for all initial states follows from the aggregate masses alone. Strong lumpability requires the rates $\sum_{b\in C_B}q_{ab}$ to be independent of the representative $a$ within each source class. No merging theorem for general mutation is asserted without that condition.
+General mutation does not permit arbitrary merging. Strong lumpability requires the rates $\sum_{b\in C_B}q_{ab}$ to be independent of the representative $a$ within each source class. No merging theorem for general mutation is asserted without that condition.
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
+- [Multi-allele generator on simplex restrictions for $d\ge2$, with selection coefficients set to zero](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
+- [Parent-independent drift for $d\ge2$](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-generator-with-parent-independent-mutation.md)
+- [Two-allele drift and resampling coefficients](../wright-fisher-diffusion-with-mutation/mutation-generator.md)
+- [Martingale problems for test–generator pairs, with initial law and path class](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+
+## Proof depends on
+
+- [Recovery of a finite law from its point masses](../../../../Probability/distributions/discrete/finite-distributions-as-probability-measures/to-pmf-to-measure.md) and [recovery of the masses from their law](../../../../Probability/distributions/discrete/finite-distributions-as-probability-measures/to-measure-to-pmf.md)
+- [Analytic derivatives of polynomial evaluations in terms of formal partial derivatives](../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/has-fderiv-at-mv-polynomial-eval.md)
+- [Uniform polynomial approximation through order two on a compact set in $\mathbb R^d$](../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t.md)
+- [Bounded-pointwise closure of martingale tests on a countable core](../../../../Probability/markov-chains/martingale-problems/countable-bounded-pointwise-graph-core-for-marti.md)
+- [Past events as preimages under the history map](../../../../Probability/stochastic-processes/filtrations/natural-filtration-as-a-pullback.md)
+- [Conditional expectation characterised by integrals over past events](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
 
 ## Scope
 
-The general-$Q$ generator computation follows from the $K$-allele generator on the simplex and the cited source. Parent-independent type merging is the chain-rule derivation above. Aggregation for general $Q$ and uniqueness for the martingale problem are separate statements. A proof page must still supply the polynomial identities, the $C^2$ approximation step and the push-forward of solution laws. This algebraic result is a prerequisite for identifying the lookdown limit, not a consequence of it, and it restates no second multi-allele generator theorem.
+Aggregation for general $Q$ and uniqueness for the martingale problem are separate statements. This algebraic result is a prerequisite for identifying the lookdown limit, not a consequence of it, and it restates no second multi-allele generator theorem.
+
+## Expansion
+
+- The mutation and reproduction identities for cylinder indicators of arbitrary multiplicities, including on boundary faces.
+- Transport of the compensated martingale identities in both directions under the mass-vector homeomorphism, for continuous and càdlàg paths.
+- The generator identity and pushforward of solution laws under parent-independent aggregation, and the obstruction to arbitrary merging for general $Q$.
 
 ## Sources
 

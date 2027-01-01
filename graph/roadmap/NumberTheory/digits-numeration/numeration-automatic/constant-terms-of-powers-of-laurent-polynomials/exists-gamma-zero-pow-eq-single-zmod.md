@@ -1,7 +1,7 @@
 # Powers of $\tilde\gamma(0)$ modulo $p^a$ stabilize at a matrix unit
 
 Let $p$ be a prime,
-let $a \ge 1$, $r$ and $m$ be natural numbers, let $T = \{-m, \dots, m\}^r \subseteq \mathbb{Z}^r$,
+let $a$, $r$ and $m$ be natural numbers (dropping $a \ge 1$ is derived here), let $T = \{-m, \dots, m\}^r \subseteq \mathbb{Z}^r$,
 and let $\tilde\gamma(0)$ be the $T \times T$ matrix over $\mathbb{Z}/p^a\mathbb{Z}$ whose
 $(i, j)$ entry is $1$ if $i = p j$ and $0$ otherwise. Then there is $s \in \mathbb{N}$ such that for
 every $s' \ge s$, $\tilde\gamma(0)^{s'}$ is the matrix whose $(0, 0)$ entry is $1$ and whose other

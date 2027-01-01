@@ -30,6 +30,7 @@ import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.RawFrames
 import CSLibExt.Computability.CookLevin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
@@ -144,29 +145,9 @@ private theorem bitEncode_ones (t : ℕ) : bitEncode (ones t) = List.replicate (
 
 private theorem bitEncode_two_mul_add {a : ℕ} (ha : 0 < a) (b : Bool) :
     bitEncode (2 * a + b.toNat) = b :: bitEncode a := by
-  have hnum : ∃ p : PosNum, (p : ℕ) = a := by
-    cases h : (a : Num) with
-    | zero =>
-      have := Num.to_of_nat a
-      rw [h] at this
-      change 0 = a at this
-      omega
-    | pos p =>
-      have := Num.to_of_nat a
-      rw [h] at this
-      exact ⟨p, this⟩
-  obtain ⟨p, rfl⟩ := hnum
   cases b with
-  | false =>
-    change encodeNum ((2 * (p : ℕ) : ℕ) : Num) = false :: encodeNum ((p : ℕ) : Num)
-    have h1 : (2 * (p : ℕ) : ℕ) = (PosNum.bit0 p : ℕ) := by rw [PosNum.cast_bit0]; omega
-    rw [h1, PosNum.of_to_nat, PosNum.of_to_nat]
-    rfl
-  | true =>
-    change encodeNum ((2 * (p : ℕ) + 1 : ℕ) : Num) = true :: encodeNum ((p : ℕ) : Num)
-    have h1 : (2 * (p : ℕ) + 1 : ℕ) = (PosNum.bit1 p : ℕ) := by rw [PosNum.cast_bit1]; omega
-    rw [h1, PosNum.of_to_nat, PosNum.of_to_nat]
-    rfl
+  | false => exact Emit3.encodeNat_bit0 a ha
+  | true => exact Emit3.encodeNat_bit1 a
 
 private def vCol (v c : ℕ) : ℕ := 4 * ones v + c
 private def eRow (k j : ℕ) : ℕ := 32 * ones k + j
@@ -1469,127 +1450,16 @@ private theorem polyLenLe {c b : List Bool → List Bool} (hc : IsPolyTime c) (h
   · simp [hle]
   · simp [hle]; omega
 
-private def fmStep (emit : List Bool → List Bool) (s : List Bool) : List Bool :=
-  let b := firstFrame s
-  let r := afterFrame s
-  let rem := firstFrame r
-  let out := afterFrame r
-  if rem.isEmpty then s
-  else
-    let chunk := emit (firstFrame rem)
-    if decide (chunk.length ≤ b.length) then
-      delimit (b.drop chunk.length) ++ (delimit (afterFrame rem) ++ (out ++ chunk))
-    else s
-
-private theorem length_fmStep_le (emit : List Bool → List Bool) (s : List Bool) :
-    (fmStep emit s).length ≤ s.length + 2 := by
-  unfold fmStep
-  dsimp only
-  split_ifs with he hle
-  · omega
-  · simp only [decide_eq_true_eq] at hle
-    have h1 := length_frames s
-    have h2 := length_frames (afterFrame s)
-    have h3 := length_afterFrame_le (firstFrame (afterFrame s))
-    simp only [List.length_append, length_delimit, List.length_drop]
-    omega
-  · omega
-
-private theorem polyFlatMapFrames {emit : List Bool → List Bool} (hemit : IsPolyTime emit)
-    (C : ℕ) (hC : ∀ a, (emit a).length ≤ C * (a.length + 1)) :
+private theorem polyFlatMapFrames {emit : List Bool → List Bool} (hemit : IsPolyTime emit) :
     ∃ F : List Bool → List Bool, IsPolyTime F ∧
       ∀ as : List (List Bool), F (as.map delimit).flatten = (as.map emit).flatten := by
   have hId : IsPolyTime (id : List Bool → List Bool) := ⟨Turing.idComputableInPolyTime _⟩
-  let pad : List Bool → List Bool :=
-    scan (fun (_ : Unit) (_ : Bool) => ((), List.replicate (C + 1) false)) (fun _ => []) ()
-  have hpad : IsPolyTime pad := polyScan _ _ _
-  have hpadLen (xs : List Bool) : (pad xs).length = xs.length * (C + 1) := by
-    induction xs with
-    | nil => simp [pad, scan]
-    | cons _ xs ih =>
-      simp only [pad, scan, List.length_append, List.length_replicate, List.length_cons,
-        Nat.succ_mul] at ih ⊢
-      omega
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hstep : IsPolyTime (fmStep emit) := by
-    have hb := hF
-    have hrem := hA.comp hF
-    have hout := hA.comp hA
-    have hchunk := (hrem.comp hF).comp hemit
-    exact polyIte (hrem.comp polyIsEmpty) hId
-      (polyIte (polyLenLe hchunk hb)
-        (polyPack (polyDropBits hb hchunk) (polyPack (hrem.comp hA) (polyAppend hout hchunk))) hId)
-  let init (xs : List Bool) : List Bool := delimit (pad xs) ++ (delimit xs ++ [])
-  have hinit : IsPolyTime init := polyPack hpad (polyPack hId (polyConst []))
-  have hit := hstep.iterate 6 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_fmStep_le emit s
-    omega)
-  refine ⟨fun xs => afterFrame (afterFrame ((fmStep emit)^[3 * (init xs).length + 1] (init xs))),
-    ?_, ?_⟩
-  · have h := (hinit.comp hit).comp (hA.comp hA)
-    simpa [Function.comp_def, length_bitEncode_bits] using h
-  · intro as
-    have hsum : ∀ (bs : List (List Bool)),
-        (bs.map emit).flatten.length ≤ ((bs.map delimit).flatten).length * (C + 1) := by
-      intro bs
-      induction bs with
-      | nil => simp
-      | cons a bs ih =>
-        have ha := hC a
-        simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit,
-          Nat.add_mul] at ih ⊢
-        nlinarith
-    have hrun : ∀ (bs : List (List Bool)) (b out : List Bool) (k : ℕ),
-        bs.length ≤ k → (bs.map emit).flatten.length ≤ b.length →
-        ∃ b', (fmStep emit)^[k] (delimit b ++ (delimit (bs.map delimit).flatten ++ out)) =
-          delimit b' ++ (delimit [] ++ (out ++ (bs.map emit).flatten)) := by
-      intro bs
-      induction bs with
-      | nil =>
-        intro b out k _ _
-        have hfix : fmStep emit (delimit b ++ (delimit [] ++ out)) =
-            delimit b ++ (delimit [] ++ out) := by
-          simp [fmStep, firstFrame_delimit, afterFrame_delimit]
-        have hiter : ∀ m, (fmStep emit)^[m] (delimit b ++ (delimit [] ++ out)) =
-            delimit b ++ (delimit [] ++ out) := fun m => by
-          induction m with
-          | zero => rfl
-          | succ m ihm => rw [Function.iterate_succ_apply, hfix, ihm]
-        exact ⟨b, by simpa using hiter k⟩
-      | cons a bs ih =>
-        intro b out k hk hb'
-        cases k with
-        | zero => simp at hk
-        | succ k =>
-          rw [Function.iterate_succ_apply]
-          have hne : (delimit a ++ (bs.map delimit).flatten).isEmpty = false := by
-            cases a <;> rfl
-          have hle : (emit a).length ≤ b.length := by
-            simp only [List.map_cons, List.flatten_cons, List.length_append] at hb'
-            omega
-          have h1 : fmStep emit
-              (delimit b ++ (delimit (delimit a ++ (bs.map delimit).flatten) ++ out)) =
-              delimit (b.drop (emit a).length) ++
-                (delimit (bs.map delimit).flatten ++ (out ++ emit a)) := by
-            simp [fmStep, firstFrame_delimit, afterFrame_delimit, hne, hle]
-          simp only [List.map_cons, List.flatten_cons] at hb' ⊢
-          rw [h1]
-          obtain ⟨b', hrec⟩ := ih (b.drop (emit a).length) (out ++ emit a) k
-            (by simp at hk; omega)
-            (by simp only [List.length_drop, List.length_append] at hb' ⊢; omega)
-          exact ⟨b', by simpa [List.append_assoc] using hrec⟩
-    obtain ⟨b', hres⟩ := hrun as (pad (as.map delimit).flatten) []
-      (3 * (init (as.map delimit).flatten).length + 1)
-      (by
-        have hlen := length_le_length_flatten_delimit as
-        simp only [init, List.length_append, length_delimit]
-        omega)
-      (by rw [hpadLen]; exact hsum as)
-    change afterFrame (afterFrame ((fmStep emit)^[_]
-      (delimit (pad (as.map delimit).flatten) ++ (delimit (as.map delimit).flatten ++ [])))) = _
-    rw [hres, afterFrame_delimit, afterFrame_delimit, List.nil_append]
+  refine ⟨_, Cslib.Complexity.PolyTimeKit.polyFlatMapFrames (F := fun _ => emit)
+    (polyConst []) hId (polyAfterFrame.comp hemit), fun as => ?_⟩
+  simp only [id_eq, Cslib.Complexity.PolyTimeKit.frameCount_frames, frameAt,
+    undelimitBlocks_flatten_delimit, decode_encodeNat, List.flatMap_def]
+  apply congrArg List.flatten
+  apply List.ext_getElem <;> simp +contextual
 
 /-! ### Parsing `encodeE` and tagging each edge with its index -/
 
@@ -2018,71 +1888,13 @@ private theorem polyEmitEdgeRaw : IsPolyTime emitEdgeRaw := by
     (hC (hR 20) (hR 21) (hR 22) (hR 23) (huC 1) (hvC 1) (hrC 1)))
     (hC (hR 24) (hR 25) (hR 26) (hR 27) (huC 2) (hvC 2) (hrC 2))
 
-private theorem length_emitEdgeRaw_le (a : List Bool) :
-    (emitEdgeRaw a).length ≤ 7000 * (a.length + 1) := by
-  have h1 := length_frames a
-  have h2 := length_frames (afterFrame a)
-  have h3 := length_frames (afterFrame (afterFrame a))
-  have hS (r c : List Bool) (fl : Bool) (cl : ℕ) (hr : r.length ≤ a.length + 5)
-      (hc : c.length ≤ a.length + 3) (hcl : (bitEncode (fl, cl)).length ≤ 5) :
-      (encSingRaw r c fl cl).length ≤ 24 * a.length + 130 := by
-    simp only [encSingRaw, List.length_append, length_delimit]; omega
-  have hP (r0 r1 r2 c1 c2 : List Bool)
-      (h0 : r0.length ≤ a.length + 5) (h1' : r1.length ≤ a.length + 5)
-      (h2' : r2.length ≤ a.length + 5) (hc1 : c1.length ≤ a.length + 3)
-      (hc2 : c2.length ≤ a.length + 3) :
-      (emitPairRaw r0 r1 r2 c1 c2).length ≤ 150 * a.length + 800 := by
-    have := hS r0 c1 true 1 h0 hc1 (by decide)
-    have := hS r0 c2 true 1 h0 hc2 (by decide)
-    have := hS r1 c1 false 0 h1' hc1 (by decide)
-    have := hS r1 c2 false 0 h1' hc2 (by decide)
-    have := hS r2 c1 true 0 h2' hc1 (by decide)
-    have := hS r2 c2 true 0 h2' hc2 (by decide)
-    simp only [emitPairRaw, List.length_append]; omega
-  have hC (r0 r1 r2 r3 c1 c2 rC : List Bool)
-      (h0 : r0.length ≤ a.length + 5) (h1' : r1.length ≤ a.length + 5)
-      (h2' : r2.length ≤ a.length + 5) (h3' : r3.length ≤ a.length + 5)
-      (hc1 : c1.length ≤ a.length + 3) (hc2 : c2.length ≤ a.length + 3)
-      (hrC : rC.length ≤ a.length + 3) :
-      (emitConfRaw r0 r1 r2 r3 c1 c2 rC).length ≤ 225 * a.length + 1200 := by
-    have := hP r0 r1 r2 c1 c2 h0 h1' h2' hc1 hc2
-    have := hS r3 c1 false 0 h3' hc1 (by decide)
-    have := hS r3 c2 false 0 h3' hc2 (by decide)
-    have := hS r3 rC true 1 h3' hrC (by decide)
-    simp only [emitConfRaw, List.length_append]; omega
-  have hT (r c0 c1 c2 : List Bool) (hr : r.length ≤ a.length + 5)
-      (h0 : c0.length ≤ a.length + 3) (h1' : c1.length ≤ a.length + 3)
-      (h2' : c2.length ≤ a.length + 3) :
-      (encTripRaw r c0 c1 c2).length ≤ 80 * a.length + 400 := by
-    have hcl : (bitEncode (true, (1 : ℕ))).length ≤ 5 := by decide
-    simp only [encTripRaw, List.length_append, length_delimit]; omega
-  have hR (j : ℕ) : (bits5 j ++ firstFrame (afterFrame (afterFrame a))).length ≤ a.length + 5 := by
-    simp [bits5]; omega
-  have huC (c : ℕ) : (bits2 c ++ (true :: firstFrame a)).length ≤ a.length + 3 := by
-    simp [bits2]; omega
-  have hvC (c : ℕ) : (bits2 c ++ (true :: firstFrame (afterFrame a))).length ≤ a.length + 3 := by
-    simp [bits2]; omega
-  have hrC (c : ℕ) : (bits2 c ++ afterFrame (afterFrame (afterFrame a))).length ≤ a.length + 3 := by
-    simp [bits2]; omega
-  unfold emitEdgeRaw
-  simp only [List.length_append]
-  have := hP _ _ _ _ _ (hR 0) (hR 1) (hR 2) (huC 0) (hvC 0)
-  have := hP _ _ _ _ _ (hR 4) (hR 5) (hR 6) (huC 1) (hvC 1)
-  have := hP _ _ _ _ _ (hR 8) (hR 9) (hR 10) (huC 2) (hvC 2)
-  have := hT _ _ _ _ (hR 11) (huC 0) (huC 1) (huC 2)
-  have := hT _ _ _ _ (hR 15) (hvC 0) (hvC 1) (hvC 2)
-  have := hC _ _ _ _ _ _ _ (hR 16) (hR 17) (hR 18) (hR 19) (huC 0) (hvC 0) (hrC 0)
-  have := hC _ _ _ _ _ _ _ (hR 20) (hR 21) (hR 22) (hR 23) (huC 1) (hvC 1) (hrC 1)
-  have := hC _ _ _ _ _ _ _ (hR 24) (hR 25) (hR 26) (hR 27) (huC 2) (hvC 2) (hrC 2)
-  omega
-
 /-! ### Full reduction assembly -/
 
 private theorem polyReduceFromGraph :
     ∃ G : List Bool → List Bool, IsPolyTime G ∧
       ∀ n es, G (encodeE n es) = bitEncode (oredangoOfGraph n (encodeE n es).length es) := by
   obtain ⟨T, hTpoly, hTeq⟩ := polyTagEdges
-  obtain ⟨F, hFpoly, hFeq⟩ := polyFlatMapFrames polyEmitEdgeRaw 7000 length_emitEdgeRaw_le
+  obtain ⟨F, hFpoly, hFeq⟩ := polyFlatMapFrames polyEmitEdgeRaw
   let onesLen : List Bool → List Bool :=
     scan (fun (_ : Unit) (_ : Bool) => ((), [true])) (fun _ => [true]) ()
   have hOnesLen : IsPolyTime onesLen := polyScan _ _ _
@@ -2113,12 +1925,7 @@ private theorem polyReduceFromGraph :
       change (l.map fun s => ((s.map bitEncode).map delimit).flatten).flatten =
         ((l.flatten.map bitEncode).map delimit).flatten
       simp only [List.map_flatten, List.flatten_flatten, List.map_map, Function.comp_def]
-    have hfm : ∀ (l : List ((ℕ × ℕ) × ℕ)) (f : (ℕ × ℕ) × ℕ → List (List (ℕ × ℕ) × Bool × ℕ)),
-        l.flatMap f = (l.map f).flatten := fun l f => by
-      induction l with
-      | nil => rfl
-      | cons a l ih => simp [List.flatMap_cons, ih]
-    rw [hfm, ← hflat, List.map_map]
+    rw [List.flatMap_def, ← hflat, List.map_map]
     unfold taggedList
     rw [List.map_map]
     apply congrArg List.flatten

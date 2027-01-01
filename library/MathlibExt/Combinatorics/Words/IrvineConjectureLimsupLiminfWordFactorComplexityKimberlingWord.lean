@@ -376,21 +376,11 @@ private theorem abs_r_sub_le (m : ℕ) : |r m - (1 + √3)| ≤ (1 / 2) ^ m * |r
       _ = (1 / 2) ^ (m + 1) * |r 0 - (1 + √3)| := by ring
 
 private theorem tendsto_r : Tendsto r atTop (𝓝 (1 + √3)) := by
-  have h₀ : Tendsto (fun m : ℕ => (1 / 2 : ℝ) ^ m * |r 0 - (1 + √3)|) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-      (by norm_num)).mul_const |r 0 - (1 + √3)|
-  have hc : Tendsto (fun _ : ℕ => (1 + √3 : ℝ)) atTop (𝓝 (1 + √3)) := tendsto_const_nhds
-  have hlo := hc.sub h₀
-  have hhi := hc.add h₀
-  rw [sub_zero] at hlo
-  rw [add_zero] at hhi
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlo hhi (fun m => ?_) (fun m => ?_)
-  · have := (abs_le.mp (abs_r_sub_le m)).1
-    simp only
-    linarith
-  · have := (abs_le.mp (abs_r_sub_le m)).2
-    simp only
-    linarith
+  rw [tendsto_iff_dist_tendsto_zero]
+  simp only [Real.dist_eq]
+  refine squeeze_zero (fun _ => abs_nonneg _) abs_r_sub_le ?_
+  simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num)).mul_const |r 0 - (1 + √3)|
 
 private theorem tendsto_inv_L : Tendsto (fun m => 1 / (L m : ℝ)) atTop (𝓝 0) := by
   have h : Tendsto (fun m => (L m : ℝ)) atTop atTop :=
@@ -404,132 +394,82 @@ private theorem three_mul_S' (m : ℕ) : 3 * (S m : ℝ) = L (m + 1) + 2 * L m -
   have : (3 * S m + 2 : ℝ) = L (m + 1) + 2 * L m := by exact_mod_cast this
   linarith
 
+/-- If `ρ(n) = K_{m+1} + a K_m` and `3 n = 2 K_{m+1} + b K_m - 1` for real `a, b`,
+scaling both terms of `ρ(n) / n` by `3 / K_m` gives `3 (r m + a) / (2 r m + b - 1 / K_m)`. -/
+private theorem f_endpoint (m n : ℕ) (a b : ℝ)
+    (hρ : (wordFactorComplexity kimberlingWord n : ℝ) = L (m + 1) + a * L m)
+    (hn : (3 : ℝ) * n = 2 * L (m + 1) + b * L m - 1) :
+    f n = 3 * (r m + a) / (2 * r m + b - 1 / L m) := by
+  have hL := (L_pos' m).ne'
+  rw [f, hρ, ← mul_div_mul_left _ _ (by norm_num : (3 : ℝ) ≠ 0), hn, r,
+    ← div_div_div_cancel_right₀ hL]
+  congr 1 <;> field_simp
+
 private theorem f_e (m : ℕ) : f (e m) = 3 * (r m + 3) / (2 * r m + 7 - 1 / L m) := by
-  have hl : (1 : ℝ) ≤ L m := by exact_mod_cast L_pos m
-  have hl0 : (L m : ℝ) ≠ 0 := by positivity
-  have hR : (2 : ℝ) * L m ≤ L (m + 1) := by exact_mod_cast two_mul_L_le m
-  have hS : (S m : ℝ) = (L (m + 1) + 2 * L m - 2) / 3 := by linarith [three_mul_S' m]
-  have he : (e m : ℝ) = (2 * L (m + 1) + 7 * L m - 1) / 3 := by
-    simp only [e]
+  apply f_endpoint m (e m) 3 7
+  · rw [complexity_gap le_rfl (e_le_s m), e]
     push_cast
-    rw [hS]
-    ring
-  have hρ : (wordFactorComplexity kimberlingWord (e m) : ℝ) = L (m + 1) + 3 * L m := by
-    rw [complexity_gap le_rfl (e_le_s m), he, hS]
-    ring
-  have hd₁ : (2 * L (m + 1) + 7 * L m - 1 : ℝ) ≠ 0 := by
-    have : (0 : ℝ) < 2 * L (m + 1) + 7 * L m - 1 := by linarith
-    exact this.ne'
-  have hd₂ : (2 * (L (m + 1) / L m) + 7 - 1 / L m : ℝ) ≠ 0 := by
-    have h₁ : (2 : ℝ) ≤ L (m + 1) / L m := by rw [le_div_iff₀ (by linarith)]; linarith
-    have h₂ : (1 : ℝ) / L m ≤ 1 := by rw [div_le_one (by linarith)]; exact hl
-    have : (0 : ℝ) < 2 * (L (m + 1) / L m) + 7 - 1 / L m := by linarith
-    exact this.ne'
-  rw [f, hρ, he, r]
-  field_simp
+    linarith [three_mul_S' m]
+  · unfold e
+    push_cast
+    linarith [three_mul_S' m]
 
 private theorem f_s (m : ℕ) : f (s m) = 3 * (r m + 1) / (2 * r m + 4 - 1 / L m) := by
-  have hl : (1 : ℝ) ≤ L m := by exact_mod_cast L_pos m
-  have hl0 : (L m : ℝ) ≠ 0 := by positivity
-  have hR : (2 : ℝ) * L m ≤ L (m + 1) := by exact_mod_cast two_mul_L_le m
-  have hS : (S m : ℝ) = (L (m + 1) + 2 * L m - 2) / 3 := by linarith [three_mul_S' m]
-  have hP : (P m : ℝ) = S m - L m := by
-    have : (S m : ℝ) = P m + L m := by exact_mod_cast S_eq m
-    linarith
-  have hs : (s m : ℝ) = (2 * L (m + 1) + 4 * L m - 1) / 3 := by
-    simp only [s]
+  apply f_endpoint m (s m) 1 4
+  · rw [complexity_window le_rfl (s_le_e m), s]
     push_cast
-    rw [hS]
-    ring
-  have hρ : (wordFactorComplexity kimberlingWord (s m) : ℝ) = L (m + 1) + L m := by
-    rw [complexity_window le_rfl (s_le_e m), hs, hP, hS]
-    ring
-  have hd₁ : (2 * L (m + 1) + 4 * L m - 1 : ℝ) ≠ 0 := by
-    have : (0 : ℝ) < 2 * L (m + 1) + 4 * L m - 1 := by linarith
-    exact this.ne'
-  have hd₂ : (2 * (L (m + 1) / L m) + 4 - 1 / L m : ℝ) ≠ 0 := by
-    have h₁ : (2 : ℝ) ≤ L (m + 1) / L m := by rw [le_div_iff₀ (by linarith)]; linarith
-    have h₂ : (1 : ℝ) / L m ≤ 1 := by rw [div_le_one (by linarith)]; exact hl
-    have : (0 : ℝ) < 2 * (L (m + 1) / L m) + 4 - 1 / L m := by linarith
-    exact this.ne'
-  rw [f, hρ, hs, r]
-  field_simp
+    have hS : (S m : ℝ) = P m + L m := by exact_mod_cast S_eq m
+    linarith [three_mul_S' m]
+  · unfold s
+    push_cast
+    linarith [three_mul_S' m]
 
-private theorem tendsto_f_e : Tendsto (fun m => f (e m)) atTop (𝓝 ((30 + √3) / 23)) := by
-  have hden : (2 * (1 + √3) + 7 - 0 : ℝ) ≠ 0 := by
-    have := Real.sqrt_nonneg 3
-    have : (0 : ℝ) < 2 * (1 + √3) + 7 - 0 := by linarith
-    exact this.ne'
-  have h := ((tendsto_r.add_const 3).const_mul 3).div
-    (((tendsto_r.const_mul 2).add_const 7).sub tendsto_inv_L) hden
-  have hv : 3 * (1 + √3 + 3) / (2 * (1 + √3) + 7 - 0) = (30 + √3) / 23 := by
-    rw [div_eq_div_iff hden (by norm_num)]
-    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
-  rw [hv] at h
-  exact h.congr fun m => (f_e m).symm
+/-- Suppose `f (u m) = 3 (r m + a) / (2 r m + b - 1 / K_m)` for every `m`. If the limiting
+denominator `2 (1 + √3) + b` is nonzero and multiplying it by `x` gives `3 (1 + √3 + a)`,
+then `f ∘ u` tends to `x`. -/
+private theorem tendsto_f_endpoint {u : ℕ → ℕ} {a b x : ℝ}
+    (hu : ∀ m, f (u m) = 3 * (r m + a) / (2 * r m + b - 1 / L m))
+    (hb : 2 * (1 + √3) + b ≠ 0) (hx : 3 * (1 + √3 + a) = x * (2 * (1 + √3) + b)) :
+    Tendsto (f ∘ u) atTop (𝓝 x) := by
+  have hd := ((tendsto_r.const_mul 2).add_const b).sub tendsto_inv_L
+  rw [sub_zero] at hd
+  rw [← (div_eq_iff hb).2 hx]
+  exact (((tendsto_r.add_const a).const_mul 3).div hd hb).congr fun m => (hu m).symm
 
-private theorem tendsto_f_s : Tendsto (fun m => f (s m)) atTop (𝓝 ((3 + √3) / 4)) := by
-  have hden : (2 * (1 + √3) + 4 - 0 : ℝ) ≠ 0 := by
-    have := Real.sqrt_nonneg 3
-    have : (0 : ℝ) < 2 * (1 + √3) + 4 - 0 := by linarith
-    exact this.ne'
-  have h := ((tendsto_r.add_const 1).const_mul 3).div
-    (((tendsto_r.const_mul 2).add_const 4).sub tendsto_inv_L) hden
-  have hv : 3 * (1 + √3 + 1) / (2 * (1 + √3) + 4 - 0) = (3 + √3) / 4 := by
-    rw [div_eq_div_iff hden (by norm_num)]
-    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
-  rw [hv] at h
-  exact h.congr fun m => (f_s m).symm
+private theorem tendsto_f_e : Tendsto (f ∘ e) atTop (𝓝 ((30 + √3) / 23)) := by
+  refine tendsto_f_endpoint f_e (by positivity) ?_
+  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+
+private theorem tendsto_f_s : Tendsto (f ∘ s) atTop (𝓝 ((3 + √3) / 4)) := by
+  refine tendsto_f_endpoint f_s (by positivity) ?_
+  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+
+/-- The ratio `f` is eventually bounded both below and above. -/
+private theorem f_bounded : IsBoundedUnder (· ≥ ·) atTop f ∧ IsBoundedUnder (· ≤ ·) atTop f :=
+  ⟨isBoundedUnder_of_eventually_ge ((eventually_ge_atTop 1).mono fun _ hn => one_le_f hn),
+    isBoundedUnder_of_eventually_le ((eventually_ge_atTop 1).mono fun _ hn => f_le_three hn)⟩
 
 private theorem limsup_f : limsup f atTop = (30 + √3) / 23 := by
-  have hbdd : IsBoundedUnder (· ≤ ·) atTop f :=
-    ⟨3, eventually_map.2 ((eventually_ge_atTop 1).mono fun n hn => f_le_three hn)⟩
-  have hcobdd : IsCoboundedUnder (· ≤ ·) atTop f :=
-    isCoboundedUnder_le_of_eventually_le atTop
-      ((eventually_ge_atTop 1).mono fun n hn => one_le_f hn)
+  obtain ⟨hlo, hhi⟩ := f_bounded
   apply le_antisymm
-  · refine le_of_forall_pos_le_add fun ε hε => limsup_le_of_le hcobdd ?_
-    obtain ⟨M, hM⟩ := eventually_atTop.1
-      (tendsto_f_e.eventually (ge_mem_nhds (lt_add_of_pos_right _ hε)))
+  · refine (limsup_le_iff' hlo.isCoboundedUnder_le hhi).2 fun y hy => ?_
+    obtain ⟨M, hM⟩ := eventually_atTop.1 (tendsto_f_e.eventually (ge_mem_nhds hy))
     refine eventually_atTop.2 ⟨s M, fun n hn => ?_⟩
     obtain ⟨m, hMm, h₁, h₂⟩ := exists_block hn
     exact (block_bounds h₁ h₂).1.trans (hM m hMm)
-  · refine le_of_forall_pos_le_add fun ε hε => ?_
-    have hfr : ∃ᶠ n in atTop, (30 + √3) / 23 - ε ≤ f n := by
-      rw [frequently_atTop]
-      intro N
-      obtain ⟨m, hm₁, hm₂⟩ := ((tendsto_f_e.eventually
-        (le_mem_nhds (sub_lt_self _ hε))).and
-          ((tendsto_atTop_mono le_e tendsto_id).eventually_ge_atTop N)).exists
-      exact ⟨e m, hm₂, hm₁⟩
-    have := le_limsup_of_frequently_le hfr hbdd
-    linarith
+  · exact (tendsto_f_e.mapClusterPt.of_comp (tendsto_atTop_mono le_e tendsto_id)).le_limsup hhi
 
 private theorem liminf_f : liminf f atTop = (3 + √3) / 4 := by
-  have hbdd : IsBoundedUnder (· ≥ ·) atTop f :=
-    ⟨1, eventually_map.2 ((eventually_ge_atTop 1).mono fun n hn => one_le_f hn)⟩
-  have hcobdd : IsCoboundedUnder (· ≥ ·) atTop f :=
-    isCoboundedUnder_ge_of_eventually_le atTop
-      ((eventually_ge_atTop 1).mono fun n hn => f_le_three hn)
+  obtain ⟨hlo, hhi⟩ := f_bounded
   apply le_antisymm
-  · refine le_of_forall_pos_le_add fun ε hε => liminf_le_of_frequently_le ?_ hbdd
-    rw [frequently_atTop]
-    intro N
-    obtain ⟨m, hm₁, hm₂⟩ := ((tendsto_f_s.eventually
-      (ge_mem_nhds (lt_add_of_pos_right _ hε))).and
-        (s_strictMono.tendsto_atTop.eventually_ge_atTop N)).exists
-    exact ⟨s m, hm₂, hm₁⟩
-  · refine le_of_forall_pos_le_add fun ε hε => ?_
-    obtain ⟨M, hM⟩ := eventually_atTop.1
-      (tendsto_f_s.eventually (le_mem_nhds (sub_lt_self _ hε)))
-    have h : ∀ᶠ n in atTop, (3 + √3) / 4 - ε ≤ f n := by
-      refine eventually_atTop.2 ⟨s M, fun n hn => ?_⟩
-      obtain ⟨m, hMm, h₁, h₂⟩ := exists_block hn
-      rcases (block_bounds h₁ h₂).2 with h | h
-      · exact (hM m hMm).trans h
-      · exact (hM (m + 1) (by omega)).trans h
-    have := le_liminf_of_le hcobdd h
-    linarith
+  · exact (tendsto_f_s.mapClusterPt.of_comp s_strictMono.tendsto_atTop).liminf_le hlo
+  · refine (le_liminf_iff' hhi.isCoboundedUnder_ge hlo).2 fun y hy => ?_
+    obtain ⟨M, hM⟩ := eventually_atTop.1 (tendsto_f_s.eventually (le_mem_nhds hy))
+    refine eventually_atTop.2 ⟨s M, fun n hn => ?_⟩
+    obtain ⟨m, hMm, h₁, h₂⟩ := exists_block hn
+    rcases (block_bounds h₁ h₂).2 with h | h
+    · exact (hM m hMm).trans h
+    · exact (hM (m + 1) (by omega)).trans h
 
 end limsup_liminf_wordFactorComplexity_kimberlingWord
 

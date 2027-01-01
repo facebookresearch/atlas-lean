@@ -15,7 +15,7 @@ For $n = 1$ the condition is $g(x_0) \ne 0$. Both conditions are unchanged if th
 
 ## Proof depends on
 
-- [Vanishing iterated Lie derivatives](vanishing-iterated-lie-derivatives.md)
+- [Boundary and interior vanishing in the Lie triangle](boundary-and-interior-vanishing-in-the-lie-triangle.md)
 - [Nonvanishing mixed Lie derivatives](nonvanishing-mixed-lie-derivatives.md)
 - [Independence from mixed Lie derivatives](independence-from-mixed-lie-derivatives.md)
 - [Lie-derivative characterization of controller coordinates](lie-derivative-characterization-of-controller-coordinates.md)

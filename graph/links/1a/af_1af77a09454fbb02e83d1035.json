@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/tenure-exponent.md"}], "id": "af_1af77a09454fbb02e83d1035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TenureEquationWanted.tenureExponent"}}]}

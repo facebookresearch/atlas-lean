@@ -29,17 +29,17 @@ namespace MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted
 
 /-- **Alternating divisibility for Sylvester numbers.** Let $(S_n)_{n \ge 0}$ be the Sylvester
 sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For all natural numbers $k$ and $n$ with
-$1 \le k \le n$, the integer $S_k^2 + 1$ divides the integer $S_n - (-1)^{n-k} S_k$.
+$k \le n$, the integer $S_k^2 + 1$ divides the integer $S_n - (-1)^{n-k} S_k$.
 
 Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 2, divisibility
-(8). -/
+(8).
+The source assumes $1 \le k$; the case $k = 0$ (where $S_0 = 2$ and $5 \mid S_n - (-1)^n \cdot 2$)
+is derived here. -/
 public theorem sylvester_sq_add_one_dvd_sub
-    (k n : ℕ) (hk : 1 ≤ k) (hn : k ≤ n) :
+    (k n : ℕ) (hn : k ≤ n) :
     (sylvesterNumber k : ℤ) ^ 2 + 1 ∣
       (sylvesterNumber n : ℤ) -
         (-1 : ℤ) ^ (n - k) * (sylvesterNumber k : ℤ) := by
-  -- The recurrence argument in fact works also at index zero.
-  have _ := hk
   let a : ℤ := sylvesterNumber k
   suffices h : ∀ t : ℕ,
       (sylvesterNumber (k + t) : ℤ) ≡ (-1 : ℤ) ^ t * a [ZMOD a ^ 2 + 1] by

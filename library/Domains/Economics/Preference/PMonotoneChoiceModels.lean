@@ -402,14 +402,6 @@ private noncomputable def proper (P : StrictTotalOrder X) (μ : Finset X → ℝ
 
 variable {P : StrictTotalOrder X} {μ : Finset X → ℝ}
 
--- A menu that contains two distinct alternatives has at least two elements.
-private theorem two_le_card {A : Finset X} {x y : X} (hx : x ∈ A) (hy : y ∈ A) (hne : x ≠ y) :
-    2 ≤ A.card := by
-  classical
-  calc 2 = ({x, y} : Finset X).card := (Finset.card_pair hne).symm
-    _ ≤ A.card :=
-      Finset.card_le_card (Finset.insert_subset hx (Finset.singleton_subset_iff.mpr hy))
-
 private theorem perfect_nonneg (hμ : ∀ A, 0 ≤ μ A ∧ μ A < 1 / 2) {A : Finset X}
     (hA : 2 ≤ A.card) {a : X} (_ha : a ∈ A) : 0 ≤ perfect P μ A a := by
   obtain ⟨h0, h12⟩ := hμ A
@@ -437,7 +429,7 @@ private theorem perfect_sum {A : Finset X} (hA : 2 ≤ A.card) : ∑ a ∈ A, pe
 private theorem perfect_le (hμ : ∀ A, 0 ≤ μ A ∧ μ A < 1 / 2) {A : Finset X} {x y : X}
     (hx : x ∈ A) (hy : y ∈ A) (hxy : P.lt x y) : perfect P μ A y ≤ perfect P μ A x := by
   have hne : x ≠ y := fun h => P.irrefl x (h ▸ hxy)
-  have hcard := two_le_card hx hy hne
+  have hcard : 2 ≤ A.card := Finset.one_lt_card.2 ⟨x, hx, y, hy, hne⟩
   have hr := rank_lt_rank hx hxy
   obtain ⟨h0, h12⟩ := hμ A
   have h1 : (1 : ℝ) ≤ (A.card : ℝ) - 1 := by

@@ -96,6 +96,8 @@ heterozygosity relation. That instantiation remains a separate bridge;
 the $f_4$ and pattern interpretations above state their assumptions
 rather than assuming this construction was supplied by the pair chain.
 
+[Peter's first-meeting equations](four-deme-stepping-stone-first-meeting-times.md) describe the time to same-deme contact, not the time to coalescence in the finite-rate model above.
+
 ## Sources
 
 - B. M. Peter, "Admixture, Population Structure, and F-Statistics", *Genetics* 202(4) (2016), 1485–1501, <https://doi.org/10.1534/genetics.115.183913>, Equations 24a–c, the "Stepping-stone models" discussion around Equation 35, and Discussion; full text <https://pmc.ncbi.nlm.nih.gov/articles/PMC4905545/>. The paper motivates the distinction between persistent structure and a pulse. The six-class finite-rate calculation here is not attributed to its same-deme-collapsed calculation.

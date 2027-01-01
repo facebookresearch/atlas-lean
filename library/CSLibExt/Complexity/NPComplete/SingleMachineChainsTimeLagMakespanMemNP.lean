@@ -63,8 +63,8 @@ decoded number is the argument of its private `size_decodeNat_le`), and the proo
 decides a sum with the SUBSET-SUM verifier as the private `polyAddEq` of
 `ResourceConstrainedSchedulingMemNP.lean` does, `normRaw` is a frame scan like the private
 `normList` of `EnvyFreeAllocation/Membership.lean`, and reading each chain with `N` added at both
-ends follows the private `chainRaw_eq` of `ResourceConstrainedSchedulingMemNP.lean`, which reads
-its certificate with an empty frame added at both ends.
+ends follows `zip_all_eq_consec` of `ResourceConstrainedSchedulingMemNP.lean`, which reads
+consecutive frames with an empty frame added after the last.
 -/
 
 @[expose] public section

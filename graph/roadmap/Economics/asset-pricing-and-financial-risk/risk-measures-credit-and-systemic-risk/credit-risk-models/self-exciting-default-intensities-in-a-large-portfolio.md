@@ -34,11 +34,13 @@ is the default rate of the pool.
 
 The model is a reduced-form model of correlated defaults: the defaults of different firms are linked both by the common factor and by the contagion term, which makes intensities self-exciting.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - The definitions use only the notions introduced on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 - The page states definitions only; nothing on it needs a proof.
 

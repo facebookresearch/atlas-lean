@@ -9,3 +9,4 @@ Testing only with smooth functions looks weaker than knowing the function point 
 ## Statements
 
 - [Vanishing after every compactly supported smooth test](vanishing-after-every-compactly-supported-smooth.md) (`ae_eq_zero_of_integral_contDiff_smul_eq_zero`)
+- [Vanishing on an open set after every smooth test supported in it](vanishing-on-an-open-set-after-smooth-tests.md) (`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`)

@@ -19,7 +19,16 @@ implies commutativity of this product. These laws are in $\mathcal D_R$.
 
 ## Proof depends on
 
-- [Relative smash, order and iterated coefficient localization](relative-smash.md)
+- [Coefficient localization as a relative smash product](coefficient-localization-as-a-relative-smash.md):
+  smashing $\lambda_A$ with any $R$-module is again a localization map.
+- [Iterated coefficient localization](iterated-coefficient-localization.md), with $Y=X$
+- [Graded homotopy groups of a localized module](graded-homotopy.md)
+- [Detection by shifted homotopy generators](../derived-mappings.md#detection-by-shifted-homotopy-generators),
+  for the free $R$-module of rank one on the sphere spectrum: with the
+  homotopy groups, it shows that $X$ acts by equivalences on $R[X^{-1}]$.
+- [Maps out of the localization telescope](module-universal-property.md):
+  it extends the product of $A$ and checks the laws after restriction to
+  smash powers of $A$.
 
 ## Sources
 

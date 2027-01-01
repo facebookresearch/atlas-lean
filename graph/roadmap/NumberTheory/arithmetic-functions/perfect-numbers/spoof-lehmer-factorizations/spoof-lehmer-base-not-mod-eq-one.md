@@ -2,7 +2,7 @@
 
 Let
 $x_1, \dots, x_r$ be natural numbers and let $F = x_1 \cdots x_r$ be the spoof factorization with
-these bases, all with exponent $1$. Suppose $F$ is a nontrivial spoof $k$-Lehmer factorization for
+these bases, all with exponent $1$. Suppose $F$ is a spoof $k$-Lehmer factorization for
 some integer $k$. If $n$ is an integer with $n \ne \pm 1$ that divides the spoof evaluation
 $\tilde e(F)$, then $x_i \not\equiv 1 \pmod n$ for every $i$.
 
@@ -14,3 +14,5 @@ proof reaches $0 \equiv -1 \pmod n$, which is a contradiction only when $n \nmid
 ## Sources
 
 - Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26 (2026), Article A33, Theorem 4.
+
+The source assumes $F$ is nontrivial; the general case is derived here.

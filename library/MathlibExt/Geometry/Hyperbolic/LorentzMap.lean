@@ -237,9 +237,6 @@ private theorem lorentzSignature_mul_self : lorentzSignature n * lorentzSignatur
   funext i
   exact Fin.cases (by simp) (fun _ => by simp) i
 
-private theorem lorentzSignature_transpose : (lorentzSignature n)ᵀ = lorentzSignature n := by
-  simp [lorentzSignature]
-
 /-- **Lorentzian matrices.** The matrix `A` acts as a Lorentz map of Lorentzian space iff
 `Aᵀ J A = J`, where `J = diag (-1, 1, …, 1)`. -/
 theorem isLorentzMap_matrixToLin_iff (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :

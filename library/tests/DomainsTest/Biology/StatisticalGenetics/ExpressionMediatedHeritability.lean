@@ -99,4 +99,37 @@ example {S G : Type*} [Fintype S] (B B' : S → G → ℝ) (hm hn : ℝ) :
     assayedComponentsOfProfiles ∅ B B' hm hn = (0, hn + hm) := by
   simp [assayedComponentsOfProfiles, assayedComponents, squaredProfileCorrelationMean]
 
+-- MESC with one SNP and one gene whose cis-eQTL effect is `1`: the conditioning carries no
+-- information, the gene effect is a sign (second moment `1`) and there is no non-mediated effect,
+-- so the conditional second moment of the total effect is `1 · 1² + 0`.
+example :
+    μ[fun ω => (mediatedEffect Finset.univ (fun (_ : Unit) (_ : Fin 1) (_ : Fin 4) => (1 : ℝ))
+        (fun _ => geneEffect) () ω + (fun (_ : Unit) (_ : Fin 4) => (0 : ℝ)) () ω) ^ 2 |
+        MeasurableSpace.comap (fun (_ : Fin 4) (_ : Fin 1) => (1 : ℝ)) MeasurableSpace.pi]
+      =ᵐ[μ] fun _ => 1 * (∑ _ : Fin 1, (1 : ℝ) ^ 2) + 0 := by
+  have hle : MeasurableSpace.comap (fun (_ : Fin 4) (_ : Fin 1) => (1 : ℝ)) MeasurableSpace.pi ≤
+      (inferInstance : MeasurableSpace (Fin 4)) := measurable_const.comap_le
+  have hsq : geneEffect ^ 2 = fun _ => (1 : ℝ) := by
+    funext ω
+    simp only [Pi.pow_apply, geneEffect]
+    split <;> norm_num
+  refine condExp_sq_mediatedEffect_add (B := fun (_ : Unit) (_ : Fin 1) (_ : Fin 4) => (1 : ℝ))
+    (α := fun _ => geneEffect) (γ := fun (_ : Unit) (_ : Fin 4) => (0 : ℝ)) (k := ())
+    (fun _ => measurable_const) (fun _ => MemLp.of_discrete) MemLp.of_discrete
+    (fun _ => MemLp.of_discrete) (fun i i' h => (h (Subsingleton.elim i i')).elim)
+    (fun _ => ?_) (fun _ => ?_) ?_
+  · have h0 : geneEffect * (fun _ : Fin 4 => (0 : ℝ)) = 0 := by
+      funext ω
+      simp only [Pi.mul_apply, mul_zero, Pi.zero_apply]
+    change (μ[geneEffect * (fun _ : Fin 4 => (0 : ℝ)) | _] : Fin 4 → ℝ) =ᵐ[μ] 0
+    rw [h0, condExp_zero]
+  · change (μ[geneEffect ^ 2 | _] : Fin 4 → ℝ) =ᵐ[μ] _
+    rw [hsq, condExp_const hle]
+  · have h0 : (fun _ : Fin 4 => (0 : ℝ)) ^ 2 = 0 := by
+      funext ω
+      simp only [Pi.pow_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+        Pi.zero_apply]
+    change (μ[(fun _ : Fin 4 => (0 : ℝ)) ^ 2 | _] : Fin 4 → ℝ) =ᵐ[μ] _
+    rw [h0, condExp_zero]
+    rfl
 end ExpressionMediationTest

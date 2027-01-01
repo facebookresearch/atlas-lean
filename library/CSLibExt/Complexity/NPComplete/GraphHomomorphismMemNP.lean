@@ -9,13 +9,13 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GraphHomomorphismDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -90,7 +90,7 @@ polynomial-time on any two polynomial-time maps of the input, the verifier that 
 bit string decodes at `α` and that `R` passes on the two bit strings is polynomial-time.
 
 Adapted from the private theorem `polyVerify` of `ConjunctiveBooleanQueryMemNP`. -/
-private theorem isPolyTime_verify {α : Type} [BitstringEncoding α] (hα : PolyDecodable α)
+theorem isPolyTime_verify {α : Type} [BitstringEncoding α] (hα : PolyDecodable α)
     {R : List Bool → List Bool → Bool}
     (hR : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
       IsPolyTime fun s => R (X s) (W s)) :

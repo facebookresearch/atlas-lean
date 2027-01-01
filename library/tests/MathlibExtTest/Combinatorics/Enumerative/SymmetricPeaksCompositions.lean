@@ -105,6 +105,15 @@ example : (5 - 2) * ∑ m ∈ Icc 2 (7 - 5 + 1),
     ∑ b ∈ Icc 1 (min (m - 1) ((7 - m - 5 + 3) / 2)),
       (7 - 2 * b - m - 1).choose (5 - 4) * (m - b) = 12 := by decide
 
+-- Weight one also counts [1, 1, 1], which is neither a peak nor a valley: each of the four
+-- placements of a single 2 has exactly one triple with equal outer parts.
+example : ∑ c ∈ univ.filter (fun c : Composition 5 => c.length = 4),
+    ∑ i ∈ range (c.blocks.length - 2),
+      (match c.blocks.drop i with
+      | b :: _ :: b' :: _ => if b = b' then 1 else 0
+      | _ => 0) = 4 :=
+  (sum_symmetricTriple_compositions_length (fun _ _ => 1) 5 4 (by decide)).trans (by decide)
+
 example : ∑ c ∈ univ.filter (fun c : Composition 6 => c.length = 4),
     symmetricPeakHeightSum c.blocks = 6 := by
   rw [symmetricPeakHeightSum_compositions_length 6 4 (by decide)]

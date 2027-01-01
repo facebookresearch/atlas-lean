@@ -243,4 +243,45 @@ example (U : ℕ → Fin 2 → ℝ) : ∃ v ∈ admissible (1 / 10) (1 / 2) 2, �
   exact ⟨v, hv, fun i hi => eq_min_max_of_isMinOn_fullCost P₁ hexp W₀ U x₀ (by norm_num [W₀]) hv
     hmin hi⟩
 
+/-- For one susceptible, no transmission and weights `(1,1,2)`, the one-step objectives
+`-u₀` and `u₀² - u₀` have distinct optimal first controls on `[1/4,3/4]`. -/
+example :
+    let P : Params Unit := ⟨0, 0, 0, fun _ => 1⟩
+    let W : Weights := ⟨1, 1, 2⟩
+    let x : SIR := ⟨1, 0, 0⟩
+    let U := admissible (1 / 4) (3 / 4) 1
+    ∀ u ∈ U, (IsMinOn (costFromOne P () W 0 x 1) U u ↔ u 0 = 3 / 4) ∧
+      (IsMinOn (cost P () W 0 x 1) U u ↔ u 0 = 1 / 2) := by
+  intro P W x U u hu
+  have hmax : (fun _ => (3 : ℝ) / 4) ∈ U := fun _ _ => by norm_num
+  have hmid : (fun _ => (1 : ℝ) / 2) ∈ U := fun _ _ => by norm_num
+  have h₁ (v : ℕ → ℝ) : costFromOne P () W 0 x 1 v = -v 0 := by
+    norm_num [costFromOne, terminalCost, regionalTrajectory, regionalStep, force, P, W, x]
+  have h₂ (v : ℕ → ℝ) : cost P () W 0 x 1 v = v 0 ^ 2 - v 0 := by
+    norm_num [cost, terminalCost, runningCost, regionalTrajectory, regionalStep, force, P, W, x]
+    ring
+  refine ⟨⟨fun h => ?_, fun h v hv => ?_⟩, ⟨fun h => ?_, fun h v _ => ?_⟩⟩
+  · have he := h hmax
+    simp only [Set.mem_ofPred_eq, h₁, neg_le_neg_iff] at he
+    exact le_antisymm (hu 0 (by decide)).2 he
+  · simp only [Set.mem_ofPred_eq, h₁, h, neg_le_neg_iff]
+    exact (hv 0 (by decide)).2
+  · have he := h hmid
+    simp only [Set.mem_ofPred_eq, h₂] at he
+    nlinarith
+  · simp only [Set.mem_ofPred_eq, h₂, h]
+    nlinarith [sq_nonneg (v 0 - 1 / 2)]
+
+/-- The last control of a two-step minimizer uses the susceptible count at time one and
+terminal costate difference `αR = 1/2`, with control weight `4`. -/
+example : ∃ u ∈ admissible (1 / 10) (1 / 2) 2,
+    IsMinOn (costFromOne P₀ 0 W₀ e₀ (x₀ 0) 2) (admissible (1 / 10) (1 / 2) 2) u ∧
+    u 1 = min (max (1 / 10) ((1 / 2) * (regionalTrajectory P₀ 0 e₀ u (x₀ 0) 1).S / 4))
+      (1 / 2) := by
+  obtain ⟨⟨u, hu, hmin⟩, h⟩ := pontryagin_costFromOne P₀ 0 W₀ e₀ (x₀ 0) 2
+    (by norm_num : (1 : ℝ) / 10 ≤ 1 / 2) (by norm_num [W₀])
+  obtain ⟨ζ, hζ, hstep⟩ := h u hu hmin
+  refine ⟨u, hu, hmin, ?_⟩
+  simpa [hζ, W₀] using (hstep 1 le_rfl (by decide)).2.2.2
+
 end DomainsTest.Biology.Epidemiology.MultiRegionDiscreteSIRControl

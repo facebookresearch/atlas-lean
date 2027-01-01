@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `benchmark/level2/ma_proofbench_l2_20.lean` (openbmb/ma-proofbench, commit 31bab4c):
-the statement of `eq_zero_of_harmonicOnNhd_upperHalfPlane_of_nonneg_of_integrableOn_imagAxis`.
+the statement of `eq_zero_of_harmonicOnNhd_upperHalfPlane_of_nonneg_of_integrableOn_imagAxis`
+(generalised here from integrability on `Ioi 0` to integrability on some tail `Ioi T`).
 Authors: L. Pu et al. (MA-ProofBench)
 The adapted statement is distributed under the MIT License:
 
@@ -58,24 +59,26 @@ namespace MathlibExt.Analysis.Complex.NonnegHarmonicUpperHalfPlaneAxisIntegrable
 open _root_.Complex InnerProductSpace MeasureTheory Metric Set
 
 -- The Poisson kernel is bounded above by (R + d) / (R - d), where d is the distance
--- from the evaluation point to the center of the disk.
+-- from the evaluation point to the center of the disk. The point x need not lie on the circle:
+-- R ≤ ‖x - c‖ suffices (x on the circle of radius R is the special case).
 private theorem poissonKernel_le {c z x : ℂ} {R : ℝ}
-    (hz : ‖z - c‖ < R) (hx : x ∈ sphere c R) :
+    (hz : ‖z - c‖ < R) (hx : R ≤ ‖x - c‖) :
     poissonKernel c z x ≤ (R + ‖z - c‖) / (R - ‖z - c‖) := by
-  have hxnorm : ‖x - c‖ = R := mem_sphere_iff_norm.mp hx
-  have hR : 0 < R := (norm_nonneg _).trans_lt hz
-  have hgap : 0 < R - ‖z - c‖ := sub_pos.mpr hz
-  have hdist : R - ‖z - c‖ ≤ ‖x - z‖ := by
-    rw [sub_le_iff_le_add, ← hxnorm]
-    exact norm_sub_le_norm_sub_add_norm_sub x z c
-  rw [poissonKernel_def, hxnorm, sub_sub_sub_cancel_right, sq_sub_sq]
-  calc
-    _ ≤ (R + ‖z - c‖) * (R - ‖z - c‖) / (R - ‖z - c‖) ^ 2 :=
-      div_le_div_of_nonneg_left (mul_nonneg (add_nonneg hR.le (norm_nonneg _)) hgap.le)
-        (pow_pos hgap 2)
-        (pow_le_pow_left₀ hgap.le hdist 2)
-    _ = _ := by
-      rw [sq, mul_div_mul_right _ _ hgap.ne']
+  have key : ∀ ρ d e : ℝ, 0 ≤ d → d < R → R ≤ ρ → ρ - d ≤ e →
+      (ρ + d) * (ρ - d) / e ^ 2 ≤ (R + d) / (R - d) := by
+    intro ρ d e hd hdR hRρ he
+    have hgap : 0 < R - d := by linarith
+    have hgap' : 0 < ρ - d := by linarith
+    calc (ρ + d) * (ρ - d) / e ^ 2 ≤ (ρ + d) * (ρ - d) / (ρ - d) ^ 2 :=
+          div_le_div_of_nonneg_left (mul_nonneg (by linarith) hgap'.le) (pow_pos hgap' 2)
+            (pow_le_pow_left₀ hgap'.le he 2)
+      _ = (ρ + d) / (ρ - d) := by rw [sq, mul_div_mul_right _ _ hgap'.ne']
+      _ ≤ (R + d) / (R - d) := by
+          rw [div_le_div_iff₀ hgap' hgap]
+          nlinarith [mul_le_mul_of_nonneg_left hRρ hd]
+  rw [poissonKernel_def, sub_sub_sub_cancel_right, sq_sub_sq]
+  exact key _ _ _ (norm_nonneg _) hz hx
+    (by rw [sub_le_iff_le_add]; exact norm_sub_le_norm_sub_add_norm_sub x z c)
 
 private theorem le_mul_center {f : ℂ → ℝ} {c z : ℂ} {R : ℝ}
     (hf : HarmonicOnNhd f (closedBall c R)) (hnonneg : ∀ x ∈ sphere c R, 0 ≤ f x)
@@ -104,40 +107,49 @@ private theorem le_mul_center {f : ℂ → ℝ} {c z : ℂ} {R : ℝ}
     ((continuousOn_const.smul hfcont).circleIntegrable hR.le) ?_
   rw [abs_of_pos hR]
   intro x hx
-  exact mul_le_mul_of_nonneg_right (poissonKernel_le hz hx) (hnonneg x hx)
+  exact mul_le_mul_of_nonneg_right (poissonKernel_le hz (mem_sphere_iff_norm.mp hx).ge)
+    (hnonneg x hx)
 
 /-- **Nonnegative harmonic functions on the upper half-plane integrable along the imaginary axis
 vanish.** Let $\mathbb{C}_{+}=\{z\in\mathbb{C}:\Im z>0\}$ be the upper half-plane. Suppose
-$f:\mathbb{C}_{+}\to\mathbb{R}$ is harmonic and non-negative, and satisfies
+$f:\mathbb{C}_{+}\to\mathbb{R}$ is harmonic and non-negative, and that for some $T\in\mathbb{R}$
 \[
-\int_{0}^{\infty}\lvert f(iy)\rvert\,dy<\infty.
+\int_{T}^{\infty}\lvert f(iy)\rvert\,dy<\infty.
 \]
 Then $f(z)=0$ for every $z\in\mathbb{C}_{+}$.
 
+Only a tail of the imaginary axis matters. The source statement, which assumes
+$\int_{0}^{\infty}\lvert f(iy)\rvert\,dy<\infty$, is the special case $T = 0$. Integrability
+near $0$ is a genuine extra condition: $f(z) = \Im(-1/z)$ is nonnegative and harmonic, and equals
+$1/y$ at $iy$.
+
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Functions of a complex
 variable; General properties of functions of one complex variable),
-`benchmark/level2/ma_proofbench_l2_20.lean` at openbmb/ma-proofbench@31bab4c.
+`benchmark/level2/ma_proofbench_l2_20.lean` at openbmb/ma-proofbench@31bab4c (the case
+$T = 0$).
 -/
 public theorem eq_zero_of_harmonicOnNhd_upperHalfPlane_of_nonneg_of_integrableOn_imagAxis
   (f : ℂ → ℝ)
   (hharm : InnerProductSpace.HarmonicOnNhd f UpperHalfPlane.upperHalfPlaneSet)
   (hnonneg : ∀ z ∈ UpperHalfPlane.upperHalfPlaneSet, 0 ≤ f z)
-  (hint :
+  (hint : ∃ T : ℝ,
     MeasureTheory.IntegrableOn
       (fun y : ℝ => |f (Complex.I * (y : ℂ))|)
-      (Set.Ioi (0 : ℝ))) :
+      (Set.Ioi T)) :
   ∀ z ∈ UpperHalfPlane.upperHalfPlaneSet, f z = 0 := by
   intro z hz
   by_contra! hzero
   have hfz : 0 < f z := lt_of_le_of_ne (hnonneg z hz) hzero.symm
   have hzIm : 0 < z.im := hz
-  let a := ‖z‖ ^ 2 / z.im + z.im
-  have ha : 0 ≤ a := by positivity
-  have htail := hint.mono_set (Ioi_subset_Ioi ha)
+  obtain ⟨T, hT⟩ := hint
+  let b := ‖z‖ ^ 2 / z.im + z.im
+  let a := max T b
+  have htail := hT.mono_set (Ioi_subset_Ioi (le_max_left T b))
   have hcoef : 0 < z.im * f z / 8 := by positivity
   refine not_integrableOn_Ioi_inv (a := a)
     ((htail.const_mul (z.im * f z / 8)⁻¹).mono' measurable_id.inv.aestronglyMeasurable ?_)
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with y (hy : a < y)
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with y (hy' : a < y)
+  have hy : b < y := lt_of_le_of_lt (le_max_right T b) hy'
   have hyIm : z.im < y := lt_of_le_of_lt (le_add_of_nonneg_left (by positivity)) hy
   have hy₀ : 0 < y := hzIm.trans hyIm
   let c : ℂ := I * (y : ℂ)

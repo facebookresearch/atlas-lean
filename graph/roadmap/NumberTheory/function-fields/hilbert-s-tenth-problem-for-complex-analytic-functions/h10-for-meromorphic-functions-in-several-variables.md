@@ -21,11 +21,19 @@ Conventions: the source's Theorem 2 proves a more general version for suitable s
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [The ordered specialization identity for Manin–Denef solutions](manin-denef-ordered-specialization.md)
 
 ## Expansion
 
-The predicate $\operatorname{eval}$ is the condition attached to a place of $\mathcal{M}_{\bar z}$: restrict to the line $z_1 = 0$, then evaluate at $z_2 = 0$. The source uses it, together with the constants $z_1$ and $z_2$, to give a positive-existential definition of $\mathbb{Z}$ inside these rings of functions; for entire functions a quotient $a / b$ stands in for a meromorphic function, which is why the predicate becomes binary. Since the positive-existential theory of $\mathbb{Z}$ is undecidable by the Davis–Putnam–Robinson–Matiyasevich theorem, so is that of each structure. For comparison, Raphael Robinson proved that the full first-order theory of the ring of entire functions of one complex variable is undecidable, and previously known undecidability results of this existential kind for rings of analytic or meromorphic functions all concerned non-Archimedean fields. A good expansion links pages for the source's Theorem 2 and the lemmas from which it follows (Lemmas 7 and 19 and Corollary 26 of the source), and for the transfer of undecidability along a positive existential definition of $\mathbb{Z}$.
+Lemma 7 relates the algebraic quotient to the derivative quotient in the order of specialization used by the place: under $z_1=z-1$ and $z_2=\delta+2$, restrict first to $z_1=0$ and then evaluate at $z_2=0$. The predicate $\operatorname{eval}$ tests vanishing at this second step.
+
+The remaining analytic steps are Lemma 19, which proves that the derivative quotient takes an integer value at the singular point when $y$ has neither a zero nor a pole along $\delta=-2$ and uses the representation and uniformization lemmas, and Corollary 26, which shows that for each odd integer $n$, the corresponding elliptic-curve multiple has a defined ordered specialization at which both quotients equal $n$.
+
+Theorem 2 and its proof in Section 6 also remain to be represented. The proof uses the specialization bounds and odd values to construct a definable subset of $\mathbb Z$ containing $4\mathbb Z+2$, then takes four translates to define all of $\mathbb Z$. The passage to the target languages requires accounting for the constant-function and nonzero predicates and for the entire-function construction: represent meromorphic unknowns by numerator–denominator pairs, require nonzero denominators, clear denominators in equations, and use the binary evaluation predicate. The undecidability transfer still needs a separate reduction: restrict each quantified integer variable to the positive-existentially defined copy of $\mathbb Z$ and apply the Davis–Putnam–Robinson–Matiyasevich theorem.
+
+For context, Robinson's result concerns the full first-order theory of the ring of entire functions of one complex variable, not its positive-existential theory. The prior existential undecidability results for analytic or meromorphic functions surveyed in the source concern non-Archimedean fields.
 
 ## Sources
 

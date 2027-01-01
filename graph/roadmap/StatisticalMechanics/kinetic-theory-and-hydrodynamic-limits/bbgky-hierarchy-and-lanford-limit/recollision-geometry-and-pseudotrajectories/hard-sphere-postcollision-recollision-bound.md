@@ -29,7 +29,7 @@ Thus hard-sphere scattering carries a cylindrical free-transport recollision obs
 ## Depends on
 
 - [Cylinder bounds for free-transport recollisions](free-transport-recollision-cylinder-bound.md): cylinder $K(w,y,\rho)$
-- [Hard-sphere N-particle flow and s-particle marginals](../hard-sphere-dynamics-and-marginals.md): hard-sphere scattering map
+- [Hard-sphere phase space, collision law and pathological trajectories](hard-sphere-phase-space-and-collision-dynamics.md): hard-sphere scattering map
 
 ## Sources
 

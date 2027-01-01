@@ -11,11 +11,9 @@ Let $F=P/Q$ be a ratio of coprime polynomials in $d\ge2$ variables with $Q$ squa
 
 ## Proof depends on
 
+
 - [Stationarity of the implicit logarithmic phase](stationarity-of-the-implicit-log-phase.md)
-
-## Expansion
-
-A good expansion adds, from a settled source, a page relating strict minimality of $w$ to the modulus of the zero sheet $g$ over the torus of radii $(|w_j|)_{j<d}$, and links it under `## Proof depends on`.
+- [Zero-sheet modulus at a strictly minimal point](zero-sheet-modulus-at-strict-minimality.md)
 
 ## Sources
 

@@ -9,15 +9,11 @@ Let $\Xi$ be a finite set of $n$ unknowns and $\Sigma^*$ the free monoid over an
 - A solution $h$ is periodic if there is a word $t$ with $h(x) \in t^*$ for every $x \in \Xi$, and nonperiodic otherwise.
 - A finite sequence of equations $E_1, \dots, E_m$ is a decreasing chain if for every $i \in \{0, \dots, m - 1\}$ the system $E_1, \dots, E_i$ is not equivalent to $E_1, \dots, E_{i+1}$; an infinite sequence $E_1, E_2, \dots$ is a decreasing chain if the same is true for every $i \ge 0$.
 
-For $\Sigma$ with at least two letters, the maximal size $\mathrm{IS}(n)$ of an independent system over $n$ unknowns takes values in $\mathbb{N} \cup \{\mathrm{ub}, \infty\}$, ordered by $k < \mathrm{ub} < \infty$ for $k \in \mathbb{N}$: it is $\infty$ if there is an infinite independent system, $\mathrm{ub}$ if all independent systems are finite but their sizes are unbounded, and otherwise the largest size. $\mathrm{IS}'(n)$ is defined in the same way for independent systems that have a nonperiodic solution, and $\mathrm{DC}(n)$ for decreasing chains. A free monoid has the compactness property if every system of equations is equivalent to one of its finite subsystems.
+For $\Sigma$ with at least two letters, the maximal size $\mathrm{IS}(n)$ of an independent system over $n$ unknowns takes values in $\mathbb{N} \cup \{\mathrm{ub}, \infty\}$, ordered by $k < \mathrm{ub} < \infty$ for $k \in \mathbb{N}$: it is $\infty$ if there is an infinite independent system, $\mathrm{ub}$ if all independent systems are finite but their sizes are unbounded, and otherwise the largest size. $\mathrm{IS}'(n)$ is defined in the same way for independent systems that have a nonperiodic solution, and $\mathrm{DC}(n)$ for decreasing chains. $\mathrm{IS}'(n)$ is left undefined for $n < 2$. A free monoid has the compactness property if every system of equations is equivalent to one of its finite subsystems.
 
 ## Expansion
 
-A trivial equation is equivalent to the empty system, so it belongs to no independent system. With two unknowns every nontrivial equation has only periodic solutions, so the first nontrivial case is $n = 3$. Karhumäki and Saarela record the inequalities $\mathrm{IS}'(n) \le \mathrm{IS}(n) \le \mathrm{IS}'(n) + 1$, with $\mathrm{ub} + 1 = \mathrm{ub}$ and $\infty + 1 = \infty$.
-
-Statement prerequisites:
-
-- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+A trivial equation is equivalent to the empty system, so it belongs to no independent system. With two unknowns every nontrivial equation has only periodic solutions, so the first nontrivial case is $n = 3$. Karhumäki and Saarela record the inequalities $\mathrm{IS}'(n) \le \mathrm{IS}(n) \le \mathrm{IS}'(n) + 1$, with $\mathrm{ub} + 1 = \mathrm{ub}$ and $\infty + 1 = \infty$. We restrict the lower bound to $n \ge 2$ and the upper bound to $n \ge 3$.
 
 ## Sources
 

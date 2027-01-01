@@ -1,6 +1,6 @@
 # Moments of lifetime reproductive output in a Markov chain with rewards
 
-**Setting.** An individual life cycle is a finite-state, discrete-time absorbing Markov chain with $\tau \ge 1$ transient (living) states and $\alpha \ge 1$ absorbing (dead) states, $s = \tau + \alpha$. Its column-stochastic transition matrix is
+**Setting.** An individual life cycle is a finite-state, discrete-time absorbing Markov chain with $\tau \in \mathbb{N}$ transient (living) states and $\alpha \in \mathbb{N}$ absorbing (dead) states (Caswell and van Daalen–Caswell assume $\tau, \alpha \ge 1$; the degenerate cases $\tau = 0$ or $\alpha = 0$ are derived here), $s = \tau + \alpha$. Its column-stochastic transition matrix is
 
 $$P = \begin{pmatrix} U & 0 \\ M & I_\alpha \end{pmatrix},$$
 

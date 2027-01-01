@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Distributions.LogNormal
 public import Mathlib.Probability.CDF
+import MathlibExt.Probability.Distributions.GaussianCdf
 
 /-!
 # The Black-Scholes call formula as a lognormal expectation
@@ -89,25 +90,8 @@ theorem integral_id_riskNeutralLaw {S0 r σ T : ℝ} (hS0 : 0 < S0) (hT : 0 ≤ 
 /-- By symmetry of the standard normal law, `P(Z > -c) = Φ(c)` for a standard normal `Z`. -/
 private lemma real_Ioi_neg_gaussianReal (c : ℝ) :
     (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (-c)) = cdf (gaussianReal 0 1) c := by
-  have hnull : NullSingletonClass (gaussianReal (0 : ℝ) (1 : ℝ≥0)) :=
-    nullSingletonClass_gaussianReal (by simp)
-  have hneg : (gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x) = gaussianReal 0 1 := by
-    have h := gaussianReal_map_neg (μ := (0 : ℝ)) (v := (1 : ℝ≥0))
-    simpa using h
-  have hpre : (fun x : ℝ => -x) ⁻¹' Set.Ioi (-c) = Set.Iio c := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_Ioi, Set.mem_Iio]
-    constructor
-    · intro h; linarith
-    · intro h; linarith
-  calc (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Ioi (-c))
-      = ((gaussianReal (0 : ℝ) (1 : ℝ≥0)).map (fun x => -x)).real (Set.Ioi (-c)) := by
-        rw [hneg]
-    _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real ((fun x : ℝ => -x) ⁻¹' Set.Ioi (-c)) := by
-        rw [map_measureReal_apply (by fun_prop) measurableSet_Ioi]
-    _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iio c) := by rw [hpre]
-    _ = (gaussianReal (0 : ℝ) (1 : ℝ≥0)).real (Set.Iic c) := measureReal_congr Iio_ae_eq_Iic
-    _ = cdf (gaussianReal 0 1) c := (cdf_eq_real _ _).symm
+  rw [← Set.compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real,
+    cdf_gaussianReal_neg, sub_sub_cancel]
 
 /-- **Truncated Gaussian exponential identity**: for a standard normal `Z`,
 `E[e^{sZ}; Z > a] = e^{s²/2} Φ(s - a)`. -/

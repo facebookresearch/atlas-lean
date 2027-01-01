@@ -57,11 +57,13 @@ namespace MathlibExt.Analysis.Complex.SchwarzPickDerivBoundWanted
 private lemma one_sub_sq_pos {a : ℂ} (ha : a ∈ ball 0 1) : 0 < 1 - ‖a‖ ^ 2 :=
   sub_pos.mpr (pow_lt_one₀ (norm_nonneg _) (mem_ball_zero_iff.mp ha) two_ne_zero)
 
-private lemma tendsto_norm_denom {a : ℂ} (ha : a ∈ ball 0 1) :
+private lemma tendsto_norm_denom {a : ℂ} (ha : a ∈ closedBall 0 1) :
     Tendsto (fun w : ℂ => ‖1 - star a * w‖) (𝓝 a) (𝓝 (1 - ‖a‖ ^ 2)) := by
   have h : ‖1 - star a * a‖ = 1 - ‖a‖ ^ 2 := by
     rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, ← Complex.ofReal_one,
-      ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (one_sub_sq_pos ha)]
+      ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (sub_nonneg.mpr (pow_le_one₀ (norm_nonneg _)
+        (mem_closedBall_zero_iff.mp ha)))]
   rw [← h]
   exact ((continuous_const.sub (continuous_const.mul continuous_id)).norm).continuousAt
 
@@ -85,11 +87,12 @@ public theorem norm_deriv_div_one_sub_sq_le_of_mapsTo_unitBall (f : ℂ → ℂ)
   intro z hz
   have hd := hf_holo.differentiableAt (isOpen_ball.mem_nhds hz)
   have hlim := hd.hasDerivAt.tendsto_slope.norm.div
-    ((tendsto_norm_denom (hf_maps hz)).comp (hd.continuousAt.tendsto.mono_left nhdsWithin_le_nhds))
+    ((tendsto_norm_denom (ball_subset_closedBall (hf_maps hz))).comp
+      (hd.continuousAt.tendsto.mono_left nhdsWithin_le_nhds))
     (one_sub_sq_pos (hf_maps hz)).ne'
   apply le_of_tendsto_of_tendsto hlim
-    (tendsto_const_nhds.div ((tendsto_norm_denom hz).mono_left nhdsWithin_le_nhds)
-      (one_sub_sq_pos hz).ne')
+    (tendsto_const_nhds.div ((tendsto_norm_denom (ball_subset_closedBall hz)).mono_left
+      nhdsWithin_le_nhds) (one_sub_sq_pos hz).ne')
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (isOpen_ball.mem_nhds hz)]
     with w hw hwball
   have hne : ‖w - z‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hw)

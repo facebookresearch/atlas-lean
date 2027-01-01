@@ -31,10 +31,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.FrickeModularity
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.FrickeOrbit
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.LevelFractionMonicRel
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.QExpansionHelpers
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.QExpansionLinearIndependent
 
 /-!
@@ -61,73 +62,10 @@ open Filter
 open Polynomial
 open Real.Polynomial
 open scoped Topology Manifold MatrixGroups ModularForm
+open FrickeFunctions.QExpansionHelpers
 
 namespace Aux
 open Aux
-
-section Descent
-
-private lemma exists_K_point_of_C_point (K : IntermediateField ℚ ℂ) {n q : ℕ}
-    (A : Fin q → Fin n → ↥K) (bv : Fin q → ↥K) (x : Fin n → ℂ)
-    (hx : ∀ j, ∑ i, (A j i : ℂ) * x i = (bv j : ℂ)) :
-    ∃ y : Fin n → ↥K, ∀ j, ∑ i, A j i * y i = bv j := by
-  classical
-  set cols : Fin n → (Fin q → ↥K) := fun i j => A j i with hcols
-  have hmem : bv ∈ Submodule.span ↥K (Set.range cols) := by
-    by_contra hbv
-    set W : Submodule ↥K (Fin q → ↥K) := Submodule.span ↥K (Set.range cols) with hW
-    have hq0 : W.mkQ bv ≠ 0 := by
-      intro h0
-      exact hbv ((Submodule.Quotient.mk_eq_zero W).mp (by simpa using h0))
-    obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual ↥K ((Fin q → ↥K) ⧸ W), φ (W.mkQ bv) ≠ 0 := by
-      by_contra hall
-      push Not at hall
-      exact hq0 ((Module.forall_dual_apply_eq_zero_iff ↥K _).mp hall)
-    set f : (Fin q → ↥K) →ₗ[↥K] ↥K := φ.comp W.mkQ with hf
-    have hfcols : ∀ i, f (cols i) = 0 := by
-      intro i
-      have hmem' : cols i ∈ W := Submodule.subset_span (Set.mem_range_self i)
-      simp only [hf, LinearMap.comp_apply, Submodule.mkQ_apply]
-      rw [(Submodule.Quotient.mk_eq_zero W).mpr hmem', map_zero]
-    set c : Fin q → ↥K := fun j => f (fun j' => if j = j' then 1 else 0) with hc
-    have hf_eq : ∀ w : Fin q → ↥K, f w = ∑ j, w j * c j := by
-      intro w
-      conv_lhs => rw [pi_eq_sum_univ w]
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [map_smul, smul_eq_mul]
-    have h1 : ∀ i, ∑ j, (A j i : ℂ) * (c j : ℂ) = 0 := by
-      intro i
-      have h0 : (∑ j, A j i * c j : ↥K) = 0 := by
-        have := hfcols i
-        rwa [hf_eq] at this
-      have h0' := congrArg (fun z : ↥K => (z : ℂ)) h0
-      push_cast at h0'
-      exact h0'
-    have hC : ((f bv : ↥K) : ℂ) = 0 := by
-      rw [hf_eq]
-      push_cast
-      have h3 : ∑ j, (bv j : ℂ) * (c j : ℂ) =
-          ∑ j, (∑ i, (A j i : ℂ) * x i) * (c j : ℂ) :=
-        Finset.sum_congr rfl fun j _ => by rw [hx j]
-      rw [h3]
-      have h4 : ∑ j, (∑ i, (A j i : ℂ) * x i) * (c j : ℂ) =
-          ∑ i, x i * ∑ j, (A j i : ℂ) * (c j : ℂ) := by
-        simp_rw [Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-      rw [h4]
-      simp [h1]
-    have hfbv : f bv = 0 := by exact_mod_cast hC
-    exact hφ (by simpa [hf] using hfbv)
-  obtain ⟨y, hy⟩ := (Submodule.mem_span_range_iff_exists_fun ↥K).mp hmem
-  refine ⟨y, fun j => ?_⟩
-  have := congrFun hy j
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hcols] at this
-  rw [← this]
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
-end Descent
 
 section GlueBFold
 
@@ -206,88 +144,11 @@ private lemma mem_adjoin_gen_iff {R : Type*} [CommRing R] [Algebra R ℂ] {x : �
         MvPolynomial.aeval (gen jf fricke) P = x := by
   rw [Algebra.adjoin_range_eq_range_aeval, AlgHom.mem_range]
 
-private lemma isBoundedAtImInfty_discriminant : IsBoundedAtImInfty (⇑CuspForm.discriminant : ℍ →
-    ℂ) :=
-  (CuspFormClass.zero_at_infty CuspForm.discriminant).boundedAtFilter
-
-private lemma isBoundedAtImInfty_discPow (n : ℕ) :
-    IsBoundedAtImInfty (⇑CuspForm.discriminant ^ n : ℍ → ℂ) := by
-  induction n with
-  | zero => exact pow_zero (⇑CuspForm.discriminant : ℍ → ℂ) ▸ Filter.const_boundedAtFilter _ (1 : ℂ)
-  | succ k ih =>
-    rw [pow_succ]
-    exact ih.mul isBoundedAtImInfty_discriminant
-
-private lemma mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
-    (h : IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)) :
-    IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m') := by
-  have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
-  rw [hshape]
-  exact h.mul (isBoundedAtImInfty_discPow (m' - m))
-
-private def discPowForm (m : ℕ) : ModularForm 𝒮ℒ (12 * m) :=
-  ModularForm.mcast (by ring) ((CuspForm.toModularFormₗ CuspForm.discriminant).pow m)
-
-private lemma discPowForm_coe (m : ℕ) : ⇑(discPowForm m) = ⇑CuspForm.discriminant ^ m := by
-  funext z
-  simp [discPowForm, ModularForm.coe_mcast, ModularForm.coe_pow,
-    CuspForm.toModularFormₗ_apply]
-
-private lemma periodic_one_fn (c : ℝ) : Function.Periodic ((1 : ℍ → ℂ) ∘ ofComplex) c :=
-    fun _ => rfl
-
-private lemma periodic_discPow_comp_ofComplex (k : ℕ) (N : ℕ) :
-    Function.Periodic ((⇑CuspForm.discriminant ^ k : ℍ → ℂ) ∘ ofComplex) N := by
-  have h1 : Function.Periodic (⇑CuspForm.discriminant ∘ ofComplex) 1 :=
-    SlashInvariantFormClass.periodic_comp_ofComplex CuspForm.discriminant
-      one_mem_strictPeriods_SL
-  have hk : Function.Periodic ((⇑CuspForm.discriminant ^ k : ℍ → ℂ) ∘ ofComplex) 1 := by
-    induction k with
-    | zero => exact periodic_one_fn 1
-    | succ k ih =>
-      intro x
-      have hx := (ih.mul h1) x
-      simp only [Function.comp_apply, Pi.mul_apply, Pi.pow_apply] at hx ⊢
-      rw [pow_succ, pow_succ]
-      exact hx
-  simpa using hk.nat_mul N
-
-private lemma mdiff_discPow (k : ℕ) :
-    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (⇑CuspForm.discriminant ^ k : ℍ → ℂ) := by
-  rw [← discPowForm_coe]
-  exact (discPowForm k).holo'
-
 end Kit
 
 section Analysis
 
 variable {N : ℕ}
-
-private lemma eq_zero_of_forall_im_ge {f : ℍ → ℂ} (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) {A : ℝ}
-    (h : ∀ τ : ℍ, A ≤ τ.im → f τ = 0) : f = 0 := by
-  rw [UpperHalfPlane.mdifferentiable_iff] at hf
-  have hU : IsOpen {z : ℂ | 0 < z.im} := isOpen_upperHalfPlaneSet
-  have han := hf.analyticOnNhd hU
-  have hB : 0 < max A 0 + 1 := lt_of_le_of_lt (le_max_right A 0) (lt_add_one _)
-  have hz₀ : (⟨0, max A 0 + 1⟩ : ℂ) ∈ {z : ℂ | 0 < z.im} := hB
-  have hev : f ∘ ofComplex =ᶠ[𝓝 (⟨0, max A 0 + 1⟩ : ℂ)] 0 := by
-    have hopen : IsOpen {z : ℂ | max A 0 < z.im} := isOpen_lt continuous_const Complex.continuous_im
-    have hmem : (⟨0, max A 0 + 1⟩ : ℂ) ∈ {z : ℂ | max A 0 < z.im} := by
-      change max A 0 < max A 0 + 1
-      exact lt_add_one _
-    filter_upwards [hopen.mem_nhds hmem] with z hz
-    have hz' : 0 < z.im := lt_of_le_of_lt (le_max_right A 0) hz
-    simp only [Function.comp_apply, Pi.zero_apply, ofComplex_apply_of_im_pos hz']
-    exact h ⟨z, hz'⟩ ((le_max_left A 0).trans (le_of_lt hz))
-  have key := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    (convex_halfSpace_im_gt 0).isPreconnected hz₀ hev
-  funext τ
-  have := key τ.im_pos
-  simpa [ofComplex_apply] using this
 
 private lemma exists_qParam_pow_le [NeZero N] {Q : ℍ → ℂ} (hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) Q)
     (hper : Function.Periodic (Q ∘ ofComplex) N) (hbd : IsBoundedAtImInfty Q) (hQ0 : Q ≠ 0) :
@@ -300,13 +161,9 @@ private lemma exists_qParam_pow_le [NeZero N] {Q : ℍ → ℂ} (hhol : MDiffere
   have heq : ∀ τ : ℍ, cuspFunction N Q (Function.Periodic.qParam N τ) = Q τ := fun τ =>
     eq_cuspFunction τ hN.ne' hper
   by_cases h0 : ∀ᶠ z in 𝓝 (0 : ℂ), cuspFunction N Q z = 0
-  · exfalso
-    apply hQ0
-    have h1 : ∀ᶠ τ : ℍ in atImInfty, Q τ = 0 :=
-      (hq.eventually h0).mono fun τ hτ => by rwa [heq τ] at hτ
-    rw [Filter.Eventually, atImInfty_mem] at h1
-    obtain ⟨A, hA⟩ := h1
-    exact eq_zero_of_forall_im_ge hhol hA
+  · rw [← analyticOrderAt_eq_top, analyticOrderAt_eq_qExpansion_order hN hper hhol hbd,
+      PowerSeries.order_eq_top, qExpansion_eq_zero_iff hN hper hhol hbd] at h0
+    exact absurd h0 hQ0
   · obtain ⟨r, u, hu, hu0, hfe⟩ := hg.exists_eventuallyEq_pow_smul_ne_zero_iff.mpr h0
     have hpos : 0 < ‖u 0‖ / 2 := by positivity
     have hu_lb : ∀ᶠ z in 𝓝 (0 : ℂ), ‖u 0‖ / 2 ≤ ‖u z‖ := by
@@ -388,7 +245,8 @@ private lemma adjoin_props (hg : GenData jf fricke) {x : ℍ → ℂ}
     obtain ⟨hym, ⟨n, hn⟩, hyT⟩ := ihy
     refine ⟨hxm.add hym, ⟨max m n, ?_⟩, fun τ => by simp only [Pi.add_apply, hxT, hyT]⟩
     rw [add_mul]
-    exact (mul_discPow_mono (le_max_left m n) hm).add (mul_discPow_mono (le_max_right m n) hn)
+    exact (IsBoundedAtImInfty.mul_discPow_mono (le_max_left m n) hm).add
+      (IsBoundedAtImInfty.mul_discPow_mono (le_max_right m n) hn)
   | mul x y _ _ ihx ihy =>
     obtain ⟨hxm, ⟨m, hm⟩, hxT⟩ := ihx
     obtain ⟨hym, ⟨n, hn⟩, hyT⟩ := ihy
@@ -414,7 +272,7 @@ private theorem exists_isBoundedAtImInfty_of_mul_eq (hg : GenData jf fricke) {h 
   obtain ⟨hqm, ⟨mq, hmq⟩, hqT⟩ := adjoin_props hg hq
   obtain ⟨_, ⟨mp, hmp⟩, _⟩ := adjoin_props hg hp
   have hQhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (q * ⇑CuspForm.discriminant ^ mq) :=
-    hqm.mul (mdiff_discPow mq)
+    mdiff_mul_discPow hqm mq
   have hQper : Function.Periodic ((q * ⇑CuspForm.discriminant ^ mq : ℍ → ℂ) ∘ ofComplex) N :=
     (periodic_comp_ofComplex_of_T hqT).mul (periodic_discPow_comp_ofComplex mq N)
   have hQ0 : (q * ⇑CuspForm.discriminant ^ mq : ℍ → ℂ) ≠ 0 := by
@@ -429,7 +287,8 @@ private theorem exists_isBoundedAtImInfty_of_mul_eq (hg : GenData jf fricke) {h 
     · exact absurd h1 (ModularForm.discriminant_ne_zero τ)
   obtain ⟨r, C, A, hC, hlb⟩ := exists_qParam_pow_le hQhol hQper hmq hQ0
   obtain ⟨Mp, Ap, hMp⟩ := isBoundedAtImInfty_iff.mp hmp
-  obtain ⟨MΔ, AΔ, hMΔ⟩ := isBoundedAtImInfty_iff.mp isBoundedAtImInfty_discriminant
+  obtain ⟨MΔ, AΔ, hMΔ⟩ := isBoundedAtImInfty_iff.mp
+    (ModularFormClass.bdd_at_infty CuspForm.discriminant)
   obtain ⟨c, hc, hcO⟩ := (CuspFormClass.exp_decay_atImInfty (h := 1) CuspForm.discriminant
     one_pos one_mem_strictPeriods_SL).exists_pos
   have hcO' := hcO.bound
@@ -554,350 +413,11 @@ end R8cGlue
 
 end GlueBFold
 
-section QKitA
-
-variable {N : ℕ}
-
-private lemma isBoundedAtImInfty_discriminant : IsBoundedAtImInfty (⇑CuspForm.discriminant : ℍ →
-    ℂ) :=
-  (CuspFormClass.zero_at_infty CuspForm.discriminant).boundedAtFilter
-
-private lemma isBoundedAtImInfty_discPow (n : ℕ) :
-    IsBoundedAtImInfty (⇑CuspForm.discriminant ^ n : ℍ → ℂ) := by
-  induction n with
-  | zero => exact pow_zero (⇑CuspForm.discriminant : ℍ → ℂ) ▸ Filter.const_boundedAtFilter _ (1 : ℂ)
-  | succ k ih =>
-    rw [pow_succ]
-    exact ih.mul isBoundedAtImInfty_discriminant
-
-private lemma IsBoundedAtImInfty.mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
-    (h : IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)) :
-    IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m') := by
-  have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
-  rw [hshape]
-  exact h.mul (isBoundedAtImInfty_discPow (m' - m))
-
-private def discPowForm (m : ℕ) : ModularForm 𝒮ℒ (12 * m) :=
-  ModularForm.mcast (by ring) ((CuspForm.toModularFormₗ CuspForm.discriminant).pow m)
-
-private lemma discPowForm_coe (m : ℕ) : ⇑(discPowForm m) = ⇑CuspForm.discriminant ^ m := by
-  funext z
-  simp [discPowForm, ModularForm.coe_mcast, ModularForm.coe_pow,
-    CuspForm.toModularFormₗ_apply]
-
-private lemma periodic_one_fn (c : ℝ) : Function.Periodic ((1 : ℍ → ℂ) ∘ ofComplex) c :=
-    fun _ => rfl
-
-private lemma periodic_discPow_comp_ofComplex (k : ℕ) (N : ℕ) :
-    Function.Periodic ((⇑CuspForm.discriminant ^ k : ℍ → ℂ) ∘ ofComplex) N := by
-  have h1 : Function.Periodic (⇑CuspForm.discriminant ∘ ofComplex) 1 :=
-    SlashInvariantFormClass.periodic_comp_ofComplex CuspForm.discriminant
-      one_mem_strictPeriods_SL
-  have hk : Function.Periodic ((⇑CuspForm.discriminant ^ k : ℍ → ℂ) ∘ ofComplex) 1 := by
-    induction k with
-    | zero => exact periodic_one_fn 1
-    | succ k ih =>
-      intro x
-      have hx := (ih.mul h1) x
-      simp only [Function.comp_apply, Pi.mul_apply, Pi.pow_apply] at hx ⊢
-      rw [pow_succ, pow_succ]
-      exact hx
-  simpa using hk.nat_mul N
-
-private lemma mdiff_discPow (k : ℕ) :
-    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (⇑CuspForm.discriminant ^ k : ℍ → ℂ) := by
-  rw [← discPowForm_coe]
-  exact (discPowForm k).holo'
-
-private lemma mdiff_mul_discPow {f : ℍ → ℂ} (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (m : ℕ) :
-    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (f * ⇑CuspForm.discriminant ^ m : ℍ → ℂ) :=
-  hf.mul (mdiff_discPow m)
-
-private lemma analyticAt_cuspFunction_zero_of [NeZero N] {g : ℍ → ℂ}
-    (hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g)
-    (hper : Function.Periodic (g ∘ ofComplex) N) (hbd : IsBoundedAtImInfty g) :
-    AnalyticAt ℂ (cuspFunction N g) 0 :=
-  analyticAt_cuspFunction_zero
-    (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)) hper hhol hbd
-
-private lemma qExpansion_one_discPowForm (k : ℕ) :
-    qExpansion 1 (discPowForm k) = (qExpansion 1 ModularForm.discriminant) ^ k := by
-  rw [discPowForm, ModularForm.qExpansion_mcast,
-    ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
-  have hco : (⇑(CuspForm.toModularFormₗ CuspForm.discriminant) : ℍ → ℂ) =
-      ModularForm.discriminant := by
-    funext z
-    rw [CuspForm.toModularFormₗ_apply]
-    exact congrFun CuspForm.coe_discriminant z
-  rw [hco]
-
-private lemma qExpansion_one_discPow (k : ℕ) :
-    qExpansion 1 (⇑CuspForm.discriminant ^ k : ℍ → ℂ) =
-      (qExpansion 1 ModularForm.discriminant) ^ k := by
-  rw [← discPowForm_coe]
-  exact qExpansion_one_discPowForm k
-
-private lemma qParam_one_eq_pow {N : ℕ} (hN : N ≠ 0) (τ : ℂ) :
-    Function.Periodic.qParam 1 τ = Function.Periodic.qParam N τ ^ N := by
-  have : (N : ℂ) ≠ 0 := by exact_mod_cast hN
-  simp only [Function.Periodic.qParam, Complex.ofReal_one, div_one, Complex.ofReal_natCast]
-  rw [← Complex.exp_nat_mul]
-  congr 1
-  field_simp
-
-private theorem qExpansion_coeff_width (f : ℍ → ℂ) {N : ℕ} (hN : N ≠ 0)
-    (hper : Function.Periodic (f ∘ ofComplex) 1) (hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f)
-    (hbd : IsBoundedAtImInfty f) (n : ℕ) :
-    (qExpansion N f).coeff n =
-      if N ∣ n then (qExpansion 1 f).coeff (n / N) else 0 := by
-  have hN' : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hperN : Function.Periodic (f ∘ ofComplex) N := by
-    simpa using hper.nat_mul N
-  let f' : C(ℍ, ℂ) := ⟨f, hhol.continuous⟩
-  have hfan : AnalyticAt ℂ (cuspFunction N f') 0 :=
-    analyticAt_cuspFunction_zero hN' hperN hhol hbd
-  set c : ℕ → ℂ := fun n ↦ if N ∣ n then (qExpansion 1 f).coeff (n / N) else 0 with hc
-  have hf : ∀ τ : ℍ, HasSum (fun m ↦ c m • Function.Periodic.qParam N τ ^ m) (f' τ) := by
-    intro τ
-    have h1 := hasSum_qExpansion one_pos hper hhol hbd τ
-    have hinj : Function.Injective fun m : ℕ ↦ N * m := fun a b h ↦ by
-      simpa [Nat.mul_right_inj hN] using h
-    refine (hinj.hasSum_iff (f := fun m ↦ c m • Function.Periodic.qParam N τ ^ m) ?_).mp ?_
-    · intro x hx
-      have : ¬ N ∣ x := fun ⟨k, hk⟩ ↦ hx ⟨k, hk.symm⟩
-      simp [hc, this]
-    · refine h1.congr_fun fun m ↦ ?_
-      simp only [Function.comp_apply, hc, Nat.dvd_mul_right, ite_true,
-        Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hN), qParam_one_eq_pow hN, ← pow_mul]
-  exact (qExpansion_coeff_unique f' hN' hfan hf n).symm
-
-end QKitA
-
-section RatCoeff
-
-open UpperHalfPlane
-open ModularForm
-open SlashInvariantForm
-open ModularFormClass
-open CuspForm
-open ModularForm.CuspForm
-open EisensteinSeries
-open scoped MatrixGroups ArithmeticFunction.sigma
-
-private lemma ratCoeff_mul {p q : PowerSeries ℂ}
-    (hp : ∀ n : ℕ, ∃ a : ℚ, p.coeff n = (a : ℂ)) (hq : ∀ n : ℕ, ∃ a : ℚ, q.coeff n = (a : ℂ)) :
-    ∀ n : ℕ, ∃ a : ℚ, (p * q).coeff n = (a : ℂ) := by
-  choose F hF using hp
-  choose G hG using hq
-  intro n
-  refine ⟨∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, F ij.1 * G ij.2, ?_⟩
-  rw [PowerSeries.coeff_mul]
-  push_cast
-  exact Finset.sum_congr rfl fun ij _ => by rw [hF, hG]
-
-private lemma ratCoeff_sub {p q : PowerSeries ℂ}
-    (hp : ∀ n : ℕ, ∃ a : ℚ, p.coeff n = (a : ℂ)) (hq : ∀ n : ℕ, ∃ a : ℚ, q.coeff n = (a : ℂ)) :
-    ∀ n : ℕ, ∃ a : ℚ, (p - q).coeff n = (a : ℂ) := by
-  intro n
-  obtain ⟨a, ha⟩ := hp n
-  obtain ⟨b, hb⟩ := hq n
-  exact ⟨a - b, by rw [map_sub, ha, hb]; push_cast; ring⟩
-
-private lemma ratCoeff_E {k : ℕ} (hk : 3 ≤ k) (hk2 : Even k) :
-    ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 (E hk)).coeff n = (q : ℂ) := by
-  intro n
-  rw [E_qExpansion_coeff hk hk2]
-  by_cases hn : n = 0
-  · exact ⟨1, by simp [hn]⟩
-  · refine ⟨-(2 * k / _root_.bernoulli k) * (σ (k - 1) n : ℚ), ?_⟩
-    rw [ite_eq_right hn]
-    push_cast
-    ring
-
-private lemma ratCoeff_pow {p : PowerSeries ℂ}
-    (hp : ∀ n : ℕ, ∃ a : ℚ, p.coeff n = (a : ℂ)) (k : ℕ) :
-    ∀ n : ℕ, ∃ a : ℚ, (p ^ k).coeff n = (a : ℂ) := by
-  induction k with
-  | zero =>
-    intro n
-    rw [pow_zero]
-    by_cases hn : n = 0
-    · exact ⟨1, by simp [hn, PowerSeries.coeff_one]⟩
-    · exact ⟨0, by simp [PowerSeries.coeff_one, hn]⟩
-  | succ k ih =>
-    rw [pow_succ]
-    exact ratCoeff_mul ih hp
-
-private def eCubeSubESq : ModularForm 𝒮ℒ 12 :=
-  ModularForm.mcast (by decide) (E₄.pow 3) - ModularForm.mcast (by decide) (E₆.pow 2)
-
-private lemma eCubeSubESq_qExpansion :
-    qExpansion 1 eCubeSubESq = qExpansion 1 E₄ * qExpansion 1 E₄ * qExpansion 1 E₄ -
-      qExpansion 1 E₆ * qExpansion 1 E₆ := by
-  simp only [eCubeSubESq, FunLike.coe_sub, ModularForm.coe_mcast,
-    ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL,
-    ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
-  ring
-
-private lemma discriminant_eq_smul_eCubeSubESq :
-    ModularForm.discriminant = (1 / 1728 : ℂ) • eCubeSubESq := by
-  ext z
-  have h := discriminant_eq_E₄_cube_sub_E₆_sq z
-  simp only [Pi.smul_apply, eCubeSubESq, FunLike.coe_sub, Pi.sub_apply,
-    ModularForm.coe_mcast, ModularForm.coe_pow, Pi.pow_apply, smul_eq_mul]
-  rw [h]
-  ring
-
-private lemma ratCoeff_discriminant :
-    ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 ModularForm.discriminant).coeff n = (q : ℂ) := by
-  have h4 : ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 E₄).coeff n = (q : ℂ) :=
-    ratCoeff_E (by norm_num) (by decide)
-  have h6 : ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 E₆).coeff n = (q : ℂ) :=
-    ratCoeff_E (by norm_num) (by decide)
-  have hmain := ratCoeff_sub (ratCoeff_mul (ratCoeff_mul h4 h4) h4) (ratCoeff_mul h6 h6)
-  intro n
-  obtain ⟨a, ha⟩ := hmain n
-  refine ⟨(1 / 1728 : ℚ) * a, ?_⟩
-  rw [discriminant_eq_smul_eCubeSubESq,
-    ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
-    PowerSeries.coeff_smul, eCubeSubESq_qExpansion, smul_eq_mul, ha]
-  push_cast
-  ring
-
-end RatCoeff
-
 section KPoleAlgebra
 
 open ModularForm
 
 variable {N : ℕ}
-
-private lemma mem_of_rat (K : IntermediateField ℚ ℂ) {x : ℂ} (h : ∃ q : ℚ, x = (q : ℂ)) : x ∈ K :=
-    by
-  obtain ⟨q, rfl⟩ := h
-  exact SubfieldClass.ratCast_mem K q
-
-private def KPoleAt (K : IntermediateField ℚ ℂ) (N m : ℕ) (f : ℍ → ℂ) : Prop :=
-  Function.Periodic ((f * ⇑CuspForm.discriminant ^ m) ∘ ofComplex) N ∧
-    IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m) ∧
-    ∀ n : ℕ, (qExpansion N (f * ⇑CuspForm.discriminant ^ m)).coeff n ∈ K
-
-private def KPole (K : IntermediateField ℚ ℂ) (N : ℕ) (f : ℍ → ℂ) : Prop :=
-  MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f ∧ ∃ m : ℕ, KPoleAt K N m f
-
-private lemma qExpansion_discPow_coeff_mem (K : IntermediateField ℚ ℂ) [NeZero N] (k n : ℕ) :
-    (qExpansion N (⇑CuspForm.discriminant ^ k : ℍ → ℂ)).coeff n ∈ K := by
-  have hper : Function.Periodic
-      ((⇑CuspForm.discriminant ^ k : ℍ → ℂ) ∘ ofComplex) (1 : ℂ) := by
-    have h := periodic_discPow_comp_ofComplex k 1
-    simpa only [Nat.cast_one] using h
-  rw [qExpansion_coeff_width _ (NeZero.ne N) hper (mdiff_discPow k)
-    (isBoundedAtImInfty_discPow k), qExpansion_one_discPow]
-  split
-  · exact mem_of_rat K (ratCoeff_pow ratCoeff_discriminant k _)
-  · exact zero_mem _
-
-private lemma KPoleAt.pad {K : IntermediateField ℚ ℂ} [NeZero N] {f : ℍ → ℂ} {m m' : ℕ}
-    (hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (hm : m ≤ m') (h : KPoleAt K N m f) :
-    KPoleAt K N m' f := by
-  obtain ⟨hper, hbd, hmem⟩ := h
-  have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hshape]
-    exact hper.mul (periodic_discPow_comp_ofComplex (m' - m) N)
-  · exact IsBoundedAtImInfty.mul_discPow_mono hm hbd
-  · intro n
-    rw [hshape, qExpansion_mul
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hhol m) hper hbd)
-      (analyticAt_cuspFunction_zero_of (mdiff_discPow (m' - m))
-        (periodic_discPow_comp_ofComplex (m' - m) N) (isBoundedAtImInfty_discPow (m' - m))),
-      PowerSeries.coeff_mul]
-    exact sum_mem fun ij _ => mul_mem (hmem ij.1) (qExpansion_discPow_coeff_mem K _ ij.2)
-
-private lemma kPole_algebraMap {K : IntermediateField ℚ ℂ} [NeZero N] (c : ↥K) :
-    KPole K N (algebraMap ↥K (ℍ → ℂ) c) := by
-  have hshape : ((algebraMap ↥K (ℍ → ℂ) c) * ⇑CuspForm.discriminant ^ 0 : ℍ → ℂ) =
-      (c : ℂ) • (1 : ℍ → ℂ) := by
-    funext τ
-    simp only [Pi.mul_apply, pow_zero, mul_one, Pi.smul_apply, Pi.one_apply,
-      smul_eq_mul]
-    rfl
-  have hone_bd : IsBoundedAtImInfty (1 : ℍ → ℂ) := by
-    have h1 : (1 : ℍ → ℂ) = fun _ : ℍ => (1 : ℂ) := rfl
-    rw [h1]
-    exact Filter.const_boundedAtFilter _ _
-  refine ⟨mdifferentiable_const, 0, ?_, ?_, ?_⟩
-  · rw [hshape]
-    intro x
-    rfl
-  · rw [hshape]
-    have hc : ((c : ℂ) • (1 : ℍ → ℂ)) = fun _ : ℍ => (c : ℂ) := by
-      funext τ
-      simp
-    rw [hc]
-    exact Filter.const_boundedAtFilter _ _
-  · intro n
-    have han : AnalyticAt ℂ (cuspFunction N (1 : ℍ → ℂ)) 0 :=
-      analyticAt_cuspFunction_zero_of (g := (1 : ℍ → ℂ)) mdifferentiable_const
-        (periodic_one_fn N) hone_bd
-    rw [hshape, qExpansion_smul han,
-      qExpansion_one, PowerSeries.coeff_smul, smul_eq_mul, PowerSeries.coeff_one]
-    split
-    · rw [mul_one]
-      exact c.2
-    · rw [mul_zero]
-      exact zero_mem _
-
-private lemma KPole.add {K : IntermediateField ℚ ℂ} [NeZero N] {f g : ℍ → ℂ}
-    (hf : KPole K N f) (hg : KPole K N g) : KPole K N (f + g) := by
-  obtain ⟨hf1, m1, hfd⟩ := hf
-  obtain ⟨hg1, m2, hgd⟩ := hg
-  obtain ⟨hfper, hfbd, hfmem⟩ := hfd.pad hf1 (le_max_left m1 m2)
-  obtain ⟨hgper, hgbd, hgmem⟩ := hgd.pad hg1 (le_max_right m1 m2)
-  have hshape : ((f + g) * ⇑CuspForm.discriminant ^ max m1 m2 : ℍ → ℂ) =
-      f * ⇑CuspForm.discriminant ^ max m1 m2 + g * ⇑CuspForm.discriminant ^ max m1 m2 := by
-    funext τ
-    simp [add_mul]
-  refine ⟨hf1.add hg1, max m1 m2, ?_, ?_, ?_⟩
-  · rw [hshape]
-    exact hfper.add hgper
-  · rw [hshape]
-    exact hfbd.add hgbd
-  · intro n
-    rw [hshape, qExpansion_add
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hf1 _) hfper hfbd)
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg1 _) hgper hgbd),
-      map_add]
-    exact add_mem (hfmem n) (hgmem n)
-
-private lemma KPole.mul {K : IntermediateField ℚ ℂ} [NeZero N] {f g : ℍ → ℂ}
-    (hf : KPole K N f) (hg : KPole K N g) : KPole K N (f * g) := by
-  obtain ⟨hf1, m1, hfper, hfbd, hfmem⟩ := hf
-  obtain ⟨hg1, m2, hgper, hgbd, hgmem⟩ := hg
-  have hshape : ((f * g) * ⇑CuspForm.discriminant ^ (m1 + m2) : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m1) * (g * ⇑CuspForm.discriminant ^ m2) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply, pow_add]
-    ring
-  refine ⟨hf1.mul hg1, m1 + m2, ?_, ?_, ?_⟩
-  · rw [hshape]
-    exact hfper.mul hgper
-  · rw [hshape]
-    exact hfbd.mul hgbd
-  · intro n
-    rw [hshape, qExpansion_mul
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hf1 _) hfper hfbd)
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg1 _) hgper hgbd),
-      PowerSeries.coeff_mul]
-    exact sum_mem fun ij _ => mul_mem (hfmem ij.1) (hgmem ij.2)
 
 private lemma kPole_jf (K : IntermediateField ℚ ℂ) [NeZero N] {jf : ℍ → ℂ}
     (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ) :
@@ -908,13 +428,6 @@ private lemma kPole_jf (K : IntermediateField ℚ ℂ) [NeZero N] {jf : ℍ → 
     simp only [Pi.mul_apply, pow_one, hjf τ]
     rw [congrFun CuspForm.coe_discriminant τ]
     exact div_mul_cancel₀ _ (ModularForm.discriminant_ne_zero τ)
-  have hhol3 : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (⇑(ModularForm.E₄.pow 3) : ℍ → ℂ) :=
-    (ModularForm.E₄.pow 3).holo'
-  have hbd3 : IsBoundedAtImInfty (⇑(ModularForm.E₄.pow 3) : ℍ → ℂ) :=
-    ModularFormClass.bdd_at_infty (ModularForm.E₄.pow 3)
-  have hper3 : Function.Periodic ((⇑(ModularForm.E₄.pow 3) : ℍ → ℂ) ∘ ofComplex) 1 :=
-    SlashInvariantFormClass.periodic_comp_ofComplex (ModularForm.E₄.pow 3)
-      one_mem_strictPeriods_SL
   have hjmd : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf := by
     have : jf = fun τ => ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ := funext hjf
     rw [this]
@@ -922,42 +435,23 @@ private lemma kPole_jf (K : IntermediateField ℚ ℂ) [NeZero N] {jf : ℍ → 
       ModularForm.discriminant_ne_zero
   refine ⟨hjmd, 1, ?_, ?_, ?_⟩
   · rw [hshape]
+    have hper3 : Function.Periodic ((⇑(ModularForm.E₄.pow 3) : ℍ → ℂ) ∘ ofComplex) 1 :=
+      SlashInvariantFormClass.periodic_comp_ofComplex (ModularForm.E₄.pow 3)
+        one_mem_strictPeriods_SL
     simpa using hper3.nat_mul N
   · rw [hshape]
-    exact hbd3
+    exact ModularFormClass.bdd_at_infty (ModularForm.E₄.pow 3)
   · intro n
-    rw [hshape, qExpansion_coeff_width (⇑(ModularForm.E₄.pow 3) : ℍ → ℂ) (NeZero.ne N)
-      hper3 hhol3 hbd3]
+    rw [hshape, ModularFormClass.qExpansion_coeff_width (ModularForm.E₄.pow 3)
+      one_mem_strictPeriods_SL (NeZero.ne N),
+      ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL ModularForm.E₄ 3]
     split
-    · have he : qExpansion 1 (⇑(ModularForm.E₄.pow 3) : ℍ → ℂ) =
-          (qExpansion 1 ModularForm.E₄) ^ 3 :=
-        ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL ModularForm.E₄ 3
-      rw [he]
-      exact mem_of_rat K (ratCoeff_pow (ratCoeff_E (by norm_num) (by decide)) 3 _)
+    · obtain ⟨q, hq⟩ := ratCoeff_pow (ratCoeff_E (k := 4) (by norm_num) (by decide)) 3 (n / N)
+      rw [hq]
+      exact SubfieldClass.ratCast_mem K q
     · exact zero_mem _
 
 end KPoleAlgebra
-
-section QKitB
-
-open ModularForm
-
-variable {N : ℕ} {K : IntermediateField ℚ ℂ}
-
-private theorem mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero {f g : ℍ → ℂ}
-    (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g)
-    (hfg : f * g = 0) : f = 0 ∨ g = 0 := by
-  rw [UpperHalfPlane.mdifferentiable_iff] at hf hg
-  have hU : IsOpen {z : ℂ | 0 < z.im} := isOpen_upperHalfPlaneSet
-  have key := AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (hf.analyticOnNhd hU)
-    (hg.analyticOnNhd hU) (fun z hz ↦ by
-      have := congrFun hfg (ofComplex z)
-      simpa using this) (convex_halfSpace_im_gt 0).isPreconnected
-  rcases key with k | k
-  · left; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
-  · right; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
-
-end QKitB
 
 section AevalKit
 
@@ -1008,6 +502,41 @@ private lemma kPole_aeval [NeZero N]
 
 end AevalKit
 
+section Descent
+
+/-- Let `N ≠ 0`, and let `S` be a set of functions satisfying `KPole K N`. If `u` satisfies
+`KPole K N` and lies in the `ℂ`-span of `S`, then `u` lies in the `K`-span of `S`. -/
+private lemma mem_span_of_mem_span_complex {N : ℕ} [NeZero N] {K : IntermediateField ℚ ℂ}
+    {S : Set (ℍ → ℂ)} (hS : ∀ f ∈ S, KPole K N f) {u : ℍ → ℂ} (hu : KPole K N u)
+    (h : u ∈ Submodule.span ℂ S) : u ∈ Submodule.span ↥K S := by
+  by_contra hn
+  obtain ⟨b, hbS, hspan, hb⟩ := exists_linearIndependent ↥K S
+  rw [← hspan] at hn
+  have hC : LinearIndepOn ℂ id (insert u b) :=
+    linearIndependent_complex_of_qExpansion_coeff_mem N K _
+      (fun f => Set.forall_mem_insert.mpr ⟨hu, fun g hg => hS g (hbS hg)⟩ f.1 f.2)
+      (LinearIndepOn.id_insert hb hn)
+  refine ((linearIndepOn_id_insert fun hub => hn (Submodule.subset_span hub)).mp hC).2 ?_
+  exact Submodule.span_le.mpr (fun f hf =>
+    Submodule.span_subset_span ↥K ℂ b (hspan ▸ Submodule.subset_span hf)) h
+
+/-- If `g * q = p`, then multiplying `g ^ d + ∑_{i < d} (∑_{k < D} c (i, k) * z ^ k) * g ^ i` by
+`q ^ d` gives `p ^ d + ∑_{i < d, k < D} c (i, k) * (z ^ k * (q ^ (d - i) * p ^ i))`. -/
+private lemma clear_denominators {g q p : ℂ} (h : g * q = p) (z : ℂ) {d D : ℕ}
+    (c : Fin d × Fin D → ℂ) :
+    (g ^ d + ∑ i : Fin d, (∑ k : Fin D, c (i, k) * z ^ (k : ℕ)) * g ^ (i : ℕ)) * q ^ d =
+      p ^ d + ∑ ik : Fin d × Fin D,
+        c ik * (z ^ (ik.2 : ℕ) * (q ^ (d - (ik.1 : ℕ)) * p ^ (ik.1 : ℕ))) := by
+  subst h
+  rw [add_mul, ← mul_pow, Finset.sum_mul, Fintype.sum_prod_type]
+  refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
+  rw [Finset.sum_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [← pow_sub_mul_pow q i.2.le, mul_pow]
+  ring
+
+end Descent
+
 end Aux
 
 open _root_.FrickeFunctions.FrickeQuotientMonicRel.Aux Aux.R8cGlue in
@@ -1040,29 +569,6 @@ public theorem _root_.ModularForm.exists_monicRel_j_K_of_mdifferentiable_frickeQ
     :
     ∃ (d : ℕ) (p : Fin d → Polynomial ℂ), (∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ K) ∧
       ∀ τ : ℍ, G τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * G τ ^ (i : ℕ) = 0 := by
-  have hR6h3 : ∀ {a b F : ℍ → ℂ},
-      a ∈ Algebra.adjoin ℂ
-        (insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke v}) →
-      b ∈ Algebra.adjoin ℂ
-        (insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke v}) →
-      b ≠ 0 → MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F → F * b = a →
-      (∀ γ : Matrix.SpecialLinearGroup (Fin 2) ℤ, ∃ m : ℕ,
-        IsBoundedAtImInfty ((F ∘ (γ • ·)) * ModularForm.discriminant ^ m)) →
-      ∃ (d : ℕ) (p : Fin d → Polynomial ℂ), ∀ τ : ℍ,
-        F τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * F τ ^ (i : ℕ) = 0 :=
-    fun ha hb hb0 hF hFb hpb =>
-      ModularForm.exists_monicRel_j_of_mdifferentiable_levelFraction N L hL W hW fricke hfricke jf
-          hjf
-        ha hb hb0 hF hFb hpb
-  have hR7a : ∀ {ι : Type} (f : ι → ℍ → ℂ),
-      (∀ i, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (f i) ∧ ∃ m : ℕ,
-        Function.Periodic ((f i * ModularForm.discriminant ^ m) ∘
-          UpperHalfPlane.ofComplex) N ∧
-        IsBoundedAtImInfty (f i * ModularForm.discriminant ^ m) ∧
-        ∀ n : ℕ, (UpperHalfPlane.qExpansion N
-          (f i * ModularForm.discriminant ^ m)).coeff n ∈ K) →
-      LinearIndependent ↥K f → LinearIndependent ℂ f :=
-    fun f hf hli => UpperHalfPlane.linearIndependent_complex_of_qExpansion_coeff_mem N K f hf hli
   have hR4b12 : (MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf ∧
         ∃ m : ℕ, IsBoundedAtImInfty (jf * ModularForm.discriminant ^ m)) ∧
       (∀ v : Fin 2 → ZMod N, v ≠ 0 → MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fricke v) ∧
@@ -1116,46 +622,16 @@ public theorem _root_.ModularForm.exists_monicRel_j_K_of_mdifferentiable_frickeQ
     exact ⟨r, rfl⟩
   have hpb := R8cGlue.isBoundedAtImInfty_smul_quotient_of_aeval N L hL W hW fricke hfricke
     jf hjf K hK hR4c hR4b12 hG P₀ Q₀ hQ0 hGQ
-  obtain ⟨d, p, hrel⟩ := hR6h3 (hmemA (P₀.map (algebraMap ↥K ℂ)))
+  obtain ⟨d, p, hrel⟩ := ModularForm.exists_monicRel_j_of_mdifferentiable_levelFraction N L hL
+    W hW fricke hfricke jf hjf (hmemA (P₀.map (algebraMap ↥K ℂ)))
     (hmemA (Q₀.map (algebraMap ↥K ℂ))) hQ0 hG hGQ hpb
-  rcases Nat.eq_zero_or_pos d with hd0 | hdpos
-  · exfalso
-    have h0 := hrel ⟨Complex.I, by simp⟩
-    subst hd0
-    simp at h0
   have hGQτ : ∀ τ : ℍ, G τ * Qt τ = Pt τ := fun τ => by
     have := congrFun hGQ τ
     simpa using this
-  have hpow : ∀ (τ : ℍ) (k : ℕ), G τ ^ k * Qt τ ^ k = Pt τ ^ k := fun τ k => by
-    rw [← mul_pow, hGQτ τ]
   set D : ℕ := (Finset.univ.sup fun i : Fin d => (p i).natDegree) + 1 with hD
   have hdeg : ∀ i : Fin d, (p i).natDegree < D := fun i =>
     Nat.lt_succ_of_le (Finset.le_sup (f := fun i : Fin d => (p i).natDegree)
       (Finset.mem_univ i))
-  have hcleared : ∀ τ : ℍ, Pt τ ^ d + ∑ i : Fin d, ∑ k ∈ Finset.range D,
-      (p i).coeff k * (jf τ ^ k * (Qt τ ^ (d - (i : ℕ)) * Pt τ ^ (i : ℕ))) = 0 := by
-    intro τ
-    have h1 : (G τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * G τ ^ (i : ℕ)) * Qt τ ^ d = 0 := by
-      rw [hrel τ, zero_mul]
-    rw [add_mul, Finset.sum_mul] at h1
-    have hterm : ∀ i : Fin d, (p i).eval (jf τ) * G τ ^ (i : ℕ) * Qt τ ^ d =
-        ∑ k ∈ Finset.range D,
-          (p i).coeff k * (jf τ ^ k * (Qt τ ^ (d - (i : ℕ)) * Pt τ ^ (i : ℕ))) := by
-      intro i
-      rw [Polynomial.eval_eq_sum_range' (hdeg i), Finset.sum_mul, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hsplit : Qt τ ^ d = Qt τ ^ (d - (i : ℕ)) * Qt τ ^ (i : ℕ) := by
-        rw [← pow_add, Nat.sub_add_cancel (le_of_lt i.2)]
-      rw [hsplit]
-      linear_combination (p i).coeff k * jf τ ^ k * Qt τ ^ (d - (i : ℕ)) * hpow τ (i : ℕ)
-    calc Pt τ ^ d + ∑ i : Fin d, ∑ k ∈ Finset.range D,
-          (p i).coeff k * (jf τ ^ k * (Qt τ ^ (d - (i : ℕ)) * Pt τ ^ (i : ℕ)))
-        = G τ ^ d * Qt τ ^ d +
-            ∑ i : Fin d, (p i).eval (jf τ) * G τ ^ (i : ℕ) * Qt τ ^ d := by
-          rw [hpow τ d]
-          exact congrArg₂ (· + ·) rfl
-            (Finset.sum_congr rfl fun i _ => (hterm i).symm)
-      _ = 0 := h1
   set u : Option (Fin d × Fin D) → ℍ → ℂ := fun o => o.elim
     (MvPolynomial.aeval gen ((P₀ ^ d).map (algebraMap ↥K ℂ)))
     (fun ik => MvPolynomial.aeval gen
@@ -1174,108 +650,25 @@ public theorem _root_.ModularForm.exists_monicRel_j_K_of_mdifferentiable_frickeQ
     cases o with
     | none => exact hkA _
     | some ik => exact hkA _
-  set lam : Fin d × Fin D → ℂ := fun ik => (p ik.1).coeff ik.2 with hlam
-  have hfunrel : u none + ∑ ik : Fin d × Fin D, lam ik • u (some ik) = 0 := by
+  have hclear : ∀ (c : Fin d × Fin D → ℂ) (τ : ℍ),
+      (G τ ^ d + ∑ i : Fin d, (∑ k : Fin D, c (i, k) * jf τ ^ (k : ℕ)) * G τ ^ (i : ℕ)) *
+        Qt τ ^ d = (u none + ∑ ik, c ik • u (some ik)) τ := by
+    intro c τ
+    simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hu_top, hu_mon]
+    exact clear_denominators (hGQτ τ) (jf τ) c
+  have hfunrel : u none + ∑ ik : Fin d × Fin D, (p ik.1).coeff ik.2 • u (some ik) = 0 := by
     funext τ
-    simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    rw [hu_top τ]
-    have hsum : ∑ ik : Fin d × Fin D, lam ik * u (some ik) τ =
-        ∑ i : Fin d, ∑ k ∈ Finset.range D,
-          (p i).coeff k * (jf τ ^ k * (Qt τ ^ (d - (i : ℕ)) * Pt τ ^ (i : ℕ))) := by
-      rw [Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Finset.sum_range fun k => (p i).coeff k *
-        (jf τ ^ k * (Qt τ ^ (d - (i : ℕ)) * Pt τ ^ (i : ℕ)))]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      rw [hu_mon (i, k) τ, hlam]
-    rw [hsum]
-    exact hcleared τ
-  obtain ⟨b, hbsub, hbspan, hbind⟩ := exists_linearIndependent ↥K (Set.range u)
-  have hbfin : b.Finite := (Set.finite_range u).subset hbsub
-  have : Fintype ↥b := hbfin.fintype
-  have hdata : ∀ w : ↥b, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ((w : ℍ → ℂ)) ∧ ∃ m : ℕ,
-      Function.Periodic (((w : ℍ → ℂ) * ModularForm.discriminant ^ m) ∘
-        UpperHalfPlane.ofComplex) N ∧
-      IsBoundedAtImInfty ((w : ℍ → ℂ) * ModularForm.discriminant ^ m) ∧
-      ∀ n : ℕ, (UpperHalfPlane.qExpansion N
-        ((w : ℍ → ℂ) * ModularForm.discriminant ^ m)).coeff n ∈ K := by
-    intro w
-    obtain ⟨o, ho⟩ := hbsub w.2
-    obtain ⟨hmd, m, hper, hbd, hmem⟩ := ho ▸ hkU o
-    have hsh : ((w : ℍ → ℂ) * ⇑CuspForm.discriminant ^ m : ℍ → ℂ) =
-        (w : ℍ → ℂ) * ModularForm.discriminant ^ m := by
-      funext τ
-      simp only [Pi.mul_apply, Pi.pow_apply]
-      rw [congrFun CuspForm.coe_discriminant τ]
-    rw [hsh] at hper hbd hmem
-    exact ⟨hmd, m, hper, hbd, hmem⟩
-  have hCind : LinearIndependent ℂ (fun w : ↥b => (w : ℍ → ℂ)) :=
-    hR7a (fun w : ↥b => (w : ℍ → ℂ)) hdata hbind
-  have hcoords : ∀ o, ∃ c : ↥b → ↥K, ∑ w : ↥b, c w • (w : ℍ → ℂ) = u o := by
-    intro o
-    have h1 : u o ∈ Submodule.span ↥K (Set.range ((↑) : b → ℍ → ℂ)) := by
-      rw [Subtype.range_coe, hbspan]
-      exact Submodule.subset_span (Set.mem_range_self o)
-    exact (Submodule.mem_span_range_iff_exists_fun ↥K).mp h1
-  choose co hco using hcoords
-  have hKsmul : ∀ (c : ↥K) (g : ℍ → ℂ), c • g = (c : ℂ) • g := fun c g =>
-    (algebraMap_smul ℂ c g).symm
-  have hpiece : ∀ o, ∑ w : ↥b, (co o w : ℂ) • (w : ℍ → ℂ) = u o := by
-    intro o
-    rw [← hco o]
-    exact Finset.sum_congr rfl fun w _ => (hKsmul _ _).symm
-  have hsys : ∀ w : ↥b, (co none w : ℂ) +
-      ∑ ik : Fin d × Fin D, lam ik * (co (some ik) w : ℂ) = 0 := by
-    have hcomb : ∑ w : ↥b, ((co none w : ℂ) +
-        ∑ ik : Fin d × Fin D, lam ik * (co (some ik) w : ℂ)) • (w : ℍ → ℂ) = 0 := by
-      have hstep : ∑ w : ↥b, ((co none w : ℂ) +
-          ∑ ik : Fin d × Fin D, lam ik * (co (some ik) w : ℂ)) • (w : ℍ → ℂ) =
-          ∑ w : ↥b, (co none w : ℂ) • (w : ℍ → ℂ) +
-          ∑ ik : Fin d × Fin D, lam ik •
-            ∑ w : ↥b, (co (some ik) w : ℂ) • (w : ℍ → ℂ) := by
-        simp only [add_smul, Finset.sum_smul, mul_smul]
-        rw [Finset.sum_add_distrib]
-        congr 1
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun ik _ => (Finset.smul_sum).symm
-      rw [hstep, hpiece none]
-      rw [Finset.sum_congr rfl fun ik _ => congrArg (lam ik • ·) (hpiece (some ik))]
-      exact hfunrel
-    intro w
-    exact (Fintype.linearIndependent_iff.mp hCind) _ hcomb w
-  set em : (Fin d × Fin D) ≃ Fin (Fintype.card (Fin d × Fin D)) :=
-    Fintype.equivFin (Fin d × Fin D) with hem
-  set eb : ↥b ≃ Fin (Fintype.card ↥b) := Fintype.equivFin ↥b with heb
-  obtain ⟨y0, hy0⟩ := exists_K_point_of_C_point K
-    (A := fun j i => co (some (em.symm i)) (eb.symm j))
-    (bv := fun j => - co none (eb.symm j))
-    (x := fun i => lam (em.symm i))
-    (by
-      intro j
-      have h0 := hsys (eb.symm j)
-      calc ∑ i, ((co (some (em.symm i)) (eb.symm j) : ↥K) : ℂ) * lam (em.symm i)
-          = ∑ ik : Fin d × Fin D, (co (some ik) (eb.symm j) : ℂ) * lam ik :=
-            Equiv.sum_comp em.symm fun ik => (co (some ik) (eb.symm j) : ℂ) * lam ik
-        _ = ∑ ik : Fin d × Fin D, lam ik * (co (some ik) (eb.symm j) : ℂ) :=
-            Finset.sum_congr rfl fun ik _ => mul_comm _ _
-        _ = ((- co none (eb.symm j) : ↥K) : ℂ) := by
-            push_cast
-            linear_combination h0)
-  set y : Fin d × Fin D → ↥K := fun ik => y0 (em ik) with hy
-  have hyK : ∀ w : ↥b, co none w + ∑ ik : Fin d × Fin D, co (some ik) w * y ik = 0 := by
-    intro w
-    have h0 := hy0 (eb w)
-    simp only [Equiv.symm_apply_apply] at h0
-    have hre : ∑ ik : Fin d × Fin D, co (some ik) w * y ik =
-        ∑ i, co (some (em.symm i)) w * y0 i := by
-      rw [← Equiv.sum_comp em.symm (fun ik => co (some ik) w * y ik)]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hy]
-      simp only [Equiv.apply_symm_apply]
-    rw [hre, h0]
-    ring
+    rw [← hclear, Pi.zero_apply, mul_eq_zero, ← hrel τ]
+    refine Or.inl (congrArg _ (Finset.sum_congr rfl fun i _ => ?_))
+    rw [Polynomial.eval_eq_sum_range' (hdeg i), Finset.sum_range]
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ↥K).mp
+    (mem_span_of_mem_span_complex (S := Set.range fun ik => u (some ik))
+      (by rintro _ ⟨ik, rfl⟩; exact hkU _) (hkU none) (by
+        rw [eq_neg_of_add_eq_zero_left hfunrel]
+        exact neg_mem (sum_mem fun ik _ => Submodule.smul_mem _ _
+          (Submodule.subset_span ⟨ik, rfl⟩))))
   set p' : Fin d → Polynomial ℂ := fun i =>
-    ∑ k : Fin D, Polynomial.C ((y (i, k) : ↥K) : ℂ) * Polynomial.X ^ (k : ℕ) with hp'
+    ∑ k : Fin D, Polynomial.C ((-c (i, k) : ↥K) : ℂ) * Polynomial.X ^ (k : ℕ) with hp'
   have hp'coeff : ∀ (i : Fin d) (n : ℕ), (p' i).coeff n ∈ K := by
     intro i n
     rw [hp', Polynomial.finsetSum_coeff]
@@ -1287,124 +680,28 @@ public theorem _root_.ModularForm.exists_monicRel_j_K_of_mdifferentiable_frickeQ
     · rw [mul_zero]
       exact zero_mem _
   have hp'eval : ∀ (i : Fin d) (z : ℂ),
-      (p' i).eval z = ∑ k : Fin D, ((y (i, k) : ↥K) : ℂ) * z ^ (k : ℕ) := by
+      (p' i).eval z = ∑ k : Fin D, ((-c (i, k) : ↥K) : ℂ) * z ^ (k : ℕ) := by
     intro i z
-    rw [hp', Polynomial.eval_finsetSum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-  have hKfun : u none + ∑ ik : Fin d × Fin D, ((y ik : ↥K) : ℂ) • u (some ik) = 0 := by
-    calc u none + ∑ ik : Fin d × Fin D, ((y ik : ↥K) : ℂ) • u (some ik)
-        = ∑ w : ↥b, ((co none w : ℂ) +
-            ∑ ik : Fin d × Fin D, (co (some ik) w : ℂ) * ((y ik : ↥K) : ℂ)) •
-              (w : ℍ → ℂ) := by
-          rw [← hpiece none,
-            Finset.sum_congr rfl fun ik _ =>
-              congrArg (((y ik : ↥K) : ℂ) • ·) (hpiece (some ik)).symm]
-          simp only [Finset.smul_sum]
-          rw [Finset.sum_comm, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun w _ => ?_
-          rw [add_smul, Finset.sum_smul]
-          congr 1
-          refine Finset.sum_congr rfl fun ik _ => ?_
-          rw [smul_smul, mul_comm]
-      _ = 0 := by
-          refine Finset.sum_eq_zero fun w _ => ?_
-          have h3 : (co none w : ℂ) +
-              ∑ ik : Fin d × Fin D, (co (some ik) w : ℂ) * ((y ik : ↥K) : ℂ) = 0 := by
-            exact_mod_cast congrArg (fun z : ↥K => (z : ℂ)) (hyK w)
-          rw [h3, zero_smul]
-  have hfinal0 : ∀ τ : ℍ, Pt τ ^ d + ∑ ik : Fin d × Fin D,
-      ((y ik : ↥K) : ℂ) * (jf τ ^ (ik.2 : ℕ) *
-        (Qt τ ^ (d - (ik.1 : ℕ)) * Pt τ ^ (ik.1 : ℕ))) = 0 := by
-    intro τ
-    have h0 := congrFun hKfun τ
-    simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-      Pi.zero_apply] at h0
-    rw [hu_top τ] at h0
-    have hsum2 : ∑ ik : Fin d × Fin D, ((y ik : ↥K) : ℂ) * u (some ik) τ =
-        ∑ ik : Fin d × Fin D, ((y ik : ↥K) : ℂ) * (jf τ ^ (ik.2 : ℕ) *
-          (Qt τ ^ (d - (ik.1 : ℕ)) * Pt τ ^ (ik.1 : ℕ))) :=
-      Finset.sum_congr rfl fun ik _ => by rw [hu_mon ik τ]
-    rw [hsum2] at h0
-    exact h0
-  have hback : ∀ τ : ℍ,
-      (G τ ^ d + ∑ i : Fin d, (p' i).eval (jf τ) * G τ ^ (i : ℕ)) * Qt τ ^ d = 0 := by
-    intro τ
-    have hterm : ∀ i : Fin d, (p' i).eval (jf τ) * G τ ^ (i : ℕ) * Qt τ ^ d =
-        ∑ k : Fin D, ((y (i, k) : ↥K) : ℂ) * (jf τ ^ (k : ℕ) *
-          (Qt τ ^ (d - (i : ℕ)) * Pt τ ^ (i : ℕ))) := by
-      intro i
-      rw [hp'eval, Finset.sum_mul, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hsplit : Qt τ ^ d = Qt τ ^ (d - (i : ℕ)) * Qt τ ^ (i : ℕ) := by
-        rw [← pow_add, Nat.sub_add_cancel (le_of_lt i.2)]
-      rw [hsplit]
-      linear_combination ((y (i, k) : ↥K) : ℂ) * jf τ ^ (k : ℕ) *
-        Qt τ ^ (d - (i : ℕ)) * hpow τ (i : ℕ)
-    rw [add_mul, Finset.sum_mul, hpow τ d,
-      Finset.sum_congr rfl fun i _ => hterm i]
-    have h0 := hfinal0 τ
-    rw [Fintype.sum_prod_type] at h0
-    exact h0
-  have hQtmd : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) Qt := (hkA Q₀).1
-  have hjfmd : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf := hR4b12.1.1
+    simp only [hp', Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_pow, Polynomial.eval_X]
+  have hKfun : u none + ∑ ik : Fin d × Fin D, ((-c ik : ↥K) : ℂ) • u (some ik) = 0 := by
+    have hsmul : ∀ ik, ((-c ik : ↥K) : ℂ) • u (some ik) = -(c ik • u (some ik)) := fun ik =>
+      (algebraMap_smul ℂ (-c ik) (u (some ik))).trans (neg_smul _ _)
+    simp only [hsmul, Finset.sum_neg_distrib, hc, add_neg_cancel]
   have hhmd : MDifferentiable 𝓘(ℂ) 𝓘(ℂ)
-      (fun τ => G τ ^ d + ∑ i : Fin d, (p' i).eval (jf τ) * G τ ^ (i : ℕ)) := by
-    have hsummd : ∀ i : Fin d, MDifferentiable 𝓘(ℂ) 𝓘(ℂ)
-        (fun τ => (p' i).eval (jf τ) * G τ ^ (i : ℕ)) := by
-      intro i
-      have hev : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fun τ => (p' i).eval (jf τ)) := by
-        have hsh : (fun τ => (p' i).eval (jf τ)) =
-            fun τ => ∑ k : Fin D, ((y (i, k) : ↥K) : ℂ) * jf τ ^ (k : ℕ) := by
-          funext τ
-          rw [hp'eval]
-        rw [hsh]
-        have : ∀ s : Finset (Fin D), MDifferentiable 𝓘(ℂ) 𝓘(ℂ)
-            (fun τ => ∑ k ∈ s, ((y (i, k) : ↥K) : ℂ) * jf τ ^ (k : ℕ)) := by
-          intro s
-          induction s using Finset.induction_on with
-          | empty => simpa using mdifferentiable_const
-          | insert a t ha ih =>
-            have hsh2 : (fun τ => ∑ k ∈ insert a t,
-                ((y (i, k) : ↥K) : ℂ) * jf τ ^ (k : ℕ)) =
-                (fun τ => ((y (i, a) : ↥K) : ℂ) * jf τ ^ (a : ℕ)) +
-                fun τ => ∑ k ∈ t, ((y (i, k) : ↥K) : ℂ) * jf τ ^ (k : ℕ) := by
-              funext τ
-              simp [Finset.sum_insert ha]
-            rw [hsh2]
-            exact (mdifferentiable_const.mul (hjfmd.pow _)).add ih
-        exact this Finset.univ
-      exact hev.mul (hG.pow _)
-    have : ∀ s : Finset (Fin d), MDifferentiable 𝓘(ℂ) 𝓘(ℂ)
-        (fun τ => ∑ i ∈ s, (p' i).eval (jf τ) * G τ ^ (i : ℕ)) := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => simpa using mdifferentiable_const
-      | insert a t ha ih =>
-        have hsh2 : (fun τ => ∑ i ∈ insert a t, (p' i).eval (jf τ) * G τ ^ (i : ℕ)) =
-            (fun τ => (p' a).eval (jf τ) * G τ ^ (a : ℕ)) +
-            fun τ => ∑ i ∈ t, (p' i).eval (jf τ) * G τ ^ (i : ℕ) := by
-          funext τ
-          simp [Finset.sum_insert ha]
-        rw [hsh2]
-        exact (hsummd a).add ih
-    exact (hG.pow d).add (this Finset.univ)
-  have hmul0 : ((fun τ => G τ ^ d + ∑ i : Fin d, (p' i).eval (jf τ) * G τ ^ (i : ℕ)) *
-      Qt ^ d : ℍ → ℂ) = 0 := by
+      (G ^ d + ∑ i : Fin d, (fun τ => (p' i).eval (jf τ)) * G ^ (i : ℕ)) :=
+    (hG.pow d).add (MDifferentiable.sum fun i _ =>
+      ((Polynomial.differentiable (p' i)).mdifferentiable.comp hR4b12.1.1).mul (hG.pow _))
+  have hmul0 : (G ^ d + ∑ i : Fin d, (fun τ => (p' i).eval (jf τ)) * G ^ (i : ℕ)) * Qt ^ d =
+      0 := by
     funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply, Pi.zero_apply]
-    exact hback τ
-  rcases mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero hhmd (hQtmd.pow d) hmul0 with
-    hzero | hzero
+    simp only [Pi.mul_apply, Pi.add_apply, Pi.pow_apply, Finset.sum_apply, hp'eval]
+    exact (hclear (fun ik => ((-c ik : ↥K) : ℂ)) τ).trans (congrFun hKfun τ)
+  rcases (UpperHalfPlane.mul_eq_zero_iff hhmd ((hkA Q₀).1.pow d)).mp hmul0 with hzero | hzero
   · refine ⟨d, p', hp'coeff, fun τ => ?_⟩
-    exact congrFun hzero τ
-  · exfalso
-    apply hQ0
-    funext τ
-    have h1 := congrFun hzero τ
-    simp only [Pi.pow_apply, Pi.zero_apply] at h1
-    have h2 := pow_eq_zero_iff hdpos.ne' |>.mp h1
-    simpa using h2
+    simpa only [Pi.add_apply, Pi.pow_apply, Finset.sum_apply, Pi.mul_apply, Pi.zero_apply] using
+      congrFun hzero τ
+  · exact absurd (eq_zero_of_pow_eq_zero hzero) hQ0
 
 end
 

@@ -11,12 +11,7 @@ public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.FieldTheory.Separable
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.TensorProduct.Maps
+import MathlibExt.FieldTheory.SeparableClosedTensorField
 
 /-!
 # Field extensions stay irreducible under finite separable base change
@@ -34,80 +29,17 @@ Reference: the Stacks project, Algebra, proof of Lemma 10.47.8 (Tag 037P) and Le
 
 @[expose] public section
 
-open TensorProduct Polynomial
+open TensorProduct
 
 universe u v w
 
--- Over a field `K` in which `k` is integrally closed, the image of an irreducible monic
--- polynomial over `k` stays irreducible: a monic factor has coefficients integral over `k`, hence
--- in `k`.
-private theorem irreducible_map_of_isIntegrallyClosedIn {k : Type u} {K : Type v} [Field k]
-    [Field K] [Algebra k K] [IsIntegrallyClosedIn k K] {P : k[X]} (hm : P.Monic)
-    (hP : Irreducible P) : Irreducible (P.map (algebraMap k K)) := by
-  have hinj := (algebraMap k K).injective
-  -- a monic factor of `P.map` is the image of a monic factor of `P`
-  have key : ∀ f : K[X], f.Monic → f ∣ P.map (algebraMap k K) →
-      ∃ Q : k[X], Q.Monic ∧ Q.map (algebraMap k K) = f ∧ Q ∣ P := by
-    intro f hf hdvd
-    have hlift : f ∈ Polynomial.lifts (algebraMap k K) := by
-      rw [Polynomial.lifts_iff_coeff_lifts]
-      intro n
-      obtain ⟨y, hy⟩ := IsIntegrallyClosedIn.isIntegral_iff.1
-        (Polynomial.isIntegral_coeff_of_dvd P f hm hf hdvd n)
-      exact ⟨y, hy⟩
-    obtain ⟨Q, hQ, -, hQm⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hf
-    refine ⟨Q, hQm, hQ, ?_⟩
-    rw [← Polynomial.map_dvd_map (algebraMap k K) hinj hQm, hQ]
-    exact hdvd
-  rw [(hm.map (algebraMap k K)).irreducible_iff_natDegree]
-  refine ⟨fun h => hP.not_isUnit ?_, fun f g hf hg hfg => ?_⟩
-  · have h1 : P.map (algebraMap k K) = (1 : k[X]).map (algebraMap k K) := by
-      rw [h, Polynomial.map_one]
-    rw [Polynomial.map_injective _ hinj h1]
-    exact isUnit_one
-  · obtain ⟨Q, hQm, hQf, hQP⟩ := key f hf ⟨g, hfg.symm⟩
-    obtain ⟨R, hR⟩ := hQP
-    have hdeg : f.natDegree + g.natDegree = P.natDegree := by
-      rw [← hf.natDegree_mul hg, hfg, Polynomial.natDegree_map]
-    rcases hP.isUnit_or_isUnit hR with hu | hu
-    · left
-      rw [← hQf, Polynomial.natDegree_map]
-      exact Polynomial.natDegree_eq_zero_of_isUnit hu
-    · right
-      have hR0 : R.natDegree = 0 := Polynomial.natDegree_eq_zero_of_isUnit hu
-      have hQ0 : R ≠ 0 := hu.ne_zero
-      have : P.natDegree = Q.natDegree := by
-        rw [hR, Polynomial.natDegree_mul hQm.ne_zero hQ0, hR0, add_zero]
-      have hfQ : f.natDegree = Q.natDegree := by rw [← hQf, Polynomial.natDegree_map]
-      omega
-
--- The base change of a finite separable extension `k'/k` to a field `K` in which `k` is integrally
--- closed is a domain.
+/-- The finite base change in the spectrum theorem is a domain. We retain its finiteness
+hypothesis here, though the tensor field criterion works for any separable extension. -/
 private theorem isDomain_tensorProduct {k : Type u} {K : Type v} {k' : Type w} [Field k] [Field K]
-    [Field k'] [Algebra k K] [Algebra k k'] [IsIntegrallyClosedIn k K] [FiniteDimensional k k']
-    [Algebra.IsSeparable k k'] : IsDomain (K ⊗[k] k') := by
-  obtain ⟨α, hα⟩ := Field.exists_primitive_element k k'
-  have hαi : IsIntegral k α := .of_finite k α
-  set P := minpoly k α
-  let e₁ : AdjoinRoot P ≃ₐ[k] k' := (IntermediateField.adjoinRootEquivAdjoin k hαi).trans
-    ((IntermediateField.equivOfEq hα).trans IntermediateField.topEquiv)
-  let q : (K ⊗[k] k)[X] := P.map (Algebra.TensorProduct.includeRight : k →ₐ[k] K ⊗[k] k).toRingHom
-  let e₂ : K ⊗[k] k' ≃ₐ[K] AdjoinRoot q :=
-    (Algebra.TensorProduct.congr AlgEquiv.refl e₁.symm).trans (AdjoinRoot.tensorAlgEquiv P q rfl)
-  let φ : K ⊗[k] k ≃+* K := (Algebra.TensorProduct.rid k K K).toRingEquiv
-  have hq : q.map (φ : K ⊗[k] k →+* K) = P.map (algebraMap k K) := by
-    rw [Polynomial.map_map]
-    congr 1
-    ext c
-    change Algebra.TensorProduct.rid k K K (1 ⊗ₜ c) = algebraMap k K c
-    rw [Algebra.TensorProduct.rid_tmul, Algebra.smul_def, mul_one]
-  let e₃ : AdjoinRoot q ≃+* AdjoinRoot (P.map (algebraMap k K)) :=
-    AdjoinRoot.mapRingEquiv φ q _ (hq ▸ Associated.refl _)
-  have hprime : Prime (P.map (algebraMap k K)) :=
-    (irreducible_map_of_isIntegrallyClosedIn (minpoly.monic hαi) (minpoly.irreducible hαi)).prime
-  have := AdjoinRoot.isDomain_of_prime hprime
-  exact MulEquiv.isDomain (AdjoinRoot (P.map (algebraMap k K)))
-    (e₂.toRingEquiv.trans e₃).toMulEquiv
+    [Field k'] [Algebra k K] [Algebra k k'] [IsIntegrallyClosedIn k K]
+    [_finite : FiniteDimensional k k'] [Algebra.IsSeparable k k'] : IsDomain (K ⊗[k] k') :=
+  (Algebra.TensorProduct.isField_of_isSeparable_of_forall_isSeparable_mem_range k K k'
+    (fun _ hy => IsIntegrallyClosedIn.algebraMap_eq_of_integral hy.isIntegral)).isDomain
 
 /-- **Field extensions stay irreducible under finite separable base change.** Let `K/k` be a field
 extension in which `k` is algebraically closed (`IsIntegrallyClosedIn k K`), and `k'/k` a finite

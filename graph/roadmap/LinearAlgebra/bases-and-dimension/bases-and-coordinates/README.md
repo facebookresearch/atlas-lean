@@ -1,8 +1,10 @@
 # Bases and coordinates
 
 - [Bases](bases/README.md)
+- [Linear independence on finite subfamilies](finite-subfamily-test.md)
 - [Existence of bases](existence-of-bases/README.md)
 - [Dimension](dimension/README.md)
+- [Natural number rank of a module](module-finrank.md)
 - [Alternating rank sum of a finite exact sequence](alternating-rank-sum-of-a-finite-exact-sequence/README.md)
 - [Bases from split exact sequences](bases-from-split-exact-sequences/README.md)
 - [Flags associated to a basis](flags-associated-to-a-basis/README.md)

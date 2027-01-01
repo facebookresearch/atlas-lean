@@ -19,12 +19,9 @@ $$\operatorname{Ass}_R(M/N)=S,\qquad \operatorname{Ass}_R(N)=\operatorname{Ass}_
 
 - [Associated primes of the union of a chain of submodules](chain-union.md)
 - [Zorn's lemma](../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md), applied to submodules whose associated primes avoid $S$.
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md), for the cyclic module $R/\mathfrak p$ used in the proof.
-- [Linear map](../../../../Algebra/modules/linear-map.md), for the embedding of that cyclic module into $M/N$.
-
-## Expansion
-
-The missing ingredients for the element-annihilator convention are the cyclic embedding criterion, the associated primes of a prime cyclic quotient, and the inclusions comparing the primes of a submodule, its ambient module and their quotient (Altman–Kleiman (17.2), (17.4)(2), (17.5)). The proof also uses the correspondence between submodules of $M/N$ and submodules of $M$ containing $N$.
+- [Prime annihilators of elements and embedded cyclic quotients](prime-annihilators-and-embedded-cyclic-quotients.md), for a submodule $N'/N\cong R/\mathfrak p$ of $M/N$ and its associated primes
+- [Associated primes of a submodule and of its quotient, by annihilators of elements](associated-primes-of-a-submodule-and-its-quotient.md), for $N\subseteq N'$ and for $N\subseteq M$
+- [First isomorphism theorem for modules](../../../../Algebra/modules/first-isomorphism-theorem-modules.md), for the restriction of the quotient map to the preimage $N'$ of a submodule of $M/N$: its kernel is $N$, so $N'/N$ is isomorphic to that submodule
 
 ## Sources
 

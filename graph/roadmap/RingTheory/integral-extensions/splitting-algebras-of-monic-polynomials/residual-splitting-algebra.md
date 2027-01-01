@@ -11,11 +11,7 @@ Let $A$ be a commutative ring with identity and $f\in A[T]$ a monic polynomial o
 ## Proof depends on
 
 - [The splitting algebra by successive adjunction of roots](successive-adjunction.md)
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
-
-## Expansion
-
-Identify the remaining stages of the root-adjunction tower after the first adjunction of the root indexed by $n$.
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 
 ## Sources
 

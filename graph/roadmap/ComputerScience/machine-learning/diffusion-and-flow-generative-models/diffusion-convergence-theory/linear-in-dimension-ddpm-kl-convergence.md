@@ -26,7 +26,6 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
 
 ## Proof depends on
 
@@ -34,7 +33,10 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
+
+## Related topics
+
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md): the continuous-time comparison with a full-horizon reverse SDE and a Lipschitz score field, which this result does not reduce to directly.
 
 ## Expansion
 

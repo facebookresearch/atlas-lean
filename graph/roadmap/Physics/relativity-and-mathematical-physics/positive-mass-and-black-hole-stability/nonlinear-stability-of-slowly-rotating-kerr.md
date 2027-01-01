@@ -1,12 +1,12 @@
 # Nonlinear stability of slowly rotating Kerr black holes
 
-Small vacuum initial-data perturbations of a slowly rotating Kerr black hole ($|a|/M \ll 1$) evolve to a future-complete exterior containing a smooth event horizon and converging quantitatively to a nearby Kerr black hole.
+Small vacuum initial-data perturbations of a slowly rotating Kerr black hole ($|a|/M \ll 1$) evolve to an exterior that has a complete future null infinity, is regular up to a smooth future event horizon, and converges quantitatively to a nearby Kerr black hole.
 
 Let $(M_0, a_0)$ be subextremal Kerr black-hole parameters with $M_0 > 0$ and sufficiently small dimensionless angular momentum $|a_0| / M_0 \le \varepsilon_0 \ll 1$. Consider a smooth vacuum Einstein initial data set $(\Sigma_0, \bar g, k)$ satisfying the Hamiltonian and momentum constraints on the exterior of a marginally trapped sphere that is $\varepsilon$-close (in a sufficiently high weighted Sobolev norm) to the induced data of Kerr $(M_0, a_0)$.
 
 **Theorem (Klainerman–Szeftel 2023; polarized Schwarzschild case Klainerman–Szeftel 2020).** There exist constants $\varepsilon_0 > 0$ and $\varepsilon_1 > 0$ such that whenever $|a_0|/M_0 \le \varepsilon_0$ and the initial perturbation norm is at most $\varepsilon \le \varepsilon_1$, the maximal globally hyperbolic vacuum development $(M^*, g^*)$ of $(\Sigma_0, \bar g, k)$ contains a black-hole exterior region $\mathcal{R}$ bounded to the future by a complete future null infinity $\mathcal{I}^+$ and a smooth future event horizon $\mathcal{H}^+$ such that:
 
-1. $\mathcal{R}$ is future causally geodesically complete (no naked singularities form outside $\mathcal{H}^+$).
+1. The future null infinity $\mathcal{I}^+$ is complete, and $g^*$ is regular on $\mathcal{R}$ up to and including the future event horizon $\mathcal{H}^+$ (no naked singularities form outside $\mathcal{H}^+$).
 2. There exist final Kerr parameters $(M_f, a_f)$ with $|M_f - M_0| + |a_f - a_0| \lesssim \varepsilon$ such that the metric $g^*$, connection coefficients, and curvature on $\mathcal{R}$ converge quantitatively (at inverse-polynomial rates in retarded/advanced time) to the Kerr metric $g_{M_f, a_f}$.
 
 ## Depends on
@@ -20,12 +20,20 @@ Let $(M_0, a_0)$ be subextremal Kerr black-hole parameters with $M_0 > 0$ and su
 
 ## Proof depends on
 
+
 - [Linear stability of the Schwarzschild exterior to gravitational perturbations](linear-stability-of-schwarzschild-metric.md)
 - [Global nonlinear stability of Minkowski spacetime](christodoulou-klainerman-minkowski-stability.md)
+- [Hawking mass of a spacelike sphere](hawking-mass-of-a-sphere.md)
+- [Approximate degree-one basis on a sphere](approximate-degree-one-sphere-modes.md)
+- [Scalar degree-one moments on a sphere](degree-one-sphere-moments.md)
 
 ## Expansion
 
-Break this frontier theorem into: (1) construction of generally covariant modulated (GCM) spheres and hypersurfaces fixing final Kerr mass, angular momentum, and center of mass along the nonlinear evolution; (2) nonlinear generalized Regge–Wheeler and Teukolsky equations with quadratic error structure on slowly rotating Kerr backgrounds; (3) bootstrap Morawetz, red-shift, and $r^p$-weighted energy hierarchy for curvature and Ricci coefficients; (4) continuity extension of the spacetime slab and construction of the event horizon $\mathcal{H}^+$ and complete null infinity $\mathcal{I}^+$; and (5) quantitative convergence to the final Kerr member $g_{M_f, a_f}$.
+1. Use the Hawking mass and degree-one mode data to formulate the generally covariant modulated (GCM) conditions. The precise sphere and hypersurface conditions, their existence and construction, and the identification of the final Kerr mass, angular momentum, and center-of-mass frame along the nonlinear evolution remain to be established in this decomposition.
+2. Derive the nonlinear generalized Regge–Wheeler and Teukolsky equations on perturbations of slowly rotating Kerr, including the quadratic error structure.
+3. Establish the bootstrap Morawetz, red-shift, and $r^p$-weighted energy hierarchy for curvature and Ricci coefficients.
+4. Prove the continuity extension of the spacetime slab, construct the smooth future event horizon $\mathcal H^+$ and the future null infinity $\mathcal I^+$, and establish completeness of $\mathcal I^+$ and regularity of the exterior up to $\mathcal H^+$.
+5. Prove quantitative convergence of the metric, connection coefficients, and curvature to the final Kerr member $g_{M_f,a_f}$.
 
 ## Sources
 

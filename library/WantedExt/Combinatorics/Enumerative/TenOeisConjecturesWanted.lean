@@ -55,29 +55,11 @@ public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
 public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesTwoFanRegionCountDiag
 public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersections
 public import MathlibExt.Combinatorics.Enumerative.TwoFanIntersectionsDiag
+public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesCevianMaxRegions
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Zakharov's conjecture on regions cut by cevians.** Let $A$, $B$, $C$ be affinely independent
-points of $\mathbb{R}^2$ and $T$ the triangle they span; a cevian is a segment joining a vertex
-of $T$ to a point of the open side opposite it. The regions cut out by cevians
-$c_1, \dots, c_n$ are the connected components of the interior of $T$ minus
-$c_1 \cup \dots \cup c_n$. Then for every $n \ge 0$, the maximum number of regions cut out by
-$n$ cevians (not necessarily distinct) is $\lceil (n+1)(n+2)/3 \rceil$ (A007980).
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 14 (`jis-2026-26.1.8-thm-14`). -/
-public theorem_wanted cevian_max_regions (A B C : ℝ × ℝ) (hT : AffineIndependent ℝ ![A, B, C])
-    (n : ℕ) :
-    let T := convexHull ℝ {A, B, C}
-    let IsCevian : Set (ℝ × ℝ) → Prop := fun c =>
-      (∃ P ∈ openSegment ℝ B C, c = segment ℝ A P) ∨ (∃ P ∈ openSegment ℝ C A, c = segment ℝ B P) ∨
-        ∃ P ∈ openSegment ℝ A B, c = segment ℝ C P
-    IsGreatest {r : ℕ | ∃ c : Fin n → Set (ℝ × ℝ), (∀ i, IsCevian (c i)) ∧
-        Nat.card (ConnectedComponents ↥(interior T \ ⋃ i, c i)) = r}
-      ⌈((n + 1) * (n + 2) : ℚ) / 3⌉₊
 
 /-- **Zakharov's conjecture on intersection points of cevians.** Let $A$, $B$, $C$ be affinely
 independent points of $\mathbb{R}^2$ and $T$ the triangle they span; a cevian is a segment

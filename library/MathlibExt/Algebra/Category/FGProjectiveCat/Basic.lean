@@ -157,17 +157,25 @@ def isoToLinearEquiv {V W : FGProjectiveCat.{v} R} (i : V ≅ W) : V ≃ₗ[R] W
 
 /-- Linear equivalence as an isomorphism of finite projective objects.
 
-An `R`-linear equivalence between finite projective modules gives an isomorphism between their
-corresponding `FGProjectiveCat` objects. -/
+An `R`-linear equivalence from a finite projective module `V` to any `R`-module `W` gives an
+isomorphism between their corresponding `FGProjectiveCat` objects. Finite generation and
+projectivity of `W` are not assumed: they are transported from `V` along `e`. The case where
+`W` is already known to be finite projective is a special case, since these instances are
+propositions. -/
 @[simps]
 def LinearEquiv.toFGProjectiveCatIso
     {V W : Type v} [AddCommGroup V] [Module R V] [Module.Finite R V] [Module.Projective R V]
-    [AddCommGroup W] [Module R W] [Module.Finite R W] [Module.Projective R W]
-    (e : V ≃ₗ[R] W) : FGProjectiveCat.of (R := R) V ≅ FGProjectiveCat.of (R := R) W where
-  hom := ConcreteCategory.ofHom e.toLinearMap
-  inv := ConcreteCategory.ofHom e.symm.toLinearMap
-  hom_inv_id := by ext x; exact e.left_inv x
-  inv_hom_id := by ext x; exact e.right_inv x
+    [AddCommGroup W] [Module R W]
+    (e : V ≃ₗ[R] W) :
+    haveI : Module.Finite R W := Module.Finite.equiv e
+    haveI : Module.Projective R W := Module.Projective.of_equiv e
+    FGProjectiveCat.of (R := R) V ≅ FGProjectiveCat.of (R := R) W :=
+  haveI : Module.Finite R W := Module.Finite.equiv e
+  haveI : Module.Projective R W := Module.Projective.of_equiv e
+  { hom := ConcreteCategory.ofHom e.toLinearMap
+    inv := ConcreteCategory.ofHom e.symm.toLinearMap
+    hom_inv_id := by ext x; exact e.left_inv x
+    inv_hom_id := by ext x; exact e.right_inv x }
 
 /-- Inclusion of finite projective objects in the module category.
 

@@ -35,7 +35,7 @@ Source: W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://
 Example 17.1.4, p. 175, computes the four absolute values numerically. The exact squared
 values are derived here. -/
 public theorem ramified_dyadic_sqrt_two_four_absolute_values {K : Type*} [NormedField K]
-    [NormedAlgebra ℚ_[2] K] [IsUltrametricDist K] (_hK : Module.finrank ℚ_[2] K = 2)
+    [NormedAlgebra ℚ_[2] K] [IsUltrametricDist K]
     (t : K) (ht : t ^ 2 = 2) :
     ‖1 + t‖ ^ 2 = 1 ∧ ‖2 + t‖ ^ 2 = 1 / 2 ∧ ‖3 + 2 * t‖ ^ 2 = 1 ∧
       ‖4 + 2 * t‖ ^ 2 = 1 / 8 := by

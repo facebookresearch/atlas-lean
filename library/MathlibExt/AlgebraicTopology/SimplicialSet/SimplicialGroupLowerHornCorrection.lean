@@ -24,8 +24,9 @@ valid for noncommutative groups.
 
 For a family of `(n + 1)`-simplices indexed by the faces of an `(n + 2)`-simplex, with one
 missing index `i`, the finite lower pass starts at the group identity and corrects faces in
-increasing order. Under compatibility away from `i`, the pass at stage `i` has all the
-prescribed faces strictly below `i`.
+increasing order. Under the pairwise face equations among the indices strictly below `i`, the
+pass at stage `i` has all the prescribed faces strictly below `i`. Compatibility away from `i`
+(`FaceCompatible G i h`) is the special case used by the horn filler.
 -/
 
 @[expose] public section
@@ -86,19 +87,21 @@ def lowerPairPred {n : ℕ} {k j : Fin (n + 2)} (hkj : k < j) : Fin (n + 2) :=
   (Fin.castSucc j).pred ((Fin.castSucc_lt_castSucc_iff.mpr hkj).ne_zero)
 
 /-- Let `G : SimplicialObject GrpCat.{u}`, `n : ℕ`, `k, j : Fin (n + 2)`, and `hkj : k < j`. For
-`x ∈ (underlying G) _⦋n + 2⦌` and `a, b ∈ (underlying G) _⦋n + 1⦌`, suppose `δ (Fin.castSucc
-k) x = b` and `δ k a = δ (lowerPairPred hkj) b`, where `δ` denotes the face maps of
-`underlying G`. Then `δ k (lowerError G j x a) = 1`. -/
+`x ∈ (underlying G) _⦋n + 2⦌` and `a, b ∈ (underlying G) _⦋n + 1⦌`, suppose
+`δ (lowerPairPred hkj) (δ (Fin.castSucc k) x) = δ (lowerPairPred hkj) b` and
+`δ k a = δ (lowerPairPred hkj) b`, where `δ` denotes the face maps of `underlying G`. Then
+`δ k (lowerError G j x a) = 1`. The case `δ (Fin.castSucc k) x = b` is a special case. -/
 theorem lowerError_face_one {n : ℕ} {k j : Fin (n + 2)} (hkj : k < j)
     (x : (underlying G) _⦋n + 2⦌) (a b : (underlying G) _⦋n + 1⦌)
-    (hx : (underlying G).δ (Fin.castSucc k) x = b)
+    (hx : (underlying G).δ (lowerPairPred hkj) ((underlying G).δ (Fin.castSucc k) x) =
+      (underlying G).δ (lowerPairPred hkj) b)
     (hc : (underlying G).δ k a = (underlying G).δ (lowerPairPred hkj) b) :
     (underlying G).δ k (lowerError G j x a) = 1 := by
   have hh := ConcreteCategory.congr_hom
     ((underlying G).δ_comp_δ' (Fin.castSucc_lt_castSucc_iff.mpr hkj)) x
   have hd : (underlying G).δ k ((underlying G).δ (Fin.castSucc j) x) =
       (underlying G).δ (lowerPairPred hkj) b :=
-    hh.trans (congrArg ((underlying G).δ (lowerPairPred hkj)) hx)
+    hh.trans hx
   have hm := (G.map (SimplexCategory.δ k).op).hom.map_mul (((underlying G).δ (Fin.castSucc j)
     x)⁻¹) a
   have hi := (G.map (SimplexCategory.δ k).op).hom.map_inv ((underlying G).δ (Fin.castSucc j) x)
@@ -126,7 +129,8 @@ theorem correctLower_preserves {n : ℕ} {k j : Fin (n + 2)} (hkj : k < j)
       (underlying G).σ p ((underlying G).δ k (lowerError G j x a)) := by
     simpa only [p, Fin.succ_pred, CategoryTheory.types_comp_apply] using hs
   have hz : (underlying G).δ (Fin.castSucc k) ((underlying G).σ j (lowerError G j x a)) = 1 :=
-    he.trans ((congrArg ((underlying G).σ p) (lowerError_face_one G hkj x a b hx hc)).trans
+    he.trans ((congrArg ((underlying G).σ p) (lowerError_face_one G hkj x a b
+      (congrArg _ hx) hc)).trans
       ((G.map (SimplexCategory.σ p).op).hom.map_one))
   have hm := (G.map (SimplexCategory.δ (Fin.castSucc k)).op).hom.map_mul x
     ((underlying G).σ j (lowerError G j x a))
@@ -173,14 +177,17 @@ theorem lowerPass_succ {n : ℕ} (h : Fin (n + 3) → (underlying G) _⦋n + 1�
   simp only [lowerPass, Fin.induction_succ]
 
 /-- Let `G : SimplicialObject GrpCat.{u}`, `n : ℕ`, `i : Fin (n + 3)`, and `h : Fin (n + 3) →
-(underlying G) _⦋n + 1⦌` satisfy `FaceCompatible G i h`, the pairwise simplicial face
-equations
-away from `i`. For a stage `r : Fin (n + 3)` with `r ≤ i` and any `k : Fin (n + 3)` with `k <
-r`,
+(underlying G) _⦋n + 1⦌` satisfy the pairwise simplicial face equations below `i`:
+`(underlying G).δ k (h j) = (underlying G).δ (j.pred _) (h (Fin.castSucc k))` for all
+`k : Fin (n + 2)` and `j : Fin (n + 3)` with `Fin.castSucc k < j < i`. For a stage
+`r : Fin (n + 3)` with `r ≤ i` and any `k : Fin (n + 3)` with `k < r`,
 `(underlying G).δ k (lowerPass G h r) = h k`.
-Thus all faces strictly before the stage have their prescribed values. -/
+Thus all faces strictly before the stage have their prescribed values. Compatibility away from
+`i` (`FaceCompatible G i h`) is a special case. -/
 theorem lowerPass_faces {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underlying G) _⦋n + 1⦌)
-    (hc : FaceCompatible G i h) (r : Fin (n + 3)) (hr : r ≤ i) (k : Fin (n + 3)) (hkr : k < r) :
+    (hc : ∀ (k : Fin (n + 2)) (j : Fin (n + 3)) (hkj : Fin.castSucc k < j), j < i →
+      (underlying G).δ k (h j) = (underlying G).δ (j.pred hkj.ne_zero) (h (Fin.castSucc k)))
+    (r : Fin (n + 3)) (hr : r ≤ i) (k : Fin (n + 3)) (hkr : k < r) :
     (underlying G).δ k (lowerPass G h r) = h k := by
   induction r using Fin.induction with
   | zero => exact (not_lt_of_ge (Fin.zero_le k) hkr).elim
@@ -203,20 +210,22 @@ theorem lowerPass_faces {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underl
       have hx : (underlying G).δ (Fin.castSucc k') (lowerPass G h (Fin.castSucc j)) = h
         (Fin.castSucc k') := by
         simpa only [hk'] using ih hjle hklt
-      have hp := hc k' (Fin.castSucc j) (Fin.castSucc_lt_castSucc_iff.mpr hkj)
-        (ne_of_lt (lt_trans (Fin.castSucc_lt_castSucc_iff.mpr hkj) hjlt)) (ne_of_lt hjlt)
+      have hp := hc k' (Fin.castSucc j) (Fin.castSucc_lt_castSucc_iff.mpr hkj) hjlt
       have hf := correctLower_preserves G hkj (lowerPass G h (Fin.castSucc j))
         (h (Fin.castSucc j)) (h (Fin.castSucc k')) hx hp
       simpa only [hk'] using hf
 
 /-- For `G : SimplicialObject GrpCat.{u}`, `n : ℕ`, `i : Fin (n + 3)`, and `h : Fin (n + 3) →
-(underlying G) _⦋n + 1⦌` satisfying the pairwise face equations `FaceCompatible G i h` away
-from
-`i`, every `k : Fin (n + 3)` with `k < i` satisfies
+(underlying G) _⦋n + 1⦌` satisfying the pairwise face equations below `i`, namely
+`(underlying G).δ k (h j) = (underlying G).δ (j.pred _) (h (Fin.castSucc k))` whenever
+`Fin.castSucc k < j < i`, every `k : Fin (n + 3)` with `k < i` satisfies
 `(underlying G).δ k (lowerPass G h i) = h k`.
-This describes the faces of the `(n + 2)`-simplex at the missing-index stage. -/
+This describes the faces of the `(n + 2)`-simplex at the missing-index stage. Compatibility away
+from `i` (`FaceCompatible G i h`) is a special case. -/
 theorem lowerPass_below {n : ℕ} (i : Fin (n + 3)) (h : Fin (n + 3) → (underlying G) _⦋n + 1⦌)
-    (hc : FaceCompatible G i h) (k : Fin (n + 3)) (hki : k < i) :
+    (hc : ∀ (k : Fin (n + 2)) (j : Fin (n + 3)) (hkj : Fin.castSucc k < j), j < i →
+      (underlying G).δ k (h j) = (underlying G).δ (j.pred hkj.ne_zero) (h (Fin.castSucc k)))
+    (k : Fin (n + 3)) (hki : k < i) :
     (underlying G).δ k (lowerPass G h i) = h k := lowerPass_faces G i h hc i (le_refl i) k hki
 
 end SSet.SimplicialGroupHorn

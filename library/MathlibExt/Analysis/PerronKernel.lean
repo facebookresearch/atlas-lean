@@ -624,6 +624,35 @@ theorem rect_identity_lt_one {y U c T : ℝ} (hy : 0 < y) (hcU : c < U) (hc : 0 
   rw [rect_cpow_div_eq_rect_one_div hy hc.ne' (hc.trans hcU).ne' hT.ne']
   exact boundary_rect_one_div_outside hc hcU.le hT
 
+private lemma integral_eq_two_pi_mul_perronKernel (y c T : ℝ) :
+    (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + t * Complex.I) / ((c : ℂ) + t * Complex.I))
+      = 2 * Real.pi * perronKernel y c T := by
+  have h : (2 : ℂ) * Real.pi ≠ 0 := mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)
+  rw [perronKernel, ← mul_assoc, mul_one_div_cancel h, one_mul]
+
+-- In either orientation, the two horizontal sides have the same bound.
+private lemma norm_le_of_rect_identity {z a b v : ℂ} {H V : ℝ}
+    (h : 2 * Real.pi * Complex.I * z = a - b + Complex.I * v)
+    (ha : ‖a‖ ≤ H) (hb : ‖b‖ ≤ H) (hv : ‖v‖ ≤ V) :
+    ‖z‖ ≤ (H + H + V) / (2 * Real.pi) := by
+  have hnorm : ‖(2 : ℂ) * Real.pi * Complex.I‖ = 2 * Real.pi := by
+    rw [norm_mul, norm_mul, Complex.norm_two, Complex.norm_of_nonneg Real.pi_pos.le,
+      Complex.norm_I, mul_one]
+  rw [le_div_iff₀' Real.two_pi_pos, ← hnorm, ← norm_mul, h]
+  refine (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add ha hb)) ?_)
+  rwa [norm_mul, Complex.norm_I, one_mul]
+
+-- Let the far vertical side recede, leaving just the two horizontal bounds.
+private lemma perron_bound_of_side_bounds {x b T : ℝ} {B E : ℝ → ℝ}
+    (hB : Tendsto B atTop (𝓝 b)) (hE : Tendsto E atTop (𝓝 0))
+    (h : ∀ᶠ U in atTop, x ≤ (B U + B U + 2 * T * (E U / U)) / (2 * Real.pi)) :
+    x ≤ b / Real.pi := by
+  have hV : Tendsto (fun U => 2 * T * (E U / U)) atTop (𝓝 0) := by
+    simpa only [id_eq, mul_zero] using (hE.div_atTop tendsto_id).const_mul (2 * T)
+  calc
+    x ≤ (b + b + 0) / (2 * Real.pi) := ge_of_tendsto (((hB.add hB).add hV).div_const _) h
+    _ = b / Real.pi := by ring
+
 /-- **Truncated Perron bound for $y > 1$.** Let $y > 1$, $c > 0$ and $T > 0$ be real numbers, and
 let $K(y, c, T) = \frac{1}{2\pi}\int_{-T}^{T} \frac{y^{c+it}}{c+it}\,dt$ be the truncated Perron
 kernel. Then
@@ -633,155 +662,17 @@ theorem perron_bound_gt_one {y c T : ℝ} (hy : 0 < y) (hy1 : 1 < y)
     (hc : 0 < c) (hT : 0 < T) :
     ‖perronKernel y c T - 1‖ ≤ Real.exp (Real.log y * c) / Real.log y / T / Real.pi := by
   have hL : 0 < Real.log y := Real.log_pos hy1
-  have h2pi : 0 < 2 * Real.pi := by positivity
-  have h2 : ‖(2:ℂ)‖ = 2 := by
-    have hcast : (2:ℂ) = ((2:ℝ):ℂ) := by exact_mod_cast rfl
-    rw [hcast]
-    calc ‖((2:ℝ):ℂ)‖ = |(2:ℝ)| := RCLike.norm_ofReal 2
-      _ = 2 := by norm_num
-  have hpiN : ‖((Real.pi:ℝ):ℂ)‖ = Real.pi := by
-    calc ‖((Real.pi:ℝ):ℂ)‖ = |Real.pi| := RCLike.norm_ofReal Real.pi
-      _ = Real.pi := abs_of_pos Real.pi_pos
-  have h2piN : ‖((2:ℂ) * Real.pi)‖ = 2 * Real.pi := by
-    rw [norm_mul, h2, hpiN]
-  have h2piI : ‖((2:ℂ) * Real.pi) * Complex.I‖ = 2 * Real.pi := by
-    rw [norm_mul, h2piN, Complex.norm_I, mul_one]
-  have hR : (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-        / ((c : ℂ) + (t : ℂ) * Complex.I))
-      = 2 * Real.pi * perronKernel y c T := by
-    have hKdef : perronKernel y c T = (1 / (2 * Real.pi))
-        * (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-          / ((c : ℂ) + (t : ℂ) * Complex.I)) := rfl
-    have hpi : ((2:ℂ) * Real.pi) ≠ 0 := mul_ne_zero (by norm_num)
-      (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
-    rw [hKdef, ← mul_assoc, mul_one_div_cancel hpi, one_mul]
-  have heqU : ∀ U : ℝ,
-      (Real.exp (Real.log y * c) / Real.log y / T
-        + Real.exp (Real.log y * c) / Real.log y / T
-        + 2 * T * (Real.exp (Real.log y * (-U)) / U)) / (2 * Real.pi)
-      = Real.exp (Real.log y * c) / Real.log y / T / Real.pi
-        + T * Real.exp (Real.log y * (-U)) / (U * Real.pi) := by
-    intro U; ring
-  have hperU : ∀ U : ℝ, 1 ≤ U → ‖perronKernel y c T - 1‖
-      ≤ Real.exp (Real.log y * c) / Real.log y / T / Real.pi
-        + T * Real.exp (Real.log y * (-U)) / (U * Real.pi) := by
-    intro U hU1
-    have hU : 0 < U := lt_of_lt_of_le zero_lt_one hU1
-    have hrect := rect_identity_gt_one hy hU hc hT
-    have hRsmul : Complex.I
-          * (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-            / ((c : ℂ) + (t : ℂ) * Complex.I))
-        = Complex.I * (2 * Real.pi * perronKernel y c T) := by rw [hR]
-    have hKey : ((2:ℂ) * Real.pi * Complex.I) * (perronKernel y c T - 1)
-        = ((∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-          - (∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)))
-          + Complex.I * (∫ t : ℝ in (-T)..T,
-            (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-            / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
-      linear_combination hrect - hRsmul
-    have hnorm : 2 * Real.pi * ‖perronKernel y c T - 1‖
-        ≤ ‖(∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))‖
-          + ‖(∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))‖
-          + ‖(∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-            / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖ := by
-      have h := congrArg (fun z : ℂ => ‖z‖) hKey
-      rw [norm_mul, h2piI] at h
-      rw [h]
-      have a : ‖((∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-            - (∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)))‖
-          ≤ ‖(∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))‖
-            + ‖(∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))‖ :=
-        norm_sub_le _ _
-      have b : ‖Complex.I * (∫ t : ℝ in (-T)..T,
-              (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-              / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖
-          ≤ ‖(∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-            / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖ := by
-        rw [norm_mul, Complex.norm_I, one_mul]
-      exact (norm_add_le _ _).trans (add_le_add a b)
-    have hTle : ‖(∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))‖
-        ≤ Real.exp (Real.log y * c) / Real.log y / T :=
-      horiz_side_bound_gt_one hy hy1 hU hc hT (Or.inl rfl)
-    have hBle : ‖(∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))‖
-        ≤ Real.exp (Real.log y * c) / Real.log y / T :=
-      horiz_side_bound_gt_one hy hy1 hU hc hT (Or.inr rfl)
-    have hVle : ‖(∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-          / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖
-        ≤ 2 * T * (Real.exp (Real.log y * (-U)) / U) :=
-      vert_side_bound_left hy hU hT
-    have hdiv : ‖perronKernel y c T - 1‖
-        ≤ (Real.exp (Real.log y * c) / Real.log y / T
-          + Real.exp (Real.log y * c) / Real.log y / T
-          + 2 * T * (Real.exp (Real.log y * (-U)) / U)) / (2 * Real.pi) := by
-      rw [le_div_iff₀ h2pi, mul_comm]
-      refine hnorm.trans ?_
-      exact add_le_add (add_le_add hTle hBle) hVle
-    rw [heqU U] at hdiv
-    exact hdiv
-  have hUL : Filter.Tendsto (fun U : ℝ => U * Real.log y) Filter.atTop
-      Filter.atTop := by
-    have h := Filter.Tendsto.const_mul_atTop hL (tendsto_id (x := Filter.atTop))
-    have hform2 : (fun U : ℝ => U * Real.log y)
-        = fun U => Real.log y * id U := by
-      funext U; simp [mul_comm]
-    rw [hform2]; exact h
-  have hexp2 : Filter.Tendsto (fun U : ℝ => Real.exp (Real.log y * (-U)))
-      Filter.atTop (𝓝 0) := by
-    have hexp : Filter.Tendsto (fun U : ℝ => Real.exp (-(U * Real.log y)))
-        Filter.atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp hUL
-    have hcongr : (fun U : ℝ => Real.exp (Real.log y * (-U)))
-        = fun U => Real.exp (-(U * Real.log y)) := by
-      funext U; congr 1; ring
-    rw [hcongr]; exact hexp
-  have hB2 : Filter.Tendsto (fun U : ℝ => T * Real.exp (Real.log y * (-U)) / Real.pi)
-      Filter.atTop (𝓝 0) := by
-    have hform : (fun U : ℝ => T * Real.exp (Real.log y * (-U)) / Real.pi)
-        = fun U => (T / Real.pi) * Real.exp (Real.log y * (-U)) := by
-      funext U; ring
-    rw [hform]
-    have hmul := Filter.Tendsto.const_mul (T / Real.pi) hexp2
-    simpa using hmul
-  have he0 : Filter.Tendsto
-      (fun U : ℝ => T * Real.exp (Real.log y * (-U)) / (U * Real.pi))
-      Filter.atTop (𝓝 0) := by
-    refine squeeze_zero_norm' ?_ hB2
-    filter_upwards [Filter.eventually_ge_atTop (1:ℝ)] with U hU1
-    have hU : 0 < U := lt_of_lt_of_le zero_lt_one hU1
-    have hnn : 0 ≤ T * Real.exp (Real.log y * (-U)) / (U * Real.pi) := by
-      positivity
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-    have hform3 : T * Real.exp (Real.log y * (-U)) / (U * Real.pi)
-        = (T * Real.exp (Real.log y * (-U)) / Real.pi) / U := by ring
-    rw [hform3]
-    apply div_le_self _ hU1
-    positivity
-  have hCg : Filter.Tendsto
-      (fun U : ℝ => Real.exp (Real.log y * c) / Real.log y / T / Real.pi
-        + T * Real.exp (Real.log y * (-U)) / (U * Real.pi))
-      Filter.atTop
-      (𝓝 (Real.exp (Real.log y * c) / Real.log y / T / Real.pi)) := by
-    have h := (tendsto_const_nhds (x := Real.exp (Real.log y * c) / Real.log y / T
-      / Real.pi)).add he0
-    simpa using h
-  have hCf : Filter.Tendsto (fun _ : ℝ => ‖perronKernel y c T - 1‖) Filter.atTop
-      (𝓝 ‖perronKernel y c T - 1‖) := tendsto_const_nhds
-  have hle : (fun _ : ℝ => ‖perronKernel y c T - 1‖) ≤ᶠ[Filter.atTop]
-      (fun U : ℝ => Real.exp (Real.log y * c) / Real.log y / T / Real.pi
-        + T * Real.exp (Real.log y * (-U)) / (U * Real.pi)) := by
-    filter_upwards [Filter.eventually_ge_atTop (1:ℝ)] with U hU1
-    exact hperU U hU1
-  exact le_of_tendsto_of_tendsto hCf hCg hle
+  have hexpU : Tendsto (fun U : ℝ => Real.exp (Real.log y * (-U))) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.const_mul_atBot hL)
+  refine perron_bound_of_side_bounds (T := T) tendsto_const_nhds hexpU ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with U hU
+  have hrect := rect_identity_gt_one hy hU hc hT
+  rw [integral_eq_two_pi_mul_perronKernel y c T] at hrect
+  refine norm_le_of_rect_identity ?_
+    (horiz_side_bound_gt_one hy hy1 hU hc hT (Or.inl rfl))
+    (horiz_side_bound_gt_one hy hy1 hU hc hT (Or.inr rfl))
+    (vert_side_bound_left hy hU hT)
+  linear_combination hrect
 
 /-- **Truncated Perron bound for $0 < y < 1$.** Let $0 < y < 1$, $c > 0$ and $T > 0$ be real
 numbers, and let $K(y, c, T) = \frac{1}{2\pi}\int_{-T}^{T} \frac{y^{c+it}}{c+it}\,dt$ be the
@@ -793,154 +684,24 @@ theorem perron_bound_lt_one {y c T : ℝ} (hy : 0 < y) (hylt : y < 1)
     ‖perronKernel y c T‖ ≤ Real.exp (Real.log y * c) / |Real.log y| / T / Real.pi := by
   have hL : Real.log y < 0 := Real.log_neg hy hylt
   have hLne : Real.log y ≠ 0 := ne_of_lt hL
-  have h2pi : 0 < 2 * Real.pi := by positivity
-  have h2 : ‖(2:ℂ)‖ = 2 := by
-    have hcast : (2:ℂ) = ((2:ℝ):ℂ) := by exact_mod_cast rfl
-    rw [hcast]
-    calc ‖((2:ℝ):ℂ)‖ = |(2:ℝ)| := RCLike.norm_ofReal 2
-      _ = 2 := by norm_num
-  have hpiN : ‖((Real.pi:ℝ):ℂ)‖ = Real.pi := by
-    calc ‖((Real.pi:ℝ):ℂ)‖ = |Real.pi| := RCLike.norm_ofReal Real.pi
-      _ = Real.pi := abs_of_pos Real.pi_pos
-  have h2piN : ‖((2:ℂ) * Real.pi)‖ = 2 * Real.pi := by
-    rw [norm_mul, h2, hpiN]
-  have h2piI : ‖((2:ℂ) * Real.pi) * Complex.I‖ = 2 * Real.pi := by
-    rw [norm_mul, h2piN, Complex.norm_I, mul_one]
-  have hR : (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-        / ((c : ℂ) + (t : ℂ) * Complex.I))
-      = 2 * Real.pi * perronKernel y c T := by
-    have hKdef : perronKernel y c T = (1 / (2 * Real.pi))
-        * (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-          / ((c : ℂ) + (t : ℂ) * Complex.I)) := rfl
-    have hpi : ((2:ℂ) * Real.pi) ≠ 0 := mul_ne_zero (by norm_num)
-      (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
-    rw [hKdef, ← mul_assoc, mul_one_div_cancel hpi, one_mul]
-  have hperU : ∀ U : ℝ, max c 1 < U → ‖perronKernel y c T‖
-      ≤ ((Real.exp (Real.log y * U) - Real.exp (Real.log y * c)) / Real.log y / T
-        + (Real.exp (Real.log y * U) - Real.exp (Real.log y * c)) / Real.log y / T
-        + 2 * T * (Real.exp (Real.log y * U) / U)) / (2 * Real.pi) := by
-    intro U hmaxU
-    have hcU : c < U := lt_of_le_of_lt (le_max_left _ _) hmaxU
-    have hU : 0 < U := lt_trans hc hcU
-    have hrect := rect_identity_lt_one hy hcU hc hT
-    have hRsmul : Complex.I
-          * (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-            / ((c : ℂ) + (t : ℂ) * Complex.I))
-        = Complex.I * (2 * Real.pi * perronKernel y c T) := by rw [hR]
-    have hKey : ((2:ℂ) * Real.pi * Complex.I) * perronKernel y c T
-        = ((∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-          - (∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)))
-          + Complex.I * (∫ t : ℝ in (-T)..T,
-            (y : ℂ) ^ (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-            / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
-      linear_combination -hrect - hRsmul
-    have hnorm : 2 * Real.pi * ‖perronKernel y c T‖
-        ≤ ‖(∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))‖
-          + ‖(∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-            / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))‖
-          + ‖(∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-            / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖ := by
-      have h := congrArg (fun z : ℂ => ‖z‖) hKey
-      rw [norm_mul, h2piI] at h
-      rw [h]
-      have a : ‖((∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-            - (∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)))‖
-          ≤ ‖(∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))‖
-            + ‖(∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-              / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))‖ :=
-        norm_sub_le _ _
-      have b : ‖Complex.I * (∫ t : ℝ in (-T)..T,
-              (y : ℂ) ^ (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-              / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖
-          ≤ ‖(∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-            / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖ := by
-        rw [norm_mul, Complex.norm_I, one_mul]
-      exact (norm_add_le _ _).trans (add_le_add a b)
-    have hBle : ‖(∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))‖
-        ≤ (Real.exp (Real.log y * U) - Real.exp (Real.log y * c))
-          / Real.log y / T :=
-      horiz_side_bound_exact hy hcU.le hT (Or.inr rfl) hLne
-    have hTle : ‖(∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))‖
-        ≤ (Real.exp (Real.log y * U) - Real.exp (Real.log y * c))
-          / Real.log y / T :=
-      horiz_side_bound_exact hy hcU.le hT (Or.inl rfl) hLne
-    have hVle : ‖(∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-          / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))‖
-        ≤ 2 * T * (Real.exp (Real.log y * U) / U) :=
-      vert_side_bound_right hy hU hT
-    have hdiv : ‖perronKernel y c T‖
-        ≤ ((Real.exp (Real.log y * U) - Real.exp (Real.log y * c)) / Real.log y / T
-          + (Real.exp (Real.log y * U) - Real.exp (Real.log y * c)) / Real.log y / T
-          + 2 * T * (Real.exp (Real.log y * U) / U)) / (2 * Real.pi) := by
-      rw [le_div_iff₀ h2pi, mul_comm]
-      refine hnorm.trans ?_
-      exact add_le_add (add_le_add hBle hTle) hVle
-    exact hdiv
-  have hUL' : Filter.Tendsto (fun U : ℝ => (-Real.log y) * U) Filter.atTop
-      Filter.atTop :=
-    Filter.Tendsto.const_mul_atTop (neg_pos.mpr hL) (tendsto_id (x := Filter.atTop))
-  have hexpU : Filter.Tendsto (fun U : ℝ => Real.exp (Real.log y * U))
-      Filter.atTop (𝓝 0) := by
-    have hexp : Filter.Tendsto
-        (fun U : ℝ => Real.exp (-((-Real.log y) * U))) Filter.atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp hUL'
-    have hcongr : (fun U : ℝ => Real.exp (Real.log y * U))
-        = fun U => Real.exp (-((-Real.log y) * U)) := by
-      funext U; congr 1; ring
-    rw [hcongr]; exact hexp
+  have hexpU : Tendsto (fun U : ℝ => Real.exp (Real.log y * U)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hL)
   have hB : Filter.Tendsto
       (fun U : ℝ => (Real.exp (Real.log y * U) - Real.exp (Real.log y * c))
         / Real.log y / T) Filter.atTop
       (𝓝 ((0 - Real.exp (Real.log y * c)) / Real.log y / T)) :=
     ((hexpU.sub_const _).div_const _).div_const _
-  have hbU : Filter.Tendsto (fun U : ℝ => 2 * T * Real.exp (Real.log y * U))
-      Filter.atTop (𝓝 0) := by
-    have hmul := Filter.Tendsto.const_mul (2 * T) hexpU
-    simpa using hmul
-  have hV : Filter.Tendsto (fun U : ℝ => 2 * T * (Real.exp (Real.log y * U) / U))
-      Filter.atTop (𝓝 0) := by
-    refine squeeze_zero_norm' ?_ hbU
-    filter_upwards [Filter.eventually_ge_atTop (1:ℝ)] with U hU1
-    have hU : 0 < U := lt_of_lt_of_le zero_lt_one hU1
-    have hnn : 0 ≤ 2 * T * (Real.exp (Real.log y * U) / U) := by positivity
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-    have hle : Real.exp (Real.log y * U) / U ≤ Real.exp (Real.log y * U) :=
-      div_le_self (Real.exp_nonneg _) hU1
-    apply mul_le_mul_of_nonneg_left hle
-    positivity
-  have hg : Filter.Tendsto
-      (fun U : ℝ => ((Real.exp (Real.log y * U) - Real.exp (Real.log y * c))
-        / Real.log y / T
-        + (Real.exp (Real.log y * U) - Real.exp (Real.log y * c)) / Real.log y / T
-        + 2 * T * (Real.exp (Real.log y * U) / U)) / (2 * Real.pi)) Filter.atTop
-      (𝓝 (((0 - Real.exp (Real.log y * c)) / Real.log y / T
-        + (0 - Real.exp (Real.log y * c)) / Real.log y / T + 0) / (2 * Real.pi))) :=
-    (((hB.add hB).add hV).div_const _)
-  have hC0 : (((0 - Real.exp (Real.log y * c)) / Real.log y / T
-        + (0 - Real.exp (Real.log y * c)) / Real.log y / T + 0) / (2 * Real.pi))
-      = Real.exp (Real.log y * c) / |Real.log y| / T / Real.pi := by
-    rw [abs_of_neg hL]
+  refine (perron_bound_of_side_bounds (T := T) hB hexpU ?_).trans_eq ?_
+  · filter_upwards [eventually_gt_atTop c] with U hcU
+    have hrect := rect_identity_lt_one hy hcU hc hT
+    rw [integral_eq_two_pi_mul_perronKernel y c T] at hrect
+    refine norm_le_of_rect_identity ?_
+      (horiz_side_bound_exact hy hcU.le hT (Or.inr rfl) hLne)
+      (horiz_side_bound_exact hy hcU.le hT (Or.inl rfl) hLne)
+      (vert_side_bound_right hy (hc.trans hcU) hT)
+    linear_combination -hrect
+  · rw [abs_of_neg hL]
     ring
-  rw [hC0] at hg
-  have hCf : Filter.Tendsto (fun _ : ℝ => ‖perronKernel y c T‖) Filter.atTop
-      (𝓝 ‖perronKernel y c T‖) := tendsto_const_nhds
-  have hle : (fun _ : ℝ => ‖perronKernel y c T‖) ≤ᶠ[Filter.atTop]
-      (fun U : ℝ => ((Real.exp (Real.log y * U) - Real.exp (Real.log y * c))
-        / Real.log y / T
-        + (Real.exp (Real.log y * U) - Real.exp (Real.log y * c)) / Real.log y / T
-        + 2 * T * (Real.exp (Real.log y * U) / U)) / (2 * Real.pi)) := by
-    filter_upwards [Filter.eventually_ge_atTop (max c 1 + 1)] with U hU
-    have hmax : max c 1 < U := lt_of_lt_of_le (lt_add_one _) hU
-    exact hperU U hmax
-  exact le_of_tendsto_of_tendsto hCf hg hle
 
 /-- **Truncated Perron formula.** Let $y > 0$ with $y \ne 1$, and let $c > 0$ and $T > 0$ be real
 numbers. Let $K(y, c, T) = \frac{1}{2\pi}\int_{-T}^{T} \frac{y^{c+it}}{c+it}\,dt$ be the truncated

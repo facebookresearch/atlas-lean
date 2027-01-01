@@ -81,8 +81,8 @@ private lemma pair_skew (ω : TwoCochain A L) (x y : L) : ω ![x, y] = -ω ![y, 
 section Differential
 
 variable (R : Type*) [CommRing R] {A L : Type*} [CommRing A] [Algebra R A]
-  [LieRing L] [Module A L] [LieRingModule L A] [LieRinehartRing A L] [LieAlgebra R L]
-  [LieRinehartAlgebra R A L]
+  [LieRing L] [Module A L] [LieRingModule L A] [LieAlgebra R L]
+  [IsScalarTower R A L] [LieModule R L A]
 
 private def lieTwo (ω : TwoCochain A L) : LieModule.Cohomology.twoCochain R L A :=
   ⟨{ toFun x :=
@@ -98,6 +98,7 @@ private def lieTwo (ω : TwoCochain A L) : LieModule.Cohomology.twoCochain R L A
        change ω ![r • x, y] = r • ω ![x, y]
        rw [← algebraMap_smul A r x, pair_smul_left, algebraMap_smul] }, twoCochain_apply_diag ω⟩
 
+omit [LieRingModule L A] [LieModule R L A] in
 private lemma lieTwo_apply (ω : TwoCochain A L) (x y : L) :
     lieTwo R ω x y = ω ![x, y] := rfl
 
@@ -122,6 +123,14 @@ private lemma value_diag (ω : TwoCochain A L) (x z : L) : value R ω x x z = 0 
     simpa only [zero_smul] using pair_smul_left ω 0 x z
   rw [hz]
   abel
+
+end Differential
+
+section Differential
+
+variable (R : Type*) [CommRing R] {A L : Type*} [CommRing A] [Algebra R A]
+  [LieRing L] [Module A L] [LieRingModule L A] [LieRinehartRing A L] [LieAlgebra R L]
+  [LieRinehartAlgebra R A L]
 
 private lemma value_smul_last (ω : TwoCochain A L) (a : A) (x y z : L) :
     value R ω x y (a • z) = a • value R ω x y z := by

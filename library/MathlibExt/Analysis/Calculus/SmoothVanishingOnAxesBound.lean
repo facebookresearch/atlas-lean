@@ -48,8 +48,9 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Smooth functions vanishing on the coordinate axes
 
-A smooth real-valued function that vanishes on both coordinate axes is bounded in absolute value
-by a constant times the product of the absolute coordinates on the open unit square.
+A twice continuously differentiable real-valued function that vanishes on both coordinate axes is
+bounded in absolute value by a constant times the product of the absolute coordinates on the open
+unit square.
 
 The inner product space import supplies the `NormedSpace ℝ ℝ` instance inferred in the original
 wanted statement via `RCLike.toInnerProductSpaceReal`.
@@ -63,9 +64,10 @@ open scoped ContDiff
 namespace MathlibExt.Analysis.Calculus.SmoothVanishingOnAxesBoundWanted
 
 /-- **Smooth functions vanishing on the axes are $O(|x|\,|y|)$ near the origin.** Let
-$f : \mathbb{R}^2 \to \mathbb{R}$ be infinitely differentiable with $f(x,y) = 0$ whenever $xy = 0$.
-Then there is a constant $C > 0$ such that $|f(x,y)| \le C\,|x|\,|y|$ for all real $x$ and $y$ with
-$|x| < 1$ and $|y| < 1$, that is, on the open unit ball of $\mathbb{R}^2$ for the maximum norm.
+$f : \mathbb{R}^2 \to \mathbb{R}$ be twice continuously differentiable ($C^2$) with $f(x,y) = 0$
+whenever $xy = 0$. Then there is a constant $C > 0$ such that $|f(x,y)| \le C\,|x|\,|y|$ for all
+real $x$ and $y$ with $|x| < 1$ and $|y| < 1$, that is, on the open unit ball of $\mathbb{R}^2$ for
+the maximum norm. The source's statement, for infinitely differentiable $f$, is a special case.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Real functions; Functions of
 several variables), `benchmark/level2/ma_proofbench_l2_01.lean` at
@@ -73,16 +75,15 @@ openbmb/ma-proofbench@31bab4c.
 -/
 theorem exists_abs_le_mul_abs_mul_abs_of_contDiff_of_eq_zero_on_axes
     (f : ℝ × ℝ → ℝ)
-    (hf : ContDiff ℝ (⊤ : ℕ∞) f)
+    (hf : ContDiff ℝ 2 f)
     (hzero : ∀ x y : ℝ, x * y = 0 → f (x, y) = 0) :
     ∃ C : ℝ, 0 < C ∧
       ∀ x y : ℝ, (x, y) ∈ Metric.ball (0 : ℝ × ℝ) 1 →
         |f (x, y)| ≤ C * |x| * |y| := by
   let dx : ℝ × ℝ → ℝ := fun p => fderiv ℝ f p (1, 0)
   let dy_dx : ℝ × ℝ → ℝ := fun p => fderiv ℝ dx p (0, 1)
-  have hf₂ : ContDiff ℝ 2 f := contDiff_infty.mp hf 2
   have hdx : ContDiff ℝ 1 dx :=
-    (hf₂.fderiv_right (m := 1) le_rfl).clm_apply contDiff_const
+    (hf.fderiv_right (m := 1) le_rfl).clm_apply contDiff_const
   have hdy_dx : Continuous dy_dx :=
     (hdx.continuous_fderiv one_ne_zero).clm_apply continuous_const
   have hderivX (x y : ℝ) : HasDerivAt (fun t => f (t, y)) (dx (x, y)) x :=

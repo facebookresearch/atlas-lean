@@ -14,7 +14,8 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # Sublevel sets of monotone quasiconvex compositions
 
-Let `g₁` be convex and `g₂` concave on a convex set `s`, and let `h : ℝ → ℝ → ℝ` be nondecreasing in its
+Let `g₁` be convex and `g₂` concave on a set `s` (convexity of `s` is part of `ConvexOn`),
+and let `h : ℝ → ℝ → ℝ` be nondecreasing in its
 first argument, nonincreasing in its second, and quasiconvex. Then every sublevel set
 `{x ∈ s | h (g₁ x) (g₂ x) ≤ r}` is convex.
 
@@ -27,10 +28,12 @@ first argument, nonincreasing in its second, and quasiconvex. Then every subleve
 
 namespace Convex
 
-/-- For convex `g₁`, concave `g₂` on a convex `s` and `h` nondecreasing in the first argument,
-nonincreasing in the second and quasiconvex, `{x ∈ s | h (g₁ x) (g₂ x) ≤ r}` is convex for every `r`. -/
+/-- For convex `g₁`, concave `g₂` on `s` and `h` nondecreasing in the first argument,
+nonincreasing in the second and quasiconvex, `{x ∈ s | h (g₁ x) (g₂ x) ≤ r}` is convex
+for every `r`.
+No separate convexity hypothesis on `s` is needed: `ConvexOn ℝ s g₁` already includes it. -/
 theorem convex_sep_comp_convexOn_concaveOn_le {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    {s : Set E} (hs : Convex ℝ s)
+    {s : Set E}
     {g₁ g₂ : E → ℝ} {h : ℝ → ℝ → ℝ}
     (hg₁ : ConvexOn ℝ s g₁)
     (hg₂ : ConcaveOn ℝ s g₂)
@@ -42,7 +45,7 @@ theorem convex_sep_comp_convexOn_concaveOn_le {E : Type*} [AddCommMonoid E] [Mod
   intro r x hx y hy a b ha hb hab
   obtain ⟨hxs, hxr⟩ := hx
   obtain ⟨hys, hyr⟩ := hy
-  refine ⟨hs hxs hys ha hb hab, ?_⟩
+  refine ⟨hg₁.1 hxs hys ha hb hab, ?_⟩
   have hg₁_ineq := hg₁.2 hxs hys ha hb hab
   have hg₂_ineq := hg₂.2 hxs hys ha hb hab
   simp only [smul_eq_mul] at hg₁_ineq hg₂_ineq

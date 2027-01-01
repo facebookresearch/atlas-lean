@@ -8,4 +8,4 @@ in the affirmative.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.75 (M. V. Neshchadim); resolution: D. J. Collins, Proc. London Math. Soc. (3) 36 (1978), no. 3, 480-493; V. A. Churkin, letter of 5 April 2006, as recorded in the Kourovka Archive, Kourovka Archive, Problem 16.75 (Yes, it can: for integers r, s with gcd(r, s) = 1, |r| ≠ |s| and r - s even, G = ⟨a, b | a⁻¹ b^r a = b^s⟩ is isomorphic to Aut(Aut(G)), Collins).
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 16.75 (M. V. Neshchadim) (not read; unverified); resolution: D. J. Collins, Proc. London Math. Soc. (3) 36 (1978), no. 3, 480-493 (not read; unverified); V. A. Churkin, letter of 5 April 2006 (not read; unverified). The group used in the Lean proof is derived here, not taken from these works.

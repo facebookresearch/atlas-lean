@@ -19,7 +19,7 @@ In particular the error vanishes for discrete contours approximating a fixed int
 ## Depends on
 
 - [Smirnov's separation events and color-switching identity](smirnov-color-switching-separation.md)
-- [Annulus-crossing bound for critical triangular site percolation](critical-triangular-site-annulus-crossing.md), for the exponent $\varepsilon$.
+- [Annulus-crossing bound for critical triangular site percolation](independent-fourfold-circuit-scales-give-a-power-bound.md), for the exponent $\varepsilon$.
 
 ## Proof depends on
 

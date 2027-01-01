@@ -29,8 +29,8 @@ monitoring objectives.
 
 `MathlibExt.Economics.FamilyFirmsWanted.founderManagement_payoffs_and_monitoring`
 proves payoff identities, participation, concavity, and clipped monitoring optimality for
-retained shares and diversion caps in `[0, 1]`, positive monitoring cost, net professional
-revenue exceeding family revenue, and `vM / k + c / vM < 1`. Monitoring feasibility and
+retained shares and diversion caps in `[0, 1]` and positive monitoring cost `k > 0`.
+Monitoring feasibility and
 optimality are conditional on nonnegative professional revenue. The proof uses quadratic
 payoff differences and separates monitoring below and above the cap. The private lemmas
 `MathlibExt.Economics.FamilyFirmsWanted.monitoring_le_optimum` and
@@ -99,7 +99,7 @@ At date 0 the founder chooses the management regime, retains `α ∈ [0, 1]`, an
 `1 - α` to dispersed risk-neutral shareholders at fair value. Family management has
 revenue `vF`, amenity `B`, and outside option zero. Professional management has revenue
 `vM`; its manager holds no shares, receives wage `w * vM`, and has outside utility `c`
-net of any management amenity. Net professional revenue exceeds family revenue.
+net of any management amenity.
 
 The controller diverts `φ * v`, leaving `(1 - φ) * v` for shareholders, with
 `φ ∈ [0, φbar]` and `φbar ∈ [0, 1]`. A lower cap protects a larger revenue fraction.
@@ -114,8 +114,8 @@ cost, subject to participation. The date-2 objective counts only the retained bl
 Monitoring beyond `φbar` cannot increase protected revenue. The uncapped quadratic
 is concave; when `vM ≥ 0`, its maximizer is `α * vM / k ≥ 0`, and the feasible choice
 is `min φbar (α * vM / k)`. Feasibility is stated separately from `IsMaxOn`.
-The restriction `vM / k + c / vM < 1` is retained verbatim; division has Lean's usual
-totalized meaning, and no additional assumption that `vM` is positive is imposed.
+Neither `vF < vM - c` nor `vM / k + c / vM < 1` is needed for these payoff, participation, and
+monitoring identities.
 
 Source: M. Burkart, F. Panunzi and A. Shleifer, "Family Firms", Journal of Finance
 58(5):2167–2201 (2003), doi:10.1111/1540-6261.00601. Locators refer to the authors'
@@ -125,8 +125,7 @@ II.A–B, pp. 12–16 (welfare, participation, monitoring choice and Assumption 
 public theorem founderManagement_payoffs_and_monitoring
     (α vF vM B c k w φbar : ℝ)
     (hα : α ∈ Set.Icc 0 1) (hφbar : φbar ∈ Set.Icc 0 1)
-    (hk : 0 < k) (hproductive : vF < vM - c)
-    (hparameters : vM / k + c / vM < 1) :
+    (hk : 0 < k) :
     (∀ v φ : ℝ, φ * v + (1 - φ) * v = v) ∧
     (∀ φ₁ φ₂ : ℝ, φ₁ ∈ Set.Icc 0 1 → φ₂ ∈ Set.Icc 0 1 → φ₁ ≤ φ₂ →
       1 - φ₂ ≤ 1 - φ₁) ∧
@@ -157,8 +156,6 @@ public theorem founderManagement_payoffs_and_monitoring
       IsMaxOn (cappedMonitoringPayoff α vM k w φbar) (Set.Icc 0 1)
         (min φbar (α * vM / k)))
  := by
-  have _ := hproductive
-  have _ := hparameters
   have hbelow (m : ℝ) (hm : m ≤ φbar) :
       cappedMonitoringPayoff α vM k w φbar m = monitoringPayoff α vM k w φbar m := by
     simp only [cappedMonitoringPayoff, monitoringPayoff, min_eq_left hm]

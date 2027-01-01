@@ -25,7 +25,7 @@ Truncating at order $n$ (dropping the last selection term) gives a closed tridia
 
 ## Proof depends on
 
-- [Process-level diffusion approximation](../../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-framework-process-level.md) for the Moran chain in a jump environment
+- [Process-level diffusion approximation](../../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-via-identified-limit-laws.md) for the Moran chain in a jump environment
 - [Itô's formula for continuous semimartingales](../../../../../Probability/stochastic-calculus/it-s-formula/ito-formula-for-continuous-semimartingales-bound.md) on the bounded frequency coordinates
 - [Martingale property for progressive integrands](../../../../../Probability/stochastic-calculus/it-integral/martingale-ito-integral-of-is-progressiv.md)
 - [Simpson drift decomposition](../simpson-drift-eq.md)

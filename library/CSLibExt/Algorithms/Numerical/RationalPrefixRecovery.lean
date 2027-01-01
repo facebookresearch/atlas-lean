@@ -46,10 +46,6 @@ theorem dyadicScale_pos (N : ℕ) : 0 < dyadicScale N := by
   rw [dyadicScale_eq]
   exact pow_pos (by decide : 0 < (2 : ℕ)) _
 
-/-- The dyadic denominator is at least the squared bound. -/
-theorem sq_le_dyadicScale (N : ℕ) : N ^ 2 ≤ dyadicScale N :=
-  (prefixBitCount_le_iff N (prefixBitCount N)).mp le_rfl
-
 /-- The integer value of the fixed-length binary prefix of `j / r` for `j < r`. -/
 def prefixValue (N j r : ℕ) : ℕ := j * dyadicScale N / r
 

@@ -12,12 +12,16 @@ Let $f,g\in\mathbb R[t]$. Call a univariate polynomial stable if it has no zero 
 
 ## Proof depends on
 
-- The univariate interlacing and Wronskian criterion for proper position, including zero and proportional polynomials.
-- The Hermite–Biehler theorem relating this order to stability of a complex polynomial.
+- [Modulus comparison after reflecting roots across the real axis](../modulus-after-reflecting-polynomial-roots.md), applied to the stable complex combination.
+- [Continuous evaluation of a polynomial](../../../Topology/topological-rings-fields/continuity-of-polynomial-evaluation/continuous-evaluation-of-a-polynomial.md), along a segment in the upper half-plane.
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md), to exclude a sign change of the imaginary part of $f/g$ for independent inputs.
+- [Proper position of two real polynomials](../real-rooted-polynomials/generalized-laguerre-multiplier-sequences/proper-position-in-one-variable.md), for the alternative interlacing criterion with its Wronskian sign and zero convention.
+- [The Hermite–Biehler test for proper position](../real-rooted-polynomials/generalized-laguerre-multiplier-sequences/hermite-biehler-for-proper-position.md), for the alternative formulation in terms of the two orders.
 
 ## Expansion
 
-Formalize the univariate proper-position criterion and the real-pencil theorem, with a separate case for two zero inputs. Use the Hermite–Biehler equivalence to express each order as a stability condition.
+Separate proportional inputs, including one or two zero polynomials, from independent inputs.
+Check the proper-position formulation and the zero convention against the cited theorems.
 
 ## Sources
 

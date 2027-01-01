@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree
+import Mathlib.Data.List.Sort
 
 /-!
 # Binary search tree deletion
@@ -255,18 +256,6 @@ public theorem ordered_delete {α : Type u} [LinearOrder α] {x : α}
           lt_trans ((all_iff_forall_mem.mp hAllLeft) a ha)
             ((all_iff_forall_mem.mp hAllRight) b hb))
 
-private theorem erase_cons_tail_of_ne {α : Type u} [LinearOrder α] {a b : α}
-    {l : List α} (h : b ≠ a) : (b :: l).erase a = b :: l.erase a :=
-  List.erase_cons_tail (fun hb => h (beq_iff_eq.mp hb))
-
-private theorem erase_append_of_not_mem_right {α : Type u} [LinearOrder α]
-    {x : α} {left right : List α} (hx : x ∉ right) :
-    (left ++ right).erase x = left.erase x ++ right := by
-  by_cases hxLeft : x ∈ left
-  · rw [List.erase_append, ite_eq_left hxLeft]
-  · rw [List.erase_append, ite_eq_right hxLeft, List.erase_of_not_mem hx,
-      List.erase_of_not_mem hxLeft]
-
 /--
 **Inorder traversal after deletion.** If $t$ is an ordered binary search tree over a linearly
 ordered type and $x$ is a key, then the inorder traversal of the tree obtained by deleting $x$
@@ -276,41 +265,10 @@ inorder traversal of $t$ itself if $x$ does not occur in it).
 public theorem inorder_delete {α : Type u} [LinearOrder α] {x : α}
     {tree : BinaryTree α} (hTree : Ordered tree) :
     inorder (delete x tree) = (inorder tree).erase x := by
-  induction tree with
-  | nil => simp [delete]
-  | node key left right ihLeft ihRight =>
-    rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
-    · have hxRight : x ∉ inorder right := by
-        rw [mem_inorder]
-        intro hx
-        exact lt_asymm hxKey ((all_iff_forall_mem.mp hAllRight) x hx)
-      have hxCons : x ∉ key :: inorder right := by
-        intro hx
-        rw [List.mem_cons] at hx
-        rcases hx with hx | hx
-        · exact ne_of_lt hxKey hx
-        · exact hxRight hx
-      simp only [delete, ite_eq_left hxKey, inorder_node, ihLeft hLeft]
-      exact (erase_append_of_not_mem_right hxCons).symm
-    · by_cases hKeyX : key < x
-      · have hxLeft : x ∉ inorder left := by
-          rw [mem_inorder]
-          intro hx
-          exact lt_asymm hKeyX ((all_iff_forall_mem.mp hAllLeft) x hx)
-        simp only [delete, ite_eq_right hxKey, ite_eq_left hKeyX, inorder_node,
-          ihRight hRight]
-        rw [List.erase_append_right _ hxLeft,
-          erase_cons_tail_of_ne (ne_of_lt hKeyX)]
-      · have hxEq : x = key :=
-          le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
-        subst x
-        have hKeyLeft : key ∉ inorder left := by
-          rw [mem_inorder]
-          intro hx
-          exact lt_irrefl key ((all_iff_forall_mem.mp hAllLeft) key hx)
-        simp only [delete, ite_eq_right hxKey, inorder_join, inorder_node]
-        rw [List.erase_append_right _ hKeyLeft, List.erase_cons_head]
+  apply List.Pairwise.eq_of_mem_iff (ordered_inorder (ordered_delete hTree))
+    ((ordered_inorder hTree).erase x)
+  intro y
+  rw [mem_inorder, mem_delete hTree, (inorder_nodup hTree).mem_erase_iff, mem_inorder, and_comm]
 
 end BinarySearchTree
 end Cslib.Algorithms.Lean

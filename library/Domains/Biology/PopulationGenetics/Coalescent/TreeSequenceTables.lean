@@ -96,8 +96,20 @@ of equal times; the recording here asks for parents born strictly earlier, as co
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.TreeSequenceTables
 
--- An edge `(ℓ, r, p, c)`: on the half-open genomic interval `[ℓ, r)`, the child node `c` inherits
--- from the parent node `p`. Nodes are named by their rows in the node table.
+/-- **Edge of an edge table.** An edge $(\ell, r, p, c)$: on the half-open genomic interval
+$[\ell, r)$, node $c$ inherits from parent node $p$.
+
+In the definition below the nodes $p$ and $c$ are named by their rows in the node table. Allowing
+any real ends $\ell$ and $r$ is introduced here; the page's setting $0 \le \ell < r \le L$ on the
+genome $[0, L)$, which the tables impose on every edge they list, is the intended one.
+
+Source: as defined on the repository page `valid-node-and-edge-tables.md` in the folder
+`tree-sequence-recording-and-simplification/` of
+`graph/roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/`, which
+credits [J. Kelleher, K. R. Thornton, J. Ashander and P. L. Ralph, *Efficient pedigree recording for
+fast population genetics simulation*][kelleher2018efficient] (sections "Tables for succinct tree
+sequences" (subsection "Validity of a set of tables"), "Recording the pedigree in forwards time"
+(Algorithm W) and "Essential steps in tree sequence recording") (not read; unverified). -/
 structure Edge where
   /-- The left end `ℓ` of the genomic interval. -/
   left : ℝ
@@ -108,15 +120,35 @@ structure Edge where
   /-- The child node `c`. -/
   child : ℕ
 
--- A site: a position on the genome and an ancestral state.
+/-- **Site.** A site of a site table has a position on the genome and an ancestral state, an
+element of a type $S$ of allelic states.
+
+Source: as defined on the repository page `valid-node-and-edge-tables.md` in the folder
+`tree-sequence-recording-and-simplification/` of
+`graph/roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/`, which
+credits [J. Kelleher, K. R. Thornton, J. Ashander and P. L. Ralph, *Efficient pedigree recording for
+fast population genetics simulation*][kelleher2018efficient] (sections "Tables for succinct tree
+sequences" (subsection "Validity of a set of tables"), "Recording the pedigree in forwards time"
+(Algorithm W) and "Essential steps in tree sequence recording") (not read; unverified). -/
 structure Site (S : Type*) where
   /-- The position of the site. -/
   position : ℝ
   /-- The ancestral state. -/
   ancestralState : S
 
--- A mutation: a site, by its row in the site table, the first node to carry the mutation, by its
--- row in the node table, and a derived state.
+/-- **Mutation.** A mutation of a mutation table names a site, the first node to carry it, and a
+derived state, an element of a type $S$ of allelic states.
+
+In the definition below the site and the node are named by their rows in the site table and the
+node table.
+
+Source: as defined on the repository page `valid-node-and-edge-tables.md` in the folder
+`tree-sequence-recording-and-simplification/` of
+`graph/roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/`, which
+credits [J. Kelleher, K. R. Thornton, J. Ashander and P. L. Ralph, *Efficient pedigree recording for
+fast population genetics simulation*][kelleher2018efficient] (sections "Tables for succinct tree
+sequences" (subsection "Validity of a set of tables"), "Recording the pedigree in forwards time"
+(Algorithm W) and "Essential steps in tree sequence recording") (not read; unverified). -/
 structure Mutation (S : Type*) where
   /-- The site of the mutation, as a row of the site table. -/
   site : ℕ
@@ -305,9 +337,21 @@ theorem isValid_mapTimes_iff {T : Tables S} {g : ℝ → ℝ} (hg : StrictAnti g
 
 /-! ### Forward-time recording -/
 
--- Recording a new genome: its birth time `t` is appended to the node table, as the new node
--- `u = T.nodes.length`, and the edges `newEdges`, each with child `u`, a parent among the
--- existing rows and `0 ≤ ℓ < r ≤ L`, are appended to the edge table.
+/-- **Recording a new genome.** In forward-time recording, tree sequence tables on a genome
+$[0, L)$ record a new genome by appending one row: its birth time $t$ to the node table, as the new
+node $u$ (the next row), and one edge $(\ell, r, p, u)$ per parental segment it inherits to the
+edge table, each with a parent $p$ among the existing nodes and $0 \le \ell < r \le L$.
+
+Allowing any real birth time $t$ and any list of such edges is introduced here; the page's setting,
+one edge per parental segment that the new genome inherits, is the intended one.
+
+Source: as defined on the repository page `valid-node-and-edge-tables.md` in the folder
+`tree-sequence-recording-and-simplification/` of
+`graph/roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/`, which
+credits [J. Kelleher, K. R. Thornton, J. Ashander and P. L. Ralph, *Efficient pedigree recording for
+fast population genetics simulation*][kelleher2018efficient] (sections "Tables for succinct tree
+sequences" (subsection "Validity of a set of tables"), "Recording the pedigree in forwards time"
+(Algorithm W) and "Essential steps in tree sequence recording") (not read; unverified). -/
 def addGenome (T : Tables S) (t : ℝ) (newEdges : List Edge)
     (h : ∀ e ∈ newEdges, e.child = T.nodes.length ∧ e.parent < T.nodes.length ∧
       0 ≤ e.left ∧ e.left < e.right ∧ e.right ≤ T.seqLength) : Tables S where
@@ -334,8 +378,22 @@ def addGenome (T : Tables S) (t : ℝ) (newEdges : List Edge)
     obtain ⟨h₁, h₂⟩ := T.mutation_row m hm
     exact ⟨h₁, by omega⟩
 
--- Recording new sites, each at a position in `[0, L)`, and new mutations, each naming a row of
--- the extended site table and a row of the node table.
+/-- **Recording new mutations.** In forward-time recording, new mutations go in the site and
+mutation tables at the node where they arise: tree sequence tables on a genome $[0, L)$ record new
+sites, each at a position in $[0, L)$, by appending them to the site table, and new mutations, each
+naming a site of the extended site table, the node where it arises and a derived state, by
+appending them to the mutation table. The node and edge tables are unchanged.
+
+In the definition below the sites and nodes are named by their rows in the site table and the node
+table.
+
+Source: as defined on the repository page `valid-node-and-edge-tables.md` in the folder
+`tree-sequence-recording-and-simplification/` of
+`graph/roadmap/Biology/coalescent-theory/genomic-inference-of-genealogies-and-demography/`, which
+credits [J. Kelleher, K. R. Thornton, J. Ashander and P. L. Ralph, *Efficient pedigree recording for
+fast population genetics simulation*][kelleher2018efficient] (sections "Tables for succinct tree
+sequences" (subsection "Validity of a set of tables"), "Recording the pedigree in forwards time"
+(Algorithm W) and "Essential steps in tree sequence recording") (not read; unverified). -/
 def addMutations (T : Tables S) (newSites : List (Site S)) (newMutations : List (Mutation S))
     (hs : ∀ s ∈ newSites, 0 ≤ s.position ∧ s.position < T.seqLength)
     (hm : ∀ m ∈ newMutations,

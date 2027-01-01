@@ -12,6 +12,7 @@ Weakening (C2) to require only that each definable query be decidable in polynom
 ## Depends on
 
 - [Logics on finite structures as query languages](finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics capturing PTIME on a class of structures](logics-capturing-ptime.md)
 - [The complexity class P](../../complexity-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
@@ -20,15 +21,15 @@ None.
 
 ## Expansion
 
-This node records an open question, not a proved theorem. A good expansion adds separate settled pages for: the formalization of abstract logics satisfying (L1), (L2), (C1), and (C2); the equivalence between Gurevich's question and Chandra and Harel's effective enumeration of polynomial-time queries; the Cai–Fürer–Immerman separation of fixed-point logic with counting from PTIME; positive capturing theorems on restricted graph classes (such as ordered structures via Immerman–Vardi and minor-closed classes via Grohe); and Choiceless Polynomial Time with counting (CPT) as a candidate logic, together with its symmetry-based limitations. This page stays a question until a settling source resolves it.
+This node records an open question, not a proved theorem. Separate pages state the [abstract logics and the capturing conditions](logics-capturing-ptime.md), the [Cai–Fürer–Immerman separation of fixed-point logic with counting from PTIME](fixed-point-logic-with-counting-does-not-capture-ptime.md) and [capturing theorems for fixed-point logic with counting on restricted classes](fixed-point-logic-with-counting-on-restricted-classes.md). A good expansion still adds settled pages for: the equivalence between Gurevich's question and Chandra and Harel's effective enumeration of polynomial-time queries; capturing on all minor-closed classes; and Choiceless Polynomial Time with counting (CPT) as a candidate logic, together with its symmetry-based limitations. This page stays a question until a settling source resolves it.
 
 ## What would settle it
 
-Either a concrete logic $\mathcal{L}$ satisfying (L1), (L2), (C1), and (C2) for all finite relational vocabularies $\tau$, or a proof that no such logic exists. Capturing PTIME on ordered structures or on proper graph classes, or capturing PTIME under the non-effective condition (C2''), does not settle the general question.
+Either a concrete logic $\mathcal{L}$ satisfying (L1), (L2), (C1), and (C2) for all finite relational vocabularies $\tau$, or a proof that no such logic exists. [Capturing PTIME on ordered structures](immerman-vardi-theorem/immerman-vardi.md) or on proper graph classes, or capturing PTIME under the non-effective condition (C2''), does not settle the general question.
 
 ## Status
 
-The cited sources pose this as an open question in the versions cited; this page does not certify its present status. Grohe surveys negative results for fixed-point logics and positive capturing theorems on restricted graph classes. Pago notes that whether Choiceless Polynomial Time with counting (CPT) captures all of PTIME also remains open after more than twenty years, and proves symmetry obstructions against solving Cai–Fürer–Immerman queries on unordered hypercubes by logarithmic colour-class preorders in CPT.
+The cited sources pose this as an open question in the versions cited; this page does not certify its present status. Grohe surveys negative results for fixed-point logics, such as the [Cai–Fürer–Immerman query outside FP+C](fixed-point-logic-with-counting-does-not-capture-ptime.md), and [positive capturing theorems on restricted graph classes](fixed-point-logic-with-counting-on-restricted-classes.md). Pago notes that whether Choiceless Polynomial Time with counting (CPT) captures all of PTIME also remains open after more than twenty years, and proves symmetry obstructions against solving Cai–Fürer–Immerman queries on unordered hypercubes by logarithmic colour-class preorders in CPT.
 
 ## Sources
 

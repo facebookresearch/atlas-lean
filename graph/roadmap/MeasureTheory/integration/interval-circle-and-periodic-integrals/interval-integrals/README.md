@@ -14,4 +14,6 @@
 - [A positive zero of the running integral](exists-pos-integral-eq-zero.md)
 - [Exactly one positive zero](exists-unique-pos-integral-eq-zero.md)
 - [Continuous linear maps commute with interval integrals](continuous-linear-maps-commute-with-interval-integrals.md)
+- [Subtracting interval integrals at four endpoints](subtracting-interval-integrals-at-four-endpoints.md)
 - [Strict comparison of interval integrals](strict-comparison-of-interval-integrals.md)
+- [Interval integral of a finite sum](interval-integral-of-a-finite-sum.md)

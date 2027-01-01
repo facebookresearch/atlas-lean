@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/equality-atoms.md"}], "id": "af_1bacee247f9afe1804d6af28", "object": [{"location": {"declaration": "Cslib.Automata.Register.eqStructure"}}]}

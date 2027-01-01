@@ -1,1 +1,1 @@
-{"module": "Mathlib/FieldTheory/Normal/Basic", "title": "Normal field extensions", "to": "FieldTheory/extensions-and-closure"}
+{"module": "Mathlib/FieldTheory/Normal/Basic", "title": "A finite normal extension is a splitting field", "to": "FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields"}

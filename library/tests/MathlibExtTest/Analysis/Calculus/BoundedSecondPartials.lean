@@ -38,14 +38,14 @@ private lemma second (i j : Fin 2) (x : Plane) :
 private lemma bound (i j : Fin 2) (x : Plane) : |H i j x| ≤ (M i j : ℝ) := by
   by_cases hij : i = j <;> simp [H, M, hij]
 
--- The textbook criterion accepts separate bounds, here zero for the pure partials and one
--- for the two mixed partials. The inputs are the actual iterated coordinate derivatives.
+-- The criterion needs bounds only for the two mixed partials, here one each. The inputs are
+-- the actual iterated coordinate derivatives.
 example : ContDiff ℝ 1 cross := by
   have he (i : Fin 2) : (fun p => lineDeriv ℝ cross p (Pi.single i 1)) = g i :=
     funext fun x => (first i x).lineDeriv
   apply contDiff_of_bounded_second_partials (fun i x => (first i x).lineDifferentiableAt)
   · intro i j x; rw [he]; exact (second i j x).lineDifferentiableAt
-  · intro i j; refine ⟨M i j, fun x => ?_⟩
+  · intro i j _; refine ⟨M i j, fun x => ?_⟩
     rw [he, (second i j x).lineDeriv]; exact bound i j x
 
 example : LipschitzWith 2 (fderiv ℝ cross) := by

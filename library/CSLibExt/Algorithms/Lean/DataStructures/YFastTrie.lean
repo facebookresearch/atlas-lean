@@ -58,108 +58,6 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean
 
-/-- A nonempty list has a last element. -/
-private theorem getLast?_isSome {α : Type*} :
-    ∀ {l : List α}, l ≠ [] → ∃ r, l.getLast? = some r
-  | [], h => absurd rfl h
-  | [a], _ => ⟨a, rfl⟩
-  | _ :: b :: l, _ => getLast?_isSome (l := b :: l) (by simp)
-
-/-- The last element of a weakly sorted list is a member and an upper bound. -/
-private theorem getLast?_mem_le {α : Type*} [Preorder α] {l : List α}
-    (hsorted : l.Pairwise (· ≤ ·)) {r : α} (hr : l.getLast? = some r) :
-    r ∈ l ∧ ∀ a ∈ l, a ≤ r := by
-  induction l with
-  | nil => simp at hr
-  | cons a l ih =>
-      cases l with
-      | nil =>
-          have har : a = r := by simpa using hr
-          subst har
-          simp
-      | cons b l =>
-          have hlast : (a :: b :: l).getLast? = (b :: l).getLast? := rfl
-          rw [hlast] at hr
-          obtain ⟨head_le, tail_sorted⟩ := List.pairwise_cons.mp hsorted
-          obtain ⟨hr_mem, hr_le⟩ := ih tail_sorted hr
-          refine ⟨List.mem_cons_of_mem a hr_mem, fun x hx => ?_⟩
-          rw [List.mem_cons] at hx
-          rcases hx with rfl | hx
-          · exact head_le r hr_mem
-          · exact hr_le x hx
-
-/-- Scanning a sorted list for the first element above `x` returns the least such
-element when it succeeds. -/
-private theorem find?_succ_some {α : Type*} [LinearOrder α] {l : List α}
-    (hsorted : l.Pairwise (· ≤ ·)) {x y : α}
-    (h : l.find? (fun z => decide (x < z)) = some y) :
-    y ∈ l ∧ x < y ∧ ∀ z ∈ l, x < z → y ≤ z := by
-  induction l with
-  | nil => simp at h
-  | cons a l ih =>
-      obtain ⟨head_le, tail_sorted⟩ := List.pairwise_cons.mp hsorted
-      by_cases hxa : x < a
-      · have hfind : (a :: l).find? (fun z => decide (x < z)) = some a := by
-          simp [hxa]
-        rw [hfind] at h
-        have hay : a = y := Option.some.inj h
-        subst hay
-        refine ⟨List.mem_cons_self, hxa, fun z hz _ => ?_⟩
-        rw [List.mem_cons] at hz
-        rcases hz with rfl | hz
-        · exact le_rfl
-        · exact head_le z hz
-      · have hfind : (a :: l).find? (fun z => decide (x < z)) =
-            l.find? (fun z => decide (x < z)) := by
-          simp [hxa]
-        rw [hfind] at h
-        obtain ⟨hy_mem, hxy, hy_least⟩ := ih tail_sorted h
-        refine ⟨List.mem_cons_of_mem a hy_mem, hxy, fun z hz hxz => ?_⟩
-        rw [List.mem_cons] at hz
-        rcases hz with rfl | hz
-        · exact (hxa hxz).elim
-        · exact hy_least z hz hxz
-
-/-- Scanning fails exactly when no element is above the query. -/
-private theorem find?_succ_none {α : Type*} [LinearOrder α] {l : List α} {x : α}
-    (h : l.find? (fun z => decide (x < z)) = none) : ∀ z ∈ l, ¬ x < z := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-      by_cases hxa : x < a
-      · have hfind : (a :: l).find? (fun z => decide (x < z)) = some a := by
-          simp [hxa]
-        rw [hfind] at h
-        simp at h
-      · have hfind : (a :: l).find? (fun z => decide (x < z)) =
-            l.find? (fun z => decide (x < z)) := by
-          simp [hxa]
-        rw [hfind] at h
-        intro z hz
-        rw [List.mem_cons] at hz
-        rcases hz with rfl | hz
-        · exact hxa
-        · exact ih h z hz
-
-/-- If some element of a list satisfies a boolean predicate, `find?` returns one. -/
-private theorem find?_spec_of_exists {α : Type*} {p : α → Bool} {l : List α}
-    (h : ∃ a ∈ l, p a = true) : ∃ a, l.find? p = some a ∧ a ∈ l ∧ p a = true := by
-  induction l with
-  | nil => simp at h
-  | cons a l ih =>
-      cases hpa : p a with
-      | true => exact ⟨a, by simp [hpa], List.mem_cons_self, hpa⟩
-      | false =>
-          obtain ⟨b, hb_mem, hb⟩ := h
-          have hb' : ∃ c ∈ l, p c = true := by
-            rw [List.mem_cons] at hb_mem
-            rcases hb_mem with rfl | hb_mem
-            · rw [hpa] at hb
-              simp at hb
-            · exact ⟨b, hb_mem, hb⟩
-          obtain ⟨c, hc, hc_mem, hc_p⟩ := ih hb'
-          exact ⟨c, by simp [hpa, hc], List.mem_cons_of_mem a hc_mem, hc_p⟩
-
 /-- **Grouped y-fast trie.** For natural numbers $w$ and $B$, a grouped y-fast trie over $w$-bit
 keys with group bound $B$ consists of an x-fast trie over $w$-bit keys, which holds the
 representatives, and a list of groups, each a list of $w$-bit keys. The structure itself imposes
@@ -212,9 +110,10 @@ private theorem Valid.group_last_spec {w B : Nat} {t : GroupedYFastTrie w B}
     (hv : t.Valid) {g : List (Fin (2 ^ w))} (hg : g ∈ t.groups) :
     ∃ r, g.getLast? = some r ∧ r ∈ g ∧ (∀ a ∈ g, a ≤ r) ∧ r ∈ t.reps.contents := by
   obtain ⟨hne, -, hsorted⟩ := hv.2.2.1 g hg
-  obtain ⟨r, hr⟩ := getLast?_isSome hne
-  obtain ⟨hr_mem, hr_le⟩ := getLast?_mem_le (hsorted.imp (fun h => h.le)) hr
-  exact ⟨r, hr, hr_mem, hr_le, (hv.2.1 r).mpr ⟨g, hg, hr⟩⟩
+  have hr := List.getLast?_eq_some_getLast hne
+  have hle : g.Pairwise (· ≤ ·) := hsorted.imp fun h => h.le
+  exact ⟨g.getLast hne, hr, List.getLast_mem hne, fun _ ha => hle.rel_getLast ha,
+    (hv.2.1 _).mpr ⟨g, hg, hr⟩⟩
 
 /-- Two groups of an ordered group list are equal or lie in disjoint order. -/
 private theorem groupOrdered_trichotomy {w : Nat} {gs : List (List (Fin (2 ^ w)))}
@@ -244,16 +143,12 @@ public def findGroup {w B : Nat} (t : GroupedYFastTrie w B) (r : Fin (2 ^ w)) :
 private theorem findGroup_spec {w B : Nat} {t : GroupedYFastTrie w B} (hv : t.Valid)
     {r : Fin (2 ^ w)} (hr : r ∈ t.reps.contents) :
     t.findGroup r ∈ t.groups ∧ (t.findGroup r).getLast? = some r := by
-  obtain ⟨g, hg_mem, hg_last⟩ := (hv.2.1 r).mp hr
-  have hex : ∃ g' ∈ t.groups, (fun g => decide (g.getLast? = some r)) g' = true :=
-    ⟨g, hg_mem, by simp [hg_last]⟩
-  obtain ⟨g', hg'_find, hg'_mem, hg'_p⟩ := find?_spec_of_exists hex
-  have hg'_last : g'.getLast? = some r := of_decide_eq_true hg'_p
-  have hfg : t.findGroup r = g' := by
-    rw [findGroup, hg'_find]
-    rfl
-  rw [hfg]
-  exact ⟨hg'_mem, hg'_last⟩
+  have hex : (t.groups.find? (fun g => decide (g.getLast? = some r))).isSome := by
+    simpa only [List.find?_isSome, decide_eq_true_eq] using (hv.2.1 r).mp hr
+  obtain ⟨g, hg⟩ := Option.isSome_iff_exists.mp hex
+  have hlast := List.find?_some hg
+  rw [findGroup, hg]
+  exact ⟨List.mem_of_find?_eq_some hg, of_decide_eq_true hlast⟩
 
 /-- **Least representative at or above a key.** For a grouped y-fast trie $t$ and a key $x$,
 the result is $x$ itself if the membership test of the representative x-fast trie of $t$ (a
@@ -366,65 +261,6 @@ public def successor {w B : Nat} (t : GroupedYFastTrie w B) (x : Fin (2 ^ w)) :
   | none => none
   | some r => (t.findGroup r).find? (fun z => decide (x < z))
 
-/-- **Successor query returns the least larger stored key.** Let $t$ be a valid grouped y-fast
-trie and let $x$, $y$ be keys. The successor query for $x$ in $t$ returns $y$ if and only if
-$y$ is stored in $t$, $x < y$, and $y \le z$ for every key $z$ stored in $t$ with $x < z$. -/
-public theorem successor_eq_some_iff {w B : Nat} {t : GroupedYFastTrie w B}
-    (hv : t.Valid) (x y : Fin (2 ^ w)) :
-    t.successor x = some y ↔
-      y ∈ t.contents ∧ x < y ∧ ∀ z ∈ t.contents, x < z → y ≤ z := by
-  constructor
-  · intro h
-    cases hrep : t.reps.successor x with
-    | none => simp [successor, hrep] at h
-    | some r =>
-        have hfind : (t.findGroup r).find? (fun z => decide (x < z)) = some y := by
-          simpa [successor, hrep] using h
-        obtain ⟨hr_reps, -, hr_least⟩ :=
-          (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
-        obtain ⟨hg_mem, hr_mem, hsorted⟩ := hv.mem_findGroup hr_reps
-        obtain ⟨hy_mem, hxy, hy_least⟩ :=
-          find?_succ_some (hsorted.imp (fun hh => hh.le)) hfind
-        refine ⟨(mem_contents_iff t y).mpr ⟨t.findGroup r, hg_mem, hy_mem⟩, hxy, ?_⟩
-        intro z hz hxz
-        obtain ⟨g', hg'_mem, hzg'⟩ := (mem_contents_iff t z).mp hz
-        obtain ⟨r', -, hr'_mem, hr'_le, hr'_reps⟩ := hv.group_last_spec hg'_mem
-        have hr_le_r' : r ≤ r' := hr_least r' hr'_reps (hxz.trans_le (hr'_le z hzg'))
-        rcases groupOrdered_trichotomy hv.2.2.2 hg_mem hg'_mem with heq | hlt | hgt
-        · exact hy_least z (heq.symm ▸ hzg') hxz
-        · exact (hlt y hy_mem z hzg').le
-        · exact absurd (hgt r' hr'_mem r hr_mem) (not_lt_of_ge hr_le_r')
-  · rintro ⟨hy_contents, hxy, hy_least⟩
-    obtain ⟨g₀, hg₀_mem, hyg₀⟩ := (mem_contents_iff t y).mp hy_contents
-    obtain ⟨r₀, -, hr₀_mem, hr₀_le, hr₀_reps⟩ := hv.group_last_spec hg₀_mem
-    have hx_lt_r₀ : x < r₀ := hxy.trans_le (hr₀_le y hyg₀)
-    obtain ⟨r, hrep⟩ : ∃ r, t.reps.successor x = some r := by
-      cases hrep : t.reps.successor x with
-      | some r => exact ⟨r, rfl⟩
-      | none =>
-          exact absurd hx_lt_r₀
-            ((XFastTrie.successor_eq_none_iff t.reps x).mp hrep r₀ hr₀_reps)
-    obtain ⟨hr_reps, hxr, hr_least⟩ :=
-      (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
-    have hr_le_r₀ : r ≤ r₀ := hr_least r₀ hr₀_reps hx_lt_r₀
-    obtain ⟨hg_mem, hr_mem, hsorted⟩ := hv.mem_findGroup hr_reps
-    have hsorted_le := hsorted.imp (fun hh => hh.le)
-    obtain ⟨y', hfind⟩ :
-        ∃ y', (t.findGroup r).find? (fun z => decide (x < z)) = some y' := by
-      cases hfind : (t.findGroup r).find? (fun z => decide (x < z)) with
-      | some y' => exact ⟨y', rfl⟩
-      | none => exact absurd hxr (find?_succ_none hfind r hr_mem)
-    obtain ⟨hy'_mem, hxy', hy'_least⟩ := find?_succ_some hsorted_le hfind
-    have hy_le_y' : y ≤ y' :=
-      hy_least y' ((mem_contents_iff t y').mpr ⟨t.findGroup r, hg_mem, hy'_mem⟩) hxy'
-    have hy'_le_y : y' ≤ y := by
-      rcases groupOrdered_trichotomy hv.2.2.2 hg_mem hg₀_mem with heq | hlt | hgt
-      · exact hy'_least y (heq.symm ▸ hyg₀) hxy
-      · exact (hlt y' hy'_mem y hyg₀).le
-      · exact absurd (hgt r₀ hr₀_mem r hr_mem) (not_lt_of_ge hr_le_r₀)
-    have hyy : y' = y := le_antisymm hy'_le_y hy_le_y'
-    simp [successor, hrep, hfind, hyy]
-
 /-- **Successor query fails exactly when no larger key is stored.** Let $t$ be a valid grouped
 y-fast trie and $x$ a key. The successor query for $x$ in $t$ returns nothing if and only if no
 key stored in $t$ is greater than $x$. -/
@@ -446,7 +282,7 @@ public theorem successor_eq_none_iff {w B : Nat} {t : GroupedYFastTrie w B}
         obtain ⟨hr_reps, hxr, -⟩ :=
           (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
         obtain ⟨-, hr_mem, -⟩ := hv.mem_findGroup hr_reps
-        exact find?_succ_none hfind r hr_mem hxr
+        exact List.find?_eq_none.mp hfind r hr_mem (decide_eq_true hxr)
   · intro h
     cases hrep : t.reps.successor x with
     | none => simp [successor, hrep]
@@ -456,6 +292,47 @@ public theorem successor_eq_none_iff {w B : Nat} {t : GroupedYFastTrie w B}
         obtain ⟨hg_mem, hr_mem, -⟩ := hv.mem_findGroup hr_reps
         exact absurd hxr
           (h r ((mem_contents_iff t r).mpr ⟨t.findGroup r, hg_mem, hr_mem⟩))
+
+/-- **Successor query returns the least larger stored key.** Let $t$ be a valid grouped y-fast
+trie and let $x$, $y$ be keys. The successor query for $x$ in $t$ returns $y$ if and only if
+$y$ is stored in $t$, $x < y$, and $y \le z$ for every key $z$ stored in $t$ with $x < z$. -/
+public theorem successor_eq_some_iff {w B : Nat} {t : GroupedYFastTrie w B}
+    (hv : t.Valid) (x y : Fin (2 ^ w)) :
+    t.successor x = some y ↔
+      y ∈ t.contents ∧ x < y ∧ ∀ z ∈ t.contents, x < z → y ≤ z := by
+  have least (y : Fin (2 ^ w)) (h : t.successor x = some y) :
+      y ∈ t.contents ∧ x < y ∧ ∀ z ∈ t.contents, x < z → y ≤ z := by
+    cases hrep : t.reps.successor x with
+    | none => simp [successor, hrep] at h
+    | some r =>
+        have hfind : (t.findGroup r).find? (fun z => decide (x < z)) = some y := by
+          simpa [successor, hrep] using h
+        obtain ⟨hr_reps, -, hr_least⟩ :=
+          (XFastTrie.successor_eq_some_iff t.reps x r).mp hrep
+        obtain ⟨hg_mem, hr_mem, hsorted⟩ := hv.mem_findGroup hr_reps
+        have hy_mem := List.mem_of_find?_eq_some hfind
+        obtain ⟨hxy, before, after, hsplit, hbefore⟩ := List.find?_eq_some_iff_append.mp hfind
+        refine ⟨(mem_contents_iff t y).mpr ⟨_, hg_mem, hy_mem⟩, of_decide_eq_true hxy, ?_⟩
+        intro z hz hxz
+        obtain ⟨g', hg'_mem, hzg'⟩ := (mem_contents_iff t z).mp hz
+        obtain ⟨r', -, hr'_mem, hr'_le, hr'_reps⟩ := hv.group_last_spec hg'_mem
+        have hr_le_r' : r ≤ r' := hr_least r' hr'_reps (hxz.trans_le (hr'_le z hzg'))
+        rcases groupOrdered_trichotomy hv.2.2.2 hg_mem hg'_mem with heq | hlt | hgt
+        · rw [← heq, hsplit, List.mem_append, List.mem_cons] at hzg'
+          rcases hzg' with hz' | rfl | hz'
+          · have := hbefore z hz'
+            simp [hxz] at this
+          · exact le_rfl
+          · rw [hsplit, List.pairwise_append, List.pairwise_cons] at hsorted
+            exact (hsorted.2.1.1 z hz').le
+        · exact (hlt y hy_mem z hzg').le
+        · exact absurd (hgt r' hr'_mem r hr_mem) (not_lt_of_ge hr_le_r')
+  refine ⟨least y, fun ⟨hy, hxy, hy_least⟩ => ?_⟩
+  cases hsucc : t.successor x with
+  | none => exact absurd hxy ((successor_eq_none_iff hv x).mp hsucc y hy)
+  | some z =>
+      obtain ⟨hz, hxz, hz_least⟩ := least z hsucc
+      exact congrArg some (le_antisymm (hz_least y hy hxy) (hy_least z hz hxz))
 
 /-- **The empty grouped y-fast trie.** For every key length $w$ and group bound $B$, the empty
 grouped y-fast trie has the empty x-fast trie as its trie of representatives and has no

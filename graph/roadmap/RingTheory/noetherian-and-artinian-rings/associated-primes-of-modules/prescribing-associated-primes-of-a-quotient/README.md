@@ -1,7 +1,9 @@
 # Prescribing the associated primes of a quotient
 
-Choose which associated primes should occur in the quotient; the rest are to occur in its kernel. Both statements below use primes that are annihilators of individual elements. Neither requires a Noetherian ring or finite generation of the module.
+Choose which associated primes should occur in the quotient; the rest are to occur in its kernel. All statements below use primes that are annihilators of individual elements. None of them requires a Noetherian ring or finite generation of the module.
 
+- [Prime annihilators of elements and embedded cyclic quotients](prime-annihilators-and-embedded-cyclic-quotients.md)
+- [Associated primes of a submodule and of its quotient, by annihilators of elements](associated-primes-of-a-submodule-and-its-quotient.md)
 - [Associated primes of the union of a chain of submodules](chain-union.md)
 - [A quotient with a prescribed subset of associated primes](prescribed-quotient.md)
 

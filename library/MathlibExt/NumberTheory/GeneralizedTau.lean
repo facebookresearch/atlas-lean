@@ -146,14 +146,14 @@ public theorem generalizedTau_two_mul_prime_succ_modEq_zero (p : ℕ) (hp : p.Pr
     coeff_expand_of_not_dvd p hodd.pos.ne' _ hn, map_zero]
 
 /-- **Divisibility of $n\,\tau_k(n + 1)$ by $|k|$.** Let $\tau_k$ be the generalized tau function.
-For every positive integer $n$ and every integer $k$ with $|k| \ge 2$,
-$n\,\tau_k(n + 1) \equiv 0 \pmod{|k|}$.
+For every positive integer $n$ and every integer $k$ (Sriram and Christopher assume $|k| \ge 2$;
+the cases $|k| \le 1$ are derived here), $n\,\tau_k(n + 1) \equiv 0 \pmod{|k|}$.
 
 Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
 Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
 Article A39, Proposition 2 (`integers-2024-A39-prop-2`). -/
 public theorem mul_generalizedTau_succ_modEq_zero (n : ℕ) (hn : 0 < n)
-    (k : ℤ) (hk : 2 ≤ |k|) :
+    (k : ℤ) :
     (n : ℤ) * generalizedTau k (n + 1) ≡ 0 [ZMOD |k|] := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   have dvd_coeff_pow (f : ℤ⟦X⟧) (m : ℕ) : (m : ℤ) ∣ (d + 1 : ℤ) * coeff (d + 1) (f ^ m) := by

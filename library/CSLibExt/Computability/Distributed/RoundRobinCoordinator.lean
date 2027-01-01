@@ -50,7 +50,14 @@ with $s \le r < s + n$. Moreover, let $t < n$ be a natural number and let $F$ be
 at most $t$ processes, the faulty ones. Then, for every $s \in \mathbb{N}$, some round $r$ with
 $s \le r < s + t + 1$ has a coordinator that is not in $F$.
 
-Source: derived here. -/
+Sources:
+- Both window bounds are derived here for the zero-based list schedule.
+- For a cyclic assignment of phases rather than individual rounds, see
+  [C. Dwork, N. Lynch and L. Stockmeyer, *Consensus in the Presence of Partial Synchrony*,
+  Journal of the ACM 35(2), 1988 (§3.2.1, Algorithm 1, p. 296)][dwork1988consensus].
+- For rotating coordinators, see [T. D. Chandra and S. Toueg, *Unreliable Failure Detectors for
+  Reliable Distributed Systems*, Journal of the ACM 43(2), 1996
+  (§6.2, Figure 6)][chandra1996unreliable] (not read; unverified). -/
 theorem coordinators_reach_every_process_and_avoid_faulty {P : Type*} (L : List P)
     (hL : L.Nodup) (hn : 0 < L.length) :
     (∀ p ∈ L, ∀ s : ℕ, ∃ r, s ≤ r ∧ r < s + L.length ∧

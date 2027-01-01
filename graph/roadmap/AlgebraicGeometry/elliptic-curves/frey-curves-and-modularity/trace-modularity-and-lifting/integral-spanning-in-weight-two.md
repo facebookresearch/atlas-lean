@@ -16,10 +16,15 @@ Then $\operatorname{span}_{\mathbb C} L=S$. Equivalently, the forms with integer
 - [Coefficients of the Hecke operator at a good prime](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operator/q-coeff-hecke-t.md)
 - [Coefficients of the Hecke operator at a level prime](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operator/q-coeff-hecke-u.md)
 - [Vanishing constant coefficient](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/existence-of-normalized-eigenforms-of-weight-two/q-coeff-zero.md)
-
-## Expansion
-
-Separate finiteness of the integral Hecke algebra in weight two from the dimension of its complex span. Recover cusp forms from the coordinate functionals of a basis using the first Fourier coefficient. Check integrality of all coefficients and the spanning argument separately.
+- [Hecke endomorphisms of $J_0(N)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
+- [Finite generation of homomorphism groups of abelian varieties](../../../grothendieck-topologies/etale-cohomology-of-abelian-varieties/homomorphisms-and-tate-modules/finite-generation-of-homomorphism-groups.md)
+- [Torsion-freeness of homomorphism groups of abelian varieties](../../../grothendieck-topologies/etale-cohomology-of-abelian-varieties/homomorphisms-and-tate-modules/homomorphisms-of-abelian-varieties-and-tate-modules.md)
+- [Freeness of finitely generated torsion-free modules over a principal ideal domain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/finite-torsion-free-module-pid-free.md)
+- [Finite bases for submodules of finite free modules over a principal ideal domain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/submodules-of-finite-free-modules-over-a-pid.md)
+- [The action of Hecke endomorphisms on weight-two cusp forms](../../../algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md)
+- [Weight-two cusp forms as a free module of rank one over the complex Hecke algebra](../../../algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-free-of-rank-one-over-the-hecke-algebra.md)
+- [The perfect pairing by the first Fourier coefficient](../../../../NumberTheory/modular-forms-q-series/hecke-operators/hecke-algebra-pairing-with-weight-two-cusp-forms.md)
+- [Membership in the integral lattice of cusp forms](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/mem-int-lattice-iff.md)
 
 ## Sources
 

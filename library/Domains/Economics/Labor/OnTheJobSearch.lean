@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.Prod
+import MathlibExt.Probability.CdfContinuityPoints
 
 /-!
 # On-the-job search with a given wage distribution
@@ -287,17 +288,12 @@ private theorem rates_integral {μ : Measure ℝ} [IsProbabilityMeasure μ] {r s
   simp only [rate_identity hr hs hlam]
   simp
 
-private theorem leftLim_cdf_nonneg (μ : Measure ℝ) (w : ℝ) : 0 ≤ leftLim (cdf μ) w :=
-  (cdf_nonneg μ (w - 1)).trans ((cdf μ).mono.le_leftLim (by linarith))
-
 private theorem leftLim_cdf_le_one (μ : Measure ℝ) (w : ℝ) : leftLim (cdf μ) w ≤ 1 :=
   ((cdf μ).mono.leftLim_le le_rfl).trans (cdf_le_one μ w)
 
 private theorem leftLim_cdf (μ : Measure ℝ) [IsProbabilityMeasure μ] (w : ℝ) :
-    leftLim (cdf μ) w = μ.real (Iio w) := by
-  have h := (cdf μ).measure_Iio (tendsto_cdf_atBot μ) w
-  rw [measure_cdf, sub_zero] at h
-  rw [measureReal_def, h, ENNReal.toReal_ofReal (leftLim_cdf_nonneg μ w)]
+    leftLim (cdf μ) w = μ.real (Iio w) :=
+  (MathlibExt.Probability.CdfContinuityPoints.measureReal_Iio_eq_leftLim_cdf μ w).symm
 
 private theorem rateLeft_pos {μ : Measure ℝ} {r s lam : ℝ} (hr : 0 < r) (hs : 0 ≤ s)
     (hlam : 0 ≤ lam) (w : ℝ) : 0 < rateLeft μ r s lam w := by

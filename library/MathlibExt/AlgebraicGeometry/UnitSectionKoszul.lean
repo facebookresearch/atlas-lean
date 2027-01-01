@@ -144,7 +144,7 @@ section Pairs
 
 -- Each lower face is matched with the face obtained by adjoining `j`. The
 -- two arrows on a matched pair are inverse, including the orientation sign.
-variable {C : Type*} [Category C] [Preadditive C] [HasFiniteBiproducts C]
+variable {C : Type*} [Category C] [HasZeroMorphisms C] [HasFiniteBiproducts C]
 variable (F : Finset (Fin m) → C) (j : Fin m)
 variable (E : ∀ t : Finset (Fin m), j ∉ t → (F t ≅ F (insert j t)))
 
@@ -234,6 +234,14 @@ private lemma inc_down {i k : ℤ} (t : Finset (Fin m)) (hj : j ∉ t)
   rw [down, biproduct.ι_desc]
   simpa using (reverseRow F j E k (insert j t)).choose_spec.2 t hj rfl hk
 
+end Pairs
+
+section PairsAdditive
+
+variable {C : Type*} [Category C] [Preadditive C] [HasFiniteBiproducts C]
+variable (F : Finset (Fin m) → C) (j : Fin m)
+variable (E : ∀ t : Finset (Fin m), j ∉ t → (F t ≅ F (insert j t)))
+
 private lemma contraction (i : ℤ) :
     down F j E i (i-1) ≫ up F j E (i-1) i + up F j E i (i+1) ≫ down F j E (i+1) i = 𝟙 _ := by
   apply biproduct.hom_ext'
@@ -260,15 +268,17 @@ private lemma exact_of_contract {S : ShortComplex C} [S.HasHomology]
       rw [h, Category.id_comp]
     _ = 0 := by simp [Category.assoc, ← Category.assoc S.iCycles S.g]
 
-private lemma pairedExact [∀ S : ShortComplex C, S.HasHomology] (i : ℤ) :
+private lemma pairedExact (i : ℤ) [((pairedComplex F j E).sc i).HasHomology] :
     ((pairedComplex F j E).sc i).Exact := by
+  have hp : (ComplexShape.up ℤ).prev i = i - 1 :=
+    (ComplexShape.up ℤ).prev_eq' (by change i-1+1 = i; omega)
+  have hn : (ComplexShape.up ℤ).next i = i + 1 := (ComplexShape.up ℤ).next_eq' rfl
+  have := ShortComplex.hasHomology_of_iso ((pairedComplex F j E).isoSc' (i-1) i (i+1) hp hn)
   change (pairedComplex F j E).ExactAt i
-  apply ((pairedComplex F j E).exactAt_iff' (i-1) i (i+1)
-    ((ComplexShape.up ℤ).prev_eq' (by change i-1+1 = i; omega))
-    ((ComplexShape.up ℤ).next_eq' rfl)).2
+  apply ((pairedComplex F j E).exactAt_iff' (i-1) i (i+1) hp hn).2
   exact exact_of_contract (down F j E i (i-1)) (down F j E (i+1) i) (contraction F j E i)
 
-end Pairs
+end PairsAdditive
 
 private def signedEdge (L : Fin m → X.Modules) (j : Fin m) (h : L j = structureModule X)
     (t : Finset (Fin m)) (hj : j ∉ t) : subsetTensor L t ≅ subsetTensor L (insert j t) :=
@@ -331,20 +341,17 @@ private lemma block_insert (L : Fin m → X.Modules) (j : Fin m) (h : L j = stru
     intro hnot he
     exact hnot ((Finset.mem_insert.mp (he ▸ Finset.mem_insert_self j t)).resolve_left hj)
 
--- Keep the frozen argument name `hL` for callers that supply it by name.
--- The contraction works for arbitrary module sheaves and does not use local frames.
-set_option linter.unusedVariables false in
-/-- Unit rigidity has a genuine full section Koszul source even when the
-other line bundles have no nonzero global sections. -/
-@[nolint unusedArguments]
+/-- Unit rigidity has a genuine full section Koszul source for every family of module sheaves
+one of which is the structure sheaf, even when the others have no nonzero global sections. The
+family of line bundles is a special case. -/
 public def unitKoszul {X : Scheme.{0}} (m : ℕ) (L : Fin m → X.Modules)
-    (hL : ∀ i, IsLineBundle (L i)) (j : Fin m) (h : L j = structureModule X) :
+    (j : Fin m) (h : L j = structureModule X) :
     FullSectionKoszul L (unitSections L j h) where
   toKoszulSubsetTerms := pairedTerms L j h
   insertion := insertMap L j h
   insertion_normalized := insertMap_pure L j h
   differential_insert := block_insert L j h
   differential_other t u hu := block_zero L j h t u (hu j)
-  acyclic := pairedExact (subsetTensor L) j (signedEdge L j h)
+  acyclic i := pairedExact (subsetTensor L) j (signedEdge L j h) i
 
 end WantedExt.AlgebraicGeometry.DeligneCubicalModels

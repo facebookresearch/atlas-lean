@@ -1,6 +1,6 @@
 # Expansions of Presburger arithmetic
 
-Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy field functions or predicates for the powers of two bases, and when they become undecidable.
+Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy field functions, generalized polynomials or predicates for the powers of two bases, and when they become undecidable.
 
 - [Real Function](real-function.md)
 - [Real Relation](real-relation.md)
@@ -16,6 +16,25 @@ Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy fie
 - [Presburger arithmetic with a real algebraic scalar of degree at least three is undecidable](presburger-arithmetic-with-a-non-quadratic.md)
 - [Presburger arithmetic with a rounded Hardy field function of polynomial growth is undecidable](presburger-arithmetic-with-a-rounded-hardy-field.md)
 - [Presburger arithmetic with predicates for the powers of k and of ℓ is undecidable](presburger-arithmetic-with-powers-of-k-and-of-l.md)
+- [Generalized polynomials on the integers](generalized-polynomials.md)
+- [The twice-rounded product ⌊βn⌊αn⌉⌉](twice-rounded-product.md)
+- [Undecidability with addition, 1 and poor man's multiplication](poor-mans-multiplication.md)
+- [The rounded orbit has the origin in the interior of its closure](rounded-orbit-closure.md)
+- [Definable endpoints of progressions for the twice-rounded product](definable-progression-endpoints.md)
+- [A second-difference test for quadratic behavior on a progression](quadratic-progression-test.md)
 - [Presburger arithmetic with the generalized polynomial ⌊βn⌊αn⌉⌉ is undecidable](presburger-arithmetic-with-a-generalized-polynomial.md)
+- [Best approximates via sine](best-approximate.md)
+- [Admissible and Member relations](member-relation.md)
+- [Member codes every finite subset of the grid](member-codes-every-finite-subset-of-the-grid.md)
+- [Admissible and Member are exists-forall definable](member-is-exists-forall-definable.md)
+- [The bounded-sum predicate in the argument for order](bounded-sum-test.md)
+- [Undecidability with the twice-rounded product and 1 instead of order](twice-rounded-product-without-order.md)
 - [Sine-Presburger arithmetic is undecidable with four quantifier blocks](sine-presburger-arithmetic-is-undecidable.md)
-- [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](one-alternation-presburger-arithmetic-with.md)
+- [Multiplication in the existential–universal fragment of Presburger arithmetic with divisibility](multiplication-in-the-existential-universal-fragment.md)
+- [Lechner's translation into the positive-divisibility fragment](lechner-translation-into-the-positive-fragment.md)
+- [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](undecidability-of-the-one-alternation-pad-fragments.md)
+- [Multiplication is definable from addition and divisibility](natural-numbers-with-addition-and-divisibility.md)
+- [The second nonzero digit relation for powers of two bases](second-nonzero-digit-relation.md)
+- [A shrinking interval contained in the target and disjoint from its predecessors](shrinking-interval-avoids-earlier-ones.md)
+- [An isolated scaled interval near a power of the smaller base](isolated-scaled-power-interval.md)
+- [Finite word patterns in consecutive digit fibers](finite-patterns-in-digit-fibers.md)

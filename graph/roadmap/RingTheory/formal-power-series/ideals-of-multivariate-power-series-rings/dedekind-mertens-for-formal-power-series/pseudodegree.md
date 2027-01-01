@@ -10,15 +10,12 @@ The number being minimized is the largest shift permitted in the presentation, n
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Finite expansions with shifted unit series](finite-unit-series-expansions.md)
+- [Every nonempty set of natural numbers has a least element](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-ordering-naturals.md), applied to the admissible indices $d$ for $f$.
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md), in the multiplicative monoid of the series ring.
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Take the least admissible index using the nonempty set of presentations from the finite expansion lemma.
 
 ## Sources
 

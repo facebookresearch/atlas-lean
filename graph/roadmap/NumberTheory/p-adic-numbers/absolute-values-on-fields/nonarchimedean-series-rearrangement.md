@@ -9,12 +9,8 @@ Let $K$ be a [field](../../../Algebra/rings-and-fields/field.md) [complete](../.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that a series $\sum_{n \ge 0} a_n$ in $K$ converges if and only if $a_n \to 0$ (Conrad, 2025, Section 2, p. 1).
-- Prove that for every convergent series $\sum_{n \ge 0} a_n$ in $K$, $|\sum_{n \ge 0} a_n| \le \max_{n \ge 0} |a_n|$ (Conrad, 2025, Section 2, Theorem 2.1, pp. 1–2).
+- [The cofinite identity test](../../../Topology/infinite-sums/nonarchimedean-convergence-of-infinite-products/the-cofinite-identity-test.md): the convergence criterion, for the additive group of $K$.
+- [Ultrametric bound for the norm of an infinite sum](ultrametric-bound-for-the-norm-of-an-infinite-sum.md)
 
 ## Sources
 

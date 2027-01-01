@@ -9,9 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
-import Mathlib.NumberTheory.ModularForms.QExpansion
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
 # The 2-dissection of the Euler quotient `f₃³ / f₁`
@@ -32,6 +31,8 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
+open one_div_f1_pow_four_eight_twelve_two_dissection (euler_ne represents_euler represents_X)
+
 local notation "𝔣" => qEulerProduct
 
 private noncomputable abbrev E (q : ℂ) (k : ℕ) := eulerFunction (q ^ k)
@@ -41,19 +42,8 @@ private lemma norm_pow_small (q : ℂ) (h : ‖q‖ < 1) (k : ℕ) (hk : k ≠ 0
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) h hk
 
-private lemma euler_nonzero (q : ℂ) (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod h]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have hn := pow_lt_one₀ (norm_nonneg q) h (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at hn
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) h).mul_right ‖q‖
-
 private lemma E_nonzero (q : ℂ) (h : ‖q‖ < 1) (k : ℕ) (hk : k ≠ 0) : E q k ≠ 0 :=
-  euler_nonzero _ (norm_pow_small q h k hk)
+  euler_ne (norm_pow_small q h k hk)
 
 local notation "P" => QPochhammer.qPochhammerInfRaw
 
@@ -81,7 +71,7 @@ private lemma poch_odd_plus (q : ℂ) (h : ‖q‖ < 1) :
   rw [poch_odd_minus q h,
     poch_odd_minus (q ^ 2) (norm_pow_small q h 2 two_ne_zero)] at hs
   simp only [E, pow_one, ← pow_mul, Nat.reduceMul] at hs ⊢
-  field_simp [euler_nonzero q h, E_nonzero q h 2 two_ne_zero,
+  field_simp [euler_ne h, E_nonzero q h 2 two_ne_zero,
     E_nonzero q h 4 (by decide)] at hs ⊢
   linear_combination hs
 
@@ -162,7 +152,7 @@ private lemma theta_one_five (q : ℂ) (h : ‖q‖ < 1) :
   rw [hp1, hp3] at hs
   rw [ht]
   dsimp only [E] at hs ⊢
-  field_simp [euler_nonzero q h, E_nonzero q h 3 (by decide),
+  field_simp [euler_ne h, E_nonzero q h 3 (by decide),
     E_nonzero q h 4 (by decide), E_nonzero q h 6 (by decide),
     E_nonzero q h 12 (by decide)] at hs ⊢
   linear_combination -hs
@@ -183,10 +173,6 @@ private lemma analytic_dissection (q : ℂ) (hq : q ≠ 0) (h : ‖q‖ < 1) :
     E_nonzero q h 6 (by decide)] at ht
   linear_combination ht
 
-open UpperHalfPlane Function
-
-local notation "𝕢" => Periodic.qParam 1
-
 /-- **2-dissection of $f_3^3 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
 Euler products in $\mathbb{Z}[[q]]$. Then
 $f_2^2 f_3^3 f_4 f_{12} - q f_1 f_2^2 f_{12}^4 = f_1 f_4^4 f_6^2$.
@@ -201,85 +187,17 @@ public theorem f3_cube_div_f1_sub :
       - X * 𝔣 1 * 𝔣 2 ^ 2 * 𝔣 12 ^ 4 =
       𝔣 1 * 𝔣 4 ^ 4 * 𝔣 6 ^ 2
     := by
-  let ι := Int.castRingHom ℂ
-  let A (k : ℕ) := map ι (𝔣 k)
-  have he (k : ℕ) (hk : k ≠ 0) (τ : ℍ) :
-      HasSum (fun n : ℕ ↦ coeff n (A k) * 𝕢 τ ^ n) (E (𝕢 τ) k) := by
-    simp only [A, coeff_map, ι]
-    rw [qEulerProduct_eq_expand k hk]
-    have h := norm_pow_small (𝕢 τ) (Periodic.norm_qParam_lt_one one_pos τ.im_pos) k hk
-    have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-    apply (inj.hasSum_iff ?_).mp
-    · refine (hasSum_eulerFunction_pentagonalSeries h).congr_fun fun n ↦ ?_
-      simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-      congr 1
-      by_cases hn : n ∈ Set.range pentagonal
-      · obtain ⟨m, rfl⟩ := hn
-        simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-      · simp [coeff_pentagonalSeries_eq_zero _ hn]
-    · intro n hn
-      have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-      simp [coeff_expand_of_not_dvd _ _ _ hd]
-  let mul := ModularCurve.hasSum_qParam_mul 1 one_pos
-  have h22 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 2 ^ 2) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 2 ^ 2) := by
-    simpa only [← pow_two] using mul (A 2) (A 2) _ _ (he 2 two_ne_zero) (he 2 two_ne_zero)
-  have h32 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 3 ^ 2) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 3 ^ 2) := by
-    simpa only [← pow_two] using mul (A 3) (A 3) _ _ (he 3 (by decide)) (he 3 (by decide))
-  have h33 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 3 ^ 3) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 3 ^ 3) := by
-    simpa only [← pow_succ] using mul (A 3 ^ 2) (A 3) _ _ h32 (he 3 (by decide))
-  have h42 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 4 ^ 2) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 4 ^ 2) := by
-    simpa only [← pow_two] using mul (A 4) (A 4) _ _ (he 4 (by decide)) (he 4 (by decide))
-  have h44 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 4 ^ 4) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 4 ^ 4) := by
-    simpa only [pow_succ, pow_zero, one_mul, mul_assoc] using mul (A 4 ^ 2) (A 4 ^ 2) _ _ h42 h42
-  have h62 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 6 ^ 2) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 6 ^ 2) := by
-    simpa only [← pow_two] using mul (A 6) (A 6) _ _ (he 6 (by decide)) (he 6 (by decide))
-  have h122 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 12 ^ 2) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 12 ^ 2) := by
-    simpa only [← pow_two] using mul (A 12) (A 12) _ _ (he 12 (by decide)) (he 12 (by decide))
-  have h124 : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (A 12 ^ 4) * 𝕢 τ ^ n)
-      (E (𝕢 τ) 12 ^ 4) := by
-    simpa only [pow_succ, pow_zero, one_mul, mul_assoc] using
-      mul (A 12 ^ 2) (A 12 ^ 2) _ _ h122 h122
-  have hX : ∀ τ : ℍ, HasSum (fun n : ℕ ↦ coeff n (map ι X) * 𝕢 τ ^ n) (𝕢 τ) := by
-    intro τ
-    simpa +contextual [map_X, coeff_X, apply_ite, ite_mul] using
-      hasSum_ite_eq (1 : ℕ) (𝕢 τ)
-  have main := mul (A 2 ^ 2 * A 3 ^ 3 * A 4) (A 12) _ _
-    (mul (A 2 ^ 2 * A 3 ^ 3) (A 4) _ _
-      (mul (A 2 ^ 2) (A 3 ^ 3) _ _ h22 h33) (he 4 (by decide))) (he 12 (by decide))
-  have corr := mul (map ι X * A 1 * A 2 ^ 2) (A 12 ^ 4) _ _
-    (mul (map ι X * A 1) (A 2 ^ 2) _ _
-      (mul (map ι X) (A 1) _ _ hX (he 1 one_ne_zero)) h22) h124
-  have rhs := mul (A 1 * A 4 ^ 4) (A 6 ^ 2) _ _
-    (mul (A 1) (A 4 ^ 4) _ _ (he 1 one_ne_zero) h44) h62
-  let F := 𝔣 2 ^ 2 * 𝔣 3 ^ 3 * 𝔣 4 * 𝔣 12 -
-    X * 𝔣 1 * 𝔣 2 ^ 2 * 𝔣 12 ^ 4 - 𝔣 1 * 𝔣 4 ^ 4 * 𝔣 6 ^ 2
-  have hsum (τ : ℍ) : HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) 0 := by
-    have h := analytic_dissection (𝕢 τ) (Periodic.qParam_ne_zero _)
-      (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa only [F, A, ← map_mul, ← map_pow, coeff_map, map_sub, Int.cast_sub,
-      ι, Int.coe_castRingHom, sub_mul, h, sub_self] using
-      ((main τ).sub (corr τ)).sub (rhs τ)
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := fun n ↦ (F.coeff n : ℂ))
-    one_pos han (fun τ ↦ by simpa [smul_eq_mul] using hsum τ)
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  have hF : F = 0 := by
-    apply PowerSeries.ext
-    intro n
-    have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ)
-      (c := fun n ↦ (F.coeff n : ℂ)) n).mp (congrFun hz n)
-    simpa using hc
-  exact sub_eq_zero.mp hF
+  have h1 := represents_euler 1 one_ne_zero
+  have h2 := represents_euler 2 two_ne_zero
+  have h3 := represents_euler 3 (by decide)
+  have h4 := represents_euler 4 (by decide)
+  have h6 := represents_euler 6 (by decide)
+  have h12 := represents_euler 12 (by decide)
+  have hleft := (((h2.pow 2).mul (h3.pow 3)).mul h4).mul h12
+  have hcorr := ((represents_X.mul h1).mul (h2.pow 2)).mul (h12.pow 4)
+  have hright := (h1.mul (h4.pow 4)).mul (h6.pow 2)
+  exact sub_eq_of_eq_add (hleft.eq_of_eval (hright.add hcorr) fun q hq h ↦
+    eq_add_of_sub_eq (analytic_dissection q hq h))
 
 end
 

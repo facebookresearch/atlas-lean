@@ -1,8 +1,8 @@
 # Cause-specific versus subdistribution hazard identity
 
-In a continuous competing-risks model, the Fine–Gray subdistribution hazard of a cause of interest equals the cause-specific hazard multiplied by the ratio of overall survival to one minus the cause-of-interest cumulative incidence, so it never exceeds the cause-specific hazard.
+In a competing-risks model, the Fine–Gray subdistribution hazard of a cause of interest equals the cause-specific hazard multiplied by the ratio of overall survival to one minus the cause-of-interest cumulative incidence, so it never exceeds the cause-specific hazard.
 
-**Theorem.** Let $(T, J)$ be a continuous competing-risks event time $T > 0$ and cause $J \in \{1, \dots, K\}$ ($K \ge 2$) with overall survival function $S(t) = \mathbb{P}(T > t)$, differentiable cause-specific [cumulative incidence functions](../../competing-risks/cumulative-incidence.md) $F_j(t) = \mathbb{P}(T \le t, J = j)$ satisfying $S(t) + \sum_{j=1}^K F_j(t) = 1$, cause-1 hazard $\lambda_1(t) = F_1'(t) / S(t)$ (where $S(t) > 0$), and Fine–Gray [subdistribution hazard](../../fine-gray-subdistribution-hazards/part-02/subdist-hazard-eq.md) $\tilde{\lambda}_1(t) = F_1'(t) / (1 - F_1(t))$ (where $F_1(t) < 1$, equal to $-\frac{d}{dt}\ln(1 - F_1(t))$). For every $t \ge 0$ with $S(t) > 0$:
+**Theorem.** Let $(T, J)$ be a competing-risks event time $T > 0$ and cause $J \in \{1, \dots, K\}$ with overall survival function $S(t) = \mathbb{P}(T > t)$, cause-specific [cumulative incidence functions](../../fine-gray-subdistribution-hazards/part-01/cif.md) $F_j(t) = \mathbb{P}(T \le t, J = j)$, with $F_1$ differentiable on $[0,\infty)$, satisfying $S(t) + \sum_{j=1}^K F_j(t) = 1$, cause-1 hazard $\lambda_1(t) = F_1'(t) / S(t)$ (where $S(t) > 0$), and Fine–Gray [subdistribution hazard](../../fine-gray-subdistribution-hazards/part-02/subdist-hazard-eq.md) $\tilde{\lambda}_1(t) = F_1'(t) / (1 - F_1(t))$ (where $F_1(t) < 1$, equal to $-\frac{d}{dt}\ln(1 - F_1(t))$). For every $t \ge 0$ with $S(t) > 0$:
 
 **1. (Exact scaling identity.)**
 
@@ -14,13 +14,7 @@ $$\tilde{\lambda}_1(t) = \frac{S(t)}{1 - F_1(t)}\,\lambda_1(t) = \frac{S(t)}{S(t
 
 ## Depends on
 
-- [Cumulative incidence](../../competing-risks/cumulative-incidence.md)
-- [Subdistribution hazard](../../fine-gray-subdistribution-hazards/part-02/subdist-hazard-eq.md)
-
-## Proof depends on
-
-- [Cumulative incidence](../../competing-risks/cumulative-incidence.md)
-- [Subdistribution hazard](../../fine-gray-subdistribution-hazards/part-02/subdist-hazard-eq.md)
+- [Cumulative incidence function](../../fine-gray-subdistribution-hazards/part-01/cif.md)
 
 ## Sources
 

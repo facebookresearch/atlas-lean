@@ -480,15 +480,12 @@ lemma twoStage_fixture :
 -- `2 log (4 / 3) + 3 log (2 / 1)`; the dropped mass `1` enters no logarithm.
 example : twoStageVelocity 1 1 - twoStageVelocity 0 0 =
     2 * Real.log (4 / 3) + 3 * Real.log (2 / 1) := by
-  obtain ⟨hdata, hjet, hdrop, -⟩ := twoStage_fixture
+  obtain ⟨hdata, hjet, -, -⟩ := twoStage_fixture
   have h := staged_velocity_increment 1 (m := twoStageMass) (v := twoStageVelocity)
     (m' := fun _ _ => -1) (v' := fun i t => twoStageExhaust i / twoStageMass i t)
     (ve := twoStageExhaust) (tb := fun _ => 1) (fun _ _ => zero_le_one)
     (fun i hi t ht => (hdata i hi t ht).1) (fun i hi t ht => (hdata i hi t ht).2.1)
     (fun i hi t ht => (hdata i hi t ht).2.2.1) (fun i hi t ht => (hdata i hi t ht).2.2.2)
-    (fun i hi => by
-      obtain rfl : i = 0 := by omega
-      exact hdrop.le)
     (fun i hi => by
       obtain rfl : i = 0 := by omega
       exact hjet)

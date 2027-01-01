@@ -46,7 +46,7 @@ A good expansion also writes out these steps of its own proof:
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 4, §2,
+  2004; author's version: Lecture 4, §2,
   Theorem 4.1 ("due to Gelfand and Kazhdan ($v < \infty$) and Shalika ($v \mid \infty$)", at most one Whittaker
   model), Remarks (i)–(iii) (Bessel distributions; the algebraic functionals, of which only one line extends
   continuously; the contragredient), Definition 4.1, and Theorem 4.4 ("Bernstein and Zelevinsky if $v < \infty$ and Jacquet

@@ -1,6 +1,6 @@
 # Variance in fitness from deleterious mutations at mutation–selection balance
 
-Let $I$ be a finite nonempty set of sites. At each site $i \in I$, wild-type alleles mutate at rate $u_i > 0$ per generation to a deleterious, semidominant allele with genotype fitnesses $1$, $1 - s_i$ and $1 - 2s_i$, where $0 < s_i \le 1/2$. Fix $0 < \varepsilon < 1$ with $u_i \le \varepsilon s_i$ for every $i$ (rare mutation). Ignoring drift, let $q_i \in [0, 1)$ be an equilibrium frequency of the deleterious allele under one generation of selection in Hardy–Weinberg proportions followed by mutation:
+Let $I$ be a finite nonempty set of sites. At each site $i \in I$, wild-type alleles mutate at rate $u_i > 0$ per generation to a deleterious, semidominant allele with genotype fitnesses $1$, $1 - s_i$ and $1 - 2s_i$, where $0 < s_i \le 1/2$. Fix a real constant $\varepsilon$ with $u_i \le \varepsilon s_i$ for every $i$ (no separate $0 < \varepsilon < 1$ hypothesis is needed; $u_i, s_i > 0$ already forces $\varepsilon > 0$). Ignoring drift, let $q_i \in [0, 1)$ be an equilibrium frequency of the deleterious allele under one generation of selection in Hardy–Weinberg proportions followed by mutation:
 
 $$q_i = (1 - u_i)\, \frac{q_i \big(1 - s_i (1 - q_i) - 2 s_i q_i\big)}{1 - 2 q_i (1 - q_i) s_i - 2 s_i q_i^2} + u_i.$$
 

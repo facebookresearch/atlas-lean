@@ -23,12 +23,13 @@ There is a finite subcover $U_1,\ldots,U_t$ of $\mathcal C$ and there are finite
 
 ## Proof depends on
 
-- [Tests for unit-additivity with one unit](tests-with-one-unit.md) — the test involving subtraction of $1$ for nonzero section rings.
+- [Affine opens are quasi-compact](affine-opens-are-quasi-compact.md)
+- [Prime spectrum and residue fields of a ring](../../../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/prime-spectrum-of-a-ring.md) — the basis of principal opens for the Zariski topology.
 - [Finitely many local witnesses generate the unit ideal](../../../../commutative-rings/exists-finite-span-range-eq-top-of-foral.md) — generation from avoidance of every prime.
-
-## Expansion
-
-Link the quasi-compactness of affine schemes, the principal-open basis of a spectrum and the identification of restriction to a principal open with localization. Include preservation of units and nilpotents by ring homomorphisms.
+- [Sections on a principal open of a spectrum](sections-on-a-principal-open.md)
+- [Tests for unit-additivity with one unit](tests-with-one-unit.md) — the test involving subtraction of $1$ for nonzero section rings.
+- [Sending a unit and its inverse through a homomorphism](../../../../../GroupTheory/semigroups-and-monoids/commutation-ideals-and-units/the-induced-homomorphism-on-unit-groups/sending-a-unit-and-its-inverse-through-a-homomor.md)
+- [Homomorphisms of monoids with zero preserve nilpotence](../../../../commutative-rings/ideals-and-ideal-operations/homomorphisms-of-monoids-with-zero-preserve-nilpotence.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/circular-split-networks/is-fit-of-exact.md"}], "id": "af_24cd85b49e4c6a91aca3486c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.CircularSplits.isFit_of_exact"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/asymptotically-good-quantum-ldpc-codes/dual-tensor-code.md"}], "id": "af_f3ec8c6469f5003b486d32fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.dualTensorCode"}}]}

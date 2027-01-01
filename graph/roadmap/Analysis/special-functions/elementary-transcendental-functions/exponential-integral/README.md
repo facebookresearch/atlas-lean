@@ -21,7 +21,7 @@
 - [Integrability of $e^{-t} t^n$ on $(0, \infty)$](integrable-on-exp-neg-mul-pow.md)
 - [The moments of $e^{-t}$ are factorials](integral-exp-neg-mul-pow-ioi.md)
 - [Positivity of $\sin |\arg z|$ in the outer sector](outer-sector-sin-abs-arg-pos.md)
-- [Lower bound for $|t + z|$ in the outer sector](outer-sector-distance.md)
+- [Lower bound for $|t + z|$ via the imaginary part](outer-sector-distance.md)
 - [Outer-sector bound for the quadratic integral remainder](integral-remainder-bound.md)
 - [Two-term remainder bound for $E_1$ in the outer sector](principal-exponential-integral-e1-two-te.md)
 - [Real exponential integral Ei](real-exponential-integral.md)

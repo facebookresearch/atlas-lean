@@ -32,13 +32,8 @@ private theorem betti_zero_of_ranks_eq_zero {k : Type*} [Field k] {n : ℕ} {M :
     (G : Grading (k := k) (n := n) (M := M))
     (P : MinimalResolution G) (i : ℕ) (j : ℤ) (h : P.ranks i = 0) :
     betti G P i j = 0 := by
-  have hCard : Fintype.card (Fin (P.ranks i)) = 0 := by
-    simp [h]
-  have hUniv : (Finset.univ : Finset (Fin (P.ranks i))) = ∅ := by
-    rw [← Finset.card_eq_zero, Finset.card_univ, hCard]
-  unfold betti
-  rw [hUniv]
-  simp
+  have : IsEmpty (Fin (P.ranks i)) := h ▸ Fin.isEmpty
+  simp [betti]
 
 private def freeProjection {k : Type*} [Field k] {n b : ℕ}
     (degrees : Fin b → ℤ) (j : ℤ) :
@@ -46,29 +41,16 @@ private def freeProjection {k : Type*} [Field k] {n b : ℕ}
   LinearMap.pi fun a ↦ (MvPolynomial.weightedHomogeneousComponent
     (fun _ : Fin n ↦ (1 : ℤ)) (j - degrees a)).comp (LinearMap.proj a)
 
-private theorem freeProjection_mem {k : Type*} [Field k] {n b : ℕ}
-    (degrees : Fin b → ℤ) (j : ℤ) (x : Fin b → PolynomialRing k n) :
-    freeProjection degrees j x ∈ freePiece degrees j := by
-  intro a
-  exact MvPolynomial.weightedHomogeneousComponent_mem _ _ _
-
+/-- If `x` lies in the degree-`d` piece `freePiece degrees d`, then `freeProjection degrees j x`
+is `x` when `j = d` and `0` otherwise. -/
 private theorem freeProjection_of_mem {k : Type*} [Field k] {n b : ℕ}
-    (degrees : Fin b → ℤ) {j : ℤ} {x : Fin b → PolynomialRing k n}
-    (hx : x ∈ freePiece degrees j) : freeProjection degrees j x = x := by
+    (degrees : Fin b → ℤ) {d : ℤ} {x : Fin b → PolynomialRing k n}
+    (hx : x ∈ freePiece degrees d) (j : ℤ) :
+    freeProjection degrees j x = if j = d then x else 0 := by
   apply funext
   intro a
-  exact MvPolynomial.weightedHomogeneousComponent_eq_self (hx a)
-
-private theorem single_mem_freePiece {k : Type*} [Field k] {n b : ℕ}
-    (degrees : Fin b → ℤ) (a : Fin b) :
-    Pi.single a (1 : PolynomialRing k n) ∈ freePiece degrees (degrees a) := by
-  intro c
-  by_cases h : a = c
-  · subst c
-    simp only [Pi.single_eq_same, sub_self]
-    exact MvPolynomial.isWeightedHomogeneous_one k _
-  · rw [Pi.single_eq_of_ne (Ne.symm h)]
-    exact (polynomialPiece (degrees a - degrees c)).zero_mem
+  refine (MvPolynomial.weightedHomogeneousComponent_of_mem (hx a)).trans ?_
+  split_ifs <;> simp_all
 
 private theorem single_monomial_mem {k : Type*} [Field k] {n b : ℕ}
     (degrees : Fin b → ℤ) (a : Fin b) (u : Fin n →₀ ℕ) (r : k) :
@@ -82,16 +64,10 @@ private theorem single_monomial_mem {k : Type*} [Field k] {n b : ℕ}
   · rw [Pi.single_eq_of_ne h]
     exact (polynomialPiece _).zero_mem
 
-private theorem freeProjection_of_mem_ne {k : Type*} [Field k] {n b : ℕ}
-    (degrees : Fin b → ℤ) {d : ℤ} {x : Fin b → PolynomialRing k n}
-    (hx : x ∈ freePiece degrees d) (j : ℤ) (hj : j ≠ d) :
-    freeProjection degrees j x = 0 := by
-  apply funext
-  intro a
-  change MvPolynomial.weightedHomogeneousComponent
-    (fun _ : Fin n ↦ (1 : ℤ)) (j - degrees a) (x a) = 0
-  exact MvPolynomial.IsWeightedHomogeneous.weightedHomogeneousComponent_ne _ (hx a)
-    (fun h ↦ hj (sub_left_inj.mp h))
+private theorem single_mem_freePiece {k : Type*} [Field k] {n b : ℕ}
+    (degrees : Fin b → ℤ) (a : Fin b) :
+    Pi.single a (1 : PolynomialRing k n) ∈ freePiece degrees (degrees a) := by
+  simpa using single_monomial_mem degrees a 0 (1 : k)
 
 private theorem freePiece_isInternal {k : Type*} [Field k] {n b : ℕ}
     (degrees : Fin b → ℤ) :
@@ -101,14 +77,8 @@ private theorem freePiece_isInternal {k : Type*} [Field k] {n b : ℕ}
   · rw [iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero]
     intro s v hv hz i hi
     have h := congrArg (freeProjection degrees i) hz
-    rw [map_sum, map_zero] at h
-    have hs : (∑ d ∈ s, freeProjection degrees i (v d)) = v i := by
-      rw [Finset.sum_eq_single i]
-      · exact freeProjection_of_mem degrees (hv i hi)
-      · intro d hd hdi
-        exact freeProjection_of_mem_ne degrees (hv d hd) i (Ne.symm hdi)
-      · exact fun hni ↦ (hni hi).elim
-    exact hs.symm.trans h
+    rwa [map_sum, map_zero, Finset.sum_congr rfl fun d hd ↦
+      freeProjection_of_mem degrees (hv d hd) i, Finset.sum_ite_eq, ite_eq_left hi] at h
   · apply top_unique
     intro x _
     have hs : ∀ a (p : PolynomialRing k n),
@@ -123,72 +93,6 @@ private theorem freePiece_isInternal {k : Type*} [Field k] {n b : ℕ}
     rw [← Finset.univ_sum_single x]
     exact Submodule.sum_mem _ fun a _ ↦ hs a (x a)
 
-private def pieceProjection {k : Type*} [Field k] {N : Type*}
-    [AddCommGroup N] [Module k N] (H : ℤ → Submodule k N)
-    (hH : DirectSum.IsInternal H) (j : ℤ) : N →ₗ[k] N :=
-  (H j).subtype ∘ₗ DirectSum.component k ℤ (fun d ↦ H d) j ∘ₗ
-    (LinearEquiv.ofBijective (DirectSum.coeLinearMap H) hH).symm.toLinearMap
-
-private theorem pieceProjection_of_mem {k : Type*} [Field k] {N : Type*}
-    [AddCommGroup N] [Module k N] (H : ℤ → Submodule k N)
-    (hH : DirectSum.IsInternal H) {d : ℤ} {x : N} (hx : x ∈ H d) (j : ℤ) :
-    pieceProjection H hH j x = if j = d then x else 0 := by
-  by_cases h : j = d
-  · subst j
-    change ↑((LinearEquiv.ofBijective (DirectSum.coeLinearMap H) hH).symm x d) =
-      if d = d then x else 0
-    rw [hH.ofBijective_coeLinearMap_of_mem hx, ite_eq_left rfl]
-  · change ↑((LinearEquiv.ofBijective (DirectSum.coeLinearMap H) hH).symm x j) =
-      if j = d then x else 0
-    rw [hH.ofBijective_coeLinearMap_of_mem_ne (Ne.symm h) hx, ite_eq_right h]
-    rfl
-
-private theorem single_smul {k : Type*} [Field k] {n b : ℕ}
-    (a : Fin b) (p : PolynomialRing k n) :
-    Pi.single a p = p • Pi.single a (1 : PolynomialRing k n) := by
-  apply funext
-  intro c
-  by_cases h : c = a <;> simp [h]
-
-private theorem freeProjection_single {k : Type*} [Field k] {n b : ℕ}
-    (degrees : Fin b → ℤ) (j : ℤ) (a : Fin b) (p : PolynomialRing k n) :
-    freeProjection degrees j (Pi.single a p) =
-      Pi.single a (MvPolynomial.weightedHomogeneousComponent
-        (fun _ : Fin n ↦ (1 : ℤ)) (j - degrees a) p) := by
-  apply funext
-  intro c
-  by_cases h : c = a <;> simp [freeProjection, h]
-
-private theorem graded_projection_commutes {k : Type*} [Field k] {n b : ℕ} {N : Type*}
-    [AddCommGroup N] [Module (PolynomialRing k n) N]
-    [Module k N]
-    (degrees : Fin b → ℤ) (H : ℤ → Submodule k N) (hH : DirectSum.IsInternal H)
-    (f : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n] N)
-    (hf : ∀ d, ∀ x ∈ freePiece degrees d, f x ∈ H d) (j : ℤ)
-    (x : Fin b → PolynomialRing k n) :
-    f (freeProjection degrees j x) = pieceProjection H hH j (f x) := by
-  classical
-  have hs : ∀ a (p : PolynomialRing k n),
-      f (freeProjection degrees j (Pi.single a p)) =
-        pieceProjection H hH j (f (Pi.single a p)) := by
-    intro a p
-    induction p using MvPolynomial.induction_on' with
-    | monomial u r =>
-      have hm := MvPolynomial.isWeightedHomogeneous_monomial
-        (fun _ : Fin n ↦ (1 : ℤ)) u r rfl
-      have hv := single_monomial_mem degrees a u r
-      rw [freeProjection_single, MvPolynomial.weightedHomogeneousComponent_of_mem hm,
-        pieceProjection_of_mem H hH (hf _ _ hv)]
-      have he : j - degrees a = Finsupp.weight (fun _ : Fin n ↦ (1 : ℤ)) u ↔
-          j = Finsupp.weight (fun _ : Fin n ↦ (1 : ℤ)) u + degrees a := sub_eq_iff_eq_add
-      by_cases h : j = Finsupp.weight (fun _ : Fin n ↦ (1 : ℤ)) u + degrees a
-      · simp [h]
-      · simp [h, mt he.mp h]
-    | add p q hp hq =>
-      simpa only [Pi.single_add, map_add] using congrArg₂ (· + ·) hp hq
-  rw [← Finset.univ_sum_single x, map_sum, map_sum, map_sum, map_sum]
-  exact Finset.sum_congr rfl fun a _ ↦ hs a (x a)
-
 private theorem graded_preimage {k : Type*} [Field k] {n b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
     [Module k N]
@@ -198,20 +102,23 @@ private theorem graded_preimage {k : Type*} [Field k] {n b : ℕ} {N : Type*}
     (j : ℤ) (y : N) (hy : y ∈ H j) (hyr : y ∈ LinearMap.range f) :
     ∃ x ∈ freePiece degrees j, f x = y := by
   obtain ⟨x, rfl⟩ := hyr
-  refine ⟨freeProjection degrees j x, freeProjection_mem degrees j x, ?_⟩
-  rw [graded_projection_commutes degrees H hH f hf,
-    pieceProjection_of_mem H hH hy, ite_eq_left rfl]
+  let _ := (freePiece_isInternal (k := k) (n := n) degrees).chooseDecomposition
+  let _ := hH.chooseDecomposition
+  have hcomm : ∀ z, f (DirectSum.decompose (freePiece degrees) z j) =
+      DirectSum.decompose H (f z) j := by
+    refine DirectSum.Decomposition.inductionOn (freePiece degrees) (by simp) (fun {d} m ↦ ?_)
+      fun p q hp hq ↦ by simp [hp, hq]
+    by_cases h : d = j
+    · subst h
+      rw [DirectSum.decompose_of_mem_same _ m.2, DirectSum.decompose_of_mem_same _ (hf d m m.2)]
+    · rw [DirectSum.decompose_of_mem_ne _ m.2 h, DirectSum.decompose_of_mem_ne _ (hf d m m.2) h,
+        map_zero]
+  exact ⟨_, SetLike.coe_mem _, (hcomm x).trans (DirectSum.decompose_of_mem_same H hy)⟩
 
-private def linearFromImages {R : Type*} [CommRing R] {b : ℕ} {N : Type*}
-    [AddCommGroup N] [Module R N] (v : Fin b → N) : (Fin b → R) →ₗ[R] N :=
-  ∑ a, (LinearMap.proj a).smulRight (v a)
-
-private theorem linearFromImages_apply {R : Type*} [CommRing R] {b : ℕ} {N : Type*}
-    [AddCommGroup N] [Module R N] (v : Fin b → N) (x : Fin b → R) :
-    linearFromImages v x = ∑ a, x a • v a := by
-  simp [linearFromImages]
-
-private theorem linearFromImages_graded {k : Type*} [Field k] {n b : ℕ} {N : Type*}
+/-- Suppose that multiplying an element of `H b` by a polynomial of degree `a` lands in
+`H (a + b)`, and that each `v a` lies in `H (degrees a)`. If `x` lies in `freePiece degrees j`,
+then the linear combination of the `v a` with coefficients `x a` lies in `H j`. -/
+private theorem linearCombination_graded {k : Type*} [Field k] {n b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
     [Module k N]
     (degrees : Fin b → ℤ) (H : ℤ → Submodule k N)
@@ -219,8 +126,8 @@ private theorem linearFromImages_graded {k : Type*} [Field k] {n b : ℕ} {N : T
       ∀ x ∈ H b, p • x ∈ H (a + b))
     (v : Fin b → N) (hv : ∀ a, v a ∈ H (degrees a))
     (j : ℤ) (x : Fin b → PolynomialRing k n) (hx : x ∈ freePiece degrees j) :
-    linearFromImages v x ∈ H j := by
-  rw [linearFromImages_apply]
+    Fintype.linearCombination (PolynomialRing k n) v x ∈ H j := by
+  rw [Fintype.linearCombination_apply]
   apply Submodule.sum_mem
   intro a _
   simpa using hsmul (j - degrees a) (degrees a) (x a) (hx a) (v a) (hv a)
@@ -256,29 +163,19 @@ private theorem graded_lift {k : Type*} [Field k] {n a b : ℕ} {N : Type*}
     · exact hg _ _ (single_mem_freePiece sourceDegrees t)
     · exact hr ⟨_, rfl⟩
   choose v hv hfv using hv
-  refine ⟨linearFromImages v, ?_, ?_⟩
-  · exact linearFromImages_graded sourceDegrees (freePiece targetDegrees)
+  refine ⟨Fintype.linearCombination _ v, ?_, ?_⟩
+  · exact linearCombination_graded sourceDegrees (freePiece targetDegrees)
       (freePiece_smul targetDegrees) v hv
   · ext t
-    simp [linearFromImages_apply, hfv]
+    simp [hfv]
 
 private def constantVector {k : Type*} [Field k] {n b : ℕ} :
-    (Fin b → PolynomialRing k n) →ₗ[k] (Fin b → k) where
-  toFun x a := MvPolynomial.constantCoeff (x a)
-  map_add' x y := by ext a; exact map_add _ _ _
-  map_smul' c x := by ext a; simp [MvPolynomial.constantCoeff_eq]
+    (Fin b → PolynomialRing k n) →ₗ[k] (Fin b → k) :=
+  (MvPolynomial.lcoeff k 0).compLeft (Fin b)
 
 private def constantLift {k : Type*} [Field k] {n b : ℕ} :
-    (Fin b → k) →ₗ[k] (Fin b → PolynomialRing k n) where
-  toFun x a := MvPolynomial.C (x a)
-  map_add' x y := by
-    apply funext
-    intro a
-    exact map_add MvPolynomial.C (x a) (y a)
-  map_smul' c x := by
-    apply funext
-    intro a
-    simp [Algebra.smul_def, MvPolynomial.algebraMap_eq]
+    (Fin b → k) →ₗ[k] (Fin b → PolynomialRing k n) :=
+  (Algebra.linearMap k (PolynomialRing k n)).compLeft (Fin b)
 
 private theorem constantVector_lift {k : Type*} [Field k] {n b : ℕ} (x : Fin b → k) :
     constantVector (n := n) (constantLift x) = x := by
@@ -293,21 +190,22 @@ private theorem constantVector_smul {k : Type*} [Field k] {n b : ℕ}
   intro a
   exact map_mul MvPolynomial.constantCoeff p (x a)
 
+/-- The `k`-linear map sending `x` to the vector of constant terms of `f` applied to the
+constant lift of `x`. -/
 private def reducedMap {k : Type*} [Field k] {n a b : ℕ}
     (f : (Fin a → PolynomialRing k n) →ₗ[PolynomialRing k n]
       (Fin b → PolynomialRing k n)) : (Fin a → k) →ₗ[k] (Fin b → k) :=
-  linearFromImages (R := k) fun t ↦ constantVector (f (Pi.single t 1))
+  constantVector ∘ₗ f.restrictScalars k ∘ₗ constantLift
 
 private theorem reducedMap_constantVector {k : Type*} [Field k] {n a b : ℕ}
     (f : (Fin a → PolynomialRing k n) →ₗ[PolynomialRing k n]
       (Fin b → PolynomialRing k n)) (x : Fin a → PolynomialRing k n) :
     reducedMap f (constantVector x) = constantVector (f x) := by
-  rw [reducedMap, linearFromImages_apply]
-  conv_rhs => rw [← Finset.univ_sum_single x, map_sum, map_sum]
-  apply Finset.sum_congr rfl
-  intro t _
-  conv_rhs => rw [single_smul, map_smul, constantVector_smul]
-  rfl
+  change constantVector (f (constantLift (constantVector x))) = _
+  rw [f.pi_apply_eq_sum_univ, f.pi_apply_eq_sum_univ x, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  rw [constantVector_smul, constantVector_smul]
+  exact congrArg (· • _) (MvPolynomial.constantCoeff_C (Fin n) _)
 
 private theorem constantVector_of_mem_irrelevant {k : Type*} [Field k] {n b : ℕ}
     {x : Fin b → PolynomialRing k n}
@@ -330,21 +228,17 @@ private theorem constantVector_of_mem_irrelevant {k : Type*} [Field k] {n b : �
   exact hle hx t (Set.mem_univ t)
 
 private def degreeExtend {k : Type*} [Field k] {b : ℕ} (degrees : Fin b → ℤ) (j : ℤ) :
-    ({a : Fin b // degrees a = j} → k) →ₗ[k] (Fin b → k) where
-  toFun x a := if h : degrees a = j then x ⟨a, h⟩ else 0
-  map_add' x y := by ext a; dsimp; split_ifs <;> simp
-  map_smul' c x := by ext a; dsimp; split_ifs <;> simp
+    ({a : Fin b // degrees a = j} → k) →ₗ[k] (Fin b → k) :=
+  Function.ExtendByZero.linearMap k k Subtype.val
 
 private def degreeRestrict {k : Type*} [Field k] {b : ℕ} (degrees : Fin b → ℤ) (j : ℤ) :
     (Fin b → k) →ₗ[k] ({a : Fin b // degrees a = j} → k) :=
-  LinearMap.pi fun a ↦ LinearMap.proj a.val
+  LinearMap.funLeft k k Subtype.val
 
 private theorem degreeRestrict_extend {k : Type*} [Field k] {b : ℕ}
     (degrees : Fin b → ℤ) (j : ℤ) (x : {a : Fin b // degrees a = j} → k) :
-    degreeRestrict degrees j (degreeExtend degrees j x) = x := by
-  apply funext
-  intro a
-  exact dite_eq_left a.prop
+    degreeRestrict degrees j (degreeExtend degrees j x) = x :=
+  funext fun a ↦ Subtype.val_injective.extend_apply x 0 a
 
 private theorem degreeExtend_restrict {k : Type*} [Field k] {b : ℕ}
     (degrees : Fin b → ℤ) (j : ℤ) (x : Fin b → k)
@@ -353,8 +247,8 @@ private theorem degreeExtend_restrict {k : Type*} [Field k] {b : ℕ}
   apply funext
   intro a
   by_cases h : degrees a = j
-  · exact dite_eq_left h
-  · exact (dite_eq_right h).trans (hx a h).symm
+  · exact Subtype.val_injective.extend_apply _ _ (⟨a, h⟩ : {a // degrees a = j})
+  · exact (Function.extend_apply' _ _ _ fun ⟨c, hc⟩ ↦ h (hc ▸ c.2)).trans (hx a h).symm
 
 private theorem reducedMap_supported {k : Type*} [Field k] {n a b : ℕ}
     (sourceDegrees : Fin a → ℤ) (targetDegrees : Fin b → ℤ)
@@ -363,21 +257,17 @@ private theorem reducedMap_supported {k : Type*} [Field k] {n a b : ℕ}
     (hf : ∀ d, ∀ z ∈ freePiece sourceDegrees d, f z ∈ freePiece targetDegrees d)
     (j : ℤ) (x : Fin a → k) (hx : ∀ t, sourceDegrees t ≠ j → x t = 0)
     (s : Fin b) (hs : targetDegrees s ≠ j) : reducedMap f x s = 0 := by
-  classical
-  rw [reducedMap, linearFromImages_apply, Finset.sum_apply]
-  apply Finset.sum_eq_zero
-  intro t _
-  by_cases ht : sourceDegrees t = j
-  · have hcoeff : MvPolynomial.constantCoeff (f (Pi.single t 1) s) = 0 := by
-      apply MvPolynomial.IsWeightedHomogeneous.coeff_eq_zero
-        (hf _ _ (single_mem_freePiece sourceDegrees t) s) 0
-      intro h
-      have he : (0 : ℤ) = j - targetDegrees s := by
-        simpa only [map_zero, ht] using h
-      exact hs (sub_eq_zero.mp he.symm).symm
-    change x t * MvPolynomial.constantCoeff (f (Pi.single t 1) s) = 0
-    rw [hcoeff, mul_zero]
-  · simp [hx t ht]
+  have hl : constantLift (n := n) x ∈ freePiece sourceDegrees j := by
+    intro t
+    change MvPolynomial.C (x t) ∈ polynomialPiece (j - sourceDegrees t)
+    by_cases ht : sourceDegrees t = j
+    · rw [ht, sub_self]
+      exact MvPolynomial.isWeightedHomogeneous_C _ _
+    · rw [hx t ht, map_zero]
+      exact Submodule.zero_mem _
+  refine (hf j _ hl s).coeff_eq_zero 0 ?_
+  rw [map_zero]
+  exact fun h ↦ hs (sub_eq_zero.mp h.symm).symm
 
 /-- If `f` maps each `freePiece sourceDegrees d` into `freePiece targetDegrees d` and
 `reducedMap g` is a left inverse of `reducedMap f`, then on the degree-`j` coordinates
@@ -400,7 +290,8 @@ private theorem degreeBlock_comp_eq_id {k : Type*} [Field k] {n a b : ℕ}
   change degreeRestrict sourceDegrees j (reducedMap g (degreeExtend targetDegrees j
     (degreeRestrict targetDegrees j (reducedMap f (degreeExtend sourceDegrees j x))))) = x
   rw [degreeExtend_restrict targetDegrees j _ (reducedMap_supported sourceDegrees
-      targetDegrees f hf j (degreeExtend sourceDegrees j x) (fun t ht ↦ dite_eq_right ht)),
+      targetDegrees f hf j (degreeExtend sourceDegrees j x) (fun t ht ↦
+        Function.extend_apply' _ _ _ fun ⟨c, hc⟩ ↦ ht (hc ▸ c.2))),
     hgf, degreeRestrict_extend]
 
 private theorem degree_counts_eq {k : Type*} [Field k] {n a b : ℕ}
@@ -537,13 +428,10 @@ private theorem free_lift {R : Type*} [CommRing R] {a : ℕ} {A B : Type*}
     (hr : LinearMap.range g ≤ LinearMap.range f) :
     ∃ l : (Fin a → R) →ₗ[R] A, f.comp l = g := by
   classical
-  have hv : ∀ t : Fin a, ∃ v, f v = g (Pi.single t 1) := by
-    intro t
-    exact hr ⟨_, rfl⟩
-  choose v hv using hv
-  refine ⟨linearFromImages v, ?_⟩
+  choose v hv using fun t : Fin a ↦ hr ⟨Pi.single t 1, rfl⟩
+  refine ⟨Fintype.linearCombination R v, ?_⟩
   ext t
-  simp [linearFromImages_apply, hv]
+  simp [hv]
 
 private theorem comparison_homotopy {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M]
@@ -593,14 +481,6 @@ private theorem comparison_homotopy {k : Type*} [Field k] {n : ℕ} {M : Type*}
           exact Submodule.smul_top_le_comap_smul_top (irrelevant (k := k) (n := n))
             hprev (P.minimal i ⟨x, rfl⟩)
 
-/-- `reducedMap f x` is the vector of constant terms of `f` applied to the constant lift
-of `x`. -/
-private theorem reducedMap_apply {k : Type*} [Field k] {n a b : ℕ}
-    (f : (Fin a → PolynomialRing k n) →ₗ[PolynomialRing k n]
-      (Fin b → PolynomialRing k n)) (x : Fin a → k) :
-    reducedMap f x = constantVector (f (constantLift x)) := by
-  simpa only [constantVector_lift] using reducedMap_constantVector f (constantLift x)
-
 private theorem reduced_comparison_eq {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M]
     [Module k M] [IsScalarTower k (PolynomialRing k n) M]
@@ -611,9 +491,8 @@ private theorem reduced_comparison_eq {k : Type*} [Field k] {n : ℕ} {M : Type*
     (x : Fin (P.ranks i) → k) : reducedMap f x = reducedMap g x := by
   obtain ⟨h, e, heq, _, he⟩ := comparison_homotopy hf hg
   apply sub_eq_zero.mp
-  rw [reducedMap_apply f, reducedMap_apply g, ← map_sub]
-  change constantVector ((f - g) (constantLift x)) = 0
-  rw [heq, LinearMap.add_apply, map_add]
+  change constantVector (f (constantLift x)) - constantVector (g (constantLift x)) = 0
+  rw [← map_sub, ← LinearMap.sub_apply, heq, LinearMap.add_apply, map_add]
   have hd := constantVector_of_mem_irrelevant
     (Q.minimal i ⟨h (constantLift x), rfl⟩)
   have he0 := constantVector_of_mem_irrelevant (he ⟨constantLift x, rfl⟩)
@@ -624,13 +503,12 @@ private theorem reducedMap_comp {k : Type*} [Field k] {n a b c : ℕ}
       (Fin b → PolynomialRing k n))
     (g : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n]
       (Fin c → PolynomialRing k n)) (x : Fin a → k) :
-    reducedMap (g.comp f) x = reducedMap g (reducedMap f x) := by
-  rw [reducedMap_apply (g.comp f), reducedMap_apply f, reducedMap_constantVector,
-    LinearMap.comp_apply]
+    reducedMap (g.comp f) x = reducedMap g (reducedMap f x) :=
+  (reducedMap_constantVector g _).symm
 
 private theorem reducedMap_id {k : Type*} [Field k] {n a : ℕ} (x : Fin a → k) :
-    reducedMap (LinearMap.id (R := PolynomialRing k n)) x = x := by
-  rw [reducedMap_apply, LinearMap.id_apply, constantVector_lift]
+    reducedMap (LinearMap.id (R := PolynomialRing k n)) x = x :=
+  constantVector_lift x
 
 /-- The graded Betti table does not depend on the chosen minimal resolution. -/
 theorem betti_eq {k : Type*} [Field k] {n : ℕ} {M : Type*}

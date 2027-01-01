@@ -273,7 +273,7 @@ private theorem signed_block {n : ℕ} (x : Fin n → ℝ) (e : Equiv.Perm (Fin 
     exact mul_nonneg_of_nonpos_of_nonpos hv
       (mul_nonpos_of_nonneg_of_nonpos (abs_nonneg _) (inv_nonpos.mpr (sub_nonpos.mpr (hs j hj).le)))
 
-private theorem good_gap {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) (hx : Function.Injective x)
+private theorem good_gap {n : ℕ} (x : Fin n → ℝ)
     (e : Equiv.Perm (Fin n)) (d : ℕ) (hd : n ≤ 2 ^ d) :
     ∃ i : Fin (n + 1), ∀ t ∈ Set.Icc (extendedNode (x ∘ e) i.castSucc)
         (extendedNode (x ∘ e) i.succ), Lagrange.lebesgueFunction x t ≤ (d : ℝ) + 2 := by
@@ -283,6 +283,60 @@ private theorem good_gap {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) (hx : Func
   let H := energy p d 0 univ
   by_contra! h
   choose q hmem hbig using h
+  have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+  -- No nodes: the Lebesgue function is the empty sum.
+  have hn : 0 < n := by
+    rcases Nat.eq_zero_or_pos n with h0 | h0
+    · subst h0
+      have h' := hbig 0
+      simp only [Lagrange.lebesgueFunction, Finset.univ_eq_empty, Finset.sum_empty] at h'
+      linarith
+    · exact h0
+  -- Repeated nodes: some gap collapses to a repeated node, where every cardinal value is `0`.
+  by_cases hx : Function.Injective x
+  swap
+  · have hy (j : Fin n) : extendedNode y j.succ.castSucc = y j := by
+      simp only [extendedNode, Fin.snoc_castSucc, Fin.cons_succ]
+    have hz : Monotone (extendedNode y) :=
+      Fin.monotone_iff_le_succ.mpr fun i => (hmem i).1.trans (hmem i).2
+    have hym : Monotone y := fun j k hjk => by
+      rw [← hy j, ← hy k]
+      exact hz (by simpa using hjk)
+    obtain ⟨j, k, hjk, hlt⟩ : ∃ j k : Fin n, y j = y k ∧ j < k := by
+      have hyi : ¬ Function.Injective y := fun h => hx fun u v huv => by
+        have := @h (e.symm u) (e.symm v) (by simpa [y] using huv)
+        simpa using this
+      simp only [Function.Injective, not_forall] at hyi
+      obtain ⟨u, v, huv, hne⟩ := hyi
+      rcases lt_or_gt_of_ne hne with h | h
+      · exact ⟨u, v, huv, h⟩
+      · exact ⟨v, u, huv.symm, h⟩
+    let k' : Fin n := ⟨j.val + 1, by omega⟩
+    have hk' : y k' = y j := le_antisymm (hjk ▸ hym (show k' ≤ k from by
+      change j.val + 1 ≤ k.val; omega)) (hym (show j ≤ k' from by
+      change j.val ≤ j.val + 1; omega))
+    have hidx : (j.succ.succ : Fin (n + 2)) = k'.succ.castSucc := Fin.ext (by simp [k'])
+    have hq : q j.succ = x (e j) := by
+      have h1 := (hmem j.succ).1
+      have h2 := (hmem j.succ).2
+      rw [show (j.succ.castSucc : Fin (n + 2)) = j.succ.castSucc from rfl, hy] at h1
+      rw [hidx, hy, hk'] at h2
+      exact le_antisymm h2 h1
+    have hzero : Lagrange.lebesgueFunction x (x (e j)) = 0 := by
+      apply Finset.sum_eq_zero
+      intro m _
+      rw [abs_eq_zero, Lagrange.evalBasis, Lagrange.basis, eval_prod]
+      obtain ⟨l, hlm, hl⟩ : ∃ l, l ≠ m ∧ x l = x (e j) := by
+        by_cases hm : m = e j
+        · refine ⟨e k, fun h => hlt.ne (e.injective (h.trans hm)).symm, ?_⟩
+          exact hjk.symm
+        · exact ⟨e j, Ne.symm hm, rfl⟩
+      apply Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hlm, Finset.mem_univ l⟩)
+      rw [← hl]
+      exact Lagrange.eval_basisDivisor_right
+    have h' := hbig j.succ
+    rw [hq, hzero] at h'
+    linarith
   have hne (i : Fin (n + 1)) (j : Fin n) : q i ≠ x j := by
     intro he
     have h' := hbig i
@@ -357,7 +411,7 @@ public theorem conjecture_holds : conjecture := by
   let e := Tuple.sort x
   refine ⟨x ∘ e, (Tuple.monotone_sort x).strictMono_of_injective (hx.comp e.injective),
     e.surjective.range_comp x, ?_⟩
-  obtain ⟨i, hi⟩ := good_gap hn x hx e (Nat.log 2 n + 1) (Nat.lt_pow_succ_log_self (by decide) n).le
+  obtain ⟨i, hi⟩ := good_gap x e (Nat.log 2 n + 1) (Nat.lt_pow_succ_log_self (by decide) n).le
   refine ⟨i, fun t ht => (hi t ht).trans ?_⟩
   have hp : (2 : ℝ) ^ Nat.log 2 n ≤ n := by exact_mod_cast Nat.pow_log_le_self 2 (by omega : n ≠ 0)
   have h₁ := Real.log_le_log (by positivity) hp

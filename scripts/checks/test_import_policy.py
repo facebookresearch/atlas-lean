@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -258,6 +259,10 @@ class CommandTests(unittest.TestCase):
         clone = Path(self.tmp.name, "clone.git")
         git(Path(self.tmp.name), "clone", "-q", "--bare", "--filter=blob:none", f"file://{self.root}", str(clone))
         packs = len(list((clone / "objects" / "pack").glob("*.pack")))
+        # git downloads the files by a lazy fetch, which GIT_NO_LAZY_FETCH=1 turns off: the checker's git commands
+        # inherit this process's environment, so leave the variable out of it.
+        self.enterContext(mock.patch.dict(os.environ))
+        os.environ.pop("GIT_NO_LAZY_FETCH", None)
         status, lines, _ = self.run_main("--rev", "HEAD", "--policy", str(self.root / import_policy.POLICY_PATH),
                                          "--files", "library/MathlibExt/Bad.lean", "library/tests/MathlibExtTest/T.lean", "library/CSLibExt/Code.lean",
                                          root=clone)

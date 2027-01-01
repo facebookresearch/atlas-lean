@@ -49,3 +49,4 @@
 - [Cost of the timed Blelloch scan](time-blelloch-list-t.md)
 - [Exact work of the timed Blelloch scan](blelloch-list-t-work-eq.md)
 - [Scheduled rounds of the timed Blelloch scan](blelloch-list-t-rounds-eq.md)
+- [Ladner–Fischer: parallel prefix computation](ladner-fischer-parallel-prefix.md)

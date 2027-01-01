@@ -52,9 +52,12 @@ namespace MathlibExt.Analysis.Calculus.IterateLipschitzNullFixedPointWanted
 
 /-- **Fixed points of maps whose iterates have null Lipschitz constants.** Let $X$ be a nonempty
 complete metric space, let $f : X \to X$, and write $f^n$ for the $n$-th iterate of $f$. Let
-$(q_n)_{n \in \mathbb{N}}$ be a sequence of nonnegative real numbers with $q_n \to 0$ such that
+$(q_n)_{n \in \mathbb{N}}$ be a sequence of real numbers with $q_n \to 0$ such that
 $d(f^n(x), f^n(y)) \le q_n \, d(x, y)$ for every $n \ge 1$ and all $x, y \in X$. Then $f$ has a
 fixed point: there is $x \in X$ with $f(x) = x$.
+
+The source's setting, with each $q_n$ nonnegative, is a special case: the sign of $q_n$ is not
+needed, since $\max(q_n, 0)$ is also a Lipschitz bound for $f^n$.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Operator theory; Nonlinear
 operators and their properties), `benchmark/level1/ma_proofbench_l1_74.lean` at
@@ -62,14 +65,18 @@ openbmb/ma-proofbench@31bab4c.
 -/
 public theorem exists_fixedPoint_of_iterate_lipschitz_tendsto_zero
     (X : Type*) [MetricSpace X] [CompleteSpace X] [Nonempty X] (f : X → X) (q : ℕ → ℝ)
-    (hq_nonneg : ∀ n : ℕ, 0 ≤ q n)
     (hLip : ∀ n : ℕ+, ∀ x y : X, dist ((f^[n]) x) ((f^[n]) y) ≤ q n * dist x y)
     (hq_null : Tendsto q atTop (𝓝 (0 : ℝ))) :
     ∃ x : X, f x = x := by
   have hlt : ∀ᶠ n in atTop, q n < 1 := hq_null.eventually_lt_const zero_lt_one
   obtain ⟨n, hn, hqn⟩ := ((eventually_gt_atTop 0).and hlt).exists
-  have hc : ContractingWith ⟨q n, hq_nonneg n⟩ f^[n] :=
-    ⟨hqn, LipschitzWith.of_dist_le_mul (hLip ⟨n, hn⟩)⟩
+  have hc : ContractingWith ⟨max (q n) 0, le_max_right _ _⟩ f^[n] :=
+    ⟨by
+      change max (q n) 0 < 1
+      exact max_lt hqn zero_lt_one,
+     LipschitzWith.of_dist_le_mul fun x y =>
+      (hLip ⟨n, hn⟩ x y).trans
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) dist_nonneg)⟩
   exact ⟨_, hc.isFixedPt_fixedPoint_iterate⟩
 
 end MathlibExt.Analysis.Calculus.IterateLipschitzNullFixedPointWanted

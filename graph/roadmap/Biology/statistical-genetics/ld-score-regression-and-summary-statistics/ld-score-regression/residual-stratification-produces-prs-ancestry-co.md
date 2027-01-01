@@ -14,18 +14,21 @@ $$\mathbb E_\beta\bigl[\operatorname{Cov}_{\mathrm{pop}}(\mathrm{PRS},A)\bigr]=b
 
 In particular, with no residual stratification ($b=0$) the expected covariance is $0$; if $b\ne0$ and $\sum_jc_j\Delta_j\ne0$ (for example $c_j=\Delta_j$ with some $\Delta_j\ne0$), the score covaries with ancestry in expectation although no selection acts on the trait.
 
+## Depends on
+
+- [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Extended variance](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/evariance.md)
+- [Covariance as an integral of centred real variables](../../../../Probability/moments/variances-and-covariances/covariance-as-a-centred-product-integral/covariance-as-an-integral-of-centred-real-variab.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+
 ## Proof depends on
 
 - [Covariance induced by population stratification](population-stratification-creates-spurious-assoc.md)
-
-## Expansion
-
-A full proof page must establish the following.
-
-- Bilinearity: for fixed effects, $\operatorname{Cov}_{\mathrm{pop}}(\mathrm{PRS},A)=\sum_j\hat\beta_j\Delta_j$; taking expectation over $\beta$ with $\mathbb E\beta_j=0$ leaves $b\sum_jc_j\Delta_j$.
-- The zero-bias case under neutrality.
-- That the non-vanishing condition $\sum_jc_j\Delta_j\ne0$ is needed: with $b\ne0$ and loadings orthogonal to the differentiation vector the expectation is $0$.
-- The relation with the single-locus [covariance induced by population stratification](population-stratification-creates-spurious-assoc.md), which explains how residual stratification enters $\hat\beta_j$ as a shift proportional to $c_j$.
+- [Covariance of a linear combination with a function](../../../../Probability/causal-inference/standardized-selection/covariance-dot-product-left.md)
+- [Integrability of a finite pointwise sum](../../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integrable-finset-sum.md)
+- [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Mean of an affine image](../../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/scales-of-measurement/integral-const-mul-add-const.md)
 
 ## Sources
 

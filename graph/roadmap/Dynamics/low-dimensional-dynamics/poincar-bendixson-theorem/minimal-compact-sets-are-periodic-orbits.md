@@ -14,11 +14,20 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 
 ## Proof depends on
 
+- [Forward limit set of an integral curve](forward-limit-set.md)
+- [Backward limit set of an integral curve](backward-limit-set.md)
+- [The maximal time domain of a continuously differentiable field contains zero](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/zero-mem-maximal-mintegral-curve-domain-2.md)
+- [Order-connectedness of the maximal time domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/ord-connected-maximal-mintegral-curve-do.md)
+- [Escape lemma, forward in time](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-ge-maximal-mintegral-curve-not-me.md)
+- [Escape lemma, backward in time](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-le-maximal-mintegral-curve-not-me.md)
+- [The flow is continuous](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/continuous-on-maximal-mflow.md)
+- [Composition of flow maps](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
+- [A compact subset of a Hausdorff space is closed](../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
+- [Attracted orbits have nonempty ω-limit sets](../../ergodic-theory/invariant-laws-and-extensions/nonempty-omega-limit-of-forall-eventuall.md)
+- [The closure of a subset of a topological space is closed](../../../Topology/topological-spaces/closure-is-closed.md)
+- [A closed subset of a compact space is compact](../../../Topology/compactness/closed-subset-compact.md)
+- [Invariance of omega-limit sets under a flow](invariance-of-omega-limit-sets-under-a-flow.md)
 - [Periodicity of a half-orbit meeting its limit set](half-orbit-meeting-its-limit-set.md)
-
-## Expansion
-
-Attach the identification of a minimal compact invariant set with the limit set of each of its points (§6.3, p. 195, paragraph introducing minimality).
 
 ## Related topics
 

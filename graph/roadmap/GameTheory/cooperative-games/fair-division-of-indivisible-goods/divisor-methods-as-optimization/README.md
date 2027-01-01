@@ -9,8 +9,14 @@ A divisor method scales all weights by a common multiplier and rounds with fixed
 ## Statements
 
 - [Divisor apportionments are the optimal seat vectors](divisor-apportionment-optimality.md)
+- [Divisor apportionment set](divisor-apportionment-set.md)
+- [Feasible seat vector](feasible-seat-vector.md)
+- [Goal function of the divisor apportionment problem](goal-function.md)
+- [Max–min inequality](max-min-inequality.md)
 - [Multiple divisor apportionments occur exactly at ties](multiple-divisor-apportionments.md): when the apportionment is not unique
-- [Signpost sequences, rounding rules and the divisor apportionment set](signpost-rounding-and-apportionment-set.md): the definitions
+- [Rounding rule of a signpost sequence](rounding-rule.md)
+- [Signpost sequence](signpost-sequence.md)
+- [The rounding rule takes one value or two consecutive values](rounding-rule-values.md)
 
 ## Sources
 

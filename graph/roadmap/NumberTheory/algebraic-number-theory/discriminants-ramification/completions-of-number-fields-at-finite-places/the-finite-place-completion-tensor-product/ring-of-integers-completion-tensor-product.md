@@ -42,6 +42,11 @@ $\mathfrak{P}_w$ that of $w$:
 - [Base change to a finite completion as a product of completions](completion-tensor-product-alg-equiv.md), the isomorphism that this one restricts
 - [Unique factorisation of ideals in a Dedekind domain](../../../../../RingTheory/dedekind-domains/ideal-unique-factorization.md), for the factorisation of $\mathfrak{p} \mathcal{O}_L$
 - [Chinese remainder theorem as an algebra isomorphism](../../../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md), for $\mathcal{O}_L / \mathfrak{p}^N \mathcal{O}_L$
+- [The integral completion tensor product is finite free](integral-completion-tensor-product-finite-free.md), for finite freeness over $\mathcal O_v$
+
+## Expansion
+
+Finite freeness over the complete DVR $\mathcal O_v$ gives completeness of the tensor product for the powers of the maximal ideal of $\mathcal O_v$. It remains to identify $\mathcal O_v$ with the $\mathfrak p$-adic completion of $\mathcal O_K$, where $\mathfrak p$ is the prime of $v$, and to compare the tensor product with $\varprojlim_N \mathcal O_L/\mathfrak p^N\mathcal O_L$. Passing the compatible Chinese remainder isomorphisms to the limit must then identify each factor with $\mathcal O_w$ and recover the map $x\otimes y\mapsto (xy)_w$.
 
 ## Sources
 

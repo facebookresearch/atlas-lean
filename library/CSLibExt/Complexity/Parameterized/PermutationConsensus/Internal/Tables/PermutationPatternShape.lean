@@ -192,11 +192,8 @@ private theorem embComp : Embeds compEmb compLabel PermutationTableCompose.prog 
   | copy | restore | loop | split | fuel | fuelBack | cursor | clearKey | lookup | emit | flush =>
     exact .inl rfl
 
-private theorem embCount : Embeds countEmb countLabel PermutationMoveCount.prog prog := by
-  intro l
-  cases l with
-  | done => exact .inr rfl
-  | init | restore | loop | orbit | bump | inc | incBack | clearKey => exact .inl rfl
+private theorem embCount : Embeds countEmb countLabel PermutationMoveCount.prog prog :=
+  PermutationMoveCount.embeds_redirect Lab.count .bump rfl (fun _ => rfl)
 
 private theorem embCmp : Embeds cmpEmb cmpLabel UnaryBoundCheck.prog prog := by
   intro l
@@ -273,40 +270,6 @@ private theorem compRun {k : ℕ} (p q : Perm (Fin k)) (w : Bank) (v : Bool)
     exact Frame.update (E := compEmb) (st w) .output _
   exact ⟨u, ClosestValidityTools.embed_to embComp hr (compAgree p q w hd hp hq) ht hf⟩
 
-private theorem countAgree {k : ℕ} (p : Perm (Fin k)) (w : Bank)
-    (hd : w .degree = unary k) (hp : w .product = table p) :
-    Agree countEmb (PermutationMoveCount.boundary p (w .tally)) (st w) := by
-  intro j
-  cases j with
-  | clock | scratch => rfl
-  | output => exact (List.map_id _).symm
-  | orbit j => cases j with
-    | degree => simpa [countEmb, rekey, base, st, PermutationMoveCount.boundary,
-        PermutationMoveCount.layout, PermutationOrbitMinimum.layout] using hd
-    | lookup t => cases t <;> simp [countEmb, rekey, base, st, hp,
-        PermutationMoveCount.boundary, PermutationMoveCount.layout,
-        PermutationOrbitMinimum.layout, IndexedLookup.st]
-    | clock | temp | cursor => rfl
-    | order t =>
-      change [] = (Cslib.Complexity.DensestKSubgraph.Internal.KeepOrder.st [] [] [] [] t).map id
-      rw [List.map_id, keep_blank]
-
-private theorem countRun {k : ℕ} (p : Perm (Fin k)) (w : Bank) (v : Bool)
-    (hd : w .degree = unary k) (hp : w .product = table p) :
-    RunLe prog (PermutationMoveCount.time k (table p).length)
-      ⟨some (.count .init), v, st w⟩
-      ⟨some .bump, false, st (update w .tally (unary (moveCount p) ++ w .tally))⟩ := by
-  let T := update w .tally (unary (moveCount p) ++ w .tally)
-  have ht : Agree countEmb (PermutationMoveCount.boundary p (unary (moveCount p) ++ w .tally))
-      (st T) := by
-    have h := countAgree p T (by simp [T, hd]) (by simp [T, hp])
-    simpa [T] using h
-  have hf : Frame countEmb (st w) (st T) := by
-    rw [st_put]
-    exact Frame.update (E := countEmb) (st w) .output _
-  exact ClosestValidityTools.embed_to embCount (PermutationMoveCount.run_append p _ v)
-    (countAgree p w hd hp) ht hf
-
 private theorem cmpRun (w : Bank) (k c : ℕ) (hd : w .degree = unary k) (hc : w .tally = unary c) :
     RunLe prog (1 + UnaryBoundCheck.time k (c + 1)) ⟨some .bump, false, st w⟩
       ⟨some (.clean (decide (k ≤ c + 1))), false, st (update w .tally (unary (c + 1)))⟩ := by
@@ -372,13 +335,14 @@ theorem run {k : ℕ} (a : Perm (Fin k)) (v : Bool) :
     simp only [show S .rotation = [] from rfl, List.append_nil] at h₁
     obtain ⟨w, h₂⟩ := compRun r a R z rfl rfl rfl
     simp only [show R .product = [] from rfl, List.append_nil] at h₂
-    have h₃ := countRun p P w rfl rfl
-    simp only [show P .tally = [] from rfl, List.append_nil] at h₃
+    have h₃ := PermutationMoveCount.run_wired embCount p w (st P) (st C) rfl
+      (st_put P .tally (unary c)) (by
+        intro j
+        simp only [PermutationMoveCount.boundary_apply, countEmb, rekey, base, apply_ite (st P),
+          Equiv.coe_refl, List.map_id]
+        rfl)
     have h₄ := cmpRun C k c rfl rfl
-    have hc : c ≤ k := by
-      change moveCount p ≤ k
-      rw [← executableMoveCount_eq]
-      exact Nat.sub_le _ _
+    have hc : c ≤ k := PermutationMoveCount.moveCount_le_degree p
     have hRb : (table r).length ≤ B := table_length_le _
     have hPb : (table p).length ≤ B := table_length_le _
     have hT : (T .tally).length ≤ B := by
@@ -391,10 +355,7 @@ theorem run {k : ℕ} (a : Perm (Fin k)) (v : Bool) :
         PermutationTableCompose.time k B (table a).length := by
       simp only [PermutationTableCompose.time, PermutationTableCompose.roundTime]
       gcongr
-    have hb₃ : PermutationMoveCount.time k (table p).length ≤ PermutationMoveCount.time k B := by
-      unfold PermutationMoveCount.time PermutationMoveCount.roundTime
-        PermutationOrbitMinimum.time PermutationOrbitMinimum.roundTime
-      gcongr
+    have hb₃ := PermutationMoveCount.time_mono k hPb
     have hl : decide (k ≤ c + 1) = shapeCheck true a := by
       simp [shapeCheck, p, r, k, c, Nat.add_comm]
     rw [← hl]

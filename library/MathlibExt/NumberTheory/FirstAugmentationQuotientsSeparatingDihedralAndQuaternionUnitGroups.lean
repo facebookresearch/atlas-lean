@@ -72,9 +72,6 @@ private def table0 : Array (Array ℕ) :=
 private def groupExpansion : J → Code :=
   ![1, 3, 5, 15, 17, 51, 85, 255]
 
-private def repOfGroup : J → Code :=
-  ![1, 3, 5, 15, 17, 51, 85, 255]
-
 private def permCodes : Array ℕ :=
   #[0, 1, 3, 2, 5, 4, 6, 7, 15, 14, 12, 13, 10, 11, 9, 8, 17, 16, 18, 19, 20, 21, 23, 22,
     30, 31, 29, 28, 27, 26, 24, 25, 51, 50, 48, 49, 54, 55, 53, 52, 60, 61, 63, 62, 57,

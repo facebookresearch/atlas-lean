@@ -12,7 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Order.CompletePartialOrder
 
 import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.Topology
+import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
@@ -868,15 +868,11 @@ private theorem angle_pos {a b c d : Grid}
     (h : edge (diff a b) (diff c b) (diff d b)) :
     0 < inner ℝ (vecOrth (pt a - pt b) (pt c - pt b))
       (vecOrth (pt a - pt b) (pt d - pt b)) := by
-  have h₁ : (0 : ℝ) < dot (diff a b) (diff a b) := by exact_mod_cast h.1
-  have h₂ : (dot (diff c b) (diff a b) : ℝ) * dot (diff d b) (diff a b) <
-      (dot (diff c b) (diff d b) : ℝ) * dot (diff a b) (diff a b) := by
-    exact_mod_cast h.2
   apply project_pos
   · rw [grid_inner]
-    positivity
-  · simp only [grid_inner]
-    linarith
+    exact div_pos (by exact_mod_cast h.1) (by norm_num)
+  · simp only [grid_inner, div_mul_div_comm]
+    exact div_lt_div_of_pos_right (by exact_mod_cast h.2) (by norm_num)
 
 private abbrev Form := Point3 →ᵃ[ℝ] ℝ
 
@@ -1008,54 +1004,32 @@ private theorem InMesh.hull_of_highest {c : Cell} (hc : InMesh c) {x : Point3}
   rw [he] at hfx
   exact nonneg_of_mul_nonneg_right hfx hi
 
-private theorem form_combo (f : Form) (x y : Point3) {a b : ℝ} (hab : a + b = 1) :
-    f (a • x + b • y) = a * f x + b * f y := by
-  have he := f.apply_lineMap x y b
-  rw [AffineMap.lineMap_apply_module, AffineMap.lineMap_apply_module,
-    sub_eq_iff_eq_add.mpr hab.symm, smul_eq_mul, smul_eq_mul] at he
-  exact he
-
 -- A nonnegative affine function vanishes precisely on the face spanned by its zero vertices.
 private theorem hull_face {v : Fin 4 → Point3} (f : Form) (hv : ∀ i, 0 ≤ f (v i))
     {x : Point3} (hx : x ∈ tetraHull v) :
     0 ≤ f x ∧ (f x = 0 → x ∈ convexHull ℝ (v '' {i | f (v i) = 0})) := by
   let s := convexHull ℝ (v '' {i | f (v i) = 0})
-  let t := {y : Point3 | 0 ≤ f y ∧ (f y = 0 → y ∈ s)}
-  have hsub : Set.range v ⊆ t := by
-    rintro _ ⟨i, rfl⟩
-    exact ⟨hv i, fun hi => subset_convexHull ℝ _ ⟨i, hi, rfl⟩⟩
-  have ht : Convex ℝ t := by
-    apply convex_iff_forall_pos.mpr
-    rintro y ⟨hy, hy'⟩ z ⟨hz, hz'⟩ a b ha hb hab
-    have h₁ := mul_nonneg ha.le hy
-    have h₂ := mul_nonneg hb.le hz
-    refine ⟨by rw [form_combo f y z hab]; exact add_nonneg h₁ h₂, ?_⟩
-    intro he
-    rw [form_combo f y z hab] at he
-    have hfy := (mul_eq_zero.mp (show a * f y = 0 by linarith)).resolve_left ha.ne'
-    have hfz := (mul_eq_zero.mp (show b * f z = 0 by linarith)).resolve_left hb.ne'
-    exact convex_convexHull ℝ _ (hy' hfy) (hz' hfz) ha.le hb.le hab
-  exact convexHull_min hsub ht hx
+  refine convexHull_min (t := {y | 0 ≤ f y ∧ (f y = 0 → y ∈ s)})
+    (Set.range_subset_iff.mpr fun i => ⟨hv i, fun hi => subset_convexHull ℝ _ ⟨i, hi, rfl⟩⟩)
+    (convex_iff_forall_pos.mpr ?_) hx
+  rintro y ⟨hy, hy'⟩ z ⟨hz, hz'⟩ a b ha hb hab
+  have h₁ := mul_nonneg ha.le hy
+  have h₂ := mul_nonneg hb.le hz
+  rw [Set.mem_ofPred_eq, Convex.combo_affine_apply hab, smul_eq_mul, smul_eq_mul,
+    add_eq_zero_iff_of_nonneg h₁ h₂, mul_eq_zero_iff_left ha.ne', mul_eq_zero_iff_left hb.ne']
+  exact ⟨add_nonneg h₁ h₂, fun h => convex_convexHull ℝ _ (hy' h.1) (hz' h.2) ha.le hb.le hab⟩
 
 private theorem cube_convex : Convex ℝ stdCube := by
   intro x hx y hy a b ha hb hab i
-  change 0 ≤ a * x i + b * y i ∧ a * x i + b * y i ≤ 1
-  refine ⟨add_nonneg (mul_nonneg ha (hx i).1) (mul_nonneg hb (hy i).1), ?_⟩
-  calc
-    _ ≤ a * 1 + b * 1 := add_le_add (mul_le_mul_of_nonneg_left (hx i).2 ha)
-      (mul_le_mul_of_nonneg_left (hy i).2 hb)
-    _ = 1 := by rw [mul_one, mul_one, hab]
+  exact convex_Icc (0 : ℝ) 1 (hx i) (hy i) ha hb hab
 
 private theorem InMesh.vertices_in_cube {c : Cell} (hc : InMesh c) :
-    Set.range (verts c) ⊆ stdCube := by
-  rintro _ ⟨i, rfl⟩
-  exact pt_mem (hc.valid.mem i)
+    Set.range (verts c) ⊆ stdCube :=
+  Set.range_subset_iff.mpr fun i => pt_mem (hc.valid.mem i)
 
 private theorem InMesh.gap {c d : Cell} (hc : InMesh c) (hd : InMesh d) (i : Fin 4) :
-    0 ≤ (height c - height d) (verts c i) := by
-  change 0 ≤ height c (verts c i) - height d (verts c i)
-  rw [hc.height_eq]
-  exact sub_nonneg.mpr (hd.height_le (hc.valid.mem i))
+    0 ≤ (height c - height d) (verts c i) :=
+  sub_nonneg.mpr ((hd.height_le (hc.valid.mem i)).trans_eq (hc.height_eq i).symm)
 
 private theorem InMesh.highest {c : Cell} (hc : InMesh c) {x : Point3}
     (hx : x ∈ tetraHull (verts c)) : Highest c x := by
@@ -1083,20 +1057,13 @@ private theorem InMesh.inter_face {c d : Cell} (hc : InMesh c) (hd : InMesh d) :
     intro e he
     exact (h.2 e he).trans_eq (sub_eq_zero.mp hi)
 
--- If the interiors meet, the planes agree along a short segment in every direction.
+-- A nonempty open overlap would span the space and determine both planes.
 private theorem InMesh.disjoint {c d : Cell} (hc : InMesh c) (hd : InMesh d)
     (hne : height c ≠ height d) :
     Disjoint (interior (tetraHull (verts c))) (interior (tetraHull (verts d))) := by
-  refine Set.disjoint_left.mpr fun x hxc hxd => hne ?_
-  have hx := hc.tie hd ⟨interior_subset hxc, interior_subset hxd⟩
-  ext y
-  have hcl : x ∈ closure (openSegment ℝ x y) :=
-    segment_subset_closure_openSegment (left_mem_segment ℝ x y)
-  obtain ⟨_, hz, a, b, _, hb, hab, rfl⟩ := mem_closure_iff_nhds.mp hcl _
-    (Filter.inter_mem (mem_interior_iff_mem_nhds.mp hxc) (mem_interior_iff_mem_nhds.mp hxd))
-  have he := hc.tie hd hz
-  rw [form_combo _ _ _ hab, form_combo _ _ _ hab, hx] at he
-  exact mul_left_cancel₀ hb.ne' (add_left_cancel he)
+  rw [Set.disjoint_iff_inter_eq_empty, ← interior_inter, ← Set.not_nonempty_iff_eq_empty]
+  exact fun h => hne (AffineMap.ext_on (isOpen_interior.affineSpan_eq_top h)
+    fun _ hx => hc.tie hd (interior_subset hx))
 
 -- Several sequences of symmetries can produce the same plane. Keep one cell per plane.
 private theorem enumerate_cells :

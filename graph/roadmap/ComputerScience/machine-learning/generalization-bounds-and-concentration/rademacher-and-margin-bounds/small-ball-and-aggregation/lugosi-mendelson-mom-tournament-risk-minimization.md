@@ -28,12 +28,13 @@ $$
 
 ## Depends on
 
-- [Learning without concentration under the small-ball condition](mendelson-learning-without-concentration.md)
+- [Mendelson's quadratic radius](mendelson-quadratic-radius.md) for $r_E$ at the center $f^*$ (Lugosi and Mendelson, arXiv:1608.00757v1, pp. 6 and 8, Definition 2.7).
 - [Median amplification](../../../../../Probability/concentration-inequalities/median-of-means-amplification/measure-real-sample-median-not-mem-icc-l.md)
 
 ## Proof depends on
 
-- [Learning without concentration under the small-ball condition](mendelson-learning-without-concentration.md)
+- [Rademacher bound above the quadratic radius](mendelson-radii-above-the-quadratic-threshold.md) for (5.2) (Lugosi and Mendelson, arXiv:1608.00757v1, §5, pp. 23–24).
+- [Quadratic and multiplier decomposition of squared excess risk](quadratic-and-multiplier-excess-risk-decomposition.md) for the comparison on each block (Lugosi and Mendelson, arXiv:1608.00757v1, §5.1, p. 25).
 - [Median amplification](../../../../../Probability/concentration-inequalities/median-of-means-amplification/measure-real-sample-median-not-mem-icc-l.md)
 - [Hoeffding's inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 

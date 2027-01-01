@@ -27,7 +27,8 @@ The JLIM statistic (`jlimStatistic`) sums, over the primary LD neighbourhood of 
 profile likelihood of the primary trait times the log-likelihood ratio between the secondary fit
 at a SNP and the best secondary fit outside that SNP's secondary LD neighbourhood.
 `jlimStatistic_eq` writes it in terms of squared z-scores: for positive definite $S_1$ and $S_2$
-with unit diagonals, and when every SNP $i$ of $N^1_\theta(m^*)$ has some SNP outside
+with unit diagonals, a resolution $\theta \in (0, 1)$ and a SNP $m^*$ most associated with the
+primary trait, and when every SNP $i$ of $N^1_\theta(m^*)$ has some SNP outside
 $N^2_\theta(i)$, it is $L_1(m^*)/2$ times a sum that involves only $z_i^2 - z_{m^*}^2$ and the
 $w_j^2$.
 
@@ -147,7 +148,8 @@ private theorem logLik_sub_sup' {S : Matrix (Fin M) (Fin M) ℝ} (hS : S.PosDef)
 
 /-- **Closed form of the JLIM statistic.** Let $Z = (z_i)$ and $W = (w_i)$ be primary and
 secondary z-scores at $M$ SNPs, $S_1$ and $S_2$ positive definite LD matrices with unit diagonals,
-$\theta$ a resolution and $m^*$ a SNP, and let $N^k_\theta(i)$ be the set of SNPs $j$ with
+$\theta \in (0, 1)$ a resolution and $m^*$ a SNP most associated with the primary trait,
+$|z_i| \le |z_{m^*}|$ for every SNP $i$, and let $N^k_\theta(i)$ be the set of SNPs $j$ with
 $(S_k)_{ij}^2 > \theta$. If every SNP $i$ of $N^1_\theta(m^*)$ has some SNP outside
 $N^2_\theta(i)$, then the JLIM statistic is
 
@@ -155,15 +157,19 @@ $$\Lambda = \frac{L_1(m^*)}{2} \sum_{i \in N^1_\theta(m^*)} e^{\frac12 (z_i^2 - 
 \left(w_i^2 - \max_{j \notin N^2_\theta(i)} w_j^2\right),$$
 
 where $L_1(m^*)$ is the profile likelihood of $Z$ with $S_1$ at $m^*$. The factor $L_1(m^*)/2$
-does not depend on $i$ or $W$, but it depends on $Z$.
+does not depend on $i$ or $W$, but it depends on $Z$. The cited setting takes $0 < \theta < 1$ and
+$|z_i| \le |z_{m^*}|$ for every $i$; the identity holds for any real $\theta$ and any $m^*$.
 
 Source: [S. Chun et al., *Limited statistical evidence for shared genetic effects of eQTLs and
 autoimmune disease-associated loci in three major immune cell types* (Online Methods, Joint
-likelihood mapping (JLIM))][chun2017limited]. The source writes the sum without the factor
-$L_1(m^*)/2$; the factor is derived here. -/
+likelihood mapping (JLIM))][chun2017limited]. The source defines the statistic at the SNP $m^*$
+most associated with the primary trait, with a user-specified resolution $\theta$ (set to $0.8$ in
+its study); the page takes $0 < \theta < 1$; the general form is derived here. The source writes
+the sum without the factor $L_1(m^*)/2$; the factor is derived here. -/
 theorem jlimStatistic_eq {S₁ S₂ : Matrix (Fin M) (Fin M) ℝ} (hS₁ : S₁.PosDef) (hS₂ : S₂.PosDef)
-    (hd₁ : ∀ i, S₁ i i = 1) (hd₂ : ∀ i, S₂ i i = 1) (θ : ℝ) (Z W : EuclideanSpace ℝ (Fin M))
-    (m : Fin M) (hW : ∀ i ∈ ldNeighbourhood S₁ θ m, (ldNeighbourhood S₂ θ i)ᶜ.Nonempty) :
+    (hd₁ : ∀ i, S₁ i i = 1) (hd₂ : ∀ i, S₂ i i = 1) (θ : ℝ)
+    (Z W : EuclideanSpace ℝ (Fin M)) (m : Fin M)
+    (hW : ∀ i ∈ ldNeighbourhood S₁ θ m, (ldNeighbourhood S₂ θ i)ᶜ.Nonempty) :
     jlimStatistic S₁ S₂ θ Z W m hW =
       profileLik S₁ Z m / 2 * ∑ i ∈ (ldNeighbourhood S₁ θ m).attach,
         Real.exp ((Z i ^ 2 - Z m ^ 2) / 2) *

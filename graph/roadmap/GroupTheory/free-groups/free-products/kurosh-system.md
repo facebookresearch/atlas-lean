@@ -8,15 +8,6 @@ Let $(G_\alpha)_{\alpha\in A}$ be a family of groups, let $G=\ast_{\alpha\in A}G
 4. if $1\neq g=\alpha(HgG_\alpha)$ ends in the syllable $\beta$, then $\beta(Hg)=g$;
 5. $\ell(\alpha(HgG_\alpha))=\ell(HgG_\alpha)$.
 
-## Depends on
-
-- [Free product of monoids and groups](free-product.md)
-- [Subgroup](../../group-basics/subgroup.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Luis Ribes and Benjamin Steinberg, *A wreath product approach to classical subgroup theorems*, L’Enseignement Mathématique 56 (2010), 49–72, [publisher text](https://ems.press/content/serial-article-files/44207?nt=1), §4.1 and Definition 4.2.1, p. 60.

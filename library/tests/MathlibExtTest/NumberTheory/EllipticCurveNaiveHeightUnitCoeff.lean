@@ -14,19 +14,19 @@ open MetaMathlibExt
 
 -- A nonintegral point with a unit linear coefficient.
 example : ¬ Height.mulHeight ![(1 / 4 : ℚ), -41 / 8, 1] < (26 / 5 : ℝ) ^ ((1 : ℝ) / 3) := by
-  convert (naiveHeight_lower_bound_of_unit_coeff 1 26 (by decide)).1
+  convert (naiveHeight_lower_bound_of_unit_coeff 1 26).1
     (Or.inl rfl) (by decide) (by decide) (by decide) (1 / 4) (-41 / 8) (by norm_num) using 1
   norm_num
 
 -- A nonintegral point with constant coefficient -1.
 example : ¬ Height.mulHeight ![(1 / 4 : ℚ), 7 / 8, 1] < (7 / 5 : ℝ) ^ ((1 : ℝ) / 3) := by
-  convert (naiveHeight_lower_bound_of_unit_coeff 7 (-1) (by decide)).2.1
+  convert (naiveHeight_lower_bound_of_unit_coeff 7 (-1)).2.1
     (by decide) (by decide) (by decide) rfl (1 / 4) (7 / 8) (by norm_num) using 1
   norm_num
 
 -- The point (0, -1) genuinely lies below the bound for coefficients 10 and 1.
 example : (0 : ℚ) = 0 ∧ ((-1 : ℚ) = 1 ∨ (-1 : ℚ) = -1) := by
-  apply (naiveHeight_lower_bound_of_unit_coeff 10 1 (by decide)).2.2
+  apply (naiveHeight_lower_bound_of_unit_coeff 10 1).2.2
     (by decide) (by decide) (by decide) rfl 0 (-1) (by norm_num)
   rw [Height.mulHeight_cons_zero, ← Height.mulHeight₁_eq_mulHeight, Height.mulHeight₁_neg,
     Height.mulHeight₁_one]

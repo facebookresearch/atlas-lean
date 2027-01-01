@@ -4,10 +4,22 @@ Given a tree sequence and a chosen subset of its nodes as samples, simplificatio
 
 ## Expansion
 
-1. The subtree of a marginal tree induced by a set of samples, with unary non-sample vertices suppressed; unary sample vertices are kept, as in the two-sample chain where one sample is the only child of the other.
-2. The four defining properties of the simplified output, and its uniqueness up to renumbering of nodes.
-3. The backward sweep over edges in time order, maintaining for each node the ancestral segments mapped to output nodes, and its correctness: the induced marginal trees and the sample genotypes are preserved at every position.
-4. Events of the full graph that the output does not represent, with the examples of Wong et al. (2024, Fig. 3).
+1. Establish the joint characterization of the simplified node and edge tables: agreement with the reduced sample marginal forest at each position, no unary non-sample vertices there, removal of nodes and edges ancestral to no sample, and no redundant adjacent edge rows. Specify how retained input nodes are identified across positions and prove uniqueness up to a single consistent renumbering.
+2. Specify the edge-processing and mutation-remapping rules of the backward sweep using the ancestral-segment map. Prove that the sweep produces the reduced sample marginal forest at every genomic position and preserves every selected sample's genotype.
+3. Account for both omissions in Wong et al. (2024), Fig. 3: the grand most recent common ancestor reached after every segment has coalesced, and the edge created by recombination in non-ancestral material.
+
+## Depends on
+
+- [Tree sequence tables](../../genomic-inference-of-genealogies-and-demography/tree-sequence-recording-and-simplification/tables.md)
+- [Parent graph of tree sequence tables at a position](../../genomic-inference-of-genealogies-and-demography/tree-sequence-recording-and-simplification/graph-at.md)
+- [Sample-ancestral marginal forest](sample-ancestral-marginal-forest.md)
+- [Reduced sample marginal forest](reduced-sample-marginal-forest.md)
+- [Redundant adjacent edge rows](adjacent-redundant-edge-rows.md)
+- [Ancestral-segment map in the simplification sweep](simplification-ancestral-segment-map.md)
+
+## Proof depends on
+
+- [Valid node and edge tables define a forest at every genomic position](../../genomic-inference-of-genealogies-and-demography/tree-sequence-recording-and-simplification/valid-node-and-edge-tables.md)
 
 ## Sources
 

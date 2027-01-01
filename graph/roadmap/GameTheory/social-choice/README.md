@@ -31,6 +31,9 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Proportional representation and metric distortion](proportional-representation-and-distortion/README.md)
 - [Aggregation theorems: Condorcet winners, impartiality and binary evaluations](aggregation-theorems/README.md)
 - [Bibliography: social choice, voting and fair division, 2001–2026](bibliography-2001-2026-social-choice.md)
+- [Nonnegative additive valuation of indivisible goods](nonnegative-additive-valuation.md)
+- [Binary perturbation preserves strict bundle comparisons](efx-perturbation-preserves-comparisons.md)
+- [Reduction of three-agent strong EFX to distinct bundle values](efx-nondegenerate-reduction.md)
 
 ## Related topics
 
@@ -44,7 +47,9 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [The best minimum received value in the eleven-good instance is 20](eleven-good-instance-has-best-minimum-value-20.md)
 - [The universal maximin-share guarantee for goods is at most 20/21](universal-maximin-share-upper-bound-for-goods.md)
 - [Optimal metric distortion of randomized voting](optimal-metric-distortion-of-randomized-voting.md)
-- [Condorcet dimension](condorcet-dimension.md)
+- [Condorcet winning sets and the Condorcet dimension](condorcet-winning-sets-and-condorcet-dimension.md)
+- [An election with fifteen voters and fifteen candidates has Condorcet dimension 3](election-with-condorcet-dimension-3.md)
+- [Five candidates always suffice for a Condorcet winning set](five-candidates-suffice-for-a-condorcet-winning-set.md)
 - [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)
 
 - [Existence of complete EFX allocations](existence-of-complete-efx-allocations.md)

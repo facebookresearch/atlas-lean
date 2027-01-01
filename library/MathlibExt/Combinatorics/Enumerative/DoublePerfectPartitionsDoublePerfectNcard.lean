@@ -156,19 +156,11 @@ theorem finite_and_ncard_factorizations (m : ℕ) :
         exact ⟨Set.finite_empty, by simp [orderedFactorizationCount_small.1]⟩
       · have hset : {as : List ℕ | (∀ a ∈ as, 2 ≤ a) ∧ as.prod = 1} = {[]} := by
           ext as
-          simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-          constructor
-          · rintro ⟨has, hprod⟩
-            cases as with
-            | nil => rfl
-            | cons a t =>
-              have ha := has a (by simp)
-              have ht := prod_pos_of_two_le (as := t) fun x hx => has x (List.mem_cons_of_mem a hx)
-              rw [List.prod_cons] at hprod
-              have : 2 ≤ a * t.prod := le_trans ha (Nat.le_mul_of_pos_right a ht)
-              omega
-          · rintro rfl
+          cases as with
+          | nil => simp
+          | cons a t =>
             simp
+            omega
         rw [hset]
         exact ⟨Set.finite_singleton _, by simp [orderedFactorizationCount_small.2.1]⟩
     · have hfin : ∀ d < m, {as : List ℕ | (∀ a ∈ as, 2 ≤ a) ∧ as.prod = d}.Finite :=
@@ -178,10 +170,7 @@ theorem finite_and_ncard_factorizations (m : ℕ) :
       have hF : ∀ d (hd : d ∈ m.properDivisors),
           F d = (hfin d (Nat.mem_properDivisors.mp hd).2).toFinset.image (List.cons (m / d)) := by
         intro d hd
-        simp only [F]
-        split_ifs with h
-        · rfl
-        · exact absurd (Nat.mem_properDivisors.mp hd).2 h
+        exact dite_eq_left (Nat.mem_properDivisors.mp hd).2
       have hset : {as : List ℕ | (∀ a ∈ as, 2 ≤ a) ∧ as.prod = m} =
           ↑(m.properDivisors.biUnion F) := by
         ext as
@@ -194,44 +183,23 @@ theorem finite_and_ncard_factorizations (m : ℕ) :
             simp only [List.prod_nil] at hprod
             omega
           | cons a t =>
-            have ha := has a (by simp)
-            have ht : ∀ x ∈ t, 2 ≤ x := fun x hx => has x (by simp [hx])
+            obtain ⟨ha, ht⟩ := List.forall_mem_cons.mp has
             have htpos := prod_pos_of_two_le ht
             rw [List.prod_cons] at hprod
-            have hlt : t.prod < m := by
-              have : 2 * t.prod ≤ a * t.prod := Nat.mul_le_mul_right _ ha
-              omega
             have hd : t.prod ∈ m.properDivisors :=
-              Nat.mem_properDivisors.mpr ⟨⟨a, by rw [← hprod, mul_comm]⟩, hlt⟩
+              (Nat.mem_properDivisors_iff_exists (by omega)).mpr
+                ⟨a, ha, hprod.symm.trans (mul_comm _ _)⟩
             refine ⟨t.prod, hd, ?_⟩
             rw [hF _ hd, Finset.mem_image]
             refine ⟨t, (Set.Finite.mem_toFinset _).mpr ⟨ht, rfl⟩, ?_⟩
             rw [← hprod, Nat.mul_div_cancel _ htpos]
         · rintro ⟨d, hd, hmem⟩
-          obtain ⟨hdvd, hdlt⟩ := Nat.mem_properDivisors.mp hd
           rw [hF _ hd, Finset.mem_image] at hmem
           obtain ⟨t, htmem, rfl⟩ := hmem
           obtain ⟨ht, htprod⟩ := (Set.Finite.mem_toFinset _).mp htmem
-          obtain ⟨k, hk⟩ := hdvd
-          have hd0 : 0 < d := by
-            rcases Nat.eq_zero_or_pos d with rfl | h
-            · simp at hk
-              omega
-            · exact h
-          have hk2 : 2 ≤ k := by
-            rcases k with _ | _ | k
-            · simp at hk
-              omega
-            · simp at hk
-              omega
-            · omega
-          have hmd : m / d = k := by rw [hk, Nat.mul_div_cancel_left _ hd0]
-          refine ⟨?_, ?_⟩
-          · intro x hx
-            rcases List.mem_cons.mp hx with rfl | hx
-            · omega
-            · exact ht x hx
-          · rw [List.prod_cons, htprod, hmd, hk, mul_comm]
+          rw [List.forall_mem_cons, List.prod_cons, htprod]
+          exact ⟨⟨Nat.one_lt_div_of_mem_properDivisors hd, ht⟩,
+            Nat.div_mul_cancel (Nat.mem_properDivisors.mp hd).1⟩
       refine ⟨hset ▸ Finset.finite_toSet _, ?_⟩
       rw [hset, Set.ncard_coe_finset, Finset.card_biUnion, orderedFactorizationCount_eq_sum hm]
       · refine Finset.sum_congr rfl fun d hd => ?_
@@ -504,41 +472,24 @@ private theorem count_mul_le_sum' (l : Multiset ℕ) (a : ℕ) : l.count a * a �
 theorem doublePerfect_ncard_three_one :
     {l | IsDoublePerfectOfOrder 1 3 l} = {{1, 1, 1}, {1, 2}} ∧ orderedFactorizationCount 2 = 1 ∧
       {l | IsDoublePerfectOfOrder 1 1 l} = {{1}} ∧ orderedFactorizationCount 0 = 0 := by
+  have mem_powerset {n : ℕ} {l s : Multiset ℕ} (hpos : ∀ a ∈ l, 0 < a) (hsum : l.sum = n)
+      (hs : ∀ a ∈ Finset.Icc 1 n, n / a ≤ s.count a) : l ∈ s.powerset := by
+    refine Multiset.mem_powerset.mpr (Multiset.le_iff_count.mpr fun a => ?_)
+    by_cases ha : a ∈ l
+    · have ha' : a ≤ n := (Multiset.le_sum_of_mem ha).trans_eq hsum
+      refine le_trans ?_ (hs a (Finset.mem_Icc.mpr ⟨hpos a ha, ha'⟩))
+      exact (Nat.le_div_iff_mul_le (hpos a ha)).mpr ((count_mul_le_sum' l a).trans_eq hsum)
+    · simp [ha]
   refine ⟨?_, by decide, ?_, by decide⟩
   · ext l
     simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
     · intro hl
-      have hle : l ≤ {1, 1, 1, 2, 3} := by
-        rw [Multiset.le_iff_count]
-        intro a
-        have hc := count_mul_le_sum' l a
-        rw [hl.2.1] at hc
-        have h0 : l.count 0 = 0 := Multiset.count_eq_zero.mpr fun h => by
-          have := hl.1 0 h
-          omega
-        rcases Nat.lt_or_ge a 4 with ha | ha
-        swap
-        · have : l.count a = 0 := by
-            by_contra hne
-            have : 1 * a ≤ l.count a * a :=
-              Nat.mul_le_mul_right _ (Nat.one_le_iff_ne_zero.mpr hne)
-            omega
-          omega
-        obtain rfl | rfl | rfl | rfl : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by omega
-        · simp [h0]
-        · simp only [mul_one] at hc
-          have : ({1, 1, 1, 2, 3} : Multiset ℕ).count 1 = 3 := by decide
-          omega
-        · have : ({1, 1, 1, 2, 3} : Multiset ℕ).count 2 = 1 := by decide
-          omega
-        · have : ({1, 1, 1, 2, 3} : Multiset ℕ).count 3 = 1 := by decide
-          omega
       have key : ∀ s ∈ ({1, 1, 1, 2, 3} : Multiset ℕ).powerset, IsDoublePerfectOfOrder 1 3 s →
           s = {1, 1, 1} ∨ s = {1, 2} := by
         unfold IsDoublePerfectOfOrder subpartitionCount
         decide
-      exact key l (Multiset.mem_powerset.mpr hle) hl
+      exact key l (mem_powerset hl.1 hl.2.1 (by decide)) hl
     · rintro (rfl | rfl) <;>
         · unfold IsDoublePerfectOfOrder subpartitionCount
           decide
@@ -546,31 +497,10 @@ theorem doublePerfect_ncard_three_one :
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
     constructor
     · intro hl
-      have hle : l ≤ {1} := by
-        rw [Multiset.le_iff_count]
-        intro a
-        have hc := count_mul_le_sum' l a
-        rw [hl.2.1] at hc
-        have h0 : l.count 0 = 0 := Multiset.count_eq_zero.mpr fun h => by
-          have := hl.1 0 h
-          omega
-        rcases Nat.lt_or_ge a 2 with ha | ha
-        swap
-        · have : l.count a = 0 := by
-            by_contra hne
-            have : 1 * a ≤ l.count a * a :=
-              Nat.mul_le_mul_right _ (Nat.one_le_iff_ne_zero.mpr hne)
-            omega
-          omega
-        obtain rfl | rfl : a = 0 ∨ a = 1 := by omega
-        · simp [h0]
-        · simp only [mul_one] at hc
-          have : ({1} : Multiset ℕ).count 1 = 1 := by decide
-          omega
       have key : ∀ s ∈ ({1} : Multiset ℕ).powerset, IsDoublePerfectOfOrder 1 1 s → s = {1} := by
         unfold IsDoublePerfectOfOrder subpartitionCount
         decide
-      exact key l (Multiset.mem_powerset.mpr hle) hl
+      exact key l (mem_powerset hl.1 hl.2.1 (by decide)) hl
     · rintro rfl
       unfold IsDoublePerfectOfOrder subpartitionCount
       decide

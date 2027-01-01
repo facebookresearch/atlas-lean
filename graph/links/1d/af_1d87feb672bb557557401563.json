@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/communication-bounded-cellular-automata/sum-communication-bounded-one-way-cellular-automata.md"}], "id": "af_1d87feb672bb557557401563", "object": [{"location": {"declaration": "Cslib.Computability.CellularAcceptor.IsSCOCA"}}]}

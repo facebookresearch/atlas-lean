@@ -380,11 +380,10 @@ public theorem exists_gammaZero_pow_eq_single {p : ℕ} (hp : p.Prime) (r m : �
         Matrix.single ⟨0, by simp⟩ ⟨0, by simp⟩ 1 :=
   exists_gammaZero_pow_eq_single_of_one_lt hp.one_lt r m
 
--- The semiring argument also covers `a = 0`; the statement retains the source's hypothesis.
-set_option linter.unusedVariables false in
+-- The semiring argument also covers `a = 0`.
 set_option backward.proofsInPublic true in
 /-- **Powers of $\tilde\gamma(0)$ modulo $p^a$ stabilize at a matrix unit.** Let $p$ be a prime,
-let $a \ge 1$, $r$ and $m$ be natural numbers, let $T = \{-m, \dots, m\}^r \subseteq \mathbb{Z}^r$,
+let $a$, $r$ and $m$ be natural numbers, let $T = \{-m, \dots, m\}^r \subseteq \mathbb{Z}^r$,
 and let $\tilde\gamma(0)$ be the $T \times T$ matrix over $\mathbb{Z}/p^a\mathbb{Z}$ whose
 $(i, j)$ entry is $1$ if $i = p j$ and $0$ otherwise. Then there is $s \in \mathbb{N}$ such that for
 every $s' \ge s$, $\tilde\gamma(0)^{s'}$ is the matrix whose $(0, 0)$ entry is $1$ and whose other
@@ -395,9 +394,10 @@ $s' \ge s$.
 
 Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
 Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 30 (`jis-2026-26.4.2-lem-30`). -/
+Lemma 30 (`jis-2026-26.4.2-lem-30`). The source states the lemma for $a \ge 1$; the case $a = 0$ is
+derived here. -/
 public theorem exists_gammaZero_pow_eq_single_zmod {p : ℕ} (hp : p.Prime)
-    (a : ℕ) (ha : 0 < a) (r m : ℕ) :
+    (a : ℕ) (r m : ℕ) :
     ∃ s : ℕ, ∀ s' ≥ s,
       (Matrix.of fun i j : ↥(Fintype.piFinset fun _ : Fin r => Finset.Icc (-(m : ℤ)) m) =>
         if (i : Fin r → ℤ) = p • (j : Fin r → ℤ) then (1 : ZMod (p ^ a)) else 0) ^ s' =

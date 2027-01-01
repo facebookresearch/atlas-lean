@@ -26,7 +26,18 @@ Pontryagin's maximum principle with a state constraint gives a switching functio
 
 ## Depends on
 
-- [Viable and safe sets of the SIR model under an ICU constraint](viable-and-safe-sets-of-the-sir-model-under-an-icu-constraint.md)
+- [Admissible control](is-admissible.md)
+- [Trajectory of the controlled SIR system](is-solution.md)
+- [Viable set](viable-set.md)
+- [Safe set](safe-set.md)
+
+## Proof depends on
+
+- [Invariance of the triangle under controlled SIR dynamics](invariance-of-the-triangle-under-controlled-sir-dynamics.md)
+- [Asymptotic behaviour of controlled SIR trajectories](asymptotic-behaviour-of-controlled-sir-trajectories.md)
+- [Herd immunity under an integrable control](herd-immunity-under-an-integrable-control.md)
+- [Characterization of the viable set under an ICU constraint](characterization-of-the-viable-set-under-an-icu-constraint.md)
+- [Characterization of the safe set under an ICU constraint](characterization-of-the-safe-set-under-an-icu-constraint.md)
 
 ## Sources
 

@@ -14,9 +14,10 @@ public import MathlibExt.Computability.Complexity
 /-!
 # JOB SEQUENCING WITH DEADLINES, PROCESSING TIMES, AND PROFITS: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.JobSequencingWithProcessingTimesWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+Membership in NP is proved in
+`CSLibExt.Complexity.NPComplete.JobSequencingWithProcessingTimesMemNP`.
+The polynomial-time reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.JobSequencingWithProcessingTimesHardness`.
 
 Jobs with processing times, deadlines, and profits, and a profit bound `K`. The question is
 whether jobs can be selected and ordered arbitrarily (the witness is an ordering of job

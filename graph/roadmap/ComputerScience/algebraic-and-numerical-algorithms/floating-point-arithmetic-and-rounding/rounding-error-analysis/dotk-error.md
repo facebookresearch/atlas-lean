@@ -21,13 +21,18 @@ Without underflow $\Delta=0$. When underflow is allowed, $\Delta=5n\eta$, where 
 the underflow unit. The $K$-fold precision comparison concerns this error estimate, not equality
 of the result bits with those of a computation at higher precision.
 
+Take an integer $K\ge 3$. Start with $(b,v_1)=\mathrm{TwoProduct}(x_1,y_1)$. For $i=2,\ldots,n$,
+compute $(h,v_i)=\mathrm{TwoProduct}(x_i,y_i)$ and $(b,v_{n+i-1})=\mathrm{TwoSum}(b,h)$.
+Put $v_{2n}=b$. TwoProduct uses Dekker's algorithm with Veltkamp splitting.
+Apply $K-2$ passes of VecSum to $v$: each pass sets $(v_i,v_{i-1})=\mathrm{TwoSum}(v_i,v_{i-1})$
+for $i=2,\ldots,2n$ in order. Sum the first $2n-1$ entries recursively and round the
+addition of the last entry to obtain $r$.
+
+Use round-to-nearest with gradual underflow at each rounded operation. Here $\eta$ is the least positive subnormal number.
+
 ## Expansion
 
-The statement needs a definition of DotK with the admissible range of $K$, the ordered
-operations on the products and their residuals, the role of $K$ in the summation, and the final
-rounding. It also needs the underflow convention and normalization of $\eta$. Proof prerequisites
-include control of the residuals through the summation stages and of any loss in splitting the
-products when underflow is allowed. The estimate with $\Delta=0$ alone does not cover such loss.
+The proof must bound any loss in the product residual when underflow is allowed.
 
 ## Depends on
 
@@ -40,9 +45,10 @@ products when underflow is allowed. The estimate with $\Delta=0$ alone does not 
 
 ## Proof depends on
 
+- [Floating-point summation error bound in any order](floating-point-summation-error-bound-in-any-order.md)
 - [Error-free transformation of a sum (TwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum.md)
 - [Product residual via fused multiply-add under an exponent condition](../floating-point-rounding/error-free-transformation-of-a-product-via-fused-multiply-ad.md)
-- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 
 ## Related topics
 
@@ -54,3 +60,4 @@ products when underflow is allowed. The estimate with $\Delta=0$ alone does not 
 - T. Ogita, S. M. Rump and S. Oishi, [*Accurate Sum and Dot Product*](https://ogilab.w.waseda.jp/ogita/math/doc/2005_OgRuOi.pdf),
   SIAM J. Sci. Comput. 26(6):1955–1988, 2005, DOI 10.1137/030601818, Sec. 1.2 and Sec. 2;
   Algorithm 5.10 and Proposition 5.11 (DotK) (not read; unverified).
+  Algorithm 4.3 (VecSum) on p. 11, Algorithm 4.8 (SumK) on p. 15, Algorithm 5.10 (DotK) on p. 23, and Proposition 5.11, p. 24, with Theorem 3.4, p. 8.

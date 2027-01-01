@@ -1,17 +1,34 @@
 # Random prime generation with the Miller–Rabin test
 
-The prime generator that, on input $1^n$, draws up to $3n^2$ uniform $n$-bit odd candidates, runs the Miller–Rabin test with $n$ independent rounds on each, and returns the first candidate that passes, satisfies: (a) it returns a composite number with probability at most $3n^2\,4^{-n} \le 3n^2\,2^{-n}$; (b) using that the fraction of primes among $n$-bit integers is at least $1/(3n)$ for large $n$ (Bertrand-type density bounds), it fails to return any number with probability at most $e^{-n}$; (c) it runs in polynomial time. Generating RSA moduli as products of two such primes inherits these bounds.
+On unary input $1^n$ with $n \ge 2$,
+the generator draws at most $3n^2$ independent uniform odd $n$-bit candidates, runs the
+Miller–Rabin test on each candidate $p$ with $n$ independent uniform bases in $1, \dots, p - 1$,
+and returns the first candidate that passes, or no number when none passes. For $n = 0$ it
+makes no draws. For $n = 1$ the only one-bit odd integer, $1$, has no admissible base; the
+generator is extended to this input by using $2$ instead. It satisfies the following.
 
-## Proof sketch
+- For every $n$, it returns a composite number with probability at most $3n^2 4^{-n}$, and
+  $3n^2 4^{-n} \le 3n^2 2^{-n}$. Every candidate is at least $2$, so a returned number is
+  composite exactly when it is not prime.
+- There is $n_0$ such that for every $n \ge n_0$ at least a $1/(3n)$ fraction of the integers
+  in $[2^{n-1}, 2^n)$ are prime and the generator returns no number with probability at most
+  $e^{-n}$.
+- It runs in polynomial time: there are natural numbers $c$ and $k$ such that for every $n$,
+  every run has operation charge and schoolbook charge at most $c(n+1)^k$.
 
-(a) Each composite candidate passes $n$ rounds with probability at most $4^{-n}$; union over the candidates. (b) All $3n^2$ candidates are composite with probability at most $(1 - 1/(3n))^{3n^2} \le e^{-n}$.
+Generating RSA moduli as products of the outputs of two independent runs inherits these bounds.
+The two runs give the pair $(p, q)$ of their outputs when both return a number, and the modulus
+is then $pq$; the two outputs may be equal. For every $n$, the runs give a pair with $p$ or $q$
+composite with probability at most $3n^2 4^{-n}$; for every $n \ge n_0$, they give no modulus
+with probability at most $e^{-n}$; and for every $n$, every pair of runs has operation
+charge and schoolbook charge at most $c(n+1)^k$.
 
-## Depends on
-
-- [The Miller–Rabin test](../../../../algebraic-and-numerical-algorithms/primality-and-modular-arithmetic/miller-rabin-primality-test/miller-rabin.md)
-- [RSA key](../../rsa-cryptosystem/key.md)
+The operation charge of a run counts the Miller–Rabin modular multiplications and $n + 1$
+sampling primitives for each candidate tested; that of two runs is the sum of theirs, plus one
+multiplication when both return a number. The schoolbook charge prices each counted primitive
+at $(n+1)^2$ and adds $(n+1)^4$ for each allowed candidate: it is $(n+1)^2 (T + 3n^2 (n+1)^2)$
+for one run and $(n+1)^2 (T + 6n^2 (n+1)^2)$ for two, where $T$ is their operation charge.
 
 ## Sources
 
-- J. Katz and Y. Lindell, "Introduction to Modern Cryptography", 3rd edition, CRC Press, 2020.
-- D. E. Knuth, "The Art of Computer Programming, Volume 2: Seminumerical Algorithms", 3rd edition, Addison-Wesley, 1997.
+- [J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd ed. (not read; unverified)](<https://doi.org/10.1201/9781351133036>); D. E. Knuth, *The Art of Computer Programming*, vol. 2, *Seminumerical Algorithms*, 3rd ed., Addison-Wesley, 1997 (not read; unverified).

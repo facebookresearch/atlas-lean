@@ -13,12 +13,12 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 ## Proof depends on
 
 - [Prime ideal of a commutative ring](prime-ideal.md)
+- [The preimage of a multiplicative subset under a ring homomorphism is multiplicative](preimage-of-multiplicative-subset.md)
+
 
 ## Expansion
 
-The proof uses the preimage lemma for multiplicative subsets, including its converse for a surjective ring map (Altman and Kleiman, Lemma (2.7)).
-
-The construction uses unital ring homomorphisms (Altman and Kleiman, (1.1)).
+- Define a ring homomorphism $\varphi\colon R\to R'$ between commutative rings with identity as a map $\varphi$ with $\varphi(1)=1$ that is additive and multiplicative (Altman and Kleiman, 2013, (1.1), p. 1).
 
 ## Remarks
 

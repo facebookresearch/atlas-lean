@@ -13,10 +13,12 @@ public import MathlibExt.LinearAlgebra.TensorProduct.FaithfullyFlatCech
 /-!
 # Exactness of the extended Amitsur complex for faithfully flat ring maps
 
-For a homomorphism of commutative rings `R → A` and an `R`-module `M`, the extended Amitsur
-complex `0 → M → A ⊗ M → A ⊗ (A ⊗ M) → ⋯` has right-associated terms `term R A M n` and
-differentials `differential R A M n`. When `A` is faithfully flat over `R`, the complex is exact
-in every degree, with no flatness assumption on `M`.
+For a commutative ring `R`, an `R`-algebra `A` (not necessarily commutative) and an
+`R`-module `M`, the extended Amitsur complex `0 → M → A ⊗ M → A ⊗ (A ⊗ M) → ⋯` has
+right-associated terms `term R A M n` and differentials `differential R A M n`. When `A` is
+faithfully flat over `R`, the complex is exact in every degree, with no flatness assumption on
+`M`. Commutativity of `A` is not needed; the usual statement for a homomorphism of commutative
+rings is the special case of commutative `A`.
 
 ## Main results
 
@@ -28,9 +30,10 @@ in every degree, with no flatness assumption on `M`.
 ## Implementation notes
 
 After tensoring with `A` on the left, multiplying the first two factors of `A` gives a
-contracting homotopy of the complex (`TensorProduct.cechScalarAction`). The scalar-extended
-complex is therefore exact, and faithful flatness of `A` over `R` reflects injectivity and
-exactness back to the original complex.
+contracting homotopy of the complex (the multiplication map `LinearMap.mul'` tensored with the
+identity), which needs no commutativity of `A`. The scalar-extended complex is therefore exact,
+and faithful flatness of `A` over `R` reflects injectivity and exactness back to the original
+complex.
 
 ## References
 
@@ -51,33 +54,34 @@ namespace WantedExt.AlgebraicGeometry.ExtendedAmitsur
 
 /-- The terms of the extended Amitsur complex of an `R`-algebra `A` and an `R`-module `M`,
 associated to the right: `term R A M 0 = M` and `term R A M (n + 1) = A ⊗[R] term R A M n`. -/
-abbrev term (R : Type u) (A M : Type v) [CommRing R] [CommRing A] [Algebra R A]
+abbrev term (R : Type u) (A M : Type v) [CommRing R] [Ring A] [Algebra R A]
     [AddCommGroup M] [Module R M] : ℕ → ModuleCat.{v} R
   | 0 => ModuleCat.of R M
   | n + 1 => ModuleCat.of R (A ⊗[R] term R A M n)
 
 /-- The differentials of the extended Amitsur complex: `differential R A M 0` sends `m` to
 `1 ⊗ m`, and `differential R A M (n + 1)` is `x ↦ 1 ⊗ x` minus `id_A ⊗ differential R A M n`. -/
-def differential (R : Type u) (A M : Type v) [CommRing R] [CommRing A] [Algebra R A]
+def differential (R : Type u) (A M : Type v) [CommRing R] [Ring A] [Algebra R A]
     [AddCommGroup M] [Module R M] :
     (n : ℕ) → term R A M n →ₗ[R] term R A M (n + 1)
-  | 0 => TensorProduct.cechUnit R A M
-  | n + 1 => TensorProduct.cechUnit R A (A ⊗[R] term R A M n) -
+  | 0 => TensorProduct.mk R A M 1
+  | n + 1 => TensorProduct.mk R A (A ⊗[R] term R A M n) 1 -
       (differential R A M n).lTensor A
 
 section Homotopy
 
-variable (R : Type u) (A M : Type v) [CommRing R] [CommRing A] [Algebra R A]
+variable (R : Type u) (A M : Type v) [CommRing R] [Ring A] [Algebra R A]
   [AddCommGroup M] [Module R M]
 
 /-- The contracting homotopy of the scalar-extended complex, multiplying the first two factors
 of `A`. -/
 private def homotopy (n : ℕ) : A ⊗[R] term R A M (n + 1) →ₗ[R] A ⊗[R] term R A M n :=
-  TensorProduct.cechScalarAction R A (term R A M n)
+  (LinearMap.rTensor (term R A M n) (LinearMap.mul' R A)).comp
+    (TensorProduct.assoc R A A (term R A M n)).symm.toLinearMap
 
 private theorem homotopy_tmul (n : ℕ) (a b : A) (c : term R A M n) :
-    homotopy R A M n (a ⊗ₜ[R] (b ⊗ₜ[R] c : A ⊗[R] term R A M n)) = (a * b) ⊗ₜ[R] c :=
-  TensorProduct.cechScalarAction_tmul R A _ a b c
+    homotopy R A M n (a ⊗ₜ[R] (b ⊗ₜ[R] c : A ⊗[R] term R A M n)) = (a * b) ⊗ₜ[R] c := by
+  simp [homotopy]
 
 private theorem differential_succ_tmul (n : ℕ) (b : A) (c : term R A M n) :
     differential R A M (n + 1) (b ⊗ₜ[R] c : A ⊗[R] term R A M n) =
@@ -148,10 +152,13 @@ private theorem lTensor_exact (n : ℕ) :
 
 end Homotopy
 
-/-- **Exactness of the extended Amitsur complex.** For a faithfully flat homomorphism
-of commutative rings $R \to A$ and every $R$-module $M$, the extended Amitsur complex
+/-- **Exactness of the extended Amitsur complex.** For a commutative ring $R$, an
+$R$-algebra $A$, not necessarily commutative, that is faithfully flat as an $R$-module, and
+every $R$-module $M$, the extended Amitsur complex
 $0 \to M \to A \otimes_R M \to A^{\otimes_R 2} \otimes_R M \to \cdots$
 is exact in every degree $n \ge -1$, with no flatness assumption on $M$.
+The cited result, for a faithfully flat homomorphism of commutative rings $R \to A$, is the
+special case of commutative $A$.
 
 The right-associated terms are $C_0=M$ and $C_{k+1}=A\otimes_R C_k$.
 The maps are $D_0(m)=1\otimes m$ and
@@ -172,7 +179,7 @@ used in the proof.
 Source: A. Vistoli, *Grothendieck topologies, fibered categories and descent theory*, in
 *Fundamental Algebraic Geometry*, AMS, 2005, Lemma 4.22, for the initial exact sequence only. -/
 theorem extendedAmitsur_exact
-    (R : Type u) (A M : Type v) [CommRing R] [CommRing A] [Algebra R A]
+    (R : Type u) (A M : Type v) [CommRing R] [Ring A] [Algebra R A]
     [Module.FaithfullyFlat R A] [AddCommGroup M] [Module R M] :
     Function.Injective (differential R A M 0) ∧
       ∀ n : ℕ, Function.Exact (differential R A M n) (differential R A M (n + 1)) := by

@@ -19,8 +19,9 @@ import MathlibExt.AlgebraicGeometry.GeometricallyIrreducible
 /-!
 # The irreducible component through the identity over an algebraically closed field
 
-* `AlgebraicGeometry.existsUnique_mem_irreducibleComponents_unit_mem`: a group scheme `G` over an
-  algebraically closed field has exactly one irreducible component through its identity point.
+* `AlgebraicGeometry.existsUnique_mem_irreducibleComponents_unit_mem`: a monoid scheme `G` over an
+  algebraically closed field, in particular a group scheme, has exactly one irreducible component
+  through its identity point.
 
 For irreducible components `Z₁` and `Z₂` through the identity `e`, the points of `G ×_K G` over
 `Z₁` and `Z₂` form an irreducible set, the image of the product of the reduced closed subschemes on
@@ -29,7 +30,9 @@ multiplication is irreducible and contains `Z₁` and `Z₂`, through the unit s
 `x ↦ (x, e)` and `x ↦ (e, x)`; so `Z₁` and `Z₂` are the irreducible component containing it.
 
 Reference: the Stacks project, Groupoid Schemes, Lemma 39.7.4 (Tag 047M), the case of an
-algebraically closed field in its proof.
+algebraically closed field in its proof. Stacks states it for group schemes; the argument uses only
+the unit and the multiplication, so it is proved here for monoid schemes, with group schemes as a
+special case.
 -/
 
 @[expose] public section
@@ -40,12 +43,19 @@ universe u
 
 namespace AlgebraicGeometry
 
--- A closed immersion with irreducible image has irreducible source.
+-- An inducing map (for example a closed immersion) with irreducible image has irreducible source.
 private theorem irreducibleSpace_of_isEmbedding {X Y : Type*} [TopologicalSpace X]
-    [TopologicalSpace Y] {e : X → Y} (he : Topology.IsEmbedding e)
+    [TopologicalSpace Y] {e : X → Y} (he : Topology.IsInducing e)
     (h : IsIrreducible (Set.range e)) : IrreducibleSpace X := by
-  have := Subtype.irreducibleSpace h
-  exact he.toHomeomorph.symm.irreducibleSpace_iff.1 this
+  obtain ⟨⟨_, x, rfl⟩, hpre⟩ := h
+  suffices hX : IsPreirreducible (Set.univ : Set X) from
+    { isPreirreducible_univ := hX, toNonempty := ⟨x⟩ }
+  rintro u v hu hv ⟨a, -, ha⟩ ⟨b, -, hb⟩
+  obtain ⟨u', hu', rfl⟩ := he.isOpen_iff.1 hu
+  obtain ⟨v', hv', rfl⟩ := he.isOpen_iff.1 hv
+  obtain ⟨_, ⟨y, rfl⟩, hyu, hyv⟩ :=
+    hpre u' v' hu' hv' ⟨e a, ⟨a, rfl⟩, ha⟩ ⟨e b, ⟨b, rfl⟩, hb⟩
+  exact ⟨y, trivial, hyu, hyv⟩
 
 -- Over an algebraically closed field `K`, for irreducible closed subsets `Z₁ ⊆ X` and `Z₂ ⊆ Y`
 -- of `K`-schemes, the points of `X ×_K Y` lying over `Z₁` and `Z₂` form an irreducible set.
@@ -59,9 +69,11 @@ private theorem isIrreducible_preimage_inter_preimage {K : Type u} [Field K] [Is
   have r₁ : Set.range I₁.subschemeι = Z₁ := I₁.range_subschemeι
   have r₂ : Set.range I₂.subschemeι = Z₂ := I₂.range_subschemeι
   have : IrreducibleSpace I₁.subscheme :=
-    irreducibleSpace_of_isEmbedding I₁.subschemeι.isClosedEmbedding.isEmbedding (r₁ ▸ h₁)
+    irreducibleSpace_of_isEmbedding I₁.subschemeι.isClosedEmbedding.isEmbedding.isInducing
+      (r₁ ▸ h₁)
   have : IrreducibleSpace I₂.subscheme :=
-    irreducibleSpace_of_isEmbedding I₂.subschemeι.isClosedEmbedding.isEmbedding (r₂ ▸ h₂)
+    irreducibleSpace_of_isEmbedding I₂.subschemeι.isClosedEmbedding.isEmbedding.isInducing
+      (r₂ ▸ h₂)
   have : GeometricallyIrreducible (I₂.subschemeι ≫ g) :=
     GeometricallyIrreducible.of_irreducibleSpace_of_isAlgClosed _
   have hmap := Scheme.Pullback.range_map (I₁.subschemeι ≫ f) (I₂.subschemeι ≫ g) f g
@@ -71,11 +83,12 @@ private theorem isIrreducible_preimage_inter_preimage {K : Type u} [Field K] [Is
   exact (IrreducibleSpace.isIrreducible_univ _).image _ (Scheme.Hom.continuous _).continuousOn
 
 variable {K : Type u} [Field K] {G : Scheme.{u}} (f : G ⟶ Spec (CommRingCat.of K))
-  [GrpObj (Over.mk f)]
+  [MonObj (Over.mk f)]
 
 /-- **Irreducible component through the identity over an algebraically closed field.** Let `G` be
-a group scheme over an algebraically closed field `K`, with structure morphism `f` and identity
-point `e`. Then exactly one irreducible component of `G` passes through `e`. -/
+a monoid scheme over an algebraically closed field `K`, with structure morphism `f` and identity
+point `e`. Then exactly one irreducible component of `G` passes through `e`. A group scheme over
+`K` is a special case. -/
 theorem existsUnique_mem_irreducibleComponents_unit_mem [IsAlgClosed K] :
     ∃! Z : Set G, Z ∈ irreducibleComponents G ∧
       η[Over.mk f].left (IsLocalRing.closedPoint K) ∈ Z := by

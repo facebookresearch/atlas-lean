@@ -24,7 +24,7 @@ example :
       (∀ y, (evaluationIso G 2).hom y (-b) = 1 ↔ y = -x) := by
   intro G
   obtain ⟨b, hb⟩ := exists_homologyGenerator
-  obtain ⟨x, hx, _, huniq⟩ := existsUnique_normalizedGenerator b hb
+  obtain ⟨x, hx, _, huniq⟩ := existsUnique_normalizedGenerator b hb.2
   let e := (evaluationIso G 2).hom
   change (e x) b = 1 at hx
   refine ⟨b, x, hx, by change (e x) (-b) = -1; rw [map_neg, hx], ?_⟩
@@ -50,7 +50,7 @@ example :
       Subsingleton ((cochains G).homology 4) := by
   intro G
   obtain ⟨b, hb⟩ := exists_homologyGenerator
-  let e := (generatorCoordinate G b hb).addCommGroupIsoToAddEquiv
+  let e := (generatorCoordinate G b hb.2).addCommGroupIsoToAddEquiv
   constructor
   · refine ⟨e.symm 1, ?_, ?_⟩
     · rw [← map_zsmul, EmbeddingLike.map_ne_zero_iff]

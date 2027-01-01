@@ -6,4 +6,4 @@ Arity zero is included.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The polynomially bounded injection with the displayed constants is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023. The polynomially bounded injection with the displayed constants is proved here.

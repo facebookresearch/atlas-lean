@@ -67,7 +67,8 @@ theorem field_jacobian_mul_neg {f g : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × �
     one_ne_zero _) (hlevel a) ha, jacobian_field_at_equilibrium (hf.differentiable one_ne_zero _)
     (hg.differentiable one_ne_zero _) (hlevel b) hb, mul_mul_mul_comm]
   exact mul_neg_of_pos_of_neg (mul_pos (mul_pos hpa.1 hpa.2) (mul_pos hpb.1 hpb.2))
-    (jacobian_mul_neg_of_consecutive_zeros hf hg hγ hab hlevel hreg hnorm ha hb hn hta htb)
+    (jacobian_mul_neg_of_consecutive_zeros hf hg.continuous hγ hab (fun t _ => hlevel t) hreg
+      hnorm ha hb hn hta htb)
 
 namespace FigureEight
 

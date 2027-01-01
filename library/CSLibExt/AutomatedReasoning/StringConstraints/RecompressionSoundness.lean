@@ -35,18 +35,6 @@ namespace Cslib.AutomatedReasoning.StringConstraints
 
 variable {α β γ V : Type*}
 
-private theorem evalWord_append_aux (σ : V → List α) (u v : List (α ⊕ V)) :
-    evalWord σ (u ++ v) = evalWord σ u ++ evalWord σ v := by
-  simp only [evalWord, List.flatMap_append]
-
-private theorem evalWord_constants_aux (σ : V → List α) (w : List α) :
-    evalWord σ (w.map Sum.inl) = w := by
-  induction w with
-  | nil => rfl
-  | cons a w ih =>
-    change a :: evalWord σ (w.map Sum.inl) = a :: w
-    rw [ih]
-
 namespace WordEq
 
 /-- **Sound reduction of word equations.** If the reduced equation has any solution over its
@@ -67,35 +55,18 @@ def replaceVariable [DecidableEq V] (e : WordEq α V) (x : V)
     | .inr y => if y = x then replacement else [.inr y]
   ⟨e.lhs.flatMap piece, e.rhs.flatMap piece⟩
 
-private theorem evalWord_replaceVariable_aux [DecidableEq V] (σ : V → List α) (x : V)
-    (replacement w : List (α ⊕ V)) :
-    evalWord σ ((replaceVariable ⟨w, []⟩ x replacement).lhs) =
-      evalWord (Function.update σ x (evalWord σ replacement)) w := by
-  induction w with
-  | nil => rfl
-  | cons q w ih =>
-    let part : List (α ⊕ V) := match q with
-      | .inl a => [.inl a]
-      | .inr y => if y = x then replacement else [.inr y]
-    change evalWord σ (part ++ (replaceVariable ⟨w, []⟩ x replacement).lhs) = _
-    rw [evalWord_append_aux, ih]
-    cases q with
-    | inl a => rfl
-    | inr y =>
-      by_cases hy : y = x
-      · subst y
-        simp [part, evalWord]
-      · simp [part, evalWord, Function.update, hy]
-
 /-- A solution after variable replacement gives an original solution: update the variable to the
 value of the replacement pattern under the reduced solution, leaving all other values unchanged. -/
 theorem satisfies_of_replaceVariable [DecidableEq V] {e : WordEq α V} (x : V)
     (replacement : List (α ⊕ V)) {τ : V → List α}
     (h : (e.replaceVariable x replacement).Satisfies τ) :
     e.Satisfies (Function.update τ x (evalWord τ replacement)) := by
-  change evalWord τ ((replaceVariable ⟨e.lhs, []⟩ x replacement).lhs) =
-    evalWord τ ((replaceVariable ⟨e.rhs, []⟩ x replacement).lhs) at h
-  simpa only [evalWord_replaceVariable_aux, Satisfies] using h
+  simp only [Satisfies, replaceVariable, evalWord, List.flatMap_assoc] at h ⊢
+  convert h using 2 <;> funext q <;> split
+  · rfl
+  · next y => by_cases hy : y = x <;> simp [Function.update, hy]
+  · rfl
+  · next y => by_cases hy : y = x <;> simp [Function.update, hy]
 
 /-- Wrap each occurrence of `x` between the two constant words. -/
 def wrapVariable [DecidableEq V] (e : WordEq α V) (x : V) (left right : List α) : WordEq α V :=
@@ -131,19 +102,9 @@ theorem evalWord_expandPattern (decode : β → List α) (τ : V → List (α �
     (w : List ((α ⊕ β) ⊕ V)) :
     evalWord (fun x ↦ (τ x).flatMap (expandLetter decode)) (expandPattern decode w) =
       (evalWord τ w).flatMap (expandLetter decode) := by
-  induction w with
-  | nil => rfl
-  | cons z w ih =>
-    let part : List (α ⊕ V) := match z with
-      | .inl a => (expandLetter decode a).map Sum.inl
-      | .inr x => [.inr x]
-    change evalWord (fun x ↦ (τ x).flatMap (expandLetter decode))
-      (part ++ expandPattern decode w) =
-        (Sum.elim (fun a ↦ [a]) τ z ++ evalWord τ w).flatMap (expandLetter decode)
-    rw [evalWord_append_aux, ih, List.flatMap_append]
-    cases z with
-    | inl a => simp [part, evalWord_constants_aux]
-    | inr x => simp [part, evalWord]
+  simp only [evalWord, expandPattern, List.flatMap_assoc]
+  apply List.flatMap_congr
+  rintro (a | x) _ <;> simp [List.flatMap_map]
 
 namespace WordEq
 
@@ -186,18 +147,14 @@ def compressPatternAux (rule : PrefixCompression α β V) :
     | some (t, rest) => .inl (.inr t) :: compressPatternAux rule n rest
     | none => liftCompressionSymbol a :: compressPatternAux rule n w
 
-private theorem expandPattern_lift_aux (decode : β → List α) (w : List (α ⊕ V)) :
-    expandPattern decode (w.map liftCompressionSymbol) = w := by
-  induction w with
-  | nil => rfl
-  | cons a w ih => cases a <;> exact congrArg (_ :: ·) ih
-
 /-- Expanding the result of the prefix scan recovers the original pattern, for every fuel value. -/
 theorem expandPattern_compressPatternAux (rule : PrefixCompression α β V)
     (n : Nat) (w : List (α ⊕ V)) :
     expandPattern rule.decode (compressPatternAux rule n w) = w := by
   induction n generalizing w with
-  | zero => exact expandPattern_lift_aux _ _
+  | zero =>
+    rw [compressPatternAux, expandPattern, List.flatMap_map]
+    exact (List.flatMap_congr (by rintro (a | x) _ <;> rfl)).trans (List.flatMap_singleton' w)
   | succ n ih =>
     cases w with
     | nil => rfl

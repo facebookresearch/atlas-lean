@@ -219,60 +219,6 @@ end Resample
 
 section Transfer
 
-/-- Transfer convergence in distribution along a measure-preserving map. -/
-private theorem tendstoInDistribution_comp_of_map_eq {Ω₁ Ω₂ Ω' F : Type*} [MeasurableSpace Ω₁]
-    [MeasurableSpace Ω₂] [MeasurableSpace Ω'] [TopologicalSpace F] [MeasurableSpace F]
-    [OpensMeasurableSpace F] {μ₁ : Measure Ω₁} {μ₂ : Measure Ω₂}
-    {μ' : Measure Ω'} [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
-    [IsProbabilityMeasure μ'] {Φ : Ω₁ → Ω₂} (hΦ : Measurable Φ) (hmap : μ₁.map Φ = μ₂)
-    {Y : ℕ → Ω₂ → F} (hY : ∀ n, Measurable (Y n)) {Z : Ω' → F}
-    (h : TendstoInDistribution Y atTop Z (fun _ => μ₂) μ') :
-    TendstoInDistribution (fun n ω => Y n (Φ ω)) atTop Z (fun _ => μ₁) μ' := by
-  refine ⟨fun n => ((hY n).comp hΦ).aemeasurable, h.aemeasurable_limit, ?_⟩
-  refine h.tendsto.congr fun n => Subtype.ext ?_
-  change μ₂.map (Y n) = μ₁.map (Y n ∘ Φ)
-  rw [← hmap, Measure.map_map (hY n) hΦ]
-
-/-- Replace the limit variable of a convergence in distribution by one with the same law. -/
-private theorem tendstoInDistribution_of_map_limit_eq {Ω₁ Ω₁' Ω₂' F : Type*}
-    [MeasurableSpace Ω₁] [MeasurableSpace Ω₁'] [MeasurableSpace Ω₂'] [TopologicalSpace F]
-    [MeasurableSpace F] [OpensMeasurableSpace F] {μ₁ : Measure Ω₁} {ν₁ : Measure Ω₁'}
-    {ν₂ : Measure Ω₂'} [IsProbabilityMeasure μ₁] [IsProbabilityMeasure ν₁]
-    [IsProbabilityMeasure ν₂] {Y : ℕ → Ω₁ → F} {Z₁ : Ω₁' → F} {Z₂ : Ω₂' → F}
-    (h : TendstoInDistribution Y atTop Z₁ (fun _ => μ₁) ν₁) (hZ₂ : AEMeasurable Z₂ ν₂)
-    (heq : ν₁.map Z₁ = ν₂.map Z₂) :
-    TendstoInDistribution Y atTop Z₂ (fun _ => μ₁) ν₂ := by
-  refine ⟨h.forall_aemeasurable, hZ₂, ?_⟩
-  have hlim : (⟨ν₂.map Z₂, inferInstance⟩ : ProbabilityMeasure F) =
-      ⟨ν₁.map Z₁, inferInstance⟩ := Subtype.ext heq.symm
-  rw [hlim]
-  exact h.tendsto
-
-/-- Encoding every positive row of the bootstrap world of `x` gives the bootstrap world of the
-encoded data. The unused row zero is sent to `0` instead of being encoded: its empirical law is
-the point mass at `0` on both sides, so no condition on the grid times is needed. -/
-private theorem map_world_obsVec (t : Fin k → ℝ) (x : ℕ → ℝ × ℝ) :
-    (world x).map (fun ω n m => if n = 0 then (0 : Coord k) else obsVec t (ω n m)) =
-      world (fun i => obsVec t (x i)) := by
-  have hg : ∀ n : ℕ, Measurable fun o : ℝ × ℝ => if n = 0 then (0 : Coord k) else obsVec t o :=
-    fun n => Measurable.ite (MeasurableSet.const _) measurable_const (measurable_obsVec t)
-  unfold world
-  refine (Measure.infinitePi_map_pi
-    (μ := fun n => Measure.infinitePi fun _ : ℕ => empirical x n)
-    (f := fun n (row : ℕ → ℝ × ℝ) m => if n = 0 then (0 : Coord k) else obsVec t (row m))
-    (fun n => measurable_pi_iff.2 fun m => (hg n).comp (measurable_pi_apply m))).trans ?_
-  congr 1; funext n
-  rw [Measure.infinitePi_map_pi (fun _ : ℕ => empirical x n)
-    (f := fun _ o => if n = 0 then (0 : Coord k) else obsVec t o) (fun _ => hg n)]
-  congr 1; funext m
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp [empirical]
-  · simp only [hn, ↓reduceIte]
-    rw [empirical_of_ne_zero hn, empirical_of_ne_zero hn,
-      Measure.map_smul _ (measurable_obsVec t).aemeasurable,
-      Measure.map_finset_sum (measurable_obsVec t).aemeasurable]
-    simp [Measure.map_dirac' (measurable_obsVec t)]
-
 variable {t : Fin k → ℝ} (ht : StrictMono t)
 
 /-- The bootstrap Kaplan–Meier statistic on the bootstrap world of the data equals, almost
@@ -286,19 +232,8 @@ private theorem tendstoInDistribution_kmGrid_of_kmMap {x : ℕ → ℝ × ℝ}
       atTop W (fun _ => world (fun i => obsVec t (x i))) μ') :
     TendstoInDistribution (fun (n : ℕ) ω => √(n : ℝ) • (kmGrid ht (ω n) n - kmGrid ht x n))
       atTop W (fun _ => world x) μ' := by
-  have hΦ : Measurable fun (ω : ℕ → ℕ → ℝ × ℝ) (n m : ℕ) =>
-      if n = 0 then (0 : Coord k) else obsVec t (ω n m) :=
-    measurable_pi_iff.2 fun n => measurable_pi_iff.2 fun m =>
-      Measurable.ite (MeasurableSet.const _) measurable_const
-        ((measurable_obsVec t).comp ((measurable_pi_apply m).comp (measurable_pi_apply n)))
-  have hY : ∀ n : ℕ, Measurable fun ω : ℕ → ℕ → Coord k => √(n : ℝ) •
-      (kmMap (bootMeanVec n ω) - kmMap (sampleMeanVec (fun i => obsVec t (x i)) n)) :=
-    fun n => by
-      have h := ((measurable_kmMap.comp (measurable_bootMeanVec n)).sub
-        (measurable_const (a := kmMap (sampleMeanVec (fun i => obsVec t (x i)) n)))).const_smul
-        (√(n : ℝ))
-      exact h
-  have h1 := tendstoInDistribution_comp_of_map_eq hΦ (map_world_obsVec t x) hY h
+  have h1 := tendstoInDistribution_comp_measurePreserving
+    (measurePreserving_world_encode x (measurable_obsVec t)) h
   refine h1.congr (fun n => ?_) (ae_of_all _ fun _ => rfl)
   rcases eq_or_ne n 0 with rfl | hn
   · exact ae_of_all _ fun ω => by simp
@@ -342,15 +277,6 @@ theorem tendstoInDistribution_bootstrap_kmGrid (x : ℕ → ℝ × ℝ)
       (hasStrictFDerivAt_kmMap fun j => (hpos j).ne') measurable_kmMap)
 
 end Deterministic
-
-/-- `(√n)⁻¹ (S - n θ) = √n (S / n - θ)`, including `n = 0`. -/
-private theorem inv_sqrt_smul_sum_sub_eq {E : Type*} [AddCommGroup E] [Module ℝ E] (S θ : E)
-    (n : ℕ) : (√(n : ℝ))⁻¹ • (S - n • θ) = √(n : ℝ) • ((n : ℝ)⁻¹ • S - θ) := by
-  have h1 : (√(n : ℝ))⁻¹ = √(n : ℝ) * (n : ℝ)⁻¹ := by
-    rw [← div_eq_mul_inv, Real.sqrt_div_self', one_div]
-  have h2 : (√(n : ℝ))⁻¹ * (n : ℝ) = √(n : ℝ) := by
-    rw [← div_eq_inv_mul, Real.div_sqrt]
-  rw [smul_sub, smul_sub, smul_smul, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, h2, h1]
 
 section IID
 
@@ -445,8 +371,8 @@ theorem ae_tendstoInDistribution_bootstrap_kmGrid_of_limit
     kmGrid_bootstrap_consistent ht X hindep hident hgrid hpos hZ hZlaw
   have heq := tendsto_nhds_unique hsamp.tendsto hKM.tendsto
   filter_upwards [hboot] with ω h
-  exact tendstoInDistribution_of_map_limit_eq h hKM.aemeasurable_limit
-    (congrArg Subtype.val heq)
+  exact h.congr_hasLaw ⟨h.aemeasurable_limit, congrArg Subtype.val heq⟩
+    (hasLaw_map hKM.aemeasurable_limit)
 
 end IID
 

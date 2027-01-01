@@ -6,11 +6,30 @@ A regular chain has bilateral collision times $t_n$ strictly increasing and unbo
 
 The claim is that $\mu$ is a probability, almost every input has a regular chain, and any two chains for the same input are equal, even without an almost-everywhere qualification on uniqueness. Each resulting map $B_t$ preserves $\mu$; for each pair $s,t\in\mathbb R$, $B_{s+t}=B_s\circ B_t$ modulo a $\mu$-null set. Every measurable $A$ invariant modulo null sets under all $B_t$ has measure $0$ or $1$. This is **ergodicity** of the flow, not weak mixing and not a statement about the collision map alone.
 
+## Depends on
+
+- [Billiard maps and phase measure of a triangle](billiard-flow-in-a-triangle/billiard-maps-of-a-triangle.md)
+
+## Proof depends on
+
+- [A phase point has at most one regular billiard chain](billiard-flow-in-a-triangle/uniqueness-of-regular-chains.md)
+- [Almost every phase point of a triangle has a regular billiard chain](billiard-flow-in-a-triangle/existence-of-regular-chains.md)
+- [Unfolding a billiard chain into a straight line](billiard-flow-in-a-triangle/unfolding-a-billiard-chain.md)
+- [Flow law for the billiard maps of a triangle](billiard-flow-in-a-triangle/flow-law-of-the-billiard-maps.md)
+- [The billiard maps of a triangle preserve phase measure](billiard-flow-in-a-triangle/billiard-maps-preserve-phase-measure.md)
+
 ## Expansion
 
-Prove the first-collision and unique continuation lemmas in the open sides, exclude vertex hits and finite-time accumulations on a conull set, and prove measure preservation and the flow law for the fixed-time ambient maps. Then isolate the irrational-angle ergodicity argument; it must apply to each qualifying triangle without parameter genericity.
+This node is still to be broken down. What it rests on is on the pages listed above; what remains is the argument that uses the irrational angle.
+A good expansion states and links the steps of that argument, and in particular
+
+- the passage from a set that is invariant up to null sets under each $B_t$ to a set that is invariant along the regular chains of almost every phase
+  point;
+- the use of the irrational angle, in a form that applies to each triangle that has one, without a condition of genericity on the triangle.
 
 ## Sources
 
 - OpenAI, [Comparator statement and definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/IrrationalTriangleBilliard.lean#L19-L121) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/150.md).
 - OpenAI, [Ergodicity of triangular billiards with an irrational angle](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ergodicity-of-triangular-billiards-with-an-irrational-angle-September-25-2026/Ergodicity-of-triangular-billiards-with-an-irrational-angle-September-25-2026.pdf) (September 25, 2026), accompanying preprint. The comparator above specifies the selected formal scope.
+- The source is an unrefereed preprint.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

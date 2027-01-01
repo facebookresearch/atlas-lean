@@ -17,12 +17,17 @@ Moreover, when $F$ has finite rank, $\mathrm{scl}_F(g)$ is computable in polynom
 
 ## Proof depends on
 
+
 - [Stable commutator length of an element in the derived subgroup](commutator-length-and-stable-commutator-length.md)
 - [Bavard's duality theorem](bavard-duality-theorem.md)
+- [Admissible-surface formula for stable commutator length on rational boundaries](admissible-surface-formula-for-scl.md)
+- [Realization and Euler cost of balanced polygon weights](polygon-weight-realization.md)
 
 ## Expansion
 
-Split out: (1) extension of $\mathrm{scl}_F$ to rational $1$-chains $C \in B_1(F; \mathbb{Q})$ and the topological characterization via compact oriented admissible surfaces $S$ bounding multiples of $C$ in a thickened graph $K(F, 1)$ (Calegari Chapter 2, Proposition 2.10 and Chapter 4); (2) normal form for admissible surfaces decomposed into finitely many combinatorial piece types (rectangles and trinions/triangles) meeting the vertex cylinders of a fatgraph; (3) the finite-dimensional rational polyhedral cone of nonnegative weights satisfying gluing linear equations, with $-\chi(S)$ a linear functional on the cone; and (4) linear programming duality proving that the minimum is attained at a rational extreme ray, yielding $\mathrm{scl}_F(C) \in \mathbb{Q}$, existence of extremal surfaces attaining $-\chi(S) / (2n(S)) = \mathrm{scl}_F(C)$, and polynomial-time computability (Calegari JAMS 2009; Theorem 4.24 and Proposition 4.36 in *scl*).
+1. Establish the surface normal form used in Sections 3.2–3.4: restrict to monotone admissible maps, then use homotopies, compressions, and boundary compressions to preserve the boundary degrees without increasing $-\chi_-$ and obtain rectangles and marked polygons from the fixed finite list of types. The paper uses polygons of varying sizes; identifying this construction with a trinion or triangle decomposition at fatgraph vertices requires a separate comparison.
+2. Use the degree functions from the weight-realization lemma to normalize the degree around each nonempty cyclic word for $g_i^{dq_i}$ to one, where $d$ clears the denominators of the rational chain $C=\sum_i q_i[g_i]$. Prove that minimizing the Euler cost divided by $2d$ on this slice computes $\mathrm{scl}_F(C)$ and that a nonempty normalized slice has a rational minimizing vertex. The extreme-ray formulation uses the cone restricted to weights whose boundary lies on the prescribed ray, rather than an arbitrary extreme ray of the full weight cone. Clear denominators and apply the weight-realization lemma to obtain an extremal surface satisfying $-\chi(S)/(2d\,n(S,b))=\mathrm{scl}_F(C)$, where $n(S,b)$ is the common positive degree around the retained power loops. Account separately for identity summands, which have no nonempty cyclically reduced representative, and for zero boundary data. Sections 3.3–3.4 use rational polyhedral optimization for this step, not linear programming duality.
+3. Establish the polynomial-time bound in the input word length using the improved formulation. Finiteness of the polygon list does not give a polynomial bound on its size, and Section 4.1 reports the improvement without giving the proof.
 
 ## Sources
 

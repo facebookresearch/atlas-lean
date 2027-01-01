@@ -131,14 +131,6 @@ theorem exists_sq_sub_conj_eq_intCast {ω : ℂ} (hω : ω.im ≠ 0)
   · push_cast
     linear_combination (ω + conj ω + n - 4 * ω) * hsum + 4 * hmn
 
-/-- The square of `i √|D|` is `D` for `D ≤ 0`. -/
-private theorem I_mul_sqrt_sq {D : ℤ} (hD : D ≤ 0) :
-    (I * (Real.sqrt |(D : ℝ)| : ℂ)) ^ 2 = D := by
-  rw [mul_pow, I_sq, ← ofReal_pow, Real.sq_sqrt (abs_nonneg _),
-    abs_of_nonpos (by exact_mod_cast hD)]
-  push_cast
-  ring
-
 /-- **The order of a given discriminant.** Let $D$ be an imaginary quadratic discriminant
 ($D < 0$ and $D \equiv 0, 1 \pmod 4$), let $\sqrt{D} = i\sqrt{|D|}$ and
 $\omega_D = \frac{D + \sqrt{D}}{2}$. Then $\omega_D$ is not real, the lattice

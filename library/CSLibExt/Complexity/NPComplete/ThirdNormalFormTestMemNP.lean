@@ -11,15 +11,10 @@ module
 public import CSLibExt.Complexity.NPComplete.ThirdNormalFormTestDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Databases.ClosureCertificates
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Data.Finset.Sort
 
 /-!
 # THIRD NORMAL FORM TEST belongs to NP
@@ -27,27 +22,26 @@ import Mathlib.Data.Finset.Sort
 It suffices to check the given dependencies. For each nontrivial right-hand attribute `a`
 of a dependency with left side `X`, a table of (attribute, rank) pairs certifies one of:
 
-* `X` is a superkey: the table lists the whole universe, in increasing attribute order.
+* `X` is a superkey: the table has as many rows as there are attributes and lists each of them.
   Every attribute outside `X` follows by a dependency from lower ranks.
 * `a` is prime: the unlisted attributes form a closed set `C` missing `a`, and `C ∪ {a}`
   is a superkey, again by the ranks. Thus any minimal superkey inside it contains `a`.
   Conversely, take `C` to be the closure of a key containing `a` after removing `a`.
 
 In either case only attributes occurring in the input need to be listed, even though the
-universe size is given in binary. The verifier compares decoded numbers, not their raw codes.
+universe size is given in binary. The verifier is the check `check` on the decoded instance and
+the decoded list of tables, and `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw` turns it
+into membership in NP.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThirdNormalFormTest
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Databases Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open PrimeAttributeName (attrs deps mem_attrs mem_deps)
-open ClosureCertificatesRaw (natMemRaw natMemRaw_eq polyNatMemRaw fstEqRaw anyF_fstEqRaw_eq
-  polyFstEqRaw)
 
 private abbrev Rules := List (List ℕ × List ℕ)
 private abbrev Table := List (ℕ × ℕ)
@@ -61,7 +55,7 @@ private def follows (F : Rules) (R : Table) (r : ℕ × ℕ) :=
   F.any fun p => decide (r.1 ∈ p.2) && R.all fun s => decide (s.2 < r.2) || !decide (s.1 ∈ p.1)
 
 private def passes (n : ℕ) (F : Rules) (X : List ℕ) (a : ℕ) (R : Table) :=
-  (decide (R.length = n) && decide (R ≠ [] ∧ (R.map Prod.fst ++ [n]).Pairwise (· < ·)) &&
+  (decide (R.length = n) && (List.range R.length).all (has R) &&
     R.all fun r => decide (r.1 ∈ X) || follows F R r) ||
   (has R a && closed F R && R.all fun r => decide (r.1 = a) || follows F R r)
 
@@ -111,18 +105,8 @@ private theorem passes_sound (hw : WellFormed (n, F)) {X : List ℕ} {a : Fin n}
     IsSuperkey (deps n F) (attrs n X) ∨ IsPrime (deps n F) Finset.univ a := by
   simp only [passes, Bool.or_eq_true, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   rcases h with ⟨⟨hl, ha⟩, hs⟩ | ⟨⟨ha, hc⟩, hs⟩
-  · obtain ⟨hp, -, hb⟩ := List.pairwise_append.mp ha.2
-    have he : (R.map Prod.fst).toFinset = Finset.range n := by
-      apply Finset.eq_of_subset_of_card_le
-      · intro v hv
-        exact Finset.mem_range.mpr (hb v (List.mem_toFinset.mp hv) n (by simp))
-      · rw [List.toFinset_card_of_nodup (hp.imp ne_of_lt), List.length_map, hl, Finset.card_range]
-    left
-    refine ranks_sound (R := R) (fun b _ => ?_) ?_
-    · rw [has_iff, ← List.mem_map (f := Prod.fst), ← List.mem_toFinset, he]
-      exact Finset.mem_range.mpr b.isLt
-    · intro b h r hr he
-      exact (hs r hr).resolve_left fun hx => h (mem_attrs.mpr (he ▸ hx))
+  · exact .inl (ranks_sound (fun b _ => ha b (List.mem_range.mpr (hl ▸ b.isLt)))
+      fun b h r hr he => (hs r hr).resolve_left fun hx => h (mem_attrs.mpr (he ▸ hx)))
   · right
     let C := Finset.univ.filter fun b : Fin n => has R b.val ≠ true
     have hC (b : Fin n) : b ∈ C ↔ has R b.val ≠ true := by simp [C]
@@ -190,18 +174,15 @@ private def Short (n : ℕ) (F : Rules) (R : Table) : Prop :=
 members of the initial superkey need not carry a derivation from smaller ranks. -/
 private theorem make_table {B M : Finset (Fin n)} (hk : IsSuperkey (deps n F) B)
     (hs : ∀ b ∈ M, b ∈ B → b.val ∈ names F) :
-    ∃ R : Table, Short n F R ∧ R.length = M.card ∧ (R.map Prod.fst).Pairwise (· < ·) ∧
-      (∀ b : Fin n, has R b.val = true ↔ b ∈ M) ∧
+    ∃ R : Table, Short n F R ∧ R.length = M.card ∧ (∀ b : Fin n, has R b.val = true ↔ b ∈ M) ∧
       ∀ r ∈ R, ∃ b ∈ M, r.1 = b.val ∧ (b ∈ B ∨ follows F R r = true) := by
   obtain ⟨d, hd, hs'⟩ := exists_attrClosure_rank (deps n F) B
   simp only [isSuperkey_iff_attrClosure.mp hk, Finset.mem_univ, true_and, forall_const] at hs'
-  let R : Table := M.sort.map fun b => (b.val, d b)
+  let R : Table := M.toList.map fun b => (b.val, d b)
   have hr : ∀ r ∈ R, ∃ b ∈ M, (b.val, d b) = r := by simp [R]
   have hl : R.length = M.card := by simp [R]
-  have hp : (R.map Prod.fst).Pairwise (· < ·) := by
-    rw [show R.map Prod.fst = M.sort.map Fin.val by simp [R, Function.comp_def],
-      List.pairwise_map]
-    exact M.sortedLT_sort.pairwise
+  have hp : (R.map Prod.fst).Nodup := by
+    simpa [R, Function.comp_def] using M.nodup_toList.map Fin.val_injective
   have hnames : R.map Prod.fst ⊆ names F := by
     intro v hv
     obtain ⟨r, hr', rfl⟩ := List.mem_map.mp hv
@@ -211,8 +192,8 @@ private theorem make_table {B M : Finset (Fin n)} (hk : IsSuperkey (deps n F) B)
     obtain ⟨g, hg, hbg, -⟩ := hs' b hbB
     obtain ⟨p, hp', rfl⟩ := mem_deps.mp hg
     exact List.mem_flatMap.mpr ⟨p, hp', List.mem_append_right _ (mem_attrs.mp hbg)⟩
-  refine ⟨R, ⟨?_, ?_⟩, hl, hp, ?_, ?_⟩
-  · simpa using (List.subperm_of_subset (hp.imp ne_of_lt) hnames).length_le
+  refine ⟨R, ⟨?_, ?_⟩, hl, ?_, ?_⟩
+  · simpa using (List.subperm_of_subset hp hnames).length_le
   · intro r h
     obtain ⟨b, -, rfl⟩ := hr r h
     exact ⟨b.isLt, by simpa using hd b⟩
@@ -238,21 +219,13 @@ private theorem table_complete (hw : WellFormed (n, F)) (hf : ThirdNormalFormTes
   simp only [passes, Bool.or_eq_true, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
   rcases hf _ (Finset.subset_univ _) v (Finset.mem_univ _) (mt mem_attrs.mp hx) hder with
     hk | ⟨K, hK, hv⟩
-  · obtain ⟨R, hs, hl, hpw, -, hr⟩ := make_table (M := Finset.univ) hk
+  · obtain ⟨R, hs, hl, hh, hr⟩ := make_table (M := Finset.univ) hk
       (fun _ _ h => List.mem_flatMap.mpr ⟨p, hp, List.mem_append_left _ (mem_attrs.mp h)⟩)
     simp only [Finset.card_univ, Fintype.card_fin] at hl
-    have hp' : (R.map Prod.fst ++ [n]).Pairwise (· < ·) := by
-      refine List.pairwise_append.mpr ⟨hpw, List.pairwise_singleton _ _, ?_⟩
-      simpa only [List.forall_mem_map, List.mem_singleton, forall_eq] using
-        (show ∀ r ∈ R, r.1 < n from fun r h => (hs.2 r h).1)
-    refine ⟨R, hs, Or.inl ⟨⟨hl, ?_, hp'⟩, ?_⟩⟩
-    · have := v.isLt
-      intro he
-      simp [he] at hl
-      omega
-    · intro r h
-      obtain ⟨b, -, he, hb⟩ := hr r h
-      exact hb.imp_left fun hb' => he.symm ▸ mem_attrs.mp hb'
+    refine ⟨R, hs, Or.inl ⟨⟨hl, fun b hb => (hh ⟨b, hl ▸ List.mem_range.mp hb⟩).mpr
+      (Finset.mem_univ _)⟩, fun r h => ?_⟩⟩
+    obtain ⟨b, -, he, hb⟩ := hr r h
+    exact hb.imp_left fun hb' => he.symm ▸ mem_attrs.mp hb'
   · let C := attrClosure (deps n F) (K.erase v)
     have hC : v ∉ C := by
       intro h
@@ -262,7 +235,7 @@ private theorem table_complete (hw : WellFormed (n, F)) (hf : ThirdNormalFormTes
       by_cases he : b = v
       · exact he.symm ▸ h
       exact subset_attrClosure _ _ (Finset.mem_erase.mpr ⟨he, hb⟩)
-    obtain ⟨R, hs, -, -, hh, hr⟩ := make_table (M := Cᶜ) (isSchemeKey_univ_iff.mp hK).1
+    obtain ⟨R, hs, -, hh, hr⟩ := make_table (M := Cᶜ) (isSchemeKey_univ_iff.mp hK).1
       (by
         intro b hb hbk
         have he : b = v := by
@@ -290,22 +263,25 @@ private theorem table_complete (hw : WellFormed (n, F)) (hf : ThirdNormalFormTes
       by_contra hne
       exact Finset.mem_compl.mp hb (subset_attrClosure _ _ (Finset.mem_erase.mpr ⟨hne, hbk⟩))
 
-/-- Bound the framed length by the number of entries times a uniform frame budget. -/
-private theorem framed_length_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
-  change ((l.map bitEncode).map delimit).flatten.length ≤ _
-  rw [List.length_flatten]
-  have bound := List.sum_le_length_nsmul (((l.map bitEncode).map delimit).map List.length)
-    (2 * B + 1) (by
-      simp only [List.forall_mem_map, length_delimit]
-      exact fun a ha => Nat.add_le_add_right (Nat.mul_le_mul_left _ (h a ha)) _)
-  simpa only [List.length_map, smul_eq_mul] using bound
+/-- The rules encode in at least as many bits as they have names, counted with repetition. -/
+private theorem length_names_le (F : Rules) : (names F).length ≤ (bitEncode F).length := by
+  induction F with
+  | nil => simp [names]
+  | cons p F ih =>
+    have h₁ := PolyRaw.length_le_encode_list p.1
+    have h₂ := PolyRaw.length_le_encode_list p.2
+    rw [PolyRaw.encode_cons, List.length_append, length_delimit, PolyRaw.length_encode_prod]
+    simp only [names, List.flatMap_cons, List.length_append] at ih ⊢
+    omega
 
-/-- One table per right-hand occurrence suffices. Each attribute number and each rank fits
-in the bit width of the universe size. Each table has at most the input length many rows. -/
-private theorem check_complete {x : List Bool} (hx : bitDecode x = some (n, F))
-    (hw : WellFormed (n, F)) (hf : ThirdNormalFormTestFeasible (n, F)) :
-    ∃ T, check (n, F) T = true ∧ (bitEncode T).length ≤ 32 * (x.length + 1) ^ 3 := by
+/-- A well-formed instance in third normal form whose encoding has `N` bits has an accepted list
+of tables that encodes in at most `12 N³ + 6 N² + N` bits. The proof builds one table per
+right-hand occurrence: at most `N` tables, each with at most `N` rows, in which every attribute
+number and every rank has at most `N` bits. -/
+private theorem check_complete (hw : WellFormed (n, F))
+    (hf : ThirdNormalFormTestFeasible (n, F)) : ∃ T, check (n, F) T = true ∧
+      (bitEncode T).length ≤ (.X * (2 * (.X * (2 * (3 * .X + 1) + 1)) + 1) : Polynomial ℕ).eval
+        (bitEncode ((n, F) : ThirdNormalFormTestInstance)).length := by
   classical
   have h : ∀ (p : List ℕ × List ℕ) (a : ℕ), ∃ R, Short n F R ∧
       (p ∈ F → a ∈ p.2 → a ∉ p.1 → passes n F p.1 a R = true) := by
@@ -323,309 +299,48 @@ private theorem check_complete {x : List Bool} (hx : bitDecode x = some (n, F))
     refine ⟨(hw p hp).1, fun a ha => ⟨(hw p hp).2 a ha, or_iff_not_imp_left.mpr fun hnot => ?_⟩⟩
     exact ⟨t p a, List.mem_flatMap.mpr ⟨p, hp, List.mem_map.mpr ⟨a, ha, rfl⟩⟩,
       hpass p a hp ha hnot⟩
-  obtain ⟨N, S, he, hn, hS⟩ := decoded_pair_parts hx
-  have hlen := congrArg List.length he
-  rw [List.length_append, length_delimit] at hlen
-  have hn' : decodeNat N = n := Option.some.inj hn
-  have hs : n.size ≤ x.length + 1 := by
-    rw [← hn', ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le N).trans (by omega)
-  have hnames : (names F).length ≤ x.length := by
-    rw [names, List.length_flatMap]
-    refine (sum_le_of_decode _ ?_ hS).trans (by omega)
-    rintro b ⟨l, r⟩ hb
-    obtain ⟨u, v, rfl, hu, hv⟩ := decoded_pair_parts hb
-    have := decoded_list_length_le hu
-    have := decoded_list_length_le hv
-    simp only [List.length_append, length_delimit]
-    omega
-  have hT : T.length ≤ x.length := by
-    simp only [T, List.length_flatMap, List.length_map]
-    exact (sum_le_of_decode _ (fun _ _ hb => decoded_snd_list_length_le hb) hS).trans (by omega)
-  have hrow : ∀ R ∈ T, (bitEncode R).length ≤ x.length * (2 * (3 * (x.length + 1) + 1) + 1) := by
-    intro R hr
-    obtain ⟨p, -, hm⟩ := List.mem_flatMap.mp hr
-    obtain ⟨a, -, rfl⟩ := List.mem_map.mp hm
-    refine (framed_length_le _ (B := 3 * (x.length + 1) + 1) ?_).trans
-      (Nat.mul_le_mul_right _ ((ht p a).1.trans hnames))
-    intro r hr'
-    obtain ⟨h₁, h₂⟩ := (ht p a).2 r hr'
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    have := (Nat.size_le_size h₁.le).trans hs
-    have := (Nat.size_le_size h₂).trans hs
-    omega
-  exact (framed_length_le T hrow).trans ((Nat.mul_le_mul_right _ hT).trans
-    (by nlinarith [Nat.zero_le (x.length ^ 3)]))
+  simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_ofNat,
+    Polynomial.eval_one]
+  generalize hN : (bitEncode ((n, F) : ThirdNormalFormTestInstance)).length = N
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at hN
+  have hnames := length_names_le F
+  have hT : T.length ≤ (names F).length := by
+    simp only [T, names, List.length_flatMap, List.length_map, List.length_append]
+    exact List.sum_le_sum fun p _ => Nat.le_add_left _ _
+  refine (PolyRaw.length_encode_list_le T _ fun R hR => ?_).trans
+    (Nat.mul_le_mul_right _ (hT.trans (by omega)))
+  obtain ⟨p, -, hm⟩ := List.mem_flatMap.mp hR
+  obtain ⟨a, -, rfl⟩ := List.mem_map.mp hm
+  refine (PolyRaw.length_encode_list_le _ _ fun r hr => ?_).trans
+    (Nat.mul_le_mul_right _ ((ht p a).1.trans (by omega)))
+  have h₁ := Nat.size_le_size ((ht p a).2 r hr).1.le
+  have h₂ := Nat.size_le_size ((ht p a).2 r hr).2
+  rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+  omega
 
-/-! ### The verifier on raw bit strings
+/-! ### Membership in NP -/
 
-Each nested scan gets its parameters as a string of delimited fields followed by a final
-undelimited payload. In order from the outermost scan inwards, the context `c` carries:
-
-* `dependencyRaw`: the instance and certificate; `rightRaw` prepends the left side.
-* `passesRaw`: the instance, the left side and the right-hand attribute under test.
-* `superRow` and `primeRow`: the left side or the prime attribute, the table and the rules.
-* `followsRaw`: the table and the rules; `ruleRaw`: the current row and the table.
-* `earlierRaw`: the current rank and a proposed rule's left side.
-
-All comparisons allow noncanonical encodings. -/
-
-private abbrev Bits := List Bool
-
-private def hasRaw (R a : Bits) := anyF fstEqRaw a R
-
-private def closedRaw (R p : Bits) :=
-  anyF hasRaw R (firstFrame p) || allF (fun t b => !hasRaw t b) R (afterFrame p)
-
-private def earlierRaw (c s : Bits) :=
-  decide (decodeNat (afterFrame s) < decodeNat (firstFrame c)) ||
-    !natMemRaw (afterFrame c) (firstFrame s)
-
-private def ruleRaw (c p : Bits) :=
-  natMemRaw (afterFrame p) (firstFrame (firstFrame c)) &&
-    allF earlierRaw (delimit (afterFrame (firstFrame c)) ++ firstFrame p) (afterFrame c)
-
-private def followsRaw (c r : Bits) := anyF ruleRaw (delimit r ++ firstFrame c) (afterFrame c)
-
-private def superRow (c r : Bits) :=
-  natMemRaw (firstFrame c) (firstFrame r) || followsRaw (afterFrame c) r
-
-private def primeRow (c r : Bits) :=
-  fstEqRaw (firstFrame c) r || followsRaw (afterFrame c) r
-
-private def increasingRaw (_c r s : Bits) :=
-  decide (decodeNat (firstFrame r) < decodeNat (firstFrame s))
-
-private def passesRaw (c R : Bits) :=
-  let N := firstFrame (firstFrame c)
-  let S := afterFrame (firstFrame c)
-  let X := firstFrame (afterFrame c)
-  let a := afterFrame (afterFrame c)
-  (frameCountEq N R && all2 increasingRaw [] R (afterFrame R ++ delimit (delimit N ++ [])) &&
-    allF superRow (delimit X ++ (delimit R ++ S)) R) ||
-  (hasRaw R a && allF closedRaw R S && allF primeRow (delimit a ++ (delimit R ++ S)) R)
-
-private def belowRaw (N a : Bits) := decide (decodeNat a < decodeNat N)
-
-private def rightRaw (c a : Bits) :=
-  let X := firstFrame c
-  let x := firstFrame (afterFrame c)
-  belowRaw (firstFrame x) a &&
-    (natMemRaw X a ||
-      anyF passesRaw (delimit x ++ (delimit X ++ a)) (afterFrame (afterFrame c)))
-
-private def dependencyRaw (c p : Bits) :=
-  allF belowRaw (firstFrame (firstFrame c)) (firstFrame p) &&
-    allF rightRaw (delimit (firstFrame p) ++ c) (afterFrame p)
-
-private def checkRaw (x w : Bits) := allF dependencyRaw (delimit x ++ w) (afterFrame x)
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := ThirdNormalFormTestInstance) q.1).isSome &&
-    (bitDecode (α := List Table) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### Agreement on every successful decoding -/
-
-private theorem memRaw_eq {X a : Bits} {l : List ℕ} {v : ℕ}
-    (hX : bitDecode X = some l) (ha : bitDecode a = some v) :
-    natMemRaw X a = decide (v ∈ l) := by
-  rw [natMemRaw_eq hX, (Option.some.inj ha : decodeNat a = v), Bool.eq_iff_iff]
-  simp
-
-private theorem hasRaw_eq {W a : Bits} {v : ℕ} (hW : bitDecode W = some R)
-    (ha : bitDecode a = some v) : hasRaw W a = has R v := by
-  rw [hasRaw, anyF_fstEqRaw_eq a hW, (Option.some.inj ha : decodeNat a = v)]
-  rfl
-
-private theorem closedRaw_eq {W S : Bits} (hW : bitDecode W = some R) (hS : bitDecode S = some F) :
-    allF closedRaw W S = closed F R := by
-  refine allF_decode hS fun p ⟨l, r⟩ hp => ?_
-  obtain ⟨hl, hr⟩ := decode_pair_fields hp
-  unfold closedRaw
-  congr 1
-  · exact anyF_decode hl fun b u hb => hasRaw_eq hW hb
-  · exact allF_decode hr fun b u hb => congrArg (!·) (hasRaw_eq hW hb)
-
-private theorem followsRaw_eq {W S r : Bits} {z : ℕ × ℕ} (hW : bitDecode W = some R)
-    (hS : bitDecode S = some F) (hr : bitDecode r = some z) :
-    followsRaw (delimit W ++ S) r = follows F R z := by
-  obtain ⟨u, d⟩ := z
-  obtain ⟨hu, hd⟩ := decode_pair_fields hr
-  simp only [followsRaw, firstFrame_delimit, afterFrame_delimit]
-  refine anyF_decode hS fun p ⟨l, t⟩ hp => ?_
-  obtain ⟨hl, ht⟩ := decode_pair_fields hp
-  simp only [ruleRaw, firstFrame_delimit, afterFrame_delimit, memRaw_eq ht hu]
-  congr 1
-  refine allF_decode hW fun s ⟨v, e⟩ hs => ?_
-  obtain ⟨hv, he⟩ := decode_pair_fields hs
-  simp only [earlierRaw, firstFrame_delimit, afterFrame_delimit, memRaw_eq hl hv,
-    Option.some.inj he, Option.some.inj hd]
-
-/-- Compare consecutive attribute numbers, ending with the upper bound as a sentinel. -/
-private theorem increasingRaw_eq {W N : Bits} (hW : bitDecode W = some R)
-    (hN : bitDecode N = some n) :
-    all2 increasingRaw [] W (afterFrame W ++ delimit (delimit N ++ [])) =
-      decide (R ≠ [] ∧ (R.map Prod.fst ++ [n]).Pairwise (· < ·)) := by
-  have hshift : bitDecode (α := Table) (afterFrame W ++ delimit (delimit N ++ [])) =
-      some (R.tail ++ [(n, 0)]) := by
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hW
-    have htail : afterFrame W = (bs.tail.map delimit).flatten := by
-      rw [blocks_decode_sound hb]
-      cases bs <;> simp
-    have hv : bitDecode (α := ℕ × ℕ) (delimit N ++ []) = some (n, 0) := by
-      change (match undelimit (delimit N ++ []) with
-        | none => none
-        | some (p, q) => match bitDecode (α := ℕ) p, bitDecode (α := ℕ) q with
-          | some a, some b => some (a, b)
-          | _, _ => none) = _
-      simp only [undelimit_delimit, hN]
-      rfl
-    have hrel := List.forall₂_drop 1 (List.mapM_eq_some_iff_forall₂.mp hm)
-    have hrels := List.rel_append hrel (List.Forall₂.cons hv List.Forall₂.nil)
-    have he : afterFrame W ++ delimit (delimit N ++ []) =
-        ((bs.drop 1 ++ [delimit N ++ []]).map delimit).flatten := by simp [htail]
-    rw [he]
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    simpa using List.mapM_eq_some_iff_forall₂.mpr hrels
-  have lt (r s : Bits) (a b : ℕ × ℕ) (hr : bitDecode r = some a) (hs : bitDecode s = some b) :
-      increasingRaw [] r s = decide (a.1 < b.1) := by
-    obtain ⟨a, d⟩ := a
-    obtain ⟨b, e⟩ := b
-    simp only [increasingRaw, Option.some.inj (decode_pair_fields hr).1,
-      Option.some.inj (decode_pair_fields hs).1]
-  rw [all2_decode (Q := fun a b : ℕ × ℕ => decide (a.1 < b.1)) hW hshift lt, Bool.eq_iff_iff]
-  cases R with
-  | nil => simp
-  | cons r rs =>
-    have he : (r :: rs).map Prod.fst ++ [n] = ((r :: rs) ++ [(n, 0)]).map Prod.fst := by simp
-    rw [decide_eq_true_eq, he, ← List.isChain_iff_pairwise, List.isChain_map,
-      List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
-    simp
-
-private theorem passesRaw_eq {x W X a : Bits} {l : List ℕ} {v : ℕ}
-    (hx : bitDecode x = some (n, F)) (hW : bitDecode W = some R)
-    (hX : bitDecode X = some l) (ha : bitDecode a = some v) :
-    passesRaw (delimit x ++ (delimit X ++ a)) W = passes n F l v R := by
-  obtain ⟨hN, hF⟩ := decode_pair_fields hx
-  simp only [passesRaw, passes, firstFrame_delimit, afterFrame_delimit, frameCountEq_decode hW,
-    Option.some.inj hN, increasingRaw_eq hW hN, hasRaw_eq hW ha, closedRaw_eq hW hF]
-  congr 1
-  · congr 1
-    refine allF_decode hW fun r ⟨u, d⟩ hr => ?_
-    simp only [superRow, firstFrame_delimit, afterFrame_delimit,
-      memRaw_eq hX (decode_pair_fields hr).1, followsRaw_eq hW hF hr]
-  · congr 1
-    refine allF_decode hW fun r ⟨u, d⟩ hr => ?_
-    simp only [primeRow, firstFrame_delimit, afterFrame_delimit, fstEqRaw, Option.some.inj ha,
-      Option.some.inj (decode_pair_fields hr).1, followsRaw_eq hW hF hr]
-
-private theorem checkRaw_eq {x w : Bits} {T : List Table}
-    (hx : bitDecode x = some (n, F)) (hw : bitDecode w = some T) :
-    checkRaw x w = check (n, F) T := by
-  obtain ⟨hN, hF⟩ := decode_pair_fields hx
-  refine allF_decode hF fun p ⟨l, r⟩ hp => ?_
-  obtain ⟨hl, hr⟩ := decode_pair_fields hp
-  simp only [dependencyRaw, firstFrame_delimit]
-  congr 1
-  · refine allF_decode hl fun b u hb => ?_
-    simp only [belowRaw, Option.some.inj hb, Option.some.inj hN]
-  · refine allF_decode hr fun a v ha => ?_
-    simp only [rightRaw, firstFrame_delimit, afterFrame_delimit, belowRaw, Option.some.inj ha,
-      Option.some.inj hN, memRaw_eq hl ha]
-    rw [anyF_decode hw fun W R hW => passesRaw_eq hx hW hl ha]
-
-/-! ### Polynomial time on all bit strings -/
-
-private theorem polyHas {R a : Bits → Bits} (hR : IsPolyTime R) (ha : IsPolyTime a) :
-    IsPolyTime fun s => hasRaw (R s) (a s) :=
-  polyAnyF (P := fstEqRaw) (polyFstEqRaw polyFirstFrame polyAfterFrame) ha hR
-
-private theorem polyPasses : IsPolyTime fun s => passesRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hclosed : IsPolyTime fun s => closedRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyAnyF (P := hasRaw) (polyHas f g) f (g.comp f))
-      (polyAllF (P := fun t b => !hasRaw t b) (polyNotB (polyHas f g)) f (g.comp g))
-  have hearlier : IsPolyTime fun s => earlierRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatLt (g.comp g) (f.comp f))
-      (polyNotB (polyNatMemRaw (f.comp g) (g.comp f)))
-  have hrule : IsPolyTime fun s => ruleRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatMemRaw (g.comp g) ((f.comp f).comp f))
-      (polyAllF hearlier (polyPack ((f.comp f).comp g) (g.comp f)) (f.comp g))
-  have hstep : IsPolyTime fun s => followsRaw (afterFrame (firstFrame s)) (afterFrame s) :=
-    polyAnyF hrule (polyPack g ((f.comp g).comp f)) ((f.comp g).comp g)
-  have hsuper : IsPolyTime fun s => superRow (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatMemRaw (f.comp f) (g.comp f)) hstep
-  have hprime : IsPolyTime fun s => primeRow (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyFstEqRaw (f.comp f) g) hstep
-  have hinc : IsPolyTime fun s => increasingRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatLt ((g.comp f).comp f) ((g.comp g).comp f)
-  have hN := (f.comp f).comp f
-  have hS := (f.comp f).comp g
-  have hX := (f.comp g).comp f
-  have ha := (f.comp g).comp g
-  have hnil := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hshift := StreamScan.polyAppend (g.comp g)
-    ((polyPack hN hnil).comp StreamScan.polyDelimit)
-  exact combine Bool.or
-    (combine Bool.and (combine Bool.and (polyFrameCountEq hN g) (polyAll2 hinc hnil g hshift))
-      (polyAllF hsuper (polyPack hX (polyPack g hS)) g))
-    (combine Bool.and (combine Bool.and (polyHas g ha) (polyAllF hclosed g hS))
-      (polyAllF hprime (polyPack ha (polyPack g hS)) g))
-
-private theorem polyCheck {X W : Bits → Bits} (hx : IsPolyTime X) (hw : IsPolyTime W) :
-    IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hbelow : IsPolyTime fun s => belowRaw (firstFrame s) (afterFrame s) := polyNatLt g f
-  have hright : IsPolyTime fun s => rightRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatLt g (((f.comp g).comp f).comp f))
-      (combine Bool.or (polyNatMemRaw (f.comp f) g)
-        (polyAnyF polyPasses (polyPack ((f.comp g).comp f) (polyPack (f.comp f) g))
-          ((f.comp g).comp g)))
-  have hdep : IsPolyTime fun s => dependencyRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyAllF hbelow ((f.comp f).comp f) (g.comp f))
-      (polyAllF hright (polyPack (g.comp f) f) (g.comp g))
-  exact polyAllF hdep (polyPack hx hw) (hx.comp g)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hnames := polyDecodable_list polyDecodable_nat
-  have hi : PolyDecodable ThirdNormalFormTestInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_prod hnames hnames))
-  have ht : PolyDecodable (List Table) := polyDecodable_list (polyDecodable_list
-    (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (ht _ hw)) (polyCheck hx hw)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
+private theorem polyRaw_check :
+    PolyRaw fun z : ThirdNormalFormTestInstance × List Table => check z.1 z.2 := by
+  unfold check passes closed follows has
+  fun_prop
 
 /-- **THIRD NORMAL FORM TEST belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem thirdNormalFormTest_mem_NP :
     thirdNormalFormTestDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 32 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := ThirdNormalFormTestInstance) x with
-  | none => simp [thirdNormalFormTestDec, verify, hx]
-  | some i =>
-    obtain ⟨n, F⟩ := i
-    simp only [thirdNormalFormTestDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨T, hT, hlen⟩ := check_complete hx hw hf
-      exact ⟨bitEncode T, by simpa using hlen, by
-        simp [verify, hx, checkRaw_eq hx (bitDecode_bitEncode T), hT]⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List Table) w with
-      | none => simp [verify, hw] at hv
-      | some T => exact check_sound (T := T) (by simpa [verify, hx, hw, checkRaw_eq hx hw] using hv)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cl := polyCanonical_list cn
+  have dl := polyDecodable_list dn
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cl cl)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dl dl)))
+    (polyCanonical_list (polyCanonical_list (polyCanonical_prod cn cn)))
+    (polyDecodable_list (polyDecodable_list (polyDecodable_prod dn dn)))
+    (P := fun i => WellFormed i ∧ ThirdNormalFormTestFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ => check_sound) _ fun _ h => check_complete h.1 h.2
+  unfold thirdNormalFormTestDec
+  cases bitDecode (α := ThirdNormalFormTestInstance) x <;> simp
 
 end MetaMathlibExt.Complexity.NPComplete.ThirdNormalFormTest

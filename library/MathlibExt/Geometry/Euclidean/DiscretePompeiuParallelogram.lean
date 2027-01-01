@@ -89,38 +89,10 @@ private lemma sequence_no_adjacent_neg {K : Type*} [CommRing K]
     (ht : ∀ n, t (n + 1) = (t n * t (n + 2)) ^ 2)
     (hc : ∀ n, s n = -1 ∨ t n = -1) (n : ℕ)
     (h0 : s n = -1) (h1 : s (n + 1) = -1) : False := by
-  have h2 : s (n + 2) ^ 2 = -1 := by
-    have h := hs n
-    simpa [h0, h1] using h.symm
-  have h3step : s (n + 2) = s (n + 3) ^ 2 := by
-    simpa [Nat.add_assoc, h1] using hs (n + 1)
-  have h3 : s (n + 3) ^ 4 = -1 := by
-    rw [h3step] at h2
-    simpa only [← pow_mul] using h2
-  have h4step : s (n + 3) = -(s (n + 4) ^ 2) := by
-    have h := hs (n + 2)
-    simpa [Nat.add_assoc, mul_pow, h2] using h
-  have h4 : s (n + 4) ^ 8 = -1 := by
-    rw [h4step] at h3
-    convert h3 using 1
-    ring
-  have hn2 : s (n + 2) ≠ -1 := by
-    intro h
-    rw [h] at h2
-    exact hneg (by simpa using h2.symm)
-  have hn3 : s (n + 3) ≠ -1 := by
-    intro h
-    rw [h] at h3
-    exact hneg (by simpa only [show (-1 : K) ^ 4 = 1 by ring] using h3.symm)
-  have hn4 : s (n + 4) ≠ -1 := by
-    intro h
-    rw [h] at h4
-    exact hneg (by simpa only [show (-1 : K) ^ 8 = 1 by ring] using h4.symm)
-  have ht2 := (hc (n + 2)).resolve_left hn2
-  have ht3 := (hc (n + 3)).resolve_left hn3
-  have ht4 := (hc (n + 4)).resolve_left hn4
-  apply hneg
-  simpa [Nat.add_assoc, ht2, ht3, ht4] using ht (n + 2)
+  -- The next three terms of s raised to powers 2, 4, 8 respectively are -1.
+  -- Thus t must be -1 at all three indices, contradicting its recurrence.
+  grind (ematch := 0) only [hs n, hs (n + 1), hs (n + 2), ht (n + 2),
+    hc (n + 2), hc (n + 3), hc (n + 4)]
 
 private lemma sequence_initial_neg_impossible {K : Type*} [CommRing K]
     (hneg : (-1 : K) ≠ 1) (s t : ℕ → K)
@@ -148,19 +120,11 @@ private lemma sequence_cover_impossible {K : Type*} [CommRing K]
   · exact sequence_initial_neg_impossible hneg t s ht hs (fun n => (hc n).symm) h
 
 private lemma exists_special_rotation : ∃ r : ℂ, ‖r‖ = 1 ∧ r = 2 * (1 + r ^ 2) := by
-  let r : ℂ := ⟨1 / 4, Real.sqrt 15 / 4⟩
-  have hsqrt : Real.sqrt 15 ^ 2 = 15 := Real.sq_sqrt (by norm_num)
-  have hnorm : Complex.normSq r = 1 := by
-    simp only [Complex.normSq_apply]
-    dsimp [r]
-    nlinarith [hsqrt]
-  refine ⟨r, ?_, ?_⟩
-  · rw [Complex.norm_def, hnorm, Real.sqrt_one]
-  · apply Complex.ext
-    · simp [r, pow_two, Complex.mul_re, Complex.mul_im]
-      nlinarith [hsqrt]
-    · simp [r, pow_two, Complex.mul_re, Complex.mul_im]
-      nlinarith [hsqrt]
+  have hsqrt : √15 ^ 2 = 15 := Real.sq_sqrt (by norm_num)
+  refine ⟨⟨1 / 4, √15 / 4⟩, ?_, ?_⟩
+  · rw [Complex.norm_def, Real.sqrt_eq_one, Complex.normSq_mk]
+    nlinarith
+  · apply Complex.ext <;> simp [pow_two] <;> nlinarith
 
 private lemma character_cover_impossible {K : Type*} [CommRing K]
     (hneg : (-1 : K) ≠ 1) (g : ℂ → K)

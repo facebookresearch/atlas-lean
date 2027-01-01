@@ -23,17 +23,14 @@ The limit $V$ is Gaussian when $V_0$ is Gaussian or deterministic; in general it
 
 ## Proof depends on
 
-- [Functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
-
-## Expansion
-
-A full proof page must establish the following.
-
-- The functional central limit theorem for the unit Poisson process, $(Y(Nu)-Nu)/\sqrt N\Rightarrow$ standard Brownian motion in $D[0,T]$ (a separate statement from the [functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)), applied jointly to the independent clocks and composed with the internal times $N\int_0^t\beta_l(X^N_s)ds$, which converge after division by $N$ by the law of large numbers.
-- The linearization $\sqrt N\int_0^t(F(X^N_s)-F(x(s)))\,ds=\int_0^tDF(x(s))V^N_s\,ds+o(1)$ uniformly on $[0,T]$, using the $C^1$ hypothesis.
-- Existence, uniqueness and the explicit solution $V_t=\Phi(t,0)V_0+\int_0^t\Phi(t,s)G(x(s))^{1/2}dW_s$ of the linear equation, with $\Phi$ the fundamental matrix of $\dot y=DF(x(t))y$, and continuity of the solution map, which gives convergence in distribution.
-- Independence of $V_0$ and $W$ from the independence of $X^N_0$ and the clocks.
-- The two guards above, and the linear birth–death example $\beta_1(x)=\lambda x$, $\beta_{-1}(x)=\mu x$, $\lambda\ne\mu$, $V_0=0$: $\operatorname{Var}V_t=\frac{\lambda+\mu}{\lambda-\mu}\,x_0\,e^{(\lambda-\mu)t}\bigl(e^{(\lambda-\mu)t}-1\bigr)$, which agrees with the exact variance of the linear birth–death process scaled by $N$. Its rates are unbounded, so it needs the version of the theorem localized to a neighbourhood of the trajectory.
+- [Functional central limit theorem for the unit Poisson process](../../point-processes/poisson-processes/functional-clt-for-the-unit-poisson-process.md)
+- [The solution map for the linear noise equation](linear-noise-solution-map.md)
+- [The linear noise equation](linear-noise-sde.md)
+- [Kurtz's law of large numbers for density-dependent chains](kurtz-law-of-large-numbers-for-density-dependent.md)
+- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Converging together in a pseudo-emetric space](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/tendsto-in-distribution-of-eventually-ed.md)
+- [The J1 distance is at most the uniform distance](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/edist-le-i-sup-edist.md)
+- [Continuous mapping theorem](../../convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous.md), for the composition with the time changes and for the solution map of the linear noise equation
 
 ## Sources
 

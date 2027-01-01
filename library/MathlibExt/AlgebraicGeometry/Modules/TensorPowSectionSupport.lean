@@ -68,10 +68,11 @@ sheaves we compute the zero ideal locally, show it commutes with pullback and is
 for tensor products of sections.
 
 The main result `Scheme.Modules.exists_hom_tensorPow_three_support_zeroSchemeIdeal_eq` says that
-for a commutative group scheme over a field and an invertible sheaf `L` satisfying the
+for a group scheme over a commutative ring and an invertible sheaf `L` satisfying the
 theorem-of-the-square isomorphisms, every section `θ` of `L` yields a section of the tensor cube
 `SchemeModulesTensor.power L 3` whose zero support is the union of the preimages of the zero
-support of `θ` under the translations by `a`, `b` and `(a * b)⁻¹`.
+support of `θ` under the translations by `a`, `b` and `(a * b)⁻¹`. The setting of Mumford §6, a
+commutative group scheme over a field, is a special case.
 
 ## References
 
@@ -707,11 +708,15 @@ lemma localPullback_map (N : X.Modules) {U V : X.Opens} (i : V ⟶ U) (m : Γ(N,
   simp only [Scheme.Modules.mapPresheaf_app, Opposite.unop_op, ConcreteCategory.comp_apply] at nat
   exact nat.symm
 
-lemma localPullback_smul (N : X.Modules) (U : X.Opens) (r : Γ(X, U)) (m : Γ(N, U)) :
+/-- Pulling back a scalar multiple of a local section multiplies the pulled-back section
+by the image of the scalar under the map of structure sheaves. -/
+public lemma localPullback_smul (N : X.Modules) (U : X.Opens) (r : Γ(X, U)) (m : Γ(N, U)) :
     localPullback F N U (r • m) = F.app U r • localPullback F N U m :=
   Scheme.Modules.Hom.app_smul (unitApp F N) r m
 
-lemma pullbackStructureModuleIso_hom_localPullback (U : X.Opens) (r : Γ(X, U)) :
+/-- Under the canonical identification of the pulled-back structure module with the
+structure module, pulling back a local function gives its image under `F.app U`. -/
+public lemma pullbackStructureModuleIso_hom_localPullback (U : X.Opens) (r : Γ(X, U)) :
     (pullbackStructureModuleIso F).hom.app (F ⁻¹ᵁ U)
         (localPullback F (𝟙_ X.Modules) U (toUnitSection U r)) =
       toUnitSection (F ⁻¹ᵁ U) (F.app U r) := by
@@ -761,24 +766,6 @@ lemma pullbackCongr_hom_app_localPullback {f₁ f₂ : X' ⟶ X} (e : f₁ = f�
   simp only [eqToHom_refl, op_id, CategoryTheory.Functor.map_id]
   rfl
 
-lemma pullbackComp_inv_app_localPullback {Y : Scheme.{u}} (f : X' ⟶ Y) (g : Y ⟶ X) (N : X.Modules)
-    (U : X.Opens) (m : Γ(N, U)) :
-    ((pullbackComp f g).inv.app N).app ((f ≫ g) ⁻¹ᵁ U) (localPullback (f ≫ g) N U m) =
-      localPullback f ((Scheme.Modules.pullback g).obj N) (g ⁻¹ᵁ U) (localPullback g N U m) := by
-  have h0 := unit_conjugateEquiv
-    ((Scheme.Modules.pullbackPushforwardAdjunction g).comp
-      (Scheme.Modules.pullbackPushforwardAdjunction f))
-    (Scheme.Modules.pullbackPushforwardAdjunction (f ≫ g)) (pullbackComp f g).inv N
-  rw [conjugateEquiv_pullbackComp_inv, Adjunction.comp_unit_app] at h0
-  have h : ((unitApp g N ≫ (Scheme.Modules.pushforward g).map
-      (unitApp f ((Scheme.Modules.pullback g).obj N))) ≫
-      (pushforwardComp f g).hom.app
-        ((Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj N)) :
-        N ⟶ (Scheme.Modules.pushforward (f ≫ g)).obj _) =
-      unitApp (f ≫ g) N ≫ (Scheme.Modules.pushforward (f ≫ g)).map ((pullbackComp f g).inv.app N) :=
-    h0
-  exact (congrArg (fun k => Scheme.Modules.Hom.app k U m) h).symm
-
 lemma pullbackComp_hom_app_localPullback {Y : Scheme.{u}} (f : X' ⟶ Y) (g : Y ⟶ X) (N : X.Modules)
     (U : X.Opens) (m : Γ(N, U)) :
     ((pullbackComp f g).hom.app N).app ((f ≫ g) ⁻¹ᵁ U)
@@ -804,9 +791,7 @@ variable {X X' : Scheme.{u}} (F : X' ⟶ X) {M : X.Modules} (s : 𝟙_ X.Modules
 
 lemma app_map {Y : Scheme.{u}} {N N' : Y.Modules} (φ : N ⟶ N') {W₁ W₂ : Y.Opens} (i : W₁ ⟶ W₂)
     (x : Γ(N, W₂)) : φ.app W₁ (N.presheaf.map i.op x) = N'.presheaf.map i.op (φ.app W₂ x) := by
-  have nat := congrArg (fun g => g x) (φ.mapPresheaf.naturality i.op)
-  simp only [Scheme.Modules.mapPresheaf_app, Opposite.unop_op, ConcreteCategory.comp_apply] at nat
-  exact nat
+  exact PresheafOfModules.naturality_apply φ.val i.op x
 
 lemma inv_app_hom_app {Y : Scheme.{u}} {N N' : Y.Modules} (e : N ≅ N') (W : Y.Opens) (x : Γ(N, W)) :
     e.inv.app W (e.hom.app W x) = x := by
@@ -858,11 +843,7 @@ lemma app_triv_sAt {U : X.Opens} (τ : M.restrict U.ι ≅ 𝟙_ (U : Scheme.{u}
         (homOfLE (Ω.ι.image_preimage_le (F ⁻¹ᵁ U))).op (localPullback F M U sU) := by
     rw [← pullbackSection_app]
     unfold sAt
-    have nat := congrArg (fun g => g (toUnitSection (F ⁻¹ᵁ U) 1))
-      ((pullbackSection F s).mapPresheaf.naturality
-        (homOfLE (Ω.ι.image_preimage_le (F ⁻¹ᵁ U))).op)
-    simp only [Scheme.Modules.mapPresheaf_app, Opposite.unop_op, ConcreteCategory.comp_apply] at nat
-    rw [← nat]
+    rw [← app_map (pullbackSection F s)]
     erw [unit_map_one]
     rfl
   rw [hin]
@@ -1023,12 +1004,15 @@ public theorem zeroSchemeIdeal_comp_le
   apply Scheme.Modules.le_zeroSchemeIdeal
   intro J hJ
   exact sInf_le fun U => (ZeroSchemeComp.coeffIdeal_comp_le s f U.1).trans (hJ U)
+-- Only a retraction of `f` is used, so `f` need only be a split monomorphism; an isomorphism, the
+-- case the name records, is the special case (instance `IsSplitMono.of_iso`). The name is kept
+-- for its callers.
 public theorem zeroSchemeIdeal_comp_eq_of_isIso
-    {X : Scheme.{u}} {M M' : X.Modules} (s : 𝟙_ X.Modules ⟶ M) (f : M ⟶ M') [IsIso f] :
+    {X : Scheme.{u}} {M M' : X.Modules} (s : 𝟙_ X.Modules ⟶ M) (f : M ⟶ M') [IsSplitMono f] :
     zeroSchemeIdeal (s ≫ f) = zeroSchemeIdeal s := by
   refine le_antisymm (zeroSchemeIdeal_comp_le s f) ?_
-  have h := zeroSchemeIdeal_comp_le (s ≫ f) (inv f)
-  rwa [Category.assoc, IsIso.hom_inv_id, Category.comp_id] at h
+  have h := zeroSchemeIdeal_comp_le (s ≫ f) (retraction f)
+  rwa [Category.assoc, IsSplitMono.id, Category.comp_id] at h
 end AlgebraicGeometry.Scheme.Modules
 
 namespace MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
@@ -1069,6 +1053,13 @@ lemma sheafify_map_app_shUnit {Z : Scheme.{u}} {A A' : Z.PresheafOfModules} (g :
   exact (congr($(h.symm).app (op W) z) :)
 
 variable {Y : Scheme.{u}}
+
+/-- For a sheaf of modules on a scheme, the sheafification counit sends the unit image
+of any section over an open back to that section. -/
+lemma counit_app_shUnit (L : Y.Modules) (V : Y.Opens) (s : Γ(L, V)) :
+    Scheme.Modules.Hom.app ((adj Y).counit.app L) V (shUnit ((forgetPre Y).obj L) V s) = s := by
+  have h := (adj Y).right_triangle_components L
+  exact (congr($(h).app (op V) s) :)
 
 def cmpIso (L M : Y.Modules) : (Modules.sheafify Y).obj ((forgetPre Y).obj L ⊗ (forgetPre Y).obj
     M) ≅ L ⊗ M :=
@@ -1111,14 +1102,7 @@ lemma tensorHom_app_tensorSections {L L' M M' : Y.Modules} (φ : L ⟶ L') (ψ :
   have h := congr(Scheme.Modules.Hom.app $(cmpIso_hom_comp_tensorHom φ ψ) V
     (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y,
         V)] (t : M.val.obj (op V)))))
-  rw [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.comp_app] at h
-  change Scheme.Modules.Hom.app (φ ⊗ₘ ψ) V (Scheme.Modules.Hom.app (cmpIso L M).hom V
-      (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y,
-          V)] (t : M.val.obj (op V))))) =
-    Scheme.Modules.Hom.app (cmpIso L' M').hom V (Scheme.Modules.Hom.app
-      ((Modules.sheafify Y).map ((forgetPre Y).map φ ⊗ₘ (forgetPre Y).map ψ)) V
-      (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y,
-          V)] (t : M.val.obj (op V))))) at h
+  simp only [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply] at h
   rw [sheafify_map_app_shUnit] at h
   erw [PresheafOfModules.PullbackMonoidal.tensorHom_app_tmul] at h
   rw [tensorSections_eq, tensorSections_eq]
@@ -1140,19 +1124,7 @@ open Opposite TensorProduct
 
 variable {X : Scheme.{u}}
 
-open TensorHomApp (adj forgetPre)
-
-lemma sheafify_map_val_app_unit {P P' : X.PresheafOfModules} (g : P ⟶ P') (V : (X.Opens)ᵒᵖ) (z :
-    P.obj V) :
-    (((Modules.sheafify X).map g).val.app V) (((adj X).unit.app P).app V z) =
-      ((adj X).unit.app P').app V (g.app V z) := by
-  have h := (adj X).unit.naturality g
-  exact (congr($(h.symm).app V z) :)
-
-lemma counit_val_app_unit (N : X.Modules) (V : (X.Opens)ᵒᵖ) (y : N.val.obj V) :
-    (((adj X).counit.app N).val.app V) (((adj X).unit.app ((forgetPre X).obj N)).app V y) = y := by
-  have h := (adj X).right_triangle_components N
-  exact (congr($(h).app V y) :)
+open TensorHomApp (adj forgetPre shUnit sheafify_map_app_shUnit counit_app_shUnit)
 
 variable (N : X.Modules)
 
@@ -1175,24 +1147,14 @@ lemma unitTensorIso_hom_comp_leftUnitor_hom :
 
 theorem leftUnitor_hom_app_tensorSections {U : X.Opens} (g : Γ(X, U)) (n : Γ(N, U)) :
     (λ_ N).hom.app U (Modules.tensorSections (L := 𝟙_ X.Modules) (M := N) g n) = g • n := by
-  have h := congr($(unitTensorIso_hom_comp_leftUnitor_hom N).val.app (op U)
-    (((adj X).unit.app (𝟙_ X.PresheafOfModules ⊗ (forgetPre X).obj N)).app (op U)
-      ((g : (𝟙_ X.PresheafOfModules).obj (op U)) ⊗ₜ[Γ(X, U)] (n : N.val.obj (op U)))))
-  have h' : (λ_ N).hom.val.app (op U) ((unitTensorIso N).hom.val.app (op U)
-      (((adj X).unit.app (𝟙_ X.PresheafOfModules ⊗ (forgetPre X).obj N)).app (op U)
-        ((g : (𝟙_ X.PresheafOfModules).obj (op U)) ⊗ₜ[Γ(X, U)] (n : N.val.obj (op U))))) =
-      ((adj X).counit.app N).val.app (op U) (((Modules.sheafify X).map (λ_ ((forgetPre X).obj
-          N)).hom).val.app (op U)
-        (((adj X).unit.app (𝟙_ X.PresheafOfModules ⊗ (forgetPre X).obj N)).app (op U)
-          ((g : (𝟙_ X.PresheafOfModules).obj (op U)) ⊗ₜ[Γ(X, U)] (n : N.val.obj (op U))))) := h
-  change (λ_ N).hom.val.app (op U) ((unitTensorIso N).hom.val.app (op U)
-      (((adj X).unit.app (𝟙_ X.PresheafOfModules ⊗ (forgetPre X).obj N)).app (op U)
-        ((g : (𝟙_ X.PresheafOfModules).obj (op U)) ⊗ₜ[Γ(X, U)] (n : N.val.obj (op U))))) = g • n
-  rw [h']
+  let z := (g : (𝟙_ X.PresheafOfModules).obj (op U)) ⊗ₜ[Γ(X, U)] (n : N.val.obj (op U))
+  have h := congr($(unitTensorIso_hom_comp_leftUnitor_hom N).app U
+    (shUnit (𝟙_ X.PresheafOfModules ⊗ (forgetPre X).obj N) U z))
   let : CommRing ((X.ringCatSheaf.obj).obj (op U)) := inferInstanceAs (CommRing Γ(X, U))
+  refine h.trans ?_
   exact (congrArg (((adj X).counit.app N).val.app (op U))
-      (sheafify_map_val_app_unit (λ_ ((forgetPre X).obj N)).hom (op U) _)).trans
-    ((counit_val_app_unit N (op U) _).trans (ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _))
+      (sheafify_map_app_shUnit (λ_ ((forgetPre X).obj N)).hom U z)).trans
+    ((counit_app_shUnit N U _).trans (ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _))
 
 end UnitorSections
 
@@ -1204,20 +1166,7 @@ public theorem leftUnitor_hom_app_tensorSections {X : AlgebraicGeometry.Scheme.{
     (λ_ N).hom.app U
       (AlgebraicGeometry.Scheme.Modules.tensorSections (L := 𝟙_ X.Modules) (M := N) g n) = g • n :=
   UnitorSections.leftUnitor_hom_app_tensorSections N g n
-section PullbackLocalSection
 
-variable {X Y : Scheme.{u}} (φ : X ⟶ Y) {L : Y.Modules} {U : Y.Opens}
-
-lemma localPullback_app {L' : Y.Modules} (θ : L ⟶ L') (s : Γ(L, U)) :
-    localPullback φ L' U (θ.app U s) =
-      ((Modules.pullback φ).map θ).app (φ ⁻¹ᵁ U) (localPullback φ L U s) := by
-  have h := congrArg (fun k => Scheme.Modules.Hom.app k U s)
-    ((Modules.pullbackPushforwardAdjunction φ).unit.naturality θ)
-  simp only [Functor.id_map, Functor.comp_map, Scheme.Modules.Hom.comp_app,
-    CategoryTheory.comp_apply] at h
-  exact h
-
-end PullbackLocalSection
 
 namespace PullbackTensorSections
 
@@ -1225,7 +1174,8 @@ open Functor.LaxMonoidal Functor.OplaxMonoidal
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-open TensorHomApp (adj forgetPre cmpIso cmpIso_hom tensorSections_eq cmpIso_hom_comp_tensorHom)
+open TensorHomApp (adj forgetPre cmpIso cmpIso_hom tensorSections_eq shUnit
+  sheafify_map_app_shUnit counit_app_shUnit)
 
 abbrev pf := PresheafOfModules.PullbackMonoidal.pf (TopologicalSpace.Opens.map f.base)
   (R := X.sheaf.obj) (S := Y.sheaf.obj) f.c
@@ -1240,29 +1190,12 @@ def pb₀Section (P : Y.PresheafOfModules) (V : Y.Opens) (s : P.obj (op V)) :
     ((pullback₀ f).obj P).obj (op (f ⁻¹ᵁ V)) :=
   ((adj₀ f).unit.app P).app (op V) s
 
-def shUnit {Z : Scheme.{u}} (A : Z.PresheafOfModules) (W : Z.Opens) (a : A.obj (op W)) :
-    Γ((Modules.sheafify Z).obj A, W) :=
-  ((adj Z).unit.app A).app (op W) a
-
 example : pullback₀ f = PresheafOfModules.pullback f.toRingCatSheafHom.hom := rfl
 example : adj₀ f = PresheafOfModules.pullbackPushforwardAdjunction f.toRingCatSheafHom.hom := rfl
 example : e f =
     Localization.Lifting.iso (Modules.sheafify Y)
       (SheafOfModules.presheafW (Opens.grothendieckTopology Y) Y.sheaf.obj)
       (pullback₀ f ⋙ Modules.sheafify X) (Modules.pullback f) := rfl
-
-lemma sheafify_map_app_shUnit {Z : Scheme.{u}} {A A' : Z.PresheafOfModules} (g : A ⟶ A') (W :
-    Z.Opens)
-    (z : A.obj (op W)) :
-    Scheme.Modules.Hom.app ((Modules.sheafify Z).map g) W (shUnit A W z) =
-        shUnit A' W (g.app (op W) z) := by
-  have h := (adj Z).unit.naturality g
-  exact (congr($(h.symm).app (op W) z) :)
-
-lemma counit_app_shUnit (L : Y.Modules) (V : Y.Opens) (s : Γ(L, V)) :
-    Scheme.Modules.Hom.app ((adj Y).counit.app L) V (shUnit ((forgetPre Y).obj L) V s) = s := by
-  have h := (adj Y).right_triangle_components L
-  exact (congr($(h).app (op V) s) :)
 
 lemma homEquiv_symm_app_pb₀Section {A : Y.PresheafOfModules} {B : X.PresheafOfModules}
     (k : A ⟶ (pf f).obj B) (V : Y.Opens) (z : A.obj (op V)) :
@@ -1288,9 +1221,7 @@ lemma e_inv_app_shUnit (P : Y.PresheafOfModules) (V : Y.Opens) (s : P.obj (op V)
         (pb₀Section f P V s)) =
       localPullback f _ _ (shUnit P V s) := by
   rw [← e_hom_app_localPullback]
-  change Scheme.Modules.Hom.app ((e f).hom.app P ≫ (e f).inv.app P) (f ⁻¹ᵁ V) _ = _
-  rw [Iso.hom_inv_id_app]
-  rfl
+  exact ZeroSchemeBC.inv_app_hom_app ((e f).app P) _ _
 
 lemma pb₀_δ_eq (P Q : Y.PresheafOfModules) :
     δ (pullback₀ f) P Q = ((adj₀ f).homEquiv _ _).symm
@@ -1312,27 +1243,6 @@ lemma pb₀_δ_app_pb₀Section_tmul (P Q : Y.PresheafOfModules) (V : Y.Opens) (
   erw [PresheafOfModules.PullbackMonoidal.pf_μ_app_tmul]
   rfl
 
-lemma tensorHom_app_tensorSections_inl {L L' M M' : Y.Modules} (φ : L ⟶ L') (ψ : M ⟶ M') (V :
-    Y.Opens)
-    (s : Γ(L, V)) (t : Γ(M, V)) :
-    Scheme.Modules.Hom.app (φ ⊗ₘ ψ) V (Modules.tensorSections s t) =
-      Modules.tensorSections (Scheme.Modules.Hom.app φ V s) (Scheme.Modules.Hom.app ψ V t) := by
-  have h := congr(Scheme.Modules.Hom.app $(cmpIso_hom_comp_tensorHom φ ψ) V
-    (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y,
-        V)] (t : M.val.obj (op V)))))
-  rw [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.comp_app] at h
-  change Scheme.Modules.Hom.app (φ ⊗ₘ ψ) V (Scheme.Modules.Hom.app (cmpIso L M).hom V
-      (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y,
-          V)] (t : M.val.obj (op V))))) =
-    Scheme.Modules.Hom.app (cmpIso L' M').hom V (Scheme.Modules.Hom.app
-      ((Modules.sheafify Y).map ((forgetPre Y).map φ ⊗ₘ (forgetPre Y).map ψ)) V
-      (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y,
-          V)] (t : M.val.obj (op V))))) at h
-  rw [sheafify_map_app_shUnit] at h
-  erw [PresheafOfModules.PullbackMonoidal.tensorHom_app_tmul] at h
-  rw [tensorSections_eq, tensorSections_eq]
-  exact h
-
 lemma sheafify_map_unit_tensor_unit_comp_cmpIso_hom (A B : X.PresheafOfModules) :
     (Modules.sheafify X).map ((adj X).unit.app A ⊗ₘ (adj X).unit.app B) ≫
         (cmpIso ((Modules.sheafify X).obj A) ((Modules.sheafify X).obj B)).hom =
@@ -1352,18 +1262,10 @@ lemma sheafify_δ_app_shUnit_tmul (A B : X.PresheafOfModules) (W : X.Opens) (a :
     (δ (Modules.sheafify X) A B).app W (shUnit (A ⊗ B) W (a ⊗ₜ[Γ(X, W)] b)) =
       Modules.tensorSections (L := (Modules.sheafify X).obj A) (M := (Modules.sheafify X).obj B)
         (shUnit A W a) (shUnit B W b) := by
-  have h := congr(Scheme.Modules.Hom.app $(sheafify_map_unit_tensor_unit_comp_cmpIso_hom A B) W
-    (shUnit (A ⊗ B) W (a ⊗ₜ[Γ(X, W)] b)))
-  rw [Scheme.Modules.Hom.comp_app] at h
-  change Scheme.Modules.Hom.app (cmpIso ((Modules.sheafify X).obj A) ((Modules.sheafify X).obj
-      B)).hom W
-      (Scheme.Modules.Hom.app ((Modules.sheafify X).map ((adj X).unit.app A ⊗ₘ (adj X).unit.app
-          B)) W
-        (shUnit (A ⊗ B) W (a ⊗ₜ[Γ(X, W)] b))) = _ at h
-  erw [sheafify_map_app_shUnit] at h
-  erw [PresheafOfModules.PullbackMonoidal.tensorHom_app_tmul] at h
-  rw [tensorSections_eq]
-  exact h.symm
+  rw [← sheafify_map_unit_tensor_unit_comp_cmpIso_hom, Scheme.Modules.Hom.comp_app,
+    ConcreteCategory.comp_apply]
+  erw [sheafify_map_app_shUnit, PresheafOfModules.PullbackMonoidal.tensorHom_app_tmul]
+  rfl
 
 lemma e_hom_app_tensor_comp_δ (P Q : Y.PresheafOfModules) :
     (e f).hom.app (P ⊗ Q) ≫ δ (pullback₀ f ⋙ Modules.sheafify X) P Q =
@@ -1374,18 +1276,9 @@ lemma e_hom_app_tensor_comp_δ (P Q : Y.PresheafOfModules) :
     Localization.Monoidal.lifting_isMonoidal (Modules.sheafify Y)
       (SheafOfModules.presheafW (Opens.grothendieckTopology Y) Y.sheaf.obj)
       (Modules.pullback f) (pullback₀ f ⋙ Modules.sheafify X)
-  have T := hmon.tensor P Q
-  calc (e f).hom.app (P ⊗ Q) ≫ δ (pullback₀ f ⋙ Modules.sheafify X) P Q
-      = (δ (Modules.sheafify Y ⋙ Modules.pullback f) P Q ≫
-          μ (Modules.sheafify Y ⋙ Modules.pullback f) P Q) ≫
-          (e f).hom.app (P ⊗ Q) ≫ δ (pullback₀ f ⋙ Modules.sheafify X) P Q := by
-        rw [Functor.Monoidal.δ_μ, Category.id_comp]
-    _ = δ (Modules.sheafify Y ⋙ Modules.pullback f) P Q ≫
-          (((e f).hom.app P ⊗ₘ (e f).hom.app Q) ≫ μ (pullback₀ f ⋙ Modules.sheafify X) P Q) ≫
-            δ (pullback₀ f ⋙ Modules.sheafify X) P Q := by
-        rw [← T]; simp only [Category.assoc]
-    _ = δ (Modules.sheafify Y ⋙ Modules.pullback f) P Q ≫ ((e f).hom.app P ⊗ₘ (e f).hom.app Q) := by
-        rw [Category.assoc, Functor.Monoidal.μ_δ, Category.comp_id]
+  rw [← cancel_epi (μ (Modules.sheafify Y ⋙ Modules.pullback f) P Q),
+    ← Category.assoc, hmon.tensor, Category.assoc, Functor.Monoidal.μ_δ,
+    Category.comp_id, Functor.Monoidal.μ_δ_assoc]
 
 lemma δ_sheafify_comp_pullback_eq (P Q : Y.PresheafOfModules) :
     δ (Modules.sheafify Y ⋙ Modules.pullback f) P Q =
@@ -1397,6 +1290,27 @@ lemma δ_sheafify_comp_pullback_eq (P Q : Y.PresheafOfModules) :
     MonoidalCategory.tensorHom_comp_tensorHom, Iso.hom_inv_id_app, Iso.hom_inv_id_app,
     MonoidalCategory.id_tensorHom_id, Category.comp_id]
 
+/-- For a morphism of schemes and two presheaves of modules on its target, the tensor
+comparison for sheafification followed by pullback sends the image of a pure tensor of
+sections over an open to the tensor of their images over the inverse image open. -/
+private lemma δ_sheafify_comp_pullback_tmul (P Q : Y.PresheafOfModules) (V : Y.Opens)
+    (s : P.obj (op V)) (t : Q.obj (op V)) :
+    (δ (Modules.sheafify Y ⋙ Modules.pullback f) P Q).app (f ⁻¹ᵁ V)
+        (localPullback f _ _ (shUnit (P ⊗ Q) V (s ⊗ₜ[Γ(Y, V)] t))) =
+      Modules.tensorSections (localPullback f _ _ (shUnit P V s))
+        (localPullback f _ _ (shUnit Q V t)) := by
+  rw [δ_sheafify_comp_pullback_eq]
+  change ((e f).inv.app P ⊗ₘ (e f).inv.app Q).app (f ⁻¹ᵁ V)
+    ((δ (Modules.sheafify X) ((pullback₀ f).obj P) ((pullback₀ f).obj Q)).app (f ⁻¹ᵁ V)
+      (((Modules.sheafify X).map (δ (pullback₀ f) P Q)).app (f ⁻¹ᵁ V)
+        (((e f).hom.app (P ⊗ Q)).app (f ⁻¹ᵁ V)
+          (localPullback f _ _ (shUnit (P ⊗ Q) V (s ⊗ₜ[Γ(Y, V)] t)))))) = _
+  rw [e_hom_app_localPullback, sheafify_map_app_shUnit]
+  erw [pb₀_δ_app_pb₀Section_tmul]
+  rw [sheafify_δ_app_shUnit_tmul]
+  erw [tensorHom_app_tensorSections]
+  rw [e_inv_app_shUnit, e_inv_app_shUnit]
+
 theorem pullbackTensorObjIso_hom_app_localPullback_tensorSections (L M : Y.Modules) (V :
     Y.Opens)
     (s : Γ(L, V)) (t : Γ(M, V)) :
@@ -1405,87 +1319,22 @@ theorem pullbackTensorObjIso_hom_app_localPullback_tensorSections (L M : Y.Modul
       Modules.tensorSections (localPullback f _ _ s) (localPullback f _ _ t) := by
   have hnat := Functor.OplaxMonoidal.δ_natural (Modules.pullback f)
     ((adj Y).counit.app L) ((adj Y).counit.app M)
-  have key :
-    Scheme.Modules.Hom.app (δ (Modules.sheafify Y ⋙ Modules.pullback f) ((forgetPre Y).obj L)
-        ((forgetPre Y).obj M)) (f ⁻¹ᵁ V)
-      (localPullback f _ _ (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-        ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V))))) =
-      Modules.tensorSections (localPullback f _ _ (shUnit ((forgetPre Y).obj L) V s))
-        (localPullback f _ _ (shUnit ((forgetPre Y).obj M) V t)) := by
-    rw [δ_sheafify_comp_pullback_eq]
-    change Scheme.Modules.Hom.app ((e f).inv.app ((forgetPre Y).obj L) ⊗ₘ (e f).inv.app
-        ((forgetPre Y).obj M)) (f ⁻¹ᵁ V)
-      (Scheme.Modules.Hom.app (δ (Modules.sheafify X) ((pullback₀ f).obj ((forgetPre Y).obj L))
-          ((pullback₀ f).obj ((forgetPre Y).obj M))) (f ⁻¹ᵁ V)
-        (Scheme.Modules.Hom.app ((Modules.sheafify X).map (δ (pullback₀ f) ((forgetPre Y).obj L)
-            ((forgetPre Y).obj M)))
-            (f ⁻¹ᵁ V)
-          (Scheme.Modules.Hom.app ((e f).hom.app ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M)) (f
-              ⁻¹ᵁ V)
-            (localPullback f _ _ (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-              ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V)))))))) = _
-    rw [e_hom_app_localPullback, sheafify_map_app_shUnit]
-    erw [pb₀_δ_app_pb₀Section_tmul]
-    rw [sheafify_δ_app_shUnit_tmul]
-    erw [tensorHom_app_tensorSections_inl]
-    rw [e_inv_app_shUnit, e_inv_app_shUnit]
-  calc ((pullbackTensorObjIso f L M).hom.app (f ⁻¹ᵁ V)) (localPullback f _ _
-      (Modules.tensorSections s t))
-      = Scheme.Modules.Hom.app (δ (Modules.pullback f) L M) (f ⁻¹ᵁ V)
-          (Scheme.Modules.Hom.app ((Modules.pullback f).map ((adj Y).counit.app L ⊗ₘ (adj
-              Y).counit.app M))
-              (f ⁻¹ᵁ V)
-            (Scheme.Modules.Hom.app ((Modules.pullback f).map
-                (δ (Modules.sheafify Y) ((forgetPre Y).obj L) ((forgetPre Y).obj M))) (f ⁻¹ᵁ V)
-              (localPullback f _ _ (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-                ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V))))))) := by
-        rw [tensorSections_eq, cmpIso_hom]
-        have a1 := localPullback_app f ((adj Y).counit.app L ⊗ₘ (adj Y).counit.app M)
-          (Scheme.Modules.Hom.app (δ (Modules.sheafify Y) ((forgetPre Y).obj L) ((forgetPre Y).obj
-              M)) V
-            (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-              ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V)))))
-        have a2 := localPullback_app f (δ (Modules.sheafify Y) ((forgetPre Y).obj L)
-            ((forgetPre Y).obj M))
-          (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-            ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V))))
-        change (pullbackTensorObjIso f L M).hom.app (f ⁻¹ᵁ V) (localPullback f _ _
-          (Scheme.Modules.Hom.app ((adj Y).counit.app L ⊗ₘ (adj Y).counit.app M) V
-            (Scheme.Modules.Hom.app (δ (Modules.sheafify Y) ((forgetPre Y).obj L) ((forgetPre
-                Y).obj M)) V
-              (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-                ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V))))))) = _
-        refine (congrArg (fun w => (pullbackTensorObjIso f L M).hom.app (f ⁻¹ᵁ V) w)
-          (a1.trans (congrArg (fun w => Scheme.Modules.Hom.app
-            ((Modules.pullback f).map ((adj Y).counit.app L ⊗ₘ (adj Y).counit.app M)) (f ⁻¹ᵁ V) w)
-                a2))).trans ?_
-        rfl
-    _ = Scheme.Modules.Hom.app ((Modules.pullback f).map ((adj Y).counit.app L) ⊗ₘ
-            (Modules.pullback f).map ((adj Y).counit.app M)) (f ⁻¹ᵁ V)
-          (Scheme.Modules.Hom.app (δ (Modules.pullback f) _ _) (f ⁻¹ᵁ V)
-            (Scheme.Modules.Hom.app ((Modules.pullback f).map
-                (δ (Modules.sheafify Y) ((forgetPre Y).obj L) ((forgetPre Y).obj M))) (f ⁻¹ᵁ V)
-              (localPullback f _ _ (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-                ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V))))))) :=
-        (congr($(hnat.symm).app (f ⁻¹ᵁ V) _) :)
-    _ = Scheme.Modules.Hom.app ((Modules.pullback f).map ((adj Y).counit.app L) ⊗ₘ
-            (Modules.pullback f).map ((adj Y).counit.app M)) (f ⁻¹ᵁ V)
-          (Scheme.Modules.Hom.app (δ (Modules.sheafify Y ⋙ Modules.pullback f) ((forgetPre Y).obj
-              L) ((forgetPre Y).obj M))
-              (f ⁻¹ᵁ V)
-            (localPullback f _ _ (shUnit ((forgetPre Y).obj L ⊗ (forgetPre Y).obj M) V
-              ((s : L.val.obj (op V)) ⊗ₜ[Γ(Y, V)] (t : M.val.obj (op V)))))) := by
-        rw [Functor.OplaxMonoidal.comp_δ]
-        rfl
-    _ = Scheme.Modules.Hom.app ((Modules.pullback f).map ((adj Y).counit.app L) ⊗ₘ
-            (Modules.pullback f).map ((adj Y).counit.app M)) (f ⁻¹ᵁ V)
-          (Modules.tensorSections (localPullback f _ _ (shUnit ((forgetPre Y).obj L) V s))
-            (localPullback f _ _ (shUnit ((forgetPre Y).obj M) V t))) := by rw [key]; rfl
-    _ = Modules.tensorSections (localPullback f _ _ s) (localPullback f _ _ t) := by
-        erw [tensorHom_app_tensorSections_inl]
-        rw [← localPullback_app, ← localPullback_app]
-        erw [counit_app_shUnit, counit_app_shUnit]
-        rfl
+  have hcmp : (Modules.pullback f).map (cmpIso L M).hom ≫ (pullbackTensorObjIso f L M).hom =
+      δ (Modules.sheafify Y ⋙ Modules.pullback f) ((forgetPre Y).obj L) ((forgetPre Y).obj M) ≫
+        ((Modules.pullback f).map ((adj Y).counit.app L) ⊗ₘ
+          (Modules.pullback f).map ((adj Y).counit.app M)) := by
+    rw [cmpIso_hom, Functor.map_comp, Functor.OplaxMonoidal.comp_δ, Category.assoc, Category.assoc]
+    exact congrArg (fun k => (Modules.pullback f).map
+      (δ (Modules.sheafify Y) ((forgetPre Y).obj L) ((forgetPre Y).obj M)) ≫ k) hnat.symm
+  rw [tensorSections_eq, ← PullSections.map_localPullback, ← ConcreteCategory.comp_apply,
+    ← Scheme.Modules.Hom.comp_app, hcmp, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
+  erw [δ_sheafify_comp_pullback_tmul f ((forgetPre Y).obj L) ((forgetPre Y).obj M) V s t,
+    tensorHom_app_tensorSections]
+  have h (N : Y.Modules) (x : Γ(N, V)) :=
+    (PullSections.map_localPullback (F := f) ((adj Y).counit.app N) V
+      (shUnit ((forgetPre Y).obj N) V x)).trans (congrArg (localPullback f N V)
+        (counit_app_shUnit N V x))
+  exact congrArg₂ Modules.tensorSections (h L s) (h M t)
 
 end PullbackTensorSections
 
@@ -1506,24 +1355,17 @@ open TopologicalSpace
 
 variable {X : Scheme.{u}}
 
-theorem app_naturality {M N : X.Modules} (φ : M ⟶ N) {U V : X.Opens} (k : V ⟶ U) (m : Γ(M, U)) :
-    φ.app V (M.presheaf.map k.op m) = N.presheaf.map k.op (φ.app U m) :=
-  PresheafOfModules.naturality_apply φ.val k.op m
-
 theorem restrictFunctorIsoPullback_hom_app_app {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
     (M : X.Modules) (W : Y.Opens) (m : Γ(M, j ''ᵁ W)) :
     ((restrictFunctorIsoPullback j).hom.app M).app W (show Γ(M.restrict j, W) from m)
       = ((Scheme.Modules.pullback j).obj M).presheaf.map (eqToHom (j.preimage_image_eq W).symm).op
           (localPullback j _ _ m) := by
-  have h := Adjunction.unit_leftAdjointUniq_hom_app (restrictAdjunction j)
-    (Scheme.Modules.pullbackPushforwardAdjunction j) M
-  have h' := CategoryTheory.ConcreteCategory.congr_hom
-    (congrArg (fun k => Scheme.Modules.Hom.app k (j ''ᵁ W)) h) m
+  have h' := PullSections.restrictFunctorIsoPullback_hom_app_apply j M (j ''ᵁ W) m
   change ((restrictFunctorIsoPullback j).hom.app M).app (j ⁻¹ᵁ j ''ᵁ W)
       ((M.restrict j).presheaf.map (eqToHom (j.preimage_image_eq W)).op (show Γ(M.restrict j,
           W) from m))
     = localPullback j _ _ m at h'
-  rw [app_naturality] at h'
+  rw [ZeroSchemeBC.app_map] at h'
   rw [← h', ← CategoryTheory.comp_apply, ← Functor.map_comp, ← op_comp, eqToHom_trans, eqToHom_refl,
     op_id, CategoryTheory.Functor.map_id]
   rfl
@@ -1554,12 +1396,8 @@ theorem tens_app_one (V : X.Opens) :
     have h := leftUnitor_hom_app_tensorSections (N := 𝟙_ X.Modules) (U := V) (1 : Γ(X,
         V)) (toUnitSection V 1)
     rw [one_smul] at h
-    have hid : ∀ z : Γ(𝟙_ X.Modules ⊗ 𝟙_ X.Modules, V),
-        (λ_ (𝟙_ X.Modules)).inv.app V ((λ_ (𝟙_ X.Modules)).hom.app V z) = z := fun z =>
-      CategoryTheory.ConcreteCategory.congr_hom
-        (congrArg (fun k => Scheme.Modules.Hom.app k V) ((λ_ (𝟙_ X.Modules)).hom_inv_id)) z
     conv_lhs => rw [← h]
-    exact hid _
+    exact ZeroSchemeBC.inv_app_hom_app (λ_ (𝟙_ X.Modules)) V _
   change (s ⊗ₘ s').app V ((λ_ (𝟙_ X.Modules)).inv.app V (toUnitSection V 1)) = _
   rw [h1, tensorHom_app_tensorSections]
 
@@ -1592,7 +1430,7 @@ theorem τT_app_restrictSection :
     tens_app_one s s' _
   rw [h0]
   erw [restrictFunctorIsoPullback_hom_app_app U.1.ι (L ⊗ M) ⊤]
-  rw [app_naturality, pullbackTensorObjIso_hom_app_localPullback, map_tensorSections,
+  rw [ZeroSchemeBC.app_map, pullbackTensorObjIso_hom_app_localPullback, map_tensorSections,
     tensorHom_app_tensorSections, leftUnitor_hom_app_tensorSections]
 
 theorem coeff_tens :
@@ -1672,7 +1510,7 @@ open scoped CategoryTheory.MonObj
 
 namespace TranslateProduct
 
-variable {k : Type u} [Field k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k)) [GrpObj
+variable {k : Type u} [CommRing k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k)) [GrpObj
     (Over.mk t)]
 
 noncomputable abbrev T (x : Over.mk (𝟙 (Spec (CommRingCat.of k))) ⟶ Over.mk t) : X ⟶ X :=
@@ -1713,8 +1551,8 @@ end TranslateProduct
 
 open TranslateProduct in
 private theorem exists_hom_tensorPow_three_aux
-    (k : Type u) [Field k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
-    [GrpObj (Over.mk t)] [IsCommMonObj (Over.mk t)]
+    (k : Type u) [CommRing k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
+    [GrpObj (Over.mk t)]
     (L : X.Modules) (hL : IsLineBundle L)
     (hsq : ∀ x y : Over.mk (𝟙 (Spec (CommRingCat.of k))) ⟶ Over.mk t,
       Nonempty (
@@ -1773,15 +1611,16 @@ end translate_product
 end AlgebraicGeometry.Scheme.Modules
 
 open scoped CategoryTheory.MonObj in
-/-- For a commutative group scheme `t : X ⟶ Spec k` over a field and an invertible sheaf `L` with
+/-- For a group scheme `t : X ⟶ Spec k` over a commutative ring and an invertible sheaf `L` with
 the theorem-of-the-square isomorphisms `hsq`, every section `θ` of `L` gives a section of the
 tensor cube `SchemeModulesTensor.power L 3` whose zero support is the union of the preimages of
 the zero support of `θ` under the translations `g ↦ g * a`, `g ↦ g * b` and `g ↦ g * (a * b)⁻¹`,
-that is, of the zero supports of the pullbacks of `θ` along these translations. -/
+that is, of the zero supports of the pullbacks of `θ` along these translations. No commutativity
+or field hypothesis is needed. -/
 public theorem
     AlgebraicGeometry.Scheme.Modules.exists_hom_tensorPow_three_support_zeroSchemeIdeal_eq
-    (k : Type u) [Field k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
-    [GrpObj (Over.mk t)] [IsCommMonObj (Over.mk t)]
+    (k : Type u) [CommRing k] {X : Scheme.{u}} (t : X ⟶ Spec (CommRingCat.of k))
+    [GrpObj (Over.mk t)]
     (L : X.Modules) (hL : IsLineBundle L)
     (hsq : ∀ x y : Over.mk (𝟙 (Spec (CommRingCat.of k))) ⟶ Over.mk t,
       Nonempty (

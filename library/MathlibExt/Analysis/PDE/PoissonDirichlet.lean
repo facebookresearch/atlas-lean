@@ -28,11 +28,10 @@ The Poincaré bound on this graph follows by integration by parts in one coordin
 
 ## References
 
-* J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3 (Sobolev spaces),
-  https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf: Definition 3.1 (weak derivative), Definition
-  3.23 (`W^{k,p}(Ω)`, `H^k = W^{k,2}`), §3.6 (the closure of `C_c^∞(Ω)` in `W^{k,p}(Ω)` is
-  `W^{k,p}_0(Ω)`), Definition 3.43 and Theorem 3.44 (half-space: `W^{k,p}_0` and the trace
-  characterisation).
+* J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3 (Sobolev spaces):
+  Definition 3.1 (weak derivative), Definition 3.23 (`W^{k,p}(Ω)`, `H^k = W^{k,2}`), §3.6 (the
+  closure of `C_c^∞(Ω)` in `W^{k,p}(Ω)` is `W^{k,p}_0(Ω)`), Definition 3.43 and Theorem 3.44
+  (half-space: `W^{k,p}_0` and the trace characterisation).
 * M. Schmidt, *Partial Differential Equations*, lecture notes, Universität Mannheim, HWS 2025,
   Chapter 2, §2.4,
   https://www.wim.uni-mannheim.de/media/Lehrstuehle/wim/schmidt/HWS2025/chapter_2.pdf: test

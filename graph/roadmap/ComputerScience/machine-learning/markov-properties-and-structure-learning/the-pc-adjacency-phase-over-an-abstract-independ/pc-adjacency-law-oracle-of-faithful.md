@@ -1,8 +1,7 @@
 # Skeleton theorem under faithfulness
 
-For a Bayesian network $b$ and a probability law $P$ on
-assignments with values in a finite set ($P \ge 0$, $\sum_x P(x) = 1$) that is faithful to the graph
-of $b$, the adjacency phase of the PC algorithm run with the population oracle of $P$ returns the
+For a Bayesian network $b$ and a real-valued function $P$ on
+assignments with values in a finite set that is faithful to the graph of $b$ (Kalisch and Bühlmann assume $P$ is a probability distribution with $P \ge 0$ and $\sum_x P(x) = 1$; the statement without those normalization hypotheses is derived here), the adjacency phase of the PC algorithm run with the population oracle of $P$ returns the
 skeleton of $b$.
 
 ## Sources

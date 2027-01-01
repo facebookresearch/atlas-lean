@@ -8,3 +8,4 @@ Galled trees and galled networks, the clusters they represent, and their enumera
 - [Clusters and least common ancestors](clusters-and-least-common-ancestors/README.md)
 - [Galled networks and softwired clusters](galled-networks-and-softwired-clusters/README.md)
 - [Level-k phylogenetic networks from clusters](level-k-phylogenetic-networks-from-clusters/README.md)
+- [Time consistency](admits-temporal-labelling.md)

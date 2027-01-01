@@ -25,16 +25,16 @@ Graduate. Kohn–Sham density-functional theory is the workhorse of computationa
 - [Constrained-search variational principle](constrained-search-variational-principle.md)
 - [Electronic energy form](../molecular-hamiltonian-and-born-oppenheimer/electronic-energy-form.md)
 - [Coulomb and exchange integrals](../hartree-fock-theory/coulomb-and-exchange-integrals.md)
+- [Slater determinant](../slater-determinants-and-second-quantization/slater-determinant.md) for the constrained search defining $T_s$.
 
 ## Proof depends on
 
 - [Hartree–Fock equations](../hartree-fock-theory/hartree-fock-equations.md)
-
-## Expansion
-
-A model definition with its Euler–Lagrange equations. Vary one orbital along $\varphi_i+t\chi$ with $\chi$ orthogonal to the occupied orbitals, normalize as in the Hartree–Fock stationarity argument, and differentiate: the kinetic, external and Hartree terms give the displayed form (the factor $\frac12$ of the Hartree energy produces a single Hartree potential), and the exchange-correlation term gives $2\operatorname{Re}\int v_{\mathrm{xc}}\overline\chi\varphi_i$ by the differentiability assumption. Replacing $\chi$ by $i\chi$ and diagonalizing the Hermitian multiplier matrix by a unitary rotation, which leaves $\rho$ unchanged, gives canonical form. Missing prerequisites on the graph: finiteness of the Hartree and potential terms for admissible orbitals and the chain rule for the density along orbital variations.
+- [First variation of the Kohn–Sham energy](first-variation-of-the-kohn-sham-energy.md) for the Coulomb integrals and the density and energy derivatives when one orbital varies as $(\varphi_i+t\chi)/\|\varphi_i+t\chi\|_2$ with $t$ real and $\chi$ orthogonal to all occupied orbitals.
+- [Canonical orbitals for a Hermitian form](canonical-orbitals-for-a-hermitian-form.md) for the weak equations with multipliers and the density-preserving rotation.
 
 ## Sources
 
+- M. Lewin, E. H. Lieb and R. Seiringer, *Universal Functionals in Density Functional Theory*, in *Density Functional Theory* (Springer, 2023), [arXiv:1912.10424v4](https://arxiv.org/abs/1912.10424v4), §2.4, pp. 10–11, display before (19) and (20)–(22), for the spin-summed density, the determinant kinetic energy and the exact energy decomposition.
 - Krzysztof Szalewicz et al., *Advanced Molecular Science: Electronic Structure Theory*, lecture notes, University of Delaware (dated December 17, 2017), §VI.C 'Kohn-Sham method' (pp. 49–53) and §VI.D (local density approximation). [physics.udel.edu/~szalewic/teach/838-17/lectures.pdf](https://www.physics.udel.edu/~szalewic/teach/838-17/lectures.pdf)
-- Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915, <https://doi.org/10.1021/acs.chemrev.8b00803>; numbers from arXiv:1812.09976v2, §2.1 (density functional theory and exchange-correlation functionals). <https://arxiv.org/abs/1812.09976v2>
+- Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915; numbers from arXiv:1812.09976v2, §2.1 (density functional theory and exchange-correlation functionals).

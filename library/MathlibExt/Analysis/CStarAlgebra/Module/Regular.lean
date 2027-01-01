@@ -23,6 +23,11 @@ operator and its adjoint are mutually maximal adjoints, both domains are
 dense, and the literal partial range of `1 + T* T` is dense.  Mutual
 maximality records `T = T**` and therefore closedness; right-module linearity
 is deliberately not stored as a field.
+
+The carrier and its right-linearity theorems need neither completeness of E nor a
+`StarOrderedRing` structure on Bᵐᵒᵖ; the Hilbert C-star-module setting (complete E with
+the compatible C-star-positive order) of the standard definition is the special case.
+Both are assumed only where the adjointable endomorphisms must form a C-star algebra.
 -/
 
 @[expose] public section
@@ -36,15 +41,19 @@ universe uB uE
 
 variable {B : Type uB} {E : Type uE}
 variable [NonUnitalCStarAlgebra B] [PartialOrder Bᵐᵒᵖ]
-variable [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E]
-  [CStarModule Bᵐᵒᵖ E]
+
+section Carrier
+
+variable [AddCommGroup E] [Module ℂ E]
 
 /-- **Complex-linear partial endomorphism.**
 
 A complex-linear partial endomorphism of E whose domain is a complex submodule.
-No density assumption is imposed on this carrier.
+No density assumption or norm is imposed on this carrier.
 -/
 abbrev PartialOperator := E →ₗ.[ℂ] E
+
+variable [SMul Bᵐᵒᵖ E] [Norm E] [CStarModule Bᵐᵒᵖ E]
 
 /-- `S` is the maximal adjoint of `T`: its domain is exactly the vectors
 admitting an adjoint witness, and its action is that unique witness. -/
@@ -56,9 +65,15 @@ def IsMaximalAdjoint (T S : PartialOperator (E := E)) : Prop :=
     rightInner (B := B) (T x) (y : E) =
       rightInner (B := B) (x : E) (S y)
 
+end Carrier
+
+variable [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E]
+  [CStarModule Bᵐᵒᵖ E]
+
 /-- A closed regular operator with its maximal adjoint.  Mutual maximality is
-the domain-aware equality `T = T**`. -/
-structure RegularOperator [CompleteSpace E] where
+the domain-aware equality `T = T**`. Completeness of E is not required; regular
+operators on Hilbert C-star modules (complete E) are the special case. -/
+structure RegularOperator where
   /-- The original partial operator. -/
   toPartial : PartialOperator (E := E)
   /-- Its maximal adjoint. -/
@@ -79,10 +94,9 @@ structure RegularOperator [CompleteSpace E] where
 
 namespace RegularOperator
 
-variable [CompleteSpace E] [StarOrderedRing Bᵐᵒᵖ]
-
-/-- Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
-and let E be a complete normed complex right C-star module over B. Two vectors `z` and
+/-- Let B be a nonunital C-star algebra with a partial order on Bᵐᵒᵖ, and let E be a
+normed complex right C-star module over B (neither completeness nor a compatible
+C-star-positive order is needed). Two vectors `z` and
 `w` of E are equal if `⟪u, z⟫ = ⟪u, w⟫` for every `u` in the (dense) domain of the
 adjoint `T*` of the regular operator `T`. -/
 private lemma ext_of_rightInner_adjointDomain (T : RegularOperator (B := B) (E := E))
@@ -90,17 +104,22 @@ private lemma ext_of_rightInner_adjointDomain (T : RegularOperator (B := B) (E :
     (h : ∀ u : T.adjoint.domain,
       rightInner (B := B) (u : E) z = rightInner (B := B) (u : E) w) :
     z = w := by
+  -- continuity from the order-free polarization bound `norm_rightInner_le_four_mul`
+  have hcont : ∀ y : E, Continuous fun x : E => rightInner (B := B) x y := fun y =>
+    AddMonoidHomClass.continuous_of_bound
+      (AddMonoidHom.mk' (fun x : E => rightInner (B := B) x y)
+        (fun a b => rightInner_add_left (B := B) a b y))
+      (4 * ‖y‖) (fun x => by
+        change ‖rightInner (B := B) x y‖ ≤ 4 * ‖y‖ * ‖x‖
+        exact (norm_rightInner_le_four_mul (B := B) x y).trans_eq (by ring))
   apply CStarModule.ext_rightInner (B := B)
   intro v
-  have hContinuous := Continuous.ext_on T.dense_adjointDomain
-    (continuous_rightInner_left (B := B) z)
-    (continuous_rightInner_left (B := B) w)
+  have hContinuous := Continuous.ext_on T.dense_adjointDomain (hcont z) (hcont w)
     (fun u hu => h ⟨u, hu⟩)
   exact congrFun hContinuous v
 
-omit [StarOrderedRing Bᵐᵒᵖ] in
 /-- Let B be a nonunital C-star algebra with a partial order on Bᵐᵒᵖ, and let E be a
-complete normed complex right C-star module over B. For a regular operator `T` on E,
+normed complex right C-star module over B. For a regular operator `T` on E,
 `u ∈ dom(T*)`, `x ∈ dom(T)` and `b ∈ B`, the adjoint relation
 `⟪T* u, x <• b⟫ = ⟪u, T x <• b⟫` holds. -/
 private lemma rightInner_adjoint_right_smul (T : RegularOperator (B := B) (E := E))
@@ -112,9 +131,10 @@ private lemma rightInner_adjoint_right_smul (T : RegularOperator (B := B) (E := 
 
 /-- **Right-action stability of a regular operator's domain.**
 
-Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
-and let T be a regular operator on a complete complex right C-star module E.
-If x∈dom(T), then x<•b∈dom(T) for every b∈B.
+Let B be a nonunital C-star algebra with a partial order on Bᵐᵒᵖ, and let T be a
+regular operator on a normed complex right C-star module E. Neither completeness of E
+nor a compatible C-star-positive order on Bᵐᵒᵖ is needed; the Hilbert C-star-module
+setting is the special case. If x∈dom(T), then x<•b∈dom(T) for every b∈B.
 -/
 theorem mem_domain_right_smul (T : RegularOperator (B := B) (E := E))
     {x : E} (hx : x ∈ T.toPartial.domain) (b : B) :
@@ -132,9 +152,11 @@ theorem mem_domain_right_smul (T : RegularOperator (B := B) (E := E))
 
 /-- **Right-linearity of a regular operator.**
 
-Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
-and let T be a regular operator on a complete complex right C-star module E.
-For x∈dom(T) and b∈B, T(x<•b)=T(x)<•b, with domain membership given by right-action stability.
+Let B be a nonunital C-star algebra with a partial order on Bᵐᵒᵖ, and let T be a
+regular operator on a normed complex right C-star module E. Neither completeness of E
+nor a compatible C-star-positive order on Bᵐᵒᵖ is needed; the Hilbert C-star-module
+setting is the special case. For x∈dom(T) and b∈B, T(x<•b)=T(x)<•b, with domain
+membership given by right-action stability.
 -/
 theorem map_right_smul (T : RegularOperator (B := B) (E := E))
     (x : T.toPartial.domain) (b : B) :
@@ -152,6 +174,8 @@ theorem map_right_smul (T : RegularOperator (B := B) (E := E))
         ⟨(x : E) <• b, T.mem_domain_right_smul x.2 b⟩ u).symm
     _ = rightInner (B := B) (u : E) (T.toPartial x <• b) :=
       T.rightInner_adjoint_right_smul u x b
+
+variable [CompleteSpace E] [StarOrderedRing Bᵐᵒᵖ]
 
 /-- Positivity in the canonical spectral order on the adjointable
 endomorphism C-star algebra. -/

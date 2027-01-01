@@ -46,11 +46,6 @@ open Matrix
 private theorem sqrt2_cast_ne : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
   exact_mod_cast Real.sqrt_ne_zero'.mpr (show (0 : ℝ) < 2 by norm_num)
 
-/-- The cast of `√2` to `ℂ` cancels its inverse on the left. -/
-private theorem sqrt2_inv_mul :
-    ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ) = 1 :=
-  inv_mul_cancel₀ sqrt2_cast_ne
-
 /-- The square of the cast of `√2` to `ℂ` is `2`. -/
 private theorem sqrt2_cast_sq : (((Real.sqrt 2 : ℝ) : ℂ)) ^ 2 = 2 := by
   exact_mod_cast Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
@@ -114,71 +109,23 @@ private theorem exists_tuple (X : Matrix (Fin 2) (Fin 2) ℂ) (hX : X.IsHermitia
     ∃ T Xx Y Z : ℝ, X = (((Real.sqrt 2 : ℝ) : ℂ))⁻¹ •
       (!![(T : ℂ) + Z, Xx + Y * Complex.I; Xx - Y * Complex.I, T - Z] :
         Matrix (Fin 2) (Fin 2) ℂ) := by
-  have h10 : star (X 0 1) = X 1 0 := hX.apply 1 0
-  have re00 : ((X 0 0).re : ℂ) = X 0 0 :=
-    Complex.conj_eq_iff_re.mp (hX.apply 0 0)
-  have re11 : ((X 1 1).re : ℂ) = X 1 1 :=
-    Complex.conj_eq_iff_re.mp (hX.apply 1 1)
-  have e00 : X 0 0 = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ *
-      (((Real.sqrt 2 * ((X 0 0).re + (X 1 1).re) / 2 : ℝ) : ℂ) +
-        ((Real.sqrt 2 * ((X 0 0).re - (X 1 1).re) / 2 : ℝ) : ℂ)) := by
-    conv_lhs => rw [← re00]
-    push_cast
-    linear_combination (-((X 0 0).re : ℂ)) * sqrt2_inv_mul
-  have e01 : X 0 1 = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ *
-      (((Real.sqrt 2 * (X 0 1).re : ℝ) : ℂ) +
-        ((Real.sqrt 2 * (X 0 1).im : ℝ) : ℂ) * Complex.I) := by
-    conv_lhs => rw [← Complex.re_add_im (X 0 1)]
-    push_cast
-    linear_combination
-      (-(((X 0 1).re : ℂ) + ((X 0 1).im : ℂ) * Complex.I)) * sqrt2_inv_mul
-  have e11 : X 1 1 = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ *
-      (((Real.sqrt 2 * ((X 0 0).re + (X 1 1).re) / 2 : ℝ) : ℂ) -
-        ((Real.sqrt 2 * ((X 0 0).re - (X 1 1).re) / 2 : ℝ) : ℂ)) := by
-    conv_lhs => rw [← re11]
-    push_cast
-    linear_combination (-((X 1 1).re : ℂ)) * sqrt2_inv_mul
-  have e10 : X 1 0 = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ *
-      (((Real.sqrt 2 * (X 0 1).re : ℝ) : ℂ) -
-        ((Real.sqrt 2 * (X 0 1).im : ℝ) : ℂ) * Complex.I) := by
-    have hx : star ((Real.sqrt 2 * (X 0 1).re : ℝ) : ℂ) =
-        ((Real.sqrt 2 * (X 0 1).re : ℝ) : ℂ) :=
-      Complex.conj_ofReal _
-    have hy : star ((Real.sqrt 2 * (X 0 1).im : ℝ) : ℂ) =
-        ((Real.sqrt 2 * (X 0 1).im : ℝ) : ℂ) :=
-      Complex.conj_ofReal _
-    have hI : star Complex.I = -Complex.I := Complex.conj_I
-    have hc : star (((Real.sqrt 2 : ℝ) : ℂ))⁻¹ = (((Real.sqrt 2 : ℝ) : ℂ))⁻¹ :=
-      sqrt2_inv_selfAdjoint
-    have hstar : star (X 0 1) =
-        star (((Real.sqrt 2 : ℝ) : ℂ)⁻¹ *
-          (((Real.sqrt 2 * (X 0 1).re : ℝ) : ℂ) +
-            ((Real.sqrt 2 * (X 0 1).im : ℝ) : ℂ) * Complex.I)) :=
-      congrArg star e01
-    rw [h10] at hstar
-    have hstar_eq : star (((Real.sqrt 2 : ℝ) : ℂ)⁻¹ *
-          (((Real.sqrt 2 * (X 0 1).re : ℝ) : ℂ) +
-            ((Real.sqrt 2 * (X 0 1).im : ℝ) : ℂ) * Complex.I)) =
-        ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ *
-          (((Real.sqrt 2 * (X 0 1).re : ℝ) : ℂ) -
-            ((Real.sqrt 2 * (X 0 1).im : ℝ) : ℂ) * Complex.I) := by
-      rw [star_mul, star_add, star_mul, hx, hy, hI, hc]
-      ring
-    rw [hstar_eq] at hstar
-    exact hstar
-  refine ⟨Real.sqrt 2 * ((X 0 0).re + (X 1 1).re) / 2,
-    Real.sqrt 2 * (X 0 1).re, Real.sqrt 2 * (X 0 1).im,
-    Real.sqrt 2 * ((X 0 0).re - (X 1 1).re) / 2, ?_⟩
+  let A := (Real.sqrt 2 : ℂ) • X
+  have hA : A.IsHermitian := hX.smul (Complex.conj_ofReal (Real.sqrt 2))
+  have hdiag (i : Fin 2) : ((A i i).re : ℂ) = A i i :=
+    Complex.conj_eq_iff_re.mp (hA.apply i i)
+  let t := ((A 0 0).re + (A 1 1).re) / 2
+  let z := ((A 0 0).re - (A 1 1).re) / 2
+  refine ⟨t, (A 0 1).re, (A 0 1).im, z, (eq_inv_smul_iff₀ sqrt2_cast_ne).mpr ?_⟩
+  have h01 := (Complex.re_add_im (A 0 1)).symm
   ext i j
   fin_cases i <;> fin_cases j
-  · simp only [Matrix.smul_apply, smul_eq_mul]
-    exact e00
-  · simp only [Matrix.smul_apply, smul_eq_mul]
-    exact e01
-  · simp only [Matrix.smul_apply, smul_eq_mul]
-    exact e10
-  · simp only [Matrix.smul_apply, smul_eq_mul]
-    exact e11
+  · change A 0 0 = (t : ℂ) + z
+    rw [← Complex.ofReal_add, show t + z = (A 0 0).re by unfold t z; ring, hdiag]
+  · exact h01
+  · have hμ := inner_isHermitian t (A 0 1).re (A 0 1).im z
+    exact (hA.apply 1 0).symm.trans ((congrArg star h01).trans (hμ.apply 1 0))
+  · change A 1 1 = (t : ℂ) - z
+    rw [← Complex.ofReal_sub, show t - z = (A 1 1).re by unfold t z; ring, hdiag]
 
 /-- The parametrisation is injective. -/
 private theorem mu_eq_imp (T Xx Y Z t x y z : ℝ)
@@ -189,31 +136,11 @@ private theorem mu_eq_imp (T Xx Y Z t x y z : ℝ)
       (!![(t : ℂ) + z, x + y * Complex.I; x - y * Complex.I, t - z] :
         Matrix (Fin 2) (Fin 2) ℂ))) :
     T = t ∧ Xx = x ∧ Y = y ∧ Z = z := by
-  have hc : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ ≠ 0 := inv_ne_zero sqrt2_cast_ne
-  have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 0) h
-  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 1) h
-  have h11 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 1 1) h
-  simp only [Matrix.smul_apply, smul_eq_mul] at h00 h01 h11
-  have g00 := mul_left_cancel₀ hc h00
-  have g01 := mul_left_cancel₀ hc h01
-  have g11 := mul_left_cancel₀ hc h11
-  have g00' : T + Z = t + z := by
-    have h2 : ((T + Z : ℝ) : ℂ) = ((t + z : ℝ) : ℂ) := by
-      rw [Complex.ofReal_add, Complex.ofReal_add]
-      exact g00
-    exact Complex.ofReal_inj.mp h2
-  have g11' : T - Z = t - z := by
-    have h2 : ((T - Z : ℝ) : ℂ) = ((t - z : ℝ) : ℂ) := by
-      rw [Complex.ofReal_sub, Complex.ofReal_sub]
-      exact g11
-    exact Complex.ofReal_inj.mp h2
-  have hre := congrArg Complex.re g01
-  have him := congrArg Complex.im g01
-  have hXx : Xx = x := by simpa using hre
-  have hYy : Y = y := by simpa using him
-  have hT : T = t := by linarith
-  have hZ : Z = z := by linarith
-  exact ⟨hT, hXx, hYy, hZ⟩
+  rw [smul_right_inj (inv_ne_zero sqrt2_cast_ne), ← Matrix.ext_iff] at h
+  have h00 : T + Z = t + z := congrArg Complex.re (h 0 0)
+  have h11 : T - Z = t - z := congrArg Complex.re (h 1 1)
+  obtain ⟨hx, hy⟩ : Xx = x ∧ Y = y := by simpa [Complex.ext_iff] using h 0 1
+  exact ⟨by linarith, hx, hy, by linarith⟩
 
 /-- **Hermitian parametrisation of real Minkowski space.** With
 `x^{AA'} = (1 / √2) !![t + z, x + i y; x - i y, t - z]`, this matrix is Hermitian, every

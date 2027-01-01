@@ -4,3 +4,4 @@ Neural control of esophageal peristalsis, including forced excitatory–inhibito
 
 - [Forced neural oscillator chain in the esophageal peristalsis model](forced-neural-oscillator-chain-in-the-esophageal-peristalsis-model.md)
 - [Predecessor](predecessor.md)
+- [Peristaltic pumping against rising pressure](peristaltic-pumping-against-an-adverse-pressure-gradient.md)

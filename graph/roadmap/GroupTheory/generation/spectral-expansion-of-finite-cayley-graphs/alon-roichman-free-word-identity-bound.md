@@ -14,7 +14,15 @@ $$
 
 ## Proof depends on
 
-None.
+- [Words with prescribed reduced prefix lengths](free-word-prefix-length-count.md): the number of words with a given length profile.
+- [Number of fixed-cardinality subsets](../../../SetTheory/finite-sets/card-powerset-card.md)
+- [Counting finite subsets of a finite type](../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-finite-subsets-of-a-finite-type/counting-finite-subsets-of-a-finite-type.md)
+- [Uniform distribution on the whole finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset-univ.md)
+- [Probability of an event under the uniform distribution](../../../Probability/distributions/discrete/discrete-uniform-distribution/to-measure-uniform-fintype-apply.md)
+
+## Expansion
+
+- A bound of $\binom{2t}{t}$ on the number of distinct profiles of reduced prefix lengths among identity sequences of length $2t$.
 
 ## Sources
 

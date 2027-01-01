@@ -180,14 +180,6 @@ theorem wprob_rightEvent (w : α → Bool → ℝ) (hw1 : ∀ x, w x false + w x
         exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
     _ = wprob w B := by rw [sum_pweight_eq_one hw1, one_mul]
 
-theorem supportCfg_dbl_mem_leftEvent (𝒜 : Finset (Finset α)) (S T : Finset α) :
-    supportCfg (dbl S T) ∈ leftEvent (familyEvent 𝒜) ↔ S ∈ 𝒜 := by
-  simp only [mem_leftEvent, mem_familyEvent, leftCfg_supportCfg_dbl, cfgSupport_supportCfg]
-
-theorem supportCfg_dbl_mem_rightEvent (ℬ : Finset (Finset α)) (S T : Finset α) :
-    supportCfg (dbl S T) ∈ rightEvent (familyEvent ℬ) ↔ T ∈ ℬ := by
-  simp only [mem_rightEvent, mem_familyEvent, rightCfg_supportCfg_dbl, cfgSupport_supportCfg]
-
 /-- Reimer's inequality, with equality, for a left event and a right event. -/
 theorem reimer_wprob_doubled_split (φ : (α ⊕ α) → Bool → ℝ)
     (hφ1 : ∀ x, φ x false + φ x true = 1) (A B : Set (ConfigSpace α)) :

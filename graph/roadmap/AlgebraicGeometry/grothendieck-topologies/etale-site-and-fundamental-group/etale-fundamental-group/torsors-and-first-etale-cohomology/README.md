@@ -11,15 +11,13 @@ torsor description used in
 [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
 its item 2. Torsors under a non-abelian finite group are not treated in this folder.
 
-The pages start with torsors under a sheaf of modules on a site, morphisms of torsors and trivial
+The pages start with [torsors under a sheaf of modules](../../../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/torsors-under-a-sheaf-of-modules/README.md) on a site, morphisms of torsors and trivial
 torsors, and the class of a torsor, defined through the extension of the constant sheaf it
 determines; then the bijection with first cohomology and the Čech description. On the small étale
 site come subcanonicity, the constant sheaf as the sheaf of locally constant functions, the torsor
 of a Galois covering and, conversely, the Galois covering representing a torsor. The last pages
 concern inverse images and change of group.
 
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md)
-- [Morphisms of torsors and trivial torsors](morphisms-of-torsors-and-trivial-torsors.md)
 - [The extension attached to a torsor](extension-attached-to-a-torsor.md)
 - [The class of a torsor](class-of-a-torsor.md)
 - [Torsors and first cohomology](torsors-and-first-cohomology.md)
@@ -27,8 +25,15 @@ concern inverse images and change of group.
 - [The small étale site is subcanonical](small-etale-site-is-subcanonical.md)
 - [The constant sheaf on the small étale site](constant-sheaf-on-the-small-etale-site.md)
 - [The torsor of a Galois covering](torsor-of-a-galois-covering.md)
+- [Descent data and sheaves whose restrictions are representable](descent-data-and-sheaves-with-representable-restrictions.md)
 - [Finite locally constant sheaves are represented by finite étale coverings](finite-locally-constant-sheaves-are-representable.md)
 - [Torsors under a finite group are represented by Galois coverings](torsors-are-represented-by-galois-coverings.md)
+- [Sheafified left Kan extension is left adjoint to restriction](sheafified-left-kan-extension-adjunction.md)
+- [The exact inverse image on small étale sites](exact-inverse-image-on-small-etale-sites.md)
+- [Inverse image of a representable étale sheaf](inverse-image-of-representable-etale-sheaves.md)
+- [Disjoint constant families under étale base change](disjoint-constant-families-under-etale-base-change.md)
+- [Adjoint formula for inverse image of a constant module](adjoint-formula-for-inverse-image-of-a-constant-module.md)
+- [Exact functors preserve Yoneda products](exact-functors-preserve-yoneda-products.md)
 - [Pullback of étale cohomology along a morphism of schemes](pullback-of-etale-cohomology.md)
 - [Inverse image of torsor classes](inverse-image-of-torsor-classes.md)
 - [The contracted product of a torsor along a homomorphism](contracted-product-of-a-torsor.md)

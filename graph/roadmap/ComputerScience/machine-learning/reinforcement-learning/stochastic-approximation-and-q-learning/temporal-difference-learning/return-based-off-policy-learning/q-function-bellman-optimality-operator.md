@@ -2,26 +2,15 @@
 
 The Bellman optimality operator on Q-functions is defined by replacing the policy average of the next action with a maximum: $(TQ)(x,a) = r(x,a) + \gamma \sum_{x'} P(x' \mid x,a) \max_{a'} Q(x',a')$.
 
-Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$, real rewards $r(x,a)$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. For a Q-function $Q : X \times A \to \mathbb{R}$ define
+Let $K$ be a field carrying a linear order, let $M$ be a [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md) with a finite set of states $X$, a finite nonempty set of actions $A$, rewards $r(x,a) \in K$ and transition values $P(x' \mid x,a) \in K$, which need not be nonnegative or sum to $1$ over $x'$, and let $\gamma \in K$. For a Q-function $Q : X \times A \to K$ define
 
 $$(TQ)(x,a) = r(x,a) + \gamma \sum_{x' \in X} P(x' \mid x,a) \max_{a' \in A} Q(x',a') .$$
 
-The maximum exists because $A$ is finite and nonempty. Since a policy average of $Q(x', \cdot)$ never exceeds its maximum, $T^\pi Q \le TQ$ for every stochastic policy $\pi$, with equality when every $\pi(\cdot \mid x')$ is supported on the maximizing actions of $Q(x', \cdot)$; in this sense $TQ = r + \gamma \max_\pi P^\pi Q$, the maximum being taken at every pair and attained.
+The maximum exists because $A$ is finite and nonempty. The source's setting is the special case in which $K = \mathbb{R}$, the set $X$ is nonempty, the transition values are probabilities, [nonnegative with sum $1$ over $x'$](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md), and $0 \le \gamma < 1$.
 
-## Depends on
+## Remarks
 
-- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-
-## Proof depends on
-
-- [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
-- [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
-
-## Expansion
-
-A definition. The comparison with $T^\pi$: $(\mathbb{E}_\pi Q)(x') = \sum_{a'} \pi(a' \mid x') Q(x',a') \le \max_{a'} Q(x',a')$, with equality exactly when $\pi(\cdot \mid x')$ charges only maximizers; multiply by $\gamma P(x' \mid x,a) \ge 0$ and sum.
+The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare write the operator as $\mathcal{T}Q := r + \gamma \max_\pi P^\pi Q$ (Section 1, equation (2)), with a maximum over policies in place of the maximum over actions. [The Bellman optimality operator dominates the Bellman operators of policies](../q-bellman-eq-max-stoch-qbellman.md) compares $T$ with the [Bellman operators $T^\pi$ of stochastic policies](q-function-bellman-operator.md) and says in which sense the two forms agree.
 
 ## Sources
 

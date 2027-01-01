@@ -1,6 +1,5 @@
 # Normal form of Π⁰₂ sets by infinitely many stages
 
-A set is $\Pi^0_2$ exactly when membership means that a computable condition holds for infinitely many stages.
 
 **Lemma.** A set $A\subseteq\mathbb N$ is $\Pi^0_2$ if and only if there is a computable predicate $P$ on $\mathbb N^2$ such that for all $x$,
 
@@ -9,19 +8,6 @@ A(x)\iff\exists^\infty s\ P(s,x),
 $$
 
 where $\exists^\infty s$ means "there are infinitely many $s$ such that".
-
-(Lemma 39.1 of the notes.)
-
-## Depends on
-
-- [The arithmetical class $\Pi_n$](is-pi.md)
-
-## Proof depends on
-
-- [The pairing function is computable](computable-pair.md)
-- [The first projection of the pairing function is computable](computable-unpair-fst.md)
-- [The second projection of the pairing function is computable](computable-unpair-snd.md)
-- [The hierarchy is closed under computable precomposition](comp-closure.md)
 
 ## Sources
 

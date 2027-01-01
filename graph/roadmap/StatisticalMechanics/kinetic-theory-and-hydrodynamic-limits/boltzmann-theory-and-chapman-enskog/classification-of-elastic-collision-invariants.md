@@ -41,7 +41,7 @@ Physically, the five linearly independent collision invariants $(1, v_1, v_2, v_
 
 ## Background
 
-- [Equality in the H-theorem forces a Maxwellian](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/h-theorem-equality-is-maxwellian.md): application identifying zero entropy-dissipation states as Maxwellians
+- [Equality in the H-theorem forces a Maxwellian](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/maxwellians-and-equality-in-the-h-theorem.md): application identifying zero entropy-dissipation states as Maxwellians
 
 ## Sources
 

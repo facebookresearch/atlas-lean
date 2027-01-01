@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Real.Sqrt
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapHaugland
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapMoser
+public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantLowerBoundW2022Holds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapQuarter
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundMRS1956FiveTwelfthsHolds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundMRS1956PointFourHolds
@@ -61,13 +62,6 @@ Source: Ye et al. 2026 (SimpleTES); Optimization Problems, Constant 1b. -/
 def upperBound_YLTLYSTYLLGDHZSWZSHMELCZX2026_SimpleTES : Prop :=
   C₁ᵦ ≤ (380868 : ℝ) / 1000000
 
-/-- **White's lower bound for the minimum-overlap constant (statement).** The statement that the
-continuous Erdős minimum-overlap constant $C_{1b}$ satisfies $0.379005 \le C_{1b}$, where
-$0.379005$ is the exact rational number $379005/1000000$.
-
-Source: White 2022; Optimization Problems, Constant 1b. -/
-def lowerBound_W2022 : Prop := (379005 : ℝ) / 1000000 ≤ C₁ᵦ
-
 /-- **Together AI's 2026 upper bound for the minimum-overlap constant.** The continuous Erdős
 minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 0.380871$.
 
@@ -87,11 +81,5 @@ Source: H. Ye et al., Evaluation-driven Scaling for Scientific Discovery, arXiv:
 -/
 public theorem_wanted upperBound_YLTLYSTYLLGDHZSWZSHMELCZX2026_SimpleTES_holds :
   upperBound_YLTLYSTYLLGDHZSWZSHMELCZX2026_SimpleTES
-
-/-- **White's lower bound for the minimum-overlap constant.** The continuous Erdős minimum-overlap
-constant $C_{1b}$ satisfies $0.379005 \le C_{1b}$.
-
-Source: White 2022 and Optimization Problems 1b. -/
-public theorem_wanted lowerBound_W2022_holds : lowerBound_W2022
 
 end MathlibExt.NumberTheory.ErdosMinimumOverlapConstantWanted

@@ -91,10 +91,6 @@ private noncomputable def mono (n : ℕ) (C : CNFClause) : Finset (ℕ × ℕ) :
   (Finset.range (n + 1) ×ˢ Finset.range n).filter (fun p =>
     (pVar p.1 p.2, true) ∈ C ∨ ∃ j ∈ Finset.range (n + 1), j ≠ p.1 ∧ (pVar j p.2, false) ∈ C)
 
-private theorem mem_image_fst {P : Finset (ℕ × ℕ)} {x : ℕ} :
-    x ∈ P.image Prod.fst ↔ ∃ l, (x, l) ∈ P := by
-  simp
-
 private theorem mem_image_snd {P : Finset (ℕ × ℕ)} {y : ℕ} :
     y ∈ P.image Prod.snd ↔ ∃ a, (a, y) ∈ P := by
   simp

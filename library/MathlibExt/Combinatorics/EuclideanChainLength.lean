@@ -26,7 +26,7 @@ length of a smooth arithmetical structure on a coconut tree from its labels.
   recursion `euclideanChainLength_zero` and `euclideanChainLength_of_ne_zero`.
 * `MetaMathlibExt.euclideanChainLength_thirteen_sixty`: $F(13, 60) = 8$.
 * `MetaMathlibExt.euclideanChainLength_one_left_and_one_right`: $F(1, y) = y + 1$ for every
-  natural number $y$, and $F(x, 1) = 2$ for every natural number $x \ge 1$.
+  natural number $y$, and $F(x, 1) = 2$ for every natural number $x$.
 
 ## Implementation notes
 
@@ -34,8 +34,8 @@ The source obtains $F(1, y) = y + 1$ from its formula $F(x, y) = 1 + y / x$ for 
 which rests on a result it quotes from Archer et al. Here a direct induction replaces it: when
 $x \equiv 1 \pmod{m + 1}$ the recursion gives $F(x, m + 1) = 1 + F(m + 1, m)$, hence
 $F(n + 1, n) = n + 1$ for every $n$ and then $F(1, y) = y + 1$. As $(-x) \bmod 1 = 0$, the
-recursion gives $F(x, 1) = 1 + F(1, 0) = 2$ for every $x$, including $x = 0$, so the hypothesis
-$x \ge 1$ of the source statement is kept but not used.
+recursion gives $F(x, 1) = 1 + F(1, 0) = 2$ for every $x$, including $x = 0$, so the theorem
+drops the source's hypothesis $x \ge 1$.
 
 ## References
 
@@ -118,17 +118,14 @@ private theorem euclideanChainLength_add_one_self (n : ℕ) :
   | succ n ih =>
     rw [euclideanChainLength_add_one_of_mod_eq (Nat.add_mod_left (n + 1) 1), ih, Nat.add_comm]
 
--- `hx` is a hypothesis of the source statement, kept for fidelity; the proof does not need it.
-set_option linter.unusedVariables false in
-/-- **Euclidean chain function at one.** For every natural number $y$, the Euclidean chain
-function $F$ satisfies $F(1, y) = y + 1$, and for every natural number $x \ge 1$ it satisfies
-$F(x, 1) = 2$.
+/-- **Euclidean chain function at one.** For all natural numbers $x$ and $y$, the Euclidean chain
+function $F$ satisfies $F(1, y) = y + 1$ and $F(x, 1) = 2$.
 
 Source: Diaz-Lopez, Ha, Harris, Rogers, Koss and Smith, *Arithmetical
 Structures on Coconut Trees*, INTEGERS 25 (2025), Article A82, Corollary 5
-(`integers-2025-A82-cor-5`). -/
-public theorem euclideanChainLength_one_left_and_one_right (y : ℕ) {x : ℕ}
-    (hx : 0 < x) :
+(`integers-2025-A82-cor-5`). The source states $F(x, 1) = 2$ for $x \ge 1$; the case $x = 0$ is
+derived here. -/
+public theorem euclideanChainLength_one_left_and_one_right (y : ℕ) {x : ℕ} :
     euclideanChainLength 1 y = y + 1 ∧ euclideanChainLength x 1 = 2 := by
   refine ⟨?_, ?_⟩
   · rcases y with _ | y
@@ -172,15 +169,15 @@ public theorem euclideanChainLength_add_mul {x : ℕ} (hx : 0 < x) (y k : ℕ) :
   | succ k ih =>
     rw [Nat.succ_mul, Nat.add_right_comm (k * x) x y, add_right, ih, Nat.add_assoc]
 
--- The proof also works for `y = 0`; retain the original positive-`y` hypothesis.
-set_option linter.unusedVariables false in
 /-- **Euclidean chain function when the first argument divides the second.** For natural numbers
-$x, y \ge 1$ with $x \mid y$, the Euclidean chain function $F$ satisfies $F(x, y) = 1 + y / x$.
+$x \ge 1$ and $y \ge 0$ with $x \mid y$, the Euclidean chain function $F$ satisfies
+$F(x, y) = 1 + y / x$.
 
 Source: Diaz-Lopez, Ha, Harris, Rogers, Koss and Smith, *Arithmetical
 Structures on Coconut Trees*, INTEGERS 25 (2025), Article A82, Corollary 4
-(`integers-2025-A82-cor-4`). -/
-public theorem euclideanChainLength_of_dvd {x y : ℕ} (hx : 0 < x) (hy : 0 < y)
+(`integers-2025-A82-cor-4`). The source states it for $y \ge 1$; the case $y = 0$ is derived
+here. -/
+public theorem euclideanChainLength_of_dvd {x y : ℕ} (hx : 0 < x)
     (hxy : x ∣ y) : euclideanChainLength x y = 1 + y / x := by
   simpa only [Nat.add_zero, Nat.div_mul_cancel hxy, euclideanChainLength_zero] using
     (euclideanChainLength_add_mul hx 0 (y / x)).2

@@ -12,6 +12,7 @@ public import Mathlib.Data.List.Rotate
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Algebra.Group.Action.Defs
 import Mathlib.Algebra.Group.Nat.Defs
+import Mathlib.Dynamics.PeriodicPts.Defs
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -30,59 +31,6 @@ rotation by `g = gcd d l.length`, so `l` is `g`-periodic and equals `l.length / 
 @[expose] public section
 
 namespace List
-
-private lemma rotate_mul_eq {α : Type*} (l : List α) (d : Nat) (h : l.rotate d = l) (m : Nat) :
-    l.rotate (d * m) = l := by
-  induction m with
-  | zero => simp
-  | succ n ih => rw [Nat.mul_succ, ← List.rotate_rotate, ih, h]
-
-private lemma rotate_mod_of_rotate {α : Type*} (l : List α) (a b : Nat)
-    (hra : l.rotate a = l) (hrb : l.rotate b = l) : l.rotate (a % b) = l := by
-  by_cases hb : b = 0
-  · simp [hb, hra]
-  · have key := rotate_mul_eq l b hrb (a / b)
-    have : l.rotate (b * (a / b) + a % b) = l := by
-      rw [show b * (a / b) + a % b = a from Nat.div_add_mod a b]
-      exact hra
-    rw [← List.rotate_rotate, key] at this
-    exact this
-
-private lemma rotate_gcd_eq {α : Type*} (l : List α) (a b : Nat)
-    (hra : l.rotate a = l) (hrb : l.rotate b = l) : l.rotate (Nat.gcd a b) = l := by
-  induction a, b using Nat.gcd.induction with
-  | H0 b => simpa using hrb
-  | H1 a b ha ih =>
-    rw [Nat.gcd_rec]
-    exact ih (rotate_mod_of_rotate l b a hrb hra) hra
-
-private lemma getElem_sub_of_rotate {α : Type*} (l : List α) (g : Nat)
-    (hrot : l.rotate g = l)
-    (i : Nat) (hi : i < l.length) (hig : g ≤ i) :
-    l[i] = l[i - g]'(by omega) := by
-  have h1 := List.getElem_rotate l g (i - g) (by simp; omega)
-  simp [hrot] at h1
-  convert h1.symm using 1
-  congr 1
-  rw [Nat.sub_add_cancel hig, Nat.mod_eq_of_lt hi]
-
-private lemma periodic_getElem {α : Type*} (l : List α) (g : Nat)
-    (hg : 0 < g) (hgle : g ≤ l.length) (hrot : l.rotate g = l)
-    (i : Nat) (hi : i < l.length) :
-    l[i] = l[i % g]'((Nat.mod_lt i hg).trans_le hgle) := by
-  induction i using Nat.strongRecOn with
-  | ind i ih =>
-    by_cases hig : i < g
-    · congr 1; exact (Nat.mod_eq_of_lt hig).symm
-    · have hig' : g ≤ i := by omega
-      have hsub : i - g < i := by omega
-      have hsub2 : i - g < l.length := by omega
-      have h1 : l[i] = l[i - g]'(by omega) := getElem_sub_of_rotate l g hrot i hi hig'
-      have h2 : l[i - g]'(by omega) = l[(i - g) % g]'((Nat.mod_lt _ hg).trans_le hgle) :=
-        ih (i - g) hsub hsub2
-      have h3 : (i - g) % g = i % g := by
-        have := Nat.mod_eq_sub_mod hig'; omega
-      rw [h1, h2]; congr 1
 
 private lemma getElem_flatten_replicate {α : Type*} (x : List α) (k : Nat)
     (hx : 0 < x.length) (i : Nat) (hi : i < (List.replicate k x).flatten.length) :
@@ -115,8 +63,12 @@ theorem exists_rotate_eq_self_iff_eq_flatten_replicate {α : Type*} (l : List α
   constructor
   · rintro ⟨d, hd_pos, hd_lt, hrot⟩
     set g := Nat.gcd d l.length with hg_def
-    have hrot_g : l.rotate g = l :=
-      rotate_gcd_eq l d l.length hrot (List.rotate_length l)
+    have hiter (n : ℕ) : (fun z : List α ↦ z.rotate 1)^[n] l = l.rotate n := by
+      induction n with
+      | zero => simp
+      | succ n ih => rw [Function.iterate_succ_apply', ih, List.rotate_rotate]
+    have hper : Function.IsPeriodicPt (fun z : List α ↦ z.rotate 1) g l :=
+      .gcd ((hiter d).trans hrot) ((hiter _).trans (List.rotate_length l))
     have hg_pos : 0 < g :=
       Nat.pos_of_ne_zero (Nat.gcd_ne_zero_left (by omega))
     have hg_dvd : g ∣ l.length := Nat.gcd_dvd_right d l.length
@@ -143,8 +95,12 @@ theorem exists_rotate_eq_self_iff_eq_flatten_replicate {α : Type*} (l : List α
         rw [smul_eq_mul, Nat.div_mul_cancel hg_dvd]
       have hi2' : i < (List.replicate k x).flatten.length := by omega
       rw [getElem_flatten_replicate x k (by rw [hx_len]; exact hg_pos) i hi2']
-      rw [periodic_getElem l g hg_pos hg_le hrot_g i hi1]
+      have him : i % g < l.length := (Nat.mod_lt i hg_pos).trans_le hg_le
+      have hmod := congrArg List.head? (hper.iterate_mod_apply i)
+      rw [hiter, hiter, List.head?_rotate him, List.head?_rotate hi1, List.getElem?_eq_getElem him,
+        List.getElem?_eq_getElem hi1, Option.some_inj] at hmod
       simp only [x, hx_len, List.getElem_take]
+      exact hmod.symm
   · rintro ⟨x, k, hx, hk, heq⟩
     refine ⟨x.length, hx, ?_, ?_⟩
     · subst heq

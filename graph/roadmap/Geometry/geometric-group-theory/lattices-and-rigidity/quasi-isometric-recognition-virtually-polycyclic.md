@@ -8,8 +8,13 @@ Eskin, Fisher and Whyte (2007) conjectured the recognition of lattices in solvab
 
 - [Polycyclic group](../../../GroupTheory/group-rings/projective-modules-over-group-rings/is-polycyclic.md), group-difference coarse equivalence and uniform lattice realization.
 
+## Expansion
+
+[Groups quasi-isometric to Sol are virtually lattices in Sol](virtual-lattice-recognition-sol.md) gives a model case: a finite-index subgroup is isomorphic to a lattice in the same Lie group used as the quasi-isometry model. The general arguments that group-difference coarse equivalence preserves virtual polycyclicity and that the resulting group has a uniform lattice realization up to finite index remain to be developed here.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.PolycyclicRecognition.group_recognition` in the challenge file [lean/ComparatorChallenges/PolycyclicRecognition.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PolycyclicRecognition.lean#L209-L216), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PolycyclicRecognition.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - A. Eskin, D. Fisher and K. Whyte, *Quasi-isometries and rigidity of solvable groups*, Pure Appl. Math. Q. 3 (2007), no. 4, 927–947: Conjecture 1.2 and the remarks after it; read in [arXiv:math/0511647](https://arxiv.org/abs/math/0511647).
 - OpenAI, *Quasi-isometric Recognition of Virtually Polycyclic Groups* (24 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/quasi-isometric-recognition-of-virtually-polycyclic-groups-September-24-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

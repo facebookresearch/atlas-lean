@@ -289,12 +289,9 @@ variable {n m : ℕ}
 
 private theorem betaPDFReal_nonneg {β : ℝ} (hβ : 0 < β) (p : ℝ) :
     0 ≤ ProbabilityTheory.betaPDFReal 1 β p := by
-  unfold ProbabilityTheory.betaPDFReal
-  split_ifs with h
-  · have hb := ProbabilityTheory.beta_pos one_pos hβ
-    exact mul_nonneg (mul_nonneg (by positivity) (Real.rpow_nonneg h.1.le _))
-      (Real.rpow_nonneg (by linarith [h.2]) _)
-  · exact le_refl 0
+  by_cases h : 0 < p ∧ p < 1
+  · exact (ProbabilityTheory.betaPDFReal_pos h.1 h.2 one_pos hβ).le
+  · simp [ProbabilityTheory.betaPDFReal, h]
 
 private theorem effectDensity_nonneg {π β : ℝ} (hπ : π ∈ Set.Icc (0 : ℝ) 1) (hβ : 0 < β)
     (p : ℝ) : 0 ≤ effectDensity π β p := by
@@ -348,13 +345,7 @@ private theorem closure_closure (Φ : Network n) : closure (closure Φ) = closur
   have : (fun a b => closure Φ a b = true) = Relation.TransGen (fun a b => Φ a b = true) := by
     funext a b
     exact propext (closure_apply Φ a b)
-  rw [this]
-  constructor
-  · intro h
-    induction h with
-    | single h => exact h
-    | tail _ h ih => exact ih.trans h
-  · exact Relation.TransGen.single
+  rw [this, Relation.transGen_eq_self]
 
 private theorem predicts_iff_of_closure_eq {Φ Ψ : Network n} (h : closure Φ = closure Ψ)
     (k j : Fin n) : Predicts Φ k j ↔ Predicts Ψ k j := by
@@ -391,32 +382,14 @@ end Proofs
 
 section ChainExample
 
-private theorem chain_lt {a b : Fin 3} (h : chain a b = true) : a < b := by
-  revert a b h
-  decide
-
-private theorem shortcut_lt {a b : Fin 3} (h : shortcut a b = true) : a < b := by
-  revert a b h
-  decide
-
-private theorem transGen_lt {R : Fin 3 → Fin 3 → Prop} (hR : ∀ a b, R a b → a < b) {a b : Fin 3}
-    (h : Relation.TransGen R a b) : a < b := by
-  induction h with
-  | single h => exact hR _ _ h
-  | tail _ h ih => exact ih.trans (hR _ _ h)
-
 private theorem transGen_chain_iff (a b : Fin 3) :
     Relation.TransGen (fun a b => chain a b = true) a b ↔ a < b := by
-  refine ⟨transGen_lt fun _ _ h => chain_lt h, fun h => ?_⟩
+  have hlt : ∀ i j, chain i j = true → i < j := by decide
+  refine ⟨Relation.transGen_minimal (r' := (· < ·)) hlt a b, fun h => ?_⟩
   fin_cases a <;> fin_cases b <;> simp at h
   · exact Relation.TransGen.single (by decide)
   · exact Relation.TransGen.tail (Relation.TransGen.single (b := 1) (by decide)) (by decide)
   · exact Relation.TransGen.single (by decide)
-
-private theorem transGen_shortcut_iff (a b : Fin 3) :
-    Relation.TransGen (fun a b => shortcut a b = true) a b ↔ a < b := by
-  refine ⟨transGen_lt fun _ _ h => shortcut_lt h, fun h => ?_⟩
-  fin_cases a <;> fin_cases b <;> simp at h <;> exact Relation.TransGen.single (by decide)
 
 private theorem shortcut_iff (a b : Fin 3) : shortcut a b = true ↔ a < b := by
   revert a b
@@ -428,9 +401,7 @@ private theorem closure_chain : closure chain = shortcut := by
     ((transGen_chain_iff a b).trans (shortcut_iff a b).symm))
 
 private theorem closure_shortcut : closure shortcut = shortcut := by
-  funext a b
-  exact Bool.eq_iff_iff.2 ((closure_apply _ a b).trans
-    ((transGen_shortcut_iff a b).trans (shortcut_iff a b).symm))
+  rw [← closure_chain, closure_closure]
 
 private theorem chain_ne_shortcut : chain ≠ shortcut := by
   intro h
@@ -438,25 +409,20 @@ private theorem chain_ne_shortcut : chain ≠ shortcut := by
   revert this
   decide
 
-private theorem predicts_shortcut_iff (k j : Fin 3) : Predicts shortcut k j ↔ k ≤ j := by
+private theorem predicts_chain_iff (k j : Fin 3) : Predicts chain k j ↔ k ≤ j := by
   unfold Predicts
-  rw [Relation.reflTransGen_iff_eq_or_transGen, transGen_shortcut_iff, le_iff_lt_or_eq]
+  rw [Relation.reflTransGen_iff_eq_or_transGen, transGen_chain_iff, le_iff_lt_or_eq]
   tauto
 
-private theorem predicts_chain_iff (k j : Fin 3) : Predicts chain k j ↔ k ≤ j := by
-  rw [predicts_iff_of_closure_eq (closure_chain.trans closure_shortcut.symm),
-    predicts_shortcut_iff]
+private theorem predicts_shortcut_iff (k j : Fin 3) : Predicts shortcut k j ↔ k ≤ j := by
+  rw [predicts_iff_of_closure_eq (closure_shortcut.trans closure_chain.symm), predicts_chain_iff]
 
 private theorem effectDensity_example : effectDensity 0 3 (1 / 4) = 27 / 16 := by
-  have h3 : Real.Gamma 3 = 2 := by
-    rw [show (3 : ℝ) = (2 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
-    norm_num [Nat.factorial]
-  have h4 : Real.Gamma 4 = 6 := by
-    rw [show (4 : ℝ) = (3 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
-    norm_num [Nat.factorial]
   have hb : ProbabilityTheory.beta 1 3 = 1 / 3 := by
-    rw [ProbabilityTheory.beta, Real.Gamma_one, h3, show (1 : ℝ) + 3 = 4 by norm_num, h4]
-    norm_num
+    rw [ProbabilityTheory.beta, Real.Gamma_one, add_comm (1 : ℝ) 3,
+      Real.Gamma_add_one (by norm_num : (3 : ℝ) ≠ 0)]
+    have h := (Real.Gamma_pos_of_pos (by norm_num : (0 : ℝ) < 3)).ne'
+    field_simp
   unfold effectDensity ProbabilityTheory.betaPDFReal
   rw [ite_eq_left (by norm_num), hb, sub_self, Real.rpow_zero,
     show (1 : ℝ) - 1 / 4 = 3 / 4 by norm_num, show (3 : ℝ) - 1 = 2 by norm_num, Real.rpow_two]
@@ -492,27 +458,10 @@ private theorem not_closureInvariant_raw : ¬ ClosureInvariant rawAttachmentPrio
   have := congrFun (congrFun (h chain shortcut (closure_chain.trans closure_shortcut.symm)) 0) 0
   simp [rawAttachmentPrior, chain_ne_shortcut.symm] at this
 
-private theorem likelihood_raw_chain :
-    likelihood (fun _ _ => (1 : ℝ) / 4) (fun _ => 0) (fun _ => 3) rawAttachmentPrior chain =
-      27 / 16 := by
-  unfold likelihood
-  simp only [Fin.prod_univ_one, Fin.sum_univ_three, Fin.prod_univ_three,
-    observationDensity_example predicts_chain_iff]
-  simp [rawAttachmentPrior]
-
-private theorem likelihood_raw_shortcut :
-    likelihood (fun _ _ => (1 : ℝ) / 4) (fun _ => 0) (fun _ => 3) rawAttachmentPrior shortcut =
-      (27 / 16) ^ 3 := by
-  unfold likelihood
-  simp only [Fin.prod_univ_one, Fin.sum_univ_three, Fin.prod_univ_three,
-    observationDensity_example predicts_shortcut_iff]
-  simp [rawAttachmentPrior, chain_ne_shortcut.symm]
-  norm_num
-
-private theorem likelihood_uniform {Φ : Network 3} (hΦ : ∀ k j, Predicts Φ k j ↔ k ≤ j) :
-    likelihood (fun (_ : Fin 1) (_ : Fin 3) => (1 : ℝ) / 4) (fun _ => 0) (fun _ => 3)
-      (fun _ _ _ => 1 / 3) Φ =
-      (27 / 16 + (27 / 16) ^ 2 + (27 / 16) ^ 3) / 3 := by
+private theorem likelihood_example (w : AttachmentPrior 3 1) {Φ : Network 3}
+    (hΦ : ∀ k j, Predicts Φ k j ↔ k ≤ j) :
+    likelihood (fun _ _ => (1 : ℝ) / 4) (fun _ => 0) (fun _ => 3) w Φ =
+      w Φ 0 0 * (27 / 16) + w Φ 0 1 * (27 / 16) ^ 2 + w Φ 0 2 * (27 / 16) ^ 3 := by
   unfold likelihood
   simp only [Fin.prod_univ_one, Fin.sum_univ_three, Fin.prod_univ_three,
     observationDensity_example hΦ]
@@ -548,10 +497,6 @@ private theorem likelihood_example_le (w : AttachmentPrior 3 1) (hw : ∀ Φ i j
 private theorem edgePenalty_chain :
     edgePenalty chain (fun a b => edgeValue (chain a b)) = 0 := by
   simp [edgePenalty]
-
-private theorem edgePenalty_shortcut :
-    edgePenalty shortcut (fun a b => edgeValue (chain a b)) = 1 := by
-  simp [edgePenalty, Fin.sum_univ_three, chain, shortcut, edgeValue]
 
 private theorem one_le_edgePenalty {Φ : Network 3} (h : Φ ≠ chain) :
     1 ≤ edgePenalty Φ (fun a b => edgeValue (chain a b)) := by
@@ -595,28 +540,6 @@ private theorem cube_exp_lt {lam : ℝ} (hlam : 2 * Real.log (27 / 16) < lam) :
         mul_lt_mul_of_pos_left h1 (by positivity)
     _ = 27 / 16 := by norm_num
 
-/- Comparing posteriors through their numerators. -/
-private theorem posterior_le_posterior {n m : ℕ} {D : Fin m → Fin n → ℝ} {π β : Fin n → ℝ}
-    {w : AttachmentPrior n m} {lam : ℝ} {belief : Fin n → Fin n → ℝ} {Φ Ψ : Network n}
-    (hZ : 0 < ∑ Ψ, marginalDensity D π β w Ψ * graphPrior lam belief Ψ)
-    (h : likelihood D π β w Φ * graphPrior lam belief Φ ≤
-      likelihood D π β w Ψ * graphPrior lam belief Ψ) :
-    posterior D π β w lam belief Φ ≤ posterior D π β w lam belief Ψ := by
-  unfold posterior posteriorWithPrior
-  rw [marginalDensity_eq_likelihood, marginalDensity_eq_likelihood]
-  exact div_le_div_of_nonneg_right h hZ.le
-
-private theorem log_posterior_lt {n m : ℕ} {D : Fin m → Fin n → ℝ} {π β : Fin n → ℝ}
-    {w : AttachmentPrior n m} {lam : ℝ} {belief : Fin n → Fin n → ℝ} {Φ Ψ : Network n}
-    (hZ : 0 < ∑ Ψ, marginalDensity D π β w Ψ * graphPrior lam belief Ψ)
-    (h0 : 0 < likelihood D π β w Φ * graphPrior lam belief Φ)
-    (h : likelihood D π β w Φ * graphPrior lam belief Φ <
-      likelihood D π β w Ψ * graphPrior lam belief Ψ) :
-    Real.log (posterior D π β w lam belief Φ) < Real.log (posterior D π β w lam belief Ψ) := by
-  unfold posterior posteriorWithPrior
-  rw [marginalDensity_eq_likelihood, marginalDensity_eq_likelihood]
-  exact Real.log_lt_log (div_pos h0 hZ) (div_lt_div_of_pos_right h hZ)
-
 private theorem evidenceSum_pos {n m : ℕ} {D : Fin m → Fin n → ℝ} {π β : Fin n → ℝ}
     {w : AttachmentPrior n m} {lam : ℝ} {belief : Fin n → Fin n → ℝ}
     (hnn : ∀ Ψ, 0 ≤ likelihood D π β w Ψ) {Φ : Network n}
@@ -629,6 +552,34 @@ private theorem evidenceSum_pos {n m : ℕ} {D : Fin m → Fin n → ℝ} {π β
   rw [marginalDensity_eq_likelihood]
   exact mul_pos hΦ (graphPrior_pos lam belief Φ)
 
+private theorem chain_posterior_bounds (w : AttachmentPrior 3 1) (hw : ∀ Φ i j, 0 ≤ w Φ i j)
+    (hw1 : ∀ Φ i, ∑ j, w Φ i j = 1)
+    (hc : 27 / 16 ≤ likelihood (fun _ _ => 1 / 4) (fun _ => 0) (fun _ => 3) w chain)
+    (hs : 0 < likelihood (fun _ _ => 1 / 4) (fun _ => 0) (fun _ => 3) w shortcut)
+    {lam : ℝ} (hlam : 2 * Real.log (27 / 16) < lam) :
+    let P := posterior (fun _ _ => 1 / 4) (fun _ => 0) (fun _ => 3) w lam
+      (fun a b => edgeValue (chain a b))
+    Real.log (P shortcut) < Real.log (P chain) ∧ ∀ Φ, P Φ ≤ P chain := by
+  intro P
+  have hZ := evidenceSum_pos (lam := lam) (belief := fun a b => edgeValue (chain a b))
+    (likelihood_nonneg (fun _ => ⟨le_rfl, zero_le_one⟩) (fun _ => by norm_num) hw) hs
+  have hlt (Φ : Network 3) (hne : Φ ≠ chain) : P Φ < P chain := by
+    unfold P posterior posteriorWithPrior
+    apply div_lt_div_of_pos_right _ hZ
+    rw [marginalDensity_eq_likelihood, marginalDensity_eq_likelihood,
+      graphPrior_eq lam _ chain, edgePenalty_chain, mul_zero, Real.exp_zero, mul_one]
+    exact lt_of_le_of_lt (mul_le_mul (likelihood_example_le w hw hw1 Φ)
+      (graphPrior_le_of_ne (log_ratio_pos.trans hlam).le hne) (graphPrior_pos _ _ _).le
+      (by positivity)) ((cube_exp_lt hlam).trans_le hc)
+  have hpos : 0 < P shortcut := by
+    unfold P posterior posteriorWithPrior
+    rw [marginalDensity_eq_likelihood]
+    exact div_pos (mul_pos hs (graphPrior_pos _ _ _)) hZ
+  refine ⟨Real.log_lt_log hpos (hlt shortcut chain_ne_shortcut.symm), fun Φ => ?_⟩
+  rcases eq_or_ne Φ chain with rfl | hne
+  · exact le_rfl
+  · exact (hlt Φ hne).le
+
 end ChainPosterior
 
 /-! #### The counterexample -/
@@ -636,71 +587,32 @@ end ChainPosterior
 private theorem rawGraphCounterexample_holds : RawGraphCounterexample := by
   unfold RawGraphCounterexample
   dsimp only
-  have hπ : ∀ k : Fin 3, (fun _ => (0 : ℝ)) k ∈ Set.Icc (0 : ℝ) 1 :=
-    fun _ => ⟨le_rfl, zero_le_one⟩
-  have hβ : ∀ k : Fin 3, 0 < (fun _ => (3 : ℝ)) k := fun _ => by norm_num
-  have hpc : ∀ k j, Predicts chain k j ↔ k ≤ j := predicts_chain_iff
-  have hps : ∀ k j, Predicts shortcut k j ↔ k ≤ j := predicts_shortcut_iff
-  have hprior_chain : ∀ lam : ℝ,
-      graphPrior lam (fun a b => edgeValue (chain a b)) chain = 1 := by
-    intro lam
-    rw [graphPrior_eq, edgePenalty_chain, mul_zero, Real.exp_zero]
-  have hprior_shortcut : ∀ lam : ℝ,
-      graphPrior lam (fun a b => edgeValue (chain a b)) shortcut = Real.exp (-lam) := by
-    intro lam
-    rw [graphPrior_eq, edgePenalty_shortcut, mul_one]
-  have hU0 : ∀ (Φ : Network 3) (i : Fin 1) (j : Fin 3),
-      0 ≤ (fun (_ : Network 3) (_ : Fin 1) (_ : Fin 3) => (1 : ℝ) / 3) Φ i j :=
-    fun _ _ _ => by norm_num
-  have hU1 : ∀ (Φ : Network 3) (i : Fin 1),
-      ∑ j, (fun (_ : Network 3) (_ : Fin 1) (_ : Fin 3) => (1 : ℝ) / 3) Φ i j = 1 :=
-    fun _ _ => by simp
+  let L := likelihood (n := 3) (m := 1) (fun _ _ => 1 / 4) (fun _ => 0) (fun _ => 3)
+  let uniform : AttachmentPrior 3 1 := fun _ _ _ => 1 / 3
+  have hc : L rawAttachmentPrior chain = 27 / 16 := by
+    unfold L
+    rw [likelihood_example _ predicts_chain_iff]
+    simp [rawAttachmentPrior]
+  have hs : L rawAttachmentPrior shortcut = (27 / 16) ^ 3 := by
+    unfold L
+    rw [likelihood_example _ predicts_shortcut_iff]
+    simp [rawAttachmentPrior, chain_ne_shortcut.symm]
+  have hu {Φ : Network 3} (hΦ : ∀ k j, Predicts Φ k j ↔ k ≤ j) :
+      L uniform Φ = (27 / 16 + (27 / 16) ^ 2 + (27 / 16) ^ 3) / 3 := by
+    unfold L
+    rw [likelihood_example _ hΦ]
+    norm_num [uniform]
   refine ⟨closure_chain, closure_shortcut, chain_ne_shortcut, rawAttachmentPrior_nonneg,
-    rawAttachmentPrior_sum, not_closureInvariant_raw, effectDensity_example, likelihood_raw_chain,
-    likelihood_raw_shortcut, by norm_num, ?_, likelihood_uniform hpc, likelihood_uniform hps, ?_⟩
+    rawAttachmentPrior_sum, not_closureInvariant_raw, effectDensity_example, hc, hs, by norm_num,
+    ?_, hu predicts_chain_iff, hu predicts_shortcut_iff, ?_⟩
   · intro lam hlam
-    have hlam0 : 0 ≤ lam := by linarith [log_ratio_pos]
-    have hZ := evidenceSum_pos (lam := lam) (belief := fun a b => edgeValue (chain a b))
-      (likelihood_nonneg hπ hβ rawAttachmentPrior_nonneg)
-      (show 0 < likelihood (fun _ _ => (1 : ℝ) / 4) (fun _ => 0) (fun _ => 3)
-        rawAttachmentPrior chain by rw [likelihood_raw_chain]; norm_num)
-    refine ⟨log_posterior_lt hZ ?_ ?_, ?_, fun Φ => ?_⟩
-    · rw [likelihood_raw_shortcut, hprior_shortcut]
-      positivity
-    · rw [likelihood_raw_shortcut, hprior_shortcut, likelihood_raw_chain, hprior_chain, mul_one]
-      exact cube_exp_lt hlam
-    · rw [closure_chain]
-      exact chain_ne_shortcut.symm
-    · apply posterior_le_posterior hZ
-      by_cases hΦ : Φ = chain
-      · rw [hΦ]
-      rw [likelihood_raw_chain, hprior_chain, mul_one]
-      refine le_trans ?_ (cube_exp_lt hlam).le
-      exact mul_le_mul
-        (likelihood_example_le _ rawAttachmentPrior_nonneg rawAttachmentPrior_sum Φ)
-        (graphPrior_le_of_ne hlam0 hΦ) (graphPrior_pos _ _ _).le (by positivity)
+    obtain ⟨hlog, hmax⟩ := chain_posterior_bounds _ rawAttachmentPrior_nonneg
+      rawAttachmentPrior_sum hc.ge (lt_of_lt_of_eq (by norm_num) hs.symm) hlam
+    exact ⟨hlog, closure_chain ▸ chain_ne_shortcut.symm, hmax⟩
   · intro lam hlam
-    have hlam0 : 0 < lam := lt_of_lt_of_le log_ratio_pos hlam.le
-    have hL : (0 : ℝ) < (27 / 16 + (27 / 16) ^ 2 + (27 / 16) ^ 3) / 3 := by norm_num
-    have hZ := evidenceSum_pos (lam := lam) (belief := fun a b => edgeValue (chain a b))
-      (likelihood_nonneg hπ hβ hU0)
-      (show 0 < likelihood (fun _ _ => (1 : ℝ) / 4) (fun _ => 0) (fun _ => 3)
-        (fun _ _ _ => 1 / 3) chain by rw [likelihood_uniform hpc]; exact hL)
-    refine ⟨log_posterior_lt hZ ?_ ?_, fun Φ => ?_⟩
-    · rw [likelihood_uniform hps, hprior_shortcut]
-      positivity
-    · rw [likelihood_uniform hps, hprior_shortcut, likelihood_uniform hpc, hprior_chain]
-      have he : Real.exp (-lam) < 1 := by
-        rw [← Real.exp_zero]
-        exact Real.exp_lt_exp.2 (by linarith)
-      exact mul_lt_mul_of_pos_left he hL
-    · apply posterior_le_posterior hZ
-      by_cases hΦ : Φ = chain
-      · rw [hΦ]
-      rw [likelihood_uniform hpc, hprior_chain, mul_one]
-      refine le_trans ?_ (le_trans (cube_exp_lt hlam).le (by norm_num))
-      exact mul_le_mul (likelihood_example_le _ hU0 hU1 Φ)
-        (graphPrior_le_of_ne hlam0.le hΦ) (graphPrior_pos _ _ _).le (by positivity)
+    exact chain_posterior_bounds uniform (fun _ _ _ => by norm_num [uniform])
+      (fun _ _ => by simp [uniform]) (le_trans (by norm_num) (hu predicts_chain_iff).ge)
+      (lt_of_lt_of_eq (by norm_num) (hu predicts_shortcut_iff).symm) hlam
 
 /-- The nested effects model statement of `marginalLikelihood_regularization_closure` without the
 hypotheses that its proof does not use. For `n > 0` signaling genes, null mixture weights

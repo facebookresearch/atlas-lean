@@ -73,10 +73,7 @@ variable {n : ℕ} [Fintype α]
 /-- `FiniteWeight.marginal` on a `Finset` of nodes, as a sum over a decidable filter. -/
 theorem marginal_coe [DecidableEq α] (P : (Fin n → α) → ℝ) (S : Finset (Fin n)) (x' : Fin n → α) :
     marginal P ↑S x' = ∑ x with ∀ i ∈ S, x i = x' i, P x := by
-  unfold marginal
-  congr 1
-  ext x
-  simp
+  simp [marginal]
 
 /-- `FiniteWeight.CondIndep` for `Finset`s of nodes, with the unions taken in `Finset`. -/
 theorem condIndep_coe_iff {P : (Fin n → α) → ℝ} {X Y Z : Finset (Fin n)} :
@@ -109,23 +106,12 @@ theorem marginal_eq_sum_insert (P : (Fin n → α) → ℝ) {S : Finset (Fin n)}
   refine sum_congr rfl fun a _ => ?_
   rw [Finset.filter_filter]
   refine sum_congr (Finset.filter_congr fun x _ => ?_) fun _ _ => rfl
-  simp only [Finset.mem_insert, forall_eq_or_imp, Function.update_self]
-  have hne : ∀ j ∈ S, j ≠ i := fun j hj h => hi (h ▸ hj)
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2, fun j hj => by rw [h1 j hj, Function.update_of_ne (hne j hj)]⟩
-  · rintro ⟨h2, h1⟩
-    exact ⟨fun j hj => by rw [h1 j hj, Function.update_of_ne (hne j hj)], h2⟩
+  grind
 
 /-- Conditional independence is symmetric. -/
 theorem condIndep_symm {P : (Fin n → α) → ℝ} {X Y Z : Finset (Fin n)}
     (h : CondIndep P ↑X ↑Y ↑Z) : CondIndep P ↑Y ↑X ↑Z := by
-  classical
-  rw [condIndep_coe_iff] at h ⊢
-  intro x'
-  have := h x'
-  rw [Finset.union_comm Y X, mul_comm (marginal P ↑(Y ∪ Z) x')]
-  exact this
+  grind [condIndep_coe_iff]
 
 /-- Removing one variable `i ∉ Y` from the first set preserves conditional independence. -/
 private lemma condIndep_of_insert {P : (Fin n → α) → ℝ} {X Y Z : Finset (Fin n)} {i : Fin n}
@@ -135,25 +121,13 @@ private lemma condIndep_of_insert {P : (Fin n → α) → ℝ} {X Y Z : Finset (
   by_cases hiX : i ∈ X
   · rwa [Finset.insert_eq_of_mem hiX] at h
   by_cases hiZ : i ∈ Z
-  · intro x'
-    have := h x'
-    rwa [insert_union, insert_union, insert_eq_of_mem (mem_union_right _ hiZ), insert_union,
-      insert_eq_of_mem (mem_union_right _ hiZ)] at this
+  · grind
   intro x'
   have hi1 : i ∉ X ∪ Y ∪ Z := by simp [hiX, hiY, hiZ]
   have hi2 : i ∉ X ∪ Z := by simp [hiX, hiZ]
   rw [marginal_eq_sum_insert P hi1, marginal_eq_sum_insert P hi2, sum_mul, sum_mul]
   refine sum_congr rfl fun a _ => ?_
-  have := h (Function.update x' i a)
-  rw [insert_union, insert_union, insert_union] at this
-  have hz : marginal P ↑Z (Function.update x' i a) = marginal P ↑Z x' :=
-    marginal_congr_of_eqOn P Z fun j hj =>
-      Function.update_of_ne (fun h => hiZ (by rwa [h] at hj)) _ _
-  have hyz : marginal P ↑(Y ∪ Z) (Function.update x' i a) = marginal P ↑(Y ∪ Z) x' :=
-    marginal_congr_of_eqOn P _ fun j hj => Function.update_of_ne (fun h => by
-      subst h; rcases mem_union.1 hj with h | h <;> contradiction) _ _
-  rw [← hz, ← hyz]
-  exact this
+  grind [marginal_congr_of_eqOn]
 
 /-- **Decomposition**: if `X ⫫ Y | Z` then `X' ⫫ Y | Z` for `X' ⊆ X`. -/
 theorem condIndep_mono_left {P : (Fin n → α) → ℝ} {X X' Y Z : Finset (Fin n)}
@@ -164,13 +138,7 @@ theorem condIndep_mono_left {P : (Fin n → α) → ℝ} {X X' Y Z : Finset (Fin
     intro D
     induction D using Finset.induction_on with
     | empty => intro X' h _; simpa using h
-    | insert i D hiD ih =>
-      intro X' h hd
-      rw [union_insert] at h
-      have hiY : i ∉ Y := fun hy =>
-        Finset.disjoint_left.1 hd (mem_union_right _ (mem_insert_self i D)) hy
-      exact ih X' (condIndep_of_insert hiY h)
-        (hd.mono_left (union_subset_union_right (subset_insert i D)))
+    | insert i D _ ih => grind [condIndep_of_insert]
   rw [← union_sdiff_of_subset hX'] at h hXY
   exact key _ _ h hXY
 
@@ -252,18 +220,12 @@ private def DSepIn (A X Y Z : Finset (Fin n)) : Prop :=
 private lemma descIn_mono {A A' : Finset (Fin n)} (hA : A' ⊆ A) {i j : Fin n}
     (h : b.DescIn A' i j) : b.DescIn A i j := by
   unfold DescIn at h ⊢
-  induction h with
-  | refl => exact .refl
-  | tail _ hst ih => exact ih.tail ⟨hst.1, hA hst.2⟩
+  induction h <;> grind
 
 private lemma blockedIn_comm {A Z : Finset (Fin n)} {u m w : Fin n} :
     b.BlockedIn A Z u m w ↔ b.BlockedIn A Z w m u := by
   unfold BlockedIn
-  constructor <;> rintro (⟨h1, h2, h3⟩ | ⟨h1, h2⟩)
-  · exact Or.inl ⟨h2, h1, h3⟩
-  · exact Or.inr ⟨fun h => h1 ⟨h.2, h.1⟩, h2⟩
-  · exact Or.inl ⟨h2, h1, h3⟩
-  · exact Or.inr ⟨fun h => h1 ⟨h.2, h.1⟩, h2⟩
+  grind
 
 /-- Activity transfers to a larger subgraph and a conditioning set that agrees on the smaller
 subgraph. -/
@@ -299,13 +261,7 @@ private lemma activeIn_reverse {A Z : Finset (Fin n)} {p : List (Fin n)}
     fun v hv => h.2.1 v (List.mem_reverse.1 hv), fun i hi hb => ?_⟩
   simp only [List.length_reverse] at hi
   refine h.2.2 (p.length - 3 - i) (by omega) ?_
-  rw [blockedIn_comm]
-  simp only [List.getElem_reverse] at hb
-  have e0 : p.length - 1 - (i + 2) = p.length - 3 - i := by omega
-  have e1 : p.length - 1 - (i + 1) = p.length - 3 - i + 1 := by omega
-  have e2 : p.length - 1 - i = p.length - 3 - i + 2 := by omega
-  simp only [e0, e1, e2] at hb
-  exact hb
+  grind [blockedIn_comm]
 
 private lemma activeIn_append {A Z : Finset (Fin n)} {m : Fin n} {l₂ : List (Fin n)} :
     ∀ {l₁ : List (Fin n)}, b.ActiveIn A Z (l₁ ++ [m]) → b.ActiveIn A Z (m :: l₂) →
@@ -328,118 +284,75 @@ private lemma activeIn_append {A Z : Finset (Fin n)} {m : Fin n} {l₂ : List (F
       have := h1.2.2 0 (by simp)
       cases l₁ <;> simpa using this
 
-private lemma activeIn_forward {α : Type*} {n : ℕ} (b : BayesNet α n)
-    {A Z : Finset (Fin n)} {p : List (Fin n)} (hp : b.ActiveIn A Z p)
-    {i : ℕ} (hi : i + 1 < p.length) (he : b.Edge p[i] p[i + 1])
-    (hz : ∀ d, b.DescIn A p[i] d → d ∉ Z) (k : ℕ) (hik : i ≤ k)
-    (hk : k + 1 < p.length) : b.DescIn A p[i] p[k] ∧ b.Edge p[k] p[k + 1] := by
-  induction k, hik using Nat.le_induction with
-  | base => exact ⟨Relation.ReflTransGen.refl, he⟩
-  | succ k hik ih =>
-    obtain ⟨hd, he⟩ := ih (by omega)
-    have hd' : b.DescIn A p[i] p[k + 1] :=
-      hd.tail ⟨he, hp.2.1 _ (List.getElem_mem (by omega))⟩
-    refine ⟨hd', ?_⟩
-    obtain hforward | hback := List.isChain_iff_getElem.1 hp.1 (k + 1) hk
-    · exact hforward
-    · exact False.elim (hp.2.2 k (by omega)
-        (Or.inl ⟨he, hback, fun d hd => hz d (hd'.trans hd)⟩))
+/-- In an active walk with at least three nodes, the second node is not blocked between the first
+and the third. -/
+private lemma not_blockedIn {A Z : Finset (Fin n)} {u m w : Fin n} {l : List (Fin n)}
+    (h : b.ActiveIn A Z (u :: m :: w :: l)) : ¬b.BlockedIn A Z u m w :=
+  h.2.2 0 (by simp)
 
-private lemma activeIn_junction {α : Type*} {n : ℕ} (b : BayesNet α n)
-    {A Z : Finset (Fin n)} {p : List (Fin n)} (hp : b.ActiveIn A Z p)
-    {i j : ℕ} (hi : 0 < i) (hij : i < j) (hj : j + 1 < p.length)
-    (heq : p[i] = p[j]) : ¬b.BlockedIn A Z p[i - 1] p[j] p[j + 1] := by
-  have hbi : ¬b.BlockedIn A Z p[i - 1] p[i] p[i + 1] := by
-    simpa only [show i - 1 + 1 = i by omega, show i - 1 + 2 = i + 1 by omega]
-      using hp.2.2 (i - 1) (by omega)
-  have hbj : ¬b.BlockedIn A Z p[j - 1] p[j] p[j + 1] := by
-    simpa only [show j - 1 + 1 = j by omega, show j - 1 + 2 = j + 1 by omega]
-      using hp.2.2 (j - 1) (by omega)
-  rintro (⟨hl, hr, hz⟩ | ⟨hc, hz⟩)
-  · have hz' : ∀ d, b.DescIn A p[i] d → d ∉ Z := by simpa only [heq] using hz
-    have he : b.Edge p[i] p[i + 1] := by
-      obtain he | he := List.isChain_iff_getElem.1 hp.1 i (by omega)
-      · exact he
-      · exact False.elim (hbi (Or.inl ⟨by simpa only [heq] using hl, he, hz'⟩))
-    have hlast := (activeIn_forward b hp (by omega) he hz' (j - 1) (by omega)
-      (by omega)).2
-    have hlast' : b.Edge p[j - 1] p[j] := by
-      simpa only [show j - 1 + 1 = j by omega] using hlast
-    exact hbj (Or.inl ⟨hlast', hr, hz⟩)
-  · have hci : b.Edge p[i - 1] p[i] ∧ b.Edge p[i + 1] p[i] := by
-      by_contra h
-      exact hbi (Or.inr ⟨h, by simpa only [heq] using hz⟩)
-    have hcj : b.Edge p[j - 1] p[j] ∧ b.Edge p[j + 1] p[j] := by
-      by_contra h
-      exact hbj (Or.inr ⟨h, hz⟩)
-    exact hc ⟨by simpa only [heq] using hci.1, hcj.2⟩
+private lemma activeIn_right {A Z : Finset (Fin n)} {l₁ l₂ : List (Fin n)}
+    (h : b.ActiveIn A Z (l₁ ++ l₂)) : b.ActiveIn A Z l₂ := by
+  induction l₁ with
+  | nil => exact h
+  | cons a l ih => exact ih (b.activeIn_tail h)
 
-private lemma shortcut_get_left {β : Type*} (p : List β) {i j k : ℕ}
-    (hi : i ≤ p.length) (hk : k < i)
-    (h : k < (p.take i ++ p.drop j).length) : (p.take i ++ p.drop j)[k] = p[k] := by
-  rw [List.getElem_append_left (by simpa [List.length_take, Nat.min_eq_left hi] using hk)]
-  exact List.getElem_take
+private lemma activeIn_left {A Z : Finset (Fin n)} {l₁ l₂ : List (Fin n)}
+    (h : b.ActiveIn A Z (l₁ ++ l₂)) : b.ActiveIn A Z l₁ :=
+  List.reverse_reverse l₁ ▸ b.activeIn_reverse
+    (b.activeIn_right (l₁ := l₂.reverse) (List.reverse_append ▸ b.activeIn_reverse h))
 
-private lemma shortcut_get_right {β : Type*} (p : List β) {i j k : ℕ}
-    (hi : i ≤ p.length) (hk : i ≤ k)
-    (h : k < (p.take i ++ p.drop j).length) :
-    (p.take i ++ p.drop j)[k] = p[j + (k - i)]'(by
-      simp only [List.length_append, List.length_take, List.length_drop,
-        Nat.min_eq_left hi] at h
-      omega) := by
-  rw [List.getElem_append_right (by simpa [List.length_take, Nat.min_eq_left hi] using hk)]
-  simp only [List.getElem_drop, List.length_take, Nat.min_eq_left hi]
+/-- Let an active walk with at least one step start at `a`, with an edge out of `a`, and end at `e`.
+If no descendant of `a` through nodes of `A` (`a` itself included) lies in `Z`, then the last step
+is an edge into `e`. -/
+private lemma activeIn_forward {A Z : Finset (Fin n)} {e : Fin n} :
+    ∀ (l : List (Fin n)) (a : Fin n), b.ActiveIn A Z (a :: l ++ [e]) →
+      (∀ d, b.DescIn A a d → d ∉ Z) → (∀ w ∈ (l ++ [e]).head?, b.Edge a w) →
+      ∃ u ∈ (a :: l).getLast?, b.Edge u e
+  | [], a, _, _, he => ⟨a, by simp, he e (by simp)⟩
+  | c :: l, a, h, hz, he => by
+    have hac : b.Edge a c := he c (by simp)
+    have h : b.ActiveIn A Z (a :: c :: (l ++ [e])) := h
+    have ht := b.activeIn_tail h
+    have hdc : b.DescIn A a c := .single ⟨hac, ht.2.1 c (by simp)⟩
+    obtain ⟨u, hu, hue⟩ := activeIn_forward l c ht (fun d hd => hz d (hdc.trans hd)) fun w hw => by
+      obtain ⟨t, ht'⟩ := List.head?_eq_some_iff.1 hw
+      rw [ht'] at h ht
+      exact (List.isChain_cons_cons.1 ht.1).1.resolve_right fun hwc =>
+        b.not_blockedIn h (Or.inl ⟨hac, hwc, fun d hd => hz d (hdc.trans hd)⟩)
+    exact ⟨u, by simpa [List.getLast?_cons_cons] using hu, hue⟩
 
-private lemma activeIn_shortcut {α : Type*} {n : ℕ} (b : BayesNet α n)
-    {A Z : Finset (Fin n)} {p : List (Fin n)} (hp : b.ActiveIn A Z p)
-    {i j : ℕ} (hij : i < j) (hj : j < p.length) (heq : p[i] = p[j]) :
-    b.ActiveIn A Z (p.take i ++ p.drop j) := by
-  have hi : i ≤ p.length := by omega
-  have hlen : (p.take i ++ p.drop j).length = i + (p.length - j) := by
-    simp [List.length_take, Nat.min_eq_left hi]
-  refine ⟨List.isChain_iff_getElem.2 ?_, ?_, ?_⟩
-  · intro k hk
-    rw [hlen] at hk
-    by_cases hki : k + 1 < i
-    · rw [shortcut_get_left p hi (by omega), shortcut_get_left p hi hki]
-      exact List.isChain_iff_getElem.1 hp.1 k (by omega)
-    · by_cases hki' : k < i
-      · have hnext : k + 1 = i := by omega
-        rw [shortcut_get_left p hi hki', shortcut_get_right p hi (by omega)]
-        simp only [hnext, Nat.sub_self, Nat.add_zero, ← heq]
-        simpa only [hnext] using List.isChain_iff_getElem.1 hp.1 k (by omega)
-      · rw [shortcut_get_right p hi (by omega), shortcut_get_right p hi (by omega)]
-        simp only [show j + (k + 1 - i) = j + (k - i) + 1 by omega]
-        exact List.isChain_iff_getElem.1 hp.1 (j + (k - i)) (by omega)
-  · intro v hv
-    apply hp.2.1 v
-    obtain hv | hv := List.mem_append.1 hv
-    · exact List.mem_of_mem_take hv
-    · exact List.mem_of_mem_drop hv
-  · intro k hk
-    rw [hlen] at hk
-    by_cases hki : k + 2 < i
-    · rw [shortcut_get_left p hi (by omega), shortcut_get_left p hi (by omega),
-        shortcut_get_left p hi hki]
-      exact hp.2.2 k (by omega)
-    · by_cases hki' : k + 1 < i
-      · have hnext : k + 2 = i := by omega
-        rw [shortcut_get_left p hi (by omega), shortcut_get_left p hi hki',
-          shortcut_get_right p hi (by omega)]
-        simp only [hnext, Nat.sub_self, Nat.add_zero, ← heq]
-        simpa only [hnext] using hp.2.2 k (by omega)
-      · by_cases hki'' : k < i
-        · rw [shortcut_get_left p hi hki'', shortcut_get_right p hi (by omega),
-            shortcut_get_right p hi (by omega)]
-          simp only [show j + (k + 1 - i) = j by omega,
-            show j + (k + 2 - i) = j + 1 by omega]
-          simp only [show k = i - 1 by omega]
-          exact activeIn_junction b hp (by omega) hij (by omega) heq
-        · rw [shortcut_get_right p hi (by omega), shortcut_get_right p hi (by omega),
-            shortcut_get_right p hi (by omega)]
-          simp only [show j + (k + 1 - i) = j + (k - i) + 1 by omega,
-            show j + (k + 2 - i) = j + (k - i) + 2 by omega]
-          exact hp.2.2 (j + (k - i)) (by omega)
+/-- If a node `v` occurs twice in an active walk, then removing the nodes after one occurrence, up
+to and including a later one, leaves an active walk. -/
+private lemma activeIn_shortcut {A Z : Finset (Fin n)} {l₁ l₂ l₃ : List (Fin n)} {v : Fin n}
+    (h : b.ActiveIn A Z (l₁ ++ v :: (l₂ ++ v :: l₃))) : b.ActiveIn A Z (l₁ ++ v :: l₃) := by
+  have h1 : b.ActiveIn A Z (l₁ ++ [v]) := b.activeIn_left (l₂ := l₂ ++ v :: l₃) (by simpa using h)
+  have h3 : b.ActiveIn A Z (v :: l₃) := b.activeIn_right (l₁ := l₁ ++ v :: l₂) (by simpa using h)
+  have h2 : b.ActiveIn A Z (v :: l₂ ++ [v]) :=
+    b.activeIn_left (l₂ := l₃) (b.activeIn_right (l₁ := l₁) (by simpa using h))
+  refine b.activeIn_append h1 h3 fun u w hu hw hb => ?_
+  obtain ⟨s, rfl⟩ := List.getLast?_eq_some_iff.1 hu
+  obtain ⟨t, rfl⟩ := List.head?_eq_some_iff.1 hw
+  -- the node `m₁` after the first `v` and the node `m₂` before the second one
+  obtain ⟨m₁, r₁, e₁⟩ : ∃ m₁ r₁, l₂ ++ [v] = m₁ :: r₁ := by cases l₂ <;> simp
+  obtain ⟨r₂, m₂, e₂⟩ : ∃ r₂ m₂, v :: l₂ = r₂ ++ [m₂] :=
+    ⟨_, _, (List.dropLast_append_getLast (List.cons_ne_nil v l₂)).symm⟩
+  have hA : ¬b.BlockedIn A Z u v m₁ := by
+    have e : l₂ ++ v :: w :: t = (l₂ ++ [v]) ++ w :: t := by simp
+    rw [e, e₁, List.append_assoc] at h
+    exact b.not_blockedIn (b.activeIn_right h)
+  have hB : ¬b.BlockedIn A Z m₂ v w := by
+    have e : s ++ [u] ++ v :: (l₂ ++ v :: w :: t) = s ++ [u] ++ (v :: l₂) ++ v :: w :: t := by simp
+    rw [e, e₂, ← List.append_assoc, List.append_assoc _ [m₂]] at h
+    exact b.not_blockedIn (b.activeIn_right h)
+  rcases hb with ⟨huv, hwv, hz⟩ | ⟨hc, hz⟩
+  · obtain ⟨m, hm, hmv⟩ := b.activeIn_forward l₂ v h2 hz fun x hx => by
+      rw [List.cons_append, e₁] at h2
+      obtain rfl : m₁ = x := by simpa [e₁] using hx
+      exact (List.isChain_cons_cons.1 h2.1).1.resolve_right fun hm => hA (Or.inl ⟨huv, hm, hz⟩)
+    obtain rfl : m₂ = m := by simpa [e₂] using hm
+    exact hB (Or.inl ⟨hmv, hwv, hz⟩)
+  · exact hc ⟨(not_not.1 fun h => hA (Or.inr ⟨h, hz⟩)).1,
+      (not_not.1 fun h => hB (Or.inr ⟨h, hz⟩)).2⟩
 
 /-- An active walk from `x` to `y` can be shortened to an active path (no repeated node). -/
 private theorem exists_path_of_activeIn {A Z : Finset (Fin n)} {p : List (Fin n)}
@@ -450,36 +363,16 @@ private theorem exists_path_of_activeIn {A Z : Finset (Fin n)} {p : List (Fin n)
   | ind l ih =>
     by_cases hn : p.Nodup
     · exact ⟨p, ⟨hn, hp.1, hx, hy⟩, hp⟩
-    · have hrepeated : ∃ i j : ℕ, ∃ hi : i < p.length, ∃ hj : j < p.length,
-          i < j ∧ p[i] = p[j] := by
-        rw [List.nodup_iff_injective_getElem] at hn
-        simp only [Function.Injective, not_forall] at hn
-        obtain ⟨i, j, heq, hne⟩ := hn
-        have hne' : i.val ≠ j.val := fun h => hne (Fin.ext h)
-        obtain hij | hji := lt_or_gt_of_ne hne'
-        · exact ⟨i.val, j.val, i.isLt, j.isLt, hij, heq⟩
-        · exact ⟨j.val, i.val, j.isLt, i.isLt, hji, heq.symm⟩
-      obtain ⟨i, j, hi, hj, hij, heq⟩ := hrepeated
-      let q := p.take i ++ p.drop j
-      have hq : b.ActiveIn A Z q := activeIn_shortcut b hp hij hj heq
-      have hshort : q.length < l := by
-        simp only [q, List.length_append, List.length_take, List.length_drop,
-          Nat.min_eq_left hi.le]
-        omega
-      have hxq : q.head? = some x := by
-        dsimp [q]
-        by_cases hi0 : i = 0
-        · subst i
-          rw [List.take_zero, List.nil_append, List.head?_drop,
-            List.getElem?_eq_getElem hj, ← heq]
-          simpa only [List.head?_eq_getElem?, List.getElem?_eq_getElem hi] using hx
-        · rw [List.head?_append, List.head?_take, ite_eq_right hi0, hx]
-          rfl
-      have hyq : q.getLast? = some y := by
-        dsimp [q]
-        rw [List.getLast?_append, List.getLast?_drop, ite_eq_right (Nat.not_le_of_lt hj), hy]
-        rfl
-      exact ih q.length hshort hq hxq hyq rfl
+    obtain ⟨v, hv⟩ := List.exists_duplicate_iff_not_nodup.2 hn
+    obtain ⟨r₁, r₂, rfl, h1, h2⟩ := List.cons_sublist_iff.1 (List.duplicate_iff_sublist.1 hv)
+    obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem h1
+    obtain ⟨l₃, l₄, rfl⟩ := List.append_of_mem (List.singleton_sublist.1 h2)
+    refine ih _ ?_ (b.activeIn_shortcut (l₁ := l₁) (l₂ := l₂ ++ l₃) (v := v) (l₃ := l₄)
+      (by simpa using hp)) ?_ ?_ rfl
+    · simp at hlen ⊢; omega
+    · cases l₁ <;> simpa using hx
+    · rw [← List.append_assoc, List.getLast?_append_cons] at hy
+      rwa [List.getLast?_append_cons]
 
 private lemma dSepIn_mono {A A' X X' Y Y' Z Z' : Finset (Fin n)} (hA : A' ⊆ A) (hZ' : Z' ⊆ Z)
     (hZ : ∀ m ∈ A', m ∈ Z → m ∈ Z') (hX : X' ⊆ X) (hY : Y' ⊆ Y) (h : b.DSepIn A X Y Z) :
@@ -579,14 +472,8 @@ private lemma dSepIn_erase_of_mem_cond {A X Y Z Ps : Finset (Fin n)} {s : Fin n}
     subst hu' hw'
     rcases hb with ⟨-, -, h3⟩ | ⟨h3, -⟩
     exacts [h3 s .refl hsZ, h3 ⟨hws, hus⟩]
-  have hWh : (σ ++ s :: π).head? = some x := by
-    cases σ with
-    | nil => simp at hσh
-    | cons a l => simpa using hσh
-  have hWl : (σ ++ s :: π).getLast? = some y := by
-    cases π with
-    | nil => simp at hπl
-    | cons a l => simpa [List.getLast?_append] using hπl
+  have hWh : (σ ++ s :: π).head? = some x := by grind
+  have hWl : (σ ++ s :: π).getLast? = some y := by grind
   obtain ⟨q, hq, hqa⟩ := b.exists_path_of_activeIn hW hWh hWl
   exact h x hx y hy q hq hqa
 
@@ -639,11 +526,7 @@ private lemma ancProd_split [Fintype α] [DecidableEq α] {B S : Finset (Fin n)}
   swap
   · rw [ite_eq_right (mt hcond.1 hc), ite_eq_right hc, mul_zero]
   have hpas : b.paVal s (e (a, y)) = b.paVal s (e (a', y)) := by
-    funext i
-    have hi : Fin.castLE s.2.le i ≠ s := fun h => by
-      have : (i : Fin s).val = s.val := by simpa using congrArg Fin.val h
-      exact absurd this (Nat.ne_of_lt i.1.2)
-    simp only [paVal, he, funSplitAt_symm_of_ne s _ y hi]
+    grind [paVal, funSplitAt_symm_of_ne]
   have hrest : ∏ j ∈ univ.erase s, (if j ∈ B then
         (b.cpt j (b.paVal j (e (a, y)))).weights (e (a, y) j) else (Fintype.card α : ℝ)⁻¹) =
       ∏ j ∈ univ.erase s, (if j ∈ B.erase s then
@@ -653,14 +536,7 @@ private lemma ancProd_split [Fintype α] [DecidableEq α] {B S : Finset (Fin n)}
     simp only [mem_erase, hjs, ne_eq, not_false_eq_true, true_and]
     split_ifs with hjB
     · have hpa : b.paVal j (e (a, y)) = b.paVal j (e (a', y)) := by
-        funext i
-        have hi : Fin.castLE j.2.le i ≠ s := by
-          intro h
-          have hv : (i : Fin j).val = s.val := by simpa using congrArg Fin.val h
-          refine hch j hjB ⟨by rw [← hv]; exact i.1.2, ?_⟩
-          convert i.2 using 1
-          exact Fin.ext hv.symm
-        simp only [paVal, he, funSplitAt_symm_of_ne s _ y hi]
+        grind [paVal, Edge, funSplitAt_symm_of_ne]
       rw [hpa, he, funSplitAt_symm_of_ne s a y hjs, funSplitAt_symm_of_ne s a' y hjs]
     · rfl
   rw [ite_eq_left (hcond.2 hc), ite_eq_left hc, ancProd, ← mul_prod_erase univ _ (mem_univ s),
@@ -684,9 +560,7 @@ private lemma marginal_ancProd_erase [Fintype α] {B : Finset (Fin n)}
     sum_congr rfl fun a _ =>
       b.ancProd_split (fun j hj => hch j (mem_of_mem_erase hj)) hsS x' y a a₀,
     ← sum_mul, ← sum_mul, erase_idem]
-  simp only [hsB, ite_true, notMem_erase, ite_false]
-  rw [(b.cpt s _).total_of_fintype, sum_const, card_univ, nsmul_eq_mul,
-    mul_inv_cancel₀ (by exact_mod_cast Fintype.card_ne_zero)]
+  simp_all
 
 /-- Fixing in addition the value of a node `s ∈ A` with no child in `A`, whose parents are in
 `S`, multiplies the marginal by the table of `s`. -/
@@ -713,9 +587,7 @@ private lemma marginal_ancProd_insert [Fintype α] {A : Finset (Fin n)}
     mul_inv_cancel₀ (by exact_mod_cast Fintype.card_ne_zero), one_mul]
   split_ifs with hc
   · have hpas : b.paVal s ((Equiv.funSplitAt s α).symm (x' s, y)) = b.paVal s x' := by
-      funext i
-      have hi : Fin.castLE s.2.le i ∈ S := hpa _ ⟨by simp, by simp⟩
-      exact hc _ hi
+      grind [paVal, Edge]
     rw [hpas]
   · simp
 
@@ -726,19 +598,7 @@ private lemma condIndep_ancProd_insert [Fintype α] {A : Finset (Fin n)}
     (hsB : s ∉ B) (hsY : s ∉ Y) (hsZ : s ∉ Z) (hpa : ∀ i, b.Edge i s → i ∈ B ∪ Z)
     (h : CondIndep (b.ancProd (A.erase s)) ↑B ↑Y ↑Z) :
     CondIndep (b.ancProd A) ↑(insert s B) ↑Y ↑Z := by
-  classical
-  rw [condIndep_coe_iff] at h ⊢
-  intro x'
-  have h1 : s ∉ B ∪ Y ∪ Z := by simp [hsB, hsY, hsZ]
-  have h2 : s ∉ B ∪ Z := by simp [hsB, hsZ]
-  have h3 : s ∉ Y ∪ Z := by simp [hsY, hsZ]
-  rw [insert_union, insert_union, insert_union,
-    marginal_ancProd_insert b hs hch h1 (fun i hi => by
-      rcases mem_union.1 (hpa i hi) with h | h <;> simp [h]) x',
-    marginal_ancProd_insert b hs hch h2 hpa x',
-    marginal_ancProd_erase b hch hsZ x', marginal_ancProd_erase b hch h3 x']
-  have := h x'
-  linear_combination (b.cpt s (b.paVal s x')).weights (x' s) * this
+  grind [condIndep_coe_iff, marginal_ancProd_insert, marginal_ancProd_erase]
 
 /-- **The law of an ancestral set depends only on its tables**: for an ancestral set `A` and
 `S ⊆ A`, the marginals of the joint on `S` are those of `ancProd A`. -/
@@ -768,9 +628,7 @@ theorem marginal_joint_eq_ancProd [Fintype α] {A : Finset (Fin n)}
           obtain ⟨hlt, _⟩ := hE
           exact absurd h1 (not_le.2 hlt)
       rw [marginal_ancProd_erase b hch (fun h => hsA (hS h)) x']
-      refine ih (B.erase s) (fun i hi => mem_erase.2 ⟨fun h => hsA (h ▸ hi), hAB hi⟩) ?_
-      rw [erase_sdiff_comm, card_erase_of_mem hsBA, hc]
-      rfl
+      grind
   rw [← b.ancProd_univ]
   exact key _ univ (subset_univ A) rfl
 
@@ -816,19 +674,14 @@ private theorem condIndep_ancProd [Fintype α] (A : Finset (Fin n))
     have hsub : ∀ T ⊆ A, s ∉ T → T ⊆ A.erase s := fun T hT hsT i hi =>
       mem_erase.2 ⟨fun h => hsT (h ▸ hi), hT hi⟩
     have hnn : ∀ x, 0 ≤ b.ancProd A x := fun x => prod_nonneg fun j _ => by
-      split_ifs
-      · exact (b.cpt j _).nonneg _
-      · positivity
+      split_ifs <;> simp
     have hss : ¬b.Edge s s := fun hE => lt_irrefl _ hE.1
     set Ps := univ.filter fun i => b.Edge i s ∧ i ∉ Z with hPsdef
     have hPs : ∀ i ∈ Ps, b.Edge i s ∧ i ∉ Z := fun i hi => (mem_filter.1 hi).2
     have hPsA : Ps ⊆ A.erase s := fun i hi => mem_erase.2
       ⟨fun h => hss (h ▸ (hPs i hi).1), hA (hPs i hi).1 hs⟩
     have hsPs : s ∉ Ps := fun h => hss (hPs s h).1
-    have hpa : ∀ i, b.Edge i s → i ∈ Ps ∪ Z := fun i hi => by
-      by_cases hiZ : i ∈ Z
-      · exact mem_union_right _ hiZ
-      · exact mem_union_left _ (mem_filter.2 ⟨mem_univ _, hi, hiZ⟩)
+    have hpa : ∀ i, b.Edge i s → i ∈ Ps ∪ Z := by grind
     -- the case of a sink in the first set
     have caseX : ∀ X Y : Finset (Fin n), X ⊆ A → Y ⊆ A → Disjoint X Z → Disjoint Y Z →
         b.DSepIn A X Y Z → s ∈ X → CondIndep (b.ancProd A) ↑X ↑Y ↑Z := by
@@ -842,15 +695,10 @@ private theorem condIndep_ancProd [Fintype α] (A : Finset (Fin n))
         ⟨hXZ.mono_left (erase_subset s X), disjoint_left.2 fun i hi hiZ => (hPs i hi).2 hiZ⟩
       have hci := IH _ Y Z hBA (hsub Y hY hsY) (hsub Z hZ hsZ) hBZ hYZ hB
       have hsB : s ∉ X.erase s ∪ Ps := by simp [hsPs]
-      have h2 := b.condIndep_ancProd_insert hs hch hsB hsY hsZ (fun i hi => by
-        rcases mem_union.1 (hpa i hi) with h' | h'
-        · exact mem_union_left _ (mem_union_right _ h')
-        · exact mem_union_right _ h') hci
+      have h2 := b.condIndep_ancProd_insert hs hch hsB hsY hsZ (by simp_all) hci
       refine condIndep_mono_left h2 (fun i hi => ?_)
         (disjoint_insert_left.2 ⟨hsY, b.dSepIn_disjoint hBA hB⟩)
-      by_cases his : i = s
-      · exact his ▸ mem_insert_self _ _
-      · exact mem_insert_of_mem (mem_union_left _ (mem_erase.2 ⟨his, hi⟩))
+      by_cases his : i = s <;> simp_all
     by_cases hsX : s ∈ X
     · exact caseX X Y hX hY hXZ hYZ h hsX
     by_cases hsY : s ∈ Y
@@ -876,17 +724,10 @@ private theorem condIndep_ancProd [Fintype α] (A : Finset (Fin n))
         have hdXY : Disjoint (insert s (X ∪ Ps)) Y :=
           disjoint_insert_left.2 ⟨hsY, b.dSepIn_disjoint hXPA hd⟩
         have hsub' : X ∪ {s} ⊆ insert s (X ∪ Ps) := fun i hi => by
-          rcases mem_union.1 hi with hi | hi
-          · exact mem_insert_of_mem (mem_union_left _ hi)
-          · rw [mem_singleton.1 hi]; exact mem_insert_self _ _
+          rcases mem_union.1 hi with hi | hi <;> simp_all
         have h4 := condIndep_weak_union hnn (condIndep_mono_left h2 hsub' hdXY)
           (hdXY.mono_left hsub')
-        have hZe : Z.erase s ∪ {s} = Z := by
-          ext i
-          by_cases his : i = s
-          · subst his; simp [hsZ]
-          · simp [his]
-        rwa [hZe] at h4
+        simp_all
       rcases b.dSepIn_erase_of_mem_cond hs hch hsZ (hPsA.trans (erase_subset s A)) hPs h with
         hd | hd
       · exact caseZ X Y hX hY hsX hsY hXZ hYZ hd
@@ -896,11 +737,7 @@ private theorem condIndep_ancProd [Fintype α] (A : Finset (Fin n))
       rw [condIndep_coe_iff] at hci ⊢
       intro x'
       have h1 : s ∉ X ∪ Y ∪ Z := by simp [hsX, hsY, hsZ]
-      have h2 : s ∉ X ∪ Z := by simp [hsX, hsZ]
-      have h3 : s ∉ Y ∪ Z := by simp [hsY, hsZ]
-      rw [marginal_ancProd_erase b hch h1, marginal_ancProd_erase b hch h2,
-        marginal_ancProd_erase b hch h3, marginal_ancProd_erase b hch hsZ]
-      exact hci x'
+      grind [marginal_ancProd_erase]
 
 /-- The global Markov property for `Finset`s of nodes; `condIndep_of_dSeparated` is the
 statement for arbitrary sets of nodes. -/
@@ -911,9 +748,7 @@ theorem condIndep_of_dSeparated_finset [Fintype α] {X Y Z : Finset (Fin n)}
   have hdesc : ∀ {i j : Fin n}, b.DescIn univ i j → b.IsDescendant i j := by
     intro i j hij
     unfold DescIn at hij
-    induction hij with
-    | refl => exact .refl
-    | tail _ hst ih => exact ih.tail hst.1
+    induction hij <;> grind [IsDescendant]
   have hd : b.DSepIn univ X Y Z := fun x hx y hy p hp ha => by
     obtain ⟨i, hi, hb⟩ := h x hx y hy p hp
     refine ha.2.2 i hi ?_

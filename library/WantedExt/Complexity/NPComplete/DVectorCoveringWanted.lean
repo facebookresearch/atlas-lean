@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DVectorCoveringDefs
+public import CSLibExt.Complexity.NPComplete.DVectorCoveringSatDecPolyManyOneRedDVectorCovering
 
 @[expose] public section
 
@@ -70,14 +71,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted dVectorCovering_mem_NP :
     dVectorCoveringDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to D-VECTOR COVERING (list of vectors).** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM D-VECTOR COVERING; Assmann,
-Johnson, Kleitman and Leung (1984). -/
-public theorem_wanted satDec_polyManyOneRed_dVectorCovering :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec dVectorCoveringDec
 
 end MetaMathlibExt.Complexity.NPComplete.DVectorCovering

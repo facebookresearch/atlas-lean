@@ -343,32 +343,6 @@ private theorem summable_tterm (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) (hc :
       rwa [Nat.cofinite_eq_atTop]
     exact Summable.of_norm_bounded_eventually hsum hevC
 
--- k-form eventual bound for the Pochhammer ratio itself
-private theorem AC_event_bound (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) (hc : 0 < c) :
-    ∃ KAC : ℝ, 0 ≤ KAC ∧ ∀ᶠ k : ℕ in atTop,
-      |(ascPochhammer ℝ k).eval A / (ascPochhammer ℝ k).eval C|
-        ≤ KAC * (k : ℝ) ^ (-c) := by
-  obtain ⟨M, hMpos, hevM⟩ := poch_ratio_rpow_bound A C c hA hC
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hevM
-  have hKnn : (0 : ℝ) ≤ M * 2 ^ c :=
-    mul_nonneg hMpos.le (Real.rpow_nonneg (by norm_num) _)
-  refine ⟨M * 2 ^ c, hKnn, ?_⟩
-  filter_upwards [eventually_ge_atTop (max 2 (N + 1))] with k hk
-  have hk2 : 2 ≤ k := le_trans (le_max_left _ _) hk
-  have hkN : N + 1 ≤ k := le_trans (le_max_right _ _) hk
-  have hsub : k - 1 + 1 = k := by omega
-  have hcastsub : (((k - 1 : ℕ)) : ℝ) = (k : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
-  have hkm1 : N ≤ k - 1 := by omega
-  have hb := hN (k - 1) hkm1
-  rw [hsub] at hb
-  rw [hcastsub] at hb
-  have h1 := rpow_neg_sub_le k hk2 c hc
-  calc |(ascPochhammer ℝ k).eval A / (ascPochhammer ℝ k).eval C|
-      ≤ M * ((k : ℝ) - 1) ^ (-c) := hb
-    _ ≤ M * (2 ^ c * (k : ℝ) ^ (-c)) := mul_le_mul_of_nonneg_left h1 hMpos.le
-    _ = (M * 2 ^ c) * (k : ℝ) ^ (-c) := by ring
-
 private theorem vterm_succ (A C β : ℝ) (k : ℕ) : vterm A C β (k + 1) =
     (ascPochhammer ℝ (k + 1)).eval A * (ascPochhammer ℝ k).eval (β + 1) /
     ((ascPochhammer ℝ k).eval C * (Nat.factorial k : ℝ)) := rfl

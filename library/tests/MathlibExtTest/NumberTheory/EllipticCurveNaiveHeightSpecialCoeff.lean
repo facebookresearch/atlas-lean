@@ -14,7 +14,7 @@ open MetaMathlibExt
 
 -- A nonintegral point on the curve with equal coefficients.
 example : ¬ Height.mulHeight ![(1 / 4 : ℚ), 31 / 8, 1] < (3 : ℝ) ^ ((1 : ℝ) / 3) := by
-  convert (naiveHeight_lower_bound_of_special_coeff 12 12 (by decide)).1
+  convert (naiveHeight_lower_bound_of_special_coeff 12 12).1
     rfl (1 / 4) (31 / 8) (by norm_num) using 1
   norm_num
 
@@ -24,7 +24,7 @@ example (u v : ℚ) (hP : v ^ 2 = u ^ 3 + 8 * u - 8) :
       u = 1 ∧ (v = 1 ∨ v = -1) := by
   constructor
   · intro hs
-    apply (naiveHeight_lower_bound_of_special_coeff 8 (-8) (by decide)).2.1 rfl u v
+    apply (naiveHeight_lower_bound_of_special_coeff 8 (-8)).2.1 rfl u v
     · simpa [sub_eq_add_neg] using hP
     · norm_num
       exact hs
@@ -43,7 +43,7 @@ example (u v : ℚ) (hP : v ^ 2 = u ^ 3 - 8 * u) :
     Height.mulHeight ![u, v, 1] < (2 : ℝ) ^ ((1 : ℝ) / 3) ↔ u = 0 ∧ v = 0 := by
   constructor
   · intro hs
-    apply (naiveHeight_lower_bound_of_special_coeff (-8) 0 (by decide)).2.2.1 rfl u v
+    apply (naiveHeight_lower_bound_of_special_coeff (-8) 0).2.2.1 rfl u v
     · push_cast
       linarith only [hP]
     · norm_num
@@ -55,5 +55,5 @@ example (u v : ℚ) (hP : v ^ 2 = u ^ 3 - 8 * u) :
 
 -- A nonintegral point with zero linear coefficient.
 example : ¬ Height.mulHeight ![(1 / 4 : ℚ), -33 / 8, 1] < (17 / 3 : ℝ) ^ ((1 : ℝ) / 3) := by
-  simpa using (naiveHeight_lower_bound_of_special_coeff 0 17 (by decide)).2.2.2
+  simpa using (naiveHeight_lower_bound_of_special_coeff 0 17).2.2.2
     rfl (1 / 4) (-33 / 8) (by norm_num)

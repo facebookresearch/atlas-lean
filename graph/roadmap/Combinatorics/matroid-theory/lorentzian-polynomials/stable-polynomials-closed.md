@@ -3,12 +3,9 @@
 For all natural numbers $n$ and $d$, the set $S^d_n$ of homogeneous stable polynomials of degree
 $d$ in $\mathbb{R}[w_1, \dots, w_n]$ with nonnegative coefficients is a closed subset of the space
 $H^d_n$ of homogeneous polynomials of degree $d$ in $\mathbb{R}[w_1, \dots, w_n]$, with the
-Euclidean topology on coefficients.
-
-## Depends on
-
-- [Homogeneous polynomials of degree $d$](h.md)
-- [Stable homogeneous polynomials with nonnegative coefficients](s.md)
+Euclidean topology on coefficients. The zero polynomial belongs to $H^d_n$ for every $d$ and
+counts as stable. A nonzero polynomial is stable exactly when it does not vanish at any tuple
+$(z_1, \dots, z_n) \in \mathbb{C}^n$ with $\operatorname{Im} z_i > 0$ for every $i$.
 
 ## Sources
 

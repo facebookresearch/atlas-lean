@@ -123,157 +123,94 @@ theorem exec_while_true_some {k : Nat} {guard : BExp} {body : Cmd}
       exec k (.while guard body) m := by
   simp [exec, hg, hb]
 
+/-- If running `c` from `s` with fuel `k` returns `t`, then `BigStep c s t` holds and running
+`c` from `s` with any fuel `j ≥ k` also returns `t`. -/
+private theorem exec_spec {k j : Nat} {c : Cmd} {s t : State} (hle : k ≤ j)
+    (h : exec k c s = some t) : BigStep c s t ∧ exec j c s = some t := by
+  induction k generalizing j c s t with
+  | zero => simp at h
+  | succ k ih =>
+    cases j with
+    | zero => simp at hle
+    | succ j =>
+      have hk := Nat.le_of_succ_le_succ hle
+      cases c with
+      | skip =>
+        rw [exec_skip, Option.some.injEq] at h
+        subst t
+        exact ⟨.skip _, exec_skip⟩
+      | assign =>
+        rw [exec_assign, Option.some.injEq] at h
+        subst t
+        exact ⟨.assign _ _ _, exec_assign⟩
+      | seq a b =>
+        cases ha : exec k a s with
+        | none => simp [exec_seq_none ha] at h
+        | some m =>
+          rw [exec_seq_some ha] at h
+          obtain ⟨da, ea⟩ := ih hk ha
+          obtain ⟨db, eb⟩ := ih hk h
+          exact ⟨.seq da db, (exec_seq_some ea).trans eb⟩
+      | ite g a b =>
+        cases hg : g.eval s with
+        | true =>
+          rw [exec_ite_true hg] at h ⊢
+          exact (ih hk h).imp_left (.iteTrue hg)
+        | false =>
+          rw [exec_ite_false hg] at h ⊢
+          exact (ih hk h).imp_left (.iteFalse hg)
+      | «while» g b =>
+        cases hg : g.eval s with
+        | false =>
+          rw [exec_while_false hg, Option.some.injEq] at h
+          subst t
+          exact ⟨.whileFalse hg, exec_while_false hg⟩
+        | true =>
+          cases hb : exec k b s with
+          | none => simp [exec_while_true_none hg hb] at h
+          | some m =>
+            rw [exec_while_true_some hg hb] at h
+            obtain ⟨db, eb⟩ := ih hk hb
+            obtain ⟨dl, el⟩ := ih hk h
+            exact ⟨.whileTrue hg db dl, (exec_while_true_some hg eb).trans el⟩
+
 /-- Soundness: a successful fuelled execution witnesses a canonical
 `BigStep` derivation for the same command and states. -/
 theorem exec_sound {fuel : Nat} {c : Cmd} {s t : State}
-    (h : exec fuel c s = some t) : BigStep c s t := by
-  revert c s t
-  induction fuel with
-  | zero =>
-      intro c s t h
-      simp [exec_zero] at h
-  | succ k ih =>
-      intro c s t h
-      cases c with
-      | skip =>
-          rw [exec_skip] at h
-          simp at h
-          subst h
-          exact BigStep.skip _
-      | assign name value =>
-          rw [exec_assign] at h
-          simp at h
-          subst h
-          exact BigStep.assign _ _ _
-      | seq first second =>
-          cases hfirst : exec k first s with
-          | none =>
-              rw [exec_seq_none hfirst] at h
-              simp at h
-          | some m =>
-              rw [exec_seq_some hfirst] at h
-              exact BigStep.seq (ih hfirst) (ih h)
-      | ite guard thenBranch elseBranch =>
-          cases hguard : guard.eval s with
-          | true =>
-              rw [exec_ite_true hguard] at h
-              exact BigStep.iteTrue hguard (ih h)
-          | false =>
-              rw [exec_ite_false hguard] at h
-              exact BigStep.iteFalse hguard (ih h)
-      | «while» guard body =>
-          cases hguard : guard.eval s with
-          | true =>
-              cases hbody : exec k body s with
-              | none =>
-                  rw [exec_while_true_none hguard hbody] at h
-                  simp at h
-              | some m =>
-                  rw [exec_while_true_some hguard hbody] at h
-                  exact BigStep.whileTrue hguard (ih hbody) (ih h)
-          | false =>
-              rw [exec_while_false hguard] at h
-              simp at h
-              subst h
-              exact BigStep.whileFalse hguard
+    (h : exec fuel c s = some t) : BigStep c s t :=
+  (exec_spec le_rfl h).1
 
 /-- Successful-result monotonicity: success at some fuel persists at
 every larger fuel with the same final state. -/
 theorem exec_mono {f₁ f₂ : Nat} {c : Cmd} {s t : State}
     (hle : f₁ ≤ f₂) (h : exec f₁ c s = some t) :
-    exec f₂ c s = some t := by
-  revert f₂ c s t
-  induction f₁ with
-  | zero =>
-      intro f₂ c s t hle h
-      simp [exec_zero] at h
-  | succ k ih =>
-      intro f₂ c s t hle h
-      cases f₂ with
-      | zero =>
-          simp at hle
-      | succ j =>
-          have hkj : k ≤ j := Nat.le_of_succ_le_succ hle
-          cases c with
-          | skip =>
-              rw [exec_skip] at h ⊢
-              exact h
-          | assign name value =>
-              rw [exec_assign] at h ⊢
-              exact h
-          | seq first second =>
-              cases hfirst : exec k first s with
-              | none =>
-                  rw [exec_seq_none hfirst] at h
-                  simp at h
-              | some m =>
-                  rw [exec_seq_some hfirst] at h
-                  have hfirst' : exec j first s = some m :=
-                    ih hkj hfirst
-                  rw [exec_seq_some hfirst']
-                  exact ih hkj h
-          | ite guard thenBranch elseBranch =>
-              cases hguard : guard.eval s with
-              | true =>
-                  rw [exec_ite_true hguard] at h ⊢
-                  exact ih hkj h
-              | false =>
-                  rw [exec_ite_false hguard] at h ⊢
-                  exact ih hkj h
-          | «while» guard body =>
-              cases hguard : guard.eval s with
-              | true =>
-                  cases hbody : exec k body s with
-                  | none =>
-                      rw [exec_while_true_none hguard hbody] at h
-                      simp at h
-                  | some m =>
-                      rw [exec_while_true_some hguard hbody] at h
-                      have hbody' : exec j body s = some m :=
-                        ih hkj hbody
-                      rw [exec_while_true_some hguard hbody']
-                      exact ih hkj h
-              | false =>
-                  rw [exec_while_false hguard] at h ⊢
-                  exact h
+    exec f₂ c s = some t :=
+  (exec_spec hle h).2
 
 /-- Completeness: every canonical `BigStep` derivation succeeds at
 some fuel, via maxima of premise fuels plus one. -/
 theorem exists_fuel_of_bigStep {c : Cmd} {s t : State}
     (h : BigStep c s t) : ∃ fuel, exec fuel c s = some t := by
   induction h with
-  | skip s =>
-      exact ⟨0 + 1, exec_skip⟩
-  | assign s name value =>
-      exact ⟨0 + 1, exec_assign⟩
-  | seq _ _ ihfirst ihsecond =>
-      obtain ⟨f₁, hf₁⟩ := ihfirst
-      obtain ⟨f₂, hf₂⟩ := ihsecond
-      refine ⟨max f₁ f₂ + 1, ?_⟩
-      have e₁ := exec_mono (Nat.le_max_left f₁ f₂) hf₁
-      have e₂ := exec_mono (Nat.le_max_right f₁ f₂) hf₂
-      rw [exec_seq_some e₁]
-      exact e₂
-  | iteTrue hguard _ ih =>
-      obtain ⟨f, hf⟩ := ih
-      refine ⟨f + 1, ?_⟩
-      rw [exec_ite_true hguard]
-      exact hf
-  | iteFalse hguard _ ih =>
-      obtain ⟨f, hf⟩ := ih
-      refine ⟨f + 1, ?_⟩
-      rw [exec_ite_false hguard]
-      exact hf
-  | whileFalse hguard =>
-      exact ⟨0 + 1, exec_while_false hguard⟩
-  | whileTrue hguard _ _ ihbody ihloop =>
-      obtain ⟨fb, hfb⟩ := ihbody
-      obtain ⟨fl, hfl⟩ := ihloop
-      refine ⟨max fb fl + 1, ?_⟩
-      have e₁ := exec_mono (Nat.le_max_left fb fl) hfb
-      have e₂ := exec_mono (Nat.le_max_right fb fl) hfl
-      rw [exec_while_true_some hguard e₁]
-      exact e₂
+  | skip => exact ⟨1, exec_skip⟩
+  | assign => exact ⟨1, exec_assign⟩
+  | seq _ _ ih₁ ih₂ =>
+    obtain ⟨k, hk⟩ := ih₁
+    obtain ⟨j, hj⟩ := ih₂
+    exact ⟨max k j + 1, (exec_seq_some (exec_mono (Nat.le_max_left k j) hk)).trans
+      (exec_mono (Nat.le_max_right k j) hj)⟩
+  | iteTrue hg _ ih =>
+    obtain ⟨k, hk⟩ := ih
+    exact ⟨k + 1, (exec_ite_true hg).trans hk⟩
+  | iteFalse hg _ ih =>
+    obtain ⟨k, hk⟩ := ih
+    exact ⟨k + 1, (exec_ite_false hg).trans hk⟩
+  | whileFalse hg => exact ⟨1, exec_while_false hg⟩
+  | whileTrue hg _ _ ih₁ ih₂ =>
+    obtain ⟨k, hk⟩ := ih₁
+    obtain ⟨j, hj⟩ := ih₂
+    exact ⟨max k j + 1, (exec_while_true_some hg (exec_mono (Nat.le_max_left k j) hk)).trans
+      (exec_mono (Nat.le_max_right k j) hj)⟩
 
 end Cslib.IMP
 

@@ -6,4 +6,4 @@ format. The field width is zero if $n+s ≤ 1$; no counts are included in the pa
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact length of this payload, excluding the dimensions, is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The exact length of this payload, excluding the dimensions, is proved here.

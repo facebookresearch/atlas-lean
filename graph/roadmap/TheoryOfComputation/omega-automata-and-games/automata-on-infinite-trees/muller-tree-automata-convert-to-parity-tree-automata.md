@@ -2,15 +2,7 @@
 
 For every [Muller tree automaton](infinite-tree-automata-model/muller-tree-automata/muller-tree-automaton.md) one can construct a
 [parity tree automaton](infinite-tree-automata-model/parity-tree-automata/parity-tree-automaton.md) accepting the same infinite trees;
-conversely, every parity tree automaton has a Muller tree automaton accepting the same trees. The construction runs the given Muller
-automaton and keeps, in its state, the order of the latest visits to the states of that automaton together with the position of the
-last change (an order vector with hit); the hit position, together with whether the set of states listed from it onwards belongs to
-the Muller accepting family $\mathcal{F}$, provides the parity index.
-
-## Depends on
-
-- [Muller accepted language](infinite-tree-automata-model/muller-tree-automata/language.md)
-- [Parity accepted language](infinite-tree-automata-model/parity-tree-automata/language.md)
+conversely, every parity tree automaton has a Muller tree automaton accepting the same trees.
 
 ## Sources
 

@@ -83,144 +83,41 @@ theorem winProb_batchCollisionGame_le {K M Y R : Type*} [Fintype K] [Nonempty K]
   have hK : (0 : ℝ) < Fintype.card K := by exact_mod_cast Fintype.card_pos
   have hR : (0 : ℝ) < Fintype.card R := by exact_mod_cast Fintype.card_pos
   have hQ : (0 : ℝ) < Q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne Q)
-  have hKne : (Fintype.card K : ℝ) ≠ 0 := ne_of_gt hK
-  have hRne : (Fintype.card R : ℝ) ≠ 0 := ne_of_gt hR
-  have hQne : (Q : ℝ) ≠ 0 := ne_of_gt hQ
-  have hcount : 2 * (Finset.univ.filter fun kr : K × R => ∃ x ∈ A kr.2, ∃ y ∈ A kr.2,
-      x ≠ y ∧ valid x ∧ valid y ∧ H kr.1 x = H kr.1 y).card
-      ≤ (Finset.univ.filter fun kr : K × (R × Fin Q × Fin Q) =>
-        (pairOfBatch Q m₀ A kr.2).1 ≠ (pairOfBatch Q m₀ A kr.2).2 ∧
-        valid (pairOfBatch Q m₀ A kr.2).1 ∧ valid (pairOfBatch Q m₀ A kr.2).2 ∧
-        H kr.1 (pairOfBatch Q m₀ A kr.2).1 =
-          H kr.1 (pairOfBatch Q m₀ A kr.2).2).card := by
-    rw [Finset.card_filter, Finset.card_filter]
-    simp only [Fintype.sum_prod_type, Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro k _
-    apply Finset.sum_le_sum
-    intro r _
-    by_cases hbr : ∃ x ∈ A r, ∃ y ∈ A r,
-      x ≠ y ∧ valid x ∧ valid y ∧ H k x = H k y
-    · rw [ite_eq_left hbr]
-      have hfib : (∑ i : Fin Q, ∑ j : Fin Q,
-          (if (pairOfBatch Q m₀ A (r, (i, j))).1 ≠ (pairOfBatch Q m₀ A (r, (i, j))).2 ∧
-          valid (pairOfBatch Q m₀ A (r, (i, j))).1 ∧
-          valid (pairOfBatch Q m₀ A (r, (i, j))).2 ∧
-          H k (pairOfBatch Q m₀ A (r, (i, j))).1 = H k (pairOfBatch Q m₀ A (r, (i, j))).2
-          then 1 else 0))
-          = (Finset.univ.filter fun ij : Fin Q × Fin Q =>
-            (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ≠
-              (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-            valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ∧
-            valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-            H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 =
-              H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2).card := by
-        rw [Finset.card_filter, Fintype.sum_prod_type]
-      rw [hfib]
-      obtain ⟨x, hxm, y, hym, hne, hvx, hvy, hcol⟩ := hbr
-      obtain ⟨a, ha⟩ := List.get_of_mem hxm
-      obtain ⟨b, hb⟩ := List.get_of_mem hym
-      have hia : (A r).getD a.val m₀ = x := by
-        rw [List.getD_eq_getElem _ _ a.isLt, ← List.get_eq_getElem, ha]
-      have hib : (A r).getD b.val m₀ = y := by
-        rw [List.getD_eq_getElem _ _ b.isLt, ← List.get_eq_getElem, hb]
-      set ia : Fin Q := ⟨a.val, lt_of_lt_of_le a.isLt (hA r)⟩ with hia_def
-      set ib : Fin Q := ⟨b.val, lt_of_lt_of_le b.isLt (hA r)⟩ with hib_def
-      have hia' : (A r).getD ia.val m₀ = x := hia
-      have hib' : (A r).getD ib.val m₀ = y := hib
-      have habv : a.val = b.val → False := by
-        intro habv
-        apply hne
-        rw [← hia, ← hib, habv]
-      have hab : ia ≠ ib := by
-        intro hcon
-        have hval : ia.val = ib.val := congrArg Fin.val hcon
-        have habv' : a.val = b.val := hval
-        exact habv habv'
-      have hmem1 : (ia, ib) ∈ Finset.univ.filter fun ij : Fin Q × Fin Q =>
-          (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ≠
-            (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-          valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ∧
-          valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-          H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 =
-            H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 := by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        have e1 : (pairOfBatch Q m₀ A (r, (ia, ib))).1 = x := hia'
-        have e2 : (pairOfBatch Q m₀ A (r, (ia, ib))).2 = y := hib'
-        rw [e1, e2]
-        exact ⟨hne, hvx, hvy, hcol⟩
-      have hmem2 : (ib, ia) ∈ Finset.univ.filter fun ij : Fin Q × Fin Q =>
-          (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ≠
-            (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-          valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ∧
-          valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-          H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 =
-            H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 := by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        have e1 : (pairOfBatch Q m₀ A (r, (ib, ia))).1 = y := hib'
-        have e2 : (pairOfBatch Q m₀ A (r, (ib, ia))).2 = x := hia'
-        rw [e1, e2]
-        exact ⟨Ne.symm hne, hvy, hvx, hcol.symm⟩
-      have hnin : (ia, ib) ∉ ({(ib, ia)} : Finset (Fin Q × Fin Q)) := by
-        simp only [Finset.mem_singleton]
-        exact fun h => hab (Prod.ext_iff.mp h).1
-      have hcard2 : ({(ia, ib), (ib, ia)} : Finset (Fin Q × Fin Q)).card = 2 := by
-        rw [Finset.card_insert_of_notMem hnin, Finset.card_singleton]
-      calc (2 : ℕ) * 1 = ({(ia, ib), (ib, ia)} : Finset (Fin Q × Fin Q)).card := by
-            rw [hcard2]
-        _ ≤ (Finset.univ.filter fun ij : Fin Q × Fin Q =>
-            (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ≠
-              (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-            valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 ∧
-            valid (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2 ∧
-            H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).1 =
-              H k (pairOfBatch Q m₀ A (r, (ij.1, ij.2))).2).card := by
-          apply Finset.card_le_card
-          intro p hp
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-          rcases hp with rfl | rfl
-          · exact hmem1
-          · exact hmem2
-    · rw [ite_eq_right hbr, mul_zero]
-      exact Nat.zero_le _
-  have hmain : (2 : ℝ) * (Finset.univ.filter fun kr : K × R => ∃ x ∈ A kr.2, ∃ y ∈ A kr.2,
-      x ≠ y ∧ valid x ∧ valid y ∧ H kr.1 x = H kr.1 y).card
-      ≤ (Finset.univ.filter fun kr : K × (R × Fin Q × Fin Q) =>
-        (pairOfBatch Q m₀ A kr.2).1 ≠ (pairOfBatch Q m₀ A kr.2).2 ∧
-        valid (pairOfBatch Q m₀ A kr.2).1 ∧ valid (pairOfBatch Q m₀ A kr.2).2 ∧
-        H kr.1 (pairOfBatch Q m₀ A kr.2).1 =
-          H kr.1 (pairOfBatch Q m₀ A kr.2).2).card := by
-    exact_mod_cast hcount
-  have hfactor : (Q : ℝ) ^ 2 / 2 * ((Finset.univ.filter fun kr : K × (R × Fin Q × Fin Q) =>
-        (pairOfBatch Q m₀ A kr.2).1 ≠ (pairOfBatch Q m₀ A kr.2).2 ∧
-        valid (pairOfBatch Q m₀ A kr.2).1 ∧ valid (pairOfBatch Q m₀ A kr.2).2 ∧
-        H kr.1 (pairOfBatch Q m₀ A kr.2).1 =
-          H kr.1 (pairOfBatch Q m₀ A kr.2).2).card /
-        ((Fintype.card K : ℝ) * ((Fintype.card R : ℝ) * ((Q : ℝ) * (Q : ℝ)))))
-      = (Finset.univ.filter fun kr : K × (R × Fin Q × Fin Q) =>
-        (pairOfBatch Q m₀ A kr.2).1 ≠ (pairOfBatch Q m₀ A kr.2).2 ∧
-        valid (pairOfBatch Q m₀ A kr.2).1 ∧ valid (pairOfBatch Q m₀ A kr.2).2 ∧
-        H kr.1 (pairOfBatch Q m₀ A kr.2).1 =
-          H kr.1 (pairOfBatch Q m₀ A kr.2).2).card /
-        (2 * ((Fintype.card K : ℝ) * (Fintype.card R : ℝ))) := by
-    field_simp
-  rw [hfactor, div_le_iff₀
-    (mul_pos hK hR : (0 : ℝ) < (Fintype.card K : ℝ) * (Fintype.card R : ℝ))]
-  have hfactor2 : (Finset.univ.filter fun kr : K × (R × Fin Q × Fin Q) =>
-        (pairOfBatch Q m₀ A kr.2).1 ≠ (pairOfBatch Q m₀ A kr.2).2 ∧
-        valid (pairOfBatch Q m₀ A kr.2).1 ∧ valid (pairOfBatch Q m₀ A kr.2).2 ∧
-        H kr.1 (pairOfBatch Q m₀ A kr.2).1 =
-          H kr.1 (pairOfBatch Q m₀ A kr.2).2).card /
-        (2 * ((Fintype.card K : ℝ) * (Fintype.card R : ℝ))) *
-        ((Fintype.card K : ℝ) * (Fintype.card R : ℝ))
-      = (Finset.univ.filter fun kr : K × (R × Fin Q × Fin Q) =>
-        (pairOfBatch Q m₀ A kr.2).1 ≠ (pairOfBatch Q m₀ A kr.2).2 ∧
-        valid (pairOfBatch Q m₀ A kr.2).1 ∧ valid (pairOfBatch Q m₀ A kr.2).2 ∧
-        H kr.1 (pairOfBatch Q m₀ A kr.2).1 =
-          H kr.1 (pairOfBatch Q m₀ A kr.2).2).card / 2 := by
-    field_simp
-  rw [hfactor2]
-  linarith
+  field_simp
+  norm_cast
+  -- Sum over keys and coins, keeping the two positions together.
+  rw [Finset.card_filter, Finset.card_filter, Fintype.sum_prod_type, Fintype.sum_prod_type,
+    Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro k _
+  rw [Fintype.sum_prod_type, Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro r _
+  rw [← Finset.card_filter]
+  split
+  · rename_i hbr
+    obtain ⟨x, hx, y, hy, hne, hvx, hvy, hcol⟩ := hbr
+    let entry (i : Fin Q) := (A r).getD i.val m₀
+    have hindex (z : M) (hz : z ∈ A r) : ∃ i, entry i = z := by
+      obtain ⟨i, hi⟩ := List.get_of_mem hz
+      exact ⟨⟨i.val, lt_of_lt_of_le i.isLt (hA r)⟩, (List.getD_eq_getElem _ _ i.isLt).trans hi⟩
+    obtain ⟨i, hi⟩ := hindex x hx
+    obtain ⟨j, hj⟩ := hindex y hy
+    let winning := Finset.univ.filter fun p : Fin Q × Fin Q =>
+      entry p.1 ≠ entry p.2 ∧ valid (entry p.1) ∧ valid (entry p.2) ∧
+        H k (entry p.1) = H k (entry p.2)
+    have hmem {u v : Fin Q} {a b : M} (hu : entry u = a) (hv : entry v = b)
+        (h : a ≠ b ∧ valid a ∧ valid b ∧ H k a = H k b) : (u, v) ∈ winning := by
+      rw [← hu, ← hv] at h
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩
+    have hij : i ≠ j := by
+      intro e
+      apply hne
+      rw [← hi, ← hj, e]
+    change 1 < winning.card
+    exact Finset.one_lt_card.mpr ⟨(i, j), hmem hi hj ⟨hne, hvx, hvy, hcol⟩,
+      (j, i), hmem hj hi ⟨Ne.symm hne, hvy, hvx, hcol.symm⟩, fun h => hij (congrArg Prod.fst h)⟩
+  · simp
 
 end Cslib.Crypto.UniversalHashing
 
@@ -315,6 +212,12 @@ theorem isQueryBounded_prfReduction {KH M X T S : Type*} (H : KH → M → X)
   rw [prfReduction]
   exact OracleComp.isQueryBounded_reindex _ _ (hD ω.2)
 
+private theorem uniformOfFintype_map_reindex {α β γ : Type*} [finα : Fintype α] [neα : Nonempty α]
+    [finβ : Fintype β] [neβ : Nonempty β] (e : α ≃ β) (f : α → γ) :
+    (Cslib.Probability.PMF.uniformOfFintype α).map f =
+      (Cslib.Probability.PMF.uniformOfFintype β).map (f ∘ e.symm) := by
+  rw [← Cslib.Probability.PMF.uniformOfFintype_map_equiv e.symm, PMF.map_comp]
+
 /-- **The PRF adversary in the real world** (Boneh and Shoup, Game 0 in the proof of
 Theorem 7.7). For finite nonempty key and coin types, the real world of the PRF experiment for the
 composition `prfUhf H F` with distinguisher `D` is the real world of the PRF experiment for `F`
@@ -329,9 +232,7 @@ theorem prfReal_prfUhf {KH KF M X T S : Type*} [Fintype KH] [Nonempty KH] [Finty
       invFun := fun ω => ((ω.2.1, ω.1), ω.2.2)
       left_inv := by rintro ⟨⟨_, _⟩, _⟩; rfl
       right_inv := by rintro ⟨_, _, _⟩; rfl }
-  have hfun : (fun ω : (KH × KF) × S => (D ω.2).run fun m => F ω.1.2 (H ω.1.1 m)) =
-      (fun ω : KF × (KH × S) => (D ω.2.2).run fun m => F ω.1 (H ω.2.1 m)) ∘ e := rfl
-  rw [hfun, ← PMF.map_comp, Cslib.Probability.PMF.uniformOfFintype_map_equiv e]
+  exact uniformOfFintype_map_reindex e _
 
 /-- **The queries of an oracle algorithm, as its output.** For a list `pre` and an adaptive oracle
 algorithm `c`, `queryLog pre c` asks the queries of `c`, hands the answers to `c`, and outputs
@@ -360,37 +261,32 @@ def collisionFinder {M T S : Type*} [DecidableEq M] (Q : ℕ) (D : S → OracleC
     (ω : (Fin Q → T) × S) : List M :=
   OracleComp.runLazy ω.1 [] 0 LazySampling.Table.empty (queryLog [] (D ω.2))
 
-private theorem length_runLazy_queryLog_le {M T : Type*} [DecidableEq M] (Q : ℕ)
+private theorem runLazy_queryLog_spec {M T : Type*} [decM : DecidableEq M] {Q : ℕ}
     (t : Fin Q → T) : ∀ (q : ℕ) (c : OracleComp M T Bool),
     FreeM.IsQueryBounded q c → ∀ (pre : List M) (n : ℕ) (tab : LazySampling.Table M T),
-      pre.length + q ≤ Q → pre.length ≤ n →
-      (OracleComp.runLazy t [] n tab (queryLog pre c)).length ≤ Q
-  | _, .pure _, _, pre, _, _, hQ, _ => by
-    show pre.length ≤ Q
-    omega
-  | 0, .liftBind _ _, hc, _, _, _, _, _ => hc.elim
-  | q' + 1, .liftBind x k, hc, pre, n, tab, hQ, hn => by
-    have hqx : queryLog pre (.liftBind x k : OracleComp M T Bool) =
-        (.liftBind x fun y => queryLog (pre ++ [x]) (k y)) := rfl
-    rw [hqx]
+      let log := OracleComp.runLazy t [] n tab (queryLog pre c)
+      log.length ≤ pre.length + q ∧ (n + q ≤ Q → pre <+: log)
+  | _, .pure _, _, pre, _, _ => ⟨Nat.le_add_right _ _, fun _ => List.prefix_refl pre⟩
+  | 0, .liftBind _ _, hc, _, _, _ => hc.elim
+  | q + 1, .liftBind x k, hc, pre, n, tab => by
+    have step (a : T) (next : LazySampling.Table M T) :
+        let log := OracleComp.runLazy t [] (n + 1) next (queryLog (pre ++ [x]) (k a))
+        log.length ≤ pre.length + (q + 1) ∧ (n + (q + 1) ≤ Q → pre <+: log) := by
+      obtain ⟨hlen, hpre⟩ := runLazy_queryLog_spec t q (k a) (hc a) (pre ++ [x]) (n + 1) next
+      refine ⟨?_, fun hn => (List.prefix_append pre [x]).trans (hpre (by omega))⟩
+      simpa only [List.length_append, List.length_singleton, Nat.add_assoc, Nat.add_comm 1]
+        using hlen
+    rw [queryLog]
     cases hp : tab x with
     | some a =>
       rw [OracleComp.runLazy_liftBind_of_some t [] n _ hp]
-      exact length_runLazy_queryLog_le Q t q' (k a) (hc a) (pre ++ [x]) (n + 1) tab
-        (by simp only [List.length_append, List.length_cons, List.length_nil]; omega)
-        (by simp only [List.length_append, List.length_cons, List.length_nil]; omega)
+      exact step a tab
     | none =>
       by_cases hnQ : n < Q
       · rw [OracleComp.runLazy_liftBind_of_none t [] hnQ _ hp]
-        exact length_runLazy_queryLog_le Q t q' (k (t ⟨n, hnQ⟩)) (hc (t ⟨n, hnQ⟩))
-          (pre ++ [x]) (n + 1) _
-          (by simp only [List.length_append, List.length_cons, List.length_nil]; omega)
-          (by simp only [List.length_append, List.length_cons, List.length_nil]; omega)
-      · have hrw : OracleComp.runLazy t [] n tab
-            (.liftBind x fun y => queryLog (pre ++ [x]) (k y)) = [] := by
-          simp only [OracleComp.runLazy, hp, hnQ, dite_false]
-        rw [hrw]
-        exact Nat.zero_le Q
+        exact step (t ⟨n, hnQ⟩) _
+      · simp only [OracleComp.runLazy, hp, hnQ, dite_false, List.length_nil]
+        exact ⟨Nat.zero_le _, fun hn => by omega⟩
 
 /-- **The collision finder is a `Q`-query UHF adversary** (Boneh and Shoup, Theorem 7.7). If `D`
 makes at most `Q` queries along every path for every choice of its coins, then every list that
@@ -399,7 +295,8 @@ theorem length_collisionFinder_le {M T S : Type*} [DecidableEq M] (Q : ℕ)
     (D : S → OracleComp M T Bool) (hD : ∀ s, FreeM.IsQueryBounded Q (D s))
     (ω : (Fin Q → T) × S) : (collisionFinder Q D ω).length ≤ Q := by
   rw [collisionFinder]
-  exact length_runLazy_queryLog_le Q ω.1 Q (D ω.2) (hD ω.2) [] 0 _ (by simp) (by simp)
+  simpa only [List.length_nil, Nat.zero_add] using
+    (runLazy_queryLog_spec ω.1 Q (D ω.2) (hD ω.2) [] 0 LazySampling.Table.empty).1
 
 private theorem prfRand_eq_map_runLazy {X T S : Type*} [Fintype X] [DecidableEq X]
     [Fintype T] [Nonempty T] [Fintype S] [Nonempty S] {Q : ℕ}
@@ -408,49 +305,12 @@ private theorem prfRand_eq_map_runLazy {X T S : Type*} [Fintype X] [DecidableEq 
       (Cslib.Probability.PMF.uniformOfFintype ((Fin Q → T) × S)).map
         fun ω => OracleComp.runLazy ω.1 false 0 LazySampling.Table.empty (D ω.2) := by
   unfold Cslib.Crypto.PRF.prfRand
-  have hswap : (fun ω : (X → T) × S => (D ω.2).run ω.1)
-      = (fun ω : S × (X → T) => (D ω.1).run ω.2) ∘ Equiv.prodComm (X → T) S := rfl
-  rw [hswap, ← PMF.map_comp,
-    Cslib.Probability.PMF.uniformOfFintype_map_equiv (Equiv.prodComm (X → T) S),
-    uniformOfFintype_map_prod]
-  have hswap2 : (fun ω : (Fin Q → T) × S =>
-        OracleComp.runLazy ω.1 false 0 LazySampling.Table.empty (D ω.2))
-      = (fun ω : S × (Fin Q → T) =>
-        OracleComp.runLazy ω.2 false 0 LazySampling.Table.empty (D ω.1)) ∘
-        Equiv.prodComm (Fin Q → T) S := rfl
-  rw [hswap2, ← PMF.map_comp,
-    Cslib.Probability.PMF.uniformOfFintype_map_equiv (Equiv.prodComm (Fin Q → T) S),
-    uniformOfFintype_map_prod]
-  have hper : ∀ s : S, (Cslib.Probability.PMF.uniformOfFintype (X → T)).map
-        (fun f => (D s).run f) = (Cslib.Probability.PMF.uniformOfFintype (Fin Q → T)).map
-        fun t => OracleComp.runLazy t false 0 LazySampling.Table.empty (D s) :=
-    fun s => (OracleComp.map_runLazy_empty false (hD s)).symm
-  simp only [hper]
-
-private theorem exists_append_runLazy_queryLog {M T : Type*} [DecidableEq M] {Q : ℕ}
-    (t : Fin Q → T) : ∀ (q : ℕ) (c : OracleComp M T Bool),
-    FreeM.IsQueryBounded q c → ∀ (pre : List M) (n : ℕ) (tab : LazySampling.Table M T),
-      n + q ≤ Q →
-      ∃ suf, OracleComp.runLazy t [] n tab (queryLog pre c) = pre ++ suf
-  | _, .pure _, _, pre, _, _, _ => ⟨[], by
-    simp only [queryLog, OracleComp.runLazy, List.append_nil]⟩
-  | 0, .liftBind _ _, hc, _, _, _, _ => hc.elim
-  | q' + 1, .liftBind x k, hc, pre, n, tab, hnq => by
-    have hnQ : n < Q := by omega
-    have hqx : queryLog pre (.liftBind x k : OracleComp M T Bool) =
-        (.liftBind x fun y => queryLog (pre ++ [x]) (k y)) := rfl
-    rw [hqx]
-    cases hp : tab x with
-    | some a =>
-      rw [OracleComp.runLazy_liftBind_of_some t [] n _ hp]
-      obtain ⟨suf, hsuf⟩ := exists_append_runLazy_queryLog t q' (k a) (hc a) (pre ++ [x])
-        (n + 1) tab (by omega)
-      exact ⟨[x] ++ suf, by rw [hsuf, List.append_assoc]⟩
-    | none =>
-      rw [OracleComp.runLazy_liftBind_of_none t [] hnQ _ hp]
-      obtain ⟨suf, hsuf⟩ := exists_append_runLazy_queryLog t q' (k (t ⟨n, hnQ⟩))
-        (hc (t ⟨n, hnQ⟩)) (pre ++ [x]) (n + 1) _ (by omega)
-      exact ⟨[x] ++ suf, by rw [hsuf, List.append_assoc]⟩
+  rw [uniformOfFintype_map_reindex (Equiv.prodComm (X → T) S),
+    uniformOfFintype_map_reindex (Equiv.prodComm (Fin Q → T) S),
+    uniformOfFintype_map_prod, uniformOfFintype_map_prod]
+  congr 1
+  funext s
+  exact (OracleComp.map_runLazy_empty false (hD s)).symm
 
 private theorem runLazy_reindex_eq_of_noCollision {KH M X T : Type*} [DecidableEq M]
     [DecidableEq X] (H : KH → M → X) (k1 : KH) {Q : ℕ} (t : Fin Q → T) :
@@ -495,9 +355,9 @@ private theorem runLazy_reindex_eq_of_noCollision {KH M X T : Type*} [DecidableE
     | none =>
       rw [hqx, OracleComp.runLazy_liftBind_of_none t [] hnQ _ htm] at hnc
       have hncIH := hnc
-      obtain ⟨suf, hsuf⟩ := exists_append_runLazy_queryLog t q' (k (t ⟨n, hnQ⟩))
-        (hc (t ⟨n, hnQ⟩)) (pre ++ [x]) (n + 1) _ (by omega)
-      rw [hsuf] at hnc
+      obtain ⟨suf, hsuf⟩ := (runLazy_queryLog_spec t q' (k (t ⟨n, hnQ⟩))
+        (hc (t ⟨n, hnQ⟩)) (pre ++ [x]) (n + 1) _).2 (by omega)
+      rw [← hsuf] at hnc
       have hxR : x ∈ (pre ++ [x]) ++ suf := by simp
       have hpreR : ∀ m₀, m₀ ∈ pre → m₀ ∈ (pre ++ [x]) ++ suf := by
         intro m₀ hm₀
@@ -592,21 +452,11 @@ theorem prfAdvantage_prfUhf_le_batch {KH KF M X T S : Type*} [Fintype KH] [Nonem
         fun ω => OracleComp.runLazy ω.1 false 0 LazySampling.Table.empty (D ω.2.2) := by
     have hbase := prfRand_eq_map_runLazy D hD
     rw [hbase, uniformOfFintype_map_prod, uniformOfFintype_map_prod]
-    have hper : ∀ t : Fin Q → T,
-        (Cslib.Probability.PMF.uniformOfFintype (KH × S)).map
-          (fun p => OracleComp.runLazy t false 0 LazySampling.Table.empty (D p.2)) =
-          (Cslib.Probability.PMF.uniformOfFintype S).map
-          fun s => OracleComp.runLazy t false 0 LazySampling.Table.empty (D s) := by
-      intro t
-      have hswap_t : (fun p : KH × S => OracleComp.runLazy t false 0
-            LazySampling.Table.empty (D p.2))
-          = (fun q : S × KH => OracleComp.runLazy t false 0 LazySampling.Table.empty
-            (D q.1)) ∘ Equiv.prodComm KH S := rfl
-      rw [hswap_t, ← PMF.map_comp,
-        Cslib.Probability.PMF.uniformOfFintype_map_equiv (Equiv.prodComm KH S)]
-      exact uniformOfFintype_map_fst
-        fun s => OracleComp.runLazy t false 0 LazySampling.Table.empty (D s)
-    simp only [← hper]
+    congr 1
+    funext t
+    rw [uniformOfFintype_map_reindex (Equiv.prodComm KH S)]
+    exact (uniformOfFintype_map_fst (β := KH)
+      fun s => OracleComp.runLazy t false 0 LazySampling.Table.empty (D s)).symm
   have hdiff : advantage (Cslib.Crypto.PRF.prfRand (prfReduction H D))
       (Cslib.Crypto.PRF.prfRand D) ≤
       winProb (batchCollisionGame H (fun _ => True) (collisionFinder Q D)) := by
@@ -641,51 +491,16 @@ theorem prfAdvantage_prfUhf_le_batch {KH KF M X T S : Type*} [Fintype KH] [Nonem
             rw [show LazySampling.Table.empty (X := X) (Y := T) x = none from rfl] at h
             cases h)
           (fun m h => (h (hemptyM m)).elim) hnc)
-    have hbad : winProb ((Cslib.Probability.PMF.uniformOfFintype
-          ((Fin Q → T) × (KH × S))).map
-          (fun ω => @decide (∃ x ∈ collisionFinder Q D (ω.1, ω.2.2),
-            ∃ y ∈ collisionFinder Q D (ω.1, ω.2.2),
-            x ≠ y ∧ True ∧ True ∧ H ω.2.1 x = H ω.2.1 y)
-            (Classical.propDecidable _))) =
-          winProb (batchCollisionGame H (fun _ => True) (collisionFinder Q D)) := by
-      rw [winProb_map_uniform, winProb_batchCollisionGame]
-      let e : (Fin Q → T) × (KH × S) ≃ KH × ((Fin Q → T) × S) :=
-        { toFun := fun ω => (ω.2.1, (ω.1, ω.2.2))
-          invFun := fun ω => (ω.2.1, (ω.1, ω.2.2))
-          left_inv := by rintro ⟨_, _, _⟩; rfl
-          right_inv := by rintro ⟨_, _, _⟩; rfl }
-      rw [Fintype.card_congr e]
-      have hcard : (Finset.univ.filter fun ω : (Fin Q → T) × (KH × S) =>
-            (fun ω => @decide (∃ x ∈ collisionFinder Q D (ω.1, ω.2.2),
-              ∃ y ∈ collisionFinder Q D (ω.1, ω.2.2),
-              x ≠ y ∧ True ∧ True ∧ H ω.2.1 x = H ω.2.1 y)
-              (Classical.propDecidable _)) ω = true).card
-          = (Finset.univ.filter fun kr : KH × ((Fin Q → T) × S) =>
-            ∃ x ∈ collisionFinder Q D kr.2, ∃ y ∈ collisionFinder Q D kr.2,
-            x ≠ y ∧ (fun _ => True) x ∧ (fun _ => True) y ∧
-              H kr.1 x = H kr.1 y).card := by
-        refine Finset.card_bij' (fun ω _ => e ω) (fun q _ => e.symm q) ?_ ?_ ?_ ?_
-        · intro ω hω
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-            decide_eq_true_eq] at hω ⊢
-          obtain ⟨x, hx, y, hy, hne, heq⟩ := hω
-          exact ⟨x, hx, y, hy, hne, heq⟩
-        · intro q hq
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-            decide_eq_true_eq] at hq ⊢
-          obtain ⟨x, hx, y, hy, hne, heq⟩ := hq
-          exact ⟨x, hx, y, hy, hne, heq⟩
-        · intro ω _
-          exact e.left_inv ω
-        · intro q _
-          exact e.right_inv q
-      rw [hcard]
-      congr 1
-      congr 1
-      congr 1
-      ext kr
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact h.trans_eq hbad
+    refine h.trans_eq (congrArg winProb ?_)
+    let e : (Fin Q → T) × (KH × S) ≃ KH × ((Fin Q → T) × S) :=
+      { toFun := fun ω => (ω.2.1, (ω.1, ω.2.2))
+        invFun := fun ω => (ω.2.1, (ω.1, ω.2.2))
+        left_inv := by rintro ⟨_, _, _⟩; rfl
+        right_inv := by rintro ⟨_, _, _⟩; rfl }
+    rw [batchCollisionGame, uniformOfFintype_map_reindex e]
+    congr 1
+    funext ⟨k, t, s⟩
+    exact decide_eq_decide.mpr Iff.rfl
   linarith [htri, hdiff]
 
 /-- **PRF(UHF) composition** (Boneh and Shoup, Theorem 7.7, inequality (7.19)). Under the

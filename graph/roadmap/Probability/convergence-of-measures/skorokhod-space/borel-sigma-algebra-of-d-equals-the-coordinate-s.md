@@ -12,15 +12,14 @@ The terminal time must belong to $T_0$: for irrational $T$, the càdlàg path $f
 ## Proof depends on
 
 - [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Skorokhod space D([0,T],E) for a metric space E: J1 topology and embeddings](skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
+- [D([0,T],E) is Polish for Polish E](d-0-t-e-is-polish-for-polish-e.md)
+- [Pointwise limits of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)
+- [Borel σ-algebra of a countable product of second-countable spaces](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/borel-sets-of-countable-products/pi-borel-space.md)
 
 ## Expansion
 
-A full page must establish:
-
-- measurability of each $\pi_t$ for the Borel $\sigma$-algebra (one inclusion);
-- the reverse inclusion, using separability: every open ball of $D([0,T],E)$ is measurable for the evaluations at times in $T_0$, by approximating $d(x,\cdot)$ through right-continuity at times of $T_0$ and the value at $T$;
-- the uniqueness of laws from the $\pi$-$\lambda$ theorem applied to finite-dimensional cylinder sets;
-- the rational-times corollary and the counterexample at an irrational terminal time.
+First find the theorem in Billingsley's book cited below (not read; unverified). A good expansion gives a page to the partition of $[0,T]$ on which a càdlàg path oscillates by less than $\varepsilon$, and one to the approximation of a path by step functions on dyadic grids.
 
 ## Sources
 

@@ -1,5 +1,8 @@
 # Covariances of the site frequency spectrum
 - [Definition of a site-frequency count from branch mutations](sfs-count-as-branch-sum.md)
+- [Recursion for the size of a sampled Kingman lineage](kingman-lineage-size-recursion.md)
+- [Mean of a Kingman SFS entry as a sum over epochs](kingman-sfs-mean-by-epoch.md)
+- [Product Poisson law of frequency classes on a fixed Kingman tree](poisson-law-of-frequency-classes-on-a-fixed-tree.md)
 
 ## Conditional moments given the genealogy
 

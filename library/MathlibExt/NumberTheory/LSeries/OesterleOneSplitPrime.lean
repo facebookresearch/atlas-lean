@@ -85,9 +85,8 @@ If `p ≠ q` were two such primes, the numbers `p^a q^b` with `a + b ≤ m' = �
 most `U^{m'} ≤ √|D|/2`, and `ν_{p^a q^b} = ν_{p^a} ν_{q^b}` with `ν_{p^a} = 2` for `a ≥ 1`; so
 `∑_{n ≤ √|D|/2} ν_n ≥ 2m'² + 2m' + 1 > h`, contradicting `∑_{n ≤ √|D|/2} b_n ≤ h`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, Lemme 1, part 1 (p. 318), using §1.4 b)
-(p. 312). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, Lemme 1,
+part 1 (p. 318), using §1.4 b) (p. 312))][oesterle1985nombres]. -/
 theorem eq_of_kroneckerSym_eq_one_of_le_oesterleU {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     (hd : 4 < D.natAbs)

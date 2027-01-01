@@ -123,7 +123,7 @@ private theorem singular_gaussian_quadratic :
       ∫ x, ofLp x ⬝ᵥ K *ᵥ ofLp x ∂μ = 8 := by
   intro V K m μ
   have hv : V.PosSemidef := PosSemidef.diagonal (by intro i; fin_cases i <;> norm_num)
-  have hint := integrable_quadratic_multivariateGaussian m 0 V K hv
+  have hint := integrable_quadratic_multivariateGaussian m 0 V K
   have hq := integral_quadratic_multivariateGaussian m 0 V K hv
   simp only [sub_zero] at hint hq
   refine ⟨by norm_num [V, det_diagonal, Fin.prod_univ_succ], ?_, hint, ?_⟩

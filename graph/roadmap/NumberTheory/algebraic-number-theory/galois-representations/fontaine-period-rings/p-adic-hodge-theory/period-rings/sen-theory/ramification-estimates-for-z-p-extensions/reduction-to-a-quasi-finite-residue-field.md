@@ -1,6 +1,6 @@
 # Reduction of a totally ramified extension to a quasi-finite residue field
 
-This node is still to be broken down. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang whose residue field $k$ is algebraically closed, and $L/K$ a totally ramified finite Galois extension with group $G$. Then there are a quasi-finite field $k_0$ whose algebraic closure is $k$, a finite extension $K_1$ of $K_0 = W(k_0)[1/p]$ inside $K$, and a finite totally ramified Galois extension $L_1/K_1$ inside $L$ such that
+Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang whose residue field $k$ is algebraically closed, and $L/K$ a totally ramified finite Galois extension with group $G$. Then there are a quasi-finite field $k_0$ whose algebraic closure is $k$, a finite extension $K_1$ of $K_0 = W(k_0)[1/p]$ inside $K$, and a finite totally ramified Galois extension $L_1/K_1$ inside $L$ such that
 
 1. $K/K_1$ is unramified, so that $L_1$ and $K$ are linearly disjoint over $K_1$, and
 2. $L_1K = L$.
@@ -15,15 +15,13 @@ Then restriction to $L_1$ is an isomorphism $\operatorname{Gal}(L/K) \cong \oper
 ## Proof depends on
 
 - [Ramification groups after completed unramified base change](ramification-groups-after-completed-unramified-base-change.md), for the identification of the ramification groups along an unramified base change, by a generator of the rings of integers
-- the steps listed under Expansion
+- [Quasi-finite subfields of an algebraically closed field](../../../../../../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/quasi-finite-subfields-of-an-algebraically-closed-field.md), for the field $k_0$ and for the residue field of $K_1$
+- [Finite extensions of a complete field and of a dense Henselian subfield](../../../../../../../p-adic-numbers/roots-of-p-adic-polynomials/krasner-s-lemma/finite-extensions-over-a-dense-henselian-subfield.md), for the descent from $W(k)[1/p]$ to the union of the fields $W(k')[1/p]$ for the finite extensions $k'$ of $k_0$ in $k$
+- [Teichmüller expansion of Witt vectors over a perfect ring](../../ring-r-and-b-dr/witt-vectors-of-a-perfect-ring.md), for the density of this union in $W(k)[1/p]$
 
 ## Expansion
 
-A good expansion states and links:
-
-1. an algebraically closed field $k$ of characteristic $p$ is the algebraic closure of a quasi-finite subfield $k_0$ (Fontaine–Ouyang, proof of Proposition 1.85, p. 33, citing Serre, *Local Fields*, Ex. 3, p. 192);
-2. the descent of $L/K$ to a finite totally ramified extension $L_1/K_1$ with $K_1$ finite over $W(k_0)[1/p]$, $K/K_1$ unramified and $L_1K = L$ (there, citing Serre, *Local Fields*, Lemma 7, p. 89);
-3. a finite extension of a quasi-finite field is quasi-finite (there).
+The steps of the proof have pages. The statement rests only on Fontaine–Ouyang's book draft, cited below as context. The draft cites Serre, *Local Fields*, Ex. 3, p. 192, for the field $k_0$ and Lemma 7, p. 89, for the descent (not read; unverified).
 
 ## Sources
 

@@ -169,49 +169,31 @@ theorem div2_in_bounds_odd {l r : BinaryTree α} {x : α} {n : ℕ}
 theorem size_update1 {t : BinaryTree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≤ numNodes t)
     (x : α) : numNodes (update1 x n t) = numNodes t := by
   induction t generalizing n with
-  | nil => have h0 : numNodes (BinaryTree.nil : BinaryTree α) = 0 := rfl; omega
+  | nil => simp only [numNodes] at hn2; omega
   | node a l r ihl ihr =>
-    obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
-    by_cases hn1 : n = 1
-    · subst hn1; simp [update1, numNodes]
-    · by_cases hpar : n % 2 = 0
-      · have hd := div2_in_bounds_even h hn hn2 hpar
-        have h1 := ihl hbl (n := n / 2) hd.1 hd.2
-        have e : update1 x n (Node l a r)
-            = Node (update1 x (n / 2) l) a r := by simp [update1, hn1, hpar]
-        rw [e]; simp only [numNodes]; omega
-      · have hd := div2_in_bounds_odd h hn hn2 hn1 hpar
-        have h1 := ihr hbr (n := n / 2) hd.1 hd.2
-        have e : update1 x n (Node l a r)
-            = Node l a (update1 x (n / 2) r) := by simp [update1, hn1, hpar]
-        rw [e]; simp only [numNodes]; omega
+    obtain ⟨-, hbl, hbr⟩ := braun_node.mp h
+    rw [update1]
+    split_ifs with hn1 hpar
+    · rfl
+    · have hd := div2_in_bounds_even h hn hn2 hpar
+      simp only [numNodes, ihl hbl hd.1 hd.2]
+    · have hd := div2_in_bounds_odd h hn hn2 hn1 hpar
+      simp only [numNodes, ihr hbr hd.1 hd.2]
 
 /-- `braun_update1`: for a Braun tree, updating an in-range index preserves Braun-ness. -/
 theorem braun_update1 {t : BinaryTree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≤ numNodes t)
     (x : α) : braun (update1 x n t) := by
   induction t generalizing n with
-  | nil => have h0 : numNodes (BinaryTree.nil : BinaryTree α) = 0 := rfl; omega
+  | nil => simp only [numNodes] at hn2; omega
   | node a l r ihl ihr =>
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
-    by_cases hn1 : n = 1
-    · subst hn1
-      rw [show update1 x 1 (Node l a r) = Node l x r from by simp [update1]]
-      exact braun_node.mpr ⟨hsz, hbl, hbr⟩
-    · by_cases hpar : n % 2 = 0
-      · have hd := div2_in_bounds_even h hn hn2 hpar
-        have hsz' : numNodes (update1 x (n / 2) l) = numNodes l :=
-          size_update1 hbl hd.1 hd.2 x
-        have hb' : braun (update1 x (n / 2) l) := ihl hbl (n := n / 2) hd.1 hd.2
-        rw [show update1 x n (Node l a r)
-            = Node (update1 x (n / 2) l) a r from by simp [update1, hn1, hpar]]
-        exact braun_node.mpr ⟨by rw [hsz']; exact hsz, hb', hbr⟩
-      · have hd := div2_in_bounds_odd h hn hn2 hn1 hpar
-        have hsz' : numNodes (update1 x (n / 2) r) = numNodes r :=
-          size_update1 hbr hd.1 hd.2 x
-        have hb' : braun (update1 x (n / 2) r) := ihr hbr (n := n / 2) hd.1 hd.2
-        rw [show update1 x n (Node l a r)
-            = Node l a (update1 x (n / 2) r) from by simp [update1, hn1, hpar]]
-        exact braun_node.mpr ⟨by rw [hsz']; exact hsz, hbl, hb'⟩
+    rw [update1]
+    split_ifs with hn1 hpar
+    · exact h
+    · have hd := div2_in_bounds_even h hn hn2 hpar
+      exact braun_node.mpr ⟨by rwa [size_update1 hbl hd.1 hd.2], ihl hbl hd.1 hd.2, hbr⟩
+    · have hd := div2_in_bounds_odd h hn hn2 hn1 hpar
+      exact braun_node.mpr ⟨by rwa [size_update1 hbr hd.1 hd.2], hbl, ihr hbr hd.1 hd.2⟩
 
 /-- (11.1) `nth_list_lookup1`: for Braun trees, `lookup1 i t` is the
 `(i - 1)`-st element of `list t` (for `i ≥ 1`). -/
@@ -316,72 +298,25 @@ theorem lookup1_update1 {t : BinaryTree α} (h : braun t) {n : ℕ} (hn : 1 ≤ 
     (x : α) (m : ℕ) :
     lookup1 m (update1 x n t) = if n = m then some x else lookup1 m t := by
   induction t generalizing n m with
-  | nil => have h0 : numNodes (BinaryTree.nil : BinaryTree α) = 0 := rfl; omega
+  | nil => simp only [numNodes] at hn2; omega
   | node a l r ihl ihr =>
-    obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
-    by_cases hn1 : n = 1
-    · rw [hn1]
-      by_cases hm1 : m = 1
-      · subst hm1; simp [lookup1, update1]
-      · have h1m : (1 : ℕ) ≠ m := Ne.symm hm1
-        rw [ite_eq_right h1m,
-          show update1 x 1 (Node l a r) = Node l x r from by simp [update1]]
-        by_cases hmp : m % 2 = 0 <;> simp [lookup1, hm1, hmp]
-    · by_cases hnp : n % 2 = 0
-      · have hd := div2_in_bounds_even h hn hn2 hnp
-        by_cases hm1 : m = 1
-        · subst hm1
-          have e1 : update1 x n (Node l a r)
-              = Node (update1 x (n / 2) l) a r := by simp [update1, hn1, hnp]
-          rw [e1]; simp [lookup1, hn1]
-        · by_cases hmp : m % 2 = 0
-          · have h1 := ihl hbl (n := n / 2) hd.1 hd.2 (m / 2)
-            have e1 : update1 x n (Node l a r)
-                = Node (update1 x (n / 2) l) a r := by simp [update1, hn1, hnp]
-            have e2 : lookup1 m (Node (update1 x (n / 2) l) a r)
-                = lookup1 (m / 2) (update1 x (n / 2) l) := by simp [lookup1, hm1, hmp]
-            have e3 : lookup1 m (Node l a r) = lookup1 (m / 2) l := by
-              simp [lookup1, hm1, hmp]
-            rw [e1, e2, e3, h1]
-            by_cases hnm : n = m
-            · subst hnm; simp
-            · have hne : n / 2 ≠ m / 2 := by omega
-              rw [ite_eq_right hnm, ite_eq_right hne]
-          · have hne : n ≠ m := by omega
-            have e1 : update1 x n (Node l a r)
-                = Node (update1 x (n / 2) l) a r := by simp [update1, hn1, hnp]
-            have e2 : lookup1 m (Node (update1 x (n / 2) l) a r)
-                = lookup1 (m / 2) r := by simp [lookup1, hm1, hmp]
-            have e3 : lookup1 m (Node l a r) = lookup1 (m / 2) r := by
-              simp [lookup1, hm1, hmp]
-            rw [e1, e2, e3, ite_eq_right hne]
-      · have hd := div2_in_bounds_odd h hn hn2 hn1 hnp
-        by_cases hm1 : m = 1
-        · subst hm1
-          have e1 : update1 x n (Node l a r)
-              = Node l a (update1 x (n / 2) r) := by simp [update1, hn1, hnp]
-          rw [e1]; simp [lookup1, hn1]
-        · by_cases hmp : m % 2 = 0
-          · have hne : n ≠ m := by omega
-            have e1 : update1 x n (Node l a r)
-                = Node l a (update1 x (n / 2) r) := by simp [update1, hn1, hnp]
-            have e2 : lookup1 m (Node l a (update1 x (n / 2) r))
-                = lookup1 (m / 2) l := by simp [lookup1, hm1, hmp]
-            have e3 : lookup1 m (Node l a r) = lookup1 (m / 2) l := by
-              simp [lookup1, hm1, hmp]
-            rw [e1, e2, e3, ite_eq_right hne]
-          · have h1 := ihr hbr (n := n / 2) hd.1 hd.2 (m / 2)
-            have e1 : update1 x n (Node l a r)
-                = Node l a (update1 x (n / 2) r) := by simp [update1, hn1, hnp]
-            have e2 : lookup1 m (Node l a (update1 x (n / 2) r))
-                = lookup1 (m / 2) (update1 x (n / 2) r) := by simp [lookup1, hm1, hmp]
-            have e3 : lookup1 m (Node l a r) = lookup1 (m / 2) r := by
-              simp [lookup1, hm1, hmp]
-            rw [e1, e2, e3, h1]
-            by_cases hnm : n = m
-            · subst hnm; simp
-            · have hne : n / 2 ≠ m / 2 := by omega
-              rw [ite_eq_right hnm, ite_eq_right hne]
+    obtain ⟨-, hbl, hbr⟩ := braun_node.mp h
+    rw [update1]
+    split
+    next hn1 =>
+      subst n
+      simp only [lookup1, eq_comm (a := 1)]
+      split_ifs <;> rfl
+    next hn1 =>
+      split
+      next hpar =>
+        have hd := div2_in_bounds_even h hn hn2 hpar
+        simp only [lookup1, ihl hbl hd.1 hd.2]
+        split_ifs <;> first | rfl | omega
+      next hpar =>
+        have hd := div2_in_bounds_odd h hn hn2 hn1 hpar
+        simp only [lookup1, ihr hbr hd.1 hd.2]
+        split_ifs <;> first | rfl | omega
 
 /-- `list_update1`: for a Braun tree, the list of the tree updated at
 an in-range index `n` is the list with position `n - 1` set to `x`. -/
@@ -927,29 +862,10 @@ theorem Tlookup1_le (i : ℕ) (t : BinaryTree α) : Tlookup1 i t ≤ height t + 
   induction t generalizing i with
   | nil => simp [Tlookup1]
   | node x l r ihl ihr =>
-    by_cases hi1 : i = 1
-    · subst hi1
-      have e : Tlookup1 1 (Node l x r) = 1 := by simp [Tlookup1]
-      rw [e]
-      have hh : height (Node l x r) = max (height l) (height r) + 1 := rfl
-      omega
-    · by_cases hpar : i % 2 = 0
-      · have e : Tlookup1 i (Node l x r) = 1 + Tlookup1 (i / 2) l := by
-          simp [Tlookup1, hi1, hpar]
-        rw [e]
-        have hih := ihl (i / 2)
-        have hle : height l ≤ max (height l) (height r) := Nat.le_max_left _ _
-        have hh : height (Node l x r) = max (height l) (height r) + 1 := rfl
-        simp only [Node] at hh ⊢
-        omega
-      · have e : Tlookup1 i (Node l x r) = 1 + Tlookup1 (i / 2) r := by
-          simp [Tlookup1, hi1, hpar]
-        rw [e]
-        have hih := ihr (i / 2)
-        have hle : height r ≤ max (height l) (height r) := Nat.le_max_right _ _
-        have hh : height (Node l x r) = max (height l) (height r) + 1 := rfl
-        simp only [Node] at hh ⊢
-        omega
+    specialize ihl (i / 2)
+    specialize ihr (i / 2)
+    rw [Tlookup1, height]
+    split_ifs <;> omega
 
 /-- `Tupdate1 x i t`: running time of `update1 x i t` (1 per call). -/
 def Tupdate1 : α → ℕ → BinaryTree α → ℕ
@@ -961,32 +877,10 @@ def Tupdate1 : α → ℕ → BinaryTree α → ℕ
 
 /-- **(§11.3.2)** `update1` descends along one branch: `Tupdate1 x i t ≤ h t + 1`. -/
 theorem Tupdate1_le (x : α) (i : ℕ) (t : BinaryTree α) : Tupdate1 x i t ≤ height t + 1 := by
+  suffices Tupdate1 x i t = Tlookup1 i t from this.le.trans (Tlookup1_le i t)
   induction t generalizing i with
-  | nil => simp [Tupdate1]
-  | node x' l r ihl ihr =>
-    by_cases hi1 : i = 1
-    · subst hi1
-      have e : Tupdate1 x 1 (Node l x' r) = 1 := by simp [Tupdate1]
-      rw [e]
-      have hh : height (Node l x' r) = max (height l) (height r) + 1 := rfl
-      omega
-    · by_cases hpar : i % 2 = 0
-      · have e : Tupdate1 x i (Node l x' r) = 1 + Tupdate1 x (i / 2) l := by
-          simp [Tupdate1, hi1, hpar]
-        rw [e]
-        have hih := ihl (i / 2)
-        have hle : height l ≤ max (height l) (height r) := Nat.le_max_left _ _
-        have hh : height (Node l x' r) = max (height l) (height r) + 1 := rfl
-        simp only [Node] at hh ⊢
-        omega
-      · have e : Tupdate1 x i (Node l x' r) = 1 + Tupdate1 x (i / 2) r := by
-          simp [Tupdate1, hi1, hpar]
-        rw [e]
-        have hih := ihr (i / 2)
-        have hle : height r ≤ max (height l) (height r) := Nat.le_max_right _ _
-        have hh : height (Node l x' r) = max (height l) (height r) + 1 := rfl
-        simp only [Node] at hh ⊢
-        omega
+  | nil => rfl
+  | node a l r ihl ihr => simp only [Tupdate1, Tlookup1, ihl, ihr]
 
 /-- For a Braun tree, `h t + 1 ≤ ⌊log₂ |t|⌋ + 2` (Exercise 11.1's form):
 the bridge from height bounds to logarithmic bounds. -/

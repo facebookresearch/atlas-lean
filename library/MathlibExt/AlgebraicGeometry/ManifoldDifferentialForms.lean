@@ -24,7 +24,7 @@ back by the actual chart derivative. There is no selected operator called d.
 `ExteriorTheory` records the smoothness, linearity and `d² = 0` laws of this
 fixed formula on global forms as a hypothesis class; everything below that uses
 `d` is conditional on it. Its instance on every smooth manifold over `ℝ` or `ℂ`
-is requested in `WantedExt/AlgebraicGeometry/ManifoldDifferentialFormsWanted.lean`
+is proved in `MathlibExt/AlgebraicGeometry/ManifoldDifferentialFormsExteriorTheory.lean`
 (TauCetiProject/TauCeti at 62bbc0596dc3539d488232e4e924a338548ea0a9 proves the
 corresponding facts for its own form API in
 `TauCeti/Geometry/Manifold/DifferentialForm/`). The closed/exact quotient is

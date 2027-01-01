@@ -1,6 +1,6 @@
 # Sum of translates is completely reducible
 
-Let $F$ be a [field](../../../../Algebra/rings-and-fields/field.md), $G$ a [group](../../../../GroupTheory/group-basics/group.md), $N$ a [normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md) of $G$, and $V$ an [irreducible](../../../../Algebra/modules/simple-module.md) $FG$-module. Suppose $V$ contains an irreducible $FN$-[submodule](../../../../Algebra/modules/submodule.md) $W$, with $FN$ acting by restriction. For $g \in G$, write $gW = \{g \cdot v : v \in W\}$ for the $g$-translate of $W$ inside $V$. Then $V = \sum_{g \in G} gW$ as $FN$-modules, and $V$ is a [completely reducible](../../../../Algebra/modules/simple-and-semisimple-modules/complements.md) $FN$-module.
+Let $F$ be a [field](../../../../Algebra/rings-and-fields/field.md), $G$ a [group](../../../../GroupTheory/group-basics/group.md), $N$ a [normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md) of $G$, and $V$ an [irreducible](../../../../Algebra/modules/simple-module.md) $FG$-module. Here $FG$ and $FN$ are the [group algebras](../../representations-as-modules-over-monoid-algebras/monoid-algebra.md) of $G$ and $N$ over $F$, and every [module](../../../../Algebra/modules/module.md) is a left module. Suppose $V$ contains an irreducible $FN$-[submodule](../../../../Algebra/modules/submodule.md) $W$, with $FN$ acting by restriction. For $g \in G$, write $gW = \{g \cdot v : v \in W\}$ for the $g$-translate of $W$ inside $V$. Then $V = \sum_{g \in G} gW$ as $FN$-modules, and $V$ is a [completely reducible](../../../../Algebra/modules/simple-and-semisimple-modules/complements.md) $FN$-module.
 
 ## Depends on
 
@@ -11,15 +11,14 @@ Let $F$ be a [field](../../../../Algebra/rings-and-fields/field.md), $G$ a [grou
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
+- [Monoid algebra and group algebra](../../representations-as-modules-over-monoid-algebras/monoid-algebra.md)
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+- [Restriction of a group representation to a subgroup](restriction-to-a-subgroup.md)
 
 ## Proof depends on
 
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
 - [A translate is isomorphic to the twisted module](translate-isomorphic-to-twist.md)
-
-## Expansion
-
-- Define the group algebra $FG$ of an arbitrary group $G$ over a field $F$, and $FG$-modules.
 
 ## Sources
 

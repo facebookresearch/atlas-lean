@@ -79,8 +79,8 @@ private theorem sign_period {B : ℕ} [NeZero B] (hB : Odd B) (x : ZMod B) :
   obtain ⟨hl, hpow⟩ := projectiveOrderTwo_pos_and_pow hodd
   have hperiod := (returns_sign x _).2 hpow
   exact le_antisymm (hperiod.minimalPeriod_le hl)
-    (projectiveOrderTwo_le_of_pow (hperiod.minimalPeriod_pos hl)
-      ((returns_sign x _).1 (isPeriodicPt_minimalPeriod _ _)))
+    (Nat.sInf_le ⟨hperiod.minimalPeriod_pos hl,
+      (returns_sign x _).1 (isPeriodicPt_minimalPeriod _ _)⟩)
 
 -- In the unit group modulo n, the sign subgroup has order two. Its index is a return time.
 private theorem totient_factor {n : ℕ} (hn : Odd n) (hn1 : 1 < n) :

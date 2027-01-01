@@ -13,7 +13,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -71,17 +71,16 @@ private theorem complement_of_table {n : ℕ} {E V : Pairs}
   refine ⟨h.1, ?_⟩
   simpa [compatible, hkey, hd, he] using hc
 
-private theorem accepts_sound {n K : ℕ} {E C T W V : Pairs} (h : accepts n E K C T W V) :
-    WellFormed (n, E, K) ∧ SimpleMaxCutCoBipartiteFeasible (n, E, K) := by
-  simp only [accepts, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨⟨hk, hc⟩, hw⟩, hl⟩, hsub⟩, -, hs⟩, hv⟩ := h
-  obtain ⟨ht, ⟨col⟩⟩ := sound hw
-  have he := (sound hc).1
-  refine ⟨⟨he, complement_of_table hs hv, hk⟩, ?_⟩
+/-- A list of `K` distinct edges of a duplicate-free list `E` witnesses a cut of size at
+least `K` if it is a simple edge list on `Fin n` and its graph is two-colorable. -/
+public theorem cut_of_bipartite {n K : ℕ} {E T : List (ℕ × ℕ)} (he : E.Nodup)
+    (ht : MaxCut.WellFormed (n, T, K)) (hb : (edgeGraph n T).Colorable 2)
+    (hl : T.length = K) (hsub : ∀ e ∈ T, e ∈ E) : MaxCut.MaxCutFeasible (n, E, K) := by
+  obtain ⟨col⟩ := hb
   let S := (Finset.range n).filter fun v => ∃ h : v < n, col ⟨v, h⟩ = 0
   let cut := E.filter fun e => decide (e ∈ T)
   have hperm : T.Perm cut := by
-    apply (List.perm_ext_iff_of_nodup ht.1 (he.1.filter _)).mpr
+    apply (List.perm_ext_iff_of_nodup ht.1 (he.filter _)).mpr
     intro e
     simp [and_iff_right_of_imp (hsub e)]
   refine ⟨S, fun v hv => Finset.mem_range.mp (Finset.mem_filter.mp hv).1,
@@ -97,6 +96,14 @@ private theorem accepts_sound {n K : ℕ} {E C T W V : Pairs} (h : accepts n E K
   rw [mem a, mem b]
   exact (show ∀ i j : Fin 2, i ≠ j → (i = 0 ∧ j ≠ 0) ∨ (i ≠ 0 ∧ j = 0) by decide)
     (col a) (col b) hdiff
+
+private theorem accepts_sound {n K : ℕ} {E C T W V : Pairs} (h : accepts n E K C T W V) :
+    WellFormed (n, E, K) ∧ SimpleMaxCutCoBipartiteFeasible (n, E, K) := by
+  simp only [accepts, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨hk, hc⟩, hw⟩, hl⟩, hsub⟩, -, hs⟩, hv⟩ := h
+  obtain ⟨ht, hb⟩ := sound hw
+  have he := (sound hc).1
+  exact ⟨⟨he, complement_of_table hs hv, hk⟩, cut_of_bipartite he.1 ht hb hl hsub⟩
 
 /-- Outside the endpoints the complement is complete, so its coloring is injective there. -/
 private theorem vertex_bound {n : ℕ} {E : Pairs} (h : (edgeGraph n E)ᶜ.IsBipartite) :
@@ -126,18 +133,14 @@ private theorem vertex_bound {n : ℕ} {E : Pairs} (h : (edgeGraph n E)ᶜ.IsBip
   simp only [Finset.card_univ, Fintype.card_fin, Finset.card_range] at hsmall htot
   omega
 
-private theorem accepts_complete {x : List Bool} {n K : ℕ} {E : Pairs}
-    (hx : bitDecode x = some ((n, E, K) : MaxCutInstance)) (hw : WellFormed (n, E, K))
-    (hf : SimpleMaxCutCoBipartiteFeasible (n, E, K)) :
-    ∃ C T W V : Pairs, accepts n E K C T W V = true ∧
-      (bitEncode (C, T, W, V)).length ≤ 213 * (x.length + 1) ^ 2 := by
-  obtain ⟨he, hb, hk⟩ := hw
+/-- From a cut of size at least `K` in a simple edge list `E` on `Fin n`, one can select a
+simple sublist of length `K` whose graph is two-colorable. -/
+public theorem bipartite_of_cut {n K : ℕ} {E : List (ℕ × ℕ)}
+    (he : MaxCut.WellFormed (n, E, K)) (hf : MaxCut.MaxCutFeasible (n, E, K)) :
+    ∃ T, T.Sublist E ∧ T.length = K ∧ MaxCut.WellFormed (n, T, K) ∧
+      (edgeGraph n T).Colorable 2 := by
   obtain ⟨S, -, cut, hcut, hlen, hcross⟩ := hf
-  change 0 < K at hk
   change K ≤ cut.length at hlen
-  have hn : 0 < n := by
-    obtain ⟨e, h⟩ := List.exists_mem_of_length_pos (hk.trans_le hlen)
-    exact Nat.zero_lt_of_lt (he.2 _ (hcut.subset h)).1
   let T := cut.take K
   have ht : T.Sublist E := (List.take_sublist _ _).trans hcut
   have htw : GraphColoring.WellFormed (n, T, 2) := by
@@ -150,7 +153,20 @@ private theorem accepts_complete {x : List Bool} {n K : ℕ} {E : Pairs}
     rcases h.2 with h | h <;>
       rcases hcross _ ((List.take_sublist K cut).subset h) with ⟨hu, hv⟩ | ⟨hu, hv⟩ <;>
       simp only at hu hv <;> simp [hu, hv]
-  obtain ⟨W, hW, hWl, hWb⟩ := complete htw htf
+  exact ⟨T, ht, List.length_take_of_le hlen, htw, htf⟩
+
+private theorem accepts_complete {x : List Bool} {n K : ℕ} {E : Pairs}
+    (hx : bitDecode x = some ((n, E, K) : MaxCutInstance)) (hw : WellFormed (n, E, K))
+    (hf : SimpleMaxCutCoBipartiteFeasible (n, E, K)) :
+    ∃ C T W V : Pairs, accepts n E K C T W V = true ∧
+      (bitEncode (C, T, W, V)).length ≤ 213 * (x.length + 1) ^ 2 := by
+  obtain ⟨he, hb, hk⟩ := hw
+  obtain ⟨T, ht, hl, htw, htf⟩ := bipartite_of_cut he hf
+  change 0 < K at hk
+  have hn : 0 < n := by
+    obtain ⟨e, h⟩ := List.exists_mem_of_length_pos (hk.trans_le hl.symm.le)
+    exact Nat.zero_lt_of_lt (he.2 _ (ht.subset h)).1
+  obtain ⟨W, hW, hWl, hWb⟩ := complete (n := n) (K := 2) (es := T) htw htf
   have hcolor : GraphColoring.GraphColoringFeasible (n, E, n) :=
     ⟨SimpleGraph.Coloring.mk id fun {_ _} h => h.ne⟩
   obtain ⟨C, hC, hCl, hCb⟩ := complete (show GraphColoring.WellFormed (n, E, n) from he) hcolor
@@ -160,7 +176,7 @@ private theorem accepts_complete {x : List Bool} {n K : ℕ} {E : Pairs}
   have hVl : V.length = n := by simp [V]
   refine ⟨C, T, W, V, ?_, ?_⟩
   · simp only [accepts, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
-    refine ⟨⟨⟨⟨⟨⟨hk, hC⟩, hW⟩, List.length_take_of_le hlen⟩, fun _ h => ht.subset h⟩,
+    refine ⟨⟨⟨⟨⟨⟨hk, hC⟩, hW⟩, hl⟩, fun _ h => ht.subset h⟩,
       hn, ?_⟩, ?_⟩
     · simp only [V, List.map_map, Function.comp_def, List.map_coe_finRange_eq_range]
     · intro a ha
@@ -202,15 +218,21 @@ private theorem accepts_complete {x : List Bool} {n K : ℕ} {E : Pairs}
 
 private abbrev Word := List Bool
 
-private def coords (p : Word) : ℕ × ℕ := (decodeNat (firstFrame p), decodeNat (afterFrame p))
+/-- Read the first frame and the remaining suffix of a bit string as binary naturals. -/
+@[expose] public def coords (p : List Bool) : ℕ × ℕ :=
+  (decodeNat (firstFrame p), decodeNat (afterFrame p))
 
-private theorem coords_eq {p : Word} {a : ℕ × ℕ} (h : bitDecode p = some a) : coords p = a :=
+/-- When a bit string decodes to a pair of naturals, `coords` returns that pair. -/
+public theorem coords_eq {p : List Bool} {a : ℕ × ℕ} (h : bitDecode p = some a) : coords p = a :=
   Prod.ext (Option.some.inj (decode_pair_fields h).1) (Option.some.inj (decode_pair_fields h).2)
 
-private def occurs (E p : Word) : Bool :=
+/-- Search the frames of `E` for a payload with the same ordered coordinates as `p`. -/
+@[expose] public def occurs (E p : List Bool) : Bool :=
   anyF (fun t e => decide (coords t = coords e)) p E
 
-private theorem occurs_eq {E : Word} {es : Pairs} (hE : bitDecode E = some es) (p : Word) :
+/-- If `E` decodes to a list of pairs, `occurs E p` tests membership of `coords p` in it. -/
+public theorem occurs_eq {E : List Bool} {es : List (ℕ × ℕ)} (hE : bitDecode E = some es)
+    (p : List Bool) :
     occurs E p = decide (coords p ∈ es) := by
   unfold occurs
   rw [anyF_decode (Q := fun e => decide (coords p = e)) hE
@@ -340,7 +362,9 @@ private theorem verify_eq {x w : Word} {n K : ℕ} {es cs ts ws vs : Pairs}
 
 /-! ### Polynomial time on the actual bit strings -/
 
-private theorem polyOccurs {E p : Word → Word} (he : IsPolyTime E) (hp : IsPolyTime p) :
+/-- Searching for an ordered pair with `occurs` takes polynomial time when both bit-string
+arguments are computed in polynomial time from the same bit string. -/
+public theorem polyOccurs {E p : List Bool → List Bool} (he : IsPolyTime E) (hp : IsPolyTime p) :
     IsPolyTime fun z => occurs (E z) (p z) := by
   unfold occurs
   refine polyAnyF ?_ hp he

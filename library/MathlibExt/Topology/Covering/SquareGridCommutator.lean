@@ -30,11 +30,13 @@ abbrev Rose :=
   (CyclicWedgeCover.base (0 : T) : Set (T × T))
 
 /-- The point $(0,0)$ of `Rose`. -/
+@[expose]
 def hub : Rose :=
   ⟨(0, 0), .inl rfl⟩
 
 /-- The inclusions of the two coordinate circles into `Rose`: $x\mapsto(x,0)$ for `false` and
 $x\mapsto(0,x)$ for `true`. -/
+@[expose]
 def axis : Bool → C(T, Rose)
   | false =>
     ⟨CyclicWedgeCover.baseCircle 0, (continuous_id.prodMk continuous_const).subtype_mk _⟩
@@ -58,6 +60,7 @@ lemma petal_at (i : Bool) (t : I) : petal i t = axis i (t.val : T) :=
   congrArg (axis i) (turn_at t)
 
 /-- The class of `petal i` in the fundamental group of `Rose` at `hub`. -/
+@[expose]
 def positive (i : Bool) : FundamentalGroup Rose hub :=
   FundamentalGroup.fromPath (.mk (petal i))
 
@@ -256,7 +259,8 @@ private lemma patch_words (i : Bool)
 private lemma marking_surj : Surjective marking := by
   intro g; obtain ⟨p, h⟩ := Path.Homotopic.Quotient.mk_surjective g.asHom
   obtain ⟨pieces, eq⟩ :=
-    FundamentalGroup.exists_prod_loops_of_openCover patch hub_in cover intersect p
+    FundamentalGroup.exists_prod_loops_of_openCover patch hub_in cover
+      (fun i j _ => intersect i j) p
   have good (l : Σ i, Path (⟨hub, hub_in i⟩ : patch i) ⟨hub, hub_in i⟩) :=
     patch_words l.1 l.2
   have m :=
@@ -402,8 +406,7 @@ private lemma wedge_inj : Injective wedgeLift := by
         apply eq_univ_of_forall; intro x; rcases x.property with h | h
         · exact .inr (by change x.val.1 ≠ cut; rw [h]; exact cut_ne)
         · exact .inl (by change x.val.2 ≠ cut; rw [h]; exact cut_ne))
-      (by simpa only [inter_self] using intersect false false)
-      (by simpa only [inter_self] using intersect true true) (intersect false true)
+      (intersect false true)
       center
   change wedgeLift.ker = _ at eq; rw [eq]; apply Subgroup.normalClosure_eq_bot_iff.mpr
   rintro _ ⟨w, rfl⟩; rw [show w = 1 from Subsingleton.elim ..]; simp

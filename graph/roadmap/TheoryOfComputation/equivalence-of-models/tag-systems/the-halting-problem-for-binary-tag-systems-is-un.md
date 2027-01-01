@@ -26,18 +26,9 @@ are only two rules, and in the construction one of them is the trivial rule $b \
 
 ## Proof depends on
 
-- [Cyclic tag systems](cyclic-tag-systems.md)
-- [Cyclic tag systems emulate tag systems](cyclic-tag-systems-emulate-tag-systems.md)
-
-## Expansion
-
-The proof constructs, for every cyclic tag system $C$, a binary tag system $T_C$ with alphabet $\{b, c\}$ that simulates $C$:
-each symbol of the cyclic tag system's dataword is encoded by a block of $b$'s and $c$'s, and the appendant of $C$ that is
-currently marked is encoded by the shift, modulo $\beta$, with which the next block is entered. The simulation produces
-garbage blocks that grow exponentially, so the overhead in time is exponential. Taking for $C$ a cyclic tag system that
-simulates an arbitrary Turing machine and appends a distinguished appendant exactly when the machine halts, and modifying
-$T_C$ to halt when that appendant appears, yields a binary tag system that halts if and only if the simulated Turing machine
-halts.
+- [Cyclic tag systems that signal the halting of a Turing machine](cyclic-tag-systems-that-signal-halting.md)
+- [Binary tag systems that halt when a cyclic tag system uses an appendant](binary-tag-systems-that-halt-on-an-appendant.md)
+- [The halting problem for single-tape machines is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Sources
 

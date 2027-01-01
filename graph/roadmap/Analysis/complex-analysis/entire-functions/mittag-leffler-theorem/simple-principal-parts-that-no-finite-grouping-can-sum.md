@@ -10,7 +10,7 @@ $$\sum_{j=1}^{\infty}\left(\sum_{p\in B_j}P_p(x)\right)$$
 
 fails to converge: its successive partial sums have no real limit. Thus regrouping alone does not always turn prescribed principal parts into a convergent Mittag-Leffler series.
 
-More generally, the proof here allows any real $x$ that is not a positive integer and allows blocks to repeat, provided that the distinct blocks still partition the positive integers into nonempty finite sets.
+This example is a special case of what is proved here. More generally, the proof allows any real $x$, where at a pole $x=p$ the undefined term $P_p(p)$ is read as $0$. It also allows blocks to repeat and allows empty blocks, provided that every positive integer lies in exactly one of the distinct finite blocks.
 
 ## Related topics
 

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# METRIC DIMENSION on planar graphs is NP-complete
+# SAT reduction target for METRIC DIMENSION on planar graphs
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,61 +20,22 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MetricDimensionWanted
+public import CSLibExt.Complexity.NPComplete.MetricDimensionPlanarMemNP
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MetricDimensionPlanar
 
-open MetaMathlibExt.Complexity.NPComplete
-
 /-!
-# METRIC DIMENSION on planar graphs is NP-complete
+# SAT reduction target for METRIC DIMENSION on planar graphs
 
-INSTANCE: a connected planar graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is
-there a subset `V' ⊆ V` with `|V'| ≤ K` such that for each pair `u, v` of distinct vertices
-there is a vertex `w ∈ V'` with `d(u, w) ≠ d(w, v)`? Díaz, Pottonen, Serna and van Leeuwen
-(2017), Theorem 3.6: "Planar Metric Dimension is NP-complete, even on graphs of maximum degree
-6" (their graphs are finite, undirected and connected).
+The problem asks whether a connected planar simple graph on `n` vertices has a resolving set
+of at most `K` vertices, where `0 < K ≤ n`. Malformed bitstrings are no-instances.
 
-This is METRIC DIMENSION (`MetaMathlibExt.Complexity.NPComplete.MetricDimension`, Garey and
-Johnson's [GT61]) restricted to planar graphs. The instance type, the graph, the
-well-formedness conditions (simple edge list, connected, `0 < K ≤ |V|`) and the question are
-that module's; this module adds only planarity to `WellFormed`. Planarity is the shared
-MathlibExt predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's
-theorem this is planarity for finite simple graphs).
-
-Encoding: the instance is decoded from a bitstring with the repository's
-canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
-bitstrings decoding to malformed instances, are no-instances.
-
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.MetricDimensionPlanarMemNP` defines the decision problem and
+proves `metricDimensionPlanar_mem_NP`. This module asks for the polynomial-time many-one
+reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the instance is a well-formed METRIC DIMENSION instance (a
-simple edge list whose graph is connected, and `0 < K ≤ |V|`), and its graph is planar. -/
-def WellFormed (i : MetricDimension.MetricDimensionInstance) : Prop :=
-  MetricDimension.WellFormed i ∧ (MetricDimension.Graph i).IsPlanar
-
-open Classical in
-/-- METRIC DIMENSION on planar graphs as a decision problem over bitstrings. -/
-noncomputable def metricDimensionPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MetricDimension.MetricDimensionInstance) x with
-  | some i => decide (WellFormed i ∧ MetricDimension.MetricDimensionFeasible i)
-  | none => false
-
-/-- **METRIC DIMENSION on planar graphs belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted metricDimensionPlanar_mem_NP :
-    metricDimensionPlanarDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to METRIC DIMENSION on planar graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.

@@ -40,35 +40,36 @@ universe u
 variable [SourceTheory.{u}]
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The actual source identity chart square. -/
-def identityPullbackChart {X : SourceSpace.{u}} (U : EtaleChart X)
-    (h : U.map ≫ (𝟙 X) = represented.map (𝟙 U.scheme) ≫ U.map) : PullbackChart (𝟙 X) where
+/-- The actual source identity chart square. Its commutativity
+`U.map ≫ 𝟙 X = represented.map (𝟙 U.scheme) ≫ U.map` is proved, not an input. -/
+def identityPullbackChart {X : SourceSpace.{u}} (U : EtaleChart X) : PullbackChart (𝟙 X) where
   source := U
   target := U
   schemeMap := 𝟙 U.scheme
-  commutes := h
+  commutes := by rw [CategoryTheory.Functor.map_id, Category.id_comp]; exact Category.comp_id U.map
 
-/-- Native chart squares compose through their actual shared middle chart. -/
+/-- Native chart squares compose through their actual shared middle chart. The composite square
+commutes by the two given squares, so its commutativity is proved, not an input. -/
 def composePullbackCharts {X Y Z : SourceSpace.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
-    (P : PullbackChart f) (Q : PullbackChart g) (h : P.target = Q.source)
-    (hc : P.source.map ≫ (f ≫ g) =
-      represented.map (P.schemeMap ≫ eqToHom (congrArg EtaleChart.scheme h) ≫ Q.schemeMap) ≫ Q.target.map) :
+    (P : PullbackChart f) (Q : PullbackChart g) (h : P.target = Q.source) :
     PullbackChart (f ≫ g) :=
-  ⟨P.source, Q.target, P.schemeMap ≫ eqToHom (congrArg EtaleChart.scheme h) ≫ Q.schemeMap, hc⟩
+  ⟨P.source, Q.target, P.schemeMap ≫ eqToHom (congrArg EtaleChart.scheme h) ≫ Q.schemeMap, by
+    obtain ⟨Ps, Pt, Pm, Pc⟩ := P
+    obtain ⟨Qs, Qt, Qm, Qc⟩ := Q
+    dsimp only at h ⊢
+    subst h
+    simp only [eqToHom_refl, Category.id_comp, Functor.map_comp, Category.assoc]
+    rw [← Qc, ← Category.assoc, ← Pc, Category.assoc]
+    rfl⟩
 
 /-- Coherence concerns the original all-chart module inverse image and its actual derivation.
-No unrelated functor or derived comparison equivalence is a constructor input. -/
+No unrelated functor or derived comparison equivalence is a constructor input, and neither are the
+identity and composite chart squares, which commute by proof. -/
 structure SpacePullbackCoherence (P : PullbackSystem.{u}) where
-  identityChartProof : ∀ (X : SourceSpace.{u}) (U : EtaleChart X),
-    U.map ≫ (𝟙 X) = represented.map (𝟙 U.scheme) ≫ U.map
-  compositeChartProof : ∀ {X Y Z : SourceSpace.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (a : PullbackChart f) (b : PullbackChart g) (h : a.target = b.source),
-    a.source.map ≫ (f ≫ g) =
-      represented.map (a.schemeMap ≫ eqToHom (congrArg EtaleChart.scheme h) ≫ b.schemeMap) ≫ b.target.map
   rawIdentity : ∀ X : SourceSpace.{u}, (P.module (𝟙 X)).functor ≅ 𝟭 (Modules X)
   rawIdentityUnit : ∀ (X : SourceSpace.{u}) (M : Modules X) (U : EtaleChart X) (m : M.val.obj (op U)),
     (((rawIdentity X).hom.app M).val.app (op U)).hom
-      (((P.module (𝟙 X)).unit M).map (identityPullbackChart U (identityChartProof X U)) m) = m
+      (((P.module (𝟙 X)).unit M).map (identityPullbackChart U) m) = m
   rawComposition : ∀ {X Y Z : SourceSpace.{u}} (f : X ⟶ Y) (g : Y ⟶ Z),
     (P.module g).functor ⋙ (P.module f).functor ≅ (P.module (f ≫ g)).functor
   rawCompositionUnit : ∀ {X Y Z : SourceSpace.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -80,7 +81,7 @@ structure SpacePullbackCoherence (P : PullbackSystem.{u}) where
           (cast (congrArg (fun U : EtaleChart Y =>
             ↥(((P.module g).functor.obj M).val.obj (op U))) h.symm)
             (((P.module g).unit M).map b m))))
-      (((P.module (f ≫ g)).unit M).map (composePullbackCharts a b h (compositeChartProof f g a b h)) m)
+      (((P.module (f ≫ g)).unit M).map (composePullbackCharts a b h) m)
   complexIdentity : ∀ X : SourceSpace.{u},
     (P.module (𝟙 X)).functor.mapHomologicalComplex (.up ℤ) ≅
       𝟭 (CochainComplex (Modules X) ℤ)
@@ -111,26 +112,72 @@ structure SpacePullbackCoherence (P : PullbackSystem.{u}) where
         ((P.module f).functor.mapHomologicalComplex (.up ℤ)) DerivedCategory.Q).inv ≫
       Functor.whiskerRight (complexComposition f g).hom DerivedCategory.Q
 
-/-- The coefficient identity uses the actual geometric arrow equality and native derived identity counit. -/
+open MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies
+  MathlibExt.AlgebraicGeometry.ProperCoefficientFunctorMaps in
+/-- The coefficient identity uses the geometric arrow equality
+`coefficientGeometricArrow D B (𝟙 A) = 𝟙 _`, proved here from the functoriality of the original
+coefficient Spec arrows and of the native fibre-product map (not an input), and the native derived
+identity counit. -/
 def coefficientIdentity (P : PullbackSystem.{u}) (C : SpacePullbackCoherence P)
     (D : ProperSpaceSituation.{u}) (B : MathlibExt.AlgebraicGeometry.GeometricPerfectTestModels.AffineProperFamily D)
-    (A : CommAlgCat.{u} B.ring)
-    (h : MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B (𝟙 A) =
-      𝟙 (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientSpace D B A)) :
+    (A : CommAlgCat.{u} B.ring) :
     pull P (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B (𝟙 A)) ≅
       𝟭 (Derived (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientSpace D B A)) :=
+  have h : coefficientGeometricArrow D B (𝟙 A) = 𝟙 (coefficientSpace D B A) := by
+    have ha : coefficientArrow D B (𝟙 A) = 𝟙 _ := by
+      apply nativeFamilyHom_ext D
+      change Spec.map (coefficientRingArrow D B (𝟙 A)) = 𝟙 _
+      rw [coefficientRingArrow_id, Spec.map_id]
+    have hid : ∀ T : FamilyTest D, familyMap (𝟙 T) = 𝟙 (familySpace D T) := by
+      intro T
+      have hm : ∀ (h1 h2), pullback.map (sheafMap D.f) T.map (sheafMap D.f) T.map (𝟙 D.X.sheaf)
+          (represented.map (𝟙 T.scheme)) (𝟙 D.Y.sheaf) h1 h2 = 𝟙 _ := by
+        intro h1 h2
+        apply pullback.hom_ext <;> simp
+      change (D.family T.scheme T.map).identification.hom ≫ pullback.map (sheafMap D.f) T.map
+        (sheafMap D.f) T.map (𝟙 D.X.sheaf) (represented.map (𝟙 T.scheme)) (𝟙 D.Y.sheaf) _ _ ≫
+        (D.family T.scheme T.map).identification.inv = 𝟙 (familySpace D T).sheaf
+      rw [hm, Category.id_comp, Iso.hom_inv_id]
+    rw [coefficientGeometricArrow, ha, hid]
   eqToIso (congrArg (fun f => pull P f) h) ≪≫ C.identity _
 
-/-- Coefficient composition is the same native X_g then X_f composition, followed by its actual arrow equality. -/
+open MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies
+  MathlibExt.AlgebraicGeometry.ProperCoefficientFunctorMaps in
+/-- Coefficient composition is the same native X_g then X_f composition, followed by the arrow
+equality `coefficientGeometricArrow D B (f ≫ g) = coefficientGeometricArrow D B g ≫
+coefficientGeometricArrow D B f`, proved here from the functoriality of the original coefficient
+Spec arrows and of the native fibre-product map (not an input). -/
 def coefficientComposition (P : PullbackSystem.{u}) (C : SpacePullbackCoherence P)
     (D : ProperSpaceSituation.{u}) (B : MathlibExt.AlgebraicGeometry.GeometricPerfectTestModels.AffineProperFamily D)
-    {A A' A'' : CommAlgCat.{u} B.ring} (f : A ⟶ A') (g : A' ⟶ A'')
-    (h : MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B (f ≫ g) =
-      MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B g ≫
-        MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B f) :
+    {A A' A'' : CommAlgCat.{u} B.ring} (f : A ⟶ A') (g : A' ⟶ A'') :
     pull P (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B f) ⋙
       pull P (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B g) ≅
     pull P (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B (f ≫ g)) :=
+  have h : coefficientGeometricArrow D B (f ≫ g) =
+      coefficientGeometricArrow D B g ≫ coefficientGeometricArrow D B f := by
+    have ha : coefficientArrow D B (f ≫ g) = coefficientArrow D B g ≫ coefficientArrow D B f := by
+      apply nativeFamilyHom_ext D
+      change Spec.map (coefficientRingArrow D B (f ≫ g)) =
+        Spec.map (coefficientRingArrow D B g) ≫ Spec.map (coefficientRingArrow D B f)
+      rw [coefficientRingArrow_comp, Spec.map_comp]
+    have hcomp : ∀ {T T' T'' : FamilyTest D} (a : T ⟶ T') (b : T' ⟶ T''),
+        familyMap (a ≫ b) = familyMap a ≫ familyMap b := by
+      intro T T' T'' a b
+      have hab : (show FamilyHom T T'' from a ≫ b).schemeMap =
+          (show FamilyHom T T' from a).schemeMap ≫ (show FamilyHom T' T'' from b).schemeMap := rfl
+      change _ = (D.family T.scheme T.map).identification.hom ≫ _ ≫
+        (D.family T'.scheme T'.map).identification.inv ≫
+        (D.family T'.scheme T'.map).identification.hom ≫ _ ≫
+        (D.family T''.scheme T''.map).identification.inv
+      rw [Iso.inv_hom_id_assoc]
+      change (D.family T.scheme T.map).identification.hom ≫ _ ≫
+        (D.family T''.scheme T''.map).identification.inv = _
+      congr 1
+      rw [← Category.assoc]
+      congr 1
+      apply pullback.hom_ext <;> simp [hab]
+    rw [coefficientGeometricArrow, ha, hcomp]
+    rfl
   C.composition
       (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B g)
       (MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies.coefficientGeometricArrow D B f) ≪≫

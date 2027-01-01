@@ -142,34 +142,28 @@ public def splitAtFirst (m : α) : List α → List α × List α
         let rest := splitAtFirst m as
         (a :: rest.1, rest.2)
 
+/-- If $m$ occurs in a list $xs$ over a type with decidable equality, splitting at its first
+occurrence gives parts that reconstruct $xs$ with $m$ between them and omit $m$ on the left. -/
+private theorem splitAtFirst_eq_and_not_mem (m : α) (xs : List α) (hm : m ∈ xs) :
+    (splitAtFirst m xs).1 ++ m :: (splitAtFirst m xs).2 = xs ∧ m ∉ (splitAtFirst m xs).1 := by
+  induction xs with
+  | nil => simp at hm
+  | cons a as ih =>
+    by_cases h : a = m
+    · simp [splitAtFirst, h]
+    · obtain ⟨hEq, hNotMem⟩ := ih ((List.mem_cons.mp hm).resolve_left (Ne.symm h))
+      simp [splitAtFirst, h, Ne.symm h, hEq, hNotMem]
+
 public theorem splitAtFirst_spec (m : α) :
     ∀ (xs : List α), m ∈ xs →
       (splitAtFirst m xs).1 ++ m :: (splitAtFirst m xs).2 = xs ∧
         (splitAtFirst m xs).1.length < xs.length ∧
         (splitAtFirst m xs).2.length < xs.length := by
-  intro xs
-  induction xs with
-  | nil => simp
-  | cons a as ih =>
-    intro hm
-    by_cases ham : a = m
-    · subst ham
-      have hSplit : splitAtFirst a (a :: as) = ([], as) := by
-        simp [splitAtFirst]
-      rw [hSplit]
-      refine ⟨rfl, by simp, by simp⟩
-    · have hmAs : m ∈ as := by
-        rcases List.mem_cons.mp hm with h | h
-        · exact (ham h.symm).elim
-        · exact h
-      obtain ⟨hEq, hLenLeft, hLenRight⟩ := ih hmAs
-      have hSplit : splitAtFirst m (a :: as) =
-          ((a :: (splitAtFirst m as).1), (splitAtFirst m as).2) := by
-        simp [splitAtFirst, ham]
-      rw [hSplit]
-      refine ⟨?_, by simp; omega, by simp; omega⟩
-      show (a :: (splitAtFirst m as).1) ++ m :: (splitAtFirst m as).2 = a :: as
-      rw [List.cons_append, hEq]
+  intro xs hm
+  have hEq := (splitAtFirst_eq_and_not_mem m xs hm).1
+  have hLen := congrArg List.length hEq
+  rw [List.length_append, List.length_cons] at hLen
+  exact ⟨hEq, by omega, by omega⟩
 
 /-- **Splitting at the first occurrence leaves the value out of the left part.** Let $m$ be an
 element of a type with decidable equality and let $xs$ be a list in which $m$ occurs. When $xs$ is
@@ -180,30 +174,8 @@ $xs$), this characterizes the split point, including how duplicates of $m$ are h
 building Cartesian trees; reconstruction alone would hold for a split at any occurrence. -/
 public theorem splitAtFirst_not_mem_fst (m : α) :
     ∀ (xs : List α), m ∈ xs → m ∉ (splitAtFirst m xs).1 := by
-  intro xs
-  induction xs with
-  | nil => simp
-  | cons a as ih =>
-    intro hm
-    by_cases ham : a = m
-    · subst ham
-      have hSplit : splitAtFirst a (a :: as) = ([], as) := by
-        simp [splitAtFirst]
-      rw [hSplit]
-      simp
-    · have hmAs : m ∈ as := by
-        rcases List.mem_cons.mp hm with h | h
-        · exact (ham h.symm).elim
-        · exact h
-      have hSplit : splitAtFirst m (a :: as) =
-          ((a :: (splitAtFirst m as).1), (splitAtFirst m as).2) := by
-        simp [splitAtFirst, ham]
-      rw [hSplit]
-      intro hmem
-      rw [List.mem_cons] at hmem
-      rcases hmem with rfl | hmem
-      · exact ham rfl
-      · exact ih hmAs hmem
+  intro xs hm
+  exact (splitAtFirst_eq_and_not_mem m xs hm).2
 
 end SplitAtFirst
 
@@ -289,31 +261,35 @@ Its inorder traversal is $xs$ and it is min-heap ordered. -/
 public def build (xs : List α) : BinaryTree α :=
   buildFuel xs.length xs
 
+/-- For a list $xs$ over a linear order and a natural number $n$ at least the length of $xs$,
+the tree built from $xs$ with fuel $n$ has inorder traversal $xs$ and is min-heap ordered. -/
+private theorem buildFuel_spec (n : Nat) (xs : List α) (hLen : xs.length ≤ n) :
+    BinarySearchTree.inorder (buildFuel n xs) = xs ∧ HeapOrdered (buildFuel n xs) := by
+  induction n generalizing xs with
+  | zero =>
+    have hNil : xs = [] := by simpa using hLen
+    exact ⟨hNil.symm, trivial⟩
+  | succ n ih =>
+    cases xs with
+    | nil => exact ⟨rfl, trivial⟩
+    | cons a as =>
+      obtain ⟨hEq, hLeft, hRight⟩ := splitAtFirst_spec _ _ (listMin_mem a as)
+      obtain ⟨hInL, hHeapL⟩ := ih _ (Nat.le_of_lt_succ (hLeft.trans_le hLen))
+      obtain ⟨hInR, hHeapR⟩ := ih _ (Nat.le_of_lt_succ (hRight.trans_le hLen))
+      have hMin : ∀ y ∈ a :: as, listMin a as ≤ y := fun _ => listMin_le_of_mem
+      rw [← hEq, List.forall_mem_append, List.forall_mem_cons] at hMin
+      rw [buildFuel_cons, BinarySearchTree.inorder_node, hInL, hInR]
+      refine ⟨hEq, hHeapL, hHeapR, ?_, ?_⟩
+      · rw [all_iff_forall_inorder, hInL]
+        exact hMin.1
+      · rw [all_iff_forall_inorder, hInR]
+        exact hMin.2.2
+
 public theorem inorder_buildFuel :
     ∀ (n : Nat) (xs : List α), xs.length ≤ n →
       BinarySearchTree.inorder (buildFuel n xs) = xs := by
-  intro n
-  induction n with
-  | zero =>
-    intro xs hLen
-    have hNil : xs = [] := by
-      cases xs with
-      | nil => rfl
-      | cons a as => simp at hLen
-    rw [hNil]
-    rfl
-  | succ n ih =>
-    intro xs hLen
-    cases xs with
-    | nil => rfl
-    | cons a as =>
-      set m := listMin a as with hm
-      obtain ⟨hEq, hLenLeft, hLenRight⟩ :=
-        splitAtFirst_spec m (a :: as) (listMin_mem a as)
-      simp only [List.length_cons] at hLen hLenLeft hLenRight
-      have hLeft : (splitAtFirst m (a :: as)).1.length ≤ n := by omega
-      have hRight : (splitAtFirst m (a :: as)).2.length ≤ n := by omega
-      rw [buildFuel_cons, BinarySearchTree.inorder_node, ih _ hLeft, ih _ hRight, hEq]
+  intro n xs hLen
+  exact (buildFuel_spec n xs hLen).1
 
 /-- **Inorder traversal of a Cartesian tree.** For every list $xs$ over a linear order, the
 inorder traversal of the Cartesian tree of $xs$ is $xs$. -/
@@ -334,43 +310,8 @@ public theorem mem_build {x : α} {xs : List α} : x ∈ build xs ↔ x ∈ xs :
 
 public theorem heapOrdered_buildFuel :
     ∀ (n : Nat) (xs : List α), xs.length ≤ n → HeapOrdered (buildFuel n xs) := by
-  intro n
-  induction n with
-  | zero =>
-    intro xs hLen
-    have hNil : xs = [] := by
-      cases xs with
-      | nil => rfl
-      | cons a as => simp at hLen
-    rw [hNil]
-    trivial
-  | succ n ih =>
-    intro xs hLen
-    cases xs with
-    | nil => trivial
-    | cons a as =>
-      set m := listMin a as with hm
-      obtain ⟨hEq, hLenLeft, hLenRight⟩ :=
-        splitAtFirst_spec m (a :: as) (listMin_mem a as)
-      simp only [List.length_cons] at hLen hLenLeft hLenRight
-      have hLeft : (splitAtFirst m (a :: as)).1.length ≤ n := by omega
-      have hRight : (splitAtFirst m (a :: as)).2.length ≤ n := by omega
-      have hMinLeft : ∀ y ∈ (splitAtFirst m (a :: as)).1, m ≤ y := by
-        intro y hy
-        apply listMin_le_of_mem (a := a) (as := as)
-        rw [← hEq]
-        exact List.mem_append_left _ hy
-      have hMinRight : ∀ y ∈ (splitAtFirst m (a :: as)).2, m ≤ y := by
-        intro y hy
-        apply listMin_le_of_mem (a := a) (as := as)
-        rw [← hEq]
-        exact List.mem_append_right _ (List.mem_cons_of_mem m hy)
-      rw [buildFuel_cons]
-      refine ⟨ih _ hLeft, ih _ hRight, ?_, ?_⟩
-      · rw [all_iff_forall_inorder, inorder_buildFuel n _ hLeft]
-        exact hMinLeft
-      · rw [all_iff_forall_inorder, inorder_buildFuel n _ hRight]
-        exact hMinRight
+  intro n xs hLen
+  exact (buildFuel_spec n xs hLen).2
 
 /-- **Cartesian trees are heap-ordered.** For every list $xs$ over a linear order, the Cartesian
 tree of $xs$ is min-heap ordered. -/

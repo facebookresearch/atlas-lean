@@ -4,9 +4,13 @@ Lattices and semilattices, bounded and distributive lattices, sublattices and la
 
 - [The inherited distributive lattice on a closed upper ray](the-inherited-distributive-lattice-on-a-closed-u/README.md)
 - [A lattice is distributive exactly when it has no sublattice $M_3$ or $N_5$](a-lattice-is-distributive-exactly-when-it-has-no-sublattice-m3-or-n5.md)
+- [Distributivity is equivalent to cancellation](distributive-iff-cancellative.md)
 - [A colored-graph criterion for finite congruence lattices](finite-congruence-lattice-colored-graph-criterion.md)
 - [Omitting zero inputs from a finite supremum](omitting-zero-inputs-from-a-finite-supremum/README.md)
 - [Comparison by adjoining a join summand](comparison-by-adjoining-a-join-summand/README.md)
+- [The median identity characterizes distributivity](median-identity-characterizes-distributivity.md)
+- [Unique irredundant join decomposition](unique-irredundant-join-decomposition.md)
+- [Join- and meet-irreducibles are order-isomorphic in a finite distributive lattice](join-and-meet-irreducibles-are-isomorphic.md)
 - [Join semilattices](join-semilattices/README.md)
 - [When a binary join is bottom](when-a-binary-join-is-bottom/README.md)
 - [Bounded lattice homomorphisms](bounded-lattice-homomorphisms/README.md)

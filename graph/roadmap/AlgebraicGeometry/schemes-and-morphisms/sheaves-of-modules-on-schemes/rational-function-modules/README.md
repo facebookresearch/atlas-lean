@@ -8,7 +8,7 @@
 - [Rational Functions](rational-functions.md)
 - [Rational Functions Sections Equiv](rational-functions-sections-equiv.md)
 - [Rational Functions Sections Equiv map](rational-functions-sections-equiv-map.md)
-- [From Spec Function Field app](from-spec-function-field-app.md)
+- [Action on sections of the canonical morphism from the spectrum of a stalk](from-spec-function-field-app.md)
 - [From Spec Function Field preimage](from-spec-function-field-preimage.md)
 - [Rational Functions Ring Equiv](rational-functions-ring-equiv.md)
 - [Rational Functions Ring Equiv map](rational-functions-ring-equiv-map.md)

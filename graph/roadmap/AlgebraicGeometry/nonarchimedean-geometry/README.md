@@ -5,6 +5,7 @@ Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkov
 - [Analytic adic spaces, pro-étale sites and torsors](analytic-adic-spaces-and-their-torsors/README.md)
 - [Affinoid algebras and Berkovich spaces](affinoid-algebras-and-berkovich-spaces/README.md)
 - [Formal models and semistable skeletons](formal-models-and-semistable-skeletons/README.md)
+- [Weight functions and essential skeletons](weight-functions-and-essential-skeletons/README.md)
 - [Tropical geometry and Payne's limit theorem](tropical-geometry/README.md)
 - [Higher-rank valuations, Zariski–Riemann spaces, and Milnor K-theory](valuations-and-milnor-k-theory/README.md)
 - [Anabelian and birational Galois geometry](anabelian-galois-theory/README.md)

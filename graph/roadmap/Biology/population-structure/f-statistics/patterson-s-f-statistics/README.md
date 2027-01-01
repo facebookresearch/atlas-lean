@@ -48,6 +48,7 @@
 ## Ascertainment
 - [Ascertainment in an outgroup keeps f3 of an unadmixed target nonnegative](outgroup-ascertained-f3-positivity-patterson-app.md)
 - [Heterozygote ascertainment keeps f3 of an unadmixed target nonnegative](heterozygote-ascertained-f3-positivity-patterson.md)
+- [f3 with a heterozygote ascertained on a tree with three populations](f3-with-a-heterozygote-ascertained-on-a-three-population-tree.md)
 - [f-statistics of a sample taken on an ancestral lineage](ancient-samples-as-internal-nodes-ancestor-desce.md)
 - [f-statistics carry no sampling times](f-statistics-carry-no-time-labels-ancient-sample.md)
 

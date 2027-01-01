@@ -40,14 +40,11 @@ diagonal and zeros strictly above it. -/
 def IsUnitLowerTriangular {m : ℕ} (L : Matrix (Fin m) (Fin m) ℚ) : Prop :=
   L.IsLowerTriangular ∧ ∀ i, L i i = 1
 
-/-- Soundness of exact rational LDLᵀ certificates: a matrix that factors as
-`L * diagonal d * Lᵀ` with `L` unit lower-triangular and `d` entrywise
-nonnegative is positive semidefinite. The triangularity hypothesis is part of
-the certificate notion; positive semidefiniteness itself follows from the
-factorization equation alone, since `diagonal d` is positive semidefinite and
-congruence preserves positive semidefiniteness. -/
+/-- Soundness of exact rational LDLᵀ certificates: any matrix `Q` that factors as
+`L * diagonal d * Lᵀ` with `d` entrywise nonnegative is positive semidefinite
+(no unit lower-triangularity hypothesis on `L` is needed). -/
 theorem ldl_posSemidef {m : ℕ} (L : Matrix (Fin m) (Fin m) ℚ) (d : Fin m → ℚ)
-    (_hL : IsUnitLowerTriangular L) (hd : ∀ i, 0 ≤ d i)
+    (hd : ∀ i, 0 ≤ d i)
     (Q : Matrix (Fin m) (Fin m) ℚ)
     (hQ : Q = L * Matrix.diagonal d * L.transpose) :
     Q.PosSemidef := by
@@ -88,9 +85,7 @@ theorem checkLDL_sound {m : ℕ} {Q L : Matrix (Fin m) (Fin m) ℚ} {d : Fin m �
     (h : checkLDL Q L d = true) : Q.PosSemidef := by
   unfold checkLDL at h
   simp only [Bool.and_eq_true] at h
-  obtain ⟨htri, hd, hE⟩ := h
-  have hL' : L.IsLowerTriangular ∧ ∀ i, L i i = 1 := of_decide_eq_true htri
-  have hL : IsUnitLowerTriangular L := hL'
+  obtain ⟨_, hd, hE⟩ := h
   have h3 : ∀ i, 0 ≤ d i := of_decide_eq_true hd
   have hE' : ∀ i j, Q i j = ∑ k, L i k * d k * L j k := of_decide_eq_true hE
   have hQ : Q = L * Matrix.diagonal d * L.transpose := by
@@ -98,7 +93,7 @@ theorem checkLDL_sound {m : ℕ} {Q L : Matrix (Fin m) (Fin m) ℚ} {d : Fin m �
     intro i j
     rw [ldl_entry]
     exact hE' i j
-  exact ldl_posSemidef L d hL h3 Q hQ
+  exact ldl_posSemidef L d h3 Q hQ
 
 
 end SOSCertificate.LDL

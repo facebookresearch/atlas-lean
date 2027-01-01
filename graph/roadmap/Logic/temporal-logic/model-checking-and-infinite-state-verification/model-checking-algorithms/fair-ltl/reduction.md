@@ -8,19 +8,6 @@ $$
 
 No realizability hypothesis is needed: if no fair initial path exists, both sides hold vacuously, as they do for the assumption $\mathbf G\mathbf F\,\mathit{false}$, under which no path is fair.
 
-## Depends on
-
-- [Fair initial paths and fair LTL satisfaction](fair-satisfaction.md)
-- [Satisfaction by all initial runs](../../model-checking-for-linear-temporal-logic/models.md)
-- [Implication in LTL](../../../linear-temporal-logic/imp.md)
-
-## Proof depends on
-
-- [Runs are sequences with a transition between adjacent states](../../model-checking-for-linear-temporal-logic/is-run-iff.md)
-- [Run semantics of LTL is word semantics](../../../the-run-semantics-of-ltl-agrees-with-the-word-se/satisfies-iff-word-satisfies.md)
-
-The initial runs that the right-hand side quantifies over are exactly the initial paths, and a formula holds on a path read as a run exactly when it holds on it read as an ω-word of states. Expand the implication on each initial path: on a path that is not fair it holds whatever $\varphi$ says, and on a fair path it holds exactly when $\varphi$ does.
-
 ## Sources
 
 - C. Baier and J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008, Remark 5.44 (reduction to ordinary LTL model checking).

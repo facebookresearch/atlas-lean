@@ -17,4 +17,4 @@ Here $\Delta_x=\sum_{j=1}^n\partial_{x_j}^2$ differentiates only in space.
 ## Sources
 
 - B. K. Driver, [*Analysis Tools with Applications*, Part 1](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=725), UCSD lecture notes, June 9, 2003, §33.4, (33.15), p. 711, and Propositions 33.4–33.5, pp. 713, 716 (classical solutions).
-- J. K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=217), UC Davis, June 18, 2014, §7.1, (7.1), p. 211 (wave operator).
+- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §7.1, (7.1), p. 211 (wave operator).

@@ -16,7 +16,8 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 
 Proposition 1.4 of Rosen, Scholten and Vinzant,
 [arXiv:2012.14467v1](https://arxiv.org/abs/2012.14467v1): after subtracting the minimum
-exponent, one breakpoint suffices at either endpoint and two suffice at every interior point.
+exponent, one breakpoint suffices at either endpoint and two suffice at every interior point,
+hence at every point of `[0,1]`.
 These are upper bounds in the closure; the approximants are nonnegative interval pulses.
 -/
 
@@ -32,16 +33,19 @@ private noncomputable def pulse (l r c x : ℝ) : ℝ :=
 
 private theorem pulse_mem {l r c : ℝ} {k : ℕ} (cuts : Finset ℝ)
     (hs : (cuts : Set ℝ) ⊆ Ioo 0 1) (hk : cuts.card ≤ k) (hc : 0 ≤ c)
-    (hl : l = 0 ∨ l ∈ cuts) (hr : r = 1 ∨ r ∈ cuts) : pulse l r c ∈ stepDensities k := by
+    (hl : l ≤ 0 ∨ l ∈ cuts) (hr : 1 ≤ r ∨ r ∈ cuts) : pulse l r c ∈ stepDensities k := by
   refine ⟨fun x _ => by unfold pulse; split <;> positivity, cuts, hs, hk, ?_⟩
   intro x hx y hy he
   have h₁ : (l = 0 ∨ ¬ x ≤ l) ↔ (l = 0 ∨ ¬ y ≤ l) := by
-    rcases hl with rfl | h
-    · simp
+    rcases hl with hl | h
+    · rcases hl.eq_or_lt with rfl | hl
+      · simp
+      · exact iff_of_true (Or.inr (not_le.mpr (by linarith [hx.1])))
+          (Or.inr (not_le.mpr (by linarith [hy.1])))
     · rw [he l h]
   have h₂ : x ≤ r ↔ y ≤ r := by
-    rcases hr with rfl | h
-    · exact iff_of_true hx.2 hy.2
+    rcases hr with hr | h
+    · exact iff_of_true (hx.2.trans hr) (hy.2.trans hr)
     · exact he r h
   simp only [pulse, h₁, h₂]
 
@@ -69,37 +73,6 @@ private theorem primitive_deriv (n : ℕ) (t : ℝ) :
   simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel]
   field_simp
 
-/-- An interior point of the shifted moment curve is approximated using only two breakpoints
-(Proposition 1.4). The density is a rescaled pulse on `(t,r]`, with `r` decreasing to `t`. -/
-theorem pow_sub_min'_mem_stepMoments_two (A : Finset ℕ) (hA : A.Nonempty) {t : ℝ}
-    (ht : t ∈ Ioo 0 1) : (fun a : A => t ^ (a.val - A.min' hA)) ∈ stepMoments A 2 := by
-  let b := A.min' hA
-  let f (r : ℝ) := pulse t r ((r - t)⁻¹ * (t ^ b)⁻¹)
-  apply mem_closure_of_tendsto (f := fun r => densityMoment A (f r)) (b := 𝓝[>] t)
-  · apply tendsto_pi_nhds.mpr
-    intro a
-    have hd := ((primitive_deriv a.val t).tendsto_slope.mono_left (nhdsGT_le_nhdsNE t)).mul_const
-      (t ^ b)⁻¹
-    have hpow : t ^ a.val * (t ^ b)⁻¹ = t ^ (a.val - b) :=
-      (pow_sub₀ t ht.1.ne' (A.min'_le _ a.property)).symm
-    rw [← hpow]
-    apply hd.congr'
-    filter_upwards [self_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds ht.2)] with r (hr : t < r) (hr' : r < 1)
-    rw [show densityMoment A (f r) a = _ from moment_pulse A a ht.1.le hr.le hr'.le _]
-    rw [slope_def_field]
-    ring
-  · filter_upwards [self_mem_nhdsWithin,
-      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds ht.2)] with r (hr : t < r) (hr' : r < 1)
-    refine ⟨f r, pulse_mem {t, r} ?_ (Finset.card_insert_le _ _ |>.trans (by simp))
-      (mul_nonneg (inv_nonneg.mpr (sub_nonneg.mpr hr.le))
-        (inv_nonneg.mpr (pow_nonneg ht.1.le _))) (Or.inr (by simp)) (Or.inr (by simp)), rfl⟩
-    intro x hx
-    simp only [Finset.coe_insert, Finset.coe_singleton, mem_insert_iff, mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · exact ht
-    · exact ⟨ht.1.trans hr, hr'⟩
-
 /-- At the right endpoint a single break suffices. The normalized densities on `(l,1]`
 approach the all-ones moment vector as `l` increases to one (Proposition 1.4). -/
 theorem one_mem_stepMoments_one (A : Finset ℕ) : (1 : A → ℝ) ∈ stepMoments A 1 := by
@@ -118,7 +91,7 @@ theorem one_mem_stepMoments_one (A : Finset ℕ) : (1 : A → ℝ) ∈ stepMomen
   · filter_upwards [self_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds zero_lt_one)] with l (hl : l < 1) (hp : 0 < l)
     exact ⟨f l, pulse_mem {l} (by simpa using And.intro hp hl) (by simp)
-      (inv_nonneg.mpr (sub_nonneg.mpr hl.le)) (Or.inr (by simp)) (Or.inl rfl), rfl⟩
+      (inv_nonneg.mpr (sub_nonneg.mpr hl.le)) (Or.inr (by simp)) (Or.inl le_rfl), rfl⟩
 
 /-- At zero a pulse on `[0,r]` of height `(min A + 1) / r^(min A + 1)` recovers the shifted
 curve with one breakpoint, even when the unshifted curve vanishes there (Proposition 1.4). -/
@@ -148,6 +121,49 @@ theorem zero_pow_sub_min'_mem_stepMoments_one (A : Finset ℕ) (hA : A.Nonempty)
   · filter_upwards [self_mem_nhdsWithin,
       mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds zero_lt_one)] with r (hp : 0 < r) (hr : r < 1)
     exact ⟨f r, pulse_mem {r} (by simpa using And.intro hp hr) (by simp)
-      (by positivity) (Or.inl rfl) (Or.inr (by simp)), rfl⟩
+      (by positivity) (Or.inl le_rfl) (Or.inr (by simp)), rfl⟩
+
+/-- Every point `t ∈ [0,1]` of the shifted moment curve is approximated using only two
+breakpoints. The interior case is Proposition 1.4: the density is a rescaled pulse on `(t,r]`,
+with `r` decreasing to `t`. At `t = 0` and `t = 1` the one-breakpoint approximants of
+`zero_pow_sub_min'_mem_stepMoments_one` and `one_mem_stepMoments_one` already suffice. -/
+theorem pow_sub_min'_mem_stepMoments_two (A : Finset ℕ) (hA : A.Nonempty) {t : ℝ}
+    (ht : t ∈ Icc 0 1) : (fun a : A => t ^ (a.val - A.min' hA)) ∈ stepMoments A 2 := by
+  have hmono : stepMoments A 1 ⊆ stepMoments A 2 :=
+    closure_mono (image_mono fun _ ⟨hf, cuts, hs, hk, he⟩ =>
+      ⟨hf, cuts, hs, hk.trans (by norm_num), he⟩)
+  rcases eq_or_lt_of_le ht.1 with rfl | h0
+  · exact hmono (zero_pow_sub_min'_mem_stepMoments_one A hA)
+  rcases eq_or_lt_of_le ht.2 with rfl | h1
+  · convert hmono (one_mem_stepMoments_one A) using 1
+    funext a
+    simp
+  have ht : t ∈ Ioo 0 1 := ⟨h0, h1⟩
+  let b := A.min' hA
+  let f (r : ℝ) := pulse t r ((r - t)⁻¹ * (t ^ b)⁻¹)
+  apply mem_closure_of_tendsto (f := fun r => densityMoment A (f r)) (b := 𝓝[>] t)
+  · apply tendsto_pi_nhds.mpr
+    intro a
+    have hd := ((primitive_deriv a.val t).tendsto_slope.mono_left (nhdsGT_le_nhdsNE t)).mul_const
+      (t ^ b)⁻¹
+    have hpow : t ^ a.val * (t ^ b)⁻¹ = t ^ (a.val - b) :=
+      (pow_sub₀ t ht.1.ne' (A.min'_le _ a.property)).symm
+    rw [← hpow]
+    apply hd.congr'
+    filter_upwards [self_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds ht.2)] with r (hr : t < r) (hr' : r < 1)
+    rw [show densityMoment A (f r) a = _ from moment_pulse A a ht.1.le hr.le hr'.le _]
+    rw [slope_def_field]
+    ring
+  · filter_upwards [self_mem_nhdsWithin,
+      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds ht.2)] with r (hr : t < r) (hr' : r < 1)
+    refine ⟨f r, pulse_mem {t, r} ?_ (Finset.card_insert_le _ _ |>.trans (by simp))
+      (mul_nonneg (inv_nonneg.mpr (sub_nonneg.mpr hr.le))
+        (inv_nonneg.mpr (pow_nonneg ht.1.le _))) (Or.inr (by simp)) (Or.inr (by simp)), rfl⟩
+    intro x hx
+    simp only [Finset.coe_insert, Finset.coe_singleton, mem_insert_iff, mem_singleton_iff] at hx
+    rcases hx with rfl | rfl
+    · exact ht
+    · exact ⟨ht.1.trans hr, hr'⟩
 
 end SparseMoment

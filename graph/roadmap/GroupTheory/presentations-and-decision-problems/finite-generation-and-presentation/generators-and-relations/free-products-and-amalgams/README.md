@@ -7,8 +7,11 @@ For the universal properties, see [Free product of monoids and groups](../../../
 - [A presentation of the pushout of two group homomorphisms](multiplication-table-presentation-of-a-group-pushout.md)
 - [The order of syllable reductions does not affect the reduced word](independence-of-syllable-reduction.md)
 - [A free group is the free product of its infinite cyclic factors](free-group-as-free-product-of-cyclic-groups.md)
+- [Presentation of a free product of presented groups](presentation-of-a-free-product.md)
+- [Finite subgroups of an amalgamated product](finite-subgroups-of-an-amalgamated-product.md)
 - [The free product of two nontrivial groups has trivial center](center-of-a-binary-free-product.md)
 - [Finite-order elements in a free product of two nontrivial groups](finite-order-elements-of-a-binary-free-product.md)
+- [Elements of finite order in an amalgamated product](finite-order-elements-of-an-amalgamated-product.md)
 
 ## Examples
 

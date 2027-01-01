@@ -486,8 +486,7 @@ lemma ons_mem_outsideConnector_vertices_dropLast
   simpa [ons_outsideConnectorVertexList, eq_comm] using hz
 
 lemma ons_outsideConnectorVertexList_nodup
-    (dx dy top : ℤ) (hdx : 0 < dx) (hdy : dy < top)
-    (_htop : 0 < top) :
+    (dx dy top : ℤ) (hdx : 0 < dx) (hdy : dy < top) :
     (ons_outsideConnectorVertexList dx dy top).Nodup := by
   simp [ons_outsideConnectorVertexList, List.nodup_append]
   repeat' apply And.intro
@@ -510,7 +509,7 @@ lemma ons_outsideConnector_vertices_dropLast_nodup
     (htop : 0 < top) :
     (ons_pathVertices (ons_outsideConnector dx dy top)).dropLast.Nodup := by
   rw [ons_outsideConnector_vertices_dropLast_eq dx dy top hdx hdy htop]
-  exact ons_outsideConnectorVertexList_nodup dx dy top hdx hdy htop
+  exact ons_outsideConnectorVertexList_nodup dx dy top hdx hdy
 
 lemma ons_pathDisplacement_not_mem_dropLast_of_vertices_nodup
     (l : List (Fin 4)) (hnodup : (ons_pathVertices l).Nodup) :
@@ -933,7 +932,7 @@ lemma ons_periodicArcStates_nodup {n : ℕ}
   exact ons_allPeriodStates_nodup n N
 
 @[simp] lemma ons_periodicArcStates_length {n : ℕ}
-    (N : ℕ) (_hN : 1 ≤ N) (imin imax : Fin n) :
+    (N : ℕ) (imin imax : Fin n) :
     (ons_periodicArcStates N imin imax).length =
       N * n + imax.val + 1 - imin.val := by
   rw [ons_periodicArcStates, List.length_take, List.length_drop,
@@ -1279,7 +1278,7 @@ lemma ons_periodicArc_adjustedTurn_eq_four_or_neg_four
     l delta.1 delta.2 top hdx hdy htop hdisp hnodup hxmin hxmax hymax
   have hln : l ≠ [] := by
     intro hl
-    have hslen := ons_periodicArcStates_length N hN imin imax
+    have hslen := ons_periodicArcStates_length N imin imax
     have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
     have hmul : n ≤ N * n := Nat.le_mul_of_pos_left n (by omega)
     have hdirlen := congrArg List.length hl
@@ -1306,9 +1305,8 @@ lemma ons_allPeriodStates_map_direction {n : ℕ}
   intro r hr
   congr 1
 
-set_option linter.unusedVariables false in
 lemma ons_periodicArcDirections_eq_slice {n : ℕ} [NeZero n]
-    (d : Fin n → Fin 4) (N : ℕ) (hN : 1 ≤ N)
+    (d : Fin n → Fin 4) (N : ℕ)
     (imin imax : Fin n) :
     ons_periodicArcDirections d N imin imax =
       ((ons_directionPeriods d (N + 1)).drop imin.val).take
@@ -1365,7 +1363,7 @@ lemma ons_periodicArcDirections_eq_blocks {n : ℕ} [NeZero n]
       (List.ofFn d).drop imin.val ++
         ons_directionPeriods d (N - 1) ++
         (List.ofFn d).take imax.val := by
-  rw [ons_periodicArcDirections_eq_slice d N hN,
+  rw [ons_periodicArcDirections_eq_slice d N,
     ons_directionPeriods_succ_left]
   rw [List.drop_append, List.take_append]
   simp only [List.length_ofFn]
@@ -1502,7 +1500,7 @@ lemma ons_directionPeriods_getLast! {n : ℕ} [NeZero n]
     (ons_ofFn_ne_nil d)
 
 lemma ons_arcInitialBlock_getLast! {n : ℕ} [NeZero n]
-    (d : Fin n → Fin 4) (N : ℕ) (_hN : 1 ≤ N)
+    (d : Fin n → Fin 4) (N : ℕ)
     (imin : Fin n) :
     ((List.ofFn d).drop imin.val ++
       ons_directionPeriods d (N - 1)).getLast! =
@@ -1562,7 +1560,7 @@ lemma ons_periodicArc_adjustedTurn_succ {n : ℕ} [NeZero n]
       (ons_drop_ofFn_ne_nil d imin) M
   have hD : D ≠ [] := ons_ofFn_ne_nil d
   have hlast : A.getLast! = D.getLast! := by
-    exact ons_arcInitialBlock_getLast! d N hN imin
+    exact ons_arcInitialBlock_getLast! d N imin
   have hhead : P ≠ [] → P.head! = D.head! := by
     intro hP
     exact ons_take_ofFn_head! d imax hP

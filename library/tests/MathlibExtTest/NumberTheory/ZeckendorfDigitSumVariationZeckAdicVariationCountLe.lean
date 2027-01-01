@@ -92,4 +92,12 @@ example : 0 < μ {x | zeckAdicVariation 2 x = 1 ∧ zeckAdicTruncVariation 2 3 x
     norm_num at h
   exact (ENNReal.toReal_pos_iff.1 hpos).1
 
+-- The fibres `{Δ^{(r)} = d}` of the variation are measurable sets.
+example (r : ℕ) (d : ℤ) : MeasurableSet {x : ℕ → Bool | zeckAdicVariation r x = d} :=
+  measurable_zeckAdicVariation r (measurableSet_singleton d)
+
+-- The absolute value of the variation is measurable.
+example (r : ℕ) : Measurable fun x => (zeckAdicVariation r x).natAbs :=
+  (measurable_of_countable Int.natAbs).comp (measurable_zeckAdicVariation r)
+
 end MathlibExtTest.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe

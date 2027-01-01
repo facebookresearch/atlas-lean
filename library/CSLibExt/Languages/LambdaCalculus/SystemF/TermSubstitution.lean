@@ -62,102 +62,59 @@ private theorem liftSub_subst_liftSub {n k l : Nat} (σ : Fin n → Ty k) (τ : 
 /-- **Renaming by the identity.** Renaming term variables by the identity does
 not change a term. -/
 theorem rename_id {n m : Nat} (t : Tm n m) : t.rename id = t := by
-  induction t with
-  | var i => rfl
-  | lam A b ih => simp only [rename, liftRen_id, ih]
-  | app f a ihf iha => simp only [rename, ihf, iha]
-  | tabs b ih => simp only [rename, ih]
-  | tapp f A ih => simp only [rename, ih]
+  induction t <;> simp only [rename, liftRen_id, id_eq, *]
 
 /-- **Type substitution by the variables.** Substituting each type variable by
 itself does not change a term. -/
 theorem tySubst_id {n m : Nat} (t : Tm n m) : t.tySubst Ty.var = t := by
-  induction t with
-  | var i => rfl
-  | lam A b ih => simp only [tySubst, Ty.subst_id, ih]
-  | app f a ihf iha => simp only [tySubst, ihf, iha]
-  | tabs b ih => simp only [tySubst, Ty.liftSub_var, ih]
-  | tapp f A ih => simp only [tySubst, Ty.subst_id, ih]
+  induction t <;> simp only [tySubst, Ty.subst_id, Ty.liftSub_var, *]
 
 /-- **Term substitution by the variables.** Substituting each term variable by
 itself does not change a term. -/
 theorem subst_var {n m : Nat} (t : Tm n m) : t.subst Tm.var = t := by
-  induction t with
-  | var i => rfl
-  | lam A b ih => simp only [subst, liftSub_var', ih]
-  | app f a ihf iha => simp only [subst, ihf, iha]
-  | tabs b ih => exact congrArg Tm.tabs ih
-  | tapp f A ih => simp only [subst, ih]
+  induction t <;> simp only [subst, liftSub_var', *]
+  exact congrArg Tm.tabs ‹_›
 
 /-! ### Composition and commutation -/
 
 /-- **Renamings compose.** Two term renamings fuse into their composition. -/
 theorem rename_comp {n m k l : Nat} (ρ : Fin m → Fin k) (η : Fin k → Fin l)
     (t : Tm n m) : (t.rename ρ).rename η = t.rename (η ∘ ρ) := by
-  induction t generalizing k l with
-  | var i => rfl
-  | lam A b ih => simp only [rename, ih, liftRen_comp]
-  | app f a ihf iha => simp only [rename, ihf, iha]
-  | tabs b ih => simp only [rename, ih]
-  | tapp f A ih => simp only [rename, ih]
+  induction t generalizing k l <;> simp only [rename, liftRen_comp, Function.comp_apply, *]
 
 /-- **Type substitutions compose.** Two type substitutions fuse by substituting
 into each image. -/
 theorem tySubst_comp {n k l m : Nat} (σ : Fin n → Ty k) (τ : Fin k → Ty l)
     (t : Tm n m) : (t.tySubst σ).tySubst τ = t.tySubst fun i => (σ i).subst τ := by
-  induction t generalizing k l with
-  | var i => rfl
-  | lam A b ih => simp only [tySubst, Ty.subst_comp, ih]
-  | app f a ihf iha => simp only [tySubst, ihf, iha]
-  | tabs b ih => simp only [tySubst, ih, liftSub_subst_liftSub]
-  | tapp f A ih => simp only [tySubst, ih, Ty.subst_comp]
+  induction t generalizing k l <;>
+    simp only [tySubst, Ty.subst_comp, liftSub_subst_liftSub, *]
 
 /-- **Renaming commutes with type substitution.** Term renaming and type
 substitution act on different sorts of variable. -/
 theorem rename_tySubst {n k m m' : Nat} (θ : Fin n → Ty k) (ρ : Fin m → Fin m')
     (t : Tm n m) : (t.tySubst θ).rename ρ = (t.rename ρ).tySubst θ := by
-  induction t generalizing k m' with
-  | var i => rfl
-  | lam A b ih => simp only [tySubst, rename, ih]
-  | app f a ihf iha => simp only [tySubst, rename, ihf, iha]
-  | tabs b ih => simp only [tySubst, rename, ih]
-  | tapp f A ih => simp only [tySubst, rename, ih]
+  induction t generalizing k m' <;> simp only [tySubst, rename, *]
 
 /-- **Substitution after renaming.** Substituting after a renaming composes the
 two environments. -/
 theorem subst_rename {n m k l : Nat} (ρ : Fin m → Fin k) (σ : Fin k → Tm n l)
     (t : Tm n m) : (t.rename ρ).subst σ = t.subst (σ ∘ ρ) := by
-  induction t generalizing k l with
-  | var i => rfl
-  | lam A b ih =>
-    simp only [rename, subst, ih]
+  induction t generalizing k l <;> simp only [rename, subst, Function.comp_apply, *]
+  case lam =>
     congr 2
     funext i
     cases i using Fin.cases <;> rfl
-  | app f a ihf iha => simp only [rename, subst, ihf, iha]
-  | tabs b ih => simp only [rename, subst, ih]; rfl
-  | tapp f A ih => simp only [rename, subst, ih]
+  case tabs => rfl
 
 /-- **Renaming after substitution.** Renaming after a substitution renames each
 substituted image. -/
 theorem rename_subst {n m k l : Nat} (σ : Fin m → Tm n k) (ρ : Fin k → Fin l)
     (t : Tm n m) : (t.subst σ).rename ρ = t.subst fun i => (σ i).rename ρ := by
-  induction t generalizing k l with
-  | var i => rfl
-  | lam A b ih =>
-    simp only [subst, rename, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases with
+  induction t generalizing k l <;> simp only [subst, rename, *] <;> congr 2 <;> funext i
+  · cases i using Fin.cases with
     | zero => rfl
     | succ i => simp only [liftSub_succ', rename_comp]; rfl
-  | app f a ihf iha => simp only [subst, rename, ihf, iha]
-  | tabs b ih =>
-    simp only [subst, rename, ih]
-    congr 2
-    funext i
-    exact rename_tySubst _ ρ (σ i)
-  | tapp f A ih => simp only [subst, rename, ih]
+  · exact rename_tySubst _ ρ (σ i)
 
 /-- Weakening a term's type variables commutes with a lifted type substitution. -/
 private theorem tySubst_liftSub_tyRename {n k m : Nat} (θ : Fin n → Ty k) (s : Tm n m) :
@@ -173,43 +130,21 @@ distributes over a term substitution, acting on the term and on each image. -/
 theorem tySubst_subst {n k m l : Nat} (θ : Fin n → Ty k) (σ : Fin m → Tm n l)
     (t : Tm n m) :
     (t.subst σ).tySubst θ = (t.tySubst θ).subst fun i => (σ i).tySubst θ := by
-  induction t generalizing k l with
-  | var i => rfl
-  | lam A b ih =>
-    simp only [subst, tySubst, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases with
+  induction t generalizing k l <;> simp only [subst, tySubst, *] <;> congr 2 <;> funext i
+  · cases i using Fin.cases with
     | zero => rfl
     | succ i => exact (rename_tySubst θ Fin.succ (σ i)).symm
-  | app f a ihf iha => simp only [subst, tySubst, ihf, iha]
-  | tabs b ih =>
-    simp only [subst, tySubst, ih]
-    congr 2
-    funext i
-    exact tySubst_liftSub_tyRename θ (σ i)
-  | tapp f A ih => simp only [subst, tySubst, ih]
+  · exact tySubst_liftSub_tyRename θ (σ i)
 
 /-- **Term substitutions compose.** Two term substitutions fuse by substituting
 into each image. -/
 theorem subst_comp {n m k l : Nat} (σ : Fin m → Tm n k) (τ : Fin k → Tm n l)
     (t : Tm n m) : (t.subst σ).subst τ = t.subst fun i => (σ i).subst τ := by
-  induction t generalizing k l with
-  | var i => rfl
-  | lam A b ih =>
-    simp only [subst, ih]
-    congr 2
-    funext i
-    cases i using Fin.cases with
+  induction t generalizing k l <;> simp only [subst, *] <;> congr 2 <;> funext i
+  · cases i using Fin.cases with
     | zero => rfl
     | succ i => simp only [liftSub_succ']; rw [subst_rename, rename_subst]; rfl
-  | app f a ihf iha => simp only [subst, ihf, iha]
-  | tabs b ih =>
-    simp only [subst, ih]
-    congr 2
-    funext i
-    exact (tySubst_subst (fun j => Ty.var j.succ) τ (σ i)).symm
-  | tapp f A ih => simp only [subst, ih]
+  · exact (tySubst_subst (fun j => Ty.var j.succ) τ (σ i)).symm
 
 /-! ### Discharging binders -/
 

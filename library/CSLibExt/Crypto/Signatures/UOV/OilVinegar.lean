@@ -526,39 +526,21 @@ theorem eq_zero_on_oilSpace_iff_eq_upper (O : Matrix (Fin v) (Fin o) F)
     {P₃ : Matrix (Fin o) (Fin o) F} (hP₃ : P₃.BlockTriangular id) :
     (∀ x ∈ oilSpace O, x ⬝ᵥ (Matrix.fromBlocks P₁ P₂ 0 P₃ *ᵥ x) = 0) ↔
       P₃ = upper (-(Oᵀ * P₁ * O) - Oᵀ * P₂) := by
-  set K := Oᵀ * P₁ * O + Oᵀ * P₂ with hK
-  have hval : ∀ Q : Matrix (Fin o) (Fin o) F,
-      (∀ x ∈ oilSpace O, x ⬝ᵥ (Matrix.fromBlocks P₁ P₂ 0 Q *ᵥ x) = 0) ↔
-        ∀ y : Fin o → F, y ⬝ᵥ ((K + Q) *ᵥ y) = 0 := by
-    intro Q
-    constructor
-    · intro h y
-      have := h _ (mem_oilSpace.mpr ⟨y, rfl⟩)
-      rwa [dotProduct_fromBlocks_mulVec_oil] at this
-    · intro h x hx
-      obtain ⟨y, rfl⟩ := mem_oilSpace.mp hx
-      rw [dotProduct_fromBlocks_mulVec_oil]
-      exact h y
-  have hup : ∀ y : Fin o → F, y ⬝ᵥ ((K + upper (-(Oᵀ * P₁ * O) - Oᵀ * P₂)) *ᵥ y) = 0 := by
-    intro y
-    rw [Matrix.add_mulVec, dotProduct_add, dotProduct_upper_mulVec]
-    have : -(Oᵀ * P₁ * O) - Oᵀ * P₂ = -K := by
-      rw [hK]
-      abel
-    rw [this, Matrix.neg_mulVec, dotProduct_neg, add_neg_cancel]
-  rw [hval]
+  have heval (y : Fin o → F) :
+      Sum.elim (O *ᵥ y) y ⬝ᵥ (Matrix.fromBlocks P₁ P₂ 0 P₃ *ᵥ Sum.elim (O *ᵥ y) y) =
+        y ⬝ᵥ ((P₃ - upper (-(Oᵀ * P₁ * O) - Oᵀ * P₂)) *ᵥ y) := by
+    rw [dotProduct_fromBlocks_mulVec_oil, Matrix.sub_mulVec, dotProduct_sub,
+      dotProduct_upper_mulVec, sub_eq_add_neg (-(Oᵀ * P₁ * O)), ← neg_add, Matrix.neg_mulVec,
+      dotProduct_neg, sub_neg_eq_add, Matrix.add_mulVec, dotProduct_add, add_comm]
   constructor
   · intro h
-    have hD := eq_zero_of_blockTriangular_of_dotProduct_mulVec_eq_zero
-      (P₃ - upper (-(Oᵀ * P₁ * O) - Oᵀ * P₂)) (hP₃.sub (upper_blockTriangular _)) fun y => by
-        have h1 := h y
-        have h2 := hup y
-        rw [Matrix.add_mulVec, dotProduct_add] at h1 h2
-        rw [Matrix.sub_mulVec, dotProduct_sub]
-        linear_combination h1 - h2
-    exact sub_eq_zero.mp hD
-  · rintro rfl
-    exact hup
+    refine sub_eq_zero.mp (eq_zero_of_blockTriangular_of_dotProduct_mulVec_eq_zero _
+      (hP₃.sub (upper_blockTriangular _)) fun y => ?_)
+    rw [← heval]
+    exact h _ (mem_oilSpace.mpr ⟨y, rfl⟩)
+  · intro h x hx
+    obtain ⟨y, rfl⟩ := mem_oilSpace.mp hx
+    rw [heval, h, sub_self, Matrix.zero_mulVec, dotProduct_zero]
 
 /-- **Uniqueness of the UOV 3.0 matrix $P^{(3)}$.** Let $F$ be a field. For every
 $O \in F^{v \times o}$, $P^{(1)} \in F^{v \times v}$ and $P^{(2)} \in F^{v \times o}$ there is
@@ -599,27 +581,27 @@ private theorem natDegree_quartic : (X ^ 4 + X + 1 : (ZMod 2)[X]).natDegree = 4 
 private theorem natDegree_octic : (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]).natDegree = 8 := by
   compute_degree!
 
+-- For degree `2 ^ (k + 1)`, every proper divisor divides `2 ^ k`, so one coprimality test suffices.
+private theorem irreducible_of_two_pow_degree {f : (ZMod 2)[X]} {k : ℕ}
+    (hd : f.natDegree = 2 ^ (k + 1)) (hdvd : f ∣ X ^ 2 ^ 2 ^ (k + 1) - X)
+    (hc : IsCoprime f (X ^ 2 ^ 2 ^ k - X)) : Irreducible f := by
+  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [hd]; positivity), hd,
+    Nat.card_zmod]
+  refine ⟨hdvd, fun m hm hne => hc.of_isCoprime_of_dvd_right (dvd_pow_pow_sub_self_of_dvd ?_)⟩
+  obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hm
+  exact pow_dvd_pow _ (Nat.le_of_lt_succ (hi.lt_of_ne (ne_of_apply_ne (2 ^ ·) hne)))
+
 -- Rabin's test: `X ^ 4 + X + 1` divides `X ^ 16 - X` and is coprime to `X ^ 2 - X` and `X ^ 4 - X`.
 private theorem irreducible_quartic : Irreducible (X ^ 4 + X + 1 : (ZMod 2)[X]) := by
-  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [natDegree_quartic]; norm_num),
-    natDegree_quartic, Nat.card_zmod]
-  refine ⟨⟨X ^ 12 + X ^ 9 + X ^ 8 + X ^ 6 + X ^ 4 + X ^ 3 + X ^ 2 + X, by
-    ring_nf
-    reduce_mod_char⟩, ?_⟩
-  intro m hm hne
-  have hm4 : m ≤ 4 := Nat.le_of_dvd (by norm_num) hm
-  interval_cases m
-  · simp at hm
-  · exact ⟨1, X ^ 2 + X + 1, by ring_nf; reduce_mod_char⟩
+  apply irreducible_of_two_pow_degree (k := 1) natDegree_quartic
+  · exact ⟨X ^ 12 + X ^ 9 + X ^ 8 + X ^ 6 + X ^ 4 + X ^ 3 + X ^ 2 + X, by
+      ring_nf
+      reduce_mod_char⟩
   · exact ⟨1, 1, by ring_nf; reduce_mod_char⟩
-  · norm_num at hm
-  · exact absurd rfl hne
 
 -- Rabin's test: `X ^ 8 + X ^ 4 + X ^ 3 + X + 1` divides `X ^ 256 - X`, by repeated squaring, and is
 -- coprime to `X ^ 2 - X`, `X ^ 4 - X` and `X ^ 16 - X`.
 private theorem irreducible_octic : Irreducible (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]) := by
-  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [natDegree_octic]; norm_num),
-    natDegree_octic, Nat.card_zmod]
   set f : (ZMod 2)[X] := X ^ 8 + X ^ 4 + X ^ 3 + X + 1 with hf
   have h0 : f ∣ X ^ 2 ^ 0 - X := by simp
   have h1 := dvd_X_pow_two_pow_succ_sub (r' := X ^ 2) h0 ⟨0, by ring⟩
@@ -636,20 +618,9 @@ private theorem irreducible_octic : Irreducible (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 :
     ⟨X ^ 4 + 1, by rw [hf]; ring_nf; reduce_mod_char⟩
   have h8 := dvd_X_pow_two_pow_succ_sub (r' := X) h7
     ⟨X ^ 6 + X ^ 4 + X, by rw [hf]; ring_nf; reduce_mod_char⟩
-  refine ⟨h8, ?_⟩
-  intro m hm hne
-  have hm8 : m ≤ 8 := Nat.le_of_dvd (by norm_num) hm
-  interval_cases m
-  · simp at hm
-  · exact ⟨1, X ^ 6 + X ^ 5 + X ^ 4 + X ^ 3 + X + 1, by rw [hf]; ring_nf; reduce_mod_char⟩
-  · exact ⟨X ^ 3 + X + 1, X ^ 7 + X ^ 5 + X ^ 3 + X, by rw [hf]; ring_nf; reduce_mod_char⟩
-  · norm_num at hm
-  · exact ⟨X ^ 14 + X ^ 12 + X ^ 10 + X ^ 9 + X ^ 5 + X ^ 3 + 1, X ^ 6 + X ^ 4 + 1,
-      by rw [hf]; ring_nf; reduce_mod_char⟩
-  · norm_num at hm
-  · norm_num at hm
-  · norm_num at hm
-  · exact absurd rfl hne
+  refine irreducible_of_two_pow_degree (f := f) (k := 2) natDegree_octic h8 ?_
+  exact ⟨X ^ 14 + X ^ 12 + X ^ 10 + X ^ 9 + X ^ 5 + X ^ 3 + 1, X ^ 6 + X ^ 4 + 1,
+    by rw [hf]; ring_nf; reduce_mod_char⟩
 
 instance : Fact (Irreducible (X ^ 4 + X + 1 : (ZMod 2)[X])) :=
   ⟨irreducible_quartic⟩
@@ -684,17 +655,13 @@ as the finite fields $\mathbb{F}_{16}$ and $\mathbb{F}_{256}$. -/
 theorem irreducible_and_natCard_F16_F256 :
     Irreducible (X ^ 4 + X + 1 : (ZMod 2)[X]) ∧ Nat.card F16 = 16 ∧
       Irreducible (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]) ∧ Nat.card F256 = 256 := by
-  have h16 : Irreducible (X ^ 4 + X + 1 : (ZMod 2)[X]) := irreducible_quartic
-  have h256 : Irreducible (X ^ 8 + X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]) := irreducible_octic
-  refine ⟨h16, ?_, h256, ?_⟩
-  · have := (AdjoinRoot.powerBasis h16.ne_zero).finite
+  have hcard {f : (ZMod 2)[X]} {n : ℕ} (hf : f ≠ 0) (hd : f.natDegree = n) :
+      Nat.card (AdjoinRoot f) = 2 ^ n := by
+    have := (AdjoinRoot.powerBasis hf).finite
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod,
-      (AdjoinRoot.powerBasis h16.ne_zero).finrank, AdjoinRoot.powerBasis_dim, natDegree_quartic]
-    norm_num
-  · have := (AdjoinRoot.powerBasis h256.ne_zero).finite
-    rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod,
-      (AdjoinRoot.powerBasis h256.ne_zero).finrank, AdjoinRoot.powerBasis_dim, natDegree_octic]
-    norm_num
+      (AdjoinRoot.powerBasis hf).finrank, AdjoinRoot.powerBasis_dim, hd]
+  exact ⟨irreducible_quartic, hcard irreducible_quartic.ne_zero natDegree_quartic,
+    irreducible_octic, hcard irreducible_octic.ne_zero natDegree_octic⟩
 
 end Fields
 

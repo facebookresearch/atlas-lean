@@ -13,6 +13,10 @@ public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
 public import CSLibExt.Complexity.Algebraic.StrassenCircuit
 public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsSchonhage1981Upper
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsCoppersmithWinograd1990Upper
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsBiniCapovaniRomaniLotti1979Upper
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsPan1978Upper
 
 /-!
 # Square matrix-multiplication exponent: source-bound requests
@@ -31,6 +35,18 @@ algorithms, recursive tensor constructions, division elimination and
 characteristic invariance are not proved here.
 The final sharpness proposition records the catalogue comment that `2` is
 conjectured sharp; it is a definition, not an asserted theorem.
+
+Proved and moved to
+`CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsZhdanovich2012Upper`:
+`zhdanovich2012Upper`.
+
+Proved and moved to
+`CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsSchonhage1981Upper`:
+`schonhage1981Upper`.
+
+Proved and moved to
+`CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsDuanWuZhou2022Upper`:
+`duanWuZhou2022Upper`.
 -/
 
 @[expose] public section
@@ -50,26 +66,6 @@ Since $\omega(F) \ge 2$ always holds, this says the trivial lower bound is sharp
 conjecture, recorded as a proposition and not asserted. -/
 def omegaEqualsTwoConjecture : Prop :=
   ∀ (F : Type u) [Field F], squareMatrixMultiplicationCircuitExponent F = 2
-
-/-- **Pan's 1978 bound on the square exponent.** For every field $F$, the square matrix
-multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le \log_{70} 143640$.
-
-Source: C15a [P1978], Pan's `log₇₀ 143640` bound. -/
-theorem_wanted pan1978Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal (Real.log 143640 / Real.log 70)
-
-/-- **Bini–Capovani–Romani–Lotti bound on the square exponent.** For every field $F$, the square
-matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 3 \log_{12} 10$.
-
-Source: C15a [BCRL1979, B1980], the `3 log₁₂ 10` approximate-algorithm bound. -/
-theorem_wanted biniCapovaniRomaniLotti1979Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal (3 * (Real.log 10 / Real.log 12))
 
 /-- **Pan's 1979 bound on the matrix multiplication exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
@@ -91,16 +87,6 @@ theorem_wanted pan1980Upper :
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal (Real.log 47216 / Real.log 48)
 
-/-- **Schönhage's 1981 bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le \log_{110} 140600$.
-
-Source: C15a [S1981], Schönhage's `log₁₁₀ 140600` bound. -/
-theorem_wanted schonhage1981Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal (Real.log 140600 / Real.log 110)
-
 /-- **Coppersmith–Winograd 1982 bound on the square exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
 $\omega(F) \le 2.495548$.
@@ -110,16 +96,6 @@ theorem_wanted coppersmithWinograd1982Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((2495548 : ℝ) / 1000000)
-
-/-- **Coppersmith–Winograd 1990 bound on the square exponent.** For every field $F$, the square
-matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.375477$.
-
-Source: C15a [CW1990], Coppersmith--Winograd bound `2.375477`. -/
-theorem_wanted coppersmithWinograd1990Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((2375477 : ℝ) / 1000000)
 
 /-- **Cohn–Kleinberg–Szegedy–Umans bound on the square exponent.** For every field $F$, the
 square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
@@ -131,16 +107,6 @@ theorem_wanted cohnKleinbergSzegedyUmans2005Upper :
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((241 : ℝ) / 100)
 
-/-- **Stothers–Davie bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.373689703$.
-
-Source: C15a [S2010, DS2013], bound `2.373689703`. -/
-theorem_wanted stothersDavie2013Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((2373689703 : ℝ) / 1000000000)
-
 /-- **Vassilevska Williams's 2012 bound on the matrix multiplication exponent.** For every
 field $F$, the square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model
 satisfies $\omega(F) \le 2.372873$.
@@ -150,16 +116,6 @@ theorem_wanted vassilevskaWilliams2012Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((2372873 : ℝ) / 1000000)
-
-/-- **Zhdanovich's 2012 bound on the matrix multiplication exponent.** For every field $F$, the
-square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.373$.
-
-Source: C15a [Z2012], Zhdanovich bound `2.373`. -/
-theorem_wanted zhdanovich2012Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((2373 : ℝ) / 1000)
 
 /-- **Le Gall's 2014 bound on the square exponent.** For every field $F$, the square matrix
 multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
@@ -180,16 +136,6 @@ theorem_wanted almanVassilevskaWilliams2020Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((23728596 : ℝ) / 10000000)
-
-/-- **Duan–Wu–Zhou bound on the square exponent.** For every field $F$, the square matrix
-multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 2.371866$.
-
-Source: C15a [DWZ2022], Duan--Wu--Zhou bound `2.371866`. -/
-theorem_wanted duanWuZhou2022Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal ((2371866 : ℝ) / 1000000)
 
 /-- **Vassilevska Williams–Xu–Xu–Zhou upper bound for matrix multiplication.** For every field
 $F$, the square matrix multiplication exponent of $F$ in the arithmetic-circuit model is at

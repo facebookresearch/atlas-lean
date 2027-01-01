@@ -8,9 +8,13 @@ $$
 
 and suppose $X^1_0\le X^2_0$ almost surely. Then $\mathbb P\bigl(X^1_t\le X^2_t\text{ for all }t\ge0\bigr)=1$.
 
+The filtration need not satisfy the usual conditions. Ikeda and Watanabe assume them, but the proof does not use them.
+
 ## Depends on
 
 - [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Real Brownian motion](../construction-of-brownian-motion/real-brownian-motion/real-brownian-motion-brownian-finite-dimensional.md)
+- [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Itô processes and their quadratic variation](../it-s-formula/ito-processes-and-their-quadratic-variation.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
@@ -19,7 +23,8 @@ and suppose $X^1_0\le X^2_0$ almost surely. Then $\mathbb P\bigl(X^1_t\le X^2_t\
 
 - [Unit-mass kernels for an increasing diffusion modulus](unit-mass-kernels-for-an-increasing-modulus.md)
 - [One-sided Yamada–Watanabe approximation](one-sided-yamada-watanabe-approximation.md)
-- [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
+- [Additivity of the Itô integral](../it-integral/ito-integral-add.md)
+- [Homogeneity of the Itô integral](../it-integral/ito-integral-smul.md)
 - [Itô's formula for Itô processes with locally integrable coefficients](../it-s-formula/ito-formula-for-ito-processes-time-dependent-loc.md)
 - [Martingale property for progressive integrands](../it-integral/martingale-ito-integral-of-is-progressiv.md)
 - [One-sided bound for a real Lipschitz map](../../../Topology/metric-spaces/lipschitz-maps/one-sided-bound-for-a-real-lipschitz-map.md)
@@ -27,12 +32,9 @@ and suppose $X^1_0\le X^2_0$ almost surely. Then $\mathbb P\bigl(X^1_t\le X^2_t\
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 - [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md), with both exponents equal to 2.
 - [Countable conjunction commutes with almost everywhere](../../bayesian-statistics/dirichlet-process/ae-forall-mem-icc.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
-
-## Expansion
-
-Give the stopped Itô estimate for the smooth one-sided functions of $X^1-X^2$. Separate the zero-mean martingale term, the $t/n$ bound for the second-order term and the drift bound for either choice of the Lipschitz coefficient. Pass to the limit in the stopped expectation before applying Gronwall. Remove the stopping times and obtain one event for all times by path continuity.
 
 ## Sources
 

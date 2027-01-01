@@ -75,16 +75,20 @@ theorem entropy_nonpos {u : L1 n} (hu : u ∈ simplex n) : entropy u ≤ 0 := by
   rw [← hu.2]
   exact single_le_sum (fun j _ => hu.1 j) (mem_univ i)
 
-theorem entropy_uniform (hn : 0 < n) : entropy (uniform n) = -log n := by
+theorem entropy_uniform : entropy (uniform n) = -log n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [entropy]
   unfold entropy
   simp only [uniform_apply, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, log_inv]
   have : (n : ℝ) ≠ 0 := by positivity
   field_simp
 
--- The uniform point minimizes the entropy on the simplex.
-theorem isMinOn_entropy_uniform (hn : 0 < n) :
+-- The uniform point minimizes the entropy on the simplex (empty when `n = 0`).
+theorem isMinOn_entropy_uniform :
     IsMinOn entropy (simplex n) (uniform n) := by
   intro u hu
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact absurd hu.2 (by simp)
   have hb := bregman_entropy_ge (uniform_mem_posSimplex hn) hu
   have hd : entropyDeriv (uniform n) (u - uniform n) = 0 := by
     rw [entropyDeriv_apply]
@@ -93,14 +97,14 @@ theorem isMinOn_entropy_uniform (hn : 0 < n) :
   simp only [MathlibExt.Analysis.Convex.MirrorDescent.bregman, hd, sub_zero] at hb
   exact sub_nonneg.1 (le_trans (by positivity) hb)
 
-theorem entropy_sub_entropy_uniform_le (hn : 0 < n) {u : L1 n} (hu : u ∈ simplex n) :
+theorem entropy_sub_entropy_uniform_le {u : L1 n} (hu : u ∈ simplex n) :
     entropy u - entropy (uniform n) ≤ log n := by
-  rw [entropy_uniform hn]
+  rw [entropy_uniform]
   linarith [entropy_nonpos hu]
 
--- The convexity gap of the entropy as two divergences.
-private theorem gap_eq {x y : L1 n} (hx : x ∈ simplex n) (hy : y ∈ simplex n) {a b : ℝ}
-    (ha : 0 < a) (hb : 0 < b) :
+-- The convexity gap of the entropy as two divergences, for nonnegative weights and vectors.
+private theorem gap_eq {x y : L1 n} (hx : ∀ i, 0 ≤ x i) (hy : ∀ i, 0 ≤ y i) {a b : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) :
     a * entropy x + b * entropy y - entropy (a • x + b • y) =
       a * ∑ i, x i * log (x i / (a • x + b • y) i) +
         b * ∑ i, y i * log (y i / (a • x + b • y) i) := by
@@ -109,15 +113,17 @@ private theorem gap_eq {x y : L1 n} (hx : x ∈ simplex n) (hy : y ∈ simplex n
   refine sum_congr rfl fun i _ => ?_
   simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   set z := a * x i + b * y i
-  have hlog : ∀ w : ℝ, 0 ≤ w → (0 < w → 0 < z) →
-      w * log (w / z) = w * log w - w * log z := fun w hw hwz => by
-    rcases hw.eq_or_lt with h | h
-    · rw [← h]
-      simp
-    · rw [log_div h.ne' (hwz h).ne']
-      ring
-  rw [hlog (x i) (hx.1 i) fun h => by have := hy.1 i; positivity,
-    hlog (y i) (hy.1 i) fun h => by have := hx.1 i; positivity]
+  have hlog : ∀ c w : ℝ, 0 ≤ c → 0 ≤ w → (0 < c → 0 < w → 0 < z) →
+      c * (w * log (w / z)) = c * (w * log w) - c * (w * log z) := by
+    intro c w hc hw h
+    rcases hc.eq_or_lt with rfl | hc'
+    · simp
+    rcases hw.eq_or_lt with rfl | hw'
+    · simp
+    rw [log_div hw'.ne' (h hc' hw').ne']
+    ring
+  rw [hlog a (x i) ha (hx i) fun h1 h2 => by linarith [mul_pos h1 h2, mul_nonneg hb (hy i)],
+    hlog b (y i) hb (hy i) fun h1 h2 => by linarith [mul_pos h1 h2, mul_nonneg ha (hx i)]]
   ring
 
 /-- **The entropy is 1-strongly convex on the closed simplex, in convex-combination form.** On
@@ -177,7 +183,7 @@ theorem strongConvexOn_entropy : StrongConvexOn (simplex n) 1 (entropy : L1 n �
     rw [this, abs_mul, abs_of_pos ha0, abs_sub_comm]
   rw [hdx] at hpx
   rw [hdy] at hpy
-  have hgap := gap_eq hx hy ha0 hb0
+  have hgap := gap_eq hx.1 hy.1 ha0.le hb0.le
   have key : a * (b * ‖x - y‖) ^ 2 + b * (a * ‖x - y‖) ^ 2 = a * b * ‖x - y‖ ^ 2 := by
     have : b = 1 - a := by linarith
     subst this

@@ -29,16 +29,18 @@ The fields are $n$, the layer count $L$, the dimensions from layer $0$ to $L$, $
 
 ## Proof depends on
 
-- [Local modal formulas with two-hop Presburger quantifiers](local-two-hop-presburger-formulas.md)
-- [Local ReLU GNNs express local two-hop formulas](two-hop-formulas-in-local-relu-gnns.md)
+- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md): the programs whose halting runs the graphs encode.
+- [Boundedness of deterministic two-counter machines is Σ⁰₁-complete](../../../TheoryOfComputation/equivalence-of-models/counter-machines/boundedness-of-deterministic-two-counter-machines.md): by item 4 such a program can be computed from a partial recursive code, and it halts exactly when the code halts on input $0$.
+- [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Gödel numbers of programs for partial recursive functions](../../../Logic/proof-theory/heyting-arithmetic/program-godel-numbers.md): pass from a code to its number.
+- [Computable functions are closed under composition](../../../TheoryOfComputation/computability/computable-functions-are-closed-under-composition.md)
+- [Many-one reducibility of predicates](../../../TheoryOfComputation/degrees-and-hierarchies/many-one-reducibility/a-computable-transformation-of-inputs.md)
 - [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Related results
 
-Supply the CM2 halting prerequisite for Dudenhefner's instruction set, not the zero jump of ICALP Definition 42. An increment advances one position. A conditional decrement advances unchanged at zero and otherwise decrements and jumps to its target. A missing instruction halts. Reduce the given initial configuration to a designated entry with both counters zero.
-
-Give effective local two-hop clauses for the program positions and counter changes. Require a start in every nonempty model, no configuration predecessor at a start and a unique one at each other configuration. Show that a finite directed witness yields a run from the start to a halt, excluding a cycle on that path, and construct a witness from a halting run. Compose with the translation on finite network descriptions.
+- [Local ReLU GNNs express local two-hop formulas](two-hop-formulas-in-local-relu-gnns.md): networks for general conditions on the colors one and two steps away.
 
 ## Sources
 

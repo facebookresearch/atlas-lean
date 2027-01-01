@@ -18,15 +18,25 @@ $$
 - [Sobolev space $H^1_0(U)$](../../../elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
 - [Smooth bounded domain](../is-smooth-bounded-domain.md)
 - [Strongly continuous contraction semigroups, generators and cores](../../../../operator-theory/strongly-continuous-contraction-semigroups.md)
+- [Closedness of a partial linear map](../../../../operator-theory/spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
 - [Solution of a coercive variational problem](../../../../numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/variational-solution.md)
 - [Strongly continuous contraction semigroups, generators and cores](../../../../operator-theory/strongly-continuous-contraction-semigroups.md)
+- [A continuous map into a Hausdorff space has a closed graph](../../../../../Topology/general-topology/hausdorff-separation/closed-graph-of-a-continuous-map.md)
+- [A map between topological spaces is continuous if and only if preimages of closed sets are closed](../../../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-iff-closed-preimages.md)
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) Gårding's sesquilinear inequality locating the numerical range of $B[u, u]$ inside a right half-sector in $\mathbb{C}$; (2) complex Lax–Milgram solvability and sectorial resolvent bound $\|(\lambda I - A)^{-1}\| \le M / |\lambda - \omega|$; (3) global elliptic $H^2(U)$ boundary regularity identifying $D(A) = H^2(U) \cap H^1_0(U)$; and (4) the Dunford–Taylor contour integral construction of the analytic $C_0$-semigroup from the sectorial resolvent estimate.
+- Density of the Dirichlet domain in $L^2(U;\mathbb C)$
+- Gårding's inequality and the numerical range of the shifted sesquilinear form
+- Complex Lax–Milgram solvability and the sectorial resolvent estimate
+- Global $H^2$ boundary regularity for the Dirichlet problem
+- Closedness of the Dirichlet operator from a bounded resolvent
+- Dunford–Taylor construction of the analytic semigroup and strong continuity at zero
+- Positive-time regularity in the domains of all generator powers and the evolution equation
 
 ## Sources
 

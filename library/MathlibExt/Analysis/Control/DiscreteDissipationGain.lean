@@ -211,31 +211,35 @@ private theorem unitBlock_state (N k : ℕ) (hk : k ≤ N) :
     simp only [Matrix.of_apply, unitBlock, ite_eq_left hlt]
     ring
 
-private theorem unitBlock_prefix (N k : ℕ) (hk : k ≤ N) :
+private theorem unitBlock_prefix (N k : ℕ) (hk : k ≤ N + 1) :
     4 * (k : ℝ) - 16 + 16 * (1 / 2 : ℝ) ^ k ≤
       ∑ j ∈ Finset.range k, ‖toLp 2 (halfPoleSystem.dtOutput (unitBlock N) 0 j)‖ ^ 2 := by
   induction k with
   | zero => norm_num
   | succ k ih =>
-    have hk' : k ≤ N := Nat.le_of_succ_le hk
+    have hk' : k ≤ N := Nat.le_of_succ_le_succ hk
     have hy : ‖toLp 2 (halfPoleSystem.dtOutput (unitBlock N) 0 k)‖ ^ 2 =
         (2 * (1 - (1 / 2 : ℝ) ^ k)) ^ 2 := by
       rw [euclidean_sq, dtOutput_apply, halfPoleSystem, ofMatrix_C_apply, ofMatrix_D_apply,
         one_mulVec, zero_mulVec, add_zero, dotProduct, Fin.sum_univ_one]
       rw [← halfPoleSystem, unitBlock_state N k hk', sq]
     rw [Finset.sum_range_succ, hy, Nat.cast_succ, pow_succ]
-    nlinarith [ih hk', sq_nonneg ((1 / 2 : ℝ) ^ k)]
+    nlinarith [ih (hk'.trans (Nat.le_succ N)), sq_nonneg ((1 / 2 : ℝ) ^ k)]
 
 local notation "energy " v:max => ∑' k, ‖toLp 2 (v k)‖ ^ 2
 
 /-- For the scalar system `halfPoleSystem` from the zero initial state, every proposed gain
-`g` strictly below `2` (and nonnegative) fails on a finite block of ones. The ratio uses the
+`g` strictly below `2` fails on a finite block of ones (for `g < 0` this is immediate, since the
+ratio is nonnegative). The ratio uses the
 entire output, including the tail after the block. -/
-public theorem half_pole_unitBlock_exceeds {g : ℝ} (hg : 0 ≤ g) (hlt : g < 2) :
+public theorem half_pole_unitBlock_exceeds {g : ℝ} (hlt : g < 2) :
     ∃ N : ℕ, 0 < N ∧
       let u : ℕ → F → ℝ := fun k _ => if k < N then 1 else 0
       HasSum (fun k => ‖toLp 2 (u k)‖ ^ 2) (N : ℝ) ∧
         g < Real.sqrt (energy (halfPoleSystem.dtOutput u 0)) / Real.sqrt (N : ℝ) := by
+  wlog hg : 0 ≤ g generalizing g
+  · obtain ⟨N, hN, hs, hgt⟩ := this (by norm_num : (0 : ℝ) < 2) le_rfl
+    exact ⟨N, hN, hs, (lt_of_not_ge hg).trans hgt⟩
   have hd : 0 < 4 - g ^ 2 := by nlinarith [mul_pos (sub_pos.mpr hlt) (by linarith : 0 < 2 + g)]
   obtain ⟨N, hN⟩ := exists_nat_gt (16 / (4 - g ^ 2))
   have hN' : (0 : ℝ) < N := (div_pos (by norm_num) hd).trans hN
@@ -244,7 +248,8 @@ public theorem half_pole_unitBlock_exceeds {g : ℝ} (hg : 0 ≤ g) (hlt : g < 2
   have hs : Summable fun k => ‖toLp 2 (y k)‖ ^ 2 :=
     (discrete_time_l2_gain (.ofNat 2) (by norm_num) half_pole_certificate _
       (unitBlock_energy N).summable).1
-  have hlow := (unitBlock_prefix N N le_rfl).trans (hs.sum_le_tsum _ (fun _ _ => sq_nonneg _))
+  have hlow := (unitBlock_prefix N N (Nat.le_succ N)).trans
+    (hs.sum_le_tsum _ (fun _ _ => sq_nonneg _))
   have henergy : g ^ 2 * N < energy y := by
     nlinarith [(div_lt_iff₀ hd).mp hN, pow_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ)) N]
   change g < Real.sqrt (energy y) / Real.sqrt (N : ℝ)
@@ -264,13 +269,12 @@ public theorem half_pole_sharp_l2_gain :
       (discrete_time_l2_gain (.ofNat 2) (by norm_num) half_pole_certificate u hu).2
   · intro b hb
     by_contra! h
-    obtain ⟨N, hN, hs, hgt⟩ := half_pole_unitBlock_exceeds (le_max_right b 0)
-      (max_lt h (by norm_num))
+    obtain ⟨N, hN, hs, hgt⟩ := half_pole_unitBlock_exceeds h
     have hpos : (0 : ℝ) < N := by exact_mod_cast hN
     have he : energy (unitBlock N) = N := hs.tsum_eq
     have hratio := hb (a := Real.sqrt (energy (halfPoleSystem.dtOutput (unitBlock N) 0)) /
         Real.sqrt (N : ℝ)) ⟨unitBlock N, hs.summable, he.symm ▸ hpos, by rw [he]⟩
-    exact (not_lt_of_ge hratio) ((le_max_left b 0).trans_lt hgt)
+    exact (not_lt_of_ge hratio) hgt
 
 /-- On the unit circle the scalar transfer function `1 / (z - 1/2)` has maximum modulus
 `2`. This frequency-domain maximum is not an ℓ² input witness. -/

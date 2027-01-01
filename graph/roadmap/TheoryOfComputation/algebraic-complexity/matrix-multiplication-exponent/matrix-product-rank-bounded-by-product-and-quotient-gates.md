@@ -19,3 +19,4 @@ Use mixed derivative identities over any characteristic, solving each quotient r
 ## Sources
 
 - OpenAI, [Finite rank and product/quotient bound](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/CircuitRankSpecialization.lean#L25-L56), [Rational program cost and nonlinear gate count](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/DivisionModel.lean#L20-L45), and [Values, validity and correctness](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/SpectralBooks/DivisionModel.lean#L63-L119).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

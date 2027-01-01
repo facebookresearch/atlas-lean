@@ -7,3 +7,4 @@
 - [Lehmer's identity for the real cyclotomic polynomial](lehmer-cyclotomic-identity.md)
 - [The real cyclotomic polynomial is the minimal polynomial of $\zeta + \zeta^{-1}$](real-cyclotomic-polynomial-eq-minpoly-tr.md)
 - [Lehmer's theorem on the degree of 2cos(2πk/n)](finrank-adjoin-two-cos.md)
+- [sin(2π/m) lies in Q(cos(2π/m)) exactly when 4 divides m](sine-of-2pi-over-m-in-the-cosine-field.md)

@@ -155,7 +155,7 @@ public theorem exists_finset_zeros_sum_analyticOrderNatAt_le
     rw [F_zero]
     exact one_ne_zero
   have hfinite :=
-    finite_zeros_in_ball_of_not_identically_zero F 0 R hR
+    finite_zeros_in_ball_of_not_identically_zero F 0 R
       ⟨univ, isOpen_univ, subset_univ _, F_analytic.differentiableOn⟩
       (fun h => hF0 (h 0 (mem_ball_self hR)))
   let s := hfinite.toFinset

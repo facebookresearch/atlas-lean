@@ -89,9 +89,15 @@ private lemma meromorphicAt_eval_inv_sub (P : ℂ[X]) (c : ℂ) :
   | monomial n a => simp only [eval_monomial]; fun_prop
 
 /-- A Taylor polynomial at `0` of `z ↦ P.eval (z - c)⁻¹` approximates it within `ε` on
-`‖z‖ ≤ ‖c‖ / 4`. -/
-private lemma exists_polynomial_approx (P : ℂ[X]) {c : ℂ} (hc : c ≠ 0) {ε : ℝ} (hε : 0 < ε) :
+`‖z‖ ≤ ‖c‖ / 4`. For `c = 0` the only admissible point is `z = 0`, and the constant polynomial
+`P.eval 0` cancels the value there. -/
+private lemma exists_polynomial_approx (P : ℂ[X]) {c : ℂ} {ε : ℝ} (hε : 0 < ε) :
     ∃ p : ℂ[X], ∀ z : ℂ, ‖z‖ ≤ ‖c‖ / 4 → ‖P.eval (z - c)⁻¹ - p.eval z‖ ≤ ε := by
+  rcases eq_or_ne c 0 with hc | hc
+  · refine ⟨C (P.eval 0), fun z hz ↦ ?_⟩
+    obtain rfl : z = 0 := by simpa [hc] using hz
+    simp only [hc, inv_zero, eval_C, sub_self, norm_zero]
+    exact hε.le
   have hc' : 0 < ‖c‖ := norm_pos_iff.2 hc
   obtain ⟨R, hR⟩ : ∃ R : NNReal, (R : ℝ) = ‖c‖ / 2 := ⟨⟨‖c‖ / 2, by positivity⟩, rfl⟩
   obtain ⟨r, hr⟩ : ∃ r : NNReal, (r : ℝ) = ‖c‖ / 3 := ⟨⟨‖c‖ / 3, by positivity⟩, rfl⟩
@@ -126,15 +132,8 @@ private lemma exists_polynomials_approx (b : ℕ → ℂ) (P : ℕ → ℂ[X]) :
     ∃ p : ℕ → ℂ[X], ∀ ν z, ‖z‖ ≤ ‖b ν‖ / 4 →
       ‖(P ν).eval (z - b ν)⁻¹ - (p ν).eval z‖ ≤ (2⁻¹ : ℝ) ^ ν := by
   have key : ∀ ν, ∃ p : ℂ[X], ∀ z : ℂ, ‖z‖ ≤ ‖b ν‖ / 4 →
-      ‖(P ν).eval (z - b ν)⁻¹ - p.eval z‖ ≤ (2⁻¹ : ℝ) ^ ν := by
-    intro ν
-    rcases eq_or_ne (b ν) 0 with h | h
-    · -- the only admissible point is `z = 0`; cancel the value there
-      refine ⟨C ((P ν).eval 0), fun z hz ↦ ?_⟩
-      obtain rfl : z = 0 := by simpa [h] using hz
-      simp only [h, inv_zero, eval_C, sub_self, norm_zero]
-      positivity
-    · exact exists_polynomial_approx (P ν) h (by positivity)
+      ‖(P ν).eval (z - b ν)⁻¹ - p.eval z‖ ≤ (2⁻¹ : ℝ) ^ ν :=
+    fun ν ↦ exists_polynomial_approx (P ν) (by positivity)
   exact ⟨fun ν ↦ (key ν).choose, fun ν ↦ (key ν).choose_spec⟩
 
 /-- Terms bounded by `2⁻¹ ^ ν` on `‖z‖ ≤ ‖b ν‖ / 4`, with `b ν → ∞`, are summable at every `z`. -/

@@ -17,10 +17,6 @@ public import MathlibExt.Computability.Complexity
 /-!
 # YIN-YANG: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.YinYangWanted` use, moved here from that module so that their
-proofs can import them from `CSLibExt`.
-
 INSTANCE: a rectangular grid whose cells each hold a black circle, a white circle, or nothing.
 QUESTION: can every empty cell be given a black or a white circle so that the circles of each
 color form a single orthogonally connected group and no `2 × 2` square holds four circles of the

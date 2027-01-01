@@ -37,11 +37,14 @@ private lemma off {g : SL(2, ℤ)} (h : g = 1 ∨ g = -1) : g 0 1 = 0 ∧ g 1 0 
 Let $N$ be a positive integer, and let $g\in\Gamma_0(N)$ be an integral determinant-one
 matrix whose lower left entry is divisible by $N$. If $4\mid N$ and $g^2=\pm I$, then
 $g=\pm I$. If $9\mid N$ and $g^3=\pm I$, then again $g=\pm I$. Thus the images in the
-projective modular group have no elements of order two or three, respectively. The hypothesis
-$0 < N$ follows the source's convention for the level; the proof does not use it.
+projective modular group have no elements of order two or three, respectively. Milne assumes
+$0 < N$; the statement for every natural number $N$ is derived here.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31 (2017), §6, p. 88, states these two exclusions for the projective image of $\Gamma_0(N)$. The congruence certificates used here are derived here. -/
-public theorem gamma_zero_elliptic_order_obstructions (N : ℕ) (_hN : 0 < N)
+Source: J. S. Milne, *Modular Functions and Modular Forms*,
+https://www.jmilne.org/math/CourseNotes/MF.pdf, version 1.31 (2017), §6, p. 88, states these two
+exclusions for the projective image of $\Gamma_0(N)$. The congruence certificates used here are
+derived here. -/
+public theorem gamma_zero_elliptic_order_obstructions (N : ℕ)
     (g : SL(2, ℤ)) (hg : g ∈ Gamma0 N) :
     (4 ∣ N → (g ^ 2 = 1 ∨ g ^ 2 = -1) → g = 1 ∨ g = -1) ∧
     (9 ∣ N → (g ^ 3 = 1 ∨ g ^ 3 = -1) → g = 1 ∨ g = -1) := by

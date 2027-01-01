@@ -15,15 +15,25 @@ generator, and the boundary between the two regimes is located numerically.
 
 ## Depends on
 
+- [CRH, ACTH, cortisol and pituitary glucocorticoid receptor concentrations in the HPA feedback loop](mathematical-homeostasis/hpa-axis-models/hpa-axis-model-with-glucocorticoid-receptor-dynamics.md)
+- [The delay between ACTH stimulation and cortisol synthesis in the integrate-and-fire model](mathematical-homeostasis/hpa-axis-models/integrate-and-fire-model-of-hpa-pulsatility.md)
+
 ## Proof depends on
 
 ## Expansion
 
 A good expansion states the Walker–Terry–Lightman model as published: its delay differential equations for ACTH, the
-glucocorticoid receptor and glucocorticoid, with their parameters, domains and the constant CRH input. Analytic properties of the model, such as the
-existence and positivity of an equilibrium for each constant drive, can become precise pages; the numerically continued
-transition between steady and pulsatile responses is a computational finding of the paper and becomes a theorem only
-with a proof in a cited source. Nothing in the expansion concerns the diagnosis or treatment of any condition.
+glucocorticoid receptor and glucocorticoid, with their parameters, domains and the constant CRH input.
+
+Two questions concern that system specifically:
+
+- For each admissible constant CRH input, is there an equilibrium at which all three concentrations are positive?
+- With the other parameters fixed at their published values, which pairs of constant CRH input and delay in the
+  glucocorticoid response to ACTH give steady levels, and which give sustained pulses?
+
+The numerically continued transition between steady and pulsatile responses is a computational finding of the paper
+and becomes a theorem only with a proof in a cited source. Nothing in the expansion concerns the diagnosis or
+treatment of any condition.
 
 ## Sources
 

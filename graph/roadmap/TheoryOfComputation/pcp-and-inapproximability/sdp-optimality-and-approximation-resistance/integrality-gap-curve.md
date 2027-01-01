@@ -11,7 +11,7 @@ It is non-decreasing in $c$. An instance with $\operatorname{sdp}(\Im) \ge c$ an
 ## Depends on
 
 - [The basic SDP relaxation of a generalized CSP](basic-sdp-relaxation.md)
-- [Integrality gaps of linear programming relaxations](../../../ComputerScience/approximation-algorithms/lp-based-approximation/integrality-gaps-of-linear-programming.md)
+- [Integrality gaps of linear programming relaxations](../../../ComputerScience/approximation-algorithms/lp-based-approximation/integrality-gap-of-an-lp-relaxation.md)
 
 ## Sources
 

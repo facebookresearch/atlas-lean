@@ -24,9 +24,11 @@ public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 For a scheme in universe `u` and a coefficient universe `w` with `UnivLE.{u, w}`,
 sheaves with values in `AddCommGrpCat.{w}` admit sheafification and
 form a Grothendieck abelian category. Their Ext groups are represented in
-the same coefficient universe, and global sections form an additive
-functor. The coefficient universe is inferred independently of the scheme
-universe; the affine étale subsite computes these structures at that size.
+the same coefficient universe. Global sections form an additive functor
+whenever weak sheafification exists at the coefficient universe, which
+includes this setting. The coefficient universe is inferred independently of
+the scheme universe; the affine étale subsite computes these structures at
+that size.
 -/
 
 @[expose] public noncomputable section
@@ -82,11 +84,21 @@ instance isGrothendieckAbelian_sheaf_smallEtaleTopology_addCommGrpCat :
       AddCommGrpCat.{w} (Scheme.AffineEtale.topology X)
       X.smallEtaleTopology).asEquivalence.symm)
 
+omit [UnivLE.{u, w}] in
 /-- Global sections of abelian sheaves on the small étale site preserve
-sums and zero morphisms. -/
-instance additive_Γ_smallEtaleTopology_addCommGrpCat :
+sums and zero morphisms. This needs only weak sheafification of abelian
+presheaves at the coefficient universe, which is what provides the global
+sections functor: global sections are isomorphic to sections over the
+terminal object, which are additive. The setting `UnivLE.{u, w}` of this file
+is a special case: there `hasSheafify_smallEtaleTopology_addCommGrpCat`
+supplies weak sheafification. -/
+instance additive_Γ_smallEtaleTopology_addCommGrpCat
+    [HasWeakSheafify X.smallEtaleTopology AddCommGrpCat.{w}] :
     (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{w}).Additive :=
-  (constantSheafΓAdj X.smallEtaleTopology
-    AddCommGrpCat.{w}).right_adjoint_additive
+  have : ((sheafSections X.smallEtaleTopology AddCommGrpCat.{w}).obj
+      (Opposite.op (⊤_ X.Etale))).Additive :=
+    ⟨fun {_ _ _ _} => rfl⟩
+  Functor.additive_of_iso
+    (Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology AddCommGrpCat.{w} terminalIsTerminal).symm
 
 end AlgebraicGeometry.Scheme

@@ -21,13 +21,16 @@ The positive constants are independent of $n,r,k$.
 
 ## Proof depends on
 
-None.
+- [Lower bound for all nonzero eigenvalues of a neighborhood graph](lower-eigenvalue-bound-for-neighborhood-graphs.md)
+- [Upper bound for all eigenvalues of a neighborhood graph](upper-eigenvalue-bound-for-neighborhood-graphs.md)
 
 ## Expansion
 
-Separate the continuum Weyl estimates and the comparison below a cutoff of order $r^{-m}$ in the two settings. Use eigenvalue ordering and a maximum degree bound for the remaining indices. Keep the domain comparison with boundary separate from the closed-manifold comparison.
+The two bounds under Proof depends on give this result for a **bounded** domain and for dimension $m\ge1$. The statement above does not name these two hypotheses. What is left is a source check of (P1)–(P4): whether the domains there are bounded, and that $m\ge1$ is meant. The statement should then name the hypotheses.
 
 ## Sources
 
 - A. Green, S. Balakrishnan and R. J. Tibshirani, [*Minimax Optimal Regression over Sobolev Spaces via Laplacian Regularization on Neighborhood Graphs*](https://proceedings.mlr.press/v130/green21a/green21a.pdf#page=4), AISTATS 2021, PMLR 130, 2602–2610, main PDF pp. 4–5, (7), (P1)–(P2), (K1); p. 8, Lemma 2, (15), for domains; p. 9, (P3)–(P4) and Theorem 4, for the manifold setting and application.
 - Green, Balakrishnan and Tibshirani, [supplement to the same paper](https://proceedings.mlr.press/v130/green21a/green21a-supp.pdf#page=23), PDF pp. 8–9, §A4, proof of Lemma 2; pp. 22–23, §A6, (S1), Propositions 7–8 and (A.50), for the manifold spectrum; pp. 23 and 26, §A7.1, (A.51) and proof of Theorem 4, for use in the variance sum.
+
+The two bounds under Proof depends on, which do not go through continuum eigenvalues, are derived here.

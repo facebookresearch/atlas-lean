@@ -41,8 +41,16 @@ namespace Cslib.Security.AccessControl.ChineseWall
 
 variable {Subject Object ConflictClass Dataset : Type*}
 
--- Definition 2: an object contains sanitized information when its company dataset is `yo`, and
--- unsanitized information otherwise.
+/-- **Sanitized information.** In the Chinese Wall model, with a company dataset $y_a$ for each
+object $o_a$ and a fixed company dataset $y_o$, the information in an object $o_a$ is *sanitized*
+when $y_a = y_o$ and *unsanitized* otherwise.
+
+Source: as defined on the repository page
+`sanitized-information-and-the-chinese-wall-star-property.md` in the folder `chinese-wall-policy/`
+of `graph/roadmap/ComputerScience/computer-security/`, which credits [D. F. C. Brewer and
+M. J. Nash, *The Chinese Wall security policy*][brewer1989chinesewallproceedings] (Annex A,
+"Basic model" (Definition 1), p. 212, and "Sanitized information" (Definition 2 and Axioms 5–6),
+p. 213) (not read; unverified). -/
 def Sanitized (company : Object → Dataset) (yo : Dataset) (a : Object) : Prop :=
   company a = yo
 

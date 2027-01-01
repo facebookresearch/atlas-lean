@@ -18,21 +18,19 @@ This series defines a meromorphic function on the plane with simple poles precis
 
 ## Proof depends on
 
-- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
+- [A Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$ converges locally normally off its poles and is differentiated termwise](termwise-derivative-of-a-locally-finite-herglotz-series.md), for convergence, holomorphy off $S$ and the formula for $F'$.
+- [Imaginary part of a Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$](imaginary-part-of-a-locally-finite-herglotz-series.md), for the reality of $F$ on the real axis and the absence of nonreal zeros.
+- [A Herglotz series with positive masses, locally finite real poles and summable $m_s/(1+s^2)$ tends to $+\infty$ left of each pole and to $-\infty$ right of it](one-sided-limits-of-a-locally-finite-herglotz-series-at-a-pole.md), for the sign change across each pole and the limit $(z-s)F(z)\to-m_s\neq0$.
+- [Residue at a simple pole as a limit](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-at-a-simple-pole.md): $(z-s)F(z)$ extends holomorphically across $s$ with value $-m_s\neq0$, so $F$ has a simple pole at $s$ with residue $-m_s$.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), with $\mathbb R$ and $\mathbb C$ as the two fields, for the real derivative $F'(x)$ of the restriction of $F$ to the intervals of $\mathbb R\setminus S$.
+- [Monotone families converge to their bounded supremum](../../../../Topology/ordered-topological-spaces/bounded-monotone-families-converge-to-their-supr/monotone-families-converge-to-their-bounded-supr.md), in the extended real line with the right exterior interval as index set, for the limit of the increasing function $F$ as $x\to+\infty$.
+- [Convergence of an order-reversing map to a greatest lower bound](../../../../Topology/ordered-topological-spaces/tendsto-at-top-is-glb.md), in the extended real line, applied to $u\mapsto F(-u)$ on the reflected left exterior interval, for the limit of $F$ as $x\to-\infty$.
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Expansion
 
-A good expansion links:
-
-- the bound $|m_s\varphi_s(z)|\le 2(1+R)\,m_s/(1+s^2)$ for $|z|\le R$ and $|s|\ge 2R+1$, where $\varphi_s(z)=\frac1{s-z}-\frac{s}{1+s^2}$, giving [local normal convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/converges-locally-normally-on.md) of the series off $S$;
-- [locally uniform limits of holomorphic functions are holomorphic](../../cauchy-theory/locally-uniform-limit-of-holomorphic.md);
-- [circle integrals of functions with simple poles](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/circle-integral-eq-sum-residue-of-simple.md), for the residue $-m_s$;
-- the formula $F'(z)=b+\sum_{s\in S}m_s/(s-z)^2$ off $S$;
-- the formula $\operatorname{Im}F(x+iy)=y\bigl(b+\sum_{s\in S}m_s/|s-x-iy|^2\bigr)$;
-- the one-sided limits of $F$ at a pole: $+\infty$ from the left and $-\infty$ from the right;
-- existence of extended-real limits of a monotone real function at $\pm\infty$.
+- Settle the four new lemma pages, which are own results whose derivations are given with the change that adds them: the three linked under `## Proof depends on`, and [Tail bound for the Herglotz kernel $1/(s-z)-s/(1+s^2)$ when $|z|\le R$ and $|s|\ge2R+1$](herglotz-kernel-tail-bound.md), which the convergence lemma uses.
 
 ## Sources
 

@@ -196,6 +196,13 @@ theorem boundaryEdges_snd_mem_box {S : Finset (Site d)} {L : ℕ} (hL : 1 ≤ L)
     have hb := ht1box j
     omega
 
+-- Once the cluster is known, connection to a site is just membership in that cluster.
+private theorem withinConn_iff_of_clusterEvent {S K : Set (Site d)} {o x : Site d}
+    {ω : ConfigSpace (Sym2 (Site d))} (hK : ω ∈ clusterEvent d S o K) :
+    ω ∈ withinConnEvent d S o x ↔ x ∈ K := by
+  rw [← show clusterWithin d ω S o = K from hK]
+  exact exists_comm
+
 theorem withinConn_transfer_on_cluster {S : Set (Site d)} {K : Set (Site d)}
     {x : Site d} (hoS : origin d ∈ S)
     {ω ω' : ConfigSpace (Sym2 (Site d))}
@@ -203,39 +210,26 @@ theorem withinConn_transfer_on_cluster {S : Set (Site d)} {K : Set (Site d)}
     (hagree : ∀ e ∈ incidentWithin K S, ω e = ω' e)
     (hconn : ω ∈ withinConnEvent d S (origin d) x) :
     ω' ∈ withinConnEvent d S (origin d) x := by
-  obtain ⟨hoS', hxS, hconn⟩ := hconn
-  obtain ⟨w⟩ := hconn
-  have hagree' : ∀ e ∈ incidentWithin (clusterWithin d ω S (origin d)) S, ω e = ω' e := by
-    rw [hK]; exact hagree
-  have hoK : (origin d) ∈ clusterWithin d ω S (origin d) :=
-    ⟨hoS, hoS, connectedWithin_refl ω S ⟨origin d, hoS⟩⟩
-  obtain ⟨_, ⟨w'⟩⟩ := walk_transfer hagree' w hoK
-  exact ⟨hoS', hxS, ⟨w'⟩⟩
+  change ω ∈ clusterEvent d S (origin d) K at hK
+  rw [withinConn_iff_of_clusterEvent (clusterEvent_congr hoS hagree hK)]
+  exact (withinConn_iff_of_clusterEvent hK).mp hconn
+
+private theorem clusterInter_withinConn_eq (S K : Finset (Site d)) (x : Site d) :
+    clusterEvent d S (origin d) K ∩ withinConnEvent d S (origin d) x =
+      if x ∈ K then clusterEvent d S (origin d) K else ∅ := by
+  ext ω
+  rw [Set.mem_inter_iff, Set.mem_ite_empty_right, and_comm]
+  exact and_congr_left fun hK => withinConn_iff_of_clusterEvent hK
 
 theorem clusterInter_withinConn_dependsOn {S : Finset (Site d)} {K : Finset (Site d)}
     {x : Site d} (hoS : origin d ∈ (S : Set (Site d))) :
     DependsOn ((clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
         ∩ withinConnEvent d (S : Set (Site d)) (origin d) x).indicator (fun _ => (1 : ℝ)))
       (incidentWithinFinset K S : Set (Sym2 (Site d))) := by
-  intro ω ω' h
-  rw [incidentWithinFinset_coe] at h
-  have hiff : (ω ∈ clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
-        ∩ withinConnEvent d (S : Set (Site d)) (origin d) x) ↔
-      (ω' ∈ clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
-        ∩ withinConnEvent d (S : Set (Site d)) (origin d) x) := by
-    constructor
-    · rintro ⟨hcl, hwc⟩
-      refine ⟨(clusterEvent_iff (K := (K : Set (Site d))) hoS (fun e he => h e he)).mp hcl, ?_⟩
-      have hK : clusterWithin d ω (S : Set (Site d)) (origin d) = (K : Set (Site d)) := hcl
-      exact withinConn_transfer_on_cluster hoS hK (fun e he => h e he) hwc
-    · rintro ⟨hcl, hwc⟩
-      refine ⟨(clusterEvent_iff (K := (K : Set (Site d))) hoS (fun e he => h e he)).mpr hcl, ?_⟩
-      have hK : clusterWithin d ω' (S : Set (Site d)) (origin d) = (K : Set (Site d)) := hcl
-      exact withinConn_transfer_on_cluster hoS hK (fun e he => (h e he).symm) hwc
-  by_cases hmem : ω ∈ clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
-      ∩ withinConnEvent d (S : Set (Site d)) (origin d) x
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hiff.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem (fun hc => hmem (hiff.mpr hc))]
+  rw [clusterInter_withinConn_eq]
+  split
+  · exact clusterEvent_dependsOn hoS
+  · simp [DependsOn]
 
 /-- For `0 ∈ S`, the indicator of the event that the cluster of the origin inside `S` is `K`, the
 origin is connected to `x` inside `S`, and `boundaryOpen d K x y` holds, depends only on the
@@ -263,10 +257,8 @@ theorem lastExit_summand_factor (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d
             ∩ {ω | boundaryOpen d (K : Set (Site d)) x y ω})
         * (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real
             {ω | offClusterBoxCrossing d (K : Set (Site d)) y n ω} := by
-  refine indep_cylinder_inf p hp _ _ (incidentWithinFinset K S ∪ {s(x, y)})
-    (boxOffCEdges d (K : Set (Site d)) n) ?_
-    (clusterInter_withinConn_boundaryOpen_dependsOn hoS x y) (offClusterBoxCrossing_dependsOn _ _ _)
-  exact disjoint_boxOffC_incidentUnion K S x y n hxK
+  rw [clusterInter_withinConn_eq, ite_eq_left hxK]
+  exact offCluster_factor p hp S hoS K x y n hxK
 
 theorem boundaryEdge_disjoint_within (S : Finset (Site d)) (x y : Site d) (hyS : y ∉ S) :
     Disjoint (edgesWithinFinset S) ({s(x, y)} : Finset (Sym2 (Site d))) := by
@@ -301,46 +293,21 @@ theorem crossingEvent_lastExit_finset (S : Finset (Site d))
           ∩ withinConnEvent d (S : Set (Site d)) (origin d) e.1
           ∩ {ω | boundaryOpen d (K : Set (Site d)) e.1 e.2 ω}
           ∩ {ω | offClusterBoxCrossing d (K : Set (Site d)) e.2 n ω}) := by
-  classical
   intro ω hω
-  obtain ⟨v, hconn, hv⟩ := hω
-  set C := clusterWithin d ω (S : Set (Site d)) (origin d) with hC
-  have hoC : origin d ∈ C := ⟨hoS, hoS, connectedWithin_refl ω _ ⟨origin d, hoS⟩⟩
-  have hCsub : C ⊆ (S : Set (Site d)) := fun z hz => hz.1
-  have hvC : v ∉ C := fun hvc => hv (hSbox (hCsub hvc))
-  have hCfin : C.Finite := (S.finite_toSet).subset hCsub
-  set K := hCfin.toFinset with hK
-  have hKC : (K : Set (Site d)) = C := by simp [hK]
-  have hKsub : K ⊆ S := by
-    intro z hz
-    have hzC : z ∈ C := by rw [← hKC]; exact_mod_cast hz
-    exact_mod_cast (hCsub hzC)
-  obtain ⟨x, y, hx, hy, hopen, hwithin⟩ := lattice_lastExit ω C (origin d) v hoC hvC hconn
-  have hxbox : x ∈ box d (n - 1) := hSbox (hCsub hx)
-  have hadj : (hypercubicLattice d).Adj x y := hopen.1
-  have hybox : y ∈ box d n := by
-    have := adj_box_step hxbox hadj
-    rwa [show n - 1 + 1 = n from by omega] at this
-  have hxS : x ∈ S := by exact_mod_cast (hCsub hx)
+  have hexit := crossingEvent_lastExit_boxsubset S hoS n hn hSbox hω
+  simp only [Set.mem_iUnion] at hexit
+  obtain ⟨K, x, y, ⟨hK, hxK, hyK, hopen⟩, hcross⟩ := hexit
+  have hcl : clusterWithin d ω S (origin d) = (K : Set (Site d)) := hK
+  have hsub : (K : Set (Site d)) ⊆ S := by rw [← hcl]; exact fun _ hz => hz.1
+  -- An open edge leaving the cluster must also leave S, by closure inside S.
   have hyS : y ∉ S := by
-    intro hyS'
-    exact hy (clusterWithin_closed hx (by exact_mod_cast hyS') hopen)
-  obtain ⟨z, hz, _hzbox, hzconn⟩ := extract_box ω C y v n hn hy hvC hybox hv hwithin
-  have hwc : ω ∈ withinConnEvent d (S : Set (Site d)) (origin d) x := by
-    obtain ⟨hxS_, _, hconnx⟩ := hx
-    exact ⟨hoS, hxS_, hconnx⟩
-  rw [Set.mem_iUnion₂]
-  refine ⟨K, Finset.mem_powerset.mpr hKsub, ?_⟩
-  rw [Set.mem_iUnion₂]
-  refine ⟨(x, y), mem_boundaryEdges_of_adj S hxS hyS hadj, ?_⟩
-  refine ⟨⟨⟨?_, hwc⟩, ?_⟩, ?_⟩
-  · change clusterWithin d ω (S : Set (Site d)) (origin d) = (K : Set (Site d))
-    rw [hKC]
-  · change boundaryOpen d (K : Set (Site d)) x y ω
-    rw [hKC]; exact ⟨hx, hy, hopen⟩
-  · change offClusterBoxCrossing d (K : Set (Site d)) y n ω
-    rw [hKC]
-    exact ⟨z, _hzbox, ⟨hybox, hy⟩, hz, hzconn⟩
+    intro hy
+    apply hyK
+    rw [← hcl]
+    exact clusterWithin_closed (by rw [hcl]; exact hxK) hy hopen
+  simp only [Set.mem_iUnion]
+  exact ⟨K, Finset.mem_powerset.mpr hsub, (x, y), mem_boundaryEdges_of_adj S (hsub hxK) hyS hopen.1,
+    ⟨⟨hK, (withinConn_iff_of_clusterEvent hK).mpr hxK⟩, hxK, hyK, hopen⟩, hcross⟩
 
 theorem summand_per_K_le (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     (hoS : origin d ∈ (S : Set (Site d))) (K : Finset (Site d)) (x y : Site d)
@@ -360,16 +327,7 @@ theorem summand_per_K_le (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
   · rw [lastExit_summand_factor p hp S hoS K x y n hxK]
     exact mul_le_mul_of_nonneg_left
       (offClusterBox_crossProb_le p hp _ y hy hmLn hm) measureReal_nonneg
-  · have hempty : (clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
-          ∩ withinConnEvent d (S : Set (Site d)) (origin d) x
-          ∩ {ω | boundaryOpen d (K : Set (Site d)) x y ω})
-          ∩ {ω | offClusterBoxCrossing d (K : Set (Site d)) y n ω} = ∅ := by
-      ext ω
-      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-      rintro ⟨⟨_, hbo⟩, _⟩
-      exact hxK hbo.1
-    rw [hempty, measureReal_empty]
-    exact mul_nonneg measureReal_nonneg (crossProb_nonneg d p hp m)
+  · simp [clusterInter_withinConn_eq, hxK]
 
 theorem sumK_explored_le (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     (hoS : origin d ∈ (S : Set (Site d))) (x y : Site d) :

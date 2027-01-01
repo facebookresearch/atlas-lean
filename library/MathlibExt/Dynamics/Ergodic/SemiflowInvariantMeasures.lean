@@ -240,6 +240,30 @@ theorem nonempty_omegaLimit_of_forall_eventually_mem [TopologicalSpace X] (Φ : 
   have hnb : NeBot (map (fun t => Φ t z) atTop) := inferInstance
   exact hnb.ne (disjoint_self.1 (hdisj.mono_left hle))
 
+omit [MeasurableSpace X] in
+/- A continuous curve eventually in a compact set approaches its nonempty closed cluster set.
+Truncating the distance at one gives a uniform bound while preserving continuity. -/
+private theorem clusterSet_truncatedDist [instX : PseudoMetricSpace X] (l : Filter ℝ)
+    [hl : NeBot l] (hγc : Continuous γ) {C : Set X} (hC : IsCompact C)
+    (hev : ∀ᶠ s in l, γ s ∈ C) :
+    let A := {p | MapClusterPt p l γ}
+    let F := fun s => min 1 (infDist (γ s) A)
+    IsClosed A ∧ A.Nonempty ∧ Continuous F ∧ (∀ s, |F s| ≤ 1) ∧ Tendsto F l (𝓝 0) := by
+  intro A F
+  obtain ⟨p, -, hp⟩ := hC.exists_mapClusterPt_of_frequently hev.frequently
+  have hdist : Continuous (fun x => min 1 (infDist x A)) :=
+    continuous_const.min (continuous_infDist_pt A)
+  refine ⟨isClosed_setOfPred_clusterPt, ⟨p, hp⟩, hdist.comp hγc, ?_, ?_⟩
+  · intro s
+    change |min 1 (infDist (γ s) A)| ≤ 1
+    rw [abs_of_nonneg (le_min zero_le_one infDist_nonneg)]
+    exact min_le_left _ _
+  · have hnear : Tendsto γ l (𝓝ˢ A) :=
+      hC.tendsto_nhdsSet_of_mapClusterPt hev fun _ _ h => h
+    refine (hdist.tendsto_nhdsSet_nhds ?_).comp hnear
+    intro x hx
+    simp [infDist_zero_of_mem hx]
+
 variable [MetricSpace X] [BorelSpace X]
 
 /- The core of both directions: given windows `(a T, b T]` of length `T`, along which the
@@ -369,43 +393,11 @@ theorem exists_mem_invariantProbabilityMeasures_alphaLimit (Φ : Flow ℝ≥0 X)
           c ≤ ∫ x, g x ∂μ) ∧
         (∀ c, (∀ᶠ T in atTop, T⁻¹ * ∫ s in -T..0, g (γ s) ≤ c) → ∫ x, g x ∂μ ≤ c) := by
   have hγc : Continuous γ := continuous_of_trajectory Φ hγ
-  set A := {p | MapClusterPt p atBot γ} with hAdef
-  have hAω : A = ω atBot (fun t (_ : Unit) => γ t) {()} := by
-    ext p
-    rw [mem_omegaLimit_singleton_iff_mapClusterPt]
-    rfl
-  have hCev : ∀ᶠ t in atBot, MapsTo (fun (_ : Unit) => γ t) {()} C := by
-    filter_upwards [eventually_le_atBot 0] with t ht
-    exact fun _ _ => hγC t ht
-  have hAcl : IsClosed A := hAω ▸ isClosed_omegaLimit _ _ _
-  have hAne : A.Nonempty := by
-    rw [hAω]
-    refine nonempty_omegaLimit_of_isCompact_absorbing _ _ _ hC ⟨Iic 0, Iic_mem_atBot 0, ?_⟩
-      (singleton_nonempty _)
-    refine closure_minimal ?_ hC.isClosed
-    rintro _ ⟨t, ht, _, -, rfl⟩
-    exact hγC t ht
-  -- `γ s` approaches `A` as `s → -∞`
-  have happroach : Tendsto (fun s => min 1 (infDist (γ s) A)) atBot (𝓝 0) := by
-    rw [Metric.tendsto_nhds]
-    intro ε hε
-    have hev := eventually_mapsTo_of_isCompact_absorbing_of_isOpen_of_omegaLimit_subset atBot
-      (fun t (_ : Unit) => γ t) {()} hC hCev (isOpen_thickening (δ := ε) (E := A))
-      (hAω ▸ self_subset_thickening hε A)
-    filter_upwards [hev] with s hs
-    have hmem : γ s ∈ thickening ε A := hs rfl
-    rw [mem_thickening_iff_infDist_lt hAne] at hmem
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (le_min zero_le_one infDist_nonneg)]
-    exact (min_le_right _ _).trans_lt hmem
-  have hfar := tendsto_average_atBot ((continuous_const.min
-    (continuous_infDist_pt A)).comp hγc) (C := 1) (fun s => by
-      change |min 1 (infDist (γ s) A)| ≤ 1
-      rw [abs_of_nonneg (le_min zero_le_one infDist_nonneg)]
-      exact min_le_left _ _) happroach
-  obtain ⟨μ, hμ, hμA, hμg⟩ := exists_cluster_invariant Φ hγc (a := fun T => -T)
-    (b := fun _ => 0) (fun T => by ring) (fun _ _ s _ t => hγ s t) hC
-    (fun T _ s hs => hγC s hs.2) hAcl hAne hfar
-  exact ⟨μ, hμ, hμA, hμg⟩
+  obtain ⟨hAcl, hAne, hcont, hbound, hlim⟩ :=
+    clusterSet_truncatedDist atBot hγc hC ((eventually_le_atBot 0).mono hγC)
+  exact exists_cluster_invariant Φ hγc (a := fun T => -T) (b := fun _ => 0)
+    (fun T => by ring) (fun _ _ s _ t => hγ s t) hC (fun _ _ s hs => hγC s hs.2)
+    hAcl hAne (tendsto_average_atBot hcont hbound hlim)
 
 /-- **Invariant measures on the `ω`-limit set of a trajectory.** Let `Φ` be a continuous semiflow
 on a metric space `X` with its Borel σ-algebra, and `γ : ℝ → X` a complete trajectory of `Φ`
@@ -426,42 +418,11 @@ theorem exists_mem_invariantProbabilityMeasures_omegaLimit (Φ : Flow ℝ≥0 X)
           c ≤ ∫ x, g x ∂μ) ∧
         (∀ c, (∀ᶠ T in atTop, T⁻¹ * ∫ s in (0 : ℝ)..T, g (γ s) ≤ c) → ∫ x, g x ∂μ ≤ c) := by
   have hγc : Continuous γ := continuous_of_trajectory Φ hγ
-  set A := {p | MapClusterPt p atTop γ} with hAdef
-  have hAω : A = ω atTop (fun t (_ : Unit) => γ t) {()} := by
-    ext p
-    rw [mem_omegaLimit_singleton_iff_mapClusterPt]
-    rfl
-  have hCev : ∀ᶠ t in atTop, MapsTo (fun (_ : Unit) => γ t) {()} C := by
-    filter_upwards [eventually_ge_atTop 0] with t ht
-    exact fun _ _ => hγC t ht
-  have hAcl : IsClosed A := hAω ▸ isClosed_omegaLimit _ _ _
-  have hAne : A.Nonempty := by
-    rw [hAω]
-    refine nonempty_omegaLimit_of_isCompact_absorbing _ _ _ hC ⟨Ici 0, Ici_mem_atTop 0, ?_⟩
-      (singleton_nonempty _)
-    refine closure_minimal ?_ hC.isClosed
-    rintro _ ⟨t, ht, _, -, rfl⟩
-    exact hγC t ht
-  have happroach : Tendsto (fun s => min 1 (infDist (γ s) A)) atTop (𝓝 0) := by
-    rw [Metric.tendsto_nhds]
-    intro ε hε
-    have hev := eventually_mapsTo_of_isCompact_absorbing_of_isOpen_of_omegaLimit_subset atTop
-      (fun t (_ : Unit) => γ t) {()} hC hCev (isOpen_thickening (δ := ε) (E := A))
-      (hAω ▸ self_subset_thickening hε A)
-    filter_upwards [hev] with s hs
-    have hmem : γ s ∈ thickening ε A := hs rfl
-    rw [mem_thickening_iff_infDist_lt hAne] at hmem
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (le_min zero_le_one infDist_nonneg)]
-    exact (min_le_right _ _).trans_lt hmem
-  have hfar := tendsto_average_atTop ((continuous_const.min
-    (continuous_infDist_pt A)).comp hγc) (C := 1) (fun s => by
-      change |min 1 (infDist (γ s) A)| ≤ 1
-      rw [abs_of_nonneg (le_min zero_le_one infDist_nonneg)]
-      exact min_le_left _ _) happroach
-  obtain ⟨μ, hμ, hμA, hμg⟩ := exists_cluster_invariant Φ hγc (a := fun _ => 0)
-    (b := fun T => T) (fun T => by ring) (fun _ _ s _ t => hγ s t) hC
-    (fun T _ s hs => hγC s hs.1.le) hAcl hAne hfar
-  exact ⟨μ, hμ, hμA, hμg⟩
+  obtain ⟨hAcl, hAne, hcont, hbound, hlim⟩ :=
+    clusterSet_truncatedDist atTop hγc hC ((eventually_ge_atTop 0).mono hγC)
+  exact exists_cluster_invariant Φ hγc (a := fun _ => 0) (b := fun T => T)
+    (fun T => by ring) (fun _ _ s _ t => hγ s t) hC (fun _ _ s hs => hγC s hs.1.le)
+    hAcl hAne (tendsto_average_atTop hcont hbound hlim)
 
 /-- **Krylov–Bogolyubov theorem for semiflows.** Let `Φ` be a continuous semiflow on a metric
 space `X` with its Borel σ-algebra and `C ⊆ X` a nonempty compact set with `Φ t '' C ⊆ C` for all

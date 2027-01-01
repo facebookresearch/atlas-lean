@@ -69,13 +69,13 @@ Source: introduced here, for the instances of Weighted FAS Tournament of Kenyon-
 version (the version read)), which are stated there for a finite set of vertices and a fixed
 constant `b ∈ (0, 1]`. -/
 structure WeightedFASInstance (V : Type*) (b : ℝ) where
-  -- the weight of the ordered pair `(x, y)`
+  /-- The weight of the ordered pair `(x, y)`. -/
   w : V → V → ℝ
-  -- the weights of the ordered pairs of distinct vertices are nonnegative
+  /-- The weights of the ordered pairs of distinct vertices are nonnegative. -/
   nonneg : ∀ x y, x ≠ y → 0 ≤ w x y
-  -- the two weights of a pair of distinct vertices sum to at least `b`
+  /-- The two weights of a pair of distinct vertices sum to at least `b`. -/
   lower : ∀ x y, x ≠ y → b ≤ w x y + w y x
-  -- the two weights of a pair of distinct vertices sum to at most `1`
+  /-- The two weights of a pair of distinct vertices sum to at most `1`. -/
   upper : ∀ x y, x ≠ y → w x y + w y x ≤ 1
 
 namespace WeightedFASInstance

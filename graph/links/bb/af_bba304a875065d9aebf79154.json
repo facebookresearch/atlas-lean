@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/coalescent-based-summary-methods/gene-quartet.md"}], "id": "af_bba304a875065d9aebf79154", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.AnchoredQuartet.geneQuartet"}}]}

@@ -615,12 +615,6 @@ private lemma summable_cb (y : ℝ) (hy : |y| < 1 / 4) :
     Summable (fun n => (Nat.centralBinom (n + 1) : ℝ) / 2 * y ^ n) :=
   (summable_cbnorm y hy).of_norm
 
-private lemma majorant_cb_summable (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 ≤ R) :
-    Summable (fun n : ℕ => 2 * ((4 : ℝ) * R) ^ n) := by
-  have h4 : (4 : ℝ) * R < 1 := by linarith [hR4]
-  have hnn : (0 : ℝ) ≤ 4 * R := by positivity
-  exact (summable_geometric_of_lt_one hnn h4).mul_left 2
-
 /-- Termwise differentiation of an integrated power series: if `0 < R` and
 `∑ n, ‖a n * R ^ n‖` converges, then at every `y` in the open ball of radius `R` about `0` the
 series `∑ n, a n / (n + 1) * t ^ (n + 1)` has derivative `∑ n, a n * y ^ n`. -/

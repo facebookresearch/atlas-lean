@@ -7,12 +7,7 @@ Consider binary consensus among $n$ asynchronous message-passing processes of wh
 - [FLP impossibility of asynchronous consensus with agreement, validity and termination](../flp-impossibility/flp-impossibility.md)
 - [An admissible pattern has at most $T$ faulty processes](../synchronous-consensus-with-crash-failures/card-faulty-le.md)
 - [Weak and strong fairness](../../distributed-execution-models/weak-and-strong-fairness.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- Channel semantics variants (statement prerequisite; not yet stated)
+- [Message channel semantics](../../distributed-execution-models/message-channel-semantics.md)
 
 ## Sources
 

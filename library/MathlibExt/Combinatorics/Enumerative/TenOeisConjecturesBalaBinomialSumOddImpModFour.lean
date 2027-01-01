@@ -124,174 +124,36 @@ private theorem odd_choose_imp_pow_two (n : ℕ) (h : Odd ((2 * n + 1).choose (n
         obtain ⟨t, ht⟩ := ih m hlt hOdd
         exact ⟨t + 1, by rw [pow_succ', ← ht]; omega⟩
 
-/-- `C(2U,j)` is odd when `j` is even and `C(U,j/2)` is odd. -/
-private theorem odd_choose_two_mul_of_even {U j : ℕ} (hj : Even j)
-    (h : Odd (U.choose (j / 2))) : Odd ((2 * U).choose j) := by
-  have hL := lucas_two (2 * U) j
-  have hmod : (2 * U) % 2 = 0 := by omega
-  have hdiv : (2 * U) / 2 = U := by omega
-  have hjmod : j % 2 = 0 := Nat.even_iff.mp hj
-  rw [hmod, hdiv, hjmod] at hL
-  have hC00 : ((0 : ℕ).choose 0) = 1 := rfl
-  rw [hC00, one_mul] at hL
-  exact (modeq_two_odd_iff hL).mpr h
-
-/-- `C(2U,j)` is even when `j` is odd. -/
-private theorem even_choose_two_mul_of_odd {U j : ℕ} (hj : Odd j) :
-    Even ((2 * U).choose j) := by
-  have hL := lucas_two (2 * U) j
-  have hmod : (2 * U) % 2 = 0 := by omega
-  have hdiv : (2 * U) / 2 = U := by omega
-  have hjmod : j % 2 = 1 := Nat.odd_iff.mp hj
-  rw [hmod, hdiv, hjmod] at hL
-  have hC01 : ((0 : ℕ).choose 1) = 0 := rfl
-  rw [hC01, zero_mul] at hL
-  have h' : (2 * U).choose j % 2 = 0 := by
-    have h2 : (2 * U).choose j % 2 = (0 : ℕ) % 2 := hL
-    omega
-  exact Nat.even_iff.mpr h'
-
 /-- Every entry of row `2^t - 1` of Pascal's triangle is odd. -/
 private theorem odd_choose_two_pow_sub_one (t : ℕ) (j : ℕ) (hj : j < 2 ^ t) :
     Odd ((2 ^ t - 1).choose j) := by
-  induction t generalizing j with
-  | zero =>
-    have hj0 : j = 0 := by
-      have h1 : (2 : ℕ) ^ 0 = 1 := pow_zero 2
-      omega
-    subst hj0
-    decide
-  | succ t ih =>
-    have hU : 2 ^ (t + 1) - 1 = 2 * (2 ^ t - 1) + 1 := by
-      have hpos : 0 < 2 ^ t := by positivity
-      have hpow : 2 ^ (t + 1) = 2 * 2 ^ t := pow_succ' 2 t
-      omega
-    rw [hU]
-    rcases j with _ | k
-    · rw [Nat.choose_zero_right]
-      exact odd_one
-    · rw [Nat.choose_succ_succ']
-      have hpow : 2 ^ (t + 1) = 2 * 2 ^ t := pow_succ' 2 t
-      rcases Nat.even_or_odd k with hkeven | hkodd
-      · have h1 : Odd ((2 * (2 ^ t - 1)).choose k) :=
-          odd_choose_two_mul_of_even hkeven (ih (k / 2) (by omega))
-        have h2 : Even ((2 * (2 ^ t - 1)).choose (k + 1)) :=
-          even_choose_two_mul_of_odd (hkeven.add_one)
-        exact h1.add_even h2
-      · have h1 : Even ((2 * (2 ^ t - 1)).choose k) :=
-          even_choose_two_mul_of_odd hkodd
-        have h2 : Odd ((2 * (2 ^ t - 1)).choose (k + 1)) :=
-          odd_choose_two_mul_of_even (hkodd.add_one) (ih ((k + 1) / 2) (by omega))
-        exact h1.add_odd h2
-
-/-- `C(N,K) * K = N * C(N-1,K-1)`. -/
-private theorem choose_mul_eq (N K : ℕ) (hN : 1 ≤ N) (hK : 1 ≤ K) :
-    N.choose K * K = N * (N - 1).choose (K - 1) := by
-  obtain ⟨N', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
-  obtain ⟨K', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : K ≠ 0)
-  have e1 : N' + 1 - 1 = N' := by omega
-  have e2 : K' + 1 - 1 = K' := by omega
-  rw [e1, e2]
-  have h1 := Nat.choose_succ_right_eq (N' + 1) K'
-  have h2 := Nat.choose_mul_succ_eq N' K'
-  rw [h1, ← h2]
-  exact mul_comm _ _
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    have h : Even ((2 ^ t - 1 + 1).choose (j + 1)) := by
+      rw [Nat.sub_add_cancel (by omega), even_iff_two_dvd]
+      exact Nat.prime_two.dvd_choose_pow (Nat.succ_ne_zero j) hj.ne
+    rw [Nat.choose_succ_succ', Nat.even_add'] at h
+    exact h.mp (ih (by omega))
 
 /-- For `0 < k < 2^t` with `k ≠ 2^(t-1)`, `4 ∣ C(2^t,k)`. -/
 private theorem four_dvd_choose_two_pow {t k : ℕ} (ht : 1 ≤ t)
     (hk0 : 0 < k) (hkM : k < 2 ^ t) (hkne : k ≠ 2 ^ (t - 1)) :
     4 ∣ (2 ^ t).choose k := by
-  have hO : Odd ((2 ^ t - 1).choose (k - 1)) :=
-    odd_choose_two_pow_sub_one t (k - 1) (by omega)
-  have h2t1 : 1 ≤ (2:ℕ) ^ t := by
-    have h1 : 0 < (2:ℕ) ^ t := by positivity
-    omega
-  have hId := choose_mul_eq (2 ^ t) k h2t1 (by omega)
-  obtain ⟨v, u, hu, hk_eq⟩ := Nat.exists_eq_two_pow_mul_odd (by omega : k ≠ 0)
-  have hu0 : u ≠ 0 := by
-    intro hz
-    rw [hz, mul_zero] at hk_eq
-    omega
-  have h2vdvd : (2:ℕ) ^ v ∣ k := ⟨u, hk_eq⟩
-  have h2vle : (2:ℕ) ^ v ≤ k := Nat.le_of_dvd hk0 h2vdvd
-  have hplt : (2:ℕ) ^ v < 2 ^ t := lt_of_le_of_lt h2vle hkM
-  have hv_lt : v < t := (Nat.pow_lt_pow_iff_right (by norm_num : (1:ℕ) < 2)).mp hplt
-  have hv_ne : v ≠ t - 1 := by
-    intro hv_eq
-    rw [hv_eq] at hk_eq
-    have ht2 : (2:ℕ) ^ t = 2 ^ (t - 1) * 2 := by
-      have h := pow_succ (2:ℕ) (t - 1)
-      rw [Nat.sub_add_cancel ht] at h
-      exact h
-    have h2pos : 0 < (2:ℕ) ^ (t - 1) := by positivity
-    have hu2 : u < 2 := by
-      have hlt : 2 ^ (t - 1) * u < 2 ^ (t - 1) * 2 := by
-        rw [← hk_eq, ← ht2]
-        exact hkM
-      rw [mul_comm (2 ^ (t - 1)) u, mul_comm (2 ^ (t - 1)) 2] at hlt
-      exact (mul_lt_mul_iff_left₀ h2pos).mp hlt
-    have hu1 : u = 1 := by
-      rcases hu with ⟨r, rfl⟩
-      omega
-    rw [hu1, mul_one] at hk_eq
-    exact hkne hk_eq
-  have hv_le : v + 2 ≤ t := by omega
-  have hvt : v ≤ t := by omega
-  have hpow : (2:ℕ) ^ t = 2 ^ v * 2 ^ (t - v) := by
-    rw [← pow_add, Nat.add_sub_cancel' hvt]
-  have hId2 : (2 ^ t).choose k * u = 2 ^ (t - v) * (2 ^ t - 1).choose (k - 1) := by
-    have h' : (2 ^ t).choose k * u * 2 ^ v
-        = 2 ^ (t - v) * (2 ^ t - 1).choose (k - 1) * 2 ^ v := by
-      calc (2 ^ t).choose k * u * 2 ^ v
-          = (2 ^ t).choose k * (2 ^ v * u) := by ring
-        _ = (2 ^ t).choose k * k := by rw [← hk_eq]
-        _ = 2 ^ t * (2 ^ t - 1).choose (k - 1) := hId
-        _ = (2 ^ v * 2 ^ (t - v)) * (2 ^ t - 1).choose (k - 1) := by rw [hpow]
-        _ = 2 ^ (t - v) * (2 ^ t - 1).choose (k - 1) * 2 ^ v := by ring
-    have h2v0 : (2:ℕ) ^ v ≠ 0 := by positivity
-    exact mul_right_cancel₀ h2v0 h'
-  have hu_dvd : u ∣ 2 ^ (t - v) * (2 ^ t - 1).choose (k - 1) :=
-    ⟨(2 ^ t).choose k, hId2.symm.trans (mul_comm ((2 ^ t).choose k) u)⟩
-  have hcop : Nat.Coprime u (2 ^ (t - v)) := by
-    have hpos : 0 < t - v := by omega
-    have h2 : Nat.Coprime u 2 := Nat.coprime_two_right.mpr hu
-    exact (Nat.coprime_pow_right_iff hpos u 2).mpr h2
-  have huO : u ∣ (2 ^ t - 1).choose (k - 1) := hcop.dvd_of_dvd_mul_left hu_dvd
-  obtain ⟨O', hO'⟩ := huO
-  have hC : (2 ^ t).choose k = 2 ^ (t - v) * O' := by
-    have key : (2 ^ t).choose k * u = (2 ^ (t - v) * O') * u := by
-      rw [hId2, hO']
-      ring
-    exact mul_right_cancel₀ hu0 key
-  have h4 : (4:ℕ) ∣ 2 ^ (t - v) := by
-    obtain ⟨w, hw⟩ : ∃ w, t - v = 2 + w := ⟨t - v - 2, by omega⟩
-    rw [hw]
-    exact ⟨2 ^ w, by rw [pow_add]; norm_num⟩
-  rw [hC]
-  exact dvd_mul_of_dvd_left h4 O'
+  have hlt : k < 2 * 2 ^ (t - 1) := by rwa [mul_pow_sub_one (Nat.ne_of_gt ht)]
+  have hndvd : ¬ 2 ^ (t - 1) ∣ k := fun h =>
+    hkne (Nat.eq_of_dvd_of_lt_two_mul hk0.ne' h hlt)
+  rw [Nat.prime_two.pow_dvd_iff_le_factorization hk0.ne'] at hndvd
+  change 2 ^ 2 ∣ (2 ^ t).choose k
+  rw [Nat.prime_two.pow_dvd_iff_le_factorization (Nat.choose_ne_zero hkM.le),
+    Nat.factorization_choose_prime_pow Nat.prime_two hkM.le hk0.ne']
+  omega
 
 /-- `C(2^t, 2^(t-1)) = 2 * C(2^t - 1, 2^(t-1) - 1)`. -/
 private theorem choose_two_pow_half {t : ℕ} (ht : 1 ≤ t) :
     (2 ^ t).choose (2 ^ (t - 1)) = 2 * ((2 ^ t - 1).choose (2 ^ (t - 1) - 1)) := by
-  have h2t1 : 1 ≤ (2:ℕ) ^ t := by
-    have h1 : 0 < (2:ℕ) ^ t := by positivity
-    omega
-  have hs1 : 1 ≤ (2:ℕ) ^ (t - 1) := by
-    have h1 : 0 < (2:ℕ) ^ (t - 1) := by positivity
-    omega
-  have hId := choose_mul_eq (2 ^ t) (2 ^ (t - 1)) h2t1 hs1
-  have ht2 : (2:ℕ) ^ t = 2 * 2 ^ (t - 1) := by
-    have h := pow_succ' (2:ℕ) (t - 1)
-    rw [Nat.sub_add_cancel ht] at h
-    exact h
-  have h2 : (2:ℕ) ^ (t - 1) ≠ 0 := by positivity
-  have key : (2 ^ t).choose (2 ^ (t - 1)) * 2 ^ (t - 1)
-      = (2 * ((2 ^ t - 1).choose (2 ^ (t - 1) - 1))) * 2 ^ (t - 1) := by
-    calc (2 ^ t).choose (2 ^ (t - 1)) * 2 ^ (t - 1)
-        = 2 ^ t * (2 ^ t - 1).choose (2 ^ (t - 1) - 1) := hId
-      _ = (2 * 2 ^ (t - 1)) * (2 ^ t - 1).choose (2 ^ (t - 1) - 1) := by rw [ht2]
-      _ = (2 * ((2 ^ t - 1).choose (2 ^ (t - 1) - 1))) * 2 ^ (t - 1) := by ring
-  exact mul_right_cancel₀ h2 key
+  rw [← mul_pow_sub_one (Nat.ne_of_gt ht) (2 : ℕ)]
+  exact Nat.choose_mul_right (by positivity)
 
 /-- Split a range sum at three distinct indices to compute it mod 4. -/
 private theorem sum_split_three {M s : ℕ} (g : ℕ → ℕ) (hs0 : 0 < s) (hsM : s < M)

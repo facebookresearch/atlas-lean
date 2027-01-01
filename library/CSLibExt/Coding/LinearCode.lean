@@ -399,8 +399,9 @@ same syndrome as $e$, that is $H \, T(He) = He$, and has Hamming weight at most 
 
 This is weaker than asking for minimum-weight coset leaders, and equivalent to it inside the
 radius when $2t < d$, where $d$ is the minimum distance of the code with parity-check matrix $H$
-(each coset then holds at most one word of weight at most $t$). Outside the radius the table is
-unconstrained, so for heavier errors the decoder's output need not even be a codeword. -/
+(each coset then holds at most one word of weight at most $t$). At a syndrome that no word of
+weight at most $t$ has, the table is unconstrained, so for a heavier error with such a syndrome
+the decoder's output need not even be a codeword. -/
 def IsSyndromeTable (H : Matrix ρ ι F) (t : ℕ) (table : (ρ → F) → ι → F) : Prop :=
   ∀ e : ι → F, hammingNorm e ≤ t →
     syndrome H (table (syndrome H e)) = syndrome H e ∧ hammingNorm (table (syndrome H e)) ≤ t
@@ -550,7 +551,7 @@ theorem pow_finrank_mul_sum_le_of_lt_minDist {C : LinearCode F (Fin n)} {t : ℕ
       Fintype.card F ^ n := by
   classical
   have hH := MathlibExt.Combinatorics.Coding.HammingSpherePacking.hamming_sphere_packing_bound
-    (Finset.univ.filter (· ∈ C)) Fintype.one_lt_card (t := t) (fun c₁ h₁ c₂ h₂ hne ↦ by
+    (Finset.univ.filter (· ∈ C)) (t := t) (fun c₁ h₁ c₂ h₂ hne ↦ by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
       have := ht.trans_le (minDist_le h₁ h₂ hne)
       have : 2 * t < hammingDist c₁ c₂ := by exact_mod_cast this

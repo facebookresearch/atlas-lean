@@ -355,30 +355,15 @@ private lemma sidonWindow_left_difference (A : Finset ℤ) (L T j : ℤ) (hT : 0
     sidonWindow A T (L + j) = sidonLeft A L j - sidonLeft A L (j - T) := by
   unfold sidonWindow sidonLeft
   rw [← sum_boole, ← sum_sub_distrib]
-  apply sum_congr rfl
-  intro a ha
-  by_cases h1 : a < L + j
-  · by_cases h2 : a < L + (j - T)
-    · simp [h1, h2]
-      omega
-    · simp [h1, h2, show L + j - T ≤ a ∧ a < L + j by omega]
-  · simp [h1, show ¬ a < L + (j - T) by omega]
+  refine sum_congr rfl fun a _ => ?_
+  split_ifs <;> first | omega | norm_num
 
 private lemma sidonWindow_right_difference (A : Finset ℤ) (R T j : ℤ) (hT : 0 ≤ T) :
     sidonWindow A T (R + T + 1 - j) = sidonRight A R j - sidonRight A R (j - T) := by
   unfold sidonWindow sidonRight
   rw [← sum_boole, ← sum_sub_distrib]
-  apply sum_congr rfl
-  intro a ha
-  by_cases h1 : R + 1 - j ≤ a
-  · by_cases h2 : R + 1 - (j - T) ≤ a
-    · simp only [h1, h2, ite_true, ite_false,
-        show ¬ (R + T + 1 - j - T ≤ a ∧ a < R + T + 1 - j) by omega]
-      norm_num
-    · simp [h1, h2, show R + T + 1 - j - T ≤ a ∧ a < R + T + 1 - j by omega]
-  · simp only [h1, ite_false, show ¬ R + 1 - (j - T) ≤ a by omega,
-      show ¬ (R + T + 1 - j - T ≤ a ∧ a < R + T + 1 - j) by omega]
-    norm_num
+  refine sum_congr rfl fun a _ => ?_
+  split_ifs <;> first | omega | norm_num
 
 private lemma sidonWindow_ends_difference (A : Finset ℤ) (L R T j : ℤ) (hT : 0 ≤ T) :
     (sidonWindow A T (L + j) + sidonWindow A T (R + T + 1 - j)) / 2 =
@@ -387,125 +372,72 @@ private lemma sidonWindow_ends_difference (A : Finset ℤ) (L R T j : ℤ) (hT :
   unfold sidonEnds
   ring
 
-private lemma sidon_end_energy (A : Finset ℤ) (L R T H : ℤ) (hT : 0 ≤ T)
-    (hsep : 2 * H ≤ R - L + T)
-    (m : ℝ) :
-    2 * (∑ j ∈ Icc 1 H, (sidonEnds A L R j - sidonEnds A L R (j - T) - m) ^ 2) ≤
-      ∑ i ∈ Icc (L + 1) (R + T), (sidonWindow A T i - m) ^ 2 := by
-  let I := Icc (L + 1) (R + T)
-  let J := Icc 1 H
-  let f : ℤ → ℝ := fun i => (sidonWindow A T i - m) ^ 2
-  have hleft : J.image (fun j => L + j) ⊆ I := by
-    intro i hi
-    obtain ⟨j, hj, rfl⟩ := mem_image.mp hi
-    have hj' := mem_Icc.mp hj
-    apply mem_Icc.mpr
-    constructor <;> omega
-  have hright : J.image (fun j => R + T + 1 - j) ⊆ I := by
-    intro i hi
-    obtain ⟨j, hj, rfl⟩ := mem_image.mp hi
-    have hj' := mem_Icc.mp hj
-    apply mem_Icc.mpr
-    constructor <;> omega
-  have hdis : Disjoint (J.image (fun j => L + j)) (J.image (fun j => R + T + 1 - j)) := by
-    apply disjoint_left.mpr
-    intro i hl hr
-    obtain ⟨j, hj, he⟩ := mem_image.mp hl
-    obtain ⟨k, hk, he'⟩ := mem_image.mp hr
-    have hj' := mem_Icc.mp hj
-    have hk' := mem_Icc.mp hk
-    omega
-  have hs : (∑ j ∈ J, f (L + j)) + (∑ j ∈ J, f (R + T + 1 - j)) ≤ ∑ i ∈ I, f i := by
-    have hl := sum_image (s := J) (f := f) (g := fun j : ℤ => L + j)
-      (fun j hj k hk he => by dsimp at he; omega)
-    have hr := sum_image (s := J) (f := f) (g := fun j : ℤ => R + T + 1 - j)
-      (fun j hj k hk he => by dsimp at he; omega)
-    rw [← hl, ← hr, ← sum_union hdis]
-    apply sum_le_sum_of_subset_of_nonneg (union_subset hleft hright)
-    intro i hi hn
-    exact sq_nonneg _
-  calc
-    _ ≤ (∑ j ∈ J, f (L + j)) + (∑ j ∈ J, f (R + T + 1 - j)) := by
-      rw [mul_sum, ← sum_add_distrib]
-      apply sum_le_sum
-      intro j hj
-      rw [← sidonWindow_ends_difference A L R T j hT]
-      dsimp [f]
-      nlinarith [sq_nonneg (sidonWindow A T (L + j) - sidonWindow A T (R + T + 1 - j))]
-    _ ≤ _ := hs
-
-private lemma monotone_cutoff (f : ℤ → ℝ) (hf : Monotone f)
-    (T : ℤ) (hT : 1 ≤ T) (a : ℝ) :
-    ∃ u : ℤ, 1 ≤ u ∧ u ≤ T ∧
-      (∀ j : ℤ, 1 ≤ j → j < u → f j < a) ∧
-      (u < T → ∀ j : ℤ, u ≤ j → a ≤ f j) := by
-  let S := (Icc 1 T).filter (fun j => a ≤ f j)
-  by_cases hS : S.Nonempty
-  · refine ⟨S.min' hS, ?_, ?_, ?_, ?_⟩
-    · exact (mem_Icc.mp (mem_filter.mp (S.min'_mem hS)).1).1
-    · exact (mem_Icc.mp (mem_filter.mp (S.min'_mem hS)).1).2
-    · intro j hj hju
-      by_contra hn
-      have hjS : j ∈ S := mem_filter.mpr ⟨mem_Icc.mpr ⟨hj, by
-        have hh := (mem_Icc.mp (mem_filter.mp (S.min'_mem hS)).1).2
-        omega⟩, le_of_not_gt hn⟩
-      have hh := S.min'_le j hjS
-      omega
-    · intro hu j hj
-      exact le_trans (mem_filter.mp (S.min'_mem hS)).2 (hf hj)
-  · refine ⟨T, hT, le_rfl, ?_, ?_⟩
-    · intro j hj hju
-      by_contra hn
-      apply hS
-      exact ⟨j, mem_filter.mpr ⟨mem_Icc.mpr ⟨hj, hju.le⟩, le_of_not_gt hn⟩⟩
-    · intro hu
-      exact False.elim (lt_irrefl T hu)
-
 private lemma two_disjoint_sums_le {f : ℤ → ℝ} {I J K : Finset ℤ}
     (hI : I ⊆ K) (hJ : J ⊆ K) (hd : Disjoint I J) (hf : ∀ i, 0 ≤ f i) :
     (∑ i ∈ I, f i) + (∑ i ∈ J, f i) ≤ ∑ i ∈ K, f i := by
   rw [← sum_union hd]
   exact sum_le_sum_of_subset_of_nonneg (union_subset hI hJ) (fun i hi hn => hf i)
 
+private lemma sidon_end_energy (A : Finset ℤ) (L R T H : ℤ) (hT : 0 ≤ T)
+    (hsep : 2 * H ≤ R - L + T)
+    (m : ℝ) :
+    2 * (∑ j ∈ Icc 1 H, (sidonEnds A L R j - sidonEnds A L R (j - T) - m) ^ 2) ≤
+      ∑ i ∈ Icc (L + 1) (R + T), (sidonWindow A T i - m) ^ 2 := by
+  let f : ℤ → ℝ := fun i => (sidonWindow A T i - m) ^ 2
+  have hs := two_disjoint_sums_le (f := f) (I := (Icc 1 H).image (L + ·))
+    (J := (Icc 1 H).image (R + T + 1 - ·)) (K := Icc (L + 1) (R + T))
+    (by grind) (by grind) (disjoint_left.mpr (by grind)) (fun _ => sq_nonneg _)
+  rw [sum_image (add_right_injective L).injOn, sum_image sub_right_injective.injOn] at hs
+  refine le_trans ?_ hs
+  rw [mul_sum, ← sum_add_distrib]
+  refine sum_le_sum fun j _ => ?_
+  rw [← sidonWindow_ends_difference A L R T j hT]
+  dsimp [f]
+  nlinarith [sq_nonneg (sidonWindow A T (L + j) - sidonWindow A T (R + T + 1 - j))]
+
+private lemma monotone_cutoff (f : ℤ → ℝ) (hf : Monotone f)
+    (T : ℤ) (hT : 1 ≤ T) (a : ℝ) :
+    ∃ u : ℤ, 1 ≤ u ∧ u ≤ T ∧
+      (∀ j : ℤ, 1 ≤ j → j < u → f j < a) ∧
+      (u < T → ∀ j : ℤ, u ≤ j → a ≤ f j) := by
+  obtain ⟨u, ⟨hu, hu'⟩, hmin⟩ := Int.exists_least_of_bdd (P := fun j => 1 ≤ j ∧ (T ≤ j ∨ a ≤ f j))
+    ⟨1, fun _ h => h.1⟩ ⟨T, hT, .inl le_rfl⟩
+  exact ⟨u, hu, hmin T ⟨hT, .inl le_rfl⟩,
+    fun j hj hju => lt_of_not_ge fun h => hju.not_ge (hmin j ⟨hj, .inr h⟩),
+    fun huT j hj => (hu'.resolve_left huT.not_ge).trans (hf hj)⟩
+
+/-- Two disjoint blocks of integers bound the sum of the squares of `g` over `[1, T]` from below.
+Suppose `1 ≤ u ≤ T`, `u ≤ p` and `q ≤ T`, so that the blocks `[1, u - 1]` and `[p, q]` are disjoint
+and lie in `[1, T]`. Let `0 ≤ r` and `0 ≤ s`. If `r ≤ |g j|` whenever `1 ≤ j < u`, and `s ≤ |g j|`
+whenever `p ≤ j ≤ q`, then `(q - p + 1) * s ^ 2 + (u - 1) * r ^ 2` is at most the sum of `g j ^ 2`
+over `1 ≤ j ≤ T`. -/
+private lemma two_blocks_sq_le {g : ℤ → ℝ} {T u p q : ℤ} {r s : ℝ} (hu : 1 ≤ u) (huT : u ≤ T)
+    (hup : u ≤ p) (hqT : q ≤ T) (hr : 0 ≤ r) (hs : 0 ≤ s)
+    (hlo : ∀ j : ℤ, 1 ≤ j → j < u → r ≤ |g j|) (hhi : ∀ j : ℤ, p ≤ j → j ≤ q → s ≤ |g j|) :
+    ((q : ℝ) - p + 1) * s ^ 2 + ((u : ℝ) - 1) * r ^ 2 ≤ ∑ j ∈ Icc 1 T, g j ^ 2 := by
+  have key {a b : ℤ} {t : ℝ} (ht : 0 ≤ t) (h : ∀ j ∈ Icc a b, t ≤ |g j|) :
+      ((b : ℝ) - a + 1) * t ^ 2 ≤ ∑ j ∈ Icc a b, g j ^ 2 := by
+    refine (mul_le_mul_of_nonneg_right (int_interval_card_lower a b) (sq_nonneg t)).trans ?_
+    rw [← nsmul_eq_mul]
+    exact card_nsmul_le_sum _ _ _ fun j hj => sq_abs (g j) ▸ pow_le_pow_left₀ ht (h j hj) 2
+  have h1 := key (a := 1) (b := u - 1) hr (by grind)
+  have h2 := key (a := p) (b := q) hs (by grind)
+  have h3 := two_disjoint_sums_le (f := fun j => g j ^ 2) (I := Icc p q) (J := Icc 1 (u - 1))
+    (K := Icc 1 T) (by grind) (by grind) (disjoint_left.mpr (by grind)) (fun _ => sq_nonneg _)
+  push_cast at h1
+  linarith
+
 private lemma first_cutoff_energy (f : ℤ → ℝ) (T u v : ℤ) (hu : 1 ≤ u) (huT : u ≤ T)
-    (hv : 1 ≤ v) (hvT : v ≤ T) (huv : u ≤ v)
-    (m a b : ℝ) (hm : 0 ≤ m) (ha : a < 1) (hb : 1 < b)
+    (huv : u ≤ v) (m a b : ℝ) (hm : 0 ≤ m) (ha : a < 1) (hb : 1 < b)
     (hlo : ∀ j : ℤ, 1 ≤ j → j < u → f j < a * m)
     (hhi : v < T → ∀ j : ℤ, v ≤ j → b * m ≤ f j) :
     ((u : ℝ) - 1) * (1 - a) ^ 2 * m ^ 2 + ((T : ℝ) - v) * (b - 1) ^ 2 * m ^ 2 ≤
       ∑ j ∈ Icc 1 T, (f j - m) ^ 2 := by
-  have hs := two_disjoint_sums_le (f := fun j => (f j - m) ^ 2)
-      (I := Icc 1 (u - 1)) (J := Icc (v + 1) T) (K := Icc 1 T)
-      (fun j hj => by have h := mem_Icc.mp hj; apply mem_Icc.mpr; constructor <;> omega)
-      (fun j hj => by have h := mem_Icc.mp hj; apply mem_Icc.mpr; constructor <;> omega)
-      (by apply disjoint_left.mpr; intro j hj hj'; have h := mem_Icc.mp hj; have h' := mem_Icc.mp hj'; omega)
-      (fun j => sq_nonneg _)
-  have hl : ((u : ℝ) - 1) * (1 - a) ^ 2 * m ^ 2 ≤ ∑ j ∈ Icc 1 (u - 1), (f j - m) ^ 2 := by
-    calc
-      _ = ∑ j ∈ Icc 1 (u - 1), ((1 - a) * m) ^ 2 := by
-        rw [sum_const, nsmul_eq_mul, int_interval_card 1 (u - 1) (by omega)]
-        push_cast
-        ring
-      _ ≤ _ := by
-        apply sum_le_sum
-        intro j hj
-        have hj' := mem_Icc.mp hj
-        have hh := hlo j hj'.1 (by omega)
-        have hn : 0 ≤ (1 - a) * m := mul_nonneg (by linarith) hm
-        nlinarith [sq_nonneg (f j - a * m)]
-  have hh : ((T : ℝ) - v) * (b - 1) ^ 2 * m ^ 2 ≤ ∑ j ∈ Icc (v + 1) T, (f j - m) ^ 2 := by
-    calc
-      _ = ∑ j ∈ Icc (v + 1) T, ((b - 1) * m) ^ 2 := by
-        rw [sum_const, nsmul_eq_mul, int_interval_card (v + 1) T (by omega)]
-        push_cast
-        ring
-      _ ≤ _ := by
-        apply sum_le_sum
-        intro j hj
-        have hj' := mem_Icc.mp hj
-        have hh := hhi (by omega) j (by omega)
-        have hn : 0 ≤ (b - 1) * m := mul_nonneg (by linarith) hm
-        nlinarith [sq_nonneg (f j - b * m)]
+  have h := two_blocks_sq_le (g := fun j => f j - m) (r := (1 - a) * m) (s := (b - 1) * m)
+    hu huT (show u ≤ v + 1 by omega) le_rfl (mul_nonneg (by linarith) hm)
+    (mul_nonneg (by linarith) hm) (fun j hj hju => le_abs.mpr (.inr (by linarith [hlo j hj hju])))
+    (fun j hj hjT => le_abs.mpr (.inl (by linarith [hhi (by omega) j (by omega)])))
+  push_cast at h
   linarith
 
 private lemma second_cutoff_energy (f : ℤ → ℝ) (hf : ∀ j, 0 ≤ f j)
@@ -518,45 +450,13 @@ private lemma second_cutoff_energy (f : ℤ → ℝ) (hf : ∀ j, 0 ≤ f j)
     ((v : ℝ) - u - S) * (c - (b - a)) ^ 2 * m ^ 2 +
       ((u : ℝ) - 1) * (c - a) ^ 2 * m ^ 2 ≤
       ∑ j ∈ Icc 1 T, (f j - f (j - S) - c * m) ^ 2 := by
-  have hs := two_disjoint_sums_le (f := fun j => (f j - f (j - S) - c * m) ^ 2)
-      (I := Icc (u + S) (v - 1)) (J := Icc 1 (u - 1)) (K := Icc 1 T)
-      (fun j hj => by have h := mem_Icc.mp hj; apply mem_Icc.mpr; constructor <;> omega)
-      (fun j hj => by have h := mem_Icc.mp hj; apply mem_Icc.mpr; constructor <;> omega)
-      (by apply disjoint_left.mpr; intro j hj hj'; have h := mem_Icc.mp hj; have h' := mem_Icc.mp hj'; omega)
-      (fun j => sq_nonneg _)
-  have hl : ((u : ℝ) - 1) * (c - a) ^ 2 * m ^ 2 ≤
-      ∑ j ∈ Icc 1 (u - 1), (f j - f (j - S) - c * m) ^ 2 := by
-    calc
-      _ = ∑ j ∈ Icc 1 (u - 1), ((c - a) * m) ^ 2 := by
-        rw [sum_const, nsmul_eq_mul, int_interval_card 1 (u - 1) (by omega)]
-        push_cast
-        ring
-      _ ≤ _ := by
-        apply sum_le_sum
-        intro j hj
-        have hj' := mem_Icc.mp hj
-        have hh := hlo j hj'.1 (by omega)
-        have hn : 0 ≤ (c - a) * m := mul_nonneg (by linarith) hm
-        have hle : (c - a) * m ≤ c * m - (f j - f (j - S)) := by linarith [hf (j - S)]
-        nlinarith [sq_nonneg (c * m - (f j - f (j - S)) - (c - a) * m)]
-  have hh : ((v : ℝ) - u - S) * (c - (b - a)) ^ 2 * m ^ 2 ≤
-      ∑ j ∈ Icc (u + S) (v - 1), (f j - f (j - S) - c * m) ^ 2 := by
-    calc
-      _ ≤ ((Icc (u + S) (v - 1)).card : ℝ) * ((c - (b - a)) * m) ^ 2 := by
-        have hc := int_interval_card_lower (u + S) (v - 1)
-        push_cast at hc
-        nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg ((c - (b - a)) * m))]
-      _ = ∑ j ∈ Icc (u + S) (v - 1), ((c - (b - a)) * m) ^ 2 := by
-        rw [sum_const, nsmul_eq_mul]
-      _ ≤ _ := by
-        apply sum_le_sum
-        intro j hj
-        have hj' := mem_Icc.mp hj
-        have h1 := hmid j (by omega) (by omega)
-        have h2 := hhi (by omega) (j - S) (by omega)
-        have hn : 0 ≤ (c - (b - a)) * m := mul_nonneg (by linarith) hm
-        have hle : (c - (b - a)) * m ≤ c * m - (f j - f (j - S)) := by linarith
-        nlinarith [sq_nonneg (c * m - (f j - f (j - S)) - (c - (b - a)) * m)]
+  have h := two_blocks_sq_le (g := fun j => f j - f (j - S) - c * m) (r := (c - a) * m)
+    (s := (c - (b - a)) * m) hu huT (show u ≤ u + S by omega) (show v - 1 ≤ T by omega)
+    (mul_nonneg (by linarith) hm) (mul_nonneg (by linarith) hm)
+    (fun j hj hju => le_abs.mpr (.inr (by linarith [hlo j hj hju, hf (j - S)])))
+    (fun j hj hjv => le_abs.mpr (.inr (by
+      linarith [hmid j (by omega) (by omega), hhi (by omega) (j - S) (by omega)])))
+  push_cast at h
   linarith
 
 private lemma large_card_separation (k x d t : ℝ) (hk : 100 ≤ k) (hx : 0 ≤ x)
@@ -570,6 +470,24 @@ private lemma large_card_separation (k x d t : ℝ) (hk : 100 ≤ k) (hx : 0 ≤
     nlinarith [mul_nonneg (show 0 ≤ k by linarith) (sub_nonneg.mpr hx10)]
   norm_num [windowScale] at ht
   nlinarith
+
+/-- The diameter bound at one window length. Let `A` be Sidon with every element in `[L, R]`, where
+`L ≤ R` and `1 ≤ A.card`, let `x ^ 2 = A.card`, let `0 < c`, and let `0 ≤ W` satisfy
+`c * (A.card * x) ≤ W ≤ c * (A.card * x) + 1` and `2 * T ≤ R - L + W`. If `c ^ 2 * A.card * e` is at
+most twice the sum over `1 ≤ j ≤ T` of the squared deviations of
+`sidonEnds A L R j - sidonEnds A L R (j - W)` from `c * x`, then `R - L` is at least
+`A.card ^ 2 - (1 + 1 / c ^ 2) * W + e - 1 / c ^ 2`. -/
+private lemma sidon_window_bound (A : Finset ℤ) (hs : (A : Set ℤ).IsSidon) (L R W T : ℤ)
+    (hLR : L ≤ R) (hA : ∀ a ∈ A, L ≤ a ∧ a ≤ R) (hW : 0 ≤ W) (hsep : 2 * T ≤ R - L + W)
+    {x c e : ℝ} (hk : 1 ≤ (A.card : ℝ)) (hx : x ^ 2 = A.card) (hc : 0 < c)
+    (hWlo : c * (A.card * x) ≤ W) (hWhi : W ≤ c * (A.card * x) + 1)
+    (he : c ^ 2 * A.card * e ≤
+      2 * ∑ j ∈ Icc 1 T, (sidonEnds A L R j - sidonEnds A L R (j - W) - c * x) ^ 2) :
+    (A.card : ℝ) ^ 2 - (1 + 1 / c ^ 2) * W + e - 1 / c ^ 2 ≤ (R : ℝ) - L := by
+  rw [← mul_assoc] at hWlo hWhi
+  exact scaled_variance_bound _ _ _ _ _ hk (sq_pos_of_pos hc) <|
+    (he.trans (sidon_end_energy A L R W T hW hsep _)).trans <|
+      variance_tangent_bound _ x _ _ _ c hx hWlo hWhi (sidon_variance_upper A hs L R W hLR hW hA _)
 
 private lemma sidon_large_bound (A : Finset ℤ) (hs : (A : Set ℤ).IsSidon)
     (hcard : 100 ≤ A.card) (L R : ℤ) (hLR : L ≤ R)
@@ -591,9 +509,7 @@ private lemma sidon_large_bound (A : Finset ℤ) (hs : (A : Set ℤ).IsSidon)
   have hτ : 0 < windowScale := by norm_num [windowScale]
   have hc : 0 < windowRatio := by norm_num [windowRatio]
   have hm : 0 < m := mul_pos hτ hxpos
-  have hTlo : windowScale * q ≤ (T : ℝ) := Int.le_ceil _
   have hThi : (T : ℝ) ≤ windowScale * q + 1 := (Int.ceil_lt_add_one _).le
-  have hSlo : windowRatio * windowScale * q ≤ (S : ℝ) := Int.le_ceil _
   have hShi : (S : ℝ) ≤ windowRatio * windowScale * q + 1 := (Int.ceil_lt_add_one _).le
   have hT : 1 ≤ T := Int.one_le_ceil_iff.mpr (mul_pos hτ hq)
   have hS : 1 ≤ S := Int.one_le_ceil_iff.mpr (mul_pos (mul_pos hc hτ) hq)
@@ -611,71 +527,34 @@ private lemma sidon_large_bound (A : Finset ℤ) (hs : (A : Set ℤ).IsSidon)
     have h2 := hvhigh (by omega) v le_rfl
     have hlv : lowerLevel < upperLevel := by norm_num [lowerLevel, upperLevel]
     nlinarith [mul_pos (sub_pos.mpr hlv) hm]
-  have hfirst := first_cutoff_energy f T u v hu huT hv hvT huv m lowerLevel upperLevel
+  have hfirst := first_cutoff_energy f T u v hu huT huv m lowerLevel upperLevel
     hm.le (by norm_num [lowerLevel]) (by norm_num [upperLevel]) hulow hvhigh
   have hsecond := second_cutoff_energy f hfnonneg T S u v hS hu huT hvT
     m lowerLevel upperLevel windowRatio hm.le
     (by norm_num [lowerLevel, windowRatio])
     (by norm_num [upperLevel, lowerLevel, windowRatio]) hulow hvlow huhigh
-  have henergyT := sidon_end_energy A L R T T (by omega) (by omega) m
-  have hzero : ∀ j ∈ Icc 1 T, sidonEnds A L R (j - T) = 0 := by
-    intro j hj
-    exact sidonEnds_nonpos_index A L R (j - T) hA (by have hh := mem_Icc.mp hj; omega)
-  have heq : (∑ j ∈ Icc 1 T, (sidonEnds A L R j - sidonEnds A L R (j - T) - m) ^ 2) =
-      ∑ j ∈ Icc 1 T, (f j - m) ^ 2 := by
-    apply sum_congr rfl
-    intro j hj
-    rw [hzero j hj, sub_zero]
-  rw [heq] at henergyT
-  have hvarT := sidon_variance_upper A hs L R T hLR (by omega) hA m
-  have htangentT := variance_tangent_bound k x T ((R : ℝ) - L)
-    (∑ i ∈ Icc (L + 1) (R + T), (sidonWindow A T i - m) ^ 2)
-    windowScale hxk (by simpa [q, mul_assoc] using hTlo)
-    (by simpa [q, mul_assoc] using hThi) (by simpa [m, k] using hvarT)
-  have hTcombined : windowScale ^ 2 * k *
-      (2 * (((u : ℝ) - 1) * lowLoss + ((T : ℝ) - v) * highLoss)) ≤
-      windowScale ^ 2 * k * (((R : ℝ) - L) - k ^ 2 + T) + k * T + 1 := by
-    have he : windowScale ^ 2 * k *
-        (2 * (((u : ℝ) - 1) * lowLoss + ((T : ℝ) - v) * highLoss)) =
-        2 * (((u : ℝ) - 1) * (1 - lowerLevel) ^ 2 * m ^ 2 +
-          ((T : ℝ) - v) * (upperLevel - 1) ^ 2 * m ^ 2) := by
+  have heq : ∑ j ∈ Icc 1 T, (f j - f (j - T) - m) ^ 2 = ∑ j ∈ Icc 1 T, (f j - m) ^ 2 :=
+    sum_congr rfl fun j hj => by
+      rw [show f (j - T) = 0 from sidonEnds_nonpos_index A L R (j - T) hA (by grind), sub_zero]
+  have hboundT := sidon_window_bound A hs L R T T hLR hA (by omega) (by omega)
+    (e := 2 * (((u : ℝ) - 1) * lowLoss + ((T : ℝ) - v) * highLoss)) (by linarith) hxk hτ
+    (Int.le_ceil _) hThi (by
+      refine Eq.trans_le ?_ (mul_le_mul_of_nonneg_left (hfirst.trans_eq heq.symm) zero_le_two)
       dsimp [lowLoss, highLoss, m]
       rw [mul_pow, hxk]
-      ring
-    rw [he]
-    linarith
-  have hboundT := scaled_variance_bound k ((R : ℝ) - L) T
-    (2 * (((u : ℝ) - 1) * lowLoss + ((T : ℝ) - v) * highLoss))
-    (windowScale ^ 2) (by linarith) (sq_pos_of_pos hτ) hTcombined
-  have hboundT' := first_finite_bound k ((R : ℝ) - L) T q u v hThi hboundT
-  have henergyS := sidon_end_energy A L R S T (by omega) (by omega) (windowRatio * m)
-  have hvarS := sidon_variance_upper A hs L R S hLR (by omega) hA (windowRatio * m)
-  have htangentS := variance_tangent_bound k x S ((R : ℝ) - L)
-    (∑ i ∈ Icc (L + 1) (R + S), (sidonWindow A S i - windowRatio * m) ^ 2)
-    (windowRatio * windowScale) hxk (by simpa [q, mul_assoc] using hSlo)
-    (by simpa [q, mul_assoc] using hShi) (by simpa [m, k, mul_assoc] using hvarS)
-  have hScombined : (windowRatio * windowScale) ^ 2 * k *
-      ((2 / windowRatio ^ 2) * (((v : ℝ) - u - S) * gapLoss + ((u : ℝ) - 1) * startLoss)) ≤
-      (windowRatio * windowScale) ^ 2 * k * (((R : ℝ) - L) - k ^ 2 + S) + k * S + 1 := by
-    have he : (windowRatio * windowScale) ^ 2 * k *
-        ((2 / windowRatio ^ 2) * (((v : ℝ) - u - S) * gapLoss + ((u : ℝ) - 1) * startLoss)) =
-        2 * (((v : ℝ) - u - S) * (windowRatio - (upperLevel - lowerLevel)) ^ 2 * m ^ 2 +
-          ((u : ℝ) - 1) * (windowRatio - lowerLevel) ^ 2 * m ^ 2) := by
+      ring)
+  have hboundS := sidon_window_bound A hs L R S T hLR hA (by omega) (by omega)
+    (e := (2 / windowRatio ^ 2) * (((v : ℝ) - u - S) * gapLoss + ((u : ℝ) - 1) * startLoss))
+    (by linarith) hxk (mul_pos hc hτ) (Int.le_ceil _) hShi (by
+      rw [mul_assoc _ _ x]
+      refine Eq.trans_le ?_ (mul_le_mul_of_nonneg_left hsecond zero_le_two)
       dsimp [gapLoss, startLoss, m]
-      rw [mul_pow windowScale x, hxk]
-      field_simp
-    rw [he]
-    change 2 * (((v : ℝ) - u - S) * (windowRatio - (upperLevel - lowerLevel)) ^ 2 * m ^ 2 +
-          ((u : ℝ) - 1) * (windowRatio - lowerLevel) ^ 2 * m ^ 2) ≤ _
-    change 2 * (∑ j ∈ Icc 1 T, (f j - f (j - S) - windowRatio * m) ^ 2) ≤ _ at henergyS
-    linarith
-  have hboundS := scaled_variance_bound k ((R : ℝ) - L) S
-    ((2 / windowRatio ^ 2) * (((v : ℝ) - u - S) * gapLoss + ((u : ℝ) - 1) * startLoss))
-    ((windowRatio * windowScale) ^ 2) (by linarith) (sq_pos_of_pos (mul_pos hc hτ)) hScombined
-  have hboundS' := second_finite_bound k ((R : ℝ) - L) S q u v hShi hboundS
+      rw [mul_pow windowScale x, show x ^ 2 = A.card from hxk]
+      field_simp)
   exact combine_finite_bounds k ((R : ℝ) - L) q u v hq.le
     (by exact_mod_cast (show 0 ≤ u by omega)) (by exact_mod_cast (show 0 ≤ v by omega))
-    hboundT' hboundS'
+    (first_finite_bound k ((R : ℝ) - L) T q u v hThi hboundT)
+    (second_finite_bound k ((R : ℝ) - L) S q u v hShi hboundS)
 
 end Finset
 

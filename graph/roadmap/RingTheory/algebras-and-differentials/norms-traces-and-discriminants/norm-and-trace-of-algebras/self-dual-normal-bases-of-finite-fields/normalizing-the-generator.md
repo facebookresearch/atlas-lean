@@ -16,14 +16,11 @@ is a bijection from the solutions of $v\bar v=R_\alpha$ in $k[G]$ to the element
 ## Proof depends on
 
 - [The circulant factorization of the trace Gram matrix](matrix-equation.md)
+- [The trace Gram element of a normal generator](trace-gram-element.md), for the Gram matrix of the given basis
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
 - [Normal basis coordinates turn Frobenius into rotation](../../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-bijective-frobenius.md)
 - [Evaluation of the dual basis](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis-apply.md)
 - [Uniqueness of the dual basis](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/eq-dual-basis-of.md)
-
-## Expansion
-
-The normal basis identifies group-algebra coordinates with elements of the extension. An invertible cyclic change gives another normal generator; compare its trace products with those of the original generator, using equation (2). The required bridge is that the inverse change gives the identity Gram matrix exactly for the displayed solutions. Uniqueness is for an individual generator in the fixed coordinates.
 
 ## Related results
 

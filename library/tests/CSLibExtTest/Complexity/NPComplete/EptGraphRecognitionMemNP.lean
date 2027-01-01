@@ -29,6 +29,8 @@ instance (Tr L : List (ℕ × ℕ)) : Decidable (ChainOk Tr L) := by
   delta ChainOk
   infer_instance
 
+-- `Valid` is a long conjunction of bounded quantifiers; deciding it needs a larger instance
+-- search than the default `synthInstance.maxSize`.
 set_option synthInstance.maxSize 1024 in
 instance (i : EptGraphRecognitionInstance) (q : Cert) : Decidable (Valid i q) := by
   delta Valid

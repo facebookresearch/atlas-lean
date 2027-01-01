@@ -14,7 +14,7 @@ Together with the lower bound for all strong amplifiers, this is a tight dichoto
 
 ## Depends on
 
-- [Amplifiers, strong amplifiers and initialization schemes](amplifiers-strong-amplifiers-and-initialization-schemes.md)
+- [Strong uniform amplifier](strong-uniform-amplifier.md)
 - [Strong amplification requires a slowdown](strong-amplification-requires-a-slowdown.md)
 
 ## Proof sketch

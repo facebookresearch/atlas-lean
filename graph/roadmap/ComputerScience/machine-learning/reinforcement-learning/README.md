@@ -19,13 +19,16 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Offline policy evaluation and learning](offline-policy-evaluation-and-learning/README.md)
 - [Policy gradient theorem](policy-gradient-theorem.md)
 
-- [Bellman values are expected discounted returns](bellman-values-are-expected-discounted-returns.md)
 - [Verification theorem for average-cost Markov decision processes](average-cost-optimality-inequality.md)
 - [AIXI is incomputable, and its optimal policies are arithmetically hard](aixi-is-incomputable-and-arithmetically-hard.md)
 - [Distributional reinforcement learning](distributional-reinforcement-learning/README.md)
 
 
 - [Preference and group-relative policy optimization](preference-and-group-relative-optimization/README.md)
+- [Lower semicomputable chronological conditional semimeasure](chronological-conditional-semimeasure.md)
+- [Weighted mixture of chronological environments](chronological-environment-mixture.md)
+- [Recursive discounted policy value](recursive-discounted-policy-value.md)
+- [A computable environment that rewards deviation from a policy](computable-policy-deviation-environment.md)
 - [The simulation lemma for action values](simulation-lemma-q/README.md)
 
 ## Related topics

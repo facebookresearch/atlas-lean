@@ -15,9 +15,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 /-!
 # HEXAGONAL SLITHER LINK: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.HexagonalSlitherLinkWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`.
+This module defines the decision problem shared by the membership and hardness proofs.
 
 Kölker (2012), Section 1: "Let `G = (V, E)` be a plane graph and `F_c` a set of faces in `G`,
 the clues, and let `v : F_c → ℕ` be a function giving the clue values. The Slither Link decision

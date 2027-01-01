@@ -6,6 +6,7 @@ Equipartition, mean free paths, transport coefficients of dilute gases, Brownian
 - [Einstein coefficients from detailed balance](einstein-coefficients-and-detailed-balance.md)
 - [Einstein relation for Brownian motion](einstein-relation-for-brownian-motion.md)
 - [Equipartition for a quadratic degree of freedom](equipartition-for-a-quadratic-degree-of-freedom.md)
+- [Hydrodynamic modes and fluctuating hydrodynamics](hydrodynamic-modes-and-fluctuating-hydrodynamics/README.md)
 - [Mean-free-path estimates of diffusivity and thermal conductivity](kinetic-estimates-of-diffusivity-and-thermal-conductivity.md)
 - [Mean free path of hard-sphere molecules](mean-free-path-of-hard-sphere-molecules.md)
 - [Balance and stall load of the two-temperature ratchet and pawl](two-temperature-ratchet-and-pawl-model.md)

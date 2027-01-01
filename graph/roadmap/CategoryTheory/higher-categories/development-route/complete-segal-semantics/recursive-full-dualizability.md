@@ -1,32 +1,52 @@
 # Recursive full dualizability on actual cells
 
-Define full dualizability using cells in the correct iterated hom objects, keeping ambient height, cell height and remaining depth separate. A specified adjunction contains the adjoint, its unit and counit, and both triangle equations. Retain both left and right adjoints and recursive adjunctibility of every unit/counit witness, including all four primitive branches.
+Let $N$ and $n$ be nonnegative integers with $n\le N$. Fix an object $x$ of a
+symmetric monoidal $(\infty,N)$-category $C$ in the fibrant complete $N$-fold
+Segal presentation. Write $A_r$ for
+[recursive adjunctibility](recursive-adjunctibility.md) at remaining depth $r$.
 
-When comparing the witness predicate with published adjunctibility, retain the required closure under iterated left and right adjoints at the same cell height. Johnson-Freyd–Scheimbauer's term “adjunctible” includes that closure. A finite list of primitive adjoints is not identified with their predicate merely by naming it; construct the closure and mates comparisons on the stated cells.
+Set $\mathrm{FD}_0(C,x)$ to true by convention, even at $N=0$. This asks for no
+tensor inverse. For $n>0$, define $\mathrm{FD}_n(C,x)$ to mean that there is
+a [duality witness](gamma-object-duality.md) for $x$ with dual $d$, unit $u$,
+evaluation $e:d\otimes x\to u$ and coevaluation $c:u\to x\otimes d$ such that
+
+$$
+A_{n-1}(e)\quad\text{and}\quad A_{n-1}(c).
+$$
+
+Use the actual tensor and unit witnesses and both snake identifications: the
+composites $(1_x\otimes e)\circ(c\otimes 1_x)$ and $(e\otimes 1_d)\circ(1_d\otimes c)$,
+with unit and associativity comparisons, represent $1_x$ and $1_d$ respectively.
+Apply the two tests to the very arrows in these composites.
+
+At depth one only the duality data are required. Depth two asks for the two
+strings of iterated left and right adjoints of **each** of $e$ and $c$. At depth
+three every unit and counit in those strings must itself have iterated left and
+right adjoints in its own hom object, including all four branches at each root.
+Each case applies only when $n\le N$.
+
+Full dualizability of $x$ means $\mathrm{FD}_N(C,x)$. This is a condition on one
+object, not the [duals condition on the whole target](target-duals-predicate.md).
 
 ## Depends on
 
+- [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
+- [All-arity symmetric monoidal higher functor semantics](gamma-strong-functors.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
+- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
+- [Recursive adjunctibility of a cell](recursive-adjunctibility.md)
 - [Duals predicates on higher categorical cells](target-duals-predicate.md)
 
-## Expansion
+## Proof depends on
 
-1. The zero-depth convention, height-one and height-two reductions, and the first higher recursion.
-2. The four primitive unit/counit branches in their correct decreasing-height hom objects.
-3. Adjoint closure and coherent comparison of adjoint, duality and composition choices.
-4. Comparison with the published Lurie, Schommer-Pries and Johnson-Freyd–Scheimbauer conventions.
-5. The implication from the target-duals predicate to full dualizability of objects.
-6. Mates constructions for every simplification that removes a separate witness branch.
+For the comparison of duality choices in the monoidal homotopy category:
 
-## Recursive object predicate and ambient dimension two
+- [The dual comparison preserves coevaluation](../../../monoidal-categories/traced-categories-and-the-int-construction/symmetric-traces-and-dual-comparisons/coevaluation-comp-right-dual-iso.md)
+- [The dual comparison preserves evaluation](../../../monoidal-categories/traced-categories-and-the-int-construction/symmetric-traces-and-dual-comparisons/right-dual-iso-comp-evaluation.md)
+- [Uniqueness of the dual comparison](../../../monoidal-categories/traced-categories-and-the-int-construction/symmetric-traces-and-dual-comparisons/right-dual-iso-hom-unique.md)
 
-Set FD₀(C,x)=True as the zero-depth convention. At positive depth, retain an actual monoidal duality witness with both snakes, together with the required recursively adjunctible evaluation and coevaluation. Both trees retain all primitive unit/counit descendants and the adjoint closure used in the comparison with published full dualizability. This object predicate is distinct from a global target-duals predicate.
+## Sources
 
-For a symmetric monoidal (∞,2)-category, prove Lurie's evaluation-only criterion: an object is fully dualizable exactly when it has a dual and evaluation has both a left and a right adjoint. Construct coevaluation's adjunctions from the evaluation adjoints and the Serre automorphism, with their units, counits and both triangles, before using this two-dimensional simplification. The all-height definition retains both trees.
-
-## References
-
-- Jacob Lurie, [*On the Classification of Topological Field Theories*](https://www.intlpress.com/site/pub/files/_fulltext/journals/cdm/2008/2008/0001/CDM-2008-2008-0001-a003.pdf), Current Developments in Mathematics 2008, 129–280, [DOI:10.4310/CDM.2008.v2008.n1.a3](https://doi.org/10.4310/CDM.2008.v2008.n1.a3). Definitions 2.3.6, 2.3.13 and 2.3.16, pp. 182–185; Claim 2.3.19 and Definition 2.3.21, pp. 185–186; Proposition 4.2.3 and its proof, p. 255, for the dimension-two evaluation-only criterion.
-- Theo Johnson-Freyd and Claudia Scheimbauer, [*(Op)lax natural transformations, twisted quantum field theories, and “even higher” Morita categories*](https://arxiv.org/pdf/1502.06526), Advances in Mathematics 307 (2017), 147–223, [DOI:10.1016/j.aim.2016.11.014](https://doi.org/10.1016/j.aim.2016.11.014). The link is the author manuscript of the published paper. §7, the recursive adjunctibility and n-dualizability definitions immediately before Theorem 7.6; Remark 7.8 for ambient/remaining depth; Lemma 7.11 for the unit/counit branch and mates comparisons.
-- Christopher Schommer-Pries, [*Dualizability in Low-Dimensional Higher Category Theory*](https://arxiv.org/pdf/1308.3574), Topology and Field Theories, Contemporary Mathematics 613 (2014), 111–176, [DOI:10.1090/conm/613/12237](https://doi.org/10.1090/conm/613/12237), Definitions 7.1 and 7.3–7.5 and §7.1.
+- T. Johnson-Freyd and C. Scheimbauer, [*(Op)lax natural transformations, twisted quantum field theories, and “even higher” Morita categories*](https://arxiv.org/pdf/1502.06526v3), *Advances in Mathematics* 307 (2017), author version v3, Definitions 6.3 and 6.10, §7 immediately before Theorem 7.6 (p. 37) for positive depth and Remark 7.8 (p. 38) for the distinction between $n$ and $N$.
+- J. Lurie, [*On the Classification of Topological Field Theories*](https://intlpress.com/site/pub/files/_fulltext/journals/cdm/2008/2008/0001/CDM-2008-2008-0001-a003.pdf), *Current Developments in Mathematics* 2008, Definition 2.3.1, Remarks 2.3.2–3, Definition 2.3.5 and Example 2.3.7 (pp. 179–182) for the snake, symmetry and adjunction conventions; Example 2.3.18 (p. 185) for the separate invertibility condition and Example 2.3.24 (p. 186) for height one.

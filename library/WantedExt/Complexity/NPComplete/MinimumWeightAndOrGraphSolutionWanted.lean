@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionDefs
+public import CSLibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionSatDecPolyManyOneRedMinimumWeightAndOrGraphSolution
 
 @[expose] public section
 
@@ -56,13 +57,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted minimumWeightAndOrGraphSolution_mem_NP :
     minimumWeightAndOrGraphSolutionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM WEIGHT AND/OR GRAPH SOLUTION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [MS16]; Sahni (1974). -/
-public theorem_wanted satDec_polyManyOneRed_minimumWeightAndOrGraphSolution :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumWeightAndOrGraphSolutionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolution

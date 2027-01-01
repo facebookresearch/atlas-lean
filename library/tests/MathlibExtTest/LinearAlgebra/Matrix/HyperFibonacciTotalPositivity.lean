@@ -38,3 +38,7 @@ example : ∃ N : ℕ, ∀ n ≥ N,
   rw [det_fin_two] at h
   simp [f, sub_pos, sq] at h ⊢
   exact_mod_cast h
+
+-- Parity is necessary: the adjacent even shift gives a negative full determinant.
+example : (of fun i j : Fin 3 => generalizedHyperFibonacci 1 0 1 1 (2 + i - j)).det = -1 := by
+  rw [det_fin_three]; decide +kernel

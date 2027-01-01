@@ -12,13 +12,10 @@ public import MathlibExt.Algebra.Polynomial.RealRooted
 public import MathlibExt.Algebra.MvPolynomial.PDeriv
 
 import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.Analysis.Polynomial.CauchyBound
 import Mathlib.Analysis.Polynomial.MahlerMeasure
 import Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
-import Mathlib.Data.List.OfFn
-import Mathlib.Topology.MetricSpace.Sequences
 
 @[expose] public section
 
@@ -132,122 +129,6 @@ end MvPolynomial
 namespace MathlibExt.Algebra.MvPolynomialStable
 
 open Filter MvPolynomial
-
-private lemma ksRoots_im_nonpos_of_monic_limit
-    (p : Polynomial ℂ) (P : ℕ → Polynomial ℂ)
-    (hp : p.Monic) (hP : ∀ n, (P n).Monic)
-    (hdegree : ∀ n, (P n).natDegree = p.natDegree)
-    (hcoeff : ∀ k, Filter.Tendsto (fun n ↦ (P n).coeff k) Filter.atTop
-      (nhds (p.coeff k)))
-    (hupper : ∀ n z, z ∈ (P n).roots → z.im ≤ 0) :
-    ∀ z, z ∈ p.roots → z.im ≤ 0 := by
-  intro z hz
-  let d := p.natDegree
-  let c : ℕ → Fin d → ℂ := fun n k ↦ (P n).coeff k
-  have hc_tendsto : Filter.Tendsto c Filter.atTop
-      (nhds (fun k : Fin d ↦ p.coeff k)) := by
-    rw [tendsto_pi_nhds]
-    intro k
-    exact hcoeff k
-  obtain ⟨C, hCpos, hC⟩ :=
-    (Metric.isBounded_range_of_tendsto c hc_tendsto).exists_pos_norm_le
-  have hcauchy (n : ℕ) : (Polynomial.cauchyBound (P n) : ℝ) ≤ C + 1 := by
-    rw [Polynomial.cauchyBound]
-    simp only [(hP n).leadingCoeff, nnnorm_one, div_one, NNReal.coe_add, NNReal.coe_one]
-    have hsup : (↑(Finset.sup (Finset.range (P n).natDegree)
-        (fun k ↦ ‖(P n).coeff k‖₊)) : ℝ) ≤ C := by
-      let Cnn : NNReal := ⟨C, le_of_lt hCpos⟩
-      have hsup_nn : Finset.sup (Finset.range (P n).natDegree)
-          (fun k ↦ ‖(P n).coeff k‖₊) ≤ Cnn := by
-        apply Finset.sup_le
-        intro k hk
-        rw [Finset.mem_range] at hk
-        let j : Fin d := ⟨k, by simpa [d, hdegree n] using hk⟩
-        have hj : ‖(P n).coeff k‖ ≤ C := by
-          calc
-            ‖(P n).coeff k‖ = ‖c n j‖ := rfl
-            _ ≤ ‖c n‖ := norm_le_pi_norm _ _
-            _ ≤ C := hC (c n) ⟨n, rfl⟩
-        exact_mod_cast hj
-      exact_mod_cast hsup_nn
-    linarith
-  have hbound (n : ℕ) (w : ℂ) (hw : w ∈ (P n).roots) : ‖w‖ ≤ C + 1 := by
-    have hroot := Polynomial.isRoot_of_mem_roots hw
-    have hrootR : ‖w‖ < (Polynomial.cauchyBound (P n) : ℝ) := by
-      exact_mod_cast hroot.norm_lt_cauchyBound (hP n).ne_zero
-    exact hrootR.le.trans (hcauchy n)
-  let L : ℕ → List ℂ := fun n ↦ (P n).roots.toList
-  have hL (n : ℕ) : (L n).length = d := by
-    dsimp [L, d]
-    rw [Multiset.length_toList, ← (IsAlgClosed.splits (P n)).natDegree_eq_card_roots,
-      hdegree n]
-  let r : ℕ → Fin d → ℂ := fun n j ↦ (L n).get (Fin.cast (hL n).symm j)
-  have hr_mem (n : ℕ) (j : Fin d) : r n j ∈ (P n).roots := by
-    rw [← Multiset.mem_toList]
-    exact List.get_mem _ _
-  have hr_bound (n : ℕ) : ‖r n‖ ≤ C + 1 := by
-    rw [pi_norm_le_iff_of_nonneg (by positivity : 0 ≤ C + 1)]
-    intro j
-    exact hbound n (r n j) (hr_mem n j)
-  have hr_ball (n : ℕ) : r n ∈ Metric.closedBall 0 (C + 1) := by
-    exact mem_closedBall_zero_iff.mpr (hr_bound n)
-  obtain ⟨rlim, hrlim, φ, hφ, hr_tendsto⟩ :=
-    (isCompact_closedBall (0 : Fin d → ℂ) (C + 1)).tendsto_subseq hr_ball
-  have hofFn (n : ℕ) : List.ofFn (r n) = L n := by
-    apply List.ext_get
-    · simp [hL n]
-    · intro k hk₁ hk₂
-      simp only [List.get_ofFn]
-      dsimp [r]
-  have heval_prod (n : ℕ) :
-      (P n).eval z = ∏ j : Fin d, (z - r n j) := by
-    rw [(IsAlgClosed.splits (P n)).eval_eq_prod_roots_of_monic (hP n)]
-    rw [← Multiset.coe_toList (P n).roots, Multiset.map_coe, Multiset.prod_coe]
-    change (List.map (fun x ↦ z - x) (L n)).prod = _
-    rw [← hofFn n, List.map_ofFn, List.prod_ofFn]
-    rfl
-  have heval_tendsto : Filter.Tendsto (fun n ↦ (P (φ n)).eval z) Filter.atTop
-      (nhds (p.eval z)) := by
-    have hevalP (n : ℕ) : (P (φ n)).eval z =
-        ∑ k ∈ Finset.range (d + 1), (P (φ n)).coeff k * z ^ k := by
-      apply Polynomial.eval_eq_sum_range'
-      dsimp [d]
-      rw [hdegree]
-      omega
-    have hevalp : p.eval z = ∑ k ∈ Finset.range (d + 1), p.coeff k * z ^ k := by
-      apply Polynomial.eval_eq_sum_range'
-      dsimp [d]
-      omega
-    simp_rw [hevalP]
-    rw [hevalp]
-    apply tendsto_finsetSum
-    intro k hk
-    exact ((hcoeff k).comp hφ.tendsto_atTop).mul tendsto_const_nhds
-  have hprod_tendsto : Filter.Tendsto
-      (fun n ↦ ∏ j : Fin d, (z - r (φ n) j)) Filter.atTop
-      (nhds (∏ j : Fin d, (z - rlim j))) := by
-    apply tendsto_finsetProd
-    intro j hj
-    exact tendsto_const_nhds.sub ((tendsto_pi_nhds.mp hr_tendsto) j)
-  have heval_tendsto' : Filter.Tendsto
-      (fun n ↦ ∏ j : Fin d, (z - r (φ n) j)) Filter.atTop (nhds (p.eval z)) := by
-    convert heval_tendsto using 1
-    ext n
-    exact (heval_prod (φ n)).symm
-  have hp_eval : p.eval z = ∏ j : Fin d, (z - rlim j) :=
-    tendsto_nhds_unique heval_tendsto' hprod_tendsto
-  have hz0 : p.eval z = 0 := (Polynomial.mem_roots hp.ne_zero).mp hz
-  rw [hz0] at hp_eval
-  symm at hp_eval
-  simp only [Finset.prod_eq_zero_iff, Finset.mem_univ, true_and] at hp_eval
-  obtain ⟨j, hj⟩ := hp_eval
-  have hr_im : (rlim j).im ≤ 0 := by
-    apply isClosed_Iic.mem_of_tendsto
-      ((Complex.continuous_im.tendsto _).comp ((tendsto_pi_nhds.mp hr_tendsto) j))
-    exact Filter.Eventually.of_forall fun n ↦
-      hupper (φ n) (r (φ n) j) (hr_mem (φ n) j)
-  rw [← sub_eq_zero.mp hj] at hr_im
-  exact hr_im
 
 private lemma ksTendsto_coeff_univariateSpecialization
     {σ α : Type*} [DecidableEq σ]
@@ -527,20 +408,18 @@ private lemma ksExists_tendsto_roots_im_nonpos
     Complex.I_re, mul_one, mul_zero]
   linarith [ha j hji]
 
-/-- Specializing all but one variable of a stable polynomial to the closed upper half-plane
-leaves every root of a nonzero specialization in the closed lower half-plane. -/
-public theorem _root_.MvPolynomial.IsStable.roots_im_nonpos_univariateSpecialization
-    {σ : Type*} [DecidableEq σ] {p : MvPolynomial σ ℂ} (hp : p.IsStable)
-    (i : σ) (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im)
-    (hq : univariateSpecialization i a p ≠ 0) :
+/-- Let $p$ be a stable complex multivariate polynomial in variables indexed by a type $\sigma$ with
+decidable equality, and suppose every univariate specialization of $p$ at $i$ has degree at most
+$D$. If $a_j$ lies in the closed upper half-plane for every $j \ne i$ and the specialization at $i$
+and $a$ is nonzero, then all its roots lie in the closed lower half-plane. -/
+private lemma ksRoots_im_nonpos_of_natDegree_le
+    {σ : Type*} [DecidableEq σ] {p : MvPolynomial σ ℂ} (hp : p.IsStable) (i : σ) (D : ℕ)
+    (hdegree : ∀ x, (univariateSpecialization i x p).natDegree ≤ D)
+    (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im) (hq : univariateSpecialization i a p ≠ 0) :
     ∀ w ∈ (univariateSpecialization i a p).roots, w.im ≤ 0 := by
   obtain ⟨z, hcoeff, hupper⟩ := ksExists_tendsto_roots_im_nonpos hp i a ha
   let q := univariateSpecialization i a p
   let P : ℕ → Polynomial ℂ := fun n ↦ univariateSpecialization i (z n) p
-  have hdegree (n : ℕ) : (P n).natDegree ≤ p.degreeOf i := by
-    rw [show P n = univariateSpecialization i (z n) p by rfl,
-      ksUnivariateSpecialization_eq_map_polynomialIn]
-    exact Polynomial.natDegree_map_le.trans_eq (degreeOf_eq_natDegree i p).symm
   intro w hw
   by_contra hn
   have hwpos : 0 < w.im := lt_of_not_ge hn
@@ -548,7 +427,7 @@ public theorem _root_.MvPolynomial.IsStable.roots_im_nonpos_univariateSpecializa
   have he : 0 < e := by dsimp [e]; linarith
   have hwzero : q.eval w = 0 := (Polynomial.mem_roots hq).mp hw
   obtain ⟨n, v, hvroot, hvclose⟩ :=
-    (ksEventually_exists_root_norm_sub_lt q P (p.degreeOf i) hq hdegree hcoeff
+    (ksEventually_exists_root_norm_sub_lt q P D hq (fun n ↦ hdegree (z n)) hcoeff
       hwzero he).exists
   have hvupper : v.im ≤ 0 := hupper n v hvroot
   have himdist : |v.im - w.im| ≤ ‖v - w‖ := by
@@ -559,22 +438,16 @@ public theorem _root_.MvPolynomial.IsStable.roots_im_nonpos_univariateSpecializa
   dsimp [e] at hvclose
   linarith
 
-private lemma ksRoots_im_nonpos_univariateSpecialization
-    {σ : Type*} [DecidableEq σ] (i : σ) (p : MvPolynomial σ ℂ)
-    (hp : p.IsStable) (d : ℕ)
-    (hmonic : ∀ x, (univariateSpecialization i x p).Monic)
-    (hdegree : ∀ x, (univariateSpecialization i x p).natDegree = d)
-    (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im) :
+/-- Specializing all but one variable of a stable polynomial to the closed upper half-plane
+leaves every root of a nonzero specialization in the closed lower half-plane. -/
+public theorem _root_.MvPolynomial.IsStable.roots_im_nonpos_univariateSpecialization
+    {σ : Type*} [DecidableEq σ] {p : MvPolynomial σ ℂ} (hp : p.IsStable)
+    (i : σ) (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im)
+    (hq : univariateSpecialization i a p ≠ 0) :
     ∀ w ∈ (univariateSpecialization i a p).roots, w.im ≤ 0 := by
-  obtain ⟨z, hcoeff, hupper⟩ := ksExists_tendsto_roots_im_nonpos hp i a ha
-  let q := univariateSpecialization i a p
-  let P : ℕ → Polynomial ℂ := fun n ↦ univariateSpecialization i (z n) p
-  have hqmonic : q.Monic := hmonic a
-  have hPmonic (n : ℕ) : (P n).Monic := hmonic (z n)
-  have hPdegree (n : ℕ) : (P n).natDegree = q.natDegree := by
-    rw [show (P n).natDegree = d by exact hdegree (z n),
-      show q.natDegree = d by exact hdegree a]
-  exact ksRoots_im_nonpos_of_monic_limit q P hqmonic hPmonic hPdegree hcoeff hupper
+  refine ksRoots_im_nonpos_of_natDegree_le hp i (p.degreeOf i) (fun x ↦ ?_) a ha hq
+  rw [ksUnivariateSpecialization_eq_map_polynomialIn]
+  exact Polynomial.natDegree_map_le.trans_eq (degreeOf_eq_natDegree i p).symm
 
 /-- A real-stable polynomial is real-rooted after specializing every variable but one to real
 values, provided the resulting univariate degree is constant. -/
@@ -587,8 +460,8 @@ public theorem _root_.MvPolynomial.isRealRooted_univariateSpecialization_of_isRe
     (univariateSpecialization i a p).IsRealRooted := by
   let q := univariateSpecialization i a p
   have hupper : ∀ z ∈ q.roots, z.im ≤ 0 :=
-    ksRoots_im_nonpos_univariateSpecialization i p hp.2 d hmonic hdegree a
-      (fun j hji ↦ (ha j hji).ge)
+    ksRoots_im_nonpos_of_natDegree_le hp.2 i d (fun x ↦ (hdegree x).le) a
+      (fun j hji ↦ (ha j hji).ge) (hmonic a).ne_zero
   have hfixed (j : σ) (hji : j ≠ i) : (starRingEnd ℂ) (a j) = a j := by
     apply Complex.ext <;> simp [ha j hji]
   have hreal : Polynomial.map (starRingEnd ℂ) q = q :=

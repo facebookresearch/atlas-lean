@@ -6,15 +6,6 @@ $$a_1^2+\cdots+a_n^2=-1.$$
 
 If there is no such $n$, put $s(A)=\infty$. For fields this convention applies when the characteristic is different from two. A field in this setting is called nonreal when its level is finite and formally real when its level is infinite.
 
-## Depends on
-
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../commutative-ring-with-identity.md)
-- [Field](../field.md)
-
-## Proof depends on
-
-None; this is a definition.
-
 ## Related results
 
 - [Finite sums of squares](../sums-of-squares-and-orderable-fields/sum-of-squares.md)

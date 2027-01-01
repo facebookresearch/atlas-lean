@@ -290,6 +290,17 @@ private theorem db_highPass_form (ω τ : ℝ) :
         rw [← h2]
     _ = 10 * Real.logb 10 (ω ^ 2 * τ ^ 2 / (1 + ω ^ 2 * τ ^ 2)) := by rw [hsq]
 
+/-- For `τ > 0` and `ω ≠ 0`, the high-pass response in decibels equals the low-pass
+response in decibels plus `20 * logb 10 (|ω| * τ)`. -/
+private theorem db_highPass_eq_lowPass_add {ω τ : ℝ} (hτ : 0 < τ) (hω : ω ≠ 0) :
+    20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)‖ =
+      20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderLowPass (ω * τ)‖ +
+        20 * Real.logb 10 (|ω| * τ) := by
+  have hsq : ω ^ 2 * τ ^ 2 = (|ω| * τ) ^ 2 := by rw [mul_pow, sq_abs]
+  rw [db_highPass_form, db_lowPass_form, Real.logb_div (by positivity) (by positivity),
+    hsq, Real.logb_pow, Nat.cast_ofNat]
+  ring
+
 /-- The high-pass response vanishes at zero frequency. -/
 private theorem highPass_zero (τ : ℝ) :
     MathlibExt.ControlTheory.firstOrderHighPass (0 * τ) = 0 := by
@@ -462,33 +473,9 @@ private theorem tendsto_dbLow_asymptote_atTop (τ : ℝ) (hτ : 0 < τ) :
     Filter.map_comap_le
   have hpos : ∀ᶠ ω in Filter.comap (fun ω : ℝ => |ω|) Filter.atTop, (0 : ℝ) < |ω| :=
     h1.eventually (eventually_gt_atTop 0)
-  have hlim : Filter.Tendsto (fun ω : ℝ => 10 * Real.logb 10 (ω ^ 2 * τ ^ 2 / (1 + ω ^ 2 * τ ^ 2)))
-      (Filter.comap (fun ω : ℝ => |ω|) Filter.atTop) (𝓝 0) := by
-    have hh := tendsto_highSq_atTop τ hτ
-    have hlog := tendsto_logb10_nhds_one hh
-    have h3 := hlog.const_mul 10
-    simpa using h3
-  have hev : (fun ω : ℝ => 10 * Real.logb 10 (ω ^ 2 * τ ^ 2 / (1 + ω ^ 2 * τ ^ 2))) =ᶠ[
-      Filter.comap (fun ω : ℝ => |ω|) Filter.atTop]
-      (fun ω : ℝ => 20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderLowPass (ω * τ)‖ -
-        (-20 * Real.logb 10 (|ω| * τ))) := by
-    filter_upwards [hpos] with ω hω
-    have hu : (0 : ℝ) < |ω| * τ := mul_pos hω hτ
-    have hsu : ω ^ 2 * τ ^ 2 = (|ω| * τ) ^ 2 := by rw [mul_pow, sq_abs]
-    have hspos : (0 : ℝ) < ω ^ 2 * τ ^ 2 := by
-      rw [hsu]
-      positivity
-    have hs0 : ω ^ 2 * τ ^ 2 ≠ 0 := ne_of_gt hspos
-    have hden0 : (1 : ℝ) + ω ^ 2 * τ ^ 2 ≠ 0 := by positivity
-    have h2u := Real.logb_pow 10 (|ω| * τ) 2
-    norm_num at h2u
-    have hsu2 : Real.logb 10 (ω ^ 2 * τ ^ 2) = 2 * Real.logb 10 (|ω| * τ) := by
-      rw [hsu]
-      exact h2u
-    have hdb := db_lowPass_form ω τ
-    rw [Real.logb_div hs0 hden0, hsu2, hdb]
-    ring
-  exact hlim.congr' hev
+  refine (tendsto_dbHigh_atTop τ hτ).congr' ?_
+  filter_upwards [hpos] with ω hω
+  rw [db_highPass_eq_lowPass_add hτ (abs_pos.mp hω), neg_mul, sub_neg_eq_add]
 
 /-- The high-pass asymptote: `db` differs from `20 * logb (|ω| * τ)` by a term
 tending to zero as `ω → 0` in a punctured neighborhood, for `τ > 0`. -/
@@ -497,40 +484,9 @@ private theorem tendsto_dbHigh_asymptote_nhds (τ : ℝ) (hτ : 0 < τ) :
       (fun ω : ℝ => 20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)‖ -
         20 * Real.logb 10 (|ω| * τ))
       (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
-  have hlim : Filter.Tendsto (fun ω : ℝ => -10 * Real.logb 10 (1 + ω ^ 2 * τ ^ 2))
-      (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
-    have h0 : Filter.Tendsto (fun ω : ℝ => -10 * Real.logb 10 (1 + ω ^ 2 * τ ^ 2))
-        (𝓝 0) (𝓝 0) := by
-      have hs : Filter.Tendsto (fun ω : ℝ => (1 : ℝ) + ω ^ 2 * τ ^ 2) (𝓝 0) (𝓝 1) := by
-        have h := tendsto_sq_mul_sq_nhds τ
-        have h1 : Filter.Tendsto (fun ω : ℝ => 1 + ω ^ 2 * τ ^ 2) (𝓝 0) (𝓝 (1 + 0)) :=
-          tendsto_const_nhds.add h
-        simpa using h1
-      have hlog := tendsto_logb10_nhds_one hs
-      have h3 := hlog.const_mul (-10)
-      simpa using h3
-    exact h0.mono_left nhdsWithin_le_nhds
-  have hev : (fun ω : ℝ => -10 * Real.logb 10 (1 + ω ^ 2 * τ ^ 2)) =ᶠ[𝓝[≠] (0 : ℝ)]
-      (fun ω : ℝ => 20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)‖ -
-        20 * Real.logb 10 (|ω| * τ)) := by
-    filter_upwards [self_mem_nhdsWithin] with ω hω
-    have hω' : ω ≠ 0 := hω
-    have hu : (0 : ℝ) < |ω| * τ := mul_pos (abs_pos.mpr hω') hτ
-    have hsu : ω ^ 2 * τ ^ 2 = (|ω| * τ) ^ 2 := by rw [mul_pow, sq_abs]
-    have hspos : (0 : ℝ) < ω ^ 2 * τ ^ 2 := by
-      rw [hsu]
-      positivity
-    have hs0 : ω ^ 2 * τ ^ 2 ≠ 0 := ne_of_gt hspos
-    have hden0 : (1 : ℝ) + ω ^ 2 * τ ^ 2 ≠ 0 := by positivity
-    have h2u := Real.logb_pow 10 (|ω| * τ) 2
-    norm_num at h2u
-    have hsu2 : Real.logb 10 (ω ^ 2 * τ ^ 2) = 2 * Real.logb 10 (|ω| * τ) := by
-      rw [hsu]
-      exact h2u
-    have hdb := db_highPass_form ω τ
-    rw [hdb, Real.logb_div hs0 hden0, hsu2]
-    ring
-  exact hlim.congr' hev
+  refine ((tendsto_dbLow_nhds τ).mono_left nhdsWithin_le_nhds).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ω hω
+  rw [db_highPass_eq_lowPass_add hτ hω, add_sub_cancel_right]
 
 /-- Frequency response of the first-order low-pass filter `1 / (1 + sτ)` and its
 complementary high-pass filter `sτ / (1 + sτ)`, for a positive real time constant `τ`, given by

@@ -58,51 +58,6 @@ private lemma log_pdf {v : ℝ≥0} (hv : v ≠ 0) (x : ℝ) :
   simp only [sub_zero]
   ring
 
-private lemma integrable_sq_mul_pdf {v : ℝ≥0} (hv : v ≠ 0) :
-    Integrable (fun x : ℝ => x ^ 2 * gaussianPDFReal 0 v x) := by
-  have hmem : MemLp id 2 (gaussianReal (0 : ℝ) v) :=
-    memLp_id_gaussianReal' 2 (by simp)
-  have hint : Integrable (fun x : ℝ => (id x) ^ 2) (gaussianReal (0 : ℝ) v) :=
-    hmem.integrable_sq
-  simp only [id_eq] at hint
-  have hgauss : gaussianReal (0 : ℝ) v
-      = volume.withDensity (gaussianPDF 0 v) :=
-    gaussianReal_of_var_ne_zero 0 hv
-  have hmeas : Measurable (gaussianPDF (0 : ℝ) v) := measurable_gaussianPDF 0 v
-  have hlt := ae_of_all (volume : Measure ℝ)
-    (p := fun x : ℝ => gaussianPDF (0 : ℝ) v x < (⊤ : ENNReal))
-    (fun x : ℝ => gaussianPDF_lt_top)
-  have hiff : Integrable (fun x : ℝ => x ^ 2)
-        (volume.withDensity (gaussianPDF (0 : ℝ) v))
-      ↔ Integrable (fun x : ℝ => x ^ 2 * (gaussianPDF (0 : ℝ) v x).toReal) volume :=
-    integrable_withDensity_iff hmeas hlt
-  rw [hgauss] at hint
-  have hint2 := hiff.mp hint
-  simpa [toReal_gaussianPDF] using hint2
-
-private lemma integral_sq_mul_pdf {v : ℝ≥0} (hv : v ≠ 0) :
-    ∫ x, x ^ 2 * gaussianPDFReal 0 v x = (v : ℝ) := by
-  have hmean : integral (gaussianReal (0 : ℝ) v) (fun x : ℝ => x) = 0 :=
-    integral_id_gaussianReal
-  have hvar : variance (fun x : ℝ => x) (gaussianReal (0 : ℝ) v) = (v : ℝ) :=
-    variance_fun_id_gaussianReal
-  have haemeas : AEMeasurable (fun x : ℝ => x) (gaussianReal (0 : ℝ) v) :=
-    measurable_id'.aemeasurable
-  have hvar_eq := variance_of_integral_eq_zero haemeas hmean
-  have hgauss_int : integral (gaussianReal (0 : ℝ) v) (fun x : ℝ => x ^ 2)
-      = (v : ℝ) := by
-    rw [← hvar_eq, hvar]
-  have htrans : integral (gaussianReal (0 : ℝ) v) (fun x : ℝ => x ^ 2)
-      = integral volume (fun x : ℝ => gaussianPDFReal 0 v x • x ^ 2) :=
-    integral_gaussianReal_eq_integral_smul hv
-  rw [hgauss_int] at htrans
-  have hsmul : (fun x : ℝ => gaussianPDFReal 0 v x • x ^ 2)
-      = (fun x : ℝ => x ^ 2 * gaussianPDFReal 0 v x) := by
-    ext x
-    rw [smul_eq_mul, mul_comm]
-  rw [hsmul] at htrans
-  exact htrans.symm
-
 /-- The differential entropy in nats of `N (0, v)` is
 `(1 / 2) log (2 π e v)`, with the natural logarithm. -/
 theorem gaussEntropy_eq {v : ℝ≥0} (hv : v ≠ 0) :
@@ -120,29 +75,15 @@ theorem gaussEntropy_eq {v : ℝ≥0} (hv : v ≠ 0) :
     intro x
     rw [log_pdf hv x]
     ring
-  have hint_pdf : Integrable (gaussianPDFReal 0 v) := integrable_gaussianPDFReal 0 v
-  have hint1 : Integrable
-      (fun x : ℝ => (-(Real.log (2 * Real.pi * (v : ℝ)) / 2))
-        * gaussianPDFReal 0 v x) :=
-    hint_pdf.const_mul _
-  have hint_sq := integrable_sq_mul_pdf hv
-  have hint2 : Integrable
-      (fun x : ℝ => (1 / (2 * (v : ℝ))) * (x ^ 2 * gaussianPDFReal 0 v x)) :=
-    hint_sq.const_mul _
-  have hmain : (∫ x, gaussianPDFReal 0 v x * Real.log (gaussianPDFReal 0 v x))
-      = ∫ x, (-(Real.log (2 * Real.pi * (v : ℝ)) / 2)) * gaussianPDFReal 0 v x
-        - (1 / (2 * (v : ℝ))) * (x ^ 2 * gaussianPDFReal 0 v x) :=
-    integral_congr_ae (Filter.Eventually.of_forall (fun x => hfeq x))
-  have hsplit := integral_sub hint1 hint2
-  rw [hmain, hsplit]
-  have h1 : (∫ x, (-(Real.log (2 * Real.pi * (v : ℝ)) / 2))
-        * gaussianPDFReal 0 v x)
-      = (-(Real.log (2 * Real.pi * (v : ℝ)) / 2)) * 1 := by
-    rw [integral_const_mul, integral_gaussianPDFReal_eq_one 0 hv]
-  have h2 : (∫ x, (1 / (2 * (v : ℝ))) * (x ^ 2 * gaussianPDFReal 0 v x))
-      = (1 / (2 * (v : ℝ))) * (v : ℝ) := by
-    rw [integral_const_mul, integral_sq_mul_pdf hv]
-  rw [h1, h2]
+  have hmoment : (∫ x, x ^ 2 * gaussianPDFReal 0 v x) = (v : ℝ) := by
+    rw [← variance_fun_id_gaussianReal (μ := 0),
+      variance_of_integral_eq_zero measurable_id'.aemeasurable integral_id_gaussianReal,
+      integral_gaussianReal_eq_integral_smul hv]
+    simp only [smul_eq_mul, mul_comm]
+  have hint_sq := Integrable.of_integral_ne_zero (hmoment.trans_ne hvRne)
+  simp_rw [hfeq]
+  rw [integral_sub ((integrable_gaussianPDFReal 0 v).const_mul _) (hint_sq.const_mul _),
+    integral_const_mul, integral_gaussianPDFReal_eq_one 0 hv, mul_one, integral_const_mul, hmoment]
   have hfrac : (1 / (2 * (v : ℝ))) * (v : ℝ) = 1 / 2 := by
     field_simp
   rw [hfrac]
@@ -151,8 +92,6 @@ theorem gaussEntropy_eq {v : ℝ≥0} (hv : v ≠ 0) :
     have hrewrite : 2 * Real.pi * Real.exp 1 * (v : ℝ)
         = (2 * Real.pi * (v : ℝ)) * Real.exp 1 := by ring
     rw [hrewrite, Real.log_mul h2pv_ne (Real.exp_ne_zero 1), Real.log_exp]
-  show -(-(Real.log (2 * Real.pi * (v : ℝ)) / 2) * 1 - 1 / 2)
-    = (1 / 2) * Real.log (2 * Real.pi * Real.exp 1 * (v : ℝ))
   rw [hlog]
   ring
 

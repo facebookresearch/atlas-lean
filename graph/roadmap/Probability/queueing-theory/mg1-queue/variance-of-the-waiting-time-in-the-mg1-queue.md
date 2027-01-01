@@ -12,7 +12,7 @@ with $E[W] = \rho E[R]/(1 - \rho)$. Both follow by differentiating the transform
 ## Depends on
 
 - [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
-- [Pollaczek–Khinchine formula for the waiting time](pollaczek-khinchine-formula-for-the-waiting-time.md)
+- [Pollaczek–Khinchine transform of the M/G/1 waiting time](stationary-mg1-waiting-time-transform.md)
 
 ## Proof depends on
 

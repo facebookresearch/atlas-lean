@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Algebra.Polynomial.Sequence
 import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.Tactic.Ring
 
@@ -21,55 +22,6 @@ namespace MetaMathlibExt
 /-! # Generalized Stirling matrix factorization
 -/
 
-private theorem P_natDegree_aux (b c : ℝ) (k : ℕ) :
-    (∏ i ∈ Finset.range k,
-      (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)).natDegree = k := by
-  have h1 : ∀ i ∈ Finset.range k,
-      ((Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)).natDegree = 1 := by
-    intro i _
-    exact Polynomial.natDegree_X_sub_C _
-  rw [Polynomial.natDegree_prod_of_monic]
-  · rw [Finset.sum_congr rfl h1]
-    simp
-  · intro i _
-    apply Polynomial.monic_X_sub_C
-
-private theorem coeff_top_aux (b c : ℝ) (f : ℕ → ℝ) (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1),
-      Polynomial.C (f k) *
-        (∏ i ∈ Finset.range k,
-          (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))).coeff n) = f n := by
-  rw [Polynomial.finsetSum_coeff]
-  rw [Finset.sum_range_succ]
-  have hzero : ∀ k ∈ Finset.range n,
-      ((Polynomial.C (f k) *
-        (∏ i ∈ Finset.range k,
-          (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))).coeff n) = 0 := by
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have hdeg : (∏ i ∈ Finset.range k,
-        (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)).natDegree = k :=
-      P_natDegree_aux b c k
-    have hlt : (Polynomial.C (f k) *
-        (∏ i ∈ Finset.range k,
-          (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))).natDegree < n := by
-      calc (Polynomial.C (f k) *
-        (∏ i ∈ Finset.range k,
-          (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))).natDegree
-          ≤ (∏ i ∈ Finset.range k,
-            (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)).natDegree :=
-            Polynomial.natDegree_C_mul_le _ _
-        _ = k := hdeg
-        _ < n := hk
-    exact Polynomial.coeff_eq_zero_of_natDegree_lt hlt
-  rw [Finset.sum_eq_zero hzero, zero_add]
-  rw [Polynomial.coeff_C_mul]
-  have hm := Polynomial.monic_prod_X_sub_C (fun i : ℕ => c + (i : ℝ) * b) (Finset.range n)
-  have hd := P_natDegree_aux b c n
-  have hmc := Polynomial.Monic.coeff_natDegree hm
-  rw [hd] at hmc
-  rw [hmc, mul_one]
-
 private theorem unique_aux (b c : ℝ) (f g : ℕ → ℝ) (n : ℕ)
     (h : (∑ k ∈ Finset.range (n + 1),
       Polynomial.C (f k) *
@@ -78,71 +30,14 @@ private theorem unique_aux (b c : ℝ) (f g : ℕ → ℝ) (n : ℕ)
       Polynomial.C (g k) *
         (∏ i ∈ Finset.range k, (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)))) :
     ∀ k ∈ Finset.range (n + 1), f k = g k := by
-  induction n generalizing f g with
-  | zero =>
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have hk0 : k = 0 := by omega
-    subst hk0
-    have h0 := congrArg (fun p => p.coeff 0) h
-    rw [coeff_top_aux b c f 0, coeff_top_aux b c g 0] at h0
-    exact h0
-  | succ n ih =>
-    intro k hk
-    rw [Finset.mem_range] at hk
-    by_cases hkn : k = n + 1
-    · subst hkn
-      have h0 := congrArg (fun p => p.coeff (n + 1)) h
-      rw [coeff_top_aux b c f (n + 1), coeff_top_aux b c g (n + 1)] at h0
-      exact h0
-    · have hlt : k < n + 1 := by omega
-      have hk' : k ∈ Finset.range (n + 1) := by rw [Finset.mem_range]; exact hlt
-      have htop : f (n + 1) = g (n + 1) := by
-        have h0 := congrArg (fun p => p.coeff (n + 1)) h
-        rw [coeff_top_aux b c f (n + 1), coeff_top_aux b c g (n + 1)] at h0
-        exact h0
-      have hsucc_f : (∑ k ∈ Finset.range (n + 1 + 1),
-          Polynomial.C (f k) *
-            (∏ i ∈ Finset.range k,
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) =
-          (∑ k ∈ Finset.range (n + 1),
-          Polynomial.C (f k) *
-            (∏ i ∈ Finset.range k,
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) +
-          Polynomial.C (f (n + 1)) *
-            (∏ i ∈ Finset.range (n + 1),
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)) :=
-        Finset.sum_range_succ _ _
-      have hsucc_g : (∑ k ∈ Finset.range (n + 1 + 1),
-          Polynomial.C (g k) *
-            (∏ i ∈ Finset.range k,
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) =
-          (∑ k ∈ Finset.range (n + 1),
-          Polynomial.C (g k) *
-            (∏ i ∈ Finset.range k,
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) +
-          Polynomial.C (g (n + 1)) *
-            (∏ i ∈ Finset.range (n + 1),
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)) :=
-        Finset.sum_range_succ _ _
-      have h2 : Polynomial.C (f (n + 1)) *
-            (∏ i ∈ Finset.range (n + 1),
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)) =
-            Polynomial.C (g (n + 1)) *
-            (∏ i ∈ Finset.range (n + 1),
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ)) := by
-        rw [htop]
-      have h' : (∑ k ∈ Finset.range (n + 1),
-          Polynomial.C (f k) *
-            (∏ i ∈ Finset.range k,
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) =
-          (∑ k ∈ Finset.range (n + 1),
-          Polynomial.C (g k) *
-            (∏ i ∈ Finset.range k,
-              (Polynomial.X - Polynomial.C (c + (i : ℝ) * b) : Polynomial ℝ))) := by
-        rw [hsucc_f, hsucc_g, h2] at h
-        exact add_right_cancel h
-      exact ih f g h' k hk'
+  let P : Polynomial.Sequence ℝ :=
+    { elems' := fun k => ∏ i ∈ Finset.range k, (Polynomial.X - Polynomial.C (c + (i : ℝ) * b))
+      degree_eq' := fun k => by
+        rw [Polynomial.degree_prod_of_monic]
+        · simp only [Polynomial.degree_X_sub_C, Finset.sum_const, Finset.card_range, nsmul_one]
+        · exact fun i _ => Polynomial.monic_X_sub_C _ }
+  simp only [Polynomial.C_mul'] at h
+  exact linearIndependent_iff'ₛ.mp P.linearIndependent (Finset.range (n + 1)) f g h
 
 /-- If $\prod_{i=0}^{n-1} (x - i a) = \sum_{k=0}^{n} f(k) \prod_{i=0}^{k-1} (x - c - i b)$ holds
 for every real $x$, then the same identity holds in `ℝ[X]`, with `X` in place of $x$. -/
@@ -304,69 +199,10 @@ theorem generalized_stirling_matrix_factorization
               (∑ j ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (j + 1),
                 S α 0 0 n j * S 0 0 γ j l * S 0 β 0 l k') *
               ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
-            have inner : ∀ j ∈ Finset.range (n + 1),
-                (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l *
-                  (∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β))) =
-                (∑ k' ∈ Finset.range (n + 1),
-                  (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) := by
-              intro j _
-              have step : ∀ l ∈ Finset.range (j + 1),
-                  S 0 0 γ j l * (∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) =
-                  ∑ k' ∈ Finset.range (n + 1), (S 0 0 γ j l * S 0 β 0 l k') *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by
-                intro l _
-                rw [Finset.mul_sum]
-                apply Finset.sum_congr rfl
-                intro k' _
-                ring
-              rw [Finset.sum_congr rfl step]
-              rw [Finset.sum_comm]
-              apply Finset.sum_congr rfl
-              intro k' _
-              rw [Finset.sum_mul]
-            have step_outer : (∑ j ∈ Finset.range (n + 1), S α 0 0 n j *
-                (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l *
-                  (∑ k' ∈ Finset.range (n + 1), S 0 β 0 l k' *
-                    ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)))) =
-                (∑ j ∈ Finset.range (n + 1), S α 0 0 n j *
-                (∑ k' ∈ Finset.range (n + 1),
-                  (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β))) := by
-              apply Finset.sum_congr rfl
-              intro j hj
-              rw [inner j hj]
-            rw [step_outer]
-            have step1 : ∀ j ∈ Finset.range (n + 1),
-                S α 0 0 n j * (∑ k' ∈ Finset.range (n + 1),
-                  (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) =
-                ∑ k' ∈ Finset.range (n + 1), S α 0 0 n j *
-                  ((∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                  ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) := by
-              intro j _
-              rw [Finset.mul_sum]
-            rw [Finset.sum_congr rfl (fun j hj => step1 j hj)]
-            rw [Finset.sum_comm]
-            apply Finset.sum_congr rfl
-            intro k' _
-            rw [Finset.sum_mul]
-            apply Finset.sum_congr rfl
-            intro j _
-            have e1 : S α 0 0 n j *
-                ((∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') *
-                ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β)) =
-                (S α 0 0 n j * (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k')) *
-                ∏ i ∈ Finset.range k', ((x - γ) - (i : ℝ) * β) := by ring
-            have e2 : S α 0 0 n j * (∑ l ∈ Finset.range (j + 1), S 0 0 γ j l * S 0 β 0 l k') =
-                (∑ l ∈ Finset.range (j + 1), S α 0 0 n j * S 0 0 γ j l * S 0 β 0 l k') := by
-              rw [Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro l _
-              ring
-            rw [e1, e2]
+            simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+            -- Move the independent k' sum past j and then l, whose range depends on j.
+            conv_rhs => rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
     have heq : (∑ k' ∈ Finset.range (n + 1),
           Polynomial.C (S α β γ n k') *
             (∏ i ∈ Finset.range k',

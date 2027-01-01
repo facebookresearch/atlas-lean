@@ -4,15 +4,23 @@ The SR graph of a reaction network is a signed, labelled bipartite multigraph wi
 
 ## Depends on
 
+- [Real Exponent Network](../../../Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/real-exponent-network.md)
+- [Reaction Vector](../../../Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/reaction-vector.md)
+- [Mass Action Field](../../../Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/mass-action-field.md)
 - [Injectivity precludes multiple equilibria (Craciun–Feinberg)](injectivity-criterion-precludes-multistationarity-craciun-feinberg-i.md)
+
+## Proof depends on
+
+- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Expansion
 
-1. Definitions: the SR graph, edge signs and labels, parity, e-cycles, o-cycles, s-cycles and S-to-R intersection, as in the source.
-2. The expansion of the Jacobian determinant into terms indexed by cycle structures, and the argument that the cycle condition makes the determinant nonzero for all concentrations and all positive rate constants.
-3. Condition $(*)$ implies injectivity of the reaction vector field, and an injective vector field has at most one equilibrium, as in the [Craciun–Feinberg injectivity result](injectivity-criterion-precludes-multistationarity-craciun-feinberg-i.md).
-4. The original mass-action statement of Craciun and Feinberg in its own terminology (odd-cycles, stoichiometric cycles, even-cycles), fixed from their paper, for complexes with nonnegative real coefficients beyond the [natural-number case](../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/species-reaction-graph/not-has-capacity-for-multiple-equilibria.md).
-5. Systems without outflow: at most one nondegenerate positive equilibrium in each stoichiometry class (Banaji 2012, Section 5.1), as a separate statement.
+1. Definitions of the SR graph, its edge signs and labels, cycle parity, e-cycles, o-cycles, s-cycles and S-to-R intersection.
+2. A formula for the Jacobian determinant as a sum indexed by SR-graph cycle structures.
+3. Nonvanishing of the Jacobian determinant at every concentration and for all positive rate constants under condition $(*)$ and the stated N1C and outflow hypotheses.
+4. Injectivity of the vector field under condition $(*)$ for N1C systems with outflow of every species, and the upper bound of one equilibrium for an injective vector field.
+5. The Craciun–Feinberg mass-action criterion in terms of odd-cycles, stoichiometric cycles and even-cycles for complexes with nonnegative real coefficients beyond the [natural-number case](../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/species-reaction-graph/not-has-capacity-for-multiple-equilibria.md).
+6. The upper bound of one nondegenerate positive equilibrium per stoichiometry class for systems without outflow (Banaji 2012, Section 5.1).
 
 ## Sources
 

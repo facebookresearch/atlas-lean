@@ -362,16 +362,12 @@ private theorem integral_sub_mean_bound (hA : Continuous A) (hAp : Function.Peri
   set I := ∫ r in (0 : ℝ)..T, A r
   set P : ℝ → ℝ := fun t => (∫ r in (0 : ℝ)..t, A r) - I / T * t
   have hint : ∀ a b, IntervalIntegrable A volume a b := fun a b => hA.intervalIntegrable a b
-  have hPc : Continuous P := by
-    have : Continuous fun t => ∫ r in (0 : ℝ)..t, A r :=
-      continuous_iff_continuousAt.2 fun x =>
-        (hA.integral_hasStrictDerivAt 0 x).hasDerivAt.continuousAt
-    exact this.sub (continuous_const.mul continuous_id)
+  have hPc : Continuous P :=
+    (intervalIntegral.continuous_primitive hint 0).sub (continuous_const.mul continuous_id)
   have hPp : Function.Periodic P T := by
     intro t
     simp only [P]
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 t) (hint t (t + T)),
-      hAp.intervalIntegral_add_eq t 0, zero_add]
+    rw [hAp.intervalIntegral_add_eq_add 0 t hint, zero_add]
     field_simp
     ring
   obtain ⟨C, hC⟩ := (hPp.isBounded_of_continuous hT.ne' hPc).exists_norm_le
@@ -397,12 +393,8 @@ private theorem exists_periodic_solution (hA : Continuous A) (hAp : Function.Per
   set p : ℝ → ℝ := fun t => ∫ r in (0 : ℝ)..t, A r
   have hp : ∀ t, HasDerivAt p (A t) t := fun t => (hA.integral_hasStrictDerivAt 0 t).hasDerivAt
   have hpc : Continuous p := continuous_iff_continuousAt.2 fun t => (hp t).continuousAt
-  have hint : ∀ a b, IntervalIntegrable A volume a b := fun a b => hA.intervalIntegrable a b
-  have hpT : ∀ t, p (t + T) = p t + I := by
-    intro t
-    simp only [p]
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 t) (hint t (t + T)),
-      hAp.intervalIntegral_add_eq t 0, zero_add]
+  have hpT (t : ℝ) : p (t + T) = p t + I := by
+    simpa only [zero_add] using hAp.intervalIntegral_add_eq_add 0 t hA.intervalIntegrable
   set g : ℝ → ℝ := fun s => exp (p s) * B s
   have hgc : Continuous g := (Real.continuous_exp.comp hpc).mul hB
   set K : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, g s
@@ -423,26 +415,21 @@ private theorem exists_periodic_solution (hA : Continuous A) (hAp : Function.Per
   have hE : 0 < exp I - 1 := by linarith [Real.add_one_lt_exp hI.ne']
   set C₀ := K T / (exp I - 1)
   set z : ℝ → ℝ := fun t => exp (-p t) * (C₀ + K t)
-  refine ⟨z, fun t => ?_, fun t => ?_, fun hBpos t => ?_⟩
-  · simp only [z]
+  have hzp : Function.Periodic z T := by
+    intro t
+    simp only [z]
     rw [hpT, hKT, neg_add, exp_add]
     have : C₀ + (K T + exp I * K t) = exp I * (C₀ + K t) := by
       simp only [C₀]; field_simp; ring
     rw [this, ← mul_assoc, mul_assoc (exp (-p t)), ← exp_add, neg_add_cancel, exp_zero, mul_one]
+  refine ⟨z, hzp, fun t => ?_, fun hBpos t => ?_⟩
   · have := ((hp t).neg.exp).mul ((hK t).const_add C₀)
     convert this using 1
     simp only [z, g, Pi.neg_apply]
     rw [show exp (-p t) * (exp (p t) * B t) = B t by rw [← mul_assoc, ← exp_add, neg_add_cancel,
       exp_zero, one_mul]]
     ring
-  · have hzp : Function.Periodic z T := by
-      intro t
-      simp only [z]
-      rw [hpT, hKT, neg_add, exp_add]
-      have : C₀ + (K T + exp I * K t) = exp I * (C₀ + K t) := by
-        simp only [C₀]; field_simp; ring
-      rw [this, ← mul_assoc, mul_assoc (exp (-p t)), ← exp_add, neg_add_cancel, exp_zero, mul_one]
-    obtain ⟨y, hy, hyz⟩ := hzp.exists_mem_Ico₀ hT t
+  · obtain ⟨y, hy, hyz⟩ := hzp.exists_mem_Ico₀ hT t
     rw [hyz]
     have hKT0 : 0 < K T := intervalIntegral.intervalIntegral_pos_of_pos_on
       (hgc.intervalIntegrable _ _) (fun s _ => mul_pos (exp_pos _) (hBpos s)) hT
@@ -452,6 +439,18 @@ private theorem exists_periodic_solution (hA : Continuous A) (hAp : Function.Per
     simp only [z]
     positivity
 
+/-- For continuous $A : ℝ → ℝ$ and real $t,s$, the derivative of $r ↦ \exp(-\int_r^t A)$
+at $s$ is $\exp(-\int_s^t A) A(s)$. -/
+private theorem hasDerivAt_decay (hA : Continuous A) (t s : ℝ) :
+    HasDerivAt (fun r => exp (-∫ x in r..t, A x)) (exp (-∫ x in s..t, A x) * A s) s := by
+  simpa only [← intervalIntegral.integral_symm] using
+    (hA.integral_hasStrictDerivAt t s).hasDerivAt.exp
+
+/-- For continuous $A : ℝ → ℝ$ and real $t$, the map $s ↦ \exp(-\int_s^t A)$ is continuous. -/
+private theorem continuous_decay (hA : Continuous A) (t : ℝ) :
+    Continuous fun s => exp (-∫ x in s..t, A x) :=
+  continuous_iff_continuousAt.2 fun s => (hasDerivAt_decay hA t s).continuousAt
+
 -- Two `T`-periodic solutions of `z' = -A z + B` coincide.
 private theorem periodic_solution_unique (hA : Continuous A) (hAp : Function.Periodic A T)
     (hI : 0 < ∫ r in (0 : ℝ)..T, A r) {z₁ z₂ : ℝ → ℝ}
@@ -459,45 +458,18 @@ private theorem periodic_solution_unique (hA : Continuous A) (hAp : Function.Per
     (h₁ : ∀ t, HasDerivAt z₁ (-A t * z₁ t + B t) t)
     (h₂ : ∀ t, HasDerivAt z₂ (-A t * z₂ t + B t) t) :
     z₁ = z₂ := by
-  set p : ℝ → ℝ := fun t => ∫ r in (0 : ℝ)..t, A r
-  have hp : ∀ t, HasDerivAt p (A t) t := fun t => (hA.integral_hasStrictDerivAt 0 t).hasDerivAt
-  have hint : ∀ a b, IntervalIntegrable A volume a b := fun a b => hA.intervalIntegrable a b
-  have hpT : ∀ t, p (t + T) = p t + ∫ r in (0 : ℝ)..T, A r := by
-    intro t
-    simp only [p]
-    rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 t) (hint t (t + T)),
-      hAp.intervalIntegral_add_eq t 0, zero_add]
-  -- `(z₁ - z₂) exp p` is constant
-  have hc : ∀ t, HasDerivAt (fun s => (z₁ s - z₂ s) * exp (p s)) 0 t := by
-    intro t
-    have := ((h₁ t).sub (h₂ t)).mul (hp t).exp
-    convert this using 1
+  funext t
+  let F := fun s => exp (-∫ x in s..t + T, A x) * (z₁ s - z₂ s)
+  have hc (s : ℝ) : HasDerivAt F 0 s := by
+    refine ((hasDerivAt_decay hA (t + T) s).mul ((h₁ s).sub (h₂ s))).congr_deriv ?_
     simp only [Pi.sub_apply]
     ring
-  have hconst : ∀ t, (z₁ t - z₂ t) * exp (p t) = (z₁ 0 - z₂ 0) * exp (p 0) := by
-    intro t
-    have := is_const_of_deriv_eq_zero (f := fun s => (z₁ s - z₂ s) * exp (p s))
-      (fun s => (hc s).differentiableAt) (fun s => (hc s).deriv) t 0
-    exact this
-  have h0 : z₁ 0 - z₂ 0 = 0 := by
-    have hT' := hconst T
-    have hpT0 := hpT 0
-    rw [zero_add] at hpT0
-    rw [show T = 0 + T by ring, h₁p 0, h₂p 0, ← show T = 0 + T by ring, hpT0, exp_add] at hT'
-    have hne : exp (∫ r in (0 : ℝ)..T, A r) ≠ 1 := by
-      intro h; have := exp_eq_one_iff _ |>.1 h; linarith
-    have : (z₁ 0 - z₂ 0) * exp (p 0) * (exp (∫ r in (0 : ℝ)..T, A r) - 1) = 0 := by linarith
-    rcases mul_eq_zero.1 this with h | h
-    · rcases mul_eq_zero.1 h with h | h
-      · exact h
-      · exact absurd h (exp_pos _).ne'
-    · exact absurd (sub_eq_zero.1 h) hne
-  funext t
-  have := hconst t
-  rw [h0, zero_mul] at this
-  rcases mul_eq_zero.1 this with h | h
-  · linarith
-  · exact absurd h (exp_pos _).ne'
+  have heq := is_const_of_deriv_eq_zero (f := F) (fun s => (hc s).differentiableAt)
+    (fun s => (hc s).deriv) t (t + T)
+  simp only [F, hAp.intervalIntegral_add_eq t 0, zero_add, intervalIntegral.integral_same,
+    neg_zero, exp_zero, one_mul, h₁p t, h₂p t] at heq
+  by_contra hne
+  exact (exp_lt_one_iff.mpr (neg_neg_of_pos hI)).ne ((mul_eq_right₀ (sub_ne_zero.mpr hne)).mp heq)
 
 -- Variation of constants for `e' = -a e + h` from `s₁`: the solution is the decayed initial value
 -- plus the decayed forcing.
@@ -505,33 +477,21 @@ private theorem voc_eq {a h e : ℝ → ℝ} (ha : Continuous a) (hh : Continuou
     (he : ∀ t, s₁ ≤ t → HasDerivAt e (-a t * e t + h t) t) {t : ℝ} (ht : s₁ ≤ t) :
     e t = exp (-∫ r in s₁..t, a r) * e s₁ +
       ∫ s in s₁..t, exp (-∫ r in s..t, a r) * h s := by
-  set G : ℝ → ℝ := fun t => ∫ r in s₁..t, a r
-  have hG : ∀ t, HasDerivAt G (a t) t := fun t => (ha.integral_hasStrictDerivAt s₁ t).hasDerivAt
-  have hGc : Continuous G := continuous_iff_continuousAt.2 fun t => (hG t).continuousAt
-  have hfc : Continuous fun s => h s * exp (G s) := hh.mul (Real.continuous_exp.comp hGc)
-  have hu : ∀ t, s₁ ≤ t →
-      HasDerivAt (fun r => e r * exp (G r) - ∫ s in s₁..r, h s * exp (G s)) 0 t := by
-    intro t ht
-    have := ((he t ht).mul (hG t).exp).sub (hfc.integral_hasStrictDerivAt s₁ t).hasDerivAt
-    convert this using 1
-    ring
-  have h1 := eq_of_hasDerivAt_zero hu ht
-  have hG0 : G s₁ = 0 := intervalIntegral.integral_same
-  rw [hG0, exp_zero, mul_one, intervalIntegral.integral_same, sub_zero] at h1
-  have hint : ∀ s, ∫ r in s..t, a r = G t - G s := fun s => by
-    simp only [G]; rw [intervalIntegral.integral_interval_sub_left (ha.intervalIntegrable _ _)
-      (ha.intervalIntegrable _ _)]
-  have hGt : G t = ∫ r in s₁..t, a r := rfl
-  rw [← hGt]
-  simp_rw [hint]
-  have h1' : e s₁ + ∫ s in s₁..t, h s * exp (G s) = e t * exp (G t) := by linarith
-  have : e t = exp (-G t) * (e s₁ + ∫ s in s₁..t, h s * exp (G s)) := by
-    rw [h1', mul_comm (e t), ← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
-  rw [this, mul_add, ← intervalIntegral.integral_const_mul]
-  congr 1
-  refine intervalIntegral.integral_congr fun s _ => ?_
-  rw [neg_sub, sub_eq_add_neg, exp_add]
-  ring
+  have hd : ∀ s ∈ uIcc s₁ t, HasDerivAt (fun r => exp (-∫ x in r..t, a x) * e r)
+      (exp (-∫ x in s..t, a x) * h s) s := by
+    rw [uIcc_of_le ht]
+    intro s hs
+    exact ((hasDerivAt_decay ha t s).mul (he s hs.1)).congr_deriv (by ring)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    (((continuous_decay ha t).mul hh).intervalIntegrable _ _), intervalIntegral.integral_same,
+    neg_zero, exp_zero, one_mul, add_sub_cancel]
+
+-- `∫ₛ₁ᵗ exp (-c (t - s)) ds = (1 - exp (-c (t - s₁))) / c`.
+private theorem integral_exp_decay {c s₁ t : ℝ} (hc : c ≠ 0) :
+    ∫ s in s₁..t, exp (-(c * (t - s))) = (1 - exp (-(c * (t - s₁)))) / c := by
+  simp_rw [mul_sub, neg_sub]
+  rw [intervalIntegral.integral_comp_mul_sub exp hc, integral_exp, sub_self, exp_zero,
+    smul_eq_mul, div_eq_inv_mul]
 
 -- The bound `|e t| ≤ K exp (-c (t - s₁)) |e s₁| + K H / c` when the decay factors are at most
 -- `K exp (-c (t - s))` and the forcing is at most `H`.
@@ -542,14 +502,7 @@ private theorem voc_bound {a h e : ℝ → ℝ} (ha : Continuous a) (hh : Contin
     (hH : ∀ s, s₁ ≤ s → |h s| ≤ H) {t : ℝ} (ht : s₁ ≤ t) :
     |e t| ≤ K * exp (-(c * (t - s₁))) * |e s₁| + K * H / c := by
   rw [voc_eq ha hh he ht]
-  have hcont : Continuous fun s => exp (-∫ r in s..t, a r) * h s := by
-    have : Continuous fun s => ∫ r in s..t, a r := by
-      have h2 : (fun s => ∫ r in s..t, a r) = fun s => -∫ r in t..s, a r := by
-        funext s; exact intervalIntegral.integral_symm _ _
-      rw [h2]
-      exact (continuous_iff_continuousAt.2 fun x =>
-        (ha.integral_hasStrictDerivAt t x).hasDerivAt.continuousAt).neg
-    exact (Real.continuous_exp.comp this.neg).mul hh
+  have hcont := (continuous_decay ha t).mul hh
   have hH0 : 0 ≤ H := le_trans (abs_nonneg _) (hH s₁ le_rfl)
   calc |exp (-∫ r in s₁..t, a r) * e s₁ + ∫ s in s₁..t, exp (-∫ r in s..t, a r) * h s|
       ≤ |exp (-∫ r in s₁..t, a r) * e s₁| + |∫ s in s₁..t, exp (-∫ r in s..t, a r) * h s| :=
@@ -568,65 +521,25 @@ private theorem voc_bound {a h e : ℝ → ℝ} (ha : Continuous a) (hh : Contin
             _ = K * H * exp (-(c * (t - s))) := by ring
     _ ≤ K * exp (-(c * (t - s₁))) * |e s₁| + K * H / c := by
         gcongr
-        have hF : ∀ s ∈ uIcc s₁ t, HasDerivAt (fun s => K * H * exp (-(c * (t - s))) / c)
-            (K * H * exp (-(c * (t - s)))) s := by
-          intro s _
-          have h0 : HasDerivAt (fun s => -(c * (t - s))) c s := by
-            have := (((hasDerivAt_id' s).const_sub t).const_mul c).neg
-            convert this using 1; ring
-          have := (h0.exp.const_mul (K * H)).div_const c
-          convert this using 1
-          field_simp
-        rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF
-          ((by fun_prop : Continuous fun s => K * H * exp (-(c * (t - s)))).intervalIntegrable _ _)]
-        simp only [sub_self, mul_zero, neg_zero, exp_zero, mul_one]
-        have : 0 ≤ K * H * exp (-(c * (t - s₁))) / c := by positivity
-        linarith
+        rw [intervalIntegral.integral_const_mul, integral_exp_decay hc.ne', ← mul_div_assoc]
+        exact div_le_div_of_nonneg_right (mul_le_of_le_one_right (by positivity)
+          (sub_le_self _ (exp_pos _).le)) hc.le
 
 -- The lower bound `e t ≥ exp (-∫ₛ₁ᵗ a) e s₁ + d ∫ₛ₁ᵗ exp (-∫ₛᵗ a) ds` when `e' ≥ -a e + d`.
 private theorem voc_lower' {a e e' : ℝ → ℝ} (ha : Continuous a) {s₁ d : ℝ}
     (he : ∀ t, s₁ ≤ t → HasDerivAt e (e' t) t) (he' : ∀ t, s₁ ≤ t → -a t * e t + d ≤ e' t)
     {t : ℝ} (ht : s₁ ≤ t) :
     exp (-∫ r in s₁..t, a r) * e s₁ + d * ∫ s in s₁..t, exp (-∫ r in s..t, a r) ≤ e t := by
-  set G : ℝ → ℝ := fun t => ∫ r in s₁..t, a r
-  have hG : ∀ t, HasDerivAt G (a t) t := fun t => (ha.integral_hasStrictDerivAt s₁ t).hasDerivAt
-  have hGc : Continuous G := continuous_iff_continuousAt.2 fun t => (hG t).continuousAt
-  have hfc : Continuous fun s => d * exp (G s) :=
-    continuous_const.mul (Real.continuous_exp.comp hGc)
-  set u : ℝ → ℝ := fun r => e r * exp (G r) - ∫ s in s₁..r, d * exp (G s)
-  have hu : ∀ r, s₁ ≤ r → HasDerivAt u (e' r * exp (G r) + e r * (exp (G r) * a r) -
-      d * exp (G r)) r := fun r hr =>
-    ((he r hr).mul (hG r).exp).sub (hfc.integral_hasStrictDerivAt s₁ r).hasDerivAt
-  have hmono : MonotoneOn u (Ici s₁) := by
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
-      (fun x hx => (hu x hx).continuousAt.continuousWithinAt)
-      (fun x hx => (hu x (interior_subset hx)).hasDerivWithinAt) fun x hx => ?_
-    have hx' := interior_subset hx
-    have := he' x hx'
-    have hpos := exp_pos (G x)
-    nlinarith
-  have h1 := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
-  have hG0 : G s₁ = 0 := intervalIntegral.integral_same
-  have hu0 : u s₁ = e s₁ := by
-    simp only [u]; rw [hG0, exp_zero, mul_one, intervalIntegral.integral_same, sub_zero]
-  rw [hu0] at h1
-  simp only [u] at h1
-  have hint : ∀ s, ∫ r in s..t, a r = G t - G s := fun s => by
-    simp only [G]; rw [intervalIntegral.integral_interval_sub_left (ha.intervalIntegrable _ _)
-      (ha.intervalIntegrable _ _)]
-  have hGt : G t = ∫ r in s₁..t, a r := rfl
-  rw [← hGt]
-  simp_rw [hint]
-  have heq : d * ∫ s in s₁..t, exp (-(G t - G s)) = exp (-G t) * ∫ s in s₁..t, d * exp (G s) := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun s _ => ?_
-    rw [neg_sub, sub_eq_add_neg, exp_add]
-    ring
-  rw [heq]
-  have hEt := exp_pos (-G t)
-  have : exp (-G t) * (e t * exp (G t)) = e t := by
-    rw [mul_comm (e t), ← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
-  nlinarith
+  have hd (s : ℝ) (hs : s₁ ≤ s) := (hasDerivAt_decay ha t s).mul (he s hs)
+  have hbound := intervalIntegral.integral_le_sub_of_hasDeriv_right_of_le ht
+    (fun s hs => (hd s hs.1).continuousAt.continuousWithinAt)
+    (fun s hs => (hd s hs.1.le).hasDerivWithinAt)
+    (((continuous_decay ha t).const_mul d).integrableOn_Icc) (fun s hs => by
+      have := mul_le_mul_of_nonneg_left (he' s hs.1.le) (exp_pos (-∫ r in s..t, a r)).le
+      linarith)
+  simp only [intervalIntegral.integral_const_mul, Pi.mul_apply, intervalIntegral.integral_same,
+    neg_zero, exp_zero, one_mul] at hbound
+  exact le_sub_iff_add_le'.mp hbound
 
 private theorem voc_lower {a e e' : ℝ → ℝ} (ha : Continuous a) {s₁ d : ℝ}
     (he : ∀ t, s₁ ≤ t → HasDerivAt e (e' t) t) (he' : ∀ t, s₁ ≤ t → -a t * e t + d ≤ e' t)
@@ -636,22 +549,13 @@ private theorem voc_lower {a e e' : ℝ → ℝ} (ha : Continuous a) {s₁ d : �
   have : 0 ≤ exp (-∫ r in s₁..t, a r) * e s₁ := mul_nonneg (exp_pos _).le he0
   linarith
 
--- `∫ₛ₁ᵗ exp (-c (t - s)) ds = (1 - exp (-c (t - s₁))) / c`.
-private theorem integral_exp_decay {c s₁ t : ℝ} (hc : c ≠ 0) :
-    ∫ s in s₁..t, exp (-(c * (t - s))) = (1 - exp (-(c * (t - s₁)))) / c := by
-  have hF : ∀ s ∈ uIcc s₁ t, HasDerivAt (fun s => exp (-(c * (t - s))) / c)
-      (exp (-(c * (t - s)))) s := by
-    intro s _
-    have h0 : HasDerivAt (fun s => -(c * (t - s))) c s := by
-      have := (((hasDerivAt_id' s).const_sub t).const_mul c).neg
-      convert this using 1; ring
-    have := h0.exp.div_const c
-    convert this using 1
-    field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF
-    ((by fun_prop : Continuous fun s => exp (-(c * (t - s)))).intervalIntegrable _ _)]
-  simp only [sub_self, mul_zero, neg_zero, exp_zero]
-  ring
+/-- If $f : ℝ → ℝ$ tends to zero at $+∞$ and $g : ℝ → ℝ$ is continuous with nonzero period
+$T$, then $f(t) g(t)$ tends to zero at $+∞$. -/
+private theorem tendsto_zero_mul_periodic {f g : ℝ → ℝ} (hf : Tendsto f atTop (𝓝 0))
+    (hT : T ≠ 0) (hg : Continuous g) (hgp : Function.Periodic g T) :
+    Tendsto (fun t => f t * g t) atTop (𝓝 0) := by
+  obtain ⟨C, hC⟩ := (hgp.isBounded_of_continuous hT hg).exists_norm_le
+  exact hf.zero_mul_isBoundedUnder_le (isBoundedUnder_of ⟨C, fun t => hC _ ⟨t, rfl⟩⟩)
 
 -- A solution of `z' = -(A + δ) z + B + η` with `δ, η → 0` approaches the periodic solution `zs`
 -- of `z' = -A z + B`, when `A` has a positive integral over a period.
@@ -667,17 +571,10 @@ private theorem tendsto_sub_periodic (hA : Continuous A) (hAp : Function.Periodi
   set K := exp M
   have hK : 0 < K := exp_pos _
   have hzsc : Continuous zs := continuous_iff_continuousAt.2 fun t => (hzs t).continuousAt
-  obtain ⟨Z, hZ⟩ := (hzsp.isBounded_of_continuous hT.ne' hzsc).exists_norm_le
   set h : ℝ → ℝ := fun t => η t - δ t * zs t
   have hhc : Continuous h := hηc.sub (hδc.mul hzsc)
   have hh : Tendsto h atTop (𝓝 0) := by
-    have h1 : Tendsto (fun t => δ t * zs t) atTop (𝓝 0) := by
-      rw [tendsto_zero_iff_norm_tendsto_zero]
-      have h2 : Tendsto (fun x => ‖δ x‖ * Z) atTop (𝓝 0) := by
-        simpa using (tendsto_zero_iff_norm_tendsto_zero.1 hδ).mul_const Z
-      refine squeeze_zero (fun _ => norm_nonneg _) (fun t => ?_) h2
-      rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hZ _ ⟨t, rfl⟩) (norm_nonneg _)
-    simpa [h] using hη.sub h1
+    simpa [h] using hη.sub (tendsto_zero_mul_periodic hδ hT.ne' hzsc hzsp)
   have hac : Continuous fun t => A t + δ t := hA.add hδc
   have he : ∀ t, 0 ≤ t → HasDerivAt (fun t => z t - zs t)
       (-(A t + δ t) * (z t - zs t) + h t) t := by
@@ -767,14 +664,7 @@ private theorem tendsto_atTop_of_integral_nonpos (hA : Continuous A) (hAp : Func
     apply mul_le_mul_of_nonneg_left _ hd.le
     refine intervalIntegral.integral_mono_on ht
       ((by fun_prop : Continuous fun s => exp (-M) * exp (-(ε₀ * (t - s)))).intervalIntegrable _ _)
-      ((Real.continuous_exp.comp (by
-        have : Continuous fun s => ∫ r in s..t, (A r + δ r) := by
-          have h2 : (fun s => ∫ r in s..t, (A r + δ r)) = fun s => -∫ r in t..s, (A r + δ r) := by
-            funext s; exact intervalIntegral.integral_symm _ _
-          rw [h2]
-          exact (continuous_iff_continuousAt.2 fun x =>
-            (hac.integral_hasStrictDerivAt t x).hasDerivAt.continuousAt).neg
-        exact this.neg)).intervalIntegrable _ _) fun s hs => ?_
+      ((continuous_decay hac t).intervalIntegrable _ _) fun s hs => ?_
     rw [← exp_add]
     apply exp_le_exp.2
     have h3 := (abs_le.1 (hM s t)).2
@@ -845,22 +735,26 @@ private theorem isReduced_v_pos {γ d β : ℝ} {S R ρ μ v : ℝ → ℝ} (hγ
     (h : IsReducedPopulation γ d β S R ρ μ v) {t : ℝ} (ht : 0 ≤ t) : 0 < v t :=
   (inverseVariance_tendsto hγ hβ h.1 h.2.2.2.1).1 t ht
 
--- The clamped growth rate `t ↦ fitness (max t 0) - d R (max t 0)` is continuous.
-private theorem continuous_growth {γ d β : ℝ} {S R ρ μ v : ℝ → ℝ} (hγ : 0 < γ) (hβ : 0 < β)
-    (hS : Continuous S) (hS0 : ∀ t, 0 ≤ S t) (h : IsReducedPopulation γ d β S R ρ μ v)
-    (hR : ∀ t, 0 ≤ t → ContinuousAt R t) :
-    Continuous fun t => fitness γ S μ v (max t 0) - d * R (max t 0) := by
+private theorem continuous_fitness_clamp {γ d β : ℝ} {S R ρ μ v : ℝ → ℝ} (hγ : 0 < γ) (hβ : 0 < β)
+    (hS : Continuous S) (hS0 : ∀ t, 0 ≤ S t) (h : IsReducedPopulation γ d β S R ρ μ v) :
+    Continuous fun t => fitness γ S μ v (max t 0) := by
   have hv := continuous_clamp fun t ht => (h.1 t ht).continuousAt
   have hμ := continuous_clamp fun t ht => (h.2.1 t ht).continuousAt
-  have hRc := continuous_clamp hR
   have hvpos : ∀ t, v (max t 0) ≠ 0 := fun t => (isReduced_v_pos hγ hβ h (le_max_right t 0)).ne'
   have hφ : Continuous fun t => fittest (S (max t 0)) :=
     (continuous_fittest hS hS0).comp (continuous_id.max (continuous_const (y := (0 : ℝ))))
   have hg : Continuous fun t => maxFitness (S (max t 0)) :=
     (continuous_maxFitness hS hS0).comp (continuous_id.max (continuous_const (y := (0 : ℝ))))
   unfold fitness
-  exact ((((continuous_const.mul hg).sub (continuous_const.div hv hvpos)).sub
-    (continuous_const.mul ((hμ.sub hφ).pow 2)))).sub (continuous_const.mul hRc)
+  exact ((continuous_const.mul hg).sub (continuous_const.div hv hvpos)).sub
+    (continuous_const.mul ((hμ.sub hφ).pow 2))
+
+-- The clamped growth rate `t ↦ fitness (max t 0) - d R (max t 0)` is continuous.
+private theorem continuous_growth {γ d β : ℝ} {S R ρ μ v : ℝ → ℝ} (hγ : 0 < γ) (hβ : 0 < β)
+    (hS : Continuous S) (hS0 : ∀ t, 0 ≤ S t) (h : IsReducedPopulation γ d β S R ρ μ v)
+    (hR : ∀ t, 0 ≤ t → ContinuousAt R t) :
+    Continuous fun t => fitness γ S μ v (max t 0) - d * R (max t 0) :=
+  (continuous_fitness_clamp hγ hβ hS hS0 h).sub (continuous_const.mul (continuous_clamp hR))
 
 -- The mass stays positive.
 private theorem isReduced_rho_pos {γ d β : ℝ} {S R ρ μ v : ℝ → ℝ} (hγ : 0 < γ) (hβ : 0 < β)
@@ -988,13 +882,7 @@ private theorem mean_tendsto {γ d β T : ℝ} {S R ρ μ v : ℝ → ℝ} (hγ 
     simp only [sub_self] at this
     refine this.congr fun t => ?_
     simp only [δ]; ring
-  have hη : Tendsto (fun t => δ t * fittest (S t)) atTop (𝓝 0) := by
-    obtain ⟨Φ, hΦ⟩ := ((hSp.comp fittest).isBounded_of_continuous hT.ne' hφ).exists_norm_le
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    have h2 : Tendsto (fun x => ‖δ x‖ * Φ) atTop (𝓝 0) := by
-      simpa using (tendsto_zero_iff_norm_tendsto_zero.1 hδ).mul_const Φ
-    refine squeeze_zero (fun _ => norm_nonneg _) (fun t => ?_) h2
-    rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hΦ _ ⟨t, rfl⟩) (norm_nonneg _)
+  have hη := tendsto_zero_mul_periodic hδ hT.ne' hφ (hSp.comp fittest)
   refine tendsto_sub_periodic (A := fun _ => a) (B := fun t => a * fittest (S t)) continuous_const
     (fun _ => rfl) hT
     (by simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul]; positivity) hup
@@ -1027,17 +915,10 @@ private theorem fitness_sub_tendsto {γ d β T : ℝ} {S R ρ μ v : ℝ → ℝ
     (hup : Function.Periodic u T) (hμ : Tendsto (fun t => μ t - u t) atTop (𝓝 0)) :
     Tendsto (fun t => fitness γ S μ v t - limGrowth γ β S u t) atTop (𝓝 0) := by
   have hφ := continuous_fittest hS hS0
-  obtain ⟨Φ, hΦ⟩ := ((hup.sub (hSp.comp fittest)).isBounded_of_continuous hT.ne'
-    (huc.sub hφ)).exists_norm_le
   have h1 : Tendsto (fun t => 1 / v t - √(β / γ)) atTop (𝓝 0) := by
     simpa using (inv_v_tendsto hγ hβ h.1 h.2.2.2.1).sub_const √(β / γ)
-  have h2 : Tendsto (fun t => (μ t - u t) * (u t - fittest (S t))) atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    have h3 : Tendsto (fun x => ‖μ x - u x‖ * Φ) atTop (𝓝 0) := by
-      simpa using (tendsto_zero_iff_norm_tendsto_zero.1 hμ).mul_const Φ
-    refine squeeze_zero (fun _ => norm_nonneg _) (fun t => ?_) h3
-    rw [norm_mul]
-    exact mul_le_mul_of_nonneg_left (hΦ _ ⟨t, by simp⟩) (norm_nonneg _)
+  have h2 : Tendsto (fun t => (μ t - u t) * (u t - fittest (S t))) atTop (𝓝 0) :=
+    tendsto_zero_mul_periodic hμ hT.ne' (huc.sub hφ) (hup.sub (hSp.comp fittest))
   have h4 := ((h1.const_mul γ).add ((hμ.pow 2).add (h2.const_mul 2) |>.const_mul γ)).neg
   simp only [mul_zero, add_zero, neg_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow] at h4
@@ -1048,20 +929,6 @@ private theorem fitness_sub_tendsto {γ d β T : ℝ} {S R ρ μ v : ℝ → ℝ
   rw [← gamma_mul_sqrt hγ]
   field_simp
   ring
-
-private theorem continuous_fitness_clamp {γ d β : ℝ} {S R ρ μ v : ℝ → ℝ} (hγ : 0 < γ) (hβ : 0 < β)
-    (hS : Continuous S) (hS0 : ∀ t, 0 ≤ S t) (h : IsReducedPopulation γ d β S R ρ μ v) :
-    Continuous fun t => fitness γ S μ v (max t 0) := by
-  have hv := continuous_clamp fun t ht => (h.1 t ht).continuousAt
-  have hμ := continuous_clamp fun t ht => (h.2.1 t ht).continuousAt
-  have hvpos : ∀ t, v (max t 0) ≠ 0 := fun t => (isReduced_v_pos hγ hβ h (le_max_right t 0)).ne'
-  have hφ : Continuous fun t => fittest (S (max t 0)) :=
-    (continuous_fittest hS hS0).comp (continuous_id.max (continuous_const (y := (0 : ℝ))))
-  have hg : Continuous fun t => maxFitness (S (max t 0)) :=
-    (continuous_maxFitness hS hS0).comp (continuous_id.max (continuous_const (y := (0 : ℝ))))
-  unfold fitness
-  exact ((continuous_const.mul hg).sub (continuous_const.div hv hvpos)).sub
-    (continuous_const.mul ((hμ.sub hφ).pow 2))
 
 -- The standing hypotheses on a pair of populations, `ρ` and the other one `ρ'`, with total mass
 -- `R`.

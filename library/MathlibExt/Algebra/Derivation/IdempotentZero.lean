@@ -11,10 +11,11 @@ module
 public import Mathlib.Algebra.Module.Defs
 
 /-!
-# Additive maps with a Leibniz rule vanish on idempotents
+# Maps with a Leibniz rule vanish on idempotents
 
-Let `g : R → M` satisfy `g (a b) = a • g b + b • g a` (additivity is not needed). Then `g e = 0` for every idempotent
-`e` (from `g e = 2 e • g e`).
+Let `g : R → M` satisfy `g (a b) = a • g b + b • g a` (additivity is not needed), where `R` is a
+monoid acting distributively on a cancellative additive commutative monoid `M`. Then `g e = 0` for
+every idempotent `e` (from `g e = 2 e • g e`).
 
 ## Main declarations
 
@@ -23,8 +24,11 @@ Let `g : R → M` satisfy `g (a b) = a • g b + b • g a` (additivity is not n
 
 @[expose] public section
 
-/-- A map `g : R → M` with `g (a * b) = a • g b + b • g a` vanishes on idempotents. -/
-theorem IsIdempotentElem.map_eq_zero_of_leibniz {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+/-- A map `g : R → M` with `g (a * b) = a • g b + b • g a` vanishes on idempotents.
+Here `R` is a monoid acting distributively on an additive commutative monoid `M` with
+cancellation; a ring `R` with an `R`-module `M` is a special case. -/
+theorem IsIdempotentElem.map_eq_zero_of_leibniz {R M : Type*} [Monoid R]
+    [AddCancelCommMonoid M] [DistribMulAction R M]
     (g : R → M)
     (hg_mul : ∀ a b : R, g (a * b) = a • g b + b • g a)
     (e : R) (he : e * e = e) : g e = 0 := by

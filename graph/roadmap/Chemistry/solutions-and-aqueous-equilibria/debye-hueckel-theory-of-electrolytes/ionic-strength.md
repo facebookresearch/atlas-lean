@@ -1,34 +1,23 @@
 # Ionic strength
 
-The ionic strength of an electrolyte solution is $I_m=\tfrac12\sum_im_iz_i^2$ on the molality basis, or $I_c=\tfrac12\sum_ic_iz_i^2$ on the concentration basis, summed over all ion species.
+Ionic strength is half the sum of each ion's molality or amount concentration weighted by the square of its charge number.
 
-Let a solution contain ion species $i$ with charge numbers $z_i\in\mathbb Z\setminus\{0\}$, molalities
-$m_i\ge0$ ([molality](../concentration-units-of-solutions/molality.md), mol kg$^{-1}$) and amount concentrations $c_i\ge0$
-([molarity](../concentration-units-of-solutions/molarity.md), mol m$^{-3}$ or mol dm$^{-3}$). The **ionic strength** is
+Let $i$ index a finite family of solute species, with real amounts $n_i$ and integer charge numbers $z_i$. Write $M$ for the solvent mass and $V$ for the solution volume. In the physical domain, $n_i\ge 0$ in mol, $M>0$ in kg, and $V>0$ in m³ or litres. The [molality](../concentration-units-of-solutions/molality.md) is $m_i=n_i/M$ and the [molarity](../concentration-units-of-solutions/molarity.md) is $c_i=n_i/V$. The ionic strength on the two bases is the pair $(I_m,I_c)$, where
 
-$$I_m=\frac12\sum_i m_iz_i^2\quad\text{(molality basis)},\qquad I_c=\frac12\sum_i c_iz_i^2\quad\text{(concentration basis)} .$$
+$$
+I_m=\frac12\sum_i m_iz_i^2 \quad\text{(molality basis)},\qquad
+I_c=\frac12\sum_i c_iz_i^2 \quad\text{(concentration basis)}.
+$$
 
-Uncharged species do not contribute. For a single strong electrolyte $\mathrm A_{\nu_+}\mathrm B_{\nu_-}$ of
-molality $m$, $m_+=\nu_+m$ and $m_-=\nu_-m$, so $I_m=\tfrac12m(\nu_+z_+^2+\nu_-z_-^2)$; for a uni-univalent electrolyte ($z_+=1$, $z_-=-1$,
-$\nu_\pm=1$) $I_m=m$, while a $z{:}z$ electrolyte with $z=2$ gives $I_m=4m$. In a dilute solution of a solvent of density $\rho_A^*$, $c_i\approx\rho_A^*m_i$ and
-$I_c\approx\rho_A^*I_m$.
+The sums are over all ions: including neutral species with $z_i=0$ does not change the sums. With no ions, both components are zero. The units are mol/kg and mol per chosen volume unit, respectively. The formula is total on real amounts, masses and volumes, with a zero denominator giving zero for the corresponding component.
 
 ## Context
 
 Undergraduate physical chemistry. Lewis and Randall introduced the ionic strength empirically; the Debye–Hückel theory explains why dilute-solution activity coefficients depend on composition only through it.
 
-## Depends on
+## Remarks
 
-- [Molality](../concentration-units-of-solutions/molality.md)
-- [Molarity](../concentration-units-of-solutions/molarity.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-A definition. The single-electrolyte formula substitutes $m_\pm=\nu_\pm m$; the dilute-solution relation between the two bases is DeVoe's step at the end of Sec. 10.5.
+The source's claims beyond the statement above. For pure-solvent density $\rho_A^*$, DeVoe gives the dilute-solution approximations $c_i\approx\rho_A^*m_i$ and $I_c\approx\rho_A^*I_m$ (Section 10.5) (not read; unverified).
 
 ## Sources
 

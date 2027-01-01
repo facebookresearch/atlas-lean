@@ -1,5 +1,9 @@
 # Path laws of Kingman's coalescent on a finite sample are consistent under restriction
 
+Let $n$ be the sample size, with genes labeled from $1$ rather than $0$. For $n=0$ the only
+partition is the empty partition. Restriction acts on each coordinate of a tuple of partitions:
+it keeps the nonempty intersections of the blocks with the smaller sample.
+
 Let $X^n$ be the
 [continuous-time Markov chain path process](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md) with
 [Kingman's partition rate matrix](partition-rate.md) on the partitions of $\{1, \dots, n\}$, started from the
@@ -8,19 +12,28 @@ $(X^{n+1}_{t_1}, \dots, X^{n+1}_{t_k})$ to $\{1, \dots, n\}$ has the law of $(X^
 
 ## Depends on
 
+- [Set partitions of a labeled sample](sample-partition.md)
+- [Pull-back of a finite partition along a map](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/comap.md)
 - [Kingman's partition rate matrix](partition-rate.md)
+- [Partition rate matrix is a rate matrix](is-rate-matrix-partition-rate.md)
+- [Law of the driving step sequence of a Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
 - [Path process of a finite continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 
 ## Proof depends on
 
+- [Restriction matrix on sample partitions](restrict-matrix.md)
 - [Restriction intertwines Kingman's rate matrices](partition-rate-mul-restrict-matrix.md)
+- [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md)
+- [Time-$t$ marginal as a continuous-time chain transition](time-law-eq-ctmc-transition.md)
+- [Consistency of the time-$t$ marginals](sum-time-law-restrict.md)
+- [Measurability of the chain state at a fixed time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/measurable-ctmc-path.md)
 - [Finite-dimensional distributions of the path process](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
+- [Strong lumpability onto the image of a finite Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
 
 ## Expansion
 
-A sound expansion passes the intertwining to the matrix exponentials and applies it to each factor of
-the product formula for the finite-dimensional distributions; the one-time case is
-[the consistency of the time-$t$ marginals](sum-time-law-restrict.md).
+The remaining inputs are surjectivity of restriction on sample partitions and the
+finite-dimensional law of the projected continuous-time chain under strong lumpability.
 
 ## Sources
 

@@ -59,26 +59,37 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [Complete
 
 omit [CompleteSpace H] in
 /-- Let $H$ be an inner product space over an RCLike field and let $S$ be a subspace that
-admits an orthogonal projection $P$. If a continuous linear operator $T : H \to H$ satisfies
-$T(S) \subseteq S$ and $x \in S$, then $(PTP)x = Tx$. -/
+admits an orthogonal projection $P$. If a continuous linear operator $T : H \to H$ and a vector
+$x \in S$ satisfy $Tx \in S$, then $(PTP)x = Tx$. (The case $T(S) \subseteq S$ is a special
+case.) -/
 private lemma compression_apply_of_mem {S : Submodule 𝕜 H} [S.HasOrthogonalProjection]
-    {T : H →L[𝕜] H} (hS : ∀ x ∈ S, T x ∈ S) {x : H} (hx : x ∈ S) :
+    {T : H →L[𝕜] H} {x : H} (hTx : T x ∈ S) (hx : x ∈ S) :
     (S.starProjection ∘L T ∘L S.starProjection) x = T x := by
   simp only [ContinuousLinearMap.comp_apply]
   rw [Submodule.starProjection_eq_self_iff.mpr hx,
-    Submodule.starProjection_eq_self_iff.mpr (hS x hx)]
+    Submodule.starProjection_eq_self_iff.mpr hTx]
 
 /-- **Deflation step.** Let $T$ be a compact self-adjoint operator on a Hilbert space $H$ over
 $\mathbb{R}$ or $\mathbb{C}$, let $S$ be a linear subspace of $H$ that admits an orthogonal
 projection $P : H \to H$ onto $S$ and satisfies $T(S) \subseteq S$, and let $T_1 = PTP$ be the
-compression of $T$ to $S$. If $T_1 \neq 0$, then there are a real number $r$ and a unit vector
-$v \in S$ with $Tv = rv$, $|r| = \|T_1\|$ and $|r| \le \|T\|$. -/
+compression of $T$ to $S$. If $S \neq \{0\}$, then there are a real number $r$ and a unit vector
+$v \in S$ with $Tv = rv$, $|r| = \|T_1\|$ and $|r| \le \|T\|$. The case $T_1 \neq 0$ (in
+which $r \neq 0$) is a special case; if $T_1 = 0$, any unit vector of $S$ works with $r = 0$. -/
 theorem exists_next_eigenvector_of_invariant {S : Submodule 𝕜 H} [S.HasOrthogonalProjection]
     {T : H →L[𝕜] H} (hT : IsSelfAdjoint T) (hc : IsCompactOperator (T : H → H))
-    (hS : ∀ x ∈ S, T x ∈ S)
-    (hT₁ : S.starProjection ∘L T ∘L S.starProjection ≠ 0) :
+    (hS : ∀ x ∈ S, T x ∈ S) (hSne : S ≠ ⊥) :
     ∃ r : ℝ, ∃ v : H, ‖v‖ = 1 ∧ v ∈ S ∧ T v = (r : 𝕜) • v ∧
       |r| = ‖S.starProjection ∘L T ∘L S.starProjection‖ ∧ |r| ≤ ‖T‖ := by
+  by_cases hT₁ : S.starProjection ∘L T ∘L S.starProjection = 0
+  · obtain ⟨w, hwS, hw0⟩ := (Submodule.ne_bot_iff S).mp hSne
+    have hv : (‖w‖⁻¹ : 𝕜) • w ∈ S := S.smul_mem _ hwS
+    refine ⟨0, (‖w‖⁻¹ : 𝕜) • w, ?_, hv, ?_, ?_, ?_⟩
+    · rw [norm_smul, norm_inv, RCLike.norm_ofReal, abs_norm,
+        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hw0)]
+    · rw [← compression_apply_of_mem (hS _ hv) hv, hT₁]
+      simp
+    · rw [hT₁]; simp
+    · simp
   set P : H →L[𝕜] H := S.starProjection with hP
   set T₁ : H →L[𝕜] H := P ∘L T ∘L P with hT₁def
   have hT₁sa : IsSelfAdjoint T₁ := hT.conj_starProjection S
@@ -112,7 +123,7 @@ theorem exists_next_eigenvector_of_invariant {S : Submodule 𝕜 H} [S.HasOrthog
     have h2 : v = ((r : 𝕜)⁻¹) • ((r : 𝕜) • v) := (inv_smul_smul₀ hr0' v).symm
     rw [h2]
     exact S.smul_mem _ hrv
-  have hT₁v : T₁ v = T v := compression_apply_of_mem hS hvS
+  have hT₁v : T₁ v = T v := compression_apply_of_mem (hS v hvS) hvS
   refine ⟨r, v, hv_norm, hvS, ?_, ?_, ?_⟩
   · rw [← hT₁v]; exact hv_eig
   · exact hr
@@ -142,18 +153,20 @@ theorem exists_next_eigenvector_of_invariant {S : Submodule 𝕜 H} [S.HasOrthog
 /-- **Next eigenvalue after a finite family of eigenvectors.** Let $T$ be a compact self-adjoint
 operator on a Hilbert space $H$ over $\mathbb{R}$ or $\mathbb{C}$, let $u_1, \dots, u_n \in H$ and
 scalars $\mu_1, \dots, \mu_n$ satisfy $T u_i = \mu_i u_i$ for every $i$, and let $S$ be the
-orthogonal complement of the span of $u_1, \dots, u_n$. If $Tz \neq 0$ for some $z \in S$, then
+orthogonal complement of the span of $u_1, \dots, u_n$. If $S \neq \{0\}$, then
 there are a real number $r$ and a unit vector $v$ with $\langle v, u_i \rangle = 0$ for every $i$,
 $Tv = rv$ and $\langle Tv, v \rangle = r$, such that $|\langle Tx, x \rangle| \le |r|$ for
 every unit vector $x \in S$. In particular $v \in S$, so $|r|$ is the maximum of
 $|\langle Tx, x \rangle|$ over unit vectors $x \in S$.
 
-The vectors $u_i$ need not be orthonormal, or even nonzero. -/
+The vectors $u_i$ need not be orthonormal, or even nonzero. The case in which $Tz \neq 0$ for
+some $z \in S$ (then $r \neq 0$) is a special case; if $T$ vanishes on $S$, any unit vector of
+$S$ works with $r = 0$. -/
 theorem exists_next_eigenvector_of_finite_eigenvectors
     {n : ℕ} {u : Fin n → H} {μ : Fin n → 𝕜} {T : H →L[𝕜] H}
     (hT : IsSelfAdjoint T) (hc : IsCompactOperator (T : H → H))
     (hμ : ∀ i, T (u i) = μ i • u i)
-    (hne : ∃ z ∈ (Submodule.span 𝕜 (Set.range u))ᗮ, T z ≠ 0) :
+    (hne : ∃ z ∈ (Submodule.span 𝕜 (Set.range u))ᗮ, z ≠ 0) :
     ∃ r : ℝ, ∃ v : H,
       ‖v‖ = 1 ∧
       (∀ i, ⟪v, u i⟫_𝕜 = 0) ∧
@@ -183,22 +196,16 @@ theorem exists_next_eigenvector_of_finite_eigenvectors
           (ContinuousLinearMap.adjoint_inner_right T x y).symm
       _ = ⟪x, T y⟫_𝕜 := by rw [hT.adjoint_eq]
       _ = 0 := Submodule.inner_left_of_mem_orthogonal (hKinv y hy) hx
-  have hT₁ : S.starProjection ∘L T ∘L S.starProjection ≠ 0 := by
-    intro h0
-    obtain ⟨z, hzS, hzT⟩ := hne
-    have hz1 : (S.starProjection ∘L T ∘L S.starProjection) z = 0 := by
-      rw [h0]; simp
-    rw [compression_apply_of_mem hS hzS] at hz1
-    exact hzT hz1
+  have hSne : S ≠ ⊥ := (Submodule.ne_bot_iff S).mpr hne
   obtain ⟨r, v, hv_norm, hvS, hv_eig, hr_norm, _hr_le⟩ :=
-    exists_next_eigenvector_of_invariant hT hc hS hT₁
+    exists_next_eigenvector_of_invariant hT hc hS hSne
   refine ⟨r, v, hv_norm, ?_, hv_eig, ?_, ?_⟩
   · intro i
     exact Submodule.inner_left_of_mem_orthogonal
       (Submodule.subset_span (Set.mem_range_self i)) hvS
   · intro x hxS hx1
     have hT₁x : (S.starProjection ∘L T ∘L S.starProjection) x = T x :=
-      compression_apply_of_mem hS hxS
+      compression_apply_of_mem (hS x hxS) hxS
     have hle : |(S.starProjection ∘L T ∘L S.starProjection).rayleighQuotient x|
         ≤ ‖S.starProjection ∘L T ∘L S.starProjection‖ :=
       (S.starProjection ∘L T ∘L S.starProjection).rayleighQuotient_le_norm x

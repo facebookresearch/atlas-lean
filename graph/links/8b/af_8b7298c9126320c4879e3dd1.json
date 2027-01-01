@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-program-constraints/two-way-transducer.md"}], "id": "af_8b7298c9126320c4879e3dd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Automata.TwoWayTransducer"}}]}

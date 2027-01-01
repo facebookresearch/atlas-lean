@@ -1394,13 +1394,13 @@ private theorem RecGlobalType.Graph.dormant_iff {P S L : Type} [DecidableEq P] [
     obtain ⟨hc, hg⟩ := RecGlobalType.Good.canReach hG hG'
     exact hn ⟨y, hy, (RecGlobalType.Graph.involved_iff hc hg hs r).1 hi⟩
 
-/-- A label is among the labels of a global branch list exactly when `lookup` finds it. -/
-theorem RecGlobalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
-    ∀ (bs : RecGlobalType.Branches P S L) (l : L), l ∈ bs.labels ↔ ∃ v, bs.lookup l = some v
+/-- Lookup detects label membership independently of the action and choice alphabets. -/
+private theorem RecType.Branches.mem_labels_iff_lookup {A C L : Type} [DecidableEq L] :
+    ∀ (bs : RecType.Branches A C L) (l : L), l ∈ bs.labels ↔ ∃ v, bs.lookup l = some v
   | .nil, _ => by simp [RecType.Branches.labels, RecType.Branches.entries,
       RecType.Branches.lookup]
   | .cons label head tail, l => by
-    have ih := RecGlobalType.Branches.mem_labels_iff tail l
+    have ih := RecType.Branches.mem_labels_iff_lookup tail l
     simp only [RecType.Branches.labels, RecType.Branches.entries,
       List.map_cons, List.mem_cons, RecType.Branches.lookup] at ih ⊢
     by_cases hl : l = label
@@ -1408,19 +1408,15 @@ theorem RecGlobalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
     · simp only [hl, false_or, ↓reduceIte]
       exact ih
 
+/-- A label is among the labels of a global branch list exactly when `lookup` finds it. -/
+theorem RecGlobalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
+    ∀ (bs : RecGlobalType.Branches P S L) (l : L), l ∈ bs.labels ↔ ∃ v, bs.lookup l = some v :=
+  RecType.Branches.mem_labels_iff_lookup
+
 /-- A label is among the labels of a local branch list exactly when `lookup` finds it. -/
 theorem RecLocalType.Branches.mem_labels_iff {P S L : Type} [DecidableEq L] :
-    ∀ (bs : RecLocalType.Branches P S L) (l : L), l ∈ bs.labels ↔ ∃ v, bs.lookup l = some v
-  | .nil, _ => by simp [RecType.Branches.labels, RecType.Branches.entries,
-      RecType.Branches.lookup]
-  | .cons label head tail, l => by
-    have ih := RecLocalType.Branches.mem_labels_iff tail l
-    simp only [RecType.Branches.labels, RecType.Branches.entries,
-      List.map_cons, List.mem_cons, RecType.Branches.lookup] at ih ⊢
-    by_cases hl : l = label
-    · simp [hl]
-    · simp only [hl, false_or, ↓reduceIte]
-      exact ih
+    ∀ (bs : RecLocalType.Branches P S L) (l : L), l ∈ bs.labels ↔ ∃ v, bs.lookup l = some v :=
+  RecType.Branches.mem_labels_iff_lookup
 
 /-- A projection layer is monotone in the relation on continuations. -/
 theorem RecGlobalType.ProjLeaf.mono {P S L : Type} [DecidableEq L]
@@ -1493,20 +1489,6 @@ private theorem RecLocalType.obsEdge_done_inv {P S L : Type} [DecidableEq L]
   cases h with
   | done h => exact h
 
-/-- Inversion of local observation edges. -/
-private theorem RecLocalType.obsEdge_selectHead_inv {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} {q : P} (h : RecType.ObsEdge T (.selectHead q) T') :
-    ∃ ts, T.hnf = .select q ts := by
-  cases h with
-  | choiceHead h => exact ⟨_, h⟩
-
-/-- Inversion of local observation edges. -/
-private theorem RecLocalType.obsEdge_branchHead_inv {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} {p : P} (h : RecType.ObsEdge T (.branchHead p) T') :
-    ∃ ts, T.hnf = .branch p ts := by
-  cases h with
-  | choiceHead h => exact ⟨_, h⟩
-
 /-- If `T` has an observation edge labelled by the selection of `l` towards `q` to `T'`, then the
 head normal form of `T` is a selection towards `q` whose branch `l` is `T'`. -/
 theorem RecLocalType.obsEdge_select_inv {P S L : Type} [DecidableEq L]
@@ -1523,75 +1505,50 @@ theorem RecLocalType.obsEdge_branch_inv {P S L : Type} [DecidableEq L]
   cases h with
   | choice h1 h2 => exact ⟨_, h1, h2⟩
 
-/-- Tree-equal local types with a select head share its peer, label set and continuations. -/
-private theorem RecLocalType.treeEq_select {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} {q : P} {ts : RecLocalType.Branches P S L}
-    (h : T.TreeEq T') (hT : T.hnf = .select q ts) :
-    ∃ ts', T'.hnf = .select q ts' ∧ (∀ l, l ∈ ts.labels ↔ l ∈ ts'.labels) ∧
-      ∀ l A B, ts.lookup l = some A → ts'.lookup l = some B → A.TreeEq B := by
-  obtain ⟨_, hy, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-    (RecType.ObsEdge.choiceHead (G := T) hT)
-  obtain ⟨ts', hT'⟩ := RecLocalType.obsEdge_selectHead_inv hy
-  refine ⟨ts', hT', fun l => ?_, fun l A B hA hB => ?_⟩
-  · rw [RecLocalType.Branches.mem_labels_iff, RecLocalType.Branches.mem_labels_iff]
-    constructor
-    · rintro ⟨A, hA⟩
-      obtain ⟨_, hy, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecType.ObsEdge.choice (G := T) hT hA)
-      obtain ⟨ts'', h1, h2⟩ := RecLocalType.obsEdge_select_inv hy
-      rw [hT'] at h1
-      cases h1
-      exact ⟨_, h2⟩
-    · rintro ⟨B, hB⟩
-      obtain ⟨_, hy, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-        (RecType.ObsEdge.choice (G := T') hT' hB)
-      obtain ⟨ts'', h1, h2⟩ := RecLocalType.obsEdge_select_inv hy
-      rw [hT] at h1
-      cases h1
-      exact ⟨_, h2⟩
-  · obtain ⟨B', hy, hs⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-      (RecType.ObsEdge.choice (G := T) hT hA)
-    obtain ⟨ts'', h1, h2⟩ := RecLocalType.obsEdge_select_inv hy
-    rw [hT'] at h1
+/-- A branch of a choice has a tree-equal counterpart under the same label. -/
+private theorem RecType.lookup_of_treeEq_choice {A C L : Type} [DecidableEq L]
+    {T T' : RecType A C L} {c : C} {ts ts' : RecType.Branches A C L}
+    (h : T.TreeEq T') (hT : T.hnf = .choice c ts) (hT' : T'.hnf = .choice c ts')
+    {l : L} {Y : RecType A C L} (hY : ts'.lookup l = some Y) :
+    ∃ X, ts.lookup l = some X ∧ X.TreeEq Y := by
+  obtain ⟨X, he, hs⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
+    (RecType.ObsEdge.choice hT' hY)
+  cases he with
+  | choice h1 h2 =>
+    rw [hT] at h1
     cases h1
-    rw [hB] at h2
-    cases h2
-    exact hs
+    exact ⟨X, h2, hs⟩
 
-/-- Tree-equal local types with a branch head share its peer, label set and continuations. -/
-private theorem RecLocalType.treeEq_branch {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} {p : P} {ts : RecLocalType.Branches P S L}
-    (h : T.TreeEq T') (hT : T.hnf = .branch p ts) :
-    ∃ ts', T'.hnf = .branch p ts' ∧ (∀ l, l ∈ ts.labels ↔ l ∈ ts'.labels) ∧
-      ∀ l A B, ts.lookup l = some A → ts'.lookup l = some B → A.TreeEq B := by
-  obtain ⟨_, hy, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-    (RecType.ObsEdge.choiceHead (G := T) hT)
-  obtain ⟨ts', hT'⟩ := RecLocalType.obsEdge_branchHead_inv hy
-  refine ⟨ts', hT', fun l => ?_, fun l A B hA hB => ?_⟩
-  · rw [RecLocalType.Branches.mem_labels_iff, RecLocalType.Branches.mem_labels_iff]
+/-- Tree equality preserves choice heads and labels and matches every right continuation. -/
+private theorem RecType.match_choice_of_treeEq {A C L : Type} [DecidableEq L]
+    {T T' : RecType A C L} {c : C} {ts : RecType.Branches A C L}
+    (h : T.TreeEq T') (hT : T.hnf = .choice c ts) :
+    ∃ ts', T'.hnf = .choice c ts' ∧ (∀ l, l ∈ ts.labels ↔ l ∈ ts'.labels) ∧
+      ∀ l Y, ts'.lookup l = some Y → ∃ X, ts.lookup l = some X ∧ X.TreeEq Y := by
+  obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h (RecType.ObsEdge.choiceHead hT)
+  cases he with
+  | choiceHead hT' =>
+    refine ⟨_, hT', fun l => ?_, fun _ _ => RecType.lookup_of_treeEq_choice h hT hT'⟩
+    rw [RecType.Branches.mem_labels_iff_lookup, RecType.Branches.mem_labels_iff_lookup]
     constructor
-    · rintro ⟨A, hA⟩
-      obtain ⟨_, hy, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecType.ObsEdge.choice (G := T) hT hA)
-      obtain ⟨ts'', h1, h2⟩ := RecLocalType.obsEdge_branch_inv hy
-      rw [hT'] at h1
-      cases h1
-      exact ⟨_, h2⟩
-    · rintro ⟨B, hB⟩
-      obtain ⟨_, hy, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-        (RecType.ObsEdge.choice (G := T') hT' hB)
-      obtain ⟨ts'', h1, h2⟩ := RecLocalType.obsEdge_branch_inv hy
-      rw [hT] at h1
-      cases h1
-      exact ⟨_, h2⟩
-  · obtain ⟨B', hy, hs⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-      (RecType.ObsEdge.choice (G := T) hT hA)
-    obtain ⟨ts'', h1, h2⟩ := RecLocalType.obsEdge_branch_inv hy
-    rw [hT'] at h1
-    cases h1
-    rw [hB] at h2
-    cases h2
-    exact hs
+    · rintro ⟨X, hX⟩
+      obtain ⟨Y, hY, -⟩ := RecType.lookup_of_treeEq_choice h.symm hT' hT hX
+      exact ⟨Y, hY⟩
+    · rintro ⟨Y, hY⟩
+      obtain ⟨X, hX, -⟩ := RecType.lookup_of_treeEq_choice h hT hT' hY
+      exact ⟨X, hX⟩
+
+/-- At a local selection or branching, matching labels have tree-equal continuations. -/
+private theorem RecLocalType.treeEq_choice {P S L : Type} [DecidableEq L]
+    {T T' : RecLocalType P S L} {c : Bool × P} {ts : RecLocalType.Branches P S L}
+    (h : T.TreeEq T') (hT : T.hnf = .choice c ts) :
+    ∃ ts', T'.hnf = .choice c ts' ∧ (∀ l, l ∈ ts.labels ↔ l ∈ ts'.labels) ∧
+      ∀ l A B, ts.lookup l = some A → ts'.lookup l = some B → A.TreeEq B := by
+  obtain ⟨ts', hT', hl, hc⟩ := RecType.match_choice_of_treeEq h hT
+  refine ⟨ts', hT', hl, fun l A B hA hB => ?_⟩
+  obtain ⟨_, hA', hs⟩ := hc l B hB
+  cases hA.symm.trans hA'
+  exact hs
 
 /-- Tree-equal local types with an end, send or receive head share it. -/
 private theorem RecLocalType.treeEq_end {P S L : Type} [DecidableEq L]
@@ -1953,14 +1910,14 @@ private theorem RecGlobalType.projects_treeEq_right' {P S L : Type} [DecidableEq
       exact .recv h1 hp hB1 ⟨_, hR1, hs⟩
     | select h1 hq hC hl hc =>
       intro B hB
-      obtain ⟨ts', hB1, hl2, hc2⟩ := RecLocalType.treeEq_select hB hC
+      obtain ⟨ts', hB1, hl2, hc2⟩ := RecLocalType.treeEq_choice hB hC
       refine .select h1 hq hB1 (fun l => (hl l).trans (hl2 l)) fun l G_l B_l hG hB_l => ?_
       obtain ⟨C_l, hC_l⟩ := (RecLocalType.Branches.mem_labels_iff _ l).1
         ((hl l).1 ((RecGlobalType.Branches.mem_labels_iff _ l).2 ⟨G_l, hG⟩))
       exact ⟨C_l, hc l G_l C_l hG hC_l, hc2 l C_l B_l hC_l hB_l⟩
     | branch h1 hp hC hl hc =>
       intro B hB
-      obtain ⟨ts', hB1, hl2, hc2⟩ := RecLocalType.treeEq_branch hB hC
+      obtain ⟨ts', hB1, hl2, hc2⟩ := RecLocalType.treeEq_choice hB hC
       refine .branch h1 hp hB1 (fun l => (hl l).trans (hl2 l)) fun l G_l B_l hG hB_l => ?_
       obtain ⟨C_l, hC_l⟩ := (RecLocalType.Branches.mem_labels_iff _ l).1
         ((hl l).1 ((RecGlobalType.Branches.mem_labels_iff _ l).2 ⟨G_l, hG⟩))
@@ -2011,64 +1968,16 @@ private theorem RecGlobalType.projects_of_treeEq' {P S L : Type} [DecidableEq L]
         ⟨_, hs, hR1, RecGlobalType.labelsValid_obsEdge hlA he⟩
     | @select A0 B0 q bs ts h1 hq hB hl hc =>
       intro A' hA hlA
-      obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hA
-        (RecType.ObsEdge.choiceHead h1)
-      obtain ⟨bs', h1'⟩ := RecGlobalType.obsEdge_choiceHead_inv he
-      have hlab : ∀ l, l ∈ bs.labels ↔ l ∈ bs'.labels := by
-        intro l
-        rw [RecGlobalType.Branches.mem_labels_iff, RecGlobalType.Branches.mem_labels_iff]
-        constructor
-        · rintro ⟨v, hv⟩
-          obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hA
-            (RecType.ObsEdge.choice h1 hv)
-          obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-          rw [h1'] at h2
-          cases h2
-          exact ⟨_, h3⟩
-        · rintro ⟨v, hv⟩
-          obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hA
-            (RecType.ObsEdge.choice h1' hv)
-          obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-          rw [h1] at h2
-          cases h2
-          exact ⟨_, h3⟩
+      obtain ⟨bs', h1', hlab, hback⟩ := RecType.match_choice_of_treeEq hA h1
       refine .select h1' hq hB (fun l => (hlab l).symm.trans (hl l)) fun l G_l T_l hG hT => ?_
-      obtain ⟨A_l, he, hs⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hA
-        (RecType.ObsEdge.choice h1' hG)
-      obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-      rw [h1] at h2
-      cases h2
+      obtain ⟨A_l, h3, hs⟩ := hback l G_l hG
       exact ⟨A_l, hs, hc l A_l T_l h3 hT,
         RecGlobalType.labelsValid_obsEdge hlA (RecType.ObsEdge.choice h1' hG)⟩
     | @branch A0 B0 p bs ts h1 hp hB hl hc =>
       intro A' hA hlA
-      obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hA
-        (RecType.ObsEdge.choiceHead h1)
-      obtain ⟨bs', h1'⟩ := RecGlobalType.obsEdge_choiceHead_inv he
-      have hlab : ∀ l, l ∈ bs.labels ↔ l ∈ bs'.labels := by
-        intro l
-        rw [RecGlobalType.Branches.mem_labels_iff, RecGlobalType.Branches.mem_labels_iff]
-        constructor
-        · rintro ⟨v, hv⟩
-          obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hA
-            (RecType.ObsEdge.choice h1 hv)
-          obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-          rw [h1'] at h2
-          cases h2
-          exact ⟨_, h3⟩
-        · rintro ⟨v, hv⟩
-          obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hA
-            (RecType.ObsEdge.choice h1' hv)
-          obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-          rw [h1] at h2
-          cases h2
-          exact ⟨_, h3⟩
+      obtain ⟨bs', h1', hlab, hback⟩ := RecType.match_choice_of_treeEq hA h1
       refine .branch h1' hp hB (fun l => (hlab l).symm.trans (hl l)) fun l G_l T_l hG hT => ?_
-      obtain ⟨A_l, he, hs⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hA
-        (RecType.ObsEdge.choice h1' hG)
-      obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-      rw [h1] at h2
-      cases h2
+      obtain ⟨A_l, h3, hs⟩ := hback l G_l hG
       exact ⟨A_l, hs, hc l A_l T_l h3 hT,
         RecGlobalType.labelsValid_obsEdge hlA (RecType.ObsEdge.choice h1' hG)⟩
     | silentMsg h1 hp hq hnd _ ih =>
@@ -2078,32 +1987,18 @@ private theorem RecGlobalType.projects_of_treeEq' {P S L : Type} [DecidableEq L]
       exact .silentMsg (RecGlobalType.obsEdge_msg_inv he) hp hq
         (fun hd => hnd (RecGlobalType.dormant_of_treeEq (RecType.TreeEq.symm hA) hd))
         (ih A1 hs (RecGlobalType.labelsValid_obsEdge hlA he))
-    | silentChoice h1 hp hq hnd hne _ ih =>
+    | silentChoice h1 hp hq hnd _ _ ih =>
       intro A' hA hlA
-      obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hA
-        (RecType.ObsEdge.choiceHead h1)
-      obtain ⟨bs', h1'⟩ := RecGlobalType.obsEdge_choiceHead_inv he
+      obtain ⟨bs', h1', -, hback⟩ := RecType.match_choice_of_treeEq hA h1
       have hlv := RecGlobalType.labelsValid_hnf hlA
       rw [h1'] at hlv
-      refine .silentChoice h1' hp hq
-        (fun hd => hnd (RecGlobalType.dormant_of_treeEq (RecType.TreeEq.symm hA) hd))
-        ?_ fun l A_l' hm => ?_
-      · obtain ⟨l, v, hv⟩ := RecGlobalType.Branches.exists_lookup_of_ne_nil hne
-        obtain ⟨_, he, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hA
-          (RecType.ObsEdge.choice h1 hv)
-        obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-        rw [h1'] at h2
-        cases h2
-        rintro rfl
-        simp [RecType.Branches.lookup] at h3
-      · have hv : bs'.lookup l = some A_l' := by
-          cases hlv with
-          | choice _ hb => exact RecGlobalType.Branches.lookup_of_mem_entries _ _ _ hb hm
-        obtain ⟨A_l, he, hs⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hA
-          (RecType.ObsEdge.choice h1' hv)
-        obtain ⟨bs'', h2, h3⟩ := RecGlobalType.obsEdge_choice_inv he
-        rw [h1] at h2
-        cases h2
+      cases hlv with
+      | choice hne hb =>
+        refine .silentChoice h1' hp hq
+          (fun hd => hnd (RecGlobalType.dormant_of_treeEq (RecType.TreeEq.symm hA) hd))
+          hne fun l A_l' hm => ?_
+        have hv := RecGlobalType.Branches.lookup_of_mem_entries _ _ _ hb hm
+        obtain ⟨A_l, h3, hs⟩ := hback l A_l' hv
         exact ih l A_l (RecGlobalType.Branches.mem_entries_of_lookup _ _ _ h3) A_l' hs
           (RecGlobalType.labelsValid_obsEdge hlA (RecType.ObsEdge.choice h1' hv))
   exact key A B (hR A B hAB) A' hAA hlA
@@ -2326,6 +2221,17 @@ private theorem RecGlobalType.Graph.Reach.cases_single {P S L : Type}
     · exact Or.inr (.base hy)
     · exact Or.inr (.step ih hy)
 
+/-- An active node cannot be terminal: it either involves the role or has a successor. -/
+private theorem RecGlobalType.Graph.head_ne_end_of_active {P S L : Type} [DecidableEq P]
+    [DecidableEq L] {graph : RecGlobalType.Graph P S L} {r : P} {x : Fin graph.size}
+    (ha : x ∈ graph.activeNodes r) : graph.head x ≠ some .end := by
+  intro hend
+  obtain ⟨y, hy, hiy⟩ := (RecGlobalType.Graph.mem_activeNodes graph r x).1 ha
+  rcases RecGlobalType.Graph.Reach.cases_single hy with rfl | hstep
+  · simp [RecGlobalType.Graph.involvedB, hend] at hiy
+  · obtain ⟨w, hw, -⟩ := RecGlobalType.Graph.reach_iff_exists.1 hstep
+    simp [RecGlobalType.Graph.succs, hend] at hw
+
 /-- The silent-cycle check, as a statement on reachability. -/
 private theorem RecGlobalType.Graph.productiveB_spec {P S L : Type} [DecidableEq P]
     [DecidableEq L] (graph : RecGlobalType.Graph P S L) (r : P) :
@@ -2359,6 +2265,17 @@ private theorem RecGlobalType.Graph.productiveB_spec {P S L : Type} [DecidableEq
     · have hc : (graph.activeNodes r).contains x = false := by simpa using ha
       rw [hc]
       simp
+
+/-- Productivity rules out a return to a reachable active silent node by silent steps. -/
+private theorem RecGlobalType.Graph.acyclic_of_productiveB {P S L : Type} [DecidableEq P]
+    [DecidableEq L] {graph : RecGlobalType.Graph P S L} {r : P}
+    (hprod : graph.productiveB r = true) (x : Fin graph.size)
+    (hx : RecGlobalType.Graph.Reach graph.succs [graph.root] x)
+    (hact : graph.activeSilentB r (graph.activeNodes r) x = true) :
+    ¬ RecGlobalType.Graph.Reach (graph.silentSuccs r (graph.activeNodes r))
+      (graph.silentSuccs r (graph.activeNodes r) x) x := by
+  simp only [RecGlobalType.Graph.activeSilentB, Bool.and_eq_true, List.contains_iff_mem] at hact
+  exact (RecGlobalType.Graph.productiveB_spec graph r).1 hprod x hx hact.1 hact.2
 
 /-- A silent node bisimilar to a closed guarded type turns continuation steps into silent
 steps. -/
@@ -2722,6 +2639,30 @@ private theorem labelLookup_isSome_iff {L α : Type} [DecidableEq L] (l : L) :
     · simp [hl]
     · simp only [lookup_cons_ite', hl, ↓reduceIte, List.map_cons, List.mem_cons, false_or]
       exact labelLookup_isSome_iff l rest
+
+/-- Matching branch and graph lookups in both directions give the same label set. -/
+private theorem RecGlobalType.Graph.sim_choice_labels {P S L : Type} [DecidableEq L]
+    {graph : RecGlobalType.Graph P S L} {bs : RecGlobalType.Branches P S L}
+    {targets : List (L × Fin graph.size)}
+    (hfw : ∀ l v, bs.lookup l = some v → ∃ x, List.lookup l targets = some x ∧ graph.Sim v x)
+    (hbw : ∀ l x, List.lookup l targets = some x → ∃ v, bs.lookup l = some v ∧ graph.Sim v x)
+    (l : L) : l ∈ bs.labels ↔ l ∈ targets.map Prod.fst := by
+  rw [RecGlobalType.Branches.mem_labels_iff, ← labelLookup_isSome_iff, Option.isSome_iff_exists]
+  constructor
+  · rintro ⟨v, hv⟩
+    obtain ⟨x, hx, -⟩ := hfw l v hv
+    exact ⟨x, hx⟩
+  · rintro ⟨x, hx⟩
+    obtain ⟨v, hv, -⟩ := hbw l x hx
+    exact ⟨v, hv⟩
+
+/-- A target label has a local continuation when the graph and local label sets agree. -/
+private theorem RecLocalType.Branches.lookup_of_target {P S L α : Type} [DecidableEq L]
+    {ts : RecLocalType.Branches P S L} {targets : List (L × α)} {l : L} {x : α}
+    (hl : ∀ k, k ∈ targets.map Prod.fst ↔ k ∈ ts.labels) (hx : List.lookup l targets = some x) :
+    ∃ T, ts.lookup l = some T :=
+  (RecLocalType.Branches.mem_labels_iff ts l).1 ((hl l).1
+    ((labelLookup_isSome_iff l targets).1 (by simp [hx])))
 
 /-- `RecType.Graph.sameLabels` compares the label sets. -/
 private theorem sameLabels_spec {L α β : Type} [DecidableEq L] {entries : List (L × α)}
@@ -3421,14 +3362,7 @@ private theorem RecGlobalType.Graph.sound_aux {P S L : Type} [DecidableEq P] [De
     (hprod : graph.productiveB r = true) (hmerge : graph.mergeB r = true) :
     RecGlobalType.Projects r G (graph.readback r (graph.activeNodes r) (graph.size + 1) []
       (graph.rep r (graph.activeNodes r) graph.root)) := by
-  have hacyc : ∀ x, RecGlobalType.Graph.Reach graph.succs [graph.root] x →
-      graph.activeSilentB r (graph.activeNodes r) x = true →
-      ¬ RecGlobalType.Graph.Reach (graph.silentSuccs r (graph.activeNodes r))
-        (graph.silentSuccs r (graph.activeNodes r) x) x := by
-    intro x hx hact
-    unfold RecGlobalType.Graph.activeSilentB at hact
-    simp only [Bool.and_eq_true, List.contains_iff_mem] at hact
-    exact (RecGlobalType.Graph.productiveB_spec graph r).1 hprod x hx hact.1 hact.2
+  have hacyc := RecGlobalType.Graph.acyclic_of_productiveB hprod
   obtain ⟨seen, hseen, hpairs⟩ : ∃ seen : List (Fin graph.size × Fin graph.size),
       (∀ p ∈ seen, ∃ next, graph.localPairCheck r (graph.activeNodes r) p.1 p.2 = some next ∧
         ∀ q ∈ next, q ∈ seen) ∧
@@ -3539,17 +3473,7 @@ private theorem RecGlobalType.Graph.sound_aux {P S L : Type} [DecidableEq P] [De
           have hsf := hself x hx
           rcases RecGlobalType.Graph.sim_head hgood.1 hgood.2 hs with ⟨-, h2⟩ |
             ⟨p, q, u, t', x', h1, h2, hs'⟩ | ⟨p, q, bs, targets, h1, h2, hfw, hbw⟩
-          · exfalso
-            obtain ⟨y, hy, hiy⟩ := (RecGlobalType.Graph.mem_activeNodes graph r x).1 hxa
-            have hnil : graph.succs x = [] := by
-              unfold RecGlobalType.Graph.succs
-              simp [h2]
-            rcases RecGlobalType.Graph.Reach.cases_single hy with rfl | h3
-            · unfold RecGlobalType.Graph.involvedB at hiy
-              simp [h2] at hiy
-            · rw [hnil] at h3
-              obtain ⟨w, hw, -⟩ := RecGlobalType.Graph.reach_iff_exists.1 h3
-              exact List.not_mem_nil hw
+          · exact absurd h2 (RecGlobalType.Graph.head_ne_end_of_active hxa)
           · have hpq : r = p ∨ r = q := by
               unfold RecGlobalType.Graph.silentB at hsil
               simp only [h2, Bool.not_eq_false', Bool.or_eq_true, decide_eq_true_eq] at hsil
@@ -3588,22 +3512,14 @@ private theorem RecGlobalType.Graph.sound_aux {P S L : Type} [DecidableEq P] [De
                 (∀ l, l ∈ bsa.labels ↔ l ∈ ts'.labels) →
                 ∀ l, l ∈ bs.labels ↔ l ∈ ts'.labels := by
               intro bsa ts' hla hlab' l
-              rw [← hlab' l, hla l, ← labelLookup_isSome_iff,
-                RecGlobalType.Branches.mem_labels_iff]
-              constructor
-              · rintro ⟨v, hv⟩
-                obtain ⟨x_l, hxl, -⟩ := hfw l v hv
-                simp [hxl]
-              · intro hsome
-                obtain ⟨x_l, hxl⟩ := Option.isSome_iff_exists.1 hsome
-                obtain ⟨v, hv, -⟩ := hbw l x_l hxl
-                exact ⟨v, hv⟩
+              rw [← hlab' l, hla l]
+              exact RecGlobalType.Graph.sim_choice_labels hfw hbw l
             by_cases hrp : r = p
             · subst hrp
               have hq : q ≠ r := fun hq => hnself ⟨rfl, hq.symm⟩
               obtain ⟨bsa, hbsa, hla, -, hcb⟩ :=
                 ha.hnf_select (RecGlobalType.Graph.localNode_select hxa h2 hq)
-              obtain ⟨ts', hT'', hlab', hcont'⟩ := RecLocalType.treeEq_select haT hbsa
+              obtain ⟨ts', hT'', hlab', hcont'⟩ := RecLocalType.treeEq_choice haT hbsa
               refine .select h1 hq hT'' (hlabels bsa ts' hla hlab') fun l t_l T_l hb hT => ?_
               obtain ⟨x_l, hxl, hs'⟩ := hfw l t_l hb
               obtain ⟨c, hc, hcm⟩ := hcb l x_l hxl
@@ -3616,7 +3532,7 @@ private theorem RecGlobalType.Graph.sound_aux {P S L : Type} [DecidableEq P] [De
               have hp : p ≠ r := fun h => hrp h.symm
               obtain ⟨bsa, hbsa, hla, -, hcb⟩ :=
                 ha.hnf_branch (RecGlobalType.Graph.localNode_branch hxa h2 hp)
-              obtain ⟨ts', hT'', hlab', hcont'⟩ := RecLocalType.treeEq_branch haT hbsa
+              obtain ⟨ts', hT'', hlab', hcont'⟩ := RecLocalType.treeEq_choice haT hbsa
               refine .branch h1 hp hT'' (hlabels bsa ts' hla hlab') fun l t_l T_l hb hT => ?_
               obtain ⟨x_l, hxl, hs'⟩ := hfw l t_l hb
               obtain ⟨c, hc, hcm⟩ := hcb l x_l hxl
@@ -3919,17 +3835,7 @@ private theorem RecGlobalType.Graph.leafCorr {P S L : Type} [DecidableEq P] [Dec
       simpa [List.contains_iff_mem, hxa] using ha
     rcases RecGlobalType.Graph.sim_head hgood.1 hgood.2 hs with ⟨-, h2⟩ |
       ⟨p, q, u, ta', x', h1, h2, hs'⟩ | ⟨p, q, bs, targets, h1, h2, hfw, hbw⟩
-    · exfalso
-      obtain ⟨y, hy, hiy⟩ := (RecGlobalType.Graph.mem_activeNodes graph r a).1 hxa
-      have hnil : graph.succs a = [] := by
-        unfold RecGlobalType.Graph.succs
-        simp [h2]
-      rcases RecGlobalType.Graph.Reach.cases_single hy with rfl | h3
-      · unfold RecGlobalType.Graph.involvedB at hiy
-        simp [h2] at hiy
-      · rw [hnil] at h3
-        obtain ⟨w, hw, -⟩ := RecGlobalType.Graph.reach_iff_exists.1 h3
-        exact List.not_mem_nil hw
+    · exact absurd h2 (RecGlobalType.Graph.head_ne_end_of_active hxa)
     · have hpq : r = p ∨ r = q := by
         unfold RecGlobalType.Graph.silentB at hsil
         simp only [h2, Bool.not_eq_false', Bool.or_eq_true, decide_eq_true_eq] at hsil
@@ -3956,15 +3862,7 @@ private theorem RecGlobalType.Graph.leafCorr {P S L : Type} [DecidableEq P] [Dec
           (∀ l, l ∈ bs.labels ↔ l ∈ tsA.labels) →
           ∀ l, l ∈ targets.map Prod.fst ↔ l ∈ tsA.labels := by
         intro tsA hl l
-        rw [← hl l, ← labelLookup_isSome_iff, RecGlobalType.Branches.mem_labels_iff]
-        constructor
-        · intro hsome
-          obtain ⟨x_l, hxl⟩ := Option.isSome_iff_exists.1 hsome
-          obtain ⟨v, hv, -⟩ := hbw l x_l hxl
-          exact ⟨v, hv⟩
-        · rintro ⟨v, hv⟩
-          obtain ⟨x_l, hxl, -⟩ := hfw l v hv
-          simp [hxl]
+        exact (RecGlobalType.Graph.sim_choice_labels hfw hbw l).symm.trans (hl l)
       by_cases hrp : r = p
       · subst hrp
         have hq : q ≠ r := fun hq => by
@@ -3988,20 +3886,58 @@ private theorem RecGlobalType.Graph.leafCorr {P S L : Type} [DecidableEq P] [Dec
   · exact Or.inl ⟨RecGlobalType.Graph.localNode_of_not_mem hxa,
       RecGlobalType.ProjLeaf.inv_dormant' hpl ((RecGlobalType.Graph.dormant_iff hgood hs r).2 hxa)⟩
 
+section
+
+variable {P S L : Type} [DecidableEq P] [DecidableEq S] [DecidableEq L]
+  {graph : RecGlobalType.Graph P S L} {r : P} {active : List (Fin graph.size)}
+  {a b : Fin graph.size} {d : Bool} {peer p q : P} {Rel : Fin graph.size → Fin graph.size → Prop}
+
+/-- Matching local actions give a bounded worklist containing just the continuation pair. -/
+private theorem RecGlobalType.Graph.localPairCheck_act {u : S} {x y : Fin graph.size}
+    (ha : graph.localNode r active a = some (.act (d, peer, u) x))
+    (hb : graph.localNode r active b = some (.act (d, peer, u) y))
+    (hh : graph.head a = some (.msg p q u x))
+    (hnext : Rel (graph.rep r active x) (graph.rep r active y)) :
+    ∃ next, graph.localPairCheck r active a b = some next ∧
+      next.length ≤ graph.maxOut graph.succs ∧ ∀ pr ∈ next, Rel pr.1 pr.2 := by
+  refine ⟨[(graph.rep r active x, graph.rep r active y)], ?_, ?_, ?_⟩
+  · cases d <;> simp [RecGlobalType.Graph.localPairCheck, ha, hb]
+  · have h := RecGlobalType.Graph.length_le_maxOut graph graph.succs a
+    rw [RecGlobalType.Graph.length_succs_msg hh] at h
+    exact h
+  · simpa using hnext
+
+/-- Matching local choices give a bounded worklist of continuations paired by label. -/
+private theorem RecGlobalType.Graph.localPairCheck_choice {ts ts' : List (L × Fin graph.size)}
+    (ha : graph.localNode r active a = some (.choice (d, peer) ts))
+    (hb : graph.localNode r active b = some (.choice (d, peer) ts'))
+    (hh : graph.head a = some (RecGlobalType.Node.choice p q ts))
+    (hl : ∀ l, l ∈ ts.map Prod.fst ↔ l ∈ ts'.map Prod.fst)
+    (hnext : ∀ l x y, List.lookup l ts = some x → List.lookup l ts' = some y →
+      Rel (graph.rep r active x) (graph.rep r active y)) :
+    ∃ next, graph.localPairCheck r active a b = some next ∧
+      next.length ≤ graph.maxOut graph.succs ∧ ∀ pr ∈ next, Rel pr.1 pr.2 := by
+  refine ⟨(RecType.Graph.labelPairs ts ts').map fun pair =>
+    (graph.rep r active pair.1, graph.rep r active pair.2), ?_, ?_, ?_⟩
+  · cases d <;> simp [RecGlobalType.Graph.localPairCheck, ha, hb, sameLabels_of_iff hl]
+  · have h := RecGlobalType.Graph.length_le_maxOut graph graph.succs a
+    rw [RecGlobalType.Graph.length_succs_choice hh] at h
+    rw [List.length_map]
+    exact (List.length_filterMap_le _ _).trans h
+  · intro pr hpr
+    obtain ⟨⟨x, y⟩, hmem, rfl⟩ := List.mem_map.1 hpr
+    obtain ⟨l, hx, hy⟩ := mem_labelPairs hmem
+    exact hnext l x y hx hy
+
+end
+
 /-- Completeness of plain merging on a bisimilar graph of a projected type. -/
 private theorem RecGlobalType.Graph.mergeB_complete {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] {G : RecGlobalType P S L} {r : P}
     (graph : RecGlobalType.Graph P S L) (hG : G.Good) (hl : G.LabelsValid)
     (hs0 : graph.Sim G graph.root) (hprod : graph.productiveB r = true)
     {T : RecLocalType P S L} (h : RecGlobalType.Projects r G T) : graph.mergeB r = true := by
-  have hacyc : ∀ x, RecGlobalType.Graph.Reach graph.succs [graph.root] x →
-      graph.activeSilentB r (graph.activeNodes r) x = true →
-      ¬ RecGlobalType.Graph.Reach (graph.silentSuccs r (graph.activeNodes r))
-        (graph.silentSuccs r (graph.activeNodes r) x) x := by
-    intro x hx hact
-    unfold RecGlobalType.Graph.activeSilentB at hact
-    simp only [Bool.and_eq_true, List.contains_iff_mem] at hact
-    exact (RecGlobalType.Graph.productiveB_spec graph r).1 hprod x hx hact.1 hact.2
+  have hacyc := RecGlobalType.Graph.acyclic_of_productiveB hprod
   let Rel : Fin graph.size → Fin graph.size → Prop := fun a b =>
     ∃ (ta tb : RecGlobalType P S L) (Ta Tb : RecLocalType P S L),
       RecGlobalType.Graph.Reach graph.succs [graph.root] a ∧
@@ -4052,21 +3988,11 @@ private theorem RecGlobalType.Graph.mergeB_complete {P S L : Type} [DecidableEq 
       · rw [hTb] at hB3
         simp only [RecType.act.injEq, Prod.mk.injEq, and_assoc, true_and] at hB3
         obtain ⟨rfl, rfl, rfl⟩ := hB3
-        refine ⟨[(graph.rep r (graph.activeNodes r) x, graph.rep r (graph.activeNodes r) y)],
-          ?_, ?_, ?_⟩
-        · unfold RecGlobalType.Graph.localPairCheck
-          rw [hA1, hB1]
-          simp
-        · have := RecGlobalType.Graph.length_le_maxOut graph graph.succs a
-          rw [RecGlobalType.Graph.length_succs_msg hA2] at this
-          simpa using this
-        · intro pr hpr
-          rw [List.mem_singleton] at hpr
-          subst hpr
-          exact hcont x y ta' tb' Ta' Tb' (.step hra (RecGlobalType.Graph.mem_succs.2
-            (Or.inl ⟨_, _, _, hA2⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
-            (Or.inl ⟨_, _, _, hB2⟩))) (RecGlobalType.canReach_obsEdge hta hA4)
-            (RecGlobalType.canReach_obsEdge htb hB4) hA5 hB5 hA6 hB6 hTT
+        refine RecGlobalType.Graph.localPairCheck_act hA1 hB1 hA2 ?_
+        exact hcont x y ta' tb' Ta' Tb' (.step hra (RecGlobalType.Graph.mem_succs.2
+          (Or.inl ⟨_, _, _, hA2⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
+          (Or.inl ⟨_, _, _, hB2⟩))) (RecGlobalType.canReach_obsEdge hta hA4)
+          (RecGlobalType.canReach_obsEdge htb hB4) hA5 hB5 hA6 hB6 hTT
       all_goals (rw [hTb] at hB3; cases hB3)
     · obtain ⟨Tb', hTb, hTT⟩ := RecLocalType.treeEq_recv hT hA3
       rcases RecGlobalType.Graph.leafCorr hsb hgb hsimB hpb with ⟨-, hB2⟩ |
@@ -4079,23 +4005,13 @@ private theorem RecGlobalType.Graph.mergeB_complete {P S L : Type} [DecidableEq 
       · rw [hTb] at hB3
         simp only [RecType.act.injEq, Prod.mk.injEq, and_assoc, true_and] at hB3
         obtain ⟨rfl, rfl, rfl⟩ := hB3
-        refine ⟨[(graph.rep r (graph.activeNodes r) x, graph.rep r (graph.activeNodes r) y)],
-          ?_, ?_, ?_⟩
-        · unfold RecGlobalType.Graph.localPairCheck
-          rw [hA1, hB1]
-          simp
-        · have := RecGlobalType.Graph.length_le_maxOut graph graph.succs a
-          rw [RecGlobalType.Graph.length_succs_msg hA2] at this
-          simpa using this
-        · intro pr hpr
-          rw [List.mem_singleton] at hpr
-          subst hpr
-          exact hcont x y ta' tb' Ta' Tb' (.step hra (RecGlobalType.Graph.mem_succs.2
-            (Or.inl ⟨_, _, _, hA2⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
-            (Or.inl ⟨_, _, _, hB2⟩))) (RecGlobalType.canReach_obsEdge hta hA4)
-            (RecGlobalType.canReach_obsEdge htb hB4) hA5 hB5 hA6 hB6 hTT
+        refine RecGlobalType.Graph.localPairCheck_act hA1 hB1 hA2 ?_
+        exact hcont x y ta' tb' Ta' Tb' (.step hra (RecGlobalType.Graph.mem_succs.2
+          (Or.inl ⟨_, _, _, hA2⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
+          (Or.inl ⟨_, _, _, hB2⟩))) (RecGlobalType.canReach_obsEdge hta hA4)
+          (RecGlobalType.canReach_obsEdge htb hB4) hA5 hB5 hA6 hB6 hTT
       all_goals (rw [hTb] at hB3; cases hB3)
-    · obtain ⟨tsB', hTb, hlabT, hcontT⟩ := RecLocalType.treeEq_select hT hA3
+    · obtain ⟨tsB', hTb, hlabT, hcontT⟩ := RecLocalType.treeEq_choice hT hA3
       rcases RecGlobalType.Graph.leafCorr hsb hgb hsimB hpb with ⟨-, hB2⟩ |
         ⟨_, _, _, _, _, -, -, hB3, -⟩ | ⟨_, _, _, _, _, -, -, hB3, -⟩ |
         ⟨q', ts', tsB, hB1, hB2, hB3, hB4, hB5⟩ | ⟨_, _, _, -, -, hB3, -⟩
@@ -4108,36 +4024,19 @@ private theorem RecGlobalType.Graph.mergeB_complete {P S L : Type} [DecidableEq 
       · rw [hTb] at hB3
         simp only [RecType.choice.injEq, Prod.mk.injEq, true_and] at hB3
         obtain ⟨rfl, rfl⟩ := hB3
-        have hsame : RecType.Graph.sameLabels ts ts' = true :=
-          sameLabels_of_iff fun l => (hA4 l).trans ((hlabT l).trans (hB4 l).symm)
-        refine ⟨(RecType.Graph.labelPairs ts ts').map fun pair => (graph.rep r (graph.activeNodes
-            r) pair.1,
-          graph.rep r (graph.activeNodes r) pair.2), ?_, ?_, ?_⟩
-        · unfold RecGlobalType.Graph.localPairCheck
-          rw [hA1, hB1]
-          simp [hsame]
-        · have h1 := RecGlobalType.Graph.length_le_maxOut graph graph.succs a
-          rw [RecGlobalType.Graph.length_succs_choice hA2] at h1
-          have h2 : (RecType.Graph.labelPairs ts ts').length ≤ ts.length :=
-              List.length_filterMap_le _ _
-          simp only [List.length_map]
-          omega
-        · intro pr hpr
-          obtain ⟨⟨t1, t2⟩, hmem, rfl⟩ := List.mem_map.1 hpr
-          obtain ⟨l, hl1, hl2⟩ := mem_labelPairs hmem
-          obtain ⟨TA_l, hTA⟩ := (RecLocalType.Branches.mem_labels_iff _ l).1 ((hA4 l).1
-            ((labelLookup_isSome_iff l ts).1 (by simp [hl1])))
-          obtain ⟨TB_l, hTB⟩ := (RecLocalType.Branches.mem_labels_iff _ l).1 ((hB4 l).1
-            ((labelLookup_isSome_iff l ts').1 (by simp [hl2])))
-          obtain ⟨tl1, he1, hs1, hp1⟩ := hA5 l t1 TA_l hl1 hTA
-          obtain ⟨tl2, he2, hs2, hp2⟩ := hB5 l t2 TB_l hl2 hTB
-          exact hcont t1 t2 tl1 tl2 TA_l TB_l (.step hra (RecGlobalType.Graph.mem_succs.2
-            (Or.inr ⟨_, _, _, _, hA2, hl1⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
-            (Or.inr ⟨_, _, _, _, hB2, hl2⟩))) (RecGlobalType.canReach_obsEdge hta he1)
-            (RecGlobalType.canReach_obsEdge htb he2) hs1 hs2 hp1 hp2 (hcontT l TA_l TB_l hTA hTB)
+        refine RecGlobalType.Graph.localPairCheck_choice hA1 hB1 hA2
+          (fun l => (hA4 l).trans ((hlabT l).trans (hB4 l).symm)) fun l t1 t2 hl1 hl2 => ?_
+        obtain ⟨TA_l, hTA⟩ := RecLocalType.Branches.lookup_of_target hA4 hl1
+        obtain ⟨TB_l, hTB⟩ := RecLocalType.Branches.lookup_of_target hB4 hl2
+        obtain ⟨tl1, he1, hs1, hp1⟩ := hA5 l t1 TA_l hl1 hTA
+        obtain ⟨tl2, he2, hs2, hp2⟩ := hB5 l t2 TB_l hl2 hTB
+        exact hcont t1 t2 tl1 tl2 TA_l TB_l (.step hra (RecGlobalType.Graph.mem_succs.2
+          (Or.inr ⟨_, _, _, _, hA2, hl1⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
+          (Or.inr ⟨_, _, _, _, hB2, hl2⟩))) (RecGlobalType.canReach_obsEdge hta he1)
+          (RecGlobalType.canReach_obsEdge htb he2) hs1 hs2 hp1 hp2 (hcontT l TA_l TB_l hTA hTB)
       · rw [hTb] at hB3
         cases hB3
-    · obtain ⟨tsB', hTb, hlabT, hcontT⟩ := RecLocalType.treeEq_branch hT hA3
+    · obtain ⟨tsB', hTb, hlabT, hcontT⟩ := RecLocalType.treeEq_choice hT hA3
       rcases RecGlobalType.Graph.leafCorr hsb hgb hsimB hpb with ⟨-, hB2⟩ |
         ⟨_, _, _, _, _, -, -, hB3, -⟩ | ⟨_, _, _, _, _, -, -, hB3, -⟩ |
         ⟨_, _, _, -, -, hB3, -⟩ | ⟨p', ts', tsB, hB1, hB2, hB3, hB4, hB5⟩
@@ -4152,33 +4051,16 @@ private theorem RecGlobalType.Graph.mergeB_complete {P S L : Type} [DecidableEq 
       · rw [hTb] at hB3
         simp only [RecType.choice.injEq, Prod.mk.injEq, true_and] at hB3
         obtain ⟨rfl, rfl⟩ := hB3
-        have hsame : RecType.Graph.sameLabels ts ts' = true :=
-          sameLabels_of_iff fun l => (hA4 l).trans ((hlabT l).trans (hB4 l).symm)
-        refine ⟨(RecType.Graph.labelPairs ts ts').map fun pair => (graph.rep r (graph.activeNodes
-            r) pair.1,
-          graph.rep r (graph.activeNodes r) pair.2), ?_, ?_, ?_⟩
-        · unfold RecGlobalType.Graph.localPairCheck
-          rw [hA1, hB1]
-          simp [hsame]
-        · have h1 := RecGlobalType.Graph.length_le_maxOut graph graph.succs a
-          rw [RecGlobalType.Graph.length_succs_choice hA2] at h1
-          have h2 : (RecType.Graph.labelPairs ts ts').length ≤ ts.length :=
-              List.length_filterMap_le _ _
-          simp only [List.length_map]
-          omega
-        · intro pr hpr
-          obtain ⟨⟨t1, t2⟩, hmem, rfl⟩ := List.mem_map.1 hpr
-          obtain ⟨l, hl1, hl2⟩ := mem_labelPairs hmem
-          obtain ⟨TA_l, hTA⟩ := (RecLocalType.Branches.mem_labels_iff _ l).1 ((hA4 l).1
-            ((labelLookup_isSome_iff l ts).1 (by simp [hl1])))
-          obtain ⟨TB_l, hTB⟩ := (RecLocalType.Branches.mem_labels_iff _ l).1 ((hB4 l).1
-            ((labelLookup_isSome_iff l ts').1 (by simp [hl2])))
-          obtain ⟨tl1, he1, hs1, hp1⟩ := hA5 l t1 TA_l hl1 hTA
-          obtain ⟨tl2, he2, hs2, hp2⟩ := hB5 l t2 TB_l hl2 hTB
-          exact hcont t1 t2 tl1 tl2 TA_l TB_l (.step hra (RecGlobalType.Graph.mem_succs.2
-            (Or.inr ⟨_, _, _, _, hA2, hl1⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
-            (Or.inr ⟨_, _, _, _, hB2, hl2⟩))) (RecGlobalType.canReach_obsEdge hta he1)
-            (RecGlobalType.canReach_obsEdge htb he2) hs1 hs2 hp1 hp2 (hcontT l TA_l TB_l hTA hTB)
+        refine RecGlobalType.Graph.localPairCheck_choice hA1 hB1 hA2
+          (fun l => (hA4 l).trans ((hlabT l).trans (hB4 l).symm)) fun l t1 t2 hl1 hl2 => ?_
+        obtain ⟨TA_l, hTA⟩ := RecLocalType.Branches.lookup_of_target hA4 hl1
+        obtain ⟨TB_l, hTB⟩ := RecLocalType.Branches.lookup_of_target hB4 hl2
+        obtain ⟨tl1, he1, hs1, hp1⟩ := hA5 l t1 TA_l hl1 hTA
+        obtain ⟨tl2, he2, hs2, hp2⟩ := hB5 l t2 TB_l hl2 hTB
+        exact hcont t1 t2 tl1 tl2 TA_l TB_l (.step hra (RecGlobalType.Graph.mem_succs.2
+          (Or.inr ⟨_, _, _, _, hA2, hl1⟩))) (.step hrb (RecGlobalType.Graph.mem_succs.2
+          (Or.inr ⟨_, _, _, _, hB2, hl2⟩))) (RecGlobalType.canReach_obsEdge hta he1)
+          (RecGlobalType.canReach_obsEdge htb he2) hs1 hs2 hp1 hp2 (hcontT l TA_l TB_l hTA hTB)
   simp only [RecGlobalType.Graph.mergeB]
   apply RecGlobalType.Graph.localExplore_complete graph _ Rel (graph.maxOut graph.succs) hclosed
   · intro pr hpr
@@ -4890,7 +4772,7 @@ private theorem GlobalType.claimA {P S L : Type} [DecidableEq P] [DecidableEq S]
           cases h
         · rw [ite_eq_right h2] at h
           obtain ⟨ts, hts, rfl⟩ := Option.map_eq_some_iff.1 h
-          obtain ⟨tsB, hB', hlab, hcont⟩ := RecLocalType.treeEq_select hB rfl
+          obtain ⟨tsB, hB', hlab, hcont⟩ := RecLocalType.treeEq_choice hB rfl
           obtain ⟨hl1, hl2⟩ := GlobalType.Branches.projectBranches_spec hts
           refine .select rfl (fun hq => h2 hq.symm) hB' (fun l => ?_) fun l G_l B_l hG hBl => ?_
           · rw [GlobalType.Branches.labels_toRec, ← hl1, ← LocalType.Branches.labels_toRec]
@@ -4908,7 +4790,7 @@ private theorem GlobalType.claimA {P S L : Type} [DecidableEq P] [DecidableEq S]
         · rw [ite_eq_left h3] at h
           subst h3
           obtain ⟨ts, hts, rfl⟩ := Option.map_eq_some_iff.1 h
-          obtain ⟨tsB, hB', hlab, hcont⟩ := RecLocalType.treeEq_branch hB rfl
+          obtain ⟨tsB, hB', hlab, hcont⟩ := RecLocalType.treeEq_choice hB rfl
           obtain ⟨hl1, hl2⟩ := GlobalType.Branches.projectBranches_spec hts
           refine .branch rfl (fun hp => h1 hp.symm) hB' (fun l => ?_) fun l G_l B_l hG hBl => ?_
           · rw [GlobalType.Branches.labels_toRec, ← hl1, ← LocalType.Branches.labels_toRec]

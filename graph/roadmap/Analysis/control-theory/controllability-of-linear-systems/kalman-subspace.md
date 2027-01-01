@@ -1,6 +1,6 @@
 # Kalman subspace
 
-Let $E$ and $U$ be real inner product spaces, let $A : E \to E$ and $B : U \to E$ be bounded linear maps, and let $n = \dim E$ when $E$ is finite-dimensional and $n = 0$ otherwise. The **Kalman subspace** of $(A, B)$ is
+Let $E$ and $U$ be real normed spaces, let $A : E \to E$ and $B : U \to E$ be bounded linear maps, and let $n = \dim E$ when $E$ is finite-dimensional and $n = 0$ otherwise. The **Kalman subspace** of $(A, B)$ is
 
 $$\operatorname{Span} \{ A^i B u : u \in U, \ 0 \le i < n \},$$
 

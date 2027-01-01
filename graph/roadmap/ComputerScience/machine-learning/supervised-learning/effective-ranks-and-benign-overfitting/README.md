@@ -14,6 +14,10 @@ relations between them (their Lemma 5).
 - [$R_k \le r_k^2$](eff-rank-large-le-eff-rank-sq.md)
 - [Benign overfitting of minimum-norm interpolation in linear regression](benign-overfitting-of-minimum-norm-interpolation-in-linear-r.md)
 - [Proportional-limit random-feature and kernel regression asymptotics](proportional-random-features-and-kernel-asymptotics/README.md)
+- [Hilbert-space linear regression with independent sub-Gaussian coordinates](hilbert-linear-regression-model.md)
+- [First tail meeting the effective-rank threshold](effective-rank-cutoff.md)
+- [The effective-rank cutoff minimizes the trace-bound objective](trace-bound-cutoff-minimization.md)
+- [Benign covariance sequence](benign-covariance-sequence.md)
 
 ## Supporting lemmas
 

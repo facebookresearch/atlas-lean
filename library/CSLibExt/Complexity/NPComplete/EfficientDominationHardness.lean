@@ -15,7 +15,7 @@ import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.VerifierSpec
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.MapFirst
 import MathlibExt.Computability.TuringMachine.Iteration
@@ -336,20 +336,6 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize)
 
 private def unary (n : ℕ) := List.replicate n false
 
-private theorem polyBinary : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-  apply Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := EmitSS.K.A)
-    (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done)
-    (Equiv.refl Bool) _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-  intro x
-  let input := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A
-    (x.map fun _ => EmitSS.U)
-  obtain ⟨w, out, run, result, -⟩ := UnaryNat.run_raw x.length [] false input
-    (by simp [input, TM2Program.cnt]) (by simp [input]) (by simp [input]) (by simp [input])
-    (by simp [input])
-  refine ⟨w, out, ?_, ?_⟩
-  · simpa [UnaryNat.component, input] using run
-  · simpa [UnaryNat.component] using result
-
 private def PN (f : Bits → ℕ) := IsPolyTime (fun s => unary (f s))
 
 private theorem pn_len {f : Bits → Bits} (hf : IsPolyTime f) : PN (fun s => (f s).length) := by
@@ -370,7 +356,7 @@ private theorem PN.triple {f : Bits → ℕ} (hf : PN f) : PN (fun s => 3 * f s)
 
 private theorem PN.bin {f : Bits → ℕ} (hf : PN f) : IsPolyTime (fun s => encodeNat (f s)) := by
   unfold PN at hf
-  simpa [Function.comp_def, unary] using hf.comp polyBinary
+  simpa [Function.comp_def, unary] using hf.comp polyLength
 
 open Cslib.Complexity.PermutationConsensus.BlockMedianInternal.Machine.WireSemantics
   renaming encode_append → enc_append
@@ -623,7 +609,7 @@ private def run (q : Polynomial ℕ) (s : Bits) :=
 private theorem polyRun (q : Polynomial ℕ) : IsPolyTime (run q) := by
   have hId : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime bitEncode⟩
   have ht : IsPolyTime (tape q) := polyPack (polyPack hId (polyConst [false])) (polySize (budget q))
-  have hf : IsPolyTime finish := polyPack ((polyAfterFrame.comp polyFirstFrame).comp polyBinary)
+  have hf : IsPolyTime finish := polyPack ((polyAfterFrame.comp polyFirstFrame).comp polyLength)
     (polyAfterFrame.comp polyAfterFrame)
   have hi := polyTick.iterate 0 (fun s => by simp [length_bitEncode_bits, tick_length])
   exact ((ht.comp hi).comp polyFirstFrame).comp hf

@@ -24,7 +24,7 @@ Here $\Gamma$ denotes Euler's gamma function. The transform uses the ordinary Le
 
 ## Expansion
 
-State the scaled log-integral limit at small positive Laplace parameter and the Laplace–Stieltjes Tauberian step for a nondecreasing renewal function. The direct Karamata integral theorem does not replace the Laplace–Stieltjes step.
+State the Laplace–Stieltjes Tauberian implication for the nondecreasing renewal function $U$, with the unit atom at zero included in $dU$: from $\int_{[0,\infty)}e^{-\lambda y}\,dU(y)\sim(a\lambda)^{-\mu/2}$ as $\lambda\downarrow0$, deduce $U(y)\sim y^{\mu/2}/[a^{\mu/2}\Gamma(1+\mu/2)]$ as $y\to\infty$. The direct Karamata integral theorem does not replace this implication.
 
 ## Depends on
 
@@ -36,7 +36,9 @@ State the scaled log-integral limit at small positive Laplace parameter and the 
 
 ## Proof depends on
 
+
 - [Pollaczek–Spitzer transform of the ascending ladder renewal function](pollaczek-spitzer-ladder-renewal-transform.md)
+- [Scaled log-integral limit for a symmetric Lévy-flight increment law](levy-scaled-log-integral-limit.md)
 
 ## Sources
 

@@ -23,7 +23,6 @@ import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -119,6 +118,17 @@ private theorem ev_mul_pred (m : ℤ) : Even (m * (m - 1)) := by
   rcases h with h | h
   · exact Dvd.dvd.mul_right (by omega : (2 : ℤ) ∣ m) _
   · exact Dvd.dvd.mul_left (by omega : (2 : ℤ) ∣ m - 1) _
+
+/-- Eight times the triangular number `m (m + 1) / 2`, plus one, is `(2 m + 1) ^ 2`. -/
+private theorem eight_mul_triangular_add_one (m : ℕ) :
+    8 * (m * (m + 1) / 2) + 1 = (2 * m + 1) ^ 2 := by
+  linear_combination 4 * Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self m)
+
+/-- For odd `p`, eight times `(p ^ 2 - 1) / 8`, plus one, is `p ^ 2`. -/
+private theorem eight_mul_sq_sub_one_div_add_one {p : ℕ} (hodd : Odd p) :
+    8 * ((p ^ 2 - 1) / 8) + 1 = p ^ 2 := by
+  rw [Nat.mul_div_cancel' (Nat.eight_dvd_sq_sub_one_of_odd hodd),
+    Nat.sub_add_cancel (Nat.pow_pos hodd.pos)]
 
 /-! ## The `ψ` summand is a triangular power of `q`. -/
 
@@ -460,65 +470,19 @@ private theorem caseB_exp (p t r a j k : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd 
     ring
   exact tri_exp_general p k (-1 - (a : ℤ)) j hodd (by omega) hJ
 
-/-- Combine doubled middle-class equations into a triangular identity. -/
-private theorem inr_combine {C Ta Tj P2n : ℕ} {P8 P2 PTa Q : ℤ}
-    (h8c : (8 : ℤ) * (C : ℤ) = P8)
-    (hTa : (2 : ℤ) * (Ta : ℤ) = PTa)
-    (h8Tj : (8 : ℤ) * (Tj : ℤ) = Q)
-    (hP2 : ((P2n : ℕ) : ℤ) = P2)
-    (hpoly : P8 + 4 * P2 * PTa - Q = 0) :
-    C + P2n * Ta = Tj := by
-  have h8 : (8 : ℤ) * ((C + P2n * Ta : ℕ) : ℤ) = (8 : ℤ) * ((Tj : ℕ) : ℤ) := by
-    push_cast
-    linear_combination h8c + (4 * P2) * hTa - h8Tj + (8 * (Ta : ℤ)) * hP2 + hpoly
-  have hEq : ((C + P2n * Ta : ℕ) : ℤ) = ((Tj : ℕ) : ℤ) := by
-    linarith
-  exact Nat.cast_injective hEq
-
 /-- The middle-class exponent is triangular. -/
 private theorem inrExpEq (p t a j : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd p)
     (hj : p * a + t = j) :
     (p ^ 2 - 1) / 8 + p ^ 2 * (a * (a + 1) / 2) = j * (j + 1) / 2 := by
-  have hp1 : 1 ≤ p := by omega
-  have hle1 : 1 ≤ p ^ 2 := by
-    calc (1 : ℕ) = 1 ^ 2 := by ring
-      _ ≤ p ^ 2 := Nat.pow_le_pow_left hp1 2
-  have hdiv8 : 8 ∣ p ^ 2 - 1 := Nat.eight_dvd_sq_sub_one_of_odd hodd
-  have hmul8 : 8 * ((p ^ 2 - 1) / 8) = p ^ 2 - 1 := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel hdiv8
-  have h8c : (8 : ℤ) * (((p ^ 2 - 1) / 8 : ℕ) : ℤ) = (p : ℤ) ^ 2 - 1 := by
-    have hcast := congrArg (Nat.cast : ℕ → ℤ) hmul8
-    rw [Nat.cast_sub hle1] at hcast
-    push_cast at hcast
-    exact hcast
-  have hTa : (2 : ℤ) * ((a * (a + 1) / 2 : ℕ) : ℤ)
-      = (a : ℤ) * ((a : ℤ) + 1) := by
-    exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self a)
-  have hTj : (2 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
-      = (j : ℤ) * ((j : ℤ) + 1) := by
-    exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self j)
-  have hjZ : ((j : ℕ) : ℤ) = (p : ℤ) * (a : ℤ) + (t : ℤ) := by
-    have h := congrArg (Nat.cast : ℕ → ℤ) hj.symm
-    push_cast at h
-    exact h
-  have h2t : (2 : ℤ) * ((t : ℕ) : ℤ) + 1 = ((p : ℕ) : ℤ) := by
-    have h := congrArg (Nat.cast : ℕ → ℤ) hpt.symm
-    push_cast at h
-    exact h
-  have h2j1 : (2 : ℤ) * ((j : ℕ) : ℤ) + 1
-      = (p : ℤ) * (2 * (a : ℤ) + 1) := by
-    linear_combination 2 * hjZ + h2t
-  have h8Tj : (8 : ℤ) * ((j * (j + 1) / 2 : ℕ) : ℤ)
-      = ((p : ℤ) * (2 * (a : ℤ) + 1)) ^ 2 - 1 := by
-    linear_combination 4 * hTj
-      + (2 * ((j : ℕ) : ℤ) + 1 + (p : ℤ) * (2 * (a : ℤ) + 1)) * h2j1
-  have hP2 : (((p ^ 2 : ℕ)) : ℤ) = (p : ℤ) ^ 2 := by norm_cast
-  have hpoly : ((p : ℤ) ^ 2 - 1)
-      + 4 * ((p : ℤ) ^ 2) * ((a : ℤ) * ((a : ℤ) + 1))
-      - (((p : ℤ) * (2 * (a : ℤ) + 1)) ^ 2 - 1) = 0 := by
-    ring
-  exact inr_combine h8c hTa h8Tj hP2 hpoly
+  have h2j1 : 2 * j + 1 = p * (2 * a + 1) := by
+    linear_combination 2 * hj.symm + hpt.symm
+  have hT := eight_mul_triangular_add_one j
+  rw [h2j1] at hT
+  have h8 : 8 * ((p ^ 2 - 1) / 8 + p ^ 2 * (a * (a + 1) / 2)) + 1
+      = 8 * (j * (j + 1) / 2) + 1 := by
+    linear_combination eight_mul_sq_sub_one_div_add_one hodd
+      + p ^ 2 * eight_mul_triangular_add_one a + hT.symm
+  omega
 
 /-- Case `r = t`: the middle-class exponent is triangular. -/
 private theorem caseC_exp (p t a j : ℕ) (n' : ℤ) (hpt : p = 2 * t + 1)
@@ -676,70 +640,17 @@ private theorem dissectionEq (p t : ℕ) (hpt : p = 2 * t + 1) (hodd : Odd p)
 
 /-! ## The congruence part. -/
 
-private theorem two_dvd_sq_add_self (m : ℕ) : 2 ∣ m ^ 2 + m := by
-  obtain ⟨t, ht⟩ := Nat.even_mul_succ_self m
-  refine ⟨t, ?_⟩
-  have hring : m ^ 2 + m = m * (m + 1) := by ring
-  rw [hring, ht]
-  ring
-
 private theorem cong_part (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
     ∀ m ≤ (p - 3) / 2, ¬ (m ^ 2 + m) / 2 ≡ (p ^ 2 - 1) / 8 [MOD p] := by
-  have hp3 : 3 ≤ p := by
-    have h2 := hp.two_le
-    omega
-  have h8 : 8 ∣ p ^ 2 - 1 :=
-    Nat.eight_dvd_sq_sub_one_of_odd (hp.odd_of_ne_two hp2)
-  have h8eq : 8 * ((p ^ 2 - 1) / 8) = p ^ 2 - 1 := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel h8
-  have hfact : Fact p.Prime := ⟨hp⟩
   intro m hm hcon
-  have h2 : 2 ∣ m ^ 2 + m := two_dvd_sq_add_self m
-  have h2eq : 2 * ((m ^ 2 + m) / 2) = m ^ 2 + m := by
-    rw [mul_comm]
-    exact Nat.div_mul_cancel h2
-  have hcast : (Nat.cast (((m ^ 2 + m) / 2 : ℕ)) : ZMod p)
-      = (Nat.cast (((p ^ 2 - 1) / 8 : ℕ)) : ZMod p) :=
-    (ZMod.natCast_eq_natCast_iff _ _ _).mpr hcon
-  have h8c : (8 : ZMod p) * (Nat.cast (((p ^ 2 - 1) / 8 : ℕ)) : ZMod p)
-      = (Nat.cast ((p ^ 2 - 1 : ℕ)) : ZMod p) := by
-    have h := congrArg (Nat.cast : ℕ → ZMod p) h8eq
-    simpa [Nat.cast_mul] using h
-  have h2c : (2 : ZMod p) * (Nat.cast (((m ^ 2 + m) / 2 : ℕ)) : ZMod p)
-      = (Nat.cast ((m ^ 2 + m : ℕ)) : ZMod p) := by
-    have h := congrArg (Nat.cast : ℕ → ZMod p) h2eq
-    simpa [Nat.cast_mul] using h
-  have hp0 : (p : ZMod p) = 0 := ZMod.natCast_self p
-  have h1 : 1 ≤ p ^ 2 := by
-    have h := Nat.pow_le_pow_left hp.one_lt.le 2
-    simpa using h
-  have hkey : (4 : ZMod p) * ((m ^ 2 + m : ℕ) : ZMod p) = -1 := by
-    have h8cc := congrArg (fun x : ZMod p => 8 * x) hcast
-    have h8X : (8 : ZMod p) * (Nat.cast (((m ^ 2 + m) / 2 : ℕ)) : ZMod p)
-        = 4 * ((m ^ 2 + m : ℕ) : ZMod p) := by
-      linear_combination 4 * h2c
-    have h8Y : (8 : ZMod p) * (Nat.cast (((p ^ 2 - 1) / 8 : ℕ)) : ZMod p) = -1 := by
-      rw [h8c, Nat.cast_sub h1]
-      push_cast
-      rw [hp0]
-      ring
-    rw [h8X, h8Y] at h8cc
-    exact h8cc
-  have hsq : ((2 * (m : ZMod p) + 1) ^ 2) = 0 := by
-    have hpush : ((m ^ 2 + m : ℕ) : ZMod p) = (m : ZMod p) ^ 2 + (m : ZMod p) := by
-      push_cast
-      ring
-    rw [hpush] at hkey
-    linear_combination hkey
-  have hsqN : p ∣ (2 * m + 1) ^ 2 := by
-    have hcast2 : ((((2 * m + 1) ^ 2 : ℕ)) : ZMod p) = 0 := by
-      push_cast
-      linear_combination hsq
-    exact (ZMod.natCast_eq_zero_iff _ _).mp hcast2
-  have hdvd : p ∣ 2 * m + 1 := hp.dvd_of_dvd_pow hsqN
-  have hpos : 0 < 2 * m + 1 := by omega
-  have hle : p ≤ 2 * m + 1 := Nat.le_of_dvd hpos hdvd
+  rw [show m ^ 2 + m = m * (m + 1) by ring] at hcon
+  have h := (hcon.mul_left 8).add_right 1
+  rw [eight_mul_triangular_add_one,
+    eight_mul_sq_sub_one_div_add_one (hp.odd_of_ne_two hp2)] at h
+  have hdvd : p ∣ 2 * m + 1 :=
+    hp.dvd_of_dvd_pow ((h.dvd_iff dvd_rfl).mpr (dvd_pow_self p two_ne_zero))
+  have hle : p ≤ 2 * m + 1 := Nat.le_of_dvd (by omega) hdvd
+  have h2 := hp.two_le
   omega
 
 /-! ## Main theorem. -/

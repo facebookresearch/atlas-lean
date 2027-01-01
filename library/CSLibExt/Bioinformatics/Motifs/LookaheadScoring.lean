@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.Motifs.GoodWord
 public import CSLibExt.Algorithms.Lean.DataStructures.SuffixArray
 public import Cslib.Algorithms.Lean.TimeM
+import CSLibExt.Bioinformatics.Indexing.SuffixArraySearch
 
 /-!
 # Lookahead scoring for PSSM matching
@@ -482,68 +483,12 @@ private lemma skipChain_spec (S : List α) (L j : ℕ) :
     exact h hj
 
 omit [Fintype α] [Nonempty α] in
-private lemma getD_adjLcp (S : List α) :
-    ∀ (l : List ℕ) (t : ℕ) (ht : t + 1 < l.length),
-      (adjLcp S l).getD t 0 = lcp (suffix S l[t]) (suffix S l[t + 1])
-  | [], t, ht => by simp at ht
-  | [_], t, ht => by simp at ht
-  | i :: j :: rest, 0, _ => by simp [adjLcp]
-  | i :: j :: rest, t + 1, ht => by
-    simp only [adjLcp, List.getD_cons_succ, List.getElem_cons_succ]
-    exact getD_adjLcp S (j :: rest) t (by simpa using ht)
-
-omit [Fintype α] [Nonempty α] in
 private lemma esaLcp_eq (S : List α) {r : ℕ} (hr0 : 0 < r) (hr : r < S.length) :
     esaLcp S r = lcp (suffix S ((suffixArray S)[r - 1]'(by simp; omega)))
       (suffix S ((suffixArray S)[r]'(by simpa using hr))) := by
-  rw [esaLcp, lcpArray, getD_adjLcp S _ (r - 1) (by simp; omega)]
-  simp only [show r ≠ 0 by omega, ↓reduceIte]
-  congr 3
-  omega
-
-omit [Fintype α] [Nonempty α] in
-private lemma cons_le_cons {a b : α} {x y : List α} (h : a :: x ≤ b :: y) :
-    a < b ∨ a = b ∧ x ≤ y := by
-  rcases le_iff_lt_or_eq.1 h with h | h
-  · change List.Lex (· < ·) (a :: x) (b :: y) at h
-    cases h with
-    | cons h => exact Or.inr ⟨rfl, le_of_lt h⟩
-    | rel h => exact Or.inl h
-  · injection h with h1 h2
-    exact Or.inr ⟨h1, h2.le⟩
-
-omit [Fintype α] [Nonempty α] in
-private lemma not_cons_le_nil (a : α) (x : List α) : ¬a :: x ≤ [] := by
-  intro h
-  rcases le_iff_lt_or_eq.1 h with h | h
-  · change List.Lex (· < ·) (a :: x) [] at h
-    cases h
-  · exact List.cons_ne_nil a x h
-
-omit [Fintype α] [Nonempty α] in
--- Between two lists that share their first `L` letters, every list in lexicographic order
--- shares them too.
-private lemma take_eq_of_le_of_le : ∀ (L : ℕ) {x y z : List α}, x ≤ y → y ≤ z →
-    L ≤ x.length → x.take L = z.take L → y.take L = x.take L
-  | 0, _, _, _, _, _, _, _ => by simp
-  | L + 1, x, y, z, hxy, hyz, hx, htake => by
-    obtain ⟨a, x', rfl⟩ := List.exists_cons_of_length_pos (by omega : 0 < x.length)
-    cases z with
-    | nil => simp at htake
-    | cons c z' =>
-      simp only [List.take_succ_cons, List.cons.injEq] at htake
-      obtain ⟨rfl, htake⟩ := htake
-      cases y with
-      | nil => exact absurd hxy (not_cons_le_nil a x')
-      | cons b y' =>
-        rcases cons_le_cons hxy with hab | ⟨rfl, hxy'⟩
-        · rcases cons_le_cons hyz with hba | ⟨rfl, -⟩
-          · exact absurd (hab.trans hba) (lt_irrefl _)
-          · exact absurd hab (lt_irrefl _)
-        · rcases cons_le_cons hyz with hba | ⟨-, hyz'⟩
-          · exact absurd hba (lt_irrefl _)
-          · simp only [List.take_succ_cons,
-              take_eq_of_le_of_le L hxy' hyz' (by simpa using hx) htake]
+  rw [esaLcp, ite_eq_right hr0.ne', lcpArray]
+  simpa only [List.getElem_eq_getD 0, Nat.sub_add_cancel hr0] using
+    getD_adjLcp_eq_lcp S (suffixArray S) (r - 1) (by simp; omega)
 
 omit [Fintype α] [Nonempty α] [LinearOrder α] in
 private lemma length_le_of_take_eq {L : ℕ} {x y : List α} (hL : L ≤ x.length)
@@ -688,9 +633,7 @@ private lemma esaSearch_eq [NeZero m] (M : Fin m → α → ℝ) (th : ℝ) (S :
     esaSearch M th S = (suffixArray S).filter fun p => decide (IsMatch M th S p) := by
   rw [esaSearch, esaSearchFrom_eq M th S _ 0 rfl, List.drop_zero]
 
-private lemma getD_eq_getElem' (l : List ℕ) {r : ℕ} (h : r < l.length) : l.getD r 0 = l[r] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-
+open Cslib.Bioinformatics.Indexing.SuffixArraySearch (take_le_take) in
 omit [Fintype α] [Nonempty α] in
 -- The ranks `r ≥ i` whose suffixes share the first `L` letters of the suffix at rank `i` are
 -- exactly those below the rank that the skip chain reaches from `i + 1`.
@@ -701,7 +644,7 @@ private lemma take_suffix_eq_iff (S : List α) {i L : ℕ} (hi : i < S.length)
           (suffix S ((suffixArray S).getD i 0)).take L) ↔
       (i ≤ r ∧ r < skipChain S L (i + 1)) := by
   have hsa : (suffixArray S).length = S.length := suffixArray_length S
-  rw [getD_eq_getElem' (suffixArray S) (r := i) (by omega)] at hL ⊢
+  rw [← List.getElem_eq_getD (i := i) (h := by omega)] at hL ⊢
   obtain ⟨hJ1, hJ2, hJ3, hJ4⟩ := skipChain_spec S L (i + 1)
   have hJn := hJ2 (by omega)
   -- the backward direction, for any rank below the skip chain
@@ -718,7 +661,7 @@ private lemma take_suffix_eq_iff (S : List α) {i L : ℕ} (hi : i < S.length)
     have hJ : J < S.length := by omega
     have hlcp := hJ4 hJ
     rw [esaLcp_eq S (by omega) hJ] at hlcp
-    rw [getD_eq_getElem' _ (by omega)] at htake
+    rw [← List.getElem_eq_getD (h := by omega)] at htake
     have hprev := back (J - 1) (by omega) (by omega) (by omega)
     have hsorted := List.pairwise_iff_getElem.1 (pairwise_suffix_suffixArray S)
     have h1 := hsorted (J - 1) J (by simp; omega) (by simp; omega) (by omega)
@@ -729,8 +672,8 @@ private lemma take_suffix_eq_iff (S : List α) {i L : ℕ} (hi : i < S.length)
       · have := hsorted J r (by simp; omega) (by simp; omega) hlt
         simpa only [List.getElem_map] using this
     simp only [List.getElem_map] at h1
-    have hmid := take_eq_of_le_of_le L h1 h2 (length_le_of_take_eq hL hprev)
-      (hprev.trans htake.symm)
+    have hmid := le_antisymm ((take_le_take h2 L).trans_eq (htake.trans hprev.symm))
+      (take_le_take h1 L)
     have : L ≤ lcp (suffix S ((suffixArray S)[J - 1]'(by omega)))
         (suffix S ((suffixArray S)[J]'(by omega))) :=
       le_lcp_iff.2 ⟨le_min (length_le_of_take_eq hL hprev)
@@ -738,7 +681,7 @@ private lemma take_suffix_eq_iff (S : List α) {i L : ℕ} (hi : i < S.length)
     omega
   · rintro ⟨hir, hrJ⟩
     refine ⟨hir, by omega, ?_⟩
-    rw [getD_eq_getElem' _ (by omega)]
+    rw [← List.getElem_eq_getD (h := by omega)]
     exact back r hir hrJ (by omega)
 
 end ESA

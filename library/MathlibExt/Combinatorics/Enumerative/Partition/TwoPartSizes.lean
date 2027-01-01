@@ -266,12 +266,6 @@ private theorem canonSide_mem (X : ℕ × ℕ) :
   · exact Or.inl rfl
   · exact Or.inr rfl
 
-/-- A canonical side is the identity on already-canonical rectangles. -/
-private theorem canonSide_eq_self {X : ℕ × ℕ} (h : X.1 ≤ X.2) :
-    canonSide X = X := by
-  unfold canonSide
-  rw [ite_eq_left h]
-
 /-- The canonical element of `{X, Xᵀ}` is unique. -/
 private theorem canonSide_eq_of_mem {U X : ℕ × ℕ}
     (hmem : U = X ∨ U = X.swap) (hcanon : U.1 ≤ U.2) :
@@ -295,29 +289,13 @@ private theorem canonSide_eq_of_mem {U X : ℕ × ℕ}
     · omega
     · exact hsw
 
-/-- Un-transposing a canonicalized side recovers the original. -/
-private theorem canonSide_untranspose (X : ℕ × ℕ) :
-    (if decide (X.2 < X.1) then (canonSide X).swap else canonSide X) = X := by
-  unfold canonSide
-  by_cases h : X.1 ≤ X.2
-  · have hd : decide (X.2 < X.1) = false := by
-      rw [decide_eq_false]
-      omega
-    simp [h, hd]
-  · have hd : decide (X.2 < X.1) = true := by
-      rw [decide_eq_true]
-      omega
-    simp [h, hd]
-
-/-- Canonicalization preserves squareness. -/
-private theorem canonSide_square_iff (X : ℕ × ℕ) :
-    (canonSide X).1 = (canonSide X).2 ↔ X.1 = X.2 := by
-  rcases canonSide_mem X with h | h
-  · rw [h]
-  · rw [h]
-    obtain ⟨a, b⟩ := X
-    simp only
-    exact eq_comm
+/-- A transposition flag `a` turns the canonical side of `X` back into `X` exactly when it
+records whether `X` has more rows than columns, or `X` is a square. -/
+private theorem canonSide_flag_iff (X : ℕ × ℕ) (a : Bool) :
+    (if a then (canonSide X).swap else canonSide X) = X ↔
+      a = decide (X.2 < X.1) ∨ X.1 = X.2 := by
+  obtain ⟨r, c⟩ := X
+  by_cases h : r ≤ c <;> cases a <;> simp [canonSide, h] <;> omega
 
 /-- Canonicalizing a transpose gives the same rectangle. -/
 private theorem canonSide_swap (X : ℕ × ℕ) :
@@ -330,13 +308,6 @@ private theorem canonSide_swap (X : ℕ × ℕ) :
     · exact Or.inl (by simp [h])
   exact canonSide_eq_of_mem h3 h2
 
-/-- A transposition flag is determined when the side is not a square. -/
-private theorem flag_unique {U P : ℕ × ℕ} {a a' : Bool}
-    (h1 : (if a then U.swap else U) = P)
-    (h2 : (if a' then U.swap else U) = P)
-    (hne : U ≠ U.swap) : a = a' := by
-  cases a <;> cases a' <;> simp_all
-
 /-- A sorted pair determines the pre-sort order. -/
 private theorem sort2_eq_cases {P Q X Y : ℕ × ℕ}
     (h : sort2 P Q = (X, Y)) :
@@ -348,71 +319,6 @@ private theorem sort2_eq_cases {P Q X Y : ℕ × ℕ}
   · simp only [Prod.mk.injEq] at h
     obtain ⟨h1, h2⟩ := h
     exact Or.inr ⟨h2, h1⟩
-
-/-- Canonical preimage of a diagram under `diagOf`. -/
-private def preimage (X Y : ℕ × ℕ) : (((ℕ × ℕ) × (ℕ × ℕ)) × Bool × Bool) :=
-  ((sort2 (canonSide X) (canonSide Y)),
-    (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-      else decide (Y.2 < Y.1)),
-    (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-      else decide (X.2 < X.1)))
-
-/-- The canonical preimage lies in the fiber. -/
-private theorem preimage_mem {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) : preimage X Y ∈ fiber N (X, Y) := by
-  unfold preimage fiber
-  rw [Finset.mem_filter]
-  rw [mem_diagrams] at hδ
-  obtain ⟨hsort, h1x, h2x, h1y, h2y, hcells, b1x, b2x, b1y, b2y⟩ := hδ
-  set X' := canonSide X with hX'
-  set Y' := canonSide Y with hY'
-  have rX := canonSide_rows X
-  have rY := canonSide_rows Y
-  have cX := canonSide_cells X
-  have cY := canonSide_cells Y
-  have fX1 := canonSide_fst X
-  have fX2 := canonSide_snd X
-  have fY1 := canonSide_fst Y
-  have fY2 := canonSide_snd Y
-  have hc : sort2 X' Y' ∈ canon N := by
-    rw [mem_canon, mem_diagrams]
-    refine ⟨⟨sort2_sorted _ _, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩ <;>
-      unfold sort2 <;> split <;> simp_all <;> omega
-  refine ⟨?_, ?_⟩
-  · simp only [ATagged, Finset.mem_product, Finset.mem_univ, and_true]
-    exact hc
-  · unfold diagOf glue
-    by_cases hs : leProd X' Y'
-    · rw [sort2_eq_of_leProd hs]
-      change sort2 (if (if leProd X' Y' then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-          then X'.swap else X')
-        (if (if leProd X' Y' then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-          then Y'.swap else Y') = (X, Y)
-      have s1 : (if (if leProd X' Y' then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-          then X'.swap else X') = X := by
-        rw [ite_eq_left hs]
-        exact canonSide_untranspose X
-      have s2 : (if (if leProd X' Y' then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-          then Y'.swap else Y') = Y := by
-        rw [ite_eq_left hs]
-        exact canonSide_untranspose Y
-      rw [s1, s2]
-      exact sort2_eq_of_leProd hsort
-    · rw [sort2_eq_swap_of_not_leProd hs]
-      change sort2 (if (if leProd X' Y' then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-          then Y'.swap else Y')
-        (if (if leProd X' Y' then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-          then X'.swap else X') = (X, Y)
-      have t1 : (if (if leProd X' Y' then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-          then Y'.swap else Y') = Y := by
-        rw [ite_eq_right hs]
-        exact canonSide_untranspose Y
-      have t2 : (if (if leProd X' Y' then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-          then X'.swap else X') = X := by
-        rw [ite_eq_right hs]
-        exact canonSide_untranspose X
-      rw [t1, t2, sort2_symm]
-      exact sort2_eq_of_leProd hsort
 
 /-- Both sides cannot be squares: `N` would be a sum of two squares. -/
 private theorem not_both_square {N : ℕ} {X Y : ℕ × ℕ}
@@ -497,113 +403,6 @@ private theorem fiber_canon_eq {N : ℕ} {X Y : ℕ × ℕ}
     rw [hUcanon, hVcanon, hA, hB, ← sort2_symm]
     exact (sort2_eq_of_leProd hs).symm
 
-/-- Second preimage when `X` is a square: flip the flag on the `X` side. -/
-private def preimage2sqX (X Y : ℕ × ℕ) : (((ℕ × ℕ) × (ℕ × ℕ)) × Bool × Bool) :=
-  if leProd (canonSide X) (canonSide Y)
-  then (sort2 (canonSide X) (canonSide Y), !(preimage X Y).2.1,
-    (preimage X Y).2.2)
-  else (sort2 (canonSide X) (canonSide Y), (preimage X Y).2.1,
-    !(preimage X Y).2.2)
-
-/-- Second preimage when `Y` is a square: flip the flag on the `Y` side. -/
-private def preimage2sqY (X Y : ℕ × ℕ) : (((ℕ × ℕ) × (ℕ × ℕ)) × Bool × Bool) :=
-  if leProd (canonSide X) (canonSide Y)
-  then (sort2 (canonSide X) (canonSide Y), (preimage X Y).2.1,
-    !(preimage X Y).2.2)
-  else (sort2 (canonSide X) (canonSide Y), !(preimage X Y).2.1,
-    (preimage X Y).2.2)
-
-/-- Second preimage for a transpose pair: swap the two flags. -/
-private def preimage2tr (X Y : ℕ × ℕ) : (((ℕ × ℕ) × (ℕ × ℕ)) × Bool × Bool) :=
-  (sort2 (canonSide X) (canonSide Y), (preimage X Y).2.2, (preimage X Y).2.1)
-
-/-- A non-square rectangle differs from its transpose. -/
-private theorem ne_swap_of_not_square {U : ℕ × ℕ} (h : U.1 ≠ U.2) :
-    U ≠ U.swap := by
-  exact mt (congrArg Prod.fst) h
-
-/-- The canonical pair underlying every fiber element is canonical. -/
-private theorem canon_mem_of_preimage {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) :
-    sort2 (canonSide X) (canonSide Y) ∈ canon N := by
-  have ht := preimage_mem hδ
-  unfold fiber at ht
-  rw [Finset.mem_filter] at ht
-  obtain ⟨hat, -⟩ := ht
-  unfold ATagged preimage at hat
-  rw [Finset.mem_product] at hat
-  exact hat.1
-
-/-- The canonical flags reproduce the sides (sorted orientation). -/
-private theorem preimage_flag_eqs_pos {X Y : ℕ × ℕ}
-    (hs : leProd (canonSide X) (canonSide Y)) :
-    (if (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1))
-      then (canonSide X).swap else canonSide X) = X ∧
-    (if (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))
-      then (canonSide Y).swap else canonSide Y) = Y := by
-  rw [ite_eq_left hs, ite_eq_left hs]
-  exact ⟨canonSide_untranspose X, canonSide_untranspose Y⟩
-
-/-- The canonical flags reproduce the sides (swapped orientation). -/
-private theorem preimage_flag_eqs_neg {X Y : ℕ × ℕ}
-    (hs : ¬ leProd (canonSide X) (canonSide Y)) :
-    (if (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1))
-      then (canonSide Y).swap else canonSide Y) = Y ∧
-    (if (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))
-      then (canonSide X).swap else canonSide X) = X := by
-  rw [ite_eq_right hs, ite_eq_right hs]
-  exact ⟨canonSide_untranspose Y, canonSide_untranspose X⟩
-
-/-- Fiber elements: canonical pair plus flag equations (sorted orientation). -/
-private theorem fiber_classify_pos {N : ℕ} {X Y : ℕ × ℕ}
-    (hs : leProd (canonSide X) (canonSide Y))
-    {t : (((ℕ × ℕ) × (ℕ × ℕ)) × Bool × Bool)}
-    (ht : t ∈ fiber N (X, Y)) :
-    ∃ a b : Bool, t = (((canonSide X, canonSide Y)), a, b) ∧
-      (((if a then (canonSide X).swap else canonSide X) = X ∧
-        (if b then (canonSide Y).swap else canonSide Y) = Y) ∨
-       ((if a then (canonSide X).swap else canonSide X) = Y ∧
-        (if b then (canonSide Y).swap else canonSide Y) = X)) := by
-  obtain ⟨c, a, b⟩ := t
-  have hceq := fiber_canon_eq ht
-  change c = sort2 (canonSide X) (canonSide Y) at hceq
-  rw [sort2_eq_of_leProd hs] at hceq
-  subst hceq
-  refine ⟨a, b, rfl, ?_⟩
-  unfold fiber at ht
-  rw [Finset.mem_filter] at ht
-  obtain ⟨-, hglue⟩ := ht
-  unfold diagOf glue at hglue
-  simp only at hglue
-  exact sort2_eq_cases hglue
-
-/-- Fiber elements: canonical pair plus flag equations (swapped orientation). -/
-private theorem fiber_classify_neg {N : ℕ} {X Y : ℕ × ℕ}
-    (hs : ¬ leProd (canonSide X) (canonSide Y))
-    {t : (((ℕ × ℕ) × (ℕ × ℕ)) × Bool × Bool)}
-    (ht : t ∈ fiber N (X, Y)) :
-    ∃ a b : Bool, t = (((canonSide Y, canonSide X)), a, b) ∧
-      (((if a then (canonSide Y).swap else canonSide Y) = X ∧
-        (if b then (canonSide X).swap else canonSide X) = Y) ∨
-       ((if a then (canonSide Y).swap else canonSide Y) = Y ∧
-        (if b then (canonSide X).swap else canonSide X) = X)) := by
-  obtain ⟨c, a, b⟩ := t
-  have hceq := fiber_canon_eq ht
-  change c = sort2 (canonSide X) (canonSide Y) at hceq
-  rw [sort2_eq_swap_of_not_leProd hs] at hceq
-  subst hceq
-  refine ⟨a, b, rfl, ?_⟩
-  unfold fiber at ht
-  rw [Finset.mem_filter] at ht
-  obtain ⟨-, hglue⟩ := ht
-  unfold diagOf glue at hglue
-  simp only at hglue
-  exact sort2_eq_cases hglue
-
 /-- A canonical side reproducing another rectangle forces equality up to
 transpose. -/
 private theorem canonSide_repro {X Z : ℕ × ℕ} {a : Bool}
@@ -619,804 +418,70 @@ private theorem canonSide_repro {X Z : ℕ × ℕ} {a : Bool}
   · rw [hPX] at h
     exact Or.inr (Prod.swap_eq_iff_eq_swap.mp h)
 
-/-- Explicit canonical preimage (sorted orientation). -/
-private theorem preimage_eq_pos {X Y : ℕ × ℕ}
-    (hs : leProd (canonSide X) (canonSide Y)) :
-    preimage X Y = (((canonSide X, canonSide Y)),
-      (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1)),
-      (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))) := by
-  unfold preimage
-  rw [sort2_eq_of_leProd hs]
+/-- The sorted canonical sides of a diagram `(X, Y)` with `N` cells form a canonical pair
+with `N` cells. -/
+private theorem sort2_canonSide_mem_canon {N : ℕ} {X Y : ℕ × ℕ}
+    (hδ : (X, Y) ∈ diagrams N) :
+    sort2 (canonSide X) (canonSide Y) ∈ canon N := by
+  rw [mem_diagrams] at hδ
+  obtain ⟨-, h1x, h2x, h1y, h2y, hcells, b1x, b2x, b1y, b2y⟩ := hδ
+  have rX := canonSide_rows X
+  have rY := canonSide_rows Y
+  have cX := canonSide_cells X
+  have cY := canonSide_cells Y
+  have fX1 := canonSide_fst X
+  have fX2 := canonSide_snd X
+  have fY1 := canonSide_fst Y
+  have fY2 := canonSide_snd Y
+  rw [mem_canon, mem_diagrams]
+  refine ⟨⟨sort2_sorted _ _, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩ <;>
+    unfold sort2 <;> split <;> simp_all <;> omega
 
-/-- Explicit canonical preimage (swapped orientation). -/
-private theorem preimage_eq_neg {X Y : ℕ × ℕ}
-    (hs : ¬ leProd (canonSide X) (canonSide Y)) :
-    preimage X Y = (((canonSide Y, canonSide X)),
-      (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1)),
-      (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))) := by
-  unfold preimage
-  rw [sort2_eq_swap_of_not_leProd hs]
-
-/-- Explicit `X`-square second preimage (sorted orientation). -/
-private theorem preimage2sqX_eq_pos {X Y : ℕ × ℕ}
-    (hs : leProd (canonSide X) (canonSide Y)) :
-    preimage2sqX X Y = (((canonSide X, canonSide Y)),
-      !(if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1)),
-      (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))) := by
-  unfold preimage2sqX
-  rw [ite_eq_left hs]
-  unfold preimage
-  simp only [sort2_eq_of_leProd hs]
-
-/-- Explicit `X`-square second preimage (swapped orientation). -/
-private theorem preimage2sqX_eq_neg {X Y : ℕ × ℕ}
-    (hs : ¬ leProd (canonSide X) (canonSide Y)) :
-    preimage2sqX X Y = (((canonSide Y, canonSide X)),
-      (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1)),
-      !(if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))) := by
-  unfold preimage2sqX
-  rw [ite_eq_right hs]
-  unfold preimage
-  simp only [sort2_eq_swap_of_not_leProd hs]
-
-/-- Explicit `Y`-square second preimage (sorted orientation). -/
-private theorem preimage2sqY_eq_pos {X Y : ℕ × ℕ}
-    (hs : leProd (canonSide X) (canonSide Y)) :
-    preimage2sqY X Y = (((canonSide X, canonSide Y)),
-      (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1)),
-      !(if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))) := by
-  unfold preimage2sqY
-  rw [ite_eq_left hs]
-  unfold preimage
-  simp only [sort2_eq_of_leProd hs]
-
-/-- Explicit `Y`-square second preimage (swapped orientation). -/
-private theorem preimage2sqY_eq_neg {X Y : ℕ × ℕ}
-    (hs : ¬ leProd (canonSide X) (canonSide Y)) :
-    preimage2sqY X Y = (((canonSide Y, canonSide X)),
-      !(if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1)),
-      (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1))) := by
-  unfold preimage2sqY
-  rw [ite_eq_right hs]
-  unfold preimage
-  simp only [sort2_eq_swap_of_not_leProd hs]
-
-/-- Explicit transpose second preimage (sorted orientation). -/
-private theorem preimage2tr_eq_pos {X Y : ℕ × ℕ}
-    (hs : leProd (canonSide X) (canonSide Y)) :
-    preimage2tr X Y = (((canonSide X, canonSide Y)),
-      (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1)),
-      (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1))) := by
-  unfold preimage2tr
-  unfold preimage
-  simp only [sort2_eq_of_leProd hs]
-
-/-- Explicit transpose second preimage (swapped orientation). -/
-private theorem preimage2tr_eq_neg {X Y : ℕ × ℕ}
-    (hs : ¬ leProd (canonSide X) (canonSide Y)) :
-    preimage2tr X Y = (((canonSide Y, canonSide X)),
-      (if leProd (canonSide X) (canonSide Y) then decide (Y.2 < Y.1)
-        else decide (X.2 < X.1)),
-      (if leProd (canonSide X) (canonSide Y) then decide (X.2 < X.1)
-        else decide (Y.2 < Y.1))) := by
-  unfold preimage2tr
-  unfold preimage
-  simp only [sort2_eq_swap_of_not_leProd hs]
-
-/-- Generic diagrams have singleton fibers. -/
-private theorem fiber_eq_singleton {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N)
-    (nsqX : X.1 ≠ X.2) (nsqY : Y.1 ≠ Y.2) (ntr : X ≠ Y.swap) :
-    fiber N (X, Y) = {preimage X Y} := by
-  have hnsX : canonSide X ≠ (canonSide X).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqX ((canonSide_square_iff X).mp hcon)
-  have hnsY : canonSide Y ≠ (canonSide Y).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqY ((canonSide_square_iff Y).mp hcon)
-  apply Finset.ext
-  intro t
-  simp only [Finset.mem_singleton]
-  constructor
-  · intro ht
-    by_cases hs : leProd (canonSide X) (canonSide Y)
-    · obtain ⟨a, b, teq, hord⟩ := fiber_classify_pos hs ht
-      obtain ⟨heX, heY⟩ := preimage_flag_eqs_pos hs
-      have close : ∀ {a b : Bool},
-          (if a then (canonSide X).swap else canonSide X) = X →
-          (if b then (canonSide Y).swap else canonSide Y) = Y →
-          (((canonSide X, canonSide Y)), a, b) = preimage X Y := by
-        intro a b hP hQ
-        have ha : a = (if leProd (canonSide X) (canonSide Y)
-            then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-          flag_unique hP heX hnsX
-        have hb : b = (if leProd (canonSide X) (canonSide Y)
-            then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-          flag_unique hQ heY hnsY
-        rw [ha, hb, preimage_eq_pos hs]
-      rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-      · rw [teq]
-        exact close hP hQ
-      · have hcross := canonSide_repro hP
-        rcases hcross with heq | htr
-        · rw [← heq] at hP
-          rw [heq] at hQ
-          rw [teq]
-          exact close hP hQ
-        · exfalso
-          exact ntr htr
-    · obtain ⟨a, b, teq, hord⟩ := fiber_classify_neg hs ht
-      obtain ⟨heY, heX⟩ := preimage_flag_eqs_neg hs
-      have close : ∀ {a b : Bool},
-          (if a then (canonSide Y).swap else canonSide Y) = Y →
-          (if b then (canonSide X).swap else canonSide X) = X →
-          (((canonSide Y, canonSide X)), a, b) = preimage X Y := by
-        intro a b hP hQ
-        have ha : a = (if leProd (canonSide X) (canonSide Y)
-            then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-          flag_unique hP heY hnsY
-        have hb : b = (if leProd (canonSide X) (canonSide Y)
-            then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-          flag_unique hQ heX hnsX
-        rw [ha, hb, preimage_eq_neg hs]
-      rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-      · have hcross := canonSide_repro hP
-        rcases hcross with heq | htr
-        · rw [← heq] at hP
-          rw [heq] at hQ
-          rw [teq]
-          exact close hP hQ
-        · exfalso
-          exact ntr (Prod.swap_eq_iff_eq_swap.mp htr.symm)
-      · rw [teq]
-        exact close hP hQ
-  · intro h
-    rw [h]
-    exact preimage_mem hδ
-
-/-- `X`-square diagrams have doubleton fibers (sorted orientation). -/
-private theorem fiber_eq_pair_sqX_pos {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    (hs : leProd (canonSide X) (canonSide Y))
-    (sqX : X.1 = X.2) (nsqY : Y.1 ≠ Y.2) :
-    fiber N (X, Y) = {preimage X Y, preimage2sqX X Y} := by
-  have hX' : canonSide X = X := canonSide_eq_self sqX.le
-  have hnsY : canonSide Y ≠ (canonSide Y).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqY ((canonSide_square_iff Y).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqY
-    rw [← heq]
-    exact sqX
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inl sqX⟩
+/-- For a diagram `(X, Y)` with `N` cells, the fiber has as many elements as there are pairs of
+transposition flags that turn the canonical sides of `X` and `Y` into `X` and `Y`, or into `Y`
+and `X`. -/
+private theorem card_fiber_eq_card_flags {N : ℕ} {X Y : ℕ × ℕ}
+    (hδ : (X, Y) ∈ diagrams N) :
+    (fiber N (X, Y)).card = (Finset.univ.filter fun f : Bool × Bool =>
+      ((if f.1 then (canonSide X).swap else canonSide X) = X ∧
+        (if f.2 then (canonSide Y).swap else canonSide Y) = Y) ∨
+      ((if f.1 then (canonSide X).swap else canonSide X) = Y ∧
+        (if f.2 then (canonSide Y).swap else canonSide Y) = X)).card := by
   have hsort : leProd X Y := (mem_diagrams.mp hδ).1
-  obtain ⟨heX, heY⟩ := preimage_flag_eqs_pos hs
-  have hP1 : (if !(if leProd (canonSide X) (canonSide Y)
-      then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-      then (canonSide X).swap else canonSide X) = X := by
-    have hsw : (canonSide X).swap = canonSide X := by
-      rw [hX']
-      exact Prod.ext sqX.symm sqX
-    rw [hsw]
-    by_cases hc : (!(if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1))) = true
-    · rw [ite_eq_left hc]
-      exact hX'
-    · rw [ite_eq_right hc]
-      exact hX'
-  have ht1 : preimage2sqX X Y ∈ fiber N (X, Y) := by
-    unfold fiber
-    rw [Finset.mem_filter]
-    refine ⟨?_, ?_⟩
-    · rw [preimage2sqX_eq_pos hs]
-      unfold ATagged
-      rw [Finset.mem_product]
-      refine ⟨?_, ?_⟩
-      · have hc := canon_mem_of_preimage hδ
-        rw [sort2_eq_of_leProd hs] at hc
-        exact hc
-      · rw [Finset.mem_product]
-        exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-    · rw [preimage2sqX_eq_pos hs]
-      unfold diagOf glue
-      simp only
-      rw [hP1, heY]
+  have hglue (P Q : ℕ × ℕ) :
+      sort2 P Q = (X, Y) ↔ (P = X ∧ Q = Y) ∨ (P = Y ∧ Q = X) := by
+    refine ⟨sort2_eq_cases, ?_⟩
+    rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact sort2_eq_of_leProd hsort
+    · rw [sort2_symm]
       exact sort2_eq_of_leProd hsort
-  apply Finset.ext
-  intro t
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro ht
-    obtain ⟨a, b, teq, hord⟩ := fiber_classify_pos hs ht
-    have close0 : (if a then (canonSide X).swap else canonSide X) = X →
-        (if b then (canonSide Y).swap else canonSide Y) = Y →
-        t = preimage X Y ∨ t = preimage2sqX X Y := by
-      intro hP hQ
-      have hb : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-        flag_unique hQ heY hnsY
-      by_cases ha0 : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-      · left
-        rw [teq, ha0, hb, preimage_eq_pos hs]
-      · right
-        have ha1 := Bool.eq_not_of_ne ha0
-        rw [teq, ha1, hb, preimage2sqX_eq_pos hs]
-    rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-    · exact close0 hP hQ
-    · have hcross := canonSide_repro hP
-      rcases hcross with heq | htr'
-      · exfalso
-        exact hne heq
-      · exfalso
-        exact htr htr'
-  · intro h
-    rcases h with rfl | rfl
-    · exact preimage_mem hδ
-    · exact ht1
-
-/-- `X`-square diagrams have doubleton fibers (swapped orientation). -/
-private theorem fiber_eq_pair_sqX_neg {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    (hs : ¬ leProd (canonSide X) (canonSide Y))
-    (sqX : X.1 = X.2) (nsqY : Y.1 ≠ Y.2) :
-    fiber N (X, Y) = {preimage X Y, preimage2sqX X Y} := by
-  have hX' : canonSide X = X := canonSide_eq_self sqX.le
-  have hnsY : canonSide Y ≠ (canonSide Y).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqY ((canonSide_square_iff Y).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqY
-    rw [← heq]
-    exact sqX
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inl sqX⟩
-  have hsort : leProd X Y := (mem_diagrams.mp hδ).1
-  obtain ⟨heY, heX⟩ := preimage_flag_eqs_neg hs
-  have hQ1 : (if !(if leProd (canonSide X) (canonSide Y)
-      then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-      then (canonSide X).swap else canonSide X) = X := by
-    have hsw : (canonSide X).swap = canonSide X := by
-      rw [hX']
-      exact Prod.ext sqX.symm sqX
-    rw [hsw]
-    by_cases hc : (!(if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1))) = true
-    · rw [ite_eq_left hc]
-      exact hX'
-    · rw [ite_eq_right hc]
-      exact hX'
-  have ht1 : preimage2sqX X Y ∈ fiber N (X, Y) := by
-    unfold fiber
-    rw [Finset.mem_filter]
-    refine ⟨?_, ?_⟩
-    · rw [preimage2sqX_eq_neg hs]
-      unfold ATagged
-      rw [Finset.mem_product]
-      refine ⟨?_, ?_⟩
-      · have hc := canon_mem_of_preimage hδ
-        rw [sort2_eq_swap_of_not_leProd hs] at hc
-        exact hc
-      · rw [Finset.mem_product]
-        exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-    · rw [preimage2sqX_eq_neg hs]
-      unfold diagOf glue
-      simp only
-      rw [heY, hQ1, sort2_symm]
-      exact sort2_eq_of_leProd hsort
-  apply Finset.ext
-  intro t
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro ht
-    obtain ⟨a, b, teq, hord⟩ := fiber_classify_neg hs ht
-    have close0 : (if a then (canonSide Y).swap else canonSide Y) = Y →
-        (if b then (canonSide X).swap else canonSide X) = X →
-        t = preimage X Y ∨ t = preimage2sqX X Y := by
-      intro hP hQ
-      have ha : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-        flag_unique hP heY hnsY
-      by_cases hb0 : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-      · left
-        rw [teq, ha, hb0, preimage_eq_neg hs]
-      · right
-        have hb1 := Bool.eq_not_of_ne hb0
-        rw [teq, ha, hb1, preimage2sqX_eq_neg hs]
-    rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-    · have hcross := canonSide_repro hP
-      rcases hcross with heq | htr'
-      · exfalso
-        exact hne heq.symm
-      · exfalso
-        exact htr (Prod.swap_eq_iff_eq_swap.mp htr'.symm)
-    · exact close0 hP hQ
-  · intro h
-    rcases h with rfl | rfl
-    · exact preimage_mem hδ
-    · exact ht1
-
-/-- `Y`-square diagrams have doubleton fibers (sorted orientation). -/
-private theorem fiber_eq_pair_sqY_pos {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    (hs : leProd (canonSide X) (canonSide Y))
-    (nsqX : X.1 ≠ X.2) (sqY : Y.1 = Y.2) :
-    fiber N (X, Y) = {preimage X Y, preimage2sqY X Y} := by
-  have hY' : canonSide Y = Y := canonSide_eq_self sqY.le
-  have hnsX : canonSide X ≠ (canonSide X).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqX ((canonSide_square_iff X).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqX
-    rw [heq]
-    exact sqY
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inr sqY⟩
-  have hsort : leProd X Y := (mem_diagrams.mp hδ).1
-  obtain ⟨heX, heY⟩ := preimage_flag_eqs_pos hs
-  have hQ1 : (if !(if leProd (canonSide X) (canonSide Y)
-      then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-      then (canonSide Y).swap else canonSide Y) = Y := by
-    have hsw : (canonSide Y).swap = canonSide Y := by
-      rw [hY']
-      exact Prod.ext sqY.symm sqY
-    rw [hsw]
-    by_cases hc : (!(if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1))) = true
-    · rw [ite_eq_left hc]
-      exact hY'
-    · rw [ite_eq_right hc]
-      exact hY'
-  have ht1 : preimage2sqY X Y ∈ fiber N (X, Y) := by
-    unfold fiber
-    rw [Finset.mem_filter]
-    refine ⟨?_, ?_⟩
-    · rw [preimage2sqY_eq_pos hs]
-      unfold ATagged
-      rw [Finset.mem_product]
-      refine ⟨?_, ?_⟩
-      · have hc := canon_mem_of_preimage hδ
-        rw [sort2_eq_of_leProd hs] at hc
-        exact hc
-      · rw [Finset.mem_product]
-        exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-    · rw [preimage2sqY_eq_pos hs]
-      unfold diagOf glue
-      simp only
-      rw [heX, hQ1]
-      exact sort2_eq_of_leProd hsort
-  apply Finset.ext
-  intro t
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro ht
-    obtain ⟨a, b, teq, hord⟩ := fiber_classify_pos hs ht
-    have close0 : (if a then (canonSide X).swap else canonSide X) = X →
-        (if b then (canonSide Y).swap else canonSide Y) = Y →
-        t = preimage X Y ∨ t = preimage2sqY X Y := by
-      intro hP hQ
-      have ha : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-        flag_unique hP heX hnsX
-      by_cases hb0 : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-      · left
-        rw [teq, ha, hb0, preimage_eq_pos hs]
-      · right
-        have hb1 := Bool.eq_not_of_ne hb0
-        rw [teq, ha, hb1, preimage2sqY_eq_pos hs]
-    rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-    · exact close0 hP hQ
-    · have hcross := canonSide_repro hP
-      rcases hcross with heq | htr'
-      · exfalso
-        exact hne heq
-      · exfalso
-        exact htr htr'
-  · intro h
-    rcases h with rfl | rfl
-    · exact preimage_mem hδ
-    · exact ht1
-
-/-- `Y`-square diagrams have doubleton fibers (swapped orientation). -/
-private theorem fiber_eq_pair_sqY_neg {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    (hs : ¬ leProd (canonSide X) (canonSide Y))
-    (nsqX : X.1 ≠ X.2) (sqY : Y.1 = Y.2) :
-    fiber N (X, Y) = {preimage X Y, preimage2sqY X Y} := by
-  have hY' : canonSide Y = Y := canonSide_eq_self sqY.le
-  have hnsX : canonSide X ≠ (canonSide X).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqX ((canonSide_square_iff X).mp hcon)
-  have hne : X ≠ Y := by
-    intro heq
-    apply nsqX
-    rw [heq]
-    exact sqY
-  have htr : X ≠ Y.swap := fun h =>
-    transpose_not_square hδ h2sq ⟨h, Or.inr sqY⟩
-  have hsort : leProd X Y := (mem_diagrams.mp hδ).1
-  obtain ⟨heY, heX⟩ := preimage_flag_eqs_neg hs
-  have hP1 : (if !(if leProd (canonSide X) (canonSide Y)
-      then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-      then (canonSide Y).swap else canonSide Y) = Y := by
-    have hsw : (canonSide Y).swap = canonSide Y := by
-      rw [hY']
-      exact Prod.ext sqY.symm sqY
-    rw [hsw]
-    by_cases hc : (!(if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1))) = true
-    · rw [ite_eq_left hc]
-      exact hY'
-    · rw [ite_eq_right hc]
-      exact hY'
-  have ht1 : preimage2sqY X Y ∈ fiber N (X, Y) := by
-    unfold fiber
-    rw [Finset.mem_filter]
-    refine ⟨?_, ?_⟩
-    · rw [preimage2sqY_eq_neg hs]
-      unfold ATagged
-      rw [Finset.mem_product]
-      refine ⟨?_, ?_⟩
-      · have hc := canon_mem_of_preimage hδ
-        rw [sort2_eq_swap_of_not_leProd hs] at hc
-        exact hc
-      · rw [Finset.mem_product]
-        exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-    · rw [preimage2sqY_eq_neg hs]
-      unfold diagOf glue
-      simp only
-      rw [hP1, heX, sort2_symm]
-      exact sort2_eq_of_leProd hsort
-  apply Finset.ext
-  intro t
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro ht
-    obtain ⟨a, b, teq, hord⟩ := fiber_classify_neg hs ht
-    have close0 : (if a then (canonSide Y).swap else canonSide Y) = Y →
-        (if b then (canonSide X).swap else canonSide X) = X →
-        t = preimage X Y ∨ t = preimage2sqY X Y := by
-      intro hP hQ
-      have hb : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-        flag_unique hQ heX hnsX
-      by_cases ha0 : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-      · left
-        rw [teq, ha0, hb, preimage_eq_neg hs]
-      · right
-        have ha1 := Bool.eq_not_of_ne ha0
-        rw [teq, ha1, hb, preimage2sqY_eq_neg hs]
-    rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-    · have hcross := canonSide_repro hP
-      rcases hcross with heq | htr'
-      · exfalso
-        exact hne heq.symm
-      · exfalso
-        exact htr (Prod.swap_eq_iff_eq_swap.mp htr'.symm)
-    · exact close0 hP hQ
-  · intro h
-    rcases h with rfl | rfl
-    · exact preimage_mem hδ
-    · exact ht1
-
-/-- `X`-square diagrams have doubleton fibers. -/
-private theorem fiber_eq_pair_sqX {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    (sqX : X.1 = X.2) (nsqY : Y.1 ≠ Y.2) :
-    fiber N (X, Y) = {preimage X Y, preimage2sqX X Y} := by
+  have hfib : fiber N (X, Y) = (Finset.univ.filter fun f : Bool × Bool =>
+      glue (sort2 (canonSide X) (canonSide Y)) f.1 f.2 = (X, Y)).map
+        ⟨Prod.mk (sort2 (canonSide X) (canonSide Y)), Prod.mk_right_injective _⟩ := by
+    ext ⟨c, f⟩
+    constructor
+    · intro ht
+      obtain rfl : c = _ := fiber_canon_eq ht
+      exact Finset.mem_map.mpr
+        ⟨f, Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp ht).2⟩, rfl⟩
+    · intro ht
+      obtain ⟨g, hg, heq⟩ := Finset.mem_map.mp ht
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_product.mpr ⟨sort2_canonSide_mem_canon hδ, Finset.mem_univ _⟩,
+          (Finset.mem_filter.mp hg).2⟩
+  rw [hfib, Finset.card_map]
   by_cases hs : leProd (canonSide X) (canonSide Y)
-  · exact fiber_eq_pair_sqX_pos hδ h2sq hs sqX nsqY
-  · exact fiber_eq_pair_sqX_neg hδ h2sq hs sqX nsqY
+  · simp only [glue, sort2_eq_of_leProd hs, hglue]
+  · refine Finset.card_equiv (Equiv.prodComm Bool Bool) fun f => ?_
+    simp only [glue, sort2_eq_swap_of_not_leProd hs, hglue, Finset.mem_filter,
+      Finset.mem_univ, true_and, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
+    tauto
 
-/-- `Y`-square diagrams have doubleton fibers. -/
-private theorem fiber_eq_pair_sqY {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N) (h2sq : ¬ ∃ a b : ℕ, a ^ 2 + b ^ 2 = N)
-    (nsqX : X.1 ≠ X.2) (sqY : Y.1 = Y.2) :
-    fiber N (X, Y) = {preimage X Y, preimage2sqY X Y} := by
-  by_cases hs : leProd (canonSide X) (canonSide Y)
-  · exact fiber_eq_pair_sqY_pos hδ h2sq hs nsqX sqY
-  · exact fiber_eq_pair_sqY_neg hδ h2sq hs nsqX sqY
-
-/-- Transpose-pair diagrams have doubleton fibers (sorted orientation). -/
-private theorem fiber_eq_pair_tr_pos {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N)
-    (hs : leProd (canonSide X) (canonSide Y))
-    (nsqX : X.1 ≠ X.2) (nsqY : Y.1 ≠ Y.2) (tr : X = Y.swap) :
-    fiber N (X, Y) = {preimage X Y, preimage2tr X Y} := by
-  have hXY' : canonSide X = canonSide Y := by
-    rw [tr]
-    exact canonSide_swap Y
-  have hnsX : canonSide X ≠ (canonSide X).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqX ((canonSide_square_iff X).mp hcon)
-  have hnsY : canonSide Y ≠ (canonSide Y).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqY ((canonSide_square_iff Y).mp hcon)
-  have hsort : leProd X Y := (mem_diagrams.mp hδ).1
-  obtain ⟨heX, heY⟩ := preimage_flag_eqs_pos hs
-  have hP1 : (if (if leProd (canonSide X) (canonSide Y)
-      then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-      then (canonSide X).swap else canonSide X) = Y := by
-    rw [ite_eq_left hs]
-    have h := canonSide_untranspose Y
-    rw [← hXY'] at h
-    exact h
-  have hQ1 : (if (if leProd (canonSide X) (canonSide Y)
-      then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-      then (canonSide Y).swap else canonSide Y) = X := by
-    rw [ite_eq_left hs]
-    have h := canonSide_untranspose X
-    rw [hXY'] at h
-    exact h
-  have ht1 : preimage2tr X Y ∈ fiber N (X, Y) := by
-    unfold fiber
-    rw [Finset.mem_filter]
-    refine ⟨?_, ?_⟩
-    · rw [preimage2tr_eq_pos hs]
-      unfold ATagged
-      rw [Finset.mem_product]
-      refine ⟨?_, ?_⟩
-      · have hc := canon_mem_of_preimage hδ
-        rw [sort2_eq_of_leProd hs] at hc
-        exact hc
-      · rw [Finset.mem_product]
-        exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-    · rw [preimage2tr_eq_pos hs]
-      unfold diagOf glue
-      simp only
-      rw [hP1, hQ1, sort2_symm]
-      exact sort2_eq_of_leProd hsort
-  apply Finset.ext
-  intro t
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro ht
-    obtain ⟨a, b, teq, hord⟩ := fiber_classify_pos hs ht
-    have close0 : (if a then (canonSide X).swap else canonSide X) = X →
-        (if b then (canonSide Y).swap else canonSide Y) = Y →
-        t = preimage X Y ∨ t = preimage2tr X Y := by
-      intro hP hQ
-      have ha : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-        flag_unique hP heX hnsX
-      have hb : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-        flag_unique hQ heY hnsY
-      left
-      rw [teq, ha, hb, preimage_eq_pos hs]
-    have close1 : (if a then (canonSide X).swap else canonSide X) = Y →
-        (if b then (canonSide Y).swap else canonSide Y) = X →
-        t = preimage X Y ∨ t = preimage2tr X Y := by
-      intro hP hQ
-      have ha : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-        flag_unique hP hP1 hnsX
-      have hb : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-        flag_unique hQ hQ1 hnsY
-      right
-      rw [teq, ha, hb, preimage2tr_eq_pos hs]
-    rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-    · exact close0 hP hQ
-    · exact close1 hP hQ
-  · intro h
-    rcases h with rfl | rfl
-    · exact preimage_mem hδ
-    · exact ht1
-
-/-- Transpose-pair diagrams have doubleton fibers (swapped orientation). -/
-private theorem fiber_eq_pair_tr_neg {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N)
-    (hs : ¬ leProd (canonSide X) (canonSide Y))
-    (nsqX : X.1 ≠ X.2) (nsqY : Y.1 ≠ Y.2) (tr : X = Y.swap) :
-    fiber N (X, Y) = {preimage X Y, preimage2tr X Y} := by
-  have hXY' : canonSide X = canonSide Y := by
-    rw [tr]
-    exact canonSide_swap Y
-  have hnsX : canonSide X ≠ (canonSide X).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqX ((canonSide_square_iff X).mp hcon)
-  have hnsY : canonSide Y ≠ (canonSide Y).swap := by
-    apply ne_swap_of_not_square
-    intro hcon
-    exact nsqY ((canonSide_square_iff Y).mp hcon)
-  have hsort : leProd X Y := (mem_diagrams.mp hδ).1
-  obtain ⟨heY, heX⟩ := preimage_flag_eqs_neg hs
-  have hP1 : (if (if leProd (canonSide X) (canonSide Y)
-      then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-      then (canonSide Y).swap else canonSide Y) = X := by
-    rw [ite_eq_right hs]
-    have h := canonSide_untranspose X
-    rw [hXY'] at h
-    exact h
-  have hQ1 : (if (if leProd (canonSide X) (canonSide Y)
-      then decide (X.2 < X.1) else decide (Y.2 < Y.1))
-      then (canonSide X).swap else canonSide X) = Y := by
-    rw [ite_eq_right hs]
-    have h := canonSide_untranspose Y
-    rw [← hXY'] at h
-    exact h
-  have ht1 : preimage2tr X Y ∈ fiber N (X, Y) := by
-    unfold fiber
-    rw [Finset.mem_filter]
-    refine ⟨?_, ?_⟩
-    · rw [preimage2tr_eq_neg hs]
-      unfold ATagged
-      rw [Finset.mem_product]
-      refine ⟨?_, ?_⟩
-      · have hc := canon_mem_of_preimage hδ
-        rw [sort2_eq_swap_of_not_leProd hs] at hc
-        exact hc
-      · rw [Finset.mem_product]
-        exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-    · rw [preimage2tr_eq_neg hs]
-      unfold diagOf glue
-      simp only
-      rw [hP1, hQ1]
-      exact sort2_eq_of_leProd hsort
-  apply Finset.ext
-  intro t
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro ht
-    obtain ⟨a, b, teq, hord⟩ := fiber_classify_neg hs ht
-    have close0 : (if a then (canonSide Y).swap else canonSide Y) = Y →
-        (if b then (canonSide X).swap else canonSide X) = X →
-        t = preimage X Y ∨ t = preimage2tr X Y := by
-      intro hP hQ
-      have ha : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-        flag_unique hP heY hnsY
-      have hb : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-        flag_unique hQ heX hnsX
-      left
-      rw [teq, ha, hb, preimage_eq_neg hs]
-    have close1 : (if a then (canonSide Y).swap else canonSide Y) = X →
-        (if b then (canonSide X).swap else canonSide X) = Y →
-        t = preimage X Y ∨ t = preimage2tr X Y := by
-      intro hP hQ
-      have ha : a = (if leProd (canonSide X) (canonSide Y)
-          then decide (Y.2 < Y.1) else decide (X.2 < X.1)) :=
-        flag_unique hP hP1 hnsY
-      have hb : b = (if leProd (canonSide X) (canonSide Y)
-          then decide (X.2 < X.1) else decide (Y.2 < Y.1)) :=
-        flag_unique hQ hQ1 hnsX
-      right
-      rw [teq, ha, hb, preimage2tr_eq_neg hs]
-    rcases hord with ⟨hP, hQ⟩ | ⟨hP, hQ⟩
-    · exact close1 hP hQ
-    · exact close0 hP hQ
-  · intro h
-    rcases h with rfl | rfl
-    · exact preimage_mem hδ
-    · exact ht1
-
-/-- Transpose-pair diagrams have doubleton fibers. -/
-private theorem fiber_eq_pair_tr {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N)
-    (nsqX : X.1 ≠ X.2) (nsqY : Y.1 ≠ Y.2) (tr : X = Y.swap) :
-    fiber N (X, Y) = {preimage X Y, preimage2tr X Y} := by
-  by_cases hs : leProd (canonSide X) (canonSide Y)
-  · exact fiber_eq_pair_tr_pos hδ hs nsqX nsqY tr
-  · exact fiber_eq_pair_tr_neg hδ hs nsqX nsqY tr
-
-/-- The canonical and `X`-square second preimages differ. -/
-private theorem preimage_ne_preimage2sqX {X Y : ℕ × ℕ} :
-    preimage X Y ≠ preimage2sqX X Y := by
-  by_cases hs : leProd (canonSide X) (canonSide Y)
-  · intro hcon
-    have hflag := congrArg (fun t => t.2.1) hcon
-    rw [preimage_eq_pos hs, preimage2sqX_eq_pos hs] at hflag
-    have hcontra : (if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1)) =
-        !(if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1)) := hflag
-    exact (Bool.ne_not.mpr rfl) hcontra
-  · intro hcon
-    have hflag := congrArg (fun t => t.2.2) hcon
-    rw [preimage_eq_neg hs, preimage2sqX_eq_neg hs] at hflag
-    have hcontra : (if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1)) =
-        !(if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1)) := hflag
-    exact (Bool.ne_not.mpr rfl) hcontra
-
-/-- The canonical and `Y`-square second preimages differ. -/
-private theorem preimage_ne_preimage2sqY {X Y : ℕ × ℕ} :
-    preimage X Y ≠ preimage2sqY X Y := by
-  by_cases hs : leProd (canonSide X) (canonSide Y)
-  · intro hcon
-    have hflag := congrArg (fun t => t.2.2) hcon
-    rw [preimage_eq_pos hs, preimage2sqY_eq_pos hs] at hflag
-    have hcontra : (if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1)) =
-        !(if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1)) := hflag
-    exact (Bool.ne_not.mpr rfl) hcontra
-  · intro hcon
-    have hflag := congrArg (fun t => t.2.1) hcon
-    rw [preimage_eq_neg hs, preimage2sqY_eq_neg hs] at hflag
-    have hcontra : (if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1)) =
-        !(if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1)) := hflag
-    exact (Bool.ne_not.mpr rfl) hcontra
-
-/-- The canonical and transpose second preimages differ. -/
-private theorem preimage_ne_preimage2tr {X Y : ℕ × ℕ}
-    (tr : X = Y.swap) (hne : X ≠ Y) :
-    preimage X Y ≠ preimage2tr X Y := by
-  have hXY' : canonSide X = canonSide Y := by
-    rw [tr]
-    exact canonSide_swap Y
-  by_cases hs : leProd (canonSide X) (canonSide Y)
-  · obtain ⟨heX, heY⟩ := preimage_flag_eqs_pos hs
-    have hP1 : (if (if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-        then (canonSide X).swap else canonSide X) = Y := by
-      rw [ite_eq_left hs]
-      have h := canonSide_untranspose Y
-      rw [← hXY'] at h
-      exact h
-    intro hcon
-    have hflag := congrArg (fun t => t.2.1) hcon
-    rw [preimage_eq_pos hs, preimage2tr_eq_pos hs] at hflag
-    have hfab : (if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1)) =
-        (if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1)) := hflag
-    have hX := heX
-    rw [hfab] at hX
-    exact hne (hX.symm.trans hP1)
-  · obtain ⟨heY, heX⟩ := preimage_flag_eqs_neg hs
-    have hP1 : (if (if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1))
-        then (canonSide Y).swap else canonSide Y) = X := by
-      rw [ite_eq_right hs]
-      have h := canonSide_untranspose X
-      rw [hXY'] at h
-      exact h
-    intro hcon
-    have hflag := congrArg (fun t => t.2.1) hcon
-    rw [preimage_eq_neg hs, preimage2tr_eq_neg hs] at hflag
-    have hfab : (if leProd (canonSide X) (canonSide Y)
-        then decide (X.2 < X.1) else decide (Y.2 < Y.1)) =
-        (if leProd (canonSide X) (canonSide Y)
-        then decide (Y.2 < Y.1) else decide (X.2 < X.1)) := hflag
-    have hY := heY
-    rw [hfab] at hY
-    exact hne (hP1.symm.trans hY)
+/-- Equal and unequal column counts contribute exactly one between `B` and `D`. -/
+private theorem column_indicators (x y : ℕ) :
+    (if x ≠ y then 1 else 0) + (if x = y then 1 else 0) = 1 := by
+  by_cases h : x = y <;> simp [h]
 
 /-- Fiber cards from the paper's case table (`lemma-mult`): each diagram
 has fiber card `[B]+[C]+[D]+[E]`. -/
@@ -1426,86 +491,37 @@ private theorem fiber_card_eq {N : ℕ} {X Y : ℕ × ℕ}
     (fiber N (X, Y)).card =
       (if X.2 ≠ Y.2 then 1 else 0) + (if X.1 = X.2 ∨ Y.1 = Y.2 then 1 else 0) +
       (if X.2 = Y.2 then 1 else 0) + (if X = Y.swap then 1 else 0) := by
-  by_cases sqX : X.1 = X.2
-  · by_cases sqY : Y.1 = Y.2
-    · exfalso
-      exact not_both_square hδ h2sq ⟨sqX, sqY⟩
-    · have hC : (if X.1 = X.2 ∨ Y.1 = Y.2 then (1:ℕ) else 0) = 1 :=
-        ite_eq_left (Or.inl sqX)
-      have hE : (if X = Y.swap then (1:ℕ) else 0) = 0 :=
-        ite_eq_right (fun h => transpose_not_square hδ h2sq ⟨h, Or.inl sqX⟩)
-      have hcard : (fiber N (X, Y)).card = 2 := by
-        rw [fiber_eq_pair_sqX hδ h2sq sqX sqY]
-        exact Finset.card_pair_eq_two_iff.mpr preimage_ne_preimage2sqX
-      by_cases hcol : X.2 = Y.2
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-          ite_eq_right (fun h => h hcol)
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        rw [hB, hC, hD, hE]
-        omega
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-        rw [hB, hC, hD, hE]
-        omega
-  · by_cases sqY : Y.1 = Y.2
-    · have hC : (if X.1 = X.2 ∨ Y.1 = Y.2 then (1:ℕ) else 0) = 1 :=
-        ite_eq_left (Or.inr sqY)
-      have hE : (if X = Y.swap then (1:ℕ) else 0) = 0 :=
-        ite_eq_right (fun h => transpose_not_square hδ h2sq ⟨h, Or.inr sqY⟩)
-      have hcard : (fiber N (X, Y)).card = 2 := by
-        rw [fiber_eq_pair_sqY hδ h2sq sqX sqY]
-        exact Finset.card_pair_eq_two_iff.mpr preimage_ne_preimage2sqY
-      by_cases hcol : X.2 = Y.2
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-          ite_eq_right (fun h => h hcol)
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        rw [hB, hC, hD, hE]
-        omega
-      · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-        have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-        rw [hB, hC, hD, hE]
-        omega
-    · by_cases tr : X = Y.swap
-      · by_cases heq : X = Y
-        · exfalso
-          have hsq : X.1 = X.2 := by
-            have h1 : X.1 = Y.2 := congrArg Prod.fst tr
-            rw [heq] at h1 ⊢
-            exact h1
-          exact sqX hsq
-        · have hC : (if X.1 = X.2 ∨ Y.1 = Y.2 then (1:ℕ) else 0) = 0 :=
-            ite_eq_right (fun h => h.elim sqX sqY)
-          have hE : (if X = Y.swap then (1:ℕ) else 0) = 1 := ite_eq_left tr
-          have hcard : (fiber N (X, Y)).card = 2 := by
-            rw [fiber_eq_pair_tr hδ sqX sqY tr]
-            exact Finset.card_pair_eq_two_iff.mpr
-              (preimage_ne_preimage2tr tr heq)
-          by_cases hcol : X.2 = Y.2
-          · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-              ite_eq_right (fun h => h hcol)
-            have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-            rw [hB, hC, hD, hE]
-            omega
-          · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-            have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-            rw [hB, hC, hD, hE]
-            omega
-      · have hC : (if X.1 = X.2 ∨ Y.1 = Y.2 then (1:ℕ) else 0) = 0 :=
-          ite_eq_right (fun h => h.elim sqX sqY)
-        have hE : (if X = Y.swap then (1:ℕ) else 0) = 0 := ite_eq_right tr
-        have hcard : (fiber N (X, Y)).card = 1 := by
-          rw [fiber_eq_singleton hδ sqX sqY tr]
-          exact Finset.card_singleton _
-        by_cases hcol : X.2 = Y.2
-        · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
-            ite_eq_right (fun h => h hcol)
-          have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-          rw [hB, hC, hD, hE]
-          omega
-        · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 1 := ite_eq_left hcol
-          have hD : (if X.2 = Y.2 then (1:ℕ) else 0) = 0 := ite_eq_right hcol
-          rw [hB, hC, hD, hE]
-          omega
+  rw [add_right_comm (if X.2 ≠ Y.2 then 1 else 0), column_indicators,
+    card_fiber_eq_card_flags hδ]
+  by_cases tr : X = Y.swap
+  · -- The sides share a nonsquare canonical side, so the crossed order needs the opposite flags.
+    have hsq : ¬ (X.1 = X.2 ∨ Y.1 = Y.2) :=
+      fun h => transpose_not_square hδ h2sq ⟨tr, h⟩
+    have hXY : canonSide X = canonSide Y := by rw [tr, canonSide_swap]
+    have hP (a : Bool) : (if a then (canonSide X).swap else canonSide X) = Y ↔
+        a = decide (Y.2 < Y.1) ∨ Y.1 = Y.2 := hXY ▸ canonSide_flag_iff Y a
+    have hQ (b : Bool) : (if b then (canonSide Y).swap else canonSide Y) = X ↔
+        b = decide (X.2 < X.1) ∨ X.1 = X.2 := hXY ▸ canonSide_flag_iff X b
+    simp only [canonSide_flag_iff, hP, hQ, hsq]
+    subst tr
+    rcases Nat.lt_or_gt_of_ne (not_or.mp hsq).2 with h | h <;>
+      simp [h, h.not_gt, h.ne, h.ne'] <;> rfl
+  · -- The crossed order occurs only when `X = Y`, where it is the uncrossed one.
+    have hcross (f : Bool × Bool)
+        (h : (if f.1 then (canonSide X).swap else canonSide X) = Y ∧
+          (if f.2 then (canonSide Y).swap else canonSide Y) = X) :
+        (if f.1 then (canonSide X).swap else canonSide X) = X ∧
+          (if f.2 then (canonSide Y).swap else canonSide Y) = Y := by
+      obtain rfl := (canonSide_repro h.1).resolve_right tr
+      exact h
+    rw [Finset.filter_congr fun f _ => or_iff_left_of_imp (hcross f)]
+    simp only [canonSide_flag_iff]
+    generalize decide (X.2 < X.1) = p, decide (Y.2 < Y.1) = q
+    by_cases sqX : X.1 = X.2 <;> by_cases sqY : Y.1 = Y.2
+    · exact absurd ⟨sqX, sqY⟩ (not_both_square hδ h2sq)
+    all_goals
+      simp only [sqX, sqY, tr]
+      cases p <;> cases q <;> rfl
 
 /-- Summing fibers: `|A| = |B|+|C|+|D|+|E|` (`lemma-mult`). -/
 private theorem card_ATagged_eq (N : ℕ)

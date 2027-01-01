@@ -33,29 +33,42 @@ variable {n : ℕ} {c : EuclideanSpace ℝ (Fin n)} {t : ℝ} {b : Fin n → ℝ
 local notation "E" => EuclideanSpace ℝ (Fin n)
 local notation "FieldFn" => E → ℝ → ℝ
 
-def line (u : FieldFn) (c : E) (t : ℝ) (i : Fin n) (s : ℝ) :=
+/-- The restriction of a function `u` on `ℝⁿ × ℝ` to the line through `c` in the `i`-th coordinate
+direction, at the fixed time `t`: the function `s ↦ u (c + s eᵢ) t`. -/
+@[expose] public def line (u : FieldFn) (c : E) (t : ℝ) (i : Fin n) (s : ℝ) :=
   u (c + EuclideanSpace.single i s) t
 
-@[simp] lemma line_zero (u : FieldFn) (c : E) (t : ℝ) (i : Fin n) :
+/-- At `s = 0`, the restriction of `u` to a coordinate line through `c` is `u c t`. -/
+@[simp] public lemma line_zero (u : FieldFn) (c : E) (t : ℝ) (i : Fin n) :
     line u c t i 0 = u c t := by
   have h : EuclideanSpace.single i (0 : ℝ) = 0 := by
     ext j
     simp [EuclideanSpace.single, PiLp.single_apply]
   simp [line, h]
 
-def slopeAt (c : E) (t : ℝ) (u : FieldFn) (i : Fin n) : ℝ := deriv (line u c t i) 0
+/-- The `i`-th partial derivative in space of `u` at `(c, t)` (`0` if it does not exist). -/
+@[expose] public def slopeAt (c : E) (t : ℝ) (u : FieldFn) (i : Fin n) : ℝ := deriv (line u c t i) 0
 
-def op (b : Fin n → ℝ) (c : E) (t : ℝ) (u : FieldFn) : ℝ :=
+/-- The localization operator with drift `b`: the value of `∂ₜ u + Δ u / 2 + ∑ᵢ bᵢ ∂ᵢ u` at
+`(c, t)`, with the derivatives in space taken along the coordinate lines through `c`. -/
+@[expose] public def op (b : Fin n → ℝ) (c : E) (t : ℝ) (u : FieldFn) : ℝ :=
   deriv (u c) t + ∑ i, (deriv (deriv (line u c t i)) 0 / 2 + b i * slopeAt c t u i)
 
-structure Regular (c : E) (t : ℝ) (u : FieldFn) : Prop where
+/-- A function `u` on `ℝⁿ × ℝ` is regular at `(c, t)` when it is differentiable in time there and,
+on every coordinate line through `c` at time `t`, it is differentiable with a derivative that is
+differentiable at `c`. -/
+public structure Regular (c : E) (t : ℝ) (u : FieldFn) : Prop where
+  /-- `u` is differentiable in time at `(c, t)`. -/
   time : DifferentiableAt ℝ (u c) t
+  /-- `u` is differentiable on every coordinate line through `c` at time `t`. -/
   space : ∀ i, Differentiable ℝ (line u c t i)
+  /-- `u` is twice differentiable at `c` on every coordinate line through `c` at time `t`. -/
   twice : ∀ i, DifferentiableAt ℝ (deriv (line u c t i)) 0
 
 variable {u v : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
 
-lemma Regular.sub (hu : Regular c t u) (hv : Regular c t v) :
+/-- The difference of two functions that are regular at `(c, t)` is regular there. -/
+public lemma Regular.sub (hu : Regular c t u) (hv : Regular c t v) :
     Regular c t (fun x s => u x s - v x s) := by
   refine ⟨hu.time.sub hv.time, fun i => (hu.space i).sub (hv.space i), fun i => ?_⟩
   change DifferentiableAt ℝ (deriv (line u c t i - line v c t i)) 0
@@ -63,7 +76,9 @@ lemma Regular.sub (hu : Regular c t u) (hv : Regular c t v) :
     funext fun s => deriv_sub (hu.space i s) (hv.space i s)]
   exact (hu.twice i).sub (hv.twice i)
 
-lemma Regular.op_sub (hu : Regular c t u) (hv : Regular c t v) (b : Fin n → ℝ) :
+/-- The localization operator of the difference of two functions that are regular at `(c, t)` is the
+difference of their images. -/
+public lemma Regular.op_sub (hu : Regular c t u) (hv : Regular c t v) (b : Fin n → ℝ) :
     op b c t (fun x s => u x s - v x s) = op b c t u - op b c t v := by
   unfold op slopeAt
   rw [add_sub_add_comm, ← sum_sub_distrib]
@@ -79,7 +94,8 @@ lemma Regular.op_sub (hu : Regular c t u) (hv : Regular c t v) (b : Fin n → �
   simp only [Pi.sub_apply]
   ring
 
-lemma Regular.mul (hu : Regular c t u) (hv : Regular c t v) :
+/-- The product of two functions that are regular at `(c, t)` is regular there. -/
+public lemma Regular.mul (hu : Regular c t u) (hv : Regular c t v) :
     Regular c t (fun x s => u x s * v x s) := by
   refine ⟨hu.time.mul hv.time, fun i => (hu.space i).mul (hv.space i), fun i => ?_⟩
   change DifferentiableAt ℝ (deriv (line u c t i * line v c t i)) 0
@@ -87,14 +103,18 @@ lemma Regular.mul (hu : Regular c t u) (hv : Regular c t v) :
     funext fun s => deriv_mul (hu.space i s) (hv.space i s)]
   exact ((hu.twice i).mul (hv.space i 0)).add ((hu.space i 0).mul (hv.twice i))
 
-lemma Regular.slope_mul (hu : Regular c t u) (hv : Regular c t v) (i : Fin n) :
+/-- The product rule for the partial derivatives in space of two functions that are regular at
+`(c, t)`. -/
+public lemma Regular.slope_mul (hu : Regular c t u) (hv : Regular c t v) (i : Fin n) :
     slopeAt c t (fun x s => u x s * v x s) i =
       slopeAt c t u i * v c t + u c t * slopeAt c t v i := by
   unfold slopeAt
   change deriv (line u c t i * line v c t i) 0 = _
   rw [deriv_mul (hu.space i 0) (hv.space i 0), line_zero, line_zero]
 
-lemma Regular.op_mul (hu : Regular c t u) (hv : Regular c t v) (b : Fin n → ℝ) :
+/-- The product rule for the localization operator: for `u` and `v` regular at `(c, t)`, the image
+of `u v` is `(op u) v + u (op v) + ∑ᵢ (∂ᵢ u) (∂ᵢ v)`. -/
+public lemma Regular.op_mul (hu : Regular c t u) (hv : Regular c t v) (b : Fin n → ℝ) :
     op b c t (fun x s => u x s * v x s) =
       op b c t u * v c t + u c t * op b c t v + ∑ i, slopeAt c t u i * slopeAt c t v i := by
   unfold op
@@ -128,7 +148,8 @@ lemma Regular.div (hu : Regular c t u) (hv : Regular c t v) (h : ∀ x s, v x s 
 
 variable {ι : Type*} [Fintype ι] {U : ι → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
 
-lemma Regular.sum (h : ∀ i, Regular c t (U i)) :
+/-- A finite sum of functions that are regular at `(c, t)` is regular there. -/
+public lemma Regular.sum (h : ∀ i, Regular c t (U i)) :
     Regular c t (fun x s => ∑ i, U i x s) := by
   refine ⟨DifferentiableAt.fun_sum (fun i _ => (h i).time),
     fun j a => DifferentiableAt.fun_sum (fun i _ => (h i).space j a), fun j => ?_⟩
@@ -138,7 +159,9 @@ lemma Regular.sum (h : ∀ i, Regular c t (U i)) :
   rw [he]
   exact DifferentiableAt.fun_sum fun i _ => (h i).twice j
 
-lemma Regular.op_sum (h : ∀ i, Regular c t (U i)) (b : Fin n → ℝ) :
+/-- The localization operator of a finite sum of functions that are regular at `(c, t)` is the sum
+of their images. -/
+public lemma Regular.op_sum (h : ∀ i, Regular c t (U i)) (b : Fin n → ℝ) :
     op b c t (fun x s => ∑ i, U i x s) = ∑ i, op b c t (U i) := by
   unfold op slopeAt
   have he (j) : deriv (line (fun x s => ∑ i, U i x s) c t j) =
@@ -152,25 +175,32 @@ lemma Regular.op_sum (h : ∀ i, Regular c t (U i)) (b : Fin n → ℝ) :
   rw [he, (HasDerivAt.fun_sum (u := univ) (fun i _ => ((h i).twice j).hasDerivAt)).deriv,
     sum_div, mul_sum, sum_add_distrib]
 
-@[simp] lemma line_timeFn (c : E) (f : ℝ → ℝ) (i : Fin n) :
+/-- The restriction of a function of time alone to a coordinate line is constant. -/
+@[simp] public lemma line_timeFn (c : E) (f : ℝ → ℝ) (i : Fin n) :
     line (fun _ s => f s) c t i = (fun _ => f t) := rfl
 
-lemma regular_timeFn (c : E) {f : ℝ → ℝ} (h : DifferentiableAt ℝ f t) :
+/-- A function of time alone that is differentiable at `t` is regular at `(c, t)`. -/
+public lemma regular_timeFn (c : E) {f : ℝ → ℝ} (h : DifferentiableAt ℝ f t) :
     Regular c t (fun _ s => f s) := by
   refine ⟨h, fun _ => differentiable_const _, fun i => ?_⟩
   simp only [line_timeFn, deriv_const']
   exact differentiableAt_const _
 
-lemma op_timeFn (b : Fin n → ℝ) (c : E) (t : ℝ) (f : ℝ → ℝ) :
+/-- The localization operator of a function of time alone is its derivative. -/
+public lemma op_timeFn (b : Fin n → ℝ) (c : E) (t : ℝ) (f : ℝ → ℝ) :
     op b c t (fun _ s => f s) = deriv f t := by simp [op, slopeAt]
 
-lemma Regular.op_time_mul (hu : Regular c t u) (b : Fin n → ℝ) {f : ℝ → ℝ}
+/-- For `u` regular at `(c, t)` and a function `f` of time that is differentiable at `t`, the image
+of `f u` under the localization operator is `f' u + f (op u)`. -/
+public lemma Regular.op_time_mul (hu : Regular c t u) (b : Fin n → ℝ) {f : ℝ → ℝ}
     (hf : DifferentiableAt ℝ f t) :
     op b c t (fun x s => f s * u x s) = deriv f t * u c t + f t * op b c t u := by
   rw [(regular_timeFn c hf).op_mul hu b, op_timeFn]
   simp [slopeAt]
 
-lemma Regular.op_sq (hu : Regular c t u) (b : Fin n → ℝ) :
+/-- For `u` regular at `(c, t)`, the image of `u * u` under the localization operator is
+`2 u (op u) + ∑ᵢ (∂ᵢ u)²`. -/
+public lemma Regular.op_sq (hu : Regular c t u) (b : Fin n → ℝ) :
     op b c t (fun x s => u x s * u x s) =
       2 * u c t * op b c t u + ∑ i, slopeAt c t u i ^ 2 := by
   rw [hu.op_mul hu]
@@ -252,7 +282,12 @@ private lemma op_weight {M : ℝ} (hb : (∑ i, b i ^ 2) ≤ M) (hM : 0 ≤ M) :
   unfold weight
   nlinarith [mul_nonneg (show 0 ≤ (n : ℝ) + M by positivity) (sq_nonneg ‖c‖)]
 
-private theorem compare {T A M : ℝ} (hT : 0 < T) (hM : 0 ≤ M)
+/-- **A maximum principle on the positive set.** For `T > 0` and `M ≥ 0`, there is no continuous
+function `u` on `ℝⁿ × ℝ` that is bounded above on the times `[0, T]`, is positive at `(0, 0)`, is at
+most `u 0 0 / 2` at time `T`, and is, at every point with time in `[0, T)` where it is positive,
+regular with a positive image under the localization operator for some drift of squared norm at most
+`M`. -/
+public theorem compare {T A M : ℝ} (hT : 0 < T) (hM : 0 ≤ M)
     (hcont : Continuous (fun p : E × ℝ => u p.1 p.2))
     (hup : ∀ x, ∀ s ∈ Icc 0 T, u x s ≤ A) (hp : 0 < u 0 0)
     (hend : ∀ x, u x T ≤ u 0 0 / 2)
@@ -317,10 +352,17 @@ variable {μ : Measure (EuclideanSpace ℝ (Fin n))} {R : ℝ}
 private def raw (μ : Measure E) (f : E → ℝ) (c : E) (t : ℝ) :=
   ∫ x, exp (shellTilt c t x) * f x ∂μ
 
-private def ev (μ : Measure E) (f : E → ℝ) (c : E) (t : ℝ) :=
+/-- The integral of `f` against `μ.tilted (shellTilt c t)`. If `μ ≠ 0`, the weight
+`exp (⟪c, x⟫ - t ‖x‖² / 2)` is integrable for `μ` and `f` is integrable for the tilted measure, this
+is the expectation of `f` under the Gaussian tilt of `μ` at `(c, t)`, the probability measure with
+density proportional to that weight with respect to `μ`. -/
+@[expose] public def ev (μ : Measure E) (f : E → ℝ) (c : E) (t : ℝ) :=
   ∫ x, f x ∂μ.tilted (shellTilt c t)
 
-private def drift (μ : Measure E) (c : E) (t : ℝ) (i : Fin n) := ev μ (fun x => x i) c t
+/-- The integral of the `i`-th coordinate against `μ.tilted (shellTilt c t)`. If `μ ≠ 0`, the weight
+`exp (⟪c, x⟫ - t ‖x‖² / 2)` is integrable for `μ` and the coordinates are integrable for the tilted
+measure, this is the `i`-th coordinate of the barycentre of the Gaussian tilt of `μ` at `(c, t)`. -/
+@[expose] public def drift (μ : Measure E) (c : E) (t : ℝ) (i : Fin n) := ev μ (fun x => x i) c t
 
 private lemma ev_eq (μ : Measure E) (f : E → ℝ) :
     ev μ f = fun c t => raw μ f c t / raw μ (fun _ => 1) c t := by
@@ -330,7 +372,9 @@ private lemma ev_eq (μ : Measure E) (f : E → ℝ) :
 variable [IsFiniteMeasure μ] (ha : ∀ᵐ x ∂μ, x ∈ Metric.closedBall 0 R)
 include ha
 
-private lemma int_cont (hf : Continuous f) : Integrable f μ := by
+/-- A continuous function is integrable for a finite measure supported in a closed ball around the
+origin. -/
+public lemma int_cont (hf : Continuous f) : Integrable f μ := by
   have hi := hf.continuousOn.integrableOn_compact (μ := μ) (isCompact_closedBall 0 R)
   rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem ha] at hi
 
@@ -421,11 +465,15 @@ private lemma raw_pos (c : E) (t : ℝ) : 0 < raw μ (fun _ => 1) c t := by
   simp only [raw, mul_one]
   exact integral_exp_pos (int_cont ha (by unfold shellTilt; fun_prop))
 
-private lemma ev_cont (hf : Continuous f) : Continuous (fun p : E × ℝ => ev μ f p.1 p.2) := by
+/-- For a nonzero finite measure supported in a ball and a continuous function `f`, the expectation
+of `f` under the Gaussian tilts is a continuous function of `(c, t)`. -/
+public lemma ev_cont (hf : Continuous f) : Continuous (fun p : E × ℝ => ev μ f p.1 p.2) := by
   rw [ev_eq]
   exact (raw_cont ha hf).div (raw_cont ha continuous_const) fun p => (raw_pos ha _ _).ne'
 
-private lemma ev_regular (hf : Continuous f) (c : E) (t : ℝ) : Regular c t (ev μ f) := by
+/-- For a nonzero finite measure supported in a ball and a continuous function `f`, the expectation
+of `f` under the Gaussian tilts is regular at every `(c, t)`. -/
+public lemma ev_regular (hf : Continuous f) (c : E) (t : ℝ) : Regular c t (ev μ f) := by
   rw [ev_eq]
   exact (raw_regular ha hf _ _).div (raw_regular ha continuous_const _ _) fun x s =>
     (raw_pos ha x s).ne'
@@ -441,7 +489,10 @@ private lemma raw_slope_one (c : E) (t : ℝ) (i : Fin n) :
   simp only [mul_one, drift]
   exact congrFun (congrFun (raw_eq ha (fun x => x i)) c) t
 
-private lemma ev_slope (hf : Continuous f) (c : E) (t : ℝ) (i : Fin n) :
+/-- For a nonzero finite measure supported in a ball and a continuous function `f`, the `i`-th
+partial derivative in `c` of the expectation of `f` under the Gaussian tilts is the covariance of
+`xᵢ` and `f` under the tilt. -/
+public lemma ev_slope (hf : Continuous f) (c : E) (t : ℝ) (i : Fin n) :
     slopeAt c t (ev μ f) i = ev μ (fun x => x i * f x) c t - ev μ f c t * drift μ c t i := by
   have h := raw_slope ha hf c t i
   rw [raw_eq ha f, (raw_regular ha continuous_const c t).slope_mul (ev_regular ha hf c t),
@@ -449,7 +500,10 @@ private lemma ev_slope (hf : Continuous f) (c : E) (t : ℝ) (i : Fin n) :
   apply mul_left_cancel₀ (raw_pos ha c t).ne'
   linarith
 
-private lemma ev_op (hf : Continuous f) (c : E) (t : ℝ) : op (drift μ c t) c t (ev μ f) = 0 := by
+/-- For a nonzero finite measure supported in a ball and a continuous function `f`, the expectation
+of `f` under the Gaussian tilts solves the backward heat equation with drift: its image under the
+localization operator, with the barycentre of the tilt as drift, is `0`. -/
+public lemma ev_op (hf : Continuous f) (c : E) (t : ℝ) : op (drift μ c t) c t (ev μ f) = 0 := by
   have h := raw_op ha hf c t
   rw [raw_eq ha f, (raw_regular ha continuous_const c t).op_mul (ev_regular ha hf c t),
     raw_op ha continuous_const, zero_mul, zero_add] at h
@@ -466,11 +520,13 @@ private def V (μ : Measure E) (x : E) (s : ℝ) : ℝ :=
 private def S (μ : Measure E) (x : E) (s : ℝ) : ℝ :=
   secondMass (μ.tilted (shellTilt x s))
 
-private lemma tilted_prob (c : E) (t : ℝ) : IsProbabilityMeasure (μ.tilted (shellTilt c t)) :=
+/-- The Gaussian tilts of a nonzero finite measure supported in a ball are probability measures. -/
+public lemma tilted_prob (c : E) (t : ℝ) : IsProbabilityMeasure (μ.tilted (shellTilt c t)) :=
   isProbabilityMeasure_tilted (int_cont ha (by unfold shellTilt; fun_prop))
 
 omit [IsFiniteMeasure μ] [NeZero μ] in
-private lemma tilted_ae (c : E) (t : ℝ) : ∀ᵐ x ∂μ.tilted (shellTilt c t),
+/-- The Gaussian tilts of a measure supported in a ball are supported in the same ball. -/
+public lemma tilted_ae (c : E) (t : ℝ) : ∀ᵐ x ∂μ.tilted (shellTilt c t),
     x ∈ Metric.closedBall 0 R := ha.filter_mono (tilted_absolutelyContinuous μ _).ae_le
 
 private lemma V_eq (c : E) (t : ℝ) :
@@ -500,7 +556,9 @@ private lemma V_le (c : E) (t : ℝ) : V μ c t ≤ R ^ 2 := by
     exact pow_le_pow_left₀ (norm_nonneg y) (by simpa [Metric.mem_closedBall] using hy) 2
   simpa using hle
 
-private lemma drift_le (c : E) (t : ℝ) : (∑ i, drift μ c t i ^ 2) ≤ n * R ^ 2 := by
+/-- For a nonzero finite measure on `ℝⁿ` supported in the closed ball of radius `R` around the
+origin, the squared norm of the barycentre of every Gaussian tilt is at most `n R²`. -/
+public lemma drift_le (c : E) (t : ℝ) : (∑ i, drift μ c t i ^ 2) ≤ n * R ^ 2 := by
   have := tilted_prob ha c t
   refine le_trans ?_ (le_of_eq (show (∑ _ : Fin n, R ^ 2) = n * R ^ 2 by simp))
   apply sum_le_sum

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.NumericalMatchingWithTargetSumsDefs
 
@@ -16,6 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
@@ -46,26 +48,6 @@ open Computability MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityThe
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-
-private theorem polyGetD {α : Type} [BitstringEncoding α] (d : α) :
-    PolyRaw (fun p : List α × ℕ => p.1.getD p.2 d) := by
-  refine ⟨fun s => if frameLt (afterFrame s) (firstFrame s) then
-    frameAt (afterFrame s) (firstFrame s) else bitEncode d,
-    polyIte (polyFrameLt polyAfterFrame polyFirstFrame)
-      (polyFrameAt polyAfterFrame polyFirstFrame)
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst _), ?_⟩
-  rintro ⟨l, k⟩
-  have hl := bitDecode_bitEncode l
-  have hb : undelimitBlocks (bitEncode l) = some (l.map bitEncode) := by
-    rw [PolyRaw.encode_list, undelimitBlocks_flatten_delimit]
-  rw [PolyRaw.encode_pair]
-  simp only [firstFrame_delimit, afterFrame_delimit, frameLt_decode hl]
-  change (if decide (decodeNat (encodeNat k) < l.length) then
-    frameAt (encodeNat k) (bitEncode l) else bitEncode d) = _
-  rw [decode_encodeNat]
-  by_cases hk : k < l.length
-  · simp [hk, frameAt, hb, decode_encodeNat]
-  · simp [hk]
 
 private theorem polyAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
@@ -121,8 +103,8 @@ private theorem polyPermCheck : PolyRaw (fun p : ℕ × List ℕ => permCheck p.
       (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.snd
     exact PolyRaw.boolOp Bool.or (polyEq hi PolyRaw.snd)
       (PolyRaw.boolOp (fun b _ => !b)
-        (polyEq ((hl.pair hi).comp (polyGetD (0 : ℕ)))
-          ((hl.pair PolyRaw.snd).comp (polyGetD (0 : ℕ))))
+        (polyEq ((hl.pair hi).comp (BinaryNatGcd.raw_getD (0 : ℕ)))
+          ((hl.pair PolyRaw.snd).comp (BinaryNatGcd.raw_getD (0 : ℕ))))
         (PolyRaw.const false))
 
 private theorem permCheck_iff (n : ℕ) (l : List ℕ) :
@@ -182,7 +164,7 @@ private theorem polyCheck : PolyRaw check := by
     polyAll h (polyLt (PolyRaw.const 0) PolyRaw.snd)
   have hg {l : I → List ℕ} (h : PolyRaw l) {k : I × ℕ → ℕ} (hk : PolyRaw k) :
       PolyRaw (fun p => (l p.1).getD (k p) 0) :=
-    ((PolyRaw.fst.comp h).pair hk).comp (polyGetD (0 : ℕ))
+    ((PolyRaw.fst.comp h).pair hk).comp (BinaryNatGcd.raw_getD (0 : ℕ))
   let both := @PolyRaw.boolOp I _ Bool.and
   refine both (both (both (both (both (both (both ?_ ?_) ?_) ?_) ?_) ?_) ?_) ?_
   · exact polyEq (hy.comp PolyRaw.length) hn
@@ -714,8 +696,8 @@ private theorem polyCoord : PolyRaw (fun p : Triple × ℕ => coord p.1 p.2) := 
 
 private theorem polyCoordAt :
     PolyRaw (fun p : List Triple × ℕ × ℕ => coordAt p.1 p.2.1 p.2.2) :=
-  ((((PolyRaw.fst.pair PolyRaw.snd_fst).comp (polyGetD (0, 0, 0))).pair PolyRaw.snd_snd).comp
-    polyCoord)
+  ((((PolyRaw.fst.pair PolyRaw.snd_fst).comp (BinaryNatGcd.raw_getD (0, 0, 0))).pair
+    PolyRaw.snd_snd).comp polyCoord)
 
 private abbrev Source := ℕ × List Triple
 private abbrev SlotInput := Source × ℕ × ℕ
@@ -949,8 +931,8 @@ private theorem polyGraphData : PolyRaw graphData := by
     (PolyRaw.const 2).natMul PolyRaw.snd
   have hd {f : R × ℕ → ℕ} (hf : PolyRaw f) :
       PolyRaw (fun p : R × ℕ => (p.1.getD (f p) []).length) :=
-    ((PolyRaw.fst.pair hf).comp (polyGetD [])).comp PolyRaw.length
-  exact ((PolyRaw.id.pair (PolyRaw.const 0)).comp (polyGetD [])).pair
+    ((PolyRaw.fst.pair hf).comp (BinaryNatGcd.raw_getD [])).comp PolyRaw.length
+  exact ((PolyRaw.id.pair (PolyRaw.const 0)).comp (BinaryNatGcd.raw_getD [])).pair
     (PolyRaw.listMap hr ((hd (hi.natAdd (PolyRaw.const 1))).pair
       (hd (hi.natAdd (PolyRaw.const 2)))))
 
@@ -1015,7 +997,7 @@ private theorem polyGraphSource : PolyRaw graphSource := by
   have hport (c : ℕ) : PolyRaw (fun a : GraphData => portTriples a.1.length a.2 c) := by
     have hes : PolyRaw (fun p : G => p.1.1.2) :=
       (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.snd
-    have huv := (hes.pair he).comp (polyGetD (0, 0))
+    have huv := (hes.pair he).comp (BinaryNatGcd.raw_getD (0, 0))
     have hu := huv.comp PolyRaw.fst
     have hw := huv.comp PolyRaw.snd
     have hi {f : G → ℕ} (hf : PolyRaw f) :
@@ -1058,9 +1040,8 @@ private theorem graphReduction_correct (n : ℕ) (es : List (ℕ × ℕ))
   rw [← colorable_iff_threeDM n es hn hm he]
   exact ⟨And.right, fun hc => ⟨fun e h => ⟨(he e h).1, (he e h).2.1⟩, hc⟩⟩
 
-private theorem satReduction :
-    Cslib.CookLevin.PolyManyOneRed Cslib.CookLevin.satDec numericalMatchingWithTargetSumsDec := by
-  refine ⟨satToMatching, polySatToMatching, fun x => ?_⟩
+private theorem satToMatching_correct (x : List Bool) :
+    Cslib.CookLevin.satDec x = numericalMatchingWithTargetSumsDec (satToMatching x) := by
   rw [satDec_eq_col3Dec_reduceCol, satToMatching]
   cases hd : Cslib.CookLevin.decodeCNF x with
   | none =>
@@ -1074,6 +1055,97 @@ private theorem satReduction :
     · exact List.length_pos_iff.mpr
         (List.ne_nil_of_mem (List.mem_reverse.mpr hg.palette.1))
     · exact fun e he => hg.em_lt e (List.mem_reverse.mp he)
+
+private theorem satReduction :
+    Cslib.CookLevin.PolyManyOneRed Cslib.CookLevin.satDec numericalMatchingWithTargetSumsDec :=
+  ⟨satToMatching, polySatToMatching, satToMatching_correct⟩
+
+-- A loose bound suffices here, even if the graph is malformed.
+private theorem coordinate_bound (n : ℕ) (es : List (ℕ × ℕ)) {t : Triple}
+    (ht : t ∈ colorTriples n es) (j : ℕ) : coord t j ≤ (4 * n + 1) * es.length + 3 := by
+  let m := es.length
+  let good (t : Triple) := coord t j ≤ (4 * n + 1) * m + 3
+  have block (e : ℕ) (he : e < m) :
+      3 * n * m + e * (n + 1) + n ≤ (4 * n + 1) * m := by
+    nlinarith [Nat.mul_le_mul_right (n + 1) he]
+  have grid (e v : ℕ) (he : e < m) (hv : v < n) : 3 * (e * n + v) ≤ (4 * n + 1) * m := by
+    nlinarith [Nat.mul_le_mul_right n he]
+  have all (c : ℕ) (hc : c ≤ 2) :
+      (∀ u ∈ freeTriples n m c, good u) ∧ (∀ u ∈ passTriples n m c, good u) ∧
+      (∀ u ∈ absorbTriples n m c, good u) ∧ ∀ u ∈ portTriples n es c, good u := by
+    simp only [freeTriples, passTriples, absorbTriples, portTriples, List.forall_mem_flatMap,
+      List.forall_mem_map, List.mem_range, show es.length = m from rfl]
+    refine ⟨fun e he => ?_, fun v hv e he => ?_, fun v hv e he => ?_, fun v hv e he => ?_⟩
+    · have := block e he
+      simp only [good, coord]; split_ifs <;> omega
+    · have := block e he
+      have := grid e v he hv
+      simp only [good, coord]; split_ifs <;> omega
+    · have := grid e v he hv
+      have := grid ((e + 1) % m) v (Nat.mod_lt _ (by omega)) hv
+      simp only [good, coord]; split_ifs <;> omega
+    · have := block e he
+      have := grid e v he hv
+      split_ifs <;> simp only [good, coord, dummyRank] <;> split_ifs <;> omega
+  have h : ∀ u ∈ colorTriples n es, good u := by
+    simp only [colorTriples, List.forall_mem_append]
+    have h0 := all 0 (by decide)
+    have h1 := all 1 (by decide)
+    have h2 := all 2 (by decide)
+    exact ⟨⟨⟨⟨⟨h0.1, h1.1⟩, h2.1⟩, ⟨⟨h0.2.1, h1.2.1⟩, h2.2.1⟩⟩,
+      ⟨⟨h0.2.2.1, h1.2.2.1⟩, h2.2.2.1⟩⟩, ⟨⟨h0.2.2.2, h1.2.2.2⟩, h2.2.2.2⟩⟩
+  exact h t ht
+
+/-- **SAT reduces to bounded numerical matching.** The polynomial-time map outputs three lists
+of equal length `p` with entries at most `128 (p + 1)²`. On every bit string SAT accepts exactly
+when the two permutations realize the target sums. -/
+public theorem satToBoundedMatching :
+    ∃ f : List Bool → NumericalMatchingWithTargetSumsInstance, IsPolyTime f ∧
+      ∀ x, let a := f x
+           a.2.1.length = a.1.length ∧ a.2.2.length = a.1.length ∧
+           (∀ v ∈ a.1 ++ a.2.1 ++ a.2.2, v ≤ 128 * (a.1.length + 1) ^ 2) ∧
+           (Cslib.CookLevin.satDec x = true ↔ NumericalMatchingWithTargetSumsFeasible a) := by
+  let bad : NumericalMatchingWithTargetSumsInstance := ([1], [1], [1])
+  have hmap := PolyRaw.ite polyCoversCheck polyMatchInstance (PolyRaw.const bad)
+  refine ⟨_, isPolyTime_reduceCol.comp (polyReadGraph.comp (polyGraphSource.comp hmap).isPolyTime),
+    fun x => ?_⟩
+  rw [satToMatching_correct, satToMatching]
+  let g := readGraph (reduceCol x)
+  let a := graphSource g
+  simp only [Function.comp_apply, numericalMatchingWithTargetSumsDec, bitDecode_bitEncode,
+    decide_eq_true_eq, reduceMatching]
+  by_cases h : coversCheck a = true
+  · simp only [show coversCheck (graphSource (readGraph (reduceCol x))) = true from h, ↓reduceIte]
+    have hw := matchInstance_wf a.1 a.2
+    refine ⟨hw.1, hw.2.1, ?_, and_iff_right hw⟩
+    have hq := ((coversCheck_iff a).mp h).1
+    have bound (k : Fin (3 * a.2.length)) :
+        labelAt a.2 (k.val / 3) (k.val % 3) ≤ 3 * a.2.length + 11 := by
+      have hk : k.val / 3 < a.2.length := by omega
+      have he := coordinate_bound g.1.length g.2 (List.getElem_mem (l := a.2) hk) (k.val % 3)
+      change coord a.2[k.val / 3] (k.val % 3) ≤ a.1 + 3 at he
+      rw [labelAt, coordAt, List.getD_eq_getElem _ _ hk]
+      omega
+    change ∀ v ∈ (matchInstance a.1 a.2).1 ++ (matchInstance a.1 a.2).2.1 ++
+      (matchInstance a.1 a.2).2.2, v ≤ 128 * ((matchInstance a.1 a.2).1.length + 1) ^ 2
+    simp only [matchInstance, tabulate, List.length_ofFn, List.forall_mem_append, List.mem_ofFn,
+      token]
+    refine ⟨⟨?_, ?_⟩, ?_⟩ <;> rintro _ ⟨k, rfl⟩ <;> have hb := bound k
+    all_goals
+      have hm := Nat.mod_lt k.val (by decide : 0 < 3)
+      try split_ifs
+      all_goals nlinarith [Nat.mul_le_mul_left (a.2.length + 1) hb, k.isLt,
+        Nat.mul_le_mul_left (a.2.length + 1) hm, Nat.div_le_self k.val 3]
+  · have hn : ¬NumericalMatchingWithTargetSumsFeasible bad := by
+      rintro ⟨σ, τ, he⟩
+      have hh := he 0
+      have h0 (i : Fin bad.1.length) : i = 0 := by
+        have hi : i.val < 1 := i.isLt
+        exact Fin.ext (show i.val = 0 by omega)
+      rw [h0 (σ 0), h0 (τ 0)] at hh
+      exact absurd hh (by decide)
+    simpa [show coversCheck (graphSource (readGraph (reduceCol x))) ≠ true from h,
+      WellFormed, bad] using hn
 
 /-- **NUMERICAL MATCHING WITH TARGET SUMS is NP-complete.** Source: Garey and Johnson (1979),
 [SP17]. -/

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/pomset-automata/expression-denotation.md"}], "id": "af_633ce9c355f3294b3c743c0a", "object": [{"location": {"declaration": "Cslib.Pomset.Expr.denote"}}]}

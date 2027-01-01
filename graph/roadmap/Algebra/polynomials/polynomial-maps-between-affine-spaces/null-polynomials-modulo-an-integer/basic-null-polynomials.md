@@ -1,10 +1,10 @@
 # Consecutive-factor products attain the two least degrees for null polynomials
 
-Fix an integer $n\geq2$ and write $R=\mathbb Z/n\mathbb Z$. Let $\beta_1>\cdots>\beta_t$ be the factorial degree sequence for $n$. For $1\leq i\leq t$ put
+Fix an integer $n\geq 2$ and write $R=\mathbb Z/n\mathbb Z$. Let $p$ be the least prime divisor of $n$ and $s(n)$ the least positive integer $k$ such that $n\mid k!$. Write $\beta_1,\ldots,\beta_t$ for the factorial degrees of $n$ in decreasing order. For $1\leq i\leq t$ set
 
 $$g_i=\gcd(n,\beta_i!),\qquad \alpha_i=n/g_i,\qquad b_i(X)=\alpha_i\prod_{j=1}^{\beta_i}(X+j)\in R[X].$$
 
-These are null polynomials. The first is monic with degree $s(n)$. The last is a nonzero formal polynomial of the least possible degree among **all nonzero** null polynomials, namely the least prime divisor of $n$. It need not be monic.
+Each $b_i$ vanishes at every element of $R$. The first polynomial $b_1$ is monic of degree $s(n)$. The last polynomial $b_t$ is nonzero in $R[X]$ and has degree $p$, the least degree among **all nonzero** null polynomials. It need not be monic.
 
 ## Depends on
 
@@ -14,18 +14,13 @@ These are null polynomials. The first is monic with degree $s(n)$. The last is a
 
 ## Proof depends on
 
+- [The product of $d$ consecutive nonnegative integers is divisible by $d!$](rising-product-divisibility.md)
 - [Least degree of a monic null polynomial](factorial-threshold.md)
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
-
-## Expansion
-
-The product of $d$ consecutive integers is divisible by $d!$. For degrees below the least prime divisor the factorial is invertible modulo $n$, so the coefficient annihilation test forces the zero polynomial.
-
-## Related results
-
-- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
+- [When a factorial is coprime to a modulus](factorial-coprimality.md)
+- [A residue is a unit exactly when its representative is coprime to the modulus](unit-residue-criterion.md)
 
 ## Sources
 
-- E. Specker, N. Hungerbühler and M. Wasem, [*The ring of polyfunctions over ℤ/nℤ*](https://arxiv.org/pdf/2106.11788v2), Comm. Algebra 51 (2023), 116–134; arXiv:2106.11788v2, §2.2, equations (4)–(6), pp. 7–8, and the paragraph immediately before Theorem 8, p. 9, for the least degree without monicity.
+- E. Specker, N. Hungerbühler and M. Wasem, [*The ring of polyfunctions over ℤ/nℤ*](https://arxiv.org/pdf/2106.11788v2), Comm. Algebra 51 (2023), 116–134; arXiv:2106.11788v2, §1, (2), p. 3, and §2.1, Theorem 2 and its monic product, pp. 4–5; §2.2, (4)–(6), p. 7, for the basic null polynomials, Example 6, pp. 7–8, for a nonmonic last polynomial, and the paragraph before Theorem 8, p. 9, for its minimal degree without the monicity restriction.

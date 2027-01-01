@@ -8,3 +8,8 @@
 - [Delete-one jackknife covariance](jack-cov.md)
 - [Leave-one-out deviations of block means](loo-mean-sub-mean.md)
 - [Jackknife covariance as a scaled sample covariance](jack-cov-eq.md)
+- [M-dependent sequence](m-dependent-sequence.md)
+- [Fourth moment of a sum of M-dependent variables](fourth-moment-of-a-sum-of-m-dependent-variables.md)
+- [Covariance of averages of a stationary M-dependent sequence](covariance-of-averages-of-m-dependent-stationary-sequences.md)
+- [Mean-square error of the block jackknife for M-dependent sequences](mean-square-error-of-the-block-jackknife.md)
+- [Limits of the block jackknife for M-dependent sequences](limits-of-the-block-jackknife-for-m-dependent-sequences.md)

@@ -185,7 +185,8 @@ example :
       ((pairing.pairHomology 2 1).hom (classOf 2 (2 : R) ⊗ₜ[R] classOf 1 (1 : R))) := by
   apply CochainGradedPairing.pairHomology_comm_mk_of_pair R pairing pairing 1 1 2
   intro x y
-  change x * y = (1 : ℤ) • (y * x)
+  change (K.iCycles 1).hom x * (K.iCycles 2).hom y =
+    (1 : ℤ) • ((K.iCycles 2).hom y * (K.iCycles 1).hom x)
   simp [mul_comm]
 
 private def boundedTriple : boundedSingle ⟶ boundedSingle :=

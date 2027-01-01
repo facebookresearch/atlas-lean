@@ -16,7 +16,7 @@ open scoped NNReal
 open MathlibExt.Probability.BlumenthalZeroOne (naturalFiltration)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hN : IsPoissonProcess N r P) (hr : 0 < r)
+  {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hN : IsPoissonProcess N r P)
   (hm : ∀ t, Measurable (N t))
 
 -- At θ = log 2, the exponential is 2^N with normalizing factor exp(-rt).
@@ -28,7 +28,7 @@ private lemma doubling (n : ℕ) (t : ℝ≥0) :
   norm_num
 
 example (t : ℝ≥0) : (∫ ω, (2 : ℝ)^(N t ω) * exp (-(r * (t : ℝ))) ∂P) = 1 := by
-  simpa only [doubling] using (hN.exponential_martingale hr hm (log 2)).2 t
+  simpa only [doubling] using (hN.exponential_martingale hm (log 2)).2 t
 
 -- The two weighted counts have equal integrals on every event observable by the earlier time.
 example {s t : ℝ≥0} (hst : s ≤ t) {A : Set Ω}
@@ -37,4 +37,4 @@ example {s t : ℝ≥0} (hst : s ≤ t) {A : Set Ω}
     (∫ ω in A, (2 : ℝ)^(N t ω) * exp (-(r * (t : ℝ))) ∂P) =
       ∫ ω in A, (2 : ℝ)^(N s ω) * exp (-(r * (s : ℝ))) ∂P := by
   simpa only [doubling] using
-    ((hN.exponential_martingale hr hm (log 2)).1.setIntegral_eq hst hA).symm
+    ((hN.exponential_martingale hm (log 2)).1.setIntegral_eq hst hA).symm

@@ -835,51 +835,19 @@ private theorem exists_add_smul_mem_frontier_of_mem {s : Set plane}
     {p : plane} (hp : p ∈ s) {u : plane} (hu : u ≠ 0) :
     ∃ t : ℝ, 0 ≤ t ∧ p + t • u ∈ frontier s := by
   set T : Set ℝ := {t | 0 ≤ t ∧ p + t • u ∈ s}
-  have h0mem : (0 : ℝ) ∈ T := ⟨le_refl 0, by simpa using hp⟩
-  have hne : T.Nonempty := ⟨0, h0mem⟩
+  have hne : T.Nonempty := ⟨0, le_rfl, by simpa using hp⟩
   have hcont : Continuous fun t : ℝ => p + t • u := by fun_prop
-  have hTclosed : IsClosed T := by
-    exact IsClosed.inter isClosed_Ici (IsClosed.preimage hcont hsclosed)
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hsb
-  have hnpos : (0 : ℝ) < ‖u‖ := norm_pos_iff.mpr hu
+  have hTclosed : IsClosed T := isClosed_Ici.inter (hsclosed.preimage hcont)
+  obtain ⟨C, hC⟩ := hsb.subset_closedBall p
   have hbdd : BddAbove T := by
-    refine ⟨(C + ‖p‖) / ‖u‖, fun t ht => ?_⟩
-    obtain ⟨ht0, hmem⟩ := ht
-    have hdist : dist (p + t • u) p ≤ C + ‖p‖ := by
-      calc ‖(p + t • u) - p‖ ≤ ‖p + t • u‖ + ‖p‖ := norm_sub_le _ _
-        _ ≤ C + ‖p‖ := by linarith [hC _ hmem]
-    have htu : t * ‖u‖ = dist (p + t • u) p := by
-      rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
-        abs_of_nonneg ht0]
-    rw [le_div_iff₀ hnpos]
-    linarith [htu, hdist]
-  set tstar : ℝ := sSup T
-  have htstar_mem : tstar ∈ T := by
-    have h1 : tstar ∈ closure T := csSup_mem_closure hne hbdd
-    rw [hTclosed.closure_eq] at h1
-    exact h1
-  obtain ⟨ht0, hqmem⟩ := htstar_mem
-  refine ⟨tstar, ht0, ?_⟩
-  rw [frontier_eq_closure_inter_closure]
-  refine ⟨subset_closure hqmem, ?_⟩
-  rw [mem_closure_iff_seq_limit]
-  refine ⟨fun n : ℕ => p + (tstar + 1 / ((n : ℝ) + 1)) • u, ?_, ?_⟩
-  · intro n hcon
-    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
-    have hnn : (0 : ℝ) ≤ tstar + 1 / ((n : ℝ) + 1) := by
-      linarith [ht0, hpos.le]
-    have hmemT : tstar + 1 / ((n : ℝ) + 1) ∈ T := ⟨hnn, hcon⟩
-    have hle : tstar + 1 / ((n : ℝ) + 1) ≤ tstar := le_csSup hbdd hmemT
-    linarith
-  · have hseq : Filter.Tendsto (fun n : ℕ => tstar + 1 / ((n : ℝ) + 1)) Filter.atTop
-        (nhds tstar) := by
-      have h1 : Filter.Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) Filter.atTop (nhds 0) :=
-        tendsto_one_div_add_atTop_nhds_zero_nat
-      have h2 : Filter.Tendsto (fun n : ℕ => tstar + 1 / ((n : ℝ) + 1)) Filter.atTop
-          (nhds (tstar + 0)) :=
-        tendsto_const_nhds.add h1
-      simpa using h2
-    exact (hcont.tendsto tstar).comp hseq
+    refine ⟨C / ‖u‖, fun t ht => (le_div_iff₀ (norm_pos_iff.mpr hu)).2 ?_⟩
+    simpa only [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul,
+      Real.norm_eq_abs, abs_of_nonneg ht.1] using hC ht.2
+  obtain ⟨ht, hq⟩ := hTclosed.csSup_mem hne hbdd
+  refine ⟨sSup T, ht, (mem_frontier_iff_notMem_interior hq).2 fun hi => ?_⟩
+  obtain ⟨t, hlt, hmem⟩ :=
+    ((hcont.tendsto (sSup T)).eventually_mem (mem_interior_iff_mem_nhds.mp hi)).exists_gt
+  exact hlt.not_ge (le_csSup hbdd ⟨ht.trans hlt.le, hmem⟩)
 
 /-- A closed bounded region whose frontier lies inside a convex set
 lies inside it. -/
@@ -888,56 +856,20 @@ private theorem subset_convex_of_frontier_subset {s U : Set plane}
     (hsb : Bornology.IsBounded s) (hfront : frontier s ⊆ U) :
     s ⊆ U := by
   intro p hp
-  set u0 : plane := !₂[1, 0] with hu0def
-  have hu0ne : u0 ≠ 0 := by
-    intro h
-    have h0 := congrArg (fun q : plane => q 0) h
-    simp [hu0def] at h0
+  obtain ⟨u0, hu0ne⟩ := exists_ne (0 : plane)
   obtain ⟨t1, ht1, hq1⟩ :=
     exists_add_smul_mem_frontier_of_mem hsclosed hsb hp hu0ne
   obtain ⟨t2, ht2, hq2⟩ :=
     exists_add_smul_mem_frontier_of_mem hsclosed hsb hp
       (neg_ne_zero.mpr hu0ne)
-  have hU1 : p + t1 • u0 ∈ U := hfront hq1
-  have hU2 : p + t2 • (-u0) ∈ U := hfront hq2
-  by_cases ht10 : t1 = 0
-  · subst ht10
-    simpa using hU1
-  · by_cases ht20 : t2 = 0
-    · subst ht20
-      simpa using hU2
-    · have ht1pos : (0 : ℝ) < t1 := lt_of_le_of_ne' ht1 ht10
-      have ht2pos : (0 : ℝ) < t2 := lt_of_le_of_ne' ht2 ht20
-      have hpos : (0 : ℝ) < t1 + t2 := add_pos ht1pos ht2pos
-      set lam : ℝ := t2 / (t1 + t2) with hlamdef
-      have hlam1 : 1 - lam = t1 / (t1 + t2) := by
-        rw [hlamdef]
-        field_simp
-        ring
-      have hlam0 : 0 ≤ lam := div_nonneg ht2 (le_of_lt hpos)
-      have hlam1nn : 0 ≤ 1 - lam := by
-        rw [hlam1]
-        exact div_nonneg ht1 (le_of_lt hpos)
-      have hsum : lam + (1 - lam) = 1 := by ring
-      have key : lam * t1 = (1 - lam) * t2 := by
-        rw [hlam1]
-        ring
-      have hvec : lam • (p + t1 • u0) + (1 - lam) • (p + t2 • (-u0)) = p := by
-        simp only [smul_add, smul_smul]
-        rw [key]
-        have e3 : ((1 - lam) * t2) • u0 + ((1 - lam) * t2) • (-u0) = 0 := by
-          rw [smul_neg, add_neg_cancel]
-        have e4 : lam • p + (1 - lam) • p = p := by
-          rw [← add_smul, hsum, one_smul]
-        calc lam • p + ((1 - lam) * t2) • u0 +
-              ((1 - lam) • p + ((1 - lam) * t2) • (-u0))
-            = (lam • p + (1 - lam) • p) +
-              (((1 - lam) * t2) • u0 + ((1 - lam) * t2) • (-u0)) := by abel
-          _ = p + 0 := by rw [e4, e3]
-          _ = p := add_zero p
-      have hmem : p ∈ segment ℝ (p + t1 • u0) (p + t2 • (-u0)) :=
-        ⟨lam, 1 - lam, hlam0, hlam1nn, hsum, hvec⟩
-      exact hUconv.segment_subset hU1 hU2 hmem
+  let f : ℝ →ᵃ[ℝ] plane := AffineMap.lineMap p (p + u0)
+  have h1 : t1 ∈ f ⁻¹' U := by
+    simpa [f, AffineMap.lineMap_apply_module', add_comm] using hfront hq1
+  have h2 : -t2 ∈ f ⁻¹' U := by
+    simpa [f, AffineMap.lineMap_apply_module', add_comm] using hfront hq2
+  have h0 : (0 : ℝ) ∈ f ⁻¹' U :=
+    (hUconv.affine_preimage f).ordConnected.out h2 h1 ⟨neg_nonpos.mpr ht2, ht1⟩
+  simpa [f] using h0
 
 /-- Every obstacle region lies in the open quarter box when all its
 vertices do. -/
@@ -1164,62 +1096,22 @@ private theorem clamp_mem_planeFree {obs : List Poly} {R : ℝ}
       |v 0| < R + 1 ∧ |v 1| < R + 1)
     {p : plane} (hp : p ∈ planeFree obs) :
     clampPlane (R + 1) p ∈ planeFree obs := by
-  have hmem_iff : ∀ (l : List Poly) (q : plane),
-      q ∈ holeUnion l ↔ ∃ P ∈ l, q ∈ P.region := by
-    intro l q
-    induction l with
-    | nil => simp [holeUnion_nil]
-    | cons h t ih =>
-      constructor
-      · rintro (hmem | hmem)
-        · exact ⟨h, List.mem_cons.mpr (Or.inl rfl), hmem⟩
-        · obtain ⟨P, hP, hreg⟩ := ih.mp hmem
-          exact ⟨P, List.mem_cons.mpr (Or.inr hP), hreg⟩
-      · rintro ⟨P, hP, hreg⟩
-        rw [List.mem_cons] at hP
-        rcases hP with rfl | hP
-        · exact Or.inl hreg
-        · exact Or.inr (ih.mpr ⟨P, hP, hreg⟩)
-  have hreal : ∀ {c x : ℝ}, |clamp01 c x| < c →
-      clamp01 c x = x ∧ |x| < c := by
-    intro c x h
-    have hc : (0 : ℝ) ≤ c := le_of_lt (lt_of_le_of_lt (abs_nonneg _) h)
-    have hnc : -c ≤ c := by linarith
-    rcases lt_or_ge x (-c) with hxlo | hxlo
-    · have hxc : x ≤ c := le_trans (le_of_lt hxlo) hnc
-      have hmin : min c x = x := min_eq_right hxc
-      have hmax : max (-c) x = -c := max_eq_left (le_of_lt hxlo)
-      unfold clamp01 at h
-      rw [hmin, hmax, abs_neg] at h
-      exact absurd (lt_of_le_of_lt (le_abs_self c) h) (lt_irrefl c)
-    · rcases lt_or_ge x c with hxhi | hxhi
-      · rcases eq_or_lt_of_le hxlo with rfl | hxlo'
-        · have hmin : min c (-c) = -c := min_eq_right hnc
-          have hmax : max (-c) (-c) = -c := max_eq_left (le_refl _)
-          unfold clamp01 at h
-          rw [hmin, hmax, abs_neg] at h
-          exact absurd (lt_of_le_of_lt (le_abs_self c) h) (lt_irrefl c)
-        · have hx : |x| < c := abs_lt.mpr ⟨hxlo', hxhi⟩
-          exact ⟨clamp01_of_abs_le (le_of_lt hx), hx⟩
-      · have hmin : min c x = c := min_eq_left hxhi
-        have hmax : max (-c) c = c := max_eq_right hnc
-        unfold clamp01 at h
-        rw [hmin, hmax, abs_of_nonneg hc] at h
-        exact absurd h (lt_irrefl c)
-  intro hmem
-  obtain ⟨P, hPobs, hPreg⟩ := (hmem_iff obs _).mp hmem
-  have h4 : (4 * R + 4) / 4 = R + 1 := by ring
-  have hsub := region_subset_quarterBoxInterior (S := 4 * R + 4) (P := P)
-    (fun v hv => by rw [h4]; exact hverts P hPobs v hv)
-  obtain ⟨hb0, hb1⟩ := hsub hPreg
-  rw [h4] at hb0 hb1
-  obtain ⟨-, hlt0⟩ := hreal hb0
-  obtain ⟨-, hlt1⟩ := hreal hb1
-  have hpt : clampPlane (R + 1) p = p :=
-    clampPlane_eq_self (le_of_lt hlt0) (le_of_lt hlt1)
-  have hmem2 : p ∈ holeUnion obs :=
-    (hmem_iff obs p).mpr ⟨P, hPobs, by rw [← hpt]; exact hPreg⟩
-  exact hp hmem2
+  have hreal {c x : ℝ} (h : |clamp01 c x| < c) : |x| ≤ c := by
+    simp only [clamp01, abs_lt, lt_max_iff, lt_min_iff, max_lt_iff, min_lt_iff,
+      lt_self_iff_false, false_or] at h
+    exact abs_le.mpr ⟨h.1.2.le, h.2.2.le⟩
+  induction obs with
+  | nil => simp [planeFree, holeUnion_nil]
+  | cons P obs ih =>
+    rw [List.forall_mem_cons] at hverts
+    simp only [planeFree, mem_compl_iff, holeUnion_cons, mem_union, not_or] at hp ⊢
+    refine ⟨fun h => hp.1 ?_, ih hverts.2 hp.2⟩
+    have h4 : (4 * R + 4) / 4 = R + 1 := by ring
+    have hsub := region_subset_quarterBoxInterior (S := 4 * R + 4) (P := P)
+      (fun v hv => by rw [h4]; exact hverts.1 v hv)
+    obtain ⟨hx, hy⟩ := hsub h
+    rw [h4, clampPlane_coord] at hx hy
+    rwa [clampPlane_eq_self (hreal hx) (hreal hy)] at h
 
 private theorem clamp_mem_boundedWorkspace {obs : List Poly}
     (hdis : ObstaclesDisjoint obs) {R δ : ℝ}

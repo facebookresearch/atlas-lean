@@ -17,28 +17,26 @@ $$H^i_{\mathrm{cont}}(X_{\mathrm{et}}, (F_n)) \cong H^i(X_{\text{proét}}, \varp
 This is Bhatt and Scholze's Proposition 5.6.2, with their Definition 5.6.1 of continuous étale
 cohomology, which they take from Jannsen.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the Grothendieck spectral sequence for the composite of $\varprojlim$ and $H^0(X_{\mathrm{et}}, -)$,
-  which identifies $H^i_{\mathrm{cont}}$ with the cohomology of
-  $R\Gamma(X_{\mathrm{et}}, R\varprojlim_n F_n)$, and the commutation of $R\Gamma$ with $R\varprojlim$
-  (the proof of Proposition 5.6.2);
-- that $R\Gamma(X_{\mathrm{et}}, K) = R\Gamma(X_{\text{proét}}, \nu^* K)$ for every bounded below
-  complex $K$ on $X_{\mathrm{et}}$, as $K \to R\nu_* \nu^* K$ is an equivalence (Corollary 5.1.6);
-- that the topos of sheaves on $X_{\text{proét}}$ is locally weakly contractible (Proposition
-  4.2.8), hence replete (Proposition 3.2.3 (1)), and that in a replete topos
-  $\varprojlim_n G_n \simeq R\varprojlim_n G_n$ for an inverse system with surjective transition
-  maps (Proposition 3.1.10), applied to $G_n = \nu^* F_n$, whose transition maps are surjective as
-  $\nu^*$ is exact.
-
 ## Depends on
 
 - [Cohomology](../l-adic-cohomology/pro-etale-cohomology-functoriality/cohomology.md), for the
   cohomology $H^i(X_{\text{proét}}, -)$ of a sheaf of modules on the small pro-étale site
-- [Derived limits of inverse systems of abelian groups](derived-limits-of-abelian-groups.md), for
+- [The derived limit of an inverse system of abelian groups is computed by the product complex](derived-limit-computed-by-the-product-complex.md), for
   the derived limit $R\varprojlim_n R\Gamma(X_{\mathrm{et}}, F_n)$ in $D(\mathrm{Ab})$
+- [Cohomology of an abelian sheaf](../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/cohomology-of-an-abelian-sheaf/statement.md),
+  for $H^0(X_{\mathrm{et}}, -)$ and the derived global sections $R\Gamma(X_{\mathrm{et}}, F_n)$
+- [The projection from the pro-étale site to the étale site](projection-from-the-pro-etale-to-the-etale-site.md), for $\nu$, $\nu^*$ and the small pro-étale site
+
+## Proof depends on
+
+- [One resolution for Jannsen continuous cohomology and term evaluation](one-resolution-for-jannsen-continuous-cohomology-and-term-evaluation.md), for the comparison of
+  $H^i_{\mathrm{cont}}$ with the cohomology of $R\varprojlim_n R\Gamma(X_{\mathrm{et}}, F_n)$, and for
+  the same commutation on $X_{\text{proét}}$
+- [Étale cohomology is computed on the pro-étale site](etale-cohomology-on-the-pro-etale-site.md), for
+  $R\Gamma(X_{\mathrm{et}}, F_n) \cong R\Gamma(X_{\text{proét}}, \nu^*F_n)$
+- [The pro-étale topos of a scheme is replete](the-pro-etale-topos-is-replete.md)
+- [Derived limits of surjective systems in a replete topos](derived-limits-in-a-replete-topos.md), for the system $(\nu^*F_n)$, whose transition maps are
+  surjective because $\nu^*$ is exact
 
 ## Sources
 

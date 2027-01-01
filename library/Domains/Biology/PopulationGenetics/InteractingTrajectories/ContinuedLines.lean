@@ -235,16 +235,6 @@ namespace Inv
 
 variable {n : ℕ} {S : State} (hI : Inv (t := t) (a := a) n S)
 include hI
-
-private theorem alive_of_top {r : ℕ} (hr : r ≤ S.born)
-    (e : (line t a r).eval S.time = env (line t a) S.born S.time) : S.Alive r := by
-  refine ⟨hr, fun hd => ?_⟩
-  obtain ⟨k, hk, hdom⟩ := hI.dead_dom r hd
-  have := hdom S.time le_rfl
-  have := eval_le_env (line t a) hk S.time
-  linarith
-
--- Before the next event, the envelope of the born lines is the steepest top line.
 theorem env_eq_top {r : ℕ} (hr : r ≤ S.born)
     (e1 : (line t a r).eval S.time = env (line t a) S.born S.time)
     (e2 : (line t a r).b = envSlope (line t a) S.born S.time) {s : ℝ} (hs : S.time ≤ s)

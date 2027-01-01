@@ -14,17 +14,23 @@ $$V_{RS}(x) = \int_{\mathbb R^K} \max_{\beta \in B_w(x)} u(\beta)\, \mu(dw)$$
 
 represents $\succsim$.
 
-A *decomposition* of a measure $\mu$ on $\mathbb R^K$ is a Borel set $\mathcal V \subseteq \mathbb R^K$, a probability measure $\mu_{\mathcal V}$ on $\mathcal V$, and conditional probability measures $\mu_A(\cdot \mid v)$ on $\mathbb R$ such that
+Let $K \ge 3$ and $\mathcal W = \{w \in \mathbb R^K : w \cdot \mathbf 1 = 0,\ w \cdot w = 1\}$. For every nontrivial EU function $w$ exactly one $aw + b\mathbf 1$ with $a > 0$ and $b \in \mathbb R$ lies in $\mathcal W$, and it has the same sets $B_w(x)$ as $w$. A random Strotz representation $(u, \mu)$ is *normalized* if $u \in \mathcal W$ and $\mu(\mathcal W) = 1$. Replacing $u$ and every $w$ by these representatives turns any random Strotz representation into a normalized one of the same preference.
 
-$$\mu(E) = \int_{\mathcal V} \mu_A(\{A \in \mathbb R : v + Au \in E\} \mid v)\, \mu_{\mathcal V}(dv)$$
+For $u \in \mathcal W$ let $\mathcal V = \{v \in \mathcal W : v \cdot u = 0\}$. Every $w \in \mathcal W$ is $\sqrt{1 - A^2}\, v + Au$ for $A = w \cdot u \in [-1, 1]$ and some $v \in \mathcal V$. A *decomposition* of a probability measure $\mu$ on $\mathcal W$ is a probability measure $\mu_{\mathcal V}$ on $\mathcal V$ and conditional probability measures $\mu_A(\cdot \mid v)$ on $[-1, 1]$ such that
 
-for every Borel $E$.
+$$\mu(E) = \int_{\mathcal V} \mu_A\big(\{A \in [-1, 1] : \sqrt{1 - A^2}\, v + Au \in E\} \mid v\big)\, \mu_{\mathcal V}(dv)$$
 
-For random Strotz representations $(u, \mu_1)$ and $(u, \mu_2)$, $\mu_2$ *conditionally dominates* $\mu_1$ if they have decompositions with the same $\mathcal V$ and the same $\mu_{\mathcal V}$ such that, for $\mu_{\mathcal V}$-almost every $v$, $\mu^1_A(\cdot \mid v)$ first-order stochastically dominates $\mu^2_A(\cdot \mid v)$.
+for every Borel $E \subseteq \mathcal W$.
+
+For normalized random Strotz representations $(u, \mu_1)$ and $(u, \mu_2)$, $\mu_2$ *conditionally dominates* $\mu_1$ if they have decompositions with the same $\mu_{\mathcal V}$ such that, for $\mu_{\mathcal V}$-almost every $v$, $\mu^1_A(\cdot \mid v)$ first-order stochastically dominates $\mu^2_A(\cdot \mid v)$.
 
 $\succsim_2$ is *more temptation averse* than $\succsim_1$ if the two agree on singleton menus and, for every menu $x$ and $\alpha \in x$, $\{\alpha\} \succ_1 x$ implies $\{\alpha\} \succ_2 x$.
 
-**Theorem.** Let $\succsim_i$ have random Strotz representation $(u, \mu_i)$, $i = 1, 2$. Then $\succsim_2$ is more temptation averse than $\succsim_1$ if and only if $\mu_2$ conditionally dominates $\mu_1$.
+**Theorem.** Let $K \ge 3$ and let $\succsim_i$ have the normalized random Strotz representation $(u, \mu_i)$, $i = 1, 2$. Then $\succsim_2$ is more temptation averse than $\succsim_1$ if and only if $\mu_2$ conditionally dominates $\mu_1$.
+
+## Remarks
+
+The normalization is needed. The source writes $w = v + Au$ with $A \in \mathbb R$ in the definition of a decomposition and normalizes in the proof. With that definition the equivalence fails: if $w$ is not in the span of $u$ and $\mathbf 1$, the unit masses at $w$ and at $2w$ represent the same preference, but the first has its marginal on $w + \mathbb R u$ and the second on $2w + \mathbb R u$. These sets are disjoint, so there is no common $\mu_{\mathcal V}$. For $K = 2$ the set $\mathcal V$ is empty.
 
 ## Depends on
 

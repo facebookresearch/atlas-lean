@@ -14,7 +14,8 @@ public import MathlibExt.Probability.MarkovMixing
 public import MathlibExt.Probability.ProbabilityMassFunction.Marginal
 
 import Mathlib.Tactic.Choose
-import Mathlib.Tactic.Linarith
+import MathlibExt.Probability.ProbabilityMassFunction.ExpectationBind
+import MathlibExt.Probability.TotalVariationCoupling
 
 @[expose] public section
 
@@ -23,8 +24,7 @@ import Mathlib.Tactic.Linarith
 If a one-step coupling contracts the expected distance by `β` for
 *adjacent* pairs, then the total variation between the chains after
 `t` steps is at most `β^t * dist x y / δ`, where `δ` is the least
-nonzero distance in the space. This is roadmap package ML-27 of the
-Atlas TCS canon roadmap.
+nonzero distance in the space.
 
 Adjacency is an abstract relation `Adj`, and `Path Adj dist x y` is
 the path data joining `x` to `y`: either `x = y`, or one adjacent
@@ -43,7 +43,7 @@ Chapter 14.
 -/
 
 open Finset
-open scoped Classical ENNReal
+open scoped ENNReal
 
 namespace MathlibExt.Probability.PathCoupling
 
@@ -68,128 +68,35 @@ inductive Path {α : Type*} (Adj : α → α → Prop) (d : α → α → ℝ) :
   | step {x y z : α} (h : Adj x y) (hd : d x z = d x y + d y z)
       (hpath : Path Adj d y z) : Path Adj d x z
 
-private noncomputable def JCoupling {α : Type*} (C : α → α → PMF (α × α))
-    (x y : α) : ℕ → PMF (α × α)
-  | 0 => PMF.pure (x, y)
-  | t + 1 => (JCoupling C x y t).bind (fun z => C z.1 z.2)
-
-private theorem chainDist_zero {α : Type*} (K : α → PMF α) (x : α) :
-    chainDist K x 0 = PMF.pure x := rfl
-
-private theorem chainDist_succ {α : Type*} (K : α → PMF α) (x : α) (t : ℕ) :
-    chainDist K x (t + 1) = (chainDist K x t).bind K := rfl
-
-private theorem JCoupling_zero {α : Type*} (C : α → α → PMF (α × α))
-    (x y : α) : JCoupling C x y 0 = PMF.pure (x, y) := rfl
-
-private theorem JCoupling_succ {α : Type*} (C : α → α → PMF (α × α))
-    (x y : α) (t : ℕ) :
-    JCoupling C x y (t + 1)
-      = (JCoupling C x y t).bind (fun z => C z.1 z.2) := rfl
-
-private theorem JCoupling_map_fst {α : Type*} (K : α → PMF α)
-    (C : α → α → PMF (α × α))
-    (hC_fst : ∀ x y, (C x y).map Prod.fst = K x) (x y : α) (t : ℕ) :
-    (JCoupling C x y t).map Prod.fst = chainDist K x t := by
+-- A projection that intertwines the one-step kernels also intertwines their iterates.
+private theorem chainDist_map {α γ : Type*} (K : α → PMF α) (L : γ → PMF γ)
+    (f : α → γ) (hf : ∀ a, (K a).map f = L (f a)) (x : α) (t : ℕ) :
+    (chainDist K x t).map f = chainDist L (f x) t := by
   induction t with
-  | zero => rw [JCoupling_zero, chainDist_zero, PMF.pure_map]
+  | zero => rw [chainDist, chainDist, PMF.pure_map]
   | succ t ih =>
-      rw [JCoupling_succ, PMF.map_bind]
-      simp only [hC_fst]
-      have hcomp : (fun z : α × α => K z.1) = K ∘ Prod.fst := rfl
-      rw [hcomp, ← PMF.bind_map, ih, chainDist_succ]
+      simp only [chainDist, PMF.map_bind, hf, ← ih, PMF.bind_map, Function.comp_def]
 
-private theorem JCoupling_map_snd {α : Type*} (K : α → PMF α)
-    (C : α → α → PMF (α × α))
-    (hC_snd : ∀ x y, (C x y).map Prod.snd = K y) (x y : α) (t : ℕ) :
-    (JCoupling C x y t).map Prod.snd = chainDist K y t := by
-  induction t with
-  | zero => rw [JCoupling_zero, chainDist_zero, PMF.pure_map]
-  | succ t ih =>
-      rw [JCoupling_succ, PMF.map_bind]
-      simp only [hC_snd]
-      have hcomp : (fun z : α × α => K z.2) = K ∘ Prod.snd := rfl
-      rw [hcomp, ← PMF.bind_map, ih, chainDist_succ]
-
-private theorem JCoupling_dist_le {α : Type*} [PseudoMetricSpace α]
+private theorem chainDist_expected_dist_le {α : Type*} [PseudoMetricSpace α]
     [Fintype α] (C : α → α → PMF (α × α)) {β : ℝ}
     (hcontract : ∀ x y, ∑ z, (C x y z).toReal * dist z.1 z.2 ≤
       β * dist x y) (x y : α) (t : ℕ) :
-    ∑ z, ((JCoupling C x y t) z).toReal * dist z.1 z.2 ≤
+    ∑ z, (chainDist (Function.uncurry C) (x, y) t z).toReal * dist z.1 z.2 ≤
       β ^ t * dist x y := by
   by_cases hβ0 : 0 ≤ β
-  · induction t with
+  · let _ : MeasurableSpace (α × α) := ⊤
+    rw [← PMF.expect_eq_sum _ (fun z : α × α => dist z.1 z.2)]
+    induction t with
     | zero =>
-        rw [JCoupling_zero]
-        have hterm : ∀ z : α × α, ((PMF.pure (x, y)) z).toReal * dist z.1 z.2
-            = if z = (x, y) then dist x y else 0 := by
-          intro z
-          by_cases h : z = (x, y)
-          · subst h
-            rw [PMF.pure_apply_self, ENNReal.toReal_one, one_mul,
-              ite_eq_left rfl]
-          · simp [h, PMF.pure_apply_of_ne _ _ h]
-        have h1 : ∑ z, ((PMF.pure (x, y)) z).toReal * dist z.1 z.2
-            = dist x y := by
-          simp_rw [hterm]
-          rw [Finset.sum_ite_eq']
-          simp
-        rw [h1, pow_zero, one_mul]
+        rw [chainDist, PMF.expect, PMF.toMeasure_pure, MeasureTheory.integral_dirac,
+          pow_zero, one_mul]
     | succ t ih =>
-        rw [JCoupling_succ]
-        have hside : ∀ z : α × α, ∀ a ∈ (univ : Finset (α × α)),
-            ((JCoupling C x y t) a * (C a.1 a.2) z) ≠ ∞ := by
-          intro z a _
-          exact ENNReal.mul_ne_top ((JCoupling C x y t).apply_ne_top a)
-            ((C a.1 a.2).apply_ne_top z)
-        have hexpand : ∀ z : α × α,
-            (((JCoupling C x y t).bind (fun w => C w.1 w.2)) z).toReal
-              = ∑ w, ((JCoupling C x y t) w).toReal
-                * ((C w.1 w.2) z).toReal := by
-          intro z
-          rw [PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum (hside z)]
-          refine Finset.sum_congr rfl fun w _ => ?_
-          show (((JCoupling C x y t) w) * ((C w.1 w.2) z)).toReal
-            = ((JCoupling C x y t) w).toReal * (((C w.1 w.2) z)).toReal
-          rw [ENNReal.toReal_mul]
-        simp_rw [hexpand, Finset.sum_mul]
-        have hswap : (∑ z, ∑ w, (((JCoupling C x y t) w).toReal
-                * ((C w.1 w.2) z).toReal) * dist z.1 z.2)
-            = ∑ w, ∑ z, (((JCoupling C x y t) w).toReal
-                * ((C w.1 w.2) z).toReal) * dist z.1 z.2 :=
-          Finset.sum_comm
-        rw [hswap]
-        have hfactor : ∀ w : α × α,
-            (∑ z, (((JCoupling C x y t) w).toReal
-                * ((C w.1 w.2) z).toReal) * dist z.1 z.2)
-              = ((JCoupling C x y t) w).toReal
-                * (∑ z, ((C w.1 w.2) z).toReal * dist z.1 z.2) := by
-          intro w
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun z _ => ?_
-          show (((JCoupling C x y t) w).toReal * ((C w.1 w.2) z).toReal)
-              * dist z.1 z.2
-            = ((JCoupling C x y t) w).toReal
-              * (((C w.1 w.2) z).toReal * dist z.1 z.2)
-          ring
-        simp_rw [hfactor]
-        calc ∑ w, ((JCoupling C x y t) w).toReal
-                * (∑ z, ((C w.1 w.2) z).toReal * dist z.1 z.2)
-            ≤ ∑ w, ((JCoupling C x y t) w).toReal * (β * dist w.1 w.2) := by
-              apply Finset.sum_le_sum
-              intro w _
-              exact mul_le_mul_of_nonneg_left (hcontract w.1 w.2)
-                ENNReal.toReal_nonneg
-          _ = β * (∑ w, ((JCoupling C x y t) w).toReal * dist w.1 w.2) := by
-              rw [Finset.mul_sum]
-              refine Finset.sum_congr rfl fun w _ => ?_
-              show ((JCoupling C x y t) w).toReal * (β * dist w.1 w.2)
-                = β * (((JCoupling C x y t) w).toReal * dist w.1 w.2)
-              ring
-          _ ≤ β * (β ^ t * dist x y) := mul_le_mul_of_nonneg_left ih hβ0
-          _ = β ^ (t + 1) * dist x y := by
-              rw [pow_succ]
-              ring
+        rw [chainDist, PMF.expect_bind, pow_succ', mul_assoc]
+        refine le_trans ?_ (mul_le_mul_of_nonneg_left ih hβ0)
+        rw [← PMF.expect_const_mul]
+        refine PMF.expect_le_expect fun z => ?_
+        rw [PMF.expect_eq_sum]
+        exact hcontract z.1 z.2
   · have hneg : β < 0 := lt_of_not_ge hβ0
     have hdist0 : ∀ a b : α, dist a b = 0 := by
       intro a b
@@ -201,160 +108,28 @@ private theorem JCoupling_dist_le {α : Type*} [PseudoMetricSpace α]
       exact le_antisymm hle' dist_nonneg
     simp [hdist0]
 
-private theorem tvDist_map_le {α : Type*} [Fintype α] (J : PMF (α × α)) :
-    tvDist (J.map Prod.fst) (J.map Prod.snd)
-      ≤ ∑ z, (J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1) := by
-  have hfst : ∀ a : α, ((J.map Prod.fst) a).toReal
-      = ∑ b, (J (a, b)).toReal := fun a => PMF.toReal_map_fst_apply J a
-  have hsnd : ∀ a : α, ((J.map Prod.snd) a).toReal
-      = ∑ b, (J (b, a)).toReal := fun a => PMF.toReal_map_snd_apply J a
-  have hterm : ∀ a b : α, |(J (a, b)).toReal - (J (b, a)).toReal|
-      ≤ (J (a, b)).toReal * (if a = b then (0 : ℝ) else 1)
-        + (J (b, a)).toReal * (if b = a then (0 : ℝ) else 1) := by
-    intro a b
-    by_cases h : a = b
-    · subst h
-      simp
-    · rw [ite_eq_right h, ite_eq_right (Ne.symm h), mul_one, mul_one]
-      calc |(J (a, b)).toReal - (J (b, a)).toReal|
-          ≤ |(J (a, b)).toReal| + |(J (b, a)).toReal| := abs_sub _ _
-        _ = (J (a, b)).toReal + (J (b, a)).toReal := by
-            rw [abs_of_nonneg ENNReal.toReal_nonneg,
-              abs_of_nonneg ENNReal.toReal_nonneg]
-  have hper : ∀ a : α, |((J.map Prod.fst) a).toReal
-        - ((J.map Prod.snd) a).toReal|
-      ≤ (∑ b, (J (a, b)).toReal * (if a = b then (0 : ℝ) else 1))
-        + (∑ b, (J (b, a)).toReal * (if b = a then (0 : ℝ) else 1)) := by
-    intro a
-    have hsub : (∑ b, (J (a, b)).toReal) - (∑ b, (J (b, a)).toReal)
-        = ∑ b, ((J (a, b)).toReal - (J (b, a)).toReal) :=
-      (Finset.sum_sub_distrib _ _).symm
-    rw [hfst a, hsnd a, hsub]
-    have habs : ∀ g : α → ℝ, |∑ b, g b| ≤ ∑ b, |g b| := by
-      intro g
-      have h := norm_sum_le (univ : Finset α) g
-      simpa only [Real.norm_eq_abs] using h
-    calc |∑ b, ((J (a, b)).toReal - (J (b, a)).toReal)|
-        ≤ ∑ b, |(J (a, b)).toReal - (J (b, a)).toReal| := habs _
-      _ ≤ ∑ b, ((J (a, b)).toReal * (if a = b then (0 : ℝ) else 1)
-          + (J (b, a)).toReal * (if b = a then (0 : ℝ) else 1)) := by
-          apply Finset.sum_le_sum
-          intro b _
-          exact hterm a b
-      _ = (∑ b, (J (a, b)).toReal * (if a = b then (0 : ℝ) else 1))
-          + (∑ b, (J (b, a)).toReal * (if b = a then (0 : ℝ) else 1)) :=
-          Finset.sum_add_distrib
-  have hsum : (∑ a, |((J.map Prod.fst) a).toReal
-        - ((J.map Prod.snd) a).toReal|)
-      ≤ 2 * (∑ z, (J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1)) := by
-    have hA : (∑ a : α, ∑ b : α, (J (a, b)).toReal
-            * (if a = b then (0 : ℝ) else 1))
-        = ∑ z : α × α, (J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1) :=
-      (Fintype.sum_prod_type' _).symm
-    have hB : (∑ a : α, ∑ b : α, (J (b, a)).toReal
-            * (if b = a then (0 : ℝ) else 1))
-        = ∑ z : α × α, (J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1) :=
-      (Fintype.sum_prod_type_right' _).symm
-    calc (∑ a, |((J.map Prod.fst) a).toReal - ((J.map Prod.snd) a).toReal|)
-        ≤ ∑ a, ((∑ b, (J (a, b)).toReal * (if a = b then (0 : ℝ) else 1))
-          + (∑ b, (J (b, a)).toReal * (if b = a then (0 : ℝ) else 1))) := by
-          apply Finset.sum_le_sum
-          intro a _
-          exact hper a
-      _ = (∑ a : α, ∑ b : α, (J (a, b)).toReal
-              * (if a = b then (0 : ℝ) else 1))
-          + (∑ a : α, ∑ b : α, (J (b, a)).toReal
-              * (if b = a then (0 : ℝ) else 1)) :=
-          Finset.sum_add_distrib
-      _ = 2 * (∑ z, (J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1)) := by
-          rw [hA, hB]
-          ring
-  have htv : tvDist (J.map Prod.fst) (J.map Prod.snd)
-      = (1 / 2) * (∑ a, |((J.map Prod.fst) a).toReal
-          - ((J.map Prod.snd) a).toReal|) := rfl
-  rw [htv]
-  calc (1 / 2) * (∑ a, |((J.map Prod.fst) a).toReal
-          - ((J.map Prod.snd) a).toReal|)
-      ≤ (1 / 2) * (2 * (∑ z, (J z).toReal
-        * (if z.1 = z.2 then (0 : ℝ) else 1))) :=
-        mul_le_mul_of_nonneg_left hsum (by norm_num)
-    _ = ∑ z, (J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1) := by ring
-
-private theorem mass_le_dist_div {α : Type*} [PseudoMetricSpace α]
-    [Fintype α] (J : PMF (α × α)) {δ : ℝ} (hδ : 0 < δ)
-    (hdist : ∀ x y : α, x ≠ y → δ ≤ dist x y) :
-    (∑ z, (J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1))
-      ≤ (∑ z, (J z).toReal * dist z.1 z.2) / δ := by
-  rw [le_div_iff₀ hδ, Finset.sum_mul]
-  refine Finset.sum_le_sum fun z _ => ?_
-  show ((J z).toReal * (if z.1 = z.2 then (0 : ℝ) else 1)) * δ
-    ≤ (J z).toReal * dist z.1 z.2
-  by_cases h : z.1 = z.2
-  · rw [ite_eq_left h, mul_zero, zero_mul]
-    exact mul_nonneg ENNReal.toReal_nonneg dist_nonneg
-  · rw [ite_eq_right h, mul_one]
-    exact mul_le_mul_of_nonneg_left (hdist z.1 z.2 h)
-      ENNReal.toReal_nonneg
-
-/-- If the second marginal vanishes at `b`, the joint vanishes on the
-whole fibre over `b`. -/
-private theorem apply_eq_zero_of_map_snd_eq_zero {α : Type*} [Fintype α]
-    {J : PMF (α × α)} {b : α} (h : (J.map Prod.snd) b = 0) (a : α) :
-    J (a, b) = 0 := by
-  have hsum : ∑ a', J (a', b) = 0 := by
-    rw [← PMF.map_snd_apply]
-    exact h
-  exact (Finset.sum_eq_zero_iff_of_nonneg fun a' _ => zero_le).mp hsum a
-    (Finset.mem_univ a)
-
-/-- A PMF on a finite type has finite total mass `1`. -/
-private theorem PMF_sum_eq_one {α : Type*} [Fintype α] (μ : PMF α) :
-    ∑ b, μ b = 1 := by
-  have h := PMF.tsum_coe μ
-  rwa [tsum_fintype] at h
-
-/-- If the first marginal vanishes at `a`, the joint vanishes on the
-whole fibre over `a`. -/
-private theorem apply_eq_zero_of_map_fst_eq_zero {α : Type*} [Fintype α]
-    {J : PMF (α × α)} {a : α} (h : (J.map Prod.fst) a = 0) (b : α) :
-    J (a, b) = 0 := by
-  have hsum : ∑ b', J (a, b') = 0 := by
-    rw [← PMF.map_fst_apply]
-    exact h
-  exact (Finset.sum_eq_zero_iff_of_nonneg fun b' _ => zero_le).mp hsum b
-    (Finset.mem_univ b)
-
-/-- Gluing loses no mass in the last coordinate: for a finite type `α`,
-if `J1` has second marginal `μ2` and `J2` has first marginal `μ2`, then
-for all `a b`,
-`∑ c, J1 (a, b) * J2 (b, c) / μ2 b = J1 (a, b)`. -/
-private theorem glue_sum_snd {α : Type*} [Fintype α]
+-- Both fibres have total mass μ₂(b), so cancellation is valid even when that mass is zero.
+private theorem glue_sums {α : Type*} [Fintype α]
     {J1 J2 : PMF (α × α)} {μ2 : PMF α}
-    (h1 : J1.map Prod.snd = μ2) (h2 : J2.map Prod.fst = μ2) (a b : α) :
-    ∑ c, J1 (a, b) * J2 (b, c) / μ2 b = J1 (a, b) := by
-  have hS2 : ∑ c, J2 (b, c) = μ2 b := by
-    rw [← PMF.map_fst_apply]
-    exact congrArg (fun p => p b) h2
-  rw [← ENNReal.sum_div, ← Finset.mul_sum, hS2]
-  exact ENNReal.mul_div_cancel_right'
-    (fun h0 => apply_eq_zero_of_map_snd_eq_zero (by rw [h1]; exact h0) a)
-    (fun h => absurd h (μ2.apply_ne_top b))
-
-/-- Gluing loses no mass in the first coordinate: for a finite type `α`,
-if `J1` has second marginal `μ2` and `J2` has first marginal `μ2`, then
-for all `b c`,
-`∑ a, J1 (a, b) * J2 (b, c) / μ2 b = J2 (b, c)`. -/
-private theorem glue_sum_fst {α : Type*} [Fintype α]
-    {J1 J2 : PMF (α × α)} {μ2 : PMF α}
-    (h1 : J1.map Prod.snd = μ2) (h2 : J2.map Prod.fst = μ2) (b c : α) :
-    ∑ a, J1 (a, b) * J2 (b, c) / μ2 b = J2 (b, c) := by
-  have hS1 : ∑ a, J1 (a, b) = μ2 b := by
-    rw [← PMF.map_snd_apply]
-    exact congrArg (fun p => p b) h1
-  rw [← ENNReal.sum_div, ← Finset.sum_mul, hS1, mul_comm (μ2 b) (J2 (b, c))]
-  exact ENNReal.mul_div_cancel_right'
-    (fun h0 => apply_eq_zero_of_map_fst_eq_zero (by rw [h2]; exact h0) c)
-    (fun h => absurd h (μ2.apply_ne_top b))
+    (h1 : J1.map Prod.snd = μ2) (h2 : J2.map Prod.fst = μ2) (b : α) :
+    (∀ a, ∑ c, J1 (a, b) * J2 (b, c) / μ2 b = J1 (a, b)) ∧
+    (∀ c, ∑ a, J1 (a, b) * J2 (b, c) / μ2 b = J2 (b, c)) := by
+  have hcol : ∑ a, J1 (a, b) = μ2 b := by rw [← PMF.map_snd_apply, h1]
+  have hrow : ∑ c, J2 (b, c) = μ2 b := by rw [← PMF.map_fst_apply, h2]
+  have cancel {m : ℝ≥0∞} (hm : m ≤ μ2 b) : m * μ2 b / μ2 b = m :=
+    ENNReal.mul_div_cancel_right' (fun h => nonpos_iff_eq_zero.mp (hm.trans_eq h))
+      (fun h => (μ2.apply_ne_top b h).elim)
+  constructor
+  · intro a
+    rw [← ENNReal.sum_div, ← Finset.mul_sum, hrow]
+    apply cancel
+    rw [← hcol]
+    exact Finset.single_le_sum (f := fun i => J1 (i, b)) (fun _ _ => zero_le) (mem_univ a)
+  · intro c
+    rw [← ENNReal.sum_div, ← Finset.sum_mul, hcol, mul_comm]
+    apply cancel
+    rw [← hrow]
+    exact Finset.single_le_sum (f := fun i => J2 (b, i)) (fun _ _ => zero_le) (mem_univ c)
 
 /-- Gluing two couplings along their common middle marginal: if `J1`
 couples `μ1` with `μ2` and `J2` couples `μ2` with `μ3`, the glued
@@ -370,9 +145,9 @@ private noncomputable def glueCoupling {α : Type*} [Fintype α]
       _ = ∑ a, ∑ b, J1 (a, b) :=
           Finset.sum_congr rfl fun a _ => by
             rw [Finset.sum_comm]
-            exact Finset.sum_congr rfl fun b _ => glue_sum_snd h1 h2 a b
+            exact Finset.sum_congr rfl fun b _ => (glue_sums h1 h2 b).1 a
       _ = ∑ p : α × α, J1 p := (Fintype.sum_prod_type _).symm
-      _ = 1 := PMF_sum_eq_one J1)
+      _ = 1 := by simpa only [tsum_fintype] using J1.tsum_coe)
 
 /-- The first marginal of a glued coupling is the first marginal of
 the first coupling. -/
@@ -384,7 +159,7 @@ private theorem glueCoupling_map_fst {α : Type*} [Fintype α]
   rw [PMF.map_fst_apply, PMF.map_fst_apply]
   change (∑ c, ∑ b, J1 (a, b) * J2 (b, c) / μ2 b) = ∑ b, J1 (a, b)
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun b _ => glue_sum_snd h1 h2 a b
+  exact Finset.sum_congr rfl fun b _ => (glue_sums h1 h2 b).1 a
 
 /-- The second marginal of a glued coupling is the second marginal
 of the second coupling. -/
@@ -396,7 +171,7 @@ private theorem glueCoupling_map_snd {α : Type*} [Fintype α]
   rw [PMF.map_snd_apply, PMF.map_snd_apply]
   change (∑ a, ∑ b, J1 (a, b) * J2 (b, c) / μ2 b) = ∑ b, J2 (b, c)
   rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun b _ => glue_sum_fst h1 h2 b c
+  exact Finset.sum_congr rfl fun b _ => (glue_sums h1 h2 b).2 c
 
 /-- The expected distance under a glued coupling is at most the sum
 of the expected distances under the two couplings, by the triangle
@@ -407,183 +182,34 @@ private theorem glueCoupling_dist_le {α : Type*} [PseudoMetricSpace α]
     ∑ z, ((glueCoupling J1 J2 μ2 h1 h2) z).toReal * dist z.1 z.2 ≤
       (∑ z, (J1 z).toReal * dist z.1 z.2)
         + (∑ z, (J2 z).toReal * dist z.1 z.2) := by
-  have hne : ∀ a b c : α, J1 (a, b) * J2 (b, c) / μ2 b ≠ ∞ := by
-    intro a b c
-    by_cases h0 : μ2 b = 0
-    · have hJ : J1 (a, b) = 0 :=
-        apply_eq_zero_of_map_snd_eq_zero (by rw [h1]; exact h0) a
-      rw [hJ]
-      simp
-    · exact ENNReal.div_ne_top
-        (ENNReal.mul_ne_top (J1.apply_ne_top _) (J2.apply_ne_top _)) h0
-  have hterm_toReal : ∀ a b c : α,
-      ((J1 (a, b) * J2 (b, c) / μ2 b).toReal)
-        = (J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal := by
-    intro a b c
-    rw [ENNReal.toReal_div, ENNReal.toReal_mul]
-  have hsumr : ∀ a b : α,
-      (∑ c, (J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-        = (J1 (a, b)).toReal := by
-    intro a b
-    calc (∑ c, (J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-        = (∑ c, J1 (a, b) * J2 (b, c) / μ2 b).toReal := by
-          rw [ENNReal.toReal_sum fun c _ => hne a b c]
-          simp_rw [hterm_toReal]
-      _ = (J1 (a, b)).toReal := by rw [glue_sum_snd h1 h2 a b]
-  have hsumr2 : ∀ b c : α,
-      (∑ a, (J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-        = (J2 (b, c)).toReal := by
-    intro b c
-    calc (∑ a, (J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-        = (∑ a, J1 (a, b) * J2 (b, c) / μ2 b).toReal := by
-          rw [ENNReal.toReal_sum fun a _ => hne a b c]
-          simp_rw [hterm_toReal]
-      _ = (J2 (b, c)).toReal := by rw [glue_sum_fst h1 h2 b c]
-  have hLHS : (∑ z, ((glueCoupling J1 J2 μ2 h1 h2) z).toReal * dist z.1 z.2)
-      = ∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a c := by
-    calc ∑ z, ((glueCoupling J1 J2 μ2 h1 h2) z).toReal * dist z.1 z.2
-        = ∑ a, ∑ c, ((glueCoupling J1 J2 μ2 h1 h2) (a, c)).toReal
-            * dist (a, c).1 (a, c).2 :=
-          Fintype.sum_prod_type (fun z =>
-            ((glueCoupling J1 J2 μ2 h1 h2) z).toReal * dist z.1 z.2)
-      _ = ∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a c := by
-          apply Finset.sum_congr rfl
-          intro a _
-          apply Finset.sum_congr rfl
-          intro c _
-          change ((glueCoupling J1 J2 μ2 h1 h2) (a, c)).toReal * dist a c
-              = ∑ b, ((J1 (a, b)).toReal * (J2 (b, c)).toReal
-                / (μ2 b).toReal) * dist a c
-          have hglue : (glueCoupling J1 J2 μ2 h1 h2) (a, c)
-              = ∑ b, J1 (a, b) * J2 (b, c) / μ2 b := rfl
-          rw [hglue, ENNReal.toReal_sum fun b _ => hne a b c, Finset.sum_mul]
-          apply Finset.sum_congr rfl
-          intro b _
-          rw [hterm_toReal]
-  have hbound : (∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a c)
-      ≤ ∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * (dist a b + dist b c) := by
-    apply Finset.sum_le_sum
-    intro a _
-    apply Finset.sum_le_sum
-    intro c _
-    apply Finset.sum_le_sum
-    intro b _
-    apply mul_le_mul_of_nonneg_left (dist_triangle a b c)
-    exact div_nonneg (mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
-      ENNReal.toReal_nonneg
-  have hS1eq : (∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a b)
-      = ∑ z, (J1 z).toReal * dist z.1 z.2 := by
-    calc ∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a b
-        = ∑ a, ∑ b, ∑ c,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a b := by
-          apply Finset.sum_congr rfl
-          intro a _
-          exact Finset.sum_comm
-      _ = ∑ a, ∑ b, (J1 (a, b)).toReal * dist a b := by
-          apply Finset.sum_congr rfl
-          intro a _
-          apply Finset.sum_congr rfl
-          intro b _
-          rw [← Finset.sum_mul, hsumr]
-      _ = ∑ z, (J1 z).toReal * dist z.1 z.2 := by
-          exact (Fintype.sum_prod_type
-            (fun z => (J1 z).toReal * dist z.1 z.2)).symm
-  have hS2eq : (∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist b c)
-      = ∑ z, (J2 z).toReal * dist z.1 z.2 := by
-    calc ∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist b c
-        = ∑ c, ∑ a, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist b c :=
-          Finset.sum_comm
-      _ = ∑ c, ∑ b, ∑ a,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist b c := by
-          apply Finset.sum_congr rfl
-          intro c _
-          exact Finset.sum_comm
-      _ = ∑ c, ∑ b, (J2 (b, c)).toReal * dist b c := by
-          apply Finset.sum_congr rfl
-          intro c _
-          apply Finset.sum_congr rfl
-          intro b _
-          rw [← Finset.sum_mul, hsumr2]
-      _ = ∑ b, ∑ c, (J2 (b, c)).toReal * dist b c :=
-          Finset.sum_comm
-      _ = ∑ z, (J2 z).toReal * dist z.1 z.2 := by
-          exact (Fintype.sum_prod_type
-            (fun z => (J2 z).toReal * dist z.1 z.2)).symm
-  rw [hLHS]
-  calc ∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a c
-      ≤ ∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * (dist a b + dist b c) :=
-        hbound
-    _ = (∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist a b)
-        + (∑ a, ∑ c, ∑ b,
-          ((J1 (a, b)).toReal * (J2 (b, c)).toReal / (μ2 b).toReal)
-            * dist b c) := by
+  let w (a b c : α) := J1 (a, b) * J2 (b, c) / μ2 b
+  -- Sum out any one coordinate before converting the marginal to a real mass.
+  have collapse (f : α → ℝ≥0∞) {m : ℝ≥0∞} (hs : ∑ i, f i = m) (hm : m ≠ ∞) (d : ℝ) :
+      ∑ i, (f i).toReal * d = m.toReal * d := by
+    subst m
+    rw [← Finset.sum_mul, ENNReal.toReal_sum (ENNReal.sum_ne_top.mp hm)]
+  calc
+    _ = ∑ a, ∑ c, ∑ b, (w a b c).toReal * dist a c := by
+        rw [Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
+        exact (collapse (fun b => w a b c) rfl
+          ((glueCoupling J1 J2 μ2 h1 h2).apply_ne_top (a, c)) _).symm
+    _ ≤ ∑ a, ∑ c, ∑ b, (w a b c).toReal * (dist a b + dist b c) :=
+        Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun c _ => Finset.sum_le_sum fun b _ =>
+          mul_le_mul_of_nonneg_left (dist_triangle a b c) ENNReal.toReal_nonneg
+    _ = _ := by
         simp_rw [mul_add, Finset.sum_add_distrib]
-    _ = (∑ z, (J1 z).toReal * dist z.1 z.2)
-        + (∑ z, (J2 z).toReal * dist z.1 z.2) := by
-        rw [hS1eq, hS2eq]
-
-/-- The diagonal coupling of a PMF with itself. -/
-private noncomputable def diagCoupling {α : Type*} [Fintype α] (μ : PMF α) :
-    PMF (α × α) :=
-  PMF.ofFintype (fun p => if p.1 = p.2 then μ p.1 else 0) (by
-    rw [Fintype.sum_prod_type]
-    have hinner : ∀ a : α, (∑ b, (if a = b then μ a else 0)) = μ a :=
-      fun a => by simp
-    simp_rw [hinner]
-    exact PMF_sum_eq_one μ)
-
-private theorem diagCoupling_map_fst {α : Type*} [Fintype α] (μ : PMF α) :
-    (diagCoupling μ).map Prod.fst = μ := by
-  ext a
-  rw [PMF.map_fst_apply]
-  change (∑ b, if a = b then μ a else 0) = μ a
-  simp
-
-private theorem diagCoupling_map_snd {α : Type*} [Fintype α] (μ : PMF α) :
-    (diagCoupling μ).map Prod.snd = μ := by
-  ext b
-  rw [PMF.map_snd_apply]
-  change (∑ a, if a = b then μ a else 0) = μ b
-  simp
-
-private theorem diagCoupling_dist {α : Type*} [PseudoMetricSpace α]
-    [Fintype α] (μ : PMF α) :
-    ∑ z, ((diagCoupling μ) z).toReal * dist z.1 z.2 = 0 := by
-  apply Finset.sum_eq_zero
-  intro z _
-  by_cases h : z.1 = z.2
-  · rw [h, dist_self, mul_zero]
-  · have hz : (diagCoupling μ) z = 0 := by
-      change (if z.1 = z.2 then μ z.1 else 0) = 0
-      rw [ite_eq_right h]
-    rw [hz]
-    simp
+        congr 1
+        · rw [Fintype.sum_prod_type]
+          refine Finset.sum_congr rfl fun a _ => ?_
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun b _ =>
+            collapse (w a b) ((glue_sums h1 h2 b).1 a) (J1.apply_ne_top _) _
+        · rw [Finset.sum_comm, Fintype.sum_prod_type_right]
+          refine Finset.sum_congr rfl fun c _ => ?_
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun b _ =>
+            collapse (fun a => w a b c) ((glue_sums h1 h2 b).2 c) (J2.apply_ne_top _) _
 
 /-- A coupling for an arbitrary pair, built by gluing the adjacent
 couplings along a `Path`: the diagonal coupling at the base, and the
@@ -602,9 +228,12 @@ private theorem coupling_of_path {α : Type*} [PseudoMetricSpace α]
       (∑ w, (J w).toReal * dist w.1 w.2) ≤ β * dist x z := by
   induction hpath with
   | refl x =>
-      refine ⟨diagCoupling (K x), diagCoupling_map_fst _,
-        diagCoupling_map_snd _, ?_⟩
-      rw [diagCoupling_dist, dist_self, mul_zero]
+      let _ : MeasurableSpace α := ⊤
+      refine ⟨(K x).map (fun a => (a, a)), ?_, ?_, ?_⟩
+      · rw [PMF.map_comp]; exact PMF.map_id _
+      · rw [PMF.map_comp]; exact PMF.map_id _
+      · rw [← PMF.expect_eq_sum _ (fun z : α × α => dist z.1 z.2), PMF.expect_map]
+        simp [Function.comp_def, PMF.expect_const]
   | step h hd hpath ih =>
       obtain ⟨J2, h2fst, h2snd, h2dist⟩ := ih
       refine ⟨glueCoupling (Cadj _ _ h) J2 (K _) (hCadj_snd _ _ h) h2fst,
@@ -622,32 +251,32 @@ private theorem coupling_of_path {α : Type*} [PseudoMetricSpace α]
 
 /-- Coupling bound from a contraction assumed for every pair: the
 iterated coupling contracts the expected distance, and the coupling
-inequality turns that into a total-variation bound. -/
+inequality turns that into a total-variation bound. The bound `β ≤ 1`
+expresses contraction but is not needed to iterate the estimate. -/
 private theorem coupling_tv {α : Type*} [PseudoMetricSpace α] [Fintype α]
     (K : α → PMF α) (C : α → α → PMF (α × α))
     (hC_fst : ∀ x y, (C x y).map Prod.fst = K x)
     (hC_snd : ∀ x y, (C x y).map Prod.snd = K y)
-    {β δ : ℝ} (hβ : β ≤ 1) (hδ : 0 < δ)
+    {β δ : ℝ} (_hβ : β ≤ 1) (hδ : 0 < δ)
     (hdist : ∀ x y : α, x ≠ y → δ ≤ dist x y)
     (hcontract : ∀ x y, ∑ z, (C x y z).toReal * dist z.1 z.2 ≤
       β * dist x y)
     (x y : α) (t : ℕ) :
     tvDist (chainDist K x t) (chainDist K y t) ≤ β ^ t * dist x y / δ := by
-  have hfst : (JCoupling C x y t).map Prod.fst = chainDist K x t :=
-    JCoupling_map_fst K C hC_fst x y t
-  have hsnd : (JCoupling C x y t).map Prod.snd = chainDist K y t :=
-    JCoupling_map_snd K C hC_snd x y t
-  have hdecay : ∑ z, ((JCoupling C x y t) z).toReal * dist z.1 z.2
-      ≤ β ^ t * dist x y :=
-    JCoupling_dist_le C hcontract x y t
-  have hcouple := tvDist_map_le (JCoupling C x y t)
-  rw [hfst, hsnd] at hcouple
-  have hmass := mass_le_dist_div (JCoupling C x y t) hδ hdist
-  calc tvDist (chainDist K x t) (chainDist K y t)
-      ≤ ∑ z, ((JCoupling C x y t) z).toReal
-        * (if z.1 = z.2 then (0 : ℝ) else 1) := hcouple
-    _ ≤ (∑ z, ((JCoupling C x y t) z).toReal * dist z.1 z.2) / δ := hmass
-    _ ≤ β ^ t * dist x y / δ := (div_le_div_iff_of_pos_right hδ).mpr hdecay
+  let _ : MeasurableSpace α := ⊤
+  let J := chainDist (Function.uncurry C) (x, y) t
+  have hJ : TotalVariationCoupling.IsCoupling (chainDist K x t) (chainDist K y t) J :=
+    ⟨chainDist_map (Function.uncurry C) K Prod.fst (fun z => hC_fst z.1 z.2) (x, y) t,
+     chainDist_map (Function.uncurry C) K Prod.snd (fun z => hC_snd z.1 z.2) (x, y) t⟩
+  refine (TotalVariationCoupling.tvDist_le_prob_ne hJ).trans ?_
+  rw [PMF.toMeasure_apply_fintype, ENNReal.toReal_sum fun z _ =>
+    ne_top_of_le_ne_top (J.apply_ne_top z) (Set.indicator_le_self _ _ z),
+    le_div_iff₀ hδ, Finset.sum_mul]
+  refine le_trans (Finset.sum_le_sum fun z _ => ?_) (chainDist_expected_dist_le C hcontract x y t)
+  by_cases h : z.1 = z.2
+  · simp [h]
+  · rw [Set.indicator_of_mem (show z ∈ {z : α × α | z.1 ≠ z.2} from h)]
+    exact mul_le_mul_of_nonneg_left (hdist z.1 z.2 h) ENNReal.toReal_nonneg
 
 /-- Path coupling bound: suppose `Cadj x y` is a one-step coupling
 of `K x` and `K y` for every *adjacent* pair `x y`, and the coupled

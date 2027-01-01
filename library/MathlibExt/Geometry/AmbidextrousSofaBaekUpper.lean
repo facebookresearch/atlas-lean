@@ -105,17 +105,9 @@ private theorem volume_corners_of_height_le_two {a b c d l h : ℝ}
           (add_le_add_left (measure_union_le _ _) _))
       _ ≤ ENNReal.ofReal (d - 1 - c) + ENNReal.ofReal (2 * (c + 1 - (d - 1))) +
           ENNReal.ofReal (d - (c + 1)) := by
-        have hb₁ : volume low = ENNReal.ofReal (d - 1 - c) := by
-          dsimp [low]
-          rw [volume_rectangle (by linarith)]
-          congr 1
-          ring
-        have hb₂ : volume high = ENNReal.ofReal (d - (c + 1)) := by
-          dsimp [high]
-          rw [volume_rectangle (by linarith)]
-          congr 1
-          ring
-        rw [hb₁, hb₂]
+        dsimp [low, high]
+        rw [volume_rectangle (by linarith), volume_rectangle (by linarith),
+          add_sub_cancel_left, sub_sub_cancel, one_mul, one_mul]
         gcongr
         exact volume_diagonal hw
       _ = _ := by
@@ -191,15 +183,9 @@ private theorem volume_corners {a b c d l h : ℝ} (hw : h - l ≤ 2) :
       change -z.im ∈ Icc (-d) (-c) ∧ -z.re ∈ Icc (-b) (-a) ∧
         -z.re - -z.im ∈ Icc l h ∧
         (-c - 1 ≤ -z.im ∨ -z.re ≤ -b + 1) ∧ (-z.im ≤ -d + 1 ∨ -a - 1 ≤ -z.re)
-      refine ⟨⟨by linarith [hy.2], by linarith [hy.1]⟩,
-        ⟨by linarith [hx.2], by linarith [hx.1]⟩, ?_, ?_, ?_⟩
-      · rwa [show -z.re - -z.im = z.im - z.re by ring]
-      · rcases h₁ with h₁ | h₁
-        · right; linarith
-        · left; linarith
-      · rcases h₂ with h₂ | h₂
-        · right; linarith
-        · left; linarith
+      rw [neg_sub_neg]
+      refine ⟨⟨neg_le_neg hy.2, neg_le_neg hy.1⟩, ⟨neg_le_neg hx.2, neg_le_neg hx.1⟩, hb,
+        h₁.symm.imp ?_ ?_, h₂.symm.imp ?_ ?_⟩ <;> intro hbound <;> linarith only [hbound]
     rw [← volume_image_equiv f hf (corners a b c d l h)]
     exact (measure_mono hsub).trans (volume_corners_of_height_le_two (by linarith) hw)
   have hsub : corners a b c d l h ⊆
@@ -280,9 +266,7 @@ private theorem volume_unit_cell {a b c d l l' : ℝ} (h : 1 / 2 ≤ |a * d - b 
     volume (cell a b c d l (l + 1) l' (l' + 1)) ≤ ENNReal.ofReal 2 := by
   have hp : 0 < |a * d - b * c| := lt_of_lt_of_le (by norm_num) h
   rw [volume_cell a b c d l (l + 1) l' (l' + 1) (abs_pos.mp hp), abs_inv]
-  have hh : l + 1 - l = 1 := by ring
-  have hh' : l' + 1 - l' = 1 := by ring
-  rw [hh, hh', ENNReal.ofReal_one, mul_one, mul_one]
+  rw [add_sub_cancel_left, add_sub_cancel_left, ENNReal.ofReal_one, mul_one, mul_one]
   apply ENNReal.ofReal_le_ofReal
   exact (inv_le_iff_one_le_mul₀ hp).2 (by linarith)
 
@@ -430,6 +414,19 @@ private theorem volume_wrong_diagonal_upper {S : Set ℂ} {l h d : ℝ}
     rw [hfp]
     exact ⟨by linarith, by linarith⟩
 
+/-- Let $f,g$ be continuous real functions on the unit interval and $u,v$ points of
+that interval. If $g(u) \le 0$, both functions are nonnegative at $v$, and $f$ is
+negative wherever $g$ vanishes, then $f$ has a zero where $g$ is nonnegative. -/
+private theorem exists_zero_on_side {f g : unitInterval → ℝ} {u v : unitInterval}
+    (hf : Continuous f) (hg : Continuous g) (hu : g u ≤ 0) (hv : 0 ≤ f v) (hv' : 0 ≤ g v)
+    (hzero : ∀ t, g t = 0 → f t < 0) : ∃ t, f t = 0 ∧ 0 ≤ g t := by
+  obtain ⟨t, ht⟩ := intermediate_value_univ u v (hf.min hg)
+    (show (0 : ℝ) ∈ Icc (min (f u) (g u)) (min (f v) (g v)) from
+      ⟨(min_le_right _ _).trans hu, le_min hv hv'⟩)
+  rcases min_eq_iff.mp ht with ⟨he, hle⟩ | ⟨he, hle⟩
+  · exact ⟨t, he, he ▸ hle⟩
+  · exact ((hzero t he).not_ge (he ▸ hle)).elim
+
 -- A sufficiently long middle channel separates the two corner configurations.
 private theorem volume_z_passage {K : Set ℂ} (hK : IsAmbidextrousSofa K) :
     volume K ≤ ENNReal.ofReal 2 := by
@@ -440,12 +437,9 @@ private theorem volume_z_passage {K : Set ℂ} (hK : IsAmbidextrousSofa K) :
   obtain ⟨m, hstart, hend, hpass⟩ := hD d (le_max_left _ _)
   let mid := 1 + d / 2
   let y (t : unitInterval) := (m.position t p).im
-  have hgap : R < d / 2 := by
-    have hd : 2 * |R| + 2 ≤ d := le_max_right _ _
-    linarith [le_abs_self R]
-  have hdpos : 0 < d := by
-    have hd : 2 * |R| + 2 ≤ d := le_max_right _ _
-    linarith [abs_nonneg R]
+  have hd : 2 * |R| + 2 ≤ d := le_max_right _ _
+  have hgap : R < d / 2 := by linarith [le_abs_self R]
+  have hdpos : 0 < d := by linarith [abs_nonneg R]
   have hy (t : unitInterval) (z : ℂ) (hz : z ∈ K) :
       |(m.position t z).im - y t| ≤ R := by
     rw [← Complex.sub_im]
@@ -479,19 +473,10 @@ private theorem volume_z_passage {K : Set ℂ} (hK : IsAmbidextrousSofa K) :
   have hycont : Continuous y := by
     unfold y Motion.position
     fun_prop
-  have hy₀ : y 0 < mid := by
-    have h := (hstart (mem_image_of_mem _ hp)).2.2
-    change y 0 ≤ 1 at h
-    dsimp [mid]
-    linarith
-  have hy₁ : mid < y 1 := by
-    have h := (hend (mem_image_of_mem _ hp)).2.1
-    change 1 + d ≤ y 1 at h
-    dsimp [mid]
-    linarith
-  obtain ⟨tm, htm⟩ := intermediate_value_univ 0 1 hycont
-    (show mid ∈ Icc (y 0) (y 1) from ⟨hy₀.le, hy₁.le⟩)
-  change y tm = mid at htm
+  have hy₀ : y 0 ≤ mid :=
+    le_trans (show y 0 ≤ 1 from (hstart (mem_image_of_mem _ hp)).2.2) (by unfold mid; linarith)
+  have hy₁ : mid ≤ y 1 :=
+    le_trans (by unfold mid; linarith) (show 1 + d ≤ y 1 from (hend (mem_image_of_mem _ hp)).2.1)
   by_contra hlarge
   let a (t : unitInterval) := (phase m t : ℂ).re
   let b (t : unitInterval) := (phase m t : ℂ).im
@@ -551,70 +536,40 @@ private theorem volume_z_passage {K : Set ℂ} (hK : IsAmbidextrousSofa K) :
     refine ⟨hband 1 q hq, ?_⟩
     simp only [zero_mul, one_mul, zero_add, mem_Icc]
     exact ⟨hl, by linarith⟩
-  have hzero_at_mid (t : unitInterval) (ht : y t = mid) : a t - b t < 0 := by
-    have hs : a t ^ 2 < 1 / 4 := by
-      have hh := (sq_lt_sq₀ (abs_nonneg (a t)) (by norm_num : (0 : ℝ) ≤ 1 / 2)).2 (hmid t ht)
-      rw [sq_abs] at hh
-      nlinarith
-    by_contra! hm
-    have hm' := mul_nonneg hm (hpos t).le
-    nlinarith [hab t]
-  have hmneg := hzero_at_mid tm htm
-  have hapos : 0 < a 1 - b 1 := by
-    have hs : b 1 ^ 2 < 1 / 4 := by
-      have hh := (sq_lt_sq₀ (abs_nonneg (b 1)) (by norm_num : (0 : ℝ) ≤ 1 / 2)).2 hend'
-      rw [sq_abs] at hh
-      nlinarith
-    by_contra! he
-    have he' := mul_nonpos_of_nonpos_of_nonneg he (hpos 1).le
-    nlinarith [hab 1]
-  -- The minimum detects the diagonal on the chosen side of the channel midpoint.
-  obtain ⟨t₁, ht₁⟩ := intermediate_value_univ tm 0
-    ((ha.sub hb).min (continuous_const.sub hycont))
-    (show (0 : ℝ) ∈ Icc (min (a tm - b tm) (mid - y tm)) (min (a 0 - b 0) (mid - y 0))
-      from ⟨(min_le_left _ _).trans hmneg.le, le_min (by rw [ha₀, hb₀]; norm_num)
-        (sub_nonneg.mpr hy₀.le)⟩)
-  change min (a t₁ - b t₁) (mid - y t₁) = 0 at ht₁
-  obtain ⟨t₂, ht₂⟩ := intermediate_value_univ tm 1
-    ((ha.sub hb).min (hycont.sub continuous_const))
-    (show (0 : ℝ) ∈ Icc (min (a tm - b tm) (y tm - mid)) (min (a 1 - b 1) (y 1 - mid))
-      from ⟨(min_le_left _ _).trans hmneg.le, le_min hapos.le (sub_nonneg.mpr hy₁.le)⟩)
-  change min (a t₂ - b t₂) (y t₂ - mid) = 0 at ht₂
-  have hside₁ : y t₁ ≤ mid := sub_nonneg.mp (ht₁ ▸ min_le_right _ _)
-  have hside₂ : mid ≤ y t₂ := sub_nonneg.mp (ht₂ ▸ min_le_right _ _)
-  have eq₁ : a t₁ = b t₁ := by
-    have hylt : y t₁ < mid := by
-      apply lt_of_le_of_ne hside₁
-      intro he
-      have hneg := (min_le_left (a t₁ - b t₁) (mid - y t₁)).trans_lt (hzero_at_mid t₁ he)
-      rw [ht₁] at hneg
-      exact (lt_irrefl _ hneg)
-    rcases min_choice (a t₁ - b t₁) (mid - y t₁) with h | h <;> linarith
-  have eq₂ : a t₂ = b t₂ := by
-    have hylt : mid < y t₂ := by
-      apply lt_of_le_of_ne hside₂
-      intro he
-      have hneg := (min_le_left (a t₂ - b t₂) (y t₂ - mid)).trans_lt (hzero_at_mid t₂ he.symm)
-      rw [ht₂] at hneg
-      exact (lt_irrefl _ hneg)
-    rcases min_choice (a t₂ - b t₂) (y t₂ - mid) with h | h <;> linarith
+  have small_coord {x y : ℝ} (hn : x ^ 2 + y ^ 2 = 1) (hp : 0 < x + y)
+      (hx : |x| < 1 / 2) : x < y := by
+    have hs := sq_lt_sq.mpr (hx.trans_le (le_abs_self _))
+    by_contra! h
+    nlinarith only [hn, hs, mul_nonneg (sub_nonneg.mpr h) hp.le]
+  have hzero_at_mid (t : unitInterval) (ht : y t = mid) : a t - b t < 0 :=
+    sub_neg.mpr (small_coord (hab t) (hpos t) (hmid t ht))
+  have hapos : b 1 < a 1 :=
+    small_coord (by rw [add_comm, hab]) (by rw [add_comm]; exact hpos 1) hend'
+  -- The two signs of the height difference select opposite sides of the channel midpoint.
+  obtain ⟨t₁, ht₁, hs₁⟩ := exists_zero_on_side (u := 1) (v := 0) (ha.sub hb)
+    (continuous_const.sub hycont) (sub_nonpos.mpr hy₁) (by simp [ha₀, hb₀])
+    (sub_nonneg.mpr hy₀) (fun t ht ↦ hzero_at_mid t (sub_eq_zero.mp ht).symm)
+  obtain ⟨t₂, ht₂, hs₂⟩ := exists_zero_on_side (u := 0) (v := 1) (ha.sub hb)
+    (hycont.sub continuous_const) (sub_nonpos.mpr hy₀) (sub_nonneg.mpr hapos.le)
+    (sub_nonneg.mpr hy₁) (fun t ht ↦ hzero_at_mid t (sub_eq_zero.mp ht))
+  have hside₁ : y t₁ ≤ mid := sub_nonneg.mp hs₁
+  have hside₂ : mid ≤ y t₂ := sub_nonneg.mp hs₂
+  have eq₁ : a t₁ = b t₁ := sub_eq_zero.mp ht₁
+  have eq₂ : a t₂ = b t₂ := sub_eq_zero.mp ht₂
   have ha₁ : 0 ≤ a t₁ := by linarith [hpos t₁]
   have ha₂ : 0 ≤ a t₂ := by linarith [hpos t₂]
-  have hsq : a t₁ ^ 2 = a t₂ ^ 2 := by
+  have hreal : a t₁ = a t₂ := by
+    apply (sq_eq_sq₀ ha₁ ha₂).mp
     have h₁ := hab t₁
     have h₂ := hab t₂
     rw [← eq₁] at h₁
     rw [← eq₂] at h₂
     linarith
-  have hreal : a t₁ = a t₂ :=
-    le_antisymm ((sq_le_sq₀ ha₁ ha₂).mp hsq.le) ((sq_le_sq₀ ha₂ ha₁).mp hsq.ge)
   have hrot : (phase m t₂ : ℂ) = (phase m t₁ : ℂ) :=
     Complex.ext hreal.symm (eq₂.symm.trans (hreal.symm.trans eq₁))
   have ham : 1 / 2 ≤ a t₁ := by
-    have hh := hab t₁
-    rw [← eq₁] at hh
     by_contra! hn
-    nlinarith
+    exact (small_coord (hab t₁) (hpos t₁) (by rwa [abs_of_nonneg ha₁])).ne eq₁
   obtain ⟨l, h, _, hw, hs⟩ := rescale_band_pos (c := bandStart m t₁) ham
   let δ := offset m t₂ - offset m t₁
   have hshift (z : ℂ) : m.position t₂ z = m.position t₁ z + δ := by

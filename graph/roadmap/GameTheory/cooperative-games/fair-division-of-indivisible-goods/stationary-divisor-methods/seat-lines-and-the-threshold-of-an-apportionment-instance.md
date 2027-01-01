@@ -1,6 +1,6 @@
 # Seat lines and the threshold of an apportionment instance
 
-Let $(p, H)$ be an apportionment instance with $n$ states. Its *seat lines* are the affine functions
+Let $(p, H)$ be an apportionment instance with $n \ge 1$ states. Its *seat lines* are the affine functions
 
 $$\ell_{i,t}(\delta) = \frac{t + \delta}{p_i}, \qquad \delta \in [0, 1],$$
 
@@ -18,7 +18,7 @@ When the populations are pairwise distinct, the source identifies the graph of $
 
 ## Depends on
 
-- [Stationary divisor methods and breaking points](stationary-divisor-methods-and-breaking-points.md)
+- [Apportionment instance](apportionment-instance.md)
 
 ## Proof depends on
 

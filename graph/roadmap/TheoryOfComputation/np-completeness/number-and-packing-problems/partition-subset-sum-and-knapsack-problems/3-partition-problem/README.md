@@ -7,3 +7,4 @@
 - [3-PARTITION belongs to NP](three-partition-mem-np.md)
 - [SAT reduces to 3-PARTITION](sat-dec-poly-many-one-red-three-partitio.md)
 - [3-PARTITION is NP-complete](three-partition-np-complete.md)
+- [3-PARTITION with unary input is NP-complete](unary-three-partition-is-np-complete.md)

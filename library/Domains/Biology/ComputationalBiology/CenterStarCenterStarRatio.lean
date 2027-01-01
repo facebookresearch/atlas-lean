@@ -22,7 +22,8 @@ import Mathlib.Tactic.Positivity
 
 Using the pairwise and multiple alignment values of
 `Domains.Biology.ComputationalBiology.CenterStarCenterStarBound`, this module proves the
-center-star approximation ratio `V(Ac) / V(A*) ≤ 2 * (k - 1) / k < 2` for a positive optimum.
+center-star approximation ratio `V(Ac) / V(A*) ≤ 2 * (k - 1) / k < 2` for any valid comparator
+alignment `A*` with positive value `V(A*) > 0` (in particular, a positive optimum).
 
 Source: D. Gusfield, "Efficient methods for multiple sequence alignment with
 guaranteed error bounds", Bulletin of Mathematical Biology 55(1):141-154,
@@ -113,15 +114,16 @@ private theorem sum_star {k : ℕ} (d : Fin k → ℝ) :
   ring
 
 omit [DecidableEq α] in
-/-- **Center-star ratio form** (Gusfield 1993, Theorem 3.1): same hypotheses
-as `centerStar_bound` (including `s none none = 0` and zero self-costs `s x x = 0` for every
-`x : Option α`, `hdiag`, and the projection property `hproj` of `Ac` onto the center row) plus
-positivity of the optimum (`hpos`). Conclusion:
-`V(Ac) / V(Astar) ≤ 2 * (k - 1) / k < 2`.
+/-- **Center-star ratio form** (Gusfield 1993, Theorem 3.1): under `hdiag` (zero self-costs
+`s x x = 0`, including `s none none = 0`), `htria`, `hsymm`, `hk : 2 ≤ k`, the lower-bound
+property `hD_le` of `pairDist` (without requiring attainment `hD_att`), the center selection rule
+`hcenter`, the induced-cost equality `hproj : ∀ i, inducedValue s Ac c i = D (X c) (X i)` (without
+requiring `Ac` to erase to `X`), any valid comparator alignment `Astar` erasing to `X` (`hstar`,
+not required to be optimal), and positivity of that comparator's value `0 < V(Astar)` (`hpos`),
+we have `V(Ac) / V(Astar) ≤ 2 * (k - 1) / k < 2`.
 
 Source: Gusfield (1993), Theorem 3.1. -/
 theorem centerStar_ratio (s : Option α → Option α → ℝ)
-    (hgap : s none none = 0)
     (hdiag : ∀ x : Option α, s x x = 0)
     (htria : ∀ x y z : Option α, s x z ≤ s x y + s y z)
     (hsymm : ∀ x y : Option α, s x y = s y x)
@@ -129,25 +131,16 @@ theorem centerStar_ratio (s : Option α → Option α → ℝ)
     (X : Fin k → List α)
     (hD_le : ∀ (U V : List α) (A : PairAlignment α),
       IsPairAlignmentOf A U V → pairDist s U V ≤ alignValue s A)
-    (hD_att : ∀ U V : List α, ∃ A : PairAlignment α,
-      IsPairAlignmentOf A U V ∧ pairDist s U V = alignValue s A)
     (c : Fin k)
     (hcenter : ∀ i : Fin k, centerTotal s X (X c) ≤ centerTotal s X (X i))
     (Ac : MSAlignment α k)
-    (hac : msErasesTo Ac X)
     (hproj : ∀ i, inducedValue s Ac c i = pairDist s (X c) (X i))
     (Astar : MSAlignment α k)
     (hastar : msErasesTo Astar X)
-    (hopt : ∀ A' : MSAlignment α k, msErasesTo A' X →
-      msaValue s Astar ≤ msaValue s A')
     (hpos : 0 < msaValue s Astar) :
     msaValue s Ac / msaValue s Astar ≤ 2 * ((k : ℝ) - 1) / k ∧
       2 * ((k : ℝ) - 1) / k < 2
     := by
-  have _ := hgap
-  have _ := hD_att
-  have _ := hac
-  have _ := hopt
   have hkpos : 0 < (k : ℝ) := by positivity
   have hkone : 0 ≤ (k : ℝ) - 1 := by
     have : (2 : ℝ) ≤ k := by exact_mod_cast hk

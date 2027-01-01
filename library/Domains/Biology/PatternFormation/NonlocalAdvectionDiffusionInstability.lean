@@ -1081,13 +1081,12 @@ Mathematical Biology (2022), equations (1) and (4)–(14), https://doi.org/10.10
 The source does not prove the clauses for mixed-sign frequencies: its Eq. (8) takes
 $q_i \in \mathbb N$, which in spatial dimension $n \ge 2$ leaves out mixed-sign modes; and it states
 Eq. (14) only as a sufficient condition ("admits a linear instability if"). -/
-public theorem linear_instability_iff {n N : ℕ} (hn : 0 < n) (hN : 0 < N)
+public theorem linear_instability_iff {n N : ℕ}
     (L : Fin n → ℝ) (hL : ∀ h, 0 < L h)
-    (D p : Fin N → ℝ) (hD : ∀ i, 0 < D i) (hp : ∀ i, 0 < p i)
+    (D p : Fin N → ℝ) (hp : ∀ i, 0 < p i)
     (γ : Matrix (Fin N) (Fin N) ℝ) (K : Space n → ℝ)
     (hKperiodic : IsPeriodic L K) (hKeven : ∀ x, K (-x) = K x)
-    (hKnonneg : ∀ x, 0 ≤ K x) (hKint : IntegrableOn K (periodBox L))
-    (hKmass : ∫ x in periodBox L, K x = 1) :
+    (hKnonneg : ∀ x, 0 ≤ K x) (hKint : IntegrableOn K (periodBox L)) :
     let ρ := homogeneousDensity L p
     (∀ i, 0 < ρ i ∧ (∫ _x in periodBox L, ρ i) = p i) ∧
     (∀ x i, nonlinearRHS L K D γ (fun _ j => (ρ j : ℂ)) x i = 0) ∧
@@ -1144,10 +1143,6 @@ public theorem linear_instability_iff {n N : ℕ} (hn : 0 < n) (hN : 0 < N)
           -γ₂ 0 0 * (kernelFourierCoeff L K q).re +
             |γ₂ 0 1 * (kernelFourierCoeff L K q).re| > D₂ 0)))
     := by
-  have _ := hn
-  have _ := hN
-  have _ := hD
-  have _ := hKmass
   let ρ := homogeneousDensity L p
   have hd (q : Fin n → ℤ) (σ : ℂ) (w : Fin N → ℂ) :
       IsLinearizedSolution L K D ρ γ (fourierMode L q σ w) ↔

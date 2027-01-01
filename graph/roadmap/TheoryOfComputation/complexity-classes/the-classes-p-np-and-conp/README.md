@@ -10,6 +10,7 @@
 - [Decoding function of a bitstring encoding](bit-decode.md)
 - [Decoding inverts bitstring encoding](bit-decode-bit-encode.md)
 - [Self-delimiting form of a bitstring](delimit.md)
+- [The canonical encoding of a pair of bitstrings](canonical-encoding-of-a-pair-of-bitstrings.md)
 - [Parsing one self-delimiting block](undelimit.md)
 - [Bounded parsing of self-delimiting blocks](undelimit-blocks-aux.md)
 - [Parsing a list of booleans into self-delimiting blocks](undelimit-blocks.md)
@@ -24,6 +25,14 @@
 - [The complexity class NP](np.md)
 - [The class coNP](co-np.md)
 - [The P versus NP question](the-p-versus-np-problem.md)
+
+## Reading path: reductions
+
+To see how problems in these classes are compared, start with the definition,
+then follow a worked example:
+
+1. [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+2. [SAT reduces to 3SAT](../../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat-dec-poly-many-one-red-sat3-dec.md)
 
 ## Canonical machine classes
 

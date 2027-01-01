@@ -12,6 +12,7 @@ Closed, open and general immersions, local isomorphisms and Zariski-local proper
 - [The integral closure presheaf of a morphism](the-integral-closure-presheaf-of-a-morphism/README.md)
 - [Closed and open immersions](closed-and-open-immersions/README.md)
 - [Integral morphisms onto normal schemes](integral-morphisms-onto-normal-schemes/README.md)
+- [Proper morphisms of schemes](proper-scheme-morphisms.md)
 - [Proper and universally closed morphisms](proper-and-universally-closed-morphisms/README.md)
 - [Proper schemes over a field](proper-schemes-over-a-field/README.md)
 - [Scheme-theoretic fibres](scheme-theoretic-fibres/README.md)

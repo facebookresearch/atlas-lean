@@ -13,18 +13,19 @@ The leading coefficient can have either sign and cannot be zero; monic polynomia
 ## Depends on
 
 - [The two coefficient boxes for counting Eisenstein polynomials](coefficient-boxes.md)
-- [Euler products for the two Eisenstein counting constants](euler-factors.md)
+- [Convergence of finite partial products](../../../../Topology/infinite-sums/infinite-products-along-a-summation-filter/convergence-of-finite-partial-products.md), for the product over the primes
+- [Eventual domination by one constant](../../../../Analysis/asymptotic-analysis/big-o-along-a-filter/eventual-domination-by-one-constant.md), for the error terms as $H\to\infty$
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md), for the error term in degree two
 
 ## Proof depends on
 
 - [Möbius inclusion–exclusion counts each polynomial once](sieving-over-witnesses.md)
 - [The count in a divisibility class with variable leading coefficient](general-class-count.md)
 - [Euler products for the two Eisenstein counting constants](euler-factors.md)
+- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), at most one in absolute value
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md), at most its argument
+- [Tail bound for sums of inverse powers](../../../../Analysis/sequences-and-series/convergence/tsum-inv-pow-succ-lt.md), for the moduli above the height
 - [The sieve error sum at and above degree two](summed-error.md)
-
-## Expansion
-
-The count uses the unrestricted divisibility class, its squared-totient Euler factors, and the tail estimate (15). Keep the quadratic error separate from the bound for higher degrees.
 
 ## Sources
 

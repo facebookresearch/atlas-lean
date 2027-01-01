@@ -1,11 +1,6 @@
 # Negative triangle detection with one (min,+) product
 
-A tripartite graph $(A, B, C)$ has a negative triangle if and only if $\min_{i,j}\big((A \star B)_{ij} + C_{ij}\big) < 0$. Hence negative triangle detection reduces to one $(\min,+)$ product plus $O(n^2)$ additional comparisons.
-
-## Depends on
-
-- [Negative triangles in tripartite weighted graphs](negative-triangle.md)
-- [Min-plus matrix powers give shortest path weights with at most $r$ edges](../all-pairs-shortest-paths-by-min-plus-products/matrix-pow-edge-bounded.md)
+Let $I$, $J$ and $K$ be finite sets. A tripartite graph $(A, B, C)$ on parts $I$, $J$ and $K$, with integer edge weights and $+\infty$ for no edge, has a negative triangle, a triple $(i, j, k)$ with $A_{ik} + B_{kj} + C_{ij} < 0$, if and only if $\min_{i,j}\big((A \star B)_{ij} + C_{ij}\big) < 0$, where $(A \star B)_{ij} = \min_{k} (A_{ik} + B_{kj})$ and a minimum over no values is $+\infty$.
 
 ## Sources
 

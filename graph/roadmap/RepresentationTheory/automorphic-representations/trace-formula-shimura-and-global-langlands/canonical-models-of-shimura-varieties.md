@@ -16,17 +16,26 @@ where $s \in \mathbb{A}_{E(x)}^\times$ maps to $\sigma$ under the global Artin r
 
 ## Expansion
 
-Break into: (1) definition of special pairs $(T, x)$, the reflex norm $r(T, x)$, and uniqueness of canonical models via Zariski density of special points (Deligne 1971); (2) existence for Siegel modular varieties ($G = \mathrm{GSp}_{2g}$) as fine moduli spaces of polarized abelian varieties with level structure; (3) Deligne's theorem extending existence to Shimura varieties of Hodge and abelian type via embeddings into Siegel space and connected Shimura varieties (Deligne 1979); and (4) Milne's and Borovoi's proof of Langlands's conjugation conjecture establishing canonical models for all remaining (including exceptional) Shimura data.
+1. For uniqueness, use special pairs whose reflex fields are linearly disjoint from prescribed finite extensions, combine this with Hecke-orbit density, and descend the graph of the complex comparison isomorphism (Deligne 1971, Theorem 5.1, Proposition 5.3, and Corollaries 5.4–5.5).
+2. For Siegel modular varieties, prove that principally polarized abelian schemes with full level structure are represented by a fine moduli scheme, identify its complex fiber with the Siegel variety at principal congruence level, and verify special-point reciprocity for the resulting tower (Deligne 1971, §4.16, Proposition 4.17, and Theorem 4.21).
+3. For Hodge type and abelian type, establish Deligne’s extension of existence via embeddings into Siegel data and descent using connected Shimura varieties (Deligne 1979, Théorème 2.7.21).
+4. For the remaining Shimura data, including exceptional types, account for Milne’s and Borovoi’s proof of Langlands’s conjugation conjecture and the descent from conjugation to canonical models over the reflex field.
 
 ## Depends on
 
+
 - [Shimura datum and complex Shimura variety](shimura-datum-and-shimura-variety.md), for the Shimura datum $(G, X)$, reflex field $E(G, X)$, and complex system $\mathrm{Sh}_K(G, X)$
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for the global Artin reciprocity law governing Galois actions on special points
+- [Special pairs in a Shimura datum](shimura-special-pair.md)
+- [Reflex norm of a special pair](shimura-special-pair-reflex-norm.md)
 
 ## Proof depends on
 
+
 - [Shimura datum and complex Shimura variety](shimura-datum-and-shimura-variety.md), for the density of special points and Hecke action of $G(\mathbb{A}_f)$
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for the reciprocity law on CM points and abelian class field theory
+- [Density of Hecke orbits at finite Shimura level](shimura-hecke-orbit-density.md)
+- [Siegel moduli functor with full similitude level](siegel-full-level-moduli-functor.md)
 
 ## Sources
 

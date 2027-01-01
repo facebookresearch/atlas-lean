@@ -20,21 +20,30 @@ for LimAvg-automata it gives approximation algorithms in exponential time instea
 ## Depends on
 
 - [Weighted automata evaluated over Markov chains](weighted-automata-evaluated-over-markov-chains.md)
+- [Uniform letter-or-stop draws on finite words](../part-03/uniform-word-mass.md)
+- [Uniform product law on infinite words](../part-03/uniform-word-law.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Universality of min-plus weighted automata over the integers is undecidable](../tropical-automata-and-matrices/universality-of-min-plus-integer-automata.md)
+- [Universality of min-plus weighted automata over the integers is undecidable](../tropical-automata-and-matrices/universality-of-min-plus-integer-automata.md) (Krob; Almagor, Boker and Kupferman).
+- [Singleton probabilities under the finite-word law](../part-03/word-law-singleton.md)
+- [Measurability of finite-word values](../part-03/measurable-sum-value.md)
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
+- [Bounds on transition weights](../part-02/exists-weight-bounds.md)
+- [Infinite Sum values and rejected words](../part-02/sum-value-eq-top-iff.md)
+- [Infinite LimAvg values and words without runs](../part-02/lim-avg-value-eq-top-iff.md)
+- [Independence of product coordinates](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
+- [Mean of the geometric law](../../../../../Probability/distributions/discrete/geometric-distribution/has-sum-mul-geometric-trials-pmf.md)
+- [Strong law of large numbers](../../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md)
+- [Expectation of an almost surely constant finite value](../part-03/signed-mean-eq-of-ae-const.md)
 
 ## Expansion
 
-The proof is a Turing reduction from the quantitative universality problem for Sum-automata with weights $-1$, $0$ and $1$, whether
-$\mathcal{A}(w) \le 0$ for every word $w$, which is undecidable (Krob; Almagor, Boker and Kupferman). Under the uniform measure every
-finite word has positive probability, so $\mathcal{A}$ is universal exactly when $\mathbb{D}_{\mathcal{A}}(0) = 1$. For the expected
-value, build $\mathcal{A}'$ with $\mathcal{A}'(w) = \min(\mathcal{A}(w), 0)$; then $\mathcal{A}$ is universal exactly when
-$\mathbb{E}(\mathcal{A}) = \mathbb{E}(\mathcal{A}')$. For LimAvg, connect the accepting states of $\mathcal{A}$ and $\mathcal{A}'$ back to
-their initial states by weight-$0$ transitions on a new letter; almost every infinite word then has value $\mathbb{E}(\mathcal{A})/(|\Sigma|+1)$,
-respectively $\mathbb{E}(\mathcal{A}')/(|\Sigma|+1)$: the blocks between new letters are independent and distributed as the uniform measure on finite words, with mean length $|\Sigma|+1$ counting their new letter, so the strong law of large numbers applies to the sums of the blocks' values. The source's proof writes $\mathbb{E}(\mathcal{A})$, but the factor does not change the comparison. The linked universality result is this problem: with integer values, $\mathcal{A}(w) < 1$ means $\mathcal{A}(w) \le 0$, and its automata are Sum-automata with every state final. A good expansion links a page for the almost-sure value used in the LimAvg step: under the uniform measure, almost every infinite word has value $\mathbb{E}(\mathcal{A})/(|\Sigma|+1)$ under the iterated automaton.
+Link the almost-sure LimAvg value formula for the reset automaton of a Sum-automaton $\mathcal{A}$ over $\Sigma$:
+$\mathbb{E}(\mathcal{A})/(|\Sigma|+1)$, with the expectation taken under the uniform finite-word law. The reset automaton
+reads independent uniform letters on the enlarged alphabet. Its only transitions on the new letter are of weight zero
+from every final state of $\mathcal{A}$ to every initial state.
 
 ## Sources
 

@@ -16,15 +16,24 @@ This chain is the lumping, at two loci, of the [ancestral-material state space o
 - [States of the two-locus ancestral process](two-locus-state.md)
 - [Rate matrix of the two-locus coalescent](two-locus-rate.md)
 
+## Proof depends on
+
+- [First jump of the two-locus ancestral counts](ancestral-recombination-graph/two-locus-first-jump.md)
+- [The two-locus coalescent rate matrix is a rate matrix](is-rate-matrix-two-locus-rate.md)
+- [First-step equations for the two-locus product moment of a pair](ancestral-recombination-graph/pairwise-two-locus-product-equations.md)
+- [Covariance of the coalescence times, path form](covariance-coalescence-times.md)
+- [Product moment of two hitting times, first-step equation](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/lintegral-ctmc-hitting-time-mul.md)
+- [Product moment of hitting times from inside their union is zero](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/lintegral-ctmc-hitting-time-mul-of-mem.md)
+
 ## Expansion
 
 A full proof page must still establish:
 
-- that the transitions above are the image of the ancestral-material generator at two loci under the lumping map, including the removal of a resolved locus;
-- that for $n = 2$ the chain has exactly the rate matrix $Q_\rho$ of the two-locus coalescent;
-- the first-step equations for $\mathbb E[T_A T_B]$ for general $n$.
+- that removing resolved material from the first-jump counts gives the reduced generator under the lumping map, including the one-locus and empty states, and recovers all six rows of $Q_\rho$ for $n = 2$;
+- the first-step equations for $\mathbb E[T_A T_B]$ on the reduced count states for $n > 2$.
 
 ## Sources
 
 - N. L. Kaplan and R. R. Hudson, "The use of sample genealogies for studying a selectively neutral m-loci model with recombination", *Theoretical Population Biology* 28(3):382–396, 1985
 - R. C. Griffiths, "The two-locus ancestral graph", in *Selected Proceedings of the Sheffield Symposium on Applied Probability*, IMS Lecture Notes–Monograph Series 18, 1991, 100–117
+- R. Durrett, [*Probability Models for DNA Sequence Evolution*](https://sites.math.duke.edu/~rtd/Gbook/PM4DNA_0317.pdf), 2nd ed., Springer, 2008, §3.1.1, pp. 84–86 (grouped rates and product-moment equations for two sequences), and §3.1.2, pp. 87–88 (transition rates for general counts before deletion).

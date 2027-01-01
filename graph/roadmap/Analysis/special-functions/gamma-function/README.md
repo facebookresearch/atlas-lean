@@ -25,3 +25,6 @@ The gamma, digamma and trigamma functions: series and integral representations, 
 - [Nonvanishing of Gamma–Mellin Hermite sums](mellin-hermite-sum-nonvanishing/README.md)
 - [A closed form for Γ(3/8)](three-eighths/README.md)
 - [Strict Stirling bounds for factorials](strict-stirling-correction/README.md)
+- [Euler's reflection formula for the complex Gamma function](gamma-reflection-formula.md)
+- [The reciprocal Gamma function is entire](reciprocal-gamma-entire.md)
+- [Hankel's loop integral for the reciprocal gamma function](hankel-loop-integral-for-the-reciprocal-gamma-function.md)

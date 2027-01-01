@@ -7,13 +7,9 @@ is strictly convex.
 
 ## Expansion
 
-This node is still to be broken down. The source's argument combines three facts: the Bergman fan
-is a subfan of the normal fan of a polytope (Proposition 3.3, p. 10, stated on the Bergman fan
-page); the support function of a polytope is a strictly convex piecewise linear function on the
-normal fan of the polytope, for which the source cites Oda's *Convex bodies and algebraic
-geometry*, Corollary A.19 (p. 15); and pulling a piecewise linear function back to a subfan maps
-the ample cone of the fan to that of the subfan (Proposition 4.4 (1), pp. 14–15, whose proof the
-source calls straightforward from Definition 4.1). The last two facts have no page.
+1. Choose a polytope whose normal fan contains $\Sigma_M$ as a subfan. Verify the ambient space and the fan hypotheses for the restriction map.
+2. Fix the convention for normal cones and prove that the corresponding support function represents an ample class on the normal fan. Check the vanishing and positivity conditions at each cone.
+3. Apply restriction to that class and identify the resulting class with an element of $K_M$. For the alternative construction from a strictly submodular function, verify the local positivity test for its piecewise linear representative.
 
 ## Depends on
 
@@ -23,15 +19,11 @@ source calls straightforward from Definition 4.1). The last two facts have no pa
 
 ## Proof depends on
 
-- [Bergman fan of a matroid](bergman-fan.md), for the fact that $\Sigma_M$ is a subfan of the
-  normal fan of a polytope (Proposition 3.3)
-- [Strictly submodular function](is-strictly-submodular.md), for the functions whose restrictions
-  the source relates to ample classes on $\Sigma_M$ (Section 4.2, p. 15)
+- [Bergman fan of a matroid](bergman-fan.md), for the embedding as a subfan of a normal fan
+- [Ampleness is preserved on a subfan](ampleness-under-restriction.md), for the map on ample classes
+- [Strictly submodular function](is-strictly-submodular.md), for the alternative construction
 
 ## Sources
 
-- K. Adiprasito, J. Huh and E. Katz, *Hodge theory for combinatorial geometries*, Ann. of Math. 188
-  (2018), 381–452, read in arXiv:1511.02888v2, <https://arxiv.org/abs/1511.02888>: Section 4.2,
-  Proposition 4.4 and the paragraph after it, pp. 14–15 (the ample cone of the Bergman fan is
-  nonempty), with Proposition 3.3, p. 10, and the proof of Proposition 4.5, p. 15. The arXiv
-  version was read; it was not confirmed against the published text.
+- K. Adiprasito, J. Huh and E. Katz, *Hodge theory for combinatorial geometries*, Ann. of Math. 188 (2018), 381–452, §4.2, Proposition 4.4 and the paragraph following it (not read; unverified).
+- T. Oda, *Convex Bodies and Algebraic Geometry: An Introduction to the Theory of Toric Varieties*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 15, Springer, 1988, Corollary A.19 (not read; unverified).

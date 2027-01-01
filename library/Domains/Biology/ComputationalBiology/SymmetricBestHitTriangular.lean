@@ -190,4 +190,51 @@ theorem isBigO_of_le_genome_bound (f : ℕ → ℕ) (p k : ℕ)
   rw [Nat.mul_comm] at h
   exact_mod_cast h
 
+/-- **Symmetric best-hit graphs and their clusters of orthologous groups.** Let `V` be a finite
+type of genes assigned to the genomes of a finite type `ι` by `genome : V → ι`, let `s : V → V → α`
+score genes against each other in a linear order `α`, let `p` bound the number of genes of each
+genome (`(Finset.univ.filter fun v => genome v = i).card ≤ p` for every genome `i`), let
+`g = Fintype.card ι` be the number of genomes, and let `H = symBetGraph genome s` be the
+symmetric best-hit graph. Then:
+
+* `H` has a proper coloring with `g` colors, so it is `g`-partite;
+* `H` has at most `g * p` vertices, at most `g.choose 2 * p ^ 2` edges and at most
+  `g.choose 3 * p ^ 3` triangles (`3`-cliques), and for fixed `p` these bounds are `O(g ^ 2)` and
+  `O(g ^ 3)` as `g` tends to infinity;
+* two distinct subgraphs of `H` that are each maximal among the triangularly connected subgraphs
+  of `H` have no edge in common and no triangle in common;
+* every triangle `t` of `H` is a triangle of exactly one COG of `H` (`IsCOG`), that is, of exactly
+  one subgraph that is maximal among the triangularly connected subgraphs and contains a
+  triangle.
+
+Ties between best matches are not broken, which is why the edge and triangle bounds carry `p ^ 2`
+and `p ^ 3`.
+
+Source: D. M. Kristensen et al., *A low-polynomial algorithm for assembling clusters of
+orthologous groups from intergenomic symmetric best matches*, Bioinformatics 26 (2010),
+Section 2.1 (the `g`-partite graph with `n ≤ gp`, the quadratic and cubic growth of the numbers of
+edges and triangles, the edge-disjointness of COGs, and the proof of the theorem on EdgeSearch,
+Statement 2). The source's explicit bounds `C(g, 2) p` and `C(g, 3) p` are not derived here. -/
+theorem symBet_cogs_and_counts {ι α : Type*} [Fintype V] [DecidableEq V] [Fintype ι]
+    [DecidableEq ι] [LinearOrder α] (genome : V → ι) (s : V → V → α) {p : ℕ}
+    (hp : ∀ i, (Finset.univ.filter fun v => genome v = i).card ≤ p) :
+    let H := symBetGraph genome s
+    let g := Fintype.card ι
+    H.Colorable g ∧ Fintype.card V ≤ g * p ∧
+      H.edgeFinset.card ≤ g.choose 2 * p ^ 2 ∧ (H.cliqueFinset 3).card ≤ g.choose 3 * p ^ 3 ∧
+      ((fun n : ℕ => ((n.choose 2 * p ^ 2 : ℕ) : ℝ)) =O[Filter.atTop] fun n : ℕ => (n : ℝ) ^ 2) ∧
+      ((fun n : ℕ => ((n.choose 3 * p ^ 3 : ℕ) : ℝ)) =O[Filter.atTop] fun n : ℕ => (n : ℝ) ^ 3) ∧
+      (∀ C D : H.Subgraph, Maximal Subgraph.IsTriangularlyConnected C →
+        Maximal Subgraph.IsTriangularlyConnected D → C ≠ D →
+          Disjoint C.edgeSet D.edgeSet ∧
+            ∀ t, C.spanningCoe.IsNClique 3 t → ¬ D.spanningCoe.IsNClique 3 t) ∧
+      ∀ t, H.IsNClique 3 t → ∃! C : H.Subgraph, IsCOG H C ∧ C.spanningCoe.IsNClique 3 t :=
+  ⟨colorable_symBetGraph genome s, card_le_card_mul genome hp,
+    card_edgeFinset_symBetGraph_le genome s hp, card_cliqueFinset_three_symBetGraph_le genome s hp,
+    isBigO_of_le_genome_bound (fun n => n.choose 2 * p ^ 2) p 2 fun _ => le_rfl,
+    isBigO_of_le_genome_bound (fun n => n.choose 3 * p ^ 3) p 3 fun _ => le_rfl,
+    fun _ _ hC hD hne => ⟨Subgraph.disjoint_edgeSet_of_maximal_isTriangularlyConnected hC hD hne,
+      fun _ ht => Subgraph.not_isNClique_of_maximal_isTriangularlyConnected hC hD hne ht⟩,
+    fun _ ht => existsUnique_isCOG_of_isNClique ht⟩
+
 end Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular

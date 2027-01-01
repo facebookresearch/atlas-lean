@@ -13,3 +13,5 @@ Source: Mathlib, [commProb](https://github.com/leanprover-community/mathlib4/blo
 - [The fraction of ordered pairs that commute](commuting-fraction.md) — `commProb`.
 - [Commuting probability one detects commutativity](probability-one.md) — characterizes the largest possible fraction in the finite nonempty case.
 - [Commuting probability from conjugacy classes](probability-from-classes.md) — specializes the definition to groups and expresses its numerator through conjugation.
+- [The five-eighths bound for commuting probability](five-eighths-bound.md) — bounds the probability for finite nonabelian groups.
+- [Subgroup monotonicity of commuting probability](subgroup-monotonicity.md) — compares a finite group with any of its subgroups.

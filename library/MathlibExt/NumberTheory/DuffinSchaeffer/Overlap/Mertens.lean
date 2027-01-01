@@ -44,8 +44,9 @@ private theorem log_factorial_eq_sum (N : ℕ) :
   refine sum_congr rfl fun n _ ↦ ?_
   rw [ArithmeticFunction.vonMangoldt_mul_zeta, ArithmeticFunction.log_apply]
 
--- Mertens' first theorem, upper bound: `∑_{p ≤ N} log p / p ≤ log N + log 4`.
-private theorem sum_primesLE_log_div_le {N : ℕ} (hN : 1 ≤ N) :
+/-- For every positive integer `N`, the sum of `log p / p` over primes
+up to `N` is at most `log N + log 4`. -/
+theorem sum_primesLE_log_div_le {N : ℕ} (hN : 1 ≤ N) :
     ∑ p ∈ Nat.primesLE N, Real.log p / p ≤ Real.log N + Real.log 4 := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast hN
   have h1 : (N : ℝ) * ∑ p ∈ Nat.primesLE N, Real.log p / p =

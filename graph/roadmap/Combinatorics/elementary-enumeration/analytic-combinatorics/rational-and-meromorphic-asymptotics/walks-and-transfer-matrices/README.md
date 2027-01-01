@@ -13,3 +13,7 @@ Counting words, walks and excursions by formal series, with transition weights a
 - [Generating functions of transition-pair totals](edge-traversal-totals.md)
 - [Transfer matrices of sized graphs](transfer-matrix-of-a-sized-graph.md)
 - [Walk generating functions by total size](sized-walk-resolvent.md)
+- [Irreducible and aperiodic sized graphs](irreducible-aperiodic-sized-graph.md)
+- [Dominant pole of the walk series of an irreducible matrix](dominant-pole-of-walk-series.md)
+- [Path asymptotics in an irreducible aperiodic sized graph](sized-graph-path-asymptotics.md)
+- [Dominant simple pole of a positive linear system](positive-linear-system-dominant-pole.md)

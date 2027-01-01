@@ -20,8 +20,10 @@ The requests use the rational-linear derived compact-support section functor
 and its represented derived-Hom dual. The smooth fundamental class and trace,
 once a purity isomorphism is given, are already constructed in MathlibExt.
 
-The residual requests concern existence on this precise analytification model
-and smooth purity. The classical compact-support comparison is completed in
+The residual requests concern existence on this precise analytification model.
+Smooth purity is proved in
+`MathlibExt/AlgebraicGeometry/GeometricVerdierDuality/SmoothPurity.lean`. The
+classical compact-support comparison is completed in
 `MathlibExt/AlgebraicGeometry/CompactSupportComparison.lean`.
 These requests do not claim that generic Poincaré duality, abstract
 dualizing objects, or TauCeti's compact-support cap maps are missing. Proper
@@ -51,18 +53,5 @@ attribute [local instance] HasDerivedCategory.standard
 /-- Represent the actual derived compact-support dual on a complex variety. -/
 public def_wanted dualizingComplex (X : ComplexScheme) [IsComplexVariety X] :
     DualizingComplex (space X)
-
-/-- A proper algebraic map supplies the support-preserving inverse-image
-section map and its enhancement fixed by the actual right-derived units. -/
-public def_wanted properPullback (X Y : ComplexScheme)
-    [IsComplexVariety X] [IsComplexVariety Y] (f : X ⟶ Y) [IsProper f.left] :
-    ProperPullback (spaceMap f)
-
-/-- Smooth pure-dimensional complex varieties have the indicated dualizing
-complex; the real degree is twice the algebraic relative dimension. -/
-public theorem_wanted smooth_purity (X : ComplexScheme) [IsComplexVariety X]
-    (d : ℕ) [SmoothOfRelativeDimension d X.hom]
-    (D : DualizingComplex (space X)) :
-    Nonempty (D.obj ≅ (rationalUnit (space X))⟦(2 * d : ℤ)⟧)
 
 end WantedExt.AlgebraicGeometry.GeometricVerdierDualityWanted

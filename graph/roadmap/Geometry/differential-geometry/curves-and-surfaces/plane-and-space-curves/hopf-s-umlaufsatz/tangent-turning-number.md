@@ -4,8 +4,11 @@ Let $c:[a,b]\to\mathbb R^2$ be $C^2$ with $a<b$, nowhere-zero velocity, $c(a)=c(
 
 ## Depends on
 
+
 - [Signed bending at arbitrary speed](bending-at-arbitrary-speed.md)
 - [Oriented planar determinant](det2.md)
+- [Euclidean plane for the Umlaufsatz](plane.md)
+- [Velocity of a plane curve](velocity.md)
 
 ## The velocity path
 
@@ -13,14 +16,23 @@ Use the ordinary [winding of a closed complex path](https://github.com/facebookr
 
 ## Expansion
 
-- Define the tangent turning number $n(c)$ as the winding of the velocity loop about zero: for a continuous angle $\theta$ of $c'/\lVert c'\rVert$, it is $(\theta(b)-\theta(a))/(2\pi)$.
-- The endpoint quotient is an integer independent of the lift: matched velocities give identical endpoint directions, and two lifts on the interval differ by a constant in $2\pi\mathbb Z$.
-- For increasing $t$, the integral formula is $2\pi n(c)=\int_a^b \det(c'(t),c''(t))/\lVert c'(t)\rVert^2\,dt=\int_a^b k(t)\lVert c'(t)\rVert\,dt$. Pulling back the angle form uses squared speed, not cubed speed, in the time integral.
-- Reversing the traversal negates $n(c)$: an angle for the reversed tangent at $t$ is $\theta(a+b-t)+\pi$, whose endpoint difference has the opposite sign.
-- The immersed figure eight $c(t)=(\sin t,\sin 2t)$, $0\le t\le2\pi$, has $n(c)=0$. Its velocity $(\cos t,2\cos 2t)$ never vanishes and takes the same value at $t$ and $2\pi-t$: the second half retraces the first velocity path backwards. The same definition also gives turning number $2$ on a loop with a crossing. In complex coordinates take $z(t)=e^{it}+e^{2it}$ on $[0,2\pi]$. Its velocity $ie^{it}(1+2e^{it})$ never vanishes and matches at the endpoints. The first factor $ie^{it}$ turns once counterclockwise; the second traverses a counterclockwise circle enclosing zero. Their angle increments add. This is not a circle traced twice: at $t=2\pi/3,4\pi/3$ both positions are $-1$, but the velocities are $(\sqrt{3}/2,-3/2)$ and $(-\sqrt{3}/2,-3/2)$, respectively.
-- For $c(t)=(2+\cos t,\sin t)$ on $[0,2\pi]$, $n(c)=1$ since the tangent has angle $t+\pi/2$. The position has winding zero about the origin: it stays in the right half-plane, where a single-valued angle returns to its starting value.
+- Define $n(c)$ as the ordinary winding of the closed velocity path $c'$ about zero. Identify it with $(\theta(b)-\theta(a))/(2\pi)$ for a continuous angle $\theta$ of $c'/\lVert c'\rVert$. The matched endpoint velocities give equal endpoint directions, so the difference belongs to $2\pi\mathbb Z$. Any two continuous lifts differ by a constant in $2\pi\mathbb Z$, since their difference is continuous and takes values in that discrete set.
+- Apply the [path-lift theorem](angle-lift-along-nonvanishing-path.md) to $p=c'$ and evaluate the [angle form](punctured-plane-angle-form.md). For increasing $t$, this gives
 
-For a positively oriented simple unit-speed curve with the specified period and a supplied differentiable tangent angle, [Hopf’s Umlaufsatz](hopf-umlaufsatz.md) identifies the total as $+2\pi$. Integrality for immersed loops alone does not fix this value.
+$$2\pi n(c)=\int_a^b\frac{\det(c'(t),c''(t))}{\lVert c'(t)\rVert^2}\,dt=\int_a^b k(t)\lVert c'(t)\rVert\,dt.$$
+
+The speed is squared in the time integrand. In the [arbitrary-speed curvature formula](bending-at-arbitrary-speed.md), the denominator is cubed; multiplying by the speed gives the time integrand.
+- For the reversed parametrization $t\mapsto c(a+b-t)$, the velocity is $-c'(a+b-t)$. Its angle lift $\theta(a+b-t)+\pi$ has the opposite endpoint increment, so reversal negates $n(c)$.
+- On $[0,2\pi]$, the figure eight $c(t)=(\sin t,\sin 2t)$ has turning number zero. The two components of its velocity $(\cos t,2\cos 2t)$ do not vanish together, and the velocity is unchanged by $t\mapsto 2\pi-t$, so the second half retraces the first in reverse.
+- On the same interval, the complex loop $z(t)=e^{it}+e^{2it}$ has turning number two. Its nonzero, endpoint-matched velocity is $ie^{it}(1+2e^{it})$. The first factor turns once counterclockwise, and the second goes once counterclockwise around a circle containing zero in its interior; their angle increments add. At $t=2\pi/3$ and $t=4\pi/3$ the positions coincide at $-1$, but the planar velocities are $(\sqrt{3}/2,-3/2)$ and $(-\sqrt{3}/2,-3/2)$, so this is a crossing rather than a circle traversed twice.
+- On $[0,2\pi]$, the translated circle $c(t)=(2+\cos t,\sin t)$ has tangent lift $t+\pi/2$ and hence $n(c)=1$. Its position winding about zero is zero: the position stays in the right half-plane, where a single-valued angle takes the same value at the two endpoints.
+
+For a positively oriented simple unit-speed curve with the specified period and a supplied differentiable tangent angle, [Hopf’s Umlaufsatz](hopf-umlaufsatz.md) gives total signed turning $+2\pi$. Integrality alone does not give that value for an immersed loop.
+
+## Proof depends on
+
+- [Angle form on the punctured plane](punctured-plane-angle-form.md)
+- [Angle lift along a nonvanishing planar path](angle-lift-along-nonvanishing-path.md)
 
 ## Sources
 

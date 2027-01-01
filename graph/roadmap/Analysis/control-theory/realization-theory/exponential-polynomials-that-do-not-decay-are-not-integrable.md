@@ -1,6 +1,6 @@
 # Exponential polynomials that do not decay are not integrable
 
-Let $\lambda_1, \dots, \lambda_r \in \mathbb{C}$ be distinct and let $p_1, \dots, p_r$ be complex polynomials.
+Let $\lambda_1, \dots, \lambda_r \in \mathbb{C}$ and let $p_1, \dots, p_r$ be complex polynomials such that the $\lambda_i$ with $p_i \ne 0$ are distinct (an exponent may repeat on terms with $p_i = 0$, which contribute nothing). The usual statement, with all $\lambda_i$ distinct, is the special case.
 
 1. **Continuous time.** If $p_j \ne 0$ for some $j$ with $\operatorname{Re} \lambda_j \ge 0$, then $f(t) = \sum_{i=1}^r p_i(t)\, e^{\lambda_i t}$ is not integrable on $[0, \infty)$: $\int_0^\infty |f(t)|\, dt = \infty$.
 2. **Discrete time.** If $p_j \ne 0$ for some $j$ with $|\lambda_j| \ge 1$, then $g(k) = \sum_{i=1}^r p_i(k)\, \lambda_i^k$ is not summable: $\sum_{k \ge 0} |g(k)| = \infty$.

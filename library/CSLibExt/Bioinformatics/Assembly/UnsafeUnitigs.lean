@@ -107,7 +107,9 @@ private theorem lt_of_some {l : List β} {i : ℕ} {v : β} (h : l[i]? = some v)
   rw [List.getElem?_eq_none (by omega)] at h
   simp at h
 
-private theorem fstar (hS : Shape E w) (hg : Linked E g) :
+private theorem fstar
+    (hf : ∀ (i : ℕ) (u y : β), w[i]? = some u → i + 1 < w.length → E u y → w[i + 1]? = some y)
+    (hg : Linked E g) :
     ∀ (s t i : ℕ) (u : β), g[t]? = some u → w[i]? = some u → i + s < w.length →
       t + s < g.length → g[t + s]? = w[i + s]? := by
   intro s
@@ -119,10 +121,11 @@ private theorem fstar (hS : Shape E w) (hg : Linked E g) :
     obtain ⟨v, hv⟩ := exists_some (show i + s < w.length by omega)
     obtain ⟨b, hb⟩ := exists_some (show t + s + 1 < g.length by omega)
     have hE : E v b := hg (t + s) v b (by rw [e, hv]) hb
-    have := hS.1 (i + s) v b hv (by omega) hE
+    have := hf (i + s) v b hv (by omega) hE
     rw [← Nat.add_assoc, ← Nat.add_assoc, hb, this]
 
-private theorem bstar (hS : Shape E w) (hg : Linked E g) :
+private theorem bstar
+    (hb : ∀ (i : ℕ) (u y : β), w[i + 1]? = some u → E y u → w[i]? = some y) (hg : Linked E g) :
     ∀ (s t i : ℕ) (u : β), g[t]? = some u → w[i]? = some u → s ≤ t → s ≤ i →
       g[t - s]? = w[i - s]? := by
   intro s
@@ -137,7 +140,7 @@ private theorem bstar (hS : Shape E w) (hg : Linked E g) :
     obtain ⟨a, ha⟩ := exists_some (show t - (s + 1) < g.length by omega)
     have hE : E a v :=
       hg (t - (s + 1)) a v ha (by rw [show t - (s + 1) + 1 = t - s by omega, e, hv])
-    have := hS.2.1 (i - (s + 1)) v a (by rw [show i - (s + 1) + 1 = i - s by omega, hv]) hE
+    have := hb (i - (s + 1)) v a (by rw [show i - (s + 1) + 1 = i - s by omega, hv]) hE
     rw [ha, this]
 
 
@@ -155,28 +158,16 @@ private theorem two_le_count [BEq β] [LawfulBEq β] {g : List β} {u : β} {a b
     (ha : g[a]? = some u) (hb : g[b]? = some u) (hab : a ≠ b) : 2 ≤ g.count u := by
   classical
   rw [count_eq_card]
-  calc 2 = ({a, b} : Finset ℕ).card := (Finset.card_pair hab).symm
-    _ ≤ _ := Finset.card_le_card (by
-        intro t ht
-        simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-        rcases ht with rfl | rfl
-        · exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (lt_of_some ha), ha⟩
-        · exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (lt_of_some hb), hb⟩)
+  exact Finset.one_lt_card.2 ⟨a, by simpa [lt_of_some ha] using ha,
+    b, by simpa [lt_of_some hb] using hb, hab⟩
 
 private theorem three_le_count [BEq β] [LawfulBEq β] {g : List β} {u : β} {a b c : ℕ}
     (ha : g[a]? = some u) (hb : g[b]? = some u) (hc : g[c]? = some u) (hab : a ≠ b)
     (hac : a ≠ c) (hbc : b ≠ c) : 3 ≤ g.count u := by
   classical
   rw [count_eq_card]
-  calc 3 = ({a, b, c} : Finset ℕ).card :=
-        (Finset.card_eq_three.2 ⟨a, b, c, hab, hac, hbc, rfl⟩).symm
-    _ ≤ _ := Finset.card_le_card (by
-        intro t ht
-        simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-        rcases ht with rfl | rfl | rfl
-        · exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (lt_of_some ha), ha⟩
-        · exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (lt_of_some hb), hb⟩
-        · exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (lt_of_some hc), hc⟩)
+  exact Finset.two_lt_card.2 ⟨a, by simpa [lt_of_some ha] using ha,
+    b, by simpa [lt_of_some hb] using hb, c, by simpa [lt_of_some hc] using hc, hab, hac, hbc⟩
 
 private theorem count_le_one [BEq β] [LawfulBEq β] {g : List β} {u : β} {a : ℕ}
     (h : ∀ t, g[t]? = some u → t = a) : g.count u ≤ 1 := by
@@ -198,22 +189,14 @@ private theorem count_le_two [BEq β] [LawfulBEq β] {g : List β} {u : β} {a b
           rcases h t ht.2 with h | h <;> simp [h])
     _ ≤ 2 := Finset.card_le_two
 
-private theorem infix_of_occ {p : ℕ} (h : ∀ s < w.length, g[p + s]? = w[s]?) : w <:+: g := by
-  have hw : w = (g.drop p).take w.length := by
-    apply List.ext_getElem?
-    intro n
-    rw [List.getElem?_take]
-    split_ifs with hn
-    · rw [List.getElem?_drop, h n hn]
-    · rw [List.getElem?_eq_none (by omega)]
-  rw [hw]
-  exact (List.take_prefix _ _).isInfix.trans (List.drop_suffix _ _).isInfix
+private theorem infix_of_occ {p : ℕ} (h : ∀ s < w.length, g[p + s]? = w[s]?) : w <:+: g :=
+  (List.prefix_iff_getElem?.2 fun i hi => by
+    rw [List.getElem?_drop, h i hi, List.getElem?_eq_getElem hi]).isInfix.trans
+    (List.drop_suffix p g).isInfix
 
 private theorem occ_of_infix (h : w <:+: g) : ∃ p, ∀ s < w.length, g[p + s]? = w[s]? := by
-  obtain ⟨l1, l2, rfl⟩ := h
-  refine ⟨l1.length, fun s hs => ?_⟩
-  rw [List.append_assoc, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
-    List.getElem?_append_left hs]
+  obtain ⟨p, -, hp⟩ := List.infix_iff_getElem?.1 h
+  exact ⟨p, fun s hs => by rw [Nat.add_comm, hp s hs, List.getElem?_eq_getElem hs]⟩
 
 private theorem infix_of_runs (hS : Shape E w) (hg : Linked E g) {t i : ℕ} {u : β}
     (ht : g[t]? = some u) (hi : w[i]? = some u) (hit : i ≤ t)
@@ -221,9 +204,9 @@ private theorem infix_of_runs (hS : Shape E w) (hg : Linked E g) {t i : ℕ} {u 
   have hil := lt_of_some hi
   refine infix_of_occ (p := t - i) fun s hs => ?_
   by_cases hsi : s ≤ i
-  · have := bstar hS hg (i - s) t i u ht hi (by omega) (by omega)
+  · have := bstar hS.2.1 hg (i - s) t i u ht hi (by omega) (by omega)
     rw [show t - i + s = t - (i - s) by omega, this, show i - (i - s) = s by omega]
-  · have := fstar hS hg (s - i) t i u ht hi (by omega) (by omega)
+  · have := fstar hS.1 hg (s - i) t i u ht hi (by omega) (by omega)
     rw [show t - i + s = t + (s - i) by omega, this, show i + (s - i) = s by omega]
 
 private theorem head_side [BEq β] [LawfulBEq β] (hS : Shape E w) (hg : Linked E g) (hno : ¬w <:+: g)
@@ -239,13 +222,13 @@ private theorem head_side [BEq β] [LawfulBEq β] (hS : Shape E w) (hg : Linked 
     have hrl := lt_of_some hgr
     have h1 : i ≤ r := by
       by_contra hc
-      have := bstar hS hg r r i u hgr hwi le_rfl (by omega)
+      have := bstar hS.2.1 hg r r i u hgr hwi le_rfl (by omega)
       rw [Nat.sub_self, hu] at this
       have := (hS.2.2 (i - r) i u this.symm hwi (by omega)).1
       omega
     have h2 : w.length ≤ i + r := by
       by_contra hc
-      have := fstar hS hg r 0 i u hu hwi (by omega) (by omega)
+      have := fstar hS.1 hg r 0 i u hu hwi (by omega) (by omega)
       rw [Nat.zero_add, hgr] at this
       have := (hS.2.2 i (i + r) u hwi this.symm (by omega)).1
       omega
@@ -253,7 +236,7 @@ private theorem head_side [BEq β] [LawfulBEq β] (hS : Shape E w) (hg : Linked 
       by_contra hc
       exact hno (infix_of_runs hS hg hgr hwi h1 (by omega))
     refine ⟨h1, h2, h3, ?_⟩
-    have := fstar hS hg (g.length - 1 - r) r i u hgr hwi (by omega) (by omega)
+    have := fstar hS.1 hg (g.length - 1 - r) r i u hgr hwi (by omega) (by omega)
     rwa [show r + (g.length - 1 - r) = g.length - 1 by omega] at this
   by_cases hc1 : g.count u ≤ 1
   · exact Or.inl (le_antisymm hc1 (List.count_pos_iff.2 (List.mem_of_getElem? hu)))
@@ -283,7 +266,7 @@ private theorem head_side [BEq β] [LawfulBEq β] (hS : Shape E w) (hg : Linked 
   have hcu : g.count u = 2 :=
     le_antisymm (count_le_two posu) (two_le_count hu hqu (by omega))
   have hfirst : g[g.length - 1 - q]? = some v := by
-    have := fstar hS hg (g.length - 1 - q) 0 i u hu hwi (by omega) (by omega)
+    have := fstar hS.1 hg (g.length - 1 - q) 0 i u hu hwi (by omega) (by omega)
     rw [Nat.zero_add, hv] at this
     exact this
   have posv : ∀ r, g[r]? = some v → r = g.length - 1 - q ∨ r = g.length - 1 := by
@@ -291,14 +274,14 @@ private theorem head_side [BEq β] [LawfulBEq β] (hS : Shape E w) (hg : Linked 
     have hrl := lt_of_some hr
     by_cases hrj : r < i + (g.length - 1 - q)
     · left
-      have := bstar hS hg r r _ v hr hv le_rfl (by omega)
+      have := bstar hS.2.1 hg r r _ v hr hv le_rfl (by omega)
       rw [Nat.sub_self, hu] at this
       rcases lt_trichotomy (i + (g.length - 1 - q) - r) i with hlt | heq | hgt
       · have := (hS.2.2 _ _ u this.symm hwi hlt).1; omega
       · omega
       · have := (hS.2.2 _ _ u hwi this.symm hgt).1; omega
     · right
-      have := bstar hS hg (g.length - 1 - q) r _ v hr hv (by omega) (by omega)
+      have := bstar hS.2.1 hg (g.length - 1 - q) r _ v hr hv (by omega) (by omega)
       rw [show i + (g.length - 1 - q) - (g.length - 1 - q) = i by omega, hwi] at this
       rcases posu _ this with h | h <;> omega
   exact ⟨v, hgv, hcu, le_antisymm (count_le_two posv) (two_le_count hfirst hgv (by omega)),
@@ -359,12 +342,12 @@ private theorem not_infix_iff_aCase [BEq β] [LawfulBEq β] (hS : Shape E w) (hg
       simp only [not_or, not_exists, not_and] at hc
       have hit : i ≤ t := by
         by_contra h
-        have := bstar hS hg t t i x ht hi le_rfl (by omega)
+        have := bstar hS.2.1 hg t t i x ht hi le_rfl (by omega)
         rw [Nat.sub_self, hu] at this
         exact hc.1 (i - t) (by omega) this.symm
       have hend : t + (w.length - 1 - i) < g.length := by
         by_contra h
-        have := fstar hS hg (g.length - 1 - t) t i x ht hi (by omega) (by omega)
+        have := fstar hS.1 hg (g.length - 1 - t) t i x ht hi (by omega) (by omega)
         rw [show t + (g.length - 1 - t) = g.length - 1 by omega, hv] at this
         exact hc.2 (i + (g.length - 1 - t)) (by omega) this.symm
       exact hno (infix_of_runs hS hg ht hi hit hend)
@@ -410,7 +393,7 @@ private theorem not_infix_iff_aCase [BEq β] [LawfulBEq β] (hS : Shape E w) (hg
     · have := two_le_count hv (show g[p + j]? = some v by rw [hp j (by omega), hj]) (by omega)
       omega
     · have h1 : g[j - i]? = some v := by
-        have := fstar hS hg (j - i) 0 i u hu hi (by omega) (by omega)
+        have := fstar hS.1 hg (j - i) 0 i u hu hi (by omega) (by omega)
         rwa [Nat.zero_add, show i + (j - i) = j by omega, hj] at this
       have := three_le_count h1 (show g[p + j]? = some v by rw [hp j (by omega), hj]) hv
         (by omega) (by omega) (by omega)
@@ -442,22 +425,16 @@ private theorem end_once [BEq β] [LawfulBEq β] (hS : Shape E w) (hg : Linked E
     (hall : ∀ x ∈ w, x ∈ g) {v : β} (hv : g[g.length - 1]? = some v) (hc : g.count v = 1)
     {j : ℕ} (hj : j + 1 < w.length) (hwj : w[j]? = some v) :
     ∃ y, w[j + 1]? = some y ∧ g[0]? = some y ∧ g.count y = 1 := by
-  obtain ⟨y, hy⟩ := exists_some hj
-  have pos : ∀ r, g[r]? = some y → r = 0 := by
-    intro r hr
-    have hrl := lt_of_some hr
-    by_contra hne
-    obtain ⟨a, ha⟩ := exists_some (show r - 1 < g.length by omega)
-    have := hS.2.1 j y a hy (hg (r - 1) a y ha (by rw [show r - 1 + 1 = r by omega]; exact hr))
-    rw [hwj] at this
-    have hva := Option.some.inj this
-    subst hva
-    have := two_le_count hv ha (by omega)
-    omega
-  obtain ⟨r, hr⟩ := List.mem_iff_getElem?.1 (hall y (List.mem_of_getElem? hy))
-  have := pos r hr
-  subst this
-  exact ⟨y, hy, hr, le_antisymm (count_le_one pos) (List.count_pos_iff.2 (List.mem_of_getElem? hr))⟩
+  have hgl := lt_of_some hv
+  obtain ⟨y, hy, hgy, hcy⟩ := start_once (u := v) (i := w.length - 1 - j) (shape_reverse hS)
+    (linked_reverse hg) (by simpa using hall)
+    (by rwa [List.getElem?_reverse (by omega), Nat.sub_zero]) (by rwa [List.count_reverse])
+    (by omega) (by rwa [List.getElem?_reverse (by omega),
+      show w.length - 1 - (w.length - 1 - j) = j by omega])
+  rw [List.getElem?_reverse (by omega),
+    show w.length - 1 - (w.length - 1 - j - 1) = j + 1 by omega] at hy
+  rw [List.length_reverse, List.getElem?_reverse (by omega), Nat.sub_self] at hgy
+  exact ⟨y, hy, hgy, by rwa [List.count_reverse] at hcy⟩
 
 end Core
 
@@ -610,43 +587,6 @@ private theorem linked_of_isChain {β : Type*} {R : β → β → Prop} {l : Lis
   obtain ⟨h2, rfl⟩ := List.getElem?_eq_some_iff.1 hb
   exact List.isChain_iff_getElem.1 h t h2
 
-private theorem shift_fwd {β : Type*} {E : β → β → Prop} {w : List β}
-    (hf : ∀ (i : ℕ) (u y : β), w[i]? = some u → i + 1 < w.length → E u y → w[i + 1]? = some y)
-    (hl : Linked E w) :
-    ∀ (s x y : ℕ) (u : β), w[x]? = some u → w[y]? = some u → x + s < w.length →
-      y + s < w.length → w[x + s]? = w[y + s]? := by
-  intro s
-  induction s with
-  | zero => intro x y u hx hy _ _; simp [hx, hy]
-  | succ s ih =>
-    intro x y u hx hy h1 h2
-    have e := ih x y u hx hy (by omega) (by omega)
-    obtain ⟨v, hv⟩ := exists_some (show y + s < w.length by omega)
-    obtain ⟨b, hb⟩ := exists_some (show x + s + 1 < w.length by omega)
-    have hE : E v b := hl (x + s) v b (by rw [e, hv]) hb
-    have := hf (y + s) v b hv (by omega) hE
-    rw [← Nat.add_assoc, ← Nat.add_assoc, hb, this]
-
-private theorem shift_bwd {β : Type*} {E : β → β → Prop} {w : List β}
-    (hb : ∀ (i : ℕ) (u y : β), w[i + 1]? = some u → E y u → w[i]? = some y)
-    (hl : Linked E w) :
-    ∀ (s x y : ℕ) (u : β), w[x]? = some u → w[y]? = some u → s ≤ x → s ≤ y →
-      w[x - s]? = w[y - s]? := by
-  intro s
-  induction s with
-  | zero => intro x y u hx hy _ _; simp [hx, hy]
-  | succ s ih =>
-    intro x y u hx hy h1 h2
-    have e := ih x y u hx hy (by omega) (by omega)
-    have hyl := lt_of_some hy
-    have hxl := lt_of_some hx
-    obtain ⟨v, hv⟩ := exists_some (show y - s < w.length by omega)
-    obtain ⟨a, ha⟩ := exists_some (show x - (s + 1) < w.length by omega)
-    have hE : E a v := hl (x - (s + 1)) a v ha
-      (by rw [show x - (s + 1) + 1 = x - s by omega, e, hv])
-    have := hb (y - (s + 1)) v a (by rw [show y - (s + 1) + 1 = y - s by omega, hv]) hE
-    rw [ha, this]
-
 omit [DecidableEq α] in
 private theorem rep_of_not_periodic {E : List α → List α → Prop} {w : List (List α)}
     (hf : ∀ (i : ℕ) (u y : List α), w[i]? = some u → i + 1 < w.length → E u y →
@@ -658,7 +598,7 @@ private theorem rep_of_not_periodic {E : List α → List α → Prop} {w : List
   intro a b u ha hb' hab
   have hbl := lt_of_some hb'
   have h0 : w[0]? = w[b - a]? := by
-    have := shift_bwd hb hl a a b u ha hb' le_rfl (by omega)
+    have := bstar hb hl a a b u ha hb' le_rfl (by omega)
     rwa [Nat.sub_self] at this
   by_contra hc
   have hd : b - a + 1 < w.length := by omega
@@ -675,7 +615,7 @@ private theorem rep_of_not_periodic {E : List α → List α → Prop} {w : List
     rw [List.getElem?_take, List.getElem?_take] at e
     simp only [show p < Nat.find hex by omega, show q < Nat.find hex by omega, ↓reduceIte] at e
     obtain ⟨z, hz⟩ := exists_some (show p < w.length by omega)
-    have := shift_bwd hb hl p p q z hz (by rw [← e, hz]) le_rfl (by omega)
+    have := bstar hb hl p p q z hz (by rw [← e, hz]) le_rfl (by omega)
     rw [Nat.sub_self] at this
     exact Nat.find_min hex (show q - p < Nat.find hex by omega) ⟨by omega, this.symm⟩
   · intro j
@@ -685,30 +625,29 @@ private theorem rep_of_not_periodic {E : List α → List α → Prop} {w : List
       by_cases hlt : j < Nat.find hex
       · rw [Nat.mod_eq_of_lt hlt]
       · rw [Nat.mod_eq_sub_mod (by omega), ← ih (j - Nat.find hex) (by omega) (by omega)]
-        have := shift_fwd hf hl (j - Nat.find hex) (Nat.find hex) 0 u0 (by rw [hi0.2, hu0])
+        have := fstar hf hl (j - Nat.find hex) (Nat.find hex) 0 u0 (by rw [hi0.2, hu0])
           hu0 (by omega) (by omega)
         rwa [show Nat.find hex + (j - Nat.find hex) = j by omega, Nat.zero_add] at this
 
+private theorem forced_of_isUnitig {K : Finset (List α)} {w : List (List α)} (hw : IsUnitig K w)
+    {i : ℕ} {a b : List α} (ha : w[i]? = some a) (hb : w[i + 1]? = some b) : Forced K a b :=
+  ⟨linked_of_isChain hw.1.2.2 i a b ha hb, hw.2.2.2 i (by have := lt_of_some hb; omega) a ha,
+    hw.2.2.1 (i + 1) (lt_of_some hb) (by omega) b hb⟩
+
 private theorem shape_of_isUnitig {K : Finset (List α)} {w : List (List α)}
     (hw : IsUnitig K w) : Shape (deBruijnAdj K) w := by
-  obtain ⟨⟨hne, hmem, hch⟩, hp, hin, hout⟩ := hw
-  have hl := linked_of_isChain hch
   have hf : ∀ (i : ℕ) (u y : List α), w[i]? = some u → i + 1 < w.length →
       deBruijnAdj K u y → w[i + 1]? = some y := by
     intro i u y hu hi hE
     obtain ⟨v, hv⟩ := exists_some hi
-    have hF : Forced K u v :=
-      ⟨hl i u v hu hv, hout i (by omega) u hu, hin (i + 1) hi (by omega) v hv⟩
-    rw [hv, eq_of_forced_of_adj hF hE]
+    rw [hv, eq_of_forced_of_adj (forced_of_isUnitig hw hu hv) hE]
   have hb : ∀ (i : ℕ) (u y : List α), w[i + 1]? = some u → deBruijnAdj K y u →
       w[i]? = some y := by
     intro i u y hu hE
     have hil := lt_of_some hu
     obtain ⟨v, hv⟩ := exists_some (show i < w.length by omega)
-    have hF : Forced K v u :=
-      ⟨hl i v u hv hu, hout i (by omega) v hv, hin (i + 1) hil (by omega) u hu⟩
-    rw [hv, eq_of_forced_of_adj' hF hE]
-  exact ⟨hf, hb, rep_of_not_periodic hf hb hl hp⟩
+    rw [hv, eq_of_forced_of_adj' (forced_of_isUnitig hw hv hu) hE]
+  exact ⟨hf, hb, rep_of_not_periodic hf hb (linked_of_isChain hw.1.2.2) hw.2.1⟩
 
 
 omit [DecidableEq α] in
@@ -860,7 +799,7 @@ theorem kmers_getElem?_add {k : ℕ} {K : Finset (List α)} {w : List (List α)}
     (hw : IsUnitig K w) {S : List α} (hS : ∀ x ∈ kmers k S, x ∈ K) {t i : ℕ} {u : List α}
     (ht : (kmers k S)[t]? = some u) (hi : w[i]? = some u) (s : ℕ) (his : i + s < w.length)
     (hts : t + s < (kmers k S).length) : (kmers k S)[t + s]? = w[i + s]? :=
-  fstar (shape_of_isUnitig hw) (linked_kmers hS) s t i u ht hi his hts
+  fstar (shape_of_isUnitig hw).1 (linked_kmers hS) s t i u ht hi his hts
 
 /-- **A string's walk follows a unitig backward (Lemma A.1 (ii)).** Let `w = (x₀, …, x_m)` be a
 unitig of `G_basic(K)` and `S` a string whose `k`-mers lie in `K`, with walk `g = kmers k S`. If
@@ -874,7 +813,7 @@ theorem kmers_getElem?_sub {k : ℕ} {K : Finset (List α)} {w : List (List α)}
     (hw : IsUnitig K w) {S : List α} (hS : ∀ x ∈ kmers k S, x ∈ K) {t i : ℕ} {u : List α}
     (ht : (kmers k S)[t]? = some u) (hi : w[i]? = some u) (s : ℕ) (hst : s ≤ t) (hsi : s ≤ i) :
     (kmers k S)[t - s]? = w[i - s]? :=
-  bstar (shape_of_isUnitig hw) (linked_kmers hS) s t i u ht hi hst hsi
+  bstar (shape_of_isUnitig hw).2.1 (linked_kmers hS) s t i u ht hi hst hsi
 
 /-- **A string meets a unitig through its own ends (Lemma A.2 (iv)).** Let `1 ≤ k`, let `K` be a
 finite set of words of length `k`, let `w = (x₀, …, x_m)` be a unitig of `G_basic(K)`, and let `S`
@@ -981,11 +920,6 @@ unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (
 doi:10.1101/gr.276601.122, Methods (Preliminaries: Walks and unitigs in directed graphs). -/
 def IsMaximalUnitig (K : Finset (List α)) (w : List (List α)) : Prop :=
   IsUnitig K w ∧ ∀ w', IsUnitig K w' → w <:+: w' → w' = w
-
-private theorem forced_of_isUnitig {K : Finset (List α)} {w : List (List α)} (hw : IsUnitig K w)
-    {i : ℕ} {a b : List α} (ha : w[i]? = some a) (hb : w[i + 1]? = some b) : Forced K a b :=
-  ⟨linked_of_isChain hw.1.2.2 i a b ha hb, hw.2.2.2 i (by have := lt_of_some hb; omega) a ha,
-    hw.2.2.1 (i + 1) (lt_of_some hb) (by omega) b hb⟩
 
 /-- **Non-branching paths are unitigs.** A non-branching path `p` of `G_basic(K)`
 (`CompactedDeBruijn.IsNonBranching K p`: a nonempty list of pairwise distinct elements of `K`, each

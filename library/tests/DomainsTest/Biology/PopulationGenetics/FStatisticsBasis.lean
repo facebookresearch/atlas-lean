@@ -49,7 +49,7 @@ example : f4Form (0 : Fin 4) 1 2 3 ∈ Submodule.span ℝ
     (Set.range fun q : {q : Fin 4 × Fin 4 // q.1 ≤ q.2 ∧ q.1 ≠ 0 ∧ q.2 ≠ 0} =>
       f3Form 0 q.1.1 q.1.2) := by
   rw [span_f3Form]
-  exact f4Form_mem_fSpace 0 1 2 3
+  exact Submodule.subset_span ⟨(0, 1, 2, 3), rfl⟩
 
 /-- The change of basis used in the proof: `f2 1 2 = f3(0; 1, 1) + f3(0; 2, 2) - 2 f3(0; 1, 2)`,
 checked at a concrete frequency vector. -/

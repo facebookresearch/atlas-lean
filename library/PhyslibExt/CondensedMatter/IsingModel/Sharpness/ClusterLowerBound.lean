@@ -587,7 +587,7 @@ private lemma claim1_ising_cleared_of_subset_compl (β : ℝ) (J : Sym2 V → �
         (fun m => notConnComp G m o = S ∧ CurrentConnected G m y g) := by
   let P : Current V → Prop := fun m => notConnComp G m o = S
   have H1 : ∀ m, P m → NoCrossing G m S := fun m hm =>
-    noCrossing_of_event G m S o ho hm
+    noCrossing_of_event G m S o hm
   have H2 : ∀ m m' : Current V,
       (∀ i ∈ G.edgeFinset, ¬ edgeInside S i → m i = m' i) → (P m ↔ P m') := by
     intro m m' heq

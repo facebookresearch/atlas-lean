@@ -93,9 +93,6 @@ private def arcsStep (b : Bool) (cs : List (ℕ × (ℕ → Finset (ℕ × ℕ))
     (cs.foldl (fun acc c => (acc.1 + c.1, acc.2 ∪ c.2 acc.1)) (k + 1, ∅)).2 ∪
       if b then {(k, k + 1 + (cs.map Prod.fst).sum)} else ∅)
 
-private theorem arcs_eq (t : EulerTourTree.Tree Bool) :
-    arcs t = (foldTree arcsStep t).2 0 := rfl
-
 private theorem foldTree_arcsStep_fst (t : EulerTourTree.Tree Bool) :
     (foldTree arcsStep t).1 = numPositions t := by
   induction t using EulerTourTree.Tree.children_ind with

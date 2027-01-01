@@ -15,6 +15,11 @@ A quotient can have more than one divisor-closed set of basis monomials. Over a 
 - [The ideal and coordinate polynomials of a Cartesian multiset grid](https://github.com/facebookresearch/atlas-lean/blob/5c9784419f7b8de38ad50545c8421d8f6928be27/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/vanishing-ideals-of-cartesian-multiset-grids/multiset-grid.md)
 - [Cartesian point sets and nested coordinate fibers](cartesian-point-sets-and-nested-coordinate-fibers.md)
 - [The unique monomial quotient basis of a Cartesian point set](cartesian-point-set-unique-monomial-basis.md)
+- [Monomials preceding a corner in every elimination order divide it](common-elimination-predecessors-divide-corner.md)
+- [Intersecting spans of subsets of independent monomial classes](intersection-of-independent-monomial-spans.md)
+- [Intersections of spans of independent monomial classes](intersection-of-monomial-spans.md)
+- [Monomials earlier than a corner in every elimination order divide it](common-elimination-predecessors-divide-the-corner.md)
+- [A different monomial quotient basis contains a corner of the first](a-competing-basis-contains-a-corner.md)
 
 ## Sources
 

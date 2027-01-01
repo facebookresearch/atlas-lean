@@ -4,7 +4,9 @@ Given a rank $r$ complex vector bundle $V$ over a CW complex, choose a
 Hermitian metric and let $D(V)$ and $S(V)$ denote its unit disk and unit
 sphere bundles. The Thom space is the based quotient
 $\operatorname{Th}(V)=D(V)/S(V)$, with a disjoint basepoint adjoined if
-the sphere bundle is empty. In particular, $\operatorname{Th}(0_X)=X_+$.
+the sphere bundle is empty; it is compactly generated and weak Hausdorff,
+as are $\operatorname{Th}(V\oplus\underline{\mathbb C})$, $D^2/S^1$ and the
+smash product below. Moreover, $\operatorname{Th}(0_X)=X_+$.
 
 For $r>0$ the fibre over a point gives a map from
 $D^{2r}/S^{2r-1}\cong S^{2r}$ to $\operatorname{Th}(V)$.
@@ -14,11 +16,6 @@ gives a based equivalence
 $\operatorname{Th}(V\oplus\underline{\mathbb C})\simeq\Sigma^2\operatorname{Th}(V)$:
 using product disks, the boundary of the trivial disk and the sphere
 bundle of $V$ both collapse in the smash product with $D^2/S^1$.
-
-## Depends on
-
-- [CW complexes](../homotopy-theory/cw-complex.md)
-- [Smash product of based spaces](../stable-homotopy-theory/smash-product-of-based-spaces.md)
 
 ## Sources
 

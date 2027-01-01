@@ -62,3 +62,15 @@ example {Γ : List Tm} {t t' A : Tm} (h : Typing Γ t A) (hs : Relation.ReflTran
   induction hs with
   | refl => exact h
   | tail _ hs ih => exact subject_reduction _ _ _ _ ih hs
+
+-- One parallel step contracts nested redexes: `(λ (x : Prop). (λ (y : Prop). y) x) ⊥` goes to `⊥`,
+-- which takes two steps of beta reduction.
+example :
+    let bot := Tm.pi (.srt .prop) (.var 0)
+    Par (.app (.lam (.srt .prop) (.app (.lam (.srt .prop) (.var 0)) (.var 0))) bot) bot :=
+  .beta (.beta (.var 0) (.var 0)) (.pi (.srt .prop) (.var 0))
+
+-- Church–Rosser: two reducts of one term have a common reduct.
+example {t u v : Tm} (hu : Step t u) (hv : Step t v) :
+    Relation.Join (Relation.ReflTransGen Par) u v :=
+  (Conv.fwd (.bwd (.refl u) hu) hv).join

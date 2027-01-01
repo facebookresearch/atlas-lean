@@ -177,10 +177,10 @@ private def g1m2 : Array (Array ℤ) :=
     #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-1), 0,
       (-3), (-1), 0, (-3), (-1), 0]]
 
-private def g1m3 : Array (Array ℤ) :=
+private def rankFourChange : Array (Array ℤ) :=
   #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, (-1), 1]]
 
-private def g1m4 : Array (Array ℤ) :=
+private def rankFourInverse : Array (Array ℤ) :=
   #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, 1, 1]]
 
 private def g1m5 : Array (Array ℤ) :=
@@ -198,52 +198,7 @@ private def g1m6 : Array (Array ℤ) :=
     #[0, 0, 0, 0]]
 
 private def block1 : Array (Array (Array ℤ)) :=
-  #[g1m0, g1m1, g1m2, g1m3, g1m4, g1m5, g1m6]
-
-private def g2m0 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[(-3), (-3), (-1), (-1)], #[0, 1, 0, 0], #[1, 0, 0, 0], #[0, 0, 1, 0],
-    #[0, 1, 0, 0], #[1, 0, 0, 0], #[0, 0, 0, 1], #[0, 1, 0, 0]]
-
-private def g2m1 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0, 0, 0, 0, 0, 0], #[0, 0, 1, 0, 0, 0, 0, 0, 0],
-    #[0, 0, 0, 0, 1, 0, 0, 0, 0], #[0, 0, 0, 0, 0, 0, 0, 1, 0]]
-
-private def g2m2 : Array (Array ℤ) :=
-  #[#[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[3, 0, 0, 0, 3, 1, 3, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-1), 0,
-      (-3), (-1), 0, (-3), (-1), 0],
-    #[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[0, 0, 3, 0, 0, 1, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 3, 0, 0, 0, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-1), 0,
-      (-3), (-1), 0, (-3), (-1), 0],
-    #[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[0, 0, 0, 3, 0, 1, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-1), 0,
-      (-3), (-1), 0, (-3), (-1), 0]]
-
-private def g2m3 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, (-1), 1]]
-
-private def g2m4 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, 1, 1]]
-
-private def g2m5 : Array (Array ℤ) :=
-  #[#[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-1), 0,
-      (-3), (-1), 0, (-3), (-1), 0],
-    #[0, 0, 3, 0, 0, 1, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 3, 0, 0, 0, 0],
-    #[0, 0, (-1), 1, 0, 0, 0, (-1), 0, 1, 1, (-1), 0, 0, 0, 0, (-1), 0, 0, 1, 0]]
-
-private def g2m6 : Array (Array ℤ) :=
-  #[#[(-1), (-1), (-1), (-1)], #[2, 1, 1, 0], #[0, 0, 0, 0], #[0, 0, 0, 1], #[0, 0, 0, 0],
-    #[0, 0, 1, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0]]
-
-private def block2 : Array (Array (Array ℤ)) :=
-  #[g2m0, g2m1, g2m2, g2m3, g2m4, g2m5, g2m6]
+  #[g1m0, g1m1, g1m2, rankFourChange, rankFourInverse, g1m5, g1m6]
 
 private def g3m0 : Array (Array ℤ) :=
   #[#[(-3), (-3), (-1), (-1)], #[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[1, 0, 0, 0],
@@ -267,12 +222,6 @@ private def g3m2 : Array (Array ℤ) :=
     #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-1), (-3), 0,
       (-1), (-3), 0, (-1), (-3), 0]]
 
-private def g3m3 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, (-1), 1]]
-
-private def g3m4 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, 1, 1]]
-
 private def g3m5 : Array (Array ℤ) :=
   #[#[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
     #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-1), (-3), 0,
@@ -288,7 +237,7 @@ private def g3m6 : Array (Array ℤ) :=
     #[6, 11, 11, (-5)], #[0, 0, 0, 0]]
 
 private def block3 : Array (Array (Array ℤ)) :=
-  #[g3m0, g3m1, g3m2, g3m3, g3m4, g3m5, g3m6]
+  #[g3m0, g3m1, g3m2, rankFourChange, rankFourInverse, g3m5, g3m6]
 
 private def g4m0 : Array (Array ℤ) :=
   #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[(-3), (-3), (-1), (-1)], #[1, 0, 0, 0], #[0, 1, 0, 0],
@@ -312,12 +261,6 @@ private def g4m2 : Array (Array ℤ) :=
     #[(-3), (-1), (-3), 0, 0, (-1), (-3), (-3), 0, (-3), (-3), 0, (-3), (-3), (-1), (-3),
       (-3), (-1), (-3), (-3), 2]]
 
-private def g4m3 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, (-1), 1]]
-
-private def g4m4 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, 1, 1]]
-
 private def g4m5 : Array (Array ℤ) :=
   #[#[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
     #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
@@ -333,7 +276,7 @@ private def g4m6 : Array (Array ℤ) :=
     #[0, 0, 0, 0], #[0, 0, 0, 0]]
 
 private def block4 : Array (Array (Array ℤ)) :=
-  #[g4m0, g4m1, g4m2, g4m3, g4m4, g4m5, g4m6]
+  #[g4m0, g4m1, g4m2, rankFourChange, rankFourInverse, g4m5, g4m6]
 
 private def g5m0 : Array (Array ℤ) :=
   #[#[(-1), (-1)], #[1, 0], #[0, 1], #[(-1), (-1)], #[1, 0], #[0, 1], #[(-1), (-1)],
@@ -356,10 +299,7 @@ private def g5m2 : Array (Array ℤ) :=
     #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-3), 0,
       (-3), (-3), 0, (-3), (-3), 0]]
 
-private def g5m3 : Array (Array ℤ) :=
-  #[#[1, 0], #[0, 1]]
-
-private def g5m4 : Array (Array ℤ) :=
+private def rankTwoIdentity : Array (Array ℤ) :=
   #[#[1, 0], #[0, 1]]
 
 private def g5m5 : Array (Array ℤ) :=
@@ -373,137 +313,7 @@ private def g5m6 : Array (Array ℤ) :=
     #[0, 0], #[0, 0], #[0, 0]]
 
 private def block5 : Array (Array (Array ℤ)) :=
-  #[g5m0, g5m1, g5m2, g5m3, g5m4, g5m5, g5m6]
-
-private def g6m0 : Array (Array ℤ) :=
-  #[#[(-3), (-3), (-1), (-1)], #[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[1, 0, 0, 0],
-    #[0, 1, 0, 0], #[0, 0, 0, 1], #[1, 0, 0, 0], #[0, 1, 0, 0]]
-
-private def g6m1 : Array (Array ℤ) :=
-  #[#[0, 1, 0, 0, 0, 0, 0, 0, 0], #[0, 0, 1, 0, 0, 0, 0, 0, 0],
-    #[0, 0, 0, 1, 0, 0, 0, 0, 0], #[0, 0, 0, 0, 0, 0, 1, 0, 0]]
-
-private def g6m2 : Array (Array ℤ) :=
-  #[#[3, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-1), (-3), 0,
-      (-1), (-3), 0, (-1), (-3), 0],
-    #[0, 1, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-1), (-3), 0,
-      (-1), (-3), 0, (-1), (-3), 0],
-    #[0, 1, 0, 0, 0, 0, 3, 0, 0, 3, 0, 3, 0, 0, 0, 0, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-1), (-3), 0,
-      (-1), (-3), 0, (-1), (-3), 0]]
-
-private def g6m3 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, (-1), 1]]
-
-private def g6m4 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, 1, 1]]
-
-private def g6m5 : Array (Array ℤ) :=
-  #[#[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-1), (-3), 0,
-      (-1), (-3), 0, (-1), (-3), 0],
-    #[0, 1, 0, 0, 3, 0, 0, 3, 0, 0, 3, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0],
-    #[0, 0, 0, 0, (-1), 0, 1, (-1), 0, 1, (-1), 1, 0, 0, 0, (-1), 0, 0, 1, 0, 0]]
-
-private def g6m6 : Array (Array ℤ) :=
-  #[#[(-9), (-17), (-17), 7], #[24, 48, 49, (-24)], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[(-8), (-16), (-16), 8], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[(-8), (-16), (-16), 9],
-    #[6, 11, 11, (-5)], #[0, 0, 0, 0]]
-
-private def block6 : Array (Array (Array ℤ)) :=
-  #[g6m0, g6m1, g6m2, g6m3, g6m4, g6m5, g6m6]
-
-private def g7m0 : Array (Array ℤ) :=
-  #[#[(-1), (-1)], #[1, 0], #[0, 1], #[(-1), (-1)], #[1, 0], #[0, 1], #[(-1), (-1)],
-    #[1, 0], #[0, 1]]
-
-private def g7m1 : Array (Array ℤ) :=
-  #[#[0, 1, 0, 0, 0, 0, 0, 0, 0], #[0, 0, 1, 0, 0, 0, 0, 0, 0]]
-
-private def g7m2 : Array (Array ℤ) :=
-  #[#[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-3), 0,
-      (-3), (-3), 0, (-3), (-3), 0],
-    #[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-3), 0,
-      (-3), (-3), 0, (-3), (-3), 0],
-    #[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-3), 0,
-      (-3), (-3), 0, (-3), (-3), 0]]
-
-private def g7m3 : Array (Array ℤ) :=
-  #[#[1, 0], #[0, 1]]
-
-private def g7m4 : Array (Array ℤ) :=
-  #[#[1, 0], #[0, 1]]
-
-private def g7m5 : Array (Array ℤ) :=
-  #[#[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-2), (-1), (-2), (-2), (-2), (-1), (-2), (-2), 0, (-2), (-2), (-2), (-3), (-3), 0,
-      (-3), (-3), 0, (-3), (-3), 0]]
-
-private def g7m6 : Array (Array ℤ) :=
-  #[#[1, 0], #[(-2), (-1)], #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0],
-    #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0], #[0, 0],
-    #[0, 0], #[0, 0], #[0, 0]]
-
-private def block7 : Array (Array (Array ℤ)) :=
-  #[g7m0, g7m1, g7m2, g7m3, g7m4, g7m5, g7m6]
-
-private def g8m0 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[(-3), (-3), (-1), (-1)], #[1, 0, 0, 0], #[0, 1, 0, 0],
-    #[0, 0, 1, 0], #[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 0, 1]]
-
-private def g8m1 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0, 0, 0, 0, 0, 0], #[0, 1, 0, 0, 0, 0, 0, 0, 0],
-    #[0, 0, 0, 0, 0, 1, 0, 0, 0], #[0, 0, 0, 0, 0, 0, 0, 0, 1]]
-
-private def g8m2 : Array (Array ℤ) :=
-  #[#[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[0, (-1), (-3), (-3), (-3), (-1), (-3), 0, 0, 0, (-3), (-3), (-3), (-3), 2, (-3),
-      (-3), (-1), (-3), (-3), (-1)],
-    #[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-3), (-1), 0, (-3), (-3), (-1), 0, (-3), 0, (-3), 0, (-3), (-3), (-3), (-1), (-3),
-      (-3), 2, (-3), (-3), (-1)],
-    #[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-3), (-1), (-3), 0, 0, (-1), (-3), (-3), 0, (-3), (-3), 0, (-3), (-3), (-1), (-3),
-      (-3), (-1), (-3), (-3), 2]]
-
-private def g8m3 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, (-1), 1]]
-
-private def g8m4 : Array (Array ℤ) :=
-  #[#[1, 0, 0, 0], #[0, 1, 0, 0], #[0, 0, 1, 0], #[0, 0, 1, 1]]
-
-private def g8m5 : Array (Array ℤ) :=
-  #[#[1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 3, 0, 0, 3, 0, 0, 3, 0, 0],
-    #[1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 0, 0, 3, 0, 0, 3, 0],
-    #[(-3), (-1), 0, (-3), (-3), (-1), 0, (-3), 0, (-3), 0, (-3), (-3), (-3), (-1), (-3),
-      (-3), 2, (-3), (-3), (-1)],
-    #[0, 0, (-1), 1, 1, 0, (-1), 0, 0, 0, (-1), 1, 0, 0, 0, 0, 0, (-1), 0, 0, 1]]
-
-private def g8m6 : Array (Array ℤ) :=
-  #[#[(-2), (-1), 0, (-1)], #[5, 1, (-2), 0], #[(-1), 0, 1, 0], #[(-1), 0, 1, 1],
-    #[0, 0, 0, 0], #[4, 2, (-2), 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0], #[0, 0, 0, 0],
-    #[0, 0, 0, 0], #[0, 0, 0, 0]]
-
-private def block8 : Array (Array (Array ℤ)) :=
-  #[g8m0, g8m1, g8m2, g8m3, g8m4, g8m5, g8m6]
+  #[g5m0, g5m1, g5m2, rankTwoIdentity, rankTwoIdentity, g5m5, g5m6]
 
 private def perm (i : I) (j : J) : J :=
   Fin.ofNat 9
@@ -535,11 +345,13 @@ private def rank (i : I) : ℕ :=
 private abbrev V (i : I) :=
   Fin (rank i)
 
+-- Inverse Frobenius permutations have the same orbits and fixed lattice, so each
+-- pair shares all seven witness matrices. `check` verifies both actions separately.
+private def orbitCertificateBlock : I → Array (Array (Array ℤ)) :=
+  ![block0, block1, block1, block3, block4, block5, block3, block5, block4]
+
 private def w (i : I) (j : ℕ) (r c : ℕ) : ℤ :=
-  grid
-    ((![block0, block1, block2, block3, block4, block5, block6, block7, block8] i).getD j
-      #[])
-    r c
+  grid ((orbitCertificateBlock i).getD j #[]) r c
 
 private def basis (i : I) : Matrix J (V i) ℤ := fun r c => w i 0 r.val c.val
 
@@ -779,6 +591,13 @@ private lemma baseRoot {T : Type*} [Field T] [Algebra K T] (x : T) (eq : x ^ 3 =
     linear_combination eq + (x ^ 2 + x) * H + (x + 1) * V
   simp only [mul_eq_zero, add_eq_zero_iff_eq_neg, map_neg] at z ⊢; tauto
 
+private lemma axisRepresentatives :
+    ∀ r : K, r ^ 3 = -1 →
+      (∃ j : J, coord j 0 = 0 ∧ coord j 1 = r ∧ coord j 2 = 1) ∧
+      (∃ j : J, coord j 0 = r ∧ coord j 1 = 0 ∧ coord j 2 = 1) ∧
+      (∃ j : J, coord j 0 = r ∧ coord j 1 = 1 ∧ coord j 2 = 0) := by
+  decide +kernel
+
 private lemma fermatCover {T : Type*} [Field T] [Algebra K T] (x y z : T)
     (no : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) (f : x ^ 3 + y ^ 3 + z ^ 3 = 0) (axis : x * y * z = 0) :
     ∃ j : J,
@@ -788,69 +607,36 @@ private lemma fermatCover {T : Type*} [Field T] [Algebra K T] (x y z : T)
             y = c * algebraMap K T (coord j 1) ∧ z = c * algebraMap K T (coord j 2) := by
   let inc := algebraMap K T
   have lift (a b : T) (hb : b ≠ 0) (g : a ^ 3 + b ^ 3 = 0) :
-    a = -b ∨ a = b * inc (-7) ∨ a = b * inc (-11) := by
+      ∃ r : K, r ^ 3 = -1 ∧ a = b * inc r := by
     have e : (a / b) ^ 3 = -1 := by field_simp; linear_combination g
     rcases baseRoot _ e with h | h | h <;> rw [div_eq_iff hb] at h
-    · left; linear_combination h
-    · exact Or.inr (Or.inl (h.trans (mul_comm ..)))
-    · exact Or.inr (Or.inr (h.trans (mul_comm ..)))
+    · exact ⟨-1, by decide, by simpa [inc] using h⟩
+    · exact ⟨-7, by decide, h.trans (mul_comm ..)⟩
+    · exact ⟨-11, by decide, h.trans (mul_comm ..)⟩
   have t (x : T) (h : x ^ 3 = 0) : x = 0 := by simpa using h
   rcases mul_eq_zero.mp axis with xy | zz
   · rcases mul_eq_zero.mp xy with xx | yy
     · subst x; have nz : z ≠ 0 := fun h => by subst_vars; simp_all
       have g : y ^ 3 + z ^ 3 = 0 := by simpa using f
-      rcases lift y z nz g with h | h | h
-      · refine ⟨0, z, nz, ?_, ?_, ?_⟩ <;>
-          simp only [show coord 0 0 = 0 by decide, show coord 0 1 = (-1 : K) by decide,
-            show coord 0 2 = 1 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-            mul_neg] at h ⊢
-        exact h
-      · refine ⟨3, z, nz, ?_, ?_, ?_⟩ <;>
-          simp only [show coord 3 0 = 0 by decide, show coord 3 1 = (-7 : K) by decide,
-            show coord 3 2 = 1 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-            mul_neg] at h ⊢
-        exact h
-      · refine ⟨6, z, nz, ?_, ?_, ?_⟩ <;>
-          simp only [show coord 6 0 = 0 by decide, show coord 6 1 = (-11 : K) by decide,
-            show coord 6 2 = 1 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-            mul_neg] at h ⊢
-        exact h
+      obtain ⟨r, hr, eq⟩ := lift y z nz g
+      obtain ⟨j, h₀, h₁, h₂⟩ := (axisRepresentatives r hr).1
+      refine ⟨j, z, nz, ?_, ?_, ?_⟩ <;> simp [h₀, h₁, h₂, eq, inc]
     · subst y; have nz : z ≠ 0 := fun h => by subst_vars; simp_all
       have g : x ^ 3 + z ^ 3 = 0 := by simpa using f
-      rcases lift x z nz g with h | h | h
-      · refine ⟨1, z, nz, ?_, ?_, ?_⟩ <;>
-          simp only [show coord 1 0 = (-1 : K) by decide, show coord 1 1 = 0 by decide,
-            show coord 1 2 = 1 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-            mul_neg] at h ⊢
-        exact h
-      · refine ⟨4, z, nz, ?_, ?_, ?_⟩ <;>
-          simp only [show coord 4 0 = (-7 : K) by decide, show coord 4 1 = 0 by decide,
-            show coord 4 2 = 1 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-            mul_neg] at h ⊢
-        exact h
-      · refine ⟨7, z, nz, ?_, ?_, ?_⟩ <;>
-          simp only [show coord 7 0 = (-11 : K) by decide, show coord 7 1 = 0 by decide,
-            show coord 7 2 = 1 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-            mul_neg] at h ⊢
-        exact h
+      obtain ⟨r, hr, eq⟩ := lift x z nz g
+      obtain ⟨j, h₀, h₁, h₂⟩ := (axisRepresentatives r hr).2.1
+      refine ⟨j, z, nz, ?_, ?_, ?_⟩ <;> simp [h₀, h₁, h₂, eq, inc]
   · subst z; have nz : y ≠ 0 := fun h => by subst_vars; simp_all
     have g : x ^ 3 + y ^ 3 = 0 := by simpa using f
-    rcases lift x y nz g with h | h | h
-    · refine ⟨2, y, nz, ?_, ?_, ?_⟩ <;>
-        simp only [show coord 2 0 = (-1 : K) by decide, show coord 2 1 = 1 by decide,
-          show coord 2 2 = 0 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-          mul_neg] at h ⊢
-      exact h
-    · refine ⟨5, y, nz, ?_, ?_, ?_⟩ <;>
-        simp only [show coord 5 0 = (-7 : K) by decide, show coord 5 1 = 1 by decide,
-          show coord 5 2 = 0 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-          mul_neg] at h ⊢
-      exact h
-    · refine ⟨8, y, nz, ?_, ?_, ?_⟩ <;>
-        simp only [show coord 8 0 = (-11 : K) by decide, show coord 8 1 = 1 by decide,
-          show coord 8 2 = 0 by decide, map_zero, map_one, map_neg, mul_zero, mul_one,
-          mul_neg] at h ⊢
-      exact h
+    obtain ⟨r, hr, eq⟩ := lift x y nz g
+    obtain ⟨j, h₀, h₁, h₂⟩ := (axisRepresentatives r hr).2.2
+    refine ⟨j, y, nz, ?_, ?_, ?_⟩ <;> simp [h₀, h₁, h₂, eq, inc]
+
+private lemma scalingFactors_ne_zero {T : Type*} [Field T] [Algebra K T] (s : T)
+    (hs : s ^ 3 = 2) : (2 : T) ≠ 0 ∧ s ≠ 0 := by
+  have two : (2 : T) ≠ 0 := by
+    simpa only [map_ofNat, map_zero] using (algebraMap K T).injective.ne (by decide : (2 : K) ≠ 0)
+  exact ⟨two, fun h => two (by simpa [h] using hs.symm)⟩
 
 private lemma geom {T : Type*} [Field T] [Algebra K T] (s : T) (hs : s ^ 3 = 2) (i : I) :
     (∀ j : J,
@@ -867,9 +653,7 @@ private lemma geom {T : Type*} [Field T] [Algebra K T] (s : T) (hs : s ^ 3 = 2) 
                   c ≠ 0 ∧
                     x = c * rep s i j 0 ∧ y = c * rep s i j 1 ∧ z = c * rep s i j 2 := by
   let f := algebraMap K T
-  have two : (2 : T) ≠ 0 := by
-    simpa only [map_ofNat, map_zero] using (f.injective.ne (by decide : (2 : K) ≠ 0))
-  have nz : s ≠ 0 := fun h => two (by simpa [h] using hs.symm)
+  obtain ⟨two, nz⟩ := scalingFactors_ne_zero s hs
   have invert (n : ℕ) : (s ^ n) ^ 3 = (2 : T) ^ n := by
     rw [← pow_mul, Nat.mul_comm, pow_mul, hs]
   have frob (x : K) : (f x) ^ 19 = f x := by rw [← map_pow, (config.2.2 x)]
@@ -930,9 +714,7 @@ private def minor {T : Type*} [CommRing T] (v : J → C3 → T) (x y z : J) : T 
 private lemma collinear {T : Type*} [Field T] [Algebra K T] (s : T) (hs : s ^ 3 = 2)
     (i : I) (x y z : J) : minor (rep s i) x y z = 0 ↔ det coord x y z = 0 := by
   let f := algebraMap K T
-  have two : (2 : T) ≠ 0 := by
-    simpa only [map_ofNat, map_zero] using f.injective.ne (by decide : (2 : K) ≠ 0)
-  have nz : s ≠ 0 := fun h => two (by simpa [h] using hs.symm)
+  have nz := (scalingFactors_ne_zero s hs).2
   have e : minor (rep s i) x y z = f (det coord x y z) / (s ^ a i * s ^ b i) := by
     unfold minor det rep; simp [map_add, map_sub, map_mul]; field_simp [nz]; ring
   rw [e, div_eq_zero_iff]; simp [nz]

@@ -365,43 +365,11 @@ lemma translatedFiniteStripPrimal_dualPairConnection_disjoint
         r s (s + gap) np Lp Rp)
     (hdual : dualConfigEquiv D.edgeDual omega ∈
       Pdual.translatedFiniteInfinitePairConnectionEvent z Ld Rd N) : False := by
-  have hsgap : s < s + (gap : Real) := by linarith
-  have hpgeom :=
-    D.primalEmbedding.finiteStripJoinedBoundaryArmEvent_barrierGeometry
-      hBp hBp0 hsgap hLpDeep hprimal
-  dsimp only at hpgeom
-  obtain ⟨hab, hCD, xl, xu, xj, lower, upper,
-    hlowerNil, hupperNil, hlowerOpen, hupperOpen,
-    hlowerBottom, hupperTop, hlowerX, hupperX⟩ := hpgeom
-  obtain ⟨yl, hyl, yr, hyr, dual, hdualSupport, hdualOpen⟩ :=
+  obtain ⟨yl, hyl, yr, hyr, dual, hsupport, hopen⟩ :=
     Pdual.translatedFiniteInfinitePairConnectionEvent_graphWalk hdual
-  have hdualLeft := hLd yl hyl
-  have hdualRight := hRd yr hyr
-  have hylr : yl ≠ yr := by
-    intro heq
-    subst yr
-    linarith
-  have hdualNil : ¬ dual.Nil := SimpleGraph.Walk.not_nil_of_ne hylr
-  have hdualY' : ∀ t : unitInterval,
-      (2 * s + (s + (gap : Real))) / 3 <
-          D.dualEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 ∧
-        D.dualEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 <
-          (s + 2 * (s + (gap : Real))) / 3 := by
-    apply D.dualEmbedding.walkArc_coord_strict_bounds_of_support
-      hBd0 hBd (1 : Fin 2) dual
-    intro v hv
-    exact hbox v (hdualSupport v hv)
-  have hdualY : ∀ t : unitInterval,
-      (2 * s + (s + (gap : Real))) / 3 <
-          D.primalEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 ∧
-        D.primalEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 <
-          (s + 2 * (s + (gap : Real))) / 3 := by
-    intro t
-    simpa only [D.coordinates_eq] using hdualY' t
-  exact D.no_open_dual_transverse_walk_of_joined_primal_arms
-    omega hab hCD lower upper dual hlowerNil hupperNil hdualNil
-    hlowerOpen hupperOpen hdualOpen hdualLeft hdualRight
-    hlowerBottom hupperTop hlowerX hupperX hdualY
+  exact D.no_open_dual_walk_of_finiteStripJoinedBoundaryArmEvent
+    hBp0 hBd0 hBp hBd (lt_add_of_pos_right s hgap) hLpDeep hprimal dual hopen
+    (hLd yl hyl) (hRd yr hyr) (fun v hv => hbox v (hsupport v hv))
 
 /-- There are a gap and a translate for which the primal strip event and the translated dual pair
 connection are disjoint. -/

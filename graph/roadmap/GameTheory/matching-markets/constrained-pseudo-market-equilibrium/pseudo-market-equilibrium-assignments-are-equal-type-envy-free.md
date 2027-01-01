@@ -1,18 +1,6 @@
 # Pseudo-market equilibrium assignments are equal-type envy-free
 
-In a [constrained allocation problem](constrained-allocation-problems-and-pseudo-market-equilibrium.md) whose agents' utility functions are continuous, quasi-concave and strictly increasing, the assignment $x^*$ of every pseudo-market equilibrium $(x^*, p^*)$ is equal-type envy-free.
-
-## Depends on
-
-- [Constrained allocation problems and pseudo-market equilibrium](constrained-allocation-problems-and-pseudo-market-equilibrium.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The source's own argument (Section 9, "Proof of Theorem 1"): "Equal-type envy-freeness follows the fact that agents of equal type have equal consumption spaces and equal budgets, and face equal personalized prices."
+In a [constrained allocation problem](pseudo-market-equilibrium.md), the assignment $x^*$ of every pseudo-market equilibrium $(x^*, p^*)$ is equal-type envy-free.
 
 ## Sources
 

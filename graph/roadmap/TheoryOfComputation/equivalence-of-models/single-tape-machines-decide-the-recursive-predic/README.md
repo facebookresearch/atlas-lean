@@ -21,7 +21,7 @@ $\Sigma$; each tape cell holds a symbol of $\Sigma$ or the blank.
 - [Stacks of height at most one give a one-cell tape](add-bottom-eq-of-length-le-one.md)
 - [The answer bit of a cell](cell-answer.md)
 - [The answer machine](answer-tm.md)
-- [The answer machine outputs the answer of a one-cell input](answer-tm-outputs.md)
+- [A single step lies in the reflexive transitive closure](answer-tm-outputs.md)
 - [The decider of a multi-stack machine](decider-tm.md)
 - [The decider outputs the answer bit](decider-tm-outputs.md)
 - [R.e. predicates are recognizable by single-tape machines](of-re-pred.md)

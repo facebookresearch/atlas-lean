@@ -579,10 +579,10 @@ public theorem injective_positive :
   have hb : (0 : Fin 1 → ℝ) + (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ 0 =
       0 + 1 *ᵥ (0 : Fin 1 → ℝ) := rfl
   constructor
-  · intro U1 U2 b1 b2 hU1' hU2' hU' hb'
-    exact transform_eq_of_common hΛ hU1' hU2' hU' hb'
+  · intro U1 U2 b1 b2 _ _ hU' hb'
+    exact transform_eq_of_common hΛ hU' hb'
   · intro a1 a2
     exact transformedMeans_agree_iff_of_common 1 0 a1 a2 0 0 1 1 hΛ
-      hUnit hUnit hU hb
+      hUnit hU hb
 
 end MathlibExt.Probability.Statistics.Measurement.Test

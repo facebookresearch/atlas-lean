@@ -9,12 +9,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Logics.Propositional.CookReckhowProperties
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
@@ -33,138 +32,10 @@ tables together admit a cubic bound in the input length.
 
 namespace MetaMathlibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTree
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-
-/-! ### Polynomial checks on decoded fields
-
-Carry the original frames through bounded quantifiers. In particular no uniqueness of
-representations of natural numbers is needed. -/
-
-private abbrev Bits := List Bool
-
-section
-variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-
-private theorem packed {x y : Bits} {a : A} {b : B} (ha : bitDecode x = some a)
-    (hb : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
-  have h : (bitDecode (α := A × B) (delimit x ++ y)).isSome := by
-    simp [decode_pair_isSome, undelimit_delimit, firstFrame_delimit, afterFrame_delimit, ha, hb]
-  obtain ⟨⟨c, d⟩, hcd⟩ := Option.isSome_iff_exists.mp h
-  have eq := decode_pair_fields hcd
-  simp only [firstFrame_delimit, afterFrame_delimit, ha, hb, Option.some.injEq] at eq
-  exact eq.1.symm ▸ eq.2.symm ▸ hcd
-
-private def Field (f : A → B) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ x a, bitDecode x = some a → bitDecode (g x) = some (f a)
-
-private def Test (P : A → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ x a, bitDecode x = some a → (g x = true ↔ P a)
-
-private theorem Field.input : Field (fun a : A => a) :=
-  ⟨id, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
-
-private theorem Field.fixed (b : B) : Field (fun _ : A => b) :=
-  ⟨_, Cslib.Complexity.isPolyTime_const (bitEncode b), fun _ _ _ => bitDecode_bitEncode b⟩
-
-private theorem Field.left {f : A → B × C} (h : Field f) : Field (fun a => (f a).1) := by
-  obtain ⟨g, hg, hs⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun x a ha => (decode_pair_fields (hs x a ha)).1⟩
-
-private theorem Field.right {f : A → B × C} (h : Field f) : Field (fun a => (f a).2) := by
-  obtain ⟨g, hg, hs⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun x a ha => (decode_pair_fields (hs x a ha)).2⟩
-
-private theorem Test.conj {P Q : A → Prop} (p : Test P) (q : Test Q) :
-    Test (fun a => P a ∧ Q a) := by
-  obtain ⟨_, hp, sp⟩ := p
-  obtain ⟨_, hq, sq⟩ := q
-  exact ⟨_, hp.combine Bool.and hq, fun x a h => by simp [sp x a h, sq x a h]⟩
-
-private theorem Test.neg {P : A → Prop} (p : Test P) : Test (fun a => ¬ P a) := by
-  obtain ⟨_, hp, sp⟩ := p
-  exact ⟨_, polyNotB hp, fun x a h => by simp [← sp x a h]⟩
-
-private theorem Test.disj {P Q : A → Prop} (p : Test P) (q : Test Q) :
-    Test (fun a => P a ∨ Q a) := by
-  obtain ⟨_, hp, sp⟩ := p
-  obtain ⟨_, hq, sq⟩ := q
-  exact ⟨_, hp.combine Bool.or hq, fun x a h => by simp [sp x a h, sq x a h]⟩
-
-private theorem Test.imp {P Q : A → Prop} (p : Test P) (q : Test Q) :
-    Test (fun a => P a → Q a) := by
-  simpa only [imp_iff_not_or] using p.neg.disj q
-
-private theorem Test.iff {P Q : A → Prop} (p : Test P) (q : Test Q) :
-    Test (fun a => P a ↔ Q a) := by
-  simpa only [iff_iff_implies_and_implies] using (p.imp q).conj (q.imp p)
-
-private theorem Test.all {f : A → List B} {P : A → B → Prop} (hf : Field f)
-    (p : Test (fun z : A × B => P z.1 z.2)) : Test (fun a => ∀ b ∈ f a, P a b) := by
-  classical
-  obtain ⟨g, hg, sg⟩ := hf
-  obtain ⟨u, hu, su⟩ := p
-  let loop := fun x y => u (delimit x ++ y)
-  refine ⟨_, polyAllF (P := loop) ((polyPack polyFirstFrame polyAfterFrame).comp hu)
-    (c := id) ?_ hg, ?_⟩
-  · exact ⟨Turing.idComputableInPolyTime bitEncode⟩
-  intro x a ha
-  rw [allF_decode (Q := fun b => decide (P a b)) (sg x a ha)]
-  · simp
-  intro y b hb
-  apply Bool.eq_iff_iff.mpr
-  rw [decide_eq_true_eq]
-  exact su _ (a, b) (packed ha hb)
-
-private theorem Test.ex {f : A → List B} {P : A → B → Prop} (hf : Field f)
-    (p : Test (fun z : A × B => P z.1 z.2)) : Test (fun a => ∃ b ∈ f a, P a b) := by
-  simpa using (Test.all (P := fun a b => ¬ P a b) hf p.neg).neg
-
-private theorem Field.nat {f : A → ℕ} (h : Field f) :
-    ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ x a, bitDecode x = some a → decodeNat (g x) = f a := by
-  obtain ⟨g, hg, sg⟩ := h
-  exact ⟨g, hg, fun x a h => Option.some.inj (sg x a h)⟩
-
-private theorem Test.eq {f g : A → ℕ} (hf : Field f) (hg : Field g) :
-    Test (fun a => f a = g a) := by
-  obtain ⟨_, h, s⟩ := hf.nat
-  obtain ⟨_, k, t⟩ := hg.nat
-  exact ⟨_, polyNatEq h k, fun x a ha => by simp [s x a ha, t x a ha]⟩
-
-private theorem Test.lt {f g : A → ℕ} (hf : Field f) (hg : Field g) :
-    Test (fun a => f a < g a) := by
-  obtain ⟨_, h, s⟩ := hf.nat
-  obtain ⟨_, k, t⟩ := hg.nat
-  exact ⟨_, polyNatLt h k, fun x a ha => by simp [s x a ha, t x a ha]⟩
-
-private theorem Test.count {f : A → List B} {g : A → ℕ} (hf : Field f) (hg : Field g) :
-    Test (fun a => (f a).length = g a) := by
-  obtain ⟨_, h, s⟩ := hf
-  obtain ⟨_, k, t⟩ := hg.nat
-  exact ⟨_, polyFrameCountEq k h, fun x a ha => by simp [frameCountEq_decode (s x a ha), t x a ha]⟩
-
-private theorem Test.next [Inhabited B] {f : A → List B} {g : A → ℕ}
-    (hf : Field f) (hg : Field g) : Test (fun a => (f a).length + 1 = g a) := by
-  apply Test.count (f := fun a => (default : B) :: f a) _ hg
-  obtain ⟨_, h, s⟩ := hf
-  refine ⟨_, polyPack (Cslib.Complexity.isPolyTime_const (bitEncode (default : B))) h, ?_⟩
-  intro x a ha
-  simp [decode_list_delimit, bitDecode_bitEncode, s x a ha]
-
-private theorem Test.limit {f : A → List B} {g : A → ℕ} (hf : Field f) (hg : Field g) :
-    Test (fun a => (f a).length ≤ g a) := by
-  obtain ⟨_, h, s⟩ := hf
-  obtain ⟨_, k, t⟩ := hg.nat
-  exact ⟨_, polyNotB (polyFrameLt k h), fun x a ha => by simp [frameLt_decode (s x a ha), t x a ha]⟩
-
-private theorem Test.mem {f : A → ℕ} {g : A → List ℕ} (hf : Field f) (hg : Field g) :
-    Test (fun a => f a ∈ g a) := by
-  have r := Test.ex (P := fun a b => b = f a) hg (Test.eq Field.input.right (by
-    obtain ⟨_, h, s⟩ := hf
-    exact ⟨_, polyFirstFrame.comp h, fun x _ hx => s _ _ (decode_pair_fields hx).1⟩))
-  simpa using r
-
-end
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod size_le_self)
+open DecodedInputTests
 
 /-! ### The certificate relation -/
 
@@ -209,27 +80,16 @@ private def Accepts (i : FirefighterInstance) (V R : Table) : Prop :=
     (∀ q ∈ R, q.2.2.1.length = q.1 ∧ (Initial i V q ∨ ∃ p ∈ R, Step i V p q)) ∧
     ∃ q ∈ R, Finished i V q
 
-private theorem test_accepts : Test (fun z : FirefighterInstance × Cert =>
+private theorem test_accepts : Checks (fun z : FirefighterInstance × Cert =>
     Accepts z.1 z.2.1 z.2.2) := by
   unfold Accepts Edges Covers TreeRows Initial Step Finished Linked Ne
+  simp only [iff_iff_implies_and_implies]
   repeat' first
-    | apply Test.conj
-    | apply Test.disj
-    | apply Test.iff
-    | apply Test.neg
-    | apply Test.imp
-    | apply Test.all
-    | apply Test.ex
-    | apply Test.count
-    | apply Test.next
-    | apply Test.limit
-    | apply Test.mem
-    | apply Test.eq
-    | apply Test.lt
-    | exact Field.input
-    | apply Field.left
-    | apply Field.right
-    | apply Field.fixed
+    | apply Checks.and | apply Checks.or | apply Checks.not | apply Checks.imp
+    | apply Checks.all | apply Checks.any | apply Checks.lengthEq | apply Checks.lengthLe
+    | apply Checks.mem | apply Checks.eq | apply Checks.lt
+    | exact Reads.self | apply Reads.fst | apply Reads.snd | apply Reads.const
+    | apply Decoded.Readable.add | apply Decoded.Readable.len
 
 /-! ### Checking the tree -/
 
@@ -604,27 +464,19 @@ private theorem fire_table (hr : i.2.2.1 < i.1) (hv : Covers i.1 V) (hf : Firefi
 /-! ### Size on the actual encoding -/
 
 private theorem table_length (h : Small n V) : (bitEncode V).length ≤ 41 * (n + 1) ^ 3 := by
-  have rowBound (q : Row) (hq : q ∈ V) : (delimit (bitEncode q)).length ≤ 41 * (n + 1) ^ 2 := by
-    obtain ⟨a, b, l, k⟩ := q
+  refine (Decoded.list_bound (a := 20 * (n + 1) ^ 2) h.1 ?_).trans ?_
+  · rintro ⟨a, b, l, k⟩ hq
     obtain ⟨ha, hb, ⟨hl, hl'⟩, ⟨hk, hk'⟩⟩ := h.2 _ hq
-    have sa : a.size ≤ n := Nat.size_le.mpr (lt_of_le_of_lt ha (Nat.lt_two_pow_self))
-    have sb : b.size ≤ n := Nat.size_le.mpr (lt_of_le_of_lt hb (Nat.lt_two_pow_self))
+    have sa := (size_le_self a).trans ha
+    have sb := (size_le_self b).trans hb
     have sl := bounded_nat_list_encode_length_le l n hl hl'
     have sk := bounded_nat_list_encode_length_le k n hk hk'
-    change (delimit (delimit (bitEncode a) ++ (delimit (bitEncode b) ++
-      (delimit (bitEncode l) ++ bitEncode k)))).length ≤ _
-    simp only [length_delimit, List.length_append, BinaryNatEncoding.length_bitEncode]
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     nlinarith
-  change (((V.map bitEncode).map delimit).flatten).length ≤ _
-  rw [List.length_flatten, List.map_map, List.map_map]
-  refine (List.sum_le_length_nsmul _ (41 * (n + 1) ^ 2) ?_).trans ?_
-  · intro z hz
-    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hz
-    exact rowBound q hq
-  · rw [List.length_map, smul_eq_mul]
-    exact (Nat.mul_le_mul_right _ h.1).trans (le_of_eq (by ring))
+  · unfold Decoded.listSize
+    nlinarith
 
-private theorem complete {x : Bits} (hx : bitDecode x = some i) (hw : WellFormed i)
+private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellFormed i)
     (hf : FirefighterFeasible i) : ∃ c : Cert, (bitEncode c).length ≤ 124 * (x.length + 2) ^ 3 ∧
       Accepts i c.1 c.2 := by
   have he := edges_iff.mpr hw.1.2
@@ -635,61 +487,25 @@ private theorem complete {x : Bits} (hx : bitDecode x = some i) (hw : WellFormed
   obtain ⟨R, rows, done, sr⟩ := fire_table hr hv hf
   refine ⟨(V, R), ?_, hr, hw.2.2.2.2, he, hl, hv, ht, rows, done⟩
   have bound : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  change (delimit (bitEncode V) ++ bitEncode R).length ≤ _
-  rw [List.length_append, length_delimit]
+  refine (Decoded.pair_bound (table_length sv) (table_length sr)).trans ?_
+  unfold Decoded.pairSize
   have hpow := Nat.pow_le_pow_left (show i.1 + 1 ≤ x.length + 2 by omega) 3
   have hpos : 0 < (x.length + 2) ^ 3 := by positivity
-  have := table_length sv
-  have := table_length sr
   omega
-
-/-! ### Verification of arbitrary bitstrings -/
-
-private theorem verifier : ∃ v : Bits × Bits → Bool, IsPolyTime v ∧ ∀ x w,
-    v (x, w) = true ↔ ∃ (i : FirefighterInstance) (c : Cert),
-      bitDecode x = some i ∧ bitDecode w = some c ∧ Accepts i c.1 c.2 := by
-  obtain ⟨check, hc, spec⟩ := test_accepts
-  have dec : PolyDecodable (FirefighterInstance × Cert) := by
-    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
-  let unpack := StreamScan.unframeBits
-  have hu : IsPolyTime unpack := StreamScan.polyBlocks _ _ _
-  let join := fun x w : Bits => delimit x ++ w
-  let run := fun z => (bitDecode (α := FirefighterInstance × Cert) z).isSome && check z
-  have hp := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-  refine ⟨fun p => run (join p.1 p.2), ?_, ?_⟩
-  · apply Complexity.KeyTheorems.PHCollapse.polyFromRaw ((dec _ hp).combine Bool.and (hp.comp hc))
-    rintro ⟨x, w⟩
-    change run (join (unpack (firstFrame (delimit (bitEncode x) ++ bitEncode w)))
-      (unpack (afterFrame (delimit (bitEncode x) ++ bitEncode w)))) = run (join x w)
-    simp only [unpack, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode]
-  · intro x w
-    simp only [run, join, Bool.and_eq_true, Option.isSome_iff_exists]
-    constructor
-    · rintro ⟨⟨⟨i, c⟩, hi⟩, ok⟩
-      have h := decode_pair_fields hi
-      rw [firstFrame_delimit, afterFrame_delimit] at h
-      exact ⟨i, c, h.1, h.2, (spec _ _ hi).mp ok⟩
-    · rintro ⟨i, c, hi, hw, ha⟩
-      exact ⟨⟨_, packed hi hw⟩, (spec _ _ (packed hi hw)).mpr ha⟩
 
 /-- **FIREFIGHTER on trees of maximum degree three belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem firefighterMaxDegreeThreeTree_mem_NP :
     firefighterMaxDegreeThreeTreeDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨v, hv, spec⟩ := verifier
-  refine ⟨Polynomial.C 124 * (Polynomial.X + Polynomial.C 2) ^ 3, v, hv, fun x => ?_⟩
-  simp only [firefighterMaxDegreeThreeTreeDec, spec]
-  constructor
-  · cases hx : bitDecode (α := FirefighterInstance) x with
-    | none => simp
-    | some i =>
-      simp only [decide_eq_true_eq]
-      rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, ha⟩ := complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hc, i, c, rfl, bitDecode_bitEncode c, ha⟩
-  · rintro ⟨_, _, i, c, hx, _, ha⟩
-    simp only [hx, decide_eq_true_eq]
-    exact sound ha
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ FirefighterFeasible i)
+    (check := fun i (c : Cert) => Accepts i c.1 c.2) ?input ?cert
+    (Polynomial.C 124 * (Polynomial.X + 2) ^ 3) (fun x => ?_) test_accepts
+    (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  case input | cert =>
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
+  · cases hx : bitDecode (α := FirefighterInstance) x <;>
+      simp [firefighterMaxDegreeThreeTreeDec, hx]
+  · obtain ⟨c, hc, ha⟩ := complete hx hg.1 hg.2
+    exact ⟨c, ha, by simpa using hc⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTree

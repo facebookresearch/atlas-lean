@@ -16,3 +16,5 @@
 
 - [Temporal induction at a position](temporal-induction-at.md)
 - [Temporal induction](temporal-induction.md)
+- [Manna–Pnueli completeness of temporal proof rules for reactive programs](manna-pnueli-temporal-proof-completeness.md)
+- [Jones's rely–guarantee method and its soundness](jones-rely-guarantee-soundness.md)

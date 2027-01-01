@@ -14,21 +14,25 @@ $$
 \alpha_c(\kappa) = \left(\int_{-\kappa}^{\infty} (z + \kappa)^2\, \frac{e^{-z^2/2}}{\sqrt{2\pi}}\, dz\right)^{-1}.
 $$
 
-At zero margin $\kappa = 0$, $\alpha_c(0) = 2$ is Cover's exact sharp existence threshold: the probability that a stabilizing weight vector exists tends to $1$ for $\alpha < 2$ and to $0$ for $\alpha > 2$. For every positive margin $\kappa > 0$, Shcherbina and Tirozzi (2003, Theorem 3) prove that the normalized log-volume $\mathbb{E}[N^{-1}\ln V_N]$ converges to Gardner's replica-symmetric formula for $\alpha \le \alpha_c(\kappa)$ and diverges to $-\infty$ for $\alpha > \alpha_c(\kappa)$.
+At zero margin $\kappa = 0$, $\alpha_c(0) = 2$ is the asymptotic existence threshold for this binary ensemble: the probability that a stabilizing weight vector exists tends to $1$ for $\alpha < 2$ and to $0$ for $\alpha > 2$. Cover's count for patterns in general position does not by itself give this, because random binary patterns need not be in general position and the inequalities here are weak. For a positive margin $\kappa > 0$, let $V_N$ be the Gardner volume as a fraction of the area of the sphere, and for a cutoff $M > 0$ let $L_{M,N-1}(V_N) = \ln\max\{V_N, e^{-M(N-1)}\}$ be its [lower-truncated logarithm](gardner-truncated-logarithm.md). Shcherbina and Tirozzi (2003, Theorem 3) prove a statement about this truncated logarithm. For $\alpha < \alpha_c(\kappa)$ and every sufficiently large fixed $M$, $\mathbb{E}[N^{-1}L_{M,N-1}(V_N)]$ converges to Gardner's replica-symmetric formula as $N \to \infty$. For $\alpha > \alpha_c(\kappa)$ its limit is $-\infty$ when first $N \to \infty$ and then $M \to \infty$. The truncation cannot be dropped: as soon as $p \ge 2$, $V_N = 0$ with positive probability, so $\mathbb{E}[N^{-1}\ln V_N] = -\infty$ also for $\alpha < \alpha_c(\kappa)$.
 
 ## Depends on
 
 - [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
+- [Lower-truncated logarithm for Gardner volume](gardner-truncated-logarithm.md)
 
 ## Proof depends on
 
+
 - [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
+- [Gaussian-smoothed Gardner Hamiltonian](gardner-smoothed-hamiltonian.md)
+- [Partition-function increment for inserting one pattern](gardner-cavity-partition-increment.md)
 
 ## Expansion
 
-1. Prove Cover's exact counting theorem for linear dichotomies of $p$ points in general position in $\mathbb{R}^N$: $C(p, N) = 2\sum_{k=0}^{N-1} \binom{p-1}{k}$, yielding the sharp $\kappa = 0$ threshold $\alpha_c(0) = 2$.
-2. Formulate the convex-feasibility dual / Gaussian minimax (Gordon's comparison theorem) or Shcherbina–Tirozzi (2003) rigorous cavity proof for positive margin $\kappa > 0$ on the sphere.
-3. Show that decoupling rows of $W$ (without requiring symmetry) makes $\alpha_c(\kappa)$ an upper bound on the storage capacity of any recurrent binary threshold network, and note the separate open problem for symmetric weights $W = W^\top$.
+1. Prove Cover’s exact count $C(p,N)=2\sum_{k=0}^{N-1}\binom{p-1}{k}$ for homogeneous linear dichotomies of $p$ points in general position in $\mathbb R^N$. Separately justify the sharp zero-margin threshold $\alpha_c(0)=2$ for the stated binary ensemble and non-strict feasibility convention; the general-position count alone does not establish that application.
+2. Complete the positive-margin argument. The Gaussian smoothing and one-pattern increment do not establish order-parameter concentration, the cavity equations, the variational limit, or removal of the smoothing on the sphere. A convex-feasibility dual with Gordon’s Gaussian comparison is an alternative route to a feasibility threshold, not by itself a proof of the volume formula. Follow Theorem 3 in using the lower-truncated logarithm, and take the dimension limit before removing the cutoff above criticality. At positive margin with at least two patterns, opposite effective patterns occur with positive probability and force zero volume, so the untruncated expected log-volume is already minus infinity below criticality.
+3. Establish rowwise feasibility for zero-diagonal recurrent binary threshold networks without a symmetry constraint. Use it and the single-row feasibility threshold to prove the probabilistic storage upper bound under the stated normalization and margin assumptions, addressing strict versus non-strict feasibility. State separately what is known and what remains open for the capacity under the symmetry constraint $W=W^\top$.
 
 ## Sources
 

@@ -21,3 +21,4 @@ Separate the paired-polynomial convention from the VNP-completeness theorem when
 ## Sources
 
 - OpenAI, [Uniform lower bound and exact separation corollary](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/Separation.lean#L18-L29) and [Minimum formal circuit size](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/CircuitSize.lean#L32-L61).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

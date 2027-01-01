@@ -16,12 +16,10 @@ Here $H^2$ means square integrability of the function and its weak derivatives t
 ## Proof depends on
 
 - [Derivative cancellations for a square partition](derivative-cancellations-for-a-square-partition.md)
+- [Multi-index Leibniz rule for a smooth compactly supported factor](../../../Analysis/distributions/distributional-derivatives/higher-order-sobolev-differentiation/multi-index-leibniz-rule-for-a-smooth-compactly-supported-factor.md): for the weak second derivatives of $\phi_j\psi$ after a cutoff, componentwise.
+- [Smooth partitions of unity subordinate to a finite open cover](../../../Analysis/distributions/test-function-partition-of-unity.md): for a cutoff equal to one on the support of a test function.
 - [Second-order Leibniz rule](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-pderiv-mul.md): expand the repeated coordinate derivative of each cutoff times a smooth function, componentwise.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): sum the coordinate second derivatives; use the real and imaginary parts for a complex test function.
-
-## Expansion
-
-Attach the weak product rule with smooth multipliers for $H^2$ functions in the product expansion used in Lemma 11.3, (11.13), p. 279.
 
 ## Sources
 

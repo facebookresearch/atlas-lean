@@ -25,14 +25,6 @@ $$
 \omega^2=gk(1+\ell_c^2 k^2)\tanh(kH).
 $$
 
-## Depends on
-
-- [Linearised water-wave problem over a flat bed](linearised-water-wave-problem.md)
-
-## Proof depends on
-
-- [Travelling gravity waves in finite depth](travelling-gravity-wave.md)
-
 ## Sources
 
 - D. Tong, [*Fluid Mechanics*](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf),

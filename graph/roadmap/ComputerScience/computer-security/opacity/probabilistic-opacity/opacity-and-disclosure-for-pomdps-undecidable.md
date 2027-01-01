@@ -29,7 +29,7 @@ For MDPs with perfect observation and secrets given as DPA, the value is computa
 ## Proof depends on
 
 
-- [The emptiness problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/undecidability-of-emptiness-for-probabilistic-automata.md)
 - [The value-1 problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/value-1-problem-for-probabilistic-automata.md)
 - [The two-copy disclosure instance of a POMDP](two-copy-disclosure-instance.md)
 - [The two-copy reduction preserves scheduler probabilities](pomdp-disclosure-probability-transfer.md)

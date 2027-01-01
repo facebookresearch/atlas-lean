@@ -11,7 +11,8 @@ The restriction to non-trivial databases matters: on the one-element database in
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md), stated for queries without constants. Here homomorphisms also fix the constants.
+- [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md), for the pointwise comparison of output multiplicities.
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
@@ -20,9 +21,9 @@ The restriction to non-trivial databases matters: on the one-element database in
 - [Some multi-stack machine has an undecidable halting set](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
 - [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](bag-containment-up-to-a-constant-factor.md)
 
-## Expansion
+## Remarks
 
-The authors note that the theorem follows from the main result of Marcinkowski and Orda, linked above: with constant $c$, take as the union $c$ copies of $\phi_s$. They also give a short direct proof: they "CQ-ize" one of the unions of conjunctive queries in the undecidability proof of Ioannidis and Ramakrishnan for bag containment of UCQs, replacing it by a single conjunctive query whose count on a database depends predictably on the count of the union. Both proofs rest on Hilbert's tenth problem.
+The source's claims beyond the statement above. The authors note that the theorem follows from the main result of Marcinkowski and Orda, linked above: with constant $c$, take as the union $c$ copies of $\phi_s$ (Marcinkowski and Ostropolski-Nalewaja, discussion before Theorem 2 in Section 3). They also give a short direct proof, which replaces one of the unions of conjunctive queries in the undecidability proof of Ioannidis and Ramakrishnan for bag containment of UCQs by a single conjunctive query whose count on a database depends predictably on the count of the union (Section 9). Both proofs rest on Hilbert's tenth problem.
 
 ## Sources
 

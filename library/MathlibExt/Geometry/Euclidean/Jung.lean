@@ -12,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.LocallyConvex.Separation
+import Mathlib.Geometry.Euclidean.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
@@ -44,321 +45,6 @@ private lemma weight_sq_sum_ge {ι : Type*} (t : Finset ι) (w : ι → ℝ) (hw
     exact_mod_cast this
   rw [div_le_iff₀ hpos]
   linarith [h]
-
-/-- For a fixed vector `v` and arbitrary real weights `w`, the weighted sum of the cross terms
-`2 * ⟪v, x j⟫` equals `2 * ⟪v, ∑ j ∈ t, w j • x j⟫`. -/
-private lemma sum_mul_two_inner {ι : Type*} {E : Type*} [SeminormedAddCommGroup E]
-    [InnerProductSpace ℝ E] (t : Finset ι) (w : ι → ℝ) (x : ι → E) (v : E) :
-    ∑ j ∈ t, w j * (2 * ⟪v, x j⟫_ℝ) = 2 * ⟪v, ∑ j ∈ t, w j • x j⟫_ℝ := by
-  rw [inner_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [real_inner_smul_right]
-  ring
-
--- Helper (proved): variance identity for a weighted barycenter.
-private lemma variance_identity {ι : Type*} {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (t : Finset ι) (w : ι → ℝ) (x : ι → E) (hw : ∑ i ∈ t, w i = 1) :
-    let c := ∑ i ∈ t, w i • x i
-    ∑ i ∈ t, w i * (‖x i - c‖ ^ 2) = ∑ i ∈ t, w i * (‖x i‖ ^ 2) - ‖c‖ ^ 2 := by
-  intro c
-  have hexpand : ∀ i ∈ t, w i * (‖x i - c‖ ^ 2)
-      = w i * (‖x i‖ ^ 2) - w i * (2 * ⟪x i, c⟫_ℝ) + w i * (‖c‖ ^ 2) := by
-    intro i _
-    have hnorm : ‖x i - c‖ ^ 2 = ‖x i‖ ^ 2 - 2 * ⟪x i, c⟫_ℝ + ‖c‖ ^ 2 :=
-      norm_sub_sq_real (x i) c
-    rw [hnorm]
-    ring
-  have hsplit : ∑ i ∈ t, (w i * (‖x i‖ ^ 2) - w i * (2 * ⟪x i, c⟫_ℝ) + w i * (‖c‖ ^ 2))
-      = (∑ i ∈ t, w i * (‖x i‖ ^ 2) - ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ))
-        + ∑ i ∈ t, w i * (‖c‖ ^ 2) := by
-    rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-  have hinner : ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ) = 2 * (‖c‖ ^ 2) := by
-    simp_rw [real_inner_comm c, ← real_inner_self_eq_norm_sq]
-    exact sum_mul_two_inner t w x c
-  have hnormc : ∑ i ∈ t, w i * (‖c‖ ^ 2) = ‖c‖ ^ 2 := by
-    rw [← Finset.sum_mul, hw, one_mul]
-  calc ∑ i ∈ t, w i * (‖x i - c‖ ^ 2)
-      = ∑ i ∈ t, (w i * (‖x i‖ ^ 2) - w i * (2 * ⟪x i, c⟫_ℝ) + w i * (‖c‖ ^ 2)) :=
-        Finset.sum_congr rfl hexpand
-    _ = (∑ i ∈ t, w i * (‖x i‖ ^ 2) - ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ))
-        + ∑ i ∈ t, w i * (‖c‖ ^ 2) := hsplit
-    _ = ∑ i ∈ t, w i * (‖x i‖ ^ 2) - ‖c‖ ^ 2 := by rw [hinner, hnormc]; ring
-
--- Helper (proved): pairwise double-sum identity for a weighted barycenter.
-private lemma pairwise_identity {ι : Type*} {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (t : Finset ι) (w : ι → ℝ) (x : ι → E) (hw : ∑ i ∈ t, w i = 1) :
-    let c := ∑ i ∈ t, w i • x i
-    ∑ i ∈ t, w i * (‖x i‖ ^ 2) - ‖c‖ ^ 2
-      = (1/2) * ∑ i ∈ t, ∑ j ∈ t, w i * w j * (‖x i - x j‖ ^ 2) := by
-  intro c
-  have hexpand : ∀ i ∈ t, ∀ j ∈ t,
-      w i * w j * (‖x i - x j‖ ^ 2)
-      = (w i * w j * (‖x i‖ ^ 2)) - (w i * w j * (2 * ⟪x i, x j⟫_ℝ))
-        + (w i * w j * (‖x j‖ ^ 2)) := by
-    intro i _ j _
-    have hnorm : ‖x i - x j‖ ^ 2 = ‖x i‖ ^ 2 - 2 * ⟪x i, x j⟫_ℝ + ‖x j‖ ^ 2 :=
-      norm_sub_sq_real (x i) (x j)
-    rw [hnorm]
-    ring
-  have step1 : ∀ i ∈ t, ∑ j ∈ t, w i * w j * (‖x i - x j‖ ^ 2)
-      = ((∑ j ∈ t, w i * w j * (‖x i‖ ^ 2)) - (∑ j ∈ t, w i * w j * (2 * ⟪x i, x j⟫_ℝ)))
-        + (∑ j ∈ t, w i * w j * (‖x j‖ ^ 2)) := by
-    intro i hi
-    have hcongr : ∑ j ∈ t, w i * w j * (‖x i - x j‖ ^ 2)
-        = ∑ j ∈ t, ((w i * w j * (‖x i‖ ^ 2)) - (w i * w j * (2 * ⟪x i, x j⟫_ℝ))
-          + (w i * w j * (‖x j‖ ^ 2))) :=
-      Finset.sum_congr rfl (fun j hj => hexpand i hi j hj)
-    rw [hcongr, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  have stepA : ∀ i ∈ t, (∑ j ∈ t, w i * w j * (‖x i‖ ^ 2)) = w i * (‖x i‖ ^ 2) := by
-    intro i _
-    have hfac : (w i * (‖x i‖ ^ 2)) * (∑ j ∈ t, w j) = (∑ j ∈ t, w i * w j * (‖x i‖ ^ 2)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      ring
-    rw [hw, mul_one] at hfac
-    exact hfac.symm
-  have stepB : ∀ i ∈ t, (∑ j ∈ t, w i * w j * (2 * ⟪x i, x j⟫_ℝ)) = w i * (2 * ⟪x i, c⟫_ℝ) := by
-    intro i _
-    have hfac : w i * (∑ j ∈ t, w j * (2 * ⟪x i, x j⟫_ℝ)) = (∑ j ∈ t, w i * w j * (2 * ⟪x i, x j⟫_ℝ)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      ring
-    rw [← hfac]
-    congr 1
-    exact sum_mul_two_inner t w x (x i)
-  set S := ∑ j ∈ t, w j * (‖x j‖ ^ 2) with hS
-  have stepC : ∀ i ∈ t, (∑ j ∈ t, w i * w j * (‖x j‖ ^ 2)) = w i * S := by
-    intro i _
-    have hfac : w i * S = (∑ j ∈ t, w i * w j * (‖x j‖ ^ 2)) := by
-      rw [hS, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      ring
-    exact hfac.symm
-  have inner_eq : ∀ i ∈ t, ∑ j ∈ t, w i * w j * (‖x i - x j‖ ^ 2)
-      = w i * (‖x i‖ ^ 2) - w i * (2 * ⟪x i, c⟫_ℝ) + w i * S := by
-    intro i hi
-    rw [step1 i hi, stepA i hi, stepB i hi, stepC i hi]
-  have outer : ∑ i ∈ t, ∑ j ∈ t, w i * w j * (‖x i - x j‖ ^ 2)
-      = S + S - 2 * ⟪c, c⟫_ℝ := by
-    have hcongr : ∑ i ∈ t, ∑ j ∈ t, w i * w j * (‖x i - x j‖ ^ 2)
-        = ∑ i ∈ t, (w i * (‖x i‖ ^ 2) - w i * (2 * ⟪x i, c⟫_ℝ) + w i * S) :=
-      Finset.sum_congr rfl (fun i hi => inner_eq i hi)
-    rw [hcongr, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-    have hS1 : ∑ i ∈ t, w i * (‖x i‖ ^ 2) = S := rfl
-    have hS2 : ∑ i ∈ t, w i * S = S := by
-      rw [← Finset.sum_mul, hw, one_mul]
-    have hmid : ∑ i ∈ t, w i * (2 * ⟪x i, c⟫_ℝ) = 2 * ⟪c, c⟫_ℝ := by
-      simp_rw [real_inner_comm c]
-      exact sum_mul_two_inner t w x c
-    rw [hS1, hS2, hmid]
-    ring
-  rw [outer, real_inner_self_eq_norm_sq]
-  ring
-
--- Carathéodory's theorem in `EuclideanSpace ℝ (Fin n)`: every point of the convex hull
--- of `s` is a convex combination of a `Finset` of at most `n+1` points of `s`.
-private lemma caratheodory {n : ℕ} {s : Set (EuclideanSpace ℝ (Fin n))}
-    {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ convexHull ℝ s) :
-    ∃ (t : Finset (EuclideanSpace ℝ (Fin n))) (w : EuclideanSpace ℝ (Fin n) → ℝ),
-      ↑t ⊆ s ∧ (∀ y ∈ t, 0 ≤ w y) ∧ ∑ y ∈ t, w y = 1 ∧ (∑ y ∈ t, w y • y) = x ∧
-      t.card ≤ n + 1 := by
-  classical
-  -- Step 0: normalize a `convexHull_eq` representation to weights on a `Finset E`.
-  rw [_root_.convexHull_eq] at hx
-  obtain ⟨ι, t₀, w₀, z, h0, h1, hmem, hcm⟩ := hx
-  rw [Finset.centerMass_eq_of_sum_1 t₀ z h1] at hcm
-  -- Pushforward weights onto the image `F₀ = t₀.image z`.
-  set F₀ : Finset (EuclideanSpace ℝ (Fin n)) := t₀.image z with hF₀
-  set wF : EuclideanSpace ℝ (Fin n) → ℝ :=
-    fun y => ∑ i ∈ t₀.filter (fun j => z j = y), w₀ i with hwF
-  have hwF0 : ∀ y ∈ F₀, 0 ≤ wF y := by
-    intro y _
-    apply Finset.sum_nonneg
-    intro i hi
-    exact h0 i (Finset.mem_of_mem_filter i hi)
-  have hfib : ∀ {M : Type} [AddCommMonoid M] (f : ι → M),
-      ∑ y ∈ F₀, ∑ i ∈ t₀.filter (fun j => z j = y), f i = ∑ i ∈ t₀, f i := by
-    intro M _ f
-    have h := Finset.sum_fiberwise_of_maps_to (s := t₀) (t := F₀) (g := z)
-      (fun i hi => hF₀ ▸ Finset.mem_image.mpr ⟨i, hi, rfl⟩) f
-    simpa using h
-  have hwF1 : ∑ y ∈ F₀, wF y = 1 := by
-    have h := hfib w₀
-    rwa [h1] at h
-  have hwFb : (∑ y ∈ F₀, wF y • y) = x := by
-    have h := hfib (fun i => w₀ i • z i)
-    rw [hcm] at h
-    rw [← h]
-    apply Finset.sum_congr rfl
-    intro y _
-    rw [Finset.sum_smul]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [Finset.mem_filter] at hi
-    rw [hi.2]
-  have hF₀s : ↑F₀ ⊆ s := by
-    intro y hy
-    rw [hF₀] at hy
-    rw [Finset.coe_image] at hy
-    obtain ⟨i, hi, rfl⟩ := hy
-    exact hmem i hi
-  -- Step 1: choose a representation with minimal support cardinality.
-  set P : ℕ → Prop := fun k => ∃ (F : Finset (EuclideanSpace ℝ (Fin n))) (w : _ → ℝ),
-    ↑F ⊆ s ∧ (∀ y ∈ F, 0 ≤ w y) ∧ ∑ y ∈ F, w y = 1 ∧ (∑ y ∈ F, w y • y) = x ∧ F.card = k with hP
-  have hex : ∃ k, P k := ⟨F₀.card, F₀, wF, hF₀s, hwF0, hwF1, hwFb, rfl⟩
-  set k := Nat.find hex with hk
-  obtain ⟨F, w, hFs, hw0, hw1, hbx, hcard⟩ := Nat.find_spec hex
-  have hmin : ∀ m, P m → k ≤ m := fun m hm => Nat.find_min' hex hm
-  have hFne : F.Nonempty := by
-    by_contra hemp
-    rw [Finset.not_nonempty_iff_eq_empty] at hemp
-    subst hemp
-    simp at hw1
-  -- Step 2: the support has at most `n+1` points, else affine dependence.
-  have hle : F.card ≤ n + 1 := by
-    by_contra hcon
-    push Not at hcon
-    -- Lifted vectors `(y, 1)` in `E × ℝ` are linearly dependent by cardinality.
-    set v : ↥F → (EuclideanSpace ℝ (Fin n) × ℝ) := fun i => ((i : EuclideanSpace ℝ (Fin n)), 1) with hv
-    have hfr : Module.finrank ℝ (EuclideanSpace ℝ (Fin n) × ℝ) = n + 1 := by
-      rw [Module.finrank_prod, finrank_euclideanSpace, Fintype.card_fin, Module.finrank_self]
-    have hdep : ¬ LinearIndependent ℝ v := by
-      intro hLI
-      have h := hLI.fintype_card_le_finrank
-      rw [hfr, Fintype.card_coe] at h
-      omega
-    obtain ⟨c, hcsum, j, hj⟩ := Fintype.not_linearIndependent_iff.mp hdep
-    -- The relation gives `∑ c = 0` and `∑ c • y = 0`.
-    have hcsnd : ∑ i : ↥F, c i = 0 := by
-      have h : (LinearMap.snd ℝ _ _) (∑ i, c i • v i) = ∑ i, c i := by
-        rw [map_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        simp [hv]
-      rw [hcsum, map_zero] at h
-      exact h.symm
-    have hcfst : ∑ i : ↥F, c i • (i : EuclideanSpace ℝ (Fin n)) = 0 := by
-      have h : (LinearMap.fst ℝ _ _) (∑ i, c i • v i) = ∑ i, c i • (i : EuclideanSpace ℝ (Fin n)) := by
-        rw [map_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        simp [hv]
-      rw [hcsum, map_zero] at h
-      exact h.symm
-    -- Some coefficient is positive (they sum to zero but are not all zero).
-    have hpos : ∃ i : ↥F, 0 < c i := by
-      by_contra hall
-      push Not at hall
-      have hall0 : ∀ i : ↥F, c i = 0 := by
-        have hneg : ∑ i : ↥F, c i = 0 := hcsnd
-        have := (Finset.sum_eq_zero_iff_of_nonneg (s := Finset.univ) (f := fun i => -(c i))
-          (fun i _ => by linarith [hall i])).mp (by simpa using hneg)
-        intro i
-        have := this i (Finset.mem_univ i)
-        linarith
-      exact hj (hall0 j)
-    -- Ratio trick: subtract a multiple of `c` to kill one weight, keeping the rest ≥ 0.
-    set S := Finset.univ.filter (fun i : ↥F => 0 < c i) with hS
-    have hSne : S.Nonempty := by
-      obtain ⟨i, hi⟩ := hpos
-      exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
-    set r : ↥F → ℝ := fun i => w i / c i with hr
-    set μ : ℝ := (S.image r).min' (Finset.image_nonempty.mpr hSne) with hμ
-    obtain ⟨j₀, hj₀S, hj₀r⟩ : ∃ j₀ ∈ S, r j₀ = μ := by
-      have := Finset.min'_mem (S.image r) (Finset.image_nonempty.mpr hSne)
-      rw [Finset.mem_image] at this
-      obtain ⟨j₀, hj₀S, hj₀r⟩ := this
-      exact ⟨j₀, hj₀S, hj₀r⟩
-    have hj₀c : 0 < c j₀ := (Finset.mem_filter.mp hj₀S).2
-    have hj₀F : (j₀ : EuclideanSpace ℝ (Fin n)) ∈ F := j₀.2
-    have hμnn : 0 ≤ μ := by
-      rw [← hj₀r, hr]
-      apply div_nonneg (hw0 _ hj₀F) (le_of_lt hj₀c)
-    have hwj₀ : w j₀ = μ * c j₀ := by
-      rw [← hj₀r, hr, div_mul_cancel₀ _ (ne_of_gt hj₀c)]
-    -- New weights on `F.erase j₀`.
-    set w' : ↥F → ℝ := fun i => w i - μ * c i with hw'
-    have hw'j₀ : w' j₀ = 0 := by simp [hw', hwj₀, sub_eq_zero.mpr]
-    have hsumw' : ∑ i : ↥F, w' i = 1 := by
-      have e1 : ∀ i : ↥F, w' i = w i - μ * c i := fun i => by rw [hw']
-      have hstep : ∑ i : ↥F, w' i = (∑ i : ↥F, w i) - μ * (∑ i : ↥F, c i) := by
-        trans ∑ i : ↥F, (w i - μ * c i)
-        · exact Finset.sum_congr rfl (fun i _ => e1 i)
-        · rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
-      rw [hstep, hcsnd, mul_zero, sub_zero]
-      exact (Finset.sum_coe_sort F w).trans hw1
-    have hbaryw' : ∑ i : ↥F, w' i • (i : EuclideanSpace ℝ (Fin n)) = x := by
-      have e1 : ∀ i : ↥F, w' i • (i : EuclideanSpace ℝ (Fin n))
-          = w i • (i : EuclideanSpace ℝ (Fin n)) - μ • (c i • (i : EuclideanSpace ℝ (Fin n))) := by
-        intro i
-        rw [hw', sub_smul, mul_smul]
-      have hstep : ∑ i : ↥F, w' i • (i : EuclideanSpace ℝ (Fin n))
-          = (∑ i : ↥F, w i • (i : EuclideanSpace ℝ (Fin n)))
-            - μ • (∑ i : ↥F, c i • (i : EuclideanSpace ℝ (Fin n))) := by
-        trans ∑ i : ↥F, (w i • (i : EuclideanSpace ℝ (Fin n)) - μ • (c i • (i : EuclideanSpace ℝ (Fin n))))
-        · exact Finset.sum_congr rfl (fun i _ => e1 i)
-        · rw [Finset.sum_sub_distrib, ← Finset.smul_sum]
-      rw [hstep, hcfst, smul_zero, sub_zero]
-      exact (Finset.sum_coe_sort F (fun y => w y • y)).trans hbx
-    -- Assemble the smaller valid representation.
-    set F' : Finset (EuclideanSpace ℝ (Fin n)) := F.erase (j₀ : EuclideanSpace ℝ (Fin n)) with hF'
-    set W' : EuclideanSpace ℝ (Fin n) → ℝ :=
-      fun y => if h : y ∈ F then w' ⟨y, h⟩ else 0 with hW'
-    have hW'sub : ↑F' ⊆ s := Set.Subset.trans (Finset.coe_subset.mpr (Finset.erase_subset _ _)) hFs
-    have hW'0 : ∀ y ∈ F', 0 ≤ W' y := by
-      intro y hy
-      have hyF : y ∈ F := Finset.mem_of_mem_erase hy
-      have heq : W' y = w' ⟨y, hyF⟩ := by simp [hW', hyF]
-      rw [heq]
-      show 0 ≤ w' ⟨y, hyF⟩
-      by_cases hci : c ⟨y, hyF⟩ ≤ 0
-      · have := hw0 y hyF
-        simp [hw']
-        linarith [mul_nonpos_of_nonneg_of_nonpos hμnn hci]
-      · push Not at hci
-        have hmem : ⟨y, hyF⟩ ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hci⟩
-        have hmemS : r ⟨y, hyF⟩ ∈ S.image r :=
-          Finset.mem_image.mpr ⟨⟨y, hyF⟩, hmem, rfl⟩
-        have hle2 : μ ≤ w y / c ⟨y, hyF⟩ :=
-          Finset.min'_le (S.image r) (r ⟨y, hyF⟩) hmemS
-        have hcy : w y - μ * c ⟨y, hyF⟩ ≥ 0 := by
-          have hle3 := (le_div_iff₀ hci).mp hle2
-          linarith
-        simpa [hw'] using hcy
-    -- Sum/barycenter transfer: `W'` agrees with `w'` on `F`, vanishes outside.
-    have hea : ∀ a : ↥F, W' a = w' a := fun a => by simp [hW', a.2]
-    have hUF : ∑ y ∈ F, W' y = ∑ i : ↥F, w' i := by
-      rw [← Finset.sum_coe_sort F W']
-      exact Finset.sum_congr rfl fun a _ => hea a
-    have hUbF : (∑ y ∈ F, W' y • y) = ∑ i : ↥F, w' i • (i : EuclideanSpace ℝ (Fin n)) := by
-      rw [← Finset.sum_coe_sort F (fun y => W' y • y)]
-      exact Finset.sum_congr rfl fun a _ => by rw [hea a]
-    have hW'j₀ : W' (j₀ : EuclideanSpace ℝ (Fin n)) = 0 := by
-      simp [hW', hj₀F, hw'j₀]
-    have hW'1 : ∑ y ∈ F', W' y = 1 := by
-      have h := Finset.sum_erase_add F W' hj₀F
-      rw [hW'j₀, add_zero, hUF, hsumw'] at h
-      rw [hF']
-      exact h
-    have hW'b : (∑ y ∈ F', W' y • y) = x := by
-      have h := Finset.sum_erase_add F (fun y => W' y • y) hj₀F
-      have hzero : W' (j₀ : EuclideanSpace ℝ (Fin n)) • (j₀ : EuclideanSpace ℝ (Fin n)) = 0 := by
-        rw [hW'j₀, zero_smul]
-      rw [hzero, add_zero, hUbF, hbaryw'] at h
-      rw [hF']
-      exact h
-    have hcard' : F'.card = F.card - 1 := Finset.card_erase_of_mem hj₀F
-    have hP' : P F'.card := ⟨F', W', hW'sub, hW'0, hW'1, hW'b, rfl⟩
-    have hkle : k ≤ F'.card := hmin _ hP'
-    have hFpos : 1 ≤ F.card := Finset.card_pos.mpr hFne
-    have hkk : k = F.card := hk.trans hcard.symm
-    omega
-  -- The minimal representation already has at most `n+1` points.
-  exact ⟨F, w, hFs, hw0, hw1, hbx, hle⟩
 
 -- The farthest-distance values over a compact set are bounded above.
 private lemma sup_dist_bdd {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
@@ -733,9 +419,9 @@ theorem jung
     (hs : Bornology.IsBounded s) :
     ∃ c : EuclideanSpace ℝ (Fin n),
       s ⊆ Metric.closedBall c (Real.sqrt ((n : ℝ) / (2 * ((n : ℝ) + 1))) * Metric.diam s) := by
-  -- Degenerate cases are handled directly; the general case chains the algebraic
-  -- identities above with a minimal enclosing ball whose centre is a convex
-  -- combination of at most n+1 boundary points (via Carathéodory).
+  -- In the general case, Carathéodory expresses the centre of a minimal enclosing
+  -- ball as a convex combination of at most n+1 boundary points. Their pairwise
+  -- distances then bound the radius.
   by_cases hempty : s = ∅
   · exact ⟨0, by simp [hempty]⟩
   · by_cases hsub : s.Subsingleton
@@ -782,7 +468,12 @@ theorem jung
         by_contra hcon
         obtain ⟨w, ε, hε, hgap⟩ := sep_gap hTc hcon
         exact improve_contra hKc hneK hTne hmax hmin rfl hr hmemT w ε hε hgap
-      obtain ⟨F, wgt, hFs, hw0, hw1, hbx, hle⟩ := caratheodory hmem
+      rw [convexHull_eq_union] at hmem
+      simp only [Set.mem_iUnion, exists_prop, Finset.mem_convexHull'] at hmem
+      obtain ⟨F, hFs, hFi, wgt, hw0, hw1, hbx⟩ := hmem
+      have hle : F.card ≤ n + 1 := by
+        simpa only [Fintype.card_coe, finrank_euclideanSpace, Fintype.card_fin] using
+          hFi.card_le_finrank_succ.trans (Nat.add_le_add_right (Submodule.finrank_le _) 1)
       have hFne : F.Nonempty := by
         by_contra hemp
         rw [Finset.not_nonempty_iff_eq_empty] at hemp
@@ -791,30 +482,16 @@ theorem jung
       have hcard_pos : (0 : ℝ) < (F.card : ℝ) :=
         Nat.cast_pos.mpr (Finset.card_pos.mpr hFne)
       -- Every support point is at distance exactly `rstar` from the centre.
-      have hyc : ∀ y ∈ F, ‖y - cstar‖ = rstar := by
-        intro y hy
-        have hyT : y ∈ T := hFs hy
-        have hd : dist y cstar = rstar := hr y hyT
-        rwa [dist_eq_norm] at hd
-      -- Left-hand side of the variance identity equals `rstar ^ 2`.
-      have eLHS : (∑ y ∈ F, wgt y * (‖y - cstar‖ ^ 2)) = rstar ^ 2 := by
-        have e : ∀ y ∈ F, wgt y * (‖y - cstar‖ ^ 2) = wgt y * rstar ^ 2 := by
-          intro y hy
-          rw [hyc y hy]
-        rw [Finset.sum_congr rfl e, ← Finset.sum_mul, hw1, one_mul]
-      -- Variance + pairwise identities with the barycentre rewritten to `cstar`.
-      have hbx' : (∑ i ∈ F, wgt i • (fun a : EuclideanSpace ℝ (Fin n) => a) i)
-          = cstar := hbx
-      have hvar0 := variance_identity F wgt (fun y : EuclideanSpace ℝ (Fin n) => y) hw1
-      have hvar1 : (∑ y ∈ F, wgt y * (‖y - (∑ i ∈ F, wgt i • (fun a : EuclideanSpace ℝ (Fin n) => a) i)‖ ^ 2))
-          = (∑ y ∈ F, wgt y * (‖y‖ ^ 2))
-            - ‖(∑ i ∈ F, wgt i • (fun a : EuclideanSpace ℝ (Fin n) => a) i)‖ ^ 2 := hvar0
-      rw [hbx'] at hvar1
-      have hpair0 := pairwise_identity F wgt (fun y : EuclideanSpace ℝ (Fin n) => y) hw1
-      have hpair1 : (∑ y ∈ F, wgt y * (‖y‖ ^ 2))
-            - ‖(∑ i ∈ F, wgt i • (fun a : EuclideanSpace ℝ (Fin n) => a) i)‖ ^ 2
-          = (1 / 2) * ∑ i ∈ F, ∑ j ∈ F, wgt i * wgt j * (‖i - j‖ ^ 2) := hpair0
-      rw [hbx'] at hpair1
+      have eLHS : (∑ y ∈ F, wgt y * dist y cstar ^ 2) = rstar ^ 2 := by
+        rw [← one_mul (rstar ^ 2), ← hw1, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun y hy => by rw [hr y (hFs hy)]
+      -- The barycentre is `cstar`, so its squared distance to `cstar` vanishes.
+      have e1 : rstar ^ 2
+          = (1 / 2) * ∑ i ∈ F, ∑ j ∈ F, wgt i * wgt j * (‖i - j‖ ^ 2) := by
+        have h := EuclideanGeometry.dist_affineCombination_const_sq (fun y => y) cstar hw1
+        rw [Finset.affineCombination_eq_linear_combination _ _ _ hw1, hbx, dist_self,
+          zero_pow two_ne_zero, eLHS] at h
+        simpa only [dist_eq_norm, one_div_mul_eq_div] using sub_eq_zero.mp h.symm
       -- The double sum is bounded by `D ^ 2 * (1 - ∑ w ^ 2)`.
       have hper : ∀ i ∈ F, ∑ j ∈ F, wgt i * wgt j * (‖i - j‖ ^ 2)
           ≤ wgt i * (Metric.diam K) ^ 2 * (1 - wgt i) := by
@@ -895,9 +572,6 @@ theorem jung
           rw [e]
           linarith [hleR]
         linarith [h1, h2]
-      have e1 : rstar ^ 2
-          = (1 / 2) * ∑ i ∈ F, ∑ j ∈ F, wgt i * wgt j * (‖i - j‖ ^ 2) := by
-        rw [← eLHS, hvar1, hpair1]
       have hstep1 : rstar ^ 2
           ≤ (1 / 2) * ((Metric.diam K) ^ 2 * (1 - ∑ i ∈ F, (wgt i) ^ 2)) := by
         rw [e1]

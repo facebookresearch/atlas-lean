@@ -531,7 +531,10 @@ public theorem ParentTree.isTree (F : ParentTree) : F.graph.IsTree := by
   change F.graph.edgeSet.ncard ≤ ({F.root} : Set F.Node)ᶜ.ncard at hc
   omega
 
-private theorem ParentTree.coherent {α : Type*} (F : ParentTree) (bag : F.Node → Set α)
+/-- **Coherence of rooted bags.** Suppose each label that occurs has a highest occurrence and
+remains in every parent bag on the ascent to it. A path between two bags containing a label then
+stays inside bags containing that label. -/
+public theorem ParentTree.coherent {α : Type*} (F : ParentTree) (bag : F.Node → Set α)
     (occ : ∀ v, ∃ t, ∀ s, v ∈ bag s → s ≠ t → s ≠ F.root ∧ v ∈ bag (F.parent s))
     (s t i : F.Node) (p : F.graph.Walk s t) (hp : p.IsPath) (hi : i ∈ p.support) :
     bag s ∩ bag t ⊆ bag i := by
@@ -557,7 +560,8 @@ private theorem ParentTree.coherent {α : Type*} (F : ParentTree) (bag : F.Node 
   · exact hq i h
   · exact hr i (by simpa using h)
 
-private noncomputable def branches {I : Type u} [Finite I] (F : I → ParentTree.{u}) :
+/-- **Joining rooted trees.** Attach the roots of a finite family of trees to a new common root. -/
+@[expose] public noncomputable def branches {I : Type u} [Finite I] (F : I → ParentTree.{u}) :
     ParentTree.{u} := by
   classical
   let N := Option (Σ i, (F i).Node)

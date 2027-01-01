@@ -9,6 +9,7 @@ Fixing the output selects a fibre of the operation on the Cartesian product.
 ## Statements
 
 - [Definition of antidiagonals for scalar multiplication (`Set.smulAntidiagonal`)](definition-of-antidiagonals-for-scalar-multiplic.md).
+- [Finite antidiagonals for an order-preserving and reflecting operation (`Set.SMulAntidiagonal.finite_of_isPWO`)](finite-antidiagonals-for-an-order-preserving-and-reflecting-operation.md).
 
 ## In Mathlib
 

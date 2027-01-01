@@ -5,7 +5,6 @@ complexes consists of contravariant functors $\tilde h^q$, one for each integer 
 based homotopy category of based CW complexes to abelian groups, together with isomorphisms
 $\sigma_X:\tilde h^q(X)\cong\tilde h^{q+1}(S^1\wedge X)$ to the reduced suspension, natural in
 based maps $f:X\to Y$, such that:
-* $\tilde h^q$ of the one-point space is zero;
 * for each subcomplex $A$ of $X$ containing the basepoint, the sequence
   $\tilde h^q(X/A)\to\tilde h^q(X)\to\tilde h^q(A)$ induced by the quotient map
   $X\to X/A$ and the inclusion $A\to X$ is exact at $\tilde h^q(X)$;
@@ -13,7 +12,8 @@ based maps $f:X\to Y$, such that:
   homomorphism $\tilde h^q(\bigvee_i X_i)\to\prod_i\tilde h^q(X_i)$ whose components are
   induced by the summand inclusions $X_i\to\bigvee_i X_i$ is bijective.
 
-There is no dimension axiom.
+There is no dimension axiom. The vanishing of $\tilde h^q$ on the one-point space is not an
+axiom: it follows from the wedge axiom (`ReducedCohomologyTheory.isZero_point`).
 
 ## Sources
 

@@ -7,4 +7,4 @@ are external; unused inputs and repeated outputs are allowed within these bounds
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The payload bound under the stated restrictions on circuit arities is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The payload bound under the stated restrictions on circuit arities is proved here.

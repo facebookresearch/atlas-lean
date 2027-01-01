@@ -9,7 +9,7 @@ Pivoting in or out of a basis changes one column of one basis matrix; a determin
 ## Depends on
 
 - [Shapley's index of a Lemke–Howson half-edge](shapleys-index-of-a-lemke-howson-half-edge.md)
-- [Completely labelled vertex pairs are exactly the Nash equilibria](completely-labelled-vertex-pairs-are-exactly-the-nash-equilibria.md)
+- [Nash equilibria as completely labelled pairs of best response regions](completely-labelled-vertex-pairs-are-exactly-the-nash-equilibria.md)
 
 ## Proof depends on
 

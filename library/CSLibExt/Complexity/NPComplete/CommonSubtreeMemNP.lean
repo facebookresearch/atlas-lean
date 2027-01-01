@@ -10,13 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CommonSubtreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Computability.TuringMachine.Composition
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -36,6 +38,8 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
+open DecodedInputTests
 
 private abbrev Pairs := List (ℕ × ℕ)
 private abbrev TreeData := ℕ × Pairs
@@ -169,18 +173,14 @@ private def linked (es : Pairs) (a b : ℕ) : Bool :=
   !(decide (a = b)) && es.any fun e =>
     (decide (e.1 = a) && decide (e.2 = b)) || (decide (e.1 = b) && decide (e.2 = a))
 
+private theorem linked_eq (es : Pairs) (a b : ℕ) : linked es a b = true ↔ joins es a b := by
+  simp only [linked, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq, joins]
+  simp [Prod.exists, and_or_left, exists_or]
+
 private theorem linked_iff (t : TreeData) (u v : Fin t.1) :
     linked t.2 u v = true ↔ (Graph t).Adj u v := by
-  simp only [linked, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq, Fin.val_inj, adj_iff]
-  constructor
-  · rintro ⟨hne, ⟨a, b⟩, he, hab⟩
-    rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨hne, .inl he⟩
-    · exact ⟨hne, .inr he⟩
-  · rintro ⟨hne, h | h⟩
-    · exact ⟨hne, _, h, .inl ⟨rfl, rfl⟩⟩
-    · exact ⟨hne, _, h, .inr ⟨rfl, rfl⟩⟩
+  exact (linked_eq _ _ _).trans (joins_iff u v)
 
 private def hasKey (r : Pairs) (a : ℕ) : Bool := r.any fun e => decide (e.1 = a)
 
@@ -236,113 +236,106 @@ private theorem table_complete {s t : TreeData} (hs : Valid s) (f : Graph s ↪g
   · simp only [r, List.forall_mem_map]
     exact fun u _ => ⟨u.isLt, (f u).isLt⟩
 
-/-! ## The table check on raw frames -/
+/-! ## Checking the decoded certificate -/
 
-private def hit (c e : Bits) : Bool :=
-  (decide (decodeNat (firstFrame e) = decodeNat (firstFrame c)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (afterFrame c))) ||
-  (decide (decodeNat (firstFrame e) = decodeNat (afterFrame c)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (firstFrame c)))
+private abbrev Entry := Bits × Pairs
+private abbrev Cert := TreeData × Bits × List Entry
 
-private def linkRaw (es a b : Bits) : Bool :=
-  !decide (decodeNat a = decodeNat b) && anyF hit (delimit a ++ b) es
+private def entry (p : Polynomial ℕ) (V : Test) (s t : TreeData) (e : Entry) : Prop :=
+  treeTest p V (bitEncode t) e.1 = true ∧ table s t e.2 = true
 
-private def keyRaw (r a : Bits) : Bool :=
-  anyF (fun x e => decide (decodeNat (firstFrame e) = decodeNat x)) a r
+-- Pair each input tree with its own spanning-tree witness and embedding table.
+private def check (p : Polynomial ℕ) (V : Test) (i : CommonSubtreeInstance) (c : Cert) : Prop :=
+  0 < i.1.length ∧ 0 < i.2 ∧ i.2 ≤ c.1.1 ∧ treeTest p V (bitEncode c.1) c.2.1 = true ∧
+    i.1.length = c.2.2.length ∧ ∀ a ∈ i.1.zip c.2.2, entry p V c.1 a.1 a.2
 
-private def bothKeys (r e : Bits) : Bool := keyRaw r (firstFrame e) && keyRaw r (afterFrame e)
+section Tests
 
--- The context carries the first table entry and both edge lists.
-private def compareRaw (c b : Bits) : Bool :=
-  let a := firstFrame c
-  (!decide (decodeNat (afterFrame a) = decodeNat (afterFrame b)) ||
-    decide (decodeNat (firstFrame a) = decodeNat (firstFrame b))) &&
-  (linkRaw (firstFrame (afterFrame c)) (firstFrame a) (firstFrame b) ==
-    linkRaw (afterFrame (afterFrame c)) (afterFrame a) (afterFrame b))
+variable {α : Type} [eα : BitstringEncoding α]
 
--- The context carries the target size, the table and the two edge lists.
-private def rowRaw (c a : Bits) : Bool :=
-  decide (decodeNat (afterFrame a) < decodeNat (firstFrame c)) &&
-    allF compareRaw (delimit a ++ afterFrame (afterFrame c)) (firstFrame (afterFrame c))
+-- The spanning-tree verifier can depend on the exact bits, not just their decoding.
+-- Feed it the canonical tree and the actual witness, not the framing of the witness.
+private theorem checkTree {p : Polynomial ℕ} {V : Test} (hv : IsPolyTime V)
+    {t : α → TreeData} {w : α → Bits} (ht : Reads t) (hw : Reads w) :
+    Checks (fun x => treeTest p V (bitEncode (t x)) (w x) = true) := by
+  obtain ⟨T, hT, eT⟩ := ht
+  obtain ⟨W, hW, eW⟩ := hw
+  have hn := polyCanonical_nat
+  obtain ⟨C, hC, eC⟩ := polyCanonical_prod hn (polyCanonical_list (polyCanonical_prod hn hn))
+  obtain ⟨D, hD, eD⟩ := polyCanonical_list polyCanonical_bool
+  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
+  refine ⟨_, poly_tree (p := p) hv (hT.comp hC) ((hW.comp hD).comp hu), fun hx => ?_⟩
+  simp only [Function.comp_apply, eC _ _ (eT hx), eD _ _ (eW hx), unframeBits_encode]
 
-private def tableRaw (s t r : Bits) : Bool :=
-  keyRaw r [] && allF bothKeys r (afterFrame s) &&
-    allF rowRaw (delimit (firstFrame t) ++ (delimit r ++
-      (delimit (afterFrame s) ++ afterFrame t))) r
+private theorem checkKey {r : α → Pairs} {a : α → ℕ} (hr : Reads r) (ha : Reads a) :
+    Checks (fun x => hasKey (r x) (a x) = true) := by
+  simp only [hasKey, List.any_eq_true, decide_eq_true_eq]
+  apply Checks.any hr
+  exact Checks.eq Reads.self.snd.fst ha.lift
 
-private theorem link_eq {es : Bits} {E : Pairs} (he : bitDecode es = some E) (a b : Bits) :
-    linkRaw es a b = linked E (decodeNat a) (decodeNat b) := by
-  unfold linkRaw linked
-  congr 1
-  apply anyF_decode he
-  rintro e ⟨u, v⟩ h
-  obtain ⟨hu, hv⟩ := decode_pair_fields h
-  simp only [hit, firstFrame_delimit, afterFrame_delimit, Option.some.inj hu, Option.some.inj hv]
+private theorem checkTable {s t : α → TreeData} {r : α → Pairs} (hs : Reads s) (ht : Reads t)
+    (hr : Reads r) : Checks (fun x => table (s x) (t x) (r x) = true) := by
+  have cmp (a b : Bool) : (a == b) = true ↔ ((a = true → b = true) ∧ (b = true → a = true)) := by
+    rw [beq_iff_eq, Bool.eq_iff_iff]
+    exact iff_iff_implies_and_implies
+  simp only [table, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, Bool.or_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, cmp, linked_eq]
+  apply Checks.and
+  · apply Checks.and (checkKey hr (Reads.const 0))
+    apply Checks.all hs.snd
+    exact (checkKey hr.lift Reads.self.snd.fst).and (checkKey hr.lift Reads.self.snd.snd)
+  apply Checks.all hr
+  apply Checks.and (Checks.lt Reads.self.snd.snd ht.fst.lift)
+  apply Checks.all hr.lift
+  have z : Reads (fun z : (α × (ℕ × ℕ)) × (ℕ × ℕ) => z) := Reads.self
+  have a := z.fst.snd
+  have b := z.snd
+  have u := Checks.joins hs.snd.lift.lift a.fst b.fst
+  have v := Checks.joins ht.snd.lift.lift a.snd b.snd
+  exact ((Checks.eq a.snd b.snd).not.or (Checks.eq a.fst b.fst)).and ((u.imp v).and (v.imp u))
 
-private theorem key_eq {r : Bits} {R : Pairs} (hr : bitDecode r = some R) (a : Bits) :
-    keyRaw r a = hasKey R (decodeNat a) := by
-  apply anyF_decode hr
-  rintro e ⟨u, v⟩ h
-  rw [Option.some.inj (decode_pair_fields h).1]
+private theorem polyCheck {p : Polynomial ℕ} {V : Test} (hv : IsPolyTime V) :
+    Checks (fun z : CommonSubtreeInstance × Cert => check p V z.1 z.2) := by
+  have h : Reads (fun z : CommonSubtreeInstance × Cert => z) := Reads.self
+  have s := h.snd.fst
+  unfold check
+  apply Checks.and (Checks.lt (Reads.const 0) (Decoded.Readable.len h.fst.fst))
+  apply Checks.and (Checks.lt (Reads.const 0) h.fst.snd)
+  apply Checks.and (Decoded.Test.le h.fst.snd s.fst)
+  apply Checks.and (checkTree hv s h.snd.snd.fst)
+  apply Checks.and (Checks.lengthEq h.fst.fst (Decoded.Readable.len h.snd.snd.snd))
+  have pairs : Reads (fun z : CommonSubtreeInstance × Cert => z.1.1.zip z.2.2.2) := by
+    have hn := polyCanonical_nat
+    have hp := polyCanonical_list (polyCanonical_prod hn hn)
+    have ht := polyCanonical_list (polyCanonical_prod hn hp)
+    have he := polyCanonical_list (polyCanonical_prod (polyCanonical_list polyCanonical_bool) hp)
+    obtain ⟨F, hF, eF⟩ := h.fst.fst.pair h.snd.snd.snd
+    obtain ⟨C, hC, eC⟩ := polyCanonical_prod ht he
+    obtain ⟨Z, hZ, eZ⟩ := PolyRaw.zip (δ := TreeData) (β := Entry)
+    refine ⟨_, (hF.comp hC).comp hZ, fun hx => ?_⟩
+    simp only [Function.comp_apply, eC _ _ (eF hx), eZ, bitDecode_bitEncode]
+  apply Checks.all pairs
+  apply Checks.and (checkTree hv Reads.self.snd.fst Reads.self.snd.snd.fst)
+  exact checkTable s.lift Reads.self.snd.fst Reads.self.snd.snd.snd
 
-private theorem table_eq {s t r : Bits} {S T : TreeData} {R : Pairs}
-    (hs : bitDecode s = some S) (ht : bitDecode t = some T) (hr : bitDecode r = some R) :
-    tableRaw s t r = table S T R := by
-  obtain ⟨_, hE⟩ := decode_pair_fields hs
-  obtain ⟨hn, hF⟩ := decode_pair_fields ht
-  unfold tableRaw table
-  rw [key_eq hr]
-  congr 1
-  · congr 1
-    apply allF_decode hE
-    rintro e ⟨u, v⟩ h
-    obtain ⟨hu, hv⟩ := decode_pair_fields h
-    rw [bothKeys, key_eq hr, key_eq hr, Option.some.inj hu, Option.some.inj hv]
-  · apply allF_decode hr
-    rintro a ⟨u, v⟩ ha
-    obtain ⟨hu, hv⟩ := decode_pair_fields ha
-    simp only [rowRaw, afterFrame_delimit, firstFrame_delimit, Option.some.inj hn,
-      Option.some.inj hv]
-    congr 1
-    apply allF_decode hr
-    rintro b ⟨i, j⟩ hb
-    obtain ⟨hi, hj⟩ := decode_pair_fields hb
-    simp only [compareRaw, firstFrame_delimit, afterFrame_delimit, link_eq hE, link_eq hF,
-      Option.some.inj hu, Option.some.inj hv, Option.some.inj hi, Option.some.inj hj]
+end Tests
 
-private theorem poly_link {e a b : Bits → Bits} (he : IsPolyTime e) (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun x => linkRaw (e x) (a x) (b x) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have h : IsPolyTime fun x => hit (firstFrame x) (afterFrame x) :=
-    combine Bool.or (combine Bool.and (polyNatEq (g.comp f) (f.comp f))
-      (polyNatEq (g.comp g) (f.comp g))) (combine Bool.and (polyNatEq (g.comp f) (f.comp g))
-      (polyNatEq (g.comp g) (f.comp f)))
-  exact combine Bool.and (polyNotB (polyNatEq ha hb)) (polyAnyF h (polyPack ha hb) he)
-
-private theorem poly_key {r a : Bits → Bits} (hr : IsPolyTime r) (ha : IsPolyTime a) :
-    IsPolyTime fun x => keyRaw (r x) (a x) := by
-  unfold keyRaw
-  apply polyAnyF _ ha hr
-  exact polyNatEq (polyAfterFrame.comp polyFirstFrame) polyFirstFrame
-
-private theorem poly_table {s t r : Bits → Bits} (hs : IsPolyTime s) (ht : IsPolyTime t)
-    (hr : IsPolyTime r) : IsPolyTime fun x => tableRaw (s x) (t x) (r x) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hpair : IsPolyTime fun x => compareRaw (firstFrame x) (afterFrame x) :=
-    combine Bool.and (combine Bool.or (polyNotB (polyNatEq ((f.comp f).comp g) (g.comp g)))
-      (polyNatEq ((f.comp f).comp f) (g.comp f)))
-      (combine (· == ·) (poly_link ((f.comp g).comp f) ((f.comp f).comp f) (g.comp f))
-        (poly_link ((f.comp g).comp g) ((f.comp f).comp g) (g.comp g)))
-  have hrow : IsPolyTime fun x => rowRaw (firstFrame x) (afterFrame x) :=
-    combine Bool.and (polyNatLt (g.comp g) (f.comp f))
-      (polyAllF hpair (polyPack g ((f.comp g).comp g)) ((f.comp g).comp f))
-  have hkeys : IsPolyTime fun x => bothKeys (firstFrame x) (afterFrame x) :=
-    combine Bool.and (poly_key f (g.comp f)) (poly_key f (g.comp g))
-  exact combine Bool.and (combine Bool.and (poly_key hr (polyConst []))
-    (polyAllF hkeys hr (hs.comp g))) (polyAllF hrow (polyPack (ht.comp f)
-      (polyPack hr (polyPack (hs.comp g) (ht.comp g)))) hr)
+private theorem check_sound {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
+    {i : CommonSubtreeInstance} {c : Cert} (hc : check p V i c) :
+    WellFormed i ∧ CommonSubtreeFeasible i := by
+  obtain ⟨hne, hk, hle, htest, hlen, hall⟩ := hc
+  have hs := (tree_spec hv (bitDecode_bitEncode c.1)).mpr ⟨_, htest⟩
+  have fit (t) (ht : t ∈ i.1) : Valid t ∧ Nonempty (Graph c.1 ↪g Graph t) := by
+    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp ht
+    have hz : k < (i.1.zip c.2.2).length := by simpa [List.length_zip, ← hlen] using hk
+    have h := hall _ (List.getElem_mem hz)
+    rw [List.getElem_zip] at h
+    exact ⟨(tree_spec hv (bitDecode_bitEncode _)).mpr ⟨_, h.1⟩, table_sound hs h.2⟩
+  refine ⟨⟨List.length_pos_iff.mp hne, ?_, hk⟩, c.1.1, hle, Graph c.1, hs.2,
+    fun t ht => (fit t ht).2⟩
+  intro t ht
+  obtain ⟨⟨hn, he⟩, hg⟩ := (fit t ht).1
+  exact ⟨hn, he, hg⟩
 
 /-! ## Size bounds and the list of input trees -/
 
@@ -355,258 +348,128 @@ private def pairBound : Polynomial ℕ := (X + 1) * (C 6 * (X + 1) + C 3)
 
 private def treeBound : Polynomial ℕ := C 2 * (X + 1) + 1 + pairBound
 
-private def witnessBound (p : Polynomial ℕ) := p.comp (C 2 * X + C 2)
+-- Each tree is canonically encoded before invoking the verifier. A witness stored as
+-- a list of Booleans takes three bits per Boolean, including its frame delimiters.
+private def witnessBound (p : Polynomial ℕ) := C 3 * p.comp (C 2 * treeBound + C 2)
 
 private def entryBound (p : Polynomial ℕ) := C 2 * witnessBound p + 1 + pairBound
 
 private def totalBound (p : Polynomial ℕ) :=
-  C 2 * treeBound + 1 + (C 2 * (witnessBound p).comp treeBound + 1 +
-    X * (C 2 * entryBound p + 1))
+  C 2 * treeBound + 1 + (C 2 * witnessBound p + 1 + X * (C 2 * entryBound p + 1))
 
 private theorem pairs_size {n : ℕ} {r : Pairs} (hl : r.length ≤ n + 1)
     (hr : ∀ e ∈ r, e.1 < n + 1 ∧ e.2 < n + 1) : (bitEncode r).length ≤ pairBound.eval n := by
-  change ((r.map bitEncode).map delimit).flatten.length ≤ _
-  rw [List.length_flatten]
-  refine (List.sum_le_length_nsmul _ (6 * (n + 1) + 3) ?_).trans ?_
-  · simp only [List.forall_mem_map, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length]
+  have h : ∀ e ∈ r, (bitEncode e).length ≤ 3 * (n + 1) + 1 := by
     intro e he
-    have h₁ := Nat.size_le.mpr ((hr e he).1.trans Nat.lt_two_pow_self)
-    have h₂ := Nat.size_le.mpr ((hr e he).2.trans Nat.lt_two_pow_self)
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+    have h₁ := (size_le_self e.1).trans (hr e he).1.le
+    have h₂ := (size_le_self e.2).trans (hr e he).2.le
     omega
-  · simpa [pairBound] using Nat.mul_le_mul_right (6 * (n + 1) + 3) hl
+  apply (length_bitEncode_list_le h).trans
+  simp only [pairBound, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
+    Polynomial.eval_X, Polynomial.eval_one]
+  exact Nat.mul_le_mul hl (by omega)
 
 private theorem tree_size {t : TreeData} (ht : Valid t) {n : ℕ} (hn : t.1 ≤ n + 1) :
     (bitEncode t).length ≤ treeBound.eval n := by
   have hlen := ((tree_iff ht.1).mp ht.2).2
   have he := pairs_size (n := n) (r := t.2) (by omega) fun e h =>
     ⟨(ht.1.2 e h).1.trans_le hn, (ht.1.2 e h).2.1.trans_le hn⟩
-  have hs : t.1.size ≤ n + 1 := Nat.size_le.mpr (hn.trans_lt Nat.lt_two_pow_self)
-  change (delimit (bitEncode t.1) ++ bitEncode t.2).length ≤ _
+  have hs := (size_le_self t.1).trans hn
   simp only [treeBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_one,
-    Polynomial.eval_C, Polynomial.eval_X, List.length_append, length_delimit,
-    BinaryNatEncoding.length_bitEncode]
+    Polynomial.eval_C, Polynomial.eval_X, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
-
-private theorem vertex_bound {t : TreeData} {b : Bits} (hb : bitDecode b = some t)
-    (ht : Valid t) : t.1 ≤ b.length + 1 := by
-  rw [← ((tree_iff ht.1).mp ht.2).2]
-  exact Nat.succ_le_succ (decoded_snd_list_length_le hb)
 
 private theorem tree_witness {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
-    {t : TreeData} {b : Bits} (hb : bitDecode b = some t) (ht : Valid t)
-    {n : ℕ} (hn : b.length ≤ n) :
-    ∃ w, treeTest p V b w = true ∧ w.length ≤ (witnessBound p).eval n := by
-  obtain ⟨w, hw⟩ := (tree_spec hv hb).mp ht
+    {t : TreeData} (ht : Valid t) {n : ℕ} (hn : t.1 ≤ n + 1) :
+    ∃ w, treeTest p V (bitEncode t) w = true ∧ (bitEncode w).length ≤ (witnessBound p).eval n := by
+  obtain ⟨w, hw⟩ := (tree_spec hv (bitDecode_bitEncode t)).mp ht
   refine ⟨w, hw, ?_⟩
   simp only [treeTest, Bool.and_eq_true, List.length_replicate, decide_eq_true_eq] at hw
-  rw [witnessBound, Polynomial.eval_comp]
-  refine hw.1.2.trans (TM2Composition.eval_mono p ?_)
-  have := length_frames b
+  rw [length_bitEncode_bits, witnessBound, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_comp]
+  refine Nat.mul_le_mul_left _ (hw.1.2.trans (TM2Composition.eval_mono p ?_))
+  have := length_frames (bitEncode t)
+  have hb := tree_size ht hn
   simp only [liftTree, List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_C,
-    Polynomial.eval_mul, Polynomial.eval_X]
+    Polynomial.eval_mul]
   omega
 
-private def entry (p : Polynomial ℕ) (V : Test) (s t w : Bits) : Bool :=
-  treeTest p V t (firstFrame w) && (bitDecode (α := Pairs) (afterFrame w)).isSome &&
-    tableRaw s t (afterFrame w)
-
-private def Fits (s t : TreeData) : Prop := Valid t ∧ Nonempty (Graph s ↪g Graph t)
-
-private theorem entry_sound {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
-    {s t : Bits} {S T : TreeData} (hs : bitDecode s = some S) (ht : bitDecode t = some T)
-    (hS : Valid S) {w : Bits} (hw : entry p V s t w = true) : Fits S T := by
-  simp only [entry, Bool.and_eq_true, Option.isSome_iff_exists] at hw
-  obtain ⟨⟨h, r, hr⟩, htab⟩ := hw
-  rw [table_eq hs ht hr] at htab
-  exact ⟨(tree_spec hv ht).mpr ⟨_, h⟩, table_sound hS htab⟩
-
-private theorem entry_complete {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
-    {s t : Bits} {S T : TreeData} (hs : bitDecode s = some S) (ht : bitDecode t = some T)
-    (hS : Valid S) (h : Fits S T) {n : ℕ} (hn : t.length ≤ n) :
-    ∃ w, entry p V s t w = true ∧ w.length ≤ (entryBound p).eval n := by
-  obtain ⟨hT, ⟨f⟩⟩ := h
-  have htn := (vertex_bound ht hT).trans (Nat.succ_le_succ hn)
-  have hst : S.1 ≤ T.1 := by simpa using Fintype.card_le_of_injective f f.injective
-  obtain ⟨r, hr, hlen, hrb⟩ := table_complete hS f
-  have hrn := pairs_size (n := n) (r := r) (by omega) fun a ha =>
-    ⟨(hrb a ha).1.trans_le (hst.trans htn), (hrb a ha).2.trans_le htn⟩
-  obtain ⟨w, hw, hwb⟩ := tree_witness hv ht hT hn
-  refine ⟨delimit w ++ bitEncode r, ?_, ?_⟩
-  · simp only [entry, firstFrame_delimit, afterFrame_delimit, hw, bitDecode_bitEncode,
-      table_eq hs ht (bitDecode_bitEncode _), hr, Option.isSome_some, Bool.and_self]
-  · simp only [entryBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_one,
-      Polynomial.eval_C, List.length_append, length_delimit]
-    omega
-
-private theorem entries_sound {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
-    {s : Bits} {S : TreeData} (hs : bitDecode s = some S) (hS : Valid S)
-    {x w : Bits} {ts : List TreeData} (hx : bitDecode x = some ts)
-    (hw : all2 (entry p V) s x w = true) : ∀ t ∈ ts, Fits S t := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
-  change undelimitBlocks x = some bs at hb
-  rw [all2, hb] at hw
-  cases hc : undelimitBlocks w with
-  | none => simp [hc] at hw
-  | some cs =>
-    simp only [hc, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hw
-    have he : List.Forall₂ (fun b c => entry p V s b c = true) bs cs :=
-      List.forall₂_iff_zip.mpr ⟨hw.1, fun h => hw.2 _ h⟩
-    have hf := List.mapM_eq_some_iff_forall₂.mp hm
-    clear hw hb hc hx hm
-    induction hf generalizing cs with
-    | nil => simp
-    | cons hd _ ih =>
-      cases he with
-      | cons h hrest =>
-        exact List.forall_mem_cons.mpr ⟨entry_sound hv hs hd hS h, ih _ hrest⟩
-
-private theorem entries_complete {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
-    {s : Bits} {S : TreeData} (hs : bitDecode s = some S) (hS : Valid S)
-    {x : Bits} {ts : List TreeData} (hx : bitDecode x = some ts)
-    (h : ∀ t ∈ ts, Fits S t) {n : ℕ} (hn : x.length ≤ n) :
-    ∃ w, all2 (entry p V) s x w = true ∧ w.length ≤ n * (2 * (entryBound p).eval n + 1) := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
-  have hl := (blocks_length_le hb).trans hn
-  rw [blocks_decode_sound hb] at hn ⊢
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  clear hm hb hx
-  suffices ∃ cs : List Bits, List.Forall₂ (fun b c => entry p V s b c = true) bs cs ∧
-      (cs.map delimit).flatten.length ≤ bs.length * (2 * (entryBound p).eval n + 1) by
-    obtain ⟨cs, hc, hlen⟩ := this
-    refine ⟨_, ?_, hlen.trans (Nat.mul_le_mul_right _ hl)⟩
-    rw [all2_frames]
-    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-    exact ⟨hc.length_eq, fun ⟨_, _⟩ ha => (List.forall₂_iff_zip.mp hc).2 ha⟩
-  clear hl
-  induction hf with
-  | nil => exact ⟨[], .nil, by simp⟩
-  | @cons b t bs ts hd _ ih =>
-    simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit] at hn
-    obtain ⟨c, hc, hcl⟩ := entry_complete hv hs hd hS (h t (by simp)) (n := n) (by omega)
-    obtain ⟨cs, hcs, hcsl⟩ := ih (fun a ha => h a (List.mem_cons_of_mem _ ha)) (by omega)
-    refine ⟨c :: cs, .cons hc hcs, ?_⟩
-    simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit,
-      List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
-
-/-! ## The verifier -/
-
--- `w` consists of the proposed tree, its spanning tree witness and the list of entries.
-private def verify (p : Polynomial ℕ) (V : Test) (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  let s := firstFrame w
-  (bitDecode (α := CommonSubtreeInstance) x).isSome &&
-    (bitDecode (α := TreeData) s).isSome && frameLt [] (firstFrame x) &&
-    !((afterFrame x).isEmpty) && !decide (decodeNat (firstFrame s) < decodeNat (afterFrame x)) &&
-    treeTest p V s (firstFrame (afterFrame w)) &&
-    all2 (entry p V) s (firstFrame x) (afterFrame (afterFrame w))
-
-private theorem poly_verify (p : Polynomial ℕ) {V : Test} (hv : IsPolyTime V) :
-    IsPolyTime (verify p V) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := f.comp hu
-  have w := g.comp hu
-  have s := w.comp f
-  have hP : PolyDecodable Pairs := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    polyDecodable_nat)
-  have hT : PolyDecodable TreeData := polyDecodable_prod polyDecodable_nat hP
-  have hI : PolyDecodable CommonSubtreeInstance :=
-    polyDecodable_prod (polyDecodable_list hT) polyDecodable_nat
-  have he : IsPolyTime fun b => entry p V (firstFrame b) (firstFrame (afterFrame b))
-      (afterFrame (afterFrame b)) :=
-    combine Bool.and (combine Bool.and (poly_tree (p := p) hv (g.comp f) ((g.comp g).comp f))
-      (hP _ ((g.comp g).comp g))) (poly_table f (g.comp f) ((g.comp g).comp g))
-  have ha := combine Bool.and (combine Bool.and (hI _ x) (hT _ s))
-    (polyFrameLt (polyConst []) (x.comp f))
-  have hb := combine Bool.and (combine Bool.and ha (polyNotB ((x.comp g).comp polyIsEmpty)))
-    (polyNotB (polyNatLt (s.comp f) (x.comp g)))
-  have hc := combine Bool.and (combine Bool.and hb (poly_tree (p := p) hv s ((w.comp g).comp f)))
-    (polyAll2 he s (x.comp f) ((w.comp g).comp g))
-  refine polyFromRaw hc fun ⟨a, b⟩ => ?_
-  have eq : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [eq, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
-private theorem verify_iff {p : Polynomial ℕ} {V : Test} {x w : Bits} {ts : List TreeData}
-    {k : ℕ} {S : TreeData} (hx : bitDecode x = some (ts, k))
-    (hs : bitDecode (firstFrame w) = some S) :
-    verify p V (x, w) = true ↔ ts ≠ [] ∧ 0 < k ∧ k ≤ S.1 ∧
-      treeTest p V (firstFrame w) (firstFrame (afterFrame w)) = true ∧
-      all2 (entry p V) (firstFrame w) (firstFrame x) (afterFrame (afterFrame w)) = true := by
-  obtain ⟨hts, hk⟩ := decode_pair_fields hx
-  have hpos : (afterFrame x).isEmpty = false ↔ 0 < k := by
-    rw [← Option.some.inj hk, Nat.pos_iff_ne_zero, ne_eq, decodeNat_eq_zero_iff]
-    simp
-  simp only [verify, hx, hs, Option.isSome_some, frameLt_decode hts, Bool.and_eq_true,
-    Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not, not_lt, hpos,
-    Option.some.inj hk, Option.some.inj (decode_pair_fields hs).1, true_and, and_assoc]
-  change 0 < ts.length ∧ _ ↔ _
-  rw [List.length_pos_iff]
-
-private theorem verify_sound {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
-    {x w : Bits} (hw : verify p V (x, w) = true) : commonSubtreeDec x = true := by
+private theorem check_complete {p : Polynomial ℕ} {V : Test} (hv : Spec p V)
+    {x : Bits} {i : CommonSubtreeInstance} (hd : bitDecode x = some i) (hw : WellFormed i)
+    (hf : CommonSubtreeFeasible i) :
+    ∃ c, check p V i c ∧ (bitEncode c).length ≤ (totalBound p).eval x.length := by
   classical
-  have h := hw
-  simp only [verify, Bool.and_eq_true, Option.isSome_iff_exists] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨ts, k⟩, hx⟩, ⟨S, hs⟩⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h
-  obtain ⟨hne, hk, hle, htest, hall⟩ := (verify_iff hx hs).mp hw
-  have hS := (tree_spec hv hs).mpr ⟨_, htest⟩
-  have ht := entries_sound hv hs hS (decode_pair_fields hx).1 hall
-  simp only [commonSubtreeDec, hx, decide_eq_true_eq]
-  exact ⟨⟨hne, fun t h => ⟨(ht t h).1.1.1, (ht t h).1.1.2, (ht t h).1.2⟩, hk⟩,
-    S.1, hle, Graph S, hS.2, fun t h => (ht t h).2⟩
-
-private theorem verify_complete {p : Polynomial ℕ} {V : Test} (hv : Spec p V) {x : Bits}
-    (hx : commonSubtreeDec x = true) :
-    ∃ w : Bits, w.length ≤ (totalBound p).eval x.length ∧ verify p V (x, w) = true := by
-  classical
-  cases hd : bitDecode (α := CommonSubtreeInstance) x with
-  | none => simp [commonSubtreeDec, hd] at hx
-  | some i =>
-    obtain ⟨ts, k⟩ := i
-    simp only [commonSubtreeDec, hd, decide_eq_true_eq] at hx
-    change WellFormed (ts, k) ∧ CommonSubtreeFeasible (ts, k) at hx
-    obtain ⟨⟨hne, ht, hk⟩, m, hkm, G, hg, he⟩ := hx
-    obtain ⟨es, hS, heq⟩ := present G hg
-    subst G
-    have fit : ∀ t ∈ ts, Fits (m, es) t := by
-      intro t h
-      obtain ⟨hn, hr, htree⟩ := ht t h
-      exact ⟨⟨⟨hn, hr⟩, htree⟩, he t h⟩
-    have hts := (decode_pair_fields hd).1
-    have hlen : (firstFrame x).length ≤ x.length := by have := length_frames x; omega
-    have hm : m ≤ x.length + 1 := by
-      obtain ⟨t, h⟩ := List.exists_mem_of_ne_nil ts hne
-      obtain ⟨hvT, ⟨f⟩⟩ := fit t h
-      have hmt : m ≤ t.1 := by simpa using Fintype.card_le_of_injective f f.injective
-      have hsum := sum_le_of_decode (fun t : TreeData => t.2.length)
-        (fun _ _ => decoded_snd_list_length_le) hts
-      have hb : t.2.length ≤ x.length := (List.le_sum_of_mem
-        (List.mem_map_of_mem h)).trans (hsum.trans hlen)
-      have := ((tree_iff hvT.1).mp hvT.2).2
-      omega
-    have hs := bitDecode_bitEncode ((m, es) : TreeData)
-    obtain ⟨v, htest, hvlen⟩ := tree_witness hv hs hS (tree_size hS hm)
-    obtain ⟨ws, hall, hwlen⟩ := entries_complete hv hs hS hts fit hlen
-    refine ⟨delimit (bitEncode (m, es)) ++ (delimit v ++ ws), ?_, ?_⟩
-    · have hsize := tree_size hS hm
-      simp only [List.length_append, length_delimit, totalBound, Polynomial.eval_add,
-        Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_comp,
-        Polynomial.eval_mul]
-      omega
-    · apply (verify_iff hd (S := (m, es)) (by rw [firstFrame_delimit]; exact hs)).mpr
-      simp only [firstFrame_delimit, afterFrame_delimit]
-      exact ⟨hne, hk, hkm, htest, hall⟩
+  obtain ⟨hne, ht, hk⟩ := hw
+  obtain ⟨m, hkm, G, hg, he⟩ := hf
+  obtain ⟨es, hS, heq⟩ := present G hg
+  subst G
+  have bounds (t) (h : t ∈ i.1) : Valid t ∧ m ≤ t.1 ∧ t.1 ≤ x.length + 1 := by
+    obtain ⟨hn, hr, htree⟩ := ht t h
+    obtain ⟨f⟩ := he t h
+    have hT : Valid t := ⟨⟨hn, hr⟩, htree⟩
+    refine ⟨hT, by simpa using Fintype.card_le_of_injective f f.injective, ?_⟩
+    have hsum := sum_le_of_decode (fun t : TreeData => t.2.length)
+      (fun _ _ => decoded_snd_list_length_le) (decode_pair_fields hd).1
+    have hb : t.2.length ≤ (firstFrame x).length :=
+      (List.le_sum_of_mem (List.mem_map_of_mem h)).trans hsum
+    have := length_frames x
+    rw [← ((tree_iff hT.1).mp hT.2).2]
+    omega
+  obtain ⟨t, h⟩ := List.exists_mem_of_ne_nil i.1 hne
+  have hm := (bounds t h).2.1.trans (bounds t h).2.2
+  obtain ⟨v, htest, hvlen⟩ := tree_witness hv hS hm
+  have perTree (t : {t // t ∈ i.1}) : ∃ e, entry p V (m, es) t.val e ∧
+      (bitEncode e).length ≤ (entryBound p).eval x.length := by
+    obtain ⟨hT, _, hn⟩ := bounds t.val t.property
+    obtain ⟨w, hw, hlen⟩ := tree_witness hv hT hn
+    obtain ⟨f⟩ := he t.val t.property
+    obtain ⟨r, hr, hl, hrb⟩ := table_complete hS f
+    have hb := pairs_size (n := x.length) (r := r) (hl.le.trans hm) fun a ha =>
+      ⟨(hrb a ha).1.trans_le hm, (hrb a ha).2.trans_le hn⟩
+    refine ⟨(w, r), ⟨hw, hr⟩, ?_⟩
+    simp only [entryBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_one,
+      Polynomial.eval_C, length_bitEncode_prod]
+    omega
+  choose e he using perTree
+  let entries := i.1.attach.map e
+  have hlen : entries.length ≤ x.length := by
+    simpa [entries] using decoded_fst_list_length_le hd
+  have hsiz : (bitEncode entries).length ≤ x.length * (2 * (entryBound p).eval x.length + 1) := by
+    apply le_trans _ (Nat.mul_le_mul_right _ hlen)
+    apply length_bitEncode_list_le
+    exact List.forall_mem_map.mpr fun a _ => (he a).2
+  refine ⟨((m, es), v, entries), ⟨List.length_pos_iff.mpr hne, hk, hkm, htest, ?_, ?_⟩, ?_⟩
+  · simp [entries]
+  · have hz : i.1.zip entries = i.1.attach.map (fun a => (a.val, e a)) := by
+      have hval : i.1.attach.map Subtype.val = i.1 :=
+        (List.attach_map_val (l := i.1) (f := id)).trans (List.map_id _)
+      simpa only [hval] using List.zip_map' (l := i.1.attach) (f := Subtype.val) (g := e)
+    rw [hz]
+    exact List.forall_mem_map.mpr fun a _ => (he a).1
+  · have hsize := tree_size hS hm
+    rw [length_bitEncode_prod, length_bitEncode_prod (v, entries)]
+    simp only [totalBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X, Polynomial.eval_one]
+    omega
 
 /-- **COMMON SUBTREE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem commonSubtree_mem_NP : commonSubtreeDec ∈ Cslib.Complexity.NP := by
   obtain ⟨p, V, hV, hv⟩ := MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP
-  exact ⟨totalBound p, verify p V, poly_verify p hV, fun _ =>
-    ⟨verify_complete hv, fun ⟨_, _, h⟩ => verify_sound hv h⟩⟩
+  classical
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_list (polyDecodable_prod hn hn)
+  have ht : PolyDecodable TreeData := polyDecodable_prod hn hp
+  have hi : PolyDecodable CommonSubtreeInstance := polyDecodable_prod (polyDecodable_list ht) hn
+  have hw := polyDecodable_list polyDecodable_bool
+  have hc : PolyDecodable Cert := polyDecodable_prod ht
+    (polyDecodable_prod hw (polyDecodable_list (polyDecodable_prod hw hp)))
+  refine mem_NP_of_checks (check := check p V)
+    (good := fun i => WellFormed i ∧ CommonSubtreeFeasible i)
+    hi hc (totalBound p) (fun x => ?_) (polyCheck hV) (fun _ _ h => check_sound hv h)
+    (fun _ _ hx hg => check_complete hv hx hg.1 hg.2)
+  cases hx : bitDecode (α := CommonSubtreeInstance) x <;> simp [commonSubtreeDec, hx]
 
 end
 

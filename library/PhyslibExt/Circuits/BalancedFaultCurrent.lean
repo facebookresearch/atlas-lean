@@ -80,16 +80,6 @@ open PhyslibExt.Circuits.SymmetricalComponentCoordinates
 open PhyslibExt.Circuits.BalancedThreePhase
 open PhyslibExt.Circuits.PerUnitBases
 
-private theorem base_mul (Vb Ib : ℝ) (hIb : (Ib : ℂ) ≠ 0) :
-    ((impedanceBase Vb Ib : ℝ) : ℂ) * (Ib : ℂ) = (Vb : ℂ) := by
-  unfold impedanceBase
-  push_cast
-  exact div_mul_cancel₀ _ hIb
-
-private theorem base_ne_zero (Vb Ib : ℝ) (hVb : 0 < Vb) (hIb : 0 < Ib) :
-    ((impedanceBase Vb Ib : ℝ) : ℂ) ≠ 0 := by
-  exact_mod_cast (bases_pos Vb Ib hVb hIb).2.1.ne'
-
 private theorem zmod3_cases (p : ZMod 3) : p = 0 ∨ p = 1 ∨ p = 2 := by
   have hall : ∀ q : ZMod 3, q = 0 ∨ q = 1 ∨ q = 2 := by decide
   exact hall p
@@ -192,9 +182,8 @@ theorem faultCurrent_perUnit (E Zth Zf : ℂ) (Vb Ib : ℝ) (hVb : 0 < Vb) (hIb 
     currentPerUnit Ib (faultCurrent E Zth Zf) =
       faultCurrent (voltagePerUnit Vb E) (impedancePerUnit Vb Ib Zth)
         (impedancePerUnit Vb Ib Zf) := by
-  have hIc : (Ib : ℂ) ≠ 0 := by exact_mod_cast hIb.ne'
-  have hZc := base_ne_zero Vb Ib hVb hIb
-  have hrel := base_mul Vb Ib hIc
+  have hZc := Complex.ofReal_ne_zero.mpr (bases_pos Vb Ib hVb hIb).2.1.ne'
+  have hrel : (impedanceBase Vb Ib : ℂ) * Ib = Vb := by simp [impedanceBase, hIb.ne']
   unfold faultCurrent currentPerUnit voltagePerUnit impedancePerUnit
   rw [← add_div, ← hrel, div_div_div_eq, div_div, mul_assoc, mul_comm E,
     mul_div_mul_left _ _ hZc, mul_comm (Zth + Zf)]
@@ -205,12 +194,9 @@ lemma faultVoltage_perUnit (E Zth Zf : ℂ) (Vb Ib : ℝ) (hVb : 0 < Vb) (hIb : 
     voltagePerUnit Vb (faultVoltage E Zth Zf) =
       faultVoltage (voltagePerUnit Vb E) (impedancePerUnit Vb Ib Zth)
         (impedancePerUnit Vb Ib Zf) := by
-  have hIc : (Ib : ℂ) ≠ 0 := by exact_mod_cast hIb.ne'
-  have hrel := base_mul Vb Ib hIc
   unfold faultVoltage
   rw [← faultCurrent_perUnit E Zth Zf Vb Ib hVb hIb]
-  unfold voltagePerUnit currentPerUnit impedancePerUnit
-  rw [div_mul_div_comm, hrel]
+  exact (ohm_perUnit_iff Vb Ib hVb hIb _ _ _).mp rfl
 
 /-- For positive bases `Vb` and `Ib`, the Thevenin and fault laws hold physically if and only
 if they hold in per-unit coordinates. -/
@@ -220,13 +206,8 @@ lemma isTheveninFault_perUnit_iff (E Zth Zf V I : ℂ) (Vb Ib : ℝ) (hVb : 0 < 
       IsTheveninFault (voltagePerUnit Vb E) (impedancePerUnit Vb Ib Zth)
         (impedancePerUnit Vb Ib Zf) (voltagePerUnit Vb V) (currentPerUnit Ib I) := by
   have hVc : (Vb : ℂ) ≠ 0 := by exact_mod_cast hVb.ne'
-  have hIc : (Ib : ℂ) ≠ 0 := by exact_mod_cast hIb.ne'
-  have hrel := base_mul Vb Ib hIc
-  have hmul (Z : ℂ) : impedancePerUnit Vb Ib Z * currentPerUnit Ib I = Z * I / (Vb : ℂ) := by
-    unfold impedancePerUnit currentPerUnit
-    rw [div_mul_div_comm, hrel]
   unfold IsTheveninFault
-  rw [hmul, ← ohm_perUnit_iff Vb Ib hVb hIb]
+  rw [← (ohm_perUnit_iff Vb Ib hVb hIb (Zth * I) Zth I).mp rfl, ← ohm_perUnit_iff Vb Ib hVb hIb]
   unfold voltagePerUnit
   rw [← sub_div, div_left_inj' hVc]
 

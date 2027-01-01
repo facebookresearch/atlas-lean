@@ -2,7 +2,7 @@
 
 Let $b > 1$ and $d < b$ be
 natural numbers, and for each natural number $j$ let $\mu_j$ be the Irwin measure of base $b$ and
-digit $d$ with index $j$. Let $f : \mathbb{R} \to \mathbb{R}$ be measurable and bounded on
+digit $d$ with index $j$. Let $f : \mathbb{R} \to \mathbb{R}$ be bounded on
 $[0, b)$, and let $k \ge 1$. Then
 
 $$
@@ -13,7 +13,6 @@ $$
 
 where $a$ ranges over the digits $0, 1, \dots, b - 1$ other than $d$.
 
-Measurability of $f$ is a hypothesis added to the paper's boundedness assumption.
 
 ## Sources
 

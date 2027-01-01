@@ -20,8 +20,8 @@ payload to extend another. We use a shifted gamma code for the count, then impro
 that same code only for the width of the count. This second construction is the delta code for
 $k+1$, where $k$ is the payload length.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Prefix separation and the stated integer
 overheads of the chosen length headers are proved here.
 -/
@@ -39,8 +39,8 @@ variable {α : Type*}
 framed representation of an object $a$ is $G(k)$ followed immediately by $F(a)$, where $k$ is the
 number of bits of $F(a)$.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The length-header framing of a payload
 is defined here. -/
 def lengthFrame (G : ℕ → List Bool) (F : α → List Bool) (a : α) : List Bool :=
@@ -49,8 +49,8 @@ def lengthFrame (G : ℕ → List Bool) (F : α → List Bool) (a : α) : List B
 /-- **Prefix separation after framing.** If $F$ distinguishes objects and $G$ is a prefix-free
 representation of natural numbers, the framed code is prefix-free, hence also injective.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Prefix separation for this framing under
 the given hypotheses is proved here. -/
 theorem isPrefixFree_lengthFrame {G : ℕ → List Bool} {F : α → List Bool}
@@ -82,8 +82,8 @@ private theorem gamma_length (k : ℕ) :
 code gives a prefix-free representation. A payload of $k$ bits then occupies exactly
 $k+2\lfloor\log_2(k+1)\rfloor+1$ bits with its header.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The single-logarithmic overhead for this
 particular header is proved here. -/
 theorem expGolomb_lengthFrame {F : α → List Bool} (hF : Function.Injective F) :
@@ -97,8 +97,8 @@ theorem expGolomb_lengthFrame {F : α → List Bool} (hF : Function.Injective F)
 Encode $w$ with the unsigned Exp-Golomb code and follow it with the $w$ binary digits remaining
 after the leading one of $k+1$ is removed. For $k=0$ the latter field is empty.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The width-coded natural-number header
 and its rounding convention are defined here. -/
 def compactLengthHeader (k : ℕ) : List Bool :=
@@ -108,8 +108,8 @@ def compactLengthHeader (k : ℕ) : List Bool :=
 /-- **Unambiguous width-coded lengths.** The compact header is itself a prefix-free encoding
 of all natural numbers, including $0$.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Unique separation of the width-coded
 headers is proved here. -/
 theorem isPrefixFree_compactLengthHeader : IsPrefixFree compactLengthHeader := by
@@ -138,8 +138,8 @@ is prefix-free. If the payload has $k$ bits and $w=\lfloor\log_2(k+1)\rfloor$, t
 length is exactly $k+w+2\lfloor\log_2(w+1)\rfloor+1$. In particular the empty payload takes
 one bit.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The iterated-logarithmic overhead,
 including the exact zero-length convention, is proved here. -/
 theorem compact_lengthFrame {F : α → List Bool} (hF : Function.Injective F) :

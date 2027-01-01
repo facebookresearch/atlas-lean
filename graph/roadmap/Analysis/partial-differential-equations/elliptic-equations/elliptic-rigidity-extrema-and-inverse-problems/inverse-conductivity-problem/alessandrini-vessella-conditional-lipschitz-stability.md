@@ -8,11 +8,12 @@ $$
 \|\gamma^{(1)} - \gamma^{(2)}\|_{L^\infty(\Omega)} \le C\, \|\Lambda_{\gamma^{(1)}} - \Lambda_{\gamma^{(2)}}\|_{H^{1/2}(\partial\Omega) \to H^{-1/2}(\partial\Omega)}.
 $$
 
-As shown by Rondi (2006), the stability constant $C$ necessarily grows at least exponentially with the number of subdomains $N$ in general (for instance on concentric shells in the unit ball), reconciling conditional Lipschitz stability at fixed $N$ with Mandache's exponential instability as $N \to \infty$.
+As shown by Rondi (2006), the stability constant $C$ is at least $\frac18\exp(K_1N^{1/5})$ for all sufficiently large $N$ on Rondi’s three-dimensional cubical family, with $K_1>0$ independent of $N$, reconciling conditional Lipschitz stability at fixed $N$ with Mandache's exponential instability as $N \to \infty$.
 
 ## Expansion
 
-Decompose the proof into four stages: (1) construction and asymptotic estimates of singular Green solutions $G_{\gamma}(\cdot, y)$ with poles approaching boundary and interior interface points; (2) quantitative unique continuation (three-spheres inequalities) for solutions of $\nabla \cdot (\gamma \nabla u) = 0$ across $C^{1,\alpha}$ conductivity interfaces; (3) inductive layer-stripping via Alessandrini's identity proving a local quantitative lower bound on $\|\Lambda_{\gamma^{(1)}} - \Lambda_{\gamma^{(2)}}\|$ in terms of $|\gamma^{(1)}_j - \gamma^{(2)}_j|$ layer by layer from $\partial\Omega$ inward; and (4) finite-dimensional compactness and norm equivalence on $[\lambda^{-1}, \lambda]^N$ upgrading the local bound to global Lipschitz stability.
+
+The [lower bound for cubical conductivity partitions](rondi-cubical-lipschitz-constant-lower-bound.md) gives the quantitative content of Rondi’s result in dimension three: the Lipschitz constant has a stretched-exponential lower bound in the number of variable cells. Rondi’s construction uses cubes, not concentric shells. The proof of the positive Lipschitz estimate still needs singular Green solutions and their interface asymptotics, quantitative continuation across interfaces, and the inductive use of Alessandrini’s identity to obtain a uniform bound along the interface chains.
 
 ## Depends on
 
@@ -28,4 +29,4 @@ Decompose the proof into four stages: (1) construction and asymptotic estimates 
 ## Sources
 
 - G. Alessandrini and S. Vessella, [*Lipschitz stability for the inverse conductivity problem*](https://doi.org/10.1016/j.aam.2004.12.002), Adv. in Appl. Math. 35(2) (2005), 207–241: Section 2 (main Lipschitz stability theorem).
-- L. Rondi, [*A remark on a paper by Alessandrini and Vessella*](https://doi.org/10.1016/j.aam.2004.12.003), Adv. in Appl. Math. 36(1) (2006), 67–69 (exponential growth of the Lipschitz constant in $N$).
+- L. Rondi, [*A remark on a paper by Alessandrini and Vessella*](https://doi.org/10.1016/j.aam.2004.12.003), Adv. in Appl. Math. 36(1) (2006), 67–69 (stretched-exponential lower bound for the Lipschitz constant in $N$).

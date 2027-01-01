@@ -1,6 +1,6 @@
 # Blair's order refines the preference order
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market, if $\nu' \le_B \nu$ in [Blair's order](blairs-order-on-many-to-many-pre-matchings.md), then $\nu' \le \nu$ in [the preference order](the-preference-order-on-many-to-many-pre-matchings.md).
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md), if $\nu' \le_B \nu$ in [Blair's order](blairs-order-on-many-to-many-pre-matchings.md), then $\nu' \le \nu$ in [the preference order](the-preference-order-on-many-to-many-pre-matchings.md).
 
 ## Depends on
 

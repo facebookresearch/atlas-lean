@@ -10,22 +10,17 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FixedPointFreeAutomorphismDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # FIXED-POINT-FREE AUTOMORPHISM belongs to NP
 
-A certificate for an instance `(n, E)` is a list `c` of pairs of vertices. The check `check i c`
-asks that
+For an instance `i = (n, E)`, the certificate `c` is a list of pairs of natural numbers.
+The check `check i c` asks that
 
 * the edge list `E` has no repeated entry, and each edge of `E` has endpoints below `n` and its
   reverse is not in `E`;
@@ -36,81 +31,45 @@ asks that
   `(u, v'), (v, u') ∈ c`;
 * `n ≠ |c| + 1`.
 
-* `check_sound`, `check_complete`: an instance passes the check with some certificate exactly when
-  it is well formed and has a fixed-point-free automorphism; for such an automorphism `f`, the
-  certificate of the pairs `(v, f v)` at the endpoints `v` of edges passes, and it has at most
-  `18 (|x| + 1)²` bits on an encoding `x` of the instance (`length_certificateOf_le`).
-* `checkRaw`: the check on bit strings, read with the polynomial-time loops over frames of
-  `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyCheckRaw`); `checkRaw_eq` relates it to
-  `check`. Its two tests for repeated entries are `BanksWinner.nodupRaw false`
-  (`BanksWinner.nodupRaw_pair`, `BanksWinner.polyNodupRaw`), and it compares pairs with
-  `BanksWinner.arcEqRaw`.
-* `fixedPointFreeAutomorphism_mem_NP`: FIXED-POINT-FREE AUTOMORPHISM belongs to NP.
+By `check_sound` and `check_complete`, some certificate passes exactly when the instance is
+well formed and has a fixed-point-free automorphism. Given such an instance and automorphism `f`,
+`certificateOf` lists the pairs `(v, f v)` for the distinct endpoints `v` of edges. This list
+passes and its encoding has at most `6 m²` bits, where `m` is the length of the canonical instance
+encoding (`length_certificateOf_le`).
 
-Reused and adapted code, all from modules of this library (each helper also names its source):
+`fixedPointFreeAutomorphism_mem_NP` applies `mem_NP_of_polyRaw` to `check`. The `PolyRaw` rules
+for list operations and comparisons give polynomial time on canonical encodings; the shared
+verifier handles decoding and canonicalization of the instance and certificate.
 
-* used as they are: `BanksWinner.arcEqRaw`, `BanksWinner.nodupRaw`, `BanksWinner.nodupRaw_pair`
+The edge clause in `edgeOk` follows `arcOk` of `BanksWinnerMemNP.lean`.
+The earlier bit-string proof, replaced by `mem_NP_of_polyRaw` and the `PolyRaw` length bounds,
+used and adapted the following code from this library:
+
+* `BanksWinner.arcEqRaw`, `BanksWinner.nodupRaw`, `BanksWinner.nodupRaw_pair`
   and `BanksWinner.polyNodupRaw` of `BanksWinnerMemNP.lean`;
   `ConjunctiveBooleanQuery.length_encode_pairs_le` of `ConjunctiveBooleanQueryMemNP.lean` and
-  `MinimumEquivalentDigraph.size_decodeNat_le` of `MinimumEquivalentDigraphMemNP.lean` (in
-  `length_certificateOf_le`); `MaximumLeafSpanningTree.frameCountEq_cons_nil` of
-  `MaximumLeafSpanningTreeMemNP.lean` (in `checkRaw_eq`);
-* the verifier layer (`verify`, `polyVerify` and the polynomial-time step for `arcEqRaw` in
-  `polyCheckRaw`), the membership test `anyF arcEqRaw (delimit a ++ b) w` and its reading
-  `anyF_arcEqRaw_eq`, the way the raw check is read on decoded values (`checkRaw_eq`) and shown
-  polynomial-time (`polyCheckRaw`), the pair-consistency test in `pairOkRaw` (the private
-  `consistentRaw`) and the proof of `fixedPointFreeAutomorphism_mem_NP` follow
-  `ConjunctiveBooleanQueryMemNP.lean`;
-* the endpoint test in `pairOkRaw` is the private `touchesRaw` of
-  `MaximumLeafSpanningTreeMemNP.lean`;
-* the edge clause in `edgeOk` follows the private `arcOk` of `BanksWinnerMemNP.lean`, and the two
-  range tests of `edgeRaw` are those of the private `arcOkRaw` of
-  `MinimumEquivalentDigraphMemNP.lean`.
+  `MinimumEquivalentDigraph.size_decodeNat_le` of `MinimumEquivalentDigraphMemNP.lean`;
+  `MaximumLeafSpanningTree.frameCountEq_cons_nil` of `MaximumLeafSpanningTreeMemNP.lean`;
+* the verifier, membership and pair-consistency tests, decoding and polynomial-time proofs
+  and NP argument followed `ConjunctiveBooleanQueryMemNP.lean` (its `verify`, `polyVerify`,
+  `termTakesRaw`, `termTakesRaw_eq`, `consistentRaw`, `checkRaw_eq`, `polyCheckRaw` and
+  `conjunctiveBooleanQuery_mem_NP`);
+* the endpoint test followed the private `touchesRaw` of `MaximumLeafSpanningTreeMemNP.lean`;
+  the two range tests followed `arcOkRaw` of `MinimumEquivalentDigraphMemNP.lean`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FixedPointFreeAutomorphism
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyBlocks unframeBits unframeBits_encode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-/-! ### Helpers adapted from other modules -/
-
--- Adapted from the private `verify` of `ConjunctiveBooleanQueryMemNP.lean`, with the raw check `R`
--- as a parameter: the instance and the certificate decode, and `R` accepts them.
-private def verify (R : List Bool → List Bool → Bool) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := FixedPointFreeAutomorphismInstance) q.1).isSome &&
-    (bitDecode (α := List (ℕ × ℕ)) q.2).isSome && R q.1 q.2
-
--- Adapted from the private `polyVerify` of `ConjunctiveBooleanQueryMemNP.lean`: the verifier is
--- polynomial-time when the raw check is, on polynomial-time arguments.
-private theorem polyVerify {R : List Bool → List Bool → Bool}
-    (hR : ∀ {X W : List Bool → List Bool}, IsPolyTime X → IsPolyTime W →
-      IsPolyTime fun s => R (X s) (W s)) : IsPolyTime (verify R) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable FixedPointFreeAutomorphismInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hcert : PolyDecodable (List (ℕ × ℕ)) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (hR hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### The check on decoded instances -/
 
 -- An edge `e` has no listed reverse and endpoints below `n`, and the certificate `c` maps its
 -- endpoints to the endpoints of a listed edge. For a listed edge, the first three tests give the
--- edge clause of `WellFormed`, which the private `arcOk` of `BanksWinnerMemNP.lean` restates with
+-- edge clause of `WellFormed`, which `arcOk` of `BanksWinnerMemNP.lean` restates with
 -- one more test, for distinct endpoints: a listed edge from a vertex to itself is its own reverse.
 private def edgeOk (n : ℕ) (E c : List (ℕ × ℕ)) (e : ℕ × ℕ) : Bool :=
   !E.contains (e.2, e.1) && decide (e.1 < n) && decide (e.2 < n) &&
@@ -440,17 +399,15 @@ private theorem check_complete {i : FixedPointFreeAutomorphismInstance} (hw : We
       exact hwD (hend _ _ this)
     exact hf w (congrArg Subtype.val (hw₁ ⟨f w, hfw⟩))
 
--- **The certificate is short.** The certificate of an automorphism of a well-formed instance is
--- at most `18 (|x| + 1)²` bits long on an encoding `x`. It uses
--- `ConjunctiveBooleanQuery.length_encode_pairs_le` and
--- `MinimumEquivalentDigraph.size_decodeNat_le`.
-private theorem length_certificateOf_le {x : List Bool} {i : FixedPointFreeAutomorphismInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (f : Graph i ≃g Graph i) :
-    (bitEncode (certificateOf i f)).length ≤ 18 * (x.length + 1) ^ 2 := by
+-- For a well-formed instance and an automorphism, `certificateOf` uses at most two pairs
+-- per edge, and each coordinate fits in the binary width of the vertex count.
+private theorem length_certificateOf_le {i : FixedPointFreeAutomorphismInstance}
+    (hw : WellFormed i) (f : Graph i ≃g Graph i) :
+    (bitEncode (certificateOf i f)).length ≤ 6 * (bitEncode i).length ^ 2 := by
   obtain ⟨n, E⟩ := i
-  obtain ⟨Np, Ep, rfl, hNp, hEp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  have hsize : ∀ p ∈ certificateOf (n, E) f, p.1.size ≤ n.size ∧ p.2.size ≤ n.size := by
+  have hsize : ∀ p ∈ certificateOf (n, E) f, (bitEncode p).length ≤ 3 * n.size + 1 := by
     intro p hp
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     simp only [certificateOf, List.mem_map, List.mem_dedup, List.mem_flatMap, List.mem_cons,
       List.not_mem_nil, or_false] at hp
     obtain ⟨v, ⟨e, he, hv⟩, rfl⟩ := hp
@@ -458,194 +415,44 @@ private theorem length_certificateOf_le {x : List Bool} {i : FixedPointFreeAutom
       rcases hv with rfl | rfl
       · exact (hw.2 e he).1
       · exact (hw.2 e he).2.1
-    refine ⟨Nat.size_le_size hvn.le, ?_⟩
     simp only [hvn, ↓reduceDIte]
-    exact Nat.size_le_size (f ⟨v, hvn⟩).2.le
-  -- Each entry takes at most `6 s + 3` bits, where `s` is the length of `n` in binary.
-  have henc := ConjunctiveBooleanQuery.length_encode_pairs_le _ n.size n.size hsize
+    have hvs := Nat.size_le_size hvn.le
+    have hfs : (f ⟨v, hvn⟩ : ℕ).size ≤ n.size := Nat.size_le_size (f ⟨v, hvn⟩).2.le
+    omega
   have hlen : (certificateOf (n, E) f).length ≤ 2 * E.length := by
     simp only [certificateOf, List.length_map]
     refine (List.dedup_sublist _).length_le.trans ?_
     simp [List.length_flatMap, mul_comm]
-  have hE : E.length ≤ Ep.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
-  have hs : n.size ≤ Np.length + 1 := by
-    rw [← Option.some.inj hNp]
-    exact MinimumEquivalentDigraph.size_decodeNat_le Np
-  have h₁ : (certificateOf (n, E) f).length * (4 * n.size + 2 * n.size + 3) ≤
-      (2 * Ep.length) * (6 * (Np.length + 1) + 3) := Nat.mul_le_mul (by omega) (by omega)
-  simp only [List.length_append, length_delimit]
-  nlinarith [h₁, henc]
-
-/-! ### The check on raw bit strings -/
-
--- A pair `p` of a certificate `w`, read on `delimit w ++ E`: its entries differ, its first entry is
--- an endpoint of an edge of `E`, and each pair of `w` has the same first entry as `p` exactly when
--- it has the same second entry. The endpoint test is the private `touchesRaw` of
--- `MaximumLeafSpanningTreeMemNP.lean`, and the last test adapts the private `consistentRaw` of
--- `ConjunctiveBooleanQueryMemNP.lean`.
-private def pairOkRaw (c p : List Bool) : Bool :=
-  !decide (decodeNat (firstFrame p) = decodeNat (afterFrame p)) &&
-    anyF (fun p e => decide (decodeNat (firstFrame e) = decodeNat (firstFrame p)) ||
-      decide (decodeNat (afterFrame e) = decodeNat (firstFrame p))) p (afterFrame c) &&
-    allF (fun p q => decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) ==
-      decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))) p (firstFrame c)
-
--- A certificate `w` maps the endpoints of an edge `e` to the endpoints of the edge `e'`, read on
--- `delimit (delimit e ++ w) ++ e'`. Each test `anyF BanksWinner.arcEqRaw (delimit a ++ b) w`, that
--- the pair `(a, b)` is listed in `w`, is the membership test of the private `termTakesRaw` of
--- `ConjunctiveBooleanQueryMemNP.lean`.
-private def imageRaw (c e' : List Bool) : Bool :=
-  anyF BanksWinner.arcEqRaw (delimit (firstFrame (firstFrame c)) ++ firstFrame e') (afterFrame c) &&
-      anyF BanksWinner.arcEqRaw (delimit (afterFrame (firstFrame c)) ++ afterFrame e')
-        (afterFrame c) ||
-    anyF BanksWinner.arcEqRaw (delimit (firstFrame (firstFrame c)) ++ afterFrame e')
-        (afterFrame c) &&
-      anyF BanksWinner.arcEqRaw (delimit (afterFrame (firstFrame c)) ++ firstFrame e')
-        (afterFrame c)
-
--- An edge `e`, read on `delimit N ++ (delimit w ++ E)`: its reverse is not listed in `E`, its
--- endpoints are below `N`, and the certificate `w` maps its endpoints to the endpoints of an edge
--- of `E`. The reverse test is the membership test of the private `termTakesRaw` of
--- `ConjunctiveBooleanQueryMemNP.lean`, and the two range tests are those of the private `arcOkRaw`
--- of `MinimumEquivalentDigraphMemNP.lean`.
-private def edgeRaw (c e : List Bool) : Bool :=
-  !anyF BanksWinner.arcEqRaw (delimit (afterFrame e) ++ firstFrame e) (afterFrame (afterFrame c)) &&
-    decide (decodeNat (firstFrame e) < decodeNat (firstFrame c)) &&
-    decide (decodeNat (afterFrame e) < decodeNat (firstFrame c)) &&
-    anyF imageRaw (delimit e ++ firstFrame (afterFrame c)) (afterFrame (afterFrame c))
-
--- The check on a raw instance `x` and a raw certificate `w`.
-private def checkRaw (x w : List Bool) : Bool :=
-  BanksWinner.nodupRaw false (afterFrame x) && BanksWinner.nodupRaw false w &&
-    allF edgeRaw (delimit (firstFrame x) ++ (delimit w ++ afterFrame x)) (afterFrame x) &&
-    allF pairOkRaw (delimit w ++ afterFrame x) w &&
-    !frameCountEq (firstFrame x) (delimit [] ++ w)
-
-/-! ### The raw check reads the decoded instance -/
-
--- The membership test reads membership in the decoded list. Adapted from the private
--- `termTakesRaw_eq` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem anyF_arcEqRaw_eq {a b w : List Bool} {u v : ℕ} {c : List (ℕ × ℕ)}
-    (ha : bitDecode (α := ℕ) a = some u) (hb : bitDecode (α := ℕ) b = some v)
-    (hw : bitDecode w = some c) :
-    anyF BanksWinner.arcEqRaw (delimit a ++ b) w = c.contains (u, v) := by
-  -- On an entry that decodes to `q`, the test compares `q` with `(u, v)`.
-  have hQ : ∀ p (q : ℕ × ℕ), bitDecode p = some q →
-      BanksWinner.arcEqRaw (delimit a ++ b) p = (decide (q.1 = u) && decide (q.2 = v)) := by
-    rintro p ⟨q₁, q₂⟩ hq
-    obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
-    simp only [BanksWinner.arcEqRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj hq₁,
-      Option.some.inj hq₂, Option.some.inj ha, Option.some.inj hb]
-  rw [anyF_decode hw hQ, Bool.eq_iff_iff]
-  simp [List.any_eq_true]
-
-private theorem pairOkRaw_eq {w Er p : List Bool} {E c : List (ℕ × ℕ)} {pd : ℕ × ℕ}
-    (hw : bitDecode w = some c) (hE : bitDecode Er = some E) (hp : bitDecode p = some pd) :
-    pairOkRaw (delimit w ++ Er) p = pairOk E c pd := by
-  obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
-  rw [pairOkRaw, firstFrame_delimit, afterFrame_delimit,
-    anyF_decode hE (Q := fun e => decide (e.1 = pd.1) || decide (e.2 = pd.1)) fun e ed he => by
-      obtain ⟨he₁, he₂⟩ := decode_pair_fields he
-      rw [Option.some.inj hp₁, Option.some.inj he₁, Option.some.inj he₂],
-    allF_decode hw (Q := fun q => decide (pd.1 = q.1) == decide (pd.2 = q.2)) fun q qd hq => by
-      obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
-      rw [Option.some.inj hp₁, Option.some.inj hp₂, Option.some.inj hq₁, Option.some.inj hq₂],
-    Option.some.inj hp₁, Option.some.inj hp₂]
-  rfl
-
-private theorem edgeRaw_eq {N w Er e : List Bool} {n : ℕ} {E c : List (ℕ × ℕ)} {ed : ℕ × ℕ}
-    (hN : bitDecode (α := ℕ) N = some n) (hw : bitDecode w = some c)
-    (hE : bitDecode Er = some E) (he : bitDecode e = some ed) :
-    edgeRaw (delimit N ++ (delimit w ++ Er)) e = edgeOk n E c ed := by
-  obtain ⟨he₁, he₂⟩ := decode_pair_fields he
-  simp only [edgeRaw, firstFrame_delimit, afterFrame_delimit]
-  rw [anyF_arcEqRaw_eq he₂ he₁ hE, Option.some.inj hN, Option.some.inj he₁, Option.some.inj he₂,
-    anyF_decode hE (Q := fun e' => c.contains (ed.1, e'.1) && c.contains (ed.2, e'.2) ||
-      c.contains (ed.1, e'.2) && c.contains (ed.2, e'.1))]
-  · rfl
-  · intro e' ed' he'
-    obtain ⟨he'₁, he'₂⟩ := decode_pair_fields he'
-    rw [imageRaw, firstFrame_delimit, afterFrame_delimit, anyF_arcEqRaw_eq he₁ he'₁ hw,
-      anyF_arcEqRaw_eq he₂ he'₂ hw, anyF_arcEqRaw_eq he₁ he'₂ hw, anyF_arcEqRaw_eq he₂ he'₁ hw]
-
--- On a decoded instance and certificate, the raw check is the check. Adapted from the private
--- `checkRaw_eq` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem checkRaw_eq {x w : List Bool} {i : FixedPointFreeAutomorphismInstance}
-    {c : List (ℕ × ℕ)} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw x w = check i c := by
-  obtain ⟨n, E⟩ := i
-  obtain ⟨hN, hE⟩ := decode_pair_fields hx
-  rw [checkRaw, check, BanksWinner.nodupRaw_pair hE, BanksWinner.nodupRaw_pair hw,
-    allF_decode hE (fun e ed he => edgeRaw_eq hN hw hE he),
-    allF_decode hw (fun p pd hp => pairOkRaw_eq hw hE hp),
-    MaximumLeafSpanningTree.frameCountEq_cons_nil hw, Option.some.inj hN]
-
-/-! ### The raw check is polynomial-time -/
-
--- The raw check is polynomial-time on polynomial-time arguments. Adapted from the private
--- `polyCheckRaw` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  -- The step `hPair` of the private `polyCheckRaw` of `ConjunctiveBooleanQueryMemNP.lean`.
-  have hPair : IsPolyTime fun s => BanksWinner.arcEqRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
-  have hMem : ∀ {a b w : List Bool → List Bool}, IsPolyTime a → IsPolyTime b → IsPolyTime w →
-      IsPolyTime fun s => anyF BanksWinner.arcEqRaw (delimit (a s) ++ b s) (w s) := fun ha hb hw =>
-    polyAnyF hPair (polyPack ha hb) hw
-  have hPairOk : IsPolyTime fun s => pairOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA)))
-      (polyAnyF (combine Bool.or (polyNatEq (hA.comp hF) (hF.comp hF))
-        (polyNatEq (hA.comp hA) (hF.comp hF))) hA (hF.comp hA)))
-      (polyAllF (combine (· == ·) (polyNatEq (hF.comp hF) (hA.comp hF))
-        (polyNatEq (hF.comp hA) (hA.comp hA))) hA (hF.comp hF))
-  have hImage : IsPolyTime fun s => imageRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (hMem ((hF.comp hF).comp hF) (hA.comp hF) (hF.comp hA))
-        (hMem ((hF.comp hF).comp hA) (hA.comp hA) (hF.comp hA)))
-      (combine Bool.and (hMem ((hF.comp hF).comp hF) (hA.comp hA) (hF.comp hA))
-        (hMem ((hF.comp hF).comp hA) (hA.comp hF) (hF.comp hA)))
-  have hEdge : IsPolyTime fun s => edgeRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNotB (hMem (hA.comp hA) (hA.comp hF) ((hF.comp hA).comp hA)))
-      (polyNatLt (hA.comp hF) (hF.comp hF))) (polyNatLt (hA.comp hA) (hF.comp hF)))
-      (polyAnyF hImage (polyPack hA ((hF.comp hA).comp hF)) ((hF.comp hA).comp hA))
-  have hN := hX.comp hF
-  have hE := hX.comp hA
-  have c₁ := BanksWinner.polyNodupRaw false hE
-  have c₂ := BanksWinner.polyNodupRaw false hW
-  have c₃ := polyAllF hEdge (polyPack hN (polyPack hW hE)) hE
-  have c₄ := polyAllF hPairOk (polyPack hW hE) hW
-  have c₅ := polyNotB (polyFrameCountEq hN (polyPack (polyConst []) hW))
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and c₁ c₂) c₃) c₄) c₅
+  let m := (bitEncode (n, E)).length
+  have hm : m = 2 * n.size + 1 + (bitEncode E).length := by
+    simp only [m, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+  have hE := PolyRaw.length_le_encode_list E
+  -- At most `2 m` pairs, each taking at most `3 m` bits including its delimiter.
+  refine (PolyRaw.length_encode_list_le _ _ hsize).trans ?_
+  calc
+    _ ≤ 2 * m * (3 * m) := Nat.mul_le_mul (by omega) (by omega)
+    _ = 6 * m ^ 2 := by ring
 
 /-! ### FIXED-POINT-FREE AUTOMORPHISM belongs to NP -/
 
--- The proof follows that of `conjunctiveBooleanQuery_mem_NP` in
--- `ConjunctiveBooleanQueryMemNP.lean`.
 /-- **FIXED-POINT-FREE AUTOMORPHISM belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem fixedPointFreeAutomorphism_mem_NP :
     fixedPointFreeAutomorphismDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 18 * (Polynomial.X + 1) ^ 2, verify checkRaw, polyVerify polyCheckRaw,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := FixedPointFreeAutomorphismInstance) x with
-  | none => simp [fixedPointFreeAutomorphismDec, hx, verify]
-  | some i =>
-    simp only [fixedPointFreeAutomorphismDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, f, hf⟩
-      refine ⟨bitEncode (certificateOf i f), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw f
-      · rw [verify, hx, bitDecode_bitEncode, checkRaw_eq hx (bitDecode_bitEncode _)]
-        simpa using check_complete hw f hf
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List (ℕ × ℕ)) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        rw [verify, hx, hw, checkRaw_eq hx hw] at hv
-        exact check_sound (by simpa using hv)
+  have hcanon := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hdecode := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (polyCanonical_prod polyCanonical_nat hcanon)
+    (polyDecodable_prod polyDecodable_nat hdecode) hcanon hdecode
+    (P := fun i => WellFormed i ∧ FixedPointFreeAutomorphismFeasible i) ?_
+    (V := fun z => check z.1 z.2) ?_ (fun _ _ => check_sound) (Polynomial.C 6 * Polynomial.X ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := FixedPointFreeAutomorphismInstance) x <;>
+      simp [fixedPointFreeAutomorphismDec, hx]
+  · unfold check edgeOk pairOk
+    simp only [← List.dedup_eq_self, List.contains_eq_mem, Bool.beq_eq_decide_eq]
+    fun_prop
+  · rintro i ⟨hw, f, hf⟩
+    refine ⟨certificateOf i f, check_complete hw f hf, ?_⟩
+    simpa using length_certificateOf_le hw f
 
 end MetaMathlibExt.Complexity.NPComplete.FixedPointFreeAutomorphism

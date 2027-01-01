@@ -14,9 +14,10 @@ Set $h_0(b)=\operatorname{sech}^2(\pi b/2)B(b)$. This function is even in $b$; f
 - [Slit strip and zero-law quantiles](strip-potential-and-zero-law.md)
 - [Radial transform](radial-j0-transform.md)
 
-## Expansion
+## Proof depends on
 
-Construct the unique quantiles using the strictly increasing site count above $x_*$. Prove the spacing bound that separates the detuned poles from the closed strip at $c\ge40$, and local uniform convergence of the infinite product in a strip containing it. Prove integrability of the real-axis input in the $t$ variable before using the radial Fourier operator. Keep the simple site, conjugate pairs, and outer factor in the same construction.
+- [Detuned strip sites and locally uniform paired hyperbolic product](detuned-strip-sites-and-locally-uniform-paired-hyperbolic-product.md)
+- [Schwartz radial lift and Fourier-odd detuning](schwartz-radial-lift-and-fourier-odd-detuning.md)
 
 ## Sources
 

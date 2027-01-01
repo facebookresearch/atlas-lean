@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.GrowingPopulationSFS
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSGrowth
+public import Domains.Biology.CancerGenomics.GrowingPopulationSFSTendstoImmortalFraction
 
 /-!
 # Limit theorems for neutral mutations in an exponentially growing population
@@ -27,8 +28,10 @@ whose cells divide at rate `b` and die at rate `d` with `0 ≤ d < b` (the proce
 * `tendsto_immortalFraction` (Eq. (2)): for every `ε > 0`, the fraction of the cells alive at
   time `t` that have an infinite line of descent is within `ε` of `λ₀ / b` with conditional
   probability tending to `1` as `t → ∞`.
-* `tendsto_lintegral_aboveCount` (Theorem 1): for `0 < x < 1`, the expected number of mutations
-  carried at time `t` by more than a fraction `x` of the cells tends to `ν / (λ₀ x)`.
+
+Theorem 1, the limit of the expected number of mutations carried by more than a given fraction of
+the cells (`tendsto_lintegral_aboveCount`), is proved in
+`Domains.Biology.CancerGenomics.GrowingPopulationSFSTendstoLintegralAboveCount`.
 
 With time measured so that `b = 1`, `λ₀ = γ` is the Yule rate `γ = λ₀ / b` of the source. The
 level-model identities of the source's proofs (the decomposition by Yule levels, the level
@@ -83,37 +86,6 @@ open Domains.Biology.CancerGenomics.GrowingPopulationSFS
 open MathlibExt.Biology.PopulationGenetics.Coalescent (KingmanTimes)
 open MathlibExt.Biology.PopulationGenetics.Coalescent.SFSGrowth (growthTimes)
 open MathlibExt.Biology.PopulationGenetics.Coalescent.VariableSFS (variableSFS)
-
-/-- **Fraction of cells with an infinite line of descent (Eq. (2)).** For the cell tree started
-from one cell with division rate `b` and death rate `d`, `0 ≤ d < b`, under `noiseLaw 0`
-conditioned on persistence (`Persists 1 b d`), and for every `ε > 0`: the conditional probability
-that `|Y(t) / Z(t) - (b - d) / b| > ε`, where `Y(t)` (`immortalCount`) is the number of cells
-alive at time `t` with an infinite line of descent and `Z(t)` (`popSize`) the number of cells
-alive at time `t`, tends to `0` as `t → ∞`.
-
-Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 1.1, Eq. (2)
-(`Y₀(t) / Z₀(t) → γ = λ₀ / a₀` in probability, here `a₀ = b`, `λ₀ = b - d`); N. O'Connell,
-J. Appl. Probab. 30 (1993). -/
-public theorem_wanted tendsto_immortalFraction {b d ε : ℝ} (hd : 0 ≤ d) (hdb : d < b)
-    (hε : 0 < ε) :
-    Tendsto (fun t ↦ (noiseLaw 0)[|Persists 1 b d]
-      {ω | ε < |(immortalCount 1 b d t ω : ℝ) / popSize 1 b d t ω - (b - d) / b|})
-      atTop (𝓝 0)
-
-/-- **Population site frequency spectrum (Theorem 1).** For the process started from one cell
-with division rate `b` and death rate `d`, `0 ≤ d < b`, and neutral mutations at rate `ν > 0`,
-under `mutationNoiseLaw` conditioned on persistence of the cell tree, and for `0 < x < 1`: the
-expected number `F_t(x)` of mutations carried at time `t` by more than a fraction `x` of the
-cells (`aboveCount 1 b d ν t x`) tends to `ν / ((b - d) x)` as `t → ∞`.
-
-Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 1.1, Eq. (1) and
-Theorem 1 (`F(x) = ν / (γ x)`, time measured so that `a₀ = b = 1`, `γ = λ₀ = b - d`), and its
-proof in Section 2. -/
-public theorem_wanted tendsto_lintegral_aboveCount {b d ν x : ℝ} (hd : 0 ≤ d) (hdb : d < b)
-    (hν : 0 < ν) (hx₀ : 0 < x) (hx₁ : x < 1) :
-    Tendsto (fun t ↦ ∫⁻ ω, aboveCount 1 b d ν t x ω
-        ∂(mutationNoiseLaw[|Prod.fst ⁻¹' Persists 1 b d]))
-      atTop (𝓝 (ENNReal.ofReal (ν / ((b - d) * x))))
 
 /-- **Singletons in a sample of the exponentially growing coalescent (Theorem 2, `m = 1`).** Let
 `K` be Kingman holding times, each measurable, of a sample of `n ≥ 2` individuals under a

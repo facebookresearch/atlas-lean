@@ -22,6 +22,8 @@ thresholds on $[0,1]$ have VC dimension $1$ and infinite Littlestone dimension.
 - [Online classification protocol, mistakes and regret](../online-classification-protocol-mistakes-and-regret.md)
 - [Realizing every trace is shattering](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/finite-traces-of-a-concept-class/trace-family-eq-univ-iff.md)
 - [VC dimension as the supremum of shattered sample sizes for Boolean classes](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/graph-dim-bool.md)
+- [Shattering a finite set](finite-set-shattering.md)
+- [VC dimension of a binary classifier class](vc-dimension.md)
 
 ## Proof depends on
 

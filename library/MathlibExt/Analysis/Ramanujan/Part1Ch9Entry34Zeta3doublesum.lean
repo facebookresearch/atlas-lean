@@ -45,6 +45,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Topology.Basic
+import MathlibExt.Combinatorics.Enumerative.BinomialInversion
 
 @[expose] public section
 
@@ -561,83 +562,6 @@ private lemma chapter9AltOddRecipSq_eq (n : ℕ) :
     rw [chapter9AltOddRecipSq_succ, chapter9CentralHarmonic_succ,
       chapter9AltOddRecip_eq_central, ih]
 
-private lemma chapter9ChooseConv (k n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1), (((k + i).choose k : ℕ) : ℝ))
-      = ((((k + 1 + n).choose (k + 1) : ℕ)) : ℝ) := by
-  have hcomm : ∀ i : ℕ, (k + i).choose k = (i + k).choose k := by
-    intro i
-    rw [Nat.add_comm k i]
-  have hsumNat : (∑ i ∈ Finset.range (n + 1), (k + i).choose k)
-      = (k + 1 + n).choose (k + 1) := by
-    have h1 : (∑ i ∈ Finset.range (n + 1), (k + i).choose k)
-        = ∑ i ∈ Finset.range (n + 1), (i + k).choose k := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [hcomm i]
-    rw [h1, Nat.sum_range_add_choose]
-    have e : n + k + 1 = k + 1 + n := by omega
-    rw [e]
-  exact_mod_cast hsumNat
-
-private lemma chapter9BinomConv (y : ℝ) (k n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1),
-        ((((k + i).choose k : ℕ)) : ℝ) * y ^ i * y ^ (n - i))
-      = ((((k + 1 + n).choose (k + 1) : ℕ)) : ℝ) * y ^ n := by
-  have hpow : ∀ i ∈ Finset.range (n + 1), y ^ i * y ^ (n - i) = y ^ n := by
-    intro i hi
-    simp only [Finset.mem_range, Nat.lt_succ_iff] at hi
-    have h : i + (n - i) = n := Nat.add_sub_cancel' hi
-    rw [← pow_add, h]
-  have hterm : ∀ i ∈ Finset.range (n + 1),
-      ((((k + i).choose k : ℕ)) : ℝ) * y ^ i * y ^ (n - i)
-        = ((((k + i).choose k : ℕ)) : ℝ) * y ^ n := by
-    intro i hi
-    rw [mul_assoc, hpow i hi]
-  calc (∑ i ∈ Finset.range (n + 1),
-          ((((k + i).choose k : ℕ)) : ℝ) * y ^ i * y ^ (n - i))
-      = ∑ i ∈ Finset.range (n + 1),
-          ((((k + i).choose k : ℕ)) : ℝ) * y ^ n := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact hterm i hi
-    _ = (∑ i ∈ Finset.range (n + 1),
-          ((((k + i).choose k : ℕ)) : ℝ)) * y ^ n := by
-        rw [Finset.sum_mul]
-    _ = ((((k + 1 + n).choose (k + 1) : ℕ)) : ℝ) * y ^ n := by
-        rw [chapter9ChooseConv]
-
-private lemma chapter9GeomSummableNorm (y : ℝ) (hy : ‖y‖ < 1) :
-    Summable (fun j : ℕ => ‖y ^ j‖) := by
-  have hnorm : ‖‖y‖‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg y)]
-    exact hy
-  have hgeo : Summable (fun j : ℕ => ‖y‖ ^ j) :=
-    summable_geometric_of_norm_lt_one hnorm
-  apply hgeo.congr
-  intro j
-  rw [norm_pow]
-
-private lemma chapter9BinomSummableNorm (y : ℝ) (hy : ‖y‖ < 1) (k : ℕ) :
-    Summable (fun j : ℕ => ‖((((k + j).choose k : ℕ)) : ℝ) * y ^ j‖) := by
-  induction k with
-  | zero =>
-    have hgeo := chapter9GeomSummableNorm y hy
-    apply hgeo.congr
-    intro j
-    simp only [Nat.zero_add, Nat.choose_zero_right, Nat.cast_one, one_mul]
-  | succ k ih =>
-    have hg := chapter9GeomSummableNorm y hy
-    have hconv := summable_norm_sum_mul_range_of_summable_norm
-      (f := fun j : ℕ => ((((k + j).choose k : ℕ)) : ℝ) * y ^ j)
-      (g := fun j : ℕ => y ^ j) ih hg
-    apply hconv.congr
-    intro n
-    congr 1
-    have h := chapter9BinomConv y k n
-    have e : k + 1 + n = (k + 1) + n := by omega
-    rw [e] at h
-    exact h
-
 private lemma chapter9LeftWeight_le_one (k : ℕ) :
     (1 : ℝ) / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) ≤ 1 := by
   have h1 : (1 : ℝ) ≤ (((2 * k + 1 : ℕ)) : ℝ) := by
@@ -646,45 +570,6 @@ private lemma chapter9LeftWeight_le_one (k : ℕ) :
   have hpos : (0 : ℝ) < ((((2 * k + 1 : ℕ)) : ℝ) ^ 2) := by positivity
   rw [div_le_one hpos]
   exact hb
-
-private lemma chapter9BinomHasSum (y : ℝ) (hy : ‖y‖ < 1) (k : ℕ) :
-    HasSum (fun j : ℕ => ((((k + j).choose k : ℕ)) : ℝ) * y ^ j)
-      (((1 - y) ^ (k + 1))⁻¹) := by
-  induction k with
-  | zero =>
-    have hgeo : HasSum (fun j : ℕ => y ^ j) (1 - y)⁻¹ :=
-      hasSum_geometric_of_norm_lt_one hy
-    have heq : ∀ j : ℕ,
-        ((((0 + j).choose 0 : ℕ)) : ℝ) * y ^ j = y ^ j := by
-      intro j
-      simp only [Nat.zero_add, Nat.choose_zero_right, Nat.cast_one, one_mul]
-    have h0 : HasSum (fun j : ℕ => ((((0 + j).choose 0 : ℕ)) : ℝ) * y ^ j)
-        (1 - y)⁻¹ := by
-      apply hgeo.congr_fun
-      intro j
-      exact heq j
-    simp only [Nat.zero_add, pow_one] at h0 ⊢
-    exact h0
-  | succ k ih =>
-    have hg : HasSum (fun j : ℕ => y ^ j) (1 - y)⁻¹ :=
-      hasSum_geometric_of_norm_lt_one hy
-    have hfN := chapter9BinomSummableNorm y hy k
-    have hgN := chapter9GeomSummableNorm y hy
-    have hconv := hasSum_sum_range_mul_of_summable_norm hfN hgN
-    have hfk : (∑' j, ((((k + j).choose k : ℕ)) : ℝ) * y ^ j)
-        = (((1 - y) ^ (k + 1))⁻¹) := ih.tsum_eq
-    have hgk : (∑' j, y ^ j) = (1 - y)⁻¹ := hg.tsum_eq
-    have hprod : (∑' j, ((((k + j).choose k : ℕ)) : ℝ) * y ^ j)
-          * (∑' j, y ^ j)
-        = (((1 - y) ^ (k + 1 + 1))⁻¹) := by
-      rw [hfk, hgk, ← mul_inv, ← pow_succ]
-    rw [hprod] at hconv
-    apply hconv.congr_fun
-    intro n
-    have h := chapter9BinomConv y k n
-    have e : k + 1 + n = (k + 1) + n := by omega
-    rw [e] at h
-    exact h.symm
 
 private def chapter9F1 (x : ℝ) (p : ℕ × ℕ) : ℝ :=
   (1 / (((2 * p.1 + 1 : ℕ) : ℝ) ^ 2))
@@ -753,9 +638,9 @@ private lemma chapter9F1_inner (x : ℝ) (hx1 : |x| < 1) (k : ℕ) :
   have hy : ‖-x‖ < 1 := by
     rw [norm_neg, Real.norm_eq_abs]
     exact hx1
-  have hbin := chapter9BinomHasSum (-x) hy k
+  have hbin := hasSum_choose_mul_geometric_of_norm_lt_one k hy
   have h1x : (1 : ℝ) - (-x) = 1 + x := by ring
-  rw [h1x] at hbin
+  rw [h1x, one_div] at hbin
   have heq : ∀ j : ℕ, chapter9F1 x (k, j)
       = (1 / (((2 * k + 1 : ℕ) : ℝ) ^ 2) * x ^ (k + 1))
         * (((((k + j).choose k : ℕ)) : ℝ) * (-x) ^ j) := by
@@ -784,7 +669,7 @@ private lemma chapter9F1_inner (x : ℝ) (hx1 : |x| < 1) (k : ℕ) :
       (1 / (((2 * k + 1 : ℕ) : ℝ) ^ 2) * x ^ (k + 1))
     apply hmul.congr_fun
     intro j
-    exact heq j
+    simpa only [Nat.add_comm k j] using heq j
   rw [hHas.tsum_eq]
   unfold chapter9Entry34LeftTerm
   rw [div_pow, div_eq_mul_inv]
@@ -869,147 +754,6 @@ private lemma chapter9Dir1 (x : ℝ) (hx : |x| < 1 / 2) :
     simp only [chapter9F1_fiber x]
   rw [← hleft, hright]
 
-private lemma chapter9SumRangeShift (G : ℕ → ℝ) (m k : ℕ) (hk : k ≤ m) :
-    (∑ n ∈ Finset.range (m + 1), (if k ≤ n then G (n - k) else 0))
-      = ∑ j ∈ Finset.range (m - k + 1), G j := by
-  induction m, hk using Nat.le_induction with
-  | base =>
-    have h1 : ∀ n ∈ Finset.range (k + 1),
-        (if k ≤ n then G (n - k) else 0)
-          = (if n = k then G 0 else 0) := by
-      intro n hn
-      simp only [Finset.mem_range, Nat.lt_succ_iff] at hn
-      by_cases hkn : k ≤ n
-      · have heq : n = k := by omega
-        rw [heq]
-        simp only [Nat.sub_self]
-        have hk_le : k ≤ k := by omega
-        simp only [hk_le, ↓reduceIte]
-      · simp only [hkn, ↓reduceIte]
-        have hne : n ≠ k := by omega
-        simp only [hne, ↓reduceIte]
-    rw [Finset.sum_congr rfl h1]
-    have e : k - k + 1 = 1 := by omega
-    rw [e]
-    simp only [Finset.sum_range_one]
-    rw [Finset.sum_eq_single k]
-    · simp only [↓reduceIte]
-    · intro n _ hne
-      simp only [hne, ↓reduceIte]
-    · intro hmem
-      simp only [Finset.mem_range, Nat.lt_succ_self] at hmem
-      exact False.elim (hmem trivial)
-  | succ m hm ih =>
-    have hsplit : (∑ n ∈ Finset.range (m + 1 + 1),
-          (if k ≤ n then G (n - k) else 0))
-        = (∑ n ∈ Finset.range (m + 1),
-          (if k ≤ n then G (n - k) else 0))
-          + (if k ≤ m + 1 then G (m + 1 - k) else 0) := by
-      rw [Finset.sum_range_succ]
-    have hk2 : k ≤ m + 1 := by omega
-    have hif : (if k ≤ m + 1 then G (m + 1 - k) else 0)
-        = G (m + 1 - k) := by
-      simp only [hk2, ↓reduceIte]
-    have e : m + 1 - k + 1 = (m - k + 1) + 1 := by omega
-    have hsplit2 : (∑ j ∈ Finset.range (m + 1 - k + 1), G j)
-        = (∑ j ∈ Finset.range (m - k + 1), G j) + G (m - k + 1) := by
-      rw [e, Finset.sum_range_succ]
-    have e2 : m + 1 - k = m - k + 1 := by omega
-    rw [hsplit, hif, hsplit2, ih, e2]
-
-private lemma chapter9BinomInversionInner (b : ℕ → ℝ) (m k : ℕ)
-    (hk : k ≤ m) :
-    (∑ n ∈ Finset.range (m + 1),
-      ((m.choose n : ℕ) : ℝ)
-        * ((-1 : ℝ) ^ (n - k) * ((n.choose k : ℕ) : ℝ) * b k))
-      = ((m.choose k : ℕ) : ℝ) * b k *
-        (∑ j ∈ Finset.range (m - k + 1),
-          (-1 : ℝ) ^ j * ((m - k).choose j : ℝ)) := by
-  set G : ℕ → ℝ := fun j => ((m.choose (k + j) : ℕ) : ℝ)
-    * ((-1 : ℝ) ^ j * (((k + j).choose k : ℕ) : ℝ) * b k) with hGdef
-  have hterm : ∀ n ∈ Finset.range (m + 1),
-      ((m.choose n : ℕ) : ℝ)
-        * ((-1 : ℝ) ^ (n - k) * ((n.choose k : ℕ) : ℝ) * b k)
-        = (if k ≤ n then G (n - k) else 0) := by
-    intro n _
-    by_cases hkn : k ≤ n
-    · simp only [hkn, ↓reduceIte]
-      have e2 : k + (n - k) = n := Nat.add_sub_cancel' hkn
-      have hGreduce : G (n - k)
-          = ((m.choose (k + (n - k)) : ℕ) : ℝ)
-            * ((-1 : ℝ) ^ (n - k)
-              * (((k + (n - k)).choose k : ℕ) : ℝ) * b k) := by
-        rw [hGdef]
-      rw [hGreduce, e2]
-    · simp only [hkn, ↓reduceIte]
-      have hkn' : n < k := by omega
-      have hC0 : n.choose k = 0 := Nat.choose_eq_zero_of_lt hkn'
-      simp only [hC0, Nat.cast_zero, mul_zero, zero_mul]
-  rw [Finset.sum_congr rfl hterm, chapter9SumRangeShift G m k hk]
-  have hGeq : ∀ j ∈ Finset.range (m - k + 1),
-      G j = ((m.choose k : ℕ) : ℝ) * b k
-        * ((-1 : ℝ) ^ j * ((m - k).choose j : ℝ)) := by
-    intro j _
-    have hnat := Nat.choose_mul (n := m) (k := k + j) (s := k)
-      (Nat.le_add_right k j)
-    have hjk : k + j - k = j := by omega
-    rw [hjk] at hnat
-    have hcast : ((m.choose (k + j) : ℕ) : ℝ)
-          * (((k + j).choose k : ℕ) : ℝ)
-        = ((m.choose k : ℕ) : ℝ) * (((m - k).choose j : ℕ) : ℝ) := by
-      exact_mod_cast hnat
-    have hGreduce : G j
-        = ((m.choose (k + j) : ℕ) : ℝ)
-          * ((-1 : ℝ) ^ j * (((k + j).choose k : ℕ) : ℝ) * b k) := by
-      rw [hGdef]
-    rw [hGreduce]
-    linear_combination ((-1 : ℝ) ^ j * b k) * hcast
-  rw [Finset.sum_congr rfl hGeq, ← Finset.mul_sum]
-
-private lemma chapter9BinomInversion (b : ℕ → ℝ) (m : ℕ) :
-    (∑ n ∈ Finset.range (m + 1),
-        ((m.choose n : ℕ) : ℝ)
-          * (∑ k ∈ Finset.range (n + 1),
-            (-1 : ℝ) ^ (n - k) * ((n.choose k : ℕ) : ℝ) * b k))
-      = b m := by
-  have hext : ∀ n ∈ Finset.range (m + 1),
-      ((m.choose n : ℕ) : ℝ)
-          * (∑ k ∈ Finset.range (n + 1),
-            (-1 : ℝ) ^ (n - k) * ((n.choose k : ℕ) : ℝ) * b k)
-        = ∑ k ∈ Finset.range (m + 1),
-          ((m.choose n : ℕ) : ℝ)
-            * (((-1 : ℝ) ^ (n - k) * ((n.choose k : ℕ) : ℝ) * b k)) := by
-    intro n hn
-    simp only [Finset.mem_range, Nat.lt_succ_iff] at hn
-    rw [Finset.mul_sum]
-    apply Finset.sum_subset
-      ((Finset.range_subset_range).mpr (by omega : n + 1 ≤ m + 1))
-    intro k _ hknotin
-    simp only [Finset.mem_range, Nat.lt_succ_iff] at hknotin
-    have hkn : n < k := by omega
-    have hC0 : n.choose k = 0 := Nat.choose_eq_zero_of_lt hkn
-    simp only [hC0, Nat.cast_zero, mul_zero, zero_mul]
-  rw [Finset.sum_congr rfl hext]
-  rw [Finset.sum_comm]
-  have hmem : m ∈ Finset.range (m + 1) :=
-    Finset.mem_range.mpr (Nat.lt_succ_self m)
-  have h0 : ∀ k ∈ Finset.range (m + 1), k ≠ m →
-      (∑ n ∈ Finset.range (m + 1),
-        ((m.choose n : ℕ) : ℝ)
-          * ((-1 : ℝ) ^ (n - k) * ((n.choose k : ℕ) : ℝ) * b k)) = 0 := by
-    intro k hk hkm
-    simp only [Finset.mem_range, Nat.lt_succ_iff] at hk
-    rw [chapter9BinomInversionInner b m k hk]
-    have hne : m - k ≠ 0 := by omega
-    rw [chapter9AltBinomSum_zero (m - k) hne, mul_zero]
-  rw [Finset.sum_eq_single_of_mem m hmem h0]
-  have hmle : m ≤ m := by omega
-  rw [chapter9BinomInversionInner b m m hmle]
-  have e1 : m - m + 1 = 1 := by omega
-  rw [e1, Finset.sum_range_one]
-  simp only [pow_zero, Nat.choose_zero_right, Nat.cast_one, mul_one,
-    Nat.choose_self, one_mul]
-
 private def chapter9CoeffC (n : ℕ) : ℝ :=
   (-1 : ℝ) ^ n * chapter9AltOddRecipSq n
 
@@ -1051,22 +795,6 @@ private lemma chapter9CoeffC_eq_binom (n : ℕ) :
   have hneg := chapter9NegOnePowSub n k hk
   rw [hneg]
   ring
-
-private lemma chapter9BinomInvApplied (m : ℕ) :
-    (∑ n ∈ Finset.range (m + 1),
-      ((m.choose n : ℕ) : ℝ) * chapter9CoeffC n)
-      = 1 / ((((2 * m + 1 : ℕ)) : ℝ) ^ 2) := by
-  have heq : ∀ n ∈ Finset.range (m + 1),
-      ((m.choose n : ℕ) : ℝ) * chapter9CoeffC n
-        = ((m.choose n : ℕ) : ℝ)
-          * (∑ k ∈ Finset.range (n + 1),
-            (-1 : ℝ) ^ (n - k) * ((n.choose k : ℕ) : ℝ)
-              * (1 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2))) := by
-    intro n _
-    rw [chapter9CoeffC_eq_binom n]
-  rw [Finset.sum_congr rfl heq]
-  exact chapter9BinomInversion
-    (fun k => 1 / ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) m
 
 private def chapter9F2 (x : ℝ) (p : ℕ × ℕ) : ℝ :=
   chapter9CoeffC p.1 * ((((p.1 + p.2).choose p.1 : ℕ)) : ℝ)
@@ -1124,7 +852,8 @@ private lemma chapter9F2_inner (x : ℝ) (ht1 : |x / (1 + x)| < 1)
   have htN : ‖x / (1 + x)‖ < 1 := by
     rw [Real.norm_eq_abs]
     exact ht1
-  have hbin := chapter9BinomHasSum (x / (1 + x)) htN n
+  have hbin := hasSum_choose_mul_geometric_of_norm_lt_one n htN
+  rw [one_div] at hbin
   have hne : (1 : ℝ) + x ≠ 0 := ne_of_gt h1x
   have h1t : (1 : ℝ) - x / (1 + x) = 1 / (1 + x) := by
     rw [sub_eq_iff_eq_add, ← add_div, div_self hne]
@@ -1146,7 +875,7 @@ private lemma chapter9F2_inner (x : ℝ) (ht1 : |x / (1 + x)| < 1)
       (chapter9CoeffC n * (x / (1 + x)) ^ (n + 1))
     apply hmul.congr_fun
     intro i
-    exact heq i
+    simpa only [Nat.add_comm n i] using heq i
   rw [hHas.tsum_eq, chapter9RightTerm_eq, h1t,
     div_pow, div_pow, one_pow, inv_div, div_one]
   have hpow : ((1 : ℝ) + x) ^ (n + 1) ≠ 0 := pow_ne_zero _ hne
@@ -1177,7 +906,9 @@ private lemma chapter9F2_fiber (x : ℝ) (m : ℕ) :
     apply Finset.sum_congr rfl
     intro k hk
     rw [hterm k hk]
-  rw [hsum, chapter9BinomInvApplied m]
+  have hinv := (MetaMathlibExt.binomial_inversion_iff
+    (fun k => 1 / (((2 * k + 1 : ℕ) : ℝ) ^ 2)) chapter9CoeffC).mpr chapter9CoeffC_eq_binom m
+  rw [hsum, ← hinv]
   unfold chapter9Entry34LeftTerm
   ring
 

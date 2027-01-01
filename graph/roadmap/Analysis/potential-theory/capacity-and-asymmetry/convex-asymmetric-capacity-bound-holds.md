@@ -6,4 +6,4 @@ In dimension $N \ge 3$, Hall, Hayman and Weitsman obtain $\operatorname{cap} E \
 
 ## Sources
 
-- W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Problem 3.18 (E. Fraenkel); resolution: R. R. Hall, W. K. Hayman and A. W. Weitsman, On asymmetry and capacity, J. Analyse Math. 56 (1991), 87–123, DOI 10.1007/BF02820461, as recorded in Hayman–Lingham, Update 3.18: 'Hall, Hayman and Weitsman obtain for general sets if n = 2, and for convex sets if n ≥ 3, cap E ≥ C(1 + kδ^\{n+1\}), where k is a constant depending on the dimension n', https://arxiv.org/abs/1809.07200.
+- W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Problem 3.18 (E. Fraenkel); resolution: R. R. Hall, W. K. Hayman and A. W. Weitsman, On asymmetry and capacity, J. Analyse Math. 56 (1991), 87–123, DOI 10.1007/BF02820461, as recorded in Hayman–Lingham, Update 3.18, https://arxiv.org/abs/1809.07200.

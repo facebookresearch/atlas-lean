@@ -94,7 +94,7 @@ example :
 -- The exact formula at `m = 2` is also available to callers of the public theorem.
 example : ∑' n, coeff n = Real.pi ^ 2 / 8 - 1 := by
   unfold coeff
-  rw [tsum_four_pow_div_succ_mul_choose_mul_centralBinom (m := 2) (by decide)]
+  rw [tsum_four_pow_div_succ_mul_choose_mul_centralBinom (m := 2)]
   norm_num [Nat.centralBinom, Nat.choose]
   ring
 
@@ -102,7 +102,7 @@ example : ∑' n, coeff n = Real.pi ^ 2 / 8 - 1 := by
 example :
     ∑' n : ℕ, (4 : ℝ) ^ n / (((n : ℝ) + 1) ^ 2 * ((n + 1).centralBinom : ℝ)) =
       Real.pi ^ 2 / 8 := by
-  have h := tsum_four_pow_div_succ_mul_choose_mul_centralBinom (m := 1) (by decide)
+  have h := tsum_four_pow_div_succ_mul_choose_mul_centralBinom (m := 1)
   simp only [Nat.choose_one_right, Nat.cast_add, Nat.cast_one, ← pow_two] at h
   rw [h]
   norm_num [Nat.centralBinom]

@@ -27,20 +27,8 @@ That proof relies on metric interval automata being determinisable (Ferrère) an
 
 ## Proof depends on
 
-Undecidability of channel-machine halting and the reduction that transfers timing into the specification (outlined below; the full construction and translation proof are not yet linked).
-
-## Expansion
-
-**Reduction.** The extended preprint sketches how to reduce halting for deterministic channel machines (Brand and Zafiropulo). It adapts the construction in the proof of [the one-clock synchronous theorem](synchronous-model-checking-hypermtl-with-a-one-clock-model.md), not the theorem itself, moving the timing back from the model into the specification.
-
-**The model.** It gets a new initial location with a silent transition, silent self-loops at the start and halting locations, and untimed probe paths $p^3$ then $q^3$ and $p^4$ then $q^4$, plus a single event $q^5$. It has no clock constraints.
-
-**The formula.** The quantifier-free part $\psi''$ of $\exists\pi_a\,\forall\pi_b\,\forall\pi_c\,\psi''$ uses conditions such as "the probe $q^3$ occurs more than one time unit after $p^3$" and "the probe $q^4$ occurs less than one time unit after $p^4$". It uses them to require that every read in $\pi_a$ is matched by an earlier write of the same message at distance exactly one. These timing conditions are written with $\mathsf H_{(1,\infty)}$ and $\mathsf H_{[0,1)}$ on probe events, and the source states that $\psi''$ translates into a metric interval automaton.
-
-**Missing steps and prerequisites.**
-- *Halting for channel machines.* Its undecidability has no page yet; it is a named missing prerequisite.
-- *The proof itself.* The source gives only a sketch, with one representative conjunct of $\psi''$ ("e.g.") and the claim that $\psi''$ translates into a metric interval automaton. To formalize the sketched reduction, supply the full construction and prove that the specification admits the required automaton translation.
-- *The translation notion.* What it means for a quantifier-free part to "translate into" an automaton needs the product-alphabet encoding to be fixed.
+- [Two trace quantifiers make synchronous model checking against untimed models undecidable](two-quantifier-synchronous-model-checking-with-an-untimed-model.md), of which this theorem is a consequence
+- [Halting for deterministic channel machines is undecidable](../model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/metric-temporal-logic-and-mitl-synthesis/halting-for-deterministic-channel-machines-is-undecidable.md)
 
 ## Sources
 

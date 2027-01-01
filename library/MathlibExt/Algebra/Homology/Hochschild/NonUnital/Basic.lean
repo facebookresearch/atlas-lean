@@ -123,11 +123,12 @@ theorem smulCommClass_leftModule_rightModule
   let := rightModule r
   exact ⟨unitization_commute l r h⟩
 
-/-- Let k : Type u be commutative, A : Type v a nonunital associative
-ring with a k-module structure, and M : Type w a k-module.
-The degree-n coefficient tensor object is M ⊗[k] A^{⊗n},
-viewed in ModuleCat over k at universe max{u,v,w}. -/
-abbrev chainLevel (k : Type u) [CommRing k] (A : Type v) [NonUnitalRing A]
+/-- Let k : Type u be commutative, A : Type v a k-module, and M : Type w
+a k-module. The degree-n coefficient tensor object is M ⊗[k] A^{⊗n},
+viewed in ModuleCat over k at universe max{u,v,w}. The case used for
+the nonunital Hochschild chains, A a nonunital associative ring with a
+k-module structure, is a special case. -/
+abbrev chainLevel (k : Type u) [CommRing k] (A : Type v) [AddCommMonoid A]
     [Module k A] (M : Type w) [AddCommGroup M] [Module k M] (n : ℕ) :
     ModuleCat.{max u v w} k :=
   ModuleCat.of k (M ⊗[k] TensorPower k n A)
@@ -544,11 +545,11 @@ section Unital
 
 variable {B : Type v} [Ring B] [Algebra k B]
   [Module B M] [Module Bᵐᵒᵖ M] [SMulCommClass B Bᵐᵒᵖ M]
-  [SMulCommClass k B M] [SMulCommClass k Bᵐᵒᵖ M]
   [IsScalarTower k B M] [IsScalarTower k Bᵐᵒᵖ M]
 
 /-- Let k be commutative, B an associative unital k-algebra, and M a
-compatible B-bimodule with commuting k-linear left and right actions.
+B-bimodule with commuting left and right actions, both compatible with
+the k-action (and hence k-linear).
 Choose l(b)m = bm and r(op b)m = mb. Every nonunital coefficient face
 δ_i : M ⊗[k] B^{⊗(n+1)} → M ⊗[k] B^{⊗n}
 is exactly the corresponding unital Hochschild face. -/

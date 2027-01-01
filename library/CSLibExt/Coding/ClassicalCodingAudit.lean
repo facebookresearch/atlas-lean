@@ -59,7 +59,7 @@ code is `C : Finset (Fin n → α)` over an alphabet with `[Fintype α] [Decidab
 ## Bounds on the size of a code
 
 * Hamming bound, in `MathlibExt.Combinatorics.Coding.HammingSpherePacking`:
-  `hamming_sphere_packing_bound C hα hDist`, from `hα : 2 ≤ q` and distance at least
+  `hamming_sphere_packing_bound C hDist`, for any finite alphabet of size `q` and distance at least
   `2 * t + 1` (`hDist`), gives
   `C.card * ∑ i ∈ Finset.range (t + 1), n.choose i * (q - 1) ^ i ≤ q ^ n`. Its proof does not
   use `hα`, but callers must supply it. For a linear code `C` of length `n` over a field with

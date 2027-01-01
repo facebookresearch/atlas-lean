@@ -16,9 +16,10 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 /-!
 # Local homology comparisons for kernel inclusions
 
-Let C have zero morphisms and finite limits, and let f : K → L be a morphism of complexes of
+Let C have zero morphisms and equalizers, and let f : K → L be a morphism of complexes of
 any shape c. Evaluation preserves kernels, so each component of kernel.ι f is monic, and it is
-an isomorphism wherever the corresponding component of f is zero.
+an isomorphism wherever the corresponding component of f is zero. In particular, this applies
+whenever C has zero morphisms and finite limits.
 
 If f is zero in degree i and in the incoming degree c.prev i, the kernel inclusion induces an
 isomorphism on degree-i homology whenever the kernel and K have that homology. For nonnegative
@@ -34,14 +35,14 @@ universe u v w
 
 namespace HomologicalComplex
 
-variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasFiniteLimits C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasEqualizers C]
 
 section ArbitraryShape
 
 variable {ι : Type w} {c : ComplexShape ι}
   {K L : HomologicalComplex C c} (f : K ⟶ L)
 
-/-- Let C be a category with zero morphisms and finite limits, let c be any complex shape on an
+/-- Let C be a category with zero morphisms and equalizers, let c be any complex shape on an
 index type ι, and let f : K ⟶ L be a map of complexes of shape c. For i : ι, if f.f i = 0,
 then (kernel.ι f).f i : (kernel f).X i ⟶ K.X i is an isomorphism. -/
 theorem isIso_kernelInclusion_f_of_zero (i : ι) (hf : f.f i = 0) :
@@ -58,7 +59,7 @@ theorem isIso_kernelInclusion_f_of_zero (i : ι) (hf : f.f i = 0) :
   rw [← kernelComparison_comp_ι f F]
   infer_instance
 
-/-- Let C be a category with zero morphisms and finite limits, let c be any complex shape on an
+/-- Let C be a category with zero morphisms and equalizers, let c be any complex shape on an
 index type ι, and let f : K ⟶ L be a map of complexes of shape c. Assume kernel f and K each
 have homology in degree i. If f.f i = 0 and f.f (c.prev i) = 0, then kernel.ι f is a
 quasi-isomorphism at i: its map on degree-i homology is an isomorphism. The component at
@@ -78,12 +79,14 @@ theorem quasiIsoAt_kernelInclusion_of_zero_components (i : ι)
     change IsIso ((kernel.ι f).f i)
     infer_instance
   let : Mono (((shortComplexFunctor C c i).map (kernel.ι f)).τ₃) := by
-    change Mono ((kernel.ι f).f (c.next i))
+    let F : HomologicalComplex C c ⥤ C := eval C c (c.next i)
+    change Mono (F.map (kernel.ι f))
+    rw [← kernelComparison_comp_ι f F]
     infer_instance
   exact ShortComplex.quasiIso_of_epi_of_isIso_of_mono
     ((shortComplexFunctor C c i).map (kernel.ι f))
 
-/-- Let C be a category with zero morphisms and finite limits, let c be any complex shape on an
+/-- Let C be a category with zero morphisms and equalizers, let c be any complex shape on an
 index type ι, and let f : K ⟶ L be a map of complexes of shape c. If kernel f and K have
 homology in degree i, and f.f i = f.f (c.prev i) = 0, define the isomorphism (kernel
 f).homology i ≅ K.homology i by the homology map of kernel.ι f. -/
@@ -95,7 +98,7 @@ def kernelHomologyIsoOfZeroComponents (i : ι)
     quasiIsoAt_kernelInclusion_of_zero_components f i hi hprev
   exact _root_.isoOfQuasiIsoAt (kernel.ι f) i
 
-/-- Let C be a category with zero morphisms and finite limits, let c be any complex shape on an
+/-- Let C be a category with zero morphisms and equalizers, let c be any complex shape on an
 index type ι, and let f : K ⟶ L be a map of complexes of shape c. Assume both degree-i
 homology objects exist and f.f i = f.f (c.prev i) = 0. The forward map of
 kernelHomologyIsoOfZeroComponents f i hi hprev is homologyMap (kernel.ι f) i. -/
@@ -111,7 +114,7 @@ section NonnegativeCochains
 
 variable {K L : CochainComplex C ℕ} (f : K ⟶ L)
 
-/-- Let C have zero morphisms and finite limits, and let f : K ⟶ L be a map of cochain complexes
+/-- Let C have zero morphisms and equalizers, and let f : K ⟶ L be a map of cochain complexes
 indexed by ℕ. If kernel f and K have homology in degree 0 and f.f 0 = 0, the kernel inclusion
 induces an isomorphism H⁰(kernel f) ≅ H⁰(K). The predecessor convention at degree zero is (up
 ℕ).prev 0 = 0. -/
@@ -120,7 +123,7 @@ def kernelHomologyZeroIso [(kernel f).HasHomology 0] [K.HasHomology 0]
   kernelHomologyIsoOfZeroComponents f 0 h0 (by
     exact Eq.mpr (congrArg (fun j : ℕ => f.f j = 0) CochainComplex.prev_nat_zero) h0)
 
-/-- Let C have zero morphisms and finite limits, and let f : K ⟶ L be a map of cochain complexes
+/-- Let C have zero morphisms and equalizers, and let f : K ⟶ L be a map of cochain complexes
 indexed by ℕ. If kernel f and K have homology in degree 1 and f.f 1 = f.f 0 = 0, the kernel
 inclusion induces an isomorphism H¹(kernel f) ≅ H¹(K). -/
 def kernelHomologyOneIso [(kernel f).HasHomology 1] [K.HasHomology 1]

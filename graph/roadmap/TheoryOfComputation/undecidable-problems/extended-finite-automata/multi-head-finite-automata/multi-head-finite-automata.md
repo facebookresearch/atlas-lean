@@ -4,12 +4,15 @@ A $k$-head finite automaton is a finite automaton whose $k$ read-only heads move
 end markers; it is one-way if no head ever moves left, and deterministic if each situation allows at most one move.
 
 Let $k \ge 1$. A *nondeterministic two-way $k$-head finite automaton* is a tuple
-$M = \langle S, A, k, \delta, \rhd, \lhd, s_0, F \rangle$ with a finite set $S$ of states, an input alphabet $A$, end markers
-$\rhd, \lhd \notin A$, an initial state $s_0 \in S$, a set $F \subseteq S$ of accepting states, and a partial transition function
-$\delta$ from $S \times (A \cup \{\rhd, \lhd\})^k$ to subsets of $S \times \{-1, 0, 1\}^k$, such that no head moves left of
-$\rhd$ or right of $\lhd$. On input $w = a_1 \cdots a_n$ the tape contains $\rhd w \lhd$; a configuration is $(w, s, p)$ with
-$p \in \{0, \dots, n + 1\}^k$ the head positions, the initial configuration is $(w, s_0, (1, \dots, 1))$, and
-$(w, s, p) \vdash (w, s', p + d)$ whenever $(s', d) \in \delta(s, (a_{p_1}, \dots, a_{p_k}))$, with $a_0 = \rhd$ and
+$M = \langle S, A, k, \delta, \rhd, \lhd, s_0, F \rangle$ with a finite set $S$ of states, a finite input alphabet $A$,
+distinct end markers $\rhd, \lhd \notin A$, an initial state $s_0 \in S$, a set $F \subseteq S$ of accepting states, and a
+partial transition function $\delta$ from $S \times (A \cup \{\rhd, \lhd\})^k$ to subsets of $S \times \{-1, 0, 1\}^k$,
+such that no head moves left of $\rhd$ or right of $\lhd$. The empty set of moves represents an undefined transition.
+
+On input $w = a_1 \cdots a_n$ the tape contains $\rhd w \lhd$; a configuration is $(w, s, p)$ with
+$p \in \{0, \dots, n + 1\}^k$ the head positions. The initial configuration is $(w, s_0, (1, \dots, 1))$, so all heads
+start on $\lhd$ when $w$ is empty. A step
+$(w, s, p) \vdash (w, s', p + d)$ is possible exactly when $(s', d) \in \delta(s, (a_{p_1}, \dots, a_{p_k}))$, with $a_0 = \rhd$ and
 $a_{n+1} = \lhd$. The automaton halts when $\delta$ is undefined, and
 
 $$
@@ -22,14 +25,6 @@ $\mathscr{L}(X)$ is the family of languages accepted by automata of class $X$.
 
 One head gives exactly the regular languages. In the one-way case $k + 1$ heads accept strictly more than $k$ heads, both
 deterministically and nondeterministically (Yao and Rivest); two-way multi-head automata characterize logarithmic space.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

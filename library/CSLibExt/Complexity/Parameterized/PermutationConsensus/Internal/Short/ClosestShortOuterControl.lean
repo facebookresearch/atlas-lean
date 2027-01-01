@@ -240,14 +240,22 @@ private theorem st_put (s : Data) (p : Part) (v : List Bool) :
   | _ => cases p <;> rfl
 
 omit [Fintype J] [DecidableEq A] in
-private theorem st_input (s : Data) (x : List Bool) :
-    update (st P s) .input x = st P {s with input := x} := by
-  funext k
-  cases k with
-  | scan j => cases j <;> rfl
-  | setup j => cases j <;> rfl
-  | child j => cases j with | gen k => cases k <;> rfl | pre k => cases k <;> rfl
-  | _ => rfl
+private theorem st_boundary_updates (s : Data) (x : List Bool) :
+    update (st P s) .input x = st P {s with input := x} ∧
+    update (st P s) allowanceKey x = st P {s with allow := x} ∧
+    update (st P s) .ctxRev x = st P {s with rev := x} ∧
+    update (st P s) maskKey x = st P {s with mask := x} ∧
+    update (st P s) contextKey x = st P {s with ctx := x} ∧
+    update (st P s) output x = st P {s with out := x} := by
+  simp only [funext_iff, ← forall_and]
+  intro k
+  cases k
+  case' scan j => cases j
+  case' setup j => cases j
+  case' child j => cases j
+  case' child.gen j => cases j
+  case' child.pre j => cases j
+  all_goals exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem parse_one (s : Data) (p : Part) (x r : List Bool) (v : Bool)
     (hs : s.input = delimit x ++ r) (he : st P s (parseKey P p) = []) :
@@ -257,7 +265,7 @@ private theorem parse_one (s : Data) (p : Part) (x r : List Bool) (v : Bool)
     x r (st P s) v hs rfl
   change RunLe (prog P) _ _ ⟨some (parseExit p), v',
     update (update (st P s) .input r) (parseKey P p) (x ++ st P s (parseKey P p))⟩ at hr
-  rw [st_input, he, List.append_nil, st_put] at hr
+  simp only [st_boundary_updates, he, List.append_nil, st_put] at hr
   exact ⟨v', hr⟩
 
 /- Boundary immediately after parsing the canonical inputs of a local outer call. -/
@@ -369,56 +377,6 @@ theorem cleanup (s : Data) (b v : Bool) :
       · simp [cleanKeys, hk]
   exact he ▸ hr
 
-omit [Fintype J] [DecidableEq A] in
-private theorem st_allow (s : Data) (x : List Bool) :
-    update (st P s) allowanceKey x = st P {s with allow := x} := by
-  funext k
-  cases k with
-  | scan j => cases j <;> rfl
-  | setup j => cases j <;> rfl
-  | child j => cases j with | gen j => cases j <;> rfl | pre j => cases j <;> rfl
-  | _ => rfl
-
-omit [Fintype J] [DecidableEq A] in
-private theorem st_rev (s : Data) (x : List Bool) :
-    update (st P s) .ctxRev x = st P {s with rev := x} := by
-  funext k
-  cases k with
-  | scan j => cases j <;> rfl
-  | setup j => cases j <;> rfl
-  | child j => cases j with | gen j => cases j <;> rfl | pre j => cases j <;> rfl
-  | _ => rfl
-
-omit [Fintype J] [DecidableEq A] in
-private theorem st_mask (s : Data) (x : List Bool) :
-    update (st P s) maskKey x = st P {s with mask := x} := by
-  funext k
-  cases k with
-  | scan j => cases j <;> rfl
-  | setup j => cases j <;> rfl
-  | child j => cases j with | gen j => cases j <;> rfl | pre j => cases j <;> rfl
-  | _ => rfl
-
-omit [Fintype J] [DecidableEq A] in
-private theorem st_ctx (s : Data) (x : List Bool) :
-    update (st P s) contextKey x = st P {s with ctx := x} := by
-  funext k
-  cases k with
-  | scan j => cases j <;> rfl
-  | setup j => cases j <;> rfl
-  | child j => cases j with | gen j => cases j <;> rfl | pre j => cases j <;> rfl
-  | _ => rfl
-
-omit [Fintype J] [DecidableEq A] in
-private theorem st_out (s : Data) (x : List Bool) :
-    update (st P s) output x = st P {s with out := x} := by
-  funext k
-  cases k with
-  | scan j => cases j <;> rfl
-  | setup j => cases j <;> rfl
-  | child j => cases j with | gen j => cases j <;> rfl | pre j => cases j <;> rfl
-  | _ => rfl
-
 /- An exhausted residual budget skips straight to cleanup. -/
 theorem fuel_zero (s : Data) (v : Bool) (h : s.input = []) :
     RunLe (prog P) 1 ⟨some .fuel, v, st P s⟩ ⟨some (.clean false), false, st P s⟩ := by
@@ -439,7 +397,7 @@ theorem fuel_run (w x y : List Bool) (d r : ℕ) (v : Bool) :
   have first : RunLe (prog P) 1 ⟨some .fuel, v, st P s⟩ ⟨some .copyR, false, st P s₁⟩ := by
     apply (Run.single ?_).le le_rfl
     have he : update (update (st P s) .input (cnt true r)) allowanceKey [true] = st P s₁ := by
-      rw [st_input, st_allow]
+      simp only [st_boundary_updates]
       rfl
     exact congrArg (fun S => (⟨some (Lab.copyR : Lab A), false, S⟩ : TM2.Cfg _ (Lab A) Bool)) he
   have h₁ := copy_run (M := prog P) (a := K.input) (b := allowanceKey) (t := K.copyTmp)
@@ -447,7 +405,7 @@ theorem fuel_run (w x y : List Bool) (d r : ℕ) (v : Bool) :
     (by simp) (by simp) (by simp) (st P s₁) false rfl
   change RunLe (prog P) (2 * (cnt true r).length + 2) _
     ⟨some .copyD, false, update (st P s₁) allowanceKey (cnt true r ++ [true])⟩ at h₁
-  rw [st_allow, List.length_replicate] at h₁
+  simp only [st_boundary_updates, List.length_replicate] at h₁
   have h₁' : RunLe (prog P) (2 * r + 2) ⟨some .copyR, false, st P s₁⟩
       ⟨some .copyD, false, st P s₂⟩ := by
     have ha : cnt true r ++ [true] = cnt true (r + 1) := by
@@ -463,7 +421,7 @@ theorem fuel_run (w x y : List Bool) (d r : ℕ) (v : Bool) :
   change RunLe (prog P) (2 * (cnt true d).length + 2) _
     ⟨some (.setup ClosestShortSetup.start), false,
       update (st P s₂) allowanceKey (cnt true d ++ cnt true (r + 1))⟩ at h₂
-  rw [st_allow, List.length_replicate, List.replicate_append_replicate] at h₂
+  simp only [st_boundary_updates, List.length_replicate, List.replicate_append_replicate] at h₂
   have h₂' : RunLe (prog P) (2 * d + 2) ⟨some .copyD, false, st P s₂⟩
       ⟨some (.setup ClosestShortSetup.start), false, st P t⟩ := h₂
   exact ((first.trans h₁').trans h₂').mono (by omega)
@@ -502,10 +460,9 @@ theorem setup_run {n : ℕ} (x y : Equiv.Perm (Fin n)) (b : ℕ) (s : Data) (v :
   have hin := agree_setup P s _ _ b hx hy hb
   rw [hm] at hin
   have hout := agree_setup P {s with mask := m} _ _ b hx hy hb
-  have hf : Frame (setupEmb P) (st P s) (st P {s with mask := m}) := by
-    intro k hk
-    have hn : k ≠ maskKey := (hk (.near .output)).symm
-    rw [← st_mask P s, update_of_ne hn]
+  have hf : Frame (setupEmb P) (st P s) (update (st P s) maskKey m) :=
+    Frame.update (E := setupEmb P) (st P s) (.near .output) m
+  simp only [st_boundary_updates] at hf
   have ht := embed_to (M := prog P) (embeds_setup P) hr hin hout hf
   refine ⟨v', ?_⟩
   by_cases h : ok <;> simpa [m, ok, h, setupLabel] using ht
@@ -527,7 +484,7 @@ theorem context_run (s : Data) (v : Bool) (hr : s.rev = []) (hc : s.ctx = []) :
     (self := .ctxRows) (next := .ctxRadius) rfl (by simp) (st P s) v
   change RunLe (prog P) (s.rows.length + 1) _ ⟨some .ctxRadius, false,
     update (update (st P s) (parseKey P .rows) []) .ctxRev (a ++ s.rev)⟩ at h₁
-  rw [st_put, st_rev, hr, List.append_nil] at h₁
+  simp only [st_put, st_boundary_updates, hr, List.append_nil] at h₁
   have h₁' : RunLe (prog P) (s.rows.length + 1) ⟨some .ctxRows, v, st P s⟩
       ⟨some .ctxRadius, false, st P s₁⟩ := h₁
   have h₂ := StackFrames.emit_word (M := prog P) (a := radiusKey P) (b := K.ctxRev)
@@ -537,7 +494,7 @@ theorem context_run (s : Data) (v : Bool) (hr : s.rev = []) (hc : s.ctx = []) :
   rw [hrad] at h₂
   change RunLe (prog P) (s.radius.length + 1) _ ⟨some .ctxBack, false,
     update (update (st P s₁) (parseKey P .radius) []) .ctxRev b⟩ at h₂
-  rw [st_put, st_rev] at h₂
+  simp only [st_put, st_boundary_updates] at h₂
   have h₂' : RunLe (prog P) (s.radius.length + 1) ⟨some .ctxRadius, false, st P s₁⟩
       ⟨some .ctxBack, false, st P s₂⟩ := h₂
   obtain ⟨v', h₃⟩ := move_run (M := prog P) (a := K.ctxRev) (b := contextKey)
@@ -545,7 +502,7 @@ theorem context_run (s : Data) (v : Bool) (hr : s.rev = []) (hc : s.ctx = []) :
     (st P s₂) false
   change RunLe (prog P) (b.length + 1) _ ⟨some (.child ClosestShortChildrenWithContext.start),
     v', update (update (st P s₂) .ctxRev []) contextKey (b.reverse ++ s.ctx)⟩ at h₃
-  rw [st_rev, st_ctx, hc, List.append_nil] at h₃
+  simp only [st_boundary_updates, hc, List.append_nil] at h₃
   have hb : b.reverse = delimit s.rows ++ delimit s.radius := by
     simp [b, a, List.reverse_append]
   rw [hb] at h₃
@@ -594,10 +551,9 @@ theorem generate_run (s : Data) (m : List Bool) (row : List ℕ) (c : List Bool)
   have h₁ := agree_child P s m (bitEncode row) c r hi hx hm hc
   rw [ho] at h₁
   have h₂ := agree_child P {s with out := out} m (bitEncode row) c r hi hx hm hc
-  have hf : Frame (childEmb P) (st P s) (st P {s with out := out}) := by
-    intro k hk
-    have hn : k ≠ output := (hk ClosestShortChildrenWithContext.outputStack).symm
-    rw [← st_out P s, update_of_ne hn]
+  have hf : Frame (childEmb P) (st P s) (update (st P s) output out) :=
+    Frame.update (E := childEmb P) (st P s) ClosestShortChildrenWithContext.outputStack out
+  simp only [st_boundary_updates] at hf
   exact ⟨v', embed_to (M := prog P) (embeds_child P) hr h₁ h₂ hf⟩
 
 /- The fixed context's encoded size. -/

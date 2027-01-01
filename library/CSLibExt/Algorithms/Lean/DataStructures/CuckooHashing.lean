@@ -146,23 +146,13 @@ private theorem stored_update1_elim (table : CuckooHashing K V m h1 h2) (s : Fin
     (a : Option (K × V)) {key : K} {value : V}
     (stored : Stored (⟨table.table1.set s.val a s.isLt, table.table2⟩ : CuckooHashing K V m h1 h2) key value) :
     a = some (key, value) ∨ Stored table key value := by
-  rcases stored with ⟨i, hi⟩ | ⟨i, hi⟩
-  · by_cases same : s = i
-    · subst i
-      exact Or.inl (by rw [get_set_self] at hi; exact hi)
-    · exact Or.inr (Or.inl ⟨i, by rwa [get_set_ne table.table1 s i a same] at hi⟩)
-  · exact Or.inr (Or.inr ⟨i, hi⟩)
+  grind [Stored, get_set]
 
 private theorem stored_update2_elim (table : CuckooHashing K V m h1 h2) (s : Fin m)
     (a : Option (K × V)) {key : K} {value : V}
     (stored : Stored (⟨table.table1, table.table2.set s.val a s.isLt⟩ : CuckooHashing K V m h1 h2) key value) :
     a = some (key, value) ∨ Stored table key value := by
-  rcases stored with ⟨i, hi⟩ | ⟨i, hi⟩
-  · exact Or.inr (Or.inl ⟨i, hi⟩)
-  · by_cases same : s = i
-    · subst i
-      exact Or.inl (by rw [get_set_self] at hi; exact hi)
-    · exact Or.inr (Or.inr ⟨i, by rwa [get_set_ne table.table2 s i a same] at hi⟩)
+  grind [Stored, get_set]
 
 private theorem stored_update1_of_stored_ne (table : CuckooHashing K V m h1 h2) (s : Fin m)
     (a : Option (K × V)) {key : K} {value : V} (stored : Stored table key value)
@@ -185,30 +175,12 @@ private theorem stored_update2_of_stored_ne (table : CuckooHashing K V m h1 h2) 
 private theorem valid_update1 (table : CuckooHashing K V m h1 h2) (key : K) (value : V)
     (valid : Valid table) :
     Valid (⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt, table.table2⟩ : CuckooHashing K V m h1 h2) := by
-  constructor
-  · intro i otherKey otherValue occupied
-    by_cases same : h1 key = i
-    · subst i
-      rw [get_set_self] at occupied
-      simp only [Option.some.injEq, Prod.mk.injEq] at occupied
-      exact congrArg h1 occupied.1
-    · rw [get_set_ne table.table1 (h1 key) i (some (key, value)) same] at occupied
-      exact valid.1 i otherKey otherValue occupied
-  · exact valid.2
+  grind [Valid, get_set]
 
 private theorem valid_update2 (table : CuckooHashing K V m h1 h2) (key : K) (value : V)
     (valid : Valid table) :
     Valid (⟨table.table1, table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ : CuckooHashing K V m h1 h2) := by
-  constructor
-  · exact valid.1
-  · intro i otherKey otherValue occupied
-    by_cases same : h2 key = i
-    · subst i
-      rw [get_set_self] at occupied
-      simp only [Option.some.injEq, Prod.mk.injEq] at occupied
-      exact congrArg h2 occupied.1
-    · rw [get_set_ne table.table2 (h2 key) i (some (key, value)) same] at occupied
-      exact valid.2 i otherKey otherValue occupied
+  grind [Valid, get_set]
 
 /--
 **The empty cuckoo hash table satisfies the placement invariant.** For any hash functions
@@ -216,31 +188,12 @@ $h_1, h_2$ into $m$ slots, the empty cuckoo hash table, with every slot of both 
 satisfies the placement invariant.
 -/
 public theorem valid_empty : Valid (empty : CuckooHashing K V m h1 h2) := by
-  constructor
-  · intro i _ _ occupied
-    have vacant : (empty : CuckooHashing K V m h1 h2).table1.get i = none :=
-      get_replicate i
-    rw [vacant] at occupied
-    simp at occupied
-  · intro i _ _ occupied
-    have vacant : (empty : CuckooHashing K V m h1 h2).table2.get i = none :=
-      get_replicate i
-    rw [vacant] at occupied
-    simp at occupied
+  simp [Valid, empty, get_replicate]
 
 /-- **The empty cuckoo hash table is key-deterministic.** No key is stored with two different
 values in the empty cuckoo hash table, vacuously. -/
 public theorem keyDet_empty : KeyDet (empty : CuckooHashing K V m h1 h2) := by
-  intro _ _ _ stored _
-  rcases stored with ⟨i, hi⟩ | ⟨i, hi⟩
-  · have vacant : (empty : CuckooHashing K V m h1 h2).table1.get i = none :=
-      get_replicate i
-    rw [vacant] at hi
-    simp at hi
-  · have vacant : (empty : CuckooHashing K V m h1 h2).table2.get i = none :=
-      get_replicate i
-    rw [vacant] at hi
-    simp at hi
+  simp [KeyDet, Stored, empty, get_replicate]
 
 /--
 **Cuckoo eviction loop.** The eviction loop takes a cuckoo hash table with hash functions $h_1$
@@ -474,14 +427,7 @@ public theorem lookup_eq_some_of_table2 (table : CuckooHashing K V m h1 h2) (key
     (value : V) (atSlot : table.table2.get (h2 key) = some (key, value))
     (notFirst : ∀ v₁, table.table1.get (h1 key) ≠ some (key, v₁)) :
     lookup table key = some value := by
-  cases first : table.table1.get (h1 key) with
-  | none => simp [lookup, first, atSlot]
-  | some pair =>
-      obtain ⟨k₁, v₁⟩ := pair
-      by_cases same : k₁ = key
-      · exact absurd (by rw [first, same] : table.table1.get (h1 key) = some (key, v₁))
-          (notFirst v₁)
-      · simp [lookup, first, atSlot, same]
+  grind [lookup]
 
 /--
 **Soundness of cuckoo lookup.** Let $T$ be a cuckoo hash table with hash functions $h_1$ and $h_2$,
@@ -490,32 +436,7 @@ $k \mapsto v$ is stored in some slot of the first or the second table of $T$.
 -/
 public theorem lookup_sound (table : CuckooHashing K V m h1 h2) (key : K) (value : V)
     (found : lookup table key = some value) : Stored table key value := by
-  cases first : table.table1.get (h1 key) with
-  | none =>
-      cases second : table.table2.get (h2 key) with
-      | none => simp [lookup, first, second] at found
-      | some pair =>
-          obtain ⟨k₂, v₂⟩ := pair
-          by_cases same : k₂ = key
-          · have hv : v₂ = value := by
-              simpa [lookup, first, second, same] using found
-            exact Or.inr ⟨h2 key, by rw [second, same, hv]⟩
-          · simp [lookup, first, second, same] at found
-  | some pair =>
-      obtain ⟨k₁, v₁⟩ := pair
-      by_cases same : k₁ = key
-      · have hv : v₁ = value := by
-          simpa [lookup, first, same] using found
-        exact Or.inl ⟨h1 key, by rw [first, same, hv]⟩
-      · cases second : table.table2.get (h2 key) with
-        | none => simp [lookup, first, second, same] at found
-        | some pair₂ =>
-            obtain ⟨k₂, v₂⟩ := pair₂
-            by_cases same₂ : k₂ = key
-            · have hv : v₂ = value := by
-                simpa [lookup, first, second, same, same₂] using found
-              exact Or.inr ⟨h2 key, by rw [second, same₂, hv]⟩
-            · simp [lookup, first, second, same, same₂] at found
+  grind [lookup, Stored]
 
 omit [DecidableEq K] in
 private theorem stored_at_hash (table : CuckooHashing K V m h1 h2) (valid : Valid table)
@@ -541,30 +462,7 @@ stores each key with at most one value, it is $v$.
 public theorem lookup_isSome_of_stored (table : CuckooHashing K V m h1 h2)
     (valid : Valid table) (key : K) (value : V) (stored : Stored table key value) :
     (lookup table key).isSome := by
-  rcases stored_at_hash table valid key value stored with atFirst | atSecond
-  · rw [lookup_eq_some_of_table1 table key value atFirst]
-    rfl
-  · cases first : table.table1.get (h1 key) with
-    | none =>
-        rw [lookup_eq_some_of_table2 table key value atSecond (by
-          intro v₁ hv
-          rw [first] at hv
-          simp at hv)]
-        rfl
-    | some pair =>
-        obtain ⟨k₁, v₁⟩ := pair
-        by_cases same : k₁ = key
-        · have atFirst : table.table1.get (h1 key) = some (key, v₁) := by
-            rw [first, same]
-          rw [lookup_eq_some_of_table1 table key v₁ atFirst]
-          rfl
-        · have notFirst : ∀ v₁', table.table1.get (h1 key) ≠ some (key, v₁') := by
-            intro v₁' hv
-            rw [first] at hv
-            simp only [Option.some.injEq, Prod.mk.injEq] at hv
-            exact same hv.1
-          rw [lookup_eq_some_of_table2 table key value atSecond notFirst]
-          rfl
+  grind [lookup, stored_at_hash table valid key value stored]
 
 /-- **Under the placement invariant and key determinism, cuckoo lookup finds every stored binding.**
 Let $T$ be a cuckoo hash table that satisfies the placement invariant and is key-deterministic. For
@@ -574,28 +472,9 @@ public theorem lookup_eq_some_of_stored (table : CuckooHashing K V m h1 h2)
     (valid : Valid table) (det : KeyDet table) (key : K) (value : V)
     (stored : Stored table key value) :
     lookup table key = some value := by
-  rcases stored_at_hash table valid key value stored with atFirst | atSecond
-  · exact lookup_eq_some_of_table1 table key value atFirst
-  · cases first : table.table1.get (h1 key) with
-    | none =>
-        exact lookup_eq_some_of_table2 table key value atSecond (by
-          intro v₁ hv
-          rw [first] at hv
-          simp at hv)
-    | some pair =>
-        obtain ⟨k₁, v₁⟩ := pair
-        by_cases same : k₁ = key
-        · have atFirst : table.table1.get (h1 key) = some (key, v₁) := by
-            rw [first, same]
-          have storedFirst : Stored table key v₁ := Or.inl ⟨h1 key, atFirst⟩
-          have equal : v₁ = value := det key v₁ value storedFirst stored
-          rw [lookup_eq_some_of_table1 table key v₁ atFirst, equal]
-        · have notFirst : ∀ v₁', table.table1.get (h1 key) ≠ some (key, v₁') := by
-            intro v₁' hv
-            rw [first] at hv
-            simp only [Option.some.injEq, Prod.mk.injEq] at hv
-            exact same hv.1
-          exact lookup_eq_some_of_table2 table key value atSecond notFirst
+  obtain ⟨other, found⟩ := Option.isSome_iff_exists.mp
+    (lookup_isSome_of_stored table valid key value stored)
+  rw [found, det key other value (lookup_sound table key other found) stored]
 
 /-- **Under the placement invariant and key determinism, cuckoo lookup finds exactly the stored
 bindings.** Let $T$ be a cuckoo hash table that satisfies the placement invariant and is
@@ -673,35 +552,7 @@ private theorem stored_replace1_elim (table : CuckooHashing K V m h1 h2)
         table.table2.set (h2 key).val none (h2 key).isLt
       else table.table2⟩ : CuckooHashing K V m h1 h2) other otherValue) :
     (other = key ∧ otherValue = value) ∨ (Stored table other otherValue ∧ other ≠ key) := by
-  rcases stored with ⟨i, hi⟩ | ⟨i, hi⟩
-  · by_cases same : h1 key = i
-    · subst i
-      rw [get_set_self] at hi
-      have h := Prod.mk.inj (Option.some.inj hi)
-      exact Or.inl ⟨h.1.symm, h.2.symm⟩
-    · rw [get_set_ne table.table1 (h1 key) i _ same] at hi
-      by_cases hother : other = key
-      · subst hother
-        exact absurd (valid.1 i _ _ hi).symm same
-      · exact Or.inr ⟨Or.inl ⟨i, hi⟩, hother⟩
-  · by_cases dup : slotHasKey (table.table2.get (h2 key)) key = true
-    · rw [ite_eq_left dup] at hi
-      by_cases same : h2 key = i
-      · subst i
-        rw [get_set_self] at hi
-        simp at hi
-      · rw [get_set_ne table.table2 (h2 key) i none same] at hi
-        by_cases hother : other = key
-        · subst hother
-          exact absurd (valid.2 i _ _ hi).symm same
-        · exact Or.inr ⟨Or.inr ⟨i, hi⟩, hother⟩
-    · rw [ite_eq_right dup] at hi
-      by_cases hother : other = key
-      · subst hother
-        have hi2 : i = h2 other := valid.2 i _ _ hi
-        subst hi2
-        exact absurd (slotHasKey_iff.mpr ⟨otherValue, hi⟩) dup
-      · exact Or.inr ⟨Or.inr ⟨i, hi⟩, hother⟩
+  grind [Stored, Valid, get_set, slotHasKey_iff]
 
 private theorem stored_replace2_elim (table : CuckooHashing K V m h1 h2)
     (valid : Valid table) (key : K) (value : V)
@@ -711,23 +562,7 @@ private theorem stored_replace2_elim (table : CuckooHashing K V m h1 h2)
       table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ :
       CuckooHashing K V m h1 h2) other otherValue) :
     (other = key ∧ otherValue = value) ∨ (Stored table other otherValue ∧ other ≠ key) := by
-  rcases stored with ⟨i, hi⟩ | ⟨i, hi⟩
-  · by_cases hother : other = key
-    · subst hother
-      have hi2 : i = h1 other := valid.1 i _ _ hi
-      subst hi2
-      exact absurd (slotHasKey_iff.mpr ⟨otherValue, hi⟩) hasFirst
-    · exact Or.inr ⟨Or.inl ⟨i, hi⟩, hother⟩
-  · by_cases same : h2 key = i
-    · subst i
-      rw [get_set_self] at hi
-      have h := Prod.mk.inj (Option.some.inj hi)
-      exact Or.inl ⟨h.1.symm, h.2.symm⟩
-    · rw [get_set_ne table.table2 (h2 key) i _ same] at hi
-      by_cases hother : other = key
-      · subst hother
-        exact absurd (valid.2 i _ _ hi).symm same
-      · exact Or.inr ⟨Or.inr ⟨i, hi⟩, hother⟩
+  grind [Stored, Valid, get_set, slotHasKey_iff]
 
 /--
 **The three outcomes of a successful cuckoo insertion.** Suppose inserting the binding
@@ -755,14 +590,7 @@ private theorem insert_cases (table : CuckooHashing K V m h1 h2) (key : K) (valu
     (¬ slotHasKey (table.table1.get (h1 key)) key = true ∧
       ¬ slotHasKey (table.table2.get (h2 key)) key = true ∧
       insertAux table (key, value) true fuel = some updated) := by
-  by_cases hasFirst : slotHasKey (table.table1.get (h1 key)) key = true
-  · rw [insert, ite_eq_left hasFirst] at inserted
-    exact Or.inl ⟨hasFirst, (Option.some.inj inserted).symm⟩
-  · by_cases hasSecond : slotHasKey (table.table2.get (h2 key)) key = true
-    · rw [insert, ite_eq_right hasFirst, ite_eq_left hasSecond] at inserted
-      exact Or.inr (Or.inl ⟨hasFirst, hasSecond, (Option.some.inj inserted).symm⟩)
-    · rw [insert, ite_eq_right hasFirst, ite_eq_right hasSecond] at inserted
-      exact Or.inr (Or.inr ⟨hasFirst, hasSecond, inserted⟩)
+  grind [insert]
 
 /--
 **Cuckoo insertion stores the inserted binding.** Let $T$ be a cuckoo hash table with hash

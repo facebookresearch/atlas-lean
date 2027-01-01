@@ -1,21 +1,22 @@
 # Interactive device state machines
 
-An interactive system model is a finite labelled transition system with states $Q$, an initial state $q_0$, a finite set $\Sigma$ of user
-actions and a transition relation $\to\ \subseteq Q \times \Sigma \times Q$ (deterministic when it is the graph of a partial function
-$Q \times \Sigma \to Q$), together with an observation map $\mathrm{obs} : Q \to \mathrm{Disp}$ giving what is displayed in each state, and
-optionally a mode map $\mathrm{mode} : Q \to M$. It is a labelled transition system with an observation map added. It makes no claim about
-human cognition.
+Let $Q$ be a finite set of device states, $q_0\in Q$ the initial state and $\Sigma$ a finite alphabet of events. The device has a labelled transition relation $T\subseteq Q\times\Sigma\times Q$ and a display map $\mathrm{obs}:Q\to D$. Here $D$ is the display alphabet and $\mathrm{obs}(q)$ is what the device shows in state $q$. Different states may give the same reading.
 
-## Expansion
+Write $q\xrightarrow{a}r$ for $(q,a,r)\in T$: event $a$ can take the device from $q$ to $r$. For a device operated solely by user actions, these actions are the labels. In an automated device the labels can also include events that occur without a user action.
 
-This node states a precise definition.
+The machine is *deterministic* if for each $q\in Q$ and $a\in\Sigma$ there is at most one such $r$. The transition relation is then the graph of a partial function on $Q\times\Sigma$: an event need not be enabled in every state. At a state with no outgoing edges this condition is vacuous.
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+## Depends on
 
-- Statement prerequisite: Labelled transition system.
+- [Transition systems for operational semantics](../programming-language-semantics/the-imp-language/operational-semantics-of-imp/transition-systems-for-operational-semantics.md)
+- [Finite set](../../SetTheory/finite-sets/finite-set.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
-- H. Thimbleby, *User Interface Design With Matrix Algebra*, ACM Trans. Comput.-Hum. Interact. 11(2) (2004), 181–236, §2.3 (interactive devices as finite state machines whose transitions are labelled by user actions; nondeterministic machines in the Appendix). <https://citeseerx.ist.psu.edu/document?doi=f5f87ecf5b9482b065e01f3eb0758ed7dfdd7882&repid=rep1&type=pdf>
-- M. Heymann and A. Degani, *Constructing Human-Automation Interfaces: A Formal Approach*, HCI-Aero 2002, the transmission example (a machine model whose states are grouped into modes, and the display shown to the user). <https://cdn.aaai.org/HCI/2002/HCI02-019.pdf>
-- Formal methods in HCI (chapter) — Alan Dix (hcibook.com author page). <https://www.hcibook.com/alan/papers/formal-chapter-95/> Background reference.
+- G. de A. Gleizer, K. Madnani and M. Mazo Jr., [*A Simpler Alternative: Minimizing Transition Systems Modulo Alternating Simulation Equivalence*](https://arxiv.org/pdf/2203.01672v1), arXiv:2203.01672v1 (2022), §2.1, PDF p. 2: finite systems with observations, initialisation at one state and determinism for enabled actions. The [arXiv listing](https://arxiv.org/abs/2203.01672) records acceptance at HSCC 2022. [Proceedings version](https://doi.org/10.1145/3501710.3519534) (not read; unverified).
+- M. Heymann and A. Degani, [*Constructing Human-Automation Interfaces: A Formal Approach*](https://cdn.aaai.org/HCI/2002/HCI02-019.pdf), HCI-Aero 2002, pp. 120–121, Figures 1–2: user and automatic events and a display that hides internal states.
+- Background on buttons as labels and the visible image of a state: H. Thimbleby, [*User Interface Design with Matrix Algebra*](https://harold.thimbleby.net/matrixweb/tochimat.pdf), February 2004 working paper, Appendix B, pp. 54–55 and Appendix C, pp. 57–58. Journal version, ACM Transactions on Computer-Human Interaction 11(2) (2004), pp. 181–236, §2.3 and Appendix (not read; unverified).

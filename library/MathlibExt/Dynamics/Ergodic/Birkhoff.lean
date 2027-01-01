@@ -361,16 +361,12 @@ theorem dick_sum_out {α : Type*} [MeasurableSpace α]
   apply Set.indicator_of_notMem
   exact fun hmem => hx ((hiter k x).mp hmem)
 
-private theorem dick_null
+theorem setIntegral_dickSet_sub_nonneg
     {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ]
-    [IsProbabilityMeasure μ]
-    {T : α → α} (hT : Ergodic T μ)
-    {g : α → ℝ} (hg : Measurable g) (hgi : Integrable g μ)
-    {c : ℝ} (hc : ∫ y, g y ∂μ < c) :
-    μ (DickSet T g c) = 0 := by
-  have hmp := hT.toMeasurePreserving
+    {T : α → α} (hmp : MeasurePreserving T μ μ)
+    {g : α → ℝ} (hg : Measurable g) (hgi : Integrable g μ) (c : ℝ) :
+    0 ≤ ∫ x in DickSet T g c, (g x - c) ∂μ := by
   have hDmeas : MeasurableSet (DickSet T g c) := dick_measurable hmp hg c
-  have hinv : T ⁻¹' DickSet T g c = DickSet T g c := dick_inv
   have hiter : ∀ (k : ℕ) (x : α),
       (T^[k] x ∈ DickSet T g c) ↔ (x ∈ DickSet T g c) := fun k x => dick_iter k x
   set hfun : α → ℝ := (DickSet T g c).indicator (fun y => g y - c) with hfundef
@@ -414,7 +410,19 @@ private theorem dick_null
     filter_upwards with x
     intro hx
     exact Set.indicator_of_mem hx _
-  rw [hcongr] at hmax
+  rwa [hcongr] at hmax
+
+private theorem dick_null
+    {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ]
+    [IsProbabilityMeasure μ]
+    {T : α → α} (hT : Ergodic T μ)
+    {g : α → ℝ} (hg : Measurable g) (hgi : Integrable g μ)
+    {c : ℝ} (hc : ∫ y, g y ∂μ < c) :
+    μ (DickSet T g c) = 0 := by
+  have hmp := hT.toMeasurePreserving
+  have hDmeas : MeasurableSet (DickSet T g c) := dick_measurable hmp hg c
+  have hinv : T ⁻¹' DickSet T g c = DickSet T g c := dick_inv
+  have hmax := setIntegral_dickSet_sub_nonneg hmp hg hgi c
   rcases hT.toPreErgodic.measure_self_or_compl_eq_zero hDmeas.nullMeasurableSet
       (Filter.Eventually.of_forall (fun x => by rw [hinv])) with h0 | hc0
   · exact h0

@@ -13,7 +13,7 @@ import all CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitTotalTardinessMemNP
 /-!
 # Tests for the no-wait open-shop verifier
 
-Exercise the actual checks on bit strings, including the successor and suffix-sum checks.
+Exercise the decoded verifier, including its successor and suffix-sum checks.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.O3UnitChainsNoWaitTotalTardinessMemNP
@@ -26,21 +26,21 @@ example : o3UnitChainsNoWaitTotalTardinessDec ∈ Cslib.Complexity.NP :=
   o3UnitChainsNoWaitTotalTardiness_mem_NP
 
 -- No jobs require only the initial index and no rows. Truncating the instance fails.
-example : verify (bitEncode (([], [], 0) : F3UnitChainsLateJobsInstance), certificate 0 []) =
-    true := by decide +kernel
-example : verify ([true], certificate 0 []) = false := by decide +kernel
+example : verify (([], [], 0), certificate 0 []) = true := by decide +kernel
+example : (bitDecode (α := F3UnitChainsLateJobsInstance) [true]).any
+    (fun i => verify (i, certificate 0 [])) = false := by decide +kernel
 
 -- The one-bit payload [false] decodes to 2, a noncanonical budget for a single late job.
-example : verify (delimit (bitEncode ([1] : List ℕ)) ++ (delimit [] ++ [false]),
-    certificate 1 (bitEncode ([[0, 1, 0, 2, 3, 2, 3, 2]] : List (List ℕ)))) = true := by
-  decide +kernel
+example : (bitDecode (α := F3UnitChainsLateJobsInstance)
+    (delimit (bitEncode ([1] : List ℕ)) ++ (delimit [] ++ [false]))).any
+    (fun i => verify (i, certificate 1 [[0, 1, 0, 2, 3, 2, 3, 2]])) = true := by decide +kernel
 
 -- Jobs with due dates 2 and 4 run back to back in chain order. Their tardinesses are 1 and 2.
-private def chain (a : List (ℕ × ℕ)) (k : ℕ) :=
-  bitEncode (([2, 4], a, k) : F3UnitChainsLateJobsInstance)
+private def chain (a : List (ℕ × ℕ)) (k : ℕ) : F3UnitChainsLateJobsInstance :=
+  ([2, 4], a, k)
 
 private def rows (total : ℕ) :=
-  bitEncode [[0, 1, 2, 0, 3, 1, 3, total], [3, 5, 3, 4, 6, 2, 6, 2]]
+  [[0, 1, 2, 0, 3, 1, 3, total], [3, 5, 3, 4, 6, 2, 6, 2]]
 
 example : verify (chain [(0, 1)] 3, certificate 2 (rows 3)) = true := by decide +kernel
 

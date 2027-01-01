@@ -35,6 +35,6 @@ example : ∃ C : ℝ,
     rintro _ ⟨n, hn, rfl⟩
     exact ((hstep n hn).2.trans (hstep n hn).1).le
   have hC := Real.tendsto_atTop_csInf_of_antitoneOn_bddBelow_nat_Ici hanti hbdd
-  exact ⟨_, hC, gobelSequence_error_isBigO 2 2 le_rfl le_rfl _ hC (1 / 2) (by norm_num)⟩
+  exact ⟨_, hC, gobelSequence_error_isBigO 2 2 le_rfl le_rfl _ hC (1 / 2)⟩
 
 end MetaMathlibExt

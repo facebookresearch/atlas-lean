@@ -14,6 +14,12 @@ In a [trading network](trading-networks-with-transferable-utility.md), fix an ag
 ## Depends on
 
 - [Trading networks with transferable utility](trading-networks-with-transferable-utility.md)
+- [Feasible sets of contracts in a trading network](feasible-sets-of-contracts-in-a-trading-network.md)
+- [Contracts that involve an agent in a trading network](contracts-that-involve-an-agent-in-a-trading-network.md)
+- [Outcome of an arrangement in a trading network](outcome-of-an-arrangement-in-a-trading-network.md)
+- [Quasilinear utility in a trading network](quasilinear-utility-in-a-trading-network.md)
+- [Choice correspondence in a trading network](choice-correspondence-in-a-trading-network.md)
+- [Demand correspondence in a trading network](demand-correspondence-in-a-trading-network.md)
 
 ## Proof depends on
 

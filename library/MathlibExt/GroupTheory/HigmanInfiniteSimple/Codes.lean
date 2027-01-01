@@ -83,12 +83,7 @@ theorem ofFn_addr (T : PrefixTree) : List.ofFn T.addr = T.leaves := by
   simp [addr]
 
 theorem mem_leaves_iff {T : PrefixTree} {w : List Bool} : w ∈ T.leaves ↔ ∃ i, T.addr i = w := by
-  rw [List.mem_iff_getElem]
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨⟨n, by simpa using hn⟩, rfl⟩
-  · rintro ⟨i, rfl⟩
-    exact ⟨i, _, rfl⟩
+  rw [← ofFn_addr T, List.mem_ofFn]
 
 /- Every sequence begins with a leaf address of `T`. -/
 theorem exists_mem_leaves (T : PrefixTree) (p : Cantor) : ∃ w ∈ T.leaves, ∃ q, p = pre w q := by
@@ -359,18 +354,6 @@ private theorem getElem?_splitAt {L : List (List Bool)} {i : ℕ} (hi : i < L.le
     congr 1
     omega
 
-private theorem ins_val {k : ℕ} (j l : Fin k) (b : Bool) :
-    (ins j l b : ℕ) =
-      if (l : ℕ) < j then (l : ℕ) else if (j : ℕ) < l then (l : ℕ) + 1
-      else if b then (j : ℕ) + 1 else (j : ℕ) := by
-  unfold ins
-  simp only [Fin.lt_def]
-  split_ifs <;> simp
-
-private theorem getElem?_eq_some_getD {L : List (List Bool)} {n : ℕ} (h : n < L.length) :
-    L[n]? = some (L.getD n []) := by
-  rw [List.getElem?_eq_getElem h, List.getD_eq_getElem _ _ h]
-
 /-- The entry of a split list at the index `ins j l b`. -/
 private theorem getElem?_splitAt_ins {L : List (List Bool)} {k : ℕ} (hk : L.length = k)
     (j l : Fin k) (b : Bool) :
@@ -378,22 +361,10 @@ private theorem getElem?_splitAt_ins {L : List (List Bool)} {k : ℕ} (hk : L.le
       some (if l = j then L.getD j [] ++ [b] else L.getD l []) := by
   have hj : (j : ℕ) < L.length := hk ▸ j.2
   have hl : (l : ℕ) < L.length := hk ▸ l.2
-  rw [getElem?_splitAt hj, ins_val]
-  rcases lt_trichotomy (l : ℕ) j with h | h | h
-  · have hne : l ≠ j := fun e => by subst e; omega
-    simp only [h, ↓reduceIte, hne]
-    exact getElem?_eq_some_getD hl
-  · obtain rfl : l = j := Fin.ext h
-    have a1 : ¬ (l : ℕ) + 1 < l := by omega
-    have a2 : (l : ℕ) + 1 ≠ l := by omega
-    cases b <;> simp only [lt_irrefl, a1, a2, ↓reduceIte, Bool.false_eq_true]
-  · have hne : l ≠ j := fun e => by subst e; omega
-    have h1 : ¬ (l : ℕ) < j := by omega
-    have h1' : ¬ (l : ℕ) + 1 < j := by omega
-    have h2 : (l : ℕ) + 1 ≠ j := by omega
-    have h3 : (l : ℕ) + 1 ≠ j + 1 := by omega
-    simp only [h, h1, h1', h2, h3, hne, ↓reduceIte, Nat.add_sub_cancel]
-    exact getElem?_eq_some_getD hl
+  have h : L[l.val]? = some (L.getD l.val []) := by
+    rw [List.getElem?_eq_getElem hl, List.getD_eq_getElem _ _ hl]
+  rw [getElem?_splitAt hj]
+  cases b <;> unfold ins <;> split_ifs <;> simp_all <;> grind
 
 /- Splitting the `p`-th word of a code that lists the leaves of `R` in the order `σ` gives a code
 that lists the leaves of `R.split (σ p)` in the order `dbl σ p`. -/
@@ -469,9 +440,7 @@ noncomputable def img (g : Cantor → Cantor) (w : List Bool) : List Bool :=
 
 theorem rule_img {g : Cantor → Cantor} {w : List Bool} (h : ∃ v, Rule g w v) :
     Rule g w (img g w) := by
-  unfold img
-  split_ifs
-  exact h.choose_spec
+  simpa only [img, dite_eq_left h] using h.choose_spec
 
 theorem img_eq {g : Cantor → Cantor} {w v : List Bool} (h : Rule g w v) : img g w = v :=
   rule_unique (rule_img ⟨v, h⟩) h
@@ -484,14 +453,13 @@ theorem Fine.split {g : Cantor → Cantor} {T : PrefixTree} (h : Fine g T) (i : 
     Fine g (T.split i) := by
   by_cases hi : i < T.size
   · intro w hw
+    obtain ⟨v, hr⟩ := h _ (List.getElem_mem (l := T.leaves) (n := i) (by simpa using hi))
     rw [PrefixTree.leaves_split hi] at hw
     simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with (hw | rfl | rfl) | hw
     · exact h w (List.mem_of_mem_take hw)
-    · obtain ⟨v, hv⟩ := h _ (List.getElem_mem _)
-      exact ⟨_, hv.append _⟩
-    · obtain ⟨v, hv⟩ := h _ (List.getElem_mem _)
-      exact ⟨_, hv.append _⟩
+    · exact ⟨_, hr.append _⟩
+    · exact ⟨_, hr.append _⟩
     · exact h w (List.mem_of_mem_drop hw)
   · rwa [PrefixTree.split_of_size_le (not_lt.1 hi)]
 

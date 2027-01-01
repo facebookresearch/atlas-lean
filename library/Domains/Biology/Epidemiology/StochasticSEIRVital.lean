@@ -534,10 +534,6 @@ theorem l1Norm_eq (u : Compartment → ℝ) :
     StochasticCRNLLN.l1Norm u = |u .S| + |u .E| + |u .I| + |u .R| :=
   sum_compartment _
 
-theorem abs_le_l1Norm (u : Compartment → ℝ) (c : Compartment) :
-    |u c| ≤ StochasticCRNLLN.l1Norm u :=
-  Finset.single_le_sum (f := fun c => |u c|) (fun _ _ => abs_nonneg _) (Finset.mem_univ c)
-
 /-- The count path of `StochasticCRNLLN`: the counts `(S, E, I, R)` at time `max t 0`, so that it
 is constant on `(-∞, 0]`, where `IsChainPath` says nothing. -/
 noncomputable def toPath (S E I R : ℝ → ℕ) (t : ℝ) : Compartment → ℕ :=
@@ -787,7 +783,9 @@ theorem deviation_le (h : IsChainPath β σ γ μ N y S E I R) (hN : 0 < N) (hβ
       (fun c u => network.rate (rateConst β σ γ μ) u c) (odePath s e i r) :=
     ⟨fun t ht c => hasDerivAt_odePath hode t ht c⟩
   have hxM : ∀ τ ∈ Icc 0 T, ∀ c, |odePath s e i r τ c| ≤ M := fun τ hτ c =>
-    (abs_le_l1Norm _ c).trans ((l1Norm_eq _).trans_le (hM τ hτ))
+    (Finset.single_le_sum (f := fun d => |odePath s e i r τ d|)
+      (fun _ _ => abs_nonneg _) (Finset.mem_univ c)).trans
+      ((l1Norm_eq _).trans_le (hM τ hτ))
   -- a priori bound: the scaled total stays below `K` on `[0, T]`
   have htot : ∀ τ ∈ Icc 0 T, ((S τ : ℝ) + E τ + I τ + R τ) / N ≤ K := fun τ hτ => by
     have htl := h.total_le hτ.1
@@ -822,7 +820,11 @@ theorem deviation_le (h : IsChainPath β σ γ μ N y S E I R) (hN : 0 < N) (hβ
       StochasticCRNLLN.l1Norm (StochasticCRNLLN.scaled N z - odePath s e i r τ) < K + M + 1 →
         ∀ c, (z c : ℝ) / N ≤ K + 2 * M + 1 := by
     intro τ hτ z hzδ c
-    have h1 := abs_le_l1Norm (StochasticCRNLLN.scaled N z - odePath s e i r τ) c
+    have h1 : |(StochasticCRNLLN.scaled N z - odePath s e i r τ) c| ≤
+        StochasticCRNLLN.l1Norm (StochasticCRNLLN.scaled N z - odePath s e i r τ) :=
+      Finset.single_le_sum
+        (f := fun d => |(StochasticCRNLLN.scaled N z - odePath s e i r τ) d|)
+        (fun _ _ => abs_nonneg _) (Finset.mem_univ c)
     have h3 := le_abs_self ((StochasticCRNLLN.scaled N z - odePath s e i r τ) c)
     have h4 := le_abs_self (odePath s e i r τ c)
     have h2 := hxM τ hτ c

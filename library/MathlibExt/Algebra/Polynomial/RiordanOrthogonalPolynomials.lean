@@ -66,20 +66,16 @@ private theorem stieltjes_one_zero (a1 b1 a b : ℝ) :
     stieltjesMatrix a1 b1 a b 1 0 = b1 := by
   simp [stieltjesMatrix]
 
-/-- Coefficient shift for multiplication by `X` on the right. -/
-private theorem coeff_mul_X (F : PowerSeries ℝ) (N : ℕ) :
-    PowerSeries.coeff N (F * PowerSeries.X) =
-      (if 1 ≤ N then PowerSeries.coeff (N - 1) F else 0) := by
-  rw [mul_comm F PowerSeries.X]
-  cases N with
-  | zero =>
-    rw [PowerSeries.coeff_zero_X_mul]
-    rw [ite_eq_right (by omega : ¬ 1 ≤ 0)]
-  | succ m =>
-    rw [PowerSeries.coeff_succ_X_mul]
-    rw [ite_eq_left (by omega : 1 ≤ m + 1)]
-    have hm : m + 1 - 1 = m := by omega
-    rw [hm]
+/-- Coefficients after multiplication by the common Meixner denominator `1 + r X + s X ^ 2`. -/
+private theorem coeff_mul_meixner_denom (F : PowerSeries ℝ) (r s : ℝ) (N : ℕ) :
+    PowerSeries.coeff N (F * (1 + PowerSeries.C r * PowerSeries.X +
+        PowerSeries.C s * PowerSeries.X ^ 2)) =
+      PowerSeries.coeff N F + r * (if 1 ≤ N then PowerSeries.coeff (N - 1) F else 0) +
+        s * (if 2 ≤ N then PowerSeries.coeff (N - 2) F else 0) := by
+  rw [mul_add, mul_add, mul_one, mul_left_comm F (PowerSeries.C r),
+    mul_left_comm F (PowerSeries.C s), map_add, map_add, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow' F 2,
+    ← pow_one (PowerSeries.X : PowerSeries ℝ), PowerSeries.coeff_mul_X_pow' F 1]
 
 /-- Coefficients of `1 - C lam * X - C mu * X ^ 2`. -/
 private theorem coeff_one_sub (lam mu : ℝ) (N : ℕ) :
@@ -87,88 +83,9 @@ private theorem coeff_one_sub (lam mu : ℝ) (N : ℕ) :
         (1 - PowerSeries.C lam * PowerSeries.X -
           PowerSeries.C mu * PowerSeries.X ^ 2) =
       (if N = 0 then 1 else if N = 1 then -lam else if N = 2 then -mu else 0) := by
-  have h1 : PowerSeries.coeff N (1 : PowerSeries ℝ) =
-      (if N = 0 then 1 else 0) := by
-    rw [PowerSeries.coeff_one]
-  have hX : PowerSeries.coeff N (PowerSeries.C lam * PowerSeries.X) =
-      (if N = 1 then lam else 0) := by
-    rw [PowerSeries.coeff_C_mul]
-    have hXN : PowerSeries.coeff N (PowerSeries.X : PowerSeries ℝ) =
-        (if N = 1 then 1 else 0) := by
-      cases N with
-      | zero =>
-        have hX0 : (PowerSeries.X : PowerSeries ℝ) =
-            PowerSeries.X * 1 := by rw [mul_one]
-        rw [hX0, PowerSeries.coeff_zero_X_mul]
-        rw [ite_eq_right (by omega : ¬ 0 = 1)]
-      | succ m =>
-        cases m with
-        | zero =>
-          have hX1 : (PowerSeries.X : PowerSeries ℝ) =
-              PowerSeries.X * 1 := by rw [mul_one]
-          rw [hX1, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one]
-          rw [ite_eq_left rfl, ite_eq_left rfl]
-        | succ k =>
-          have hXk : (PowerSeries.X : PowerSeries ℝ) =
-              PowerSeries.X * 1 := by rw [mul_one]
-          rw [hXk, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one]
-          rw [ite_eq_right (by omega : ¬ k + 1 = 0)]
-          rw [ite_eq_right (by omega : ¬ k + 1 + 1 = 1)]
-    rw [hXN]
-    by_cases hN : N = 1
-    · rw [ite_eq_left hN, ite_eq_left hN, mul_one]
-    · rw [ite_eq_right hN, ite_eq_right hN, mul_zero]
-  have hX2 : PowerSeries.coeff N (PowerSeries.C mu * PowerSeries.X ^ 2) =
-      (if N = 2 then mu else 0) := by
-    rw [PowerSeries.coeff_C_mul]
-    have hX2N : PowerSeries.coeff N ((PowerSeries.X : PowerSeries ℝ) ^ 2) =
-        (if N = 2 then 1 else 0) := by
-      have hEq : ((PowerSeries.X : PowerSeries ℝ) ^ 2) =
-          PowerSeries.X * (PowerSeries.X * 1) := by rw [mul_one]; ring
-      rw [hEq]
-      cases N with
-      | zero =>
-        rw [PowerSeries.coeff_zero_X_mul]
-        rw [ite_eq_right (by omega : ¬ 0 = 2)]
-      | succ m =>
-        cases m with
-        | zero =>
-          rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_zero_X_mul]
-          rw [ite_eq_right (by omega : ¬ 1 = 2)]
-        | succ k =>
-          cases k with
-          | zero =>
-            rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_X_mul,
-              PowerSeries.coeff_one]
-            rw [ite_eq_left rfl, ite_eq_left rfl]
-          | succ j =>
-            rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_X_mul,
-              PowerSeries.coeff_one]
-            rw [ite_eq_right (by omega : ¬ j + 1 = 0)]
-            rw [ite_eq_right (by omega : ¬ j + 1 + 1 + 1 = 2)]
-    rw [hX2N]
-    by_cases hN : N = 2
-    · rw [ite_eq_left hN, ite_eq_left hN, mul_one]
-    · rw [ite_eq_right hN, ite_eq_right hN, mul_zero]
-  rw [map_sub, map_sub, h1, hX, hX2]
-  by_cases hN0 : N = 0
-  · rw [ite_eq_left hN0, ite_eq_right (by omega : ¬ N = 1),
-      ite_eq_right (by omega : ¬ N = 2)]
-    rw [ite_eq_left hN0]
-    ring
-  · rw [ite_eq_right hN0]
-    by_cases hN1 : N = 1
-    · rw [ite_eq_left hN1, ite_eq_right (by omega : ¬ N = 2)]
-      rw [ite_eq_right hN0, ite_eq_left hN1]
-      ring
-    · rw [ite_eq_right hN1]
-      by_cases hN2 : N = 2
-      · rw [ite_eq_left hN2]
-        rw [ite_eq_right hN0, ite_eq_right hN1, ite_eq_left hN2]
-        ring
-      · rw [ite_eq_right hN2]
-        rw [ite_eq_right hN0, ite_eq_right hN1, ite_eq_right hN2]
-        ring
+  rw [map_sub, map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul_X_pow mu 2,
+    ← pow_one (PowerSeries.X : PowerSeries ℝ), PowerSeries.coeff_C_mul_X_pow lam 1]
+  split_ifs <;> simp_all
 
 /-- Meixner power-series form implies the coefficient recurrence. -/
 private theorem meixner_to_recurrence (d h : PowerSeries ℝ) (L : ℕ → ℕ → ℝ)
@@ -191,88 +108,20 @@ private theorem meixner_to_recurrence (d h : PowerSeries ℝ) (L : ℕ → ℕ �
   intro N K
   cases K with
   | zero =>
-    have hMid : (if 1 ≤ N ∧ 1 ≤ 0 then L (N - 1) (0 - 1) else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ 0))]
-    rw [hMid, sub_zero]
-    rw [ite_eq_left rfl]
-    have hExpand : d * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2) =
-        d + PowerSeries.C r * (d * PowerSeries.X) +
-          PowerSeries.C s * (d * PowerSeries.X ^ 2) := by ring
-    rw [hExpand] at hd
     have hCoeff := congrArg (PowerSeries.coeff N) hd
-    rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      coeff_one_sub lam mu N] at hCoeff
-    rw [hL N 0, pow_zero, mul_one]
-    rw [coeff_mul_X d N, PowerSeries.coeff_mul_X_pow' d 2 N] at hCoeff
-    have e1 : (if 1 ≤ N then PowerSeries.coeff (N - 1) d else 0) =
-        (if 1 ≤ N then L (N - 1) 0 else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    have e2 : (if 2 ≤ N then PowerSeries.coeff (N - 2) d else 0) =
-        (if 2 ≤ N then L (N - 2) 0 else 0) := by
-      by_cases hN : 2 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    rw [e1, e2] at hCoeff
-    linarith [hCoeff]
+    rw [coeff_mul_meixner_denom, coeff_one_sub] at hCoeff
+    simpa [hL] using hCoeff
   | succ j =>
-    have hK : (if j + 1 = 0 then
-        (if N = 0 then (1 : ℝ) else if N = 1 then -lam else if N = 2 then -mu else 0)
-        else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ j + 1 = 0)]
-    rw [hK]
-    have hMid : (if 1 ≤ N ∧ 1 ≤ j + 1 then L (N - 1) (j + 1 - 1) else 0) =
-        (if 1 ≤ N then L (N - 1) j else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left ⟨hN, by omega⟩, ite_eq_left hN]
-        have hj : j + 1 - 1 = j := by omega
-        rw [hj]
-      · rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ j + 1)),
-          ite_eq_right hN]
-    rw [hMid]
     have hMul : d * h ^ (j + 1) * (1 + PowerSeries.C r * PowerSeries.X +
           PowerSeries.C s * PowerSeries.X ^ 2) =
         PowerSeries.X * (d * h ^ j) := by
       have hPow : h ^ (j + 1) = h ^ j * h := by rw [pow_succ]
       rw [hPow]
       linear_combination (d * h ^ j) * hh
-    have hExpand : d * h ^ (j + 1) * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2) =
-        d * h ^ (j + 1) + PowerSeries.C r * ((d * h ^ (j + 1)) * PowerSeries.X) +
-          PowerSeries.C s * ((d * h ^ (j + 1)) * PowerSeries.X ^ 2) := by ring
-    rw [hExpand] at hMul
     have hCoeff := congrArg (PowerSeries.coeff N) hMul
-    rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul] at hCoeff
-    have hRhs : PowerSeries.coeff N (PowerSeries.X * (d * h ^ j)) =
-        (if 1 ≤ N then L (N - 1) j else 0) := by
-      cases N with
-      | zero =>
-        rw [PowerSeries.coeff_zero_X_mul]
-        rw [ite_eq_right (by omega : ¬ 1 ≤ 0)]
-      | succ m =>
-        rw [PowerSeries.coeff_succ_X_mul]
-        rw [ite_eq_left (by omega : 1 ≤ m + 1)]
-        have hm : m + 1 - 1 = m := by omega
-        rw [hm, hL m j]
-    rw [hRhs] at hCoeff
-    rw [coeff_mul_X (d * h ^ (j + 1)) N,
-      PowerSeries.coeff_mul_X_pow' (d * h ^ (j + 1)) 2 N] at hCoeff
-    have e1 : (if 1 ≤ N then PowerSeries.coeff (N - 1) (d * h ^ (j + 1)) else 0) =
-        (if 1 ≤ N then L (N - 1) (j + 1) else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) (j + 1)]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    have e2 : (if 2 ≤ N then PowerSeries.coeff (N - 2) (d * h ^ (j + 1)) else 0) =
-        (if 2 ≤ N then L (N - 2) (j + 1) else 0) := by
-      by_cases hN : 2 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) (j + 1)]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    rw [e1, e2] at hCoeff
-    have hLN : L N (j + 1) = PowerSeries.coeff N (d * h ^ (j + 1)) := hL N (j + 1)
-    rw [hLN]
-    linarith [hCoeff]
+    rw [coeff_mul_meixner_denom, ← pow_one (PowerSeries.X : PowerSeries ℝ),
+      PowerSeries.coeff_X_pow_mul'] at hCoeff
+    simpa [hL, sub_add_eq_add_sub, sub_eq_zero] using hCoeff
 
 /-- Coefficient recurrence implies the Meixner power-series form. -/
 private theorem recurrence_to_meixner (d h : PowerSeries ℝ) (L : ℕ → ℕ → ℝ)
@@ -293,110 +142,27 @@ private theorem recurrence_to_meixner (d h : PowerSeries ℝ) (L : ℕ → ℕ �
     h * (1 + PowerSeries.C r * PowerSeries.X +
         PowerSeries.C s * PowerSeries.X ^ 2) =
       PowerSeries.X := by
-  have hExpandD : d * (1 + PowerSeries.C r * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X ^ 2) =
-      d + PowerSeries.C r * (d * PowerSeries.X) +
-        PowerSeries.C s * (d * PowerSeries.X ^ 2) := by ring
   have hdEq : d * (1 + PowerSeries.C r * PowerSeries.X +
         PowerSeries.C s * PowerSeries.X ^ 2) =
       1 - PowerSeries.C lam * PowerSeries.X -
         PowerSeries.C mu * PowerSeries.X ^ 2 := by
-    rw [hExpandD, PowerSeries.ext_iff]
+    rw [PowerSeries.ext_iff]
     intro N
-    have hR := hRec N 0
-    have hMid : (if 1 ≤ N ∧ 1 ≤ 0 then L (N - 1) (0 - 1) else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ 0))]
-    rw [hMid, sub_zero, ite_eq_left rfl] at hR
-    rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-      coeff_one_sub lam mu N]
-    rw [coeff_mul_X d N, PowerSeries.coeff_mul_X_pow' d 2 N]
-    have e1 : (if 1 ≤ N then PowerSeries.coeff (N - 1) d else 0) =
-        (if 1 ≤ N then L (N - 1) 0 else 0) := by
-      by_cases hN : 1 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    have e2 : (if 2 ≤ N then PowerSeries.coeff (N - 2) d else 0) =
-        (if 2 ≤ N then L (N - 2) 0 else 0) := by
-      by_cases hN : 2 ≤ N
-      · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) 0, pow_zero, mul_one]
-      · rw [ite_eq_right hN, ite_eq_right hN]
-    rw [e1, e2]
-    have hLN : L N 0 = PowerSeries.coeff N d := by
-      rw [hL N 0, pow_zero, mul_one]
-    rw [hLN] at hR
-    linarith [hR]
+    rw [coeff_mul_meixner_denom, coeff_one_sub]
+    simpa [hL] using hRec N 0
   refine ⟨hdEq, ?_⟩
   have hCd : PowerSeries.constantCoeff d ≠ 0 := by
     have hEq : PowerSeries.coeff 0 d = PowerSeries.constantCoeff d :=
       congrFun PowerSeries.coeff_zero_eq_constantCoeff d
     rwa [hEq] at hd0
   have hInv : d⁻¹ * d = 1 := PowerSeries.inv_mul_cancel _ hCd
-  have hExpandH : d * h ^ (0 + 1) * (1 + PowerSeries.C r * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X ^ 2) =
-      d * h ^ (0 + 1) + PowerSeries.C r * ((d * h ^ (0 + 1)) * PowerSeries.X) +
-        PowerSeries.C s * ((d * h ^ (0 + 1)) * PowerSeries.X ^ 2) := by ring
   have hKey : d * (h * (1 + PowerSeries.C r * PowerSeries.X +
         PowerSeries.C s * PowerSeries.X ^ 2)) = d * PowerSeries.X := by
-    have hPow1 : h ^ (0 + 1) = h := by rw [zero_add, pow_one]
-    have hDH : d * h ^ (0 + 1) * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2) =
-        PowerSeries.X * d := by
-      rw [hExpandH, PowerSeries.ext_iff]
-      intro N
-      have hR := hRec N 1
-      have hK0 : (if (1 : ℕ) = 0 then
-          (if N = 0 then (1 : ℝ) else if N = 1 then -lam
-            else if N = 2 then -mu else 0) else 0) = 0 := by
-        rw [ite_eq_right (by omega : ¬ (1 : ℕ) = 0)]
-      rw [hK0] at hR
-      have hMid : (if 1 ≤ N ∧ 1 ≤ 1 then L (N - 1) (1 - 1) else 0) =
-          (if 1 ≤ N then L (N - 1) 0 else 0) := by
-        by_cases hN : 1 ≤ N
-        · rw [ite_eq_left ⟨hN, by omega⟩, ite_eq_left hN]
-        · rw [ite_eq_right (by omega : ¬ (1 ≤ N ∧ 1 ≤ 1)),
-            ite_eq_right hN]
-      rw [hMid] at hR
-      rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul]
-      rw [coeff_mul_X (d * h ^ (0 + 1)) N,
-        PowerSeries.coeff_mul_X_pow' (d * h ^ (0 + 1)) 2 N]
-      have hX : PowerSeries.coeff N (PowerSeries.X * d) =
-          (if 1 ≤ N then L (N - 1) 0 else 0) := by
-        cases N with
-        | zero =>
-          rw [PowerSeries.coeff_zero_X_mul]
-          rw [ite_eq_right (by omega : ¬ 1 ≤ 0)]
-        | succ m =>
-          rw [PowerSeries.coeff_succ_X_mul]
-          rw [ite_eq_left (by omega : 1 ≤ m + 1)]
-          have hm : m + 1 - 1 = m := by omega
-          rw [hm, hL m 0, pow_zero, mul_one]
-      rw [hX]
-      have e1 : (if 1 ≤ N then
-          PowerSeries.coeff (N - 1) (d * h ^ (0 + 1)) else 0) =
-          (if 1 ≤ N then L (N - 1) 1 else 0) := by
-        by_cases hN : 1 ≤ N
-        · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 1) 1]
-        · rw [ite_eq_right hN, ite_eq_right hN]
-      have e2 : (if 2 ≤ N then
-          PowerSeries.coeff (N - 2) (d * h ^ (0 + 1)) else 0) =
-          (if 2 ≤ N then L (N - 2) 1 else 0) := by
-        by_cases hN : 2 ≤ N
-        · rw [ite_eq_left hN, ite_eq_left hN, hL (N - 2) 1]
-        · rw [ite_eq_right hN, ite_eq_right hN]
-      rw [e1, e2]
-      have hLN : L N 1 = PowerSeries.coeff N (d * h ^ (0 + 1)) := by
-        rw [hL N 1]
-      rw [hLN] at hR
-      linarith [hR]
-    rw [hPow1] at hDH
-    have hComm : (PowerSeries.X : PowerSeries ℝ) * d = d * PowerSeries.X := by ring
-    rw [hComm] at hDH
-    have hAssoc : d * h * (1 + PowerSeries.C r * PowerSeries.X +
-        PowerSeries.C s * PowerSeries.X ^ 2) =
-        d * (h * (1 + PowerSeries.C r * PowerSeries.X +
-          PowerSeries.C s * PowerSeries.X ^ 2)) := by ring
-    rw [hAssoc] at hDH
-    exact hDH
+    rw [← mul_assoc, mul_comm d PowerSeries.X, PowerSeries.ext_iff]
+    intro N
+    rw [coeff_mul_meixner_denom, ← pow_one (PowerSeries.X : PowerSeries ℝ),
+      PowerSeries.coeff_X_pow_mul']
+    simpa [hL, sub_add_eq_add_sub, sub_eq_zero] using hRec N 1
   have hCancel := congrArg (fun F => d⁻¹ * F) hKey
   rw [← mul_assoc d⁻¹ d _, ← mul_assoc d⁻¹ d _, hInv, one_mul, one_mul] at hCancel
   exact hCancel
@@ -578,6 +344,22 @@ private theorem favard_L_eq (L : ℕ → ℕ → ℝ)
   rw [hX] at hCoeff
   linarith [hCoeff]
 
+/-- The recurrence determines `L 1 0`. -/
+private theorem recurrence_L10 (L : ℕ → ℕ → ℝ)
+    (lam mu r s : ℝ)
+    (hRec : ∀ N K : ℕ,
+      L N K + r * (if 1 ≤ N then L (N - 1) K else 0) -
+          (if 1 ≤ N ∧ 1 ≤ K then L (N - 1) (K - 1) else 0) +
+          s * (if 2 ≤ N then L (N - 2) K else 0) =
+        (if K = 0 then
+          if N = 0 then 1 else if N = 1 then -lam else if N = 2 then -mu else 0
+        else 0))
+    (h00 : L 0 0 = 1) :
+    L 1 0 = -(r + lam) := by
+  have hR := hRec 1 0
+  simp [h00] at hR
+  linarith
+
 /-- Row-one polynomial under the recurrence. -/
 private theorem polyOfRow_one (L : ℕ → ℕ → ℝ)
     (hTri : ∀ n k : ℕ, n < k → L n k = 0)
@@ -592,21 +374,7 @@ private theorem polyOfRow_one (L : ℕ → ℕ → ℝ)
     polyOfRow L 1 = Polynomial.X - Polynomial.C (r + lam) := by
   have h00 : L 0 0 = 1 := recurrence_L00 L lam mu r s hRec
   have hDiag := recurrence_diag_eq_one L hTri lam mu r s hRec
-  have h10 : L 1 0 = -(r + lam) := by
-    have hR := hRec 1 0
-    have hMid : (if 1 ≤ 1 ∧ 1 ≤ 0 then L (1 - 1) (0 - 1) else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ (1 ≤ (1 : ℕ) ∧ 1 ≤ 0))]
-    have hLo : (if 1 ≤ (1 : ℕ) then L (1 - 1) 0 else 0) = L 0 0 := by
-      rw [ite_eq_left (by omega : 1 ≤ 1)]
-    have hLo2 : (if 2 ≤ (1 : ℕ) then L (1 - 2) 0 else 0) = 0 := by
-      rw [ite_eq_right (by omega : ¬ 2 ≤ (1 : ℕ))]
-    have hK : (if (0 : ℕ) = 0 then
-        (if (1 : ℕ) = 0 then (1 : ℝ) else if 1 = 1 then -lam
-          else if 1 = 2 then -mu else 0) else 0) = -lam := by
-      rw [ite_eq_left rfl, ite_eq_right (by omega : ¬ (1 : ℕ) = 0),
-        ite_eq_left rfl]
-    rw [hMid, hLo, hLo2, hK, h00] at hR
-    linarith [hR]
+  have h10 := recurrence_L10 L lam mu r s hRec h00
   rw [Polynomial.ext_iff]
   intro k
   rw [polyOfRow_coeff L hTri 1 k, Polynomial.coeff_sub, Polynomial.coeff_X,
@@ -1429,33 +1197,6 @@ private theorem stieltjes_one_two (a1 b1 a b : ℝ) :
     stieltjesMatrix a1 b1 a b 1 2 = 1 := by
   simp [stieltjesMatrix]
 
-/-- The recurrence determines `L 1 0`. -/
-private theorem recurrence_L10 (L : ℕ → ℕ → ℝ)
-    (lam mu r s : ℝ)
-    (hRec : ∀ N K : ℕ,
-      L N K + r * (if 1 ≤ N then L (N - 1) K else 0) -
-          (if 1 ≤ N ∧ 1 ≤ K then L (N - 1) (K - 1) else 0) +
-          s * (if 2 ≤ N then L (N - 2) K else 0) =
-        (if K = 0 then
-          if N = 0 then 1 else if N = 1 then -lam else if N = 2 then -mu else 0
-        else 0))
-    (h00 : L 0 0 = 1) :
-    L 1 0 = -(r + lam) := by
-  have hR := hRec 1 0
-  have hMid : (if 1 ≤ (1 : ℕ) ∧ 1 ≤ 0 then L (1 - 1) (0 - 1) else 0) = 0 := by
-    rw [ite_eq_right (by omega : ¬ (1 ≤ (1 : ℕ) ∧ 1 ≤ 0))]
-  have hLo : (if 1 ≤ (1 : ℕ) then L (1 - 1) 0 else 0) = L 0 0 := by
-    rw [ite_eq_left (by omega : 1 ≤ 1)]
-  have hLo2 : (if 2 ≤ (1 : ℕ) then L (1 - 2) 0 else 0) = 0 := by
-    rw [ite_eq_right (by omega : ¬ 2 ≤ (1 : ℕ))]
-  have hK : (if (0 : ℕ) = 0 then
-      (if (1 : ℕ) = 0 then (1 : ℝ) else if 1 = 1 then -lam
-        else if 1 = 2 then -mu else 0) else 0) = -lam := by
-    rw [ite_eq_left rfl, ite_eq_right (by omega : ¬ (1 : ℕ) = 0),
-      ite_eq_left rfl]
-  rw [hMid, hLo, hLo2, hK, h00] at hR
-  linarith [hR]
-
 /-- First row of the production inverse. -/
 private theorem linvOf_one (r₁ s₁ r s : ℝ) (k : ℕ) :
     linvOf r₁ s₁ r s 1 k = stieltjesMatrix r₁ s₁ r s 0 k := by
@@ -2020,99 +1761,6 @@ private theorem linvOf_left_all (L : ℕ → ℕ → ℝ)
       exact linvOf_left_step L hTri lam mu r s hRec (t + 1) (by omega)
         ihm ihm1 k
 
-/-- Row-0 Stieltjes sum against `L`. -/
-private theorem stieltjes_sum_zero (r₁ s₁ r s : ℝ) (L : ℕ → ℕ → ℝ)
-    (N k : ℕ) (hN : 1 < N) :
-    (∑ j ∈ Finset.range N, stieltjesMatrix r₁ s₁ r s 0 j * L j k) =
-      r₁ * L 0 k + L 1 k := by
-  have hSub : (∑ j ∈ Finset.range N,
-      stieltjesMatrix r₁ s₁ r s 0 j * L j k) =
-      ∑ j ∈ Finset.range 2,
-        stieltjesMatrix r₁ s₁ r s 0 j * L j k := by
-    apply Eq.symm
-    have hss : Finset.range 2 ⊆ Finset.range N := by
-      intro x hx
-      rw [Finset.mem_range] at hx ⊢
-      omega
-    apply Finset.sum_subset hss
-    intro j _ hj
-    rw [Finset.mem_range] at hj
-    have hS := stieltjes_eq_zero_of_gt r₁ s₁ r s 0 j (by omega : j > 0 + 1)
-    rw [hS, zero_mul]
-  rw [hSub, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_zero]
-  rw [stieltjes_zero_zero, stieltjes_zero_one]
-  ring
-
-/-- Row-1 Stieltjes sum against `L`. -/
-private theorem stieltjes_sum_one (r₁ s₁ r s : ℝ) (L : ℕ → ℕ → ℝ)
-    (N k : ℕ) (hN : 2 < N) :
-    (∑ j ∈ Finset.range N, stieltjesMatrix r₁ s₁ r s 1 j * L j k) =
-      s₁ * L 0 k + r * L 1 k + L 2 k := by
-  have hSub : (∑ j ∈ Finset.range N,
-      stieltjesMatrix r₁ s₁ r s 1 j * L j k) =
-      ∑ j ∈ Finset.range 3,
-        stieltjesMatrix r₁ s₁ r s 1 j * L j k := by
-    apply Eq.symm
-    have hss : Finset.range 3 ⊆ Finset.range N := by
-      intro x hx
-      rw [Finset.mem_range] at hx ⊢
-      omega
-    apply Finset.sum_subset hss
-    intro j _ hj
-    rw [Finset.mem_range] at hj
-    have hS := stieltjes_eq_zero_of_gt r₁ s₁ r s 1 j (by omega : j > 1 + 1)
-    rw [hS, zero_mul]
-  rw [hSub, Finset.sum_range_succ, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.sum_range_zero]
-  rw [stieltjes_one_zero, stieltjes_one_one, stieltjes_one_two]
-  ring
-
-/-- Bulk Stieltjes sum against `L`. -/
-private theorem stieltjes_sum_ge_two (r₁ s₁ r s : ℝ) (L : ℕ → ℕ → ℝ)
-    (t N k : ℕ) (ht : 2 ≤ t) (hN : t + 1 < N) :
-    (∑ j ∈ Finset.range N, stieltjesMatrix r₁ s₁ r s t j * L j k) =
-      s * L (t - 1) k + r * L t k + L (t + 1) k := by
-  have hPt : ∀ j ∈ Finset.range N, stieltjesMatrix r₁ s₁ r s t j * L j k =
-      (if j = t - 1 then s * L (t - 1) k else 0) +
-      (if j = t then r * L t k else 0) +
-      (if j = t + 1 then L (t + 1) k else 0) := by
-    intro j _
-    have hS := stieltjes_ge_two r₁ s₁ r s t j ht
-    by_cases hj1 : j = t + 1
-    · have hj0 : ¬ j = t - 1 := by omega
-      have hj2 : ¬ j = t := by omega
-      rw [ite_eq_right hj0, ite_eq_right hj2, ite_eq_left hj1]
-      rw [hS, ite_eq_left hj1, one_mul, hj1]
-      ring
-    · by_cases hj2 : j = t
-      · have hj0 : ¬ j = t - 1 := by omega
-        rw [ite_eq_right hj0, ite_eq_left hj2, ite_eq_right hj1]
-        rw [hS, ite_eq_right hj1, ite_eq_left hj2]
-        rw [hj2]
-        ring
-      · by_cases hj0 : j = t - 1
-        · have hj1' : j + 1 = t := by omega
-          rw [ite_eq_left hj0, ite_eq_right hj2, ite_eq_right hj1]
-          rw [hS, ite_eq_right hj1, ite_eq_right hj2, ite_eq_left hj1']
-          rw [hj0]
-          ring
-        · rw [ite_eq_right hj0, ite_eq_right hj2, ite_eq_right hj1]
-          rw [hS, ite_eq_right hj1, ite_eq_right hj2,
-            ite_eq_right (by omega : ¬ j + 1 = t)]
-          rw [zero_mul]
-          ring
-  rw [Finset.sum_congr rfl hPt, Finset.sum_add_distrib,
-    Finset.sum_add_distrib]
-  rw [Finset.sum_ite_eq', Finset.sum_ite_eq', Finset.sum_ite_eq']
-  have m1 : t - 1 ∈ Finset.range N := by
-    rw [Finset.mem_range]; omega
-  have m2 : t ∈ Finset.range N := by
-    rw [Finset.mem_range]; omega
-  have m3 : t + 1 ∈ Finset.range N := by
-    rw [Finset.mem_range]; omega
-  rw [ite_eq_left m1, ite_eq_left m2, ite_eq_left m3]
-
 /-- A Stieltjes row sum is unchanged past its superdiagonal. -/
 private theorem rco_stieltjes_sum_extend (r₁ s₁ r s : ℝ) (L : ℕ → ℕ → ℝ)
     (t N k : ℕ) (hN : t + 1 < N) :
@@ -2128,6 +1776,64 @@ private theorem rco_stieltjes_sum_extend (r₁ s₁ r s : ℝ) (L : ℕ → ℕ 
     push Not at hj
     have hS := stieltjes_eq_zero_of_gt r₁ s₁ r s t j (by omega)
     rw [hS, zero_mul]
+
+/-- Row-0 Stieltjes sum against `L`. -/
+private theorem stieltjes_sum_zero (r₁ s₁ r s : ℝ) (L : ℕ → ℕ → ℝ)
+    (N k : ℕ) (hN : 1 < N) :
+    (∑ j ∈ Finset.range N, stieltjesMatrix r₁ s₁ r s 0 j * L j k) =
+      r₁ * L 0 k + L 1 k := by
+  rw [rco_stieltjes_sum_extend r₁ s₁ r s L 0 N k hN, Finset.sum_range_succ,
+    Finset.sum_range_one, stieltjes_zero_zero, stieltjes_zero_one, one_mul]
+
+/-- Row-1 Stieltjes sum against `L`. -/
+private theorem stieltjes_sum_one (r₁ s₁ r s : ℝ) (L : ℕ → ℕ → ℝ)
+    (N k : ℕ) (hN : 2 < N) :
+    (∑ j ∈ Finset.range N, stieltjesMatrix r₁ s₁ r s 1 j * L j k) =
+      s₁ * L 0 k + r * L 1 k + L 2 k := by
+  rw [rco_stieltjes_sum_extend r₁ s₁ r s L 1 N k hN, Finset.sum_range_succ,
+    Finset.sum_range_succ, Finset.sum_range_one, stieltjes_one_zero, stieltjes_one_one,
+    stieltjes_one_two, one_mul]
+
+/-- Bulk Stieltjes sum against `L`. -/
+private theorem stieltjes_sum_ge_two (r₁ s₁ r s : ℝ) (L : ℕ → ℕ → ℝ)
+    (t N k : ℕ) (ht : 2 ≤ t) (hN : t + 1 < N) :
+    (∑ j ∈ Finset.range N, stieltjesMatrix r₁ s₁ r s t j * L j k) =
+      s * L (t - 1) k + r * L t k + L (t + 1) k := by
+  have hRow (j : ℕ) : stieltjesMatrix r₁ s₁ r s t j =
+      s * (if t - 1 = j then 1 else 0) + r * (if t = j then 1 else 0) +
+        (if t + 1 = j then 1 else 0) := by
+    have h := stieltjes_step_eq r₁ s₁ r s (t - 1) j (by omega)
+    rw [show t - 1 + 1 = t by omega, show t - 1 + 2 = t + 1 by omega] at h
+    linarith only [h]
+  simp only [hRow, add_mul, mul_assoc, ite_mul, one_mul, zero_mul, Finset.sum_add_distrib,
+    ← Finset.mul_sum, Finset.sum_ite_eq, Finset.mem_range, hN, show t < N by omega,
+    show t - 1 < N by omega, ite_true]
+
+/-- For a lower-triangular real array $L$ with $L_{0,0}=1$, let $S$ be the Stieltjes matrix
+with parameters $r+\lambda,s+\mu,r,s$. Then $(SL)_{t,k}=L_{t,k-1}$ (zero for $k=0$)
+is equivalent to the coefficient recurrence at $(t+1,k)$. -/
+private theorem rco_stieltjes_row_iff (L : ℕ → ℕ → ℝ)
+    (hTri : ∀ n k : ℕ, n < k → L n k = 0) (h00 : L 0 0 = 1)
+    (lam mu r s : ℝ) (t k : ℕ) :
+    (∑ j ∈ Finset.range (t + 2), stieltjesMatrix (r + lam) (s + mu) r s t j * L j k) =
+        (if k = 0 then 0 else L t (k - 1)) ↔
+      let N := t + 1
+      L N k + r * (if 1 ≤ N then L (N - 1) k else 0) -
+          (if 1 ≤ N ∧ 1 ≤ k then L (N - 1) (k - 1) else 0) +
+          s * (if 2 ≤ N then L (N - 2) k else 0) =
+        (if k = 0 then
+          if N = 0 then 1 else if N = 1 then -lam else if N = 2 then -mu else 0
+        else 0) := by
+  have h0 (q : ℕ) : L 0 (q + 1) = 0 := hTri 0 (q + 1) (Nat.succ_pos q)
+  apply eq_iff_eq_of_sub_eq_sub
+  rcases t with _ | _ | u
+  · rw [stieltjes_sum_zero _ _ _ _ L 2 k (by omega)]
+    cases k <;> simp [h00, h0]
+    ring
+  · rw [stieltjes_sum_one _ _ _ _ L 3 k (by omega)]
+    cases k <;> simp [h00, h0] <;> ring
+  · rw [stieltjes_sum_ge_two _ _ _ _ L (u + 2) (u + 4) k (by omega) (by omega)]
+    cases k <;> simp <;> ring
 
 /-- The coefficient recurrence makes the Stieltjes matrix shift the rows of `L`. -/
 private theorem rco_stieltjes_mul_L_of_recurrence (L : ℕ → ℕ → ℝ)
@@ -2146,87 +1852,19 @@ private theorem rco_stieltjes_mul_L_of_recurrence (L : ℕ → ℕ → ℝ)
         (if k = 0 then 0 else L t (k - 1)) := by
   have h00 : L 0 0 = 1 := recurrence_L00 L lam mu r s hRec
   intro t k
-  cases t with
-  | zero =>
-    rw [stieltjes_sum_zero (r + lam) (s + mu) r s L 2 k (by omega)]
-    cases k with
-    | zero =>
-      have hR := hRec 1 0
-      rw [ite_eq_left (by omega : 1 ≤ (1 : ℕ)),
-        ite_eq_right (by omega : ¬ (1 ≤ (1 : ℕ) ∧ 1 ≤ 0)),
-        ite_eq_right (by omega : ¬ 2 ≤ (1 : ℕ)), ite_eq_left rfl,
-        ite_eq_right (by omega : ¬ (1 : ℕ) = 0), ite_eq_left rfl] at hR
-      have e : (1 : ℕ) - 1 = 0 := by omega
-      rw [e, h00] at hR
-      rw [ite_eq_left rfl, h00]
-      linarith
-    | succ q =>
-      have hR := hRec 1 (q + 1)
-      rw [ite_eq_left (by omega : 1 ≤ (1 : ℕ)),
-        ite_eq_left ⟨by omega, by omega⟩,
-        ite_eq_right (by omega : ¬ 2 ≤ (1 : ℕ)),
-        ite_eq_right (by omega : ¬ q + 1 = 0)] at hR
-      have h0 : L 0 (q + 1) = 0 := hTri 0 (q + 1) (by omega)
-      rw [ite_eq_right (by omega : ¬ q + 1 = 0), h0]
-      rw [h0] at hR
-      linarith
-  | succ n =>
-    cases n with
-    | zero =>
-      rw [stieltjes_sum_one (r + lam) (s + mu) r s L 3 k (by omega)]
-      cases k with
-      | zero =>
-        have hR := hRec 2 0
-        rw [ite_eq_left (by omega : 1 ≤ (2 : ℕ)),
-          ite_eq_right (by omega : ¬ (1 ≤ (2 : ℕ) ∧ 1 ≤ 0)),
-          ite_eq_left (by omega : 2 ≤ (2 : ℕ)), ite_eq_left rfl,
-          ite_eq_right (by omega : ¬ (2 : ℕ) = 0),
-          ite_eq_right (by omega : ¬ (2 : ℕ) = 1), ite_eq_left rfl] at hR
-        have e1 : (2 : ℕ) - 1 = 1 := by omega
-        have e2 : (2 : ℕ) - 2 = 0 := by omega
-        rw [e1, e2, h00] at hR
-        rw [ite_eq_left rfl, h00]
-        linarith
-      | succ q =>
-        have hR := hRec 2 (q + 1)
-        rw [ite_eq_left (by omega : 1 ≤ (2 : ℕ)),
-          ite_eq_left ⟨by omega, by omega⟩,
-          ite_eq_left (by omega : 2 ≤ (2 : ℕ)),
-          ite_eq_right (by omega : ¬ q + 1 = 0)] at hR
-        have h0 : L 0 (q + 1) = 0 := hTri 0 (q + 1) (by omega)
-        rw [ite_eq_right (by omega : ¬ q + 1 = 0), h0]
-        rw [h0] at hR
-        linarith
-    | succ u =>
-      have ht : u + 1 + 1 = u + 2 := by omega
-      rw [ht]
-      rw [stieltjes_sum_ge_two (r + lam) (s + mu) r s L (u + 2)
-        (u + 2 + 2) k (by omega) (by omega)]
-      cases k with
-      | zero =>
-        have hR := hRec (u + 3) 0
-        rw [ite_eq_left (by omega : 1 ≤ u + 3),
-          ite_eq_right (by omega : ¬ (1 ≤ u + 3 ∧ 1 ≤ 0)),
-          ite_eq_left (by omega : 2 ≤ u + 3), ite_eq_left rfl,
-          ite_eq_right (by omega : ¬ u + 3 = 0),
-          ite_eq_right (by omega : ¬ u + 3 = 1),
-          ite_eq_right (by omega : ¬ u + 3 = 2)] at hR
-        have e1 : u + 3 - 1 = u + 2 := by omega
-        have e2 : u + 3 - 2 = u + 2 - 1 := by omega
-        rw [e1, e2] at hR
-        rw [ite_eq_left rfl]
-        linarith
-      | succ q =>
-        have hR := hRec (u + 3) (q + 1)
-        rw [ite_eq_left (by omega : 1 ≤ u + 3),
-          ite_eq_left ⟨by omega, by omega⟩,
-          ite_eq_left (by omega : 2 ≤ u + 3),
-          ite_eq_right (by omega : ¬ q + 1 = 0)] at hR
-        have e1 : u + 3 - 1 = u + 2 := by omega
-        have e2 : u + 3 - 2 = u + 2 - 1 := by omega
-        rw [e1, e2] at hR
-        rw [ite_eq_right (by omega : ¬ q + 1 = 0)]
-        linarith
+  exact (rco_stieltjes_row_iff L hTri h00 lam mu r s t k).mpr (hRec (t + 1) k)
+
+/-- Expanding one production step against a column of `L` swaps two finite sums. -/
+private theorem rco_production_right_expand (L Linv : ℕ → ℕ → ℝ)
+    (r₁ s₁ r s : ℝ)
+    (hProd : ∀ n k : ℕ, Linv (n + 1) k =
+      ∑ j ∈ Finset.range (n + 2), Linv n j * stieltjesMatrix r₁ s₁ r s j k)
+    (n k : ℕ) :
+    (∑ i ∈ Finset.range (n + 2), Linv (n + 1) i * L i k) =
+      ∑ t ∈ Finset.range (n + 2), Linv n t *
+        (∑ i ∈ Finset.range (n + 2), stieltjesMatrix r₁ s₁ r s t i * L i k) := by
+  simp only [hProd, Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  exact Finset.sum_comm
 
 /-- The production-defined left inverse is also a right inverse. -/
 private theorem rco_linvOf_right_all (L : ℕ → ℕ → ℝ)
@@ -2258,37 +1896,8 @@ private theorem rco_linvOf_right_all (L : ℕ → ℕ → ℝ)
       rw [hTri 0 (q + 1) (by omega), ite_eq_right (by omega : ¬ 0 = q + 1)]
   | succ m ih =>
     intro k
-    have hExpand : (∑ j ∈ Finset.range (m + 1 + 1),
-        linvOf (r + lam) (s + mu) r s (m + 1) j * L j k) =
-        ∑ t ∈ Finset.range (m + 2), linvOf (r + lam) (s + mu) r s m t *
-          (∑ j ∈ Finset.range (m + 2),
-            stieltjesMatrix (r + lam) (s + mu) r s t j * L j k) := by
-      have hDef : ∀ j : ℕ, linvOf (r + lam) (s + mu) r s (m + 1) j =
-          ∑ t ∈ Finset.range (m + 2), linvOf (r + lam) (s + mu) r s m t *
-            stieltjesMatrix (r + lam) (s + mu) r s t j := fun j => rfl
-      rw [show m + 1 + 1 = m + 2 by omega]
-      calc
-        (∑ j ∈ Finset.range (m + 2),
-            linvOf (r + lam) (s + mu) r s (m + 1) j * L j k) =
-            ∑ j ∈ Finset.range (m + 2), ∑ t ∈ Finset.range (m + 2),
-              (linvOf (r + lam) (s + mu) r s m t *
-                stieltjesMatrix (r + lam) (s + mu) r s t j) * L j k := by
-              apply Finset.sum_congr rfl
-              intro j _
-              rw [hDef j, Finset.sum_mul]
-          _ = ∑ t ∈ Finset.range (m + 2), ∑ j ∈ Finset.range (m + 2),
-              (linvOf (r + lam) (s + mu) r s m t *
-                stieltjesMatrix (r + lam) (s + mu) r s t j) * L j k := by
-              rw [Finset.sum_comm]
-          _ = ∑ t ∈ Finset.range (m + 2), linvOf (r + lam) (s + mu) r s m t *
-              (∑ j ∈ Finset.range (m + 2),
-                stieltjesMatrix (r + lam) (s + mu) r s t j * L j k) := by
-              apply Finset.sum_congr rfl
-              intro t _
-              rw [Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro j _
-              ring
+    have hExpand := rco_production_right_expand L (linvOf (r + lam) (s + mu) r s)
+      (r + lam) (s + mu) r s (fun _ _ => rfl) m k
     rw [hExpand, Finset.sum_range_succ]
     have hTop : linvOf (r + lam) (s + mu) r s m (m + 1) = 0 :=
       hTriM m (m + 1) (by omega)
@@ -2379,35 +1988,6 @@ private theorem rco_inverse_diag (L Linv : ℕ → ℕ → ℝ) (r₁ s₁ r s :
         omega
       exact absurd hmem hm
 
-/-- Expanding one production step against a column of `L` swaps two finite sums. -/
-private theorem rco_production_right_expand (L Linv : ℕ → ℕ → ℝ)
-    (r₁ s₁ r s : ℝ)
-    (hProd : ∀ n k : ℕ, Linv (n + 1) k =
-      ∑ j ∈ Finset.range (n + 2), Linv n j * stieltjesMatrix r₁ s₁ r s j k)
-    (n k : ℕ) :
-    (∑ i ∈ Finset.range (n + 2), Linv (n + 1) i * L i k) =
-      ∑ t ∈ Finset.range (n + 2), Linv n t *
-        (∑ i ∈ Finset.range (n + 2), stieltjesMatrix r₁ s₁ r s t i * L i k) := by
-  calc
-    (∑ i ∈ Finset.range (n + 2), Linv (n + 1) i * L i k) =
-        ∑ i ∈ Finset.range (n + 2), ∑ t ∈ Finset.range (n + 2),
-          (Linv n t * stieltjesMatrix r₁ s₁ r s t i) * L i k := by
-            apply Finset.sum_congr rfl
-            intro i _
-            rw [hProd n i, Finset.sum_mul]
-    _ = ∑ t ∈ Finset.range (n + 2), ∑ i ∈ Finset.range (n + 2),
-        (Linv n t * stieltjesMatrix r₁ s₁ r s t i) * L i k := by
-          rw [Finset.sum_comm]
-    _ = ∑ t ∈ Finset.range (n + 2), Linv n t *
-        (∑ i ∈ Finset.range (n + 2),
-          stieltjesMatrix r₁ s₁ r s t i * L i k) := by
-          apply Finset.sum_congr rfl
-          intro t _
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro i _
-          ring
-
 /-- Two-sided inversion turns the production matrix into the row-shift operator. -/
 private theorem rco_stieltjes_mul_L_of_inverse (L Linv : ℕ → ℕ → ℝ)
     (r₁ s₁ r s : ℝ)
@@ -2491,102 +2071,11 @@ private theorem rco_stieltjes_to_recurrence (L Linv : ℕ → ℕ → ℝ)
     cases N with
     | zero =>
       cases K with
-      | zero =>
-        rw [ite_eq_right (by omega : ¬ 1 ≤ (0 : ℕ)),
-          ite_eq_right (by omega : ¬ (1 ≤ (0 : ℕ) ∧ 1 ≤ 0)),
-          ite_eq_right (by omega : ¬ 2 ≤ (0 : ℕ)), ite_eq_left rfl,
-          ite_eq_left rfl, h00]
-        ring
-      | succ q =>
-        rw [ite_eq_right (by omega : ¬ 1 ≤ (0 : ℕ)),
-          ite_eq_right (by omega : ¬ (1 ≤ (0 : ℕ) ∧ 1 ≤ q + 1)),
-          ite_eq_right (by omega : ¬ 2 ≤ (0 : ℕ)),
-          ite_eq_right (by omega : ¬ q + 1 = 0),
-          hTri 0 (q + 1) (by omega)]
-        ring
-    | succ n =>
-      cases n with
-      | zero =>
-        have hS := hShift 0 K
-        rw [stieltjes_sum_zero r₁ s₁ r s L 2 K (by omega)] at hS
-        cases K with
-        | zero =>
-          rw [ite_eq_left rfl] at hS
-          rw [ite_eq_left (by omega : 1 ≤ (1 : ℕ)),
-            ite_eq_right (by omega : ¬ (1 ≤ (1 : ℕ) ∧ 1 ≤ 0)),
-            ite_eq_right (by omega : ¬ 2 ≤ (1 : ℕ)), ite_eq_left rfl,
-            ite_eq_right (by omega : ¬ (1 : ℕ) = 0), ite_eq_left rfl]
-          have e : (1 : ℕ) - 1 = 0 := by omega
-          rw [e, h00]
-          rw [h00] at hS
-          linarith
-        | succ q =>
-          have hk : ¬ q + 1 = 0 := by omega
-          have hKm1 : q + 1 - 1 = q := by omega
-          rw [ite_eq_right hk, hKm1] at hS
-          have h0 : L 0 (q + 1) = 0 := hTri 0 (q + 1) (by omega)
-          rw [ite_eq_left (by omega : 1 ≤ (1 : ℕ)),
-            ite_eq_left ⟨by omega, by omega⟩,
-            ite_eq_right (by omega : ¬ 2 ≤ (1 : ℕ)), ite_eq_right hk]
-          rw [h0] at hS
-          rw [show (0 : ℕ) + 1 = 1 by omega,
-            show (0 : ℕ) + 1 - 1 = 0 by omega, hKm1, h0]
-          linarith
-      | succ m =>
-        cases m with
-        | zero =>
-          have hS := hShift 1 K
-          rw [stieltjes_sum_one r₁ s₁ r s L 3 K (by omega)] at hS
-          cases K with
-          | zero =>
-            rw [ite_eq_left rfl] at hS
-            rw [ite_eq_left (by omega : 1 ≤ (2 : ℕ)),
-              ite_eq_right (by omega : ¬ (1 ≤ (2 : ℕ) ∧ 1 ≤ 0)),
-              ite_eq_left (by omega : 2 ≤ (2 : ℕ)), ite_eq_left rfl,
-              ite_eq_right (by omega : ¬ (2 : ℕ) = 0),
-              ite_eq_right (by omega : ¬ (2 : ℕ) = 1), ite_eq_left rfl]
-            rw [show (2 : ℕ) - 1 = 1 by omega, show (2 : ℕ) - 2 = 0 by omega, h00]
-            rw [h00] at hS
-            linarith
-          | succ q =>
-            have hk : ¬ q + 1 = 0 := by omega
-            have hKm1 : q + 1 - 1 = q := by omega
-            rw [ite_eq_right hk, hKm1] at hS
-            have h0 : L 0 (q + 1) = 0 := hTri 0 (q + 1) (by omega)
-            rw [ite_eq_left (by omega : 1 ≤ (2 : ℕ)),
-              ite_eq_left ⟨by omega, by omega⟩,
-              ite_eq_left (by omega : 2 ≤ (2 : ℕ)), ite_eq_right hk]
-            rw [h0] at hS
-            rw [show (0 : ℕ) + 1 + 1 = 2 by omega,
-              show (2 : ℕ) - 1 = 1 by omega, show (2 : ℕ) - 2 = 0 by omega,
-              hKm1, h0]
-            linarith
-        | succ u =>
-          have hS := hShift (u + 2) K
-          rw [stieltjes_sum_ge_two r₁ s₁ r s L (u + 2) (u + 2 + 2) K
-            (by omega) (by omega)] at hS
-          cases K with
-          | zero =>
-            rw [ite_eq_left rfl] at hS
-            rw [ite_eq_left (by omega : 1 ≤ u + 3),
-              ite_eq_right (by omega : ¬ (1 ≤ u + 3 ∧ 1 ≤ 0)),
-              ite_eq_left (by omega : 2 ≤ u + 3), ite_eq_left rfl,
-              ite_eq_right (by omega : ¬ u + 3 = 0),
-              ite_eq_right (by omega : ¬ u + 3 = 1),
-              ite_eq_right (by omega : ¬ u + 3 = 2)]
-            rw [show u + 3 - 1 = u + 2 by omega,
-              show u + 3 - 2 = u + 2 - 1 by omega]
-            linarith
-          | succ q =>
-            have hk : ¬ q + 1 = 0 := by omega
-            have hKm1 : q + 1 - 1 = q := by omega
-            rw [ite_eq_right hk, hKm1] at hS
-            rw [ite_eq_left (by omega : 1 ≤ u + 3),
-              ite_eq_left ⟨by omega, by omega⟩,
-              ite_eq_left (by omega : 2 ≤ u + 3), ite_eq_right hk]
-            rw [show u + 3 - 1 = u + 2 by omega,
-              show u + 3 - 2 = u + 2 - 1 by omega, hKm1]
-            linarith
+      | zero => simp [h00]
+      | succ q => simp [hTri 0 (q + 1) (Nat.succ_pos q)]
+    | succ t =>
+      apply (rco_stieltjes_row_iff L hTri h00 (r₁ - r) (s₁ - s) r s t K).mp
+      simpa only [add_sub_cancel] using hShift t K
 
 /-- Monic orthogonality is equivalent to the explicit coefficient recurrence. -/
 private theorem rco_orthogonal_iff_recurrence (d h : PowerSeries ℝ)

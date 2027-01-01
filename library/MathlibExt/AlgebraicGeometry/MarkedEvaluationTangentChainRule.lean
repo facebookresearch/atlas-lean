@@ -10,7 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.MarkedHomEvaluationDifferentials
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 import Mathlib.Algebra.DualNumber
-import MathlibExt.AlgebraicGeometry.ModuleTensorPullbackSections
+public import MathlibExt.AlgebraicGeometry.ModuleTensorPullbackSections
 
 /-!
 # The tangent map at a fixed marking
@@ -318,7 +318,10 @@ private lemma pb_top (f : Y ⟶ X) (M : X.Modules) (a : Γ(M,⊤)) :
 private lemma top_comp {M N : X.Modules} (a : structureModule X ⟶ M) (b : M ⟶ N) :
     ((a ≫ b).val.app (op ⊤)).hom (1 : Γ(X,⊤)) = b.app ⊤ (a.app ⊤ (1 : Γ(X,⊤))) := rfl
 
-private lemma pb_eq (f : Y ⟶ X) (M : X.Modules) (U : X.Opens)
+/-- For a scheme morphism `f : Y ⟶ X`, a module sheaf `M` on `X` and a section over an
+open `U` of `X`, pulling the section back along the restricted map from an open
+`W ≤ f ⁻¹ᵁ U` gives the restriction to `W` of its image under the pullback adjunction unit. -/
+public lemma pb_eq (f : Y ⟶ X) (M : X.Modules) (U : X.Opens)
     (W : Y.Opens) (h : W ≤ f ⁻¹ᵁ U) (a : Γ(M,U)) :
     localPullbackSection f M U W h a = localPullbackOn f M U W h a := by
   let g := f.resLE U W h

@@ -10,7 +10,9 @@ form a $k$-vector space basis of $k[X_1,\ldots,X_n]/I(A)$. Thus in dimension $n>
 
 - [The staircase assigned to a finite set of rational points](fiber-recursion.md)
 - [Monomial order](../../gr-bner-bases/monomial-order.md)
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), for the notion of a basis.
 
 ## Proof depends on
 
@@ -23,10 +25,6 @@ form a $k$-vector space basis of $k[X_1,\ldots,X_n]/I(A)$. Thus in dimension $n>
 - [Chinese remainder theorem for pairwise comaximal ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/chinese-remainder-theorem-for-rings.md), for $\dim_k k[X_1,\ldots,X_n]/I(A)=|A|$: evaluation at the points of $A$ is onto $k^A$.
 
 The corner relations, multiplied by monomials and combined with the translate description of the complement of $D(A)$, show that every exponent outside $D(A)$ is the leading monomial of an element of $I(A)$; the division algorithm then shows that the classes of $X^\alpha$ with $\alpha\in D(A)$ span the quotient. They are linearly independent, and $D(A)$ is exactly the set of standard exponents, because both counts equal $|A|$.
-
-## Expansion
-
-Identify the recursively determined staircase with the quotient basis using Lederer, §6, Theorem 1 and the basis argument on p. 10.
 
 ## Related results
 

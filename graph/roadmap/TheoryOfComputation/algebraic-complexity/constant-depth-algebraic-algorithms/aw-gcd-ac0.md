@@ -8,7 +8,7 @@ Write $f = \prod_i (x - \alpha_i)^{a_i}$ and $g = \prod_i (x - \alpha_i)^{b_i}$ 
 
 ## Depends on
 
-- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](constant-depth-arithmetic-formula.md)
+- [Piecewise arithmetic AC0](piecewise-arithmetic-ac0.md)
 
 ## Proof depends on
 

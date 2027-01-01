@@ -26,14 +26,6 @@ and the left side equals $\dot\tau/\big(\tau(1 - \tau)\big)$. Multiplying by $1 
 
 The source's condition (17) is the borderline case of ad valorem tax neutrality: the discounted revenue loss per unit extracted is constant over time. Part 2 is its condition (18), derived in its Appendix as (A.11)–(A.17). There, as here, the condition is evaluated along the extraction path that a neutral tax leaves unchanged. The source's extension to wedges that depend on the extraction flow, $\tau = \tau(R, t)$ in (A.18), only replaces $\dot\tau$ by the total time derivative along the path.
 
-## Depends on
-
-- [Resource owner's problem under cash flow and sales taxes](resource-owners-problem-under-cash-flow-and-sales-taxes.md)
-
-## Proof depends on
-
-None beyond the page linked under Depends on.
-
 ## Sources
 
 - H.-W. Sinn, "Public policies against global warming: a supply side approach", *International Tax and Public Finance* 15(4):360–394, 2008, <https://doi.org/10.1007/s10797-008-9082-z>; published version: Section 5, equations (17)–(18), printed pp. 379–380; Appendix, "Derivation of (18)", equations (A.11)–(A.18), printed p. 391.

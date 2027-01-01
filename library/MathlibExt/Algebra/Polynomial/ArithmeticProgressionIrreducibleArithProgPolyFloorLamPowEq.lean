@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.MeanInequalities
@@ -219,48 +220,19 @@ private theorem cubic_pos_even {a : ℕ} (ha : 1 ≤ a) {x : ℝ} (hx : 0 < x)
     (by dsimp only [N] at hNy; convert hNy using 1; ring)
   convert h using 1; ring
 
-/-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,
-$d$ be positive integers, and let $p$ be an integer with $1 \le p \le m - 1$ and
-$p(m - p)d^2 < 2a$. If $\lambda > 0$ is a real number with
-$a \lambda^{m+2} + (a - d) \lambda^{m+1} - (a + (m + 1)d) \lambda - (a + md) = 0$, then
-$\lfloor a \lambda^p \rfloor = a + pd - 1$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 5
-(`integers-2026-A92-prop-5`). -/
-public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
-    (hd : 0 < d) (p : ℕ) (hp1 : 1 ≤ p) (hpm : p ≤ m - 1) (had : p * (m - p) * d ^ 2 < 2 * a)
+public theorem arithProgPoly_lam_pow_bounds {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
+    (hda : d ≤ a) (hcase : (m + 1) * d ≤ 2 * a ∨ (d = 1 ∧ m = 2 * a))
     (lam : ℝ) (hlam : 0 < lam)
     (hG : (a : ℝ) * lam ^ (m + 2) + ((a : ℝ) - d) * lam ^ (m + 1) -
-      ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) :
-    ⌊(a : ℝ) * lam ^ p⌋ = (a : ℤ) + p * d - 1 := by
-  have hpm₀ : p ≤ m := by omega
-  have hmp : 1 ≤ m - p := by omega
-  have hprod : m - 1 ≤ p * (m - p) := by
-    have hp_sub : p - 1 + 1 = p := by omega
-    have hmp_sub : m - p - 1 + 1 = m - p := by omega
-    have hm_sub : m - 1 + 1 = m := by omega
-    have hsplit : p + (m - p) = m := by omega
-    have hnonneg : 0 ≤ (p - 1) * (m - p - 1) := Nat.zero_le _
-    nlinarith only [hp_sub, hmp_sub, hm_sub, hsplit, hnonneg]
-  have hbase : (m - 1) * d ^ 2 < 2 * a :=
-    (Nat.mul_le_mul_right (d ^ 2) hprod).trans_lt had
-  have hda : d ≤ a := by
-    by_cases hd₁ : d = 1
-    · omega
-    have hd₂ : 2 ≤ d := by omega
-    have hm₁ : 1 ≤ m - 1 := by omega
-    have hb' : d ^ 2 ≤ (m - 1) * d ^ 2 := by
-      simpa using Nat.mul_le_mul_right (d ^ 2) hm₁
-    have hb := hb'.trans_lt hbase
-    have hdsq : 2 * d ≤ d ^ 2 := by
-      simpa [pow_two] using Nat.mul_le_mul_right d hd₂
-    omega
+      ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) (p : ℕ) (hp1 : 1 ≤ p)
+    (hpm : p ≤ m - 1) :
+    (1 + (m : ℝ) * (d / (a : ℝ))) ^ ((p : ℝ) / m) < lam ^ p ∧
+      (a : ℝ) * lam ^ p < a + p * d := by
+  have ha := hd.trans_le hda
   have ha' : (0 : ℝ) < a := by exact_mod_cast ha
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
   have hp' : (0 : ℝ) < p := by exact_mod_cast (show 0 < p by omega)
-  have hpm' : (p : ℝ) < m := by exact_mod_cast (show p < m by omega)
   let t : ℝ := d / a
   have ht : 0 < t := div_pos hd' ha'
   have ht₁ : t ≤ 1 := (div_le_one ha').2 (by exact_mod_cast hda)
@@ -273,26 +245,9 @@ public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha :
     have hk' : (0 : ℝ) < k := by exact_mod_cast hk
     rw [← rpow_nat_div hlam.le (by omega : m ≠ 0) k]
     exact Real.rpow_lt_rpow (by positivity) hroot (by positivity)
-  have hlower : (a : ℝ) + p * d - 1 < a * lam ^ p := by
-    have hquad : (p : ℝ) * ((m : ℝ) - p) * (d : ℝ) ^ 2 < 2 * a := by
-      have h : (p : ℝ) * ((m - p : ℕ) : ℝ) * (d : ℝ) ^ 2 < 2 * a := by
-        exact_mod_cast had
-      simpa only [Nat.cast_sub hpm₀] using h
-    have hr : (p : ℝ) / m ≤ 1 := (div_le_one (by positivity)).2 hpm'.le
-    have h := second_order_lower (show 0 ≤ (p : ℝ) / m by positivity) hr
-      (show 0 ≤ (m : ℝ) * t by positivity)
-    have h₁ := mul_le_mul_of_nonneg_left h ha'.le
-    have h₂ := mul_lt_mul_of_pos_left (hfrac p (by omega)) ha'
-    have hform : (a : ℝ) * (1 + ((p : ℝ) / m) * ((m : ℝ) * t) -
-        ((p : ℝ) / m) * (1 - (p : ℝ) / m) * ((m : ℝ) * t) ^ 2 / 2) =
-        a + p * d - (p * ((m : ℝ) - p) * (d : ℝ) ^ 2) / (2 * a) := by
-      dsimp only [t]
-      field_simp
-    rw [hform] at h₁
-    have := (div_lt_one (by positivity : 0 < 2 * (a : ℝ))).2 hquad
-    linarith
-  have hupper : (a : ℝ) * lam ^ p < a + p * d := by
-    let n := m - 1
+  constructor
+  · exact hfrac p hp1
+  · let n := m - 1
     have hn : 0 < n := by dsimp only [n]; omega
     have hn' : (0 : ℝ) < n := by exact_mod_cast hn
     have hcast : (n : ℝ) = (m : ℝ) - 1 := by
@@ -303,7 +258,7 @@ public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha :
     have hw : u + t = (m : ℝ) * t := by dsimp only [u]; rw [hcast]; ring
     have hN : 0 < (1 + u) * (lam ^ 3 + (1 - t) * lam ^ 2) -
         (1 + (u + 2 * t)) * lam - (1 + (u + t)) := by
-      rcases cutoff_or_even hm hd hbase with hcut | ⟨hd₁, hma⟩
+      rcases hcase with hcut | ⟨hd₁, hma⟩
       · have hcut' : u + 2 * t ≤ 2 := by
           rw [hv]
           dsimp only [t]
@@ -332,6 +287,7 @@ public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha :
         rw [ht', hu']
         convert cubic_pos_even ha hlam hthree using 1; ring
     rw [hv, hw] at hN
+    -- Normalize by `a`, then factor `lam ^ n` out of the two highest powers.
     have hnorm : lam ^ (m + 2) + (1 - t) * lam ^ (m + 1) -
         (1 + ((m : ℝ) + 1) * t) * lam - (1 + (m : ℝ) * t) = 0 := by
       apply (mul_eq_zero.mp ?_).resolve_left ha'.ne'
@@ -342,6 +298,7 @@ public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha :
       have hdiff : 0 < (1 + u - lam ^ n) * (lam ^ 3 + (1 - t) * lam ^ 2) := by
         nlinarith only [hN, hnorm]
       exact sub_pos.mp (pos_of_mul_pos_left hdiff (by positivity))
+    -- Interpolate between exponents `0` and `n` with weights `1 - r` and `r`.
     let r : ℝ := p / (n : ℝ)
     have hr : 0 < r := div_pos hp' hn'
     have hr₁ : r ≤ 1 := (div_le_one hn').2 (by exact_mod_cast hpm)
@@ -356,6 +313,60 @@ public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha :
       _ < r * (1 + u) + (1 - r) := by gcongr
       _ = _ := by dsimp only [u]; linear_combination t * hrn
     nlinarith only [mul_lt_mul_of_pos_left hpow ha', congrArg ((p : ℝ) * ·) hat]
+
+/-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,
+$d$ be positive integers, and let $p$ be an integer with $1 \le p \le m - 1$ and
+$p(m - p)d^2 < 2a$. If $\lambda > 0$ is a real number with
+$a \lambda^{m+2} + (a - d) \lambda^{m+1} - (a + (m + 1)d) \lambda - (a + md) = 0$, then
+$\lfloor a \lambda^p \rfloor = a + pd - 1$.
+
+Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
+Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 5
+(`integers-2026-A92-prop-5`). -/
+public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
+    (hd : 0 < d) (p : ℕ) (hp1 : 1 ≤ p) (hpm : p ≤ m - 1) (had : p * (m - p) * d ^ 2 < 2 * a)
+    (lam : ℝ) (hlam : 0 < lam)
+    (hG : (a : ℝ) * lam ^ (m + 2) + ((a : ℝ) - d) * lam ^ (m + 1) -
+      ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) :
+    ⌊(a : ℝ) * lam ^ p⌋ = (a : ℤ) + p * d - 1 := by
+  have hpm₀ : p ≤ m := by omega
+  have hmp : 1 ≤ m - p := by omega
+  have hprod : m - 1 ≤ p * (m - p) := by
+    have hp_sub : p - 1 + 1 = p := by omega
+    have hmp_sub : m - p - 1 + 1 = m - p := by omega
+    have hm_sub : m - 1 + 1 = m := by omega
+    have hsplit : p + (m - p) = m := by omega
+    have hnonneg : 0 ≤ (p - 1) * (m - p - 1) := Nat.zero_le _
+    nlinarith only [hp_sub, hmp_sub, hm_sub, hsplit, hnonneg]
+  have hbase : (m - 1) * d ^ 2 < 2 * a :=
+    (Nat.mul_le_mul_right (d ^ 2) hprod).trans_lt had
+  have hcase := cutoff_or_even hm hd hbase
+  have hda : d ≤ a := by
+    have h := Nat.mul_le_mul_right d (show 2 ≤ m + 1 by omega)
+    omega
+  obtain ⟨hfrac, hupper⟩ := arithProgPoly_lam_pow_bounds hm hd hda hcase lam hlam hG p hp1 hpm
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hpm' : (p : ℝ) < m := by exact_mod_cast (show p < m by omega)
+  let t : ℝ := d / a
+  have hlower : (a : ℝ) + p * d - 1 < a * lam ^ p := by
+    have hquad : (p : ℝ) * ((m : ℝ) - p) * (d : ℝ) ^ 2 < 2 * a := by
+      have h : (p : ℝ) * ((m - p : ℕ) : ℝ) * (d : ℝ) ^ 2 < 2 * a := by
+        exact_mod_cast had
+      simpa only [Nat.cast_sub hpm₀] using h
+    have hr : (p : ℝ) / m ≤ 1 := (div_le_one (by positivity)).2 hpm'.le
+    have h := second_order_lower (show 0 ≤ (p : ℝ) / m by positivity) hr
+      (show 0 ≤ (m : ℝ) * t by positivity)
+    have h₁ := mul_le_mul_of_nonneg_left h ha'.le
+    have h₂ := mul_lt_mul_of_pos_left hfrac ha'
+    have hform : (a : ℝ) * (1 + ((p : ℝ) / m) * ((m : ℝ) * t) -
+        ((p : ℝ) / m) * (1 - (p : ℝ) / m) * ((m : ℝ) * t) ^ 2 / 2) =
+        a + p * d - (p * ((m : ℝ) - p) * (d : ℝ) ^ 2) / (2 * a) := by
+      dsimp only [t]
+      field_simp
+    rw [hform] at h₁
+    have := (div_lt_one (by positivity : 0 < 2 * (a : ℝ))).2 hquad
+    linarith
   refine Int.floor_eq_iff.mpr ⟨?_, ?_⟩ <;> push_cast <;> linarith
 
 end MetaMathlibExt

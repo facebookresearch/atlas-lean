@@ -23,21 +23,20 @@ open CoherentCurveLinearSeries DeligneSymbolModels DeligneCubicalModels
 open WantedExt.AlgebraicGeometry.DeligneCubicalModels (unitKoszul)
 
 -- In two slots, inserting the second after the first picks up a minus sign.
-example {X : Scheme.{0}} (L : Fin 2 → X.Modules) (hL : ∀ i, IsLineBundle (L i))
-    (h : L 1 = structureModule X) :
-    let K := unitKoszul 2 L (hL := hL) 1 h
+example {X : Scheme.{0}} (L : Fin 2 → X.Modules) (h : L 1 = structureModule X) :
+    let K := unitKoszul 2 L 1 h
     K.toKoszulSubsetTerms.block {0} (insert 1 {0}) = -K.insertion {0} 1 (by decide) := by
   dsimp only
-  have H := (unitKoszul 2 L hL 1 h).differential_insert {0} 1 (by decide)
+  have H := (unitKoszul 2 L 1 h).differential_insert {0} 1 (by decide)
   have hs : (({0} : Finset (Fin 2)).filter (· < (1 : Fin 2))).card = 1 := by decide
   simpa only [hs, pow_one, neg_one_zsmul] using H
 
 -- A non-distinguished singleton receives the zero section on every open, even
 -- when no nonzero section of its line bundle has been chosen.
-example {X : Scheme.{0}} (L : Fin 2 → X.Modules) (hL : ∀ i, IsLineBundle (L i))
-    (h : L 0 = structureModule X) (U : X.Opens) (e : ∀ i, Γ(L i, U)) :
-    ((unitKoszul 2 L hL 0 h).insertion ∅ 1 (by simp)).app U (subsetSection L U e ∅) = 0 := by
-  rw [(unitKoszul 2 L hL 0 h).insertion_normalized ∅ 1 (by simp) U e]
+example {X : Scheme.{0}} (L : Fin 2 → X.Modules) (h : L 0 = structureModule X) (U : X.Opens)
+    (e : ∀ i, Γ(L i, U)) :
+    ((unitKoszul 2 L 0 h).insertion ∅ 1 (by simp)).app U (subsetSection L U e ∅) = 0 := by
+  rw [(unitKoszul 2 L 0 h).insertion_normalized ∅ 1 (by simp) U e]
   let v (i : Fin 2) : Γ(L i, U) := if i = 1 then
     (L i).val.map (homOfLE (le_top : U ≤ ⊤)).op (unitSections L 0 h i) else e i
   have hz : unitSections L 0 h 1 = 0 := by simp [unitSections]
@@ -54,7 +53,7 @@ example {X : Scheme.{0}} (L : Fin 2 → X.Modules) (hL : ∀ i, IsLineBundle (L 
 
 -- For a single slot, there are no edges out of the upper vertex, including a loop.
 example (X : Scheme.{0}) :
-    let K := unitKoszul 1 (fun _ ↦ structureModule X) (fun _ ↦ isLineBundle_structureModule X) 0 rfl
+    let K := unitKoszul 1 (fun _ ↦ structureModule X) 0 rfl
     K.toKoszulSubsetTerms.block {0} {0} = 0 := by
   dsimp only
   apply FullSectionKoszul.differential_other

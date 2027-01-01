@@ -23,7 +23,7 @@ variable {M : ℕ}
 local notation "ℙ[" P ", " x "]" => markovChainMeasure (finiteChainKernel P) (Measure.dirac x)
 
 /-- **Geometric tail and finite mean of the absorption time.** Let `P` be a stochastic matrix on
-`Fin (M + 1)`, and let `A` be closed, so that `P(a, y) = 0` for `a ∈ A` and `y ∉ A`. Under the
+`Fin (M + 1)`, and let `A` be any subset of states. Under the
 canonical law `ℙ_x` started at `x`, the coordinate process is a finite Markov chain with transition
 matrix `P`. Let `T = inf {n ≥ 0 : X_n ∈ A}`, with `inf ∅ = ∞`, and assume `ℙ_x(T < ∞) > 0` for
 every `x ∉ A`. There exist `N ≥ 1` and `0 < δ < 1`, independent of `x`, such that
@@ -37,7 +37,6 @@ and Exercise 5.2.11(ii)–(iii), p. 281 (not read; unverified).
 Source: D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing
 Times*, 2nd ed. (2017), Lemma 1.13, pp. 10–11, equations (1.17)–(1.18) (not read; unverified). -/
 theorem exists_geometric_absorption_tail (P : StochasticMatrix M) (A : Set (Fin (M + 1)))
-    (_hclosed : ∀ a ∈ A, ∀ y ∉ A, P.prob a y = 0)
     (hA : ∀ x ∉ A, 0 < ℙ[P, x]
       {ω | hittingAfter (fun n (ω : ℕ → Fin (M + 1)) => ω n) A 0 ω < ⊤}) :
     let X (n : ℕ) (ω : ℕ → Fin (M + 1)) := ω n

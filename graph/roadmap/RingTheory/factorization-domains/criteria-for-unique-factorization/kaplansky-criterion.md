@@ -4,5 +4,5 @@ Let $R$ be a commutative semiring with identity, with $0\ne1$ and cancellation o
 
 ## Sources
 
-- Jim Coykendall and Felix Gotti, [*Atomicity in Integral Domains*](https://arxiv.org/pdf/2406.02503v1), arXiv:2406.02503v1 (4 June 2024), Theorem 2, p. 3, for integral domains. The pinned equivalence does not require additive inverses.
+- Jim Coykendall and Felix Gotti, [*Atomicity in Integral Domains*](https://arxiv.org/pdf/2406.02503v1), arXiv:2406.02503v1, Theorem 2, p. 3, which states Kaplansky’s criterion for integral domains and credits him with the result. The pinned equivalence does not require additive inverses.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [UniqueFactorizationMonoid.iff_exists_prime_mem_of_isPrime](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/UniqueFactorizationDomain/Kaplansky.lean#L107 "UniqueFactorizationMonoid.iff_exists_prime_mem_of_isPrime").

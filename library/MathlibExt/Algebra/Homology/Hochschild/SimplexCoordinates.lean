@@ -41,8 +41,7 @@ attribute [local instance] uliftSMulCommClass
 variable (k : Type u) (A : Type v) (M : Type w)
   [CommRing k] [Ring A] [Algebra k A] [AddCommGroup M]
   [Module A M] [Module Aᵐᵒᵖ M] [Module k M]
-  [SMulCommClass A Aᵐᵒᵖ M] [SMulCommClass k A M]
-  [SMulCommClass k Aᵐᵒᵖ M] [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M]
+  [SMulCommClass A Aᵐᵒᵖ M] [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M]
 
 /-- The contravariant simplex map on coefficient Hochschild tensors.
 

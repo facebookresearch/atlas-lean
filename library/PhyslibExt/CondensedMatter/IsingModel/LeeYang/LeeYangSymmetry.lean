@@ -264,8 +264,4 @@ lemma leeYangComplexPolynomial_isRoot_inv_iff (beta : ℝ) (z : ℂ) :
   rw [Polynomial.IsRoot.def, Polynomial.IsRoot.def]
   exact leeYangComplexPolynomial_eval_inv_eq_zero_iff' G beta z
 
-lemma leeYangComplexPolynomial_isRoot_ne_zero (beta : ℝ) {z : ℂ}
-    (hz : (leeYangComplexPolynomial G beta).IsRoot z) : z ≠ 0 :=
-  leeYangComplexPolynomial_root_ne_zero G beta (Polynomial.IsRoot.def.mp hz)
-
 end StatMech.LeeYang

@@ -17,12 +17,7 @@ Authors: The Formal Conjectures Authors
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Finset.Range
-public import Mathlib.Data.Int.ModEq
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import MathlibExt.NumberTheory.OeisA179537Defs
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Data.Nat.Prime.Factorial
@@ -33,7 +28,7 @@ import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.Ring
-import MathlibExt.RingTheory.Polynomial.ShiftedLegendreSquare
+public import MathlibExt.RingTheory.Polynomial.ShiftedLegendreSquare
 
 /-!
 # The inert-prime congruence for OEIS A179537
@@ -52,11 +47,6 @@ Zhi-Wei Sun, OEIS A179537, clause 2 (not read; unverified). The proof is derived
 namespace MathlibExt.NumberTheory.OeisA179537Wanted
 
 @[expose] public section
-
-/-- a(n) = ∑_{k=0}^{n} C(n,k)² C(n−k,k)² (−16)^k, the sequence OEIS A179537. -/
-def a (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1),
-    (n.choose k : ℤ) ^ 2 * ((n - k).choose k : ℤ) ^ 2 * (-16 : ℤ) ^ k
 
 /-- Zhi-Wei Sun, July 17, 2010. Source clause 2: for every prime p with (p/7) = −1, ∑_{k<p} (−1)^k
 a(k) ≡ 0 (mod p²). -/
@@ -288,7 +278,7 @@ private lemma legendre_fixed {R : Type*} [CommRing R] [Algebra (ZMod p) R]
 -- The unit `δ = 3 - 2r` has square `-7`, so `δ^p = -δ`. No field structure on the
 -- quadratic algebra is needed: multiplying the fixed-point relation by `2(1-r)`
 -- gives `2δ Pₘ(r²) = 0`.
-private lemma legendre_zero {R : Type*} [CommRing R] [Nontrivial R] [Algebra (ZMod p) R]
+public lemma legendre_zero {R : Type*} [CommRing R] [Nontrivial R] [Algebra (ZMod p) R]
     (h : 2 * m + 1 = p) (hn : (-7 : ZMod p) ^ m = -1) {r : R} (hr : r ^ 2 = 3 * r - 4) :
     aeval (r ^ 2) (shiftedLegendre m) = 0 := by
   let δ := 1 + 2 * (1 - r)

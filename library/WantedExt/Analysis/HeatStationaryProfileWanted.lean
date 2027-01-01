@@ -36,12 +36,16 @@ continuously differentiable on $(0, L)$; for every $x \in (0, L)$ the function $
 is differentiable at every $t > 0$; and the equation holds at every point of
 $(0, L) \times (0, \infty)$. Its initial temperature $g = u(\cdot, 0)$ is then continuous on
 $[0, L]$ and compatible with the endpoint temperatures, $g(0) = a$ and $g(L) = b$. Put
-$$v(x) = a\left(1 - \frac{x}{L}\right) + \frac{b x}{L}
-  + \frac1k \int_0^L \min(x, y)\left(1 - \frac{\max(x, y)}{L}\right) f(y)\,dy.$$
+
+$$v(x) = a\left(1 - \frac{x}{L}\right) + \frac{b x}{L} +
+  \frac1k \int_0^L \min(x, y)\left(1 - \frac{\max(x, y)}{L}\right) f(y)\,dy.$$
+
 Then $v(0) = a$ and $v(L) = b$, the function $v$ is twice differentiable on $(0, L)$ with
 $-k v'' = f$ there, and
+
 $$\sup_{0 \le x \le L} |u(x, t) - v(x)| = O\left(e^{-k(\pi/L)^2 t}\right)
   \quad (t \to \infty):$$
+
 there is a constant $C$ with $|u(x, t) - v(x)| \le C e^{-k(\pi/L)^2 t}$ for every $x \in [0, L]$
 and every sufficiently large $t$.
 

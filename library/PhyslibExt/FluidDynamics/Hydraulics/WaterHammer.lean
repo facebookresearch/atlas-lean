@@ -25,8 +25,11 @@ eliminates one field to obtain the scalar second-order wave equations
 Physlib's `ClassicalMechanics.WaveEquation` predicate at `d = 1` with
 speed `a`. The convention is that of the sibling energy theorem
 `FluidDynamics.WaterHammerEnergy.energy_hasDerivAt`; fields are on the
-whole line and all partial derivatives are supplied fields with
-`HasDerivAt` slice witnesses. Scalar fields are transported with the
+whole line: the second derivatives are supplied fields with `HasDerivAt`
+slice witnesses, the four eliminations take the first partials as free
+fields satisfying the water-hammer pair, and the two transports also
+take slice witnesses for the transported field's first partials.
+Scalar fields are transported with the
 generic one-dimensional adapter
 `PhyslibExt.ClassicalMechanics.WaveEquation.Scalar.scalarWaveField`
 from the wave-equation scalar module.
@@ -89,17 +92,12 @@ private lemma hasDerivAt_neg_const_mul_of_add_eq_zero {f g : ℝ → ℝ} {g' c 
   (hg.const_mul c).neg.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun y => eq_neg_of_add_eq_zero_left (h y))
 
-set_option linter.unusedVariables false in
-/-- Mixed-partial criterion for the head. For the water-hammer pair with first partials
-`ht hx qt qx`, second derivatives `hxx = ∂ₓ hx`, `qxt = ∂ₜ qx` and `qtx = ∂ₓ qt`, the head
-satisfies `h_tt = a² h_xx` at `(t, x)` exactly when `qxt t x = qtx t x`. The four basic
-slice-derivative premises are interface premises and are idle in this pointwise criterion. -/
+/-- Mixed-partial criterion for the head. For fields `ht hx qt qx` satisfying the water-hammer
+equations with derivatives `hxx = ∂ₓ hx`, `qxt = ∂ₜ qx` and `qtx = ∂ₓ qt`, `ht` satisfies
+`∂ₜ ht = a² hxx` at `(t, x)` exactly when `qxt t x = qtx t x` (no underlying potentials `h`, `q`
+or first-order slice-derivative hypotheses are needed). -/
 lemma head_wave_iff_mixed {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
-    {h q ht hx qt qx hxx qxt qtx : ℝ → ℝ → ℝ}
-    (hht : ∀ t x, HasDerivAt (fun s => h s x) (ht t x) t)
-    (hqt : ∀ t x, HasDerivAt (fun s => q s x) (qt t x) t)
-    (hhx : ∀ t x, HasDerivAt (fun y => h t y) (hx t x) x)
-    (hqx : ∀ t x, HasDerivAt (fun y => q t y) (qx t x) x)
+    {ht hx qt qx hxx qxt qtx : ℝ → ℝ → ℝ}
     (hpde1 : ∀ t x, ht t x + (a ^ 2 / (g * A)) * qx t x = 0)
     (hpde2 : ∀ t x, qt t x + (g * A) * hx t x = 0)
     (hhxx : ∀ t x, HasDerivAt (fun y => hx t y) (hxx t x) x)
@@ -127,17 +125,12 @@ lemma head_wave_iff_mixed {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
     rw [← hval]
     exact hasDerivAt_neg_const_mul_of_add_eq_zero (hqxt t x) (fun s => hpde1 s x)
 
-set_option linter.unusedVariables false in
-/-- Mixed-partial criterion for the discharge. With `hxt = ∂ₜ hx`, `htx = ∂ₓ ht` and
-`qxx = ∂ₓ qx`, the discharge satisfies `q_tt = a² q_xx` at `(t, x)` exactly when
-`hxt t x = htx t x`. The four basic slice-derivative premises are interface premises and
-are idle in this pointwise criterion. -/
+/-- Mixed-partial criterion for the discharge. For fields `ht hx qt qx` satisfying the
+water-hammer equations with derivatives `qxx = ∂ₓ qx`, `hxt = ∂ₜ hx` and `htx = ∂ₓ ht`, `qt`
+satisfies `∂ₜ qt = a² qxx` at `(t, x)` exactly when `hxt t x = htx t x` (no underlying potentials
+`h`, `q` or first-order slice-derivative hypotheses are needed). -/
 lemma discharge_wave_iff_mixed {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
-    {h q ht hx qt qx qxx hxt htx : ℝ → ℝ → ℝ}
-    (hht : ∀ t x, HasDerivAt (fun s => h s x) (ht t x) t)
-    (hqt : ∀ t x, HasDerivAt (fun s => q s x) (qt t x) t)
-    (hhx : ∀ t x, HasDerivAt (fun y => h t y) (hx t x) x)
-    (hqx : ∀ t x, HasDerivAt (fun y => q t y) (qx t x) x)
+    {ht hx qt qx qxx hxt htx : ℝ → ℝ → ℝ}
     (hpde1 : ∀ t x, ht t x + (a ^ 2 / (g * A)) * qx t x = 0)
     (hpde2 : ∀ t x, qt t x + (g * A) * hx t x = 0)
     (hqxx : ∀ t x, HasDerivAt (fun y => qx t y) (qxx t x) x)
@@ -176,11 +169,7 @@ lemma discharge_wave_iff_mixed {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 <
 derivatives `hxx = ∂ₓ hx`, `qxt = ∂ₜ qx`, `qtx = ∂ₓ qt` and the mixed-partial equality
 `qxt = qtx`, gives `h_tt = a² h_xx` (as a derivative of the time-derivative field `ht`). -/
 theorem head_wave {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
-    {h q ht hx qt qx hxx qxt qtx : ℝ → ℝ → ℝ}
-    (hht : ∀ t x, HasDerivAt (fun s => h s x) (ht t x) t)
-    (hqt : ∀ t x, HasDerivAt (fun s => q s x) (qt t x) t)
-    (hhx : ∀ t x, HasDerivAt (fun y => h t y) (hx t x) x)
-    (hqx : ∀ t x, HasDerivAt (fun y => q t y) (qx t x) x)
+    {ht hx qt qx hxx qxt qtx : ℝ → ℝ → ℝ}
     (hpde1 : ∀ t x, ht t x + (a ^ 2 / (g * A)) * qx t x = 0)
     (hpde2 : ∀ t x, qt t x + (g * A) * hx t x = 0)
     (hhxx : ∀ t x, HasDerivAt (fun y => hx t y) (hxx t x) x)
@@ -188,17 +177,13 @@ theorem head_wave {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
     (hqtx : ∀ t x, HasDerivAt (fun y => qt t y) (qtx t x) x)
     (hmix : ∀ t x, qxt t x = qtx t x) (t x : ℝ) :
     HasDerivAt (fun s => ht s x) (a ^ 2 * hxx t x) t := by
-  exact (head_wave_iff_mixed ha hg hA hht hqt hhx hqx hpde1 hpde2 hhxx hqxt hqtx t x).mpr
+  exact (head_wave_iff_mixed ha hg hA hpde1 hpde2 hhxx hqxt hqtx t x).mpr
     (hmix t x)
 
 /-- Discharge wave equation: eliminating `h`, under `qxx = ∂ₓ qx`, `hxt = ∂ₜ hx`,
 `htx = ∂ₓ ht` and the mixed-partial equality `hxt = htx`, gives `q_tt = a² q_xx`. -/
 theorem discharge_wave {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
-    {h q ht hx qt qx qxx hxt htx : ℝ → ℝ → ℝ}
-    (hht : ∀ t x, HasDerivAt (fun s => h s x) (ht t x) t)
-    (hqt : ∀ t x, HasDerivAt (fun s => q s x) (qt t x) t)
-    (hhx : ∀ t x, HasDerivAt (fun y => h t y) (hx t x) x)
-    (hqx : ∀ t x, HasDerivAt (fun y => q t y) (qx t x) x)
+    {ht hx qt qx qxx hxt htx : ℝ → ℝ → ℝ}
     (hpde1 : ∀ t x, ht t x + (a ^ 2 / (g * A)) * qx t x = 0)
     (hpde2 : ∀ t x, qt t x + (g * A) * hx t x = 0)
     (hqxx : ∀ t x, HasDerivAt (fun y => qx t y) (qxx t x) x)
@@ -206,7 +191,7 @@ theorem discharge_wave {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
     (hhtx : ∀ t x, HasDerivAt (fun y => ht t y) (htx t x) x)
     (hmix : ∀ t x, hxt t x = htx t x) (t x : ℝ) :
     HasDerivAt (fun s => qt s x) (a ^ 2 * qxx t x) t := by
-  exact (discharge_wave_iff_mixed ha hg hA hht hqt hhx hqx hpde1 hpde2 hqxx hhxt hhtx t x).mpr
+  exact (discharge_wave_iff_mixed ha hg hA hpde1 hpde2 hqxx hhxt hhtx t x).mpr
     (hmix t x)
 
 private lemma smul_toLp_const (c v : ℝ) :
@@ -240,14 +225,12 @@ private lemma waveEquation_scalarWaveField {a : ℝ} {φ φt φx φxx : ℝ → 
       ∂ₜ (fun t => (∂ₜ (fun t => scalarWaveField φ t x) t)) t = 0
   rw [hL, hT, smul_toLp_const, sub_self]
 
-/-- Under the hypotheses of `head_wave`, the transported head satisfies Physlib's
+/-- Under `head_wave` together with `hht` and `hhx`, the transported head satisfies Physlib's
 `ClassicalMechanics.WaveEquation` at `d = 1` with speed `a`, at every instant and point. -/
 lemma waveEquation_head {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
-    {h q ht hx qt qx hxx qxt qtx : ℝ → ℝ → ℝ}
+    {h ht hx qt qx hxx qxt qtx : ℝ → ℝ → ℝ}
     (hht : ∀ t x, HasDerivAt (fun s => h s x) (ht t x) t)
-    (hqt : ∀ t x, HasDerivAt (fun s => q s x) (qt t x) t)
     (hhx : ∀ t x, HasDerivAt (fun y => h t y) (hx t x) x)
-    (hqx : ∀ t x, HasDerivAt (fun y => q t y) (qx t x) x)
     (hpde1 : ∀ t x, ht t x + (a ^ 2 / (g * A)) * qx t x = 0)
     (hpde2 : ∀ t x, qt t x + (g * A) * hx t x = 0)
     (hhxx : ∀ t x, HasDerivAt (fun y => hx t y) (hxx t x) x)
@@ -256,15 +239,14 @@ lemma waveEquation_head {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
     (hmix : ∀ t x, qxt t x = qtx t x) :
     ∀ (t : Time) (x : Space 1), ClassicalMechanics.WaveEquation (scalarWaveField h) t x a :=
   waveEquation_scalarWaveField hht hhx hhxx
-    (head_wave ha hg hA hht hqt hhx hqx hpde1 hpde2 hhxx hqxt hqtx hmix)
+    (head_wave ha hg hA hpde1 hpde2 hhxx hqxt hqtx hmix)
 
-/-- Under the hypotheses of `discharge_wave`, the transported discharge satisfies Physlib's
-`ClassicalMechanics.WaveEquation` at `d = 1` with speed `a`, at every instant and point. -/
+/-- Under `discharge_wave` together with `hqt` and `hqx`, the transported discharge satisfies
+Physlib's `ClassicalMechanics.WaveEquation` at `d = 1` with speed `a`, at every instant and
+point. -/
 lemma waveEquation_discharge {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
-    {h q ht hx qt qx qxx hxt htx : ℝ → ℝ → ℝ}
-    (hht : ∀ t x, HasDerivAt (fun s => h s x) (ht t x) t)
+    {q ht hx qt qx qxx hxt htx : ℝ → ℝ → ℝ}
     (hqt : ∀ t x, HasDerivAt (fun s => q s x) (qt t x) t)
-    (hhx : ∀ t x, HasDerivAt (fun y => h t y) (hx t x) x)
     (hqx : ∀ t x, HasDerivAt (fun y => q t y) (qx t x) x)
     (hpde1 : ∀ t x, ht t x + (a ^ 2 / (g * A)) * qx t x = 0)
     (hpde2 : ∀ t x, qt t x + (g * A) * hx t x = 0)
@@ -274,6 +256,6 @@ lemma waveEquation_discharge {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A
     (hmix : ∀ t x, hxt t x = htx t x) :
     ∀ (t : Time) (x : Space 1), ClassicalMechanics.WaveEquation (scalarWaveField q) t x a :=
   waveEquation_scalarWaveField hqt hqx hqxx
-    (discharge_wave ha hg hA hht hqt hhx hqx hpde1 hpde2 hqxx hhxt hhtx hmix)
+    (discharge_wave ha hg hA hpde1 hpde2 hqxx hhxt hhtx hmix)
 
 end FluidDynamics.WaterHammer

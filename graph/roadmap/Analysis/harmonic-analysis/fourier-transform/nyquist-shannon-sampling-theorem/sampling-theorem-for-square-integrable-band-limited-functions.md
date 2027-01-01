@@ -1,6 +1,6 @@
 # Sampling theorem for square-integrable band-limited functions
 
-Let $B > 0$ and $T > 0$ with $2BT \le 1$. For $g \in L^2([-B, B]; \mathbb{C})$ put
+Let $B \ge 0$ and $T > 0$ with $2BT \le 1$. For $g \in L^2([-B, B]; \mathbb{C})$ put
 
 $$f_g(t) = \int_{-B}^{B} g(\xi)\, e^{2\pi i \xi t}\, d\xi \qquad (t \in \mathbb{R}),$$
 
@@ -14,7 +14,7 @@ a continuous function whose spectrum lies in $[-B, B]$: if $G$ is $g$ extended b
 
     where the series converges absolutely, and the partial sums over $|n| \le N$ converge to $f_g$ uniformly on $\mathbb{R}$.
 
-The critical rate $2BT = 1$ is included. If $x \in L^2(\mathbb{R})$ has a spectrum vanishing outside $[-B, B]$, then $x = f_g$ almost everywhere, with $g$ its spectrum; this is the band-limited class of the source's sampling theorem.
+The critical rate $2BT = 1$ is included. If $x \in L^2(\mathbb{R})$ has a spectrum vanishing outside $[-B, B]$, then $x = f_g$ almost everywhere, with $g$ its spectrum; this is the band-limited class of the source's sampling theorem. The source states the theorem for a positive band; that is the special case $B > 0$. For $B = 0$ every $f_g$ is zero and each statement holds trivially.
 
 **Proof.** Let $P = 1/T \ge 2B$. Extend $g$ by $0$ to $[-P/2, P/2)$ and regard it as an element $G$ of $L^2(\mathbb{R}/P\mathbb{Z})$ with the Haar probability measure. Its Fourier coefficients are $\hat G(n) = \frac{1}{P} \int_{-B}^{B} g(\xi) e^{-2\pi i n \xi / P}\, d\xi = T f_g(-nT)$.
 

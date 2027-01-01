@@ -1,5 +1,7 @@
 # Closure properties of regular languages
 
+- [Regular languages are closed under union](regular-languages-are-closed-under-union.md)
+- [Regular languages are closed under intersection](regular-languages-are-closed-under-intersection.md)
 - [Maximal length of the image of a letter](bound.md)
 - [States of the homomorphic-image ε-NFA](state.md)
 - [Next state while spelling out a letter's image](advance.md)
@@ -26,5 +28,6 @@
 - [Detour labels](detour.md)
 - [Soundness of the paths of the substitution ε-NFA](exists-of-is-path-2.md)
 - [Regular languages are closed under substitution over a finite alphabet](substitution.md)
+- [Complements of regular languages are regular](complements-of-regular-languages-are-regular.md)
 - [Equal Length Sections](equal-length-sections/README.md)
 - [Half Regular](half-regular/README.md)

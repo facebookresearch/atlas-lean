@@ -16,7 +16,8 @@ $$
 
 ## Depends on
 
-- [Additive functionals of Brownian motion and their exponential resolvents](brownian-additive-functional-laplace-transform.md)
+- [Brownian additive functional](../../../markov-properties-and-paths-of-brownian-motion/brownian-exponential-resolvent/brownian-additive-functional.md)
+- [Existence of Brownian motion](../../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Occupation-times density formula for Brownian motion](../../brownian-local-time-and-excursions/occupation-times-density-formula.md)
 
 ## Proof depends on

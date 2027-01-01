@@ -14,14 +14,6 @@ $$P^{(i)}_n\big(A,\,T_{\mathrm{or}}\in B\big)=\int_B P^t_n(A)h^{(i)}_n(t)\,dt.$$
 
 Thus the genealogy law alone is the mixture $\int_0^\infty P^t_n(\cdot)h^{(i)}_n(t)\,dt$. The admissible range $i<n$ is part of the statement, including the case $n=1,i=0$.
 
-## Depends on
-
-- [Fixed-origin sample genealogy](coalescent-point-process-of-a-sample-from-a-critical-birth-death-tree.md)
-
-## Proof depends on
-
-- [Fixed-origin sample genealogy](coalescent-point-process-of-a-sample-from-a-critical-birth-death-tree.md)
-
 ## Expansion
 
 The source's fixed-origin calculation gives $L_n(t)=\frac{p}{N}\frac{(pt)^{n-1}}{(1+pt)^{n+1}}$ (Equation 2 and the following survival calculation). Normalize this likelihood against $t^{-i}$; the positive constant involving $N$ cancels. The beta integral in the appendix gives the displayed posterior density.

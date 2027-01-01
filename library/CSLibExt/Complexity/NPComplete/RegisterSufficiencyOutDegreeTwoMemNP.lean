@@ -10,16 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RegisterSufficiencyOutDegreeTwoDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
@@ -35,21 +31,18 @@ import Mathlib.Data.Fin.Tuple.Sort
 namespace MetaMathlibExt.Complexity.NPComplete.RegisterSufficiencyOutDegreeTwo
 
 open RegisterSufficiency (RegisterSufficiencyInstance RegisterSufficiencyFeasible Graph)
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
-open ResourceConstrainedScheduling (polyAddEq)
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open MetaMathlibExt BitstringEncoding Computability
+open DecodedInputTests
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
+open MinimumEquivalentDigraph (size_decodeNat_le)
 
 -- The vertex count is written in binary, so even a permutation of the vertices can take
 -- exponentially many bits. The certificate therefore gives timestamps and live values only for
 -- the endpoints of arcs. A vertex on no arc is an output and can be computed last, so for those
 -- vertices it is enough that the outputs fit in the registers: the certificate lists distinct
--- operands and gives the binary counts of operands and outputs, whose sum is checked with
--- `ResourceConstrainedScheduling.polyAddEq`. The listed operands need only bound their number
--- from below.
+-- operands and gives the binary counts of operands and outputs, whose sum must be the vertex
+-- count. The listed operands need only bound their number from below.
 private abbrev Cert := ℕ × ℕ × List ℕ × List (ℕ × ℕ × List ℕ)
 
 /-- A form of the out-degree check using only bounded quantifiers and equality. -/
@@ -410,151 +403,32 @@ end Schedule
 
 section Verification
 
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def Reads (f : α → β) : Prop :=
-  ∃ g : List Bool → List Bool, IsPolyTime g ∧
-    ∀ x a, bitDecode x = some a → bitDecode (g x) = some (f a)
-
-private def Tests (P : α → Prop) : Prop :=
-  ∃ g : List Bool → Bool, IsPolyTime g ∧ ∀ x a, bitDecode x = some a → (g x = true ↔ P a)
-
-private theorem readSelf : Reads (fun a : α => a) :=
-  ⟨fun x => x, isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst, fun _ _ h => h⟩
-
-private theorem readFirst {f : α → β × γ} (h : Reads f) : Reads (fun a => (f a).1) := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun x a hx => (decode_pair_fields (he x a hx)).1⟩
-
-private theorem readSecond {f : α → β × γ} (h : Reads f) : Reads (fun a => (f a).2) := by
-  obtain ⟨g, hg, he⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun x a hx => (decode_pair_fields (he x a hx)).2⟩
-
-private theorem readZero : Reads (fun _ : α => (0 : ℕ)) :=
-  ⟨_, polyConst [], fun _ _ _ => rfl⟩
-
-private theorem testAnd {P Q : α → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests (fun a => P a ∧ Q a) := by
-  obtain ⟨f, hf, ef⟩ := hp
-  obtain ⟨g, hg, eg⟩ := hq
-  exact ⟨_, combine Bool.and hf hg, fun x a h => by simp only [Bool.and_eq_true, ef x a h,
-    eg x a h]⟩
-
-private theorem testNot {P : α → Prop} (hp : Tests P) : Tests (fun a => ¬P a) := by
-  obtain ⟨f, hf, ef⟩ := hp
-  exact ⟨_, polyNotB hf, fun x a h => by simp [← ef x a h]⟩
-
-private theorem testOr {P Q : α → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests (fun a => P a ∨ Q a) := by
-  obtain ⟨f, hf, ef⟩ := hp
-  obtain ⟨g, hg, eg⟩ := hq
-  exact ⟨_, combine Bool.or hf hg, fun x a h => by simp only [Bool.or_eq_true, ef x a h,
-    eg x a h]⟩
-
-private theorem testImp {P Q : α → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests (fun a => P a → Q a) := by
-  simpa only [imp_iff_not_or] using testOr (testNot hp) hq
-
-private theorem testAll {L : α → List β} {P : α → β → Prop} (hl : Reads L)
-    (hp : Tests (fun z : α × β => P z.1 z.2)) : Tests (fun a => ∀ b ∈ L a, P a b) := by
-  classical
-  obtain ⟨f, hf, ef⟩ := hl
-  obtain ⟨g, hg, eg⟩ := hp
-  refine ⟨_, polyAllF (P := fun x y => g (delimit x ++ y))
-    ((polyPack polyFirstFrame polyAfterFrame).comp hg)
-    (isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst : IsPolyTime fun x : List Bool => x) hf,
-    fun x a h => ?_⟩
-  rw [allF_decode (Q := fun b => decide (P a b)) (ef x a h) (fun y b hy =>
-    Bool.eq_iff_iff.mpr (by
-      rw [decide_eq_true_iff]
-      refine eg (delimit x ++ y) (a, b) ?_
-      rw [bitDecode_prod_eq, undelimit_delimit]
-      simp [h, hy]))]
-  simp
-
-private theorem testEx {L : α → List β} {P : α → β → Prop} (hl : Reads L)
-    (hp : Tests (fun z : α × β => P z.1 z.2)) : Tests (fun a => ∃ b ∈ L a, P a b) := by
-  simpa using testNot (testAll (P := fun a b => ¬P a b) hl (testNot hp))
-
-private theorem testEq {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun a => f a = g a) := by
-  obtain ⟨x, hx, ex⟩ := hf
-  obtain ⟨y, hy, ey⟩ := hg
-  exact ⟨_, polyNatEq hx hy, fun s a h => by
-    simp only [decide_eq_true_eq, Option.some.inj (ex s a h), Option.some.inj (ey s a h)]⟩
-
-private theorem testLt {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun a => f a < g a) := by
-  obtain ⟨x, hx, ex⟩ := hf
-  obtain ⟨y, hy, ey⟩ := hg
-  exact ⟨_, polyNatLt hx hy, fun s a h => by
-    simp only [decide_eq_true_eq, Option.some.inj (ex s a h), Option.some.inj (ey s a h)]⟩
-
-private theorem testLe {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun a => f a ≤ g a) := by simpa using testNot (testLt hg hf)
-
-private theorem testLen {L : α → List β} {f : α → ℕ} (hl : Reads L) (hf : Reads f) :
-    Tests (fun a => (L a).length = f a) := by
-  obtain ⟨x, hx, ex⟩ := hl
-  obtain ⟨y, hy, ey⟩ := hf
-  exact ⟨_, polyFrameCountEq hy hx, fun s a h => by
-    simp only [frameCountEq_decode (ex s a h), Option.some.inj (ey s a h), decide_eq_true_eq]⟩
-
-private theorem testBound {L : α → List β} {f : α → ℕ} (hl : Reads L) (hf : Reads f) :
-    Tests (fun a => (L a).length ≤ f a) := by
-  obtain ⟨x, hx, ex⟩ := hl
-  obtain ⟨y, hy, ey⟩ := hf
-  exact ⟨_, polyNotB (polyFrameLt hy hx), fun s a h => by
-    simp [frameLt_decode (ex s a h), Option.some.inj (ey s a h)]⟩
-
-/-- The split of the vertex count into operands and outputs, a sum `f a + g a = k a` of read
-numbers, can be tested in polynomial time. -/
-private theorem testSplit {f g k : α → ℕ} (hf : Reads f) (hg : Reads g) (hk : Reads k) :
-    Tests (fun a => f a + g a = k a) := by
-  obtain ⟨x, hx, ex⟩ := hf
-  obtain ⟨y, hy, ey⟩ := hg
-  obtain ⟨z, hz, ez⟩ := hk
-  exact ⟨_, polyAddEq hx hy hz, fun s a h => by
-    simp only [decide_eq_true_eq, Option.some.inj (ex s a h), Option.some.inj (ey s a h),
-      Option.some.inj (ez s a h)]⟩
+variable {α : Type} [enc : BitstringEncoding α]
 
 /-- Distinctness of a read list of numbers can be tested in polynomial time; the test compares
 the numbers, not their possibly noncanonical encodings. -/
-private theorem testNodupNat {L : α → List ℕ} (hl : Reads L) : Tests (fun a => (L a).Nodup) := by
+private theorem testNodupNat {L : α → List ℕ} (hl : Reads L) : Checks (fun a => (L a).Nodup) := by
   obtain ⟨f, hf, ef⟩ := hl
-  exact ⟨_, BanksWinner.polyNodupRaw true hf, fun s a h => by
-    simp only [BanksWinner.nodupRaw_nat (ef s a h), decide_eq_true_iff]⟩
+  exact ⟨_, BanksWinner.polyNodupRaw true hf, fun h => by
+    simp only [BanksWinner.nodupRaw_nat (ef h), decide_eq_true_iff]⟩
 
 /-- Distinctness of a read list of arcs can be tested in polynomial time; the test compares the
 arcs, not their possibly noncanonical encodings. -/
 private theorem testNodupArcs {L : α → List (ℕ × ℕ)} (hl : Reads L) :
-    Tests (fun a => (L a).Nodup) := by
+    Checks (fun a => (L a).Nodup) := by
   obtain ⟨f, hf, ef⟩ := hl
-  exact ⟨_, BanksWinner.polyNodupRaw false hf, fun s a h => by
-    simp only [BanksWinner.nodupRaw_pair (ef s a h), decide_eq_true_iff]⟩
+  exact ⟨_, BanksWinner.polyNodupRaw false hf, fun h => by
+    simp only [BanksWinner.nodupRaw_pair (ef h), decide_eq_true_iff]⟩
 
-private abbrev Input := RegisterSufficiencyInstance × Cert
-
-private theorem testDegree : Tests (fun x : Input => Degree x.1.2.1) := by
-  unfold Degree
+private theorem testCheck :
+    Checks (fun x : RegisterSufficiencyInstance × Cert => Check x.1 x.2) := by
+  unfold Check Degree RowsOK
   repeat' first
-    | apply testAll | apply testImp | apply testOr | apply testEq
-    | apply readFirst | apply readSecond | exact readSelf
-
-private theorem testRows : Tests (fun x : Input => RowsOK x.1.1 x.1.2.1 x.1.2.2 x.2.2.2.2) := by
-  unfold RowsOK
-  repeat' first
-    | apply testAnd | apply testAll | apply testEx | apply testOr | apply testNot | apply testImp
-    | apply testBound | apply testEq | apply testLt | apply testLe
-    | apply readFirst | apply readSecond | exact readSelf
-
-private theorem testCheck : Tests (fun x : Input => Check x.1 x.2) := by
-  unfold Check
-  repeat' first
-    | exact testRows | exact testDegree | apply testAnd | apply testAll | apply testEx
-    | apply testNodupNat | apply testNodupArcs | apply testLen | apply testSplit
-    | apply testEq | apply testLt | apply testLe
-    | apply readFirst | apply readSecond | exact readSelf | exact readZero
+    | apply Checks.and | apply Checks.all | apply Checks.any | apply Checks.or
+    | apply Checks.not | apply Checks.imp | apply testNodupNat | apply testNodupArcs
+    | apply Checks.lengthLe | apply Checks.lengthEq | apply Checks.eq | apply Checks.lt
+    | apply Decoded.Reads.le | apply Decoded.Reads.add
+    | apply Reads.fst | apply Reads.snd | exact Reads.self | apply Reads.const
 
 end Verification
 
@@ -585,17 +459,14 @@ private theorem short_bits {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)} {
     have h₁ : u.size ≤ x.length := (Nat.size_le_size hu.le).trans hn
     have h₂ : t.size ≤ x.length := (Nat.size_le_size ht.le).trans hn
     have h₃ := small L hl hv
-    change (delimit (bitEncode u) ++ (delimit (bitEncode t) ++ bitEncode L)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
   have h₁ := (Nat.size_le_size hd).trans hn
   have h₂ := (Nat.size_le_size hf).trans hn
   have h₃ := small D hD hD'
-  have h₄ := (length_encode_list_le R _ bound).trans
+  have h₄ := (length_bitEncode_list_le bound).trans
     (Nat.mul_le_mul_right _ (show R.length ≤ 2 * x.length by omega))
-  change (delimit (bitEncode d) ++ (delimit (bitEncode f) ++
-    (delimit (bitEncode D) ++ bitEncode R))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   unfold B at h₃ h₄
   nlinarith
 
@@ -604,50 +475,20 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem registerSufficiencyOutDegreeTwo_mem_NP :
     registerSufficiencyOutDegreeTwoDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨g, hg, eg⟩ := testCheck
   have hi : PolyDecodable RegisterSufficiencyInstance := polyDecodable_prod polyDecodable_nat
     (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
       polyDecodable_nat)) polyDecodable_nat)
   have hc : PolyDecodable Cert := by
     repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  -- The raw check is only used after checking both decodes.
-  let V (q : List Bool × List Bool) := (bitDecode (α := RegisterSufficiencyInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && g (delimit q.1 ++ q.2)
-  have hp : IsPolyTime V := by
-    have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    apply polyFromRaw (combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw))
-      ((polyPack hx hw).comp hg))
-    rintro ⟨x, w⟩
-    rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-    simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, V]
-  have hv (x w : List Bool) : V (x, w) = true ↔
-      ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Check i c := by
-    cases hx : bitDecode (α := RegisterSufficiencyInstance) x with
-    | none => simp [V, hx]
-    | some i =>
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [V, hw]
-      | some c =>
-        have h : bitDecode (delimit x ++ w) = some (i, c) := by
-          rw [bitDecode_prod_eq, undelimit_delimit]
-          simp [hx, hw]
-        simp [V, hx, hw, eg _ _ h]
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 3, V, hp, fun x => ?_⟩
-  cases hx : bitDecode (α := RegisterSufficiencyInstance) x with
-  | none => simp [registerSufficiencyOutDegreeTwoDec, hv, hx]
-  | some i =>
-    obtain ⟨n, E, K⟩ := i
-    simp only [registerSufficiencyOutDegreeTwoDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hs⟩ := check_complete hw hf
-      exact ⟨bitEncode c, by simpa using short_bits hx hs,
-        (hv _ _).mpr ⟨_, _, hx, bitDecode_bitEncode _, hc⟩⟩
-    · rintro ⟨w, -, h⟩
-      obtain ⟨i, c, hi, -, hc⟩ := (hv _ _).mp h
-      rw [hx, Option.some.injEq] at hi
-      exact check_sound (hi.symm ▸ hc : Check (n, E, K) c)
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ RegisterSufficiencyFeasible i)
+    hi hc (Polynomial.C 64 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
+    testCheck (fun i c h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := RegisterSufficiencyInstance) x <;>
+      simp [registerSufficiencyOutDegreeTwoDec, hx]
+  · obtain ⟨n, E, K⟩ := i
+    exact check_sound h
+  · obtain ⟨n, E, K⟩ := i
+    obtain ⟨c, hc, hs⟩ := check_complete hg.1 hg.2
+    exact ⟨c, hc, by simpa using short_bits hx hs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.RegisterSufficiencyOutDegreeTwo

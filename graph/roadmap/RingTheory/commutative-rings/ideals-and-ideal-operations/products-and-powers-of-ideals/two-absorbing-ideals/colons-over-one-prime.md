@@ -15,10 +15,11 @@ In a commutative ring $R$ with $1\ne0$, let $I$ be a two-absorbing ideal. Assume
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Multiplier transfer outside a prime radical](multiplier-transfer-outside-prime-radical.md)
 
 ## Expansion
 
-Use the containment of the square of the radical to put $P$ inside each colon. Prove primality with the three-factor test. The comparability argument uses a multiplier belonging to one colon but not the other and applies the condition to a product involving $x+y$.
+Use $P^2\subseteq I$ to put $P$ inside every $B_x$. For primality, if $ab\in B_x$ and neither factor lies in $P$, then $ab\notin I$, so the three-factor test on $abx$ puts $a$ or $b$ in $B_x$. For comparability, if $z\in B_x\setminus B_y$, then $z\notin P$; apply [Multiplier transfer outside a prime radical](multiplier-transfer-outside-prime-radical.md) to each $w\in B_y\setminus P$ to obtain $w\in B_x$. The elements of $B_y$ in $P$ already lie in $B_x$. Both arguments rely on the square containment in [The two radical shapes and their product containments](radical-and-prime-products.md).
 
 ## Sources
 

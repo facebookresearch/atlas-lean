@@ -42,10 +42,6 @@ universe u
 def_wanted affine_dg_scalar_system (k : Type u) [CommRing k] (N : ShuffleAlgebraFunctor k) :
   AffineScalarSystem N
 
-/-- Construct the cocartesian module family with every actual native transport fixed. -/
-def_wanted affine_dg_module_fibration (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) : AffineModuleFibration N S
-
 /-- Affine Perf is the actual normalized perfect DG category by family evaluation. -/
 def_wanted derived_affine_perfect_normalization (k : Type u) [CommRing k]
     (Q : AlgebraReplacementFunctor k) (N : ShuffleAlgebraFunctor k)

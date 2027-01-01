@@ -25,10 +25,6 @@ The hypothesis uses the closed upper half-plane and the conclusion uses the open
 - [A weighted swap preserves bivariate real stability](real-stability-under-a-weighted-swap.md)
 - [Nonconstant complex polynomials have a root](../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md)
 
-## Expansion
-
-Pass to real and imaginary coefficient polynomials and their real pencil. For the sign choice, compare the two diagonal specializations using conjugation. Treat a constant diagonal separately before invoking the existence of a root.
-
 ## Sources
 
 - Julius Borcea, Petter Brändén and Thomas M. Liggett, [*Negative dependence and the geometry of polynomials*](https://arxiv.org/pdf/0707.2340v2), arXiv:0707.2340v2 (2008), §4.4, Theorem 4.21, p. 29, and the strictly stable case in the proof of Theorem 4.20, p. 30. The [version record](https://arxiv.org/abs/0707.2340v2) identifies this as the final version for *J. Amer. Math. Soc.*

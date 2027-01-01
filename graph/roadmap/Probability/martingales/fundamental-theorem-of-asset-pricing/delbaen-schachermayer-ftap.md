@@ -34,7 +34,7 @@ Conversely, let $Q$ be an equivalent local martingale measure. By the Ansel–St
 
 ## Proof depends on
 
-- [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-of-bounded-claims.md)
+- [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-under-nflvr.md)
 - [Kreps–Yan separation in $L^\infty$](kreps-yan-separation.md)
 - [Lower-bounded gains from a local martingale (Ansel–Stricker)](ansel-stricker-lower-bounded-gains.md)
 

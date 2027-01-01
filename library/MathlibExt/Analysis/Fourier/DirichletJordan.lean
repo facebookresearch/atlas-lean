@@ -49,7 +49,7 @@ private lemma integral_kernel (s a b : ℝ) :
   exact eq_sub_of_add_eq' (intervalIntegral.integral_add_adjacent_intervals
     ((kernel_continuous s).intervalIntegrable 0 a) ((kernel_continuous s).intervalIntegrable a b))
 
-private lemma right_limit {E : Type*} [MetricSpace E] [CompleteSpace E]
+private lemma right_limit {E : Type*} [PseudoEMetricSpace E] [CompleteSpace E]
     {g : ℝ → E} {b : ℝ} (hb : 0 < b) (hg : BoundedVariationOn g (Icc 0 b)) :
     ∃ l, Tendsto g (𝓝[>] 0) (𝓝 l) := by
   obtain ⟨l, hl⟩ := hg.exists_tendsto_right 0
@@ -67,46 +67,62 @@ private lemma monotone_bv {g : ℝ → ℝ} {a b : ℝ} (hg : MonotoneOn g (Icc 
   exact abs_le.mpr ⟨by linarith [h.1, neg_abs_le (g a), abs_nonneg (g b)],
     by linarith [h.2, le_abs_self (g b), abs_nonneg (g a)]⟩
 
-private lemma kernel_tendsto_zero {g : ℝ → ℝ} {b : ℝ} (hb : 0 < b)
-    (hg : MonotoneOn g (Icc 0 b)) (hg₀ : 0 ≤ g 0) (hl : Tendsto g (𝓝[>] 0) (𝓝 0)) :
+private lemma kernel_tendsto_zero {g : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b)
+    (hg : MonotoneOn g (Icc 0 b)) (hl : Tendsto g (𝓝[>] 0) (𝓝 0)) :
     Tendsto (fun s ↦ ∫ t in (0 : ℝ)..b, g t * kernel s t) atTop (𝓝 0) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have hev : ∀ᶠ d in 𝓝[>] (0 : ℝ), d ∈ Ioc 0 b := (nhdsGT_basis_Ioc 0).mem_of_mem hb
-  obtain ⟨d, hd, hsmall⟩ := (hev.and
-    (hl.eventually_lt_const (show 0 < ε / 16 by positivity))).exists
-  have hd₀ := hd.1
-  have hdb := hd.2
-  have hgd := hg₀.trans (hg ⟨le_rfl, hb.le⟩ ⟨hd₀.le, hdb⟩ hd₀.le)
-  -- On the short interval the weight is small and every kernel primitive is bounded.
-  have near (s : ℝ) : |∫ t in (0 : ℝ)..d, g t * kernel s t| ≤ g d * 8 := by
-    obtain ⟨c, _, hc⟩ := exists_eq_const_mul_intervalIntegral_of_nonneg_of_monotoneOn
-      hd₀.le hg₀ (hg.mono (Icc_subset_Icc_right hdb)) ((kernel_continuous s).intervalIntegrable 0 d)
-    rw [hc, integral_kernel, abs_mul, abs_of_nonneg hgd]
-    gcongr
-    linarith [abs_sub (sineIntegral (s * d)) (sineIntegral (s * c)),
-      abs_sineIntegral_le (s * d), abs_sineIntegral_le (s * c)]
-  -- On the remaining interval both arguments of the sine integral tend to infinity.
-  choose c hc he using fun s : ℝ ↦
-    exists_eq_const_mul_intervalIntegral_of_nonneg_of_monotoneOn hdb hgd
-      (hg.mono (Icc_subset_Icc_left hd₀.le)) ((kernel_continuous s).intervalIntegrable d b)
-  have hc_top : Tendsto (fun s ↦ s * c s) atTop atTop := by
-    refine tendsto_atTop_mono' _ ?_ (tendsto_id.atTop_mul_const hd₀)
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs using
-      mul_le_mul_of_nonneg_left (hc s).1 hs
-  have far : Tendsto (fun s ↦ ∫ t in d..b, g t * kernel s t) atTop (𝓝 0) := by
-    simp_rw [he, integral_kernel]
-    simpa using ((tendsto_sineIntegral_atTop.comp (tendsto_id.atTop_mul_const hb)).sub
-      (tendsto_sineIntegral_atTop.comp hc_top)).const_mul (g b)
-  filter_upwards [(Metric.tendsto_nhds.mp far (ε / 2) (by positivity))] with s hs
-  have hi {u v : ℝ} (huv : u ≤ v) (hu : 0 ≤ u) (hv : v ≤ b) :
-      IntervalIntegrable (fun t ↦ g t * kernel s t) volume u v :=
-    ((monotone_bv hg).intervalIntegrable (by rw [uIcc_of_le huv]; exact Icc_subset_Icc hu hv)
-      ).mul_continuousOn (kernel_continuous s).continuousOn
-  rw [← intervalIntegral.integral_add_adjacent_intervals
-    (hi hd₀.le le_rfl hdb) (hi hdb hd₀.le le_rfl), Real.dist_eq, sub_zero]
-  rw [Real.dist_eq, sub_zero] at hs
-  exact (abs_add_le _ _).trans_lt (by linarith [near s])
+  rcases hb.eq_or_lt with rfl | hb
+  · simp
+  have key : ∀ g : ℝ → ℝ, MonotoneOn g (Icc 0 b) → 0 ≤ g 0 → Tendsto g (𝓝[>] 0) (𝓝 0) →
+      Tendsto (fun s ↦ ∫ t in (0 : ℝ)..b, g t * kernel s t) atTop (𝓝 0) := by
+    intro g hg hg₀ hl
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    have hev : ∀ᶠ d in 𝓝[>] (0 : ℝ), d ∈ Ioc 0 b := (nhdsGT_basis_Ioc 0).mem_of_mem hb
+    obtain ⟨d, hd, hsmall⟩ := (hev.and
+      (hl.eventually_lt_const (show 0 < ε / 16 by positivity))).exists
+    have hd₀ := hd.1
+    have hdb := hd.2
+    have hgd := hg₀.trans (hg ⟨le_rfl, hb.le⟩ ⟨hd₀.le, hdb⟩ hd₀.le)
+    -- On the short interval the weight is small and every kernel primitive is bounded.
+    have near (s : ℝ) : |∫ t in (0 : ℝ)..d, g t * kernel s t| ≤ g d * 8 := by
+      obtain ⟨c, _, hc⟩ := exists_eq_const_mul_intervalIntegral_of_nonneg_of_monotoneOn
+        hd₀.le hg₀ (hg.mono (Icc_subset_Icc_right hdb))
+        ((kernel_continuous s).intervalIntegrable 0 d)
+      rw [hc, integral_kernel, abs_mul, abs_of_nonneg hgd]
+      gcongr
+      linarith [abs_sub (sineIntegral (s * d)) (sineIntegral (s * c)),
+        abs_sineIntegral_le (s * d), abs_sineIntegral_le (s * c)]
+    -- On the remaining interval both arguments of the sine integral tend to infinity.
+    choose c hc he using fun s : ℝ ↦
+      exists_eq_const_mul_intervalIntegral_of_nonneg_of_monotoneOn hdb hgd
+        (hg.mono (Icc_subset_Icc_left hd₀.le)) ((kernel_continuous s).intervalIntegrable d b)
+    have hc_top : Tendsto (fun s ↦ s * c s) atTop atTop := by
+      refine tendsto_atTop_mono' _ ?_ (tendsto_id.atTop_mul_const hd₀)
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs using
+        mul_le_mul_of_nonneg_left (hc s).1 hs
+    have far : Tendsto (fun s ↦ ∫ t in d..b, g t * kernel s t) atTop (𝓝 0) := by
+      simp_rw [he, integral_kernel]
+      simpa using ((tendsto_sineIntegral_atTop.comp (tendsto_id.atTop_mul_const hb)).sub
+        (tendsto_sineIntegral_atTop.comp hc_top)).const_mul (g b)
+    filter_upwards [(Metric.tendsto_nhds.mp far (ε / 2) (by positivity))] with s hs
+    have hi {u v : ℝ} (huv : u ≤ v) (hu : 0 ≤ u) (hv : v ≤ b) :
+        IntervalIntegrable (fun t ↦ g t * kernel s t) volume u v :=
+      ((monotone_bv hg).intervalIntegrable (by rw [uIcc_of_le huv]; exact Icc_subset_Icc hu hv)
+        ).mul_continuousOn (kernel_continuous s).continuousOn
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hi hd₀.le le_rfl hdb) (hi hdb hd₀.le le_rfl), Real.dist_eq, sub_zero]
+    rw [Real.dist_eq, sub_zero] at hs
+    exact (abs_add_le _ _).trans_lt (by linarith [near s])
+  have hm : MonotoneOn (fun t ↦ max (g t) 0) (Icc 0 b) :=
+    fun x hx y hy hxy ↦ max_le_max (hg hx hy hxy) le_rfl
+  refine (key _ hm (le_max_right _ _)
+    (by simpa using hl.max (tendsto_const_nhds (x := (0 : ℝ))))).congr fun s ↦ ?_
+  apply intervalIntegral.integral_congr_Ioo_of_le hb.le
+  intro t ht
+  have h0 : 0 ≤ g t := le_of_tendsto hl (by
+    filter_upwards [(nhdsGT_basis_Ioc 0).mem_of_mem ht.1] with y hy using
+      hg ⟨hy.1.le, hy.2.trans ht.2.le⟩ ⟨ht.1.le, ht.2.le⟩ hy.2)
+  simp only [max_eq_left h0]
 
 private lemma monotone_kernel_limit {g : ℝ → ℝ} {b : ℝ} (hb : 0 < b)
     (hg : MonotoneOn g (Icc 0 b)) :
@@ -117,7 +133,7 @@ private lemma monotone_kernel_limit {g : ℝ → ℝ} {b : ℝ} (hb : 0 < b)
   let h (t : ℝ) := max (g t - l) 0
   have hm : MonotoneOn h (Icc 0 b) :=
     fun x hx y hy hxy ↦ max_le_max (sub_le_sub_right (hg hx hy hxy) l) le_rfl
-  have hz := kernel_tendsto_zero hb hm (le_max_right _ _) (by
+  have hz := kernel_tendsto_zero hb.le hm (by
     simpa [h] using (hl.sub_const l).max (tendsto_const_nhds (x := (0 : ℝ))))
   have hconst := (tendsto_sineIntegral_atTop.comp (tendsto_id.atTop_mul_const hb)).const_mul l
   have hsum := hz.add hconst
@@ -233,15 +249,20 @@ private lemma dirichlet_sin (N : ℕ) (t : ℝ) :
         ((N : ℝ) + 1) * t by ring] at h
     linarith
 
-private lemma dirichlet_eq_kernel (N : ℕ) {t : ℝ} (ht : t ≠ 0) (hb : |t| ≤ π) :
+private lemma dirichlet_eq_kernel (N : ℕ) {t : ℝ} (hb : |t| < 2 * π) :
     dirichlet N t = ((2 * kernel ((N : ℝ) + 1 / 2) t * weight t : ℝ) : ℂ) := by
   let s := (N : ℝ) + 1 / 2
   have hs : 0 < s := by dsimp [s]; positivity
+  rcases eq_or_ne t 0 with rfl | ht
+  · have hc : (Finset.Icc (-(N : ℤ)) (N : ℤ)).card = 2 * N + 1 := by
+      rw [Int.card_Icc]; omega
+    simp [dirichlet, wave, kernel, weight, hc]
+    ring
   have hhalf : t / 2 ≠ 0 := div_ne_zero ht two_ne_zero
   have hsin : Real.sin (t / 2) ≠ 0 := by
     have h := Real.sinc_pos (x := t / 2) (by
       rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-      linarith [Real.pi_pos])
+      linarith [Real.pi_pos, hb])
     rw [Real.sinc_of_ne_zero hhalf] at h
     exact (div_ne_zero_iff.mp h.ne').1
   apply mul_right_cancel₀ (ofReal_ne_zero.mpr hsin)
@@ -307,13 +328,11 @@ private lemma coeff_term {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π)) (
   ring
 
 private lemma partial_sum_integral {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π))
-    (x : ℝ) (hb : BoundedVariationOn f (Icc (x - π) (x + π))) (N : ℕ) :
+    (x : ℝ) (hb : IntervalIntegrable f volume (x - π) (x + π)) (N : ℕ) :
     (∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), fourierCoeffOn Real.two_pi_pos f n *
       exp (I * n * x)) = (1 / (2 * π)) • ∫ t in (-π)..π, dirichlet N (-t) * f (x + t) := by
   have hi : IntervalIntegrable (fun t ↦ f (x + t)) volume (-π) π := by
-    have h := hb.intervalIntegrable (μ := volume) (a := x - π) (b := x + π)
-      (by rw [uIcc_of_le (by linarith [Real.pi_pos])])
-    convert h.comp_add_left x using 1 <;> ring
+    convert hb.comp_add_left x using 1 <;> ring
   simp_rw [coeff_term hp, ← Finset.smul_sum]
   congr 1
   simp only [dirichlet, Finset.sum_mul]
@@ -321,7 +340,7 @@ private lemma partial_sum_integral {f : ℝ → ℂ} (hp : Function.Periodic f (
     (by unfold wave; fun_prop)).symm
 
 private lemma partial_sum_halves {f : ℝ → ℂ} (hp : Function.Periodic f (2 * π)) (x : ℝ)
-    (hb : BoundedVariationOn f (Icc (x - π) (x + π))) (N : ℕ) :
+    (hb : IntervalIntegrable f volume (x - π) (x + π)) (N : ℕ) :
     (∑ n ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), fourierCoeffOn Real.two_pi_pos f n *
       exp (I * n * x)) =
       (1 / π) • ((∫ t in (0 : ℝ)..π, (kernel (N + 1 / 2) t * weight t) • f (x + t)) +
@@ -329,8 +348,9 @@ private lemma partial_sum_halves {f : ℝ → ℂ} (hp : Function.Periodic f (2 
   let F (t : ℝ) := dirichlet N (-t) * f (x + t)
   have hi {a b : ℝ} (hab : a ≤ b) (ha : -π ≤ a) (hb' : b ≤ π) :
       IntervalIntegrable F volume a b := by
-    have h := hb.intervalIntegrable (μ := volume) (a := x + a) (b := x + b)
-      (by rw [uIcc_of_le (by linarith)]; exact Icc_subset_Icc (by linarith) (by linarith))
+    have h := hb.mono_set (c := x + a) (d := x + b)
+      (by rw [uIcc_of_le (by linarith), uIcc_of_le (by linarith [Real.pi_pos])]
+          exact Icc_subset_Icc (by linarith) (by linarith))
     have hh : IntervalIntegrable (fun t ↦ f (x + t)) volume a b := by simpa using h.comp_add_left x
     apply hh.continuousOn_mul
     unfold dirichlet wave
@@ -343,8 +363,8 @@ private lemma partial_sum_halves {f : ℝ → ℂ} (hp : Function.Periodic f (2 
     apply intervalIntegral.integral_congr_Ioo_of_le Real.pi_pos.le
     intro t ht
     dsimp only [F]
-    rw [dirichlet_eq_kernel N (neg_ne_zero.mpr ht.1.ne')
-      (by rw [abs_neg, abs_of_pos ht.1]; exact ht.2.le)]
+    rw [dirichlet_eq_kernel N
+      (by rw [abs_neg, abs_of_pos ht.1]; linarith [ht.2, Real.pi_pos])]
     simp [kernel, weight, neg_mul, neg_div, real_smul, mul_assoc]
   have hminus : (∫ t in (0 : ℝ)..π, F (-t)) =
       (2 : ℝ) • ∫ t in (0 : ℝ)..π, (kernel (N + 1 / 2) t * weight t) • f (x - t) := by
@@ -352,7 +372,7 @@ private lemma partial_sum_halves {f : ℝ → ℂ} (hp : Function.Periodic f (2 
     apply intervalIntegral.integral_congr_Ioo_of_le Real.pi_pos.le
     intro t ht
     simp only [F, neg_neg]
-    rw [dirichlet_eq_kernel N ht.1.ne' (by rw [abs_of_pos ht.1]; exact ht.2.le)]
+    rw [dirichlet_eq_kernel N (by rw [abs_of_pos ht.1]; linarith [ht.2, Real.pi_pos])]
     simp [real_smul, sub_eq_add_neg, mul_assoc]
   rw [partial_sum_integral hp x hb]
   change (1 / (2 * π)) • (∫ t in (-π)..π, F t) = _
@@ -429,6 +449,9 @@ public theorem dirichlet_pointwise_convergence
       push_cast
       field_simp [Real.pi_ne_zero]
     rw [hval] at h
-    exact h.congr fun N ↦ (partial_sum_halves hf_periodic x hb N).symm
+    have hint : IntervalIntegrable f volume (x - π) (x + π) :=
+      hb.intervalIntegrable (μ := volume) (a := x - π) (b := x + π)
+        (by rw [uIcc_of_le (by linarith [Real.pi_pos])])
+    exact h.congr fun N ↦ (partial_sum_halves hf_periodic x hint N).symm
 
 end MathlibExt.Analysis.Fourier.DirichletTheoremWanted

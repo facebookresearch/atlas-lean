@@ -6,9 +6,7 @@ $$dV_i(t) = \Bigl[ -\frac{V_i(t)}{\tau_\alpha} + \sum_{\beta=1}^{P} \sum_{j=1}^{
 
 where $S_\beta$ is a bounded sigmoidal rate function, $I_\alpha$ a bounded deterministic input, $f_\alpha > 0$ the noise amplitude and the $W_i$ independent Brownian motions. The weights are independent Gaussians with population-dependent scaling,
 
-$$J_{ij} \sim \mathcal N\!\Bigl( \frac{\bar J_{\alpha\beta}}{N_\beta},\ \frac{\sigma_{\alpha\beta}^2}{N_\beta} \Bigr), \qquad i \in \alpha,\ j \in \beta,$$
-
-so that the local field $\sum_{j \in \beta} J_{ij} S_\beta(V_j)$ has mean and variance independent of $N_\beta$.
+$$J_{ij} \sim \mathcal N\!\Bigl( \frac{\bar J_{\alpha\beta}}{N_\beta},\ \frac{\sigma_{\alpha\beta}^2}{N_\beta} \Bigr), \qquad i \in \alpha,\ j \in \beta.$$
 
 **Effective interaction process.** For a Gaussian process $X = (X_1, \dots, X_P)$ with mean $\mu(t)$ and covariance $C(t,s)$, define $m_\beta^X(t) = \mathbb E[S_\beta(X_\beta(t))]$ and $\Delta_\beta^X(t,s) = \mathbb E[S_\beta(X_\beta(t)) S_\beta(X_\beta(s))]$, and let $U^X = (U^X_{\alpha\beta})$ be the Gaussian process with
 
@@ -20,7 +18,7 @@ $$m_\beta^X(t) = \int_{\mathbb R} S_\beta\bigl(x \sqrt{C_{\beta\beta}(t,t)} + \m
 
 and $\Delta_\beta^X(t,s)$ is the corresponding two-dimensional Gaussian integral over the bivariate law of $(X_\beta(t), X_\beta(s))$.
 
-**Mean-field equation.** As $N \to \infty$, the law of one representative neuron per population converges to the law of the solution $V = (V_1, \dots, V_P)$ of
+**Mean-field equation.** The source states, citing either a heuristic argument or large-deviation techniques (sketched in its Appendix A), that as $N \to \infty$ the law of one representative neuron per population converges to the law of the solution $V = (V_1, \dots, V_P)$ of
 
 $$dV_\alpha(t) = \Bigl( -\frac{V_\alpha(t)}{\tau_\alpha} + \sum_{\beta=1}^{P} U^{V}_{\alpha\beta}(t) + I_\alpha(t) \Bigr) dt + f_\alpha\, dW_\alpha(t), \qquad \alpha = 1, \dots, P,$$
 
@@ -28,7 +26,7 @@ where $U^V$ is independent of the Brownian motions and its law is determined by 
 
 $$\frac{d\mu_\alpha}{dt} = -\frac{\mu_\alpha}{\tau_\alpha} + \sum_{\beta} \bar J_{\alpha\beta} \int_{\mathbb R} S_\beta\bigl(x \sqrt{C_{\beta\beta}(t,t)} + \mu_\beta(t)\bigr)\, Dx + I_\alpha(t).$$
 
-Only if $C_{\beta\beta}(t,t) = 0$ for all $t$ does this reduce to the classical neural-mass equation $\dot\mu_\alpha = -\mu_\alpha/\tau_\alpha + \sum_\beta \bar J_{\alpha\beta} S_\beta(\mu_\beta) + I_\alpha$, which therefore rests on the assumption that the average of $S_\beta$ over a population equals $S_\beta$ of the average potential.
+If $C_{\beta\beta}(t,t) = 0$ for all $t$, this reduces to the classical neural-mass equation $\dot\mu_\alpha = -\mu_\alpha/\tau_\alpha + \sum_\beta \bar J_{\alpha\beta} S_\beta(\mu_\beta) + I_\alpha$, which is obtained under the assumption that the average of $S_\beta$ over a population equals $S_\beta$ of the average potential.
 
 ## Expansion
 

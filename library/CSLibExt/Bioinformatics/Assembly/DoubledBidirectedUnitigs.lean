@@ -397,14 +397,6 @@ private theorem getElem_mirror_eq {w : List (List α)} (h : mirror c w = w) {i j
 private def MirrorFree (c : α → α) (w : List (List α)) : Prop :=
   w.IsChain fun x y => y ≠ rc c x
 
-private theorem mirrorFree_mirror (hc : Function.Involutive c) {w : List (List α)} :
-    MirrorFree c (mirror c w) ↔ MirrorFree c w := by
-  unfold MirrorFree
-  rw [isChain_mirror]
-  apply List.IsChain.iff
-  intro x y
-  rw [rc_rc hc, ne_comm]
-
 private theorem mirrorFree_cons {u : List α} {w : List (List α)} :
     MirrorFree c (u :: w) ↔ (∀ x ∈ w.head?, x ≠ rc c u) ∧ MirrorFree c w := by
   unfold MirrorFree

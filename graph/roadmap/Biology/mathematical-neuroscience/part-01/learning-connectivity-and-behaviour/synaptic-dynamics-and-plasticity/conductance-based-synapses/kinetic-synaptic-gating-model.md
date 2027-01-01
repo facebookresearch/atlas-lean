@@ -18,14 +18,14 @@ so $g_{\mathrm{NMDA}}(t, V) = \bar{g}_{\mathrm{NMDA}}\, B(V)\, s(t)$.
 
 **Forward invariance.** Because $\alpha_s [T](t) \ge 0$ and $\beta_s > 0$, the right-hand side is nonnegative at $s = 0$ and nonpositive at $s = 1$, so any solution starting in $[0, 1]$ remains in $[0, 1]$ for all $t \ge 0$. During a rectangular neurotransmitter pulse $[T](t) = T_{\max} > 0$, $s(t)$ approaches $s_\infty = \alpha_s T_{\max} / (\alpha_s T_{\max} + \beta_s)$ (in $(0, 1)$) with rise time constant $(\alpha_s T_{\max} + \beta_s)^{-1}$, and after the pulse ($[T] = 0$) decays exponentially with time constant $\beta_s^{-1}$.
 
-## Depends on
+**Solution convention.** For each prescribed $s(0) \in [0,1]$, the model calls for a trajectory that is absolutely continuous on every $[0,b]$ with $b \ge 0$ and satisfies the equation almost everywhere for $t > 0$. If $[T]$ equals a constant $q \ge 0$ almost everywhere on $[a,b]$ with $0 \le a \le b$, the pulse ($q > 0$) and decay ($q = 0$) laws for every such solution read
 
-- [Synaptic Current](synaptic-current.md)
-- [Gating kinetics α(V)(1 − y) − β(V)y](../../../../hodgkin-huxley-model/gate.md)
+$$
+s(t) = s_q + (s(a) - s_q)\exp\bigl(- (\alpha_s q + \beta_s)(t-a)\bigr), \qquad
+s_q = \frac{\alpha_s q}{\alpha_s q + \beta_s}, \qquad a \le t \le b.
+$$
 
-## Proof depends on
-
-None.
+The input to [Gating kinetics α(V)(1 − y) − β(V)y](../../../../hodgkin-huxley-model/gate.md) is the concentration rather than the voltage. Each conductance formula uses the maximal conductance of the receptor in question and supplies the conductance $g$ in [Synaptic Current](synaptic-current.md).
 
 ## Sources
 

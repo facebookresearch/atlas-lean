@@ -28,3 +28,4 @@ For $d\ge300$ and $k=\lfloor d/100\rfloor$, we have $k\ge3$, $k\le d$, and $10k\
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/140.md)
 - [Accompanying manuscript: Localization costs and information growth for exact Gaussian observations](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Localization-costs-and-information-growth-for-exact-Gaussian-observations-September-27-2026/paper.pdf) (unrefereed preprint, cited as background).
 - [Pinned definitions used inline](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianInformation.lean#L112-L137)
+- One of the sources given here is OpenAI's published material (the openai/math repository at revisions 3344da59 and fd4aeeb2), which we have not read, so we have not checked the statement against it.

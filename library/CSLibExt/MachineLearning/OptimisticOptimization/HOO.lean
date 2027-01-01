@@ -97,51 +97,30 @@ theorem isDescendant_iff_div {h g : ℕ} {i : Fin (2 ^ h)} {j : Fin (2 ^ g)} :
   · intro hd
     induction hd with
     | refl => simp
-    | @left g j _ ih =>
-      obtain ⟨hle, hdiv⟩ := ih
-      refine ⟨hle.trans g.le_succ, ?_⟩
-      change 2 * (j : ℕ) / 2 ^ (g + 1 - h) = i
-      rw [Nat.succ_sub hle, pow_succ, ← hdiv, Nat.mul_comm (2 ^ (g - h)) 2,
-        Nat.mul_div_mul_left _ _ (by norm_num : 0 < 2)]
-    | @right g j _ ih =>
-      obtain ⟨hle, hdiv⟩ := ih
-      refine ⟨hle.trans g.le_succ, ?_⟩
-      change (2 * (j : ℕ) + 1) / 2 ^ (g + 1 - h) = i
-      rw [Nat.succ_sub hle, pow_succ, ← hdiv, Nat.mul_comm (2 ^ (g - h)) 2,
-        ← Nat.div_div_eq_div_mul]
+    | @left g j _ ih | @right g j _ ih =>
+      refine ⟨ih.1.trans g.le_succ, ?_⟩
+      simp only [Nat.succ_sub ih.1, pow_succ', ← Nat.div_div_eq_div_mul]
+      rw [← ih.2]
       congr 1
       omega
   · intro ⟨hle, hdiv⟩
     induction g with
     | zero =>
       obtain rfl : h = 0 := Nat.le_zero.1 hle
-      have : j = i := Fin.ext (by
-        have hj : (j : ℕ) < 1 := j.isLt
-        have hi : (i : ℕ) < 1 := i.isLt
-        omega)
-      subst this
+      obtain rfl : j = i := Fin.ext (by omega)
       exact .refl
     | succ g ih =>
       rcases Nat.lt_or_eq_of_le hle with hlt | rfl
-      · have hle' : h ≤ g := Nat.lt_succ_iff.1 hlt
-        have hp : (j : ℕ) / 2 < 2 ^ g :=
-          Nat.div_lt_of_lt_mul (by rw [← pow_succ']; exact j.isLt)
-        have hd := ih (j := ⟨(j : ℕ) / 2, hp⟩) hle' (by
+      · have hp : (j : ℕ) / 2 < 2 ^ g := Nat.div_lt_of_lt_mul (by rw [← pow_succ']; exact j.isLt)
+        have hd := ih (j := ⟨(j : ℕ) / 2, hp⟩) (Nat.lt_succ_iff.1 hlt) (by
           simp only
-          rw [Nat.div_div_eq_div_mul, ← pow_succ', show g - h + 1 = g + 1 - h by omega]
-          exact hdiv)
+          rwa [Nat.div_div_eq_div_mul, ← pow_succ', show g - h + 1 = g + 1 - h by omega])
         rcases Nat.mod_two_eq_zero_or_one (j : ℕ) with h0 | h1
-        · have hj : j = ⟨2 * ((j : ℕ) / 2), TreeOfCoverings.two_mul_lt ⟨(j : ℕ) / 2, hp⟩⟩ :=
-            Fin.ext (by simp only; omega)
-          rw [hj]
-          exact .left hd
-        · have hj : j = ⟨2 * ((j : ℕ) / 2) + 1,
-              TreeOfCoverings.two_mul_add_one_lt ⟨(j : ℕ) / 2, hp⟩⟩ :=
-            Fin.ext (by simp only; omega)
-          rw [hj]
-          exact .right hd
-      · have : j = i := Fin.ext (by simpa using hdiv)
-        subst this
+        · convert TreeOfCoverings.IsDescendant.left hd using 1
+          exact Fin.ext (by simp only; omega)
+        · convert TreeOfCoverings.IsDescendant.right hd using 1
+          exact Fin.ext (by simp only; omega)
+      · obtain rfl : j = i := Fin.ext (by simpa using hdiv)
         exact .refl
 
 instance (a b : Node 2) : Decidable (IsDesc a b) :=
@@ -150,10 +129,7 @@ instance (a b : Node 2) : Decidable (IsDesc a b) :=
 theorem isDesc_refl (a : Node 2) : IsDesc a a := .refl
 
 theorem isDesc_child (a : Node 2) (k : Fin 2) : IsDesc a (a.child k) := by
-  rw [IsDesc, isDescendant_iff_div]
-  refine ⟨Nat.le_succ _, ?_⟩
-  simp only [Node.child, Nat.add_sub_cancel_left, pow_one]
-  omega
+  grind [IsDesc, Node.child, isDescendant_iff_div]
 
 theorem isDesc_trans {a b c : Node 2} (hab : IsDesc a b) (hbc : IsDesc b c) : IsDesc a c := by
   rw [IsDesc, isDescendant_iff_div] at *
@@ -168,10 +144,7 @@ theorem depth_le_of_isDesc {a b : Node 2} (h : IsDesc a b) : a.1 ≤ b.1 :=
   (isDescendant_iff_div.1 h).1
 
 theorem isDesc_root (b : Node 2) : IsDesc Node.root b := by
-  rw [IsDesc, isDescendant_iff_div]
-  refine ⟨Nat.zero_le _, ?_⟩
-  simp only [Node.root, Nat.sub_zero]
-  exact Nat.div_eq_of_lt b.2.isLt
+  simp [IsDesc, isDescendant_iff_div, Node.root, Nat.div_eq_of_lt b.2.isLt]
 
 /-! ### Ancestors of a node -/
 
@@ -189,9 +162,7 @@ theorem isDesc_of_isDesc_of_isDesc {a a' b : Node 2} (ha : IsDesc a b) (ha' : Is
   rw [IsDesc, isDescendant_iff_div] at ha ha' ⊢
   refine ⟨h, ?_⟩
   rw [← ha'.2, Nat.div_div_eq_div_mul, ← pow_add, ← ha.2]
-  congr 2
-  have := ha'.1
-  omega
+  grind
 
 theorem isDesc_antisymm {a b : Node 2} (hab : IsDesc a b) (hba : IsDesc b a) : a = b :=
   eq_of_isDesc_of_isDesc hab (isDesc_refl b)
@@ -200,20 +171,7 @@ theorem isDesc_antisymm {a b : Node 2} (hab : IsDesc a b) (hba : IsDesc b a) : a
 /- A descendant of a node other than the node itself descends from one of its children. -/
 theorem exists_child_isDesc {a b : Node 2} (h : IsDesc a b) (hne : a ≠ b) :
     ∃ k : Fin 2, IsDesc (a.child k) b := by
-  rcases TreeOfCoverings.isDescendant_iff.1 h with e | e | e
-  · exact absurd e.symm hne
-  · refine ⟨0, ?_⟩
-    have : a.child 0 = ⟨a.1 + 1, ⟨2 * a.2, TreeOfCoverings.two_mul_lt a.2⟩⟩ := by
-      rw [Node.ext_iff']
-      simp [Node.child]
-    rw [this]
-    exact e
-  · refine ⟨1, ?_⟩
-    have : a.child 1 = ⟨a.1 + 1, ⟨2 * a.2 + 1, TreeOfCoverings.two_mul_add_one_lt a.2⟩⟩ := by
-      rw [Node.ext_iff']
-      simp [Node.child]
-    rw [this]
-    exact e
+  rcases TreeOfCoverings.isDescendant_iff.1 h with e | e | e <;> simp_all [IsDesc, Node.child]
 
 /-! ### Plays, average rewards, U-values and B-values -/
 
@@ -340,14 +298,7 @@ theorem fst_nextChild (τ : Node 2 → Fin 2) (B : Node 2 → EReal) (a : Node 2
 /- The value of the child to which HOO moves is the larger value of the two children. -/
 theorem max_le_nextChild (τ : Node 2 → Fin 2) (B : Node 2 → EReal) (a : Node 2) :
     max (B (a.child 0)) (B (a.child 1)) ≤ B (nextChild τ B a) := by
-  unfold nextChild
-  split_ifs with h1 h2
-  · exact max_le le_rfl h1.le
-  · exact max_le h2.le le_rfl
-  · have he : B (a.child 0) = B (a.child 1) := le_antisymm (not_lt.1 h1) (not_lt.1 h2)
-    rw [he, max_self]
-    obtain ⟨k, hk⟩ : ∃ k, τ a = k := ⟨_, rfl⟩
-    fin_cases k <;> simp [hk, he]
+  grind [Node.child, nextChild]
 
 /- From `a`, move to the child given by `nextChild` as long as the current node is in `S`. -/
 noncomputable def descend (τ : Node 2 → Fin 2) (S : Finset (Node 2)) (B : Node 2 → EReal)
@@ -375,19 +326,11 @@ theorem descend_of_mem (τ : Node 2 → Fin 2) {S : Finset (Node 2)} (B : Node 2
 
 theorem descend_not_mem (τ : Node 2 → Fin 2) (S : Finset (Node 2)) (B : Node 2 → EReal)
     (a : Node 2) : descend τ S B a ∉ S := by
-  fun_induction descend τ S B a with
-  | case1 a ha ih => exact ih
-  | case2 a ha => exact ha
+  fun_induction descend τ S B a <;> assumption
 
 theorem descend_eq_child (τ : Node 2 → Fin 2) (S : Finset (Node 2)) (B : Node 2 → EReal)
     (a : Node 2) (ha : a ∈ S) : ∃ p ∈ S, ∃ k : Fin 2, descend τ S B a = p.child k := by
-  fun_induction descend τ S B a with
-  | case1 a ha' ih =>
-    by_cases hc : nextChild τ B a ∈ S
-    · exact ih hc
-    · obtain ⟨k, hk⟩ := exists_nextChild_eq τ B a
-      exact ⟨a, ha', k, by rw [descend_of_not_mem τ B hc, hk]⟩
-  | case2 a ha' => exact absurd ha ha'
+  fun_induction descend τ S B a <;> grind [descend, nextChild]
 
 /- On a node of `S`, the B-value is at most that of the child to which HOO moves. -/
 theorem bValue_le_nextChild (τ : Node 2 → Fin 2) (S : Finset (Node 2)) (u : Node 2 → EReal)
@@ -403,13 +346,7 @@ variable (τ : Node 2 → Fin 2) (S : Finset (Node 2)) (B : Node 2 → EReal)
 
 /- The descent from a node ends at a descendant of the node. -/
 theorem isDesc_descend (p : Node 2) : IsDesc p (descend τ S B p) := by
-  fun_induction descend τ S B p with
-  | case1 p hp ih =>
-    obtain ⟨k, hk⟩ := exists_nextChild_eq τ B p
-    refine isDesc_trans ?_ ih
-    rw [hk]
-    exact isDesc_child p k
-  | case2 p hp => exact isDesc_refl p
+  fun_induction descend τ S B p <;> grind [nextChild, isDesc_refl, isDesc_trans, isDesc_child]
 
 variable {τ S B}
 
@@ -429,50 +366,21 @@ variable (τ S B)
 /- Every node of the path of the descent from `p`, other than its end, is in `S`. -/
 theorem mem_of_isDesc_descend (p : Node 2) :
     ∀ q, IsDesc p q → IsDesc q (descend τ S B p) → q ≠ descend τ S B p → q ∈ S := by
-  fun_induction descend τ S B p with
-  | case1 p hp ih =>
-    intro q hpq hqb hne
-    by_cases hqp : p = q
-    · exact hqp ▸ hp
-    · exact ih q (isDesc_nextChild_of_isDesc hpq hqp hqb) hqb hne
-  | case2 p hp =>
-    intro q hpq hqb hne
-    exact absurd (isDesc_antisymm hqb hpq) hne
+  fun_induction descend τ S B p <;> grind [isDesc_nextChild_of_isDesc, isDesc_antisymm]
 
 /- The descent from `p` moves, from each node `q ∈ S` of its path, to the next child of `q`. -/
 theorem isDesc_nextChild_descend (p : Node 2) :
     ∀ q, IsDesc p q → IsDesc q (descend τ S B p) → q ∈ S →
       IsDesc (nextChild τ B q) (descend τ S B p) := by
-  fun_induction descend τ S B p with
-  | case1 p hp ih =>
-    intro q hpq hqb hq
-    by_cases hqp : p = q
-    · subst hqp
-      exact isDesc_descend τ S B _
-    · exact ih q (isDesc_nextChild_of_isDesc hpq hqp hqb) hqb hq
-  | case2 p hp =>
-    intro q hpq hqb hq
-    exact absurd (isDesc_antisymm hpq hqb ▸ hq) hp
+  fun_induction descend τ S B p <;> grind [isDesc_descend, isDesc_nextChild_of_isDesc,
+    isDesc_antisymm]
 
 /- The B-values do not decrease along the path of the descent that follows them. -/
 theorem bValue_le_of_isDesc_descend (u : Node 2 → EReal) (p : Node 2) :
     ∀ q q', IsDesc p q → IsDesc q q' → IsDesc q' (descend τ S (bValue S u) p) →
       bValue S u q ≤ bValue S u q' := by
-  fun_induction descend τ S (bValue S u) p with
-  | case1 p hp ih =>
-    intro q q' hpq hqq' hq'
-    by_cases hqp : p = q
-    · subst hqp
-      by_cases hq'p : p = q'
-      · exact hq'p ▸ le_rfl
-      · exact (bValue_le_nextChild τ S u hp).trans
-          (ih _ q' (isDesc_refl _) (isDesc_nextChild_of_isDesc hqq' hq'p hq') hq')
-    · exact ih q q' (isDesc_nextChild_of_isDesc hpq hqp (isDesc_trans hqq' hq')) hqq' hq'
-  | case2 p hp =>
-    intro q q' hpq hqq' hq'
-    have e1 : p = q' := isDesc_antisymm (isDesc_trans hpq hqq') hq'
-    subst e1
-    exact (isDesc_antisymm hpq hqq') ▸ le_rfl
+  fun_induction descend τ S (bValue S u) p <;> grind [bValue_le_nextChild, isDesc_refl,
+    isDesc_nextChild_of_isDesc, isDesc_trans, isDesc_antisymm]
 
 end Descent
 
@@ -516,32 +424,21 @@ theorem mem_tree {ns : Fin n → Node 2} {a : Node 2} :
 
 theorem tree_take_subset (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) {m : ℕ} (y : Fin n → ℝ) (hm : m ≤ n) :
     tree (nodes ν₁ ρ τ (Fin.take m hm y)) ⊆ tree (nodes ν₁ ρ τ y) := by
-  intro a ha
-  rcases mem_tree.1 ha with rfl | ⟨t, rfl⟩
-  · exact root_mem_tree _
-  · rw [nodes_take]
-    exact mem_tree.2 (Or.inr ⟨_, rfl⟩)
+  grind [mem_tree, nodes_take]
 
 /- The set `𝒯_{n+1}` is `𝒯_n` with the node of round `n + 1`. -/
 theorem tree_nodes_succ (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (y : Fin (n + 1) → ℝ) :
     tree (nodes ν₁ ρ τ y) =
       insert (hooNode ν₁ ρ τ n (Fin.init y)) (tree (nodes ν₁ ρ τ (Fin.init y))) := by
+  have h1 : nodes ν₁ ρ τ y (Fin.last n) = hooNode ν₁ ρ τ n (Fin.init y) := by
+    rw [← Fin.take_eq_init]
+    rfl
+  have h2 : ∀ s : Fin n, nodes ν₁ ρ τ y s.castSucc = nodes ν₁ ρ τ (Fin.init y) s := fun s ↦ by
+    rw [← Fin.take_eq_init, nodes_take]
+    rfl
   ext a
-  simp only [mem_tree, Finset.mem_insert]
-  constructor
-  · rintro (rfl | ⟨t, rfl⟩)
-    · exact Or.inr (Or.inl rfl)
-    · rcases Fin.eq_castSucc_or_eq_last t with ⟨s, rfl⟩ | rfl
-      · refine Or.inr (Or.inr ⟨s, ?_⟩)
-        rw [← Fin.take_eq_init, nodes_take]
-        rfl
-      · exact Or.inl (by rw [← Fin.take_eq_init]; rfl)
-  · rintro (rfl | rfl | ⟨s, rfl⟩)
-    · exact Or.inr ⟨Fin.last n, by rw [← Fin.take_eq_init]; rfl⟩
-    · exact Or.inl rfl
-    · refine Or.inr ⟨s.castSucc, ?_⟩
-      rw [← Fin.take_eq_init, nodes_take]
-      rfl
+  simp only [mem_tree, Finset.mem_insert, Fin.exists_fin_succ', h1, h2, eq_comm (a := a)]
+  tauto
 
 theorem hooNode_not_mem_tree (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (t : ℕ) (y : Fin t → ℝ) :
     hooNode ν₁ ρ τ t y ∉ tree (nodes ν₁ ρ τ y) := by
@@ -567,11 +464,7 @@ theorem nodes_injective (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (y : Fi
       exact mem_tree.2 (Or.inr ⟨⟨s, hst⟩, by rw [this]; rfl⟩)
     have ht : nodes ν₁ ρ τ y t = hooNode ν₁ ρ τ t (Fin.take t t.isLt.le y) := rfl
     exact hooNode_not_mem_tree ν₁ ρ τ t (Fin.take t t.isLt.le y) (ht ▸ hEq ▸ hmem)
-  intro s t h
-  rcases lt_trichotomy s t with hst | rfl | hts
-  · exact absurd h (key s t hst)
-  · rfl
-  · exact absurd h.symm (key t s hts)
+  grind [Function.Injective]
 
 /-- **Each node is played at most once by HOO.** Let `ν₁` and `ρ` be real numbers and fix a
 tie-breaking rule for each round. Whatever the real rewards `Y_1, Y_2, …`, the nodes `(H_n, I_n)`,
@@ -595,9 +488,7 @@ theorem hooNode_injective (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (y : 
   have ht : t < N := Nat.lt_succ_of_le (le_max_right s t)
   have e : ∀ (r : ℕ) (hr : r < N), (hooNode ν₁ ρ τ r fun i : Fin r ↦ y i) =
       nodes ν₁ ρ τ (fun i : Fin N ↦ y i) ⟨r, hr⟩ := fun _ _ ↦ rfl
-  have := nodes_injective ν₁ ρ τ (fun i : Fin N ↦ y i)
-    ((e s hs).symm.trans (hst.trans (e t ht)))
-  simpa using congrArg Fin.val this
+  grind [nodes_injective]
 
 /-- **The tree of HOO contains the parent of each of its nodes.** Let `ν₁` and `ρ` be real numbers
 and fix a tie-breaking rule for each round. Whatever the real rewards, for every `n ≥ 0`, every node
@@ -653,9 +544,7 @@ theorem fst_hooNode_le (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (r : ℕ
     rw [hk, Node.fst_child]
     rcases mem_tree.1 hp with rfl | ⟨s, rfl⟩
     · simp [Node.root]
-    · have := ih s s.isLt (Fin.take s s.isLt.le y)
-      change (hooNode ν₁ ρ τ s (Fin.take s s.isLt.le y)).1 + 1 ≤ r + 1
-      omega
+    · grind [nodes]
 
 /- The set of the nodes played, with the root, contains the ancestors of its nodes. -/
 theorem mem_tree_of_isDesc (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (y : Fin n → ℝ) {d : Node 2}
@@ -671,9 +560,7 @@ theorem mem_tree_of_isDesc (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (y :
       rintro rfl
       simp [Node.root] at hlt
     obtain ⟨p, hp, k, rfl⟩ := exists_parent_mem_tree ν₁ ρ τ y hd hroot
-    have hap : IsDesc a p := isDesc_of_isDesc_of_isDesc had (isDesc_child p k)
-      (by rw [Node.fst_child] at hlt; omega)
-    exact ih p.1 (by rw [← hm, Node.fst_child]; omega) hp hap rfl
+    grind [Node.child, isDesc_of_isDesc_of_isDesc, isDesc_child]
 
 /- A node with a play below it is in the set of the nodes played, with the root. -/
 theorem mem_tree_of_count_ne_zero (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2) (y : Fin n → ℝ) {a : Node 2}
@@ -692,51 +579,28 @@ instance {K : ℕ} : DiscreteMeasurableSpace (Node K) :=
 theorem measurable_bValue {β : Type*} [MeasurableSpace β] (S : Finset (Node 2))
     {u : β → Node 2 → EReal} (hu : ∀ a, Measurable fun y ↦ u y a) (a : Node 2) :
     Measurable fun y ↦ bValue S (u y) a := by
-  suffices h : ∀ d (a : Node 2), depth (S : Set (Node 2)) + 1 - a.1 ≤ d →
-      Measurable fun y ↦ bValue S (u y) a from h _ a le_rfl
-  intro d
-  induction d with
-  | zero =>
-    intro a ha
-    have has : a ∉ S := fun h ↦ by have := le_depth_coe h; omega
-    simp only [bValue_eq S _ a, has, ↓reduceIte]
-    exact measurable_const
-  | succ d ih =>
-    intro a ha
+  induction hd : depth (S : Set (Node 2)) + 1 - a.1 using Nat.strong_induction_on
+    generalizing a with
+  | _ d ih =>
     by_cases has : a ∈ S
-    · have hd := le_depth_coe has
+    · have hle := le_depth_coe has
       simp only [bValue_eq S _ a, has, ↓reduceIte]
-      exact (hu a).min ((ih _ (by simp only [Node.fst_child]; omega)).max
-        (ih _ (by simp only [Node.fst_child]; omega)))
+      exact (hu a).min ((ih _ (by simp only [Node.fst_child]; omega) _ rfl).max
+        (ih _ (by simp only [Node.fst_child]; omega) _ rfl))
     · simp only [bValue_eq S _ a, has, ↓reduceIte]
       exact measurable_const
 
 theorem measurable_descend {β : Type*} [MeasurableSpace β] (τ : Node 2 → Fin 2)
     (S : Finset (Node 2)) {B : β → Node 2 → EReal} (hB : ∀ a, Measurable fun y ↦ B y a)
     (a : Node 2) : Measurable fun y ↦ descend τ S (B y) a := by
-  suffices h : ∀ d (a : Node 2), depth (S : Set (Node 2)) + 1 - a.1 ≤ d →
-      Measurable fun y ↦ descend τ S (B y) a from h _ a le_rfl
-  intro d
-  induction d with
-  | zero =>
-    intro a ha
-    have has : a ∉ S := fun h ↦ by have := le_depth_coe h; omega
-    simp only [descend_eq τ S _ a, has, ↓reduceIte]
-    exact measurable_const
-  | succ d ih =>
-    intro a ha
+  induction hd : depth (S : Set (Node 2)) + 1 - a.1 using Nat.strong_induction_on
+    generalizing a with
+  | _ d ih =>
     by_cases has : a ∈ S
-    · have hd := le_depth_coe has
+    · have hle := le_depth_coe has
       have hc : ∀ k : Fin 2, Measurable fun y ↦ descend τ S (B y) (a.child k) :=
-        fun k ↦ ih _ (by simp only [Node.fst_child]; omega)
-      have e : (fun y ↦ descend τ S (B y) a) = fun y ↦
-          if B y (a.child 1) < B y (a.child 0) then descend τ S (B y) (a.child 0)
-          else if B y (a.child 0) < B y (a.child 1) then descend τ S (B y) (a.child 1)
-          else descend τ S (B y) (a.child (τ a)) := by
-        funext y
-        rw [descend_of_mem τ _ has, nextChild]
-        split_ifs <;> rfl
-      rw [e]
+        fun k ↦ ih _ (by simp only [Node.fst_child]; omega) _ rfl
+      simp only [descend_of_mem τ _ has, nextChild, apply_ite (descend τ S _)]
       exact Measurable.ite (measurableSet_lt (hB _) (hB _)) (hc 0)
         (Measurable.ite (measurableSet_lt (hB _) (hB _)) (hc 1) (hc _))
     · simp only [descend_eq τ S _ a, has, ↓reduceIte]

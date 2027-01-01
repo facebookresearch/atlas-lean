@@ -9,18 +9,35 @@ Here $\Sigma^0_1$ is the first existential level of the arithmetical hierarchy, 
 - [HyperCTL*](../hyperctl-star.md)
 - [Kripke structures with initial states](../kripke-structures-with-initial-states.md)
 - [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [Many-one reducibility of predicates](../../../../TheoryOfComputation/degrees-and-hierarchies/many-one-reducibility/a-computable-transformation-of-inputs.md)
 
 ## Proof depends on
 
 - [Σ₁ is the class of recursively enumerable predicates](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- [The halting set is recognizable](../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-halting-set.md)
+- [Every r.e. predicate is the halting set of a machine with finite alphabets](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/exists-finite-tm2-halts-on-iff-of-re-pre.md)
+- [Halting agrees with evaluation for multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm2-halts-on-iff-eval-dom.md)
+- [The emulation halts iff the multi-stack machine halts](../../../../TheoryOfComputation/turing-machines/single-tape/simulating-multi-stack-machines-on-a-single-tape/tr-eval-dom.md)
+- [A multi-stack machine is supported by all its labels](../../../../TheoryOfComputation/turing-machines/single-tape/simulating-multi-stack-machines-on-a-single-tape/supports-univ.md)
+- [The emulation visits finitely many states](../../../../TheoryOfComputation/turing-machines/single-tape/simulating-multi-stack-machines-on-a-single-tape/tr-supports.md)
+- [The restricted machine evaluates like the original](../../../../TheoryOfComputation/turing-machines/single-tape/restricting-a-single-tape-machine-to-a-supportin/eval-restrict.md)
+- [Primitive recursive coding of a finite type](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/primcodable-of-fintype.md)
+- [The input encoding of the single-tape emulation is primitive recursive](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/primrec-tr-init-encode-nat.md)
+- [Single-tape halting many-one reduces to string rewriting reachability](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/many-one-reducible-tm0-halts-on-sr.md)
+- [Reachability with nonempty sides many-one reduces to MPCP with nonempty words](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/many-one-reducible-sr-mpcp.md)
+- [The total reduction of reachability with nonempty sides to MPCP](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/reduce.md)
+- [The MPCP instance of a reachability instance](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/to-mpcp.md)
+- [MPCP many-one reduces to PCP](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/many-one-reducible-mpcp-pcp.md)
+- [The total reduction from MPCP to PCP](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/reduce.md)
+- [The reduction from MPCP to PCP](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/to-pcp.md)
+- [Instances with nonempty words](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/nonempty-words.md)
+- [The Post correspondence problem](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp.md)
+- [HyperLTL](../hyperltl.md)
 
-## Expansion
+## Informally uses
 
-The settled theorem statement above is independent of the unrefereed reduction sketch in Appendix C of arXiv:1401.4492v2. Two distinct proof routes can discharge this page:
-
-1. **Established published route (Fortin, Kuijer, Totzke and Zimmermann, LMCS 2025, Section 3.2, Proposition 3.5 and Section 5.4, Proposition 5.8).** Expand the finite-model strengthening of Finkbeiner and Hahn's Post correspondence reduction on [Satisfiability of ∀∃ HyperLTL is undecidable](../satisfiability-of-hyperltl-and-hyperctl-star/satisfiability-of-forall-exists-hyperltl.md), showing that every PCP instance $P$ maps computably to a HyperLTL sentence $\varphi_P$ that is satisfied by the trace set of some finite transition system if and only if $P$ has a solution (Fortin et al., Section 3.2, paragraph before Proposition 3.5, from a careful analysis of Finkbeiner and Hahn's reduction). Combine that reduction with the completeness bridge from every $\Sigma^0_1$ set to PCP via [Σ₁ is the class of recursively enumerable predicates](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md), [Every recognizable predicate many-one reduces to the halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md), and the halting-to-PCP reductions in `TheoryOfComputation/undecidable-problems/post-correspondence-problem/`.
-2. **Distributed-synthesis route (replacing the Appendix C sketch of arXiv:1401.4492v2).** First, add an intermediate page establishing $\Sigma^0_1$-hardness of finite-state realizability on $A_0$, combining the blank-tape halting reduction of [Distributed synthesis for CTL and LTL specifications is undecidable for architecture A₀](distributed-synthesis-for-a0-is-undecidable.md) (Finkbeiner and Schewe, LICS 2005, Lemma 5.1) with the completeness bridge from every $\Sigma^0_1$ set to blank-tape halting (via [Σ₁ is the class of recursively enumerable predicates](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md), [Every recognizable predicate many-one reduces to the halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md), and a many-one reduction from the halting set on input $0$ to blank-tape halting of a deterministic Turing machine), or from a read settling source for R. Rosner, *Modular synthesis of reactive systems*, PhD thesis, The Weizmann Institute of Science, 1992, Theorem 5.1.8 (not read; unverified). Second, add a complete replacement reduction from finite-state realizability on $A_0$ to finite-state HyperCTL* satisfiability: it must restore the missing path variable subscripts $\pi'$ on input atoms in $\psi_2$, resolve the mismatch between input-complete successors ($\mathbf{X}$, steps $\ge 1$) and root evaluation of the embedded LTL formula $\varphi$ at step $0$ (for example by evaluating $\varphi$ under $\mathbf{X}$ or constraining the root input label to $\upsilon_0$), and prove both directions of the equivalence while preserving finite-state models and finite-state implementations.
+- [Satisfiability of ∀∃ HyperLTL is undecidable](../satisfiability-of-hyperltl-and-hyperctl-star/satisfiability-of-forall-exists-hyperltl.md)
 
 ## Remarks
 

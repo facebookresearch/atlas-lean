@@ -88,7 +88,7 @@ private theorem kns_not_mem_interior_of_lexBelow_kingAdj {a : Site 2}
     have hle := hmin w hwI hwnT
     have hlt : rlc_lexMeasure M w < rlc_lexMeasure M q :=
       rlc_lexMeasure_lt hqbox.1.1 hqbox.1.2 hqbox.2.1 hqbox.2.2
-        hwbox.1.1 hwbox.1.2 hwbox.2.1 hwbox.2.2 hlex
+        hwbox.1.1 hwbox.1.2 hwbox.2.1 hlex
     omega
   exact hqnT (hsat w q hwT hqI hwadj)
 

@@ -1,9 +1,13 @@
 # Binary entropy in bits
 
-For real $t$, $h(t) = -t \log_2 t - (1 - t) \log_2 (1 - t)$,
-computed as Mathlib's binary entropy divided by $\log 2$. Mathlib's total logarithm gives
-$h(0) = h(1) = 0$ and defines $h$ at every real $t$.
+For a real number $p$,
+
+$$H(p)=-p\log_2p-(1-p)\log_2(1-p),\qquad 0\log_20=0.$$
+
+For $0\le p\le1$ this is the entropy in bits of a random bit that equals $1$ with probability $p$.
+It is `Real.binEntropy`, which is in nats, divided by $\ln 2$. Outside $[0,1]$ the formula reads
+$\log_2x$ as $\log_2|x|$ and has no meaning as an entropy.
 
 ## Sources
 
-- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, [`ComparatorChallenges/B_BinaryCodes.lean`, lines 25–27](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_BinaryCodes.lean#L25-L27).
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §3.3, Definition 3.3.1 with $q=2$, p. 61.

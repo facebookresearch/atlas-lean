@@ -16,7 +16,8 @@ continuous maps between CW complexes.
 
 - [CW complexes](../../homotopy-theory/cw-complex.md)
 - [Principal bundles and associated bundles](principal-bundle-classes.md)
-- [Isomorphism classes of complex vector bundles](complex-bundle-classes.md)
+- [Isomorphism classes of complex vector bundles](complex-bundle-quotient.md)
+- [Pullback on isomorphism classes of complex vector bundles](pullback-of-complex-bundles.md)
 - [Unitary frames of a complex vector bundle](unitary-frames.md)
 
 ## Proof depends on

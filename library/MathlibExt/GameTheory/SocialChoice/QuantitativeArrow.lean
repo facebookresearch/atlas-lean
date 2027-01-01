@@ -2792,15 +2792,6 @@ private lemma jointAverage_smoothing_bound {n : ℕ} (ρ t : ℝ) (hρ : |ρ| < 
         div_nonneg (by linarith) (sub_nonneg.mpr hρ.le)
       simpa using mul_le_mul_of_nonneg_left hsum hconst
 
-private lemma tensorAverage_unit_mean_bound {A : Type*} [Fintype A] {n : ℕ}
-    (μ : Fin n → A → ℝ) (hμ : ∀ i a, 0 ≤ μ i a)
-    (hsum : ∀ i, (∑ a, μ i a) = 1)
-    (f : (Fin n → A) → ℝ) (hf : ∀ x, 0 ≤ f x ∧ f x ≤ 1) :
-    0 ≤ tensorAverage μ f ∧ tensorAverage μ f ≤ 1 := by
-  refine ⟨tensorAverage_nonneg μ hμ f (fun x => (hf x).1), ?_⟩
-  have h := tensorAverage_mono μ hμ f (fun _ => 1) (fun x => (hf x).2)
-  rwa [tensorAverage_const μ hsum] at h
-
 private lemma tensorAverage_absolute_bound {A : Type*} [Fintype A] {n : ℕ}
     (μ : Fin n → A → ℝ) (hμ : ∀ i a, 0 ≤ μ i a)
     (hsum : ∀ i, (∑ a, μ i a) = 1) (f : (Fin n → A) → ℝ) :

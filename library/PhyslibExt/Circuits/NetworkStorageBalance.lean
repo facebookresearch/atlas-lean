@@ -138,18 +138,18 @@ lemma storedEnergy_nonneg (nB : ℕ) (Cset Lset : Finset (Fin nB))
     (Cval Lval : Fin nB → ℝ) (v iB : Fin nB → ℝ)
     (hC : ∀ e ∈ Cset, 0 ≤ Cval e) (hL : ∀ e ∈ Lset, 0 ≤ Lval e) :
     0 ≤ storedEnergy nB Cset Lset Cval Lval v iB := by
-  unfold storedEnergy
-  apply add_nonneg
-  · apply Finset.sum_nonneg
-    intro e he
-    apply div_nonneg _ (by norm_num)
-    apply mul_nonneg (hC e he)
-    exact sq_nonneg _
-  · apply Finset.sum_nonneg
-    intro e he
-    apply div_nonneg _ (by norm_num)
-    apply mul_nonneg (hL e he)
-    exact sq_nonneg _
+  exact add_nonneg
+    (Finset.sum_nonneg fun e he => div_nonneg (mul_nonneg (hC e he) (sq_nonneg _)) two_pos.le)
+    (Finset.sum_nonneg fun e he => div_nonneg (mul_nonneg (hL e he) (sq_nonneg _)) two_pos.le)
+
+/-- If `f` has derivative `f'` at `t`, then `s ↦ c * (f s) ^ 2 / 2` has derivative
+`c * f t * f'` at `t`. -/
+private lemma hasDerivAt_const_mul_sq_div_two (c : ℝ) {f : ℝ → ℝ} {f' t : ℝ}
+    (hf : HasDerivAt f f' t) :
+    HasDerivAt (fun s => c * (f s) ^ 2 / 2) (c * f t * f') t := by
+  convert ((hf.pow 2).const_mul c).div_const 2 using 1
+  push_cast
+  ring
 
 /-- Derivative of stored energy is the absorbed power of the
 capacitor and inductor branches, under their constitutive laws and
@@ -163,50 +163,13 @@ lemma hasDerivAt_storedEnergy (nB : ℕ)
     (hLdiff : ∀ e ∈ Lset, DifferentiableAt ℝ (fun s => iB s e) t) :
     HasDerivAt (fun s => storedEnergy nB Cset Lset Cval Lval (v s) (iB s))
       ((∑ e ∈ Cset, v t e * iB t e) + ∑ e ∈ Lset, v t e * iB t e) t := by
-  have hC_branch : ∀ e ∈ Cset,
-      HasDerivAt (fun s => Cval e * (v s e) ^ 2 / 2) (v t e * iB t e) t := by
-    intro e he
-    have hdiff : HasDerivAt (fun s => v s e) (deriv (fun s => v s e) t) t :=
-      (hCdiff e he).hasDerivAt
-    have hmul := hdiff.fun_mul hdiff
-    have hpow : HasDerivAt (fun s => (v s e) ^ 2)
-        (deriv (fun s => v s e) t * v t e + v t e * deriv (fun s => v s e) t) t := by
-      simpa only [← pow_two] using hmul
-    have hcmul := hpow.const_mul (Cval e)
-    have hdiv := hcmul.div_const 2
-    have hclaw := hClaw e he
-    have hder : Cval e * (deriv (fun s => v s e) t * v t e +
-        v t e * deriv (fun s => v s e) t) / 2 = v t e * iB t e := by
-      rw [hclaw]
-      ring
-    convert hdiv using 1
-    exact hder.symm
-  have hL_branch : ∀ e ∈ Lset,
-      HasDerivAt (fun s => Lval e * (iB s e) ^ 2 / 2) (v t e * iB t e) t := by
-    intro e he
-    have hdiff : HasDerivAt (fun s => iB s e) (deriv (fun s => iB s e) t) t :=
-      (hLdiff e he).hasDerivAt
-    have hmul := hdiff.fun_mul hdiff
-    have hpow : HasDerivAt (fun s => (iB s e) ^ 2)
-        (deriv (fun s => iB s e) t * iB t e + iB t e * deriv (fun s => iB s e) t) t := by
-      simpa only [← pow_two] using hmul
-    have hcmul := hpow.const_mul (Lval e)
-    have hdiv := hcmul.div_const 2
-    have hllaw := hLlaw e he
-    have hder : Lval e * (deriv (fun s => iB s e) t * iB t e +
-        iB t e * deriv (fun s => iB s e) t) / 2 = v t e * iB t e := by
-      rw [hllaw]
-      ring
-    convert hdiv using 1
-    exact hder.symm
-  have hC_sum : HasDerivAt (fun s => ∑ e ∈ Cset, Cval e * (v s e) ^ 2 / 2)
-      (∑ e ∈ Cset, v t e * iB t e) t :=
-    HasDerivAt.fun_sum hC_branch
-  have hL_sum : HasDerivAt (fun s => ∑ e ∈ Lset, Lval e * (iB s e) ^ 2 / 2)
-      (∑ e ∈ Lset, v t e * iB t e) t :=
-    HasDerivAt.fun_sum hL_branch
-  have hadd := hC_sum.fun_add hL_sum
-  simpa only [storedEnergy] using hadd
+  refine (HasDerivAt.fun_sum fun e he => ?_).fun_add (HasDerivAt.fun_sum fun e he => ?_)
+  · refine (hasDerivAt_const_mul_sq_div_two (Cval e) (hCdiff e he).hasDerivAt).congr_deriv ?_
+    rw [hClaw e he]
+    ring
+  · refine (hasDerivAt_const_mul_sq_div_two (Lval e) (hLdiff e he).hasDerivAt).congr_deriv ?_
+    rw [hLlaw e he]
+    ring
 
 /-- **Network storage balance.** At a time `t`, under KVL, KCL, the branch partition, the R/C/L
 branch laws (for arbitrary real resistances, inductances, and capacitances), and
@@ -230,34 +193,13 @@ lemma network_storage_deriv_eq_supplied_minus_losses (nN nB : ℕ)
       dotProduct (phi t) (j t) -
         sourceAbsorbedPower nB Sset (v t) (iB t) -
         resistiveLoss nB Rset Rval (iB t) := by
-  have hE := hasDerivAt_storedEnergy nB Cset Lset Cval Lval v iB t
-    hClaw hLlaw hCdiff hLdiff
-  have hder := hE.deriv
-  rw [hder]
-  have hpower := branch_power_eq_node_power nN nB B (phi t) (j t) (v t) (iB t)
-    hKVL hKCL
-  have hsplit := total_branch_power_eq_sum_classes nB Rset Lset Cset Sset
-    hpart (v t) (iB t)
-  have hdot : dotProduct (v t) (iB t)
-      = ∑ e : Fin nB, (v t) e * (iB t) e := rfl
-  have hRsum : (∑ e ∈ Rset, (v t) e * (iB t) e)
-      = resistiveLoss nB Rset Rval (iB t) := by
-    unfold resistiveLoss
-    apply Finset.sum_congr rfl
-    intro e he
-    rw [hRlaw e he]
-    ring
-  have hSsum : (∑ e ∈ Sset, (v t) e * (iB t) e)
-      = sourceAbsorbedPower nB Sset (v t) (iB t) := rfl
-  rw [hdot] at hpower
-  have hcombine : dotProduct (phi t) (j t) =
-      (∑ e ∈ Rset, (v t) e * (iB t) e) +
-        (∑ e ∈ Lset, (v t) e * (iB t) e) +
-        (∑ e ∈ Cset, (v t) e * (iB t) e) +
-        (∑ e ∈ Sset, (v t) e * (iB t) e) := by
-    rw [← hpower, hsplit]
-  rw [hRsum, hSsum] at hcombine
-  linarith
+  have hRsum : (∑ e ∈ Rset, v t e * iB t e) = resistiveLoss nB Rset Rval (iB t) := by
+    refine Finset.sum_congr rfl fun e he => ?_
+    rw [hRlaw e he, sq, mul_assoc]
+  rw [(hasDerivAt_storedEnergy nB Cset Lset Cval Lval v iB t hClaw hLlaw hCdiff hLdiff).deriv,
+    ← branch_power_eq_node_power nN nB B (phi t) (j t) (v t) (iB t) hKVL hKCL, dotProduct,
+    total_branch_power_eq_sum_classes nB Rset Lset Cset Sset hpart, hRsum, sourceAbsorbedPower]
+  ring
 
 /-- **Finite-horizon energy inequality (FTC / nonnegative loss).**
 For `a ≤ b` and a branch partition, if the circuit laws (KVL, KCL, and the resistor, capacitor and
@@ -302,57 +244,23 @@ lemma network_energy_sub_le_integral_supplied (nN nB : ℕ)
         storedEnergy nB Cset Lset Cval Lval (v a) (iB a) ≤
       ∫ s in a..b, (dotProduct (phi s) (j s) -
         sourceAbsorbedPower nB Sset (v s) (iB s)) := by
-  have hderiv : ∀ s ∈ Set.Icc a b,
+  have hderiv : ∀ s ∈ Set.uIcc a b,
       HasDerivAt (fun τ => storedEnergy nB Cset Lset Cval Lval (v τ) (iB τ))
         (dotProduct (phi s) (j s) -
           sourceAbsorbedPower nB Sset (v s) (iB s) -
           resistiveLoss nB Rset Rval (iB s)) s := by
     intro s hs
+    rw [Set.uIcc_of_le hab] at hs
     have hE := hasDerivAt_storedEnergy nB Cset Lset Cval Lval v iB s
       (hClaw s hs) (hLlaw s hs) (hCdiff s hs) (hLdiff s hs)
-    have hval : (∑ e ∈ Cset, v s e * iB s e) + ∑ e ∈ Lset, v s e * iB s e =
-        dotProduct (phi s) (j s) -
-          sourceAbsorbedPower nB Sset (v s) (iB s) -
-          resistiveLoss nB Rset Rval (iB s) := by
-      have hbal := network_storage_deriv_eq_supplied_minus_losses nN nB B
-        Rset Lset Cset Sset hpart Rval Lval Cval phi j v iB s
-        (hKVL s hs) (hKCL s hs) (hRlaw s hs) (hClaw s hs) (hLlaw s hs)
-        (hCdiff s hs) (hLdiff s hs)
-      exact hE.deriv.symm.trans hbal
-    rw [hval] at hE
-    exact hE
-  have hloss_nonneg : ∀ s ∈ Set.Icc a b,
-      0 ≤ resistiveLoss nB Rset Rval (iB s) := by
-    intro s hs
-    unfold resistiveLoss
-    apply Finset.sum_nonneg
-    intro e he
-    apply mul_nonneg (hR e he)
-    exact sq_nonneg _
-  have hderiv' : ∀ x ∈ Set.uIcc a b,
-      HasDerivAt (fun τ => storedEnergy nB Cset Lset Cval Lval (v τ) (iB τ))
-        (dotProduct (phi x) (j x) -
-          sourceAbsorbedPower nB Sset (v x) (iB x) -
-          resistiveLoss nB Rset Rval (iB x)) x := by
-    intro x hx
-    rw [Set.uIcc_of_le hab] at hx
-    exact hderiv x hx
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv' hderiv_int
-  have hsupplied_int : IntervalIntegrable
-      (fun s => dotProduct (phi s) (j s) -
-        sourceAbsorbedPower nB Sset (v s) (iB s))
-      MeasureTheory.volume a b :=
-    ContinuousOn.intervalIntegrable_of_Icc hab hsupplied_cont
-  have hle : ∀ x ∈ Set.Icc a b,
-      (dotProduct (phi x) (j x) -
-        sourceAbsorbedPower nB Sset (v x) (iB x) -
-        resistiveLoss nB Rset Rval (iB x)) ≤
-      (dotProduct (phi x) (j x) -
-        sourceAbsorbedPower nB Sset (v x) (iB x)) := by
-    intro x hx
-    exact sub_le_self _ (hloss_nonneg x hx)
-  have hmono := intervalIntegral.integral_mono_on hab hderiv_int hsupplied_int hle
-  rw [← hFTC]
-  exact hmono
+    have hbal := network_storage_deriv_eq_supplied_minus_losses nN nB B
+      Rset Lset Cset Sset hpart Rval Lval Cval phi j v iB s
+      (hKVL s hs) (hKCL s hs) (hRlaw s hs) (hClaw s hs) (hLlaw s hs)
+      (hCdiff s hs) (hLdiff s hs)
+    exact hE.congr_deriv (hE.deriv.symm.trans hbal)
+  rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hderiv_int]
+  exact intervalIntegral.integral_mono_on hab hderiv_int
+    (hsupplied_cont.intervalIntegrable_of_Icc hab) fun _ _ =>
+      sub_le_self _ (Finset.sum_nonneg fun e he => mul_nonneg (hR e he) (sq_nonneg _))
 
 end PhyslibExt.Circuits.NetworkStorageBalance

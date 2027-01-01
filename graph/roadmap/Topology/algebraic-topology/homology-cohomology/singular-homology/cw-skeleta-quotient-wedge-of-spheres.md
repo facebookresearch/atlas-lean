@@ -10,12 +10,10 @@ The left side is the wedge sum $\bigvee_\alpha D^n_\alpha/S^{n-1}_\alpha$, a wed
 
 By construction of a CW complex, $X^n$ is obtained from $X^{n-1}$ by attaching the $n$-cells. So $X^n$ is the quotient of $X^{n-1} \sqcup \bigsqcup_\alpha D^n_\alpha$ that identifies each $x \in S^{n-1}_\alpha$ with its image under the attaching map. Since a composite of quotient maps is a quotient map, both $X^n/X^{n-1}$ and $(\bigsqcup D^n_\alpha)/(\bigsqcup S^{n-1}_\alpha)$ are quotients of this disjoint union by the relation collapsing $X^{n-1} \sqcup \bigsqcup S^{n-1}_\alpha$ to a point. Hence the induced bijection is a homeomorphism. Finally, $D^n/S^{n-1} \cong S^n$.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the subspace topology; Wedge sum of a family of pointed topological spaces; The quotient $D^n/S^{n-1}$ of the closed $n$-disc by its boundary sphere is homeomorphic to $S^n$.
-
 ## Depends on
 
+- [Wedge sum of a family of pointed spaces](../../homotopy-theory/cones-and-suspensions/wedge-sum.md)
+- [Unit sphere](../../../../Geometry/convex-geometry/convex-bodies/ulam-s-floating-body-problem/s.md)
 - [CW complexes](../../homotopy-theory/cw-complex.md)
 - [Homeomorphism](../../../topological-spaces/homeomorphism.md)
 - [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
@@ -23,7 +21,9 @@ A good expansion of this node links each result it uses: Unit $n$-sphere $S^n = 
 ## Proof depends on
 
 - [The composite of two quotient maps is a quotient map](../../../topological-spaces/composition-quotient-maps-quotient.md)
+- [The quotient of the closed disk by its boundary sphere is a sphere](../../homotopy-theory/cones-and-suspensions/disk-modulo-boundary-sphere.md)
 
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
+- Allen Hatcher, *Algebraic Topology*, authors' online edition <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf> (PDF of 26 October 2022, the text of the 2015 reprinting, SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618), read: Chapter 0, Example 0.3, p. 6, and “Wedge Sum,” p. 10.

@@ -20,19 +20,23 @@ The interpretation is the translation $I$ of first-order $\sigma$-formulas that 
 
 ## Depends on
 
+- [Interpreting a first-order language](../first-order-structures-and-their-theories/first-order-structures/interpreting-a-first-order-language.md), for the structures in the two classes.
+- [Renaming free variables of a formula](../../first-order-logic/first-order-syntax/rename.md), for the arguments of a relation symbol in the translation.
 - [Affine betweenness structures](affine-betweenness-structures.md)
 - [The structure decoded from a labelled Cartesian frame](decoded-structure-of-a-labelled-cartesian-frame.md)
 
 ## Proof depends on
 
+- [Discretely infinite sequences](discretely-infinite-sequences.md), for the spacing, base point and zero-point conditions on the axes.
+- [ω-like sequences and their successor relation](omega-like-sequences-and-their-successor-relation.md), for the ambient gap condition and the orientation of adjacency.
+- [A zero-point is the unique base point](zero-point-is-the-unique-base-point.md)
 - [ω-like sequences in Euclidean space are copies of the naturals](omega-like-sequences-in-euclidean-space-are-copies-of-the-naturals.md)
 - [A labelled Cartesian frame decodes to a labelled supergrid](labelled-supergrid-in-a-cartesian-frame.md)
-
-## Expansion
-
-- For $T=\mathbb R^n$, verify that $\mathcal D_C$ is isomorphic to an $S$-labelled grid on $\mathbb N^2$, not just to a labelled supergrid.
-- Specify and verify a first-order formula in the frame vocabulary that picks out exactly the ordered pairs in $R$ under that isomorphism.
-- Establish surjectivity onto $\mathcal R_S$: account for every prescribed labelling, not just the labelling read from a given frame. Check computability of the full translation uniformly in the tile symbols.
+- [A segment in an affine space](../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/segments-and-betweenness-in-affine-spaces/a-segment-in-an-affine-space.md), for the segment parameters on the axes and cell diagonals.
+- [Truth of a renamed formula](../../first-order-logic/first-order-syntax/realize-rename.md), for the interpretation of atoms with repeated variables.
+- [Truth of a finite conjunction of first-order formulas](../../first-order-logic/truth-of-a-finite-conjunction.md), for the distinctness tests in an exact count.
+- [Truth of an existential formula](../../first-order-logic/truth-of-an-existential-formula.md), for quantification over the interpreted domain.
+- [Computable functions are closed under composition](../../../TheoryOfComputation/computability/computable-functions-are-closed-under-composition.md), for the dependence of the counting formula on the tile code.
 
 ## Sources
 

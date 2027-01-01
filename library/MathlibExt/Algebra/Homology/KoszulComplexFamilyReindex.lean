@@ -35,24 +35,27 @@ namespace KoszulComplex
 
 universe u v
 
-variable (R : Type u) [CommRing R]
-variable {I J : Type v} [Fintype I] [Fintype J]
+variable (R : Type u)
+variable {I J : Type v}
 
-/-- Reindex a finite free coefficient module along an equivalence of its
-index type. -/
-noncomputable def familyReindexLinearEquiv (e : I ≃ J) :
+/-- Over a semiring R, reindex the coordinate module of R-valued families
+along an equivalence of their index types. -/
+noncomputable def familyReindexLinearEquiv [Semiring R] (e : I ≃ J) :
     (I → R) ≃ₗ[R] (J → R) :=
   LinearEquiv.piCongrLeft R (fun _ : J => R) e
 
-omit [Fintype I] [Fintype J] in
 @[simp]
-theorem familyReindexLinearEquiv_apply
+theorem familyReindexLinearEquiv_apply [Semiring R]
     (e : I ≃ J) (x : I → R) (j : J) :
     familyReindexLinearEquiv R e x j = x (e.symm j) :=
   by
     change (Equiv.piCongrLeft (fun _ : J => R) e) x j = _
     simpa using
       (Equiv.piCongrLeft_apply (P := fun _ : J => R) (e := e) x j)
+
+section Semiring
+
+variable [Semiring R] [Fintype I] [Fintype J]
 
 /-- The reindexed family functional composed with coordinate reindexing is
 the original family functional. -/
@@ -69,6 +72,10 @@ theorem familyFunctional_comp_reindex
   simpa using
     (Equiv.sum_comp e
       (fun j => x (e.symm j) * a (e.symm j))).symm
+
+end Semiring
+
+variable [CommRing R] [Fintype I] [Fintype J]
 
 omit [CommRing R] [Fintype I] [Fintype J] in
 /-- Reindexing a family along an equivalence does not change its range. -/

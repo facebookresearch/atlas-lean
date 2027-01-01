@@ -1,43 +1,72 @@
 # Clemens–Schmid exact sequence
 
-For a projective (or Kähler) semistable degeneration $f : \mathcal{X} \to \Delta$ of relative dimension $n$, the cohomology and homology of the central fiber $X_0$ and the limiting mixed Hodge structure $H^*(X_\infty, \mathbb{Q})$ fit into a long exact sequence of mixed Hodge structures mediated by the monodromy logarithm $N$.
+Put $\Delta=\{t\in\mathbb C:|t|<1\}$. Let $f:\mathcal X\to\Delta$ be a proper
+flat holomorphic map onto $\Delta$, smooth over $\Delta^*=\Delta\setminus\{0\}$.
+Assume that $\mathcal X$ is smooth of complex dimension $n+1$, $n\ge 0$,
+that $X_0=f^{-1}(0)$ is a reduced simple normal crossings divisor and that
+either $f$ is projective or the total space $\mathcal X$ is Kähler.
+Use rational singular homology and cohomology, zero in negative degrees.
 
-Let $f : \mathcal{X} \to \Delta$ be a projective (or Kähler) semistable degeneration of complex manifolds of relative complex dimension $n \ge 0$ (so $\dim_{\mathbb{C}} \mathcal{X} = n + 1$), with reduced simple normal crossing central fiber $X_0$ and limiting mixed Hodge structure $H^k(X_\infty) = (H^k(X_\infty, \mathbb{Q}), W_\bullet(N), F_\infty^\bullet)$. Give the homology $H_m(X_0) = H_m(X_0, \mathbb{Q}) \cong H^m(X_0, \mathbb{Q})^\vee$ the dual mixed Hodge structure (weights in $[-m, 0]$).
+Let $X_\infty$ be the pullback of $\mathcal X\setminus X_0$ to the universal
+cover of $\Delta^*$. On $V^k=H^k(X_\infty)$ take the limiting mixed Hodge
+structure for $t$. Write $T_k$ for positive-loop cohomological monodromy,
+assumed unipotent, and $N_k=\log T_k$. The weight filtration is the
+monodromy filtration centred at $k$. On $H^k(X_0)$ use the mixed Hodge
+structure from the alternating complex of the components and their multiple
+intersections, and on $H_k(X_0)$ use its dual. The Tate twist $H(a)$ means
+$H\otimes\mathbb Q(a)$ with $\mathbb Q(a)$ of type $(-a,-a)$.
 
-**Theorem (Clemens 1977; Morrison 1984; Peters–Steenbrink Theorem 11.43).** There is a long exact sequence of morphisms of rational mixed Hodge structures (each of Hodge type $(0,0)$ with the indicated Tate twists):
+**Theorem (Clemens 1977; Morrison 1984; Peters–Steenbrink Theorem 11.43).**
+For each parity of the integer $k$ there is a long exact sequence of
+rational mixed Hodge structures, with all maps of type $(0,0)$:
 
-$$\cdots \longrightarrow H_{2n+2-k}(X_0)(-n-1) \xrightarrow{\;\alpha\;} H^k(X_0) \xrightarrow{\;i^*\;} H^k(X_\infty) \xrightarrow{\;N\;} H^k(X_\infty)(-1) \xrightarrow{\;\beta\;} H_{2n-k}(X_0)(-n-1) \xrightarrow{\;\alpha\;} H^{k+2}(X_0) \longrightarrow \cdots$$
+$$
+\begin{aligned}
+\cdots &\longrightarrow H_{2n+2-k}(X_0)(-n-1)
+\xrightarrow{\alpha_k} H^k(X_0)
+\xrightarrow{\mathrm{sp}_k} V^k \xrightarrow{N_k} V^k(-1) \\
+&\xrightarrow{\beta_k} H_{2n-k}(X_0)(-n-1)
+\xrightarrow{\alpha_{k+2}} H^{k+2}(X_0)
+\xrightarrow{\mathrm{sp}_{k+2}} V^{k+2}\longrightarrow\cdots .
+\end{aligned}
+$$
 
-where:
+To specify the underlying rational maps, fix a sufficiently small closed
+tube $M=f^{-1}(\{|t|\le\epsilon\})$ with boundary $E=f^{-1}(\{|t|=\epsilon\})$.
+Choose a lift of a base point on the circle to identify $V^k$ with the
+cohomology of its fibre. Let $i:X_0\hookrightarrow M$ be the inclusion.
+Write $D_j:H^j(M,E)\to H_{2n+2-j}(X_0)$ for cap product with the relative
+fundamental class of the complex-oriented tube followed by $(i_*)^{-1}$.
 
-- $\alpha$ is the composition of Lefschetz duality $H_{2n+2-k}(X_0)(-n-1) \cong H^k(\mathcal{X}, \partial \mathcal{X})$ with the natural map $H^k(\mathcal{X}, \partial \mathcal{X}) \to H^k(\mathcal{X}) \cong H^k(X_0)$;
-- $i^*$ is the specialization pullback $H^k(X_0) \cong H^k(\mathcal{X}) \to H^k(X_\infty)$;
-- $N = \log(T)$ is the monodromy logarithm;
-- $\beta$ is induced by the Wang sequence boundary $H^k(X_\infty)(-1) \to H^{k+1}(\mathcal{X}^*) \to H^{k+2}(\mathcal{X}, \mathcal{X}^*) \cong H_{2n-k}(X_0)(-n-1)$.
-
-Equivalently, without explicit Tate twists, $\alpha, i^*, N, \beta$ are morphisms of mixed Hodge structures of Hodge types $(n+1, n+1)$, $(0,0)$, $(-1,-1)$, and $(-n,-n)$ respectively. Because every morphism in $\mathrm{MHS}_{\mathbb{Q}}$ is strict, taking $\mathrm{Gr}^W_m$ yields exact sequences of pure Hodge structures controlling the cohomology of $X_0$ from the weight filtration $W_\bullet(N)$ on $H^*(X_\infty)$ (for instance, Kulikov's classification of semistable degenerations of K3 surfaces).
-
-## Expansion
-
-A full expansion should decompose the proof into:
-
-- Construction of Clemens's deformation retraction $\mathcal{X} \to X_0$ and the topological Wang exact sequence on $\mathcal{X}^* = \mathcal{X} \setminus X_0$ comparing $H^*(\mathcal{X}^*)$ with $\ker(N)$ and $\operatorname{coker}(N)$ on $H^*(X_\infty)$.
-- Compatibility of the topological long exact sequence of the pair $(\mathcal{X}, \mathcal{X}^*)$ and Lefschetz duality $H^k(\mathcal{X}, \mathcal{X}^*) \cong H_{2n+2-k}(X_0)(-n-1)$ with the mixed Hodge structures on $H^*(X_0)$, $H_*(X_0)$, and Steenbrink's complex $H^*(X_\infty)$.
-- Proof of exactness at $H^k(X_\infty)$ (the local invariant cycle theorem) and at $H^k(X_\infty)(-1)$ via strictness and weight-graded purity from Steenbrink's spectral sequence (or the BBD decomposition theorem for $Rf_* \mathbb{Q}_{\mathcal{X}}$).
+- $\alpha_k$ is $D_k^{-1}$ followed by the map to absolute cohomology and restriction to $X_0$.
+- Specialisation $\mathrm{sp}_k$ is $(i^*)^{-1}$ followed by restriction to the chosen smooth fibre.
+- $\beta_k=D_{k+2}\circ\delta\circ u^*\circ w_k$, where $w_k:V^k\to H^{k+1}(\mathcal X\setminus X_0)$ is the Wang map, $u:E\hookrightarrow\mathcal X\setminus X_0$ is inclusion and $\delta:H^{k+1}(E)\to H^{k+2}(M,E)$ is the connecting map of the pair.
 
 ## Depends on
 
+- [Clemens’s deformation retraction onto the central fibre](clemens-retraction.md)
+- [Wang sequence for a semistable degeneration](wang-sequence-for-a-semistable-degeneration.md)
+- [Poincaré–Lefschetz duality](../../../Topology/algebraic-topology/orientation-duality/poincare-lefschetz-duality.md)
+- [Cohomology long exact sequence of a pair](../../../Topology/algebraic-topology/homology-cohomology/cohomology-long-exact-sequence-pair.md)
 - [Semistable degeneration and Steenbrink's mixed Hodge complex](semistable-degeneration-and-steenbrink-complex.md)
-- [Local invariant cycle theorem](local-invariant-cycle-theorem.md)
-- [Deligne's mixed Hodge structure on singular complex algebraic varieties](deligne-mhs-on-singular-varieties.md)
-- [Strictness of morphisms of mixed Hodge structures](strictness-of-morphisms-of-mixed-hodge-structures.md)
+- [Schmid's limiting mixed Hodge structure](../variations-of-hodge-structure/schmid-sl2-orbit-theorem.md)
+- [Monodromy weight filtration](../variations-of-hodge-structure/monodromy-theorem-and-weight-filtration.md)
+- [Cohomological mixed Hodge complexes](deligne-mixed-hodge-complexes.md)
+- [Deligne's mixed Hodge structure on singular varieties](deligne-mhs-on-singular-varieties.md) for the projective central fibre.
+- [Morphisms of mixed Hodge structures](../rational-hodge-structures/mixed-hodge-map.md)
 
 ## Proof depends on
 
-- [Semistable degeneration and Steenbrink's mixed Hodge complex](semistable-degeneration-and-steenbrink-complex.md)
-- [Local invariant cycle theorem](local-invariant-cycle-theorem.md)
-- [Deligne's mixed Hodge structure on singular complex algebraic varieties](deligne-mhs-on-singular-varieties.md)
-- [Strictness of morphisms of mixed Hodge structures](strictness-of-morphisms-of-mixed-hodge-structures.md)
+- [Local invariant cycle theorem](local-invariant-cycle-theorem.md) for exactness at $V^k$.
+- [Poincaré duality](../../../Topology/algebraic-topology/orientation-duality/poincare-duality-theorem.md) on the boundary and the smooth fibre.
+- [Hodge decomposition on compact Kähler manifolds](../kahler-hodge-theory/hodge-decomposition-on-compact-kahler-manifolds.md) on the components of the intersections.
+- [Strictness of morphisms of mixed Hodge structures](strictness-of-morphisms-of-mixed-hodge-structures.md): exactness of the weight-graded functors.
+
+## Expansion
+
+- Compatibility of $\alpha_k$, $\mathrm{sp}_k$ and $\beta_k$ with the mixed Hodge structures and the indicated Tate twists, including in the nonprojective Kähler case.
+- Exactness at $V^k(-1)$.
+- Exactness at the homology and cohomology terms of the central fibre.
 
 ## Sources
 

@@ -39,11 +39,14 @@ For SMC′, removing self-events gives visible-change rate $\rho t(1-a(t))$ and 
 
 ## Expansion
 
-Separate the SMC candidate-event kernel definition and the explicit kernel representations for both models, including the mass of the SMC′ diagonal atom. State nonexplosion from every positive starting height, detailed balance of both candidate-event kernels, and reversibility and exponential invariance of both continuous-distance semigroups as separate results. The invariance argument must cover SMC′ analytically rather than by simulation. State the SMC′ visible-change rate, conditional transition kernel, and invariant law of the visible-change chain, distinguishing that law from the distribution at the first future event seen from an arbitrary coordinate. These results concern approximations to recombining genealogies and do not assert that the full ancestral recombination graph is Markovian along the chromosome.
+Separate the SMC candidate-event kernel definition, its explicit density and its detailed balance identity. For both models, state nonexplosion from every positive starting height, reversibility and exponential invariance of the continuous-distance semigroup as separate results. The invariance argument must cover SMC′ analytically rather than by simulation. State the SMC′ visible-change rate and distinguish the stationary law at visible changes from the distribution at the first future event seen from an arbitrary coordinate. These results concern approximations to recombining genealogies and do not assert that the full ancestral recombination graph is Markovian along the chromosome.
 
 ## Proof depends on
 
 - [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Atom and density of the pairwise SMC′ candidate kernel](smc-prime-transition-densities/pairwise-smc-prime-atom-and-density.md)
+- [Detailed balance at pairwise SMC′ candidate recombinations](smc-prime-transition-densities/pairwise-smc-prime-detailed-balance.md)
+- [Invariant law at visible height changes in pairwise SMC′](smc-prime-transition-densities/pairwise-smc-prime-visible-change-law.md)
 
 ## Related topics
 
@@ -57,3 +60,4 @@ Separate the SMC candidate-event kernel definition and the explicit kernel repre
 
 - G. A. T. McVean and N. J. Cardin, "Approximating the coalescent with recombination", Philosophical Transactions of the Royal Society B 360 (2005), 1387–1393, <https://doi.org/10.1098/rstb.2005.1673>, Section 3, especially the sequential algorithm's rate $\rho/2$ times total tree length and deletion before reattachment.
 - P. Marjoram and J. D. Wall, "Fast \"coalescent\" simulation", BMC Genetics 7 (2006), 16, <https://doi.org/10.1186/1471-2156-7-16>, "The SMC' algorithm", steps 2–5 (each extant branch is met at rate $1$, deletion after reattachment), and the discussion of marginal genealogies and size-biased tree sampling. The explicit densities and detailed-balance proof above are derived from these rules.
+- S. Carmi, P. R. Wilton, J. Wakeley and I. Pe’er, [A Renewal Theory Approach to IBD Sharing](https://pmc.ncbi.nlm.nih.gov/articles/PMC4179929/), *Theoretical Population Biology* 97 (2014), 35–48, author manuscript PMC4179929.1, §2.4, equations (5)–(9) and the detailed balance identity after (6) for SMC′, and §3.2, equation (19) for the probability of a height change at stationarity.

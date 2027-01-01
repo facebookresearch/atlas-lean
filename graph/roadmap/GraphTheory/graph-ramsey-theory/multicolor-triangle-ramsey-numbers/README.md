@@ -25,3 +25,8 @@
 ## Ramsey lower bounds
 - [Ramsey lower bound from a recursive palette construction, as a statement](recursive-palette-ramsey-lower-bound.md)
 - [All-color Ramsey lower bound from palette stages, as a statement](all-color-ramsey-lower-bound-at-palette-stages.md)
+- [Product of two edge colorings](lex-product.md)
+- [Product colorings create no monochromatic clique](clique-free-label-graph-lex-product.md)
+- [A triangle-free coloring bounds the Ramsey number](card-lt-multicolor-triangle-ramsey-numbe.md)
+- [Orders below the multicolor triangle Ramsey number](lt-multicolor-triangle-ramsey-number-iff.md)
+- [Product lower bound for multicolor triangle Ramsey numbers](mul-lt-multicolor-triangle-ramsey-number.md)

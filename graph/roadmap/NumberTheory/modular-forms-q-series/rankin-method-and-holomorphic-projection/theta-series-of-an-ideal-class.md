@@ -13,14 +13,6 @@ on the upper half-plane. It is a modular form of weight $1$ on $\Gamma_1(|D|)$ w
 [quadratic character](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md)
 $\varepsilon$ of $K$.
 
-## Depends on
-
-- [Quadratic Dirichlet character of a fundamental discriminant](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for $\varepsilon$
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - B. H. Gross and D. B. Zagier, *Heegner points and derivatives of $L$-series*, Invent. Math. 84 (1986), 225–320,

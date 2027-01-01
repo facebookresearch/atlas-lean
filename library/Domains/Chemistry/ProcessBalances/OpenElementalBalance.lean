@@ -63,7 +63,8 @@ for stream flows $F_{\mathrm{in}}$, $F_{\mathrm{out}}$ and reaction rates $w$. T
 3. at a steady state, where $F_{\mathrm{in}}(t) - F_{\mathrm{out}}(t) + N\,w(t) = 0$, the balance
    amounts entering equal those leaving: $A\,F_{\mathrm{in}}(t) = A\,F_{\mathrm{out}}(t)$.
 
-Source: Derived here from the [open elemental balance](https://github.com/facebookresearch/atlas-lean/blob/0400680878d0e6a9dc821c54d24b46cc51be8085/graph/roadmap/Chemistry/amounts-and-stoichiometry/process-material-balances/open-elemental-balance.md). -/
+Source: Derived here from the repository page `open-elemental-balance.md` under
+`graph/roadmap/Chemistry/amounts-and-stoichiometry/process-material-balances`. -/
 public theorem open_elemental_balance {κ ι ρ : Type*} [Finite κ] [Fintype ι] [Fintype ρ]
     (A : Matrix κ ι ℝ) (N : Matrix ι ρ ℝ)
     (hN : ∀ r, Chemistry.Stoichiometry.IsBalanced A (fun s => N s r))

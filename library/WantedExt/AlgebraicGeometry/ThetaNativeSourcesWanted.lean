@@ -10,7 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.ThetaQuotientOpenSources
 public import MathlibExt.AlgebraicGeometry.ThetaSchemeParameters
 public import Batteries.Util.ProofWanted
-public import WantedExt.AlgebraicGeometry.ThetaQuotientSourcesWanted
+public import MathlibExt.AlgebraicGeometry.ThetaQuotientSources
 
 /-!
 # Native filtration and elementary-modification integration requests
@@ -24,10 +24,10 @@ cells are fixed by the public result types.
 No Θ-reductivity, S-completeness or good-moduli-space theorem is assumed
 as a source constructor. Those lifting predicates remain independent.
 
-The standard contracting action on `𝔸¹` and the weight `(1, -1)` action on
-`st = π` that these charts take as instances are themselves requested, over
-every base ring, as `contractingAction` and `oppositeWeightAction` in the
-imported `WantedExt.AlgebraicGeometry.ThetaQuotientSourcesWanted`.
+The charts take the actions as instance arguments. Over every base ring,
+`ThetaContractingAction` supplies `contractingAction` on `𝔸¹`, and
+`ThetaOppositeWeightAction` supplies the weight `(1, -1)` action
+`oppositeWeightAction` on `st = π`.
 
 The open source of an arbitrary open `V` is the full substack of points whose
 whole orbit lands in `V`; it is an open substack when `V` is `G`-invariant, as

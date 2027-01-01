@@ -27,7 +27,7 @@ infinite dihedral groups.
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
   Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 3.11 (Yu. M. Gorchakov).
   The solution entry records V. A. Churkin’s example and four-conjugate identity (1973),
-  which the affine proof uses: <https://arxiv.org/html/1401.0300v49#p1505>.
+  which the affine proof uses.
 * A. P. Goryushkin, *Example of a finitely generated G-periodic torsion-free group*,
   Siberian Mathematical Journal 14 (1973), no. 1, 146–148, the original construction
   cited by the Archive: <https://doi.org/10.1007/BF00967275>.
@@ -173,8 +173,8 @@ def existsFGTorsionFreeGeneralizedPeriodic : Prop :=
 /-- **Existence of a finitely generated torsion-free generalized periodic group (Kourovka 3.11).**
 There is a non-trivial finitely generated torsion-free group in which every element is generalized
 periodic. The construction uses integral affine transformations and the identity
-$x^2(x^2)^a(x^2)^b(x^2)^{ab}=1$ recorded by V. A. Churkin in the Kourovka Archive,
-<https://arxiv.org/html/1401.0300v49#p1505>. The Archive also cites the construction in
+$x^2(x^2)^a(x^2)^b(x^2)^{ab}=1$ recorded by V. A. Churkin in the Kourovka Archive.
+The Archive also cites the construction in
 A. P. Goryushkin, *Example of a finitely generated G-periodic torsion-free group*,
 Siberian Mathematical Journal 14 (1973), 146–148. -/
 public theorem existsFGTorsionFreeGeneralizedPeriodic_holds :

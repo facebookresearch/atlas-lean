@@ -4,7 +4,7 @@ Let $G$ be an admixture graph: a finite directed acyclic graph with one root, in
 
 $$p_{\mathrm{root}}=r,\qquad p_v=\sum_{e=(u\to v)}\gamma_e\,(p_u+\delta_e).$$
 
-A *single-entry hybrid-closed subgraph* $A$ of $G$ is a set of nodes with a distinguished entry node $u\in A$ such that every parent of every node of $A\setminus\{u\}$ lies in $A$; its edges are the edges joining two nodes of $A$. Its boundary $\partial A$ consists of $u$ and the nodes of $A$ that are leaves or have an outgoing edge leaving $A$. For $a\in A$, induction along $A$ gives $p_a-p_u=\sum_{e\in E(A)}w_A(a,e)\,\delta_e$, where $w_A(a,e)$ is the total proportion of the paths from $u$ to $a$ through $e$. The *boundary covariance* of $A$ is
+A *single-entry hybrid-closed subgraph* $A$ of $G$ is a set of nodes with a distinguished entry node $u\in A$ such that no node of $A\setminus\{u\}$ is the root and every parent of every node of $A\setminus\{u\}$ lies in $A$ (so the root can lie in $A$ only as the entry node $u$); its edges are the edges joining two nodes of $A$. Its boundary $\partial A$ consists of $u$ and the nodes of $A$ that are leaves or have an outgoing edge leaving $A$. For $a\in A$, induction along $A$ gives $p_a-p_u=\sum_{e\in E(A)}w_A(a,e)\,\delta_e$, where $w_A(a,e)$ is the total proportion of the paths from $u$ to $a$ through $e$. The *boundary covariance* of $A$ is
 
 $$\Gamma_A(a,b)=\int(p_a-p_u)(p_b-p_u)\,d\mu=\sum_{e\in E(A)}w_A(a,e)\,w_A(b,e)\,\ell_e\qquad(a,b\in\partial A).$$
 

@@ -42,6 +42,39 @@ namespace Cslib.Scheduling.ProjectNetwork
 
 open MathlibExt.Combinatorics.Graph.ArcNetwork
 
+/-- Suppose `τ` is feasible for the split network of `G` with durations `d` (`hτ`), and a
+walk from the source to each event `v` has duration `τ v` (`hwalk`). For any precedence-feasible
+start schedule `s` (`hs`), the input and output dates of each job `j : J` are at most its start
+and finish under `s`, respectively. -/
+private theorem input_output_le_of_feasible {J : Type*} {G : Digraph J} {d : J → ℕ}
+    {τ : SplitEvent J → ℕ}
+    (hτ : IsFeasibleSchedule (splitTail G) (splitHead G) (splitDuration G d) τ)
+    (hwalk : ∀ v, ∃ l, IsArcWalk (splitTail G) (splitHead G) .source v l ∧
+      (l.map (splitDuration G d)).sum = τ v)
+    {s : J → ℕ} (hs : IsPrecedenceFeasible G d s) (j : J) :
+    τ (.input j) ≤ s j ∧ τ (.output j) ≤ s j + d j := by
+  -- Cap job times by τ so that its sink date still works, even for infinitely many jobs.
+  let σ : SplitEvent J → ℕ
+    | .source => 0
+    | .sink => τ .sink
+    | .input k => min (τ (.input k)) (s k)
+    | .output k => min (τ (.output k)) (s k + d k)
+  have hσ : IsFeasibleSchedule (splitTail G) (splitHead G) (splitDuration G d) σ := by
+    intro e
+    cases e with
+    | job k =>
+      apply le_min
+      · exact (Nat.add_le_add_right (min_le_left _ _) _).trans (hτ (.job k))
+      · exact Nat.add_le_add_right (min_le_right _ _) _
+    | precedence i k h => exact min_le_min (hτ (.precedence i k h)) (hs h)
+    | fromSource | sourceSink => exact Nat.zero_le _
+    | toSink k h => exact (min_le_left _ _).trans (hτ (.toSink k h))
+  have hle (v : SplitEvent J) : τ v ≤ σ v := by
+    obtain ⟨l, hwl, hsl⟩ := hwalk v
+    rw [← hsl]
+    exact (Nat.le_add_left _ _).trans (hσ.add_sum_map_le hwl)
+  exact ⟨(hle (.input j)).trans (min_le_right _ _), (hle (.output j)).trans (min_le_right _ _)⟩
+
 /-- Earliest finishes: if `τ` is a feasible event schedule of the split network and every event
 `v` has a walk from the source of duration exactly `τ v` (the earliest event dates), then the
 output event of every job `j` occurs at its input event plus its duration,
@@ -54,135 +87,8 @@ theorem output_eq_input_add {J : Type*} {G : Digraph J} {d : J → ℕ}
     (hwalk : ∀ v, ∃ l, IsArcWalk (splitTail G) (splitHead G) .source v l ∧
       (l.map (splitDuration G d)).sum = τ v)
     (j : J) : τ (.output j) = τ (.input j) + d j := by
-  classical
-  apply le_antisymm
-  · set σ : SplitEvent J → ℕ := Function.update τ (.output j) (τ (.input j) + d j) with hσ
-    have hsrc : σ .source = τ .source :=
-      Function.update_of_ne (by simp : SplitEvent.source ≠ SplitEvent.output j) _ _
-    have hsnk : σ .sink = τ .sink :=
-      Function.update_of_ne (by simp : SplitEvent.sink ≠ SplitEvent.output j) _ _
-    have hout : σ (.output j) = τ (.input j) + d j := Function.update_self _ _ _
-    have hin : ∀ k, σ (.input k) = τ (.input k) :=
-      fun k => Function.update_of_ne (by simp : SplitEvent.input k ≠ SplitEvent.output j) _ _
-    have hjob : τ (.input j) + d j ≤ τ (.output j) := hτ (SplitArc.job j)
-    have hσfeas : IsFeasibleSchedule (splitTail G) (splitHead G) (splitDuration G d) σ := by
-      intro e
-      cases e with
-      | job j' =>
-        show σ (.input j') + d j' ≤ σ (.output j')
-        by_cases hj : j' = j
-        · subst hj
-          rw [hin, hout]
-        · have hout' : σ (.output j') = τ (.output j') :=
-            Function.update_of_ne (by simp [hj] : SplitEvent.output j' ≠ SplitEvent.output j) _ _
-          rw [hin, hout']
-          exact hτ (SplitArc.job j')
-      | precedence i k h =>
-        show σ (.output i) + 0 ≤ σ (.input k)
-        by_cases hi : i = j
-        · subst hi
-          rw [hout, hin]
-          have hprec : τ (.output i) + 0 ≤ τ (.input k) :=
-            hτ (SplitArc.precedence _ _ h)
-          omega
-        · have houti : σ (.output i) = τ (.output i) :=
-            Function.update_of_ne (by simp [hi] : SplitEvent.output i ≠ SplitEvent.output j) _ _
-          rw [houti, hin]
-          exact hτ (SplitArc.precedence _ _ h)
-      | fromSource k h =>
-        show σ .source + 0 ≤ σ (.input k)
-        rw [hsrc, hin]
-        exact hτ (SplitArc.fromSource _ h)
-      | toSink k h =>
-        show σ (.output k) + 0 ≤ σ .sink
-        by_cases hk : k = j
-        · subst hk
-          rw [hout, hsnk]
-          have hsnk' : τ (.output k) + 0 ≤ τ .sink := hτ (SplitArc.toSink _ h)
-          omega
-        · have houtk : σ (.output k) = τ (.output k) :=
-            Function.update_of_ne (by simp [hk] : SplitEvent.output k ≠ SplitEvent.output j) _ _
-          rw [houtk, hsnk]
-          exact hτ (SplitArc.toSink _ h)
-      | sourceSink =>
-        show σ .source + 0 ≤ σ .sink
-        rw [hsrc, hsnk]
-        exact hτ SplitArc.sourceSink
-    obtain ⟨m, hwm, hsm⟩ := hwalk (.output j)
-    have hb := IsFeasibleSchedule.add_sum_map_le hσfeas hwm
-    rw [hsrc, hout, hsm] at hb
-    omega
-  · exact hτ (SplitArc.job j)
-
-private theorem input_le_of_feasible {J : Type*} {G : Digraph J} {d : J → ℕ}
-    {τ : SplitEvent J → ℕ}
-    (hwalk : ∀ v, ∃ l, IsArcWalk (splitTail G) (splitHead G) .source v l ∧
-      (l.map (splitDuration G d)).sum = τ v)
-    {s : J → ℕ} (hs : IsPrecedenceFeasible G d s) (j : J) :
-    τ (.input j) ≤ s j := by
-  suffices h : ∀ (o : SplitEvent J) (l : List (SplitArc G)),
-      IsArcWalk (splitTail G) (splitHead G) o (.input j) l →
-      (match o with
-        | .source => (0 : ℕ)
-        | .input k => s k
-        | .output k => s k + d k
-        | .sink => 0) + (l.map (splitDuration G d)).sum ≤ s j by
-    obtain ⟨l, hwl, hsl⟩ := hwalk (.input j)
-    have h1 := h .source l hwl
-    dsimp only at h1
-    omega
-  intro o l
-  induction l generalizing o with
-  | nil =>
-    intro hw
-    obtain ⟨hempty, _, _, _⟩ := hw
-    have ho : o = .input j := hempty rfl
-    subst ho
-    simp
-  | cons e l' ih =>
-    intro hw
-    obtain ⟨htail, hw'⟩ := walk_cons_pair hw
-    have ih' := ih (splitHead G e) hw'
-    cases e with
-    | job k =>
-      have ho : o = SplitEvent.input k := htail.symm
-      subst ho
-      have ih'' : s k + d k + (l'.map (splitDuration G d)).sum ≤ s j := ih'
-      show s k + (d k + (l'.map (splitDuration G d)).sum) ≤ s j
-      omega
-    | precedence i k h =>
-      have ho : o = SplitEvent.output i := htail.symm
-      subst ho
-      have ih'' : s k + (l'.map (splitDuration G d)).sum ≤ s j := ih'
-      have hsk : s i + d i ≤ s k := hs h
-      show s i + d i + (0 + (l'.map (splitDuration G d)).sum) ≤ s j
-      omega
-    | fromSource k _ =>
-      have ho : o = SplitEvent.source := htail.symm
-      subst ho
-      have ih'' : s k + (l'.map (splitDuration G d)).sum ≤ s j := ih'
-      show 0 + (0 + (l'.map (splitDuration G d)).sum) ≤ s j
-      omega
-    | toSink k _ =>
-      exfalso
-      cases l' with
-      | nil =>
-        have h1 := hw'.1 rfl
-        simp [splitHead] at h1
-      | cons b _l'' =>
-        have h2 := hw'.2.1 b rfl
-        cases b with
-        | job _ => simp [splitTail, splitHead] at h2
-        | precedence _ _ _ => simp [splitTail, splitHead] at h2
-        | fromSource _ _ => simp [splitTail, splitHead] at h2
-        | toSink _ _ => simp [splitTail, splitHead] at h2
-        | sourceSink => simp [splitTail, splitHead] at h2
-    | sourceSink =>
-      have ho : o = SplitEvent.source := htail.symm
-      subst ho
-      have ih'' : 0 + (l'.map (splitDuration G d)).sum ≤ s j := ih'
-      show 0 + (0 + (l'.map (splitDuration G d)).sum) ≤ s j
-      omega
+  exact le_antisymm (input_output_le_of_feasible hτ hwalk (isPrecedenceFeasible_input hτ) j).2
+    (hτ (.job j))
 
 /-- Feasible earliest job schedule: under the earliest event dates `τ` of the split network
 (`hτ`, `hwalk`), the start ticks `fun j => τ (.input j)` are the least precedence-feasible start
@@ -195,16 +101,9 @@ theorem isLeast_input {J : Type*} {G : Digraph J} {d : J → ℕ}
     (hwalk : ∀ v, ∃ l, IsArcWalk (splitTail G) (splitHead G) .source v l ∧
       (l.map (splitDuration G d)).sum = τ v) :
     IsLeast {s : J → ℕ | IsPrecedenceFeasible G d s} fun j => τ (.input j) := by
-  have _hsrc : τ .source = 0 := by
-    obtain ⟨l, hwl, hsl⟩ := hwalk .source
-    have hb := IsFeasibleSchedule.add_sum_map_le hτ hwl
-    omega
   refine ⟨isPrecedenceFeasible_input hτ, ?_⟩
-  rw [mem_lowerBounds]
-  intro s hs
-  rw [Pi.le_def]
-  intro j
-  exact input_le_of_feasible hwalk hs j
+  intro s hs j
+  exact (input_output_le_of_feasible hτ hwalk hs j).1
 
 /-- Project finish transport: for a finite acyclic table, the project finish of the earliest
 job schedule `fun j => τ (.input j)` is the earliest date of the sink event of the split
@@ -238,23 +137,9 @@ theorem isLeast_projectFinish_input {J : Type*} [Fintype J] {G : Digraph J} {d :
       (l.map (splitDuration G d)).sum = τ v) :
     IsLeast (projectFinish d '' {s : J → ℕ | IsPrecedenceFeasible G d s})
       (projectFinish d fun j => τ (.input j)) := by
-  have _hsrc : τ .source = 0 := by
-    obtain ⟨l, hwl, hsl⟩ := hwalk .source
-    have hb := IsFeasibleSchedule.add_sum_map_le hτ hwl
-    omega
-  refine ⟨⟨fun j => τ (.input j), isPrecedenceFeasible_input hτ, rfl⟩, ?_⟩
-  rw [mem_lowerBounds]
-  intro y hy
-  rw [Set.mem_image] at hy
-  obtain ⟨s, hs, rfl⟩ := hy
-  apply Finset.sup_le
-  intro j _
-  have hle : τ (.input j) ≤ s j := input_le_of_feasible hwalk hs j
-  have h1 : τ (.input j) + d j ≤ s j + d j := by omega
-  have h2 : s j + d j ≤ Finset.univ.sup (fun j => s j + d j) :=
-    Finset.le_sup (s := Finset.univ) (f := fun j => s j + d j) (b := j)
-      (Finset.mem_univ j)
-  have h3 : τ (.input j) + d j ≤ Finset.univ.sup (fun j => s j + d j) := le_trans h1 h2
-  exact h3
+  have hmono : Monotone (projectFinish d) := by
+    intro s t hst
+    exact Finset.sup_mono_fun fun j _ => Nat.add_le_add_right (hst j) (d j)
+  exact hmono.map_isLeast (isLeast_input hτ hwalk)
 
 end Cslib.Scheduling.ProjectNetwork

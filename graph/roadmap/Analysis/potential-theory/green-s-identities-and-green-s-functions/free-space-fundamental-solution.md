@@ -23,5 +23,5 @@ $$
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §2.6, equations (2.12)–(2.13), p. 33.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §2.6, equations (2.12)–(2.13), p. 33.
 - Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, Chapter 43, Notation 43.3, equations (43.4)–(43.5), p. 898.

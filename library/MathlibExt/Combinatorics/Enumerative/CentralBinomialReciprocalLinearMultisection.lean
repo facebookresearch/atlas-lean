@@ -73,7 +73,7 @@ public theorem tsum_div_mul_centralBinom_mul_eq_multisection {m : ℕ} (hm : 1 �
       (∑ j ∈ Finset.range m, (w ^ j * z) ^ (n + 1) /
         (((n + 1 : ℕ) : ℂ) * Nat.centralBinom (n + 1))) = f n := by
     simp_rw [mul_pow, pow_right_comm w _ (n + 1), mul_div_assoc]
-    rw [← Finset.sum_mul, MathlibExt.Quantum.RootsFilter.roots_filter w hm hw.pow_eq_one]
+    rw [← Finset.sum_mul, MathlibExt.Quantum.RootsFilter.roots_filter w hw.pow_eq_one]
     simp only [hw.pow_eq_one_iff_dvd, f]
     split <;> simp
   -- In the shifted indexing, k represents the positive multiple m * (k + 1).

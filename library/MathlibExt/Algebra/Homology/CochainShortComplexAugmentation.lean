@@ -20,9 +20,11 @@ public import MathlibExt.Algebra.Homology.CochainCoaugmentationExact
 In an abelian category, three coaugmentations of nonnegative cochain
 complexes over a short complex, with commuting degree-zero squares,
 give a single coaugmentation into the transposed cochain complex of
-short complexes. A quasi-isomorphism in degree zero for each coaugmentation
-makes the degree-zero diagram map mono and its first row exact. Full
-quasi-isomorphisms make all positive rows exact in the category of short complexes.
+short complexes. Monomorphic degree-zero components make the degree-zero
+diagram map mono, and a quasi-isomorphism in degree zero for each coaugmentation
+makes its first row exact. A quasi-isomorphism in degree `n + 1` for each
+coaugmentation makes the row through degree `n + 1` exact in the category of short
+complexes; full quasi-isomorphisms give all positive rows as a special case.
 -/
 @[expose] public section
 noncomputable section
@@ -78,18 +80,15 @@ theorem cochainFlipCoaugmentation_f_zero :
 /-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be a
 short complex and `P₁ → P₂ → P₃` a short complex of nonnegative
 cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`
-whose degree-zero squares commute with both sequence maps. If every `ι_k` is a
-quasi-isomorphism in degree zero, the degree-zero
-coaugmentation `S → P.flip⁰` is mono in `ShortComplex C`. -/
-theorem cochainFlipCoaugmentation_mono [_root_.QuasiIsoAt ι₁ 0] [_root_.QuasiIsoAt ι₂ 0]
-    [_root_.QuasiIsoAt ι₃ 0] :
+whose degree-zero squares commute with both sequence maps. If every degree-zero
+component `ι_k⁰` is mono, the degree-zero
+coaugmentation `S → P.flip⁰` is mono in `ShortComplex C`. This holds in particular when
+every `ι_k` is a quasi-isomorphism in degree zero. -/
+theorem cochainFlipCoaugmentation_mono [Mono (ι₁.f 0)] [Mono (ι₂.f 0)] [Mono (ι₃.f 0)] :
     Mono ((cochainFlipCoaugmentation ι₁ ι₂ ι₃ hf hg).f 0) := by
   rw [cochainFlipCoaugmentation_f_zero]
   exact @mono_of_components C _ _ S (P.flip.X 0)
-    (cochainFlipCoaugmentationZero ι₁ ι₂ ι₃ hf hg)
-    (CochainComplex.coaugmentation_exact_and_mono ι₁).2
-    (CochainComplex.coaugmentation_exact_and_mono ι₂).2
-    (CochainComplex.coaugmentation_exact_and_mono ι₃).2
+    (cochainFlipCoaugmentationZero ι₁ ι₂ ι₃ hf hg) ‹_› ‹_› ‹_›
 
 /-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be a
 short complex and `P₁ → P₂ → P₃` a short complex of nonnegative
@@ -111,17 +110,24 @@ theorem cochainFlipCoaugmentation_exact [_root_.QuasiIsoAt ι₁ 0] [_root_.Quas
 omit hf hg in
 /-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be a
 short complex and `P₁ → P₂ → P₃` a short complex of nonnegative
-cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`. If every `ι_k` is a
-quasi-isomorphism, the row
+cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k` and `n : ℕ`. If every
+`ι_k` is a quasi-isomorphism in degree `n + 1`, the row
 `P.flipⁿ → P.flip^(n+1) → P.flip^(n+2)` is exact at its middle
-object in `ShortComplex C` for every `n`. -/
-theorem cochainFlip_exact_succ [_root_.QuasiIso ι₁] [_root_.QuasiIso ι₂]
-    [_root_.QuasiIso ι₃] (n : ℕ) :
+object in `ShortComplex C`. If every `ι_k` is a quasi-isomorphism, this holds for every `n`
+as a special case. -/
+theorem cochainFlip_exact_succ (n : ℕ) [_root_.QuasiIsoAt ι₁ (n + 1)]
+    [_root_.QuasiIsoAt ι₂ (n + 1)] [_root_.QuasiIsoAt ι₃ (n + 1)] :
     (ShortComplex.mk (P.flip.d n (n + 1)) (P.flip.d (n + 1) (n + 2))
-      (P.flip.d_comp_d n (n + 1) (n + 2))).Exact :=
-  exact_of_components _
-    (CochainComplex.coaugmentation_exact_succ ι₁ n)
-    (CochainComplex.coaugmentation_exact_succ ι₂ n)
-    (CochainComplex.coaugmentation_exact_succ ι₃ n)
+      (P.flip.d_comp_d n (n + 1) (n + 2))).Exact := by
+  have hrow : ∀ {X : C} {I : CochainComplex C ℕ} (ι : (CochainComplex.single₀ C).obj X ⟶ I)
+      [_root_.QuasiIsoAt ι (n + 1)],
+      (ShortComplex.mk (I.d n (n + 1)) (I.d (n + 1) (n + 2))
+        (I.d_comp_d n (n + 1) (n + 2))).Exact := by
+    intro X I ι _
+    have hI : I.ExactAt (n + 1) :=
+      (_root_.exactAt_iff_of_quasiIsoAt ι (n + 1)).mp
+        (CochainComplex.exactAt_succ_single_obj X n)
+    exact (HomologicalComplex.exactAt_iff' I n (n + 1) (n + 2) (by simp) (by simp)).mp hI
+  exact exact_of_components _ (hrow ι₁) (hrow ι₂) (hrow ι₃)
 
 end CategoryTheory.ShortComplex

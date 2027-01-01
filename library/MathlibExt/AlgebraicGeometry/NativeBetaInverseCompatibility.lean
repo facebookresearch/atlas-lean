@@ -37,18 +37,28 @@ open IndDifferentialModuleModels BetaDifferentialRingModels PulledBetaRingModels
 variable {X Y : TopCat.{0}} (f : Y ⟶ X)
   [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} ℂ)]
   [HasSheafify (Opens.grothendieckTopology Y) (ModuleCat.{0} ℂ)]
-  [CompactSheafSource ℂ X] [CompactSheafSource ℂ Y]
-  [CX : IndSpaceSource X] [CY : IndSpaceSource Y]
-  (I : InverseMonoidalSource f)
 
-local instance compatibilityInverseBraided : (originalInverse f I).Braided := I.braided
+section OrdinaryInverse
+
+variable [IndSheafMonoidalModels.OrdinaryMonoidalSource ℂ X]
+  [IndSheafMonoidalModels.OrdinaryMonoidalSource ℂ Y]
 
 /-- A braided monoidal structure on the inverse image functor along the continuous map `f` for
-sheaves of $\mathbb{C}$-vector spaces, with their sheafified tensor products. -/
+sheaves of $\mathbb{C}$-vector spaces, with their sheafified tensor products. Only these
+symmetric monoidal structures on sheaves over $X$ and $Y$ are assumed, not a compact-support or
+ind-sheaf structure on the spaces. -/
 class OrdinaryInverseMonoidalSource where
   [braided : (TopCat.Sheaf.pullback (ModuleCat.{0} ℂ) f).Braided]
 
 attribute [instance_reducible, instance] OrdinaryInverseMonoidalSource.braided
+
+end OrdinaryInverse
+
+variable [CompactSheafSource ℂ X] [CompactSheafSource ℂ Y]
+  [CX : IndSpaceSource X] [CY : IndSpaceSource Y]
+  (I : InverseMonoidalSource f)
+
+local instance compatibilityInverseBraided : (originalInverse f I).Braided := I.braided
 
 variable [OrdinaryInverseMonoidalSource f]
 

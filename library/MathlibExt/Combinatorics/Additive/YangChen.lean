@@ -22,13 +22,18 @@ For positive multiplicities `r` and `0 < h ≤ ∑ i, r i`, moving one summand t
 proves the Yang–Chen lower bound on the cardinality of the generalized `h`-fold sumset of any
 strictly increasing tuple of integers. The consecutive tuple starting at zero attains the bound.
 
+For at least five terms and `2 ≤ h ≤ ∑ i, r i - 2`, a sumset of the smallest size forces every sum
+to depend only on the index weight of its coefficients. Moving one summand up at either of two
+positions at least two apart then gives sums of equal index weight, so those two gaps agree, and
+with at least four gaps all of them agree: equality holds exactly for arithmetic progressions.
+
 ## References
 
 * Quan-Hui Yang and Yong-Gao Chen, *On the cardinality of general h-fold sumsets*,
   European Journal of Combinatorics 47 (2015), pp. 103–114, Sections 2–3
   (the bound and the three-term inverse theorem).
 * Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*,
-  INTEGERS 24 (2024), Article A116, pp. 1–35, Theorems 2 and 4 (Theorem 4 on p. 4).
+  INTEGERS 24 (2024), Article A116, pp. 1–35, Theorems 2–4 (Theorem 4 on p. 4).
 -/
 
 namespace MetaMathlibExt
@@ -37,14 +42,18 @@ namespace YangChen
 
 variable {k : ℕ}
 
-private def Feasible (r : Fin k → ℕ) (h : ℕ) (s : Fin k → ℕ) : Prop :=
+/-- The coefficient vector `s` is feasible for the capacities `r` and the total `h`: each
+`s i` is at most `r i`, and the `s i` sum to `h`. -/
+@[expose] public def Feasible (r : Fin k → ℕ) (h : ℕ) (s : Fin k → ℕ) : Prop :=
   (∀ i, s i ≤ r i) ∧ ∑ i, s i = h
 
-private def weight (a : Fin k → ℤ) (s : Fin k → ℕ) : ℤ := ∑ i, a i * s i
+/-- The weighted sum $\sum_i a_i s_i$ of the coefficients `s` against the values `a`. -/
+@[expose] public def weight (a : Fin k → ℤ) (s : Fin k → ℕ) : ℤ := ∑ i, a i * s i
 
-private abbrev idx (i : Fin k) : ℤ := i.val
+/-- The index `i : Fin k`, read as an integer. -/
+public abbrev idx (i : Fin k) : ℤ := i.val
 
-private lemma mem_sumset {a : Fin k → ℤ} {r : Fin k → ℕ} {h : ℕ} {x : ℤ} :
+public lemma mem_sumset {a : Fin k → ℤ} {r : Fin k → ℕ} {h : ℕ} {x : ℤ} :
     x ∈ generalizedHFoldSumset a r h ↔ ∃ s, Feasible r h s ∧ weight a s = x := by
   rw [generalizedHFoldSumset_eq_image_coefficients]
   simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, nsmul_eq_mul]
@@ -77,14 +86,16 @@ private lemma weight_le_of_packed {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k �
       exact mul_nonneg (by omega) (Int.natCast_nonneg _)
   rwa [centered s hs, centered t ht, sub_le_sub_iff_right] at hle
 
-private def capacity (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (n : ℕ) : ℕ :=
+/-- The total capacity $\sum r_i$ over the coordinates `i` whose position `e i` is below `n`. -/
+public def capacity (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (n : ℕ) : ℕ :=
   ∑ i : Fin k with (e i).val < n, r i
 
-private def cutoff (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ) : ℕ :=
+/-- The largest `n ≤ k` such that the capacity of the positions below `n` is at most `h`. -/
+public def cutoff (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ) : ℕ :=
   Nat.findGreatest (fun n => capacity e r n ≤ h) k
 
 -- Fill the coordinates in the order prescribed by e, with at most one partial coordinate.
-private lemma exists_packed (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ)
+public lemma exists_packed (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : ℕ)
     (hhr : h ≤ ∑ i, r i) (a : Fin k → ℤ) (b : ℤ) (ha : ∀ i, a i = idx (e i) + b) :
     let m := cutoff e r h
     ∃ s, Feasible r h s ∧
@@ -157,7 +168,7 @@ private lemma exists_packed (e : Equiv.Perm (Fin k)) (r : Fin k → ℕ) (h : �
       have hij := (heq i).not.mp hgt.ne'
       simp [s, base, hgt.not_gt, hij]
 
-private lemma weight_neg (a : Fin k → ℤ) (s : Fin k → ℕ) :
+public lemma weight_neg (a : Fin k → ℤ) (s : Fin k → ℕ) :
     weight (-a) s = -weight a s := by simp [weight]
 
 -- Unless the rightmost packing has been reached, one occupied coordinate has room to its right.
@@ -217,7 +228,7 @@ private lemma move_one {r s : Fin k → ℕ} {h : ℕ} (hs : Feasible r h s)
     simpa [weight, Nat.cast_add, mul_add, mul_ite, apply_ite Nat.cast, Finset.sum_add_distrib]
       using this
 
-private lemma count_steps {r t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
+public lemma count_steps {r t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
     (hr : ∀ i, 0 < r i) (hh : 0 < h) (ha : StrictMono a) (ht : Feasible r h t)
     (n : ℕ) (s : Fin k → ℕ) (hs : Feasible r h s) (hn : weight idx s + n ≤ weight idx t) :
     n + 1 ≤ ((generalizedHFoldSumset a r h).filter fun x => weight a s ≤ x).card := by
@@ -253,7 +264,7 @@ private lemma weight_compl {r s : Fin k → ℕ} {h : ℕ} (hs : Feasible r h s)
     weight a (r - s) = weight a r - weight a s := by
   simp only [weight, Pi.sub_apply, Nat.cast_sub (hs.1 _), mul_sub, Finset.sum_sub_distrib]
 
-private lemma count_steps_below {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
+public lemma count_steps_below {r s t : Fin k → ℕ} {h : ℕ} {a : Fin k → ℤ}
     (hr : ∀ i, 0 < r i) (hh : h < ∑ i, r i) (ha : StrictMono a)
     (hs : Feasible r h s) (ht : Feasible r h t)
     (n : ℕ) (hn : weight idx t + n ≤ weight idx s) :
@@ -356,6 +367,90 @@ private lemma card_sumset_eq_indices_of_gaps_eq {a : Fin 3 → ℤ} (ha : Strict
   apply (add_right_injective (a 0 * h)).comp
   have h : a 0 < a 1 := ha (by decide)
   exact mul_right_injective₀ (show a 1 - a 0 ≠ 0 by omega)
+
+section
+open Finset
+
+private lemma equal_rank {n h : ℕ} (a : Fin n → ℤ) (ha : StrictMono a) (r : Fin n → ℕ)
+    (hr : ∀ i, 0 < r i) (hh : 0 < h) (ht : h < ∑ i, r i)
+    (eqn : (generalizedHFoldSumset a r h).card = (generalizedHFoldSumset idx r h).card)
+    {s t} (hs : Feasible r h s) (hv : Feasible r h t) (rank : weight idx s = weight idx t) :
+    weight a s = weight a t := by
+  obtain ⟨lo, flo, _, bot⟩ := exists_packed (Equiv.refl _) r h ht.le idx 0 (by simp)
+  obtain ⟨hi, fhi, _, top⟩ := exists_packed Fin.revPerm r h ht.le (-idx) (1 - n) (by
+    intro i; simp only [Pi.neg_apply, idx, Fin.revPerm_apply, Fin.val_rev]; omega)
+  simp only [weight_neg, neg_le_neg_iff] at top
+  let S := generalizedHFoldSumset a r h
+  have rangeSub : generalizedHFoldSumset idx r h ⊆ Icc (weight idx lo) (weight idx hi) := by
+    intro x hx; obtain ⟨v, fv, rfl⟩ := mem_sumset.mp hx
+    exact mem_Icc.mpr ⟨bot v fv, top v fv⟩
+  have lim := card_le_card rangeSub; rw [Int.card_Icc] at lim
+  have stop {u v} (fu : Feasible r h u) (fv : Feasible r h v) (rk : weight idx u = weight idx v)
+      (lt : weight a u < weight a v) : False := by
+    let L := S.filter fun x => x ≤ weight a u
+    let U := S.filter fun x => weight a v ≤ x
+    have dis : Disjoint L U := disjoint_left.mpr fun x hx hy =>
+      lt.not_ge ((mem_filter.mp hy).2.trans (mem_filter.mp hx).2)
+    have both := card_le_card (union_subset (filter_subset (fun x => x ≤ weight a u) S)
+      (filter_subset (fun x => weight a v ≤ x) S))
+    rw [card_union_of_disjoint dis] at both
+    have bu := bot u fu; have tv := top v fv
+    have low := count_steps_below hr ht ha fu flo (weight idx u - weight idx lo).toNat (by omega)
+    have high := count_steps hr hh ha fhi (weight idx hi - weight idx v).toNat v fv (by omega)
+    change L.card + U.card ≤ (generalizedHFoldSumset a r h).card at both
+    change _ ≤ L.card at low; change _ ≤ U.card at high; omega
+  exact le_antisymm (le_of_not_gt (stop hv hs rank.symm)) (le_of_not_gt (stop hs hv rank))
+
+-- Reserve one slot at each of the four endpoints. The outer and inner pairs
+-- have equal index sums and fit on top of the same packing of the other h − 2 slots.
+/-- **Disjoint adjacent gaps at the minimum generalized sumset size.** Suppose a strictly
+increasing integer tuple with positive multiplicities has the same number of bounded $h$-term
+sums as its index tuple. If at least two terms are chosen and two slots remain unfilled, any
+two nonoverlapping consecutive pairs have equal differences.
+
+Source: R. K. Mistri, [*Subset and Subsequence Sums with Bounded Numbers of Terms*, Theorem 9, pp. 15–17](https://math.colgate.edu/~integers/y116/y116.pdf#page=15),
+for the inverse problem; the equal-gap condition follows by comparing feasible coefficients. -/
+public theorem disjoint_gaps_of_min_card {n h : ℕ} (a : Fin n → ℤ) (ha : StrictMono a)
+    (r : Fin n → ℕ)
+    (hr : ∀ i, 0 < r i) (hh : 2 ≤ h) (ht : h + 2 ≤ ∑ i, r i)
+    (eqn : (generalizedHFoldSumset a r h).card =
+      (generalizedHFoldSumset (fun i => (i.val : ℤ)) r h).card)
+    (i j k l : Fin n) (ij : j.val = i.val + 1) (jk : j < k) (kl : l.val = k.val + 1) :
+    a j - a i = a l - a k := by
+  let C : Finset (Fin n) := {i, j, k, l}
+  have hij : i < j := Fin.mk_lt_mk.mpr (by omega)
+  have hkl : k < l := Fin.mk_lt_mk.mpr (by omega)
+  have h₁ := (hij.trans jk).ne
+  have h₂ := (hij.trans (jk.trans hkl)).ne
+  have h₃ := (jk.trans hkl).ne
+  have size : C.card = 4 := by simp [C, hij.ne, jk.ne, hkl.ne, h₁, h₂, h₃]
+  let rem (x : Fin n) := r x - (if x ∈ C then 1 else 0)
+  have smaller (x) : (if x ∈ C then 1 else 0) ≤ r x := by split <;> have := hr x <;> omega
+  have room : h - 2 ≤ ∑ x, rem x := by
+    have sum : ∑ x : Fin n, (if x ∈ C then 1 else 0 : ℕ) = C.card := by simp
+    simp only [rem, sum_tsub_distrib _ (fun x _ => smaller x), sum, size]; omega
+  obtain ⟨t, ft, _, _⟩ := exists_packed (Equiv.refl _) rem (h - 2) room idx 0 (by simp)
+  let put (p q x : Fin n) := t x + (if x = p then 1 else 0) + (if x = q then 1 else 0)
+  have ok (p q) (hp : p ∈ C) (hq : q ∈ C) (ne : p ≠ q) : Feasible r h (put p q) := by
+    constructor
+    · intro x; have lim := ft.1 x
+      by_cases xp : x = p
+      · subst x; simp only [put, ite_true, ite_eq_right ne, add_zero]
+        simp only [rem, ite_eq_left hp] at lim; have := hr p; omega
+      · by_cases xq : x = q
+        · subst x; simp only [put, ite_eq_right xp, ite_true, add_zero]
+          simp only [rem, ite_eq_left hq] at lim; have := hr q; omega
+        · simp only [put, ite_eq_right xp, ite_eq_right xq, add_zero]
+          exact lim.trans (Nat.sub_le ..)
+    · simp only [put, sum_add_distrib]; simp [ft.2]; omega
+  have w (b : Fin n → ℤ) (p q) : weight b (put p q) = weight b t + b p + b q := by
+    simp [weight, put, Nat.cast_add, mul_add, mul_ite, apply_ite Nat.cast, sum_add_distrib]
+  have eq := equal_rank a ha r hr (by omega) (by omega) eqn
+    (ok i l (by simp [C]) (by simp [C]) h₂) (ok j k (by simp [C]) (by simp [C]) jk.ne) (by
+      rw [w, w]; unfold idx; omega)
+  rw [w, w] at eq; omega
+
+end
 
 end YangChen
 
@@ -666,6 +761,121 @@ public theorem gap_eq_of_card_eq (ha : StrictMono a) (hr : ∀ i, 0 < r i)
   rw [wt, wt] at e
   omega
 
+-- With at least five terms, equality makes every gap equal to the first one.
+private lemma gap_eq_first_of_card_eq (hk : 5 ≤ k) (ha : StrictMono a) (hr : ∀ i, 0 < r i)
+    (hh : 2 ≤ h) (hcap : h + 2 ≤ ∑ i, r i)
+    (heq : ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h)
+    (n : ℕ) (hn : n + 1 < k) :
+    a ⟨n + 1, hn⟩ - a ⟨n, by omega⟩ = a ⟨1, by omega⟩ - a ⟨0, by omega⟩ := by
+  have gap (m n : ℕ) (hmn : m + 2 ≤ n) (hn : n + 1 < k) :
+      a ⟨m + 1, by omega⟩ - a ⟨m, by omega⟩ = a ⟨n + 1, hn⟩ - a ⟨n, by omega⟩ :=
+    gap_eq_of_card_eq ha hr hh hcap heq rfl rfl (Fin.mk_le_mk.mpr (by omega))
+      fun e => absurd (Fin.mk.inj e) (by omega)
+  rcases n with _ | _ | n
+  · rfl
+  · exact (gap 1 3 le_rfl (by omega)).trans (gap 0 3 (by omega) (by omega)).symm
+  · exact (gap 0 (n + 2) (by omega) hn).symm
+
+-- With at least five terms, equality makes the terms an arithmetic progression.
+private lemma isAPOfLength_of_card_eq (hk : 5 ≤ k) (ha : StrictMono a) (hr : ∀ i, 0 < r i)
+    (hh : 2 ≤ h) (hcap : h + 2 ≤ ∑ i, r i)
+    (heq : ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h) :
+    (Set.range a).IsAPOfLength k := by
+  have hterm (n : ℕ) (hn : n < k) :
+      a ⟨n, hn⟩ = a ⟨0, by omega⟩ + n * (a ⟨1, by omega⟩ - a ⟨0, by omega⟩) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hgap := gap_eq_first_of_card_eq hk ha hr hh hcap heq n hn
+      have := ih (by omega)
+      push_cast
+      linarith
+  refine ⟨a ⟨0, by omega⟩, a ⟨1, by omega⟩ - a ⟨0, by omega⟩, ?_, ?_⟩
+  · rw [ENat.card_congr (Equiv.ofInjective _ ha.injective).symm,
+      ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+  · ext x
+    constructor
+    · rintro ⟨i, rfl⟩
+      refine ⟨i.val, by exact_mod_cast i.isLt, ?_⟩
+      rw [nsmul_eq_mul]
+      exact (hterm i.val i.isLt).symm
+    · rintro ⟨n, hn, rfl⟩
+      have hn' : n < k := by exact_mod_cast hn
+      exact ⟨⟨n, hn'⟩, by rw [hterm n hn', nsmul_eq_mul]⟩
+
+-- An increasing arithmetic progression indexed by `Fin k` is an affine image of the indices.
+private lemma exists_affine_of_isAPOfLength {a : Fin k → ℤ} (ha : StrictMono a) (hk : 2 ≤ k)
+    (hap : (Set.range a).IsAPOfLength k) : ∃ c e : ℤ, ∀ i, a i = c + e * i.val := by
+  obtain ⟨b, d, hb⟩ := hap.eq
+  have hrange : Set.range a = Set.range (fun n : Fin k => b + d * idx n) := by
+    rw [hb]
+    ext x
+    constructor
+    · rintro ⟨n, hn, rfl⟩
+      exact ⟨⟨n, by exact_mod_cast hn⟩, by simp [idx, mul_comm]⟩
+    · rintro ⟨n, rfl⟩
+      exact ⟨n.val, by exact_mod_cast n.isLt, by simp [idx, mul_comm]⟩
+  have h01 : a ⟨0, by omega⟩ < a ⟨1, by omega⟩ := ha (Fin.mk_lt_mk.mpr (by omega))
+  rcases lt_trichotomy d 0 with hd | hd | hd
+  · let c := b + d * ((k : ℤ) - 1)
+    have hg : StrictMono (fun n : Fin k => c + -d * idx n) := fun x y hxy => by
+      have : (x.val : ℤ) < y.val := by exact_mod_cast hxy
+      simp only [idx]
+      nlinarith
+    have hrev (n : Fin k) : b + d * idx n = c + -d * idx (Fin.rev n) := by
+      simp only [c, idx, Fin.val_rev]
+      rw [Nat.cast_sub (by omega)]
+      push_cast
+      ring
+    have hrange' : Set.range a = Set.range (fun n : Fin k => c + -d * idx n) := by
+      rw [hrange]
+      ext x
+      constructor
+      · rintro ⟨n, rfl⟩
+        exact ⟨Fin.rev n, (hrev n).symm⟩
+      · rintro ⟨n, rfl⟩
+        refine ⟨Fin.rev n, ?_⟩
+        change b + d * idx (Fin.rev n) = c + -d * idx n
+        rw [hrev (Fin.rev n), Fin.rev_rev]
+    exact ⟨c, -d, fun i =>
+      congrFun ((StrictMono.range_inj_of_wellFoundedLT ha hg).mp hrange') i⟩
+  · exfalso
+    have hconst (i : Fin k) : a i = b := by
+      obtain ⟨n, hn⟩ : a i ∈ Set.range (fun n : Fin k => b + d * idx n) :=
+        hrange ▸ Set.mem_range_self i
+      simpa [hd] using hn.symm
+    have := hconst ⟨0, by omega⟩
+    have := hconst ⟨1, by omega⟩
+    omega
+  · have hg : StrictMono (fun n : Fin k => b + d * idx n) := fun x y hxy => by
+      have : (x.val : ℤ) < y.val := by exact_mod_cast hxy
+      simp only [idx]
+      nlinarith
+    exact ⟨b, d, fun i =>
+      congrFun ((StrictMono.range_inj_of_wellFoundedLT ha hg).mp hrange) i⟩
+
 end YangChen
+
+/-- **Yang–Chen inverse theorem for at least five terms.** Let $k \ge 5$ and $h \ge 2$ be integers,
+let $\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $h \le r_0 + \dots + r_{k-1} - 2$,
+and let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$,
+with $A = \{a_0, \dots, a_{k-1}\}$, the generalized $h$-fold sumset $h^{(\bar r)}A$ has exactly
+$L(\bar r, h)$ elements if and only if $A$ is an arithmetic progression of length $k$.
+
+Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
+(2024), Article A116, Theorem 3 (Yang and Chen) (`integers-2024-A116-thm-3`). -/
+public theorem yangChen_card_generalizedHFoldSumset_eq_iff_isAP {k : ℕ} (hk : 5 ≤ k)
+    (r : Fin k → ℕ) (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h + 2 ≤ ∑ i, r i)
+    (a : Fin k → ℤ) (ha : StrictMono a) :
+    ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
+      (Set.range a).IsAPOfLength k := by
+  constructor
+  · exact isAPOfLength_of_card_eq hk ha hr hh hhr
+  · intro hap
+    -- The terms are affine in their indices, so each sum is affine in its index sum.
+    obtain ⟨c, e, hae⟩ := exists_affine_of_isAPOfLength ha (by omega) hap
+    refine (card_eq_iff_weight_eq ha hr (by omega) (by omega)).mpr fun s t _ _ hs ht hw => ?_
+    simp only [hae, add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum,
+      ← Nat.cast_sum, hs, ht, hw]
 
 end MetaMathlibExt

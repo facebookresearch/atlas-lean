@@ -1,8 +1,10 @@
 # Query and communication measures
 
-- [Decision-tree depth and degree of a Boolean function](decision-tree-depth-and-degree-of-a-boolean.md)
+- [Decision-tree depth of a Boolean function](decision-tree-depth-and-degree-of-a-boolean.md)
+- [Sensitivity, block sensitivity, and certificates](sensitivity-and-certificates.md)
+- [Output-specific certificate complexity](output-specific-certificate-complexity.md)
 - [Certificate complexity, degree and decision-tree depth](certificate-complexity-degree-and-decision-tree.md)
-- [Discrepancy lower bound for inner product](discrepancy-lower-bound-for-inner-product.md)
+- [Public-coin communication lower bound for inner product](discrepancy-lower-bound-for-inner-product.md)
 - [Huang's sensitivity theorem](huang-s-sensitivity-theorem.md)
 - [Bit Sign](bit-sign.md)
 - [Uniform Discrepancy](uniform-discrepancy.md)

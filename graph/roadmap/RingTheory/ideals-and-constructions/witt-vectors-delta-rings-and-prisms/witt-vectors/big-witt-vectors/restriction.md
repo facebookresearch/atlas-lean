@@ -9,17 +9,16 @@ This homomorphism is natural in the coefficient ring $A$.
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md) — the rings $W_S(A)$ and $W_T(A)$ and their coordinates.
 - [Functor](../../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Natural transformation](../../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
 
 ## Proof depends on
 
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
+- [Big Witt ghosts determine the vector over a torsion-free ring](../binomial-rings-and-integer-valued-polynomials/big-witt-ghost-injectivity.md)
 - [Functor](../../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Natural transformation](../../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
-
-## Expansion
-
-The construction of the big Witt ring on a divisor-closed set is not yet a local prerequisite.
 
 ## Sources
 

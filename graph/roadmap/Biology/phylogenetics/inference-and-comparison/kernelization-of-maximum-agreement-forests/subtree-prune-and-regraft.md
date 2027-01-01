@@ -9,15 +9,6 @@ Let $T$ be an [unrooted binary phylogenetic tree](../../../../Combinatorics/elem
 
 A tree $T'$ on $X$ is *obtained from $T$ by one SPR* when $T'$ is [isomorphic](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/iso.md) to a tree produced from $T$ in this way.
 
-## Depends on
-
-- [Unrooted binary phylogenetic tree](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/unrooted-binary-tree.md)
-- [Isomorphism of unrooted binary phylogenetic trees](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/iso.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - B. L. Allen and M. Steel, Subtree transfer operations and their induced metrics on evolutionary trees, Ann. Comb. 5 (2001), 1–15, Definitions 1.1 and 2.2 (pp. 2–3). <https://doi.org/10.1007/s00026-001-8006-8>; author's copy: <https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/rearrangement.pdf>

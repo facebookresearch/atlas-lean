@@ -18,13 +18,18 @@ Only the first term integrates over the interior away from the boundary. The sec
 
 ## Proof depends on
 
+
 - [Variational Eigenvalue antitone](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/variational-laplace-eigenvalues-on-riemannian-ma/variational-eigenvalue-antitone.md): restricting the trial space raises the levels and lowers the strict count; allowing independent Neumann trials on the covering cubes gives the opposite comparison.
 - [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): throughout an interior cube the distance differs from the cube’s distance to the boundary by at most the cube diameter.
 - [Lattice-point count of a dilate with boundary error](../../../Geometry/discrete-geometry/part-01/lattice-points-in-dilated-regions/lattice-point-count-asymptotics.md): after identifying the cube spectrum with the appropriate orthant of a ball, this gives the required volume term and order of the counting error.
+- [Strict orthant counts for the Laplacian on a box](strict-box-orthant-count.md)
+- [One-term Weyl counting error on a cube](cube-weyl-counting-error.md)
+- [Inner-cube Dirichlet lower bracket](inner-cube-dirichlet-bracket.md)
+- [Covering-cube Neumann upper bracket](covering-cube-neumann-bracket.md)
 
 ## Expansion
 
-Attach the truncated distance-adapted partition in Remark 13.2.5(a), (13.2.12), p. 369, the inner Dirichlet and covering Neumann brackets in §13.2.3, pp. 367–368, and the strict cube-mode orthant counts in Theorem 13.2.2, p. 365 (box remainder: Theorem 13.2.4, (13.2.7), p. 366).
+Justify the truncated distance-adapted cubical partition asserted in Remark 13.2.5(a), (13.2.12), p. 369. At cutoff scale $h$ comparable to $\lambda^{-1/2}$, establish a finite cubical cover with disjoint interiors, inner cube sides comparable to their distance from $\partial\Omega$, and boundary cubes of side comparable to $h$. Control the parts omitted by the inner cubes and the excess of the cover by a two-sided boundary layer of thickness a fixed multiple of $h$. With the strict orthant counts, cube remainder, and both spectral brackets in place, justify summing the cube errors: away from that layer use the interior reciprocal-distance integral, and within the layer use the term proportional to $\lambda^{d/2}$ times its volume.
 
 ## Sources
 

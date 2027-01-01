@@ -1,18 +1,38 @@
-# Cycle-consistent, linked and irreducible CSP instances
+# Polynomial-time enforcement of cycle-consistency and irreducibility
 
-Consider a CSP instance $\Theta$ with variables $x_1,\dots,x_n$, domains $D_i\subseteq A$ and constraints $C=((y_1,\dots,y_t);\rho)$. A **path** $z_1-C_1-z_2-\dots-C_{l-1}-z_l$ is a sequence with $z_j,z_{j+1}$ in the scope of $C_j$; it **connects** $b$ and $c$ if there are $a_j\in D_{z_j}$ with $a_1=b$, $a_l=c$ and $(a_j,a_{j+1})$ in the projection of $C_j$ onto $(z_j,z_{j+1})$.
+This is the wanted formulation of Zhuk's preprocessing claim.
 
-- $\Theta$ is **cycle-consistent** if every constraint is subdirect (1-consistency) and for every $i$ and $a\in D_i$, every path starting and ending at $x_i$ connects $a$ to $a$.
-- $\Theta$ is **linked** if for every variable $x_i$ occurring in a constraint and all $a,b\in D_i$ some path starting and ending at $x_i$ connects $a$ and $b$.
-- $\Theta$ is **fragmented** if its variable set splits into two disjoint parts, each containing a variable from the scope of some constraint, with every constraint scope inside one part.
-- $\Theta$ is **irreducible** if every instance $\Theta'$ whose variables form a subset of $\{x_1,\dots,x_n\}$, with the same domains $D_i$, and each of whose constraints is a projection of some constraint of $\Theta$ onto some set of variables, is fragmented, linked, or has a subdirect solution set.
+Fix a finite relational template with nonempty carrier and relations of positive arity.
+Fix an idempotent weak near-unanimity operation of arity at least three on the carrier
+that preserves every template relation. The target is a polynomial-time map taking an
+instance to a Boolean flag and an output instance, with the following guarantees.
 
-A constraint $((y_1,\dots,y_t);\rho_1)$ is **weaker** than $((z_1,\dots,z_s);\rho_2)$ if $\{y_i\}\subseteq\{z_j\}$, $\rho_2$ implies $\rho_1$, and $\rho_1$ does not imply $\rho_2$. Within Zhuk's algorithm, for templates with a weak near-unanimity polymorphism, cycle-consistency and irreducibility are enforced in polynomial time, shrinking domains, without losing solutions.
+The input must be a well-formed instance over the template. Its variable list has no
+repetitions, every variable has a listed domain, and every constraint scope uses only
+listed variables. Each listed tuple has the length of its scope and takes its values
+in the corresponding domains. Each variable's domain is a nonempty subset of the
+carrier, closed under the fixed operation. For each input constraint, its tuple list
+must equal the result of filtering the tuple list of some template relation of the
+same arity as its scope by the corresponding input domains.
 
-## Depends on
+If the flag is `true`, the input has no solution. If the flag is `false`, even on an
+unsatisfiable input, the output must be well formed with nonempty variable domains.
+It keeps the variable list and the number of listed domains and replaces each variable's
+domain by a subset. Its constraint list must equal the list obtained by taking the input
+constraints in order, keeping each scope and filtering its tuple list by the new domains.
+The output in this case must be cycle-consistent and irreducible and have exactly the
+same full solutions as the input. In the irreducibility condition, each projected scope
+lists each chosen variable once.
 
-- [Finite relational templates and the homomorphism problem CSP(A)](../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
+Both filters keep exactly the tuples whose entries lie in the domains of the respective
+scope variables. Equality is ordered list equality: filtering preserves the order and
+multiplicity of the surviving tuples.
+
+Time is measured using the canonical binary encodings of natural numbers, lists,
+pairs and Booleans.
 
 ## Sources
 
-- Dmitriy Zhuk, "A Proof of the CSP Dichotomy Conjecture", FOCS (2017); Journal of the ACM (2020), arXiv:1704.01914.
+- [D. Zhuk, *A Proof of the CSP Dichotomy Conjecture* (arXiv:1704.01914v11, 2020, §3, §§3.1, 3.6, 4.1, 4.4 and 5.2, Lemmas 5.2–5.4 and Corollary 5.2.1)](<https://arxiv.org/abs/1704.01914v11>).
+- [D. Zhuk, *A Proof of the CSP Dichotomy Conjecture* (Journal of the ACM 67(5), 2020)](<https://doi.org/10.1145/3402029>) (not read; unverified).
+- [D. Zhuk, *A Proof of CSP Dichotomy Conjecture* (FOCS 2017, pp. 331–342)](<https://dblp.org/rec/conf/focs/Zhuk17>) (not read; unverified).

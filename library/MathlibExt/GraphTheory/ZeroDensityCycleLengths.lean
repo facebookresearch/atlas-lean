@@ -79,17 +79,10 @@ private def Sealed (G : SimpleGraph V) (U T : Finset V) : Prop :=
 private lemma component_exists (G : SimpleGraph V) (hu : U.Nonempty) :
     ∃ T, T.Nonempty ∧ Sealed G U T ∧
       ∀ W, W.Nonempty → Sealed G T W → W = T := by
-  classical
-  let F := U.powerset.filter fun T => T.Nonempty ∧ Sealed G U T
-  have h : U ∈ F := mem_filter.mpr ⟨mem_powerset.mpr Subset.rfl, hu,
-    Subset.rfl, fun _ _ _ hv _ => hv⟩
-  obtain ⟨T, hT, small⟩ := exists_min_image F Finset.card ⟨U, h⟩
-  obtain ⟨ht, sub, closed⟩ := (mem_filter.mp hT).2
-  refine ⟨T, ht, ⟨sub, closed⟩, ?_⟩
-  rintro W hw ⟨ws, wc⟩
-  have wu := ws.trans sub
-  exact eq_of_subset_of_card_le ws (small W (mem_filter.mpr ⟨mem_powerset.mpr wu, hw,
-    wu, fun a ha b hb e => wc _ ha _ (closed _ (ws ha) _ hb e) e⟩))
+  obtain ⟨T, ⟨ht, sub, closed⟩, small⟩ := exists_minimal_of_wellFoundedLT
+    (fun T => T.Nonempty ∧ Sealed G U T) ⟨U, hu, Subset.rfl, fun _ _ _ hv _ => hv⟩
+  exact ⟨T, ht, ⟨sub, closed⟩, fun W hw ⟨ws, wc⟩ => ws.antisymm (small
+    ⟨hw, ws.trans sub, fun a ha b hb e => wc _ ha _ (closed _ (ws ha) _ hb e) e⟩ ws)⟩
 
 -- U lies off the stack path p. Every component of U touches the top x, and
 -- vertices of U have no other exits except to vertices of the stack.
@@ -101,9 +94,19 @@ private structure Pocket (G : SimpleGraph V) (S U : Finset V) {x z : V}
   exits : ∀ u ∈ U, ∀ v ∈ S, G.Adj u v → v ∈ U ∨ v ∈ p.support
   touches : ∀ W, W.Nonempty → Sealed G U W → ∃ y ∈ W, G.Adj x y
 
-private lemma touches_of_component [DecidableEq V] {T : Finset V} {x : V}
+/-- Let `T ⊆ S` contain `x` and have no nonempty proper subset closed under adjacency in `T`.
+Suppose that `p` is a path from `x` to `z` which meets `T` at most in `x`, and that every edge
+from `T` to `S` ends in `T` or on `p`. Then `T` without `x` is a pocket of `S` along `p`. -/
+private lemma pocket_erase [DecidableEq V] {T : Finset V} {x z : V} {p : G.Walk x z}
+    (path : p.IsPath) (ts : T ⊆ S) (off : ∀ u ∈ T, u ∈ p.support → u = x)
+    (exits : ∀ u ∈ T, ∀ v ∈ S, G.Adj u v → v ∈ T ∨ v ∈ p.support)
     (minimal : ∀ W, W.Nonempty → Sealed G T W → W = T) (hx : x ∈ T) :
-    ∀ W, W.Nonempty → Sealed G (T.erase x) W → ∃ y ∈ W, G.Adj x y := by
+    Pocket G S (T.erase x) p := by
+  refine ⟨path, (erase_subset ..).trans ts, fun u hu up => ?_, fun u hu v hv e => ?_, ?_⟩
+  · exact (mem_erase.mp hu).1 (off u (mem_of_mem_erase hu) up)
+  · by_cases h : v = x
+    · exact .inr (h ▸ p.start_mem_support)
+    exact (exits u (mem_of_mem_erase hu) v hv e).imp_left fun vt => mem_erase.mpr ⟨h, vt⟩
   rintro W hw ⟨sub, closed⟩
   by_contra! no
   have eq := minimal W hw ⟨sub.trans (erase_subset ..), fun a ha b hb e =>
@@ -124,14 +127,9 @@ private lemma exists_pocket (grow : Grows G S k B) (hs : S.Nonempty) (hb : 0 < B
       rw [Nat.add_mul, one_mul] at this
       omega
     obtain ⟨x, hx⟩ := ht
-    refine ⟨_, T.erase x, x, x, .nil, ⟨.nil, (erase_subset ..).trans ts, ?_, ?_,
-      touches_of_component minimal hx⟩, ?_, rfl⟩
-    · intro u hu; simpa using (mem_erase.mp hu).1
-    · intro u hu v hv e
-      by_cases h : v = x
-      · simp [h]
-      exact .inl (mem_erase.mpr ⟨h, tc _ (mem_of_mem_erase hu) _ hv e⟩)
-    · rw [card_erase_of_mem hx]; omega
+    exact ⟨_, T.erase x, x, x, .nil, pocket_erase .nil ts (by simp)
+      (fun u hu v hv e => .inl (tc u hu v hv e)) minimal hx,
+      by rw [card_erase_of_mem hx]; omega, rfl⟩
   obtain ⟨U, x, z, p, h, big, size⟩ := Nat.find_spec start
   refine ⟨U, x, z, p, h, big, ?_⟩
   obtain ⟨T, ht, hseal, minimal⟩ := component_exists G (card_pos.mp (hb.trans_le big))
@@ -140,17 +138,10 @@ private lemma exists_pocket (grow : Grows G S k B) (hs : S.Nonempty) (hb : 0 < B
   have small : T.card ≤ B := by
     by_contra! large
     have next : Pocket G S (T.erase y) (p.cons xy.symm) := by
-      refine ⟨h.path.cons (h.disj y (hseal.1 hy)),
-        (erase_subset ..).trans (hseal.1.trans h.inside), ?_, ?_, touches_of_component minimal hy⟩
-      · intro a ha
-        simp [h.disj a (hseal.1 (mem_of_mem_erase ha)), (mem_erase.mp ha).1]
-      · intro a ha b hb' e
-        obtain ⟨_, at'⟩ := mem_erase.mp ha
-        rcases h.exits _ (hseal.1 at') _ hb' e with bu | bp
-        · by_cases by' : b = y
-          · simp [by']
-          exact .inl (mem_erase.mpr ⟨by', hseal.2 _ at' _ bu e⟩)
-        · exact .inr (by simp [bp])
+      refine pocket_erase (h.path.cons (h.disj y (hseal.1 hy))) (hseal.1.trans h.inside)
+        (fun a ha => ?_) (fun a ha b hb' e => ?_) minimal hy
+      · simp [h.disj a (hseal.1 ha)]
+      · exact (h.exits _ (hseal.1 ha) _ hb' e).imp (hseal.2 _ ha _ · e) (by simp [·])
     have low := Nat.find_min' start (show P (T.erase y).card from
       ⟨_, _, _, _, next, by rw [card_erase_of_mem hy]; omega, rfl⟩)
     rw [card_erase_of_mem hy] at low
@@ -335,27 +326,19 @@ private lemma Pocket.shallow (h : Pocket G S U p) (grow : Grows G S k B)
 
 -- Growth by 1 + 1/k per step gives a doubling every k steps.
 private lemma doublings {t : ℕ} (hk : 0 < k) (f : ℕ → ℕ) (hf : 0 < f 0)
-    (mono : Monotone f) (step : ∀ i < t * k, (k + 1) * f i < k * f (i + 1)) :
-    2 ^ t ≤ f (t * k) := by
-  induction t with
-  | zero => simpa
-  | succ t ih =>
-    rw [Nat.succ_mul] at step ⊢
-    have prev := ih fun i hi => step i (by omega)
-    have sum (j : ℕ) (hj : j ≤ k) : k * f (t * k) + j * f (t * k) ≤ k * f (t * k + j) := by
-      induction j with
-      | zero => simp
-      | succ j ih' =>
-        have h := step (t * k + j) (by omega)
-        have := mono (show t * k ≤ t * k + j by omega)
-        specialize ih' (by omega)
-        rw [Nat.add_mul, one_mul, Nat.add_assoc (t * k) j 1] at h
-        rw [Nat.succ_mul, ← add_assoc]
-        omega
-    have twice := sum k le_rfl
-    rw [← Nat.mul_add] at twice
-    have := Nat.le_of_mul_le_mul_left twice hk
-    rw [pow_succ]; omega
+    (step : ∀ i < t * k, (k + 1) * f i < k * f (i + 1)) : 2 ^ t ≤ f (t * k) := by
+  have up (i : ℕ) (hi : i ≤ t * k) : (k + 1) ^ i ≤ k ^ i * f i := by
+    induction i with
+    | zero => simpa
+    | succ i ih =>
+      have := Nat.mul_le_mul_right (k + 1) (ih (by omega))
+      have := Nat.mul_le_mul_left (k ^ i) (step i hi).le
+      rw [pow_succ, pow_succ]; linarith
+  have twice := pow_add_mul_le_add_pow k.zero_le (Nat.zero_le (2 * k + 1)) k
+  rw [Nat.cast_id, mul_one, mul_pow_sub_one hk.ne', ← two_mul] at twice
+  have := Nat.pow_le_pow_left twice t
+  rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm k t, mul_comm] at this
+  exact le_of_mul_le_mul_left (this.trans (up _ le_rfl)) (by positivity)
 
 private lemma Pocket.nearby (h : Pocket G S U p) (grow : Grows G S k B)
     (small : U.card ≤ 2 * B) (hk : 0 < k) {t : ℕ} (many : 2 * B < 2 ^ t)
@@ -395,22 +378,17 @@ private lemma Pocket.nearby (h : Pocket G S U p) (grow : Grows G S k B)
       exact (not_lt_of_ge ((near (Set.mem_insert ..)).trans hi) far).elim
     have := no ⟨u, uv⟩ j ⟨Nat.pos_of_ne_zero j0, jp, by simpa [eq]⟩
     exact (not_lt_of_ge (dis.trans hi.le) this).elim
-  have lower := doublings hk (fun i => (D i).card) (card_pos.mpr (ne _))
-    (fun _ _ le => card_le_card (mono le)) step
+  have lower := doublings hk (fun i => (D i).card) (card_pos.mpr (ne _)) step
   exact many.not_ge (lower.trans ((card_le_card (sub _)).trans small))
 
 -- Distances along a geodesic are differences of the indices.
 private lemma on_geodesic {a b : V} (q : G.Walk a b) (hq : q.length = G.dist a b)
     {i j : ℕ} (ij : i ≤ j) (hj : j ≤ q.length) :
     G.dist (q.getVert i) (q.getVert j) = j - i := by
-  have l := dist_le (q.take i)
-  have r := dist_le (q.drop j)
-  have mid := dist_le ((q.drop i).take (j - i))
+  have sub : ((q.drop i).take (j - i)).IsSubwalk q :=
+    (Walk.isSubwalk_take ..).trans (Walk.isSubwalk_drop ..)
+  have mid := length_eq_dist_of_subwalk hq sub
   rw [Walk.take_length, Walk.drop_length, Walk.drop_getVert, Nat.add_sub_of_le ij] at mid
-  rw [Walk.take_length] at l
-  rw [Walk.drop_length] at r
-  have := (q.take i).reachable.dist_triangle_left b
-  have := (q.drop j).reachable.dist_triangle_right (q.getVert i)
   omega
 
 -- Sample a geodesic at m, 2m, …, (m+1)m. The matched attachments need not
@@ -529,13 +507,9 @@ private lemma band_count {k m r : ℕ} (hk : 0 < k) (cost : 2 * k * (2 * r + 1) 
   have count : (Band m r ∩ Set.Iio N).ncard ≤ 2 * N / m * (2 * r + 1) := by
     have sz := Set.ncard_le_ncard cover
     rw [Set.ncard_coe_finset] at sz
-    refine sz.trans (card_biUnion_le.trans ?_)
-    calc
-      ∑ d ∈ D, (I d).card ≤ ∑ _d ∈ D, (2 * r + 1) := by
-        apply sum_le_sum
-        intro d _
-        rw [show I d = _ from rfl, Nat.card_Icc]; omega
-      _ = _ := by simp [D, Nat.card_Icc]
+    have each := card_biUnion_le_card_mul D I (2 * r + 1) fun d _ => by
+      rw [show I d = _ from rfl, Nat.card_Icc]; omega
+    simpa [D] using sz.trans each
   apply Nat.le_of_mul_le_mul_left _ (show 0 < 2 by decide)
   calc
     _ ≤ 2 * (k * (2 * N / m * (2 * r + 1))) := by gcongr
@@ -653,31 +627,25 @@ private lemma edge_split [Finite V] (G : SimpleGraph V) [DecidableEq V] (X Y S :
       (G.induce (↑(S \ X) : Set V)).edgeSet.ncard + (G.induce (Y : Set V)).edgeSet.ncard := by
   classical
   let _ := Fintype.ofFinite V
-  let E (T : Finset V) := G.edgeFinset.filter fun e => e.toFinset ⊆ T
-  have count (T : Finset V) : (G.induce (T : Set V)).edgeSet.ncard = (E T).card := by
-    unfold E
-    rw [card_filter_edgeFinset_toFinset_subset, Set.ncard_eq_toFinset_card']
+  have count (T : Finset V) :
+      (G.induce (T : Set V)).edgeSet.ncard = (G.edgeFinset ∩ T.sym2).card := by
+    rw [← filter_edgeFinset_toFinset_subset, card_filter_edgeFinset_toFinset_subset,
+      Set.ncard_eq_toFinset_card']
     rfl
   rw [count, count, count]
-  refine (card_le_card ?_).trans (card_union_le ..)
-  intro e he
+  refine (card_le_card fun e he => ?_).trans (card_union_le ..)
   induction e using Sym2.inductionOn with
   | _ a b =>
-    obtain ⟨mem, sub⟩ := mem_filter.mp he
-    have adj : G.Adj a b := mem_edgeFinset.mp mem
-    have pair (T : Finset V) : s(a, b).toFinset ⊆ T ↔ a ∈ T ∧ b ∈ T := by
-      simp [Sym2.toFinset_mk_eq, insert_subset_iff]
-    obtain ⟨as', bs⟩ := (pair S).mp sub
+    simp only [mem_union, mem_inter, mem_edgeFinset, mem_edgeSet, mk_mem_sym2_iff,
+      mem_sdiff] at he ⊢
+    obtain ⟨adj, as', bs⟩ := he
     by_cases ax : a ∈ X
-    · exact mem_union_right _ (mem_filter.mpr
-        ⟨mem, (pair _).mpr ⟨xy ax, closed a ax b bs adj⟩⟩)
+    · exact .inr ⟨adj, xy ax, closed a ax b bs adj⟩
     by_cases bx : b ∈ X
-    · exact mem_union_right _ (mem_filter.mpr
-        ⟨mem, (pair _).mpr ⟨closed b bx a as' adj.symm, xy bx⟩⟩)
-    exact mem_union_left _ (mem_filter.mpr
-      ⟨mem, (pair _).mpr ⟨mem_sdiff.mpr ⟨as', ax⟩, mem_sdiff.mpr ⟨bs, bx⟩⟩⟩)
+    · exact .inr ⟨adj, closed b bx a as' adj.symm, xy bx⟩
+    exact .inl ⟨adj, ⟨as', ax⟩, bs, bx⟩
 
--- If the edge bound 2 - 4/k holds up to size 4k^12, a smallest violation
+-- If the edge bound 2 - 4/k holds up to size 4k^12, a minimal violation
 -- of the next bound 2 - 2/k expands on sets with small closed neighbourhood.
 private lemma expanding_set [Fintype V] {k : ℕ}
     (localBound : ∀ Y : Finset V, Y.card ≤ sizeLimit k →
@@ -686,17 +654,12 @@ private lemma expanding_set [Fintype V] {k : ℕ}
     ∃ S : Finset V, S.Nonempty ∧ Grows G S k (k ^ 12) := by
   classical
   let E (Y : Finset V) := (G.induce (Y : Set V)).edgeSet.ncard
-  let F := univ.powerset.filter fun S : Finset V => 2 * k * S.card < k * E S + 2 * S.card
-  have start : univ ∈ F := by
-    have all : E univ = G.edgeSet.ncard := by
-      unfold E
-      rw [Set.ncard_eq_toFinset_card', Set.ncard_eq_toFinset_card']
-      change (G.induce (↑(univ : Finset V) : Set V)).edgeFinset.card = G.edgeFinset.card
-      rw [← card_filter_edgeFinset_toFinset_subset]
-      simp
-    exact mem_filter.mpr ⟨mem_powerset.mpr Subset.rfl, by simpa [all]⟩
-  obtain ⟨S, hs, minimal⟩ := exists_min_image F Finset.card ⟨univ, start⟩
-  have gt : 2 * k * S.card < k * E S + 2 * S.card := (mem_filter.mp hs).2
+  have all : E univ = G.edgeSet.ncard := by
+    unfold E
+    rw [coe_univ, ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+    exact Nat.card_congr (induceUnivIso G).mapEdgeSet
+  obtain ⟨S, gt, minimal⟩ := exists_minimal_of_wellFoundedLT
+    (fun S : Finset V => 2 * k * S.card < k * E S + 2 * S.card) ⟨univ, by simpa [all]⟩
   have ne : S.Nonempty := by
     by_contra! empty
     have h := localBound S (by simp [empty])
@@ -707,11 +670,8 @@ private lemma expanding_set [Fintype V] {k : ℕ}
   have xs := xy.trans ys
   have rest : k * E (S \ X) + 2 * (S \ X).card ≤ 2 * k * (S \ X).card := by
     by_contra! bad
-    have ge := minimal (S \ X) (mem_filter.mpr ⟨mem_powerset.mpr (subset_univ _), bad⟩)
-    rw [card_sdiff_of_subset xs] at ge
-    have := card_pos.mpr hx
-    have := card_le_card xs
-    omega
+    obtain ⟨u, hu⟩ := hx
+    exact (mem_sdiff.mp (minimal bad sdiff_subset (xs hu))).2 hu
   have count := Nat.mul_le_mul_left k (edge_split G X Y S xy closed)
   change k * E S ≤ k * (E (S \ X) + E Y) at count
   have loc : k * E Y + 4 * Y.card ≤ 2 * k * Y.card := localBound Y small

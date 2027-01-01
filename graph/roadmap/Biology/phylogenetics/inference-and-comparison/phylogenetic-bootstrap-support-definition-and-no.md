@@ -11,16 +11,18 @@ For a one-column alignment ($m=1$) every replicate equals $M$, so $\widehat s_B(
 ## Depends on
 
 - [Bootstrap support](../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/bootstrap-support.md)
+
+## Proof depends on
+
 - [The Monte Carlo estimator is consistent](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/tendsto-mc-estimate.md)
+- [Exact bootstrap event probabilities and unbiased Monte Carlo frequencies](../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-event-probability-and-unbiased-frequency.md)
+- [Uniform almost sure convergence of bootstrap event frequencies for fixed data](../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/uniform-convergence-of-bootstrap-event-frequencies.md)
 
 ## Expansion
 
-A full page must establish:
-
-- the identification of the ideal support $s(\sigma)$ with the exact count over all $m^m$ resampling maps, for estimators that return unrooted trees with their splits;
-- the almost sure limit $B\to\infty$ from the strong law applied to the independent indicators;
-- the one-column example;
-- a precise form of the non-p-value caveat, with an explicit example in which $s(\sigma)$ is not a valid p-value for the hypothesis that $\sigma$ is a split of the true tree; this, and a block-bootstrap variant for linked sites, remain open obligations.
+- The correspondence between unrooted splits and clusters relative to a reference taxon in the exact support count.
+- A null model with an explicit failure of p-value calibration for the support of a true split.
+- A block-bootstrap definition of support for linked sites.
 
 ## Sources
 

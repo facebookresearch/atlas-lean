@@ -9,7 +9,8 @@ module
 This completed proof port retains the original Apache 2.0 license and author credit.
 Source: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/Algebra/Homology/Monoidal/TruncLE.lean
 Original license: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/LICENSE
-Modifications: only module/namespace paths are adapted for Atlas.
+Modifications: module/namespace paths are adapted for Atlas and the description of the tensorator
+and of `CochainComplex.tensorTruncLE'ToRestriction` is corrected.
 Mathematical operations, hypotheses and proof bodies are retained.
 -/
 
@@ -28,8 +29,9 @@ in Mathlib it is the canonical truncation `K.truncLE' ComplexShape.embeddingDown
 monoidal for the tensor products of complexes of `HomologicalComplex.monoidalCategory` on both
 sides.
 
-The tensorator `τ_{≥ 0} K ⊗ τ_{≥ 0} L ⟶ τ_{≥ 0} (K ⊗ L)` is the inclusion of the summands
-`(τ_{≥ 0} K)_p ⊗ (τ_{≥ 0} L)_q ⟶ K^{-p} ⊗ L^{-q}` into `(K ⊗ L)^{-(p + q)}`.  It is a chain map
+The tensorator `τ_{≥ 0} K ⊗ τ_{≥ 0} L ⟶ τ_{≥ 0} (K ⊗ L)` is given on the summands
+`(τ_{≥ 0} K)_p ⊗ (τ_{≥ 0} L)_q` by the tensor product of the inclusions into `K^{-p}` and `L^{-q}`,
+followed by the inclusion into `(K ⊗ L)^{-(p + q)}`.  It is a chain map
 because the cycles in degree `0` are killed by the differential, and its degree-`0` component
 lands in the cycles of `K ⊗ L` by the Leibniz rule; the Koszul signs `(-1)^p` of the two tensor
 products agree since `(-1)^{-p} = (-1)^p`.  The unit is the identity of `R` in degree `0`.
@@ -139,8 +141,9 @@ private lemma tensorTruncLE'ToRestrictionX_comm (j : ℕ) :
       zero_add, add_zero]
 
 /-- The chain map `τ_{≥ 0} K ⊗ τ_{≥ 0} L ⟶ (K ⊗ L).restriction embeddingDownNat` given on the
-summand `(τ_{≥ 0} K)_p ⊗ (τ_{≥ 0} L)_q` by the inclusion into `K^{-p} ⊗ L^{-q}`; it factors through
-the good truncation `τ_{≥ 0} (K ⊗ L)` as `CochainComplex.truncLE'TensorHom`. -/
+summand `(τ_{≥ 0} K)_p ⊗ (τ_{≥ 0} L)_q` by the tensor product of the inclusions into `K^{-p}` and
+`L^{-q}`; it factors through the good truncation `τ_{≥ 0} (K ⊗ L)` as
+`CochainComplex.truncLE'TensorHom`. -/
 noncomputable def tensorTruncLE'ToRestriction :
     K.truncLE' embeddingDownNat ⊗ L.truncLE' embeddingDownNat ⟶
       (K ⊗ L).restriction embeddingDownNat where

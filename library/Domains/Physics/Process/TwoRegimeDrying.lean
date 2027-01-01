@@ -45,10 +45,10 @@ private lemma hasDerivAt_falling (Xeq Xstart kd tstart t : ℝ) :
   convert (harg.exp.const_mul (Xstart - Xeq)).const_add Xeq using 1
   ring
 
-/-- **Two-regime drying with an equilibrium floor.** Fix the equilibrium moisture
-`Xeq ≥ 0` at a given water activity, with `Xeq < Xc` and initial moisture `Xeq ≤ X0`.
-Take dry-solid mass `ms`, area `A`, constant drying flux `Nc`, and falling-rate coefficient
-`kd` all positive, and write `c = A * Nc / ms`. In consistent units, the closed-form
+/-- **Two-regime drying with an equilibrium floor.** Fix any real equilibrium moisture `Xeq`
+with `Xeq < Xc` and initial moisture `Xeq ≤ X0`,
+positive dry-solid mass `ms`, area `A`, and constant drying flux `Nc`, and any real falling-rate
+coefficient `kd`, and write `c = A * Nc / ms`. In consistent units, the closed-form
 `moistureTrajectory` starts at `X0`, is continuous, and never falls below `Xeq`.
 
 * If `Xc < X0`, the switch time `tc = (X0 - Xc) / c` is positive and the trajectory reaches
@@ -67,8 +67,8 @@ laws are proved on this extension. Starts below equilibrium are excluded. The re
 terminology follows *AENG 252*, Lecture 05, section “Drying rate periods”; the two rate
 laws are stipulations, not rate constants derived from the lecture. -/
 theorem two_regime_drying_with_equilibrium_floor {Xeq Xc X0 ms A Nc kd : ℝ}
-    (_he : 0 ≤ Xeq) (hec : Xeq < Xc) (he0 : Xeq ≤ X0)
-    (hms : 0 < ms) (hA : 0 < A) (hNc : 0 < Nc) (_hkd : 0 < kd) :
+    (hec : Xeq < Xc) (he0 : Xeq ≤ X0)
+    (hms : 0 < ms) (hA : 0 < A) (hNc : 0 < Nc) :
     let c := A * Nc / ms
     let tc := (X0 - Xc) / c
     let X := moistureTrajectory Xeq Xc X0 c kd

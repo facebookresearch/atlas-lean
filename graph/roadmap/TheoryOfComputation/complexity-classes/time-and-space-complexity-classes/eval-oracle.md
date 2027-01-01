@@ -12,5 +12,7 @@ where $h'$ is $h$ with the pair $(q, O(q))$ appended at the end, and otherwise
 $E_{f+1}(h) = F(x, h)$.
 
 Dummy queries simulate early halting, so a fixed number of queries is without loss of
-generality. At use sites the cap is polynomial in the length of $x$, so polynomial running time
-of $N$ and $F$ on each call gives polynomial total running time in the length of $x$.
+generality. Take a run that starts from the empty history, and count each oracle call as one step.
+If the cap, the number of queries and the encoded lengths of the oracle's answers to queries within
+the cap are polynomial in the length of $x$, then polynomial running time of $N$ and $F$ on each
+call gives polynomial total running time in the length of $x$.

@@ -41,23 +41,23 @@ local notation "V" n => (Fin n → ℝ)
 local notation "E" n => EuclideanSpace ℝ (Fin (n + 1))
 
 -- Center the horizontal coordinates. The norm on the finite product is the maximum norm.
-private def center (u : I^(Fin n)) : V n := fun i ↦ 2 * (u i : ℝ) - 1
+@[expose] def center (u : I^(Fin n)) : V n := fun i ↦ 2 * (u i : ℝ) - 1
 
-private theorem center_le (u : I^(Fin n)) : ‖center u‖ ≤ 1 := by
+theorem center_le (u : I^(Fin n)) : ‖center u‖ ≤ 1 := by
   apply (pi_norm_le_iff_of_nonneg zero_le_one).mpr
   intro i; rw [Real.norm_eq_abs, abs_le]; dsimp [center]
   constructor <;> linarith [(u i).2.1, (u i).2.2]
 
-private theorem center_inj : Function.Injective (center (n := n)) := by
+theorem center_inj : Function.Injective (center (n := n)) := by
   intro u v h; funext i; apply Subtype.ext
   have hi := congrFun h i; dsimp [center] at hi; linarith
 
-private theorem center_onto (w : V n) (hw : ‖w‖ ≤ 1) : ∃ u, center u = w := by
+theorem center_onto (w : V n) (hw : ‖w‖ ≤ 1) : ∃ u, center u = w := by
   have h (i) := abs_le.mp ((norm_le_pi_norm w i).trans hw : |w i| ≤ 1)
   refine ⟨fun i ↦ ⟨(w i + 1) / 2, by constructor <;> linarith [(h i).1, (h i).2]⟩, ?_⟩
   funext i; dsimp [center]; ring
 
-private theorem center_eq_one (u : I^(Fin n)) : ‖center u‖ = 1 ↔ u ∈ boundary (Fin n) := by
+theorem center_eq_one (u : I^(Fin n)) : ‖center u‖ = 1 ↔ u ∈ boundary (Fin n) := by
   constructor
   · intro he; by_contra hb
     have hl : ‖center u‖ < 1 := (pi_norm_lt_iff zero_lt_one).mpr (fun i ↦ by

@@ -19,7 +19,7 @@ The finite count includes zero.
 
 ## Proof depends on
 
-- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
+- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/tot-is-pi02-complete-and-fin-is-sigma02-complete.md)
 - [From finitely many halting inputs to non-proliferation](finite-halting-to-non-proliferation.md)
 
 ## Expansion

@@ -1,12 +1,12 @@
 # An elementary bound for a quadratic inequality
 
-Let $\alpha$ and $\beta$ be positive real
-numbers and $M \ge 0$ a real number. If $M - \alpha \sqrt{M} \le \beta$, then
+Let $\alpha$ be a real number, $\beta > 0$ a positive real
+number, and $M \ge 0$ a real number. If $M - \alpha \sqrt{M} \le \beta$, then
 
 $$M \le \beta \Bigl(\frac{\alpha}{2 \sqrt{\beta}} + \sqrt{1 + \frac{\alpha^2}{4 \beta}}\Bigr)^2.$$
 
 The right side is $\bigl(\frac{\alpha}{2} + \sqrt{\beta + \frac{\alpha^2}{4}}\bigr)^2$, the square
-of the positive root of $X^2 - \alpha X - \beta$, and $\sqrt{M}$ is at most that root.
+of the positive root of $X^2 - \alpha X - \beta$, and $\sqrt{M}$ is at most that root. Gaudron and Rémond state this for $\alpha > 0$; the bound for arbitrary real $\alpha$ is derived here.
 
 ## Sources
 

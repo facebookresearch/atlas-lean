@@ -78,8 +78,10 @@ shortening velocity $v$ and binding and unbinding rates $f$ and $g$, all real fu
 condition on any of them. Three real trajectories $M_0$, $M_1$ and $M_2$ solve the system when,
 at every time $t \in I$, $M_0(t) > 0$ and $M_0(t) M_2(t) > M_1(t)^2$, and the trajectories are
 differentiable at $t$ with
+
 $$M_0' = b_0 - \tilde\phi_0, \qquad M_1' + v(t) M_0 = b_1 - \tilde\phi_1, \qquad
 M_2' + 2 v(t) M_1 = b_2 - \tilde\phi_2.$$
+
 Here $b_k = \int x^k f(x)\,dx$ is the $k$-th binding moment and
 $\tilde\phi_k = \int x^k (f(x) + g(x))\, n(x, t)\,dx$, where $n(\cdot, t)$ is the uniform density
 with moments $M_0(t)$, $M_1(t)$ and $M_2(t)$: with $x_0 = M_1 / M_0$ and

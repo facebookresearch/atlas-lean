@@ -12,6 +12,7 @@ public import CSLibExt.Crypto.SymmetricKey.PRF
 public import CSLibExt.Crypto.Hash.Birthday
 public import CSLibExt.Crypto.Framework.Asymptotic
 public import CSLibExt.Crypto.Framework.LazySampling
+import CSLibExt.Crypto.Framework.Averaging
 
 /-!
 # Pseudorandom permutations and the switching lemma
@@ -108,23 +109,14 @@ section Switching
 
 variable {S : Type*} [Fintype S] [Nonempty S]
 
-/-- The success probability of a uniform-coins experiment is the average over the coins `s` of
-the success probabilities of the experiments with `s` fixed. -/
-private theorem winProb_map_uniform_prod {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-    (g : Ω → S → Bool) :
-    winProb ((Cslib.Probability.PMF.uniformOfFintype (Ω × S)).map fun ω => g ω.1 ω.2) =
-      (∑ s, winProb ((Cslib.Probability.PMF.uniformOfFintype Ω).map fun ω => g ω s)) /
-        Fintype.card S := by
-  classical
-  simp only [winProb_map_uniform]
-  rw [Fintype.card_prod, Nat.cast_mul, ← sum_div, div_div]
-  congr 1
-  rw [card_filter, Fintype.sum_prod_type_right]
-  push_cast
-  refine sum_congr rfl fun s _ => ?_
-  rw [card_filter]
-  push_cast
-  rfl
+/-- For finite nonempty types `Ω` and `S` and any `g : Ω → S → Bool`, the game that outputs `g ω s`
+for a uniform pair `(ω, s)` is the game that draws a uniform `s` first and then a uniform `ω`. -/
+private theorem uniform_map_prod_eq_bind {Ω : Type*} [Fintype Ω] [Nonempty Ω] (g : Ω → S → Bool) :
+    (Cslib.Probability.PMF.uniformOfFintype (Ω × S)).map (fun ω => g ω.1 ω.2) =
+      (Cslib.Probability.PMF.uniformOfFintype S).bind fun s =>
+        (Cslib.Probability.PMF.uniformOfFintype Ω).map fun ω => g ω s := by
+  simp only [← PMF.bind_pure_comp]
+  exact (uniformOfFintype_bind_bind fun ω s => PMF.pure (g ω s)).symm.trans (PMF.bind_comm _ _ _)
 
 variable {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
 
@@ -137,26 +129,12 @@ theorem abs_prfRand_sub_prpRand_le {q : ℕ} (D : S → OracleComp X X Bool)
     (hD : ∀ s, FreeM.IsQueryBounded q (D s)) :
     advantage (Cslib.Crypto.PRF.prfRand D) (prpRand D) ≤
       Cslib.Crypto.Birthday.collisionProb X q := by
-  have hS : (0 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.card_pos
-  have hrand : winProb (Cslib.Crypto.PRF.prfRand D) =
-      (∑ s, winProb ((Cslib.Probability.PMF.uniformOfFintype (X → X)).map fun f =>
-        (D s).run f)) / Fintype.card S :=
-    winProb_map_uniform_prod fun f s => (D s).run f
-  have hperm : winProb (prpRand D) =
-      (∑ s, winProb ((Cslib.Probability.PMF.uniformOfFintype (Equiv.Perm X)).map
-        fun π : Equiv.Perm X => (D s).run ⇑π)) / Fintype.card S :=
-    winProb_map_uniform_prod fun (π : Equiv.Perm X) s => (D s).run ⇑π
-  rw [advantage, hrand, hperm, ← sub_div, ← sum_sub_distrib, abs_div, abs_of_pos hS,
-    div_le_iff₀ hS]
-  calc |∑ s, (winProb ((Cslib.Probability.PMF.uniformOfFintype (X → X)).map fun f =>
-          (D s).run f) - winProb ((Cslib.Probability.PMF.uniformOfFintype (Equiv.Perm X)).map
-          fun π : Equiv.Perm X => (D s).run ⇑π))|
-      ≤ ∑ s, |winProb ((Cslib.Probability.PMF.uniformOfFintype (X → X)).map fun f =>
-          (D s).run f) - winProb ((Cslib.Probability.PMF.uniformOfFintype (Equiv.Perm X)).map
-          fun π : Equiv.Perm X => (D s).run ⇑π)| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _s : S, Cslib.Crypto.Birthday.collisionProb X q :=
-        sum_le_sum fun s _ => LazySampling.switching_lemma (D s) (hD s)
-    _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul, mul_comm]
+  have h s := LazySampling.switching_lemma (D s) (hD s)
+  have hq := (advantage_nonneg _ _).trans (h (Classical.arbitrary S))
+  simp only [advantage, abs_sub_le_iff, sub_le_iff_le_add'] at h ⊢
+  rw [Cslib.Crypto.PRF.prfRand, prpRand, uniform_map_prod_eq_bind fun f s => (D s).run f,
+    uniform_map_prod_eq_bind fun (π : Equiv.Perm X) s => (D s).run ⇑π]
+  exact ⟨winProb_bind_le _ _ _ hq fun s _ => (h s).1, winProb_bind_le _ _ _ hq fun s _ => (h s).2⟩
 
 /-- **The switching lemma, birthday form**: the advantage is at most `q (q - 1) / (2 |X|)`. -/
 theorem abs_prfRand_sub_prpRand_le_birthday {q : ℕ} (D : S → OracleComp X X Bool)

@@ -41,25 +41,44 @@ of holomorphic sections over $G/K \subseteq G^{\mathbb{C}}/K^{\mathbb{C}} P_+$.
 
 ## Expansion
 
-A good expansion has pages for the decomposition $P_- K^{\mathbb{C}} P_+$ and the bounded realization,
-for the polynomial model with the duality of $\mathfrak{p}_\pm$, for the Fréchet topology of spaces of
-holomorphic sections, for the lowest $K$-type argument, and for Harish-Chandra's square-integrability
-criterion, each citing the sources below with locators.
+The following results still need pages:
 
-It also writes out these steps of its own proof:
-
-- the passage from one to several variables: a locally uniform limit of holomorphic functions on an open subset of $\mathbb{C}^n$ is continuous and, by the one-variable theorem on slices, holomorphic in each variable separately; Osgood's lemma in its local form, proved by the iterated one-variable Cauchy integral over the distinguished boundary of a closed polydisc inside the open set, makes it holomorphic, for the Fréchet topology.
-- Harish-Chandra's construction of the square-integrable holomorphic sections (Harish-Chandra IV–VI), for the square-integrability: the nonvanishing of the Hilbert space under positivity and its infinitesimal equivalence with $\mathbf{F}_\lambda$ (Schmid, §3, (3.12), pp. 72–73).
+- The open cell $P_- K^{\mathbb{C}} P_+$ contains $G$, multiplication gives unique holomorphic
+  factorization there, and the logarithm of the $P_-$-component identifies $G/K$ biholomorphically
+  with a bounded domain $\mathcal{D} \subseteq \mathfrak{p}_-$.
+- Schmid's realization on $V_\mu \otimes H^2(S)$ for the Shilov boundary $S$ of $\mathcal{D}$:
+  density of polynomial restrictions in the Hardy space $H^2(S)$ and infinitesimal equivalence
+  of the boundary model with $\mathbf{F}_\lambda$.
+- Harish-Chandra's construction of the square-integrable holomorphic sections (Harish-Chandra IV–VI):
+  if $(\lambda, \alpha) > 0$ for every $\alpha \in \Psi$, this space is nonzero and realizes a discrete
+  series representation infinitesimally equivalent to $\mathbf{F}_\lambda$ (Schmid, §3, (3.12), pp. 72–73).
 
 ## Depends on
 
-- [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for $K$-finite vectors and isotypic components
-- [Hermitian symmetric spaces and their compact duals](hermitian-symmetric-spaces.md), for Hermitian symmetric spaces $G/K$, compact Cartan subgroups and compact and noncompact roots, the complexification $G^{\mathbb{C}}$ and its compact dual, and homogeneous holomorphic vector bundles, for all the items
+- [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md)
+- [Hermitian symmetric spaces and their compact duals](hermitian-symmetric-spaces.md)
+- [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](g-k-modules-and-harish-chandra-homomorphism.md)
+- [The symmetric algebra of a semimodule](../../../LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-algebras/symmetric-algebras-of-modules/symmetric-algebra.md)
+- [The compact-open topology](../../../Topology/function-spaces/compact-open-topology/the-compact-open-topology.md)
+- [The volume Bergman space of a domain in several variables](../../../Analysis/complex-analysis/analytic-function-spaces/bergman-kernels-on-complex-domains/square-integrable-holomorphic-functions.md)
+- [Discrete series representations and formal degrees](discrete-series-and-formal-degrees.md)
 
 ## Proof depends on
 
-- [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for the continuous isotypic projections in the lowest $K$-type argument
-- [Locally uniform limits of holomorphic functions are holomorphic](../../../Analysis/complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md), for the Weierstrass theorem in one variable, for the Fréchet topology
+- [The adjoint map identifies a semisimple Lie algebra with its derivations](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/adjoint-isomorphism-onto-derivations.md)
+- [Cartan's criterion for a zero solvable radical in characteristic zero](../../../Algebra/nonassociative-algebras/semisimplicity-criterion-killing.md)
+- [Lie algebra isomorphisms preserve the Killing form](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/lie-algebra-isomorphisms-preserve-the-killing-fo/statement.md)
+- [A basis identifies the symmetric algebra with a polynomial algebra](../../../LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-algebras/symmetric-algebras-of-modules/polynomial-presentation.md)
+- [Holomorphic maps of several complex variables are analytic](../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
+- [Local vanishing propagates on a preconnected set](../../../Analysis/calculus-in-normed-spaces/analytic-maps/uniqueness-of-analytic-continuation/local-vanishing-propagates-on-a-preconnected-set.md)
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../Analysis/complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
+- [Weierstrass convergence theorem in several variables](../../../Analysis/complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
+- [Fréchet space representation](../../../Analysis/banach-spaces/frechet-banach-product/frechet-iff-closed-subspace-banach-produ.md)
+- [The Bergman norm controls the supremum on every compact subset](../../../Analysis/complex-analysis/analytic-function-spaces/bergman-kernels-on-complex-domains/compact-evaluation-bound.md)
+- [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md)
+- [Unitary representations of locally compact groups and representations of compact groups](../../lie-and-topological-representations/unitary-representations-and-representations-of-compact-groups.md)
+- [Integration over quotients of locally compact groups](../../../MeasureTheory/haar-measure/integration-over-quotients-of-locally-compact-groups.md)
+- [Discrete series representations and formal degrees](discrete-series-and-formal-degrees.md)
 
 ## Sources
 

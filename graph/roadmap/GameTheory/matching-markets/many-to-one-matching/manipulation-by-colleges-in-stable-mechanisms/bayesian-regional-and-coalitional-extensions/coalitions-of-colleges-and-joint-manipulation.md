@@ -6,14 +6,6 @@ $$\varphi((P'_{\bar C}, P_{-\bar C}), (q'_{\bar C}, q_{-\bar C}))(c) \succ_c \va
 
 Other members may be made worse off. A *dropping strategy* of $\bar C$ is a joint report in which every member uses a [dropping strategy](../college-admissions-with-responsive-preferences-and-dropping-strategies.md), keeping its true quota.
 
-## Depends on
-
-- [College admissions with responsive preferences and dropping strategies](../college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Sources
 
 - Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, online Appendix A.7, manipulation by a coalition of colleges, with quotas reported at most the true ones as in Definition 1 of Section I.B; read in the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>

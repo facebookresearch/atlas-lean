@@ -2,7 +2,7 @@
 
 GSOS laws and their duals, coGSOS laws, both induce distributive laws of a monad over a comonad, and both are special cases of a common type of natural transformation; but for that common type, inducing a distributive law is undecidable even for concrete rule sets.
 
-Let $\Sigma$ be a signature functor with free monad $\Sigma^*$ and $B$ a behaviour functor with cofree comonad $B^\infty$ on sets. A *biGSOS law* is a natural transformation $\rho \colon \Sigma B^\infty \Rightarrow B\Sigma^*$. [GSOS laws](gsos-rules-as-natural-transformations.md) and coGSOS laws give biGSOS laws by composing with the evident injections and projections. A distributive law $\lambda \colon \Sigma^* B^\infty \Rightarrow B^\infty \Sigma^*$ *extends* $\rho$ if it agrees with $\rho$ on terms of depth one and behaviours of depth one; $\rho$ *induces* a distributive law if exactly one distributive law extends it. For stream systems ($BX = A \times X$) and for labelled transition systems ($BX = \mathcal{P}_\omega(A \times X)$), a rule specification is *mixed-GSOS* if every rule is a GSOS rule or a coGSOS rule and, for each operator, the rules defining it are all of one kind.
+Let $\Sigma$ be a signature functor with free monad $\Sigma^*$ and $B$ a behaviour functor with cofree comonad $B^\infty$ on sets. A *biGSOS law* is a natural transformation $\rho \colon \Sigma B^\infty \Rightarrow B\Sigma^*$. [GSOS laws](abstract-gsos-rule.md) and coGSOS laws give biGSOS laws by composing with the evident injections and projections. A distributive law $\lambda \colon \Sigma^* B^\infty \Rightarrow B^\infty \Sigma^*$ *extends* $\rho$ if it agrees with $\rho$ on terms of depth one and behaviours of depth one; $\rho$ *induces* a distributive law if exactly one distributive law extends it. For stream systems ($BX = A \times X$) and for labelled transition systems ($BX = \mathcal{P}_\omega(A \times X)$), a rule specification is *mixed-GSOS* if every rule is a [GSOS rule](gsos-rule.md) or a coGSOS rule and, for each operator, the rules defining it are all of one kind.
 
 **Theorem (Klin and Nachyła).**
 
@@ -14,12 +14,13 @@ The undecidability results reduce the termination problem for queue machines. Sm
 
 ## Depends on
 
-- [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
+- [GSOS rule](gsos-rule.md)
+- [Abstract GSOS rule](abstract-gsos-rule.md)
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)
 
 ## Proof depends on
 
-- [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
+- [Abstract GSOS rule](abstract-gsos-rule.md)
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)
 
 ## Expansion

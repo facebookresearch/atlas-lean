@@ -222,12 +222,6 @@ private lemma eq_add_mul_of_hasDerivAt_const (f : ℝ → ℝ) (c : ℝ)
     (by simp)
   exact h t ⟨ht, le_rfl⟩
 
-/-- A function with zero derivative on `t ≥ 0` is determined by its value at `0`. -/
-private lemma eq_of_hasDerivAt_zero (g : ℝ → ℝ)
-    (hg : ∀ t : ℝ, 0 ≤ t → HasDerivAt g 0 t) (hg0 : g 0 = 0)
-    (t : ℝ) (ht : 0 ≤ t) : g t = 0 := by
-  simpa [hg0] using eq_add_mul_of_hasDerivAt_const g 0 hg t ht
-
 /-- Zero-order integrated law (before depletion): `[A]₀ - kt`. -/
 def zeroOrderSol (A0 k : ℝ) (t : ℝ) : ℝ := A0 - k * t
 
@@ -293,8 +287,8 @@ theorem zeroOrderSol_halfLife (A0 k : ℝ) (hk : 0 < k) (hA0 : 0 < A0) :
   show A0 - k * (A0 / (2 * k)) = A0 / 2
   field_simp; ring
 
-/-- For `0 < k` and `0 < A0` the zero-order half-life time is unique. -/
-lemma zeroOrderSol_halfLife_unique (A0 k t : ℝ) (hk : 0 < k) (_hA0 : 0 < A0)
+/-- For `0 < k` and any real `A0` the zero-order half-life time is unique. -/
+lemma zeroOrderSol_halfLife_unique (A0 k t : ℝ) (hk : 0 < k)
     (h : zeroOrderSol A0 k t = A0 / 2) : t = A0 / (2 * k) := by
   have h2kpos : (0:ℝ) < 2 * k := by positivity
   rw [eq_div_iff (ne_of_gt h2kpos)]
@@ -343,7 +337,7 @@ theorem firstOrderSol_unique (A0 k : ℝ) (g : ℝ → ℝ)
 
 /-- First-order half-life for `0 < k`: `ln 2 / k`, from
 `CompartmentKinetics.amount_bolus_add_halfLife`. -/
-theorem firstOrderSol_halfLife (A0 k : ℝ) (hk : 0 < k) (_hA0 : 0 < A0) :
+theorem firstOrderSol_halfLife (A0 k : ℝ) (hk : 0 < k) :
     firstOrderSol A0 k (Real.log 2 / k) = A0 / 2 := by
   have h :=
     MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_bolus_add_halfLife hk.ne' A0 0
@@ -528,9 +522,9 @@ private lemma secondOrderAB_exp_bounds (A0 B0 k t : ℝ) (hk : 0 < k) (ht : 0 �
     exact Real.exp_le_one_iff.mpr
       (mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hnk h) ht)
 
-/-- For positive `A0`, `B0` and `k`, the `A + B` denominator stays nonzero for `t ≥ 0` when amounts
-differ. -/
-lemma secondOrderAB_denom_ne (A0 B0 k t : ℝ) (hA0 : 0 < A0) (_hB0 : 0 < B0)
+/-- For positive `A0` and `k` and arbitrary real `B0`, the `A + B` denominator stays nonzero for
+`t ≥ 0` when amounts differ. -/
+lemma secondOrderAB_denom_ne (A0 B0 k t : ℝ) (hA0 : 0 < A0)
     (hk : 0 < k) (hΔ : B0 - A0 ≠ 0) (ht : 0 ≤ t) :
     B0 - A0 * Real.exp (-k * (B0 - A0) * t) ≠ 0 := by
   rcases lt_or_gt_of_ne hΔ with hneg | hpos
@@ -567,7 +561,7 @@ terms with the sign of `[B]₀ - [A]₀`. -/
 lemma secondOrderABSolB_pos (A0 B0 k t : ℝ) (hA0 : 0 < A0) (hB0 : 0 < B0) (hk : 0 < k)
     (hΔ : B0 - A0 ≠ 0) (ht : 0 ≤ t) : 0 < secondOrderABSolB A0 B0 k t := by
   rcases lt_or_gt_of_ne hΔ with hneg | hpos
-  · have hM := secondOrderAB_denom_ne A0 B0 k t hA0 hB0 hk hΔ ht
+  · have hM := secondOrderAB_denom_ne A0 B0 k t hA0 hk hΔ ht
     have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).1 hneg
     have key : secondOrderABSolB A0 B0 k t
         = (B0 - A0) * B0 / (B0 - A0 * Real.exp (-k * (B0 - A0) * t)) := by
@@ -671,7 +665,6 @@ theorem secondOrderABSol_unique (A0 B0 k : ℝ) (gA gB : ℝ → ℝ)
     (hA0 : 0 < A0) (hB0 : 0 < B0) (hk : 0 < k) (hΔ : B0 - A0 ≠ 0)
     (hgA : ∀ t : ℝ, 0 ≤ t → HasDerivAt gA (-k * gA t * gB t) t)
     (hgB : ∀ t : ℝ, 0 ≤ t → HasDerivAt gB (-k * gA t * gB t) t)
-    (_hposA : ∀ t : ℝ, 0 ≤ t → 0 < gA t)
     (hposB : ∀ t : ℝ, 0 ≤ t → 0 < gB t)
     (hgA0 : gA 0 = A0) (hgB0 : gB 0 = B0)
     (t : ℝ) (ht : 0 ≤ t) : gA t = secondOrderABSolA A0 B0 k t := by
@@ -731,7 +724,7 @@ theorem secondOrderABSol_unique (A0 B0 k : ℝ) (gA gB : ℝ → ℝ)
           / (1 - (A0 / B0) * Real.exp (-k * (B0 - A0) * s))
         = secondOrderABSolA A0 B0 k s := by
       have hM : B0 - A0 * Real.exp (-k * (B0 - A0) * s) ≠ 0 :=
-        secondOrderAB_denom_ne A0 B0 k s hA0 hB0 hk hΔ hs
+        secondOrderAB_denom_ne A0 B0 k s hA0 hk hΔ hs
       show (A0 / B0) * Real.exp (-k * (B0 - A0) * s) * (B0 - A0)
           / (1 - (A0 / B0) * Real.exp (-k * (B0 - A0) * s))
         = A0 * (B0 - A0) * Real.exp (-k * (B0 - A0) * s)
@@ -850,7 +843,7 @@ theorem halfLife_correct (m : RateModel) (A0 k : ℝ) (hk : 0 < k) (hA0 : 0 < A0
     m.sol A0 k (halfLife m k A0) = A0 / 2 := by
   cases m
   · exact zeroOrderSol_halfLife A0 k hk hA0
-  · exact firstOrderSol_halfLife A0 k hk hA0
+  · exact firstOrderSol_halfLife A0 k hk
   · exact secondOrderAASol_halfLife A0 k hk hA0
   · exact secondOrderABEqualSol_halfLife A0 k hk hA0
 
@@ -972,7 +965,7 @@ lemma pfo_error_bound (A0 B0 k t : ℝ) (hA0 : 0 < A0) (hB0 : 0 < B0)
   have hE0 : (0:ℝ) < Real.exp (-k * (B0 - A0) * t) := Real.exp_pos _
   have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).2 hΔ.le
   have hM : B0 - A0 * Real.exp (-k * (B0 - A0) * t) ≠ 0 :=
-    secondOrderAB_denom_ne A0 B0 k t hA0 hB0 hk hΔne ht
+    secondOrderAB_denom_ne A0 B0 k t hA0 hk hΔne ht
   have h1mrE : (0:ℝ) < 1 - (A0 / B0) * Real.exp (-k * (B0 - A0) * t) := by
     have hle : (A0 / B0) * Real.exp (-k * (B0 - A0) * t) ≤ (A0 / B0) * 1 :=
       mul_le_mul_of_nonneg_left hE1 (le_of_lt hr0)

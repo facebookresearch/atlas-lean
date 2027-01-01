@@ -21,10 +21,15 @@ The outputs are the modes $\mathfrak h_{\ell m}(u)$, the radiated energy and lin
 
 ## Depends on
 
+
 - [Einstein field equation with matter and cosmological constant](../general-relativity-foundations/einstein-equation-with-matter.md): the field equation of item 1, here in its vacuum case $\mathrm{Ric}(g) = 0$ with $\Lambda = 0$ and $T = 0$
 - [Choquet-Bruhat–Geroch maximal globally hyperbolic development](../../relativity-and-mathematical-physics/causal-hierarchy-and-einstein-cauchy-problem/choquet-bruhat-geroch-maximal-globally-hyperbolic-development.md)
 - [Vacuum Einstein constraint equations on a spacelike slice](../../relativity-and-mathematical-physics/causal-hierarchy-and-einstein-cauchy-problem/einstein-constraint-equations.md)
 - [Asymptotically flat manifolds and ADM mass](../../relativity-and-mathematical-physics/positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md)
+- [Maximal conformally flat vacuum constraint system](maximal-vacuum-conformal-constraints.md)
+- [Bowen–York conformal extrinsic curvature](bowen-york-conformal-curvature.md)
+- [Brandt–Brügmann puncture Hamiltonian problem](puncture-hamiltonian-problem.md)
+- [Newman–Penrose scalar Ψ₄ in a sphere-adapted tetrad](newman-penrose-psi-four.md)
 
 ## Proof depends on
 
@@ -32,7 +37,13 @@ None.
 
 ## Expansion
 
-This node is to be broken down: the existence of a maximal globally hyperbolic development does not by itself establish a global waveform or late-time convergence to Kerr. Waveforms for specified binary initial data are computed numerically. Pages a good expansion adds: the conformal method; Bowen–York and puncture data; local well-posedness of the vacuum Einstein equations in harmonic gauge (Choquet-Bruhat); propagation of the constraints under the evolution; the Newman–Penrose scalar $\Psi_4$ and its relation to the transverse-traceless strain in the far zone, connecting to [plane gravitational waves in linearized gravity](../plane-gravitational-waves-in-linearized-gravity.md); the flux formulas for energy and momentum; and the convergence and error-budget conventions of numerical evolutions. Its outputs feed the [radiated energy balance](radiated-energy-and-remnant-mass-bound.md) and the [ringdown model](damped-kerr-ringdown-model.md); its input regime begins where the [leading-order chirp](leading-order-quadrupole-chirp.md) ceases to apply.
+The maximal globally hyperbolic development does not by itself guarantee a global waveform or late-time convergence to Kerr. For specified binary initial data, waveforms are computed numerically.
+
+The initial-data definitions specify the maximal conformally flat vacuum ansatz, the Bowen–York tensor, and the puncture Hamiltonian problem. Separate steps are the conformal method beyond that specialization, verification that the Bowen–York tensor and its superposition solve the flat momentum constraint, and puncture solvability and the asymptotically flat ends. On the evolution side, separate local well-posedness for the vacuum Einstein equations in harmonic gauge from propagation of the constraints under the evolution.
+
+The sphere-adapted scalar definition fixes the curvature contraction. The far-zone relation to transverse-traceless strain, including the connection to plane gravitational waves in linearized gravity, is a separate step. So are the outgoing energy and linear-momentum flux formulas. For numerical evolutions, specify convergence diagnostics and how the error budget accounts for resolution, extraction radius, and contamination from the initial data.
+
+The outputs feed the [radiated energy balance](radiated-energy-and-remnant-mass-bound.md) and the [ringdown model](damped-kerr-ringdown-model.md). The strong-field input regime begins where the [leading-order chirp](leading-order-quadrupole-chirp.md) ceases to apply.
 
 ## Sources
 

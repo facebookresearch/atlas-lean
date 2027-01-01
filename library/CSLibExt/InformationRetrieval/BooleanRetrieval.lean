@@ -133,29 +133,24 @@ theorem evalIndex_buildIndex_eq_evalSet {N : ℕ} {α : Type*} [DecidableEq α]
     simp [BoolQuery.evalIndex, BoolQuery.evalSet, ih₁, ih₂]
   | not _ ih => simp [BoolQuery.evalIndex, BoolQuery.evalSet, ih]
 
-/-- Linear size bound for a union of two postings lists. -/
-theorem card_postings_union_le {N : ℕ} {xs ys : List (Fin N)}
-    (hx : xs.Nodup) (hy : ys.Nodup) :
-    (xs.toFinset ∪ ys.toFinset).card ≤ xs.length + ys.length := by
-  have h := Finset.card_union_le xs.toFinset ys.toFinset
-  rwa [List.toFinset_card_of_nodup hx, List.toFinset_card_of_nodup hy] at h
+/-- Linear size bound for a union of two postings lists (no `Nodup` hypotheses needed). -/
+theorem card_postings_union_le {N : ℕ} {xs ys : List (Fin N)} :
+    (xs.toFinset ∪ ys.toFinset).card ≤ xs.length + ys.length :=
+  (Finset.card_union_le xs.toFinset ys.toFinset).trans
+    (Nat.add_le_add xs.toFinset_card_le ys.toFinset_card_le)
 
-/-- Linear size bound for an intersection of two postings lists. -/
-theorem card_postings_inter_le {N : ℕ} {xs ys : List (Fin N)}
-    (hx : xs.Nodup) (_hy : ys.Nodup) :
+/-- Linear size bound for an intersection of two postings lists (no `Nodup` hypotheses needed). -/
+theorem card_postings_inter_le {N : ℕ} {xs ys : List (Fin N)} :
     (xs.toFinset ∩ ys.toFinset).card ≤ xs.length + ys.length := by
   have hsub : xs.toFinset ∩ ys.toFinset ⊆ xs.toFinset := Finset.inter_subset_left
-  have hcard := Finset.card_le_card hsub
-  rw [List.toFinset_card_of_nodup hx] at hcard
+  have hcard := (Finset.card_le_card hsub).trans xs.toFinset_card_le
   omega
 
-/-- Linear size bound for a difference of two postings lists. -/
-theorem card_postings_diff_le {N : ℕ} {xs ys : List (Fin N)}
-    (hx : xs.Nodup) (_hy : ys.Nodup) :
+/-- Linear size bound for a difference of two postings lists (no `Nodup` hypotheses needed). -/
+theorem card_postings_diff_le {N : ℕ} {xs ys : List (Fin N)} :
     (xs.toFinset \ ys.toFinset).card ≤ xs.length + ys.length := by
   have hsub : xs.toFinset \ ys.toFinset ⊆ xs.toFinset := Finset.sdiff_subset
-  have hcard := Finset.card_le_card hsub
-  rw [List.toFinset_card_of_nodup hx] at hcard
+  have hcard := (Finset.card_le_card hsub).trans xs.toFinset_card_le
   omega
 
 end Cslib.InformationRetrieval

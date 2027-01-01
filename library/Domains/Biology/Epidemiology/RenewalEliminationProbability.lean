@@ -253,7 +253,18 @@ def window (k s : ℕ) : Finset ℕ :=
 def extendHistory {j : ℕ} (x : Π _ : Iic j, ℕ) : ℕ → ℕ :=
   fun u => if h : u ≤ j then x ⟨u, mem_Iic.2 h⟩ else 0
 
--- The curve that is `I` up to day `s` and `0` after.
+/-- **Incidence curve extended by zeros.** For an incidence curve $I$ and a day $s$, the curve that
+equals $I$ on the days $u \le s$ and $0$ on the days $u > s$: the observed curve followed by the
+hypothesized zeros $I_{s+1} = I_{s+2} = \cdots = 0$.
+
+Source: as defined on the repository page
+`elimination-probability-under-a-renewal-model-with-gamma-posterior.md` in the folder
+`end-of-epidemic-declaration/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/`
+`inference-from-surveillance-data/`, which credits [K. V. Parag, C. A. Donnelly, R. Jha and
+R. N. Thompson, *An exact method for quantifying the reliability of end-of-epidemic declarations in
+real time*][parag2020exact] (Methods (Eqs. (1)–(2)) and Results (Eqs. (5)–(7), Theorem 1))
+(not read; unverified). -/
 def zeroExtend (I : ℕ → ℕ) (s : ℕ) : ℕ → ℕ :=
   fun u => if u ≤ s then I u else 0
 
@@ -286,14 +297,44 @@ noncomputable def posteriorShape (I : ℕ → ℕ) (s : ℕ) : ℝ :=
 noncomputable def posteriorScale (I : ℕ → ℕ) (s : ℕ) : ℝ :=
   (M.c + ∑ u ∈ window M.k s, totalInfectiousness M.w I u)⁻¹
 
--- The parameter `p = Λ_{s+1} β_{τ(s)} / (1 + Λ_{s+1} β_{τ(s)})` of the negative binomial
--- predictive, whose zero class is `(1 - p) ^ α_{τ(s)}`.
+/-- **Parameter of the negative binomial predictive.** For an incidence curve $I$ and a day $s$, the
+parameter $p = \Lambda_{s+1} \beta_{\tau(s)} / (1 + \Lambda_{s+1} \beta_{\tau(s)})$ of the one-step
+posterior predictive $\mathrm{NB}(\alpha_{\tau(s)}, p)$ of the count of day $s + 1$, where
+$\Lambda_{s+1}$ is the total infectiousness of day $s + 1$ and $\alpha_{\tau(s)}$ and
+$\beta_{\tau(s)}$ are the shape and the scale of the gamma posterior of the reproduction number over
+the look-back window $\tau(s)$.
+
+Allowing days $s < k$, where the look-back window is cut at day $1$, is introduced here; the days
+$s \ge k$, whose windows $\tau(s) = \{s - k + 1, \dots, s\}$ have $k$ days, are the intended ones.
+
+Source: as defined on the repository page
+`elimination-probability-under-a-renewal-model-with-gamma-posterior.md` in the folder
+`end-of-epidemic-declaration/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/`
+`inference-from-surveillance-data/`, which credits [K. V. Parag, C. A. Donnelly, R. Jha and
+R. N. Thompson, *An exact method for quantifying the reliability of end-of-epidemic declarations in
+real time*][parag2020exact] (Methods (Eqs. (1)–(2)) and Results (Eqs. (5)–(7), Theorem 1))
+(not read; unverified). -/
 noncomputable def predictiveProb (I : ℕ → ℕ) (s : ℕ) : ℝ :=
   totalInfectiousness M.w I (s + 1) * M.posteriorScale I s /
     (1 + totalInfectiousness M.w I (s + 1) * M.posteriorScale I s)
 
--- The factor `(1 + Î_{j+1} / α_{τ(j)}) ^ (-α_{τ(j)})` of day `j` for a curve `J`, with
--- `Î_{j+1} = Λ_{j+1} α_{τ(j)} β_{τ(j)}`.
+/-- **Factor of the elimination probability.** For an incidence curve $J$ and a day $j$, the factor
+$(1 + \hat I_{j+1} / \alpha_{\tau(j)})^{-\alpha_{\tau(j)}}$, with
+$\hat I_{j+1} = \Lambda_{j+1} \alpha_{\tau(j)} \beta_{\tau(j)}$ the mean of the one-step posterior
+predictive, all computed from $J$.
+
+Allowing days $j < k$, where the look-back window is cut at day $1$, is introduced here; the days
+$j \ge k$, whose windows $\tau(j) = \{j - k + 1, \dots, j\}$ have $k$ days, are the intended ones.
+
+Source: as defined on the repository page
+`elimination-probability-under-a-renewal-model-with-gamma-posterior.md` in the folder
+`end-of-epidemic-declaration/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/`
+`inference-from-surveillance-data/`, which credits [K. V. Parag, C. A. Donnelly, R. Jha and
+R. N. Thompson, *An exact method for quantifying the reliability of end-of-epidemic declarations in
+real time*][parag2020exact] (Methods (Eqs. (1)–(2)) and Results (Eqs. (5)–(7), Theorem 1))
+(not read; unverified). -/
 noncomputable def eliminationFactor (J : ℕ → ℕ) (j : ℕ) : ℝ :=
   (1 + totalInfectiousness M.w J (j + 1) * (M.posteriorShape J j * M.posteriorScale J j) /
     M.posteriorShape J j) ^ (-M.posteriorShape J j)

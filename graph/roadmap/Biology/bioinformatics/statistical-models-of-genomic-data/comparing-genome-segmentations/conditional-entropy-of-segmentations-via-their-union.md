@@ -1,27 +1,27 @@
 # Conditional entropy of segmentations via their union
 
-**Setting.** A segmentation $P$ of a sequence of length $N$ (for example a genomic region split into coding/non-coding stretches or isochores) is a partition of the positions $\{1,\dots,N\}$ into $k_P$ contiguous segments $\bar p_1,\dots,\bar p_{k_P}$, given by boundaries $0=p_0<p_1<\dots<p_{k_P}=N$. Choosing a position uniformly at random makes each segment an event with $\Pr(\bar p_i)=|\bar p_i|/N$. The entropy of $P$ is
+Let $n \ge 1$. A segmentation $P$ of the positions $0, 1, \dots, n-1$ is given by its block lengths, an ordered list $(\ell_1, \dots, \ell_k)$ of positive integers with $\ell_1 + \dots + \ell_k = n$. Its block $i$ is the set of positions $t$ with $\ell_1 + \dots + \ell_{i-1} \le t < \ell_1 + \dots + \ell_i$, so the blocks are nonempty, contiguous, in order, and cover every position (position $t$ is position $t+1$ in one-based numbering). Its boundary set is $\{0,\ \ell_1,\ \ell_1 + \ell_2,\ \dots,\ n\}$; it contains both endpoints $0$ and $n$ and determines $P$.
 
-$$H(P)=-\sum_{i=1}^{k_P}\Pr(\bar p_i)\log\Pr(\bar p_i)\le \log N ,$$
+Sample one position $X$ uniformly from the $n$ positions, and write $P(X)$ for the index of the block of $P$ that contains it. The [segment law](../../../../InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/segment-law.md) of $P$ is the law of $P(X)$, so a block is chosen with probability its length divided by $n$, not uniformly among blocks. The [entropy](../../../../InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/entropy.md) of $P$ is the Shannon entropy of $P(X)$ in bits,
 
-and for a second segmentation $Q$ the conditional entropy of $P$ given $Q$ is
+$$H(P) = -\sum_{i} \Pr[P(X) = i]\,\log_2 \Pr[P(X) = i].$$
 
-$$H(P\mid Q)=-\sum_{j=1}^{k_Q}\sum_{i=1}^{k_P}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i\mid \bar q_j),$$
+For a second segmentation $Q$ of the same $n$ positions, read both labels at the same position $X$: the [joint law](../../../../InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/joint-law.md) is the law of the pair $(Q(X), P(X))$. The [conditional entropy](../../../../InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/conditional.md) of $P$ given $Q$, in bits, is
 
-the expected information needed to identify the segment of $P$ containing a random position once its segment of $Q$ is known.
+$$H(P \mid Q) = -\sum_{j} \sum_{i} \Pr[Q(X) = j,\ P(X) = i]\,\log_2 \frac{\Pr[Q(X) = j,\ P(X) = i]}{\Pr[Q(X) = j]},$$
 
-**Lemma (union formula).** Let $U=P\cup Q$ be the segmentation whose boundaries are all boundaries of $P$ or of $Q$. Then
+where a term whose joint probability is $0$ is $0$.
 
-$$H(P\mid Q)=H(U)-H(Q).$$
+Let $U$ be the [common refinement](../../../../InformationTheory/entropy-and-mutual-information/entropy-of-interval-segmentations/refinement.md) of $P$ and $Q$: the segmentation of the same $n$ positions whose boundary set is the union of the boundary sets of $P$ and $Q$, endpoints included. Then
 
-Consequently $H(P\mid Q)$ and $H(Q\mid P)$ can be computed in $O(k_P+k_Q)$ time.
+$$H(P \mid Q) = H(U) - H(Q).$$
 
-**Asymmetry.** If $Q$ has a single segment then $H(P\mid Q)=H(P)$ while $H(Q\mid P)=0$; if $Q$ has $N$ singleton segments then $H(P\mid Q)=0$ while $H(Q\mid P)=\log N-H(P)$. Hence two segmentations should be called similar only when both conditional entropies are small; the entropy distance $D_H(P,Q)=H(P\mid Q)+H(Q\mid P)$ alone can be small for segmentations that differ substantially.
+This is an equality for every pair of segmentations of the same $n \ge 1$ positions; the case $n = 0$, with no position to sample, is excluded.
 
-## Expansion
+## Remarks
 
-The source's proof of Lemma 1 (Haiminen, Mannila and Terzi, Methods) reads (its mathematics typeset here): $H(P\mid Q)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i\mid\bar q_j)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)+\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\sum_{i=1}^{k_P}\Pr(\bar p_i,\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\Pr(\bar q_j)=H(U)-H(Q)$. The same section states that the algorithm runs in time $O(k_P+k_Q)$, and gives the two extreme examples.
+**Largest entropy and extreme cases.** Always $H(P) \le \log_2 n$, with equality when every block of $P$ is a single position. If $Q$ has only one block, then $U = P$ and $H(Q) = 0$, so $H(P \mid Q) = H(P)$: knowing the block of $Q$ says nothing about the block of $P$. In the other direction $H(Q \mid P) = 0$ for every $P$. If instead every block of $Q$ is a single position, then $U = Q$, so $H(P \mid Q) = 0$ and $H(Q \mid P) = \log_2 n - H(P)$. These are the bound and the examples that Haiminen, Mannila and Terzi (2007) discuss around their Lemma 1 (Methods, "Comparing segmentations"). They therefore call two segmentations similar only when both conditional entropies are small. They add, without proof, that the lemma lets both conditional entropies be computed in time linear in the numbers of blocks, and that the sum $H(P \mid Q) + H(Q \mid P)$ can be small for quite different segmentations. Neither claim is part of the statement above.
 
 ## Sources
 
-- N. Haiminen, H. Mannila, E. Terzi, "Comparing segmentations by applying randomization techniques", BMC Bioinformatics 8:171 (2007), Methods (definitions of segmentation entropy and conditional entropy, Lemma 1, and the discussion of the entropy distance), <https://doi.org/10.1186/1471-2105-8-171>, PMCID: PMC1904250.
+- N. Haiminen, H. Mannila, E. Terzi, "Comparing segmentations by applying randomization techniques", BMC Bioinformatics 8:171 (2007), Methods, "Comparing segmentations": the definitions of segmentation entropy and conditional entropy, Lemma 1 and its proof, and the examples and discussion after it, <https://doi.org/10.1186/1471-2105-8-171>, PMCID: PMC1904250.

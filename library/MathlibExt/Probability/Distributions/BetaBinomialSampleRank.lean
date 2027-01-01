@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Probability.Independence.Basic
 
+import Mathlib.Data.Fintype.Sort
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Order.Interval.Finset.Fin
 
@@ -349,42 +350,9 @@ theorem measurable_sampleRank {r : ℕ} (hr : 1 ≤ r) :
 private theorem exists_rankEquiv {ι : Type*} [Fintype ι] {n : ℕ} (hn : Fintype.card ι = n)
     {ω : ι → ℝ} (hω : Function.Injective ω) :
     ∃ e : ι ≃ Fin n, ∀ a b, ω a ≤ ω b ↔ e a ≤ e b := by
-  classical
-  have hcard : ∀ a, (univ.filter fun b => ω b < ω a).card < n := by
-    intro a
-    rw [← hn]
-    refine Finset.card_lt_card ⟨Finset.filter_subset _ _, fun h => ?_⟩
-    have := Finset.mem_filter.1 (h (Finset.mem_univ a))
-    exact lt_irrefl _ this.2
-  let f : ι → Fin n := fun a => ⟨(univ.filter fun b => ω b < ω a).card, hcard a⟩
-  have hlt : ∀ a b, ω a < ω b → f a < f b := by
-    intro a b hab
-    rw [Fin.lt_def]
-    refine Finset.card_lt_card ⟨fun c hc => ?_, fun h => ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      exact hc.trans hab
-    · have := Finset.mem_filter.1 (h (Finset.mem_filter.2 ⟨Finset.mem_univ a, hab⟩))
-      exact lt_irrefl _ this.2
-  have hiff : ∀ a b, ω a ≤ ω b ↔ f a ≤ f b := by
-    intro a b
-    constructor
-    · intro h
-      rcases h.lt_or_eq with h | h
-      · exact (hlt a b h).le
-      · rw [hω h]
-    · intro h
-      by_contra h'
-      push Not at h'
-      exact absurd h (not_le.2 (hlt b a h'))
-  have hinj : Function.Injective f := by
-    intro a b hab
-    by_contra hne
-    rcases lt_or_gt_of_ne (hω.ne hne) with h | h
-    · exact absurd hab (hlt a b h).ne
-    · exact absurd hab (hlt b a h).ne'
-  have hbij : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨hinj, by simp [hn]⟩
-  exact ⟨Equiv.ofBijective f hbij, hiff⟩
+  let := LinearOrder.lift' ω hω
+  let e := (monoEquivOfFin ι hn).symm
+  exact ⟨e.toEquiv, fun _ _ => e.le_iff_le.symm⟩
 
 /-- The sample rank of a labelling `τ` of the pooled positions by the scores. -/
 private noncomputable def rankCount (r : ℕ) (τ : Fin (m + 1) ⊕ Fin N ≃ Fin (m + 1 + N)) : ℕ :=

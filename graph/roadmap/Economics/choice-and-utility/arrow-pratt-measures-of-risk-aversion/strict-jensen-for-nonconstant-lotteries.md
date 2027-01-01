@@ -8,12 +8,6 @@ $$
 
 In particular, the inequality is strict if $X$ is not almost surely constant.
 
-## Depends on
-
-- [Expected value of a random variable](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Jensen's inequality for concave utility on an interval](jensen-for-concave-utility-on-an-interval.md)
-
 ## Sources
 
 - M. Schweizer and B. Kotlov, [*Mathematical Finance: Exercise Sheet 8*](https://metaphor.ethz.ch/x/2023/hs/401-4889-00L/ex/MF_Sheet_8_Solutions.pdf), ETH Zürich, Fall 2023, Solution 8.1(a), p. 1 (proof of the strict inequality for a nonconstant lottery; apply it to $-u$).

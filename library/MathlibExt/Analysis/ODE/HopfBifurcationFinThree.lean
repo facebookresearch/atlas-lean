@@ -1224,10 +1224,6 @@ private lemma contDiffAt_coeffs {A : ℝ → Matrix (Fin 3) (Fin 3) ℝ} {k : �
   have h20 := hA 2 0; have h21 := hA 2 1; have h22 := hA 2 2
   exact ⟨by fun_prop, by fun_prop, by fun_prop⟩
 
-private lemma continuousAt_matrix {A : ℝ → Matrix (Fin 3) (Fin 3) ℝ} {k : ℝ}
-    (hA : ∀ i j, ContinuousAt (fun k => A k i j) k) : ContinuousAt A k :=
-  continuousAt_pi.2 fun i => continuousAt_pi.2 fun j => hA i j
-
 
 private lemma continuousAt_mulVec' {A : ℝ → Matrix (Fin 3) (Fin 3) ℝ} {w : ℝ → Fin 3 → ℝ} {k : ℝ}
     (hA : ∀ i j, ContinuousAt (fun k => A k i j) k) (hw : ContinuousAt w k) :

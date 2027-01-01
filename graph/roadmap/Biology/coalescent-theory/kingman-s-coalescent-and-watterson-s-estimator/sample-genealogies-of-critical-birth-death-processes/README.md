@@ -20,3 +20,7 @@ Genealogies of samples from critical branching populations, conditioned on sampl
 - [Moments of coalescence times with an infinite origin](moments-of-infinite-origin-coalescence-times.md)
 - [Finiteness of coalescence-time moments with a random origin](finiteness-of-random-origin-coalescence-time-moments.md)
 - [Moments of coalescence times with a uniform origin prior](moments-of-uniform-origin-coalescence-times.md)
+- [Vague convergence of infinite-origin mean measures](infinite-origin-mean-measure-limit.md)
+- [Poisson limit of infinite-origin sample genealogies](infinite-origin-poisson-limit.md)
+- [Density of the reciprocal of an exponential sum](reciprocal-exponential-sum-density.md)
+- [Inverse-gamma limit of the posterior origin time](posterior-origin-limit.md)

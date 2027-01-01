@@ -57,5 +57,4 @@ example :
     (fun _ => measurable_const)
     (fun _ _ => ⟨le_rfl, zero_le_one⟩)
     (fun _ => by simp [zeroMech])
-    (fun _ _ _ => by simp [zeroMech])
     (fun i s _ t _ => by simp [interimAlloc, interimPayment, zeroMech, truthfulUtility])

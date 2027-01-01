@@ -1,8 +1,9 @@
 # Tractable conjunctive queries
 
 - [Treewidth of a conjunctive query](treewidth-of-a-conjunctive-query.md)
-- [Conjunctive queries of bounded treewidth are evaluable in polynomial time](bounded-treewidth-cqs-are-evaluable-in-polynomial-time.md)
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [Constructing tree decompositions of bounded-treewidth conjunctive queries](constructing-tree-decompositions-of-bounded-treewidth-cqs.md)
+- [Acyclic guard reduction from a tree decomposition](acyclic-guard-reduction-from-a-tree-decomposition.md)
+- [Conjunctive queries of bounded treewidth are evaluable in polynomial time](bounded-treewidth-cq-evaluation-in-polynomial-time.md)
 - [Generalized hypertreewidth at most one is acyclicity](generalized-hypertreewidth-one-is-acyclicity.md)
 - [The k-consistency procedure for Boolean conjunctive queries](k-consistency-procedure.md)
 - [Conjunctive queries of bounded generalized hypertreewidth are evaluable in polynomial time](bounded-ghw-cqs-are-evaluable-in-polynomial-time.md)
@@ -13,6 +14,9 @@
 - [Deciding generalized hypertreewidth at most k is NP-complete](deciding-generalized-hypertreewidth-at-most-k-is-np-complete.md)
 - [No polynomial-time algorithm computes width-k generalized hypertree decompositions unless P = NP](no-polynomial-time-algorithm-for-width-k-ghd.md)
 - [Bounded arity makes treewidth and generalized hypertreewidth equivalent for Boolean queries](bounded-arity-treewidth-and-generalized-hypertreewidth.md)
+- [Database encoding k-Clique along a grid minor of a query](clique-encoding-database-along-a-grid-minor.md)
+- [A core holds in the clique-encoding database exactly when the graph has a k-clique](clique-encoding-database-is-correct.md)
+- [Evaluation is $\mathrm{W}\lbrack 1\rbrack$-hard for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md)
 - [Grohe's characterization of tractable classes of conjunctive queries](grohe-characterization-of-tractable-cq-classes.md)
 - [Constraint satisfaction instances and their hypergraphs](constraint-satisfaction-instances-and-their-hypergraphs.md)
 - [Fractional hypertree decompositions and width](fractional-hypertree-decompositions-and-width.md)

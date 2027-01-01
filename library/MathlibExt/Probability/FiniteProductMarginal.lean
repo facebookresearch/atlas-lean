@@ -118,11 +118,6 @@ theorem marginalAt_sub [AddCommGroup R] (s : Finset ι) (p q : (∀ i, X i) → 
   funext x
   simp [marginalAt, sum_sub_distrib]
 
-theorem marginalAt_nonneg [AddCommMonoid R] [PartialOrder R] [IsOrderedAddMonoid R]
-    {p : (∀ i, X i) → R} (hp : ∀ x, 0 ≤ p x) (s : Finset ι) (x : ∀ i, X i) :
-    0 ≤ marginalAt s p x :=
-  Finset.sum_nonneg fun y _ => hp y
-
 section CommSemiring
 
 variable [CommSemiring R]

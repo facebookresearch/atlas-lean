@@ -24,3 +24,5 @@ How many edges or copies of a subgraph a graph can have while avoiding a forbidd
 - [Saturation number of cliques](complete-graph-saturation/README.md)
 - [Balanced blow-ups of the pentagon and their extremality](pentagon-blowup/README.md)
 - [Sauer–Spencer packing theorem](sauer-spencer/README.md)
+- [Simple graphs with edge-disjoint triangles](simple-graphs-with-edge-disjoint-triangles/README.md)
+- [The Ruzsa–Szemerédi triangle count](the-ruzsa-szemer-di-triangle-count/README.md)

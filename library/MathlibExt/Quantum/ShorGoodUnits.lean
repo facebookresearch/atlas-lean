@@ -34,20 +34,16 @@ Computation and Quantum Information, Section 5.3.
 -/
 
 open Finset
+
+private theorem two_dvd_of_pow_succ_dvd_mul {j m : ℕ} (h : 2 ^ (j + 1) ∣ 2 ^ j * m) : 2 ∣ m := by
+  rw [pow_succ] at h
+  exact (Nat.mul_dvd_mul_iff_left (Nat.two_pow_pos j)).mp h
+
 /-- Every positive natural has an exact 2-adic level. -/
 private theorem two_level_exists {n : ℕ} (hn : n ≠ 0) :
     ∃ j, 2 ^ j ∣ n ∧ ¬ 2 ^ (j + 1) ∣ n := by
   obtain ⟨k, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hn
-  refine ⟨k, dvd_mul_right _ _, ?_⟩
-  rw [pow_succ]
-  intro h
-  obtain ⟨t, ht⟩ := h
-  have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
-  have hm2 : m = 2 * t := by
-    have h' : 2 ^ k * m = 2 ^ k * (2 * t) := by rw [ht]; ring
-    exact Nat.mul_left_cancel hpos h'
-  have h2 : 2 ∣ m := ⟨t, hm2⟩
-  exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h2)
+  exact ⟨k, dvd_mul_right _ _, fun h => hm.not_two_dvd_nat (two_dvd_of_pow_succ_dvd_mul h)⟩
 
 /-- A power of two divides an lcm iff it divides one of the sides. -/
 private theorem two_pow_dvd_lcm_iff {a b k : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
@@ -69,7 +65,7 @@ private theorem two_pow_dvd_lcm_iff {a b k : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) 
     exact ⟨fun hk => Or.inl hk, fun h' => h'.elim id (fun hh => le_trans hh h)⟩
 
 /-- `-1 ≠ 1` in units of `ZMod n` when `n ∤ 2`. -/
-private theorem units_neg_one_ne_one {n : ℕ} [NeZero n] (h2 : ¬ n ∣ 2) :
+private theorem units_neg_one_ne_one {n : ℕ} (h2 : ¬ n ∣ 2) :
     (-1 : (ZMod n)ˣ) ≠ 1 := by
   intro h
   have hv : ((-1 : (ZMod n)ˣ) : ZMod n) = 1 := by rw [h]; simp
@@ -235,17 +231,8 @@ private theorem two_dvd_cofactor {a c j : ℕ}
     (h : 2 ^ j ∣ a ∧ ¬ 2 ^ (j + 1) ∣ a)
     (hd : 2 ^ (j + 1) ∣ a * c) : 2 ∣ c := by
   obtain ⟨o, ho, hoodd⟩ := two_level_cofactor_odd h
-  have hd2 : 2 ^ j * 2 ∣ 2 ^ j * (o * c) := by
-    have hd' : 2 ^ j * 2 ∣ 2 ^ j * o * c := by
-      rw [pow_succ, ho] at hd
-      exact hd
-    rwa [mul_assoc] at hd'
-  obtain ⟨t, ht⟩ := hd2
-  have hpos : 0 < 2 ^ j := pow_pos (by norm_num) j
-  have hoc : o * c = 2 * t := by
-    have h' : 2 ^ j * (o * c) = 2 ^ j * (2 * t) := by rw [ht]; ring
-    exact Nat.mul_left_cancel hpos h'
-  have hev : Even (o * c) := ⟨t, by rw [hoc, two_mul]⟩
+  rw [ho, mul_assoc] at hd
+  have hev : Even (o * c) := even_iff_two_dvd.mpr (two_dvd_of_pow_succ_dvd_mul hd)
   rcases Nat.even_or_odd c with hevc | hoc'
   · exact even_iff_two_dvd.mp hevc
   · exfalso
@@ -407,14 +394,11 @@ private theorem odd_dvd_of_dvd_pred {t s m d : ℕ} (hpm : t = 2 ^ s * m)
   exact Nat.Coprime.dvd_of_dvd_mul_left hcop' h1
 
 /-- Each exact 2-level occupies at most half of `(ZMod p)ˣ`. -/
-private theorem level_card_le {p : ℕ} [Fact p.Prime] (hp : p.Prime) {s m : ℕ}
+private theorem level_card_le {p : ℕ} [Fact p.Prime] {s m : ℕ}
     (hodd : Odd m) (hs : 1 ≤ s) (hpm : p - 1 = 2 ^ s * m) (j : ℕ) :
     2 * (Finset.univ.filter (fun x : (ZMod p)ˣ =>
       2 ^ j ∣ orderOf x ∧ ¬ 2 ^ (j + 1) ∣ orderOf x)).card ≤ p - 1 := by
-  have hnpos : p ≠ 0 := hp.ne_zero
-  have hcard : Fintype.card (ZMod p)ˣ = p - 1 := by
-    have h := @ZMod.card_units_eq_totient p ⟨hnpos⟩ inferInstance
-    rw [h, Nat.totient_prime hp]
+  have hcard := ZMod.card_units p
   have hmpos : 1 ≤ m := hodd.pos
   have hmodd2 : ¬ 2 ∣ m :=
     fun hd => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hd)
@@ -466,14 +450,7 @@ private theorem level_card_le {p : ℕ} [Fact p.Prime] (hp : p.Prime) {s m : ℕ
         have hne1 : x ^ (2 ^ j' * m) ≠ 1 := by
           intro hcon
           have hd : orderOf x ∣ 2 ^ j' * m := orderOf_dvd_iff_pow_eq_one.mpr hcon
-          have hd2 : 2 ^ (j' + 1) ∣ 2 ^ j' * m := dvd_trans hx.1 hd
-          have hd3 : 2 ^ j' * 2 ∣ 2 ^ j' * m := by rwa [pow_succ] at hd2
-          obtain ⟨t, ht⟩ := hd3
-          have hpos : 0 < 2 ^ j' := pow_pos (by norm_num) j'
-          have hm2 : m = 2 * t := by
-            have h' : 2 ^ j' * m = 2 ^ j' * (2 * t) := by rw [ht]; ring
-            exact Nat.mul_left_cancel hpos h'
-          exact hmodd2 ⟨t, hm2⟩
+          exact hmodd2 (two_dvd_of_pow_succ_dvd_mul (hx.1.trans hd))
         have hcase := sq_eq_one_units (x ^ (2 ^ j' * m)) h2e
         rcases hcase with h1 | h1
         · exact absurd h1 hne1
@@ -572,7 +549,7 @@ private theorem pair_good_iff {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
 
 /-- Counting a filter on a product by rows. -/
 private theorem card_filter_product_eq_sum {α β : Type*} [Fintype α] [Fintype β]
-    (Q : α × β → Prop) [DecidablePred Q] [∀ x, DecidablePred (fun y => Q (x, y))] :
+    (Q : α × β → Prop) [DecidablePred Q] :
     ((Finset.univ ×ˢ Finset.univ).filter Q).card =
       ∑ x : α, (Finset.univ.filter (fun y => Q (x, y))).card := by
   rw [Finset.card_filter, Finset.sum_product]
@@ -593,50 +570,20 @@ theorem shor_good_units {p q : ℕ} [NeZero (p * q)] (hp : p.Prime) (hq : q.Prim
   haveI : Fact p.Prime := ⟨hp⟩
   haveI : Fact q.Prime := ⟨hq⟩
   have hcop : p.Coprime q := (Nat.coprime_primes hp hq).mpr hpq
-  have hp3 : 3 ≤ p := by
-    have h2le := hp.two_le
-    omega
-  have hq3 : 3 ≤ q := by
-    have h2le := hq.two_le
-    omega
-  have hne_p : (-1 : (ZMod p)ˣ) ≠ 1 :=
-    @units_neg_one_ne_one p ⟨hp.ne_zero⟩ (fun hd => by
-      have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hd
-      omega)
-  have hne_q : (-1 : (ZMod q)ˣ) ≠ 1 :=
-    @units_neg_one_ne_one q ⟨hq.ne_zero⟩ (fun hd => by
-      have hle : q ≤ 2 := Nat.le_of_dvd (by norm_num) hd
-      omega)
-  obtain ⟨s, m, hmodd, hpm⟩ := Nat.exists_eq_two_pow_mul_odd (show p - 1 ≠ 0 by omega)
-  obtain ⟨t, n, hnodd, hqn⟩ := Nat.exists_eq_two_pow_mul_odd (show q - 1 ≠ 0 by omega)
-  have hpodd : Odd p := hp.odd_of_ne_two hp2
-  have hqodd : Odd q := hq.odd_of_ne_two hq2
-  have hs : 1 ≤ s := by
-    by_contra hcon
-    have hs0 : s = 0 := by omega
-    subst hs0
-    simp only [pow_zero, one_mul] at hpm
-    have hev : Even (p - 1) := by
-      obtain ⟨k, hk⟩ := hpodd
-      exact ⟨k, by omega⟩
-    have hevm : Even m := by rw [← hpm]; exact hev
-    exact (Nat.not_even_iff_odd.mpr hmodd) hevm
+  have hne {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : (-1 : (ZMod r)ˣ) ≠ 1 :=
+    units_neg_one_ne_one (by rwa [Nat.prime_dvd_prime_iff_eq hr Nat.prime_two])
+  have hne_p := hne hp hp2
+  have hne_q := hne hq hq2
+  obtain ⟨t, n, hnodd, hqn⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.sub_pos_of_lt hq.one_lt).ne'
   have ht : 1 ≤ t := by
     by_contra hcon
     have ht0 : t = 0 := by omega
     subst ht0
     simp only [pow_zero, one_mul] at hqn
-    have hev : Even (q - 1) := by
-      obtain ⟨k, hk⟩ := hqodd
-      exact ⟨k, by omega⟩
-    have hevn : Even n := by rw [← hqn]; exact hev
-    exact (Nat.not_even_iff_odd.mpr hnodd) hevn
-  have hcard_p : Fintype.card (ZMod p)ˣ = p - 1 := by
-    have h := @ZMod.card_units_eq_totient p ⟨hp.ne_zero⟩ inferInstance
-    rw [h, Nat.totient_prime hp]
-  have hcard_q : Fintype.card (ZMod q)ˣ = q - 1 := by
-    have h := @ZMod.card_units_eq_totient q ⟨hq.ne_zero⟩ inferInstance
-    rw [h, Nat.totient_prime hq]
+    rw [← hqn] at hnodd
+    exact (Nat.not_even_iff_odd.mpr hnodd) (hq.even_sub_one hq2)
+  have hcard_p := ZMod.card_units p
+  have hcard_q := ZMod.card_units q
   have hcardU : (Finset.univ.filter (fun a : (ZMod (p * q))ˣ =>
         Even (orderOf a) ∧ a ^ (orderOf a / 2) ≠ -1)).card =
       ((Finset.univ ×ˢ Finset.univ).filter (fun z : (ZMod p)ˣ × (ZMod q)ˣ =>
@@ -690,7 +637,7 @@ theorem shor_good_units {p q : ℕ} [NeZero (p * q)] (hp : p.Prime) (hq : q.Prim
       rw [hgood]
       exact not_not
     rw [hfib]
-    exact level_card_le hq hnodd ht hqn j1
+    exact level_card_le hnodd ht hqn j1
   have h2B : 2 * ((Finset.univ ×ˢ Finset.univ).filter (fun z : (ZMod p)ˣ × (ZMod q)ˣ =>
       ¬ (Even (orderOf z) ∧ z ^ (orderOf z / 2) ≠ -1))).card ≤ (p - 1) * (q - 1) := by
     rw [hB, Finset.mul_sum]

@@ -74,40 +74,12 @@ lemma PeriodicGraph.freeBufferedMeasure_fkg_cylinder
           (P.bufferedCylinder N B) <=
       (P.freeBufferedMeasure m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (P.bufferedCylinder N (A ∩ B)) := by
-  let A' := P.bufferedRestrictLE hNm ⁻¹' A
-  let B' := P.bufferedRestrictLE hNm ⁻¹' B
-  have hA' : IsIncreasing A' := fun _ _ hab ha =>
-    hA (P.monotone_bufferedRestrictLE hNm hab) ha
-  have hB' : IsIncreasing B' := fun _ _ hab hb =>
-    hB (P.monotone_bufferedRestrictLE hNm hab) hb
-  rw [P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) A,
-    P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) B,
-    P.freeBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) (A ∩ B)]
-  have hfkg := fkProb_positively_associated_events
-    (P.bufferedGraph m) hp hp1 hq hA' hB'
-  change
-    (∑ omega, A'.indicator (fun _ => (1 : Real)) omega *
-        fkProb (P.bufferedGraph m) p q omega) *
-      (∑ omega, B'.indicator (fun _ => (1 : Real)) omega *
-        fkProb (P.bufferedGraph m) p q omega) <=
-      ∑ omega, (A' ∩ B').indicator (fun _ => (1 : Real)) omega *
-        fkProb (P.bufferedGraph m) p q omega
-  calc
-    _ = (∑ omega, fkProb (P.bufferedGraph m) p q omega *
-          A'.indicator (fun _ => (1 : Real)) omega) *
-        (∑ omega, fkProb (P.bufferedGraph m) p q omega *
-          B'.indicator (fun _ => (1 : Real)) omega) := by
-      congr 1 <;> apply Finset.sum_congr rfl <;> intro omega homega <;>
-        exact mul_comm _ _
-    _ <= ∑ omega, fkProb (P.bufferedGraph m) p q omega *
-        (A' ∩ B').indicator (fun _ => (1 : Real)) omega := hfkg
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro omega homega
-      exact mul_comm _ _
+  simp only [P.freeBufferedMeasure_real_cylinder hNm hp hp1 (zero_lt_one.trans_le hq),
+    Set.preimage_inter]
+  simpa only [mul_comm (fkProb (P.bufferedGraph m) p q _)] using
+    fkProb_positively_associated_events (P.bufferedGraph m)
+      hp hp1 hq (hA.preimage (P.monotone_bufferedRestrictLE hNm))
+      (hB.preimage (P.monotone_bufferedRestrictLE hNm))
 
 lemma PeriodicGraph.wiredBufferedMeasure_fkg_cylinder
     (P : PeriodicGraph V) (N m : Nat) (hNm : N <= m)
@@ -120,43 +92,12 @@ lemma PeriodicGraph.wiredBufferedMeasure_fkg_cylinder
           (P.bufferedCylinder N B) <=
       (P.wiredBufferedMeasure m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (P.bufferedCylinder N (A ∩ B)) := by
-  let A' := P.bufferedRestrictLE hNm ⁻¹' A
-  let B' := P.bufferedRestrictLE hNm ⁻¹' B
-  have hA' : IsIncreasing A' := fun _ _ hab ha =>
-    hA (P.monotone_bufferedRestrictLE hNm hab) ha
-  have hB' : IsIncreasing B' := fun _ _ hab hb =>
-    hB (P.monotone_bufferedRestrictLE hNm hab) hb
-  rw [P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) A,
-    P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) B,
-    P.wiredBufferedMeasure_real_cylinder hNm hp hp1
-      (zero_lt_one.trans_le hq) (A ∩ B)]
-  have hfkg := wiredFkProb_positively_associated_events
-    (P.bufferedGraph m) (P.bufferedBoundary m) hp hp1 hq hA' hB'
-  change
-    (∑ omega, A'.indicator (fun _ => (1 : Real)) omega *
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega) *
-      (∑ omega, B'.indicator (fun _ => (1 : Real)) omega *
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega) <=
-      ∑ omega, (A' ∩ B').indicator (fun _ => (1 : Real)) omega *
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega
-  calc
-    _ = (∑ omega,
-          wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega *
-            A'.indicator (fun _ => (1 : Real)) omega) *
-        (∑ omega,
-          wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega *
-            B'.indicator (fun _ => (1 : Real)) omega) := by
-      congr 1 <;> apply Finset.sum_congr rfl <;> intro omega homega <;>
-        exact mul_comm _ _
-    _ <= ∑ omega,
-        wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q omega *
-          (A' ∩ B').indicator (fun _ => (1 : Real)) omega := hfkg
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro omega homega
-      exact mul_comm _ _
+  simp only [P.wiredBufferedMeasure_real_cylinder hNm hp hp1 (zero_lt_one.trans_le hq),
+    Set.preimage_inter]
+  simpa only [mul_comm (wiredFkProb (P.bufferedGraph m) (P.bufferedBoundary m) p q _)] using
+    wiredFkProb_positively_associated_events (P.bufferedGraph m) (P.bufferedBoundary m)
+      hp hp1 hq (hA.preimage (P.monotone_bufferedRestrictLE hNm))
+      (hB.preimage (P.monotone_bufferedRestrictLE hNm))
 
 /-! ## B. Infinite-volume FKG on cylinders and clopen events -/
 
@@ -196,6 +137,23 @@ lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_cylinder
     filter_upwards [eventually_ge_atTop N] with m hm
     exact P.wiredBufferedMeasure_fkg_cylinder N m hm hp hp1 hq hA hB
 
+omit [Countable V] in
+private lemma PeriodicGraph.exists_common_bufferedLevel_of_isClopen
+    (P : PeriodicGraph V) {A B : Set (ConfigSpace (Sym2 V))}
+    (hAcl : IsClopen A) (hBcl : IsClopen B) (hA : IsIncreasing A) (hB : IsIncreasing B) :
+    ∃ (N : ℕ) (S T : Set (ConfigSpace (Sym2 (P.BufferedVertex N)))),
+      A = P.bufferedCylinder N S ∧ B = P.bufferedCylinder N T ∧
+        IsIncreasing S ∧ IsIncreasing T := by
+  obtain ⟨FA, hFA⟩ := isClopen_dependsOn_finset A hAcl
+  obtain ⟨FB, hFB⟩ := isClopen_dependsOn_finset B hBcl
+  obtain ⟨N, hN⟩ := P.exists_bufferedLevel_edges (FA ∪ FB)
+  refine ⟨N, P.extendEdge (P.bufferedRadius N) ⁻¹' A, P.extendEdge (P.bufferedRadius N) ⁻¹' B,
+    ?_, ?_, hA.preimage (P.monotone_extendEdge _), hB.preimage (P.monotone_extendEdge _)⟩
+  · rw [ih_eq_cylinder_of_dependsOn FA hFA]
+    exact P.fullCylinder_eq_bufferedCylinder N FA _ fun e he => hN e (Finset.mem_union_left FB he)
+  · rw [ih_eq_cylinder_of_dependsOn FB hFB]
+    exact P.fullCylinder_eq_bufferedCylinder N FB _ fun e he => hN e (Finset.mem_union_right FA he)
+
 /-- The FKG inequality for increasing clopen events under the free buffered infinite-volume FK
 measure. Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_isClopen
@@ -207,39 +165,8 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_isClopen
     let mu := (P.freeBufferedInfiniteVolume hp hp1
       (zero_lt_one.trans_le hq) : Measure (ConfigSpace (Sym2 V)))
     mu.real A * mu.real B <= mu.real (A ∩ B) := by
-  classical
-  dsimp only
-  obtain ⟨FA, hFA⟩ := isClopen_dependsOn_finset A hAcl
-  obtain ⟨FB, hFB⟩ := isClopen_dependsOn_finset B hBcl
-  let F : Finset (Sym2 V) := FA ∪ FB
-  have hAdep : StatMech.DependsOn A (F : Set (Sym2 V)) :=
-    hFA.mono (by intro e he; exact Finset.mem_union_left FB he)
-  have hBdep : StatMech.DependsOn B (F : Set (Sym2 V)) :=
-    hFB.mono (by intro e he; exact Finset.mem_union_right FA he)
-  let SA := ih_section A F
-  let SB := ih_section B F
-  have hAcyl : A = cylinder F SA := ih_eq_cylinder_of_dependsOn F hAdep
-  have hBcyl : B = cylinder F SB := ih_eq_cylinder_of_dependsOn F hBdep
-  obtain ⟨N, hN⟩ := P.exists_bufferedLevel_edges F
-  let RA : Set (ConfigSpace (Sym2 (P.BufferedVertex N))) :=
-    P.extendEdge (P.bufferedRadius N) ⁻¹' cylinder F SA
-  let RB : Set (ConfigSpace (Sym2 (P.BufferedVertex N))) :=
-    P.extendEdge (P.bufferedRadius N) ⁻¹' cylinder F SB
-  have hRA : IsIncreasing RA := by
-    dsimp only [RA]
-    rw [← hAcyl]
-    exact fun omega eta home hmem => hA (P.monotone_extendEdge _ home) hmem
-  have hRB : IsIncreasing RB := by
-    dsimp only [RB]
-    rw [← hBcyl]
-    exact fun omega eta home hmem => hB (P.monotone_extendEdge _ home) hmem
-  have hAcyl' : A = P.bufferedCylinder N RA := by
-    rw [hAcyl]
-    exact P.fullCylinder_eq_bufferedCylinder N F SA hN
-  have hBcyl' : B = P.bufferedCylinder N RB := by
-    rw [hBcyl]
-    exact P.fullCylinder_eq_bufferedCylinder N F SB hN
-  rw [hAcyl', hBcyl']
+  obtain ⟨N, RA, RB, rfl, rfl, hRA, hRB⟩ :=
+    P.exists_common_bufferedLevel_of_isClopen hAcl hBcl hA hB
   simpa only [PeriodicGraph.bufferedCylinder, Set.preimage_inter] using
     P.freeBufferedInfiniteVolume_fkg_cylinder N hp hp1 hq hRA hRB
 
@@ -252,39 +179,8 @@ lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_isClopen
     let mu := (P.wiredBufferedInfiniteVolume hp hp1
       (zero_lt_one.trans_le hq) : Measure (ConfigSpace (Sym2 V)))
     mu.real A * mu.real B <= mu.real (A ∩ B) := by
-  classical
-  dsimp only
-  obtain ⟨FA, hFA⟩ := isClopen_dependsOn_finset A hAcl
-  obtain ⟨FB, hFB⟩ := isClopen_dependsOn_finset B hBcl
-  let F : Finset (Sym2 V) := FA ∪ FB
-  have hAdep : StatMech.DependsOn A (F : Set (Sym2 V)) :=
-    hFA.mono (by intro e he; exact Finset.mem_union_left FB he)
-  have hBdep : StatMech.DependsOn B (F : Set (Sym2 V)) :=
-    hFB.mono (by intro e he; exact Finset.mem_union_right FA he)
-  let SA := ih_section A F
-  let SB := ih_section B F
-  have hAcyl : A = cylinder F SA := ih_eq_cylinder_of_dependsOn F hAdep
-  have hBcyl : B = cylinder F SB := ih_eq_cylinder_of_dependsOn F hBdep
-  obtain ⟨N, hN⟩ := P.exists_bufferedLevel_edges F
-  let RA : Set (ConfigSpace (Sym2 (P.BufferedVertex N))) :=
-    P.extendEdge (P.bufferedRadius N) ⁻¹' cylinder F SA
-  let RB : Set (ConfigSpace (Sym2 (P.BufferedVertex N))) :=
-    P.extendEdge (P.bufferedRadius N) ⁻¹' cylinder F SB
-  have hRA : IsIncreasing RA := by
-    dsimp only [RA]
-    rw [← hAcyl]
-    exact fun omega eta home hmem => hA (P.monotone_extendEdge _ home) hmem
-  have hRB : IsIncreasing RB := by
-    dsimp only [RB]
-    rw [← hBcyl]
-    exact fun omega eta home hmem => hB (P.monotone_extendEdge _ home) hmem
-  have hAcyl' : A = P.bufferedCylinder N RA := by
-    rw [hAcyl]
-    exact P.fullCylinder_eq_bufferedCylinder N F SA hN
-  have hBcyl' : B = P.bufferedCylinder N RB := by
-    rw [hBcyl]
-    exact P.fullCylinder_eq_bufferedCylinder N F SB hN
-  rw [hAcyl', hBcyl']
+  obtain ⟨N, RA, RB, rfl, rfl, hRA, hRB⟩ :=
+    P.exists_common_bufferedLevel_of_isClopen hAcl hBcl hA hB
   simpa only [PeriodicGraph.bufferedCylinder, Set.preimage_inter] using
     P.wiredBufferedInfiniteVolume_fkg_cylinder N hp hp1 hq hRA hRB
 
@@ -377,14 +273,11 @@ lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_iInter_cylinder
         mu.real (iInter fun n => P.bufferedCylinder (N n) (B n)) <=
       mu.real ((iInter fun n => P.bufferedCylinder (N n) (A n)) ∩
         (iInter fun n => P.bufferedCylinder (N n) (B n))) := by
-  dsimp only
-  apply ih_harris_iInter_of_antitone _ _ _ hantiA hantiB
-  · exact fun n => P.bufferedCylinder_measurableSet (N n) (A n)
-  · exact fun n => P.bufferedCylinder_measurableSet (N n) (B n)
-  · intro n
-    simpa only [PeriodicGraph.bufferedCylinder, Set.preimage_inter] using
-      P.wiredBufferedInfiniteVolume_fkg_cylinder
-        (N n) hp hp1 hq (hA n) (hB n)
+  exact P.wiredBufferedInfiniteVolume_fkg_iInter_isClopen hp hp1 hq _ _
+    (fun n => P.bufferedCylinder_isClopen (N n) (A n))
+    (fun n => P.bufferedCylinder_isClopen (N n) (B n))
+    (fun n => P.bufferedCylinder_isIncreasing (N n) (hA n))
+    (fun n => P.bufferedCylinder_isIncreasing (N n) (hB n)) hantiA hantiB
 
 lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_iInter_cylinder
     (P : PeriodicGraph V) {p q : Real}
@@ -401,13 +294,10 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_iInter_cylinder
         mu.real (iInter fun n => P.bufferedCylinder (N n) (B n)) <=
       mu.real ((iInter fun n => P.bufferedCylinder (N n) (A n)) ∩
         (iInter fun n => P.bufferedCylinder (N n) (B n))) := by
-  dsimp only
-  apply ih_harris_iInter_of_antitone _ _ _ hantiA hantiB
-  · exact fun n => P.bufferedCylinder_measurableSet (N n) (A n)
-  · exact fun n => P.bufferedCylinder_measurableSet (N n) (B n)
-  · intro n
-    simpa only [PeriodicGraph.bufferedCylinder, Set.preimage_inter] using
-      P.freeBufferedInfiniteVolume_fkg_cylinder
-        (N n) hp hp1 hq (hA n) (hB n)
+  exact P.freeBufferedInfiniteVolume_fkg_iInter_isClopen hp hp1 hq _ _
+    (fun n => P.bufferedCylinder_isClopen (N n) (A n))
+    (fun n => P.bufferedCylinder_isClopen (N n) (B n))
+    (fun n => P.bufferedCylinder_isIncreasing (N n) (hA n))
+    (fun n => P.bufferedCylinder_isIncreasing (N n) (hB n)) hantiA hantiB
 
 end StatMech.FK.PeriodicPlanar

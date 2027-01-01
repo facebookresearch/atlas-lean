@@ -78,6 +78,12 @@ private def slice {n : ℕ} (ψ : Ket (Word (n + 1))) (k : Fin (n + 1)) :
     Matrix Q (Word n) ℂ :=
   .of fun a x ↦ ψ (k.insertNth a x)
 
+/-- Retain a single qubit using an equivalence that puts it first and groups the
+remaining coordinates into the second factor. -/
+def oneSiteStateOfSplit {ι β : Type*} [Fintype ι] [DecidableEq ι] [Fintype β] [DecidableEq β]
+    (ψ : Ket (ι → Fin 2)) (split : (Fin 2 × β) ≃ (ι → Fin 2)) : MState (Fin 2) :=
+  ((MState.pure ψ).relabel split).traceRight
+
 /-- **One-site density state.** For a normalized ket on $N$ qubits, move site $k$ to the
 first position and trace out the other $N-1$ sites. The two-by-two Gram matrix of its deletion
 rows is the density matrix of the remaining qubit.
@@ -88,7 +94,7 @@ p. 2](https://arxiv.org/pdf/quant-ph/0108104v1#page=2); published in J. Math. Ph
 no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). This computational-basis reduction is
 defined here. -/
 def oneSiteState {n : ℕ} (ψ : Ket (Fin (n + 1) → Fin 2)) (k : Fin (n + 1)) : MState (Fin 2) :=
-  (MState.pure (ψ.relabel (k.insertNthEquiv (fun _ ↦ Fin 2)))).traceRight
+  oneSiteStateOfSplit ψ (k.insertNthEquiv (fun _ ↦ Fin 2))
 
 private lemma gram {n : ℕ} (ψ : Ket (Word (n + 1))) (k : Fin (n + 1)) :
     (oneSiteState ψ k).m = slice ψ k * (slice ψ k)ᴴ := by ext a b; rfl
@@ -120,23 +126,7 @@ private lemma Dnn {J : Type*} [Fintype J] (A : Matrix Q J ℂ) : 0 ≤ D A := by
 
 private lemma d0 {J : Type*} [Fintype J] (A : Matrix Q J ℂ) :
     D A = 0 ↔ ∀ x y, minor A x y = 0 := by
-  simp only [D, div_eq_zero_iff, OfNat.ofNat_ne_zero, or_false]
-  constructor
-  · intro h x y
-    have hx :=
-      congrFun
-        ((Fintype.sum_eq_zero_iff_of_nonneg
-              (fun i ↦ sum_nonneg (fun j _ ↦ Complex.normSq_nonneg (minor A i j)))).mp
-          h)
-        x
-    exact
-      Complex.normSq_eq_zero.mp
-        (congrFun
-          ((Fintype.sum_eq_zero_iff_of_nonneg
-                (fun j ↦ Complex.normSq_nonneg (minor A x j))).mp
-            hx)
-          y)
-  · intro h; simp [h]
+  simp [D, sum_eq_zero_iff_of_nonneg, sum_nonneg, Complex.normSq_nonneg]
 
 /-- One term in the expanded two-row Gram determinant. -/
 private def quad {J : Type*} (A : Matrix Q J ℂ) (x y : J) :=
@@ -308,36 +298,26 @@ private def big {n : ℕ} (U : Fin n → Matrix.unitaryGroup Q ℂ) :
     Matrix (Word n) (Word n) ℂ :=
   Matrix.piProd (fun i ↦ (U i).val)
 
-private lemma bigU {n : ℕ} (U : Fin n → Matrix.unitaryGroup Q ℂ) : (big U)ᴴ * big U = 1 := by
-  ext x y
-  change
-    (∑ z : Word n, star (∏ i, (U i).val (z i) (x i)) * (∏ i, (U i).val (z i) (y i))) = _
-  simp_rw [star_prod, ← prod_mul_distrib]
-  rw [← Fintype.prod_sum (fun i a ↦ star ((U i).val a (x i)) * (U i).val a (y i))]
-  have e (i : Fin n) :
-    (∑ a : Q, star ((U i).val a (x i)) * (U i).val a (y i)) =
-      (1 : Matrix Q Q ℂ) (x i) (y i) :=
-    congrFun₂ (U i).property.1 _ _
-  simp_rw [e, Matrix.one_apply]; by_cases h : x = y
-  · subst y; simp
-  · obtain ⟨i, hi⟩ := Function.ne_iff.mp h; rw [ite_eq_right h]
-    apply Finset.prod_eq_zero (mem_univ i); simp [hi]
+private lemma bigU {n : ℕ} (U : Fin n → Matrix.unitaryGroup Q ℂ) :
+    big U ∈ Matrix.unitaryGroup (Word n) ℂ := by
+  rw [mem_unitaryGroup_iff]; ext x y
+  have e (i : Fin n) : ∑ a, (U i).val (x i) a * star ((U i).val (y i) a) =
+      if x i = y i then 1 else 0 := congrFun₂ (U i).property.2 _ _
+  simp only [big, Matrix.piProd, Matrix.mul_apply, Matrix.star_apply, Matrix.of_apply, star_prod,
+    ← prod_mul_distrib]
+  rw [← Fintype.prod_sum (fun i a ↦ (U i).val (x i) a * star ((U i).val (y i) a))]
+  simp_rw [e, Fintype.prod_boole, ← funext_iff, Matrix.one_apply]
 
 /-- Normalized ket after applying a tensor product of unitaries. -/
 private def act {n : ℕ} (U : Fin n → Matrix.unitaryGroup Q ℂ) (ψ : Ket (Word n)) :
     Ket (Word n) where
   vec := big U *ᵥ ψ.vec
   normalized' := by
-    have eq : star (big U *ᵥ ψ.vec) ⬝ᵥ (big U *ᵥ ψ.vec) = star ψ.vec ⬝ᵥ ψ.vec := by
-      rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, bigU,
-        Matrix.one_mulVec]
-    have mass (w : Word n → ℂ) : (star w ⬝ᵥ w) = (∑ i, ‖w i‖ ^ 2 : ℝ) := by
-      push_cast
-      simp only [dotProduct, Pi.star_apply]; apply sum_congr rfl; intro i _
-      rw [← Complex.ofReal_pow, ← Complex.normSq_eq_norm_sq,
-        Complex.normSq_eq_conj_mul_self]
-      rfl
-    rw [mass, mass] at eq; exact (Complex.ofReal_injective eq).trans ψ.normalized'
+    have mass (w : Word n → ℂ) : star w ⬝ᵥ w = ((∑ i, ‖w i‖ ^ 2 : ℝ) : ℂ) := by
+      simp [dotProduct, Complex.conj_mul']
+    apply Complex.ofReal_injective
+    rw [← ψ.normalized', ← mass, ← mass, Matrix.star_mulVec, Matrix.dotProduct_mulVec,
+      Matrix.vecMul_vecMul, ← star_eq_conjTranspose, (bigU U).1, Matrix.vecMul_one]
 
 -- On a single-site flattening the tensor unitary acts on the left and on the right.
 private lemma transformed {n : ℕ} (U : Fin (n + 1) → Matrix.unitaryGroup Q ℂ)
@@ -363,19 +343,11 @@ private lemma inv {n : ℕ} (U : Fin (n + 1) → Matrix.unitaryGroup Q ℂ)
     (ψ : Ket (Word (n + 1))) : score (act U ψ) = score ψ := by
   unfold score; apply congrArg (fun z : ℝ ↦ 4 / ((n : ℝ) + 1) * z); apply sum_congr rfl
   intro k _; apply Complex.ofReal_injective; rw [detD, detD, transformed]
-  let V := big (U ∘ k.succAbove); let B := (U k).val; let A := slice ψ k
-  change (B * A * Vᵀ * (B * A * Vᵀ)ᴴ).det = (A * Aᴴ).det
-  have hv : Vᵀ * (Vᵀ)ᴴ = 1 := by
-    rw [show (Vᵀ)ᴴ = Vᴴᵀ from rfl]
-    have he := congrArg Matrix.transpose (bigU (U ∘ k.succAbove))
-    simpa [Matrix.transpose_mul, V] using he
-  have he : B * A * Vᵀ * (B * A * Vᵀ)ᴴ = B * (A * Aᴴ) * Bᴴ := by
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc Vᵀ, hv, Matrix.one_mul]
-  rw [he, Matrix.det_mul, Matrix.det_mul]; have hd := congrArg Matrix.det (U k).property.1
-  change (Bᴴ * B).det = (1 : Matrix Q Q ℂ).det at hd
-  rw [Matrix.det_mul, Matrix.det_one] at hd
-  linear_combination (norm := ring) (A * Aᴴ).det * hd
+  let V := (big (U ∘ k.succAbove))ᵀ; let B := (U k).val; let A := slice ψ k
+  have hv : V * Vᴴ = 1 := (transpose_mem_unitaryGroup_iff.mpr (bigU _)).2
+  have he : B * A * V * (B * A * V)ᴴ = B * (A * Aᴴ) * Bᴴ := by
+    simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc V, hv, Matrix.one_mul]
+  rw [he]; exact Matrix.det_conj_of_mul_eq_one (U k).2.2 (U k).2.1
 
 /-- **Local-unitary invariance.** Choose a two-by-two unitary $U_k$ independently at every
 site of a normalized pure qubit state $\psi$. Acting on the register by their tensor product

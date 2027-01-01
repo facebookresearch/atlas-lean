@@ -40,13 +40,17 @@ and assume $A > 0$ and $B > 0$. Write $w = F V / (R T)$, let $I_{\mathrm{tot}}$ 
 
 ## Proof depends on
 
+
 - [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md)
 - [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
 - [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
+- [Factored total current for potassium, sodium, and chloride](ghk-factored-total-current.md)
+- [Unique reversal potential for potassium, sodium, and chloride](ghk-unique-reversal-potential.md)
+- [Bi-ionic reversal potential for two monovalent cations](ghk-bi-ionic-cation-potential.md)
 
 ## Expansion
 
-Remaining decomposition before the page can be marked ready: one page each for the factored total current, the unique reversal potential, and the single-ion and bi-ionic reductions, each resting on a source whose text states it.
+The remaining decomposition is a source-backed page identifying the mixed-ion GHK reversal potential with the permeant species' Nernst potential when exactly one of potassium, sodium, or chloride has positive permeability and that species has positive bulk concentrations on both sides. The identification must include the chloride case under the inside-minus-outside voltage convention.
 
 ## Sources
 

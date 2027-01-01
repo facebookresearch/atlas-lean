@@ -14,7 +14,7 @@ where $\log\frac1{1-Z}=\sum_{j\ge1}Z^j/j$ for $Z$ with zero constant term and th
 
 ## Proof depends on
 
-- [Ordinary marked series of cycles](../marked-generating-functions/marked-cycles.md)
+- [Ordinary marked series of cycles](../marked-generating-functions/marked-cycle-series.md)
 - [Ordinary generating function of a marked class](../marked-generating-functions/ordinary-marked-series.md)
 - [Inheritance of a parameter under unlabelled constructions](../marked-generating-functions/inherited-parameter.md)
 

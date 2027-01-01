@@ -1052,12 +1052,6 @@ private lemma psi_add_eq (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUnifo
     linarith
   · exact measurableSet_lt (measurable_const.mul hWm) (measurable_const.mul hVm)
 
-private lemma psi_self (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
-    (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀)
-    {a : ℝ} (ha : 0 < a) : P.real {ω | a * V₀ ω < a * W₀ ω} = 1 / 2 := by
-  have := psi_add_eq hW hV hWV hWm hVm ha a
-  linarith
-
 private lemma psi_le (hW : pdf.IsUniform W₀ (Icc 0 L) P) (hV : pdf.IsUniform V₀ (Icc 0 L) P)
     (hWV : IndepFun W₀ V₀ P) (hWm : Measurable W₀) (hVm : Measurable V₀) (hL : 0 < L)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :

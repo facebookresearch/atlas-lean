@@ -190,7 +190,7 @@ structure QuadricPeriodAtlas where
 
 end Lattice
 
-variable [IsManifold 𝓘(ℂ, Ambient n) ∞ M] [WedgeTheory (2 * n) M]
+variable [WedgeTheory (2 * n) M]
   (C : RealCoordinateMap (2 * n)) (A : IntegrationAtlas (2 * n) M)
   [LocalExteriorTheory n M] [IntegerCoefficientTheory M]
   (R : DeRhamResolution n M) (B : RealDeRhamComparison n M R)

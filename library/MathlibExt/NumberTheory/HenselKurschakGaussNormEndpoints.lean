@@ -64,12 +64,12 @@ Let $K$ be a complete non-Archimedean normed field and $f$ an irreducible polyno
 with nonzero constant and leading coefficients. Its Gauss norm at radius one, the maximum
 norm of its coefficients, is the larger of the constant and leading coefficient norms.
 The hypothesis that the constant coefficient is nonzero is kept because the source assumes it;
-the proof does not use it.
+Clark states the nonzero constant-term hypothesis; omitting it is derived here.
 
 Source: P. L. Clark, [*Algebraic Number Theory II*](https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf),
 Theorem 1.78 (Hensel–Kürschák), p. 55, states the endpoint formula. -/
 public theorem hensel_kurschak_gauss_norm_endpoints {K : Type*} [NormedField K] [CompleteSpace K]
-    [IsUltrametricDist K] (f : K[X]) (hf : Irreducible f) (_hc : f.coeff 0 ≠ 0)
+    [IsUltrametricDist K] (f : K[X]) (hf : Irreducible f)
     (hl : f.leadingCoeff ≠ 0) :
     f.gaussNorm (NormedField.toAbsoluteValue K) 1 = max ‖f.coeff 0‖ ‖f.leadingCoeff‖ := by
   have low (i : ℕ) := f.le_gaussNorm (NormedField.toAbsoluteValue K) (zero_le_one : (0:ℝ)≤1) i

@@ -16,6 +16,7 @@ public import Mathlib.NumberTheory.DiophantineApproximation.Basic
 public import Mathlib.Order.LiminfLimsup
 public import MathlibExt.NumberTheory.ContinuedFractions.CommonPrefix
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Data.Nat.Cast.Order.Field
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Topology.MetricSpace.Sequences
@@ -74,22 +75,17 @@ private lemma disc_tf (F : ℝ × ℝ × ℝ) (p x q y : ℤ) :
   push_cast
   ring
 
-private lemma act_ne_zero {p x q y : ℤ} (h : p * y - x * q = 1) {u : ℤ × ℤ} (hu : u ≠ 0) :
-    act p x q y u ≠ 0 := by
-  intro h0
-  apply hu
-  simp only [act, Prod.mk_eq_zero] at h0
-  obtain ⟨h1, h2⟩ := h0
-  refine Prod.ext ?_ ?_
-  · rw [Prod.fst_zero]
-    linear_combination y * h1 - x * h2 - u.1 * h
-  · rw [Prod.snd_zero]
-    linear_combination p * h2 - q * h1 - u.2 * h
-
 private lemma act_inv {p x q y : ℤ} (h : p * y - x * q = 1) (v : ℤ × ℤ) :
     act p x q y (act y (-x) (-q) p v) = v := by
   simp only [act]
   exact Prod.ext (by linear_combination v.1 * h) (by linear_combination v.2 * h)
+
+private lemma act_ne_zero {p x q y : ℤ} (h : p * y - x * q = 1) {u : ℤ × ℤ} (hu : u ≠ 0) :
+    act p x q y u ≠ 0 := by
+  intro h0
+  have hinv := act_inv (p := y) (x := -x) (q := -q) (y := p) (by linear_combination h) u
+  rw [neg_neg, neg_neg, h0] at hinv
+  exact hu (hinv.symm.trans (by simp [act]))
 
 private lemma one_le_gcd {n : ℕ} (hn : 1 ≤ n) (t : ℤ) : (1 : ℝ) ≤ Int.gcd t n := by
   have : 0 < Int.gcd t n := Int.gcd_pos_of_ne_zero_right _ (by exact_mod_cast (by omega : n ≠ 0))
@@ -101,22 +97,37 @@ private lemma gcd_congr {n : ℕ} {a b : ℤ} (h : (a : ZMod n) = b) :
   unfold Int.ModEq at hm
   rw [← Int.gcd_emod a, hm, Int.gcd_emod]
 
-private lemma good_pos {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good n M F) :
-    0 < M := by
-  have h1 := h.2 (1, 0) (by simp)
-  have h2 := one_le_gcd hn ((1, 0) : ℤ × ℤ).2
-  by_contra hM
-  nlinarith [abs_nonneg (ev F (1, 0))]
+/-- For `n ≥ 1`, a good form satisfies `1 ≤ M |F(u)|` at every nonzero integer vector `u`. -/
+private lemma good_one_le {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good n M F)
+    {u : ℤ × ℤ} (hu : u ≠ 0) : 1 ≤ M * |ev F u| :=
+  (one_le_gcd hn u.2).trans (h.2 u hu)
 
-private lemma abs_c_le {F : ℝ × ℝ × ℝ} (hd : disc F = 1) (ha : F.1 ≠ 0) :
-    |F.2.2| ≤ (F.2.1 ^ 2 + 1) / (4 * |F.1|) := by
-  rw [le_div_iff₀ (by positivity)]
-  have h4 : 4 * F.1 * F.2.2 = F.2.1 ^ 2 - 1 := by unfold disc at hd; linarith
-  have h2 : |F.2.2| * (4 * |F.1|) = |F.2.1 ^ 2 - 1| := by
-    rw [← h4, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
-    ring
-  rw [h2]
-  exact abs_le.mpr ⟨by nlinarith [sq_nonneg F.2.1], by nlinarith [sq_nonneg F.2.1]⟩
+private lemma good_pos {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good n M F) :
+    0 < M :=
+  pos_of_mul_pos_left (one_pos.trans_le (good_one_le hn h (u := (1, 0)) (by simp))) (abs_nonneg _)
+
+/-- For `n ≥ 1`, a good form does not vanish at a nonzero integer vector. -/
+private lemma good_ne_zero {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good n M F)
+    {u : ℤ × ℤ} (hu : u ≠ 0) : ev F u ≠ 0 := fun h0 => by
+  have := good_one_le hn h hu
+  norm_num [h0] at this
+
+/-- For `n ≥ 1`, the leading coefficient of a good form is nonzero. -/
+private lemma good_fst_ne_zero {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good n M F) :
+    F.1 ≠ 0 := by
+  simpa [ev] using good_ne_zero hn h (u := (1, 0)) (by simp)
+
+/-- A form of discriminant one with nonzero leading coefficient splits into linear factors. -/
+private lemma ev_factor {F : ℝ × ℝ × ℝ} (hd : disc F = 1) (ha : F.1 ≠ 0) (u : ℤ × ℤ) :
+    ev F u = F.1 * ((u.1 : ℝ) - u.2 * ((1 - F.2.1) / (2 * F.1))) *
+      ((u.1 : ℝ) - u.2 * ((-1 - F.2.1) / (2 * F.1))) := by
+  have h4 : F.2.2 = (F.2.1 ^ 2 - 1) / (4 * F.1) := by
+    unfold disc at hd
+    field_simp
+    linarith
+  simp only [ev, h4]
+  field_simp
+  ring
 
 /-- Shift the second column so that the middle coefficient is at most the first one. -/
 private lemma reduce {F : ℝ × ℝ × ℝ} {p q : ℤ} (hpq : IsCoprime p q) (ha : ev F (p, q) ≠ 0) :
@@ -137,70 +148,65 @@ private lemma reduce {F : ℝ × ℝ × ℝ} {p q : ℤ} (hpq : IsCoprime p q) (
   rw [key, e, abs_mul, abs_neg, abs_mul, abs_two]
   nlinarith [abs_nonneg (ev F (p, q))]
 
+/-- If `F` has discriminant one, `p` and `q` are coprime, `|F(p, q)| ≤ r` and
+`1 ≤ M |F(p, q)|`, then a unimodular matrix with first column `(p, q)` turns `F` into a form
+whose middle and last coefficients are at most `r` and `(r ^ 2 + 1) / 4 * M` in absolute value. -/
+private lemma reduce_bounded {F : ℝ × ℝ × ℝ} {p q : ℤ} {M r : ℝ} (hd : disc F = 1)
+    (hpq : IsCoprime p q) (hup : |ev F (p, q)| ≤ r) (hlo : 1 ≤ M * |ev F (p, q)|) :
+    ∃ x y : ℤ, p * y - x * q = 1 ∧ |(tf F p x q y).2.1| ≤ r ∧
+      |(tf F p x q y).2.2| ≤ (r ^ 2 + 1) / 4 * M := by
+  have hM : 0 < M := pos_of_mul_pos_left (one_pos.trans_le hlo) (abs_nonneg _)
+  obtain ⟨x, y, hdet, hb⟩ := reduce hpq (fun h0 : ev F (p, q) = 0 => by norm_num [h0] at hlo)
+  have hd' : disc (tf F p x q y) = 1 := by rw [disc_tf, hd, hdet]; norm_num
+  have hb2 := sq_le_sq' (abs_le.mp (hb.trans hup)).1 (abs_le.mp (hb.trans hup)).2
+  refine ⟨x, y, hdet, hb.trans hup, ?_⟩
+  have h4 : 4 * ((tf F p x q y).1 * (tf F p x q y).2.2) = (tf F p x q y).2.1 ^ 2 - 1 := by
+    unfold disc at hd'
+    linarith
+  have hac : |4 * (ev F (p, q) * (tf F p x q y).2.2)| ≤ r ^ 2 + 1 :=
+    h4 ▸ abs_le.mpr ⟨by nlinarith, by linarith⟩
+  rw [abs_mul, abs_mul, abs_of_pos four_pos] at hac
+  calc _ ≤ M * |ev F (p, q)| * |(tf F p x q y).2.2| := le_mul_of_one_le_left (abs_nonneg _) hlo
+    _ ≤ _ := by nlinarith
+
 private lemma dirichlet_coprime (ξ : ℝ) {N : ℕ} (hN : 0 < N) :
     ∃ p q : ℤ, 0 < q ∧ q ≤ N ∧ IsCoprime p q ∧ |q * ξ - p| ≤ 1 / (N + 1) := by
-  obtain ⟨j, k, hk, hkN, hjk⟩ := Real.exists_int_int_abs_mul_sub_le ξ hN
-  have hg : 0 < Int.gcd j k := Int.gcd_pos_of_ne_zero_right _ hk.ne'
-  obtain ⟨g, j', k', hg0, hco, rfl, rfl⟩ := Int.exists_gcd_one' hg
-  have hgZ : (0 : ℤ) < g := by exact_mod_cast hg0
-  have hgR : (1 : ℝ) ≤ g := by exact_mod_cast hg0
-  have hk' : 0 < k' := by
-    by_contra h
-    nlinarith
-  refine ⟨j', k', hk', by nlinarith, Int.isCoprime_iff_gcd_eq_one.mpr hco, ?_⟩
-  have e : ((k' * g : ℤ) : ℝ) * ξ - ((j' * g : ℤ) : ℝ) = g * (k' * ξ - j') := by
-    push_cast
-    ring
-  rw [e, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < g)] at hjk
-  exact (le_mul_of_one_le_left (abs_nonneg _) hgR).trans hjk
+  obtain ⟨r, hr, hrN⟩ := Real.exists_rat_abs_sub_le_and_den_le ξ hN
+  refine ⟨r.num, r.den, mod_cast r.den_pos, mod_cast hrN, r.isCoprime_num_den, ?_⟩
+  have hd : (0 : ℝ) < r.den := mod_cast r.den_pos
+  rw [Int.cast_natCast, show (r.den : ℝ) * ξ - r.num = r.den * (ξ - r) by
+    rw [Rat.cast_def]; field_simp, abs_mul, abs_of_pos hd]
+  exact (mul_le_mul_of_nonneg_left hr hd.le).trans_eq (by field_simp)
 
 private lemma sep {ξ : ℝ} (hξ : Irrational ξ) (B : ℕ) :
     ∃ c > 0, ∀ w1 w2 : ℤ, w2 ≠ 0 → |w2| ≤ B → c ≤ |(w1 : ℝ) - ξ * w2| := by
-  induction B with
-  | zero =>
-    refine ⟨1, one_pos, fun w1 w2 h0 hB => absurd ?_ h0⟩
-    exact abs_nonpos_iff.mp (by simpa using hB)
-  | succ B ih =>
-    obtain ⟨c, hc, hcB⟩ := ih
-    have irr : Irrational (ξ * ((B + 1 : ℕ) : ℝ)) := hξ.mul_natCast (Nat.succ_ne_zero B)
-    have hd : 0 < |ξ * ((B + 1 : ℕ) : ℝ) - round (ξ * ((B + 1 : ℕ) : ℝ))| :=
-      abs_pos.mpr (sub_ne_zero.mpr (irr.ne_int _))
-    refine ⟨min c _, lt_min hc hd, fun w1 w2 h0 hB => ?_⟩
-    by_cases hle : |w2| ≤ B
-    · exact (min_le_left _ _).trans (hcB w1 w2 h0 hle)
-    · apply (min_le_right _ _).trans
-      have hB' : |w2| = ((B + 1 : ℕ) : ℤ) :=
-        le_antisymm hB (by push_cast; exact Int.add_one_le_iff.mpr (not_le.mp hle))
-      rcases (abs_eq (by positivity)).mp hB' with h | h
-      · calc _ ≤ |ξ * ((B + 1 : ℕ) : ℝ) - w1| := round_le _ w1
-          _ = |(w1 : ℝ) - ξ * w2| := by
-            rw [abs_sub_comm, h]
-            push_cast
-            ring_nf
-      · calc _ ≤ |ξ * ((B + 1 : ℕ) : ℝ) - ((-w1 : ℤ) : ℝ)| := round_le _ (-w1)
-          _ = |(w1 : ℝ) - ξ * w2| := by
-            rw [h]
-            push_cast
-            congr 1
-            ring
+  have hsmall : ∀ᶠ c : ℝ in 𝓝[>] 0, ∀ w ∈ Set.Icc (-(B : ℤ)) B, w ≠ 0 →
+      c ≤ |ξ * w - round (ξ * w)| :=
+    (eventually_all_finite (Set.finite_Icc _ _)).2 fun w _ => eventually_imp_distrib_left.2
+      fun h0 => nhdsWithin_le_nhds (Iic_mem_nhds
+        (abs_pos.mpr (sub_ne_zero.mpr ((hξ.mul_intCast h0).ne_int _))))
+  obtain ⟨c, hcB, hc⟩ := (hsmall.and self_mem_nhdsWithin).exists
+  refine ⟨c, hc, fun w1 w2 h0 hB => (hcB w2 (abs_le.mp hB) h0).trans ?_⟩
+  rw [abs_sub_comm (w1 : ℝ)]
+  exact round_le _ w1
+
+private lemma lin_ne_zero {ξ : ℝ} (hξ : Irrational ξ) {u : ℤ × ℤ} (hu : u ≠ 0) :
+    (u.1 : ℝ) - u.2 * ξ ≠ 0 := by
+  intro h0
+  by_cases ht : u.2 = 0
+  · apply hu
+    have : (u.1 : ℝ) = 0 := by simpa [ht] using h0
+    exact Prod.ext (by exact_mod_cast this) ht
+  · exact (irrational_iff_ne_rational ξ).mp hξ u.1 u.2 ht
+      (by rw [eq_div_iff (by exact_mod_cast ht)]; linear_combination -h0)
 
 private lemma golden_ne_zero {s t : ℤ} (h : (s, t) ≠ 0) : (s : ℝ) ^ 2 - s * t - t ^ 2 ≠ 0 := by
   intro h0
   have hf : ((s : ℝ) - t * Real.goldenRatio) * (s - t * Real.goldenConj) = 0 := by
     linear_combination h0 - (s : ℝ) * t * Real.goldenRatio_add_goldenConj +
       (t : ℝ) ^ 2 * Real.goldenRatio_mul_goldenConj
-  by_cases ht : t = 0
-  · subst ht
-    apply h
-    have : (s : ℝ) = 0 := by simpa using hf
-    simp only [Int.cast_eq_zero] at this
-    simp [this]
-  have htR : (t : ℝ) ≠ 0 := by exact_mod_cast ht
-  rcases mul_eq_zero.mp hf with h1 | h1
-  · exact (irrational_iff_ne_rational _).mp Real.goldenRatio_irrational s t ht
-      (by rw [eq_div_iff htR]; linear_combination -h1)
-  · exact (irrational_iff_ne_rational _).mp Real.goldenConj_irrational s t ht
-      (by rw [eq_div_iff htR]; linear_combination -h1)
+  exact (mul_eq_zero.mp hf).elim (lin_ne_zero Real.goldenRatio_irrational h)
+    (lin_ne_zero Real.goldenConj_irrational h)
 
 private lemma golden_good {n : ℕ} (hn : 1 ≤ n) :
     Good n (n * √5) (1 / √5, -1 / √5, -1 / √5) := by
@@ -210,28 +216,18 @@ private lemma golden_good {n : ℕ} (hn : 1 ≤ n) :
   · simp only [disc]
     field_simp
     linarith
-  · have hm := golden_ne_zero (s := u.1) (t := u.2) hu
-    have hm1 : (1 : ℝ) ≤ |(u.1 : ℝ) ^ 2 - u.1 * u.2 - u.2 ^ 2| := by
-      have hz : u.1 ^ 2 - u.1 * u.2 - u.2 ^ 2 ≠ 0 := by
-        intro hz
-        apply hm
-        exact_mod_cast hz
-      have := Int.one_le_abs hz
-      exact_mod_cast this
+  · have hm1 : (1 : ℝ) ≤ |(u.1 : ℝ) ^ 2 - u.1 * u.2 - u.2 ^ 2| := by
+      have hz : u.1 ^ 2 - u.1 * u.2 - u.2 ^ 2 ≠ 0 := fun hz =>
+        golden_ne_zero (s := u.1) (t := u.2) hu (by exact_mod_cast hz)
+      exact_mod_cast Int.one_le_abs hz
     have hev : ev (1 / √5, -1 / √5, -1 / √5) u =
         ((u.1 : ℝ) ^ 2 - u.1 * u.2 - u.2 ^ 2) / √5 := by
       simp only [ev]
       field_simp
       ring
-    have hg : (Int.gcd u.2 n : ℝ) ≤ n := by
-      have : Int.gcd u.2 n ≤ n := Nat.gcd_le_right _ (by omega)
-      exact_mod_cast this
-    rw [hev, abs_div, abs_of_pos h5]
-    have hn' : (0 : ℝ) ≤ n := by positivity
-    calc (Int.gcd u.2 n : ℝ) ≤ n * 1 := by linarith
-      _ ≤ n * |(u.1 : ℝ) ^ 2 - u.1 * u.2 - u.2 ^ 2| := mul_le_mul_of_nonneg_left hm1 hn'
-      _ = n * √5 * (|(u.1 : ℝ) ^ 2 - u.1 * u.2 - u.2 ^ 2| / √5) := by
-        field_simp
+    have hg : (Int.gcd u.2 n : ℝ) ≤ n := by exact_mod_cast Nat.gcd_le_right _ (by omega : 0 < n)
+    rw [hev, abs_div, abs_of_pos h5, mul_assoc, mul_div_cancel₀ _ h5.ne']
+    exact hg.trans (le_mul_of_one_le_right (Nat.cast_nonneg n) hm1)
 
 /-- Compactness: bounded reduced transforms with an eventual weighted bound have a limit form. -/
 private lemma compact_step {n : ℕ} (hn : 1 ≤ n) {M R : ℝ} (G : ℕ → ℝ × ℝ × ℝ)
@@ -254,11 +250,8 @@ private lemma compact_step {n : ℕ} (hn : 1 ≤ n) {M R : ℝ} (G : ℕ → ℝ
       ((q (ψ (φ 0)) : ZMod n), (y (ψ (φ 0)) : ZMod n)) := fun j =>
     (show _ = r from hψr (φ j)).trans (show _ = r from hψr (φ 0)).symm
   have hcont_disc : Continuous disc := by unfold disc; fun_prop
-  have hdH : disc H = 1 := by
-    have h1 := (hcont_disc.tendsto H).comp hT
-    have h2 : (disc ∘ ((G ∘ ψ) ∘ φ)) = fun _ => (1 : ℝ) := funext fun j => hdisc _
-    rw [h2] at h1
-    exact tendsto_nhds_unique h1 tendsto_const_nhds
+  have hdH : disc H = 1 := tendsto_nhds_unique ((hcont_disc.tendsto H).comp hT)
+    (tendsto_const_nhds.congr fun _ => (hdisc _).symm)
   have hev : ∀ u : ℤ × ℤ, Continuous fun F : ℝ × ℝ × ℝ => ev F u := fun u => by
     unfold ev; fun_prop
   have hH : ∀ u : ℤ × ℤ, u ≠ 0 →
@@ -280,16 +273,11 @@ private lemma compact_step {n : ℕ} (hn : 1 ≤ n) {M R : ℝ} (G : ℕ → ℝ
         rw [this.1, this.2]
       rw [← hg]
       exact hj
-    refine le_of_forall_pos_le_add fun ε hε' => ?_
-    have h1 := hε (ε / (|ev H u| + 1)) (by positivity)
-    have h2 : ε / (|ev H u| + 1) * |ev H u| ≤ ε := by
-      rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-      nlinarith [abs_nonneg (ev H u)]
-    nlinarith
-  obtain ⟨a0, b0, c0, d0, hdet0, -, -, hc0, hd0⟩ : ∃ a0 b0 c0 d0 : ℤ, a0 * d0 - b0 * c0 = 1 ∧
-      a0 = p (ψ (φ 0)) ∧ b0 = x (ψ (φ 0)) ∧ c0 = q (ψ (φ 0)) ∧ d0 = y (ψ (φ 0)) :=
-    ⟨_, _, _, _, hdet _, rfl, rfl, rfl, rfl⟩
-  rw [← hc0, ← hd0] at hH
+    have hM0 : Tendsto (fun ε => (M + ε) * |ev H u|) (𝓝[>] 0) (𝓝 (M * |ev H u|)) :=
+      tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) _ _ (by simp))
+    exact ge_of_tendsto hM0 (eventually_nhdsWithin_of_forall hε)
+  have hdet0 := hdet (ψ (φ 0))
+  generalize p (ψ (φ 0)) = a0, x (ψ (φ 0)) = b0, q (ψ (φ 0)) = c0, y (ψ (φ 0)) = d0 at hdet0 hH
   have hdet' : d0 * a0 - (-b0) * (-c0) = 1 := by linear_combination hdet0
   refine ⟨tf H d0 (-b0) (-c0) a0, ?_, fun v hv => ?_⟩
   · rw [disc_tf, hdH, hdet']
@@ -304,25 +292,14 @@ private lemma compact_step {n : ℕ} (hn : 1 ≤ n) {M R : ℝ} (G : ℕ → ℝ
 private lemma reduce_good {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good n M F) :
     ∃ p x q y : ℤ, p * y - x * q = 1 ∧ |(tf F p x q y).1| ≤ 2 ∧ |(tf F p x q y).2.1| ≤ 2 ∧
       |(tf F p x q y).2.2| ≤ 5 * M / 4 := by
-  obtain ⟨hd, hg⟩ := h
-  have hM := good_pos hn ⟨hd, hg⟩
-  have hlow : ∀ u : ℤ × ℤ, u ≠ 0 → 1 ≤ M * |ev F u| := fun u hu =>
-    (one_le_gcd hn u.2).trans (hg u hu)
-  have ha : F.1 ≠ 0 := by
-    intro h0
-    have := hlow (1, 0) (by simp)
-    simp [ev, h0] at this
-    linarith
+  have hM := good_pos hn h
+  have ha := good_fst_ne_zero hn h
   set N : ℕ := ⌈|F.1|⌉₊ + 1 with hN
   obtain ⟨p, q, hq, hqN, hco, hpq⟩ :=
     dirichlet_coprime ((1 - F.2.1) / (2 * F.1)) (N := N) (by omega)
   set e : ℝ := q * ((1 - F.2.1) / (2 * F.1)) - p with he
   have hev : ev F (p, q) = F.1 * e ^ 2 - e * q := by
-    have h4 : F.2.2 = (F.2.1 ^ 2 - 1) / (4 * F.1) := by
-      unfold disc at hd
-      field_simp
-      linarith
-    simp only [ev, he, h4]
+    rw [ev_factor h.1 ha, he]
     field_simp
     ring
   have hNR : |F.1| ≤ N := by
@@ -344,28 +321,9 @@ private lemma reduce_good {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ × 
       nlinarith [abs_nonneg e]
     calc _ ≤ |F.1 * e ^ 2| + |e * q| := abs_sub _ _
       _ ≤ 2 := by linarith
-  have hlo := hlow (p, q) (by simp [hq.ne'])
-  have hne : ev F (p, q) ≠ 0 := by
-    intro h0
-    rw [h0] at hlo
-    simp at hlo
-    linarith
-  obtain ⟨x, y, hdet, hb⟩ := reduce hco hne
-  refine ⟨p, x, q, y, hdet, hup, hb.trans hup, ?_⟩
-  have hd' : disc (tf F p x q y) = 1 := by
-    rw [disc_tf, hd, hdet]
-    norm_num
-  have hc := abs_c_le hd' hne
-  have hb2 : (tf F p x q y).2.1 ^ 2 ≤ 4 := by
-    rw [← sq_abs]
-    nlinarith [abs_nonneg (tf F p x q y).2.1, hb.trans hup]
-  have hpos : 0 < |ev F (p, q)| := abs_pos.mpr hne
-  calc _ ≤ ((tf F p x q y).2.1 ^ 2 + 1) / (4 * |(tf F p x q y).1|) := hc
-    _ ≤ 5 / (4 * |ev F (p, q)|) := by
-      apply div_le_div_of_nonneg_right (by linarith) (by positivity)
-    _ ≤ 5 * M / 4 := by
-      rw [div_le_iff₀ (by positivity)]
-      nlinarith
+  obtain ⟨x, y, hdet, hb, hc⟩ :=
+    reduce_bounded h.1 hco hup (good_one_le hn h (u := (p, q)) (by simp [hq.ne']))
+  exact ⟨p, x, q, y, hdet, hup, hb, hc.trans (by linarith)⟩
 
 /-- The infimum of the admissible bounds is admissible. -/
 private lemma good_inf {n : ℕ} (hn : 1 ≤ n) (hne : {M : ℝ | ∃ F, Good n M F}.Nonempty) :
@@ -385,8 +343,7 @@ private lemma good_inf {n : ℕ} (hn : 1 ≤ n) (hne : {M : ℝ | ∃ F, Good n 
     norm_num
   · have hMk : M k ≤ sInf S + 1 := by
       have : 1 / ((k : ℝ) + 1) ≤ 1 := by
-        rw [div_le_one (by positivity)]
-        linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+        simpa using Nat.one_div_le_one_div (α := ℝ) (Nat.zero_le k)
       linarith [hMlt k]
     have a1 := abs_le.mp (h1 k)
     have a2 := abs_le.mp (h2 k)
@@ -396,10 +353,7 @@ private lemma good_inf {n : ℕ} (hn : 1 ≤ n) (hne : {M : ℝ | ∃ F, Good n 
     obtain ⟨k0, hk0⟩ := exists_nat_one_div_lt hε
     filter_upwards [eventually_ge_atTop k0] with k hk
     have hMk : M k ≤ sInf S + ε := by
-      have : 1 / ((k : ℝ) + 1) ≤ 1 / ((k0 : ℝ) + 1) := by
-        apply one_div_le_one_div_of_le (by positivity)
-        exact_mod_cast Nat.add_le_add_right hk 1
-      linarith [hMlt k]
+      linarith [hMlt k, Nat.one_div_le_one_div (α := ℝ) hk]
     have hg := (hF k).2 _ (act_ne_zero (hdet k) hu)
     rw [← ev_tf] at hg
     exact hg.trans (mul_le_mul_of_nonneg_right hMk (abs_nonneg _))
@@ -434,34 +388,11 @@ private lemma pair_of_good {n : ℕ} (hn : 1 ≤ n) {M : ℝ} {F : ℝ × ℝ ×
     ∃ ξ ξ' : ℝ, Irrational ξ ∧ Irrational ξ' ∧ ξ ≠ ξ' ∧
       (∀ u : ℤ × ℤ, ev F u = F.1 * ((u.1 : ℝ) - u.2 * ξ) * ((u.1 : ℝ) - u.2 * ξ')) ∧
       F.1 * (ξ - ξ') = 1 := by
-  obtain ⟨hd, hg⟩ := h
-  have hlow : ∀ u : ℤ × ℤ, u ≠ 0 → ev F u ≠ 0 := fun u hu h0 => by
-    have := (one_le_gcd hn u.2).trans (hg u hu)
-    rw [h0] at this
-    simp at this
-    linarith
-  have ha : F.1 ≠ 0 := by
-    have := hlow (1, 0) (by simp)
-    simpa [ev] using this
-  have hfac : ∀ u : ℤ × ℤ, ev F u = F.1 * ((u.1 : ℝ) - u.2 * ((1 - F.2.1) / (2 * F.1))) *
-      ((u.1 : ℝ) - u.2 * ((-1 - F.2.1) / (2 * F.1))) := by
-    intro u
-    have h4 : F.2.2 = (F.2.1 ^ 2 - 1) / (4 * F.1) := by
-      unfold disc at hd
-      field_simp
-      linarith
-    simp only [ev, h4]
-    field_simp
-    ring
-  have hirr : ∀ ζ : ℝ, (∀ u : ℤ × ℤ, (u.1 : ℝ) - u.2 * ζ = 0 → ev F u = 0) → Irrational ζ := by
-    rintro ζ hζ ⟨r, hr⟩
-    have hd0 : (r.den : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_nz
-    apply hlow (r.num, (r.den : ℤ)) (fun h0 => r.den_nz (by simpa using congrArg Prod.snd h0))
-    apply hζ
-    simp only [Int.cast_natCast]
-    rw [← hr, Rat.cast_def]
-    field_simp
-    ring
+  have ha := good_fst_ne_zero hn h
+  have hfac := ev_factor h.1 ha
+  have hirr : ∀ ζ : ℝ, (∀ u : ℤ × ℤ, (u.1 : ℝ) - u.2 * ζ = 0 → ev F u = 0) → Irrational ζ :=
+    fun ζ hζ => (irrational_iff_ne_rational ζ).mpr fun a b hb hab =>
+      good_ne_zero hn h (u := (a, b)) (by simp [hb]) (hζ _ (by rw [hab]; field_simp; ring))
   refine ⟨_, _, hirr _ (fun u hu => by rw [hfac u, hu]; ring),
     hirr _ (fun u hu => by rw [hfac u, hu]; ring), fun h => ?_, hfac, ?_⟩
   · field_simp at h
@@ -493,16 +424,6 @@ private lemma markoff_le {n : ℕ} {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good n
 /-- The form attached to a pair of distinct reals. -/
 private noncomputable def formOf (ξ ξ' : ℝ) : ℝ × ℝ × ℝ :=
   (1 / (ξ - ξ'), -(ξ + ξ') / (ξ - ξ'), ξ * ξ' / (ξ - ξ'))
-
-private lemma lin_ne_zero {ξ : ℝ} (hξ : Irrational ξ) {u : ℤ × ℤ} (hu : u ≠ 0) :
-    (u.1 : ℝ) - u.2 * ξ ≠ 0 := by
-  intro h0
-  by_cases ht : u.2 = 0
-  · apply hu
-    have : (u.1 : ℝ) = 0 := by simpa [ht] using h0
-    exact Prod.ext (by exact_mod_cast this) ht
-  · exact (irrational_iff_ne_rational ξ).mp hξ u.1 u.2 ht
-      (by rw [eq_div_iff (by exact_mod_cast ht)]; linear_combination -h0)
 
 private lemma good_of_markoff {n : ℕ} {ξ ξ' : ℝ} (hξ : Irrational ξ) (hξ' : Irrational ξ')
     (hne : ξ ≠ ξ') {M : ℝ} (hM : nMarkoffApproximability n ξ ξ' ≤ M) :
@@ -590,6 +511,14 @@ private lemma lagrange_le {n : ℕ} {M : ℝ} {F : ℝ × ℝ × ℝ} (h : Good 
     rw [e] at hgood
     exact hgood.trans (mul_le_mul_of_nonneg_right hq'.le hpos.le)
 
+/-- Value of the degenerate form `t (s - t ξ)` at a vector with nonzero second entry. -/
+private lemma ev_degenerate (ξ : ℝ) {w : ℤ × ℤ} (hw : w.2 ≠ 0) :
+    ev (0, 1, -ξ) w = (w.2 : ℝ) ^ 2 * ((w.1 : ℝ) / w.2 - ξ) := by
+  have hw' : (w.2 : ℝ) ≠ 0 := by exact_mod_cast hw
+  simp only [ev]
+  field_simp
+  ring
+
 /-- The `λ_n` bound in vector form for the degenerate form `t (s - t ξ)`. -/
 private lemma lag_vec {n : ℕ} (hn : 1 ≤ n) {ξ : ℝ} (hξ : Irrational ξ) {L : ℝ}
     (hL : nLagrangeApproximability n ξ = L) {ε : ℝ} (hε : 0 < ε) :
@@ -621,32 +550,15 @@ private lemma lag_vec {n : ℕ} (hn : 1 ≤ n) {ξ : ℝ} (hξ : Irrational ξ) 
     exact hw2 hk
   have hK : (1 : ℝ) ≤ |(k : ℝ)| := by exact_mod_cast Int.one_le_abs hk0
   have hgcd : (Int.gcd w.2 n : ℝ) ≤ (Nat.gcd r.den n : ℝ) * |(k : ℝ)| := by
-    have h1 : Int.gcd w.2 n = Nat.gcd n (r.den * k.natAbs) := by
-      rw [hk, Int.gcd, Int.natAbs_mul, Int.natAbs_natCast, Int.natAbs_natCast, Nat.gcd_comm]
-    have h2 : Nat.gcd n (r.den * k.natAbs) ≤ Nat.gcd r.den n * k.natAbs := by
-      have hpos : 0 < Nat.gcd n r.den * k.natAbs :=
-        Nat.mul_pos (Nat.gcd_pos_of_pos_left _ (by omega)) (Int.natAbs_pos.mpr hk0)
-      have hdvd : Nat.gcd n (r.den * k.natAbs) ∣ Nat.gcd n r.den * k.natAbs := by
-        rw [← Nat.gcd_mul_right]
-        exact Nat.dvd_gcd (Dvd.dvd.mul_right (Nat.gcd_dvd_left _ _) _) (Nat.gcd_dvd_right _ _)
-      rw [Nat.gcd_comm r.den n]
-      exact Nat.le_of_dvd hpos hdvd
-    rw [h1]
-    have : ((Nat.gcd r.den n * k.natAbs : ℕ) : ℝ) = (Nat.gcd r.den n : ℝ) * |(k : ℝ)| := by
-      push_cast
-      rw [Nat.cast_natAbs, Int.cast_abs]
-    rw [← this]
-    exact_mod_cast h2
+    have h1 : Int.gcd w.2 n ≤ Nat.gcd r.den n * k.natAbs := by
+      rw [hk, Int.gcd, Int.natAbs_mul, Int.natAbs_natCast, Int.natAbs_natCast, ← Nat.gcd_mul_right]
+      exact Nat.le_of_dvd
+        (Nat.gcd_pos_of_pos_right _ (Nat.mul_pos hn (Int.natAbs_pos.mpr hk0)))
+        (Nat.gcd_dvd_gcd_mul_right_right _ _ _)
+    rw [← Int.cast_abs, ← Nat.cast_natAbs]
+    exact_mod_cast h1
   have hevw : ev (0, 1, -ξ) w = (r.den : ℝ) ^ 2 * (k : ℝ) ^ 2 * ((r : ℝ) - ξ) := by
-    have hw2R : (w.2 : ℝ) = r.den * k := by exact_mod_cast hk
-    have hw2R0 : (w.2 : ℝ) ≠ 0 := by exact_mod_cast hw2
-    have e2 : (r.den : ℝ) ^ 2 * (k : ℝ) ^ 2 = (w.2 : ℝ) ^ 2 := by
-      rw [hw2R]
-      ring
-    rw [e2, hrR]
-    simp only [ev]
-    field_simp
-    ring
+    rw [ev_degenerate ξ hw2, hrR, ← mul_pow, show (w.2 : ℝ) = r.den * k by exact_mod_cast hk]
   rw [hevw, abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (r.den : ℝ) ^ 2),
     abs_pow]
   have hGk : (Nat.gcd r.den n : ℝ) * |(k : ℝ)| ≤ (Nat.gcd r.den n : ℝ) * |(k : ℝ)| ^ 2 := by
@@ -670,59 +582,24 @@ private lemma good_of_lagrange {n : ℕ} (hn : 1 ≤ n) {ξ : ℝ} (hξ : Irrati
     intro k
     obtain ⟨p, q, hq, hqN, hco, hpq⟩ := dirichlet_coprime ξ (N := k + N0 + 1) (by omega)
     have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-    have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-    have hqN' : (q : ℝ) ≤ k + N0 + 1 := by exact_mod_cast hqN
-    have hpq' : |(q : ℝ) * ξ - p| * (((k + N0 + 1 : ℕ) : ℝ) + 1) ≤ 1 := by
-      rw [← le_div_iff₀ (by positivity)]
-      exact hpq
-    push_cast at hpq'
-    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    have hN00 : (0 : ℝ) ≤ N0 := Nat.cast_nonneg N0
-    have hevpq : ev (0, 1, -ξ) (p, q) = -(q * ((q : ℝ) * ξ - p)) := by
-      simp only [ev]
-      ring
+    have hqN' : (q : ℝ) ≤ (k + N0 + 1 : ℕ) := by exact_mod_cast hqN
     have hup : |ev (0, 1, -ξ) (p, q)| ≤ 1 := by
-      rw [hevpq, abs_neg, abs_mul, abs_of_pos hq0]
+      have hpq' := (le_div_iff₀ (by positivity)).mp hpq
+      rw [show ev (0, 1, -ξ) (p, q) = -(q * ((q : ℝ) * ξ - p)) by simp only [ev]; ring, abs_neg,
+        abs_mul, abs_of_pos hq0]
       nlinarith [abs_nonneg ((q : ℝ) * ξ - p)]
     have hclose : |(p : ℝ) / q - ξ| < δ1 := by
-      have e : (p : ℝ) / q - ξ = -(((q : ℝ) * ξ - p) / q) := by
-        field_simp
-        ring
-      rw [e, abs_neg, abs_div, abs_of_pos hq0]
-      have h1 : |(q : ℝ) * ξ - p| / q ≤ |(q : ℝ) * ξ - p| :=
-        div_le_self (abs_nonneg _) hq1
-      have h2 : |(q : ℝ) * ξ - p| ≤ 1 / ((N0 : ℝ) + 1) := by
-        rw [le_div_iff₀ (by positivity)]
-        nlinarith [abs_nonneg ((q : ℝ) * ξ - p)]
-      linarith
-    have hlo := (one_le_gcd hn q).trans (hv1 (p, q) hq.ne' hclose)
-    have hne : ev (0, 1, -ξ) (p, q) ≠ 0 := by
-      intro h0
-      rw [h0] at hlo
-      simp at hlo
-      linarith
-    have hpos : 0 < |ev (0, 1, -ξ) (p, q)| := abs_pos.mpr hne
-    obtain ⟨x, y, hdet, hb⟩ := reduce hco hne
-    refine ⟨p, x, q, y, hdet, hq, ?_, ?_⟩
-    · rw [le_div_iff₀ (by positivity)]
-      nlinarith [abs_nonneg ((q : ℝ) * ξ - p)]
-    · have hd' : disc (tf (0, 1, -ξ) p x q y) = 1 := by
-        rw [disc_tf, hdet]
-        simp [disc]
-      have hc := abs_c_le hd' hne
-      have hb1 : |(tf (0, 1, -ξ) p x q y).2.1| ≤ 1 := hb.trans hup
-      have hb2 : (tf (0, 1, -ξ) p x q y).2.1 ^ 2 ≤ 1 := by
-        rw [← sq_abs]
-        nlinarith [abs_nonneg (tf (0, 1, -ξ) p x q y).2.1]
-      have hc2 : |(tf (0, 1, -ξ) p x q y).2.2| ≤ |L| + 2 := by
-        calc _ ≤ ((tf (0, 1, -ξ) p x q y).2.1 ^ 2 + 1) / (4 * |(tf (0, 1, -ξ) p x q y).1|) := hc
-          _ ≤ 2 / (4 * |ev (0, 1, -ξ) (p, q)|) := by
-            apply div_le_div_of_nonneg_right (by linarith) (by positivity)
-          _ ≤ |L| + 2 := by
-            rw [div_le_iff₀ (by positivity)]
-            nlinarith [le_abs_self L, abs_nonneg L]
-      have hL0 : (0 : ℝ) ≤ |L| := abs_nonneg L
-      exact mem_box (by change |ev (0, 1, -ξ) (p, q)| ≤ _; linarith) (by linarith) hc2
+      rw [show (p : ℝ) / q - ξ = -(((q : ℝ) * ξ - p) / q) by field_simp; ring, abs_neg, abs_div,
+        abs_of_pos hq0]
+      exact ((div_le_self (abs_nonneg _) (by exact_mod_cast hq)).trans
+        (hpq.trans (Nat.one_div_le_one_div (by omega)))).trans_lt hN0
+    have hd : disc (0, 1, -ξ) = 1 := by simp [disc]
+    obtain ⟨x, y, hdet, hb, hc⟩ := reduce_bounded hd hco hup
+      ((one_le_gcd hn q).trans (hv1 (p, q) hq.ne' hclose))
+    have hL0 := abs_nonneg L
+    refine ⟨p, x, q, y, hdet, hq, hpq.trans (Nat.one_div_le_one_div (by omega)),
+      mem_box (hup.trans (by linarith)) (hb.trans (by linarith)) (hc.trans ?_)⟩
+    linarith [le_abs_self L]
   choose p x q y hdet hq hpq hbox using hstep
   refine compact_step hn (fun k => tf (0, 1, -ξ) (p k) (x k) (q k) (y k)) p x q y hdet
     (fun k => by rw [disc_tf, hdet]; simp [disc]) hbox ?_
@@ -747,9 +624,7 @@ private lemma good_of_lagrange {n : ℕ} (hn : 1 ≤ n) {ξ : ℝ} (hξ : Irrati
     by_contra hle
     have hle := not_lt.mp hle
     have h1 := hsep' (p k) (q k) (hq k).ne' (by rw [abs_of_pos (hq k)]; exact hle)
-    have h2 : 1 / ((k : ℝ) + 1) ≤ 1 / ((k1 : ℝ) + 1) := by
-      apply one_div_le_one_div_of_le (by positivity)
-      exact_mod_cast Nat.add_le_add_right hk 1
+    have h2 := Nat.one_div_le_one_div (α := ℝ) hk
     rw [mul_comm] at h1
     linarith
   obtain ⟨w, hw⟩ : ∃ w : ℤ × ℤ, w = act (p k) (x k) (q k) (y k) u := ⟨_, rfl⟩
@@ -780,10 +655,8 @@ private lemma good_of_lagrange {n : ℕ} (hn : 1 ≤ n) {ξ : ℝ} (hξ : Irrati
         push_cast
         ring
       have hw2T : |(w.2 : ℝ)| ≤ T := by exact_mod_cast hle
-      have hpq2 : |(p k : ℝ) - q k * ξ| ≤ 1 := by
-        refine hpq1.trans ?_
-        rw [div_le_one (by positivity)]
-        linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+      have hpq2 : |(p k : ℝ) - q k * ξ| ≤ 1 :=
+        hpq1.trans (by simpa using Nat.one_div_le_one_div (α := ℝ) (Nat.zero_le k))
       have h1 : (q k : ℝ) * |(w.1 : ℝ) - ξ * w.2| ≤ |(u.2 : ℝ)| + T := by
         calc (q k : ℝ) * |(w.1 : ℝ) - ξ * w.2| = |(q k : ℝ) * ((w.1 : ℝ) - ξ * w.2)| := by
               rw [abs_mul, abs_of_pos hqk]
@@ -806,13 +679,8 @@ private lemma good_of_lagrange {n : ℕ} (hn : 1 ≤ n) {ξ : ℝ} (hξ : Irrati
     rw [h, abs_zero] at hwT
     omega
   have hclose : |(w.1 : ℝ) / w.2 - ξ| < δ := by
-    have hw2R : (w.2 : ℝ) ≠ 0 := by exact_mod_cast hw2ne
-    have hevw : ev (0, 1, -ξ) w = (w.2 : ℝ) ^ 2 * ((w.1 : ℝ) / w.2 - ξ) := by
-      simp only [ev]
-      field_simp
-      ring
     have hb := hKb k
-    rw [ev_tf, ← hw, hevw, abs_mul, abs_of_nonneg (sq_nonneg _)] at hb
+    rw [ev_tf, ← hw, ev_degenerate ξ hw2ne, abs_mul, abs_of_nonneg (sq_nonneg _)] at hb
     have hw2sq : K / δ < (w.2 : ℝ) ^ 2 := by
       have h1 : K / δ ≤ T := hT ▸ Nat.le_ceil _
       have h2 : (T : ℝ) < |(w.2 : ℝ)| := by exact_mod_cast hwT
@@ -828,6 +696,14 @@ private lemma good_of_lagrange {n : ℕ} (hn : 1 ≤ n) {ξ : ℝ} (hξ : Irrati
   have := hv w hw2ne hclose
   rw [hw, ← ev_tf] at this
   exact this
+
+/-- A nonnegative extended real `x` with a real upper bound `M`, such that `M` is at most every
+real number equal to `x`, equals `M`. -/
+private lemma eq_coe_of_le {x : EReal} {M : ℝ} (h0 : 0 ≤ x) (hx : x ≤ M)
+    (hM : ∀ L : ℝ, x = L → M ≤ L) : x = M := by
+  lift x to ℝ using ⟨ne_top_of_le_ne_top (EReal.coe_ne_top _) hx,
+    ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) h0⟩
+  exact congrArg _ (le_antisymm (EReal.coe_le_coe_iff.mp hx) (hM x rfl))
 
 end Helpers
 
@@ -853,16 +729,10 @@ public theorem exists_isLeast_nLagrangeSpectrum_nMarkoffSpectrum (n : ℕ) (hn :
       nMarkoffApproximability n η η' = M → sInf {M : ℝ | ∃ F, Good n M F} ≤ M :=
     fun η η' hη hη' hne M hM => csInf_le hbdd ⟨_, good_of_markoff hη hη' hne hM.le⟩
   refine ⟨sInf {M : ℝ | ∃ F, Good n M F}, ⟨⟨ξ, hξ, ?_⟩, ?_⟩, ⟨⟨ξ, ξ', hξ, hξ', hne', ?_⟩, ?_⟩⟩
-  · have hL := EReal.coe_toReal (ne_top_of_le_ne_top (EReal.coe_ne_top _) hlam)
-      (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) (lagrange_nonneg n ξ))
-    rw [← hL] at hlam ⊢
-    exact congrArg _ (le_antisymm (EReal.coe_le_coe_iff.mp hlam) (lowL ξ hξ _ hL.symm))
+  · exact eq_coe_of_le (lagrange_nonneg n ξ) hlam (lowL ξ hξ)
   · rintro α ⟨η, hη, hα⟩
     exact lowL η hη α hα
-  · have hM := EReal.coe_toReal (ne_top_of_le_ne_top (EReal.coe_ne_top _) hμ)
-      (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) (markoff_nonneg n ξ ξ'))
-    rw [← hM] at hμ ⊢
-    exact congrArg _ (le_antisymm (EReal.coe_le_coe_iff.mp hμ) (lowM ξ ξ' hξ hξ' hne' _ hM.symm))
+  · exact eq_coe_of_le (markoff_nonneg n ξ ξ') hμ (lowM ξ ξ' hξ hξ' hne')
   · rintro α ⟨η, η', hη, hη', hne, hα⟩
     exact lowM η η' hη hη' hne α hα
 

@@ -4,7 +4,7 @@ A **factor** over a finite domain $[d]$ is a pair (scope $\subseteq V$, table as
 
 ## Depends on
 
-- [Adaptive consistency via bucket elimination](../../heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/adaptive-consistency-via-bucket-elimination.md)
+- [Adaptive consistency decides consistency and gives backtrack-free search](../../heuristic-search-and-planning/constraint-satisfaction-consistency-and-width/adaptive-consistency-decides-consistency-and-gives-backtrack-free-search.md)
 - [Variable elimination computes the partition function](../../machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/partition-eq.md)
 
 ## Sources

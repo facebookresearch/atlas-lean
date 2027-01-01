@@ -1,6 +1,12 @@
 # Winnowing and minimizers
 
-- [Winnowing: density 2/(w+1) and the lower bound for local fingerprinting](winnowing-minimizer-density-2-w-1-and-the-1-5-w-1-lower-bound-for-loca.md)
+- [Local algorithms find every long match](local-algorithms-find-every-long-match.md)
+- [Charging probability of a winnowing window](charging-probability-of-a-winnowing-window.md)
+- [Density of winnowing](density-of-winnowing.md)
+- [Density lower bound for local fingerprinting algorithms](density-lower-bound-for-local-fingerprinting-algorithms.md)
+- [0 mod p fingerprint selection at the density of winnowing](zero-mod-p-fingerprint-selection-at-the-density-of-winnowing.md)
+- [Density of Safe 0 mod p fingerprint selection](density-of-safe-zero-mod-p-fingerprint-selection.md)
+- [Density of winnowing with ties in a finite hash range](density-of-winnowing-with-ties-in-a-finite-hash-range.md)
 - [Order compatible with a set of `k`-mers](is-compatible.md)
 - [Mod-sampling set of words](mod-sampling-set.md)
 - [Selected `k`-mers lie in a compatible universal set](mod-minimizer-self-mem.md)

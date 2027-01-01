@@ -29,13 +29,27 @@ Now $T_y$ maps $C$ into itself. The ball contains $x_0$ and is complete: a Cauch
 - [Open sets of a topology](../../Topology/topological-spaces/topological-space.md)
 - [Bijective functions](../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Linear maps](../../Algebra/modules/linear-map.md)
+- [Linear equivalences](../../Algebra/modules/semilinear-equivalences/statement.md)
+- [Continuous linear maps](../../Topology/topological-modules/continuous-linear-maps/continuous-semilinear-maps.md)
+- [Continuous linear equivalences](../../Topology/topological-modules/continuous-linear-equivalences/bicontinuous-semilinear-equivalences.md)
 - [Fréchet derivative at a point](frechet-derivatives/derivative-at-a-point.md)
 - [Continuous differentiability on a set](smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Rank–nullity in finite dimension](../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 - [Completeness of finite-dimensional subspaces](../../Topology/topological-modules/complete-of-finite-dimensional.md)
+- [Linear equivalences in finite dimension](local-inversion/linear-equivalences-in-finite-dimension.md)
+- [Openness of the set of linear isomorphisms](local-inversion/openness-of-linear-isomorphisms.md)
+- [Continuity of the derivative on an open set](local-inversion/continuity-of-the-derivative.md)
+- [The open partial homeomorphism of a differentiable map](local-inversion/open-partial-homeomorphism.md)
+- [The base point belongs to the source](local-inversion/base-point-in-source.md)
+- [Open images inside the source](local-inversion/open-images.md)
+- [Derivative of the inverse on the target](local-inversion/derivative-of-the-inverse.md)
+- [Higher regularity of the inverse on the target](local-inversion/regularity-of-the-inverse.md)
+
+## Informally uses
+
+- [Rank–nullity in finite dimension](../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 - [Scalar mean value theorem](../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Cauchy–Schwarz inequality](../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Existence of a fixed point from Lipschitz bounds on iterates](../fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md)

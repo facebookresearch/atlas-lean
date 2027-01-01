@@ -357,6 +357,23 @@ private lemma ksEval_re_weightedSum {ι : Type*} [Fintype ι]
   change ((w i : ℂ) * (P i).eval (x : ℂ)).re = _
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
+private lemma exists_maxRealRoot_le_weightedSum_of_eval_re_nonpos
+    {ι : Type*} [inst : Fintype ι] (hne : Nonempty ι) (w : ι → ℝ) (P : ι → Polynomial ℂ)
+    (hw : ∀ i, 0 ≤ w i) (hsumMonic : (∑ i, (w i : ℂ) • P i).Monic)
+    (hsumRooted : (∑ i, (w i : ℂ) • P i).IsRealRooted)
+    (hnonpos : ∀ i x, (∑ j, (w j : ℂ) • P j).maxRealRoot < x →
+      x ≤ (P i).maxRealRoot → ((P i).eval (x : ℂ)).re ≤ 0) :
+    ∃ i, (P i).maxRealRoot ≤ (∑ j, (w j : ℂ) • P j).maxRealRoot := by
+  obtain ⟨i₀, -, hmin⟩ := Finset.exists_min_image Finset.univ
+    (fun i ↦ (P i).maxRealRoot) (Finset.univ_nonempty_iff.mpr hne)
+  refine ⟨i₀, le_of_not_gt fun hlt ↦ ?_⟩
+  obtain ⟨x, hx, hx₀⟩ := exists_between hlt
+  have hpos := eval_re_pos_of_maxRealRoot_lt hsumMonic hsumRooted hx
+  rw [ksEval_re_weightedSum] at hpos
+  refine hpos.not_ge (Finset.sum_nonpos fun i _ ↦ ?_)
+  exact mul_nonpos_of_nonneg_of_nonpos (hw i)
+    (hnonpos i x hx (hx₀.le.trans (hmin i (Finset.mem_univ i))))
+
 /-- **Common upper interlacing bounds some member's largest root by a weighted sum's.** Let $I$
 be a nonempty finite set and, for each $i \in I$, let $P_i$ be a monic complex polynomial of
 positive degree all of whose roots are real, such that the family $(P_i)_{i \in I}$ has a
@@ -391,42 +408,11 @@ public theorem exists_maxRealRoot_le_weightedSum_of_commonUpperInterlacing
     have hqpos : 0 < (q.eval (a : ℂ)).re :=
       eval_re_pos_of_maxRealRoot_lt hsumMonic hsumRooted (lt_of_not_ge hnot)
     linarith
-  obtain ⟨i₀, hi₀mem, hi₀min⟩ := Finset.exists_min_image Finset.univ
-    (fun i ↦ (P i).maxRealRoot) Finset.univ_nonempty
-  refine ⟨i₀, ?_⟩
-  by_contra hnot
-  have hq_lt_i₀ : q.maxRealRoot < (P i₀).maxRealRoot := lt_of_not_ge hnot
-  let y : ℝ := (q.maxRealRoot + (P i₀).maxRealRoot) / 2
-  have hq_lt_y : q.maxRealRoot < y := by
-    dsimp only [y]
-    linarith
-  have hy_lt_i₀ : y < (P i₀).maxRealRoot := by
-    dsimp only [y]
-    linarith
-  have ha_lt_y : a < y := lt_of_le_of_lt haq hq_lt_y
-  have hqpos : 0 < (q.eval (y : ℂ)).re :=
-    eval_re_pos_of_maxRealRoot_lt hsumMonic hsumRooted hq_lt_y
-  change 0 < ((∑ i, (w i : ℂ) • P i).eval (y : ℂ)).re at hqpos
-  rw [ksEval_re_weightedSum] at hqpos
-  have hexists : ∃ i, 0 < w i * ((P i).eval (y : ℂ)).re := by
-    by_contra hnone
-    push Not at hnone
-    have hnonpos : (∑ i, w i * ((P i).eval (y : ℂ)).re) ≤ 0 :=
-      Finset.sum_nonpos fun i hi ↦ hnone i
-    linarith
-  obtain ⟨i, hipos⟩ := hexists
-  have hieval : 0 < ((P i).eval (y : ℂ)).re := by
-    rcases (mul_pos_iff.mp hipos) with hpos | hneg
-    · exact hpos.2
-    · exact (not_lt_of_ge (hw i) hneg.1).elim
-  have himax : (P i).maxRealRoot < y := by
-    by_contra hiy
-    have hinonpos : ((P i).eval (y : ℂ)).re ≤ 0 :=
-      eval_re_nonpos_of_upperInterlacing (hmonic i) (hrooted i) (ha i)
-        (le_of_lt ha_lt_y) (le_of_not_gt hiy) (hdegree i)
-    linarith
-  have hmin := hi₀min i (Finset.mem_univ i)
-  linarith
+  refine exists_maxRealRoot_le_weightedSum_of_eval_re_nonpos inferInstance w P hw
+    hsumMonic hsumRooted ?_
+  intro i x hx hxi
+  exact eval_re_nonpos_of_upperInterlacing (hmonic i) (hrooted i) (ha i)
+    (haq.trans hx.le) hxi (hdegree i)
 
 /-- **Some member's largest root is at most that of a weighted sum, via real-rooted segments.**
 Let $I$ be a nonempty finite set, let $n \ge 1$, and for each $i \in I$ let $P_i$ be a monic
@@ -443,44 +429,10 @@ public theorem exists_maxRealRoot_le_weightedSum_of_segment_realRooted
     (hsegments : ∀ i t, t ∈ Set.Icc (0 : ℝ) 1 →
       ((1 - (t : ℂ)) • (∑ j, (w j : ℂ) • P j) + (t : ℂ) • P i).IsRealRooted) :
     ∃ i, (P i).maxRealRoot ≤ (∑ j, (w j : ℂ) • P j).maxRealRoot := by
-  classical
-  let Q : Polynomial ℂ := ∑ i, (w i : ℂ) • P i
-  change ∃ i, (P i).maxRealRoot ≤ Q.maxRealRoot
-  change Q.IsMonicOfDegree n at hsum
-  change ∀ i t, t ∈ Set.Icc (0 : ℝ) 1 →
-    ((1 - (t : ℂ)) • Q + (t : ℂ) • P i).IsRealRooted at hsegments
-  by_contra hnone
-  push Not at hnone
-  obtain ⟨i₀, hi₀mem, hi₀min⟩ := Finset.exists_min_image Finset.univ
-    (fun i ↦ (P i).maxRealRoot) ⟨Classical.choice hne, Finset.mem_univ _⟩
-  have hQrooted : Q.IsRealRooted := by
-    simpa using hsegments i₀ 0 (by simp)
-  have hQltMin : Q.maxRealRoot < (P i₀).maxRealRoot := hnone i₀
-  let x : ℝ := (Q.maxRealRoot + (P i₀).maxRealRoot) / 2
-  have hQltx : Q.maxRealRoot < x := by
-    dsimp only [x]
-    linarith
-  have hxltMin : x < (P i₀).maxRealRoot := by
-    dsimp only [x]
-    linarith
-  have hQeval : 0 < (Q.eval (x : ℂ)).re :=
-    eval_re_pos_of_maxRealRoot_lt hsum.monic hQrooted hQltx
-  change 0 < ((∑ i, (w i : ℂ) • P i).eval (x : ℂ)).re at hQeval
-  rw [ksEval_re_weightedSum] at hQeval
-  have hexists : ∃ i, 0 < w i * ((P i).eval (x : ℂ)).re := by
-    by_contra hnonpos
-    push Not at hnonpos
-    have hsumNonpos : (∑ i, w i * ((P i).eval (x : ℂ)).re) ≤ 0 :=
-      Finset.sum_nonpos fun i hi ↦ hnonpos i
-    linarith
-  obtain ⟨i, hipos⟩ := hexists
-  have hieval : 0 < ((P i).eval (x : ℂ)).re := by
-    rcases (mul_pos_iff.mp hipos) with hpos | hneg
-    · exact hpos.2
-    · exact (not_lt_of_ge (hw i) hneg.1).elim
-  have himaxlt : (P i).maxRealRoot < x :=
-    ksMaxRealRoot_lt_of_segment hn hsum (hfamily i) (hsegments i) hQltx hieval
-  have hmin := hi₀min i (Finset.mem_univ i)
-  linarith
+  refine exists_maxRealRoot_le_weightedSum_of_eval_re_nonpos hne w P hw hsum.monic ?_ ?_
+  · simpa using hsegments (Classical.choice hne) 0 (by simp)
+  intro i x hx hxi
+  exact le_of_not_gt fun hpos ↦
+    hxi.not_gt (ksMaxRealRoot_lt_of_segment hn hsum (hfamily i) (hsegments i) hx hpos)
 
 end Polynomial

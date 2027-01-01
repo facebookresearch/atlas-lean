@@ -33,7 +33,7 @@ INSTANCE: a set `U` of variables and a collection `C` of clauses over `U` such t
 has three literals and no clause contains a negated literal. QUESTION: is there a truth
 assignment for `U` such that each clause in `C` has exactly one true literal?
 
-This is the restriction of ONE-IN-THREE 3SAT ([LO4], `OneInThreeSatWanted`) to clauses without
+This is the restriction of ONE-IN-THREE 3SAT ([LO4], `OneInThreeSatDefs`) to clauses without
 negated literals: Schaefer's ONE-IN-THREE SATISFIABILITY, "whether an arbitrary conjunction of
 clauses of the form `R(x, y, z)` is satisfiable", where `R(x, y, z)` holds iff exactly one of
 `x, y, z` is true. The instance type and the question are the parent's

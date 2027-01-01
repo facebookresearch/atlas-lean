@@ -43,10 +43,10 @@ example {E E' : Set (ℕ →₀ ℕ)} (hE : IsZeckendorfCollection E)
     (htwo : Finsupp.single 0 2 ∈ E')
     (hstep : IsImmediateSuccessor E (Finsupp.single 0 1) (Finsupp.single 1 1)) :
     {n : ℕ | n < 3 ∧ ∃ z ∈ E, zeckendorfEval (3 ^ ·) z = n} = {0, 1} := by
-  have hcut := subcollectionLT_eval_eq_eval_bar hE hE' hsub
+  have hcut := subcollectionLT_eval_eq_eval_bar hE' hsub
     (fun _ _ h => Nat.pow_lt_pow_right (by decide : 1 < 3) h) (fun _ => Nat.pow_pos (by decide))
     hbij htwo
-    (by simp) (pred_two (hE.2.1 0)) hstep
+    (pred_two (hE.2.1 0)) hstep
   have hval (k a : ℕ) : zeckendorfEval (3 ^ ·) (Finsupp.single k a) = a * 3 ^ k := by
     simp [zeckendorfEval]
   simp only [hval, pow_zero, mul_one, pow_one, one_mul] at hcut
@@ -74,7 +74,7 @@ example {E E' : Set (ℕ →₀ ℕ)} (hE : IsZeckendorfCollection E)
     (fun _ _ hlt ↦ Nat.pow_lt_pow_right (by decide : 1 < 2) hlt)
     (fun _ ↦ Nat.pow_pos (by decide)) hbin
     (fun _ _ hlt ↦ Nat.pow_lt_pow_right (by decide : 1 < 3) hlt)
-    (fun _ ↦ Nat.pow_pos (by decide)) hter htwo (by simp) (pred_two (hE.2.1 0)) hstep
+    (fun _ ↦ Nat.pow_pos (by decide)) hter htwo (pred_two (hE.2.1 0)) hstep
   simpa [zeckendorfEval] using h
 
 end MetaMathlibExtTest.ZeckendorfSubcollection

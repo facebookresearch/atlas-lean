@@ -10,16 +10,23 @@ $$\mathbb{P}_x(X_\tau = r) = \frac{s(x) - s(l)}{s(r) - s(l)}, \qquad x \in (l, r
 
 The hitting hypothesis holds, for instance, when both endpoints are accessible in the sense of the Feller boundary classification.
 
+## Depends on
+
+- [Backward generator of a one-dimensional diffusion](diffusion-generator.md)
+- [Scale density of a one-dimensional diffusion](scale-density.md)
+- [Scale function of a one-dimensional diffusion](scale-function.md)
+- [Martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Accessible endpoints give almost sure exit with finite mean exit time](finite-accessibility-integrals-at-both-endpoints.md)
+
 ## Proof depends on
 
+- [Extension lemma for smooth functions](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md)
+- [Hitting times of closed sets by continuous adapted processes are stopping times](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
 - [Strong solutions solve the martingale problem](../../../../Probability/markov-chains/martingale-problems/strong-solutions-solve-the-martingale-problem.md)
 - [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
-
-## Expansion
-
-1. $s(X_t)$ is a local martingale up to $\tau$, by the martingale problem with $L s = 0$ and [optional stopping](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md) at exit times of compact subintervals. The ratio follows from bounded convergence.
-2. The guards. For $dX = X(1 - X)\, dB$ on $(0, 1)$, $s(x) = x$ is finite at both ends but $0$ and $1$ are inaccessible and $\mathbb{P}(T_1 < T_0) = 0$, which the hitting hypothesis excludes. For $dX = \frac{1}{2} X\, dt + X\, dB$, $s(0) = -\infty$ and no ratio is claimed.
-3. A check: for Brownian motion with drift $\mu \ne 0$, $s(x) = (1 - e^{-2\mu x})/(2\mu)$, and for $\mu = 0$, $s(x) = x$.
+- [Integrals of conditional expectations over conditioning events](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Sources
 

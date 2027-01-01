@@ -1,6 +1,6 @@
 # Kontsevich–Soibelman essential skeleton and weight functions
 
-For a smooth proper $K$-variety $X$ with nontrivial pluricanonical form $\omega \in H^0(X, \omega_X^{\otimes m})$, the Kontsevich–Soibelman essential skeleton $\operatorname{Sk}(X)$ is the minimal locus of the Mustață–Nicaise weight function $\operatorname{wt}_\omega$ on $X^{\mathrm{an}}$.
+For a smooth proper $K$-variety $X$ with nontrivial pluricanonical form $\omega \in H^0(X, \omega_X^{\otimes m})$, the Kontsevich–Soibelman skeleton $\operatorname{Sk}(X, \omega)$ is the minimal locus of the Mustață–Nicaise weight function $\operatorname{wt}_\omega$ on $X^{\mathrm{an}}$. The essential skeleton $\operatorname{Sk}(X)$ is the union of these loci over all such $\omega$.
 
 Let $K$ be a complete discretely valued field whose residue field $\tilde{K}$ is algebraically closed of characteristic $0$ (so $\operatorname{char}(K) = 0$ as well), and let $X$ be a smooth proper connected variety of dimension $d$ over $K$ with nonnegative Kodaira dimension (in particular, a Calabi–Yau variety with $\omega_X \cong \mathcal{O}_X$). Given a nonzero regular $m$-pluricanonical form $\omega \in H^0(X, \omega_X^{\otimes m}) \setminus \{0\}$ ($m \ge 1$), the **Mustață–Nicaise weight function** $\operatorname{wt}_\omega : X^{\mathrm{an}} \to \mathbb{R} \cup \{+\infty\}$ is defined on divisorial points $x_E$ associated to irreducible components $E$ of snc models $\mathcal{X}$ via logarithmic discrepancy and extended continuously to every snc skeleton $\operatorname{Sk}(\mathcal{X})$ and by lower semicontinuity via $\operatorname{wt}_\omega(x) = \sup_{\mathcal{X}} \operatorname{wt}_\omega(\tau_{\mathcal{X}}(x))$.
 
@@ -8,21 +8,31 @@ The **Kontsevich–Soibelman skeleton** of $(X, \omega)$ is the minimal locus
 
 $$\operatorname{Sk}(X, \omega) = \left\{ x \in X^{\mathrm{an}} : \operatorname{wt}_\omega(x) = \inf_{y \in X^{\mathrm{an}}} \operatorname{wt}_\omega(y) \right\},$$
 
-and the **essential skeleton** $\operatorname{Sk}(X)$ is the union of $\operatorname{Sk}(X, \omega)$ over all nonzero pluricanonical forms $\omega$. It is a finite union of closed faces of $\operatorname{Sk}(\mathcal{X})$ for every snc model $\mathcal{X}$, independent of the choice of model, and coincides with the dual complex of a good dlt minimal model when one exists.
+and the **essential skeleton** $\operatorname{Sk}(X)$ is the union of $\operatorname{Sk}(X, \omega)$ over all nonzero pluricanonical forms $\omega$. It is a finite union of closed faces of $\operatorname{Sk}(\mathcal{X})$ for every proper snc model $\mathcal{X}$, independent of the choice of model, and coincides with the dual complex of a good dlt minimal model when one exists.
 
 ## Depends on
 
 - [Strictly semistable formal model and higher-dimensional dual complex](strictly-semistable-formal-model-and-dual-complex.md)
 - [Berkovich skeleton and strong deformation retraction for strictly semistable models](berkovich-skeleton-and-retraction-in-higher-dimensions.md)
+- [Sncd-model and its Berkovich skeleton](../../weight-functions-and-essential-skeletons/sncd-model-and-its-berkovich-skeleton.md)
+- [Weight of a pluricanonical form at a divisorial point](../../weight-functions-and-essential-skeletons/weight-of-a-pluricanonical-form-at-a-divisorial-point.md)
+- [Weight function of a pluricanonical form on the Berkovich analytification](../../weight-functions-and-essential-skeletons/weight-function-of-a-pluricanonical-form.md)
 
 ## Proof depends on
 
 - [Berkovich skeleton and strong deformation retraction for strictly semistable models](berkovich-skeleton-and-retraction-in-higher-dimensions.md)
 - [Berkovich analytification as the inverse limit of formal-model skeletons](inverse-limit-of-skeletons-of-formal-models.md)
+- [The divisorial weight does not depend on the model](../../weight-functions-and-essential-skeletons/divisorial-weight-does-not-depend-on-the-model.md)
+- [Piecewise affinity of the weight function on a proper sncd skeleton](../../weight-functions-and-essential-skeletons/piecewise-affinity-of-the-weight-function-on-a-proper-sncd-skeleton.md)
+- [Retraction to an sncd skeleton never increases the weight](../../weight-functions-and-essential-skeletons/weight-function-increases-under-retraction-to-an-sncd-skeleton.md)
+- [Minimal locus of the weight function on a proper sncd-model](../../weight-functions-and-essential-skeletons/minimal-locus-of-the-weight-function-on-a-proper-sncd-model.md)
 
 ## Expansion
 
-Expand into: (1) definition of the log canonical bundle $\omega_{\mathcal{X}/R}^{\log}$ on an snc model $\mathcal{X}$ and the log discrepancy / weight $\operatorname{wt}_\omega(x_E)$ of a divisorial valuation; (2) proof of piecewise linearity and monotonicity of $\operatorname{wt}_\omega$ under Berkovich retraction $\operatorname{wt}_\omega(x) \ge \operatorname{wt}_\omega(\tau_{\mathcal{X}}(x))$ (Mustață–Nicaise, Theorem 4.5.5); (3) proof that $\operatorname{Sk}(X, \omega)$ is a closed subcomplex of $\operatorname{Sk}(\mathcal{X})$ independent of the snc model (Theorem 4.7.5); and (4) the Nicaise–Xu comparison identifying $\operatorname{Sk}(X)$ with the dual complex of a good dlt minimal model and proving homotopy equivalence in the maximal degeneration / Calabi–Yau case.
+Expand into: (1) definition of the log canonical bundle $\omega_{\mathcal{X}/R}^{\log}$ on an snc model $\mathcal{X}$ and the log discrepancy / weight $\operatorname{wt}_\omega(x_E)$ of a divisorial valuation; (2) proof of piecewise linearity and monotonicity of $\operatorname{wt}_\omega$ under Berkovich retraction $\operatorname{wt}_\omega(x) \ge \operatorname{wt}_\omega(\tau_{\mathcal{X}}(x))$ (Mustață–Nicaise, Theorem 4.5.5); (3) proof that $\operatorname{Sk}(X, \omega)$ is a closed subcomplex of $\operatorname{Sk}(\mathcal{X})$ for every proper snc model $\mathcal{X}$, independent of the model (Theorem 4.7.5); and (4) the Nicaise–Xu comparison identifying $\operatorname{Sk}(X)$ with the dual complex of a good dlt minimal model and proving homotopy equivalence in the maximal degeneration / Calabi–Yau case.
+
+- Prove that for every sncd-model $\mathcal Y$ of $X$, every distinct components $E_1,\dots,E_r$ of $\mathcal Y_k$ through a generic point $\xi$ of their intersection, and every nonzero $f\in\mathcal O_{\mathcal Y,\xi}$, the map $\alpha\mapsto v_\alpha(f)$ on $\{\alpha\in\mathbb R_{\ge0}^r:\sum_i\alpha_iN_i=1\}$ is continuous (stated without proof in Mustață and Nicaise, 2015, proof of Proposition 3.1.4, p. 377).
+- Prove that for every sncd-model $\mathcal Y$ of $X$ the map $\operatorname{Sk}_{\mathcal Y}\colon|\Delta(\mathcal Y_k)|\to\operatorname{Sk}(\mathcal Y)$ is a homeomorphism (Mustață and Nicaise, 2015, Proposition 3.1.4 and its proof, pp. 376–377).
 
 ## Sources
 

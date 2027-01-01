@@ -43,16 +43,6 @@ $u, v, w \in K[X]$ with $ua + vb + wc = 1$. -/
 def PrimitiveTriple (a b c : K[X]) : Prop :=
   ∃ u v w : K[X], u * a + v * b + w * c = 1
 
-private lemma common_dvd_isUnit_of_isCoprime {p a b : K[X]}
-    (hab : IsCoprime a b) (hpa : p ∣ a) (hpb : p ∣ b) : IsUnit p := by
-  rcases hpa with ⟨a', ha⟩
-  rcases hpb with ⟨b', hb⟩
-  rcases hab with ⟨u, v, huv⟩
-  refine isUnit_iff_exists_inv.mpr ⟨u * a' + v * b', ?_⟩
-  calc
-    p * (u * a' + v * b') = u * (p * a') + v * (p * b') := by ring
-    _ = 1 := by rw [← ha, ← hb, huv]
-
 private lemma gcd_three_isUnit_of_no_common_irreducible {a b c : K[X]}
     (hc : c ≠ 0)
     (h : ∀ p : K[X], Irreducible p → p ∣ a → p ∣ b → p ∣ c → False) :
@@ -116,15 +106,15 @@ private lemma primitive_numeratorTriple {a b c d : K[X]}
   have hprime := hp.prime
   rcases hprime.dvd_mul.mp hpac with hpa | hpc
   · rcases hprime.dvd_mul.mp hpbd with hpb | hpd
-    · exact hp.not_isUnit (common_dvd_isUnit_of_isCoprime hab hpa hpb)
+    · exact hp.not_isUnit (IsCoprime.isUnit_of_dvd' hab hpa hpb)
     · have hpad : p ∣ a * d := hpa.mul_right d
       have hpbc : p ∣ b * c := by
         have hdvd := hpsum.sub hpad
         have heq : (a * d + b * c) - a * d = b * c := by ring
         rwa [heq] at hdvd
       rcases hprime.dvd_mul.mp hpbc with hpb | hpc
-      · exact hp.not_isUnit (common_dvd_isUnit_of_isCoprime hab hpa hpb)
-      · exact hp.not_isUnit (common_dvd_isUnit_of_isCoprime hcd hpc hpd)
+      · exact hp.not_isUnit (IsCoprime.isUnit_of_dvd' hab hpa hpb)
+      · exact hp.not_isUnit (IsCoprime.isUnit_of_dvd' hcd hpc hpd)
   · rcases hprime.dvd_mul.mp hpbd with hpb | hpd
     · have hpbc : p ∣ b * c := hpb.mul_right c
       have hpad : p ∣ a * d := by
@@ -132,9 +122,9 @@ private lemma primitive_numeratorTriple {a b c d : K[X]}
         have heq : (a * d + b * c) - b * c = a * d := by ring
         rwa [heq] at hdvd
       rcases hprime.dvd_mul.mp hpad with hpa | hpd
-      · exact hp.not_isUnit (common_dvd_isUnit_of_isCoprime hab hpa hpb)
-      · exact hp.not_isUnit (common_dvd_isUnit_of_isCoprime hcd hpc hpd)
-    · exact hp.not_isUnit (common_dvd_isUnit_of_isCoprime hcd hpc hpd)
+      · exact hp.not_isUnit (IsCoprime.isUnit_of_dvd' hab hpa hpb)
+      · exact hp.not_isUnit (IsCoprime.isUnit_of_dvd' hcd hpc hpd)
+    · exact hp.not_isUnit (IsCoprime.isUnit_of_dvd' hcd hpc hpd)
 
 private lemma ratFunc_num_denom_mul (x y : RatFunc K) :
     algebraMap K[X] (RatFunc K) (x.num * y.num) /

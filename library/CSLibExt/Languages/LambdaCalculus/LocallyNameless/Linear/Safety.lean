@@ -13,8 +13,8 @@ public import CSLibExt.Languages.TypeSafety
 /-!
 # Linear λ-calculus: call-by-value safety and an affine variant
 
-Call-by-value dynamics for the linear λ-calculus of `Linear.Typing`, with progress, preservation
-and type safety, and an affine variant of the typing judgment.
+Call-by-value dynamics and affine typing for the linear λ-calculus of `Linear.Typing`.
+Preservation and type safety assume `[HasFresh Var]`: a name can be chosen outside any finite set.
 
 The dynamics is the substitution rule `(λx. e) v ↦ [v/x]e`, for `v` a value, with which section 3
 of Pfenning's lecture notes opens. The notes observe that it works unchanged in the linear case
@@ -37,17 +37,18 @@ occurrences of a variable in a term.
 
 ## Main definitions
 
-* `Value`: abstractions, tensor pairs of values, the multiplicative unit, additive pairs,
-  injections of values and the additive unit.
-* `Step`: one call-by-value step.
+* `Value`: locally closed abstractions and additive pairs, tensor pairs of values,
+  injections of values and both units.
+* `Step`: one call-by-value step. The β-rule requires a locally closed abstraction and a value.
 * `AffineTyping`: the linear rules plus weakening.
 
 ## Main statements
 
 * `Value.not_step`: values do not step.
-* `Step.preservation`: a step preserves the type, in every context.
+* `Step.preservation`: a step from a typed term preserves its type in the same context.
 * `Step.progress`: a closed typed term is a value or steps.
-* `Typing.value_or_step_of_reflTransGen`, `Typing.not_stuck_of_reflTransGen`: type safety.
+* `Typing.value_or_step_of_reflTransGen`, `Typing.not_stuck_of_reflTransGen`: every term
+  reachable from a closed typed term is a value or steps, so it is not stuck.
 * `Typing.affine`: linear typing implies affine typing.
 
 ## References
@@ -145,24 +146,7 @@ inductive Step : Term Var → Term Var → Prop
 
 /-- **Values do not step.** If `v` is a value, there is no term `t'` with `Step v t'`. -/
 theorem Value.not_step {v t' : Term Var} (hv : Value v) : ¬ Step v t' := by
-  induction hv generalizing t' with
-  | abs _ => intro h; cases h
-  | pair _ _ ih₁ ih₂ =>
-    intro h
-    cases h with
-    | pairL h => exact ih₁ h
-    | pairR _ h => exact ih₂ h
-  | unit => intro h; cases h
-  | lpair _ => intro h; cases h
-  | inl _ ih =>
-    intro h
-    cases h with
-    | inl h => exact ih h
-  | inr _ ih =>
-    intro h
-    cases h with
-    | inr h => exact ih h
-  | lunit => intro h; cases h
+  induction hv generalizing t' <;> intro hs <;> cases hs <;> solve_by_elim
 
 /-! ### Progress and preservation -/
 
@@ -177,21 +161,6 @@ theorem Step.preservation [HasFresh Var] {Γ : Context Var (Ty Base)} {t t' : Te
     obtain ⟨A'', B, hAB, L, hbody⟩ := Typing.abs_iff.1 h₁
     cases hAB
     exact (Typing.open_subst hbody h₂ hsp.symm.wf_append).perm hsp.symm.perm.symm
-  | appL _ ih =>
-    obtain ⟨A', Γ₁, Γ₂, hsp, h₁, h₂⟩ := Typing.app_iff.1 ht
-    exact Typing.app hsp (ih h₁) h₂
-  | appR _ _ ih =>
-    obtain ⟨A', Γ₁, Γ₂, hsp, h₁, h₂⟩ := Typing.app_iff.1 ht
-    exact Typing.app hsp h₁ (ih h₂)
-  | pairL _ ih =>
-    obtain ⟨A₁, B₁, Γ₁, Γ₂, rfl, hsp, h₁, h₂⟩ := Typing.pair_iff.1 ht
-    exact Typing.pair hsp (ih h₁) h₂
-  | pairR _ _ ih =>
-    obtain ⟨A₁, B₁, Γ₁, Γ₂, rfl, hsp, h₁, h₂⟩ := Typing.pair_iff.1 ht
-    exact Typing.pair hsp h₁ (ih h₂)
-  | casePair _ ih =>
-    obtain ⟨A₁, B₁, Γ₁, Δ, hsp, h₁, L, hu⟩ := Typing.casePair_iff.1 ht
-    exact Typing.casePair L hsp (ih h₁) hu
   | casePairPair hv hw =>
     obtain ⟨A₁, B₁, Γ₁, Δ, hsp, h₁, L, hu⟩ := Typing.casePair_iff.1 ht
     obtain ⟨A₂, B₂, Γ₁₁, Γ₁₂, hAB, hsp₁, hv', hw'⟩ := Typing.pair_iff.1 h₁
@@ -199,38 +168,20 @@ theorem Step.preservation [HasFresh Var] {Γ : Context Var (Ty Base)} {t t' : Te
     have hp : Γ.Perm (Γ₁₁ ++ Γ₁₂ ++ Δ) := hsp.perm.trans (hsp₁.perm.append_right Δ)
     have hwf : (Γ₁₁ ++ Γ₁₂ ++ Δ)✓ := (List.perm_nodupKeys hp).1 hsp.wf
     exact (Typing.open₂_subst hu hv' hw' hwf).perm hp.symm
-  | caseUnit _ ih =>
-    obtain ⟨Γ₁, Δ, hsp, h₁, hu⟩ := Typing.caseUnit_iff.1 ht
-    exact Typing.caseUnit hsp (ih h₁) hu
   | caseUnitUnit =>
     obtain ⟨Γ₁, Δ, hsp, h₁, hu⟩ := Typing.caseUnit_iff.1 ht
     obtain ⟨rfl, -⟩ := Typing.unit_iff.1 h₁
     exact hu.perm hsp.perm.symm
-  | proj₁ _ ih =>
-    obtain ⟨B, h⟩ := Typing.proj₁_iff.1 ht
-    exact Typing.proj₁ (ih h)
   | proj₁Pair =>
     obtain ⟨B, h⟩ := Typing.proj₁_iff.1 ht
     obtain ⟨A₁, B₁, hAB, h₁, -⟩ := Typing.lpair_iff.1 h
     cases hAB
     exact h₁
-  | proj₂ _ ih =>
-    obtain ⟨B, h⟩ := Typing.proj₂_iff.1 ht
-    exact Typing.proj₂ (ih h)
   | proj₂Pair =>
     obtain ⟨B, h⟩ := Typing.proj₂_iff.1 ht
     obtain ⟨A₁, B₁, hAB, -, h₂⟩ := Typing.lpair_iff.1 h
     cases hAB
     exact h₂
-  | inl _ ih =>
-    obtain ⟨A₁, B₁, rfl, h⟩ := Typing.inl_iff.1 ht
-    exact Typing.inl (ih h)
-  | inr _ ih =>
-    obtain ⟨A₁, B₁, rfl, h⟩ := Typing.inr_iff.1 ht
-    exact Typing.inr (ih h)
-  | casePlus _ ih =>
-    obtain ⟨A₁, B₁, Γ₁, Δ, hsp, h₁, L, hu, hw⟩ := Typing.casePlus_iff.1 ht
-    exact Typing.casePlus L hsp (ih h₁) hu hw
   | casePlusInl hv =>
     obtain ⟨A₁, B₁, Γ₁, Δ, hsp, h₁, L, hu, -⟩ := Typing.casePlus_iff.1 ht
     obtain ⟨A₂, B₂, hAB, hv'⟩ := Typing.inl_iff.1 h₁
@@ -241,9 +192,7 @@ theorem Step.preservation [HasFresh Var] {Γ : Context Var (Ty Base)} {t t' : Te
     obtain ⟨A₂, B₂, hAB, hv'⟩ := Typing.inr_iff.1 h₁
     cases hAB
     exact (Typing.open_subst hw hv' hsp.wf_append).perm hsp.perm.symm
-  | caseZero _ ih =>
-    obtain ⟨Γ₁, Δ, hsp, h₁⟩ := Typing.caseZero_iff.1 ht
-    exact Typing.caseZero hsp (ih h₁)
+  | _ => cases ht; constructor <;> solve_by_elim
 
 /-- **Canonical forms.** A value `t` with `Γ ⊢ t ∶ A` has the shape that its type forces: a locally
 closed abstraction at a type `A₁ ⊸ B₁`; a tensor pair of values at `A₁ ⊗ B₁`; the unit at `one`; an
@@ -474,22 +423,7 @@ inductive AffineTyping : Context Var (Ty Base) → Term Var → Ty Base → Prop
 context `Γ` in the affine judgment. -/
 theorem Typing.affine {Γ : Context Var (Ty Base)} {t : Term Var} {A : Ty Base} (h : Γ ⊢ t ∶ A) :
     AffineTyping Γ t A := by
-  induction h with
-  | var => exact .var
-  | abs L _ ih => exact .abs L ih
-  | app hs _ _ ih₁ ih₂ => exact .app hs ih₁ ih₂
-  | pair hs _ _ ih₁ ih₂ => exact .pair hs ih₁ ih₂
-  | casePair L hs _ _ iht ihu => exact .casePair L hs iht ihu
-  | unit => exact .unit
-  | caseUnit hs _ _ ih₁ ih₂ => exact .caseUnit hs ih₁ ih₂
-  | lpair _ _ ih₁ ih₂ => exact .lpair ih₁ ih₂
-  | proj₁ _ ih => exact .proj₁ ih
-  | proj₂ _ ih => exact .proj₂ ih
-  | inl _ ih => exact .inl ih
-  | inr _ ih => exact .inr ih
-  | casePlus L hs _ _ _ iht ihu ihv => exact .casePlus L hs iht ihu ihv
-  | lunit hwf => exact .lunit hwf
-  | caseZero hs _ ih => exact .caseZero hs ih
+  induction h <;> constructor! <;> assumption
 
 end LambdaCalculus.LocallyNameless.Linear
 

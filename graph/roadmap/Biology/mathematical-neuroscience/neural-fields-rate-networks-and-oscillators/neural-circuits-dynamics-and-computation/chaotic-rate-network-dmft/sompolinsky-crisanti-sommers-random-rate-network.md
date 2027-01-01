@@ -16,14 +16,6 @@ $$
 
 **Global well-posedness.** Because $\phi$ is globally bounded and Lipschitz with constant $1$, the vector field is globally Lipschitz for every realization of $J$, guaranteeing unique global solutions for all $t \in \mathbb{R}$ and forward invariance of a compact ball. The origin $x = 0$ is always an equilibrium because $\phi(0) = 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Sompolinsky, A. Crisanti, and H. J. Sommers, "Chaos in random neural networks," *Physical Review Letters* 61(3) (1988), 259–262, Eq. (1). <https://doi.org/10.1103/PhysRevLett.61.259>

@@ -4,6 +4,7 @@ Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence,
 
 - [Boolean satisfiability, its optimization versions and non-tautology](boolean-satisfiability-optimization-and-non-tautology/README.md)
 - [Constraint satisfaction problems](constraint-satisfaction-problems/README.md)
+- [2+2-SAT](2-2-sat/README.md)
 - [Bounded STRIPS planning](bounded-strips-planning/README.md)
 - [Consistent 2-term DNF](consistent-2-term-dnf/README.md)
 - [Inequivalence of loop programs without nesting](inequivalence-of-loop-programs-without-nesting/README.md)

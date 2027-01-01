@@ -1,6 +1,6 @@
 # Bellman solutions for adopting emission reduction when the pollutant does not decay
 
-Consider [optimal timing of an irreversible emission reduction under uncertainty](optimal-timing-of-emission-reduction-under-uncertainty.md) with no natural decay of the pollutant, $\delta = 0$.
+Consider the setting of [Model of the optimal timing of an irreversible emission reduction](emission-reduction-timing-model.md) with no natural decay of the pollutant, $\delta = 0$.
 
 **Theorem.**
 
@@ -25,14 +25,6 @@ $$
 The published equation (39) displays the term $2\beta^2E_0^2\theta$ over $(r - \alpha)^2$, whereas equations (41)–(42) carry the $(r - \alpha)^3$ denominator.
 
 The source then fixes $M$, chooses $\gamma$, $\eta$ and $a$ to solve the characteristic equation, and imposes value matching and smooth pasting to obtain a candidate threshold $\theta^\ast(M)$ for adopting the policy. That construction is not restated here.
-
-## Depends on
-
-- [Optimal timing of an irreversible emission reduction under uncertainty](optimal-timing-of-emission-reduction-under-uncertainty.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

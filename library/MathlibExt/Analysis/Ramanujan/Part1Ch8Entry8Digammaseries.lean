@@ -438,19 +438,6 @@ private lemma digamma_modulus (ε : ℝ) (hε : 0 < ε) :
     IsCompact.uniformContinuousOn_of_continuous hC digamma_contOn_ball
   exact Metric.uniformContinuousOn_iff.mp hU ε hε
 
-/-- Finite digamma shifts at an arbitrary base point (gap form). -/
-private lemma gapE (w : ℂ) (hw : ∀ m : ℕ, w ≠ -((m : ℕ) : ℂ))
-    (hw2 : ∀ m : ℕ, (w + 1 / 2) ≠ -((m : ℕ) : ℂ)) (J : ℕ) :
-    (Complex.digamma (w + 1 / 2) - Complex.digamma w) -
-      (Complex.digamma (w + ((J : ℕ) : ℂ) + 1 / 2) - Complex.digamma (w + ((J : ℕ) : ℂ))) =
-    ∑ k ∈ Finset.range J,
-      ((w + ((k : ℕ) : ℂ))⁻¹ - (w + 1 / 2 + ((k : ℕ) : ℂ))⁻¹) := by
-  have h1 := Complex.digamma_apply_add_nat hw J
-  have h2 := Complex.digamma_apply_add_nat hw2 J
-  have e1 : w + ((J : ℕ) : ℂ) + 1 / 2 = (w + 1 / 2) + ((J : ℕ) : ℂ) := by ring
-  rw [e1, h1, h2, Finset.sum_sub_distrib]
-  ring
-
 /-- Division by `(2:ℂ)^m` scales the imaginary part by `(2^m:ℝ)`. -/
 private lemma div_two_pow_im (z : ℂ) (m : ℕ) :
     (z / (2 : ℂ) ^ m).im = z.im / (2 ^ m : ℝ) := by

@@ -30,14 +30,21 @@ $$
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
 - [Dirichlet Green's function from a harmonic correction](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
 - [Green's function and Poisson kernel of a ball](../../../potential-theory/green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-ball.md)
-
-## Expansion
-
-- Prove that the two-dimensional incompressible Euler evolution on $D$ preserves odd symmetry $\omega(-x_1, x_2, t) = -\omega(x_1, x_2, t)$ for all $t \ge 0$ (stated without proof in Kiselev and Šverák, 2014, Section 3, p. 1210).
+- [Free-space fundamental solution of the negative Laplacian](../../../potential-theory/green-s-identities-and-green-s-functions/free-space-fundamental-solution.md)
+- [Schauder estimates and classical Dirichlet solvability](../../elliptic-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/schauder-interior-and-boundary-estimates.md)
+- [Recovery from Dirichlet data and the Laplacian](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-representation.md)
+- [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
+- [Divergence theorem for fields continuously differentiable up to the boundary](../../../potential-theory/green-s-identities-and-green-s-functions/divergence-theorem-up-to-the-boundary.md)
+- [Hölder's inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Gronwall inequality in integral form](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
 
 ## Sources
 

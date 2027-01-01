@@ -6,15 +6,6 @@ Let $n \ge 1$, and consider the $n$-site sequential distributive phosphorylation
 
 Wang and Sontag (Theorem 5, with equations (6)–(7) for $\lambda_i$, $\varphi_1^\kappa$ and $\varphi_2^\kappa$) state it for the regime where the enzymes greatly exceed the substrate. Their proof uses their Lemma 3 (Section 4.3), that the roots of a monic complex polynomial, counted with multiplicity, depend continuously on its coefficients: the [continuity of the roots of a polynomial in its coefficients](../../../../Analysis/complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md). The source writes $\kappa \in \mathbb R_+^{6n-6}$; it lists $6n$ constants (six groups of $n$), so $6n$ is meant (our note).
 
-## Depends on
-
-- [Rates](futile-cycle-steady-states/rates.md)
-- [Positive Steady States](futile-cycle-steady-states/positive-steady-states.md)
-
-## Proof depends on
-
-- [Roots of a polynomial depend continuously on its coefficients](../../../../Analysis/complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)
-
 ## Sources
 
 - L. Wang and E. D. Sontag, On the number of steady states in a multiple futile cycle, J. Math. Biol. 57 (2008), 29–52, Theorem 5 and equations (6)–(7); theorem and equation numbers as in the arXiv version, arXiv:0704.0036v2. <https://arxiv.org/abs/0704.0036>

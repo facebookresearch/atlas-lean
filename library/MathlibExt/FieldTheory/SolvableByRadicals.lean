@@ -46,6 +46,7 @@ module
 public import Mathlib.FieldTheory.AbelRuffini
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.FieldTheory.KummerExtension
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
 # Solvability by radicals and solvable Galois groups
@@ -158,22 +159,6 @@ private theorem eq_top_of_radical_closed {K E : Type*} [Field K] [Field E] [Alge
       mem_bot.mpr ⟨⟨x, heq.symm ▸ (show x ∈ T from hx)⟩, rfl⟩
     exact ih T (IntermediateField.finrank_lt_of_gt hST') hCR
 
--- The roots of `X ^ n - 1` are distinct in characteristic zero, so the
--- group of `n`-th roots of unity has order `n`.
-private theorem exists_primitive_root {L : Type*} [Field L] [CharZero L] [IsAlgClosed L]
-    (n : ℕ) [NeZero n] : ∃ ζ : L, IsPrimitiveRoot ζ n := by
-  classical
-  rw [← card_rootsOfUnity_eq_iff_exists_isPrimitiveRoot,
-    Nat.card_congr (rootsOfUnityEquivNthRoots L n), Nat.card_eq_fintype_card]
-  change ((nthRoots n (1 : L)).attach.dedup).card = n
-  have hs : (X ^ n - C (1 : L)).Separable :=
-    separable_X_pow_sub_C 1 (Nat.cast_ne_zero.mpr (NeZero.ne n)) one_ne_zero
-  have hroots : (nthRoots n (1 : L)).Nodup := Polynomial.nodup_roots hs
-  rw [Multiset.dedup_eq_self.mpr (Multiset.nodup_attach.mpr hroots), Multiset.card_attach]
-  change (X ^ n - C (1 : L)).roots.card = n
-  rw [← (IsAlgClosed.splits _).natDegree_eq_card_roots]
-  exact natDegree_X_pow_sub_C (1 : L)
-
 private theorem roots_radical_of_gal_isSolvable {F : Type*} [Field F] [CharZero F]
     (p : F[X]) (hp : p ≠ 0) [Group.IsSolvable p.Gal] :
     ∀ x : AlgebraicClosure F, aeval x p = 0 → x ∈ solvableByRad F (AlgebraicClosure F) := by
@@ -183,7 +168,7 @@ private theorem roots_radical_of_gal_isSolvable {F : Type*} [Field F] [CharZero 
   let n := Nat.card p.Gal
   have hn : n ≠ 0 := Nat.card_pos.ne'
   have : NeZero n := ⟨hn⟩
-  obtain ⟨ζ, hζ⟩ := exists_primitive_root (L := Ω) n
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot Ω n
   have hζR : ζ ∈ R := solvableByRad.rad_mem hn (hζ.pow_eq_one ▸ R.one_mem)
   let K := F⟮ζ⟯
   have hKR : K ≤ R := adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr hζR)

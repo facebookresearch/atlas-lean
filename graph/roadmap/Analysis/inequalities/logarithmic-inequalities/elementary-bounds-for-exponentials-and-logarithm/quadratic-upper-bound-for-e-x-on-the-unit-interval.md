@@ -4,14 +4,6 @@ Let $e = e^1$. For every real number $x$ with $0 \le x \le 1$,
 
 $$e^x \le 1 + x + (e - 2)\,x^2.$$
 
-## Depends on
-
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Bubeck and N. Cesa-Bianchi, *Regret analysis of stochastic and nonstochastic multi-armed bandit problems*,

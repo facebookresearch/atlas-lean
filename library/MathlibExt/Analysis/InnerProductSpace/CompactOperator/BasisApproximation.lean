@@ -104,10 +104,13 @@ public theorem proj_bounds (b : HilbertBasis ι 𝕜 E) (s : Finset ι) :
     change IsSelfAdjoint U.starProjection
     exact isSelfAdjoint_starProjection U
 
-/-- In a complete inner-product space over an `RCLike` field `𝕜`, the projection onto a finite set
-of Hilbert-basis coordinates does not increase the norm of any vector. -/
+omit [CompleteSpace E] in
+/-- In an inner-product space over an `RCLike` field `𝕜` with a Hilbert basis, the projection onto
+a finite set of Hilbert-basis coordinates does not increase the norm of any vector. Completeness is
+obtained from the Hilbert basis. -/
 private theorem norm_proj_apply_le (b : HilbertBasis ι 𝕜 E) (s : Finset ι) (y : E) :
     ‖b.toUnconditionalSchauderBasis.proj s y‖ ≤ ‖y‖ := by
+  let : CompleteSpace E := b.repr.toIsometryEquiv.completeSpace
   simpa only [one_mul] using
     (b.toUnconditionalSchauderBasis.proj s).le_of_opNorm_le (proj_bounds b s).1 y
 
@@ -134,7 +137,7 @@ public theorem norm_sandwich_le
     _ ≤ ‖T (bE.toUnconditionalSchauderBasis.proj s y)‖ := norm_proj_apply_le bF t _
     _ ≤ ‖T‖ * ‖y‖ := T.le_opNorm_of_le (norm_proj_apply_le bE s y)
 
-omit [CompleteSpace F] in
+omit [CompleteSpace E] [CompleteSpace F] in
 private theorem tendsto_rankOne_sandwich
     (bE : HilbertBasis ι 𝕜 E) (bF : HilbertBasis κ 𝕜 F) (x : F) (y : E) :
     Tendsto (fun st : Finset ι × Finset κ =>
@@ -142,6 +145,7 @@ private theorem tendsto_rankOne_sandwich
         ((InnerProductSpace.rankOne 𝕜 x y).comp
           (bE.toUnconditionalSchauderBasis.proj st.1)))
       atTop (𝓝 (InnerProductSpace.rankOne 𝕜 x y)) := by
+  let : CompleteSpace E := bE.repr.toIsometryEquiv.completeSpace
   have hFst : Tendsto (Prod.fst : Finset ι × Finset κ → Finset ι) atTop atTop := by
     rw [← prod_atTop_atTop_eq]
     exact tendsto_fst
@@ -219,7 +223,7 @@ private theorem tendsto_rankOne_sandwich
       InnerProductSpace.comp_rankOne]
   simpa only [hSandwich] using hRankLimit
 
-omit [CompleteSpace F] in
+omit [CompleteSpace E] [CompleteSpace F] in
 private theorem tendsto_sandwich_of_mem_finiteRankSubmodule
     (bE : HilbertBasis ι 𝕜 E) (bF : HilbertBasis κ 𝕜 F)
     {T : E →L[𝕜] F}

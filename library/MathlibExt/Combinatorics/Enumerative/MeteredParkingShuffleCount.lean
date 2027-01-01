@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Sort
 public import MathlibExt.Combinatorics.Enumerative.MeteredParkingFunctions
-import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Powerset
 import MathlibExt.Combinatorics.Enumerative.PollakPartialParkingFunctions
 
@@ -138,7 +138,39 @@ public theorem isParkingShuffle_iff_parts {m' n k : ℕ} (hk : 0 < k) (hkn : k �
       have h₂ : n - k - l.val = n - j := by dsimp [l]; omega
       rwa [h₁, h₂] at h
 
-private noncomputable def shuffleEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
+/-- **Parking shuffle from its parts.** Let $k \le n$, let $s$ be a set of $n - k$ positions in a
+word of length $m'$, let $a$ be a word of length $m' - (n - k)$ over the letters
+$\{0, \dots, k - 2\}$ and let $b$ be a word of length $n - k$ over the letters
+$\{0, \dots, n - k - 1\}$. The joined word has length $m'$ over the letters $\{0, \dots, n - 1\}$:
+its letter at the $j$-th position of $s$ is $k + b_j$ and its letter at the $j$-th position outside
+$s$ is $a_j$, positions taken in increasing order and counted from $0$. -/
+@[expose]
+public def parkingShuffleJoin {m' n k : ℕ} (hkn : k ≤ n)
+    (s : {s : Finset (Fin m') // s.card = n - k})
+    (a : Fin (m' - (n - k)) → Fin (k - 1))
+    (b : Fin (n - k) → Fin (n - k)) (i : Fin m') : Fin n :=
+  let el : Fin (m' - (n - k)) ≃ ↥(s.valᶜ : Finset (Fin m')) :=
+    have hc : (s.valᶜ : Finset (Fin m')).card = m' - (n - k) := by
+      rw [card_compl, Fintype.card_fin, s.property]
+    ((s.valᶜ : Finset (Fin m')).orderIsoOfFin hc).toEquiv
+  let eh : Fin (n - k) ≃ ↥s.val := (s.val.orderIsoOfFin s.property).toEquiv
+  if hi : i ∈ s.val then
+    ⟨k + (b (eh.symm ⟨i, hi⟩)).val, by
+      have := (b (eh.symm ⟨i, hi⟩)).isLt
+      omega⟩
+  else
+    ⟨(a (el.symm ⟨i, mem_compl.mpr hi⟩)).val, by
+      have := (a (el.symm ⟨i, mem_compl.mpr hi⟩)).isLt
+      omega⟩
+
+/-- **Parking shuffles split into positions and two parking words.** Let $0 < k \le n$. The
+parking shuffles $\pi$ of length $m'$ over the letters $\{0, \dots, n - 1\}$ with parameter $k$
+correspond bijectively to the triples $(s, a, b)$ of a set $s$ of $n - k$ positions, a partial
+parking function $a$ of length $m' - (n - k)$ on $k - 1$ spots and a parking function $b$ of length
+$n - k$: the set $s$ holds the positions of the letters at least $k$. The inverse map puts $k + b_j$
+at the $j$-th position of $s$ and $a_j$ at the $j$-th position outside $s$, positions taken in
+increasing order and counted from $0$. -/
+public noncomputable def parkingShuffleEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
     {π : Fin m' → Fin n // IsParkingShuffle m' n k π} ≃
       {s : Finset (Fin m') // s.card = n - k} ×
         ({a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a} ×
@@ -152,37 +184,28 @@ private noncomputable def shuffleEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ 
       rw [card_compl, Fintype.card_fin, s.property]
     ((s.valᶜ : Finset (Fin m')).orderIsoOfFin hc).toEquiv
   let eh (s : S) : Fin (n - k) ≃ ↥s.val := (s.val.orderIsoOfFin s.property).toEquiv
-  let join (s : S) (a : Fin (m' - (n - k)) → Fin (k - 1))
-      (b : Fin (n - k) → Fin (n - k)) (i : Fin m') : Fin n :=
-    if hi : i ∈ s.val then
-      ⟨k + (b ((eh s).symm ⟨i, hi⟩)).val, by
-        have := (b ((eh s).symm ⟨i, hi⟩)).isLt
-        omega⟩
-    else
-      ⟨(a ((el s).symm ⟨i, mem_compl.mpr hi⟩)).val, by
-        have := (a ((el s).symm ⟨i, mem_compl.mpr hi⟩)).isLt
-        omega⟩
   have join_low (s : S) (a : Fin (m' - (n - k)) → Fin (k - 1))
       (b : Fin (n - k) → Fin (n - k)) (i : Fin (m' - (n - k))) :
-      (join s a b (el s i)).val = (a i).val := by
+      (parkingShuffleJoin hkn s a b (el s i)).val = (a i).val := by
     have hi := mem_compl.mp (el s i).property
-    simp only [join, dite_eq_right hi]
+    simp only [parkingShuffleJoin, dite_eq_right hi]
     change (a ((el s).symm (el s i))).val = _
     rw [Equiv.symm_apply_apply]
   have join_high (s : S) (a : Fin (m' - (n - k)) → Fin (k - 1))
       (b : Fin (n - k) → Fin (n - k)) (i : Fin (n - k)) :
-      (join s a b (eh s i)).val = k + (b i).val := by
-    simp only [join, dite_eq_left (eh s i).property]
+      (parkingShuffleJoin hkn s a b (eh s i)).val = k + (b i).val := by
+    simp only [parkingShuffleJoin, dite_eq_left (eh s i).property]
     change k + (b ((eh s).symm (eh s i))).val = _
     rw [Equiv.symm_apply_apply]
   let assemble (v : S × (A × B)) : {π : Fin m' → Fin n // IsParkingShuffle m' n k π} :=
-    ⟨join v.1 v.2.1 v.2.2, (isParkingShuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
-      (join_low v.1 _ _) (join_high v.1 _ _)).mpr ⟨v.2.1.property, v.2.2.property⟩⟩
+    ⟨parkingShuffleJoin hkn v.1 v.2.1 v.2.2,
+      (isParkingShuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
+        (join_low v.1 _ _) (join_high v.1 _ _)).mpr ⟨v.2.1.property, v.2.2.property⟩⟩
   have high_indices (v : S × (A × B)) : univ.filter (fun i => k ≤ ((assemble v).val i).val) =
       v.1.val := by
     ext i
-    change (i ∈ univ.filter fun j => k ≤ (join v.1 v.2.1 v.2.2 j).val) ↔ _
-    simp only [mem_filter, mem_univ, true_and, join]
+    change (i ∈ univ.filter fun j => k ≤ (parkingShuffleJoin hkn v.1 v.2.1 v.2.2 j).val) ↔ _
+    simp only [mem_filter, mem_univ, true_and, parkingShuffleJoin]
     split <;> rename_i hi
     · simp [hi]
     · have := (v.2.1.val ((el v.1).symm ⟨i, mem_compl.mpr hi⟩)).isLt
@@ -250,7 +273,20 @@ private noncomputable def shuffleEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ 
       rw [← hji]
       exact Fin.ext (join_low s a b j)
 
-private theorem card_partial (s t : ℕ) (hst : s ≤ t) :
+/-- **The parking-shuffle decomposition inverts by joining the parts.** The parking shuffle
+assigned to a triple $(s, a, b)$ of parts is the word with $k + b_j$ at the $j$-th position of $s$
+and $a_j$ at the $j$-th position outside $s$, positions taken in increasing order and counted
+from $0$. -/
+public theorem parkingShuffleEquiv_symm_apply_coe {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
+    (s : {s : Finset (Fin m') // s.card = n - k})
+    (a : {a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a})
+    (b : {b : Fin (n - k) → Fin (n - k) // IsParkingFunction _ b}) :
+    ((parkingShuffleEquiv hk hkn).symm ⟨s, a, b⟩ : Fin m' → Fin n) =
+      parkingShuffleJoin hkn s a b := by
+  unfold parkingShuffleEquiv
+  rfl
+
+public theorem card_isPartialParkingFunction (s t : ℕ) (hst : s ≤ t) :
     Fintype.card {f : Fin s → Fin t // IsPartialParkingFunction s t f} =
       if s = 0 then 1 else (t + 1 - s) * (t + 1) ^ (s - 1) := by
   by_cases hs : s = 0
@@ -269,7 +305,7 @@ length `r`. -/
 public theorem card_isParkingFunction (r : ℕ) :
     Fintype.card {f : Fin r → Fin r // IsParkingFunction r f} = (r + 1) ^ (r - 1) := by
   change Fintype.card {f : Fin r → Fin r // IsPartialParkingFunction r r f} = _
-  rw [card_partial r r le_rfl, Nat.add_sub_cancel_left, one_mul]
+  rw [card_isPartialParkingFunction r r le_rfl, Nat.add_sub_cancel_left, one_mul]
   split <;> rename_i hr
   · simp [hr]
   · rfl
@@ -299,9 +335,10 @@ public theorem isParkingShuffle_card {m' n k : ℕ} (hmn : m' + 1 ≤ n)
       m'.choose (n - k) *
         (Fintype.card {a : Fin (m' - (n - k)) → Fin (k - 1) // IsPartialParkingFunction _ _ a} *
           (n - k + 1) ^ (n - k - 1)) := by
-    rw [← Fintype.card_subtype, Fintype.card_congr (shuffleEquiv hpos hkn), Fintype.card_prod,
-      Fintype.card_prod, Fintype.card_finset_len, Fintype.card_fin, card_isParkingFunction]
-  rw [hcount, card_partial _ _ (by omega)]
+    rw [← Fintype.card_subtype, Fintype.card_congr (parkingShuffleEquiv hpos hkn),
+      Fintype.card_prod, Fintype.card_prod, Fintype.card_finset_len, Fintype.card_fin,
+      card_isParkingFunction]
+  rw [hcount, card_isPartialParkingFunction _ _ (by omega)]
   rcases lt_trichotomy (n - (m' + 1) + 1) k with hlt | heq | hgt
   · rw [ite_eq_left hlt, ite_eq_right (show m' - (n - k) ≠ 0 by omega)]
     have h₁ : k - 1 + 1 - (m' - (n - k)) = n - (m' + 1) + 1 := by omega
@@ -315,8 +352,7 @@ public theorem isParkingShuffle_card {m' n k : ℕ} (hmn : m' + 1 ≤ n)
       ite_eq_right (show k ≠ n - (m' + 1) + 1 by omega),
       Nat.choose_eq_zero_of_lt (by omega), zero_mul]
 
--- A nonempty set of admissible heads is the initial interval ending at its maximum.
-private theorem admissible_heads_interval {r n : ℕ} (π : Fin r → Fin n) (a : Fin n)
+public theorem isPartialParkingFunction_heads_interval {r n : ℕ} (π : Fin r → Fin n) (a : Fin n)
     (ha : IsPartialParkingFunction (r + 1) n (Fin.cons a π)) :
     ∃ k ∈ Icc (a.val + 1) n,
       (univ.filter fun b : Fin n => IsPartialParkingFunction (r + 1) n (Fin.cons b π)) =
@@ -381,7 +417,7 @@ private theorem card_fixed_head_eq_sum_shuffles {r n : ℕ} (hrn : r + 1 ≤ n) 
       rw [(hchar π hk).mp hπ]
       exact (mem_filter_univ _).mpr (mem_Icc.mp hk).1
     · intro hπ
-      obtain ⟨k, hk, he⟩ := admissible_heads_interval π a (mem_filter.mp hπ).2
+      obtain ⟨k, hk, he⟩ := isPartialParkingFunction_heads_interval π a (mem_filter.mp hπ).2
       exact ⟨k, hk, (hchar π hk).mpr he⟩
   have hdisj : (↑(Icc (a.val + 1) n) : Set ℕ).PairwiseDisjoint shuffles := by
     intro k hk l hl hne

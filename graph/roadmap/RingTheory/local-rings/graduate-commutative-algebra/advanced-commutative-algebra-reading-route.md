@@ -71,8 +71,8 @@ $\dim k[[x_1, \ldots, x_n]] = n$ from the dimension theorem.
 4. [Cohen–Macaulay modules](../depth-and-regular-sequences/cohen-macaulay-module.md)
    and [rings](../depth-and-regular-sequences/cohen-macaulay-local-ring.md),
    [their localizations](../depth-and-regular-sequences/cohen-macaulay-localization.md)
-   and [the dimension formula](../depth-and-regular-sequences/cohen-macaulay-dimension-formula.md).
-5. [Regular sequences are the Koszul-regular sequences](../depth-and-regular-sequences/koszul-regular-iff-regular.md),
+   and [the dimension formula](../depth-and-regular-sequences/cohen-macaulay-local-ring-dimension-formula.md).
+5. [In the maximal ideal of a Noetherian local ring, regular sequences are the Koszul-regular sequences](../depth-and-regular-sequences/koszul-regular-iff-regular.md),
    the bridge to the Koszul complexes of Section 6.
 
 Exercises: show that $k[[x, y]]/(x^2, xy)$ has depth $0$ and dimension $1$; show that a
@@ -170,7 +170,8 @@ is Cohen–Macaulay exactly when $H^i_{\mathfrak m}(R)$ is nonzero only for $i =
    [finite étale algebras and the trace form](../../algebras-and-differentials/norms-traces-and-discriminants/tale-algebras-and-the-trace-form/README.md),
    and [localizations of smooth and étale algebras](../../algebras-and-differentials/localizations-of-smooth-and-tale-algebras/README.md).
 4. The [Jacobian criterion over a field](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md)
-   and the [local structure of smooth and étale algebras](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/local-structure-of-smooth-and-etale-algebras.md).
+   and the local structure of [smooth](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/smooth-algebras-are-locally-standard-smooth.md)
+   and [étale](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/etale-algebras-are-locally-standard-etale.md) algebras.
 5. Geometric versions: [smooth morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/README.md)
    and [étale morphisms](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md).
 

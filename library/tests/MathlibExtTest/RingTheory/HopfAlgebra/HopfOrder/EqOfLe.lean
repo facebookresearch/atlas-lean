@@ -29,7 +29,6 @@ example
     [Coalgebra.IsCocomm K A]
     {S S' : Subalgebra R A} (hle : S ≤ S')
     (hSfin : Module.Finite R ↥S)
-    (hSspan : Submodule.span K (S : Set A) = ⊤)
     (hScomul : ∀ x ∈ S, Coalgebra.comul (R := K) x ∈
         (Algebra.TensorProduct.productMap
           (((Algebra.TensorProduct.includeLeft : A →ₐ[K] A ⊗[K] A).restrictScalars R).comp S.val)
@@ -54,7 +53,7 @@ example
     (himg : S.map ((π : A →ₐ[K] Ā).restrictScalars R) = S'.map
         ((π : A →ₐ[K] Ā).restrictScalars R)) :
     S = S' :=
-  HopfOrder.eq_of_le_of_comap_hopfKer_eq_of_map_eq hle hSfin hSspan hScomul hSanti hScounit
+  HopfOrder.eq_of_le_of_comap_hopfKer_eq_of_map_eq hle hSfin hScomul hSanti hScounit
     hS'fin hS'span hS'comul hS'anti hS'counit π hπ hker himg
 
 /-- Exact source statement: images of Hopf orders. -/
@@ -271,7 +270,7 @@ example : letI := HopfOrder.hopfAlgebra S hcomul hcounit hantipode
 /-- The hypotheses of the main theorem are satisfiable: they hold for `S = S' = ℤ[C₃]` in
 `ℚ[C₃]` with `π` the identity. -/
 example : S = S :=
-  HopfOrder.eq_of_le_of_comap_hopfKer_eq_of_map_eq le_rfl hfin hspan hcomul hantipode hcounit
+  HopfOrder.eq_of_le_of_comap_hopfKer_eq_of_map_eq le_rfl hfin hcomul hantipode hcounit
     hfin hspan hcomul hantipode hcounit (BialgHom.id ℚ QC₃) Function.surjective_id rfl rfl
 
 private theorem counit_surjective : Function.Surjective (Bialgebra.counitBialgHom ℚ QC₃) :=
@@ -538,7 +537,7 @@ example : T₀.comap (((HopfAlgebra.hopfKer ε₂).val : _ →ₐ[ℚ] QC₂).re
 differ. -/
 example : T₀.comap (((HopfAlgebra.hopfKer ε₂).val : _ →ₐ[ℚ] QC₂).restrictScalars ℤ) ≠
     T₁.comap (((HopfAlgebra.hopfKer ε₂).val : _ →ₐ[ℚ] QC₂).restrictScalars ℤ) := fun hker =>
-  T₀_ne_T₁ (HopfOrder.eq_of_le_of_comap_hopfKer_eq_of_map_eq T₀_le_T₁ hfin₀ hspan₀ hcomul₀
+  T₀_ne_T₁ (HopfOrder.eq_of_le_of_comap_hopfKer_eq_of_map_eq T₀_le_T₁ hfin₀ hcomul₀
     hantipode₀ hcounit₀ hfin₁ hspan₁ hcomul₁ hantipode₁ hcounit₁ ε₂ counit_surjective₂ hker himg₂)
 
 end HopfOrderQuotientTest

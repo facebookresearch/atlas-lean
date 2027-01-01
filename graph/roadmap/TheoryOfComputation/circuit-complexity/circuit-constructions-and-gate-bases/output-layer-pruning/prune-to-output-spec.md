@@ -7,4 +7,4 @@ on every input for any interpretation of their common signature.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Preservation of the computed function and output depth under pruning, with the stated size and depth bounds, is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Preservation of the computed function and output depth under pruning, with the stated size and depth bounds, is proved here.

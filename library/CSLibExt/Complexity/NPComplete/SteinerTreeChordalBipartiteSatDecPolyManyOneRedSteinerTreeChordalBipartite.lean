@@ -13,13 +13,14 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+public import CSLibExt.Complexity.NPComplete.SteinerTreeChordalBipartiteDefs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Chord
 
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.Karp.MonotoneThreeSat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.List.Enum
@@ -45,33 +46,6 @@ The edge list and budget are emitted by composition of polynomial-time operation
 namespace MetaMathlibExt.Complexity.NPComplete.SteinerTreeChordalBipartite
 
 open MetaMathlibExt.Complexity.NPComplete.SteinerTree (SteinerTreeInstance SteinerTreeFeasible)
-
-/-- `G` is chordal bipartite: bipartite, and every cycle of length at least `6` has a chord
-(Mathlib's `Walk.IsChord`: an edge of `G` between two vertices of the cycle that is not an edge of
-the cycle). -/
-def IsChordalBipartite {V : Type*} (G : SimpleGraph V) : Prop :=
-  G.IsBipartite ∧ ∀ (v : V) (c : G.Walk v v), c.IsCycle → 6 ≤ c.length → ∃ e, c.IsChord e
-
-/-- Well-formedness of an instance: it is a well-formed STEINER TREE IN GRAPHS instance, every
-edge has weight `1`, its graph is chordal bipartite, it has at least one vertex, and `K` is
-positive. -/
-def WellFormed (i : SteinerTreeInstance) : Prop :=
-  SteinerTree.WellFormed i ∧ (∀ e ∈ i.2.1, e.2.2 = 1) ∧
-    IsChordalBipartite (SteinerTree.Graph i i.2.1) ∧ 0 < i.1 ∧ 0 < i.2.2.2
-
-/-- The parent instance with edge budget `K - 1` (a tree with at most `K` vertices has at most
-`K - 1` edges). -/
-def toEdgeBudget (i : SteinerTreeInstance) : SteinerTreeInstance :=
-  (i.1, i.2.1, i.2.2.1, i.2.2.2 - 1)
-
-open Classical in
-/-- STEINER TREE IN CHORDAL BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def steinerTreeChordalBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SteinerTreeInstance) x with
-  | some i => decide (WellFormed i ∧ SteinerTreeFeasible (toEdgeBudget i))
-  | none => false
 
 open SimpleGraph MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
@@ -958,9 +932,9 @@ private theorem feasible_iff_sat (φ : CNF) :
 
 section PolynomialTime
 
-open PolyRaw (fst snd const pair comp)
-open FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode polyConst)
+open PolyRaw (fst snd const pair comp all_comp)
+open FrameLoop
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
 variable {α β γ δ : Type} [BitstringEncoding α] [BitstringEncoding β]
   [BitstringEncoding γ] [BitstringEncoding δ]
@@ -987,66 +961,6 @@ private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
 
 private theorem rawNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw (fun x => !(f x)) :=
   PolyRaw.boolOp (fun a _ => !a) hf (const false)
-
-private theorem rawEmpty : PolyRaw (fun l : List α => l.isEmpty) := by
-  refine ⟨fun x => [x.isEmpty], polyBit polyIsEmpty, ?_⟩
-  rintro (_ | ⟨a, l⟩)
-  · rfl
-  · rw [PolyRaw.encode_cons]
-    have hd : delimit (bitEncode a) ≠ [] := by
-      have := length_delimit (bitEncode a)
-      intro h
-      simp [h] at this
-    have hn : delimit (bitEncode a) ++ bitEncode l ≠ [] := fun h =>
-      hd (List.append_eq_nil_iff.mp h).1
-    simp only [List.isEmpty_eq_false_iff.mpr hn, List.isEmpty_cons, PolyRaw.encode_bool]
-
-private theorem rawFilter {f : α → List β} {g : α → β → Bool} (hf : PolyRaw f)
-    (hg : PolyRaw (fun p : α × β => g p.1 p.2)) :
-    PolyRaw (fun x => (f x).filter (g x)) := by
-  refine (PolyRaw.listFlatMap (f := fun x a => if g x a then [a] else [])
-    hf (PolyRaw.ite hg (PolyRaw.singleton snd) PolyRaw.nil)).congr fun x => ?_
-  generalize f x = l
-  induction l with
-  | nil => rfl
-  | cons a l ih => cases h : g x a <;> simp [h, ih]
-
-private theorem rawAll {f : α → List β} {g : α → β → Bool} (hf : PolyRaw f)
-    (hg : PolyRaw (fun p : α × β => g p.1 p.2)) :
-    PolyRaw (fun x => (f x).all (g x)) := by
-  refine ((rawFilter (g := fun x b => !(g x b)) hf (rawNot hg)).comp rawEmpty).congr fun x => ?_
-  apply Bool.eq_iff_iff.mpr
-  simp only [List.isEmpty_iff, List.filter_eq_nil_iff, List.all_eq_true]
-  simp
-
-private theorem rawContains {f : α → List ℕ} {g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => (f x).contains (g x)) := by
-  have h := rawAll (g := fun x b => !decide (g x = b)) hf
-    (rawNot (rawEq (fst.comp hg) (snd (α := α))))
-  refine (rawNot h).congr fun x => ?_
-  apply Bool.eq_iff_iff.mpr
-  simp
-
-private theorem rawGet (d : β) : PolyRaw (fun p : List β × ℕ => p.1[p.2]?.getD d) := by
-  have head : PolyRaw (fun l : List β => l.headD d) := by
-    refine ⟨fun x => if x.isEmpty then bitEncode d else firstFrame x,
-      polyIte polyIsEmpty (polyConst _) polyFirstFrame, ?_⟩
-    rintro (_ | ⟨b, l⟩)
-    · rfl
-    · have hd : (delimit (bitEncode b) ++ bitEncode l).isEmpty = false := by
-        rw [List.isEmpty_eq_false_iff]
-        intro he
-        have := congrArg List.length he
-        simp at this
-      simpa only [PolyRaw.encode_cons, hd, Bool.false_eq_true, ite_false, List.headD_cons]
-        using firstFrame_delimit (bitEncode b) (bitEncode l)
-  refine (PolyRaw.dropTakeOne.comp head).congr fun ⟨l, i⟩ => ?_
-  by_cases h : i < l.length
-  · rw [List.getElem?_eq_getElem h]
-    conv_lhs => rw [List.drop_eq_getElem_cons h]
-    rfl
-  · have hi : l.length ≤ i := by omega
-    simp [List.drop_eq_nil_of_le hi, List.getElem?_eq_none hi]
 
 private theorem rawProduct {f : α → List β} {g : α → List γ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun x => (f x).product (g x)) := by
@@ -1127,13 +1041,13 @@ private theorem rawBuild : PolyRaw (fun p : GraphInput => build (p.1.length+1) p
   have C : PolyRaw (fun p : Row => p.1.2) := fst.comp snd
   have fromRule {i : Row → ℕ} (hi : PolyRaw i) :
       PolyRaw (fun p : Row => p.1.2[(i p)-n p.1]?.getD ([], [])) :=
-    (pair C (rawSub hi N)).comp (rawGet ([], []))
+    PolyRaw.getD_comp C (rawSub hi N) ([], [])
   have test : PolyRaw (fun p : Row => linked (n p.1) p.1.2 p.2.1 p.2.2) := by
     unfold linked
     have Xcore := rawLt X N
     have Ycore := rawLt Y N
-    have left := rawContains ((fromRule Y).comp fst) X
-    have right := rawContains ((fromRule X).comp snd) Y
+    have left := PolyRaw.decide_mem X ((fromRule Y).comp fst)
+    have right := PolyRaw.decide_mem Y ((fromRule X).comp snd)
     exact (PolyRaw.ite Xcore (PolyRaw.ite Ycore (const true) left)
       (PolyRaw.ite Ycore right (rawEq X Y))).congr fun p => by
         by_cases hx : p.2.1 < n p.1 <;> by_cases hy : p.2.2 < n p.1 <;>
@@ -1142,7 +1056,7 @@ private theorem rawBuild : PolyRaw (fun p : GraphInput => build (p.1.length+1) p
     pair (rawMul (const 2) fst)
       (pair ((rawMul (const 2) snd).comp PolyRaw.succ) (const 1))
   have es : PolyRaw (fun p : GraphInput => edges (n p) p.2) :=
-    PolyRaw.listMap (rawFilter (rawProduct rng rng) test) (snd.comp rawEdge)
+    PolyRaw.listMap (PolyRaw.filter_comp (rawProduct rng rng) test) (snd.comp rawEdge)
   exact pair dim (pair es (pair terms (rawAdd (nP.comp PolyRaw.succ) (rawMul (const 2) tP))))
 
 private abbrev MonoInstance := MonotoneThreeSat.MonotoneThreeSatInstance
@@ -1162,10 +1076,11 @@ private theorem rawValid : PolyRaw valid := by
   have sz : PolyRaw (fun p : Row => decide (p.2.length = 3)) :=
     rawEq (snd.comp PolyRaw.length) (const 3)
   have bd : PolyRaw (fun p : Row => p.2.all fun l => decide (l.1 < p.1.1)) :=
-    rawAll snd (rawLt (snd.comp fst) (fst.comp (fst.comp fst)))
-  have pos : PolyRaw (fun p : Row => p.2.all Prod.snd) := rawAll snd (snd.comp snd)
-  have neg : PolyRaw (fun p : Row => p.2.all (fun l => !l.2)) := rawAll snd (rawNot (snd.comp snd))
-  exact rawAll snd (PolyRaw.boolOp (· && ·) (PolyRaw.boolOp (· && ·) sz bd)
+    all_comp snd (rawLt (snd.comp fst) (fst.comp (fst.comp fst)))
+  have pos : PolyRaw (fun p : Row => p.2.all Prod.snd) := all_comp snd (snd.comp snd)
+  have neg : PolyRaw (fun p : Row => p.2.all (fun l => !l.2)) :=
+    all_comp snd (rawNot (snd.comp snd))
+  exact all_comp snd (PolyRaw.boolOp (· && ·) (PolyRaw.boolOp (· && ·) sz bd)
     (PolyRaw.boolOp (· || ·) pos neg))
 
 private def rejected : SteinerTreeInstance := (0, [], [], 0)

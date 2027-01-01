@@ -16,15 +16,15 @@ namespace MathlibExt.NumberTheory.PowAddPowEqSqWanted
 
 /-- Both exponents zero: `n^0 + (5p)^0 = 2` is not a square. -/
 example (z : ℕ) : 2 ≠ z ^ 2 := fun h =>
-  no_solution_mod_four_one 1 5 (by decide) rfl rfl ⟨0, 0, z, h⟩
+  no_solution_mod_four_one 1 5 rfl rfl ⟨0, 0, z, h⟩
 
 /-- `n = 1`, `p = 5`: `1 + 25^y` is never a square. -/
 example (y z : ℕ) : 1 + 25 ^ y ≠ z ^ 2 := fun h =>
-  no_solution_mod_four_one 1 5 (by decide) rfl rfl ⟨0, y, z, h⟩
+  no_solution_mod_four_one 1 5 rfl rfl ⟨0, y, z, h⟩
 
 /-- `n = 9`, `p = 13`: `9^x + 65^y` is never a square, although `9 = 3^2` is one. -/
 example (x y z : ℕ) : 9 ^ x + 65 ^ y ≠ z ^ 2 := fun h =>
-  no_solution_mod_four_one 9 13 (by decide) rfl rfl ⟨x, y, z, h⟩
+  no_solution_mod_four_one 9 13 rfl rfl ⟨x, y, z, h⟩
 
 /-- The condition `n ≡ 1 (mod 4)` is needed: with `n = 3` and `p = 5`, `3^1 + 25^0 = 2^2`. -/
 example : ∃ x y z : ℕ, 3 ^ x + (5 * 5) ^ y = z ^ 2 := ⟨1, 0, 2, rfl⟩

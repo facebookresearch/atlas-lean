@@ -53,7 +53,6 @@ example : Irreducible (X ^ 2 + C 3 * X + C 5 : ℤ[X]) := by
 -- In the same example, `2` represents `-1` modulo `3`, so its order is exactly two.
 example : Irreducible (∑ i ∈ Finset.range 3, C ((1 : ℤ) + i * 2) * X ^ (2 - i)) := by
   apply arithProgPoly_irreducible_of_primitiveRoot (p := 2) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide)
   apply orderOf_eq_iff (by decide : 0 < 2) |>.mpr
   constructor
   · decide

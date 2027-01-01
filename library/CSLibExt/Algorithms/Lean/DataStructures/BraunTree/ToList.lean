@@ -131,21 +131,21 @@ theorem sum_size_children {ts : List (BinaryTree α)} (h : ∀ t ∈ ts, t ≠ L
         List.length_cons, numNodes, BinaryTree.left, BinaryTree.right]
       omega
 
+/-- The total size of a list of trees is the total size of the children of its
+non-`Leaf` trees plus the number of its non-`Leaf` trees. -/
+private theorem sum_size_eq_children (ts : List (BinaryTree α)) :
+    (ts.map numNodes).sum
+      = (((ts.filter isNonLeaf).map BinaryTree.left ++
+          (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum
+        + (ts.filter isNonLeaf).length := by
+  rw [← sum_size_filter_ne_leaf ts]
+  exact sum_size_children fun t ht => isNonLeaf_eq_true.mp (List.mem_filter.mp ht).2
+
 /-- If the total size is 0, every tree is `Leaf`, so the filter is empty. -/
 theorem filter_eq_nil_of_sum_zero {ts : List (BinaryTree α)}
     (h : (ts.map numNodes).sum = 0) : ts.filter isNonLeaf = [] := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih =>
-    have h1 : numNodes t = 0 := by
-      simp only [List.map_cons, List.sum_cons] at h
-      omega
-    have h2 : (List.map numNodes ts).sum = 0 := by
-      simp only [List.map_cons, List.sum_cons] at h
-      omega
-    have ht : t = Leaf := numNodes_eq_zero_iff.mp h1
-    subst ht
-    simp [isNonLeaf, ih h2]
+  have hsum := sum_size_eq_children ts
+  exact List.eq_nil_of_length_eq_zero (by omega)
 
 /-- The children of the non-`Leaf` trees in `ts` have strictly smaller
 total numNodes (the termination argument for `list_fast_rec`), provided
@@ -154,13 +154,40 @@ all-`Leaf` list has total numNodes 0 on both sides. -/
 theorem children_sum_lt {ts : List (BinaryTree α)} (hne : ts.filter isNonLeaf ≠ []) :
     (((ts.filter isNonLeaf).map BinaryTree.left ++ (ts.filter isNonLeaf).map BinaryTree.right).map
         numNodes).sum < (ts.map numNodes).sum := by
-  have hmem : ∀ t ∈ ts.filter isNonLeaf, t ≠ Leaf :=
-    fun t ht => isNonLeaf_eq_true.mp (List.mem_filter.mp ht).2
-  have hchildren := sum_size_children hmem
-  have hsum := sum_size_filter_ne_leaf ts
-  have hpos : 0 < (ts.filter isNonLeaf).length :=
-    Nat.pos_of_ne_zero (fun hcon => hne (List.eq_nil_of_length_eq_zero hcon))
+  have hsum := sum_size_eq_children ts
+  have hpos := List.length_pos_iff.mpr hne
   omega
+
+/-- Fuel independence of a recursion on the children of the non-`Leaf` trees.
+Let `g` take an amount of fuel and a list of trees, and let `c` be a number.
+Suppose that any two amounts of fuel that are at least `c` give the same value
+of `g` on a list of `Leaf`s. Suppose also that the fuels `m + 1` and `n + 1`
+give the same value on a list whenever `m` and `n` do on the left children
+followed by the right children of its non-`Leaf` trees. Then any two amounts of
+fuel that are at least the total size of a list plus `c` give the same value of
+`g` on that list. -/
+private theorem fuel_independent {β : Type*} {g : ℕ → List (BinaryTree α) → β} {c : ℕ}
+    (hleaf : ∀ m n ts, ts.filter isNonLeaf = [] → c ≤ m → c ≤ n → g m ts = g n ts)
+    (hstep : ∀ m n ts,
+      g m ((ts.filter isNonLeaf).map BinaryTree.left ++
+          (ts.filter isNonLeaf).map BinaryTree.right)
+        = g n ((ts.filter isNonLeaf).map BinaryTree.left ++
+          (ts.filter isNonLeaf).map BinaryTree.right) →
+      g (m + 1) ts = g (n + 1) ts) :
+    ∀ m n ts, (ts.map numNodes).sum + c ≤ m → (ts.map numNodes).sum + c ≤ n →
+      g m ts = g n ts := by
+  intro m
+  induction m with
+  | zero =>
+    exact fun n ts hm hn =>
+      hleaf 0 n ts (filter_eq_nil_of_sum_zero (by omega)) (by omega) (by omega)
+  | succ m ih =>
+    intro n ts hm hn
+    by_cases hfil : ts.filter isNonLeaf = []
+    · exact hleaf _ _ ts hfil (by omega) (by omega)
+    · have hlt := children_sum_lt hfil
+      obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+      exact hstep m n ts (ih n _ (by omega) (by omega))
 
 /-- `list_fast_rec_go fuel ts`: `list_fast_rec` with an explicit fuel bound.
 Structural recursion on `fuel`, so no well-founded recursion is needed. -/
@@ -180,49 +207,11 @@ def list_fast_rec (ts : List (BinaryTree α)) : List α :=
 /-- With enough fuel, the fuelled traversal agrees with `list_fast_rec`. -/
 theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (BinaryTree α)),
     (ts.map numNodes).sum ≤ fuel → list_fast_rec_go fuel ts = list_fast_rec ts := by
-  intro fuel
-  induction fuel using Nat.strong_induction_on with
-  | _ fuel ih =>
-    intro ts h
-    cases fuel with
-    | zero =>
-      have hsum0 : (ts.map numNodes).sum = 0 := by omega
-      change list_fast_rec_go 0 ts = list_fast_rec_go ((ts.map numNodes).sum) ts
-      rw [hsum0]
-    | succ m =>
-      by_cases hfil : ts.filter isNonLeaf = []
-      · have hsum0 : (ts.map numNodes).sum = 0 := by
-          have hsum := sum_size_filter_ne_leaf ts
-          rw [hfil] at hsum
-          simp at hsum
-          omega
-        change list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map numNodes).sum) ts
-        rw [hsum0]
-        simp [list_fast_rec_go, hfil]
-      · have hne : ts.filter isNonLeaf ≠ [] := hfil
-        have hchild_lt := children_sum_lt hne
-        obtain ⟨s, hs⟩ :=
-          Nat.exists_eq_succ_of_ne_zero (by
-            intro h0
-            exact hne (filter_eq_nil_of_sum_zero h0))
-        have hchild_le_m : (((ts.filter isNonLeaf).map BinaryTree.left ++
-            (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum ≤ m := by omega
-        have hchild_le_s : (((ts.filter isNonLeaf).map BinaryTree.left ++
-            (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum ≤ s := by omega
-        have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
-          fun e => hne (List.isEmpty_iff.mp e)
-        change list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map numNodes).sum) ts
-        rw [hs]
-        change (if (ts.filter isNonLeaf).isEmpty then []
-            else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
-              list_fast_rec_go m ((ts.filter isNonLeaf).map BinaryTree.left ++
-                (ts.filter isNonLeaf).map BinaryTree.right))
-          = (if (ts.filter isNonLeaf).isEmpty then []
-            else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
-              list_fast_rec_go s ((ts.filter isNonLeaf).map BinaryTree.left ++
-                (ts.filter isNonLeaf).map BinaryTree.right))
-        rw [ite_eq_right hneg, ite_eq_right hneg,
-          ih m (by omega) _ hchild_le_m, ih s (by omega) _ hchild_le_s]
+  intro fuel ts h
+  refine fuel_independent (c := 0) (fun m n ts hts _ _ => ?_) (fun m n ts hrec => ?_)
+    fuel _ ts h le_rfl
+  · cases m <;> cases n <;> simp [list_fast_rec_go, hts]
+  · rw [list_fast_rec_go, hrec, list_fast_rec_go]
 
 /-- The one-step unfolding equation for `list_fast_rec`:
     `list_fast_rec ts = []` when no tree in `ts` is non-`Leaf`;
@@ -233,34 +222,9 @@ theorem list_fast_rec_eq (ts : List (BinaryTree α)) :
       else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
         list_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left ++
           (ts.filter isNonLeaf).map BinaryTree.right) := by
-  change list_fast_rec_go ((ts.map numNodes).sum) ts = _
-  by_cases hsum0 : (ts.map numNodes).sum = 0
-  · have hfil : ts.filter isNonLeaf = [] := filter_eq_nil_of_sum_zero hsum0
-    rw [hsum0]
-    simp [list_fast_rec_go, hfil]
-  · obtain ⟨s, hs⟩ := Nat.exists_eq_succ_of_ne_zero hsum0
-    have hne : ts.filter isNonLeaf ≠ [] := by
-      intro hcon
-      exact hsum0 (by
-        have hsum := sum_size_filter_ne_leaf ts
-        rw [hcon] at hsum
-        simp at hsum
-        omega)
-    have hchild_lt := children_sum_lt hne
-    have hchild_le_s : (((ts.filter isNonLeaf).map BinaryTree.left ++
-        (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum ≤ s := by omega
-    have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
-      fun e => hne (List.isEmpty_iff.mp e)
-    rw [hs]
-    change (if (ts.filter isNonLeaf).isEmpty then []
-        else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
-          list_fast_rec_go s ((ts.filter isNonLeaf).map BinaryTree.left ++
-            (ts.filter isNonLeaf).map BinaryTree.right))
-      = (if (ts.filter isNonLeaf).isEmpty then []
-        else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
-          list_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left ++
-            (ts.filter isNonLeaf).map BinaryTree.right))
-    rw [ite_eq_right hneg, ite_eq_right hneg, list_fast_rec_go_correct s _ hchild_le_s]
+  have hsum := sum_size_eq_children ts
+  rw [← list_fast_rec_go_correct _ ts (Nat.le_succ _), list_fast_rec_go,
+    list_fast_rec_go_correct _ _ (by omega)]
 
 /-- `list_fast_rec` of all-`Leaf` trees is `[]`. -/
 theorem list_fast_rec_eq_nil_of_all_leaf {ts : List (BinaryTree α)}
@@ -296,6 +260,14 @@ theorem take_nths_singleton {i k : ℕ} {xs : List α} (hi : i < xs.length)
     rw [← List.drop_eq_getElem_cons hi], List.length_drop]
   omega
 
+/-- A `braun_list` tree for `[]` is `Leaf`. -/
+theorem braun_list_nil {t : BinaryTree α} (h : braun_list t []) : t = Leaf := by
+  cases t with
+  | nil => rfl
+  | node x l r =>
+    obtain ⟨hne, _, _, _⟩ := h
+    exact absurd rfl hne
+
 /-- A `braun_list` tree for a singleton list is a single node over `Leaf`s. -/
 theorem braun_list_singleton {t : BinaryTree α} {y : α} (h : braun_list t [y]) :
     t = Node Leaf y Leaf := by
@@ -306,31 +278,9 @@ theorem braun_list_singleton {t : BinaryTree α} {y : α} (h : braun_list t [y])
     have hx : x = y := by
       simp only [List.head?_cons, Option.some.injEq] at hhead
       exact hhead.symm
-    have hl : l = Leaf := by
-      have e : take_nths 1 1 [y] = [] := (take_nths_empty 1 1 [y]).mpr (by simp)
-      rw [e] at hbl
-      cases l with
-      | nil => rfl
-      | node x' l' r' =>
-        obtain ⟨hne', _, _, _⟩ := hbl
-        exact absurd rfl hne'
-    have hr : r = Leaf := by
-      have e : take_nths 2 1 [y] = [] := (take_nths_empty 2 1 [y]).mpr (by simp)
-      rw [e] at hbr
-      cases r with
-      | nil => rfl
-      | node x' l' r' =>
-        obtain ⟨hne', _, _, _⟩ := hbr
-        exact absurd rfl hne'
+    have hl : l = Leaf := braun_list_nil ((take_nths_empty 1 1 [y]).mpr (by simp) ▸ hbl)
+    have hr : r = Leaf := braun_list_nil ((take_nths_empty 2 1 [y]).mpr (by simp) ▸ hbr)
     rw [hl, hr, hx]
-
-/-- A `braun_list` tree for `[]` is `Leaf`. -/
-theorem braun_list_nil {t : BinaryTree α} (h : braun_list t []) : t = Leaf := by
-  cases t with
-  | nil => rfl
-  | node x l r =>
-    obtain ⟨hne, _, _, _⟩ := h
-    exact absurd rfl hne
 
 /-- Filtering the singleton trees keeps them all. -/
 theorem filter_ne_leaf_map {xs : List α} :
@@ -607,30 +557,8 @@ theorem list_fast_correct {t : BinaryTree α} (h : braun t) : list_fast t = list
 /-- The total size is at least the number of non-`Leaf` trees (each
 non-`Leaf` tree contributes at least 1). -/
 theorem filter_length_le_sum (ts : List (BinaryTree α)) :
-    (ts.filter isNonLeaf).length ≤ (ts.map numNodes).sum := by
-  induction ts with
-  | nil => simp
-  | cons t ts ih =>
-    cases t with
-    | nil =>
-      have e1 : ((Leaf : BinaryTree α) :: ts).filter isNonLeaf
-          = ts.filter isNonLeaf := by
-        simp [isNonLeaf]
-      have e2 : (((Leaf : BinaryTree α) :: ts).map numNodes).sum
-          = (ts.map numNodes).sum := by
-        simp [numNodes]
-      rw [e1, e2]
-      exact ih
-    | node x l r =>
-      have e1 : ((Node l x r : BinaryTree α) :: ts).filter isNonLeaf
-          = (Node l x r : BinaryTree α) :: ts.filter isNonLeaf := by
-        simp [List.filter_cons, isNonLeaf]
-      have e2 : (((Node l x r : BinaryTree α) :: ts).map numNodes).sum
-          = numNodes l + numNodes r + 1 + (ts.map numNodes).sum := by
-        simp [numNodes]
-      rw [e1, e2]
-      simp only [List.length_cons]
-      omega
+    (ts.filter isNonLeaf).length ≤ (ts.map numNodes).sum :=
+  (Nat.le_add_left _ _).trans_eq (sum_size_eq_children ts).symm
 
 /-- `Tlist_fast_rec_go fuel ts`: `Tlist_fast_rec` with an explicit fuel bound
 (structural recursion on `fuel`, as for `list_fast_rec_go`). Zero fuel
@@ -655,47 +583,13 @@ def Tlist_fast_rec (ts : List (BinaryTree α)) : ℕ :=
 /-- With enough fuel, the fuelled running time agrees with `Tlist_fast_rec`. -/
 private theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (BinaryTree α)),
     (ts.map numNodes).sum + 2 ≤ fuel → Tlist_fast_rec_go fuel ts = Tlist_fast_rec ts := by
-  intro fuel
-  induction fuel using Nat.strong_induction_on with
-  | _ fuel ih =>
-    intro ts h
-    cases fuel with
-    | zero => omega
-    | succ m =>
-      by_cases hfil : ts.filter isNonLeaf = []
-      · have hsum0 : (ts.map numNodes).sum = 0 := by
-          have hsum := sum_size_filter_ne_leaf ts
-          rw [hfil] at hsum
-          simp at hsum
-          omega
-        change Tlist_fast_rec_go (m + 1) ts
-            = Tlist_fast_rec_go ((ts.map numNodes).sum + 2) ts
-        rw [hsum0]
-        simp [Tlist_fast_rec_go, hfil]
-      · have hne : ts.filter isNonLeaf ≠ [] := hfil
-        have hchild_lt := children_sum_lt hne
-        obtain ⟨s, hs⟩ := Nat.exists_eq_succ_of_ne_zero (by
-          intro h0
-          exact hne (filter_eq_nil_of_sum_zero h0))
-        have hchild_m : (((ts.filter isNonLeaf).map BinaryTree.left ++
-            (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum + 2 ≤ m := by omega
-        have hchild_s : (((ts.filter isNonLeaf).map BinaryTree.left ++
-            (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum + 2 ≤ s + 2 := by omega
-        have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
-          fun e => hne (List.isEmpty_iff.mp e)
-        change Tlist_fast_rec_go (m + 1) ts
-            = Tlist_fast_rec_go ((ts.map numNodes).sum + 2) ts
-        rw [hs]
-        change (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
-            else 5 * ((ts.filter isNonLeaf).length + 1) +
-              Tlist_fast_rec_go m ((ts.filter isNonLeaf).map BinaryTree.left
-                ++ (ts.filter isNonLeaf).map BinaryTree.right))) + 1
-          = (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
-            else 5 * ((ts.filter isNonLeaf).length + 1) +
-              Tlist_fast_rec_go (s + 2) ((ts.filter isNonLeaf).map BinaryTree.left
-                ++ (ts.filter isNonLeaf).map BinaryTree.right))) + 1
-        rw [ite_eq_right hneg, ite_eq_right hneg, ih m (by omega) _ hchild_m,
-          ih (s + 2) (by omega) _ hchild_s]
+  intro fuel ts h
+  refine fuel_independent (c := 2) (fun m n ts hts hm hn => ?_) (fun m n ts hrec => ?_)
+    fuel _ ts h le_rfl
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hm
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hn
+    simp [Tlist_fast_rec_go, hts]
+  · rw [Tlist_fast_rec_go, hrec, Tlist_fast_rec_go]
 
 /-- The one-step unfolding equation for `Tlist_fast_rec`. Let
     `us = ts.filter isNonLeaf`. Charge `ts.length + 2`. If `us` is
@@ -707,31 +601,9 @@ theorem Tlist_fast_rec_eq (ts : List (BinaryTree α)) :
       else 5 * ((ts.filter isNonLeaf).length + 1) +
         Tlist_fast_rec ((ts.filter isNonLeaf).map BinaryTree.left
           ++ (ts.filter isNonLeaf).map BinaryTree.right))) + 1 := by
-  change Tlist_fast_rec_go ((ts.map numNodes).sum + 2) ts = _
-  by_cases hsum0 : (ts.map numNodes).sum = 0
-  · have hfil : ts.filter isNonLeaf = [] := filter_eq_nil_of_sum_zero hsum0
-    rw [hsum0]
-    simp [Tlist_fast_rec_go, hfil]
-  · obtain ⟨s, hs⟩ := Nat.exists_eq_succ_of_ne_zero hsum0
-    have hne : ts.filter isNonLeaf ≠ [] := by
-      intro hcon
-      exact hsum0 (by
-        have hsum := sum_size_filter_ne_leaf ts
-        rw [hcon] at hsum
-        simp at hsum
-        omega)
-    have hchild_lt := children_sum_lt hne
-    have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true := fun e => hne (List.isEmpty_iff.mp e)
-    have hfuel : (ts.map numNodes).sum + 2 = (s + 2) + 1 := by omega
-    rw [hfuel]
-    change (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
-        else 5 * ((ts.filter isNonLeaf).length + 1) +
-          Tlist_fast_rec_go (s + 2) ((ts.filter isNonLeaf).map BinaryTree.left
-            ++ (ts.filter isNonLeaf).map BinaryTree.right))) + 1 = _
-    rw [ite_eq_right hneg, ite_eq_right hneg,
-      Tlist_fast_rec_go_correct (s + 2) _
-        (by omega : (((ts.filter isNonLeaf).map BinaryTree.left
-          ++ (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum + 2 ≤ s + 2)]
+  have hsum := sum_size_eq_children ts
+  rw [← Tlist_fast_rec_go_correct _ ts (Nat.le_succ _), Tlist_fast_rec_go,
+    Tlist_fast_rec_go_correct _ _ (by omega)]
 
 /-- **Theorem 11.9.** `Tlist_fast_rec` is linear:
 `Tlist_fast_rec ts ≤ 14 * (∑_{t ∈ ts} |t|) + |ts| + 2`. Proof by induction
@@ -751,33 +623,13 @@ theorem Tlist_fast_rec_le (ts : List (BinaryTree α)) :
     induction n using Nat.strong_induction_on with
     | _ n ih =>
       intro ts hsum
+      have hsize := sum_size_eq_children ts
       rw [Tlist_fast_rec_eq]
-      by_cases hfil : ts.filter isNonLeaf = []
-      · have his : (ts.filter isNonLeaf).isEmpty = true := by simp [hfil]
-        rw [ite_eq_left his]
-        omega
-      · have hne : ts.filter isNonLeaf ≠ [] := hfil
-        have hchild_lt := children_sum_lt hne
-        have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true := fun e => hne (List.isEmpty_iff.mp e)
-        rw [ite_eq_right hneg]
-        have hsum_child : (((ts.filter isNonLeaf).map BinaryTree.left
-              ++ (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum
-            = (ts.map numNodes).sum - (ts.filter isNonLeaf).length := by
-          have h1 := sum_size_children (ts := ts.filter isNonLeaf)
-            (fun t ht => isNonLeaf_eq_true.mp (List.mem_filter.mp ht).2)
-          have h2 := sum_size_filter_ne_leaf ts
-          omega
-        have hlen_child : ((ts.filter isNonLeaf).map BinaryTree.left
-              ++ (ts.filter isNonLeaf).map BinaryTree.right).length
-            = 2 * (ts.filter isNonLeaf).length := by
-          rw [List.length_append, List.length_map, List.length_map]
-          omega
-        have hF : 0 < (ts.filter isNonLeaf).length :=
-          Nat.pos_of_ne_zero (fun hcon => hne (List.eq_nil_of_length_eq_zero hcon))
-        have hSF : (ts.filter isNonLeaf).length ≤ (ts.map numNodes).sum :=
-          filter_length_le_sum ts
-        have hIH := ih _ (by omega : (((ts.filter isNonLeaf).map BinaryTree.left
-            ++ (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum < n) rfl
+      split_ifs with hfil
+      · omega
+      · have hlt := children_sum_lt fun h => hfil (List.isEmpty_iff.mpr h)
+        have hIH := ih _ (hsum ▸ hlt) rfl
+        rw [List.length_append, List.length_map, List.length_map] at hIH
         omega
   exact key _ rfl
 

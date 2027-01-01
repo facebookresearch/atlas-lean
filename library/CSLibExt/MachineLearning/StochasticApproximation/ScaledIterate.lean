@@ -89,34 +89,23 @@ theorem boxRadius_succ (G₀ ε : ℝ) (M : ℕ → ℝ) (t : ℕ) :
 
 theorem exists_le_mul_pow (hG₀ : 0 < G₀) (hε : 0 < ε) (r : ℝ) :
     ∃ k : ℕ, r ≤ G₀ * (1 + ε) ^ k := by
-  have h1 : (1 : ℝ) < 1 + ε := by linarith
-  obtain ⟨k, hk⟩ :=
-    ((tendsto_pow_atTop_atTop_of_one_lt h1).eventually
-      (eventually_ge_atTop (r / G₀))).exists
-  refine ⟨k, ?_⟩
-  have h2 := (div_le_iff₀ hG₀).mp hk
-  linarith
+  obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (r / G₀) (lt_add_of_pos_right 1 hε)
+  exact ⟨k, (div_le_iff₀' hG₀).1 hk.le⟩
 
 theorem le_mul_pow_sInf (hG₀ : 0 < G₀) (hε : 0 < ε) (r : ℝ) :
-    r ≤ G₀ * (1 + ε) ^ sInf {k : ℕ | r ≤ G₀ * (1 + ε) ^ k} := by
-  exact Nat.sInf_mem (s := {k : ℕ | r ≤ G₀ * (1 + ε) ^ k})
-    (exists_le_mul_pow hG₀ hε r)
+    r ≤ G₀ * (1 + ε) ^ sInf {k : ℕ | r ≤ G₀ * (1 + ε) ^ k} :=
+  Nat.sInf_mem (s := {k : ℕ | r ≤ G₀ * (1 + ε) ^ k}) (exists_le_mul_pow hG₀ hε r)
 
 theorem le_boxRadius (hG₀ : 0 < G₀) (hε : 0 < ε) (M : ℕ → ℝ) :
     ∀ t, G₀ ≤ boxRadius G₀ ε M t := by
   intro t
   induction t with
-  | zero =>
-    rw [boxRadius_zero]
-    exact le_max_right _ _
+  | zero => exact le_max_right _ _
   | succ t ih =>
     rw [boxRadius_succ]
-    by_cases h : M (t + 1) ≤ (1 + ε) * boxRadius G₀ ε M t
-    · rw [ite_eq_left h]
-      exact ih
-    · rw [ite_eq_right h]
-      have h1 : (1 : ℝ) ≤ 1 + ε := by linarith
-      exact le_mul_of_one_le_right hG₀.le (one_le_pow₀ h1)
+    split_ifs
+    · exact ih
+    · exact le_mul_of_one_le_right hG₀.le (one_le_pow₀ (by linarith))
 
 theorem boxRadius_succ_of_le {M : ℕ → ℝ} {t : ℕ}
     (h : M (t + 1) ≤ (1 + ε) * boxRadius G₀ ε M t) :
@@ -146,35 +135,22 @@ theorem monotone_boxRadius (hG₀ : 0 < G₀) (hε : 0 < ε) (M : ℕ → ℝ) :
 theorem le_one_add_mul_boxRadius (hG₀ : 0 < G₀) (hε : 0 < ε) (M : ℕ → ℝ) :
     ∀ t, M t ≤ (1 + ε) * boxRadius G₀ ε M t := by
   intro t
-  induction t with
-  | zero =>
-    rw [boxRadius_zero]
-    have h1 : (1 : ℝ) ≤ 1 + ε := by linarith
-    have hM : M 0 ≤ max (M 0) G₀ := le_max_left _ _
-    have hnn : (0 : ℝ) ≤ max (M 0) G₀ := le_trans hG₀.le (le_max_right _ _)
-    exact le_trans hM (le_mul_of_one_le_left hnn h1)
-  | succ t _ih =>
+  have hle : boxRadius G₀ ε M t ≤ (1 + ε) * boxRadius G₀ ε M t :=
+    le_mul_of_one_le_left (hG₀.le.trans (le_boxRadius hG₀ hε M t)) (by linarith)
+  cases t with
+  | zero => exact (le_max_left _ _).trans hle
+  | succ t =>
     by_cases h : M (t + 1) ≤ (1 + ε) * boxRadius G₀ ε M t
-    · rw [boxRadius_succ_of_le h]
-      exact h
-    · have hle := (lt_boxRadius_succ_of_lt hG₀ hε (lt_of_not_ge h)).1
-      have h1 : (1 : ℝ) ≤ 1 + ε := by linarith
-      have hpos := (lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε M (t + 1))).le
-      exact le_trans hle (le_mul_of_one_le_left hpos h1)
+    · rwa [boxRadius_succ_of_le h]
+    · exact (lt_boxRadius_succ_of_lt hG₀ hε (lt_of_not_ge h)).1.trans hle
 
 /-- Eq. (14). -/
 theorem le_boxRadius_of_lt (hG₀ : 0 < G₀) (hε : 0 < ε) {M : ℕ → ℝ} {t : ℕ}
     (h : boxRadius G₀ ε M t < boxRadius G₀ ε M (t + 1)) :
-    M (t + 1) ≤ boxRadius G₀ ε M (t + 1) := by
-  have hnot : ¬ M (t + 1) ≤ (1 + ε) * boxRadius G₀ ε M t := by
-    intro hle
-    rw [boxRadius_succ_of_le hle] at h
-    exact lt_irrefl _ h
-  exact (lt_boxRadius_succ_of_lt hG₀ hε (lt_of_not_ge hnot)).1
+    M (t + 1) ≤ boxRadius G₀ ε M (t + 1) :=
+  (lt_boxRadius_succ_of_lt hG₀ hε (lt_of_not_ge fun hle => h.ne (boxRadius_succ_of_le hle).symm)).1
 
-theorem le_boxRadius_zero (G₀ ε : ℝ) (M : ℕ → ℝ) : M 0 ≤ boxRadius G₀ ε M 0 := by
-  rw [boxRadius_zero]
-  exact le_max_left _ _
+theorem le_boxRadius_zero (G₀ ε : ℝ) (M : ℕ → ℝ) : M 0 ≤ boxRadius G₀ ε M 0 := le_max_left _ _
 
 /-- For `G₀ > 0` and `ε > 0`, if `M` is unbounded above, the box radius grows infinitely
 often. -/
@@ -182,29 +158,13 @@ theorem frequently_boxRadius_lt_succ (hG₀ : 0 < G₀) (hε : 0 < ε) {M : ℕ 
     (hM : ¬ BddAbove (Set.range M)) :
     ∃ᶠ t in atTop, boxRadius G₀ ε M t < boxRadius G₀ ε M (t + 1) := by
   by_contra hcon
-  rw [Filter.not_frequently] at hcon
-  rw [Filter.eventually_atTop] at hcon
+  rw [not_frequently, eventually_atTop] at hcon
   obtain ⟨T, hT⟩ := hcon
-  have hmono := monotone_boxRadius hG₀ hε M
-  have hle : ∀ t, T ≤ t → boxRadius G₀ ε M t ≤ boxRadius G₀ ε M T := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact le_rfl
-    | succ n hnm ih =>
-      have h1 : boxRadius G₀ ε M (n + 1) ≤ boxRadius G₀ ε M n :=
-        not_lt.mp (hT n hnm)
-      exact le_trans h1 ih
-  apply hM
-  refine ⟨(1 + ε) * boxRadius G₀ ε M T, ?_⟩
-  intro y hy
-  obtain ⟨t, rfl⟩ := hy
-  have hMt := le_one_add_mul_boxRadius hG₀ hε M t
-  have hBt : boxRadius G₀ ε M t ≤ boxRadius G₀ ε M T := by
-    rcases le_total t T with h | h
-    · exact hmono h
-    · exact hle t h
-  have hpos : (0 : ℝ) ≤ 1 + ε := by linarith
-  exact le_trans hMt (mul_le_mul_of_nonneg_left hBt hpos)
+  refine hM ⟨(1 + ε) * boxRadius G₀ ε M T, Set.forall_mem_range.2 fun t =>
+    (le_one_add_mul_boxRadius hG₀ hε M t).trans (mul_le_mul_of_nonneg_left ?_ (by linarith))⟩
+  rcases le_total t T with h | h
+  · exact monotone_boxRadius hG₀ hε M h
+  · exact Nat.le_induction le_rfl (fun n hn ih => (not_lt.1 (hT n hn)).trans ih) t h
 
 end Box
 
@@ -234,18 +194,9 @@ theorem weightedMaxNorm_le_runMax (v : ι → ℝ) (x : ℕ → ι → ℝ) {s t
 
 theorem runMax_le (v : ι → ℝ) (x : ℕ → ι → ℝ) {t : ℕ} {r : ℝ}
     (h : ∀ s ≤ t, weightedMaxNorm v (x s) ≤ r) : runMax v x t ≤ r := by
-  revert h
   induction t with
-  | zero =>
-    intro h
-    rw [runMax_zero]
-    exact h 0 le_rfl
-  | succ t ih =>
-    intro h
-    rw [runMax_succ]
-    have h1 := ih (fun s hs => h s (le_trans hs (Nat.le_succ t)))
-    have h2 := h (t + 1) le_rfl
-    exact max_le h1 h2
+  | zero => exact h 0 le_rfl
+  | succ t ih => exact max_le (ih fun s hs => h s (hs.trans t.le_succ)) (h _ le_rfl)
 
 /-- **The weighted maximum norm as a maximum norm.** For finitely many coordinates and positive
 weights $v_i$, the weighted maximum norm $\max_i |y_i| / v_i$ of a real vector $y$ equals the
@@ -289,80 +240,35 @@ theorem abs_apply_le_of_growth [Finite ι] {v : ι → ℝ} (hv : ∀ i, 0 < v i
     (hF : ∀ y, weightedMaxNorm v (F y) ≤ β * weightedMaxNorm v y + D)
     (hG₀ : 0 < G₀) (hε : 0 < ε) (hpar : (1 + ε) * (β * G₀ + D) ≤ G₀) (hg : G₀ ≤ g)
     {y : ι → ℝ} (hy : weightedMaxNorm v y ≤ (1 + ε) * g) (i : ι) : |F y i| ≤ v i * g := by
-  have hw0 : weightedMaxNorm v 0 = 0 := by
-    refine le_antisymm ?_ (weightedMaxNorm_nonneg hv 0)
-    refine weightedMaxNorm_le hv le_rfl ?_
-    intro i
-    simp
   have hD : 0 ≤ D := by
-    have h0 := hF 0
-    rw [hw0] at h0
-    have hnn := weightedMaxNorm_nonneg hv (F 0)
-    have hle := le_trans hnn h0
-    simpa using hle
-  have hA : (0 : ℝ) ≤ 1 + ε := by linarith
-  have hAD : (0 : ℝ) ≤ (1 + ε) * D := mul_nonneg hA hD
-  have e1 : (1 + ε) * (β * G₀ + D) = β * (1 + ε) * G₀ + (1 + ε) * D := by ring
-  have hc : β * (1 + ε) * G₀ ≤ 1 * G₀ := by linarith [hpar, e1, hAD]
-  have hc1 : β * (1 + ε) ≤ 1 := le_of_mul_le_mul_right hc hG₀
-  have hDle : D ≤ (1 - β * (1 + ε)) * g := by
-    have h1 : D ≤ (1 + ε) * D := le_mul_of_one_le_left hD (by linarith)
-    have h2 : (1 + ε) * D ≤ (1 - β * (1 + ε)) * G₀ := by linarith [hpar, e1]
-    have h3 : (1 - β * (1 + ε)) * G₀ ≤ (1 - β * (1 + ε)) * g :=
-      mul_le_mul_of_nonneg_left hg (by linarith)
-    exact le_trans h1 (le_trans h2 h3)
+    have h0 : weightedMaxNorm v 0 = 0 :=
+      (weightedMaxNorm_le hv le_rfl (by simp)).antisymm (weightedMaxNorm_nonneg hv 0)
+    simpa [h0] using (weightedMaxNorm_nonneg hv (F 0)).trans (hF 0)
+  have hεD := mul_nonneg hε.le hD
+  have hc : β * (1 + ε) ≤ 1 := le_of_mul_le_mul_right (by linarith) hG₀
   have hkey : β * weightedMaxNorm v y + D ≤ g := by
-    have h4 : β * weightedMaxNorm v y ≤ β * ((1 + ε) * g) :=
-      mul_le_mul_of_nonneg_left hy hβ
-    have h5 : β * ((1 + ε) * g) + D ≤ g := by linarith [hDle]
-    linarith [h4, h5]
-  calc |F y i| ≤ v i * weightedMaxNorm v (F y) := abs_le_mul_weightedMaxNorm hv (F y) i
-    _ ≤ v i * (β * weightedMaxNorm v y + D) :=
-        mul_le_mul_of_nonneg_left (hF y) (hv i).le
-    _ ≤ v i * g := mul_le_mul_of_nonneg_left hkey (hv i).le
+    linarith [mul_le_mul_of_nonneg_left hy hβ, mul_le_mul_of_nonneg_left hg (sub_nonneg.2 hc)]
+  exact (abs_le_mul_weightedMaxNorm hv (F y) i).trans
+    (mul_le_mul_of_nonneg_left ((hF y).trans hkey) (hv i).le)
 
 /-- Admissible box parameters exist when `0 ≤ β < 1` (p. 191: `γ = 1/(1+ε)`, `βG₀ + D ≤ γG₀`). -/
 theorem exists_boxParams {β D : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) :
     ∃ G₀ ε : ℝ, 0 < G₀ ∧ 0 < ε ∧ (1 + ε) * (β * G₀ + D) ≤ G₀ := by
-  have hβlb : (0 : ℝ) ≤ β := hβ0
-  have hε : (0 : ℝ) < (1 - β) / 2 := by linarith [hβlb]
-  have hγ : (0 : ℝ) < 1 - (1 + (1 - β) / 2) * β := by
-    have e : 1 - (1 + (1 - β) / 2) * β = (1 - β) * (1 - β / 2) := by ring
-    rw [e]
-    have g1 : (0 : ℝ) < 1 - β := by linarith
-    have g2 : (0 : ℝ) < 1 - β / 2 := by linarith
-    exact mul_pos g1 g2
-  refine ⟨max (((1 + (1 - β) / 2) * D) / (1 - (1 + (1 - β) / 2) * β)) 0 + 1,
-    (1 - β) / 2, ?_, hε, ?_⟩
-  · have hle : (0 : ℝ) ≤ max (((1 + (1 - β) / 2) * D) / (1 - (1 + (1 - β) / 2) * β)) 0 :=
-      le_max_right _ _
-    linarith
-  · have h1 : ((1 + (1 - β) / 2) * D) / (1 - (1 + (1 - β) / 2) * β) ≤
-        max (((1 + (1 - β) / 2) * D) / (1 - (1 + (1 - β) / 2) * β)) 0 + 1 :=
-      calc ((1 + (1 - β) / 2) * D) / (1 - (1 + (1 - β) / 2) * β)
-          ≤ max (((1 + (1 - β) / 2) * D) / (1 - (1 + (1 - β) / 2) * β)) 0 :=
-            le_max_left _ _
-        _ ≤ max (((1 + (1 - β) / 2) * D) / (1 - (1 + (1 - β) / 2) * β)) 0 + 1 := by
-            linarith
-    have h2 := (div_le_iff₀ hγ).mp h1
-    linarith
+  have hβ : 0 < 1 + β := by linarith
+  refine ⟨max (2 * D / (1 - β)) 1, (1 - β) / (1 + β), by positivity,
+    div_pos (sub_pos.2 hβ1) hβ, ?_⟩
+  have h := (div_le_iff₀ (sub_pos.2 hβ1)).1 (le_max_left (2 * D / (1 - β)) 1)
+  rw [show 1 + (1 - β) / (1 + β) = 2 / (1 + β) by field_simp; ring, div_mul_eq_mul_div,
+    div_le_iff₀ hβ]
+  linarith
 
 private theorem sa_s3_abs_le {a v_ g R ε : ℝ} (hv_ : 0 < v_)
     (hg : 0 < g) (hR : |R| ≤ ε) (h : |a / v_ - g * R| ≤ g) :
     |a| ≤ v_ * ((1 + ε) * g) := by
-  have hve : v_ ≠ 0 := ne_of_gt hv_
-  have ha : |a| = |a / v_| * v_ := by
-    rw [abs_div, abs_of_pos hv_, div_mul_cancel₀ _ hve]
-  have hQR : |g * R| ≤ g * ε := by
-    rw [abs_mul, abs_of_pos hg]
-    exact mul_le_mul_of_nonneg_left hR hg.le
-  have hQ : |a / v_| ≤ g + g * ε := by
-    calc |a / v_| = |(a / v_ - g * R) + g * R| := by congr 1; ring
-      _ ≤ |a / v_ - g * R| + |g * R| := abs_add_le _ _
-      _ ≤ g + g * ε := add_le_add h hQR
-  calc |a| = |a / v_| * v_ := ha
-    _ ≤ (g + g * ε) * v_ := mul_le_mul_of_nonneg_right hQ hv_.le
-    _ = v_ * ((1 + ε) * g) := by ring
+  have h1 : |g * R| ≤ g * ε := by rw [abs_mul, abs_of_pos hg]; gcongr
+  have h2 := (abs_sub_abs_le_abs_sub (a / v_) (g * R)).trans h
+  rw [abs_div, abs_of_pos hv_, sub_le_iff_le_add, div_le_iff₀ hv_] at h2
+  linarith [mul_le_mul_of_nonneg_right h1 hv_.le]
 
 /-- **Lemma 3** (p. 192), pathwise and without the source's vacuous "x unbounded" premise: for
 the stated asynchronous update with nonfuture reads, the growth bound, positive weights, steps
@@ -384,141 +290,48 @@ theorem box_invariant [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι �
       ∀ i, |x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
           restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω|
         ≤ boxProcess v G₀ ε x t₀ ω := by
-  have hg0 : 0 < boxProcess v G₀ ε x t₀ ω := lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε _ _)
   have hGg : G₀ ≤ boxProcess v G₀ ε x t₀ ω := le_boxRadius hG₀ hε _ _
+  have hg0 : 0 < boxProcess v G₀ ε x t₀ ω := hG₀.trans_le hGg
   induction n with
   | zero =>
-    rw [Nat.add_zero]
-    refine ⟨rfl, ?_⟩
-    intro i
-    have hW0 : restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ 0 ω = 0 :=
-      rfl
-    rw [hW0, mul_zero, sub_zero, abs_div, abs_of_pos (hv i)]
-    exact le_trans (div_le_weightedMaxNorm v (x t₀ ω) i)
-      (le_trans (weightedMaxNorm_le_runMax v (fun s => x s ω) le_rfl) hM)
+    refine ⟨rfl, fun i => ?_⟩
+    simpa [restart, abs_div, abs_of_pos (hv i)] using (div_le_weightedMaxNorm v (x t₀ ω) i).trans
+      ((weightedMaxNorm_le_runMax v (fun s => x s ω) le_rfl).trans hM)
   | succ n ih =>
     obtain ⟨hBn, hcoord⟩ := ih
-    have hMeq : t₀ + (n + 1) = t₀ + n + 1 := by omega
-    have hRM : runMax v (fun s => x s ω) (t₀ + n) ≤
-        (1 + ε) * boxProcess v G₀ ε x t₀ ω := by
-      have h := le_one_add_mul_boxRadius hG₀ hε (runMax v fun s => x s ω) (t₀ + n)
-      have hBeq : boxRadius G₀ ε (runMax v fun s => x s ω) (t₀ + n) =
-          boxProcess v G₀ ε x t₀ ω := hBn
-      rw [hBeq] at h
-      exact h
-    have hwMax_delay : ∀ j s, s ≤ t₀ + n →
-        |x s ω j| ≤ v j * ((1 + ε) * boxProcess v G₀ ε x t₀ ω) := by
-      intro j s hs
-      calc |x s ω j| ≤ v j * weightedMaxNorm v (x s ω) :=
-            abs_le_mul_weightedMaxNorm hv (x s ω) j
-        _ ≤ v j * ((1 + ε) * boxProcess v G₀ ε x t₀ ω) :=
-            mul_le_mul_of_nonneg_left
-              (le_trans (weightedMaxNorm_le_runMax v (fun s => x s ω) hs) hRM)
-              (hv j).le
-    have hyB : ∀ i, weightedMaxNorm v (delayedState x τ i (t₀ + n) ω) ≤
-        (1 + ε) * boxProcess v G₀ ε x t₀ ω := by
-      intro i
-      refine weightedMaxNorm_le hv ?hr ?h
-      · exact mul_nonneg (by linarith) hg0.le
-      · intro j
-        exact hwMax_delay j (τ i j (t₀ + n) ω) (hτ_le i j (t₀ + n) ω)
-    have hFbound : ∀ i, |F (delayedState x τ i (t₀ + n) ω) i| ≤
-        v i * boxProcess v G₀ ε x t₀ ω := by
-      intro i
-      exact abs_apply_le_of_growth hv hβ hF hG₀ hε hpar hGg (hyB i) i
-    have hstep : ∀ i, |x (t₀ + (n + 1)) ω i / v i -
-        boxProcess v G₀ ε x t₀ ω *
-          restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ (n + 1) ω| ≤
-        boxProcess v G₀ ε x t₀ ω := by
-      intro i
-      obtain ⟨hα0, hα1⟩ := Set.mem_Icc.mp (hα i (t₀ + n))
-      have hxU := hx (t₀ + n) ω i
-      have hR : restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ (n + 1) ω =
-          (1 - α i (t₀ + n) ω) *
-              restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω +
-            α i (t₀ + n) ω * scaledNoise v (boxProcess v G₀ ε x) w i (t₀ + n) ω :=
-        rfl
-      have hS : scaledNoise v (boxProcess v G₀ ε x) w i (t₀ + n) ω =
-          w i (t₀ + n) ω / (v i * boxProcess v G₀ ε x (t₀ + n) ω) := rfl
-      rw [hMeq, hxU, hR, hS, hBn]
-      have hvi : v i ≠ 0 := ne_of_gt (hv i)
-      have hg0' : boxProcess v G₀ ε x t₀ ω ≠ 0 := ne_of_gt hg0
-      have hvg : v i * boxProcess v G₀ ε x t₀ ω ≠ 0 := mul_ne_zero hvi hg0'
-      have he := hcoord i
-      have hFv := hFbound i
-      have e3 : |F (delayedState x τ i (t₀ + n) ω) i / v i| ≤
+    have hRM : runMax v (fun s => x s ω) (t₀ + n) ≤ (1 + ε) * boxProcess v G₀ ε x t₀ ω :=
+      hBn ▸ le_one_add_mul_boxRadius hG₀ hε (runMax v fun s => x s ω) (t₀ + n)
+    have hstep i : |x (t₀ + (n + 1)) ω i / v i - boxProcess v G₀ ε x t₀ ω *
+        restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ (n + 1) ω| ≤
           boxProcess v G₀ ε x t₀ ω := by
-        rw [abs_div, abs_of_pos (hv i), div_le_iff₀ (hv i)]
-        linarith [hFv]
-      have hfin : |(1 - α i (t₀ + n) ω) *
-            (x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
-              restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω) +
-            α i (t₀ + n) ω * (F (delayedState x τ i (t₀ + n) ω) i / v i)| ≤
-          boxProcess v G₀ ε x t₀ ω := by
-        have e1 : |1 - α i (t₀ + n) ω| = 1 - α i (t₀ + n) ω :=
-          abs_of_nonneg (by linarith)
-        have e2 : |α i (t₀ + n) ω| = α i (t₀ + n) ω := abs_of_nonneg hα0
-        calc |(1 - α i (t₀ + n) ω) *
-                (x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
-                  restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω) +
-                α i (t₀ + n) ω * (F (delayedState x τ i (t₀ + n) ω) i / v i)|
-              ≤ |(1 - α i (t₀ + n) ω) *
-                (x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
-                  restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω)| +
-                |α i (t₀ + n) ω * (F (delayedState x τ i (t₀ + n) ω) i / v i)| :=
-              abs_add_le _ _
-          _ = |1 - α i (t₀ + n) ω| *
-                |x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
-                  restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| +
-                |α i (t₀ + n) ω| * |F (delayedState x τ i (t₀ + n) ω) i / v i| := by
-              rw [abs_mul, abs_mul]
-          _ = (1 - α i (t₀ + n) ω) *
-                |x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
-                  restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| +
-                α i (t₀ + n) ω * |F (delayedState x τ i (t₀ + n) ω) i / v i| := by
-              rw [e1, e2]
-          _ ≤ (1 - α i (t₀ + n) ω) * boxProcess v G₀ ε x t₀ ω +
-                α i (t₀ + n) ω * boxProcess v G₀ ε x t₀ ω := by
-              apply add_le_add
-              · exact mul_le_mul_of_nonneg_left he (by linarith)
-              · exact mul_le_mul_of_nonneg_left e3 hα0
-          _ = boxProcess v G₀ ε x t₀ ω := by ring
-      have hid : (x (t₀ + n) ω i + α i (t₀ + n) ω *
-            (F (delayedState x τ i (t₀ + n) ω) i - x (t₀ + n) ω i +
-              w i (t₀ + n) ω)) / v i -
-            boxProcess v G₀ ε x t₀ ω *
-              ((1 - α i (t₀ + n) ω) *
-                  restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω +
-                α i (t₀ + n) ω *
-                  (w i (t₀ + n) ω / (v i * boxProcess v G₀ ε x t₀ ω))) =
-            (1 - α i (t₀ + n) ω) *
-              (x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
-                restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω) +
-              α i (t₀ + n) ω * (F (delayedState x τ i (t₀ + n) ω) i / v i) := by
+      obtain ⟨hα0, hα1⟩ := hα i (t₀ + n)
+      have hF' : |F (delayedState x τ i (t₀ + n) ω) i / v i| ≤ boxProcess v G₀ ε x t₀ ω := by
+        rw [abs_div, abs_of_pos (hv i), div_le_iff₀' (hv i)]
+        refine abs_apply_le_of_growth hv hβ hF hG₀ hε hpar hGg
+          (weightedMaxNorm_le hv (by positivity) fun j => ?_) i
+        have hread := weightedMaxNorm_le_runMax v (fun s => x s ω) (hτ_le i j (t₀ + n) ω)
+        exact (abs_le_mul_weightedMaxNorm hv (x (τ i j (t₀ + n) ω) ω) j).trans
+          (mul_le_mul_of_nonneg_left (hread.trans hRM) (hv j).le)
+      have he : x (t₀ + (n + 1)) ω i / v i - boxProcess v G₀ ε x t₀ ω *
+          restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ (n + 1) ω =
+          (1 - α i (t₀ + n) ω) * (x (t₀ + n) ω i / v i - boxProcess v G₀ ε x t₀ ω *
+            restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω) +
+          α i (t₀ + n) ω * (F (delayedState x τ i (t₀ + n) ω) i / v i) := by
+        have hvi := (hv i).ne'
+        rw [← add_assoc, hx]
+        simp only [restart, scaledNoise, hBn]
         field_simp
         ring
-      rw [hid]
-      exact hfin
-    have hle : runMax v (fun s => x s ω) (t₀ + n + 1) ≤
-        (1 + ε) * boxRadius G₀ ε (runMax v fun s => x s ω) (t₀ + n) := by
-      have hBeq : boxRadius G₀ ε (runMax v fun s => x s ω) (t₀ + n) =
-          boxProcess v G₀ ε x t₀ ω := hBn
-      rw [hBeq]
-      refine runMax_le v (fun s => x s ω) ?_
-      intro s hs
-      by_cases hsn : s ≤ t₀ + n
-      · exact le_trans (weightedMaxNorm_le_runMax v (fun s => x s ω) hsn) hRM
-      · have hseq : s = t₀ + n + 1 := by omega
-        rw [hseq]
-        have hr : 0 ≤ (1 + ε) * boxProcess v G₀ ε x t₀ ω :=
-          mul_nonneg (by linarith) hg0.le
-        exact weightedMaxNorm_le hv hr (fun j =>
-          sa_s3_abs_le (hv j) hg0 (hW j (n + 1)) (hstep j))
-    have hbox1 : boxProcess v G₀ ε x (t₀ + (n + 1)) ω =
-        boxProcess v G₀ ε x (t₀ + n) ω := by
-      rw [hMeq]
-      exact boxRadius_succ_of_le (M := runMax v fun s => x s ω) (t := t₀ + n) hle
-    exact ⟨hbox1.trans hBn, hstep⟩
+      rw [he]
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_mul, abs_mul, abs_of_nonneg (sub_nonneg.2 hα1), abs_of_nonneg hα0]
+      linarith [mul_le_mul_of_nonneg_left (hcoord i) (sub_nonneg.2 hα1),
+        mul_le_mul_of_nonneg_left hF' hα0]
+    have hnext : runMax v (fun s => x s ω) (t₀ + n + 1) ≤ (1 + ε) * boxProcess v G₀ ε x t₀ ω :=
+      max_le hRM (weightedMaxNorm_le hv (by positivity) fun j =>
+        sa_s3_abs_le (hv j) hg0 (hW j (n + 1)) (hstep j))
+    rw [← hBn] at hnext
+    exact ⟨(boxRadius_succ_of_le hnext).trans hBn, hstep⟩
 
 /-- The triangle-inequality step used with Lemma 3: at one coordinate and time, for a positive
 weight `vᵢ`, if `|R| ≤ ε`
@@ -536,68 +349,33 @@ variable {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0}
 theorem measurable_weightedMaxNorm [Finite ι] (v : ι → ℝ) :
     Measurable (weightedMaxNorm v : (ι → ℝ) → ℝ) := by
   unfold weightedMaxNorm
-  have h2 : ∀ i, Measurable (fun x : ι → ℝ => |x i|) := fun i =>
-    continuous_abs.measurable.comp (measurable_pi_apply i)
-  have h : ∀ i, Measurable (fun x : ι → ℝ => |x i| / v i) := fun i =>
-    Measurable.div_const (h2 i) (v i)
-  exact Measurable.iSup h
+  fun_prop
 
 theorem stronglyAdapted_runMax [Finite ι] {x : ℕ → Ω → ι → ℝ} (hx : StronglyAdapted ℱ x)
     (v : ι → ℝ) : StronglyAdapted ℱ fun t ω => runMax v (fun s => x s ω) t := by
-  have hW : ∀ t, Measurable[ℱ t] (fun ω => weightedMaxNorm v (x t ω)) := fun t =>
-    Measurable.comp (g := weightedMaxNorm v) (f := x t)
-      (measurable_weightedMaxNorm v) (hx t).measurable
+  have hW t := (measurable_weightedMaxNorm v).comp (hx t).measurable
   intro t
   induction t with
-  | zero =>
-    simp only [runMax_zero]
-    exact (hW 0).stronglyMeasurable
+  | zero => exact (hW 0).stronglyMeasurable
   | succ t ih =>
-    simp only [runMax_succ]
-    have hA : Measurable[ℱ (t + 1)] (fun ω => runMax v (fun s => x s ω) t) :=
-      (ih.mono (Filtration.mono ℱ (Nat.le_succ t))).measurable
-    exact ((hA.max (hW (t + 1)))).stronglyMeasurable
+    exact ((ih.mono (ℱ.mono t.le_succ)).measurable.max (hW (t + 1))).stronglyMeasurable
 
 theorem measurable_sInf_le_mul_pow {G₀ ε : ℝ} (hG₀ : 0 < G₀) (hε : 0 < ε) :
-    Measurable fun r : ℝ => sInf {k : ℕ | r ≤ G₀ * (1 + ε) ^ k} := by
-  apply Monotone.measurable
-  intro r₁ r₂ h
-  apply Nat.sInf_le
-  have hne : {k : ℕ | r₂ ≤ G₀ * (1 + ε) ^ k}.Nonempty := exists_le_mul_pow hG₀ hε r₂
-  have hmem := Nat.sInf_mem hne
-  exact le_trans h hmem
+    Measurable fun r : ℝ => sInf {k : ℕ | r ≤ G₀ * (1 + ε) ^ k} := Monotone.measurable fun _ r₂ h =>
+    Nat.sInf_le (h.trans (le_mul_pow_sInf hG₀ hε r₂))
 
 theorem stronglyAdapted_boxProcess [Finite ι] {x : ℕ → Ω → ι → ℝ} (hx : StronglyAdapted ℱ x)
     (v : ι → ℝ) {G₀ ε : ℝ} (hG₀ : 0 < G₀) (hε : 0 < ε) :
     StronglyAdapted ℱ (boxProcess v G₀ ε x) := by
-  have hR : StronglyAdapted ℱ fun t ω => runMax v (fun s => x s ω) t :=
-    stronglyAdapted_runMax hx v
+  have hR t := (stronglyAdapted_runMax hx v t).measurable
   intro t
   induction t with
-  | zero =>
-    unfold boxProcess
-    simp only [boxRadius_zero]
-    have hA : Measurable[ℱ 0] (fun ω => runMax v (fun s => x s ω) 0) := (hR 0).measurable
-    exact (hA.max measurable_const).stronglyMeasurable
+  | zero => exact ((hR 0).max measurable_const).stronglyMeasurable
   | succ t ih =>
-    unfold boxProcess
-    simp only [boxRadius_succ]
-    apply Measurable.stronglyMeasurable
-    refine Measurable.ite ?_ ?_ ?_
-    · have hM : Measurable[ℱ (t + 1)] (fun ω => runMax v (fun s => x s ω) (t + 1)) :=
-        (hR (t + 1)).measurable
-      have hB : Measurable[ℱ (t + 1)]
-          (fun ω => (1 + ε) * boxRadius G₀ ε (runMax v fun s => x s ω) t) :=
-        ((ih.mono (Filtration.mono ℱ (Nat.le_succ t))).measurable.const_mul (1 + ε))
-      exact measurableSet_le hM hB
-    · exact (ih.mono (Filtration.mono ℱ (Nat.le_succ t))).measurable
-    · have hpow : Measurable (fun n : ℕ => G₀ * (1 + ε) ^ n) := Measurable.of_discrete
-      have hsInf : Measurable[ℱ (t + 1)]
-          (fun ω => sInf {k : ℕ | runMax v (fun s => x s ω) (t + 1) ≤ G₀ * (1 + ε) ^ k}) :=
-        Measurable.comp (g := fun r : ℝ => sInf {k : ℕ | r ≤ G₀ * (1 + ε) ^ k})
-          (f := fun ω => runMax v (fun s => x s ω) (t + 1))
-          (measurable_sInf_le_mul_pow hG₀ hε) (hR (t + 1)).measurable
-      exact hpow.comp hsInf
+    have ih' := (ih.mono (ℱ.mono t.le_succ)).measurable
+    exact (Measurable.ite (measurableSet_le (hR (t + 1)) (ih'.const_mul (1 + ε))) ih'
+      ((Measurable.of_discrete (f := fun n : ℕ => G₀ * (1 + ε) ^ n)).comp
+        ((measurable_sInf_le_mul_pow hG₀ hε).comp (hR (t + 1))))).stronglyMeasurable
 
 end Measurability
 
@@ -611,20 +389,10 @@ theorem isCenteredNoise_scaledNoise [Finite ι] {m0 : MeasurableSpace Ω} {μ : 
     (hv : ∀ i, 0 < v i) (hG₀ : 0 < G₀) (hε : 0 < ε) (i : ι) (t : ℕ) :
     IsCenteredNoise (ℱ t) μ (scaledNoise v (boxProcess v G₀ ε x) w i t) fun ω =>
       (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
-        (v i * boxProcess v G₀ ε x t ω) ^ 2 := by
-  have hG : StronglyAdapted ℱ (boxProcess v G₀ ε x) :=
-    stronglyAdapted_boxProcess hx_adapted v hG₀ hε
-  have hwm : Measurable[m0] (w i t) :=
-    ((hw_meas i t).mono (Filtration.le ℱ (t + 1))).measurable
-  have hGm : StronglyMeasurable[ℱ t] (fun ω => v i * boxProcess v G₀ ε x t ω) :=
-    (hG t).const_mul (v i)
-  have hG₀' : 0 < v i * G₀ := mul_pos (hv i) hG₀
-  have hle : ∀ᵐ ω ∂μ, v i * G₀ ≤ v i * boxProcess v G₀ ε x t ω :=
-    Filter.Eventually.of_forall fun ω =>
-      mul_le_mul_of_nonneg_left (le_boxRadius hG₀ hε (runMax v fun s => x s ω) t)
-        (le_of_lt (hv i))
-  unfold scaledNoise
-  exact IsCenteredNoise.div hwm hGm hG₀' hle (hw i t)
+        (v i * boxProcess v G₀ ε x t ω) ^ 2 :=
+  IsCenteredNoise.div ((hw_meas i t).mono (ℱ.le _)).measurable
+    ((stronglyAdapted_boxProcess hx_adapted v hG₀ hε t).const_mul (v i)) (mul_pos (hv i) hG₀)
+    (.of_forall fun _ => mul_le_mul_of_nonneg_left (le_boxRadius hG₀ hε _ t) (hv i).le) (hw i t)
 
 /-- For finitely many coordinates, positive weights, `G₀ > 0` and `ε > 0`, for each path and
 coordinate the rescaled envelope is bounded above over time. -/
@@ -632,108 +400,31 @@ theorem bddAbove_scaledEnvelope [Finite ι] {x : ℕ → Ω → ι → ℝ} {v :
     (hv : ∀ i, 0 < v i) (hG₀ : 0 < G₀) (hε : 0 < ε) (ω : Ω) (i : ι) :
     BddAbove (Set.range fun t => (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
       (v i * boxProcess v G₀ ε x t ω) ^ 2) := by
-  have hV : BddAbove (Set.range v) := Finite.bddAbove_range v
-  have hvV : ∀ j, v j ≤ ⨆ j, v j := fun j => le_ciSup hV j
-  have hV0 : 0 ≤ ⨆ j, v j := le_trans (le_of_lt (hv i)) (hvV i)
-  have hM0 : ∀ t, 0 ≤ runMax v (fun s => x s ω) t := fun t =>
-    le_trans (weightedMaxNorm_nonneg hv _) (weightedMaxNorm_le_runMax v _ (Nat.zero_le t))
-  have hR0 : ∀ t, 0 ≤ runMax (fun _ => 1) (fun s => x s ω) t := fun t =>
-    le_trans (weightedMaxNorm_nonneg (fun _ => one_pos) _)
+  have hV j : v j ≤ ⨆ j, v j := le_ciSup (Finite.bddAbove_range v) j
+  have hV0 : 0 ≤ ⨆ j, v j := (hv i).le.trans (hV i)
+  have hvi := hv i
+  refine ⟨|A| / (v i * G₀) ^ 2 + |B| * ((⨆ j, v j) * (1 + ε) / v i) ^ 2,
+    Set.forall_mem_range.2 fun t => ?_⟩
+  have hG : G₀ ≤ boxProcess v G₀ ε x t ω := le_boxRadius hG₀ hε _ t
+  have hg0 := hG₀.trans_le hG
+  have hR0 : 0 ≤ runMax (fun _ => 1) (fun s => x s ω) t :=
+    (weightedMaxNorm_nonneg (fun _ => one_pos) _).trans
       (weightedMaxNorm_le_runMax _ _ (Nat.zero_le t))
-  have hRM : ∀ t, runMax (fun _ => 1) (fun s => x s ω) t ≤
-      (⨆ j, v j) * runMax v (fun s => x s ω) t := by
-    intro t
-    apply runMax_le
-    intro s hs
-    refine weightedMaxNorm_le (fun j => one_pos) (mul_nonneg hV0 (hM0 t)) ?_
-    intro j
-    calc |x s ω j| ≤ v j * weightedMaxNorm v (x s ω) := abs_le_mul_weightedMaxNorm hv _ j
-      _ ≤ v j * runMax v (fun s => x s ω) t :=
-        mul_le_mul_of_nonneg_left (weightedMaxNorm_le_runMax v (fun s => x s ω) hs)
-          (le_of_lt (hv j))
-      _ ≤ (⨆ k, v k) * runMax v (fun s => x s ω) t :=
-        mul_le_mul_of_nonneg_right (hvV j) (hM0 t)
-      _ = 1 * ((⨆ k, v k) * runMax v (fun s => x s ω) t) := (one_mul _).symm
-  have hMG : ∀ t, runMax v (fun s => x s ω) t ≤ (1 + ε) * boxProcess v G₀ ε x t ω :=
-    fun t => le_one_add_mul_boxRadius hG₀ hε (runMax v fun s => x s ω) t
-  have hG : ∀ t, G₀ ≤ boxProcess v G₀ ε x t ω :=
-    fun t => le_boxRadius hG₀ hε (runMax v fun s => x s ω) t
-  have hGpos : ∀ t, 0 < boxProcess v G₀ ε x t ω := fun t => lt_of_lt_of_le hG₀ (hG t)
-  have hRle : ∀ t, runMax (fun _ => 1) (fun s => x s ω) t ≤
-      (⨆ j, v j) * (1 + ε) * boxProcess v G₀ ε x t ω := by
-    intro t
-    calc runMax (fun _ => 1) (fun s => x s ω) t
-        ≤ (⨆ j, v j) * runMax v (fun s => x s ω) t := hRM t
-      _ ≤ (⨆ j, v j) * ((1 + ε) * boxProcess v G₀ ε x t ω) :=
-        mul_le_mul_of_nonneg_left (hMG t) hV0
-      _ = (⨆ j, v j) * (1 + ε) * boxProcess v G₀ ε x t ω := (mul_assoc _ _ _).symm
-  have hDpos : ∀ t, 0 < (v i * boxProcess v G₀ ε x t ω) ^ 2 :=
-    fun t => pow_pos (mul_pos (hv i) (hGpos t)) 2
-  have hD₀pos : 0 < (v i * G₀) ^ 2 := pow_pos (mul_pos (hv i) hG₀) 2
-  have hDle : ∀ t, (v i * G₀) ^ 2 ≤ (v i * boxProcess v G₀ ε x t ω) ^ 2 := fun t =>
-    pow_le_pow_left₀ (mul_nonneg (le_of_lt (hv i)) (le_of_lt hG₀))
-      (mul_le_mul_of_nonneg_left (hG t) (le_of_lt (hv i))) 2
-  have hA1 : ∀ t, A / (v i * boxProcess v G₀ ε x t ω) ^ 2 ≤
-      |A| / (v i * boxProcess v G₀ ε x t ω) ^ 2 := fun t => by
-    rw [div_le_div_iff_of_pos_right (hDpos t)]
-    exact le_abs_self A
-  have hA2 : ∀ t, |A| / (v i * boxProcess v G₀ ε x t ω) ^ 2 ≤ |A| / (v i * G₀) ^ 2 := by
-    intro t
-    by_cases hA : A = 0
-    · simp [hA]
-    · rw [div_le_div_iff_of_pos_left (abs_pos.mpr hA) (hDpos t) hD₀pos]
-      exact hDle t
-  have hq0 : ∀ t, 0 ≤ runMax (fun _ => 1) (fun s => x s ω) t /
-      (v i * boxProcess v G₀ ε x t ω) :=
-    fun t => div_nonneg (hR0 t) (le_of_lt (mul_pos (hv i) (hGpos t)))
-  have hqle : ∀ t, runMax (fun _ => 1) (fun s => x s ω) t / (v i * boxProcess v G₀ ε x t ω) ≤
+  have hR : runMax (fun _ => 1) (fun s => x s ω) t ≤
+      (⨆ j, v j) * ((1 + ε) * boxProcess v G₀ ε x t ω) :=
+    runMax_le _ _ fun s hs => weightedMaxNorm_le (fun _ => one_pos) (by positivity) fun j => by
+      rw [one_mul]
+      exact (abs_le_mul_weightedMaxNorm hv _ j).trans (mul_le_mul (hV j)
+        ((weightedMaxNorm_le_runMax v (fun s => x s ω) hs).trans
+          (le_one_add_mul_boxRadius hG₀ hε _ t)) (weightedMaxNorm_nonneg hv _) hV0)
+  have hq : runMax (fun _ => 1) (fun s => x s ω) t / (v i * boxProcess v G₀ ε x t ω) ≤
       (⨆ j, v j) * (1 + ε) / v i := by
-    intro t
-    have h1 : runMax (fun _ => 1) (fun s => x s ω) t / (v i * boxProcess v G₀ ε x t ω) ≤
-        ((⨆ j, v j) * (1 + ε) * boxProcess v G₀ ε x t ω) /
-          (v i * boxProcess v G₀ ε x t ω) := by
-      rw [div_le_div_iff_of_pos_right (mul_pos (hv i) (hGpos t))]
-      exact hRle t
-    have h2 : ((⨆ j, v j) * (1 + ε) * boxProcess v G₀ ε x t ω) /
-          (v i * boxProcess v G₀ ε x t ω) = (⨆ j, v j) * (1 + ε) / v i :=
-      mul_div_mul_right _ _ (ne_of_gt (hGpos t))
-    rw [h2] at h1
-    exact h1
-  have hsq : ∀ t, runMax (fun _ => 1) (fun s => x s ω) t ^ 2 /
-      (v i * boxProcess v G₀ ε x t ω) ^ 2 =
-      (runMax (fun _ => 1) (fun s => x s ω) t /
-        (v i * boxProcess v G₀ ε x t ω)) ^ 2 := fun t => by
-    rw [div_pow]
-  have hB1 : ∀ t, B * (runMax (fun _ => 1) (fun s => x s ω) t ^ 2 /
-      (v i * boxProcess v G₀ ε x t ω) ^ 2) ≤
-      |B| * ((⨆ j, v j) * (1 + ε) / v i) ^ 2 := by
-    intro t
-    calc B * (runMax (fun _ => 1) (fun s => x s ω) t ^ 2 /
-            (v i * boxProcess v G₀ ε x t ω) ^ 2)
-        = B * (runMax (fun _ => 1) (fun s => x s ω) t /
-            (v i * boxProcess v G₀ ε x t ω)) ^ 2 := by
-          rw [hsq t]
-      _ ≤ |B| * (runMax (fun _ => 1) (fun s => x s ω) t /
-            (v i * boxProcess v G₀ ε x t ω)) ^ 2 :=
-        mul_le_mul_of_nonneg_right (le_abs_self B) (by positivity)
-      _ ≤ |B| * ((⨆ j, v j) * (1 + ε) / v i) ^ 2 :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hq0 t) (hqle t) 2) (abs_nonneg B)
-  have hE : ∀ t, (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
-      (v i * boxProcess v G₀ ε x t ω) ^ 2 ≤
-      |A| / (v i * G₀) ^ 2 + |B| * ((⨆ j, v j) * (1 + ε) / v i) ^ 2 := by
-    intro t
-    have hsplit : (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
-        (v i * boxProcess v G₀ ε x t ω) ^ 2 =
-        A / (v i * boxProcess v G₀ ε x t ω) ^ 2 +
-          B * (runMax (fun _ => 1) (fun s => x s ω) t ^ 2 /
-            (v i * boxProcess v G₀ ε x t ω) ^ 2) := by
-      rw [add_div, mul_div_assoc]
-    rw [hsplit]
-    exact add_le_add (le_trans (hA1 t) (hA2 t)) (hB1 t)
-  refine ⟨|A| / (v i * G₀) ^ 2 + |B| * ((⨆ j, v j) * (1 + ε) / v i) ^ 2, ?_⟩
-  intro y hy
-  obtain ⟨t, rfl⟩ := hy
-  exact hE t
+    rw [div_le_div_iff₀ (by positivity) hvi]
+    linarith [mul_le_mul_of_nonneg_right hR hvi.le]
+  rw [add_div, mul_div_assoc, ← div_pow]
+  exact add_le_add
+    ((div_le_div_of_nonneg_right (le_abs_self A) (by positivity)).trans (by gcongr))
+    ((mul_le_mul_of_nonneg_right (le_abs_self B) (by positivity)).trans (by gcongr))
 
 section Main
 
@@ -784,40 +475,17 @@ theorem ae_uniform_tail_scaledNoise_of_stronglyAdapted (hx_adapted : StronglyAda
     (hv : ∀ i, 0 < v i) (hG₀ : 0 < G₀) (hε : 0 < ε) :
     ∀ᵐ ω ∂μ, ∀ δ > 0, ∃ T, ∀ i, ∀ t₀ ≥ T, ∀ n,
       |restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| ≤ δ := by
-  have hG : StronglyAdapted ℱ (boxProcess v G₀ ε x) :=
-    stronglyAdapted_boxProcess hx_adapted v hG₀ hε
-  have hR : StronglyAdapted ℱ (fun t ω => runMax (fun _ => 1) (fun s => x s ω) t) :=
-    stronglyAdapted_runMax hx_adapted (fun _ => 1)
-  have hB_adapted : ∀ i, StronglyAdapted ℱ (fun t ω =>
-      (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
-        (v i * boxProcess v G₀ ε x t ω) ^ 2) := by
-    intro i t
-    exact ((((hR t).pow 2).const_mul B).const_add A).div (((hG t).const_mul (v i)).pow 2)
-  have hw_meas' : ∀ i t, StronglyMeasurable[ℱ (t + 1)]
-      (scaledNoise v (boxProcess v G₀ ε x) w i t) := by
-    intro i t
-    change StronglyMeasurable[ℱ (t + 1)]
-      (fun ω => w i t ω / (v i * boxProcess v G₀ ε x t ω))
-    exact (hw_meas i t).div
-      (((hG t).mono (Filtration.mono ℱ (Nat.le_succ t))).const_mul (v i))
-  have hw' : ∀ i t, IsCenteredNoise (ℱ t) μ (scaledNoise v (boxProcess v G₀ ε x) w i t)
-      (fun ω => (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
-        (v i * boxProcess v G₀ ε x t ω) ^ 2) :=
-    fun i t => isCenteredNoise_scaledNoise hx_adapted hw_meas hw hv hG₀ hε i t
-  have hB_bdd : ∀ᵐ ω ∂μ, ∀ i, BddAbove (Set.range fun t =>
-      (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
-        (v i * boxProcess v G₀ ε x t ω) ^ 2) :=
-    Filter.Eventually.of_forall fun ω i => bddAbove_scaledEnvelope hv hG₀ hε ω i
-  have hW : ∀ᵐ ω ∂μ, ∀ i t, restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) 0 (t + 1) ω =
-      (1 - α i t ω) * restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) 0 t ω +
-        α i t ω * scaledNoise v (boxProcess v G₀ ε x) w i t ω :=
-    Filter.Eventually.of_forall fun ω i t => by simp [restart]
-  have hmain := ae_tendsto_zero_and_uniform_tail_fintype (w := fun i =>
-      scaledNoise v (boxProcess v G₀ ε x) w i)
+  have hG := stronglyAdapted_boxProcess hx_adapted v hG₀ hε
+  have hR := stronglyAdapted_runMax hx_adapted fun _ => 1
+  have hmain := ae_tendsto_zero_and_uniform_tail_fintype
+    (w := scaledNoise v (boxProcess v G₀ ε x) w)
     (B := fun i t ω => (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
       (v i * boxProcess v G₀ ε x t ω) ^ 2)
-    (W := fun i => restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) 0)
-    hα_adapted hB_adapted hw_meas' hw' hα01 hα_div hα_sq hB_bdd hW
+    (W := fun i => restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) 0) hα_adapted
+    (fun i t => (((hR t).pow 2).const_mul B).const_add A |>.div (((hG t).const_mul (v i)).pow 2))
+    (fun i t => (hw_meas i t).div (((hG t).mono (ℱ.mono t.le_succ)).const_mul (v i)))
+    (isCenteredNoise_scaledNoise hx_adapted hw_meas hw hv hG₀ hε) hα01 hα_div hα_sq
+    (.of_forall (bddAbove_scaledEnvelope hv hG₀ hε)) (.of_forall fun ω i t => by simp [restart])
   filter_upwards [hmain] with ω h using h.2
 
 /-- **Uniform tail bound for restarted averages of the rescaled noise** (Lemma 2 with eq. (15)):
@@ -896,11 +564,10 @@ theorem ae_scaledIterate_of_stronglyAdapted
   filter_upwards [htail, hα01] with ω hω_tail hω_α
   obtain ⟨T, hT⟩ := hω_tail ε hε
   refine ⟨T, fun t₀ ht₀ hM n => ?_⟩
-  have hW : ∀ i n, |restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| ≤ ε :=
-    fun i n => hT i t₀ ht₀ n
+  have hW i := hT i t₀ ht₀
   obtain ⟨heq, hcoord⟩ := box_invariant hx hτ_le hv hβ hF hG₀ hε hpar hω_α hM hW n
-  have hg : 0 < boxProcess v G₀ ε x t₀ ω := lt_of_lt_of_le hG₀ (le_boxRadius hG₀ hε _ _)
-  exact ⟨heq, fun i => abs_le_of_box_invariant hv hg (hW i n) (hcoord i)⟩
+  exact ⟨heq, fun i => abs_le_of_box_invariant hv
+    (hG₀.trans_le (le_boxRadius hG₀ hε _ _)) (hW i n) (hcoord i)⟩
 
 /-- **Scaled-iterate lemma** (proof of Theorem 1: Lemma 2, eq. (15) and Lemma 3).
 

@@ -1,5 +1,8 @@
 # Bounded-error probabilistic classes RP and BPP
 
+Start with [RP](../../complexity-classes/time-and-space-complexity-classes/rp.md) for the one-sided error condition.
+Then read [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md) to see how the definition allows bounded error on both yes- and no-instances.
+
 - [BPP is contained in PSPACE](bpp-subset-pspace.md)
 - [RP is contained in BPP](rp-subset-bpp.md)
 - [RP is contained in NP](rp-subset-np.md)

@@ -54,84 +54,14 @@ open CSLibExt.Coding.FixedLengthCRCFrames
 
 /-! ### Length counter -/
 
-private theorem runState_inBody_bits (l r : ℕ) (taps : BitVec r)
-    (reg : BitVec r) (n : ℕ) (body : List Bool) :
-    (frameParser l r taps).runState
-        { phase := ParserPhase.inBody, register := reg, count := satCount l r n }
-        (body.map FrameToken.bit) =
-      { phase := ParserPhase.inBody,
-        register := (serialLFSR r taps).runState reg body,
-        count := satCount l r (n + body.length) } := by
-  rw [run_bits_inBody_state, satCount_add]
-
-private theorem step_nostart_failed (l r : ℕ) (taps : BitVec r)
-    (q : ParserState l r) (a : FrameToken)
-    (hphase : q.phase = ParserPhase.awaitingStart ∨ q.phase = ParserPhase.done ∨
-      q.phase = ParserPhase.failed)
-    (ha : a ≠ FrameToken.start) :
-    ((frameParser l r taps).step q a).1.phase = ParserPhase.failed := by
-  cases q with
-  | mk phase reg count =>
-    cases phase with
-    | awaitingStart =>
-        cases a with
-        | start => exact absurd rfl ha
-        | bit b => rfl
-        | endTok => rfl
-    | inBody => simp at hphase
-    | done =>
-        cases a with
-        | start => exact absurd rfl ha
-        | bit b => rfl
-        | endTok => rfl
-    | failed =>
-        cases a with
-        | start => exact absurd rfl ha
-        | bit b => rfl
-        | endTok => rfl
-
-private theorem runState_nostart_mem (l r : ℕ) (taps : BitVec r)
-    (q : ParserState l r) (ts : List FrameToken)
-    (hphase : q.phase = ParserPhase.awaitingStart ∨ q.phase = ParserPhase.failed)
-    (hts : FrameToken.start ∉ ts) :
-    ((frameParser l r taps).runState q ts).phase = ParserPhase.awaitingStart ∨
-      ((frameParser l r taps).runState q ts).phase = ParserPhase.failed := by
-  induction ts generalizing q with
-  | nil =>
-      simp only [SequentialTransducer.runState_nil]
-      exact hphase
-  | cons a as ih =>
-      simp only [List.mem_cons, not_or] at hts
-      obtain ⟨ha', has⟩ := hts
-      have ha : a ≠ FrameToken.start := Ne.symm ha'
-      rw [SequentialTransducer.runState_cons]
-      apply ih
-      · have h3 : q.phase = ParserPhase.awaitingStart ∨ q.phase = ParserPhase.done ∨
-            q.phase = ParserPhase.failed := by
-          rcases hphase with h | h
-          · exact Or.inl h
-          · exact Or.inr (Or.inr h)
-        exact Or.inr (step_nostart_failed l r taps q a h3 ha)
-      · exact has
-
-private theorem runOut_inBody_bits (l r : ℕ) (taps : BitVec r)
-    (reg : BitVec r) (n : ℕ) (body : List Bool) :
-    (frameParser l r taps).runOut
-        { phase := ParserPhase.inBody, register := reg, count := satCount l r n }
-        (body.map FrameToken.bit) = body.take (l - n) := by
-  rw [run_bits_inBody_out, satCount_val]
-  congr 1
-  omega
-
 /-- **Length counter.** Reading body bits from the fresh state stays inside the body, with
 the serial register of the bits read and the saturating count of how many were read. -/
 theorem runState_freshState_bits (l r : ℕ) (taps : BitVec r) (body : List Bool) :
     (frameParser l r taps).runState (freshState l r) (body.map FrameToken.bit) =
       { phase := ParserPhase.inBody, register := runRegister r taps body,
         count := satCount l r body.length } := by
-  have h := runState_inBody_bits l r taps (0#r) 0 body
-  rw [Nat.zero_add] at h
-  exact h
+  rw [freshState, run_bits_inBody_state, satCount_add, Nat.zero_add]
+  rfl
 
 /-! ### Rejection clauses -/
 
@@ -140,11 +70,30 @@ theorem rejects_of_start_not_mem (l r : ℕ) (taps : BitVec r) (ts : List FrameT
     (hts : FrameToken.start ∉ ts) (out : List Bool) :
     ¬ (frameParser l r taps).Translates ts out := by
   intro h
-  have happ : ((frameParser l r taps).runState (frameParser l r taps).start
-      ts).phase = ParserPhase.done := h.1
-  have hmem := runState_nostart_mem l r taps (frameParser l r taps).start ts
-    (Or.inl rfl) hts
-  rcases hmem with hmem | hmem <;> rw [hmem] at happ <;> simp at happ
+  obtain ⟨pfx, body, _, _, rfl, _⟩ := (translates_iff_zero_remainder_body l r taps ts out).mp h
+  exact hts (by simp)
+
+private theorem step_nostart_failed (l r : ℕ) (taps : BitVec r)
+    (q : ParserState l r) (a : FrameToken)
+    (hphase : q.phase ≠ ParserPhase.inBody) (ha : FrameToken.start ≠ a) :
+    ((frameParser l r taps).step q a).1.phase = ParserPhase.failed := by
+  obtain ⟨phase, reg, count⟩ := q
+  cases a <;> cases phase <;> first | rfl | contradiction
+
+private theorem runState_nostart_failed (l r : ℕ) (taps : BitVec r)
+    (q : ParserState l r) (ts : List FrameToken) (hphase : q.phase ≠ ParserPhase.inBody)
+    (hne : ts ≠ []) (hts : FrameToken.start ∉ ts) :
+    ((frameParser l r taps).runState q ts).phase = ParserPhase.failed := by
+  induction ts, hne using List.recNeNil generalizing q with
+  | singleton a =>
+      rw [List.mem_singleton] at hts
+      exact step_nostart_failed l r taps q a hphase hts
+  | cons a ts _ ih =>
+      rw [List.mem_cons, not_or] at hts
+      rw [SequentialTransducer.runState_cons]
+      refine ih _ ?_ hts.2
+      rw [step_nostart_failed l r taps q a hphase hts.1]
+      decide
 
 /-- **Missing `start` mid-stream.** When the prefix leaves the parser outside a body (before
 any frame, after an accepted frame, or after a failure), a nonempty continuation without a
@@ -157,35 +106,9 @@ theorem rejects_missing_start_after (l r : ℕ) (taps : BitVec r) (pfx ts : List
   intro h
   have happ : ((frameParser l r taps).runState (frameParser l r taps).start
       (pfx ++ ts)).phase = ParserPhase.done := h.1
-  rw [SequentialTransducer.runState_append] at happ
-  cases ts with
-  | nil => exact absurd rfl hne
-  | cons a as =>
-      rw [SequentialTransducer.runState_cons] at happ
-      simp only [List.mem_cons, not_or] at hts
-      obtain ⟨ha', has⟩ := hts
-      have ha : a ≠ FrameToken.start := Ne.symm ha'
-      revert hpfx
-      cases hq : ((frameParser l r taps).runState (frameParser l r taps).start
-        pfx).phase with
-      | awaitingStart =>
-          intro hpfx
-          have hstep := step_nostart_failed l r taps _ a (Or.inl hq) ha
-          have hmem := runState_nostart_mem l r taps _ as (Or.inr hstep) has
-          rcases hmem with hmem | hmem <;> rw [hmem] at happ <;> simp at happ
-      | inBody =>
-          intro hpfx
-          exact hpfx rfl
-      | done =>
-          intro hpfx
-          have hstep := step_nostart_failed l r taps _ a (Or.inr (Or.inl hq)) ha
-          have hmem := runState_nostart_mem l r taps _ as (Or.inr hstep) has
-          rcases hmem with hmem | hmem <;> rw [hmem] at happ <;> simp at happ
-      | failed =>
-          intro hpfx
-          have hstep := step_nostart_failed l r taps _ a (Or.inr (Or.inr hq)) ha
-          have hmem := runState_nostart_mem l r taps _ as (Or.inr hstep) has
-          rcases hmem with hmem | hmem <;> rw [hmem] at happ <;> simp at happ
+  rw [SequentialTransducer.runState_append,
+    runState_nostart_failed l r taps _ ts hpfx hne hts] at happ
+  exact ParserPhase.noConfusion happ
 
 /-- **End of input during a frame.** After any prefix, input that stops after a `start` and
 some body bits, with no closing `endTok`, is rejected, even when those bits form a complete
@@ -198,11 +121,9 @@ theorem rejects_end_of_input_in_frame (l r : ℕ) (taps : BitVec r) (pfx : List 
   have happ : ((frameParser l r taps).runState (frameParser l r taps).start
       (pfx ++ (FrameToken.start :: body.map FrameToken.bit))).phase =
       ParserPhase.done := h.1
-  rw [SequentialTransducer.runState_append] at happ
-  have hreset := (run_start_cons l r taps ((frameParser l r taps).runState
-    (frameParser l r taps).start pfx) (body.map FrameToken.bit)).1
-  rw [hreset, runState_freshState_bits] at happ
-  simp at happ
+  rw [SequentialTransducer.runState_append, (run_start_cons l r taps _ _).1,
+    runState_freshState_bits] at happ
+  exact ParserPhase.noConfusion happ
 
 /-- **A fresh `start` restarts.** A `start` arriving inside an unfinished frame discards it
 and opens a new candidate: the whole stream is accepted exactly when the new candidate
@@ -217,73 +138,18 @@ theorem translates_restart_iff (l r : ℕ) (taps : BitVec r) (pfx : List FrameTo
       ∃ out' : List Bool, (frameParser l r taps).Translates (FrameToken.start :: rest) out' ∧
         out = (frameParser l r taps).runOut (frameParser l r taps).start pfx ++
           partialBody.take l ++ out' := by
-  have hstate : (frameParser l r taps).runState (frameParser l r taps).start
-      (pfx ++ (FrameToken.start :: partialBody.map FrameToken.bit) ++
-        (FrameToken.start :: rest)) =
-      (frameParser l r taps).runState (frameParser l r taps).start
-        (FrameToken.start :: rest) := by
-    rw [SequentialTransducer.runState_append,
-      SequentialTransducer.runState_append]
-    have h1 := (run_start_cons l r taps ((frameParser l r taps).runState
-      (frameParser l r taps).start pfx) (partialBody.map FrameToken.bit)).1
-    rw [h1]
-    have h2 := (run_start_cons l r taps ((frameParser l r taps).runState
-      (freshState l r) (partialBody.map FrameToken.bit)) rest).1
-    rw [h2]
-    have h3 := (run_start_cons l r taps (frameParser l r taps).start rest).1
-    rw [h3]
   have htake : (frameParser l r taps).runOut (freshState l r)
       (partialBody.map FrameToken.bit) = partialBody.take l := by
-    have h0 := runOut_inBody_bits l r taps (0#r) 0 partialBody
-    rw [Nat.sub_zero] at h0
-    exact h0
-  have hout : (frameParser l r taps).runOut (frameParser l r taps).start
-      (pfx ++ (FrameToken.start :: partialBody.map FrameToken.bit) ++
-        (FrameToken.start :: rest)) =
-      (frameParser l r taps).runOut (frameParser l r taps).start pfx ++
-        partialBody.take l ++
-        (frameParser l r taps).runOut (frameParser l r taps).start
-          (FrameToken.start :: rest) := by
-    rw [SequentialTransducer.runOut_append,
-      SequentialTransducer.runOut_append]
-    have h1 := (run_start_cons l r taps ((frameParser l r taps).runState
-      (frameParser l r taps).start pfx) (partialBody.map FrameToken.bit)).2
-    rw [h1, htake]
-    have hs1 := (run_start_cons l r taps ((frameParser l r taps).runState
-      (frameParser l r taps).start pfx) (partialBody.map FrameToken.bit)).1
-    have hsA : (frameParser l r taps).runState (frameParser l r taps).start
-        (pfx ++ (FrameToken.start :: partialBody.map FrameToken.bit)) =
-        (frameParser l r taps).runState (freshState l r)
-          (partialBody.map FrameToken.bit) := by
-      rw [SequentialTransducer.runState_append, hs1]
-    rw [hsA]
-    have h2 := (run_start_cons l r taps ((frameParser l r taps).runState
-      (freshState l r) (partialBody.map FrameToken.bit)) rest).2
-    rw [h2]
-    have h3 := (run_start_cons l r taps (frameParser l r taps).start rest).2
-    rw [h3]
+    rw [freshState, run_bits_inBody_out, satCount_val, Nat.zero_min, Nat.sub_zero]
   have hinit : (frameParser l r taps).initOut = [] := rfl
   have hfinal : ∀ q, (frameParser l r taps).finalOut q = [] := fun q => rfl
+  simp only [SequentialTransducer.Translates, hinit, hfinal, List.nil_append, List.append_nil,
+    SequentialTransducer.runState_append, SequentialTransducer.runOut_append, run_start_cons, htake]
   constructor
-  · intro h
-    have hacc := h.1
-    have heq := h.2
-    rw [hstate, hout, hinit, hfinal, List.nil_append, List.append_nil] at heq
-    refine ⟨(frameParser l r taps).runOut (frameParser l r taps).start
-      (FrameToken.start :: rest), ⟨?_, ?_⟩, heq.symm⟩
-    · rw [hstate] at hacc
-      exact hacc
-    · rw [hinit, hfinal, List.nil_append, List.append_nil]
-  · intro h
-    obtain ⟨out', htrans, heq⟩ := h
-    have haccB := htrans.1
-    have heqB := htrans.2
-    rw [hinit, hfinal, List.nil_append, List.append_nil] at heqB
-    refine ⟨?_, ?_⟩
-    · rw [hstate]
-      exact haccB
-    · rw [hinit, hfinal, List.nil_append, List.append_nil, hout, heqB]
-      exact heq.symm
+  · rintro ⟨hacc, hout⟩
+    exact ⟨_, ⟨hacc, rfl⟩, hout.symm⟩
+  · rintro ⟨_, ⟨hacc, rfl⟩, hout⟩
+    exact ⟨hacc, hout.symm⟩
 
 /-- **Frame length discipline (headline).** For the fixed-length token parser:
 - a token list with no `start` at all is rejected;

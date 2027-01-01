@@ -39,15 +39,14 @@ open NativeDerivedSpectrumModels NativeSpectrumConeSources StableSpectraInfinity
 open MathlibExt.SpectraSource
 open scoped Simplicial
 
-/-- An actual ordinary spectrum functor acts on the same complete native Hom objects. -/
+/-- An actual ordinary spectrum functor acts on the same complete native Hom objects.
+The enriched identity law is not a separate field: it follows from agreement with the
+ordinary functor on ordinary arrows (`SpectrumFunctorAction.identity`). -/
 structure SpectrumFunctorAction (N : SpectrumSimplicialEnrichment)
     (F : SymmetricSpectrum ⥤ SymmetricSpectrum) where
   hom :
     letI := N.ordinary
     ∀ E G : SymmetricSpectrum, (E ⟶[SSet.{0}] G) ⟶ (F.obj E ⟶[SSet.{0}] F.obj G)
-  identity :
-    letI := N.ordinary
-    ∀ E : SymmetricSpectrum, eId SSet.{0} E ≫ hom E E = eId SSet.{0} (F.obj E)
   composition :
     letI := N.ordinary
     ∀ E G H : SymmetricSpectrum, eComp SSet.{0} E G H ≫ hom E H =
@@ -56,6 +55,14 @@ structure SpectrumFunctorAction (N : SpectrumSimplicialEnrichment)
     letI := N.ordinary
     ∀ (E G : SymmetricSpectrum) (f : E ⟶ G),
       eHomEquiv SSet.{0} f ≫ hom E G = eHomEquiv SSet.{0} (F.map f)
+
+/-- The enriched identity law: it follows from `ordinary` applied to the identity arrow. -/
+theorem SpectrumFunctorAction.identity {N : SpectrumSimplicialEnrichment}
+    {F : SymmetricSpectrum ⥤ SymmetricSpectrum} (H : SpectrumFunctorAction N F) :
+    letI := N.ordinary
+    ∀ E : SymmetricSpectrum, eId SSet.{0} E ≫ H.hom E E = eId SSet.{0} (F.obj E) := by
+  intro E
+  rw [← eHomEquiv_id, H.ordinary E E (𝟙 E), F.map_id, eHomEquiv_id]
 
 /-- Its actual enriched functor keeps the original ordinary object function. -/
 def SpectrumFunctorAction.functor {N : SpectrumSimplicialEnrichment}

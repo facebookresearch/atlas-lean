@@ -11,6 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.ParallelMachinesDeadlinesDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -50,9 +52,8 @@ The layout of the proof (a decoded check with `check_sound` and `check_complete`
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`, `length_certificateOf_le` follows
 its `length_certificateOf_le_of_decode`, and the proof of `parallelMachinesDeadlines_mem_NP`
 follows that of `conjunctiveBooleanQuery_mem_NP`. The helpers copied or adapted from other modules
-are gathered in the first section, each with a comment naming its source: the scan helpers and
-`countCheck_frames` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`; the private
-`blocks_of_decode` of `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`; and
+are gathered in the first section, each with a comment naming its source:
+`countCheck_frames` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`; and
 `size_decodeNat_le`, `length_encode_pairs_le` and the verifier (`verify`, `verify_of_decode`,
 `verify_of_decode_none_left`, `verify_of_decode_none_right`, `polyVerify`) of
 `ConjunctiveBooleanQueryMemNP`, the verifier here for any instance type, certificate type and raw
@@ -67,7 +68,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.ParallelMachinesDeadlines
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyAppend polyDelimit polyPair)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
 open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMap frameMap_frames polyFrameMap)
 open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_countCheck)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -79,45 +80,11 @@ open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 Each declaration of this section copies or adapts a declaration of another module, named in the
 comment above it. -/
 
--- Copy of the private `natStep` of `KAnonymityMemNP.lean`: with `natFinish`, the scan that writes
--- a payload in canonical binary.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
--- Copy of the private `natFinish` of `KAnonymityMemNP.lean`.
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- Copy of the private `scan_nat_aux` of `KAnonymityMemNP.lean`.
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
--- Copy of the private `scan_nat` of `KAnonymityMemNP.lean`.
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
 -- Copy of the private `countCheck_frames` of `KAnonymityMemNP.lean`.
 private theorem countCheck_frames (dir : Bool) (L : List (List Bool)) (u : List Bool) :
     countCheck dir (L.map delimit).flatten u =
       L.all fun s => decide (u.length ≤ L.count s) == dir := by
   simp [countCheck, undelimitBlocks_flatten_delimit]
-
--- The private `blocks_of_decode` of `FrameLoop.lean` (also the forward half of
--- `bitDecode_list_iff` of `KAnonymityMemNP.lean`), followed by the public `blocks_decode_sound`.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode (α := List α) r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode (α := α) p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 -- Copy of the private `size_decodeNat_le` of `ConjunctiveBooleanQueryMemNP.lean`.
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
@@ -343,6 +310,7 @@ private def apartRaw (r r' : List Bool) : Bool :=
     !decide (decodeNat (firstFrame (afterFrame (afterFrame r))) <
       decodeNat (afterFrame (afterFrame (afterFrame r'))))
 
+open KAnonymity (natStep natFinish) in
 /-- The frames of the canonical codes of the tags of the records of a raw certificate. -/
 private def tagCodes (w : List Bool) : List Bool :=
   frameMap natStep natFinish none (frameMap (cutStep true false) (fun _ => []) (some false) w)
@@ -383,11 +351,11 @@ private theorem apartRaw_eq {r r' : List Bool} {R R' : Rec} (hr : bitDecode r = 
 -- On a decoded certificate, the tag codes are the canonical codes of the tags.
 private theorem tagCodes_eq {w : List Bool} {T : Certificate} (h : bitDecode w = some T) :
     tagCodes w = (T.map fun r => delimit (encodeNat r.1)).flatten := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts h
   rw [tagCodes, frameMap_frames, ← firstFrame_eq,
     show (ps.map fun p => delimit (firstFrame p)) = (ps.map firstFrame).map delimit by simp,
     frameMap_frames]
-  simp only [List.map_map, Function.comp_def, scan_nat, normalizeNat_eq_encode_decode]
+  simp only [List.map_map, Function.comp_def, KAnonymity.scan_nat, normalizeNat_eq_encode_decode]
   congr 1
   clear h
   induction hf with
@@ -435,6 +403,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : ParallelMachinesDeadlinesInst
 
 /-! ### The verifier is polynomial-time -/
 
+open KAnonymity (natStep natFinish) in
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame

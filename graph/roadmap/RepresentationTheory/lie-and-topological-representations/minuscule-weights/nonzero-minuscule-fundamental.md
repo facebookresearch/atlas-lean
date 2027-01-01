@@ -5,10 +5,12 @@ Fix simple roots in a finite, reduced, irreducible crystallographic root system.
 ## Depends on
 
 - [Minuscule weights](minuscule-weight.md)
+- [Fundamental weights](fundamental-weights.md)
 
 ## Expansion
 
-Still to attach: fundamental weights and the basis of simple coroots.
+
+The simple-coroot basis and its dual fundamental weights identify the coordinates of $\lambda$ with its simple-coroot pairings. The remaining step is to use the bound on the pairing with the highest coroot to rule out two nonzero coordinates; the bounds on the simple-coroot pairings alone do not suffice.
 
 ## Sources
 

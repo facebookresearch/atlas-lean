@@ -1,6 +1,6 @@
 # Local stability for SEIRS with concave incidence
 
-Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume the general-incidence hypotheses of that model. Let
+Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume the general-incidence hypotheses of that model, $N>0$ and nonnegative rates with $\theta>0$, $\alpha+\mu>0$ and $\delta+\mu>0$. Let
 
 $$
 R_0=\frac{\theta f_I(N,0,N)}{(\theta+\mu)(\delta+\mu)},
@@ -26,13 +26,13 @@ Then:
 - Theorem 3.9(i), p. 121: the characteristic polynomial of the endemic Jacobian and the model-specific coefficient inequalities obtained from Lemma 3.7 and condition (2.2).
 - [Lyapunov's indirect method with existence of solutions](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-solution-and-decay-of-cont-diff-a.md), for the passage in Theorem 3.9(i), p. 121, from a Hurwitz Jacobian to asymptotic stability.
 - Theorem 3.9(ii), Section 3.2: the disease-free asymptotic-stability assertion.
+- [Hurwitz inequalities for the SEIRS endemic Jacobian](seirs-endemic-jacobian-hurwitz-inequalities.md)
+- [Characteristic polynomial at the SEIRS disease-free equilibrium](seirs-disease-free-jacobian-characteristic-polynomial.md)
 
 ## Expansion
 
-- Resolve the parameter conventions named in the SEIRS definition.
-- Provide pages for the model-specific characteristic-polynomial coefficient calculations and inequalities. The linked cubic Routh–Hurwitz criterion supplies the criterion, rather than those calculations.
-- Complete the proof obligations inherited from Lemmas 3.7 and 3.8.
-- Account for the disease-free asymptotic-stability argument, including the boundary $R_0=1$, without replacing the source's $R_0\le1$ statement by a strict threshold.
+
+The linked lemmas give the endemic characteristic coefficients and their Hurwitz inequalities, as well as the disease-free characteristic polynomial whose constant term vanishes at $R_0=1$. Resolve the parameter conventions in the SEIRS definition and complete the proof obligations inherited from Lemmas 3.7 and 3.8. At $R_0=1$, a nonlinear stability argument is still needed: the strict Routh–Hurwitz test does not settle asymptotic stability when the Jacobian has a zero eigenvalue.
 
 ## Sources
 

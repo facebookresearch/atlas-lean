@@ -49,10 +49,15 @@ private def raiseWord {m : ℕ} (w : Fin (m + 1) → ℕ) : Fin (m + 2) → ℕ 
 private def lowerTail {m : ℕ} (w : Fin (m + 2) → ℕ) : Fin (m + 1) → ℕ :=
   fun j => w j.succ - 1
 
-/-- Prefixing 1 to the raised word adds no water. At each remaining column, lowering both
-bounding maxima by one gives the original maxima, including an empty maximum. -/
-private theorem capacity_raiseWord {m : ℕ} (w : Fin (m + 1) → ℕ) :
-    wordCapacity (raiseWord w) = wordCapacity w := by
+/-- **Capacity under word raising.** Let $m$ be a nonnegative integer and let
+$w = (w_0,\ldots,w_m)$ be a word of nonnegative integers. Then $(1,w_0+1,\ldots,w_m+1)$
+has the same capacity as $w$. View each letter as a column height. Capacity is the sum of the
+water depths at all columns. At each column, take the smaller of the maximum heights strictly
+to its left and strictly to its right, with empty maxima taken as $0$. The depth is the amount
+by which this value exceeds the column height, or $0$ if it does not. -/
+public theorem capacity_raiseWord {m : ℕ} (w : Fin (m + 1) → ℕ) :
+    wordCapacity (Fin.cons 1 fun j => w j + 1) = wordCapacity w := by
+  change wordCapacity (raiseWord w) = wordCapacity w
   have hsup (s : Finset (Fin (m + 2))) : s.sup (raiseWord w) - 1 =
       s.sup (fun k => raiseWord w k - 1) :=
     apply_sup_eq_sup_comp_of_linearOrder (fun x : ℕ => x - 1)
@@ -89,9 +94,11 @@ private theorem capacity_raiseWord {m : ℕ} (w : Fin (m + 1) → ℕ) :
     ((univ.filter (j.succ < ·)).sup (raiseWord w)) - (w j + 1) = _
   omega
 
-/-- A return to 1 would hold water between the forced second letter 2 and the final letter. -/
-private theorem dry_tail_ge_two {m : ℕ} {w : Fin (m + 2) → ℕ}
-    (hw : w ∈ restrictedSmoothWords (m + 2)) (he : 3 ≤ w (Fin.last (m + 1)))
+/-- In a restricted smooth word `w` of length `m + 2` with capacity `0` whose last letter is at
+least `2`, every letter after the first is at least `2`: a return to `1` would hold water
+between the forced second letter `2` and the final letter. -/
+public theorem dry_tail_ge_two {m : ℕ} {w : Fin (m + 2) → ℕ}
+    (hw : w ∈ restrictedSmoothWords (m + 2)) (he : 2 ≤ w (Fin.last (m + 1)))
     (hd : wordCapacity w = 0) (j : Fin (m + 1)) : 2 ≤ w j.succ := by
   obtain ⟨hpos, hfirst, hstep⟩ := (mem_restrictedSmoothWords_iff _).mp hw
   have hzero := hfirst 0 rfl
@@ -125,8 +132,15 @@ private theorem dry_tail_ge_two {m : ℕ} {w : Fin (m + 2) → ℕ}
     le_min (by omega) (by omega)
   omega
 
-private theorem raise_mem_iff {m : ℕ} {w : Fin (m + 1) → ℕ} (hp : ∀ j, 1 ≤ w j) :
-    raiseWord w ∈ restrictedSmoothWords (m + 2) ↔ w ∈ smoothWords (m + 1) := by
+/-- **Smoothness under word raising.** Let $m$ be a nonnegative integer and let
+$w = (w_0,\ldots,w_m)$ be a word of positive integers. Then $(1,w_0+1,\ldots,w_m+1)$ is a
+restricted smooth word if and only if $w$ is a smooth word. A nonempty word of positive
+integers is smooth exactly when it starts with $1$ and adjacent letters differ by at most $1$.
+A restricted smooth word is a smooth word with no two consecutive copies of $1$. -/
+public theorem raise_mem_iff {m : ℕ} {w : Fin (m + 1) → ℕ} (hp : ∀ j, 1 ≤ w j) :
+    (Fin.cons 1 fun j => w j + 1) ∈ restrictedSmoothWords (m + 2) ↔
+      w ∈ smoothWords (m + 1) := by
+  change raiseWord w ∈ restrictedSmoothWords (m + 2) ↔ w ∈ smoothWords (m + 1)
   rw [mem_restrictedSmoothWords_iff, mem_smoothWords_iff]
   constructor
   · rintro ⟨_, _, hs⟩
@@ -163,22 +177,12 @@ private theorem zeroDist_reduce (m a : ℕ) (ha : 2 ≤ a) :
   let dry (n : ℕ) (u : Fin n → ℕ) := wordCapacity u = 0
   have liftMem (w : Fin (m + 1) → ℕ) (hp : ∀ j, 1 ≤ w j) :
       raiseWord w ∈ s.filter (dry _) ↔ w ∈ t.filter (dry _) := by
-    simp only [s, t, dry, mem_filter, wordsEndingIn, capacity_raiseWord, raise_mem_iff hp]
-    have hj (j : Fin (m + 2)) (h : j.val + 1 = m + 2) : j = (Fin.last m).succ :=
-      Fin.ext (by simp; omega)
-    have hk (j : Fin (m + 1)) (h : j.val + 1 = m + 1) : j = Fin.last m :=
-      Fin.ext (by simp; omega)
-    have hend : (∃ j : Fin (m + 2), j.val + 1 = m + 2 ∧ raiseWord w j = a + 1) ↔
-        ∃ j : Fin (m + 1), j.val + 1 = m + 1 ∧ w j = a := by
-      constructor
-      · rintro ⟨j, h, hval⟩
-        rw [hj j h] at hval
-        refine ⟨Fin.last m, by simp, ?_⟩
-        simpa [raiseWord] using hval
-      · rintro ⟨j, h, hval⟩
-        rw [hk j h] at hval
-        exact ⟨(Fin.last m).succ, by simp, by simp [raiseWord, hval]⟩
-    rw [hend]
+    simp only [s, t, dry, mem_filter, mem_wordsEndingIn_iff, raiseWord, capacity_raiseWord,
+      raise_mem_iff hp]
+    refine and_congr (and_congr Iff.rfl ?_) Iff.rfl
+    change (∃ _ : 0 < m + 2, w (Fin.last m) + 1 = a + 1) ↔
+      ∃ _ : 0 < m + 1, w (Fin.last m) = a
+    simp
   have det (u : Fin (m + 2) → ℕ) (hu : u ∈ s.filter (dry _)) :
       (∀ j, 1 ≤ lowerTail u j) ∧ raiseWord (lowerTail u) = u := by
     obtain ⟨hu', hd⟩ := mem_filter.mp hu

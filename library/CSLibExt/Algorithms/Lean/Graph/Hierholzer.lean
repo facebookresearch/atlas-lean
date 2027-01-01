@@ -294,9 +294,6 @@ private theorem bal_of_balanced {E : List (V × V)} (h : BalancedEdges E) (v : V
 
 /-! ## The recursion -/
 
-private theorem visit_zero (v : V) (R : V → List V) (acc : List V) :
-    visit 0 v R acc = pure (acc, R) := rfl
-
 private theorem visit_nil {fuel : ℕ} {v : V} {R : V → List V} (acc : List V) (hv : R v = []) :
     visit (fuel + 1) v R acc = pure (v :: acc, R) := by
   simp [visit, hv]

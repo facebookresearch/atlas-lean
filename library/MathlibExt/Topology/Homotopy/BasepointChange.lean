@@ -212,6 +212,17 @@ private theorem trace_pull (γ : Path x y) (q : GenLoop (Fin n) X y) :
            change γ (clamp ((t : ℝ) + 0)) = γ t
            rw [add_zero]; exact congrArg γ (projIcc_val _ _)
 
+/-- **A change of basepoint is joined to its cube along the path.** For a path $\gamma$ from $x$
+to $y$ and an $n$-cube $q$ based at $y$, the class $\beta_\gamma([q])$ has a representative $p$
+based at $x$ joined to $q$ by a homotopy along which every boundary point follows $\gamma$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §4.1, p. 341 (change of basepoint for positive-dimensional cubes). -/
+theorem exists_trace_changeBasepoint (γ : Path x y) (q : GenLoop (Fin n) X y) :
+    ∃ p : GenLoop (Fin n) X x, changeBasepoint n γ ⟦q⟧ = ⟦p⟧ ∧
+      ∃ H : p.val.Homotopy q.val, ∀ t u, u ∈ Cube.boundary _ → H (t, u) = γ t :=
+  ⟨pull γ q, rfl, trace_pull γ q⟩
+
 @[simp] theorem changeBasepoint_refl (x : X) : changeBasepoint n (Path.refl x) = id := by
   funext a; induction a using Quotient.inductionOn with | h p => ?_
   exact changeBasepoint_eq_of_trace _ p p (.refl _) (fun _ u hu ↦ p.2 u hu)

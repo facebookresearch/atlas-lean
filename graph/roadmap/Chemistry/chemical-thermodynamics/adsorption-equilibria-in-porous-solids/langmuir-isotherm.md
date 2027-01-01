@@ -21,14 +21,6 @@ $P \to \infty$; its initial slope is $b$, so $q \approx q_{\max} b P$ at low pre
 
 Undergraduate level. The Langmuir model is the reference single-site isotherm against which the gas uptake of microporous solids, including metal–organic frameworks, is fitted and compared. The same algebraic law written with a liquid-phase concentration, as on the batch-adsorber page of this field, is a separate stipulated model.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The loading form $q = q_{\max}\theta$ is the definition of the coverage as the occupied fraction of the capacity; the

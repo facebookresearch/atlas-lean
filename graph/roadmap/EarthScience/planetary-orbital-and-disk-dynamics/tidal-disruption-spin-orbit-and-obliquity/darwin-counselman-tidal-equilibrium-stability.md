@@ -1,14 +1,14 @@
 # Darwin–Counselman tidal-equilibrium existence and stability theorem
 
-A tidally dissipating binary has an equilibrium only if its angular momentum exceeds a critical value, and an equilibrium is stable exactly when the orbital angular momentum exceeds three times the spin angular momentum.
+For a given angular momentum vector, a binary has one tidal equilibrium at the critical magnitude and two above it. Stability here means a strict local energy minimum at fixed angular momentum.
 
-Let two bodies of masses $m_1,m_2$ with constant moments of inertia $C_1,C_2$ and spin vectors $\boldsymbol\omega_1,\boldsymbol\omega_2$ move on a Keplerian orbit with semi-major axis $a$, eccentricity $e\in[0,1)$ and unit orbit normal $\hat{\mathbf{h}}$. Let $M=m_1+m_2$, $\mu_r=m_1m_2/M$, $n=\sqrt{GM/a^3}$, $C=C_1+C_2$ and $h=\mu_r(GM)^{2/3}$. The total angular momentum and energy are
+Let $G>0$ be the gravitational constant and consider two bodies of masses $m_1,m_2>0$ with constant moments of inertia $C_1,C_2>0$. An admissible state consists of spin vectors $\boldsymbol\omega_1,\boldsymbol\omega_2\in\mathbb R^3$, a unit orbit normal $\hat{\mathbf{h}}\in\mathbb R^3$, a semi-major axis $a>0$ and a signed eccentricity $e\in(-1,1)$. Let $M=m_1+m_2$, $\mu_r=m_1m_2/M$, $n=\sqrt{GM/a^3}$, $C=C_1+C_2$ and $h=\mu_r(GM)^{2/3}$. The total angular momentum and energy are
 
 $$
 \mathbf{L}=C_1\boldsymbol\omega_1+C_2\boldsymbol\omega_2+\mu_r\sqrt{GMa(1-e^2)}\,\hat{\mathbf{h}},\qquad E=\frac{1}{2}C_1|\boldsymbol\omega_1|^2+\frac{1}{2}C_2|\boldsymbol\omega_2|^2-\frac{Gm_1m_2}{2a}.
 $$
 
-Tidal dissipation decreases $E$ at fixed $\mathbf{L}$, and the tidal equilibria are the critical points of $E$ on a level set of $\mathbf{L}$. Then:
+A tidal equilibrium is a critical point of $E$ at fixed $\mathbf{L}$: an admissible state $x$ such that $(E\circ\gamma)'(0)=0$ for every curve $\gamma$ of admissible states defined on $\mathbb R$, differentiable at $0$, with $\gamma(0)=x$ and constant $\mathbf{L}$. Then:
 
 1. Every tidal equilibrium is circular, aligned and synchronous: $e=0$ and $\boldsymbol\omega_1=\boldsymbol\omega_2=n\hat{\mathbf{h}}$, with $n$ solving
 
@@ -16,23 +16,15 @@ Tidal dissipation decreases $E$ at fixed $\mathbf{L}$, and the tidal equilibria 
     Cn+hn^{-1/3}=|\mathbf{L}|.
     $$
 
-2. Equilibria exist if and only if
+2. For each nonzero vector $\mathbf{L}_0$, count the equilibria on the level set $\mathbf{L}=\mathbf{L}_0$, assigning count zero to an infinite set of equilibria. With
 
     $$
-    |\mathbf{L}|\ge L_{\mathrm{crit}}=4\left(\frac{Ch^3}{27}\right)^{1/4},
+    L_{\mathrm{crit}}=4\left(\frac{Ch^3}{27}\right)^{1/4},
     $$
 
-    there being exactly one when equality holds and exactly two when the inequality is strict.
+    the count is zero for $|\mathbf{L}_0|<L_{\mathrm{crit}}$, one for $|\mathbf{L}_0|=L_{\mathrm{crit}}$ and two for $|\mathbf{L}_0|>L_{\mathrm{crit}}$.
 
-3. An equilibrium is a strict local minimum of $E$ on the level set, hence stable, if and only if its orbital angular momentum exceeds three times its spin angular momentum, $hn^{-1/3}>3Cn$; the other equilibrium is a saddle and is unstable.
-
-## Depends on
-
-- [Vis-viva equation](../../../Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/vis-viva.md)
-
-## Proof depends on
-
-- [Vis-viva equation](../../../Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/vis-viva.md)
+3. An equilibrium is a strict local minimum of $E$ on its level set of $\mathbf{L}$ if and only if its orbital angular momentum exceeds three times its spin angular momentum, $hn^{-1/3}>3Cn$. If $hn^{-1/3}<3Cn$, the equilibrium is a saddle: every neighborhood on that level set contains admissible states of both lower and higher energy.
 
 ## Sources
 

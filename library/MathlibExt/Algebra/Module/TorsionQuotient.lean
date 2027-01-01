@@ -47,7 +47,7 @@ universe u v
 
 namespace Submodule.LatticeQuotientTorsion
 
-variable {K : Type u} [DivisionRing K] [CharZero K]
+variable {K : Type u} [DivisionSemiring K] [CharZero K]
 variable {V : Type v} [AddCommGroup V] [Module K V]
 
 private noncomputable def divN (n : ℕ) : V →+ V :=
@@ -69,10 +69,12 @@ private theorem divN_natCast_smul {n : ℕ} (hn : n ≠ 0) (v : V) :
 
 variable (L : Submodule ℤ V)
 
-private noncomputable def latticeDivQuot {n : ℕ} (hn : n ≠ 0) :
+private noncomputable def latticeDivQuot (n : ℕ) :
     L →ₗ[ℤ] torsionBy ℤ (V ⧸ L) (n : ℤ) where
   toFun w := ⟨Submodule.Quotient.mk (divN (K := K) n (w : V)), by
     rw [mem_torsionBy_iff]
+    rcases eq_or_ne n 0 with rfl | hn
+    · rw [Nat.cast_zero, zero_smul]
     change (Submodule.Quotient.mk ((n : ℤ) • divN (K := K) n (w : V)) : V ⧸ L) = 0
     rw [natCast_smul_divN (K := K) hn]
     exact (Submodule.Quotient.mk_eq_zero L).mpr w.2⟩
@@ -88,12 +90,12 @@ private noncomputable def latticeDivQuot {n : ℕ} (hn : n ≠ 0) :
       Submodule.Quotient.mk (m • divN (K := K) n (a : V))
     rw [Submodule.coe_smul, map_zsmul]
 
-private theorem coe_latticeDivQuot {n : ℕ} (hn : n ≠ 0) (w : L) :
-    ((latticeDivQuot (K := K) L hn w : torsionBy ℤ (V ⧸ L) (n : ℤ)) : V ⧸ L)
+private theorem coe_latticeDivQuot (n : ℕ) (w : L) :
+    ((latticeDivQuot (K := K) L n w : torsionBy ℤ (V ⧸ L) (n : ℤ)) : V ⧸ L)
       = Submodule.Quotient.mk (divN (K := K) n (w : V)) := rfl
 
 private theorem latticeDivQuot_surjective {n : ℕ} (hn : n ≠ 0) :
-    Function.Surjective (latticeDivQuot (K := K) L hn) := by
+    Function.Surjective (latticeDivQuot (K := K) L n) := by
   rintro ⟨x, hx⟩
   rw [mem_torsionBy_iff] at hx
   obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective L x
@@ -107,13 +109,13 @@ private theorem latticeDivQuot_surjective {n : ℕ} (hn : n ≠ 0) :
   rw [divN_natCast_smul (K := K) hn]
 
 private theorem ker_latticeDivQuot {n : ℕ} (hn : n ≠ 0) :
-    LinearMap.ker (latticeDivQuot (K := K) L hn)
+    LinearMap.ker (latticeDivQuot (K := K) L n)
       = LinearMap.range (LinearMap.lsmul ℤ L (n : ℤ)) := by
   ext w
   rw [LinearMap.mem_ker, LinearMap.mem_range]
   constructor
   · intro hker
-    have hcoe : ((latticeDivQuot (K := K) L hn w : torsionBy ℤ (V ⧸ L) (n : ℤ)) :
+    have hcoe : ((latticeDivQuot (K := K) L n w : torsionBy ℤ (V ⧸ L) (n : ℤ)) :
         V ⧸ L) = 0 := by
       rw [hker]; rfl
     rw [coe_latticeDivQuot, Submodule.Quotient.mk_eq_zero] at hcoe
@@ -138,18 +140,37 @@ end Submodule.LatticeQuotientTorsion
 
 namespace Submodule
 
-/-- The `n`-torsion of the quotient of a vector space by a free finite
-lattice has cardinality `n ^ finrank L`.
+/-- The `n`-torsion of the quotient of a module over a division semiring of characteristic zero
+by a finitely generated lattice has cardinality `n ^ finrank L`.
 
 This counts torsion points: for a lattice `L` of rank `r` in a vector
 space, the `n`-torsion subgroup of `V ⧸ L` has `n ^ r` elements. It is
 used for torsion in abelian varieties and elliptic curves, for class group
-computations, and for lattice index arguments. -/
-theorem natCard_torsionBy_quotient_eq_pow_finrank {K : Type*} [DivisionRing K]
+computations, and for lattice index arguments. The lattice need not be assumed free: it is
+torsion-free because `V` is a module over a ring of characteristic zero in which every positive
+integer is invertible, so as a finitely generated abelian group it is free. The source statement,
+for a free finite lattice in a vector space over a division ring, is a special case. -/
+theorem natCard_torsionBy_quotient_eq_pow_finrank {K : Type*} [DivisionSemiring K]
     [CharZero K] {V : Type*} [AddCommGroup V] [Module K V] (L : Submodule ℤ V)
-    [Module.Free ℤ L] [Module.Finite ℤ L] (n : ℕ) (hn : n ≠ 0) :
+    [Module.Finite ℤ L] (n : ℕ) (hn : n ≠ 0) :
     Nat.card (Submodule.torsionBy ℤ (V ⧸ L) (n : ℤ)) = n ^ Module.finrank ℤ L := by
   have _ : NeZero n := ⟨hn⟩
+  have : Module.Free ℤ L := by
+    have : Module.IsTorsionFree ℤ L := Module.IsTorsionFree.of_smul_eq_zero fun r m h => by
+      by_cases hr : r = 0
+      · exact Or.inl hr
+      right
+      have h0 : r • (m : V) = 0 := congrArg Subtype.val h
+      have h' : (r.natAbs : ℤ) • (m : V) = 0 := by
+        rcases Int.natAbs_eq r with h1 | h1
+        · rw [← h1]; exact h0
+        · have h2 : (-(r.natAbs : ℤ)) • (m : V) = 0 := by rw [← h1]; exact h0
+          rwa [neg_smul, neg_eq_zero] at h2
+      have hK : (r.natAbs : K) ≠ 0 := by exact_mod_cast Int.natAbs_ne_zero.mpr hr
+      rw [natCast_zsmul, ← Nat.cast_smul_eq_nsmul K] at h'
+      apply Subtype.ext
+      rw [Submodule.coe_zero, ← one_smul K (m : V), ← inv_mul_cancel₀ hK, mul_smul, h', smul_zero]
+    exact Module.free_of_finite_type_torsion_free'
   rw [← Nat.card_congr
     (Submodule.LatticeQuotientTorsion.latticeQuotTorsionEquiv (K := K) L hn).toEquiv,
     ModN.natCard_eq]

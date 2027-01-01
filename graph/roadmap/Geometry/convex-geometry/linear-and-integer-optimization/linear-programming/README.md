@@ -12,10 +12,12 @@
 - [Basic feasible solutions](basic-feasible-solutions/README.md)
 - [Maximum principle for linear programming](lp-maximum-principle.md)
 - [Optimal vertices of linear programs](simplex-algorithm.md)
+- [Consecutive-ones matrices are totally unimodular](consecutive-ones-matrices-are-totally-unimodular.md)
 - [Duality and certificates](duality-and-certificates/README.md)
 - [Value functions and shadow prices](value-functions-and-shadow-prices/README.md)
 - [Existence and uniqueness of the central path of a linear program](central-path-of-a-linear-program.md)
 - [Stochastic programs and recourse](stochastic-programs-and-recourse/README.md)
+- [Linear programming](lp-value.md)
 
 ## Related topics
 

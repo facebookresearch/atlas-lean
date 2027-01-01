@@ -3,9 +3,14 @@
 Distinct totient values and counts with least preimages in a moving band.
 
 - [Arithmetic approximants for the totient-counting coefficient](finite-coefficients.md)
+- [The renewal root of the totient coefficients](renewal-root-of-the-totient-coefficients.md)
 - [Renewal normalization and phase for totient counts](totient-counting-normalization.md)
+- [Dilation of the totient normalization and its jumps](dilation-of-the-totient-normalization.md)
 - [Totients with least preimages in a moving band](weighted-totient-counts.md)
-- [Nonnegativity of the unweighted finite coefficient](finite-coefficient-nonnegative.md)
+- [Finite support of the tail witnesses](witness-support.md)
+- [The union mass behind the signed witness sum](witness-union.md)
+- [Signed sums of exponentials of maxima are nonnegative](signed-sums-of-exponentials-of-maxima-are-nonnegative.md)
+- [Nonnegativity of the unweighted finite coefficient](unweighted-finite-coefficient-is-nonnegative.md)
 - [Uniform convergence of the unweighted coefficient](unweighted-coefficient-uniform-convergence.md)
 - [Uniform positive bounds for the unweighted coefficient](unweighted-coefficient-positive-bounds.md)
 - [An asymptotic equivalent for the number of distinct totients](totient-count-asymptotic.md)

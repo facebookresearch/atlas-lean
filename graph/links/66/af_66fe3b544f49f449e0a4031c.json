@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/finite-differences-and-newton-series/comp-mem-poly-lt.md"}], "id": "af_66fe3b544f49f449e0a4031c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.PolynomialFunctions.comp_mem_polyLT"}}]}

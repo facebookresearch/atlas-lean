@@ -28,7 +28,7 @@ element in its coordinate; it is at most 3 for every element of each of `W`, `X`
 
 The [SP1] comment records the result as unpublished work of Garey and Johnson. Dyer and Frieze
 prove 3-DIMENSIONAL MATCHING NP-complete for planar instances in which every element occurs in
-at most three triples (`PlanarThreeDimensionalMatchingWanted`); those instances belong to this
+at most three triples (`PlanarThreeDimensionalMatchingDefs`); those instances belong to this
 class, so their reduction is also a reduction to this problem. Membership in NP is inherited:
 the matching is a certificate.
 

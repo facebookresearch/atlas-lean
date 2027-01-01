@@ -90,7 +90,7 @@ The stencil and CFL condition are from *Numerical Methods I*, §2.2, equations (
 the convex-weight bound uses the principle in Hellevik, §7.3, equations (7.18)–(7.21).
 The finite-inflow error estimate follows from Taylor's theorem and these bounds. -/
 theorem finite_pipe_upwind_error {N : ℕ} (hN : 0 < N) {ℓ T dt a Btt Bxx ε₀ : ℝ}
-    (hℓ : 0 < ℓ) (hT : 0 < T) (hdt : 0 < dt) (ha : 0 < a) (_hε : 0 ≤ ε₀)
+    (hℓ : 0 < ℓ) (hT : 0 < T) (hdt : 0 < dt) (ha : 0 < a)
     {u : ℝ × ℝ → ℝ} {v : ℕ → Fin (N + 1) → ℝ}
     (hu : ContDiffOn ℝ 2 u (Icc 0 ℓ ×ˢ Icc 0 T))
     (hpde : ∀ x ∈ Icc 0 ℓ, ∀ t ∈ Icc 0 T,

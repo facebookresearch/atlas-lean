@@ -161,12 +161,12 @@ theorem parityRowInsertLinear_apply_of_col {A : Type u}
 
 section Ring
 
-variable {A : Type u} [NonUnitalRing A] [Module ℂ A] [StarAddMonoid A]
+variable {A : Type u} [NonUnitalNonAssocSemiring A] [Module ℂ A] [StarAddMonoid A]
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `N`, `ε : Fin 2`, `Y : CStarMatrix (Fin N) (Fin N) A`, `i : Fin N`,
-`j : Fin (2 * N)` and `hj : j.val < N`. Compression is exactly row sampling in the zero-padded
-source matrix.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a complex module
+structure and an additive star involution; a possibly nonunital ring is a special case. For natural
+numbers `N`, `ε : Fin 2`, `Y : CStarMatrix (Fin N) (Fin N) A`, `i : Fin N`, `j : Fin (2 * N)` and
+`hj : j.val < N`. Compression is exactly row sampling in the zero-padded source matrix.
 -/
 theorem parityRowCompressLinear_eq_padded_entry
     (N : ℕ) (ε : Fin 2) (Y : CStarMatrix (Fin N) (Fin N) A)
@@ -178,9 +178,10 @@ theorem parityRowCompressLinear_eq_padded_entry
     simp only [parityRowCompressLinear_apply, zeroExtendStarAlgHom_apply_entry,
       parityRowEmbedding_val, hi, hj, ↓reduceDIte]
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `N` and `M`, `ε : Fin 2` and `X : CStarMatrix (Fin N) (Fin N) A`.
-Assume `N ≤ M`. Row sampling commutes with every upper-left finite padding map.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a complex module
+structure and an additive star involution; a possibly nonunital ring is a special case. For natural
+numbers `N` and `M`, `ε : Fin 2` and `X : CStarMatrix (Fin N) (Fin N) A`. Assume `N ≤ M`. Row
+sampling commutes with every upper-left finite padding map.
 -/
 theorem parityRowCompressLinear_padding
     {N M : ℕ} (h : N ≤ M) (ε : Fin 2) (X : CStarMatrix (Fin N) (Fin N) A) :
@@ -193,9 +194,10 @@ theorem parityRowCompressLinear_padding
   simp only [parityRowCompressLinear_apply, zeroExtendStarAlgHom_apply_entry]
   split_ifs <;> first | rfl | (exfalso; omega)
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `N` and `M`, `ε : Fin 2` and `X : CStarMatrix (Fin N) (Fin N) A`.
-Assume `N ≤ M`. Row insertion commutes with padding, with the doubled sizes explicitly cast.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a complex module
+structure and an additive star involution; a possibly nonunital ring is a special case. For natural
+numbers `N` and `M`, `ε : Fin 2` and `X : CStarMatrix (Fin N) (Fin N) A`. Assume `N ≤ M`. Row
+insertion commutes with padding, with the doubled sizes explicitly cast.
 -/
 theorem parityRowInsertLinear_padding
     {N M : ℕ} (h : N ≤ M) (ε : Fin 2) (X : CStarMatrix (Fin N) (Fin N) A) :
@@ -209,9 +211,10 @@ theorem parityRowInsertLinear_padding
   simp only [parityRowInsertLinear_apply, zeroExtendStarAlgHom_apply_entry]
   split_ifs <;> first | rfl | (exfalso; omega)
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `N`, `ε : Fin 2` and `X` and `Y : CStarMatrix (Fin N) (Fin N) A`.
-The exact finite adjoint identity on the same matrix products and padding map.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a complex module
+structure and an additive star involution; a possibly nonunital ring is a special case. For natural
+numbers `N`, `ε : Fin 2` and `X` and `Y : CStarMatrix (Fin N) (Fin N) A`. The exact finite adjoint
+identity on the same matrix products and padding map.
 -/
 theorem parityRowInsertLinear_adjoint
     (N : ℕ) (ε : Fin 2) (X Y : CStarMatrix (Fin N) (Fin N) A) :

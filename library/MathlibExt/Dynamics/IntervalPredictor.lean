@@ -83,10 +83,11 @@ variable {R : Type*}
 
 /-- **Interval predictor for a positive scalar recursion.** Let `x (t + 1) = a t * x t + d t`
 with `0 ≤ x t` for all `t`, `a t ∈ [aLo t, aHi t]` with `0 ≤ aLo t`, `d t ∈ [dLo t, dHi t]`, and
-`x 0 ∈ [xLo 0, xHi 0]` with `0 ≤ xLo 0`. If `xLo (t + 1) = aLo t * xLo t + dLo t` and
+`x 0 ∈ [xLo 0, xHi 0]` (no `0 ≤ xLo 0` assumption needed). If
+`xLo (t + 1) = aLo t * xLo t + dLo t` and
 `xHi (t + 1) = aHi t * xHi t + dHi t`, then `x t ∈ [xLo t, xHi t]` for all `t`.
 
-The source assumes `0 ≤ xLo 0`; the enclosure holds without it, so `_hxLo₀` is unused.
+Efimov and Ushirobira assume `0 ≤ xLo 0`; the enclosure without that assumption is derived here.
 
 Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
 a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 5.1 (the scalar case after
@@ -96,7 +97,7 @@ theorem scalar_mem_Icc [Semiring R] [PartialOrder R] [IsOrderedRing R]
     (hx : ∀ t, x (t + 1) = a t * x t + d t) (hx₀ : ∀ t, 0 ≤ x t)
     (ha : ∀ t, a t ∈ Set.Icc (aLo t) (aHi t)) (haLo : ∀ t, 0 ≤ aLo t)
     (hd : ∀ t, d t ∈ Set.Icc (dLo t) (dHi t))
-    (_hxLo₀ : 0 ≤ xLo 0) (hinit : x 0 ∈ Set.Icc (xLo 0) (xHi 0))
+    (hinit : x 0 ∈ Set.Icc (xLo 0) (xHi 0))
     (hLo : ∀ t, xLo (t + 1) = aLo t * xLo t + dLo t)
     (hHi : ∀ t, xHi (t + 1) = aHi t * xHi t + dHi t) :
     ∀ t, x t ∈ Set.Icc (xLo t) (xHi t) := by
@@ -127,18 +128,18 @@ private theorem abs_affine_le [Field R] [LinearOrder R] [IsStrictOrderedRing R]
     _ ≤ K := by linarith
 
 /-- **Boundedness of the scalar interval predictor.** Let `0 ≤ aLo t ≤ aHi t ≤ 1 - ε` for all
-`t`, with `0 < ε < 1`, and let the input bounds be bounded: `|dLo t| ≤ M` and `|dHi t| ≤ M` for
+`t`, with `0 < ε`, and let the input bounds be bounded: `|dLo t| ≤ M` and `|dHi t| ≤ M` for
 all `t`. Then the recursions `xLo (t + 1) = aLo t * xLo t + dLo t` and
 `xHi (t + 1) = aHi t * xHi t + dHi t` are bounded: there is `C` with `|xLo t| ≤ C` and
 `|xHi t| ≤ C` for all `t`.
 
-The source assumes `ε < 1`; the bound holds for every `ε > 0`, so `_hε₁` is unused.
+Efimov and Ushirobira assume `ε < 1`; the bound for every `ε > 0` is derived here.
 
 Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
 a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 5.1 (the scalar case after
 Lemma 1), <https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
 theorem scalar_bounded [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-    {aLo aHi dLo dHi xLo xHi : ℕ → R} {ε M : R} (hε : 0 < ε) (_hε₁ : ε < 1)
+    {aLo aHi dLo dHi xLo xHi : ℕ → R} {ε M : R} (hε : 0 < ε)
     (haLo : ∀ t, 0 ≤ aLo t) (ha : ∀ t, aLo t ≤ aHi t) (haHi : ∀ t, aHi t ≤ 1 - ε)
     (hdLo : ∀ t, |dLo t| ≤ M) (hdHi : ∀ t, |dHi t| ≤ M)
     (hLo : ∀ t, xLo (t + 1) = aLo t * xLo t + dLo t)

@@ -1,33 +1,47 @@
 # Information-theoretic analysis of Thompson sampling
 
-If the information ratio of Thompson sampling is bounded by $\Gamma$, its Bayesian regret over $T$ rounds is at most $\sqrt{\Gamma H(A^*) T}$, giving $\sqrt{KT\log K/2}$ for $K$ arms and $d\sqrt{T}$-type bounds for linear bandits.
-
-**Theorem (information-theoretic analysis of Thompson sampling).** Consider a Bayesian sequential decision problem with a finite action set $\mathcal{A}$, observations $Y_{t, a}$ and rewards $R(Y_{t, a}) \in [0, 1]$, with an optimal action $A^*$ that is a random variable under the prior. For a policy playing $A_t$, define the information ratio
+**Theorem (Russo and Van Roy, Proposition 1).** In the finite Bayesian decision model of the [posterior information ratio](posterior-information-ratio.md), let $A^*$ be the optimal action chosen by the fixed tie rule, and let $A_t$ be chosen by Thompson sampling. Let $T\ge 1$ be an integer and let $\Gamma$ be a finite nonnegative real number. If the posterior information ratio satisfies $\Gamma_t\le\Gamma$ almost surely for every $t\in\{1,\ldots,T\}$, then the Bayesian regret satisfies
 
 $$
-\Gamma_t = \frac{\bigl( \mathbb{E}_t[ R(Y_{t, A^*}) - R(Y_{t, A_t}) ] \bigr)^2}{I_t\bigl( A^*; (A_t, Y_{t, A_t}) \bigr)},
+\mathbb E\!\left[\sum_{t=1}^T\bigl(R(Y_{t,A^*})-R(Y_{t,A_t})\bigr)\right]\le\sqrt{\Gamma T H(A^*)}.
 $$
 
-where $\mathbb{E}_t$ and $I_t$ are conditional on the history, with the conventions $0/0 = 0$ and $c/0 = +\infty$ for $c > 0$; so a round in which the policy is certain to play an optimal action, for instance when $A^*$ is known a priori, has $\Gamma_t = 0$, while positive expected regret with zero information gain gives $\Gamma_t = +\infty$. If $\Gamma_t \le \Gamma$ almost surely for all $t \le T$, then the Bayesian regret satisfies
+Here $Y_{t,a}$ is the outcome associated with action $a$ in round $t$, $R$ is the reward function, and the expectation averages over the prior, the outcomes, and the policy randomization. The prior Shannon entropy is $H(A^*)=-\sum_{a\in\mathcal A}\mathbb P(A^*=a)\log\mathbb P(A^*=a)$, where $0\log 0=0$ and logarithms are natural. In particular, $H(A^*)\le\log|\mathcal A|$.
+
+## Proof
+
+Write $\delta_t$ for the posterior expected reward gap and $g_t$ for the posterior information gain. The ratio bound and its zero-denominator conventions give $\delta_t^2\le\Gamma g_t$, including when $g_t=0$. The tower property writes Bayesian regret as $\sum_{t=1}^T\mathbb E\delta_t$. Cauchy–Schwarz across rounds and then over histories gives
 
 $$
-\mathbb{E}\Bigl[ \sum_{t=1}^{T} R(Y_{t, A^*}) - R(Y_{t, A_t}) \Bigr] \le \sqrt{\Gamma \, H(A^*) \, T},
+\sum_{t=1}^T\mathbb E\delta_t\le\mathbb E\!\left[\sqrt{\Gamma T\sum_{t=1}^T g_t}\right]\le\sqrt{\Gamma T\sum_{t=1}^T\mathbb E g_t}\le\sqrt{\Gamma T H(A^*)}.
 $$
 
-where $H(A^*) \le \log |\mathcal{A}|$ is the entropy of the optimal action. For Thompson sampling, $\Gamma_t \le |\mathcal{A}|/2$ in the $K$-armed bandit; $\Gamma_t \le 1/2$ under full information; and $\Gamma_t \le d/2$ for linear bandits whose mean reward is $\langle a, \theta \rangle$ with $\mathcal{A} \subset \mathbb{R}^d$. Hence Thompson sampling has Bayesian regret at most $\sqrt{\tfrac12 |\mathcal{A}| \log |\mathcal{A}| \, T}$ and $\sqrt{\tfrac12 d \log |\mathcal{A}| \, T}$ respectively.
+The last inequality is the entropy budget. This argument does not use probability matching: the same implication holds for any policy in the model that satisfies the ratio bound.
 
-## Expansion
+## Consequences for feedback models
 
-By Cauchy–Schwarz, the regret is at most $\sqrt{\Gamma T \sum_t \mathbb{E}\, I_t(A^*; (A_t, Y_{t,A_t}))}$, and the chain rule of mutual information bounds the sum of information gains by $H(A^*)$. The bounds on $\Gamma_t$ for Thompson sampling use the probability-matching property $P_t(A_t = a) = P_t(A^* = a)$, which expresses the expected regret and the information gain through the same matrix of conditional means, and a trace-versus-Frobenius norm inequality (rank $d$ in the linear case). Pages needed: the information ratio, the chain rule and entropy bound, probability matching, and the matrix inequalities for the three settings.
+- **Finite bandit feedback.** For $K=|\mathcal A|$ actions, $\Gamma_t\le K/2$, giving Bayesian regret at most $\sqrt{KT H(A^*)/2}\le\sqrt{KT\log K/2}$. This is also the standard-basis specialization of the linear bound.
+- **Linear bandit feedback.** If $\mathcal A\subset\mathbb R^d$ and the mean rewards under each outcome law are linear in the action, $\Gamma_t\le d/2$, giving Bayesian regret at most $\sqrt{dT H(A^*)/2}\le\sqrt{dT\log K/2}$.
+- **Full information.** If $Y_{t,a}=(a,W_t)$ for every action $a$, with the same observation $W_t$ revealed whichever action is played, then $\Gamma_t\le 1/2$, giving Bayesian regret at most $\sqrt{T H(A^*)/2}$.
+
+For the full-information bound, fix a history and write $\alpha_a=\mathbb P(A^*=a\mid\mathcal F_t)$, where $\mathcal F_t$ is the history before round $t$. For each $a$ with $\alpha_a>0$, let $D_a$ be the KL divergence from the posterior law of $W_t$ given $A^*=a$ to the unconditioned posterior law of $W_t$. Appending a fixed action label to $W_t$ leaves this divergence unchanged. The posterior information identity therefore gives $g_t=\sum_{a:\alpha_a>0}\alpha_a D_a$. Applying the bounded-reward mean inequality (Fact 9) to the reward $R(a,W_t)$ in each summand of the posterior regret identity gives
+
+$$
+0\le\delta_t\le\sum_{a:\alpha_a>0}\alpha_a\sqrt{D_a/2}\le\sqrt{g_t/2}.
+$$
+
+The last step is Jensen's inequality for the square root. This also handles zero information gain, since then $\delta_t=0$.
 
 ## Depends on
 
-- [The DEC of the convex hull is bounded by the information ratio](../../decision-estimation-coefficient/dec-bounded-by-information-ratio.md)
+- [Posterior information ratio](posterior-information-ratio.md)
 
 ## Proof depends on
 
-- [The DEC of the convex hull is bounded by the information ratio](../../decision-estimation-coefficient/dec-bounded-by-information-ratio.md)
+- [The entropy budget for learning the optimal action](optimal-action-entropy-budget.md)
+- [Posterior regret and information identities for Thompson sampling](probability-matching-posterior-identities.md) (full-information consequence)
+- [The information ratio bound for linear bandits](linear-bandit-information-ratio-bound.md) (finite and linear bandit consequences)
 
 ## Sources
 
-- D. Russo and B. Van Roy, *An information-theoretic analysis of Thompson sampling*, Journal of Machine Learning Research 17(68), 1-30, 2016, Propositions 1, 3, 4 and 5. [jmlr.org](https://jmlr.org/papers/v17/14-087.html)
+- D. Russo and B. Van Roy, *An Information-Theoretic Analysis of Thompson Sampling*, Journal of Machine Learning Research 17(68), 2016, §5, Proposition 1, pp. 12–13; §6.2, Fact 9, p. 15; §§6.3–6.5, Propositions 3–5, pp. 16–19. [Published paper](https://jmlr.org/papers/volume17/14-087/14-087.pdf)

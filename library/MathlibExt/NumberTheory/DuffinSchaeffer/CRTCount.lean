@@ -13,6 +13,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.GCD.BigOperators
 public import Mathlib.Data.Nat.Periodic
+import MathlibExt.Data.Finset.PeriodicCount
 
 /-!
 # Counting residues with conditions modulo the primes dividing `g`
@@ -33,18 +34,6 @@ $Q_p$ is $(g / \operatorname{rad} g) \prod_{p \mid g} \#\{0 \le x < p : Q_p(x)\}
 namespace MathlibExt.NumberTheory.DuffinSchaeffer
 
 open Finset
-
-/-- A predicate of period `m` holds for `k` times as many `n < k * m` as `n < m`. -/
-private lemma count_mul_of_periodic {P : ℕ → Prop} [DecidablePred P] {m : ℕ}
-    (hP : Function.Periodic P m) (k : ℕ) : Nat.count P (k * m) = k * Nat.count P m := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h : Nat.count (fun j ↦ P (k * m + j)) m = Nat.count P m := by
-      simp only [Nat.count_eq_card_filter_range]
-      congr 1
-      exact filter_congr fun j _ ↦ by rw [add_comm]; simpa using iff_of_eq (hP.nat_mul k j)
-    rw [add_mul, one_mul, Nat.count_add, ih, h, add_mul, one_mul]
 
 /-- Chinese remainder theorem for counting: for coprime `a, b`, the residues `s < a * b` with
 `A (s % a)` and `B (s % b)` are counted by the product of the two counts. -/
@@ -105,11 +94,11 @@ theorem card_filter_range_forall_primeFactors (g : ℕ) (Q : ℕ → ℕ → Pro
       (∏ p ∈ g.primeFactors, p) := fun s ↦ propext <| forall₂_congr fun p hp ↦ by
     rw [hQ p hp, hQ p hp s, Nat.add_mod,
       Nat.mod_eq_zero_of_dvd (dvd_prod_of_mem _ hp), add_zero, Nat.mod_mod]
-  have h := count_mul_of_periodic hper (g / ∏ p ∈ g.primeFactors, p)
-  rw [Nat.div_mul_cancel (Nat.prod_primeFactors_dvd g), Nat.count_eq_card_filter_range,
-    Nat.count_eq_card_filter_range,
-    card_filter_range_prod Q _ (fun p hp ↦ Nat.prime_of_mem_primeFactors hp) hQ] at h
-  exact h
+  have hprime : ∀ p ∈ g.primeFactors, p.Prime := fun _ hp ↦ Nat.prime_of_mem_primeFactors hp
+  have h := card_filter_periodic (∏ p ∈ g.primeFactors, p) (g / ∏ p ∈ g.primeFactors, p)
+    (prod_pos fun p hp ↦ (hprime p hp).pos) (fun s ↦ ∀ p ∈ g.primeFactors, Q p s)
+    (fun x ↦ iff_of_eq (hper.map_mod_nat x))
+  rwa [Nat.div_mul_cancel (Nat.prod_primeFactors_dvd g), card_filter_range_prod Q _ hprime hQ] at h
 
 /-- **Chinese remainder count, density form.** Under the hypotheses of
 `card_filter_range_forall_primeFactors`, if for every prime $p \mid g$ at least $\nu(p)$ residues

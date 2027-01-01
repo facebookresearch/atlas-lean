@@ -8,11 +8,15 @@ Over-the-counter trades happen bilaterally, after search. Duffie, Gârleanu and 
 
 ## Statements
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Investor-type masses in an over-the-counter market with search](investor-type-masses.md)
+- [Steady-state investor-type masses](steady-state-investor-type-masses.md)
 - [Steady state of the investor-type masses when high-type investors outnumber the asset supply](steady-state-of-investor-type-masses.md)
 - [Steady-state reservation values and prices in the over-the-counter market](steady-state-reservation-values-and-prices.md)
 - [Fast search leads to Walrasian prices when high-type investors outnumber the supply](fast-search-leads-to-walrasian-prices.md)
 - [Over-the-counter steady state and fast-search limits with a large asset supply](over-the-counter-steady-state-with-large-asset-supply.md)
+- [Exponential convergence of the low-type investor mass](low-type-investor-mass.md)
+- [Scalar equation for the mass of low-type owners](scalar-equation-for-low-type-owners.md)
+- [Uniform convergence with the low-type mass held fixed](frozen-low-type-mass.md)
 - [Convergence of the investor-type masses to the steady state](convergence-of-investor-type-masses-to-the-steady-state.md)
 - [Existence and uniqueness of the steady-state search-and-bargaining equilibrium when high-type investors outnumber the supply](steady-state-search-and-bargaining-equilibrium.md)
 - [Meeting rates and the population equation for finitely many types](finite-type-matching-rates.md)

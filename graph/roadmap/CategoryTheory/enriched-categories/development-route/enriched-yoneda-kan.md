@@ -5,12 +5,19 @@ Let V be a complete and cocomplete closed symmetric monoidal category, and let A
 ## Depends on
 
 - [Enriched categories and full functor mapping objects](enriched-functor-mapping.md)
+- [Enriched weighted limits as ends](enriched-weighted-limits.md)
+- [Enriched weighted colimits as coends](enriched-weighted-colimits.md)
+- [Pointwise enriched Kan extensions](pointwise-enriched-kan-extensions.md)
+
+## Proof depends on
+
+- [Strong enriched Yoneda by evaluation in the end](strong-enriched-yoneda-by-evaluation-in-the-end.md)
+- [The co-Yoneda isomorphism for diagrams valued in the base](../weighted-coends-and-ends/weighted-coend/coyoneda-iso.md)
 
 ## Expansion
 
-1. Representables and enriched Yoneda/co-Yoneda.
-2. Indexed limits and colimits, their end/coend formulas and enriched universal properties.
-3. Kan extension adjunctions, naturality and reindexing.
+- The co-Yoneda isomorphism for representably weighted diagrams in an arbitrary $V$-category.
+- Enriched naturality of the co-Yoneda isomorphism in the representing object and the diagram.
 
 ## References
 

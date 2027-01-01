@@ -23,13 +23,11 @@ Here $\partial_x^\alpha$ takes $\alpha_i$ derivatives in coordinate $i$. In part
 
 ## Proof depends on
 
+- [Gaussian majorants for the derivatives of the heat kernel](gaussian-majorants-for-heat-kernel-derivatives.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity of the derivatives
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [The heat kernel is integrable](../integrable-heat-kernel.md)
 - [The heat kernel solves the heat equation](../heat-kernel-has-deriv-at-time-eq-laplaci.md)
-
-## Expansion
-
-Attach the local integrable majorants for all differentiated Gaussian kernels against $f$ in the proof of Driver’s Proposition 45.4 (§45.1, p. 952).
 
 ## Sources
 

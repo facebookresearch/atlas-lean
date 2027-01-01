@@ -54,9 +54,13 @@ def PriorityOrder.above {α : Type*} (P : PriorityOrder α) : α → α → Prop
 
 -- A reserve system: the number of units, the reserves and the categories' priority orders.
 structure ReserveSystem (I C : Type*) [Fintype I] [Fintype C] where
+  /-- The number of units. -/
   numUnits : ℕ
+  /-- The number of units reserved for each category. -/
   reserve : C → ℕ
   reserve_sum : ∑ c, reserve c = numUnits
+  /-- The priority order of each category, a strict total order on `Option I` (`none` stands for
+  `∅`). -/
   priority : C → PriorityOrder (Option I)
 
 -- The number of individuals the matching `μ` assigns to category `c`.
@@ -98,9 +102,13 @@ def budgetSet {I C : Type*} [Fintype I] [Fintype C]
 
 -- The four notions of a reserve system, bundled.
 structure CutoffEquilibriumBundle (I C : Type*) where
+  /-- Whether a matching complies with eligibility. -/
   compliesWithEligibility : (I → Option C) → Prop
+  /-- Whether a matching is non-wasteful. -/
   isNonWasteful : (I → Option C) → Prop
+  /-- Whether a matching respects priorities. -/
   respectsPriorities : (I → Option C) → Prop
+  /-- Whether a cutoff vector and a matching form a cutoff equilibrium. -/
   isCutoffEquilibrium : (C → Option I) × (I → Option C) → Prop
 
 /-- **Cutoff equilibria of reserve systems.** A reserve system has a finite set `I` of

@@ -105,8 +105,14 @@ transform is $2\,\mathrm{sinc}(2\pi\xi)\prod_j\mathrm{sinc}(2\pi d_j\xi)$, with
 $\mathrm{sinc}(t)=\sin(t)/t$ for $t\ne0$ and $\mathrm{sinc}(0)=1$. In particular
 $|\widehat F(\xi)|(2\pi|\xi|)^{n+1}\prod_j d_j\le2$ for every real frequency $\xi$.
 
-Source: B. Green, [*The Prime Number Theorem*](https://people.maths.ox.ac.uk/greenbj/papers/primenumbers.pdf), Oxford C3.8 (Hilary 2018), Appendix A, (A.1), Lemma A.1, pp. 65–66. The exact product and decay coefficient here use the cycles-per-unit Fourier convention. -/
-public theorem finite_box_cutoff_fourier (ds : List ℝ) (hp : ∀ d ∈ ds, 0 < d) (_he : ds.sum < 1) :
+Green assumes $e = \sum_j d_j < 1$; the statement for arbitrary positive radii $d_j$ is derived
+here.
+
+Source: B. Green,
+[*The Prime Number Theorem*](https://people.maths.ox.ac.uk/greenbj/papers/primenumbers.pdf),
+Oxford C3.8 (Hilary 2018), Appendix A, (A.1), Lemma A.1, pp. 65–66. The exact product and decay
+coefficient here use the cycles-per-unit Fourier convention. -/
+public theorem finite_box_cutoff_fourier (ds : List ℝ) (hp : ∀ d ∈ ds, 0 < d) :
     (∀ x, |x| ≤ 1 - ds.sum → finiteBoxCutoff ds x = 1) ∧
     (∀ x, 1 + ds.sum < |x| → finiteBoxCutoff ds x = 0) ∧
     ∀ ξ : ℝ, 𝓕 (finiteBoxCutoff ds) ξ = (2 * sinc (2 * π * ξ) *
@@ -122,7 +128,7 @@ public theorem finite_box_cutoff_fourier (ds : List ℝ) (hp : ∀ d ∈ ds, 0 <
   have h₀ : |sinc (2*π*ξ)| * c ≤ 1 := by simpa [c,abs_mul,abs_of_pos pi_pos] using basic (2*π*ξ)
   have hc : 0 ≤ c := by dsimp [c]; positivity
   have H : |(ds.map fun d => sinc (2*π*d*ξ)).prod| * c^ds.length * ds.prod ≤ 1 := by
-    clear hi ho ft _he
+    clear hi ho ft
     induction ds with
     | nil => simp
     | cons d ds ih =>

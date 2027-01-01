@@ -9,17 +9,23 @@ In particular, if $A$ maps polynomials of degree at most $1$ into themselves, th
 ## Depends on
 
 - [Martingale problems](martingale-problems-generic-definition.md)
+- [Matrix exponential of a real square matrix](../finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
 
 ## Proof depends on
 
+- [Continuous maps on a compact space are bounded](../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
+- [Preservation of integrals by conditional expectation](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Chapman–Kolmogorov equation for the transition semigroup](../finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-add.md)
+- [Forward uniqueness of the Duhamel solution](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/duhamel-s-formula/forward-duhamel-eq-on.md)
+- [Heterozygosity as an eigenfunction of the neutral Wright–Fisher generator](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-heterozygosity.md)
 
 ## Expansion
 
-A full proof page must establish:
-
-- Taking expectations in the martingale identity (polynomials are bounded on compact $E$) and Fubini give the integral equation; $m$ is then continuous, and uniqueness for the linear equation gives $m(t)=e^{tC}m(0)$.
-- The degree-one case and the Wright–Fisher heterozygosity example.
+- Joint measurability and integrability of $(s,\omega)\mapsto (Ap_i)(X_s(\omega))$ on $[0,t]\times\Omega$ for every $t\ge0$, where $\Omega$ is the sample space.
+- The integral equation for the basis moments, continuity of $m$ and the right derivative $m'_+(t)=C\,m(t)$ for $t\ge0$.
+- The possibly inhomogeneous linear equation for $\mathbb E X_t$ when $A$ preserves $\mathcal P_1$.
+- Exponential decay of expected heterozygosity for the neutral Wright–Fisher diffusion with arbitrary initial law.
 
 ## Sources
 

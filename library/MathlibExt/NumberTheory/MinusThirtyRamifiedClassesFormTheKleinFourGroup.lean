@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.NumberTheory.Zsqrtd.Basic
 import MathlibExt.NumberTheory.NumberField.QuadraticOrderFormClasses
 import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
+import MathlibExt.NumberTheory.QuadraticIdealPairs
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 
@@ -20,6 +21,7 @@ import Mathlib.Tactic.LinearCombination
 namespace MetaMathlibExt
 open NumberField Module Ideal
 open scoped nonZeroDivisors
+open QuadraticIdealPairs (pairI)
 private abbrev ZR := Zsqrtd (-30)
 private lemma sf : Squarefree (-30:ℤ) := by
   rw [← Int.squarefree_natAbs]; change Squarefree (2*(3*5):ℕ)
@@ -77,25 +79,6 @@ private lemma sqI {A : Type*} [CommRing A] (s p m a b : A) (h : s * s = p * m)
     have V := (I*I).add_mem ((I*I).mul_mem_left a (mul_mem_mul P P))
       ((I*I).mul_mem_left b (mul_mem_mul S S))
     convert V using 1; linear_combination -p*bez-b*h
-
-private lemma pairI {A : Type*} [CommRing A] (s p q a b : A) (h : a * p + b * q = 1) :
-    span ({p,s}:Set A)*span ({q,s}:Set A)=span {p*q,s} := by
-  let I := span ({p,s}:Set A); let J := span ({q,s}:Set A); let L := span ({p*q,s}:Set A)
-  have S : s∈L := subset_span (by simp)
-  apply le_antisymm
-  · rw [span_pair_mul_span_pair]; apply span_le.mpr; intro x hx; rcases hx with rfl|rfl|rfl|hx
-    · exact subset_span (by simp)
-    · exact L.mul_mem_left _ S
-    · exact L.mul_mem_right _ S
-    · obtain rfl := Set.mem_singleton_iff.mp hx; exact L.mul_mem_left _ S
-  · apply span_le.mpr; rintro x (rfl|hx)
-    · exact mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-    · have xs := Set.mem_singleton_iff.mp hx; subst x
-      have X : p*s∈I*J := mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-      have Y : s*q∈I*J := mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-      change s∈I*J
-      have eqn : s=a*(p*s)+b*(s*q) := by linear_combination -s*h
-      exact eqn.symm ▸ (I*J).add_mem ((I*J).mul_mem_left a X) ((I*J).mul_mem_left b Y)
 
 private lemma four {G : Type*} [CommGroup G] [Fintype G] (n : Fintype.card G = 4) (x y z : G)
     (hx : x ≠ 1) (hy : y ≠ 1) (hz : z ≠ 1) (xx : x * x = 1) (yy : y * y = 1) (zz : z * z = 1)

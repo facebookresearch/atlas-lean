@@ -14,7 +14,8 @@ the equivalence type of the target.
 
 ## Proof depends on
 
-- [The Bousfield localization map for coefficient inversion](homogeneous-bousfield.md)
+- [The coefficient inversion map is an equivalence after smashing](coefficient-inversion-equivalence.md)
+- [Locality of the target of coefficient inversion](coefficient-inversion-local-target.md)
 - [Localization of a cell associative algebra](cell-algebras.md)
 - [Replacement preserving algebraic structure](../structured-replacements.md)
 

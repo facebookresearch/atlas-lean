@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/language.md"}], "id": "af_04e800b7517fee1e6610a269", "object": [{"location": {"declaration": "Cslib.Automata.Register.RegisterAutomaton.language"}}]}

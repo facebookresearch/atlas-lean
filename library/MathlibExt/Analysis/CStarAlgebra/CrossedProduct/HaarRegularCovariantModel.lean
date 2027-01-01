@@ -27,7 +27,9 @@ Hilbert space and ρ:A→B(H) a nonunital complex star homomorphism. On K=L²(G,
 (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For each g and ξ, (λ_g ξ)(s)=ξ(g⁻¹*s) for μ-almost every s.
 Together these operators form a covariant representation with the exact operator identity
 λ_g Π(a) λ_g*=Π(α_g(a)). The pointwise coefficient operator is also
-defined for regular measures before assuming Haar invariance.
+defined for regular measures before assuming Haar invariance, and for that construction G need
+only be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(every locally compact Borel topological group is such a space).
 -/
 
 @[expose] public section
@@ -44,10 +46,14 @@ noncomputable section
 
 universe uG uA uH
 
-variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+variable {G : Type uG} [Group G] [TopologicalSpace G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (α : PointNormCStarAction G A) (ρ : A →⋆ₙₐ[ℂ] (H →L[ℂ] H))
+
+section ContinuousInv
+
+variable [ContinuousInv G]
 
 /-- **Inverse-action coefficient operator field.**
 
@@ -59,9 +65,10 @@ def regularCoefficientField (a : A) : G → H →L[ℂ] H := fun s => ρ (α s�
 
 /-- **Joint vector continuity of the regular coefficient field.**
 
-Let G be a topological group, A a nonunital complex C-star algebra, α a point-norm action on
-A, H a complex Hilbert space and ρ:A→B(H) a nonunital complex star homomorphism. For a∈A, the
-map (s,ξ)↦ρ(α_(s⁻¹)(a))ξ from G×H to H is continuous.
+Let G be a group with a topology in which inversion is continuous (for instance a topological
+group), A a nonunital complex C-star algebra, α a point-norm action on A, H a complex Hilbert
+space and ρ:A→B(H) a nonunital complex star homomorphism. For a∈A, the map (s,ξ)↦ρ(α_(s⁻¹)(a))ξ
+from G×H to H is continuous.
 -/
 theorem continuous_regularCoefficientField_action (a : A) :
     Continuous (fun z : G × H => regularCoefficientField α ρ a z.1 z.2) := by
@@ -69,7 +76,7 @@ theorem continuous_regularCoefficientField_action (a : A) :
   exact ((hρ.comp ((α.continuous_orbit a).comp continuous_inv)).comp
     continuous_fst).clm_apply continuous_snd
 
-omit [IsTopologicalGroup G] in
+omit [ContinuousInv G] in
 /-- **Uniform norm bound for the regular coefficient field.**
 
 Let G be a group with a topology, A a nonunital complex C-star algebra, α a point-norm action,
@@ -81,16 +88,17 @@ theorem norm_regularCoefficientField_le (a : A) (s : G) :
   change ‖ρ (α s⁻¹ a)‖ ≤ ‖a‖
   exact (NonUnitalStarAlgHom.norm_apply_le ρ (α s⁻¹ a)).trans (α.norm_apply s⁻¹ a).le
 
-variable [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
+variable [R1Space G] [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
 variable (μ : Measure G) [μ.Regular]
 
 /-- **Pointwise regular coefficient operator on L².**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). The operator Π(a):K→L[ℂ]K is
-regularCoefficientOperator α ρ μ a.
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). The operator Π(a):K→L[ℂ]K is regularCoefficientOperator α ρ μ a.
 -/
 def regularCoefficientOperator (a : A) : Lp H 2 μ →L[ℂ] Lp H 2 μ :=
   HaarL2.pointwiseOperator (regularCoefficientField α ρ a)
@@ -99,11 +107,13 @@ def regularCoefficientOperator (a : A) : Lp H 2 μ →L[ℂ] Lp H 2 μ :=
 
 /-- **Almost-everywhere formula for the regular coefficient operator.**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a∈A and ξ∈K, regularCoefficientOperator
-α ρ μ a ξ equals s↦ρ(α_(s⁻¹)(a))ξ(s) μ-almost everywhere.
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a∈A and ξ∈K, regularCoefficientOperator α ρ μ a ξ equals
+s↦ρ(α_(s⁻¹)(a))ξ(s) μ-almost everywhere.
 -/
 theorem regularCoefficientOperator_ae_eq (a : A) (ξ : Lp H 2 μ) :
     regularCoefficientOperator α ρ μ a ξ =ᵐ[μ] fun s : G => ρ (α s⁻¹ a) (ξ s) :=
@@ -113,10 +123,12 @@ theorem regularCoefficientOperator_ae_eq (a : A) (ξ : Lp H 2 μ) :
 
 /-- **L² norm bound for regular coefficient multiplication.**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a∈A and ξ∈K, ‖Π(a)ξ‖≤‖a‖‖ξ‖.
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a∈A and ξ∈K, ‖Π(a)ξ‖≤‖a‖‖ξ‖.
 -/
 theorem norm_regularCoefficientOperator_apply_le (a : A) (ξ : Lp H 2 μ) :
     ‖regularCoefficientOperator α ρ μ a ξ‖ ≤ ‖a‖ * ‖ξ‖ :=
@@ -126,10 +138,12 @@ theorem norm_regularCoefficientOperator_apply_le (a : A) (ξ : Lp H 2 μ) :
 
 /-- **Additivity of regular coefficient operators.**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a,b∈A, Π(a+b)=Π(a)+Π(b).
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a,b∈A, Π(a+b)=Π(a)+Π(b).
 -/
 theorem regularCoefficientOperator_add (a b : A) :
     regularCoefficientOperator α ρ μ (a + b) =
@@ -149,10 +163,12 @@ theorem regularCoefficientOperator_add (a b : A) :
 
 /-- **Complex scaling of regular coefficient operators.**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For c∈ℂ and a∈A, Π(c•a)=c•Π(a).
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For c∈ℂ and a∈A, Π(c•a)=c•Π(a).
 -/
 theorem regularCoefficientOperator_smul (c : ℂ) (a : A) :
     regularCoefficientOperator α ρ μ (c • a) = c • regularCoefficientOperator α ρ μ a := by
@@ -169,11 +185,13 @@ theorem regularCoefficientOperator_smul (c : ℂ) (a : A) :
 
 /-- **Multiplication of regular coefficient operators.**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a,b∈A, Π(a*b)=Π(a)*Π(b), where the
-right product is operator composition.
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a,b∈A, Π(a*b)=Π(a)*Π(b), where the right product is operator
+composition.
 -/
 theorem regularCoefficientOperator_mul (a b : A) :
     regularCoefficientOperator α ρ μ (a * b) =
@@ -191,11 +209,12 @@ theorem regularCoefficientOperator_mul (a b : A) :
 
 /-- **Adjoint of a regular coefficient operator.**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a∈A, Π(star(a))=star(Π(a)), with
-operator adjoint on K.
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a∈A, Π(star(a))=star(Π(a)), with operator adjoint on K.
 -/
 theorem regularCoefficientOperator_star (a : A) :
     regularCoefficientOperator α ρ μ (star a) = star (regularCoefficientOperator α ρ μ a) := by
@@ -214,11 +233,13 @@ theorem regularCoefficientOperator_star (a : A) :
 
 /-- **Regular coefficient star homomorphism.**
 
-Let G be a locally compact Borel topological group, μ a regular measure, A a nonunital complex
-C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a nonunital
-complex star homomorphism. On K=L²(G,μ;H), let Π(a)=regularCoefficientOperator α ρ μ a, given
-almost everywhere by (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). The map regularCoefficientHom α ρ μ:A→B(K),
-a↦Π(a), is a nonunital complex star homomorphism.
+Let G be a locally compact Borel R₁ space with a group structure whose inversion is continuous
+(for instance a locally compact Borel topological group), μ a regular measure, A a nonunital
+complex C-star algebra, α a point-norm action, H a complex Hilbert space and ρ:A→B(H) a
+nonunital complex star homomorphism. On K=L²(G,μ;H), let
+Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
+(Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). The map regularCoefficientHom α ρ μ:A→B(K), a↦Π(a), is a
+nonunital complex star homomorphism.
 -/
 def regularCoefficientHom : A →⋆ₙₐ[ℂ] (Lp H 2 μ →L[ℂ] Lp H 2 μ) where
   toFun := regularCoefficientOperator α ρ μ
@@ -236,7 +257,10 @@ def regularCoefficientHom : A →⋆ₙₐ[ℂ] (Lp H 2 μ →L[ℂ] Lp H 2 μ) 
   map_smul' := regularCoefficientOperator_smul α ρ μ
   map_star' := regularCoefficientOperator_star α ρ μ
 
-variable [μ.IsHaarMeasure]
+end ContinuousInv
+
+variable [IsTopologicalGroup G] [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
+variable (μ : Measure G) [μ.Regular] [μ.IsHaarMeasure]
 
 /-- **Covariance of Haar regular coefficient and group operators.**
 

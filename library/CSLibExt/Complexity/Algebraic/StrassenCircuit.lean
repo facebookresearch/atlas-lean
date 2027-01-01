@@ -30,28 +30,28 @@ universe u
 variable {F : Type u} [Field F] {I : Type}
 
 -- A wire is described by its value on all input assignments at once.
-private abbrev Value (I : Type) (F : Type u) := (I → F) → F
+public abbrev Value (I : Type) (F : Type u) := (I → F) → F
 
 -- Each gate has a single description that works for every input assignment.
-private structure Tape (I : Type) (F : Type u) [Field F] where
+public structure Tape (I : Type) (F : Type u) [Field F] where
   size : ℕ
   value : ℕ → Value I F
   valid (i : ℕ) (hi : i < size) : ∃ g : ArithmeticGate F I i,
     ∀ x, g.evaluate x (fun j => value j x) = value i x
 
-private def wires (p : Tape I F) : Set (Value I F) :=
+@[expose] public def wires (p : Tape I F) : Set (Value I F) :=
   {f | ∃ a : ArithmeticOperand F I p.size, ∀ x, a.evaluate x (fun j => p.value j x) = f x}
 
 private theorem wires_node (p : Tape I F) {i : ℕ} (hi : i < p.size) :
     p.value i ∈ wires p := ⟨.node ⟨i, hi⟩, fun _ => rfl⟩
 
-private theorem wires_const (p : Tape I F) (a : F) : (fun _ => a) ∈ wires p :=
+public theorem wires_const (p : Tape I F) (a : F) : (fun _ => a) ∈ wires p :=
   ⟨.constant a, fun _ => rfl⟩
 
-private theorem wires_input (p : Tape I F) (i : I) : (fun x => x i) ∈ wires p :=
+public theorem wires_input (p : Tape I F) (i : I) : (fun x => x i) ∈ wires p :=
   ⟨.input i, fun _ => rfl⟩
 
-private theorem append_gate (p : Tape I F) (g : ArithmeticGate F I p.size) (f : Value I F)
+public theorem append_gate (p : Tape I F) (g : ArithmeticGate F I p.size) (f : Value I F)
     (hg : ∀ x, g.evaluate x (fun j => p.value j x) = f x) :
     ∃ q : Tape I F, q.size = p.size + 1 ∧ wires p ⊆ wires q ∧ f ∈ wires q := by
   let v (i : ℕ) := if i = p.size then f else p.value i
@@ -77,34 +77,34 @@ private theorem append_gate (p : Tape I F) (g : ArithmeticGate F I p.size) (f : 
   · simpa only [q, last] using wires_node q (i := p.size) (Nat.lt_succ_self _)
 
 -- Starting with all wires in s, append at most n gates to make all wires in t available.
-private def Builds (s : Set (Value I F)) (n : ℕ) (t : Set (Value I F)) : Prop :=
+@[expose] public def Builds (s : Set (Value I F)) (n : ℕ) (t : Set (Value I F)) : Prop :=
   ∀ p : Tape I F, s ⊆ wires p → ∃ q : Tape I F,
     q.size ≤ p.size + n ∧ wires p ⊆ wires q ∧ t ⊆ wires q
 
 private theorem free {s t : Set (Value I F)} (h : t ⊆ s) : Builds s 0 t :=
   fun p hp => ⟨p, by simp, Set.Subset.rfl, h.trans hp⟩
 
-private theorem weaken {s t t' : Set (Value I F)} {n m : ℕ}
+public theorem weaken {s t t' : Set (Value I F)} {n m : ℕ}
     (h : Builds s n t) (hn : n ≤ m) (ht : t' ⊆ t) : Builds s m t' := by
   intro p hp
   obtain ⟨q, hq, hkeep, htq⟩ := h p hp
   exact ⟨q, by omega, hkeep, ht.trans htq⟩
 
-private theorem seq {s t v : Set (Value I F)} {n m : ℕ}
+public theorem seq {s t v : Set (Value I F)} {n m : ℕ}
     (a : Builds s n t) (b : Builds t m v) : Builds s (n + m) v := by
   intro p hp
   obtain ⟨q, hq, hpq, ht⟩ := a p hp
   obtain ⟨r, hr, hqr, hv⟩ := b q ht
   exact ⟨r, by omega, hpq.trans hqr, hv⟩
 
-private theorem both {s t v : Set (Value I F)} {n m : ℕ}
+public theorem both {s t v : Set (Value I F)} {n m : ℕ}
     (a : Builds s n t) (b : Builds s m v) : Builds s (n + m) (t ∪ v) := by
   intro p hp
   obtain ⟨q, hq, hpq, ht⟩ := a p hp
   obtain ⟨r, hr, hqr, hv⟩ := b q (hp.trans hpq)
   exact ⟨r, by omega, hpq.trans hqr, Set.union_subset (ht.trans hqr) hv⟩
 
-private theorem family {J : Type} [Fintype J] {s : Set (Value I F)}
+public theorem family {J : Type} [Fintype J] {s : Set (Value I F)}
     {t : J → Set (Value I F)} {n : J → ℕ} (h : ∀ j, Builds s (n j) (t j)) :
     Builds s (∑ j, n j) (⋃ j, t j) := by
   classical
@@ -116,15 +116,15 @@ private theorem family {J : Type} [Fintype J] {s : Set (Value I F)}
   | @insert j a hj ih =>
     simpa [hj] using both (h j) ih
 
-private inductive Op | add | sub | mul
+public inductive Op | add | sub | mul
 
-private def Op.act (op : Op) (a b : Value I F) : Value I F :=
+@[expose] public def Op.act (op : Op) (a b : Value I F) : Value I F :=
   match op with
   | .add => a + b
   | .sub => a - b
   | .mul => a * b
 
-private theorem one_gate {s : Set (Value I F)} (op : Op) {a b : Value I F}
+public theorem one_gate {s : Set (Value I F)} (op : Op) {a b : Value I F}
     (ha : a ∈ s) (hb : b ∈ s) : Builds s 1 {op.act a b} := by
   intro p hp
   obtain ⟨v, hv⟩ := hp ha
@@ -299,7 +299,7 @@ private theorem builds_product_of_card {J : Type} [Fintype J] (k : ℕ) (h : Fin
     builds_dyadic_product k (A.submatrix e e) (B.submatrix e e)
 
 -- Choose the witnessing gate at each position and verify the circuit's recursive evaluator.
-private theorem to_circuit {O : Type} (p : Tape I F) (out : O → Value I F)
+public theorem to_circuit {O : Type} (p : Tape I F) (out : O → Value I F)
     (hout : ∀ o, out o ∈ wires p) :
     ∃ c : ArithmeticCircuit F I O, c.size = p.size ∧ ∀ x o, c.evaluate x o = out o x := by
   choose gates hg using p.valid

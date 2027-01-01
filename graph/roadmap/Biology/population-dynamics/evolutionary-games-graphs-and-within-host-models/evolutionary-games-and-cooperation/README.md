@@ -40,7 +40,6 @@ Evolutionary game theory of cooperation: direct and indirect reciprocity, memory
 - [Equilibrium fraction of good individuals under indirect reciprocity](equilibrium-good.md)
 - [Payoff of a rare mutant action rule under indirect reciprocity](invasion-payoff.md)
 - [Social norm stabilizing an action rule under indirect reciprocity](stabilizes.md)
-- [Evolutionary stability of cooperative action rules under indirect reciprocity](evolutionarily-stable-cooperative-action.md)
 - [Partner strategy in the iterated prisoner's dilemma](is-partner.md)
 - [Long-run payoff of a memory-one strategy](long-run-payoff.md)
 - [Candidate set for memory-one best responses](candidate-set.md)

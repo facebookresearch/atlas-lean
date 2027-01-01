@@ -6,7 +6,7 @@ Let $M = (Q, \Sigma, \delta, q_0, F)$ be a deterministic finite automaton recogn
 
 ## Depends on
 
-- [Maximal-munch lexing with rule priority](maximal-munch-lexing-with-rule-priority.md)
+- [Maximal-munch lexing with rule priority](maximal-munch-tokenization/is-maximal-munch-tokenization.md)
 
 ## Proof depends on
 

@@ -2,10 +2,10 @@
 
 The wiki's move ledger, scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/ read as one logical ledger
 (docs/graph/cards.md#move-ledger), records every page and folder that moved and every card and statement retired.
-`scripts/cards.py moves` checks it and writes build/card-moves.json, its receipt, for the commit being built. This module
-reads the ledger and that receipt and replays the ledger's history over the pages render publishes (history()), so that
-every old address of a statement page or a folder leads to the published page or folder it is now. Render writes them
-into the whole-project map's search.json as "moved" (map_table, map_moved), where the map follows them for an old
+`scripts/graph/cards.py moves` checks it and writes build/card-moves.json, its receipt, for the commit being built. This
+module reads the ledger and that receipt and replays the ledger's history over the pages render publishes (history()),
+so that every old address of a statement page or a folder leads to the published page or folder it is now. Render writes
+them into the whole-project map's search.json as "moved" (map_table, map_moved), where the map follows them for an old
 #part= or #result=.
 
 Everything here but map_table, map_moved, the Pages base class and head_commit began as a copy of the old site's hook,
@@ -179,18 +179,21 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     address moves once, an article moves into an address once, and a card or a statement is retired once; a folder may
     be the last address of several retired cards, and a page of several retired statements, each replaced in place by
     the next, in the ledger's order (docs/graph/cards.md#move-ledger), but an address is never both moved and retired, save a
-    retired statement's page that its final replacement moves away from, nor a card's and a statement's: an address has
-    one owner, as scripts/graph/cards.py's check_moves requires."""
+    retired statement's page that its final replacement moves away from as a page, or that what the retirements before
+    the move replace it with moves away from as a folder (the folder page alone: each child that moves has a row of its
+    own), never both, nor a card's and a statement's: an address has one owner, as scripts/graph/cards.py's check_moves
+    requires."""
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
     page_moved: dict[str, str] = {}
-    folder_moved: set[str] = set()
+    folder_moved: dict[str, tuple[int, str]] = {}
+    retire_pos: dict[str, tuple[int, str]] = {}
     # Each article moved into each address, by kind: two such moves would make its history branch.
     arrived: set[tuple[str, str, str]] = set()
     claims: dict[str, dict[str, list[tuple[str, str]]]] = {"card": defaultdict(list), "statement": defaultdict(list)}
     lines = [(path, number, line) for path, text in ([(LEDGER, parts)] if isinstance(parts, str) else parts)
              for number, line in enumerate(text.splitlines(), 1)]
-    for path, number, line in lines:
+    for position, (path, number, line) in enumerate(lines):
         if not line.strip():
             continue
         try:
@@ -209,7 +212,7 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
             if kind == "page":
                 page_moved[row[kind]] = row["article_id"]
             else:
-                folder_moved.add(row[kind])
+                folder_moved[row[kind]] = (position, row["article_id"])
             arrived.add((kind, row["article_id"], row["to"]))
             ledger.rows.append((kind, row[kind], row["to"]))
         elif set(row) == {"statement", "page", "replaced_by"}:
@@ -218,6 +221,7 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                  and row["statement"] not in ledger.statements and row["statement"] not in ledger.retired,
                  f"{path}:{number}: a malformed statement retirement row, or a repeated one")
             ledger.statements[row["statement"]] = (row["page"], row["replaced_by"])
+            retire_pos[row["statement"]] = (position, row["replaced_by"])
             ledger.rows.append(("statement", row["statement"], row["page"], row["replaced_by"]))
             claims["statement"][row["page"]].append((row["statement"], row["replaced_by"]))
         else:
@@ -226,6 +230,7 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                  and row["card"] not in ledger.retired and row["card"] not in ledger.statements,
                  f"{path}:{number}: not a page, folder or retirement row, or a repeated one")
             ledger.retired[row["card"]] = (row["folder"], row["replaced_by"])
+            retire_pos[row["card"]] = (position, row["replaced_by"])
             ledger.rows.append(("card", row["card"], row["folder"], row["replaced_by"]))
             claims["card"][row["folder"]].append((row["card"], row["replaced_by"]))
     folders = {folder for folder, _ in ledger.retired.values()}
@@ -239,8 +244,26 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                 at = None
                 break
             seen.add(at)
+
+        def replacement_before(limit: int) -> str | None:
+            """What the retirements before the row at ``limit`` replace the statement with, or None."""
+            seen_at, cur = {statement}, statement
+            while cur in retire_pos and retire_pos[cur][0] < limit:
+                cur = retire_pos[cur][1]
+                if cur in seen_at:
+                    return None
+                seen_at.add(cur)
+            return None if cur == statement else cur
+
+        need(page not in page_moved or page not in folder_moved,
+             f"{LEDGER}: {page} is the last address of the retired statement {statement}, and moved both as a page "
+             "and as a folder; an address has one owner")
         page_conflict = page in page_moved and (at is None or page_moved[page] != at)
-        need(not page_conflict and page not in folder_moved and page not in folders,
+        # A folder may move away as what the retirements before its move lead to (scripts/graph/card_moves.py,
+        # handovers).
+        folder_conflict = page in folder_moved and (
+            at is None or replacement_before(folder_moved[page][0]) != folder_moved[page][1])
+        need(not page_conflict and not folder_conflict and page not in folders,
              f"{LEDGER}: {page} is the last address of the retired "
              f"statement {statement}, and moved or was a retired card's too; an address has one owner")
     for kind, at_address in claims.items():

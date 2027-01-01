@@ -288,7 +288,7 @@ theorem isPositive_dissipationOperator {h : E → ℝ} (hh : ContDiff ℝ 2 h)
     have hd2 : HasFDerivAt (fderiv ℝ h) (fderiv ℝ (fderiv ℝ h) (θ • q)) (θ • q) :=
       (((hh.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero) (θ • q)).hasFDerivAt
     exact mul_nonneg (by linarith [hθ.2])
-      (MathlibExt.Analysis.Convex.SecondOrderCondition.hessian_nonneg_of_convexOn isOpen_univ
+      (MathlibExt.Analysis.Convex.SecondOrderCondition.hessian_nonneg_of_convexOn ⟨0, by simp⟩
         hconv hd1 (mem_univ _) hd2 v)
 
 /-- **Conservative–dissipative decomposition of the zero-momentum vector field.** Let $E$ be a real

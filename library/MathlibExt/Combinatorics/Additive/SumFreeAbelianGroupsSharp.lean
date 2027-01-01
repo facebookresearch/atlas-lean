@@ -178,7 +178,6 @@ private theorem blockRel_iff_mem (x y : G) : blockRel s x y ↔ y ∈ blockFinse
 omit [Fintype G] in
 private theorem card_blockFinset (hs : s + s = 0) (x : G) :
     (blockFinset s x).card = 1 ∨ (blockFinset s x).card = 2 ∨ (blockFinset s x).card = 4 := by
-  have hs' : -s = s := neg_eq_of_add_eq_zero_left hs
   by_cases h0 : s = 0
   · subst h0
     have hb : blockFinset 0 x = {x, -x} := by ext; simp [blockFinset]
@@ -266,19 +265,6 @@ private theorem two_pow_card_odd_le (hψs : ψ s = 0) (hs : s + s = 0)
     intro c x hx y hy hxy h1 h2 hz
     simp only [seed, Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff,
       Set.mem_range] at hx hy hz
-    -- ψ-values
-    have psi_seed : ∀ g, ((g = 0 ∨ g = s) ∨ ∃ q, (((c q).1 : Odd' ψ) : G) = g) →
-        (ψ g = 0 ↔ (g = 0 ∨ g = s)) := by
-      rintro g (hg | ⟨q, rfl⟩)
-      · rcases hg with rfl | rfl
-        · simp [hψ0]
-        · simp [hψs]
-      · rw [hval]
-        constructor
-        · intro h; exact absurd h (by decide)
-        · rintro (h | h)
-          · have := hval c q; rw [h, hψ0] at this; exact absurd this (by decide)
-          · have := hval c q; rw [h, hψs] at this; exact absurd this (by decide)
     rcases hx with (hx0 | hxs) | ⟨q, rfl⟩
     · exact h2 (by rw [hx0, zero_add])
     · rcases hy with (hy0 | hys) | ⟨q', rfl⟩
@@ -1144,16 +1130,9 @@ private theorem card_greedy_final {δ : ℝ} (C T₁ J : Finset G) (hT₁ : T₁
               exact Prod.ext (hp.2.trans hq.2.symm) h
         _ = _ := by rw [sum_const, smul_eq_mul]
     have hB : ((eLink T₁ C).filter fun p => p.2 ∈ C \ fin).card ≤ (C \ fin).card * (3 * d) := by
-      rw [card_eq_sum_card_fiberwise (f := fun p : G × G => p.2) (t := C \ fin)
-        (s := (eLink T₁ C).filter fun p => p.2 ∈ C \ fin) (fun p hp => (mem_filter.mp hp).2)]
-      calc _ ≤ ∑ _u ∈ C \ fin, 3 * d := sum_le_sum fun u _ => by
-            refine (card_le_card_of_injOn (fun p => p.1) (t := C.filter ((linkG T₁).Adj u))
-              (fun p hp => ?_) (fun p hp q hq h => ?_)).trans (linkG_deg_le T₁ C u)
-            · simp only [coe_filter, mem_filter, eLink, mem_product, Set.mem_ofPred_eq] at hp ⊢
-              exact ⟨hp.1.1.1.1, (hp.2 ▸ hp.1.1.2 : (linkG T₁).Adj _ u).symm⟩
-            · simp only [coe_filter, mem_filter, Set.mem_ofPred_eq] at hp hq
-              exact Prod.ext h (hp.2.trans hq.2.symm)
-        _ = _ := by rw [sum_const, smul_eq_mul]
+      refine (card_le_card_of_injOn Prod.swap (fun p hp => ?_) Prod.swap_injective.injOn).trans hA
+      simp only [coe_filter, mem_filter, eLink, mem_product, Set.mem_ofPred_eq] at hp ⊢
+      exact ⟨⟨hp.1.1.symm, hp.1.2.symm⟩, hp.2⟩
     have := (card_le_card hsplit).trans ((card_union_le _ _).trans
       (Nat.add_le_add_right (card_union_le _ _) _))
     have : (eLink T₁ C).card ≤ (eLink T₁ fin).card + 2 * ((C \ fin).card * (3 * d)) := by omega
@@ -1652,16 +1631,20 @@ private theorem linkG_adj_odd {T : Finset G} (hT : ∀ t ∈ T, ψ t = 0) {x y :
     exact ⟨hxy, t, ht, psi_one_ne_zero ψ hx (hT t ht), psi_one_ne_zero ψ hy (hT t ht), h⟩
 
 omit [Fintype G] [DecidableEq G] in
+/-- If `ψ` vanishes on `T` and `ψ x = 1`, then `x` is not a loop of the distinct link graph
+of `T`. -/
+private theorem not_distinctLinkLoop_of_odd {T : Finset G} (hT : ∀ t ∈ T, ψ t = 0) {x : G}
+    (hx : ψ x = 1) : ¬ DistinctLinkLoop (T : Set G) x := by
+  rintro ⟨u, hu, v, hv, -, -, -, h | h | h⟩ <;> have := congrArg ψ h <;>
+    simp [hT u hu, hT v hv, hx] at this
+
+omit [Fintype G] [DecidableEq G] in
 private theorem psi_add_odd {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (x + t) = 1 := by
   rw [map_add, hx, ht, add_zero]
 
 omit [Fintype G] [DecidableEq G] in
 private theorem psi_sub_odd {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (t - x) = 1 := by
   rw [map_sub, hx, ht]; decide
-
-omit [Fintype G] [DecidableEq G] in
-private theorem psi_sub_odd' {x t : G} (hx : ψ x = 1) (ht : ψ t = 0) : ψ (x - t) = 1 := by
-  rw [map_sub, hx, ht, sub_zero]
 
 /-- The nonzero translation set `(T ∪ -T) \ {0}`. -/
 private def transSet (T : Finset G) : Finset G := (T ∪ T.image Neg.neg).erase 0
@@ -1846,27 +1829,13 @@ private theorem sq_card_misOn_le (X : Finset V)
     rw [← h3]
     exact pow_le_pow_left₀ (Nat.cast_nonneg _) hmm 3
   have hcubeN : c ^ 3 ≤ 3 ^ X.card := by exact_mod_cast hcube
-  rcases hX with h | h | h | h <;> rw [h] at hcubeN ⊢
-  · have : c ≤ 1 := by
-      by_contra hc; push Not at hc
-      have : 2 ^ 3 ≤ c ^ 3 := Nat.pow_le_pow_left hc 3
-      norm_num at hcubeN; omega
-    nlinarith
-  · have : c ≤ 1 := by
-      by_contra hc; push Not at hc
-      have : 2 ^ 3 ≤ c ^ 3 := Nat.pow_le_pow_left hc 3
-      norm_num at hcubeN; omega
-    nlinarith
-  · have : c ≤ 2 := by
-      by_contra hc; push Not at hc
-      have : 3 ^ 3 ≤ c ^ 3 := Nat.pow_le_pow_left hc 3
-      norm_num at hcubeN; omega
-    nlinarith
-  · have : c ≤ 4 := by
-      by_contra hc; push Not at hc
-      have : 5 ^ 3 ≤ c ^ 3 := Nat.pow_le_pow_left hc 3
-      norm_num at hcubeN; omega
-    nlinarith
+  have hc (a : ℕ) (ha : 3 ^ X.card < (a + 1) ^ 3) : c ≤ a :=
+    Nat.lt_succ_iff.mp (lt_of_pow_lt_pow_left₀ 3 (Nat.zero_le _) (hcubeN.trans_lt ha))
+  rcases hX with h | h | h | h <;> rw [h] at hc ⊢
+  · nlinarith [hc 1 (by norm_num)]
+  · nlinarith [hc 1 (by norm_num)]
+  · nlinarith [hc 2 (by norm_num)]
+  · nlinarith [hc 4 (by norm_num)]
 
 end BlockX
 
@@ -1984,6 +1953,12 @@ private theorem triZ_sub (h3 : s + s + s = 0) {a b : G} (ha : a ∈ triZ s) (hb 
     a - b ∈ triZ s := by
   rw [sub_eq_add_neg]; exact triZ_add h3 ha (triZ_neg h3 hb)
 
+omit [Fintype G] in
+/-- If `ψ s = 0` and `ψ c = 1`, then `ψ` equals `1` on the translate `c + {0, s, -s}`. -/
+private theorem psi_add_triZ (hψs : ψ s = 0) {c z : G} (hc : ψ c = 1) (hz : z ∈ triZ s) :
+    ψ (c + z) = 1 := by
+  rcases mem_triZ.mp hz with rfl | rfl | rfl <;> simp [hc, hψs]
+
 /-- `y ∈ (x + Z) ∪ (-x + Z)`. -/
 private def triRel (s : G) (x y : G) : Prop := y - x ∈ triZ s ∨ y + x ∈ triZ s
 
@@ -2027,21 +2002,9 @@ private theorem card_misOn_prism (hs0 : s ≠ 0) (h3 : s + s + s = 0) (hψs : ψ
   set A := (triZ s).image (x + ·) with hA
   set B := (triZ s).image (-x + ·) with hB
   have hT : ∀ t ∈ ({s} : Finset G), ψ t = 0 := fun t ht => by rw [mem_singleton.mp ht]; exact hψs
-  have hAψ : ∀ u ∈ A, ψ u = 1 := by
-    intro u hu
-    obtain ⟨z, hz, rfl⟩ := mem_image.mp hu
-    rcases mem_triZ.mp hz with rfl | rfl | rfl
-    · simpa using hx
-    · rw [map_add, hx, hψs, add_zero]
-    · rw [map_add, hx, map_neg, hψs, neg_zero, add_zero]
-  have hBψ : ∀ u ∈ B, ψ u = 1 := by
-    intro u hu
-    obtain ⟨z, hz, rfl⟩ := mem_image.mp hu
-    have hnx : ψ (-x) = 1 := psi_neg_one ψ x hx
-    rcases mem_triZ.mp hz with rfl | rfl | rfl
-    · simpa using hnx
-    · rw [map_add, hnx, hψs, add_zero]
-    · rw [map_add, hnx, map_neg, hψs, neg_zero, add_zero]
+  have hnx : ψ (-x) = 1 := psi_neg_one ψ x hx
+  have hAψ : ∀ u ∈ A, ψ u = 1 := forall_mem_image.mpr fun _ hz => psi_add_triZ hψs hx hz
+  have hBψ : ∀ u ∈ B, ψ u = 1 := forall_mem_image.mpr fun _ hz => psi_add_triZ hψs hnx hz
   have hadj : ∀ u w, ψ u = 1 → ψ w = 1 →
       ((linkG {s}).Adj u w ↔ u ≠ w ∧ (u + w = s ∨ u + s = w ∨ w + s = u)) := by
     intro u w hu hw
@@ -2060,17 +2023,7 @@ private theorem card_misOn_prism (hs0 : s ≠ 0) (h3 : s + s + s = 0) (hψs : ψ
   have hclique : ∀ c : G, ψ c = 1 → ∀ a ∈ triZ s, ∀ b ∈ triZ s, a ≠ b →
       (linkG {s}).Adj (c + a) (c + b) := by
     intro c hc a ha b hb hab
-    have hca : ψ (c + a) = 1 := by
-      rcases mem_triZ.mp ha with rfl | rfl | rfl
-      · simpa using hc
-      · rw [map_add, hc, hψs, add_zero]
-      · rw [map_add, hc, map_neg, hψs, neg_zero, add_zero]
-    have hcb : ψ (c + b) = 1 := by
-      rcases mem_triZ.mp hb with rfl | rfl | rfl
-      · simpa using hc
-      · rw [map_add, hc, hψs, add_zero]
-      · rw [map_add, hc, map_neg, hψs, neg_zero, add_zero]
-    rw [hadj _ _ hca hcb]
+    rw [hadj _ _ (psi_add_triZ hψs hc ha) (psi_add_triZ hψs hc hb)]
     refine ⟨fun h => hab (add_left_cancel h), ?_⟩
     rcases mem_triZ.mp ha with ha' | ha' | ha' <;> rcases mem_triZ.mp hb with hb' | hb' | hb' <;>
       rw [ha', hb'] at hab ⊢
@@ -2083,7 +2036,6 @@ private theorem card_misOn_prism (hs0 : s ≠ 0) (h3 : s + s + s = 0) (hψs : ψ
     · right; left; abel
     · right; right; linear_combination (norm := module) h2
     · exact absurd rfl hab
-  have hnx : ψ (-x) = 1 := psi_neg_one ψ x hx
   have hZtrans : ∀ c : G, ∀ y ∈ (triZ s).image (c + ·), ∀ z ∈ triZ s,
       y + z ∈ (triZ s).image (c + ·) := by
     intro c y hy z hz
@@ -2130,16 +2082,8 @@ private theorem card_misOn_prism (hs0 : s ≠ 0) (h3 : s + s + s = 0) (hψs : ψ
       have huψ : ψ u = 1 := by
         rw [hQ] at huQ
         obtain ⟨a, ha, rfl⟩ := mem_image.mp huQ
-        rcases mem_triZ.mp ha with h | h | h <;> rw [h]
-        · simpa using hcQ
-        · rw [map_add, hcQ, hψs, add_zero]
-        · rw [map_add, hcQ, map_neg, hψs, neg_zero, add_zero]
-      have hyψ : ψ (cP + z) = 1 := by
-        rcases mem_triZ.mp hz with h | h | h <;> rw [h]
-        · simpa using hcP
-        · rw [map_add, hcP, hψs, add_zero]
-        · rw [map_add, hcP, map_neg, hψs, neg_zero, add_zero]
-      obtain ⟨-, h⟩ := (hadj _ _ huψ hyψ).mp huy
+        exact psi_add_triZ hψs hcQ ha
+      obtain ⟨-, h⟩ := (hadj _ _ huψ (psi_add_triZ hψs hcP hz)).mp huy
       rcases h with h | h | h
       · rw [show s - (cP + z) = u by rw [← h]; abel]; exact hu
       · exfalso
@@ -2235,16 +2179,10 @@ private theorem mem_triClass {x y : G} : y ∈ triClass s x ↔ triRel s x y := 
 omit [Fintype G] in
 private theorem triClass_psi (hψs : ψ s = 0) {x y : G} (hx : ψ x = 1) (hy : y ∈ triClass s x) :
     ψ y = 1 := by
-  have hz : ∀ z ∈ triZ s, ψ z = 0 := by
-    intro z hz
-    rcases mem_triZ.mp hz with rfl | rfl | rfl
-    · exact map_zero ψ
-    · exact hψs
-    · rw [map_neg, hψs, neg_zero]
   simp only [triClass, mem_union, mem_image] at hy
-  rcases hy with ⟨z, hz', rfl⟩ | ⟨z, hz', rfl⟩
-  · rw [map_add, hx, hz z hz', add_zero]
-  · rw [map_add, psi_neg_one ψ x hx, hz z hz', add_zero]
+  rcases hy with ⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩
+  · exact psi_add_triZ hψs hx hz
+  · exact psi_add_triZ hψs (psi_neg_one ψ x hx) hz
 
 omit [Fintype G] in
 private theorem triClass_exc (h3 : s + s + s = 0) {x : G} (hexc : x + x ∈ triZ s) :
@@ -2451,27 +2389,30 @@ section DegreeFour
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G] {ψ : G →+ ZMod 2}
 
-private theorem sum_deg_ge {T : Finset G} (hT : ∀ t ∈ T, ψ t = 0) :
-    ((transSet T).card + T.card) * ((oddF ψ).card -
+/-- If `ψ` vanishes on `T` and `Y` lies in the odd coset, the link-graph degrees within the odd
+coset of the elements of `Y` sum to at least `(|transSet T| + |T|) (|Y| - b)`, where `b` is the
+number of `x` with `2x ∈ badSet T` and the subtraction is truncated at `0`. -/
+private theorem sum_deg_sub_ge {T : Finset G} (hT : ∀ t ∈ T, ψ t = 0) {Y : Finset G}
+    (hY : Y ⊆ oddF ψ) :
+    ((transSet T).card + T.card) * (Y.card -
       (univ.filter fun x : G => x + x ∈ badSet T).card) ≤
-      ∑ x ∈ oddF ψ, ((oddF ψ).filter ((linkG T).Adj x)).card := by
+      ∑ y ∈ Y, ((oddF ψ).filter ((linkG T).Adj y)).card := by
   classical
-  set X := oddF ψ
   set Bd := univ.filter fun x : G => x + x ∈ badSet T
-  have hgen : X.card - Bd.card ≤ (X.filter fun x => x + x ∉ badSet T).card := by
-    have h := card_filter_add_card_filter_not (s := X) (fun x : G => x + x ∈ badSet T)
-    have h2 : (X.filter fun x => x + x ∈ badSet T).card ≤ Bd.card :=
+  have hgen : Y.card - Bd.card ≤ (Y.filter fun x => x + x ∉ badSet T).card := by
+    have h := card_filter_add_card_filter_not (s := Y) (fun x : G => x + x ∈ badSet T)
+    have h2 : (Y.filter fun x => x + x ∈ badSet T).card ≤ Bd.card :=
       card_le_card fun x hx => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hx).2⟩
     omega
-  calc ((transSet T).card + T.card) * (X.card - Bd.card)
-      ≤ ((transSet T).card + T.card) * (X.filter fun x => x + x ∉ badSet T).card :=
+  calc ((transSet T).card + T.card) * (Y.card - Bd.card)
+      ≤ ((transSet T).card + T.card) * (Y.filter fun x => x + x ∉ badSet T).card :=
         Nat.mul_le_mul_left _ hgen
-    _ = ∑ x ∈ X.filter (fun x => x + x ∉ badSet T), ((transSet T).card + T.card) := by
+    _ = ∑ x ∈ Y.filter (fun x => x + x ∉ badSet T), ((transSet T).card + T.card) := by
         rw [sum_const, smul_eq_mul, mul_comm]
-    _ = ∑ x ∈ X.filter (fun x => x + x ∉ badSet T), (X.filter ((linkG T).Adj x)).card :=
-        sum_congr rfl fun x hx => (deg_eq hT (mem_filter.mp (mem_filter.mp hx).1).2
+    _ = ∑ x ∈ Y.filter (fun x => x + x ∉ badSet T), ((oddF ψ).filter ((linkG T).Adj x)).card :=
+        sum_congr rfl fun x hx => (deg_eq hT (mem_filter.mp (hY (mem_filter.mp hx).1)).2
           (mem_filter.mp hx).2).symm
-    _ ≤ ∑ x ∈ X, (X.filter ((linkG T).Adj x)).card :=
+    _ ≤ ∑ x ∈ Y, ((oddF ψ).filter ((linkG T).Adj x)).card :=
         sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => Nat.zero_le _
 
 omit [AddCommGroup G] [Fintype G] [DecidableEq G] in
@@ -2516,7 +2457,7 @@ private theorem card_misOn_le_of_four_le_degree {T : Finset G} (hT : ∀ t ∈ T
     rwa [deg_eq hT (mem_filter.mp hxX).2 (mem_filter.mp hx).2] at this
   -- edges
   have hE : d₀ * (m - ng) ≤ 2 * H.edgeFinset.card := by
-    rw [two_mul_card_edges_induce]; exact sum_deg_ge hT
+    rw [two_mul_card_edges_induce]; exact sum_deg_sub_ge hT Subset.rfl
   set k : ℤ := (H.edgeFinset.card : ℤ) - m
   have hk : (H.edgeFinset.card : ℤ) = Fintype.card (X : Set G) + k := by
     rw [hcardV]; ring
@@ -2571,61 +2512,21 @@ end DegreeFour
 
 section ManyTranslations
 
+/-- If `0 < x ≤ 1` and `K ≤ x m`, the binomial coefficients `m.choose i` with `i ≤ K` sum to at
+most `exp ((x + 2 √x) m)`: they count the subsets of `Fin m` of size at most `K`. -/
 private theorem sum_range_choose_le (m K : ℕ) {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1)
     (hK : (K : ℝ) ≤ x * m) :
     (∑ i ∈ range (K + 1), ((m.choose i : ℕ) : ℝ)) ≤
       Real.exp ((x + 2 * Real.sqrt x) * m) := by
-  have hpow : (x + 1) ^ m = ∑ i ∈ range (m + 1), ((m.choose i : ℕ) : ℝ) * x ^ i := by
-    rw [add_pow]; refine sum_congr rfl fun i _ => by rw [one_pow, mul_one, mul_comm]
-  have hsum : (∑ i ∈ range (K + 1), ((m.choose i : ℕ) : ℝ) * x ^ i) ≤ (x + 1) ^ m := by
-    rw [hpow]
-    by_cases hKm : K ≤ m
-    · exact sum_le_sum_of_subset_of_nonneg (range_subset_range.mpr (by omega))
-        fun i _ _ => by positivity
-    · push Not at hKm
-      rw [range_eq_Ico, range_eq_Ico, ← sum_Ico_consecutive _ (Nat.zero_le (m + 1))
-        (by omega : m + 1 ≤ K + 1)]
-      have : ∑ i ∈ Ico (m + 1) (K + 1), ((m.choose i : ℕ) : ℝ) * x ^ i = 0 :=
-        sum_eq_zero fun i hi => by
-          rw [Nat.choose_eq_zero_of_lt (by have := (mem_Ico.mp hi).1; omega)]; simp
-      rw [this, add_zero]
-  have hw : ∀ i ∈ range (K + 1), ((m.choose i : ℕ) : ℝ) ≤
-      ((m.choose i : ℕ) : ℝ) * x ^ i * (1 / x) ^ K := by
-    intro i hi
-    have hiK : i ≤ K := by have := mem_range.mp hi; omega
-    have h1 : (1 : ℝ) ≤ x ^ i * (1 / x) ^ K := by
-      rw [div_pow, one_pow, mul_one_div, le_div_iff₀ (by positivity), one_mul]
-      exact pow_le_pow_of_le_one hx0.le hx1 hiK
-    calc ((m.choose i : ℕ) : ℝ) = ((m.choose i : ℕ) : ℝ) * 1 := (mul_one _).symm
-      _ ≤ ((m.choose i : ℕ) : ℝ) * (x ^ i * (1 / x) ^ K) :=
-          mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)
-      _ = _ := by ring
-  have h1 : (∑ i ∈ range (K + 1), ((m.choose i : ℕ) : ℝ)) ≤ (x + 1) ^ m * (1 / x) ^ K := by
-    calc _ ≤ ∑ i ∈ range (K + 1), ((m.choose i : ℕ) : ℝ) * x ^ i * (1 / x) ^ K := sum_le_sum hw
-      _ = (∑ i ∈ range (K + 1), ((m.choose i : ℕ) : ℝ) * x ^ i) * (1 / x) ^ K := by
-          rw [sum_mul]
-      _ ≤ (x + 1) ^ m * (1 / x) ^ K := mul_le_mul_of_nonneg_right hsum (by positivity)
-  have h2 : (x + 1) ^ m ≤ Real.exp (x * m) := by
-    calc (x + 1) ^ m ≤ (Real.exp x) ^ m := pow_le_pow_left₀ (by linarith) (Real.add_one_le_exp x) m
-      _ = Real.exp (x * m) := by rw [← Real.exp_nat_mul]; ring_nf
-  have hlog : 0 ≤ Real.log (1 / x) := Real.log_nonneg (by rw [le_div_iff₀ hx0]; linarith)
-  have h3 : (1 / x) ^ K ≤ Real.exp (2 * Real.sqrt x * m) := by
-    rw [← Real.exp_log (by positivity : (0 : ℝ) < (1 / x) ^ K), Real.log_pow]
-    apply Real.exp_le_exp.mpr
-    have hb := log_le_two_sqrt (y := 1 / x) (by positivity)
-    have hsq : Real.sqrt (1 / x) * x = Real.sqrt x := by
-      rw [Real.sqrt_div' 1 hx0.le, Real.sqrt_one]
-      field_simp
-      rw [Real.sq_sqrt hx0.le]
-    calc (K : ℝ) * Real.log (1 / x) ≤ (x * m) * Real.log (1 / x) :=
-          mul_le_mul_of_nonneg_right hK hlog
-      _ ≤ (x * m) * (2 * Real.sqrt (1 / x)) := mul_le_mul_of_nonneg_left hb (by positivity)
-      _ = 2 * (Real.sqrt (1 / x) * x) * m := by ring
-      _ = 2 * Real.sqrt x * m := by rw [hsq]
-  calc _ ≤ (x + 1) ^ m * (1 / x) ^ K := h1
-    _ ≤ Real.exp (x * m) * Real.exp (2 * Real.sqrt x * m) :=
-        mul_le_mul h2 h3 (by positivity) (by positivity)
-    _ = _ := by rw [← Real.exp_add]; ring_nf
+  have h := card_small_subsets_le (α := Fin m) (K := K) hx0 hx1 (by rwa [Fintype.card_fin])
+  rw [Fintype.card_fin, card_eq_sum_card_fiberwise (f := card) (t := range (K + 1))
+    (fun X hX => mem_range_succ_iff.mpr (Nat.cast_le.mp (mem_filter.mp hX).2)), Nat.cast_sum] at h
+  refine (sum_le_sum fun i hi => ?_).trans h
+  have hc : m.choose i = (powersetCard i (univ : Finset (Fin m))).card := by simp
+  refine Nat.cast_le.mpr (hc.trans_le (card_le_card fun X hX => ?_))
+  obtain ⟨-, rfl⟩ := mem_powersetCard.mp hX
+  exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_powerset.mpr (subset_univ X),
+    Nat.cast_le.mpr (mem_range_succ_iff.mp hi)⟩, rfl⟩
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G] {ψ : G →+ ZMod 2}
 
@@ -2787,30 +2688,6 @@ private theorem card_transSet_single (hs0 : s ≠ 0) :
       · exact ⟨neg_ne_zero.mpr hs0, Or.inr (neg_neg s)⟩
   rw [heq]
   exact ⟨Finset.card_pos.mpr ⟨s, mem_insert_self _ _⟩, card_le_two⟩
-
-/-- Degree sum on a subset `Y` of the odd coset. -/
-private theorem sum_deg_sub_ge {T : Finset G} (hT : ∀ t ∈ T, ψ t = 0) {Y : Finset G}
-    (hY : Y ⊆ oddF ψ) :
-    ((transSet T).card + T.card) * (Y.card -
-      (univ.filter fun x : G => x + x ∈ badSet T).card) ≤
-      ∑ y ∈ Y, ((oddF ψ).filter ((linkG T).Adj y)).card := by
-  classical
-  set Bd := univ.filter fun x : G => x + x ∈ badSet T
-  have hgen : Y.card - Bd.card ≤ (Y.filter fun x => x + x ∉ badSet T).card := by
-    have h := card_filter_add_card_filter_not (s := Y) (fun x : G => x + x ∈ badSet T)
-    have h2 : (Y.filter fun x => x + x ∈ badSet T).card ≤ Bd.card :=
-      card_le_card fun x hx => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hx).2⟩
-    omega
-  calc ((transSet T).card + T.card) * (Y.card - Bd.card)
-      ≤ ((transSet T).card + T.card) * (Y.filter fun x => x + x ∉ badSet T).card :=
-        Nat.mul_le_mul_left _ hgen
-    _ = ∑ x ∈ Y.filter (fun x => x + x ∉ badSet T), ((transSet T).card + T.card) := by
-        rw [sum_const, smul_eq_mul, mul_comm]
-    _ = ∑ x ∈ Y.filter (fun x => x + x ∉ badSet T), ((oddF ψ).filter ((linkG T).Adj x)).card :=
-        sum_congr rfl fun x hx => (deg_eq hT (mem_filter.mp (hY (mem_filter.mp hx).1)).2
-          (mem_filter.mp hx).2).symm
-    _ ≤ ∑ x ∈ Y, ((oddF ψ).filter ((linkG T).Adj x)).card :=
-        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => Nat.zero_le _
 
 /-- Edges leaving `Y` within the odd coset. -/
 private theorem sum_out_le {T : Finset G} (hT : ∀ t ∈ T, ψ t = 0) {Y : Finset G} (hY : Y ⊆ oddF ψ) :
@@ -3390,15 +3267,7 @@ private theorem count_filtered {ε : ℝ} (hε : 0 < ε) (strict : Bool) :
         exact zmod2_eq_zero_of_ne_one fun h => this (mem_filter.mpr ⟨mem_univ _, h⟩)
       have hDomF : Dom F T = oddF (Ψ F) := by
         simp only [Dom]; rw [ite_eq_left hl]
-        refine filter_true_of_mem fun x hx => ?_
-        rintro ⟨u, hu, v, hv, -, -, -, h⟩
-        have hx1 : Ψ F x = 1 := (mem_filter.mp hx).2
-        rcases h with h | h | h
-        · rw [← h, map_add, hTker u hu, hTker v hv] at hx1; exact absurd hx1 (by decide)
-        · have := congrArg (Ψ F) h
-          rw [map_add, hx1, hTker u hu, hTker v hv] at this; exact absurd this (by decide)
-        · have := congrArg (Ψ F) h
-          rw [map_add, hx1, hTker u hu, hTker v hv] at this; exact absurd this (by decide)
+        exact filter_true_of_mem fun x hx => not_distinctLinkLoop_of_odd hTker (mem_filter.mp hx).2
       have hodd := card_oddF_mul_two (hsurj F hF hl)
       have hm : 10 ^ 18 * (R + 1) ≤ (oddF (Ψ F)).card := by omega
       have hlink := card_misOn_link_le hTker (le_refl R) hm
@@ -3648,15 +3517,8 @@ private theorem pair_family (ψ : G →+ ZMod 2) (s : G) (hs : s + s = 0) (hψs 
   have inj : Set.InjOn (· ∩ X) (seedFamily ψ s : Set (Finset G)) := by
     intro D hD E hE heq
     exact (recover hD).symm.trans ((congrArg (T ∪ ·) heq).trans (recover hE))
-  have noLoop : (X.filter fun x => ¬ DistinctLinkLoop (T : Set G) x) = X := by
-    refine filter_true_of_mem fun x hx h => ?_
-    obtain ⟨u, hu, v, hv, -, -, -, h | h | h⟩ := h
-    all_goals have h1 : ψ x = 1 := (mem_filter.mp hx).2
-    · rw [← h, map_add, hker u hu, hker v hv] at h1; exact absurd h1 (by decide)
-    · have he := congrArg ψ h
-      rw [map_add, h1, hker u hu, hker v hv] at he; exact absurd he (by decide)
-    · have he := congrArg ψ h
-      rw [map_add, h1, hker u hu, hker v hv] at he; exact absurd he (by decide)
+  have noLoop : (X.filter fun x => ¬ DistinctLinkLoop (T : Set G) x) = X :=
+    filter_true_of_mem fun x hx => not_distinctLinkLoop_of_odd hker (mem_filter.mp hx).2
   have hcount : (seedFamily ψ s).card ≤ (misOn (linkG T) X).card := by
     apply card_le_card_of_injOn (· ∩ X) _ inj
     intro D hD

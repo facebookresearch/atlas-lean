@@ -16,20 +16,20 @@ In particular every $s_n$ and every cluster variable $x_m$ has a Laurent expansi
 
 ## Depends on
 
-- [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md)
+- [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md) for $x_1,x_2$.
+- [Algebraically independent family](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md) over $\mathbb Q$.
 - [Cluster variables of a seed pattern](../../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md)
-- [Rank-two exchange recurrence](../rank-two-seq.md), with $b=c=2$ and initial pair $(x_1,x_2)$.
+- [Rank-two exchange recurrence](../rank-two-seq.md) with both exchange exponents equal to $2$.
+- [The auxiliary sequence in affine rank two](the-auxiliary-sequence-in-affine-rank-two.md)
+- [The Fibonacci polynomial of a row of weights](the-fibonacci-polynomial-of-a-row.md)
+- [Alternating square weights and Laurent normalization](alternating-square-weights-and-laurent-normalization.md)
 - [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md)
 
 ## Proof depends on
 
-- Zelevinsky, §3, (9)–(10), p. 2: separate subsets according to whether they contain the last position. If it is present, its predecessor is absent, so the two smaller sums are $F_{N-1}$ and $w_N F_{N-2}$.
-- Equations (11)–(13), pp. 2–3: the exchange relation gives $x_{m+1}=s_1x_m-x_{m-1}$. Together with the recurrence for $s_n$, this gives $x_1x_{n+3}=s_n+x_2x_{n+2}$ and $x_2s_n=x_{n+2}+x_1s_{n-1}$, using $s_{-1}=0$ in the latter at $n=0$.
-- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), for comparing the two recurrences, starting with $f_0=1$, $f_1=x_3$ and $f_2=s_1$ as in (5).
-
-## Expansion
-
-Formalize (3)–(6), including the empty subset, the parity of the weights and both denominator exponents. Use the coupled recurrences for the even and odd lengths.
+- [Two parities of the normalized recurrence](two-parities-of-the-normalized-recurrence.md)
+- [Coupled recurrences in affine rank two](coupled-recurrences-in-affine-rank-two.md)
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md) for comparing the two systems from the initial values in (5).
 
 ## Related results
 
@@ -37,4 +37,4 @@ Formalize (3)–(6), including the empty subset, the parity of the weights and b
 
 ## Sources
 
-- Andrei Zelevinsky, [*Semicanonical basis generators of the cluster algebra of type $A_1^{(1)}$*](https://doi.org/10.37236/1005), *Electronic Journal of Combinatorics* **14** (2007), no. 1, N4. Locators refer to [arXiv:math/0606775v1](https://arxiv.org/abs/math/0606775v1): setup (1)–(2) and symmetry, p. 1; (3)–(6) and Theorem 2.1, p. 2; proof in §3, pp. 2–3. Zelevinsky attributes the formula to Caldero–Zelevinsky, (5.16), and proves it here.
+- Andrei Zelevinsky, [*Semicanonical basis generators of the cluster algebra of type $A_1^{(1)}$*](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v14i1n4/pdf), [*Electronic Journal of Combinatorics* **14** (2007), no. 1, N4](https://doi.org/10.37236/1005), §1, (1)–(2), p. 1; §2, the symmetry, (3)–(6) and Theorem 2.1, p. 2; §3, pp. 3–4. The theorem credits Caldero and Zelevinsky, (5.16), and Zelevinsky gives an elementary proof. The corresponding locators in [arXiv:math/0606775v1](https://arxiv.org/abs/math/0606775v1) (2006) are pp. 1–2 for (1)–(6) and the symmetry, and pp. 2–3 for §3.

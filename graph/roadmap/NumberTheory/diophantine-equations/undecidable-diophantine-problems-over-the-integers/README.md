@@ -15,13 +15,23 @@ Undecidability of Hilbert's tenth problem with few unknowns and bounded degree o
 - [Diophantine sentences over the integers with prefixes ∀⁹∃³ and ∀¹⁰∃² are undecidable](forall-exists-prefixes-over-z-undecidable.md)
 - [Hilbert's tenth problem is undecidable over the Gaussian integers with twenty unknowns](h10-over-gaussian-integers-with-twenty-unknowns.md)
 - [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](h10-over-n-with-nine-unknowns.md)
+- [The norm of an imaginary quadratic integer does not decrease under multiplication by three and addition of one](imaginary-quadratic-norm-bound.md)
+- [Rationality of a weighted sum forces its algebraic-integer offset to be an integer](imaginary-quadratic-rational-sum.md)
+- [A rationality criterion for tuples of integers in an imaginary quadratic field](imaginary-quadratic-integer-criterion.md)
+- [One polynomial encodes two square conditions and a divisibility condition](combine-two-squares-and-divisibility.md)
 - [Sparse witness polynomials for Diophantine representations](sparse-witness-polynomials.md)
 - [Separation of sparse monomial exponents](separation-of-sparse-monomial-exponents.md)
 - [The central coefficient of the sparse witness product](central-coefficient-of-the-witness-product.md)
 - [A signed-digit test for a Diophantine zero](signed-digit-test-for-a-diophantine-zero.md)
 - [An interval representation of recursively enumerable sets](interval-representation-of-enumerable-sets.md)
 - [Bounded-universal Diophantine inputs over the natural numbers](bounded-universal-diophantine-inputs.md)
+- [Bounded polynomial positivity with a sign outside the range](bounded-positivity-with-a-sign-outside-the-range.md)
+- [One outer variable and two final witnesses for bounded polynomial positivity](one-outer-variable-and-two-witnesses-for-bounded-positivity.md)
 - [Undecidability with one bounded universal and two final witnesses](undecidability-with-one-bounded-universal-and-two-final-witnesses.md)
+- [An interval test for sparse base expansions](sparse-base-digits-interval-test.md)
+- [A product sign test for integer points in short intervals](short-intervals-product-sign-test.md)
+- [An interval test for a polynomial zero using base encoding](polynomial-zero-base-interval-test.md)
+- [Bounded polynomial solvability as a universal sign condition](bounded-polynomial-zeros-via-sign.md)
 
 ## Counting the variables
 

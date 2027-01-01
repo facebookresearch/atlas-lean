@@ -339,6 +339,25 @@ private theorem mem_of_reachable_of_closed {G : SimpleGraph V} {S : V → Prop}
 
 section Pair
 
+/-- If the involutions `X` and `Y` agree at `p`, a vertex `u` reaches `p` in their breakpoint
+graph exactly when `u` is `p` or `X p`. -/
+private theorem reachable_iff_of_shared {X Y : V → V} (hX : Function.Involutive X)
+    (hY : Function.Involutive Y) {p u : V} (hp : X p = Y p) :
+    (breakpointGraph X Y).Reachable u p ↔ u = p ∨ u = X p := by
+  constructor
+  · intro h
+    refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = X p) ?_ h.symm (Or.inl rfl)
+    intro a b hab ha
+    obtain ⟨-, h⟩ := (breakpointGraph_adj hX hY).1 hab
+    rcases ha with ha | ha <;> rcases h with h | h
+    · right; rw [← h, ha]
+    · right; rw [← h, ha, hp]
+    · left; rw [← h, ha, hX]
+    · left; rw [← h, ha, hp, hY]
+  · rintro (rfl | rfl)
+    · rfl
+    · exact (reachable_left p).symm
+
 variable [DecidableEq V] {A B : V → V} {p : V}
 
 -- For genomes `A` and `B` covering all vertices, `{p, A p}` is a whole cycle of
@@ -349,15 +368,9 @@ theorem mem_pair_of_reachable_dcj (hA : Function.Involutive A) (hAf : ∀ v, A v
     w = p ∨ w = A p := by
   have hpq : p ≠ A p := (hAf p).symm
   have hB'inv := dcj_involutive hB (hBf p) (hBf (A p)) hpq hp.symm
-  refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = A p) ?_ h hu
-  intro a b hab ha
-  rw [breakpointGraph_adj hA hB'inv] at hab
-  obtain ⟨-, h⟩ := hab
-  rcases ha with rfl | rfl <;> rcases h with h | h
-  · exact Or.inr h.symm
-  · exact Or.inr ((dcj_apply_left B a (A a)).symm.trans h).symm
-  · exact Or.inl (by rw [← h, hA])
-  · exact Or.inl ((dcj_apply_right hpq).symm.trans h).symm
+  have he := (dcj_apply_left B p (A p)).symm
+  exact (reachable_iff_of_shared hA hB'inv he).mp
+    (h.symm.trans ((reachable_iff_of_shared hA hB'inv he).mpr hu))
 
 end Pair
 
@@ -425,66 +438,31 @@ theorem numCycles_dcj_le (hX : Function.Involutive X) (hY : Function.Involutive 
 theorem numCycles_dcj_split (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hXf : ∀ v, X v ≠ v) (hYf : ∀ v, Y v ≠ v) (hpq : Y p ≠ X p) :
     numCycles X (dcj Y p (X p)) = numCycles X Y + 1 := by
-  set q := X p with hq
-  set Y' := dcj Y p q with hY'
+  set q := X p
+  set Y' := dcj Y p q
   have hpq' : p ≠ q := (hXf p).symm
-  have hqp : X q = p := hX p
-  have hsp : Y q ≠ p := fun h => hpq (by rw [← h, hY])
-  have hrs : Y p ≠ Y q := fun h => hpq' (hY.injective h)
-  have hY'inv := dcj_involutive hY (hYf p) (hYf q) hpq' hpq
-  have e1 : Y' p = q := dcj_apply_left Y p q
-  have e2 : Y' q = p := dcj_apply_right hpq'
-  have e3 : Y' (Y p) = Y q := dcj_apply_left_partner (hYf p) hpq
-  have e4 : Y' (Y q) = Y p := dcj_apply_right_partner hY (hYf q) hpq' hpq
+  refine le_antisymm ?_ ?_
+  · rw [numCycles_comm X Y', numCycles_comm X Y]
+    exact numCycles_dcj_le hY hX (hYf p) (hYf q) hpq' hpq
   set G := breakpointGraph X Y
   set G' := breakpointGraph X Y'
-  have hG : ∀ {u v}, G.Adj u v ↔ u ≠ v ∧ (X u = v ∨ Y u = v) := breakpointGraph_adj hX hY
-  have hG' : ∀ {u v}, G'.Adj u v ↔ u ≠ v ∧ (X u = v ∨ Y' u = v) := breakpointGraph_adj hX hY'inv
-  -- the two graphs agree once both new edges are added
-  have heq : G ⊔ edge (Y p) (Y q) = G' ⊔ edge p (Y p) ⊔ edge q (Y q) := by
-    apply le_antisymm
-    · intro u v huv
-      rcases huv with huv | huv
-      · rw [hG] at huv
-        obtain ⟨hne, h | h⟩ := huv
-        · exact Or.inl (Or.inl (hG'.2 ⟨hne, Or.inl h⟩))
-        by_cases hu1 : u = p
-        · subst hu1; subst h; exact Or.inl (Or.inr (by simp [edge_adj, hne]))
-        by_cases hu2 : u = Y p
-        · subst hu2; rw [hY] at h; subst h; exact Or.inl (Or.inr (by simp [edge_adj, hne]))
-        by_cases hu3 : u = q
-        · subst hu3; subst h; exact Or.inr (by simp [edge_adj, hne])
-        by_cases hu4 : u = Y q
-        · subst hu4; rw [hY] at h; subst h; exact Or.inr (by simp [edge_adj, hne])
-        refine Or.inl (Or.inl (hG'.2 ⟨hne, Or.inr ?_⟩))
-        rw [hY', dcj_apply_of_ne hu1 hu3 hu2 hu4]; exact h
-      · rw [edge_adj] at huv
-        obtain ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, hne⟩ := huv
-        · exact Or.inl (Or.inl (hG'.2 ⟨hne, Or.inr e3⟩))
-        · exact Or.inl (Or.inl (hG'.2 ⟨hne, Or.inr e4⟩))
-    · intro u v huv
-      rcases huv with (huv | huv) | huv
-      · rw [hG'] at huv
-        obtain ⟨hne, h | h⟩ := huv
-        · exact Or.inl (hG.2 ⟨hne, Or.inl h⟩)
-        by_cases hu1 : u = p
-        · subst hu1; rw [e1] at h; subst h; exact Or.inl (hG.2 ⟨hne, Or.inl rfl⟩)
-        by_cases hu3 : u = q
-        · subst hu3; rw [e2] at h; subst h; exact Or.inl (hG.2 ⟨hne, Or.inl hqp⟩)
-        by_cases hu2 : u = Y p
-        · subst hu2; rw [e3] at h; subst h; exact Or.inr (by simp [edge_adj, hne])
-        by_cases hu4 : u = Y q
-        · subst hu4; rw [e4] at h; subst h; exact Or.inr (by simp [edge_adj, hne])
-        rw [hY', dcj_apply_of_ne hu1 hu3 hu2 hu4] at h
-        exact Or.inl (hG.2 ⟨hne, Or.inr h⟩)
-      · rw [edge_adj] at huv
-        obtain ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, hne⟩ := huv
-        · exact Or.inl (hG.2 ⟨hne, Or.inr rfl⟩)
-        · exact Or.inl (hG.2 ⟨hne, Or.inr (hY _)⟩)
-      · rw [edge_adj] at huv
-        obtain ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, hne⟩ := huv
-        · exact Or.inl (hG.2 ⟨hne, Or.inr rfl⟩)
-        · exact Or.inl (hG.2 ⟨hne, Or.inr (hY _)⟩)
+  -- Only the edge joining the old partners can be new to `G`.
+  have hle : G' ⊔ edge p (Y p) ≤ G ⊔ edge (Y p) (Y q) := by
+    have he : edge p (Y p) ≤ G := (edge_le_iff G).2 (Or.inr (adj_self_right (hYf p)))
+    refine sup_le ?_ (he.trans le_sup_left)
+    intro u v huv
+    have hY'inv := dcj_involutive hY (hYf p) (hYf q) hpq' hpq
+    obtain ⟨-, h | h⟩ := (breakpointGraph_adj hX hY'inv).1 huv
+    · subst v; exact Or.inl (adj_self_left (hXf u))
+    subst v
+    have hrs := hY.injective.ne hpq'
+    unfold dcj
+    split_ifs with hu hu hu hu
+    · rw [hu]; exact Or.inl (adj_self_left (hXf p))
+    · rw [hu]; exact Or.inl (adj_self_left (hXf p)).symm
+    · rw [hu]; exact Or.inr (by simp [edge_adj, hrs])
+    · rw [hu]; exact Or.inr (by simp [edge_adj, hrs.symm])
+    · exact Or.inl (adj_self_right (hYf u))
   -- `Y p` and `Y q` lie on one cycle of `X ∪ Y`
   have hr1 : G.Reachable (Y p) (Y q) :=
     (reachable_right (X := X) (Y := Y) p).symm.trans
@@ -497,22 +475,11 @@ theorem numCycles_dcj_split (hX : Function.Involutive X) (hY : Function.Involuti
     rcases hclosed _ h with h1 | h1
     · exact hYf p h1
     · exact hpq h1
-  have hr2 : (G' ⊔ edge p (Y p)).Reachable q (Y q) := by
-    have hm : G' ≤ G' ⊔ edge p (Y p) := le_sup_left
-    have hqp' : G'.Reachable q p := by
-      have := reachable_left (X := X) (Y := Y') q
-      rwa [hqp] at this
-    have hrs' : G'.Reachable (Y p) (Y q) := by
-      have := reachable_right (X := X) (Y := Y') (Y p)
-      rwa [e3] at this
-    have he : (G' ⊔ edge p (Y p)).Reachable p (Y p) :=
-      Adj.reachable (Or.inr (by simp [edge_adj, (hYf p).symm]))
-    exact (hqp'.mono hm).trans (he.trans (hrs'.mono hm))
-  have c1 := StatMech.Lattice.card_components_sup_edge_of_reachable G _ _ hr1
-  rw [heq, StatMech.Lattice.card_components_sup_edge_of_reachable _ _ _ hr2] at c1
-  have c2 := StatMech.Lattice.card_components_sup_edge_of_not_reachable G' _ _ hnr
-  change Nat.card G'.ConnectedComponent = Nat.card G.ConnectedComponent + 1
-  omega
+  have hcard := ConnectedComponent.card_le_card_of_le hle
+  rw [StatMech.Lattice.card_components_sup_edge_of_reachable _ _ _ hr1] at hcard
+  change Nat.card G.ConnectedComponent + 1 ≤ Nat.card G'.ConnectedComponent
+  rw [← StatMech.Lattice.card_components_sup_edge_of_not_reachable G' _ _ hnr]
+  exact Nat.add_le_add_right hcard 1
 
 omit [DecidableEq V] in
 theorem numCycles_le_numCycles_self (X Y : V → V) : numCycles X Y ≤ numCycles Y Y := by
@@ -609,18 +576,7 @@ theorem two_mul_numCycles_self (hY : Function.Involutive Y) (hYf : ∀ v, Y v �
         ext w
         simp only [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq, Set.mem_insert_iff,
           Set.mem_singleton_iff]
-        constructor
-        · intro h
-          refine mem_of_reachable_of_closed (S := fun x => x = v ∨ x = Y v) ?_ h.symm
-            (Or.inl rfl)
-          intro a b hab ha
-          rw [breakpointGraph_adj hY hY, or_self] at hab
-          rcases ha with rfl | rfl
-          · exact Or.inr hab.2.symm
-          · exact Or.inl (by rw [← hab.2, hY])
-        · rintro (rfl | rfl)
-          · rfl
-          · exact (reachable_left (X := Y) (Y := Y) v).symm
+        exact reachable_iff_of_shared hY hY rfl
       rw [hs, Set.ncard_pair (hYf v).symm]
   have h := G.sum_connectedComponent_ncard_supp
   simp only [hsupp, Finset.sum_const, Finset.card_univ, smul_eq_mul] at h
@@ -1274,15 +1230,7 @@ variable {X Y : V → V}
 -- A shared adjacency `{p, X p} = {p, Y p}` is a whole cycle of `X ∪ Y`.
 theorem eq_or_eq_of_reachable_of_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     {p u : V} (hp : X p = Y p) (h : (breakpointGraph X Y).Reachable p u) : u = p ∨ u = X p := by
-  refine mem_of_reachable_of_closed (S := fun w => w = p ∨ w = X p) ?_ h (Or.inl rfl)
-  intro a b hab ha
-  rw [breakpointGraph_adj hX hY] at hab
-  obtain ⟨-, h⟩ := hab
-  rcases ha with ha | ha <;> rcases h with h | h
-  · right; rw [← h, ha]
-  · right; rw [← h, ha, hp]
-  · left; rw [← h, ha, hX]
-  · left; rw [← h, ha, hp, hY]
+  exact (reachable_iff_of_shared hX hY hp).mp h.symm
 
 -- In a cycle of `X ∪ Y` that is not a shared adjacency no vertex has `X v = Y v`.
 theorem ne_of_reachable_of_ne (hX : Function.Involutive X) (hY : Function.Involutive Y)
@@ -1327,22 +1275,14 @@ theorem numCycles_bounds [Finite V] (hX : Function.Involutive X) (hXf : ∀ v, X
           ext w
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, ConnectedComponent.eq,
             Finset.mem_insert, Finset.mem_singleton]
-          constructor
-          · intro h; exact eq_or_eq_of_reachable_of_eq hX hY hv h.symm
-          · rintro (h | h)
-            · rw [h]
-            · rw [h]; exact (reachable_left v).symm
+          exact reachable_iff_of_shared hX hY hv
         have hT : T (G.connectedComponentMk v) = {v, X v} := by
           rw [← hS]
           ext w
           simp only [S, T, Finset.mem_filter, Finset.mem_univ, true_and, ConnectedComponent.eq]
-          constructor
-          · exact fun h => h.2
-          · intro h
-            refine ⟨?_, h⟩
-            rcases eq_or_eq_of_reachable_of_eq hX hY hv h.symm with h1 | h1
-            · rw [h1]; exact hv
-            · rw [h1, hX, hv, hY]
+          refine ⟨And.right, fun h => ⟨?_, h⟩⟩
+          by_contra hw
+          exact ne_of_reachable_of_ne hX hY hw h hv
         rw [hS, hT, Finset.card_pair (hXf v).symm]
         exact ⟨rfl, rfl⟩
       · right
@@ -1447,28 +1387,29 @@ private theorem cycle_inequality_aux [Finite V] : ∀ (m : ℕ) (A B M : V → V
   induction m using Nat.strong_induction_on with
   | _ m ih =>
   intro A B M hA hAf hB hBf hM hMf hin hm
-  have hBB := two_mul_numCycles_self hB hBf
-  have hAB := numCycles_le_numCycles_self A B
+  have shared (v : V) (hv : A v = B v) : M v = A v :=
+    (eq_or_eq_of_reachable_of_eq hA hB hv (hin v)).resolve_left (hMf v)
   by_cases hne : ∃ v, A v ≠ B v
   swap
   · -- `A = B`, so `M = A`
+    have hBB := two_mul_numCycles_self hB hBf
     push Not at hne
-    have hMA : ∀ v, M v = A v := by
-      intro v
-      rcases eq_or_eq_of_reachable_of_eq hA hB (hne v) (hin v) with h | h
-      · exact absurd h (hMf v)
-      · exact h
     have hBA : B = A := funext fun v => (hne v).symm
-    have hMA' : M = A := funext hMA
+    have hMA' : M = A := funext fun v => shared v (hne v)
     subst hBA hMA'
     refine ⟨by omega, ⟨fun _ => ?_, fun _ => by omega⟩⟩
     intro x y _ _ hyx hyMx hxy
     rcases eq_or_eq_of_reachable_of_eq hM hM rfl hxy with h | h
     · exact absurd h hyx
     · exact absurd h hyMx
-  by_cases hb : ∃ p, M p = A p ∧ A p ≠ B p
-  · -- contract the chord `{p, A p}` by a DCJ on `B`
-    obtain ⟨p, hMp, hp⟩ := hb
+  -- Contract a chord shared with the first genome; we can take either genome first.
+  have contract {A B : V → V} (hA : Function.Involutive A) (hAf : ∀ v, A v ≠ v)
+      (hB : Function.Involutive B) (hBf : ∀ v, B v ≠ v)
+      (hin : ∀ v, (breakpointGraph A B).Reachable v (M v))
+      (hm : Nat.card V - 2 * numCycles A B = m) {p : V} (hMp : M p = A p) (hp : A p ≠ B p) :
+      2 * (numCycles A M + numCycles M B) ≤ Nat.card V + 2 * numCycles A B ∧
+        (2 * (numCycles A M + numCycles M B) = Nat.card V + 2 * numCycles A B ↔
+          NoncrossingChords A B M) := by
     have hB' := dcj_involutive hB (hBf p) (hBf (A p)) (hAf p).symm hp.symm
     have hB'f := dcj_ne_self hB hBf (hAf p).symm hp.symm
     have c1 : numCycles A (dcj B p (A p)) = numCycles A B + 1 :=
@@ -1484,45 +1425,22 @@ private theorem cycle_inequality_aux [Finite V] : ∀ (m : ℕ) (A B M : V → V
     rw [noncrossingChords_dcj_iff hA hAf hB hBf hM hMp hp hin, c1, c2] at h2
     rw [c1, c2] at h1
     exact ⟨by omega, by rw [← h2]; omega⟩
+  by_cases hb : ∃ p, M p = A p ∧ A p ≠ B p
+  · obtain ⟨p, hMp, hp⟩ := hb
+    exact contract hA hAf hB hBf hin hm hMp hp
   by_cases hc : ∃ p, M p = B p ∧ A p ≠ B p
-  · -- contract the chord `{p, B p}` by a DCJ on `A`, with the roles of `A` and `B` exchanged
-    obtain ⟨p, hMp, hp⟩ := hc
-    have hA' := dcj_involutive hA (hAf p) (hAf (B p)) (hBf p).symm hp
-    have hA'f := dcj_ne_self hA hAf (hBf p).symm hp
-    have hinBA : ∀ v, (breakpointGraph B A).Reachable v (M v) := by
-      rw [breakpointGraph_comm]; exact hin
-    have c1 : numCycles B (dcj A p (B p)) = numCycles B A + 1 :=
-      numCycles_dcj_split hB hA hBf hAf hp
-    have c2 : numCycles M (dcj A p (B p)) = numCycles M A + 1 := by
-      have := numCycles_dcj_split hM hA hMf hAf (p := p) (by rw [hMp]; exact hp)
-      rwa [hMp] at this
-    have hA'A' := two_mul_numCycles_self hA' hA'f
-    have hBA' := numCycles_le_numCycles_self B (dcj A p (B p))
-    have hABc := numCycles_comm A B
-    obtain ⟨h1, h2⟩ := ih (Nat.card V - 2 * numCycles B (dcj A p (B p))) (by omega) B
-      (dcj A p (B p)) M hB hBf hA' hA'f hM hMf
-      (reachable_dcj_of_reachable hB hBf hA hAf hM hMp hp.symm hinBA) rfl
-    rw [noncrossingChords_dcj_iff hB hBf hA hAf hM hMp hp.symm hinBA, c1, c2,
-      ← noncrossingChords_comm] at h2
-    rw [c1, c2] at h1
-    have e1 := numCycles_comm M A
-    have e2 := numCycles_comm B M
-    exact ⟨by omega, by rw [← h2]; omega⟩
+  · obtain ⟨p, hMp, hp⟩ := hc
+    rw [breakpointGraph_comm] at hin
+    rw [numCycles_comm A B] at hm ⊢
+    rw [noncrossingChords_comm, numCycles_comm A M, numCycles_comm M B,
+      add_comm (numCycles M A)]
+    exact contract hB hBf hA hAf hin hm hMp hp.symm
   -- no chord of `M` along a cycle that is not a shared adjacency: the inequality is strict
   push Not at hb hc
-  have hEA : ∀ v, A v = M v ↔ A v = B v := by
-    intro v
-    constructor
-    · intro h; exact hb v h.symm
-    · intro h
-      rcases eq_or_eq_of_reachable_of_eq hA hB h (hin v) with h1 | h1
-      · exact absurd h1 (hMf v)
-      · exact h1.symm
-  have hEB : ∀ v, M v = B v ↔ A v = B v := by
-    intro v
-    constructor
-    · exact hc v
-    · intro h; rw [← h]; exact ((hEA v).2 h).symm
+  have hEA : ∀ v, A v = M v ↔ A v = B v := fun v =>
+    ⟨fun h => hb v h.symm, fun h => (shared v h).symm⟩
+  have hEB : ∀ v, M v = B v ↔ A v = B v := fun v =>
+    ⟨hc v, fun h => (shared v h).trans h⟩
   have hcardA : Nat.card {v // A v = M v} = Nat.card {v // A v = B v} :=
     Nat.card_congr (Equiv.subtypeEquivRight hEA)
   have hcardB : Nat.card {v // M v = B v} = Nat.card {v // A v = B v} :=
@@ -1563,43 +1481,26 @@ private theorem chain_split {α : Type*} {R : α → α → Prop} {M Y : α} :
     ∀ (l : List α) (X : α), (X :: l).IsChain R → (X :: l).getLast? = some Y → M ∈ X :: l →
       ∃ l₁ l₂ : List α, (X :: l₁).IsChain R ∧ (X :: l₁).getLast? = some M ∧
         (M :: l₂).IsChain R ∧ (M :: l₂).getLast? = some Y ∧ l₁.length + l₂.length = l.length := by
-  intro l
-  induction l with
-  | nil =>
-    intro X hc hl hM
-    rw [List.mem_singleton] at hM
-    subst hM
-    exact ⟨[], [], hc, rfl, hc, hl, rfl⟩
-  | cons X' l ih =>
-    intro X hc hl hM
-    by_cases hMX : M = X
-    · subst hMX
-      exact ⟨[], X' :: l, List.isChain_singleton _, rfl, hc, hl, by simp⟩
-    · have hM' : M ∈ X' :: l := (List.mem_cons.1 hM).resolve_left hMX
-      rw [List.isChain_cons_cons] at hc
-      obtain ⟨l₁, l₂, h1, h2, h3, h4, h5⟩ := ih X' hc.2 (by simpa using hl) hM'
-      refine ⟨X' :: l₁, l₂, List.IsChain.cons_cons hc.1 h1, by simpa using h2, h3, h4, ?_⟩
-      simp only [List.length_cons]; omega
+  intro l X hc hl hM
+  rcases List.mem_cons.mp hM with rfl | hM
+  · exact ⟨[], l, List.isChain_singleton _, rfl, hc, hl, by simp⟩
+  obtain ⟨s, t, rfl⟩ := List.append_of_mem hM
+  obtain ⟨h₁, h₂⟩ := List.isChain_cons_split.mp hc
+  rw [← List.cons_append, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _)] at hl
+  refine ⟨s ++ [M], t, h₁, ?_, h₂, hl, ?_⟩
+  · rw [← List.cons_append, List.getLast?_concat]
+  · simp only [List.length_append, List.length_cons, List.length_nil]; omega
 
 -- Two chains, from `X` to `M` and from `M` to `Y`, join into one.
 private theorem chain_join {α : Type*} {R : α → α → Prop} {M : α} (l₂ : List α)
     (hc₂ : (M :: l₂).IsChain R) :
     ∀ (l₁ : List α) (X : α), (X :: l₁).IsChain R → (X :: l₁).getLast? = some M →
       (X :: (l₁ ++ l₂)).IsChain R ∧ (X :: (l₁ ++ l₂)).getLast? = (M :: l₂).getLast? := by
-  intro l₁
-  induction l₁ with
-  | nil =>
-    intro X _ hl
-    simp only [List.getLast?_singleton, Option.some.injEq] at hl
-    subst hl
-    exact ⟨hc₂, rfl⟩
-  | cons X' l₁ ih =>
-    intro X hc hl
-    rw [List.isChain_cons_cons] at hc
-    obtain ⟨h1, h2⟩ := ih X' hc.2 (by simpa using hl)
-    refine ⟨List.IsChain.cons_cons hc.1 h1, ?_⟩
-    rw [← h2]
-    simp
+  intro l₁ X hc hl
+  obtain ⟨s, hs⟩ := List.getLast?_eq_some_iff.mp hl
+  rw [← List.cons_append, hs, List.append_assoc, List.singleton_append]
+  exact ⟨List.isChain_split.mpr ⟨hs ▸ hc, hc₂⟩,
+    List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _)⟩
 
 -- Along a chain of DCJs within the components of `H` that starts from a genome covering all
 -- vertices whose adjacencies lie within the components of `H`, every genome covers all vertices
@@ -1608,21 +1509,12 @@ theorem chain_props (H : SimpleGraph V) : ∀ (l : List (V → V)) (X : V → V)
     Function.Involutive X → (∀ v, X v ≠ v) → (∀ v, H.Reachable v (X v)) →
     (X :: l).IsChain (IsDCJIn H) →
     ∀ Z ∈ X :: l, Function.Involutive Z ∧ (∀ v, Z v ≠ v) ∧ ∀ v, H.Reachable v (Z v) := by
-  intro l
-  induction l with
-  | nil =>
-    intro X hX hXf hXH _ Z hZ
-    rw [List.mem_singleton] at hZ
-    subst hZ
-    exact ⟨hX, hXf, hXH⟩
-  | cons X' l ih =>
-    intro X hX hXf hXH hc Z hZ
-    rw [List.isChain_cons_cons] at hc
-    obtain ⟨⟨p, r, h1, h2, h3, h4, rfl, hr1, hr2, hr3⟩, hc⟩ := hc
-    rcases List.mem_cons.1 hZ with rfl | hZ
-    · exact ⟨hX, hXf, hXH⟩
-    exact ih _ (dcj_involutive hX h1 h2 h3 h4) (dcj_ne_self hX hXf h3 h4)
-      (reachable_dcj H hX h1 h2 h3 h4 hXH hr2) hc Z hZ
+  intro l X hX hXf hXH hc
+  refine hc.induction (fun Z => Function.Involutive Z ∧ (∀ v, Z v ≠ v) ∧
+    ∀ v, H.Reachable v (Z v)) _ ?_ (fun _ => ⟨hX, hXf, hXH⟩)
+  rintro Y _ ⟨p, r, h1, h2, h3, h4, rfl, -, hpr, -⟩ ⟨hY, hYf, hYH⟩
+  exact ⟨dcj_involutive hY h1 h2 h3 h4, dcj_ne_self hY hYf h3 h4,
+    reachable_dcj H hY h1 h2 h3 h4 hYH hpr⟩
 
 -- For genomes `X` and `Y` covering all vertices, a DCJ cutting adjacencies on two different
 -- cycles of `X ∪ Y` merges them, so it does not raise the number of cycles.
@@ -1750,10 +1642,7 @@ theorem isICSIntermediate_iff [Finite V] {A B M : V → V} (hA : Function.Involu
     obtain ⟨hc, hl⟩ := chain_join l₂ hc₂ l₁ A hc₁ hl₁
     refine ⟨l₁ ++ l₂, hc, hl.trans hl₂, ?_, ?_⟩
     · rw [List.length_append, hlen₁, hlen₂, hdist]; omega
-    · have hMl := List.mem_of_getLast? hl₁
-      rcases List.mem_cons.1 hMl with h | h
-      · exact List.mem_cons.2 (Or.inl h)
-      · exact List.mem_cons.2 (Or.inr (List.mem_append.2 (Or.inl h)))
+    · exact List.mem_append_left l₂ (List.mem_of_getLast? hl₁)
 
 end Intermediate
 
@@ -2059,10 +1948,7 @@ theorem mem_optimal_iff {A B M : V → V} [Finite V] (hA : Function.Involutive A
     omega
   · intro h
     refine ⟨l₁ ++ l₂, hc, hl.trans hl₂, by rw [List.length_append, hlen₁, hlen₂, h], ?_⟩
-    have hMl := List.mem_of_getLast? hl₁
-    rcases List.mem_cons.1 hMl with h' | h'
-    · exact List.mem_cons.2 (Or.inl h')
-    · exact List.mem_cons.2 (Or.inr (List.mem_append.2 (Or.inl h')))
+    exact List.mem_append_left l₂ (List.mem_of_getLast? hl₁)
 
 end Optimal
 

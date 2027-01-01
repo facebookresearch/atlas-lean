@@ -376,7 +376,7 @@ private theorem digit_diffs_aux (p k t b₁ : ℕ) {H : ℤ} (hp : p.Prime)
       (((b₁ ^ 5 % (t * p ^ k) : ℕ)) : ℤ) * (((b₁ ^ (5 * e) % (t * p ^ k) : ℕ)) : ℤ) -
       (((b₁ ^ (5 * (e + 1)) % (t * p ^ k) : ℕ)) : ℤ) - (b₁ : ℤ) *
       (((b₁ ^ d % (t * p ^ k) : ℕ)) : ℤ) + (((b₁ ^ (d + 1) % (t * p ^ k) : ℕ)) : ℤ) := by
-    have h := repetend_digit_sub_eq (t * p ^ k) b₁ 1 5 d e hn hcop
+    have h := repetend_digit_sub_eq (t * p ^ k) b₁ 1 5 d e hn
     dsimp only at h
     simpa only [Nat.mul_one, Nat.one_mul, pow_one, Nat.mod_eq_of_lt hb₁] using h
   have E0 : (((t * p ^ k : ℕ)) : ℤ) *

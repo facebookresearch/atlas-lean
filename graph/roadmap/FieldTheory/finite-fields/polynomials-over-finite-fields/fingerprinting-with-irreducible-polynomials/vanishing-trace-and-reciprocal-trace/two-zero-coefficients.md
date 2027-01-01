@@ -28,13 +28,8 @@ $$
 
 ## Proof depends on
 
-- By (1), replacing a monic irreducible with nonzero constant term by its $d$th power multiplies its trace and its reciprocal trace by $d$ in the coefficient field.
-- Grouping elements by their minimal polynomial gives a contribution of $q^{n/p}$ when $p\mid n$ from elements of the subfield $\mathbb F_{q^{n/p}}$; for multiplicities prime to $p$ the two vanishing conditions still have to be imposed.
+- [Elements with vanishing trace and reciprocal trace, counted by their minimal polynomials](element-counts-by-minimal-polynomials.md), for $F_q(m)$ as a sum over the degrees of the minimal polynomials, with the contribution $q^{m/p}$ of the subfield when $p\mid m$
 - After separating that subfield contribution, the [Möbius inversion formula for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md) applied to the part of the degree prime to $p$ recovers the count in exact degree.
-
-## Expansion
-
-Formalize the two counts separately and use inversion on the divisors prime to the characteristic to recover the degree-$n$ polynomial count from the element counts.
 
 ## Related results
 

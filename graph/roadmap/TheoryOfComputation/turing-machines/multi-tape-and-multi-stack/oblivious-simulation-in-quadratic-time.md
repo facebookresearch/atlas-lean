@@ -10,20 +10,22 @@ Simulate the given machine on a single work tape that holds all its tapes on sep
 
 ## Depends on
 
-The source's machine model and time-constructibility definitions are statement prerequisites still to be supplied, as listed below. The repository's time classes use a different tape model and are not substituted for them here.
+- [Textbook multitape machines](../../complexity-classes/time-and-space-complexity-classes/logspace-uniform-circuit-characterization/textbook-multitape-polynomial-time.md): the one-sided tapes, including the read/write output tape, and the one-bit decision convention. The polynomial time bound on that page is not assumed here.
 
 ## Proof depends on
 
-The simulation and scheduling prerequisites are listed in the expansion below; the canonical time-class lemmas do not by themselves supply them.
+For the [local binary decision machine](../../complexity-classes/machine-models-and-simulation-overheads/oblivious-sweep/machine.md), the following results take the horizon $H(n)$ as given for inputs of length $n$:
+
+- [Verdict, movement trace and exact tick count of the packed-track simulation](../../complexity-classes/machine-models-and-simulation-overheads/oblivious-sweep/simulation.md)
+- [Preservation of early decisions and equality of input, work and output head positions on equal-length inputs](../../complexity-classes/machine-models-and-simulation-overheads/oblivious-sweep/padded-decision.md)
 
 ## Expansion
 
-This page becomes ready once:
+The remaining prerequisites are:
 
-- Time-constructible functions, including $T(n) \ge n$ (statement prerequisite; not yet stated)
-- Model scoping: the source's machines have a read-only input tape, work tapes and an output tape, while [deterministic time classes on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md) uses CSLib's model with a separate read-only input tape, two-way infinite work tapes and a write-only output tape. Stating obliviousness for every head in that model, and relating the two models' time bounds, is part of the expansion (scoping obligation; not yet stated)
-- The input and output head schedule that makes every head oblivious, not only the work-tape sweeps (proof prerequisite; not yet stated)
-- Simulation of a $k$-tape machine by a machine with one work tape holding the $k$ tapes on tracks, in time $O(T(n)^2)$ (proof prerequisite; not yet stated). The existing [quadratic overhead of the single-tape emulation](../../complexity-classes/machine-models-and-simulation-overheads/quadratic-overhead-of-single-tape-simulation/exists-tm0-run-of-tm2-run.md) is for multi-stack machines and does not give oblivious head movement.
+- The definition of time-constructibility, including $T(n) \ge n$ (statement prerequisite).
+- Model comparison: [deterministic time classes on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md) use CSLib's read-only input, two-way infinite work tapes and write-only output. A formulation in that model needs a definition of obliviousness for every head and a comparison of the two models' time bounds.
+- A realization of the packed-track simulation by a single textbook machine with one work tape for a given $k$-tape decider. The simulation must account for the source alphabet, start markers and read/write output tape. The $O(T(n)^2)$ bound and obliviousness of every head must cover the construction of the schedule from the input length as well as the scheduled run (proof prerequisite). The [quadratic overhead of the single-tape emulation](../../complexity-classes/machine-models-and-simulation-overheads/quadratic-overhead-of-single-tape-simulation/exists-tm0-run-of-tm2-run.md) concerns multi-stack machines and does not give oblivious head movement.
 
 The [logarithmic-space head schedule](../../complexity-classes/time-and-space-complexity-classes/logspace-uniform-circuit-characterization/logspace-head-schedule.md)
 uses this quadratic sweep construction with additional control over the head

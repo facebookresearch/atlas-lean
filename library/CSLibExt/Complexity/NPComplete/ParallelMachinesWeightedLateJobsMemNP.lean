@@ -530,11 +530,10 @@ private theorem short {x : List Bool} {i : UniformMachinesWeightedLateJobsInstan
   exact h.trans ((Nat.mul_le_mul_right _ jobs).trans (by ring_nf; omega))
 
 -- The same verifier also works for zero machines, but the problem asks for positive `m`.
-set_option linter.unusedVariables false in
 /-- **IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs
-to NP for every fixed number `m ≥ 1` of machines.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem parallelMachinesWeightedLateJobs_mem_NP (m : ℕ) (hm : 1 ≤ m) :
+to NP for every fixed number `m : ℕ` of machines.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time (extending NP membership to `m = 0` is derived here). -/
+public theorem parallelMachinesWeightedLateJobs_mem_NP (m : ℕ) :
     parallelMachinesWeightedLateJobsDec m ∈ Cslib.Complexity.NP := by
   classical
   refine ⟨Polynomial.C 45 * (Polynomial.X + 1) ^ 2, verify m, polyVerify m, fun x => ?_⟩

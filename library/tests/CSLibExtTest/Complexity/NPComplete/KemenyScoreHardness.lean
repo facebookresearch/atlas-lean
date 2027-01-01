@@ -18,6 +18,20 @@ import CSLibExt.Computability.Complexity.DenseToBinary
 open MetaMathlibExt.Complexity.NPComplete.KemenyScore
 open Cslib.CookLevin Cslib.Complexity.DenseSAT.ToBinary
 
+-- A zero endpoint has an empty unary word but still gets a frame delimiter.
+example : arcCode (0, 2) = [false, false, false] := by decide
+
+example : frames arcCode [] = [] := rfl
+
+-- The graph parser preserves a loop and repeated arcs in their input order. The
+-- vertex count is zero here, so this also checks that endpoint bounds are not needed.
+example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
+    f (graphInput (0, [])) = [false] ∧
+    f (graphInput (0, [(2, 2), (0, 1), (0, 1)])) =
+      pack (unary 0) (frames arcCode [(2, 2), (0, 1), (0, 1)]) := by
+  obtain ⟨f, hf, he⟩ := parseGraph
+  exact ⟨f, hf, he (0, []), he (0, [(2, 2), (0, 1), (0, 1)])⟩
+
 -- Distinguish the empty conjunction from a single empty clause, and reject every
 -- undecodable word using the same polynomial-time map.
 example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧

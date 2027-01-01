@@ -40,7 +40,7 @@ vectors in `ℝ^N` (`EuclideanSpace ℝ (Fin N)`):
 * The number of significant axes (Patterson et al. 2006): the sequential rule that counts the
   leading eigenvalue statistics above a threshold, and its type-I error bound conditional on the
   Tracy–Widom approximation for the null law of the statistic, taken as a hypothesis (the limit
-  law itself is `WantedExt.Probability.TracyWidomWanted`).
+  law itself is `MathlibExt.Probability.TracyWidomWanted.johnstone_largest_eigenvalue_tracyWidom`).
 
 The statistic is written with the uncentered cosine of the residuals; it equals the squared
 sample correlation used by Price et al. when the residuals have mean zero (for example when the

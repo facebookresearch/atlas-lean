@@ -15,6 +15,7 @@ import json
 import os
 import re
 import stat
+import sys
 from collections import deque
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -28,7 +29,6 @@ from .annotations import DECLARATION_KEYS as _CATALOG_DECLARATION_KEYS
 from .annotations import REJECTED, Drops, article_revision, read_links
 from .annotations import SETTINGS as _SETTINGS
 from .lean import declaration_names
-from .library.pinned_names import PinnedLists, load_pinned_lists, name_warnings
 from .markdown import (
     _CODE_SPAN,
     _INLINE_MATH,
@@ -38,7 +38,6 @@ from .markdown import (
     _definition_span,
     _is_hidden_path,
     _line_links,
-    _link_label,
     _written_column,
     content_lines,
     directory_path,
@@ -84,25 +83,19 @@ _FRONTMATTER_KEYS = frozenset(
         "open_statements",
         "published",
         "tracks_lean",
-        "coverage_list_limit",
     }
 )
 #: The keys of an article's facts, which only its annotation in ``blueprint/links/`` gives; frontmatter keeps settings.
 _FACT_KEYS = _FRONTMATTER_KEYS - _SETTINGS
 #: The warning naming the articles whose frontmatter still holds facts.
 UNREAD_FACTS = (
-    "facts in frontmatter are not read since 0.8.0; "
-    "`autoform migrate links blueprint --write` moves them into blueprint/links/, or reports where an annotation "
-    "differs, for these articles"
+    "facts in frontmatter are not read since 0.8.0, only annotations in links/; reconcile them with each "
+    "article's annotation and remove them from frontmatter, for these articles"
 )
 _FORMALIZED = "formalized"
 _RETRACTED = "retracted"
 _TRUE = frozenset({"true", "yes"})
 _FALSE = frozenset({"false", "no"})
-#: How many statements a coverage row lists beside evidence it keeps, unless
-#: ``roadmap/README.md`` sets ``coverage_list_limit``.
-_COVERAGE_LIST_LIMIT = 50
-
 #: ``## Depends on`` carries the prerequisites needed to *state* a node;
 #: ``## Proof depends on`` carries the extra prerequisites its *proof* needs.
 #: Both are graph edges, mirroring where leanblueprint places ``\uses``.
@@ -175,9 +168,6 @@ class Node:
     #: before, so they warn about a problem with one (#325), and nothing else
     #: reads them.
     wrapped_sources: tuple[str, ...] = ()
-    #: Each ``## Sources`` link that ``sources`` reads, in order, with its label as written between the brackets, such
-    #: as ``Theorem 5.17 (p. 121)``: the locator a source note's Cited by list shows beside the article.
-    source_labels: tuple[tuple[str, str], ...] = ()
     #: The warnings about headings the site reads otherwise than the loader,
     #: which check and render give unless the site shows the article as typed:
     #: one with no space after its ``#`` marks, which only the site reads as a
@@ -199,10 +189,8 @@ class Node:
     #: Presentation only: a collection is transparent in a mathematical
     #: overview; a source is a book or other provenance, not a peer topic.
     navigation: str | None = None
-    #: Hash of the complete review surface a person approved. Unlike the
-    #: skeleton alone, this binds the article, source, and read-backs. Kept as
-    #: written: ``review check`` reports a value that is not the current hash,
-    #: malformed or not, so loading never refuses one.
+    #: Hash of the complete review surface a person approved. Kept as
+    #: written, malformed or not, so loading never refuses one.
     review_approved: str | None = None
 
     @property
@@ -221,9 +209,6 @@ class Graph:
     #: statement may land with a ``sorry`` proof. Absent or ``forbidden`` keeps
     #: the strict policy, where CI rejects every ``sorry``.
     open_statements: bool = False
-    #: ``coverage_list_limit`` in ``roadmap/README.md``: how many statements a
-    #: coverage row lists beside evidence it keeps before it counts the rest.
-    coverage_list_limit: int = _COVERAGE_LIST_LIMIT
     #: Folders whose ``README.md`` says ``published: false``: check validates
     #: them, and render leaves them out of the site.
     unpublished: tuple[Path, ...] = ()
@@ -239,13 +224,10 @@ class Graph:
     #: do not resolve to another article, the heading written below a dependency
     #: heading, where its links count, a later H1, and a wrapped dependency
     #: loading would otherwise refuse, as it does not resolve, names its own
-    #: article or closes a cycle. Last come the pinned name lists' warnings about
-    #: ``mathlib_declaration`` and ``mathlib_file``.
+    #: article or closes a cycle.
     #: :func:`informal_cycle_warnings` adds the links whose target depends on
     #: the article.
     warnings: tuple[str, ...] = ()
-    #: The pinned name lists in ``blueprint/libraries/``, or None without that folder.
-    pinned_names: PinnedLists | None = None
     #: A digest of ``blueprint/links/``, or None without that folder: the
     #: annotations carry articles' facts, so revisions of the graph cover them.
     links_sha256: str | None = None
@@ -291,7 +273,6 @@ class _ParsedNode:
     #: (:mod:`autoform_cli.site_reading`).
     read_links: tuple[tuple[str, int, int, str], ...] = ()
     read_headings: tuple[tuple[int, str, str | None], ...] = ()
-    source_labels: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -302,15 +283,113 @@ class _NodeSource:
     source_sha256: str
 
 
+def _pack_site_shown(shown: object) -> list[object]:
+    return [
+        "OK",
+        [
+            [
+                link.href,
+                link.title,
+                link.kind,
+                link.section,
+                link.line,
+                link.column,
+                None if link.span is None else [link.span[0], link.span[1]],
+            ]
+            for link in shown
+        ],
+    ]
+
+
+def _unpack_site_shown(raw: object) -> tuple[bool, object]:
+    from .markdown import SiteLink
+
+    if not isinstance(raw, list) or len(raw) != 2:
+        return False, None
+    tag, body = raw
+    if tag == "OK" and isinstance(body, list):
+        links: list[SiteLink] = []
+        for item in body:
+            if not isinstance(item, list) or len(item) != 7:
+                return False, None
+            href, title, kind, section, line, col, span = item
+            if (
+                not isinstance(href, str)
+                or (title is not None and not isinstance(title, str))
+                or (kind is not None and not isinstance(kind, str))
+                or (section is not None and not isinstance(section, str))
+                or (line is not None and (not isinstance(line, int) or isinstance(line, bool)))
+                or (col is not None and (not isinstance(col, int) or isinstance(col, bool)))
+            ):
+                return False, None
+            span_t: tuple[int, int] | None = None
+            if span is not None:
+                if (
+                    not isinstance(span, list)
+                    or len(span) != 2
+                    or not isinstance(span[0], int)
+                    or not isinstance(span[1], int)
+                ):
+                    return False, None
+                span_t = (span[0], span[1])
+            links.append(SiteLink(href, title, kind, section, line, col, span_t))
+        return True, links
+    return False, None
+
+
+def _pack_parsed_node(node: _ParsedNode) -> list[object]:
+    return [
+        node.title,
+        list(node.statement_targets),
+        list(node.proof_targets),
+        list(node.source_targets),
+        dict(node.metadata),
+        node.summary,
+        list(node.informal_targets),
+        [list(w) for w in node.heading_warnings],
+        sorted(node.wrapped_targets),
+        list(node.wrapped_sources),
+        [list(x) for x in node.read_links],
+        [list(x) for x in node.read_headings],
+    ]
+
+
+def _unpack_parsed_node(node_id: str, path: Path, raw: object) -> _ParsedNode | None:
+    if not isinstance(raw, list) or len(raw) != 12:
+        return None
+    title, stmt_t, proof_t, src_t, meta, summary, inf_t, hw, wt, ws, rl, rh = raw
+    if not isinstance(title, str) or not isinstance(meta, dict) or (summary is not None and not isinstance(summary, str)):
+        return None
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in meta.items()):
+        return None
+    try:
+        return _ParsedNode(
+            node_id,
+            title,
+            path,
+            tuple(str(x) for x in stmt_t),
+            tuple(str(x) for x in proof_t),
+            tuple(str(x) for x in src_t),
+            dict(meta),
+            summary,
+            tuple(str(x) for x in inf_t),
+            tuple((str(a), str(b)) for a, b in hw),
+            frozenset(str(x) for x in wt),
+            tuple(str(x) for x in ws),
+            tuple((str(a), int(b), int(c), str(d)) for a, b, c, d in rl),
+            tuple((int(a), str(b), None if c is None else str(c)) for a, b, c in rh),
+        )
+    except (TypeError, ValueError):
+        return None
+
+
 def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, site_reading: bool = False) -> Graph:
     """Load and validate Markdown nodes beneath *blueprint_dir*.
 
     An article takes its facts from its annotation in ``blueprint/links/``, and
     only the settings from its frontmatter; a warning names the articles whose
-    frontmatter still holds facts. *frontmatter_facts* is only for the commands
-    that move facts out of frontmatter, ``migrate links`` and ``links set``: with
-    it, an article with no annotation takes its facts from its frontmatter, as
-    before 0.8.0, so they can compare an article before and after the move.
+    frontmatter still holds facts. With *frontmatter_facts*, which no command
+    sets, an article with no annotation takes its facts from its frontmatter.
     *site_reading*, for check, also reads each article's links as
     the site does and fills :attr:`Graph.site_reading_warnings`; the graph
     is the same either way.
@@ -335,7 +414,6 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
     policy_page = (blueprint / "roadmap" / "README.md").resolve()
     open_statements = False
     tracks_lean = True
-    coverage_list_limit = _COVERAGE_LIST_LIMIT
     links = read_links(blueprint, {source.path: source.id for source in sources})
     annotated: set[str] = set()
     revisions: dict[str, str] = {}
@@ -349,102 +427,220 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
         # A link into an unpublished folder counts wherever it stands, so then every article's reading is kept.
         keep_all = any(source.path.name == "README.md" and "published" in source.text for source in sources)
 
-    for source in sources:
-        canonical = source.path.resolve()
-        if canonical in canonical_ids:
-            issues.append(f"{source.id}: duplicates node {canonical_ids[canonical]!r}")
-            continue
-        if source.id in node_ids:
-            issues.append(f"{source.id}: duplicate node id also used by {node_ids[source.id]}")
-            continue
-        if ARTICLE_ID_PATTERN.fullmatch(source.id):
-            # Selectors and claim keys accept either form, so the two must not overlap.
-            issues.append(f"{source.id}: node id has the form of an article_id; rename its file or directory")
-            continue
-        canonical_ids[canonical] = source.id
-        node_ids[source.id] = canonical
-        facts = None if links is None else links.facts.get(canonical)
-        revisions[source.id] = article_revision(source.source_sha256, facts)
-        if facts is not None:
-            annotated.add(source.id)
-        if frontmatter_facts and facts is None:
-            text, held_facts, held_other = source.text, False, False
-        else:
-            text, held_facts, held_other = _settings_only(source.text, annotated=facts is not None)
-        if held_facts:
-            unread.add(UNREAD_FACTS, source.id)
-            unread_ids.add(_parse_frontmatter(source.id, source.text.splitlines())[0].get("article_id", ""))
-        if held_other:
-            ignored = "frontmatter beside an annotation is ignored, except " + ", ".join(sorted(_SETTINGS))
-            links.drops.add(ignored, source.id)
-        node, node_issues = _parse_node(source.id, canonical, text)
-        issues.extend(node_issues)
-        if site_reading and node is not None:
-            shown = reading.read(text)
-            differs = reading.differs(node, shown)
-            if keep_all or differs:
-                site_read[node.id] = (text, shown, differs)
-        if node is not None:
-            for key, value in (facts or {}).items():
-                value, problem = _normalize_value(node.id, 0, key, value)
-                if problem:
-                    # Without the line number frontmatter would have, the message says what the key accepts.
-                    links.drops.add(REJECTED, f"{node.id} ({problem.removeprefix(f'{node.id}:0: ')})")
-                else:
-                    node.metadata[key] = value
-            article_id = node.metadata.get("article_id")
-            if article_id is not None:
-                previous = article_ids.get(article_id)
-                # An annotation never refuses the vault (#325).
-                if previous is not None and (node.id in annotated or previous in annotated):
-                    del node.metadata["article_id"]
-                    links.drops.add("article IDs another article already uses are left out", f"{node.id} ({previous})")
-                elif previous is not None:
-                    issues.append(
-                        f"{node.id}: duplicate article_id {article_id!r} also used by {previous}"
-                    )
-                else:
-                    article_ids[article_id] = node.id
-            policy = node.metadata.get("open_statements")
-            if policy is not None:
-                if canonical != policy_page:
-                    issues.append(
-                        f"{node.id}: open_statements is a project policy; set it only in roadmap/README.md"
-                    )
-                else:
-                    open_statements = policy == "allowed"
-            # Unlike open_statements and published, this setting never refuses a vault (#325): misplaced, or with a
-            # value other than true or false, it is ignored with a warning.
-            tracked = node.metadata.get("tracks_lean")
-            if tracked is not None:
-                if canonical != policy_page:
-                    warnings.append(
-                        f"{node.id}: tracks_lean is a project setting, read only in roadmap/README.md; ignored here"
-                    )
-                elif tracked.casefold() not in _TRUE | _FALSE:
-                    warnings.append(f"{node.id}: tracks_lean accepts only true or false; ignored")
-                else:
-                    tracks_lean = tracked.casefold() in _TRUE
-            limit = node.metadata.get("coverage_list_limit")
-            if limit is not None:
-                if canonical != policy_page:
-                    warnings.append(
-                        f"{node.id}: coverage_list_limit is a project setting, read only in roadmap/README.md; "
-                        "ignored here"
-                    )
-                elif not re.fullmatch(r"[1-9][0-9]*", limit):
-                    warnings.append(f"{node.id}: coverage_list_limit accepts only a whole number from 1; ignored")
-                else:
-                    coverage_list_limit = int(limit)
-            # A role that describes containers is ignored with a warning on a declaration article (#325).
-            if node.metadata.get("navigation", "topic") != "topic" and "declaration" in node.metadata:
-                warnings.append(f"{node.id}: 'navigation' describes containers, not declaration articles; ignored here")
-                del node.metadata["navigation"]
-            if "published" in node.metadata and (canonical.name != "README.md" or canonical == policy_page):
-                issues.append(
-                    f"{node.id}: published is a folder setting; set it in a folder's README.md below roadmap/"
+    _cache_mod = None
+    _cache_state = None
+    cache = None
+    ns = "autoform.node_parse.v8"
+    cached_nodes: dict[str, object] = {}
+    to_store: list[tuple[str, object]] = []
+    source_by_id: dict[str, _NodeSource] = {}
+    rec_headroom = 0
+    if os.environ.get("ATLAS_GRAPH_CACHE") == "1":
+        from . import _check_cache as _cache_mod
+
+        _cache_state = _cache_mod.enter_scope(blueprint.parent)
+        cache = _cache_state[0]
+        if cache is not None:
+            _cache_int_limit = _cache_mod.int_max_str_digits()
+            _cache_before_mods = set(sys.modules)
+            if site_reading:
+                # Key site-reading verdicts on actual remaining stack headroom so recursion-limit
+                # changes in the same process never serve a stale SiteReadingError or miss one.
+                rec_headroom = sys.getrecursionlimit() - _cache_mod.stack_depth()
+    try:
+        if cache is not None:
+            wanted_keys: list[str] = []
+            for s in sources:
+                can = s.path.resolve()
+                has_f = links is not None and links.facts.get(can) is not None
+                wanted_keys.append(
+                    f"{s.id}\0{s.source_sha256}\0{int(has_f)}\0{int(frontmatter_facts)}\0{int(site_reading)}\0{rec_headroom}\0{_cache_int_limit}"
                 )
-            parsed.append(node)
+            cached_nodes = cache.get_many(ns, wanted_keys)
+
+        for source in sources:
+            canonical = source.path.resolve()
+            if canonical in canonical_ids:
+                issues.append(f"{source.id}: duplicates node {canonical_ids[canonical]!r}")
+                continue
+            if source.id in node_ids:
+                issues.append(f"{source.id}: duplicate node id also used by {node_ids[source.id]}")
+                continue
+            if ARTICLE_ID_PATTERN.fullmatch(source.id):
+                # Selectors and claim keys accept either form, so the two must not overlap.
+                issues.append(f"{source.id}: node id has the form of an article_id; rename its file or directory")
+                continue
+            canonical_ids[canonical] = source.id
+            node_ids[source.id] = canonical
+            facts = None if links is None else links.facts.get(canonical)
+            revisions[source.id] = article_revision(source.source_sha256, facts)
+            if facts is not None:
+                annotated.add(source.id)
+
+            if cache is None:
+                if frontmatter_facts and facts is None:
+                    text, held_facts, held_other = source.text, False, False
+                else:
+                    text, held_facts, held_other = _settings_only(source.text, annotated=facts is not None)
+                if held_facts:
+                    unread.add(UNREAD_FACTS, source.id)
+                    unread_ids.add(_parse_frontmatter(source.id, source.text.splitlines())[0].get("article_id", ""))
+                if held_other:
+                    ignored = "frontmatter beside an annotation is ignored, except " + ", ".join(sorted(_SETTINGS))
+                    links.drops.add(ignored, source.id)
+                node, node_issues = _parse_node(source.id, canonical, text)
+                issues.extend(node_issues)
+                if site_reading and node is not None:
+                    shown = reading.read(text)
+                    differs = reading.differs(node, shown)
+                    if keep_all or differs:
+                        site_read[node.id] = (text, shown, differs)
+            else:
+                from .markdown import SiteReadingError
+
+                source_by_id[source.id] = source
+                cache_key = (
+                    f"{source.id}\0{source.source_sha256}\0{int(facts is not None)}\0"
+                    f"{int(frontmatter_facts)}\0{int(site_reading)}\0{rec_headroom}\0{_cache_int_limit}"
+                )
+                hit_entry = cached_nodes.get(cache_key)
+                hit_ok = False
+                node = None
+                node_issues = []
+                held_facts = False
+                held_other = False
+                unread_id = ""
+                if isinstance(hit_entry, list) and len(hit_entry) == 7:
+                    hf, ho, uid, n_issues, raw_node, site_differs, raw_shown = hit_entry
+                    if (
+                        isinstance(hf, bool)
+                        and isinstance(ho, bool)
+                        and isinstance(uid, str)
+                        and isinstance(n_issues, list)
+                        and all(isinstance(x, str) for x in n_issues)
+                        and isinstance(site_differs, bool)
+                    ):
+                        if raw_node is None:
+                            node = None
+                            hit_ok = True
+                        else:
+                            unpacked = _unpack_parsed_node(source.id, canonical, raw_node)
+                            if unpacked is not None:
+                                node = unpacked
+                                hit_ok = True
+                        if hit_ok and site_reading and node is not None and site_differs:
+                            ok_shown, shown_val = _unpack_site_shown(raw_shown)
+                            if ok_shown:
+                                if frontmatter_facts and facts is None:
+                                    txt = source.text
+                                else:
+                                    txt, _, _ = _settings_only(source.text, annotated=facts is not None)
+                                site_read[node.id] = (txt, shown_val, True)
+                            else:
+                                hit_ok = False
+                        if hit_ok:
+                            held_facts, held_other, unread_id, node_issues = hf, ho, uid, n_issues
+                            cache.stats.hits += 1
+                if not hit_ok:
+                    cache.stats.misses += 1
+                    if frontmatter_facts and facts is None:
+                        text, held_facts, held_other = source.text, False, False
+                    else:
+                        text, held_facts, held_other = _settings_only(source.text, annotated=facts is not None)
+                    if held_facts:
+                        unread_id = _parse_frontmatter(source.id, source.text.splitlines())[0].get("article_id", "")
+                    node, node_issues = _parse_node(source.id, canonical, text)
+                    site_differs = False
+                    packed_shown: object = None
+                    site_error = False
+                    if site_reading and node is not None:
+                        shown = reading.read(text)
+                        site_differs = reading.differs(node, shown)
+                        if isinstance(shown, SiteReadingError):
+                            site_error = True
+                            site_read[node.id] = (text, shown, site_differs)
+                        elif site_differs:
+                            site_read[node.id] = (text, shown, site_differs)
+                            packed_shown = _pack_site_shown(shown)
+                    if not site_error:
+                        to_store.append(
+                            (
+                                cache_key,
+                                [
+                                    held_facts,
+                                    held_other,
+                                    unread_id,
+                                    node_issues,
+                                    None if node is None else _pack_parsed_node(node),
+                                    site_differs,
+                                    packed_shown,
+                                ],
+                            )
+                        )
+                if held_facts:
+                    unread.add(UNREAD_FACTS, source.id)
+                    unread_ids.add(unread_id)
+                if held_other:
+                    ignored = "frontmatter beside an annotation is ignored, except " + ", ".join(sorted(_SETTINGS))
+                    links.drops.add(ignored, source.id)
+                issues.extend(node_issues)
+
+            if node is not None:
+                for key, value in (facts or {}).items():
+                    value, problem = _normalize_value(node.id, 0, key, value)
+                    if problem:
+                        # Without the line number frontmatter would have, the message says what the key accepts.
+                        links.drops.add(REJECTED, f"{node.id} ({problem.removeprefix(f'{node.id}:0: ')})")
+                    else:
+                        node.metadata[key] = value
+                article_id = node.metadata.get("article_id")
+                if article_id is not None:
+                    previous = article_ids.get(article_id)
+                    # An annotation never refuses the vault (#325).
+                    if previous is not None and (node.id in annotated or previous in annotated):
+                        del node.metadata["article_id"]
+                        links.drops.add("article IDs another article already uses are left out", f"{node.id} ({previous})")
+                    elif previous is not None:
+                        issues.append(
+                            f"{node.id}: duplicate article_id {article_id!r} also used by {previous}"
+                        )
+                    else:
+                        article_ids[article_id] = node.id
+                policy = node.metadata.get("open_statements")
+                if policy is not None:
+                    if canonical != policy_page:
+                        issues.append(
+                            f"{node.id}: open_statements is a project policy; set it only in roadmap/README.md"
+                        )
+                    else:
+                        open_statements = policy == "allowed"
+                # Unlike open_statements and published, this setting never refuses a vault (#325): misplaced, or with a
+                # value other than true or false, it is ignored with a warning.
+                tracked = node.metadata.get("tracks_lean")
+                if tracked is not None:
+                    if canonical != policy_page:
+                        warnings.append(
+                            f"{node.id}: tracks_lean is a project setting, read only in roadmap/README.md; ignored here"
+                        )
+                    elif tracked.casefold() not in _TRUE | _FALSE:
+                        warnings.append(f"{node.id}: tracks_lean accepts only true or false; ignored")
+                    else:
+                        tracks_lean = tracked.casefold() in _TRUE
+                # A role that describes containers is ignored with a warning on a declaration article (#325).
+                if node.metadata.get("navigation", "topic") != "topic" and "declaration" in node.metadata:
+                    warnings.append(f"{node.id}: 'navigation' describes containers, not declaration articles; ignored here")
+                    del node.metadata["navigation"]
+                if "published" in node.metadata and (canonical.name != "README.md" or canonical == policy_page):
+                    issues.append(
+                        f"{node.id}: published is a folder setting; set it in a folder's README.md below roadmap/"
+                    )
+                parsed.append(node)
+
+        if cache is not None and to_store and cache.modules_covered(_cache_before_mods):
+            cache.put_many(ns, to_store)
+    finally:
+        if _cache_mod is not None and _cache_state is not None:
+            _cache_mod.exit_scope(_cache_state)
 
     if links is not None:
         warnings.extend(links.drops.warnings())
@@ -456,6 +652,17 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
 
     parents = _article_parents(parsed, blueprint / "roadmap")
     unpublished = tuple(sorted(node.path.parent for node in parsed if node.metadata.get("published") in _FALSE))
+    if site_reading and unpublished and cache is not None:
+        for pnode in parsed:
+            if pnode.id not in site_read:
+                src = source_by_id[pnode.id]
+                has_facts = links is not None and links.facts.get(pnode.path) is not None
+                if frontmatter_facts and not has_facts:
+                    txt = src.text
+                else:
+                    txt, _, _ = _settings_only(src.text, annotated=has_facts)
+                shown = reading.read(txt)
+                site_read[pnode.id] = (txt, shown, reading.differs(pnode, shown))
     unpublished_issues, unpublished_warnings = _unpublished_link_issues(sources, unpublished)
     issues.extend(unpublished_issues)
     warnings.extend(unpublished_warnings)
@@ -543,7 +750,6 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
             origin=metadata.get("origin"),
             sources=tuple(dict.fromkeys(parsed_node.source_targets)),
             wrapped_sources=parsed_node.wrapped_sources,
-            source_labels=parsed_node.source_labels,
             site_heading_warnings=site_headings,
             parent=parents[parsed_node.id],
             depth=_article_depth(parsed_node.id, parents),
@@ -586,20 +792,13 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
         if site_reading
         else ()
     )
-    pinned_names = load_pinned_lists(blueprint)
-    # With no usable list there is nothing to compare against; each list left out is a problem of its own.
-    if pinned_names is not None and pinned_names.names:
-        for node in nodes.values():
-            warnings.extend(name_warnings(pinned_names, node.id, node.mathlib_declaration, node.mathlib_file))
     return Graph(
         blueprint_dir=blueprint,
         nodes=nodes,
         open_statements=open_statements,
-        coverage_list_limit=coverage_list_limit,
         unpublished=unpublished,
         tracks_lean=tracks_lean,
         warnings=tuple(warnings),
-        pinned_names=pinned_names,
         links_sha256=None if links is None else links.sha256,
         site_reading_warnings=tuple(site_warnings),
     )
@@ -739,11 +938,6 @@ def atlas_omissions(graph: Graph, unpublished: frozenset[str] = frozenset()) -> 
     return _atlas_assignments(graph.blueprint_dir, graph.nodes, unpublished)[1]
 
 
-def pinned_list_omissions(graph: Graph) -> tuple[tuple[str, str], ...]:
-    """Name each pinned name list loading left out or skipped records of, and why, for check, render and audit."""
-    return () if graph.pinned_names is None else graph.pinned_names.problems
-
-
 def _atlas_assignments(
     blueprint: Path, nodes: dict[str, Node], unpublished: frozenset[str] = frozenset()
 ) -> tuple[dict[str, str], list[str]]:
@@ -829,13 +1023,12 @@ def _is_countable(graph: Graph, node_id: str, containers: frozenset[str]) -> boo
     """Whether *node_id* is a formalization target the dashboards should count.
 
     A leaf, and a leaf that declares something. Counting every leaf made a
-    freshly scaffolded vault report "0 of 1 targets complete, 1 ready now": the
-    roadmap landing page has no children yet, so it counted as an unstarted
-    result, and the site claimed work existed before any had been planned. A
-    module catalog declares nothing, so it never counts. A scope counts with
-    is_scope_target instead, the only predicate that also counts a not-ready
-    leaf that declares nothing (README, "What coverage completeness does and
-    does not claim").
+    fresh vault report "0 of 1 targets complete, 1 ready now": the roadmap
+    landing page has no children yet, so it counted as an unstarted result, and
+    the site claimed work existed before any had been planned. A module catalog
+    declares nothing, so it never counts. A scope counts with is_scope_target
+    instead, the only predicate that also counts a not-ready leaf that declares
+    nothing (README, "What coverage completeness does and does not claim").
     """
 
     return node_id not in containers and graph.nodes[node_id].formalizable
@@ -972,10 +1165,9 @@ def _chapter_issues(roadmap_root: Path) -> list[str]:
     -- a real project reached publication with 71 of 72 articles at the root
     and a clean ``autoform check``.
 
-    A load failure rather than an audit finding: audit is advisory, the
-    generated CI never runs it, and it reports after the fact. The layout
-    decides what the book is, so it belongs at the gate every author and both
-    workflows already pass through.
+    A load failure rather than an audit finding: audit is advisory, CI never
+    runs it, and it reports after the fact. The layout decides what the book
+    is, so it belongs at the gate every author and CI already pass through.
 
     Only directories directly under ``roadmap/`` are chapters. Deeper ones --
     the ``definitions/`` and ``theorems/`` buckets a chapter files its articles
@@ -1092,7 +1284,7 @@ def _implementation_note_warnings(
             elif name in article_ids:
                 legacy.append((relative, article_ids[name]))
             elif name in unread_ids:
-                continue  # its article_id is in unread frontmatter, whose warning names the command that moves it
+                continue  # its article_id is in unread frontmatter, which has its own warning
             elif ARTICLE_ID_PATTERN.fullmatch(name):
                 issues.append(
                     f"{relative}: implementation note names no roadmap article; restore the "
@@ -1200,7 +1392,6 @@ def _parse_node(node_id: str, path: Path, text: str) -> tuple[_ParsedNode | None
     alone: dict[str, list[str]] = {section: [] for section in targets}
     read_links: list[tuple[str, int, int, str]] = []
     read_headings: list[tuple[int, str, str | None]] = []
-    source_labels: list[tuple[str, str]] = []
     for start, stop in text_blocks(body):
         block = "\n".join(body[start:stop])
         heading = _HEADING.match(block)
@@ -1260,10 +1451,6 @@ def _parse_node(node_id: str, path: Path, text: str) -> tuple[_ParsedNode | None
             line_links = _line_links(body[start:stop], line_references)
             block_links = _block_links(body[start:stop], references)
             alone[section].extend(target for _, _, target in line_links)
-            if section == _SOURCES_SECTION:
-                source_labels.extend(
-                    (target, _link_label(body[start + index], column)) for index, column, target in line_links
-                )
             targets[section].extend(target for _, _, target in block_links)
             for index, column, target in (*line_links, *block_links):
                 column = _written_column(lines[number + index - 1], body[start + index], column)
@@ -1307,7 +1494,6 @@ def _parse_node(node_id: str, path: Path, text: str) -> tuple[_ParsedNode | None
         tuple(dict.fromkeys(added[_SOURCES_SECTION])),
         tuple(dict.fromkeys(read_links)),
         tuple(read_headings),
-        tuple(source_labels),
     )
     return parsed, []
 
@@ -1489,9 +1675,9 @@ def _parse_frontmatter(node_id: str, lines: list[str]) -> tuple[dict[str, str], 
                 f"{node_id}: a mathlib: true article cannot record statement: retracted; to retract it, also omit"
                 " mathlib, mathlib_declaration and mathlib_file"
             )
-    # Load errors rather than audit findings: the generated workflows never run
-    # the audit, so either state would otherwise publish as proved with no Lean
-    # statement behind it. `mathlib: true` exempts neither.
+    # Load errors rather than audit findings: CI never runs the audit, so either
+    # state would otherwise publish as proved with no Lean statement behind it.
+    # `mathlib: true` exempts neither.
     if metadata.get("proof") == _FORMALIZED and metadata.get("statement") not in {_FORMALIZED, _RETRACTED}:
         issues.append(f"{node_id}: proof: formalized needs statement: formalized")
     formalized = [key for key in ("statement", "proof") if metadata.get(key) == _FORMALIZED]
@@ -1724,7 +1910,6 @@ __all__ = [
     "atlas_omissions",
     "catalogs_without_ledger",
     "load_graph",
-    "pinned_list_omissions",
     "unpublished_content",
     "unpublished_setting_issues",
     "unpublished_node_ids",

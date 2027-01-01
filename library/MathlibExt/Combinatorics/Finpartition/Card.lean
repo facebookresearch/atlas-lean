@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `306b05307ce5e07e232dc0c0f350c714e8df4107`.
 Original formalization by Tsutomu Okano (@toskua) with Meta Muse;
 ported with permission.
 -/
@@ -17,7 +16,6 @@ module
 public import Mathlib.Combinatorics.Enumerative.Bell
 public import Mathlib.Order.Partition.Finpartition
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Tauto
 
 @[expose] public section
 
@@ -157,63 +155,13 @@ theorem eq_bot_iff_card_parts_eq_card (P : Finpartition s) :
   constructor
   · intro h
     rw [h, card_bot]
-  · intro h_eq
-    have h_sum : ∑ B ∈ P.parts, B.card = s.card := sum_card_parts P
-    have h_one_le : ∀ B ∈ P.parts, 1 ≤ B.card := fun B hB =>
-      one_le_card_of_mem_parts P hB
-    have h_all_one : ∀ B ∈ P.parts, B.card = 1 := by
-      intro B hB
-      by_contra h_ne_one
-      have h_one : 1 ≤ B.card := h_one_le B hB
-      have h_ge_two : 2 ≤ B.card := by omega
-      have h_erase_card : (P.parts.erase B).card = P.parts.card - 1 :=
-        card_erase_of_mem hB
-      have h_sum_erase_le : (P.parts.erase B).card ≤ ∑ C ∈ P.parts.erase B, C.card := by
-        have h_le : ∀ C ∈ P.parts.erase B, 1 ≤ C.card := fun C hC =>
-          one_le_card_of_mem_parts P (mem_of_mem_erase hC)
-        have h := card_nsmul_le_sum (P.parts.erase B) (fun C => C.card) 1 h_le
-        simpa using h
-      have h_sum_eq : ∑ C ∈ P.parts, C.card = B.card + ∑ C ∈ P.parts.erase B, C.card := by
-        rw [← add_sum_erase _ _ hB]
-      have h_ge : s.card ≥ P.parts.card + 1 := by
-        have h1 : B.card + (P.parts.erase B).card ≤ B.card + ∑ C ∈ P.parts.erase B, C.card :=
-          Nat.add_le_add_left h_sum_erase_le B.card
-        calc s.card = ∑ C ∈ P.parts, C.card := h_sum.symm
-          _ = B.card + ∑ C ∈ P.parts.erase B, C.card := h_sum_eq
-          _ ≥ B.card + (P.parts.erase B).card := h1
-          _ = B.card + (P.parts.card - 1) := by rw [h_erase_card]
-          _ ≥ 2 + (P.parts.card - 1) := by
-                apply Nat.add_le_add_right h_ge_two
-          _ = P.parts.card + 1 := by
-                have h_card_pos : 0 < P.parts.card := by
-                  rw [card_pos]
-                  exact ⟨B, hB⟩
-                omega
-      omega
-    have h_bot_parts_subset : (⊥ : Finpartition s).parts ⊆ P.parts := by
-      intro t ht
-      rw [parts_bot] at ht
-      rw [mem_map] at ht
-      obtain ⟨a, ha_mem, ha_eq⟩ := ht
-      have h_emb_singleton : (⟨singleton, singleton_injective⟩ : α ↪ Finset α) a = {a} := rfl
-      rw [← ha_eq, h_emb_singleton]
-      obtain ⟨B, hB_mem, ha_in_B⟩ := P.exists_mem ha_mem
-      have hB_card_one : B.card = 1 := h_all_one B hB_mem
-      rw [card_eq_one] at hB_card_one
-      obtain ⟨x, hx⟩ := hB_card_one
-      have ha_eq_x : a = x := by
-        rw [hx] at ha_in_B
-        rw [mem_singleton] at ha_in_B
-        exact ha_in_B
-      have hB_eq : B = {a} := by rw [hx, ha_eq_x]
-      rw [← hB_eq]
-      exact hB_mem
-    have h_cards_eq : (⊥ : Finpartition s).parts.card = P.parts.card := by
-      rw [card_bot, h_eq]
-    have h_eq_parts : P.parts = (⊥ : Finpartition s).parts := by
-      have h_le : P.parts.card ≤ (⊥ : Finpartition s).parts.card := by rw [h_cards_eq]
-      exact (eq_of_subset_of_card_le h_bot_parts_subset h_le).symm
-    exact Finpartition.ext (by rw [h_eq_parts])
+  · intro h
+    refine eq_bot_iff.2 fun B hB => ?_
+    have h_one : ∀ B ∈ P.parts, 1 = B.card :=
+      (sum_eq_sum_iff_of_le fun B => one_le_card_of_mem_parts P).1
+        (by rw [← card_eq_sum_ones, sum_card_parts, h])
+    obtain ⟨a, rfl⟩ := card_eq_one.1 (h_one B hB).symm
+    exact ⟨{a}, mem_bot_iff.2 ⟨a, P.subset hB (mem_singleton_self a), rfl⟩, le_rfl⟩
 
 @[simp]
 theorem cardProd_bot {R : Type*} [CommMonoid R] (f : ℕ → R) (s : Finset α) :
@@ -250,177 +198,36 @@ theorem cardProd_mapMonoidHom {R S : Type*} [CommMonoid R] [CommMonoid S]
 
 /-! ### Bell numbers count finpartitions -/
 
-private theorem sdiff_part_eq {α : Type*} [DecidableEq α] {s : Finset α} (P : Finpartition s)
-    {a : α} (ha : a ∈ s) :
-    s \ P.part a = (s.erase a) \ (P.part a).erase a := by
-  have hB : P.part a = insert a ((P.part a).erase a) :=
-    (Finset.insert_erase (P.mem_part ha)).symm
-  rw [hB]
-  ext x
-  simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase]
-  tauto
+/-- Adjoining the block `insert a t` to a partition of `s.erase a \ t`, for `t ⊆ s.erase a`,
+gives every partition of `s` exactly once. -/
+private theorem extend_bijective {a : α} (ha : a ∈ s) :
+    Function.Bijective fun x : (t : (s.erase a).powerset) × Finpartition (s.erase a \ t.1) =>
+      (x.2.extend (insert_ne_empty a x.1.1) (c := s)
+        (disjoint_insert_right.2 ⟨by simp, sdiff_disjoint⟩)
+        (by simp [insert_erase ha, sdiff_union_of_subset (mem_powerset.1 x.1.2)]) :
+        Finpartition s) := by
+  constructor
+  · rintro ⟨⟨t, ht⟩, Q⟩ ⟨⟨t', ht'⟩, Q'⟩ h
+    have h_notMem {u v : Finset α} (R : Finpartition (s.erase a \ u)) : insert a v ∉ R.parts :=
+      fun hv => by simpa using R.subset hv (mem_insert_self a v)
+    have h_parts : insert (insert a t) Q.parts = insert (insert a t') Q'.parts := congrArg parts h
+    have h_part : insert a t = insert a t' :=
+      (mem_insert.1 (h_parts ▸ mem_insert_self _ _)).resolve_right (h_notMem Q')
+    obtain rfl : t = t' := by
+      rw [← erase_insert (fun hat => notMem_erase a s (mem_powerset.1 ht hat)), h_part,
+        erase_insert (fun hat => notMem_erase a s (mem_powerset.1 ht' hat))]
+    obtain rfl : Q = Q' := Finpartition.ext <| by
+      rw [← erase_insert (h_notMem Q), h_parts, erase_insert (h_notMem Q')]
+    rfl
+  · intro P
+    refine ⟨⟨⟨(P.part a).erase a, mem_powerset.2 (erase_subset_erase a (P.part_subset a))⟩,
+      P.ofSubset (erase_subset (P.part a) _) ?_⟩, Finpartition.ext ?_⟩
+    · ext x
+      have h_mem := congrArg (x ∈ ·) P.sup_parts
+      simp only [mem_sup, mem_erase, mem_sdiff, id] at h_mem ⊢
+      grind [P.mem_part ha, P.part_mem.2 ha, P.eq_of_mem_parts]
+    · simp [P.mem_part ha, P.part_mem.2 ha]
 
-private def blockProps {α : Type*} [DecidableEq α] (s : Finset α) (a : α)
-    (t : { t : Finset α // t ∈ (s.erase a).powerset }) (d : Finset (Finset α)) : Prop :=
-  (∀ p ∈ d, p ⊆ (s.erase a) \ t.val) ∧
-  (∀ x ∈ (s.erase a) \ t.val, ∃! q, q ∈ d ∧ x ∈ q) ∧
-  ∅ ∉ d
-
-private def rebuild {α : Type*} [DecidableEq α] (s : Finset α) (a : α)
-    (t : { t : Finset α // t ∈ (s.erase a).powerset }) (d : Finset (Finset α))
-    (h : blockProps s a t d) : Finpartition ((s.erase a) \ t.val) :=
-  Finpartition.ofExistsUnique d h.1 h.2.1 h.2.2
-
-private theorem parts_rebuild {α : Type*} [DecidableEq α] (s : Finset α) (a : α)
-    (t : { t : Finset α // t ∈ (s.erase a).powerset }) (d : Finset (Finset α))
-    (h : blockProps s a t d) : (rebuild s a t d h).parts = d := rfl
-
-private def addBlock {α : Type*} [DecidableEq α] {s : Finset α} {a : α} (ha : a ∈ s)
-    (t : Finset α) (ht : t ∈ (s.erase a).powerset) (Q : Finpartition ((s.erase a) \ t)) :
-    Finpartition s :=
-  Finpartition.ofExistsUnique (insert (insert a t) Q.parts)
-    (fun p hp => by
-      have htsub : t ⊆ s.erase a := Finset.mem_powerset.mp ht
-      have hts : t ⊆ s := htsub.trans (Finset.erase_subset a s)
-      rw [Finset.mem_insert] at hp
-      rcases hp with rfl | hp
-      · exact Finset.insert_subset_iff.mpr ⟨ha, hts⟩
-      · exact (Q.subset hp).trans (Finset.sdiff_subset.trans (Finset.erase_subset a s)))
-    (fun x hxs => by
-      have htsub : t ⊆ s.erase a := Finset.mem_powerset.mp ht
-      have hat : a ∉ t := fun h => Finset.notMem_erase a s (htsub h)
-      have haT : a ∉ (s.erase a) \ t :=
-        fun h => Finset.notMem_erase a s (Finset.mem_sdiff.mp h).1
-      have haQ : ∀ q ∈ Q.parts, a ∉ q := fun q hq haq => haT (Q.subset hq haq)
-      by_cases hx : x = a
-      · subst x
-        refine ⟨insert a t, ⟨Finset.mem_insert_self _ _, Finset.mem_insert_self _ _⟩,
-          fun q hq => ?_⟩
-        obtain ⟨hq1, hxq⟩ := hq
-        rw [Finset.mem_insert] at hq1
-        rcases hq1 with rfl | hq1
-        · rfl
-        · exact absurd hxq (haQ q hq1)
-      · by_cases hxt : x ∈ t
-        · refine ⟨insert a t, ⟨Finset.mem_insert_self _ _,
-            Finset.mem_insert.mpr (Or.inr hxt)⟩, fun q hq => ?_⟩
-          obtain ⟨hq1, hxq⟩ := hq
-          rw [Finset.mem_insert] at hq1
-          rcases hq1 with rfl | hq1
-          · rfl
-          · have hxT := Q.subset hq1 hxq
-            rw [Finset.mem_sdiff] at hxT
-            exact absurd hxt hxT.2
-        · have hxT : x ∈ (s.erase a) \ t :=
-            Finset.mem_sdiff.mpr ⟨Finset.mem_erase.mpr ⟨hx, hxs⟩, hxt⟩
-          obtain ⟨q, ⟨hq, hxq⟩, huniq⟩ := Q.existsUnique_mem hxT
-          refine ⟨q, ⟨Finset.mem_insert.mpr (Or.inr hq), hxq⟩, fun p hpp => ?_⟩
-          obtain ⟨hpp1, hxp⟩ := hpp
-          rw [Finset.mem_insert] at hpp1
-          rcases hpp1 with rfl | hpp1
-          · rw [Finset.mem_insert] at hxp
-            rcases hxp with hxa | hxt'
-            · exact absurd hxa hx
-            · exact absurd hxt' hxt
-          · exact huniq p ⟨hpp1, hxp⟩)
-    (by
-      rw [Finset.mem_insert]
-      rintro (h | h)
-      · have hcon := Finset.mem_insert_self a t
-        rw [← h] at hcon
-        exact Finset.notMem_empty a hcon
-      · exact Q.empty_notMem_parts h)
-
-private theorem parts_addBlock {α : Type*} [DecidableEq α] {s : Finset α} {a : α}
-    (ha : a ∈ s) (t : Finset α) (ht : t ∈ (s.erase a).powerset)
-    (Q : Finpartition ((s.erase a) \ t)) :
-    (addBlock ha t ht Q).parts = insert (insert a t) Q.parts := rfl
-
-private def outerEquiv {α : Type*} [DecidableEq α] (s : Finset α) {a : α} (ha : a ∈ s) :
-    Finpartition s ≃ { x : { t : Finset α // t ∈ (s.erase a).powerset } × Finset (Finset α) //
-      blockProps s a x.1 x.2 } where
-  toFun P :=
-    ⟨(⟨(P.part a).erase a,
-      Finset.mem_powerset.mpr (Finset.erase_subset_erase a (P.part_subset a))⟩,
-      P.parts.erase (P.part a)), by
-      refine ⟨?_, ?_, ?_⟩
-      · intro p hp
-        rw [Finset.mem_erase] at hp
-        rw [← sdiff_part_eq P ha]
-        intro x hxp
-        rw [Finset.mem_sdiff]
-        exact ⟨P.subset hp.2 hxp,
-          fun hxB => hp.1 (P.eq_of_mem_parts hp.2 (P.part_mem.2 ha) hxp hxB)⟩
-      · intro x hx
-        rw [← sdiff_part_eq P ha] at hx
-        rw [Finset.mem_sdiff] at hx
-        obtain ⟨hxs, hxB⟩ := hx
-        obtain ⟨p, ⟨hp, hxp⟩, huniq⟩ := P.existsUnique_mem hxs
-        have hpB : p ≠ P.part a := fun h => hxB (h ▸ hxp)
-        exact ⟨p, ⟨Finset.mem_erase.mpr ⟨hpB, hp⟩, hxp⟩,
-          fun q hq => huniq q ⟨Finset.mem_of_mem_erase hq.1, hq.2⟩⟩
-      · exact fun h => P.empty_notMem_parts (Finset.mem_of_mem_erase h)⟩
-  invFun x := addBlock ha x.val.1.val x.val.1.property
-    (rebuild s a x.val.1 x.val.2 x.property)
-  left_inv P := by
-    apply Finpartition.ext_iff.mpr
-    change (addBlock ha ((P.part a).erase a)
-      (Finset.mem_powerset.mpr (Finset.erase_subset_erase a (P.part_subset a)))
-      (rebuild s a ⟨(P.part a).erase a,
-        Finset.mem_powerset.mpr (Finset.erase_subset_erase a (P.part_subset a))⟩
-        (P.parts.erase (P.part a)) _)).parts = P.parts
-    rw [parts_addBlock, parts_rebuild, Finset.insert_erase (P.mem_part ha),
-      Finset.insert_erase (P.part_mem.2 ha)]
-  right_inv x := by
-    obtain ⟨⟨⟨tval, ht⟩, d⟩, h⟩ := x
-    have hat : a ∉ tval :=
-      fun hh => Finset.notMem_erase a s ((Finset.mem_powerset.mp ht) hh)
-    have hpart : (addBlock ha tval ht (rebuild s a ⟨tval, ht⟩ d h)).part a
-        = insert a tval :=
-      (addBlock ha tval ht _).part_eq_of_mem (Finset.mem_insert_self _ _)
-        (Finset.mem_insert_self _ _)
-    have hmem : insert a tval ∉ d := by
-      obtain ⟨h1, _, _⟩ := h
-      intro hmd
-      have haT := h1 _ hmd (Finset.mem_insert_self a tval)
-      rw [Finset.mem_sdiff] at haT
-      exact Finset.notMem_erase a s haT.1
-    apply Subtype.ext
-    apply Prod.ext_iff.mpr
-    constructor
-    · apply Subtype.ext
-      change ((addBlock ha tval ht (rebuild s a ⟨tval, ht⟩ d h)).part a).erase a = tval
-      rw [hpart, Finset.erase_insert hat]
-    · change ((addBlock ha tval ht (rebuild s a ⟨tval, ht⟩ d h)).parts.erase
-        ((addBlock ha tval ht (rebuild s a ⟨tval, ht⟩ d h)).part a)) = d
-      rw [parts_addBlock, parts_rebuild, hpart]
-      exact Finset.erase_insert hmem
-
-private def subtypeProdEquivSigmaSubtype {T D : Type*} (p : T × D → Prop) :
-    { x : T × D // p x } ≃ Σ t : T, { d : D // p (t, d) } where
-  toFun x := ⟨x.val.1, ⟨x.val.2, x.property⟩⟩
-  invFun x := ⟨(x.1, x.2.val), x.2.property⟩
-  left_inv x := by obtain ⟨⟨t, d⟩, h⟩ := x; rfl
-  right_inv x := by obtain ⟨t, ⟨d, h⟩⟩ := x; rfl
-
-private def fiberEquiv {α : Type*} [DecidableEq α] (s : Finset α) (a : α)
-    (t : { t : Finset α // t ∈ (s.erase a).powerset }) :
-    { d : Finset (Finset α) // blockProps s a t d } ≃ Finpartition ((s.erase a) \ t.val) where
-  toFun x := rebuild s a t x.val x.property
-  invFun Q := ⟨Q.parts, by
-    refine ⟨?_, ?_, ?_⟩
-    · exact fun p hp => Q.subset hp
-    · exact fun x hx => Q.existsUnique_mem hx
-    · exact Q.empty_notMem_parts⟩
-  left_inv x := by
-    obtain ⟨d, h⟩ := x
-    apply Subtype.ext
-    exact parts_rebuild s a t d h
-  right_inv Q := by
-    apply Finpartition.ext_iff.mpr
-    exact parts_rebuild s a t Q.parts _
-
-set_option linter.style.haveILetI false in
 /-- **Bell numbers count set partitions.** The number of partitions of a finite set `s` into
 nonempty, pairwise disjoint blocks whose union is `s` (Mathlib's `Finpartition s`, whose parts
 exclude `∅`) is the Bell number `Nat.bell (#s)`, where `Nat.bell` is defined by `B 0 = 1` and
@@ -428,96 +235,16 @@ exclude `∅`) is the Bell number `Nat.bell (#s)`, where `Nat.bell` is defined b
 in `Mathlib.Combinatorics.Enumerative.Bell`. -/
 theorem card_eq_bell {α : Type*} [DecidableEq α] (s : Finset α) :
     Fintype.card (Finpartition s) = s.card.bell := by
-  have hempty : Fintype.card (Finpartition (∅ : Finset α)) = (∅ : Finset α).card.bell := by
-    have h1 : Fintype.card (Finpartition (∅ : Finset α)) = 1 := by
-      apply Fintype.card_eq_one_iff_nonempty_unique.mpr
-      rw [← Finset.bot_eq_empty]
-      exact ⟨inferInstance⟩
-    calc Fintype.card (Finpartition (∅ : Finset α)) = 1 := h1
-      _ = (∅ : Finset α).card.bell := by rw [Finset.card_empty]; exact Nat.bell_zero.symm
-  have key : ∀ (n : ℕ) (s : Finset α),
-      s.card ≤ n → Fintype.card (Finpartition s) = s.card.bell := by
-    intro n
-    induction n with
-    | zero =>
-        intro s hs
-        have hs0 : s = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hs)
-        rw [hs0]
-        exact hempty
-    | succ n ih =>
-        intro s hs
-        by_cases hne : s = ∅
-        · rw [hne]; exact hempty
-        · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hne
-          have hpos : 0 < s.card := Finset.card_pos.mpr ⟨a, ha⟩
-          have hsu : s.card = (s.erase a).card + 1 := by
-            have h2 := Finset.card_erase_of_mem ha
-            omega
-          have hcard : Fintype.card (Finpartition s)
-              = ∑ t ∈ (s.erase a).powerset, Fintype.card (Finpartition ((s.erase a) \ t)) := by
-            haveI : Fintype { x : { t : Finset α // t ∈ (s.erase a).powerset } ×
-                Finset (Finset α) // blockProps s a x.1 x.2 } :=
-              Fintype.ofEquiv (Finpartition s) (outerEquiv s ha)
-            haveI : ∀ t : { t : Finset α // t ∈ (s.erase a).powerset },
-                Fintype { d : Finset (Finset α) // blockProps s a t d } := fun t =>
-              Fintype.ofEquiv (Finpartition ((s.erase a) \ t.val)) (fiberEquiv s a t).symm
-            calc Fintype.card (Finpartition s)
-                = Fintype.card { x : { t : Finset α // t ∈ (s.erase a).powerset } ×
-                    Finset (Finset α) // blockProps s a x.1 x.2 } :=
-                  Fintype.card_congr (outerEquiv s ha)
-              _ = Fintype.card (Σ t : { t : Finset α // t ∈ (s.erase a).powerset },
-                    { d : Finset (Finset α) // blockProps s a t d }) :=
-                  Fintype.card_congr (subtypeProdEquivSigmaSubtype
-                    (fun x : { t : Finset α // t ∈ (s.erase a).powerset } × Finset (Finset α) =>
-                      blockProps s a x.1 x.2))
-              _ = ∑ t : { t : Finset α // t ∈ (s.erase a).powerset },
-                    Fintype.card { d : Finset (Finset α) // blockProps s a t d } :=
-                  Fintype.card_sigma
-              _ = ∑ t : { t : Finset α // t ∈ (s.erase a).powerset },
-                    Fintype.card (Finpartition ((s.erase a) \ t.val)) := by
-                  have hfib : ∀ t : { t : Finset α // t ∈ (s.erase a).powerset },
-                      Fintype.card { d : Finset (Finset α) // blockProps s a t d }
-                      = Fintype.card (Finpartition ((s.erase a) \ t.val)) :=
-                    fun t => Fintype.card_congr (fiberEquiv s a t)
-                  simp only [hfib]
-              _ = ∑ t ∈ (s.erase a).powerset, Fintype.card (Finpartition ((s.erase a) \ t)) :=
-                  Finset.sum_coe_sort (s.erase a).powerset
-                    (fun t => Fintype.card (Finpartition ((s.erase a) \ t)))
-          have hIH : ∀ t ∈ (s.erase a).powerset,
-              Fintype.card (Finpartition ((s.erase a) \ t))
-              = ((s.erase a).card - t.card).bell := by
-            intro t ht
-            have hsub : t ⊆ s.erase a := Finset.mem_powerset.mp ht
-            have hle : ((s.erase a) \ t).card ≤ n := by
-              have h1 : ((s.erase a) \ t).card ≤ (s.erase a).card :=
-                Finset.card_le_card Finset.sdiff_subset
-              have h2 : (s.erase a).card = s.card - 1 := Finset.card_erase_of_mem ha
-              omega
-            have hIHt := ih _ hle
-            rw [Finset.card_sdiff_of_subset hsub] at hIHt
-            exact hIHt
-          rw [hcard]
-          trans ∑ t ∈ (s.erase a).powerset, ((s.erase a).card - t.card).bell
-          · exact Finset.sum_congr rfl hIH
-          · have hfib : ∀ t ∈ (s.erase a).powerset,
-                t.card ∈ Finset.range ((s.erase a).card + 1) := by
-              intro t ht
-              rw [Finset.mem_range]
-              exact Nat.lt_succ_of_le (Finset.card_le_card (Finset.mem_powerset.mp ht))
-            trans ∑ k ∈ Finset.range ((s.erase a).card + 1),
-              ∑ i ∈ (s.erase a).powerset with i.card = k, ((s.erase a).card - i.card).bell
-            · exact (Finset.sum_fiberwise_of_maps_to hfib _).symm
-            · rw [Nat.range_succ_eq_Iic, hsu, Nat.bell_succ]
-              apply Finset.sum_congr rfl
-              intro k hk
-              rw [← Finset.powersetCard_eq_filter]
-              have hconst : ∀ i ∈ Finset.powersetCard k (s.erase a),
-                  ((s.erase a).card - i.card).bell = ((s.erase a).card - k).bell := by
-                intro i hi
-                rw [(Finset.mem_powersetCard.mp hi).2]
-              rw [Finset.sum_congr rfl hconst]
-              rw [Finset.sum_const, Finset.card_powersetCard, nsmul_eq_mul, Nat.cast_id]
-  exact key s.card s le_rfl
-
+  induction s using Finset.strongInduction with
+  | H s ih =>
+    obtain rfl | ⟨a, ha⟩ := s.eq_empty_or_nonempty
+    · exact (Fintype.card_unique (α := Finpartition (⊥ : Finset α))).trans Nat.bell_zero.symm
+    · rw [← Fintype.card_of_bijective (extend_bijective ha), Fintype.card_sigma,
+        sum_coe_sort _ fun t => Fintype.card (Finpartition (s.erase a \ t)),
+        sum_congr rfl fun t ht => (ih _ (sdiff_subset.trans_ssubset (erase_ssubset ha))).trans
+          (by rw [card_sdiff_of_subset (mem_powerset.1 ht)]),
+        sum_powerset_apply_card fun k => ((s.erase a).card - k).bell, Nat.range_succ_eq_Iic,
+        ← card_erase_add_one ha, Nat.bell_succ]
+      simp only [smul_eq_mul]
 
 end Finpartition

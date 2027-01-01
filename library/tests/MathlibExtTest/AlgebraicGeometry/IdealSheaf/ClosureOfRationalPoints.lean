@@ -18,9 +18,9 @@ universe u
 
 -- The theorem for `m` points, indexed by `Fin m`.
 example {K : Type u} [Field K] [NumberField K] {𝒳 : Scheme.{u}} (p : 𝒳 ⟶ Spec (.of (𝓞 K)))
-    [IsSeparated p] [LocallyOfFiniteType p] [QuasiCompact p] {m : ℕ}
+    [IsSeparated p] [LocallyOfFiniteType p] {m : ℕ}
     (P : Fin m → (Spec (.of K) ⟶ pullback p (Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)))))
-    (ε : Fin m → (Spec (.of (𝓞 K)) ⟶ 𝒳)) (hε : ∀ i, ε i ≫ p = 𝟙 _)
+    (ε : Fin m → (Spec (.of (𝓞 K)) ⟶ 𝒳))
     (hPε : ∀ i, P i ≫ pullback.fst p (Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K))) =
       Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)) ≫ ε i)
     (F : (pullback p (Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)))).IdealSheafData)
@@ -29,11 +29,11 @@ example {K : Type u} [Field K] [NumberField K] {𝒳 : Scheme.{u}} (p : 𝒳 ⟶
         pullback.fst p (Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)))).imageι ≫ p) ∧
       Flat ((F.subschemeι ≫
         pullback.fst p (Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K)))).imageι ≫ p) :=
-  have h := isFinite_and_flat_image_of_sections p P ε hε hPε F hF
+  have h := isFinite_and_flat_image_of_sections p P ε hPε F hF
   ⟨h.1, h.2.1⟩
 
--- The points `P i` of the statement are `K`-points of the generic fibre: this follows from the
--- hypotheses, as `Spec K ⟶ Spec 𝓞 K` is a monomorphism.
+-- When the `ε i` are sections of `p`, the points `P i` of the statement are `K`-points of the
+-- generic fibre, as `Spec K ⟶ Spec 𝓞 K` is a monomorphism.
 example {K : Type u} [Field K] [NumberField K] {𝒳 : Scheme.{u}} (p : 𝒳 ⟶ Spec (.of (𝓞 K)))
     (P : Spec (.of K) ⟶ pullback p (Spec.map (CommRingCat.ofHom (algebraMap (𝓞 K) K))))
     (ε : Spec (.of (𝓞 K)) ⟶ 𝒳) (hε : ε ≫ p = 𝟙 _)

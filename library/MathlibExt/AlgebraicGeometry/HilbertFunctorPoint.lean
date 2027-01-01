@@ -101,8 +101,8 @@ private theorem homogeneousComponent_map (φ : A →+* B) (d : ℕ) (p : MvPolyn
   simp only [coeff_homogeneousComponent, coeff_map]
   split_ifs <;> simp
 
-private theorem degree_eq_of_mem_support {R : Type*} [CommRing R] {p : MvPolynomial (Fin (n + 1))
-  R} {d : ℕ}
+private theorem degree_eq_of_mem_support {R : Type*} [CommSemiring R]
+    {p : MvPolynomial (Fin (n + 1)) R} {d : ℕ}
     (hp : p.IsHomogeneous d) {s : Fin (n + 1) →₀ ℕ} (hs : s ∈ p.support) : s.degree = d := by
   have h := hp (mem_support_iff.mp hs)
   have : (Finsupp.degree s : ℕ) = Finsupp.weight (fun _ => 1) s := by
@@ -425,58 +425,11 @@ private theorem exists_equiv_prod_ker {Q₁ Q₂ : Type*} [AddCommGroup Q₁] [M
               have hk' : π k = 0 := hk
               ext <;> simp [hs', hk'] }, fun x => rfl⟩
 
-private theorem subsingleton_of_finrank_fiber_eq_zero (K : Type*) [AddCommGroup K] [Module A K]
-  [Module.Finite A K]
-    (hK : ∀ p : PrimeSpectrum A, Module.finrank p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[A]
-      K) = 0) :
-    Subsingleton K := by
-
-  have hnak : ∀ 𝔪 : Ideal A, 𝔪.IsMaximal → ∃ r : A, r - 1 ∈ 𝔪 ∧ ∀ k : K, r • k = 0 := by
-    intro 𝔪 h𝔪
-    let p : PrimeSpectrum A := ⟨𝔪, h𝔪.isPrime⟩
-    let κ := p.asIdeal.ResidueField
-    haveI : Module.Finite κ (κ ⊗[A] K) := Module.Finite.base_change A κ K
-    have hsub : Subsingleton (κ ⊗[A] K) :=
-      (subsingleton_iff_forall_eq 0).mpr (finrank_zero_iff_forall_zero.mp (hK p))
-
-    have hbij := Ideal.bijective_algebraMap_quotient_residueField 𝔪
-    let f : (A ⧸ 𝔪) →ₗ[A] κ := (IsScalarTower.toAlgHom A (A ⧸ 𝔪) κ).toLinearMap
-    have hf : Function.Bijective f := hbij
-    let e : (A ⧸ 𝔪) ≃ₗ[A] κ := LinearEquiv.ofBijective f hf
-    have hsub' : Subsingleton ((A ⧸ 𝔪) ⊗[A] K) :=
-      (TensorProduct.congr e (LinearEquiv.refl A K)).toEquiv.subsingleton
-    have hsub'' : Subsingleton (K ⧸ (𝔪 • (⊤ : Submodule A K))) :=
-      (TensorProduct.quotTensorEquivQuotSMul K 𝔪).symm.toEquiv.subsingleton
-    have htop : (𝔪 • (⊤ : Submodule A K)) = ⊤ := Submodule.Quotient.subsingleton_iff.mp hsub''
-    obtain ⟨r, hr, hr0⟩ := Submodule.exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul 𝔪 (⊤ :
-      Submodule A K)
-      Module.Finite.fg_top (by rw [htop])
-    exact ⟨r, hr, fun k => hr0 k Submodule.mem_top⟩
-
-  by_contra hne
-  have hann : Module.annihilator A K ≠ ⊤ := by
-    intro htop
-    apply hne
-    refine ⟨fun x y => ?_⟩
-    have h1 : (1 : A) ∈ Module.annihilator A K := by rw [htop]; exact Submodule.mem_top
-    rw [Module.mem_annihilator] at h1
-    have hx := h1 x
-    have hy := h1 y
-    rw [one_smul] at hx hy
-    rw [hx, hy]
-  obtain ⟨𝔪, h𝔪, hle⟩ := Ideal.exists_le_maximal _ hann
-  obtain ⟨r, hr, hr0⟩ := hnak 𝔪 h𝔪
-  have hrmem : r ∈ 𝔪 := hle (Module.mem_annihilator.mpr hr0)
-  have : (1 : A) ∈ 𝔪 := by
-    have := 𝔪.sub_mem hrmem hr
-    rwa [sub_sub_cancel] at this
-  exact h𝔪.ne_top (𝔪.eq_top_of_isUnit_mem this isUnit_one)
-
 end Modules
 
 variable {n : ℕ}
 
-private theorem finite_homogeneousSubmodule (R : Type*) [CommRing R] (d : ℕ) :
+private theorem finite_homogeneousSubmodule (R : Type*) [CommSemiring R] (d : ℕ) :
     Module.Finite R ↥(homogeneousSubmodule (Fin (n + 1)) R d) := by
   rw [MvPolynomial.homogeneousSubmodule_eq_finsupp_supported]
   haveI : Finite {x : Fin (n + 1) →₀ ℕ | x.degree = d} :=
@@ -485,7 +438,7 @@ private theorem finite_homogeneousSubmodule (R : Type*) [CommRing R] (d : ℕ) :
   exact Module.Finite.of_basis (MvPolynomial.basisRestrictSupport R {x : Fin (n + 1) →₀ ℕ |
     x.degree = d})
 
-private theorem free_homogeneousSubmodule (R : Type*) [CommRing R] (d : ℕ) :
+private theorem free_homogeneousSubmodule (R : Type*) [CommSemiring R] (d : ℕ) :
     Module.Free R ↥(homogeneousSubmodule (Fin (n + 1)) R d) := by
   rw [MvPolynomial.homogeneousSubmodule_eq_finsupp_supported]
   exact Module.Free.of_basis (MvPolynomial.basisRestrictSupport R {x : Fin (n + 1) →₀ ℕ | x.degree
@@ -529,8 +482,8 @@ private theorem finrank_homogeneousSubmodule (A : Type*) [CommRing A] [Nontrivia
     (MvPolynomial.basisRestrictSupport A {x : Fin (n + 1) →₀ ℕ | x.degree = d})).trans
       (natCard_degree_eq d)
 
-private theorem span_homogeneous (A : Type*) [CommRing A] (s : Set (MvPolynomial (Fin (n + 1)) A))
-  (e : ℕ)
+private theorem span_homogeneous (A : Type*) [CommSemiring A]
+    (s : Set (MvPolynomial (Fin (n + 1)) A)) (e : ℕ)
     (hs : ∀ p ∈ s, p.IsHomogeneous e) :
     ∀ p ∈ Ideal.span s, ∀ d : ℕ, homogeneousComponent d p ∈ Ideal.span s := by
   intro p hp d
@@ -583,9 +536,12 @@ private theorem π_surjective : Function.Surjective (π h P e) := by
   obtain ⟨q, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   exact ⟨Submodule.Quotient.mk q, rfl⟩
 
-variable (hm : ∀ (K : Type u) [Field K] (J : Ideal (MvPolynomial (Fin (n + 1)) K)),
-      (∃ s : Set (MvPolynomial (Fin (n + 1)) K), (∀ p ∈ s, p.IsHomogeneous e) ∧ J = Ideal.span s) →
-      Module.finrank K (piece J e) = h e → Module.finrank K (piece J (e + 1)) ≤ h (e + 1))
+variable (hm : ∀ (𝔭 : PrimeSpectrum A)
+      (J : Ideal (MvPolynomial (Fin (n + 1)) 𝔭.asIdeal.ResidueField)),
+      (∃ s : Set (MvPolynomial (Fin (n + 1)) 𝔭.asIdeal.ResidueField),
+        (∀ p ∈ s, p.IsHomogeneous e) ∧ J = Ideal.span s) →
+      Module.finrank 𝔭.asIdeal.ResidueField (piece J e) = h e →
+      Module.finrank 𝔭.asIdeal.ResidueField (piece J (e + 1)) ≤ h (e + 1))
 
 include hm in
 private theorem finrank_fiber_Q₁_le (p : PrimeSpectrum A) :
@@ -597,7 +553,7 @@ private theorem finrank_fiber_Q₁_le (p : PrimeSpectrum A) :
   obtain ⟨e₁, -⟩ := hpiece (e + 1)
   obtain ⟨e₀, -⟩ := hpiece e
   rw [e₁.finrank_eq]
-  refine hm κ _ ⟨MvPolynomial.map (algebraMap A κ) '' {p | p ∈ P.I ∧ p.IsHomogeneous e}, ?_,
+  refine hm p _ ⟨MvPolynomial.map (algebraMap A κ) '' {p | p ∈ P.I ∧ p.IsHomogeneous e}, ?_,
     Ideal.map_span _ _⟩ ?_
   · rintro _ ⟨q, hq, rfl⟩
     exact hq.2.map _
@@ -650,9 +606,10 @@ private theorem ker_π_eq_bot : LinearMap.ker (π h P e) = ⊥ := by
       = h (e + 1) := by
       rw [← P.rankAtStalk_piece (e + 1) p, Module.rankAtStalk_eq]
     omega
-  have hsub := subsingleton_of_finrank_fiber_eq_zero (LinearMap.ker (π h P e)) hfib
-  exact Submodule.eq_bot_iff _ |>.mpr fun x hx => congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩
-    : LinearMap.ker _) 0)
+  rw [← Submodule.subsingleton_iff_eq_bot, ← Module.support_eq_empty_iff (R := A),
+    Set.eq_empty_iff_forall_notMem]
+  simpa only [Module.mem_support_iff_nontrivial_residueField_tensorProduct,
+    not_nontrivial_iff_subsingleton, Module.finrank_zero_iff] using hfib
 
 include hm in
 private theorem mem_J'_of_mem (q : MvPolynomial (Fin (n + 1)) A) (hqI : q ∈ P.I) (hq :
@@ -671,12 +628,14 @@ end Step
 
 section Low
 
-variable {A : Type*} [CommRing A] [Nontrivial A] (h : ℕ → ℕ) (P : Point A n h) (d : ℕ)
+variable {A : Type*} [CommRing A] (h : ℕ → ℕ) (P : Point A n h) (d : ℕ)
   (hd : h d = Nat.choose (n + d) n)
 
 include hd in
 private theorem eq_zero_of_mem_of_lt (q : MvPolynomial (Fin (n + 1)) A) (hqI : q ∈ P.I) (hq :
   q.IsHomogeneous d) : q = 0 := by
+  rcases subsingleton_or_nontrivial A with hA | hA
+  · exact Subsingleton.elim _ _
   haveI := P.projective_piece d
   haveI := P.finite_piece d
   haveI := finite_homogeneousSubmodule (n := n) A d
@@ -730,9 +689,6 @@ public theorem Point.I_eq_span_of_forall_finrank_piece_succ_le
       Module.finrank K (piece J e) = h e → Module.finrank K (piece J (e + 1)) ≤ h (e + 1))
     (A : Type u) [CommRing A] (P : Point A n h) :
     P.I = Ideal.span {p | p ∈ P.I ∧ p.IsHomogeneous m} := by
-  rcases subsingleton_or_nontrivial A with hA | hA
-  · haveI : Subsingleton (MvPolynomial (Fin (n + 1)) A) := inferInstance
-    exact Subsingleton.elim _ _
   refine le_antisymm ?_ (Ideal.span_le.mpr fun _ hp => hp.1)
   have hgood : ∀ d, ∀ q ∈ P.I, q.IsHomogeneous d →
       q ∈ Ideal.span {p | p ∈ P.I ∧ p.IsHomogeneous m} := by
@@ -746,7 +702,8 @@ public theorem Point.I_eq_span_of_forall_finrank_piece_succ_le
       | base => exact fun q hqI hq => Ideal.subset_span ⟨hqI, hq⟩
       | succ e hme ih =>
         intro q hqI hq
-        have hqJ := HilbGenH2c.mem_J'_of_mem h P e (h₂ e hme) q hqI hq
+        have hqJ := HilbGenH2c.mem_J'_of_mem h P e
+          (fun 𝔭 => h₂ e hme 𝔭.asIdeal.ResidueField) q hqI hq
         refine Ideal.span_le.mpr ?_ hqJ
         exact fun p hp => ih (by omega) p hp.1 hp.2
   intro p hp

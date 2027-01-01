@@ -1,6 +1,7 @@
 # Finiteness of subsets and ranges
 
 - [Every subset of a finite set is finite](finite-subset-finite.md)
+- [An infinite set has finite subsets of every size](finite-subsets-of-every-size-in-an-infinite-set.md)
 - [The union of two finite sets is finite](finite-union-product-finite.md)
 - [The range of a function on a finite type is finite](finite-range.md)
 

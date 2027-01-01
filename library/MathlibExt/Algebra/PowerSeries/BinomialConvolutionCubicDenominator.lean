@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.RingTheory.PowerSeries.BinomialProductGeometric
 import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.RingTheory.PowerSeries.WellKnown
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -88,41 +90,60 @@ private theorem geomSum_eq_mul_inv (a w : Fin 3 → K) :
   rw [← geomSum_mul, mul_assoc, PowerSeries.mul_inv_cancel, mul_one]
   simp [constantCoeff_factor, Fin.prod_univ_three]
 
-private theorem eval_polyFactor_self {a : K} (ha : a ≠ 0) :
-    (polyFactor a).eval a⁻¹ = 0 := by
-  simp [polyFactor, ha]
-
-private theorem eval_polyFactor_ne_zero {a b : K} (ha : a ≠ 0) (hab : a ≠ b) :
-    (polyFactor b).eval a⁻¹ ≠ 0 := by
-  simp only [polyFactor, Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_X, sub_ne_zero]
-  intro h
-  apply hab
-  simpa [mul_assoc, ha] using congrArg (· * a) h
-
-private theorem exists_geomSum (a : Fin 3 → K) (ha : ∀ i, a i ≠ 0)
+private theorem exists_geomSum (a : Fin 3 → K)
     (hinj : Function.Injective a) (p : Polynomial K) (hp : p.degree < 3) (f : K⟦X⟧)
     (hf : f * ∏ i, factor (a i) = (p : K⟦X⟧)) : ∃ w, f = geomSum a w := by
-  let w : Fin 3 → K := ![p.eval (a 0)⁻¹ / ((polyFactor (a 1)).eval (a 0)⁻¹ *
-      (polyFactor (a 2)).eval (a 0)⁻¹),
-    p.eval (a 1)⁻¹ / ((polyFactor (a 0)).eval (a 1)⁻¹ * (polyFactor (a 2)).eval (a 1)⁻¹),
-    p.eval (a 2)⁻¹ / ((polyFactor (a 0)).eval (a 2)⁻¹ * (polyFactor (a 1)).eval (a 2)⁻¹)]
-  have hz (i j : Fin 3) (h : i ≠ j) : (polyFactor (a j)).eval (a i)⁻¹ ≠ 0 :=
-    eval_polyFactor_ne_zero (ha i) (hinj.ne h)
-  have hself (i : Fin 3) : (polyFactor (a i)).eval (a i)⁻¹ = 0 :=
-    eval_polyFactor_self (ha i)
+  have h01 : a 0 - a 1 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
+  have h02 : a 0 - a 2 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
+  have h12 : a 1 - a 2 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
+  have h10 : a 1 - a 0 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
+  have h20 : a 2 - a 0 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
+  have h21 : a 2 - a 1 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
+  obtain ⟨c0, hc0⟩ : ∃ c, p.coeff 0 = c := ⟨_, rfl⟩
+  obtain ⟨c1, hc1⟩ : ∃ c, p.coeff 1 = c := ⟨_, rfl⟩
+  obtain ⟨c2, hc2⟩ : ∃ c, p.coeff 2 = c := ⟨_, rfl⟩
+  have hpexp : p = Polynomial.C c0 + Polynomial.C c1 * Polynomial.X +
+      Polynomial.C c2 * Polynomial.X ^ 2 := by
+    ext n
+    simp only [Polynomial.coeff_add, Polynomial.coeff_C, Polynomial.coeff_C_mul_X,
+      Polynomial.coeff_C_mul_X_pow]
+    rcases n with _ | _ | _ | n
+    · simp [hc0]
+    · simp [hc1]
+    · simp [hc2]
+    · have h3 : p.coeff (n + 3) = 0 := Polynomial.coeff_eq_zero_of_degree_lt
+        (hp.trans_le (by exact_mod_cast (show 3 ≤ n + 3 by omega)))
+      simpa using h3
+  -- Lagrange weights; a zero root is allowed (its factor is then `1`).
+  let r (t : K) := c0 * t ^ 2 + c1 * t + c2
+  let w0 := r (a 0) / ((a 0 - a 1) * (a 0 - a 2))
+  let w1 := r (a 1) / ((a 1 - a 0) * (a 1 - a 2))
+  let w2 := r (a 2) / ((a 2 - a 0) * (a 2 - a 1))
+  let w : Fin 3 → K := ![w0, w1, w2]
+  have hw0 : w 0 = w0 := rfl
+  have hw1 : w 1 = w1 := rfl
+  have hw2 : w 2 = w2 := rfl
+  have hnum : numerator a w = Polynomial.C (w 0 + w 1 + w 2) -
+      Polynomial.C (w 0 * (a 1 + a 2) + w 1 * (a 0 + a 2) + w 2 * (a 0 + a 1)) * Polynomial.X +
+      Polynomial.C (w 0 * (a 1 * a 2) + w 1 * (a 0 * a 2) + w 2 * (a 0 * a 1)) *
+        Polynomial.X ^ 2 := by
+    simp only [numerator, polyFactor, map_add, map_mul]
+    ring
+  have e0 : w0 + w1 + w2 = c0 := by
+    simp only [w0, w1, w2, r]
+    field_simp
+    ring
+  have e1 : w0 * (a 1 + a 2) + w1 * (a 0 + a 2) + w2 * (a 0 + a 1) = -c1 := by
+    simp only [w0, w1, w2, r]
+    field_simp
+    ring
+  have e2 : w0 * (a 1 * a 2) + w1 * (a 0 * a 2) + w2 * (a 0 * a 1) = c2 := by
+    simp only [w0, w1, w2, r]
+    field_simp
+    ring
   have hn : numerator a w = p := by
-    apply Polynomial.eq_of_natDegree_lt_card_of_eval_eq _ _
-      (inv_injective.comp hinj : Function.Injective (fun i ↦ (a i)⁻¹))
-    · intro i
-      fin_cases i <;>
-        simp [numerator, w, hself, div_eq_mul_inv, hz,
-          mul_left_comm, mul_comm]
-    · have hp' : p.natDegree < 3 := by
-        by_cases h : p = 0
-        · simp [h]
-        · exact (Polynomial.natDegree_lt_iff_degree_lt h).mpr hp
-      simpa using max_lt (lt_of_le_of_lt (natDegree_numerator a w) (show 2 < 3 by decide)) hp'
+    rw [hnum, hw0, hw1, hw2, e0, e1, e2, map_neg, hpexp]
+    ring
   refine ⟨w, ?_⟩
   apply mul_right_cancel₀ (b := ∏ i, factor (a i))
   · exact fun h ↦ by
@@ -147,16 +168,17 @@ private theorem binomialProduct_add_right (f g h : K⟦X⟧) :
   ext n
   simp only [coeff_binomialProduct, map_add, mul_add, Finset.sum_add_distrib]
 
-variable [CharZero K]
+private theorem coeff_inv_factor (a : K) (n : ℕ) : coeff n (factor a)⁻¹ = a ^ n := by
+  have h : (mk fun j ↦ a ^ j) * (1 - C a * X) = 1 := by
+    simpa [rescale_mk, Pi.one_apply] using
+      congrArg (rescale a) (mk_one_mul_one_sub_eq_one K)
+  rw [factor, (inv_eq_iff_mul_eq_one (by simp)).2 h, coeff_mk]
 
 private theorem binomialProduct_weighted_geom (a b x y : K) :
     binomialProduct (C x * (factor a)⁻¹) (C y * (factor b)⁻¹) =
       C (x * y) * (factor (a + b))⁻¹ := by
-  have h : binomialProduct (factor a)⁻¹ (factor b)⁻¹ = (factor (a + b))⁻¹ := by
-    simpa [factor] using binomialProduct_X_pow_mul_inv_pow 0 0 a b
-  rw [← h]
   ext n
-  simp only [coeff_binomialProduct, coeff_C_mul, Finset.mul_sum]
+  simp only [coeff_binomialProduct, coeff_C_mul, coeff_inv_factor, add_pow, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
   ring
@@ -183,11 +205,11 @@ end BinomialConvolutionCubicDenominator
 
 open BinomialConvolutionCubicDenominator
 
-/-- **Binomial products of series with a cubic denominator.** Let $K$ be a field of characteristic
-$0$, let $A, B, C \in K$ with $C \ne 0$, and let $D(x) = 1 + Ax + Bx^2 + Cx^3$. Suppose that
-$D(x) = \prod_{i=1}^{3} (1 - \alpha_i x)$ with $\alpha_1, \alpha_2, \alpha_3 \in K$ and that
-$2\alpha_i \ne \alpha_j + \alpha_k$ whenever $i, j, k \in \{1, 2, 3\}$ are not all equal. Let $r$
-and $s$ be power series over $K$ such that $r D$ and $s D$ are polynomials of degree less than $3$.
+/-- **Binomial products of series with a cubic denominator.** Let $K$ be a field (of any
+characteristic), let $A, B, C \in K$, and let $D(x) = 1 + Ax + Bx^2 + Cx^3$. Suppose that
+$D(x) = \prod_{i=1}^{3} (1 - \alpha_i x)$ with pairwise distinct
+$\alpha_1, \alpha_2, \alpha_3 \in K$ (some $\alpha_i$ may be $0$). Let $r$ and $s$ be power
+series over $K$ such that $r D$ and $s D$ are polynomials of degree less than $3$.
 Then there are polynomials $u$, $v$ over $K$ of degree at most $2$ such that
 
 $$r \odot s = \frac{u(x)}{D(2x)} + \frac{1}{1 + Ax} \odot \frac{v(x)}{D(-x)},$$
@@ -197,12 +219,16 @@ where $\odot$ is the binomial product.
 The second term uses the factor $1/(1 + Ax)$; with $1/(1 - Ax)$ in its place the statement already
 fails for the tribonacci series $x/(1 - x - x^2 - x^3)$, where $A = -1$.
 
+Gessel and Kar state this for a field of characteristic $0$ with $C \ne 0$ and
+$2\alpha_i \ne \alpha_j + \alpha_k$ whenever $i, j, k \in \{1, 2, 3\}$ are not all equal (which
+forces the $\alpha_i$ to be distinct); that case is a special case of the statement here.
+
 Source: Ira M. Gessel and Ishan Kar, *Binomial Convolutions for Rational Power Series*,
 Journal of Integer Sequences 27 (2024), Article 24.1.3, Theorem 12 (`jis-2024-24.1.3-thm-12`). -/
-public theorem binomialProduct_cubic_denominator {K : Type*} [Field K] [CharZero K]
-    (A B C' : K) (hC : C' ≠ 0) (α : Fin 3 → K)
+public theorem binomialProduct_cubic_denominator {K : Type*} [Field K]
+    (A B C' : K) (α : Fin 3 → K)
     (hD : 1 + C A * X + C B * X ^ 2 + C C' * X ^ 3 = ∏ i, (1 - C (α i) * X))
-    (hα : ∀ i j k, ¬(i = j ∧ j = k) → 2 * α i ≠ α j + α k)
+    (hα : Function.Injective α)
     (r s : PowerSeries K) (pr ps : Polynomial K) (hpr : pr.degree < 3) (hps : ps.degree < 3)
     (hr : r * (1 + C A * X + C B * X ^ 2 + C C' * X ^ 3) = (pr : PowerSeries K))
     (hs : s * (1 + C A * X + C B * X ^ 2 + C C' * X ^ 3) = (ps : PowerSeries K)) :
@@ -220,20 +246,8 @@ public theorem binomialProduct_cubic_denominator {K : Type*} [Field K] [CharZero
   have hA : A = -(α 0 + α 1 + α 2) := by simpa using hCoeff 1
   have hB : B = α 0 * α 1 + α 0 * α 2 + α 1 * α 2 := by simpa using hCoeff 2
   have hC' : C' = -(α 0 * α 1 * α 2) := by simpa using hCoeff 3
-  have hnz : α 0 * α 1 * α 2 ≠ 0 := by simpa [hC'] using hC
-  have hne (i : Fin 3) : α i ≠ 0 := by
-    obtain ⟨h01, h2⟩ := mul_ne_zero_iff.mp hnz
-    obtain ⟨h0, h1⟩ := mul_ne_zero_iff.mp h01
-    fin_cases i
-    · exact h0
-    · exact h1
-    · exact h2
-  have hinj : Function.Injective α := by
-    intro i j h
-    by_contra hij
-    exact hα i i j (fun he ↦ hij he.2) (by rw [← h, two_mul])
-  obtain ⟨x, hx⟩ := exists_geomSum α hne hinj pr hpr r (hFac ▸ hr)
-  obtain ⟨y, hy⟩ := exists_geomSum α hne hinj ps hps s (hFac ▸ hs)
+  obtain ⟨x, hx⟩ := exists_geomSum α hα pr hpr r (hFac ▸ hr)
+  obtain ⟨y, hy⟩ := exists_geomSum α hα ps hps s (hFac ▸ hs)
   have hDouble : (∏ i, factor (2 * α i)) =
       1 + C (2 * A) * X + C (4 * B) * X ^ 2 + C (8 * C') * X ^ 3 := by
     rw [Fin.prod_univ_three, cubic_expansion, hA, hB, hC']

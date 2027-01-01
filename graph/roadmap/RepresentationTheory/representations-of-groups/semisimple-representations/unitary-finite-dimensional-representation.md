@@ -10,9 +10,9 @@ $$(\rho(g) v, \rho(g) w) = (v, w) \quad \text{for all } g \in G \text{ and } v, 
 so that every $\rho(g)$ is a unitary operator for this form. Such a form is a *unitary structure*
 on the representation $V$.
 
-## Depends on
-
-- [Linear map](../../../Algebra/modules/linear-map.md), for the operators $\rho(g)$
+Here the form is Hermitian if $(w, v) = \overline{(v, w)}$ for all $v, w \in V$, and positive
+definite if $(v, v)$ is a positive real number for every $v \ne 0$ in $V$. The space $V$ may be
+zero, and $G$ may be infinite.
 
 ## Sources
 

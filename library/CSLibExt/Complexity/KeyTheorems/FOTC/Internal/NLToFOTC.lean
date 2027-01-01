@@ -609,6 +609,45 @@ theorem tcEval_headMoveF (G : TCOrderedGraph) (D E : ℕ)
       refine ⟨by omega, ⟨D * Nat.log 2 G.1 + E, by omega⟩,
         ⟨2 * (D * Nat.log 2 G.1 + E), by omega⟩, rfl, by simp; omega, by simp; omega⟩
 
+-- The three bound variables for a cell access hold the chunk width, index and bit offset.
+private def cellAddress {n : ℕ} (p : Fin n) : Fin 3 → Fin n :=
+  let b := Nat.log 2 n
+  fun i =>
+    if i.val = 0 then ⟨b, Nat.log_lt_self 2 p.pos.ne'⟩
+    else if i.val = 1 then ⟨p.val / b, lt_of_le_of_lt (Nat.div_le_self _ _) p.isLt⟩
+    else ⟨p.val % b, lt_of_le_of_lt (Nat.mod_le _ _) p.isLt⟩
+
+private theorem tcEval_cellAddress {R : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1)
+    (ρ : ℕ → Fin G.1) (head : ℕ) (hhead : (ρ head).val < R * Nat.log 2 G.1)
+    (body : Fin R → TCFO) :
+    tcEval G ρ (tcBase G) (existsN 3 (.and (log2F 0) (.and (finDivModF (head + 3) 0 1 2)
+      (bigOr (List.ofFn fun q : Fin R => .and (isConstF q.val 1) (body q)))))) ↔
+      have hb : 0 < Nat.log 2 G.1 := Nat.log_pos (by omega) h2
+      have hq := (Nat.div_lt_iff_lt_mul hb).mpr hhead
+      tcEval G (extendEnv (cellAddress (ρ head)) ρ) (tcBase G)
+        (body ⟨(ρ head).val / Nat.log 2 G.1, hq⟩) := by
+  have hb : 0 < Nat.log 2 G.1 := Nat.log_pos (by omega) h2
+  have hq := (Nat.div_lt_iff_lt_mul hb).mpr hhead
+  simp only [tcEval_existsN, tcEval_and, tcEval_log2F G h2, tcEval_finDivModF,
+    tcEval_bigOr, List.mem_ofFn, exists_exists_eq_and, tcEval_isConstF, extendEnv_add]
+  constructor
+  · rintro ⟨v, h0, ⟨hr, hd⟩, q, h1, hbody⟩
+    rw [h0] at hr hd
+    rw [h1, Nat.mul_comm, Nat.add_comm] at hd
+    obtain ⟨hdiv, hmod⟩ := (Nat.div_mod_unique hb).mpr ⟨hd, hr⟩
+    have hv : v = cellAddress (ρ head) := by
+      funext i
+      apply Fin.ext
+      have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+      rcases hi with rfl | rfl | rfl
+      · exact h0
+      · exact h1.trans hdiv.symm
+      · exact hmod.symm
+    have hqeq : q = ⟨(ρ head).val / Nat.log 2 G.1, hq⟩ := Fin.ext hdiv.symm
+    rwa [hv, hqeq] at hbody
+  · intro h
+    exact ⟨cellAddress (ρ head), rfl, ⟨Nat.mod_lt _ hb, Nat.div_add_mod' _ _⟩, ⟨_, hq⟩, rfl, h⟩
+
 -- Read a single work-tape cell at `head` from bit-chunks `(pres, val)`.
 def readCellF {R : ℕ} (pres val : Fin R → ℕ) (head : ℕ) (sym : Option Bool) : TCFO :=
   existsN 3 (.and (log2F 0) (.and (finDivModF (head + 3) 0 1 2)
@@ -630,80 +669,11 @@ theorem tcEval_readCellF {R : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1)
       decodeCell
         ((ρ (pres ⟨(ρ head).val / b, hq⟩)).val.testBit ((ρ head).val % b))
         ((ρ (val ⟨(ρ head).val / b, hq⟩)).val.testBit ((ρ head).val % b)) = sym := by
-  have hb : 0 < Nat.log 2 G.1 := Nat.log_pos (by omega) h2
-  have hq : (ρ head).val / Nat.log 2 G.1 < R := (Nat.div_lt_iff_lt_mul hb).mpr hhead
-  simp only [readCellF, tcEval_existsN, tcEval_and, tcEval_log2F G h2, tcEval_finDivModF,
-    tcEval_bigOr, List.mem_ofFn, exists_exists_eq_and, tcEval_isConstF]
-  constructor
-  · rintro ⟨v, h0, ⟨hrm, hdm⟩, q, hqeq, hcell⟩
-    have hv0 : (v 0).val = Nat.log 2 G.1 := by simpa [extendEnv] using h0
-    have hv1 : (v 1).val = q.val := by simpa [extendEnv] using hqeq
-    have hrm' : (v 2).val < Nat.log 2 G.1 := by simpa [extendEnv, hv0] using hrm
-    have hdm' : q.val * Nat.log 2 G.1 + (v 2).val = (ρ head).val := by
-      simpa [extendEnv, hv0, hv1] using hdm
-    have hqval : q.val = (ρ head).val / Nat.log 2 G.1 := by
-      rw [← hdm', Nat.mul_comm, Nat.mul_add_div hb, Nat.div_eq_of_lt hrm', Nat.add_zero]
-    have hrval : (v 2).val = (ρ head).val % Nat.log 2 G.1 := by
-      rw [← hdm', Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hrm']
-    have hqfin : q = ⟨(ρ head).val / Nat.log 2 G.1, hq⟩ := Fin.ext hqval
-    subst hqfin
-    have hr2 : (extendEnv v ρ 2).val = (ρ head).val % Nat.log 2 G.1 := by
-      simpa [extendEnv] using hrval
-    cases sym with
-    | none =>
-      simp only [tcEval_not, tcEval_bitF G h2, extendEnv_add, hr2] at hcell
-      have hf : (ρ (pres ⟨(ρ head).val / Nat.log 2 G.1, hq⟩)).val.testBit
-          ((ρ head).val % Nat.log 2 G.1) = false := Bool.eq_false_iff.mpr hcell
-      simp [decodeCell, hf]
-    | some bv =>
-      cases bv with
-      | false =>
-        simp only [tcEval_and, tcEval_not, tcEval_bitF G h2, extendEnv_add, hr2] at hcell
-        have hf : (ρ (val ⟨(ρ head).val / Nat.log 2 G.1, hq⟩)).val.testBit
-            ((ρ head).val % Nat.log 2 G.1) = false := Bool.eq_false_iff.mpr hcell.2
-        simp [decodeCell, hcell.1, hf]
-      | true =>
-        simp only [tcEval_and, tcEval_bitF G h2, extendEnv_add, hr2] at hcell
-        simp [decodeCell, hcell.1, hcell.2]
-  · intro hdec
-    have hblt : Nat.log 2 G.1 < G.1 := Nat.log_lt_self 2 (by omega)
-    have hqlt : (ρ head).val / Nat.log 2 G.1 < G.1 :=
-      lt_of_le_of_lt (Nat.div_le_self _ _) (ρ head).isLt
-    have hrlt : (ρ head).val % Nat.log 2 G.1 < G.1 :=
-      lt_trans (Nat.mod_lt _ hb) hblt
-    let v : Fin 3 → Fin G.1 := fun i =>
-      if i.val = 0 then ⟨Nat.log 2 G.1, hblt⟩
-      else if i.val = 1 then ⟨(ρ head).val / Nat.log 2 G.1, hqlt⟩
-      else ⟨(ρ head).val % Nat.log 2 G.1, hrlt⟩
-    refine ⟨v, by simp [extendEnv, v], ⟨by simp [extendEnv, v, Nat.mod_lt _ hb], ?_⟩,
-      ⟨(ρ head).val / Nat.log 2 G.1, hq⟩, by simp [extendEnv, v], ?_⟩
-    · have hv0 : (extendEnv v ρ 0).val = Nat.log 2 G.1 := by simp [extendEnv, v]
-      have hv1 : (extendEnv v ρ 1).val = (ρ head).val / Nat.log 2 G.1 := by simp [extendEnv, v]
-      have hv2 : (extendEnv v ρ 2).val = (ρ head).val % Nat.log 2 G.1 := by simp [extendEnv, v]
-      rw [hv0, hv1, hv2, extendEnv_add, Nat.mul_comm, Nat.div_add_mod]
-    · cases sym with
-      | none =>
-        simp only [tcEval_not, tcEval_bitF G h2, extendEnv_add]
-        simp only [decodeCell] at hdec
-        cases hp : (ρ (pres ⟨(ρ head).val / Nat.log 2 G.1, hq⟩)).val.testBit
-            ((ρ head).val % Nat.log 2 G.1) with
-        | false => simp [extendEnv, v, hp]
-        | true => rw [hp] at hdec; simp at hdec
-      | some bv =>
-        simp only [decodeCell] at hdec
-        cases hp : (ρ (pres ⟨(ρ head).val / Nat.log 2 G.1, hq⟩)).val.testBit
-            ((ρ head).val % Nat.log 2 G.1) with
-        | false => rw [hp] at hdec; simp at hdec
-        | true =>
-          rw [hp] at hdec
-          simp only [↓reduceIte, Option.some.injEq] at hdec
-          cases bv with
-          | false =>
-            simp only [tcEval_and, tcEval_not, tcEval_bitF G h2, extendEnv_add]
-            simp [extendEnv, v, hp, hdec]
-          | true =>
-            simp only [tcEval_and, tcEval_bitF G h2, extendEnv_add]
-            simp [extendEnv, v, hp, hdec]
+  rw [readCellF, tcEval_cellAddress G h2 ρ head hhead]
+  have hr : (extendEnv (cellAddress (ρ head)) ρ 2).val = (ρ head).val % Nat.log 2 G.1 := rfl
+  cases sym with
+  | none => simp [tcEval_bitF G h2, hr, decodeCell]
+  | some bv => cases bv <;> simp [tcEval_bitF G h2, hr, decodeCell]
 
 -- Single-bit update on a chunk `c -> c'` at bit index `r`.
 def updateBitF (c c' r : ℕ) : Bool → TCFO
@@ -820,55 +790,19 @@ theorem tcEval_writeCellF_iff {R : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1)
   | none =>
     simp [writeCellF, tcEval_bigAnd]
   | some sym =>
-    simp only [writeCellF, tcEval_existsN, tcEval_and, tcEval_log2F G h2, tcEval_finDivModF,
-      tcEval_bigOr, List.mem_ofFn, exists_exists_eq_and, tcEval_isConstF, tcEval_bigAnd,
-      forall_exists_index, forall_apply_eq_imp_iff]
+    rw [writeCellF, tcEval_cellAddress G h2 ρ head hhead]
+    have hr : (extendEnv (cellAddress (ρ head)) ρ 2).val = (ρ head).val % Nat.log 2 G.1 := rfl
+    have hrlt : (extendEnv (cellAddress (ρ head)) ρ 2).val < Nat.log 2 G.1 := Nat.mod_lt _ hb
+    simp only [tcEval_and, tcEval_bigAnd, List.mem_ofFn, forall_exists_index,
+      forall_apply_eq_imp_iff, tcEval_updateBitF G h2 _ _ _ _ _ hrlt, extendEnv_add, hr]
+    refine and_congr ?_ Iff.rfl
     constructor
-    · rintro ⟨v, h0, ⟨hrm, hdm⟩, q, hqeq, hother, hupdP, hupdV⟩
-      have hv0 : (v 0).val = Nat.log 2 G.1 := by simpa [extendEnv] using h0
-      have hv1 : (v 1).val = q.val := by simpa [extendEnv] using hqeq
-      have hrm' : (v 2).val < Nat.log 2 G.1 := by simpa [extendEnv, hv0] using hrm
-      have hdm' : q.val * Nat.log 2 G.1 + (v 2).val = (ρ head).val := by
-        simpa [extendEnv, hv0, hv1] using hdm
-      have hqval : q.val = (ρ head).val / Nat.log 2 G.1 := by
-        rw [← hdm', Nat.mul_comm, Nat.mul_add_div hb, Nat.div_eq_of_lt hrm', Nat.add_zero]
-      have hrval : (v 2).val = (ρ head).val % Nat.log 2 G.1 := by
-        rw [← hdm', Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hrm']
-      have hqfin : q = ⟨(ρ head).val / Nat.log 2 G.1, hq⟩ := Fin.ext hqval
-      subst hqfin
-      have hr2 : (extendEnv v ρ 2).val < Nat.log 2 G.1 := by simpa [extendEnv] using hrm'
-      rw [tcEval_updateBitF G h2 _ _ _ _ sym.isSome hr2] at hupdP
-      rw [tcEval_updateBitF G h2 _ _ _ _ (sym == some true) hr2] at hupdV
-      refine ⟨fun q₁ hne => ?_, ?_, ?_⟩
-      · have h1 := hother q₁
-        rw [ite_eq_right hne] at h1
-        simpa [extendEnv] using h1
-      · simpa [extendEnv, hrval] using hupdP
-      · simpa [extendEnv, hrval] using hupdV
-    · rintro ⟨hother, hupdP, hupdV⟩
-      have hblt : Nat.log 2 G.1 < G.1 := Nat.log_lt_self 2 (by omega)
-      have hqlt : (ρ head).val / Nat.log 2 G.1 < G.1 :=
-        lt_of_le_of_lt (Nat.div_le_self _ _) (ρ head).isLt
-      have hrlt : (ρ head).val % Nat.log 2 G.1 < G.1 := lt_trans (Nat.mod_lt _ hb) hblt
-      let v : Fin 3 → Fin G.1 := fun i =>
-        if i.val = 0 then ⟨Nat.log 2 G.1, hblt⟩
-        else if i.val = 1 then ⟨(ρ head).val / Nat.log 2 G.1, hqlt⟩
-        else ⟨(ρ head).val % Nat.log 2 G.1, hrlt⟩
-      have hr2 : (extendEnv v ρ 2).val < Nat.log 2 G.1 := by
-        simp [extendEnv, v, Nat.mod_lt _ hb]
-      refine ⟨v, by simp [extendEnv, v], ⟨by simp [extendEnv, v, Nat.mod_lt _ hb], ?_⟩,
-        ⟨(ρ head).val / Nat.log 2 G.1, hq⟩, by simp [extendEnv, v], fun q₁ => ?_, ?_, ?_⟩
-      · have hv0 : (extendEnv v ρ 0).val = Nat.log 2 G.1 := by simp [extendEnv, v]
-        have hv1 : (extendEnv v ρ 1).val = (ρ head).val / Nat.log 2 G.1 := by simp [extendEnv, v]
-        have hv2 : (extendEnv v ρ 2).val = (ρ head).val % Nat.log 2 G.1 := by simp [extendEnv, v]
-        rw [hv0, hv1, hv2, extendEnv_add, Nat.mul_comm, Nat.div_add_mod]
-      · by_cases hne : q₁ = ⟨(ρ head).val / Nat.log 2 G.1, hq⟩
-        · rw [ite_eq_left hne]; simp
-        · rw [ite_eq_right hne]; simpa [extendEnv] using hother q₁ hne
-      · rw [tcEval_updateBitF G h2 _ _ _ _ sym.isSome hr2]
-        simpa [extendEnv, v] using hupdP
-      · rw [tcEval_updateBitF G h2 _ _ _ _ (sym == some true) hr2]
-        simpa [extendEnv, v] using hupdV
+    · intro h q hne
+      simpa [hne] using h q
+    · intro h q
+      by_cases heq : q = ⟨(ρ head).val / Nat.log 2 G.1, hq⟩
+      · simp [heq]
+      · simpa [heq] using h q heq
 
 -- Full configuration formulas for a fixed NTM `M` and parameters `D, E, R`.
 
@@ -1025,61 +959,44 @@ private theorem encodeWinCfg_idxHead {G : TCOrderedGraph} {D E R : ℕ}
   rw [ite_eq_right (by omega), dite_eq_right (by omega), dite_eq_left (by omega)]
   simp
 
+-- Pack one projection of the tape (presence or value), padding the last chunk with zeros.
+private def tapeChunk {n : ℕ} (b q : ℕ) (bit : Option Bool → Bool)
+    (tape : Fin n → Option Bool) : ℕ :=
+  Nat.ofBits fun r : Fin b =>
+    if h : q * b + r.val < n then bit (tape ⟨q * b + r.val, h⟩) else false
+
+-- In either block of chunks, the offset recovers both the tape and the chunk index.
+private theorem chunkOffset {R : ℕ} (base : ℕ) (i : Fin k) (q : Fin R) :
+    let idx := base + i.val * R + q.val
+    idx < base + k * R ∧ (idx - base) / R = i.val ∧ (idx - base) % R = q.val := by
+  dsimp only
+  rw [Nat.add_assoc, Nat.add_sub_cancel_left, Nat.mul_comm i.val, Nat.add_comm (R * i.val)]
+  exact ⟨Nat.add_lt_add_left (finProdFinEquiv (i, q)).isLt _,
+    (Nat.div_mod_unique q.pos).mpr ⟨rfl, q.isLt⟩⟩
+
 private theorem encodeWinCfg_idxPres {G : TCOrderedGraph} {D E R : ℕ}
     (w : WinCfg k State (bitEncode G).length (D * Nat.log 2 G.1 + E))
     (h2 : 2 ≤ G.1) (hCtrl : Fintype.card (Option State × Option Bool) < G.1)
     (h2S : 2 * (D * Nat.log 2 G.1 + E) + 1 < G.1) (i : Fin k) (q : Fin R) :
     (encodeWinCfg w h2 hCtrl h2S (idxPres k R i q)).val =
-      Nat.ofBits (fun r : Fin (Nat.log 2 G.1) =>
-        if hu : q.val * Nat.log 2 G.1 + r.val < 2 * (D * Nat.log 2 G.1 + E) + 1 then
-          (w.workTape i ⟨q.val * Nat.log 2 G.1 + r.val, hu⟩).isSome
-        else false) := by
-  have hR : 0 < R := Nat.lt_of_le_of_lt (Nat.zero_le _) q.isLt
-  have hlt : i.val * R + q.val < k * R := by
-    calc i.val * R + q.val < i.val * R + R := Nat.add_lt_add_left q.isLt _
-      _ = (i.val + 1) * R := (Nat.add_one_mul _ _).symm
-      _ ≤ k * R := Nat.mul_le_mul_right R i.isLt
+      tapeChunk (Nat.log 2 G.1) q.val Option.isSome (w.workTape i) := by
+  obtain ⟨hlt, hdiv, hmod⟩ := chunkOffset (4 + k) i q
   simp only [encodeWinCfg, idxPres]
   rw [ite_eq_right (by omega), dite_eq_right (by omega), dite_eq_right (by omega),
-    dite_eq_left (by omega)]
-  have hoff : 4 + k + i.val * R + q.val - (4 + k) = i.val * R + q.val := by omega
-  have hdiv : (i.val * R + q.val) / R = i.val := by
-    rw [Nat.mul_comm, Nat.mul_add_div hR, Nat.div_eq_of_lt q.isLt, Nat.add_zero]
-  have hmod : (i.val * R + q.val) % R = q.val := by
-    rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt q.isLt]
-  dsimp only
-  simp only [hoff, hmod]
-  congr 1; funext r
-  have : (⟨(i.val * R + q.val) / R, by omega⟩ : Fin k) = i := Fin.ext hdiv
-  rw [this]
+    dite_eq_left hlt]
+  simp only [tapeChunk, hdiv, hmod]
 
 private theorem encodeWinCfg_idxVal {G : TCOrderedGraph} {D E R : ℕ}
     (w : WinCfg k State (bitEncode G).length (D * Nat.log 2 G.1 + E))
     (h2 : 2 ≤ G.1) (hCtrl : Fintype.card (Option State × Option Bool) < G.1)
     (h2S : 2 * (D * Nat.log 2 G.1 + E) + 1 < G.1) (i : Fin k) (q : Fin R) :
     (encodeWinCfg w h2 hCtrl h2S (idxVal k R i q)).val =
-      Nat.ofBits (fun r : Fin (Nat.log 2 G.1) =>
-        if hu : q.val * Nat.log 2 G.1 + r.val < 2 * (D * Nat.log 2 G.1 + E) + 1 then
-          (w.workTape i ⟨q.val * Nat.log 2 G.1 + r.val, hu⟩ == some true)
-        else false) := by
-  have hR : 0 < R := Nat.lt_of_le_of_lt (Nat.zero_le _) q.isLt
-  have hlt : i.val * R + q.val < k * R := by
-    calc i.val * R + q.val < i.val * R + R := Nat.add_lt_add_left q.isLt _
-      _ = (i.val + 1) * R := (Nat.add_one_mul _ _).symm
-      _ ≤ k * R := Nat.mul_le_mul_right R i.isLt
+      tapeChunk (Nat.log 2 G.1) q.val (· == some true) (w.workTape i) := by
+  obtain ⟨-, hdiv, hmod⟩ := chunkOffset (4 + k + k * R) i q
   simp only [encodeWinCfg, idxVal]
   rw [ite_eq_right (by omega), dite_eq_right (by omega), dite_eq_right (by omega),
     dite_eq_right (by omega)]
-  have hoff : 4 + k + k * R + i.val * R + q.val - (4 + k + k * R) = i.val * R + q.val := by omega
-  have hdiv : (i.val * R + q.val) / R = i.val := by
-    rw [Nat.mul_comm, Nat.mul_add_div hR, Nat.div_eq_of_lt q.isLt, Nat.add_zero]
-  have hmod : (i.val * R + q.val) % R = q.val := by
-    rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt q.isLt]
-  dsimp only
-  simp only [hoff, hmod]
-  congr 1; funext r
-  have : (⟨(i.val * R + q.val) / R, by omega⟩ : Fin k) = i := Fin.ext hdiv
-  rw [this]
+  simp only [tapeChunk, hdiv, hmod]
 
 private theorem encodesCfg_encodeWinCfg {G : TCOrderedGraph} {D E R : ℕ}
     (w : WinCfg k State (bitEncode G).length (D * Nat.log 2 G.1 + E))
@@ -1098,18 +1015,40 @@ private theorem encodesCfg_encodeWinCfg {G : TCOrderedGraph} {D E R : ℕ}
     rw [hin, tupleVal_ofNatTuple]
   · dsimp only
     have hb : 0 < Nat.log 2 G.1 := Nat.log_pos (by omega) (by omega)
-    have hq : u.val / Nat.log 2 G.1 < R :=
-      (Nat.div_lt_iff_lt_mul hb).mpr (lt_of_lt_of_le u.isLt hRB)
-    rw [encodeWinCfg_idxPres, encodeWinCfg_idxVal, Nat.testBit_ofBits, Nat.testBit_ofBits]
-    have hrm : u.val % Nat.log 2 G.1 < Nat.log 2 G.1 := Nat.mod_lt _ hb
-    have hdm : u.val / Nat.log 2 G.1 * Nat.log 2 G.1 + u.val % Nat.log 2 G.1 = u.val := by
-      rw [Nat.mul_comm, Nat.div_add_mod]
-    simp only [hrm, ↓reduceDIte, hdm, u.isLt]
-    have hu : (⟨u.val, u.isLt⟩ : Fin (2 * (D * Nat.log 2 G.1 + E) + 1)) = u := Fin.ext rfl
-    rw [hu]
+    simp only [encodeWinCfg_idxPres, encodeWinCfg_idxVal, tapeChunk, Nat.testBit_ofBits,
+      Nat.mod_lt _ hb, ↓reduceDIte, Nat.div_add_mod', u.isLt, Fin.eta]
     cases w.workTape i u with
     | none => rfl
     | some bv => cases bv <;> rfl
+
+private theorem tapeChunk_write {n b : ℕ} (hb : 0 < b) {t t' : Fin n → Option Bool}
+    {p : Fin n} {sym : Option Bool} (ht : ∀ u, t' u = if u = p then sym else t u)
+    (bit : Option Bool → Bool) :
+    (∀ q, q ≠ p.val / b → tapeChunk b q bit t = tapeChunk b q bit t') ∧
+    (∀ j, (tapeChunk b (p.val / b) bit t').testBit j =
+      if j = p.val % b then bit sym else (tapeChunk b (p.val / b) bit t).testBit j) := by
+  have hbit (q j : ℕ) : (tapeChunk b q bit t').testBit j =
+      if q = p.val / b ∧ j = p.val % b then bit sym else (tapeChunk b q bit t).testBit j := by
+    simp only [tapeChunk, Nat.testBit_ofBits]
+    by_cases h : q = p.val / b ∧ j = p.val % b
+    · obtain ⟨rfl, rfl⟩ := h
+      simp [Nat.mod_lt _ hb, Nat.div_add_mod', ht]
+    rw [ite_eq_right h]
+    split_ifs with hj hu
+    · have hne : (⟨q * b + j, hu⟩ : Fin n) ≠ p := by
+        intro heq
+        have hval : q * b + j = p.val := congrArg Fin.val heq
+        rw [Nat.mul_comm, Nat.add_comm] at hval
+        obtain ⟨hd, hm⟩ := (Nat.div_mod_unique hb).mpr ⟨hval, hj⟩
+        exact h ⟨hd.symm, hm.symm⟩
+      rw [ht, ite_eq_right hne]
+    · rfl
+    · rfl
+  constructor
+  · intro q hq
+    exact Nat.eq_of_testBit_eq fun j => by simp [hbit, hq]
+  · intro j
+    simp [hbit]
 
 -- Main simulation equivalence on large canonical graphs (`N₀ ≤ G.1`).
 
@@ -1174,106 +1113,20 @@ theorem tcEval_bigGraphSimF (M : MultiTapeNTM k Bool State) (D E R : ℕ)
         have hhd : (v₁ (idxHead k R i)).val = (w₁.workPos i).val := he1.2.2.1 i
         simp only [tcBodyEnv_left, tcBodyEnv_right, hhd]
         have hb : 0 < Nat.log 2 G.1 := Nat.log_pos (by omega) h2
-        have hq : (w₁.workPos i).val / Nat.log 2 G.1 < R :=
-          (Nat.div_lt_iff_lt_mul hb).mpr (lt_of_lt_of_le (w₁.workPos i).isLt hRB)
         cases hw : (a.workTapes i).1 with
         | none =>
-          intro q'
-          have htap : ∀ u, w₂.workTape i u = w₁.workTape i u := fun u => by
+          have ht : w₂.workTape i = w₁.workTape i := by
+            funext u
             rw [ht₂ i u, hw]; split_ifs <;> rfl
-          refine ⟨Fin.ext ?_, Fin.ext ?_⟩
-          · simp only [v₁, v₂, encodeWinCfg_idxPres]
-            congr 1; funext r; split_ifs with hu <;> simp [htap]
-          · simp only [v₁, v₂, encodeWinCfg_idxVal]
-            congr 1; funext r; split_ifs with hu <;> simp [htap]
+          simp only [v₁, v₂, Fin.ext_iff, encodeWinCfg_idxPres, encodeWinCfg_idxVal, ht,
+            and_self, implies_true]
         | some sym =>
-          refine ⟨fun q₁ hne => ⟨Fin.ext ?_, Fin.ext ?_⟩, fun j => ?_, fun j => ?_⟩
-          · simp only [v₁, v₂, encodeWinCfg_idxPres]
-            congr 1; funext r
-            split_ifs with hu
-            · have huNe : (⟨q₁.val * Nat.log 2 G.1 + r.val, hu⟩ : Fin (2 * S + 1)) ≠
-                  w₁.workPos i := by
-                intro heq
-                have hval : q₁.val * Nat.log 2 G.1 + r.val = (w₁.workPos i).val :=
-                  congrArg Fin.val heq
-                have : q₁.val = (w₁.workPos i).val / Nat.log 2 G.1 := by
-                  rw [← hval, Nat.mul_comm, Nat.mul_add_div hb, Nat.div_eq_of_lt r.isLt,
-                    Nat.add_zero]
-                exact hne (Fin.ext this)
-              rw [ht₂ i _, ite_eq_right huNe]
-            · rfl
-          · simp only [v₁, v₂, encodeWinCfg_idxVal]
-            congr 1; funext r
-            split_ifs with hu
-            · have huNe : (⟨q₁.val * Nat.log 2 G.1 + r.val, hu⟩ : Fin (2 * S + 1)) ≠
-                  w₁.workPos i := by
-                intro heq
-                have hval : q₁.val * Nat.log 2 G.1 + r.val = (w₁.workPos i).val :=
-                  congrArg Fin.val heq
-                have : q₁.val = (w₁.workPos i).val / Nat.log 2 G.1 := by
-                  rw [← hval, Nat.mul_comm, Nat.mul_add_div hb, Nat.div_eq_of_lt r.isLt,
-                    Nat.add_zero]
-                exact hne (Fin.ext this)
-              rw [ht₂ i _, ite_eq_right huNe]
-            · rfl
-          · simp only [v₁, v₂, encodeWinCfg_idxPres, Nat.testBit_ofBits]
-            by_cases hjb : j < Nat.log 2 G.1
-            · simp only [hjb, ↓reduceDIte]
-              by_cases hjr : j = (w₁.workPos i).val % Nat.log 2 G.1
-              · subst hjr
-                have hdm : (w₁.workPos i).val / Nat.log 2 G.1 * Nat.log 2 G.1 +
-                    (w₁.workPos i).val % Nat.log 2 G.1 = (w₁.workPos i).val := by
-                  rw [Nat.mul_comm, Nat.div_add_mod]
-                have hlt : (w₁.workPos i).val < 2 * (D * Nat.log 2 G.1 + E) + 1 :=
-                  (w₁.workPos i).isLt
-                simp only [hdm, ↓reduceIte]
-                rw [dite_eq_left hlt]
-                have hfin : (⟨(w₁.workPos i).val, hlt⟩ : Fin (2 * S + 1)) = w₁.workPos i :=
-                  Fin.ext rfl
-                rw [hfin, ht₂ i (w₁.workPos i), ite_eq_left rfl, hw]; rfl
-              · rw [ite_eq_right hjr]
-                split_ifs with hu
-                · have huNe : (⟨(w₁.workPos i).val / Nat.log 2 G.1 * Nat.log 2 G.1 + j, hu⟩ :
-                      Fin (2 * S + 1)) ≠ w₁.workPos i := by
-                    intro heq
-                    have hval : (w₁.workPos i).val / Nat.log 2 G.1 * Nat.log 2 G.1 + j =
-                        (w₁.workPos i).val := congrArg Fin.val heq
-                    have : j = (w₁.workPos i).val % Nat.log 2 G.1 := by
-                      rw [← hval, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hjb]
-                    exact hjr this
-                  rw [ht₂ i _, ite_eq_right huNe]
-                · rfl
-            · simp [hjb, ite_eq_right (show j ≠ (w₁.workPos i).val % Nat.log 2 G.1 by
-                have := Nat.mod_lt (w₁.workPos i).val hb; omega)]
-          · simp only [v₁, v₂, encodeWinCfg_idxVal, Nat.testBit_ofBits]
-            by_cases hjb : j < Nat.log 2 G.1
-            · simp only [hjb, ↓reduceDIte]
-              by_cases hjr : j = (w₁.workPos i).val % Nat.log 2 G.1
-              · subst hjr
-                have hdm : (w₁.workPos i).val / Nat.log 2 G.1 * Nat.log 2 G.1 +
-                    (w₁.workPos i).val % Nat.log 2 G.1 = (w₁.workPos i).val := by
-                  rw [Nat.mul_comm, Nat.div_add_mod]
-                have hlt : (w₁.workPos i).val < 2 * (D * Nat.log 2 G.1 + E) + 1 :=
-                  (w₁.workPos i).isLt
-                simp only [hdm, ↓reduceIte]
-                rw [dite_eq_left hlt]
-                have hfin : (⟨(w₁.workPos i).val, hlt⟩ : Fin (2 * S + 1)) = w₁.workPos i :=
-                  Fin.ext rfl
-                rw [hfin, ht₂ i (w₁.workPos i), ite_eq_left rfl, hw]; rfl
-              · rw [ite_eq_right hjr]
-                split_ifs with hu
-                · have huNe : (⟨(w₁.workPos i).val / Nat.log 2 G.1 * Nat.log 2 G.1 + j, hu⟩ :
-                      Fin (2 * S + 1)) ≠ w₁.workPos i := by
-                    intro heq
-                    have hval : (w₁.workPos i).val / Nat.log 2 G.1 * Nat.log 2 G.1 + j =
-                        (w₁.workPos i).val := congrArg Fin.val heq
-                    have : j = (w₁.workPos i).val % Nat.log 2 G.1 := by
-                      rw [← hval, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hjb]
-                    exact hjr this
-                  rw [ht₂ i _, ite_eq_right huNe]
-                · rfl
-            · simp [hjb, ite_eq_right (show j ≠ (w₁.workPos i).val % Nat.log 2 G.1 by
-                have := Nat.mod_lt (w₁.workPos i).val hb; omega)]
+          have ht : ∀ u, w₂.workTape i u = if u = w₁.workPos i then sym else w₁.workTape i u :=
+            fun u => by rw [ht₂ i u, hw, Option.getD_some]
+          obtain ⟨hPres, hPresBit⟩ := tapeChunk_write hb ht Option.isSome
+          obtain ⟨hVal, hValBit⟩ := tapeChunk_write hb ht (· == some true)
+          simp only [v₁, v₂, Ne, Fin.ext_iff, encodeWinCfg_idxPres, encodeWinCfg_idxVal]
+          exact ⟨fun q hne => ⟨hPres q.val hne, hVal q.val hne⟩, hPresBit, hValBit⟩
   -- Backward step lemma on any `EncodesCfg`-related tuples.
   have hStepBwd : ∀ (ρ' : ℕ → Fin G.1) (v₁ v₂ : Fin (cfgArity k R) → Fin G.1)
       (w₁ : WinCfg k State (bitEncode G).length S),
@@ -1455,17 +1308,10 @@ theorem tcEval_bigGraphSimF (M : MultiTapeNTM k Bool State) (D E R : ℕ)
           (idxIn k R 2)).val = 1 := by
         rw [encodeWinCfg_idxIn _ _ _ _ h1cube, htuple1]; rfl
       refine ⟨encodeWinCfg_idxCtrl _ h2 hCtrl h2S, by simp [vInit, h0], by simp [vInit, h1],
-        h2', fun i => encodeWinCfg_idxHead _ h2 hCtrl h2S i, fun i q => ⟨?_, ?_⟩⟩
-      · rw [encodeWinCfg_idxPres]
-        apply Nat.eq_of_testBit_eq
-        intro j
-        rw [Nat.testBit_ofBits, Nat.zero_testBit]
-        split_ifs <;> rfl
-      · rw [encodeWinCfg_idxVal]
-        apply Nat.eq_of_testBit_eq
-        intro j
-        rw [Nat.testBit_ofBits, Nat.zero_testBit]
-        split_ifs <;> rfl
+        h2', fun i => encodeWinCfg_idxHead _ h2 hCtrl h2S i, fun i q => ?_⟩
+      rw [encodeWinCfg_idxPres, encodeWinCfg_idxVal]
+      constructor <;> apply Nat.eq_of_testBit_eq <;> intro j <;>
+        rw [tapeChunk, Nat.testBit_ofBits, Nat.zero_testBit] <;> split_ifs <;> rfl
     · simp only [cfgAcceptF, tcEval_isConstF, extendEnv_lt]
       rw [encodeWinCfg_idxCtrl, hacc.1, hacc.2]
     · have hstart : (fun i : Fin (cfgArity k R) =>

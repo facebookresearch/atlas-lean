@@ -6,14 +6,6 @@ Let $Q>0$ be the thermal energy supplied to the station and $G_{\rm net}>0$ the 
 
 If $h$ is the numerical heat rate in kJ per net kWh, then $\eta_{\rm net}=3600/h$, since one kilowatt-hour is 3600 kJ. If heat rate is quoted in Btu/kWh, the numerical conversion is approximately 3412 instead. A heat rate is not a percentage; the numerical reciprocal without the unit conversion would be wrong.
 
-## Depends on
-
-- [Gross and net electricity generation](gross-and-net-generation.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - U.S. Energy Information Administration, [*What is the efficiency of different types of power plants?*](https://www.eia.gov/tools/faqs/faq.php?id=107&t=3), the heat-rate and efficiency conversion.

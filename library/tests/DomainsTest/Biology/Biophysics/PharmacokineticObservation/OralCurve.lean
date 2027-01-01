@@ -29,6 +29,6 @@ example : (1:ℝ) * 10 * 1 * (Real.exp (-(10 / 5) * 1) - Real.exp (-1 * 1)) /
     (1 * 10 * (10 / 5) * (Real.exp (-1 * 1) - Real.exp (-(10 / 5) * 1)) *
       (1 / (10 / 5))) / (5 * (10 / 5 - 1)) :=
   (oral_flip_flop (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1
 
 end MathlibExtTest.Biology.Biophysics.PharmacokineticObservation.OralCurve

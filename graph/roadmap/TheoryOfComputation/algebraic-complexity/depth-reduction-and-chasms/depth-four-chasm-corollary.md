@@ -1,6 +1,6 @@
 # The depth-four chasm: strong depth-four bounds separate VP from VNP
 
-Let $\{f_n\}$ be a family in $\mathrm{VNP}$ with $\deg f_n = d_n$ and $n^{\Omega(1)} \le d_n \le n^{O(1)}$. If every homogeneous $\Sigma\Pi^{[O(\sqrt{d_n})]}\Sigma\Pi^{[\sqrt{d_n}]}$ circuit computing $f_n$ has size $n^{\omega(\sqrt{d_n})}$, then $\{f_n\} \notin \mathrm{VP}$ and hence $\mathrm{VP} \ne \mathrm{VNP}$.
+Let $\{f_n\}$ be a family of homogeneous polynomials in $\mathrm{VNP}$ with $\deg f_n = d_n$ and $n^{\Omega(1)} \le d_n \le n^{O(1)}$. If every homogeneous $\Sigma\Pi^{[O(\sqrt{d_n})]}\Sigma\Pi^{[\sqrt{d_n}]}$ circuit computing $f_n$ has size $n^{\omega(\sqrt{d_n})}$, then $\{f_n\} \notin \mathrm{VP}$ and hence $\mathrm{VP} \ne \mathrm{VNP}$. Homogeneity is needed: $1 + x_1^n$ is in $\mathrm{VP}$, but no homogeneous circuit computes it, so it satisfies the size hypothesis vacuously.
 
 ## Proof sketch
 

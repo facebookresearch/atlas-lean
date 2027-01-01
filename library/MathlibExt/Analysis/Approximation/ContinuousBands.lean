@@ -50,7 +50,7 @@ private lemma lower_sc (hb : ∀ x, |f x| ≤ M) : LowerSemicontinuous fun x ↦
   exact hat.trans_le (le_liminf_of_le (isCoboundedUnder_ge_of_le (𝓝 y) fun z ↦ (abs_le.mp (hb z)).2)
     (hy.mono fun _ hz ↦ hz.le))
 
-private lemma select_interval [NormalSpace X] [ParacompactSpace X] {a b : X → ℝ}
+theorem select_interval [NormalSpace X] [ParacompactSpace X] {a b : X → ℝ}
     (ha : UpperSemicontinuous a) (hb : LowerSemicontinuous b) (hle : ∀ x, a x ≤ b x) :
     ∃ g : C(X, ℝ), ∀ x, g x ∈ Icc (a x) (b x) := by
   have hemi : LowerHemicontinuous fun x ↦ Icc (a x) (b x) := by

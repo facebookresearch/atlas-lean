@@ -39,6 +39,7 @@ public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.RingTheory.Adjoin.Basic
 public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.RingTheory.Noetherian.Defs
+import Mathlib.Algebra.Module.SnakeLemma
 import Mathlib.Algebra.Polynomial.Laurent
 import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 import Mathlib.RingTheory.Finiteness.Basic
@@ -305,79 +306,6 @@ variable {R : Type*} [CommRing R] {K0 K1 E0 E1 S0 S1 : Type*}
     (dK : K0 →ₗ[R] K1) (dE : E0 →ₗ[R] E1) (dS : S0 →ₗ[R] S1)
     (i0 : K0 →ₗ[R] E0) (i1 : K1 →ₗ[R] E1) (p0 : E0 →ₗ[R] S0) (p1 : E1 →ₗ[R] S1)
 
-/-- The connecting map of the snake lemma embeds `ker dS` into `coker dK` when
-`ker dE = 0`. -/
-private theorem exists_injective_linearMap
-    (hi : dE ∘ₗ i0 = i1 ∘ₗ dK) (hp : dS ∘ₗ p0 = p1 ∘ₗ dE)
-    (hi1 : Function.Injective i1) (hp0 : Function.Surjective p0)
-    (hex0 : LinearMap.range i0 = LinearMap.ker p0)
-    (hex1 : LinearMap.range i1 = LinearMap.ker p1) (hE : LinearMap.ker dE = ⊥) :
-    ∃ δ : LinearMap.ker dS →ₗ[R] (K1 ⧸ LinearMap.range dK), Function.Injective δ := by
-  classical
-  have step : ∀ s : LinearMap.ker dS, ∃ k : K1, ∃ e : E0, p0 e = s ∧ dE e = i1 k := by
-    intro s
-    obtain ⟨e, he⟩ := hp0 s
-    have : dE e ∈ LinearMap.ker p1 := by
-      rw [LinearMap.mem_ker, ← LinearMap.comp_apply, ← hp, LinearMap.comp_apply, he]
-      exact s.2
-    rw [← hex1] at this
-    obtain ⟨k, hk⟩ := this
-    exact ⟨k, e, he, hk.symm⟩
-  choose kOf eOf hpe hde using step
-  have well : ∀ (s : LinearMap.ker dS) (k : K1) (e : E0), p0 e = s → dE e = i1 k →
-      (Submodule.Quotient.mk k : K1 ⧸ LinearMap.range dK) =
-        Submodule.Quotient.mk (kOf s) := by
-    intro s k e he hde'
-    have hdiff : e - eOf s ∈ LinearMap.ker p0 := by
-      rw [LinearMap.mem_ker, map_sub, he, hpe, sub_self]
-    rw [← hex0] at hdiff
-    obtain ⟨x, hx⟩ := hdiff
-    rw [Submodule.Quotient.eq]
-    refine ⟨x, hi1 ?_⟩
-    have h1 : i1 (dK x) = dE (i0 x) := (LinearMap.congr_fun hi x).symm
-    rw [h1, hx, map_sub, hde', hde, map_sub]
-  refine ⟨
-    { toFun := fun s => Submodule.Quotient.mk (kOf s)
-      map_add' := ?_
-      map_smul' := ?_ }, ?_⟩
-  · intro s t
-    change (Submodule.Quotient.mk (kOf (s + t)) : K1 ⧸ LinearMap.range dK)
-      = Submodule.Quotient.mk (kOf s) + Submodule.Quotient.mk (kOf t)
-    rw [← Submodule.Quotient.mk_add]
-    exact (well (s + t) (kOf s + kOf t) (eOf s + eOf t)
-      (by rw [map_add, hpe, hpe]; rfl) (by rw [map_add, hde, hde, map_add])).symm
-  · intro r s
-    change (Submodule.Quotient.mk (kOf (r • s)) : K1 ⧸ LinearMap.range dK) =
-      r • Submodule.Quotient.mk (kOf s)
-    rw [← Submodule.Quotient.mk_smul]
-    exact (well (r • s) (r • kOf s) (r • eOf s)
-      (by rw [map_smul, hpe]; rfl) (by rw [map_smul, hde, map_smul])).symm
-  · intro s t hst
-    have key : ∀ s : LinearMap.ker dS,
-        (Submodule.Quotient.mk (kOf s) : K1 ⧸ LinearMap.range dK) = 0 → s = 0 := by
-      intro s hs
-      rw [Submodule.Quotient.mk_eq_zero] at hs
-      obtain ⟨x, hx⟩ := hs
-      have : eOf s - i0 x ∈ LinearMap.ker dE := by
-        have h2 : dE (i0 x) = i1 (dK x) := LinearMap.congr_fun hi x
-        rw [LinearMap.mem_ker, map_sub, hde, ← hx, h2, sub_self]
-      rw [hE, Submodule.mem_bot, sub_eq_zero] at this
-      apply Subtype.ext
-      rw [← hpe s, this]
-      have : p0 (i0 x) = 0 := by
-        have hmem : i0 x ∈ LinearMap.ker p0 := by
-          rw [← hex0]; exact LinearMap.mem_range_self _ _
-        exact hmem
-      rw [this]; rfl
-    have hsub : (Submodule.Quotient.mk (kOf (s - t)) : K1 ⧸ LinearMap.range dK)
-        = Submodule.Quotient.mk (kOf s) - Submodule.Quotient.mk (kOf t) := by
-      rw [← Submodule.Quotient.mk_sub]
-      exact (well (s - t) (kOf s - kOf t) (eOf s - eOf t)
-        (by rw [map_sub, hpe, hpe]; rfl) (by rw [map_sub, hde, hde, map_sub])).symm
-    have h0 : (Submodule.Quotient.mk (kOf (s - t)) : K1 ⧸ LinearMap.range dK) = 0 := by
-      rw [hsub]; exact sub_eq_zero.mpr hst
-    exact sub_eq_zero.mp (key (s - t) h0)
-
 private theorem finite_ker [IsNoetherianRing R]
     (hi : dE ∘ₗ i0 = i1 ∘ₗ dK) (hp : dS ∘ₗ p0 = p1 ∘ₗ dE)
     (hi1 : Function.Injective i1) (hp0 : Function.Surjective p0)
@@ -385,9 +313,14 @@ private theorem finite_ker [IsNoetherianRing R]
     (hex1 : LinearMap.range i1 = LinearMap.ker p1) (hE : LinearMap.ker dE = ⊥)
     [Module.Finite R (K1 ⧸ LinearMap.range dK)] :
     Module.Finite R (LinearMap.ker dS) := by
-  obtain ⟨δ, hδ⟩ :=
-    exists_injective_linearMap dK dE dS i0 i1 p0 p1 hi hp hi1 hp0 hex0 hex1 hE
-  exact Module.Finite.of_injective δ hδ
+  have hδ := SnakeLemma.exact_δ'_right dK dE dS
+    i0 p0 (LinearMap.exact_iff.mpr hex0.symm) i1 p1 (LinearMap.exact_iff.mpr hex1.symm)
+    hi.symm hp.symm (0 : R →ₗ[R] E0)
+    ((LinearMap.exact_zero_iff_injective R dE).mpr (LinearMap.ker_eq_bot.mp hE))
+    (LinearMap.ker dS).subtype dS.exact_subtype_ker_map
+    (LinearMap.range dK).mkQ dK.exact_map_mkQ_range
+    hp0 hi1 0 (by simp) (LinearMap.ker dS).subtype_injective
+  exact Module.Finite.of_injective _ ((LinearMap.exact_zero_iff_injective R _).mp hδ)
 
 end Snake
 

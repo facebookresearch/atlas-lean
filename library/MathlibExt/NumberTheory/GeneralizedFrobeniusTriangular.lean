@@ -160,6 +160,9 @@ private theorem frobeniusRepCount_cons {k : ℕ} (a : ℕ) (ha : 0 < a) (b : Fin
   exact Finset.sum_congr rfl fun j _ =>
     (Fin.cons_right_injective (α := fun _ : Fin (k + 1) => ℕ) j).encard_image (tails j)
 
+private theorem triangular_pos {n : ℕ} (hn : 1 ≤ n) : 0 < n * (n + 1) / 2 :=
+  Nat.div_pos (le_trans (by omega : 2 ≤ n + 1) (Nat.le_mul_of_pos_left _ hn)) (by decide)
+
 /-- **Splitting off the first generator of the reduced triangular triple.** For a natural number
 $r$ write $t_r = r(r+1)/2$, and for an integer $m$ and natural numbers $a_1, \dots, a_k$ let
 $d(m; a_1, \dots, a_k)$ be the number of representations of $m$ by $(a_1, \dots, a_k)$. Let
@@ -177,10 +180,7 @@ theorem frobeniusRepCount_triangular_reduced_eq_sum (n : ℕ) (hn : 1 ≤ n) (m 
       ∑ j ∈ Finset.range (m / t n + 1),
         frobeniusRepCount ![t (n + 1) / d₁, t (n + 2) / d₁] ((m : ℤ) - j * t n) := by
   intro t d₁
-  have ht : 0 < t n := Nat.div_pos (by
-    calc
-      2 ≤ n + 1 := by omega
-      _ ≤ n * (n + 1) := Nat.le_mul_of_pos_left _ hn) (by decide)
+  have ht : 0 < t n := triangular_pos hn
   exact frobeniusRepCount_cons (t n) ht ![t (n + 1) / d₁, t (n + 2) / d₁] m
 
 namespace frobeniusRepCount_pair_sub_ge
@@ -480,10 +480,7 @@ private theorem triangular_count_eq_sum_cutoffs (n x y L : ℕ) (hn : 1 ≤ n)
   let m : ℤ := G x + y * c
   change 0 < a ∧ 0 < b ∧ a ∣ c ∧ (∀ r, IsGenFrobeniusNumber ![a, b] r (G r)) at h
   obtain ⟨ha, hb, hc, hG⟩ := h
-  have hc' : 0 < c := Nat.div_pos (by
-    calc
-      2 ≤ n + 1 := by omega
-      _ ≤ n * (n + 1) := Nat.le_mul_of_pos_left _ hn) (by decide)
+  have hc' : 0 < c := triangular_pos hn
   let M := if 0 ≤ m then m.toNat / c + 1 else 0
   let f (j : ℕ) := frobeniusRepCount ![a, b] (m - j * c)
   have hslice (j : ℕ) : f j =
@@ -628,6 +625,18 @@ private theorem triangular_odd_factors (p : ℕ) :
   refine ⟨rfl, (reduceCoprimePair (by omega) hab).1, (reduceCoprimePair (by omega) hab).2, hab, ?_⟩
   rw [Nat.gcd_mul_right, hab.gcd_eq_one, one_mul]
 
+-- Cancel the common generator from the difference of two shifted pair cutoffs.
+private theorem pair_cutoff_shift_iff {a c u : ℕ} (b x y j q : ℕ) (ha : 0 < a) (hc : c = a * u) :
+    let G (r : ℕ) : ℤ := ((r : ℤ) + 1) * a * b - a - b
+    G q < G x + ((y : ℤ) - j) * c ↔ 0 < ((x : ℤ) - q) * b + ((y : ℤ) - j) * u := by
+  intro G
+  have hmul : G x + ((y : ℤ) - j) * c - G q =
+      (a : ℤ) * (((x : ℤ) - q) * b + ((y : ℤ) - j) * u) := by
+    rw [hc, Nat.cast_mul]
+    dsimp only [G]
+    ring
+  rw [← sub_pos, hmul, mul_pos_iff_of_pos_left (by exact_mod_cast ha : (0 : ℤ) < a)]
+
 private theorem cutoff_even_iff (p k δ x y j q : ℕ) (hδ : δ ≤ 1)
     (hy : 2 * x + y = 2 * k + δ) (h₁ : 3 * x ≤ p)
     (h₂ : 3 * (k + δ) ≤ p + 2) :
@@ -691,6 +700,15 @@ private theorem cutoff_odd_iff (b k δ x y j q : ℕ) (hδ : δ ≤ 1) (hb : 2 �
         linarith
     exact iff_of_false hn (by omega)
 
+private theorem pos_of_triangularFrobeniusBound_lt {n s : ℕ}
+    (hn : triangularFrobeniusBound n s < n) : 1 ≤ n := by
+  rcases n with _ | n
+  · have hroot : 1 ≤ (s + 1).sqrt := Nat.le_sqrt.mpr (by omega)
+    simp only [triangularFrobeniusBound, ite_eq_left (by decide : Even (0 : ℕ)),
+      Nat.cast_zero] at hn
+    omega
+  · exact Nat.succ_pos n
+
 /-- **Representation count of the reduced triangular triple at a shifted Frobenius number.** For a
 natural number $r$ write $t_r = r(r+1)/2$. Let $n$, $k$, $i$ be natural numbers with $i \le 2k + 1$
 and put $s = k(k+1) + i$. Let $N_s = 6\lfloor\sqrt{s+1}\rfloor - 6$ if $n$ is even and
@@ -712,14 +730,7 @@ theorem frobeniusRepCount_triangular_reduced_at_pair_frobenius (n k i : ℕ)
       frobeniusRepCount ![t n, t (n + 1) / d₁, t (n + 2) / d₁]
           (g₂ + triangularFrobeniusY n k i * t n) = k * (k + 1) + i := by
   intro t d₁ g hg
-  have hn₀ : 1 ≤ n := by
-    by_contra! h
-    have hn0 : n = 0 := by omega
-    subst n
-    have hroot : 1 ≤ (k * (k + 1) + i + 1).sqrt := Nat.le_sqrt.mpr (by omega)
-    have h0 : Even (0 : ℕ) := ⟨0, rfl⟩
-    simp only [triangularFrobeniusBound, ite_eq_left h0, Nat.cast_zero] at hn
-    omega
+  have hn₀ := pos_of_triangularFrobeniusBound_lt hn
   let x := triangularFrobeniusX n k i
   let y := triangularFrobeniusY n k i
   let δ : ℕ := if i ≤ k then 0 else 1
@@ -776,15 +787,9 @@ theorem frobeniusRepCount_triangular_reduced_at_pair_frobenius (n k i : ℕ)
     have hg' : g = G x := hg.unique (by simpa only [ha, hb] using hG x)
     let P (j q : ℕ) := j + 2 * q < 2 * k + δ ∨ (j + 2 * q = 2 * k + δ ∧ q < x)
     have hP (j q : ℕ) : G q < G x + ((y : ℤ) - j) * (n * (n + 1) / 2 : ℕ) ↔ P j q := by
-      change G q < G x + ((y : ℤ) - j) * t n ↔ _
-      have hmul : G x + ((y : ℤ) - j) * t n - G q =
-          (a : ℤ) * (((x : ℤ) - q) * (2 * p + 3) + ((y : ℤ) - j) * p) := by
-        rw [hc, Nat.cast_mul]
-        dsimp only [G, b]
-        push_cast
-        ring
-      have ha' : (0 : ℤ) < a := by dsimp [a]; positivity
-      rw [← sub_pos, hmul, mul_pos_iff_of_pos_left ha']
+      refine (pair_cutoff_shift_iff b x y j q (by dsimp [a]; omega) hc).trans ?_
+      dsimp only [b]
+      push_cast
       exact cutoff_even_iff p k δ x y j q hδ hxy hx hky
     have hsupport (j q : ℕ) (h : P j q) : j < 2 * k + 2 ∧ q < 2 * k + 2 := by
       dsimp only [P] at h
@@ -849,15 +854,8 @@ theorem frobeniusRepCount_triangular_reduced_at_pair_frobenius (n k i : ℕ)
     have hg' : g = G x := hg.unique (by simpa only [ha, hb] using hG x)
     let P (j q : ℕ) := q + 2 * j < 2 * k + δ ∨ (q + 2 * j = 2 * k + δ ∧ y < j)
     have hP (j q : ℕ) : G q < G x + ((y : ℤ) - j) * (n * (n + 1) / 2 : ℕ) ↔ P j q := by
-      change G q < G x + ((y : ℤ) - j) * t n ↔ _
-      have hmul : G x + ((y : ℤ) - j) * t n - G q =
-          (a : ℤ) * (((x : ℤ) - q) * b + ((y : ℤ) - j) * (2 * (b : ℤ) - 3)) := by
-        rw [hc, Nat.cast_mul]
-        dsimp only [G, b]
-        push_cast
-        ring
-      have ha' : (0 : ℤ) < a := by dsimp [a]; positivity
-      rw [← sub_pos, hmul, mul_pos_iff_of_pos_left ha']
+      refine (pair_cutoff_shift_iff b x y j q (by dsimp [a]; omega) hc).trans ?_
+      rw [show ((2 * p + 1 : ℕ) : ℤ) = 2 * (b : ℤ) - 3 by dsimp [b]; omega]
       exact cutoff_odd_iff b k δ x y j q hδ (by dsimp [b]; omega) hxy hy hsize
         (fun h₁ h₂ => hsize' (hend h₁ h₂))
     have hsupport (j q : ℕ) (h : P j q) : j < 2 * k + 2 ∧ q < 2 * k + 2 := by
@@ -910,16 +908,8 @@ theorem isGenFrobeniusNumber_triangular_reduced (n k i : ℕ) (hi : i ≤ 2 * k 
   let y := triangularFrobeniusY n k i
   let g₂ : ℤ := (x + 1) * a * b - a - b
   let g := g₂ + (y : ℤ) * t n
-  have hn₀ : 1 ≤ n := by
-    by_contra! h
-    have hn0 : n = 0 := by omega
-    have hroot : 1 ≤ (k * (k + 1) + i + 1).sqrt := Nat.le_sqrt.mpr (by omega)
-    simp only [hn0, triangularFrobeniusBound, ite_eq_left (by decide : Even (0 : ℕ)),
-      Nat.cast_zero] at hn
-    omega
-  have ht : 0 < t n := Nat.div_pos (by
-    have := Nat.le_mul_of_pos_left (n + 1) hn₀
-    omega) (by decide)
+  have hn₀ := pos_of_triangularFrobeniusBound_lt hn
+  have ht : 0 < t n := triangular_pos hn₀
   have hfactors : 0 < a ∧ a < b ∧ Nat.Coprime a b ∧ a ∣ t n := by
     rcases Nat.even_or_odd n with ⟨p, hp⟩ | ⟨p, hp⟩
     · have hn' : n = 2 * p := by omega
@@ -1011,9 +1001,7 @@ private theorem restore_triangular_row (n s x y : ℕ) (hn : 2 ≤ n) :
   let g' : ℤ := ((x : ℤ) + 1) * a * b - b - a + (y : ℤ) * t n
   have h₁ : d * a = t (n + 1) := Nat.mul_div_cancel' (Nat.gcd_dvd_left ..)
   have h₂ : d * b = t (n + 2) := Nat.mul_div_cancel' (Nat.gcd_dvd_right ..)
-  have ht : 0 < t n := Nat.div_pos (by
-    have := Nat.le_mul_of_pos_left (n + 1) (by omega : 0 < n)
-    omega) (by decide)
+  have ht : 0 < t n := triangular_pos (by omega : 1 ≤ n)
   have data : (0 < d ∧ 0 < a ∧ 0 < b ∧ a.Coprime b ∧ (t n).Coprime d) ∧
       4 * ((d : ℤ) * g' + (t n : ℤ) * ((d : ℤ) - 1) + 1) = (n + 1) * (n + 2) *
         (if Even n then (2 * (x : ℤ) + y + 3) * n + 6 * x
@@ -1119,6 +1107,30 @@ private theorem reducedAt_near_boundary (n k i : ℕ) (h : (n, k, i) ∈ boundar
   · exact reduced_of_count_window 231 11 12 20 1033 (by decide) (by decide) (by decide)
       (by decide +kernel)
 
+-- A row starts at `m` and extends to larger indices of the same parity. Only its first
+-- index can require the finite count instead of the strict threshold theorem.
+private theorem triangular_row_of_le (n k i m : ℕ) (hm : m ≤ n) (he : n % 2 = m % 2)
+    (h : 2 ≤ m ∧ i ≤ 2 * k + 1 ∧
+      (triangularFrobeniusBound m (k * (k + 1) + i) < m ∨
+        triangularFrobeniusBound m (k * (k + 1) + i) = m ∧ (m, k, i) ∈ boundaryRows)) :
+    let x : ℤ := triangularFrobeniusX m k i
+    let y : ℤ := triangularFrobeniusY m k i
+    ∃ g : ℤ, IsGenFrobeniusNumber (triangularTriple n) (k * (k + 1) + i) g ∧
+      4 * (g + 1) = (n + 1) * (n + 2) *
+        (if Even m then (2 * x + y + 3) * n + 6 * x else (x + 2 * y + 3) * n + (3 * x - 3)) := by
+  obtain ⟨hm₂, hi, hb⟩ := h
+  have hpar : Even n ↔ Even m := by rw [Nat.even_iff, Nat.even_iff, he]
+  have hred : reducedAt n k i := by
+    by_cases hlt : triangularFrobeniusBound n (k * (k + 1) + i) < n
+    · exact (isGenFrobeniusNumber_triangular_reduced n k i hi hlt).2
+    · simp only [triangularFrobeniusBound, hpar] at hlt hb
+      have hmn : m = n := by omega
+      subst m
+      exact reducedAt_near_boundary n k i (hb.resolve_left hlt).2
+  simpa only [triangularFrobeniusX, triangularFrobeniusY, hpar] using
+    restore_triangular_row n (k * (k + 1) + i) (triangularFrobeniusX n k i)
+      (triangularFrobeniusY n k i) (hm₂.trans hm) hred
+
 /-- **Explicit generalized Frobenius numbers of triangular triples at levels 11 to 20.** For a
 natural number $r$ write $t_r = r(r+1)/2$. For a natural number $n$, a natural number $s$ and an
 integer $L$, say that $s$ has value $L$ when the generalized Frobenius number $g$ of
@@ -1147,184 +1159,48 @@ public theorem isGenFrobeniusNumber_triangularTriple_eleven_to_twenty (n : ℕ) 
       ((n = 20 ∨ 22 ≤ n) → F 19 (10 * n + 18)) ∧
       (Even n → 18 ≤ n → F 20 (11 * n)) ∧ (¬ Even n → 21 ≤ n → F 20 (11 * n - 3)) := by
   intro F
-  have row (k i : ℕ) (hi : i ≤ 2 * k + 1) (hn : 2 ≤ n)
-      (h : triangularFrobeniusBound n (k * (k + 1) + i) < n ∨ (n, k, i) ∈ boundaryRows) :
-      let x : ℤ := triangularFrobeniusX n k i
-      let y : ℤ := triangularFrobeniusY n k i
-      F (k * (k + 1) + i) (if Even n then (2 * x + y + 3) * n + 6 * x
-        else (x + 2 * y + 3) * n + (3 * x - 3)) := by
-    apply restore_triangular_row n _ _ _ hn
-    change reducedAt n k i
-    rcases h with h | h
-    · exact (isGenFrobeniusNumber_triangular_reduced n k i hi h).2
-    · exact reducedAt_near_boundary n k i h
-  have evenMod (h : Even n) : n % 2 = 0 := Nat.even_iff.mp h
-  have oddMod (h : ¬ Even n) : n % 2 = 1 := (Nat.odd_iff.mp (Nat.not_even_iff_odd.mp h))
+  simp only [Nat.even_iff]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro hn
-    by_cases he : Even n
-    · have hm := evenMod he
-      have h := row 2 5 (by decide) (by omega) (by
-        by_cases hn : n = 12
-        · exact Or.inr (by subst n; decide)
-        · left
-          norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
-    · have hm := oddMod he
-      have h := row 2 5 (by decide) (by omega) (by
-        by_cases hn : n = 15
-        · exact Or.inr (by subst n; decide)
-        · left
-          norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
+    by_cases he : n % 2 = 0
+    · exact triangular_row_of_le n 2 5 12 (by omega) he (by decide +kernel)
+    · exact triangular_row_of_le n 2 5 15 (by omega) (by omega) (by decide +kernel)
   · intro he hn
-    have hm := evenMod he
-    have h := row 3 0 (by decide) (by omega) (by
-      left
-      norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 0 14 hn he (by decide +kernel)
   · intro he hn
-    have hm := oddMod he
-    have h := row 3 0 (by decide) (by omega) (by
-      left
-      norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 0 17 hn (by omega) (by decide +kernel)
   · intro he hn
-    have hm := evenMod he
-    have h := row 3 1 (by decide) (by omega) (by
-      by_cases hn : n = 12
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 1 12 hn he (by decide +kernel)
   · intro he hn
-    have hm := oddMod he
-    have h := row 3 1 (by decide) (by omega) (by
-      by_cases hn : n = 15
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 1 15 hn (by omega) (by decide +kernel)
   · intro he hn
-    have hm := evenMod he
-    have h := row 3 2 (by decide) (by omega) (by
-      by_cases hn : n = 12
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 2 12 hn he (by decide +kernel)
   · intro he hn
-    have hm := oddMod he
-    have h := row 3 2 (by decide) (by omega) (by
-      by_cases hn : n = 15
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 2 15 hn (by omega) (by decide +kernel)
   · intro he hn
-    have hm := evenMod he
-    have h := row 3 3 (by decide) (by omega) (by
-      by_cases hn : n = 18
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 3 18 hn he (by decide +kernel)
   · intro he hn
-    have hm := oddMod he
-    have h := row 3 3 (by decide) (by omega) (by
-      by_cases hn : n = 15
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 3 3 15 hn (by omega) (by decide +kernel)
   · intro hn
-    by_cases he : Even n
-    · have hm := evenMod he
-      have h := row 3 4 (by decide) (by omega) (by
-        left
-        norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
-    · have hm := oddMod he
-      have h := row 3 4 (by decide) (by omega) (by
-        left
-        norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
+    by_cases he : n % 2 = 0
+    · exact triangular_row_of_le n 3 4 20 (by omega) he (by decide +kernel)
+    · exact triangular_row_of_le n 3 4 17 (by omega) (by omega) (by decide +kernel)
   · intro hn
-    by_cases he : Even n
-    · have hm := evenMod he
-      have h := row 3 5 (by decide) (by omega) (by
-        by_cases hn : n = 18
-        · exact Or.inr (by subst n; decide)
-        · left
-          norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
-    · have hm := oddMod he
-      have h := row 3 5 (by decide) (by omega) (by
-        by_cases hn : n = 15
-        · exact Or.inr (by subst n; decide)
-        · left
-          norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
+    by_cases he : n % 2 = 0
+    · exact triangular_row_of_le n 3 5 18 (by omega) he (by decide +kernel)
+    · exact triangular_row_of_le n 3 5 15 (by omega) (by omega) (by decide +kernel)
   · intro hn
-    by_cases he : Even n
-    · have hm := evenMod he
-      have h := row 3 6 (by decide) (by omega) (by
-        left
-        norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
-    · have hm := oddMod he
-      have h := row 3 6 (by decide) (by omega) (by
-        left
-        norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
+    by_cases he : n % 2 = 0
+    · exact triangular_row_of_le n 3 6 20 (by omega) he (by decide +kernel)
+    · exact triangular_row_of_le n 3 6 17 (by omega) (by omega) (by decide +kernel)
   · intro hn
-    by_cases he : Even n
-    · have hm := evenMod he
-      have h := row 3 7 (by decide) (by omega) (by
-        left
-        norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
-    · have hm := oddMod he
-      have h := row 3 7 (by decide) (by omega) (by
-        left
-        norm_num [triangularFrobeniusBound, he]; omega)
-      norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-      exact h
+    by_cases he : n % 2 = 0
+    · exact triangular_row_of_le n 3 7 20 (by omega) he (by decide +kernel)
+    · exact triangular_row_of_le n 3 7 23 (by omega) (by omega) (by decide +kernel)
   · intro he hn
-    have hm := evenMod he
-    have h := row 4 0 (by decide) (by omega) (by
-      by_cases hn : n = 18
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 4 0 18 hn he (by decide +kernel)
   · intro he hn
-    have hm := oddMod he
-    have h := row 4 0 (by decide) (by omega) (by
-      by_cases hn : n = 21
-      · exact Or.inr (by subst n; decide)
-      · left
-        norm_num [triangularFrobeniusBound, he]; omega)
-    norm_num [triangularFrobeniusX, triangularFrobeniusY, he] at h
-    exact h
+    exact triangular_row_of_le n 4 0 21 hn (by omega) (by decide +kernel)
 
 /-- **Generalized Frobenius numbers of triangular triples in parametrized form.** For a natural
 number $r$ write $t_r = r(r+1)/2$. Let $n$, $k$, $i$ be natural numbers with $i \le 2k + 1$ and

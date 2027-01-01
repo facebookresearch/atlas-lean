@@ -13,9 +13,9 @@ import Domains.Biology.PopulationGenetics.Coalescent.SFSDivergenceComplete
 /-!
 # Tests for `SFSDivergenceComplete`
 
-Positive nonzero checks for all six proved theorems (`firstCoalMean_eq_density`,
-`classLength_representation`, `klDiv_siteLaw_le_relativeLength`, `constant_lengths`,
-`bottleneck_length_bounds`, `klDiv_siteLaw_bottleneck_le`) and a negative boundary test
+Positive nonzero checks for the five remaining proved theorems (`firstCoalMean_eq_density`,
+`classLength_representation`, `constant_lengths`, `bottleneck_length_bounds`,
+`klDiv_siteLaw_bottleneck_le`) and a negative boundary test
 showing `constant_lengths` fails when `N = -1` (violating `0 < N`).
 -/
 
@@ -70,41 +70,6 @@ example :
   · norm_num at h1; exact h1
   · norm_num at h2; exact h2
   · rw [hconst.2, hA1]; norm_num
-
-/-- Positive nonzero test for `klDiv_siteLaw_le_relativeLength` with `η = 1`, `ζ = 2` on `(0,∞)`. -/
-example :
-    siteDivergence (fun _ => (1 : ℝ)) (Function.update (fun _ => (2 : ℝ)) 0 1) 3 ≤
-      (relativeFirstWaitLength (fun _ => (1 : ℝ)) (Function.update (fun _ => (2 : ℝ)) 0 1) 3 :
-        EReal) := by
-  have hη := admissible_const_test (by norm_num : (0 : ℝ) < 1)
-  have hζ2 := admissible_const_test (by norm_num : (0 : ℝ) < 2)
-  have hζ : Admissible (Function.update (fun _ => (2 : ℝ)) 0 1) := by
-    refine ⟨?_, ?_, ?_⟩
-    · intro t _
-      by_cases ht : t = 0
-      · subst ht; simp
-      · simp [Function.update_of_ne ht]
-    · intro t ht
-      refine (hζ2.localRate t ht).congr_ae ?_
-      have hne : ∀ᵐ s ∂volume, s ≠ (0 : ℝ) := by rw [ae_iff]; simp
-      filter_upwards [hne.filter_mono ae_restrict_le] with s hs
-      simp [Function.update_of_ne hs]
-    · have hcum : ∀ t, cumRate (Function.update (fun _ => (2 : ℝ)) 0 1) t =
-          cumRate (fun _ => (2 : ℝ)) t := by
-        intro t; unfold cumRate
-        refine intervalIntegral.integral_congr_ae ?_
-        have hne : ∀ᵐ s ∂volume, s ≠ (0 : ℝ) := by rw [ae_iff]; simp
-        filter_upwards [hne] with s hs _
-        simp [Function.update_of_ne hs]
-      simp_rw [hcum]
-      exact hζ2.pairSurvival
-  refine klDiv_siteLaw_le_relativeLength hη hζ (n := 3) (by decide) (cut := 0) le_rfl ?_ ?_
-  · intro t ht
-    have ht0 : t = 0 := le_antisymm ht.2 ht.1
-    subst ht0; simp
-  · intro t ht u hu
-    simp only [Function.update_of_ne (ne_of_gt hu)]
-    norm_num
 
 /-- Concrete 2-epoch bottleneck family (`I = 1`, `J = 1`, `ε = 1`, `τ_B = 1`, `h = 2`, `δ = 1`). -/
 private def sampleFamily : BottleneckFamily 1 1 where

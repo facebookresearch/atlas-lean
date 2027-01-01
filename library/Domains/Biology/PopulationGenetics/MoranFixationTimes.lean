@@ -299,22 +299,37 @@ theorem one_div_moranUp_mul_rho {r : ℝ} (hr : 0 < r) {N j : ℕ} (hj0 : 0 < j)
   field_simp
   rw [← mul_pow, one_div_mul_cancel hr.ne', one_pow]
 
--- The summand of `t_fix` (`a = q ^ j`, `b = q ^ (N - j)`, `n = N`).
-private theorem tfix_term (q a b n w : ℝ) (hq : 1 - q ≠ 0) (ha : a ≠ 0) (hab : 1 - a * b ≠ 0)
-    (hn : n ≠ 0) (hw : w ≠ 0) :
-    (1 - a) / (1 - q) * ((1 - a * b) / (1 - q) - (1 - a) / (1 - q)) /
-        ((1 - a * b) / (1 - q) * (1 / (n * a⁻¹ * w))) =
-      n / ((1 - q) * (1 - a * b)) * ((1 - a) * (1 - b) * w) := by
+-- The summand of `t_1` for an interior state, with `q = r⁻¹`.
+private theorem absorption_summand {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N j : ℕ}
+    (hj0 : 0 < j) (hjN : j < N) :
+    (scale (moranUp r N) (moranDown r N) N - scale (moranUp r N) (moranDown r N) j) /
+        (scale (moranUp r N) (moranDown r N) N *
+          (moranUp r N j * rho (moranUp r N) (moranDown r N) j)) =
+      N / (1 - r⁻¹ ^ N) * ((1 - r⁻¹ ^ (N - j)) * (1 / ((N : ℝ) - j) + r⁻¹ / j)) := by
+  have hq1 : 1 - r⁻¹ ≠ 0 := by rw [sub_ne_zero, Ne, eq_comm, inv_eq_one]; exact hr1
+  have hqN : 1 - r⁻¹ ^ N ≠ 0 := by
+    rw [sub_ne_zero, Ne, eq_comm, pow_eq_one_iff_of_nonneg (inv_nonneg.2 hr.le) (by omega),
+      inv_eq_one]
+    exact hr1
+  have hqj : r⁻¹ ^ j ≠ 0 := pow_ne_zero _ (inv_ne_zero hr.ne')
+  rw [← div_div, div_eq_mul_one_div _ (moranUp r N j * _), one_div_moranUp_mul_rho hr hj0 hjN,
+    scale_eq hr hr1 hjN.le, scale_eq hr hr1 le_rfl, one_div (r * _), mul_inv,
+    div_eq_mul_inv r⁻¹, show r ^ j = (r⁻¹ ^ j)⁻¹ by rw [inv_pow, inv_inv]]
+  rw [← pow_mul_pow_sub r⁻¹ hjN.le] at hqN ⊢
   field_simp
   ring
 
--- The summand of `t_1` (`a = q ^ j`, `b = q ^ (N - j)`, `n = N`).
-private theorem t1_term (q a b n w : ℝ) (hq : 1 - q ≠ 0) (ha : a ≠ 0) (hab : 1 - a * b ≠ 0)
-    (hn : n ≠ 0) (hw : w ≠ 0) :
-    ((1 - a * b) / (1 - q) - (1 - a) / (1 - q)) /
-        ((1 - a * b) / (1 - q) * (1 / (n * a⁻¹ * w))) =
-      n / (1 - a * b) * ((1 - b) * w) := by
-  field_simp
+-- The conditional summand is the absorption summand multiplied by the scale at `j`.
+private theorem fixation_summand {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N j : ℕ}
+    (hj0 : 0 < j) (hjN : j < N) :
+    scale (moranUp r N) (moranDown r N) j *
+        (scale (moranUp r N) (moranDown r N) N - scale (moranUp r N) (moranDown r N) j) /
+        (scale (moranUp r N) (moranDown r N) N *
+          (moranUp r N j * rho (moranUp r N) (moranDown r N) j)) =
+      N / ((1 - r⁻¹) * (1 - r⁻¹ ^ N)) *
+        ((1 - r⁻¹ ^ j) * (1 - r⁻¹ ^ (N - j)) * (1 / ((N : ℝ) - j) + r⁻¹ / j)) := by
+  rw [mul_div_assoc, absorption_summand hr hr1 hj0 hjN, scale_eq hr hr1 hjN.le]
+  simp only [div_eq_mul_inv, mul_inv]
   ring
 
 -- **Exact formula for `t_fix`.** For `N ≥ 2` individuals and relative fitness `r > 0`, `r ≠ 1`, of
@@ -327,36 +342,7 @@ theorem meanFixationTimeA_one_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N : ℕ
   unfold meanFixationTimeA
   rw [mk_min_one (by omega),
     condMeanAbsorptionTime_one_last_eq_sum hN (isAbsorbingBirthDeath hr (by omega)), mul_sum]
-  have hq1 : 1 - r⁻¹ ≠ 0 := by
-    rw [sub_ne_zero, Ne, eq_comm, inv_eq_one]; exact hr1
-  have hqN : 1 - r⁻¹ ^ N ≠ 0 := by
-    rw [sub_ne_zero, Ne, eq_comm, pow_eq_one_iff_of_nonneg (inv_nonneg.2 hr.le) (by omega),
-      inv_eq_one]
-    exact hr1
-  refine sum_congr rfl fun j hj => ?_
-  have hj0 : 0 < j := by simp at hj; omega
-  have hjN : j < N := by simp at hj; omega
-  have hw := one_div_moranUp_mul_rho hr hj0 hjN
-  have hS := scale_eq hr hr1 hjN.le
-  have hSN := scale_eq hr hr1 (le_refl N)
-  set c := moranUp r N j * rho (moranUp r N) (moranDown r N) j
-  have hc : c = 1 / (N * r ^ j * (1 / ((N : ℝ) - j) + 1 / (r * j))) := by
-    rw [← hw, one_div_one_div]
-  rw [hc, hS, hSN, ← pow_mul_pow_sub r⁻¹ hjN.le]
-  have h1 : (0 : ℝ) < j := by exact_mod_cast hj0
-  have h2 : (j : ℝ) < N := by exact_mod_cast hjN
-  have h3 : (N : ℝ) - j ≠ 0 := by linarith
-  have h4 : (N : ℝ) ≠ 0 := by linarith
-  have hqj : r⁻¹ ^ j ≠ 0 := pow_ne_zero _ (inv_ne_zero hr.ne')
-  have hqN' : 1 - r⁻¹ ^ j * r⁻¹ ^ (N - j) ≠ 0 := by rwa [pow_mul_pow_sub r⁻¹ hjN.le]
-  have hw0 : 1 / ((N : ℝ) - j) + 1 / (r * j) ≠ 0 := by
-    have : 0 < (N : ℝ) - j := by linarith
-    positivity
-  have hrj : r ^ j = (r⁻¹ ^ j)⁻¹ := by rw [inv_pow, inv_inv]
-  have hrw : 1 / (r * (j : ℝ)) = r⁻¹ / j := by rw [one_div, mul_inv, div_eq_mul_inv]
-  rw [hrj, hrw]
-  rw [hrw] at hw0
-  exact tfix_term _ _ _ _ _ hq1 hqj hqN' h4 hw0
+  exact sum_congr rfl fun _ hj => fixation_summand hr hr1 (mem_Ico.mp hj).1 (mem_Ico.mp hj).2
 
 -- **Exact formula for `t_1`.** For `N ≥ 2` individuals and relative fitness `r > 0`, `r ≠ 1`, of
 -- type A, with `q = 1 / r`,
@@ -367,36 +353,7 @@ theorem meanAbsorptionTime_one_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N : �
   unfold meanAbsorptionTime
   rw [mk_min_one (by omega),
     meanAbsorptionTime_one_eq_sum hN (isAbsorbingBirthDeath hr (by omega)), mul_sum]
-  have hq1 : 1 - r⁻¹ ≠ 0 := by
-    rw [sub_ne_zero, Ne, eq_comm, inv_eq_one]; exact hr1
-  have hqN : 1 - r⁻¹ ^ N ≠ 0 := by
-    rw [sub_ne_zero, Ne, eq_comm, pow_eq_one_iff_of_nonneg (inv_nonneg.2 hr.le) (by omega),
-      inv_eq_one]
-    exact hr1
-  refine sum_congr rfl fun j hj => ?_
-  have hj0 : 0 < j := by simp at hj; omega
-  have hjN : j < N := by simp at hj; omega
-  have hw := one_div_moranUp_mul_rho hr hj0 hjN
-  have hS := scale_eq hr hr1 hjN.le
-  have hSN := scale_eq hr hr1 (le_refl N)
-  set c := moranUp r N j * rho (moranUp r N) (moranDown r N) j
-  have hc : c = 1 / (N * r ^ j * (1 / ((N : ℝ) - j) + 1 / (r * j))) := by
-    rw [← hw, one_div_one_div]
-  rw [hc, hS, hSN, ← pow_mul_pow_sub r⁻¹ hjN.le]
-  have h1 : (0 : ℝ) < j := by exact_mod_cast hj0
-  have h2 : (j : ℝ) < N := by exact_mod_cast hjN
-  have h3 : (N : ℝ) - j ≠ 0 := by linarith
-  have h4 : (N : ℝ) ≠ 0 := by linarith
-  have hqj : r⁻¹ ^ j ≠ 0 := pow_ne_zero _ (inv_ne_zero hr.ne')
-  have hqN' : 1 - r⁻¹ ^ j * r⁻¹ ^ (N - j) ≠ 0 := by rwa [pow_mul_pow_sub r⁻¹ hjN.le]
-  have hw0 : 1 / ((N : ℝ) - j) + 1 / (r * j) ≠ 0 := by
-    have : 0 < (N : ℝ) - j := by linarith
-    positivity
-  have hrj : r ^ j = (r⁻¹ ^ j)⁻¹ := by rw [inv_pow, inv_inv]
-  have hrw : 1 / (r * (j : ℝ)) = r⁻¹ / j := by rw [one_div, mul_inv, div_eq_mul_inv]
-  rw [hrj, hrw]
-  rw [hrw] at hw0
-  exact t1_term _ _ _ _ _ hq1 hqj hqN' h4 hw0
+  exact sum_congr rfl fun _ hj => absorption_summand hr hr1 (mem_Ico.mp hj).1 (mem_Ico.mp hj).2
 
 -- The summand of `t_1` in terms of `r` (`a = r ^ j`, `b = r ^ (N - j)`, `n = N`).
 private theorem t1_term' (a b n w : ℝ) (ha : a ≠ 0) (hb : b ≠ 0) (hab : 1 - a * b ≠ 0) :
@@ -844,12 +801,8 @@ theorem meanFixationTimeA_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ} 
     refine sum_congr rfl fun j hj => ?_
     have hj0 : 0 < j := by simp at hj; omega
     have hjN : j < N := by simp at hj; omega
-    rw [div_eq_mul_one_div _ (moranUp r N j * _), one_div_moranUp_mul_rho' hr hj0 hjN,
-      scale_eq hr hr1 hjN.le, scale_eq hr hr1 le_rfl, ← hq]
-    rw [← pow_mul_pow_sub q hjN.le] at hqN ⊢
-    have hqj : q ^ j ≠ 0 := pow_ne_zero _ hq0.ne'
-    field_simp
-    ring
+    rw [div_div, ← mul_div_assoc, mul_comm (_ - _) (scale _ _ j),
+      fixation_summand hr hr1 hj0 hjN, mul_comm (1 - q ^ (N - j)) (1 - q ^ j)]
   rw [h1, h2, scale_eq hr hr1 hiN.le, scale_eq hr hr1 le_rfl, ← hq, ← pow_mul_pow_sub q hiN.le]
   rw [← pow_mul_pow_sub q hiN.le] at hqN
   have hqi : q ^ i ≠ 0 := pow_ne_zero _ hq0.ne'
@@ -891,12 +844,8 @@ theorem meanFixationTimeB_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ} 
     refine sum_congr rfl fun j hj => ?_
     have hj0 : 0 < j := by simp at hj; omega
     have hjN : j < N := by simp at hj; omega
-    rw [div_eq_mul_one_div _ (moranUp r N j * _), one_div_moranUp_mul_rho' hr hj0 hjN,
-      scale_eq hr hr1 hjN.le, scale_eq hr hr1 le_rfl, ← hq]
-    rw [← pow_mul_pow_sub q hjN.le] at hqN ⊢
-    have hqj : q ^ j ≠ 0 := pow_ne_zero _ hq0.ne'
-    field_simp
-    ring
+    have hS := scale_pos (isAbsorbingBirthDeath hr (by omega : N ≠ 0)).pos (by omega) le_rfl
+    rw [one_sub_div hS.ne', div_div, ← mul_div_assoc, fixation_summand hr hr1 hj0 hjN]
   have h2 : ∑ j ∈ Ico (i + 1) N, (scale (moranUp r N) (moranDown r N) N -
       scale (moranUp r N) (moranDown r N) j) *
       ((1 - scale (moranUp r N) (moranDown r N) j / scale (moranUp r N) (moranDown r N) N) /
@@ -1049,6 +998,27 @@ theorem abs_T_sub_le {q N P W1 W2 Q qi qNi qN e : ℝ} (hq1 : q < 1)
   calc _ ≤ N / (1 - q) ^ 2 * (6 * N * e) := abs_mul_le_of_le hfac hnum
     _ = 6 * N ^ 2 * e / (1 - q) ^ 2 := by ring
 
+-- Combine the five error bounds and restore the common prefactor.
+private theorem fixation_error_le {q N qN e x : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
+    (hN : 0 ≤ N) (he : 0 ≤ e) (hqNq : qN ≤ q)
+    (hx : |x| ≤ e / (1 - q) * (2 * N) + 1 / (1 - q) * e * (4 * N) +
+      e * (2 * N) + e * (2 * N) + e * (4 * N)) :
+    |N / ((1 - q) * (1 - qN)) * x| ≤ 14 * N ^ 2 * e / (1 - q) ^ 3 := by
+  have h1q := sub_pos.mpr hq1
+  have h1qN := sub_pos.mpr (hqNq.trans_lt hq1)
+  have hnum : |x| ≤ 14 * N * e / (1 - q) := by
+    refine hx.trans ?_
+    have h8 : e * (8 * N) ≤ 8 * N * e / (1 - q) := by
+      rw [le_div_iff₀ h1q]
+      nlinarith [mul_nonneg (mul_nonneg hN he) hq0]
+    simp only [div_eq_mul_inv] at h8 ⊢
+    linarith only [h8]
+  have hfac : |N / ((1 - q) * (1 - qN))| ≤ N / (1 - q) ^ 2 := by
+    rw [abs_of_nonneg (by positivity), sq]
+    gcongr
+  calc _ ≤ N / (1 - q) ^ 2 * (14 * N * e / (1 - q)) := abs_mul_le_of_le hfac hnum
+    _ = 14 * N ^ 2 * e / (1 - q) ^ 3 := by field_simp
+
 -- The exact formula for `t^N` is the main term up to an exponentially small error.
 theorem abs_TA_sub_le {q N P W1 W2 Q U V qi qNi qN e : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
     (hN : 0 ≤ N) (hqi0 : 0 ≤ qi) (hqi : qi ≤ e) (hqiq : qi ≤ q) (hqNi0 : 0 ≤ qNi)
@@ -1093,30 +1063,13 @@ theorem abs_TA_sub_le {q N P W1 W2 Q U V qi qNi qN e : ℝ} (hq0 : 0 ≤ q) (hq1
   have a5 : |qN * (P + W2 - Q)| ≤ e * (4 * N) :=
     abs_mul_le_of_le (by rw [abs_of_nonneg hqN0]; exact hqN)
       (by rw [abs_le]; constructor <;> linarith)
-  have hq1' : 1 ≤ 1 / (1 - q) := by rw [le_div_iff₀ h1q]; linarith
-  have hnum : |(c1 - 1) * P + c1 * qi * (V - 2 * W1) + qN * W2 - qi * U + qN * (P + W2 - Q)| ≤
-      14 * N * e / (1 - q) := by
-    have t1 := abs_add_le ((c1 - 1) * P + c1 * qi * (V - 2 * W1) + qN * W2 - qi * U)
-      (qN * (P + W2 - Q))
-    have t2 := abs_sub ((c1 - 1) * P + c1 * qi * (V - 2 * W1) + qN * W2) (qi * U)
-    have t3 := abs_add_le ((c1 - 1) * P + c1 * qi * (V - 2 * W1)) (qN * W2)
-    have t4 := abs_add_le ((c1 - 1) * P) (c1 * qi * (V - 2 * W1))
-    have hNe : 0 ≤ N * e := mul_nonneg hN he
-    have h14 : e / (1 - q) * (2 * N) + 1 / (1 - q) * e * (4 * N) + e * (2 * N) + e * (2 * N) +
-        e * (4 * N) ≤ 14 * N * e / (1 - q) := by
-      have h8 : e * (8 * N) ≤ 8 * N * e / (1 - q) := by
-        rw [le_div_iff₀ h1q]; nlinarith
-      have h6 : e / (1 - q) * (2 * N) + 1 / (1 - q) * e * (4 * N) = 6 * N * e / (1 - q) := by
-        field_simp; ring
-      have h3 : e * (2 * N) + e * (2 * N) + e * (4 * N) = e * (8 * N) := by ring
-      have h14' : 6 * N * e / (1 - q) + 8 * N * e / (1 - q) = 14 * N * e / (1 - q) := by ring
-      linarith
-    linarith
-  have hfac : |N / ((1 - q) * (1 - qN))| ≤ N / (1 - q) ^ 2 := by
-    rw [abs_of_nonneg (by positivity), sq]
-    gcongr
-  calc _ ≤ N / (1 - q) ^ 2 * (14 * N * e / (1 - q)) := abs_mul_le_of_le hfac hnum
-    _ = 14 * N ^ 2 * e / (1 - q) ^ 3 := by field_simp
+  apply fixation_error_le hq0 hq1 hN he hqNq
+  have t1 := abs_add_le ((c1 - 1) * P + c1 * qi * (V - 2 * W1) + qN * W2 - qi * U)
+    (qN * (P + W2 - Q))
+  have t2 := abs_sub ((c1 - 1) * P + c1 * qi * (V - 2 * W1) + qN * W2) (qi * U)
+  have t3 := abs_add_le ((c1 - 1) * P + c1 * qi * (V - 2 * W1)) (qN * W2)
+  have t4 := abs_add_le ((c1 - 1) * P) (c1 * qi * (V - 2 * W1))
+  linarith
 
 -- The exact formula for `t^0` is the main term up to an exponentially small error.
 theorem abs_TB_sub_le {q N P W1 W2 Q U V qi qNi qN e : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
@@ -1128,62 +1081,11 @@ theorem abs_TB_sub_le {q N P W1 W2 Q U V qi qNi qN e : ℝ} (hq0 : 0 ≤ q) (hq1
     |N / ((1 - q) * (1 - qN)) * ((1 + qN) * W1 - V - qNi * P +
         (1 - qi) / (1 - qNi) * (U - 2 * qNi * W2 + qNi * Q)) - N / (1 - q) * (W1 - V + U)| ≤
       14 * N ^ 2 * e / (1 - q) ^ 3 := by
-  have h1q : 0 < 1 - q := by linarith
-  have h1qN : 0 < 1 - qN := by linarith
-  have h1qNi : 0 < 1 - qNi := by linarith
-  set c2 := (1 - qi) / (1 - qNi) with hc2
-  have hid : N / ((1 - q) * (1 - qN)) * ((1 + qN) * W1 - V - qNi * P +
-      c2 * (U - 2 * qNi * W2 + qNi * Q)) - N / (1 - q) * (W1 - V + U) =
-      N / ((1 - q) * (1 - qN)) * (qN * W1 - qNi * P + (c2 - 1) * U + c2 * qNi * (Q - 2 * W2) +
-        qN * (W1 - V + U)) := by
-    field_simp; ring
-  rw [hid]
-  have hc2b : |c2| ≤ 1 / (1 - q) := by
-    rw [hc2, abs_div, abs_of_pos h1qNi, abs_of_nonneg (by linarith)]
-    rw [div_le_div_iff₀ h1qNi h1q]
-    nlinarith
-  have he : 0 ≤ e := hqi0.trans hqi
-  have hc2m : |c2 - 1| ≤ e / (1 - q) := by
-    have : c2 - 1 = (qNi - qi) / (1 - qNi) := by rw [hc2]; field_simp; ring
-    rw [this, abs_div, abs_of_pos h1qNi]
-    have := abs_sub_le_of_nonneg_of_le hqNi0 hqNi hqi0 hqi
-    calc |qNi - qi| / (1 - qNi) ≤ e / (1 - qNi) := by gcongr
-      _ ≤ e / (1 - q) := by gcongr
-  have a1 : |qN * W1| ≤ e * (2 * N) :=
-    abs_mul_le_of_le (by rw [abs_of_nonneg hqN0]; exact hqN) (by rw [abs_of_nonneg hW10]; exact hW1)
-  have a2 : |qNi * P| ≤ e * (2 * N) :=
-    abs_mul_le_of_le (by rw [abs_of_nonneg hqNi0]; exact hqNi) (by rw [abs_of_nonneg hP0]; exact hP)
-  have a3 : |(c2 - 1) * U| ≤ e / (1 - q) * (2 * N) :=
-    abs_mul_le_of_le hc2m (by rw [abs_of_nonneg hU0]; exact hU)
-  have a4 : |c2 * qNi * (Q - 2 * W2)| ≤ 1 / (1 - q) * e * (4 * N) :=
-    abs_mul_le_of_le (abs_mul_le_of_le hc2b (by rw [abs_of_nonneg hqNi0]; exact hqNi))
-      (by rw [abs_le]; constructor <;> linarith)
-  have a5 : |qN * (W1 - V + U)| ≤ e * (4 * N) :=
-    abs_mul_le_of_le (by rw [abs_of_nonneg hqN0]; exact hqN)
-      (by rw [abs_le]; constructor <;> linarith)
-  have hnum : |qN * W1 - qNi * P + (c2 - 1) * U + c2 * qNi * (Q - 2 * W2) + qN * (W1 - V + U)| ≤
-      14 * N * e / (1 - q) := by
-    have t1 := abs_add_le (qN * W1 - qNi * P + (c2 - 1) * U + c2 * qNi * (Q - 2 * W2))
-      (qN * (W1 - V + U))
-    have t2 := abs_add_le (qN * W1 - qNi * P + (c2 - 1) * U) (c2 * qNi * (Q - 2 * W2))
-    have t3 := abs_add_le (qN * W1 - qNi * P) ((c2 - 1) * U)
-    have t4 := abs_sub (qN * W1) (qNi * P)
-    have hNe : 0 ≤ N * e := mul_nonneg hN he
-    have h14 : e * (2 * N) + e * (2 * N) + e / (1 - q) * (2 * N) + 1 / (1 - q) * e * (4 * N) +
-        e * (4 * N) ≤ 14 * N * e / (1 - q) := by
-      have h8 : e * (8 * N) ≤ 8 * N * e / (1 - q) := by
-        rw [le_div_iff₀ h1q]; nlinarith
-      have h6 : e / (1 - q) * (2 * N) + 1 / (1 - q) * e * (4 * N) = 6 * N * e / (1 - q) := by
-        field_simp; ring
-      have h3 : e * (2 * N) + e * (2 * N) + e * (4 * N) = e * (8 * N) := by ring
-      have h14' : 6 * N * e / (1 - q) + 8 * N * e / (1 - q) = 14 * N * e / (1 - q) := by ring
-      linarith
-    linarith
-  have hfac : |N / ((1 - q) * (1 - qN))| ≤ N / (1 - q) ^ 2 := by
-    rw [abs_of_nonneg (by positivity), sq]
-    gcongr
-  calc _ ≤ N / (1 - q) ^ 2 * (14 * N * e / (1 - q)) := abs_mul_le_of_le hfac hnum
-    _ = 14 * N ^ 2 * e / (1 - q) ^ 3 := by field_simp
+  -- Exchange the two sides of the initial state in the type A bound.
+  have h := abs_TA_sub_le hq0 hq1 hN hqNi0 hqNi hqNiq hqi0 hqi hqi1 hqN0 hqN hqNq
+    hU0 hU hW20 hW2 hW10 hW1 hV0 hV hP0 hP hQ0 hQ
+  rw [add_comm (_ / _ * _) _, show U + W1 - V = W1 - V + U by ring] at h
+  exact h
 
 -- `∑_{j=1}^{i} w_j = H_{N-1} - H_{N-1-i} + q H_i` and
 -- `∑_{j=i+1}^{N-1} w_j = H_{N-1-i} + q (H_{N-1} - H_i)`.
@@ -1394,6 +1296,15 @@ theorem sum_mul_w_bounds {s : Finset ℕ} {N : ℕ} (hs : s ⊆ Ico 1 N) {q : �
     have hw2 := w_le_two (N := N) hq1 (hmem j hj).1 (hmem j hj).2
     nlinarith [hg0 j hj, hg1 j hj]
 
+-- Nonzero denominators in both fixed-fraction expansions.
+private theorem fixed_denominators {q N x : ℝ} (hq1 : 1 - q ≠ 0) (hN : N ≠ 0)
+    (hx0 : x ≠ 0) (hx1 : 1 - x ≠ 0) :
+    q⁻¹ - 1 ≠ 0 ∧ N - N * x ≠ 0 ∧ N * x ≠ 0 := by
+  refine ⟨sub_ne_zero.mpr (fun h => hq1 (by rw [inv_eq_one.mp h, sub_self])),
+    ?_, mul_ne_zero hN hx0⟩
+  rw [← mul_one_sub]
+  exact mul_ne_zero hN hx1
+
 -- The algebraic identity behind the expansion of `t^N_{N x}` (`i = N x`).
 theorem fixedA_identity {q N i x α β HM HN Hi ε ζ g LN L1x Lx L1q : ℝ} (hq0 : q ≠ 0)
     (hq1 : 1 - q ≠ 0) (hN : N ≠ 0) (hx0 : x ≠ 0) (hx1 : 1 - x ≠ 0) (hi : i = N * x) :
@@ -1405,14 +1316,7 @@ theorem fixedA_identity {q N i x α β HM HN Hi ε ζ g LN L1x Lx L1q : ℝ} (hq
       (HM - (LN + L1x) - g - 1 / (2 * (N - i))) + q * (HN - LN - g - 1 / (2 * N)) -
       q * (Hi - (LN + Lx) - g - 1 / (2 * i)) - (ε + L1q) - q * (ζ - q / ((1 - q) * N))) := by
   subst hi
-  have hq1' : q ≠ 1 := fun h => hq1 (by rw [h]; ring)
-  have hqm : q⁻¹ - 1 ≠ 0 := by
-    intro h
-    have : q⁻¹ = 1 := by linarith
-    exact hq1' (inv_eq_one.mp this)
-  have hNx : N - N * x ≠ 0 := by
-    rw [← mul_one_sub]; exact mul_ne_zero hN hx1
-  have hNx' : N * x ≠ 0 := mul_ne_zero hN hx0
+  obtain ⟨hqm, hNx, hNx'⟩ := fixed_denominators hq1 hN hx0 hx1
   field_simp
   ring
 
@@ -1446,14 +1350,7 @@ theorem fixedB_identity {q N i x HM HN Hi η θ γ' δ g LN L1x Lx L1q : ℝ} (h
       q * (Hi - (LN + Lx) - g - 1 / (2 * i)) - (η - q / ((1 - q) * N)) - q * (θ + L1q) +
       (γ' - q / ((1 - q) * (N - i))) + q * (δ - q / ((1 - q) * i))) := by
   subst hi
-  have hq1' : q ≠ 1 := fun h => hq1 (by rw [h]; ring)
-  have hqm : q⁻¹ - 1 ≠ 0 := by
-    intro h
-    have : q⁻¹ = 1 := by linarith
-    exact hq1' (inv_eq_one.mp this)
-  have hNx : N - N * x ≠ 0 := by
-    rw [← mul_one_sub]; exact mul_ne_zero hN hx1
-  have hNx' : N * x ≠ 0 := mul_ne_zero hN hx0
+  obtain ⟨hqm, hNx, hNx'⟩ := fixed_denominators hq1 hN hx0 hx1
   field_simp
   ring
 
@@ -1664,6 +1561,27 @@ local macro "fixed_sum_bounds" : tactic => `(tactic| (
     calc q ^ N ≤ q ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
       _ = q := pow_one q))
 
+-- The shared exponential and harmonic error estimates give a remainder of order `1 / m`.
+private theorem isBigO_fixed_of_abs_le {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 0 < a)
+    (hab : a < b) {f : ℕ → ℝ} (hf : ∀ m : ℕ, 1 ≤ m →
+      |f m| ≤ 14 * ((m * b : ℕ) : ℝ) ^ 2 * (r⁻¹ ^ min a (b - a)) ^ m / (1 - r⁻¹) ^ 3 +
+        7 * ((m * b : ℕ) : ℝ) * ((r⁻¹ ^ min a (b - a)) ^ m / (1 - r⁻¹) +
+          (2 * Real.sqGeomSum r⁻¹ + 1) / (m : ℝ) ^ 2) / (1 - r⁻¹)) :
+    f =O[atTop] (fun m : ℕ => (m : ℝ)⁻¹) := by
+  have hr0 : 0 < r := zero_lt_one.trans hr
+  have hq0 : 0 < r⁻¹ := inv_pos.2 hr0
+  have hq1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
+  have hρ0 : 0 ≤ r⁻¹ ^ min a (b - a) := by positivity
+  have hρ1 : r⁻¹ ^ min a (b - a) < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
+  have hK0 := Real.sqGeomSum_nonneg hq0.le
+  refine Real.isBigO_inv_of_abs_le hρ0 hρ1 2 (7 * b * (2 * Real.sqGeomSum r⁻¹ + 1) / (1 - r⁻¹))
+    (14 * (b : ℝ) ^ 2 / (1 - r⁻¹) ^ 3 + 7 * b / (1 - r⁻¹) ^ 2) ?_
+  filter_upwards [eventually_ge_atTop 1] with m hm
+  refine (hf m hm).trans ?_
+  rw [Nat.cast_mul]
+  exact fixed_final_ineq (sub_pos.mpr hq1) (by exact_mod_cast hm) (by positivity)
+    (pow_nonneg hρ0 _) hK0
+
 -- Asymptotics of `t^N_{N x}` for `r > 1`, `x = a / b`, `N = m b`.
 theorem isBigO_meanFixationTimeA_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 0 < a)
     (hab : a < b) :
@@ -1676,16 +1594,9 @@ theorem isBigO_meanFixationTimeA_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 
   have hr0 : 0 < r := zero_lt_one.trans hr
   have hq0 : 0 < r⁻¹ := inv_pos.2 hr0
   have hq1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
-  have hρ0 : 0 ≤ r⁻¹ ^ min a (b - a) := by positivity
-  have hρ1 : r⁻¹ ^ min a (b - a) < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
-  have hK0 := Real.sqGeomSum_nonneg hq0.le
-  refine Real.isBigO_inv_of_abs_le hρ0 hρ1 2 (7 * b * (2 * Real.sqGeomSum r⁻¹ + 1) / (1 - r⁻¹))
-    (14 * (b : ℝ) ^ 2 / (1 - r⁻¹) ^ 3 + 7 * b / (1 - r⁻¹) ^ 2) ?_
-  filter_upwards [eventually_ge_atTop 1] with m hm
+  refine isBigO_fixed_of_abs_le hr ha hab fun m hm => ?_
   obtain ⟨hi0, hiN, -, -, hN0, -⟩ := fixed_setup ha hab hm
   obtain ⟨hqi, hqNi, hqN⟩ := pow_le_rho hq0.le hq1.le (m := m) hab
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have h1q : 0 < 1 - r⁻¹ := by linarith
   have hmain := abs_mainA_sub_le hr ha hab hm
   rw [meanFixationTimeA_eq hr0 hr.ne' hi0 hiN]
   fixed_sum_bounds
@@ -1695,10 +1606,7 @@ theorem isBigO_meanFixationTimeA_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 
   have hD := abs_TA_sub_le hq0.le hq1 hN0.le (pow_nonneg hq0.le i) hqi hqiq
     (pow_nonneg hq0.le _) hqNi (pow_le_one₀ hq0.le hq1.le) (pow_nonneg hq0.le _) hqN hqNq
     hP0 hP2 hW10 hW12 hW20 hW22 hQ0 hQ2 hU0 hU2 hV0 hV2
-  refine (abs_sub_le _ _ _).trans ((add_le_add hD hmain).trans ?_)
-  have hNR : ((m * b : ℕ) : ℝ) = m * b := by push_cast; ring
-  rw [hNR]
-  exact fixed_final_ineq h1q hm' (by positivity) (by positivity) hK0
+  exact (abs_sub_le _ _ _).trans (add_le_add hD hmain)
 
 -- Asymptotics of `t_{N x}` for `r > 1`, `x = a / b`, `N = m b`: the same expansion as `t^N`.
 theorem isBigO_meanAbsorptionTime_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 0 < a)
@@ -1712,15 +1620,9 @@ theorem isBigO_meanAbsorptionTime_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha :
   have hr0 : 0 < r := zero_lt_one.trans hr
   have hq0 : 0 < r⁻¹ := inv_pos.2 hr0
   have hq1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
-  have hρ0 : 0 ≤ r⁻¹ ^ min a (b - a) := by positivity
-  have hρ1 : r⁻¹ ^ min a (b - a) < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
-  have hK0 := Real.sqGeomSum_nonneg hq0.le
-  refine Real.isBigO_inv_of_abs_le hρ0 hρ1 2 (7 * b * (2 * Real.sqGeomSum r⁻¹ + 1) / (1 - r⁻¹))
-    (14 * (b : ℝ) ^ 2 / (1 - r⁻¹) ^ 3 + 7 * b / (1 - r⁻¹) ^ 2) ?_
-  filter_upwards [eventually_ge_atTop 1] with m hm
+  refine isBigO_fixed_of_abs_le hr ha hab fun m hm => ?_
   obtain ⟨hi0, hiN, -, -, hN0, -⟩ := fixed_setup ha hab hm
   obtain ⟨hqi, hqNi, hqN⟩ := pow_le_rho hq0.le hq1.le (m := m) hab
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have h1q : 0 < 1 - r⁻¹ := by linarith
   have hmain := abs_mainA_sub_le hr ha hab hm
   rw [meanAbsorptionTime_eq hr0 hr.ne' hi0 hiN]
@@ -1736,10 +1638,7 @@ theorem isBigO_meanAbsorptionTime_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha :
     have : (0 : ℝ) ≤ (N : ℝ) ^ 2 * ρm := by positivity
     have h3 : (1 - q) ^ 3 ≤ (1 - q) ^ 2 := pow_le_pow_of_le_one h1q.le (by linarith) (by omega)
     nlinarith [mul_le_mul_of_nonneg_left h3 this]
-  refine (abs_sub_le _ _ _).trans ((add_le_add (hD.trans hD') hmain).trans ?_)
-  have hNR : ((m * b : ℕ) : ℝ) = m * b := by push_cast; ring
-  rw [hNR]
-  exact fixed_final_ineq h1q hm' (by positivity) (by positivity) hK0
+  exact (abs_sub_le _ _ _).trans (add_le_add (hD.trans hD') hmain)
 
 -- Asymptotics of `t^0_{N x}` for `r > 1`, `x = a / b`, `N = m b`.
 theorem isBigO_meanFixationTimeB_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 0 < a)
@@ -1753,16 +1652,9 @@ theorem isBigO_meanFixationTimeB_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 
   have hr0 : 0 < r := zero_lt_one.trans hr
   have hq0 : 0 < r⁻¹ := inv_pos.2 hr0
   have hq1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
-  have hρ0 : 0 ≤ r⁻¹ ^ min a (b - a) := by positivity
-  have hρ1 : r⁻¹ ^ min a (b - a) < 1 := pow_lt_one₀ hq0.le hq1 (by omega)
-  have hK0 := Real.sqGeomSum_nonneg hq0.le
-  refine Real.isBigO_inv_of_abs_le hρ0 hρ1 2 (7 * b * (2 * Real.sqGeomSum r⁻¹ + 1) / (1 - r⁻¹))
-    (14 * (b : ℝ) ^ 2 / (1 - r⁻¹) ^ 3 + 7 * b / (1 - r⁻¹) ^ 2) ?_
-  filter_upwards [eventually_ge_atTop 1] with m hm
+  refine isBigO_fixed_of_abs_le hr ha hab fun m hm => ?_
   obtain ⟨hi0, hiN, -, -, hN0, -⟩ := fixed_setup ha hab hm
   obtain ⟨hqi, hqNi, hqN⟩ := pow_le_rho hq0.le hq1.le (m := m) hab
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have h1q : 0 < 1 - r⁻¹ := by linarith
   have hmain := abs_mainB_sub_le hr ha hab hm
   rw [meanFixationTimeB_eq hr0 hr.ne' hi0 hiN]
   fixed_sum_bounds
@@ -1772,10 +1664,7 @@ theorem isBigO_meanFixationTimeB_fixed {r : ℝ} (hr : 1 < r) {a b : ℕ} (ha : 
   have hD := abs_TB_sub_le hq0.le hq1 hN0.le (pow_nonneg hq0.le i) hqi
     (pow_le_one₀ hq0.le hq1.le) (pow_nonneg hq0.le _) hqNi hqNiq (pow_nonneg hq0.le _) hqN hqNq
     hP0 hP2 hW10 hW12 hW20 hW22 hQ0 hQ2 hU0 hU2 hV0 hV2
-  refine (abs_sub_le _ _ _).trans ((add_le_add hD hmain).trans ?_)
-  have hNR : ((m * b : ℕ) : ℝ) = m * b := by push_cast; ring
-  rw [hNR]
-  exact fixed_final_ineq h1q hm' (by positivity) (by positivity) hK0
+  exact (abs_sub_le _ _ _).trans (add_le_add hD hmain)
 
 /-! ### The main theorem -/
 

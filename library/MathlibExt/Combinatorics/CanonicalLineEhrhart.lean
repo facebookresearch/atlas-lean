@@ -146,12 +146,9 @@ public def binomialPolynomial (n : ℤ) (d : ℕ) : Polynomial ℝ :=
   ((d.factorial : ℝ)⁻¹) •
     ∏ i ∈ Finset.range d, (X + C ((n - (i : ℤ) : ℤ) : ℝ))
 
--- Keep the original index bounds in the API; the factorization does not need them.
-set_option linter.unusedVariables false in
 /-- **Multiplying a binomial polynomial by a quadratic.** For an integer $n$ and a natural number
 $k$, write $\binom{X+n}{k} = \frac{1}{k!} \prod_{i=0}^{k-1} (X + n - i)$ for the real binomial
-polynomial. Let $d$ and $j$ be natural numbers with $0 < d$ and $j \le d$, and let $c$ be a real
-number. Then
+polynomial. Let $d$ and $j$ be natural numbers, and let $c$ be a real number. Then
 $$
 (X^2 + X + c) \binom{X+d-j}{d} = \alpha \binom{X+d-j+2}{d+2} + \beta \binom{X+d-j+1}{d+2} +
 \gamma \binom{X+d-j}{d+2},
@@ -163,8 +160,10 @@ The paper assumes $c \ge 1/4$; the identity holds for every real $c$.
 
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
 INTEGERS 25 (2025), Article A68, Lemma 7.
+The source assumes $0 < d$ and $j \le d$; the polynomial identity for all $d, j \in \mathbb{N}$ is
+derived here.
 -/
-public theorem quadratic_mul_binomialPolynomial (d j : ℕ) (hd : 0 < d) (hj : j ≤ d)
+public theorem quadratic_mul_binomialPolynomial (d j : ℕ)
     (c : ℝ) :
     (X ^ 2 + X + C c) * binomialPolynomial ((d : ℤ) - (j : ℤ)) d =
       C ((j : ℝ) ^ 2 + (j : ℝ) + c) *

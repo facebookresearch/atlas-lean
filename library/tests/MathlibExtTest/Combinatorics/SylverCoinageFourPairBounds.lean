@@ -83,25 +83,6 @@ private theorem n_of_closure_eq {M M' : Set ℕ} (hN : IsSylverNPosition M)
     refine .move (fun h => hq (heq ▸ h)) (p_of_closure_eq hp ?_)
     simp only [Set.insert_eq, AddSubmonoid.closure_union, heq]
 
-private theorem two_three {M : Set ℕ} (h1 : 1 ∉ M) (h2 : 2 ∈ AddSubmonoid.closure M)
-    (h3 : 3 ∈ AddSubmonoid.closure M) : IsSylverPPosition M := by
-  refine .intro h1 fun q hq => ?_
-  have gen (n : ℕ) (hn : 2 ≤ n) : n ∈ AddSubmonoid.closure M := by
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      by_cases e : n = 2
-      · exact e ▸ h2
-      by_cases e' : n = 3
-      · exact e' ▸ h3
-      have k := add_mem (ih (n - 2) (by omega) (by omega)) h2
-      rwa [show n - 2 + 2 = n by omega] at k
-  have q1 : q = 1 := by
-    by_contra ne
-    by_cases z : q = 0
-    · exact hq (z ▸ zero_mem _)
-    exact hq (gen q (by omega))
-  exact .one_mem (by simp [q1])
-
 -- A reply `v` to `M` that leaves a position with the closure of a P-position.
 private theorem n_of_reply {M M' : Set ℕ} {v : ℕ} (hv : v ∉ AddSubmonoid.closure M)
     (hP : IsSylverPPosition M') (heq : AddSubmonoid.closure M' =
@@ -113,7 +94,7 @@ private theorem n_of_reply {M M' : Set ℕ} {v : ℕ} (hv : v ∉ AddSubmonoid.c
 private theorem n_of_two_three {M : Set ℕ} {u v : ℕ} (h1 : 1 ∉ M) (huv : u + v = 5)
     (hu : u = 2 ∨ u = 3) (hv : v ∉ AddSubmonoid.closure (insert u M)) :
     IsSylverNPosition (insert u M) := by
-  refine .move hv (two_three ?_ ?_ ?_)
+  refine .move hv (isSylverPPosition_of_two_three_mem_closure ?_ ?_ ?_)
   · simp only [Set.mem_insert_iff, not_or]
     exact ⟨by omega, by omega, h1⟩
   · rcases hu with rfl | rfl

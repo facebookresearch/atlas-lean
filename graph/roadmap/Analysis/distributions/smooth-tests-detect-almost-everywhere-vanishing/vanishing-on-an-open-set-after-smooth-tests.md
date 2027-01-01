@@ -1,0 +1,5 @@
+# Vanishing on an open set after every smooth test supported in it
+
+Let $E$ be a finite-dimensional real normed space with its Borel sets, $μ$ a measure on $E$, $F$ a real Banach space and $U⊆E$ an open set. Let $f:E→F$ be locally integrable on $U$ for $μ$: every point of $U$ has a neighbourhood $V$ such that $f$ is integrable on $V∩U$. If $∫g(x)⋅f(x)\,dμ(x)=0$ for every smooth compactly supported real function $g$ on $E$ whose closed support lies in $U$, then $f(x)=0$ for $μ$-almost every $x∈U$.
+
+Source: Mathlib, [`IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.lean#L205-L209 "IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero"), with the [space assumptions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.lean#L32-L33) and the [measure assumptions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/AEEqOfIntegralContDiff.lean#L182).

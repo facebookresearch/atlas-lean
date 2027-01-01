@@ -97,7 +97,7 @@ def liebFunctional (q n : ℕ) (ρ : PhysicalSpace → ℝ) : EReal :=
     ((dftEnergy q n v.val - ∫ x, v.val x * ρ x : ℝ) : EReal)
 
 /-- A real function $\rho$ on $\mathbb R^3$ is an $N$-representable density, $N = n + 1$:
-$\rho \ge 0$ everywhere, $\sqrt\rho$, viewed as a complex function, has weak derivatives in
+$\rho \ge 0$ almost everywhere, $\sqrt\rho$, viewed as a complex function, has weak derivatives in
 $L^2$ along the coordinate directions, and $\int\rho = N$.
 
 Source: M. Lewin, E. H. Lieb and R. Seiringer, *Universal Functionals in Density Functional
@@ -105,7 +105,7 @@ Theory*, in *Density Functional Theory*, Springer (2023), 115–182, §2.1, Theo
 Eq. (6), with $d = 3$; numbers from arXiv:1912.10424v4;
 https://doi.org/10.1007/978-3-031-22340-2_3. -/
 def IsNRepresentableDensity (n : ℕ) (ρ : PhysicalSpace → ℝ) : Prop :=
-  (∀ x, 0 ≤ ρ x) ∧
+  (∀ᵐ x, 0 ≤ ρ x) ∧
     (∃ g, HasWeakL2Derivatives coordinateDirection (fun x => (Real.sqrt (ρ x) : ℂ)) g) ∧
     ∫ x, ρ x = (n + 1 : ℕ)
 

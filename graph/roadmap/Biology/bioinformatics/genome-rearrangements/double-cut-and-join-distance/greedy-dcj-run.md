@@ -17,10 +17,6 @@ The output sequence records each replacement once, by its removed and inserted
 elements, in execution order. A visit that does nothing contributes no operation.
 For $N=0$ both passes and the output sequence are empty.
 
-## Depends on
-
-- [Genomes on extremities](../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/rearrangement-and-tree-distances/is-genome.md)
-
 ## Sources
 
 - A. Bergeron, J. Mixtacki and J. Stoye, [A Unifying View of Genome Rearrangements](https://gi.cebitec.uni-bielefeld.de/_media/teaching/2018winter/cg/bergeron_dcj.pdf),

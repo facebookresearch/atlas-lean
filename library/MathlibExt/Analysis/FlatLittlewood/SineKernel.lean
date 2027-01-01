@@ -10,10 +10,10 @@ module
 public import MathlibExt.Analysis.FlatLittlewood.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import MathlibExt.Analysis.SineIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Flat Littlewood polynomials: the odd sine kernel
@@ -328,94 +328,13 @@ private theorem sinc_nonneg_of_mem {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ π) : 0 
   · rw [sinc_of_ne_zero h.ne']
     exact div_nonneg (sin_nonneg_of_nonneg_of_le_pi h0 h1) h0
 
-private theorem integral_sinc_zero_pi_ge : 1.4 ≤ ∫ x in (0 : ℝ)..π, sinc x := by
-  have hmono : ∫ x in (0 : ℝ)..π, (1 - x ^ 2 / 6) ≤ ∫ x in (0 : ℝ)..π, sinc x := by
-    apply intervalIntegral.integral_mono_on pi_pos.le
-    · apply Continuous.intervalIntegrable; fun_prop
-    · exact continuous_sinc.intervalIntegrable _ _
-    · intro x hx
-      rcases eq_or_lt_of_le hx.1 with h | h
-      · rw [← h]; simp [sinc_zero]
-      · rw [sinc_of_ne_zero h.ne', le_div_iff₀ h]
-        nlinarith [sin_ge_sub_cube h.le]
-  have hval : ∫ x in (0 : ℝ)..π, (1 - x ^ 2 / 6) = π - π ^ 3 / 18 := by
-    rw [intervalIntegral.integral_sub intervalIntegrable_const
-      (by apply Continuous.intervalIntegrable; fun_prop), intervalIntegral.integral_div,
-      integral_pow, intervalIntegral.integral_const, smul_eq_mul]
-    push_cast
-    ring
-  have h1 := pi_gt_d2
-  have h2 := pi_lt_d2
-  have h3 : π * π * π < 3.15 * 3.15 * 3.15 := by
-    have : π * π < 3.15 * 3.15 := by nlinarith
-    nlinarith
-  have h4 : π ^ 3 = π * π * π := by ring
-  rw [hval] at hmono
-  nlinarith
-
-private theorem integral_sin_div_ge {t : ℝ} (ht : π ≤ t) :
-    -(2 / π) ≤ ∫ x in π..t, x⁻¹ * sin x := by
-  have hpi := pi_pos
-  have hmem : ∀ x ∈ Set.uIcc π t, 0 < x := fun x hx => by
-    rw [Set.uIcc_of_le ht] at hx; linarith [hx.1]
-  have hu : ∀ x ∈ Set.uIcc π t, HasDerivAt (fun y => y⁻¹) (-(x ^ 2)⁻¹) x :=
-    fun x hx => hasDerivAt_inv (hmem x hx).ne'
-  have hv : ∀ x ∈ Set.uIcc π t, HasDerivAt (fun y => -cos y) (sin x) x :=
-    fun x _ => (hasDerivAt_cos x).neg.congr_deriv (neg_neg _)
-  have hcont : ContinuousOn (fun x : ℝ => -(x ^ 2)⁻¹) (Set.uIcc π t) := by
-    apply ContinuousOn.neg
-    apply ContinuousOn.inv₀ (by fun_prop)
-    intro x hx
-    exact pow_ne_zero 2 (hmem x hx).ne'
-  have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul hu hv hcont.intervalIntegrable
-    (continuous_sin.intervalIntegrable _ _)
-  rw [hibp]
-  have hcont2 : ContinuousOn (fun x : ℝ => (x ^ 2)⁻¹) (Set.uIcc π t) := by
-    apply ContinuousOn.inv₀ (by fun_prop)
-    intro x hx
-    exact pow_ne_zero 2 (hmem x hx).ne'
-  have hle : ∫ x in π..t, -(x ^ 2)⁻¹ * -cos x ≤ ∫ x in π..t, (x ^ 2)⁻¹ := by
-    apply intervalIntegral.integral_mono_on ht
-    · exact (hcont.mul (continuous_cos.neg.continuousOn)).intervalIntegrable
-    · exact hcont2.intervalIntegrable
-    · intro x hx
-      have hx0 : 0 < x := by linarith [hx.1]
-      have : 0 < (x ^ 2)⁻¹ := by positivity
-      have hc := cos_le_one x
-      nlinarith
-  have hval : ∫ x in π..t, (x ^ 2)⁻¹ = π⁻¹ - t⁻¹ := by
-    have hd : ∀ x ∈ Set.uIcc π t, HasDerivAt (fun y => -y⁻¹) ((x ^ 2)⁻¹) x :=
-      fun x hx => (hasDerivAt_inv (hmem x hx).ne').neg.congr_deriv (neg_neg _)
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont2.intervalIntegrable]
-    ring
-  have ht0 : 0 < t := by linarith
-  have hct : -cos t * t⁻¹ ≥ -t⁻¹ := by
-    have := cos_le_one t
-    have : 0 < t⁻¹ := inv_pos.mpr ht0
-    nlinarith
-  rw [cos_pi]
-  have e2 : 2 / π = π⁻¹ + π⁻¹ := by ring
-  rw [e2]
-  linarith
-
+open MathlibExt.Analysis.SineIntegral in
 private theorem integral_sinc_ge_of_pi_le {t : ℝ} (ht : π ≤ t) :
     3 / 4 ≤ ∫ x in (0 : ℝ)..t, sinc x := by
-  rw [← intervalIntegral.integral_add_adjacent_intervals (b := π)
-    (continuous_sinc.intervalIntegrable _ _) (continuous_sinc.intervalIntegrable _ _)]
-  have h1 := integral_sinc_zero_pi_ge
-  have h2 : ∫ x in π..t, sinc x = ∫ x in π..t, x⁻¹ * sin x := by
-    apply intervalIntegral.integral_congr
-    intro x hx
-    rw [Set.uIcc_of_le ht] at hx
-    have hx0 : x ≠ 0 := by linarith [hx.1, pi_pos]
-    simp only
-    rw [sinc_of_ne_zero hx0, div_eq_inv_mul]
-  have h3 := integral_sin_div_ge ht
-  have h4 : 2 / π < 0.64 := by
-    rw [div_lt_iff₀ pi_pos]
-    linarith [pi_gt_d2]
-  rw [h2]
-  linarith
+  change 3 / 4 ≤ sineIntegral t
+  linarith [pi_gt_three, (abs_le.mp (abs_sineIntegral_sub_le (pi_pos.trans_le ht))).1,
+    div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2) (by norm_num : (0 : ℝ) < 3)
+      (pi_gt_three.le.trans ht)]
 
 private theorem integral_sinc_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ ∫ x in (0 : ℝ)..t, sinc x := by
   rcases le_or_gt t π with h | h

@@ -80,10 +80,7 @@ private theorem rankAtStalk_eq [IsDomain S] {M : Type u} [AddCommGroup M] [Modul
       Module.rankAtStalk M p = n := by
   rw [(Module.isLocallyConstant_rankAtStalk (R := S) (M := M)).apply_eq_of_preconnectedSpace p ⟨⊥,
     Ideal.isPrime_bot⟩]
-  have hle : (⊥ : Ideal S).primeCompl ≤ nonZeroDivisors S := by
-    intro x hx
-    exact mem_nonZeroDivisors_of_ne_zero (fun h0 => hx (h0 ▸ (Submodule.zero_mem ⊥ : (0 : S) ∈ (⊥ :
-      Ideal S))))
+  have hle : (⊥ : Ideal S).primeCompl ≤ nonZeroDivisors S := Ideal.primeCompl_bot.le
   have hr : Module.rank (Localization.AtPrime (⊥ : Ideal S)) (LocalizedModule (⊥ : Ideal
     S).primeCompl M) = n := by
     rw [IsLocalization.rank_eq (S := Localization.AtPrime (⊥ : Ideal S)) (p := (⊥ : Ideal
@@ -143,15 +140,8 @@ private theorem bijective_linearCombination {M : Type u} [AddCommGroup M] [Modul
     rw [sup_comm, hloc]
   have hsurj : Function.Surjective ψ := by
     rw [← LinearMap.range_eq_top, hψ, Fintype.range_linearCombination, hspan]
-  let b := Module.finBasisOfFinrankEq (Localization.AtPrime 𝔪) (LocalizedModule 𝔪.primeCompl M) hn'
-  have hcomp : Function.Surjective (b.equivFun.toLinearMap.comp ψ) :=
-    b.equivFun.surjective.comp hsurj
-  have hinj : Function.Injective (b.equivFun.toLinearMap.comp ψ) :=
-    OrzechProperty.injective_of_surjective_endomorphism _ hcomp
-  have hinj' : Function.Injective (⇑b.equivFun ∘ ⇑ψ) := by
-    rw [LinearMap.coe_comp, LinearEquiv.coe_coe] at hinj
-    exact hinj
-  exact ⟨Function.Injective.of_comp hinj', hsurj⟩
+  exact OrzechProperty.bijective_of_surjective_of_finrank_le ψ hsurj (by
+    rw [Module.finrank_fin_fun, hn'])
 
 private theorem notMem_support_kaehlerDifferential {R : Type*} [CommRing R] [Algebra ℂ R] [Algebra ℂ
   S] [Algebra R S]
@@ -343,15 +333,8 @@ private theorem isStandardEtale_exists_algHom_data
   have hring : ∀ τ : A →ₐ[k] k, (τ : A →+* k).comp (algebraMap R A) =
       MvPolynomial.eval (fun i : Fin n => τ (algebraMap R A (MvPolynomial.X i))) := by
     intro τ
-    apply MvPolynomial.ringHom_ext
-    · intro a
-      change τ (algebraMap R A (MvPolynomial.C a)) = MvPolynomial.eval _ (MvPolynomial.C a)
-      rw [MvPolynomial.eval_C, ← MvPolynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply,
-        AlgHom.commutes,
-        Algebra.algebraMap_self, RingHom.id_apply]
-    · intro i
-      change τ (algebraMap R A (MvPolynomial.X i)) = MvPolynomial.eval _ (MvPolynomial.X i)
-      rw [MvPolynomial.eval_X]
+    exact congrArg AlgHom.toRingHom (MvPolynomial.aeval_unique
+      (τ.comp (IsScalarTower.toAlgHom k R A)))
   have hev : ∀ (τ : A →ₐ[k] k) (q : Polynomial R),
       τ (aeval P.x q) = (q.map (MvPolynomial.eval fun i : Fin n => τ (algebraMap R A (MvPolynomial.X
         i)))).eval (τ P.x) := by
@@ -370,29 +353,11 @@ private theorem isStandardEtale_exists_algHom_data
   · intro τ τ' hX hx
     let instk : Algebra R k := (MvPolynomial.eval fun i : Fin n => τ (algebraMap R A
       (MvPolynomial.X i))).toAlgebra
-    have hv : (fun i : Fin n => τ' (algebraMap R A (MvPolynomial.X i)))
-        = fun i : Fin n => τ (algebraMap R A (MvPolynomial.X i)) := funext fun i => (hX i).symm
-    let τR : A →ₐ[R] k :=
-      { toRingHom := (τ : A →+* k)
-        commutes' := fun p => by
-          change ((τ : A →+* k).comp (algebraMap R A)) p = _
-          rw [hring τ]; rfl }
-    let τR' : A →ₐ[R] k :=
-      { toRingHom := (τ' : A →+* k)
-        commutes' := fun p => by
-          change ((τ' : A →+* k).comp (algebraMap R A)) p = _
-          rw [hring τ', hv]; rfl }
-    have hcomp : τR.comp (P.equivRing.symm : P.Ring →ₐ[R] A) = τR'.comp (P.equivRing.symm : P.Ring
-      →ₐ[R] A) := by
-      apply StandardEtalePair.hom_ext
-      change τ (P.equivRing.symm P.X) = τ' (P.equivRing.symm P.X)
-      rw [P.equivRing_symm_X]; exact hx
-    apply AlgHom.ext
-    intro s
-    have := congrArg (fun φ : P.Ring →ₐ[R] k => φ (P.equivRing s)) hcomp
-    simp only [AlgHom.coe_comp, AlgEquiv.coe_toAlgHom, Function.comp_apply,
-      AlgEquiv.symm_apply_apply] at this
-    exact this
+    let over (σ : A →ₐ[k] k) (h : (σ : A →+* k).comp (algebraMap R A) = algebraMap R k) :
+        A →ₐ[R] k := { toRingHom := σ, commutes' := DFunLike.congr_fun h }
+    have hτ' := (hring τ').trans (congrArg MvPolynomial.eval (funext hX).symm)
+    have heq : over τ (hring τ) = over τ' hτ' := P.hom_ext hx
+    exact AlgHom.ext fun s => congrArg (fun f : A →ₐ[R] k => f s) heq
   · intro z w hF hG
     let instk : Algebra R k := (MvPolynomial.eval z).toAlgebra
     have haev : ∀ q : Polynomial R, aeval (R := R) w q = (q.map (MvPolynomial.eval z)).eval w := by
@@ -563,38 +528,24 @@ public theorem Algebra.exists_bijOn_eval_differentiableOn_pi_of_smooth_of_kaehle
     intro i; rw [halg, MvPolynomial.aeval_X]
   simp only [hXt] at hpt hinjc hsurjc hrepr
   let ι : S →ₐ[ℂ] (Localization.Away g) := IsScalarTower.toAlgHom ℂ S (Localization.Away g)
-  have hι : ∀ s : S, ι s = algebraMap S (Localization.Away g) s := fun s => rfl
-  have hunit : ∀ (σ : S →ₐ[ℂ] ℂ), σ g ≠ 0 → ∀ y : Submonoid.powers g, IsUnit (σ y) := by
-    rintro σ hσ ⟨y, m, rfl⟩
-    rw [map_pow]; exact (isUnit_iff_ne_zero.2 hσ).pow m
   let L : ∀ (σ : S →ₐ[ℂ] ℂ), σ g ≠ 0 → ((Localization.Away g) →ₐ[ℂ] ℂ) := fun σ hσ =>
-    IsLocalization.liftAlgHom (M := Submonoid.powers g) (f := σ) (hunit σ hσ)
+    IsLocalization.Away.liftAlgHom g (f := σ) (isUnit_iff_ne_zero.2 hσ)
   have hL : ∀ (σ : S →ₐ[ℂ] ℂ) (hσ : σ g ≠ 0) (s : S), L σ hσ (algebraMap S (Localization.Away g) s)
-    = σ s := fun σ hσ s => by
-    change IsLocalization.liftAlgHom _ _ = _
-    rw [IsLocalization.liftAlgHom_apply, IsLocalization.lift_eq]; rfl
+    = σ s := fun σ hσ s => IsLocalization.Away.lift_eq g (g := σ.toRingHom)
+      (isUnit_iff_ne_zero.2 hσ) s
   have hLcomp : ∀ (σ : S →ₐ[ℂ] ℂ) (hσ : σ g ≠ 0), (L σ hσ).comp ι = σ := fun σ hσ =>
     AlgHom.ext fun s => hL σ hσ s
   have hτg : ∀ τ : (Localization.Away g) →ₐ[ℂ] ℂ, (τ.comp ι) g ≠ 0 := by
     intro τ
     change τ (algebraMap S (Localization.Away g) g) ≠ 0
     exact ((IsLocalization.Away.algebraMap_isUnit g).map τ).ne_zero
-  have hcompL : ∀ τ : (Localization.Away g) →ₐ[ℂ] ℂ, L (τ.comp ι) (hτg τ) = τ := by
-    intro τ
-    apply AlgHom.toRingHom_injective
-    refine IsLocalization.ringHom_ext (Submonoid.powers g) ?_
-    ext s
-    exact hL (τ.comp ι) (hτg τ) s
-  obtain ⟨⟨a, ⟨gm, m, rfl⟩⟩, hax⟩ := IsLocalization.surj (Submonoid.powers g) x
+  obtain ⟨m, a, hax⟩ := IsLocalization.Away.surj g x
   have hxval : ∀ τ : (Localization.Away g) →ₐ[ℂ] ℂ, τ x = (τ.comp ι) a / ((τ.comp ι) g) ^ m := by
     intro τ
-    have h1 := congrArg τ hax
-    rw [map_mul, map_pow (algebraMap S (Localization.Away g)), map_pow] at h1
-    rw [eq_div_iff (pow_ne_zero _ (hτg τ))]
-    exact h1
-  have hcoord : ∀ τ : (Localization.Away g) →ₐ[ℂ] ℂ, (fun i : Fin n => τ (algebraMap S
-    (Localization.Away g) (t i))) =
-      fun i : Fin n => (τ.comp ι) (t i) := fun τ => rfl
+    apply (eq_div_iff (pow_ne_zero _ (hτg τ))).2
+    have h := congrArg τ hax
+    rw [map_mul, map_pow] at h
+    exact h
   let τ₀ : (Localization.Away g) →ₐ[ℂ] ℂ := L σ₀ hg
   have hτ₀ : ∀ s : S, τ₀ (algebraMap S (Localization.Away g) s) = σ₀ s := hL σ₀ hg
   obtain ⟨hF0, hG0, hD0⟩ := hpt τ₀
@@ -602,15 +553,10 @@ public theorem Algebra.exists_bijOn_eval_differentiableOn_pi_of_smooth_of_kaehle
   obtain ⟨r, ρ, φ, hr, hρ, hφ0, hφd, -, hφF, hφuniq⟩ :=
     complex_exists_differentiableOn_forall_eval_map_eval_eq_zero_iff_eq_of_derivative_ne_zero_pi F
       (fun i : Fin n => σ₀ (t i)) (τ₀ x) hF0 hD0
-  have hGcont : ContinuousAt (fun z : Fin n → ℂ => (G.map (MvPolynomial.eval z)).eval (φ z)) (fun i
-    : Fin n => σ₀ (t i)) := by
-    have hφc : ContinuousAt φ (fun i : Fin n => σ₀ (t i)) := (hφd.differentiableAt
-      (Metric.ball_mem_nhds _ hr)).continuousAt
-    exact ((contDiff_mapEval G).continuous.continuousAt).comp
-      (continuousAt_id.prodMk hφc)
+  have hGd := differentiableOn_mapEval_comp G hφd
   have hGnbhd : ∀ᶠ z in 𝓝 (fun i : Fin n => σ₀ (t i)), (G.map (MvPolynomial.eval z)).eval (φ z) ≠ 0
     := by
-    refine hGcont.eventually_ne ?_
+    refine (hGd.differentiableAt (Metric.ball_mem_nhds _ hr)).continuousAt.eventually_ne ?_
     rw [hφ0]; exact hG0
   obtain ⟨r₁, hr₁, hr₁sub⟩ := Metric.mem_nhds_iff.1 hGnbhd
   set r' := min r r₁ with hr'
@@ -654,33 +600,14 @@ public theorem Algebra.exists_bijOn_eval_differentiableOn_pi_of_smooth_of_kaehle
     obtain ⟨h, k, hk⟩ := hrepr (algebraMap S (Localization.Away g) s)
     refine ⟨fun z => (h.map (MvPolynomial.eval z)).eval (φ z) / ((G.map (MvPolynomial.eval z)).eval
       (φ z)) ^ k, ?_, ?_⟩
-    · have hφ' : DifferentiableOn ℂ φ (Metric.ball (fun i : Fin n => σ₀ (t i)) r') := hφd.mono fun z
-      hz => hb1 z hz
-      have hden : DifferentiableOn ℂ (fun z : Fin n → ℂ => ((G.map (MvPolynomial.eval z)).eval (φ
-        z)) ^ k)
-          (Metric.ball (fun i : Fin n => σ₀ (t i)) r') := by
-        have := (differentiableOn_mapEval_comp G hφ').pow k
-        simpa only [Pi.pow_def] using this
-      have hfun : (fun z : Fin n → ℂ => (h.map (MvPolynomial.eval z)).eval (φ z) / ((G.map
-        (MvPolynomial.eval z)).eval (φ z)) ^ k) =
-          fun z => (h.map (MvPolynomial.eval z)).eval (φ z) * (((G.map (MvPolynomial.eval z)).eval
-            (φ z)) ^ k)⁻¹ := by
-        funext z; rw [div_eq_mul_inv]
-      rw [hfun]
-      exact (differentiableOn_mapEval_comp h hφ').mul (hden.inv fun
-        z hz => pow_ne_zero _ (hb2
-        z hz))
+    · simp only [div_eq_mul_inv]
+      have hden := (hGd.mono (fun z hz => hb1 z hz)).pow k
+      exact ((differentiableOn_mapEval_comp h hφd).mono (fun z hz => hb1 z hz)).mul
+        (hden.inv fun z hz => pow_ne_zero _ (hb2 z hz))
     · rintro σ ⟨τ, hτ, rfl⟩
-      change τ (algebraMap S (Localization.Away g) s) =
-        (h.map (MvPolynomial.eval (fun i : Fin n => τ (algebraMap S (Localization.Away g) (t
-          i))))).eval
-            (φ (fun i : Fin n => τ (algebraMap S (Localization.Away g) (t i)))) /
-          ((G.map (MvPolynomial.eval (fun i : Fin n => τ (algebraMap S (Localization.Away g) (t
-            i))))).eval
-            (φ (fun i : Fin n => τ (algebraMap S (Localization.Away g) (t i))))) ^ k
-      rw [← hφτ τ hτ, eq_div_iff (pow_ne_zero _ ?_)]
-      · exact hk τ
-      · rw [hφτ τ hτ]; exact hb2 _ hτ.1
+      have hval := (eq_div_iff (pow_ne_zero k (hpt τ).2.1)).2 (hk τ)
+      rw [hφτ τ hτ] at hval
+      exact hval
   · rintro σ ⟨τ, hτ, rfl⟩
     set V : Set (ℂ × (Fin n → ℂ) × ℂ) :=
       {p | p.1 ≠ 0 ∧ p.2.1 ∈ Metric.ball (fun i : Fin n => σ₀ (t i)) r' ∧ p.2.2 / p.1 ^ m ∈

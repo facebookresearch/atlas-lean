@@ -17,13 +17,13 @@ open MetaMathlibExt
 
 -- Knapp's Example 14 uses the negative square root M = -5 at k = 2.
 example : IsGibonacciGood 14 1 (3 / 2) := by
-  have h := (gibonacci_good_families_classification 14 1 (by decide)).1 (-5) 2
+  have h := (gibonacci_good_families_classification 14 1).1 (-5) 2
     (by decide) (by decide)
   convert h using 1; norm_num
 
 -- The soundness direction also applies outside the search bound: here M = -16.
 example : IsGibonacciGood 14 1 1 := by
-  have h := (gibonacci_good_families_classification 14 1 (by decide)).1 (-16) (-1)
+  have h := (gibonacci_good_families_classification 14 1).1 (-16) (-1)
     (by decide) (by decide)
   convert h using 1; norm_num
 
@@ -69,7 +69,7 @@ example : ∃ v ∈ fibonacciPairOrbit (2, 1), ∃ M N : ℤ,
     refine ⟨div_ne_zero (by exact_mod_cast hp) (by exact_mod_cast hq), ?_⟩
     exact div_ne_zero (by norm_num) hd
   obtain ⟨v, hv, _, M, _, N, _, _, hpos, hquad, _, _⟩ :=
-    (gibonacci_good_families_classification 5 5 (by decide)).2 2 1
+    (gibonacci_good_families_classification 5 5).2 2 1
       (by decide) (by decide) hgood hexcept
   exact ⟨v, hv, M, N, by simpa using hpos (by decide), by simpa using hquad⟩
 
@@ -85,6 +85,6 @@ example : ∃ v ∈ fibonacciPairOrbit (2, 1), ∃ M N : ℤ,
     refine ⟨hx, ?_⟩
     simpa [gibonacciGeneratingValue] using div_ne_zero (mul_ne_zero (by norm_num : (5 : ℚ) ≠ 0) hx) hd
   obtain ⟨v, hv, _, M, _, N, _, hneg, _, hquad, _, _⟩ :=
-    (gibonacci_good_families_classification 0 5 (by decide)).2 2 1
+    (gibonacci_good_families_classification 0 5).2 2 1
       (by decide) (by decide) hgood hexcept
   exact ⟨v, hv, M, N, by simpa using hneg (by decide), by simpa using hquad⟩

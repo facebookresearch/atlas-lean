@@ -42,9 +42,11 @@ a real interval and $F$ a self-map of $I$ that is continuously differentiable on
 $I_0, I_1 \subseteq I$ are disjoint nonempty compact intervals with $I_0 \cup I_1 \subseteq
 F(I_0)$ and $I_0 \cup I_1 \subseteq F(I_1)$, and that $1 < \alpha \le |F'(x)| \le \beta$ for
 every $x \in I_0 \cup I_1$, where $F'$ is the derivative of $F$ on $I$, one-sided at an end of
-$I$. Let $K$ be the forward survivor (`twoBranchSurvivor F I₀ I₁`): the points whose iterates,
-the point itself included, all lie in $I_0 \cup I_1$. Then
+$I$. Let $K$ be the forward survivor of $I_0$ and $I_1$: the points whose iterates, the point
+itself included, all lie in $I_0 \cup I_1$. Then
+
 $$\frac{\log 2}{\log \beta} \le \dim_H K \le \frac{\log 2}{\log \alpha},$$
+
 where $\dim_H$ is Mathlib's Hausdorff dimension in the Euclidean metric, which for subsets of
 $\mathbb{R}$ is $\inf\{s \ge 0 : \mathcal{H}^s(K) = 0\}$ for the Hausdorff measures
 $\mathcal{H}^s$.

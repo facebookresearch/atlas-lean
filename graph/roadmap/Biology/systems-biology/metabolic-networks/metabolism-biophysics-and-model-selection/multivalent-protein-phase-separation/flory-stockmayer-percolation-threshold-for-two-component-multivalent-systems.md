@@ -8,7 +8,9 @@ $$f_1 f_2\,(s_1 - 1)(s_2 - 1) > 1 .$$
 
 ## Expansion
 
-On a Bethe-lattice picture, a bound sticker of species $1$ leads to a species-$2$ molecule, which offers $s_2 - 1$ further stickers, each bound with probability $f_2$, each leading to a species-$1$ molecule offering $s_1 - 1$ stickers bound with probability $f_1$. The expected number of new branches per two steps is $f_1 f_2 (s_1 - 1)(s_2 - 1)$; the branching process is supercritical, giving an infinite cluster, exactly when this exceeds $1$. Because the bound fractions are tied by stoichiometry, the criterion depends on the product $f_1 f_2$, which is maximal near balanced sticker concentrations and vanishes for large excess of either species. In the two-phase regime, tie lines with nonzero slope make the dilute-phase concentration of one species vary with its total concentration, so the single-component notion of a fixed saturation concentration does not carry over.
+On a Bethe-lattice picture, a bound sticker of species $1$ leads to a species-$2$ molecule, which offers $s_2 - 1$ further stickers, each bound with probability $f_2$, each leading to a species-$1$ molecule offering $s_1 - 1$ stickers bound with probability $f_1$. The expected number of new branches per two steps is $f_1 f_2 (s_1 - 1)(s_2 - 1)$; when this exceeds $1$, independent offspring give positive probability of survival to infinite depth.
+
+How $f_1 f_2$ varies with the concentrations is a separate matter: it depends on the binding as well as on stoichiometry, and at balanced sticker concentrations both fractions can still be $0$. For their lattice model, Choi, Dar and Pappu discuss percolation lines on which this product is largest near balance and falls off for a large excess of either species. They also discuss tie lines of nonzero slope in the two-phase regime, whose dilute-phase endpoints can vary from one tie line to another; along a fixed tie line only the phase fractions vary. So the single-component notion of a fixed saturation concentration does not carry over.
 
 ## Sources
 

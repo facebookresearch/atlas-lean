@@ -1,18 +1,9 @@
 # Under continuity, dominance is equivalent to strong dominance
 
-*Setting.* $Z$ is a finite set of prizes, menus are the nonempty closed subsets of $\Delta(Z)$,
-
-$$\mathcal U = \{u \in \mathbb R^Z : \sum_z u_z = 0,\ \sum_z u_z^2 = 1\},$$
-
-and a regret representation $(\mu, K)$ is a Borel probability measure $\mu$ on $\mathcal U$ with a constant $K \ge 0$ such that
-
-$$V(A) = \max_{p \in A} \int_{\mathcal U} [u(p) - K(\max_{q \in A} u(q) - u(p))]\, \mu(du)$$
-
-represents the preference. A *regret preference* is one with a regret representation. For a regret representation $(\mu, K)$ put
-
-$$v(p) = \int_{\mathcal U} u(p)\, \mu(du), \qquad r(A) = \min_{p \in A} \int_{\mathcal U} K\big(\max_{q \in A} u(q) - u(p)\big)\, \mu(du),$$
-
-so that $V(A) = \max_{p \in A} v(p) - r(A)$; $\|v\|$ is the Euclidean norm of $v$ as a vector in $\mathbb R^Z$.
+*Setting.* Let $Z$ be a finite prize set. Lotteries are the points of the probability simplex
+$\Delta(Z)=\{p\in\mathbb R^Z:p_z\ge0\text{ for all }z,\ \sum_z p_z=1\}$ with the Euclidean metric.
+A menu is a nonempty closed subset of this simplex, equivalently a nonempty compact subset.
+Equip menus with the Hausdorff metric and let $\succsim$ be any binary relation on menus.
 
 The preference satisfies:
 
@@ -22,11 +13,13 @@ The preference satisfies:
 
 **Lemma.** If $\succsim$ is a weak order (complete and transitive) satisfying continuity, then it satisfies dominance if and only if it satisfies strong dominance.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites. Proof (Appendix C.1):
 

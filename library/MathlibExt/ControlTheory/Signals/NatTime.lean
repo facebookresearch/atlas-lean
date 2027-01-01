@@ -30,9 +30,8 @@ vanishes at `0`), and transporting a causal natural-time operator `S`
 to integer time as `zeroExt ∘ S ∘ restrNat` gives a causal
 integer-time operator.
 
-Provenance: control-theory roadmap leaf `SSC-U01.T02` (clauses
-`SSC-F04.c02`, `SSC-U01.c03`), on top of the merged signals foundation
-`SSC-U01.T01` (`MathlibExt.ControlTheory.Signals.Basic`).
+Provenance: built on the signals foundation
+`MathlibExt.ControlTheory.Signals.Basic`.
 -/
 
 @[expose] public section

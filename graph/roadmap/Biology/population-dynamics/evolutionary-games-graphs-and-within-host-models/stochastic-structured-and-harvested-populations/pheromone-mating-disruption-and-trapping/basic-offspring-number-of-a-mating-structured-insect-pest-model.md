@@ -4,11 +4,18 @@
 
 $$ \dot I = b\Big(1-\frac IK\Big)F - (\nu_I+\mu_I)I, \quad \dot Y = r\nu_I I - \nu_Y \min\Big\{\frac{\gamma M}{Y},1\Big\} Y + \delta F - \mu_Y Y, \quad \dot F = \nu_Y \min\Big\{\frac{\gamma M}{Y},1\Big\} Y - (\delta+\mu_F)F, \quad \dot M = (1-r)\nu_I I - \mu_M M. $$
 
-In the male-abundance region $Y < \gamma M$ the mating rate is $\nu_Y$ and the system is cooperative on $\{I \le K\}$. Define the basic offspring number
+On the closed nonnegative orthant the mating flux is $\nu_Y\min\{Y,\gamma M\}$, zero also at $Y=0$. The male-abundance system uses $\nu_Y Y$ throughout the orthant and agrees with the full system where $Y < \gamma M$. Its Jacobian has nonnegative off-diagonal entries on $\{I \le K\}$ (cooperativity). Define the basic offspring number
 
 $$ \mathcal N_0 = \frac{b\,r\,\nu_I\,\nu_Y}{(\nu_I+\mu_I)\big((\nu_Y+\mu_Y)(\delta+\mu_F) - \delta\nu_Y\big)}, $$
 
-the spectral radius of the next-generation matrix of the male-abundance system at the trivial equilibrium; note $(\nu_Y+\mu_Y)(\delta+\mu_F) - \delta\nu_Y = \nu_Y\mu_F + \mu_Y(\delta+\mu_F) > 0$.
+the spectral radius of the next-generation matrix $BV^{-1}$ of the male-abundance system at the trivial equilibrium. In the order $(I,Y,F)$ the birth and transfer matrices are
+
+$$
+B=\begin{pmatrix}0&0&b\\0&0&0\\0&0&0\end{pmatrix},\qquad
+V=\begin{pmatrix}\nu_I+\mu_I&0&0\\-r\nu_I&\nu_Y+\mu_Y&-\delta\\0&-\nu_Y&\delta+\mu_F\end{pmatrix}.
+$$
+
+Here $(\nu_Y+\mu_Y)(\delta+\mu_F) - \delta\nu_Y = \nu_Y\mu_F + \mu_Y(\delta+\mu_F) > 0$.
 
 **Theorem (male-abundance system).** Let $D = (\nu_Y+\mu_Y)(\delta+\mu_F)-\delta\nu_Y$.
 
@@ -22,9 +29,7 @@ which is globally asymptotically stable on $\mathbb R^4_+ \setminus \{I = Y = F 
 
 For the full model with the $\min$ mating term, if $\mathcal N_0 > 1$ and the equilibrium lies in the male-abundance region ($Y^* < \gamma M^*$), then the only equilibria are $TE$, which is unstable, and $EE^* = (I^*,Y^*,F^*,M^*)$, which is asymptotically stable.
 
-## Expansion
-
-The infected-like compartments are $I, Y, F$; the next-generation computation gives the product of the probability $\nu_I/(\nu_I+\mu_I)$ of maturing, the female fraction $r$, and the expected number of eggs a newly emerged female lays over her alternating unmated and mated periods, which gives $\mathcal N_0$. Global stability uses monotone-systems theory. The system is cooperative (the off-diagonal Jacobian entries are non-negative on $I \le K$). Order intervals $[a,b]$ with $f(a) \ge 0 \ge f(b)$ are positively invariant (by cooperativity, on each face $\{x_i=a_i\}$ of the box the field satisfies $f_i(x)\ge f_i(a)\ge0$, and on each face $\{x_i=b_i\}$ it satisfies $f_i(x)\le f_i(b)\le0$), and a unique equilibrium inside such an interval attracts it. The source's Theorem 13 prints the condition as $f(a)\le0\le f(b)$, a misprint: for $\dot x=x$ on $[-1,1]$ that condition holds, yet the interval is not invariant and its unique equilibrium $0$ is unstable; the source's own applications check $f(0)=0$ and $f(y_q)\le0$, which is the corrected form. Since $M$ is driven by $I$ alone, the males equilibrate at $M^* = (1-r)\nu_I I^*/\mu_M$. Under male scarcity the analogous system has its own offspring number, and the condition $Y^* < \gamma M^*$ forces its equilibrium back into the male-abundance region.
+Here a positive dynamical system means a continuous semiflow on the orthant whose trajectories solve the equations and agree with every solution from the same initial point on each finite forward interval. Stability is relative to the indicated initial states. Instability means failure of Lyapunov stability. Asymptotic stability includes Lyapunov stability and existence and convergence of forward solutions from all sufficiently close initial states, or from the whole indicated set in the global case.
 
 ## Sources
 

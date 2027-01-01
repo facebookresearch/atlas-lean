@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import MathlibExt.AlgebraicGeometry.ConstructibleComplexes
 
 import Mathlib.Topology.Sheaves.LocallySurjective
+import MathlibExt.AlgebraicGeometry.ConstructibleComplexesLocalSystemKernel
 
 /-!
 # Cokernels of finite-rank local systems
@@ -136,117 +137,8 @@ private theorem trivialization_of_embedding (k : Type) [Field k] (Z : TopCat.{0}
 private abbrev restr (k : Type) [Field k] (Z : TopCat.{0}) (U : Opens Z) :=
   U.sheafRestrict (C := ModuleCat.{0} k)
 
-private def openFunctor (Z : TopCat.{0}) (U : Opens Z) : Opens U ⥤ Opens Z :=
-  U.isOpenEmbedding.functor
-
-private def constRestr (k : Type) [Field k] (Z : TopCat.{0}) (U : Opens Z)
-    (V : ModuleCat.{0} k) :
-    (constantSheaf (Opens.grothendieckTopology U) (ModuleCat.{0} k)).obj V ⟶
-      (restr k Z U).obj ((constantSheaf (Opens.grothendieckTopology Z)
-        (ModuleCat.{0} k)).obj V) :=
-  let E := openFunctor Z U
-  ⟨sheafifyLift _ (Functor.whiskerLeft E.op
-    (toSheafify _ ((Functor.const (Opens Z)ᵒᵖ).obj V)))
-    ((restr k Z U).obj _).property⟩
-
-private theorem constRestr_isIso (k : Type) [Field k] (Z : TopCat.{0}) (U : Opens Z)
-    (V : ModuleCat.{0} k) : IsIso (constRestr k Z U V) :=
-  constantRestriction_isIso k (U.inclusion' : TopCat.of U ⟶ Z) U.isOpenEmbedding V
-
 private abbrev cs (k : Type) [Field k] (Z : TopCat.{0}) :=
   constantSheaf (Opens.grothendieckTopology Z) (ModuleCat.{0} k)
-
-private abbrev cu (k : Type) [Field k] (Z : TopCat.{0}) (V : ModuleCat.{0} k) :=
-  toSheafify (Opens.grothendieckTopology Z) ((Functor.const (Opens Z)ᵒᵖ).obj V)
-
-private theorem cu_res (k : Type) [Field k] (Z : TopCat.{0}) (V : ModuleCat.{0} k)
-    (U B : Opens Z) (j : B ⟶ U) :
-    (cu k Z V).app (op U) ≫ ((cs k Z).obj V).obj.map j.op =
-      (cu k Z V).app (op B) := by
-  calc
-    _ = 𝟙 V ≫ (cu k Z V).app (op B) := ((cu k Z V).naturality j.op).symm
-    _ = _ := Category.id_comp _
-
-private theorem cu_map (k : Type) [Field k] (Z : TopCat.{0})
-    (V W : ModuleCat.{0} k) (g : V ⟶ W) :
-    cu k Z V ≫ ((cs k Z).map g).hom =
-      (Functor.const (Opens Z)ᵒᵖ).map g ≫ cu k Z W :=
-  (toSheafify_naturality _ _).symm
-
-private theorem constRestr_unit (k : Type) [Field k] (Z : TopCat.{0}) (U : Opens Z)
-    (V : ModuleCat.{0} k) :
-    cu k (TopCat.of U) V ≫ (constRestr k Z U V).hom =
-      Functor.whiskerLeft (openFunctor Z U).op (cu k Z V) := by
-  exact toSheafify_sheafifyLift _ _ _
-
-private theorem constant_map_locally (k : Type) [Field k] (Z : TopCat.{0})
-    (V W : ModuleCat.{0} k) [FiniteDimensional k V]
-    (a : (cs k Z).obj V ⟶ (cs k Z).obj W) (x : Z) :
-    ∃ U : Opens Z, x ∈ U ∧ ∃ g : V ⟶ W,
-      (cs k (TopCat.of U)).map g ≫ constRestr k Z U W =
-        constRestr k Z U V ≫ (restr k Z U).map a := by
-  classical
-  let b := Module.finBasis k V
-  let t : V ⟶ ((cs k Z).obj W).obj.obj (op (⊤ : Opens Z)) :=
-    (cu k Z V).app _ ≫ a.hom.app _
-  have hs (i : Fin (Module.finrank k V)) :
-      ∃ N : Opens Z, x ∈ N ∧ ∃ w : W,
-        (cu k Z W).app (op N) w =
-          ((cs k Z).obj W).obj.map (homOfLE (le_top : N ≤ ⊤)).op (t (b i)) := by
-    obtain ⟨N, hN, ⟨w, hw⟩, hx⟩ :=
-      (TopCat.Presheaf.isLocallySurjective_iff (cu k Z W)).mp inferInstance
-        ⊤ (t (b i)) x (by trivial)
-    exact ⟨N, hx, w, hw⟩
-  choose N hx w hw using hs
-  let U : Opens Z := ⨅ i, N i
-  have hU : x ∈ U := by
-    simpa only [U, ← SetLike.mem_coe, Opens.coe_iInf, Set.mem_iInter] using hx
-  let g : V ⟶ W := ModuleCat.ofHom (b.constr k w)
-  have he : (cu k Z V).app (op U) ≫ a.hom.app (op U) =
-      g ≫ (cu k Z W).app (op U) := by
-    apply ModuleCat.hom_ext
-    apply b.ext
-    intro i
-    let j : U ⟶ N i := homOfLE (iInf_le N i)
-    have h := congrArg (((cs k Z).obj W).obj.map j.op) (hw i)
-    have hnV := congrArg (fun f : V ⟶ ((cs k Z).obj V).obj.obj (op U) => f (b i))
-      (cu_res k Z V ⊤ U (homOfLE le_top))
-    have hnW := congrArg (fun f : W ⟶ ((cs k Z).obj W).obj.obj (op U) => f (w i))
-      (cu_res k Z W (N i) U j)
-    have ha := a.hom.naturality_apply (homOfLE (le_top : U ≤ ⊤)).op
-      ((cu k Z V).app (op ⊤) (b i))
-    simp only [ConcreteCategory.comp_apply] at hnV hnW
-    simp only [t, ConcreteCategory.comp_apply] at h
-    rw [← Functor.map_comp_apply] at h
-    change _ = ((cs k Z).obj W).obj.map (homOfLE (le_top : U ≤ ⊤)).op
-      (a.hom.app (op ⊤) ((cu k Z V).app (op ⊤) (b i))) at h
-    rw [← ha] at h
-    change a.hom.app (op U) ((cu k Z V).app (op U) (b i)) =
-      (cu k Z W).app (op U) ((b.constr k w) (b i))
-    rw [Module.Basis.constr_basis]
-    exact (congrArg (a.hom.app (op U)) hnV.symm).trans (h.symm.trans hnW)
-  refine ⟨U, hU, g, ?_⟩
-  apply Sheaf.hom_ext
-  apply sheafify_hom_ext _ _ _ ((restr k Z U).obj ((cs k Z).obj W)).property
-  change cu k (TopCat.of U) V ≫ ((cs k (TopCat.of U)).map g).hom ≫
-      (constRestr k Z U W).hom =
-    cu k (TopCat.of U) V ≫ (constRestr k Z U V).hom ≫ _
-  rw [← Category.assoc, cu_map, Category.assoc, constRestr_unit,
-    ← Category.assoc, constRestr_unit]
-  apply NatTrans.ext
-  funext O
-  let B : Opens Z := (openFunctor Z U).obj O.unop
-  let j : B ⟶ U := homOfLE (by
-    rintro y ⟨z, hz, rfl⟩
-    exact z.property)
-  have h := congrArg (fun f => f ≫ ((cs k Z).obj W).obj.map j.op) he
-  change g ≫ (cu k Z W).app (op B) = (cu k Z V).app (op B) ≫ a.hom.app (op B)
-  calc
-    _ = (g ≫ (cu k Z W).app (op U)) ≫ ((cs k Z).obj W).obj.map j.op := by
-      rw [Category.assoc, cu_res]
-    _ = ((cu k Z V).app (op U) ≫ a.hom.app (op U)) ≫
-        ((cs k Z).obj W).obj.map j.op := h.symm
-    _ = _ := by rw [Category.assoc, ← a.hom.naturality j.op, ← Category.assoc, cu_res]
 
 private instance restriction_preservesFiniteColimits (k : Type) [Field k]
     {X Y : TopCat.{0}} (f : X ⟶ Y) (hf : Topology.IsOpenEmbedding f) :
@@ -276,9 +168,7 @@ private theorem constant_cokernel_local (k : Type) [Field k] (Z : TopCat.{0})
     (a : (cs k Z).obj V ⟶ (cs k Z).obj W) (x : Z) :
     ∃ U : Opens Z, x ∈ U ∧ ∃ Q : ModuleCat.{0} k, FiniteDimensional k Q ∧
       Nonempty ((restr k Z U).obj (cokernel a) ≅ (cs k (TopCat.of U)).obj Q) := by
-  obtain ⟨U, hx, g, hg⟩ := constant_map_locally k Z V W a x
-  have hV : IsIso (constRestr k Z U V) := constRestr_isIso k Z U V
-  have hW : IsIso (constRestr k Z U W) := constRestr_isIso k Z U W
+  obtain ⟨U, hx, g, hg⟩ := constant_morphism_local k Z V W a x
   have : FiniteDimensional k (cokernel g : ModuleCat.{0} k) :=
     Module.Finite.of_surjective (cokernel.π g).hom
       ((ModuleCat.epi_iff_surjective _).mp inferInstance)
@@ -287,7 +177,7 @@ private theorem constant_cokernel_local (k : Type) [Field k] (Z : TopCat.{0})
   refine ⟨U, hx, cokernel g, inferInstance, ⟨?_⟩⟩
   exact PreservesCokernel.iso (restr k Z U) a ≪≫
     (cokernel.mapIso (f := (cs k (TopCat.of U)).map g) ((restr k Z U).map a)
-      (asIso (constRestr k Z U V)) (asIso (constRestr k Z U W)) hg).symm ≪≫
+      (restrictionConstantIso k Z U V) (restrictionConstantIso k Z U W) hg).symm ≪≫
     (PreservesCokernel.iso (cs k (TopCat.of U)) g).symm
 
 private def smallerTrivialization (k : Type) [Field k] (Z : TopCat.{0})

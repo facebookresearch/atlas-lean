@@ -22,13 +22,9 @@ Every monic irreducible polynomial $f\in\mathbb F_q[X]$ of degree $mn$ equals $\
 
 - [Tower law for degrees of field extensions](../../../../../LinearAlgebra/bases-and-dimension/tower-law.md), for the degree of a root over the intermediate field.
 - [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §§1 and 4, for minimal polynomials in a simple extension and the subfield $\mathbb F_{q^m}\subseteq\mathbb F_{q^{mn}}$.
-- In the proof of Proposition 2.2, take a root $\alpha$ of $f$ and form the scalar companion matrix for its degree-$n$ minimal polynomial over $\mathbb F_{q^m}$. Replace a coefficient from that field by the $m\times m$ matrix for multiplication by it in a fixed $\mathbb F_q$-basis. This substitution respects sums and products (v1, (4), p. 3).
+- [Block substitution in the companion matrix of a minimal polynomial](block-substitution.md), using the [faithful matrix representation in right-basis coordinates](../../../../../LinearAlgebra/bases-and-dimension/division-ring-scalar-change/regular-representation-with-basis.md) to preserve sums and products.
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md), for annihilation by the characteristic polynomial. The constructed block matrix is annihilated by $f$; its minimal polynomial must be the irreducible $f$, already of full degree $mn$ (v1, pp. 3–4).
-- Ghorpade–Ram recall from Ghorpade–Hasan–Kumari, Proposition 3.1, that an invertible matrix is a Singer cycle exactly when its characteristic polynomial is primitive (v1, §2, p. 3).
-
-## Expansion
-
-Formalize the characteristic-map surjectivity in Ghorpade–Ram, Proposition 2.2 (v1, pp. 3–4), with block orientation as in (1).
+- [Singer cycles and primitive characteristic polynomials](singer-cycle-criterion.md), with $d=mn$.
 
 ## Related results
 
@@ -37,3 +33,5 @@ Formalize the characteristic-map surjectivity in Ghorpade–Ram, Proposition 2.2
 ## Sources
 
 - Sudhir R. Ghorpade and Samrith Ram, [*Block companion Singer cycles, primitive recursive vector sequences, and coprime polynomial pairs over finite fields*](https://doi.org/10.1016/j.ffa.2011.02.008), *Finite Fields and Their Applications* 17 (2011), no. 5, 461–472. Locators in the authors’ [arXiv:1102.5335v1](https://arxiv.org/abs/1102.5335v1): block form (1), p. 1; the characteristic maps and Proposition 2.2, pp. 3–4. The primitive-only surjectivity of Ghorpade–Hasan–Kumari, Theorem 6.1, is recalled as Proposition 2.1 on p. 3.
+- Ghorpade and Ram, [arXiv:1102.5335v1](https://arxiv.org/pdf/1102.5335v1), §2, p. 3, for the Singer cycle criterion before Proposition 2.1; proof of Proposition 2.2, pp. 3–4, for the multiplication blocks in the displays after (4) and their characteristic polynomial.
+- Sudhir R. Ghorpade, Sartaj Ul Hasan and Meena Kumari, [*Primitive polynomials, Singer cycles, and word-oriented linear feedback shift registers*](https://arxiv.org/pdf/0904.1331v2), *Designs, Codes and Cryptography* **58** (2011), no. 2, 123–134. In arXiv:0904.1331v2, see Proposition 3.1, (4), p. 4, for the equivalence between order $q^d-1$ in $\mathrm{GL}_d(\mathbb F_q)$ and primitivity of the characteristic polynomial.

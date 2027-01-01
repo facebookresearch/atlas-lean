@@ -16,26 +16,51 @@ distance is complete and $F$ a hermitian vector bundle on $X$ whose curvature op
 \otimes F)$ with $D'' f = g$ and $\int_X |f|^2 \, dV_\omega \le \int_X \langle A^{-1} g, g \rangle
 \, dV_\omega$.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+In Demailly's CIME lectures, $F$ in (5.1) is a holomorphic vector bundle with smooth Hermitian
+metric $h$, $D''=\bar\partial_F$, and the equations on $L^2$ forms hold in the sense of
+distributions (§3, (3.6), and §5, pp. 31–32). The line bundle results are the
+[L² estimate with curvature eigenvalues](positive-line-bundle-l2-estimate.md) and the
+[estimate for a singular metric with a uniform lower bound](singular-metric-l2-estimate.md)
+(§5, (5.2)–(5.3), p. 33).
+
+## Depends on
+
+- [Hermitian and Kähler manifolds](../../hodge-theory/kahler-hodge-theory/hermitian-and-kahler-manifolds.md),
+  for the base metric and its volume form $dV_\omega=\omega^n/n!$, where $n=\dim_{\mathbb C}X$
+- [Kähler identities for bundle-valued forms](bundle-valued-kahler-identities.md), for the Chern
+  connection and its curvature
+- [Bochner–Kodaira–Nakano identity and a priori estimate](bochner-kodaira-nakano-identity.md),
+  for the operator $A$ and the pointwise and integral norms
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md),
+  for square integrability with respect to $dV_\omega$
+- [Currents of integration and the support theorems](currents-of-integration.md), for distributional
+  derivatives and the curvature currents of singular metrics in Corollary (5.3)
+
+## Proof depends on
+
+- [Bochner–Kodaira–Nakano identity and a priori estimate](bochner-kodaira-nakano-identity.md),
+  for (4.7) in the proof of (5.1)
+- [Closed subspaces as ranges of orthogonal projections](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md),
+  for the orthogonal decomposition relative to $\ker D''$ in (5.1)
+- [Cauchy–Schwarz inequality](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md),
+  for the pairing estimated using $A$ and $A^{-1}$ in (5.1)
+- [Hahn–Banach extension with the same norm](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md),
+  for the extension of the bounded functional $D''^* v \mapsto \langle v, g \rangle$ from the range
+  of $D''^*$ to the whole $L^2$ space with the same norm, in the proof of (5.1)
+- [Riesz representation theorem](../../../Analysis/hilbert-spaces/riesz-representation-hilbert.md), for
+  the vector of the Hilbert space that represents the extended functional, in the proof of (5.1)
+- [Schwarz–Pick lemma](../../../Analysis/complex-analysis/geometric-function-theory/schwarz-pick-lemma/schwarz-pick.md),
+  for the Schwarz bound $|f(z)| \le |z|$ on the unit disc, its case $w = 0$ when $f(0) = 0$, to
+  which the Schwarz lemma on polydiscs behind the Serre–Siegel lemma (6.13) reduces
+
+## Expansion
+
 A good expansion has pages for:
 
-- the commutation relations of Kähler geometry and the Bochner–Kodaira–Nakano identity $\Delta'' =
-  \Delta' + [i\Theta_{F,h}, \Lambda]$ on Kähler manifolds (Demailly (4.5)–(4.6)), with the a priori
-  inequality (4.7) and the computation (4.10) of the curvature term for line bundles;
-- the $L^2$ existence theorem (5.1) on Kähler manifolds with complete geodesic distance; its form
-  (5.2) for a line bundle with positive curvature on a weakly pseudoconvex Kähler manifold, with the
-  estimate by the sum $\gamma_1 + \dots + \gamma_q$ of the smallest curvature eigenvalues, which
-  extends to singular metrics with positive curvature current by regularization (the remark after
-  (5.2)); and Corollary (5.3) on a weakly pseudoconvex Kähler manifold, for a line bundle with a
-  singular metric written as the quadratic form $H = e^{-\varphi}$ with $\varphi \in
-  L^1_{\mathrm{loc}}$ and $i\Theta_{F,h} = i\partial\bar\partial \varphi \ge \varepsilon\omega$ for
-  a constant $\varepsilon > 0$: every $D''$-closed $g \in L^2(X, \Lambda^{n,q} T^*_X \otimes F)$, $q
-  \ge 1$, is $D'' f$ with $\int_X |f|^2 e^{-\varphi} \, dV_\omega \le \frac{1}{q\varepsilon} \int_X
-  |g|^2 e^{-\varphi} \, dV_\omega$. Here the weight is $e^{-\varphi}$, whereas the Nadel vanishing
-  theorem writes the norm as $|\theta(\xi)| e^{-\varphi}$, with weight $e^{-2\varphi}$, and allows a
-  continuous positive function $\varepsilon$, which on a noncompact manifold need not be bounded
-  below by a positive constant; the coherence of multiplier ideal sheaves (5.7) and the local
-  exactness in the proof of the Nadel vanishing theorem (5.11) rest on this corollary, and the
-  global step of (5.11) on (5.2) for singular metrics;
 - Ohsawa's twisted a priori inequality (Demailly, Lemma 13.1 and (13.3)), the existence theorem
   (13.4) deduced from it and its approximate form (13.5), which Demailly uses for the extension
   theorem (13.6); and, for Ohsawa and Takegoshi's own proof, the identities of their §1 (after
@@ -69,33 +94,20 @@ A good expansion has pages for:
   $m \ge 1$ when $\kappa(L) = -\infty$; the volume is finite, and $L$ is big if and only if its
   volume is positive.
 
-## Depends on
-
-- [Currents of integration and the support theorems](currents-of-integration.md), for the curvature
-  currents of singular metrics in Corollary (5.3)
-
-## Proof depends on
-
-- [Schwarz–Pick lemma](../../../Analysis/complex-analysis/geometric-function-theory/schwarz-pick-lemma/schwarz-pick.md),
-  for the Schwarz bound $|f(z)| \le |z|$ on the unit disc, its case $w = 0$ when $f(0) = 0$, to
-  which the Schwarz lemma on polydiscs behind the Serre–Siegel lemma (6.13) reduces
-- [Hahn–Banach extension with the same norm](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md),
-  for the extension of the bounded functional $D''^* v \mapsto \langle v, g \rangle$ from the range
-  of $D''^*$ to the whole $L^2$ space with the same norm, in the proof of (5.1)
-- [Riesz representation theorem](../../../Analysis/hilbert-spaces/riesz-representation-hilbert.md), for
-  the vector of the Hilbert space that represents the extended functional, in the proof of (5.1)
-
-## Expansion
-
 A good expansion also states and links:
 
-- Kähler manifolds with complete metrics and hermitian vector bundles with their curvature operators
-  on $L^2$ forms (Demailly, §§4–5), for the statement
-- the cut-off functions that the completeness of the metric provides (Demailly, proof of (5.1)),
-  for the passage from the a priori inequality (4.7) to (5.1)
+- the $L^2$ domains of $D''$ and its adjoint on a complete Kähler manifold, for the statement
+  and proof of (5.1)
+- the cut-off functions that the completeness of the metric provides and simultaneous approximation
+  in $L^2$ of $u$, $D''u$ and $D''^*u$ by smooth compactly supported forms and their derivatives
+  (Demailly, CIME lectures, proof of (5.1), pp. 31–32), for the passage from (4.7) to (5.1)
 
 ## Sources
 
+- J.-P. Demailly, *L² Vanishing Theorems for Positive Line Bundles and Adjunction Theory*,
+  CIME lectures, Cetraro, 1994, [arXiv:alg-geom/9410022v3](https://arxiv.org/abs/alg-geom/9410022v3)
+  (28 February 1995), §3, (3.6)–(3.7), pp. 23–24; §4, (4.5)–(4.7), pp. 28–29; §5, Theorem
+  (5.1) and its proof, pp. 31–32, and Theorem (5.2) and Corollary (5.3), p. 33.
 - J.-P. Demailly, *Analytic Methods in Algebraic Geometry*, Surveys of Modern Mathematics 1, Higher
   Education Press and International Press, 2012; author's version of July 2011,
   <https://www-fourier.univ-grenoble-alpes.fr/~demailly/manuscripts/analmeth_book.pdf>: (3.10) (the

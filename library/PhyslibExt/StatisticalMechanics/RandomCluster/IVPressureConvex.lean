@@ -119,10 +119,6 @@ lemma ivp2_Ssum_pos (w a : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hpos : ∃ i, 0 
   Finset.sum_pos' (fun i _ => mul_nonneg (hw i) (Real.exp_pos _).le)
     (by obtain ⟨j, hj⟩ := hpos; exact ⟨j, Finset.mem_univ j, mul_pos hj (Real.exp_pos _)⟩)
 
-lemma ivp2_Ssum_hasDerivAt (w a : ι → ℝ) (t : ℝ) :
-    HasDerivAt (ivp2_Ssum w a) (ivp2_S1 w a t) t :=
-  ivp2_sumExp_hasDerivAt w a t
-
 lemma ivp2_S1_hasDerivAt (w a : ι → ℝ) (t : ℝ) :
     HasDerivAt (ivp2_S1 w a) (ivp2_S2 w a t) t := by
   have h := ivp2_sumExp_hasDerivAt (fun i => w i * a i) a t
@@ -162,7 +158,7 @@ noncomputable def ivp2_Kcgf (w a : ι → ℝ) (t : ℝ) : ℝ := Real.log (ivp2
 
 lemma ivp2_Kcgf_hasDerivAt (w a : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hpos : ∃ i, 0 < w i) (t : ℝ) :
     HasDerivAt (ivp2_Kcgf w a) (ivp2_S1 w a t / ivp2_Ssum w a t) t := by
-  have hS := ivp2_Ssum_hasDerivAt w a t
+  have hS := ivp2_sumExp_hasDerivAt w a t
   have := hS.log (ivp2_Ssum_pos w a hw hpos t).ne'
   exact this
 
@@ -176,7 +172,7 @@ lemma ivp2_Kcgf_deriv2_hasDerivAt (w a : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hp
       ((ivp2_S2 w a t * ivp2_Ssum w a t - ivp2_S1 w a t * ivp2_S1 w a t)
         / (ivp2_Ssum w a t) ^ 2) t := by
   have h1 := ivp2_S1_hasDerivAt w a t
-  have h2 := ivp2_Ssum_hasDerivAt w a t
+  have h2 : HasDerivAt (ivp2_Ssum w a) (ivp2_S1 w a t) t := ivp2_sumExp_hasDerivAt w a t
   have hne := (ivp2_Ssum_pos w a hw hpos t).ne'
   have := h1.div h2 hne
   convert this using 1

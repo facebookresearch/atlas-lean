@@ -19,8 +19,8 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Uniform convergence of the sums and products of the moduli of complex functions
 
-For functions `g n : X → ℂ`, `n ≥ 1`, on an arbitrary set, let `S_N = ∑_{n=1}^N ‖g n‖` and
-`Q_N = ∏_{n=1}^N (1 + ‖g n‖)`. If `Q_N` converges uniformly, so does `S_N`; conversely, if `S_N`
+For functions `g n : X → ℂ`, `n ≥ 1`, on an arbitrary set, let `Σ_N = ∑_{n=1}^N ‖g n‖` and
+`Q_N = ∏_{n=1}^N (1 + ‖g n‖)`. If `Q_N` converges uniformly, so does `Σ_N`; conversely, if `Σ_N`
 converges uniformly with a limit bounded above, then `Q_N` converges uniformly.
 
 ## Main results
@@ -33,8 +33,8 @@ converges uniformly with a limit bounded above, then `Q_N` converges uniformly.
 
 ## Implementation notes
 
-For `n ≤ m` the tails satisfy `S_m - S_n ≤ Q_m - Q_n`, since `1 + ∑ a j ≤ ∏ (1 + a j)` for
-`a j ≥ 0` and `Q_n ≥ 1`, and `Q_m - Q_n ≤ e^K (e^{S_m - S_n} - 1)` when `S_n ≤ K`, by Mathlib's
+For `n ≤ m` the tails satisfy `Σ_m - Σ_n ≤ Q_m - Q_n`, since `1 + ∑ a j ≤ ∏ (1 + a j)` for
+`a j ≥ 0` and `Q_n ≥ 1`, and `Q_m - Q_n ≤ e^K (e^{Σ_m - Σ_n} - 1)` when `Σ_n ≤ K`, by Mathlib's
 `Real.prod_one_add_le_exp_sum`. Each bound carries the uniform Cauchy property from one sequence
 to the other, and the limits exist by
 `UniformApproximation.exists_uniformLimit_iff_tendsto_supNormOn_sub`. The second theorem follows
@@ -63,12 +63,12 @@ private theorem one_add_sum_le_prod_one_add (t : Finset ℕ) {a : ℕ → ℝ} (
 
 /-- **Uniform convergence tests for products of complex-valued functions.** Let $S$ be a subset of
 a set $X$, let $g_n : X \to \mathbb{C}$ for $n \ge 1$, and let
-$S_N(x) = \sum_{n=1}^N |g_n(x)|$ and $Q_N(x) = \prod_{n=1}^N (1 + |g_n(x)|)$.
+$\Sigma_N(x) = \sum_{n=1}^N |g_n(x)|$ and $Q_N(x) = \prod_{n=1}^N (1 + |g_n(x)|)$.
 
-1. If $Q_N$ converges uniformly on $S$ to a real-valued function, then $S_N$ converges uniformly
-   on $S$ to a real-valued function.
-2. If $S_N$ converges uniformly on $S$ to a function $L$ that is bounded above on $S$, then $Q_N$
-   converges uniformly on $S$ to a real-valued function.
+1. If $Q_N$ converges uniformly on $S$ to a real-valued function, then $\Sigma_N$ converges
+   uniformly on $S$ to a real-valued function.
+2. If $\Sigma_N$ converges uniformly on $S$ to a function $L$ that is bounded above on $S$, then
+   $Q_N$ converges uniformly on $S$ to a real-valued function.
 
 Source: [J. Lebl, *Guide to Cultivating Complex Analysis: Working the Complex Field* (§8.1,
 Definition 8.1.6 and Proposition 8.1.7, p. 198)][lebl2026gcca]; the proof, posed there as
@@ -94,7 +94,7 @@ theorem tendstoUniformlyOn_sum_norm_and_prod_one_add_norm {X : Type*} {S : Set X
   have hnorm (x : X) : ∀ j, 0 ≤ ‖g j x‖ := fun j => norm_nonneg _
   have hQ1 (x : X) (n : ℕ) : 1 ≤ ∏ j ∈ Finset.Icc 1 n, (1 + ‖g j x‖) :=
     Finset.one_le_prod₀ fun j _ => le_add_of_nonneg_right (norm_nonneg _)
-  -- `S` and `Q` are monotone in `N`.
+  -- `Σ` and `Q` are monotone in `N`.
   have hSmono (x : X) : Monotone fun N => ∑ j ∈ Finset.Icc 1 N, ‖g j x‖ := fun n m hnm => by
     simp only [hsum x hnm, le_add_iff_nonneg_right]
     exact Finset.sum_nonneg fun j _ => norm_nonneg _
@@ -103,7 +103,7 @@ theorem tendstoUniformlyOn_sum_norm_and_prod_one_add_norm {X : Type*} {S : Set X
     exact le_mul_of_one_le_right (zero_le_one.trans (hQ1 x n))
       (Finset.one_le_prod₀ fun j _ => le_add_of_nonneg_right (norm_nonneg _))
   refine ⟨fun ⟨Q, hQ⟩ => ?_, fun L hL ⟨K, hK⟩ => ?_⟩
-  · -- `S_m - S_n ≤ Q_m - Q_n` for `n ≤ m`.
+  · -- `Σ_m - Σ_n ≤ Q_m - Q_n` for `n ≤ m`.
     have key (x : X) {n m : ℕ} (hnm : n ≤ m) :
         ∑ j ∈ Finset.Icc 1 m, ‖g j x‖ - ∑ j ∈ Finset.Icc 1 n, ‖g j x‖ ≤
           ∏ j ∈ Finset.Icc 1 m, (1 + ‖g j x‖) - ∏ j ∈ Finset.Icc 1 n, (1 + ‖g j x‖) := by
@@ -132,7 +132,7 @@ theorem tendstoUniformlyOn_sum_norm_and_prod_one_add_norm {X : Type*} {S : Set X
       (F := fun N x => ∑ j ∈ Finset.Icc 1 N, ‖g j x‖) (S := S)).2
       ((UniformApproximation.uniformCauchySeqOn_iff_tendsto_supNormOn_sub
         (F := fun N x => ∑ j ∈ Finset.Icc 1 N, ‖g j x‖) (S := S)).1 hcauchy)
-  · -- On `S`, `S_n ≤ L ≤ K`, so `Q_n ≤ e^K`, and `Q_m - Q_n ≤ e^K (e^{S_m - S_n} - 1)`.
+  · -- On `S`, `Σ_n ≤ L ≤ K`, so `Q_n ≤ e^K`, and `Q_m - Q_n ≤ e^K (e^{Σ_m - Σ_n} - 1)`.
     have hSK (x : X) (hx : x ∈ S) (n : ℕ) : ∑ j ∈ Finset.Icc 1 n, ‖g j x‖ ≤ K :=
       ((hSmono x).ge_of_tendsto (hL.tendsto_at hx) n).trans (hK ⟨x, hx, rfl⟩)
     have key (x : X) (hx : x ∈ S) {n m : ℕ} (hnm : n ≤ m) :
@@ -155,7 +155,7 @@ theorem tendstoUniformlyOn_sum_norm_and_prod_one_add_norm {X : Type*} {S : Set X
         S := by
       rw [Metric.uniformCauchySeqOn_iff]
       intro ε hε
-      -- A tail of `S_N` below `δ` gives a tail of `Q_N` below `ε`.
+      -- A tail of `Σ_N` below `δ` gives a tail of `Q_N` below `ε`.
       set δ := Real.log (1 + ε / (2 * Real.exp K)) with hδ
       have hK0 := Real.exp_pos K
       have hεK : 0 < ε / (2 * Real.exp K) := by positivity
@@ -188,12 +188,13 @@ theorem tendstoUniformlyOn_sum_norm_and_prod_one_add_norm {X : Type*} {S : Set X
 
 /-- **Uniform convergence tests for products of complex-valued functions, in supremum errors.**
 Let $S$ be a subset of a set $X$, let $g_n : X \to \mathbb{C}$ for $n \ge 1$, and let
-$S_N(x) = \sum_{n=1}^N |g_n(x)|$ and $Q_N(x) = \prod_{n=1}^N (1 + |g_n(x)|)$. Uniform convergence
-is measured by the supremum errors $\sup_{x \in S} |F_N(x) - F(x)|$, taken in $[0, \infty]$.
+$\Sigma_N(x) = \sum_{n=1}^N |g_n(x)|$ and $Q_N(x) = \prod_{n=1}^N (1 + |g_n(x)|)$. Uniform
+convergence is measured by the supremum errors $\sup_{x \in S} |F_N(x) - F(x)|$, taken in
+$[0, \infty]$.
 
 1. If $\sup_{x \in S} |Q_N(x) - Q(x)| \to 0$ for some $Q : X \to \mathbb{R}$, then
-   $\sup_{x \in S} |S_N(x) - L(x)| \to 0$ for some $L : X \to \mathbb{R}$.
-2. If $\sup_{x \in S} |S_N(x) - L(x)| \to 0$ and $\sup_{x \in S} |L(x)|$ is finite, then
+   $\sup_{x \in S} |\Sigma_N(x) - L(x)| \to 0$ for some $L : X \to \mathbb{R}$.
+2. If $\sup_{x \in S} |\Sigma_N(x) - L(x)| \to 0$ and $\sup_{x \in S} |L(x)|$ is finite, then
    $\sup_{x \in S} |Q_N(x) - Q(x)| \to 0$ for some $Q : X \to \mathbb{R}$.
 
 Source: [J. Lebl, *Guide to Cultivating Complex Analysis: Working the Complex Field* (§8.1,

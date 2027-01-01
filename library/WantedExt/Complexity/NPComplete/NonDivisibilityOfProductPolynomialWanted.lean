@@ -55,10 +55,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted nonDivisibilityOfProductPolynomial_mem_NP :
-    nonDivisibilityOfProductPolynomialDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL.** The reduction is polynomial-time
 and preserves the decision on every bit string.

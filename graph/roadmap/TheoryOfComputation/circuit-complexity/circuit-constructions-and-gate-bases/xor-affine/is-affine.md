@@ -6,4 +6,4 @@ and multiplication is AND.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The coefficient-and-bias form of an affine bit function is specified here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023. The coefficient-and-bias form of an affine bit function is specified here.

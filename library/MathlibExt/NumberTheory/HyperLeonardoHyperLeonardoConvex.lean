@@ -86,11 +86,6 @@ private theorem hyperLeonardo_nonneg : ∀ r n : ℕ, 0 ≤ hyperLeonardo r n
     rw [hyperLeonardo_succ]
     exact Finset.sum_nonneg (fun k _ => hyperLeonardo_nonneg r k)
 
-/-- Consecutive hyper-Leonardo numbers differ by one lower-order term. -/
-private theorem hyperLeonardo_step (r n : ℕ) :
-    hyperLeonardo (r + 1) (n + 1) = hyperLeonardo (r + 1) n + hyperLeonardo r (n + 1) := by
-  rw [hyperLeonardo_succ r (n + 1), hyperLeonardo_succ r n, Finset.sum_range_succ _ (n + 1)]
-
 /-- **Consecutive hyper-Leonardo numbers of order one.** For every natural number $n$, the
 hyper-Leonardo numbers $Le^{(1)}_n$ of order $1$ satisfy
 $Le^{(1)}_{n+1} = Le^{(1)}_n + L_{1,n+1}$, where $L_{1,n}$ is the generalized Leonardo number
@@ -105,7 +100,7 @@ Hyper-Leonardo Numbers*, INTEGERS 26 (2026), Article A48, Corollary 1, Equation 
 (`integers-2026-A48-cor-1`). -/
 theorem hyperLeonardo_one_succ (n : ℕ) :
     hyperLeonardo 1 (n + 1) = hyperLeonardo 1 n + genLeonardo 1 (n + 1) := by
-  simpa only [hyperLeonardo_zero] using hyperLeonardo_step 0 n
+  simpa only [hyperLeonardo_zero] using hyperLeonardo_succ_succ 0 n
 
 /-- The hyper-Leonardo numbers are monotone in the index. -/
 private theorem hyperLeonardo_mono (r n : ℕ) :
@@ -114,7 +109,7 @@ private theorem hyperLeonardo_mono (r n : ℕ) :
   | zero => exact genLeonardo_one_mono n
   | succ r =>
     have h := hyperLeonardo_nonneg r (n + 1)
-    have e := hyperLeonardo_step r n
+    have e := hyperLeonardo_succ_succ r n
     omega
 
 /-- **Convexity of the hyper-Leonardo numbers.** For all natural numbers $r$ and $n \ge 1$, the
@@ -133,8 +128,8 @@ public theorem hyperLeonardo_convex (r n : ℕ) (hn : 1 ≤ n) :
     simp only [hyperLeonardo_zero]
     exact genLeonardo_one_convex m
   | succ r =>
-    have e1 := hyperLeonardo_step r m
-    have e2 := hyperLeonardo_step r (m + 1)
+    have e1 := hyperLeonardo_succ_succ r m
+    have e2 := hyperLeonardo_succ_succ r (m + 1)
     have h := hyperLeonardo_mono r (m + 1)
     omega
 

@@ -1,12 +1,10 @@
 # Poincaré–Lelong formula on arithmetic cycles
 
 This node is still to be broken down. It covers the integrated Poincaré–Lelong formula on the
-complex points of an integral horizontal cycle of an [arithmetic variety](arithmetic-variety.md)
-whose generic fibre may be singular, in the form that Alpöge's library uses. No published source
-stating it in this form has been identified: it is recorded here as an unsourced target, not as a
-consequence of the
-[integrated Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/integrated-poincare-lelong-formula.md)
-on a compact complex manifold.
+complex points of an integral horizontal cycle of an arithmetic variety. The generic fibre of the
+cycle may be singular. No published source has been identified for the formula in the form that
+Alpöge's library uses. It is recorded here as an unsourced target, not as a consequence of the
+integrated Poincaré–Lelong formula on a compact complex manifold.
 
 The target, in the library's form, is the following. Let $X$ be an integral closed subscheme of a
 product of projective spaces $\prod_k \mathbb{P}_\mathbb{Z}$, flat over $\mathbb{Z}$, given by a
@@ -52,30 +50,58 @@ $w$, that is, $e!\,(2/\pi)^e$ times the real part of the mixed discriminant of t
 a point with no such sheet contributes $0$, and the integral is $0$ when no good projection exists.
 That these fibres are finite is a property to prove, not part of the definition.
 
-A good expansion has pages for: the existence of good projections and the finiteness of their
-fibres; the comparison of these sheet integrals with integration over the regular loci of
-$X(\mathbb{C})$ and $W(\mathbb{C})$, and their independence of the projection; the local
-integrability of $\log |s|$ against the mixed curvature forms; a resolution of singularities $\tilde
-X \to X_\mathbb{Q}$, on which the
-[integrated Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/integrated-poincare-lelong-formula.md)
-applies, and the push-forward of the divisor of $s$, with multiplicities given by algebraic lengths,
-along it (Gillet–Soulé, §§3.3.2–3.3.3, pp. 126–127, treat an integral cycle in a smooth arithmetic
-ambient in this way; Demailly, *Complex Analytic and Differential Geometry*, Chapter III,
-(4.10)–(4.12), pp. 155–157, for intersections with currents of integration); and the separation of
-relevant horizontal, irrelevant and vertical components. None of these sources proves the identity
-with the sheet integrals defined above.
-
 ## Depends on
 
-- [Arithmetic variety](arithmetic-variety.md), for arithmetic varieties, their complex points and
-  hermitian line bundles
+- [Arithmetic varieties and hermitian vector bundles](arithmetic-variety.md)
+- [Localization at a prime ideal](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-at-a-prime-ideal/localization-at-a-prime-ideal.md)
+- [Length of a module](../../../RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md)
+- [Segre Aux](../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/segre-embedding/segre-aux.md)
+- [Mixed Density](../adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/mixed-density.md)
 
 ## Proof depends on
 
-- [Integrated Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/integrated-poincare-lelong-formula.md),
-  for the case of a compact complex manifold, applied on a resolution
-- [Resolution of singularities of quasi-projective varieties](../../birational-geometry/resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md),
-  for a resolution of the generic fibre
+- [Currents of integration and the support theorems](../../birational-geometry/l2-extension-and-currents/currents-of-integration.md)
+- [Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/poincare-lelong-formula.md)
+- [Integrated Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/integrated-poincare-lelong-formula.md)
+- [Resolution of singularities of quasi-projective varieties](../../birational-geometry/resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md)
+- [Arithmetic Chow groups](arithmetic-chow-group.md)
+- [Fundamental Cycle](../../intersection-theory/chow-groups-and-intersection-degrees/geometric-chow/fundamental-cycle.md)
+
+## Expansion
+
+Write $W$ also for the multiprojective scheme of the prime $W$, and use a subscript $\mathbb{C}$
+for base change to $\mathbb{C}$. Let $Y$ be $X$ or any $W$ in the sum, and put $e = \dim Y - 1$.
+A good expansion still needs pages for the following results:
+
+- Existence of a good projection for $Y$ and, for every good projection $\Psi$ and every
+  $y \in \mathbb{C}^e$, finiteness of the fibre $\Psi(w) = (1,y)$ in the Segre image of the open
+  multicone of $Y$.
+- Equality of the mixed discriminant density above with the coefficient of the pulled-back wedge of
+  curvature forms relative to real volume on each local sheet, with density $1$ for $e = 0$.
+- Local integrability of $\log |s|$ in a local frame and of $\log(|s|/h_A)$ against the absolute
+  values of the mixed curvature forms of top degree in the formula on the regular locus of
+  $X(\mathbb{C})$, even in neighbourhoods of singular points.
+- For each integrand on $Y$ in the formula, absolute convergence of the sheet integral, equality
+  with the integral over the regular locus of $Y(\mathbb{C})$ and independence of the good
+  projection. In dimension $e = 0$ the comparison is with counting measure.
+- Identification of the fundamental cycle of the zero scheme of $s$ on $X_\mathbb{C}$: each
+  irreducible component of $W_\mathbb{C}$ for each relevant horizontal $W$ has multiplicity
+  $m_W(s)$, with no terms from irrelevant or vertical primes.
+
+For a projective resolution $\rho \colon \widetilde X \to X_\mathbb{Q}$ that is an isomorphism over
+the smooth locus of $X_\mathbb{Q}$, further pages are needed for:
+
+- Nonvanishing of $\rho^*s$ at some point of each connected component of $\widetilde X(\mathbb{C})$.
+- Equality of the two integrals over the regular locus of $X(\mathbb{C})$ with the respective
+  integrals of the pulled-back forms, including their weights, on $\widetilde X(\mathbb{C})$.
+- Equality of the push-forward of the divisor of $\rho^*s$ over $\mathbb{C}$ with the fundamental
+  cycle of the zero scheme above, and of the push-forward of its integration current with the
+  current of that cycle in the ambient product
+  (Gillet–Soulé, §§3.3.2–3.3.3, pp. 126–127, treat an integral cycle in a smooth arithmetic
+  ambient in this way; Demailly, *Complex Analytic and Differential Geometry*, Chapter III,
+  (4.10)–(4.12), pp. 155–157, for intersections with currents of integration).
+
+None of these sources proves the identity with the sheet integrals defined above.
 
 ## Sources
 

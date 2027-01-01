@@ -16,6 +16,7 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Stabilizer formalism](stabilizer-formalism/README.md)
 - [Clifford group](clifford-group/README.md)
 - [Topological codes](topological-codes/README.md)
+- [Spacetime paths in toric-code decoding](toric-code-spacetime-paths/README.md)
 - [Subsystem codes](subsystem-codes/README.md)
 - [Bosonic codes](bosonic-codes/README.md)
 
@@ -26,3 +27,4 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Asymptotically Good Quantum LDPC Codes and Quantum Tanner Codes](asymptotically-good-quantum-ldpc-codes/README.md)
 - [Homological Quantum LDPC Codes and the Square-Root Distance Barrier](homological-quantum-ldpc-codes/README.md)
 - [Decoding and thresholds for surface and LDPC codes](decoding-and-thresholds-for-surface-and-ldpc-codes/README.md)
+- [Open conjectures](open-conjectures/README.md)

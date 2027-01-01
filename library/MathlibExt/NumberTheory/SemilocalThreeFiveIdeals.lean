@@ -101,15 +101,6 @@ private lemma form (J : Ideal S) (hJ : J ≠ ⊥) : ∃ a b, J = I a b := by
   refine ⟨a,b,?_⟩; rw [←em,hn,Nat.cast_mul,Ideal.span_singleton_mul_right_unit hu]; rfl
 
 private lemma top_eq : I 0 0 = ⊤ := by simp [I,N]
-private lemma nonzero_form (a b : ℕ) : I a b ≠ ⊥ := by
-  have hM : threeFiveDenominators ≤ nonZeroDivisors ℤ := by
-    intro x hx; apply mem_nonZeroDivisors_of_ne_zero; intro h; subst x
-    exact (by decide : ¬Nat.Coprime 3 0) hx.1
-  intro h; have hg := Ideal.span_singleton_eq_bot.mp h
-  have hh := (IsLocalization.to_map_eq_zero_iff (S := S) hM (x := (N a b : ℤ))).mp
-    (by simpa using hg)
-  have : N a b ≠ 0 := by unfold N; positivity
-  exact this (by exact_mod_cast hh)
 
 /-- **Unique ideal exponents and the two maximal ideals at three and five.**
 Let $R$ be the localization of $\mathbb Z$ at integers prime to $15$. Every nonzero integral

@@ -24,10 +24,9 @@ example :
     fderiv ℝ (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) (1, 0) (0, 1) = 0 := by
   apply levelSet_tangent_vel_of_curve (c := 1)
       (γ := fun t : ℝ => (Real.cos t, Real.sin t))
-  · exact (differentiableAt_fst.pow 2).add (differentiableAt_snd.pow 2)
   · simp
   · simpa using (Real.hasDerivAt_cos 0).prodMk (Real.hasDerivAt_sin 0)
-  · exact Real.cos_sq_add_sin_sq
+  · exact Eventually.of_forall Real.cos_sq_add_sin_sq
 
 -- The first projection realizes vertical vectors by both local and global level-set curves.
 example :
@@ -45,7 +44,7 @@ example :
   · apply levelSet_curve_of_tangent_vel
         (f := (Prod.fst : ℝ × ℝ → ℝ)) (c := 0) (x := (0 : ℝ × ℝ))
         (v := (0, 1))
-    · simpa [fst] using fst.contDiff
+    · simpa [fst] using fst.contDiff.contDiffAt
     · rfl
     · rw [fderiv_fst]
       exact hsurj

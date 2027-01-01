@@ -60,95 +60,37 @@ private def ftnLiouvilleTriples (N : ℕ) : Finset (ℕ × ℕ × ℕ × ℕ) :=
   ((Finset.Icc 1 N) ×ˢ ((Finset.Icc 1 N) ×ˢ ((Finset.Icc 1 N) ×ˢ (Finset.Icc 1 N)))).filter
     (fun q => q.1 * q.2.1 + q.2.2.1 * q.2.2.2 = N ∧ Odd q.2.1 ∧ Even q.2.2.2)
 
+/-- A quadruple of natural numbers with `a * x + b * y = N` lies in the box `[1, N]⁴` exactly
+when all four entries are positive. The proposition `P` carries any further conditions. -/
+private lemma ftn_mem_quadBox_iff (N a x b y : ℕ) (P : Prop) :
+    ((a, (x, (b, y))) : ℕ × ℕ × ℕ × ℕ) ∈
+        (Finset.Icc 1 N) ×ˢ ((Finset.Icc 1 N) ×ˢ ((Finset.Icc 1 N) ×ˢ (Finset.Icc 1 N))) ∧
+        a * x + b * y = N ∧ P ↔
+      1 ≤ a ∧ 1 ≤ x ∧ 1 ≤ b ∧ 1 ≤ y ∧ a * x + b * y = N ∧ P := by
+  simp only [Finset.mem_product, Finset.mem_Icc]
+  constructor
+  · rintro ⟨⟨⟨ha, -⟩, ⟨hx, -⟩, ⟨hb, -⟩, ⟨hy, -⟩⟩, h⟩
+    exact ⟨ha, hx, hb, hy, h⟩
+  · rintro ⟨ha, hx, hb, hy, h, hP⟩
+    have ha' := Nat.le_mul_of_pos_right a hx
+    have hx' := Nat.le_mul_of_pos_left x ha
+    have hb' := Nat.le_mul_of_pos_right b hy
+    have hy' := Nat.le_mul_of_pos_left y hb
+    exact ⟨⟨⟨ha, by omega⟩, ⟨hx, by omega⟩, ⟨hb, by omega⟩, ⟨hy, by omega⟩⟩, h, hP⟩
+
 private lemma ftn_mem_oddQuad (N a x b y : ℕ) :
     ((a, (x, (b, y))) : ℕ × ℕ × ℕ × ℕ) ∈ ftnOddQuad N ↔
       1 ≤ a ∧ 1 ≤ x ∧ 1 ≤ b ∧ 1 ≤ y ∧
         a * x + b * y = N ∧ Odd x ∧ Odd y := by
-  rw [ftnOddQuad]
-  constructor
-  · intro h
-    obtain ⟨hmem, hpred⟩ := Finset.mem_filter.mp h
-    obtain ⟨haM, hrest1⟩ := Finset.mem_product.mp hmem
-    obtain ⟨hxM, hrest2⟩ := Finset.mem_product.mp hrest1
-    obtain ⟨hbM, hyM⟩ := Finset.mem_product.mp hrest2
-    obtain ⟨ha1, -⟩ := Finset.mem_Icc.mp haM
-    obtain ⟨hx1, -⟩ := Finset.mem_Icc.mp hxM
-    obtain ⟨hb1, -⟩ := Finset.mem_Icc.mp hbM
-    obtain ⟨hy1, -⟩ := Finset.mem_Icc.mp hyM
-    obtain ⟨heq, hxo, hyo⟩ := hpred
-    exact ⟨ha1, hx1, hb1, hy1, heq, hxo, hyo⟩
-  · rintro ⟨ha1, hx1, hb1, hy1, heq, hxo, hyo⟩
-    have haN : a ≤ N := by
-      have h1 : a * 1 ≤ a * x := mul_le_mul_right (by omega) a
-      rw [mul_one] at h1
-      have h2 : a * x ≤ a * x + b * y := Nat.le_add_right _ _
-      omega
-    have hbN : b ≤ N := by
-      have h1 : b * 1 ≤ b * y := mul_le_mul_right (by omega) b
-      rw [mul_one] at h1
-      have h2 : b * y ≤ a * x + b * y := Nat.le_add_left _ _
-      omega
-    have hxN : x ≤ N := by
-      have h1 : 1 * x ≤ a * x := mul_le_mul_left (by omega) x
-      rw [one_mul] at h1
-      have h2 : a * x ≤ a * x + b * y := Nat.le_add_right _ _
-      omega
-    have hyN : y ≤ N := by
-      have h1 : 1 * y ≤ b * y := mul_le_mul_left (by omega) y
-      rw [one_mul] at h1
-      have h2 : b * y ≤ a * x + b * y := Nat.le_add_left _ _
-      omega
-    rw [Finset.mem_filter]
-    refine ⟨?_, ⟨heq, hxo, hyo⟩⟩
-    exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨ha1, haN⟩,
-      Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨hx1, hxN⟩,
-      Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨hb1, hbN⟩,
-      Finset.mem_Icc.mpr ⟨hy1, hyN⟩⟩⟩⟩
+  rw [ftnOddQuad, Finset.mem_filter]
+  exact ftn_mem_quadBox_iff N a x b y _
 
 private lemma ftn_mem_liouvilleTriples (N c X b Y : ℕ) :
     ((c, (X, (b, Y))) : ℕ × ℕ × ℕ × ℕ) ∈ ftnLiouvilleTriples N ↔
       1 ≤ c ∧ 1 ≤ X ∧ 1 ≤ b ∧ 1 ≤ Y ∧
         c * X + b * Y = N ∧ Odd X ∧ Even Y := by
-  rw [ftnLiouvilleTriples]
-  constructor
-  · intro h
-    obtain ⟨hmem, hpred⟩ := Finset.mem_filter.mp h
-    obtain ⟨hcM, hrest1⟩ := Finset.mem_product.mp hmem
-    obtain ⟨hXM, hrest2⟩ := Finset.mem_product.mp hrest1
-    obtain ⟨hbM, hYM⟩ := Finset.mem_product.mp hrest2
-    obtain ⟨hc1, -⟩ := Finset.mem_Icc.mp hcM
-    obtain ⟨hX1, -⟩ := Finset.mem_Icc.mp hXM
-    obtain ⟨hb1, -⟩ := Finset.mem_Icc.mp hbM
-    obtain ⟨hY1, -⟩ := Finset.mem_Icc.mp hYM
-    obtain ⟨heq, hXo, hYe⟩ := hpred
-    exact ⟨hc1, hX1, hb1, hY1, heq, hXo, hYe⟩
-  · rintro ⟨hc1, hX1, hb1, hY1, heq, hXo, hYe⟩
-    have hcN : c ≤ N := by
-      have h1 : c * 1 ≤ c * X := mul_le_mul_right (by omega) c
-      rw [mul_one] at h1
-      have h2 : c * X ≤ c * X + b * Y := Nat.le_add_right _ _
-      omega
-    have hbN : b ≤ N := by
-      have h1 : b * 1 ≤ b * Y := mul_le_mul_right (by omega) b
-      rw [mul_one] at h1
-      have h2 : b * Y ≤ c * X + b * Y := Nat.le_add_left _ _
-      omega
-    have hXN : X ≤ N := by
-      have h1 : 1 * X ≤ c * X := mul_le_mul_left (by omega) X
-      rw [one_mul] at h1
-      have h2 : c * X ≤ c * X + b * Y := Nat.le_add_right _ _
-      omega
-    have hYN : Y ≤ N := by
-      have h1 : 1 * Y ≤ b * Y := mul_le_mul_left (by omega) Y
-      rw [one_mul] at h1
-      have h2 : b * Y ≤ c * X + b * Y := Nat.le_add_left _ _
-      omega
-    rw [Finset.mem_filter]
-    refine ⟨?_, ⟨heq, hXo, hYe⟩⟩
-    exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨hc1, hcN⟩,
-      Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨hX1, hXN⟩,
-      Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨hb1, hbN⟩,
-      Finset.mem_Icc.mpr ⟨hY1, hYN⟩⟩⟩⟩
+  rw [ftnLiouvilleTriples, Finset.mem_filter]
+  exact ftn_mem_quadBox_iff N c X b Y _
 
 private lemma ftn_wanted_card_eq_quadruple_card (j : ℕ) :
     Fintype.card { t : Fin 4 → Fin (j + 1) //
@@ -179,14 +121,8 @@ private lemma ftn_wanted_card_eq_quadruple_card (j : ℕ) :
     obtain ⟨⟨a, b⟩, ⟨c, d⟩⟩ := q
     rw [Finset.mem_coe, Finset.mem_filter] at hq
     obtain ⟨hmem, hsum⟩ := hq
-    have ha : a < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).1).1
-    have hb : b < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).1).2
-    have hc : c < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).2).1
-    have hd : d < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).2).2
+    obtain ⟨⟨ha, hb⟩, hc, hd⟩ : (a < j + 1 ∧ b < j + 1) ∧ c < j + 1 ∧ d < j + 1 := by
+      simpa only [Finset.mem_product, Finset.mem_range] using hmem
     rw [Finset.mem_coe, Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     rw [Fin.sum_univ_four]
@@ -196,29 +132,17 @@ private lemma ftn_wanted_card_eq_quadruple_card (j : ℕ) :
       Nat.mod_eq_of_lt hd]
     simpa only [ftnTri] using hsum
   · intro t _
-    have e0 : (⟨(t 0).val % (j + 1), Nat.mod_lt _ (Nat.zero_lt_succ j)⟩ : Fin (j + 1)) =
-        t 0 := Fin.ext (Nat.mod_eq_of_lt (t 0).isLt)
-    have e1 : (⟨(t 1).val % (j + 1), Nat.mod_lt _ (Nat.zero_lt_succ j)⟩ : Fin (j + 1)) =
-        t 1 := Fin.ext (Nat.mod_eq_of_lt (t 1).isLt)
-    have e2 : (⟨(t 2).val % (j + 1), Nat.mod_lt _ (Nat.zero_lt_succ j)⟩ : Fin (j + 1)) =
-        t 2 := Fin.ext (Nat.mod_eq_of_lt (t 2).isLt)
-    have e3 : (⟨(t 3).val % (j + 1), Nat.mod_lt _ (Nat.zero_lt_succ j)⟩ : Fin (j + 1)) =
-        t 3 := Fin.ext (Nat.mod_eq_of_lt (t 3).isLt)
-    simp only [e0, e1, e2, e3]
+    have e (i : Fin 4) : (⟨(t i).val % (j + 1), Nat.mod_lt _ (Nat.zero_lt_succ j)⟩ :
+        Fin (j + 1)) = t i := Fin.ext (Nat.mod_eq_of_lt (t i).isLt)
+    simp only [e]
     funext i
     fin_cases i <;> rfl
   · intro q hq
     obtain ⟨⟨a, b⟩, ⟨c, d⟩⟩ := q
     rw [Finset.mem_coe, Finset.mem_filter] at hq
     obtain ⟨hmem, -⟩ := hq
-    have ha : a < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).1).1
-    have hb : b < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).1).2
-    have hc : c < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).2).1
-    have hd : d < j + 1 :=
-      Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hmem).2).2
+    obtain ⟨⟨ha, hb⟩, hc, hd⟩ : (a < j + 1 ∧ b < j + 1) ∧ c < j + 1 ∧ d < j + 1 := by
+      simpa only [Finset.mem_product, Finset.mem_range] using hmem
     change (((a % (j + 1), b % (j + 1)), (c % (j + 1), d % (j + 1)))) = (((a, b), (c, d)))
     rw [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb, Nat.mod_eq_of_lt hc,
       Nat.mod_eq_of_lt hd]
@@ -344,19 +268,18 @@ private lemma ftn_phi_injective :
     exact_mod_cast hcast
   rw [hu, hv]
 
+/-- Twice the triangular number `T(u)` is `u * (u + 1)`, read in the integers. -/
+private lemma ftn_two_mul_tri_cast (u : ℕ) :
+    (2 : ℤ) * ((ftnTri u : ℕ) : ℤ) = (u : ℤ) * ((u : ℤ) + 1) := by
+  exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self u)
+
 private lemma ftn_phi_mem_region (a u v : ℕ) (hT : ftnTri u + ftnTri v = a) :
     (⟨(u : ℤ) + (v : ℤ) + 1, (u : ℤ) - (v : ℤ)⟩ : GaussianInt) ∈
       ftnGaussNormRegion (4 * a + 1) := by
-  have e1 : 2 * ftnTri u = u * (u + 1) :=
-    Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self u)
-  have e2 : 2 * ftnTri v = v * (v + 1) :=
-    Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self v)
   have key : ((u:ℤ)+(v:ℤ)+1) * ((u:ℤ)+(v:ℤ)+1) + ((u:ℤ)-(v:ℤ)) * ((u:ℤ)-(v:ℤ))
       = 2 * ((u:ℤ) * ((u:ℤ)+1) + (v:ℤ) * ((v:ℤ)+1)) + 1 := by ring
-  have e1c : (2:ℤ) * ((ftnTri u : ℕ):ℤ) = (u:ℤ) * ((u:ℤ)+1) := by
-    exact_mod_cast e1
-  have e2c : (2:ℤ) * ((ftnTri v : ℕ):ℤ) = (v:ℤ) * ((v:ℤ)+1) := by
-    exact_mod_cast e2
+  have e1c := ftn_two_mul_tri_cast u
+  have e2c := ftn_two_mul_tri_cast v
   have hTc : ((ftnTri u : ℕ):ℤ) + ((ftnTri v : ℕ):ℤ) = ((a : ℕ):ℤ) := by
     exact_mod_cast hT
   have hnorm : (⟨((u:ℤ)+(v:ℤ)+1), ((u:ℤ)-(v:ℤ))⟩ : GaussianInt).norm =
@@ -388,13 +311,8 @@ private lemma ftn_triPairCount_eq_ncard_region (a : ℕ) :
       obtain ⟨hlt1, hlt2⟩ := hlt
       set P := z.re with hPdef
       set Q := z.im with hQdef
-      have hnormPQ : P * P + Q * Q = ((4 * a + 1 : ℕ) : ℤ) := by
-        have h1 : (⟨P, Q⟩ : GaussianInt).norm = P * P + Q * Q :=
-          ftn_norm_pair P Q
-        have hzpair : (⟨P, Q⟩ : GaussianInt) = z := Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-        rw [hzpair] at h1
-        rw [h1] at hnorm
-        exact hnorm
+      have hnormPQ : P * P + Q * Q = ((4 * a + 1 : ℕ) : ℤ) :=
+        (ftn_norm_pair P Q).symm.trans hnorm
       have hP2 : P % 2 = 0 ∨ P % 2 = 1 := by omega
       have hQ2 : Q % 2 = 0 ∨ Q % 2 = 1 := by omega
       have hnorm2 : (P * P + Q * Q) % 2 = 1 := by
@@ -437,15 +355,9 @@ private lemma ftn_triPairCount_eq_ncard_region (a : ℕ) :
             ((U:ℤ)-(V:ℤ)) * ((U:ℤ)-(V:ℤ))
             = 2 * ((U:ℤ)*((U:ℤ)+1) + (V:ℤ)*((V:ℤ)+1)) + 1 := by ring
         rw [hPre, hQe, key]
-      have eU : 2 * ftnTri U = U * (U + 1) :=
-        Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self U)
-      have eV : 2 * ftnTri V = V * (V + 1) :=
-        Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self V)
       have hsum : ftnTri U + ftnTri V = a := by
-        have eUc : (2:ℤ) * ((ftnTri U : ℕ):ℤ) = (U:ℤ) * ((U:ℤ)+1) := by
-          exact_mod_cast eU
-        have eVc : (2:ℤ) * ((ftnTri V : ℕ):ℤ) = (V:ℤ) * ((V:ℤ)+1) := by
-          exact_mod_cast eV
+        have eUc := ftn_two_mul_tri_cast U
+        have eVc := ftn_two_mul_tri_cast V
         have hTc : (((4 * a + 1 : ℕ)):ℤ) = 4 * ((a:ℕ):ℤ) + 1 := by
           push_cast
           ring
@@ -498,13 +410,8 @@ private lemma ftn_le_of_norm (z : GaussianInt) (N : ℕ)
 
 private lemma ftn_norm_eq_of_mem (N : ℕ) (z : GaussianInt)
     (hzm : z ∈ ftnGaussNormSet N) :
-    z.re * z.re + z.im * z.im = ((N : ℕ) : ℤ) := by
-  have h2 : z.norm = ((N:ℕ):ℤ) := hzm
-  have h1 := ftn_norm_pair z.re z.im
-  have hzpair : (⟨z.re, z.im⟩ : GaussianInt) = z := Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-  rw [hzpair] at h1
-  rw [h1] at h2
-  exact h2
+    z.re * z.re + z.im * z.im = ((N : ℕ) : ℤ) :=
+  (ftn_norm_pair z.re z.im).symm.trans hzm
 
 private lemma ftn_gaussNormSet_finite (N : ℕ) : (ftnGaussNormSet N).Finite := by
   have hinj : Set.InjOn (fun z : GaussianInt => (z.re, z.im))
@@ -512,40 +419,11 @@ private lemma ftn_gaussNormSet_finite (N : ℕ) : (ftnGaussNormSet N).Finite := 
     intro a _ b _ hab
     exact Zsqrtd.ext_iff.mpr
       ⟨congrArg Prod.fst hab, congrArg Prod.snd hab⟩
-  have hbd : ∀ z ∈ ftnGaussNormSet N,
-      -(N:ℤ) ≤ z.re ∧ z.re ≤ (N:ℤ) ∧ -(N:ℤ) ≤ z.im ∧ z.im ≤ (N:ℤ) := by
-    intro z hzm
-    exact ftn_le_of_norm z N (ftn_norm_eq_of_mem N z hzm)
-  have hre : (fun z : GaussianInt => z.re) '' ftnGaussNormSet N ⊆
-      Set.Icc (-((N:ℕ):ℤ)) ((N:ℕ):ℤ) := by
-    rintro x hx
-    obtain ⟨z, hzm, hzx⟩ := hx
-    rw [← hzx]
-    dsimp only
-    rw [Set.mem_Icc]
-    obtain ⟨hr1, hr2, -, -⟩ := hbd z hzm
-    exact ⟨hr1, hr2⟩
-  have him : (fun z : GaussianInt => z.im) '' ftnGaussNormSet N ⊆
-      Set.Icc (-((N:ℕ):ℤ)) ((N:ℕ):ℤ) := by
-    rintro x hx
-    obtain ⟨z, hzm, hzx⟩ := hx
-    rw [← hzx]
-    dsimp only
-    rw [Set.mem_Icc]
-    obtain ⟨-, -, hi1, hi2⟩ := hbd z hzm
-    exact ⟨hi1, hi2⟩
-  have hpair : (fun z : GaussianInt => (z.re, z.im)) '' ftnGaussNormSet N ⊆
-      ((fun z : GaussianInt => z.re) '' ftnGaussNormSet N) ×ˢ
-        ((fun z : GaussianInt => z.im) '' ftnGaussNormSet N) := by
-    rintro x hx
-    obtain ⟨z, hzm, hzx⟩ := hx
-    rw [← hzx]
-    dsimp only
-    exact ⟨⟨z, hzm, rfl⟩, ⟨z, hzm, rfl⟩⟩
-  have hfin : ((fun z : GaussianInt => z.re) '' ftnGaussNormSet N) ×ˢ
-      ((fun z : GaussianInt => z.im) '' ftnGaussNormSet N) |>.Finite :=
-    ((Set.finite_Icc _ _).subset hre).prod ((Set.finite_Icc _ _).subset him)
-  exact Set.Finite.of_finite_image (hfin.subset hpair) hinj
+  refine Set.Finite.of_finite_image
+    (((Set.finite_Icc (-(N : ℤ)) N).prod (Set.finite_Icc (-(N : ℤ)) N)).subset ?_) hinj
+  rintro _ ⟨z, hz, rfl⟩
+  obtain ⟨hr1, hr2, hi1, hi2⟩ := ftn_le_of_norm z N (ftn_norm_eq_of_mem N z hz)
+  exact ⟨⟨hr1, hr2⟩, hi1, hi2⟩
 
 private lemma ftn_rot_re (w : GaussianInt) :
     ((⟨0, 1⟩ : GaussianInt) * w).re = -w.im := by
@@ -568,7 +446,9 @@ private lemma ftn_rot_norm (w : GaussianInt) :
       = (⟨0, 1⟩ : GaussianInt).norm * w.norm := Zsqrtd.norm_mul _ _
     _ = w.norm := by rw [hu, one_mul]
 
-private lemma ftn_rot_ne_zero : (⟨0, 1⟩ : GaussianInt) ≠ 0 := by decide
+private lemma ftn_rot_bijective :
+    Function.Bijective (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) :=
+  IsUnit.isUnit_iff_mulLeft_bijective.mp (Zsqrtd.norm_eq_one_iff.mp (by decide))
 
 private def ftnGaussNormRegion1 (N : ℕ) : Set GaussianInt :=
   { z | |z.re| < z.im ∧ z.norm = (N : ℤ) }
@@ -603,103 +483,25 @@ private lemma ftn_region1_eq_image (N : ℕ) :
     ftnGaussNormRegion1 N =
       (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) ''
         ftnGaussNormRegion N := by
-  ext z
-  constructor
-  · rintro ⟨hC, hn⟩
-    refine ⟨⟨z.im, -z.re⟩, ?_, ?_⟩
-    · constructor
-      · rwa [abs_neg]
-      · have h1 := ftn_norm_pair z.im (-z.re)
-        have h3 : z.re * z.re + z.im * z.im = ((N:ℕ):ℤ) := by
-          have h4 := ftn_norm_pair z.re z.im
-          have h2 : z.norm = ((N:ℕ):ℤ) := hn
-          have hzpair : (⟨z.re, z.im⟩ : GaussianInt) = z :=
-            Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-          rw [hzpair] at h4
-          rw [h4] at h2
-          exact h2
-        rw [h1]
-        linear_combination h3
-    · have e1 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).re = z.re := by
-        simp
-      have e2 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).im = z.im := by
-        simp
-      exact Zsqrtd.ext_iff.mpr ⟨e1, e2⟩
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨hC, hn⟩ := hw
-    refine ⟨?_, ?_⟩ <;> dsimp only
-    · rw [ftn_rot_re, ftn_rot_im, abs_neg]
-      exact hC
-    · rw [ftn_rot_norm]
-      exact hn
+  apply (Set.preimage_eq_iff_eq_image ftn_rot_bijective).mp
+  simp only [ftnGaussNormRegion1, ftnGaussNormRegion, Set.preimage_ofPred_eq,
+    ftn_rot_re, ftn_rot_im, abs_neg, ftn_rot_norm]
 
 private lemma ftn_region2_eq_image (N : ℕ) :
     ftnGaussNormRegion2 N =
       (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) ''
         ftnGaussNormRegion1 N := by
-  ext z
-  constructor
-  · rintro ⟨hC, hn⟩
-    refine ⟨⟨z.im, -z.re⟩, ?_, ?_⟩
-    · constructor
-      · exact hC
-      · have h1 := ftn_norm_pair z.im (-z.re)
-        have h3 : z.re * z.re + z.im * z.im = ((N:ℕ):ℤ) := by
-          have h4 := ftn_norm_pair z.re z.im
-          have h2 : z.norm = ((N:ℕ):ℤ) := hn
-          have hzpair : (⟨z.re, z.im⟩ : GaussianInt) = z :=
-            Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-          rw [hzpair] at h4
-          rw [h4] at h2
-          exact h2
-        rw [h1]
-        linear_combination h3
-    · have e1 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).re = z.re := by
-        simp
-      have e2 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).im = z.im := by
-        simp
-      exact Zsqrtd.ext_iff.mpr ⟨e1, e2⟩
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨hC, hn⟩ := hw
-    refine ⟨?_, ?_⟩ <;> dsimp only
-    · rw [ftn_rot_re, ftn_rot_im, neg_neg]
-      exact hC
-    · rw [ftn_rot_norm]
-      exact hn
+  apply (Set.preimage_eq_iff_eq_image ftn_rot_bijective).mp
+  simp only [ftnGaussNormRegion2, ftnGaussNormRegion1, Set.preimage_ofPred_eq,
+    ftn_rot_re, ftn_rot_im, neg_neg, ftn_rot_norm]
 
 private lemma ftn_region3_eq_image (N : ℕ) :
     ftnGaussNormRegion3 N =
       (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) ''
         ftnGaussNormRegion2 N := by
-  ext z
-  constructor
-  · rintro ⟨hC, hn⟩
-    refine ⟨⟨z.im, -z.re⟩, ?_, ?_⟩
-    · constructor
-      · rwa [abs_neg]
-      · have h1 := ftn_norm_pair z.im (-z.re)
-        have h3 : z.re * z.re + z.im * z.im = ((N:ℕ):ℤ) := by
-          have h4 := ftn_norm_pair z.re z.im
-          have h2 : z.norm = ((N:ℕ):ℤ) := hn
-          have hzpair : (⟨z.re, z.im⟩ : GaussianInt) = z :=
-            Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-          rw [hzpair] at h4
-          rw [h4] at h2
-          exact h2
-        rw [h1]
-        linear_combination h3
-    · have e1 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).re = z.re := by
-        simp
-      have e2 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).im = z.im := by
-        simp
-      exact Zsqrtd.ext_iff.mpr ⟨e1, e2⟩
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨hC, hn⟩ := hw
-    refine ⟨?_, ?_⟩ <;> dsimp only
-    · rw [ftn_rot_re, ftn_rot_im, abs_neg]
-      exact hC
-    · rw [ftn_rot_norm]
-      exact hn
+  apply (Set.preimage_eq_iff_eq_image ftn_rot_bijective).mp
+  simp only [ftnGaussNormRegion3, ftnGaussNormRegion2, Set.preimage_ofPred_eq,
+    ftn_rot_re, ftn_rot_im, abs_neg, ftn_rot_norm]
 
 private lemma ftn_region_disjoint (N : ℕ) :
     Disjoint (ftnGaussNormRegion N) (ftnGaussNormRegion1 N) ∧
@@ -708,49 +510,12 @@ private lemma ftn_region_disjoint (N : ℕ) :
     Disjoint (ftnGaussNormRegion1 N) (ftnGaussNormRegion2 N) ∧
     Disjoint (ftnGaussNormRegion1 N) (ftnGaussNormRegion3 N) ∧
     Disjoint (ftnGaussNormRegion2 N) (ftnGaussNormRegion3 N) := by
-  have d01 : Disjoint (ftnGaussNormRegion N) (ftnGaussNormRegion1 N) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
     rw [Set.disjoint_left]
-    intro z h0 h1
-    obtain ⟨hC0, -⟩ := h0
-    obtain ⟨hC1, -⟩ := h1
+    rintro z ⟨hC0, -⟩ ⟨hC1, -⟩
     rw [abs_lt] at hC0 hC1
     omega
-  have d02 : Disjoint (ftnGaussNormRegion N) (ftnGaussNormRegion2 N) := by
-    rw [Set.disjoint_left]
-    intro z h0 h1
-    obtain ⟨hC0, -⟩ := h0
-    obtain ⟨hC1, -⟩ := h1
-    rw [abs_lt] at hC0 hC1
-    omega
-  have d03 : Disjoint (ftnGaussNormRegion N) (ftnGaussNormRegion3 N) := by
-    rw [Set.disjoint_left]
-    intro z h0 h1
-    obtain ⟨hC0, -⟩ := h0
-    obtain ⟨hC1, -⟩ := h1
-    rw [abs_lt] at hC0 hC1
-    omega
-  have d12 : Disjoint (ftnGaussNormRegion1 N) (ftnGaussNormRegion2 N) := by
-    rw [Set.disjoint_left]
-    intro z h0 h1
-    obtain ⟨hC0, -⟩ := h0
-    obtain ⟨hC1, -⟩ := h1
-    rw [abs_lt] at hC0 hC1
-    omega
-  have d13 : Disjoint (ftnGaussNormRegion1 N) (ftnGaussNormRegion3 N) := by
-    rw [Set.disjoint_left]
-    intro z h0 h1
-    obtain ⟨hC0, -⟩ := h0
-    obtain ⟨hC1, -⟩ := h1
-    rw [abs_lt] at hC0 hC1
-    omega
-  have d23 : Disjoint (ftnGaussNormRegion2 N) (ftnGaussNormRegion3 N) := by
-    rw [Set.disjoint_left]
-    intro z h0 h1
-    obtain ⟨hC0, -⟩ := h0
-    obtain ⟨hC1, -⟩ := h1
-    rw [abs_lt] at hC0 hC1
-    omega
-  exact ⟨d01, d02, d03, d12, d13, d23⟩
 
 private lemma ftn_gaussNormSet_eq_union (N : ℕ) (hN : Odd N) :
     ftnGaussNormSet N = ftnGaussNormRegion N ∪ ftnGaussNormRegion1 N ∪
@@ -776,29 +541,15 @@ private lemma ftn_ncard_gaussNormSet_eq_four_mul (N : ℕ) (hN : Odd N) :
     (ftnGaussNormSet N).ncard = 4 * (ftnGaussNormRegion N).ncard := by
   have hunion := ftn_gaussNormSet_eq_union N hN
   have hfinS := ftn_gaussNormSet_finite N
-  have sub0 : ftnGaussNormRegion N ⊆ ftnGaussNormSet N := by
-    intro z hz
-    obtain ⟨-, hn⟩ := hz
-    exact hn
-  have sub1 : ftnGaussNormRegion1 N ⊆ ftnGaussNormSet N := by
-    intro z hz
-    obtain ⟨-, hn⟩ := hz
-    exact hn
-  have sub2 : ftnGaussNormRegion2 N ⊆ ftnGaussNormSet N := by
-    intro z hz
-    obtain ⟨-, hn⟩ := hz
-    exact hn
-  have sub3 : ftnGaussNormRegion3 N ⊆ ftnGaussNormSet N := by
-    intro z hz
-    obtain ⟨-, hn⟩ := hz
-    exact hn
+  have sub0 : ftnGaussNormRegion N ⊆ ftnGaussNormSet N := fun _ hz => hz.2
+  have sub1 : ftnGaussNormRegion1 N ⊆ ftnGaussNormSet N := fun _ hz => hz.2
+  have sub2 : ftnGaussNormRegion2 N ⊆ ftnGaussNormSet N := fun _ hz => hz.2
+  have sub3 : ftnGaussNormRegion3 N ⊆ ftnGaussNormSet N := fun _ hz => hz.2
   have fin0 : (ftnGaussNormRegion N).Finite := hfinS.subset sub0
   have fin1 : (ftnGaussNormRegion1 N).Finite := hfinS.subset sub1
   have fin2 : (ftnGaussNormRegion2 N).Finite := hfinS.subset sub2
   have fin3 : (ftnGaussNormRegion3 N).Finite := hfinS.subset sub3
-  have hinj : Function.Injective
-      (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) :=
-    mul_right_injective₀ ftn_rot_ne_zero
+  have hinj := ftn_rot_bijective.injective
   have n1 : (ftnGaussNormRegion1 N).ncard = (ftnGaussNormRegion N).ncard := by
     rw [ftn_region1_eq_image N, Set.ncard_image_of_injective _ hinj]
   have n2 : (ftnGaussNormRegion2 N).ncard = (ftnGaussNormRegion1 N).ncard := by
@@ -810,23 +561,15 @@ private lemma ftn_ncard_gaussNormSet_eq_four_mul (N : ℕ) (hN : Odd N) :
       (ftnGaussNormRegion N).ncard + (ftnGaussNormRegion1 N).ncard :=
     Set.ncard_union_eq d01 fin0 fin1
   have dj02 : Disjoint (ftnGaussNormRegion N ∪ ftnGaussNormRegion1 N)
-      (ftnGaussNormRegion2 N) := by
-    rw [Set.disjoint_left]
-    rintro z (h0 | h1) h2
-    · exact Set.disjoint_left.mp d02 h0 h2
-    · exact Set.disjoint_left.mp d12 h1 h2
+      (ftnGaussNormRegion2 N) := Set.disjoint_union_left.mpr ⟨d02, d12⟩
   have e2 : ((ftnGaussNormRegion N ∪ ftnGaussNormRegion1 N) ∪
       ftnGaussNormRegion2 N).ncard =
       (ftnGaussNormRegion N ∪ ftnGaussNormRegion1 N).ncard +
         (ftnGaussNormRegion2 N).ncard :=
     Set.ncard_union_eq dj02 (fin0.union fin1) fin2
   have dj03 : Disjoint ((ftnGaussNormRegion N ∪ ftnGaussNormRegion1 N) ∪
-      ftnGaussNormRegion2 N) (ftnGaussNormRegion3 N) := by
-    rw [Set.disjoint_left]
-    rintro z ((h0 | h1) | h2) h3
-    · exact Set.disjoint_left.mp d03 h0 h3
-    · exact Set.disjoint_left.mp d13 h1 h3
-    · exact Set.disjoint_left.mp d23 h2 h3
+      ftnGaussNormRegion2 N) (ftnGaussNormRegion3 N) :=
+    Set.disjoint_union_left.mpr ⟨Set.disjoint_union_left.mpr ⟨d03, d13⟩, d23⟩
   have e3 : (((ftnGaussNormRegion N ∪ ftnGaussNormRegion1 N) ∪
       ftnGaussNormRegion2 N) ∪ ftnGaussNormRegion3 N).ncard =
       ((ftnGaussNormRegion N ∪ ftnGaussNormRegion1 N) ∪
@@ -839,103 +582,6 @@ private lemma ftn_ncard_gaussNormSet_eq_four_mul (N : ℕ) (hN : Odd N) :
   rw [hunion, e3, e2, e1, n1, m2, m3]
   ring
 
-private lemma ftn_gauss_norm_mul (p : ℕ) (w : GaussianInt) :
-    (((p : ℕ) : GaussianInt) * w).norm = (p : ℤ) ^ 2 * w.norm := by
-  rw [Zsqrtd.norm_mul, Zsqrtd.norm_natCast]
-  ring
-
-private lemma ftn_gauss_dvd_of_mem_three (p N : ℕ) (hp : Nat.Prime p)
-    (hmod : p % 4 = 3) (hdvd : p ∣ N) (z : GaussianInt)
-    (hz : z ∈ ftnGaussNormSet N) : ((p : ℕ) : GaussianInt) ∣ z := by
-  have : Fact (Nat.Prime p) := ⟨hp⟩
-  have hprime : Prime ((p : ℕ) : GaussianInt) :=
-    GaussianInt.prime_of_nat_prime_of_mod_four_eq_three p hmod
-  have hnorm : z.norm = ((N : ℕ) : ℤ) := hz
-  have hmul : ((N : ℕ) : GaussianInt) = z * star z := by
-    have e : ((z.norm : ℤ) : GaussianInt) = z * star z :=
-      Zsqrtd.norm_eq_mul_conj z
-    rw [hnorm] at e
-    have c : ((((N : ℕ)) : ℤ) : GaussianInt) = ((N : ℕ) : GaussianInt) := by
-      norm_cast
-    rwa [c] at e
-  have hpdvd : ((p : ℕ) : GaussianInt) ∣ z * star z := by
-    rw [← hmul]
-    obtain ⟨t, ht⟩ := hdvd
-    exact ⟨((t : ℕ) : GaussianInt), by exact_mod_cast ht⟩
-  rcases (hprime.dvd_mul).mp hpdvd with h | h
-  · exact h
-  · obtain ⟨w, hw⟩ := h
-    refine ⟨star w, ?_⟩
-    have e2 : star (((p : ℕ) : GaussianInt) * w) =
-        ((p : ℕ) : GaussianInt) * star w := by
-      rw [star_mul, star_natCast, mul_comm (star w) _]
-    rw [← e2, ← hw, star_star]
-
-private lemma ftn_ncard_gaussNormSet_of_prime_three (p N : ℕ) (hp : Nat.Prime p)
-    (hmod : p % 4 = 3) (hdvd : p ∣ N) :
-    (ftnGaussNormSet N).ncard =
-      if p ^ 2 ∣ N then (ftnGaussNormSet (N / p ^ 2)).ncard else 0 := by
-  have hinj : Function.Injective
-      (fun w : GaussianInt => ((p : ℕ) : GaussianInt) * w) :=
-    mul_right_injective₀ (by exact_mod_cast hp.ne_zero)
-  by_cases h2 : p ^ 2 ∣ N
-  · rw [ite_eq_left h2]
-    have eN : ((N : ℕ) : ℤ) = (p : ℤ) ^ 2 * (((N / p ^ 2 : ℕ)) : ℤ) := by
-      have hNM : p ^ 2 * (N / p ^ 2) = N := by
-        rw [mul_comm]
-        exact Nat.div_mul_cancel h2
-      have hcast : (↑(p ^ 2 * (N / p ^ 2)) : ℤ) = ((N : ℕ) : ℤ) := by
-        exact_mod_cast hNM
-      have hpow : (((p ^ 2 : ℕ)) : ℤ) = (p : ℤ) ^ 2 := Nat.cast_pow p 2
-      rw [Nat.cast_mul, hpow] at hcast
-      exact hcast.symm
-    have himg : ftnGaussNormSet N =
-        (fun w : GaussianInt => ((p : ℕ) : GaussianInt) * w) ''
-          ftnGaussNormSet (N / p ^ 2) := by
-      ext z
-      constructor
-      · intro hz
-        obtain ⟨w₀, hw₀⟩ := ftn_gauss_dvd_of_mem_three p N hp hmod hdvd z hz
-        have hnormz : ((N : ℕ) : ℤ) = (p : ℤ) ^ 2 * w₀.norm := by
-          have e := ftn_gauss_norm_mul p w₀
-          rw [← hw₀] at e
-          have hzN : z.norm = ((N : ℕ) : ℤ) := hz
-          rw [hzN] at e
-          exact e
-        have hcancel : w₀.norm = (((N / p ^ 2 : ℕ)) : ℤ) := by
-          have hp2 : (p : ℤ) ^ 2 ≠ 0 := by
-            have hne : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
-            exact pow_ne_zero 2 hne
-          have e : (p : ℤ) ^ 2 * w₀.norm =
-              (p : ℤ) ^ 2 * (((N / p ^ 2 : ℕ)) : ℤ) := by
-            rw [← hnormz, eN]
-          exact mul_left_cancel₀ hp2 e
-        exact ⟨w₀, hcancel, hw₀.symm⟩
-      · rintro ⟨w, hw, rfl⟩
-        have hwN : w.norm = (((N / p ^ 2 : ℕ)) : ℤ) := hw
-        have e := ftn_gauss_norm_mul p w
-        rw [hwN, ← eN] at e
-        exact e
-    rw [himg, Set.ncard_image_of_injective _ hinj]
-  · rw [ite_eq_right h2]
-    have hempty : ftnGaussNormSet N = ∅ := by
-      ext z
-      simp only [Set.mem_empty_iff_false, iff_false]
-      intro hz
-      obtain ⟨w₀, hw₀⟩ := ftn_gauss_dvd_of_mem_three p N hp hmod hdvd z hz
-      have hnormz : ((N : ℕ) : ℤ) = (p : ℤ) ^ 2 * w₀.norm := by
-        have e := ftn_gauss_norm_mul p w₀
-        rw [← hw₀] at e
-        have hzN : z.norm = ((N : ℕ) : ℤ) := hz
-        rw [hzN] at e
-        exact e
-      have hdvdZ : (((p ^ 2 : ℕ)) : ℤ) ∣ ((N : ℕ) : ℤ) := by
-        have hcast : (((p ^ 2 : ℕ)) : ℤ) = (p : ℤ) ^ 2 := Nat.cast_pow p 2
-        rw [hcast]
-        exact ⟨w₀.norm, hnormz⟩
-      exact h2 (Int.natCast_dvd_natCast.mp hdvdZ)
-    rw [hempty, Set.ncard_empty]
-
 private lemma ftn_gauss_norm_dvd {x y : GaussianInt} (h : x ∣ y) :
     x.norm ∣ y.norm := by
   obtain ⟨v, hv⟩ := h
@@ -944,13 +590,8 @@ private lemma ftn_gauss_norm_dvd {x y : GaussianInt} (h : x ∣ y) :
 private lemma ftn_gauss_N_eq (N : ℕ) (z : GaussianInt)
     (hz : z ∈ ftnGaussNormSet N) :
     ((N : ℕ) : GaussianInt) = z * star z := by
-  have e : ((z.norm : ℤ) : GaussianInt) = z * star z :=
-    Zsqrtd.norm_eq_mul_conj z
-  have hnorm : z.norm = ((N : ℕ) : ℤ) := hz
-  rw [hnorm] at e
-  have c : ((((N : ℕ)) : ℤ) : GaussianInt) = ((N : ℕ) : GaussianInt) := by
-    norm_cast
-  rwa [c] at e
+  have e := Zsqrtd.norm_eq_mul_conj z
+  rwa [show z.norm = ((N : ℕ) : ℤ) from hz, Int.cast_natCast] at e
 
 private lemma ftn_gauss_star_dvd (a b : GaussianInt) (h : a ∣ star b) :
     star a ∣ b := by
@@ -962,45 +603,91 @@ private lemma ftn_gauss_star_dvd (a b : GaussianInt) (h : a ∣ star b) :
   rw [mul_comm (star a) (star w)]
   exact e
 
+private lemma ftn_gauss_image_eq (c : GaussianInt) (p N M : ℕ)
+    (hnorm_c : c.norm = ((p : ℕ) : ℤ)) (hNM : p * M = N) (hp0 : p ≠ 0) :
+    (fun w : GaussianInt => c * w) '' ftnGaussNormSet M =
+      {z ∈ ftnGaussNormSet N | c ∣ z} := by
+  ext z
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    have hwM : w.norm = ((M : ℕ) : ℤ) := hw
+    have e : (c * w).norm = ((N : ℕ) : ℤ) := by
+      rw [Zsqrtd.norm_mul, hnorm_c, hwM]
+      exact_mod_cast hNM
+    exact ⟨e, dvd_mul_right c w⟩
+  · rintro ⟨hzS, ⟨w₀, hw₀⟩⟩
+    have hcancel : w₀.norm = ((M : ℕ) : ℤ) := by
+      have hne : ((p : ℕ) : ℤ) ≠ 0 := by exact_mod_cast hp0
+      have e1 : ((N : ℕ) : ℤ) = ((p : ℕ) : ℤ) * w₀.norm := by
+        have e := congrArg Zsqrtd.norm hw₀
+        rw [Zsqrtd.norm_mul, hnorm_c] at e
+        have hzN : z.norm = ((N : ℕ) : ℤ) := hzS
+        rw [hzN] at e
+        exact e
+      have e2 : ((N : ℕ) : ℤ) = ((p : ℕ) : ℤ) * ((M : ℕ) : ℤ) := by
+        exact_mod_cast hNM.symm
+      have e : ((p : ℕ) : ℤ) * w₀.norm = ((p : ℕ) : ℤ) * ((M : ℕ) : ℤ) := by
+        rw [← e1, e2]
+      exact mul_left_cancel₀ hne e
+    exact ⟨w₀, hcancel, hw₀.symm⟩
+
+/-- For `p ≠ 0`, the Gaussian integers of norm `N` divisible by the natural number `p` are
+counted by those of norm `N / p ^ 2` when `p ^ 2 ∣ N`, and there are none otherwise. -/
+private lemma ftn_ncard_natCast_dvd (p N : ℕ) (hp0 : p ≠ 0) :
+    ({z ∈ ftnGaussNormSet N | ((p : ℕ) : GaussianInt) ∣ z} : Set GaussianInt).ncard =
+      if p ^ 2 ∣ N then (ftnGaussNormSet (N / p ^ 2)).ncard else 0 := by
+  have hnorm_p : (((p : ℕ) : GaussianInt)).norm = (((p ^ 2 : ℕ)) : ℤ) := by
+    rw [Zsqrtd.norm_natCast, Nat.cast_pow p 2, pow_two]
+  split_ifs with h2
+  · rw [← ftn_gauss_image_eq _ (p ^ 2) N (N / p ^ 2) hnorm_p (Nat.mul_div_cancel' h2)
+      (pow_ne_zero 2 hp0)]
+    exact Set.ncard_image_of_injective _ (mul_right_injective₀ (Nat.cast_ne_zero.mpr hp0))
+  · refine (congrArg Set.ncard (Set.eq_empty_of_forall_notMem ?_)).trans (Set.ncard_empty _)
+    rintro z ⟨hz, hdvd⟩
+    have hd := ftn_gauss_norm_dvd hdvd
+    rw [hnorm_p, show z.norm = ((N : ℕ) : ℤ) from hz] at hd
+    exact h2 (Int.natCast_dvd_natCast.mp hd)
+
+private lemma ftn_gauss_dvd_of_mem_three (p N : ℕ) (hp : Nat.Prime p)
+    (hmod : p % 4 = 3) (hdvd : p ∣ N) (z : GaussianInt)
+    (hz : z ∈ ftnGaussNormSet N) : ((p : ℕ) : GaussianInt) ∣ z := by
+  have : Fact (Nat.Prime p) := ⟨hp⟩
+  have hprime : Prime ((p : ℕ) : GaussianInt) :=
+    GaussianInt.prime_of_nat_prime_of_mod_four_eq_three p hmod
+  have hpdvd : ((p : ℕ) : GaussianInt) ∣ z * star z := by
+    rw [← ftn_gauss_N_eq N z hz]
+    obtain ⟨t, ht⟩ := hdvd
+    exact ⟨((t : ℕ) : GaussianInt), by exact_mod_cast ht⟩
+  rcases (hprime.dvd_mul).mp hpdvd with h | h
+  · exact h
+  · have hstar := ftn_gauss_star_dvd _ z h
+    rwa [star_natCast] at hstar
+
+private lemma ftn_ncard_gaussNormSet_of_prime_three (p N : ℕ) (hp : Nat.Prime p)
+    (hmod : p % 4 = 3) (hdvd : p ∣ N) :
+    (ftnGaussNormSet N).ncard =
+      if p ^ 2 ∣ N then (ftnGaussNormSet (N / p ^ 2)).ncard else 0 := by
+  have hall : {z ∈ ftnGaussNormSet N | ((p : ℕ) : GaussianInt) ∣ z} = ftnGaussNormSet N :=
+    Set.sep_eq_self_iff_mem_true.mpr
+      fun z hz => ftn_gauss_dvd_of_mem_three p N hp hmod hdvd z hz
+  rw [← ftn_ncard_natCast_dvd p N hp.ne_zero, hall]
+
 private lemma ftn_prime_of_norm_prime (z : GaussianInt) (p : ℕ) (hp : Nat.Prime p)
     (hz : z.norm = ((p : ℕ) : ℤ)) : Prime z := by
   rw [← irreducible_iff_prime]
   constructor
   · intro hu
-    have h1 : z.norm = 1 :=
-      (Zsqrtd.norm_eq_one_iff' (by norm_num : (-1 : ℤ) ≤ 0) z).mpr hu
-    rw [hz] at h1
-    exact hp.ne_one (by exact_mod_cast h1)
+    have h1 := Zsqrtd.norm_eq_one_iff.mpr hu
+    rw [hz, Int.natAbs_natCast] at h1
+    exact hp.ne_one h1
   · intro x y hxy
-    have hnab : x.norm * y.norm = ((p : ℕ) : ℤ) := by
-      have e := congrArg Zsqrtd.norm hxy
-      rw [Zsqrtd.norm_mul, hz] at e
-      exact e.symm
-    have ha_nn := GaussianInt.norm_nonneg x
-    have hb_nn := GaussianInt.norm_nonneg y
     have hAB : x.norm.natAbs * y.norm.natAbs = p := by
-      have h := congrArg Int.natAbs hnab
-      rwa [Int.natAbs_mul, Int.natAbs_natCast] at h
-    have hdvdA : x.norm.natAbs ∣ p := ⟨y.norm.natAbs, hAB.symm⟩
-    rcases hp.eq_one_or_self_of_dvd _ hdvdA with hA1 | hAp
-    · left
-      have h1 : x.norm = 1 := by
-        have e : (((x.norm.natAbs : ℕ)) : ℤ) = x.norm :=
-          Int.natAbs_of_nonneg ha_nn
-        rw [hA1, Nat.cast_one] at e
-        exact e.symm
-      exact (Zsqrtd.norm_eq_one_iff' (by norm_num : (-1 : ℤ) ≤ 0) x).mp h1
-    · right
-      have hB1 : y.norm.natAbs = 1 := by
-        rw [hAp] at hAB
-        have h2 : p * y.norm.natAbs = p * 1 := by rw [hAB, mul_one]
-        exact mul_left_cancel₀ hp.ne_zero h2
-      have h1 : y.norm = 1 := by
-        have e : (((y.norm.natAbs : ℕ)) : ℤ) = y.norm :=
-          Int.natAbs_of_nonneg hb_nn
-        rw [hB1, Nat.cast_one] at e
-        exact e.symm
-      exact (Zsqrtd.norm_eq_one_iff' (by norm_num : (-1 : ℤ) ≤ 0) y).mp h1
+      rw [← Int.natAbs_mul, ← Zsqrtd.norm_mul, ← hxy, hz, Int.natAbs_natCast]
+    rcases hp.eq_one_or_self_of_dvd _ ⟨_, hAB.symm⟩ with hA1 | hAp
+    · exact Or.inl (Zsqrtd.norm_eq_one_iff.mp hA1)
+    · rw [hAp] at hAB
+      exact Or.inr (Zsqrtd.norm_eq_one_iff.mp
+        (Nat.eq_of_mul_eq_mul_left hp.pos (hAB.trans (mul_one p).symm)))
 
 private lemma ftn_int_prime_dvd_of_dvd_four_mul_sq (p : ℕ) (hp : Nat.Prime p)
     (hmod : p % 4 = 1) (c : ℤ) (h : ((p : ℕ) : ℤ) ∣ 4 * c ^ 2) :
@@ -1086,46 +773,8 @@ private lemma ftn_split_prime_exists (p : ℕ) (hp : Nat.Prime p)
       exact_mod_cast hab
     rw [pow_two, pow_two] at habZ
     exact habZ
-  have hprod : ((p : ℕ) : GaussianInt) =
-      (⟨(a : ℤ), (b : ℤ)⟩ : GaussianInt) *
-        star ((⟨(a : ℤ), (b : ℤ)⟩ : GaussianInt)) := by
-    have e : (((⟨(a : ℤ), (b : ℤ)⟩ : GaussianInt).norm : ℤ) : GaussianInt) =
-        _ * star _ :=
-      Zsqrtd.norm_eq_mul_conj _
-    rw [hnorm_pi] at e
-    have c : ((((p : ℕ)) : ℤ) : GaussianInt) = ((p : ℕ) : GaussianInt) := by
-      norm_cast
-    rwa [c] at e
-  exact ⟨_, hnorm_pi, ftn_prime_of_norm_prime _ p hp hnorm_pi, hprod,
+  exact ⟨_, hnorm_pi, ftn_prime_of_norm_prime _ p hp hnorm_pi, ftn_gauss_N_eq p _ hnorm_pi,
     ftn_split_prime_not_dvd p a b hp hmod hab⟩
-
-private lemma ftn_gauss_image_eq (c : GaussianInt) (p N M : ℕ)
-    (hnorm_c : c.norm = ((p : ℕ) : ℤ)) (hNM : p * M = N) (hp0 : p ≠ 0) :
-    (fun w : GaussianInt => c * w) '' ftnGaussNormSet M =
-      {z ∈ ftnGaussNormSet N | c ∣ z} := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hwM : w.norm = ((M : ℕ) : ℤ) := hw
-    have e : (c * w).norm = ((N : ℕ) : ℤ) := by
-      rw [Zsqrtd.norm_mul, hnorm_c, hwM]
-      exact_mod_cast hNM
-    exact ⟨e, dvd_mul_right c w⟩
-  · rintro ⟨hzS, ⟨w₀, hw₀⟩⟩
-    have hcancel : w₀.norm = ((M : ℕ) : ℤ) := by
-      have hne : ((p : ℕ) : ℤ) ≠ 0 := by exact_mod_cast hp0
-      have e1 : ((N : ℕ) : ℤ) = ((p : ℕ) : ℤ) * w₀.norm := by
-        have e := congrArg Zsqrtd.norm hw₀
-        rw [Zsqrtd.norm_mul, hnorm_c] at e
-        have hzN : z.norm = ((N : ℕ) : ℤ) := hzS
-        rw [hzN] at e
-        exact e
-      have e2 : ((N : ℕ) : ℤ) = ((p : ℕ) : ℤ) * ((M : ℕ) : ℤ) := by
-        exact_mod_cast hNM.symm
-      have e : ((p : ℕ) : ℤ) * w₀.norm = ((p : ℕ) : ℤ) * ((M : ℕ) : ℤ) := by
-        rw [← e1, e2]
-      exact mul_left_cancel₀ hne e
-    exact ⟨w₀, hcancel, hw₀.symm⟩
 
 private lemma ftn_gauss_union_eq (π : GaussianInt) (p N : ℕ)
     (hprime_pi : Prime π) (hprod : ((p : ℕ) : GaussianInt) = π * star π)
@@ -1217,49 +866,12 @@ private lemma ftn_ncard_gaussNormSet_of_prime_one (p N : ℕ) (hp : Nat.Prime p)
     rw [← hB_img]
     exact Set.ncard_image_of_injective _ (mul_right_injective₀ hstar_ne)
   rw [hAncard, hBncard] at hnc
-  by_cases h2 : p ^ 2 ∣ N
-  · rw [ite_eq_left h2]
-    have hNdiv2 : p ^ 2 * (N / p ^ 2) = N := by
-      rw [mul_comm]
-      exact Nat.div_mul_cancel h2
-    have hnorm_p : (((p : ℕ) : GaussianInt)).norm = (((p ^ 2 : ℕ)) : ℤ) := by
-      rw [Zsqrtd.norm_natCast, Nat.cast_pow p 2, pow_two]
-    have hAB_img : (fun w : GaussianInt => ((p : ℕ) : GaussianInt) * w) ''
-        ftnGaussNormSet (N / p ^ 2) =
-        {z ∈ ftnGaussNormSet N | ((p : ℕ) : GaussianInt) ∣ z} :=
-      ftn_gauss_image_eq _ (p ^ 2) N (N / p ^ 2) hnorm_p hNdiv2
-        (pow_ne_zero 2 hp.ne_zero)
-    have hinter : {z ∈ ftnGaussNormSet N | π ∣ z} ∩
-        {z ∈ ftnGaussNormSet N | star π ∣ z} =
-        {z ∈ ftnGaussNormSet N | ((p : ℕ) : GaussianInt) ∣ z} :=
-      Set.Subset.antisymm hAB_sub hAB_sup
-    rw [hinter, ← hAB_img, Set.ncard_image_of_injective _
-      (mul_right_injective₀ (by exact_mod_cast hp.ne_zero :
-        ((p : ℕ) : GaussianInt) ≠ 0))] at hnc
-    linear_combination hnc
-  · rw [ite_eq_right h2]
-    have hAB_empty : {z ∈ ftnGaussNormSet N | π ∣ z} ∩
-        {z ∈ ftnGaussNormSet N | star π ∣ z} = ∅ := by
-      ext z
-      simp only [Set.mem_empty_iff_false, iff_false, Set.mem_inter_iff]
-      rintro ⟨⟨hzS, hpi_z⟩, ⟨-, hstar_z⟩⟩
-      have hzmem : z ∈
-          {z ∈ ftnGaussNormSet N | ((p : ℕ) : GaussianInt) ∣ z} :=
-        hAB_sub ⟨⟨hzS, hpi_z⟩, ⟨hzS, hstar_z⟩⟩
-      obtain ⟨-, hpz⟩ := hzmem
-      obtain ⟨w₀, hw₀⟩ := hpz
-      have hnormz : ((N : ℕ) : ℤ) = (p : ℤ) ^ 2 * w₀.norm := by
-        have e := ftn_gauss_norm_mul p w₀
-        rw [← hw₀] at e
-        have hzN : z.norm = ((N : ℕ) : ℤ) := hzS
-        rw [hzN] at e
-        exact e
-      have hdvdZ : (((p ^ 2 : ℕ)) : ℤ) ∣ ((N : ℕ) : ℤ) := by
-        rw [Nat.cast_pow p 2]
-        exact ⟨w₀.norm, hnormz⟩
-      exact h2 (Int.natCast_dvd_natCast.mp hdvdZ)
-    rw [hAB_empty, Set.ncard_empty] at hnc
-    linear_combination hnc
+  have hinter : {z ∈ ftnGaussNormSet N | π ∣ z} ∩
+      {z ∈ ftnGaussNormSet N | star π ∣ z} =
+      {z ∈ ftnGaussNormSet N | ((p : ℕ) : GaussianInt) ∣ z} :=
+    Set.Subset.antisymm hAB_sub hAB_sup
+  rw [hinter, ftn_ncard_natCast_dvd p N hp.ne_zero] at hnc
+  linear_combination hnc
 
 /-- χ₄ as an `ArithmeticFunction ℤ`. -/
 private def ftnChiFour : ArithmeticFunction ℤ :=
@@ -1356,23 +968,29 @@ private lemma ftn_div_pow_mul (p k m j : ℕ) (hle : j ≤ k) (hp0 : 0 < p)
   rw [hk, mul_assoc]
   exact Nat.mul_div_cancel_left _ (pow_pos hp0 j)
 
+private lemma ftn_chi_split_prime_pow {p N : ℕ} (hp : Nat.Prime p) (hN : N ≠ 0)
+    (hdvd : p ∣ N) :
+    ∃ k m : ℕ, 1 ≤ k ∧ ¬ p ∣ m ∧ N = p ^ k * m ∧
+      ftnChiFourDivisorSum N = ftnChiFourDivisorSum (p ^ k) * ftnChiFourDivisorSum m := by
+  have h := Nat.ordProj_mul_ordCompl_eq_self N p
+  refine ⟨_, _, hp.factorization_pos_of_dvd hN hdvd, Nat.not_dvd_ordCompl hp hN, h.symm, ?_⟩
+  exact (congrArg ftnChiFourDivisorSum h.symm).trans
+    (ftn_chi_mul_of_coprime ((Nat.coprime_ordCompl hp hN).pow_left _))
+
+/-- If `N = p ^ k * m` with `p` prime, `p ∤ m` and `j ≤ k`, the character sum of `N / p ^ j`
+splits into those of `p ^ (k - j)` and `m`. -/
+private lemma ftn_chi_div_prime_pow {p N k m j : ℕ} (hp : Nat.Prime p) (hpm : ¬ p ∣ m)
+    (hNk : N = p ^ k * m) (hle : j ≤ k) :
+    ftnChiFourDivisorSum (N / p ^ j) =
+      ftnChiFourDivisorSum (p ^ (k - j)) * ftnChiFourDivisorSum m := by
+  rw [ftn_div_pow_mul p k m j hle hp.pos N hNk]
+  exact ftn_chi_mul_of_coprime ((hp.coprime_iff_not_dvd.mpr hpm).pow_left _)
+
 private lemma ftn_chi_three (p N : ℕ) (hp : Nat.Prime p)
     (hmod : p % 4 = 3) (hN : N ≠ 0) (hdvd : p ∣ N) :
     ftnChiFourDivisorSum N =
       if p ^ 2 ∣ N then ftnChiFourDivisorSum (N / p ^ 2) else 0 := by
-  obtain ⟨k, m, hpm, hNk⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN p hp.ne_one
-  have hk1 : 1 ≤ k := by
-    rcases Nat.eq_zero_or_pos k with rfl | hpos
-    · exfalso
-      rw [pow_zero, one_mul] at hNk
-      rw [hNk] at hdvd
-      exact hpm hdvd
-    · exact hpos
-  have hcop : (p ^ k).Coprime m := (hp.coprime_iff_not_dvd.mpr hpm).pow_left k
-  have hsplit : ftnChiFourDivisorSum N =
-      ftnChiFourDivisorSum (p ^ k) * ftnChiFourDivisorSum m := by
-    rw [hNk]
-    exact ftn_chi_mul_of_coprime hcop
+  obtain ⟨k, m, hk1, hpm, hNk, hsplit⟩ := ftn_chi_split_prime_pow hp hN hdvd
   have hchi : ZMod.χ₄ ((p : ℕ) : ZMod 4) = -1 := ZMod.χ₄_nat_three_mod_four hmod
   have hpp : ftnChiFourDivisorSum (p ^ k) = if Even k then 1 else 0 := by
     rw [ftn_chi_prime_pow p k hp, hchi, ftn_sum_neg_one_pow]
@@ -1383,13 +1001,8 @@ private lemma ftn_chi_three (p N : ℕ) (hp : Nat.Prime p)
   · rw [ite_eq_left h2]
     have hk2 : 2 ≤ k := h2iff.mp h2
     obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hk2
-    have hdiv : N / p ^ 2 = p ^ t * m := by
-      have h := ftn_div_pow_mul p (2 + t) m 2 (Nat.le_add_right 2 t) hp.pos N hNk
-      rwa [Nat.add_sub_cancel_left] at h
-    have hsplit2 : ftnChiFourDivisorSum (N / p ^ 2) =
-        ftnChiFourDivisorSum (p ^ t) * ftnChiFourDivisorSum m := by
-      rw [hdiv]
-      exact ftn_chi_mul_of_coprime ((hp.coprime_iff_not_dvd.mpr hpm).pow_left t)
+    have hsplit2 := ftn_chi_div_prime_pow hp hpm hNk hk2
+    rw [Nat.add_sub_cancel_left] at hsplit2
     have hpp2 : ftnChiFourDivisorSum (p ^ t) = if Even t then 1 else 0 := by
       rw [ftn_chi_prime_pow p t hp, hchi, ftn_sum_neg_one_pow]
     have heven : Even (2 + t) ↔ Even t := by
@@ -1401,11 +1014,9 @@ private lemma ftn_chi_three (p N : ℕ) (hp : Nat.Prime p)
     rw [hsplit, hpp, hsplit2, hpp2]
     simp only [heven]
   · rw [ite_eq_right h2]
-    have hk_lt : k < 2 := by
-      by_contra hcon
-      push Not at hcon
-      exact h2 (h2iff.mpr hcon)
-    have hk_eq : k = 1 := by omega
+    have hk_eq : k = 1 := by
+      have hk_lt := mt h2iff.mpr h2
+      omega
     subst hk_eq
     rw [hsplit, hpp]
     have hne : ¬ Even (1 : ℕ) := by decide
@@ -1416,19 +1027,7 @@ private lemma ftn_chi_one_mod (p N : ℕ) (hp : Nat.Prime p)
     ftnChiFourDivisorSum N +
         (if p ^ 2 ∣ N then ftnChiFourDivisorSum (N / p ^ 2) else 0) =
       2 * ftnChiFourDivisorSum (N / p) := by
-  obtain ⟨k, m, hpm, hNk⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN p hp.ne_one
-  have hk1 : 1 ≤ k := by
-    rcases Nat.eq_zero_or_pos k with rfl | hpos
-    · exfalso
-      rw [pow_zero, one_mul] at hNk
-      rw [hNk] at hdvd
-      exact hpm hdvd
-    · exact hpos
-  have hcop : (p ^ k).Coprime m := (hp.coprime_iff_not_dvd.mpr hpm).pow_left k
-  have hsplit : ftnChiFourDivisorSum N =
-      ftnChiFourDivisorSum (p ^ k) * ftnChiFourDivisorSum m := by
-    rw [hNk]
-    exact ftn_chi_mul_of_coprime hcop
+  obtain ⟨k, m, hk1, hpm, hNk, hsplit⟩ := ftn_chi_split_prime_pow hp hN hdvd
   have hchi : ZMod.χ₄ ((p : ℕ) : ZMod 4) = 1 := ZMod.χ₄_nat_one_mod_four hmod
   have hpp : ∀ j, ftnChiFourDivisorSum (p ^ j) = ((j : ℕ) : ℤ) + 1 := by
     intro j
@@ -1437,36 +1036,24 @@ private lemma ftn_chi_one_mod (p N : ℕ) (hp : Nat.Prime p)
   have h2iff : p ^ 2 ∣ N ↔ 2 ≤ k := by
     rw [hNk]
     exact ftn_sq_dvd_iff p k m hp hpm
-  have hdiv1 : N / p = p ^ (k - 1) * m := by
-    have h := ftn_div_pow_mul p k m 1 hk1 hp.pos N hNk
-    rwa [pow_one] at h
-  have hsplit1 : ftnChiFourDivisorSum (N / p) =
-      ftnChiFourDivisorSum (p ^ (k - 1)) * ftnChiFourDivisorSum m := by
-    rw [hdiv1]
-    exact ftn_chi_mul_of_coprime ((hp.coprime_iff_not_dvd.mpr hpm).pow_left (k - 1))
+  have hsplit1 := ftn_chi_div_prime_pow hp hpm hNk hk1
+  rw [pow_one] at hsplit1
   have c1 : ((((k - 1 : ℕ))) : ℤ) = ((k : ℕ) : ℤ) - 1 := by
     rw [Nat.cast_sub hk1]
     norm_num
   by_cases h2 : p ^ 2 ∣ N
   · rw [ite_eq_left h2]
     have hk2 : 2 ≤ k := h2iff.mp h2
-    have hdiv2 : N / p ^ 2 = p ^ (k - 2) * m :=
-      ftn_div_pow_mul p k m 2 hk2 hp.pos N hNk
-    have hsplit2 : ftnChiFourDivisorSum (N / p ^ 2) =
-        ftnChiFourDivisorSum (p ^ (k - 2)) * ftnChiFourDivisorSum m := by
-      rw [hdiv2]
-      exact ftn_chi_mul_of_coprime ((hp.coprime_iff_not_dvd.mpr hpm).pow_left (k - 2))
+    have hsplit2 := ftn_chi_div_prime_pow hp hpm hNk hk2
     have c2 : ((((k - 2 : ℕ))) : ℤ) = ((k : ℕ) : ℤ) - 2 := by
       rw [Nat.cast_sub hk2]
       norm_num
     rw [hsplit, hpp k, hsplit1, hpp (k - 1), hsplit2, hpp (k - 2), c1, c2]
     ring
   · rw [ite_eq_right h2]
-    have hk_lt : k < 2 := by
-      by_contra hcon
-      push Not at hcon
-      exact h2 (h2iff.mpr hcon)
-    have hk_eq : k = 1 := by omega
+    have hk_eq : k = 1 := by
+      have hk_lt := mt h2iff.mpr h2
+      omega
     subst hk_eq
     rw [hsplit, hpp 1, hsplit1, hpp (1 - 1), c1, Nat.cast_one]
     ring
@@ -1529,41 +1116,12 @@ private lemma ftn_ncard_gaussNormSet_eq_four_mul_chi (N : ℕ) (hN : Odd N) :
       set p := N.minFac
       have hp : p.Prime := Nat.minFac_prime hN1
       have hdvd : p ∣ N := Nat.minFac_dvd N
-      have hodd_p : Odd p := by
-        rcases Nat.even_or_odd p with hev | hodd
-        · exfalso
-          obtain ⟨a, ha⟩ := hev
-          obtain ⟨t, ht⟩ := hdvd
-          have hevenN : Even N := ⟨a * t, by rw [ht, ha]; ring⟩
-          exact (Nat.not_even_iff_odd.mpr hN) hevenN
-        · exact hodd
-      have hNdiv : p * (N / p) = N := Nat.mul_div_cancel' hdvd
-      have hodd_div : Odd (N / p) := by
-        have h : Odd (p * (N / p)) := hNdiv.symm ▸ hN
-        exact (Nat.odd_mul.mp h).2
-      have hlt_div : N / p < N := Nat.div_lt_self hpos hp.one_lt
-      have hIH_div : ((ftnGaussNormSet (N / p)).ncard : ℤ) =
-          4 * ftnChiFourDivisorSum (N / p) :=
-        ih (N / p) hlt_div hodd_div
-      have hm0 : p % 4 ≠ 0 := by
-        intro h
-        have hmod2 : p % 2 = 0 := by
-          have e := Nat.mod_mod_of_dvd p (by norm_num : 2 ∣ 4)
-          rw [h] at e
-          simpa using e.symm
-        rw [Nat.odd_iff] at hodd_p
-        omega
-      have hm2 : p % 4 ≠ 2 := by
-        intro h
-        have hmod2 : p % 2 = 0 := by
-          have e := Nat.mod_mod_of_dvd p (by norm_num : 2 ∣ 4)
-          rw [h] at e
-          simpa using e.symm
-        rw [Nat.odd_iff] at hodd_p
-        omega
-      have hmod : p % 4 = 1 ∨ p % 4 = 3 := by
-        have hlt4 : p % 4 < 4 := Nat.mod_lt _ (by norm_num)
-        omega
+      have ih_quotient {d : ℕ} (hd : d ∣ N) (hd1 : 1 < d) :
+          ((ftnGaussNormSet (N / d)).ncard : ℤ) = 4 * ftnChiFourDivisorSum (N / d) :=
+        ih (N / d) (Nat.div_lt_self hpos hd1) (hN.of_dvd_nat (Nat.div_dvd_of_dvd hd))
+      have hIH_div := ih_quotient hdvd hp.one_lt
+      have hmod : p % 4 = 1 ∨ p % 4 = 3 :=
+        Nat.odd_mod_four_iff.mp (Nat.odd_iff.mp (hN.of_dvd_nat hdvd))
       have hp2 : 1 < p ^ 2 := by
         have h : (4 : ℕ) ≤ p ^ 2 := by
           have h2 := Nat.pow_le_pow_left hp.two_le 2
@@ -1574,16 +1132,7 @@ private lemma ftn_ncard_gaussNormSet_eq_four_mul_chi (N : ℕ) (hN : Odd N) :
         have hCh := ftn_chi_one_mod p N hp hmod1 hN0 hdvd
         by_cases h2 : p ^ 2 ∣ N
         · rw [ite_eq_left h2] at hGn hCh
-          have hNdiv2 : p ^ 2 * (N / p ^ 2) = N := by
-            rw [mul_comm]
-            exact Nat.div_mul_cancel h2
-          have hodd_div2 : Odd (N / p ^ 2) := by
-            have h : Odd (p ^ 2 * (N / p ^ 2)) := hNdiv2.symm ▸ hN
-            exact (Nat.odd_mul.mp h).2
-          have hlt_div2 : N / p ^ 2 < N := Nat.div_lt_self hpos hp2
-          have hIH2 : ((ftnGaussNormSet (N / p ^ 2)).ncard : ℤ) =
-              4 * ftnChiFourDivisorSum (N / p ^ 2) :=
-            ih (N / p ^ 2) hlt_div2 hodd_div2
+          have hIH2 := ih_quotient h2 hp2
           have hG : ((ftnGaussNormSet N).ncard : ℤ) +
               ((ftnGaussNormSet (N / p ^ 2)).ncard : ℤ) =
               2 * ((ftnGaussNormSet (N / p)).ncard : ℤ) := by
@@ -1598,16 +1147,7 @@ private lemma ftn_ncard_gaussNormSet_eq_four_mul_chi (N : ℕ) (hN : Odd N) :
         have hCh := ftn_chi_three p N hp hmod3 hN0 hdvd
         by_cases h2 : p ^ 2 ∣ N
         · rw [ite_eq_left h2] at hGn hCh
-          have hNdiv2 : p ^ 2 * (N / p ^ 2) = N := by
-            rw [mul_comm]
-            exact Nat.div_mul_cancel h2
-          have hodd_div2 : Odd (N / p ^ 2) := by
-            have h : Odd (p ^ 2 * (N / p ^ 2)) := hNdiv2.symm ▸ hN
-            exact (Nat.odd_mul.mp h).2
-          have hlt_div2 : N / p ^ 2 < N := Nat.div_lt_self hpos hp2
-          have hIH2 : ((ftnGaussNormSet (N / p ^ 2)).ncard : ℤ) =
-              4 * ftnChiFourDivisorSum (N / p ^ 2) :=
-            ih (N / p ^ 2) hlt_div2 hodd_div2
+          have hIH2 := ih_quotient h2 hp2
           rw [hGn, hCh]
           exact hIH2
         · rw [ite_eq_right h2] at hGn hCh
@@ -1663,20 +1203,6 @@ private lemma ftn_flat_eq_quad (n : ℕ) :
     have heyodd : Odd (e * y) := ⟨2 * b, by omega⟩
     have hxodd : Odd x := Nat.Odd.of_mul_right hdxodd
     have hyodd : Odd y := Nat.Odd.of_mul_right heyodd
-    have hdN : d ≤ 4 * n + 2 := by
-      have h1 : d ≤ d * x := Nat.le_mul_of_pos_right d (by omega)
-      omega
-    have hxN : x ≤ 4 * n + 2 := by
-      have h1 : 1 * x ≤ d * x := mul_le_mul_left (by omega) x
-      rw [one_mul] at h1
-      omega
-    have heN : e ≤ 4 * n + 2 := by
-      have h1 : e ≤ e * y := Nat.le_mul_of_pos_right e (by omega)
-      omega
-    have hyN : y ≤ 4 * n + 2 := by
-      have h1 : 1 * y ≤ e * y := mul_le_mul_left (by omega) y
-      rw [one_mul] at h1
-      omega
     have hmod : (d * x) % 4 = 1 := by omega
     rw [Finset.mem_filter]
     refine ⟨?_, hmod⟩
@@ -1860,38 +1386,17 @@ private lemma ftn_quad_chi_swap (n : ℕ) :
         ZMod.χ₄ (q.2.1 : ZMod 4) * ZMod.χ₄ (q.2.2.1 : ZMod 4) =
       ∑ q ∈ (ftnOddQuad (4 * n + 2)).filter (fun q => Odd q.1),
         ZMod.χ₄ (q.1 : ZMod 4) * ZMod.χ₄ (q.2.2.1 : ZMod 4) := by
-    apply Finset.sum_nbij'
-      (fun q => (q.2.1, (q.1, (q.2.2.1, q.2.2.2))))
-      (fun q => (q.2.1, (q.1, (q.2.2.1, q.2.2.2)))) ?_ ?_ ?_ ?_ ?_
-    · intro q hq
-      obtain ⟨d, x, e, y⟩ := q
+    have swap_mem : ∀ q ∈ (ftnOddQuad (4 * n + 2)).filter (fun q => Odd q.1),
+        (q.2.1, q.1, q.2.2) ∈ (ftnOddQuad (4 * n + 2)).filter (fun q => Odd q.1) := by
+      rintro ⟨d, x, e, y⟩ hq
       obtain ⟨hqQ, hod⟩ := Finset.mem_filter.mp hq
-      have hmem := (ftn_mem_oddQuad (4 * n + 2) d x e y).mp hqQ
-      obtain ⟨hd1, hx1, he1, hy1, heq, hxo, hyo⟩ := hmem
-      rw [Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · exact (ftn_mem_oddQuad (4 * n + 2) x d e y).mpr
-          ⟨hx1, hd1, he1, hy1, by rw [mul_comm x d]; exact heq, hod, hyo⟩
-      · exact hxo
-    · intro q hq
-      obtain ⟨d, x, e, y⟩ := q
-      obtain ⟨hqQ, hod⟩ := Finset.mem_filter.mp hq
-      have hmem := (ftn_mem_oddQuad (4 * n + 2) d x e y).mp hqQ
-      obtain ⟨hd1, hx1, he1, hy1, heq, hxo, hyo⟩ := hmem
-      rw [Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · exact (ftn_mem_oddQuad (4 * n + 2) x d e y).mpr
-          ⟨hx1, hd1, he1, hy1, by rw [mul_comm x d]; exact heq, hod, hyo⟩
-      · exact hxo
-    · intro q hq
-      obtain ⟨d, x, e, y⟩ := q
-      rfl
-    · intro q hq
-      obtain ⟨d, x, e, y⟩ := q
-      rfl
-    · intro q hq
-      obtain ⟨d, x, e, y⟩ := q
-      rfl
+      obtain ⟨hd1, hx1, he1, hy1, heq, hxo, hyo⟩ :=
+        (ftn_mem_oddQuad (4 * n + 2) d x e y).mp hqQ
+      refine Finset.mem_filter.mpr ⟨?_, hxo⟩
+      exact (ftn_mem_oddQuad (4 * n + 2) x d e y).mpr
+        ⟨hx1, hd1, he1, hy1, by rwa [mul_comm x d], hod, hyo⟩
+    exact Finset.sum_nbij' (fun q => (q.2.1, q.1, q.2.2)) (fun q => (q.2.1, q.1, q.2.2))
+      swap_mem swap_mem (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
   calc ∑ q ∈ ftnOddQuad (4 * n + 2),
           ZMod.χ₄ (q.2.1 : ZMod 4) * ZMod.χ₄ (q.2.2.1 : ZMod 4)
       = ∑ q ∈ (ftnOddQuad (4 * n + 2)).filter (fun q => Odd q.1),
@@ -1939,95 +1444,57 @@ private lemma ftn_sum_antidiagonal_chi_eq_oddQuad_sum (n : ℕ) :
     _ = ∑ q ∈ ftnOddQuad (4 * n + 2),
           ZMod.χ₄ (q.1 : ZMod 4) * ZMod.χ₄ (q.2.2.1 : ZMod 4) := hW
 
+/-- A sum over a finite set splits according to whether `u q < v q`, `v q < u q` or
+`u q = v q`. -/
+private lemma ftn_sum_eq_lt_add_gt_add_eq {α : Type*} (s : Finset α) (u v : α → ℕ)
+    (g : α → ℤ) :
+    ∑ q ∈ s, g q = ∑ q ∈ s.filter (fun q => u q < v q), g q +
+      ∑ q ∈ s.filter (fun q => v q < u q), g q +
+      ∑ q ∈ s.filter (fun q => u q = v q), g q := by
+  rw [Finset.sum_filter, Finset.sum_filter, Finset.sum_filter, ← Finset.sum_add_distrib,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rcases lt_trichotomy (u q) (v q) with h | h | h
+  · simp [h, h.not_gt, h.ne]
+  · simp [h]
+  · simp [h, h.not_gt, h.ne']
+
+/-- Exchanging the two products in `a * x + b * y = N` preserves sums over `Quad(N)`: if `g` is
+invariant under `(a, x, b, y) ↦ (b, y, a, x)`, the condition `P` may be read after the
+exchange. -/
+private lemma ftn_oddQuad_sum_filter_swap (N : ℕ) (P : ℕ × ℕ × ℕ × ℕ → Prop) [DecidablePred P]
+    (g : ℕ × ℕ × ℕ × ℕ → ℤ) (hg : ∀ a x b y, g (a, x, b, y) = g (b, y, a, x)) :
+    ∑ q ∈ (ftnOddQuad N).filter P, g q =
+      ∑ q ∈ (ftnOddQuad N).filter (fun q => P (q.2.2.1, q.2.2.2, q.1, q.2.1)), g q := by
+  have hmem : ∀ a x b y, (a, x, b, y) ∈ ftnOddQuad N → (b, y, a, x) ∈ ftnOddQuad N := by
+    intro a x b y h
+    obtain ⟨ha, hx, hb, hy, heq, hxo, hyo⟩ := (ftn_mem_oddQuad N a x b y).mp h
+    exact (ftn_mem_oddQuad N b y a x).mpr ⟨hb, hy, ha, hx, by omega, hyo, hxo⟩
+  apply Finset.sum_nbij' (fun q => (q.2.2.1, (q.2.2.2, (q.1, q.2.1))))
+    (fun q => (q.2.2.1, (q.2.2.2, (q.1, q.2.1))))
+  · rintro ⟨a, x, b, y⟩ hq
+    obtain ⟨hqQ, hP⟩ := Finset.mem_filter.mp hq
+    exact Finset.mem_filter.mpr ⟨hmem a x b y hqQ, hP⟩
+  · rintro ⟨a, x, b, y⟩ hq
+    obtain ⟨hqQ, hP⟩ := Finset.mem_filter.mp hq
+    exact Finset.mem_filter.mpr ⟨hmem a x b y hqQ, hP⟩
+  · exact fun _ _ => rfl
+  · exact fun _ _ => rfl
+  · exact fun ⟨a, x, b, y⟩ _ => hg a x b y
+
 private lemma ftn_oddQuad_sum_sub_decomp (N : ℕ) (f : ℤ → ℤ) (hf : ∀ k, f (-k) = f k) :
     ∑ q ∈ ftnOddQuad N, f ((q.1 : ℤ) - (q.2.2.1 : ℤ)) =
       f 0 * ((((ftnOddQuad N).filter (fun q => q.1 = q.2.2.1)).card : ℕ) : ℤ) +
         2 * ∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => q.2.1 < q.2.2.2),
           f ((q.1 : ℕ) : ℤ) := by
-  have Hsplit1 : (∑ q ∈ (ftnOddQuad N).filter (fun q => q.1 < q.2.2.1),
-        f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) +
-      (∑ q ∈ (ftnOddQuad N).filter (fun q => ¬ q.1 < q.2.2.1),
-        f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) =
-      ∑ q ∈ ftnOddQuad N, f ((q.1 : ℤ) - (q.2.2.1 : ℤ)) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have Hsplit2 : (∑ q ∈ ((ftnOddQuad N).filter fun q => ¬ q.1 < q.2.2.1).filter
-        (fun q => q.2.2.1 < q.1), f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) +
-      (∑ q ∈ ((ftnOddQuad N).filter fun q => ¬ q.1 < q.2.2.1).filter
-        (fun q => ¬ q.2.2.1 < q.1), f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) =
-      (∑ q ∈ (ftnOddQuad N).filter (fun q => ¬ q.1 < q.2.2.1),
-        f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have E1 : (((ftnOddQuad N).filter fun q => ¬ q.1 < q.2.2.1).filter
-      fun q => q.2.2.1 < q.1) = (ftnOddQuad N).filter fun q => q.2.2.1 < q.1 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h2' : q.2.2.1 < q.1 := h2
-      exact h2'
-    · intro h2
-      have h2' : q.2.2.1 < q.1 := h2
-      refine ⟨?_, h2'⟩
-      omega
-  have E2 : (((ftnOddQuad N).filter fun q => ¬ q.1 < q.2.2.1).filter
-      fun q => ¬ q.2.2.1 < q.1) =
-      (ftnOddQuad N).filter fun q => q.1 = q.2.2.1 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h1' : ¬ q.1 < q.2.2.1 := h1
-      have h2' : ¬ q.2.2.1 < q.1 := h2
-      change q.1 = q.2.2.1
-      omega
-    · intro h
-      have h' : q.1 = q.2.2.1 := h
-      refine ⟨?_, ?_⟩
-      · omega
-      · omega
-  rw [E1, E2] at Hsplit2
+  have Hsplit := ftn_sum_eq_lt_add_gt_add_eq (ftnOddQuad N) (fun q => q.1) (fun q => q.2.2.1)
+    (fun q => f ((q.1 : ℤ) - (q.2.2.1 : ℤ)))
   have Hswap : (∑ q ∈ (ftnOddQuad N).filter (fun q => q.1 < q.2.2.1),
         f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) =
       (∑ q ∈ (ftnOddQuad N).filter (fun q => q.2.2.1 < q.1),
-        f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) := by
-    apply Finset.sum_nbij' (fun q => (q.2.2.1, (q.2.2.2, (q.1, q.2.1))))
-      (fun q => (q.2.2.1, (q.2.2.2, (q.1, q.2.1)))) ?_ ?_ ?_ ?_ ?_
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      obtain ⟨hqQ, hlt⟩ := Finset.mem_filter.mp hq
-      have hmem := (ftn_mem_oddQuad N a x b y).mp hqQ
-      obtain ⟨ha1, hx1, hb1, hy1, heq, hxo, hyo⟩ := hmem
-      have hlt' : a < b := hlt
-      rw [Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · exact (ftn_mem_oddQuad N b y a x).mpr ⟨hb1, hy1, ha1, hx1, by omega, hyo, hxo⟩
-      · change a < b
-        omega
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      obtain ⟨hqQ, hlt⟩ := Finset.mem_filter.mp hq
-      have hmem := (ftn_mem_oddQuad N a x b y).mp hqQ
-      obtain ⟨ha1, hx1, hb1, hy1, heq, hxo, hyo⟩ := hmem
-      have hlt' : b < a := hlt
-      rw [Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · exact (ftn_mem_oddQuad N b y a x).mpr ⟨hb1, hy1, ha1, hx1, by omega, hyo, hxo⟩
-      · change b < a
-        omega
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      rfl
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      rfl
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      change f ((a : ℤ) - (b : ℤ)) = f ((b : ℤ) - (a : ℤ))
-      have hneg : (b : ℤ) - (a : ℤ) = -(((a : ℤ) - (b : ℤ))) := by ring
-      rw [hneg]
-      exact (hf _).symm
+        f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) :=
+    ftn_oddQuad_sum_filter_swap N _ _ fun a _ b _ => by
+      rw [← hf ((a : ℤ) - b), neg_sub]
   have Hbij : (∑ q ∈ (ftnOddQuad N).filter (fun q => q.2.2.1 < q.1),
         f ((q.1 : ℤ) - (q.2.2.1 : ℤ))) =
       (∑ r ∈ (ftnLiouvilleTriples N).filter (fun r => r.2.1 < r.2.2.2),
@@ -2116,7 +1583,7 @@ private lemma ftn_oddQuad_sum_sub_decomp (N : ℕ) (f : ℤ → ℤ) (hf : ∀ k
       rw [h0]
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul]
     ring
-  linear_combination Hswap + Hdiag + 2 * Hbij - Hsplit1 - Hsplit2
+  linear_combination Hsplit + Hswap + Hdiag + 2 * Hbij
 
 private lemma ftn_oddQuad_sum_add_decomp (N : ℕ) (f : ℤ → ℤ) :
     ∑ q ∈ ftnOddQuad N, f (((q.1 + q.2.2.1 : ℕ)) : ℤ) =
@@ -2124,89 +1591,14 @@ private lemma ftn_oddQuad_sum_add_decomp (N : ℕ) (f : ℤ → ℤ) :
           f (((q.1 + q.2.2.1 : ℕ)) : ℤ) +
         2 * ∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => q.2.2.1 < q.1),
           f ((q.1 : ℕ) : ℤ) := by
-  have Hsplit1 : (∑ q ∈ (ftnOddQuad N).filter (fun q => q.2.2.2 < q.2.1),
-        f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) +
-      (∑ q ∈ (ftnOddQuad N).filter (fun q => ¬ q.2.2.2 < q.2.1),
-        f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) =
-      ∑ q ∈ ftnOddQuad N, f (((q.1 + q.2.2.1 : ℕ)) : ℤ) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have Hsplit2 : (∑ q ∈ ((ftnOddQuad N).filter fun q => ¬ q.2.2.2 < q.2.1).filter
-        (fun q => q.2.1 < q.2.2.2), f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) +
-      (∑ q ∈ ((ftnOddQuad N).filter fun q => ¬ q.2.2.2 < q.2.1).filter
-        (fun q => ¬ q.2.1 < q.2.2.2), f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) =
-      (∑ q ∈ (ftnOddQuad N).filter (fun q => ¬ q.2.2.2 < q.2.1),
-        f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have E1 : (((ftnOddQuad N).filter fun q => ¬ q.2.2.2 < q.2.1).filter
-      fun q => q.2.1 < q.2.2.2) = (ftnOddQuad N).filter fun q => q.2.1 < q.2.2.2 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h2' : q.2.1 < q.2.2.2 := h2
-      exact h2'
-    · intro h2
-      have h2' : q.2.1 < q.2.2.2 := h2
-      refine ⟨?_, h2'⟩
-      omega
-  have E2 : (((ftnOddQuad N).filter fun q => ¬ q.2.2.2 < q.2.1).filter
-      fun q => ¬ q.2.1 < q.2.2.2) =
-      (ftnOddQuad N).filter fun q => q.2.1 = q.2.2.2 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h1' : ¬ q.2.2.2 < q.2.1 := h1
-      have h2' : ¬ q.2.1 < q.2.2.2 := h2
-      change q.2.1 = q.2.2.2
-      omega
-    · intro h
-      have h' : q.2.1 = q.2.2.2 := h
-      refine ⟨?_, ?_⟩
-      · omega
-      · omega
-  rw [E1, E2] at Hsplit2
+  have Hsplit := ftn_sum_eq_lt_add_gt_add_eq (ftnOddQuad N) (fun q => q.2.1) (fun q => q.2.2.2)
+    (fun q => f (((q.1 + q.2.2.1 : ℕ)) : ℤ))
   have Hswap2 : (∑ q ∈ (ftnOddQuad N).filter (fun q => q.2.1 < q.2.2.2),
         f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) =
       (∑ q ∈ (ftnOddQuad N).filter (fun q => q.2.2.2 < q.2.1),
-        f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) := by
-    apply Finset.sum_nbij' (fun q => (q.2.2.1, (q.2.2.2, (q.1, q.2.1))))
-      (fun q => (q.2.2.1, (q.2.2.2, (q.1, q.2.1)))) ?_ ?_ ?_ ?_ ?_
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      obtain ⟨hqQ, hlt⟩ := Finset.mem_filter.mp hq
-      have hmem := (ftn_mem_oddQuad N a x b y).mp hqQ
-      obtain ⟨ha1, hx1, hb1, hy1, heq, hxo, hyo⟩ := hmem
-      have hlt' : x < y := hlt
-      rw [Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · exact (ftn_mem_oddQuad N b y a x).mpr ⟨hb1, hy1, ha1, hx1, by omega, hyo, hxo⟩
-      · change x < y
-        omega
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      obtain ⟨hqQ, hlt⟩ := Finset.mem_filter.mp hq
-      have hmem := (ftn_mem_oddQuad N a x b y).mp hqQ
-      obtain ⟨ha1, hx1, hb1, hy1, heq, hxo, hyo⟩ := hmem
-      have hlt' : y < x := hlt
-      rw [Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · exact (ftn_mem_oddQuad N b y a x).mpr ⟨hb1, hy1, ha1, hx1, by omega, hyo, hxo⟩
-      · change y < x
-        omega
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      rfl
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      rfl
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      have hab : a + b = b + a := Nat.add_comm a b
-      change f (((a + b : ℕ)) : ℤ) = f (((b + a : ℕ)) : ℤ)
-      rw [hab]
+        f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) :=
+    ftn_oddQuad_sum_filter_swap N _ _ fun a _ b _ => by
+      rw [Nat.add_comm a b]
   have Hbij2 : (∑ q ∈ (ftnOddQuad N).filter (fun q => q.2.2.2 < q.2.1),
         f (((q.1 + q.2.2.1 : ℕ)) : ℤ)) =
       (∑ r ∈ (ftnLiouvilleTriples N).filter (fun r => r.2.2.1 < r.1),
@@ -2276,7 +1668,7 @@ private lemma ftn_oddQuad_sum_add_decomp (N : ℕ) (f : ℤ → ℤ) :
       obtain ⟨a, x, b, y⟩ := q
       change f (((a + b : ℕ)) : ℤ) = f (((a + b : ℕ)) : ℤ)
       rfl
-  linear_combination Hswap2 + 2 * Hbij2 - Hsplit1 - Hsplit2
+  linear_combination Hsplit + Hswap2 + 2 * Hbij2
 
 private lemma ftn_liouvilleTriples_shift (N : ℕ) (f : ℤ → ℤ) :
     ∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => q.2.1 < q.2.2.2), f ((q.1 : ℕ) : ℤ) =
@@ -2295,96 +1687,11 @@ private lemma ftn_liouvilleTriples_shift (N : ℕ) (f : ℤ → ℤ) :
     obtain ⟨k, hk⟩ := hXo
     obtain ⟨l, hl⟩ := hYe
     omega
-  have HsplitX : (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => q.2.1 < q.2.2.2),
-        f ((q.1 : ℕ) : ℤ)) +
-      (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => ¬ q.2.1 < q.2.2.2),
-        f ((q.1 : ℕ) : ℤ)) =
-      ∑ q ∈ ftnLiouvilleTriples N, f ((q.1 : ℕ) : ℤ) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have HsplitX2 : (∑ q ∈ ((ftnLiouvilleTriples N).filter fun q => ¬ q.2.1 < q.2.2.2).filter
-        (fun q => q.2.2.2 < q.2.1), f ((q.1 : ℕ) : ℤ)) +
-      (∑ q ∈ ((ftnLiouvilleTriples N).filter fun q => ¬ q.2.1 < q.2.2.2).filter
-        (fun q => ¬ q.2.2.2 < q.2.1), f ((q.1 : ℕ) : ℤ)) =
-      (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => ¬ q.2.1 < q.2.2.2),
-        f ((q.1 : ℕ) : ℤ)) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have F1 : (((ftnLiouvilleTriples N).filter fun q => ¬ q.2.1 < q.2.2.2).filter
-      fun q => q.2.2.2 < q.2.1) =
-      (ftnLiouvilleTriples N).filter fun q => q.2.2.2 < q.2.1 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h2' : q.2.2.2 < q.2.1 := h2
-      exact h2'
-    · intro h2
-      have h2' : q.2.2.2 < q.2.1 := h2
-      refine ⟨?_, h2'⟩
-      omega
-  have F2 : (((ftnLiouvilleTriples N).filter fun q => ¬ q.2.1 < q.2.2.2).filter
-      fun q => ¬ q.2.2.2 < q.2.1) =
-      (ftnLiouvilleTriples N).filter fun q => q.2.1 = q.2.2.2 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h1' : ¬ q.2.1 < q.2.2.2 := h1
-      have h2' : ¬ q.2.2.2 < q.2.1 := h2
-      change q.2.1 = q.2.2.2
-      omega
-    · intro h
-      have h' : q.2.1 = q.2.2.2 := h
-      refine ⟨?_, ?_⟩
-      · omega
-      · omega
-  rw [F1, F2, Hempty, Finset.sum_empty] at HsplitX2
-  have HsplitBC : (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => q.2.2.1 < q.1),
-        f ((q.1 : ℕ) : ℤ)) +
-      (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => ¬ q.2.2.1 < q.1),
-        f ((q.1 : ℕ) : ℤ)) =
-      ∑ q ∈ ftnLiouvilleTriples N, f ((q.1 : ℕ) : ℤ) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have HsplitBC2 : (∑ q ∈ ((ftnLiouvilleTriples N).filter fun q => ¬ q.2.2.1 < q.1).filter
-        (fun q => q.1 < q.2.2.1), f ((q.1 : ℕ) : ℤ)) +
-      (∑ q ∈ ((ftnLiouvilleTriples N).filter fun q => ¬ q.2.2.1 < q.1).filter
-        (fun q => ¬ q.1 < q.2.2.1), f ((q.1 : ℕ) : ℤ)) =
-      (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => ¬ q.2.2.1 < q.1),
-        f ((q.1 : ℕ) : ℤ)) :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have G1 : (((ftnLiouvilleTriples N).filter fun q => ¬ q.2.2.1 < q.1).filter
-      fun q => q.1 < q.2.2.1) =
-      (ftnLiouvilleTriples N).filter fun q => q.1 < q.2.2.1 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h2' : q.1 < q.2.2.1 := h2
-      exact h2'
-    · intro h2
-      have h2' : q.1 < q.2.2.1 := h2
-      refine ⟨?_, h2'⟩
-      omega
-  have G2 : (((ftnLiouvilleTriples N).filter fun q => ¬ q.2.2.1 < q.1).filter
-      fun q => ¬ q.1 < q.2.2.1) =
-      (ftnLiouvilleTriples N).filter fun q => q.2.2.1 = q.1 := by
-    rw [Finset.filter_filter]
-    apply Finset.filter_congr
-    intro q _
-    constructor
-    · rintro ⟨h1, h2⟩
-      have h1' : ¬ q.2.2.1 < q.1 := h1
-      have h2' : ¬ q.1 < q.2.2.1 := h2
-      change q.2.2.1 = q.1
-      omega
-    · intro h
-      have h' : q.2.2.1 = q.1 := h
-      refine ⟨?_, ?_⟩
-      · omega
-      · omega
-  rw [G1, G2] at HsplitBC2
+  have HsplitX := ftn_sum_eq_lt_add_gt_add_eq (ftnLiouvilleTriples N) (fun q => q.2.1)
+    (fun q => q.2.2.2) (fun q => f ((q.1 : ℕ) : ℤ))
+  rw [Hempty, Finset.sum_empty] at HsplitX
+  have HsplitBC := ftn_sum_eq_lt_add_gt_add_eq (ftnLiouvilleTriples N) (fun q => q.2.2.1)
+    (fun q => q.1) (fun q => f ((q.1 : ℕ) : ℤ))
   have Hshift : (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => q.1 < q.2.2.1),
         f ((q.1 : ℕ) : ℤ)) =
       (∑ q ∈ (ftnLiouvilleTriples N).filter (fun q => q.2.2.2 < q.2.1),
@@ -2456,7 +1763,7 @@ private lemma ftn_liouvilleTriples_shift (N : ℕ) (f : ℤ → ℤ) :
       obtain ⟨c, X, b, Y⟩ := q
       change f (((c : ℕ)) : ℤ) = f (((c : ℕ)) : ℤ)
       rfl
-  linear_combination HsplitX + HsplitX2 - HsplitBC - HsplitBC2 + Hshift
+  linear_combination HsplitBC - HsplitX + Hshift
 
 private lemma ftn_diag_mul {n a x y s t : ℕ} (heq : a * x + a * y = 4 * n + 2)
     (hs : x = 2 * s + 1) (ht : y = 2 * t + 1) :
@@ -2472,44 +1779,30 @@ private lemma ftn_diag_mul {n a x y s t : ℕ} (heq : a * x + a * y = 4 * n + 2)
     rw [e1, hmul, e2]
   exact mul_right_cancel₀ (by norm_num) h3
 
-private lemma ftn_diag_div (a m N : ℕ) (hane : a ≠ 0) (h : a * m = N) :
-    N / a = m := by
-  rw [← h]
-  exact mul_div_cancel_left₀ _ hane
-
 private lemma ftn_card_oddQuad_diag (n : ℕ) :
     ((ftnOddQuad (4 * n + 2)).filter (fun q => q.1 = q.2.2.1)).card =
       ∑ d ∈ Nat.divisors (2 * n + 1), d := by
+  have diag_params {a x b y : ℕ}
+      (hq : (a, x, b, y) ∈ (ftnOddQuad (4 * n + 2)).filter (fun q => q.1 = q.2.2.1)) :
+      a = b ∧ a ∈ (2 * n + 1).divisors ∧
+        ∃ s t : ℕ, x = 2 * s + 1 ∧ y = 2 * t + 1 ∧ (2 * n + 1) / a = s + t + 1 := by
+    obtain ⟨hqQ, hab⟩ := Finset.mem_filter.mp hq
+    change a = b at hab
+    subst b
+    obtain ⟨ha, -, -, -, heq, ⟨s, hs⟩, ⟨t, ht⟩⟩ :=
+      (ftn_mem_oddQuad (4 * n + 2) a x a y).mp hqQ
+    have hdvd := ftn_diag_mul heq hs ht
+    exact ⟨rfl, Nat.mem_divisors.mpr ⟨⟨_, hdvd.symm⟩, by omega⟩, s, t, hs, ht,
+      Nat.div_eq_of_eq_mul_right ha hdvd.symm⟩
   have Hbij : ((ftnOddQuad (4 * n + 2)).filter (fun q => q.1 = q.2.2.1)).card =
       ((Nat.divisors (2 * n + 1)).sigma fun a => Finset.range ((2 * n + 1) / a)).card := by
     apply Finset.card_bij'
       (fun q _ => (⟨q.1, (q.2.1 - 1) / 2⟩ : Σ _ : ℕ, ℕ))
       (fun p _ => (p.1, (2 * p.2 + 1, (p.1, 2 * ((2 * n + 1) / p.1) - 2 * p.2 - 1)))) ?_ ?_ ?_ ?_
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      obtain ⟨hqQ, hdiag⟩ := Finset.mem_filter.mp hq
-      have hdiag' : a = b := hdiag
-      have hmem := (ftn_mem_oddQuad (4 * n + 2) a x b y).mp hqQ
-      obtain ⟨-, -, -, -, heq, hxo, hyo⟩ := hmem
-      rw [← hdiag'] at heq
-      obtain ⟨s, hs⟩ := hxo
-      obtain ⟨t, ht⟩ := hyo
-      have hdvd : a * (s + t + 1) = 2 * n + 1 := ftn_diag_mul heq hs ht
-      have hane : a ≠ 0 := by
-        intro hzero
-        rw [hzero, Nat.zero_mul] at hdvd
-        omega
-      have hadvd : a ∣ 2 * n + 1 := ⟨s + t + 1, hdvd.symm⟩
-      have hamem : a ∈ Nat.divisors (2 * n + 1) :=
-        Nat.mem_divisors.mpr ⟨hadvd, by omega⟩
-      have hdiv : (2 * n + 1) / a = s + t + 1 :=
-        ftn_diag_div a (s + t + 1) (2 * n + 1) hane hdvd
-      have hhalf : (x - 1) / 2 = s := by omega
-      have hkrange : (x - 1) / 2 < (2 * n + 1) / a := by
-        rw [hhalf, hdiv]
-        omega
-      rw [Finset.mem_sigma]
-      exact ⟨hamem, Finset.mem_range.mpr hkrange⟩
+    · rintro ⟨a, x, b, y⟩ hq
+      obtain ⟨-, hamem, s, t, hs, -, hdiv⟩ := diag_params hq
+      have hkrange : (x - 1) / 2 < (2 * n + 1) / a := by omega
+      exact Finset.mem_sigma.mpr ⟨hamem, Finset.mem_range.mpr hkrange⟩
     · intro p hp
       obtain ⟨a, k⟩ := p
       have hmem := Finset.mem_sigma.mp hp
@@ -2537,22 +1830,8 @@ private lemma ftn_card_oddQuad_diag (n : ℕ) :
       exact (ftn_mem_oddQuad (4 * n + 2) a (2 * k + 1) a
         (2 * ((2 * n + 1) / a) - 2 * k - 1)).mpr
         ⟨ha1, by omega, ha1, hy1, heqQ, ⟨k, rfl⟩, hyodd⟩
-    · intro q hq
-      obtain ⟨a, x, b, y⟩ := q
-      obtain ⟨hqQ, hdiag⟩ := Finset.mem_filter.mp hq
-      have hdiag' : a = b := hdiag
-      have hmem := (ftn_mem_oddQuad (4 * n + 2) a x b y).mp hqQ
-      obtain ⟨-, -, -, -, heq, hxo, hyo⟩ := hmem
-      rw [← hdiag'] at heq
-      obtain ⟨s, hs⟩ := hxo
-      obtain ⟨t, ht⟩ := hyo
-      have hdvd : a * (s + t + 1) = 2 * n + 1 := ftn_diag_mul heq hs ht
-      have hane : a ≠ 0 := by
-        intro hzero
-        rw [hzero, Nat.zero_mul] at hdvd
-        omega
-      have hdiv : (2 * n + 1) / a = s + t + 1 :=
-        ftn_diag_div a (s + t + 1) (2 * n + 1) hane hdvd
+    · rintro ⟨a, x, b, y⟩ hq
+      obtain ⟨hdiag', -, s, t, hs, ht, hdiv⟩ := diag_params hq
       have hhalf : (x - 1) / 2 = s := by omega
       change ((a, (2 * ((x - 1) / 2) + 1, (a, 2 * ((2 * n + 1) / a) - 2 * ((x - 1) / 2) - 1)))) =
         ((a, (x, (b, y))))
@@ -2576,94 +1855,11 @@ private def ftnFourInd (k : ℤ) : ℤ := if (4 : ℤ) ∣ k then 1 else 0
 private lemma ftnFourInd_neg (k : ℤ) : ftnFourInd (-k) = ftnFourInd k := by
   simp only [ftnFourInd, dvd_neg]
 
-private lemma ftnFourInd_pos (X w : ℤ) (h : X = 4 * w) : ftnFourInd X = 1 := by
-  simp only [ftnFourInd]
-  rw [ite_eq_left ⟨w, h⟩]
-
-private lemma ftnFourInd_neg_zero (X : ℤ) (h : X % 4 ≠ 0) : ftnFourInd X = 0 := by
-  simp only [ftnFourInd]
-  rw [ite_eq_right (fun hd => h (Int.emod_eq_zero_of_dvd hd))]
-
 private lemma ftn_chi_mul_eq_fourInd (a b : ℕ) :
     ZMod.χ₄ ((a : ℕ) : ZMod 4) * ZMod.χ₄ ((b : ℕ) : ZMod 4) =
       ftnFourInd ((a : ℤ) - (b : ℤ)) - ftnFourInd ((a : ℤ) + (b : ℤ)) := by
-  have ha4 : a % 4 = 0 ∨ a % 4 = 1 ∨ a % 4 = 2 ∨ a % 4 = 3 := by omega
-  have hb4 : b % 4 = 0 ∨ b % 4 = 1 ∨ b % 4 = 2 ∨ b % 4 = 3 := by omega
-  have e1 : ∀ m : ℕ, m % 4 = 1 → ZMod.χ₄ ((m : ℕ) : ZMod 4) = 1 :=
-    fun m hm => ZMod.χ₄_nat_one_mod_four hm
-  have e3 : ∀ m : ℕ, m % 4 = 3 → ZMod.χ₄ ((m : ℕ) : ZMod 4) = -1 :=
-    fun m hm => ZMod.χ₄_nat_three_mod_four hm
-  have e0 : ∀ m : ℕ, m % 4 = 0 ∨ m % 4 = 2 → ZMod.χ₄ ((m : ℕ) : ZMod 4) = 0 := by
-    intro m hm
-    have hev : Even m := by
-      rw [Nat.even_iff]
-      omega
-    exact ftn_chiFour_even m hev
-  rcases ha4 with ha0 | ha1 | ha2 | ha3 <;> rcases hb4 with hb0 | hb1 | hb2 | hb3
-  · rw [e0 a (Or.inl ha0), e0 b (Or.inl hb0),
-      ftnFourInd_pos ((a : ℤ) - (b : ℤ)) ((a / 4 : ℤ) - (b / 4 : ℤ)) (by omega),
-      ftnFourInd_pos ((a : ℤ) + (b : ℤ)) ((a / 4 : ℤ) + (b / 4 : ℤ)) (by omega)]
-    ring
-  · rw [e0 a (Or.inl ha0), e1 b hb1,
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e0 a (Or.inl ha0), e0 b (Or.inr hb2),
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e0 a (Or.inl ha0), e3 b hb3,
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e1 a ha1, e0 b (Or.inl hb0),
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e1 a ha1, e1 b hb1,
-      ftnFourInd_pos ((a : ℤ) - (b : ℤ)) ((a / 4 : ℤ) - (b / 4 : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e1 a ha1, e0 b (Or.inr hb2),
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e1 a ha1, e3 b hb3,
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_pos ((a : ℤ) + (b : ℤ)) ((a / 4 : ℤ) + (b / 4 : ℤ) + 1) (by omega)]
-    ring
-  · rw [e0 a (Or.inr ha2), e0 b (Or.inl hb0),
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e0 a (Or.inr ha2), e1 b hb1,
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e0 a (Or.inr ha2), e0 b (Or.inr hb2),
-      ftnFourInd_pos ((a : ℤ) - (b : ℤ)) ((a / 4 : ℤ) - (b / 4 : ℤ)) (by omega),
-      ftnFourInd_pos ((a : ℤ) + (b : ℤ)) ((a / 4 : ℤ) + (b / 4 : ℤ) + 1) (by omega)]
-    ring
-  · rw [e0 a (Or.inr ha2), e3 b hb3,
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e3 a ha3, e0 b (Or.inl hb0),
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e3 a ha3, e1 b hb1,
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_pos ((a : ℤ) + (b : ℤ)) ((a / 4 : ℤ) + (b / 4 : ℤ) + 1) (by omega)]
-    ring
-  · rw [e3 a ha3, e0 b (Or.inr hb2),
-      ftnFourInd_neg_zero ((a : ℤ) - (b : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
-  · rw [e3 a ha3, e3 b hb3,
-      ftnFourInd_pos ((a : ℤ) - (b : ℤ)) ((a / 4 : ℤ) - (b / 4 : ℤ)) (by omega),
-      ftnFourInd_neg_zero ((a : ℤ) + (b : ℤ)) (by omega)]
-    ring
+  simp only [ZMod.χ₄_nat_eq_if_mod_four, ftnFourInd]
+  split_ifs <;> omega
 
 private lemma ftn_four_not_dvd (m K : ℕ) (hdiv : m ∣ K) (hmod : K % 4 = 2) :
     ¬ (4 : ℤ) ∣ ((m : ℕ) : ℤ) := by
@@ -2672,6 +1868,13 @@ private lemma ftn_four_not_dvd (m K : ℕ) (hdiv : m ∣ K) (hmod : K % 4 = 2) :
   obtain ⟨t, ht⟩ := hdiv
   obtain ⟨s, hs⟩ := dvd_trans hdN ⟨t, ht⟩
   omega
+
+/-- If `m * k = 4 * n + 2`, then `4 ∤ m`, so the indicator of multiples of `4` vanishes
+at `m`. -/
+private lemma ftnFourInd_eq_zero_of_mul_eq {m k n : ℕ} (h : m * k = 4 * n + 2) :
+    ftnFourInd ((m : ℕ) : ℤ) = 0 := by
+  simp only [ftnFourInd]
+  exact ite_eq_right (ftn_four_not_dvd m (4 * n + 2) ⟨k, h.symm⟩ (by omega))
 
 private lemma ftn_oddQuad_chi_sum_eq_sigma (n : ℕ) :
     ∑ q ∈ ftnOddQuad (4 * n + 2),
@@ -2707,15 +1910,7 @@ private lemma ftn_oddQuad_chi_sum_eq_sigma (n : ℕ) :
     obtain ⟨-, -, -, -, heq, -, -⟩ := hmem
     have hcb : b = c := hbc
     rw [hcb] at heq
-    have heq' : c * (X + Y) = 4 * n + 2 := by
-      rw [mul_add]
-      exact heq
-    have hnd : ¬ (4 : ℤ) ∣ ((c : ℕ) : ℤ) :=
-      ftn_four_not_dvd c (4 * n + 2) ⟨X + Y, heq'.symm⟩ (by omega)
-    have h0 : ftnFourInd ((c : ℕ) : ℤ) = 0 := by
-      simp only [ftnFourInd]
-      rw [ite_eq_right hnd]
-    exact h0
+    exact ftnFourInd_eq_zero_of_mul_eq ((mul_add c X Y).trans heq)
   have hvanQ : ∑ q ∈ (ftnOddQuad (4 * n + 2)).filter
         (fun q => q.2.1 = q.2.2.2),
       ftnFourInd (((q.1 + q.2.2.1 : ℕ)) : ℤ) = 0 := by
@@ -2725,17 +1920,8 @@ private lemma ftn_oddQuad_chi_sum_eq_sigma (n : ℕ) :
     obtain ⟨hqQ, hxy⟩ := Finset.mem_filter.mp hq
     have hmem := (ftn_mem_oddQuad (4 * n + 2) a x b y).mp hqQ
     obtain ⟨-, -, -, -, heq, -, -⟩ := hmem
-    have hxy' : x = y := hxy
-    rw [hxy'] at heq
-    have heq' : (a + b) * x = 4 * n + 2 := by
-      rw [hxy', add_mul]
-      exact heq
-    have hnd : ¬ (4 : ℤ) ∣ ((((a + b : ℕ))) : ℤ) :=
-      ftn_four_not_dvd (a + b) (4 * n + 2) ⟨x, heq'.symm⟩ (by omega)
-    have h0 : ftnFourInd ((((a + b : ℕ))) : ℤ) = 0 := by
-      simp only [ftnFourInd]
-      rw [ite_eq_right hnd]
-    exact h0
+    obtain rfl : x = y := hxy
+    exact ftnFourInd_eq_zero_of_mul_eq ((add_mul a b x).trans heq)
   have hf0 : ftnFourInd 0 = 1 := by simp [ftnFourInd]
   rw [hf0, one_mul] at h10
   have hdiagZ : ((((ftnOddQuad (4 * n + 2)).filter

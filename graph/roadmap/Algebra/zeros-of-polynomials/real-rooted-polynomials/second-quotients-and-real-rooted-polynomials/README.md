@@ -6,7 +6,9 @@ For a polynomial in one variable with every coefficient nonzero, three consecuti
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
 - [Normalizing the first two coefficients](normalize.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Continuity and strict decrease of the threshold sum](threshold-sum-decrease.md)
+- [Values of the threshold sum at 1, 4 and 9](threshold-sum-bounds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 
 ## Counting zeros in disks
 
@@ -23,6 +25,8 @@ For a polynomial in one variable with every coefficient nonzero, three consecuti
 
 - [A multiple root at the even-degree threshold](even-equality.md)
 - [Multiple roots near the odd-degree lower bound](odd-lower-example.md)
+- [Reducing the magnitude of the middle coefficient](reducing-the-magnitude-of-the-middle-coefficient.md)
+- [Second quotients after adding a linear factor](second-quotients-after-adding-a-linear-factor.md)
 - [Nonreal roots near the lower bounds](nonreal-examples.md)
 
 ## Related results
@@ -32,4 +36,4 @@ For a polynomial in one variable with every coefficient nonzero, three consecuti
 
 ## Sources
 
-- K. Bielenova, H. Nazarenko and A. Vishnyakova, [*A sufficient condition for a complex polynomial to have only simple zeros and an analog of Hutchinson’s theorem for real polynomials*](https://arxiv.org/pdf/2207.08108v1), Math. Inequal. Appl. 26 (2023), 69–82; arXiv:2207.08108v1, §1, (1)–(2), (4)–(5), Theorems 1.1(i)–(ii), 1.3(i)–(ii), 1.5(i)–(iv), pp. 1–5; polynomial portions of §§2–3 and 5, pp. 5–10, 14–15.
+- K. Bielenova, H. Nazarenko and A. Vishnyakova, [*A sufficient condition for a complex polynomial to have only simple zeros and an analog of Hutchinson’s theorem for real polynomials*](https://arxiv.org/pdf/2207.08108v1), Math. Inequal. Appl. 26 (2023), 69–82; arXiv:2207.08108v1, §1, (1)–(2), (4)–(5), Theorems 1.1(i)–(ii), 1.3(i)–(ii), 1.5(i)–(iv), pp. 1–5; polynomial portions of §§2–3 and 5, pp. 5–10, 14–15 (not read; unverified).

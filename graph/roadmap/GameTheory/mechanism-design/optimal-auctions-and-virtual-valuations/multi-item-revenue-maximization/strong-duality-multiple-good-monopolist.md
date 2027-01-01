@@ -8,7 +8,7 @@ Express revenue of a mechanism through the buyer's convex utility function $u$ a
 
 ## Depends on
 
-- [Single additive buyer with independent item values: SREV, BREV and REV](additive-buyer-srev-brev-rev.md)
+- [Separate-selling revenue SREV of an additive buyer with independent item values](additive-buyer-srev-brev-rev.md)
 
 ## Proof depends on
 

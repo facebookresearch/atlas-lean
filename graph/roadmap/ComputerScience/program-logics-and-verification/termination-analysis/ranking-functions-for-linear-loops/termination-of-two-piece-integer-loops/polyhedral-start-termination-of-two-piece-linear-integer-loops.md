@@ -12,20 +12,9 @@ where the inequalities are componentwise. Only the initial state is restricted b
 
 **Encoding convention.** Extend the integer list for the loop by $m$, then the entries of $C$ in row order and of $d$ in coordinate order. Write each rational as its reduced numerator followed by its positive denominator, including $0/1$ for zero. Apply the loop page's binary convention to the whole list, with just one initial prefix bit. This representation is a convention here.
 
-## Depends on
+## Informally uses
 
-- [Two-piece linear integer loops](two-piece-linear-integer-loops.md)
-- [Rational polyhedron](../is-rational-polyhedron.md)
-- [Integer points](../integer-points.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-- Use the halting conclusion of the linked theorem: the deterministic two-counter machine starts at its designated initial state with both counters zero. Supply the reduction, including the choice of initial inequalities and the equivalence between halting and termination from the specified set. The survey identifies the reduction from two-counter programs but does not spell it out.
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md): the survey cited below identifies the reduction from two-counter programs but does not spell it out.
 
 ## Sources
 

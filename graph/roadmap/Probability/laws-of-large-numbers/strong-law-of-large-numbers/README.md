@@ -10,3 +10,4 @@
   ([Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)).
 
 - [Strong law for pairwise independent variables with bounded second moments](ae-tendsto-sum-div-sub-sum-integral-div.md)
+- [Strong law for bounded row-independent triangular arrays](bounded-row-independent-triangular-arrays.md)

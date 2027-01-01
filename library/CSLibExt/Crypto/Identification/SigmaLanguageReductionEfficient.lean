@@ -78,11 +78,6 @@ section WordMaps
 
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
--- Pairing two polynomial-time bit-string maps, as the private `StreamScan.polyPair` does.
-private theorem isPolyTime_pair {f g : List Bool → List Bool} (hf : IsPolyTime f)
-    (hg : IsPolyTime g) : IsPolyTime (fun x => (f x, g x)) :=
-  ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
-
 -- Writing out the encoding of a bit list: `PHCollapse.polyEncode` at `List Bool`, from the same
 -- encoder machine, without importing that module.
 private theorem isPolyTime_bitEncode : IsPolyTime (fun l : List Bool => bitEncode l) :=
@@ -116,7 +111,7 @@ private theorem isPolyTime_rawMapStatementWord {gw : List Bool × List Bool → 
   have hs : IsPolyTime (fun w => unframeBits (field true false (field false true w))) :=
     ((polyField false true).comp (polyField true false)).comp (polyBlocks _ _ _)
   exact polyAppend ((polyField true false).comp polyDelimit)
-    (polyAppend ((((isPolyTime_pair hι hs).comp hgw).comp isPolyTime_bitEncode).comp polyDelimit)
+    (polyAppend ((((polyPair hι hs).comp hgw).comp isPolyTime_bitEncode).comp polyDelimit)
       ((polyField false true).comp (polyField false true)))
 
 private theorem isPolyTime_mapStatementWord {α : Type} [BitstringEncoding α]

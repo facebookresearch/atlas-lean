@@ -10,16 +10,24 @@ and the bump is then $u_a$ (Oleynik, Ponosov and Wyller, Theorem 2.3; since $u_a
 
 ## Depends on
 
-- [Necessary condition and bump profile](../../amari-neural-field-bump-solutions/bump-condition-and-profile.md)
-- [Amari's stability criterion for bump widths](../../amari-neural-field-bump-solutions/width-stability.md)
+- [Heaviside](../../amari-neural-field-bump-solutions/heaviside.md), with $H(z)=1$ for $z>0$ and $H(z)=0$ for $z\le0$
+- [Field Input](../../amari-neural-field-bump-solutions/field-input.md), for the right side of the equation
+- [Kernel Primitive](../../amari-neural-field-bump-solutions/kernel-primitive.md), for $W$
+
+## Proof depends on
+
+- [Necessary condition and bump profile](../../amari-neural-field-bump-solutions/bump-condition-and-profile.md), for the direction from a bump to the three conditions
+- [Two widths at a level between the tail and the peak of the kernel primitive](two-widths-between-the-tail-and-the-peak-of-the-kernel-primitive.md), for the two roots and for the case $h - s > W_m$
+- [Peak of the primitive of a lateral-inhibition kernel](peak-of-the-primitive-of-a-lateral-inhibition-kernel.md), for $W_m = W(x_0)$
+
+## Related results
+
+- [Amari's stability criterion for bump widths](../../amari-neural-field-bump-solutions/width-stability.md), for the stability of the bumps, which this statement does not use
+- [No bump above the peak of the kernel primitive](no-bump-above-the-peak-of-the-kernel-primitive.md), the case $s = 0$ under further conditions on $w$
 
 ## Expansion
 
-1. The model: the Amari equation with Heaviside firing, the hypotheses on $w$, and the definition of a bump.
-2. The shape of $W$: it increases up to the positive zero $x_0$ of $w$, where it attains $W_m$, and then decreases to $W_\infty$; hence for $\max(0, W_\infty) < h - s < W_m$ the equation $W(a) = h - s$ has exactly two positive roots $a_1 < x_0 < a_2$, with $w(a_1) > 0$ and $w(a_2) < 0$.
-3. A root $a$ gives a bump exactly when it is admissible: the profile $u_a(x) = s + W(x) - W(x - a)$, which equals $h$ at $0$ and $a$, satisfies $u_a > h$ on $(0, a)$ and $u_a \le h$ outside $[0, a]$ (Oleynik, Ponosov and Wyller, Theorem 2.3).
-4. Nonexistence for $h - s > W_m$: every bump of width $a$ satisfies $W(a) = h - s$ by the necessary condition, which is impossible when $h - s$ exceeds the maximum of $W$ (Gerstner, Kistler, Naud and Paninski, Section 18.3.1, equation (18.34)).
-5. Amari's classification of bumps by the shape of $W$ and the value of $s$, the existence of bumps for smoothed Heaviside firing rates (Kishimoto and Amari 1979), and the existence of unstable bumps for such firing rates (Kostrykin and Oleynik), as separate statements.
+The steps 1 to 4 that were named here are covered: the model is the one of the linked definitions, the shape of $W$ and the two roots are on the page of the two widths, and the admissibility and the nonexistence follow from the bump equation, since a bump with excited region $(0, a)$ has the profile $u_a$. What remains is the comparison with Theorem 2.3 of Oleynik, Ponosov and Wyller, and the separate statements of step 5: Amari's classification of bumps by the shape of $W$ and the value of $s$, the existence of bumps for smoothed Heaviside firing rates (Kishimoto and Amari 1979), and the existence of unstable bumps for such firing rates (Kostrykin and Oleynik).
 
 ## Sources
 

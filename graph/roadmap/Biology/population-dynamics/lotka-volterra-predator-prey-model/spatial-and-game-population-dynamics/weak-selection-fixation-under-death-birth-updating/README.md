@@ -21,3 +21,4 @@ For death-Birth updating on a weighted undirected graph, the first-order expansi
 - [Weak-selection isothermal theorem for death-Birth updating](weak-selection-isothermal-theorem-for-death-birth-updating.md)
 - [The Fan graph is a transient amplifier of selection](fan-graph-transient-amplifier-of-selection.md)
 - [Effective population size from remeeting times and transient amplifiers of death-Birth selection](effective-population-size-from-remeeting-times-and-transient-amplifiers.md)
+- [Isothermal graphs as reducers of fixation under death-Birth updating](reducers-of-fixation-probability-on-graphs.md)

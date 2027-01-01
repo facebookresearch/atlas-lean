@@ -18,16 +18,46 @@ with both upper and lower bounds obtained from Brun's truncated inclusion–excl
 
 ## Depends on
 
+- [Arithmetic function on the positive integers](../../../arithmetic-functions/multiplicative-functions/arithmetic-function.md)
 - [Möbius function](../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Proof depends on
 
 - [Möbius function](../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 - [Möbius inversion](../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
+- [Möbius sum for the coprimality indicator](../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/moebius-coprime-count/sum-ite-dvd-moebius-eq-ite-coprime.md)
+- [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md)
+- [Bonferroni inequality of even order for a count](../../../../Biology/bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/indicator-le-bonferroni.md)
+- [Bonferroni inequality of odd order for a count](../../../../Biology/bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/bonferroni-le-indicator.md)
 
 ## Expansion
 
-Break the proof into: (1) constructing Brun's pure sieve truncation $\sum_{d \mid n,\, \omega(d) \le 2r} \mu(d) \ge \mathbf{1}_{n = 1} \ge \sum_{d \mid n,\, \omega(d) \le 2r - 1} \mu(d)$ and its dyadic-block combinatorial refinement (Brun–Hooley / Rosser–Iwaniec weights $\lambda_d^\pm$ supported on $d \mid P(z)$, $d < D$); (2) verifying the fundamental sieve inequalities $(\lambda^- * 1)(n) \le \mathbf{1}_{n = 1} \le (\lambda^+ * 1)(n)$ for every $n \mid P(z)$ via the Buchstab identity; (3) bounding the main-term error $\sum_{d \mid P(z)} \lambda_d^\pm g(d) - V(z)$ by $O_{\kappa, K}(V(z) e^{-s})$ using the one-sided dimension hypothesis; and (4) summing over $d \mid P(z)$, $d < D$ to yield the stated remainder bound.
+The following results are needed under the hypotheses above.
+
+- **Brun's pure sieve.** For $n \mid P(z)$ and an integer $k \ge 0$, write $T_k(n) = \sum_{d \mid n,\, \omega(d) \le k} \mu(d)$, where $\omega(d)$ counts distinct prime factors. For every integer $r \ge 0$ the required bounds are $T_{2r+1}(n) \le \mathbf{1}_{n=1} \le T_{2r}(n)$.
+- **Brun–Hooley block truncation.** The weights $\lambda_d^\pm$ must be supported on the divisors $d$ of $P(z)$ with $d < D$, satisfy $|\lambda_d^\pm| \le 1$ and obey, for every $n \mid P(z)$,
+
+    $$
+    \sum_{d \mid n} \lambda_d^- \le \mathbf{1}_{n=1} \le \sum_{d \mid n} \lambda_d^+.
+    $$
+
+- **Main terms.** For the same weights put $M^\pm = \sum_{d \mid P(z)} \lambda_d^\pm g(d)$. The estimates needed for some $s_0 = s_0(\kappa,K) > 1$ are
+
+    $$
+    \begin{aligned}
+    s \ge s_0 &: \qquad |M^\pm - V(z)| \ll_{\kappa,K} V(z)e^{-s}, \\
+    1 \le s < s_0 &: \qquad \lambda^- \equiv 0, \qquad M^+ \ll_{\kappa,K} V(z).
+    \end{aligned}
+    $$
+
+    In the second range the trivial lower bound $0$ is allowed, with relative error constant $e^{s_0}$ for $M^-$.
+
+- **Remainder bound.** For any weights satisfying the support, coefficient and divisor bounds above, the required multiset estimate is
+
+    $$
+    X M^- - R \le S(\mathcal{A},\mathcal{P},z) \le X M^+ + R,
+    \qquad R = \sum_{\substack{d \mid P(z) \\ d < D}} |r_d|.
+    $$
 
 ## Sources
 

@@ -75,15 +75,15 @@ variable {S C : Type*}
 -- students of the input still to be rejected in turn, the student applying in the current
 -- round, and whether the algorithm has returned to the college.
 structure RCState (S C : Type*) where
-  -- Each student's college, or `none`.
+  /-- Each student's college, or `none`. -/
   assign : S → Option C
-  -- The applications made while running the student-optimal stable mechanism and so far.
+  /-- The applications made while running the student-optimal stable mechanism and so far. -/
   applied : Finset (S × C)
-  -- The students of the input not yet processed.
+  /-- The students of the input not yet processed. -/
   queue : Finset S
-  -- The student applying in the current round, if any.
+  /-- The student applying in the current round, if any. -/
   current : Option S
-  -- Whether some student would apply to the college.
+  /-- Whether some student would apply to the college. -/
   returned : Bool
 
 -- A least element of a nonempty finite set of students under a strict order.

@@ -18,20 +18,26 @@ With this unitary angular-frequency convention, $\sup_{\eta>0}\|F_\eta\|_2=\|u\|
 
 ## Proof depends on
 
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md)
-- [Cauchy–Goursat theorem for rectangles](../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
-- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md)
+- [Horizontal slices of the half-line transform of a square-integrable function](horizontal-slices-of-the-half-line-transform-of-a-square-integrable-function.md): the forward direction, the norm identity and the limit of the slices.
+- [Moving the inverse $L^2$ Fourier transform across a bilinear integral](../../time-frequency-representations/moving-the-inverse-l2-fourier-transform-across-a-bilinear-integral.md): the bilinear duality for $\mathcal F_2^{-1}$.
+- [Decay on horizontal strips of the Fourier–Laplace transform of a test function](strip-decay-of-the-fourier-laplace-transform-of-a-test-function.md): the entire functions $H$ and their $C/(1+\xi^2)$ bound on strips.
+- [Cauchy–Goursat theorem for rectangles](../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md): vanishing of the boundary integral of a holomorphic function over a rectangle.
+- [Vanishing after every compactly supported smooth test](../../../distributions/smooth-tests-detect-almost-everywhere-vanishing/vanishing-after-every-compactly-supported-smooth.md): a locally integrable function orthogonal to every test function vanishes almost everywhere.
+- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md): the Fourier transform preserves inner products on $L^2$.
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the transforms of $e^{\eta x}\phi$ as integrals.
+- [Monotone convergence theorem with suprema](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md): the limits $\eta\to\infty$ and $\eta\downarrow0$ of $\int e^{-2\eta x}|u|^2$.
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): exchanging the order of the nonnegative integrals over the vertical sides.
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): the Cauchy–Schwarz bounds.
+- [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md): locally square-integrable functions are locally integrable.
+- [Continuous functions equal almost everywhere agree everywhere](../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): continuous functions that agree almost everywhere for Lebesgue measure agree everywhere.
+
+## Related topics
+
+- [Paley–Wiener theorem for positive-frequency functions on the line](../../../distributions/sato-hyperfunctions-and-frequency-splitting/paley-wiener-half-plane-frequency-splitting.md): the same correspondence on the upper half-plane, stated on the Fourier side.
 
 ## Expansion
 
-A good expansion links:
-
-- [Plancherel's theorem](../../time-frequency-representations/plancherel-inner-product-identity.md) for the unitary transform with factor $1/\sqrt{2\pi}$ (Teschl, §7.1, Theorem 7.5);
-- the identity $F_\eta=\mathcal F(e^{-\eta x}u)$ for $\eta>0$, with $e^{-\eta x}u\in L^1\cap L^2$;
-- the bilinear duality $\int(\mathcal F^{-1}a)\,b=\int a\,(\mathcal F^{-1}b)$ for $a,b\in L^2$;
-- the entire function $H(z)=\frac1{\sqrt{2\pi}}\int\phi(x)e^{ixz}\,dx$ of a test function $\phi$, with the bound $|H(\xi-i\eta)|\le C/(1+\xi^2)$ on horizontal strips;
-- the [Cauchy–Goursat theorem for rectangles](../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md), giving that $\int F(\xi-i\eta)H(\xi-i\eta)\,d\xi$ does not depend on $\eta$;
-- the fundamental lemma of the calculus of variations: a locally integrable function orthogonal to every test function vanishes almost everywhere.
+- Expand the planned $L^2$ prerequisites: the agreement of the $L^2$ transform with the Fourier integral on $L^1\cap L^2$ and the limits over balls.
 
 ## Sources
 

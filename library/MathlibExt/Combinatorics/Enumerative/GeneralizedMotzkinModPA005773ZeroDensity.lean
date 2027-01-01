@@ -30,199 +30,6 @@ INTEGERS 26 (2026), Article A22, Proposition 8.
 
 namespace MetaMathlibExt
 
-open LaurentPolynomial Filter Topology
-
-private theorem hasDensity_one_of_consecutive
-    (S T : Set ℕ) (hS : S.HasDensity 1)
-    (hST : ∀ n, n ∈ S → n + 1 ∈ S → n + 2 ∈ S → n ∈ T) : T.HasDensity 1 := by
-  classical
-  have hpartition (U : Set ℕ) (N : ℕ) :
-      Nat.count (fun n => n ∈ U) N + Nat.count (fun n => n ∉ U) N = N := by
-    simp only [Nat.count_eq_card_filter_range]
-    simpa using Finset.card_filter_add_card_filter_not (s := Finset.range N) (fun n => n ∈ U)
-  have hcounts (U : Set ℕ) (N : ℕ) :
-      Nat.count (fun n => n ∈ U) N = (U ∩ Set.Iio N).ncard := by
-    rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
-    congr 1
-    ext n
-    simp [and_comm]
-  have hgood : Tendsto (fun N : ℕ => (Nat.count (fun n => n ∈ S) N : ℝ) / N)
-      atTop (𝓝 1) := by
-    simpa only [hcounts] using Set.hasDensity_nat_iff.mp hS
-  have hbad : Tendsto (fun N : ℕ => (Nat.count (fun n => n ∉ S) N : ℝ) / N)
-      atTop (𝓝 0) := by
-    have h : Tendsto (fun N : ℕ => 1 -
-        (Nat.count (fun n => n ∈ S) N : ℝ) / N) atTop (𝓝 (1 - 1)) :=
-      tendsto_const_nhds.sub hgood
-    simp only [sub_self] at h
-    apply h.congr'
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    have he := congrArg (Nat.cast : ℕ → ℝ) (hpartition S N)
-    push_cast at he
-    have hNr : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
-    field_simp
-    linarith
-  have hshift (N j : ℕ) (hj : j ≤ 2) :
-      Nat.count (fun n => n + j ∉ S) N ≤ Nat.count (fun n => n ∉ S) N + 2 := by
-    have ha := Nat.count_add' (fun n => n ∉ S) N j
-    have hm := Nat.count_monotone (fun n => n ∉ S) (show N + j ≤ N + 2 by omega)
-    have hb := Nat.count_add (fun n => n ∉ S) N 2
-    have hc := Nat.count_le (fun n => N + n ∉ S) (n := 2)
-    omega
-  have hbound (N : ℕ) :
-      Nat.count (fun n => n ∉ T) N ≤ 3 * (Nat.count (fun n => n ∉ S) N + 2) := by
-    have hm : Nat.count (fun n => n ∉ T) N ≤
-        Nat.count (fun n => n ∉ S ∨ n + 1 ∉ S ∨ n + 2 ∉ S) N := by
-      apply Nat.count_mono_left
-      intro n _ hn
-      by_contra h
-      push Not at h
-      exact hn (hST n h.1 h.2.1 h.2.2)
-    have hu : Nat.count (fun n => n ∉ S ∨ n + 1 ∉ S ∨ n + 2 ∉ S) N ≤
-        Nat.count (fun n => n ∉ S) N + Nat.count (fun n => n + 1 ∉ S) N +
-          Nat.count (fun n => n + 2 ∉ S) N := by
-      simp only [Nat.count_eq_card_filter_range, Finset.filter_or]
-      have h₁ := Finset.card_union_le
-        ((Finset.range N).filter (fun n => n + 1 ∉ S))
-        ((Finset.range N).filter (fun n => n + 2 ∉ S))
-      have h₂ := Finset.card_union_le ((Finset.range N).filter (fun n => n ∉ S))
-        (((Finset.range N).filter (fun n => n + 1 ∉ S)) ∪
-          ((Finset.range N).filter (fun n => n + 2 ∉ S)))
-      omega
-    have h₁ := hshift N 1 (by omega)
-    have h₂ := hshift N 2 (by omega)
-    omega
-  rw [Set.hasDensity_nat_iff]
-  simp only [← hcounts]
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (g := fun N : ℕ => 1 - 3 * ((Nat.count (fun n => n ∉ S) N : ℝ) / N + 2 / N))
-    (h := fun _ : ℕ => (1 : ℝ))
-  · simpa using tendsto_const_nhds.sub
-      ((hbad.add (tendsto_const_div_atTop_nhds_zero_nat 2)).const_mul 3)
-  · exact tendsto_const_nhds
-  · filter_upwards [eventually_gt_atTop 0] with N hN
-    have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-    have hp := congrArg (Nat.cast : ℕ → ℝ) (hpartition T N)
-    push_cast at hp
-    have hb : (Nat.count (fun n => n ∉ T) N : ℝ) ≤
-        3 * ((Nat.count (fun n => n ∉ S) N : ℝ) + 2) := by exact_mod_cast hbound N
-    apply (le_div_iff₀ hNr).mpr
-    field_simp
-    nlinarith
-  · apply Filter.Eventually.of_forall
-    intro N
-    exact div_le_one_of_le₀ (by exact_mod_cast Nat.count_le (fun n => n ∈ T))
-      (Nat.cast_nonneg N)
-
-private theorem hasDensity_of_count_scale
-    (P : ℕ → Prop) [DecidablePred P] (q A : ℕ) (hq : 1 < q) (hA : A ≤ q - 1)
-    (hrec : ∀ N, Nat.count P (N * q) = N * A + Nat.count P N) :
-    {n | P n}.HasDensity ((A : ℝ) / (q - 1 : ℕ)) := by
-  let D : ℝ := (A : ℝ) / (q - 1 : ℕ)
-  have hqR : (1 : ℝ) < q := by exact_mod_cast hq
-  have hqsub : ((q - 1 : ℕ) : ℝ) = (q : ℝ) - 1 := by
-    rw [Nat.cast_sub hq.le, Nat.cast_one]
-  have hqsubpos : (0 : ℝ) < (q - 1 : ℕ) := by exact_mod_cast Nat.sub_pos_of_lt hq
-  have hD0 : 0 ≤ D := by positivity
-  have hD1 : D ≤ 1 := by
-    apply div_le_one_of_le₀ (by exact_mod_cast hA) (by positivity)
-  have hDA : D * ((q : ℝ) - 1) = A := by
-    dsimp [D]
-    rw [← hqsub]
-    exact div_mul_cancel₀ _ hqsubpos.ne'
-  have happrox (ε : ℝ) (hε : 0 < ε) :
-      ∃ B : ℝ, ∀ N : ℕ,
-        D * N - (ε * N + B) ≤ Nat.count P N ∧
-          (Nat.count P N : ℝ) ≤ D * N + (ε * N + B) := by
-    obtain ⟨K, hK⟩ := exists_nat_ge ((q : ℝ) / (ε * (q - 1)))
-    have hK' : (q : ℝ) ≤ ε * (q - 1) * K := by
-      have hp : 0 < ε * ((q : ℝ) - 1) := by positivity
-      simpa [mul_comm] using (div_le_iff₀ hp).mp hK
-    let B : ℝ := q * (K + 1 : ℕ)
-    refine ⟨B, ?_⟩
-    intro N
-    induction N using Nat.strong_induction_on with
-    | ind N ih =>
-      have hCN : (Nat.count P N : ℝ) ≤ N := by exact_mod_cast Nat.count_le P
-      have hCN0 : (0 : ℝ) ≤ Nat.count P N := by positivity
-      by_cases hsmall : N < q * (K + 1)
-      · have hNB : (N : ℝ) ≤ B := by
-          dsimp [B]
-          exact_mod_cast hsmall.le
-        have hDN : D * N ≤ N := by nlinarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
-        constructor <;> nlinarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
-      · let M := N / q
-        have hNq : q ≤ N :=
-          (Nat.le_mul_of_pos_right q (Nat.succ_pos K)).trans (le_of_not_gt hsmall)
-        have hNpos : 0 < N := by omega
-        have hMlt : M < N := Nat.div_lt_self hNpos hq
-        obtain ⟨hlo, hhi⟩ := ih M hMlt
-        have hMK : K ≤ M := by
-          dsimp [M]
-          have hdiv : K + 1 ≤ N / q :=
-            (Nat.le_div_iff_mul_le (by omega)).mpr
-              (by simpa [mul_comm] using le_of_not_gt hsmall)
-          omega
-        have hKM : (K : ℝ) ≤ M := by exact_mod_cast hMK
-        have hmargin : (q : ℝ) ≤ ε * (q - 1) * M :=
-          hK'.trans (mul_le_mul_of_nonneg_left hKM (by positivity))
-        have hmod : ((N % q : ℕ) : ℝ) < q := by exact_mod_cast Nat.mod_lt N (by omega : 0 < q)
-        have heq : (N : ℝ) = M * q + (N % q : ℕ) := by
-          dsimp [M]
-          exact_mod_cast (Nat.div_add_mod' N q).symm
-        have hrecR : (Nat.count P (M * q) : ℝ) = M * A + Nat.count P M := by
-          exact_mod_cast hrec M
-        have hlow : (Nat.count P (M * q) : ℝ) ≤ Nat.count P N := by
-          exact_mod_cast Nat.count_monotone P (Nat.div_mul_le_self N q)
-        have hhigh : (Nat.count P N : ℝ) ≤ Nat.count P (M * q) + q := by
-          have hc := Nat.count_add P (M * q) (N % q)
-          have he : M * q + N % q = N := Nat.div_add_mod' N q
-          rw [he] at hc
-          have hb := Nat.count_le (fun n => P (M * q + n)) (n := N % q)
-          have hr := Nat.mod_lt N (by omega : 0 < q)
-          exact_mod_cast (show Nat.count P N ≤ Nat.count P (M * q) + q by omega)
-        have hM0 : (0 : ℝ) ≤ M := by positivity
-        have hr0 : (0 : ℝ) ≤ (N % q : ℕ) := by positivity
-        have hAm : (M : ℝ) * A = D * M * q - D * M := by
-          rw [← hDA]
-          ring
-        have hgap : (q : ℝ) ≤ ε * N - ε * M := by
-          calc
-            (q : ℝ) ≤ ε * (q - 1) * M := hmargin
-            _ ≤ ε * (N - M) := by rw [heq]; nlinarith [mul_nonneg hε.le hr0]
-            _ = ε * N - ε * M := by ring
-        have hDN : D * N = D * M * q + D * (N % q : ℕ) := by rw [heq]; ring
-        constructor <;> nlinarith
-  rw [Set.hasDensity_nat_iff, Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨B, hB⟩ := happrox (ε / 2) (by positivity)
-  have hlim := tendsto_const_div_atTop_nhds_zero_nat B
-  obtain ⟨N₀, hN₀⟩ := (Metric.tendsto_atTop.mp hlim) (ε / 2) (by positivity)
-  refine ⟨max N₀ 1, ?_⟩
-  intro N hN
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have hsmall := hN₀ N (le_trans (le_max_left _ _) hN)
-  rw [Real.dist_eq] at hsmall ⊢
-  simp only [sub_zero] at hsmall
-  have hc : ({n | P n} ∩ Set.Iio N).ncard = Nat.count P N := by
-    rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
-    congr 1
-    ext n
-    simp [and_comm]
-  rw [hc]
-  have hbounds := hB N
-  change |(Nat.count P N : ℝ) / N - D| < ε
-  apply abs_lt.mpr
-  constructor
-  · rw [lt_sub_iff_add_lt, lt_div_iff₀ hNpos]
-    have hsmall' := (abs_lt.mp hsmall).2
-    rw [div_lt_iff₀ hNpos] at hsmall'
-    nlinarith
-  · rw [sub_lt_iff_lt_add, div_lt_iff₀ hNpos]
-    have hsmall' := (abs_lt.mp hsmall).2
-    rw [div_lt_iff₀ hNpos] at hsmall'
-    nlinarith
-
 private theorem signed_trinomial_digit_condition
     (p : ℕ) (hp : p.Prime)
     (hT : ∀ r < p, ¬(centralTrinomial 1 1 r ≡ 0 [ZMOD p]))
@@ -236,55 +43,22 @@ private theorem signed_trinomial_digit_condition
         (centralTrinomial 1 1 (d + 1) : ZMod p) =
           -z * centralTrinomial 1 1 d := by
   let : Fact p.Prime := ⟨hp⟩
-  have h0 : centralTrinomial 1 1 0 = 1 := by
-    simpa using congrArg (fun l : List ℤ => l[0]!) centralTrinomial_one_one_values
   have hu0 : (centralTrinomial 1 1 u : ZMod p) ≠ 0 := by
     have h := centralTrinomial_mod_prime_ne_zero 1 1 p u hp hT
     rw [← ZMod.intCast_eq_intCast_iff, Int.cast_zero] at h
     exact h
-  have hprod (v : ℕ) :
-      (centralTrinomial 1 1 v : ZMod p) =
-        ((Nat.digits p v).map (fun i => (centralTrinomial 1 1 i : ZMod p))).prod := by
-    have h := (ZMod.intCast_eq_intCast_iff _ _ p).mpr
-      (constantTerm_linearLaurent_pow_digits 1 1 1 1 1 p v hp).2
-    simpa only [Int.cast_list_prod, List.map_map, Function.comp_def] using h
-  have hleft : (centralTrinomial 1 1 (u * p + d) : ZMod p) =
-      centralTrinomial 1 1 u * centralTrinomial 1 1 d := by
-    rcases Nat.eq_zero_or_pos u with rfl | hu
-    · simp [h0]
-    · rw [hprod, show u * p + d = d + p * u by ring,
-        Nat.digits_add p hp.one_lt d u hd (Or.inr hu.ne'), List.map_cons, List.prod_cons,
-        ← hprod u, mul_comm]
-  rw [hleft]
+  have happ (v e : ℕ) (he : e < p) : (centralTrinomial 1 1 (v * p + e) : ZMod p) =
+      centralTrinomial 1 1 v * centralTrinomial 1 1 e := by
+    simpa only [Int.cast_mul] using (ZMod.intCast_eq_intCast_iff _ _ p).mpr
+      (centralTrinomial_append_digit 1 1 hp v e he)
+  rw [happ u d hd]
   split_ifs with hend
   · subst d
-    have he : u * p + (p - 1) + 1 = (u + 1) * p := by
-      have h := Nat.sub_add_cancel hp.one_le
-      nlinarith
-    rw [he]
-    have hright : (centralTrinomial 1 1 ((u + 1) * p) : ZMod p) =
-        centralTrinomial 1 1 (u + 1) := by
-      rw [hprod, show (u + 1) * p = 0 + p * (u + 1) by ring,
-        Nat.digits_add p hp.one_lt 0 (u + 1) hp.pos (Or.inr (by omega)),
-        List.map_cons, List.prod_cons, h0, Int.cast_one, one_mul, ← hprod]
-    rw [hright]
+    have he : u * p + (p - 1) + 1 = (u + 1) * p + 0 := by
+      rw [add_assoc, Nat.sub_add_cancel hp.one_le, add_one_mul, add_zero]
+    rw [he, happ (u + 1) 0 hp.pos, centralTrinomial_zero, Int.cast_one, mul_one]
     ring_nf
-  · have hd1 : d + 1 < p := by omega
-    have hright : (centralTrinomial 1 1 (u * p + d + 1) : ZMod p) =
-        centralTrinomial 1 1 u * centralTrinomial 1 1 (d + 1) := by
-      rcases Nat.eq_zero_or_pos u with rfl | hu
-      · simp [h0]
-      · rw [hprod, Nat.add_assoc,
-          show u * p + (d + 1) = (d + 1) + p * u by ring,
-          Nat.digits_add p hp.one_lt (d + 1) u hd1 (Or.inr hu.ne'), List.map_cons,
-          List.prod_cons, ← hprod u, mul_comm]
-    rw [hright, show -z * ((centralTrinomial 1 1 u : ZMod p) *
-        centralTrinomial 1 1 d) = centralTrinomial 1 1 u *
-          (-z * centralTrinomial 1 1 d) by ring]
-    constructor
-    · exact mul_left_cancel₀ hu0
-    · intro h
-      rw [h]
+  · rw [Nat.add_assoc, happ u (d + 1) (by omega), mul_left_comm, mul_right_inj' hu0]
 
 private theorem signed_trinomial_count_blocks
     (p : ℕ) (hp : p.Prime)
@@ -333,10 +107,6 @@ private theorem signed_trinomial_digit_counts_pos
   classical
   let : Fact p.Prime := ⟨hp⟩
   intro P
-  have h0 : centralTrinomial 1 1 0 = 1 := by
-    simpa using congrArg (fun l : List ℤ => l[0]!) centralTrinomial_one_one_values
-  have h1 : centralTrinomial 1 1 1 = 1 := by
-    simpa using congrArg (fun l : List ℤ => l[1]!) centralTrinomial_one_one_values
   have h2 : centralTrinomial 1 1 2 = 3 := by
     simpa using congrArg (fun l : List ℤ => l[2]!) centralTrinomial_one_one_values
   have hp3 : p ≠ 3 := by
@@ -354,7 +124,7 @@ private theorem signed_trinomial_digit_counts_pos
     (centralTrinomial_mod_prime_symmetry 1 1 p 2 hp hp2 (by omega))
   have he1 : p - 1 - 1 = p - 2 := by omega
   have he2 : p - 1 - 2 = p - 3 := by omega
-  rw [he1, h1] at href1
+  rw [he1, centralTrinomial_one] at href1
   rw [he2, h2] at href2
   push_cast at href1 href2
   norm_num at href1 href2
@@ -373,43 +143,28 @@ private theorem signed_trinomial_digit_counts_pos
     apply Nat.count_ne_iff_exists.mpr
     refine ⟨0, by omega, ?_⟩
     dsimp [P]
-    rw [hc, h0, h1]
+    rw [hc, centralTrinomial_zero, centralTrinomial_one]
     norm_num
+
+private theorem a005773_eq_centralTrinomial_add_a005717 (n : ℕ) :
+    a005773 n = centralTrinomial 1 1 n + a005717 n := by
+  simp only [a005773, centralTrinomial, a005717, mul_add, mul_one,
+    AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
 
 private theorem two_mul_a005773 (n : ℕ) :
     2 * a005773 n = centralTrinomial 1 1 (n + 1) + centralTrinomial 1 1 n := by
-  have hsym : (trinomialLaurent 1 1 ^ n).coeff 1 =
-      (trinomialLaurent 1 1 ^ n).coeff (-1) := by
-    have hinv : invert (trinomialLaurent 1 1) = trinomialLaurent 1 1 := by
-      simp [trinomialLaurent, add_comm, add_left_comm]
-    simpa only [map_pow, hinv] using invert_apply (trinomialLaurent 1 1 ^ n) 1
-  have hstep : centralTrinomial 1 1 (n + 1) =
-      (trinomialLaurent 1 1 ^ n).coeff 1 + (trinomialLaurent 1 1 ^ n).coeff 0 +
-        (trinomialLaurent 1 1 ^ n).coeff (-1) := by
-    rw [centralTrinomial, pow_succ]
-    nth_rw 2 [trinomialLaurent]
-    rw [← single_eq_C_mul_T, ← single_eq_C_mul_T, ← single_eq_C]
-    simp only [mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-      AddMonoidAlgebra.coeff_mul_single_apply]
-    norm_num
-  simp only [a005773, mul_add, mul_one, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-    T, AddMonoidAlgebra.coeff_mul_single_apply]
-  norm_num
-  rw [hstep, hsym, centralTrinomial]
-  ring
+  rw [a005773_eq_centralTrinomial_add_a005717]
+  linear_combination two_mul_a005717 n
 
 private theorem a005773_eq_zero_of_consecutive_a005717
     (p n : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (hs : ∀ i < 3, a005717 (n + i) ≡ 0 [ZMOD p]) :
     a005773 n ≡ 0 [ZMOD p] := by
   let : Fact p.Prime := ⟨hp⟩
-  have hsum (m : ℕ) : a005773 m = centralTrinomial 1 1 m + a005717 m := by
-    simp only [a005773, centralTrinomial, a005717, mul_add, mul_one,
-      AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
   have hstep (i : ℕ) (hi : i < 3) :
       (centralTrinomial 1 1 (n + i + 1) : ZMod p) = centralTrinomial 1 1 (n + i) := by
     have h := congrArg (Int.cast : ℤ → ZMod p) (two_mul_a005773 (n + i))
-    rw [hsum] at h
+    rw [a005773_eq_centralTrinomial_add_a005717] at h
     push_cast at h
     have hz := (ZMod.intCast_eq_intCast_iff _ _ p).mpr (hs i hi)
     rw [Int.cast_zero] at hz
@@ -434,11 +189,9 @@ private theorem a005773_eq_zero_of_consecutive_a005717
     exact h
   have hT := (mul_eq_zero.mp hz).resolve_left hfour
   have hS := (ZMod.intCast_eq_intCast_iff _ _ p).mpr (hs 0 (by omega))
-  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_zero]
-  simp only [a005773, mul_add, mul_one, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-    Int.cast_add]
-  change (centralTrinomial 1 1 n : ZMod p) + (a005717 n : ZMod p) = 0
-  simpa [hT] using hS
+  rw [← ZMod.intCast_eq_intCast_iff, a005773_eq_centralTrinomial_add_a005717, Int.cast_add,
+    hT, zero_add]
+  exact hS
 
 private theorem a005773_hasDensity_one
     (p : ℕ) (hp : p.Prime)
@@ -448,22 +201,13 @@ private theorem a005773_hasDensity_one
     intro h
     subst p
     obtain ⟨r, hr, hzero⟩ := hzero
-    have h0 : centralTrinomial 1 1 0 = 1 := by
-      simpa using congrArg (fun l : List ℤ => l[0]!) centralTrinomial_one_one_values
-    have h1 : centralTrinomial 1 1 1 = 1 := by
-      simpa using congrArg (fun l : List ℤ => l[1]!) centralTrinomial_one_one_values
     have hr' : r = 0 ∨ r = 1 := by omega
-    rcases hr' with rfl | rfl <;> simp only [h0, h1] at hzero <;> exact absurd hzero (by decide)
-  apply hasDensity_one_of_consecutive {n | a005717 n ≡ 0 [ZMOD p]}
-    {n | a005773 n ≡ 0 [ZMOD p]} ((a005717_zero_density p hp).1 hzero)
-  intro n h0 h1 h2
-  apply a005773_eq_zero_of_consecutive_a005717 p n hp hp2
-  intro i hi
-  have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-  rcases hi' with rfl | rfl | rfl
-  · simpa using h0
-  · exact h1
-  · exact h2
+    rcases hr' with rfl | rfl <;>
+      simp only [centralTrinomial_zero, centralTrinomial_one] at hzero <;>
+      exact absurd hzero (by decide)
+  exact Nat.hasDensity_one_of_forall_add_mem ((a005717_zero_density p hp).1 hzero)
+    (Finset.range 3) fun n h => a005773_eq_zero_of_consecutive_a005717 p n hp hp2
+      fun i hi => h i (Finset.mem_range.2 hi)
 
 private theorem a005773_hasDensity_formula
     (p : ℕ) (hp : p.Prime)
@@ -564,26 +308,16 @@ private theorem a005773_hasDensity_formula
     rw [← pow_two, hc] at h₂
     rw [h₂] at h₁
     simpa only [pow_two, mul_assoc, mul_add, add_assoc] using h₁
-  have hA : p * N₂ + N₁ ≤ p ^ 2 - 1 := by
-    have h₁ : N₁ ≤ p - 1 := Nat.count_le _
-    have h₂ : N₂ ≤ p - 1 := Nat.count_le _
-    have hp1 := hp.one_le
-    have hs := Nat.sub_add_cancel hp1
-    have hsp : 1 ≤ p ^ 2 := by nlinarith [hp.one_lt]
-    have hs' := Nat.sub_add_cancel hsp
-    nlinarith
-  have hden : ((p ^ 2 - 1 : ℕ) : ℝ) = ((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ) := by
-    rw [Nat.cast_sub (by nlinarith [hp.one_lt] : 1 ≤ p ^ 2),
-      Nat.cast_sub hp.one_le, Nat.cast_pow, Nat.cast_one]
+  have hden : ((p ^ 2 : ℕ) : ℝ) - 1 = ((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ) := by
+    rw [Nat.cast_sub hp.one_le, Nat.cast_pow, Nat.cast_one]
     ring
-  have hD : ((p * N₂ + N₁ : ℕ) : ℝ) / (p ^ 2 - 1 : ℕ) = D₀ := by
+  have hD : ((p * N₂ + N₁ : ℕ) : ℝ) / ((p ^ 2 : ℕ) - 1) = D₀ := by
     dsimp [D₀]
     rw [hden, Nat.cast_add, Nat.cast_mul, hN₁, hN₂]
     ring
   constructor
   · rw [hset, ← hD]
-    exact hasDensity_of_count_scale (P 1) (p ^ 2) (p * N₂ + N₁)
-      (by nlinarith [hp.one_lt]) hA hrec
+    exact Nat.hasDensity_of_count_mul_eq (one_lt_pow₀ hp.one_lt two_ne_zero) hrec
   · obtain ⟨h₂, h₁⟩ := signed_trinomial_digit_counts_pos p hp hp2 hT hc
     change 1 ≤ N₂ at h₂
     change 1 ≤ N₁ at h₁

@@ -33,13 +33,13 @@ open Matrix
 
 @[expose] public section
 
-/-- **Integer group determinants.** For a finite group $G$, written additively and not
-necessarily commutative, $S(G)$ is the set of integers $\det(x_{g - h})_{g, h \in G}$, where $x$
-ranges over all functions $G \to \mathbb{Z}$.
+/-- **Integer group determinants.** For a finite type $G$ with a subtraction, written
+additively, $S(G)$ is the set of integers $\det(x_{g - h})_{g, h \in G}$, where $x$ ranges over
+all functions $G \to \mathbb{Z}$. The definition only uses the subtraction $g - h$.
 
 Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
 C_4^2*, INTEGERS 24 (2024), Article A30, Section 1 (definition of `S(G)`). -/
-public def integerGroupDeterminants (G : Type*) [AddGroup G] [Fintype G] [DecidableEq G] :
+public def integerGroupDeterminants (G : Type*) [Sub G] [Fintype G] [DecidableEq G] :
     Set ℤ :=
   Set.range fun x : G → ℤ => (circulant x).det
 

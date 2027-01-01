@@ -124,11 +124,6 @@ noncomputable def probInternalEquilibria {Ω : Type*} [MeasurableSpace Ω] (μ :
 private noncomputable def seqChanges (n : ℕ) (c : ℕ → ℝ) : ℕ :=
   ∑ i ∈ range n, if SignType.sign (c i) = SignType.sign (c (i + 1)) then 0 else 1
 
-private theorem seqChanges_le (n : ℕ) (c : ℕ → ℝ) : seqChanges n c ≤ n := by
-  unfold seqChanges
-  calc _ ≤ ∑ _i ∈ range n, 1 := sum_le_sum fun i _ => by split_ifs <;> omega
-    _ = n := by simp
-
 private theorem signVariations_map_range {n : ℕ} {c : ℕ → ℝ} (hc : ∀ i ≤ n, c i ≠ 0) :
     ((List.range (n + 1)).map c).signVariations = seqChanges n c := by
   induction n generalizing c with

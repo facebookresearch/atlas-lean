@@ -23,7 +23,7 @@ from `s₂` to `t₂`?
 
 This is DISJOINT CONNECTING PATHS ([ND40]) for directed graphs, with the number of pairs fixed
 at `k = 2`. The vertices are `0, ..., n - 1` and the arcs are a list of ordered pairs without
-repetitions or loops, as in the sibling `DirectedDisjointPathsWanted.lean` (the directed
+repetitions or loops, as in the sibling `DirectedDisjointPathsDefs.lean` (the directed
 problem with any number of pairs). "Disjoint vertex pairs" means that the four vertices
 `s₁, t₁, s₂, t₂` are pairwise distinct. A directed path from `s` to `t` is a list of pairwise
 distinct vertices that starts at `s`, ends at `t`, and has an arc from each vertex to the next

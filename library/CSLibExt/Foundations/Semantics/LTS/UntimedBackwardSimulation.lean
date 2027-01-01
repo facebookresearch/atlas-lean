@@ -33,7 +33,7 @@ from its end. For an infinite trace of `A`, the infinite execution is cut after 
 action into finite fragments, each with exactly one external action. The states of `B` related
 to the cut points form finite nonempty levels, and by Lemma 3.15 every state of a level has a
 predecessor in the previous level with a move of `B` along the fragment's action. Kőnig's lemma
-(`exists_seq_forall_proj_of_forall_finite`, applied to the finite chains through the levels)
+(`exists_seq_forall_proj_of_forall_finite`, applied to the levels with chosen predecessor maps)
 gives an infinite path, whose moves are concatenated with `Cslib.LTS.OmegaExecution.flatten_mTr`
 into an infinite execution of `B` with the same trace.
 
@@ -101,93 +101,24 @@ private theorem exists_path {β : Type*} {F : ℕ → β → Prop} {R : ℕ → 
     (hfin : ∀ k, {u | F k u}.Finite) (hne : ∀ k, ∃ u, F k u)
     (hback : ∀ k v, F (k + 1) v → ∃ u, F k u ∧ R k u v) :
     ∃ w : ℕ → β, (∀ k, F k (w k)) ∧ ∀ k, R k (w k) (w (k + 1)) := by
-  -- The chains of length `i + 1` through the first `i + 1` levels.
-  let α : ℕ → Type _ := fun i =>
-    {c : Fin (i + 1) → β // (∀ t : Fin (i + 1), F t (c t)) ∧
-      ∀ t : Fin i, R t (c t.castSucc) (c t.succ)}
-  -- Every element of a level ends a chain.
-  have hend : ∀ i v, F i v → ∃ c : α i, c.1 (Fin.last i) = v := by
-    intro i
-    induction i with
-    | zero =>
-      intro v hv
-      exact ⟨⟨fun _ => v, fun t => by rw [Fin.fin_one_eq_zero t]; exact hv,
-        fun t => t.elim0⟩, rfl⟩
-    | succ i ih =>
-      intro v hv
-      obtain ⟨u, hu, huv⟩ := hback i v hv
-      obtain ⟨c, hc⟩ := ih u hu
-      refine ⟨⟨Fin.snoc (α := fun _ => β) c.1 v, fun t => ?_, fun t => ?_⟩, by simp⟩
-      · induction t using Fin.lastCases with
-        | last => simpa using hv
-        | cast t => simpa using c.2.1 t
-      · induction t using Fin.lastCases with
-        | last =>
-          have h1 : (Fin.snoc (α := fun _ => β) c.1 v) (Fin.last i).castSucc = u := by
-            rw [Fin.snoc_castSucc, hc]
-          have h2 : (Fin.snoc (α := fun _ => β) c.1 v) (Fin.last i).succ = v := by
-            rw [Fin.succ_last, Fin.snoc_last]
-          rw [h1, h2, Fin.val_last]
-          exact huv
-        | cast t =>
-          have h1 : (Fin.snoc (α := fun _ => β) c.1 v) t.castSucc.castSucc = c.1 t.castSucc :=
-            Fin.snoc_castSucc ..
-          have h2 : (Fin.snoc (α := fun _ => β) c.1 v) t.castSucc.succ = c.1 t.succ := by
-            rw [Fin.succ_castSucc, Fin.snoc_castSucc]
-          rw [h1, h2, Fin.val_castSucc]
-          exact c.2.2 t
-  -- Restriction of a chain to its first entries.
-  let π : {i j : ℕ} → i ≤ j → α j → α i := fun {i j} hij c =>
-    ⟨fun t => c.1 (Fin.castLE (Nat.succ_le_succ hij) t), fun t => by
-      have h := c.2.1 (Fin.castLE (Nat.succ_le_succ hij) t)
-      rwa [Fin.val_castLE] at h, fun t => by
-      have h := c.2.2 (Fin.castLE hij t)
-      have e1 : (Fin.castLE hij t).castSucc = Fin.castLE (Nat.succ_le_succ hij) t.castSucc :=
-        Fin.ext rfl
-      have e2 : (Fin.castLE hij t).succ = Fin.castLE (Nat.succ_le_succ hij) t.succ :=
-        Fin.ext rfl
-      rw [e1, e2, Fin.val_castLE] at h
-      exact h⟩
-  have hπrefl : ∀ ⦃i⦄ (a : α i), π rfl.le a = a := fun i a => Subtype.ext rfl
-  have hπtrans : ∀ ⦃i j k⦄ (hij : i ≤ j) (hjk : j ≤ k) a,
-      π hij (π hjk a) = π (hij.trans hjk) a := fun i j k hij hjk a => Subtype.ext rfl
-  -- Only finitely many chains of length `i + 2` restrict to a given chain of length `i + 1`.
-  have hfib : ∀ i (a : α i), {c : α (i + 1) | π (Nat.le_add_right i 1) c = a}.Finite := by
-    intro i a
-    refine Set.Finite.of_finite_image (f := fun c : α (i + 1) => c.1 (Fin.last (i + 1)))
-      ((hfin (i + 1)).subset ?_) ?_
-    · rintro _ ⟨c, -, rfl⟩
-      exact c.2.1 (Fin.last (i + 1))
-    · intro c₁ h₁ c₂ h₂ hlast
-      apply Subtype.ext
-      funext t
-      induction t using Fin.lastCases with
-      | last => exact hlast
-      | cast t =>
-        have e₁ := congrArg (fun c : α i => c.1 t) h₁
-        have e₂ := congrArg (fun c : α i => c.1 t) h₂
-        exact e₁.trans e₂.symm
-  have : Finite (α 0) := by
-    have := (hfin 0).to_subtype
-    refine Finite.of_injective (fun c : α 0 => (⟨c.1 0, c.2.1 0⟩ : {u | F 0 u})) ?_
-    intro c₁ c₂ h
-    apply Subtype.ext
-    funext t
-    rw [Fin.fin_one_eq_zero t]
-    exact congrArg Subtype.val h
-  have : ∀ i, Nonempty (α i) := fun i =>
-    let ⟨v, hv⟩ := hne i
-    let ⟨c, _⟩ := hend i v hv
-    ⟨c⟩
-  obtain ⟨f, hf⟩ := exists_seq_forall_proj_of_forall_finite (α := α) π hπrefl hπtrans hfib
-  refine ⟨fun k => (f k).1 (Fin.last k), fun k => (f k).2.1 (Fin.last k), fun k => ?_⟩
-  have h1 := (f (k + 1)).2.2 (Fin.last k)
-  have h2 := congrArg (fun c : α k => c.1 (Fin.last k)) (hf (Nat.le_add_right k 1))
-  have e : (Fin.last k).castSucc = Fin.castLE (Nat.succ_le_succ (Nat.le_add_right k 1))
-      (Fin.last k) := Fin.ext rfl
-  change (f (k + 1)).1 (Fin.castLE _ (Fin.last k)) = (f k).1 (Fin.last k) at h2
-  rw [Fin.succ_last, Fin.val_last, e, h2] at h1
-  exact h1
+  let α (k : ℕ) := {u // F k u}
+  have : ∀ k, Finite (α k) := fun k ↦ (hfin k).to_subtype
+  have : ∀ k, Nonempty (α k) := fun k ↦ nonempty_subtype.mpr (hne k)
+  -- Choose one predecessor per state, then iterate those choices to project to any earlier level.
+  have exists_pred (k : ℕ) (v : α (k + 1)) : ∃ u : α k, R k u.1 v.1 := by
+    obtain ⟨u, hu, huv⟩ := hback k v.1 v.2
+    exact ⟨⟨u, hu⟩, huv⟩
+  choose pred hpred using exists_pred
+  let π {i j : ℕ} (h : i ≤ j) (v : α j) : α i :=
+    Nat.decreasingInduction (motive := fun k _ ↦ α k) (fun k _ ↦ pred k) v h
+  obtain ⟨f, hf⟩ := exists_seq_forall_proj_of_forall_finite (α := α) π
+    (fun _ _ ↦ by simp [π])
+    (fun _ _ _ hij hjk v ↦ (Nat.decreasingInduction_trans (motive := fun k _ ↦ α k)
+      hij hjk (fun k _ ↦ pred k) v).symm)
+    (fun _ _ ↦ Set.toFinite _)
+  refine ⟨fun k ↦ (f k).1, fun k ↦ (f k).2, fun k ↦ ?_⟩
+  have h : pred k (f (k + 1)) = f k := by simpa [π] using hf (Nat.le_succ k)
+  simpa only [h] using hpred k (f (k + 1))
 
 section
 

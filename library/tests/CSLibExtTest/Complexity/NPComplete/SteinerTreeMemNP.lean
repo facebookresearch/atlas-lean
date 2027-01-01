@@ -14,7 +14,8 @@ import all CSLibExt.Complexity.NPComplete.SteinerTreeMemNP
 # Tests for Steiner tree membership
 
 The path from `0` to `2` uses a nonterminal and traverses one edge in reverse. A certificate
-for the exact budget fails at a smaller budget and with an incorrect suffix sum or rank.
+for the exact budget fails at a smaller budget, without one of its edges and with an incorrect rank.
+Repeated entries and entries that are not edges of the instance do not change the result.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.SteinerTreeMemNP
@@ -24,20 +25,22 @@ open MetaMathlibExt.Complexity.NPComplete.SteinerTree
 
 private def path (k : ℕ) : SteinerTreeInstance := (4, [(0, 1, 2), (2, 1, 3)], [0, 2], k)
 
-private def witness (s d : ℕ) : Cert :=
-  ((2, [0, 1]), (2, [0, 1]), [(5, 0, 1, 2), (s, 2, 1, 3)], [(0, 0), (1, 1), (2, d)])
+private def ranks (d : ℕ) : Ranks := [(0, 0), (1, 1), (2, d)]
 
-private theorem path_ok : verify (bitEncode (path 5), bitEncode (witness 3 2)) = true := by
+private theorem path_ok : check (path 5, [(0, 1, 2), (2, 1, 3)], ranks 2) = true := by
   decide +kernel
 
-example : verify (bitEncode (path 4), bitEncode (witness 3 2)) = false := by decide +kernel
-example : verify (bitEncode (path 5), bitEncode (witness 2 2)) = false := by decide +kernel
-example : verify (bitEncode (path 5), bitEncode (witness 3 1)) = false := by decide +kernel
+example : check (path 4, [(0, 1, 2), (2, 1, 3)], ranks 2) = false := by decide +kernel
+example : check (path 5, [(0, 1, 2)], ranks 2) = false := by decide +kernel
+example : check (path 5, [(0, 1, 2), (2, 1, 3)], ranks 1) = false := by decide +kernel
+example : check (path 5, [(2, 1, 3), (0, 2, 1), (0, 1, 2), (0, 1, 2)], ranks 2) = true := by
+  decide +kernel
+example : check (path 5, [(0, 2, 1), (0, 1, 2)], ranks 2) = false := by decide +kernel
 
 example : steinerTreeDec (bitEncode (path 5)) = true := by
   classical
   simp only [steinerTreeDec, bitDecode_bitEncode, decide_eq_true_eq]
-  exact sound (bitDecode_bitEncode _) path_ok
+  exact sound path_ok
 
 -- Empty terminal sets and an isolated singleton need no edges.
 example : steinerTreeDec (bitEncode ((0, [], [], 0) : SteinerTreeInstance)) = true := by
@@ -58,10 +61,17 @@ example : steinerTreeDec (bitEncode ((2, [(0, 1, 1), (1, 0, 2)], [], 3) :
 private def repeated : List Bool := delimit [false, true] ++ delimit [false]
 
 example : bitDecode (α := List ℕ) repeated = some [2, 2] := by decide +kernel
-example : pairRaw distinct repeated (bitEncode (indices 2)) = false := by decide +kernel
+example : steinerTreeDec (delimit (bitEncode 3) ++ (delimit [] ++ (delimit repeated ++ []))) =
+    false := by
+  classical
+  have h : bitDecode (α := SteinerTreeInstance)
+      (delimit (bitEncode 3) ++ (delimit [] ++ (delimit repeated ++ []))) =
+        some (3, [], [2, 2], 0) := by decide +kernel
+  simp only [steinerTreeDec, h]
+  simp [WellFormed]
 
--- An index list cannot hide the repetition by checking the first position twice.
-example : pairRaw distinct repeated (bitEncode ((2, [0, 0]) : Index)) = false := by decide +kernel
+example : check ((3, [], [2, 2], 0), [], [(2, 0)]) = false := by decide +kernel
+example : check ((3, [], [2], 0), [], [(2, 0)]) = true := by decide +kernel
 
 example : steinerTreeDec [true] = false := by
   have h : bitDecode (α := SteinerTreeInstance) [true] = none := rfl

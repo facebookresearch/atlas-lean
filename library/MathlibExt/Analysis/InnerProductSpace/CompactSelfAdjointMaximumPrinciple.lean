@@ -90,7 +90,8 @@ private theorem exists_next_eigenvector_of_invariant_max {S : Submodule 𝕜 H}
     ∃ r : ℝ, ∃ v : H, ‖v‖ = 1 ∧ v ∈ S ∧ T v = (r : 𝕜) • v ∧ r ≠ 0 ∧
       (∀ x ∈ S, ‖x‖ = 1 → ‖⟪T x, x⟫_𝕜‖ ≤ |r|) := by
   obtain ⟨r, v, hv_norm, hvS, hv_eig, hr, -⟩ :=
-    CompactSelfAdjointDeflation.exists_next_eigenvector_of_invariant hT hc hS hT₁
+    CompactSelfAdjointDeflation.exists_next_eigenvector_of_invariant hT hc hS
+      (by rintro rfl; exact hT₁ (by ext x; simp))
   have hr0 : r ≠ 0 := by
     intro h
     have hnorm : ‖S.starProjection ∘L T ∘L S.starProjection‖ = 0 := by

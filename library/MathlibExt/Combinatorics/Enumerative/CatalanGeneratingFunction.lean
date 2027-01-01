@@ -19,6 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.Catalan.Bounds
 
 @[expose] public section
 
@@ -27,14 +28,6 @@ open scoped Topology
 namespace MetaMathlibExt.CatalanGeneratingFunction
 
 section
-
-private theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n := by
-  rw [catalan_eq_centralBinom_div, Nat.centralBinom_eq_two_mul_choose]
-  calc (2 * n).choose n / (n + 1) ≤ (2 * n).choose n := Nat.div_le_self _ _
-    _ ≤ 2 ^ (2 * n) := Nat.choose_le_two_pow _ _
-    _ = 4 ^ n := by
-      have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-      rw [h4, ← pow_mul]
 
 /-- For every real `t` and `n : ℕ`, `‖catalan n * t ^ n‖ ≤ (4 * |t|) ^ n`. -/
 private theorem catalan_norm_mul_pow_le (t : ℝ) (n : ℕ) :

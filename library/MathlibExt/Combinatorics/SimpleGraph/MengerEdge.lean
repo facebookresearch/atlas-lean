@@ -45,26 +45,33 @@ private theorem path_meets_cut {V : Type*} [Fintype V] [DecidableEq V]
     ∃ e ∈ C, e ∈ p.val.edges :=
   p.val.exists_mem_edges_of_not_reachable_deleteEdges (s := (↑C : Set (Sym2 V))) hC.2
 
+/-- Pigeonhole for edge-disjoint paths: if each path of an edge-disjoint family of `l`
+`s-t` paths uses some edge of the finite set `S`, then `l ≤ S.card`. -/
+private theorem card_le_of_forall_exists_mem_edges {V : Type*} {G : SimpleGraph V}
+    {s t : V} {l : ℕ} (paths : Fin l → G.Path s t) (hdisj : IsEdgeDisjointSTPaths paths)
+    (S : Finset (Sym2 V)) (hS : ∀ i, ∃ e ∈ S, e ∈ (paths i).val.edges) :
+    l ≤ S.card := by
+  have key : ∀ i : Fin l, ∃ e : ↥S, (e : Sym2 V) ∈ (paths i).val.edges := by
+    intro i
+    obtain ⟨e, heS, hepath⟩ := hS i
+    exact ⟨⟨e, heS⟩, hepath⟩
+  choose f hf using key
+  have hinj : Function.Injective f := by
+    intro i j hij
+    by_contra hne
+    have hmem : ((f j : ↥S) : Sym2 V) ∈ (paths i).val.edges := hij ▸ hf i
+    exact (hdisj i j hne _ hmem) (hf j)
+  have hle := Fintype.card_le_of_injective f hinj
+  rwa [Fintype.card_fin, Fintype.card_coe] at hle
+
 /-- Weak duality, counting form: an edge-disjoint family of `l` paths injects into any
 `s-t` edge cut, so `l ≤ C.card`. -/
 private theorem weak_duality_aux {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {s t : V}
     {l : ℕ} (paths : Fin l → G.Path s t) (hdisj : IsEdgeDisjointSTPaths paths)
     (C : Finset (Sym2 V)) (hC : IsSTEdgeCut G s t C) :
-    l ≤ C.card := by
-  have key : ∀ i : Fin l, ∃ e : ↥C, (e : Sym2 V) ∈ (paths i).val.edges := by
-    intro i
-    obtain ⟨e, heC, hepath⟩ := path_meets_cut (paths i) C hC
-    exact ⟨⟨e, heC⟩, hepath⟩
-  choose f hf using key
-  have hinj : Function.Injective f := by
-    intro i j hij
-    by_contra hne
-    have hne' : i ≠ j := hne
-    have hmem : ((f j : ↥C) : Sym2 V) ∈ (paths i).val.edges := hij ▸ hf i
-    exact (hdisj i j hne' _ hmem) (hf j)
-  have hle := Fintype.card_le_of_injective f hinj
-  rwa [Fintype.card_fin, Fintype.card_coe] at hle
+    l ≤ C.card :=
+  card_le_of_forall_exists_mem_edges paths hdisj C fun i => path_meets_cut (paths i) C hC
 
 /-- The full edge set is an `s-t` edge cut when `s ≠ t`. -/
 private theorem univ_edge_cut {V : Type*} [Fintype V] [DecidableEq V]
@@ -115,18 +122,11 @@ private theorem card_le_edgeSet_card {V : Type*} {G : SimpleGraph V} [Fintype G.
     {s t : V} (hst : s ≠ t)
     {l : ℕ} (paths : Fin l → G.Path s t) (hdisj : IsEdgeDisjointSTPaths paths) :
     l ≤ Fintype.card G.edgeSet := by
-  have key : ∀ i : Fin l, ∃ e : G.edgeSet, (e : Sym2 V) ∈ (paths i).val.edges := by
-    intro i
-    obtain ⟨e, hepath⟩ := path_edges_nonempty hst (paths i)
-    exact ⟨⟨e, (paths i).val.edges_subset_edgeSet hepath⟩, hepath⟩
-  choose f hf using key
-  have hinj : Function.Injective f := by
-    intro i j hij
-    by_contra hne
-    have hmem : ((f j : G.edgeSet) : Sym2 V) ∈ (paths i).val.edges := hij ▸ hf i
-    exact (hdisj i j hne _ hmem) (hf j)
-  have hle := Fintype.card_le_of_injective f hinj
-  rwa [Fintype.card_fin] at hle
+  rw [← Set.toFinset_card]
+  apply card_le_of_forall_exists_mem_edges paths hdisj
+  intro i
+  obtain ⟨e, hepath⟩ := path_edges_nonempty hst (paths i)
+  exact ⟨e, Set.mem_toFinset.mpr ((paths i).val.edges_subset_edgeSet hepath), hepath⟩
 
 /-- There exists a maximum-size edge-disjoint family. -/
 private theorem exists_max_family {V : Type*} [Finite V]
@@ -206,11 +206,6 @@ private def UsedPairs {V : Type*} {G : SimpleGraph V} {s t : V} {k : ℕ}
 private def ResidualRel {V : Type*} {G : SimpleGraph V} {s t : V} {k : ℕ}
     (paths : Fin k → G.Path s t) : V → V → Prop :=
   fun a b => G.Adj a b ∧ (a, b) ∉ UsedPairs paths
-
-private theorem used_of_mem_darts {V : Type*} {G : SimpleGraph V} {s t : V} {k : ℕ}
-    {paths : Fin k → G.Path s t} {i : Fin k} {d : G.Dart}
-    (h : d ∈ (paths i).val.darts) : d.toProd ∈ UsedPairs paths :=
-  ⟨i, d, h, rfl⟩
 
 private theorem mem_edges_of_used {V : Type*} {G : SimpleGraph V} {s t : V} {k : ℕ}
     {paths : Fin k → G.Path s t} {a b : V} (h : (a, b) ∈ UsedPairs paths) :
@@ -583,98 +578,53 @@ private theorem path_balances {V : Type*} [DecidableEq V] {G : SimpleGraph V} :
   | _, _, SimpleGraph.Walk.nil, _, x => by
     simp [outCount, inCount]
   | _, _, @SimpleGraph.Walk.cons _ _ u v w h rest, hp, x => by
-    have hpRest : rest.IsPath := hp.of_cons
-    have ih := path_balances rest hpRest x
-    have hdartsNodup : (SimpleGraph.Walk.cons h rest).darts.Nodup :=
-      SimpleGraph.Walk.darts_nodup_of_support_nodup hp.support_nodup
-    have hd0NotMem : (⟨(u, v), h⟩ : G.Dart) ∉ rest.darts := by
-      have hcons : (SimpleGraph.Walk.cons h rest).darts =
-          (⟨(u, v), h⟩ : G.Dart) :: rest.darts := rfl
-      rw [hcons] at hdartsNodup
-      exact (List.nodup_cons.mp hdartsNodup).1
-    have hd0NotMemFin : (⟨(u, v), h⟩ : G.Dart) ∉ rest.darts.toFinset := by
-      rw [List.mem_toFinset]
-      exact hd0NotMem
-    have htoFinsetEq : (SimpleGraph.Walk.cons h rest).darts.toFinset =
-        insert (⟨(u, v), h⟩ : G.Dart) rest.darts.toFinset := by
-      have hcons : (SimpleGraph.Walk.cons h rest).darts =
-          (⟨(u, v), h⟩ : G.Dart) :: rest.darts := rfl
-      rw [hcons, List.toFinset_cons]
-    have houtEq : outCount (SimpleGraph.Walk.cons h rest).darts.toFinset x =
-        outCount rest.darts.toFinset x + (if x = u then 1 else 0) := by
-      rw [htoFinsetEq]
-      simp only [outCount]
-      rw [Finset.filter_insert]
-      by_cases hx : ((⟨(u, v), h⟩ : G.Dart).fst = x)
-      · have hxu : x = u := by
-          have : (⟨(u, v), h⟩ : G.Dart).fst = u := rfl
-          rw [this] at hx
-          exact hx.symm
-        rw [ite_eq_left hx]
-        rw [ite_eq_left hxu]
-        have hnotmem : (⟨(u, v), h⟩ : G.Dart) ∉
-            rest.darts.toFinset.filter (fun d => d.fst = x) := by
-          intro hcon
-          have hmem : (⟨(u, v), h⟩ : G.Dart) ∈ rest.darts.toFinset :=
-            Finset.mem_of_mem_filter _ hcon
-          exact hd0NotMemFin hmem
-        rw [Finset.card_insert_of_notMem hnotmem]
-      · have hxu : ¬ x = u := by
-          intro hcon
-          have : (⟨(u, v), h⟩ : G.Dart).fst = u := rfl
-          apply hx
-          rw [this, hcon]
-        rw [ite_eq_right hx]
-        rw [ite_eq_right hxu]
-        simp
-    have hinEq : inCount (SimpleGraph.Walk.cons h rest).darts.toFinset x =
-        inCount rest.darts.toFinset x + (if x = v then 1 else 0) := by
-      rw [htoFinsetEq]
-      simp only [inCount]
-      rw [Finset.filter_insert]
-      by_cases hx : ((⟨(u, v), h⟩ : G.Dart).snd = x)
-      · have hxv : x = v := by
-          have : (⟨(u, v), h⟩ : G.Dart).snd = v := rfl
-          rw [this] at hx
-          exact hx.symm
-        rw [ite_eq_left hx]
-        rw [ite_eq_left hxv]
-        have hnotmem : (⟨(u, v), h⟩ : G.Dart) ∉
-            rest.darts.toFinset.filter (fun d => d.snd = x) := by
-          intro hcon
-          have hmem : (⟨(u, v), h⟩ : G.Dart) ∈ rest.darts.toFinset :=
-            Finset.mem_of_mem_filter _ hcon
-          exact hd0NotMemFin hmem
-        rw [Finset.card_insert_of_notMem hnotmem]
-      · have hxv : ¬ x = v := by
-          intro hcon
-          have : (⟨(u, v), h⟩ : G.Dart).snd = v := rfl
-          apply hx
-          rw [this, hcon]
-        rw [ite_eq_right hx]
-        rw [ite_eq_right hxv]
-        simp
-    rw [houtEq, hinEq]
+    have ih := path_balances rest hp.of_cons x
+    have hnodup := SimpleGraph.Walk.darts_nodup_of_support_nodup hp.support_nodup
+    have hnew : (⟨(u, v), h⟩ : G.Dart) ∉ rest.darts.toFinset :=
+      fun hd => hnodup.notMem (List.mem_toFinset.mp hd)
+    simp only [SimpleGraph.Walk.darts_cons, List.toFinset_cons, outCount, inCount,
+      Finset.card_filter, Finset.sum_insert hnew, eq_comm (a := x)] at ih ⊢
     omega
+
+/-- If `u` is reachable from `s` by steps along darts satisfying `P`, then some walk
+from `s` to `u` uses only darts satisfying `P`. -/
+private theorem walk_of_reachable_darts {V : Type*} {G : SimpleGraph V} {s : V}
+    (P : G.Dart → Prop) {u : V}
+    (h : Relation.ReflTransGen
+      (fun a b => ∃ d : G.Dart, P d ∧ d.fst = a ∧ d.snd = b) s u) :
+    ∃ w : G.Walk s u, ∀ d ∈ w.darts, P d := by
+  induction h with
+  | refl =>
+    exact ⟨SimpleGraph.Walk.nil, by simp⟩
+  | @tail b c _ hres ih =>
+    obtain ⟨w, hw⟩ := ih
+    obtain ⟨d, hdP, hfst, hsnd⟩ := hres
+    have hadj : G.Adj b c := by
+      rw [← hfst, ← hsnd]
+      exact d.adj
+    refine ⟨w.append hadj.toWalk, ?_⟩
+    intro e he
+    rw [SimpleGraph.Walk.darts_append, SimpleGraph.Adj.darts_toWalk] at he
+    simp only [List.mem_append, List.mem_singleton] at he
+    rcases he with he | rfl
+    · exact hw e he
+    · have hprod : d.toProd = (b, c) := by
+        have heta : d.toProd = (d.fst, d.snd) := rfl
+        rw [heta, hfst, hsnd]
+      have hdeq : (⟨(b, c), hadj⟩ : G.Dart) = d :=
+        SimpleGraph.Dart.ext _ _ hprod.symm
+      rw [hdeq]
+      exact hdP
 
 /-- A residual-reachable vertex yields a residual walk (all darts unused forward). -/
 private theorem walk_of_resid_reachable {V : Type*} {G : SimpleGraph V} {s t : V}
     {k : ℕ} {paths : Fin k → G.Path s t} {u : V}
     (h : Relation.ReflTransGen (ResidualRel paths) s u) :
     ∃ w : G.Walk s u, ∀ d ∈ w.darts, d.toProd ∉ UsedPairs paths := by
-  induction h with
-  | refl =>
-    exact ⟨SimpleGraph.Walk.nil, by simp⟩
-  | @tail b _ _ hres ih =>
-    obtain ⟨w, hw⟩ := ih
-    obtain ⟨hab, hunused⟩ := hres
-    refine ⟨w.append hab.toWalk, ?_⟩
-    intro d hd
-    rw [SimpleGraph.Walk.darts_append, SimpleGraph.Adj.darts_toWalk] at hd
-    simp only [List.mem_append, List.mem_singleton] at hd
-    rcases hd with hdOld | rfl
-    · exact hw d hdOld
-    · simpa using hunused
+  apply walk_of_reachable_darts (fun d => d.toProd ∉ UsedPairs paths)
+  refine Relation.ReflTransGen.mono ?_ s u h
+  intro a b ⟨hab, hunused⟩
+  exact ⟨⟨(a, b), hab⟩, hunused, rfl, rfl⟩
 
 /-- A residual-reachable `t` yields a residual `s-t` path. -/
 private theorem path_of_resid_reachable {V : Type*} {G : SimpleGraph V} {s t : V}
@@ -724,111 +674,25 @@ private theorem D0_balances {V : Type*} [DecidableEq V] {G : SimpleGraph V}
       q.val.darts.toFinset) x + (if x = t then k + 1 else 0) =
       inCount ((Finset.univ.biUnion (fun i => (paths i).val.darts.toFinset)) ∪
       q.val.darts.toFinset) x + (if x = s then k + 1 else 0) := by
-  have hPiDisj : ∀ i j : Fin k, i ≠ j →
-      Disjoint (paths i).val.darts.toFinset (paths j).val.darts.toFinset := by
-    intro i j hij
-    rw [Finset.disjoint_left]
-    intro d hdI hdJ
-    rw [List.mem_toFinset] at hdI hdJ
-    exact paths_darts_disjoint hdisj hij d hdI hdJ
-  have hQDisj : ∀ i : Fin k,
-      Disjoint q.val.darts.toFinset (paths i).val.darts.toFinset := by
-    intro i
-    rw [Finset.disjoint_left]
-    intro d hdQ hdP
-    rw [List.mem_toFinset] at hdQ hdP
-    exact resid_darts_disjoint hq i d hdQ hdP
-  have hPairwise : Set.PairwiseDisjoint
-      (↑(Finset.univ : Finset (Fin k)) : Set (Fin k))
+  have hPairwise : Set.PairwiseDisjoint (↑(Finset.univ : Finset (Fin k)) : Set (Fin k))
       (fun i => (paths i).val.darts.toFinset) := by
     intro i _ j _ hij
-    exact hPiDisj i j hij
-  have hQDisjUnion : Disjoint
-      (Finset.univ.biUnion (fun i => (paths i).val.darts.toFinset))
+    exact List.disjoint_toFinset_iff_disjoint.mpr fun {d} => paths_darts_disjoint hdisj hij d
+  have hQDisj : Disjoint (Finset.univ.biUnion fun i => (paths i).val.darts.toFinset)
       q.val.darts.toFinset := by
     rw [Finset.disjoint_biUnion_left]
     intro i _
-    exact (hQDisj i).symm
-  have hPairwiseFiltOut : Set.PairwiseDisjoint
-      (↑(Finset.univ : Finset (Fin k)) : Set (Fin k))
-      (fun i => ((paths i).val.darts.toFinset).filter (fun d => d.fst = x)) := by
-    intro i _ j _ hij
-    exact Finset.disjoint_filter_filter (hPiDisj i j hij)
-  have houtBiUnion : outCount
-      (Finset.univ.biUnion (fun i => (paths i).val.darts.toFinset)) x =
-      ∑ i : Fin k, outCount (paths i).val.darts.toFinset x := by
-    simp only [outCount, Finset.filter_biUnion]
-    rw [Finset.card_biUnion hPairwiseFiltOut]
-  have hPairwiseFiltIn : Set.PairwiseDisjoint
-      (↑(Finset.univ : Finset (Fin k)) : Set (Fin k))
-      (fun i => ((paths i).val.darts.toFinset).filter (fun d => d.snd = x)) := by
-    intro i _ j _ hij
-    exact Finset.disjoint_filter_filter (hPiDisj i j hij)
-  have hinBiUnion : inCount
-      (Finset.univ.biUnion (fun i => (paths i).val.darts.toFinset)) x =
-      ∑ i : Fin k, inCount (paths i).val.darts.toFinset x := by
-    simp only [inCount, Finset.filter_biUnion]
-    rw [Finset.card_biUnion hPairwiseFiltIn]
-  have houtUnion : ∀ (A B : Finset G.Dart), Disjoint A B →
-      outCount (A ∪ B) x = outCount A x + outCount B x := by
-    intro A B hDisj
-    simp only [outCount, Finset.filter_union]
-    rw [Finset.card_union_of_disjoint
-      (Finset.disjoint_filter_filter hDisj)]
-  have hinUnion : ∀ (A B : Finset G.Dart), Disjoint A B →
-      inCount (A ∪ B) x = inCount A x + inCount B x := by
-    intro A B hDisj
-    simp only [inCount, Finset.filter_union]
-    rw [Finset.card_union_of_disjoint
-      (Finset.disjoint_filter_filter hDisj)]
-  have houtD0 : outCount
-      ((Finset.univ.biUnion (fun i => (paths i).val.darts.toFinset)) ∪
-        q.val.darts.toFinset) x =
-      (∑ i : Fin k, outCount (paths i).val.darts.toFinset x) +
-        outCount q.val.darts.toFinset x := by
-    rw [houtUnion _ _ hQDisjUnion, houtBiUnion]
-  have hinD0 : inCount
-      ((Finset.univ.biUnion (fun i => (paths i).val.darts.toFinset)) ∪
-        q.val.darts.toFinset) x =
-      (∑ i : Fin k, inCount (paths i).val.darts.toFinset x) +
-        inCount q.val.darts.toFinset x := by
-    rw [hinUnion _ _ hQDisjUnion, hinBiUnion]
-  have hPiBal : ∀ i : Fin k, outCount (paths i).val.darts.toFinset x +
-      (if x = t then 1 else 0) =
-      inCount (paths i).val.darts.toFinset x + (if x = s then 1 else 0) :=
-    fun i => path_balances (paths i).val (paths i).property x
-  have hQBal : outCount q.val.darts.toFinset x + (if x = t then 1 else 0) =
-      inCount q.val.darts.toFinset x + (if x = s then 1 else 0) :=
-    path_balances q.val q.property x
-  have hsumPi : (∑ i : Fin k, outCount (paths i).val.darts.toFinset x) +
-      (∑ _i : Fin k, (if x = t then 1 else 0)) =
-      (∑ i : Fin k, inCount (paths i).val.darts.toFinset x) +
-      (∑ _i : Fin k, (if x = s then 1 else 0)) := by
-    have hcongr : (∑ i : Fin k, (outCount (paths i).val.darts.toFinset x +
-        (if x = t then 1 else 0))) =
-        ∑ i : Fin k, (inCount (paths i).val.darts.toFinset x +
-        (if x = s then 1 else 0)) :=
-      Finset.sum_congr rfl (fun i _ => hPiBal i)
-    rwa [Finset.sum_add_distrib, Finset.sum_add_distrib] at hcongr
-  have hsumT : (∑ _i : Fin k, (if x = t then 1 else 0)) =
-      (if x = t then k else 0) := by
-    by_cases ht : x = t
-    · simp [ht, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
-    · simp [ht]
-  have hsumS : (∑ _i : Fin k, (if x = s then 1 else 0)) =
-      (if x = s then k else 0) := by
-    by_cases hs : x = s
-    · simp [hs, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
-    · simp [hs]
-  rw [houtD0, hinD0]
-  rw [hsumT, hsumS] at hsumPi
-  have hk1T : (if x = t then k + 1 else 0) =
-      (if x = t then k else 0) + (if x = t then 1 else 0) := by
-    by_cases ht : x = t <;> simp [ht]
-  have hk1S : (if x = s then k + 1 else 0) =
-      (if x = s then k else 0) + (if x = s then 1 else 0) := by
-    by_cases hs : x = s <;> simp [hs]
-  rw [hk1T, hk1S]
+    exact (List.disjoint_toFinset_iff_disjoint.mpr fun {d} => resid_darts_disjoint hq i d).symm
+  have hsum := Finset.sum_congr (s₁ := Finset.univ) rfl fun i _ =>
+    path_balances (paths i).val (paths i).property x
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at hsum
+  have hres := path_balances q.val q.property x
+  have hsucc (y : V) : (if x = y then k + 1 else 0) =
+      (∑ _ : Fin k, if x = y then 1 else 0) + (if x = y then 1 else 0) := by
+    by_cases h : x = y <;> simp [h]
+  rw [hsucc t, hsucc s]
+  simp only [outCount, inCount, Finset.card_filter, Finset.sum_union hQDisj,
+    Finset.sum_biUnion hPairwise] at hsum hres ⊢
   omega
 
 private theorem fst_symm {V : Type*} {G : SimpleGraph V} (d : G.Dart) :
@@ -925,128 +789,13 @@ private theorem edge_mem_dart {V : Type*} {G : SimpleGraph V} {u v : V}
   obtain ⟨d, hd, hed⟩ := List.mem_map.mp h
   exact ⟨d, hd, hed⟩
 
-/-- Summing out-counts over `S` counts darts starting in `S`. -/
-private theorem sum_outCount_eq_card_filter {V : Type*} [DecidableEq V]
-    {G : SimpleGraph V} (D : Finset G.Dart) (S : Finset V) :
-    ∑ x ∈ S, outCount D x = (D.filter (fun d => d.fst ∈ S)).card := by
-  have hcard : ∀ x : V, outCount D x =
-      ∑ d ∈ D, (if d.fst = x then 1 else 0) := by
-    intro x
-    change (D.filter (fun d => d.fst = x)).card = _
-    exact Finset.card_filter _ _
-  have hR : (D.filter (fun d => d.fst ∈ S)).card =
-      ∑ d ∈ D, (if d.fst ∈ S then 1 else 0) :=
-    Finset.card_filter _ _
-  calc ∑ x ∈ S, outCount D x
-      = ∑ x ∈ S, ∑ d ∈ D, (if d.fst = x then 1 else 0) := by
-        simp only [hcard]
-    _ = ∑ d ∈ D, ∑ x ∈ S, (if d.fst = x then 1 else 0) := Finset.sum_comm
-    _ = ∑ d ∈ D, (if d.fst ∈ S then 1 else 0) := by
-        refine Finset.sum_congr rfl ?_
-        intro d _
-        exact Finset.sum_ite_eq S d.fst (fun _ => 1)
-    _ = (D.filter (fun d => d.fst ∈ S)).card := hR.symm
-
-/-- Summing in-counts over `S` counts darts ending in `S`. -/
-private theorem sum_inCount_eq_card_filter {V : Type*} [DecidableEq V]
-    {G : SimpleGraph V} (D : Finset G.Dart) (S : Finset V) :
-    ∑ x ∈ S, inCount D x = (D.filter (fun d => d.snd ∈ S)).card := by
-  have hcard : ∀ x : V, inCount D x =
-      ∑ d ∈ D, (if d.snd = x then 1 else 0) := by
-    intro x
-    change (D.filter (fun d => d.snd = x)).card = _
-    exact Finset.card_filter _ _
-  have hR : (D.filter (fun d => d.snd ∈ S)).card =
-      ∑ d ∈ D, (if d.snd ∈ S then 1 else 0) :=
-    Finset.card_filter _ _
-  calc ∑ x ∈ S, inCount D x
-      = ∑ x ∈ S, ∑ d ∈ D, (if d.snd = x then 1 else 0) := by
-        simp only [hcard]
-    _ = ∑ d ∈ D, ∑ x ∈ S, (if d.snd = x then 1 else 0) := Finset.sum_comm
-    _ = ∑ d ∈ D, (if d.snd ∈ S then 1 else 0) := by
-        refine Finset.sum_congr rfl ?_
-        intro d _
-        exact Finset.sum_ite_eq S d.snd (fun _ => 1)
-    _ = (D.filter (fun d => d.snd ∈ S)).card := hR.symm
-
-/-- Darts starting in `S` split into internal and outgoing ones. -/
-private theorem card_filter_fst_partition {V : Type*} [DecidableEq V]
-    {G : SimpleGraph V} (D : Finset G.Dart) (S : Finset V) :
-    (D.filter (fun d => d.fst ∈ S)).card =
-      (D.filter (fun d => d.fst ∈ S ∧ d.snd ∈ S)).card +
-      (D.filter (fun d => d.fst ∈ S ∧ d.snd ∉ S)).card := by
-  have hunion : D.filter (fun d => d.fst ∈ S) =
-      D.filter (fun d => d.fst ∈ S ∧ d.snd ∈ S) ∪
-      D.filter (fun d => d.fst ∈ S ∧ d.snd ∉ S) := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_union]
-    constructor
-    · rintro ⟨hd, hf⟩
-      by_cases hsnd : d.snd ∈ S
-      · exact Or.inl ⟨hd, hf, hsnd⟩
-      · exact Or.inr ⟨hd, hf, hsnd⟩
-    · rintro (⟨hd, hf, -⟩ | ⟨hd, hf, -⟩) <;> exact ⟨hd, hf⟩
-  have hdisj : Disjoint (D.filter (fun d => d.fst ∈ S ∧ d.snd ∈ S))
-      (D.filter (fun d => d.fst ∈ S ∧ d.snd ∉ S)) := by
-    rw [Finset.disjoint_left]
-    intro d hd1 hd2
-    rw [Finset.mem_filter] at hd1 hd2
-    exact hd2.2.2 hd1.2.2
-  rw [hunion, Finset.card_union_of_disjoint hdisj]
-
-/-- Darts ending in `S` split into internal and incoming ones. -/
-private theorem card_filter_snd_partition {V : Type*} [DecidableEq V]
-    {G : SimpleGraph V} (D : Finset G.Dart) (S : Finset V) :
-    (D.filter (fun d => d.snd ∈ S)).card =
-      (D.filter (fun d => d.fst ∈ S ∧ d.snd ∈ S)).card +
-      (D.filter (fun d => d.fst ∉ S ∧ d.snd ∈ S)).card := by
-  have hunion : D.filter (fun d => d.snd ∈ S) =
-      D.filter (fun d => d.fst ∈ S ∧ d.snd ∈ S) ∪
-      D.filter (fun d => d.fst ∉ S ∧ d.snd ∈ S) := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_union]
-    constructor
-    · rintro ⟨hd, hs⟩
-      by_cases hfst : d.fst ∈ S
-      · exact Or.inl ⟨hd, hfst, hs⟩
-      · exact Or.inr ⟨hd, hfst, hs⟩
-    · rintro (⟨hd, -, hs⟩ | ⟨hd, -, hs⟩) <;> exact ⟨hd, hs⟩
-  have hdisj : Disjoint (D.filter (fun d => d.fst ∈ S ∧ d.snd ∈ S))
-      (D.filter (fun d => d.fst ∉ S ∧ d.snd ∈ S)) := by
-    rw [Finset.disjoint_left]
-    intro d hd1 hd2
-    rw [Finset.mem_filter] at hd1 hd2
-    exact hd2.2.1 hd1.2.1
-  rw [hunion, Finset.card_union_of_disjoint hdisj]
-
 /-- A vertex reachable by `D`-dart steps yields a walk using only `D`-darts. -/
 private theorem walk_of_dart_reachable {V : Type*} {G : SimpleGraph V} {s : V}
     (D : Finset G.Dart) {u : V}
     (h : Relation.ReflTransGen
       (fun a b => ∃ d ∈ D, d.fst = a ∧ d.snd = b) s u) :
-    ∃ w : G.Walk s u, ∀ d ∈ w.darts, d ∈ D := by
-  induction h with
-  | refl =>
-    exact ⟨SimpleGraph.Walk.nil, by simp⟩
-  | @tail b c _ hres ih =>
-    obtain ⟨w, hw⟩ := ih
-    obtain ⟨d, hdD, hfst, hsnd⟩ := hres
-    have hadj : G.Adj b c := by
-      rw [← hfst, ← hsnd]
-      exact d.adj
-    refine ⟨w.append hadj.toWalk, ?_⟩
-    intro e he
-    rw [SimpleGraph.Walk.darts_append, SimpleGraph.Adj.darts_toWalk] at he
-    simp only [List.mem_append, List.mem_singleton] at he
-    rcases he with he | rfl
-    · exact hw e he
-    · have hprod : d.toProd = (b, c) := by
-        have heta : d.toProd = (d.fst, d.snd) := rfl
-        rw [heta, hfst, hsnd]
-      have hdeq : (⟨(b, c), hadj⟩ : G.Dart) = d :=
-        SimpleGraph.Dart.ext _ _ hprod.symm
-      rw [hdeq]
-      exact hdD
+    ∃ w : G.Walk s u, ∀ d ∈ w.darts, d ∈ D :=
+  walk_of_reachable_darts (· ∈ D) h
 
 /-- Positive balances always yield an `s-t` walk through `D`-darts. -/
 private theorem exists_walk_of_balances {V : Type*} [DecidableEq V] [Finite V]
@@ -1072,31 +821,14 @@ private theorem exists_walk_of_balances {V : Type*} [DecidableEq V] [Finite V]
   · rw [hSdef] at htS
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at htS
     exact walk_of_dart_reachable D htS
-  · have hcongr : ∑ x ∈ S, (outCount D x + (if x = t then m + 1 else 0)) =
-        ∑ x ∈ S, (inCount D x + (if x = s then m + 1 else 0)) :=
-      Finset.sum_congr rfl (fun x _ => hbal x)
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at hcongr
-    have hT : ∑ x ∈ S, (if x = t then m + 1 else 0) = 0 := by
-      rw [Finset.sum_ite_eq']
-      simp [htS]
-    have hS : ∑ x ∈ S, (if x = s then m + 1 else 0) = m + 1 := by
-      rw [Finset.sum_ite_eq']
-      simp [hsS]
-    rw [hT, hS] at hcongr
-    have houtF := sum_outCount_eq_card_filter D S
-    have hinF := sum_inCount_eq_card_filter D S
-    rw [houtF, hinF] at hcongr
-    have hpartO := card_filter_fst_partition D S
-    have hpartI := card_filter_snd_partition D S
-    have hempty : D.filter (fun d => d.fst ∈ S ∧ d.snd ∉ S) = ∅ := by
-      apply Finset.eq_empty_of_forall_notMem
-      intro d hd
-      rw [Finset.mem_filter] at hd
-      obtain ⟨hdD, hfstS, hsndS⟩ := hd
-      exact hsndS (hclosed hfstS ⟨d, hdD, rfl, rfl⟩)
-    rw [hempty, Finset.card_empty] at hpartO
-    have hfalse : False := by omega
-    exact False.elim hfalse
+  · have hsum := Finset.sum_congr (s₁ := S) rfl fun x _ => hbal x
+    simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', ite_eq_right htS, ite_eq_left hsS,
+      outCount, inCount, Finset.sum_card_fiberwise_eq_card_filter D S (·.fst),
+      Finset.sum_card_fiberwise_eq_card_filter D S (·.snd)] at hsum
+    have hle : (D.filter (fun d => d.fst ∈ S)).card ≤ (D.filter (fun d => d.snd ∈ S)).card :=
+      Finset.card_le_card (Finset.monotone_filter_right D fun d hd hf =>
+        hclosed hf ⟨d, hd, rfl, rfl⟩)
+    omega
 
 /-- Positive balances always yield an `s-t` path through `D`-darts. -/
 private theorem exists_path_of_balances {V : Type*} [DecidableEq V] [Finite V]

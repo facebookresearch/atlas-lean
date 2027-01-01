@@ -7,7 +7,7 @@ are independent Poisson variables with rates `exp λ`. Their compound marginal i
 `(∫ λ, exp (x * λ - exp λ) / x! * exp (φ λ)) / ∫ λ, exp (φ λ)`.
 Integrability of `exp ∘ φ` supplies the normalizable density assumed by the source.
 
-The `Q + 1` points form a nonempty increasing equally spaced grid (`h > 0`). The finite
+The `Q + 1` points form a nonempty equally spaced grid with any real step `h` (no `h > 0` assumption is needed for the concavity and quadrature properties). The finite
 histogram `n` includes zero-read bases. Replacing integrals by unweighted sums gives
 `gridMarginal` and `gridLogLikelihood`; the estimate maximizes the latter over
 `concaveSequences Q`. Samples of a concave `φ` satisfy this constraint.

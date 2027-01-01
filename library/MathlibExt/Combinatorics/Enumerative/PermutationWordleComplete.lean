@@ -13,7 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.PermutationWordleFirstCorrect
 public import MathlibExt.Combinatorics.Enumerative.PermutationWordleFirstCorrectTwo
 public import MathlibExt.Combinatorics.Enumerative.PermutationWordleLeftShift
 import Mathlib.Data.Fintype.Powerset
-import Mathlib.Tactic.FinCases
+import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # Extremal inductive strategies for three-guess Permutation Wordle
@@ -57,45 +57,8 @@ private theorem finRotate_val_of_eq {n : ℕ} (k : Fin n) (hk : k.val + 1 = n) :
     rw [hlast, finRotate_last]; rfl
 
 private theorem finRotate_ne_self {n : ℕ} (hn : 2 ≤ n) (k : Fin n) : finRotate n k ≠ k := by
-  intro h
-  have hv := congrArg Fin.val h
-  by_cases hk : k.val + 1 < n
-  · rw [finRotate_val_of_lt k hk] at hv; omega
-  · rw [finRotate_val_of_eq k (by omega)] at hv; omega
-
-private theorem support_finRotate_eq_univ {n : ℕ} (hn : 2 ≤ n) :
-    (finRotate n).support = univ := by
-  ext i
-  simp only [Equiv.Perm.mem_support, mem_univ, iff_true]
-  exact finRotate_ne_self hn i
-
-private theorem finRotate_pow_val {n : ℕ} (hn : 1 ≤ n) (d : ℕ) (i : Fin n) :
-    ((finRotate n ^ d) i).val = (i.val + d) % n := by
-  induction d with
-  | zero => simp [Nat.mod_eq_of_lt i.isLt]
-  | succ d ih =>
-    rw [pow_succ', Equiv.Perm.mul_apply]
-    set j := (finRotate n ^ d) i
-    by_cases hj : j.val + 1 < n
-    · rw [finRotate_val_of_lt j hj, ih]
-      have hlt : (i.val + d) % n + 1 < n := by omega
-      rw [show i.val + (d + 1) = (i.val + d) + 1 by omega, Nat.add_mod (i.val + d) 1 n,
-        Nat.mod_eq_of_lt (show 1 < n by omega), Nat.mod_eq_of_lt hlt]
-    · rw [finRotate_val_of_eq j (by omega)]
-      have hmod : (i.val + d) % n = n - 1 := by omega
-      have hdiv : (i.val + (d + 1)) % n = 0 := by
-        rw [show i.val + (d + 1) = (i.val + d) + 1 by omega, Nat.add_mod, hmod]
-        by_cases hn1 : n = 1
-        · subst hn1; simp
-        · rw [Nat.mod_eq_of_lt (show 1 < n by omega), show n - 1 + 1 = n by omega, Nat.mod_self]
-      exact hdiv.symm
-
-private theorem isCycle_finRotate_eq {n : ℕ} (hn : 2 ≤ n) : (finRotate n).IsCycle := by
-  refine ⟨⟨0, by omega⟩, finRotate_ne_self hn ⟨0, by omega⟩, fun y _ => ?_⟩
-  refine ⟨y.val, ?_⟩
-  ext
-  rw [zpow_natCast, finRotate_pow_val (by omega)]
-  simp [Nat.mod_eq_of_lt y.isLt]
+  rw [← Equiv.Perm.mem_support, support_finRotate_of_le hn]
+  exact mem_univ k
 
 private def pShift {n : ℕ} (I : Finset (Fin n)) : Equiv.Perm (Fin n) :=
   (finRotate I.card).extendDomain (I.orderIsoOfFin rfl).toEquiv
@@ -123,102 +86,6 @@ private theorem pShift_pair {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
   rcases mem_insert.mp hmem.1 with h | h
   · exact (hmem.2 h).elim
   · exact mem_singleton.mp h
-
-private theorem pShift_triple_of_lt {n : ℕ} {a b c : Fin n} (hab : a < b) (hbc : b < c) :
-    pShift ({a, b, c} : Finset (Fin n)) a = b ∧
-      pShift ({a, b, c} : Finset (Fin n)) b = c ∧
-      pShift ({a, b, c} : Finset (Fin n)) c = a := by
-  let I : Finset (Fin n) := {a, b, c}
-  have hac : a < c := lt_trans hab hbc
-  have hcard : I.card = 3 := by
-    rw [card_insert_of_notMem (by simp [hab.ne, hac.ne]), card_pair hbc.ne]
-  let f : Fin 3 → Fin n := ![a, b, c]
-  have hf_strict : StrictMono f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [f]
-  have hf_mem : ∀ i : Fin 3, f i ∈ I := by
-    intro i; fin_cases i <;> simp [I, f]
-  have hE : ⇑(I.orderEmbOfFin rfl) = f ∘ Fin.cast hcard :=
-    (Finset.orderEmbOfFin_unique rfl (fun i => hf_mem (Fin.cast hcard i))
-      (hf_strict.comp (fun _ _ h => h))).symm
-  have hstep : ∀ k : Fin 3, pShift I (f k) = f (finRotate 3 k) := by
-    intro k
-    have hk : f k = I.orderEmbOfFin rfl (Fin.cast hcard.symm k) := by
-      rw [hE]; simp
-    rw [hk, pShift_apply_orderEmb, hE]
-    simp only [Function.comp_apply]
-    congr 1
-    ext
-    fin_cases k
-    · rw [Fin.val_cast, finRotate_val_of_lt _ (by simp [hcard])]; rfl
-    · rw [Fin.val_cast, finRotate_val_of_lt _ (by simp [hcard])]; rfl
-    · rw [Fin.val_cast, finRotate_val_of_eq _ (by simp [hcard])]; rfl
-  exact ⟨by simpa [f] using hstep 0, by simpa [f] using hstep 1, by simpa [f] using hstep 2⟩
-
-private theorem pShift_triple_after {n : ℕ} {x y : Fin n} (hxy : x ≠ y)
-    (hkx : finRotate n y ≠ x) :
-    pShift ({x, y, finRotate n y} : Finset (Fin n)) x = y := by
-  set k := finRotate n y
-  by_cases hy : y.val + 1 < n
-  · have hk : k.val = y.val + 1 := finRotate_val_of_lt y hy
-    by_cases hlt : x < y
-    · have hyk : y < k := by change y.val < k.val; omega
-      exact (pShift_triple_of_lt hlt hyk).1
-    · have hyx : y < x := lt_of_le_of_ne (not_lt.mp hlt) hxy.symm
-      have hkx_lt : k < x := by
-        change k.val < x.val
-        have hne : k.val ≠ x.val := fun h => hkx (Fin.ext h)
-        omega
-      have hset : ({x, y, k} : Finset (Fin n)) = {y, k, x} := by ext z; simp; tauto
-      rw [hset]
-      exact (pShift_triple_of_lt (show y < k by change y.val < k.val; omega) hkx_lt).2.2
-  · have hk : k.val = 0 := finRotate_val_of_eq y (by omega)
-    have hkx_lt : k < x := by
-      change k.val < x.val
-      have hne : k.val ≠ x.val := fun h => hkx (Fin.ext h)
-      omega
-    have hxy_lt : x < y := by
-      change x.val < y.val
-      have hne : x.val ≠ y.val := fun h => hxy (Fin.ext h)
-      omega
-    have hset : ({x, y, k} : Finset (Fin n)) = {k, x, y} := by ext z; simp; tauto
-    rw [hset]
-    exact (pShift_triple_of_lt hkx_lt hxy_lt).2.1
-
-private theorem pShift_triple_succ {n : ℕ} {x z : Fin n} (hxz : x ≠ z)
-    (hjz : finRotate n x ≠ z) :
-    let j := finRotate n x
-    pShift ({x, j, z} : Finset (Fin n)) x = j ∧
-      pShift ({x, j, z} : Finset (Fin n)) j = z ∧
-      pShift ({x, j, z} : Finset (Fin n)) z = x := by
-  intro j
-  by_cases hx : x.val + 1 < n
-  · have hj : j.val = x.val + 1 := finRotate_val_of_lt x hx
-    have hxj : x < j := by change x.val < j.val; omega
-    by_cases hlt : z < x
-    · have hset : ({x, j, z} : Finset (Fin n)) = {z, x, j} := by ext u; simp; tauto
-      rw [hset]
-      have h := pShift_triple_of_lt hlt hxj
-      exact ⟨h.2.1, h.2.2, h.1⟩
-    · have hxz_lt : x < z := lt_of_le_of_ne (not_lt.mp hlt) hxz
-      have hjz_lt : j < z := by
-        change j.val < z.val
-        have hne : j.val ≠ z.val := fun h => hjz (Fin.ext h)
-        omega
-      exact pShift_triple_of_lt hxj hjz_lt
-  · have hj : j.val = 0 := finRotate_val_of_eq x (by omega)
-    have hjz_lt : j < z := by
-      change j.val < z.val
-      have hne : j.val ≠ z.val := fun h => hjz (Fin.ext h)
-      omega
-    have hzx_lt : z < x := by
-      change z.val < x.val
-      have hne : z.val ≠ x.val := fun h => hxz (Fin.ext h.symm)
-      omega
-    have hset : ({x, j, z} : Finset (Fin n)) = {j, z, x} := by ext u; simp; tauto
-    rw [hset]
-    have h := pShift_triple_of_lt hjz_lt hzx_lt
-    exact ⟨h.2.2, h.1, h.2.1⟩
 
 private theorem pShift_eq_finRotate_of_mem {n : ℕ} (I : Finset (Fin n))
     {i : Fin n} (hi : i ∈ I) (hrot : finRotate n i ∈ I) :
@@ -259,70 +126,48 @@ private theorem pShift_eq_finRotate_of_mem {n : ℕ} (I : Finset (Fin n))
     have hrot_a : (finRotate I.card a).val = 0 := finRotate_val_of_eq a ha_last
     exact Fin.ext (by omega)
 
+private theorem pShift_triple_succ {n : ℕ} {x z : Fin n} (hxz : x ≠ z)
+    (hjz : finRotate n x ≠ z) :
+    let j := finRotate n x
+    pShift ({x, j, z} : Finset (Fin n)) x = j ∧
+      pShift ({x, j, z} : Finset (Fin n)) j = z ∧
+      pShift ({x, j, z} : Finset (Fin n)) z = x := by
+  intro j
+  let I : Finset (Fin n) := {x, j, z}
+  have hx : x ∈ I := by simp [I]
+  have hj : j ∈ I := by simp [I]
+  have hz : z ∈ I := by simp [I]
+  have hcard : 2 ≤ I.card := one_lt_card.mpr ⟨x, hx, z, hz, hxz⟩
+  have h₁ : pShift I x = j := pShift_eq_finRotate_of_mem I hx hj
+  -- The shift is injective and has no fixed points in I, so the other two images are forced.
+  have h₃ : pShift I z = x := by
+    obtain ⟨hm, hne⟩ := pShift_mem_ne I hcard hz
+    have hnj : pShift I z ≠ j := fun h => hxz ((pShift I).injective (h₁.trans h.symm))
+    simpa [I, hnj, hne] using hm
+  refine ⟨h₁, ?_, h₃⟩
+  obtain ⟨hm, hne⟩ := pShift_mem_ne I hcard hj
+  have hnx : pShift I j ≠ x := fun h => hjz ((pShift I).injective (h.trans h₃.symm))
+  simpa [I, hnx, hne] using hm
+
 private theorem cycle_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hsupp : σ.support = univ)
     (i : Fin n) : σ i ≠ i := by
   have hi : i ∈ σ.support := by rw [hsupp]; exact mem_univ i
   exact Equiv.Perm.mem_support.mp hi
 
-private theorem cycle_orderOf {n : ℕ} (σ : Equiv.Perm (Fin n)) (hcyc : σ.IsCycle)
-    (hsupp : σ.support = univ) : orderOf σ = n := by
-  rw [hcyc.orderOf, hsupp, card_univ, Fintype.card_fin]
-
-private theorem cycle_pow_apply_ne {n : ℕ} (σ : Equiv.Perm (Fin n)) (hcyc : σ.IsCycle)
-    (hsupp : σ.support = univ) {k : ℕ} (hk0 : 0 < k) (hkn : k < n) (i : Fin n) :
-    (σ ^ k) i ≠ i := by
-  intro heq
-  have h1 : σ ^ k = 1 := by
-    have hsame : ∀ j : Fin n, σ.SameCycle i j := fun j =>
-      hcyc.sameCycle (cycle_apply_ne σ hsupp i) (cycle_apply_ne σ hsupp j)
-    ext j
-    obtain ⟨m, rfl⟩ := hsame j
-    rw [← Equiv.Perm.mul_apply, ← zpow_natCast, ← zpow_add, add_comm, zpow_add,
-      Equiv.Perm.mul_apply, zpow_natCast, heq, Equiv.Perm.one_apply]
-  have hdvd : orderOf σ ∣ k := orderOf_dvd_of_pow_eq_one h1
-  rw [cycle_orderOf σ hcyc hsupp] at hdvd
-  have hle : n ≤ k := Nat.le_of_dvd hk0 hdvd
-  omega
-
 private theorem cycle_sq_apply_ne {n : ℕ} (hn : 4 ≤ n) (σ : Equiv.Perm (Fin n))
     (hcyc : σ.IsCycle) (hsupp : σ.support = univ) (i : Fin n) : σ (σ i) ≠ i := by
-  simpa [sq] using cycle_pow_apply_ne σ hcyc hsupp (by omega : 0 < 2) (by omega : 2 < n) i
+  have hlt : 2 < orderOf σ := by
+    rw [hcyc.orderOf, hsupp, card_univ, Fintype.card_fin]
+    omega
+  have hsupp₂ := (hcyc.support_pow_of_pos_of_lt_orderOf (by decide) hlt).trans hsupp
+  simpa [sq] using cycle_apply_ne (σ ^ 2) hsupp₂ i
 
-private theorem exists_equiv_conj_finRotate {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin n))
+private theorem exists_equiv_conj_finRotate {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm (Fin n))
     (hcyc : σ.IsCycle) (hsupp : σ.support = univ) :
     ∃ e : Fin n ≃ Fin n, ∀ k : Fin n, e (finRotate n k) = σ (e k) := by
-  let x₀ : Fin n := ⟨0, by omega⟩
-  let f : Fin n → Fin n := fun k => (σ ^ k.val) x₀
-  have hfinj : Function.Injective f := by
-    intro a b hab
-    rcases lt_trichotomy a.val b.val with hlt | heq | hlt
-    · exfalso
-      have hdiff : (σ ^ (b.val - a.val)) x₀ = x₀ := by
-        apply (σ ^ a.val).injective
-        rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.add_sub_of_le hlt.le]
-        exact hab.symm
-      exact cycle_pow_apply_ne σ hcyc hsupp (by omega) (by omega) x₀ hdiff
-    · exact Fin.ext heq
-    · exfalso
-      have hdiff : (σ ^ (a.val - b.val)) x₀ = x₀ := by
-        apply (σ ^ b.val).injective
-        rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.add_sub_of_le hlt.le]
-        exact hab
-      exact cycle_pow_apply_ne σ hcyc hsupp (by omega) (by omega) x₀ hdiff
-  let e : Fin n ≃ Fin n := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hfinj)
-  refine ⟨e, fun k => ?_⟩
-  change (σ ^ (finRotate n k).val) x₀ = σ ((σ ^ k.val) x₀)
-  by_cases hk : k.val + 1 < n
-  · rw [finRotate_val_of_lt k hk, pow_succ', Equiv.Perm.mul_apply]
-  · rw [finRotate_val_of_eq k (by omega)]
-    have hord : σ ^ n = 1 := by
-      have h := pow_orderOf_eq_one σ
-      rwa [cycle_orderOf σ hcyc hsupp] at h
-    have hk1 : k.val + 1 = n := by omega
-    have hpow : σ ((σ ^ k.val) x₀) = (σ ^ n) x₀ := by
-      have h1 : σ ^ (k.val + 1) = σ ^ n := congrArg (σ ^ ·) hk1
-      rw [← h1, pow_succ', Equiv.Perm.mul_apply]
-    rw [hpow, hord, pow_zero]
+  obtain ⟨e, he⟩ := (isCycle_finRotate_of_le hn).isConj hcyc
+    (by rw [support_finRotate_of_le hn, hsupp])
+  exact ⟨e.val, Equiv.congr_fun he.eq⟩
 
 private def validSubsets {n : ℕ} (σ : Equiv.Perm (Fin n)) : Finset (Finset (Fin n)) :=
   univ.filter fun I => 2 ≤ I.card ∧ I.card < n ∧ ∀ i ∈ I, pShift I i ≠ σ i
@@ -357,18 +202,13 @@ private theorem derangement_thirdPerm_iff {n : ℕ} (σ : Equiv.Perm (Fin n))
     · exact hgood i hi hj.symm
     · exact hσ i (hj.trans (pShift_outside I hi))
 
-private theorem support_symm_eq {n : ℕ} (τ : Equiv.Perm (Fin n)) :
-    Equiv.Perm.support (τ.symm : Equiv.Perm (Fin n)) = τ.support := by
-  change τ⁻¹.support = τ.support
-  exact Equiv.Perm.support_inv τ
-
 private theorem card_solvedIn_three_firstCorrectAt_two_eq_validSubsets (n : ℕ)
     (S : (m : ℕ) → Equiv.Perm (Fin m)) (hS : IsInductivePermWordleStrategy n S) :
     Nat.card {π : Equiv.Perm (Fin n) //
       PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2} =
       (validSubsets (S n).symm).card := by
   let σ : Equiv.Perm (Fin n) := (S n).symm
-  have hσ_supp : σ.support = univ := (support_symm_eq (S n)).trans hS.2.2
+  have hσ_supp : σ.support = univ := (Equiv.Perm.support_inv (S n)).trans hS.2.2
   have hσ : ∀ i, σ i ≠ i := cycle_apply_ne σ hσ_supp
   have hguess2 : ∀ π : Equiv.Perm (Fin n), (∀ i, π i ≠ i) →
       (missesOf σ π).card < n →
@@ -383,61 +223,31 @@ private theorem card_solvedIn_three_firstCorrectAt_two_eq_validSubsets (n : ℕ)
         Equiv.Perm.extendDomain_apply_subtype _ _ hi]
     · simp [thirdPerm, permuteAlong, pShift, hi, Equiv.Perm.extendDomain_symm,
         Equiv.Perm.extendDomain_apply_not_subtype _ _ hi]
+  have hlt_iff (π : Equiv.Perm (Fin n)) : (missesOf σ π).card < n ↔ ∃ k, σ k = π k := by
+    simpa [missesOf, ne_eq, eq_univ_iff_forall, not_forall] using
+      (missesOf σ π).card_lt_iff_ne_univ
   have hiff : ∀ π : Equiv.Perm (Fin n),
       (PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2) ↔
-        ∃ I ∈ validSubsets σ, π = thirdPerm σ I := by
+        π ∈ thirdPerm σ '' (validSubsets σ : Set (Finset (Fin n))) := by
     intro π
     constructor
     · rintro ⟨hsolve, hfirst⟩
       have hπ : ∀ i, π i ≠ i := fun i h => hfirst.2.2 0 (by omega) i h.symm
       have hg1 : permWordleGuess S π 1 = ⇑σ := permWordleGuess_one_of_forall_ne S π hπ
-      have hlt : (missesOf σ π).card < n := by
-        obtain ⟨k, hk⟩ := hfirst.2.1
-        rw [hg1] at hk
-        have hsub : missesOf σ π ⊂ univ := by
-          rw [ssubset_univ_iff]
-          intro heq
-          have hk' : k ∈ missesOf σ π := by rw [heq]; exact mem_univ k
-          exact (mem_filter.mp hk').2 hk
-        simpa [card_univ, Fintype.card_fin] using card_lt_card hsub
-      have hsolve2 : permWordleGuess S π 2 = ⇑π ∧ permWordleGuess S π 1 ≠ ⇑π :=
-        (permWordleSolvedIn_succ_succ_iff S π 1).mp hsolve
-      have hne_σ : ⇑σ ≠ ⇑π := by rw [← hg1]; exact hsolve2.2
+      have hlt := (hlt_iff π).mpr (by rw [← hg1]; exact hfirst.2.1)
+      obtain ⟨hsolved, hne⟩ := (permWordleSolvedIn_succ_succ_iff S π 1).mp hsolve
       have hcard2 : 2 ≤ (missesOf σ π).card := by
-        by_contra hsmall
-        have hle1 : (missesOf σ π).card ≤ 1 := by omega
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle1 with h0 | h1
-        · apply hne_σ
-          funext i
-          by_contra hi
-          have hmem : i ∈ missesOf σ π := mem_filter.mpr ⟨mem_univ i, hi⟩
-          rw [card_eq_zero.mp h0] at hmem
-          exact notMem_empty i hmem
-        · obtain ⟨k, hk⟩ := card_eq_one.mp h1
-          have hmem : k ∈ missesOf σ π := by rw [hk]; exact mem_singleton_self k
-          have hkne : σ k ≠ π k := (mem_filter.mp hmem).2
-          have hother : ∀ j, j ≠ k → σ j = π j := by
-            intro j hj
-            by_contra hne
-            have hj' : j ∈ missesOf σ π := mem_filter.mpr ⟨mem_univ j, hne⟩
-            rw [hk] at hj'
-            exact hj (mem_singleton.mp hj')
-          have hbij : σ k = π k := by
-            obtain ⟨j, hj⟩ := σ.surjective (π k)
-            by_cases hjk : j = k
-            · exact hjk ▸ hj
-            · have := hother j hjk
-              rw [hj] at this
-              exact absurd (π.injective this.symm) hjk
-          exact hkne hbij
-      have hπ_eq : π = thirdPerm σ (missesOf σ π) := by
-        apply Equiv.ext
-        intro i
-        have := congrFun hsolve2.1 i
-        rw [hguess2 π hπ hlt] at this
-        exact this.symm
-      refine ⟨missesOf σ π, mem_filter.mpr ⟨mem_univ _, hcard2, hlt, ?_⟩, hπ_eq⟩
-      exact (derangement_thirdPerm_iff σ hσ _).mp (hπ_eq ▸ hπ)
+        have heq : missesOf σ π = (π⁻¹ * σ).support := by
+          ext i
+          simp only [missesOf, mem_filter, mem_univ, true_and, Equiv.Perm.mem_support,
+            Equiv.Perm.mul_apply, ne_eq, Equiv.Perm.inv_eq_iff_eq]
+        rw [heq]
+        exact Equiv.Perm.two_le_card_support_of_ne_one fun h =>
+          hne (by rw [hg1, inv_mul_eq_one.mp h])
+      rw [hguess2 π hπ hlt] at hsolved
+      have heq : thirdPerm σ (missesOf σ π) = π := Equiv.ext (congrFun hsolved)
+      refine ⟨missesOf σ π, mem_filter.mpr ⟨mem_univ _, hcard2, hlt, ?_⟩, heq⟩
+      exact (derangement_thirdPerm_iff σ hσ _).mp (heq.symm ▸ hπ)
     · rintro ⟨I, hI, rfl⟩
       rcases (mem_filter.mp hI).2 with ⟨hcard2, hlt, hgood⟩
       have hπ : ∀ j, thirdPerm σ I j ≠ j := (derangement_thirdPerm_iff σ hσ I).mpr hgood
@@ -454,36 +264,15 @@ private theorem card_solvedIn_three_firstCorrectAt_two_eq_validSubsets (n : ℕ)
         exact (mem_filter.mp hx).2 (congrFun heq x)
       refine ⟨(permWordleSolvedIn_succ_succ_iff S _ 1).mpr ⟨hg2, hne1⟩,
         by omega, ?_, ?_⟩
-      · have hsub : I ≠ univ := fun h => by
-          rw [h, card_univ, Fintype.card_fin] at hlt; omega
-        obtain ⟨k, hk⟩ : ∃ k : Fin n, k ∉ I := by
-          by_contra hall; push Not at hall
-          exact hsub (eq_univ_of_forall hall)
-        rw [← hmiss] at hk
-        simp only [missesOf, mem_filter, mem_univ, true_and, not_not] at hk
-        exact ⟨k, by rw [hg1]; exact hk⟩
+      · rw [show 2 - 1 = 1 from rfl, hg1, ← hlt_iff, hmiss]
+        exact hlt
       · intro j hj k
-        have hj0 : j = 0 := by omega
-        subst hj0
+        obtain rfl : j = 0 := by omega
         exact (hπ k).symm
-  let e : {I : Finset (Fin n) // I ∈ validSubsets σ} ≃
-      {π : Equiv.Perm (Fin n) //
-        PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2} :=
-    { toFun := fun ⟨I, hI⟩ => ⟨thirdPerm σ I, (hiff _).mpr ⟨I, hI, rfl⟩⟩
-      invFun := fun ⟨π, hπ⟩ =>
-        ⟨missesOf σ π, by
-          obtain ⟨I, hI, rfl⟩ := (hiff π).mp hπ
-          have h2 : 2 ≤ I.card := (mem_filter.mp hI).2.1
-          rwa [missesOf_thirdPerm σ I h2]⟩
-      left_inv := fun ⟨I, hI⟩ =>
-        Subtype.ext (missesOf_thirdPerm σ I (mem_filter.mp hI).2.1)
-      right_inv := fun ⟨π, hπ⟩ => by
-        obtain ⟨I, hI, rfl⟩ := (hiff π).mp hπ
-        have h2 : 2 ≤ I.card := (mem_filter.mp hI).2.1
-        apply Subtype.ext
-        dsimp only
-        rw [missesOf_thirdPerm σ I h2] }
-  rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
+  have hinv : Set.LeftInvOn (missesOf σ) (thirdPerm σ) ↑(validSubsets σ) :=
+    fun I hI => missesOf_thirdPerm σ I (mem_filter.mp hI).2.1
+  rw [Nat.card_congr (Equiv.subtypeEquivRight hiff), Nat.card_image_of_injOn hinv.injOn,
+    Nat.card_coe_set_eq, Set.ncard_coe_finset]
 
 private theorem permWordleCoeff_three_eq_sum (n : ℕ) (S : (m : ℕ) → Equiv.Perm (Fin m)) :
     permWordleCoeff S n 3 =
@@ -493,59 +282,25 @@ private theorem permWordleCoeff_three_eq_sum (n : ℕ) (S : (m : ℕ) → Equiv.
           PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2} +
         Nat.card {π : Equiv.Perm (Fin n) //
           PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 3} := by
-  let A := {π : Equiv.Perm (Fin n) // PermWordleSolvedIn S π 3}
-  let C (r : ℕ) := {π : Equiv.Perm (Fin n) //
-    PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π r}
-  let f : A → C 1 ⊕ (C 2 ⊕ C 3) := fun ⟨π, hsolve⟩ =>
-    if h1 : ∃ k, permWordleGuess S π 0 k = π k then
-      Sum.inl ⟨π, hsolve, by omega, h1, fun j hj => by omega⟩
-    else if h2 : ∃ k, permWordleGuess S π 1 k = π k then
-      Sum.inr (Sum.inl ⟨π, hsolve, by omega, h2, fun j hj k => by
-        have hj0 : j = 0 := by omega
-        subst hj0
-        exact fun hk => h1 ⟨k, hk⟩⟩)
-    else
-      Sum.inr (Sum.inr ⟨π, hsolve, by omega,
-        ⟨⟨0, by
-          by_contra h0
-          have hn0 : n = 0 := by omega
-          subst hn0
-          have heq : permWordleGuess S π 0 = ⇑π := funext fun x => x.elim0
-          exact hsolve.2.2 0 (by omega) heq⟩,
-          congrFun hsolve.2.1 _⟩,
-        fun j hj k hk => by
-          have hj' : j = 0 ∨ j = 1 := by omega
-          rcases hj' with rfl | rfl
-          · exact h1 ⟨k, hk⟩
-          · exact h2 ⟨k, hk⟩⟩)
-  let g : C 1 ⊕ (C 2 ⊕ C 3) → A := fun s =>
-    match s with
-    | Sum.inl ⟨π, hsolve, _⟩ => ⟨π, hsolve⟩
-    | Sum.inr (Sum.inl ⟨π, hsolve, _⟩) => ⟨π, hsolve⟩
-    | Sum.inr (Sum.inr ⟨π, hsolve, _⟩) => ⟨π, hsolve⟩
-  have hfg : Equiv A (C 1 ⊕ (C 2 ⊕ C 3)) :=
-    { toFun := f
-      invFun := g
-      left_inv := fun ⟨π, hsolve⟩ => by
-        dsimp [f]
-        split_ifs <;> rfl
-      right_inv := fun s => by
-        rcases s with ⟨π, hsolve, hfirst⟩ | ⟨π, hsolve, hfirst⟩ | ⟨π, hsolve, hfirst⟩
-        · dsimp [f, g]
-          have h1 : ∃ k, permWordleGuess S π 0 k = π k := hfirst.2.1
-          simp [h1]
-        · dsimp [f, g]
-          have h1 : ¬ ∃ k, permWordleGuess S π 0 k = π k := fun ⟨k, hk⟩ =>
-            hfirst.2.2 0 (by omega) k hk
-          have h2 : ∃ k, permWordleGuess S π 1 k = π k := hfirst.2.1
-          simp [h1, h2]
-        · dsimp [f, g]
-          have h1 : ¬ ∃ k, permWordleGuess S π 0 k = π k := fun ⟨k, hk⟩ =>
-            hfirst.2.2 0 (by omega) k hk
-          have h2 : ¬ ∃ k, permWordleGuess S π 1 k = π k := fun ⟨k, hk⟩ =>
-            hfirst.2.2 1 (by omega) k hk
-          simp [h1, h2] }
-  rw [permWordleCoeff, Nat.card_congr hfg, Nat.card_sum, Nat.card_sum, add_assoc]
+  classical
+  let solved := univ.filter fun π : Equiv.Perm (Fin n) => PermWordleSolvedIn S π 3
+  let hit (j : ℕ) (π : Equiv.Perm (Fin n)) := ∃ k, permWordleGuess S π j k = π k
+  simp only [permWordleCoeff, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [← card_filter_add_card_filter_not (s := solved) (hit 0),
+    ← card_filter_add_card_filter_not (s := solved.filter fun π => ¬hit 0 π) (hit 1),
+    ← add_assoc]
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) ?_
+  all_goals
+    apply congrArg Finset.card
+    ext π
+    simp only [solved, mem_filter, mem_univ, true_and, and_assoc]
+    refine and_congr_right fun hπ => ?_
+  · simp [hit, PermWordleFirstCorrectAt]
+  · simp [hit, PermWordleFirstCorrectAt, and_comm]
+  · -- The first guess missed some position, which the third guess gets right.
+    obtain ⟨k, _⟩ := Function.ne_iff.mp (hπ.2.2 0 (by decide))
+    have hhit : ∃ k, permWordleGuess S π 2 k = π k := ⟨k, congrFun hπ.2.1 k⟩
+    simp [hit, PermWordleFirstCorrectAt, hhit, Nat.le_one_iff_eq_zero_or_eq_one, or_imp, forall_and]
 
 /-- **Upper bound on three-guess solves first correct at guess two.** Let $n \ge 4$ and let $S$
 be an inductive strategy of length $n$ whose component $S[n]$ is not the cyclic shift
@@ -563,7 +318,7 @@ public theorem card_solvedIn_three_firstCorrectAt_two_lt (n : ℕ) (hn : 4 ≤ n
   rw [card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n S hS]
   let σ : Equiv.Perm (Fin n) := (S n).symm
   have hσ_cyc : σ.IsCycle := hS.2.1.inv
-  have hσ_supp : σ.support = univ := (support_symm_eq (S n)).trans hS.2.2
+  have hσ_supp : σ.support = univ := (Equiv.Perm.support_inv (S n)).trans hS.2.2
   have hσ_ne : ∀ i, σ i ≠ i := cycle_apply_ne σ hσ_supp
   have hσ_sq : ∀ i, σ (σ i) ≠ i := cycle_sq_apply_ne hn σ hσ_cyc hσ_supp
   have hσ_nrot : σ ≠ (finRotate n).symm := fun h =>
@@ -576,23 +331,16 @@ public theorem card_solvedIn_three_firstCorrectAt_two_lt (n : ℕ) (hn : 4 ≤ n
   have hrot_ne_σ : finRotate n (σ i₀) ≠ σ i₀ := finRotate_ne_self (by omega) (σ i₀)
   let mid : Finset (Finset (Fin n)) := univ.filter fun I => 2 ≤ I.card ∧ I.card < n
   let pairs : Finset (Finset (Fin n)) := univ.image fun i : Fin n => ({i, σ i} : Finset (Fin n))
-  let bad3 : Finset (Fin n) := {i₀, σ i₀, finRotate n (σ i₀)}
-  have hbad3_card : bad3.card = 3 := by
-    rw [card_insert_of_notMem (by
-      simp only [mem_insert, mem_singleton, not_or]
-      exact ⟨(hσ_ne i₀).symm, hrot_ne_i0.symm⟩),
-      card_pair hrot_ne_σ.symm]
+  let bad3 : Finset (Fin n) := {σ i₀, finRotate n (σ i₀), i₀}
+  have hbad3_card : bad3.card = 3 :=
+    card_triple_eq_three_iff.mpr ⟨hrot_ne_σ.symm, hσ_ne i₀, hrot_ne_i0⟩
   have hpairs_card : pairs.card = n := by
     rw [card_image_of_injective _ (fun a b hab => ?_), card_univ, Fintype.card_fin]
-    have ha : a ∈ ({b, σ b} : Finset (Fin n)) := hab ▸ mem_insert_self a {σ a}
-    rcases mem_insert.mp ha with rfl | ha'
-    · rfl
-    · have ha_eq : a = σ b := mem_singleton.mp ha'
-      have hσa : σ a ∈ ({b, σ b} : Finset (Fin n)) :=
-        hab ▸ mem_insert_of_mem (mem_singleton_self (σ a))
-      rcases mem_insert.mp hσa with h1 | h2
-      · exact (hσ_sq b (ha_eq ▸ h1)).elim
-      · exact (hσ_ne a ((mem_singleton.mp h2).trans ha_eq.symm)).elim
+    have hp : ({a, σ a} : Set (Fin n)) = {b, σ b} := by
+      simpa using congrArg (fun I : Finset (Fin n) => (I : Set (Fin n))) hab
+    rcases Set.pair_eq_pair_iff.mp hp with h | ⟨rfl, h⟩
+    · exact h.1
+    · exact (hσ_sq b h).elim
   have hbad3_notin : bad3 ∉ pairs := by
     intro hmem
     obtain ⟨a, _, ha⟩ := mem_image.mp hmem
@@ -610,56 +358,20 @@ public theorem card_solvedIn_three_firstCorrectAt_two_lt (n : ℕ) (hn : 4 ≤ n
     intro I hI hbad
     have hgood := (mem_filter.mp hI).2.2.2
     rcases mem_insert.mp hbad with rfl | hmem
-    · exact hgood i₀ (mem_insert_self _ _)
-        (pShift_triple_after (hσ_ne i₀).symm hrot_ne_i0)
+    · exact hgood i₀ (by simp [bad3]) (pShift_triple_succ (hσ_ne i₀) hrot_ne_i0).2.2
     · obtain ⟨a, _, rfl⟩ := mem_image.mp hmem
       exact hgood a (mem_insert_self _ _) (pShift_pair (hσ_ne a).symm)
   have hmid_card : mid.card = 2 ^ n - (n + 2) := by
-    have hcompl : mid.card + (univ.filter fun I : Finset (Fin n) =>
-        I.card = 0 ∨ I.card = 1 ∨ I.card = n).card = 2 ^ n := by
-      have hpart := card_filter_add_card_filter_not (s := (univ : Finset (Finset (Fin n))))
-        (fun I : Finset (Fin n) => 2 ≤ I.card ∧ I.card < n)
-      have htot : (univ : Finset (Finset (Fin n))).card = 2 ^ n := by
-        rw [card_univ, Fintype.card_finset, Fintype.card_fin]
-      rw [htot] at hpart
-      have hfilt : (univ.filter fun I : Finset (Fin n) =>
-          I.card = 0 ∨ I.card = 1 ∨ I.card = n) =
-          (univ.filter fun I : Finset (Fin n) => ¬ (2 ≤ I.card ∧ I.card < n)) := by
-        ext I
-        simp only [mem_filter, mem_univ, true_and, not_and_or, not_le, not_lt]
-        have hle : I.card ≤ n := by simpa using card_le_univ I
-        omega
-      rw [hfilt]
-      exact hpart
-    have hbad_card : (univ.filter fun I : Finset (Fin n) =>
-        I.card = 0 ∨ I.card = 1 ∨ I.card = n).card = n + 2 := by
-      let S0 := univ.filter fun I : Finset (Fin n) => I.card = 0
-      let S1 := univ.filter fun I : Finset (Fin n) => I.card = 1
-      let Sn := univ.filter fun I : Finset (Fin n) => I.card = n
-      have heq : (univ.filter fun I : Finset (Fin n) =>
-          I.card = 0 ∨ I.card = 1 ∨ I.card = n) = S0 ∪ (S1 ∪ Sn) := by
-        ext I; simp [S0, S1, Sn]
-      have hd1 : Disjoint S1 Sn := by
-        rw [disjoint_left]; intro I h1 hn'; simp only [S1, Sn, mem_filter] at h1 hn'; omega
-      have hd0 : Disjoint S0 (S1 ∪ Sn) := by
-        rw [disjoint_left]; intro I h0 h1n
-        simp only [S0, S1, Sn, mem_union, mem_filter] at h0 h1n; omega
-      have hS0 : S0.card = 1 := by
-        have : S0 = {∅} := by ext I; simp [S0]
-        rw [this, card_singleton]
-      have hSn : Sn.card = 1 := by
-        have : Sn = {univ} := by
-          ext I
-          simp only [Sn, mem_filter, mem_univ, true_and, mem_singleton]
-          rw [← card_eq_iff_eq_univ, Fintype.card_fin]
-        rw [this, card_singleton]
-      have hS1 : S1.card = n := by
-        have : S1 = univ.image (fun x : Fin n => ({x} : Finset (Fin n))) := by
-          ext I; simp [S1, card_eq_one, eq_comm]
-        rw [this, card_image_of_injective _ singleton_injective, card_univ, Fintype.card_fin]
-      rw [heq, card_union_of_disjoint hd0, card_union_of_disjoint hd1, hS0, hS1, hSn]
+    have heq : mid = (insert univ (insert ∅ (powersetCard 1 (univ : Finset (Fin n)))))ᶜ := by
+      ext I
+      simp only [mid, mem_filter, mem_univ, true_and, mem_compl, mem_insert,
+        mem_powersetCard_univ, ← card_eq_zero, ← card_eq_iff_eq_univ, Fintype.card_fin]
+      have hle : I.card ≤ n := by simpa using card_le_univ I
       omega
-    omega
+    rw [heq, card_compl, card_insert_of_notMem (by
+      simp only [mem_insert, ← card_eq_zero, mem_powersetCard_univ, card_univ, Fintype.card_fin]
+      omega), card_insert_of_notMem (by simp), card_powersetCard]
+    simp [Nat.add_assoc]
   have hsub_union : validSubsets σ ∪ insert bad3 pairs ⊆ mid := by
     refine union_subset (fun I hI => ?_) hforb_sub
     rcases (mem_filter.mp hI).2 with ⟨h2, hlt, _⟩
@@ -667,12 +379,26 @@ public theorem card_solvedIn_three_firstCorrectAt_two_lt (n : ℕ) (hn : 4 ≤ n
   have hle := card_le_card hsub_union
   rw [card_union_of_disjoint hdisj, card_insert_of_notMem hbad3_notin, hpairs_card,
     hmid_card] at hle
-  have h2n : 2 * n + 3 ≤ 2 ^ n := by
-    induction n, hn using Nat.le_induction with
-    | base => decide
-    | succ k hk ih => rw [pow_succ]; omega
   change (validSubsets σ).card < 2 ^ n - 2 * n - 2
   omega
+
+/-- For `n ≥ 4` and inductive strategies `S` and `T` of length `n`, if `S` has strictly fewer
+three-guess solves first correct at guess two than `T`, then `S` has strictly fewer three-guess
+solves in total than `T`. -/
+private theorem permWordleCoeff_three_lt_of_firstCorrectAt_two_lt {n : ℕ} (hn : 4 ≤ n)
+    {S T : (m : ℕ) → Equiv.Perm (Fin m)}
+    (hS : IsInductivePermWordleStrategy n S) (hT : IsInductivePermWordleStrategy n T)
+    (hlt : Nat.card {π : Equiv.Perm (Fin n) //
+        PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2} <
+      Nat.card {π : Equiv.Perm (Fin n) //
+        PermWordleSolvedIn T π 3 ∧ PermWordleFirstCorrectAt T π 2}) :
+    permWordleCoeff S n 3 < permWordleCoeff T n 3 := by
+  have h₁ := Nat.cast_injective (R := ℚ) ((card_solvedIn_three_firstCorrectAt_one n hn S hS.1).trans
+    (card_solvedIn_three_firstCorrectAt_one n hn T hT.1).symm)
+  rw [permWordleCoeff_three_eq_sum n S, permWordleCoeff_three_eq_sum n T, h₁,
+    card_solvedIn_three_firstCorrectAt_three n hn S hS.2.1 hS.2.2,
+    card_solvedIn_three_firstCorrectAt_three n hn T hT.2.1 hT.2.2]
+  exact Nat.add_lt_add_right (Nat.add_lt_add_left hlt _) _
 
 /-- **Cyclic shift maximizes three-guess solves among inductive strategies.** Let $n \ge 4$ and let
 $S$ be an inductive strategy of length $n$ whose component $S[n]$ is not the rotation
@@ -685,28 +411,18 @@ public theorem permWordleCoeff_three_lt_cyclicShift (n : ℕ) (hn : 4 ≤ n)
     (S : (m : ℕ) → Equiv.Perm (Fin m)) (hS : IsInductivePermWordleStrategy n S)
     (hne : S n ≠ finRotate n) :
     permWordleCoeff S n 3 < permWordleCoeff cyclicShiftStrategy n 3 := by
-  rw [permWordleCoeff_three_eq_sum n S, permWordleCoeff_three_eq_sum n cyclicShiftStrategy]
-  have h1 : Nat.card {π : Equiv.Perm (Fin n) //
-      PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 1} =
-      Nat.card {π : Equiv.Perm (Fin n) //
-        PermWordleSolvedIn cyclicShiftStrategy π 3 ∧
-          PermWordleFirstCorrectAt cyclicShiftStrategy π 1} := by
-    exact_mod_cast (card_solvedIn_three_firstCorrectAt_one n hn S hS.1).trans
-      (card_solvedIn_three_firstCorrectAt_one n hn cyclicShiftStrategy (fun _ _ => rfl)).symm
-  have h3S : Nat.card {π : Equiv.Perm (Fin n) //
-      PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 3} = 1 :=
-    card_solvedIn_three_firstCorrectAt_three n hn S hS.2.1 hS.2.2
-  have h3C : Nat.card {π : Equiv.Perm (Fin n) //
-      PermWordleSolvedIn cyclicShiftStrategy π 3 ∧
-        PermWordleFirstCorrectAt cyclicShiftStrategy π 3} = 1 :=
-    card_solvedIn_three_firstCorrectAt_three n hn cyclicShiftStrategy
-      (isCycle_finRotate_eq (by omega)) (support_finRotate_eq_univ (by omega))
-  have h2C : Nat.card {π : Equiv.Perm (Fin n) //
-      PermWordleSolvedIn cyclicShiftStrategy π 3 ∧
-        PermWordleFirstCorrectAt cyclicShiftStrategy π 2} = 2 ^ n - 2 * n - 2 :=
-    card_solvedIn_three_firstCorrectAt_two_cyclicShift n hn
-  have h2lt := card_solvedIn_three_firstCorrectAt_two_lt n hn S hS hne
-  omega
+  refine permWordleCoeff_three_lt_of_firstCorrectAt_two_lt hn hS
+    ⟨fun _ _ => rfl, isCycle_finRotate_of_le (by omega), support_finRotate_of_le (by omega)⟩ ?_
+  rw [card_solvedIn_three_firstCorrectAt_two_cyclicShift n hn]
+  exact card_solvedIn_three_firstCorrectAt_two_lt n hn S hS hne
+
+/-- For `n ≥ 2`, the left cyclic shift strategy at `n` is inductive of length `n`. -/
+private theorem isInductive_cyclicShiftLeftStrategy {n : ℕ} (hn : 2 ≤ n) :
+    IsInductivePermWordleStrategy n (cyclicShiftLeftStrategy n) := by
+  refine ⟨fun _ hm => cyclicShiftLeftStrategy_of_ne hm.ne, ?_⟩
+  rw [cyclicShiftLeftStrategy_self]
+  exact ⟨(isCycle_finRotate_of_le hn).inv,
+    (Equiv.Perm.support_inv (finRotate n)).trans (support_finRotate_of_le hn)⟩
 
 /-- **Among inductive strategies, cyclic shift left minimizes three-guess solves first correct at
 guess two.** Let $n \ge 4$ and let $S$ be an inductive strategy of length $n$ whose component
@@ -728,17 +444,13 @@ public theorem card_firstCorrectAt_two_cyclicShiftLeft_lt (n : ℕ) (hn : 4 ≤ 
           PermWordleFirstCorrectAt (cyclicShiftLeftStrategy n) π 2} <
       Nat.card {π : Equiv.Perm (Fin n) //
         PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 2} := by
-  have hCSL : IsInductivePermWordleStrategy n (cyclicShiftLeftStrategy n) :=
-    ⟨fun m hm => cyclicShiftLeftStrategy_of_ne hm.ne,
-      by rw [cyclicShiftLeftStrategy_self]; exact (isCycle_finRotate_eq (by omega)).inv,
-      by rw [cyclicShiftLeftStrategy_self, support_symm_eq]
-         exact support_finRotate_eq_univ (by omega)⟩
-  rw [card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n (cyclicShiftLeftStrategy n) hCSL,
+  rw [card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n (cyclicShiftLeftStrategy n)
+      (isInductive_cyclicShiftLeftStrategy (by omega)),
     card_solvedIn_three_firstCorrectAt_two_eq_validSubsets n S hS,
     cyclicShiftLeftStrategy_self, Equiv.symm_symm]
   let σ : Equiv.Perm (Fin n) := (S n).symm
   have hσ_cyc : σ.IsCycle := hS.2.1.inv
-  have hσ_supp : σ.support = univ := (support_symm_eq (S n)).trans hS.2.2
+  have hσ_supp : σ.support = univ := (Equiv.Perm.support_inv (S n)).trans hS.2.2
   have hσ_ne : ∀ i, σ i ≠ i := cycle_apply_ne σ hσ_supp
   have hσ_sq : ∀ i, σ (σ i) ≠ i := cycle_sq_apply_ne hn σ hσ_cyc hσ_supp
   have hσ_nrot : σ ≠ finRotate n := fun h =>
@@ -751,36 +463,14 @@ public theorem card_firstCorrectAt_two_cyclicShiftLeft_lt (n : ℕ) (hn : 4 ≤ 
     univ.filter fun I => 2 ≤ I.card ∧ I.card < n ∧ ∀ i ∈ I, σ i ∉ I
   obtain ⟨e, he⟩ := exists_equiv_conj_finRotate (by omega) σ hσ_cyc hσ_supp
   have hcard_eq : (validSubsets (finRotate n)).card = indep.card := by
-    refine card_bij (fun I _ => I.map e.toEmbedding) ?_ ?_ ?_
-    · intro I hI
-      rcases (mem_filter.mp hI).2 with ⟨h2, hlt, hgood⟩
-      refine mem_filter.mpr ⟨mem_univ _, by simpa using h2, by simpa using hlt, ?_⟩
-      intro x hx hσx
-      obtain ⟨a, ha, rfl⟩ := mem_map.mp hx
-      obtain ⟨b, hb, hba⟩ := mem_map.mp hσx
-      have hrot_eq : finRotate n a = b := e.injective ((he a).trans hba.symm)
-      have hrot_mem : finRotate n a ∈ I := hrot_eq ▸ hb
-      exact hgood a ha (pShift_eq_finRotate_of_mem I ha hrot_mem)
-    · intro I₁ _ I₂ _ h
-      ext a
-      have ha := Finset.ext_iff.mp h (e a)
-      simpa using ha
-    · intro J hJ
-      rcases (mem_filter.mp hJ).2 with ⟨h2, hlt, hind⟩
-      let I := J.map e.symm.toEmbedding
-      refine ⟨I, mem_filter.mpr ⟨mem_univ _, by simpa [I] using h2, by simpa [I] using hlt, ?_⟩, ?_⟩
-      · intro a ha hshift
-        have hrot_in : finRotate n a ∈ I := hshift ▸ (pShift_mem_ne I (by simpa [I] using h2) ha).1
-        obtain ⟨x, hx, hxa⟩ := mem_map.mp ha
-        obtain ⟨y, hy, hya⟩ := mem_map.mp hrot_in
-        simp only [Equiv.coe_toEmbedding] at hxa hya
-        have hσx : σ x = y := by
-          have := he a
-          rw [← hxa, Equiv.apply_symm_apply] at this
-          rw [← this, hxa, ← hya, Equiv.apply_symm_apply]
-        exact hind x hx (hσx ▸ hy)
-      · ext x
-        simp [I]
+    refine card_equiv e.finsetCongr fun I => ?_
+    simp only [validSubsets, indep, mem_filter, mem_univ, true_and,
+      Equiv.finsetCongr_apply, card_map]
+    refine and_congr_right fun h2 => and_congr_right fun _ => ?_
+    rw [forall_mem_map]
+    simp only [Equiv.coe_toEmbedding, ← he, mem_map_equiv, Equiv.symm_apply_apply]
+    exact ⟨fun h i hi hrot => h i hi (pShift_eq_finRotate_of_mem I hi hrot),
+      fun h i hi hshift => h i hi (hshift ▸ (pShift_mem_ne I h2 hi).1)⟩
   rw [hcard_eq]
   apply card_lt_card
   rw [Finset.ssubset_iff_subset_ne]
@@ -790,11 +480,8 @@ public theorem card_firstCorrectAt_two_cyclicShiftLeft_lt (n : ℕ) (hn : 4 ≤ 
     exact hind i hi (hshift ▸ (pShift_mem_ne I h2 hi).1)
   · intro heq
     let J₃ : Finset (Fin n) := {i₀, finRotate n i₀, σ i₀}
-    have hJ₃_card : J₃.card = 3 := by
-      rw [card_insert_of_notMem (by
-        simp only [mem_insert, mem_singleton, not_or]
-        exact ⟨hrot_ne_i0.symm, (hσ_ne i₀).symm⟩),
-        card_pair hi₀.symm]
+    have hJ₃_card : J₃.card = 3 :=
+      card_triple_eq_three_iff.mpr ⟨hrot_ne_i0.symm, (hσ_ne i₀).symm, hi₀.symm⟩
     have hJ₃_valid : J₃ ∈ validSubsets σ := by
       refine mem_filter.mpr ⟨mem_univ _, by omega, by omega, fun x hx => ?_⟩
       have hsh := pShift_triple_succ (hσ_ne i₀).symm hi₀.symm
@@ -819,28 +506,9 @@ public theorem permWordleCoeff_three_cyclicShiftLeft_lt (n : ℕ) (hn : 4 ≤ n)
     (S : (m : ℕ) → Equiv.Perm (Fin m)) (hS : IsInductivePermWordleStrategy n S)
     (hne : S n ≠ (finRotate n).symm) :
     permWordleCoeff (cyclicShiftLeftStrategy n) n 3 < permWordleCoeff S n 3 := by
-  rw [permWordleCoeff_three_eq_sum n (cyclicShiftLeftStrategy n),
-    permWordleCoeff_three_eq_sum n S]
-  have h1 : Nat.card {π : Equiv.Perm (Fin n) //
-      PermWordleSolvedIn (cyclicShiftLeftStrategy n) π 3 ∧
-        PermWordleFirstCorrectAt (cyclicShiftLeftStrategy n) π 1} =
-      Nat.card {π : Equiv.Perm (Fin n) //
-        PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 1} := by
-    exact_mod_cast (card_solvedIn_three_firstCorrectAt_one n hn (cyclicShiftLeftStrategy n)
-      (fun m hm => cyclicShiftLeftStrategy_of_ne hm.ne)).trans
-      (card_solvedIn_three_firstCorrectAt_one n hn S hS.1).symm
-  have h3L : Nat.card {π : Equiv.Perm (Fin n) //
-      PermWordleSolvedIn (cyclicShiftLeftStrategy n) π 3 ∧
-        PermWordleFirstCorrectAt (cyclicShiftLeftStrategy n) π 3} = 1 :=
-    card_solvedIn_three_firstCorrectAt_three n hn (cyclicShiftLeftStrategy n)
-      (by rw [cyclicShiftLeftStrategy_self]; exact (isCycle_finRotate_eq (by omega)).inv)
-      (by rw [cyclicShiftLeftStrategy_self, support_symm_eq]
-          exact support_finRotate_eq_univ (by omega))
-  have h3S : Nat.card {π : Equiv.Perm (Fin n) //
-      PermWordleSolvedIn S π 3 ∧ PermWordleFirstCorrectAt S π 3} = 1 :=
-    card_solvedIn_three_firstCorrectAt_three n hn S hS.2.1 hS.2.2
-  have h2lt := card_firstCorrectAt_two_cyclicShiftLeft_lt n hn S hS hne
-  omega
+  exact permWordleCoeff_three_lt_of_firstCorrectAt_two_lt hn
+    (isInductive_cyclicShiftLeftStrategy (by omega)) hS
+    (card_firstCorrectAt_two_cyclicShiftLeft_lt n hn S hS hne)
 
 end
 

@@ -138,15 +138,16 @@ section Witness
 variable {κ ι : Type*} [Fintype κ] [Fintype ι]
 
 omit [Fintype ι] in
-/-- Integer entries bounded by `2 ^ B` give Gram entries bounded by `m 4 ^ B`. -/
-private theorem abs_sum_mul_le (A : Matrix κ ι ℤ) (b : κ → ℤ) (B : ℕ)
-    (hA : ∀ k j, |A k j| ≤ 2 ^ B) (hb : ∀ k, |b k| ≤ 2 ^ B) (s : ι) :
+/-- Integer entries bounded by `2 ^ B` give Gram entries bounded by `m 4 ^ B`. Only column `s`
+of `A` needs the entry bound. -/
+private theorem abs_sum_mul_le (A : Matrix κ ι ℤ) (b : κ → ℤ) (B : ℕ) (s : ι)
+    (hA : ∀ k, |A k s| ≤ 2 ^ B) (hb : ∀ k, |b k| ≤ 2 ^ B) :
     |∑ k, A k s * b k| ≤ Fintype.card κ * 4 ^ B := by
   calc |∑ k, A k s * b k| ≤ ∑ k, |A k s * b k| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _k : κ, (4 : ℤ) ^ B := by
         refine Finset.sum_le_sum fun k _ ↦ ?_
         rw [abs_mul, show (4 : ℤ) ^ B = 2 ^ B * 2 ^ B by rw [← mul_pow]; norm_num]
-        exact mul_le_mul (hA k s) (hb k) (abs_nonneg _) (by positivity)
+        exact mul_le_mul (hA k) (hb k) (abs_nonneg _) (by positivity)
     _ = Fintype.card κ * 4 ^ B := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 /-- **Magnitude bound.** Let `A` be an integer matrix with `n` columns and `m` rows and `b` an
@@ -231,7 +232,7 @@ theorem exists_rat_nonneg_mulVec_eq_abs_le (A : Matrix κ ι ℤ) (b : κ → �
     · have h1 : |(Aᵀ * A) s t| ≤ Fintype.card κ * 4 ^ B := by
         rw [Matrix.mul_apply]
         simpa only [transpose_apply] using
-          abs_sum_mul_le A (fun k ↦ A k t) B hA (fun k ↦ hA k t) s
+          abs_sum_mul_le A (fun k ↦ A k t) B s (fun k ↦ hA k s) (fun k ↦ hA k t)
       push_cast
       linarith
     · rw [abs_one]
@@ -243,7 +244,7 @@ theorem exists_rat_nonneg_mulVec_eq_abs_le (A : Matrix κ ι ℤ) (b : κ → �
     intro s
     simp only [hc, gramRhs, hH]
     split_ifs
-    · have := abs_sum_mul_le A b B hA hb s
+    · have := abs_sum_mul_le A b B s (fun k ↦ hA k s) hb
       simp only [mulVec, dotProduct, transpose_apply]
       push_cast
       linarith

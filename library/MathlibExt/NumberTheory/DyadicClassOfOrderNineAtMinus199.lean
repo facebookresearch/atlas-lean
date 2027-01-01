@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 import MathlibExt.NumberTheory.NumberField.QuadraticOrderFormClasses
 import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
+import MathlibExt.NumberTheory.QuadraticIdealPairs
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic
 
@@ -20,6 +21,7 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 open NumberField Module Ideal
 open scoped nonZeroDivisors
+open QuadraticIdealPairs (L shift pairI)
 private lemma sf : Squarefree (-199:ℤ) := by
   rw [← Int.squarefree_natAbs]; exact (by norm_num : Nat.Prime 199).squarefree
 private lemma cardinal {K : Type*} [Field K] [NumberField K] (hk : finrank ℚ K = 2)
@@ -68,12 +70,6 @@ private lemma omegaEquiv {K : Type*} [Field K] [NumberField K] (hk : finrank ℚ
     exact B.symm
   exact ⟨RingEquiv.ofBijective f.toRingHom ⟨inj,sur⟩,by
     change f _=_; rw [val]; simp [QuadraticAlgebra.omega]⟩
-private abbrev L {S : Type*} [CommRing S] (w : S) (m k : ℤ) := span ({(m:S),w-k}:Set S)
-private lemma shift {S : Type*} [CommRing S] (w : S) (m k j c : ℤ) (h : k - j = c * m) :
-    L w m j=L w m k := by
-  have T : w-j=(w-k)+(c:S)*m := by
-    have E := congrArg (Int.cast : ℤ → S) h; push_cast at E; linear_combination E
-  dsimp only [L]; rw [T,Ideal.span_pair_add_mul_left]
 private lemma double {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = w - 50) (m k c : ℤ)
     (h : k ^ 2 - k + 50 = c * (m * 2)) : L w m k*L w 2 k=L w (m*2) k := by
   let z := w-(k:S); let B := L w (m*2) k; let I := L w m k; let J := L w 2 k
@@ -117,25 +113,6 @@ private lemma principal {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = w - 50) (k
     have E : (k:S)^2-k+50=m := by simpa using congrArg (Int.cast : ℤ → S) h
     linear_combination W-E
   · obtain rfl := Set.mem_singleton_iff.mp s; exact mem_span_singleton_self _
-private lemma pairI {A : Type*} [CommRing A] (s p q a b : A) (h : a * p + b * q = 1) :
-    span ({p,s}:Set A)*span ({q,s}:Set A)=span {p*q,s} := by
-  let I := span ({p,s}:Set A); let J := span ({q,s}:Set A); let L := span ({p*q,s}:Set A)
-  have S : s∈L := subset_span (by simp)
-  apply le_antisymm
-  · rw [span_pair_mul_span_pair]; apply span_le.mpr; intro x hx; rcases hx with rfl|rfl|rfl|hx
-    · exact subset_span (by simp)
-    · exact L.mul_mem_left _ S
-    · exact L.mul_mem_right _ S
-    · obtain rfl := Set.mem_singleton_iff.mp hx; exact L.mul_mem_left _ S
-  · apply span_le.mpr; rintro x (rfl|hx)
-    · exact mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-    · have xs := Set.mem_singleton_iff.mp hx; subst x
-      have X : p*s∈I*J := mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-      have Y : s*q∈I*J := mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-      change s∈I*J
-      have eqn : s=a*(p*s)+b*(s*q) := by linear_combination -s*h
-      exact eqn.symm ▸ (I*J).add_mem ((I*J).mul_mem_left a X) ((I*J).mul_mem_left b Y)
-
 private lemma conjugates {S : Type*} [CommRing S] (w : S) (W : w ^ 2 = w - 50) :
     L w 2 0*L w 2 1=span {2} := by
   let I := L w 2 0; let J := L w 2 1; let B : Ideal S := span {2}

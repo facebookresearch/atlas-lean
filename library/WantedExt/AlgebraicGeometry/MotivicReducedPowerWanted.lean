@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.MotivicPowerOperationLaws
+public import MathlibExt.AlgebraicGeometry.MotivicReducedPowerBetaSquared
 
 /-!
 # Canonical reduced powers and the remaining theorem requests
@@ -22,7 +23,7 @@ coefficient, with beta P = B among the laws.
 
 Cartan is recorded through the actual native classifying-space product diagonal. Its completed
 expansion retains tau and rho at ell=2. No bidegree-inconsistent printed odd-square formula is
-introduced. The Bockstein laws not involving the powers remain separate theorem requests.
+introduced. The Bockstein product law remains a separate theorem request.
 
 Full uniqueness/generation of all bistable operations and optional Adem-provider reconstruction
 remain outside the selected source packet.
@@ -115,16 +116,6 @@ def_wanted canonicalPowerOperations [PerfectField k] (hchar : (ell : k) ≠ 0)
       (hRep := hRep) (hSmash := hSmash) (Eprime := Eprime) (point := point)
       (t := t) (delta := delta) (c := c) hchar //
       MotivicPowerOperationLaws.PowerOperationLaws source σ}
-
-/-- The product diagonal is fixed on every original simplex and classifying-space coordinate. -/
-def_wanted classifyingPowerDiagonal (X Y : PointedSpaces (k := k)) :
-    ClassifyingPowerDiagonal (geometricClassifyingSpace G) X Y
-
-/-- The square-zero statement concerns the original coefficient cone boundary. -/
-theorem_wanted beta_squared (X : PointedSpaces (k := k)) (p q : ℤ)
-    (betaSource : CoefficientConeSource B (modSequence ell) q)
-    (u : ReducedCohomology B F X p q (ModCoefficients ell)) :
-    bockstein B ell F X (p + 1) q betaSource (bockstein B ell F X p q betaSource u) = 0
 
 /-- Equation 8.1 retains the sign (-1)^p of the first input cohomological degree. -/
 theorem_wanted beta_Cartan (X Y : PointedSpaces (k := k)) (p q r s : ℤ)

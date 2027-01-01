@@ -16,11 +16,13 @@ Kill the positive-degree invariants in the polynomial ring of a finite-dimension
 - [Restricting to a subgroup cannot increase the size of the coinvariants](restricting-the-group.md)
 - [Passing to a subrepresentation cannot increase the size of the coinvariants](restricting-the-representation.md)
 - [The top degree is subadditive on direct sums](direct-sum-bound.md)
-- [A relative top-degree bound from a normal subgroup](normal-subgroup-index-bound.md)
+- [Power containment from orbit differences in a stable ideal](power-containment-from-orbit-differences-in-a-stable-ideal.md)
+- [Index control of the last coinvariant degree](index-control-of-the-last-coinvariant-degree.md)
 
 ## The characteristic matters
 
-- [Noether numbers bound the top degree in nonmodular characteristic](nonmodular-degree-bound.md)
+- [Indecomposable invariants and the coinvariant cutoff](indecomposable-invariants-and-the-coinvariant-cutoff.md)
+- [Detecting top coinvariant degree after adjoining a summand](detecting-top-coinvariant-degree-after-adjoining-a-summand.md)
 - [Top degree grows without bound on copies of a faithful modular representation](repeated-copies-in-modular-characteristic.md)
 
 ## Related results

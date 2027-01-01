@@ -44,6 +44,7 @@ import Mathlib.RingTheory.Localization.BaseChange
 import Mathlib.RingTheory.Localization.Submodule
 import Mathlib.RingTheory.LocalRing.ResidueField.Defs
 import Mathlib.RingTheory.SimpleModule.Basic
+import Mathlib.RingTheory.TensorProduct.DirectLimitFG
 import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
@@ -95,23 +96,6 @@ variable {A : Type u} [CommRing A] {D : Type v} [CommRing D] [Algebra A D]
 
 private def cover (N₂ : Type*) [AddCommGroup N₂] [Module A N₂] : FreeCover A N₂ →ₗ[A] N₂ :=
   Finsupp.linearCombination A (id : N₂ → N₂) ∘ₗ (FreeCover.equiv A N₂).toLinearMap
-
-private theorem cover_surjective (N₂ : Type*) [AddCommGroup N₂] [Module A N₂] :
-    Function.Surjective (cover (A := A) N₂) :=
-  (Finsupp.linearCombination_id_surjective A N₂).comp (FreeCover.equiv A N₂).surjective
-
-private theorem baseChange_exact_of_surjective {N₁ N₂ N₃ : Type*} [AddCommGroup N₁]
-    [AddCommGroup N₂] [AddCommGroup N₃] [Module A N₁] [Module A N₂] [Module A N₃] {f : N₁ →ₗ[A] N₂}
-    {g : N₂ →ₗ[A] N₃} (hfg : Function.Exact f g) (hg : Function.Surjective g) :
-    Function.Exact (f.baseChange D) (g.baseChange D) := by
-  have := _root_.lTensor_exact D hfg hg
-  rwa [← LinearMap.baseChange_eq_lTensor, ← LinearMap.baseChange_eq_lTensor] at this
-
-private theorem baseChange_surjective_of_surjective {N₁ N₂ : Type*} [AddCommGroup N₁]
-    [AddCommGroup N₂] [Module A N₁] [Module A N₂] {f : N₁ →ₗ[A] N₂} (hf : Function.Surjective f) :
-    Function.Surjective (f.baseChange D) := by
-  rw [LinearMap.baseChange_eq_lTensor]
-  exact LinearMap.lTensor_surjective D hf
 
 variable (D) in
 private def torKer (J : Ideal A) : Submodule D (D ⊗[A] J) :=
@@ -179,7 +163,7 @@ private theorem exists_generators_of_ker_baseChange (J : Ideal A) (S : Submonoid
   classical
   set v := cover (A := A) N₂ with hv_def
   set L := (LinearMap.range f).comap v with hL_def
-  have hv : Function.Surjective v := cover_surjective N₂
+  have hv : Function.Surjective v := Finsupp.linearCombination_id_surjective A N₂
   let ef := LinearEquiv.ofInjective f hf
   have hef : ∀ y : LinearMap.range f, f (ef.symm y) = y := fun y => by
     have := LinearEquiv.ofInjective_apply f (h := hf) (ef.symm y)
@@ -278,12 +262,13 @@ private theorem exists_generators_of_ker_baseChange (J : Ideal A) (S : Submonoid
     rw [hvκ]
     simp [mr]
   intro x hx
-  obtain ⟨y₀, rfl⟩ := baseChange_surjective_of_surjective (D := D) hu x
+  obtain ⟨y₀, rfl⟩ := LinearMap.baseChange_surjective D hu x
   have hy₀ : (v.baseChange D) ((L.subtype.baseChange D) y₀) = 0 := by
     rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp, hcomm, LinearMap.baseChange_comp,
       LinearMap.comp_apply, hx]
   obtain ⟨w₀, hw₀⟩ :=
-    (baseChange_exact_of_surjective (D := D) (LinearMap.exact_subtype_ker_map v) hv _).mp hy₀
+    (_root_.lTensor_exact D (LinearMap.exact_subtype_ker_map v) hv _).mp hy₀
+  rw [← LinearMap.baseChange_eq_lTensor] at hw₀
   set y := y₀ - ((Submodule.inclusion hker).baseChange D) w₀ with hy_def
   have huy : (u.baseChange D) y = (u.baseChange D) y₀ := by
     rw [hy_def, map_sub, ← LinearMap.comp_apply (f := u.baseChange D),
@@ -300,7 +285,8 @@ private theorem exists_generators_of_ker_baseChange (J : Ideal A) (S : Submonoid
   obtain ⟨s, hs, hsy⟩ := hrel (Q₁ := QL) (Q₂ := FreeCover A N₂ ⧸ K) QL.subtype
     (Submodule.injective_subtype _) htorG _ h1
   have h2 : (qL.baseChange D) (s • y) = 0 := by rw [map_smul, hsy]
-  obtain ⟨w, hw⟩ := (baseChange_exact_of_surjective (D := D) hexact hqL _).mp h2
+  obtain ⟨w, hw⟩ := (_root_.lTensor_exact D hexact hqL _).mp h2
+  rw [← LinearMap.baseChange_eq_lTensor] at hw
   have h3 : (κ.baseChange D) w = 0 := by
     rw [hκκ', LinearMap.baseChange_comp, LinearMap.comp_apply, hw, map_smul, hy, smul_zero]
   have h3' : (mr.baseChange D) w = 0 := by
@@ -490,13 +476,6 @@ private def ιJ (h : A →ₐ[R₀] A') : ↥(J p₀ A) →ₗ[R₀] ↥(J p₀ 
 
 private theorem ιJ_comp (h : A →ₐ[R₀] A') (h' : A' →ₐ[R₀] A'') (j : J p₀ A) :
     ιJ p₀ h' (ιJ p₀ h j) = ιJ p₀ (h'.comp h) j := rfl
-
-private theorem ιJ_injective (h : A →ₐ[R₀] A') (hh : Function.Injective h) :
-    Function.Injective (ιJ p₀ h) := by
-  intro j j' hjj'
-  apply Subtype.ext
-  apply hh
-  exact congrArg Subtype.val hjj'
 
 private def ξ (h : A →ₐ[R₀] A') :
     (A ⊗[R₀] B₀) ⊗[A] ↥(J p₀ A) →+ (A' ⊗[R₀] B₀) ⊗[A'] ↥(J p₀ A') :=
@@ -761,7 +740,7 @@ end RForm
 private def JR (E : Subalgebra R₀ R) : Submodule R₀ ↥(J p₀ R) := LinearMap.range (ιJ p₀ E.val)
 
 private theorem ιJ_val_injective (E : Subalgebra R₀ R) : Function.Injective (ιJ p₀ E.val) :=
-  ιJ_injective p₀ E.val Subtype.val_injective
+  Subtype.map_injective (fun _ => mem_J_map p₀ E.val) Subtype.val_injective
 
 private theorem JR_mono {E E' : Subalgebra R₀ R} (hle : E ≤ E') : JR p₀ E ≤ JR p₀ E' := by
   rintro _ ⟨j, rfl⟩
@@ -777,9 +756,6 @@ private theorem coe_eJR (E : Subalgebra R₀ R) (j : J p₀ ↥E) :
 private theorem subtype_comp_eJR (E : Subalgebra R₀ R) :
     (JR p₀ E).subtype ∘ₗ (eJR p₀ E : ↥(J p₀ ↥E) →ₗ[R₀] ↥(JR p₀ E)) = ιJ p₀ E.val :=
   LinearMap.ext fun j => coe_eJR p₀ E j
-
-private theorem val_comp_inclusion {E E' : Subalgebra R₀ R} (hle : E ≤ E') :
-    E'.val.comp (Subalgebra.inclusion hle) = E.val := AlgHom.ext (fun _ => rfl)
 
 private theorem inclusion_comp_inclusion {E E' E'' : Subalgebra R₀ R} (h₁ : E ≤ E')
     (h₂ : E' ≤ E'') :
@@ -860,7 +836,7 @@ private theorem exists_fg_ξ_eq_zero (E : Subalgebra R₀ R) (hE : E.FG)
     refine LinearMap.ext fun j => Subtype.ext ?_
     change ((eJR p₀ E') (ιJ p₀ (Subalgebra.inclusion hEE') j) : ↥(J p₀ R)) =
       (eJR p₀ E j : ↥(J p₀ R))
-    rw [coe_eJR, coe_eJR, ιJ_comp, val_comp_inclusion]
+    rw [coe_eJR, coe_eJR, ιJ_comp, Subalgebra.val_comp_inclusion]
   have hinc : Submodule.inclusion (JR_mono p₀ hEE') ∘ₗ Submodule.inclusion hNle =
       Submodule.inclusion hN'E' ∘ₗ Submodule.inclusion hNN' := by ext; rfl
   change ((eJR p₀ E' : ↥(J p₀ ↥E') →ₗ[R₀] ↥(JR p₀ E')).rTensor B₀)
@@ -868,19 +844,6 @@ private theorem exists_fg_ξ_eq_zero (E : Subalgebra R₀ R) (hE : E.FG)
   rw [← LinearMap.comp_apply, ← LinearMap.rTensor_comp, hsq, LinearMap.rTensor_comp,
     LinearMap.comp_apply, ← hy₁_def, hy₂, ← LinearMap.comp_apply, ← LinearMap.rTensor_comp,
     hinc, LinearMap.rTensor_comp, LinearMap.comp_apply, hvan, LinearMap.map_zero]
-
-private theorem exists_fg_mem_range_δ (b : R ⊗[R₀] B₀) :
-    ∃ E : Subalgebra R₀ R, E.FG ∧ b ∈ Set.range (δ B₀ E.val) := by
-  induction b using TensorProduct.inductionOn with
-  | tmul r b =>
-    refine ⟨Algebra.adjoin R₀ {r}, by simpa using Subalgebra.fg_adjoin_finset {r},
-      (⟨r, Algebra.subset_adjoin rfl⟩ : Algebra.adjoin R₀ {r}) ⊗ₜ[R₀] b, rfl⟩
-  | add x y hx hy =>
-    obtain ⟨E, hE, x', rfl⟩ := hx
-    obtain ⟨E', hE', y', rfl⟩ := hy
-    refine ⟨E ⊔ E', hE.sup hE', δ B₀ (Subalgebra.inclusion le_sup_left) x' +
-      δ B₀ (Subalgebra.inclusion le_sup_right) y', ?_⟩
-    rw [map_add, δ_comp, δ_comp, val_comp_inclusion, val_comp_inclusion]
 
 private theorem torsion_of_mem_span {D X : Type*} [CommRing D] [AddCommGroup X] [Module D X]
     (Q : Ideal D) [hQ : Q.IsPrime] (S : Set X) (hS : ∀ y ∈ S, ∃ c ∉ Q, c • y = 0) {x : X}
@@ -921,7 +884,7 @@ private theorem Tors.mono {E E' : Subalgebra R₀ R} (hle : E ≤ E') {t} (ht : 
     Tors B₀ p₀ P E' t := by
   obtain ⟨c, hc, hct⟩ := ht
   refine ⟨δ B₀ (Subalgebra.inclusion hle) c, ?_, ?_⟩
-  · rwa [Ideal.mem_comap, δ_comp, val_comp_inclusion]
+  · rwa [Ideal.mem_comap, δ_comp, Subalgebra.val_comp_inclusion]
   · have := congrArg (ξ B₀ p₀ (Subalgebra.inclusion hle)) hct
     rwa [map_zero, ξ_smul, ξ_comp, inclusion_comp_inclusion] at this
 
@@ -930,13 +893,15 @@ private theorem exists_fg_tors (htop : ∀ x ∈ T B₀ p₀ R, ∃ b ∉ P, b �
       ↥(J p₀ ↥Rb)) (ht : t ∈ T B₀ p₀ ↥Rb) :
     ∃ E : Subalgebra R₀ R, E.FG ∧ Tors B₀ p₀ P E t := by
   obtain ⟨b, hbP, hb⟩ := htop _ (ξ_mem_T B₀ p₀ (⊥ : Subalgebra R₀ R).val ht)
-  obtain ⟨Eb, hEb, b', rfl⟩ := exists_fg_mem_range_δ B₀ b
+  obtain ⟨Eb, hEb, b', hb'⟩ := TensorProduct.Algebra.exists_of_fg b
+  change δ B₀ Eb.val b' = b at hb'
+  subst b
   set z := b' • ξ B₀ p₀ (Subalgebra.inclusion (bot_le : ⊥ ≤ Eb)) t with hz_def
   have hz : ξ B₀ p₀ Eb.val z = 0 := by
-    rw [hz_def, ξ_smul, ξ_comp, val_comp_inclusion, hb]
+    rw [hz_def, ξ_smul, ξ_comp, Subalgebra.val_comp_inclusion, hb]
   obtain ⟨E', hle, hE', hz'⟩ := exists_fg_ξ_eq_zero B₀ p₀ Eb hEb z hz
   refine ⟨E', hE', δ B₀ (Subalgebra.inclusion hle) b', ?_, ?_⟩
-  · rwa [Ideal.mem_comap, δ_comp, val_comp_inclusion]
+  · rwa [Ideal.mem_comap, δ_comp, Subalgebra.val_comp_inclusion]
   · rw [hz_def, ξ_smul, ξ_comp, inclusion_comp_inclusion] at hz'
     exact hz'
 

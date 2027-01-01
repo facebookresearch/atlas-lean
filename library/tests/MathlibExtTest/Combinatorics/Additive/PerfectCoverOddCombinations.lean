@@ -64,8 +64,7 @@ example : (2 : ZMod 4) ∈ oddCombinations {2} ∩ oddCombinations {2} := by
 -- Client of both conclusions, with the cover supplied by the public API.
 example : (oddCombinations ({1} : Finset (ZMod 4)) ∩ oddCombinations {2} = {0}) ∧
     ((2 : ZMod 4) ∉ oddCombinations {1}) := by
-  obtain ⟨hinter, hnot⟩ := oddCombinations_inter_of_isPerfectCover (n := 2)
-    (by decide) isPerfectCover_zmod_four.1
+  obtain ⟨hinter, hnot⟩ := oddCombinations_inter_of_isPerfectCover isPerfectCover_zmod_four.1
   exact ⟨hinter {1} {2} (by decide) (by decide) (by decide),
     hnot {1} (by decide) 2 (by decide) (by decide)⟩
 

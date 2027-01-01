@@ -16,11 +16,11 @@ $$P_n(x) = (x + n) P_{n-1}(x) - \frac{n(n-1)}{4} P_{n-2}(x) \qquad (n \ge 2),$$
 
 $P_N$ is the characteristic polynomial $\det(xI - J)$, and $\alpha$ is its largest root (the largest eigenvalue of $J$). The largest eigenvalue of $M$ is $1 + p\alpha$, so in the limit the number of viable cells grows by the factor $2(1 + p\alpha)$ per generation for one chromosome type, and by $2(1 + p\alpha)^{23}$ when the $23$ chromosome types missegregate independently and a cell dies if any of them leaves $[1, N]$.
 
-For $N = 8$, $P_8(x) = x^8 + 36x^7 + 504x^6 + 3528x^5 + 13230x^4 + 26460x^3 + 26460x^2 + 11340x + \tfrac{2835}{2}$, and the limiting distribution has mode $1$ and mean close to $3$. The mixing time does depend on $p$: convergence is slower when $p$ is small.
+Moreover $v_1 > v_2 > \dots > v_N$, so the limiting distribution has mode $1$. For $N = 8$, $P_8(x) = x^8 + 36x^7 + 504x^6 + 3528x^5 + 13230x^4 + 26460x^3 + 26460x^2 + 11340x + \tfrac{2835}{2}$.
 
-## Expansion
+## Remarks
 
-The chain is irreducible and aperiodic on the viable states ($1 - ip > 0$), with one absorbing state, so by the Perron–Frobenius theory of absorbing chains its quasi-stationary distribution is the unique positive left eigenvector of $M$ for its largest eigenvalue, normalized to sum to one. Left eigenvectors of $M = I + pJ$ and $J$ coincide (eigenvalue $\lambda$ of $J$ becomes $1 + p\lambda$), which removes $p$. For a tridiagonal matrix with nonzero subdiagonal, expanding $\det(xI - J)$ along the last row gives the three-term recurrence, and solving $vJ = \lambda v$ row by row gives $v_i \propto P_{i-1}(\lambda) / \prod_{j=2}^{i} J_{j, j-1}$, with $\prod_{j=2}^{i} (j/2) = i!/2^{i-1}$. The source prints the recurrence with $+\frac{n(n-1)}{4}$; the sign must be negative because $J_{n,n-1} J_{n-1,n} > 0$, and the negative sign reproduces the source's printed $P_8$. In the extended model with chromosome scores the matrix becomes $DM$ with $D$ diagonal survival factors, and $p$-independence is lost.
+The source's claims beyond the statement above. For $N = 8$ the limiting distribution has mean close to $3$ (Results, "Limiting distributions in the basic model", Table 1). The mixing time does depend on $p$: convergence is slower when $p$ is small (Results).
 
 ## Sources
 

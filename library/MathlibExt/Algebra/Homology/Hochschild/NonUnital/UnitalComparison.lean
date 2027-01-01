@@ -15,7 +15,8 @@ public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.Basic
 # Comparing nonunital and unital coefficient Hochschild chains
 
 Let k be a commutative ring, A an associative unital k-algebra,
-and M a compatible A-bimodule with commuting k-linear actions.
+and M an A-bimodule with commuting left and right actions, both
+compatible with the k-action (and hence k-linear).
 Forget the unit in the two representations l(a)m = am and
 r(op a)m = ma. The resulting nonunital Hochschild complex is
 isomorphic to the unital coefficient Hochschild complex.
@@ -43,11 +44,11 @@ namespace ModuleCat.Algebra.Hochschild.NonUnital
 variable {k : Type u} [CommRing k] {A : Type v} [Ring A] [Algebra k A]
   {M : Type w} [AddCommGroup M] [Module k M]
   [Module A M] [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M]
-  [SMulCommClass k A M] [SMulCommClass k Aᵐᵒᵖ M]
   [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M]
 
-/-- Let k be commutative, A an associative unital k-algebra, and M a
-compatible A-bimodule with commuting k-linear left and right actions.
+/-- Let k be commutative, A an associative unital k-algebra, and M an
+A-bimodule with commuting left and right actions, both compatible with
+the k-action (and hence k-linear).
 The nonunital coefficient complex from l(a)m = am and r(op a)m = ma
 is chain isomorphic to C_*(A,M). Both directions are the identity
 on every M ⊗[k] A^{⊗n} in the common module universe max{u,v,w}. -/

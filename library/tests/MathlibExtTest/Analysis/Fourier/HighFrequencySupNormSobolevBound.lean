@@ -23,13 +23,12 @@ example (f : SchwartzMap ℝ ℂ) :
     dotHSeminorm 0 f = Real.sqrt (∫ x, ‖f x‖ ^ 2) := by
   simp [dotHSeminorm, SchwartzMap.integral_norm_sq_fourier]
 
-/-- At the included endpoint, a nonzero value forces positive homogeneous Sobolev seminorm. -/
+/-- At order one, a nonzero value forces positive homogeneous Sobolev seminorm. -/
 example (A : NNReal) (hA : 0 < (A : ℝ)) (f : SchwartzMap ℝ ℂ)
     (hf : tsupport (fun ξ : ℝ => (𝓕 f) ξ) ⊆ (Icc (-(A : ℝ)) (A : ℝ))ᶜ)
     (x : ℝ) (hx : f x ≠ 0) : 0 < dotHSeminorm 1 f := by
   obtain ⟨C, hC, h⟩ :=
-    sSup_norm_le_rpow_mul_dotHSeminorm_of_tsupport_fourier_compl_Icc 1 (by
-      constructor <;> norm_num)
+    sSup_norm_le_rpow_mul_dotHSeminorm_of_tsupport_fourier_compl_Icc 1 (by norm_num)
   have hsup : ‖f x‖ ≤ sSup (range (fun y : ℝ ↦ ‖f y‖)) :=
     le_csSup f.toBoundedContinuousFunction.bddAbove_range_norm_comp (mem_range_self x)
   by_contra! hzero

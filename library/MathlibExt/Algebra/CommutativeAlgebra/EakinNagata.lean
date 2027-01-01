@@ -27,7 +27,7 @@ namespace MathlibExt.Algebra.CommutativeAlgebra.EakinNagataWanted
 open Submodule
 
 /-- If both `N ⊔ P` and `N ⊓ P` are finitely generated, then so is `N`. -/
-private theorem fg_of_sup_of_inf_fg {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+private theorem fg_of_sup_of_inf_fg {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {N P : Submodule R M} (h1 : (N ⊔ P).FG) (h2 : (N ⊓ P).FG) : N.FG := by
   apply Submodule.fg_of_fg_map_of_fg_inf_ker P.mkQ
   · simpa [Submodule.map_sup] using h1.map P.mkQ
@@ -195,9 +195,11 @@ private theorem isNoetherian_of_prime_smul_top_fg {R M : Type*} [CommRing R] [Ad
   exact hNmem hNfg
 
 /--
-**Eakin–Nagata theorem.** Let $A$ and $B$ be commutative rings and let $B$ be an $A$-algebra
-that is finitely generated as an $A$-module. If the structure map $A \to B$ is injective and $B$
-is Noetherian, then $A$ is Noetherian.
+**Eakin–Nagata theorem.** Let $A$ be a commutative ring and let $B$ be a ring, not necessarily
+commutative, that is an $A$-algebra finitely generated as an $A$-module. If the structure map
+$A \to B$ is injective and $B$ is left Noetherian, then $A$ is Noetherian. Eakin's theorem for
+commutative rings $A$ and $B$, as stated in the source below, is the special case in which $B$ is
+commutative.
 
 Proves `Wanted` entry `eakin_nagata`.
 
@@ -205,14 +207,31 @@ Source: P. M. Eakin Jr., 'The converse to a well known theorem on Noetherian rin
 Annalen 177 (1968), 278-282, DOI 10.1007/BF01350720.
 -/
 theorem eakin_nagata
-    {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
+    {A B : Type*} [CommRing A] [Ring B] [Algebra A B]
     [Module.Finite A B] (hAB : Function.Injective (algebraMap A B))
     [IsNoetherianRing B] : IsNoetherianRing A := by
   have hB : IsNoetherian A B := by
     apply isNoetherian_of_prime_smul_top_fg
     intro p _
-    rw [Ideal.smul_top_eq_map]
-    exact (IsNoetherian.noetherian (p.map (algebraMap A B))).restrictScalars
+    -- `p • ⊤` is closed under left multiplication by `B`, since the image of `A` is central,
+    -- so it is a left ideal of `B`, hence finitely generated.
+    let K : Submodule B B :=
+      { carrier := ((p • (⊤ : Submodule A B) : Submodule A B) : Set B)
+        add_mem' := fun ha hb => Submodule.add_mem _ ha hb
+        zero_mem' := Submodule.zero_mem _
+        smul_mem' := by
+          intro b x hx
+          change b * x ∈ p • (⊤ : Submodule A B)
+          refine Submodule.smul_induction_on (p := fun x => b * x ∈ p • (⊤ : Submodule A B))
+            hx ?_ ?_
+          · intro a ha y _
+            rw [mul_smul_comm]
+            exact Submodule.smul_mem_smul ha Submodule.mem_top
+          · intro x y hx hy
+            rw [mul_add]; exact Submodule.add_mem _ hx hy }
+    have hK : K.FG := IsNoetherian.noetherian K
+    have hKA : K.restrictScalars A = p • (⊤ : Submodule A B) := rfl
+    rw [← hKA]; exact hK.restrictScalars
   rw [isNoetherianRing_iff]
   exact isNoetherian_of_injective (Algebra.linearMap A B) hAB
 

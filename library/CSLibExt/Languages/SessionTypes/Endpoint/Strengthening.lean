@@ -22,35 +22,23 @@ namespace Cslib.SessionTypes.Endpoint
 
 open PiCalculus
 
-private theorem erase_outName {n : Nat} {Δ : Context} {e z : Key}
-    {c : Capability} {s : Protocol} {b : Name} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .sendName s)
-    (ha : e.name.ClosedAt n) (hb : b.ClosedAt n)
-    (hz : z.name ≠ e.name)
-    (hp : HasType n ((Δ.insert e ⟨c.rank, s⟩).erase z) p) :
-    HasType n (Δ.erase z) (.out e.name b p) := by
+-- Transport the lookup and continuation independently of the typing judgement.
+theorem erase_outName {T : Context → Proc → Prop} {p : Proc}
+    {Δ : Context} {e z : Key} {c v : Capability}
+    (hc : Δ.lookup e = some c) (hz : z.name ≠ e.name)
+    (hp : T ((Δ.insert e v).erase z) p) :
+    (Δ.erase z).lookup e = some c ∧ T ((Δ.erase z).insert e v) p := by
   have hez : e ≠ z := fun h => hz (congrArg Key.name h.symm)
-  refine HasType.outName ?_ hs ha hb ?_
-  · rw [Finmap.lookup_erase_ne hez]
-    exact hc
-  · rw [Context.erase_insert_ne hez] at hp
-    exact hp
+  rw [Context.erase_insert_ne hez] at hp
+  exact ⟨(Finmap.lookup_erase_ne hez).trans hc, hp⟩
 
-private theorem erase_inpName {n : Nat} {Δ : Context} {e z : Key}
-    {c : Capability} {s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvName s)
-    (ha : e.name.ClosedAt n) (hz : z.name ≠ e.name) (hm : z ∈ Δ)
-    (hp : HasType (n + 1)
-      ((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).erase
-        (Key.mapName (liftName 0) z)) p) :
-    HasType n (Δ.erase z) (.inp e.name p) := by
-  have hez : e ≠ z := fun h => hz (congrArg Key.name h.symm)
-  refine HasType.inpName ?_ hs ha ?_
-  · rw [Finmap.lookup_erase_ne hez]
-    exact hc
-  · rw [← Context.lift_erase 0 (Finmap.mem_insert.mpr (Or.inr hm)),
-      Context.erase_insert_ne hez] at hp
-    exact hp
+theorem erase_inpName {T : Context → Proc → Prop} {p : Proc}
+    {Δ : Context} {e z : Key} {c v : Capability}
+    (hc : Δ.lookup e = some c) (hz : z.name ≠ e.name) (hm : z ∈ Δ)
+    (hp : T ((Context.lift 0 (Δ.insert e v)).erase (Key.mapName (liftName 0) z)) p) :
+    (Δ.erase z).lookup e = some c ∧ T (Context.lift 0 ((Δ.erase z).insert e v)) p := by
+  rw [← Context.lift_erase 0 (Finmap.mem_insert.mpr (Or.inr hm))] at hp
+  exact erase_outName (T := fun Γ => T (Context.lift 0 Γ)) hc hz hp
 
 private theorem erase_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
     {c : Capability} {t s : Protocol} {p : Proc}
@@ -70,22 +58,15 @@ private theorem erase_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
   · rw [Context.erase_insert_ne hez, Finmap.erase_erase] at hp
     exact hp
 
-private theorem erase_inpEndpoint {n k : Nat} {Δ : Context} {e z : Key}
-    {c : Capability} {r : Role} {t s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvEndpoint r k t s)
-    (ha : e.name.ClosedAt n) (hz : z.name ≠ e.name) (hm : z ∈ Δ)
-    (hp : HasType (n + 1)
-      (((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert ⟨.var 0, r⟩ ⟨k, t⟩).erase
-        (Key.mapName (liftName 0) z)) p) :
-    HasType n (Δ.erase z) (.inp e.name p) := by
-  have hez : e ≠ z := fun h => hz (congrArg Key.name h.symm)
-  refine HasType.inpEndpoint ?_ hs ha ?_
-  · rw [Finmap.lookup_erase_ne hez]
-    exact hc
-  · rw [Context.erase_insert_ne (Key.lift_ne_bound z r).symm,
-      ← Context.lift_erase 0 (Finmap.mem_insert.mpr (Or.inr hm)),
-      Context.erase_insert_ne hez] at hp
-    exact hp
+theorem erase_inpEndpoint {T : Context → Proc → Prop} {p : Proc}
+    {Δ : Context} {e z : Key} {c v w : Capability} {r : Role}
+    (hc : Δ.lookup e = some c) (hz : z.name ≠ e.name) (hm : z ∈ Δ)
+    (hp : T (((Context.lift 0 (Δ.insert e v)).insert ⟨.var 0, r⟩ w).erase
+      (Key.mapName (liftName 0) z)) p) :
+    (Δ.erase z).lookup e = some c ∧
+      T ((Context.lift 0 ((Δ.erase z).insert e v)).insert ⟨.var 0, r⟩ w) p := by
+  rw [Context.erase_insert_ne (Key.lift_ne_bound z r).symm] at hp
+  exact erase_inpName (T := fun Γ => T (Γ.insert ⟨.var 0, r⟩ w)) hc hz hm hp
 
 /-- A role can be erased when its physical name is absent from every
 subject, payload and binder-adjusted continuation position of the typed term. -/
@@ -96,17 +77,20 @@ theorem HasType.erase_nameAbsent {n : Nat} {Δ : Context} {p : Proc}
   | nil hc hs =>
     exact HasType.nil hc.erase (fun e he => hs e (Finmap.mem_erase.mp he).2)
   | outName hc hs ha hb hp ih =>
-    exact erase_outName hc hs ha hb hab.1 (ih hab.2.2)
+    obtain ⟨hc', hp'⟩ := erase_outName hc hab.1 (ih hab.2.2)
+    exact HasType.outName hc' hs ha hb hp'
   | @inpName n Δ e c s p hc hs ha hp ih =>
     by_cases hm : z ∈ Δ
-    · exact erase_inpName hc hs ha hab.1 hm (ih hab.2)
+    · obtain ⟨hc', hp'⟩ := erase_inpName hc hab.1 hm (ih hab.2)
+      exact HasType.inpName hc' hs ha hp'
     · rw [Context.erase_of_notMem hm]
       exact HasType.inpName hc hs ha hp
   | outEndpoint hc hs hd hne ha hb hp ih =>
     exact erase_outEndpoint hc hs hd hne ha hb hab.1 hab.2.1 (ih hab.2.2)
   | @inpEndpoint n Δ e c r k t s p hc hs ha hp ih =>
     by_cases hm : z ∈ Δ
-    · exact erase_inpEndpoint hc hs ha hab.1 hm (ih hab.2)
+    · obtain ⟨hc', hp'⟩ := erase_inpEndpoint hc hab.1 hm (ih hab.2)
+      exact HasType.inpEndpoint hc' hs ha hp'
     · rw [Context.erase_of_notMem hm]
       exact HasType.inpEndpoint hc hs ha hp
   | @par n Δ Θ p q hd hp hq ihp ihq =>

@@ -23,18 +23,13 @@ The extremizing transforms are exactly $F(s)=\omega\sqrt{2\Re z}\,B(s)/(s+\bar z
 
 ## Proof depends on
 
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Projected kernel for Laplace transforms with prescribed zeros](kernel-for-laplace-transforms-with-prescribed-zeros.md), for the function $r_z$ with $F(z)=\langle r_z,f\rangle$ for all admissible $f$, its transform and its norm
+- [Largest value of an inner product on the unit ball of a subspace](../../../hilbert-spaces/largest-value-of-an-inner-product-on-the-unit-ball-of-a-subspace.md), for the maximum and the extremizers
+- [Laplace transform of square-integrable inputs](../../integral-transforms/laplace-transform/laplace-transform-of-square-integrable-inputs.md), for the derivatives $F^{(k)}(a_j)$
 
 ## Expansion
 
-A good expansion links:
-
-- Holomorphy for square-integrable inputs: for $f\in L^2(0,\infty)$, $F$ is holomorphic on $\Re s>0$ and $F^{(k)}(s)=\int_0^\infty(-t)^ke^{-st}f(t)\,dt$.
-- The evaluation kernel: $F(z)=\langle e^{-\bar z t},f\rangle$ in $L^2(0,\infty)$, and $\|e^{-\bar z t}\|_2^2=1/(2\Re z)$.
-- Transforms of the kernel functions: the Laplace transform of $t^ke^{-\bar a t}$ is $k!/(s+\bar a)^{k+1}$ for $\Re a>0$.
-- Extremal vectors in a Hilbert space: for $r\ne0$ in a subspace $S$, the maximum of $|\langle r,f\rangle|$ over the unit ball of $S$ is $\|r\|$, attained exactly at the unimodular multiples of $r/\|r\|$.
-- [Partial fraction decomposition over $\mathbb{C}$](../../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md)
-- [Holomorphy of the Laplace transform under an exponential bound](../../integral-transforms/laplace-transform/differentiable-on-laplace-of-norm-le-exp.md)
+The steps of the proof have pages, listed above. It remains to look for a published form of the maximum for prescribed zeros with multiplicity, and to compare the statement and the extremizers with it.
 
 ## Sources
 

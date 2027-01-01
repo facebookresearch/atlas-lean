@@ -234,6 +234,15 @@ private def rowOK (i : Fin 4) (y : ℕ) : Prop :=
   (List.range (2 * B i + 1)).all (fun a ↦ okPt i ((a : ℤ) - (B i : ℤ)) y) = true ∧
     rowD i y = sub (off i + y)
 
+/-- If `r` holds on each pair of rows starting at an even index through `bound` (with
+only the first row checked in a final singleton), then it holds at any `n ≤ bound`. -/
+private theorem rowOfPairs (r : ℕ → Prop) {n bound : ℕ} (hn : n ≤ bound)
+    (pairs : List.Forall (fun b ↦ ∀ t : Fin (min 2 (bound + 1 - 2 * b)), r (2 * b + t.val))
+      (List.range (bound / 2 + 1))) : r n := by
+  have h := List.forall_iff_forall_mem.mp pairs (n / 2) (List.mem_range.mpr (by omega))
+  have ht : n % 2 < min 2 (bound + 1 - 2 * (n / 2)) := by omega
+  simpa only [Nat.div_add_mod] using h ⟨n % 2, ht⟩
+
 private def r0 (y : ℕ) : Prop :=
   rowOK 0 y
 
@@ -274,29 +283,9 @@ private theorem ck0C16 : ∀ t : Fin 2, r0 (32 + t.val) := by unfold r0 rowOK; d
 private theorem ck0C17 : ∀ t : Fin 2, r0 (34 + t.val) := by unfold r0 rowOK; decide +kernel
 
 private theorem ck0 (n : ℕ) (hn : n ≤ 35) : r0 n := by
-  let b : Fin 18 := ⟨n / 2, by omega⟩; let t : Fin 2 := Fin.ofNat 2 n;
-  have h : ∀ b : Fin 18, r0 (2 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact ck0C0 t
-    · exact ck0C1 t
-    · exact ck0C2 t
-    · exact ck0C3 t
-    · exact ck0C4 t
-    · exact ck0C5 t
-    · exact ck0C6 t
-    · exact ck0C7 t
-    · exact ck0C8 t
-    · exact ck0C9 t
-    · exact ck0C10 t
-    · exact ck0C11 t
-    · exact ck0C12 t
-    · exact ck0C13 t
-    · exact ck0C14 t
-    · exact ck0C15 t
-    · exact ck0C16 t
-    · exact ck0C17 t
-  have e : 2 * b.val + t.val = n := by change 2 * (n / 2) + n % 2 = n; omega
-  exact e ▸ h b
+  exact rowOfPairs r0 hn
+    ⟨ck0C0, ck0C1, ck0C2, ck0C3, ck0C4, ck0C5, ck0C6, ck0C7, ck0C8, ck0C9, ck0C10, ck0C11,
+      ck0C12, ck0C13, ck0C14, ck0C15, ck0C16, ck0C17⟩
 
 private def r1 (y : ℕ) : Prop :=
   rowOK 1 y
@@ -374,49 +363,11 @@ private theorem ck1C34 : ∀ t : Fin 2, r1 (68 + t.val) := by unfold r1 rowOK; d
 private theorem ck1C35 : ∀ t : Fin 1, r1 (70 + t.val) := by unfold r1 rowOK; decide +kernel
 
 private theorem ck1 (n : ℕ) (hn : n ≤ 70) : r1 n := by
-  by_cases high : 70 ≤ n
-  · let t : Fin 1 := ⟨n - 70, by omega⟩; have e : 70 + t.val = n := by dsimp [t]; omega
-    exact e ▸ ck1C35 t
-  let b : Fin 35 := ⟨n / 2, by omega⟩; let t : Fin 2 := Fin.ofNat 2 n;
-  have h : ∀ b : Fin 35, r1 (2 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact ck1C0 t
-    · exact ck1C1 t
-    · exact ck1C2 t
-    · exact ck1C3 t
-    · exact ck1C4 t
-    · exact ck1C5 t
-    · exact ck1C6 t
-    · exact ck1C7 t
-    · exact ck1C8 t
-    · exact ck1C9 t
-    · exact ck1C10 t
-    · exact ck1C11 t
-    · exact ck1C12 t
-    · exact ck1C13 t
-    · exact ck1C14 t
-    · exact ck1C15 t
-    · exact ck1C16 t
-    · exact ck1C17 t
-    · exact ck1C18 t
-    · exact ck1C19 t
-    · exact ck1C20 t
-    · exact ck1C21 t
-    · exact ck1C22 t
-    · exact ck1C23 t
-    · exact ck1C24 t
-    · exact ck1C25 t
-    · exact ck1C26 t
-    · exact ck1C27 t
-    · exact ck1C28 t
-    · exact ck1C29 t
-    · exact ck1C30 t
-    · exact ck1C31 t
-    · exact ck1C32 t
-    · exact ck1C33 t
-    · exact ck1C34 t
-  have e : 2 * b.val + t.val = n := by change 2 * (n / 2) + n % 2 = n; omega
-  exact e ▸ h b
+  exact rowOfPairs r1 hn
+    ⟨ck1C0, ck1C1, ck1C2, ck1C3, ck1C4, ck1C5, ck1C6, ck1C7, ck1C8, ck1C9, ck1C10, ck1C11,
+      ck1C12, ck1C13, ck1C14, ck1C15, ck1C16, ck1C17, ck1C18, ck1C19, ck1C20, ck1C21, ck1C22,
+      ck1C23, ck1C24, ck1C25, ck1C26, ck1C27, ck1C28, ck1C29, ck1C30, ck1C31, ck1C32, ck1C33,
+      ck1C34, ck1C35⟩
 
 private def r2 (y : ℕ) : Prop :=
   rowOK 2 y
@@ -564,84 +515,14 @@ private theorem ck2C69 : ∀ t : Fin 2, r2 (138 + t.val) := by unfold r2 rowOK; 
 private theorem ck2C70 : ∀ t : Fin 1, r2 (140 + t.val) := by unfold r2 rowOK; decide +kernel
 
 private theorem ck2 (n : ℕ) (hn : n ≤ 140) : r2 n := by
-  by_cases high : 140 ≤ n
-  · let t : Fin 1 := ⟨n - 140, by omega⟩; have e : 140 + t.val = n := by dsimp [t]; omega
-    exact e ▸ ck2C70 t
-  let b : Fin 70 := ⟨n / 2, by omega⟩; let t : Fin 2 := Fin.ofNat 2 n;
-  have h : ∀ b : Fin 70, r2 (2 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact ck2C0 t
-    · exact ck2C1 t
-    · exact ck2C2 t
-    · exact ck2C3 t
-    · exact ck2C4 t
-    · exact ck2C5 t
-    · exact ck2C6 t
-    · exact ck2C7 t
-    · exact ck2C8 t
-    · exact ck2C9 t
-    · exact ck2C10 t
-    · exact ck2C11 t
-    · exact ck2C12 t
-    · exact ck2C13 t
-    · exact ck2C14 t
-    · exact ck2C15 t
-    · exact ck2C16 t
-    · exact ck2C17 t
-    · exact ck2C18 t
-    · exact ck2C19 t
-    · exact ck2C20 t
-    · exact ck2C21 t
-    · exact ck2C22 t
-    · exact ck2C23 t
-    · exact ck2C24 t
-    · exact ck2C25 t
-    · exact ck2C26 t
-    · exact ck2C27 t
-    · exact ck2C28 t
-    · exact ck2C29 t
-    · exact ck2C30 t
-    · exact ck2C31 t
-    · exact ck2C32 t
-    · exact ck2C33 t
-    · exact ck2C34 t
-    · exact ck2C35 t
-    · exact ck2C36 t
-    · exact ck2C37 t
-    · exact ck2C38 t
-    · exact ck2C39 t
-    · exact ck2C40 t
-    · exact ck2C41 t
-    · exact ck2C42 t
-    · exact ck2C43 t
-    · exact ck2C44 t
-    · exact ck2C45 t
-    · exact ck2C46 t
-    · exact ck2C47 t
-    · exact ck2C48 t
-    · exact ck2C49 t
-    · exact ck2C50 t
-    · exact ck2C51 t
-    · exact ck2C52 t
-    · exact ck2C53 t
-    · exact ck2C54 t
-    · exact ck2C55 t
-    · exact ck2C56 t
-    · exact ck2C57 t
-    · exact ck2C58 t
-    · exact ck2C59 t
-    · exact ck2C60 t
-    · exact ck2C61 t
-    · exact ck2C62 t
-    · exact ck2C63 t
-    · exact ck2C64 t
-    · exact ck2C65 t
-    · exact ck2C66 t
-    · exact ck2C67 t
-    · exact ck2C68 t
-    · exact ck2C69 t
-  have e : 2 * b.val + t.val = n := by change 2 * (n / 2) + n % 2 = n; omega
-  exact e ▸ h b
+  exact rowOfPairs r2 hn
+    ⟨ck2C0, ck2C1, ck2C2, ck2C3, ck2C4, ck2C5, ck2C6, ck2C7, ck2C8, ck2C9, ck2C10, ck2C11,
+      ck2C12, ck2C13, ck2C14, ck2C15, ck2C16, ck2C17, ck2C18, ck2C19, ck2C20, ck2C21, ck2C22,
+      ck2C23, ck2C24, ck2C25, ck2C26, ck2C27, ck2C28, ck2C29, ck2C30, ck2C31, ck2C32, ck2C33,
+      ck2C34, ck2C35, ck2C36, ck2C37, ck2C38, ck2C39, ck2C40, ck2C41, ck2C42, ck2C43, ck2C44,
+      ck2C45, ck2C46, ck2C47, ck2C48, ck2C49, ck2C50, ck2C51, ck2C52, ck2C53, ck2C54, ck2C55,
+      ck2C56, ck2C57, ck2C58, ck2C59, ck2C60, ck2C61, ck2C62, ck2C63, ck2C64, ck2C65, ck2C66,
+      ck2C67, ck2C68, ck2C69, ck2C70⟩
 
 private def r3 (y : ℕ) : Prop :=
   rowOK 3 y
@@ -929,154 +810,21 @@ private theorem ck3C139 : ∀ t : Fin 2, r3 (278 + t.val) := by unfold r3 rowOK;
 private theorem ck3C140 : ∀ t : Fin 1, r3 (280 + t.val) := by unfold r3 rowOK; decide +kernel
 
 private theorem ck3 (n : ℕ) (hn : n ≤ 280) : r3 n := by
-  by_cases high : 280 ≤ n
-  · let t : Fin 1 := ⟨n - 280, by omega⟩; have e : 280 + t.val = n := by dsimp [t]; omega
-    exact e ▸ ck3C140 t
-  let b : Fin 140 := ⟨n / 2, by omega⟩; let t : Fin 2 := Fin.ofNat 2 n;
-  have h : ∀ b : Fin 140, r3 (2 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact ck3C0 t
-    · exact ck3C1 t
-    · exact ck3C2 t
-    · exact ck3C3 t
-    · exact ck3C4 t
-    · exact ck3C5 t
-    · exact ck3C6 t
-    · exact ck3C7 t
-    · exact ck3C8 t
-    · exact ck3C9 t
-    · exact ck3C10 t
-    · exact ck3C11 t
-    · exact ck3C12 t
-    · exact ck3C13 t
-    · exact ck3C14 t
-    · exact ck3C15 t
-    · exact ck3C16 t
-    · exact ck3C17 t
-    · exact ck3C18 t
-    · exact ck3C19 t
-    · exact ck3C20 t
-    · exact ck3C21 t
-    · exact ck3C22 t
-    · exact ck3C23 t
-    · exact ck3C24 t
-    · exact ck3C25 t
-    · exact ck3C26 t
-    · exact ck3C27 t
-    · exact ck3C28 t
-    · exact ck3C29 t
-    · exact ck3C30 t
-    · exact ck3C31 t
-    · exact ck3C32 t
-    · exact ck3C33 t
-    · exact ck3C34 t
-    · exact ck3C35 t
-    · exact ck3C36 t
-    · exact ck3C37 t
-    · exact ck3C38 t
-    · exact ck3C39 t
-    · exact ck3C40 t
-    · exact ck3C41 t
-    · exact ck3C42 t
-    · exact ck3C43 t
-    · exact ck3C44 t
-    · exact ck3C45 t
-    · exact ck3C46 t
-    · exact ck3C47 t
-    · exact ck3C48 t
-    · exact ck3C49 t
-    · exact ck3C50 t
-    · exact ck3C51 t
-    · exact ck3C52 t
-    · exact ck3C53 t
-    · exact ck3C54 t
-    · exact ck3C55 t
-    · exact ck3C56 t
-    · exact ck3C57 t
-    · exact ck3C58 t
-    · exact ck3C59 t
-    · exact ck3C60 t
-    · exact ck3C61 t
-    · exact ck3C62 t
-    · exact ck3C63 t
-    · exact ck3C64 t
-    · exact ck3C65 t
-    · exact ck3C66 t
-    · exact ck3C67 t
-    · exact ck3C68 t
-    · exact ck3C69 t
-    · exact ck3C70 t
-    · exact ck3C71 t
-    · exact ck3C72 t
-    · exact ck3C73 t
-    · exact ck3C74 t
-    · exact ck3C75 t
-    · exact ck3C76 t
-    · exact ck3C77 t
-    · exact ck3C78 t
-    · exact ck3C79 t
-    · exact ck3C80 t
-    · exact ck3C81 t
-    · exact ck3C82 t
-    · exact ck3C83 t
-    · exact ck3C84 t
-    · exact ck3C85 t
-    · exact ck3C86 t
-    · exact ck3C87 t
-    · exact ck3C88 t
-    · exact ck3C89 t
-    · exact ck3C90 t
-    · exact ck3C91 t
-    · exact ck3C92 t
-    · exact ck3C93 t
-    · exact ck3C94 t
-    · exact ck3C95 t
-    · exact ck3C96 t
-    · exact ck3C97 t
-    · exact ck3C98 t
-    · exact ck3C99 t
-    · exact ck3C100 t
-    · exact ck3C101 t
-    · exact ck3C102 t
-    · exact ck3C103 t
-    · exact ck3C104 t
-    · exact ck3C105 t
-    · exact ck3C106 t
-    · exact ck3C107 t
-    · exact ck3C108 t
-    · exact ck3C109 t
-    · exact ck3C110 t
-    · exact ck3C111 t
-    · exact ck3C112 t
-    · exact ck3C113 t
-    · exact ck3C114 t
-    · exact ck3C115 t
-    · exact ck3C116 t
-    · exact ck3C117 t
-    · exact ck3C118 t
-    · exact ck3C119 t
-    · exact ck3C120 t
-    · exact ck3C121 t
-    · exact ck3C122 t
-    · exact ck3C123 t
-    · exact ck3C124 t
-    · exact ck3C125 t
-    · exact ck3C126 t
-    · exact ck3C127 t
-    · exact ck3C128 t
-    · exact ck3C129 t
-    · exact ck3C130 t
-    · exact ck3C131 t
-    · exact ck3C132 t
-    · exact ck3C133 t
-    · exact ck3C134 t
-    · exact ck3C135 t
-    · exact ck3C136 t
-    · exact ck3C137 t
-    · exact ck3C138 t
-    · exact ck3C139 t
-  have e : 2 * b.val + t.val = n := by change 2 * (n / 2) + n % 2 = n; omega
-  exact e ▸ h b
+  exact rowOfPairs r3 hn
+    ⟨ck3C0, ck3C1, ck3C2, ck3C3, ck3C4, ck3C5, ck3C6, ck3C7, ck3C8, ck3C9, ck3C10, ck3C11,
+      ck3C12, ck3C13, ck3C14, ck3C15, ck3C16, ck3C17, ck3C18, ck3C19, ck3C20, ck3C21, ck3C22,
+      ck3C23, ck3C24, ck3C25, ck3C26, ck3C27, ck3C28, ck3C29, ck3C30, ck3C31, ck3C32, ck3C33,
+      ck3C34, ck3C35, ck3C36, ck3C37, ck3C38, ck3C39, ck3C40, ck3C41, ck3C42, ck3C43, ck3C44,
+      ck3C45, ck3C46, ck3C47, ck3C48, ck3C49, ck3C50, ck3C51, ck3C52, ck3C53, ck3C54, ck3C55,
+      ck3C56, ck3C57, ck3C58, ck3C59, ck3C60, ck3C61, ck3C62, ck3C63, ck3C64, ck3C65, ck3C66,
+      ck3C67, ck3C68, ck3C69, ck3C70, ck3C71, ck3C72, ck3C73, ck3C74, ck3C75, ck3C76, ck3C77,
+      ck3C78, ck3C79, ck3C80, ck3C81, ck3C82, ck3C83, ck3C84, ck3C85, ck3C86, ck3C87, ck3C88,
+      ck3C89, ck3C90, ck3C91, ck3C92, ck3C93, ck3C94, ck3C95, ck3C96, ck3C97, ck3C98, ck3C99,
+      ck3C100, ck3C101, ck3C102, ck3C103, ck3C104, ck3C105, ck3C106, ck3C107, ck3C108, ck3C109,
+      ck3C110, ck3C111, ck3C112, ck3C113, ck3C114, ck3C115, ck3C116, ck3C117, ck3C118, ck3C119,
+      ck3C120, ck3C121, ck3C122, ck3C123, ck3C124, ck3C125, ck3C126, ck3C127, ck3C128, ck3C129,
+      ck3C130, ck3C131, ck3C132, ck3C133, ck3C134, ck3C135, ck3C136, ck3C137, ck3C138, ck3C139,
+      ck3C140⟩
 
 private theorem rowV (i : Fin 4) (y : ℕ) (hy : y ≤ B i) : rowOK i y := by
   fin_cases i

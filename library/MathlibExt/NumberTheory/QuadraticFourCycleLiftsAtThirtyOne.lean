@@ -574,175 +574,69 @@ private theorem checkCC159 : ∀ t : Fin 6, rowC (954 + t.val) := by unfold rowC
 
 private theorem checkCC160 : ∀ t : Fin 1, rowC (960 + t.val) := by unfold rowC; decide +kernel
 
+/-- If every row of each of `k` consecutive blocks of width `w` starting at `a` satisfies
+`rowC`, then so does every row in their combined range. -/
+private theorem checkBlocks {a k w : ℕ}
+    (h : ∀ b : Fin k, ∀ t : Fin w, rowC (a + w * b.val + t.val))
+    (i : Fin (k * w)) : rowC (a + i.val) := by
+  rw [← Nat.div_add_mod i.val w, ← Nat.add_assoc]
+  exact h i.divNat i.modNat
+
+/-- Five six-row certificates starting at `a`, `a + 6`, `a + 12`, `a + 18` and `a + 24`
+certify all thirty rows starting at `a`. -/
+private theorem checkThirty {a : ℕ} (h₀ : ∀ t : Fin 6, rowC (a + t.val))
+    (h₁ : ∀ t : Fin 6, rowC (a + 6 + t.val)) (h₂ : ∀ t : Fin 6, rowC (a + 12 + t.val))
+    (h₃ : ∀ t : Fin 6, rowC (a + 18 + t.val)) (h₄ : ∀ t : Fin 6, rowC (a + 24 + t.val)) :
+    ∀ i : Fin 30, rowC (a + i.val) := by
+  apply checkBlocks (k := 5) (w := 6)
+  intro b
+  fin_cases b
+  · exact h₀
+  · exact h₁
+  · exact h₂
+  · exact h₃
+  · exact h₄
+
 private theorem checkC (n : ℕ) (hn : n ≤ 960) : rowC n := by
-  by_cases high : 960 ≤ n
-  · let t : Fin 1 := ⟨n - 960, by omega⟩; have e : 960 + t.val = n := by dsimp [t]; omega
-    exact e ▸ checkCC160 t
-  let b : Fin 160 := ⟨n / 6, by omega⟩; let t : Fin 6 := Fin.ofNat 6 n;
-  have h : ∀ b : Fin 160, rowC (6 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact checkCC0 t
-    · exact checkCC1 t
-    · exact checkCC2 t
-    · exact checkCC3 t
-    · exact checkCC4 t
-    · exact checkCC5 t
-    · exact checkCC6 t
-    · exact checkCC7 t
-    · exact checkCC8 t
-    · exact checkCC9 t
-    · exact checkCC10 t
-    · exact checkCC11 t
-    · exact checkCC12 t
-    · exact checkCC13 t
-    · exact checkCC14 t
-    · exact checkCC15 t
-    · exact checkCC16 t
-    · exact checkCC17 t
-    · exact checkCC18 t
-    · exact checkCC19 t
-    · exact checkCC20 t
-    · exact checkCC21 t
-    · exact checkCC22 t
-    · exact checkCC23 t
-    · exact checkCC24 t
-    · exact checkCC25 t
-    · exact checkCC26 t
-    · exact checkCC27 t
-    · exact checkCC28 t
-    · exact checkCC29 t
-    · exact checkCC30 t
-    · exact checkCC31 t
-    · exact checkCC32 t
-    · exact checkCC33 t
-    · exact checkCC34 t
-    · exact checkCC35 t
-    · exact checkCC36 t
-    · exact checkCC37 t
-    · exact checkCC38 t
-    · exact checkCC39 t
-    · exact checkCC40 t
-    · exact checkCC41 t
-    · exact checkCC42 t
-    · exact checkCC43 t
-    · exact checkCC44 t
-    · exact checkCC45 t
-    · exact checkCC46 t
-    · exact checkCC47 t
-    · exact checkCC48 t
-    · exact checkCC49 t
-    · exact checkCC50 t
-    · exact checkCC51 t
-    · exact checkCC52 t
-    · exact checkCC53 t
-    · exact checkCC54 t
-    · exact checkCC55 t
-    · exact checkCC56 t
-    · exact checkCC57 t
-    · exact checkCC58 t
-    · exact checkCC59 t
-    · exact checkCC60 t
-    · exact checkCC61 t
-    · exact checkCC62 t
-    · exact checkCC63 t
-    · exact checkCC64 t
-    · exact checkCC65 t
-    · exact checkCC66 t
-    · exact checkCC67 t
-    · exact checkCC68 t
-    · exact checkCC69 t
-    · exact checkCC70 t
-    · exact checkCC71 t
-    · exact checkCC72 t
-    · exact checkCC73 t
-    · exact checkCC74 t
-    · exact checkCC75 t
-    · exact checkCC76 t
-    · exact checkCC77 t
-    · exact checkCC78 t
-    · exact checkCC79 t
-    · exact checkCC80 t
-    · exact checkCC81 t
-    · exact checkCC82 t
-    · exact checkCC83 t
-    · exact checkCC84 t
-    · exact checkCC85 t
-    · exact checkCC86 t
-    · exact checkCC87 t
-    · exact checkCC88 t
-    · exact checkCC89 t
-    · exact checkCC90 t
-    · exact checkCC91 t
-    · exact checkCC92 t
-    · exact checkCC93 t
-    · exact checkCC94 t
-    · exact checkCC95 t
-    · exact checkCC96 t
-    · exact checkCC97 t
-    · exact checkCC98 t
-    · exact checkCC99 t
-    · exact checkCC100 t
-    · exact checkCC101 t
-    · exact checkCC102 t
-    · exact checkCC103 t
-    · exact checkCC104 t
-    · exact checkCC105 t
-    · exact checkCC106 t
-    · exact checkCC107 t
-    · exact checkCC108 t
-    · exact checkCC109 t
-    · exact checkCC110 t
-    · exact checkCC111 t
-    · exact checkCC112 t
-    · exact checkCC113 t
-    · exact checkCC114 t
-    · exact checkCC115 t
-    · exact checkCC116 t
-    · exact checkCC117 t
-    · exact checkCC118 t
-    · exact checkCC119 t
-    · exact checkCC120 t
-    · exact checkCC121 t
-    · exact checkCC122 t
-    · exact checkCC123 t
-    · exact checkCC124 t
-    · exact checkCC125 t
-    · exact checkCC126 t
-    · exact checkCC127 t
-    · exact checkCC128 t
-    · exact checkCC129 t
-    · exact checkCC130 t
-    · exact checkCC131 t
-    · exact checkCC132 t
-    · exact checkCC133 t
-    · exact checkCC134 t
-    · exact checkCC135 t
-    · exact checkCC136 t
-    · exact checkCC137 t
-    · exact checkCC138 t
-    · exact checkCC139 t
-    · exact checkCC140 t
-    · exact checkCC141 t
-    · exact checkCC142 t
-    · exact checkCC143 t
-    · exact checkCC144 t
-    · exact checkCC145 t
-    · exact checkCC146 t
-    · exact checkCC147 t
-    · exact checkCC148 t
-    · exact checkCC149 t
-    · exact checkCC150 t
-    · exact checkCC151 t
-    · exact checkCC152 t
-    · exact checkCC153 t
-    · exact checkCC154 t
-    · exact checkCC155 t
-    · exact checkCC156 t
-    · exact checkCC157 t
-    · exact checkCC158 t
-    · exact checkCC159 t
-  have e : 6 * b.val + t.val = n := by change 6 * (n / 6) + n % 6 = n; omega
-  exact e ▸ h b
+  have h : ∀ b : Fin 32, ∀ t : Fin 30, rowC (0 + 30 * b.val + t.val) := by
+    intro b
+    fin_cases b
+    · exact checkThirty checkCC0 checkCC1 checkCC2 checkCC3 checkCC4
+    · exact checkThirty checkCC5 checkCC6 checkCC7 checkCC8 checkCC9
+    · exact checkThirty checkCC10 checkCC11 checkCC12 checkCC13 checkCC14
+    · exact checkThirty checkCC15 checkCC16 checkCC17 checkCC18 checkCC19
+    · exact checkThirty checkCC20 checkCC21 checkCC22 checkCC23 checkCC24
+    · exact checkThirty checkCC25 checkCC26 checkCC27 checkCC28 checkCC29
+    · exact checkThirty checkCC30 checkCC31 checkCC32 checkCC33 checkCC34
+    · exact checkThirty checkCC35 checkCC36 checkCC37 checkCC38 checkCC39
+    · exact checkThirty checkCC40 checkCC41 checkCC42 checkCC43 checkCC44
+    · exact checkThirty checkCC45 checkCC46 checkCC47 checkCC48 checkCC49
+    · exact checkThirty checkCC50 checkCC51 checkCC52 checkCC53 checkCC54
+    · exact checkThirty checkCC55 checkCC56 checkCC57 checkCC58 checkCC59
+    · exact checkThirty checkCC60 checkCC61 checkCC62 checkCC63 checkCC64
+    · exact checkThirty checkCC65 checkCC66 checkCC67 checkCC68 checkCC69
+    · exact checkThirty checkCC70 checkCC71 checkCC72 checkCC73 checkCC74
+    · exact checkThirty checkCC75 checkCC76 checkCC77 checkCC78 checkCC79
+    · exact checkThirty checkCC80 checkCC81 checkCC82 checkCC83 checkCC84
+    · exact checkThirty checkCC85 checkCC86 checkCC87 checkCC88 checkCC89
+    · exact checkThirty checkCC90 checkCC91 checkCC92 checkCC93 checkCC94
+    · exact checkThirty checkCC95 checkCC96 checkCC97 checkCC98 checkCC99
+    · exact checkThirty checkCC100 checkCC101 checkCC102 checkCC103 checkCC104
+    · exact checkThirty checkCC105 checkCC106 checkCC107 checkCC108 checkCC109
+    · exact checkThirty checkCC110 checkCC111 checkCC112 checkCC113 checkCC114
+    · exact checkThirty checkCC115 checkCC116 checkCC117 checkCC118 checkCC119
+    · exact checkThirty checkCC120 checkCC121 checkCC122 checkCC123 checkCC124
+    · exact checkThirty checkCC125 checkCC126 checkCC127 checkCC128 checkCC129
+    · exact checkThirty checkCC130 checkCC131 checkCC132 checkCC133 checkCC134
+    · exact checkThirty checkCC135 checkCC136 checkCC137 checkCC138 checkCC139
+    · exact checkThirty checkCC140 checkCC141 checkCC142 checkCC143 checkCC144
+    · exact checkThirty checkCC145 checkCC146 checkCC147 checkCC148 checkCC149
+    · exact checkThirty checkCC150 checkCC151 checkCC152 checkCC153 checkCC154
+    · exact checkThirty checkCC155 checkCC156 checkCC157 checkCC158 checkCC159
+  have rows : ∀ i : Fin 960, rowC i.val := by
+    simpa only [Nat.zero_add] using checkBlocks h
+  exact Fin.addCases (m := 960) (n := 1) (motive := fun i ↦ rowC i.val) rows checkCC160
+    ⟨n, Nat.lt_succ_of_le hn⟩
 
 private theorem pointC (C : Fin 961) (x : Fin 31) (h : basePt (C.val % 31) x = true) :
     if mult (C.val % 31) x = 1 then

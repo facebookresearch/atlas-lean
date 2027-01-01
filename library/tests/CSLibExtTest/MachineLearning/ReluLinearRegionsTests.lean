@@ -143,8 +143,8 @@ example : ¬ ActPatternConstOn widths1 reluNet 1 Set.univ := by
 /-- `relu_linear_regions_le` bounds the regions of `reluNet` with one hidden layer by
 `∑_{j ≤ 1} C(1, j) = 2`, and the two half-lines attain the bound. -/
 example : {S | IsLinearRegion widths1 reluNet 1 S}.ncard = 2 := by
-  obtain ⟨⟨hfin, hle⟩, -, -⟩ := relu_linear_regions_le widths1 reluNet 1 le_rfl le_rfl
-    (fun _ _ => le_rfl) (isReluNetUpTo_reluNet 1)
+  obtain ⟨⟨hfin, hle⟩, -, -⟩ := relu_linear_regions_le widths1 reluNet 1
+    (isReluNetUpTo_reluNet 1)
   have hbound : ∏ ℓ ∈ Finset.Icc 1 1,
       ∑ j ∈ Finset.range (bottleneckDim widths1 ℓ + 1), Nat.choose (widths1 ℓ) j = 2 := by
     decide

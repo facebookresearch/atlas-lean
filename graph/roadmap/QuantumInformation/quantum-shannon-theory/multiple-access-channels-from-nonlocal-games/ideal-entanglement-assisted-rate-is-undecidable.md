@@ -10,7 +10,7 @@ $$
 
 Let $N_{G_{\mathrm{LS}}}$ be the [multiple access channel of this game](multiple-access-channel-of-a-nonlocal-game.md). It is undecidable to determine, given $A$ and $b$, whether the rate pair $(\log m, \log n)$ belongs to the [entanglement-assisted achievable rate region](entanglement-assisted-rate-region-of-a-multiple-access-channel.md) $\mathcal{C}^{(1)}_{\mathrm{EA}}(N_{G_{\mathrm{LS}}})$ (Proposition 8 of the source).
 
-Every question pair is asked: Alice receives an equation $i$ and answers a full assignment $y$ satisfying it, Bob receives a variable $j$ and answers a bit, and they win automatically when $x_j$ does not occur in equation $i$. This is the game of Appendix D of the source; the Cleve–Mittal game on [linear constraint system games](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/linear-constraint-system-games.md) instead lets Alice answer only the variables of her equation and asks only pairs with $j \in V_i$. The region $\mathcal{C}^{(1)}_{\mathrm{EA}}$ is the union over all finite local dimensions $d$, not its closure. For the particular game of Slofstra and Vidick, the source shows that the $d$-assisted regions come arbitrarily close to $(\log m, \log n)$ as $d \to \infty$ but never contain it for finite $d$ (Propositions 5 and 6 and Corollary 7 of the source).
+Every question pair is asked: Alice receives an equation $i$ and answers a full assignment $y$ satisfying it, Bob receives a variable $j$ and answers a bit, and they win automatically when $x_j$ does not occur in equation $i$.
 
 ## Depends on
 
@@ -21,13 +21,18 @@ Every question pair is asked: Alice receives an equation $i$ and answers a full 
 
 ## Proof depends on
 
-None.
+- [Perfect play of linear system games in the quantum-approximate and finite-dimensional models is undecidable](../../quantum-foundations/tsirelson-problem-and-connes-embedding/perfect-play-in-c-qa-and-c-q-is-undecidable.md) (cited in the proof of Proposition 8 as Corollary 1.3 of Slofstra's paper)
+- [Sum-rate bound for a game channel from the uniform winning probability](sum-rate-bound-from-the-winning-probability.md) (Proposition 3, cited in the proof of Proposition 8)
 
 ## Expansion
 
-A good expansion links pages for two results the proof uses: Slofstra's theorem that it is undecidable whether a linear system game has a perfect strategy in the set of finite-dimensional quantum correlations (Corollary 4 of "The set of quantum correlations is not closed", *Forum of Mathematics, Pi* 7, e1, 2019, doi:10.1017/fmp.2018.3, which is Corollary 1.4 of arXiv:1703.08618v2 and which the source cites as Corollary 1.3), and the bound on the sum rate in terms of the winning probability (Proposition 3 of the source). If a perfect finite-dimensional strategy exists, the senders draw the questions uniformly at random, answer with the perfect strategy, and always produce a winning input, so the channel reveals both questions and the pair $(\log m, \log n)$ is achieved. If none exists and $mn \ge 2$, the winning probability of every strategy of local dimension $d$ is below 1, and Proposition 3 keeps the sum rate of $\mathcal{C}^{(1)}_{\mathrm{EA},d}$ bounded away from $\log m + \log n$ for every finite $d$, so the pair lies outside the union. Hence, for $mn \ge 2$, the pair belongs to the region exactly when the game has a perfect finite-dimensional strategy. For $m = n = 1$ the channel has a single output and the pair $(0, 0)$ always lies in the region, whether or not a perfect strategy exists (the system $0 \cdot x = 1$ has none); these finitely many instances are decidable and do not affect the theorem.
+A good expansion adds pages for two steps that the source uses in the proof of Proposition 8: that if $mn\ge2$ and $G_{\mathrm{LS}}$ has no perfect strategy of local dimension $d$, then $(\log m,\log n)$ lies outside the $d$-entanglement-assisted region $\mathcal{C}^{(1)}_{\mathrm{EA},d}(N_{G_{\mathrm{LS}}})$; and that, for systems with no equation $0=1$, this game and the Cleve–Mittal [linear constraint system game](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/linear-constraint-system-games.md) of the same system, in which Alice answers only the variables of her equation and every pair $(i,j)$ with $j\in V_i$ is asked, have perfect finite-dimensional strategies for the same systems.
+
+## Remarks
+
+The source's claims beyond the statement above. For the particular linear system game of Slofstra and Vidick, coding strategies with maximally entangled states of growing local dimension reach rate pairs converging to $(\log m, \log n)$; the pair lies in the closure of $\mathcal{C}^{(1)}_{\mathrm{EA}}(N_{G_{\mathrm{SV}}})$ (Proposition 6 and Corollary 7).
 
 ## Sources
 
-- F. Leditzky, M. A. Alhejji, J. Levin and G. Smith, "Playing games with multiple access channels", *Nature Communications* 11, article 1497, 2020, doi:[10.1038/s41467-020-15240-w](https://doi.org/10.1038/s41467-020-15240-w). Numbering of the version read, arXiv:1909.02479v2: Proposition 8 and its proof (Appendix D), the definition of linear system games at the start of Appendix D, Proposition 3 (sum rate bound), and Propositions 5 and 6 and Corollary 7 (the game of Slofstra and Vidick).
+- F. Leditzky, M. A. Alhejji, J. Levin and G. Smith, "Playing games with multiple access channels", *Nature Communications* 11, article 1497, 2020, doi:[10.1038/s41467-020-15240-w](https://doi.org/10.1038/s41467-020-15240-w) (not read; unverified); read in arXiv:1909.02479v2, whose numbering is used here: Proposition 8 and its proof (Appendix D), the definition of linear system games at the start of Appendix D, Proposition 3 (sum rate bound), and Proposition 6 and Corollary 7 (the game of Slofstra and Vidick).
 - W. Slofstra, "The set of quantum correlations is not closed", *Forum of Mathematics, Pi* 7, e1, 2019, doi:[10.1017/fmp.2018.3](https://doi.org/10.1017/fmp.2018.3); read in the open-access journal version: Corollary 4.

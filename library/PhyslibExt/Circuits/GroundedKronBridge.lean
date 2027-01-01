@@ -158,6 +158,14 @@ private theorem sumElim_parts {nN : ℕ} {m p : Type*} {ground : Fin nN}
   funext i
   rcases i with i | k <;> rfl
 
+/-- For an equivalence `σ` from a finite type to the nodes of `Fin n` other than `g`,
+pulling back two real vectors `x` and `y` preserves their dot product if `x g * y g = 0`. -/
+private lemma dotProduct_relabel_of_ground_zero {n : ℕ} {ι : Type*} [Fintype ι] {g : Fin n}
+    (σ : ι ≃ {v // v ≠ g}) (x y : Fin n → ℝ) (h : x g * y g = 0) :
+    (fun i => x (σ i)) ⬝ᵥ (fun i => y (σ i)) = x ⬝ᵥ y := by
+  simpa only [dotProduct, Fintype.sum_eq_add_sum_subtype_ne (fun v => x v * y v) g, h, zero_add]
+    using σ.sum_comp (fun v => x v * y v)
+
 private theorem portInteriorConductance_mulVec {nN nB : ℕ} {m p : Type*} [Fintype m]
     [Fintype p] {ground : Fin nN} (tail head : Fin nB → Fin nN) (Rset : Finset (Fin nB))
     (Rval : Fin nB → ℝ) (σ : m ⊕ p ≃ {v // v ≠ ground}) (φ : Fin nN → ℝ)
@@ -165,12 +173,8 @@ private theorem portInteriorConductance_mulVec {nN nB : ℕ} {m p : Type*} [Fint
     portInteriorConductance tail head Rset Rval σ *ᵥ (fun i => φ (σ i : Fin nN)) =
       fun i => (nodalConductance (physicalIncidence tail head) Rset Rval *ᵥ φ) (σ i : Fin nN) := by
   funext i
-  simp only [portInteriorConductance, mulVec, dotProduct, submatrix_apply]
-  rw [Fintype.sum_eq_add_sum_subtype_ne
-    (fun v => nodalConductance (physicalIncidence tail head) Rset Rval (σ i : Fin nN) v * φ v)
-    ground, hground, mul_zero, zero_add]
-  exact Equiv.sum_comp σ
-    (fun w => nodalConductance (physicalIncidence tail head) Rset Rval (σ i : Fin nN) w * φ w)
+  exact dotProduct_relabel_of_ground_zero σ
+    (nodalConductance (physicalIncidence tail head) Rset Rval (σ i : Fin nN)) φ (by simp [hground])
 
 /-- The relabelled grounded conductance matrix is the symmetric block matrix
 `[[A, B], [Bᵀ, D]]`, for any resistance values. -/
@@ -220,16 +224,9 @@ theorem stampQuadratic_eq_blockQuadratic {nN nB : ℕ} {m p : Type*} [Fintype m]
           (portPart σ φ ⊕ᵥ interiorPart σ φ)) := by
   rw [fromBlocks_portBlock_couplingBlock, sumElim_parts σ φ,
     portInteriorConductance_mulVec tail head Rset Rval σ φ hground]
-  have hdot : (fun i => φ (σ i : Fin nN)) ⬝ᵥ
-      (fun i => (nodalConductance (physicalIncidence tail head) Rset Rval *ᵥ φ) (σ i : Fin nN)) =
-      φ ⬝ᵥ (nodalConductance (physicalIncidence tail head) Rset Rval *ᵥ φ) := by
-    simp only [dotProduct]
-    rw [Equiv.sum_comp σ (fun w : {v // v ≠ ground} =>
-      φ w * (nodalConductance (physicalIncidence tail head) Rset Rval *ᵥ φ) w)]
-    rw [Fintype.sum_eq_add_sum_subtype_ne
-      (fun v => φ v * (nodalConductance (physicalIncidence tail head) Rset Rval *ᵥ φ) v) ground,
-      hground, zero_mul, zero_add]
-  rw [hdot, nodalConductance_physicalIncidence_eq, dotProduct_weightedLaplacian_mulVec,
+  rw [dotProduct_relabel_of_ground_zero σ φ
+      (nodalConductance (physicalIncidence tail head) Rset Rval *ᵥ φ) (by simp [hground]),
+    nodalConductance_physicalIncidence_eq, dotProduct_weightedLaplacian_mulVec,
     ← Finset.sum_coe_sort Rset]
   refine Finset.sum_congr rfl fun e _ => ?_
   rw [div_eq_inv_mul]

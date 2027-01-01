@@ -17,7 +17,6 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Order.Filter.AtTopBot.Defs
-import Mathlib.Data.Finset.Card
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Order.Filter.AtTopBot.Basic
 
@@ -4393,10 +4392,6 @@ private def initSchur : List (Nat × Nat) :=
         [((1 <<< edgeBit a b) ||| (1 <<< edgeBit a (a + b)) ||| (1 <<< edgeBit b (a + b)), 0)]
       else []
 
-private def checkInitList : Nat → List (Nat × Nat) → Bool
-  | _, [] => true
-  | idx, c :: cs => (allClauses.get idx == c) && checkInitList (idx + 1) cs
-
 private def checkInitChunk : Nat → Nat → List (Nat × Nat) → Bool × List (Nat × Nat)
   | 0, _, [] => (true, [])
   | 0, idx, c :: cs => (allClauses.get idx == c, cs)
@@ -4430,12 +4425,6 @@ private def checkHChunk (idx : Nat) : List (List Nat) → Bool × Nat
     if pm < (1 <<< 153) && nm < (1 <<< 153) && checkHints idx nm pm hs then
       checkHChunk (idx + 1) rest
     else (false, idx)
-
-private def checkAllHints (idx : Nat) : List (List (List Nat)) → Bool × Nat
-  | [] => (true, idx)
-  | ch :: chs =>
-    let (ok, idx') := checkHChunk idx ch
-    if ok then checkAllHints idx' chs else (false, idx')
 
 private def hChunk0 : List (List Nat) := [
   [399644, 304879, 294121, 450560],
@@ -7855,12 +7844,6 @@ private def hChunk34 : List (List Nat) := [
   [1327153, 1326655, 1298978, 1320622, 998400]
 ]
 
-private def allHints : List (List (List Nat)) := [
-  hChunk0, hChunk1, hChunk2, hChunk3, hChunk4, hChunk5, hChunk6, hChunk7, hChunk8, hChunk9,
-  hChunk10, hChunk11, hChunk12, hChunk13, hChunk14, hChunk15, hChunk16, hChunk17, hChunk18,
-  hChunk19, hChunk20, hChunk21, hChunk22, hChunk23, hChunk24, hChunk25, hChunk26, hChunk27,
-  hChunk28, hChunk29, hChunk30, hChunk31, hChunk32, hChunk33, hChunk34]
-
 private theorem initTri_ok : (checkInitChunk 10 0 initTriangles).1 = true := by
   decide
 
@@ -7926,45 +7909,18 @@ private def ClauseSat (A B : Nat) (c : Nat × Nat) : Prop :=
 
 private lemma rem_and_eq {x F A : Nat} (hFA : F &&& A = 0) :
     (x ^^^ (x &&& F)) &&& A = x &&& A := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  simp only [Nat.testBit_and, Nat.testBit_xor]
-  have h0 : (F &&& A).testBit k = false := by rw [hFA]; simp
-  simp only [Nat.testBit_and] at h0
-  cases hx : x.testBit k <;> cases hF : F.testBit k <;> cases hA : A.testBit k <;> simp_all
+  rw [Nat.and_xor_distrib_right, Nat.and_assoc, hFA, Nat.and_zero, Nat.xor_zero]
 
 private lemma shiftLeft_and_eq_of_ne_zero {b A : Nat} (h : (1 <<< b) &&& A ≠ 0) :
     (1 <<< b) &&& A = 1 <<< b := by
-  have hb : A.testBit b = true := by
-    by_contra hnb
-    apply h
-    apply Nat.eq_of_testBit_eq
-    intro k
-    simp only [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.zero_testBit]
-    by_cases hk : b ≤ k
-    · by_cases heq : k = b
-      · subst heq; simp [hnb]
-      · have hpos : k - b ≠ 0 := by omega
-        simp [hk, Nat.testBit_one_eq_true_iff_self_eq_zero, hpos]
-    · simp [hk]
-  apply Nat.eq_of_testBit_eq
-  intro k
-  simp only [Nat.testBit_and, Nat.testBit_shiftLeft]
-  by_cases hk : b ≤ k
-  · by_cases heq : k = b
-    · subst heq; simp [hb]
-    · have hpos : k - b ≠ 0 := by omega
-      simp [hk, Nat.testBit_one_eq_true_iff_self_eq_zero, hpos]
-  · simp [hk]
+  rw [Nat.one_shiftLeft, Nat.two_pow_and] at h ⊢
+  cases hb : A.testBit b <;> simp_all
 
-private lemma or_and_eq {x y A : Nat} (hx : x &&& A = x) (hy : y &&& A = y) :
-    (x ||| y) &&& A = x ||| y := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  have h1 : (x &&& A).testBit k = x.testBit k := by rw [hx]
-  have h2 : (y &&& A).testBit k = y.testBit k := by rw [hy]
-  simp only [Nat.testBit_and, Nat.testBit_or] at h1 h2 ⊢
-  cases hx' : x.testBit k <;> cases hy' : y.testBit k <;> cases hA : A.testBit k <;> simp_all
+/-- If the masks `A` and `B` are disjoint (`A &&& B = 0`) and `x` lies inside `B`
+(`x &&& B = x`), then `x` is disjoint from `A`. -/
+private lemma and_eq_zero_of_and_eq {x A B : Nat} (hAB : A &&& B = 0) (hx : x &&& B = x) :
+    x &&& A = 0 := by
+  rw [← hx, Nat.and_assoc, Nat.and_comm B, hAB, Nat.and_zero]
 
 private lemma checkHints_sound {A B : Nat} (hAB : A &&& B = 0)
     {limit : Nat} (hlim : ∀ i < limit, ClauseSat A B (allClauses.get i)) {T F : Nat}
@@ -7973,79 +7929,40 @@ private lemma checkHints_sound {A B : Nat} (hAB : A &&& B = 0)
   induction hs generalizing T F with
   | nil => simp [checkHints] at hok
   | cons h hs ih =>
-    have hFA : F &&& A = 0 := by
-      apply Nat.eq_of_testBit_eq; intro k
-      have h1 : (F &&& B).testBit k = F.testBit k := by rw [hFB]
-      have h2 : (A &&& B).testBit k = false := by rw [hAB]; simp
-      simp only [Nat.testBit_and, Nat.zero_testBit] at h1 h2 ⊢
-      cases hF : F.testBit k <;> cases hA : A.testBit k <;> cases hB : B.testBit k <;> simp_all
-    have hTB : T &&& B = 0 := by
-      apply Nat.eq_of_testBit_eq; intro k
-      have h1 : (T &&& A).testBit k = T.testBit k := by rw [hTA]
-      have h2 : (A &&& B).testBit k = false := by rw [hAB]; simp
-      simp only [Nat.testBit_and, Nat.zero_testBit] at h1 h2 ⊢
-      cases hT : T.testBit k <;> cases hA : A.testBit k <;> cases hB : B.testBit k <;> simp_all
     simp only [checkHints] at hok
-    set cid := h >>> 9
-    set tag := h &&& 511
-    split_ifs at hok with hcid htag0 htag153 hstep1 hstep2
-    · have hsat : ClauseSat A B (allClauses.get cid) := hlim cid hcid
-      set c := allClauses.get cid
-      have hremP : (c.1 ^^^ (c.1 &&& F)) &&& A = c.1 &&& A := rem_and_eq hFA
-      have hremN : (c.2 ^^^ (c.2 &&& T)) &&& B = c.2 &&& B := rem_and_eq hTB
-      simp only [Bool.and_eq_true, beq_iff_eq] at hok
-      rw [hok.1, Nat.zero_and] at hremP
-      rw [hok.2, Nat.zero_and] at hremN
-      rcases hsat with hp | hn
-      · exact hp hremP.symm
-      · exact hn hremN.symm
-    · have hsat : ClauseSat A B (allClauses.get cid) := hlim cid hcid
-      set c := allClauses.get cid
-      have hremP : (c.1 ^^^ (c.1 &&& F)) &&& A = c.1 &&& A := rem_and_eq hFA
-      have hremN : (c.2 ^^^ (c.2 &&& T)) &&& B = c.2 &&& B := rem_and_eq hTB
-      simp only [Bool.and_eq_true, beq_iff_eq] at hstep1
-      have hne : (1 <<< (tag - 1)) &&& A ≠ 0 := by
-        rw [← hstep1.2, hremP]
-        rcases hsat with hp | hn
-        · exact hp
-        · rw [hstep1.1, Nat.zero_and] at hremN
-          exact absurd hremN.symm hn
-      have hmA : (1 <<< (tag - 1)) &&& A = 1 <<< (tag - 1) := shiftLeft_and_eq_of_ne_zero hne
-      exact ih (or_and_eq hTA hmA) hFB hok
-    · have hsat : ClauseSat A B (allClauses.get cid) := hlim cid hcid
-      set c := allClauses.get cid
-      have hremP : (c.1 ^^^ (c.1 &&& F)) &&& A = c.1 &&& A := rem_and_eq hFA
-      have hremN : (c.2 ^^^ (c.2 &&& T)) &&& B = c.2 &&& B := rem_and_eq hTB
-      simp only [Bool.and_eq_true, beq_iff_eq] at hstep2
-      have hne : (1 <<< (tag - 154)) &&& B ≠ 0 := by
-        rw [← hstep2.2, hremN]
-        rcases hsat with hp | hn
-        · rw [hstep2.1, Nat.zero_and] at hremP
-          exact absurd hremP.symm hp
-        · exact hn
-      have hmB : (1 <<< (tag - 154)) &&& B = 1 <<< (tag - 154) := shiftLeft_and_eq_of_ne_zero hne
-      exact ih hTA (or_and_eq hFB hmB) hok
+    split at hok
+    case isFalse => simp at hok
+    case isTrue hcid =>
+      have hsat := hlim _ hcid
+      rw [ClauseSat, ← rem_and_eq (and_eq_zero_of_and_eq hAB hFB),
+        ← rem_and_eq (and_eq_zero_of_and_eq ((Nat.and_comm B A).trans hAB) hTA)] at hsat
+      split_ifs at hok with htag0 htag153 hstep hstep
+      · simp only [Bool.and_eq_true, beq_iff_eq] at hok
+        rw [hok.1, hok.2, Nat.zero_and, Nat.zero_and] at hsat
+        simp at hsat
+      · simp only [Bool.and_eq_true, beq_iff_eq] at hstep
+        rw [hstep.1, hstep.2, Nat.zero_and] at hsat
+        have hmA := shiftLeft_and_eq_of_ne_zero (hsat.resolve_right (· rfl))
+        exact ih (by rw [Nat.and_or_distrib_right, hTA, hmA]) hFB hok
+      · simp only [Bool.and_eq_true, beq_iff_eq] at hstep
+        rw [hstep.1, hstep.2, Nat.zero_and] at hsat
+        have hmB := shiftLeft_and_eq_of_ne_zero (hsat.resolve_left (· rfl))
+        exact ih hTA (by rw [Nat.and_or_distrib_right, hFB, hmB]) hok
 
 private lemma mask_and_eq_of_compl {x A B : Nat}
     (hcompl : ∀ k < 153, A.testBit k = true ∨ B.testBit k = true)
     (hlt : x < 1 <<< 153) (hzero : x &&& A = 0) : x &&& B = x := by
   apply Nat.eq_of_testBit_eq
   intro k
-  simp only [Nat.testBit_and]
-  by_cases hxk : x.testBit k = true
-  · have hk : k < 153 := by
-      by_contra hge
-      have h153 : 153 ≤ k := Nat.le_of_not_lt hge
-      have hpow : x < 2 ^ k := by
-        have hlt' : x < 2 ^ 153 := by simpa [Nat.shiftLeft_eq] using hlt
-        exact lt_of_lt_of_le hlt' (Nat.pow_le_pow_right (by omega) h153)
-      exact absurd (Nat.testBit_lt_two_pow hpow) (by simp [hxk])
-    have h0 : (x &&& A).testBit k = false := by rw [hzero]; simp
-    simp only [Nat.testBit_and, hxk, Bool.true_and] at h0
-    rcases hcompl k hk with hA | hB
-    · exact absurd hA (by simp [h0])
-    · simp [hxk, hB]
-  · simp [hxk]
+  rw [Nat.testBit_and]
+  by_cases hk : k < 153
+  · have h0 : (x &&& A).testBit k = false := by rw [hzero, Nat.zero_testBit]
+    rw [Nat.testBit_and] at h0
+    rcases hcompl k hk with h | h <;> simp_all
+  · rw [Nat.one_shiftLeft] at hlt
+    have hxk := Nat.testBit_lt_two_pow
+      (hlt.trans_le (Nat.pow_le_pow_right two_pos (Nat.le_of_not_lt hk)))
+    simp [hxk]
 
 private lemma checkHChunk_sound {A B : Nat} (hAB : A &&& B = 0)
     (hcompl : ∀ k < 153, A.testBit k = true ∨ B.testBit k = true)
@@ -8069,33 +7986,8 @@ private lemma checkHChunk_sound {A B : Nat} (hAB : A &&& B = 0)
         have hFB : (allClauses.get idx).1 &&& B = (allClauses.get idx).1 :=
           mask_and_eq_of_compl hcompl hcond.1.1 hnsat.1
         exact checkHints_sound hAB hlim hTA hFB hcond.2
-      have hlim' : ∀ i < idx + 1, ClauseSat A B (allClauses.get i) := by
-        intro i hi
-        by_cases heq : i = idx
-        · subst heq; exact hsat
-        · exact hlim i (by omega)
-      exact ih hlim' hok
+      exact ih (Nat.forall_lt_succ_right.2 ⟨hlim, hsat⟩) hok
     · simp at hok
-
-private lemma checkAllHints_sound {A B : Nat} (hAB : A &&& B = 0)
-    (hcompl : ∀ k < 153, A.testBit k = true ∨ B.testBit k = true)
-    {idx : Nat} (hlim : ∀ i < idx, ClauseSat A B (allClauses.get i))
-    {chs : List (List (List Nat))} {idx' : Nat}
-    (hok : checkAllHints idx chs = (true, idx')) :
-    ∀ i < idx', ClauseSat A B (allClauses.get i) := by
-  induction chs generalizing idx with
-  | nil =>
-    simp only [checkAllHints, Prod.mk.injEq, true_and] at hok
-    subst hok; exact hlim
-  | cons ch rest ih =>
-    simp only [checkAllHints] at hok
-    cases h1 : checkHChunk idx ch with
-    | mk ok1 mid =>
-      rw [h1] at hok
-      cases ok1
-      · simp at hok
-      · simp only [↓reduceIte] at hok
-        exact ih (checkHChunk_sound hAB hcompl hlim h1) hok
 
 private lemma checkInitChunk_sound {A B : Nat} (d : Nat) (idx : Nat) (cs : List (Nat × Nat))
     (hcs : ∀ c ∈ cs, ClauseSat A B c)
@@ -8128,50 +8020,27 @@ private lemma checkInitChunk_sound {A B : Nat} (d : Nat) (idx : Nat) (cs : List 
           rw [hcs1] at hc
           exact hcs c (List.mem_of_mem_drop hc)
         have ⟨hright, hdrop2⟩ := ih (idx + (1 <<< d)) cs1 hcs1_sat hok
-        refine ⟨fun i hi hlt => ?_, ?_⟩
-        · have hpow : 1 <<< (d + 1) = (1 <<< d) + (1 <<< d) := by
-            simp [Nat.shiftLeft_eq, Nat.pow_succ, Nat.mul_two]
-          by_cases hmid : i < idx + (1 <<< d)
-          · exact hleft i hi (by omega)
-          · have hlen1 : cs1.length = cs.length - (1 <<< d) := by rw [hcs1, List.length_drop]
-            exact hright i (by omega) (by omega)
-        · rw [hdrop2, hcs1, List.drop_drop]
-          congr 1
+        have hpow : 1 <<< (d + 1) = (1 <<< d) + (1 <<< d) := by
           simp [Nat.shiftLeft_eq, Nat.pow_succ, Nat.mul_two]
-
-private def maskFromPred (P : Nat → Bool) : Nat → Nat
-  | 0 => 0
-  | k + 1 => maskFromPred P k ||| (if P k then 1 <<< k else 0)
-
-private lemma maskFromPred_testBit (P : Nat → Bool) (n k : Nat) :
-    (maskFromPred P n).testBit k = (decide (k < n) && P k) := by
-  induction n with
-  | zero => simp [maskFromPred]
-  | succ n ih =>
-    simp only [maskFromPred, Nat.testBit_or, ih]
-    by_cases hkn : k = n
-    · subst hkn
-      cases hP : P k <;> simp [Nat.testBit_shiftLeft]
-    · cases hP : P n
-      · simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_testBit, Bool.or_false]
-        have : (k < n) ↔ (k < n + 1) := by omega
-        simp [this]
-      · simp only [↓reduceIte, Nat.testBit_shiftLeft]
-        have hbit : (decide (n ≤ k) && Nat.testBit 1 (k - n)) = false := by
-          by_cases hle : n ≤ k
-          · have hpos : k - n ≠ 0 := by omega
-            cases hm : k - n with
-            | zero => exact absurd hm hpos
-            | succ m => simp [hle, Nat.testBit_succ]
-          · simp [hle]
-        rw [hbit, Bool.or_false]
-        have : (k < n) ↔ (k < n + 1) := by omega
-        simp [this]
+        refine ⟨fun i hi hlt => ?_, by rw [hdrop2, hcs1, List.drop_drop, hpow]⟩
+        by_cases hmid : i < idx + (1 <<< d)
+        · exact hleft i hi (by omega)
+        · have hlen1 : cs1.length = cs.length - (1 <<< d) := by rw [hcs1, List.length_drop]
+          exact hright i (by omega) (by omega)
 
 private lemma edgePair_edgeBit :
     ∀ i j : Fin 19, 1 ≤ i.val → i.val < j.val →
       edgePair (edgeBit i.val j.val) = (i.val, j.val) ∧ edgeBit i.val j.val < 153 := by
   decide
+
+/-- If at least one of the bits `x`, `y`, `z` of `A` is set, then the bitwise AND of `A` with the
+mask `1 <<< x ||| 1 <<< y ||| 1 <<< z` is nonzero. -/
+private lemma three_bits_and_ne_zero {x y z A : Nat}
+    (h : A.testBit x = true ∨ A.testBit y = true ∨ A.testBit z = true) :
+    (1 <<< x ||| 1 <<< y ||| 1 <<< z) &&& A ≠ 0 := by
+  simp only [Nat.one_shiftLeft, Nat.and_or_distrib_right, Nat.two_pow_and, ne_eq,
+    Nat.or_eq_zero_iff]
+  rcases h with h | h | h <;> simp [h]
 
 private lemma initTriangles_sound (A B : Nat)
     (htri : ∀ i j k : Nat, 1 ≤ i → i < j → j < k → k ≤ 18 →
@@ -8181,21 +8050,8 @@ private lemma initTriangles_sound (A B : Nat)
   intro c hc
   simp only [initTriangles, List.mem_flatMap, List.mem_map, List.mem_range] at hc
   obtain ⟨i0, hi0, j0, hj0, k0, hk0, rfl⟩ := hc
-  set i := i0 + 1
-  set j := i + 1 + j0
-  set k := j + 1 + k0
-  right
-  intro hzero
-  have hbit : ∀ b,
-      ((1 <<< edgeBit i j ||| 1 <<< edgeBit j k ||| 1 <<< edgeBit i k) &&& B).testBit b = false :=
-    fun b => by rw [hzero]; simp
-  rcases htri i j k (by omega) (by omega) (by omega) (by omega) with h1 | h2 | h3
-  · have := hbit (edgeBit i j)
-    simp [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, h1] at this
-  · have := hbit (edgeBit j k)
-    simp [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, h2] at this
-  · have := hbit (edgeBit i k)
-    simp [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, h3] at this
+  exact Or.inr (three_bits_and_ne_zero
+    (htri _ _ _ (by omega) (by omega) (by omega) (by omega)))
 
 private lemma initSchur_sound (A B : Nat)
     (hsch : ∀ a b : Nat, 1 ≤ a → a < b → a + b ≤ 18 →
@@ -8205,24 +8061,9 @@ private lemma initSchur_sound (A B : Nat)
   intro c hc
   simp only [initSchur, List.mem_flatMap, List.mem_range] at hc
   obtain ⟨a0, ha0, b0, hb0, hc'⟩ := hc
-  set a := a0 + 1
-  set b := a + 1 + b0
   split_ifs at hc' with hsum
-  · simp only [List.mem_singleton] at hc'
-    subst hc'
-    left
-    intro hzero
-    have hbit : ∀ t,
-        ((1 <<< edgeBit a b ||| 1 <<< edgeBit a (a + b) |||
-          1 <<< edgeBit b (a + b)) &&& A).testBit t = false :=
-      fun t => by rw [hzero]; simp
-    rcases hsch a b (by omega) (by omega) hsum with h1 | h2 | h3
-    · have := hbit (edgeBit a b)
-      simp [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, h1] at this
-    · have := hbit (edgeBit a (a + b))
-      simp [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, h2] at this
-    · have := hbit (edgeBit b (a + b))
-      simp [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, h3] at this
+  · obtain rfl := List.mem_singleton.1 hc'
+    exact Or.inl (three_bits_and_ne_zero (hsch _ _ (by omega) (by omega) hsum))
   · simp at hc'
 
 private lemma erdos895_at_18 (G : SimpleGraph ℕ) (hG : G.CliqueFree 3) :
@@ -8231,65 +8072,36 @@ private lemma erdos895_at_18 (G : SimpleGraph ℕ) (hG : G.CliqueFree 3) :
   classical
   by_contra hno
   let P : Nat → Bool := fun k => let (u, v) := edgePair k; decide (G.Adj u v)
-  let A : Nat := maskFromPred P 153
-  let B : Nat := maskFromPred (fun k => !P k) 153
+  let A : Nat := Nat.ofBits fun k : Fin 153 => P k
+  let B : Nat := Nat.ofBits fun k : Fin 153 => !P k
   have hAB : A &&& B = 0 := by
     apply Nat.eq_of_testBit_eq; intro k
-    simp [A, B, Nat.testBit_and, maskFromPred_testBit]
-    cases decide (k < 153) <;> cases P k <;> simp
+    by_cases hk : k < 153 <;> simp [A, B, Nat.testBit_ofBits, hk]
   have hcompl : ∀ k < 153, A.testBit k = true ∨ B.testBit k = true := by
     intro k hk
-    simp only [A, B, maskFromPred_testBit, decide_eq_true hk, Bool.true_and]
-    cases P k <;> simp
-  have hA_edge : ∀ i j, 1 ≤ i → i < j → j ≤ 18 →
-      (A.testBit (edgeBit i j) = true ↔ G.Adj i j) := by
+    cases hP : P k <;> simp [A, B, hk, hP]
+  have hedge : ∀ i j, 1 ≤ i → i < j → j ≤ 18 →
+      (A.testBit (edgeBit i j) = true ↔ G.Adj i j) ∧
+        (B.testBit (edgeBit i j) = true ↔ ¬ G.Adj i j) := by
     intro i j hi hij hj
     have ⟨hp, hlt⟩ := edgePair_edgeBit ⟨i, by omega⟩ ⟨j, by omega⟩ hi hij
-    simp only [A, maskFromPred_testBit, decide_eq_true hlt, Bool.true_and, P, hp,
-      decide_eq_true_eq]
-  have hB_edge : ∀ i j, 1 ≤ i → i < j → j ≤ 18 →
-      (B.testBit (edgeBit i j) = true ↔ ¬ G.Adj i j) := by
-    intro i j hi hij hj
-    have ⟨hp, hlt⟩ := edgePair_edgeBit ⟨i, by omega⟩ ⟨j, by omega⟩ hi hij
-    simp only [B, maskFromPred_testBit, decide_eq_true hlt, Bool.true_and, P, hp,
-      Bool.not_eq_true', decide_eq_false_iff_not]
+    simp [A, B, hlt, P, hp]
   have htri : ∀ i j k, 1 ≤ i → i < j → j < k → k ≤ 18 →
       B.testBit (edgeBit i j) = true ∨ B.testBit (edgeBit j k) = true ∨
       B.testBit (edgeBit i k) = true := by
     intro i j k hi hij hjk hk
-    rw [hB_edge i j hi hij (by omega), hB_edge j k (by omega) hjk hk,
-      hB_edge i k hi (by omega) hk]
-    by_contra h
-    push Not at h
-    rcases h with ⟨h1, h2, h3⟩
-    have hcl : G.IsNClique 3 {i, j, k} := by
-      refine ⟨?_, ?_⟩
-      · intro x hx y hy hxy
-        simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-          Set.mem_singleton_iff] at hx hy
-        rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl
-        · exact absurd rfl hxy
-        · exact h1
-        · exact h3
-        · exact h1.symm
-        · exact absurd rfl hxy
-        · exact h2
-        · exact h3.symm
-        · exact h2.symm
-        · exact absurd rfl hxy
-      · rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-        · simp; omega
-        · simp; omega
-    exact hG {i, j, k} hcl
+    rw [(hedge i j hi hij (by omega)).2, (hedge j k (by omega) hjk hk).2,
+      (hedge i k hi (by omega) hk).2]
+    by_contra! h
+    exact hG {i, j, k} (SimpleGraph.is3Clique_triple_iff.2 ⟨h.1, h.2.2, h.2.1⟩)
   have hsch : ∀ a b, 1 ≤ a → a < b → a + b ≤ 18 →
       A.testBit (edgeBit a b) = true ∨ A.testBit (edgeBit a (a + b)) = true ∨
       A.testBit (edgeBit b (a + b)) = true := by
     intro a b ha hab hsum
-    rw [hA_edge a b ha hab (by omega), hA_edge a (a + b) ha (by omega) hsum,
-      hA_edge b (a + b) (by omega) (by omega) hsum]
-    by_contra h
-    push Not at h
-    exact hno ⟨a, b, ha, by omega, by omega, hsum, h.1, h.2.1, h.2.2⟩
+    rw [(hedge a b ha hab (by omega)).1, (hedge a (a + b) ha (by omega) hsum).1,
+      (hedge b (a + b) (by omega) (by omega) hsum).1]
+    by_contra! h
+    exact hno ⟨a, b, ha, by omega, by omega, hsum, h⟩
   have h1 := (checkInitChunk_sound 10 0 initTriangles (initTriangles_sound A B htri) initTri_ok).1
   have h2 := (checkInitChunk_sound 7 816 initSchur (initSchur_sound A B hsch) initSchur_ok).1
   have hlim888 : ∀ i < 888, ClauseSat A B (allClauses.get i) := by

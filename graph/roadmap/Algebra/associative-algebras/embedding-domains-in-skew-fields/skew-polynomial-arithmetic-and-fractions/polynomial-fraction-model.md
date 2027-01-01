@@ -25,7 +25,8 @@ $$
 
 - [Univariate skew-polynomial Ore ring](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/skew-polynomial-ore-ring.md), with zero derivation.
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew polynomial ring over a field](center-of-the-skew-polynomial-ring.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Extending a skew Laurent ring over its center](central-scalar-extension.md)
 - [Ring with identity](../../../rings-and-fields/ring-with-identity.md)

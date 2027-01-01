@@ -148,9 +148,27 @@ private theorem lo_mem {y : ℝ} (hy : 0 ≤ y) : lo y ∈ cantorSet ∩ Iic y :
 private theorem hi_mem {y : ℝ} (hy : y ≤ 1) : hi y ∈ cantorSet ∩ Ici y :=
   (isClosed_cantorSet.inter isClosed_Ici).csInf_mem ⟨1, one_mem_cantorSet, hy⟩ Shi_bddBelow
 
-private theorem lo_cantor {y : ℝ} (hy : 0 ≤ y) : lo y ∈ cantorSet := (lo_mem hy).1
+private theorem lo_cantor {y : ℝ} : lo y ∈ cantorSet := by
+  by_cases hy : 0 ≤ y
+  · exact (lo_mem hy).1
+  · have he : cantorSet ∩ Iic y = ∅ := by
+      ext s
+      simp only [mem_inter_iff, mem_Iic, mem_empty_iff_false, iff_false, not_and]
+      intro hs hsy
+      exact hy ((cantorSet_subset_unitInterval hs).1.trans hsy)
+    rw [lo, he, Real.sSup_empty]
+    exact zero_mem_cantorSet
 private theorem lo_le {y : ℝ} (hy : 0 ≤ y) : lo y ≤ y := (lo_mem hy).2
-private theorem hi_cantor {y : ℝ} (hy : y ≤ 1) : hi y ∈ cantorSet := (hi_mem hy).1
+private theorem hi_cantor {y : ℝ} : hi y ∈ cantorSet := by
+  by_cases hy : y ≤ 1
+  · exact (hi_mem hy).1
+  · have he : cantorSet ∩ Ici y = ∅ := by
+      ext s
+      simp only [mem_inter_iff, mem_Ici, mem_empty_iff_false, iff_false, not_and]
+      intro hs hys
+      exact hy (hys.trans (cantorSet_subset_unitInterval hs).2)
+    rw [hi, he, Real.sInf_empty]
+    exact zero_mem_cantorSet
 private theorem le_hi {y : ℝ} (hy : y ≤ 1) : y ≤ hi y := (hi_mem hy).2
 
 private theorem le_lo {y s : ℝ} (hs : s ∈ cantorSet) (hsy : s ≤ y) : s ≤ lo y :=
@@ -158,8 +176,16 @@ private theorem le_lo {y s : ℝ} (hs : s ∈ cantorSet) (hsy : s ≤ y) : s ≤
 private theorem hi_le {y s : ℝ} (hs : s ∈ cantorSet) (hys : y ≤ s) : hi y ≤ s :=
   csInf_le Shi_bddBelow ⟨hs, hys⟩
 
-private theorem lo_le_hi {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) : lo y ≤ hi y :=
-  le_trans (lo_le hy0) (le_hi hy1)
+private theorem lo_le_hi {y : ℝ} (hy1 : y ≤ 1) : lo y ≤ hi y := by
+  by_cases hy0 : 0 ≤ y
+  · exact le_trans (lo_le hy0) (le_hi hy1)
+  · have he : cantorSet ∩ Iic y = ∅ := by
+      ext s
+      simp only [mem_inter_iff, mem_Iic, mem_empty_iff_false, iff_false, not_and]
+      intro hs hsy
+      exact hy0 ((cantorSet_subset_unitInterval hs).1.trans hsy)
+    rw [show lo y = 0 by rw [lo, he, Real.sSup_empty]]
+    exact (cantorSet_subset_unitInterval hi_cantor).1
 
 private theorem lo_eq_self {s : ℝ} (hs : s ∈ cantorSet) : lo s = s :=
   le_antisymm (lo_le (cantorSet_subset_unitInterval hs).1) (le_lo hs le_rfl)
@@ -180,10 +206,21 @@ private noncomputable def frac (y : ℝ) : ℝ :=
 private noncomputable def gval (f : C(cantorSet, ℝ)) (y : ℝ) : ℝ :=
   Fext f (lo y) + (Fext f (hi y) - Fext f (lo y)) * frac y
 
-private theorem frac_mem {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) : frac y ∈ Icc (0:ℝ) 1 := by
+private theorem frac_mem {y : ℝ} (hy1 : y ≤ 1) : frac y ∈ Icc (0:ℝ) 1 := by
   unfold frac; split_ifs with h
   · simp
-  · have hlh : lo y < hi y := lt_of_le_of_ne (lo_le_hi hy0 hy1) (fun e => h e.symm)
+  · have hlh : lo y < hi y := lt_of_le_of_ne (lo_le_hi hy1) (fun e => h e.symm)
+    by_cases hy0 : 0 ≤ y
+    swap
+    · exfalso
+      have he : cantorSet ∩ Iic y = ∅ := by
+        ext s
+        simp only [mem_inter_iff, mem_Iic, mem_empty_iff_false, iff_false, not_and]
+        intro hs hsy
+        exact hy0 ((cantorSet_subset_unitInterval hs).1.trans hsy)
+      have hlo : lo y = 0 := by rw [lo, he, Real.sSup_empty]
+      have hhi : hi y ≤ 0 := hi_le zero_mem_cantorSet (by linarith)
+      linarith
     refine ⟨div_nonneg (by linarith [lo_le hy0]) (by linarith), ?_⟩
     rw [div_le_one (by linarith)]; linarith [le_hi hy1]
 
@@ -191,15 +228,17 @@ private theorem gval_conv (f : C(cantorSet, ℝ)) (y : ℝ) :
     gval f y = (1 - frac y) * Fext f (lo y) + frac y * Fext f (hi y) := by
   unfold gval; ring
 
-private theorem abs_Fext_le (f : C(cantorSet, ℝ)) {s : ℝ} (hs : s ∈ cantorSet) :
+private theorem abs_Fext_le (f : C(cantorSet, ℝ)) {s : ℝ} :
     |Fext f s| ≤ ‖f‖ := by
-  rw [Fext_mem f hs, ← Real.norm_eq_abs]; exact ContinuousMap.norm_coe_le_norm f ⟨s, hs⟩
+  by_cases hs : s ∈ cantorSet
+  · rw [Fext_mem f hs, ← Real.norm_eq_abs]; exact ContinuousMap.norm_coe_le_norm f ⟨s, hs⟩
+  · rw [Fext, dite_eq_right hs, abs_zero]; exact norm_nonneg f
 
-private theorem gval_abs_le (f : C(cantorSet, ℝ)) {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
+private theorem gval_abs_le (f : C(cantorSet, ℝ)) {y : ℝ} (hy1 : y ≤ 1) :
     |gval f y| ≤ ‖f‖ := by
-  have ht := frac_mem hy0 hy1
-  have hlo := abs_le.mp (abs_Fext_le f (lo_cantor hy0))
-  have hhi := abs_le.mp (abs_Fext_le f (hi_cantor hy1))
+  have ht := frac_mem hy1
+  have hlo := abs_le.mp (abs_Fext_le f (s := lo y))
+  have hhi := abs_le.mp (abs_Fext_le f (s := hi y))
   rw [gval_conv, abs_le]
   refine ⟨?_, ?_⟩ <;>
     nlinarith [ht.1, ht.2, hlo.1, hlo.2, hhi.1, hhi.2,
@@ -229,34 +268,39 @@ private theorem no_between {y s : ℝ} (hs : s ∈ cantorSet)
   · exact absurd (le_lo hs h) (not_le.mpr h1)
   · exact absurd (hi_le hs h) (not_le.mpr h2)
 
-private theorem lo_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀)
+private theorem lo_const {y₀ y : ℝ}
     (hya : lo y₀ < y) (hyb : y < hi y₀) : lo y = lo y₀ := by
-  have hy0' : 0 ≤ y := le_trans (cantorSet_subset_unitInterval (lo_cantor hy0)).1 hya.le
-  refine le_antisymm ?_ (le_lo (lo_cantor hy0) hya.le)
+  have hy0' : 0 ≤ y := le_trans (cantorSet_subset_unitInterval lo_cantor).1 hya.le
+  refine le_antisymm ?_ (le_lo lo_cantor hya.le)
   by_contra hc
   push Not at hc
-  exact no_between (lo_cantor hy0') hc (lt_of_le_of_lt (lo_le hy0') hyb)
+  exact no_between lo_cantor hc (lt_of_le_of_lt (lo_le hy0') hyb)
 
-private theorem hi_const {y₀ y : ℝ} (hy1 : y₀ ≤ 1)
+private theorem hi_const {y₀ y : ℝ}
     (hya : lo y₀ < y) (hyb : y < hi y₀) : hi y = hi y₀ := by
-  have hy1' : y ≤ 1 := le_trans hyb.le (cantorSet_subset_unitInterval (hi_cantor hy1)).2
-  refine le_antisymm (hi_le (hi_cantor hy1) hyb.le) ?_
+  have hy1' : y ≤ 1 := le_trans hyb.le (cantorSet_subset_unitInterval hi_cantor).2
+  refine le_antisymm (hi_le hi_cantor hyb.le) ?_
   by_contra hc
   push Not at hc
-  exact no_between (hi_cantor hy1') (lt_of_lt_of_le hya (le_hi hy1')) hc
+  exact no_between hi_cantor (lt_of_lt_of_le hya (le_hi hy1')) hc
 
 /-- Weighted gap term is small: either the gap is short (so `f` barely moves) or it is long
 (so the interpolation weight is tiny).  This is the heart of the continuity estimate. -/
 private theorem gap_term (f : C(cantorSet, ℝ)) {a b u ε δ' : ℝ}
-    (ha : a ∈ cantorSet) (hb : b ∈ cantorSet) (hab : a ≤ b)
-    (hu0 : 0 ≤ u) (huab : u ≤ b - a) (hε : 0 < ε)
+    (ha : a ∈ cantorSet) (hb : b ∈ cantorSet)
+    (hu0 : 0 ≤ u) (huab : u ≤ b - a)
     (hunif : ∀ s ∈ cantorSet, ∀ t ∈ cantorSet, |s - t| < δ' → |Fext f s - Fext f t| < ε)
     (hδ' : 0 < δ') (hu_reg : u < ε * δ' / (2 * (‖f‖ + 1))) :
     (u / (b - a)) * |Fext f b - Fext f a| < ε := by
+  -- `a ≤ b` and `0 < ε` follow from the other hypotheses.
+  have hab : a ≤ b := by linarith
+  have hε : 0 < ε := by
+    have h := hunif a ha a ha (by simpa using hδ')
+    simpa using h
   have hMpos : (0:ℝ) < 2 * (‖f‖ + 1) := by positivity
   have hle : |Fext f b - Fext f a| ≤ 2 * (‖f‖ + 1) := by
-    obtain ⟨h1a, h1b⟩ := abs_le.mp (abs_Fext_le f ha)
-    obtain ⟨h2a, h2b⟩ := abs_le.mp (abs_Fext_le f hb)
+    obtain ⟨h1a, h1b⟩ := abs_le.mp (abs_Fext_le f (s := a))
+    obtain ⟨h2a, h2b⟩ := abs_le.mp (abs_Fext_le f (s := b))
     rw [abs_le]; constructor <;> nlinarith [norm_nonneg f]
   rcases eq_or_lt_of_le hab with hEq | hlt
   · have hu : u = 0 := le_antisymm (by rw [← hEq] at huab; linarith) hu0
@@ -322,7 +366,7 @@ private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
     have hy1' : y ≤ 1 := hy.2
     have hd1 : |y - y₀| < δ' := lt_of_lt_of_le hdist (min_le_left _ _)
     have hd2 : |y - y₀| < ε / 2 * δ' / (2 * (‖f‖ + 1)) := lt_of_lt_of_le hdist (min_le_right _ _)
-    have ht := frac_mem hy0' hy1'
+    have ht := frac_mem hy1'
     have haey : lo y ≤ y := lo_le hy0'
     have hyeb : y ≤ hi y := le_hi hy1'
     have hfe := frac_eq y
@@ -331,7 +375,7 @@ private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
     by_cases hyeq : hi y = lo y
     · have hyc : y ∈ cantorSet := by
         have hey : lo y = y := le_antisymm haey (hyeq ▸ hyeb)
-        rw [← hey]; exact lo_cantor hy0'
+        rw [← hey]; exact lo_cantor
       rw [show gval f y = Fext f y from by rw [gval_eq hyc f, Fext_mem f hyc]]
       have := hunifδ' y hyc y₀ hy₀c hd1
       linarith
@@ -342,14 +386,13 @@ private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
         exact no_between hy₀c hcon.1 hcon.2
       have hgap : ∀ u, 0 ≤ u → u ≤ hi y - lo y → u ≤ |y - y₀| →
           u / (hi y - lo y) * |Fext f (hi y) - Fext f (lo y)| < ε / 2 := fun u hu0 hub huy =>
-        gap_term f (lo_cantor hy0') (hi_cantor hy1') hlt.le hu0 hub (by linarith) hunifδ' hδ'
-          (by linarith)
+        gap_term f lo_cantor hi_cantor hu0 hub hunifδ' hδ' (by linarith)
       have htri := abs_convex_comb_sub_le (Fext f (lo y)) (Fext f (hi y)) (Fext f y₀) ht
       rw [gval_conv]
       rcases hpos with hcase | hcase
       · have habsy : |y - y₀| = y - y₀ := abs_of_nonneg (by linarith)
         have hla : |Fext f (lo y) - Fext f y₀| < ε / 2 := by
-          apply hunifδ' (lo y) (lo_cantor hy0') y₀ hy₀c
+          apply hunifδ' (lo y) lo_cantor y₀ hy₀c
           rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ lo y - y₀)]; linarith
         have hfg := hgap (y - lo y) (by linarith) (by linarith) (by rw [habsy]; linarith)
         rw [← hfe] at hfg
@@ -358,21 +401,21 @@ private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
         have hofe : 1 - frac y = (hi y - y) / (hi y - lo y) := by
           rw [hfe, ← div_self hne, div_sub_div_same]; congr 1; ring
         have hhi : |Fext f (hi y) - Fext f y₀| < ε / 2 := by
-          apply hunifδ' (hi y) (hi_cantor hy1') y₀ hy₀c
+          apply hunifδ' (hi y) hi_cantor y₀ hy₀c
           rw [abs_of_nonpos (by linarith : hi y - y₀ ≤ 0)]; linarith
         have hfg := hgap (hi y - y) (by linarith) (by linarith) (by rw [habsy]; linarith)
         rw [← hofe] at hfg
         linarith [htri.2]
-  · have ha : lo y₀ ∈ cantorSet := lo_cantor hy0
-    have hb : hi y₀ ∈ cantorSet := hi_cantor hy1
+  · have ha : lo y₀ ∈ cantorSet := lo_cantor
+    have hb : hi y₀ ∈ cantorSet := hi_cantor
     have hay : lo y₀ < y₀ := lt_of_le_of_ne (lo_le hy0) (fun e => hy₀c (e ▸ ha))
     have hyb : y₀ < hi y₀ := lt_of_le_of_ne (le_hi hy1) (fun e => hy₀c (e.symm ▸ hb))
     have key : ∀ y ∈ Ioo (lo y₀) (hi y₀),
         gval f y = Fext f (lo y₀)
           + (Fext f (hi y₀) - Fext f (lo y₀)) * ((y - lo y₀) / (hi y₀ - lo y₀)) := by
       intro y hy
-      have hc1 := lo_const hy0 hy.1 hy.2
-      have hc2 := hi_const hy1 hy.1 hy.2
+      have hc1 := lo_const hy.1 hy.2
+      have hc2 := hi_const hy.1 hy.2
       unfold gval frac
       rw [hc1, hc2, ite_eq_right (fun e => (ne_of_lt (lt_trans hay hyb)) e.symm)]
     have hcont : ContinuousAt (fun y : ℝ =>
@@ -406,7 +449,7 @@ private noncomputable def extendLI : C(cantorSet, ℝ) →ₗᵢ[ℝ] C(Icc (0:�
     ext y; simp only [gvalCM_apply, ContinuousMap.smul_apply, RingHom.id_apply, smul_eq_mul]
     unfold gval; rw [Fext_smul, Fext_smul]; ring
   norm_map' f := norm_eq_of_forall_le_of_forall_exists_eq f (gvalCM f)
-    (fun y => by rw [gvalCM_apply, Real.norm_eq_abs]; exact gval_abs_le f y.2.1 y.2.2)
+    (fun y => by rw [gvalCM_apply, Real.norm_eq_abs]; exact gval_abs_le f y.2.2)
     (fun s => ⟨⟨s.1, cantorSet_subset_unitInterval s.2⟩, gval_eq s.2 f⟩)
 
 /-! ### Assembly. -/

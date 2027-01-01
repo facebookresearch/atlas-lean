@@ -30,3 +30,4 @@ Verify the incidence table gives 35 vertices and 66 edges and bridge its homomor
 - [Claimed statement: `OAI.SidorenkoCounterexample.main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SidorenkoCounterexample.lean#L40-L44)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/161.md)
 - [The finite probability kernel and its gap](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sidorenko/Symmetrization.lean#L109-L120), and [transfer to a finite host](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sidorenko/RandomHost.lean#L282-L306).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

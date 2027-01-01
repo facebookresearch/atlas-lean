@@ -593,51 +593,16 @@ theorem exists_polynomial_eval_symmetrize {n : ℕ} (p : MvPolynomial (Fin n) �
             (symmetrize (MvPolynomial.monomial s (p.coeff s))) :=
       (eval_symmetrize _ _).symm
     exact hsym.trans (eval_symmetrize_monomial s _ x)
-/-- Precomposing with a permutation preserves the Hamming weight. -/
-private theorem weight_comp_perm {n : ℕ} (x : BoolCube n)
-    (σ : Equiv.Perm (Fin n)) :
-    hammingWeight (fun i => x (σ i)) = hammingWeight x := by
-  have hinj : Function.Injective ⇑σ.symm := by
-    intro a b h
-    have h2 := congrArg ⇑σ h
-    simpa using h2
-  have hset : Finset.univ.filter (fun i : Fin n => x (σ i) = true)
-      = (Finset.univ.filter (fun i : Fin n => x i = true)).image ⇑σ.symm := by
-    ext i
-    constructor
-    · intro hi
-      rw [Finset.mem_filter] at hi
-      obtain ⟨-, hxi⟩ := hi
-      have hSi : σ i ∈ Finset.univ.filter (fun i : Fin n => x i = true) := by
-        rw [Finset.mem_filter]
-        exact ⟨Finset.mem_univ _, hxi⟩
-      have heq : σ.symm (σ i) = i := by exact Equiv.symm_apply_apply σ i
-      exact Finset.mem_image.mpr ⟨σ i, hSi, heq⟩
-    · intro hi
-      obtain ⟨j, hjS, heq⟩ := Finset.mem_image.mp hi
-      have hjS' : x j = true := by
-        rw [Finset.mem_filter] at hjS
-        exact hjS.2
-      rw [Finset.mem_filter]
-      refine ⟨Finset.mem_univ _, ?_⟩
-      have hsi : σ i = j := by rw [← heq, Equiv.apply_symm_apply]
-      rw [hsi]
-      exact hjS'
-  unfold hammingWeight
-  show (Finset.univ.filter (fun i : Fin n => x (σ i) = true)).card
-    = (Finset.univ.filter (fun i : Fin n => x i = true)).card
-  rw [hset]
-  first
-    | exact Finset.card_image_of_injective _ hinj
-    | exact Finset.card_image_of_injective _ _ hinj
-    | exact Finset.card_image_of_injOn _ (Set.injOn_of_injective hinj _)
 
 /-- Precomposing with a permutation preserves parity. -/
 private theorem parity_comp_perm {n : ℕ} (x : BoolCube n)
     (σ : Equiv.Perm (Fin n)) :
     parityFunction (fun i => x (σ i)) = parityFunction x := by
+  have hw : hammingWeight (fun i => x (σ i)) = hammingWeight x := by
+    unfold hammingWeight
+    exact Finset.card_equiv σ (fun i => by simp)
   unfold parityFunction
-  rw [weight_comp_perm]
+  rw [hw]
 
 /-- Symmetrization preserves approximation of parity. -/
 private theorem approx_symmetrize {n : ℕ} (p : MvPolynomial (Fin n) ℝ)
@@ -717,63 +682,6 @@ private theorem approx_symmetrize {n : ℕ} (p : MvPolynomial (Fin n) ℝ)
 private def repPoint {n : ℕ} (k : ℕ) : BoolCube n :=
   fun i => decide (i.val < k)
 
-/-- The canonical point has weight `k`. -/
-private theorem weight_repPoint {n : ℕ} (k : ℕ) (hkn : k ≤ n) :
-    hammingWeight (repPoint (n := n) k) = k := by
-  have hterm : ∀ i : Fin n, (if decide (i.val < k) = true then (1:ℕ) else 0)
-      = (if i.val < k then (1:ℕ) else 0) := by
-    intro i
-    by_cases h : i.val < k
-    · rw [ite_eq_left h]
-      have hd : decide (i.val < k) = true := by
-        first
-          | exact decide_eq_true h
-          | exact decide_eq_true.mpr h
-          | exact of_eq_true h
-          | simp [h]
-      rw [ite_eq_left hd]
-    · rw [ite_eq_right h]
-      have hd : ¬ decide (i.val < k) = true :=
-        fun hc => h (of_decide_eq_true hc)
-      rw [ite_eq_right hd]
-  have hcard : (Finset.univ.filter (fun i : Fin n => decide (i.val < k) = true)).card
-      = ∑ i : Fin n, (if decide (i.val < k) = true then (1:ℕ) else 0) := by
-    have h1 : (Finset.univ.filter (fun i : Fin n => decide (i.val < k) = true)).card
-        = ∑ _i ∈ Finset.univ.filter (fun i : Fin n => decide (i.val < k) = true), 1 := by
-      first
-        | exact Finset.card_eq_sum_ones
-        | exact Finset.card_eq_sum_ones.symm
-        | simp
-    have h2 : (∑ _i ∈ Finset.univ.filter (fun i : Fin n => decide (i.val < k) = true), 1)
-        = ∑ i : Fin n, (if decide (i.val < k) = true then (1:ℕ) else 0) := by
-      first
-        | exact Finset.sum_filter
-        | exact Finset.sum_filter.symm
-        | rw [Finset.sum_filter]
-        | simp [Finset.sum_filter]
-    exact h1.trans h2
-  have hrange : (Finset.range n).filter (fun j => j < k) = Finset.range k := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_range]
-    constructor
-    · intro h; exact h.2
-    · intro h; exact ⟨lt_of_lt_of_le h hkn, h⟩
-  have hrange_sum : (∑ j ∈ Finset.range n, (if j < k then (1:ℕ) else 0)) = k := by
-    have hfilter : (∑ j ∈ Finset.range n, (if j < k then (1:ℕ) else 0))
-        = ((Finset.range n).filter (fun j => j < k)).card := by
-      first
-        | exact Finset.sum_boole
-        | exact (Finset.sum_boole).symm
-        | exact Finset.sum_boole _ _
-        | simp [Finset.sum_boole]
-    rw [hfilter, hrange, Finset.card_range]
-  unfold hammingWeight repPoint
-  show (Finset.univ.filter (fun i : Fin n => decide (i.val < k) = true)).card = k
-  rw [hcard]
-  simp only [hterm]
-  simp only [Fin.sum_univ_eq_sum_range (fun j => (if j < k then (1:ℕ) else 0)) n]
-  exact hrange_sum
-
 /-- deg~_{1/3}(PARITY_N) ≥ N for every real polynomial (covers any multilinear representation the principal leaf picks) -/
 theorem le_totalDegree_of_approx_parityFunction {n : ℕ} (p : MvPolynomial (Fin n) ℝ) (hp : ∀ x : BoolCube n, |MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) p - (if parityFunction x then 1 else 0)| ≤ 1 / 3) : n ≤ p.totalDegree := by
   obtain ⟨r, hrdeg, hrval⟩ := exists_polynomial_eval_symmetrize p
@@ -784,12 +692,14 @@ theorem le_totalDegree_of_approx_parityFunction {n : ℕ} (p : MvPolynomial (Fin
       | rw [Polynomial.eval_sub, Polynomial.eval_C]
       | simp [Polynomial.eval_sub, Polynomial.eval_C]
       | simp
+  have hw (k : ℕ) (hkn : k ≤ n) : hammingWeight (repPoint (n := n) k) = k := by
+    simp [hammingWeight, repPoint, Fin.card_filter_val_lt, min_eq_right hkn]
   have hrval_int : ∀ k : ℕ, k ≤ n →
       r.eval (k : ℝ) = MvPolynomial.eval
         (fun i => if repPoint (n := n) k i then (1:ℝ) else 0) (symmetrize p) := by
     intro k hkn
     have h := hrval (repPoint (n := n) k)
-    rw [weight_repPoint k hkn] at h
+    rw [hw k hkn] at h
     exact h.symm
   have hsign : ∀ k : ℕ, k ≤ n →
       (Odd k → (1/6 : ℝ) ≤ (r - Polynomial.C (1/2)).eval (k : ℝ))
@@ -798,7 +708,7 @@ theorem le_totalDegree_of_approx_parityFunction {n : ℕ} (p : MvPolynomial (Fin
     have happrox := approx_symmetrize p hp (repPoint (n := n) k)
     have hpar : parityFunction (repPoint (n := n) k) = decide (Odd k) := by
       unfold parityFunction
-      rw [weight_repPoint k hkn]
+      rw [hw k hkn]
     rw [hpar, ← hrval_int k hkn] at happrox
     constructor
     · intro hk

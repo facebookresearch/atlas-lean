@@ -48,7 +48,7 @@ NP-hard. Reversing time (start `K - 1 - σ(i)`, reversed chains, due dates `K - 
 problem to `P2|chains; pᵢ = 1; sizeᵢ|L_max` with bound `0`.
 
 A task of size `q` occupies `q` of the identical processors, so, as in
-`WantedExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsWanted` (Lloyd's
+`CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsDefs` (Lloyd's
 concurrent task systems), the processors act as one resource of bound `m = 2` and the size is
 the task's requirement: an instance is a RESOURCE CONSTRAINED SCHEDULING instance with a partial
 order (`PrecedenceResourceSchedulingInstance` and `PrecedenceWellFormed` of
@@ -83,15 +83,5 @@ pᵢ = 1; sizeᵢ|C_max`) belongs to NP.** A yes-instance has a polynomially bou
 checkable in polynomial time. -/
 public theorem_wanted twoProcessorConcurrencyUnitChainsReleaseMakespan_mem_NP :
     twoProcessorConcurrencyUnitChainsReleaseMakespanDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES
-(`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`).** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Brucker, Knust, Roper and Zinder (2000); Brucker (2007),
-Table 11.5. -/
-public theorem_wanted satDec_polyManyOneRed_twoProcessorConcurrencyUnitChainsReleaseMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoProcessorConcurrencyUnitChainsReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsReleaseMakespan

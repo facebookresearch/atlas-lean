@@ -238,6 +238,17 @@ theorem runState_bind {σ : Type*} {α β : Type*} (O : σ → X → PMF (Y × �
     funext p
     exact runState_bind O g (k p.1) p.2
 
+private theorem runState_preserves {σ : Type*} {α : Type w} {O : σ → X → PMF (Y × σ)}
+    (Inv : σ → Prop) (step : ∀ s x, Inv s → ∀ p ∈ (O s x).support, Inv p.2)
+    (c : OracleComp X Y α) (s : σ) (hs : Inv s) : ∀ p ∈ (runState O c s).support, Inv p.2 := by
+  induction c generalizing s with
+  | pure a => simpa [runState] using hs
+  | liftBind x k ih =>
+    intro p hp
+    rw [runState, PMF.mem_support_bind_iff] at hp
+    obtain ⟨q, hq, hp⟩ := hp
+    exact ih q.1 _ (step s x hs q hq) p hp
+
 variable [DecidableEq X]
 
 /-- One step of a **lazily sampled** oracle with table `T`: a recorded query is answered from the
@@ -261,6 +272,12 @@ theorem lazyStep_of_none (fresh : Table X Y → X → PMF Y) {T : Table X Y} {x 
     lazyStep fresh T x = (fresh T x).map fun y => (y, Function.update T x (some y)) := by
   simp [lazyStep, hx]
 
+private theorem mem_support_lazyStep {fresh : Table X Y → X → PMF Y} {T : Table X Y} {x : X}
+    {p : Y × Table X Y} (hp : p ∈ (lazyStep fresh T x).support) :
+    (∃ y, T x = some y ∧ p = (y, T)) ∨
+      (T x = none ∧ ∃ y ∈ (fresh T x).support, (y, Function.update T x (some y)) = p) := by
+  cases hx : T x <;> simpa [lazyStep, hx] using hp
+
 /-- The answer of a fresh query is distributed as `fresh T x`. -/
 theorem lazyStep_map_fst_of_none (fresh : Table X Y → X → PMF Y) {T : Table X Y} {x : X}
     (hx : T x = none) : (lazyStep fresh T x).map Prod.fst = fresh T x := by
@@ -279,27 +296,27 @@ theorem runState_lazyStep_of_none {α : Type w} (fresh : Table X Y → X → PMF
   rw [runState, lazyStep_of_none fresh hx, PMF.bind_map]
   rfl
 
+private theorem runState_lazyStep_map_fst_of_none {α : Type w} (fresh : Table X Y → X → PMF Y)
+    {T : Table X Y} {x : X} (k : Y → OracleComp X Y α) (hx : T x = none) :
+    (runState (lazyStep fresh) (.liftBind x k) T).map Prod.fst = (fresh T x).bind fun y =>
+      (runState (lazyStep fresh) (k y) (Function.update T x (some y))).map Prod.fst := by
+  rw [runState_lazyStep_of_none fresh k hx, PMF.map_bind]
+
+private theorem update_eq_some_iff {T : Table X Y} {x z : X} {y w : Y} (hx : T x = none) :
+    Function.update T x (some y) z = some w ↔ T z = some w ∨ w = y ∧ z = x := by
+  by_cases h : z = x <;> simp [h, hx, eq_comm]
+
 /-- **Run-level consistency**: along a lazy run, a recorded answer is never changed, so a query
 asked twice gets the same answer both times. -/
 theorem extends_of_mem_support_runState {α : Type w} (fresh : Table X Y → X → PMF Y) :
     ∀ (c : OracleComp X Y α) (T : Table X Y),
       ∀ p ∈ (runState (lazyStep fresh) c T).support, Extends T p.2
-  | .pure a, T, p, hp => by
-    rw [runState, PMF.mem_support_pure_iff] at hp
-    subst hp
-    exact fun _ _ h => h
-  | .liftBind x k, T, p, hp => by
-    cases hx : T x with
-    | some y =>
-      rw [runState_lazyStep_of_some fresh k hx] at hp
-      exact extends_of_mem_support_runState fresh (k y) T p hp
-    | none =>
-      rw [runState_lazyStep_of_none fresh k hx, PMF.mem_support_bind_iff] at hp
-      obtain ⟨y, -, hp⟩ := hp
-      intro z w hz
-      refine extends_of_mem_support_runState fresh (k y) _ p hp z w ?_
-      have hzx : z ≠ x := by rintro rfl; rw [hx] at hz; cases hz
-      rwa [Function.update_of_ne hzx]
+  | c, T => by
+    refine runState_preserves (Extends T) ?_ c T (fun _ _ h => h)
+    intro S x hS p hp
+    rcases mem_support_lazyStep hp with ⟨_, _, rfl⟩ | ⟨hx, y, _, rfl⟩
+    · exact hS
+    · exact fun z w hz => (update_eq_some_iff hx).2 (.inl (hS z w hz))
 
 /-- A table invariant preserved by every fresh step is preserved by the whole lazy run. -/
 theorem inv_of_mem_support_runState {α : Type w} (fresh : Table X Y → X → PMF Y)
@@ -308,19 +325,12 @@ theorem inv_of_mem_support_runState {α : Type w} (fresh : Table X Y → X → P
       Inv (Function.update T x (some y))) :
     ∀ (c : OracleComp X Y α) (T : Table X Y), Inv T →
       ∀ p ∈ (runState (lazyStep fresh) c T).support, Inv p.2
-  | .pure a, T, hT, p, hp => by
-    rw [runState, PMF.mem_support_pure_iff] at hp
-    subst hp
-    exact hT
-  | .liftBind x k, T, hT, p, hp => by
-    cases hx : T x with
-    | some y =>
-      rw [runState_lazyStep_of_some fresh k hx] at hp
-      exact inv_of_mem_support_runState fresh Inv hinv (k y) T hT p hp
-    | none =>
-      rw [runState_lazyStep_of_none fresh k hx, PMF.mem_support_bind_iff] at hp
-      obtain ⟨y, hy, hp⟩ := hp
-      exact inv_of_mem_support_runState fresh Inv hinv (k y) _ (hinv T x hT hx y hy) p hp
+  | c, T, hT => by
+    refine runState_preserves Inv ?_ c T hT
+    intro S x hS p hp
+    rcases mem_support_lazyStep hp with ⟨_, _, rfl⟩ | ⟨hx, y, hy, rfl⟩
+    · exact hS
+    · exact hinv S x hS hx y hy
 
 /-! ### Lazy = eager, generically -/
 
@@ -351,19 +361,8 @@ theorem filter_consistentSet [DecidableEq Y] {Ω : Type*} [Fintype Ω] (ev : Ω 
     {T : Table X Y} {x : X} (hx : T x = none) (y : Y) :
     {ω ∈ consistentSet ev T | ev ω x = y} = consistentSet ev (Function.update T x (some y)) := by
   ext ω
-  simp only [mem_filter, mem_consistentSet]
-  constructor
-  · rintro ⟨hc, hy⟩ z w hz
-    by_cases hzx : z = x
-    · subst hzx
-      rw [Function.update_self, Option.some.injEq] at hz
-      rw [← hz, hy]
-    · rw [Function.update_of_ne hzx] at hz
-      exact hc z w hz
-  · intro hc
-    refine ⟨fun z w hz => hc z w ?_, hc x y (by simp)⟩
-    have hzx : z ≠ x := by rintro rfl; rw [hx] at hz; cases hz
-    rwa [Function.update_of_ne hzx]
+  simp only [mem_filter, mem_consistentSet, Consistent, update_eq_some_iff hx, or_imp,
+    forall_and, and_imp, forall_eq]
 
 /-- **Lazy = eager** (generic form). Suppose that, for every table `T` satisfying an invariant
 `Inv` and every fresh query `x`, the uniform distribution on the functions consistent with `T`
@@ -386,23 +385,20 @@ theorem runState_lazyStep_map_fst {Ω : Type*} [Fintype Ω] [Nonempty Ω]
     rw [runState, PMF.pure_map]
     exact (PMF.map_const _ a).symm
   | .liftBind x k, T, hT => by
+    have hcont {S : Table X Y} {y : Y} (hS : Inv S) (hy : S x = some y) :
+        (runState (lazyStep fresh) (k y) S).map Prod.fst =
+          (condUniform (consistentSet ev S)).map fun ω => (OracleComp.query x k).run (ev ω) := by
+      rw [runState_lazyStep_map_fst ev fresh Inv hne hsplit hinv (k y) S hS]
+      refine map_congr_support _ fun ω hω => ?_
+      have hc := mem_consistentSet.1 (mem_of_mem_support_condUniform (hne S hS) hω)
+      exact congrArg (fun z => OracleComp.run (ev ω) (k z)) (hc x y hy).symm
     cases hx : T x with
     | some y =>
-      rw [runState_lazyStep_of_some fresh k hx,
-        runState_lazyStep_map_fst ev fresh Inv hne hsplit hinv (k y) T hT]
-      refine map_congr_support _ fun ω hω => ?_
-      have hc := mem_consistentSet.1 (mem_of_mem_support_condUniform (hne T hT) hω)
-      change OracleComp.run (ev ω) (k y) = OracleComp.run (ev ω) (k (ev ω x))
-      rw [hc x y hx]
+      rw [runState_lazyStep_of_some fresh k hx]
+      exact hcont hT hx
     | none =>
-      rw [runState_lazyStep_of_none fresh k hx, PMF.map_bind, hsplit T x hT hx, PMF.map_bind]
-      refine bind_congr_support _ fun y hy => ?_
-      have hT' := hinv T x hT hx y hy
-      rw [runState_lazyStep_map_fst ev fresh Inv hne hsplit hinv (k y) _ hT']
-      refine map_congr_support _ fun ω hω => ?_
-      have hc := mem_consistentSet.1 (mem_of_mem_support_condUniform (hne _ hT') hω)
-      change OracleComp.run (ev ω) (k y) = OracleComp.run (ev ω) (k (ev ω x))
-      rw [hc x y (by simp)]
+      rw [runState_lazyStep_map_fst_of_none fresh k hx, hsplit T x hT hx, PMF.map_bind]
+      exact bind_congr_support _ fun y hy => hcont (hinv T x hT hx y hy) (Function.update_self ..)
 
 /-! ### The lazy random function -/
 
@@ -443,21 +439,9 @@ omit [Fintype X] in
 one. -/
 theorem mem_support_rfStep {T : Table X Y} {x : X} {p : Y × Table X Y}
     (hp : p ∈ (rfStep T x).support) : p.2 x = some p.1 ∧ Extends T p.2 := by
-  cases h : T x with
-  | some y =>
-    rw [rfStep_of_some h, PMF.support_pure, Set.mem_singleton_iff] at hp
-    subst hp
-    exact ⟨h, fun _ _ h => h⟩
-  | none =>
-    rw [rfStep_of_none h, PMF.support_map, Set.mem_image] at hp
-    obtain ⟨y, -, rfl⟩ := hp
-    refine ⟨Function.update_self .., fun z w hz => ?_⟩
-    change Function.update T x (some y) z = some w
-    rw [Function.update_of_ne]
-    · exact hz
-    · rintro rfl
-      rw [h] at hz
-      cases hz
+  rcases mem_support_lazyStep hp with ⟨_, h, rfl⟩ | ⟨h, y, _, rfl⟩
+  · exact ⟨h, fun _ _ h => h⟩
+  · exact ⟨Function.update_self .., fun _ _ hz => (update_eq_some_iff h).2 (.inl hz)⟩
 
 omit [Fintype X] in
 /-- **Consistency of repeated queries** (Katz and Lindell, Section 5.5.1): querying `x` twice is
@@ -466,12 +450,8 @@ theorem lazyRF_query_query {α : Type w} (x : X) (k : Y → Y → OracleComp X Y
     lazyRF (OracleComp.query x fun y₁ => OracleComp.query x fun y₂ => k y₁ y₂) T =
       lazyRF (OracleComp.query x fun y => k y y) T := by
   simp only [lazyRF, runState]
-  cases h : T x with
-  | some y =>
-    simp only [rfStep_of_some h, PMF.pure_bind]
-  | none =>
-    simp only [rfStep_of_none h, PMF.bind_map, Function.comp_def,
-      rfStep_of_some (Function.update_self x (some _) T), PMF.pure_bind]
+  refine bind_congr_support _ fun p hp => ?_
+  rw [rfStep_of_some (mem_support_rfStep hp).1, PMF.pure_bind]
 
 omit [Fintype X] [Fintype Y] [Nonempty Y] in
 private theorem consistent_update {T : Table X Y} {x : X} (hx : T x = none) {f : X → Y}
@@ -497,20 +477,14 @@ private theorem rf_split (T : Table X Y) (x : X) (hx : T x = none) :
     funext y
     rw [filter_consistentSet (fun f : X → Y => f) hx y]
   · intro y _ y' _
-    refine card_nbij' (fun f => Function.update f x y') (fun f => Function.update f x y)
-      ?_ ?_ ?_ ?_
-    · intro f hf
-      simp only [coe_filter, Set.mem_ofPred_eq, mem_consistentSet] at hf ⊢
-      exact ⟨consistent_update hx hf.1 y', by simp⟩
-    · intro f hf
-      simp only [coe_filter, Set.mem_ofPred_eq, mem_consistentSet] at hf ⊢
-      exact ⟨consistent_update hx hf.1 y, by simp⟩
-    · intro f hf
-      simp only [coe_filter, Set.mem_ofPred_eq] at hf
-      simp [← hf.2]
-    · intro f hf
-      simp only [coe_filter, Set.mem_ofPred_eq] at hf
-      simp [← hf.2]
+    let fibre (a : Y) := {f ∈ consistentSet (fun f : X → Y => f) T | f x = a}
+    have move {a : Y} (b : Y) {f : X → Y} (hf : f ∈ fibre a) :
+        Function.update f x b ∈ fibre b ∧ Function.update (Function.update f x b) x a = f := by
+      simp only [fibre, mem_filter, mem_consistentSet] at hf ⊢
+      exact ⟨⟨consistent_update hx hf.1 b, by simp⟩, by simp [← hf.2]⟩
+    exact card_nbij' (fun f => Function.update f x y') (fun f => Function.update f x y)
+      (fun _ hf => (move y' hf).1) (fun _ hf => (move y hf).1)
+      (fun _ hf => (move y' hf).2) (fun _ hf => (move y hf).2)
 
 /-- **Lazy = eager for random functions** (adaptive): running `c` against the lazy random function
 from the empty table gives the same output distribution as running `c` against a uniformly
@@ -553,19 +527,7 @@ omit [Nonempty D] in
 theorem freshSet_update {T : Table D D} {x : D} (hx : T x = none) (y : D) :
     freshSet (Function.update T x (some y)) = (freshSet T).erase y := by
   ext y'
-  simp only [mem_freshSet, mem_erase]
-  constructor
-  · intro h
-    refine ⟨fun hy => h x (by simp [hy]), fun z hz => ?_⟩
-    have hzx : z ≠ x := by rintro rfl; rw [hx] at hz; cases hz
-    exact h z (by rwa [Function.update_of_ne hzx])
-  · rintro ⟨hy, h⟩ z hz
-    by_cases hzx : z = x
-    · subst hzx
-      simp only [Function.update_self, Option.some.injEq] at hz
-      exact hy hz.symm
-    · rw [Function.update_of_ne hzx] at hz
-      exact h z hz
+  simp [mem_freshSet, ne_eq, update_eq_some_iff hx, not_or, forall_and, and_comm]
 
 /-- The lazily sampled random permutation: a fresh query gets an answer uniform among the values
 not used yet. -/
@@ -747,15 +709,10 @@ private theorem abs_avg_sub_avg_le {ι : Type*} [Fintype ι] (F : Finset ι)
   set Aout := ∑ i ∈ F, a i
   set B := ∑ i ∈ F, b i
   have hsplit : ∑ i, a i = Aout + Ain := (sum_add_sum_compl F a).symm
-  have hAin0 : 0 ≤ Ain := sum_nonneg fun i _ => ha0 i
-  have hAin1 : Ain ≤ N - m := by
-    have := sum_le_card_nsmul Fᶜ a 1 fun i _ => ha1 i
-    rw [nsmul_eq_mul, mul_one] at this
-    linarith
-  have hB0 : 0 ≤ B := sum_nonneg fun i _ => hb0 i
-  have hB1 : B ≤ m := by
-    have := sum_le_card_nsmul F b 1 fun i _ => hb1 i
-    rwa [nsmul_eq_mul, mul_one] at this
+  have sum_bounds (s : Finset ι) (f : ι → ℝ) (hf0 : ∀ i, 0 ≤ f i) (hf1 : ∀ i, f i ≤ 1)
+      {r : ℝ} (hr : 0 ≤ r) : (∑ i ∈ s, f i) * r ∈ Set.Icc 0 (#s * r) := by
+    refine ⟨mul_nonneg (sum_nonneg fun i _ => hf0 i) hr, mul_le_mul_of_nonneg_right ?_ hr⟩
+    simpa using sum_le_card_nsmul s f 1 fun i _ => hf1 i
   have hAB : |Aout - B| ≤ m * δ := by
     rw [← sum_sub_distrib]
     refine (abs_sum_le_sum_abs _ _).trans ?_
@@ -769,16 +726,11 @@ private theorem abs_avg_sub_avg_le {ι : Type*} [Fintype ι] (F : Finset ι)
   have hNu : N * u = 1 := mul_inv_cancel₀ hN.ne'
   have hmw : m * w = 1 := mul_inv_cancel₀ hm.ne'
   have huw : u ≤ w := inv_anti₀ hm hmN
+  have hA : Ain * u ∈ Set.Icc 0 (#Fᶜ * u) := sum_bounds Fᶜ a ha0 ha1 hu.le
+  have hB : B * (w - u) ∈ Set.Icc 0 (m * (w - u)) := sum_bounds F b hb0 hb1 (sub_nonneg.2 huw)
   rw [abs_le]
-  constructor
-  · have h1 : 0 ≤ Ain * u := mul_nonneg hAin0 hu.le
-    have h2 : (B - m * δ) * u ≤ Aout * u := mul_le_mul_of_nonneg_right (by linarith) hu.le
-    have h3 : B * (w - u) ≤ m * (w - u) := mul_le_mul_of_nonneg_right hB1 (sub_nonneg.2 huw)
-    nlinarith
-  · have h1 : Ain * u ≤ (N - m) * u := mul_le_mul_of_nonneg_right hAin1 hu.le
-    have h2 : Aout * u ≤ (B + m * δ) * u := mul_le_mul_of_nonneg_right (by linarith) hu.le
-    have h3 : B * u ≤ B * w := mul_le_mul_of_nonneg_left huw hB0
-    nlinarith
+  constructor <;> linarith only [hA.1, hA.2, hB.1, hB.2, hNu, hmw, congrArg (· * u) hcompl,
+    mul_le_mul_of_nonneg_right hAB1 hu.le, mul_le_mul_of_nonneg_right hAB2 hu.le]
 
 theorem lazyRF_liftBind_of_some {α : Type w} {T : Table D D} {x y : D}
     (k : D → OracleComp D D α) (hx : T x = some y) :
@@ -817,19 +769,10 @@ theorem lazy_switching :
       by_cases hF : (freshSet T).Nonempty
       · obtain ⟨m, hm⟩ : ∃ m, #(freshSet T) = m + 1 :=
           ⟨_, (Nat.succ_pred_eq_of_pos (card_pos.2 hF)).symm⟩
-        have hRF : (lazyRF (.liftBind x k) T).map Prod.fst =
-            (uniformOfFinset univ univ_nonempty).bind fun y =>
-              (lazyRF (k y) (Function.update T x (some y))).map Prod.fst := by
-          rw [lazyRF, rfStep, runState_lazyStep_of_none _ k hx, PMF.map_bind]
-          rfl
-        have hRP : (lazyRP (.liftBind x k) T).map Prod.fst =
-            (uniformOfFinset (freshSet T) hF).bind fun y =>
-              (lazyRP (k y) (Function.update T x (some y))).map Prod.fst := by
-          rw [lazyRP, rpStep, runState_lazyStep_of_none _ k hx, PMF.map_bind,
-            condUniform_of_nonempty hF]
-          rfl
-        rw [hRF, hRP, winProb_bind_uniformOfFinset, winProb_bind_uniformOfFinset, card_univ,
-          hm, switchBound_succ_succ hN]
+        rw [lazyRF, rfStep, lazyRP, rpStep, runState_lazyStep_map_fst_of_none _ k hx,
+          runState_lazyStep_map_fst_of_none _ k hx, uniformOfFintype, condUniform_of_nonempty hF,
+          winProb_bind_uniformOfFinset, winProb_bind_uniformOfFinset, card_univ, hm,
+          switchBound_succ_succ hN]
         have key := abs_avg_sub_avg_le (freshSet T) hF
           (fun y => winProb ((lazyRF (k y) (Function.update T x (some y))).map Prod.fst))
           (fun y => winProb ((lazyRP (k y) (Function.update T x (some y))).map Prod.fst))

@@ -280,19 +280,21 @@ Density operators are positive-semidefinite complex matrices with trace one, inc
 mixed states. The key is sampled independently of the plaintext; its uniform average
 is `averageCiphertext`. Secrecy concerns the averaged quantum state.
 
+Ambainis, Mosca, Tapp, and de Wolf state this for density matrices (`ρ.PosSemidef`); the broader
+statement requiring only `ρ.trace = 1` is derived here.
+
 Source: Andris Ambainis, Michele Mosca, Alain Tapp, and Ronald de Wolf,
 “Private Quantum Channels”, 41st Annual Symposium on Foundations of Computer Science
 (FOCS 2000), 2000. -/
 public theorem quantumOneTimePad (n : ℕ)
     (ρ : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
-    (hρ : ρ.PosSemidef) (htrace : ρ.trace = 1) :
+    (htrace : ρ.trace = 1) :
     (∀ a b : Fin n → ZMod 2,
       (pauliXZ a b)ᴴ * (pauliXZ a b * ρ * (pauliXZ a b)ᴴ) * pauliXZ a b = ρ) ∧
     averageCiphertext ρ = ((2 : ℂ) ^ n)⁻¹ • 1 ∧
     (∀ σ : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ,
       σ.PosSemidef → σ.trace = 1 → averageCiphertext ρ = averageCiphertext σ)
     := by
-  have _ := hρ
   have hdec : ∀ a b : Fin n → ZMod 2,
       (pauliXZ a b)ᴴ * (pauliXZ a b * ρ * (pauliXZ a b)ᴴ) * pauliXZ a b = ρ := by
     intro a b

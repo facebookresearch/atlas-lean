@@ -16,18 +16,16 @@ nondeterminism is used here.
 
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
+- [Pushdown Acceptor](pushdown-acceptor.md)
+- [Stack Op](stack-op.md)
+- [Reversal Count](reversal-count.md)
+- [Is Reversal Bounded](is-reversal-bounded.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Density is undecidable for deterministic two-pushdown automata with one reversal each](density-is-undecidable-for-deterministic-two-pus.md)
-
-## Expansion
-
-Start from the real-time deterministic two-pushdown automaton $M_1$ that accepts exactly the encodings of a halting computation of
-a deterministic Turing machine $Z$ on the blank tape. The unary automaton $M$ reads one letter $a$ for each move of $M_1$ while
-guessing the input of $M_1$; if $M_1$ reaches its accepting state after $a^k$, then $M$ accepts every $a^{k+i}$ with $i \ge 0$.
-If $Z$ halts, $\mathrm{inf}(L(M)) = a^*$; otherwise $L(M)$ is empty. So $L(M)$ is dense exactly when $Z$ halts.
+- [Empty-input halting in the recurrent network reductions](../../../../ComputerScience/machine-learning/transformers-and-language-models/recurrent-language-models/empty-input-halting-in-rnn-reductions.md)
 
 ## Sources
 

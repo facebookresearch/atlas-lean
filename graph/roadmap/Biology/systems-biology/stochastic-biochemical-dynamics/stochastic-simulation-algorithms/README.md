@@ -1,5 +1,13 @@
 # Stochastic simulation algorithms
 
+The direct method uses independent uniform draws for the holding time and the reaction
+choice. The holding-time grid excludes zero, where the logarithm is undefined.
+The strict reaction test uses a grid that excludes one. The jump-path bounds use
+this strict test, whereas the grid-law results below use an inclusive test on a
+grid that includes one and excludes zero.
+
+- [Holding-time error on a finite grid](holding-time-error-on-a-finite-grid.md)
+- [Total-variation error of finite-precision SSA jump paths](finite-precision-ssa-jump-paths.md)
 - [«prefix»](prefix.md)
 - [Grid Point](grid-point.md)
 - [Prefix zero](prefix-zero.md)
@@ -24,3 +32,8 @@
 - [Tv Dist grid Law approx le](tv-dist-grid-law-approx-le.md)
 - [Sum grid Law](sum-grid-law.md)
 - [Grid Law nonneg](grid-law-nonneg.md)
+
+## Sources
+
+- M. Giles, *Stochastic Simulation: Lecture 9* (chemical kinetics), University of Oxford (not read; unverified).
+  Background on the direct method only.

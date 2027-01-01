@@ -7,3 +7,5 @@
 - [Integrability of a decaying exponential on a half-line](integrability-of-a-decaying-exponential-on-a-half-line.md)
 - [Integrability of a decaying complex exponential](integrability-of-a-decaying-complex-exponential.md)
 - [Integral of a decaying complex exponential](integral-of-a-decaying-complex-exponential.md)
+- [Integral of a decaying exponential on a half-line](integral-of-a-decaying-exponential-on-a-half-line.md)
+- [Whole-line integration by parts for integrable products](whole-line-integration-by-parts-for-integrable-products.md)

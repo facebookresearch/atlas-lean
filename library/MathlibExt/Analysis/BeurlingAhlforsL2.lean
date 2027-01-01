@@ -114,9 +114,25 @@ private theorem fourier_shift (u : ℂ → ℂ) (z ξ : ℂ) :
 
 private theorem fourier_direction {U D : ℂ → ℂ} {C : ℝ≥0}
     (hU : HasCompactSupport U) (hL : LipschitzWith C U)
-    (v ξ : ℂ) (hm : AEStronglyMeasurable D volume)
+    (v ξ : ℂ)
     (hd : ∀ᵐ x : ℂ, HasLineDerivAt ℝ U (D x) x v) :
     𝓕 D ξ = (2 * π * Complex.I * inner ℝ v ξ) * 𝓕 U ξ := by
+  -- `D` is the a.e. limit of the continuous difference quotients of `U`, so it is measurable.
+  have hm : AEStronglyMeasurable D volume := by
+    have hseq : Tendsto (fun n : ℕ => ((n : ℝ) + 1)⁻¹) atTop (𝓝[>] (0 : ℝ)) := by
+      refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall fun n => ?_⟩
+      · have h0 : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+          tendsto_one_div_add_atTop_nhds_zero_nat
+        simpa [one_div] using h0
+      · simp only [Set.mem_Ioi]; positivity
+    refine aestronglyMeasurable_of_tendsto_ae atTop
+      (f := fun (n : ℕ) (x : ℂ) => (((n : ℝ) + 1)⁻¹)⁻¹ •
+        (U (x + ((n : ℝ) + 1)⁻¹ • v) - U x)) (fun n => ?_) ?_
+    · have hc := hL.continuous
+      exact (by fun_prop : Continuous fun x : ℂ => (((n : ℝ) + 1)⁻¹)⁻¹ •
+        (U (x + ((n : ℝ) + 1)⁻¹ • v) - U x)).aestronglyMeasurable
+    · filter_upwards [hd] with x hx
+      exact hx.tendsto_slope_zero_right.comp hseq
   let e (x : ℂ) := (fourierChar (-inner ℝ x ξ) : ℂ)
   have ec : Continuous e := by dsimp [e]; fun_prop
   -- For translations of size at most one in parameter space, this compact set
@@ -225,11 +241,11 @@ private theorem primitive_lip {r : ℝ} (hr : 0 < r) :
           abs_of_pos hb] using add_le_add inva invb
     _ = _ := by ring
 
-private theorem primitive_deriv {r : ℝ} (hr : 0 < r) (v : ℂ) :
+private theorem primitive_deriv {r : ℝ} (v : ℂ) :
     ∀ᵐ z : ℂ, HasLineDerivAt ℝ (primitive r)
       (disk r z * v + kernel r z * conj v) z v := by
   filter_upwards [measure_eq_zero_iff_ae_notMem.mp
-    (Measure.addHaar_sphere (volume : Measure ℂ) 0 r)] with z hz
+    (Measure.addHaar_sphere (volume : Measure ℂ) 0 r), volume.ae_ne (0 : ℂ)] with z hz hz0
   have hn : ‖z‖ ≠ r := by simpa [Metric.mem_sphere] using hz
   have H : HasDerivAt (fun t : ℝ ↦ z + t • v) v 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add z
@@ -242,12 +258,7 @@ private theorem primitive_deriv {r : ℝ} (hr : 0 < r) (v : ℂ) :
       filter_upwards [hev] with t ht using by simp only [primitive, max_eq_left ht.le]
     · ring
   · simp only [disk, ite_eq_right hout.not_ge, kernel, ite_eq_left hout, zero_mul, zero_add]
-    have hzero : conj z ≠ 0 := by
-      by_cases hz0 : z = 0
-      · subst z
-        simp at hout
-        linarith
-      simpa using hz0
+    have hzero : conj z ≠ 0 := by simpa using hz0
     have hc : HasDerivAt (fun t : ℝ ↦ conj z + t • conj v) (conj v) 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (conj v)).const_add (conj z)
     have hval : conj z + (0 : ℝ) • conj v ≠ 0 := by simpa using hzero
@@ -291,10 +302,10 @@ private theorem kernel_mem {r : ℝ} (hr : 0 < r) : MemLp (kernel r) 2 volume :=
   · simp [a, kernel, h, ← pow_mul]
   · simp [a, kernel, h]
 
-private theorem integrable_compact_of_l2 {f : ℂ → ℂ} (h : MemLp f 2 volume)
+private theorem integrable_compact_of_l2 {f : ℂ → ℂ} (h : LocallyIntegrable f volume)
     (hc : HasCompactSupport f) : Integrable f := by
   apply (integrableOn_iff_integrable_of_support_subset (subset_tsupport f)).1
-  exact (h.locallyIntegrable (by norm_num)).integrableOn_isCompact hc
+  exact h.integrableOn_isCompact hc
 
 private theorem annulus_fourier {r R : ℝ} (hr : 0 < r) (hR : 0 < R) :
     Integrable (disk r - disk R) ∧ Integrable (kernel r - kernel R) ∧
@@ -310,12 +321,13 @@ private theorem annulus_fourier {r R : ℝ} (hr : 0 < r) (hR : 0 < R) :
     obtain ⟨h1, h2⟩ := hout hz
     simp [U, primitive_outside h1.le, primitive_outside h2.le]
   have hb : Integrable b := by
-    apply integrable_compact_of_l2 ((disk_mem r).sub (disk_mem R))
+    apply integrable_compact_of_l2 (((disk_mem r).sub (disk_mem R)).locallyIntegrable (by norm_num))
     refine HasCompactSupport.intro (isCompact_closedBall 0 (max r R)) fun z hz ↦ ?_
     obtain ⟨h1, h2⟩ := hout hz
     simp [disk, h1.not_ge, h2.not_ge]
   have hk : Integrable k := by
-    apply integrable_compact_of_l2 ((kernel_mem hr).sub (kernel_mem hR))
+    apply integrable_compact_of_l2
+      (((kernel_mem hr).sub (kernel_mem hR)).locallyIntegrable (by norm_num))
     refine HasCompactSupport.intro (isCompact_closedBall 0 (max r R)) fun z hz ↦ ?_
     obtain ⟨h1, h2⟩ := hout hz
     simp [kernel, h1, h2]
@@ -325,13 +337,12 @@ private theorem annulus_fourier {r R : ℝ} (hr : 0 < r) (hR : 0 < R) :
       2 * π * Complex.I * (inner ℝ v ξ : ℝ) * 𝓕 U ξ := by
     let D (z : ℂ) := b z * v + k z * conj v
     have hderiv : ∀ᵐ z : ℂ, HasLineDerivAt ℝ U (D z) z v := by
-      filter_upwards [primitive_deriv hr v, primitive_deriv hR v] with z h1 h2
+      filter_upwards [primitive_deriv (r := r) v, primitive_deriv (r := R) v] with z h1 h2
       have he : D z = (disk r z * v + kernel r z * conj v) -
           (disk R z * v + kernel R z * conj v) := by simp [D, b, k, sub_mul]; ring
       rw [he]
       exact h1.sub h2
-    rw [← fourier_direction hc ((primitive_lip hr).sub (primitive_lip hR)) v ξ
-      (D := D) ((hb.mul_const v).add (hk.mul_const (conj v))).aestronglyMeasurable hderiv]
+    rw [← fourier_direction hc ((primitive_lip hr).sub (primitive_lip hR)) v ξ (D := D) hderiv]
     rw [Real.fourier_eq, Real.fourier_eq, Real.fourier_eq]
     simp only [D, Circle.smul_def, smul_eq_mul, mul_add, ← mul_assoc]
     rw [integral_add, integral_mul_const, integral_mul_const]
@@ -416,7 +427,7 @@ private theorem shift_mem {E : Type*} [NormedAddCommGroup E] {f : ℂ → E}
     hf.comp_measurePreserving (measurePreserving_add_right volume (-z))
 
 private theorem cutoff_pair_tendsto (u : ℝ → ℂ → ℂ)
-    (hm : ∀ r, 0 < r → MemLp (u r) 2 volume)
+    (hm : ∀ r, 1 ≤ r → AEStronglyMeasurable (u r) volume)
     (hb : ∀ R, 1 ≤ R → ∀ w, ‖u R w‖ ≤ envelope w)
     (ht : ∀ w, Tendsto (fun R ↦ u R w) atTop (𝓝 0)) (F : H) (z : ℂ) :
     Tendsto (fun R ↦ ∫ w, F w * conj (u R (w - z))) atTop (𝓝 0) := by
@@ -426,9 +437,11 @@ private theorem cutoff_pair_tendsto (u : ℝ → ℂ → ℂ)
     (fun w ↦ ‖F w‖ * envelope (w - z)) ?_ ?_
     ((Lp.memLp F).norm.integrable_mul (shift_mem henv z)) ?_ using 1
   · simp
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
-    exact (Lp.aestronglyMeasurable F).mul (Complex.continuous_conj.comp_aestronglyMeasurable
-      (shift_mem (hm R hR) z).aestronglyMeasurable)
+  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with R hR
+    have hs : AEStronglyMeasurable (fun w ↦ u R (w - z)) volume := by
+      simpa only [Function.comp_def, sub_eq_add_neg] using
+        (hm R hR).comp_measurePreserving (measurePreserving_add_right volume (-z))
+    exact (Lp.aestronglyMeasurable F).mul (Complex.continuous_conj.comp_aestronglyMeasurable hs)
   · filter_upwards [eventually_ge_atTop (1 : ℝ)] with R hR
     apply ae_of_all
     intro w
@@ -439,10 +452,13 @@ private theorem cutoff_pair_tendsto (u : ℝ → ℂ → ℂ)
 
 private theorem disk_pair {r : ℝ} (hr : 0 < r) (z : ℂ) (F : H) :
     ∫ w, F w * conj (kernel r (w - z)) = ∫ w, (transform F) w * conj (disk r (w - z)) := by
-  have hK := cutoff_pair_tendsto kernel (fun _ ↦ kernel_mem) (fun R hR w ↦ (cutoff_bounds R hR w).2)
+  have hK := cutoff_pair_tendsto kernel
+    (fun _ hr ↦ (kernel_mem (zero_lt_one.trans_le hr)).aestronglyMeasurable)
+    (fun R hR w ↦ (cutoff_bounds R hR w).2)
     (fun w ↦ tendsto_const_nhds.congr' (by
       filter_upwards [eventually_ge_atTop ‖w‖] with R h using by simp [kernel, h.not_gt])) F z
-  have hD := cutoff_pair_tendsto disk (fun r _ ↦ disk_mem r) (fun R hR w ↦ (cutoff_bounds R hR w).1)
+  have hD := cutoff_pair_tendsto disk (fun r _ ↦ (disk_mem r).aestronglyMeasurable)
+    (fun R hR w ↦ (cutoff_bounds R hR w).1)
     (fun w ↦ by
       have ht : Tendsto (fun R : ℝ ↦ (R ^ 2)⁻¹) atTop (𝓝 0) :=
         tendsto_inv_atTop_zero.comp (tendsto_pow_atTop (by norm_num : 2 ≠ 0))

@@ -9,3 +9,4 @@ A pushforward asks which inputs reach a target event. This pullback instead meas
 ## Statements
 
 - [A measure obtained from masses of direct images](a-measure-obtained-from-masses-of-direct-images.md)
+- [Integrating over a measurable subset as a space of its own](integrating-over-a-measurable-subset.md)

@@ -32,7 +32,6 @@ namespace Cslib.Complexity.CountingReach
 
 open Relation Finset Fin.NatCast
 variable {n : ℕ}
-private abbrev V (n : ℕ) := Fin n
 private abbrev Count (n : ℕ) := Fin (n+1)
 private abbrev Token (n : ℕ) := Option (Fin n)
 

@@ -187,17 +187,26 @@ private lemma block_inter (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsPro
 
 open scoped ENNReal
 
+private lemma block_law (μ ν : Measure ℝ) [hμ : IsProbabilityMeasure μ]
+    [hν : IsProbabilityMeasure ν] (D c : ℝ) :
+    (∀ j, inputMeasure μ ν (block D c j) = μ (Ioi D) * μ (Ioi D) * ν (Ioi c)) ∧
+      iIndepSet (block D c) (inputMeasure μ ν) := by
+  have he (j : ℕ) : inputMeasure μ ν (block D c j) = μ (Ioi D) * μ (Ioi D) * ν (Ioi c) := by
+    simpa using block_inter μ ν D c {j}
+  refine ⟨he, (iIndepSet_iff_meas_biInter (measurable_block D c)).mpr fun S => ?_⟩
+  simp only [he, prod_const]
+  exact block_inter μ ν D c S
+
 private lemma blocks_frequent (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {D c : ℝ} (hD : 0 < μ (Ioi D)) (hc : 0 < ν (Ioi c)) :
     ∀ᵐ x ∂inputMeasure μ ν, ∃ᶠ k in atTop, x ∈ block D c k := by
   let Q := inputMeasure μ ν
   let p := μ (Ioi D) * μ (Ioi D) * ν (Ioi c)
   have hp : 0 < p := pos_iff_ne_zero.mpr (mul_ne_zero (mul_ne_zero hD.ne' hD.ne') hc.ne')
-  have he (j : ℕ) : Q (block D c j) = p := by simpa using block_inter μ ν D c {j}
-  have hi : iIndepSet (block D c) Q := (iIndepSet_iff_meas_biInter (measurable_block D c)).mpr
-    fun S => by simp only [he, prod_const]; exact block_inter μ ν D c S
+  obtain ⟨he, hi⟩ := block_law μ ν D c
   have hs : ∑' j, Q (block D c j) = ∞ := by
-    simp only [he, ENNReal.tsum_const_eq_top_of_ne_zero hp.ne']
+    simp only [Q, he]
+    exact ENNReal.tsum_const_eq_top_of_ne_zero hp.ne'
   have hQ : IsProbabilityMeasure Q := hi.isProbabilityMeasure
   have h : ∀ᵐ x ∂Q, x ∈ limsup (block D c) atTop :=
     (mem_ae_iff_prob_eq_one (MeasurableSet.measurableSet_limsup (measurable_block D c))).mpr
@@ -221,12 +230,30 @@ private lemma positive_threshold {γ : Measure ℝ} [IsProbabilityMeasure γ] (h
 
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {r : ℝ≥0} {γ : Measure ℝ}
 
-private lemma frequent_fast_births [IsProbabilityMeasure γ] (hr : 0 < r) (hγ : γ (Iic 0) = 0)
+private abbrev pathInputs (G A : ℕ → Ω → ℝ) (ω : Ω) : Inputs := (fun i => G i ω, fun i => A i ω)
+
+private lemma inputs_law (hr : 0 < r)
     (hG : ∀ i, HasLaw (G i) (expMeasure r) P) (hiG : iIndepFun G P)
     (hA : ∀ i, HasLaw (A i) γ P) (hiA : iIndepFun A P)
     (hi : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
-    ∃ D : ℝ, 0 < D ∧ ∀ᵐ ω ∂P, ∃ᶠ j in atTop,
-      D < G (2 * j) ω ∧ D < G (2 * j + 1) ω ∧ 3 ≤ A (2 * j + 1) ω * D := by
+    HasLaw (pathInputs G A) (inputMeasure (expMeasure r) γ) P := by
+  have hμ := isProbabilityMeasure_expMeasure (show 0 < (r : ℝ) from hr)
+  have hleft := hiG.hasLaw_infinitePi hG (.of_eval fun i => (hG i).aemeasurable)
+  have hright := hiA.hasLaw_infinitePi hA (.of_eval fun i => (hA i).aemeasurable)
+  exact hi.hasLaw_prod hleft hright
+
+omit [IsProbabilityMeasure P] in
+private lemma ae_marks_pos (hγ : γ (Iic 0) = 0) (hA : ∀ i, HasLaw (A i) γ P) :
+    ∀ᵐ ω ∂P, ∀ i, 0 < A i ω := by
+  rw [ae_all_iff]; intro i; rw [ae_iff]; simp only [not_lt]
+  exact ((hA i).measure_eq (p := fun x => x ≤ 0) measurableSet_Iic).trans hγ
+
+omit [IsProbabilityMeasure P] in
+private lemma fast_blocks [hprob : IsProbabilityMeasure γ] (hr : 0 < r) (hγ : γ (Iic 0) = 0)
+    (law : HasLaw (pathInputs G A) (inputMeasure (expMeasure r) γ) P) :
+    ∃ D c : ℝ, 0 < D ∧ (∀ a > c, 3 ≤ a * D) ∧
+      0 < expMeasure r (Ioi D) * expMeasure r (Ioi D) * γ (Ioi c) ∧
+      ∀ᵐ ω ∂P, ∃ᶠ j in atTop, pathInputs G A ω ∈ block D c j := by
   obtain ⟨c, hc, hp⟩ := positive_threshold hγ
   let D := 3 / c
   have hD : 0 < D := div_pos (by norm_num) hc
@@ -235,22 +262,43 @@ private lemma frequent_fast_births [IsProbabilityMeasure γ] (hr : 0 < r) (hγ :
     have h : 0 < (expMeasure r).real (Ioi D) :=
       (expMeasure_real_Ioi_of_nonneg (show 0 < (r : ℝ) from hr) hD.le).trans_gt (Real.exp_pos _)
     exact (ENNReal.toReal_pos_iff.mp h).1
-  let X (ω : Ω) : Inputs := (fun i => G i ω, fun i => A i ω)
-  have hleft := hiG.hasLaw_infinitePi hG (.of_eval fun i => (hG i).aemeasurable)
-  have hright := hiA.hasLaw_infinitePi hA (.of_eval fun i => (hA i).aemeasurable)
-  have hX : HasLaw X (inputMeasure (expMeasure r) γ) P := by
-    refine ⟨hleft.aemeasurable.prodMk hright.aemeasurable, ?_⟩
-    rw [show P.map X = _ from hi.map_prod_eq_prod_map_map hleft.aemeasurable hright.aemeasurable,
-      hleft.map_eq, hright.map_eq]; rfl
-  have hfreq := blocks_frequent _ _ htail hp
-  have hmem : ∀ᵐ x ∂inputMeasure (expMeasure r) γ, x ∈ limsup (block D c) atTop :=
-    hfreq.mono fun _ h => mem_limsup_iff_frequently_mem.mpr h
-  refine ⟨D, hD, ?_⟩
-  filter_upwards [ae_of_ae_map hX.aemeasurable (hX.map_eq ▸ hmem)] with ω hω
-  apply (mem_limsup_iff_frequently_mem.mp hω).mono
-  rintro j ⟨hg, hg', ha⟩
-  exact ⟨hg, hg', (show 3 = c * D from (mul_div_cancel₀ _ hc.ne').symm).le.trans
-    (mul_le_mul_of_nonneg_right ha.le hD.le)⟩
+  refine ⟨D, c, hD, fun a ha => ?_,
+    pos_iff_ne_zero.mpr (mul_ne_zero (mul_ne_zero htail.ne' htail.ne') hp.ne'), ?_⟩
+  · exact (show 3 = c * D from (mul_div_cancel₀ _ hc.ne').symm).le.trans
+      (mul_le_mul_of_nonneg_right ha.le hD.le)
+  · exact ae_of_ae_map law.aemeasurable (law.map_eq ▸ blocks_frequent _ _ htail hp)
+
+private lemma frequent_fast_births [IsProbabilityMeasure γ] (hr : 0 < r) (hγ : γ (Iic 0) = 0)
+    (hG : ∀ i, HasLaw (G i) (expMeasure r) P) (hiG : iIndepFun G P)
+    (hA : ∀ i, HasLaw (A i) γ P) (hiA : iIndepFun A P)
+    (hi : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᵐ ω ∂P, ∃ᶠ j in atTop,
+      D < G (2 * j) ω ∧ D < G (2 * j + 1) ω ∧ 3 ≤ A (2 * j + 1) ω * D := by
+  obtain ⟨D, c, hD, hfast, _, hfreq⟩ := fast_blocks hr hγ (inputs_law hr hG hiG hA hiA hi)
+  exact ⟨D, hD, hfreq.mono fun _ hf => hf.mono fun _ h => ⟨h.1, h.2.1, hfast _ h.2.2⟩⟩
+
+omit [MeasurableSpace Ω] in
+private lemma birth_le_arrival (hg : ∀ i, 0 < G i ω) {i n : ℕ} (hi : i ≤ n) :
+    birth (pitBirth G ω) i ≤ pitBirth G ω n := by
+  have hb : birth (pitBirth G ω) i = pitBirth G ω i := by
+    by_cases h : i = 0 <;> simp [birth, h, pitBirth]
+  exact hb.trans_le ((PoissonProcess.arrivalTime_strictMono hg).monotone hi)
+
+omit [MeasurableSpace Ω] in
+private lemma renewal_in_block (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω)
+    {D : ℝ} (hD : 0 < D) {k : ℕ} (hblock : D < G k ω ∧ D < G (k + 1) ω ∧ 3 ≤ A (k + 1) ω * D)
+    (hq : q ≠ k + 1) :
+    let u := pitBirth G ω (k + 1) + D
+    0 < u ∧ IsRenewalAt (pitCount G u ω) (pitBirth G ω) (A · ω) q u := by
+  have hu : 0 < pitBirth G ω (k + 1) + D := add_pos_of_nonneg_of_pos
+    ((PoissonProcess.arrivalTime_zero G ω).ge.trans
+      ((PoissonProcess.arrivalTime_strictMono hg).monotone (Nat.zero_le (k + 1)))) hD
+  refine ⟨hu, ?_⟩
+  rw [count_in_gap (fun i => (hg i).le) hu.le (k := k + 1) ⟨le_add_of_nonneg_right hD.le,
+    (add_lt_add_right hblock.2.1 _).trans_eq (PoissonProcess.arrivalTime_succ _ _ _).symm⟩]
+  apply renewal_after_fast_birth (pitBirth_isOrdered hg ha _) hD _ hblock.2.2 hq
+  exact fun i hi => (add_le_add (birth_le_arrival hg hi) hblock.1.le).trans_eq
+    (PoissonProcess.arrivalTime_succ G k ω).symm
 
 omit [MeasurableSpace Ω] in
 private lemma epoch_bounds_from_block (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω)
@@ -260,30 +308,16 @@ private lemma epoch_bounds_from_block (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < 
   let t := pitBirth G ω
   let a := fun i => A i ω
   have hz : t 0 = 0 := PoissonProcess.arrivalTime_zero _ _
-  have hm : StrictMono t := PoissonProcess.arrivalTime_strictMono hg
-  have ht (n : ℕ) : IsOrderedInput n t a :=
-    pitBirth_isOrdered hg ha n
-  have hb (i : ℕ) : birth t i = t i := by by_cases h : i = 0 <;> simp [birth, h, hz]
-  have hs (i : ℕ) : t (i + 1) = t i + G i ω := PoissonProcess.arrivalTime_succ _ _ _
   let u := t (k + 1) + D
-  have hku : t (k + 1) ≤ u := le_add_of_nonneg_right hD.le
-  have hu : 0 < u := ((hz ▸ hm (show 0 < k + 1 by omega)) : (0 : ℝ) < t (k + 1)).trans_le hku
-  have hn : pitCount G u ω = k + 1 := count_in_gap (fun i => (hg i).le) hu.le
-    ⟨hku, by change _ < t (_ + 1); rw [hs]; exact add_lt_add_right hnext _⟩
   let Z := {s | 0 < s ∧ IsRenewalAt (pitCount G s ω) t a 0 s}
-  have hZ : u ∈ Z := by
-    refine ⟨hu, ?_⟩
-    rw [hn]
-    apply renewal_after_fast_birth (ht _) hD _ hfast (by omega)
-    intro i hi; rw [hb, hs]
-    exact add_le_add (hm.monotone hi) hprev.le
+  have hZ : u ∈ Z := renewal_in_block hg ha hD ⟨hprev, hnext, hfast⟩ (by omega)
   have hl : G 0 ω ∈ lowerBounds Z := by
     rintro s ⟨hs0, hr⟩
     by_contra! hlt
     have hn0 := count_in_gap (fun i => (hg i).le) hs0.le (k := 0)
       ⟨hz.le.trans hs0.le, by simpa [pitBirth, PoissonProcess.arrivalTime] using hlt⟩
     rw [hn0] at hr
-    have := residentType_eq_topIndex (ht 0) hs0
+    have := residentType_eq_topIndex (pitBirth_isOrdered hg ha 0) hs0
     exact hr.1 (this.trans (Nat.eq_zero_of_le_zero (topIndex_le _ _ _)))
   have he : pitRenewalTime G A 1 ω = sInf Z := by simp [pitRenewalTime, residentType, Z, t, a]
   rw [he]
@@ -295,10 +329,7 @@ private lemma ae_first_epoch_ge_gap [IsProbabilityMeasure γ] (hr : 0 < r) (hγ 
     (hi : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
     ∀ᵐ ω ∂P, 0 < G 0 ω ∧ G 0 ω ≤ pitRenewalTime G A 1 ω := by
   obtain ⟨D, hD, hfreq⟩ := frequent_fast_births hr hγ hG hiG hA hiA hi
-  have hpos : ∀ᵐ ω ∂P, ∀ i, 0 < A i ω := by
-    rw [ae_all_iff]
-    intro i; rw [ae_iff]; simp only [not_lt]
-    exact ((hA i).measure_eq (p := fun x => x ≤ 0) measurableSet_Iic).trans hγ
+  have hpos := ae_marks_pos hγ hA
   filter_upwards [PoissonProcess.ae_interarrival_pos hr hG, hpos, hfreq] with ω hg ha hf
   obtain ⟨j, hg₁, hg₂, hfast⟩ := hf.exists
   exact ⟨hg 0, (epoch_bounds_from_block hg ha hD hg₁ hg₂ hfast).1⟩
@@ -389,8 +420,6 @@ private lemma meas_firstFinite : Measurable firstFinite :=
   .iInf fun ij => Measurable.ite (meas_qualifies ij.1 ij.2) (meas_candidate _ _).ennreal_ofReal
     measurable_const
 
-private abbrev pathInputs (G A : ℕ → Ω → ℝ) (ω : Ω) : Inputs := (fun i => G i ω, fun i => A i ω)
-
 omit [MeasurableSpace Ω] in
 private lemma birth_interval (hg : ∀ i, 0 < G i ω)
     (hm : Monotone (fun t => PoissonProcess.count G t ω)) {s : ℝ} (hs : 0 ≤ s) :
@@ -421,10 +450,6 @@ private lemma firstFinite_eq (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω)
   have hmono : StrictMono t := PoissonProcess.arrivalTime_strictMono hg
   have ht (n : ℕ) : IsOrderedInput n t a :=
     pitBirth_isOrdered hg ha n
-  have hbirth {i n : ℕ} (hi : i ≤ n) : birth t i ≤ t n := by
-    by_cases h : i = 0
-    · subst i; simpa [birth, ← hz] using hmono.monotone (Nat.zero_le n)
-    · simpa [birth, h] using hmono.monotone hi
   have hlo : BddBelow Z := ⟨0, fun s hs => hs.1.le⟩
   have hne : Z.Nonempty := by
     by_contra! h
@@ -433,7 +458,7 @@ private lemma firstFinite_eq (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω)
     let n := pitCount G s ω
     obtain ⟨hl, hr⟩ := birth_interval hg hm hs.1.le
     obtain ⟨j, hj, hj0, hsep⟩ := (renewal_iff_separated (ht n) hs.1
-      (fun i hi => (hbirth hi).trans hl)).mp hs.2
+      (fun i hi => (birth_le_arrival hg hi).trans hl)).mp hs.2
     obtain ⟨hu, hsep'⟩ := earliest_candidate (ls x) n j hl hsep
     have hq : qualifies n j x := ⟨Nat.pos_of_ne_zero hj0, hj, hu.trans_lt hr, hsep'⟩
     refine (iInf_le _ (n, j)).trans ?_
@@ -455,7 +480,7 @@ private lemma firstFinite_eq (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω)
         apply ENNReal.ofReal_le_ofReal (csInf_le hlo _)
         refine ⟨hp, ?_⟩
         rw [count_in_gap (fun i => (hg i).le) hp.le (k := n) ⟨hv, hnext⟩]
-        exact (renewal_iff_separated (ht n) hp (fun i hi => (hbirth hi).trans hv)).mpr
+        exact (renewal_iff_separated (ht n) hp (fun i hi => (birth_le_arrival hg hi).trans hv)).mpr
           ⟨j, hjn, hposj.ne', hsep⟩
       · exact le_top
     have := (ENNReal.toReal_le_toReal ENNReal.ofReal_ne_top hfin).mpr hle
@@ -469,30 +494,42 @@ private lemma meas_failed (D c : ℝ) (k : ℕ) : MeasurableSet (failed D c k) :
 private lemma measure_failed (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (D c : ℝ) (k : ℕ) : inputMeasure μ ν (failed D c k) =
       (1 - μ (Ioi D) * μ (Ioi D) * ν (Ioi c)) ^ k := by
-  let Q := inputMeasure μ ν
-  have hQ : IsProbabilityMeasure Q := by unfold Q inputMeasure; infer_instance
-  have he (j : ℕ) : Q (block D c j) = μ (Ioi D) * μ (Ioi D) * ν (Ioi c) := by
-    simpa using block_inter μ ν D c {j}
-  have hi : iIndepSet (block D c) Q := (iIndepSet_iff_meas_biInter (measurable_block D c)).mpr
-    fun S => by simp only [he, prod_const]; exact block_inter μ ν D c S
-  change iIndep (fun j => MeasurableSpace.generateFrom {block D c j}) Q at hi
+  obtain ⟨he, hi⟩ := block_law μ ν D c
+  have hQ := hi.isProbabilityMeasure
+  change iIndep (fun j => MeasurableSpace.generateFrom {block D c j}) (inputMeasure μ ν) at hi
   have hh (j : ℕ) : MeasurableSet[MeasurableSpace.generateFrom {block D c j}] (block D c j)ᶜ :=
     (MeasurableSpace.measurableSet_generateFrom (Set.mem_singleton _)).compl
-  change Q (⋂ j ∈ range k, (block D c j)ᶜ) = _
+  unfold failed
   rw [hi.meas_biInter (fun j _ => hh j)]
   simp [prob_compl_eq_one_sub (measurable_block D c _), he]
 
-private lemma inputs_law (hr : 0 < r)
-    (hG : ∀ i, HasLaw (G i) (expMeasure r) P) (hiG : iIndepFun G P)
-    (hA : ∀ i, HasLaw (A i) γ P) (hiA : iIndepFun A P)
-    (hi : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
-    HasLaw (pathInputs G A) (inputMeasure (expMeasure r) γ) P := by
+-- Both moment bounds stop at the first fast block. Reaching block k costs q^k.
+omit [IsProbabilityMeasure P] in
+private lemma geometric_epoch_bound [hprob : IsProbabilityMeasure γ] (hr : 0 < r)
+    (hγ : γ (Iic 0) = 0)
+    (law : HasLaw (pathInputs G A) (inputMeasure (expMeasure r) γ) P)
+    (hg : ∀ᵐ ω ∂P, ∀ i, 0 < G i ω) (ha : ∀ᵐ ω ∂P, ∀ i, 0 < A i ω) :
+    ∃ (q : ℝ≥0∞) (F : ℕ → Set Ω), q < 1 ∧ (∀ k, NullMeasurableSet (F k) P) ∧
+      (∀ k, P (F k) = q ^ k) ∧ ∀ᵐ ω ∂P, ∃ k : ℕ,
+        pitRenewalTime G A 1 ω < pitBirth G ω (2 * (k + 1)) ∧ ∀ j ≤ k, ω ∈ F j := by
+  classical
   have hμ := isProbabilityMeasure_expMeasure (show 0 < (r : ℝ) from hr)
-  have hleft := hiG.hasLaw_infinitePi hG (.of_eval fun i => (hG i).aemeasurable)
-  have hright := hiA.hasLaw_infinitePi hA (.of_eval fun i => (hA i).aemeasurable)
-  exact ⟨hleft.aemeasurable.prodMk hright.aemeasurable,
-    (hi.map_prod_eq_prod_map_map hleft.aemeasurable hright.aemeasurable).trans
-      (congrArg₂ Measure.prod hleft.map_eq hright.map_eq)⟩
+  obtain ⟨D, c, hD, hfast, hp, hfreq⟩ := fast_blocks hr hγ law
+  refine ⟨1 - expMeasure r (Ioi D) * expMeasure r (Ioi D) * γ (Ioi c),
+    fun k => pathInputs G A ⁻¹' failed D c k,
+    ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero hp.ne',
+    fun k => law.aemeasurable.nullMeasurableSet_preimage (meas_failed D c k), ?_, ?_⟩
+  · exact fun k => (law.measure_eq (p := fun x => x ∈ failed D c k) (meas_failed D c k)).trans
+      (measure_failed _ _ _ _ k)
+  filter_upwards [hfreq, hg, ha] with ω hf hgω haω
+  have h := hf.exists
+  let k := Nat.find h
+  obtain ⟨h₁, h₂, h₃⟩ := (Nat.find_spec h : pathInputs G A ω ∈ block D c k)
+  refine ⟨k, ?_, fun j hj => Set.mem_iInter₂.mpr fun l hl => Nat.find_min h
+    ((mem_range.mp hl).trans_le hj)⟩
+  rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega]
+  exact (epoch_bounds_from_block hgω haω hD h₁ h₂ (hfast _ h₃)).2.trans_lt
+    ((add_lt_add_right h₂ _).trans_eq (PoissonProcess.arrivalTime_succ _ _ _).symm)
 
 -- Cauchy–Schwarz requires no independence between the gap and the event.
 omit [IsProbabilityMeasure P] in
@@ -543,30 +580,10 @@ private lemma first_epoch_moments [IsProbabilityMeasure γ] (hr : 0 < r) (hγ : 
     (hi : IndepFun (fun ω i => G i ω) (fun ω i => A i ω) P) :
     Integrable (pitRenewalTime G A 1) P ∧ 0 < ∫ ω, pitRenewalTime G A 1 ω ∂P := by
   classical
-  have hμ := isProbabilityMeasure_expMeasure (show 0 < (r : ℝ) from hr)
-  obtain ⟨c, hc, hcpos⟩ := positive_threshold hγ
-  let D := 3 / c
-  have hD : 0 < D := div_pos (by norm_num) hc
-  let q := 1 - expMeasure r (Ioi D) * expMeasure r (Ioi D) * γ (Ioi c)
-  have hgpos : 0 < expMeasure r (Ioi D) := (ENNReal.toReal_pos_iff.mp
-    ((expMeasure_real_Ioi_of_nonneg (show 0 < (r : ℝ) from hr) hD.le).trans_gt (Real.exp_pos _))).1
-  have hq : q < 1 := ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero
-    (mul_ne_zero (mul_ne_zero hgpos.ne' hgpos.ne') hcpos.ne')
-  let X := pathInputs G A
-  let F (k : ℕ) := X ⁻¹' failed D c k
   have law := inputs_law hr hG hiG hA hiA hi
-  have hF (k : ℕ) : NullMeasurableSet (F k) P := law.aemeasurable.nullMeasurableSet_preimage
-    (meas_failed D c k)
-  have hp (k : ℕ) : P (F k) = q ^ k :=
-    (law.measure_eq (p := fun x => x ∈ failed D c k) (meas_failed D c k)).trans
-      (measure_failed _ _ _ _ k)
-  have hevent : ∀ᵐ ω ∂P, ∃ k, X ω ∈ block D c k := by
-    have h := blocks_frequent _ _ hgpos hcpos
-    exact (ae_of_ae_map law.aemeasurable (law.map_eq ▸ h)).mono fun _ hx => hx.exists
   have hg := PoissonProcess.ae_interarrival_pos hr hG
-  have ha : ∀ᵐ ω ∂P, ∀ i, 0 < A i ω := by
-    rw [ae_all_iff]; intro i; rw [ae_iff]; simp only [not_lt]
-    exact ((hA i).measure_eq (p := fun x => x ≤ 0) measurableSet_Iic).trans hγ
+  have ha := ae_marks_pos hγ hA
+  obtain ⟨q, F, hq, hF, hp, hevent⟩ := geometric_epoch_bound hr hγ law hg ha
   have hge := ae_first_epoch_ge_gap hr hγ hG hiG hA hiA hi
   have hm : AEMeasurable (pitRenewalTime G A 1) P := by
     apply (meas_firstFinite.ennreal_toReal.comp_aemeasurable law.aemeasurable).congr
@@ -577,25 +594,13 @@ private lemma first_epoch_moments [IsProbabilityMeasure γ] (hr : 0 < r) (hγ : 
   have hV (k i : ℕ) : AEMeasurable (V k i) P := (hG i).aemeasurable.ennreal_ofReal.indicator₀ (hF k)
   have hW (k : ℕ) : AEMeasurable (W k) P := (hV _ _).add (hV _ _)
   have hbound : ∀ᵐ ω ∂P, ENNReal.ofReal (pitRenewalTime G A 1 ω) ≤ ∑' k, W k ω := by
-    filter_upwards [hevent, hg, ha] with ω h hgω haω
-    let k := Nat.find h
-    have hk : X ω ∈ block D c k := Nat.find_spec h
-    obtain ⟨h₁, h₂, h₃⟩ := hk
-    have hfast : 3 ≤ A (2 * k + 1) ω * D :=
-      (show 3 = c * D from (mul_div_cancel₀ _ hc.ne').symm).le.trans
-      (mul_le_mul_of_nonneg_right h₃.le hD.le)
-    have htime := (epoch_bounds_from_block hgω haω hD h₁ h₂ hfast).2
-    have hnext : pitBirth G ω (2 * k + 1) + D ≤ pitBirth G ω (2 * (k + 1)) := by
-      rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega]; exact add_le_add_right h₂.le _ |>.trans_eq
-        (PoissonProcess.arrivalTime_succ G (2 * k + 1) ω).symm
-    apply (ENNReal.ofReal_le_ofReal (htime.trans hnext)).trans
+    filter_upwards [hevent, hg] with ω ⟨k, htime, hf⟩ hgω
+    apply (ENNReal.ofReal_le_ofReal htime.le).trans
     rw [sum_pairs hgω]
     apply le_trans _ (sum_le_tsum (range (k + 1)))
     apply sum_le_sum
     intro j hj
-    have hf : ω ∈ F j := Set.mem_iInter₂.mpr fun l hl =>
-      Nat.find_min h (show l < k by have := mem_range.mp hl; have := mem_range.mp hj; omega)
-    simp [W, V, hf]
+    simp [W, V, hf j (Nat.le_of_lt_succ (mem_range.mp hj))]
   let C := (ENNReal.ofReal (2 / (r : ℝ) ^ 2)) ^ (1 / 2 : ℝ)
   let z := q ^ (1 / 2 : ℝ)
   have hz : z < 1 := ENNReal.rpow_lt_one hq (by norm_num)
@@ -842,13 +847,10 @@ private lemma first_success (hg : ∀ i, 0 < G i ω) (ha : ∀ i, 0 < A i ω)
   refine ⟨n, hmin, ⟨ho, hnext⟩, heq ▸ count_in_gap (fun i => (hg i).le) hu.le ⟨hl, hnext⟩, heq, ?_⟩
   have ht : IsOrderedInput n t x.2 :=
     pitBirth_isOrdered hg ha n
-  apply (renewal_iff_separated ht hu (fun i hi => ?_)).mpr
-  · refine ⟨j, hjn, hj.ne', ?_⟩
-    change ∀ i ≤ n, i ≠ j → (ls x i).eval (deadline n x) + 1 ≤ (ls x j).eval (deadline n x)
-    rw [← (show atCandidate n j x = deadline n x from he)]; exact hs
-  · by_cases h : i = 0
-    · subst i; simpa [birth] using hu.le
-    · simpa [birth, h] using (hmono.monotone hi).trans hl
+  refine (renewal_iff_separated ht hu (fun _ hi => (birth_le_arrival hg hi).trans hl)).mpr
+    ⟨j, hjn, hj.ne', ?_⟩
+  change ∀ i ≤ n, i ≠ j → (ls x i).eval (deadline n x) + 1 ≤ (ls x j).eval (deadline n x)
+  rw [← (show atCandidate n j x = deadline n x from he)]; exact hs
 
 -- Before the first noninitial line overtakes the horizontal line, the envelope is one.
 -- At their first crossing both slopes occur on the envelope, so the initial line kinks.
@@ -916,28 +918,13 @@ private lemma first_reward_moments [IsProbabilityMeasure γ] (hr : 0 < r) (hγ :
     0 < ∫ ω, (pitKinks G A (pitRenewalTime G A 1 ω) ω : ℝ) ∂P := by
   classical
   let H := pitRenewalTime G A 1
-  let X := pathInputs G A
   let K (ω : Ω) := pitKinks G A (H ω) ω
-  have hμ := isProbabilityMeasure_expMeasure (show 0 < (r : ℝ) from hr)
-  obtain ⟨c, hc, hcp⟩ := positive_threshold hγ
-  let D := 3 / c
-  have hD : 0 < D := div_pos (by norm_num) hc
-  let p := expMeasure r (Ioi D) * expMeasure r (Ioi D) * γ (Ioi c)
-  let q := 1 - p
-  have hgpos : 0 < expMeasure r (Ioi D) := (ENNReal.toReal_pos_iff.mp
-    ((expMeasure_real_Ioi_of_nonneg (show 0 < (r : ℝ) from hr) hD.le).trans_gt (Real.exp_pos _))).1
-  have hp : p ≠ 0 := mul_ne_zero (mul_ne_zero hgpos.ne' hgpos.ne') hcp.ne'
-  have hq : q < 1 := ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero hp
   have law := inputs_law hr hG hiG hA hiA hi
-  have hev : ∀ᵐ ω ∂P, ∃ k, X ω ∈ block D c k := by
-    have h := blocks_frequent _ _ hgpos hcp
-    exact (ae_of_ae_map law.aemeasurable (law.map_eq ▸ h)).mono fun _ hx => hx.exists
   have hge := ae_first_epoch_ge_gap hr hγ hG hiG hA hiA hi
   have hgm := PoissonProcess.ae_count_monotone hr hG hiG
   have hg := PoissonProcess.ae_interarrival_pos hr hG
-  have ha : ∀ᵐ ω ∂P, ∀ i, 0 < A i ω := by
-    rw [ae_all_iff]; intro i; rw [ae_iff]; simp only [not_lt]
-    exact ((hA i).measure_eq (p := fun x => x ≤ 0) measurableSet_Iic).trans hγ
+  have ha := ae_marks_pos hγ hA
+  obtain ⟨q, F, hq, hF, hmass, hev⟩ := geometric_epoch_bound hr hγ law hg ha
   have hm : AEMeasurable (fun ω => (K ω : ℝ≥0∞)) P := by
     have he := (first_epoch_moments hr hγ hG hiG hA hiA hi).1.aemeasurable
     have hk := (pit_lintegral_kinks_le P hr γ hγ G A hG hiG hA hiA hi).1
@@ -946,25 +933,12 @@ private lemma first_reward_moments [IsProbabilityMeasure γ] (hr : 0 < r) (hγ :
     filter_upwards [hg, ha, hgm, hge] with ω hgω haω hmω h
     obtain ⟨u, hu, heq⟩ := kinks_locally_constant_right hgω haω hmω (h.1.trans_le h.2).le
     exact ⟨u, hu, fun v hv => congrArg Nat.cast (heq v hv)⟩
-  let F (k : ℕ) := X ⁻¹' failed D c k
   let V (k : ℕ) := (F k).indicator fun _ => ((27 * (k + 1) ^ 2 : ℕ) : ℝ≥0∞)
-  have hF (k : ℕ) : NullMeasurableSet (F k) P := law.aemeasurable.nullMeasurableSet_preimage
-    (meas_failed D c k)
-  have hmass (k : ℕ) : P (F k) = q ^ k := (law.measure_eq (p := fun x => x ∈ failed D c k)
-    (meas_failed D c k)).trans (measure_failed _ _ _ _ k)
   have hbound : ∀ᵐ ω ∂P, (K ω : ℝ≥0∞) ≤ ∑' k, V k ω := by
-    filter_upwards [hev, hg, ha, hge, hgm] with ω hw hgω haω hgeω hmω
-    let k := Nat.find hw
-    obtain ⟨h₁, h₂, h₃⟩ := (Nat.find_spec hw : X ω ∈ block D c k)
-    have hfast : 3 ≤ A (2 * k + 1) ω * D :=
-      (show 3 = c * D from (mul_div_cancel₀ _ hc.ne').symm).le.trans
-      (mul_le_mul_of_nonneg_right h₃.le hD.le)
-    have he := (epoch_bounds_from_block hgω haω hD h₁ h₂ hfast).2
-    have hnext : H ω < pitBirth G ω ((2 * k + 1) + 1) := he.trans_lt
-      ((add_lt_add_right h₂ _).trans_eq (PoissonProcess.arrivalTime_succ _ _ _).symm)
+    filter_upwards [hev, hg, ha, hge, hgm] with ω ⟨k, hnext, hf⟩ hgω haω hgeω hmω
     have hmono : StrictMono (pitBirth G ω) := PoissonProcess.arrivalTime_strictMono hgω
     let n := pitCount G (H ω) ω
-    have hn : n < 2 * k + 2 := hmono.lt_iff_lt.mp
+    have hn : n < 2 * (k + 1) := hmono.lt_iff_lt.mp
       ((birth_interval hgω hmω (hgeω.1.trans_le hgeω.2).le).1.trans_lt hnext)
     have ht : IsOrderedInput n (pitBirth G ω) (fun i => A i ω) :=
       pitBirth_isOrdered hgω haω n
@@ -973,9 +947,8 @@ private lemma first_reward_moments [IsProbabilityMeasure γ] (hr : 0 < r) (hγ :
       have h1 : 3 * n + 2 + 1 ≤ 6 * (k + 1) := by omega
       have h2 : n + 1 ≤ 2 * (k + 1) := by omega
       exact (Nat.mul_le_mul h1 h2).trans (by nlinarith))
-    have hf : ω ∈ F k := Set.mem_iInter₂.mpr fun j hj => Nat.find_min hw (mem_range.mp hj)
     apply le_trans _ (le_tsum (V · ω) k)
-    simpa only [V, Set.indicator_of_mem hf] using Nat.cast_le (α := ℝ≥0∞).mpr hK
+    simpa only [V, Set.indicator_of_mem (hf k le_rfl)] using Nat.cast_le (α := ℝ≥0∞).mpr hK
   have hI : Integrable (fun ω => (K ω : ℝ)) P := by
     suffices h : (∫⁻ ω, (K ω : ℝ≥0∞) ∂P) ≠ ∞ by
       simpa only [ENNReal.toReal_natCast] using integrable_toReal_of_lintegral_ne_top hm h
@@ -988,7 +961,6 @@ private lemma first_reward_moments [IsProbabilityMeasure γ] (hr : 0 < r) (hγ :
     let e := H ω
     let a := (A · ω)
     have he : 0 < e := hgeω.1.trans_le hgeω.2
-    have ho := PoissonProcess.arrivalTime_strictMono hgω
     obtain ⟨n, _, _, hn, hd, hr⟩ := first_success hgω haω hmω he
     have ht : IsOrderedInput n t a :=
       pitBirth_isOrdered hgω haω n
@@ -996,11 +968,8 @@ private lemma first_reward_moments [IsProbabilityMeasure γ] (hr : 0 < r) (hγ :
     change t (pitCount G e ω) ≤ e at htn
     change pitCount G e ω = n at hn
     rw [hn] at htn
-    have hb (i : ℕ) (hi : i ≤ n) : birth t i ≤ e := by
-      by_cases hi0 : i = 0
-      · simp [hi0, birth, he.le]
-      · rw [birth, ite_eq_right hi0]; exact (ho.monotone hi).trans htn
-    obtain ⟨j, hj, hj0, hs⟩ := (renewal_iff_separated ht he hb).mp (hd ▸ hr)
+    obtain ⟨j, hj, hj0, hs⟩ := (renewal_iff_separated ht he
+      (fun _ hi => (birth_le_arrival hgω hi).trans htn)).mp (hd ▸ hr)
     change 0 < kinksUpTo (pitCount G e ω) t a e
     rw [hn]; apply positive_reward ht he
     have hlead := hs 0 (Nat.zero_le n) hj0.symm
@@ -1089,6 +1058,13 @@ private lemma bracket {B : ℕ → Ω → ℝ} (hn : ∀ i, 0 ≤ B i ω)
   dsimp only
   rwa [PoissonProcess.count_of_gap B s ω hn k hk]
 
+omit [MeasurableSpace Ω] in
+private lemma kinks_zero (hg : ∀ i, 0 < G i ω) : pitKinks G A 0 ω = 0 := by
+  have hn : pitCount G 0 ω = 0 := count_in_gap (fun i => (hg i).le) le_rfl (k := 0)
+    ⟨(PoissonProcess.arrivalTime_zero _ _).le,
+      by simpa [pitBirth, PoissonProcess.arrivalTime] using hg 0⟩
+  simp [pitKinks, hn, kinksUpTo, IsResidentChangeTime]
+
 private lemma kink_rate_of_iid [IsProbabilityMeasure γ] (hr : 0 < r) (hγ : γ (Iic 0) = 0)
     (hG : ∀ i, HasLaw (G i) (expMeasure r) P) (hiG : iIndepFun G P)
     (hA : ∀ i, HasLaw (A i) γ P) (hiA : iIndepFun A P)
@@ -1105,13 +1081,9 @@ private lemma kink_rate_of_iid [IsProbabilityMeasure γ] (hr : 0 < r) (hγ : γ 
   let d (k : ℕ) (ω : Ω) := (pitCycle G A k ω).1
   let R (k : ℕ) (ω : Ω) := (pitCycle G A k ω).2
   have hg := PoissonProcess.ae_interarrival_pos hr hG
-  have hzero : C 0 =ᵐ[P] 0 := by
-    filter_upwards [hg] with ω hgω
-    have hcount : pitCount G 0 ω = 0 := count_in_gap (fun i => (hgω i).le) le_rfl (k := 0)
-      ⟨(PoissonProcess.arrivalTime_zero G ω).le,
-        by simpa [pitBirth, PoissonProcess.arrivalTime] using hgω 0⟩
+  have hzero : C 0 =ᵐ[P] 0 := hg.mono fun ω hgω => by
     change (pitKinks G A 0 ω : ℝ) = 0
-    simp [pitKinks, hcount, kinksUpTo, IsResidentChangeTime]
+    rw [kinks_zero hgω, Nat.cast_zero]
   have d0 (ω : Ω) : d 0 ω = E 1 ω := sub_zero _
   have R0 : R 0 =ᵐ[P] C 1 := hzero.mono fun ω h => sub_eq_self.mpr h
   have hgapid (k : ℕ) : IdentDistrib (d k) (d 0) P P := (hid k).comp measurable_fst
@@ -1154,9 +1126,7 @@ private lemma kink_rate_of_iid [IsProbabilityMeasure γ] (hr : 0 < r) (hγ : γ 
     (p.isPositiveRecurrent_iff_integrable.mpr (hE.congr hb0.symm)) R
     (hind.congr hpair) (fun k => (hpairid k).symm.trans ((hid k).trans (hpairid 0)))
       (hR.congr R0.symm) l
-  have ha : ∀ᵐ ω ∂P, ∀ i, 0 < A i ω := by
-    rw [ae_all_iff]; intro i; rw [ae_iff]; simp only [not_lt]
-    exact ((hA i).measure_eq (p := fun x => x ≤ 0) measurableSet_Iic).trans hγ
+  have ha := ae_marks_pos hγ hA
   have hpart : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, |l t ω| ≤ |R (N t ω) ω| := by
     filter_upwards [htime, p.ae_tendsto_arrivalTime, hg, ha,
       PoissonProcess.ae_count_monotone hr hG hiG]
@@ -1656,11 +1626,8 @@ private lemma Cut.later_birth (h : Cut G A ω n r e) {i : ℕ} (hi : n < i) : e 
   h.upper.trans_le ((PoissonProcess.arrivalTime_strictMono h.gaps).monotone hi)
 
 private lemma Cut.old_birth (h : Cut G A ω n r e) (i : ℕ) (hi : i ≤ n) :
-    birth (pitBirth G ω) i ≤ e := by
-  by_cases h0 : i = 0
-  · simp [h0, birth, h.positive.le]
-  · rw [birth, ite_eq_right h0]
-    exact ((PoissonProcess.arrivalTime_strictMono h.gaps).monotone hi).trans h.lower.le
+    birth (pitBirth G ω) i ≤ e :=
+  (birth_le_arrival h.gaps hi).trans h.lower.le
 
 private lemma Cut.frame (h : Cut G A ω n r e) (k : ℕ) {v : ℝ} (hv : 0 ≤ v) :
     Frame (line (pitBirth G ω) (A · ω)) (line (later (pitBirth G ω) n e) (marks (A · ω) n))
@@ -2020,12 +1987,9 @@ private lemma picks_indep {ι U V : Type*} {Ω : Type*} [MeasurableSpace Ω] {P 
 private lemma pick_law {ι J : Type*} (μ : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
     {u : J → ι} (hu : Function.Injective u) :
     HasLaw (fun (x : ι → ℝ) (j : J) => x (u j))
-      (Measure.infinitePi (μ ∘ u)) (Measure.infinitePi μ) := by
-  have hi : iIndepFun (fun i (x : ι → ℝ) => x i) (Measure.infinitePi μ) :=
-    iIndepFun_infinitePi (X := fun _ x => x) (fun _ => measurable_id)
-  exact (hi.precomp hu).hasLaw_infinitePi (fun j => ⟨(measurable_pi_apply _).aemeasurable,
-    Measure.infinitePi_map_eval μ (u j)⟩)
-      ((Measurable.of_eval fun j => measurable_pi_apply (u j)).aemeasurable)
+      (Measure.infinitePi (μ ∘ u)) (Measure.infinitePi μ) :=
+  ⟨(Measurable.of_eval fun j => measurable_pi_apply (u j)).aemeasurable,
+    Measure.map_infinitePi_infinitePi_of_inj (P := μ) hu⟩
 
 private lemma encode_law (μ γ : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure γ] :
     HasLaw encode (inputMeasure μ γ) (rawLaw μ γ) := by
@@ -2037,8 +2001,7 @@ private lemma encode_law (μ γ : Measure ℝ) [IsProbabilityMeasure μ] [IsProb
     iIndepFun_infinitePi (P := m) (X := fun _ x => x) (fun _ => measurable_id)
   have hip := picks_indep hi measurable_pi_apply (Sum.inl : ℕ → Key) Sum.inr
     (fun _ _ => Sum.inl_ne_inr)
-  exact ⟨hg.aemeasurable.prodMk ha.aemeasurable, (hip.map_prod_eq_prod_map_map hg.aemeasurable
-    ha.aemeasurable).trans (congrArg₂ Measure.prod hg.map_eq ha.map_eq)⟩
+  exact hip.hasLaw_prod hg ha
 
 private abbrev Past (n : ℕ) := (Fin n ⊕ Fin n) → ℝ
 private def previousKey (n : ℕ) : Fin n ⊕ Fin n → Key :=
@@ -2086,16 +2049,13 @@ private lemma split_law (μ γ : Measure ℝ) [IsProbabilityMeasure μ]
   have hgr : IndepFun (fun x : Raw => x (.inl n)) (tailAt n) (rawLaw μ γ) :=
     (picks_indep hi measurable_pi_apply (fun _ : Unit => Sum.inl n) (remainingKey n)
       (fun _ j => frontier_disjoint n j)).comp (measurable_pi_apply ()) measurable_id
-  have hr : HasLaw (fun x : Raw => (x (.inl n), tailAt n x)) (μ.prod (rawLaw μ γ)) (rawLaw μ γ) :=
-    ⟨hgap.aemeasurable.prodMk hrest.aemeasurable, (hgr.map_prod_eq_prod_map_map hgap.aemeasurable
-      hrest.aemeasurable).trans (congrArg₂ Measure.prod hgap.map_eq hrest.map_eq)⟩
+  have hr := hgr.hasLaw_prod hgap hrest
   have ho : Measurable (obs n) := Measurable.of_eval fun j => measurable_pi_apply (previousKey n j)
   have met : Measurable (fun z : Option Key → ℝ => (z none, fun j => z (some j))) := by fun_prop
   have hir : IndepFun (obs n) (fun x : Raw => (x (.inl n), tailAt n x)) (rawLaw μ γ) :=
     (picks_indep hi measurable_pi_apply (previousKey n) (unopenedKey n)
       (prev_disjoint n)).comp measurable_id met
-  exact ⟨ho.aemeasurable.prodMk hr.aemeasurable, (hir.map_prod_eq_prod_map_map ho.aemeasurable
-    hr.aemeasurable).trans (congrArg _ hr.map_eq)⟩
+  exact hir.hasLaw_prod (hasLaw_map ho.aemeasurable) hr
 
 private def reconstruct (n : ℕ) (z : Past n × ℝ × Raw) : Raw
   | .inl i => if hi : i < n then z.1 (.inl ⟨i, hi⟩)
@@ -2314,21 +2274,10 @@ private lemma recurring_blocks {x : Raw} (hg : ∀ i, 0 < gCoord i x) (ha : ∀ 
   let k := 2 * j
   let t := pitBirth gCoord x
   have hm' : StrictMono t := PoissonProcess.arrivalTime_strictMono hg
-  have hz : t 0 = 0 := PoissonProcess.arrivalTime_zero _ _
-  have ht : IsOrderedInput (k + 1) t (aCoord · x) :=
-    pitBirth_isOrdered hg ha (k + 1)
-  have hs (i : ℕ) : t (i + 1) = t i + gCoord i x := PoissonProcess.arrivalTime_succ _ _ _
-  have hu : 0 < t (k + 1) + D :=
-    add_pos_of_nonneg_of_pos (hz.ge.trans (hm'.monotone (Nat.zero_le _))) hD
   have hk : pitCount gCoord U x + 1 ≤ k + 1 := by unfold k; omega
   have htU : U < t (k + 1) := hb.trans_le (hm'.monotone hk)
   refine ⟨t (k + 1) + D, (le_max_left T 0).trans_lt (htU.trans (lt_add_of_pos_right _ hD)), ?_⟩
-  rw [count_in_gap (fun i => (hg i).le) hu.le (k := k + 1) ⟨le_add_of_nonneg_right hD.le,
-    (add_lt_add_right hh2 (t (k + 1))).trans_eq (hs (k + 1)).symm⟩]
-  apply renewal_after_fast_birth ht hD _ hfast (by unfold k; omega)
-  intro i hi
-  have he : birth t i = t i := by by_cases h : i = 0 <;> simp [birth, h, hz]
-  rw [he, hs]; exact add_le_add (hm'.monotone hi) hh1.le
+  exact (renewal_in_block hg ha hD ⟨hh1, hh2, hfast⟩ (q := q) (by omega)).2
 
 private lemma no_tie (r : ℝ≥0) (hr : 0 < r) (γ : Measure ℝ) [IsProbabilityMeasure γ] (n : ℕ) :
     ∀ᵐ x ∂rawLaw (expMeasure r) γ, deadline n (encode x) ≠ epoch (encode x) (n + 1) := by
@@ -2367,9 +2316,7 @@ private lemma ae_regular {r : ℝ≥0} (hr : 0 < r) (γ : Measure ℝ) [IsProbab
   have hge := ae_first_epoch_ge_gap hr hγ L.gaps L.gapInd L.marks L.markInd L.independent
   have hgp := PoissonProcess.ae_interarrival_pos hr L.gaps
   have hm := PoissonProcess.ae_count_monotone hr L.gaps L.gapInd
-  have ha : ∀ᵐ x ∂rawLaw μ γ, ∀ i, 0 < aCoord i x := by
-    rw [ae_all_iff]; intro i; rw [ae_iff]; simp only [not_lt]
-    exact ((L.marks i).measure_eq (p := fun x => x ≤ 0) measurableSet_Iic).trans hγ
+  have ha := ae_marks_pos hγ L.marks
   obtain ⟨D, hD, hfreq⟩ := frequent_fast_births hr hγ
     L.gaps L.gapInd L.marks L.markInd L.independent
   filter_upwards [hge, hgp, hm, ha, hfreq, ae_all_iff.mpr (no_tie r hr γ)] with x hge hg hm ha hf hd
@@ -2401,16 +2348,12 @@ private lemma Regular.cut {x : Raw} (h : Regular x) {n : ℕ} (hn : x ∈ cell n
   have he' : pitRenewalTime gCoord aCoord 1 x = e := he
   have hep : 0 < e := he' ▸ h.pos
   have ht : StrictMono t := PoissonProcess.arrivalTime_strictMono h.gaps
-  have hz : t 0 = 0 := PoissonProcess.arrivalTime_zero gCoord x
   have ord (m : ℕ) : IsOrderedInput m t z.2 :=
     pitBirth_isOrdered h.gaps h.slopes m
   obtain ⟨hl, hu⟩ := birth_interval h.gaps h.monoCount h.pos.le
   rw [hc, he'] at hl hu
   change t n ≤ e at hl
-  have hborn {i : ℕ} (hi : i ≤ n) : birth t i ≤ t n := by
-    by_cases h0 : i = 0
-    · simpa [birth, h0, hz] using (hz.ge.trans (ht.monotone (Nat.zero_le n)))
-    · simpa [birth, h0] using ht.monotone hi
+  have hborn {i : ℕ} (hi : i ≤ n) : birth t i ≤ t n := birth_le_arrival h.gaps hi
   obtain ⟨q, hqn, hq0, hsep⟩ :=
     (renewal_iff_separated (ord n) hep (fun _ hi => (hborn hi).trans hl)).mp (he' ▸ hr)
   have interior : t n < e := by
@@ -2509,13 +2452,8 @@ private noncomputable def rewardOf (n : ℕ) (p : Past n) : ℝ × ℝ :=
 private lemma Regular.output_zero {x : Raw} (h : Regular x) :
     output 0 x = (pitRenewalTime gCoord aCoord 1 x,
       (pitKinks gCoord aCoord (pitRenewalTime gCoord aCoord 1 x) x : ℝ)) := by
-  have hn : pitCount gCoord 0 x = 0 := count_in_gap (fun i => (h.gaps i).le) le_rfl (k := 0)
-    ⟨(PoissonProcess.arrivalTime_zero _ _).le,
-      by simpa [pitBirth, PoissonProcess.arrivalTime] using h.gaps 0⟩
-  have hK : pitKinks gCoord aCoord 0 x = 0 := by
-    simp [pitKinks, hn, kinksUpTo, IsResidentChangeTime]
   change (_ - 0, _ - (pitKinks gCoord aCoord 0 x : ℝ)) = _
-  rw [hK]; simp
+  rw [kinks_zero h.gaps]; simp
 
 private lemma Regular.cell_cost {x : Raw} (h : Regular x) {n : ℕ} (hn : x ∈ cell n) :
     output 0 x = rewardOf n (obs n x) := by
@@ -2551,14 +2489,17 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal ENNReal Topology
 open Domains.Biology.PopulationGenetics.InteractingTrajectories
 
+private lemma decode_law (μ γ : Measure ℝ) [hμ : IsProbabilityMeasure μ]
+    [hγ : IsProbabilityMeasure γ] :
+    HasLaw decode (rawLaw μ γ) (inputMeasure μ γ) := by
+  refine ⟨meas_decode.aemeasurable, ?_⟩
+  rw [← (encode_law μ γ).map_eq, Measure.map_map meas_decode meas_encode,
+    show decode ∘ encode = id from funext fun x => funext fun i => by cases i <;> rfl,
+    Measure.map_id]
+
 private lemma fresh_law (μ γ : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure γ] :
-    HasLaw (decode ∘ prepend) (rawLaw μ γ) (μ.prod (rawLaw μ γ)) := by
-  have henc := encode_law μ γ
-  have hdec : HasLaw decode (rawLaw μ γ) (inputMeasure μ γ) := by
-    refine ⟨meas_decode.aemeasurable, ?_⟩
-    rw [← henc.map_eq, Measure.map_map meas_decode meas_encode, show decode ∘ encode = id from
-      funext fun x => funext fun i => by cases i <;> rfl, Measure.map_id]
-  exact hdec.comp (prepend_law μ γ)
+    HasLaw (decode ∘ prepend) (rawLaw μ γ) (μ.prod (rawLaw μ γ)) :=
+  (decode_law μ γ).comp (prepend_law μ γ)
 
 private lemma output_meas {r : ℝ≥0} (hr : 0 < r) (γ : Measure ℝ) [IsProbabilityMeasure γ]
     (hγ : γ (Iic 0) = 0) : AEMeasurable (output 0) (rawLaw (expMeasure r) γ) := by
@@ -2691,12 +2632,7 @@ private lemma cycle_laws {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsP
   let μ := expMeasure r
   have hμ := isProbabilityMeasure_expMeasure (show 0 < (r : ℝ) from hr)
   let X := decode ∘ pathInputs G A
-  have henc := encode_law μ γ
-  have hdec : HasLaw decode (rawLaw μ γ) (inputMeasure μ γ) := by
-    refine ⟨meas_decode.aemeasurable, ?_⟩
-    rw [← henc.map_eq, Measure.map_map meas_decode meas_encode, show decode ∘ encode = id from
-      funext fun x => funext fun i => by cases i <;> rfl, Measure.map_id]
-  have hX : HasLaw X (rawLaw μ γ) P := hdec.comp (inputs_law hr hG hGi hA hAi hGA)
+  have hX : HasLaw X (rawLaw μ γ) P := (decode_law μ γ).comp (inputs_law hr hG hGi hA hAi hGA)
   obtain ⟨ν, hν, hjoint⟩ := cycles_on_raw hr γ hγ
   have hsame (i : ℕ) (ω : Ω) : pitCycle G A i ω = output i (X ω) :=
     cycle_coords (G := G) (G' := gCoord) (A := A) (A' := aCoord) (ω := ω) (ω' := X ω)

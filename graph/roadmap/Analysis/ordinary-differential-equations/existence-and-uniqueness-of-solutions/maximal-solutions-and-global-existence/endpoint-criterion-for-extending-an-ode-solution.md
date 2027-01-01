@@ -26,13 +26,18 @@ At a finite left endpoint $a$, the equivalence is between extension to $(a-h,b)$
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [Mean-value bound for a continuously differentiable Banach-valued path](../../../calculus-in-normed-spaces/frechet-derivatives/directional-derivatives-on-banach-spaces/mean-value-bound-for-a-continuously-differentiable-path.md)
+- [Peano existence theorem on a cylinder](../picard-iteration/euler-polygons-and-the-peano-theorem/peano-existence-theorem-on-a-cylinder.md) (Teschl, 2012, Section 2.7, p. 56, Theorem 2.19)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [The punctured slope criterion](../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-as-limits-of-divided-differences/the-punctured-slope-criterion.md)
+- [Derivative of a continuous affine map](../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-of-linear-and-affine-maps/the-linear-part-is-the-derivative.md)
+- [Fréchet derivative of a composition](../../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
 
 ## Expansion
 
-- Prove that if $(s_j, u(s_j)) \to (b, y) \in U$ for some sequence $s_j \in (a, b)$, then $\lim_{t \uparrow b} u(t) = y$ (Teschl, 2012, Section 2.6, p. 52, Lemma 2.14, (2.65)).
-- Prove that for continuous $f$ on a closed cylinder $V = [b, b + T] \times \overline{B}_\delta(y) \subseteq U$ with $M = \max_{(t, x) \in V} |f(t, x)|$, the initial value problem $\tilde{u}' = f(t, \tilde{u})$, $\tilde{u}(b) = y$ has a solution on $[b, b + T_0]$ remaining in $\overline{B}_\delta(y)$, where $T_0 = T$ if $M = 0$ and $T_0 = \min(T, \delta / M)$ if $M > 0$ (Teschl, 2012, Section 2.7, p. 56, Theorem 2.19).
-- Prove that if a continuous function $v \colon (a, b + h) \to \mathbb{R}^n$ is differentiable on $(a, b)$ and on $(b, b + h)$ and satisfies $\lim_{t \uparrow b} v'(t) = \lim_{t \downarrow b} v'(t) = f(b, y)$, then $v$ is differentiable at $b$ with $v'(b) = f(b, y)$ (used without proof in Teschl, 2012, Section 2.6, p. 52, proof of Lemma 2.14).
-- Prove that setting $w(t) = u(-t)$ on $(-b, -a)$ reduces extending $u' = f(t, u)$ past a finite left endpoint $a$ to extending $w' = -f(-t, w)$ past the finite right endpoint $-a$ (used without proof in Teschl, 2012, Section 2.6, p. 52, Lemma 2.14).
+- The full limit $\lim_{t\uparrow b}u(t)=y$ whenever $(s_j,u(s_j))\to(b,y)\in U$ for some sequence $s_j\in(a,b)$ (Teschl, 2012, Section 2.6, p. 52, Lemma 2.14, (2.65)).
+- Differentiability at the join: a continuous $v\colon(a,b+h)\to\mathbb R^n$ differentiable on $(a,b)$ and $(b,b+h)$ with $\lim_{t\uparrow b}v'(t)=\lim_{t\downarrow b}v'(t)=f(b,y)$ has derivative $f(b,y)$ at $b$ (used without proof in Teschl, 2012, Section 2.6, p. 52, proof of Lemma 2.14).
+- Time reversal of extensions: $u$ extends past a finite left endpoint $a$ if $w(t)=u(-t)$ on $(-b,-a)$ extends past its right endpoint $-a$ as a solution of $w'=-f(-t,w)$ (used without proof in Teschl, 2012, Section 2.6, p. 52, Lemma 2.14).
 
 ## Related topics
 

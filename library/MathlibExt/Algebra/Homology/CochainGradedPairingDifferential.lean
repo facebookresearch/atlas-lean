@@ -37,29 +37,6 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-private lemma moduleHom_comp_apply {A B C : ModuleCat.{u} R}
-    (f : A ⟶ B) (g : B ⟶ C) (x : A) :
-    (f ≫ g).hom x = g.hom (f.hom x) :=
-  rfl
-
-@[simp]
-private lemma moduleHom_add_apply {A B : ModuleCat.{u} R}
-    (f g : A ⟶ B) (x : A) :
-    (f + g).hom x = f.hom x + g.hom x :=
-  rfl
-
-@[simp]
-private lemma moduleHom_zsmul_apply {A B : ModuleCat.{u} R}
-    (n : ℤ) (f : A ⟶ B) (x : A) :
-    (n • f).hom x = n • f.hom x :=
-  rfl
-
-@[simp]
-private lemma moduleTensorHom_tmul {A B C D : ModuleCat.{u} R}
-    (f : A ⟶ B) (g : C ⟶ D) (x : A) (y : C) :
-    (f ⊗ₘ g).hom (x ⊗ₜ[R] y) = f.hom x ⊗ₜ[R] g.hom y :=
-  rfl
-
 /-- Cycle in the left input leaves the signed right differential.
 
 For a left cycle `x` in degree `p` and a right element `y` in degree `q`, the differential of
@@ -79,10 +56,7 @@ theorem pair_d_right_of_cycle
     ((K₁.iCycles p).hom x ⊗ₜ[R] y)
   have hx : (K₁.d p (p + 1)).hom ((K₁.iCycles p).hom x) = 0 := by
     exact ConcreteCategory.congr_hom (K₁.iCycles_d p (p + 1)) x
-  simp only [moduleHom_comp_apply, moduleHom_add_apply,
-    moduleHom_zsmul_apply, moduleTensorHom_tmul] at h
-  rw [hx] at h
-  simpa using h
+  simpa [hx] using h
 
 /-- Cycle in the right input leaves the left differential.
 
@@ -101,9 +75,6 @@ theorem pair_d_left_of_cycle
     (x ⊗ₜ[R] (K₂.iCycles q).hom y)
   have hy : (K₂.d q (q + 1)).hom ((K₂.iCycles q).hom y) = 0 := by
     exact ConcreteCategory.congr_hom (K₂.iCycles_d q (q + 1)) y
-  simp only [moduleHom_comp_apply, moduleHom_add_apply,
-    moduleHom_zsmul_apply, moduleTensorHom_tmul] at h
-  rw [hy] at h
-  simpa using h
+  simpa [hy] using h
 
 end HomologicalComplex.CochainGradedPairing

@@ -137,185 +137,76 @@ private noncomputable def maxs {n : ℕ}
   Finset.univ.image fun a =>
     (P.part a).max' (P.part_nonempty.mpr (Finset.mem_univ a))
 
+private theorem exists_part_iff {n : ℕ}
+    {P : Finpartition (Finset.univ : Finset (Fin n))} {m : Fin n}
+    (p : Finset (Fin n) → Prop) :
+    (∃ a ∈ Finset.univ, m ∈ P.part a ∧ p (P.part a)) ↔ p (P.part m) := by
+  constructor
+  · rintro ⟨a, ha, hm, h⟩
+    rwa [P.part_eq_of_mem (P.part_mem.mpr ha) hm]
+  · exact fun h => ⟨m, Finset.mem_univ m, P.mem_part (Finset.mem_univ m), h⟩
+
 private theorem mem_mins_iff {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {m : Fin n} :
-    m ∈ mins P ↔ ∃ t ∈ P.parts, m ∈ t ∧ ∀ x ∈ t, m ≤ x := by
-  constructor
-  · intro h
-    rw [mins, Finset.mem_image] at h
-    obtain ⟨a, _, rfl⟩ := h
-    refine ⟨P.part a, P.part_mem.mpr (Finset.mem_univ a), ?_, ?_⟩
-    · exact Finset.min'_mem _ _
-    · intro x hx
-      exact Finset.min'_le _ _ hx
-  · intro h
-    obtain ⟨t, ht, hm, hle⟩ := h
-    have hpart : P.part m = t := P.part_eq_of_mem ht hm
-    have hmin : (P.part m).min' (P.part_nonempty.mpr (Finset.mem_univ m)) = m := by
-      subst hpart
-      apply le_antisymm
-      · exact Finset.min'_le _ _ hm
-      · have hmem : (P.part m).min' (P.part_nonempty.mpr (Finset.mem_univ m)) ∈
-            P.part m :=
-          Finset.min'_mem _ _
-        exact hle _ hmem
-    rw [mins, Finset.mem_image]
-    exact ⟨m, Finset.mem_univ m, hmin⟩
+    m ∈ mins P ↔ ∀ x ∈ P.part m, m ≤ x := by
+  simp only [mins, Finset.mem_image, Finset.min'_eq_iff]
+  exact exists_part_iff (fun s => ∀ x ∈ s, m ≤ x)
 
 private theorem mem_maxs_iff {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {m : Fin n} :
-    m ∈ maxs P ↔ ∃ t ∈ P.parts, m ∈ t ∧ ∀ x ∈ t, x ≤ m := by
-  constructor
-  · intro h
-    rw [maxs, Finset.mem_image] at h
-    obtain ⟨a, _, rfl⟩ := h
-    refine ⟨P.part a, P.part_mem.mpr (Finset.mem_univ a), ?_, ?_⟩
-    · exact Finset.max'_mem _ _
-    · intro x hx
-      exact Finset.le_max' _ _ hx
-  · intro h
-    obtain ⟨t, ht, hm, hle⟩ := h
-    have hpart : P.part m = t := P.part_eq_of_mem ht hm
-    have hmax : (P.part m).max' (P.part_nonempty.mpr (Finset.mem_univ m)) = m := by
-      subst hpart
-      apply le_antisymm
-      · have hmem : (P.part m).max' (P.part_nonempty.mpr (Finset.mem_univ m)) ∈
-            P.part m :=
-          Finset.max'_mem _ _
-        exact hle _ hmem
-      · exact Finset.le_max' _ _ hm
-    rw [maxs, Finset.mem_image]
-    exact ⟨m, Finset.mem_univ m, hmax⟩
+    m ∈ maxs P ↔ ∀ x ∈ P.part m, x ≤ m := by
+  simp only [maxs, Finset.mem_image, Finset.max'_eq_iff]
+  exact exists_part_iff (fun s => ∀ x ∈ s, x ≤ m)
+
+private theorem part_bijOn_representatives {n : ℕ}
+    (P : Finpartition (Finset.univ : Finset (Fin n)))
+    (pick : ∀ s : Finset (Fin n), s.Nonempty → Fin n) (hpick : ∀ s hs, pick s hs ∈ s) :
+    Set.BijOn P.part (Finset.univ.image fun x =>
+      pick (P.part x) (P.part_nonempty.mpr (Finset.mem_univ x))) P.parts := by
+  have hpart (x : Fin n) :
+      P.part (pick (P.part x) (P.part_nonempty.mpr (Finset.mem_univ x))) = P.part x :=
+    P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ x)) (hpick _ _)
+  refine ⟨fun x _ => P.part_mem.mpr (Finset.mem_univ x), ?_, ?_⟩
+  · intro a ha b hb hab
+    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hb
+    rw [hpart, hpart] at hab
+    congr 1
+  · intro s hs
+    obtain ⟨x, hx, rfl⟩ := P.part_surjOn hs
+    exact ⟨_, Finset.mem_image_of_mem _ hx, hpart x⟩
 
 private theorem card_mins_eq {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
-    (mins P).card = P.parts.card := by
-  have himg : (mins P).image (fun m => P.part m) = P.parts := by
-    ext t
-    simp only [Finset.mem_image]
-    constructor
-    · intro h
-      obtain ⟨m, hm, rfl⟩ := h
-      have hmU : m ∈ (Finset.univ : Finset (Fin n)) :=
-        Finset.mem_univ m
-      exact P.part_mem.mpr hmU
-    · intro ht
-      have hne : t.Nonempty := P.nonempty_of_mem_parts ht
-      have hm : t.min' hne ∈ mins P := by
-        rw [mem_mins_iff]
-        exact ⟨t, ht, Finset.min'_mem _ _, fun x hx => Finset.min'_le _ _ hx⟩
-      refine ⟨t.min' hne, hm, ?_⟩
-      exact P.part_eq_of_mem ht (Finset.min'_mem _ _)
-  have hinj : Set.InjOn (fun m => P.part m) (mins P) := by
-    intro m1 hm1 m2 hm2 hEq
-    rw [Finset.mem_coe] at hm1 hm2
-    rw [mem_mins_iff] at hm1 hm2
-    obtain ⟨t1, ht1, hmem1, hle1⟩ := hm1
-    obtain ⟨t2, ht2, hmem2, hle2⟩ := hm2
-    have hp1 : P.part m1 = t1 := P.part_eq_of_mem ht1 hmem1
-    have hp2 : P.part m2 = t2 := P.part_eq_of_mem ht2 hmem2
-    have htEq : t1 = t2 := hp1.symm.trans (hEq.trans hp2)
-    subst htEq
-    apply le_antisymm
-    · exact hle1 m2 hmem2
-    · exact hle2 m1 hmem1
-  have hcard := Finset.card_image_of_injOn hinj
-  rw [himg] at hcard
-  exact hcard.symm
+    (mins P).card = P.parts.card :=
+  (part_bijOn_representatives P Finset.min' Finset.min'_mem).finsetCard_eq P.part
 
 private theorem card_maxs_eq {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
-    (maxs P).card = P.parts.card := by
-  have himg : (maxs P).image (fun m => P.part m) = P.parts := by
-    ext t
-    simp only [Finset.mem_image]
-    constructor
-    · intro h
-      obtain ⟨m, hm, rfl⟩ := h
-      have hmU : m ∈ (Finset.univ : Finset (Fin n)) :=
-        Finset.mem_univ m
-      exact P.part_mem.mpr hmU
-    · intro ht
-      have hne : t.Nonempty := P.nonempty_of_mem_parts ht
-      have hm : t.max' hne ∈ maxs P := by
-        rw [mem_maxs_iff]
-        exact ⟨t, ht, Finset.max'_mem _ _, fun x hx => Finset.le_max' _ _ hx⟩
-      refine ⟨t.max' hne, hm, ?_⟩
-      exact P.part_eq_of_mem ht (Finset.max'_mem _ _)
-  have hinj : Set.InjOn (fun m => P.part m) (maxs P) := by
-    intro m1 hm1 m2 hm2 hEq
-    rw [Finset.mem_coe] at hm1 hm2
-    rw [mem_maxs_iff] at hm1 hm2
-    obtain ⟨t1, ht1, hmem1, hle1⟩ := hm1
-    obtain ⟨t2, ht2, hmem2, hle2⟩ := hm2
-    have hp1 : P.part m1 = t1 := P.part_eq_of_mem ht1 hmem1
-    have hp2 : P.part m2 = t2 := P.part_eq_of_mem ht2 hmem2
-    have htEq : t1 = t2 := hp1.symm.trans (hEq.trans hp2)
-    subst htEq
-    apply le_antisymm
-    · exact hle2 m1 hmem1
-    · exact hle1 m2 hmem2
-  have hcard := Finset.card_image_of_injOn hinj
-  rw [himg] at hcard
-  exact hcard.symm
+    (maxs P).card = P.parts.card :=
+  (part_bijOn_representatives P Finset.max' Finset.max'_mem).finsetCard_eq P.part
 
 private theorem wexSet_eq_mins_toPart (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     wexSet n σ = mins (toPart n σ) := by
   ext m
   rw [mem_mins_iff]
   constructor
-  · intro hm
-    have hroot : root n σ m = m := root_eq_self n σ m hm
-    refine ⟨(toPart n σ).part m, (toPart n σ).part_mem.mpr (Finset.mem_univ m),
-      (toPart n σ).mem_part (Finset.mem_univ m), ?_⟩
-    intro x hx
-    rw [mem_toPart_iff] at hx
-    have hle : root n σ x ≤ x := root_le n σ x
-    calc m = root n σ m := hroot.symm
-      _ = root n σ x := hx
-      _ ≤ x := hle
+  · intro hm x hx
+    rw [mem_toPart_iff, root_eq_self n σ m hm] at hx
+    exact hx.le.trans (root_le n σ x)
   · intro h
-    obtain ⟨t, ht, hmem, hle⟩ := h
-    have hroot_eq : root n σ m = m := by
-      have hne : t.Nonempty := (toPart n σ).nonempty_of_mem_parts ht
-      obtain ⟨a, ha⟩ := hne
-      have hpartEq : (toPart n σ).part a = t :=
-        (toPart n σ).part_eq_of_mem ht ha
-      have hrootA_mem : root n σ a ∈ t := by
-        have hmem2 : root n σ a ∈ (toPart n σ).part a := by
-          rw [mem_toPart_iff]
-          exact (root_idem n σ a).symm
-        rw [hpartEq] at hmem2
-        exact hmem2
-      have hle_root := hle _ hrootA_mem
-      have hroot_m_eq : root n σ m = root n σ a := by
-        have hm_part : m ∈ (toPart n σ).part a := by
-          rw [hpartEq]
-          exact hmem
-        rw [mem_toPart_iff] at hm_part
-        exact hm_part.symm
-      have hle_m : root n σ m ≤ m := root_le n σ m
-      have hge : m ≤ root n σ m := hroot_m_eq.symm ▸ hle_root
-      exact le_antisymm hle_m hge
-    exact root_eq_self_iff.mp hroot_eq
+    have hmem : root n σ m ∈ (toPart n σ).part m :=
+      mem_toPart_iff.mpr (root_idem n σ m).symm
+    exact root_eq_self_iff.mp (le_antisymm (root_le n σ m) (h _ hmem))
 
 private noncomputable def pred {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (u : Fin n)
     (hu : u ∉ mins P) : Fin n :=
   ((P.part u).filter (fun x => x < u)).max'
     (by
-      have hpart_mem : P.part u ∈ P.parts := P.part_mem.mpr (Finset.mem_univ u)
-      have hne : (P.part u).Nonempty := P.nonempty_of_mem_parts hpart_mem
-      have hmin_mem : (P.part u).min' hne ∈ P.part u := Finset.min'_mem _ _
-      have hmin_le : ∀ x ∈ P.part u, (P.part u).min' hne ≤ x :=
-        fun x hx => Finset.min'_le _ _ hx
-      have hmin_eq : (P.part u).min' hne ∈ mins P := by
-        rw [mem_mins_iff]
-        exact ⟨P.part u, hpart_mem, hmin_mem, hmin_le⟩
-      have hne_min : (P.part u).min' hne ≠ u := fun h => hu (h ▸ hmin_eq)
-      have hlt : (P.part u).min' hne < u :=
-        lt_of_le_of_ne (hmin_le u (P.mem_part (Finset.mem_univ u))) hne_min
-      exact ⟨(P.part u).min' hne, Finset.mem_filter.mpr ⟨hmin_mem, hlt⟩⟩)
+      have h := mt mem_mins_iff.mpr hu
+      push Not at h
+      exact Finset.filter_nonempty_iff.mpr h)
 
 private theorem pred_mem {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {u : Fin n}
@@ -347,18 +238,9 @@ private noncomputable def succ {n : ℕ}
     (hy : y ∉ maxs P) : Fin n :=
   ((P.part y).filter (fun x => y < x)).min'
     (by
-      have hpart_mem : P.part y ∈ P.parts := P.part_mem.mpr (Finset.mem_univ y)
-      have hne : (P.part y).Nonempty := P.nonempty_of_mem_parts hpart_mem
-      have hmax_mem : (P.part y).max' hne ∈ P.part y := Finset.max'_mem _ _
-      have hmax_le : ∀ x ∈ P.part y, x ≤ (P.part y).max' hne :=
-        fun x hx => Finset.le_max' _ _ hx
-      have hmax_eq : (P.part y).max' hne ∈ maxs P := by
-        rw [mem_maxs_iff]
-        exact ⟨P.part y, hpart_mem, hmax_mem, hmax_le⟩
-      have hne_max : (P.part y).max' hne ≠ y := fun h => hy (h ▸ hmax_eq)
-      have hlt : y < (P.part y).max' hne :=
-        lt_of_le_of_ne (hmax_le y (P.mem_part (Finset.mem_univ y))) (Ne.symm hne_max)
-      exact ⟨(P.part y).max' hne, Finset.mem_filter.mpr ⟨hmax_mem, hlt⟩⟩)
+      have h := mt mem_maxs_iff.mpr hy
+      push Not at h
+      exact Finset.filter_nonempty_iff.mpr h)
 
 private theorem succ_mem {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {y : Fin n}
@@ -389,67 +271,21 @@ private theorem succ_not_mem_mins {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {y : Fin n}
     (hy : y ∉ maxs P) : succ P y hy ∉ mins P := by
   intro hmem
-  rw [mem_mins_iff] at hmem
-  obtain ⟨t, ht, hmem2, hle⟩ := hmem
-  have hsucc_mem : succ P y hy ∈ P.part y := succ_mem hy
-  have hpart_eq : P.part (succ P y hy) = P.part y := by
-    have h1 : P.part (succ P y hy) ∈ P.parts :=
-      P.part_mem.mpr (Finset.mem_univ _)
-    have h2 : P.part y ∈ P.parts := P.part_mem.mpr (Finset.mem_univ y)
-    exact P.eq_of_mem_parts h1 h2
-      (P.mem_part (Finset.mem_univ _)) hsucc_mem
-  have ht_eq : t = P.part y := by
-    have h1 : P.part (succ P y hy) = t :=
-      P.part_eq_of_mem ht hmem2
-    rw [hpart_eq] at h1
-    exact h1.symm
-  subst ht_eq
-  have hne : (P.part y).Nonempty := P.part_nonempty.mpr (Finset.mem_univ y)
-  have hmin_le : succ P y hy ≤ (P.part y).min' hne := by
-    have hmem_min : (P.part y).min' hne ∈ P.part y := Finset.min'_mem _ _
-    exact hle _ hmem_min
-  have hmin_lt : (P.part y).min' hne < succ P y hy := by
-    have hle_min : (P.part y).min' hne ≤ y := by
-      have hy_mem : y ∈ P.part y := P.mem_part (Finset.mem_univ y)
-      exact Finset.min'_le _ _ hy_mem
-    have hlt : y < succ P y hy := lt_succ hy
-    exact lt_of_le_of_lt hle_min hlt
-  exact absurd hmin_le (not_le_of_gt hmin_lt)
+  rw [mem_mins_iff, P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ y)) (succ_mem hy)] at hmem
+  exact (lt_succ hy).not_ge (hmem y (P.mem_part (Finset.mem_univ y)))
 
 private theorem pred_succ_eq {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {y : Fin n}
     (hy : y ∉ maxs P) :
     pred P (succ P y hy) (succ_not_mem_mins hy) = y := by
-  have hsucc_mem : succ P y hy ∈ P.part y := succ_mem hy
-  have hpart_eq : P.part (succ P y hy) = P.part y := by
-    have h1 : P.part (succ P y hy) ∈ P.parts :=
-      P.part_mem.mpr (Finset.mem_univ _)
-    have h2 : P.part y ∈ P.parts := P.part_mem.mpr (Finset.mem_univ y)
-    exact P.eq_of_mem_parts h1 h2
-      (P.mem_part (Finset.mem_univ _)) hsucc_mem
-  have hy_mem_part_succ : y ∈ P.part (succ P y hy) := by
-    rw [hpart_eq]
+  have hpart := P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ y)) (succ_mem hy)
+  apply le_antisymm
+  · have hmem := pred_mem (succ_not_mem_mins hy)
+    rw [hpart] at hmem
+    exact le_of_not_gt fun h => (pred_lt _).not_ge (succ_le_of_mem hy hmem h)
+  · refine le_pred_of_mem _ ?_ (lt_succ hy)
+    rw [hpart]
     exact P.mem_part (Finset.mem_univ y)
-  have hlt_y : y < succ P y hy := lt_succ hy
-  have hle1 : y ≤ pred P (succ P y hy) (succ_not_mem_mins hy) := by
-    apply le_pred_of_mem _ hy_mem_part_succ hlt_y
-  have hle2 : pred P (succ P y hy) (succ_not_mem_mins hy) ≤ y := by
-    have hpred_mem : pred P (succ P y hy) (succ_not_mem_mins hy) ∈
-        P.part (succ P y hy) :=
-      pred_mem _
-    have hpred_lt : pred P (succ P y hy) (succ_not_mem_mins hy) < succ P y hy :=
-      pred_lt _
-    rw [hpart_eq] at hpred_mem
-    rcases lt_trichotomy (pred P (succ P y hy) (succ_not_mem_mins hy)) y with
-      hlt | heq | hgt
-    · exact le_of_lt hlt
-    · exact le_of_eq heq
-    · have hsucc_le : succ P y hy ≤ pred P (succ P y hy) (succ_not_mem_mins hy) := by
-        apply succ_le_of_mem hy hpred_mem hgt
-      have hcontra : succ P y hy < succ P y hy :=
-        lt_of_le_of_lt hsucc_le hpred_lt
-      exact absurd hcontra (lt_irrefl _)
-  exact le_antisymm hle2 hle1
 
 private theorem pred_injective {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))}
@@ -486,88 +322,40 @@ private theorem pred_not_mem_maxs {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {u : Fin n}
     (hu : u ∉ mins P) : pred P u hu ∉ maxs P := by
   intro hmem
-  rw [mem_maxs_iff] at hmem
-  obtain ⟨t, ht, hmem2, hle⟩ := hmem
-  have hpred_mem : pred P u hu ∈ P.part u := pred_mem hu
-  have hpart_mem : P.part u ∈ P.parts := P.part_mem.mpr (Finset.mem_univ u)
-  have htEq : t = P.part u := by
-    have h1 : P.part (pred P u hu) = t :=
-      P.part_eq_of_mem ht hmem2
-    have h2 : P.part (pred P u hu) = P.part u := by
-      have h1' : P.part (pred P u hu) ∈ P.parts :=
-        P.part_mem.mpr (Finset.mem_univ _)
-      exact P.eq_of_mem_parts h1' hpart_mem
-        (P.mem_part (Finset.mem_univ _)) hpred_mem
-    rw [h2] at h1
-    exact h1.symm
-  subst htEq
-  have hu_le : u ≤ pred P u hu := hle u (P.mem_part (Finset.mem_univ u))
-  have hlt : pred P u hu < u := pred_lt hu
-  exact absurd hu_le (not_le_of_gt hlt)
+  rw [mem_maxs_iff, P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ u)) (pred_mem hu)] at hmem
+  exact (pred_lt hu).not_ge (hmem u (P.mem_part (Finset.mem_univ u)))
 
 private noncomputable def minOfBlock {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (x : Fin n) : Fin n :=
   (P.part x).min' (P.part_nonempty.mpr (Finset.mem_univ x))
 
-private theorem minOfBlock_mem_mins {n : ℕ}
-    {P : Finpartition (Finset.univ : Finset (Fin n))} {x : Fin n} :
-    minOfBlock P x ∈ mins P := by
-  rw [mem_mins_iff]
-  refine ⟨P.part x, P.part_mem.mpr (Finset.mem_univ x), ?_, ?_⟩
-  · unfold minOfBlock
-    exact Finset.min'_mem _ _
-  · intro y hy
+private theorem minOfBlock_eq_iff_part_eq {n : ℕ}
+    {P : Finpartition (Finset.univ : Finset (Fin n))} {a b : Fin n} :
+    minOfBlock P a = minOfBlock P b ↔ P.part a = P.part b := by
+  constructor
+  · intro h
+    have ha : minOfBlock P a ∈ P.part a := Finset.min'_mem _ _
+    rw [h] at ha
+    exact P.eq_of_mem_parts (P.part_mem.mpr (Finset.mem_univ a))
+      (P.part_mem.mpr (Finset.mem_univ b)) ha (Finset.min'_mem _ _)
+  · intro h
     unfold minOfBlock
-    exact Finset.min'_le _ _ hy
-
-private theorem minOfBlock_le {n : ℕ}
-    {P : Finpartition (Finset.univ : Finset (Fin n))} {x : Fin n} :
-    minOfBlock P x ≤ x := by
-  unfold minOfBlock
-  exact Finset.min'_le _ _ (P.mem_part (Finset.mem_univ x))
+    congr 1
 
 private theorem maxs_le_mins_card {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (t : Fin n) :
     ((maxs P).filter (fun x => x ≤ t)).card ≤
       ((mins P).filter (fun m => m ≤ t)).card := by
-  have hmaps : Set.MapsTo (minOfBlock P)
-      ((maxs P).filter (fun x => x ≤ t)) ((mins P).filter (fun m => m ≤ t)) := by
-    intro x hx
-    rw [Finset.mem_coe, Finset.mem_filter] at hx ⊢
-    obtain ⟨hxmax, hxt⟩ := hx
-    constructor
-    · exact minOfBlock_mem_mins
-    · exact le_trans (minOfBlock_le) hxt
-  have hinj : Set.InjOn (minOfBlock P) ((maxs P).filter (fun x => x ≤ t)) := by
-    intro x1 hx1 x2 hx2 hEq
-    rw [Finset.mem_coe, Finset.mem_filter] at hx1 hx2
-    obtain ⟨hx1max, -⟩ := hx1
-    obtain ⟨hx2max, -⟩ := hx2
-    rw [mem_maxs_iff] at hx1max hx2max
-    obtain ⟨t1, ht1, hmem1, hle1⟩ := hx1max
-    obtain ⟨t2, ht2, hmem2, hle2⟩ := hx2max
-    have hpart1 : P.part x1 = t1 := P.part_eq_of_mem ht1 hmem1
-    have hpart2 : P.part x2 = t2 := P.part_eq_of_mem ht2 hmem2
-    have hmin1_mem : minOfBlock P x1 ∈ P.part x1 := by
-      unfold minOfBlock
-      exact Finset.min'_mem _ _
-    have hmin2_mem : minOfBlock P x2 ∈ P.part x2 := by
-      unfold minOfBlock
-      exact Finset.min'_mem _ _
-    have htEq : t1 = t2 := by
-      have h1 : P.part x1 ∈ P.parts := P.part_mem.mpr (Finset.mem_univ x1)
-      have h2 : P.part x2 ∈ P.parts := P.part_mem.mpr (Finset.mem_univ x2)
-      have hmem1' : minOfBlock P x1 ∈ P.part x1 := hmin1_mem
-      have hmem2' : minOfBlock P x1 ∈ P.part x2 := hEq ▸ hmin2_mem
-      have hpeq : P.part x1 = P.part x2 :=
-        P.eq_of_mem_parts h1 h2 hmem1' hmem2'
-      rw [hpart1, hpart2] at hpeq
-      exact hpeq
-    subst htEq
-    apply le_antisymm
-    · exact hle2 x1 hmem1
-    · exact hle1 x2 hmem2
-  exact Finset.card_le_card_of_injOn _ hmaps hinj
+  refine Finset.card_le_card_of_injOn (minOfBlock P) ?_ ?_
+  · intro x hx
+    have hle : minOfBlock P x ≤ x := Finset.min'_le _ _ (P.mem_part (Finset.mem_univ x))
+    exact Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem (minOfBlock P) (Finset.mem_univ x),
+      hle.trans (Finset.mem_filter.mp hx).2⟩
+  · intro x hx y hy hxy
+    have hinj : Set.InjOn P.part (maxs P) :=
+      (part_bijOn_representatives P Finset.max' Finset.max'_mem).injOn
+    exact hinj (Finset.mem_filter.mp hx).1 (Finset.mem_filter.mp hy).1
+      (minOfBlock_eq_iff_part_eq.mp hxy)
 
 private theorem interlacing {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) :
@@ -575,112 +363,24 @@ private theorem interlacing {n : ℕ}
       (mins P).orderEmbOfFin (card_mins_eq P) i ≤
         (maxs P).orderEmbOfFin (card_maxs_eq P) i := by
   intro i
-  by_contra hlt
-  have hgt : (maxs P).orderEmbOfFin (card_maxs_eq P) i <
-      (mins P).orderEmbOfFin (card_mins_eq P) i :=
-    lt_of_not_ge hlt
-  set t : Fin n := (maxs P).orderEmbOfFin (card_maxs_eq P) i with ht
-  have hdom := maxs_le_mins_card P t
-  -- lower bound for maxs filter via Iic i
-  have hmaps_max : Set.MapsTo ((maxs P).orderEmbOfFin (card_maxs_eq P))
-      (Finset.Iic i) ((maxs P).filter (fun x => x ≤ t)) := by
+  by_contra! hlt
+  let eMax := (maxs P).orderEmbOfFin (card_maxs_eq P)
+  let eMin := (mins P).orderEmbOfFin (card_mins_eq P)
+  -- If eMax i < eMin i, at least i + 1 maxima but at most i minima lie below or at eMax i.
+  have hmax : (Finset.Iic i).card ≤ ((maxs P).filter (· ≤ eMax i)).card := by
+    refine Finset.card_le_card_of_injOn eMax ?_ eMax.injective.injOn
     intro j hj
-    rw [Finset.mem_coe, Finset.mem_Iic] at hj
-    rw [Finset.mem_coe, Finset.mem_filter]
-    constructor
-    · exact Finset.orderEmbOfFin_mem _ _ _
-    · have hle : j ≤ i := hj
-      have hmono : (maxs P).orderEmbOfFin (card_maxs_eq P) j ≤
-          (maxs P).orderEmbOfFin (card_maxs_eq P) i :=
-        (OrderEmbedding.monotone _ hle)
-      rw [ht]
-      exact hmono
-  have hinj_max : Set.InjOn ((maxs P).orderEmbOfFin (card_maxs_eq P))
-      (Finset.Iic i) := by
-    intro j1 hj1 j2 hj2 hEq
-    have hle1 : j1 ≤ j2 := by
-      have hle : (maxs P).orderEmbOfFin (card_maxs_eq P) j1 ≤
-          (maxs P).orderEmbOfFin (card_maxs_eq P) j2 := le_of_eq hEq
-      exact ((maxs P).orderEmbOfFin (card_maxs_eq P)).le_iff_le.mp hle
-    have hle2 : j2 ≤ j1 := by
-      have hle : (maxs P).orderEmbOfFin (card_maxs_eq P) j2 ≤
-          (maxs P).orderEmbOfFin (card_maxs_eq P) j1 := le_of_eq hEq.symm
-      exact ((maxs P).orderEmbOfFin (card_maxs_eq P)).le_iff_le.mp hle
-    exact le_antisymm hle1 hle2
-  have hcard_ge : (Finset.Iic i).card ≤
-      ((maxs P).filter (fun x => x ≤ t)).card :=
-    Finset.card_le_card_of_injOn _ hmaps_max hinj_max
-  -- upper bound: filter_min ⊆ image eM (Iio i)
-  have hsub_min : (mins P).filter (fun m => m ≤ t) ⊆
-      (Finset.Iio i).image ((mins P).orderEmbOfFin (card_mins_eq P)) := by
+    exact Finset.mem_filter.mpr
+      ⟨Finset.orderEmbOfFin_mem _ _ _, eMax.monotone (Finset.mem_Iic.mp hj)⟩
+  have hmin : ((mins P).filter (· ≤ eMax i)).card ≤ (Finset.Iio i).card := by
+    apply Finset.card_le_card_of_surjOn eMin
     intro m hm
-    rw [Finset.mem_filter] at hm
-    obtain ⟨hmM, hmt⟩ := hm
-    have ht_lt : t < (mins P).orderEmbOfFin (card_mins_eq P) i := by
-      rw [ht]
-      exact hgt
-    have hm_lt : m < (mins P).orderEmbOfFin (card_mins_eq P) i :=
-      lt_of_le_of_lt hmt ht_lt
-    have hj : ∃ j : Fin P.parts.card,
-        j ∈ Finset.Iio i ∧
-          (mins P).orderEmbOfFin (card_mins_eq P) j = m := by
-      have hmem : m ∈ mins P := hmM
-      refine ⟨((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hmem⟩, ?_, ?_⟩
-      · rw [Finset.mem_Iio]
-        have heq : (mins P).orderEmbOfFin (card_mins_eq P)
-            (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hmem⟩) = m := by
-          have h1 : ((mins P).orderIsoOfFin (card_mins_eq P))
-              (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hmem⟩) =
-              ⟨m, hmem⟩ :=
-            OrderIso.apply_symm_apply _ _
-          have h2 : ↑(((mins P).orderIsoOfFin (card_mins_eq P))
-              (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hmem⟩)) = m := by
-            rw [h1]
-          rw [Finset.coe_orderIsoOfFin_apply] at h2
-          exact h2
-        have hlt : (mins P).orderEmbOfFin (card_mins_eq P)
-            (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hmem⟩) <
-            (mins P).orderEmbOfFin (card_mins_eq P) i := by
-          rw [heq]
-          exact hm_lt
-        exact ((mins P).orderEmbOfFin (card_mins_eq P)).lt_iff_lt.mp hlt
-      · have h1 : ((mins P).orderIsoOfFin (card_mins_eq P))
-            (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hmem⟩) =
-            ⟨m, hmem⟩ :=
-          OrderIso.apply_symm_apply _ _
-        have h2 : ↑(((mins P).orderIsoOfFin (card_mins_eq P))
-            (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hmem⟩)) = m := by
-          rw [h1]
-        rw [Finset.coe_orderIsoOfFin_apply] at h2
-        exact h2
-    obtain ⟨j, hjIio, heq⟩ := hj
-    rw [Finset.mem_image]
-    exact ⟨j, hjIio, heq⟩
-  have hinj_min : Set.InjOn ((mins P).orderEmbOfFin (card_mins_eq P))
-      (Finset.Iio i) := by
-    intro j1 hj1 j2 hj2 hEq
-    have hle1 : j1 ≤ j2 := by
-      have hle : (mins P).orderEmbOfFin (card_mins_eq P) j1 ≤
-          (mins P).orderEmbOfFin (card_mins_eq P) j2 := le_of_eq hEq
-      exact ((mins P).orderEmbOfFin (card_mins_eq P)).le_iff_le.mp hle
-    have hle2 : j2 ≤ j1 := by
-      have hle : (mins P).orderEmbOfFin (card_mins_eq P) j2 ≤
-          (mins P).orderEmbOfFin (card_mins_eq P) j1 := le_of_eq hEq.symm
-      exact ((mins P).orderEmbOfFin (card_mins_eq P)).le_iff_le.mp hle
-    exact le_antisymm hle1 hle2
-  have hcard_image : ((Finset.Iio i).image
-      ((mins P).orderEmbOfFin (card_mins_eq P))).card = (Finset.Iio i).card :=
-    Finset.card_image_of_injOn hinj_min
-  have hcard_le : ((mins P).filter (fun m => m ≤ t)).card ≤
-      (Finset.Iio i).card := by
-    calc ((mins P).filter (fun m => m ≤ t)).card ≤
-          ((Finset.Iio i).image
-            ((mins P).orderEmbOfFin (card_mins_eq P))).card :=
-          Finset.card_le_card hsub_min
-      _ = (Finset.Iio i).card := hcard_image
-  have hIic : (Finset.Iic i).card = i.val + 1 := by simp
-  have hIio : (Finset.Iio i).card = i.val := by simp
-  omega
+    obtain ⟨hmem, hle⟩ := Finset.mem_filter.mp hm
+    have hrange : m ∈ Set.range eMin := by rwa [Finset.range_orderEmbOfFin]
+    obtain ⟨j, rfl⟩ := hrange
+    exact ⟨j, Finset.mem_Iio.mpr (eMin.lt_iff_lt.mp (hle.trans_lt hlt)), rfl⟩
+  have h := hmax.trans ((maxs_le_mins_card P (eMax i)).trans hmin)
+  simp at h
 
 private noncomputable def ofPartFun {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) : Fin n → Fin n :=
@@ -743,31 +443,12 @@ private theorem ofPartPerm_apply {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {u : Fin n} :
     ofPartPerm P u = ofPartFun P u := rfl
 
-private theorem orderEmb_symm_mins {n : ℕ}
-    {P : Finpartition (Finset.univ : Finset (Fin n))} {u : Fin n}
-    (hu : u ∈ mins P) :
-    (mins P).orderEmbOfFin (card_mins_eq P)
-        (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨u, hu⟩) = u := by
-  have h1 : ((mins P).orderIsoOfFin (card_mins_eq P))
-        (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨u, hu⟩) =
-        ⟨u, hu⟩ :=
-    OrderIso.apply_symm_apply _ _
-  have h2 : ↑(((mins P).orderIsoOfFin (card_mins_eq P))
-        (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨u, hu⟩)) = u := by
-    rw [h1]
-  rw [Finset.coe_orderIsoOfFin_apply] at h2
-  exact h2
-
 private theorem ofPartPerm_le_ofMem {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {m : Fin n}
     (hm : m ∈ mins P) : m ≤ ofPartPerm P m := by
   rw [ofPartPerm_apply, ofPartFun_eq_ofMem hm]
-  calc m = (mins P).orderEmbOfFin (card_mins_eq P)
-          (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hm⟩) :=
-          (orderEmb_symm_mins hm).symm
-    _ ≤ (maxs P).orderEmbOfFin (card_maxs_eq P)
-          (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hm⟩) :=
-          interlacing P _
+  have h := interlacing P (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨m, hm⟩)
+  rwa [← Finset.coe_orderIsoOfFin_apply, OrderIso.apply_symm_apply] at h
 
 private theorem mem_wexSet_ofPartPerm_iff {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {u : Fin n} :
@@ -789,27 +470,12 @@ private theorem ofPartPerm_valid {n : ℕ}
     ∀ i j : Fin n, i < j → i ≤ ofPartPerm P i → j ≤ ofPartPerm P j →
       ofPartPerm P i < ofPartPerm P j := by
   intro i j hij hi hj
-  have hiM : i ∈ mins P := by
-    have hmem : i ∈ wexSet n (ofPartPerm P) := by
-      simp only [wexSet, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact hi
-    exact (mem_wexSet_ofPartPerm_iff).mp hmem
-  have hjM : j ∈ mins P := by
-    have hmem : j ∈ wexSet n (ofPartPerm P) := by
-      simp only [wexSet, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact hj
-    exact (mem_wexSet_ofPartPerm_iff).mp hmem
-  simp only [ofPartPerm_apply, ofPartFun_eq_ofMem hiM, ofPartFun_eq_ofMem hjM]
-  have hIdx : ((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨i, hiM⟩ <
-      ((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨j, hjM⟩ := by
-    have hEmb : (mins P).orderEmbOfFin (card_mins_eq P)
-          (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨i, hiM⟩) <
-        (mins P).orderEmbOfFin (card_mins_eq P)
-          (((mins P).orderIsoOfFin (card_mins_eq P)).symm ⟨j, hjM⟩) := by
-      rw [orderEmb_symm_mins hiM, orderEmb_symm_mins hjM]
-      exact hij
-    exact ((mins P).orderEmbOfFin (card_mins_eq P)).lt_iff_lt.mp hEmb
-  exact ((maxs P).orderEmbOfFin (card_maxs_eq P)).strictMono hIdx
+  have hmin (x : Fin n) (hx : x ≤ ofPartPerm P x) : x ∈ mins P :=
+    mem_wexSet_ofPartPerm_iff.mp (Finset.mem_filter.mpr ⟨Finset.mem_univ x, hx⟩)
+  simp only [ofPartPerm_apply, ofPartFun_eq_ofMem (hmin i hi), ofPartFun_eq_ofMem (hmin j hj)]
+  apply ((maxs P).orderEmbOfFin (card_maxs_eq P)).strictMono
+  apply ((mins P).orderIsoOfFin (card_mins_eq P)).symm.strictMono
+  exact hij
 
 private theorem find_pos_of_notMem {n : ℕ} {σ : Equiv.Perm (Fin n)}
     {i : Fin n} (hi : i ∉ wexSet n σ) :
@@ -848,58 +514,15 @@ private theorem root_step {n : ℕ} {σ : Equiv.Perm (Fin n)} {i : Fin n}
   have hT : T = S + 1 := by omega
   rw [hT, ← pow_apply_succ]
 
-private theorem min'_congr {α : Type*} [LinearOrder α] {s t : Finset α}
-    (h : s = t) (hs : s.Nonempty) (ht : t.Nonempty) :
-    s.min' hs = t.min' ht := by
-  subst h
-  rfl
-
 private theorem minOfBlock_eq_of_mem_mins {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {u : Fin n}
-    (hu : u ∈ mins P) : minOfBlock P u = u := by
-  rw [mem_mins_iff] at hu
-  obtain ⟨t, ht, hmem, hle⟩ := hu
-  have hpart : P.part u = t := P.part_eq_of_mem ht hmem
-  have hmin : t.min' (P.nonempty_of_mem_parts ht) = u := by
-    apply le_antisymm
-    · exact Finset.min'_le _ _ hmem
-    · exact hle _ (Finset.min'_mem _ _)
-  have hEq : minOfBlock P u = t.min' (P.nonempty_of_mem_parts ht) := by
-    unfold minOfBlock
-    exact min'_congr hpart _ _
-  rw [hEq]
-  exact hmin
-
-private theorem part_eq_of_mem_part {n : ℕ}
-    {P : Finpartition (Finset.univ : Finset (Fin n))} {x y : Fin n}
-    (h : y ∈ P.part x) : P.part y = P.part x :=
-  P.eq_of_mem_parts (P.part_mem.mpr (Finset.mem_univ y))
-    (P.part_mem.mpr (Finset.mem_univ x)) (P.mem_part (Finset.mem_univ y)) h
+    (hu : u ∈ mins P) : minOfBlock P u = u :=
+  (Finset.min'_eq_iff _ _ _).mpr ⟨P.mem_part (Finset.mem_univ u), mem_mins_iff.mp hu⟩
 
 private theorem minOfBlock_eq_of_mem_part {n : ℕ}
     {P : Finpartition (Finset.univ : Finset (Fin n))} {x y : Fin n}
-    (h : y ∈ P.part x) : minOfBlock P y = minOfBlock P x := by
-  have hEq := part_eq_of_mem_part h
-  unfold minOfBlock
-  exact min'_congr hEq _ _
-
-private theorem minOfBlock_eq_iff_part_eq {n : ℕ}
-    {P : Finpartition (Finset.univ : Finset (Fin n))} {a b : Fin n} :
-    minOfBlock P a = minOfBlock P b ↔ P.part a = P.part b := by
-  constructor
-  · intro h
-    have ha : minOfBlock P a ∈ P.part a := by
-      unfold minOfBlock
-      exact Finset.min'_mem _ _
-    have hb : minOfBlock P b ∈ P.part b := by
-      unfold minOfBlock
-      exact Finset.min'_mem _ _
-    rw [h] at ha
-    exact P.eq_of_mem_parts (P.part_mem.mpr (Finset.mem_univ a))
-      (P.part_mem.mpr (Finset.mem_univ b)) ha hb
-  · intro h
-    unfold minOfBlock
-    exact min'_congr h _ _
+    (h : y ∈ P.part x) : minOfBlock P y = minOfBlock P x :=
+  minOfBlock_eq_iff_part_eq.mpr (P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ x)) h)
 
 private theorem root_ofPart_eq_minOfBlock {n : ℕ}
     (P : Finpartition (Finset.univ : Finset (Fin n))) (u : Fin n) :
@@ -978,44 +601,15 @@ private theorem pred_eq_of_injective {n : ℕ}
         le_pred_of_mem hwM (hmem w hwM) (hlt w hwM)
       rcases lt_or_eq_of_le hle with hlt2 | hEq
       · have hgu : g w ∈ P.part w := hmem w hwM
-        have hpartEq : P.part (g w) = P.part w :=
-          part_eq_of_mem_part hgu
-        have hy : g w ∉ maxs P := by
-          intro hmax
-          rw [mem_maxs_iff] at hmax
-          obtain ⟨t, ht, hmem2, hle2⟩ := hmax
-          have htEq : t = P.part w :=
-            ((P.part_eq_of_mem ht hmem2).symm.trans hpartEq)
-          have hmemP : pred P w hwM ∈ t := by
-            rw [htEq]
-            exact pred_mem hwM
-          have hle3 : pred P w hwM ≤ g w := hle2 _ hmemP
-          exact absurd hle3 (not_le_of_gt hlt2)
         have hpu : pred P w hwM ∈ P.part (g w) := by
-          rw [hpartEq]
+          rw [P.part_eq_of_mem (P.part_mem.mpr (Finset.mem_univ w)) hgu]
           exact pred_mem hwM
-        set vv : Fin n := succ P (g w) hy with hvv
+        have hy : g w ∉ maxs P := fun hmax => hlt2.not_ge (mem_maxs_iff.mp hmax _ hpu)
+        let vv := succ P (g w) hy
         have hleV : vv ≤ pred P w hwM := succ_le_of_mem hy hpu hlt2
         have hltV : vv < w :=
           lt_of_le_of_lt hleV (pred_lt hwM)
-        have hvU : vv ∈ P.part w := by
-          rw [← hpartEq]
-          exact succ_mem hy
-        have hvM : vv ∉ mins P := by
-          intro hmemM
-          have hEq1 : minOfBlock P vv = vv :=
-            minOfBlock_eq_of_mem_mins hmemM
-          have hEq2 : minOfBlock P vv = minOfBlock P w :=
-            minOfBlock_eq_of_mem_part hvU
-          have hleMin : minOfBlock P w ≤ g w := by
-            unfold minOfBlock
-            exact Finset.min'_le _ _ hgu
-          have hvvEq : vv = minOfBlock P w := hEq1.symm.trans hEq2
-          have hcon : vv ≤ g w := by
-            rw [hvvEq]
-            exact hleMin
-          have hltS : g w < vv := lt_succ hy
-          exact absurd hcon (not_le_of_gt hltS)
+        have hvM : vv ∉ mins P := succ_not_mem_mins hy
         have hval : vv.val < v := by
           have hltW : vv.val < w.val := hltV
           omega
@@ -1131,7 +725,7 @@ private theorem bwe_ofPartPerm_toPart {n : ℕ} {σ : Equiv.Perm (Fin n)}
     have hEq := congrFun (bwe_perm_mins_to_maxs hσ)
       (((mins (toPart n σ)).orderIsoOfFin (card_mins_eq (toPart n σ))).symm
         ⟨u, hu⟩)
-    rw [orderEmb_symm_mins hu] at hEq
+    rw [← Finset.coe_orderIsoOfFin_apply, OrderIso.apply_symm_apply] at hEq
     exact hEq.symm
   · rw [ofPartFun_eq_pred hu, ← perm_eq_pred_of_notMem hu]
 

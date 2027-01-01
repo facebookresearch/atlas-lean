@@ -84,46 +84,6 @@ private lemma lower_bound (n : ℕ) :
     linarith
   nlinarith [h_eq, hW_lt, hprod_pos]
 
-private lemma W_lower_mul (n : ℕ) :
-    π * (2 * (↑n : ℝ) + 1) ≤ 4 * W n * ((↑n : ℝ) + 1) := by
-  have hge := le_W n
-  have h2n2 : (0 : ℝ) < 2 * (↑n : ℝ) + 2 := by positivity
-  have hstep := mul_le_mul_of_nonneg_right hge
-    (show (0 : ℝ) ≤ 2 * (2 * (↑n : ℝ) + 2) from by positivity)
-  have hlhs : (2 * (↑n : ℝ) + 1) / (2 * ↑n + 2) * (π / 2) * (2 * (2 * ↑n + 2)) =
-      π * (2 * ↑n + 1) := by field_simp
-  have hrhs : W n * (2 * (2 * (↑n : ℝ) + 2)) = 4 * W n * (↑n + 1) := by ring
-  linarith [hlhs, hrhs]
-
-private lemma ratio_lower (n : ℕ) :
-    (4 * (↑n : ℝ) + 1) / (4 * (↑n : ℝ) + 2) ≤
-    π * (4 * (↑n : ℝ) + 1) / (4 * W n * (2 * (↑n : ℝ) + 1)) := by
-  have hW := W_pos n
-  have hle := W_le n
-  have h2n1 : (0 : ℝ) < 2 * (↑n : ℝ) + 1 := by positivity
-  have hd1 : (0 : ℝ) < 4 * (↑n : ℝ) + 2 := by positivity
-  have hd2 : (0 : ℝ) < 4 * W n * (2 * (↑n : ℝ) + 1) := by positivity
-  have h4n1 : (0 : ℝ) ≤ 4 * (↑n : ℝ) + 1 := by positivity
-  have hbound : (4 * (↑n : ℝ) + 1) * (4 * W n * (2 * ↑n + 1)) ≤
-      π * (4 * ↑n + 1) * (4 * ↑n + 2) := by
-    nlinarith [mul_le_mul_of_nonneg_right hle
-      (show (0 : ℝ) ≤ 4 * (4 * ↑n + 1) * (2 * ↑n + 1) from by positivity)]
-  exact (div_le_div_iff₀ hd1 hd2).mpr hbound
-
-private lemma ratio_upper (n : ℕ) :
-    π * (4 * (↑n : ℝ) + 1) / (4 * W n * (2 * (↑n : ℝ) + 1)) ≤
-    (4 * (↑n : ℝ) + 1) * ((↑n : ℝ) + 1) / (2 * (↑n : ℝ) + 1) ^ 2 := by
-  have hW := W_pos n
-  have h2n1 : (0 : ℝ) < 2 * (↑n : ℝ) + 1 := by positivity
-  have hd2 : (0 : ℝ) < 4 * W n * (2 * (↑n : ℝ) + 1) := by positivity
-  have hd3 : (0 : ℝ) < (2 * (↑n : ℝ) + 1) ^ 2 := by positivity
-  have hwlb := W_lower_mul n
-  have hbound : π * (4 * (↑n : ℝ) + 1) * (2 * ↑n + 1) ^ 2 ≤
-      (4 * ↑n + 1) * (↑n + 1) * (4 * W n * (2 * ↑n + 1)) := by
-    nlinarith [mul_le_mul_of_nonneg_right hwlb
-      (show (0 : ℝ) ≤ (4 * ↑n + 1) * (2 * ↑n + 1) from by positivity)]
-  exact (div_le_div_iff₀ hd2 hd3).mpr hbound
-
 private lemma tendsto_lower :
     Tendsto (fun n : ℕ => (4 * (↑n : ℝ) + 1) / (4 * (↑n : ℝ) + 2)) atTop (𝓝 1) := by
   have h0 : Tendsto (fun n : ℕ => 1 / (4 * (↑n : ℝ) + 2)) atTop (𝓝 0) :=
@@ -136,33 +96,16 @@ private lemma tendsto_lower :
     have : (4 : ℝ) * ↑n + 2 ≠ 0 := by positivity
     field_simp; ring)
 
-private lemma tendsto_upper :
-    Tendsto (fun n : ℕ => (4 * (↑n : ℝ) + 1) * ((↑n : ℝ) + 1) / (2 * (↑n : ℝ) + 1) ^ 2)
-      atTop (𝓝 1) := by
-  have hbnd : ∀ n : ℕ, (↑n : ℝ) / (2 * (↑n : ℝ) + 1) ^ 2 ≤ 1 / ((↑n : ℝ) + 1) := by
-    intro n
-    have h1 : (0 : ℝ) < (2 * (↑n : ℝ) + 1) ^ 2 := by positivity
-    have h2 : (0 : ℝ) < (↑n : ℝ) + 1 := by positivity
-    rw [div_le_div_iff₀ h1 h2]
-    nlinarith [sq_nonneg (↑n : ℝ)]
-  have h0 : Tendsto (fun n : ℕ => (↑n : ℝ) / (2 * (↑n : ℝ) + 1) ^ 2) atTop (𝓝 0) := by
-    have h_ub_tendsto : Tendsto (fun n : ℕ => (1 : ℝ) / ((↑n : ℝ) + 1)) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop
-        (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
-    exact squeeze_zero
-      (fun n => div_nonneg (Nat.cast_nonneg _) (by positivity))
-      hbnd h_ub_tendsto
-  have h1 : Tendsto (fun n : ℕ => 1 + (↑n : ℝ) / (2 * (↑n : ℝ) + 1) ^ 2) atTop (𝓝 (1 + 0)) :=
-    tendsto_const_nhds.add h0
-  simp only [add_zero] at h1
-  exact h1.congr (fun n => by
-    have : (0 : ℝ) < (2 * (↑n : ℝ) + 1) ^ 2 := by positivity
-    field_simp; ring)
-
 private lemma ratio_tendsto :
-    Tendsto (fun n : ℕ => π * (4 * (↑n : ℝ) + 1) / (4 * W n * (2 * (↑n : ℝ) + 1))) atTop (𝓝 1) :=
-  tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_lower tendsto_upper
-    ratio_lower ratio_upper
+    Tendsto (fun n : ℕ => π * (4 * (↑n : ℝ) + 1) / (4 * W n * (2 * (↑n : ℝ) + 1))) atTop (𝓝 1) := by
+  have hW : Tendsto (fun n => π / 2 / W n) atTop (𝓝 1) :=
+    (tendsto_div_nhds_one_iff_eq₀ tendsto_const_nhds tendsto_W_nhds_pi_div_two
+      pi_div_two_pos.ne').2 rfl
+  have h := hW.mul tendsto_lower
+  rw [one_mul] at h
+  refine h.congr fun n => ?_
+  field_simp [W_pos n]
+  ring
 
 private lemma ratio_lt_succ (n : ℕ) :
     π * (4 * (↑n : ℝ) + 1) / (4 * W n * (2 * (↑n : ℝ) + 1)) <

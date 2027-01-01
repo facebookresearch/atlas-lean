@@ -51,7 +51,7 @@ does not use them.
 
 Source: Keith Conrad, [*Ostrowski's theorem for F(T)*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskiF(T).pdf), Theorem 7, p. 3. -/
 public theorem ratfunc_degree_weighted_product_formula {K : Type*} [Field K] (r : RatFunc K)
-    (_hr : r ≠ 0) (c : ℝ) (hc : 0 < c) (_hc' : c < 1) :
+    (c : ℝ) (hc : 0 < c) :
     let N := normalizedFactors r.num; let D := normalizedFactors r.denom
     let S := N.toFinset ∪ D.toFinset
     let ord := fun π : K[X] => (N.count π : ℤ) - D.count π

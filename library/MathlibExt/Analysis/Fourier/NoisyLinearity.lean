@@ -31,9 +31,6 @@ variable {n : ℕ}
 private noncomputable def flipMass (p : ℝ) (v z : BoolCube n) : ℝ :=
   ∏ i, if z i = v i then 1 - p else p
 
-private theorem mass_nonneg {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (v z : BoolCube n) :
-    0 ≤ flipMass p v z := Finset.prod_nonneg fun _ _ => by split <;> linarith
-
 private theorem mass_sum (p : ℝ) (v : BoolCube n) : ∑ z, flipMass p v z = 1 := by
   unfold flipMass
   rw [← Fintype.prod_sum (fun i b => if b = v i then 1 - p else p)]

@@ -17,7 +17,7 @@ open MathlibExt.Analysis.Calculus.MonotonePointwiseUniformWanted
 example (c : ℕ → ℝ) (hc : ∀ n, 1 ≤ c n) (hlim : Tendsto c atTop (𝓝 1)) :
     TendstoUniformly (fun n (x : Icc (0 : ℝ) 1) ↦ if (x : ℝ) = 1 then c n else (x : ℝ))
       Subtype.val atTop := by
-  refine (monotone_and_tendstoUniformly_of_monotone_tendsto_continuous 0 1 zero_lt_one
+  refine (monotone_and_tendstoUniformly_of_monotone_tendsto_continuous 0 1
     _ Subtype.val ?_ ?_ continuous_subtype_val).2
   · intro n x y hxy
     by_cases hx : (x : ℝ) = 1

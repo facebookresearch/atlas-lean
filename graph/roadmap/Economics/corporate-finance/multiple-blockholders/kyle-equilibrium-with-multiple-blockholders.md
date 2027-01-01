@@ -1,25 +1,26 @@
 # Trading equilibrium with several informed blockholders
 
-In the [model of trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md), take the first-stage actions as given, with conjectures $\hat a$ and $\hat b_i$ held by the market maker and blockholders. The trading stage has a unique linear equilibrium. It is symmetric, with
+In [The Edmans–Manso model of multiple blockholders](blockholder-model.md) with $I \ge 1$ blockholders, let $\hat a \ge 0$ and $\hat b_1, \ldots, \hat b_I \ge 0$ be the market maker's and blockholders' conjectures about the first-stage actions. Write
 
 $$
-x_i(\tilde v) = \gamma\Bigl(\tilde v - \varphi_a\log(1 + \hat a) - \varphi_b\log\bigl(1 + \textstyle\sum_i \hat b_i\bigr)\Bigr), \qquad
-\tilde p = \varphi_a\log(1 + \hat a) + \varphi_b\log\bigl(1 + \textstyle\sum_i \hat b_i\bigr) + \lambda\tilde y,
+\mu = \varphi_a \log(1 + \hat a) + \varphi_b \log\Bigl(1 + \sum_i \hat b_i\Bigr),
+\qquad \lambda = \frac{\sqrt I}{I + 1}\,\frac{\sigma_\eta}{\sigma_\varepsilon},
+\qquad \gamma = \frac{1}{\sqrt I}\,\frac{\sigma_\varepsilon}{\sigma_\eta}.
 $$
 
+Orders $x_i$ and a pricing rule $P$ form a linear trading equilibrium for these conjectures if and only if, for every blockholder $i$, every firm value $v \in \mathbb R$ and every order flow $y \in \mathbb R$,
+
 $$
-\lambda = \frac{\sqrt I}{I + 1}\,\frac{\sigma_\eta}{\sigma_\epsilon}, \qquad \gamma = \frac{1}{\sqrt I}\,\frac{\sigma_\epsilon}{\sigma_\eta},
+x_i(v) = \gamma(v - \mu), \qquad P(y) = \mu + \lambda y.
 $$
 
-and, when the first-stage actions equal the conjectures, each blockholder's expected trading profit $E[x_i(\tilde v)(\tilde v - \tilde p)]$ is $\sigma_\eta\sigma_\epsilon/(\sqrt I\,(I + 1))$. Price informativeness equals $I/(I + 1)$.
+The unique linear equilibrium is therefore symmetric. Write $\tilde v$ for realized firm value and $\tilde p$ for the resulting price. When the first-stage actions equal the conjectures, each blockholder's expected trading profit in this equilibrium is
 
-## Depends on
+$$
+E[x_i(\tilde v)(\tilde v - \tilde p)] = \frac{\sigma_\eta\sigma_\varepsilon}{\sqrt I\,(I + 1)}.
+$$
 
-- [Trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md)
-
-## Proof depends on
-
-- [Gaussian conditioning (Schur complement)](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
+For every private action $a \ge 0$ and all public actions $b_1, \ldots, b_I \ge 0$, whether or not they equal the conjectures, price informativeness under this trading profile is $E[d\tilde p / d\tilde v] = I/(I + 1)$.
 
 ## Sources
 

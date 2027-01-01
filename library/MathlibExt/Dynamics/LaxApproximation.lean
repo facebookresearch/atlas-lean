@@ -256,10 +256,7 @@ private theorem idx_add_shift_iff (n : ℕ) [NeZero n] (x : AddCircle (1 : ℝ))
     idx n (x + ((((j' : ℤ) - (j : ℤ) : ℝ) / (n : ℝ) : ℝ) : AddCircle (1 : ℝ))) = j' ↔
       idx n x = j := by
   refine ⟨fun h => ?_, idx_add_shift n x j j'⟩
-  have h' := idx_add_shift n _ j' j h
-  have e : (((j' : ℤ) - (j : ℤ) : ℝ) / (n : ℝ) + ((j : ℤ) - (j' : ℤ) : ℝ) / (n : ℝ)) = 0 := by
-    ring
-  rwa [add_assoc, ← AddCircle.coe_add, e, AddCircle.coe_zero, add_zero] at h'
+  simpa [add_assoc, ← AddCircle.coe_add, ← add_div] using idx_add_shift n _ j' j h
 
 /-! ### Cube exchanges defined by a permutation of the grid -/
 
@@ -309,14 +306,9 @@ private theorem cubeIdx_exchange (n : ℕ) [NeZero n] {d : ℕ} (σ : Equiv.Perm
 
 private theorem exchange_inv (n : ℕ) [NeZero n] {d : ℕ} (σ : Equiv.Perm (Fin d → Fin n))
     (x : Torus d) : exchange n σ⁻¹ (exchange n σ x) = x := by
-  have h := cubeIdx_exchange n σ x
+  rw [exchange, cubeIdx_exchange]
   funext i
-  have e : ∀ a b : ℕ, ((a : ℤ) - (b : ℤ) : ℝ) / (n : ℝ) + ((b : ℤ) - (a : ℤ) : ℝ) / (n : ℝ) = 0 :=
-    fun a b => by ring
-  change (x + shiftVec n σ (cubeIdx n x)) i + shiftVec n σ⁻¹ (cubeIdx n (exchange n σ x)) i = x i
-  rw [h]
-  simp only [Pi.add_apply, shiftVec, cubeShift, Equiv.Perm.coe_inv, Equiv.symm_apply_apply]
-  rw [add_assoc, ← AddCircle.coe_add, e, AddCircle.coe_zero, add_zero]
+  simp [exchange, shiftVec, cubeShift, add_assoc, ← AddCircle.coe_add, ← add_div]
 
 private theorem measurable_exchange (n : ℕ) [NeZero n] {d : ℕ} (σ : Equiv.Perm (Fin d → Fin n)) :
     Measurable (exchange n σ) :=
@@ -334,14 +326,10 @@ private noncomputable def exchangeEquiv (n : ℕ) [NeZero n] {d : ℕ}
 
 private theorem measure_eq_sum (n : ℕ) [NeZero n] {d : ℕ} (A : Set (Torus d)) :
     volume A = ∑ k : Fin d → Fin n, volume (A ∩ cube n k) := by
-  have hmeas : ∀ k : Fin d → Fin n, MeasurableSet (cubeIdx n ⁻¹' {k}) :=
-    fun k => measurable_cubeIdx n (measurableSet_singleton k)
   have h := sum_measure_preimage_singleton (μ := volume.restrict A) Finset.univ
-    (fun k _ => hmeas k)
-  rw [Finset.coe_univ, Set.preimage_univ, Measure.restrict_apply_univ] at h
-  rw [← h]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Measure.restrict_apply (hmeas k), Set.inter_comm, preimage_cubeIdx]
+    fun k _ => measurable_cubeIdx n (measurableSet_singleton k)
+  simpa [Measure.restrict_apply (measurable_cubeIdx n (measurableSet_singleton _)),
+    ← preimage_cubeIdx, Set.inter_comm] using h.symm
 
 private theorem measurePreserving_exchange (n : ℕ) [NeZero n] {d : ℕ}
     (σ : Equiv.Perm (Fin d → Fin n)) :
@@ -371,30 +359,12 @@ private theorem measure_cube_eq (N : ℕ) [NeZero N] {d : ℕ} (K K' : Fin d →
     exact this.symm
   rw [h, measure_preimage_add_right]
 
-private theorem volume_univ_torus (d : ℕ) : volume (Set.univ : Set (Torus d)) = 1 := by
-  rw [volume_pi, Measure.pi_univ]
-  simp [AddCircle.measure_univ]
-
-private theorem sum_measure_cube (N : ℕ) [NeZero N] (d : ℕ) :
-    ∑ K : Fin d → Fin N, volume (cube N K) = 1 := by
-  have h := measure_eq_sum N (Set.univ : Set (Torus d))
-  simp only [Set.univ_inter] at h
-  rw [← h, volume_univ_torus]
-
 private theorem measure_cube_ne_zero (N : ℕ) [NeZero N] {d : ℕ} (K : Fin d → Fin N) :
     volume (cube N K) ≠ 0 := by
   intro h
-  have h1 := sum_measure_cube N d
-  rw [Finset.sum_eq_zero (fun K' _ => (measure_cube_eq N K' K).trans h)] at h1
-  exact zero_ne_one h1
-
-private theorem measure_cube_ne_top (N : ℕ) [NeZero N] {d : ℕ} (K : Fin d → Fin N) :
-    volume (cube N K) ≠ ⊤ := by
-  have h : volume (cube N K) ≤ 1 := by
-    rw [← sum_measure_cube N d]
-    exact Finset.single_le_sum (f := fun K' => volume (cube N K')) (fun _ _ => zero_le)
-      (Finset.mem_univ K)
-  exact ne_top_of_le_ne_top ENNReal.one_ne_top h
+  have h1 := measure_eq_sum N (Set.univ : Set (Torus d))
+  simp only [Set.univ_inter, measure_cube_eq N _ K, h, Finset.sum_const_zero] at h1
+  simp [volume_pi, Measure.pi_univ] at h1
 
 /-- Hall's marriage theorem gives a permutation `σ` of the cubes such that `T` maps a point of
 each cube `K` into the cube `σ K`. -/
@@ -426,12 +396,9 @@ private theorem exists_perm_hall (N : ℕ) [NeZero N] {d : ℕ} (T : ToralDynami
         (measurable_cubeIdx N (Finset.measurableSet _)).nullMeasurableSet)
     rw [← h1, ← h2] at hle
     exact_mod_cast (ENNReal.mul_le_mul_iff_left (measure_cube_ne_zero N 0)
-      (measure_cube_ne_top N 0)).1 hle
+      (measure_ne_top _ _)).1 hle
   obtain ⟨f, hf, hft⟩ := (Finset.all_card_le_biUnion_card_iff_exists_injective t).1 hall
-  refine ⟨Equiv.ofBijective f hf.bijective_of_finite, fun K => ?_⟩
-  have := hft K
-  simp only [t, Finset.mem_filter, Finset.mem_univ, true_and] at this
-  exact this
+  refine ⟨Equiv.ofBijective f hf.bijective_of_finite, fun K => by simpa [t] using hft K⟩
 
 /-! ### The odometer -/
 
@@ -439,54 +406,25 @@ private theorem exists_perm_hall (N : ℕ) [NeZero N] {d : ℕ} (T : ToralDynami
 private def odometer (N d : ℕ) : Equiv.Perm (Fin d → Fin N) :=
   finFunctionFinEquiv.symm.permCongr (finRotate (N ^ d))
 
-private theorem permCongr_iterate {α β : Type*} (e : α ≃ β) (p : Equiv.Perm α) (k : ℕ)
-    (b : β) : (e.permCongr p)^[k] b = e (p^[k] (e.symm b)) := by
-  induction k generalizing b with
+/-- For nonzero `N`, `k` steps of the odometer add `k` modulo `N ^ d` to the number that `a`
+writes in base `N`. -/
+private theorem odometer_iterate (N d k : ℕ) [NeZero N] (a : Fin d → Fin N) :
+    (odometer N d)^[k] a =
+      finFunctionFinEquiv.symm (finFunctionFinEquiv a + Fin.ofNat (N ^ d) k) := by
+  induction k with
   | zero => simp
   | succ k ih =>
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ih, Equiv.permCongr_apply,
-      Equiv.symm_apply_apply]
-
-private theorem finRotate_val (M : ℕ) [NeZero M] (j : Fin M) :
-    (finRotate M j : ℕ) = (j + 1) % M := by
-  obtain ⟨M', rfl⟩ : ∃ M', M = M' + 1 := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
-  rw [coe_finRotate]
-  split_ifs with h
-  · subst h
-    simp
-  · have : (j : ℕ) + 1 < M' + 1 := by
-      have := Fin.val_lt_last h
-      omega
-    rw [Nat.mod_eq_of_lt this]
-
-private theorem finRotate_iterate_val (M : ℕ) [NeZero M] (k : ℕ) (i : Fin M) :
-    ((finRotate M)^[k] i : ℕ) = (i + k) % M := by
-  induction k with
-  | zero => simp [Nat.mod_eq_of_lt i.isLt]
-  | succ k ih => rw [Function.iterate_succ_apply', finRotate_val, ih, Nat.mod_add_mod, add_assoc]
-
-private theorem odometer_iterate (N d k : ℕ) (a : Fin d → Fin N) :
-    (odometer N d)^[k] a =
-      finFunctionFinEquiv.symm ((finRotate (N ^ d))^[k] (finFunctionFinEquiv a)) := by
-  rw [odometer, permCongr_iterate, Equiv.symm_symm]
+    rw [Function.iterate_succ_apply', ih]
+    simp [odometer, Equiv.permCongr_apply, finRotate_apply, add_assoc, Fin.ext_iff, Fin.val_add]
 
 private theorem odometer_reach (N d : ℕ) [NeZero N] (a a' : Fin d → Fin N) :
-    ∃ k, (odometer N d)^[k] a = a' := by
-  refine ⟨(finFunctionFinEquiv a' : ℕ) + (N ^ d - finFunctionFinEquiv a), ?_⟩
-  rw [odometer_iterate, Equiv.symm_apply_eq]
-  ext
-  rw [finRotate_iterate_val]
-  have h1 := (finFunctionFinEquiv a).isLt
-  have h2 := (finFunctionFinEquiv a').isLt
-  rw [show (finFunctionFinEquiv a : ℕ) +
-      ((finFunctionFinEquiv a' : ℕ) + (N ^ d - finFunctionFinEquiv a)) =
-      (finFunctionFinEquiv a' : ℕ) + N ^ d by omega, Nat.add_mod_right, Nat.mod_eq_of_lt h2]
+    ∃ k, (odometer N d)^[k] a = a' :=
+  ⟨(finFunctionFinEquiv a' - finFunctionFinEquiv a : Fin (N ^ d)), by simp [odometer_iterate]⟩
 
 private theorem odometer_iterate_zero_eq_iff (N d : ℕ) [NeZero N] (t : ℕ) :
     (odometer N d)^[t] (finFunctionFinEquiv.symm 0) = finFunctionFinEquiv.symm 0 ↔
       N ^ d ∣ t := by
-  rw [odometer_iterate, Equiv.apply_symm_apply, Equiv.apply_eq_iff_eq, Fin.ext_iff,
-    finRotate_iterate_val, Fin.val_zero, zero_add, Nat.dvd_iff_mod_eq_zero]
+  simp [odometer_iterate]
 
 /-- Each coordinate of the odometer's step increases by `0` or `1` modulo `N`. -/
 private theorem odometer_apply_val (N d : ℕ) (hN : 1 < N) (a : Fin d → Fin N) (i : Fin d) :
@@ -497,15 +435,14 @@ private theorem odometer_apply_val (N d : ℕ) (hN : 1 < N) (a : Fin d → Fin N
   have ha : (a i : ℕ) = v / N ^ (i : ℕ) % N := by
     rw [hv, ← finFunctionFinEquiv_symm_apply_val, Equiv.symm_apply_apply]
   have ho : (odometer N d a i : ℕ) = (v + 1) / N ^ (i : ℕ) % N := by
-    have h1 : odometer N d a =
-        finFunctionFinEquiv.symm (finRotate (N ^ d) (finFunctionFinEquiv a)) := rfl
     have key : ∀ w : ℕ, w % N ^ d / N ^ (i : ℕ) % N = w / N ^ (i : ℕ) % N := by
       intro w
       have hd : N ^ d = N ^ (i : ℕ) * N ^ (d - i) := by
         rw [← pow_add, Nat.add_sub_cancel' i.isLt.le]
       rw [hd, Nat.mod_mul_right_div_self,
         Nat.mod_mod_of_dvd _ (dvd_pow_self N (by omega : d - (i : ℕ) ≠ 0))]
-    rw [h1, finFunctionFinEquiv_symm_apply_val, finRotate_val, key]
+    rw [← Function.iterate_one (odometer N d), odometer_iterate, finFunctionFinEquiv_symm_apply_val,
+      Fin.val_add, Fin.val_ofNat, Nat.add_mod_mod, key]
   rw [ho, Nat.succ_div, ha]
   have hq := Nat.mod_lt (v / N ^ (i : ℕ)) (by omega : 0 < N)
   split_ifs
@@ -519,26 +456,14 @@ private theorem odometer_apply_val (N d : ℕ) (hN : 1 < N) (a : Fin d → Fin N
 /-- The lift of `σ` to `X × Y` that moves along `Y` by `τ` and adds a step of `π` each time the
 second coordinate reaches `b₀`. -/
 private def twist {X Y : Type*} [DecidableEq Y] (σ π : Equiv.Perm X) (τ : Equiv.Perm Y)
-    (b₀ : Y) : Equiv.Perm (X × Y) where
-  toFun p := (if τ p.2 = b₀ then π (σ p.1) else σ p.1, τ p.2)
-  invFun p := (σ⁻¹ (if p.2 = b₀ then π⁻¹ p.1 else p.1), τ⁻¹ p.2)
-  left_inv p := by
-    rcases p with ⟨a, b⟩
-    by_cases h : τ b = b₀
-    · subst h
-      simp
-    · simp [h]
-  right_inv p := by
-    rcases p with ⟨a, b⟩
-    by_cases h : b = b₀
-    · subst h
-      simp
-    · simp [h]
+    (b₀ : Y) : Equiv.Perm (X × Y) :=
+  (Equiv.prodComm Y X).permCongr (Equiv.prodShear τ fun b => if τ b = b₀ then σ.trans π else σ)
 
 private theorem twist_apply {X Y : Type*} [DecidableEq Y] (σ π : Equiv.Perm X)
     (τ : Equiv.Perm Y) (b₀ : Y) (p : X × Y) :
-    twist σ π τ b₀ p = (if τ p.2 = b₀ then π (σ p.1) else σ p.1, τ p.2) :=
-  rfl
+    twist σ π τ b₀ p = (if τ p.2 = b₀ then π (σ p.1) else σ p.1, τ p.2) := by
+  change ((if τ p.2 = b₀ then σ.trans π else σ) p.1, τ p.2) = _
+  split_ifs <;> rfl
 
 /-- If `σ ^ M = 1`, the orbit of `b₀` under `τ` has length `M`, every point reaches `b₀`, and
 `π` is transitive, then the twisted lift is transitive: its return map to the slice `b₀` is
@@ -548,14 +473,10 @@ private theorem twist_sameCycle {X Y : Type*} [DecidableEq Y] (σ π : Equiv.Per
     (hτM : τ^[M] b₀ = b₀) (hτ : ∀ t, 0 < t → t < M → τ^[t] b₀ ≠ b₀)
     (hreach : ∀ b, ∃ k, τ^[k] b = b₀) (hπ : ∀ a a', ∃ k, π^[k] a = a') (p q : X × Y) :
     (twist σ π τ b₀).SameCycle p q := by
-  have hsnd : ∀ k (p : X × Y), ((twist σ π τ b₀)^[k] p).2 = τ^[k] p.2 := by
-    intro k
-    induction k with
-    | zero => intro p; rfl
-    | succ k ih =>
-      intro p
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
-      rfl
+  have hsnd : Function.Semiconj Prod.snd (twist σ π τ b₀) τ := fun _ => rfl
+  have hiter : ∀ k p, (twist σ π τ b₀).SameCycle p ((twist σ π τ b₀)^[k] p) := fun k p => by
+    rw [Equiv.Perm.iterate_eq_pow]
+    exact Equiv.Perm.sameCycle_pow_right.2 (.refl _ _)
   have hpart : ∀ a t, t < M → (twist σ π τ b₀)^[t] (a, b₀) = ((σ ^ t) a, τ^[t] b₀) := by
     intro a t
     induction t with
@@ -581,17 +502,13 @@ private theorem twist_sameCycle {X Y : Type*} [DecidableEq Y] (σ π : Equiv.Per
     induction k with
     | zero => exact Equiv.Perm.SameCycle.refl _ _
     | succ k ih =>
-      refine ih.trans ?_
-      rw [Function.iterate_succ_apply', ← hret, Equiv.Perm.iterate_eq_pow]
-      exact Equiv.Perm.sameCycle_pow_right.2 (Equiv.Perm.SameCycle.refl _ _)
+      rw [Function.iterate_succ_apply', ← hret]
+      exact ih.trans (hiter M _)
   have hto : ∀ p : X × Y, ∃ a, (twist σ π τ b₀).SameCycle p (a, b₀) := by
-    rintro ⟨a, b⟩
-    obtain ⟨k, hk⟩ := hreach b
-    refine ⟨((twist σ π τ b₀)^[k] (a, b)).1, ?_⟩
-    have h : (twist σ π τ b₀)^[k] (a, b) = (((twist σ π τ b₀)^[k] (a, b)).1, b₀) :=
-      Prod.ext rfl (by rw [hsnd]; exact hk)
-    rw [← h, Equiv.Perm.iterate_eq_pow]
-    exact Equiv.Perm.sameCycle_pow_right.2 (Equiv.Perm.SameCycle.refl _ _)
+    intro p
+    obtain ⟨k, hk⟩ := hreach p.2
+    exact ⟨_, (Prod.ext rfl ((hsnd.iterate_right k p).trans hk) :
+      (twist σ π τ b₀)^[k] p = (_, b₀)) ▸ hiter k p⟩
   obtain ⟨a₁, h₁⟩ := hto p
   obtain ⟨a₂, h₂⟩ := hto q
   obtain ⟨k, hk⟩ := hπ a₁ a₂
@@ -647,11 +564,8 @@ private theorem cubeIdx_coarse (N m : ℕ) [NeZero N] [NeZero m] {d : ℕ} (x : 
 
 private theorem dist_coe_le (r s : ℝ) (k : ℤ) :
     dist (r : AddCircle (1 : ℝ)) (s : AddCircle (1 : ℝ)) ≤ |r - s - k| := by
-  have hk : ((k : ℝ) : AddCircle (1 : ℝ)) = 0 := (AddCircle.coe_eq_zero_iff 1).2 ⟨k, by simp⟩
-  have h : (r : AddCircle (1 : ℝ)) - s = ((r - s - k : ℝ) : AddCircle (1 : ℝ)) := by
-    rw [AddCircle.coe_sub, AddCircle.coe_sub, hk, sub_zero]
-  rw [dist_eq_norm, h]
-  exact QuotientAddGroup.norm_mk_le_norm.trans_eq (Real.norm_eq_abs _)
+  rw [dist_eq_norm, ← AddCircle.coe_sub, UnitAddCircle.norm_eq]
+  exact round_le _ _
 
 /-- Points in the same or in neighbouring intervals of length `1/N` are at distance `< 2/N`. -/
 private theorem dist_lt_of_idx (N : ℕ) [NeZero N] (x y : AddCircle (1 : ℝ))
@@ -662,30 +576,13 @@ private theorem dist_lt_of_idx (N : ℕ) [NeZero N] (x y : AddCircle (1 : ℝ))
   obtain ⟨hx1, hx2⟩ := idx_bounds N x
   obtain ⟨hy1, hy2⟩ := idx_bounds N y
   rw [← coe_rep x, ← coe_rep y]
-  have key : ∀ k : ℤ, |(N : ℝ) * rep x - N * rep y - N * k| < 2 →
-      dist ((rep x : ℝ) : AddCircle (1 : ℝ)) (rep y : AddCircle (1 : ℝ)) < 2 / N := by
-    intro k hk
-    refine (dist_coe_le _ _ k).trans_lt ?_
-    rw [lt_div_iff₀ hn]
-    have : |rep x - rep y - k| * N = |(N : ℝ) * rep x - N * rep y - N * k| := by
-      rw [show (N : ℝ) * rep x - N * rep y - N * k = N * (rep x - rep y - k) by ring, abs_mul,
-        abs_of_pos hn, mul_comm]
-    rw [this]
-    exact hk
-  rcases h with h | h | ⟨h1, h2⟩
-  · have h' : ((idx N y : ℕ) : ℝ) = (idx N x : ℕ) := by exact_mod_cast h
-    apply key 0
-    rw [Int.cast_zero, mul_zero, sub_zero, abs_lt]
-    constructor <;> linarith
-  · have h' : ((idx N y : ℕ) : ℝ) = (idx N x : ℕ) + 1 := by exact_mod_cast h
-    apply key 0
-    rw [Int.cast_zero, mul_zero, sub_zero, abs_lt]
-    constructor <;> linarith
-  · have h1' : ((idx N y : ℕ) : ℝ) = 0 := by exact_mod_cast h1
-    have h2' : ((idx N x : ℕ) : ℝ) + 1 = N := by exact_mod_cast h2
-    apply key 1
-    rw [Int.cast_one, mul_one, abs_lt]
-    constructor <;> linarith
+  have key : ∀ k : ℤ, |(N : ℝ) * (rep x - rep y - k)| < 2 →
+      dist ((rep x : ℝ) : AddCircle (1 : ℝ)) (rep y : AddCircle (1 : ℝ)) < 2 / N := fun k hk =>
+    (dist_coe_le _ _ k).trans_lt (by rwa [lt_div_iff₀' hn, ← abs_of_pos hn, ← abs_mul])
+  rcases h with h | h | ⟨h, h'⟩ <;> [apply key 0; apply key 0; apply key 1] <;>
+    · rify at *
+      rw [abs_lt]
+      constructor <;> linarith
 
 /- **Lax's approximation theorem.** Every toral dynamical system on `𝕋^d`
 (`d ≥ 1`) is approximated arbitrarily well in the metric `δ` by cyclic cube
@@ -713,25 +610,16 @@ theorem lax_approximation {d : ℕ} (hd : 0 < d) (T : ToralDynamicalSystem d)
   obtain ⟨δ, hδ, hT⟩ := Metric.uniformContinuous_iff.1
     (CompactSpace.uniformContinuous_of_continuous T.toHomeomorph.continuous) (e / 2)
     (half_pos he0)
-  -- The coarse grid: `N` subdivisions with `2 / N < δ` and `2 / N ≤ e / 2`.
-  obtain ⟨N, hN⟩ := exists_nat_gt (2 / δ + 4 / e + 2)
-  have hδ' : 0 < 2 / δ := div_pos two_pos hδ
-  have he' : 0 < 4 / e := div_pos (by norm_num) he0
+  -- The coarse grid: `N` subdivisions with `2 / N < δ` and `2 / N < e / 2`.
+  obtain ⟨N, hN⟩ := exists_nat_gt (2 / min δ (e / 2) + 1)
+  have hη : 0 < min δ (e / 2) := lt_min hδ (half_pos he0)
   have hN2 : 1 < N := by
-    have : (1 : ℝ) < N := by linarith
+    have : (1 : ℝ) < N := by linarith [div_pos two_pos hη]
     exact_mod_cast this
   have : NeZero N := ⟨by omega⟩
   have hNpos : (0 : ℝ) < N := by positivity
-  have hNδ : 2 / (N : ℝ) < δ := by
-    have h : 2 / δ < N := by linarith
-    rw [div_lt_iff₀ hδ] at h
-    rw [div_lt_iff₀ hNpos]
-    linarith
-  have hNe : 2 / (N : ℝ) ≤ e / 2 := by
-    have h : 4 / e < N := by linarith
-    rw [div_lt_iff₀ he0] at h
-    rw [div_le_div_iff₀ hNpos two_pos]
-    linarith
+  obtain ⟨hNδ, hNe⟩ : 2 / (N : ℝ) < δ ∧ 2 / (N : ℝ) < e / 2 :=
+    lt_min_iff.1 ((div_lt_comm₀ hη hNpos).1 (by linarith))
   -- Hall's theorem on the coarse grid.
   obtain ⟨σ, hσ⟩ := exists_perm_hall N T
   -- The fine grid: each coarse cube is cut into `m ^ d` cubes, with `σ ^ m = 1`.
@@ -802,7 +690,7 @@ theorem lax_approximation {d : ℕ} (hd : 0 < d) (T : ToralDynamicalSystem d)
     calc dist (T.toHomeomorph x) (exchange (N * m) Φ x)
         ≤ dist (T.toHomeomorph x) (T.toHomeomorph z) +
             dist (T.toHomeomorph z) (exchange (N * m) Φ x) := dist_triangle _ _ _
-      _ < e / 2 + e / 2 := add_lt_add_of_lt_of_le (hT h1) (h2.le.trans hNe)
+      _ < e / 2 + e / 2 := add_lt_add (hT h1) (h2.trans hNe)
       _ = e := add_halves e
 
 end Dynamics.LaxApproximation

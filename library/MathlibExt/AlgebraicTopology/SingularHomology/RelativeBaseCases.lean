@@ -39,49 +39,10 @@ lemma singularHomologyEmptyPairObjIso_hom (R : C) (P : TopPair.{w}) [IsEmpty P.s
 private theorem epi_singularHomologyZero_map_of_nonempty_of_pathConnected
     (R : C) (P : TopPair.{w}) (hA : Nonempty P.snd) [PathConnectedSpace P.fst] :
     Epi ((singularHomologyFunctor C 0).obj R |>.map P.map) := by
-  classical
   obtain ⟨a⟩ := hA
-  let pointToA : TopCat.of PUnit.{w + 1} ⟶ P.snd :=
-    TopCat.ofHom ⟨fun _ => a, continuous_const⟩
-  let pointToX : TopCat.of PUnit.{w + 1} ⟶ P.fst :=
-    pointToA ≫ P.map
-  have hComp :
-      ((singularHomologyFunctor C (0 : ℕ)).obj R).map pointToA ≫
-        ((singularHomologyFunctor C (0 : ℕ)).obj R).map P.map =
-      ((singularHomologyFunctor C (0 : ℕ)).obj R).map pointToX := by
-    rw [← Functor.map_comp]
-  have : IsIso (P.fst.singularHomology₀ε (C := C) R) :=
-    inferInstance
-  have : IsIso ((TopCat.of PUnit.{w + 1}).singularHomology₀ε (C := C) R) :=
-    inferInstance
-  have hNat :
-      ((singularHomologyFunctor C 0).obj R).map pointToX ≫
-        P.fst.singularHomology₀ε R =
-      (TopCat.of PUnit.{w + 1}).singularHomology₀ε R :=
-    TopCat.singularHomologyMap_comp_singularHomology₀ε pointToX R
-  have hIso_pointToX : IsIso ((singularHomologyFunctor C 0).obj R |>.map pointToX) := by
-    have hEq : ((singularHomologyFunctor C 0).obj R).map pointToX =
-        (TopCat.of PUnit.{w + 1}).singularHomology₀ε R ≫
-          inv (P.fst.singularHomology₀ε R) := by
-      calc ((singularHomologyFunctor C 0).obj R).map pointToX
-          = ((singularHomologyFunctor C 0).obj R).map pointToX ≫ 𝟙 _ := by
-            rw [Category.comp_id]
-        _ = ((singularHomologyFunctor C 0).obj R).map pointToX ≫
-            (P.fst.singularHomology₀ε R ≫ inv (P.fst.singularHomology₀ε R)) := by
-            rw [IsIso.hom_inv_id]
-        _ = (((singularHomologyFunctor C 0).obj R).map pointToX ≫
-            P.fst.singularHomology₀ε R) ≫ inv (P.fst.singularHomology₀ε R) := by
-            rw [Category.assoc]
-        _ = (TopCat.of PUnit.{w + 1}).singularHomology₀ε R ≫
-            inv (P.fst.singularHomology₀ε R) := by
-            rw [hNat]
-    rw [hEq]
-    infer_instance
-  have hEpi_pointToX : Epi ((singularHomologyFunctor C 0).obj R |>.map pointToX) :=
-    inferInstance
-  have hEpi : Epi (((singularHomologyFunctor C 0).obj R).map P.map) :=
-    epi_of_epi_fac hComp
-  exact hEpi
+  let p : TopCat.of PUnit.{w + 1} ⟶ P.snd := TopCat.ofHom (ContinuousMap.const _ a)
+  have := TopCat.isIso_singularHomologyMap_zero_of_pathConnected (p ≫ P.map) R
+  exact epi_of_epi_fac (Functor.map_comp ((singularHomologyFunctor C 0).obj R) p P.map).symm
 
 /-- If the subspace is nonempty and the ambient space is path connected,
 relative `H₀` vanishes. -/

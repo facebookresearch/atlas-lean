@@ -456,6 +456,17 @@ theorem mem_binRules_iff (T : Type*) (g : ContextFreeGrammar T)
       exact ⟨h, rfl⟩
     · exact Finset.mem_singleton_self _
 
+private theorem mem_splitTreeAt_iff {T : Type*} {g : ContextFreeGrammar T}
+    [decT : DecidableEq T] [decNT : DecidableEq g.NT] {A B C : g.NT} {w : List T} {k : ℕ}
+    {L R : Finset (PDerivTree g.NT T)} {t : PDerivTree g.NT T} :
+    t ∈ splitTreeAt T g A B C w k L R ↔ w.take k ≠ [] ∧ w.drop k ≠ [] ∧
+      ∃ l r, l ∈ L ∧ r ∈ R ∧ t = PDerivTree.node A B C l r := by
+  by_cases h : w.take k = [] ∨ w.drop k = []
+  · rcases h with h | h <;> simp [splitTreeAt, h]
+  obtain ⟨ht, hd⟩ := not_or.mp h
+  rw [splitTreeAt, ite_eq_right h, and_iff_right ht, and_iff_right hd]
+  simp only [Finset.mem_image, Prod.exists, Finset.mem_product, and_assoc, eq_comm]
+
 /-- **Characterization of branch trees.**
 For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
 a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
@@ -481,30 +492,13 @@ theorem mem_branchTrees_iff (T : Type*) (g : ContextFreeGrammar T)
         w.drop k ≠ [] ∧ l ∈ treesUpTo T g d B (w.take k) ∧
         r ∈ treesUpTo T g d C (w.drop k) ∧
         t = PDerivTree.node A B C l r := by
+  simp only [branchTrees, splitTrees, Finset.mem_biUnion, Prod.exists, mem_binRules_iff,
+    mem_splitTreeAt_iff]
   constructor
-  · intro h
-    rw [branchTrees, Finset.mem_biUnion] at h
-    obtain ⟨⟨B, C⟩, hBC, hsplit⟩ := h
-    rw [mem_binRules_iff] at hBC
-    rw [splitTrees, Finset.mem_biUnion] at hsplit
-    obtain ⟨k, hk, hmem⟩ := hsplit
-    by_cases hempty : w.take k = [] ∨ w.drop k = []
-    · rcases hempty with h | h <;> simp [h, splitTreeAt] at hmem
-    · push Not at hempty
-      simp only [splitTreeAt, hempty.1, hempty.2, or_self, ite_false] at hmem
-      rw [Finset.mem_image] at hmem
-      obtain ⟨⟨l, r⟩, hprod, rfl⟩ := hmem
-      rw [Finset.mem_product] at hprod
-      exact ⟨B, C, k, l, r, hBC, hk, hempty.1, hempty.2, hprod.1, hprod.2,
-        rfl⟩
-  · rintro ⟨B, C, k, l, r, hBC, hk, hne1, hne2, hl, hr, rfl⟩
-    rw [branchTrees, Finset.mem_biUnion]
-    refine ⟨⟨B, C⟩, mem_binRules_iff T g A B C |>.mpr hBC, ?_⟩
-    rw [splitTrees, Finset.mem_biUnion]
-    refine ⟨k, hk, ?_⟩
-    simp only [splitTreeAt, hne1, hne2, or_self, ite_false]
-    rw [Finset.mem_image]
-    exact ⟨⟨l, r⟩, Finset.mem_product.mpr ⟨hl, hr⟩, rfl⟩
+  · rintro ⟨B, C, hBC, k, hk, ht, hd, l, r, h⟩
+    exact ⟨B, C, k, l, r, hBC, hk, ht, hd, h⟩
+  · rintro ⟨B, C, k, l, r, hBC, hk, ht, hd, h⟩
+    exact ⟨B, C, hBC, k, hk, ht, hd, l, r, h⟩
 
 /-- **The bounded tree set at depth zero is empty.**
 For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
@@ -594,6 +588,17 @@ theorem inside_zero (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ) (A : g.NT)
     (w : List T) : inside T g q 0 A w = 0 := rfl
 
+private theorem mem_leafTrees_iff {T : Type*} {g : ContextFreeGrammar T}
+    [decT : DecidableEq T] [decNT : DecidableEq g.NT] {A : g.NT} {w : List T}
+    {t : PDerivTree g.NT T} :
+    t ∈ leafTrees T g A w ↔ ∃ a, w = [a] ∧ t = PDerivTree.leaf A a ∧
+      ⟨A, [Symbol.terminal a]⟩ ∈ g.rules := by
+  match w with
+  | [] => simp [leafTrees_nil]
+  | [a] =>
+      by_cases h : ⟨A, [Symbol.terminal a]⟩ ∈ g.rules <;> simp [leafTrees_singleton, h]
+  | _ :: _ :: _ => simp [leafTrees_cons_cons]
+
 /-- **Membership in the bounded tree set.**
 For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
 a leaf labelled by a nonterminal $A$ and a terminal $a$ (standing for the rule $A \to a$), or a node
@@ -622,33 +627,11 @@ theorem mem_treesUpTo_iff (T : Type*) (g : ContextFreeGrammar T)
         | node _ _ _ _ _ => exact Nat.le_add_right 1 _
       omega
   | succ d ih =>
+      rw [treesUpTo_succ, Finset.mem_union, mem_leafTrees_iff, mem_branchTrees_iff]
       constructor
-      · intro h
-        have hU : t ∈ leafTrees T g A w ∨ t ∈ branchTrees T g d A w := by
-          rw [treesUpTo_succ T g d A w] at h
-          exact Finset.mem_union.mp h
-        rcases hU with hleaf | hbranch
-        · cases w with
-          | nil =>
-              rw [leafTrees_nil] at hleaf
-              exact absurd hleaf (Finset.notMem_empty _)
-          | cons a rest =>
-              cases rest with
-              | nil =>
-                  rw [leafTrees_singleton] at hleaf
-                  by_cases hR : ⟨A, [Symbol.terminal a]⟩ ∈ g.rules
-                  · simp only [hR, ite_true, Finset.mem_singleton] at hleaf
-                    subst hleaf
-                    refine ⟨hR, ?_, rfl, rfl⟩
-                    simp only [PDerivTree.depthOf]
-                    omega
-                  · simp only [hR, ite_false] at hleaf
-                    exact absurd hleaf (Finset.notMem_empty _)
-              | cons b rest =>
-                  rw [leafTrees_cons_cons] at hleaf
-                  exact absurd hleaf (Finset.notMem_empty _)
-        · rw [mem_branchTrees_iff T g d A w t] at hbranch
-          obtain ⟨B, C, k, l, r, hBC, -, hne1, hne2, hl, hr, rfl⟩ := hbranch
+      · rintro (⟨a, rfl, rfl, hr⟩ | hbranch)
+        · exact ⟨hr, Nat.succ_pos d, rfl, rfl⟩
+        · obtain ⟨B, C, k, l, r, hBC, -, -, -, hl, hr, rfl⟩ := hbranch
           obtain ⟨hVl, hdl, hyl, hrl⟩ := (ih _ _ _).mp hl
           obtain ⟨hVr, hdr, hyr, hrr⟩ := (ih _ _ _).mp hr
           refine ⟨⟨hBC, hrl, hrr, hVl, hVr⟩, ?_, ?_, rfl⟩
@@ -658,27 +641,14 @@ theorem mem_treesUpTo_iff (T : Type*) (g : ContextFreeGrammar T)
             omega
           · simp only [PDerivTree.yieldOf, hyl, hyr]
             exact List.take_append_drop k w
-      · rintro ⟨hV, hd, hy, hroot⟩
-        rw [treesUpTo_succ T g d A w, Finset.mem_union]
+      · rintro ⟨hV, hd, hy, rfl⟩
         cases t with
-        | leaf A' a =>
-            refine Or.inl ?_
-            simp only [PDerivTree.yieldOf] at hy
-            simp only [PDerivTree.rootOf] at hroot
-            subst hy
-            have hroot' : A = A' := hroot.symm
-            subst hroot'
-            have hV' : ⟨A, [Symbol.terminal a]⟩ ∈ g.rules := hV
-            rw [leafTrees_singleton, ite_eq_left hV', Finset.mem_singleton]
-        | node A' B C l r =>
+        | leaf A a => exact Or.inl ⟨a, hy.symm, rfl, hV⟩
+        | node A B C l r =>
             refine Or.inr ?_
             simp only [PDerivTree.yieldOf] at hy
-            simp only [PDerivTree.rootOf] at hroot
             simp only [PDerivTree.depthOf] at hd
             obtain ⟨hBC, hBl, hCr, hVl, hVr⟩ := hV
-            have hroot' : A = A' := hroot.symm
-            subst hroot'
-            rw [mem_branchTrees_iff T g d A w (PDerivTree.node A B C l r)]
             have htake : w.take l.yieldOf.length = l.yieldOf := by
               conv_lhs => rw [← hy]
               exact List.take_left
@@ -763,14 +733,9 @@ theorem mem_splitTrees_node (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (d : ℕ) (A B C : g.NT) (w : List T)
     (t : PDerivTree g.NT T) (ht : t ∈ splitTrees T g d A B C w) :
     ∃ l r, t = PDerivTree.node A B C l r := by
-  rw [splitTrees, Finset.mem_biUnion] at ht
-  obtain ⟨k, -, hmem⟩ := ht
-  simp only [splitTreeAt] at hmem
-  by_cases h : w.take k = [] ∨ w.drop k = []
-  · simp only [h, ite_true, Finset.notMem_empty] at hmem
-  · simp only [h, ite_false, Finset.mem_image] at hmem
-    obtain ⟨⟨l, r⟩, -, rfl⟩ := hmem
-    exact ⟨l, r, rfl⟩
+  simp only [splitTrees, Finset.mem_biUnion, mem_splitTreeAt_iff] at ht
+  obtain ⟨_, -, -, -, l, r, -, -, heq⟩ := ht
+  exact ⟨l, r, heq⟩
 
 /-- **Splits at different positions give disjoint trees.**
 For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either
@@ -798,29 +763,15 @@ theorem splitTreeAt_disjoint (T : Type*) (g : ContextFreeGrammar T)
         (treesUpTo T g d C (w.drop k₂))) := by
   rw [Finset.disjoint_left]
   intro t ht1 ht2
-  simp only [splitTreeAt] at ht1 ht2
-  by_cases h1 : w.take k₁ = [] ∨ w.drop k₁ = []
-  · simp only [h1, ite_true, Finset.notMem_empty] at ht1
-  · by_cases h2 : w.take k₂ = [] ∨ w.drop k₂ = []
-    · simp only [h2, ite_true, Finset.notMem_empty] at ht2
-    · simp only [h1, h2, ite_false, Finset.mem_image] at ht1 ht2
-      obtain ⟨⟨l₁, r₁⟩, hprod1, rfl⟩ := ht1
-      obtain ⟨⟨l₂, r₂⟩, hprod2, hEq⟩ := ht2
-      cases hEq
-      rw [Finset.mem_product] at hprod1 hprod2
-      have hy1 := ((mem_treesUpTo_iff T g d B _ _).mp hprod1.1).2.2.1
-      have hy2 := ((mem_treesUpTo_iff T g d B _ _).mp hprod2.1).2.2.1
-      have hkk : w.take k₁ = w.take k₂ := by rw [← hy1, hy2]
-      have hk1 : k₁ ≤ w.length := by
-        rw [Finset.mem_range] at h₁
-        omega
-      have hk2 : k₂ ≤ w.length := by
-        rw [Finset.mem_range] at h₂
-        omega
-      have hlen : (w.take k₁).length = (w.take k₂).length := by rw [hkk]
-      rw [List.length_take, List.length_take, Nat.min_eq_left hk1,
-        Nat.min_eq_left hk2] at hlen
-      exact hne hlen
+  obtain ⟨-, -, l₁, r₁, hl₁, -, rfl⟩ := mem_splitTreeAt_iff.mp ht1
+  obtain ⟨-, -, l₂, r₂, hl₂, -, heq⟩ := mem_splitTreeAt_iff.mp ht2
+  cases heq
+  have hy₁ := ((mem_treesUpTo_iff T g d B _ _).mp hl₁).2.2.1
+  have hy₂ := ((mem_treesUpTo_iff T g d B _ _).mp hl₂).2.2.1
+  have hlen := congrArg List.length (hy₁.symm.trans hy₂)
+  rw [List.length_take_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp h₁)),
+    List.length_take_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp h₂))] at hlen
+  exact hne hlen
 
 /-- Let `α` have decidable equality, let the map `(l, r) ↦ node l r` be injective on
 pairs, and let `f (node l r) = c * f l * f r` hold for every `l` and `r`. Then the sum
@@ -897,21 +848,7 @@ theorem mem_leafTrees_form (T : Type*) (g : ContextFreeGrammar T)
     (t : PDerivTree g.NT T) (ht : t ∈ leafTrees T g A w) :
     ∃ a, w = [a] ∧ t = PDerivTree.leaf A a ∧
       ⟨A, [Symbol.terminal a]⟩ ∈ g.rules := by
-  cases w with
-  | nil =>
-      rw [leafTrees_nil] at ht
-      exact absurd ht (Finset.notMem_empty _)
-  | cons a rest =>
-      cases rest with
-      | nil =>
-          rw [leafTrees_singleton] at ht
-          by_cases hR : ⟨A, [Symbol.terminal a]⟩ ∈ g.rules
-          · simp only [hR, ite_true, Finset.mem_singleton] at ht
-            exact ⟨a, rfl, ht, hR⟩
-          · simp only [hR, ite_false, Finset.notMem_empty] at ht
-      | cons b rest =>
-          rw [leafTrees_cons_cons] at ht
-          exact absurd ht (Finset.notMem_empty _)
+  exact mem_leafTrees_iff.mp ht
 
 /-- **Leaf trees and branch trees are disjoint.**
 For a context-free grammar with nonterminals $N$ and terminals $\Sigma$, a derivation tree is either

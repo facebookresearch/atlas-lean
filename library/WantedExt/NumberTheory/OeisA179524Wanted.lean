@@ -46,6 +46,8 @@ Upstream mathematical credits:
 OEIS entry credits: _Zhi-Wei Sun_, Jul 17 2010
 -/
 
+public import MathlibExt.NumberTheory.OeisA179524Defs
+public import MathlibExt.NumberTheory.OeisA179524InertResidueCongruenceHolds
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Int.ModEq
@@ -53,15 +55,11 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.OeisA179524WeightedPrimeCongruenceHolds
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisA179524Wanted
-
-/-- a(n) = ∑_{k=0}^{n} (−4)^k C(n,k)² C(n−k,k)², the sequence OEIS A179524. -/
-def a (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1),
-    (-4 : ℤ) ^ k * (n.choose k : ℤ) ^ 2 * ((n - k).choose k : ℤ) ^ 2
 
 /-- Zhi-Wei Sun, July 1, 2010. Source clause 1: for every prime p ≡ 1 or 9 (mod 20) and all integers
 x, y with p = x² + 5y², ∑_{k<p} a(k) ≡ 4x² − 2p (mod p²). -/
@@ -90,44 +88,5 @@ x, y with 2p = x² + 5y², ∑_{k<p} a(k) ≡ 2x² − 2p (mod p²).
 
 Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
 public theorem_wanted doubledPrimeCongruence_holds : doubledPrimeCongruence
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 3: for every prime p ≡ 11, 13, 17 or 19 (mod 20),
-∑_{k<p} a(k) ≡ 0 (mod p²). -/
-def inertResidueCongruence : Prop :=
-  ∀ (p : ℕ) (_hp : p.Prime)
-    (_h_mod : (p : ℤ) ≡ 11 [ZMOD 20] ∨ (p : ℤ) ≡ 13 [ZMOD 20] ∨
-      (p : ℤ) ≡ 17 [ZMOD 20] ∨ (p : ℤ) ≡ 19 [ZMOD 20]),
-    ∑ k ∈ Finset.range p, a k ≡ 0 [ZMOD (p : ℤ) ^ 2]
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 3: for every prime p ≡ 11, 13, 17 or 19 (mod 20),
-∑_{k<p} a(k) ≡ 0 (mod p²).
-
-Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
-public theorem_wanted inertResidueCongruence_holds : inertResidueCongruence
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 4: for every n ≥ 1, n divides ∑_{k<n} (20k + 17)
-a(k). -/
-def weightedSumDivisibility : Prop :=
-  ∀ (n : ℕ) (_hn : 1 ≤ n),
-    (n : ℤ) ∣ ∑ k ∈ Finset.range n, ((20 * (k : ℤ) + 17) * a k)
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 4: for every n ≥ 1, n divides ∑_{k<n} (20k + 17)
-a(k).
-
-Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
-public theorem_wanted weightedSumDivisibility_holds : weightedSumDivisibility
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 5: for every odd prime p, ∑_{k<p} (20k + 17) a(k) ≡
-p(10(−1/p) + 7) (mod p²), with (−1/p) the Legendre symbol. -/
-def weightedPrimeCongruence : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (_hp2 : p ≠ 2),
-    (∑ k ∈ Finset.range p, ((20 * (k : ℤ) + 17) * a k)) ≡
-      (p : ℤ) * (10 * legendreSym p (-1) + 7) [ZMOD (p : ℤ) ^ 2]
-
-/-- Zhi-Wei Sun, July 1, 2010. Source clause 5: for every odd prime p, ∑_{k<p} (20k + 17) a(k) ≡
-p(10(−1/p) + 7) (mod p²), with (−1/p) the Legendre symbol.
-
-Moved from `OpenConjectures/NumberTheory/OeisA179524`. -/
-public theorem_wanted weightedPrimeCongruence_holds : weightedPrimeCongruence
 
 end MathlibExt.NumberTheory.OeisA179524Wanted

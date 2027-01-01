@@ -10,8 +10,9 @@ module
 
 public import Mathlib.Computability.TuringMachine.Computable
 public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
+public import MathlibExt.Computability.TuringMachine.Program
 import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.TM2MultiTapeFinite
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
+public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import MathlibExt.Computability.TuringMachine.ExactStackEmbedding
 
 /-!
@@ -26,9 +27,10 @@ namespace Cslib.Turing.MultiTapeTM.BinaryStackCompiler
 open _root_.Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
 open MetaMathlibExt.TM2Recursive
 
--- Specialize each finite statement tree to its entry state. The new labels remember the old
--- state, so the binary program needs only a Boolean register while reading a symbol.
-private abbrev Bin (K L : Type) := TM2.Stmt (fun _ : K => Bool) L Bool
+/-- **Statements of a binary multi-stack machine.** For a type $K$ of stacks and a type $L$ of
+labels, the statements of a multi-stack machine whose stacks are indexed by $K$ and all have the
+Boolean alphabet, whose labels are the elements of $L$ and whose internal state is a Boolean. -/
+public abbrev Bin (K L : Type) := TM2.Stmt (fun _ : K => Bool) L Bool
 
 section Primitive
 variable {K L : Type} (k : K)
@@ -63,22 +65,40 @@ private theorem getWord_aux (w rest : List Bool) (f : List Bool → Bin K L) (v 
 
 end Primitive
 
--- A work-stack symbol has a fixed-width code; the input and output stacks keep one bit per cell.
-private structure WordCode (A : Type) where
+/-- **Fixed-width binary codes.** A fixed-width binary code of a type $A$ of symbols consists of a
+positive width, a map which sends each symbol to a bitstring of this width, its code word, and a
+partial map from bitstrings to symbols, the decoding. The decoding is not required to invert the
+coding. -/
+public structure WordCode (A : Type) where
+  /-- The common length of all code words. -/
   width : ℕ
+  /-- The width is positive. -/
   pos : 0 < width
+  /-- The code word of a symbol. -/
   put : A → List Bool
+  /-- The symbol to which a bitstring decodes, if there is one. -/
   get : List Bool → Option A
+  /-- Every code word has the length `width`. -/
   length_put : ∀ a, (put a).length = width
 
-private def bitCode {A : Type} (e : A ≃ Bool) : WordCode A :=
+/-- **One-bit code.** For a bijection $e$ from a type $A$ of symbols to the Booleans, the code of
+width $1$ in which the code word of $a$ is the single bit $e(a)$. A nonempty bitstring with first
+bit $b$ decodes to $e^{-1}(b)$, and the empty bitstring does not decode. -/
+@[expose] public def bitCode {A : Type} (e : A ≃ Bool) : WordCode A :=
   ⟨1, Nat.zero_lt_one, fun a => [e a], fun w => w.head?.map e.symm, fun _ => rfl⟩
 
-private noncomputable def flags {A : Type} (xs : List A) (a : A) : List Bool := by
+/-- **Flags of a symbol in a list.** For a list $x_1, \dots, x_n$ of symbols and a symbol $a$, the
+bitstring of length $n + 1$ whose first bit is $1$ and whose next bits say, for $i = 1, \dots, n$ in
+order, whether $a = x_i$. -/
+@[expose] public noncomputable def flags {A : Type} (xs : List A) (a : A) : List Bool := by
   classical
   exact true :: xs.map fun b => decide (a = b)
 
-private noncomputable def finiteCode {A : Type} (xs : List A) : WordCode A := by
+/-- **Code from a list of symbols.** For a list $x_1, \dots, x_n$ of symbols, the code of width
+$n + 1$ in which the code word of $a$ is the bit $1$ followed by the $n$ bits which say whether
+$a = x_i$. A bitstring decodes to some entry of the list, fixed by choice, whose code word it is,
+and does not decode if there is no such entry. -/
+@[expose] public noncomputable def finiteCode {A : Type} (xs : List A) : WordCode A := by
   classical
   exact ⟨xs.length + 1, Nat.zero_lt_succ _, flags xs,
     fun w => if h : ∃ a ∈ xs, flags xs a = w then some h.choose else none,
@@ -92,13 +112,22 @@ private theorem finiteCode_ok {A : Type} {xs : List A} {a : A} (ha : a ∈ xs) :
   have eq := List.map_inj_left.mp (List.cons.inj h.choose_spec.2).2 a ha
   simpa using eq
 
-private noncomputable def stackCode (tm : FinTM2) (ein : tm.Γ tm.k₀ ≃ Bool)
+/-- **Codes of the stacks of a machine.** Let $M$ be a finite multi-stack machine with input stack
+$k_0$ and output stack $k_1$, and let one bijection from the symbols of $k_0$ to the Booleans and
+one from those of $k_1$ be given. The code of the symbols of a stack $k$ is the one-bit code of the
+first bijection if $k = k_0$, the one-bit code of the second one if $k = k_1 \ne k_0$, and otherwise
+the code from the chosen list of the relevant symbols of stack $k$. -/
+@[expose] public noncomputable def stackCode (tm : FinTM2) (ein : tm.Γ tm.k₀ ≃ Bool)
     (eout : tm.Γ tm.k₁ ≃ Bool) (k : tm.K) : WordCode (tm.Γ k) :=
   if hi : k = tm.k₀ then hi ▸ bitCode ein
   else if ho : k = tm.k₁ then ho ▸ bitCode eout
   else finiteCode (symList tm k)
 
-private theorem stackCode_ok (tm : FinTM2) (ein : tm.Γ tm.k₀ ≃ Bool) (eout : tm.Γ tm.k₁ ≃ Bool)
+/-- **The codes of the stacks can be decoded.** Let $M$ be a finite multi-stack machine, with
+bijections from the symbols of its input stack and from those of its output stack to the Booleans.
+For every stack $k$ and every relevant symbol $x$ of stack $k$, the code word of $x$ in the code of
+stack $k$ decodes to $x$. -/
+public theorem stackCode_ok (tm : FinTM2) (ein : tm.Γ tm.k₀ ≃ Bool) (eout : tm.Γ tm.k₁ ≃ Bool)
     {k : tm.K} {x : tm.Γ k} (hx : x ∈ relevant tm k) :
     (stackCode tm ein eout k).get ((stackCode tm ein eout k).put x) = some x := by
   by_cases hi : k = tm.k₀
@@ -157,9 +186,26 @@ private def binStmt : tm.Stmt → tm.σ → Bin tm.K (tm.Λ × tm.σ)
   | .goto f, v => .load (fun _ => false) (.goto (fun _ => (f v, v)))
   | .halt, _ => .load (fun _ => false) .halt
 
-private def binProgram (lv : tm.Λ × tm.σ) := binStmt tm C (tm.m lv.1) lv.2
-private def pack (S : ∀ k, List (tm.Γ k)) : tm.K → List Bool := fun k => (S k).flatMap (C k).put
-private def packCfg (s : tm.Cfg) : TM2.Cfg (fun _ : tm.K => Bool) (tm.Λ × tm.σ) Bool :=
+/-- **The binary program of a multi-stack machine.** Let $M$ be a finite multi-stack machine and let
+$C_k$ be a fixed-width binary code of the symbols of each stack $k$. The binary program has the same
+stacks as $M$, with the Boolean alphabet, a Boolean internal state, and the pairs $(l, v)$ of a
+label and an internal state of $M$ as labels. Its statement at $(l, v)$ is the statement of $M$ at
+$l$ for the entry state $v$, in which a push onto stack $k$ writes the code word of the symbol, a
+peek or a pop on a nonempty stack $k$ reads a word of the width of $C_k$ and decodes it, and a jump
+to $l'$ in internal state $v'$ becomes a jump to $(l', v')$. -/
+public def binProgram (lv : tm.Λ × tm.σ) := binStmt tm C (tm.m lv.1) lv.2
+
+/-- **Stacks in binary.** For a finite multi-stack machine with a fixed-width binary code $C_k$ of
+the symbols of each stack $k$, the family of bitstrings which has on stack $k$ the code words in
+$C_k$ of the symbols of $S_k$, in order, where $S$ is a family of stacks of the machine. -/
+@[expose] public def pack (S : ∀ k, List (tm.Γ k)) : tm.K → List Bool :=
+  fun k => (S k).flatMap (C k).put
+
+/-- **Configurations in binary.** Let $M$ be a finite multi-stack machine with a fixed-width binary
+code of the symbols of each stack. A configuration of $M$ with label $l$, internal state $v$ and
+stacks $S$ is sent to the configuration with label $(l, v)$, internal state false and the stacks $S$
+in binary; a halted configuration, which has no label, is sent to a halted one. -/
+@[expose] public def packCfg (s : tm.Cfg) : TM2.Cfg (fun _ : tm.K => Bool) (tm.Λ × tm.σ) Bool :=
   ⟨s.l.map (fun l => (l, s.var)), false, pack tm C s.stk⟩
 
 private theorem pack_update (S : ∀ k, List (tm.Γ k)) (k : tm.K) (xs : List (tm.Γ k)) :
@@ -204,7 +250,13 @@ private theorem binStmt_aux (q : tm.Stmt) (v : tm.σ) (S : ∀ k, List (tm.Γ k)
   | halt => rfl
 
 include hC in
-private theorem binRun {n : ℕ} {s t : tm.Cfg} (hs : Relevant tm s.stk) (h : Run tm.m n s t) :
+/-- **The binary program simulates the machine step by step.** Let $M$ be a finite multi-stack
+machine and let $C_k$ be a fixed-width binary code of the symbols of each stack $k$ such that the
+code word of every relevant symbol of stack $k$ decodes to this symbol. If $s$ is a configuration of
+$M$ whose stacks hold only relevant symbols and $M$ runs from $s$ to a configuration $t$ in exactly
+$n$ steps, then the binary program of $M$ runs from $s$ in binary to $t$ in binary in exactly $n$
+steps. -/
+public theorem binRun {n : ℕ} {s t : tm.Cfg} (hs : Relevant tm s.stk) (h : Run tm.m n s t) :
     Run (binProgram tm C) n (packCfg tm C s) (packCfg tm C t) := by
   induction n generalizing s with
   | zero =>
@@ -231,7 +283,12 @@ end Compile
 section IO
 variable (tm : FinTM2) (ein : tm.Γ tm.k₀ ≃ Bool) (eout : tm.Γ tm.k₁ ≃ Bool)
 
-private theorem pack_start (x : List Bool) :
+/-- **The initial stacks in binary.** Let $M$ be a finite multi-stack machine, with bijections from
+the symbols of its input stack $k_0$ and from those of its output stack to the Booleans. For a
+bitstring $x$, take the initial stacks of $M$ on the input whose symbols correspond to the bits of
+$x$ under the first bijection. In the codes of the stacks of $M$, these stacks are $x$ on stack
+$k_0$ and the empty bitstring on every other stack. -/
+public theorem pack_start (x : List Bool) :
     pack tm (stackCode tm ein eout) (initList tm (x.map ein.symm)).stk =
       update (fun _ => []) tm.k₀ x := by
   funext k

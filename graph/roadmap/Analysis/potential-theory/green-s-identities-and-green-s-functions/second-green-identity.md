@@ -27,10 +27,12 @@ There is also an interior-regularity version: if $\overline U$ is a compact regi
 
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md) — its Gauss divergence theorem applies to the $C^1$ flux field in the first version in dimensions at least two.
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
+- [Divergence theorem in dimension one](divergence-theorem-in-dimension-one.md) — applies to the scalar flux $uv'-vu'$ in the version with $u,v\in C^2(\overline U)$.
 
 ## Expansion
 
-Attach the dimension-one case of Hunter’s divergence theorem (Theorem 1.46, p. 17) and the integrable-divergence form for fields continuous on the closed region and continuously differentiable in the interior used in Driver (43.2), p. 897.
+
+The one-dimensional divergence theorem supplies the boundary flux step for the version with $u,v\in C^2(\overline U)$. The interior-regularity version still needs the divergence theorem for fields continuous on the closed region and continuously differentiable in its interior, with integrable divergence, as used in Driver, Chapter 43, equation (43.2), p. 897.
 
 ## Related topics
 
@@ -39,5 +41,5 @@ Attach the dimension-one case of Hunter’s divergence theorem (Theorem 1.46, p.
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); §2.5, Theorem 2.23, equation (2.11), p. 32; §1.12, Theorem 1.46, p. 17.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates); §2.5, Theorem 2.23, equation (2.11), p. 32; §1.12, Theorem 1.46, p. 17.
 - Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, Chapter 43, equation (43.2), p. 897 (interior-regularity version).

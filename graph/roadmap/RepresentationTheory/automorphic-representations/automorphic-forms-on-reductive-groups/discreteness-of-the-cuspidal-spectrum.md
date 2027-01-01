@@ -52,7 +52,7 @@ $R(f)\varphi(x) = \int f(y) \varphi(xy)\, dy$ to it.
   $K$-finite and $\mathcal{Z}$-finite, hence automorphic forms; finite multiplicities from Theorem 8.4).
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 3, §4,
+  2004; author's version: Lecture 3, §4,
   Theorem 3.7, Definitions 3.5 and 3.6 and the paragraph between them
   ($\mathcal{A}_0(\omega) = \oplus m(\pi) (V_\pi)_K$; the printed shorthand $\mathcal{A}_0(\omega) = \mathcal{A}^\infty_0(\omega)_K = L^2_0(\omega)_K$ is to be read with
   $(\cdot)_K$ the algebraic direct sum of the $K$-finite vectors of the irreducible summands, since the $K$-finite vectors of

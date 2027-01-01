@@ -14,6 +14,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.ChromaticNumberHFreeGraphsDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityC5FreeDefs
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import Mathlib.Tactic.FinCases
@@ -38,20 +39,6 @@ new vertices belong to the same group of three.
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC5Free
 
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring (GraphColoringInstance)
-
-/-- Well-formedness of an instance: a well-formed CHROMATIC NUMBER OF H-FREE GRAPHS instance for
-`H = C_5` (a simple edge list, a positive bound, and no induced `C_5` in the graph) whose bound
-is `K = 3`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  ChromaticNumberHFreeGraphs.WellFormed (SimpleGraph.cycleGraph 5) i ∧ i.2.2 = 3
-
-open Classical in
-/-- 3-COLORABILITY OF C5-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityC5FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 private def oldNeighbor : ℕ → List (ℕ × ℕ) → ℕ → ℕ
   | _, [], _ => 0

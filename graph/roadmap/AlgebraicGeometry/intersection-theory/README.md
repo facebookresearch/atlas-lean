@@ -9,3 +9,4 @@ Algebraic cycles and their intersections on schemes: Chow groups with flat pullb
 - [Chow groups and intersection degrees](chow-groups-and-intersection-degrees/README.md)
 - [Grothendieck group of finite projective modules and perfect complexes](native-ring-k0-models/README.md)
 - [Stable envelopes](stable-envelopes/README.md)
+- [Geometric degrees by divisors of sections](geometric-degrees-by-divisors-of-sections.md)

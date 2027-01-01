@@ -1,5 +1,7 @@
 # Spherical harmonics on the round sphere
 
+- [Low-degree polar factors of spherical harmonics](low-degree-polar-factors-of-spherical-harmonics.md)
+
 On the unit circle the frequencies $k$ and $-k$ have the same Laplace eigenvalue. On the unit sphere $S^n\subset\mathbb R^{n+1}$, $n\ge1$, the analogue of this pair is a whole space: the restrictions of the harmonic homogeneous polynomials of degree $k$. Why do these particular polynomials account for *every* mode, rather than just provide examples of eigenfunctions?
 
 ## Separated angular modes
@@ -19,8 +21,10 @@ $$
 and $d_0=1$. The Hilbert space $L^2(S^n,\sigma;\mathbb C)$ is the Hilbert sum of the spaces $Y_k$, $k\ge0$, and every $f\in Y_k$ satisfies $-\Delta_Sf=k(k+n-1)f$. These eigenvalues are pairwise distinct, and that of $Y_k$ has multiplicity $d_k$ in this decomposition.
 
 The unit-circle case is the ordinary Fourier basis: for $k>0$ the two complex modes are $e^{ik\theta}$ and $e^{-ik\theta}$, equivalently the span of $\cos(k\theta)$ and $\sin(k\theta)$ (Axler–Bourdon–Ramey, pp. 81–82). On $S^2$, the dimension in degree $k$ is $2k+1$ (Taylor, §8.2, (8.2.38), p. 402). The partial sums of the degree projections converge in $L^2$ (Taylor, Proposition 8.2.9, p. 404; Axler–Bourdon–Ramey, [Theorem 5.12 and the direct-sum condition (c), p. 81](https://axler.net/HFT.pdf#page=87)).
+- [Harmonic extensions of three axially symmetric quintics on the unit ball](harmonic-extensions-of-three-axially-symmetric-quintics.md)
 
 - [The decaying radial branch of a spherical harmonic](decaying-radial-branch-of-a-spherical-harmonic.md)
+- [Poincaré inequality on the round sphere](poincare-inequality-on-the-round-sphere.md)
 
 ## Depends on
 

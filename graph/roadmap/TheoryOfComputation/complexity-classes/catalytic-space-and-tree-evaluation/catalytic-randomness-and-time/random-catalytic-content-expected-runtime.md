@@ -20,7 +20,9 @@ The computation paths from distinct initial contents are vertex-disjoint in the 
 
 ## Proof depends on
 
-- [Configuration graph of a space-bounded machine](../../space-and-time-complexity/configuration-graph-of-a-space-bounded-machine.md)
+- [Configuration graph at a given space bound](../../space-and-time-complexity/config-graph.md)
+- [Out-degree bound for a deterministic machine](../../space-and-time-complexity/encard-adj-le-one.md)
+- [Number of configurations within a space bound](../../space-and-time-complexity/exists-encard-vertex-le.md)
 
 ## Sources
 

@@ -17,30 +17,34 @@ is a henselization of $(A,I)$. In particular $H$ is Henselian at the extended id
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Category](../../../CategoryTheory/categories-and-functors/category.md)
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
+- [The filtered category condition](../../../CategoryTheory/limits-and-colimits/filtered-diagrams/filtered-and-cofiltered-categories/the-filtered-category-condition.md)
+- [A ring Henselian at an ideal](../henselian-pairs-and-change-of-ideal/henselian-at-an-ideal.md)
+- [Étale algebra over a commutative ring](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-algebra.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [The ring of stage representatives in a filtered colimit](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/ring-of-stage-representatives.md)
 
 ## Proof depends on
 
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
-- [Maps from a closed-fibre neighborhood to a Henselian target](maps-from-a-neighborhood.md)
+- [Maps from a closed-fibre neighborhood to a Henselian target](unique-section-over-a-henselian-pair.md)
 - [The universal property defining henselization along an ideal](universal-map-of-pairs.md)
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 - [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/tensor-products-and-base-change-of-algebras/is-pushout-of-forall-exists-unique-alg-h.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 - [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/ideals-and-ideal-operations/jacobson-radical-unit-characterization.md)
-
-## Expansion
-
-The proof of Stacks Lemma 15.12.1 descends étale data to a finite stage and uses an étale lifting criterion to verify that the colimit pair is Henselian. One must also assemble the compatible maps from the neighborhoods using the universal property of the filtered-colimit ring. These steps and the Henselian-pair predicate need local prerequisites.
-
-## Related results
-
-- [A ring Henselian at an ideal](https://github.com/facebookresearch/atlas-lean/blob/fb6464d2d39b2d924774f3c55457d5d216f99d29/graph/roadmap/RingTheory/valuation-rings/henselian-pairs-and-change-of-ideal/henselian-at-an-ideal.md)
-- [Étale algebra over a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/5bb65a28233edf84873b13f38951b158a86fe5d6/graph/roadmap/RingTheory/algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-algebra.md)
-- [The ring of stage representatives in a filtered colimit](https://github.com/facebookresearch/atlas-lean/blob/df367f3bcfa625d8eb72448e1959f9d3403c83e8/graph/roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/ring-of-stage-representatives.md)
-- [The universal property of the filtered-colimit ring](https://github.com/facebookresearch/atlas-lean/blob/df367f3bcfa625d8eb72448e1959f9d3403c83e8/graph/roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/mapping-out-of-the-filtered-limit.md)
-- [Extension and contraction of ideals along a ring homomorphism](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [The universal property of the filtered-colimit ring](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/mapping-out-of-the-filtered-limit.md)
+- [Quotients by compatible ideals in a filtered diagram](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/quotients-by-compatible-ideals.md)
+- [A finite polynomial surjection with finitely generated kernel](../../algebras-and-differentials/generators-and-presentations-of-algebras/finite-presentation-of-an-algebra/a-finite-polynomial-surjection-with-finitely-gen.md)
+- [Composing finitely presented ring homomorphisms](../../algebras-and-differentials/generators-and-presentations-of-algebras/finite-presentation-of-an-algebra/composing-finitely-presented-ring-homomorphisms.md)
+- [A ring map is étale exactly when smooth and formally unramified](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/a-ring-map-is-tale-exactly-when-smooth-and-forma/a-ring-map-is-tale-exactly-when-smooth-and-forma.md)
+- [Polynomial data for a standard étale presentation](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/etale-presentation-data/standard-etale-pair.md)
+- [The algebra presented by a standard étale pair](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/etale-presentation-data/standard-etale-pair-algebra.md)
+- [Maps out of a standard étale presentation](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/etale-presentation-data/maps-from-a-standard-etale-pair.md)
+- [Unique correction of a standard étale root across a square-zero ideal](../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/etale-presentation-data/square-zero-root-correction.md)
+- [Remainder at a linear divisor](../../../Algebra/polynomials/univariate-polynomial-arithmetic/linear-divisor-remainder.md)
+- [Coefficients of the formal derivative](../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md)
 
 ## Sources
 

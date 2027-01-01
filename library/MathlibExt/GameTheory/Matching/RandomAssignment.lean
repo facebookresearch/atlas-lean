@@ -99,18 +99,20 @@ structure Supply (N A : Type*) [Fintype N] [Fintype A] where
 
 variable {N A : Type*} [Fintype N] [Fintype A]
 
-/-- **Random assignment.** For supplies `q_a` of the object types, a random assignment is a matrix
-`P = [p_{i,a}]` of probabilities, one row for each agent `i` and one column for each object type
-`a`, with `∑_i p_{i,a} ≤ q_a` for every type `a` and `∑_a p_{i,a} = 1` for every agent `i`; the
-row `P_i` is the random allocation of agent `i`.
+/-- **Random assignment.** Fix a finite set `N` of agents and a finite set `A` of object types
+with supplies `q_a`. A real matrix `P = [p_{i,a}]` indexed by `i ∈ N` and `a ∈ A` is a random
+assignment if every entry lies in `[0, 1]`, `∑_i p_{i,a} ≤ q_a` for each type `a` and
+`∑_a p_{i,a} = 1` for each agent `i`. Row `P_i` is the random allocation of agent `i`.
 
 Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
 to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
 def IsRandomAssignment (S : Supply N A) (P : N → A → ℝ) : Prop :=
   (∀ i a, 0 ≤ P i a ∧ P i a ≤ 1) ∧ (∀ a, ∑ i, P i a ≤ S.quota a) ∧ ∀ i, ∑ a, P i a = 1
 
-/-- **Mechanism.** For supplies of the object types, a mechanism is a map `φ` from the profiles
-`≻ = (≻_i)` of strict preferences of the agents over the object types to random assignments.
+/-- **Mechanism.** Fix a finite set `N` of agents and a finite set `A` of object types with
+supplies `q_a`. A map `φ` from profiles `≻ = (≻_i)_{i ∈ N}` of strict preferences over `A` to
+real matrices indexed by `N × A` is a mechanism if `φ(≻)` is a random assignment for these
+supplies at every profile `≻`.
 
 Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
 to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
@@ -118,8 +120,9 @@ def IsMechanism (S : Supply N A) (φ : (N → StrictTotalOrder A) → N → A �
   ∀ pr, IsRandomAssignment S (φ pr)
 
 omit [Fintype N] in
-/-- **Upper contour set.** For a strict preference `≻` over the object types and a type `a`, the
-set `U(≻, a)` of the types `b` with `b ⪰ a`, that is, `b = a` or `b ≻ a`.
+/-- **Upper contour set.** Let `≻` be a strict preference on a finite set `A` of object types.
+For `a ∈ A`, the upper contour set `U(≻, a)` consists of all `b ∈ A` with `b ⪰ a`, that is,
+`b = a` or `b ≻ a`.
 
 Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
 to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
@@ -127,72 +130,100 @@ noncomputable def upperContour (r : StrictTotalOrder A) (a : A) : Finset A := by
   classical exact univ.filter fun b => b = a ∨ r.lt b a
 
 omit [Fintype N] in
-/-- **Surplus.** For a strict preference `≻`, an object type `a` and a random allocation `p`, the
-surplus `F(≻, a, p) = ∑_{b ∈ U(≻, a)} p_b`, the probability of an object at least as good as `a`.
+/-- **Surplus.** Let `≻` be a strict preference on a finite set `A` of object types. For any
+real vector `p` indexed by `A` and any `a ∈ A`, the surplus is `F(≻, a, p) = ∑_{b ∈ U(≻, a)} p_b`,
+where `U(≻, a)` contains exactly the types at least as good as `a`. When `p` is a random allocation
+(nonnegative entries summing to one), this sum is the probability of receiving a type at least
+as good as `a`.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
+Source: [T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches
+to the probabilistic serial mechanism*, *Theoretical Economics* 9 (2014), 253–277
+(Section 2)][hashimoto2014two] for random allocations.
+The formula here applies to arbitrary real vectors. -/
 noncomputable def surplus (r : StrictTotalOrder A) (a : A) (p : A → ℝ) : ℝ :=
   ∑ b ∈ upperContour r a, p b
 
 omit [Fintype N] in
-/-- **Stochastic dominance.** For a strict preference `≻`, a random allocation `p` stochastically
-dominates a random allocation `p'` at `≻` if `F(≻, a, p) ≥ F(≻, a, p')` for every object type
-`a`.
+/-- **Stochastic dominance.** Let `≻` be a strict preference on a finite set `A` of object
+types. For arbitrary real vectors `p` and `p'` indexed by `A`, `p` stochastically dominates `p'`
+at `≻` if their surpluses satisfy `F(≻, a, p) ≥ F(≻, a, p')` for every `a ∈ A`. For random
+allocations this compares the probabilities of receiving a type at least as good as each cutoff.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
+Source: [T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches
+to the probabilistic serial mechanism*, *Theoretical Economics* 9 (2014), 253–277
+(Section 2)][hashimoto2014two] for random allocations.
+The comparison here requires neither nonnegativity nor unit sums. -/
 def StochDominates (r : StrictTotalOrder A) (p p' : A → ℝ) : Prop :=
   ∀ a, surplus r a p' ≤ surplus r a p
 
-/-- **Sd-efficiency.** At a profile `≻` of strict preferences, a random assignment `P` is
-sd-efficient if no random assignment `R ≠ P` stochastically dominates it at `≻`, that is, has
-`R_i` stochastically dominating `P_i` at `≻_i` for every agent `i`.
+/-- **Sd-efficiency.** Fix supplies for finite sets of agents and object types and a profile
+`≻` of strict preferences. An arbitrary real matrix `P` with agents as rows and types as columns
+passes the sd-efficiency test if there is no random assignment `R ≠ P` for these supplies such
+that, for every agent `i`, row `R_i` stochastically dominates row `P_i` at `≻_i`. Only the
+alternative `R` must be feasible; the test does not require `P` to be a random assignment.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
+Source: [T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches
+to the probabilistic serial mechanism*, *Theoretical Economics* 9 (2014), 253–277
+(Section 2)][hashimoto2014two] for random assignments.
+The test here extends to arbitrary `P`. -/
 def IsSDEfficient (S : Supply N A) (pr : N → StrictTotalOrder A) (P : N → A → ℝ) : Prop :=
   ∀ R, IsRandomAssignment S R → R ≠ P → ¬ ∀ i, StochDominates (pr i) (R i) (P i)
 
-/-- **Non-wastefulness.** At a profile `≻` of strict preferences, a random assignment `P` is
-non-wasteful if for every agent `i` and object type `a` with `p_{i,a} > 0`, every type `b` that
-`i` prefers to `a` is fully assigned: `∑_j p_{j,b} = q_b`.
+/-- **Non-wastefulness.** Fix finite sets of agents and object types, supplies `q_b` of the
+types and a profile `≻` of strict preferences. For any real matrix `P = [p_{i,a}]` indexed by
+agents and types, the non-wastefulness condition is that whenever `p_{i,a} > 0`, every type `b`
+that agent `i` prefers to `a` has column sum `∑_j p_{j,b} = q_b`. The matrix need not be a
+random assignment.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
+Source: [T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches
+to the probabilistic serial mechanism*, *Theoretical Economics* 9 (2014), 253–277
+(Section 2)][hashimoto2014two] for random assignments.
+The condition here extends to arbitrary real matrices. -/
 def IsNonWasteful (S : Supply N A) (pr : N → StrictTotalOrder A) (P : N → A → ℝ) : Prop :=
   ∀ i a, 0 < P i a → ∀ b, (pr i).lt b a → ∑ j, P j b = S.quota b
 
 omit [Fintype N] in
-/-- **Sd-envy-freeness.** At a profile `≻` of strict preferences, a random assignment `P` is
-sd-envy-free if for all agents `i` and `j`, `P_i` stochastically dominates `P_j` at `≻_i`.
+/-- **Sd-envy-freeness.** Fix a profile `≻` of strict preferences over a finite set of object
+types. For any real matrix `P` with agents as rows and types as columns, the sd-envy-freeness
+condition is that for every pair of agents `i` and `j`, row `P_i` stochastically dominates row
+`P_j` at `≻_i`. The rows need not be random allocations.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 2. -/
+Source: [T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches
+to the probabilistic serial mechanism*, *Theoretical Economics* 9 (2014), 253–277
+(Section 2)][hashimoto2014two] for random assignments.
+The condition here extends to arbitrary real matrices. -/
 def IsSDEnvyFree (pr : N → StrictTotalOrder A) (P : N → A → ℝ) : Prop :=
   ∀ i j, StochDominates (pr i) (P i) (P j)
 
 omit [Fintype N] in
-/-- **Ordinal fairness.** At a profile `≻` of strict preferences, a random assignment `P` is
-ordinally fair if for every object type `a` and all agents `i` and `j` with `p_{i,a} > 0`,
-`F(≻_i, a, P_i) ≤ F(≻_j, a, P_j)`.
+/-- **Ordinal fairness.** Fix a profile `≻` of strict preferences over a finite set of object
+types. For any real matrix `P = [p_{i,a}]` with agents as rows and types as columns, ordinal
+fairness requires that for every type `a` and all agents `i` and `j`, if `p_{i,a} > 0` then
+the row surpluses satisfy `F(≻_i, a, P_i) ≤ F(≻_j, a, P_j)`. No feasibility condition is imposed
+on `P`.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 3,
-Definition 1. -/
+Source: [T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches
+to the probabilistic serial mechanism*, *Theoretical Economics* 9 (2014), 253–277
+(Section 3, Definition 1)][hashimoto2014two] for random
+assignments. The condition here extends to arbitrary real matrices. -/
 def IsOrdinallyFair (pr : N → StrictTotalOrder A) (P : N → A → ℝ) : Prop :=
   ∀ a i j, 0 < P i a → surplus (pr i) a (P i) ≤ surplus (pr j) a (P j)
 
 variable [DecidableEq N]
 
 omit [Fintype N] in
-/-- **Weak invariance.** A mechanism `φ` is weakly invariant if for every profile `≻`, agent `i`,
-object type `a` and strict preference `≻'_i` with `U(≻'_i, a) = U(≻_i, a)`, on which `≻'_i` and
-`≻_i` induce the same order, `φ_{i,a}(≻) = φ_{i,a}(≻'_i, ≻_{-i})`.
+/-- **Weak invariance.** Let `φ` be any map from profiles of strict preferences over a finite
+set of object types to real matrices indexed by agents and types. Its values need not be random
+assignments. For each profile `≻`, agent `i`, type `a` and alternative strict preference `≻'_i`,
+suppose the upper contour sets `U(≻'_i, a)` and `U(≻_i, a)` coincide and the two preferences
+induce the same order on that set. Weak invariance means that replacing only `i`'s preference
+leaves the entry for `i` and `a` unchanged: `φ_{i,a}(≻) = φ_{i,a}(≻'_i, ≻_{-i})`. The profile
+update uses decidable equality of agents.
 
-Source: T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, "Two axiomatic approaches
-to the probabilistic serial mechanism", *Theoretical Economics* 9 (2014), 253–277, Section 3,
-Definition 2. -/
+Source: [T. Hashimoto, D. Hirata, O. Kesten, M. Kurino and M. U. Ünver, *Two axiomatic approaches
+to the probabilistic serial mechanism*, *Theoretical Economics* 9 (2014), 253–277
+(Section 3, Definition 2)][hashimoto2014two] for mechanisms.
+The condition here extends to arbitrary matrix-valued maps on profiles. -/
 def IsWeaklyInvariant (φ : (N → StrictTotalOrder A) → N → A → ℝ) : Prop :=
   ∀ (pr : N → StrictTotalOrder A) (i : N) (a : A) (r : StrictTotalOrder A),
     upperContour r a = upperContour (pr i) a →

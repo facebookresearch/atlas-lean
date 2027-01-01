@@ -12,6 +12,7 @@ C⋆-seminorms and their suprema and pullbacks, separation quotients, completion
 - [Involution on the completion of a nonunital star ring](non-unital-star-completion/README.md)
 - [Suprema of C⋆-seminorms](seminorm/README.md)
 - [Separated completions for a C⋆-seminorm](seminorm-completion/README.md)
+- [Universal unital C*-algebras of bounded presentations](universal-c-star-algebra-of-a-bounded-presentation.md)
 - [Gram domains of representations of seminorm completions](seminorm-gram-domain/README.md)
 - [Separated completions of nonunital algebras for a C⋆-seminorm](seminorm-non-unital-completion/README.md)
 - [Extending maps to seminorm completions](seminorm-non-unital-completion-hom/README.md)

@@ -30,8 +30,9 @@ many-one reduction to it) and polynomial time is membership in `Cslib.Complexity
 * `oosLinearDec_npHard`: the OOS problem is NP-hard already when the assembly is the linear genome
   `(0, 1), (1, 2), …, (n - 1, n)` with unknown orientations (Lemma 6, by reduction from MAX 2-DNF;
   the proved part of the reduction is `isOOSSolution_linear_iff`).
-* `noosDec_mem_P`: the OOS problem restricted to non-branching orientation-imposing points, the
-  NOOS problem, is decided in polynomial time (Theorem 14).
+
+The non-branching case (`noosDec_mem_P`, Theorem 14) is proved in
+`Domains.Biology.ComputationalBiology.OrderedScaffoldOrientationNOOSPolyTime`.
 
 NP-hardness already when the assembly is the circular genome on `n + 3` scaffolds with unknown
 orientations (Lemma 7), `oosCircularDec_npHard`, is proved in
@@ -64,16 +65,5 @@ assembly, and a non-conflicting realization reaching the objective `K`), is NP-h
 Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
 Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Lemma 6. -/
 theorem_wanted oosLinearDec_npHard : Cslib.Complexity.NPHard oosLinearDec
-
-/-- **Polynomial time for non-branching orientation-imposing points.** The decision problem
-`noosDec`, which accepts the encoded OOS instances `(A, O, K)` whose orientation-imposing points
-`O` are non-branching (every scaffold is joined by points of `O` to at most two other scaffolds)
-and with `OOSAccepts A O K` (pairwise distinct points of `A`, positively weighted points of `O`
-on scaffolds of `A`, and a non-conflicting realization of `A` reaching the objective `K`), belongs
-to `P`.
-
-Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
-Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.5, Theorem 14. -/
-theorem_wanted noosDec_mem_P : noosDec ∈ Cslib.Complexity.P
 
 end WantedExt.Biology.ComputationalBiology.OrderedScaffoldOrientationWanted

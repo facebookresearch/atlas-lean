@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `9db2af32bec4c1fe1731f17c030e9410961257ed`.
 Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 -/
 
@@ -156,16 +155,14 @@ theorem rootedComplementary_parallel
     (τSTr.parallelLeft leftSuffix).trans
       (τSTr.parallelRight rightSuffix)⟩
 
-/-- Match one strong transition while preserving the parallel lifting. -/
-private theorem parallelLift_matchStep
+/-- Weak simulation is preserved by the parallel relation lifting. -/
+theorem parallelLift_isWeakSimulation
     {leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop}
     (hleft : lts.saturate.IsHomSimulation leftRel)
-    (hright : lts.saturate.IsHomSimulation rightRel)
-    {source target next : StaticProcess Name} {action : Label Name}
-    (hrel : ParallelLift leftRel rightRel source target)
-    (hstep : lts.Tr source action next) :
-    ∃ next', lts.STr target action next' ∧
-      ParallelLift leftRel rightRel next next' := by
+    (hright : lts.saturate.IsHomSimulation rightRel) :
+    lts.saturate.IsHomSimulation (ParallelLift leftRel rightRel) := by
+  apply _root_.Cslib.LTS.IsSimulation.isSimulation_saturate_left
+  intro source target hrel action next hstep
   cases hrel with
   | left hrel =>
       obtain ⟨next', hnext', hrel'⟩ := hleft hrel action next (STr.single hstep)
@@ -191,41 +188,6 @@ private theorem parallelLift_matchStep
             (sTr_τSTr_iff _).mpr
               (weakComplementary_parallel hleft' hright' complementary),
             .parallel hleftRel' hrightRel'⟩
-
-private theorem parallelLift_matchSilent
-    {leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop}
-    (hleft : lts.saturate.IsHomSimulation leftRel)
-    (hright : lts.saturate.IsHomSimulation rightRel)
-    {source target next : StaticProcess Name}
-    (hrel : ParallelLift leftRel rightRel source target)
-    (hclosure : lts.τSTr source next) :
-    ∃ next', lts.τSTr target next' ∧
-      ParallelLift leftRel rightRel next next' := by
-  induction hclosure using Relation.ReflTransGen.head_induction_on generalizing target with
-  | refl => exact ⟨target, Relation.ReflTransGen.refl, hrel⟩
-  | head step _ ih =>
-      change lts.Tr _ .tau _ at step
-      obtain ⟨middle, hmiddle, hrel'⟩ := parallelLift_matchStep hleft hright hrel step
-      obtain ⟨next', htail, hrel''⟩ := ih hrel'
-      exact ⟨next', ((sTr_τSTr_iff _).mp hmiddle).trans htail, hrel''⟩
-
-/-- Weak simulation is preserved by the parallel relation lifting. -/
-theorem parallelLift_isWeakSimulation
-    {leftRel rightRel : StaticProcess Name → StaticProcess Name → Prop}
-    (hleft : lts.saturate.IsHomSimulation leftRel)
-    (hright : lts.saturate.IsHomSimulation rightRel) :
-    lts.saturate.IsHomSimulation (ParallelLift leftRel rightRel) := by
-  intro source target hrel action next hstep
-  cases hstep with
-  | refl => exact ⟨target, _root_.Cslib.LTS.STr.refl, hrel⟩
-  | tr hprefix hmiddle hsuffix =>
-      obtain ⟨before, hbefore, hrel₁⟩ := parallelLift_matchSilent hleft hright hrel hprefix
-      obtain ⟨after, hafter, hrel₂⟩ := parallelLift_matchStep hleft hright hrel₁ hmiddle
-      obtain ⟨next', hnext', hrel₃⟩ := parallelLift_matchSilent hleft hright hrel₂ hsuffix
-      exact ⟨next',
-        _root_.Cslib.LTS.STr.comp ((sTr_τSTr_iff _).mpr hbefore) hafter
-          ((sTr_τSTr_iff _).mpr hnext'),
-        hrel₃⟩
 
 omit [DecidableEq Name] in
 private theorem parallelLift_of_flip

@@ -68,43 +68,6 @@ here, only the finite-rank approximation above.
 variable {𝕜 : Type*} [RCLike 𝕜]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
 
-omit [CompleteSpace H] in
-/-- The span of a finite family of eigenspaces is invariant under `T`:
-every eigenspace is invariant, and the span of invariant subspaces is
-invariant. -/
-private theorem map_eigenspace_iSup_le {T : H →L[𝕜] H} {s : Finset 𝕜} :
-    Submodule.map (T : H →ₗ[𝕜] H)
-        (⨆ μ ∈ s, Module.End.eigenspace (T : H →ₗ[𝕜] H) μ) ≤
-      ⨆ μ ∈ s, Module.End.eigenspace (T : H →ₗ[𝕜] H) μ := by
-  rw [Submodule.map_iSup]
-  apply iSup_le
-  intro μ
-  rw [Submodule.map_iSup]
-  apply iSup_le
-  intro hμ
-  apply le_trans _ (le_iSup _ μ)
-  apply le_trans _ (le_iSup _ hμ)
-  rintro y ⟨x, hx, rfl⟩
-  have hxT : (T : H →ₗ[𝕜] H) x = μ • x := Module.End.mem_eigenspace_iff.mp hx
-  rw [hxT]
-  exact Submodule.smul_mem _ _ hx
-
-/-- If a subspace `E` is invariant under a self-adjoint operator `T`, then
-its orthogonal complement is invariant too. -/
-private theorem orthogonalComplement_invariant {T : H →L[𝕜] H} (hT : IsSelfAdjoint T)
-    {E : Submodule 𝕜 H} (hE : ∀ x ∈ E, T x ∈ E) :
-    ∀ v ∈ Eᗮ, T v ∈ Eᗮ := by
-  have hsym : (T : H →ₗ[𝕜] H).IsSymmetric :=
-    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hT
-  intro v hv
-  rw [Submodule.mem_orthogonal] at hv ⊢
-  intro u hu
-  have hTu : T u ∈ E := hE u hu
-  have h0 : @inner 𝕜 H _ (T u) v = 0 := hv (T u) hTu
-  have h0' : @inner 𝕜 H _ ((T : H →ₗ[𝕜] H) u) v = 0 := h0
-  rw [hsym u v] at h0'
-  exact h0'
-
 /-- The norm of the compression of `T` to the orthogonal complement of a
 subspace `E` is at most `ε`, provided every eigenvalue of `T` of modulus at
 least `ε` has its eigenspace contained in `E`. Otherwise the
@@ -147,7 +110,7 @@ private theorem norm_compression_le {T : H →L[𝕜] H} (hT : IsSelfAdjoint T)
     exact Submodule.smul_mem _ _ hCv
   have hQv : Q v = v := Submodule.starProjection_eq_self_iff.mpr hv_orth
   have hTv_orth : T v ∈ Eᗮ :=
-    orthogonalComplement_invariant hT hEinv v hv_orth
+    orthogonal_mem_invtSubmodule (T := T) (U := E) (by rw [hT.adjoint_eq]; exact hEinv) hv_orth
   have hQTv : Q (T v) = T v := Submodule.starProjection_eq_self_iff.mpr hTv_orth
   have hTv : T v = μ • v := by
     have h1 : C v = Q (T v) := by simp [C, hQv]
@@ -195,11 +158,11 @@ theorem exists_finiteRank_approx {T : H →L[𝕜] H} (hT : IsSelfAdjoint T)
   set Q : H →L[𝕜] H := Eᗮ.starProjection with hQdef
   set F : H →L[𝕜] H := P ∘L T ∘L P with hFdef
   have hEinv : ∀ x ∈ E, T x ∈ E := by
-    intro x hx
-    have hmap := map_eigenspace_iSup_le (T := T) (s := s)
-    have hxmap : (T : H →ₗ[𝕜] H) x ∈ Submodule.map (T : H →ₗ[𝕜] H) E :=
-      Submodule.mem_map_of_mem hx
-    exact hmap hxmap
+    let f : Module.End 𝕜 H := T.toLinearMap
+    refine (f.mem_invtSubmodule_iff_map_le (p := E)).mpr ?_
+    simp only [hEdef, Submodule.map_iSup]
+    exact iSup_mono fun μ => iSup_mono fun _ =>
+      f.mem_invtSubmodule_iff_map_le.mp (f.eigenspace_mem_invtSubmodule μ)
   have hEgen : ∀ μ : 𝕜, Module.End.HasEigenvalue (T : H →ₗ[𝕜] H) μ → ε ≤ ‖μ‖ →
       Module.End.eigenspace (T : H →ₗ[𝕜] H) μ ≤ E := by
     intro μ _hμ hμ
@@ -236,8 +199,8 @@ theorem exists_finiteRank_approx {T : H →L[𝕜] H} (hT : IsSelfAdjoint T)
         Submodule.starProjection_eq_self_iff.mpr
           (hEinv _ (E.starProjection_apply_mem x))
       have h4 : P (T (x - P x)) = 0 :=
-        hP_kill _ (orthogonalComplement_invariant hT hEinv _
-          (Submodule.sub_starProjection_mem_orthogonal x))
+        hP_kill _ (orthogonal_mem_invtSubmodule (T := T) (U := E)
+          (by rw [hT.adjoint_eq]; exact hEinv) (Submodule.sub_starProjection_mem_orthogonal x))
       have h5 : P (T x) = T (P x) := by
         have hdecomp : T x = T (P x) + T (x - P x) := by
           rw [← map_add]

@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.List.Lex
+public import MathlibExt.Data.List.RunCount
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Data.List.Dedup
 import Mathlib.Data.List.Destutter
@@ -56,16 +57,6 @@ variable {α β : Type*}
 section Runs
 
 variable [DecidableEq α]
-
-/-- **Number of runs of a word.** `runCount l` is the number of maximal blocks of equal
-consecutive letters of `l`: `runCount [] = 0`, and `runCount (a :: l)` is `runCount l` when `l`
-starts with `a` and `runCount l + 1` otherwise.
-
-Source: T. Gagie, G. Gourdel and G. Manzini, "Compressing and Indexing Aligned Readsets",
-arXiv:1809.07320v5 (2021), Section 1 (a run is a maximal non-empty unary substring). -/
-def runCount : List α → ℕ
-  | [] => 0
-  | a :: l => runCount l + if l.head? = some a then 0 else 1
 
 private theorem runCount_cons (a : α) (l : List α) :
     runCount (a :: l) = runCount l + if l.head? = some a then 0 else 1 := rfl

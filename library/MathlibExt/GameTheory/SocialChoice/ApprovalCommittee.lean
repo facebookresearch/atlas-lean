@@ -165,31 +165,17 @@ positive `k` this is the source's `s_W(c) < n / k`. -/
 theorem providesJR_iff_forall_mul_uncoveredSupport_lt (A : V → Finset C) (k : ℕ)
     (W : Finset C) :
     ProvidesJR A k W ↔ ∀ c, k * uncoveredSupport A W c < Fintype.card V := by
-  unfold ProvidesJR uncoveredSupport
   constructor
   · intro h c
-    by_contra hc
-    have hle : Fintype.card V ≤
-        k * (Finset.univ.filter fun i => c ∈ A i ∧ Disjoint (A i) W).card :=
-      Nat.le_of_not_gt hc
+    apply Nat.lt_of_not_ge
+    intro hle
     apply h
-    refine ⟨_, hle, ⟨c, fun i hi => (Finset.mem_filter.mp hi).2.1⟩,
-      fun i hi => (Finset.mem_filter.mp hi).2.2⟩
+    refine ⟨Finset.univ.filter (fun i => c ∈ A i ∧ Disjoint (A i) W), hle,
+      ⟨c, fun i hi => (Finset.mem_filter.mp hi).2.1⟩, fun i hi => (Finset.mem_filter.mp hi).2.2⟩
   · intro h ⟨N, hNcard, ⟨c, hc⟩, hdisj⟩
-    have hsub : N ⊆ Finset.univ.filter fun i => c ∈ A i ∧ Disjoint (A i) W := by
-      intro i hi
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨hc i hi, hdisj i hi⟩
-    have hle : N.card ≤
-        (Finset.univ.filter fun i => c ∈ A i ∧ Disjoint (A i) W).card :=
-      Finset.card_le_card hsub
-    have hmul : k * N.card ≤
-        k * (Finset.univ.filter fun i => c ∈ A i ∧ Disjoint (A i) W).card :=
-      Nat.mul_le_mul_left k hle
-    have h1 : Fintype.card V ≤
-        k * (Finset.univ.filter fun i => c ∈ A i ∧ Disjoint (A i) W).card :=
-      le_trans hNcard hmul
-    exact (Nat.not_lt_of_ge h1) (h c)
+    have hle : N.card ≤ uncoveredSupport A W c :=
+      Finset.card_le_card fun i hi => (Finset.mem_filter_univ i).mpr ⟨hc i hi, hdisj i hi⟩
+    exact (h c).not_ge (hNcard.trans (Nat.mul_le_mul_left k hle))
 
 /-- **Correctness of the JR check.** For a finite electorate and candidate set,
 `checkJR A k W` returns `true` if and only if `W` provides justified representation
@@ -280,48 +266,27 @@ private theorem mul_card_le_coveredFilter_card_of_run {A : V → Finset C} {j : 
     · obtain ⟨i₀, hi₀⟩ := hNe
       have hc₀W : c₀ ∉ W :=
         Finset.disjoint_left.mp (hdisjW i₀ hi₀) (hcommon i₀ hi₀)
-      have hsub : N ⊆ Finset.univ.filter fun i => c₀ ∈ A i ∧ Disjoint (A i) W := by
-        intro i hi
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨hcommon i hi, hdisjW i hi⟩
-      have hNle : N.card ≤ uncoveredSupport A W c₀ := Finset.card_le_card hsub
-      have hNlec : N.card ≤ uncoveredSupport A W c := le_trans hNle (hmax c₀ hc₀W)
-      unfold uncoveredSupport at hNlec
-      have hcov := coveredFilter_insert_card A W c
-      calc (j + 1) * N.card = j * N.card + N.card := by rw [add_mul, one_mul]
-        _ ≤ (Finset.univ.filter fun i => ¬ Disjoint (A i) W).card +
-            (Finset.univ.filter fun i => c ∈ A i ∧ Disjoint (A i) W).card :=
-          Nat.add_le_add ih' hNlec
-        _ = (Finset.univ.filter fun i => ¬ Disjoint (A i) (insert c W)).card := hcov.symm
-    · have hcard0 : N.card = 0 :=
-        Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hNe)
-      simp [hcard0]
+      have hNle : N.card ≤ uncoveredSupport A W c₀ :=
+        Finset.card_le_card fun i hi => (Finset.mem_filter_univ i).mpr ⟨hcommon i hi, hdisjW i hi⟩
+      rw [Nat.succ_mul, coveredFilter_insert_card]
+      exact Nat.add_le_add ih' (hNle.trans (hmax c₀ hc₀W))
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hNe]
 
 /-- **GreedyAV satisfies justified representation** (Theorem 1 of Aziz et al.): with at least
 one voter, every committee that GreedyAV outputs, under every tie-breaking, provides justified
 representation. -/
 theorem IsGreedyAVRun.providesJR [Nonempty V] {A : V → Finset C} {k : ℕ} {W : Finset C}
     (h : IsGreedyAVRun A k W) : ProvidesJR A k W := by
-  unfold ProvidesJR
   rintro ⟨N, hNcard, ⟨c₀, hcommon⟩, hdisj⟩
   have hinv := mul_card_le_coveredFilter_card_of_run h N c₀ hcommon hdisj
-  have hNsub : N ⊆ Finset.univ.filter fun i => Disjoint (A i) W := by
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hdisj i hi
   have hNle : N.card ≤ (Finset.univ.filter fun i => Disjoint (A i) W).card :=
-    Finset.card_le_card hNsub
-  have hsplit : (Finset.univ.filter fun i => Disjoint (A i) W).card +
-      (Finset.univ.filter fun i => ¬ Disjoint (A i) W).card = Fintype.card V := by
-    have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset V))
-      (p := fun i => Disjoint (A i) W)
-    rwa [Finset.card_univ] at h
-  have hn_le_cov : Fintype.card V ≤ (Finset.univ.filter fun i => ¬ Disjoint (A i) W).card :=
-    le_trans hNcard hinv
+    Finset.card_le_card fun i hi => (Finset.mem_filter_univ i).mpr (hdisj i hi)
+  have hsplit := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+    (p := fun i => Disjoint (A i) W)
+  rw [Finset.card_univ] at hsplit
   have hN0 : N.card = 0 := by omega
   rw [hN0, mul_zero] at hNcard
-  have hpos : 0 < Fintype.card V := Fintype.card_pos
-  omega
+  exact Fintype.card_pos.not_ge hNcard
 
 /-! ### AV (Theorem 3) -/
 
@@ -335,133 +300,51 @@ private theorem exists_avTwo_of_not_providesJR [Nonempty V] {A : V → Finset C}
   unfold ProvidesJR at hJR
   obtain ⟨N, hNcard, ⟨c, hcommon⟩, hdisj⟩ := Classical.byContradiction hJR
   have hpos : 0 < Fintype.card V := Fintype.card_pos
-  have hNe : N.Nonempty := by
-    by_contra hcon
-    have h0 : N.card = 0 :=
-      Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hcon)
-    rw [h0, mul_zero] at hNcard
-    omega
-  obtain ⟨i₀, hi₀⟩ := hNe
+  obtain ⟨i₀, hi₀⟩ := Finset.card_pos.mp (show 0 < N.card by omega)
   have hcW : c ∉ ({a, b} : Finset C) :=
     Finset.disjoint_left.mp (hdisj i₀ hi₀) (hcommon i₀ hi₀)
-  have hca : a ≠ c := by
-    intro h
-    apply hcW
-    rw [← h]
-    exact Finset.mem_insert_self a {b}
-  have hcb : b ≠ c := by
-    intro h
-    apply hcW
-    rw [← h]
-    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self b)
-  have hsub_a : Finset.univ.filter (fun i => a ∈ A i) ⊆
-      Finset.univ.filter (fun i => i ∉ N) := by
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-    intro hiN
-    have hdis := hdisj i hiN
-    have hna : a ∉ A i := Finset.disjoint_right.mp hdis (Finset.mem_insert_self a {b})
-    exact hna hi
-  have hsub_b : Finset.univ.filter (fun i => b ∈ A i) ⊆
-      Finset.univ.filter (fun i => i ∉ N) := by
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-    intro hiN
-    have hdis := hdisj i hiN
-    have hnb : b ∉ A i := Finset.disjoint_right.mp hdis
-      (Finset.mem_insert_of_mem (Finset.mem_singleton_self b))
-    exact hnb hi
-  have hsub_c : N ⊆ Finset.univ.filter (fun i => c ∈ A i) := by
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hcommon i hi
-  have hfilterN : Finset.univ.filter (fun i => i ∈ N) = N := by
-    ext i
-    simp
-  have hsplit : N.card + (Finset.univ.filter fun i => i ∉ N).card = Fintype.card V := by
-    have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset V))
-      (p := fun i => i ∈ N)
-    rw [Finset.card_univ, hfilterN] at h
-    exact h
-  have hout_eq : (Finset.univ.filter fun i => i ∉ N).card =
-      Fintype.card V - N.card := by omega
-  have hle_a : (Finset.univ.filter fun i => a ∈ A i).card ≤ Fintype.card V - N.card := by
-    rw [← hout_eq]
-    exact Finset.card_le_card hsub_a
-  have hle_b : (Finset.univ.filter fun i => b ∈ A i).card ≤ Fintype.card V - N.card := by
-    rw [← hout_eq]
-    exact Finset.card_le_card hsub_b
-  have hnN : Fintype.card V - N.card ≤ N.card := by omega
-  have hNc : N.card ≤ (Finset.univ.filter fun i => c ∈ A i).card :=
-    Finset.card_le_card hsub_c
-  have hav_ab : avScore A {a, b} = (Finset.univ.filter fun i => a ∈ A i).card +
-      (Finset.univ.filter fun i => b ∈ A i).card := by
-    unfold avScore approvalScore
-    rw [Finset.sum_insert (by simp [hab]), Finset.sum_singleton]
-  have hav_ac : avScore A {a, c} = (Finset.univ.filter fun i => a ∈ A i).card +
-      (Finset.univ.filter fun i => c ∈ A i).card := by
-    unfold avScore approvalScore
-    rw [Finset.sum_insert (by simp [hca]), Finset.sum_singleton]
-  have hav_bc : avScore A {b, c} = (Finset.univ.filter fun i => b ∈ A i).card +
-      (Finset.univ.filter fun i => c ∈ A i).card := by
-    unfold avScore approvalScore
-    rw [Finset.sum_insert (by simp [hcb]), Finset.sum_singleton]
-  have hopt_cb : (Finset.univ.filter fun i => c ∈ A i).card ≤
-      (Finset.univ.filter fun i => b ∈ A i).card := by
-    have h := hWopt {a, c} (Finset.card_pair hca)
-    rw [hav_ac, hav_ab] at h
-    omega
-  have hopt_ca : (Finset.univ.filter fun i => c ∈ A i).card ≤
-      (Finset.univ.filter fun i => a ∈ A i).card := by
-    have h := hWopt {b, c} (Finset.card_pair hcb)
-    rw [hav_bc, hav_ab] at h
-    omega
-  have heq_a : (Finset.univ.filter fun i => a ∈ A i).card = N.card := by omega
-  have heq_b : (Finset.univ.filter fun i => b ∈ A i).card = N.card := by omega
-  have heq_c : (Finset.univ.filter fun i => c ∈ A i).card = N.card := by omega
-  have hnN_eq : Fintype.card V - N.card = N.card := by omega
+  obtain ⟨hca, hcb⟩ : a ≠ c ∧ b ≠ c := by simpa [eq_comm] using hcW
+  -- Only voters outside N can approve a or b, whereas every voter in N approves c.
+  have hsub (x : C) (hx : x ∈ ({a, b} : Finset C)) :
+      (Finset.univ.filter fun i => x ∈ A i) ⊆ Nᶜ :=
+    fun i hi => Finset.mem_compl.mpr fun hiN =>
+      Finset.disjoint_right.mp (hdisj i hiN) hx (Finset.mem_filter.mp hi).2
+  have hle_b : approvalScore A b ≤ Nᶜ.card := Finset.card_le_card (hsub b (by simp))
+  have hle_c : Nᶜ.card ≤ approvalScore A c := by
+    have hout : Nᶜ.card ≤ N.card := by
+      rw [Finset.card_compl]
+      omega
+    apply hout.trans
+    exact Finset.card_le_card fun i hi => (Finset.mem_filter_univ i).mpr (hcommon i hi)
+  have hpair (x y : C) (hxy : x ≠ y) :
+      avScore A {x, y} = approvalScore A x + approvalScore A y := by
+    unfold avScore
+    rw [Finset.sum_insert (by simp [hxy]), Finset.sum_singleton]
+  -- Replacing b by c cannot lower the score.
   have hAVac : IsAVCommittee A 2 {a, c} := by
-    unfold IsAVCommittee
-    refine ⟨Finset.card_pair hca, fun W' hW' => ?_⟩
-    have hle := hWopt W' hW'
-    rw [hav_ab] at hle
-    rw [hav_ac]
-    omega
-  have heq_filt : Finset.univ.filter (fun i => a ∈ A i) =
-      Finset.univ.filter (fun i => i ∉ N) :=
-    Finset.eq_of_subset_of_card_le hsub_a (by omega)
-  have hac : ∀ i, a ∈ A i ∨ c ∈ A i := by
-    intro i
-    by_cases hiN : i ∈ N
-    · exact Or.inr (hcommon i hiN)
-    · left
-      have hmem : i ∈ Finset.univ.filter (fun j => j ∉ N) := by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact hiN
-      rw [← heq_filt] at hmem
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-      exact hmem
-  have hs0 : ∀ d, uncoveredSupport A {a, c} d = 0 := by
-    intro d
-    unfold uncoveredSupport
-    have hempty : Finset.univ.filter (fun i => d ∈ A i ∧ Disjoint (A i) {a, c}) = ∅ := by
-      apply Finset.filter_false_of_mem
-      intro i _
-      rintro ⟨-, hdis⟩
-      have ha : a ∉ A i :=
-        Finset.disjoint_right.mp hdis (Finset.mem_insert_self a {c})
-      have hc : c ∉ A i := Finset.disjoint_right.mp hdis
-        (Finset.mem_insert_of_mem (Finset.mem_singleton_self c))
-      rcases hac i with h | h
-      · exact ha h
-      · exact hc h
-    rw [hempty, Finset.card_empty]
-  have hJRac : ProvidesJR A 2 {a, c} := by
-    rw [providesJR_iff_forall_mul_uncoveredSupport_lt]
-    intro d
-    rw [hs0 d, mul_zero]
-    exact hpos
-  exact ⟨a, c, Finset.mem_insert_self a {b}, hcW, hAVac, hJRac⟩
+    refine ⟨Finset.card_pair hca, fun W' hW' => (hWopt W' hW').trans ?_⟩
+    rw [hpair a b hab, hpair a c hca]
+    exact Nat.add_le_add_left (hle_b.trans hle_c) _
+  -- Replacing a by c cannot raise it, so every voter outside N must approve a.
+  have hle_a : approvalScore A c ≤ approvalScore A a := by
+    have hbc := hWopt {b, c} (Finset.card_pair hcb)
+    rw [hpair b c hcb, hpair a b hab, add_comm (approvalScore A a)] at hbc
+    exact Nat.le_of_add_le_add_left hbc
+  have heq : (Finset.univ.filter fun i => a ∈ A i) = Nᶜ :=
+    Finset.eq_of_subset_of_card_le (hsub a (by simp)) (hle_c.trans hle_a)
+  refine ⟨a, c, by simp, hcW, hAVac, ?_⟩
+  rw [providesJR_iff_forall_mul_uncoveredSupport_lt]
+  intro d
+  have hs : uncoveredSupport A {a, c} d = 0 := by
+    apply Finset.card_filter_eq_zero_iff.mpr
+    rintro i _ ⟨-, hd⟩
+    rw [Finset.disjoint_insert_right, Finset.disjoint_singleton_right] at hd
+    by_cases hi : i ∈ N
+    · exact hd.2 (hcommon i hi)
+    · have hmem := Finset.mem_compl.mpr hi
+      rw [← heq] at hmem
+      exact hd.1 (Finset.mem_filter.mp hmem).2
+  rwa [hs, mul_zero]
 
 /-- **Theorem 3, `k = 2`.** With at least one voter and at least two candidates, some AV
 committee of size `2` provides justified representation: AV satisfies JR for `k = 2` when ties
@@ -516,119 +399,51 @@ theorem isAVCommittee_avProfile_iff_and_not_providesJR {k : ℕ} (hk : 3 ≤ k) 
     (∀ W, IsAVCommittee (avProfile k) k W ↔ W = Finset.univ.erase 0) ∧
       ¬ ProvidesJR (avProfile k) k (Finset.univ.erase 0) := by
   have hkpos : 0 < k := by omega
+  have hfilter (j : Fin (k + 1)) : (Finset.univ.filter fun i => j ∈ avProfile k i) =
+      if j = 0 then {⟨0, hkpos⟩} else Finset.univ.erase ⟨0, hkpos⟩ := by
+    unfold avProfile
+    grind
   have h0 : approvalScore (avProfile k) 0 = 1 := by
-    have hfilter : Finset.univ.filter (fun i : Fin k => (0 : Fin (k+1)) ∈
-        (if (i:ℕ)=0 then ({0} : Finset (Fin (k+1))) else Finset.univ.erase 0)) =
-        ({⟨0, hkpos⟩} : Finset (Fin k)) := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      by_cases hi : (i : ℕ) = 0
-      · rw [ite_eq_left hi]
-        have hi0 : i = ⟨0, hkpos⟩ := Fin.ext hi
-        simp [hi0]
-      · rw [ite_eq_right hi]
-        have hi0 : i ≠ ⟨0, hkpos⟩ := by
-          rintro rfl
-          exact hi rfl
-        simp [Finset.mem_erase, hi0]
-    unfold approvalScore avProfile
-    rw [hfilter, Finset.card_singleton]
-  have hj : ∀ j : Fin (k+1), j ≠ 0 → approvalScore (avProfile k) j = k - 1 := by
-    intro j hj0
-    have hfilter : Finset.univ.filter (fun i : Fin k => j ∈
-        (if (i:ℕ)=0 then ({0} : Finset (Fin (k+1))) else Finset.univ.erase 0)) =
-        Finset.univ.erase (⟨0, hkpos⟩ : Fin k) := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
-      by_cases hi : (i : ℕ) = 0
-      · rw [ite_eq_left hi]
-        have hi0 : i = ⟨0, hkpos⟩ := Fin.ext hi
-        simp [hi0, hj0]
-      · rw [ite_eq_right hi]
-        have hi0 : i ≠ ⟨0, hkpos⟩ := by
-          rintro rfl
-          exact hi rfl
-        simp [Finset.mem_erase, hi0, hj0]
-    unfold approvalScore avProfile
-    rw [hfilter, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-      Fintype.card_fin]
-  have hcard_erase0 : (Finset.univ.erase (0 : Fin (k+1))).card = k := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ 0), Finset.card_univ, Fintype.card_fin,
-      Nat.add_sub_cancel]
-  have hWerase : ∀ W : Finset (Fin (k+1)), W.card = k → ∃ j, W = Finset.univ.erase j := by
-    intro W hWcard
-    have hsub : W ⊆ Finset.univ := Finset.subset_univ W
-    have hne : W ≠ Finset.univ := by
-      intro hcon
-      have hcc := congrArg Finset.card hcon
-      rw [hWcard, Finset.card_univ, Fintype.card_fin] at hcc
-      omega
-    have hss : W ⊂ Finset.univ := Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩
-    obtain ⟨j, -, hjnmem⟩ := Finset.exists_of_ssubset hss
-    refine ⟨j, ?_⟩
-    have hsub2 : W ⊆ Finset.univ.erase j := by
-      intro x hx
-      simp only [Finset.mem_erase, Finset.mem_univ, and_true]
-      intro hcon
-      apply hjnmem
-      rw [← hcon]
-      exact hx
-    have hcard_erase : (Finset.univ.erase j).card = k := by
-      rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin,
-        Nat.add_sub_cancel]
-    have hle : (Finset.univ.erase j).card ≤ W.card := by omega
-    exact Finset.eq_of_subset_of_card_le hsub2 hle
-  have hadd_erase : ∀ j : Fin (k+1), approvalScore (avProfile k) j +
-      avScore (avProfile k) (Finset.univ.erase j) =
-      (∑ x ∈ (Finset.univ : Finset (Fin (k+1))), approvalScore (avProfile k) x) := by
-    intro j
+    unfold approvalScore
+    rw [hfilter, ite_eq_left rfl, Finset.card_singleton]
+  have hj (j : Fin (k + 1)) (hj0 : j ≠ 0) : approvalScore (avProfile k) j = k - 1 := by
+    unfold approvalScore
+    rw [hfilter, ite_eq_right hj0, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_fin]
+  have hcard : (Finset.univ.erase (0 : Fin (k + 1))).card = k := by
+    simp [Finset.card_erase_of_mem]
+  have hWerase (W : Finset (Fin (k + 1))) (hW : W.card = k) : ∃ j, W = Finset.univ.erase j := by
+    have hcompl : Wᶜ.card = 1 := by simp [Finset.card_compl, hW]
+    obtain ⟨j, hj⟩ := Finset.card_eq_one.mp hcompl
+    exact ⟨j, by rw [← Finset.compl_singleton, ← hj, compl_compl]⟩
+  -- Omitting any nonzero candidate costs more approvals than omitting 0.
+  have hlt (j : Fin (k + 1)) (hj0 : j ≠ 0) :
+      avScore (avProfile k) (Finset.univ.erase j) <
+        avScore (avProfile k) (Finset.univ.erase 0) := by
+    have hsum (x : Fin (k + 1)) :=
+      Finset.add_sum_erase Finset.univ (approvalScore (avProfile k)) (Finset.mem_univ x)
+    have e0 := hsum 0
+    have ej := hsum j
+    rw [h0] at e0
+    rw [hj j hj0] at ej
     unfold avScore
-    exact Finset.add_sum_erase _ _ (Finset.mem_univ j)
+    omega
   constructor
   · intro W
     constructor
-    · intro hWc
-      unfold IsAVCommittee at hWc
-      obtain ⟨hWcard, hWopt⟩ := hWc
+    · rintro ⟨hWcard, hWopt⟩
       obtain ⟨j, rfl⟩ := hWerase W hWcard
       by_cases hj0 : j = 0
       · rw [hj0]
-      · exfalso
-        have hle := hWopt (Finset.univ.erase 0) hcard_erase0
-        have e0 := hadd_erase 0
-        have ej := hadd_erase j
-        rw [h0] at e0
-        rw [hj j hj0] at ej
-        omega
-    · intro hWeq
-      rw [hWeq]
-      unfold IsAVCommittee
-      refine ⟨hcard_erase0, fun W' hW' => ?_⟩
+      · exact ((hlt j hj0).not_ge (hWopt _ hcard)).elim
+    · rintro rfl
+      refine ⟨hcard, fun W' hW' => ?_⟩
       obtain ⟨j, rfl⟩ := hWerase W' hW'
-      have e0 := hadd_erase 0
-      have ej := hadd_erase j
-      rw [h0] at e0
       by_cases hj0 : j = 0
-      · subst hj0
-        omega
-      · rw [hj j hj0] at ej
-        omega
-  · unfold ProvidesJR
-    apply not_not_intro
-    have hcond : ((⟨0, hkpos⟩ : Fin k) : ℕ) = 0 := rfl
-    refine ⟨{⟨0, hkpos⟩}, by simp [Fintype.card_fin], ⟨0, ?_⟩, ?_⟩
-    · intro i hi
-      simp only [Finset.mem_singleton] at hi
-      subst hi
-      unfold avProfile
-      rw [ite_eq_left hcond]
-      exact Finset.mem_singleton_self 0
-    · intro i hi
-      simp only [Finset.mem_singleton] at hi
-      subst hi
-      unfold avProfile
-      rw [ite_eq_left hcond, Finset.disjoint_singleton_left]
-      simp
+      · rw [hj0]
+      · exact (hlt j hj0).le
+  · intro hJR
+    apply hJR
+    refine ⟨{⟨0, hkpos⟩}, by simp, ⟨0, ?_⟩, ?_⟩ <;> unfold avProfile <;> simp
 
 /-! ### SAV and MAV (Theorem 4) -/
 
@@ -682,115 +497,35 @@ private theorem savW_split {k : ℕ} (W : Finset (Fin (k + 1) ⊕ Fin k)) :
   exact hcard.symm
 
 private theorem savA0 {k : ℕ} (hkpos : 0 < k) :
-    savProfile k ⟨0, hkpos⟩ = savX k := by
-  unfold savProfile savX
-  have hcond0 : ((⟨0, hkpos⟩ : Fin k) : ℕ) = 0 := rfl
-  rw [ite_eq_left hcond0]
-
-private theorem savFilter1 {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k) :
-    Finset.univ.filter (fun j : Fin k =>
-      (((⟨1, hk1⟩ : Fin k) : ℕ) = 1 ∧ (j : ℕ) ≤ 1) ∨
-        (2 ≤ (((⟨1, hk1⟩ : Fin k) : ℕ)) ∧ j = ⟨1, hk1⟩)) =
-      ({⟨0, hkpos⟩, ⟨1, hk1⟩} : Finset (Fin k)) := by
-  ext j
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-    Finset.mem_singleton]
-  constructor
-  · intro hj
-    have hle : (j : ℕ) ≤ 1 := by
-      rcases hj with hle | ⟨h2, -⟩
-      · exact hle
-      · omega
-    have hval : (j : ℕ) = 0 ∨ (j : ℕ) = 1 := by omega
-    rcases hval with h0 | h1
-    · exact Or.inl (Fin.ext h0)
-    · exact Or.inr (Fin.ext h1)
-  · rintro (rfl | rfl) <;> simp
+    savProfile k ⟨0, hkpos⟩ = savX k := rfl
 
 private theorem savA1_eq {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k) :
     savProfile k ⟨1, hk1⟩ =
       {Sum.inr (⟨0, hkpos⟩ : Fin k), Sum.inr (⟨1, hk1⟩ : Fin k)} := by
+  have hfilter : (Finset.univ.filter fun j : Fin k => (j : ℕ) ≤ 1) =
+      {⟨0, hkpos⟩, ⟨1, hk1⟩} := by grind
   unfold savProfile
-  have h1ne : ((⟨1, hk1⟩ : Fin k) : ℕ) ≠ 0 := one_ne_zero
-  rw [ite_eq_right h1ne, savFilter1 hkpos hk1, Finset.map_insert, Finset.map_singleton]
-  rfl
+  simp [hfilter]
 
 private theorem savA1_card {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k) :
     (savProfile k ⟨1, hk1⟩).card = 2 := by
-  rw [savA1_eq hkpos hk1]
-  apply Finset.card_pair
-  intro hcon
-  have h2 : (⟨0, hkpos⟩ : Fin k) = ⟨1, hk1⟩ := Sum.inr.inj hcon
-  have h3 := congrArg Fin.val h2
-  exact zero_ne_one h3
+  rw [savA1_eq hkpos hk1, Finset.card_pair (by simp [Fin.ext_iff])]
 
 private theorem savA1_sub_Y {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k) :
     savProfile k ⟨1, hk1⟩ ⊆ savY k := by
-  rw [savA1_eq hkpos hk1]
-  intro c hc
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-  simp only [savY, Finset.mem_map, Finset.mem_univ, true_and]
-  rcases hc with rfl | rfl
-  · exact ⟨⟨0, hkpos⟩, rfl⟩
-  · exact ⟨⟨1, hk1⟩, rfl⟩
+  simp [savA1_eq hkpos hk1, savY, Finset.insert_subset_iff, Finset.mem_map]
 
 private theorem savAi {k : ℕ} (i : Fin k) (hi2 : 2 ≤ (i : ℕ)) :
     savProfile k i = {Sum.inr i} := by
-  unfold savProfile
   have hi0 : (i : ℕ) ≠ 0 := by omega
-  rw [ite_eq_right hi0]
   have hi1 : (i : ℕ) ≠ 1 := by omega
-  have hfilter : Finset.univ.filter (fun j : Fin k =>
-      ((i : ℕ) = 1 ∧ (j : ℕ) ≤ 1) ∨ (2 ≤ (i : ℕ) ∧ j = i)) = {i} := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · rintro (⟨h1, -⟩ | ⟨-, hji⟩)
-      · exact absurd h1 hi1
-      · exact hji
-    · intro hji
-      subst hji
-      exact Or.inr ⟨hi2, rfl⟩
-  rw [hfilter, Finset.map_singleton]
-  rfl
-
-private theorem savAi_card {k : ℕ} (i : Fin k) (hi2 : 2 ≤ (i : ℕ)) :
-    (savProfile k i).card = 1 := by
-  rw [savAi i hi2, Finset.card_singleton]
+  unfold savProfile
+  simp [hi0, hi1, hi2, Finset.filter_eq']
 
 private theorem mem_erase_erase_ge_two {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k)
     (i : Fin k) (hi : i ∈ (Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)) :
     2 ≤ (i : ℕ) := by
-  simp only [Finset.mem_erase, Finset.mem_univ, and_true, ne_eq] at hi
-  obtain ⟨hi1, hi0⟩ := hi
-  have h0 : (i : ℕ) ≠ 0 := by
-    intro hcon
-    apply hi0
-    exact Fin.ext hcon
-  have h1 : (i : ℕ) ≠ 1 := by
-    intro hcon
-    apply hi1
-    exact Fin.ext hcon
-  omega
-
-private theorem inter_singleton_card {k : ℕ} (W : Finset (Fin (k + 1) ⊕ Fin k))
-    (i : Fin k) :
-    (W ∩ {Sum.inr i}).card = (if Sum.inr i ∈ W then 1 else 0) := by
-  by_cases h : Sum.inr i ∈ W
-  · have hsub : ({Sum.inr i} : Finset (Fin (k + 1) ⊕ Fin k)) ⊆ W :=
-      Finset.singleton_subset_iff.mpr h
-    have hinter : W ∩ {Sum.inr i} = {Sum.inr i} :=
-      Finset.inter_eq_right.mpr hsub
-    rw [hinter, Finset.card_singleton]
-    simp [h]
-  · have hempty : W ∩ ({Sum.inr i} : Finset (Fin (k + 1) ⊕ Fin k)) = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro c
-      simp only [Finset.mem_inter, Finset.mem_singleton]
-      rintro ⟨hcW, rfl⟩
-      exact h hcW
-    rw [hempty, Finset.card_empty]
-    simp [h]
+  grind
 
 private theorem savScore_split {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k)
     (W : Finset (Fin (k + 1) ⊕ Fin k)) :
@@ -798,113 +533,32 @@ private theorem savScore_split {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k)
       ((W ∩ savX k).card : ℚ) / (k + 1) + ((W ∩ savProfile k ⟨1, hk1⟩).card : ℚ) / 2 +
       ((((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)).filter
         (fun i => Sum.inr i ∈ W)).card : ℚ) := by
-  have hne10 : (⟨1, hk1⟩ : Fin k) ≠ ⟨0, hkpos⟩ := by
-    intro hcon
-    have h3 := congrArg Fin.val hcon
-    exact one_ne_zero h3
-  have h1mem : (⟨1, hk1⟩ : Fin k) ∈ Finset.univ.erase (⟨0, hkpos⟩ : Fin k) :=
-    Finset.mem_erase.mpr ⟨hne10, Finset.mem_univ _⟩
-  have hadd0 := Finset.add_sum_erase (Finset.univ : Finset (Fin k))
-    (fun i => ((W ∩ savProfile k i).card : ℚ) / (savProfile k i).card)
-    (Finset.mem_univ (⟨0, hkpos⟩ : Fin k))
-  have hadd1 := Finset.add_sum_erase ((Finset.univ : Finset (Fin k)).erase (⟨0, hkpos⟩ : Fin k))
-    (fun i => ((W ∩ savProfile k i).card : ℚ) / (savProfile k i).card) h1mem
-  have hf0 : ((W ∩ savProfile k (⟨0, hkpos⟩ : Fin k)).card : ℚ) /
-        (savProfile k (⟨0, hkpos⟩ : Fin k)).card =
-      ((W ∩ savX k).card : ℚ) / (k + 1) := by
-    rw [savA0 hkpos, savX_card]
-    simp only [Nat.cast_add, Nat.cast_one]
-  have hf1 : ((W ∩ savProfile k (⟨1, hk1⟩ : Fin k)).card : ℚ) /
-        (savProfile k (⟨1, hk1⟩ : Fin k)).card =
-      ((W ∩ savProfile k (⟨1, hk1⟩ : Fin k)).card : ℚ) / 2 := by
-    rw [savA1_card hkpos hk1]
-    norm_num
-  have hfS : ∑ i ∈ ((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)),
-      ((W ∩ savProfile k i).card : ℚ) / (savProfile k i).card =
-      ((((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)).filter
-        (fun i => Sum.inr i ∈ W)).card : ℚ) := by
-    have hterm : ∀ i ∈ ((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)),
-        ((W ∩ savProfile k i).card : ℚ) / (savProfile k i).card =
-        (if Sum.inr i ∈ W then (1 : ℚ) else 0) := by
-      intro i hi
-      have hi2 := mem_erase_erase_ge_two hkpos hk1 i hi
-      rw [savAi_card i hi2, savAi i hi2, inter_singleton_card W i]
-      by_cases h : Sum.inr i ∈ W <;> simp [h]
-    rw [Finset.sum_congr rfl hterm]
-    exact Finset.sum_boole _ _
-  unfold savScore at hadd0 hadd1 ⊢
-  linarith [hadd0, hadd1, hf0, hf1, hfS]
-
-private theorem savY_mem {k : ℕ} (c : Fin (k + 1) ⊕ Fin k) :
-    c ∈ savY k ↔ ∃ j, Sum.inr j = c := by
-  constructor
-  · intro hc
-    rw [savY, Finset.mem_map] at hc
-    obtain ⟨j, -, heq⟩ := hc
-    exact ⟨j, heq⟩
-  · rintro ⟨j, rfl⟩
-    rw [savY, Finset.mem_map]
-    exact ⟨j, Finset.mem_univ j, rfl⟩
+  have h1mem : (⟨1, hk1⟩ : Fin k) ∈ Finset.univ.erase (⟨0, hkpos⟩ : Fin k) := by
+    simp [Fin.ext_iff]
+  unfold savScore
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨0, hkpos⟩ : Fin k)),
+    ← Finset.add_sum_erase _ _ h1mem, savA0 hkpos, savX_card, savA1_card hkpos hk1, ← add_assoc]
+  simp only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+  congr 1
+  rw [← Finset.sum_boole]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [savAi i (mem_erase_erase_ge_two hkpos hk1 i hi), Finset.inter_singleton]
+  split <;> simp
 
 private theorem filter_card_eq {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k)
     (W : Finset (Fin (k + 1) ⊕ Fin k)) :
     (((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)).filter
       (fun i => Sum.inr i ∈ W)).card =
     (W ∩ savY k).card - (W ∩ savProfile k (⟨1, hk1⟩ : Fin k)).card := by
-  have hB1sub := savA1_sub_Y hkpos hk1
-  have hinter : savProfile k (⟨1, hk1⟩ : Fin k) ∩ (W ∩ savY k) =
-      W ∩ savProfile k (⟨1, hk1⟩ : Fin k) := by
+  have hmap : (W ∩ savY k) \ savProfile k ⟨1, hk1⟩ =
+      (((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)).filter
+        (fun i => Sum.inr i ∈ W)).map Function.Embedding.inr := by
     ext c
-    simp only [Finset.mem_inter]
-    constructor
-    · rintro ⟨hcB, hcW, -⟩
-      exact ⟨hcW, hcB⟩
-    · rintro ⟨hcW, hcB⟩
-      exact ⟨hcB, hcW, hB1sub hcB⟩
-  have hsdiff : ((W ∩ savY k) \ savProfile k (⟨1, hk1⟩ : Fin k)).card =
-      (W ∩ savY k).card - (W ∩ savProfile k (⟨1, hk1⟩ : Fin k)).card := by
-    rw [Finset.card_sdiff, hinter]
-  have himage : (W ∩ savY k) \ savProfile k (⟨1, hk1⟩ : Fin k) =
-      Finset.image Sum.inr (((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase
-        (⟨1, hk1⟩ : Fin k)).filter (fun i => Sum.inr i ∈ W)) := by
-    ext c
-    simp only [Finset.mem_sdiff, Finset.mem_inter, Finset.mem_image, Finset.mem_filter,
-      Finset.mem_erase, Finset.mem_univ, and_true, ne_eq]
-    constructor
-    · rintro ⟨⟨hcW, hcY⟩, hcB⟩
-      obtain ⟨j, heq⟩ := (savY_mem c).mp hcY
-      subst heq
-      have hBne : (Sum.inr j : Fin (k + 1) ⊕ Fin k) ≠ Sum.inr (⟨0, hkpos⟩ : Fin k) ∧
-          (Sum.inr j : Fin (k + 1) ⊕ Fin k) ≠ Sum.inr (⟨1, hk1⟩ : Fin k) := by
-        rw [savA1_eq hkpos hk1] at hcB
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcB
-        exact hcB
-      have hne0 : j ≠ (⟨0, hkpos⟩ : Fin k) := by
-        intro hcon
-        exact hBne.1 (congrArg Sum.inr hcon)
-      have hne1 : j ≠ (⟨1, hk1⟩ : Fin k) := by
-        intro hcon
-        exact hBne.2 (congrArg Sum.inr hcon)
-      exact ⟨j, ⟨⟨hne1, hne0⟩, hcW⟩, rfl⟩
-    · rintro ⟨j, ⟨⟨hne1, hne0⟩, hcW⟩, rfl⟩
-      have hY : (Sum.inr j : Fin (k + 1) ⊕ Fin k) ∈ savY k :=
-        (savY_mem _).mpr ⟨j, rfl⟩
-      have hB : (Sum.inr j : Fin (k + 1) ⊕ Fin k) ∉ savProfile k (⟨1, hk1⟩ : Fin k) := by
-        rw [savA1_eq hkpos hk1]
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        constructor
-        · intro hcon
-          apply hne0
-          exact Sum.inr.inj hcon
-        · intro hcon
-          apply hne1
-          exact Sum.inr.inj hcon
-      exact ⟨⟨hcW, hY⟩, hB⟩
-  have hcard := Finset.card_image_of_injective
-    (f := (Sum.inr : Fin k → Fin (k + 1) ⊕ Fin k))
-    (((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k)).filter
-      (fun i => Sum.inr i ∈ W)) (fun _ _ h => Sum.inr.inj h)
-  rw [← himage, hsdiff] at hcard
+    cases c <;> simp [savY, Finset.mem_map, savA1_eq hkpos hk1]
+    grind
+  have hcard := congrArg Finset.card hmap
+  rw [Finset.card_map, Finset.card_sdiff, Finset.inter_left_comm,
+    Finset.inter_eq_left.mpr (savA1_sub_Y hkpos hk1)] at hcard
   exact hcard.symm
 
 private theorem savA_le_U {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k)
@@ -915,15 +569,7 @@ private theorem savA_le_U {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k)
 
 private theorem savErase_card {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k) :
     (((Finset.univ.erase (⟨0, hkpos⟩ : Fin k)).erase (⟨1, hk1⟩ : Fin k))).card = k - 2 := by
-  have hne10 : (⟨1, hk1⟩ : Fin k) ≠ ⟨0, hkpos⟩ := by
-    intro hcon
-    have h3 := congrArg Fin.val hcon
-    exact one_ne_zero h3
-  have h1mem : (⟨1, hk1⟩ : Fin k) ∈ Finset.univ.erase (⟨0, hkpos⟩ : Fin k) :=
-    Finset.mem_erase.mpr ⟨hne10, Finset.mem_univ _⟩
-  rw [Finset.card_erase_of_mem h1mem, Finset.card_erase_of_mem (Finset.mem_univ _),
-    Finset.card_univ, Fintype.card_fin]
-  omega
+  simp [Fin.ext_iff, Nat.sub_sub]
 
 private theorem savScore_eq_form {k : ℕ} (hkpos : 0 < k) (hk1 : 1 < k)
     (W : Finset (Fin (k + 1) ⊕ Fin k)) :
@@ -1120,54 +766,20 @@ private theorem mavX_notMem_inr {k : ℕ} (j : Fin k) :
 
 private theorem mavX_dist_inl {k : ℕ} (hk : 2 ≤ k) (i : Fin k) :
     ((mavX k \ mavProfile k (.inl i)).card + (mavProfile k (.inl i) \ mavX k).card) = k := by
-  have haX : (some (.inl i) : Option (Fin k ⊕ Fin k)) ∈ mavX k := mavX_mem_inl i
-  have hbX : (some (.inr i) : Option (Fin k ⊕ Fin k)) ∉ mavX k := mavX_notMem_inr i
+  have haX := mavX_mem_inl i
+  have hd := Finset.disjoint_singleton_right.mpr (mavX_notMem_inr i)
   have hA : mavProfile k (.inl i) = {some (.inl i), some (.inr i)} := rfl
-  have hsdiff1 : mavX k \ mavProfile k (.inl i) = (mavX k).erase (some (.inl i)) := by
-    rw [hA]
-    ext c
-    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton,
-      Finset.mem_erase, not_or]
-    constructor
-    · rintro ⟨hcX, hne1, hne2⟩
-      exact ⟨hne1, hcX⟩
-    · rintro ⟨hne1, hcX⟩
-      refine ⟨hcX, hne1, ?_⟩
-      intro hcon
-      rw [hcon] at hcX
-      exact hbX hcX
-  have hsdiff2 : mavProfile k (.inl i) \ mavX k = {some (.inr i)} := by
-    rw [hA]
-    ext c
-    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨h_or, h_not⟩
-      rcases h_or with rfl | rfl
-      · exact (h_not haX).elim
-      · rfl
-    · intro hc
-      rw [hc]
-      exact ⟨Or.inr rfl, hbX⟩
-  rw [hsdiff1, hsdiff2, Finset.card_erase_of_mem haX, mavX_card, Finset.card_singleton]
+  rw [hA, Finset.sdiff_insert, Finset.insert_sdiff_of_mem _ haX,
+    Finset.sdiff_eq_self_of_disjoint hd, Finset.sdiff_eq_self_of_disjoint hd.symm,
+    Finset.card_erase_of_mem haX, mavX_card, Finset.card_singleton]
   omega
 
 private theorem mavX_dist_inr {k : ℕ} (j : Fin k) :
     ((mavX k \ mavProfile k (.inr j)).card + (mavProfile k (.inr j) \ mavX k).card) = k + 1 := by
-  have hnone : (none : Option (Fin k ⊕ Fin k)) ∉ mavX k := mavX_notMem_none
+  have hd : Disjoint (mavX k) {none} := Finset.disjoint_singleton_right.mpr mavX_notMem_none
   have hA : mavProfile k (.inr j) = {none} := rfl
-  have hsdiff1 : mavX k \ mavProfile k (.inr j) = mavX k := by
-    rw [hA, Finset.sdiff_singleton_eq_erase, Finset.erase_eq_of_notMem hnone]
-  have hsdiff2 : mavProfile k (.inr j) \ mavX k = {none} := by
-    rw [hA]
-    ext c
-    simp only [Finset.mem_sdiff, Finset.mem_singleton]
-    constructor
-    · rintro ⟨rfl, -⟩
-      rfl
-    · intro hc
-      rw [hc]
-      exact ⟨rfl, hnone⟩
-  rw [hsdiff1, hsdiff2, mavX_card, Finset.card_singleton]
+  rw [hA, Finset.sdiff_eq_self_of_disjoint hd, Finset.sdiff_eq_self_of_disjoint hd.symm,
+    mavX_card, Finset.card_singleton]
 
 private theorem mavScore_X {k : ℕ} (hk : 2 ≤ k) :
     mavScore (mavProfile k) (mavX k) = k + 1 := by
@@ -1198,53 +810,20 @@ private theorem exists_dist_ge_of_mem_none {k : ℕ} (hk : 2 ≤ k)
     (hWcard : W.card = k) (hnone : (none : Option (Fin k ⊕ Fin k)) ∈ W) :
     ∃ i : Fin k, ((W \ mavProfile k (.inl i)).card + (mavProfile k (.inl i) \ W).card) = k + 2 := by
   have hkpos : 0 < k := by omega
-  have herase_card : (W.erase none).card = k - 1 := by
-    rw [Finset.card_erase_of_mem hnone, hWcard]
-  have himg_le : ((W.erase none).image (mavPairIdx hkpos)).card ≤ k - 1 := by
-    rw [← herase_card]
-    exact Finset.card_image_le
   have hlt : ((W.erase none).image (mavPairIdx hkpos)).card <
       (Finset.univ : Finset (Fin k)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
+    apply lt_of_le_of_lt Finset.card_image_le
+    rw [Finset.card_erase_of_mem hnone, hWcard, Finset.card_fin]
     omega
   obtain ⟨i₀, _, hi₀S⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  have haW : (some (.inl i₀) : Option (Fin k ⊕ Fin k)) ∉ W := by
-    intro hcon
-    have hmem_erase : (some (.inl i₀) : Option (Fin k ⊕ Fin k)) ∈ W.erase none := by
-      rw [Finset.mem_erase]
-      exact ⟨Option.some_ne_none _, hcon⟩
-    have hi₀mem : i₀ ∈ (W.erase none).image (mavPairIdx hkpos) := by
-      rw [Finset.mem_image]
-      exact ⟨_, hmem_erase, rfl⟩
-    exact hi₀S hi₀mem
-  have hbW : (some (.inr i₀) : Option (Fin k ⊕ Fin k)) ∉ W := by
-    intro hcon
-    have hmem_erase : (some (.inr i₀) : Option (Fin k ⊕ Fin k)) ∈ W.erase none := by
-      rw [Finset.mem_erase]
-      exact ⟨Option.some_ne_none _, hcon⟩
-    have hi₀mem : i₀ ∈ (W.erase none).image (mavPairIdx hkpos) := by
-      rw [Finset.mem_image]
-      exact ⟨_, hmem_erase, rfl⟩
-    exact hi₀S hi₀mem
   have hA : mavProfile k (.inl i₀) = {some (.inl i₀), some (.inr i₀)} := rfl
   have hdisj : Disjoint W (mavProfile k (.inl i₀)) := by
-    rw [hA, Finset.disjoint_left]
-    intro c hcW hcA
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hcA
-    rcases hcA with rfl | rfl
-    · exact haW hcW
-    · exact hbW hcW
-  have hsdiff1 : W \ mavProfile k (.inl i₀) = W :=
-    Finset.sdiff_eq_self_iff_disjoint.mpr hdisj
-  have hsdiff2 : mavProfile k (.inl i₀) \ W = mavProfile k (.inl i₀) :=
-    Finset.sdiff_eq_self_iff_disjoint.mpr (Disjoint.symm hdisj)
-  have hAcard : (mavProfile k (.inl i₀)).card = 2 := by
-    rw [hA]
-    apply Finset.card_pair
-    intro hcon
-    have h3 : (Sum.inl i₀ : Fin k ⊕ Fin k) = Sum.inr i₀ := Option.some_inj.mp hcon
-    exact absurd h3 Sum.inl_ne_inr
-  exact ⟨i₀, by rw [hsdiff1, hsdiff2, hWcard, hAcard]⟩
+    rw [hA, Finset.disjoint_insert_right, Finset.disjoint_singleton_right]
+    constructor <;> intro hmem <;> apply hi₀S <;>
+      exact Finset.mem_image.mpr ⟨_, Finset.mem_erase.mpr ⟨Option.some_ne_none _, hmem⟩, rfl⟩
+  refine ⟨i₀, ?_⟩
+  rw [Finset.sdiff_eq_self_of_disjoint hdisj, Finset.sdiff_eq_self_of_disjoint hdisj.symm,
+    hWcard, hA, Finset.card_pair (by simp)]
 
 /-- **Theorem 4, MAV.** For `k ≥ 2` there is an MAV committee for `(mavProfile k, k)`, and no
 MAV committee provides justified representation. -/
@@ -1265,14 +844,10 @@ theorem mavProfile_isMAVCommittee_not_providesJR {k : ℕ} (hk : 2 ≤ k) :
   have hW0card : W0.card = k := (Finset.mem_powersetCard.mp hW0mem).2
   have hMAV0 : IsMAVCommittee (mavProfile k) k W0 :=
     ⟨hW0card, fun W' hW' => hW0min W' (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ W', hW'⟩)⟩
-  have hXcard : (mavX k).card = k := mavX_card
-  have hXscore : mavScore (mavProfile k) (mavX k) = k + 1 := mavScore_X hk
   refine ⟨⟨W0, hMAV0⟩, fun W hW => ?_⟩
   obtain ⟨hWcard, hWopt⟩ := hW
-  have hWle : mavScore (mavProfile k) W ≤ k + 1 := by
-    have h := hWopt (mavX k) hXcard
-    rw [hXscore] at h
-    exact h
+  have hWle : mavScore (mavProfile k) W ≤ k + 1 :=
+    (hWopt (mavX k) mavX_card).trans_eq (mavScore_X hk)
   have hnone_nmem : (none : Option (Fin k ⊕ Fin k)) ∉ W := by
     intro hcon
     obtain ⟨i₀, hi₀⟩ := exists_dist_ge_of_mem_none hk W hWcard hcon
@@ -1337,55 +912,21 @@ theorem isGreedyAVRun_greedyAV (A : V → Finset C) {k : ℕ} (hk : k ≤ Fintyp
   induction k with
   | zero => exact .nil
   | succ k ih =>
-    have hk' : k ≤ Fintype.card C := Nat.le_of_succ_le hk
-    have hrun := ih hk'
-    have hcard : (greedyAV A k).card = k := hrun.card_eq
+    have hrun := ih (Nat.le_of_succ_le hk)
     have hlt : (greedyAV A k).card < (Finset.univ : Finset C).card := by
-      rw [Finset.card_univ, hcard]
-      omega
-    obtain ⟨c0, -, hc0W⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-    have hne : (Finset.univ \ greedyAV A k).Nonempty :=
-      ⟨c0, Finset.mem_sdiff.mpr ⟨Finset.mem_univ c0, hc0W⟩⟩
-    have hsort_ne : ((Finset.univ \ greedyAV A k).sort (· ≤ ·)) ≠ [] := by
-      intro hcon
-      have hlen := Finset.length_sort (· ≤ ·) (s := Finset.univ \ greedyAV A k)
-      rw [hcon] at hlen
-      simp at hlen
-      have hcard0 : (Finset.univ \ greedyAV A k).card = 0 := hlen.symm
-      have hempty := Finset.card_eq_zero.mp hcard0
-      obtain ⟨x, hx⟩ := hne
-      rw [hempty] at hx
-      exact Finset.notMem_empty x hx
-    have harg_ne : ((Finset.univ \ greedyAV A k).sort (· ≤ ·)).argmax
-        (uncoveredSupport A (greedyAV A k)) ≠ none := by
-      intro hcon
-      rw [List.argmax_eq_none] at hcon
-      exact hsort_ne hcon
-    obtain ⟨c, hceq⟩ := Option.ne_none_iff_exists.mp harg_ne
-    have harg : c ∈ ((Finset.univ \ greedyAV A k).sort (· ≤ ·)).argmax
-        (uncoveredSupport A (greedyAV A k)) := by
-      rw [← hceq]
-      exact rfl
-    have hmem_sort : c ∈ ((Finset.univ \ greedyAV A k).sort (· ≤ ·)) :=
-      List.argmax_mem harg
-    have hmem_sdiff : c ∈ (Finset.univ \ greedyAV A k) := by
-      rwa [Finset.mem_sort] at hmem_sort
-    have hcW : c ∉ greedyAV A k := (Finset.mem_sdiff.mp hmem_sdiff).2
-    have hmax : ∀ d, d ∉ greedyAV A k →
-        uncoveredSupport A (greedyAV A k) d ≤ uncoveredSupport A (greedyAV A k) c := by
-      intro d hdW
-      have hd_sdiff : d ∈ (Finset.univ \ greedyAV A k) :=
-        Finset.mem_sdiff.mpr ⟨Finset.mem_univ d, hdW⟩
-      have hd_sort : d ∈ ((Finset.univ \ greedyAV A k).sort (· ≤ ·)) := by
-        rwa [Finset.mem_sort]
-      exact List.le_of_mem_argmax hd_sort harg
-    have hpick : greedyAVPick A (greedyAV A k) = some c := by
+      rw [hrun.card_eq, Finset.card_univ]
+      exact hk
+    obtain ⟨c₀, hc₀⟩ := Finset.sdiff_nonempty_of_card_lt_card hlt
+    have harg_ne : greedyAVPick A (greedyAV A k) ≠ none := by
       unfold greedyAVPick
-      exact hceq.symm
-    have hgreedy : greedyAV A (k + 1) = insert c (greedyAV A k) := by
-      simp only [greedyAV, hpick]
-    rw [hgreedy]
-    exact .step hrun ⟨hcW, hmax⟩
+      exact List.argmax_eq_none.not.mpr (List.ne_nil_of_mem ((Finset.mem_sort (· ≤ ·)).mpr hc₀))
+    obtain ⟨c, hceq⟩ := Option.ne_none_iff_exists.mp harg_ne
+    rw [greedyAV, ← hceq]
+    unfold greedyAVPick at hceq
+    obtain ⟨hc, hmax, -⟩ := List.argmax_eq_some_iff.mp hceq.symm
+    rw [Finset.mem_sort, Finset.mem_sdiff] at hc
+    refine .step hrun ⟨hc.2, fun d hd => hmax d ?_⟩
+    exact (Finset.mem_sort _).mpr (Finset.mem_sdiff.mpr ⟨Finset.mem_univ d, hd⟩)
 
 end Deterministic
 

@@ -17,4 +17,7 @@
 
 - [Has Nondegenerate Fixed Points](has-nondegenerate-fixed-points.md)
 - [Equilibria of the positive feedback loop](bij-on-fixed-points-equilibria.md)
+- [The spectral abscissa of a matrix whose exponentials preserve a cone is an eigenvalue](spectral-abscissa-of-a-cone-preserving-exponential.md)
+- [Eigenvalues of the positive feedback loop of a cone-preserving linear system](eigenvalues-of-a-cone-preserving-linear-feedback-loop.md)
+- [Stability of the equilibria of a positive feedback loop](stability-of-the-equilibria-of-a-positive-feedback-loop.md)
 - [Generic convergence of the positive feedback loop](ae-tendsto-stable-equilibrium.md)

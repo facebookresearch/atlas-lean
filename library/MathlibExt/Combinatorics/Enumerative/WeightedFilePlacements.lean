@@ -106,11 +106,6 @@ Article A58, Section 2.2 (definition of the `m`-falling factorial). -/
 def mFallingFactorial (x : ℤ) (k m : ℕ) : ℤ :=
   ∏ i ∈ Finset.range k, (x - m * i)
 
-/-- The $m$-falling factorial with $k+1$ factors is the one with $k$ factors times $x-mk$. -/
-theorem mFallingFactorial_succ (x : ℤ) (k m : ℕ) :
-    mFallingFactorial x (k + 1) m = mFallingFactorial x k m * (x - m * k) :=
-  Finset.prod_range_succ _ _
-
 /-- **The value $1\downarrow_{3,2} = 3$.** The $2$-falling factorial of $1$ with three factors is
 $1\downarrow_{3,2} = 1 \cdot (1 - 2) \cdot (1 - 4) = 3$.
 
@@ -347,7 +342,7 @@ private theorem weight_insert (m : ℕ) {F : Finset (ℕ × ℕ)} {h i r : ℕ}
   by_cases he : r = j
   · subst j
     have hf' : (i, r) ∉ F.filter (fun c => c.2 = r) := fun hc => hf (mem_filter.mp hc).1
-    simp [filter_insert, hf', mFallingFactorial_succ]
+    simp [filter_insert, hf', mFallingFactorial, Finset.prod_range_succ]
   · simp [filter_insert, he, Ne.symm he]
 
 private theorem sum_insert_weights (m : ℕ) {F : Finset (ℕ × ℕ)} {h i : ℕ}
@@ -379,8 +374,8 @@ private theorem sum_extensions (m : ℕ) (x : ℤ) {b : List ℕ} {h : ℕ}
   have hk := filePlacement_card_le_length hF
   simp only [card_insert_of_notMem (hnew _), Nat.add_sub_add_right]
   rw [← sum_mul, sum_insert_weights m hrows hnew,
-    show b.length + 1 - F.card = b.length - F.card + 1 by omega, mFallingFactorial_succ,
-    Nat.cast_sub hk]
+    show b.length + 1 - F.card = b.length - F.card + 1 by omega,
+    mFallingFactorial, Finset.prod_range_succ, ← mFallingFactorial, Nat.cast_sub hk]
   ring
 
 end weightedFileNumber_factorization
@@ -417,20 +412,18 @@ private theorem level_full_to_right {m : ℕ} (hm : 0 < m) {b : List ℕ}
       (hmono (by omega))
   · exact ((Nat.le_div_iff_mul_le hm).1 hlt).trans (hmono hij.le)
 
--- The chosen-level hypothesis already rules out a level rook placement.
--- Keep `hF₀r` in the original public signature.
-set_option linter.unusedVariables false in
 /-- **Size of the block $P(F_0)$.** Let $m \ge 2$, let $B$ be a singleton board for $m$, and call
-the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$ that is
-not an $m$-level rook placement, let $l$ and $c_0$ be its chosen level and the leftmost cell of
-$F_0$ in that level, and suppose level $l$ contains $n$ cells of $F_0$. Then the block $P(F_0)$
-determined by $l$ and $c_0$ has exactly $m^{n-1}$ members.
+the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$, let
+$l$ and $c_0$ be its chosen level and the leftmost cell of $F_0$ in that level (since level $l$
+contains at least two cells of $F_0$, $F_0$ is automatically not an $m$-level rook placement),
+and suppose level $l$ contains $n$ cells of $F_0$. Then the block $P(F_0)$ determined by $l$ and
+$c_0$ has exactly $m^{n-1}$ members.
 
 Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
 Article A58, Lemma 7 (`integers-2024-A58-lem-7`). -/
 public theorem filePlacementBlock_card (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
     (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
+    (l : ℕ) (c₀ : ℕ × ℕ)
     (hl : IsChosenLevelAndLeftmost m F₀ l c₀) (n : ℕ)
     (hn : (F₀.filter fun c => c.2 / m = l).card = n) :
     (filePlacementBlock m b F₀ l c₀).card = m ^ (n - 1) := by
@@ -541,7 +534,8 @@ public theorem filePlacementBlock_card (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
 end
 
 open weightedFileNumber_factorization in
-/-- **Factorization theorem for weighted file placements.** Let $m \ge 1$ and let $B$ be a Ferrers
+/-- **Factorization theorem for weighted file placements.** Let $m$ be a natural number and let $B$
+be a Ferrers
 board with $n$ columns of weakly increasing heights $b_0 \le b_1 \le \dots \le b_{n-1}$ (columns
 indexed from $0$). Then for every integer $x$,
 $$\sum_{k=0}^{n} f_{k,m}(B)\, x\downarrow_{n-k,m} = \prod_{i=0}^{n-1} (x + b_i - mi),$$
@@ -550,7 +544,7 @@ $x\downarrow_{j,m} = \prod_{i<j} (x - mi)$ is the $m$-falling factorial.
 
 Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
 Article A58, Theorem 5 (Barrese, Loehr, Remmel and Sagan) (`integers-2024-A58-thm-5`). -/
-public theorem weightedFileNumber_factorization (m : ℕ) (_hm : 1 ≤ m) (b : List ℕ)
+public theorem weightedFileNumber_factorization (m : ℕ) (b : List ℕ)
     (hb : b.Pairwise (· ≤ ·)) (x : ℤ) :
     ∑ k ∈ Finset.range (b.length + 1),
         weightedFileNumber m b k * mFallingFactorial x (b.length - k) m =
@@ -735,10 +729,8 @@ private theorem sum_extensions_eq_zero {b : List ℕ} {G : Finset (ℕ × ℕ)} 
 end sum_filePlacementWeight_block
 
 open Finset weightedFileNumber_factorization sum_filePlacementWeight_block in
--- The chosen level already contains two cells, so the non-rook hypothesis is redundant.
-set_option linter.unusedVariables false in
 /-- **Cancellation of the weights over a block.** Let $m \ge 2$ and let $B$ be a singleton board
-for $m$. Let $F_0$ be a file placement on $B$ that is not an $m$-level rook placement. Let $l$ be a
+for $m$. Let $F_0$ be a file placement on $B$, and let $l$ be a
 level and $c_0$ a cell such that $l$ holds at least two cells of $F_0$ and holds the fewest cells
 of $F_0$ among all such levels (the lowest such level on ties), and $c_0$ is the leftmost cell of
 $F_0$ in level $l$. Then the $m$-weights of the file placements in the block $P(F_0)$ determined
@@ -748,7 +740,7 @@ Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 
 Article A58, Theorem 9 (`integers-2024-A58-thm-9`). -/
 public theorem sum_filePlacementWeight_block (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
     (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
+    (l : ℕ) (c₀ : ℕ × ℕ)
     (hl : IsChosenLevelAndLeftmost m F₀ l c₀) :
     ∑ F ∈ filePlacementBlock m b F₀ l c₀, filePlacementWeight m F = 0 := by
   classical
@@ -1033,7 +1025,7 @@ private theorem bad_weights_cancel {m : ℕ} (hm : 2 ≤ m) {b : List ℕ}
   refine sum_eq_zero fun B hB => ?_
   obtain ⟨F, _, rfl⟩ := mem_image.mp hB
   exact sum_filePlacementWeight_block m hm b hb F.val (bad F.property).1
-    (bad F.property).2.2 (l F) (c F) (hc F)
+    (l F) (c F) (hc F)
 
 end weightedFileNumber_eq_levelRookNumber_of_singleton
 

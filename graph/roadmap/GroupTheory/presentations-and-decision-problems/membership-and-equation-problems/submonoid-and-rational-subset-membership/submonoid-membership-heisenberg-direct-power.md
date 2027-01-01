@@ -20,11 +20,18 @@ This answers a question of Lohrey and Steinberg whether some finitely generated 
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [A Heisenberg power-product block encodes addition](../knapsack-and-exponential-equations/heisenberg-addition-power-product.md)
+- [A Heisenberg power-product block encodes multiplication](../knapsack-and-exponential-equations/heisenberg-multiplication-power-product.md)
 
 ## Expansion
 
-Take a Diophantine equation $D(x_1, \dots, x_m) = \upsilon$ with a fixed polynomial $D$ and a parameter $\upsilon$ whose solvability in integers is undecidable, which exists by the undecidability of Hilbert's tenth problem. It is rewritten as an equivalent system of equations of the forms $x + y = z$ and $xy = z$ in nonnegative integers (a Skolem system). Theorem 5.1 of the source builds, from $D$ alone, a power $\mathbb{H}^n$, a finitely generated submonoid $M$ and, for each $\upsilon$, an element $g(\upsilon)$ such that $g(\upsilon) \in M$ exactly when the system is solvable: each equation of the system gets a block of copies of $\mathbb{H}$; in a multiplication block, the commutator of powers $a^x$ and $b^y$ of the two generators of $\mathbb{H}$ is the power of the central generator with exponent $xy$, and the generators of $M$ tie together the exponents used in different copies. For part 2, the full preimage of $M$ under a surjection $N_{k,c} \to G$ is a finitely generated submonoid, since the kernel is a finitely generated subgroup of the Noetherian group $N_{k,c}$. A complete expansion links a page for the fact that every subgroup of a finitely generated nilpotent group is finitely generated.
+Use the Davis–Putnam–Robinson–Matiyasevich theorem to obtain a fixed integer polynomial $D$ for which deciding whether $D(x_1,\ldots,x_m)=\upsilon$ has an integer solution is undecidable as $\upsilon$ varies. The reduction in Lemma 2.1 and Section 2 replaces integer variables by differences of nonnegative variables, then introduces variables for sums and products. Copies of variables give disjoint arithmetic blocks, with equality equations identifying the copies and a separate equation prescribing the output. The treatment of the sign of $\upsilon$ must preserve a fixed generating set for the undecidable parameter family.
+
+The linked addition and multiplication lemmas give the local blocks for Theorem 5.1. Section 4 still requires the assembly argument: combine the blocks, attach central components to the generators to enforce equality of repeated exponents, and prescribe the output in the final coordinate. Prove both that a solution supplies a word for $g(\upsilon)$ and that any word for $g(\upsilon)$ supplies a solution. Check that the ambient power and the submonoid are independent of the query parameter, that $g(\upsilon)$ is computable, and that adjoining identity coordinates gives the conclusion for all larger powers.
+
+For Proposition 5.3, show that under the surjection $N_{k,c}\to G$ the full preimage of $M$ is generated as a monoid by lifts of its generators and by a finite set of kernel generators together with their inverses. The required finite generation of the kernel uses the fact that every subgroup of a finitely generated nilpotent group is finitely generated; Proposition 5.3 invokes that fact without proving it. Membership of a word in $M$ then reduces to membership of its lift in the preimage. Apply the same preimage argument to the surjections from free nilpotent groups of class at least $2$ and sufficiently large rank onto the selected Heisenberg power.
 
 ## Sources
 

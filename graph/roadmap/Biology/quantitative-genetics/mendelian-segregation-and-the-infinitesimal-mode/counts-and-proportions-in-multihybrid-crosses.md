@@ -1,8 +1,8 @@
 # Counts and proportions in a multihybrid cross
 
-For a cross between two parents heterozygous at $n$ independently sorting gene pairs with dominant and recessive alleles, the number of different F1 gametes is $2^n$, the number of different F2 genotypes is $3^n$, and the number of different F2 phenotypes is $2^n$. For a tetrahybrid cross, $1/256$ of the offspring are homozygous recessive for all four genes and $81/256$ show the dominant phenotype at all four.
+For a cross between two parents heterozygous at $n$ independently sorting gene pairs with completely dominant and recessive alleles, under the assumptions below, the number of different F1 gametes is $2^n$, the number of different F2 genotypes is $3^n$, and the number of different F2 phenotypes is $2^n$. For a tetrahybrid cross, $1/256$ of the offspring are homozygous recessive for all four genes and $81/256$ show the dominant phenotype at all four.
 
-**Setting.** $n$ is the number of heterozygous gene pairs, that is, the genes segregating two alleles each. A cross between $AaBb$ and $AaBb$ has $n=2$, and a cross between $AABb$ and $AABb$ has $n=1$ because $A$ is not heterozygous. The genes sort independently and show a dominant and recessive pattern.
+**Setting.** $n$ is the number of heterozygous gene pairs, that is, the genes segregating two alleles each. A cross between $AaBb$ and $AaBb$ has $n=2$, and a cross between $AABb$ and $AABb$ has $n=1$ because $A$ is not heterozygous. Assume equal segregation (each parent transmits either allele at a gene with probability $1/2$), mutually independent allele choices across the genes, and independent fertilization: the two parental gametes that unite are drawn independently. At each gene assume complete dominance, with the phenotype at that gene depending only on the genotype there, so that the genes do not interact.
 
 **Statement.**
 
@@ -14,7 +14,7 @@ For a cross between two parents heterozygous at $n$ independently sorting gene p
 
 ## Context
 
-The forked-line method multiplies the monohybrid probabilities along each path. The probability method uses the sum rule for "or" and the product rule for "and" gene by gene.
+The forked-line method multiplies the monohybrid probabilities along each path. The probability method adds the probabilities of disjoint alternatives (the sum rule for "or") and multiplies the probabilities of independent events (the product rule for "and"), gene by gene.
 
 The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the probability law of an offspring's allele count at one biallelic locus given the parents' counts.
 
@@ -22,9 +22,16 @@ The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the 
 
 ## Proof depends on
 
+
+- [Equally likely gamete patterns under independent assortment](equally-likely-gamete-patterns.md)
+- [Mendelian offspring law at one locus](mendel-law.md)
+- [The F2 product rule across independently assorting loci](f2-product-rule-across-independent-loci.md)
+
 ## Expansion
 
 Item 1 is Table 12.5 of the source. Items 2 to 5 are the source's worked statements in the sections "Forked-Line Method" and "Probability Method".
+
+The gamete-pattern lemma explains which allele patterns can occur and why they are equally likely. The F2 product rule combines the one-locus offspring probabilities to justify the trihybrid and tetrahybrid probability calculations in items 2 to 4. A general counting argument remains to show how the ordered pairs of parental gametes in a Punnett square give rise to the distinct genotype and phenotype counts in Table 12.5.
 
 ## Sources
 

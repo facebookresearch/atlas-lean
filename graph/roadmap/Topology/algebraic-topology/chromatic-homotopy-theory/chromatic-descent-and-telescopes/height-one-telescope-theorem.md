@@ -15,7 +15,7 @@ $$
 
 ## Expansion
 
-Separate the odd-prime and prime-$2$ proofs: (1) for odd primes $p$, Miller (1981) compares the Adams and Adams–Novikov spectral sequences for $V(0)$ to show $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via the fiber of $\psi^q - 1$ on $p$-completed $K$-theory (Adams summand $\ell$); (2) for $p = 2$, Mahowald (1982) computes $v_1^{-1} \pi_*(V(0))$ using the $bo$-resolution / $EHP$ sequence and identifies $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via $KO$-theory; and (3) deduce $L_1^f X \simeq L_1 X$ for all $X$ from smashingness of both $L_1^f$ and $L_1$.
+Separate the odd-prime and prime-$2$ proofs: (1) for odd primes $p$, Miller (1981) compares the Adams and Adams–Novikov spectral sequences for $V(0)$ to show $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via the fiber of $\psi^q - 1$ on $p$-completed $K$-theory (Adams summand $\ell$); and (2) for $p = 2$, Mahowald (1982) computes $v_1^{-1} \pi_*(V(0))$ using the $bo$-resolution / $EHP$ sequence and identifies $v_1^{-1} V(0) \simeq L_{K(1)} V(0)$ via $KO$-theory. Clause 2 and the statement on $L_{T(1)}\mathbb{S}$ follow from the statement on $v_1^{-1} V(0)$ by the page on [equivalent forms at one height](telescope-statement-at-one-height.md).
 
 ## Depends on
 
@@ -26,6 +26,7 @@ Separate the odd-prime and prime-$2$ proofs: (1) for odd primes $p$, Miller (198
 
 ## Proof depends on
 
+- [Equivalent forms of the telescope statement at one height](telescope-statement-at-one-height.md), for clause 2 and the maps for all spectra $X$
 - [Independence of the telescopic Bousfield class](telescopic-bousfield-class-independence.md)
 - [Finite chromatic localization](finite-chromatic-localization.md)
 - [Johnson–Wilson localization is smashing](../chromatic-smash-product-theorem.md)

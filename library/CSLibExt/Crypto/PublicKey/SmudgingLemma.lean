@@ -68,43 +68,15 @@ the size of their difference. -/
 private theorem abs_card_filter_sub_le {α : Type*} [DecidableEq α] {P Q : Finset α}
     (hPQ : #P = #Q) (S : Set α) [DecidablePred (· ∈ S)] :
     |(#(P.filter (· ∈ S)) : ℝ) - #(Q.filter (· ∈ S))| ≤ #(P \ Q) := by
-  have key : ∀ P Q : Finset α, #(P.filter (· ∈ S)) ≤ #(Q.filter (· ∈ S)) + #(P \ Q) := by
-    intro P Q
-    calc #(P.filter (· ∈ S)) ≤ #(Q.filter (· ∈ S) ∪ (P \ Q)) := by
-          refine Finset.card_le_card fun x hx => ?_
-          simp only [Finset.mem_filter] at hx
-          by_cases hq : x ∈ Q
-          · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hq, hx.2⟩)
-          · exact Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hx.1, hq⟩)
-      _ ≤ _ := Finset.card_union_le _ _
-  have hsd : #(Q \ P) = #(P \ Q) := by
-    have h1 := Finset.card_sdiff_add_card_inter P Q
-    have h2 := Finset.card_sdiff_add_card_inter Q P
-    rw [Finset.inter_comm] at h2
-    omega
-  have k1 := key P Q
-  have k2 := key Q P
-  rw [hsd] at k2
-  rw [abs_sub_le_iff]
-  constructor
-  · have : (#(P.filter (· ∈ S)) : ℝ) ≤ #(Q.filter (· ∈ S)) + #(P \ Q) := by exact_mod_cast k1
-    linarith
-  · have : (#(Q.filter (· ∈ S)) : ℝ) ≤ #(P.filter (· ∈ S)) + #(P \ Q) := by exact_mod_cast k2
-    linarith
-
-/-- The shift of a uniform distribution on a finite set, evaluated on a set, counts the points of
-the shifted set in it. -/
-private theorem uniformOfFinset_map_add_apply {G : Type*} [AddGroup G]
-    [MeasurableSpace G] [Countable G] [MeasurableSingletonClass G]
-    (Q : Finset G) (e : G) (S : Set G) [DecidablePred (· ∈ S)] :
-    (Measure.uniformOfFinset Q).map (e + ·) S =
-      #((Q.map (addLeftEmbedding e)).filter (· ∈ S)) / #Q := by
-  classical
-  rw [Measure.map_apply (measurable_of_countable _) S.to_countable.measurableSet,
-    Measure.uniformOfFinset_apply, Finset.filter_map, Finset.card_map]
-  congr 3
-  ext x
-  simp
+  have bound (A B : Finset α) :
+      (#(A.filter (· ∈ S)) : ℝ) - #(B.filter (· ∈ S)) ≤ #(A \ B) := by
+    rw [sub_le_iff_le_add]
+    norm_cast
+    have hsub : A.filter (· ∈ S) \ B.filter (· ∈ S) ⊆ A \ B := by grind
+    exact card_le_card_sdiff_add_card.trans (Nat.add_le_add_right (card_le_card hsub) _)
+  refine abs_sub_le_iff.mpr ⟨bound P Q, ?_⟩
+  rw [card_sdiff_comm hPQ]
+  exact bound Q P
 
 /-- On every set, the shift of a uniform distribution on a finite set and the distribution itself
 differ by at most the size of the shifted set's difference with the set, divided by the size of
@@ -115,36 +87,20 @@ private theorem abs_uniformOfFinset_map_add_sub_le {G : Type*} [AddGroup G] [Dec
     |((Measure.uniformOfFinset Q).map (e + ·) S).toReal - (Measure.uniformOfFinset Q S).toReal| ≤
       #(Q.map (addLeftEmbedding e) \ Q) / #Q := by
   classical
-  rw [uniformOfFinset_map_add_apply, Measure.uniformOfFinset_apply, ENNReal.toReal_div,
-    ENNReal.toReal_div]
-  simp only [ENNReal.toReal_natCast]
+  rw [Measure.map_apply (measurable_of_countable _) S.to_countable.measurableSet]
+  simp only [Measure.uniformOfFinset_apply, ENNReal.toReal_div, ENNReal.toReal_natCast]
   rw [← sub_div, abs_div, Nat.abs_cast]
-  gcongr
-  convert @abs_card_filter_sub_le _ _ (Q.map (addLeftEmbedding e)) Q (by simp) S
-    (Classical.decPred _)
+  have h := abs_card_filter_sub_le (Q := Q) (card_map (addLeftEmbedding e)) S
+  rw [filter_map, card_map] at h
+  exact div_le_div_of_nonneg_right h (by positivity)
 
 /-- Shifting the interval `{-b, …, b}` by `e` leaves at most `|e|` points outside it. -/
 private theorem card_map_add_Icc_sdiff_le (b : ℕ) (e : ℤ) :
     (#((Icc (-(b : ℤ)) b).map (addLeftEmbedding e) \ Icc (-(b : ℤ)) b) : ℤ) ≤ |e| := by
-  rw [Finset.map_add_left_Icc]
-  rcases le_or_gt 0 e with he | he
-  · calc (#(Icc (e + -(b : ℤ)) (e + b) \ Icc (-(b : ℤ)) b) : ℤ) ≤ #(Ioc (b : ℤ) (b + e)) := by
-          exact_mod_cast Finset.card_le_card fun x hx => by
-            simp only [Finset.mem_sdiff, Finset.mem_Icc, Finset.mem_Ioc] at hx ⊢
-            omega
-      _ = |e| := by rw [Int.card_Ioc, Int.toNat_of_nonneg (by omega), abs_of_nonneg he]; ring
-  · calc (#(Icc (e + -(b : ℤ)) (e + b) \ Icc (-(b : ℤ)) b) : ℤ) ≤
-          #(Ico (e + -(b : ℤ)) (-(b : ℤ))) := by
-          exact_mod_cast Finset.card_le_card fun x hx => by
-            simp only [Finset.mem_sdiff, Finset.mem_Icc, Finset.mem_Ico] at hx ⊢
-            omega
-      _ = |e| := by rw [Int.card_Ico, Int.toNat_of_nonneg (by omega), abs_of_neg he]; ring
-
-/-- The interval `{-b, …, b}` has `2b + 1` points. -/
-private theorem card_Icc_neg (b : ℕ) : (#(Icc (-(b : ℤ)) b) : ℝ) = 2 * b + 1 := by
-  have : (#(Icc (-(b : ℤ)) b) : ℤ) = 2 * b + 1 := by
-    rw [Int.card_Icc_of_le _ _ (by omega)]; ring
-  exact_mod_cast this
+  have inter (a b c d : ℤ) : Icc a b ∩ Icc c d = Icc (max a c) (min b d) := by
+    simp only [← coe_inj, coe_inter, coe_Icc, Set.Icc_inter_Icc]
+  simp only [map_add_left_Icc, card_sdiff, inter, Int.card_Icc, abs_eq_max_neg]
+  omega
 
 /-- **Integer smudging lemma.** Let $U_{B'}$ be the uniform distribution on the integer interval
 $I = \{-B', \dots, B'\}$, which has $2B' + 1$ points, and let $\Delta$ be the total variation
@@ -193,14 +149,10 @@ theorem smudging_lemma :
         (Measure.uniformOfFinset (Icc (-(Bsm : ℤ)) Bsm)) ≤ (B : ℝ) / Bsm := by
     intro B Bsm hBsm e he
     refine ciSup_le fun S => (abs_uniformOfFinset_map_add_sub_le _ e S.1).trans ?_
-    rw [card_Icc_neg]
-    have hd : (#((Icc (-(Bsm : ℤ)) Bsm).map (addLeftEmbedding e) \ Icc (-(Bsm : ℤ)) Bsm) : ℝ)
-        ≤ B := by
-      have := card_map_add_Icc_sdiff_le Bsm e
-      exact_mod_cast this.trans he
-    have hB1 : (1 : ℝ) ≤ Bsm := by exact_mod_cast hBsm
-    calc _ ≤ (B : ℝ) / (2 * Bsm + 1) := by gcongr
-      _ ≤ (B : ℝ) / Bsm := by gcongr; linarith
+    refine div_le_div₀ (by positivity) ?_ (Nat.cast_pos.mpr hBsm) (Nat.cast_le.mpr ?_)
+    · exact_mod_cast (card_map_add_Icc_sdiff_le Bsm e).trans he
+    · rw [Int.card_Icc]
+      omega
   refine ⟨one, ?_, ?_⟩
   · intro B Bsm hBsm m e he
     set U := Measure.uniformOfFinset (Icc (-(Bsm : ℤ)) Bsm)

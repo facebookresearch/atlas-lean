@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Vector.Defs
+import Mathlib.Algebra.Order.Ring.GeomSum
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Tactic.Tauto
@@ -156,20 +157,12 @@ theorem mem_extensions_inter_iff {k : ℕ} (hk : 1 ≤ k) {S : Finset (List α)}
       exact Or.inr ⟨hy, hx, by simp⟩
   · rintro (⟨-, hy, h⟩ | ⟨hy, -, h⟩)
     · have hlen : y.length = k := mem_kmerUniverse.mp (hS hy)
-      have hne : y ≠ [] := by
-        intro h0
-        rw [h0] at hlen
-        simp at hlen
-        omega
+      have hne : y ≠ [] := List.ne_nil_of_length_pos (by omega)
       refine ⟨Or.inl ⟨y.getLast hne, ?_⟩, hy⟩
       rw [h]
       exact List.dropLast_append_getLast hne
     · have hlen : y.length = k := mem_kmerUniverse.mp (hS hy)
-      have hne : y ≠ [] := by
-        intro h0
-        rw [h0] at hlen
-        simp at hlen
-        omega
+      have hne : y ≠ [] := List.ne_nil_of_length_pos (by omega)
       refine ⟨Or.inr ⟨y.head hne, ?_⟩, hy⟩
       rw [← h]
       exact List.cons_head_tail hne
@@ -228,17 +221,10 @@ private theorem mem_shortBitStrings {b : ℕ} {w : List Bool} :
     w ∈ shortBitStrings b ↔ w.length < b := by
   simp [shortBitStrings, mem_kmerUniverse]
 
-private theorem sum_two_pow_lt (b : ℕ) : ∑ l ∈ range b, 2 ^ l < 2 ^ b := by
-  induction b with
-  | zero => simp
-  | succ b ih =>
-    rw [sum_range_succ, pow_succ]
-    omega
-
 private theorem card_shortBitStrings_lt (b : ℕ) : (shortBitStrings b).card < 2 ^ b := by
   refine lt_of_le_of_lt (card_biUnion_le) ?_
   simp only [card_kmerUniverse, Fintype.card_bool]
-  exact sum_two_pow_lt b
+  exact Nat.geomSum_lt le_rfl fun _ => mem_range.mp
 
 /-- Pigeonhole for bit strings: a map that is injective on `F` and sends `F` to bit strings of
 length less than `b` forces `|F| < 2 ^ b`. -/
@@ -247,31 +233,31 @@ private theorem card_lt_two_pow_of_injOn {β : Type*} {F : Finset β} {f : β �
   lt_of_le_of_lt (card_le_card_of_injOn f (fun S hS => mem_shortBitStrings.mpr (hlen S hS)) hf)
     (card_shortBitStrings_lt b)
 
+/-- Pigeonhole with a floored logarithm: if `f` is injective on the nonempty finite set `F`, then
+some `S ∈ F` has `⌊log₂ |F|⌋ ≤ |f S|`. -/
+private theorem exists_log_card_le_length_of_injOn {β : Type*} {F : Finset β} {f : β → List Bool}
+    (hf : Set.InjOn f F) (hF : F.Nonempty) : ∃ S ∈ F, Nat.log 2 F.card ≤ (f S).length := by
+  by_contra! hcon
+  exact (Nat.pow_log_le_self 2 hF.card_pos.ne').not_gt (card_lt_two_pow_of_injOn hf hcon)
+
 /-- Real-valued pigeonhole: if `f` is injective on `F` and `2 ^ (L + 1) ≤ |F|`, then some
 `S ∈ F` has `L ≤ |f S|`. -/
 private theorem exists_le_length_of_injOn {β : Type*} {F : Finset β} {f : β → List Bool}
     (hf : Set.InjOn f F) {L : ℝ} (hF : (2 : ℝ) ^ (L + 1) ≤ F.card) :
     ∃ S ∈ F, L ≤ (f S).length := by
   have hpos : (0 : ℝ) < F.card := lt_of_lt_of_le (by positivity) hF
-  obtain ⟨S₀, hS₀⟩ : F.Nonempty := card_pos.mp (by exact_mod_cast hpos)
-  by_cases hL : L ≤ 0
-  · exact ⟨S₀, hS₀, le_trans hL (Nat.cast_nonneg _)⟩
-  push Not at hL
-  by_contra hcon
-  push Not at hcon
-  have hlen : ∀ S ∈ F, (f S).length < ⌊L⌋₊ + 1 := by
-    intro S hS
-    have h1 : ((f S).length : ℝ) < L := hcon S hS
-    have h2 : (f S).length ≤ ⌊L⌋₊ := Nat.le_floor h1.le
-    omega
-  have hcard := card_lt_two_pow_of_injOn hf hlen
-  have h3 : ((2 : ℕ) ^ (⌊L⌋₊ + 1) : ℝ) ≤ (2 : ℝ) ^ (L + 1) := by
-    rw [← Real.rpow_natCast]
-    push_cast
-    exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith [Nat.floor_le hL.le])
-  have h4 : (F.card : ℝ) < ((2 : ℕ) ^ (⌊L⌋₊ + 1) : ℕ) := by exact_mod_cast hcard
-  push_cast at h3 h4
-  linarith
+  obtain ⟨S, hS, hlen⟩ :=
+    exists_log_card_le_length_of_injOn hf (card_pos.mp (by exact_mod_cast hpos))
+  have hlt : (F.card : ℝ) < 2 ^ ((Nat.log 2 F.card : ℝ) + 1) := by
+    exact_mod_cast Nat.lt_pow_succ_log_self one_lt_two F.card
+  have hexp := (Real.rpow_lt_rpow_left_iff one_lt_two).mp (hF.trans_lt hlt)
+  have hlen' : (Nat.log 2 F.card : ℝ) ≤ (f S).length := by exact_mod_cast hlen
+  exact ⟨S, hS, by linarith⟩
+
+/-- A real number `x` with `0 < x ≤ 2 ^ b` has `log₂ x ≤ b`. -/
+private theorem logb_two_le_of_le_two_pow {x : ℝ} {b : ℕ} (hx : 0 < x) (h : x ≤ 2 ^ b) :
+    logb 2 x ≤ b := by
+  rwa [Real.logb_le_iff_le_rpow one_lt_two hx, Real.rpow_natCast]
 
 end Counting
 
@@ -331,9 +317,7 @@ theorem membershipBound_le_of_isMembershipStructure {k n b : ℕ}
   rcases Nat.eq_zero_or_pos ((Fintype.card α ^ k).choose n) with h0 | hpos
   · rw [h0, Nat.cast_zero, Real.logb_zero]
     exact Nat.cast_nonneg b
-  · calc logb 2 ((Fintype.card α ^ k).choose n : ℝ) ≤ logb 2 ((2 : ℝ) ^ b) :=
-          Real.logb_le_logb_of_le (by norm_num) (by exact_mod_cast hpos) (by exact_mod_cast hle)
-      _ = b := by rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
+  · exact logb_two_le_of_le_two_pow (by exact_mod_cast hpos) (by exact_mod_cast hle)
 
 /-- **Membership lower bound, worst case over variable-length encodings.** Let `(const, mem)` be
 a membership data structure for `k`-mers over an alphabet of size `σ` and let `n ≤ σ^k`. Some
@@ -349,15 +333,11 @@ theorem exists_log_choose_le_length_of_isMembershipStructure {k n : ℕ}
     (h : IsMembershipStructure k const mem) (hn : n ≤ Fintype.card α ^ k) :
     ∃ S ⊆ kmerUniverse α k, S.card = n ∧
       Nat.log 2 ((Fintype.card α ^ k).choose n) ≤ (const S).length := by
-  by_contra hcon
-  push Not at hcon
-  have hlen : ∀ S ∈ (kmerUniverse α k).powersetCard n,
-      (const S).length < Nat.log 2 ((Fintype.card α ^ k).choose n) := fun S hS =>
-    hcon S (mem_powersetCard.mp hS).1 (mem_powersetCard.mp hS).2
-  have hlt := card_lt_two_pow_of_injOn (injOn_of_isMembershipStructure h) hlen
-  rw [card_powersetCard, card_kmerUniverse] at hlt
-  have hpos : (Fintype.card α ^ k).choose n ≠ 0 := (Nat.choose_pos hn).ne'
-  exact absurd (Nat.pow_log_le_self 2 hpos) (not_le.mpr hlt)
+  obtain ⟨S, hS, hlen⟩ := exists_log_card_le_length_of_injOn
+    (injOn_of_isMembershipStructure (n := n) h)
+    (powersetCard_nonempty.mpr (by rwa [card_kmerUniverse]))
+  rw [card_powersetCard, card_kmerUniverse] at hlen
+  exact ⟨S, (mem_powersetCard.mp hS).1, (mem_powersetCard.mp hS).2, hlen⟩
 
 /-- **Two-sided estimate of `L(n, k)`.** For an alphabet of size `σ` and `n ≤ σ^k`,
 `n log₂ (σ^k / n) ≤ L(n, k) ≤ n log₂ (σ^k / n) + n log₂ e`, from
@@ -413,24 +393,17 @@ theorem membershipBound_isTheta {σ : ℕ} (hσ : 2 ≤ σ) {ε : ℝ} (hε : 0 
   have he : 0 ≤ logb 2 (exp 1) := Real.logb_nonneg (by norm_num) (by
     have := Real.add_one_le_exp (1 : ℝ)
     linarith)
-  set K : ℕ := ⌈2 * logb 2 C' / (ε * s)⌉₊ + 1 with hK
-  have key : ∀ᶠ k in atTop, 1 ≤ n k ∧ (n k : ℝ) ≤ C' * (σ : ℝ) ^ ((1 - ε) * k) ∧ K ≤ k := by
-    filter_upwards [hn, hC, eventually_ge_atTop K] with k h1 h2 h3
-    refine ⟨h1, ?_, h3⟩
-    rw [Real.norm_natCast, Real.norm_of_nonneg (by positivity)] at h2
-    exact le_trans h2 (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-  -- the density term is at least `ε s k / 2`, so `n k ≤ σ^k`
+  have hεs : 0 < ε * s := by positivity
+  -- the density term is at least `ε s k / 2`, so `n k ≤ σ^k` and `0 ≤ L(n k, k)`
   have dens : ∀ᶠ k in atTop, 1 ≤ n k ∧ n k ≤ σ ^ k ∧ 1 ≤ k ∧
-      ε * s * k / 2 ≤ logb 2 ((σ : ℝ) ^ k / n k) := by
-    filter_upwards [key] with k ⟨h1, h2, h3⟩
-    have hk1 : 1 ≤ k := le_trans (by omega) h3
+      ε * s * k / 2 ≤ logb 2 ((σ : ℝ) ^ k / n k) ∧ 0 ≤ membershipBound σ (n k) k := by
+    filter_upwards [hn, hC, eventually_ge_atTop 1,
+      tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * logb 2 C' / (ε * s))]
+      with k h1 h2 hk1 hKk
+    rw [Real.norm_natCast, Real.norm_of_nonneg (by positivity)] at h2
+    replace h2 : (n k : ℝ) ≤ C' * (σ : ℝ) ^ ((1 - ε) * k) :=
+      le_trans h2 (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
     have hn1 : (1 : ℝ) ≤ n k := by exact_mod_cast h1
-    have hKk : 2 * logb 2 C' / (ε * s) ≤ k := by
-      have := Nat.le_ceil (2 * logb 2 C' / (ε * s))
-      have h3' : ((⌈2 * logb 2 C' / (ε * s)⌉₊ + 1 : ℕ) : ℝ) ≤ k := by exact_mod_cast h3
-      push_cast at h3'
-      linarith
-    have hεs : 0 < ε * s := by positivity
     have hlogC' : logb 2 C' ≤ ε * s * k / 2 := by
       rw [div_le_iff₀ hεs] at hKk
       linarith
@@ -448,32 +421,23 @@ theorem membershipBound_isTheta {σ : ℕ} (hσ : 2 ≤ σ) {ε : ℝ} (hε : 0 
       linarith
     have hdens : ε * s * k / 2 ≤ logb 2 ((σ : ℝ) ^ k / n k) :=
       le_trans hlog (Real.logb_le_logb_of_le (by norm_num) (by positivity) hge)
-    have hle : (n k : ℝ) ≤ (σ : ℝ) ^ k := by
-      have h0 : 0 ≤ logb 2 ((σ : ℝ) ^ k / n k) := le_trans (by positivity) hdens
-      have h1' : 1 ≤ (σ : ℝ) ^ k / n k := by
-        by_contra hcon
-        push Not at hcon
-        have := Real.logb_neg (b := 2) (by norm_num) (by positivity) hcon
-        linarith
-      rwa [one_le_div (by linarith)] at h1'
-    exact ⟨h1, by exact_mod_cast hle, hk1, hdens⟩
+    have h0 : 0 ≤ logb 2 ((σ : ℝ) ^ k / n k) := le_trans (by positivity) hdens
+    have hle : n k ≤ σ ^ k := by
+      rw [Real.logb_nonneg_iff one_lt_two (by positivity), one_le_div (by linarith)] at h0
+      exact_mod_cast h0
+    exact ⟨h1, hle, hk1, hdens,
+      le_trans (mul_nonneg (Nat.cast_nonneg _) h0) (membershipBound_bounds hle).1⟩
   refine ⟨IsBigO.of_bound (s + logb 2 (exp 1)) ?_, IsBigO.of_bound (2 / (ε * s)) ?_⟩
-  · filter_upwards [dens] with k ⟨h1, h2, h3, h4⟩
+  · filter_upwards [dens] with k ⟨h1, h2, h3, h4, hL0⟩
     obtain ⟨hlo, hhi⟩ := membershipBound_bounds h2
     obtain ⟨-, hd⟩ := logb_density_bounds h1 h2
     have hn0 : (0 : ℝ) ≤ n k := Nat.cast_nonneg _
     have hk : (1 : ℝ) ≤ k := by exact_mod_cast h3
-    have hεs : 0 < ε * s := by positivity
-    have hd0 : 0 ≤ logb 2 ((σ : ℝ) ^ k / n k) := le_trans (by positivity) h4
-    have hL0 : 0 ≤ membershipBound σ (n k) k := le_trans (mul_nonneg hn0 hd0) hlo
     rw [Real.norm_of_nonneg hL0, Real.norm_of_nonneg (by positivity)]
     nlinarith
-  · filter_upwards [dens] with k ⟨h1, h2, h3, h4⟩
+  · filter_upwards [dens] with k ⟨h1, h2, h3, h4, hL0⟩
     obtain ⟨hlo, -⟩ := membershipBound_bounds h2
     have hn0 : (0 : ℝ) ≤ n k := Nat.cast_nonneg _
-    have hεs : 0 < ε * s := by positivity
-    have hd0 : 0 ≤ logb 2 ((σ : ℝ) ^ k / n k) := le_trans (by positivity) h4
-    have hL0 : 0 ≤ membershipBound σ (n k) k := le_trans (mul_nonneg hn0 hd0) hlo
     rw [Real.norm_of_nonneg hL0, Real.norm_of_nonneg (by positivity), div_mul_eq_mul_div,
       le_div_iff₀ hεs]
     nlinarith
@@ -662,25 +626,11 @@ private theorem isTreeSet_union {a t : α} (hat : a ≠ t) {ℓ i : ℕ} (hi : i
     have h2 := hYlev x hxY
     omega
   have htop : topLevel t ℓ (i + 1) (S ∪ Y) = Y := by
-    ext x
-    simp only [topLevel, mem_filter, mem_union]
-    constructor
-    · rintro ⟨hx | hx, hlev⟩
-      · have := hSlev x hx
-        omega
-      · exact hx
-    · intro hx
-      exact ⟨Or.inr hx, hYlev x hx⟩
+    rw [topLevel, filter_union, filter_true_of_mem hYlev,
+      filter_false_of_mem fun x hx => (Nat.lt_succ_of_le (hSlev x hx)).ne, empty_union]
   have hlow : (S ∪ Y).filter (fun x => treeLevel t ℓ x ≤ i) = S := by
-    ext x
-    simp only [mem_filter, mem_union]
-    constructor
-    · rintro ⟨hx | hx, hlev⟩
-      · exact hx
-      · have := hYlev x hx
-        omega
-    · intro hx
-      exact ⟨Or.inl hx, hSlev x hx⟩
+    rw [filter_union, filter_true_of_mem hSlev,
+      filter_false_of_mem fun x hx => by rw [hYlev x hx]; omega, union_empty]
   refine ⟨⟨?_, ?_, ?_⟩, htop, hlow⟩
   · intro x hx
     rcases mem_union.mp hx with hx | hx
@@ -771,15 +721,11 @@ private theorem separated_of_mem_treeChains {a t : α} (hat : a ≠ t) {ℓ : �
     by_cases hSS : S = S'
     · subst hSS
       have hYY : Y ≠ Y' := fun h => hne (by rw [h])
-      obtain ⟨v, hv⟩ : ∃ v, ¬(v ∈ Y ↔ v ∈ Y') := by
-        by_contra hcon
-        push Not at hcon
-        exact hYY (Finset.ext hcon)
+      obtain ⟨v, hv⟩ := not_forall.mp (mt Finset.ext hYY)
       have hvfwd : v ∈ (topLevel t ℓ i S).biUnion extForward := by
-        by_cases hvY : v ∈ Y
-        · exact (mem_powersetCard.mp hY).1 hvY
-        · have hvY' : v ∈ Y' := by tauto
-          exact (mem_powersetCard.mp hY').1 hvY'
+        rcases (by tauto : v ∈ Y ∨ v ∈ Y') with h | h
+        · exact (mem_powersetCard.mp hY).1 h
+        · exact (mem_powersetCard.mp hY').1 h
       have hvS : v ∉ S := fun h => by
         have h1 := hT.level_le hat hi'.le h
         have h2 := level_of_mem_fwd hat hi' hT hvfwd
@@ -853,6 +799,13 @@ private theorem two_mul_sq_add_le_four_pow (ℓ : ℕ) : 2 * ℓ ^ 2 + ℓ + 1 �
     rw [show 4 ^ (ℓ + 1) = 4 ^ ℓ * 4 from pow_succ 4 ℓ]
     omega
 
+/-- For `ε > 0` and a real `c`, some natural number `n ≥ 1` has `c ≤ ε n`. -/
+private theorem exists_one_le_and_le_mul {ε : ℝ} (hε : 0 < ε) (c : ℝ) :
+    ∃ n : ℕ, 1 ≤ n ∧ c ≤ ε * n := by
+  obtain ⟨n, hn⟩ := exists_nat_ge (c / ε)
+  rw [div_le_iff₀' hε] at hn
+  exact ⟨n + 1, by omega, by push_cast; linarith⟩
+
 /-- **Navigational lower bound `(c - ε) n`.** Let the alphabet have `4` letters, let
 `c = 8 - 3 log₂ 3 ≈ 3.245` and `ε > 0`. There is a `k` such that every navigational data
 structure for `k`-mers stores some nonempty set `S` of `n = |S|` `k`-mers in at least
@@ -874,19 +827,11 @@ theorem exists_le_length_of_isNavigationalStructure (hα : Fintype.card α = 4) 
         ∃ S ⊆ kmerUniverse α k, S.Nonempty ∧
           (navigationalConstant - ε) * S.card ≤ (const S).length := by
   obtain ⟨a, t, hat⟩ := Fintype.exists_pair_of_one_lt_card (by rw [hα]; norm_num)
-  set ℓ : ℕ := ⌈8 / ε⌉₊ + 1 with hℓ
-  have hℓ1 : 1 ≤ ℓ := by omega
-  have hεℓ : 8 ≤ ε * ℓ := by
-    have h1 := Nat.le_ceil (8 / ε)
-    have h2 : ((⌈8 / ε⌉₊ + 1 : ℕ) : ℝ) = ⌈8 / ε⌉₊ + 1 := by push_cast; ring
-    rw [div_le_iff₀ hε] at h1
-    rw [hℓ, h2]
-    nlinarith
+  obtain ⟨ℓ, hℓ1, hεℓ⟩ := exists_one_le_and_le_mul hε 8
   set m : ℕ := 4 ^ (ℓ - 1) with hm
   have hm1 : 1 ≤ m := Nat.one_le_pow _ _ (by norm_num)
   have h4m : 4 * m = 4 ^ ℓ := by
-    rw [hm, ← pow_succ']
-    congr 1
+    rw [hm, ← pow_succ', Nat.sub_add_cancel hℓ1]
   refine ⟨2 * ℓ, fun const neighb h => ?_⟩
   set F := treeChains a t ℓ ℓ with hFdef
   have hT : ∀ S ∈ F, IsTreeSet a t ℓ ℓ S := fun S hS =>
@@ -912,24 +857,12 @@ theorem exists_le_length_of_isNavigationalStructure (hα : Fintype.card α = 4) 
   have hlogB := Nat.logb_choose_four_mul_ge m
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm1
   have hlog4m : logb 2 (4 * (m : ℝ) + 1) ≤ 2 * ℓ + 1 := by
-    have h8 : 4 * (m : ℝ) + 1 ≤ (2 : ℝ) ^ (2 * ℓ + 1) := by
-      have : ((2 : ℕ) ^ (2 * ℓ + 1) : ℕ) = 2 * 4 ^ ℓ := by
-        rw [pow_succ, pow_mul]
-        norm_num
-        ring
-      have h' : (4 * (m : ℝ) + 1) ≤ ((2 * 4 ^ ℓ : ℕ) : ℝ) := by
-        push_cast
-        have : (4 : ℝ) * m = 4 ^ ℓ := by exact_mod_cast h4m
-        have h4 : (1 : ℝ) ≤ 4 ^ ℓ := one_le_pow₀ (by norm_num)
-        linarith
-      rw [← this] at h'
-      exact_mod_cast h'
-    calc logb 2 (4 * (m : ℝ) + 1) ≤ logb 2 ((2 : ℝ) ^ (2 * ℓ + 1)) :=
-          Real.logb_le_logb_of_le (by norm_num) (by positivity) h8
-      _ = 2 * ℓ + 1 := by
-          rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
-          push_cast
-          ring
+    have h4 : (4 : ℝ) * m = 4 ^ ℓ := by exact_mod_cast h4m
+    have h1 : (1 : ℝ) ≤ 4 ^ ℓ := one_le_pow₀ (by norm_num)
+    have h8 : 4 * (m : ℝ) + 1 ≤ 2 ^ (2 * ℓ + 1) := by
+      rw [pow_succ, pow_mul, show (2 : ℝ) ^ 2 = 4 by norm_num]
+      linarith
+    exact_mod_cast logb_two_le_of_le_two_pow (by positivity) h8
   have hc4 : navigationalConstant ≤ 4 := by
     have := logb_two_three_bounds.1
     rw [navigationalConstant]
@@ -945,15 +878,9 @@ theorem exists_le_length_of_isNavigationalStructure (hα : Fintype.card α = 4) 
     have hℓ0 : (0 : ℝ) ≤ ℓ := Nat.cast_nonneg _
     nlinarith
   have hF : (2 : ℝ) ^ ((navigationalConstant - ε) * ((m * (ℓ + 1) : ℕ) : ℝ) + 1) ≤ F.card := by
-    rw [hcardF]
-    calc (2 : ℝ) ^ ((navigationalConstant - ε) * ((m * (ℓ + 1) : ℕ) : ℝ) + 1)
-        ≤ (2 : ℝ) ^ (logb 2 B * ℓ) :=
-          Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp
-      _ = ((B ^ ℓ : ℕ) : ℝ) := by
-          rw [Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) hBpos,
-            Real.rpow_natCast]
-          push_cast
-          ring
+    rw [hcardF, Nat.cast_pow, ← Real.le_logb_iff_rpow_le one_lt_two (pow_pos hBpos ℓ),
+      Real.logb_pow, mul_comm (ℓ : ℝ)]
+    exact hexp
   obtain ⟨S, hS, hlen⟩ := exists_le_length_of_navSeparated hcorr hsep hF
   refine ⟨S, hsub S hS, ?_, ?_⟩
   · rw [← card_pos, hcardS S hS]
@@ -996,6 +923,21 @@ representation of de Bruijn graphs*, J. Comput. Biol. 22(5) (2015) 336–352
 def IsLinear (k : ℕ) (S : Finset (List α)) : Prop :=
   ∃ x : List α, (kmers (k - 1) x).Nodup ∧ S = (kmers k x).toFinset
 
+omit [DecidableEq α] in
+/-- If the elements of `S` are `w 0, …, w (n - 1)` and, for a `j < n`, the property `P` holds at
+`w i` with `i < n` exactly when `i = j`, then exactly one element of `S` has the property `P`. -/
+private theorem card_filter_eq_one_of_iff {S : Finset (List α)} {P : List α → Prop}
+    [DecidablePred P] {w : ℕ → List α} {n j : ℕ} (hS : ∀ v, v ∈ S ↔ ∃ i, i < n ∧ v = w i)
+    (hj : j < n) (hP : ∀ i, i < n → (P (w i) ↔ i = j)) : (S.filter P).card = 1 := by
+  refine card_eq_one.mpr ⟨w j, ?_⟩
+  ext v
+  simp only [mem_filter, mem_singleton, hS]
+  constructor
+  · rintro ⟨⟨i, hi, rfl⟩, h⟩
+    rw [(hP i hi).mp h]
+  · rintro rfl
+    exact ⟨⟨j, hj, rfl⟩, (hP j hj).mpr rfl⟩
+
 /-- **A linear set is a single unitig.** Let `k ≥ 1` and let `S` be a nonempty linear set of
 `k`-mers (`IsLinear k S`). Then the node-centric de Bruijn graph of `S` (the base
 `CompactedDeBruijn.deBruijnAdj`) is a single unitig: some unitig `p` of the graph
@@ -1031,16 +973,9 @@ theorem IsLinear.exists_isUnitig {k : ℕ} (hk : 1 ≤ k) {S : Finset (List α)}
   have hdrop : ∀ i, i < n → ((x.drop i).take (j + 1)).dropLast = (x.drop i).take j := by
     intro i hi
     rw [List.dropLast_take (by simp; omega), Nat.add_sub_cancel]
-  have htail : ∀ i, i < n → ((x.drop i).take (j + 1)).tail = (x.drop (i + 1)).take j := by
-    intro i hi
-    obtain ⟨c, r, hcr⟩ : ∃ c r, x.drop i = c :: r := by
-      cases h : x.drop i with
-      | nil =>
-        have := congrArg List.length h
-        simp at this
-        omega
-      | cons c r => exact ⟨c, r, rfl⟩
-    rw [hcr, List.take_succ_cons, List.tail_cons, ← List.tail_drop, hcr, List.tail_cons]
+  have htail : ∀ i, ((x.drop i).take (j + 1)).tail = (x.drop (i + 1)).take j := by
+    intro i
+    rw [← List.drop_one, List.drop_take, List.drop_drop, Nat.add_sub_cancel]
   have hmem : ∀ v, v ∈ (kmers (j + 1) x).toFinset ↔ ∃ i, i < n ∧ v = (x.drop i).take (j + 1) := by
     intro v
     simp only [List.mem_toFinset, kmers, List.mem_map, List.mem_range]
@@ -1054,7 +989,7 @@ theorem IsLinear.exists_isUnitig {k : ℕ} (hk : 1 ≤ k) {S : Finset (List α)}
         ((x.drop i').take (j + 1)) ↔ i' = i + 1) := by
     intro i i' hi hi'
     simp only [deBruijnAdj, kmerEdge]
-    rw [htail i hi, hdrop i' hi']
+    rw [htail i, hdrop i' hi']
     constructor
     · rintro ⟨-, -, h⟩
       exact (hW _ _ (by omega) (by omega) h).symm
@@ -1063,30 +998,12 @@ theorem IsLinear.exists_isUnitig {k : ℕ} (hk : 1 ≤ k) {S : Finset (List α)}
   have hout : ∀ i, i + 1 < n →
       outDeg (kmers (j + 1) x).toFinset ((x.drop i).take (j + 1)) = 1 := by
     intro i hi
-    rw [outDeg, card_eq_one]
-    refine ⟨(x.drop (i + 1)).take (j + 1), ?_⟩
-    ext v
-    simp only [mem_filter, mem_singleton]
-    constructor
-    · rintro ⟨hv, hav⟩
-      obtain ⟨i', hi', rfl⟩ := (hmem v).mp hv
-      rw [(hadj i i' (by omega) hi').mp hav]
-    · rintro rfl
-      exact ⟨(hmem _).mpr ⟨i + 1, hi, rfl⟩, (hadj i (i + 1) (by omega) hi).mpr rfl⟩
+    exact card_filter_eq_one_of_iff hmem hi fun i' hi' => hadj i i' (by omega) hi'
   have hin : ∀ i, i + 1 < n →
       inDeg (kmers (j + 1) x).toFinset ((x.drop (i + 1)).take (j + 1)) = 1 := by
     intro i hi
-    rw [inDeg, card_eq_one]
-    refine ⟨(x.drop i).take (j + 1), ?_⟩
-    ext v
-    simp only [mem_filter, mem_singleton]
-    constructor
-    · rintro ⟨hv, hav⟩
-      obtain ⟨i', hi', rfl⟩ := (hmem v).mp hv
-      have := (hadj i' (i + 1) hi' hi).mp hav
-      rw [show i' = i by omega]
-    · rintro rfl
-      exact ⟨(hmem _).mpr ⟨i, by omega, rfl⟩, (hadj i (i + 1) (by omega) hi).mpr rfl⟩
+    exact card_filter_eq_one_of_iff (j := i) hmem (by omega) fun i' hi' =>
+      (hadj i' (i + 1) hi' hi).trans (by omega)
   have hpnb : IsNonBranching (kmers (j + 1) x).toFinset (kmers (j + 1) x) := by
     refine ⟨?_, fun v hv => List.mem_toFinset.mpr hv, ?_, ?_⟩
     · intro h
@@ -1298,41 +1215,19 @@ theorem exists_log_le_length_of_isLinearNavigationalStructure (hα : 2 ≤ Finty
     ∃ S ⊆ kmerUniverse α (n + 1), IsLinear (n + 1) S ∧ S.card = n ∧
       Nat.log 2 (Fintype.card α ^ (n - 1)) ≤ (const S).length := by
   obtain ⟨a, t, hat⟩ := Fintype.exists_pair_of_one_lt_card (α := α) (by omega)
-  set F := (kmerUniverse α (n - 1)).image (linSet a t n) with hF
-  have hsep : ∀ y ∈ kmerUniverse α (n - 1), ∀ y' ∈ kmerUniverse α (n - 1), y ≠ y' →
-      NavSeparated (linSet a t n y) (linSet a t n y') := by
-    intro y hy y' hy' hne
-    obtain ⟨u, hu, hu', v, hv, hvv⟩ :=
-      separated_linSet hat (mem_kmerUniverse.mp hy) (mem_kmerUniverse.mp hy') hne
-    exact ⟨u, hu, hu', v, mem_union_left _ hv, hvv⟩
-  have hinjy : Set.InjOn (linSet a t n) (kmerUniverse α (n - 1) : Set (List α)) := by
+  have hinj : Set.InjOn (fun y => const (linSet a t n y)) (kmerUniverse α (n - 1)) := by
     intro y hy y' hy' heq
+    have hy := mem_kmerUniverse.mp hy
+    have hy' := mem_kmerUniverse.mp hy'
     by_contra hne
-    obtain ⟨-, -, -, v, -, hv⟩ := hsep y hy y' hy' hne
-    exact hv (by rw [heq])
-  have hcardF : F.card = Fintype.card α ^ (n - 1) := by
-    rw [hF, card_image_of_injOn hinjy, card_kmerUniverse]
-  have hcorr : ∀ y ∈ kmerUniverse α (n - 1), ∀ x ∈ linSet a t n y,
-      neighb (const (linSet a t n y)) x = extensions x ∩ linSet a t n y := fun y hy =>
-    h _ (isLinear_linSet hat hn (mem_kmerUniverse.mp hy))
-  have hinj : Set.InjOn const (F : Set (Finset (List α))) := by
-    intro S hS S' hS' heq
-    obtain ⟨y, hy, rfl⟩ := mem_image.mp hS
-    obtain ⟨y', hy', rfl⟩ := mem_image.mp hS'
-    by_contra hne
-    have hyy : y ≠ y' := fun h' => hne (by rw [h'])
-    exact const_ne_of_navSeparated (hcorr y hy) (hcorr y' hy') (hsep y hy y' hy' hyy) heq
-  by_contra hcon
-  push Not at hcon
-  have hlen : ∀ S ∈ F, (const S).length < Nat.log 2 (Fintype.card α ^ (n - 1)) := by
-    intro S hS
-    obtain ⟨y, hy, rfl⟩ := mem_image.mp hS
-    have hy' := mem_kmerUniverse.mp hy
-    exact hcon _ (linSet_subset hy') (isLinear_linSet hat hn hy') (card_linSet hat hy')
-  have hlt := card_lt_two_pow_of_injOn hinj hlen
-  rw [hcardF] at hlt
-  have hpos : Fintype.card α ^ (n - 1) ≠ 0 := pow_ne_zero _ (by omega)
-  exact absurd (Nat.pow_log_le_self 2 hpos) (not_le.mpr hlt)
+    obtain ⟨u, hu, hu', v, hv, hvv⟩ := separated_linSet hat hy hy' hne
+    exact const_ne_of_navSeparated (h _ (isLinear_linSet hat hn hy))
+      (h _ (isLinear_linSet hat hn hy')) ⟨u, hu, hu', v, mem_union_left _ hv, hvv⟩ heq
+  obtain ⟨y, hy, hlen⟩ := exists_log_card_le_length_of_injOn hinj
+    (card_pos.mp (by rw [card_kmerUniverse]; exact Nat.pow_pos (by omega)))
+  rw [card_kmerUniverse] at hlen
+  have hy := mem_kmerUniverse.mp hy
+  exact ⟨_, linSet_subset hy, isLinear_linSet hat hn hy, card_linSet hat hy, hlen⟩
 
 /-- **Linear sets need `2n - 2` bits (`σ = 4`).** Over a `4`-letter alphabet and for `n ≥ 1`,
 every navigational data structure for linear sets of `(n + 1)`-mers stores some linear set of
@@ -1371,14 +1266,7 @@ theorem exists_le_length_of_isLinearNavigationalStructure (hα : Fintype.card α
   -- Take `k = n + 1` with `n ε ≥ 1` in
   -- `exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure`; the source builds its
   -- witnesses with `k` logarithmic in `n` instead, by a counting argument.
-  set n : ℕ := ⌈1 / ε⌉₊ + 1 with hn
-  have hn1 : 1 ≤ n := by omega
-  have hnε : 1 ≤ n * ε := by
-    have h1 := Nat.le_ceil (1 / ε)
-    rw [div_le_iff₀ hε] at h1
-    have h2 : (n : ℝ) = ⌈1 / ε⌉₊ + 1 := by rw [hn]; push_cast; ring
-    rw [h2]
-    nlinarith
+  obtain ⟨n, hn1, hnε⟩ := exists_one_le_and_le_mul hε 1
   refine ⟨n, n + 1, hn1, fun const neighb h => ?_⟩
   obtain ⟨S, hS, hlin, hcard, hlen⟩ :=
     exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure hα hn1 h

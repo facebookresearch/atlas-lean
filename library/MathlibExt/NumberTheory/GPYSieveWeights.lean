@@ -91,13 +91,17 @@ let $R \ge 2$ be a real truncation level, and let $\ell \in \mathbb{Z}_{\ge 0}$ 
 number) be an integer smoothing parameter. For $n \in \mathbb{Z}$ write
 $P_{\mathcal{H}}(n) := \prod_{i=1}^k (n + h_i)$ (`gpyTupleProduct`). The GPY one-dimensional
 Selberg sieve divisor weights are, for $d \in \mathbb{Z}_{\ge 1}$ (a positive natural number),
+
 $$\lambda_d := \begin{cases} \dfrac{\mu(d)}{(k + \ell)!}
 \left(\log \dfrac{R}{d}\right)^{k + \ell} & \text{if } d \le R, \\ 0 & \text{if } d > R,
 \end{cases}$$
+
 where $\mu$ is the Möbius function, and the corresponding nonnegative GPY detection weights
 are
+
 $$\Lambda_R(n; \mathcal{H}, \ell) := \sum_{d \mid P_{\mathcal{H}}(n)} \lambda_d,
 \qquad w_n := \bigl(\Lambda_R(n; \mathcal{H}, \ell)\bigr)^2 \ge 0.$$
+
 The bundled data is the triple $d \mapsto \lambda_d$, $n \mapsto \Lambda_R(n)$,
 $n \mapsto w_n$; nonnegativity of $w_n$ follows from the square. The coefficient equation is
 stated only for $0 < d$; the bundled coefficient function is indexed by $\mathbb{N}$ with the

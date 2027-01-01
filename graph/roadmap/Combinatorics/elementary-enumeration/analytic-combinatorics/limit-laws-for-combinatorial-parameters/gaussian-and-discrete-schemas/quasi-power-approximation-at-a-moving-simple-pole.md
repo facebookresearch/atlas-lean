@@ -10,7 +10,7 @@ None.
 
 ## Proof depends on
 
-- [Uniform extraction at a moving simple pole](moving-pole-coefficients.md)
+- [Uniform coefficient extraction at a moving simple pole](uniform-coefficient-extraction-at-a-moving-simple-pole.md)
 
 ## Proof outline
 

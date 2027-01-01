@@ -12,13 +12,7 @@ matrix $X$ with every row and column sum equal to one and $AX=XB$.
 
 ## Proof depends on
 
-- The permutation-matrix description of isomorphisms and of integral doubly stochastic matrices.
-
-## Expansion
-
-Identify the permutation represented by the integer matrix using the convention for
-permutation matrices in §3, p. 6. Check the matrix equation against preservation of adjacency
-in both directions.
+- [Permutation Norm Characterization](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/stochastic-and-doubly-stochastic-matrices/exists-perm-eq-ite-iff-sum-abs-sub-sqrt.md): a doubly stochastic matrix with entries zero and one is a permutation matrix.
 
 ## Sources
 

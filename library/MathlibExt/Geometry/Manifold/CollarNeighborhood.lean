@@ -121,31 +121,6 @@ private theorem collarChartMap_isOpenEmbedding {n : ℕ} {M : Type*} [Topologica
       ((collarModelMap_isOpenEmbedding n r).restrictPreimage e.target))
   exact h
 
-/-- Every boundary point in an arbitrary atlas chart lies on its zero-coordinate face. -/
-private theorem collarBoundaryCoordZeroOfChart
-    {n : ℕ} [NeZero n]
-    {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace n) M]
-    [IsManifold (𝓡∂ n) (⊤ : ℕ∞) M]
-    {e : OpenPartialHomeomorph M (EuclideanHalfSpace n)}
-    (he : e ∈ atlas (EuclideanHalfSpace n) M) {x : M} (hx : x ∈ e.source)
-    (hxb : x ∈ ModelWithCorners.boundary (I := 𝓡∂ n) M) :
-    (e x).val 0 = 0 := by
-  change (𝓡∂ n).IsBoundaryPoint x at hxb
-  have hfront : e.extend (𝓡∂ n) x ∈ frontier (e.extend (𝓡∂ n)).target :=
-    ((𝓡∂ n).isBoundaryPoint_iff_of_mem_atlas (n := (⊤ : ℕ∞)) (by simp) he hx).mp hxb
-  have htarget : e.extend (𝓡∂ n) x ∈ (e.extend (𝓡∂ n)).target :=
-    (e.extend (𝓡∂ n)).map_source (by simpa [e.extend_source] using hx)
-  have hnint : e.extend (𝓡∂ n) x ∉ interior (e.extend (𝓡∂ n)).target :=
-    (mem_frontier_iff_notMem_interior htarget).mp hfront
-  have hnint' : e.extend (𝓡∂ n) x ∉ interior (range (𝓡∂ n)) := by
-    rwa [(e.extend_target_eventuallyEqSet (I := 𝓡∂ n) hx).mem_interior_iff] at hnint
-  have hrange : e.extend (𝓡∂ n) x ∈ range (𝓡∂ n) :=
-    e.extend_target_subset_range htarget
-  have hfront' : e.extend (𝓡∂ n) x ∈ frontier (range (𝓡∂ n)) :=
-    (mem_frontier_iff_notMem_interior hrange).mpr hnint'
-  rw [frontier_range_modelWithCornersEuclideanHalfSpace, e.extend_coe] at hfront'
-  simpa using hfront'.symm
-
 /-- In any atlas chart, the boundary is exactly the zero-coordinate face. -/
 private theorem collarMemBoundaryIffCoordZeroOfChart
     {n : ℕ} [NeZero n]
@@ -154,26 +129,26 @@ private theorem collarMemBoundaryIffCoordZeroOfChart
     {e : OpenPartialHomeomorph M (EuclideanHalfSpace n)}
     (he : e ∈ atlas (EuclideanHalfSpace n) M) {x : M} (hx : x ∈ e.source) :
     x ∈ ModelWithCorners.boundary (I := 𝓡∂ n) M ↔ (e x).val 0 = 0 := by
-  constructor
-  · exact collarBoundaryCoordZeroOfChart he hx
-  · intro hz
-    apply ((𝓡∂ n).isBoundaryPoint_iff_of_mem_atlas
-      (n := (⊤ : ℕ∞)) (by simp) he hx).mpr
-    have htarget : e.extend (𝓡∂ n) x ∈ (e.extend (𝓡∂ n)).target :=
-      (e.extend (𝓡∂ n)).map_source (by simpa [e.extend_source] using hx)
-    have hrange : e.extend (𝓡∂ n) x ∈ range (𝓡∂ n) :=
-      e.extend_target_subset_range htarget
-    have hfront : e.extend (𝓡∂ n) x ∈ frontier (range (𝓡∂ n)) := by
-      rw [frontier_range_modelWithCornersEuclideanHalfSpace, e.extend_coe]
-      simpa using hz.symm
-    have hnintRange : e.extend (𝓡∂ n) x ∉ interior (range (𝓡∂ n)) :=
-      (mem_frontier_iff_notMem_interior hrange).mp hfront
-    have hnintTarget :
-        e.extend (𝓡∂ n) x ∉ interior (e.extend (𝓡∂ n)).target := by
-      intro hint
-      exact hnintRange
-        ((e.extend_target_eventuallyEqSet (I := 𝓡∂ n) hx).mem_interior_iff.mp hint)
-    exact (mem_frontier_iff_notMem_interior htarget).mpr hnintTarget
+  change (𝓡∂ n).IsBoundaryPoint x ↔ _
+  have htarget : e.extend (𝓡∂ n) x ∈ (e.extend (𝓡∂ n)).target :=
+    (e.extend (𝓡∂ n)).map_source (by simpa [e.extend_source] using hx)
+  rw [(𝓡∂ n).isBoundaryPoint_iff_of_mem_atlas (n := (⊤ : ℕ∞)) (by simp) he hx,
+    mem_frontier_iff_notMem_interior htarget,
+    (e.extend_target_eventuallyEqSet (I := 𝓡∂ n) hx).mem_interior_iff,
+    ← mem_frontier_iff_notMem_interior (e.extend_target_subset_range htarget),
+    frontier_range_modelWithCornersEuclideanHalfSpace, e.extend_coe]
+  exact eq_comm
+
+/-- Every boundary point in an arbitrary atlas chart lies on its zero-coordinate face. -/
+private theorem collarBoundaryCoordZeroOfChart
+    {n : ℕ} [NeZero n]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace n) M]
+    [IsManifold (𝓡∂ n) (⊤ : ℕ∞) M]
+    {e : OpenPartialHomeomorph M (EuclideanHalfSpace n)}
+    (he : e ∈ atlas (EuclideanHalfSpace n) M) {x : M} (hx : x ∈ e.source)
+    (hxb : x ∈ ModelWithCorners.boundary (I := 𝓡∂ n) M) :
+    (e x).val 0 = 0 :=
+  (collarMemBoundaryIffCoordZeroOfChart he hx).mp hxb
 
 /-- The normal-cylinder part of a chart target is open in the model cylinder. -/
 private theorem collarChartDomain_isOpen
@@ -531,48 +506,17 @@ private def collarNegativeIntervalInclusion :
     Set.Ico (-2 : ℝ) 0 → Set.Ico (-2 : ℝ) 1 :=
   Set.inclusion fun _ hx ↦ ⟨hx.1, hx.2.trans (by norm_num)⟩
 
-private theorem collarNegativeIntervalInclusion_isOpenEmbedding :
-    Topology.IsOpenEmbedding collarNegativeIntervalInclusion := by
-  refine Topology.IsOpenEmbedding.inclusion
-    (show Set.Ico (-2 : ℝ) 0 ⊆ Set.Ico (-2 : ℝ) 1 from
-      fun _ hx ↦ ⟨hx.1, hx.2.trans (by norm_num)⟩) ?_
-  have h : (Subtype.val : Set.Ico (-2 : ℝ) 1 → ℝ) ⁻¹' Set.Ico (-2 : ℝ) 0 =
-      {x | x.val < 0} := by
-    ext x
-    exact and_iff_right x.property.1
-  rw [h]
-  exact isOpen_lt (continuous_subtype_val) continuous_const
-
 private def collarPositiveIntervalInclusion :
     Set.Ioo (0 : ℝ) 1 → Set.Ico (0 : ℝ) 1 :=
   Set.inclusion fun _ hx ↦ ⟨hx.1.le, hx.2⟩
 
 private theorem collarPositiveIntervalInclusion_isOpenEmbedding :
-    Topology.IsOpenEmbedding collarPositiveIntervalInclusion := by
-  refine Topology.IsOpenEmbedding.inclusion
-    (show Set.Ioo (0 : ℝ) 1 ⊆ Set.Ico (0 : ℝ) 1 from fun _ hx ↦ ⟨hx.1.le, hx.2⟩) ?_
-  have h : (Subtype.val : Set.Ico (0 : ℝ) 1 → ℝ) ⁻¹' Set.Ioo (0 : ℝ) 1 =
-      {x | 0 < x.val} := by
-    ext x
-    exact and_iff_left x.property.2
-  rw [h]
-  exact isOpen_lt continuous_const continuous_subtype_val
+    Topology.IsOpenEmbedding collarPositiveIntervalInclusion :=
+  .inclusion Ioo_subset_Ico_self (isOpen_Ioo.preimage continuous_subtype_val)
 
 private def collarPositiveExtendedIntervalInclusion :
     Set.Ioo (0 : ℝ) 1 → Set.Ico (-2 : ℝ) 1 :=
   Set.inclusion fun _ hx ↦ ⟨le_trans (by norm_num) hx.1.le, hx.2⟩
-
-private theorem collarPositiveExtendedIntervalInclusion_isOpenEmbedding :
-    Topology.IsOpenEmbedding collarPositiveExtendedIntervalInclusion := by
-  refine Topology.IsOpenEmbedding.inclusion
-    (show Set.Ioo (0 : ℝ) 1 ⊆ Set.Ico (-2 : ℝ) 1 from
-      fun _ hx ↦ ⟨le_trans (by norm_num) hx.1.le, hx.2⟩) ?_
-  have h : (Subtype.val : Set.Ico (-2 : ℝ) 1 → ℝ) ⁻¹' Set.Ioo (0 : ℝ) 1 =
-      {x | 0 < x.val} := by
-    ext x
-    exact and_iff_left x.property.2
-  rw [h]
-  exact isOpen_lt continuous_const continuous_subtype_val
 
 private structure collarLocalData
     (X : Type*) [TopologicalSpace X] (A : Set X) where
@@ -910,41 +854,33 @@ private theorem collarExtendedChart_continuous
         simp [hz]
       rw [hmin, hmax, d.map_zero z.1]
 
+/-- Given local collar data on a subset $A$ of a topological space, let $a$ lie in the
+carrier and $s \in [-2,1)$. The first coordinate of the extended chart at $(a,s)$ belongs
+to $A$ exactly when $s \le 0$. -/
+private theorem collarExtendedChart_fst_mem_iff
+    {X : Type*} [instX : TopologicalSpace X] {A : Set X} (d : collarLocalData X A)
+    (z : d.carrier × Set.Ico (-2 : ℝ) 1) :
+    (collarExtendedChart d z).val.1 ∈ A ↔ z.2.val ≤ 0 := by
+  rcases le_or_gt z.2.val 0 with hz | hz
+  · rw [collarExtendedChart_val_of_nonpos d z hz]
+    exact iff_of_true z.1.val.property hz
+  · rw [collarExtendedChart_val_of_pos d z hz]
+    exact iff_of_false (d.map_not_mem _ hz) hz.not_ge
+
 private theorem collarExtendedChart_injective
     {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
     Function.Injective (collarExtendedChart d) := by
   intro z w hzw
-  by_cases hz : z.2.val ≤ 0 <;> by_cases hw : w.2.val ≤ 0
-  · have hval := congrArg Subtype.val hzw
-    rw [collarExtendedChart_val_of_nonpos d z hz,
-      collarExtendedChart_val_of_nonpos d w hw] at hval
-    apply Prod.ext
-    · apply Subtype.ext
-      apply Subtype.ext
-      exact congrArg Prod.fst hval
-    · apply Subtype.ext
-      exact congrArg Prod.snd hval
-  · have hw' : 0 < w.2.val := lt_of_not_ge hw
-    have hval := congrArg Subtype.val hzw
-    rw [collarExtendedChart_val_of_nonpos d z hz,
-      collarExtendedChart_val_of_pos d w hw'] at hval
-    have hfst : z.1.val.val =
-        d.map (w.1, ⟨w.2.val, hw'.le, w.2.property.2⟩) := congrArg Prod.fst hval
-    have hmem : d.map (w.1, ⟨w.2.val, hw'.le, w.2.property.2⟩) ∈ A := by
-      exact (congrArg (fun x : X ↦ x ∈ A) hfst).mp z.1.val.property
-    exact (d.map_not_mem _ hw' hmem).elim
-  · have hz' : 0 < z.2.val := lt_of_not_ge hz
-    have hval := congrArg Subtype.val hzw
-    rw [collarExtendedChart_val_of_pos d z hz',
-      collarExtendedChart_val_of_nonpos d w hw] at hval
-    have hfst : d.map (z.1, ⟨z.2.val, hz'.le, z.2.property.2⟩) =
-        w.1.val.val := congrArg Prod.fst hval
-    have hmem : d.map (z.1, ⟨z.2.val, hz'.le, z.2.property.2⟩) ∈ A := by
-      exact (congrArg (fun x : X ↦ x ∈ A) hfst).mpr w.1.val.property
-    exact (d.map_not_mem _ hz' hmem).elim
-  · have hz' : 0 < z.2.val := lt_of_not_ge hz
-    have hw' : 0 < w.2.val := lt_of_not_ge hw
-    have hval := congrArg Subtype.val hzw
+  have hsign : z.2.val ≤ 0 ↔ w.2.val ≤ 0 := by
+    rw [← collarExtendedChart_fst_mem_iff d z, ← collarExtendedChart_fst_mem_iff d w, hzw]
+  have hval := congrArg Subtype.val hzw
+  by_cases hz : z.2.val ≤ 0
+  · rw [collarExtendedChart_val_of_nonpos d z hz,
+      collarExtendedChart_val_of_nonpos d w (hsign.mp hz)] at hval
+    exact Prod.ext (Subtype.ext (Subtype.ext (congrArg Prod.fst hval)))
+      (Subtype.ext (congrArg Prod.snd hval))
+  · have hz' := lt_of_not_ge hz
+    have hw' := lt_of_not_ge (mt hsign.mpr hz)
     rw [collarExtendedChart_val_of_pos d z hz',
       collarExtendedChart_val_of_pos d w hw'] at hval
     have hmap := d.isOpenEmbedding_map.injective (congrArg Prod.fst hval)
@@ -958,21 +894,10 @@ private def collarExtendedNegativeInclusion
     d.carrier × Set.Ico (-2 : ℝ) 0 → d.carrier × Set.Ico (-2 : ℝ) 1 :=
   Prod.map id collarNegativeIntervalInclusion
 
-private theorem collarExtendedNegativeInclusion_isOpenEmbedding
-    {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
-    Topology.IsOpenEmbedding (collarExtendedNegativeInclusion d) := by
-  exact Topology.IsOpenEmbedding.id.prodMap collarNegativeIntervalInclusion_isOpenEmbedding
-
 private def collarExtendedPositiveInclusion
     {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
     d.carrier × Set.Ioo (0 : ℝ) 1 → d.carrier × Set.Ico (-2 : ℝ) 1 :=
   Prod.map id collarPositiveExtendedIntervalInclusion
-
-private theorem collarExtendedPositiveInclusion_isOpenEmbedding
-    {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
-    Topology.IsOpenEmbedding (collarExtendedPositiveInclusion d) := by
-  exact Topology.IsOpenEmbedding.id.prodMap
-    collarPositiveExtendedIntervalInclusion_isOpenEmbedding
 
 private def collarExtendedNegativePart
     {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
@@ -985,22 +910,14 @@ private theorem collarExtendedNegativePart_isOpenEmbedding
   exact collarExternalNegativeMap_isOpenEmbedding.comp
     (d.isOpen_carrier.isOpenEmbedding_subtypeVal.prodMap Topology.IsOpenEmbedding.id)
 
-private theorem collarExtendedChart_negative
-    {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A)
-    (z : d.carrier × Set.Ico (-2 : ℝ) 0) :
-    collarExtendedChart d (z.1, collarNegativeIntervalInclusion z.2) =
-      collarExtendedNegativePart d z := by
-  apply Subtype.ext
-  rw [collarExtendedChart_val_of_nonpos]
-  · rfl
-  · exact z.2.property.2.le
-
 private theorem collarExtendedChart_comp_negative
     {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
     collarExtendedChart d ∘ collarExtendedNegativeInclusion d =
       collarExtendedNegativePart d := by
   funext z
-  exact collarExtendedChart_negative d z
+  apply Subtype.ext
+  rw [Function.comp_apply, collarExtendedChart_val_of_nonpos d _ z.2.property.2.le]
+  rfl
 
 private def collarLocalPositiveMap
     {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
@@ -1029,83 +946,26 @@ private theorem collarExtendedPositivePart_isOpenEmbedding
   exact (collarExternalInteriorMap_isOpenEmbedding hA).comp
     (collarLocalPositiveMap_isOpenEmbedding hA d)
 
-private theorem collarExtendedChart_positive
-    {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A)
-    (z : d.carrier × Set.Ioo (0 : ℝ) 1) :
-    collarExtendedChart d
-      (z.1, ⟨z.2.val, (le_trans (by norm_num) z.2.property.1.le), z.2.property.2⟩) =
-      collarExtendedPositivePart d z := by
-  apply Subtype.ext
-  rw [collarExtendedChart_val_of_pos]
-  · rfl
-  · exact z.2.property.1
-
 private theorem collarExtendedChart_comp_positive
     {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A) :
     collarExtendedChart d ∘ collarExtendedPositiveInclusion d =
       collarExtendedPositivePart d := by
   funext z
-  exact collarExtendedChart_positive d z
+  apply Subtype.ext
+  rw [Function.comp_apply, collarExtendedChart_val_of_pos d _ z.2.property.1]
+  rfl
 
-private theorem collarExtendedChart_image_mem_nhds_of_neg
-    {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A)
-    {S : Set (d.carrier × Set.Ico (-2 : ℝ) 1)} (hS : IsOpen S)
-    {z : d.carrier × Set.Ico (-2 : ℝ) 1} (hzS : z ∈ S) (hz : z.2.val < 0) :
-    collarExtendedChart d '' S ∈ 𝓝 (collarExtendedChart d z) := by
-  let q : d.carrier × Set.Ico (-2 : ℝ) 0 :=
-    (z.1, ⟨z.2.val, z.2.property.1, hz⟩)
-  have hq : collarExtendedNegativeInclusion d q = z := by
-    apply Prod.ext
-    · rfl
-    · apply Subtype.ext
-      rfl
-  let T := collarExtendedNegativeInclusion d ⁻¹' S
-  have hT : IsOpen T := hS.preimage (collarExtendedNegativeInclusion_isOpenEmbedding d).continuous
-  have hqT : q ∈ T := by
-    change collarExtendedNegativeInclusion d q ∈ S
-    rwa [hq]
-  have hopen : IsOpen (collarExtendedNegativePart d '' T) :=
-    (collarExtendedNegativePart_isOpenEmbedding d).isOpenMap T hT
-  have hnhds : collarExtendedNegativePart d '' T ∈ 𝓝 (collarExtendedNegativePart d q) :=
-    hopen.mem_nhds ⟨q, hqT, rfl⟩
-  have hpoint : collarExtendedNegativePart d q = collarExtendedChart d z :=
-    (congrFun (collarExtendedChart_comp_negative d) q).symm.trans
-      (congrArg (collarExtendedChart d) hq)
-  rw [hpoint] at hnhds
-  apply mem_of_superset hnhds
-  rintro y ⟨w, hw, rfl⟩
-  exact ⟨collarExtendedNegativeInclusion d w, hw,
-    congrFun (collarExtendedChart_comp_negative d) w⟩
-
-private theorem collarExtendedChart_image_mem_nhds_of_pos
-    {X : Type*} [TopologicalSpace X] {A : Set X} (hA : IsClosed A)
-    (d : collarLocalData X A) {S : Set (d.carrier × Set.Ico (-2 : ℝ) 1)}
-    (hS : IsOpen S) {z : d.carrier × Set.Ico (-2 : ℝ) 1} (hzS : z ∈ S)
-    (hz : 0 < z.2.val) : collarExtendedChart d '' S ∈ 𝓝 (collarExtendedChart d z) := by
-  let q : d.carrier × Set.Ioo (0 : ℝ) 1 :=
-    (z.1, ⟨z.2.val, hz, z.2.property.2⟩)
-  have hq : collarExtendedPositiveInclusion d q = z := by
-    apply Prod.ext
-    · rfl
-    · apply Subtype.ext
-      rfl
-  let T := collarExtendedPositiveInclusion d ⁻¹' S
-  have hT : IsOpen T := hS.preimage (collarExtendedPositiveInclusion_isOpenEmbedding d).continuous
-  have hqT : q ∈ T := by
-    change collarExtendedPositiveInclusion d q ∈ S
-    rwa [hq]
-  have hopen : IsOpen (collarExtendedPositivePart d '' T) :=
-    (collarExtendedPositivePart_isOpenEmbedding hA d).isOpenMap T hT
-  have hnhds : collarExtendedPositivePart d '' T ∈ 𝓝 (collarExtendedPositivePart d q) :=
-    hopen.mem_nhds ⟨q, hqT, rfl⟩
-  have hpoint : collarExtendedPositivePart d q = collarExtendedChart d z :=
-    (congrFun (collarExtendedChart_comp_positive d) q).symm.trans
-      (congrArg (collarExtendedChart d) hq)
-  rw [hpoint] at hnhds
-  apply mem_of_superset hnhds
-  rintro y ⟨w, hw, rfl⟩
-  exact ⟨collarExtendedPositiveInclusion d w, hw,
-    congrFun (collarExtendedChart_comp_positive d) w⟩
+/-- For maps $i : Y \to X$ and $f : X \to Z$ of topological spaces, if $i$ is continuous
+and $f \circ i$ is open, then $f$ sends any neighborhood of $i(y)$, for $y \in Y$, to a
+neighborhood of $f(i(y))$. -/
+private theorem image_mem_nhds_of_open_comp
+    {X Y Z : Type*} [instX : TopologicalSpace X] [instY : TopologicalSpace Y]
+    [instZ : TopologicalSpace Z]
+    (i : Y → X) (hi : Continuous i) {f : X → Z} (ho : IsOpenMap (f ∘ i))
+    (y : Y) {S : Set X} (hS : S ∈ 𝓝 (i y)) : f '' S ∈ 𝓝 (f (i y)) := by
+  apply mem_of_superset (ho.image_mem_nhds (hi.continuousAt.preimage_mem_nhds hS))
+  rw [image_comp]
+  exact image_mono (image_preimage_subset i S)
 
 private theorem collarExtendedChart_image_mem_nhds_of_zero
     {X : Type*} [TopologicalSpace X] {A : Set X} (d : collarLocalData X A)
@@ -1191,9 +1051,21 @@ private theorem collarExtendedChart_isOpenMap
   rw [isOpen_iff_mem_nhds]
   rintro _ ⟨z, hzS, rfl⟩
   rcases lt_trichotomy z.2.val 0 with hz | hz | hz
-  · exact collarExtendedChart_image_mem_nhds_of_neg d hS hzS hz
+  · let q : d.carrier × Set.Ico (-2 : ℝ) 0 := (z.1, ⟨z.2.val, z.2.property.1, hz⟩)
+    refine image_mem_nhds_of_open_comp (collarExtendedNegativeInclusion d)
+      (continuous_id.prodMap (Topology.IsInducing.subtypeVal.continuous_iff.mpr
+        continuous_subtype_val))
+      (f := collarExtendedChart d) ?_ q (hS.mem_nhds hzS)
+    rw [collarExtendedChart_comp_negative]
+    exact (collarExtendedNegativePart_isOpenEmbedding d).isOpenMap
   · exact collarExtendedChart_image_mem_nhds_of_zero d hS hzS hz
-  · exact collarExtendedChart_image_mem_nhds_of_pos hA d hS hzS hz
+  · let q : d.carrier × Set.Ioo (0 : ℝ) 1 := (z.1, ⟨z.2.val, hz, z.2.property.2⟩)
+    refine image_mem_nhds_of_open_comp (collarExtendedPositiveInclusion d)
+      (continuous_id.prodMap (Topology.IsInducing.subtypeVal.continuous_iff.mpr
+        continuous_subtype_val))
+      (f := collarExtendedChart d) ?_ q (hS.mem_nhds hzS)
+    rw [collarExtendedChart_comp_positive]
+    exact (collarExtendedPositivePart_isOpenEmbedding hA d).isOpenMap
 
 private theorem collarExtendedChart_isOpenEmbedding
     {X : Type*} [TopologicalSpace X] {A : Set X} (hA : IsClosed A)
@@ -1707,90 +1579,44 @@ private theorem collarChartPush_anchor
     exact collarFiberMap_anchor (collarChartPushParameters g k a).1
       (collarChartPushParameters g k a).2
 
-private def collarExtendByIdentityFun
-    {Y : Type*} [TopologicalSpace Y] (R : Set Y) (e : R ≃ₜ R) (y : Y) : Y := by
-  classical
-  exact if hy : y ∈ R then (e ⟨y, hy⟩).val else y
-
-private def collarExtendByIdentityInv
-    {Y : Type*} [TopologicalSpace Y] (R : Set Y) (e : R ≃ₜ R) (y : Y) : Y := by
-  classical
-  exact if hy : y ∈ R then (e.symm ⟨y, hy⟩).val else y
-
-private theorem collarExtendByIdentityFun_apply_mem
-    {Y : Type*} [TopologicalSpace Y] (R : Set Y) (e : R ≃ₜ R)
-    {y : Y} (hy : y ∈ R) :
-    collarExtendByIdentityFun R e y = (e ⟨y, hy⟩).val := by
-  simp [collarExtendByIdentityFun, hy]
-
-private theorem collarExtendByIdentityInv_apply_mem
-    {Y : Type*} [TopologicalSpace Y] (R : Set Y) (e : R ≃ₜ R)
-    {y : Y} (hy : y ∈ R) :
-    collarExtendByIdentityInv R e y = (e.symm ⟨y, hy⟩).val := by
-  simp [collarExtendByIdentityInv, hy]
-
-private theorem collarExtendByIdentity_leftInverse
-    {Y : Type*} [TopologicalSpace Y] (R : Set Y) (e : R ≃ₜ R) :
-    Function.LeftInverse (collarExtendByIdentityInv R e)
-      (collarExtendByIdentityFun R e) := by
-  intro y
-  by_cases hy : y ∈ R
-  · rw [collarExtendByIdentityFun_apply_mem R e hy]
-    rw [collarExtendByIdentityInv_apply_mem R e (e ⟨y, hy⟩).property]
-    exact congrArg Subtype.val (e.symm_apply_apply ⟨y, hy⟩)
-  · simp [collarExtendByIdentityFun, collarExtendByIdentityInv, hy]
-
-private theorem collarExtendByIdentity_rightInverse
-    {Y : Type*} [TopologicalSpace Y] (R : Set Y) (e : R ≃ₜ R) :
-    Function.RightInverse (collarExtendByIdentityInv R e)
-      (collarExtendByIdentityFun R e) := by
-  intro y
-  by_cases hy : y ∈ R
-  · rw [collarExtendByIdentityInv_apply_mem R e hy]
-    rw [collarExtendByIdentityFun_apply_mem R e (e.symm ⟨y, hy⟩).property]
-    exact congrArg Subtype.val (e.apply_symm_apply ⟨y, hy⟩)
-  · simp [collarExtendByIdentityFun, collarExtendByIdentityInv, hy]
-
+open scoped Classical in
+/-- If $R$ is open in a topological space $Y$ and $C \subseteq R$ is closed in $Y$, the
+extension by identity of a homeomorphism of $R$ fixing $R \setminus C$ pointwise is continuous. -/
 private theorem collarExtendByIdentity_continuous
     {Y : Type*} [TopologicalSpace Y] (R C : Set Y) (e : R ≃ₜ R)
     (hR : IsOpen R) (hC : IsClosed C) (hCR : C ⊆ R)
-    (he : ∀ x : R, x.val ∉ C → e x = x) : Continuous (collarExtendByIdentityFun R e) := by
-  have hcontR : ContinuousOn (collarExtendByIdentityFun R e) R := by
+    (he : ∀ x : R, x.val ∉ C → e x = x) : Continuous (Equiv.Perm.ofSubtype e.toEquiv) := by
+  have hcontR : ContinuousOn (Equiv.Perm.ofSubtype e.toEquiv) R := by
     rw [continuousOn_iff_continuous_domRestrict]
-    have heq : R.domRestrict (collarExtendByIdentityFun R e) =
-        (Subtype.val : R → Y) ∘ e := by
-      funext y
-      simp [collarExtendByIdentityFun]
+    have heq : R.domRestrict (Equiv.Perm.ofSubtype e.toEquiv) = (Subtype.val : R → Y) ∘ e :=
+      funext (Equiv.Perm.ofSubtype_apply_coe e.toEquiv)
     rw [heq]
     exact continuous_subtype_val.comp e.continuous
-  have heqC : Set.EqOn (collarExtendByIdentityFun R e) id Cᶜ := by
+  have hcontC : ContinuousOn (Equiv.Perm.ofSubtype e.toEquiv) Cᶜ := by
+    apply continuous_id.continuousOn.congr
     intro y hy
     by_cases hyR : y ∈ R
-    · rw [collarExtendByIdentityFun_apply_mem R e hyR]
+    · rw [Equiv.Perm.ofSubtype_apply_of_mem e.toEquiv hyR]
       exact congrArg Subtype.val (he ⟨y, hyR⟩ hy)
-    · simp [collarExtendByIdentityFun, hyR]
-  have hcontC : ContinuousOn (collarExtendByIdentityFun R e) Cᶜ :=
-    continuous_id.continuousOn.congr heqC
+    · exact Equiv.Perm.ofSubtype_apply_of_not_mem e.toEquiv hyR
   have hunion : R ∪ Cᶜ = Set.univ := by
-    apply eq_univ_iff_forall.mpr
-    intro y
-    by_cases hy : y ∈ C
-    · exact Or.inl (hCR hy)
-    · exact Or.inr hy
+    apply eq_univ_of_univ_subset
+    rw [← union_compl_self C]
+    exact union_subset_union_left _ hCR
   rw [← continuousOn_univ, ← hunion]
   exact hcontR.union_of_isOpen hcontC hR hC.isOpen_compl
 
+open scoped Classical in
+/-- For $R$ open in a topological space $Y$ and $C \subseteq R$ closed in $Y$, extend a
+homeomorphism of $R$ fixing $R \setminus C$ pointwise by the identity to a homeomorphism of $Y$. -/
 private def collarExtendByIdentity
     {Y : Type*} [TopologicalSpace Y] (R C : Set Y) (e : R ≃ₜ R)
     (hR : IsOpen R) (hC : IsClosed C) (hCR : C ⊆ R)
-    (he : ∀ x : R, x.val ∉ C → e x = x)
-    (he' : ∀ x : R, x.val ∉ C → e.symm x = x) : Y ≃ₜ Y where
-  toFun := collarExtendByIdentityFun R e
-  invFun := collarExtendByIdentityInv R e
-  left_inv := collarExtendByIdentity_leftInverse R e
-  right_inv := collarExtendByIdentity_rightInverse R e
+    (he : ∀ x : R, x.val ∉ C → e x = x) : Y ≃ₜ Y where
+  toEquiv := Equiv.Perm.ofSubtype e.toEquiv
   continuous_toFun := collarExtendByIdentity_continuous R C e hR hC hCR he
-  continuous_invFun := collarExtendByIdentity_continuous R C e.symm hR hC hCR he'
+  continuous_invFun := collarExtendByIdentity_continuous R C e.symm hR hC hCR
+    fun x hx ↦ e.symm_apply_eq.mpr (he x hx).symm
 
 private abbrev collarLowerHalf : Set (Set.Ico (-2 : ℝ) 1) :=
   {s | s.val ≤ (1 / 2 : ℝ)}
@@ -1855,36 +1681,6 @@ private theorem collarChartPush_eq_self_of_not_mem_tube
       exact ha (subset_closure hw)
     exact collarChartPush_eq_self_of_weight_eq_zero g k z hw
 
-private theorem collarChartPushInv_eq_self_of_not_mem_tube
-    {X : Type*} [TopologicalSpace X] {A : Set X}
-    (g : collarPreparedCover X A) (k : ℕ)
-    (z : (g.data k).carrier × Set.Ico (-2 : ℝ) 1)
-    (hz : z ∉ collarChartTubeDomain g k) : collarChartPushInv g k z = z := by
-  by_cases ha : z.1.val ∈ tsupport (g.weight k)
-  · have hs : (1 / 2 : ℝ) < z.2.val := by
-      by_contra hs
-      exact hz ⟨ha, le_of_not_gt hs⟩
-    apply Prod.ext
-    · rfl
-    · apply Subtype.ext
-      exact collarFiberMap_upper (collarChartPushParameters g k z.1).2
-        (not_le_of_gt hs)
-  · have hw : g.weight k z.1.val = 0 := by
-      by_contra hw
-      exact ha (subset_closure hw)
-    apply Prod.ext
-    · rfl
-    · apply Subtype.ext
-      have hpq : (collarChartPushParameters g k z.1).1 =
-          (collarChartPushParameters g k z.1).2 := by
-        apply Subtype.ext
-        change collarPartialWeight g k z.1.val = collarPartialWeight g (k + 1) z.1.val
-        rw [collarPartialWeight_succ, hw, add_zero]
-      change collarFiberMap (collarChartPushParameters g k z.1).2.val
-        (collarChartPushParameters g k z.1).1.val z.2.val = z.2.val
-      rw [hpq]
-      exact collarFiberMap_self (collarChartPushParameters g k z.1).2 z.2
-
 private abbrev collarPushTube
     {X : Type*} [TopologicalSpace X] {A : Set X}
     (g : collarPreparedCover X A) (k : ℕ) : Set (collarExternal X A) :=
@@ -1925,13 +1721,6 @@ private def collarRangePushHomeomorph
     ((collarChartPushHomeomorph g k).trans
       (collarExtendedChartHomeomorph hA (g.data k)))
 
-private theorem collarPushTube_subset_range
-    {X : Type*} [TopologicalSpace X] {A : Set X}
-    (g : collarPreparedCover X A) (k : ℕ) :
-    collarPushTube g k ⊆ collarChartRange g k := by
-  rintro y ⟨z, hz, rfl⟩
-  exact mem_range_self z
-
 private theorem collarRangePush_eq_self_of_not_mem_tube
     {X : Type*} [TopologicalSpace X] {A : Set X} (hA : IsClosed A)
     (g : collarPreparedCover X A) (k : ℕ) (y : collarChartRange g k)
@@ -1947,31 +1736,14 @@ private theorem collarRangePush_eq_self_of_not_mem_tube
   rw [collarChartPush_eq_self_of_not_mem_tube g k z hz]
   exact chart.apply_symm_apply y
 
-private theorem collarRangePush_symm_eq_self_of_not_mem_tube
-    {X : Type*} [TopologicalSpace X] {A : Set X} (hA : IsClosed A)
-    (g : collarPreparedCover X A) (k : ℕ) (y : collarChartRange g k)
-    (hy : y.val ∉ collarPushTube g k) :
-    (collarRangePushHomeomorph hA g k).symm y = y := by
-  let chart := collarExtendedChartHomeomorph hA (g.data k)
-  let z := chart.symm y
-  have hz : z ∉ collarChartTubeDomain g k := by
-    intro hz
-    apply hy
-    refine ⟨z, hz, ?_⟩
-    exact congrArg Subtype.val (chart.apply_symm_apply y)
-  change chart (collarChartPushInv g k z) = y
-  rw [collarChartPushInv_eq_self_of_not_mem_tube g k z hz]
-  exact chart.apply_symm_apply y
-
 private def collarGlobalPush
     {X : Type*} [TopologicalSpace X] [T2Space X] {A : Set X} (hA : IsClosed A)
     (g : collarPreparedCover X A) (k : ℕ) :
     collarExternal X A ≃ₜ collarExternal X A :=
   collarExtendByIdentity (collarChartRange g k) (collarPushTube g k)
     (collarRangePushHomeomorph hA g k) (collarChartRange_isOpen hA g k)
-    (collarPushTube_isClosed g k) (collarPushTube_subset_range g k)
+    (collarPushTube_isClosed g k) (image_subset_range _ _)
     (collarRangePush_eq_self_of_not_mem_tube hA g k)
-    (collarRangePush_symm_eq_self_of_not_mem_tube hA g k)
 
 private theorem collarGlobalPush_chart
     {X : Type*} [TopologicalSpace X] [T2Space X] {A : Set X} (hA : IsClosed A)
@@ -1979,20 +1751,12 @@ private theorem collarGlobalPush_chart
     (z : (g.data k).carrier × Set.Ico (-2 : ℝ) 1) :
     collarGlobalPush hA g k (collarExtendedChart (g.data k) z) =
       collarExtendedChart (g.data k) (collarChartPush g k z) := by
+  classical
   let chart := collarExtendedChartHomeomorph hA (g.data k)
-  have hy : collarExtendedChart (g.data k) z ∈ collarChartRange g k := mem_range_self z
-  rw [show collarGlobalPush hA g k (collarExtendedChart (g.data k) z) =
-      ((collarRangePushHomeomorph hA g k)
-        ⟨collarExtendedChart (g.data k) z, hy⟩).val by
-    exact collarExtendByIdentityFun_apply_mem _ _ hy]
-  change (chart (collarChartPush g k (chart.symm ⟨collarExtendedChart (g.data k) z, hy⟩))).val = _
-  have hz : chart.symm ⟨collarExtendedChart (g.data k) z, hy⟩ = z := by
-    have hyz : (⟨collarExtendedChart (g.data k) z, hy⟩ : collarChartRange g k) =
-        chart z := by
-      apply Subtype.ext
-      rfl
-    rw [hyz, chart.symm_apply_apply]
-  rw [hz]
+  let push := collarRangePushHomeomorph hA g k
+  refine (Equiv.Perm.ofSubtype_apply_coe push.toEquiv (chart z)).trans ?_
+  change (chart (collarChartPush g k (chart.symm (chart z)))).val = _
+  rw [chart.symm_apply_apply]
   rfl
 
 private theorem collarFiberMap_ge_anchor_iff
@@ -2091,9 +1855,8 @@ private theorem collarGlobalPush_eq_self_of_not_mem_range
     {X : Type*} [TopologicalSpace X] [T2Space X] {A : Set X} (hA : IsClosed A)
     (g : collarPreparedCover X A) (k : ℕ) (y : collarExternal X A)
     (hy : y ∉ collarChartRange g k) : collarGlobalPush hA g k y = y := by
-  change collarExtendByIdentityFun (collarChartRange g k)
-    (collarRangePushHomeomorph hA g k) y = y
-  simp [collarExtendByIdentityFun, hy]
+  classical
+  exact Equiv.Perm.ofSubtype_apply_of_not_mem (collarRangePushHomeomorph hA g k).toEquiv hy
 
 private theorem collarWeight_eq_zero_of_external_not_mem_range
     {X : Type*} [TopologicalSpace X] {A : Set X}
@@ -2308,29 +2071,18 @@ private theorem collarWeight_eq_zero_of_partial_eq_one
   rw [collarPartialWeight_succ, hk] at hsucc
   exact le_antisymm (by linarith) (g.weight.nonneg k a)
 
-private theorem collarStripMap_not_mem_chartRange_of_not_mem
-    {X : Type*} [TopologicalSpace X] {A : Set X}
-    (g : collarPreparedCover X A) (k : ℕ) (z : A × Set.Ico (0 : ℝ) 1)
-    (ha : z.1 ∉ (g.data k).carrier) : collarStripMap A z ∉ collarChartRange g k := by
-  rintro ⟨w, hw⟩
-  have hsneg : (collarStripMap A z).val.2 < 0 := by
-    rw [collarStripMap_val]
-    linarith [z.2.property.2]
-  have hwneg : w.2.val < 0 := by
-    by_contra h
-    have hw0 : (collarExtendedChart (g.data k) w).val.2 = 0 := by
-      rw [collarExtendedChart_val_of_nonneg (g.data k) w (le_of_not_gt h)]
-    have := congrArg (fun y : collarExternal X A ↦ y.val.2) hw
-    linarith
-  have hfirst := congrArg (fun y : collarExternal X A ↦ y.val.1) hw
-  rw [collarExtendedChart_val_of_nonpos (g.data k) w hwneg.le,
-    collarStripMap_val] at hfirst
-  apply ha
-  have hza : w.1.val = z.1 := by
-    apply Subtype.ext
-    exact hfirst
-  rw [← hza]
-  exact w.1.property
+/-- Given a prepared cover of $A$ in a topological space and an index $k$, suppose an
+external point has first coordinate $a \in A$ outside the carrier at $k$. Then the point
+lies outside the range of the extended chart at $k$. -/
+private theorem collar_not_mem_chartRange_of_not_mem
+    {X : Type*} [instX : TopologicalSpace X] {A : Set X}
+    (g : collarPreparedCover X A) (k : ℕ) {a : A} (ha : a ∉ (g.data k).carrier)
+    {y : collarExternal X A} (hy : y.val.1 = a.val) : y ∉ collarChartRange g k := by
+  rintro ⟨z, rfl⟩
+  have hz := (collarExtendedChart_fst_mem_iff (g.data k) z).mp (hy.symm ▸ a.property)
+  rw [collarExtendedChart_val_of_nonpos (g.data k) z hz] at hy
+  have heq : z.1.val = a := Subtype.ext hy
+  exact ha (heq ▸ z.1.property)
 
 private theorem collarGlobalPush_strip_eq_self_of_weight_eq_zero
     {X : Type*} [TopologicalSpace X] [T2Space X] {A : Set X} (hA : IsClosed A)
@@ -2349,16 +2101,15 @@ private theorem collarGlobalPush_strip_eq_self_of_weight_eq_zero
       collarChartPush_eq_self_of_weight_eq_zero g k w]
     exact hw
   · exact collarGlobalPush_eq_self_of_not_mem_range hA g k _
-      (collarStripMap_not_mem_chartRange_of_not_mem g k z ha)
+      (collar_not_mem_chartRange_of_not_mem g k ha rfl)
 
 private theorem collarGlobalPush_symm_strip_eq_self_of_weight_eq_zero
     {X : Type*} [TopologicalSpace X] [T2Space X] {A : Set X} (hA : IsClosed A)
     (g : collarPreparedCover X A) (k : ℕ) (z : A × Set.Ico (0 : ℝ) 1)
     (hw : g.weight k z.1 = 0) :
-    (collarGlobalPush hA g k).symm (collarStripMap A z) = collarStripMap A z := by
-  apply (collarGlobalPush hA g k).injective
-  rw [(collarGlobalPush hA g k).apply_symm_apply]
-  exact (collarGlobalPush_strip_eq_self_of_weight_eq_zero hA g k z hw).symm
+    (collarGlobalPush hA g k).symm (collarStripMap A z) = collarStripMap A z :=
+  (collarGlobalPush hA g k).symm_apply_eq.mpr
+    (collarGlobalPush_strip_eq_self_of_weight_eq_zero hA g k z hw).symm
 
 private theorem collarPartialPush_symm_strip_stable
     {X : Type*} [TopologicalSpace X] [T2Space X] {A : Set X} (hA : IsClosed A)
@@ -2498,35 +2249,6 @@ private theorem collarExtendedChart_anchor
         linarith [collarPartialWeight_nonneg g m a])]
   rfl
 
-private theorem collarAnchor_not_mem_chartRange_of_not_mem
-    {X : Type*} [TopologicalSpace X] {A : Set X}
-    (g : collarPreparedCover X A) (k m : ℕ) (a : A)
-    (ha : a ∉ (g.data k).carrier) : collarAnchor g m a ∉ collarChartRange g k := by
-  rintro ⟨z, hz⟩
-  have hs : z.2.val ≤ 0 := by
-    by_contra hs
-    have hs' : 0 < z.2.val := lt_of_not_ge hs
-    have hfirst := congrArg (fun y : collarExternal X A ↦ y.val.1) hz
-    rw [collarExtendedChart_val_of_pos (g.data k) z hs'] at hfirst
-    have hfirst' : (g.data k).map
-        (z.1, ⟨z.2.val, hs'.le, z.2.property.2⟩) = a.val := by
-      simpa [collarAnchor] using hfirst
-    have hmem : (g.data k).map
-        (z.1, ⟨z.2.val, hs'.le, z.2.property.2⟩) ∈ A := by
-      rw [hfirst']
-      exact a.property
-    exact (g.data k).map_not_mem
-      (z.1, ⟨z.2.val, hs'.le, z.2.property.2⟩) hs'
-      hmem
-  have hfirst := congrArg (fun y : collarExternal X A ↦ y.val.1) hz
-  rw [collarExtendedChart_val_of_nonpos (g.data k) z hs] at hfirst
-  apply ha
-  have haz : z.1.val = a := by
-    apply Subtype.ext
-    exact hfirst
-  rw [← haz]
-  exact z.1.property
-
 private theorem collarGlobalPush_anchor
     {X : Type*} [TopologicalSpace X] [T2Space X] {A : Set X} (hA : IsClosed A)
     (g : collarPreparedCover X A) (k : ℕ) (a : A) :
@@ -2539,7 +2261,7 @@ private theorem collarGlobalPush_anchor
       by_contra hw
       exact ha (g.subordinate k (subset_closure hw))
     rw [collarGlobalPush_eq_self_of_not_mem_range hA g k _
-      (collarAnchor_not_mem_chartRange_of_not_mem g k k a ha)]
+      (collar_not_mem_chartRange_of_not_mem g k ha rfl)]
     apply Subtype.ext
     apply Prod.ext
     · rfl

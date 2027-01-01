@@ -14,15 +14,10 @@ import all CSLibExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTimeMemNP
 # Tests for the two-processor open-shop verifier
 -/
 
-open MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt.Complexity.NPComplete.OpenShopScheduling
 open MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTime
 
 example : twoProcessorOpenShopMeanFlowTimeDec ∈ Cslib.Complexity.NP :=
   twoProcessorOpenShopMeanFlowTime_mem_NP
-
-private def checks (i : OpenShopSchedulingInstance) (rs : List Row) :=
-  verify (bitEncode i, bitEncode rs)
 
 -- A job with two empty intervals is legal even at bound zero.
 example : checks (2, [[0, 0]], 0) [(1, 0, (0, 0), (0, 0))] = true := by decide
@@ -47,9 +42,13 @@ example : checks (2, [], 0) [] = false := by decide
 example : checks (2, [[0, 0], [0, 0]], 0)
     [(1, 0, (0, 0), (0, 0)), (1, 0, (0, 0), (0, 0))] = false := by decide
 
+-- The processor count must be two, and the table must have exactly one row per job.
+example : checks (1, [[1, 1], [1, 1]], 4) crossed = false := by decide
+example : checks (2, [[1, 1]], 4) crossed = false := by decide
+
 -- Overlapping tasks of one job, malformed job and undecodable instance.
 example : checks (2, [[1, 1]], 1) [(1, 1, (0, 1), (0, 1))] = false := by decide
 example : checks (2, [[1]], 1) [(1, 1, (0, 1), (1, 1))] = false := by decide
-example : verify ([], bitEncode crossed) = false := by decide
+example : twoProcessorOpenShopMeanFlowTimeDec [] = false := rfl
 
 #print axioms twoProcessorOpenShopMeanFlowTime_mem_NP

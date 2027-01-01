@@ -14,7 +14,7 @@ Then $D$ is a core for $A$: the closure in $E\times E$ of the graph of $A$ restr
 ## Proof depends on
 
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
-- [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
+- [Dense range criterion for a core of a contraction semigroup generator](dense-range-test-for-a-generator-core.md)
 
 ## Sources
 

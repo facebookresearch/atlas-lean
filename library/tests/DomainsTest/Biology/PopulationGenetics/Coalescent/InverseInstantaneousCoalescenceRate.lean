@@ -76,14 +76,14 @@ private lemma survival_after (t : ℝ) (ht : 2 ≤ t) : survival law t = 0 := by
   exact ENNReal.ofReal_eq_zero.2 (sub_nonpos.2 ht)
 
 example : law (Ici (3 / 2)) = survival law (3 / 2) :=
-  (iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law density_law).1 _
+  (iicr_eq_reciprocal_hazard law density measurable_density density_law).1 _
 
 example : hazardMeasure law = volume.withDensity (fun t => density t / survival law t) :=
-  (iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law density_law).2.1
+  (iicr_eq_reciprocal_hazard law density measurable_density density_law).2.1
 
 example (t : ℝ) (ht : 0 ≤ t) :
     ENNReal.ofReal t < survivalEndpoint law ↔ t < 2 := by
-  rw [(iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law
+  rw [(iicr_eq_reciprocal_hazard law density measurable_density
     density_law).2.2.1 t ht]
   by_cases h : t ≤ 1
   · rw [survival_before t h]
@@ -96,23 +96,23 @@ example : iicr law density (3 / 2) = some (1 / 2) ∧
   have hpos : 0 < survival law (3 / 2) := by
     rw [survival_inside (3 / 2) (by norm_num)]
     norm_num
-  have hend := (iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law
+  have hend := (iicr_eq_reciprocal_hazard law density measurable_density
     density_law).2.2.1 (3 / 2) (by norm_num)
-  have h := (iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law
+  have h := (iicr_eq_reciprocal_hazard law density measurable_density
     density_law).2.2.2.1 (3 / 2) (by norm_num) (hend.2 hpos)
   refine ⟨?_, h.2⟩
   convert h.1 using 1
   norm_num [survival_inside (3 / 2) (by norm_num), density, indicator, ENNReal.ofReal_div_of_pos]
 
 example (t : ℝ) (ht : 0 ≤ t) (ht1 : t ≤ 1) : iicr law density t = some ∞ := by
-  apply (iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law
+  apply (iicr_eq_reciprocal_hazard law density measurable_density
     density_law).2.2.2.2.1 t ht
   · rw [survival_before t ht1]
     norm_num
   · simp [density, indicator, not_lt_of_ge ht1]
 
 example (t : ℝ) (ht : 2 ≤ t) : iicr law density t = none := by
-  apply ((iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law
+  apply ((iicr_eq_reciprocal_hazard law density measurable_density
     density_law).2.2.2.2.2.1 t (le_trans (by norm_num) ht)).2
   exact survival_after t ht
 
@@ -137,12 +137,12 @@ private lemma changedDensity_law : volume.withDensity changedDensity = law :=
   (withDensity_congr_ae changedDensity_ae).trans density_law
 
 example : iicr law density =ᵐ[volume] iicr law changedDensity :=
-  (iicr_eq_reciprocal_hazard law density measurable_density nonnegative_law
+  (iicr_eq_reciprocal_hazard law density measurable_density
     density_law).2.2.2.2.2.2 changedDensity measurable_changedDensity changedDensity_law
 
 example : iicr law changedDensity (3 / 2) = some ∞ := by
   apply (iicr_eq_reciprocal_hazard law changedDensity measurable_changedDensity
-    nonnegative_law changedDensity_law).2.2.2.2.1 (3 / 2) (by norm_num)
+    changedDensity_law).2.2.2.2.1 (3 / 2) (by norm_num)
   · rw [survival_inside (3 / 2) (by norm_num)]
     norm_num
   · simp [changedDensity]

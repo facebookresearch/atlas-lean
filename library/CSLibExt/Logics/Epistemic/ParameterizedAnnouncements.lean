@@ -170,7 +170,16 @@ def IsPPAL : Formula AP → Prop
   | iter _ _ _ => False
   | star _ _ => False
 
--- The free index variables of a formula.
+/-- **Free index variables of a PPAL* formula.** The free index variables of a PPAL* formula are
+the index variables of its index constraints $i = 0$, $i \bmod k = 0$ and $i = j + k$, of its atoms
+$p_i$ and of its possibility operators $\langle i \rangle \varphi$ that no enclosing quantifier
+$\exists i$ binds.
+
+Source: as stated on the repository page `is-closed.md` in the folder `epistemic-logic/` of
+`graph/roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/`, which
+credits [D. Stan and A. W. Lin, *Regular model checking approach to knowledge reasoning over
+parameterized systems*][stan2021regular] (Section 3.1 (numbering of arXiv:2102.04361v3, the
+version read)) (not read; unverified). -/
 def freeVars : Formula AP → Finset ℕ
   | top => ∅
   | and φ ψ => φ.freeVars ∪ ψ.freeVars

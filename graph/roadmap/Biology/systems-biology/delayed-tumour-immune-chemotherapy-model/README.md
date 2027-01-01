@@ -4,3 +4,4 @@ A delay differential model of effector immune cells, tumour cells and normal cel
 
 - [Tumour-free equilibrium threshold of the delayed tumour-immune-normal cell model](tumour-free-equilibrium-threshold-of-the-delayed-tumour-immune-normal-cell-model.md)
 - [Pontryagin conditions for optimal chemotherapy in a delayed tumour-immune model](pontryagin-conditions-for-optimal-chemotherapy-in-a-delayed-tumour-immune-model.md)
+- [Cell rates without treatment](cell-rates.md)

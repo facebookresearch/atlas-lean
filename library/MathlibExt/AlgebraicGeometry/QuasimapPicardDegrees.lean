@@ -18,7 +18,9 @@ with actual equivariant isomorphism, tensor-product and trivial-line
 relations. The tensor relation retains the original line action on all
 global section pairs. On affine W these sections generate the source
 modules, so it fixes the action on the entire tensor, including mixed
-sections on G × W.
+sections on G × W. Only the affineness of W is used for this: the base
+scheme S and the group G are arbitrary, and the source's setting of a
+reductive group acting on an affine variety over ℂ is a special case.
 
 A degree functional lands in Z and its value on every generator is the
 native Euler-characteristic degree of that line's actual torsor descent.
@@ -39,10 +41,11 @@ open LinearizedLineBundles LineBundleTaskContracts CoherentCurveLinearSeries
 open AlgebraicLineBundleFamilies QuasimapAssociatedFamilies
 
 universe u
-variable {R : Type u} [CommRing R]
-variable (G W : Over (Spec (.of R))) [GrpObj G] [ModObj G W]
+variable {S : Scheme.{u}}
+variable (G W : Over S) [GrpObj G] [ModObj G W]
 
-/-- An actual equivariant line isomorphism, retaining its full action square. -/
+/-- An actual equivariant line isomorphism, retaining its full action square, for a
+group scheme `G` acting on `W` over any base scheme `S`. -/
 structure LineIso (L M : LinearizedLineBundle G W) where
   iso : L.module ≅ M.module
   equivariant :
@@ -51,7 +54,8 @@ structure LineIso (L M : LinearizedLineBundle G W) where
         (Scheme.Modules.pullback (projection G W)).map iso.hom
 
 /-- A tensor-line relation uses actual sheaf tensor and its actual action.
-The projection pairing is fixed on every pulled global generator pair. -/
+The projection pairing is fixed on every pulled global generator pair. The group
+scheme `G` acts on `W` over any base scheme `S`. -/
 structure TensorLine (L M N : LinearizedLineBundle G W) where
   pairing : moduleTensor W.left L.module M.module ≅ N.module
   projectionPairing :
@@ -69,14 +73,19 @@ structure TensorLine (L M N : LinearizedLineBundle G W) where
       tensorSection (pullbackSection (action G W) s ≫ L.linearization.comparison.hom)
         (pullbackSection (action G W) t ≫ M.linearization.comparison.hom) ≫ projectionPairing
 
-/-- The trivial-line relation fixes the action of its actual unit generator. -/
+/-- The trivial-line relation fixes the action of its actual unit generator, for a
+group scheme `G` acting on `W` over any base scheme `S`. -/
 structure TrivialLine (L : LinearizedLineBundle G W) where
   trivial : structureModule W.left ≅ L.module
   equivariant : pullbackSection (action G W) trivial.hom ≫ L.linearization.comparison.hom =
     pullbackSection (projection G W) trivial.hom
 
-/-- Actual equivariant-line, tensor and unit relations in the free group of lines. -/
-def picardRelations [IsAffine G.left] [IsAffine W.left] :
+/-- Actual equivariant-line, tensor and unit relations in the free group of lines, for a
+group scheme `G` acting on an affine scheme `W` over any base scheme `S`. The definition
+does not use the affineness of `W`; it is retained because only on affine `W` do the
+global sections generate the lines, so that the tensor relation fixes the action on the
+whole tensor and the quotient is the equivariant Picard group. -/
+def picardRelations [_hW : IsAffine W.left] :
     AddSubgroup (FreeAbelianGroup (LinearizedLineBundle G W)) :=
   AddSubgroup.closure {z |
     (∃ (L M : LinearizedLineBundle G W), Nonempty (LineIso G W L M) ∧
@@ -86,11 +95,10 @@ def picardRelations [IsAffine G.left] [IsAffine W.left] :
     (∃ L : LinearizedLineBundle G W, Nonempty (TrivialLine G W L) ∧
       z = FreeAbelianGroup.of L)}
 
-abbrev EquivariantPicard [IsAffine G.left] [IsAffine W.left] :=
+abbrev EquivariantPicard [IsAffine W.left] :=
   FreeAbelianGroup (LinearizedLineBundle G W) ⧸ picardRelations G W
 
-def lineClass [IsAffine G.left] [IsAffine W.left]
-    (L : LinearizedLineBundle G W) : EquivariantPicard G W :=
+def lineClass [IsAffine W.left] (L : LinearizedLineBundle G W) : EquivariantPicard G W :=
   QuotientAddGroup.mk' (picardRelations G W) (FreeAbelianGroup.of L)
 
 variable {G W}
@@ -112,10 +120,11 @@ def inducedDegree {k : Type u} [Field k]
   letI := D.properCurve
   degree C.hom (D.line L).module (D.line L).line
 
-/-- β is a genuine Picard-group functional, fixed on every actual line generator. -/
+/-- β is a genuine Picard-group functional, fixed on every actual line generator. The
+group scheme `G` is arbitrary; `W` is affine. -/
 structure DegreeFunctional {k : Type u} [Field k]
     {C : Over (Spec (.of k))} {G W : Over (Spec (.of k))} [GrpObj G] [ModObj G W]
-    [IsAffine G.left] [IsAffine W.left] {P : GroupTorsorGeometry.QuotientObject G W C}
+    [IsAffine W.left] {P : GroupTorsorGeometry.QuotientObject G W C}
     (D : InducedDegrees G W P) where
   beta : EquivariantPicard G W →+ ℤ
   normalized : ∀ L : LinearizedLineBundle G W, beta (lineClass G W L) = inducedDegree D L

@@ -10,4 +10,4 @@ language of length at most $2^{\max\{N-1,0\}}$, with natural subtraction truncat
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and the size bound for the finite-round marking certificate are proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Correctness and the size bound for the finite-round marking certificate are proved here.

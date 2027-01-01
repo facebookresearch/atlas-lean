@@ -47,3 +47,4 @@ Decompose the eight claims and the three information subclauses. Keep all named 
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md)
 - B. Morris, "Improved mixing time bounds for the Thorp shuffle", *Combinatorics, Probability and Computing* 22 (2013), 118–132, <https://doi.org/10.1017/S0963548312000478>: abstract; read in [arXiv:0912.2759](https://arxiv.org/abs/0912.2759).
 - OpenAI, "Optimal-order mixing of the Thorp shuffle", September 26, 2026, Theorem 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf>. The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

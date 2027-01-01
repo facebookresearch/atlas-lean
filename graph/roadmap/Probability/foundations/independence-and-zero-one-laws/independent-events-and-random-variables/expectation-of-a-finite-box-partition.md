@@ -28,13 +28,15 @@ None. The finite partition and coordinate laws are stipulated in the statement.
 
 ## Proof depends on
 
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Finite additivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md)
+- [Law of a random element](../../probability-measures/probability-measure-map.md)
+- [Measure of a box in a finite product](measure-pi-pi.md)
+- [Independent random variables](independence/i-indep-fun.md)
+- [Joint law of a finite independent family of random variables](joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Mass of a half-open interval via the cdf](../../../distributions/distribution-functions/cumulative-distribution-function/measure-ioc-eq-of-real-cdf.md)
-
-## Expansion
-
-Split the integral over $\mathbb{R}^{D}$ into the tiles, pull the constant $f_m$ out of each piece, and recognize the remaining integral as $P_k(\mathcal{T}_m)$. For the second display, the product structure of $P_k$ gives $P_k(\mathcal{T}_m) = \prod_d P_{k,d}((a_{m,d}, b_{m,d}])$, and each factor is the increment of the coordinate distribution function, which the linked statement supplies for finite endpoints and monotone limits extend to infinite ones. The identity for the average follows from linearity of expectation over the $T$ functions.
-
-An expansion should establish the finite-product rectangle rule for the stipulated product law, as well as the equivalent formulation using independent coordinate random variables. For the latter, Mathlib `ProbabilityTheory.iIndepFun.measure_inter_preimage_eq_mul` supplies the finite-product rule for preimages of measurable sets under an independent family. The factorized displays require this product-measure or independence bridge.
+- [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
 
 ## Context
 

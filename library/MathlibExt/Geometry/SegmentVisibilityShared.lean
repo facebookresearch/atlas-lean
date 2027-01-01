@@ -13,7 +13,7 @@ Shared helper for the UnsolvedMath entries on Ghosh and Goswami's Conjectures 14
 (Mirzaian's conjectures on Hamiltonian cycles in segment visibility graphs):
 `WantedExt/Geometry/SegmentVisibilityHamiltonianCycleAMR131Problem0012Wanted.lean`,
 `WantedExt/Geometry/SegmentVisibilityHamiltonianPolygonAMR131Problem0013Wanted.lean` and
-`WantedExt/Geometry/CircumscribingPolygonAMR131Problem0014Wanted.lean`.
+`MathlibExt/Geometry/CircumscribingPolygon.lean`.
 -/
 module
 

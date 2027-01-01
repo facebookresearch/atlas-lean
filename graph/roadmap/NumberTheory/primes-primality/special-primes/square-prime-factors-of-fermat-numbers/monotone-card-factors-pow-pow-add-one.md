@@ -2,7 +2,7 @@
 
 For natural
 numbers $a$, $b$ and $n$ write $F_n(a, b) = a^{b^n} + 1$, and let $\Omega(N)$ be the number of
-prime factors of $N$ counted with multiplicity. If $a, b \ge 2$ and $b$ is odd, then
+prime factors of $N$ counted with multiplicity. If $a, b \in \mathbb{N}$ and $b$ is odd (dropping $a, b \ge 2$ is derived here), then
 $\Omega(F_n(a, b)) \le \Omega(F_m(a, b))$ for all natural numbers $n \le m$.
 
 The source writes $\varphi_n(a, b)$ for $\Omega(F_n(a, b))$; it also lists values of $\varphi_n(2, 2)$ and asks an open question about them.

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.LinearAlgebra.Matrix.PosDef.GreedyMinima
 public import Mathlib.Analysis.Real.Sqrt
+import all MathlibExt.NumberTheory.GeometryOfNumbers.PlanarHermite
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.Round
@@ -30,35 +31,6 @@ extremizer up to a determinant-one integral change of basis and a positive scali
 
 namespace MetaMathlibExt
 open Matrix
-private def q (A B C x y : ℝ) := A*x^2 + 2*B*x*y + C*y^2
-
-private lemma q_eval {Y : Matrix (Fin 2) (Fin 2) ℝ} (h : Y.IsHermitian) (v : Fin 2 → ℝ) :
-    v ⬝ᵥ Y *ᵥ v = q (Y 0 0) (Y 0 1) (Y 1 1) (v 0) (v 1) := by
-  have hs : Y 1 0 = Y 0 1 := by simpa using h.apply 0 1
-  simp [dotProduct, mulVec, Fin.sum_univ_two, q, hs]; ring
-
-private lemma primitive_min {A B C m : ℝ} (hm : 0 < m) {x y : ℤ}
-    (hxy : x ≠ 0 ∨ y ≠ 0) (he : q A B C x y = m)
-    (hmin : ∀ i j : ℤ, i ≠ 0 ∨ j ≠ 0 → m ≤ q A B C i j) : Int.gcd x y = 1 := by
-  have h₀ : Int.gcd x y ≠ 0 := fun e ↦ by obtain ⟨rfl,rfl⟩ := Int.gcd_eq_zero_iff.mp e; simp at hxy
-  by_contra! hn
-  have hg : 1 < Int.gcd x y := by omega
-  obtain ⟨u,hu⟩ := Int.gcd_dvd_left x y
-  obtain ⟨v,hv⟩ := Int.gcd_dvd_right x y
-  have hne : u ≠ 0 ∨ v ≠ 0 := by
-    by_contra! H; simp only [H.1, H.2, mul_zero] at hu hv
-    exact hxy.elim (· hu) (· hv)
-  have hle := hmin u v hne
-  have hmul : m = (Int.gcd x y : ℝ)^2 * q A B C u v := by
-    calc m = q A B C x y := he.symm
-         _ = _ := by
-           nth_rw 1 [hu]
-           conv_lhs => arg 5; rw [hv]
-           unfold q; push_cast; ring
-  have hgr : 1 < (Int.gcd x y : ℝ) := by exact_mod_cast hg
-  have HH := mul_lt_mul_of_pos_right (show (1 : ℝ) < (Int.gcd x y : ℝ)^2 by nlinarith)
-    (lt_of_lt_of_le hm hle)
-  linarith
 
 private lemma equalityBasis {A B C m : ℝ} (hm : 0 < m) {x y : ℤ}
     (hxy : x ≠ 0 ∨ y ≠ 0) (he : q A B C x y = m)

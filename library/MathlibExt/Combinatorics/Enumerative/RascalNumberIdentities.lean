@@ -92,10 +92,8 @@ public theorem rascalZ_symm (n k : ℤ) (h0 : 0 ≤ k) (h1 : k ≤ n) :
   simp (disch := omega) only [rascalZ, ite_eq_left]
   ring
 
--- Keep the source's hypothesis `2 ≤ n`, which follows from `0 < k < n`.
-set_option linter.unusedVariables false in
-/-- **Fleron's recurrence for Rascal numbers.** For integers $n$ and $k$ with $n \ge 2$ and
-$0 < k < n$, the Rascal numbers $R_{n,k}$ satisfy
+/-- **Fleron's recurrence for Rascal numbers.** For integers $n$ and $k$ with $0 < k < n$
+(which implies $n \ge 2$), the Rascal numbers $R_{n,k}$ satisfy
 $R_{n,k} = R_{n-1,k} + R_{n-1,k-1} - R_{n-2,k-1} + 1$.
 
 The hypothesis $0 < k < n$ is needed: at $k = 0$ or $k = n$ the right side equals $2$ while
@@ -103,7 +101,7 @@ $R_{n,k} = 1$.
 
 Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
 Interpretations of Rascal Numbers", Theorem 4. -/
-public theorem rascalZ_fleron (n k : ℤ) (hn : 2 ≤ n)
+public theorem rascalZ_fleron (n k : ℤ)
     (hk0 : 0 < k) (hkn : k < n) :
     rascalZ n k = rascalZ (n - 1) k + rascalZ (n - 1) (k - 1) -
       rascalZ (n - 2) (k - 1) + 1 := by
@@ -244,16 +242,14 @@ public theorem two_mul_sum_choose_mul_rascalZ (n : ℕ) :
   rw [hsplit, hpow, mul_add, hweight, pow_succ]
   ring
 
--- Keep the source's hypothesis `2 ≤ n`; the identity also holds for `n = 0` and `n = 1`.
-set_option linter.unusedVariables false in
-/-- **Sum of the interior Rascal numbers.** For every natural
-number $n \ge 2$, the Rascal numbers $R_{i,j} = j(i-j) + 1$
-($0 \le j \le i$) satisfy
+/-- **Sum of the interior Rascal numbers.** For every natural number $n$, the Rascal numbers
+$R_{i,j} = j(i-j) + 1$ ($0 \le j \le i$) satisfy
 $\sum_{i=1}^{n} \sum_{j=1}^{i-1} R_{i,j} = \binom{n+2}{4} + \binom{n}{2}$.
 
 Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 11. -/
-public theorem sum_sum_rascalZ (n : ℕ) (hn : 2 ≤ n) :
+Interpretations of Rascal Numbers", Theorem 11. The source states it for $n \ge 2$; the cases
+$n = 0, 1$ are derived here. -/
+public theorem sum_sum_rascalZ (n : ℕ) :
     ∑ i ∈ Finset.Icc 1 n, ∑ j ∈ Finset.Icc 1 (i - 1),
         rascalZ (i : ℤ) (j : ℤ) =
       (Nat.choose (n + 2) 4 : ℤ) + (Nat.choose n 2 : ℤ) := by
@@ -265,7 +261,6 @@ public theorem sum_sum_rascalZ (n : ℕ) (hn : 2 ≤ n) :
       Ico_add_one_right_eq_Icc, rascalZ_natCast le_rfl, rascalZ_natCast (Nat.zero_le _)] at this
     push_cast at this ⊢
     linarith
-  clear hn
   induction n with
   | zero => simp [Nat.choose_eq_zero_of_lt]
   | succ n ih =>
@@ -312,17 +307,15 @@ public theorem sum_rascalZ_alternating_even (m : ℕ) :
   push_cast
   ring
 
--- Keep the source's hypotheses `1 ≤ m ≤ n`; the expansion holds for all `m` and `n`.
-set_option linter.unusedVariables false in
-/-- **Subset-sum expansion of the product of the shifted Rascal numbers.** For natural numbers
-$m$ and $n$ with $1 \le m \le n$, writing $[m] = \{1, \dots, m\}$,
+/-- **Subset-sum expansion of the product of the shifted Rascal numbers.** For all natural numbers
+$n$ and $m$, writing $[m] = \{1, \dots, m\}$,
 $$\prod_{k=1}^{m} (R_{n,k} - 1) = \sum_{S \subseteq [m]} (-1)^{m-|S|} \prod_{i \in S} R_{n,i},$$
 where $R_{n,k}$ denotes the Rascal numbers.
 
 Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 14. -/
-public theorem prod_rascalZ_sub_one_eq_sum (n m : ℕ)
-    (hm : 1 ≤ m) (hmn : m ≤ n) :
+Interpretations of Rascal Numbers", Theorem 14. The source states it for $1 \le m \le n$; the
+unrestricted natural-number case is derived here. -/
+public theorem prod_rascalZ_sub_one_eq_sum (n m : ℕ) :
     ∏ k ∈ Finset.Icc 1 m, (rascalZ (n : ℤ) (k : ℤ) - 1) =
       ∑ S ∈ (Finset.Icc 1 m).powerset,
         (-1 : ℤ) ^ (m - S.card) *
@@ -331,21 +324,19 @@ public theorem prod_rascalZ_sub_one_eq_sum (n m : ℕ)
   refine sum_congr rfl fun S hS => ?_
   rw [card_sdiff_of_subset (mem_powerset.mp hS), Nat.card_Icc, Nat.add_sub_cancel, mul_comm]
 
--- Keep the source's hypothesis `1 ≤ m`; the identity also holds for `m = 0`.
-set_option linter.unusedVariables false in
 /-- **Closed form for the product of the shifted Rascal numbers.** For natural numbers $m$ and
-$n$ with $1 \le m \le n$,
+$n$ with $m \le n$,
 $$\prod_{k=1}^{m} (R_{n,k} - 1) = m! \, (n-1)^{\underline{m}},$$
 where $R_{n,k}$ denotes the Rascal numbers and $x^{\underline{m}} = x(x-1)\cdots(x-m+1)$ is the
-falling factorial.
+falling factorial (with truncated natural subtraction $n - 1 = 0$ when $n = m = 0$).
 
 Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 14. -/
+Interpretations of Rascal Numbers", Theorem 14. The source states it for $1 \le m \le n$; the
+case $m = 0$ is derived here. -/
 public theorem prod_rascalZ_sub_one_eq_factorial_mul (n m : ℕ)
-    (hm : 1 ≤ m) (hmn : m ≤ n) :
+    (hmn : m ≤ n) :
     ∏ k ∈ Finset.Icc 1 m, (rascalZ (n : ℤ) (k : ℤ) - 1) =
       (m.factorial : ℤ) * (Nat.descFactorial (n - 1) m : ℤ) := by
-  clear hm
   induction m with
   | zero => simp
   | succ m ih =>
@@ -355,19 +346,21 @@ public theorem prod_rascalZ_sub_one_eq_factorial_mul (n m : ℕ)
     ring
 
 /-- **Binomial coefficients from products of Rascal numbers.** For natural numbers $n$ and $m$
-with $1 \le m \le n$,
+with $m \le n$,
 $$(m!)^2 \binom{n-1}{m} = \prod_{k=1}^{m} (R_{n,k} - 1),$$
-where $R_{n,k} = k(n-k) + 1$ is the Rascal number for $0 \le k \le n$.
+where $R_{n,k} = k(n-k) + 1$ is the Rascal number for $0 \le k \le n$ (with truncated natural
+subtraction $n - 1 = 0$ when $n = m = 0$).
 
 Equivalently, $\frac{1}{(m!)^2} \prod_{k=1}^{m} (R_{n,k} - 1) = \binom{n-1}{m}$.
 
 Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Corollary 15. -/
+Interpretations of Rascal Numbers", Corollary 15. The source states it for $1 \le m \le n$; the
+case $m = 0$ is derived here. -/
 public theorem factorial_sq_mul_choose_eq_prod (n m : ℕ)
-    (hm : 1 ≤ m) (hmn : m ≤ n) :
+    (hmn : m ≤ n) :
     (m.factorial : ℤ) ^ 2 * (Nat.choose (n - 1) m : ℤ) =
       ∏ k ∈ Finset.Icc 1 m, (rascalZ (n : ℤ) (k : ℤ) - 1) := by
-  rw [prod_rascalZ_sub_one_eq_factorial_mul n m hm hmn, Nat.descFactorial_eq_factorial_mul_choose]
+  rw [prod_rascalZ_sub_one_eq_factorial_mul n m hmn, Nat.descFactorial_eq_factorial_mul_choose]
   push_cast
   ring
 

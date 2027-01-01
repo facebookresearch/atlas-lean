@@ -12,6 +12,14 @@ Mean curvature flow of smooth hypersurfaces, first and second variation of area 
 - [Viscosity level-set mean curvature flow (Evans–Spruck and Chen–Giga–Goto)](level-set-mean-curvature-flow.md)
 - [Worked capstone: exact Ricci flow and mean curvature flow on the round n-sphere](round-sphere-ricci-and-mcf-capstone.md)
 - [Hypothesis-removal check: Angenent's dumbbell neckpinch under MCF](angenent-dumbbell-neckpinch-check.md)
+- [Viscosity tests for limits of regularized mean curvature flow](mcf-regularization-limit-tests.md)
+- [Monotone domination of defining functions with the same zero set](mcf-defining-function-domination.md)
+- [Damped signed-distance barriers for smooth mean curvature flow](mcf-damped-signed-distance-barriers.md)
+- [Distance separation for compact level-set mean curvature flows](mcf-level-set-distance-separation.md)
+- [Preservation of two-sided curvature pinching under mean curvature flow](mcf-preserves-curvature-pinching.md)
+- [Algebraic lower bound for Huisken’s cubic pinching term](huisken-cubic-pinching-inequality.md)
+- [Algebraic lower bound for the contracted Gauss form](ricci-bound-from-curvature-pinching.md)
+- [Evolution equation for area-normalized mean curvature flow](area-normalized-mean-curvature-flow.md)
 
 ## Sources
 

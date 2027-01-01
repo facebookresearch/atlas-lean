@@ -60,8 +60,7 @@ private theorem norm_sub_mul_sq (x y : ℝ) {ζ : ℂ} (hζ : ‖ζ‖ = 1) :
     Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im]
   linear_combination (y ^ 2 - x * y) * hnorm
 
-/-- The square of `Φ_n(a, b)` as a product over the primitive `n`-th roots of unity. -/
-private theorem sq_homogenizedCyclotomic_eq_prod {n a b : ℕ} (hn : 0 < n) (hb : 0 < b) :
+public theorem sq_homogenizedCyclotomic_eq_prod {n a b : ℕ} (hn : 0 < n) (hb : 0 < b) :
     ((homogenizedCyclotomic n a b : ℤ) : ℝ) ^ 2 =
       ∏ ζ ∈ primitiveRoots n ℂ, (((a : ℝ) - b) ^ 2 + (a : ℝ) * b * ‖(1 : ℂ) - ζ‖ ^ 2) := by
   have hbC : ((b : ℤ) : ℂ) ≠ 0 := by exact_mod_cast hb.ne'

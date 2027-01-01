@@ -2016,9 +2016,6 @@ private theorem statOK (i : Fin 4) (n : Fin 256) :
       ⟨r, List.mem_range.mpr l,
         Bool.and_eq_true_iff.mpr ⟨beq_iff_eq.mpr (Nat.odd_iff.mp od), (defectiveOK _).mpr b⟩⟩
 
-private def cachedB (i : Fin 4) (n : Fin 256) (r : ℕ) : Bool :=
-  defective (cell i n r)
-
 private def mark (i : Fin 4) (n : Fin 256) : Bool :=
   (![0, 5513391272470557498488564825442445085826262097588213754103334611297922711552,
           57855383208452013664471063290263305812896210253017148365988206947217392533504,

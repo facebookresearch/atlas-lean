@@ -350,7 +350,9 @@ private lemma joint_eq (n : ℕ) (m g k l : Fin n → ℕ) (ε : (i : Fin n) →
 the conditional read-vector likelihood is `likelihoodFormula`: `m⁻ᵏ` times the product of
 `(m-g)εⱼ + g(1-εⱼ)` for reference reads and `(m-g)(1-εⱼ) + gεⱼ` for alternative reads.
 The joint likelihood of finitely many independent samples is the product of their likelihoods.
-The `unitInterval` error rates allow both endpoints, and read coverage may be zero.
+The `unitInterval` error rates allow both endpoints, read coverage may be zero, and no
+`l i ≤ k i` bound is needed (`orderedReads (k i) (l i)` uses `j.val < l i`, so all `k i` reads
+are reference whenever `k i ≤ l i`).
 The product laws specify independent chromosome draws as well as independent errors,
 with errors independent of the chromosome draws, conditional on the fixed genotypes.
 
@@ -360,12 +362,11 @@ mapping and population genetical parameter estimation from sequencing data", Bio
 https://doi.org/10.1093/bioinformatics/btr509. -/
 public theorem genotype_likelihood (n : ℕ) (m g k l : Fin n → ℕ)
     (ε : (i : Fin n) → Fin (k i) → unitInterval)
-    (hm : ∀ i, 1 ≤ m i) (hg : ∀ i, g i ≤ m i) (hl : ∀ i, l i ≤ k i) :
+    (hm : ∀ i, 1 ≤ m i) (hg : ∀ i, g i ≤ m i) :
     (∀ i, (readLaw (m i) (g i) (k i) (ε i)).real {orderedReads (k i) (l i)} =
       likelihoodFormula (m i) (g i) (k i) (l i) (ε i)) ∧
     (jointReadLaw n m g k ε).real {fun i => orderedReads (k i) (l i)} =
       ∏ i, (readLaw (m i) (g i) (k i) (ε i)).real {orderedReads (k i) (l i)} := by
-  have _ := hl
   constructor
   · intro i
     exact perSample (m i) (g i) (k i) (l i) (ε i) (hm i) (hg i)

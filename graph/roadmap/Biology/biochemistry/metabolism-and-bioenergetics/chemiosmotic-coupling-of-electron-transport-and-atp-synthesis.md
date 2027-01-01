@@ -7,6 +7,7 @@ This node covers the chemiosmotic account of oxidative phosphorylation: electron
 ## Depends on
 
 - [P/O ratio](p-o-ratio.md)
+- [Proton electrochemical potential difference across a membrane](../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/proton-electrochemical-potential-difference.md)
 
 ## Proof depends on
 
@@ -16,7 +17,6 @@ None.
 
 A source-faithful breakdown separates definitions and thermodynamic statements from measured mechanism:
 
-1. A definition of the electrochemical potential difference of the proton across a membrane, with its electrical and pH parts, built on the electrochemical potential used for the [Nernst equation](../../../Chemistry/chemical-thermodynamics/galvanic-cells-and-the-nernst-equation/nernst-equation-for-a-cell-reaction.md) and for [membrane equilibria](../molecular-foundations/membrane-equilibria-and-permeation/README.md), with units and sign convention stated.
 2. A thermodynamic bound, from a settling source, relating the number of protons returned per ATP, that potential difference and the [transformed Gibbs energy of ATP hydrolysis at stated concentrations](atp-hydrolysis-gibbs-energy-at-stated-concentrations.md), reversed for synthesis.
 3. Proton stoichiometries of the complexes and of the rotor ring as measured parameters with their sources, entering the P/O pages as hypotheses, never derived.
 4. Leak and uncoupling as a hypothesis or parameter of the P/O pages, rather than as a kinetic model.

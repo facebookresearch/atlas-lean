@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Separable vacuum Maxwell fields
@@ -144,62 +145,6 @@ def sourceFreeVacuumMaxwell (c : SpeedOfLight) (E B : ℝ → ℝ → ℝ → �
 
 /-! ## C. Source-free vacuum Maxwell equations -/
 
-private lemma partialTime_eq_fderiv (f : ℝ → ℝ → ℝ)
-    (hf : ContDiff ℝ ∞ (Function.uncurry f)) (t z : ℝ) :
-    partialTime f t z = fderiv ℝ (Function.uncurry f) (t, z) (1, 0) := by
-  have h1 : Differentiable ℝ (Function.uncurry f) := hf.differentiable (by norm_num)
-  have hG : HasFDerivAt (Function.uncurry f)
-      (fderiv ℝ (Function.uncurry f) (t, z)) (t, z) := (h1 (t, z)).hasFDerivAt
-  have hs : HasDerivAt (fun s => (s, z)) (1, 0) t :=
-    (hasDerivAt_id t).prodMk (hasDerivAt_const t z)
-  have h := hG.comp_hasDerivAt t hs
-  have hcomp : (Function.uncurry f) ∘ (fun s => (s, z)) = (fun s => f s z) := rfl
-  rw [hcomp] at h
-  exact h.deriv
-
-private lemma partialZ_eq_fderiv (f : ℝ → ℝ → ℝ)
-    (hf : ContDiff ℝ ∞ (Function.uncurry f)) (t z : ℝ) :
-    partialZ f t z = fderiv ℝ (Function.uncurry f) (t, z) (0, 1) := by
-  have h1 : Differentiable ℝ (Function.uncurry f) := hf.differentiable (by norm_num)
-  have hG : HasFDerivAt (Function.uncurry f)
-      (fderiv ℝ (Function.uncurry f) (t, z)) (t, z) := (h1 (t, z)).hasFDerivAt
-  have hs : HasDerivAt (fun w => (t, w)) (0, 1) z :=
-    (hasDerivAt_const z t).prodMk (hasDerivAt_id z)
-  have h := hG.comp_hasDerivAt z hs
-  have hcomp : (Function.uncurry f) ∘ (fun w => (t, w)) = (f t) := rfl
-  rw [hcomp] at h
-  exact h.deriv
-
-private lemma differentiable_fderiv_apply (f : ℝ → ℝ → ℝ)
-    (hf : ContDiff ℝ ∞ (Function.uncurry f)) (v : ℝ × ℝ) :
-    Differentiable ℝ (fun p => fderiv ℝ (Function.uncurry f) p v) := by
-  have h1 : ContDiff ℝ 1 (fderiv ℝ (Function.uncurry f)) :=
-    hf.fderiv_right (by norm_num)
-  have hd : Differentiable ℝ (fderiv ℝ (Function.uncurry f)) :=
-    h1.differentiable (by norm_num)
-  intro p
-  exact (hd p).clm_apply (differentiableAt_const v)
-
-private lemma differentiableAt_partialTime_left (f : ℝ → ℝ → ℝ)
-    (hf : ContDiff ℝ ∞ (Function.uncurry f)) (t z : ℝ) :
-    DifferentiableAt ℝ (fun s => partialTime f s z) t := by
-  have hfun : (fun s => partialTime f s z) =
-      (fun p => fderiv ℝ (Function.uncurry f) p (1, 0)) ∘ (fun s => (s, z)) :=
-    funext fun s => partialTime_eq_fderiv f hf s z
-  rw [hfun]
-  exact (differentiable_fderiv_apply f hf (1, 0) (t, z)).comp t
-    ((differentiableAt_id (x := t)).prodMk (differentiableAt_const z))
-
-private lemma differentiableAt_partialZ_right (f : ℝ → ℝ → ℝ)
-    (hf : ContDiff ℝ ∞ (Function.uncurry f)) (t z : ℝ) :
-    DifferentiableAt ℝ (fun w => partialZ f t w) z := by
-  have hfun : (fun w => partialZ f t w) =
-      (fun w => fderiv ℝ (Function.uncurry f) (t, w) (0, 1)) :=
-    funext fun w => partialZ_eq_fderiv f hf t w
-  rw [hfun]
-  exact (differentiable_fderiv_apply f hf (0, 1) (t, z)).comp z
-    ((differentiableAt_const t).prodMk (differentiableAt_id))
-
 private lemma mixed_partial_eq (f : ℝ → ℝ → ℝ)
     (hf : ContDiff ℝ ∞ (Function.uncurry f)) (t z : ℝ) :
     deriv (fun w => partialTime f t w) z = deriv (fun s => partialZ f s z) t := by
@@ -209,9 +154,6 @@ private lemma mixed_partial_eq (f : ℝ → ℝ → ℝ)
   -- Express both sides through the second Fréchet derivative.
   have hleft : deriv (fun w => partialTime f t w) z =
       (fderiv ℝ (fderiv ℝ (Function.uncurry f)) (t, z) (0, 1)) (1, 0) := by
-    have hΦ : DifferentiableAt ℝ
-        (fun p => fderiv ℝ (Function.uncurry f) p (1, 0)) (t, z) :=
-      differentiable_fderiv_apply f hf (1, 0) (t, z)
     have h1 : HasFDerivAt (fun p => fderiv ℝ (Function.uncurry f) p (1, 0))
         ((ContinuousLinearMap.apply ℝ ℝ (1, 0)).comp
           (fderiv ℝ (fderiv ℝ (Function.uncurry f)) (t, z))) (t, z) := by
@@ -227,16 +169,14 @@ private lemma mixed_partial_eq (f : ℝ → ℝ → ℝ)
     have hfun : (fun p => fderiv ℝ (Function.uncurry f) p (1, 0)) ∘
         (fun w => (t, w)) = (fun w => partialTime f t w) := by
       funext w
-      exact (partialTime_eq_fderiv f hf t w).symm
+      exact ((hf.differentiable (by simp) (t, w)).hasFDerivAt.comp_hasDerivAt_of_eq t
+        (HasDerivAt.prodMk (hasDerivAt_id t) (hasDerivAt_const t w)) rfl).deriv.symm
     rw [hfun] at h
     have hval := h.deriv
     rw [hval]
     rfl
   have hright : deriv (fun s => partialZ f s z) t =
       (fderiv ℝ (fderiv ℝ (Function.uncurry f)) (t, z) (1, 0)) (0, 1) := by
-    have hΦ : DifferentiableAt ℝ
-        (fun p => fderiv ℝ (Function.uncurry f) p (0, 1)) (t, z) :=
-      differentiable_fderiv_apply f hf (0, 1) (t, z)
     have h1 : HasFDerivAt (fun p => fderiv ℝ (Function.uncurry f) p (0, 1))
         ((ContinuousLinearMap.apply ℝ ℝ (0, 1)).comp
           (fderiv ℝ (fderiv ℝ (Function.uncurry f)) (t, z))) (t, z) := by
@@ -252,7 +192,8 @@ private lemma mixed_partial_eq (f : ℝ → ℝ → ℝ)
     have hfun : (fun p => fderiv ℝ (Function.uncurry f) p (0, 1)) ∘
         (fun s => (s, z)) = (fun s => partialZ f s z) := by
       funext s
-      exact (partialZ_eq_fderiv f hf s z).symm
+      exact ((hf.differentiable (by simp) (s, z)).hasFDerivAt.comp_hasDerivAt_of_eq z
+        (HasDerivAt.prodMk (hasDerivAt_const z s) (hasDerivAt_id z)) rfl).deriv.symm
     rw [hfun] at h
     have hval := h.deriv
     rw [hval]
@@ -362,7 +303,9 @@ theorem separable_ampere (a : ℝ → ℝ) (f : ℝ → ℝ → ℝ) (kc : ℝ) 
         (fun w => -(a x * partialZ f t w)) := by
       funext w; simp [separableMagneticField]
     rw [hfun]
-    exact ((differentiableAt_partialZ_right f hf t z).hasDerivAt.const_mul (a x)).neg.deriv
+    have hd : ContDiff ℝ 2 (f t) :=
+      (hf.of_le (by simp)).comp (contDiff_const.prodMk contDiff_id)
+    exact ((hd.differentiable_deriv_two z).hasDerivAt.const_mul (a x)).neg.deriv
   have dB_x2 : deriv (fun u => separableMagneticField a f t u y z 2) x =
       deriv (deriv a) x * f t z := by
     have hfun : (fun u => separableMagneticField a f t u y z 2) =
@@ -382,7 +325,9 @@ theorem separable_ampere (a : ℝ → ℝ) (f : ℝ → ℝ → ℝ) (kc : ℝ) 
         (fun s => -(a x * partialTime f s z)) := by
       funext s; simp [separableElectricField]
     rw [hfun]
-    exact ((differentiableAt_partialTime_left f hf t z).hasDerivAt.const_mul (a x)).neg.deriv
+    have hd : ContDiff ℝ 2 (fun s => f s z) :=
+      (hf.of_le (by simp)).comp (contDiff_id.prodMk contDiff_const)
+    exact ((hd.differentiable_deriv_two t).hasDerivAt.const_mul (a x)).neg.deriv
   have dE_t2 : deriv (fun s => separableElectricField a f s x y z 2) t = 0 := by
     simp [separableElectricField]
   ext i
@@ -600,7 +545,9 @@ theorem not_sourceFree_of_modeEquation_failure (a : ℝ → ℝ) (f : ℝ → �
         (fun w => -(a x * partialZ f t w)) := by
       funext w; simp [separableMagneticField]
     rw [hfun]
-    exact ((differentiableAt_partialZ_right f hf t z).hasDerivAt.const_mul (a x)).neg.deriv
+    have hd : ContDiff ℝ 2 (f t) :=
+      (hf.of_le (by simp)).comp (contDiff_const.prodMk contDiff_id)
+    exact ((hd.differentiable_deriv_two z).hasDerivAt.const_mul (a x)).neg.deriv
   have dB_x2 : deriv (fun u => separableMagneticField a f t u 0 z 2) x =
       deriv (deriv a) x * f t z := by
     have hfun : (fun u => separableMagneticField a f t u 0 z 2) =
@@ -614,7 +561,9 @@ theorem not_sourceFree_of_modeEquation_failure (a : ℝ → ℝ) (f : ℝ → �
         (fun s => -(a x * partialTime f s z)) := by
       funext s; simp [separableElectricField]
     rw [hfun]
-    exact ((differentiableAt_partialTime_left f hf t z).hasDerivAt.const_mul (a x)).neg.deriv
+    have hd : ContDiff ℝ 2 (fun s => f s z) :=
+      (hf.of_le (by simp)).comp (contDiff_id.prodMk contDiff_const)
+    exact ((hd.differentiable_deriv_two t).hasDerivAt.const_mul (a x)).neg.deriv
   have hcomp := congrFun hamp 1
   simp only [spaceCurl, timeDerivativeComponent, dB_z0, dB_x2, dE_t1] at hcomp
   -- `hcomp` is now the component equation at index `1`; simplify its vector entries.

@@ -388,7 +388,7 @@ lemma agl_boxAmbientTiltLogZ_tendsto (t : ℝ)
 lemma agl_doublingStep_of_partition (t : ℝ) (K : ℕ) (P : boxVerts d (2 * K + 1) → Prop)
     [DecidablePred P] (v : Site d) (φ : boxVerts d K ≃ {x // P x})
     (hφ : ∀ y : boxVerts d K, ((φ y : boxVerts d (2 * K + 1)) : Site d) = (y : Site d) + v)
-    (IR : ℝ) (_hIR : 0 ≤ IR)
+    (IR : ℝ)
     (hRight : -Real.log (fkZ (agl_right (boxGraph d (2 * K + 1)) P) (fsc_logistic t) 2)
         ≤ ((2 : ℝ) ^ d - 1) * agl_ambientNegLogZ d t K + IR * (-Real.log (1 - fsc_logistic t))) :
     agl_ambientNegLogZ d t (2 * K + 1)

@@ -113,17 +113,31 @@ private theorem delay_bounds_of_threshold {a τ₀ vmin vmax : ℝ} {g : ℝ →
   have hvmax : 0 < vmax := lt_of_lt_of_le hvmin (le_trans (hb t).1 (hb t).2)
   exact ⟨(div_le_iff₀ hvmax).mpr hhi, (le_div_iff₀ hvmin).mpr hlo⟩
 
-/-- Constant delay from a threshold integral: if `a` equals the integral of `g` over
+/-- Constant delay from a threshold integral: if `a > 0` equals the integral of `g` over
 `[t - τ₀, t]` and `g s = c` for every `s` with `0 < c`, then `τ₀ = a / c`, since the
-integral of the constant function `c` over an interval of length `τ₀` is `τ₀ * c`. -/
-private theorem const_delay_of_threshold {a c τ₀ : ℝ} {g : ℝ → ℝ} {t : ℝ}
+integral of the constant function `c` over an interval of length `τ₀` is `τ₀ * c`. In
+particular `τ₀` is positive, and the ratio of `g` at the two endpoints is one. -/
+private theorem const_delay_of_threshold {a c τ₀ : ℝ} {g : ℝ → ℝ} {t : ℝ} (ha : 0 < a)
     (hc : 0 < c) (heq : a = ∫ s in (t - τ₀)..t, g s) (hg : ∀ s : ℝ, g s = c) :
-    τ₀ = a / c := by
-  have hsub : t - (t - τ₀) = τ₀ := sub_sub_cancel t τ₀
+    τ₀ = a / c ∧ 0 < τ₀ ∧ g t / g (t - τ₀) = 1 := by
   have heq2 : a = τ₀ * c := by
-    simpa only [hg, intervalIntegral.integral_const, hsub, smul_eq_mul] using heq
-  rw [eq_div_iff (ne_of_gt hc)]
-  exact heq2.symm
+    simpa only [hg, intervalIntegral.integral_const, sub_sub_cancel, smul_eq_mul] using heq
+  have hτ : τ₀ = a / c := (eq_div_iff hc.ne').mpr heq2.symm
+  exact ⟨hτ, hτ ▸ div_pos ha hc, by rw [hg, hg, div_self hc.ne']⟩
+
+/-- Zero-growth reduction: if for every `t ≥ 0` the delays are the constants `dM`, `dI` and
+both velocity ratios are one, then the operon equations with growth rate zero hold exactly
+when the Goodwin equations with delays `dM`, `dI` hold. -/
+private theorem hasDynamics_zero_iff_hasGoodwinDynamics {βM βI βE γM γI γE dM dI : ℝ}
+    {vM vI f M I E τM τI : ℝ → ℝ}
+    (h : ∀ t : ℝ, 0 ≤ t → τM t = dM ∧ τI t = dI ∧
+      vM (E t) / vM (E (t - τM t)) = 1 ∧ vI (M t) / vI (M (t - τI t)) = 1) :
+    HasDynamics 0 βM βI βE γM γI γE vM vI f M I E τM τI ↔
+      HasGoodwinDynamics βM βI βE γM γI γE f M I E (fun _ => dM) (fun _ => dI) := by
+  refine forall₂_congr fun t ht => ?_
+  obtain ⟨hτM, hτI, hrM, hrI⟩ := h t ht
+  rw [hrM, hrI, hτM, hτI]
+  simp only [neg_zero, zero_mul, Real.exp_zero, mul_one, add_zero]
 
 /-- **Goodwin operon model with state-dependent transcription and translation delays.**
 Let `aM, aI > 0` and any real `μ`, let the concentrations `M`, `I`, `E` be nonnegative at all real
@@ -189,83 +203,23 @@ public theorem goodwinOperon_model_and_reductions
     obtain ⟨hloI, hhiI⟩ := delay_bounds_of_threshold hτI hintI heqI hvImin hbI'
     exact ⟨hloM, hhiM, hloI, hhiI⟩
   · intro cM cI hcM hcI hvM hvI
-    have hEM : ∀ s : ℝ, vM (E s) = cM :=
-      fun s => hvM (E s) (hconcentrations s).2.2
-    have hIM : ∀ s : ℝ, vI (M s) = cI :=
-      fun s => hvI (M s) (hconcentrations s).1
     have hconst : ∀ t : ℝ, 0 ≤ t →
         τM t = aM / cM ∧ τI t = aI / cI ∧ 0 < τM t ∧ 0 < τI t ∧
         vM (E t) / vM (E (t - τM t)) = 1 ∧
         vI (M t) / vI (M (t - τI t)) = 1 := by
       intro t ht
       obtain ⟨_, heqM, _, heqI⟩ := hthresholds t ht
-      have hτM : τM t = aM / cM := const_delay_of_threshold hcM heqM hEM
-      have hτI : τI t = aI / cI := const_delay_of_threshold hcI heqI hIM
-      have hposM : 0 < τM t := by
-        rw [hτM]
-        exact div_pos haM hcM
-      have hposI : 0 < τI t := by
-        rw [hτI]
-        exact div_pos haI hcI
-      have hrM : vM (E t) / vM (E (t - τM t)) = 1 := by
-        rw [hvM (E t) (hconcentrations t).2.2,
-          hvM (E (t - τM t)) (hconcentrations (t - τM t)).2.2,
-          div_self (ne_of_gt hcM)]
-      have hrI : vI (M t) / vI (M (t - τI t)) = 1 := by
-        rw [hvI (M t) (hconcentrations t).1,
-          hvI (M (t - τI t)) (hconcentrations (t - τI t)).1,
-          div_self (ne_of_gt hcI)]
+      obtain ⟨hτM, hposM, hrM⟩ := const_delay_of_threshold haM hcM heqM
+        fun s => hvM (E s) (hconcentrations s).2.2
+      obtain ⟨hτI, hposI, hrI⟩ := const_delay_of_threshold haI hcI heqI
+        fun s => hvI (M s) (hconcentrations s).1
       exact ⟨hτM, hτI, hposM, hposI, hrM, hrI⟩
-    refine ⟨hconst, fun hμ0 => ⟨⟨by simp [hμ0], by simp [hμ0], by simp [hμ0]⟩, ?_⟩⟩
-    constructor
-    · intro hdyn t ht
-      obtain ⟨hM, hI, hE⟩ := hdyn t ht
-      obtain ⟨hτM, hτI, _, _, hrM, hrI⟩ := hconst t ht
-      have hvalM : βM * Real.exp (-μ * τM t) * (vM (E t) / vM (E (t - τM t))) *
-          f (E (t - τM t)) - (γM + μ) * M t =
-          βM * f (E (t - aM / cM)) - γM * M t := by
-        rw [hμ0, hrM, hτM]
-        simp
-      have hvalI : βI * Real.exp (-μ * τI t) * (vI (M t) / vI (M (t - τI t))) *
-          M (t - τI t) - (γI + μ) * I t =
-          βI * M (t - aI / cI) - γI * I t := by
-        rw [hμ0, hrI, hτI]
-        simp
-      have hvalE : βE * I t - (γE + μ) * E t = βE * I t - γE * E t := by simp [hμ0]
-      refine ⟨?_, ?_, ?_⟩
-      · simpa only [hvalM] using hM
-      · simpa only [hvalI] using hI
-      · simpa only [hvalE] using hE
-    · intro hgw t ht
-      obtain ⟨hM, hI, hE⟩ := hgw t ht
-      obtain ⟨hτM, hτI, _, _, hrM, hrI⟩ := hconst t ht
-      have hvalM : βM * Real.exp (-μ * τM t) * (vM (E t) / vM (E (t - τM t))) *
-          f (E (t - τM t)) - (γM + μ) * M t =
-          βM * f (E (t - aM / cM)) - γM * M t := by
-        rw [hμ0, hrM, hτM]
-        simp
-      have hvalI : βI * Real.exp (-μ * τI t) * (vI (M t) / vI (M (t - τI t))) *
-          M (t - τI t) - (γI + μ) * I t =
-          βI * M (t - aI / cI) - γI * I t := by
-        rw [hμ0, hrI, hτI]
-        simp
-      have hvalE : βE * I t - (γE + μ) * E t = βE * I t - γE * E t := by simp [hμ0]
-      refine ⟨?_, ?_, ?_⟩
-      · simpa only [← hvalM] using hM
-      · simpa only [← hvalI] using hI
-      · simpa only [← hvalE] using hE
-  · constructor
-    · intro hgw t ht
-      obtain ⟨hM, hI, hE⟩ := hgw t ht
-      refine ⟨?_, ?_, ?_⟩
-      · simpa only [sub_zero] using hM
-      · simpa only [sub_zero] using hI
-      · exact hE
-    · intro h t ht
-      obtain ⟨hM, hI, hE⟩ := h t ht
-      refine ⟨?_, ?_, ?_⟩
-      · simpa only [sub_zero] using hM
-      · simpa only [sub_zero] using hI
-      · exact hE
+    refine ⟨hconst, ?_⟩
+    rintro rfl
+    refine ⟨⟨add_zero γM, add_zero γI, add_zero γE⟩, ?_⟩
+    refine hasDynamics_zero_iff_hasGoodwinDynamics fun t ht => ?_
+    obtain ⟨hτM, hτI, _, _, hrM, hrI⟩ := hconst t ht
+    exact ⟨hτM, hτI, hrM, hrI⟩
+  · simp only [HasGoodwinDynamics, sub_zero]
 
 end WantedExt.Biology.GoodwinOperonWanted

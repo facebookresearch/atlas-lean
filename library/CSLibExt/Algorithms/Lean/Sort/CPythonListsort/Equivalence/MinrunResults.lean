@@ -75,6 +75,10 @@ theorem minrunExponentSpecLoop_characterization (fuel listSize exponent : Nat)
             exact hcurrentDiv
           · exact hleast j (by omega) hjUpper
 
+private theorem lt_pow_60_of_le_pyListMax {n : Nat} (hmax : n ≤ PY_LIST_MAX) : n < 2 ^ 60 := by
+  rw [pyListMax_eq] at hmax
+  exact hmax.trans_lt (by decide)
+
 /-- `merge_init` stops and chooses the least exponent whose quotient is below 64. -/
 theorem minrunExponentCharacterization (listSize : PySSize)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :
@@ -84,13 +88,9 @@ theorem minrunExponentCharacterization (listSize : PySSize)
       listSize.toNat / 2 ^ out.1 < 64 ∧
       ∀ j < out.1, 64 ≤ listSize.toNat / 2 ^ j := by
   have hwitness : ∃ d < 64, listSize.toNat / 2 ^ (0 + d) < 64 := by
-    refine ⟨63, by omega, ?_⟩
-    have hlt : listSize.toNat < 2 ^ 63 := by
-      rw [pyListMax_eq] at hmax
-      norm_num at hmax ⊢
-      omega
-    rw [Nat.zero_add, Nat.div_eq_of_lt hlt]
-    omega
+    refine ⟨60, by decide, ?_⟩
+    rw [Nat.zero_add, Nat.div_eq_of_lt (lt_pow_60_of_le_pyListMax hmax)]
+    decide
   have hspec := minrunExponentSpecLoop_characterization 64 listSize.toNat 0 hwitness
   simpa using hspec
 
@@ -119,11 +119,7 @@ theorem minrunExponent_le_60 (listSize : PySSize)
   dsimp only at hcharacterization
   by_contra hnot
   have hleast := hcharacterization.2.2.2 60 (by omega)
-  have hlt : listSize.toNat < 2 ^ 60 := by
-    rw [pyListMax_eq] at hmax
-    norm_num at hmax ⊢
-    omega
-  rw [Nat.div_eq_of_lt hlt] at hleast
+  rw [Nat.div_eq_of_lt (lt_pow_60_of_le_pyListMax hmax)] at hleast
   omega
 
 /-! ## Width-independent output range -/
@@ -181,6 +177,13 @@ private structure MinrunRangeInv (state : MinrunState) : Prop where
   modulusLe : 2 ^ state.mr_e.toNat ≤ state.listlen.toNat
   floorLt : state.listlen.toNat / 2 ^ state.mr_e.toNat < 64
 
+private theorem minrun_add_lt_pow_63 {current listlen exponent : Nat}
+    (hexponent : exponent ≤ 60) (hcurrent : current < 2 ^ exponent)
+    (hmax : listlen ≤ PY_LIST_MAX) : current + listlen < 2 ^ 63 := by
+  have hpowLe : 2 ^ exponent ≤ 2 ^ 60 := Nat.pow_le_pow_right (by decide) hexponent
+  have hsum := Nat.add_lt_add (hcurrent.trans_le hpowLe) (lt_pow_60_of_le_pyListMax hmax)
+  exact hsum.trans (by decide)
+
 /-- One adaptive-minrun call passes its assertion, returns a target in the
 public `1 .. MAX_MINRUN` band, and preserves the bounded-current fact. -/
 private theorem minrunNext_range (state : MinrunState)
@@ -190,22 +193,13 @@ private theorem minrunNext_range (state : MinrunState)
       (minrunNext state).result.toNat ≤ MAX_MINRUN.toNat ∧
       (minrunNext state).state.mr_current.toNat < 2 ^ state.mr_e.toNat := by
   let total : PySSize := state.mr_current + state.listlen
-  have hpowLe : 2 ^ state.mr_e.toNat ≤ 2 ^ 60 :=
-    Nat.pow_le_pow_right (by omega) h.exponent60
   have hcurrent := h.current
   have hmodulusLe := h.modulusLe
   have hfloorLt := h.floorLt
-  have hlistMax := h.listMax
-  rw [pyListMax_eq] at hlistMax
-  have htotal64 : state.mr_current.toNat + state.listlen.toNat < 2 ^ 64 := by
-    norm_num at hpowLe hlistMax ⊢
-    omega
-  have htotal63 : state.mr_current.toNat + state.listlen.toNat < 2 ^ 63 := by
-    norm_num at hpowLe hlistMax ⊢
-    omega
+  have htotal63 := minrun_add_lt_pow_63 h.exponent60 hcurrent h.listMax
   have htotalNat : total.toNat =
       state.mr_current.toNat + state.listlen.toNat :=
-    BitVec.toNat_add_of_lt htotal64
+    BitVec.toNat_add_of_lt (htotal63.trans (by decide))
   have htotalMsb : total.msb = false := by
     rw [BitVec.msb_eq_false_iff_two_mul_lt, htotalNat]
     norm_num at htotal63 ⊢
@@ -425,12 +419,7 @@ theorem minrunNextN_eq_spec (calls : Nat) (state : MinrunState)
   induction calls generalizing state with
   | zero => simp [minrunNextN, minrunSpecTrace]
   | succ calls ih =>
-      have hpowLe : 2 ^ state.mr_e.toNat ≤ 2 ^ 60 :=
-        Nat.pow_le_pow_right (by omega) hexponent60
-      have hnoOverflow : state.mr_current.toNat + state.listlen.toNat < 2 ^ 63 := by
-        rw [pyListMax_eq] at hlistMax
-        norm_num at hpowLe hlistMax ⊢
-        omega
+      have hnoOverflow := minrun_add_lt_pow_63 hexponent60 hcurrent hlistMax
       have hstep := minrunNext_eq_spec state hexponent hmask hnoOverflow
       let next := minrunNext state
       let specified := minrunNextSpec state.listlen.toNat state.mr_current.toNat
@@ -475,6 +464,26 @@ theorem minrunNextN_eq_spec (calls : Nat) (state : MinrunState)
       rcases htail' with ⟨houtputs, htailResidual, htailAssertions⟩
       simp [houtputs, htailResidual, hassertion, htailAssertions]
 
+private theorem minrunNextN_init_eq_spec (calls : Nat) {listSize : PySSize}
+    (hlistSize : listSize.Nonnegative) (hmax : listSize.toNat ≤ PY_LIST_MAX)
+    (hexponent32 : (minrunInit listSize).mr_e.toNat < 32) :
+    let state := minrunInit listSize
+    let trace := minrunSpecTrace calls listSize.toNat state.mr_e.toNat 0
+    (minrunNextN calls state).outputs = trace.outputs ∧
+      (minrunNextN calls state).state.mr_current.toNat = trace.residual ∧
+      (minrunNextN calls state).assertionsPassed = true := by
+  let state := minrunInit listSize
+  have hinitExponent := minrunInit_exponent_eq_spec listSize hlistSize
+  have hinit := minrunInit_eq_spec listSize hlistSize (by rwa [← hinitExponent.1])
+  have hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1 := by
+    rw [hinit.1]
+    exact hinit.2.1
+  have hcurrent : state.mr_current.toNat < 2 ^ state.mr_e.toNat := by
+    rw [hinit.2.2.1]
+    simp
+  exact minrunNextN_eq_spec calls state hexponent32 (hexponent32.le.trans (by decide))
+    hmask hcurrent hmax
+
 /-- Exact prefix-sum and residual invariant for repeated transcribed calls from `merge_init`. -/
 theorem minrunPrefixSum (listSize : PySSize)
     (hlistSize : listSize.Nonnegative)
@@ -489,79 +498,16 @@ theorem minrunPrefixSum (listSize : PySSize)
       run.state.mr_current.toNat < modulus ∧
       run.state.mr_current.toNat + listSize.toNat < 2 ^ 63 ∧
       run.assertionsPassed = true := by
-  let state := minrunInit listSize
-  let exponentResult := minrunExponentSpecLoop 64 listSize.toNat 0
-  have hinitExponent := minrunInit_exponent_eq_spec listSize hlistSize
-  have hspecified32 : exponentResult.1 < 32 := by
-    rw [← hinitExponent.1]
-    exact hexponent32
-  have hinit := minrunInit_eq_spec listSize hlistSize hspecified32
-  change state.mr_e.toNat = exponentResult.1 ∧
-      state.mr_mask = ((1 : PySSize) <<< exponentResult.1) - 1 ∧
-      state.mr_current = 0 ∧ (minrunInitTraced listSize).stopped = exponentResult.2 at hinit
-  have hexponent : state.mr_e.toNat < 32 := by
-    exact hexponent32
-  have hexponent60 : state.mr_e.toNat ≤ 60 := by
-    rw [hinit.1]
-    exact minrunExponent_le_60 listSize hmax
-  have hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1 := by
-    rw [hinit.1]
-    exact hinit.2.1
-  have hcurrent : state.mr_current.toNat < 2 ^ state.mr_e.toNat := by
-    rw [hinit.2.2.1]
-    simp
-  have hstateList : state.listlen.toNat = listSize.toNat := by
-    simp [state, minrunInit, minrunInitTraced]
-  have hrun := minrunNextN_eq_spec calls state hexponent hexponent60 hmask hcurrent
-    (by rwa [hstateList])
-  have hpure := minrunSpecTrace_prefix calls state.listlen.toNat
-    state.mr_e.toNat state.mr_current.toNat hcurrent
-  change
-    (minrunNextN calls state).outputs.sum =
-        (calls * listSize.toNat) / 2 ^ state.mr_e.toNat ∧
-      (minrunNextN calls state).state.mr_current.toNat =
-        (calls * listSize.toNat) % 2 ^ state.mr_e.toNat ∧
-      (minrunNextN calls state).state.mr_current.toNat < 2 ^ state.mr_e.toNat ∧
-      (minrunNextN calls state).state.mr_current.toNat + listSize.toNat < 2 ^ 63 ∧
-      (minrunNextN calls state).assertionsPassed = true
-  dsimp only at hrun hpure
-  rcases hrun with ⟨houtputs, hresidual, hassertions⟩
-  rcases hpure with ⟨hsum, hpureResidual, hresidualBound⟩
-  have hcurrentNat : state.mr_current.toNat = 0 := by
-    rw [hinit.2.2.1]
-    rfl
-  have hsumFinal : (minrunNextN calls state).outputs.sum =
-      (calls * listSize.toNat) / 2 ^ state.mr_e.toNat := by
-    calc
-      (minrunNextN calls state).outputs.sum =
-          (minrunSpecTrace calls state.listlen.toNat state.mr_e.toNat
-            state.mr_current.toNat).outputs.sum := congrArg List.sum houtputs
-      _ = (state.mr_current.toNat + calls * state.listlen.toNat) /
-          2 ^ state.mr_e.toNat := hsum
-      _ = (calls * listSize.toNat) / 2 ^ state.mr_e.toNat := by
-        rw [hcurrentNat, hstateList, Nat.zero_add]
-  have hresidualFinal : (minrunNextN calls state).state.mr_current.toNat =
-      (calls * listSize.toNat) % 2 ^ state.mr_e.toNat := by
-    calc
-      (minrunNextN calls state).state.mr_current.toNat =
-          (minrunSpecTrace calls state.listlen.toNat state.mr_e.toNat
-            state.mr_current.toNat).residual := hresidual
-      _ = (state.mr_current.toNat + calls * state.listlen.toNat) %
-          2 ^ state.mr_e.toNat := hpureResidual
-      _ = (calls * listSize.toNat) % 2 ^ state.mr_e.toNat := by
-        rw [hcurrentNat, hstateList, Nat.zero_add]
-  have hresidualFinalBound :
-      (minrunNextN calls state).state.mr_current.toNat < 2 ^ state.mr_e.toNat := by
-    rw [hresidualFinal]
-    exact Nat.mod_lt _ (pow_pos (by omega) _)
-  have hpowLe : 2 ^ state.mr_e.toNat ≤ 2 ^ 60 :=
-    Nat.pow_le_pow_right (by omega) hexponent60
-  have haddition :
-      (minrunNextN calls state).state.mr_current.toNat + listSize.toNat < 2 ^ 63 := by
-    rw [pyListMax_eq] at hmax
-    norm_num at hpowLe hmax
-    omega
-  exact ⟨hsumFinal, hresidualFinal, hresidualFinalBound, haddition, hassertions⟩
+  obtain ⟨houtputs, hresidual, hassertions⟩ :=
+    minrunNextN_init_eq_spec calls hlistSize hmax hexponent32
+  have hpure := minrunSpecTrace_prefix calls listSize.toNat (minrunInit listSize).mr_e.toNat
+    0 (by positivity)
+  dsimp only at hpure ⊢
+  rw [Nat.zero_add] at hpure
+  rw [houtputs, hresidual]
+  obtain ⟨hsum, hmod, hbound⟩ := hpure
+  have haddition := minrun_add_lt_pow_63 (hexponent32.le.trans (by decide)) hbound hmax
+  exact ⟨hsum, hmod, hbound, haddition, hassertions⟩
 
 /-- Ceiling division used to state the balanced-sequence result without rationals. -/
 def minrunCeilDiv (x modulus : Nat) : Nat :=
@@ -666,58 +612,14 @@ theorem minrunSequence (listSize : PySSize)
   let modulus := 2 ^ state.mr_e.toNat
   let run := minrunNextN modulus state
   have hpref := minrunPrefixSum listSize hlistSize hmax hexponent32 modulus
-  change
-    run.outputs.sum = (modulus * listSize.toNat) / modulus ∧
-      run.state.mr_current.toNat = (modulus * listSize.toNat) % modulus ∧
-      run.state.mr_current.toNat < modulus ∧
-      run.state.mr_current.toNat + listSize.toNat < 2 ^ 63 ∧
-      run.assertionsPassed = true at hpref
-  let exponentResult := minrunExponentSpecLoop 64 listSize.toNat 0
-  have hinitExponent := minrunInit_exponent_eq_spec listSize hlistSize
-  have hspecified32 : exponentResult.1 < 32 := by
-    rw [← hinitExponent.1]
-    exact hexponent32
-  have hinit := minrunInit_eq_spec listSize hlistSize hspecified32
-  change state.mr_e.toNat = exponentResult.1 ∧
-      state.mr_mask = ((1 : PySSize) <<< exponentResult.1) - 1 ∧
-      state.mr_current = 0 ∧ (minrunInitTraced listSize).stopped = exponentResult.2 at hinit
-  have hexponent : state.mr_e.toNat < 32 := by
-    exact hexponent32
-  have hexponent60 : state.mr_e.toNat ≤ 60 := by
-    rw [hinit.1]
-    exact minrunExponent_le_60 listSize hmax
-  have hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1 := by
-    rw [hinit.1]
-    exact hinit.2.1
-  have hcurrentNat : state.mr_current.toNat = 0 := by
-    rw [hinit.2.2.1]
-    rfl
-  have hcurrent : state.mr_current.toNat < 2 ^ state.mr_e.toNat := by
-    rw [hcurrentNat]
-    simp
-  have hstateList : state.listlen.toNat = listSize.toNat := by
-    simp [state, minrunInit, minrunInitTraced]
-  have hrun := minrunNextN_eq_spec modulus state hexponent hexponent60 hmask hcurrent
-    (by rwa [hstateList])
-  dsimp only at hrun
-  rcases hrun with ⟨houtputs, _, _⟩
+  have houtputs := (minrunNextN_init_eq_spec modulus hlistSize hmax hexponent32).1
+  have hmodulus : 0 < modulus := by simp [modulus]
   have hlength : run.outputs.length = modulus := by
-    change (minrunNextN modulus state).outputs.length = modulus
     rw [houtputs, minrunSpecTrace_length]
-  have hbalancedSpec := minrunSpecTrace_balanced modulus state.listlen.toNat
-    state.mr_e.toNat state.mr_current.toNat hcurrent (by
-      intro _
-      exact hcurrentNat)
   have hbalanced : ∀ x ∈ run.outputs,
       x = listSize.toNat / modulus ∨ x = minrunCeilDiv listSize.toNat modulus := by
-    intro x hx
-    have hxSpec : x ∈ (minrunSpecTrace modulus state.listlen.toNat state.mr_e.toNat
-        state.mr_current.toNat).outputs := by
-      rw [← houtputs]
-      exact hx
-    have hxBalanced := hbalancedSpec x hxSpec
-    simpa [modulus, hstateList] using hxBalanced
-  have hmodulus : 0 < modulus := by simp [modulus]
+    rw [houtputs]
+    exact minrunSpecTrace_balanced modulus listSize.toNat state.mr_e.toNat 0 hmodulus (fun _ => rfl)
   have hsum : run.outputs.sum = listSize.toNat := by
     calc
       run.outputs.sum = (modulus * listSize.toNat) / modulus := hpref.1

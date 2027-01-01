@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/multicolor-triangle-ramsey-numbers/lex-product.md"}], "id": "af_f8c25327278fecf4db544ba9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.TopEdgeLabeling.lexProduct"}}]}

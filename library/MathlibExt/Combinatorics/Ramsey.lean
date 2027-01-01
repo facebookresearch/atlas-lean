@@ -175,15 +175,6 @@ private theorem insert_mono_two {N r : ℕ} (v : Fin N) (S : Finset (Fin N))
       exact ⟨hsubS, hcard⟩
     exact hSmono T hTmem
 
-private theorem zero_vacuous (φ : Finset (Fin 0) → Fin 1) (i₀ : Fin 1) :
-    ∀ T ∈ (∅ : Finset (Fin 0)).powersetCard 2, φ T = i₀ := by
-  intro T hT
-  rw [Finset.mem_powersetCard] at hT
-  obtain ⟨hsub, hcard⟩ := hT
-  have hempty : T = ∅ := Finset.subset_empty.mp hsub
-  subst hempty
-  simp [Finset.card_empty] at hcard
-
 private def RamseyProp (r : ℕ) (t : Fin r → ℕ) : Prop :=
   ∃ N : ℕ, ∀ φ : Finset (Fin N) → Fin r,
     ∃ i, ∃ S : Finset (Fin N), S.card = t i ∧ ∀ T ∈ S.powersetCard 2, φ T = i

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/positivity-of-matrix-moments/nonneg-coeffs-2.md"}], "id": "af_194384ae8759f45e975e84e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FreeAlgebra.nonnegCoeffs"}}]}

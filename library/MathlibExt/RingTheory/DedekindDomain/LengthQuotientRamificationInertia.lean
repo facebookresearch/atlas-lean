@@ -55,9 +55,11 @@ import Mathlib.RingTheory.Ideal.GoingUp
 import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.RingTheory.Localization.Integral
+import Mathlib.RingTheory.OrderOfVanishing.Basic
 import Mathlib.RingTheory.PrincipalIdealDomain
 import Mathlib.RingTheory.UniqueFactorizationDomain.Basic
 import Mathlib.RingTheory.Valuation.LocalSubring
+import MathlibExt.RingTheory.Length.AnnihilatorQuotient
 
 @[expose] public section
 
@@ -298,41 +300,6 @@ variable {C : Type*} [CommRing C] [IsDomain C] [IsDiscreteValuationRing C]
 variable {D₁ : Type*} [CommRing D₁] [IsDedekindDomain D₁] [Algebra C D₁]
 variable {κ : Type*} [Field κ] [Algebra D₁ κ] [IsFractionRing D₁ κ] [Algebra C κ] [IsScalarTower C D₁ κ]
 
-private theorem isUnit_iff_inv_mem {L : Type*} [Field L] (B : ValuationSubring L) (x : B)
-    (hx0 : (x : L) ≠ 0) : IsUnit x ↔ (x : L)⁻¹ ∈ B := by
-  refine ⟨fun hx => ?_, fun hx => ?_⟩
-  · obtain ⟨y, hy⟩ := hx.exists_left_inv
-    have hyx : (y : L) * (x : L) = 1 := by
-      have := congrArg (Subtype.val) hy
-      simpa using this
-    rw [← eq_inv_of_mul_eq_one_left hyx]
-    exact y.2
-  · exact isUnit_iff_exists_inv.mpr ⟨⟨_, hx⟩, Subtype.ext (mul_inv_cancel₀ hx0)⟩
-
-private theorem mem_maximalIdeal_iff_inv_not_mem {L : Type*} [Field L] (B : ValuationSubring L) (x : B)
-    (hx0 : (x : L) ≠ 0) : x ∈ maximalIdeal B ↔ (x : L)⁻¹ ∉ B := by
-  rw [IsLocalRing.mem_maximalIdeal, _root_.mem_nonunits_iff, isUnit_iff_inv_mem B x hx0]
-
-private theorem mem_nonunits_iff_eq_zero_or {L : Type*} [Field L] (B : ValuationSubring L) (x : L) :
-    x ∈ B.nonunits ↔ x ∈ B ∧ (x = 0 ∨ x⁻¹ ∉ B) := by
-  constructor
-  · intro hx
-    have hxB : x ∈ B := B.nonunits_le hx
-    refine ⟨hxB, ?_⟩
-    by_cases hx0 : x = 0
-    · exact Or.inl hx0
-    · right
-      have : (⟨x, hxB⟩ : B) ∈ maximalIdeal B :=
-        (ValuationSubring.coe_mem_nonunits_iff (a := ⟨x, hxB⟩)).mp hx
-      exact (mem_maximalIdeal_iff_inv_not_mem B ⟨x, hxB⟩ hx0).mp this
-  · rintro ⟨hxB, h⟩
-    rw [show x = ((⟨x, hxB⟩ : B) : L) from rfl, ValuationSubring.coe_mem_nonunits_iff]
-    rcases h with h | h
-    · have : (⟨x, hxB⟩ : B) = 0 := Subtype.ext h
-      rw [this]; exact Ideal.zero_mem _
-    · exact (mem_maximalIdeal_iff_inv_not_mem B ⟨x, hxB⟩
-        (fun h0 => h (by rw [show x = 0 from h0, inv_zero]; exact B.zero_mem))).mpr h
-
 private theorem inertiaDeg_maximalIdeal_eq_one_of_isLocalization {R : Type*} [CommRing R]
     (p : Ideal R) [p.IsMaximal] (Rₚ : Type*) [CommRing Rₚ] [Algebra R Rₚ]
     [IsLocalization.AtPrime Rₚ p] [IsLocalRing Rₚ] :
@@ -378,22 +345,9 @@ private theorem ne_top_of_over (hinj : Function.Injective (algebraMap C D₁))
   have hϖ0 : algebraMap C κ ϖ ≠ 0 :=
     (map_ne_zero_iff _ (algebraMap_Cκ_injective.mpr hinj)).mpr hϖ.ne_zero
   have hmem : algebraMap C κ ϖ ∈ B.nonunits := (h.2.2 ϖ).mpr hϖ.not_isUnit
-  rcases ((mem_nonunits_iff_eq_zero_or B _).mp hmem).2 with h0 | hinv
+  rcases B.mem_nonunits_iff_or.mp hmem with h0 | hinv
   · exact hϖ0 h0
   · exact hinv (hB.symm ▸ ValuationSubring.mem_top _)
-
-variable (C) in
-private theorem maximalIdeal_ne_bot : maximalIdeal C ≠ ⊥ :=
-  IsDiscreteValuationRing.not_a_field C
-
-omit [IsDiscreteValuationRing C] in
-private theorem isTorsionFree (hinj : Function.Injective (algebraMap C D₁)) : Module.IsTorsionFree C D₁ := by
-  rw [Module.isTorsionFree_iff_smul_eq_zero]
-  intro r c hrc
-  rw [Algebra.smul_def] at hrc
-  rcases mul_eq_zero.mp hrc with h | h
-  · exact Or.inl (hinj (by rw [h, map_zero]))
-  · exact Or.inr h
 
 private noncomputable def toOver (B : ValuationSubring κ) (h : ∀ x : D₁, algebraMap D₁ κ x ∈ B) :
     D₁ →+* B :=
@@ -431,7 +385,7 @@ private theorem center_ne_bot (hinj : Function.Injective (algebraMap C D₁)) (B
   have h1 : (center B h.2.1).comap (algebraMap C D₁) = ⊥ := by
     rw [h0, Ideal.comap_bot_of_injective _ hinj]
   rw [comap_center B h] at h1
-  exact maximalIdeal_ne_bot C h1
+  exact IsDiscreteValuationRing.not_a_field C h1
 
 private noncomputable def vOf (hinj : Function.Injective (algebraMap C D₁)) (B : ValuationSubring κ)
     (h : Over C D₁ B) : HeightOneSpectrum D₁ :=
@@ -464,14 +418,8 @@ private theorem W_vOf_le (hinj : Function.Injective (algebraMap C D₁)) (B : Va
   rintro y ⟨a, s, hs, rfl⟩
   refine B.mul_mem _ _ (h.2.1 a) ?_
   have hs' : s ∉ center B h.2.1 := hs
-  have hs0 : algebraMap D₁ κ s ≠ 0 := by
-    rintro h0
-    apply hs'
-    have : s = 0 := (IsFractionRing.injective D₁ κ) (by rw [h0, map_zero])
-    rw [this]; exact Ideal.zero_mem _
-  have := (mem_maximalIdeal_iff_inv_not_mem B (toOver B h.2.1 s) hs0).not.mp
-    (fun hm => hs' (Ideal.mem_comap.mpr hm))
-  simpa using this
+  by_contra hnot
+  exact hs' ((mem_center_iff B h.2.1 s).mpr (B.mem_nonunits_iff_or.mpr (.inr hnot)))
 
 private theorem W_vOf_eq (hinj : Function.Injective (algebraMap C D₁)) (B : ValuationSubring κ)
     (h : Over C D₁ B) : W (vOf hinj B h) = B :=
@@ -508,7 +456,7 @@ private theorem ef_W (hinj : Function.Injective (algebraMap C D₁)) (v : Height
     Ideal.ramificationIdx_algebra_tower (by rw [hmapS]; exact hmW0)
       (by
         rw [Ne, Ideal.map_eq_bot_iff_of_injective hinj']
-        exact maximalIdeal_ne_bot C)
+        exact IsDiscreteValuationRing.not_a_field C)
       hmapS.le
   have he1 : v.asIdeal.ramificationIdx' (maximalIdeal (W (κ := κ) v)) = 1 := by
     rw [← hmapS]
@@ -542,15 +490,16 @@ private theorem valuationSubring_equiv_primesOver
            (maximalIdeal C).inertiaDeg' (maximalIdeal ↥B.1)) =
           (maximalIdeal C).ramificationIdx' (ε B).1 * (maximalIdeal C).inertiaDeg' (ε B).1 := by
   classical
-  haveI : Module.IsTorsionFree C D₁ := isTorsionFree hinj
+  have : Module.IsTorsionFree C D₁ := Module.isTorsionFree_iff_algebraMap_injective.mpr hinj
   have hmem : ∀ P : Ideal D₁, P ∈ IsDedekindDomain.primesOverFinset (maximalIdeal C) D₁ ↔
       P.IsPrime ∧ P.LiesOver (maximalIdeal C) := fun P =>
-    IsDedekindDomain.mem_primesOverFinset_iff (maximalIdeal_ne_bot C) D₁
+    IsDedekindDomain.mem_primesOverFinset_iff (IsDiscreteValuationRing.not_a_field C) D₁
 
   let hos : ↥(IsDedekindDomain.primesOverFinset (maximalIdeal C) D₁) → HeightOneSpectrum D₁ := fun P =>
     haveI := ((hmem P.1).mp P.2).1
     haveI := ((hmem P.1).mp P.2).2
-    ⟨P.1, inferInstance, Ideal.ne_bot_of_liesOver_of_ne_bot (maximalIdeal_ne_bot C) P.1⟩
+    ⟨P.1, inferInstance,
+      Ideal.ne_bot_of_liesOver_of_ne_bot (IsDiscreteValuationRing.not_a_field C) P.1⟩
   have hos_over : ∀ P : ↥(IsDedekindDomain.primesOverFinset (maximalIdeal C) D₁),
       (hos P).asIdeal.LiesOver (maximalIdeal C) := fun P => ((hmem P.1).mp P.2).2
   let ε : {B : ValuationSubring κ // Over C D₁ B} ≃ ↥(IsDedekindDomain.primesOverFinset (maximalIdeal C) D₁) :=
@@ -625,7 +574,8 @@ private theorem finrank_quotient_map_maximalIdeal_eq_finsum
     Fintype.ofEquiv _ ε.symm
   refine ⟨Finite.of_fintype _, ?_⟩
   have hp : Ideal.map (algebraMap C D₁) (maximalIdeal C) ≠ ⊥ := by
-    rw [Ne, Ideal.map_eq_bot_iff_of_injective hinj]; exact maximalIdeal_ne_bot C
+    rw [Ne, Ideal.map_eq_bot_iff_of_injective hinj]
+    exact IsDiscreteValuationRing.not_a_field C
   rw [finsum_eq_sum_of_fintype, ← Nat.cast_sum, finrank_quotient_map_eq_sum (maximalIdeal C) hp,
     Fintype.sum_equiv ε _
       (fun P => (maximalIdeal C).ramificationIdx' P.1 * (maximalIdeal C).inertiaDeg' P.1) hε,
@@ -692,51 +642,6 @@ private theorem isDedekindDomain_of_locallyPrincipal [IsNoetherianRing D] [IsLoc
     fun {x} hx => (isIntegrallyClosed_iff κ).mp hic hx⟩
 
 end Overring
-
-section FiniteLength
-
-variable {D : Type*} [CommRing D] [IsDomain D] [IsNoetherianRing D]
-
-private theorem isArtinianRing_quotient_of_ne_bot (hDdim : Ring.DimensionLEOne D) (𝔟 : Ideal D) (h𝔟 : 𝔟 ≠ ⊥) :
-    IsArtinianRing (D ⧸ 𝔟) := by
-  haveI := hDdim
-  rw [isArtinianRing_iff_isNoetherianRing_krullDimLE_zero]
-  refine ⟨inferInstance, Ring.KrullDimLE.mk₀ fun P hP => ?_⟩
-  haveI := hP
-  have hPc : (P.comap (Ideal.Quotient.mk 𝔟)).IsMaximal := by
-    refine Ring.DimensionLEOne.maximalOfPrime (fun h => h𝔟 ?_) (Ideal.IsPrime.comap _)
-    refine le_bot_iff.mp fun x hx => ?_
-    rw [← h, Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr hx]
-    exact P.zero_mem
-  rcases Ideal.map_eq_top_or_isMaximal_of_surjective (Ideal.Quotient.mk 𝔟) Ideal.Quotient.mk_surjective hPc
-    with h | h
-  · rw [Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective] at h
-    exact absurd h hP.ne_top
-  · rw [Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective] at h
-    exact h
-
-private theorem length_ne_top_of_smul_eq_zero (hDdim : Ring.DimensionLEOne D)
-    {M : Type*} [AddCommGroup M] [Module D M] [Module.Finite D M]
-    (d : D) (hd : d ≠ 0) (hM : ∀ m : M, d • m = 0) : Module.length D M ≠ ⊤ := by
-  classical
-  set 𝔟 : Ideal D := Ideal.span {d} with h𝔟
-  have h𝔟0 : 𝔟 ≠ ⊥ := by
-    rw [h𝔟, Ne, Ideal.span_singleton_eq_bot]; exact hd
-  have htors : Module.IsTorsionBySet D M (𝔟 : Set D) := by
-    intro m ⟨a, ha⟩
-    obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp ha
-    show (c * d) • m = 0
-    rw [mul_smul, hM, smul_zero]
-  letI : Module (D ⧸ 𝔟) M := htors.module
-  haveI : IsScalarTower D (D ⧸ 𝔟) M := Module.IsTorsionBySet.isScalarTower htors (S := D)
-  haveI : IsArtinianRing (D ⧸ 𝔟) := isArtinianRing_quotient_of_ne_bot hDdim 𝔟 h𝔟0
-  haveI : Module.Finite (D ⧸ 𝔟) M := Module.Finite.of_restrictScalars_finite D (D ⧸ 𝔟) M
-  haveI : IsArtinian (D ⧸ 𝔟) M := isArtinian_of_fg_of_artinian'
-  haveI : IsNoetherian (D ⧸ 𝔟) M := isNoetherian_of_isNoetherianRing_of_finite (D ⧸ 𝔟) M
-  rw [Module.length_eq_of_surjective (S := D) (R := D ⧸ 𝔟) (M := M) Ideal.Quotient.mk_surjective]
-  exact Module.length_ne_top
-
-end FiniteLength
 
 section Lattice
 
@@ -929,7 +834,10 @@ private theorem core
       · rw [smul_zero]; exact N.zero_mem
       · intro y z _ _ hy hz; rw [smul_add]; exact N.add_mem hy hz
       · intro a y _ hy; rw [smul_comm]; exact N.smul_mem a hy
-    refine length_ne_top_of_smul_eq_zero hDdim (b : D) (nonZeroDivisors.ne_zero b.2) fun q => ?_
+    refine Module.length_ne_top_of_finite_of_ideal_le_annihilator D _ (Ideal.span {(b : D)})
+      ?_ (Module.length_ne_top_iff.mpr (isFiniteLength_quotient_span_singleton D b.2))
+    rw [Ideal.span_singleton_le_iff_mem, Module.mem_annihilator]
+    intro q
     obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective N q
     rw [← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     exact hbN x
@@ -970,7 +878,10 @@ private theorem core
     Module.Finite.of_surjective (Ideal.Quotient.mkₐ D ((maximalIdeal C).map (algebraMap C D₁))).toLinearMap
       Ideal.Quotient.mk_surjective
   have hlenM : Module.length D (D₁ ⧸ (maximalIdeal C).map (algebraMap C D₁)) ≠ ⊤ :=
-    length_ne_top_of_smul_eq_zero hDdim ϖD hϖD0 hM0
+    Module.length_ne_top_of_finite_of_ideal_le_annihilator D _ (Ideal.span {ϖD})
+      ((Ideal.span_singleton_le_iff_mem _).mpr (Module.mem_annihilator.mpr hM0))
+      (Module.length_ne_top_iff.mpr
+        (isFiniteLength_quotient_span_singleton D (mem_nonZeroDivisors_of_ne_zero hϖD0)))
   have h1 : Module.length C (D₁ ⧸ (maximalIdeal C).map (algebraMap C D₁)) =
       Module.length D (D₁ ⧸ (maximalIdeal C).map (algebraMap C D₁)) :=
     Module.length_restrictScalars_eq_of_surjective_residue hsurj (Module.length_ne_top_iff.mp hlenM)

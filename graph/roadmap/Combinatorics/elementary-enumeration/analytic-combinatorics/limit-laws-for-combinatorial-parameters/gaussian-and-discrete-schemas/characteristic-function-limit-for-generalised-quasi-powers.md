@@ -9,17 +9,17 @@ where $s_n$ is the positive square root for large $n$. Then, for every real $t$,
 ## Depends on
 
 - [Probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
+- [Holomorphic function](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 - [Characteristic function of a random variable](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
+- [Characteristic function of a measure](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 
 ## Proof depends on
 
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
-- [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
-
-## Expansion
-
-The source expands the characteristic function of $X_n$ at $t/\sigma_n$, with $\sigma_n^2=h_n'(1)+h_n''(1)$: from the representation and the conditions on $h_n$, inequalities implied by the Mean Value Theorem (Note IV.18, p. 249) give $h_n(e^{it/\sigma_n})=h_n'(1)\,it/\sigma_n-t^2/2+o(1)$, and the source refers to Sachkov's book (§1.4) for the details. A good expansion adds a page for this expansion of $h_n(e^{it/\sigma_n})$, together with the Taylor bound it rests on, from a source that settles it.
+- [Quadratic expansion of the centred exponent for generalised quasi-powers](../analytic-estimates-for-quasi-powers/uniform-quadratic-expansion.md)
+- [Affine transformation of a characteristic function](../../../../../Probability/central-limit-theorems/de-moivre-laplace-theorem/char-fun-map-affine.md)
+- [The generating function at $s = 1$](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf-one.md)
+- [Natural powers of the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/natural-powers-of-the-complex-exponential.md)
+- [Addition law for the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
 
 ## Sources
 

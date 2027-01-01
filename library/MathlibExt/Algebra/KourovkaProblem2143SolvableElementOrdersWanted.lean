@@ -77,18 +77,64 @@ private theorem A5_not_solvable : ¬ Group.IsSolvable A5 := by
   exact Group.IsPerfect.not_isSolvable A5
 
 open Classical in
-/-- Counting in a power of a group `A` of order `60` all of whose elements satisfy `a ^ 30 = 1`,
-with `45`, `40` and `36` elements satisfying `a ^ 15 = 1`, `a ^ 10 = 1` and `a ^ 6 = 1`: at
-least half of the `60 ^ 5` elements of `A ^ 5` have order exactly `30`. A tuple has order `30`
+/-- Counting in a power of a finite monoid `A` with `45`, `40` and `36` elements satisfying
+`a ^ 15 = 1`, `a ^ 10 = 1` and `a ^ 6 = 1`: at least `60 ^ 5 / 2` of the elements of `A ^ 5`
+have order exactly `30`. Writing `S k` for the solutions of `a ^ k = 1`, `S m ∩ S n = S (gcd m n)`,
+so `|S 5| + |S 3| ≤ 46`, `|S 5| + |S 2| ≤ 41` and `|S 3| + |S 2| ≤ 37`; hence
+`S 15 ∪ S 10 ∪ S 6 ⊆ S 30` has at least `60` elements. A tuple in `(S 30) ^ 5` has order `30`
 unless all its coordinates satisfy `a ^ 15 = 1`, or all `a ^ 10 = 1`, or all `a ^ 6 = 1`, and
-their union has at most `45 ^ 5 + 40 ^ 5 + 36 ^ 5` elements (the identity tuple lies in all three),
-fewer than half of `60 ^ 5`. -/
-theorem count_lemma {A : Type} [Group A] [Fintype A]
-    (hcard : Fintype.card A = 60) (h30 : ∀ a : A, a ^ 30 = 1)
+their union has at most `45 ^ 5 + 40 ^ 5 + 36 ^ 5` elements, fewer than half of `60 ^ 5`. The
+case used in `power_many_order_30`, a group `A = A₅` of order `60` all of whose elements satisfy
+`a ^ 30 = 1`, is a special case; neither the order nor the exponent needs to be assumed. -/
+theorem count_lemma {A : Type} [Monoid A] [Fintype A]
     (c15 : Fintype.card {a : A // a ^ 15 = 1} = 45)
     (c10 : Fintype.card {a : A // a ^ 10 = 1} = 40)
     (c6 : Fintype.card {a : A // a ^ 6 = 1} = 36) :
     60 ^ 5 ≤ 2 * Nat.card { g : Fin 5 → A // orderOf g = 30 } := by
+  -- Solution sets of `a ^ k = 1` and their intersections.
+  let S : ℕ → Finset A := fun k => Finset.univ.filter (fun a : A => a ^ k = 1)
+  have hS (k : ℕ) : (S k).card = Fintype.card {a : A // a ^ k = 1} := by
+    simp only [S]
+    rw [Fintype.card_subtype]
+  have mem (k : ℕ) (a : A) : a ∈ S k ↔ orderOf a ∣ k := by
+    simp [S, orderOf_dvd_iff_pow_eq_one]
+  have inter (m n g : ℕ) (hg : Nat.gcd m n = g) : S m ∩ S n = S g := by
+    ext a
+    rw [Finset.mem_inter, mem, mem, mem, ← hg, Nat.dvd_gcd_iff]
+  have sub (m n : ℕ) (h : m ∣ n) : S m ⊆ S n := fun a ha =>
+    (mem n a).2 (((mem m a).1 ha).trans h)
+  have h15 : (S 15).card = 45 := (hS 15).trans c15
+  have h10 : (S 10).card = 40 := (hS 10).trans c10
+  have h6 : (S 6).card = 36 := (hS 6).trans c6
+  have h1 : (S 1).card = 1 := by
+    have : S 1 = {1} := by
+      ext a
+      rw [mem, Nat.dvd_one, orderOf_eq_one_iff, Finset.mem_singleton]
+    rw [this, Finset.card_singleton]
+  -- Pair bounds from `S5 ∪ S3 ⊆ S15`, `S5 ∪ S2 ⊆ S10`, `S3 ∪ S2 ⊆ S6`.
+  have pair (m n k : ℕ) (hmn : Nat.gcd m n = 1) (hm : m ∣ k) (hn : n ∣ k) :
+      (S m).card + (S n).card ≤ (S k).card + 1 := by
+    have e := Finset.card_union_add_card_inter (S m) (S n)
+    rw [inter m n 1 hmn, h1] at e
+    have := Finset.card_le_card (Finset.union_subset (sub m k hm) (sub n k hn))
+    omega
+  have p53 := pair 5 3 15 (by norm_num) (by norm_num) (by norm_num)
+  have p52 := pair 5 2 10 (by norm_num) (by norm_num) (by norm_num)
+  have p32 := pair 3 2 6 (by norm_num) (by norm_num) (by norm_num)
+  -- The union `S15 ∪ S10 ∪ S6` has at least `60` elements, all in `S30`.
+  have e1 := Finset.card_union_add_card_inter (S 15) (S 10)
+  rw [inter 15 10 5 (by norm_num)] at e1
+  have e2 := Finset.card_union_add_card_inter (S 15 ∪ S 10) (S 6)
+  rw [Finset.union_inter_distrib_right, inter 15 6 3 (by norm_num),
+    inter 10 6 2 (by norm_num)] at e2
+  have e3 := Finset.card_union_add_card_inter (S 3) (S 2)
+  rw [inter 3 2 1 (by norm_num), h1] at e3
+  have hU := Finset.card_le_card (Finset.union_subset (Finset.union_subset
+    (sub 15 30 (by norm_num)) (sub 10 30 (by norm_num))) (sub 6 30 (by norm_num)))
+  have hT : 60 ≤ Fintype.card {a : A // a ^ 30 = 1} := by
+    rw [← hS 30]
+    omega
+  -- The covering argument of the pinned proof, inside `S30 ^ 5`.
   have pi_card : ∀ P : A → Prop,
       (Finset.univ.filter (fun g : Fin 5 → A => ∀ i, P (g i))).card =
         (Fintype.card {a : A // P a}) ^ 5 := by
@@ -98,15 +144,17 @@ theorem count_lemma {A : Type} [Group A] [Fintype A]
   have hB15 := pi_card (fun a => a ^ 15 = 1)
   have hB10 := pi_card (fun a => a ^ 10 = 1)
   have hB6 := pi_card (fun a => a ^ 6 = 1)
+  have hB30 := pi_card (fun a => a ^ 30 = 1)
   rw [c15] at hB15
   rw [c10] at hB10
   rw [c6] at hB6
-  have hcov : (Finset.univ : Finset (Fin 5 → A)) ⊆
+  have hcov : Finset.univ.filter (fun g : Fin 5 → A => ∀ i, g i ^ 30 = 1) ⊆
       Finset.univ.filter (fun g : Fin 5 → A => orderOf g = 30) ∪
         Finset.univ.filter (fun g : Fin 5 → A => ∀ i, g i ^ 15 = 1) ∪
         Finset.univ.filter (fun g : Fin 5 → A => ∀ i, g i ^ 10 = 1) ∪
         Finset.univ.filter (fun g : Fin 5 → A => ∀ i, g i ^ 6 = 1) := by
-    intro g _
+    intro g hg30
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg30
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
     by_cases h15 : ∀ i, g i ^ 15 = 1
     · exact Or.inl (Or.inl (Or.inr h15))
@@ -121,7 +169,7 @@ theorem count_lemma {A : Type} [Group A] [Fintype A]
     refine Or.inl (Or.inl (Or.inl ?_))
     refine orderOf_eq_of_pow_and_pow_div_prime ?_ ?_
     · funext i
-      simp [h30]
+      simp [hg30]
     · intro p hp hpd
       have hmem : p ∈ Nat.divisors 30 := by simp [hpd]
       have hdiv : Nat.divisors 30 = {1, 2, 3, 5, 6, 10, 15, 30} := by decide
@@ -136,7 +184,7 @@ theorem count_lemma {A : Type} [Group A] [Fintype A]
       · intro h
         exact hi6 (by simpa using congrFun h i6)
       all_goals exact absurd hp (by norm_num)
-  have h1 := Finset.card_le_card hcov
+  have h1' := Finset.card_le_card hcov
   have h2 := Finset.card_union_le
     (Finset.univ.filter (fun g : Fin 5 → A => orderOf g = 30) ∪
         Finset.univ.filter (fun g : Fin 5 → A => ∀ i, g i ^ 15 = 1) ∪
@@ -149,10 +197,9 @@ theorem count_lemma {A : Type} [Group A] [Fintype A]
   have h4 := Finset.card_union_le
     (Finset.univ.filter (fun g : Fin 5 → A => orderOf g = 30))
     (Finset.univ.filter (fun g : Fin 5 → A => ∀ i, g i ^ 15 = 1))
-  have hu : (Finset.univ : Finset (Fin 5 → A)).card = 60 ^ 5 := by
-    rw [Finset.card_univ, Fintype.card_pi]
-    simp [hcard]
-  rw [hu] at h1
+  have h60 : 60 ^ 5 ≤ (Fintype.card {a : A // a ^ 30 = 1}) ^ 5 := Nat.pow_le_pow_left hT 5
+  rw [hB30] at h1'
+  generalize (Fintype.card {a : A // a ^ 30 = 1}) ^ 5 = t at h60 h1'
   have key : 60 ^ 5 ≤ 2 * (Finset.univ.filter (fun g : Fin 5 → A => orderOf g = 30)).card := by
     omega
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -168,8 +215,7 @@ theorem power_not_solvable : ¬ Group.IsSolvable (Fin 5 → A5) := by
 /-- At least half of the elements of `A₅ ^ 5` have order exactly `30`. -/
 theorem power_many_order_30 :
     Nat.card (Fin 5 → A5) ≤ 2 * Nat.card { g : Fin 5 → A5 // orderOf g = 30 } := by
-  have hc := count_lemma (A := A5) card_A5 pow30 (by convert cnt15) (by convert cnt10)
-    (by convert cnt6)
+  have hc := count_lemma (A := A5) (by convert cnt15) (by convert cnt10) (by convert cnt6)
   have h2 : Nat.card (Fin 5 → A5) = 60 ^ 5 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_pi]
     simp [card_A5]

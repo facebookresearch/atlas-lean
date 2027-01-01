@@ -76,7 +76,7 @@ public theorem solutions_mod_sixty (n p x y z : ℕ) (hp : p.Prime)
       simp only [pow_zero] at h
       have hx' := exp_eq_one_of_odd_base (Nat.odd_iff.mpr (by omega)) hx h
       exact Or.inr ⟨hx', rfl, by simpa [hx'] using h.symm⟩
-    have heven := Nat.even_iff.mp (even_of_pos_exp n p x y z hp (by omega) (by omega) h)
+    have heven := Nat.even_iff.mp (even_of_pos_exp n p x y z (by omega) (by omega) h)
     have hpar := opposite_parity n p x y z hp (by omega) (by omega) h
     have hodd : Odd y := Nat.odd_iff.mpr (by omega)
     have hn3 : (n : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff n 3).mpr (by omega)

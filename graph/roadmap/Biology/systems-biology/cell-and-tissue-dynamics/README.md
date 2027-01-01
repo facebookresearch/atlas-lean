@@ -22,3 +22,5 @@ Models of cells and cell populations: cell-cycle clustering and coupled oscillat
 - [Positive equilibrium iff](positive-equilibrium-iff.md)
 - [Exists positive equilibrium iff](exists-positive-equilibrium-iff.md)
 - [Has Deriv At entry Flux](has-deriv-at-entry-flux.md)
+- [Oxygen response of the transplanted cells](oxygen-response.md)
+- [Bounds and monotonicity of the core oxygen response](oxygen-response-bounds.md)

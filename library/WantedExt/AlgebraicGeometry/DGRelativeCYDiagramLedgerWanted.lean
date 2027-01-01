@@ -12,8 +12,10 @@ public import MathlibExt.CategoryTheory.DGRelativeCYCospanGluing
 public import WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
 public import WantedExt.AlgebraicGeometry.RelativeCalabiYauFoundationsWanted
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerDgCoherentGridSquare
+public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerDgMoritaBarCounitPushoutDual
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyBarCounitSquare
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyNegationNondegeneracy
+public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyNegativeClassMaps
 
 /-!
 # Wanted normalized relative CY cospan integration and composition
@@ -59,12 +61,6 @@ def_wanted dg_morita_bar_counit_pushout (k : Type u) [Field k] (R : DGFrameSyste
     (D : ModuleData P S n) (K : InductionData D) (B : BarCounitSquare D K)
     (pushout : IsMoritaPushout R P.f P.g P.i P.j P.square) : ModuleHomotopyPushout B.square
 
-/-- The one source 6.1 comparison is dualized by its actual representable Hom precomposition. -/
-def_wanted dg_morita_bar_counit_pushout_dual (k : Type u) [Field k]
-    (P : Cospan (k := k)) (S : NegativeTraceSystem k) (n : ℤ)
-    (D : ModuleData P S n) (K : InductionData D) (B : BarCounitSquare D K)
-    (Q : ModuleHomotopyPushout B.square) : DualCotangentComparison B Q
-
 /-- The coproduct diagonal split uses actual bar inclusions and the fixed composition units. -/
 def_wanted relative_cy_coproduct_split_context (k : Type u) [Field k] (A B X : DGCat k)
     (S : NegativeTraceSystem k) (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X)
@@ -73,32 +69,9 @@ def_wanted relative_cy_coproduct_split_context (k : Type u) [Field k] (A B X : D
     (E : RelativeCYContext S f DA DX) (F : RelativeCYContext S g DB DX)
     (EF : RelativeCYContext S U.functor DP DX) : CoproductSplitContext P f g U DA DB DP DX E F EF
 
-/-- The four coproduct-square arrows are normalized by native shifts and signed cone blocks. -/
-def_wanted relative_cy_coproduct_square_operators (k : Type u) [Field k] (A B X : DGCat k)
-    (S : NegativeTraceSystem k) (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X)
-    (U : CoproductFunctorModel P f g) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
-    (DP : CYCategoryData S P.category) (DX : CYCategoryData S X)
-    (E : RelativeCYContext S f DA DX) (F : RelativeCYContext S g DB DX)
-    (EF : RelativeCYContext S U.functor DP DX) (K : CoproductSplitContext P f g U DA DB DP DX E F EF)
-    (n : ℤ) (C : RelativeConeContext EF n)
-    (SA : CofibrantShiftModel (⟨DA.bar.module, DA.bar.cofibrant⟩) (1 - n))
-    (SB : CofibrantShiftModel (⟨DB.bar.module, DB.bar.cofibrant⟩) (1 - n)) :
-  CoproductSquareOperators K n C SA SB
-
 /-- The normalized cyclic coproduct maps and signed full relative cone gluing are actual constructions. -/
 def_wanted relative_cy_cospan_cyclic_data (k : Type u) [Field k] (P : Cospan (k := k))
     (S : NegativeTraceSystem k) (n : ℤ) (D : ModuleData P S n) : CyclicData D
-
-/-- Class-induced matrices and signed boundary maps are constructed without nondegeneracy inputs. -/
-def_wanted relative_cy_cospan_class_maps (k : Type u) [Field k] (P : Cospan (k := k))
-    (S : NegativeTraceSystem k) (n : ℤ) (D : ModuleData P S n) (T : CyclicData D)
-    (a : CyclicData.Compatible (P := P) (S := S) (n := n)) : CospanClassMaps T a
-
-/-- The native source-to-sum conversion negates every Y relative-class matrix block. -/
-def_wanted relative_cy_negative_class_maps (k : Type u) [Field k] (A B : DGCat k)
-    (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
-    (F : RelativeCYContext S f DA DB) (n : ℤ) (a : RelativeNegativeClass S f n)
-    (C : RelativeConeContext F n) (M : RelativeCYMapModel F n a C) : NegatedRelativeCYMaps M
 
 /-- Construction data for composing relative Calabi–Yau cospans (Brav–Dyckerhoff, Theorem 6.2). Let
 $k$ be a field and `P` a diagram of DG categories over $k$ consisting of functors $e : A \to X$,

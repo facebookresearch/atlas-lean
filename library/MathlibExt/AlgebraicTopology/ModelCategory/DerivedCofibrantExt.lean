@@ -18,9 +18,12 @@ public import Mathlib.CategoryTheory.Localization.HasLocalization
 # Equality of natural transformations from cofibrant representatives
 
 In a model category, each initial map factors through a cofibrant object
-by a trivial fibration. Naturality along these individual weak maps extends
-equality on cofibrant representatives to the whole localization. No
-functorial replacement is required, including for several variables.
+by a trivial fibration, and the terminal map from a cofibrant object factors
+through a cofibrant and fibrant object by a trivial cofibration. Naturality
+along these individual weak maps extends equality on cofibrant and fibrant
+representatives to the whole localization; equality on all cofibrant
+representatives is the special case. No functorial replacement is required,
+including for several variables.
 -/
 
 @[expose] public section
@@ -43,10 +46,22 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 local notation "Ho" => MorphismProperty.Localization (weakEquivalences C)
 local notation "π" => MorphismProperty.Q (weakEquivalences C)
 
-/-- Equality on cofibrant representatives determines a natural transformation
-on the localization. -/
+/-- Equality on cofibrant and fibrant representatives determines a natural transformation
+on the localization. Equality on all cofibrant representatives is the special case. -/
 theorem natTrans_ext_cofibrant {F G : Ho ⥤ D} {τ τ' : F ⟶ G}
-    (h : ∀ (X : C) [IsCofibrant X], τ.app ((π).obj X) = τ'.app ((π).obj X)) : τ = τ' := by
+    (h : ∀ (X : C) [IsCofibrant X] [IsFibrant X],
+      τ.app ((π).obj X) = τ'.app ((π).obj X)) : τ = τ' := by
+  have hcof : ∀ (X : C) [IsCofibrant X], τ.app ((π).obj X) = τ'.app ((π).obj X) := by
+    intro X _
+    let b := MorphismProperty.factorizationData (trivialCofibrations C) (fibrations C)
+      (terminal.from X)
+    have : Cofibration b.i := (cofibration_iff b.i).mpr b.hi.1
+    have : IsCofibrant b.Z := isCofibrant_of_cofibration b.i
+    have : IsFibrant b.Z :=
+      (isFibrant_iff_of_isTerminal b.p terminalIsTerminal).mpr ((fibration_iff _).mpr b.hp)
+    have : IsIso ((π).map b.i) := Localization.inverts π (weakEquivalences C) b.i b.hi.2
+    apply (cancel_mono (G.map ((π).map b.i))).mp
+    rw [← τ.naturality, ← τ'.naturality, h b.Z]
   apply Localization.natTrans_ext π (weakEquivalences C)
   intro X
   let a := MorphismProperty.factorizationData (cofibrations C) (trivialFibrations C)
@@ -57,39 +72,46 @@ theorem natTrans_ext_cofibrant {F G : Ho ⥤ D} {τ τ' : F ⟶ G}
   let : IsIso ((π).map a.p) :=
     Localization.inverts π (weakEquivalences C) a.p a.hp.2
   apply (cancel_epi (F.map ((π).map a.p))).mp
-  rw [τ.naturality, τ'.naturality, h a.Z]
+  rw [τ.naturality, τ'.naturality, hcof a.Z]
 
-/-- Equality on pairs of cofibrant representatives determines a bifunctor transformation. -/
+/-- Equality on pairs of cofibrant and fibrant representatives determines a bifunctor
+transformation. Equality on all pairs of cofibrant representatives is the special case. -/
 theorem natTrans₂_ext_cofibrant {F G : Ho ⥤ Ho ⥤ D} {τ τ' : F ⟶ G}
-    (h : ∀ (X Y : C) [IsCofibrant X] [IsCofibrant Y],
-      (τ.app ((π).obj X)).app ((π).obj Y) = (τ'.app ((π).obj X)).app ((π).obj Y)) : τ = τ' := by
+    (h : ∀ (X Y : C) [IsCofibrant X] [IsFibrant X] [IsCofibrant Y] [IsFibrant Y],
+      (τ.app ((π).obj X)).app ((π).obj Y) = (τ'.app ((π).obj X)).app ((π).obj Y)) :
+    τ = τ' := by
   apply natTrans_ext_cofibrant
-  intro X _
+  intro X _ _
   apply natTrans_ext_cofibrant
-  intro Y _
+  intro Y _ _
   exact h X Y
 
-/-- Equality on triples of cofibrant representatives determines a trifunctor transformation. -/
+/-- Equality on triples of cofibrant and fibrant representatives determines a trifunctor
+transformation. Equality on all triples of cofibrant representatives is the special case. -/
 theorem natTrans₃_ext_cofibrant {F G : Ho ⥤ Ho ⥤ Ho ⥤ D} {τ τ' : F ⟶ G}
-    (h : ∀ (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z],
+    (h : ∀ (X Y Z : C) [IsCofibrant X] [IsFibrant X] [IsCofibrant Y] [IsFibrant Y]
+      [IsCofibrant Z] [IsFibrant Z],
       ((τ.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) =
         ((τ'.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z)) : τ = τ' := by
   apply natTrans_ext_cofibrant
-  intro X _
+  intro X _ _
   apply natTrans₂_ext_cofibrant
-  intro Y Z _ _
+  intro Y Z _ _ _ _
   exact h X Y Z
 
-/-- Equality on four cofibrant representatives determines a four-variable transformation. -/
+/-- Equality on four cofibrant and fibrant representatives determines a four-variable
+transformation. Equality on all four-tuples of cofibrant representatives is the special case. -/
 theorem natTrans₄_ext_cofibrant {F G : Ho ⥤ Ho ⥤ Ho ⥤ Ho ⥤ D}
     {τ τ' : F ⟶ G}
-    (h : ∀ (X Y Z E : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] [IsCofibrant E],
+    (h : ∀ (X Y Z E : C) [IsCofibrant X] [IsFibrant X] [IsCofibrant Y] [IsFibrant Y]
+      [IsCofibrant Z] [IsFibrant Z] [IsCofibrant E] [IsFibrant E],
       (((τ.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z)).app ((π).obj E) =
-        (((τ'.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z)).app ((π).obj E)) : τ = τ' := by
+        (((τ'.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z)).app ((π).obj E)) :
+    τ = τ' := by
   apply natTrans_ext_cofibrant
-  intro X _
+  intro X _ _
   apply natTrans₃_ext_cofibrant
-  intro Y Z E _ _ _
+  intro Y Z E _ _ _ _ _ _
   exact h X Y Z E
 
 end HomotopicalAlgebra

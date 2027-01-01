@@ -31,10 +31,13 @@ Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Pro
 Shunkov). UnsolvedMath record UM-00701088 (`KOU-14.104`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 
-Elements of infinite order count as having order `> 2` (`orderOf a = 0` in Mathlib); the monsters
-relevant to the resolution (infinite groups all of whose proper subgroups are finite, Archive 6.63)
-are periodic, so this choice does not affect them. "Central extension of a cyclic group by `M`" is a
-group `E` with a central cyclic subgroup `C` and `E / C ≅ M`.
+Elements of infinite order count as having order `> 2` (`orderOf a = 0` in Mathlib). The source does
+not require a monster of the first kind to be periodic, and Archive 6.64 puts the same condition on
+elements of order `> 2` when it asks for mixed and for torsion-free monsters of the second kind. So
+`IsMonsterFirstKind` has no periodicity condition, and the statement below ranges over non-periodic
+monsters as well. The monsters of Archive 6.63 all of whose proper subgroups are finite are
+periodic, but a monster that refutes the statement need not be one of them. "Central extension of a
+cyclic group by `M`" is a group `E` with a central cyclic subgroup `C` and `E / C ≅ M`.
 -/
 
 /-- **Shunkov's question on central extensions of monsters.** Kourovka Problem 14.104

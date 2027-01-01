@@ -16,7 +16,15 @@ For uniform rearrangement laws and $f = \log$, the indel terms vanish and this i
 
 ## Depends on
 
-- [Logarithmic drift of genome size under duplications and deletions](logarithmic-drift-of-genome-size-under-duplications-and-deletions.md)
+- [The single-mutation kernel](../one-mutation-kernel.md) — the size transition for each mutation in a generation.
+- [Logarithmic drift of genome size after a large deletion](logarithmic-drift-after-a-large-deletion.md) — $\delta_{\mathrm{ldel}}=-1$ for $f=\log$.
+- [Logarithmic drift of genome size after a duplication](logarithmic-drift-after-a-duplication.md) — $\delta_{\mathrm{dup}}=2\log 2-1$ for $f=\log$.
+- [Logarithmic drift of genome size after a small insertion](logarithmic-drift-after-a-small-insertion.md) — $\delta_{\mathrm{ins}}=0$ for $f=\log$.
+- [Logarithmic drift of genome size after a small deletion](logarithmic-drift-after-a-small-deletion.md) — $\delta_{\mathrm{sdel}}=0$ for $f=\log$.
+
+## Proof depends on
+
+- [Shrinking of large genomes](shrinking-of-large-genomes.md) — the drift threshold and bounds on the probability of being at or below it after $n$ mutations.
 
 ## Expansion
 

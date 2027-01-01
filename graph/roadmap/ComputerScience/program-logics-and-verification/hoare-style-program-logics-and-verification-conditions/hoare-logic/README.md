@@ -50,6 +50,12 @@
 
 - [First-order arithmetic as an assertion language](first-order-arithmetic-as-an-assertion-language.md)
 - [Cook's relative completeness theorem for Hoare logic](cook-s-relative-completeness-theorem-for-hoare.md)
+- [Executions of while programs over a first-order structure](executions-of-while-programs-over-a-structure.md)
+- [Executions depend only on the variables that occur](executions-depend-only-on-occurring-variables.md)
+- [Arithmetic graphs of signed codes and least remainders](arithmetic-graphs-of-signed-codes-and-least-remainders.md)
+- [Uniform arithmetic decoding of finite integer lists](uniform-arithmetic-decoding-of-finite-integer-lists.md)
+- [The reflexive transitive closure of an arithmetical relation is arithmetical](reflexive-transitive-closure-of-an-arithmetical-relation.md)
+- [The execution relation of a while program is arithmetical](execution-relation-of-a-while-program-is-arithmetical.md)
 - [First-order arithmetic is expressive for while programs](first-order-arithmetic-is-expressive-for-while.md)
 - [Hoare logic for recursive procedures is sound and relatively complete](hoare-logic-for-recursive-procedures-is-sound.md)
 - [Cmd](cmd.md)

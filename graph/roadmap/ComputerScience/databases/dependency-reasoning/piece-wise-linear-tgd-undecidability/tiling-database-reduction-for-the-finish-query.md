@@ -25,6 +25,11 @@ The left side asks for a rectangle of some positive width and height, with one a
 ## Proof depends on
 
 - [Polynomial-time construction of the tiling database](tiling-database-in-polynomial-time.md)
+- [Tiling rules with marked row extensions](tiling-rules-with-marked-row-extensions.md)
+- [Piece-wise linearity of the marked tiling rules](piece-wise-linearity-of-the-marked-tiling-rules.md)
+- [A tiling forces the finish query](a-tiling-forces-the-finish-query.md)
+- [Word model for the marked tiling rules](word-model-for-the-marked-tiling-rules.md)
+- [Boolean finish query for candidate tilings](tiling-finish-query.md)
 
 ## Expansion
 
@@ -33,7 +38,7 @@ Berger, Gottlob, Pieris and Sallinger (§5, TODS accepted manuscript, pp. 22-23;
 - The initial $\mathrm{CTiling}$ rule checks $\mathrm{Start}$ but not $\mathrm{Left}$. The input need not satisfy $a\in L$. The first row must meet the left border condition even for a one-row rectangle.
 - The singleton fact $\mathrm{Row}(c,c,s,s)$ uses the same identifier twice. The recursive $\mathrm{Comp}$ rule does not require either prefix identifier to differ from its current identifier. A proof by row length must enforce equal widths as well as vertical compatibility in every column.
 
-For a corrected construction, establish piece-wise linearity for the actual rules used, as well as soundness and completeness for the finish query. A proof via the chase would need the link between that query on the chase and certain answers: [The oblivious chase is a universal model and computes certain answers of conjunctive queries](oblivious-chase-computes-certain-answers-of-cqs.md).
+Check the proposed rules against the cited manuscripts. For the reduction use $D_{\mathbb T}$ with empty lists for the five extra predicates of $\Sigma_*$ and use the same finish query. A tiling forces the query in every model. Conversely apply certainty to the word model, which need not be finite. No claim about soundness of $\Sigma_0$ is needed. A separate route through the chase would use [universality of the oblivious chase](oblivious-chase-computes-certain-answers-of-cqs.md).
 
 ## Remarks
 

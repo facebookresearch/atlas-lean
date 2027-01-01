@@ -2,12 +2,14 @@
 
 Let $n$ be a natural number, $n=0$ included. The group $\langle x\mid x^n\rangle$, with one generator $x$ and the single relator $x^n$, is isomorphic to the additive group $\mathbb{Z}/n\mathbb{Z}$, where $\mathbb{Z}/0\mathbb{Z}=\mathbb{Z}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group given by generators and relations](../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
 

@@ -45,108 +45,36 @@ theorem exists_monotone_submodular_connectivity_eq {α : Type*} [DecidableEq α]
       (∀ X : Finset α, r X + r Xᶜ - r Finset.univ = lf X) ∧
       (∀ e : α, r (Finset.univ \ {e}) = r Finset.univ) ∧
       (∀ X : Finset α, r Xᶜ + (∑ x ∈ X, r {x}) - r Finset.univ = r X) := by
-  have h_univ : lf Finset.univ = 0 := by
-    have h1 := h_symm ∅
-    rw [Finset.compl_empty] at h1
-    linarith
-  have sum_ident : ∀ X Y : Finset α,
-      ∑ x ∈ X ∩ Y, lf {x} + ∑ x ∈ X ∪ Y, lf {x} =
-      ∑ x ∈ X, lf {x} + ∑ x ∈ Y, lf {x} := by
-    intro X Y
-    have h1 : (∑ x ∈ X ∪ Y, lf {x}) + ∑ x ∈ X ∩ Y, lf {x} =
-              (∑ x ∈ X, lf {x}) + ∑ x ∈ Y, lf {x} :=
-      Finset.sum_union_inter
-    linarith
-  have growth : ∀ (A S : Finset α), Disjoint A S →
+  have h_univ : lf univ = 0 := by rw [h_symm, compl_univ, h_norm]
+  have growth (A S : Finset α) (hd : Disjoint A S) :
       lf (A ∪ S) ≤ lf A + ∑ x ∈ S, lf {x} := by
-    intro A S hd
-    revert A
     induction S using Finset.induction_on with
-    | empty => intro A _; simp
-    | @insert a S' ha ih =>
-      intro A hd
-      have hd1 : Disjoint A S' :=
-        hd.mono_right (Finset.subset_insert a S')
-      have haA : a ∉ A :=
-        Finset.disjoint_right.mp hd (Finset.mem_insert_self a S')
-      have haAS' : a ∉ A ∪ S' := by
-        simp only [Finset.mem_union, not_or]
-        exact ⟨haA, ha⟩
-      have hunion : A ∪ insert a S' = (A ∪ S') ∪ {a} := by
-        ext x; simp [Finset.mem_insert]
-      rw [hunion]
-      have step : lf ((A ∪ S') ∪ {a}) ≤ lf (A ∪ S') + lf {a} := by
-        have hsub := h_submod (A ∪ S') {a}
-        have hint : (A ∪ S') ∩ {a} = ∅ := by
-          have : Disjoint (A ∪ S') {a} := by
-            rw [Finset.disjoint_singleton_right]
-            exact haAS'
-          exact Finset.disjoint_iff_inter_eq_empty.mp this
-        rw [hint, h_norm] at hsub
-        linarith
-      have ih_applied := ih A hd1
-      have hsum : ∑ x ∈ insert a S', lf {x} = lf {a} + ∑ x ∈ S', lf {x} :=
-        Finset.sum_insert ha
-      linarith
-  have mono_helper : ∀ (X Y : Finset α), X ⊆ Y →
-      lf X ≤ lf Y + ∑ x ∈ Y \ X, lf {x} := by
-    intro X Y hXY
-    have hXc : Yᶜ ⊆ Xᶜ := Finset.compl_subset_compl.mpr hXY
-    have hdisj : Disjoint Yᶜ (Xᶜ \ Yᶜ) := disjoint_sdiff_self_right
-    have key := growth Yᶜ (Xᶜ \ Yᶜ) hdisj
-    have hunion : Yᶜ ∪ (Xᶜ \ Yᶜ) = Xᶜ := Finset.union_sdiff_of_subset hXc
-    rw [hunion] at key
-    have hsymX := h_symm X
-    have hsymY := h_symm Y
-    have hdiff : Xᶜ \ Yᶜ = Y \ X := by
-      ext x
-      simp [Finset.mem_sdiff, Finset.mem_compl]
-      tauto
-    rw [hdiff] at key
-    linarith
-  have r_singleton : ∀ x : α, (lf {x} + ∑ y ∈ ({x} : Finset α), lf {y}) / 2 = lf {x} := by
-    intro x; simp
+    | empty => simp
+    | @insert a S ha ih =>
+      obtain ⟨haA, hd'⟩ := disjoint_insert_right.mp hd
+      have h := h_submod (A ∪ S) {a}
+      rw [inter_singleton_of_notMem (notMem_union.mpr ⟨haA, ha⟩), h_norm, zero_add,
+        union_singleton] at h
+      rw [union_insert, sum_insert ha]
+      linarith only [h, ih hd']
+  have split_sum (X : Finset α) := sum_add_sum_compl X (fun x => lf {x})
   refine ⟨fun X => (lf X + ∑ x ∈ X, lf {x}) / 2, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [h_norm]
   · intro X Y hXY
-    have h1 := mono_helper X Y hXY
-    have h2 : (∑ x ∈ Y \ X, lf {x}) + ∑ x ∈ X, lf {x} = ∑ x ∈ Y, lf {x} :=
-      Finset.sum_sdiff hXY
-    linarith
+    -- Grow the complement of Y to the complement of X by adding Y \ X.
+    have h := growth Yᶜ (Xᶜ \ Yᶜ) disjoint_sdiff_self_right
+    rw [union_sdiff_of_subset (compl_subset_compl.mpr hXY), compl_sdiff_compl,
+      ← h_symm X, ← h_symm Y] at h
+    linarith only [h, sum_sdiff (f := fun x => lf {x}) hXY]
   · intro X Y
-    have hs := h_submod X Y
-    have hi := sum_ident X Y
-    linarith
+    linarith only [h_submod X Y, sum_union_inter (s₁ := X) (s₂ := Y) (f := fun x => lf {x})]
   · intro X
-    have hsX := h_symm X
-    have hsum : (∑ x ∈ X, lf {x}) + ∑ x ∈ Xᶜ, lf {x} = ∑ x ∈ Finset.univ, lf {x} := by
-      rw [← Finset.sum_union disjoint_compl_right, Finset.union_compl]
-    linarith
+    linarith only [h_symm X, split_sum X, h_univ]
   · intro e
-    have hsym_e : lf ({e} : Finset α)ᶜ = lf {e} := (h_symm {e}).symm
-    have hcomp : Finset.univ \ {e} = ({e} : Finset α)ᶜ := by
-      ext x; simp [Finset.mem_compl]
-    rw [hcomp]
-    have hsum_split : ∑ x ∈ ({e} : Finset α)ᶜ, lf {x} + lf {e} = ∑ x ∈ Finset.univ, lf {x} := by
-      have : (∑ x ∈ {e}, lf {x}) + ∑ x ∈ ({e} : Finset α)ᶜ, lf {x} = ∑ x ∈ Finset.univ, lf {x} := by
-        rw [← Finset.sum_union disjoint_compl_right]
-        congr 1
-        exact Finset.union_compl {e}
-      simp at this
-      linarith
-    simp only []
-    ring_nf
-    linarith
+    dsimp only
+    rw [← compl_eq_univ_sdiff, ← h_symm {e}, h_univ, zero_add, ← split_sum {e}, sum_singleton]
   · intro X
-    simp only []
-    have hsX := h_symm X
-    have hsum_split : (∑ x ∈ X, lf {x}) + ∑ x ∈ Xᶜ, lf {x} = ∑ x ∈ Finset.univ, lf {x} := by
-      rw [← Finset.sum_union disjoint_compl_right, Finset.union_compl]
-    have hsum_r : ∑ x ∈ X, (lf {x} + ∑ y ∈ ({x} : Finset α), lf {y}) / 2 =
-        ∑ x ∈ X, lf {x} := by
-      congr 1; ext x; exact r_singleton x
-    rw [hsum_r]
-    ring_nf
-    linarith
+    simp only [sum_singleton, add_self_div_two]
+    linarith only [h_symm X, split_sum X, h_univ]
 
 end Finset

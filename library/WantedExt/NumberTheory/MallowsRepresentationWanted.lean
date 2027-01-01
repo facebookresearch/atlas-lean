@@ -9,19 +9,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.MallowsRepresentationIsEventuallyPeriodicMallowsRepIffSternBrocotRep
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
+public import MathlibExt.NumberTheory.MallowsRepresentationMallowsRepAeMatchingFractionOne
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 public import MathlibExt.NumberTheory.MallowsRepresentation
+public import MathlibExt.NumberTheory.MallowsRepresentationDefs
+public import MathlibExt.NumberTheory.MallowsRepresentationBijOnMallowsT
+public import MathlibExt.NumberTheory.MallowsRepresentationMallowsTMallowsQSternBrocotRep
 public import MathlibExt.NumberTheory.SternBrocotRepresentation
+public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlternatingIff
 
 /-!
 # The Mallows representation of the irrational numbers (wanted statements)
 
 Statements from Takanori Hida, *The Mallows Representation of the Irrational Numbers*,
 INTEGERS 25 (2025), Article A78.
+
+Proved targets (`mallowsRep_ae_matchingFraction_one`) are re-exported via the module
+header above.
 
 Fractions are pairs `(n, m) : ℕ × ℕ` (numerator, denominator); a vertex of the Stern–Brocot
 or Mallows tree is encoded by its path from the root (a list of letters) or by the gap
@@ -31,24 +40,14 @@ The irrational numbers of `(0, 1)` form the set `{α | α ∈ Set.Ioo 0 1 ∧ Ir
 
 `MathlibExt.NumberTheory.ContinuedFractions.SternBrocot` proves convergence of the
 Stern–Brocot fractions and identifies the letter blocks from the continued fraction.
+
+Proved targets (`parity_eventually_alternating_iff`) are re-exported via the module header
+above.
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **The parity alphabet.** The parity alphabet consists of the four letters $O_L$, $E_R$, $O_R$
-and $E_L$. The intermediate set $I$ linking the Stern–Brocot and Mallows representations is a set
-of infinite sequences over this alphabet.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-inductive MallowsParityLetter
-  | OL
-  | ER
-  | OR
-  | EL
-  deriving DecidableEq
 
 /-- **The pair $(1, 2)$ encodes $1/2$.** The real value of the fraction encoded by the pair
 $(1, 2)$ is $1/2$.
@@ -199,37 +198,6 @@ theorem sternBrocotRep_zero_of_lt {α : ℝ} (h : α < 1 / 2) : sternBrocotRep �
   simp only [sternBrocotRep, sternBrocotInterval, sternBrocotChoose]
   exact ite_eq_left_of_eq_true _ _ (eq_true h')
 
-/-- **The map $\varphi_{SBT}$.** Let $a = n_1/m_1$ and $b = n_2/m_2$ be fractions, given by
-numerator and denominator, and consider the Stern–Brocot vertex with gap $(a, b)$: its label is
-the mediant $f = a \oplus b = (n_1 + n_2)/(m_1 + m_2)$, and its left and right children have
-labels $l = a \oplus f$ and $r = f \oplus b$. Then $\varphi_{SBT}$ of this vertex is the pair
-$\langle l, f \rangle$ if the numerator of $l$ is even, and $\langle f, r \rangle$ otherwise.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `φ_SBT`). -/
-def sternBrocotPhi (I : (ℕ × ℕ) × (ℕ × ℕ)) : List (ℕ × ℕ) :=
-  if (gapMediant (I.1, gapMediant I)).1 % 2 = 0 then
-    [gapMediant (I.1, gapMediant I), gapMediant I]
-  else [gapMediant I, gapMediant (gapMediant I, I.2)]
-
-/-- **The map $\psi_{SBT}$.** Encode a Stern–Brocot vertex by its gap $(a, b)$ of fractions: its
-label is the mediant $a \oplus b$ (numerators added, denominators added), and its left and right
-children are the vertices with gaps $(a, a \oplus b)$ and $(a \oplus b, b)$. Let $v_L$ and $v_R$
-be the left and right children of a vertex $v$. If the label of $v_L$ has odd numerator, then
-$\psi_{SBT}(v)$ is the list consisting of $v_L$ followed by the left and right children of
-$v_R$; otherwise it is the list consisting of the left and right children of $v_L$ followed by
-$v_R$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `ψ_SBT`). -/
-def sternBrocotPsi (I : (ℕ × ℕ) × (ℕ × ℕ)) : List ((ℕ × ℕ) × (ℕ × ℕ)) :=
-  if (gapMediant (I.1, gapMediant I)).1 % 2 = 1 then
-    [(I.1, gapMediant I), (gapMediant I, gapMediant (gapMediant I, I.2)),
-      (gapMediant (gapMediant I, I.2), I.2)]
-  else
-    [(I.1, gapMediant (I.1, gapMediant I)), (gapMediant (I.1, gapMediant I), gapMediant I),
-      (gapMediant I, I.2)]
-
 /-- **The maps $\varphi_{SBT}$ and $\psi_{SBT}$ at the root.** At the root $1/2$ of the
 Stern–Brocot tree (the vertex with gap $(0/1, 1/1)$), $\varphi_{SBT}(1/2) = \langle 1/2, 2/3
 \rangle$ and $\psi_{SBT}(1/2) = \langle 1/3, 3/5, 3/4 \rangle$, where the vertices $1/3$, $3/5$
@@ -243,37 +211,6 @@ theorem sternBrocotPhi_psi_root :
         [((0, 1), (1, 2)), ((1, 2), (2, 3)), ((2, 3), (1, 1))] := by
   decide
 
-/-- **Transition rule of the parity sequence.** The map $\mathrm{step}$ sends a letter of the
-parity alphabet $\{O_L, E_R, O_R, E_L\}$ and a letter of $\{L, R\}$ to a letter of the parity
-alphabet, by $\mathrm{step}(O_L, L) = O_L$, $\mathrm{step}(O_L, R) = E_R$,
-$\mathrm{step}(E_R, L) = O_R$, $\mathrm{step}(E_R, R) = O_L$, $\mathrm{step}(O_R, L) = E_L$,
-$\mathrm{step}(O_R, R) = O_R$, $\mathrm{step}(E_L, L) = O_R$ and $\mathrm{step}(E_L, R) = O_L$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3 (definition of `Q`, Figure 5). -/
-def mallowsQStep : MallowsParityLetter → SternBrocotLetter → MallowsParityLetter
-  | .OL, .L => .OL
-  | .OL, .R => .ER
-  | .ER, .L => .OR
-  | .ER, .R => .OL
-  | .OR, .L => .EL
-  | .OR, .R => .OR
-  | .EL, .L => .OR
-  | .EL, .R => .OL
-
-/-- **The parity sequence of a Stern–Brocot word.** Let $x = x_0 x_1 x_2 \cdots$ be an infinite
-word over $\{L, R\}$. Its parity sequence $Q(x) = Q_0 Q_1 Q_2 \cdots$ over the parity alphabet
-$\{O_L, E_R, O_R, E_L\}$ is defined by $Q_0 = O_L$ and $Q_{j+1} = \mathrm{step}(Q_j, x_j)$ for
-every $j \ge 0$, where $\mathrm{step}$ is the transition rule of the parity sequence.
-
-Indices start at $0$ here; the source numbers from $1$, so $Q_0$ is the source's $Q_1(x)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-def mallowsQ (x : ℕ → SternBrocotLetter) : ℕ → MallowsParityLetter
-  | 0 => .OL
-  | j + 1 => mallowsQStep (mallowsQ x j) (x j)
-
 /-- **First values of the parity sequence.** Let $x = x_0 x_1 x_2 \cdots$ be an infinite word over
 $\{L, R\}$ with $x_0 = R$ and $x_1 = L$. Then the parity sequence $Q(x) = Q_0 Q_1 Q_2 \cdots$ of
 $x$ satisfies $Q_0 = O_L$, $Q_1 = E_R$ and $Q_2 = O_R$.
@@ -286,23 +223,6 @@ theorem mallowsQ_small (x : ℕ → SternBrocotLetter) (h0 : x 0 = .R) (h1 : x 1
     mallowsQ x 0 = .OL ∧ mallowsQ x 1 = .ER ∧ mallowsQ x 2 = .OR := by
   simp [mallowsQ, mallowsQStep, h0, h1]
 
-/-- **The admissible parity sequences $I$.** The set $I$ consists of the infinite sequences
-$x = (x_0, x_1, \dots)$ over the alphabet $\{O_L, E_R, O_R, E_L\}$ such that $x_0 = O_L$; no two
-consecutive terms $(x_j, x_{j+1})$ form one of the pairs $(O_L, O_R)$, $(O_L, E_L)$,
-$(E_R, E_L)$, $(E_R, E_R)$, $(O_R, O_L)$, $(O_R, E_R)$, $(E_L, E_L)$, $(E_L, E_R)$; $x$ is not
-eventually constant equal to $O_L$, nor eventually constant equal to $O_R$; and no tail of $x$
-is the periodic sequence $(O_L, E_R, O_L, E_R, \dots)$ or $(O_R, E_L, O_R, E_L, \dots)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-def mallowsAdmissible : Set (ℕ → MallowsParityLetter) :=
-  {x | x 0 = .OL ∧
-    (∀ j, (x j, x (j + 1)) ∉ [(.OL, .OR), (.OL, .EL), (.ER, .EL), (.ER, .ER), (.OR, .OL),
-      (.OR, .ER), (.EL, .EL), (.EL, .ER)]) ∧
-    (¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .OL) ∧ (¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .OR) ∧
-    (¬ ∃ j₀, ∀ t, x (j₀ + 2 * t) = .OL ∧ x (j₀ + 2 * t + 1) = .ER) ∧
-    (¬ ∃ j₀, ∀ t, x (j₀ + 2 * t) = .OR ∧ x (j₀ + 2 * t + 1) = .EL)}
-
 /-- **The constant sequence $O_L O_L O_L \cdots$ is not admissible.** The constant sequence whose
 every term is $O_L$ does not belong to the set $I$ of admissible sequences over
 $\{O_L, E_R, O_R, E_L\}$.
@@ -312,19 +232,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem const_OL_not_mem_mallowsAdmissible :
     (fun _ => MallowsParityLetter.OL) ∉ mallowsAdmissible :=
   fun h => h.2.2.1 ⟨0, fun _ _ => rfl⟩
-
-/-- **Odd positions of a parity sequence.** Let $x = x_0 x_1 x_2 \cdots$ be an infinite sequence
-over the parity alphabet $\{O_L, E_R, O_R, E_L\}$, and call a position $j \ge 0$ odd when
-$x_j \in \{O_L, O_R\}$. For $i \ge 0$, the $i$-th odd position of $x$ is the $(i+1)$-st smallest
-odd position of $x$, and it is $0$ by convention when $x$ has at most $i$ odd positions.
-
-In the source, positions are numbered from $1$ and the odd positions are enumerated as
-$o(1) < o(2) < \cdots$; the $i$-th odd position here is $o(i+1) - 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-noncomputable def mallowsOddIndex (x : ℕ → MallowsParityLetter) : ℕ → ℕ :=
-  Nat.nth fun j => x j = .OL ∨ x j = .OR
 
 /-- **The first odd position of a sequence starting with $O_L$.** Let $x = x_0 x_1 x_2 \cdots$
 be an infinite sequence over the parity alphabet $\{O_L, E_R, O_R, E_L\}$ with $x_0 = O_L$, and
@@ -336,38 +243,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem mallowsOddIndex_zero {x : ℕ → MallowsParityLetter} (h : x 0 = .OL) :
     mallowsOddIndex x 0 = 0 :=
   Nat.nth_zero_of_zero (Or.inl h)
-
-/-- **The letter rule of $T$.** For a truth value $b$ and letters $a, a'$ of
-$\{O_L, E_R, O_R, E_L\}$, the letter $\tau(b, a, a') \in \{L, M, R\}$ is defined as follows. If
-$b$ is true, it is $L$ when $a = O_L$ and $R$ otherwise. If $b$ is false, it is $M$ when
-$a \ne a'$, $L$ when $a = a' = O_R$, and $R$ when $a = a' \ne O_R$.
-
-If $o(1) < o(2) < \cdots$ are the positions of the letters $O_L$ and $O_R$ in a sequence $x$,
-then $T_i(x) = \tau(b, x_{o(i)}, x_{o(i+1)})$, where $b$ is true exactly when
-$o(i + 1) = o(i) + 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3 (definition of `T_i`). -/
-def mallowsTLetter (adj : Bool) (a b : MallowsParityLetter) : MallowsLetter :=
-  if adj then (if a = .OL then .L else .R)
-  else if a = b then (if a = .OR then .L else .R) else .M
-
-/-- **The map $T$.** Let $x = \langle x_1, x_2, \dots \rangle$ be a sequence over
-$\{O_L, E_R, O_R, E_L\}$ and let $o(1) < o(2) < \cdots$ be the positions $j$ with
-$x_j \in \{O_L, O_R\}$. The sequence $T(x) = \langle T_1(x), T_2(x), \dots \rangle$ over
-$\{L, M, R\}$ is defined as follows. If $o(i + 1) = o(i) + 1$, then $T_i(x)$ is $L$ when
-$x_{o(i)} = O_L$ and $R$ otherwise. If $o(i + 1) \ne o(i) + 1$, then $T_i(x)$ is $M$ when
-$x_{o(i)} \ne x_{o(i + 1)}$, $L$ when $x_{o(i)} = x_{o(i + 1)} = O_R$, and $R$ when
-$x_{o(i)} = x_{o(i + 1)} \ne O_R$.
-
-If there are only finitely many such positions, $o(i)$ is taken to be $1$ for every $i$ larger
-than their number.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-noncomputable def mallowsT (x : ℕ → MallowsParityLetter) (i : ℕ) : MallowsLetter :=
-  mallowsTLetter (decide (mallowsOddIndex x (i + 1) = mallowsOddIndex x i + 1))
-    (x (mallowsOddIndex x i)) (x (mallowsOddIndex x (i + 1)))
 
 /-- **The finite version $\dot T$ of $T$.** Let $y = \langle y_1, \dots, y_n \rangle$ be a finite
 word over $\{O_L, E_R, O_R, E_L\}$ and let $p_1 < p_2 < \cdots < p_k$ be the positions $j$ with
@@ -476,16 +351,6 @@ public theorem_wanted mallowsLevel_eq_phi_psi_iterate (i : ℕ) :
       ((fun l : List ((ℕ × ℕ) × (ℕ × ℕ)) => l.flatMap sternBrocotPsi)^[i]
         [((0, 1), (1, 1))]).flatMap sternBrocotPhi
 
-/-- **Characterization of Mallows representations.** A sequence over $\{L, M, R\}$ is the Mallows
-representation $M(\alpha)$ of some irrational $\alpha \in (0, 1)$ if and only if it is neither
-eventually constantly $L$ nor eventually constantly $R$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 4 (`integers-2025-A78-prop-4`). -/
-public theorem_wanted image_mallowsRep :
-    (fun α => mallowsRep α) '' {α : ℝ | α ∈ Set.Ioo 0 1 ∧ Irrational α} =
-      {x | (¬ ∃ i₀, ∀ i, i₀ ≤ i → x i = .L) ∧ ¬ ∃ i₀, ∀ i, i₀ ≤ i → x i = .R}
-
 /-- **Hida's map $Q$ is a bijection onto $I$.** Let $\mathrm{SB}(\alpha)$ be the Stern–Brocot
 representation of a real number $\alpha$, let $Q$ be Hida's map from sequences over $\{L, R\}$ to
 sequences over $\{O_L, E_R, O_R, E_L\}$, and let $I$ be the set of admissible sequences over
@@ -500,38 +365,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 public theorem_wanted bijOn_mallowsQ :
     Set.BijOn mallowsQ
       ((fun α => sternBrocotRep α) '' {α : ℝ | α ∈ Set.Ioo 0 1 ∧ Irrational α}) mallowsAdmissible
-
-/-- **Parity and side of the Stern–Brocot fractions.** Let $\alpha \in (0, 1)$ be irrational,
-let $f_1(\alpha), f_2(\alpha), \dots$ be the fractions on its Stern–Brocot path, and let
-$SB(\alpha) = \langle SB_1, SB_2, \dots \rangle$ be its Stern–Brocot representation. Let
-$Q(SB(\alpha)) = \langle Q_1, Q_2, \dots \rangle$ be the sequence over
-$\{O_L, E_R, O_R, E_L\}$ with $Q_1 = O_L$ in which $Q_{j+1}$ is determined by $Q_j$ and $SB_j$
-as follows: from $O_L$, $L \mapsto O_L$ and $R \mapsto E_R$; from $E_R$, $L \mapsto O_R$ and
-$R \mapsto O_L$; from $O_R$, $L \mapsto E_L$ and $R \mapsto O_R$; from $E_L$, $L \mapsto O_R$
-and $R \mapsto O_L$. Then for every $j \ge 1$: (i) the numerator of $f_j(\alpha)$ is odd if
-and only if $Q_j \in \{O_L, O_R\}$; (ii) $f_j(\alpha)$ is the left or the right element of the
-label of some vertex of the Mallows tree; (iii) for every vertex of the Mallows tree, if
-$f_j(\alpha)$ is the left element of its label then $Q_j \in \{O_L, E_L\}$, and if it is the
-right element then $Q_j \in \{O_R, E_R\}$.
-
-Since every fraction is an element of at most one Mallows label (Proposition 3), (ii) and
-(iii) give the paper's equivalence: $f_j(\alpha)$ is the left (resp. right) element of its
-Mallows label if and only if $Q_j \in \{O_L, E_L\}$ (resp. $\{O_R, E_R\}$).
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 6 (`integers-2025-A78-prop-6`). -/
-public theorem_wanted sternBrocotFrac_parity_side (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α)
-    (j : ℕ) :
-    (Odd (sternBrocotFrac α j).1 ↔
-      mallowsQ (sternBrocotRep α) j = .OL ∨ mallowsQ (sternBrocotRep α) j = .OR) ∧
-    (∃ w : List MallowsLetter,
-      sternBrocotFrac α j = (mallowsLabel w).1 ∨ sternBrocotFrac α j = (mallowsLabel w).2) ∧
-    ∀ w : List MallowsLetter,
-      (sternBrocotFrac α j = (mallowsLabel w).1 →
-        mallowsQ (sternBrocotRep α) j = .OL ∨ mallowsQ (sternBrocotRep α) j = .EL) ∧
-      (sternBrocotFrac α j = (mallowsLabel w).2 →
-        mallowsQ (sternBrocotRep α) j = .OR ∨ mallowsQ (sternBrocotRep α) j = .ER)
 
 /-- **Gaps between odd letters of admissible sequences.** Let $x = x_0 x_1 x_2 \cdots$ be a
 sequence in the admissible set $I$ over the letters $O_L$, $E_R$, $O_R$, $E_L$, and for
@@ -549,20 +382,6 @@ public theorem_wanted mallowsOddIndex_gap (x : ℕ → MallowsParityLetter)
     mallowsOddIndex x i + 1 < mallowsOddIndex x (i + 1) ↔
       mallowsOddIndex x (i + 1) = mallowsOddIndex x i + 2
 
-/-- **Hida's map $T$ is a bijection from $I$ onto the Mallows representations.** Let $I$ be the
-set of admissible sequences over $\{O_L, E_R, O_R, E_L\}$, let $T$ be Hida's map from sequences
-over $\{O_L, E_R, O_R, E_L\}$ to sequences over $\{L, M, R\}$, and let $M(\alpha)$ be the Mallows
-representation of a real number $\alpha$. Then $T$ maps $I$ bijectively onto the set
-$\{M(\alpha) : \alpha \in (0, 1) \text{ irrational}\}$: for every $x \in I$ the sequence $T(x)$
-lies in this set, $T$ is injective on $I$, and for every irrational $\alpha \in (0, 1)$ there is
-$x \in I$ with $T(x) = M(\alpha)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 8 (`integers-2025-A78-prop-8`). -/
-public theorem_wanted bijOn_mallowsT :
-    Set.BijOn mallowsT mallowsAdmissible
-      ((fun α => mallowsRep α) '' {α : ℝ | α ∈ Set.Ioo 0 1 ∧ Irrational α})
-
 /-- For irrational `α ∈ (0, 1)` and `i ≥ 1`, `φ_SBT(f_{o(i)}(α)) = pf_i(α)`. The vertex
 `f_{o(i)}(α)` is encoded by its gap, `pf_i(α)` is the label `⟨p, q⟩` inserted in the gap
 `mallowsInterval α (i - 1)`, written as the list `[p, q]`, and `o` is computed on `Q(SB(α))`.
@@ -574,18 +393,6 @@ public theorem_wanted sternBrocotPhi_oddIndex (α : ℝ) (hα : α ∈ Set.Ioo 0
     sternBrocotPhi (sternBrocotInterval α (mallowsOddIndex (mallowsQ (sternBrocotRep α)) i)) =
       [(mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).1,
         (mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).2]
-
-/-- **The Mallows representation from the Stern–Brocot representation.** For every irrational
-number $\alpha$ with $0 < \alpha < 1$, the Mallows representation $M(\alpha)$ is obtained from the
-Stern–Brocot representation $\mathrm{SB}(\alpha)$ by applying the map $Q$, which gives a sequence
-over $\{O_L, E_R, O_R, E_L\}$, and then the map $T$, which gives a sequence over $\{L, M, R\}$:
-$T(Q(\mathrm{SB}(\alpha))) = M(\alpha)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Theorem 2 (`integers-2025-A78-thm-2`). -/
-public theorem_wanted mallowsT_mallowsQ_sternBrocotRep (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    mallowsT (mallowsQ (sternBrocotRep α)) = mallowsRep α
 
 /-- **Block-matching lemma.** Let $\alpha \in (0, 1)$ be irrational, let $x = \mathrm{SB}(\alpha)$
 be its Stern–Brocot representation, let $q = Q(x)$ be the image of $x$ under Hida's map $Q$ to
@@ -686,17 +493,6 @@ public theorem_wanted mallowsT_eq_M_iff_runEnd (α : ℝ) (hα : α ∈ Set.Ioo 
     (i : ℕ) :
     mallowsT (mallowsQ (sternBrocotRep α)) i = .M ↔
       ∃ k, 1 ≤ k ∧ i + 1 = ∑ t ∈ Finset.range k, e t
-
-/-- **Mallows and Stern–Brocot representations are eventually periodic together.** For every
-irrational $\alpha \in (0, 1)$, the Mallows representation $M(\alpha)$ is eventually periodic if
-and only if the Stern–Brocot representation $\mathrm{SB}(\alpha)$ is eventually periodic.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Theorem 3 (`integers-2025-A78-thm-3`). -/
-public theorem_wanted isEventuallyPeriodic_mallowsRep_iff_sternBrocotRep (α : ℝ)
-    (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    IsEventuallyPeriodic (mallowsRep α) ↔ IsEventuallyPeriodic (sternBrocotRep α)
 
 /-- **Lagrange's theorem for Mallows representations.** For every irrational $\alpha \in (0, 1)$,
 the Mallows representation $M(\alpha)$ is eventually periodic if and only if $\alpha$ is a real
@@ -820,29 +616,6 @@ public theorem_wanted sternBrocotFrac_parity_not_eventually_const (α : ℝ) (h�
     (hirr : Irrational α) :
     ¬ ∃ c j₀, ∀ j, j₀ ≤ j → (sternBrocotFrac α j).1 % 2 = c
 
-/-- **Eventually alternating parities of Stern–Brocot numerators.** Let $\alpha$ be an irrational
-number with $0 < \alpha < 1$, let $f_1(\alpha), f_2(\alpha), \dots$ be the fractions on its
-Stern–Brocot path, and let $M(\alpha) = \langle M_1(\alpha), M_2(\alpha), \dots \rangle$ be its
-Mallows representation. The following are equivalent: (a) there is $j_0$ such that for every
-$j \ge j_0$ the numerators of $f_j(\alpha)$ and $f_{j+1}(\alpha)$ have different parities;
-(b) the letter $M$ occurs infinitely often in $M(\alpha)$, and, writing $m_1 < m_2 < \cdots$ for
-the positions $i$ with $M_i(\alpha) = M$, there is an integer $k \ge 1$ such that for every
-$t \ge 2k$ and every $i$ with $m_t < i < m_{t+1}$ we have $M_i(\alpha) = R$ if $t$ is even and
-$M_i(\alpha) = L$ if $t$ is odd.
-
-In other words, from the $2k$-th occurrence of $M$ on,
-$M(\alpha) = M R^{e'_1} M L^{e'_2} M R^{e'_3} M \cdots$ with all $e'_i \ge 0$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 13 (`integers-2025-A78-prop-13`). -/
-public theorem_wanted parity_eventually_alternating_iff (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    (∃ j₀, ∀ j, j₀ ≤ j → (sternBrocotFrac α (j + 1)).1 % 2 ≠ (sternBrocotFrac α j).1 % 2) ↔
-      {i | mallowsRep α i = .M}.Infinite ∧ ∃ k, 1 ≤ k ∧ ∀ t, 2 * k - 1 ≤ t → ∀ i,
-        Nat.nth (fun n => mallowsRep α n = .M) t < i →
-        i < Nat.nth (fun n => mallowsRep α n = .M) (t + 1) →
-        mallowsRep α i = if Odd t then .R else .L
-
 /-- **Eventual period three of the numerator parities.** Let $\alpha \in (0, 1)$ be
 irrational, let $f_1(\alpha), f_2(\alpha), \dots$ be the fractions on its Stern–Brocot path,
 with numerators $p_1, p_2, \dots$, and let $M(\alpha) = \langle M_1, M_2, \dots \rangle$ be its
@@ -889,20 +662,6 @@ public theorem_wanted mallowsRep_ae_properties :
     ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
       ∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)
 
-/-- **Words without bounded gaps in almost every Mallows representation.** For Lebesgue-almost
-every $\alpha \in (0, 1)$, if $\alpha$ is irrational, then there is a finite word $w$ over
-$\{L, M, R\}$ that occurs in the Mallows representation $M(\alpha) = M_1(\alpha) M_2(\alpha) \cdots$
-but does not occur relatively densely in it: there is no $\ell > 0$ such that, for every $i \ge 0$,
-the window $M_{i+1}(\alpha) \cdots M_{i+\ell}(\alpha)$ contains an occurrence of $w$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Corollary 6 (`integers-2025-A78-cor-6`). -/
-public theorem_wanted mallowsRep_ae_not_relativelyDense :
-    ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ∃ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α) ∧
-        ¬ ∃ ℓ, 0 < ℓ ∧ ∀ i, ∃ j, i ≤ j ∧ j + w.length ≤ i + ℓ ∧
-          InfiniteWord.factorList (mallowsRep α) w.length j = w
-
 /-- **Words of frequency zero in almost every Mallows representation.** Let $w$ be a finite word
 over $\{L, M, R\}$ that contains the letter $M$ or contains both $L$ and $R$. Then for almost
 every irrational $\alpha \in (0, 1)$, with respect to Lebesgue measure, $w$ has frequency $0$ in
@@ -918,23 +677,6 @@ public theorem_wanted mallowsRep_ae_frequency_zero (w : List MallowsLetter)
       Filter.Tendsto (fun n : ℕ => ((((Finset.range n).filter fun i =>
           InfiniteWord.factorList (mallowsRep α) w.length i = w).card : ℕ) : ℝ) / n)
         Filter.atTop (nhds 0)
-
-/-- **Matching fractions of almost every Mallows representation.** For almost every irrational
-$\alpha \in (0, 1)$, with respect to Lebesgue measure, the Mallows representation
-$M(\alpha) = M_0(\alpha) M_1(\alpha) M_2(\alpha) \cdots$ satisfies, for every $\ell \ge 0$,
-
-$$\lim_{n \to \infty} \frac{|\{i < n : M_i(\alpha) = M_{i+\ell}(\alpha)\}|}{n} = 1,$$
-
-that is, its $\ell$-th matching fraction is $1$.
-
-For $\ell = 0$ the statement is trivial; the source states it for $\ell \ge 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Theorem 7 (`integers-2025-A78-thm-7`). -/
-public theorem_wanted mallowsRep_ae_matchingFraction_one :
-    ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α → ∀ ℓ : ℕ,
-      Filter.Tendsto (fun n : ℕ => ((((Finset.range n).filter fun i =>
-          mallowsRep α i = mallowsRep α (i + ℓ)).card : ℕ) : ℝ) / n) Filter.atTop (nhds 1)
 
 /-- **Extremal measures of Mallows cylinder sets.** Let $\ell \ge 0$. For a word
 $w = w_1 \cdots w_\ell$ over $\{L, M, R\}$, let $C_w$ be the set of irrational $\alpha \in (0, 1)$

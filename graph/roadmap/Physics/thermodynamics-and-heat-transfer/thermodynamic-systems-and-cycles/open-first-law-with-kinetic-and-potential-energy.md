@@ -1,7 +1,7 @@
 # Open first law with kinetic and potential energy
 
 Consider a control volume of fixed shape with stored energy $E = U + K + \Phi$ (internal, kinetic and potential), inlet and outlet
-streams with mass flows $\dot m_k \ge 0$, specific enthalpy $h_k$, speed $v_k$ and height $z_k$, heat input $\dot Q$ and shaft work
+streams with real mass flows $\dot m_k \in \mathbb{R}$, specific enthalpy $h_k$, speed $v_k$ and height $z_k$, heat input $\dot Q$ and shaft work
 done by the contents on the surroundings $\dot W_s$. Assume the energy balance: the rate of accumulation of $E$ equals the energy
 carried in by the streams minus that carried out, plus the heat added, plus the work done on the contents, where the work of the
 streams at the ports is $\dot m_k P_k/\rho_k$ and no boundary moves. Then

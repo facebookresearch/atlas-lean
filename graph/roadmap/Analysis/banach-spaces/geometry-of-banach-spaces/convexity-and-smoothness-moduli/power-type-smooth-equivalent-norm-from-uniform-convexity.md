@@ -38,3 +38,4 @@ Separate the structural finite upper $L^2$ estimates from dyadic extrapolation a
 - [Definitions in `RenormingBasic.lean`, lines 11–20](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/MarkovType/RenormingBasic.lean#L11-L20).
 - [Definitions in `RenormingBasic.lean`, lines 49–63](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/MarkovType/RenormingBasic.lean#L49-L63).
 - [Definitions in `SmoothnessBounds.lean`, lines 19–34](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/MarkovType/SmoothnessBounds.lean#L19-L34).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

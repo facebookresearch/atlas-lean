@@ -93,9 +93,6 @@ integers at most $\lfloor x \rfloor$ (equal to $0$ for $x < 1$). -/
 private lemma abs_moebius_le_one (n : ℕ) : |(μ n : ℝ)| ≤ 1 := by
   exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
 
-private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) :=
-  Nat.measurable_floor
-
 /-! ### Part 1: Dirichlet convolution identity `μ * Λ = -(μ · log)` and Hyperbola Lemma 3 -/
 
 /-- The divisor sum of the Möbius function: `∑_{d ∣ n} μ(d)` is `1` for `n = 1` and `0`
@@ -1077,7 +1074,7 @@ public theorem sum_abs_moebius_div_lt {x : ℝ} (hx : 1600 ≤ x) :
   have hid := abs_moebius_harmonic_identity hx
   have hQ_meas : Measurable (fun u : ℝ => Q u) :=
     (measurable_of_countable (fun k : ℕ => ∑ n ∈ Finset.Icc 1 k,
-      |(μ n : ℝ)|)).comp measurable_natFloor
+      |(μ n : ℝ)|)).comp Nat.measurable_floor
   have hQ_int : IntegrableOn (fun u : ℝ => Q u / u ^ 2) (Set.Ioc (1600 : ℝ) x) := by
     have hbound_int : IntegrableOn (fun u : ℝ => ((6 / Real.pi ^ 2) * u +
       2.03 * Real.sqrt u) / u ^ 2)
@@ -1809,7 +1806,7 @@ public theorem sum_abs_vonMangoldt_sub_one_div_lt {y : ℝ} (hy : Real.exp 20 �
       ring
     have hT_meas : Measurable Tsum :=
       (measurable_of_countable (fun m : ℕ => ∑ k ∈ Finset.Icc 1 m, Λ k /
-        (k : ℝ))).comp measurable_natFloor
+        (k : ℝ))).comp Nat.measurable_floor
     have hT_int : IntegrableOn (fun u : ℝ => Tsum u / (u *
       (Real.log u) ^ 2)) (Set.Ioc (3600 : ℝ) y) := by
       have hconst_int : IntegrableOn (fun u : ℝ => Tsum y / (u * (Real.log u) ^ 2))
@@ -1939,7 +1936,7 @@ public theorem squarefree_strong_logarithmic_mean :
   let g (u : ℝ) := 2.03 * u ^ (-(3 / 2 : ℝ))
   have hQ : Measurable Q :=
     (measurable_of_countable (fun k : ℕ => ∑ n ∈ Finset.Icc 1 k, |(μ n : ℝ)|)).comp
-      measurable_natFloor
+      Nat.measurable_floor
   have hbound {u : ℝ} (hu : 1600 ≤ u) : ‖f u‖ ≤ g u := by
     have hu₀ : 0 < u := by linarith
     have h := abs_Q_sub_main_le hu

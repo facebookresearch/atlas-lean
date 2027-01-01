@@ -22,13 +22,7 @@ When $L$ is additionally symmetric ($L_{ij} = L_{ji}$), the off-diagonal bound t
 
 Abstract linear-algebraic formulation of coupled Fourier, Fick, Ohm, and cross-transport laws near equilibrium; separates dissipative symmetric transport from non-dissipative antisymmetric transport.
 
-## Depends on
-
-- [Local entropy balance and bilinear entropy production in multicomponent continua](local-entropy-balance-and-bilinear-dissipation.md)
-
-## Proof depends on
-
-None.
+For the flux–force pairing in a fluid, see [Local entropy balance and bilinear entropy production in multicomponent continua](local-entropy-balance-and-bilinear-dissipation.md).
 
 ## Expansion
 

@@ -31,6 +31,8 @@
 - [Measure](measure.md)
 - [To RWValuation](to-rwvaluation.md)
 - [Least cut point for a piecewise constant density](exists-unique-is-least-cut-2.md)
+- [Exact evaluation queries for a rational piecewise-constant density](exact-evaluation-queries-for-rational-densities.md)
+- [Exact cut queries for a rational piecewise-constant density](exact-cut-queries-for-rational-densities.md)
 - [Eval nonneg](eval-nonneg.md)
 - [Eval self](eval-self.md)
 - [Eval mono right](eval-mono-right.md)
@@ -64,3 +66,4 @@
 - [Measure Real trisection piece](measure-real-trisection-piece.md)
 - [Trisection whole](trisection-whole.md)
 - [Equal trisection of the cake](measure-real-trisection-cake.md)
+- [Moving Knife](moving-knife/README.md)

@@ -248,6 +248,41 @@ theorem minrun_eq (h : MergeGetmemStoragePost before need result) :
     congrArg MergeGetmemNonStorageFrame.mr_e h.nonStorageFrame,
     congrArg MergeGetmemNonStorageFrame.mr_mask h.nonStorageFrame⟩
 
+private theorem of_admitted
+    (hInv : TempStorageInv before.a before.alloced) (hLive : before.a.Live)
+    (hNeed : need.Nonnegative)
+    (hAdmit : need.sle before.alloced = true ∨ need.toNat ≤ mergeGetmemAllocationLimit before.a) :
+    MergeGetmemStoragePost before need (mergeGetmem before need) := by
+  have hFree := mergeGetmem_growth_intermediate_free before hInv hLive
+  have postOfLive {r : MergeGetmemResult κ ν} (live : r.state.a.Live)
+      (invariant : TempStorageInv r.state.a r.state.alloced) :=
+    fun outcome valuesMode nonStorageFrame requestFits reuseAccounting growthAccounting =>
+      show MergeGetmemStoragePost before need r from
+        { outcome, live, invariant, valuesMode, nonStorageFrame, requestFits,
+          reuseAccounting, growthAccounting
+          logicalCapacity := invariant.cells_size_eq live
+          physicalSlots := invariant.physicalSlots_eq live
+          growthIntermediateFree := fun _ => hFree }
+  cases hReuse : need.sle before.alloced with
+  | true =>
+    rw [mergeGetmem_reused before need hReuse]
+    exact postOfLive hLive hInv (.inl rfl) rfl rfl
+      (toNat_le_of_sle_of_nonnegative hNeed hReuse) (fun _ => rfl) (by simp)
+  | false =>
+    have hLimit := hAdmit.resolve_left (by simp [hReuse])
+    obtain ⟨hOutcome, hAlloced, hBacking, hValues, hCells⟩ :=
+      mergeGetmem_grown before need hReuse hLimit
+    have hLive' : (mergeGetmem before need).state.a.Live := by simp [TempStorage.Live, hBacking]
+    have hInv' : TempStorageInv (mergeGetmem before need).state.a
+        (mergeGetmem before need).state.alloced := by
+      simp [TempStorageInv, hBacking, hCells, hAlloced, TempStorage.physicalSlots]
+    have hPhysical := mergeGetmem_grown_physicalSlots before need hReuse hLimit
+    refine postOfLive hLive' hInv' (.inr hOutcome) hValues (mergeGetmem_nonStorageFrame before need)
+      (by rw [hAlloced]) (by simp [hOutcome]) (fun _ => ⟨hAlloced, hBacking, ?_, hPhysical, ?_⟩)
+    · simp [TempStorage.multiplier, hValues]
+    · rw [hPhysical]
+      exact physicalSlots_le_of_allocationLimit before.a need hLimit
+
 end MergeGetmemStoragePost
 
 /-- The reuse branch leaves the entire state unchanged while preserving live,
@@ -262,22 +297,8 @@ theorem mergeGetmem_reused_storage_valid
     result.state = state ∧
       result.outcome = .reused ∧
       MergeGetmemStoragePost state need result := by
-  rw [mergeGetmem_reused state need hReuse]
-  refine ⟨rfl, rfl, ?_⟩
-  refine
-    { outcome := Or.inl rfl
-      live := hLive
-      invariant := hInv
-      valuesMode := rfl
-      nonStorageFrame := rfl
-      logicalCapacity := TempStorageInv.cells_size_eq hInv hLive
-      requestFits := toNat_le_of_sle_of_nonnegative hNeed hReuse
-      physicalSlots := hInv.physicalSlots_eq hLive
-      reuseAccounting := fun _ => rfl
-      growthIntermediateFree := ?_
-      growthAccounting := ?_ }
-  · simp
-  simp
+  refine ⟨?_, ?_, MergeGetmemStoragePost.of_admitted hInv hLive hNeed (.inl hReuse)⟩ <;>
+    rw [mergeGetmem_reused state need hReuse]
 
 /-- The growth branch installs fresh live heap backing of exactly
 `need.toNat` logical cells.  Its physical allocation is exactly the old
@@ -300,57 +321,13 @@ theorem mergeGetmem_grown_storage_valid
       result.state.alloced.Nonnegative ∧
       MergeGetmemIntermediateFree state (mergeFreemem state) ∧
       MergeGetmemStoragePost state need result := by
-  have hIntermediate := mergeGetmem_growth_intermediate_free state hInv hLive
-  have hGrown := mergeGetmem_grown state need hGrowth hLimit
-  have hPhysical := mergeGetmem_grown_physicalSlots state need hGrowth hLimit
-  have hPhysicalBound := physicalSlots_le_of_allocationLimit state.a need hLimit
-  rcases hGrown with
-    ⟨hOutcome, hAlloced, hBacking, hValues, hCells⟩
-  have hLiveResult : (mergeGetmem state need).state.a.Live := by
-    simp [TempStorage.Live, hBacking]
-  have hInvResult :
-      TempStorageInv (mergeGetmem state need).state.a
-        (mergeGetmem state need).state.alloced := by
-    rw [hAlloced]
-    simp [TempStorageInv, hBacking, hCells, hValues,
-      TempStorage.physicalSlots, TempStorage.multiplier]
-  have hLogical :
-      (mergeGetmem state need).state.a.cells.size =
-        (mergeGetmem state need).state.alloced.toNat := by
-    rw [hCells, hAlloced]
-    simp
-  have hMultiplier :
-      (mergeGetmem state need).state.a.multiplier = state.a.multiplier := by
-    simp [TempStorage.multiplier, hValues]
-  have hBound :
-      (mergeGetmem state need).state.a.physicalSlots ≤
-        PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES := by
-    rw [hPhysical]
-    exact hPhysicalBound
-  refine
-    ⟨hOutcome, hAlloced, hBacking, ?_, hPhysical, hBound, ?_, hIntermediate, ?_⟩
-  · rw [hCells]
-    simp
-  · simpa only [hAlloced] using hNeed
-  · refine
-      { outcome := Or.inr hOutcome
-        live := hLiveResult
-        invariant := hInvResult
-        valuesMode := hValues
-        nonStorageFrame := mergeGetmem_nonStorageFrame state need
-        logicalCapacity := hLogical
-        requestFits := ?_
-        physicalSlots := hInvResult.physicalSlots_eq hLiveResult
-        reuseAccounting := ?_
-        growthIntermediateFree := ?_
-        growthAccounting := ?_ }
-    · rw [hAlloced]
-    · intro hReused
-      simp [hOutcome] at hReused
-    · intro _
-      exact hIntermediate
-    · intro _
-      exact ⟨hAlloced, hBacking, hMultiplier, hPhysical, hBound⟩
+  have hPost := MergeGetmemStoragePost.of_admitted hInv hLive hNeed (.inr hLimit)
+  have hOutcome := (mergeGetmem_grown state need hGrowth hLimit).1
+  obtain ⟨hAlloced, hBacking, _, hPhysical, hBound⟩ := hPost.growthAccounting hOutcome
+  refine ⟨hOutcome, hAlloced, hBacking, ?_, hPhysical, hBound, ?_,
+    hPost.growthIntermediateFree hOutcome, hPost⟩
+  · rw [hPost.logicalCapacity, hAlloced]
+  · exact hAlloced.symm ▸ hNeed
 
 /-- An admitted nonnegative request from live,
 invariant-valid storage cannot take the guard-rejection path and returns live,
@@ -363,15 +340,8 @@ theorem mergeGetmem_storage_valid
     (hLimit : need.sle state.alloced = false →
       need.toNat ≤ mergeGetmemAllocationLimit state.a) :
     MergeGetmemStoragePost state need (mergeGetmem state need) := by
-  by_cases hReuse : need.sle state.alloced = true
-  · exact (mergeGetmem_reused_storage_valid state need hInv hLive hNeed hReuse).2.2
-  · have hGrowth : need.sle state.alloced = false := by
-      cases hComparison : need.sle state.alloced
-      · rfl
-      · exact (hReuse hComparison).elim
-    exact
-      (mergeGetmem_grown_storage_valid state need hInv hLive hNeed hGrowth
-        (hLimit hGrowth)).2.2.2.2.2.2.2.2
+  apply MergeGetmemStoragePost.of_admitted hInv hLive hNeed
+  exact or_iff_not_imp_left.mpr fun h => hLimit (Bool.eq_false_iff.mpr h)
 
 /-- Regression pinning the liveness boundary: storage explicitly marked
 released cannot satisfy the public theorem's live-input premise, irrespective

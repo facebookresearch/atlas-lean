@@ -17,6 +17,8 @@ public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Order.LiminfLimsup
 
+import Mathlib.Analysis.Normed.Affine.AddTorsor
+
 /-!
 # Robust feasibility and graph success for sampling-based planners
 
@@ -372,65 +374,15 @@ theorem IsBVPath.trans {C : Type*} [PseudoEMetricSpace C] {x y z : C} {γ₁ : P
 /-- A straight segment has length the distance between its endpoints. -/
 theorem pathLength_segment {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (u v : E) :
     pathLength (Path.segment u v) = edist u v := by
-  set lm : ℝ → E := ⇑(AffineMap.lineMap (k := ℝ) (V1 := E) u v) with hlm
-  have hcongr : eVariationOn ⇑(Path.segment u v).extend (Set.Icc 0 1)
-      = eVariationOn lm (Set.Icc 0 1) := by
-    apply eVariationOn.eq_of_eqOn
-    intro t ht
-    exact Path.eqOn_extend_segment u v ht
-  change eVariationOn ⇑(Path.segment u v).extend (Set.Icc 0 1) = edist u v
-  rw [hcongr]
+  rw [pathLength, eVariationOn.eq_of_eqOn (Path.eqOn_extend_segment u v)]
   apply le_antisymm
-  · unfold eVariationOn
-    apply iSup_le
-    rintro ⟨n, w, hw, hws⟩
-    have hdiff : ∀ s t : ℝ, lm s - lm t = (s - t) • (v - u) := by
-      intro s t
-      simp only [hlm, AffineMap.lineMap_apply_module', sub_smul]
-      abel
-    have hnorm : ENNReal.ofReal ‖v - u‖ = edist u v := by
-      rw [edist_comm, edist_dist, dist_eq_norm]
-    have hterm : ∀ i ∈ Finset.range n, edist (lm (w (i + 1))) (lm (w i))
-        = ENNReal.ofReal (w (i + 1) - w i) * edist u v := by
-      intro i _
-      have hle : w i ≤ w (i + 1) := hw (Nat.le_succ i)
-      have hnn : (0:ℝ) ≤ w (i + 1) - w i := sub_nonneg.mpr hle
-      rw [edist_dist, dist_eq_norm, hdiff, norm_smul, Real.norm_eq_abs, abs_of_nonneg hnn,
-        ENNReal.ofReal_mul hnn, hnorm]
-    have hnn' : ∀ i ∈ Finset.range n, (0:ℝ) ≤ w (i + 1) - w i := by
-      intro i _
-      exact sub_nonneg.mpr (hw (Nat.le_succ i))
-    have hof : (∑ i ∈ Finset.range n, ENNReal.ofReal (w (i + 1) - w i))
-        = ENNReal.ofReal (∑ i ∈ Finset.range n, (w (i + 1) - w i)) :=
-      (ENNReal.ofReal_sum_of_nonneg hnn').symm
-    have hsum : (∑ i ∈ Finset.range n, edist (lm (w (i + 1))) (lm (w i)))
-        = ENNReal.ofReal (w n - w 0) * edist u v := by
-      calc (∑ i ∈ Finset.range n, edist (lm (w (i + 1))) (lm (w i)))
-          = ∑ i ∈ Finset.range n, (ENNReal.ofReal (w (i + 1) - w i) * edist u v) :=
-            Finset.sum_congr rfl hterm
-        _ = (∑ i ∈ Finset.range n, ENNReal.ofReal (w (i + 1) - w i)) * edist u v :=
-            (Finset.sum_mul _ _ _).symm
-        _ = ENNReal.ofReal (∑ i ∈ Finset.range n, (w (i + 1) - w i)) * edist u v := by
-            rw [hof]
-        _ = ENNReal.ofReal (w n - w 0) * edist u v := by
-            rw [Finset.sum_range_sub]
-    rw [hsum]
-    have hbound : w n - w 0 ≤ (1:ℝ) := by
-      have h0 := (hws 0).1
-      have h1 := (hws n).2
-      linarith
-    have hle1 : ENNReal.ofReal (w n - w 0) ≤ 1 := by
-      rw [← ENNReal.ofReal_one]
-      exact ENNReal.ofReal_le_ofReal hbound
-    calc ENNReal.ofReal (w n - w 0) * edist u v ≤ 1 * edist u v :=
-          mul_le_mul_of_nonneg_right hle1 (by positivity)
-      _ = edist u v := one_mul _
-  · have e0 : lm 0 = u := by simp only [hlm, AffineMap.lineMap_apply_zero]
-    have e1 : lm 1 = v := by simp only [hlm, AffineMap.lineMap_apply_one]
-    have h := eVariationOn.edist_le lm (show (0:ℝ) ∈ Set.Icc 0 1 from ⟨le_rfl, zero_le_one⟩)
-      (show (1:ℝ) ∈ Set.Icc 0 1 from ⟨zero_le_one, le_rfl⟩)
-    rw [e0, e1] at h
-    exact h
+  · have h := (lipschitzWith_lineMap (𝕜 := ℝ) u v).lipschitzOnWith.comp_eVariationOn_le
+      (Set.mapsTo_id (Set.Icc (0 : ℝ) 1))
+    simpa only [Function.comp_id, eVariationOn_id_Icc, sub_zero, ENNReal.ofReal_one, mul_one,
+      edist_nndist] using h
+  · simpa only [AffineMap.lineMap_apply_zero, AffineMap.lineMap_apply_one] using
+      eVariationOn.edist_le (AffineMap.lineMap (k := ℝ) u v)
+        (Set.left_mem_Icc.mpr zero_le_one) (Set.right_mem_Icc.mpr zero_le_one)
 
 /-- A straight segment has finite variation. -/
 theorem isBVPath_segment {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (u v : E) :
@@ -1216,100 +1168,33 @@ private theorem measurableSet_goalReached_preimage {C : Type}
     intro n
     let T : List (C × C) → List C → List C :=
       fun E R => (R ++ ((E.filter fun e => decide (e.1 ∈ R)).map Prod.snd)).dedup
+    -- Carry the edge list unchanged so that each round uses the same measurable map.
     let S : List (C × C) × List C → List (C × C) × List C :=
       fun p => (p.1, T p.1 p.2)
     have hS : Measurable S := by
-      change Measurable (fun p : List (C × C) × List C =>
-        (p.1, ((p.2 ++ ((p.1.filter fun e => decide (e.1 ∈ p.2)).map Prod.snd)).dedup)))
       have hq : Measurable (fun r : List C × (C × C) => decide (r.2.1 ∈ r.1)) :=
         measurable_list_mem.comp
           ((measurable_fst.comp measurable_snd).prodMk measurable_fst)
-      have hF := measurable_list_filter (δ := List C) (α := C × C) hq
-      have hswap : Measurable
-          (Prod.swap : List (C × C) × List C → List C × List (C × C)) :=
-        measurable_swap
-      have ht1 : Measurable (fun p : List (C × C) × List C =>
-          (p.1.filter fun e => decide (e.1 ∈ p.2))) :=
-        hF.comp hswap
-      have hf : Measurable (Prod.snd ∘ Prod.snd : Unit × (C × C) → C) :=
+      have hfilter := (measurable_list_filter hq).comp measurable_swap
+      have hsnd : Measurable (Prod.snd ∘ Prod.snd : Unit × (C × C) → C) :=
         measurable_snd.comp measurable_snd
-      have hmap := measurable_list_map (δ := Unit) (α := C × C) (β := C) hf
-      have hpair : Measurable (fun p : List (C × C) × List C =>
-          ((), (p.1.filter fun e => decide (e.1 ∈ p.2)))) :=
-        measurable_const.prodMk ht1
-      have ht2 : Measurable (fun p : List (C × C) × List C =>
-          ((p.1.filter fun e => decide (e.1 ∈ p.2)).map Prod.snd)) :=
-        hmap.comp hpair
-      have ht3 : Measurable (fun p : List (C × C) × List C =>
-          p.2 ++ ((p.1.filter fun e => decide (e.1 ∈ p.2)).map Prod.snd)) :=
-        measurable_list_append.comp (measurable_snd.prodMk ht2)
-      refine Measurable.prodMk measurable_fst ?_
-      exact measurable_list_dedup.comp ht3
-    have hSn : Measurable (S^[n + 1]) := hS.iterate (n + 1)
-    have hbase : Measurable
-        (fun v : Fin n → C × C => (List.ofFn v, [start])) :=
+      have htargets := (measurable_list_map hsnd).comp ((measurable_const (a := ())).prodMk hfilter)
+      have happend := measurable_list_append.comp (measurable_snd.prodMk htargets)
+      exact measurable_fst.prodMk (measurable_list_dedup.comp happend)
+    have hbase : Measurable (fun v : Fin n → C × C => (List.ofFn v, [start])) :=
       (measurable_list_ofFn n).prodMk measurable_const
-    have hcompM : Measurable
-        (fun v : Fin n → C × C => (S^[n + 1] (List.ofFn v, [start])).2) :=
-      measurable_snd.comp (hSn.comp hbase)
-    have hiter : ∀ k : ℕ, ∀ E : List (C × C), ∀ R : List C,
-        S^[k] (E, R) = (E, (T E)^[k] R) := by
-      intro k
-      induction k with
-      | zero =>
-        intro E R
-        exact rfl
-      | succ k ih =>
-        intro E R
-        rw [Function.iterate_succ_apply', ih]
-        change (E, T E ((T E)^[k] R)) = (E, (T E)^[k + 1] R)
-        rw [Function.iterate_succ_apply']
-    have heqI : ∀ v : Fin n → C × C, (S^[n + 1] (List.ofFn v, [start])).2 =
-        reachableFrom (List.ofFn v) start := by
-      intro v
-      have hlen : (List.ofFn v).length = n := List.length_ofFn
-      have hreach : reachableFrom (List.ofFn v) start =
-          (T (List.ofFn v))^[((List.ofFn v).length) + 1] [start] := rfl
-      rw [hiter]
-      change (T (List.ofFn v))^[n + 1] [start] = reachableFrom (List.ofFn v) start
-      rw [hreach, hlen]
-    have hfinal : Measurable
-        (fun v : Fin n → C × C => reachableFrom (List.ofFn v) start) := by
-      simpa only [heqI] using hcompM
-    exact hfinal
+    have hiter (E : List (C × C)) : S^[n + 1] (E, [start]) = (E, (T E)^[n + 1] [start]) := by
+      have h : Function.Semiconj (Prod.mk E) (T E) S := fun _ => rfl
+      exact (h.iterate_right (n + 1) [start]).symm
+    simpa only [Function.comp_def, hiter, reachableFrom, List.length_ofFn] using
+      measurable_snd.comp ((hS.iterate (n + 1)).comp hbase)
   have hFilt : Measurable (fun ω => (V ω).filter
-      (fun v => decide (v ∈ reachableFrom (E ω) start))) := by
-    have hq : Measurable
-        (fun p : List (C × C) × C => decide (p.2 ∈ reachableFrom p.1 start)) := by
-      have hmem : Measurable (fun r : C × List C => decide (r.1 ∈ r.2)) :=
-        measurable_list_mem
-      have hpair : Measurable
-          (fun p : List (C × C) × C => (p.2, reachableFrom p.1 start)) :=
-        measurable_snd.prodMk (hReach.comp measurable_fst)
-      exact hmem.comp hpair
-    have hG : Measurable (fun p : List (C × C) × List C =>
-        p.2.filter (fun v => decide (v ∈ reachableFrom p.1 start))) :=
-      measurable_list_filter hq
-    have hpair2 : Measurable (fun ω => (E ω, V ω)) := hE.prodMk hV
-    exact hG.comp hpair2
-  have heq : {ω | GoalReached (V ω) (E ω) start goal} =
-      (fun ω => (V ω).filter
-        (fun v => decide (v ∈ reachableFrom (E ω) start))) ⁻¹'
-        {l : List C | ∃ a ∈ l, a ∈ goal} := by
-    ext ω
-    simp only [GoalReached, Set.mem_ofPred_eq, Set.mem_preimage, List.mem_filter]
-    constructor
-    · rintro ⟨v, hmemV, hgoal, k, hp⟩
-      refine ⟨v, ⟨hmemV, ?_⟩, hgoal⟩
-      have hr : v ∈ reachableFrom (E ω) start :=
-        (mem_reachableFrom_iff (E ω) start v).mpr ⟨k, hp⟩
-      exact decide_eq_true_eq.mpr hr
-    · rintro ⟨v, ⟨hmemV, hdec⟩, hgoal⟩
-      have hr : v ∈ reachableFrom (E ω) start := of_decide_eq_true hdec
-      obtain ⟨k, hp⟩ := (mem_reachableFrom_iff (E ω) start v).mp hr
-      exact ⟨v, hmemV, hgoal, k, hp⟩
-  rw [heq]
-  exact (measurableSet_list_exists_mem hgoal).preimage hFilt
+      (fun v => decide (v ∈ reachableFrom (E ω) start))) :=
+    (measurable_list_filter (measurable_list_mem.comp measurable_swap)).comp
+      ((hReach.comp hE).prodMk hV)
+  simpa only [Set.preimage_ofPred_eq, List.mem_filter, decide_eq_true_eq, mem_reachableFrom_iff,
+    and_assoc, and_comm, and_left_comm, GoalReached] using
+    (measurableSet_list_exists_mem hgoal).preimage hFilt
 
 /-- In a standard Borel configuration space, with measurable oracles
 and a measurable goal, the sPRM success event is measurable. -/

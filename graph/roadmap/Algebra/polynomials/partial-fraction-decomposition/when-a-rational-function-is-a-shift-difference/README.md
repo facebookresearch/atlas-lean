@@ -3,7 +3,14 @@
 The equation $f(x)=g(x+1)-g(x)$ tests sums of partial-fraction coefficients at poles differing by integers. Replacing $x+1$ by $qx$ changes both the pole orbits and the weights in the sum; it also leaves a separate obstruction in the polynomial part. Both tests ask for a rational function $g$ over the original field.
 
 - [An additive shift difference is detected by sums of pole coefficients](residues-for-the-additive-shift.md)
+- [Sums of pole coefficients over an orbit of integer translations are unchanged by the shift](pole-coefficient-sums-are-shift-invariant.md)
+- [Fractions with poles in one orbit and coefficient sum zero form a shift difference](telescoping-within-one-orbit.md)
+- [Every polynomial is a shift difference of a polynomial in characteristic zero](every-polynomial-is-a-shift-difference.md)
+- [A shift difference over an algebraic extension is one over the base field](descent-of-a-shift-difference.md)
 - [A multiplicative shift difference is detected by weighted pole coefficients](residues-for-the-multiplicative-shift.md)
+- [Scaling differences of Laurent polynomials](scaling-differences-of-laurent-polynomials.md)
+- [Weighted telescoping on a nonzero pole orbit](weighted-telescoping-on-a-nonzero-pole-orbit.md)
+- [Descending a scaling difference by averaging](descending-a-scaling-difference-by-averaging.md)
 
 ## Related results
 

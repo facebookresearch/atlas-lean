@@ -26,9 +26,11 @@ and identifies feasible accelerations with the intersection of those constraints
 
 K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
 Cambridge University Press (2017), Section 9.4, "Time-Optimal Time Scaling", (9.32)–(9.36), for
-the dynamics `M(θ)θ̈ + c(θ, θ̇) + g(θ)` with `c` quadratic in the velocity. The statement for an
-arbitrary lumped force `h`, and the zero-coefficient case, which follows by testing the torque
-inequality without division, are this formalization's.
+the dynamics `M(θ)θ̈ + c(θ, θ̇) + g(θ)` with `c` quadratic in the velocity.
+Lynch and Park assume differentiable `q` and `q'`, speed `v ≥ 0`, and ordered bounds
+`τmin i ≤ τmax i`; the broader statement for an arbitrary lumped force `h`, the
+zero-coefficient case, and without differentiability, speed-sign, or bound-ordering hypotheses
+is derived here.
 -/
 
 public section
@@ -56,11 +58,14 @@ so no differentiability, sign or ordering assumption is needed: `q_s` and `q_ss`
 `deriv`, which is `0` where the path is not differentiable, and reversed bounds give empty actuator
 sets. The physical reading uses a twice-differentiable path, `v ≥ 0` and `τmin i ≤ τmax i`.
 
+
 Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
 Cambridge University Press (2017), Section 9.4, "Time-Optimal Time Scaling", (9.32)–(9.36), for
-the dynamics `M(θ)θ̈ + c(θ, θ̇) + g(θ)` with `c` quadratic in the velocity. The statement for an
-arbitrary lumped force `h`, and the zero-coefficient case, which follows by testing the torque
-inequality without division, are this formalization's. -/
+the dynamics `M(θ)θ̈ + c(θ, θ̇) + g(θ)` with `c` quadratic in the velocity.
+Lynch and Park assume differentiable `q` and `q'`, speed `v ≥ 0`, and ordered bounds
+`τmin i ≤ τmax i`; the broader statement for an arbitrary lumped force `h`, the
+zero-coefficient case, and without differentiability, speed-sign, or bound-ordering hypotheses
+is derived here. -/
 public theorem joint_torque_limits_path_acceleration {n : ℕ}
     (M : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (h : (Fin n → ℝ) × (Fin n → ℝ) → Fin n → ℝ)

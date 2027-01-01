@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module evaluates a central binomial series for complex $h$ with $\operatorname{Re} h > -1/2$
 and $h$ not a nonnegative integer. It also evaluates the product series for $\pi \cot(\pi/k)$
 for integers $k \ge 2$. Both results use Nörlund's expansion of a digamma difference.
-For positive integers $m$, a nonnegative double series reduces the central binomial sum
+For natural numbers $m$, a nonnegative double series reduces the central binomial sum
 with denominator $(n+1)\binom{n+m}{m}\binom{2(n+m)}{n+m}$ to an inverse-square tail.
 
 ## References
@@ -47,10 +47,10 @@ namespace MetaMathlibExt
 
 namespace CentralBinomDigammaSeries
 
-private def rising {K : Type*} [Field K] (a : K) (n : ℕ) : K :=
+private def rising {K : Type*} [CommSemiring K] (a : K) (n : ℕ) : K :=
   ∏ j ∈ range n, (a + j)
 
-private lemma rising_succ {K : Type*} [Field K] (a : K) (n : ℕ) :
+private lemma rising_succ {K : Type*} [CommSemiring K] (a : K) (n : ℕ) :
     rising a (n + 1) = rising a n * (a + n) := prod_range_succ _ _
 
 private lemma rising_shift (w : ℝ) (n : ℕ) :
@@ -68,8 +68,22 @@ private lemma rising_cast (w : ℝ) (n : ℕ) : ((rising w n : ℝ) : ℂ) = ris
 private noncomputable def ratio (a : ℂ) (w : ℝ) (n : ℕ) : ℂ := rising a n / rising w n
 
 -- Euler's limit for Gamma controls the growth of the rising-factorial ratio.
-private lemma ratio_bound {a : ℂ} (ha : ∀ m : ℕ, a ≠ -m) {w : ℝ} (hw : 0 < w) :
+private lemma ratio_bound {a : ℂ} {w : ℝ} :
     ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ‖ratio a w (n + 1)‖ ≤ C * (n : ℝ) ^ (a.re - w) := by
+  by_cases hpole : (∃ m : ℕ, a = -m) ∨ (∃ m : ℕ, (w : ℂ) = -m)
+  · refine ⟨0, ?_⟩
+    obtain ⟨m, hm⟩ | ⟨m, hm⟩ := hpole
+    · filter_upwards [eventually_ge_atTop m] with n hn
+      have h0 : rising a (n + 1) = 0 :=
+        prod_eq_zero (i := m) (mem_range.mpr (by omega)) (by rw [hm]; ring)
+      simp [ratio, h0]
+    · have hm' : w = -m := by exact_mod_cast hm
+      filter_upwards [eventually_ge_atTop m] with n hn
+      have h0 : rising w (n + 1) = 0 :=
+        prod_eq_zero (i := m) (mem_range.mpr (by omega)) (by rw [hm']; ring)
+      simp [ratio, h0]
+  simp only [not_or, not_exists] at hpole
+  obtain ⟨ha, hw⟩ := hpole
   have hlim := (Complex.GammaSeq_tendsto_Gamma w).div (Complex.GammaSeq_tendsto_Gamma a)
     (Complex.Gamma_ne_zero ha)
   refine ⟨‖Complex.Gamma w / Complex.Gamma a‖ + 1, ?_⟩
@@ -81,26 +95,24 @@ private lemma ratio_bound {a : ℂ} (ha : ∀ m : ℕ, a ≠ -m) {w : ℝ} (hw :
   have heq : ratio a w (n + 1) =
       Complex.GammaSeq w n / Complex.GammaSeq a n * (n : ℂ) ^ (a - w) := by
     rw [Complex.cpow_sub _ _ hn', Complex.GammaSeq, Complex.GammaSeq, ratio, rising_cast]
-    have hw' : rising (w : ℂ) (n + 1) ≠ 0 := by
-      rw [← rising_cast]; exact_mod_cast (rising_pos hw _).ne'
+    have hw' : rising (w : ℂ) (n + 1) ≠ 0 :=
+      prod_ne_zero_iff.mpr fun j _ ↦ fun e ↦ hw j (eq_neg_of_add_eq_zero_left e)
     have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
     unfold rising at hp hw' ⊢
     field_simp [hp, hw', hf, Complex.cpow_eq_zero_iff, hn']
   rw [heq, norm_mul, Complex.norm_natCast_cpow_of_pos hn, Complex.sub_re, Complex.ofReal_re]
   exact mul_le_mul_of_nonneg_right (le_of_lt hC) (by positivity)
 
-private lemma ratio_tendsto {a : ℂ} (ha : ∀ m : ℕ, a ≠ -m) {w : ℝ}
-    (hw : 0 < w) (haw : a.re < w) :
+private lemma ratio_tendsto {a : ℂ} {w : ℝ} (haw : a.re < w) :
     Tendsto (fun n ↦ ratio a w (n + 1)) atTop (𝓝 0) := by
-  obtain ⟨C, hC⟩ := ratio_bound ha hw
+  obtain ⟨C, hC⟩ := ratio_bound (a := a) (w := w)
   apply squeeze_zero_norm' hC
   simpa [neg_sub] using tendsto_const_nhds (x := C) |>.mul
     ((tendsto_rpow_neg_atTop (sub_pos.mpr haw)).comp tendsto_natCast_atTop_atTop)
 
-private lemma summable_ratio {a : ℂ} (ha : ∀ m : ℕ, a ≠ -m) {w : ℝ}
-    (hw : 0 < w) (haw : a.re < w) :
+private lemma summable_ratio {a : ℂ} {w : ℝ} (haw : a.re < w) :
     Summable (fun n : ℕ ↦ ratio a w (n + 1) / ((n : ℂ) + 1)) := by
-  obtain ⟨C, hC⟩ := ratio_bound ha hw
+  obtain ⟨C, hC⟩ := ratio_bound (a := a) (w := w)
   have hs := (Real.summable_nat_rpow.mpr (show a.re - w - 1 < -1 by linarith)).mul_left C
   apply hs.of_norm_bounded_eventually_nat
   filter_upwards [hC, eventually_gt_atTop 0] with n h hn
@@ -159,9 +171,20 @@ private lemma column_norm (a : ℂ) {w : ℝ} (hw : 0 < w) (n : ℕ) :
     (column hw n).mul_left ‖rising a (n + 1)‖
 
 -- Across a row the difference of successive ratios has the constant factor w - a.
-private lemma row_sum {a : ℂ} (ha : ∀ m : ℕ, a ≠ -m) {w : ℝ} (hw : 0 < w)
-    (haw : a.re < w) (hs : Summable (term a w)) :
+private lemma row_sum {a : ℂ} {w : ℝ} (hw : 0 < w) (haw : a.re < w) :
     HasSum (term a w) (1 / ((w : ℂ) - a) - 1 / w) := by
+  have hs : Summable (term a w) := by
+    refine (summable_ratio haw).norm.of_norm_bounded (fun n ↦ ?_)
+    have hn : ‖(n : ℂ) + 1‖ = (n : ℝ) + 1 := by
+      rw [← Nat.cast_succ, Complex.norm_natCast, Nat.cast_succ]
+    have hR := rising_pos hw (n + 1)
+    have hR2 := rising_pos hw (n + 2)
+    rw [term, ratio, norm_div, norm_div, norm_div, hn, Complex.norm_real, Complex.norm_real,
+      Real.norm_of_nonneg hR.le, Real.norm_of_nonneg hR2.le,
+      show n + 2 = n + 1 + 1 from rfl, rising_succ w (n + 1), div_div]
+    apply div_le_div_of_nonneg_left (norm_nonneg _) (mul_pos hR (by positivity))
+    have : (n : ℝ) + 1 ≤ w + ((n + 1 : ℕ) : ℝ) := by push_cast; linarith
+    exact mul_le_mul_of_nonneg_left this hR.le
   have hwa : (w : ℂ) - a ≠ 0 := sub_ne_zero.mpr fun h ↦ haw.ne (congrArg Complex.re h.symm)
   have hstep (n : ℕ) : term a w n =
       ratio a w (n + 1) / (w - a) - ratio a w (n + 2) / (w - a) := by
@@ -175,7 +198,7 @@ private lemma row_sum {a : ℂ} (ha : ∀ m : ℕ, a ≠ -m) {w : ℝ} (hw : 0 <
   apply hs.hasSum_iff_tendsto_nat.mpr
   simp_rw [hstep, sum_range_sub' (fun n ↦ ratio a w (n + 1) / (w - a))]
   have hl := (tendsto_const_nhds (x := ratio a w 1 / (w - a))).sub
-    ((ratio_tendsto ha hw haw).div_const ((w : ℂ) - a))
+    ((ratio_tendsto haw).div_const ((w : ℂ) - a))
   have hw' : (w : ℂ) ≠ 0 := by exact_mod_cast hw.ne'
   convert hl using 2
   simp [ratio, rising]
@@ -198,16 +221,16 @@ private lemma digamma_gap {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
   simp only [sum_range_one, Nat.cast_zero, add_zero, one_div]
   ring
 
-private lemma norlund {a : ℂ} (ha : ∀ m : ℕ, a ≠ -m) {w : ℝ} (hw : 0 < w) (haw : a.re < w) :
+private lemma norlund {a : ℂ} {w : ℝ} (hw : 0 < w) (haw : a.re < w) :
     ∑' n : ℕ, ratio a w (n + 1) / ((n : ℂ) + 1) =
       Complex.digamma w - Complex.digamma (w - a) := by
   have hnorm : Summable (fun p : ℕ × ℕ ↦ ‖term a (w + p.2) p.1‖) := by
     apply (summable_prod_of_nonneg fun _ ↦ norm_nonneg _).mpr
     refine ⟨fun n ↦ (column_norm a hw n).summable, ?_⟩
-    simpa only [(column_norm a hw _).tsum_eq] using (summable_ratio ha hw haw).norm
+    simpa only [(column_norm a hw _).tsum_eq] using (summable_ratio haw).norm
   have hs := hnorm.of_norm
-  have hrow (k : ℕ) := row_sum (a := a) (w := w + k) ha (by positivity)
-    (by linarith [Nat.cast_nonneg (α := ℝ) k]) (hs.prod_symm.prod_factor k)
+  have hrow (k : ℕ) := row_sum (a := a) (w := w + k) (by positivity)
+    (by linarith [Nat.cast_nonneg (α := ℝ) k])
   have h := Summable.tsum_comm (f := fun n k : ℕ ↦ term a (w + k) n) hs
   simp_rw [(column_sum a hw _).tsum_eq, (hrow _).tsum_eq] at h
   rw [← h]
@@ -250,9 +273,14 @@ private lemma binom_term {h : ℂ} (ha : ∀ k : ℕ, -h ≠ -k) (n : ℕ) :
   have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
   field_simp [hn, hc, hf]
 
--- For positive x, summing over the factorial index telescopes to 1 / x².
-private lemma hasSum_factorial_div_rising {x : ℝ} (hx : 0 < x) :
+-- For positive x, summing over the factorial index telescopes to 1 / x²; at x = 0 both sides
+-- are 0.
+private lemma hasSum_factorial_div_rising {x : ℝ} (hx : 0 ≤ x) :
     HasSum (fun n : ℕ ↦ (n.factorial : ℝ) / rising x (n + 2)) (1 / x ^ 2) := by
+  rcases hx.eq_or_lt with rfl | hx
+  · have h0 (n : ℕ) : rising (0 : ℝ) (n + 2) = 0 :=
+      prod_eq_zero (i := 0) (by simp) (by simp)
+    simp [h0]
   let b (n : ℕ) : ℝ := (n.factorial : ℝ) / rising x (n + 1) / x
   have hstep (n : ℕ) : (n.factorial : ℝ) / rising x (n + 2) = b n - b (n + 1) := by
     dsimp [b]
@@ -260,13 +288,7 @@ private lemma hasSum_factorial_div_rising {x : ℝ} (hx : 0 < x) :
     push_cast
     field_simp [hx.ne', (rising_pos hx (n + 1)).ne']
     ring
-  have ha (j : ℕ) : (1 : ℂ) ≠ -(j : ℂ) := by
-    intro h
-    have h' := congrArg Complex.re h
-    simp only [Complex.one_re, Complex.neg_re, Complex.natCast_re] at h'
-    linarith [Nat.cast_nonneg (α := ℝ) j]
-  have hlim := ratio_tendsto (a := 1) (w := x + 1) ha (by positivity)
-    (by simpa using hx)
+  have hlim := ratio_tendsto (a := 1) (w := x + 1) (by simpa using hx)
   have hratio : ratio 1 (x + 1) =
       fun n ↦ Complex.ofReal ((n.factorial : ℝ) / rising (x + 1) n) := by
     funext n
@@ -391,7 +413,7 @@ public theorem tsum_four_pow_div_binom_mul_centralBinom_mul_sq {h : ℂ}
       Real.pi / 4 * (Complex.digamma (h + 1 / 2) - Complex.digamma (1 / 2)) /
         Complex.sin (Real.pi * h) := by
   have ha (m : ℕ) : -h ≠ -m := fun e ↦ hh m (neg_inj.mp e)
-  have hs := norlund (w := 1 / 2) ha (by norm_num) (by simp; linarith)
+  have hs := norlund (a := -h) (w := 1 / 2) (by norm_num) (by simp; linarith)
   have href := Complex.Gamma_mul_Gamma_one_sub (-h)
   rw [sub_neg_eq_add, add_comm 1 h, mul_neg, Complex.sin_neg, div_neg] at href
   simp_rw [binom_term ha]
@@ -421,13 +443,6 @@ public theorem sub_two_mul_one_add_tsum_prod_eq_pi_mul_cot {k : ℕ} (hk : 2 ≤
   have hw₂ : w < 1 / 2 := (div_lt_iff₀ hk₀).mpr (by linarith)
   have ha₀ : a < 0 := by dsimp [a]; linarith
   have ha₁ : -1 < a := by dsimp [a]; linarith
-  have ha (m : ℕ) : (a : ℂ) ≠ -m := by
-    intro h
-    have hr := congrArg Complex.re h
-    simp only [Complex.ofReal_re, Complex.neg_re, Complex.natCast_re] at hr
-    have hm₀ : (0 : ℝ) < m := by linarith
-    have hm₁ : (m : ℝ) < 1 := by linarith
-    exact (not_lt_of_ge (Nat.succ_le_of_lt (by exact_mod_cast hm₀))) (by exact_mod_cast hm₁)
   have haw : (a : ℂ).re < w := Complex.ofReal_re a ▸ ha₀.trans hw
   have hwint (m : ℤ) : (w : ℂ) ≠ m := by
     intro h
@@ -466,8 +481,8 @@ public theorem sub_two_mul_one_add_tsum_prod_eq_pi_mul_cot {k : ℕ} (hk : 2 ≤
     ring
   have hf₀ : f 0 = 1 := by simp [f]
   -- Split off n = 0 before applying the reflection formula to the digamma difference.
-  have hsum := (summable_ratio ha hw haw).tsum_eq_zero_add
-  rw [norlund ha hw haw, harg, Complex.digamma_one_sub hwint] at hsum
+  have hsum := (summable_ratio haw).tsum_eq_zero_add
+  rw [norlund hw haw, harg, Complex.digamma_one_sub hwint] at hsum
   simp_rw [hterm] at hsum
   rw [tsum_mul_left, hf₀, Complex.ofReal_one] at hsum
   have hshift (n : ℕ) : f (n + 1) = 1 / ((n : ℝ) + 2) *
@@ -482,19 +497,35 @@ public theorem sub_two_mul_one_add_tsum_prod_eq_pi_mul_cot {k : ℕ} (hk : 2 ≤
   linear_combination hsum
 
 /-- **Series over $4^n$ with binomial and central binomial denominators.** Write
-$O^{(2)}_k = \sum_{j=1}^{k} 1/(2j-1)^2$. For every positive integer $m$,
+$O^{(2)}_k = \sum_{j=1}^{k} 1/(2j-1)^2$. For every natural number $m$, write
+$\ell = \max(m - 1, 0)$; then
 $$\sum_{n=0}^{\infty} \frac{4^n}{(n+1) \binom{n+m}{m} \binom{2(n+m)}{n+m}} =
-\frac{m}{4} \cdot \frac{3 \cdot \pi^2/6 - 4 O^{(2)}_{m-1}}{\binom{2(m-1)}{m-1}}.$$
+\frac{m}{4} \cdot \frac{3 \cdot \pi^2/6 - 4 O^{(2)}_{\ell}}{\binom{2\ell}{\ell}},$$
+where a divergent series is assigned the value $0$. For $m \ge 1$ the series converges; this
+case is the cited identity. For $m = 0$ the terms are at least $1/(n+1)$, so the series
+diverges, and both sides are $0$.
 
 Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 10, identity (23)
-(`integers-2025-A18-thm-10`). -/
-public theorem tsum_four_pow_div_succ_mul_choose_mul_centralBinom {m : ℕ} (hm : 0 < m) :
+Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 10, identity (23), which is the special
+case $m \ge 1$ (`integers-2025-A18-thm-10`). -/
+public theorem tsum_four_pow_div_succ_mul_choose_mul_centralBinom {m : ℕ} :
     ∑' n : ℕ, (4 : ℝ) ^ n /
         (((n : ℝ) + 1) * ((n + m).choose m : ℝ) * ((n + m).centralBinom : ℝ)) =
       (m : ℝ) / 4 *
           (3 * (Real.pi ^ 2 / 6) - 4 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℝ) + 1) ^ 2) /
         ((m - 1).centralBinom : ℝ) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · rw [tsum_eq_zero_of_not_summable]
+    · simp
+    intro hs
+    have h1 : Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) := by
+      refine hs.of_nonneg_of_le (fun n ↦ by positivity) (fun n ↦ ?_)
+      simp only [add_zero, Nat.choose_zero_right, Nat.cast_one, mul_one]
+      have h' : (n.centralBinom : ℝ) ≤ 4 ^ n := by exact_mod_cast Nat.centralBinom_le_four_pow n
+      have hc : (0 : ℝ) < n.centralBinom := by exact_mod_cast Nat.centralBinom_pos n
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_le_mul_of_nonneg_left h' (by positivity : (0 : ℝ) ≤ n + 1)]
+    exact Real.not_summable_one_div_natCast ((summable_nat_add_iff 1).mp (by simpa using h1))
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
   simp only [Nat.succ_sub_one, Nat.cast_succ]
   simp_rw [halfInteger_binom_term]

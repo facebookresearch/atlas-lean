@@ -16,14 +16,6 @@ $$\mu_+ + \mu_- = 1, \qquad |\mu_+| + |\mu_-| = \frac{u^2 + 2}{u\sqrt{u^2 + 4}} 
 
 As $u \to \infty$ the outer image tends to the source with $\mu_+ \to 1$ and the inner image is demagnified, $\mu_- \to 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Background
 
 - [Magnification of a thin gravitational lens from its convergence and shear](magnification-from-convergence-and-shear.md): an alternative way to compute the magnifications, used in the Expansion.

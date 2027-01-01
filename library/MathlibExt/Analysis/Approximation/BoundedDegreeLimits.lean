@@ -52,40 +52,43 @@ theorem isClosed_boundedDegree_values {T : Type*} (z : T → ℂ) (d : ℕ) :
   · rintro ⟨p, rfl⟩
     exact ⟨p, (hmem p).mp p.2, fun _ => rfl⟩
 
-/-- **A uniform limit of polynomials of bounded degree has the same degree bound.**
-Let $p_n$ be complex polynomials of degree at most $d$, where $d$ is a nonnegative integer and
-the zero polynomial is allowed. If $p_n(x)$ converges uniformly to $f(x)$ on the real unit
-interval, there is a complex polynomial $q$ of degree at most $d$ with $q(x)=f(x)$ on that
-interval.
+/-- **A pointwise limit of polynomials of bounded degree has the same degree bound.**
+Let $p_n$ be complex polynomials, infinitely many of which have degree at most $d$, where $d$ is
+a nonnegative integer and the zero polynomial is allowed. If $p_n(x)$ converges to $f(x)$ at
+every point $x$ of the real unit interval, there is a complex polynomial $q$ of degree at most
+$d$ with $q(x)=f(x)$ on that interval. The cited statement, in which every $p_n$ has degree at
+most $d$ and the convergence is uniform on the interval, is a special case.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.3, p. 189, first assertion. -/
+Exercise 11.7.3, p. 189, first assertion; the pointwise, frequent-degree-bound form is derived
+here. -/
 theorem exists_polynomial_of_uniformLimit_degree_le {f : ℝ → ℂ} {d : ℕ} {p : ℕ → ℂ[X]}
-    (hd : ∀ n, (p n).natDegree ≤ d)
-    (hu : TendstoUniformlyOn (fun n (x : ℝ) => (p n).eval (x : ℂ)) f atTop (Icc (0 : ℝ) 1)) :
+    (hd : ∃ᶠ n in atTop, (p n).natDegree ≤ d)
+    (hu : ∀ x ∈ Icc (0 : ℝ) 1, Tendsto (fun n => (p n).eval (x : ℂ)) atTop (𝓝 (f x))) :
     ∃ q : ℂ[X], q.natDegree ≤ d ∧ ∀ x ∈ Icc (0 : ℝ) 1, q.eval (x : ℂ) = f x := by
   let z (x : Icc (0 : ℝ) 1) : ℂ := (x.1 : ℂ)
   have hpt : Tendsto (fun n (x : Icc (0 : ℝ) 1) => (p n).eval (z x)) atTop
-      (𝓝 (fun x => f x.1)) := tendsto_pi_nhds.mpr fun x => hu.tendsto_at x.2
-  obtain ⟨q,hq,he⟩ := (isClosed_boundedDegree_values z d).mem_of_tendsto hpt
-    (Eventually.of_forall fun n => ⟨p n, hd n, fun _ => rfl⟩)
+      (𝓝 (fun x => f x.1)) := tendsto_pi_nhds.mpr fun x => hu x.1 x.2
+  obtain ⟨q,hq,he⟩ := (isClosed_boundedDegree_values z d).mem_of_frequently_of_tendsto
+    (hd.mono fun n hn => ⟨p n, hn, fun _ => rfl⟩) hpt
   exact ⟨q, hq, fun x hx => he ⟨x,hx⟩⟩
 
-/-- **Uniform polynomial approximation of a nonpolynomial requires degrees tending to infinity.**
-Let $p_n$ be complex polynomials whose evaluations converge uniformly to $f$ on the real unit
+/-- **Pointwise polynomial approximation of a nonpolynomial requires degrees tending to infinity.**
+Let $p_n$ be complex polynomials whose evaluations converge pointwise to $f$ on the real unit
 interval. If no complex polynomial agrees with $f$ throughout the interval, then for every
 integer $d\ge 0$ all sufficiently late $p_n$ have degree at least $d$, counting the zero
-polynomial as having natural degree zero.
+polynomial as having natural degree zero. The cited statement, with uniform convergence on the
+interval, is a special case.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.3, p. 189, second assertion. -/
+Exercise 11.7.3, p. 189, second assertion; the pointwise form is derived here. -/
 theorem tendsto_natDegree_atTop_of_nonpolynomial_uniformLimit {f : ℝ → ℂ} {p : ℕ → ℂ[X]}
-    (hu : TendstoUniformlyOn (fun n (x : ℝ) => (p n).eval (x : ℂ)) f atTop (Icc (0 : ℝ) 1))
+    (hu : ∀ x ∈ Icc (0 : ℝ) 1, Tendsto (fun n => (p n).eval (x : ℂ)) atTop (𝓝 (f x)))
     (hn : ¬ ∃ q : ℂ[X], ∀ x ∈ Icc (0 : ℝ) 1, q.eval (x : ℂ) = f x) :
     Tendsto (fun n => (p n).natDegree) atTop atTop := by
   let z (x : Icc (0 : ℝ) 1) : ℂ := (x.1 : ℂ)
   have ht : Tendsto (fun n (x : Icc (0 : ℝ) 1) => (p n).eval (z x)) atTop
-      (𝓝 (fun x => f x.1)) := tendsto_pi_nhds.mpr fun x => hu.tendsto_at x.2
+      (𝓝 (fun x => f x.1)) := tendsto_pi_nhds.mpr fun x => hu x.1 x.2
   refine tendsto_atTop.mpr fun d => ?_
   by_contra h
   have hfreq := not_eventually.mp h

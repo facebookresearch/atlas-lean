@@ -296,10 +296,6 @@ private def Within {α : Type*} (R : α → α → Prop) (bs : List (List α)) :
 private def Between {α : Type*} (R : α → α → Prop) (bs : List (List α)) :=
   bs.Pairwise (fun b c => ∀ a ∈ b, ∀ d ∈ c, R a d)
 
-private theorem fin_asc (n : Nat) : (List.finRange n).Pairwise (· < ·) := by
-  rw [List.pairwise_iff_getElem]
-  simp
-
 private theorem buck_within {α : Type*} {d : Nat} (key : α → Fin d) {R T : α → α → Prop}
     {bs : List (List α)} (hr : Within R bs) (step : ∀ a b, key a = key b → R a b → T a b) :
     Within T (buckets key bs) := by
@@ -325,7 +321,7 @@ private theorem buck_between {α : Type*} {d : Nat} (key : α → Fin d) {R T : 
     have h := List.mem_filter.mp hx
     have g := List.mem_filter.mp hy
     exact same x y ((beq_iff_eq.mp h.2).trans (beq_iff_eq.mp g.2).symm) (hab x h.1 y g.1)
-  · apply (fin_asc d).imp
+  · apply (List.pairwise_lt_finRange d).imp
     intro c c' h l hl l' hl' x hx y hy
     obtain ⟨old, _, rfl⟩ := List.mem_map.mp (List.mem_filter.mp hl).1
     obtain ⟨old', _, rfl⟩ := List.mem_map.mp (List.mem_filter.mp hl').1
@@ -428,7 +424,7 @@ private theorem groups_order (w : Fin m → List (Fin σ)) (g : Fin m → Fin k)
         have hs (r : Row w) (hr : r ∈ localRows w g s) : g r.1 = s :=
           beq_iff_eq.mp (List.mem_filter.mp ((sort_perm _ _).mem_iff.mp hr)).2
         exact Prod.Lex.toLex_le_toLex.mpr (Or.inr ⟨(hs a ha).trans (hs b hb).symm, h⟩)
-      · apply (fin_asc k).imp
+      · apply (List.pairwise_lt_finRange k).imp
         intro s t h a ha b hb
         have es : g a.1 = s := beq_iff_eq.mp (List.mem_filter.mp ((sort_perm _ _).mem_iff.mp ha)).2
         have et : g b.1 = t := beq_iff_eq.mp (List.mem_filter.mp ((sort_perm _ _).mem_iff.mp hb)).2

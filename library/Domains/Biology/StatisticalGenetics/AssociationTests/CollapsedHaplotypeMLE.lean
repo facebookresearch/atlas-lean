@@ -27,6 +27,7 @@ import Mathlib.Basic.ENNReal.Real
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import MathlibExt.Order.IncidenceAlgebra.MoebiusInversion
 
 /-!
 # Collapsed-data haplotype reconstruction
@@ -595,96 +596,6 @@ private theorem mobeEst_eq_powerset {L n : ℕ} (z : Fin n → Haplotype L)
   have hr : S.card = r := (Finset.mem_powersetCard.mp hS).2
   rw [hr, rootMass]
 
-/-- The alternating sum over a subset interval detects equality. -/
-private theorem alternating_interval_sum {L : ℕ} (Λ T : Finset (Fin L)) :
-    (∑ Z ∈ Finset.univ.filter (fun Z => Λ ⊆ Z ∧ Z ⊆ T),
-      (-1 : ℝ) ^ (T.card - Z.card)) = if T = Λ then 1 else 0 := by
-  classical
-  by_cases hsub : Λ ⊆ T
-  · have hbij : (∑ Z ∈ Finset.univ.filter (fun Z => Λ ⊆ Z ∧ Z ⊆ T),
-          (-1 : ℝ) ^ (T.card - Z.card))
-        = ∑ D ∈ (T \ Λ).powerset, (-1 : ℝ) ^ D.card := by
-      apply Finset.sum_bij (fun Z _ => T \ Z)
-      · intro Z hZ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hZ
-        obtain ⟨hΛZ, -⟩ := hZ
-        rw [Finset.mem_powerset]
-        intro x hx
-        have hxT := (Finset.mem_sdiff.mp hx).1
-        have hxnZ := (Finset.mem_sdiff.mp hx).2
-        have hxnΛ : x ∉ Λ := fun hxΛ => hxnZ (hΛZ hxΛ)
-        exact Finset.mem_sdiff.mpr ⟨hxT, hxnΛ⟩
-      · intro Z1 h1 Z2 h2 heq
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
-        obtain ⟨-, h1T⟩ := h1
-        obtain ⟨-, h2T⟩ := h2
-        have e1 : T \ (T \ Z1) = Z1 := Finset.sdiff_sdiff_eq_self h1T
-        have e2 : T \ (T \ Z2) = Z2 := Finset.sdiff_sdiff_eq_self h2T
-        rw [heq] at e1
-        exact e1.symm.trans e2
-      · intro D hD
-        have hsubD : D ⊆ T \ Λ := Finset.mem_powerset.mp hD
-        refine ⟨T \ D, ?_, ?_⟩
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          constructor
-          · intro x hxΛ
-            have hxT : x ∈ T := hsub hxΛ
-            have hxnD : x ∉ D := by
-              intro hxD
-              have hxTL := hsubD hxD
-              have hxnΛ := (Finset.mem_sdiff.mp hxTL).2
-              exact hxnΛ hxΛ
-            exact Finset.mem_sdiff.mpr ⟨hxT, hxnD⟩
-          · exact Finset.sdiff_subset
-        · have hDT : D ⊆ T := by
-            intro x hxD
-            have hxTL := hsubD hxD
-            exact (Finset.mem_sdiff.mp hxTL).1
-          exact Finset.sdiff_sdiff_eq_self hDT
-      · intro Z hZ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hZ
-        obtain ⟨-, hZT⟩ := hZ
-        have hinter : Z ∩ T = Z := by
-          ext x
-          simp only [Finset.mem_inter]
-          constructor
-          · intro h
-            exact h.1
-          · intro hx
-            exact ⟨hx, hZT hx⟩
-        have hcard : (T \ Z).card = T.card - Z.card := by
-          rw [Finset.card_sdiff, hinter]
-        rw [hcard]
-    have hps : (∑ D ∈ (T \ Λ).powerset, (-1 : ℝ) ^ D.card)
-        = if T \ Λ = ∅ then 1 else 0 := by
-      have h := Finset.sum_powerset_neg_one_pow_card (x := T \ Λ)
-      have hR := congrArg (Int.cast : ℤ → ℝ) h
-      push_cast at hR
-      exact hR
-    rw [hbij, hps]
-    by_cases hTL : T \ Λ = ∅
-    · by_cases hTΛ : T = Λ
-      · rw [ite_eq_left hTL, ite_eq_left hTΛ]
-      · have hsub2 : T ⊆ Λ := Finset.sdiff_eq_empty_iff_subset.mp hTL
-        exact absurd (le_antisymm hsub2 hsub) hTΛ
-    · by_cases hTΛ : T = Λ
-      · rw [hTΛ, Finset.sdiff_self] at hTL
-        exact absurd rfl hTL
-      · rw [ite_eq_right hTL, ite_eq_right hTΛ]
-  · have hempty : Finset.univ.filter (fun Z => Λ ⊆ Z ∧ Z ⊆ T) = ∅ := by
-      ext Z
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · intro hcon
-        obtain ⟨h1, h2⟩ := hcon
-        exact absurd (h1.trans h2) hsub
-      · intro h
-        simp at h
-    rw [hempty]
-    simp only [Finset.sum_empty]
-    have hne : T ≠ Λ := fun h => hsub (by rw [h])
-    rw [ite_eq_right hne]
-
 /-- For fixed `Z`, the subset sum reindexes by union with `Z`. -/
 private theorem mobius_inner {L : ℕ} (Z : Finset (Fin L))
     (F : Finset (Fin L) → ℝ) :
@@ -791,9 +702,16 @@ private theorem zeroMoment_mobeEst {L n : ℕ} (z : Fin n → Haplotype L)
       else 0)
       = rootMass z k T * (if T = Λ then 1 else 0) := by
     intro T
-    simp only [if_subset_conj]
-    rw [← Finset.sum_filter, ← Finset.sum_mul, alternating_interval_sum]
-    ring
+    simp only [if_subset_conj, @eq_comm _ T Λ]
+    rw [← Finset.sum_filter, ← Finset.sum_mul, mul_comm, ← IncidenceAlgebra.sum_Icc_mu_left]
+    congr 1
+    refine Finset.sum_congr ?_ ?_
+    · ext Z
+      simp
+    · intro Z hZ
+      have hZT : Z ⊆ T := (Finset.mem_Icc.mp hZ).2
+      rw [MathlibExt.Order.IncidenceAlgebra.MoebiusInversion.mu_finset_of_subset hZT,
+        Finset.card_sdiff_of_subset hZT]
   simp only [zeroMoment]
   rw [Finset.sum_congr rfl (fun y _ => hper y), hreindex]
   rw [Finset.sum_congr rfl (fun Z _ => by rw [hinner Z])]

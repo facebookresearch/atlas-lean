@@ -22,6 +22,7 @@ If $\theta$ is deterministic, $\int_0^T\theta\,dB\sim\mathcal N(0,v)$ with $v=\i
 - [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Martingales indexed by a preordered set](../../martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Gaussian (normal) distribution on the real line](../../distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
 - [Log-normal distribution](../../distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-measure.md)
 
 ## Proof depends on
@@ -31,6 +32,8 @@ If $\theta$ is deterministic, $\int_0^T\theta\,dB\sim\mathcal N(0,v)$ with $v=\i
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
 - [Homogeneity of the Itô integral](../it-integral/ito-integral-smul.md)
 - [Wiener integrals of deterministic integrands are Gaussian](../it-integral/wiener-integrals-of-deterministic-integrands-are-gaussian.md)
+- [Adding a constant to a real Gaussian random variable](../../distributions/continuous/gaussian-and-log-normal-laws/gaussian-real-add-const.md)
+- [Law of a composition](../../foundations/laws-of-random-variables-and-identical-distribut/has-law-comp.md)
 - [Mean of the log-normal distribution](../../distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/integral-id-log-normal-measure.md)
 
 ## Expansion
@@ -40,7 +43,7 @@ No source read states this lemma as it stands. A full expansion still needs the 
 - Item 1 from a settled source for progressive bounded $\theta$. Lead: J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Springer (2016), Proposition 5.11.
 - Item 2 for a filtration that need not satisfy the usual conditions, which the page on [stochastic exponentials of bounded Brownian integrands](martingale-exponentials-of-bounded-brownian-integrands.md) assumes: the passage from $(\mathcal F_t)$ to its usual augmentation and back.
 - Item 3 from a settled source: no source read states the bound $\mathbb EZ_T^2\le e^{C^2T}$. Leads: I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Springer (1991), Section 3.5; Le Gall (2016), Chapter 5.
-- The deterministic clause: a page for the real Gaussian law $\mathcal N(m,v)$, a page for the law of $Y+c$ when $Y$ has law $\mathcal N(m,v)$, and a settled source or a Lean proof of the clause.
+- A settled source or a Lean proof of the deterministic clause, including the case $v=0$.
 
 ## Sources
 

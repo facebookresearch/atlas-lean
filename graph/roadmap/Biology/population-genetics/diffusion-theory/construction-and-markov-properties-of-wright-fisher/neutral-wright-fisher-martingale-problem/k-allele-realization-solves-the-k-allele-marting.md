@@ -4,7 +4,7 @@ Let $K \ge 2$ and let $X$ be the continuous coordinate process on $\Delta_{K-1}$
 
 $$\varphi(X_t) - \varphi(X_0) - \int_0^t L\varphi(X_s)\, ds$$
 
-is a martingale with respect to the natural filtration, so $X$ solves the [$K$-allele martingale problem](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md) for $C^2$ test functions. The proof uses the [Markov property of the continuous canonical process](../strong-markov-wright-fisher-with-selection/markov-property-of-the-continuous-canonical-proc.md) to obtain the martingale identity for polynomials, and then [polynomial approximation of $C^2$ functions on the simplex together with their first and second derivatives](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t-2.md) to pass to $C^2$ test functions.
+is a martingale with respect to the natural filtration, so $X$ solves the [$K$-allele martingale problem](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md) for $C^2$ test functions. The proof uses the [Markov property of the continuous canonical process](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/the-zero-lag-kernel-on-a-continuous-modification.md) to obtain the martingale identity for polynomials, and then [polynomial approximation of $C^2$ functions on the simplex together with their first and second derivatives](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t-2.md) to pass to $C^2$ test functions.
 
 ## Depends on
 
@@ -13,19 +13,26 @@ is a martingale with respect to the natural filtration, so $X$ solves the [$K$-a
 - [The K-allele generator with parent-independent mutation](../../wright-fisher-diffusion-with-selection-and-mutat/k-allele-generator-with-parent-independent-mutation.md)
 - [Martingale problems (generic definition)](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
 - [Increment bound and continuous modification on the simplex](../construction-of-the-neutral-wright-fisher-diffus/increment-bound-and-continuous-modification-on-t.md)
+- [Natural filtration of $X$](../../../../../Probability/stochastic-processes/filtrations/filtration-natural.md)
+- [Martingales indexed by a preordered set](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Neutral two-allele Wright–Fisher martingale problem without mutation](../../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
+- [Two-allele Wright–Fisher martingale problem with two-way mutation and no selection](../../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md)
 
 ## Proof depends on
 
-- [Markov property of the continuous canonical process of a Chapman-Kolmogorov family](../strong-markov-wright-fisher-with-selection/markov-property-of-the-continuous-canonical-proc.md)
+- [The zero-lag kernel on a continuous modification](../strong-markov-wright-fisher-with-selection/canonical-process-and-natural-filtration/the-zero-lag-kernel-on-a-continuous-modification.md)
 - [Neutral K-allele semigroup on the simplex via multinomial duality](../wright-fisher-semigroup-and-moment-duality/neutral-k-allele-semigroup-on-the-simplex-via-mu.md)
+- [Martingale identity on the generator domain of a Feller process](../../../../../Probability/markov-chains/martingale-problems/feller-markov-processes-solve-their-martingale-p.md)
 - [C² polynomial approximation on the simplex](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t-2.md)
+- [Simultaneous polynomial approximation of values and first and second derivatives on compact subsets of $\mathbb R^K$](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/exists-mv-polynomial-near-cont-diff-on-t.md)
+- [Agreement of formal and analytic partial derivatives of polynomials](../../../../../Analysis/approximation-theory/polynomial-approximation-with-derivatives-in-sev/has-fderiv-at-mv-polynomial-eval.md)
+- [Extension of martingale identities from a countable bounded-pointwise graph core](../../../../../Probability/markov-chains/martingale-problems/countable-bounded-pointwise-graph-core-for-marti.md)
 
 ## Expansion
 
 A full proof page must still establish:
 
-- the martingale identity for polynomials from the Markov property and the semigroup;
-- the $C^2$ extension by simultaneous approximation of values and first and second derivatives;
+- uniform approximation of $(\varphi,L\varphi)$ on $\Delta_{K-1}$ by pairs $(p,Lp)$ with $p$ a polynomial in the $K$ allele frequencies;
 - that each coordinate $X^i$ solves the two-allele martingale problem, neutral without mutation and with the induced two-type mutation rates under parent-independent mutation.
 
 ## Sources

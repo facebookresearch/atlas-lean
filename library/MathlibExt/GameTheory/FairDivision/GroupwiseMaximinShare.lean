@@ -146,55 +146,28 @@ section maximinShare
 
 variable [Fintype ι] [Fintype γ] [DecidableEq γ] [DecidableEq ι] [Nonempty ι]
 
--- The least value to `i` of a bundle of `A`.
-private noncomputable def minBundleValue (v : ι → γ → ℝ) (i : ι) (A : γ → ι) : ℝ :=
-  (Finset.univ.image (fun j : ι => bundleValue v i (bundle A j))).min'
-    (Finset.image_nonempty.mpr Finset.univ_nonempty)
-
-private theorem maximinShare_eq_max' (v : ι → γ → ℝ) (i : ι) :
-    haveI : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-    maximinShare v i = (Finset.univ.image (minBundleValue v i)).max'
-      (Finset.image_nonempty.mpr Finset.univ_nonempty) := rfl
-
-private theorem le_maximinShare_of_forall_le (v : ι → γ → ℝ) (i : ι) (A : γ → ι) {t : ℝ}
-    (h : ∀ j, t ≤ bundleValue v i (bundle A j)) : t ≤ maximinShare v i := by
-  rw [maximinShare_eq_max']
-  refine le_trans ?_ (Finset.le_max' _ (minBundleValue v i A) (Finset.mem_image_of_mem _
-    (Finset.mem_univ A)))
-  exact Finset.le_min' _ _ _ (fun y hy => by
-    obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hy
-    exact h j)
-
-private theorem maximinShare_le_of_forall_exists (v : ι → γ → ℝ) (i : ι) {t : ℝ}
-    (h : ∀ A : γ → ι, ∃ j, bundleValue v i (bundle A j) ≤ t) : maximinShare v i ≤ t := by
-  rw [maximinShare_eq_max']
-  refine Finset.max'_le _ _ _ (fun y hy => ?_)
-  obtain ⟨A, -, rfl⟩ := Finset.mem_image.mp hy
-  obtain ⟨j, hj⟩ := h A
-  exact le_trans (Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))) hj
-
 -- The maximin share is invariant under a relabelling of the agents and of the goods.
 private theorem maximinShare_equiv {ι' γ' : Type*} [Fintype ι'] [Fintype γ'] [DecidableEq γ']
     [DecidableEq ι'] [Nonempty ι'] (e : ι' ≃ ι) (f : γ' ≃ γ) (v : ι → γ → ℝ) (i' : ι') :
     maximinShare (fun k g => v (e k) (f g)) i' = maximinShare v (e i') := by
+  let v' : ι' → γ' → ℝ := fun k g => v (e k) (f g)
   -- bundle values correspond along the relabelling
   have key : ∀ (A' : γ' → ι') (k : ι'),
-      bundleValue (fun k g => v (e k) (f g)) i' (bundle A' k) =
+      bundleValue v' i' (bundle A' k) =
         bundleValue v (e i') (bundle (fun g => e (A' (f.symm g))) (e k)) := by
     intro A' k
     unfold bundleValue bundle
     refine Finset.sum_equiv f (fun g' => ?_) (fun g' _ => rfl)
     simp
   apply le_antisymm
-  · apply maximinShare_le_of_forall_exists
-    intro A'
+  · obtain ⟨A', hA'⟩ := exists_forall_maximinShare_le v' i'
     obtain ⟨j, hj⟩ := exists_le_maximinShare v (e i') (fun g => e (A' (f.symm g)))
-    exact ⟨e.symm j, by rw [key]; simpa using hj⟩
+    refine (hA' (e.symm j)).trans ?_
+    rwa [key, e.apply_symm_apply]
   · obtain ⟨A, hA⟩ := exists_forall_maximinShare_le v (e i')
-    apply le_maximinShare_of_forall_le _ _ (fun g' => e.symm (A (f g')))
-    intro k
-    rw [key]
-    simpa using hA (e k)
+    obtain ⟨k, hk⟩ := exists_le_maximinShare v' i' (fun g' => e.symm (A (f g')))
+    rw [key] at hk
+    exact (hA (e k)).trans (by simpa using hk)
 
 end maximinShare
 
@@ -208,7 +181,8 @@ theorem le_restrictedMaximinShare_of_forall_le (S : Finset ι) (i : S)
     (h : ∀ k, t ≤ bundleValue (fun (k : S) (g : {g // X g ∈ S}) => v k g) i (bundle P k)) :
     t ≤ restrictedMaximinShare v X S i := by
   have : Nonempty S := ⟨i⟩
-  exact le_maximinShare_of_forall_le _ _ P h
+  obtain ⟨k, hk⟩ := exists_le_maximinShare (fun (k : S) (g : {g // X g ∈ S}) => v k g) i P
+  exact (h k).trans hk
 
 -- An upper bound: every partition has a bundle of value to `i` at most `t`.
 theorem restrictedMaximinShare_le_of_forall_exists (S : Finset ι) (i : S) {t : ℝ}
@@ -216,7 +190,9 @@ theorem restrictedMaximinShare_le_of_forall_exists (S : Finset ι) (i : S) {t : 
       ∃ k, bundleValue (fun (k : S) (g : {g // X g ∈ S}) => v k g) i (bundle P k) ≤ t) :
     restrictedMaximinShare v X S i ≤ t := by
   have : Nonempty S := ⟨i⟩
-  exact maximinShare_le_of_forall_exists _ _ h
+  obtain ⟨P, hP⟩ := exists_forall_maximinShare_le (fun (k : S) (g : {g // X g ∈ S}) => v k g) i
+  obtain ⟨k, hk⟩ := h P
+  exact (hP k).trans hk
 
 private theorem restrictedMaximinShare_congr {S T : Finset ι} (h : S = T) {i : ι} (hS : i ∈ S)
     (hT : i ∈ T) :

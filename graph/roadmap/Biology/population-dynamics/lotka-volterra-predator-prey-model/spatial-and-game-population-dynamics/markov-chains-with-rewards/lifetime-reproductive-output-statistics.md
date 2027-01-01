@@ -6,7 +6,7 @@ output.** For the same process, the variance of lifetime output from state `j` i
 `CV = diag(ρ₁)⁻¹ √V`; at a state with nonzero mean, Crow's opportunity for selection is
 `I = CV²`; and at a state with positive variance, the skewness is
 `(ρ₃ − 3 ρ₂ ρ₁ + 2 ρ₁³) V^(−3/2)`. All are computed from the actual lifetime output.
-Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
+Here `τ` and `α` are arbitrary natural numbers (Caswell and van Daalen–Caswell assume `τ, α ≥ 1`; the degenerate cases `τ = 0` or `α = 0` are derived here), the
 column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
 a living state has finite moments of every positive order.
 

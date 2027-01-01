@@ -61,76 +61,44 @@ The list entries lie in an arbitrary linearly ordered type. -/
 theorem adjacentInversion_spec (xs : List I) (p : List I) (i j : I) (s : List I)
     (h : adjacentInversion xs = some (p, i, j, s)) :
     xs = p ++ i :: j :: s ∧ j < i := by
-  induction xs generalizing p i j s with
-  | nil => simp only [adjacentInversion, reduceCtorEq] at h
-  | cons a xs ih =>
-      cases xs with
-      | nil => simp only [adjacentInversion, reduceCtorEq] at h
-      | cons b xs =>
-          by_cases hba : b < a
-          · simp only [adjacentInversion, hba, ↓reduceIte] at h
-            have ht : ([], a, b, xs) = (p, i, j, s) := Option.some.inj h
-            cases ht
-            exact ⟨rfl, hba⟩
-          · simp only [adjacentInversion, hba, ↓reduceIte] at h
-            cases hr : adjacentInversion (b :: xs) with
-            | none => simp only [hr, Option.map_none, reduceCtorEq] at h
-            | some t =>
-                rcases t with ⟨q, c, d, ys⟩
-                simp only [hr, Option.map_some] at h
-                have ht : (a :: q, c, d, ys) = (p, i, j, s) := Option.some.inj h
-                cases ht
-                obtain ⟨hxs, hdc⟩ := ih q i j s hr
-                refine ⟨?_, hdc⟩
-                rw [hxs]
-                rfl
+  induction xs using adjacentInversion.induct generalizing p with
+  | case1 | case2 => simp [adjacentInversion] at h
+  | case3 a b xs hba =>
+      rw [adjacentInversion, ite_eq_left hba] at h
+      cases Option.some.inj h
+      exact ⟨rfl, hba⟩
+  | case4 a b xs hba ih =>
+      rw [adjacentInversion, ite_eq_right hba] at h
+      obtain ⟨⟨q, c, d, ys⟩, hr, heq⟩ := Option.map_eq_some_iff.mp h
+      cases heq
+      obtain ⟨htail, hji⟩ := ih q hr
+      exact ⟨congrArg (a :: ·) htail, hji⟩
+
+/-- On a list over a linearly ordered type, the search returns `none` exactly when
+all earlier entries are at most all later entries. -/
+private theorem adjacentInversion_eq_none_iff (xs : List I) :
+    adjacentInversion xs = none ↔ xs.Pairwise (· ≤ ·) := by
+  induction xs using adjacentInversion.induct with
+  | case1 | case2 => simp [adjacentInversion]
+  | case3 a b xs hba =>
+      rw [pairwise_cons_cons_iff_of_trans]
+      simp [adjacentInversion, hba, not_le.mpr hba]
+  | case4 a b xs hba ih =>
+      rw [pairwise_cons_cons_iff_of_trans, adjacentInversion, ite_eq_right hba,
+        Option.map_eq_none_iff, ih, and_iff_right (not_lt.mp hba)]
 
 /-- For a finite list over a linearly ordered type, if its adjacent-inversion
 search returns `none`, its entries are pairwise weakly increasing: every
 earlier entry is at most every later entry. -/
 theorem pairwise_le_of_adjacentInversion_eq_none (xs : List I)
-    (h : adjacentInversion xs = none) : xs.Pairwise (· ≤ ·) := by
-  induction xs with
-  | nil => exact Pairwise.nil
-  | cons a xs ih =>
-      cases xs with
-      | nil => simp only [pairwise_singleton]
-      | cons b xs =>
-          by_cases hba : b < a
-          · simp only [adjacentInversion, hba, ↓reduceIte, reduceCtorEq] at h
-          · have hr : adjacentInversion (b :: xs) = none := by
-              cases hs : adjacentInversion (b :: xs) with
-              | none => rfl
-              | some t =>
-                  simp only [adjacentInversion, hba, ↓reduceIte, hs,
-                    Option.map_some, reduceCtorEq] at h
-            have htail : (b :: xs).Pairwise (· ≤ ·) := ih hr
-            rw [pairwise_cons]
-            refine ⟨?_, htail⟩
-            intro c hc
-            rcases mem_cons.mp hc with rfl | hc
-            · exact le_of_not_gt hba
-            · exact (le_of_not_gt hba).trans ((pairwise_cons.mp htail).1 c hc)
+    (h : adjacentInversion xs = none) : xs.Pairwise (· ≤ ·) :=
+  (adjacentInversion_eq_none_iff xs).mp h
 
 /-- For a pairwise weakly increasing list over a linearly ordered type,
 the adjacent-inversion search returns `none`. -/
 theorem adjacentInversion_eq_none_of_pairwise_le (xs : List I)
-    (h : xs.Pairwise (· ≤ ·)) : adjacentInversion xs = none := by
-  cases hr : adjacentInversion xs with
-  | none => rfl
-  | some t =>
-      rcases t with ⟨p, i, j, s⟩
-      obtain ⟨rfl, hji⟩ := adjacentInversion_spec xs p i j s hr
-      have htail : (i :: j :: s).Pairwise (· ≤ ·) := (pairwise_append.mp h).2.1
-      have hij : i ≤ j := (pairwise_cons.mp htail).1 j mem_cons_self
-      exact (not_lt_of_ge hij hji).elim
-
-omit [LinearOrder I] in
-private theorem countP_adjacent_swap (q : I → Bool)
-    (p : List I) (i j : I) (s : List I) :
-    (p ++ i :: j :: s).countP q = (p ++ j :: i :: s).countP q := by
-  simp only [countP_append, countP_cons]
-  omega
+    (h : xs.Pairwise (· ≤ ·)) : adjacentInversion xs = none :=
+  (adjacentInversion_eq_none_iff xs).mpr h
 
 /-- Swapping adjacent entries `i,j` with `j < i` reduces the inversion count
 by exactly one, regardless of the surrounding prefix and suffix:
@@ -142,9 +110,8 @@ theorem inversionCount_adjacent_swap (p : List I) (i j : I) (s : List I)
   | nil =>
       simp [inversionCount, hji, not_lt_of_gt hji] ; omega
   | cons a p ih =>
-      have hc := countP_adjacent_swap (fun b : I => decide (b < a)) p i j s
-      simp only [cons_append, inversionCount]
-      omega
+      simp only [cons_append, inversionCount, Nat.add_assoc, ih,
+        ((Perm.swap i j s).append_left p).countP_eq]
 
 /-- The inversion count of a list of length `n` is at most `n*n`.
 This bound holds over every linearly ordered alphabet, including infinite ones. -/

@@ -191,9 +191,9 @@ private lemma escape_iter {c z : ℂ} (hz : escR c ≤ ‖z‖) (n : ℕ) :
     have he : (2 : ℝ) ^ (n + 1) * (‖z‖ - escR c) = 2 * (2 ^ n * (‖z‖ - escR c)) := by ring
     linarith
 
-private lemma norm_le_norm_iterate {c z : ℂ} (hz : escR c < ‖z‖) (n : ℕ) :
+private lemma norm_le_norm_iterate {c z : ℂ} (hz : escR c ≤ ‖z‖) (n : ℕ) :
     ‖z‖ ≤ ‖(Tc c)^[n] z‖ := by
-  have h := escape_iter hz.le n
+  have h := escape_iter hz n
   have h1 : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
   have h2 : 0 ≤ ‖z‖ - escR c := by linarith
   nlinarith
@@ -445,13 +445,13 @@ private lemma Dom_succ (c : ℂ) (R : ℝ) (n : ℕ) : Dom c R (n + 1) = Tc c �
   simp [Dom]
 
 /-- `T_c^{-n}(B(0, R))` lies in `B(0, R)`. -/
-private lemma Dom_subset_ball {c : ℂ} {R : ℝ} (hR : escR c < R) (n : ℕ) :
+private lemma Dom_subset_ball {c : ℂ} {R : ℝ} (hR : escR c ≤ R) (n : ℕ) :
     Dom c R n ⊆ ball 0 R := by
   intro z hz
   simp only [Dom, mem_preimage, mem_ball, dist_zero_right] at hz ⊢
   by_contra h
   push Not at h
-  have := norm_le_norm_iterate (hR.trans_le h) n
+  have := norm_le_norm_iterate (hR.trans h) n
   linarith
 
 /-- The closure of `T_c^{-(n+1)}(B(0, R))` lies in `T_c^{-n}(B(0, R))`. -/
@@ -468,9 +468,14 @@ private lemma closure_Dom_succ_subset {c : ℂ} {R : ℝ} (hR : escR c < R) (n :
   have := escape_step ((hR.trans_le h).le)
   linarith
 
-private lemma Dom_succ_subset {c : ℂ} {R : ℝ} (hR : escR c < R) (n : ℕ) :
-    Dom c R (n + 1) ⊆ Dom c R n :=
-  subset_closure.trans (closure_Dom_succ_subset hR n)
+private lemma Dom_succ_subset {c : ℂ} {R : ℝ} (hR : escR c ≤ R) (n : ℕ) :
+    Dom c R (n + 1) ⊆ Dom c R n := by
+  intro z hz
+  simp only [Dom, mem_preimage, mem_ball, dist_zero_right, iterate_succ_apply'] at hz ⊢
+  by_contra h
+  push Not at h
+  have := escape_step (hR.trans h)
+  linarith
 
 private lemma filledJulia_subset_Dom {c : ℂ} {R : ℝ} (hR : escR c < R) (n : ℕ) :
     FilledJulia c ⊆ Dom c R n := fun z hz => by
@@ -488,29 +493,31 @@ private lemma isPreconnected_Dom {c : ℂ} {R : ℝ} (n : ℕ)
 
 /-- The set of points escaping from `B(0, R)` after `N` steps is preconnected
 (maximum modulus principle). -/
-private lemma isPreconnected_escaping {c : ℂ} {R : ℝ} (hR : escR c < R) (N : ℕ) :
+private lemma isPreconnected_escaping {c : ℂ} {R : ℝ} (N : ℕ) :
     IsPreconnected {z : ℂ | R < ‖(Tc c)^[N] z‖} := by
   set E := {z : ℂ | R < ‖(Tc c)^[N] z‖} with hEdef
-  have hR0 : 0 < R := lt_of_lt_of_le (by norm_num) ((two_le_escR c).trans hR.le)
+  set R' := max R (escR c) with hR'def
+  have hR0 : 0 < R' := lt_of_lt_of_le (by norm_num) ((two_le_escR c).trans (le_max_right _ _))
   have hEo : IsOpen E := isOpen_lt continuous_const ((continuous_Tc c).iterate N).norm
-  set A := {z : ℂ | R < ‖z‖} with hAdef
-  have hAE : A ⊆ E := fun z hz => lt_of_lt_of_le hz (norm_le_norm_iterate (hR.trans hz) N)
+  set A := {z : ℂ | R' < ‖z‖} with hAdef
+  have hAE : A ⊆ E := fun z hz => lt_of_lt_of_le ((le_max_left R (escR c)).trans_lt hz)
+    (norm_le_norm_iterate ((le_max_right R (escR c)).trans hz.le) N)
   have hApre : IsPreconnected A := by
     have : A = (fun p : ℝ × ℝ => (p.1 : ℂ) * Complex.exp (p.2 * Complex.I)) ''
-        (Ioi R ×ˢ univ) := by
+        (Ioi R' ×ˢ univ) := by
       ext z
       constructor
       · intro hz
         refine ⟨(‖z‖, Complex.arg z), ⟨hz, mem_univ _⟩, ?_⟩
         simp
       · rintro ⟨⟨r, θ⟩, ⟨hr, -⟩, rfl⟩
-        have hr' : R < r := hr
+        have hr' : R' < r := hr
         simp only [A, mem_ofPred_eq, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
           Complex.norm_real, Real.norm_eq_abs]
         rwa [abs_of_pos (hR0.trans hr')]
     rw [this]
     exact (isPreconnected_Ioi.prod isPreconnected_univ).image _ (by fun_prop)
-  have hpiece : ∀ W : Set ℂ, IsOpen W → W ⊆ E → W ⊆ closedBall 0 R →
+  have hpiece : ∀ W : Set ℂ, IsOpen W → W ⊆ E → W ⊆ closedBall 0 R' →
       (∀ z ∈ frontier W, z ∉ E) → W = ∅ := by
     intro W hWo hWE hWb hfr
     by_contra hne
@@ -571,17 +578,20 @@ private lemma isPreconnected_escaping {c : ℂ} {R : ℝ} (hR : escR c < R) (N :
 
 /-- A holomorphic branch of `√(z - c)` on `T_c^{-N}(B(0, R))` when the critical value has left
 `closedBall 0 R` after `N` steps. -/
-private lemma exists_sqrt_on_Dom {c : ℂ} {R : ℝ} (hR : escR c < R) {N : ℕ}
+private lemma exists_sqrt_on_Dom {c : ℂ} {R : ℝ} {N : ℕ}
     (hcN : R < ‖(Tc c)^[N] c‖) :
     ∃ s : ℂ → ℂ, DifferentiableOn ℂ s (Dom c R N) ∧ ∀ z ∈ Dom c R N, s z ^ 2 = z - c := by
   set U := Dom c R N with hUdef
   set F := (Tc c)^[N] ⁻¹' closedBall 0 R with hFdef
-  have hR0 : 0 < R := lt_of_lt_of_le (by norm_num) ((two_le_escR c).trans hR.le)
+  set R' := max R (escR c) with hR'def
+  have hR0 : 0 < R' := lt_of_lt_of_le (by norm_num) ((two_le_escR c).trans (le_max_right _ _))
   have hUF : U ⊆ F := preimage_mono ball_subset_closedBall
   have hFc : IsClosed F := isClosed_closedBall.preimage ((continuous_Tc c).iterate N)
-  have hUball : U ⊆ ball 0 R := Dom_subset_ball hR N
-  have hFne : F.Nonempty :=
-    (filledJulia_nonempty c).mono ((filledJulia_subset_Dom hR N).trans hUF)
+  have hUball : U ⊆ ball 0 R' := fun z hz => Dom_subset_ball (le_max_right _ _) N
+    (preimage_mono (ball_subset_ball (le_max_left _ _)) hz)
+  by_cases hFne : F.Nonempty
+  swap
+  · exact ⟨fun _ => 0, fun z hz => absurd ⟨z, hUF hz⟩ hFne, fun z hz => absurd ⟨z, hUF hz⟩ hFne⟩
   set Ω := {p : ℂ | ∃ σ : ℂ → ℂ, DifferentiableOn ℂ σ U ∧ ∀ z ∈ U, σ z ^ 2 = z - p}
     with hΩdef
   -- the chain step: from a square root of `z - p` to one of `z - q`
@@ -611,14 +621,14 @@ private lemma exists_sqrt_on_Dom {c : ℂ} {R : ℝ} (hR : escR c < R) {N : ℕ}
       rw [mul_pow, Complex.cpow_ofNat_inv_pow, hσ2 z hz]
       field_simp [hzp z hz]
   -- a base point far away
-  obtain ⟨b, hbdef⟩ : ∃ b : ℂ, b = ((R + 1 : ℝ) : ℂ) := ⟨_, rfl⟩
-  have hbnorm : ‖b‖ = R + 1 := by
+  obtain ⟨b, hbdef⟩ : ∃ b : ℂ, b = ((R' + 1 : ℝ) : ℂ) := ⟨_, rfl⟩
+  have hbnorm : ‖b‖ = R' + 1 := by
     rw [hbdef, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith)]
   have hb0 : b ≠ 0 := fun h => by rw [h, norm_zero] at hbnorm; linarith
   have hbΩ : b ∈ Ω := by
     have hslit : ∀ z ∈ U, 1 - z / b ∈ Complex.slitPlane := by
       intro z hz
-      have hzR : ‖z‖ < R := by simpa using hUball hz
+      have hzR : ‖z‖ < R' := by simpa using hUball hz
       have hlt : ‖z / b‖ < 1 := by
         rw [norm_div, hbnorm, div_lt_one (by linarith)]
         linarith
@@ -641,7 +651,7 @@ private lemma exists_sqrt_on_Dom {c : ℂ} {R : ℝ} (hR : escR c < R) {N : ℕ}
       ext z
       simp [E, F]
     rw [this]
-    exact isPreconnected_escaping hR N
+    exact isPreconnected_escaping N
   have hpos : ∀ p ∈ E, 0 < infDist p F := fun p hp => (hFc.notMem_iff_infDist_pos hFne).1 hp
   have hU_dist : ∀ p, ∀ z ∈ U, infDist p F ≤ ‖z - p‖ := fun p z hz => by
     rw [← dist_eq_norm, dist_comm]
@@ -689,8 +699,9 @@ private lemma exists_sqrt_on_Dom {c : ℂ} {R : ℝ} (hR : escR c < R) {N : ℕ}
     exact hzΩ' hzΩ
   have hbE : b ∈ E := by
     simp only [E, F, mem_compl_iff, mem_preimage, mem_closedBall, dist_zero_right, not_le]
-    have := norm_le_norm_iterate (z := b) (c := c) (by rw [hbnorm]; linarith) N
-    linarith
+    have := norm_le_norm_iterate (z := b) (c := c)
+      (by rw [hbnorm]; linarith [le_max_right R (escR c)]) N
+    linarith [le_max_left R (escR c)]
   have hEΩ : E ⊆ Ω ∩ E :=
     hEpre.subset_left_of_subset_union hopen1 hopen2 hdisj hcover ⟨b, hbE, hbΩ, hbE⟩
   have hcE : c ∈ E := by
@@ -729,7 +740,7 @@ private lemma isOpen_V (S : Setup c) : IsOpen S.V := isOpen_Dom _ _ _
 private lemma R_pos (S : Setup c) : 0 < S.R :=
   lt_of_lt_of_le (by norm_num) ((two_le_escR c).trans S.hR.le)
 
-private lemma V_subset_ball (S : Setup c) : S.V ⊆ ball 0 S.R := Dom_subset_ball S.hR _
+private lemma V_subset_ball (S : Setup c) : S.V ⊆ ball 0 S.R := Dom_subset_ball S.hR.le _
 
 private lemma K_subset_V (S : Setup c) : FilledJulia c ⊆ S.V := filledJulia_subset_Dom S.hR _
 
@@ -754,7 +765,7 @@ private lemma br_mem (S : Setup c) (a : Bool) {z : ℂ} (hz : z ∈ S.V) :
   exact hz
 
 private lemma br_mem_V (S : Setup c) (a : Bool) {z : ℂ} (hz : z ∈ S.V) : S.br a z ∈ S.V :=
-  Dom_succ_subset S.hR _ (S.br_mem a hz)
+  Dom_succ_subset S.hR.le _ (S.br_mem a hz)
 
 private lemma differentiableOn_br (S : Setup c) (a : Bool) : DifferentiableOn ℂ (S.br a) S.V := by
   cases a
@@ -770,8 +781,6 @@ private lemma br_mem_K (S : Setup c) (a : Bool) {z : ℂ} (hz : z ∈ FilledJuli
 private noncomputable def G (S : Setup c) : List Bool → ℂ → ℂ
   | [] => fun z => z
   | a :: w => fun z => S.br a (S.G w z)
-
-private lemma G_nil (S : Setup c) (z : ℂ) : S.G [] z = z := rfl
 
 private lemma G_cons (S : Setup c) (a : Bool) (w : List Bool) (z : ℂ) :
     S.G (a :: w) z = S.br a (S.G w z) :=
@@ -1156,7 +1165,7 @@ theorem julia_cantor_dichotomy (c : ℂ) :
   obtain ⟨R, hRdef⟩ : ∃ R : ℝ, R = (escR c + ‖(Tc c)^[N] c‖) / 2 := ⟨_, rfl⟩
   have hR1 : escR c < R := by rw [hRdef]; linarith
   have hR2 : R < ‖(Tc c)^[N] c‖ := by rw [hRdef]; linarith
-  obtain ⟨s, hs, hs2⟩ := exists_sqrt_on_Dom hR1 hR2
+  obtain ⟨s, hs, hs2⟩ := exists_sqrt_on_Dom hR2
   exact Setup.nonempty_homeomorph
     ⟨R, N, s, hR1, isPreconnected_Dom N fun k hk => (hlt k hk).trans_lt hR1, hs, hs2, hcK⟩
 

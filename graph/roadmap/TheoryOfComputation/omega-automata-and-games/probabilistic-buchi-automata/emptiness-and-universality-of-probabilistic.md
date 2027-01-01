@@ -22,14 +22,18 @@ In contrast, emptiness of almost-sure limsup automata and universality of positi
 
 - [Büchi acceptance condition](../emptiness-of-b-chi-automata/mem-language-iff.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Probabilistic Büchi automata](regularity-of-probabilistic-weak-automata.md): use the general automaton definition, without the weakness restriction.
 
 ## Proof depends on
 
-None.
+- [Positive Büchi nonemptiness by block tests](positive-buchi-nonemptiness-by-block-tests.md)
+- [Almost-sure co-Büchi nonemptiness by block tests](almost-sure-co-buchi-nonemptiness-by-block-tests.md)
+- [Decidability transfers along mapping reductions](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability is closed under complement](../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Expansion
 
-The source obtains both items as corollaries of undecidability results for probabilistic Büchi and co-Büchi automata on infinite words (emptiness under positive and almost-sure semantics); Büchi and co-Büchi automata are the special cases with weights $0$ and $1$. A good expansion links pages for those results.
+Check the quantitative problem names against Theorem 7 (first clause) and Theorem 10. Use threshold one and weights zero and one. For positive limsup universality put ones on the bad transitions of the co-Büchi automaton: a counterexample word is exactly a word accepted almost surely by that automaton.
 
 ## Sources
 

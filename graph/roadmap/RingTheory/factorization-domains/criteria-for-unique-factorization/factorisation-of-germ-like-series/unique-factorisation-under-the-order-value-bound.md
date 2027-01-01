@@ -23,13 +23,14 @@ The factors belong to $A$ itself: this is neither a statement about factorising 
 
 ## Proof depends on
 
+- [Uniqueness when at most one irreducible factor is not prime](uniqueness-with-one-possible-nonprime.md)
 - Theorem 4.8 supplies existence by induction on the order-value, terminating at a unit or an irreducible (p. 8).
 - Corollary 4.6 keeps both factors germ-like in any split into two nonunits; by Remark 2.5 and Proposition 2.6 their order-values are powers of $\omega$ greater than one whose Hessenberg natural product is at most $\omega^3$, so at least one factor has value $\omega$ (pp. 5, 7–8).
 - Pitteloud’s primality result, as recalled in the proof on p. 8, applies to that factor because its support has order type $\omega$ or $\omega+1$; the divisibility test in [Prime elements in a commutative monoid with zero](../../../../Algebra/divisibility-and-gcd/prime-elements.md) matches it with an associate in any competing irreducible factorisation, allowing cancellation and repetition on the remaining product.
 
 ## Expansion
 
-Formalize Theorem 4.9 for the element $a$ with uniqueness up to associates and permutation in the nonpositive-exponent subring.
+Check the order-value and primality hypotheses against the source. For a factorisation in the nonpositive-exponent subring, use the order-value bound to show that at most one irreducible factor can have value greater than $\omega$. Distinguish this step from the existence of a factorisation.
 
 ## Related results
 

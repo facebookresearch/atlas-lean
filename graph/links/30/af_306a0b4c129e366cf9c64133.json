@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/tree-automata-with-equality-constraints/binary-pcp-tree-certificates.md"}], "id": "af_306a0b4c129e366cf9c64133", "object": [{"location": {"declaration": "Cslib.Automata.BinaryPCP.IsCertificate"}}]}

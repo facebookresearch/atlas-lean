@@ -58,12 +58,13 @@ $ax^2+2bxy+cy^2$, with determinant $ac-b^2$. Two such forms of nonzero determina
 isometric if and only if their determinants have the same square class and the forms
 represent at least one common nonzero scalar. The nonzero determinant of the first form is
 the source's hypothesis; the proof does not need it, since under either side of the equivalence
-it follows from that of the second form.
+Clark assumes both forms are nondegenerate; omitting nondegeneracy of the first form is derived
+here.
 
 Source: P. L. Clark, [*Quadratic Forms Chapter I: Witt's Theory*](https://web.archive.org/web/20210107203631id_/http://math.uga.edu/~pete/quadraticforms.pdf),
 Corollary 5.3, pp. 12–13; the discriminant used here is the determinant modulo squares. -/
 public theorem binary_quadratic_isometry_common_value (h2 : (2 : K) ≠ 0) (a b c A B C : K)
-    (_hd : a * c - b ^ 2 ≠ 0) (hD : A * C - B ^ 2 ≠ 0) :
+    (hD : A * C - B ^ 2 ≠ 0) :
     (∃ P : (Matrix (Fin 2) (Fin 2) K)ˣ, P.val.transpose * !![a,b;b,c] * P.val = !![A,B;B,C]) ↔
       (∃ s : K, s ≠ 0 ∧ A*C-B^2 = (a*c-b^2)*s^2) ∧
       ∃ v : K, v ≠ 0 ∧ (∃ x y : K, a*x^2+2*b*x*y+c*y^2=v) ∧

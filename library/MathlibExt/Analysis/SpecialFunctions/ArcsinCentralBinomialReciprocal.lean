@@ -165,11 +165,6 @@ private lemma summable_Aterm (x : ℝ) (hx : |x| < 1) : Summable (Aterm x) := by
       _ = 2*((x^2)^n) := by ring
 
 private noncomputable def dcoef (n : ℕ) : ℝ := (4 ^ n : ℝ) / (Nat.choose (2 * n) n : ℝ)
-private lemma dcoef_nonneg (n : ℕ) : 0 ≤ dcoef n := by
-  unfold dcoef
-  apply div_nonneg (pow_nonneg (by norm_num) n)
-  exact le_of_lt (choose_pos' n)
-
 private lemma dcoef_rec (n : ℕ) :
     (2 * (n : ℝ) + 1) * dcoef (n + 1) = 2 * ((n : ℝ) + 1) * dcoef n := by
   have hr := choose_rec n

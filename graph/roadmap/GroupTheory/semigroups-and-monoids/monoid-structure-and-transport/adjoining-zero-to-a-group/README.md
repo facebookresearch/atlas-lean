@@ -15,3 +15,5 @@ Sources:
 
 - [A group extended by an absorbing element](a-group-extended-by-an-absorbing-element.md)
 - [Recovering a group as the units after adjoining zero](recovering-a-group-as-the-units-after-adjoining.md) — This identifies exactly what the adjoining construction preserves: its unit group recovers the original group.
+- [Adjoining an absorbing zero to a monoid](adjoining-an-absorbing-zero-to-a-monoid.md): the multiplication and identity require only a monoid, not inverses.
+- [Products equal to an adjoined zero](products-equal-to-an-adjoined-zero.md): the zero-product implication needs only a binary operation.

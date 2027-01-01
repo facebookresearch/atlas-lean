@@ -1,16 +1,6 @@
 # Scaling weights for the viscous Burgers equation
 
-In the unit-viscosity Burgers equation $u_t+u u_x=u_{xx}$ on the line, consider the rescaling $u_\lambda(x,t)=\lambda^\beta u(\lambda x,\lambda^\alpha t)$ for $\lambda>0$. Making all three differential terms scale with the same power requires $\alpha=2$ and $\beta=1$. A solution fixed by these dilations has the form $u(x,t)=t^{-1/2}\phi(xt^{-1/2})$ at positive times.
-
-## Depends on
-
-- [Space-time point](../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-
-## Proof depends on
-
-- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule to compare the time, transport and diffusion terms; the nonlinear product contributes two copies of the amplitude factor.
+In the unit-viscosity Burgers equation $u_t+u u_x=u_{xx}$ on the line, let $u:\mathbb{R}^2\to\mathbb{R}$ be $C^2$ on $\mathbb{R}\times(0,\infty)$ and solve the equation there, and let $\alpha,\beta\in\mathbb{R}$. Space-time vectors use time-first coordinates $(t,x)$, while $u(x,t)$ places the spatial argument first. Consider the rescaling $u_\lambda(x,t)=\lambda^\beta u(\lambda x,\lambda^\alpha t)$ for $\lambda>0$. At every $x\in\mathbb{R}$ and $t>0$, writing $q=(\lambda x,\lambda^\alpha t)$, the three differential terms satisfy $(u_\lambda)_t(x,t)=\lambda^{(\alpha+\beta)}u_t(q)$, $u_\lambda(x,t)(u_\lambda)_x(x,t)=\lambda^{(2\beta+1)}u(q)u_x(q)$, and $(u_\lambda)_{xx}(x,t)=\lambda^{(\beta+2)}u_{xx}(q)$. Making all three differential terms scale with the same power is equivalent to $\alpha=2$ and $\beta=1$. For these exponents, a solution fixed by these dilations, meaning $u_\lambda(x,t)=u(x,t)$ for every $\lambda>0$, $x\in\mathbb{R}$ and $t>0$, has the form $u(x,t)=t^{(-1/2)}\phi(x t^{(-1/2)})$ at positive times, with $\phi(\xi)=u(\xi,1)$.
 
 ## Sources
 

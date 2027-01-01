@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.RedBlackTree
 public import Mathlib.Data.List.Sort
+import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.Delete
 
 /-!
 # Red-black tree deletion
@@ -91,44 +92,32 @@ public def delete {α : Type u} [LinearOrder α] (x : α) (tree : Tree α) :
     Tree α :=
   rebalance (del x tree)
 
+private theorem erase_join {α : Type u} (left right : Tree α) :
+    erase (join left right) = BinarySearchTree.join (erase left) (erase right) := by
+  induction left with
+  | empty => rfl
+  | node _ _ _ _ _ ihRight => simp only [join, erase_node, BinarySearchTree.join, ihRight]
+
+private theorem erase_del {α : Type u} [LinearOrder α] (x : α) (tree : Tree α) :
+    erase (del x tree) = BinarySearchTree.delete x (erase tree) := by
+  induction tree with
+  | empty => rfl
+  | node _ _ _ _ ihLeft ihRight =>
+    simp only [del, erase_node, BinarySearchTree.delete, apply_ite erase, ihLeft, ihRight,
+      erase_join]
+
 /-- **Membership in a splice.** For red-black trees $t$ and $s$ with keys of any type, a key $x$
 belongs to the splice of $t$ with $s$ if and only if $x$ belongs to $t$ or $x$ belongs to $s$. -/
 public theorem mem_join {α : Type u} {x : α} {left right : Tree α} :
     x ∈ join left right ↔ x ∈ left ∨ x ∈ right := by
-  induction left with
-  | empty => simp [join]
-  | node color leftLeft key leftRight _ ihRight =>
-    simp only [join, mem_node, ihRight]
-    constructor
-    · rintro (hx | hx | hx | hx)
-      · exact Or.inl (Or.inl hx)
-      · exact Or.inl (Or.inr (Or.inl hx))
-      · exact Or.inl (Or.inr (Or.inr hx))
-      · exact Or.inr hx
-    · rintro ((hx | hx | hx) | hx)
-      · exact Or.inl hx
-      · exact Or.inr (Or.inl hx)
-      · exact Or.inr (Or.inr (Or.inl hx))
-      · exact Or.inr (Or.inr (Or.inr hx))
+  simp only [mem_erase, erase_join, BinarySearchTree.mem_join]
 
 /-- **Inorder traversal of a splice.** For red-black trees $t$ and $s$ with keys of any type,
 the inorder traversal of the splice of $t$ with $s$ is the inorder traversal of $t$ followed by the
 inorder traversal of $s$. -/
 public theorem inorder_join {α : Type u} {left right : Tree α} :
     inorder (join left right) = inorder left ++ inorder right := by
-  induction left with
-  | empty => simp [join]
-  | node color leftLeft key leftRight _ ihRight =>
-    simp only [join, inorder_node, ihRight]
-    rw [List.append_assoc, List.cons_append]
-
-private theorem all_join {α : Type u} {p : α → Prop} {left right : Tree α}
-    (hLeft : All p left) (hRight : All p right) : All p (join left right) := by
-  refine all_iff_forall_mem.mpr (fun x hx => ?_)
-  rw [mem_join] at hx
-  rcases hx with hx | hx
-  · exact (all_iff_forall_mem.mp hLeft) x hx
-  · exact (all_iff_forall_mem.mp hRight) x hx
+  simp only [inorder_erase, erase_join, BinarySearchTree.inorder_join]
 
 /--
 **Joining separated ordered trees preserves order.** Let $<$ be a relation on the keys, and let
@@ -141,174 +130,8 @@ public theorem ordered_join {α : Type u} [LT α] {left right : Tree α}
     (hLeft : Ordered left) (hRight : Ordered right)
     (hSeparated : ∀ a ∈ left, ∀ b ∈ right, a < b) :
     Ordered (join left right) := by
-  induction left with
-  | empty => simpa [join] using hRight
-  | node color leftLeft key leftRight _ ihRight =>
-    rcases hLeft with ⟨hLeftLeft, hLeftRight, hAllLeftLeft, hAllLeftRight⟩
-    have hSeparatedRight : ∀ a ∈ leftRight, ∀ b ∈ right, a < b :=
-      fun a ha b hb => hSeparated a (Or.inr (Or.inr ha)) b hb
-    have hKeyRight : All (key < ·) right :=
-      all_iff_forall_mem.mpr
-        (fun b hb => hSeparated key (Or.inr (Or.inl rfl)) b hb)
-    simp only [join]
-    exact ⟨hLeftLeft, ihRight hLeftRight hSeparatedRight, hAllLeftLeft,
-      all_join hAllLeftRight hKeyRight⟩
-
-private theorem mem_of_mem_del {α : Type u} [LinearOrder α] {x y : α}
-    {tree : Tree α} (hy : y ∈ del x tree) : y ∈ tree := by
-  induction tree with
-  | empty => simp [del] at hy
-  | node color left key right ihLeft ihRight =>
-    by_cases hxKey : x < key
-    · simp only [del, ite_eq_left hxKey, mem_node] at hy
-      rcases hy with hy | hy | hy
-      · exact Or.inl (ihLeft hy)
-      · exact Or.inr (Or.inl hy)
-      · exact Or.inr (Or.inr hy)
-    · by_cases hKeyX : key < x
-      · simp only [del, ite_eq_right hxKey, ite_eq_left hKeyX,
-          mem_node] at hy
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inl hy)
-        · exact Or.inr (Or.inr (ihRight hy))
-      · simp only [del, ite_eq_right hxKey, ite_eq_right hKeyX] at hy
-        rw [mem_join] at hy
-        rcases hy with hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inr hy)
-
-private theorem mem_del_of_mem {α : Type u} [LinearOrder α] {x y : α}
-    {tree : Tree α} (hy : y ∈ tree) (hxy : y ≠ x) : y ∈ del x tree := by
-  induction tree with
-  | empty => exact (mem_empty.mp hy).elim
-  | node color left key right ihLeft ihRight =>
-    rw [mem_node] at hy
-    by_cases hxKey : x < key
-    · simp only [del, ite_eq_left hxKey, mem_node]
-      rcases hy with hy | hy | hy
-      · exact Or.inl (ihLeft hy)
-      · exact Or.inr (Or.inl hy)
-      · exact Or.inr (Or.inr hy)
-    · by_cases hKeyX : key < x
-      · simp only [del, ite_eq_right hxKey, ite_eq_left hKeyX, mem_node]
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inl hy)
-        · exact Or.inr (Or.inr (ihRight hy))
-      · have hxEq : x = key := Std.eq_of_not_lt_of_not_gt hxKey hKeyX
-        simp only [del, ite_eq_right hxKey, ite_eq_right hKeyX, mem_join]
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact absurd (hy.trans hxEq.symm) hxy
-        · exact Or.inr hy
-
-/-- If every key of a red-black tree $t$ satisfies $p$, then a key $x$ failing $p$ is not in $t$. -/
-private theorem not_mem_of_all {α : Type u} {p : α → Prop} {x : α} {tree : Tree α}
-    (hTree : All p tree) (hx : ¬p x) : x ∉ tree :=
-  fun hMem => hx ((all_iff_forall_mem.mp hTree) x hMem)
-
-private theorem not_mem_del_self {α : Type u} [LinearOrder α] {x : α}
-    {tree : Tree α} (hTree : Ordered tree) : x ∉ del x tree := by
-  induction tree with
-  | empty => simp [del]
-  | node color left key right ihLeft ihRight =>
-    rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
-    · simp only [del, ite_eq_left hxKey, mem_node]
-      rintro (hx | hx | hx)
-      · exact ihLeft hLeft hx
-      · exact ne_of_lt hxKey hx
-      · exact not_mem_of_all hAllRight (lt_asymm hxKey) hx
-    · by_cases hKeyX : key < x
-      · simp only [del, ite_eq_right hxKey, ite_eq_left hKeyX, mem_node]
-        rintro (hx | hx | hx)
-        · exact not_mem_of_all hAllLeft (lt_asymm hKeyX) hx
-        · exact ne_of_gt hKeyX hx
-        · exact ihRight hRight hx
-      · have hxEq : x = key := Std.eq_of_not_lt_of_not_gt hxKey hKeyX
-        simp only [del, ite_eq_right hxKey, ite_eq_right hKeyX, mem_join]
-        subst x
-        rintro (hx | hx)
-        · exact not_mem_of_all hAllLeft (lt_irrefl key) hx
-        · exact not_mem_of_all hAllRight (lt_irrefl key) hx
-
-private theorem mem_del {α : Type u} [LinearOrder α] {x y : α}
-    {tree : Tree α} (hTree : Ordered tree) :
-    y ∈ del x tree ↔ y ∈ tree ∧ y ≠ x := by
-  constructor
-  · intro hy
-    refine ⟨mem_of_mem_del hy, ?_⟩
-    rintro rfl
-    exact not_mem_del_self hTree hy
-  · rintro ⟨hy, hxy⟩
-    exact mem_del_of_mem hy hxy
-
-private theorem all_del {α : Type u} [LinearOrder α] {p : α → Prop} {x : α}
-    {tree : Tree α} (hTree : All p tree) : All p (del x tree) :=
-  all_iff_forall_mem.mpr
-    (fun y hy => (all_iff_forall_mem.mp hTree) y (mem_of_mem_del hy))
-
-private theorem ordered_del {α : Type u} [LinearOrder α] {x : α}
-    {tree : Tree α} (hTree : Ordered tree) : Ordered (del x tree) := by
-  induction tree with
-  | empty => simp [del, Ordered, BinarySearchTree.Ordered]
-  | node color left key right ihLeft ihRight =>
-    rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
-    · simp only [del, ite_eq_left hxKey]
-      exact ⟨ihLeft hLeft, hRight, all_del hAllLeft, hAllRight⟩
-    · by_cases hKeyX : key < x
-      · simp only [del, ite_eq_right hxKey, ite_eq_left hKeyX]
-        exact ⟨hLeft, ihRight hRight, hAllLeft, all_del hAllRight⟩
-      · simp only [del, ite_eq_right hxKey, ite_eq_right hKeyX]
-        exact ordered_join hLeft hRight (fun a ha b hb =>
-          lt_trans ((all_iff_forall_mem.mp hAllLeft) a ha)
-            ((all_iff_forall_mem.mp hAllRight) b hb))
-
-private theorem erase_cons_tail_of_ne {α : Type u} [LinearOrder α] {a b : α}
-    {l : List α} (h : b ≠ a) : (b :: l).erase a = b :: l.erase a :=
-  List.erase_cons_tail (fun hb => h (beq_iff_eq.mp hb))
-
-private theorem erase_append_of_not_mem_right {α : Type u} [LinearOrder α]
-    {x : α} {left right : List α} (hx : x ∉ right) :
-    (left ++ right).erase x = left.erase x ++ right := by
-  by_cases hxLeft : x ∈ left
-  · rw [List.erase_append, ite_eq_left hxLeft]
-  · rw [List.erase_append, ite_eq_right hxLeft, List.erase_of_not_mem hx,
-      List.erase_of_not_mem hxLeft]
-
-private theorem inorder_del {α : Type u} [LinearOrder α] {x : α}
-    {tree : Tree α} (hTree : Ordered tree) :
-    inorder (del x tree) = (inorder tree).erase x := by
-  induction tree with
-  | empty => simp [del]
-  | node color left key right ihLeft ihRight =>
-    rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
-    · have hxRight : x ∉ inorder right := fun hx =>
-        not_mem_of_all hAllRight (lt_asymm hxKey) (mem_inorder.mp hx)
-      have hxCons : x ∉ key :: inorder right := by
-        intro hx
-        rw [List.mem_cons] at hx
-        rcases hx with hx | hx
-        · exact ne_of_lt hxKey hx
-        · exact hxRight hx
-      simp only [del, ite_eq_left hxKey, inorder_node, ihLeft hLeft]
-      exact (erase_append_of_not_mem_right hxCons).symm
-    · by_cases hKeyX : key < x
-      · have hxLeft : x ∉ inorder left := fun hx =>
-          not_mem_of_all hAllLeft (lt_asymm hKeyX) (mem_inorder.mp hx)
-        simp only [del, ite_eq_right hxKey, ite_eq_left hKeyX, inorder_node,
-          ihRight hRight]
-        rw [List.erase_append_right _ hxLeft,
-          erase_cons_tail_of_ne (ne_of_lt hKeyX)]
-      · have hxEq : x = key := Std.eq_of_not_lt_of_not_gt hxKey hKeyX
-        subst x
-        have hKeyLeft : key ∉ inorder left := fun hx =>
-          not_mem_of_all hAllLeft (lt_irrefl key) (mem_inorder.mp hx)
-        simp only [del, ite_eq_right hxKey, inorder_join, inorder_node]
-        rw [List.erase_append_right _ hKeyLeft, List.erase_cons_head]
+  rw [ordered_erase, erase_join]
+  exact BinarySearchTree.ordered_join hLeft hRight hSeparated
 
 private theorem mem_rebalance {α : Type u} [LinearOrder α] {y : α}
     {tree : Tree α} : y ∈ rebalance tree ↔ y ∈ tree := by
@@ -320,10 +143,6 @@ private theorem inorder_fromList_of_pairwise {α : Type u} [LinearOrder α]
   List.Pairwise.eq_of_mem_iff (ordered_inorder valid_fromList.1) h
     (fun a => by rw [mem_inorder, mem_fromList])
 
-private theorem inorder_rebalance {α : Type u} [LinearOrder α] {tree : Tree α}
-    (hTree : Ordered tree) : inorder (rebalance tree) = inorder tree :=
-  inorder_fromList_of_pairwise (ordered_inorder hTree)
-
 private theorem valid_rebalance {α : Type u} [LinearOrder α] {tree : Tree α} :
     Valid (rebalance tree) :=
   valid_fromList
@@ -334,8 +153,8 @@ deleting $x$ by rebuilding if and only if $y$ belongs to $t$ and $y \ne x$. -/
 public theorem mem_delete {α : Type u} [LinearOrder α] {x y : α}
     {tree : Tree α} (hTree : Ordered tree) :
     y ∈ delete x tree ↔ y ∈ tree ∧ y ≠ x := by
-  show y ∈ rebalance (del x tree) ↔ y ∈ tree ∧ y ≠ x
-  rw [mem_rebalance, mem_del hTree]
+  rw [delete, mem_rebalance, mem_erase, erase_del]
+  exact BinarySearchTree.mem_delete hTree
 
 /-- **The deleted key is absent after deletion by rebuilding.** Let $x$ be a key of a linearly
 ordered type and let $t$ be an ordered red-black tree. Then $x$ does not belong to the tree
@@ -351,8 +170,11 @@ removed (it is unchanged if $x$ does not occur). -/
 public theorem inorder_delete {α : Type u} [LinearOrder α] {x : α}
     {tree : Tree α} (hTree : Ordered tree) :
     inorder (delete x tree) = (inorder tree).erase x := by
-  show inorder (rebalance (del x tree)) = (inorder tree).erase x
-  rw [inorder_rebalance (ordered_del hTree), inorder_del hTree]
+  have hdel : inorder (del x tree) = (inorder tree).erase x := by
+    rw [inorder_erase, erase_del]
+    exact BinarySearchTree.inorder_delete hTree
+  rw [delete, rebalance, hdel]
+  exact inorder_fromList_of_pairwise ((ordered_inorder hTree).erase x)
 
 /-- **Red-black deletion yields a valid red-black tree.** For every linearly ordered key type,
 every key $x$ and every red-black tree $t$, the tree obtained by deleting $x$ from $t$ is a valid

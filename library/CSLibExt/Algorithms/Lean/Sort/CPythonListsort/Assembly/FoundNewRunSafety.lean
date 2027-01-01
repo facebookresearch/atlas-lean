@@ -281,19 +281,6 @@ private theorem setTopPowerTraced_safe (state : MergeState κ ν)
   · rfl
   · simp [after]
 
-private theorem newRun_not_mem_of_layout
-    {state : MergeState κ ν} {scanned : Nat} {newRun : PendingRun}
-    (hlayout : PendingLayout state scanned)
-    (hnewBase : newRun.base = state.basekeys + scanned) :
-    newRun ∉ state.pending.toList := by
-  intro hmember
-  have hspec := hlayout.2.2.2.member_spec hmember
-  have hbaseLt : newRun.base < state.basekeys + scanned := by
-    simp only [PendingRun.endIndex] at hspec
-    omega
-  rw [hnewBase] at hbaseLt
-  omega
-
 private structure FoundNewRunLoopSafetyPost
     (pre : MergeState κ ν) (scanned fuel power : Nat)
     (result : FoundNewRunResult κ ν) : Prop where

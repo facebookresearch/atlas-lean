@@ -1,5 +1,5 @@
-# The identity minus a strictly lower triangular matrix is invertible
+# Invertibility of a square matrix is equivalent to invertibility of its determinant
 
-If an $n \times n$ real matrix $B$ is strictly lower triangular ($B_{ij} = 0$ whenever $i \le j$), then $1 - B$ is invertible.
-
-Its determinant is $1$ ([Determinant of the identity minus a strictly lower triangular matrix](det-one-sub-eq-one.md)).
+Let $n$ be a finite type with decidable equality, $R$ a commutative ring, and
+$A \in M_n(R)$ a square matrix. Then $A$ is a unit in $M_n(R)$ if and only if $\det(A)$ is a
+unit in $R$.

@@ -55,25 +55,25 @@ example : IsProbabilityMeasure (volume.tilted φ) ∧
     iIndepFun (fun i : Fin 2 => fun r : Fin 2 → ℝ => r i)
       (Measure.pi fun _ : Fin 2 => volume.tilted φ) := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   exact ⟨model.1, model.2.1 2⟩
 
 example : ((Measure.pi fun _ : Fin 2 => volume.tilted φ).bind
       (fun r => Measure.pi fun i : Fin 2 => poissonMeasure (Real.exp (r i)).toNNReal))
         {![0, 3]} = ENNReal.ofReal (marginal φ 0) * ENNReal.ofReal (marginal φ 3) := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   simpa [Fin.prod_univ_two] using model.2.2.1 2 ![0, 3]
 
 example : HasSum (marginal φ) 1 := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   exact model.2.2.2.1
 
 example : (fun q => φ (grid q)) ∈ concaveSequences 2 ∧
     (fun q : Fin 2 => φ (grid q.succ) - φ (grid q.castSucc)) = ![-1, -3] := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   refine ⟨model.2.2.2.2.1, ?_⟩
   funext q
   fin_cases q <;> norm_num [φ, grid]
@@ -87,7 +87,7 @@ example (ψ : Fin 3 → ℝ) : HasSum (gridMarginal grid ψ) 1 ∧
     gridLogLikelihood grid counts ψ =
       2 * Real.log (gridMarginal grid ψ 0) + Real.log (gridMarginal grid ψ 3) := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   obtain ⟨hs, hl⟩ := model.2.2.2.2.2.1 ψ
   rw [counts_support] at hl
   exact ⟨hs, by simpa [counts] using hl⟩
@@ -97,7 +97,7 @@ example (ψ : Fin 3 → ℝ) : IsMaximumLikelihoodEstimate grid counts ψ ↔
       2 * Real.log (gridMarginal grid χ 0) + Real.log (gridMarginal grid χ 3) ≤
         2 * Real.log (gridMarginal grid ψ 0) + Real.log (gridMarginal grid ψ 3) := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   have hm := model.2.2.2.2.2.2.1 ψ
   simp only [counts_support] at hm
   simpa [counts] using hm
@@ -110,7 +110,7 @@ example (ψ : Fin 3 → ℝ) :
         (∑ q, Real.exp (3 * grid q - Real.exp (grid q)) / 6 * Real.exp (ψ q)) -
       3 * (Real.exp (ψ 1) / ∑ q, Real.exp (ψ q)) := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   have hd := (model.2.2.2.2.2.2.2.1 ψ 1).deriv
   simp only [counts_support] at hd
   simpa [counts, show Nat.factorial 3 = 6 by decide,
@@ -128,7 +128,7 @@ example : ∃ project : (Fin 3 → ℝ) → (Fin 3 → ℝ),
           (Function.update (fun q => φ (grid q)) q t)) (φ (grid q))) ∧
       y 1 = fun q => u 1 q + 1 / 2 * (u 1 q - φ (grid q)) := by
   have model := poisson_log_concave_model φ φ_concave φ_integrable 2 grid 0 1
-    (by norm_num) (by intro q; simp [grid]) counts
+    (by intro q; simp [grid]) counts
   obtain ⟨project, hp, hu⟩ := model.2.2.2.2.2.2.2.2
   have hzero : (0 : Fin 3 → ℝ) ∈ concaveSequences 2 := by
     intro p q hpq

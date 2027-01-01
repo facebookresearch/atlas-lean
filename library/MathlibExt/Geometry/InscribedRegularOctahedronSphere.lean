@@ -11,8 +11,7 @@ LICENSE file in the root directory of this source tree.
 
 The unit two-sphere in three-dimensional Euclidean space, as a manifold, used by the statement on
 regular octahedra inscribed in smoothly embedded spheres
-(`WantedExt/Geometry/InscribedRegularOctahedronWanted.lean`). It keeps the namespace of that
-module.
+(`MathlibExt/Geometry/InscribedRegularOctahedron.lean`).
 -/
 
 module

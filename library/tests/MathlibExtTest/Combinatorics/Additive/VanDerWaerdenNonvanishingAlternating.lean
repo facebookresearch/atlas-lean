@@ -14,10 +14,10 @@ open MetaMathlibExt
 
 -- The obstruction already prevents one vanishing block modulo five.
 example : ¬ IsMVanishingFamily 1 (sumAddMulProdFamily (2 : ZMod 5)) :=
-  not_isMVanishingFamily_sumAddMulProd_of_ne (by decide) 2
+  not_isMVanishingFamily_sumAddMulProd_of_ne 2
     (by decide) (by decide) (by decide) (by decide)
 
 -- The coefficient need not be a unit: two is a zero divisor modulo eight.
 example : ¬ IsMVanishingFamily 3 (sumAddMulProdFamily (2 : ZMod 8)) :=
-  not_isMVanishingFamily_sumAddMulProd_of_ne (by decide) 2
+  not_isMVanishingFamily_sumAddMulProd_of_ne 2
     (by decide) (by decide) (by decide) (by decide)

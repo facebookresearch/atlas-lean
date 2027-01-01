@@ -14,9 +14,7 @@ public import MathlibExt.Computability.Complexity
 /-!
 # NUMERICAL 3-DIMENSIONAL MATCHING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.Numerical3DMWanted` use, moved here from that module so that their
-proofs can import them from `CSLibExt`.
+`Numerical3DMMemNP` and `Numerical3DMHardness` share these definitions.
 
 Three lists `A, B, C` of the same length `n` and a common target `B`. The question is whether
 permutations `p, q` satisfy `A_i + B_{p(i)} + C_{q(i)} = Target` for every `i`.

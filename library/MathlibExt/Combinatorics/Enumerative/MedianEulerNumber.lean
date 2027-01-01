@@ -172,62 +172,26 @@ private theorem me_parity_conv (n : ℕ) :
       ((n.choose k : ℤ) * (1 + (-1 : ℤ) ^ k) * medianEulerCoeff (n - k))
     = if n = 0 then 2 else 1 - (-1 : ℤ) ^ n := by
   cases n with
-  | zero =>
-    rw [show (0 : ℕ) + 1 = 1 from rfl, Finset.sum_range_one, Nat.choose_self,
-      Nat.cast_one, pow_zero, Nat.sub_self, medianEulerCoeff_zero, ite_eq_left rfl]
-    norm_num
+  | zero => simp [medianEulerCoeff_zero]
   | succ m =>
-    rw [ite_eq_right (by omega)]
-    have hterm2 : ∀ k : ℕ, ((m + 1).choose k : ℤ) * (1 + (-1 : ℤ) ^ k)
-          * medianEulerCoeff (m + 1 - k)
-        = if k % 2 = 0 then ((m + 1).choose k : ℤ) * 2 * medianEulerCoeff (m + 1 - k)
-          else 0 := by
-      intro k
-      rcases Nat.even_or_odd k with hev | hodd
-      · have hmod : k % 2 = 0 := Nat.even_iff.mp hev
-        rw [Even.neg_one_pow hev, ite_eq_left hmod]
+    have hrec := medianEulerCoeff_succ m
+    rw [Finset.sum_filter, Finset.sum_range_succ'] at hrec
+    have hterm : ∀ k ∈ Finset.range (m + 1),
+        ((m + 1).choose (k + 1) : ℤ) * (1 + (-1) ^ (k + 1)) * medianEulerCoeff (m + 1 - (k + 1))
+        = 2 * if 2 ≤ k + 1 ∧ (k + 1) % 2 = 0 then
+            ((m + 1).choose (k + 1) : ℤ) * medianEulerCoeff (m + 1 - (k + 1)) else 0 := by
+      intro k _
+      rcases Nat.even_or_odd (k + 1) with h | h
+      · rw [h.neg_one_pow, ite_eq_left (by grind)]
         ring
-      · have hmod : k % 2 = 1 := Nat.odd_iff.mp hodd
-        rw [Odd.neg_one_pow hodd, ite_eq_right (by omega)]
+      · rw [h.neg_one_pow, ite_eq_right (by grind)]
         ring
-    have hfilter : Finset.filter (fun k => k % 2 = 0) (Finset.range (m + 1 + 1))
-        = insert 0
-          (Finset.filter (fun j => 2 ≤ j ∧ j % 2 = 0) (Finset.range (m + 1 + 1))) := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert]
-      constructor
-      · rintro ⟨hlt, hev⟩
-        by_cases hj0 : j = 0
-        · exact Or.inl hj0
-        · exact Or.inr ⟨hlt, ⟨by omega, hev⟩⟩
-      · rintro (rfl | ⟨hlt, h2, hmod⟩)
-        · exact ⟨by omega, by decide⟩
-        · exact ⟨hlt, hmod⟩
-    have h0mem : (0 : ℕ) ∉ Finset.filter (fun j => 2 ≤ j ∧ j % 2 = 0)
-        (Finset.range (m + 1 + 1)) := by
-      simp
-    have h2 : (∑ j ∈ Finset.filter (fun j => 2 ≤ j ∧ j % 2 = 0)
-          (Finset.range (m + 1 + 1)),
-          ((m + 1).choose j : ℤ) * 2 * medianEulerCoeff (m + 1 - j))
-        = 2 * ∑ j ∈ Finset.filter (fun j => 2 ≤ j ∧ j % 2 = 0)
-          (Finset.range (m + 1 + 1)),
-          ((m + 1).choose j : ℤ) * medianEulerCoeff (m + 1 - j) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      ring
-    simp only [hterm2]
-    rw [← Finset.sum_filter, hfilter, Finset.sum_insert h0mem]
-    simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero]
-    rw [h2, medianEulerCoeff_succ]
-    rcases Nat.even_or_odd (m + 1) with hev | hodd
-    · have h0 : (m + 1) % 2 = 0 := Nat.even_iff.mp hev
-      have hmod : ¬ ((m + 1) % 2 = 1) := by omega
-      rw [ite_eq_right hmod, Even.neg_one_pow hev]
-      ring
-    · have hmod : (m + 1) % 2 = 1 := Nat.odd_iff.mp hodd
-      rw [ite_eq_left hmod, Odd.neg_one_pow hodd]
-      ring
+    rw [Finset.sum_range_succ', Finset.sum_congr rfl hterm, ← Finset.mul_sum]
+    rcases Nat.even_or_odd (m + 1) with h | h
+    · simp [h.neg_one_pow, Nat.even_iff.mp h] at hrec ⊢
+      linarith
+    · simp [h.neg_one_pow, Nat.odd_iff.mp h] at hrec ⊢
+      linarith
 
 -- EGF of rescaled `exp`: coefficients `c ^ k / k!`.
 private theorem me_rescale_exp_eq_mk (c : ℚ) :
@@ -519,60 +483,18 @@ private theorem me_coeff_riccati (n : ℕ) :
         medianEulerCoeff k * medianEulerCoeff (n - k))) := by
   have h2 : (2 : PowerSeries ℚ) = PowerSeries.C 2 := (map_ofNat _ _).symm
   have hcoeff := congrArg (PowerSeries.coeff n) me_egf_riccati
-  rw [map_add] at hcoeff
-  simp only [meE] at hcoeff
-  rw [h2, PowerSeries.coeff_C_mul, PowerSeries.coeff_derivative,
-    PowerSeries.coeff_mk] at hcoeff
-  rw [me_rescale_mk_egf] at hcoeff
-  rw [coeff_mul_egf (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ))
-      (fun k => ((medianEulerCoeff k : ℤ) : ℚ)) n,
-    coeff_mul_egf (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ))
-      (fun k => (-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ)) n] at hcoeff
-  have hS2 : (∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) *
-        ((-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ)) *
-        ((-1 : ℚ) ^ (n - k) * ((medianEulerCoeff (n - k) : ℤ) : ℚ)))
-      = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) *
-        ((-1 : ℚ) ^ n * ((medianEulerCoeff k : ℤ) : ℚ) *
-          ((medianEulerCoeff (n - k) : ℤ) : ℚ)) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have hkn : k ≤ n := by omega
-    have hpow : (-1 : ℚ) ^ k * (-1 : ℚ) ^ (n - k) = (-1 : ℚ) ^ n := by
-      rw [← pow_add, Nat.add_sub_cancel' hkn]
-    linear_combination ((n.choose k : ℚ) * ((medianEulerCoeff k : ℤ) : ℚ) *
-      ((medianEulerCoeff (n - k) : ℤ) : ℚ)) * hpow
-  rw [hS2, ← add_div, ← Finset.sum_add_distrib] at hcoeff
-  have hmerge : (∑ k ∈ Finset.range (n + 1),
-        ((n.choose k : ℚ) * ((-1 : ℚ) ^ k * ((medianEulerCoeff k : ℤ) : ℚ)) *
-          ((medianEulerCoeff (n - k) : ℤ) : ℚ) +
-        (n.choose k : ℚ) * ((-1 : ℚ) ^ n * ((medianEulerCoeff k : ℤ) : ℚ) *
-          ((medianEulerCoeff (n - k) : ℤ) : ℚ))))
-      = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) *
-        (((-1 : ℚ) ^ k + (-1 : ℚ) ^ n) * ((medianEulerCoeff k : ℤ) : ℚ) *
-          ((medianEulerCoeff (n - k) : ℤ) : ℚ)) := by
-    apply Finset.sum_congr rfl
-    intro k _
-    ring
-  rw [hmerge, Nat.factorial_succ] at hcoeff
-  push_cast at hcoeff
-  have hF : ((((n.factorial : ℕ))) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
-  have hn1 : (((n : ℚ)) + 1) ≠ 0 := by
-    exact_mod_cast Nat.succ_ne_zero n
-  have hLHS : 2 * (((medianEulerCoeff (n + 1) : ℤ) : ℚ) / ((((n : ℚ)) + 1) *
-      ((n.factorial : ℕ) : ℚ)) * ((((n : ℚ)) + 1)))
-      = 2 * ((medianEulerCoeff (n + 1) : ℤ) : ℚ) / ((n.factorial : ℕ) : ℚ) := by
-    field_simp
-  rw [hLHS] at hcoeff
-  have hmul := congrArg (· * ((n.factorial : ℕ) : ℚ)) hcoeff
-  rw [div_mul_cancel₀ _ hF, div_mul_cancel₀ _ hF] at hmul
-  have hQ : 2 * ((medianEulerCoeff (n + 1) : ℤ) : ℚ)
-      = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) *
-        (((-1 : ℚ) ^ k + (-1 : ℚ) ^ n) * ((medianEulerCoeff k : ℤ) : ℚ) *
-          ((medianEulerCoeff (n - k) : ℤ) : ℚ)) := by
-    exact hmul
-  exact_mod_cast hQ
+  simp only [meE, me_rescale_mk_egf, map_add, h2, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_derivative, PowerSeries.coeff_mk, coeff_mul_egf] at hcoeff
+  rw [← add_div, ← Finset.sum_add_distrib, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ,
+    eq_div_iff (Nat.cast_ne_zero.mpr n.factorial_ne_zero)] at hcoeff
+  field_simp at hcoeff
+  rw [← Int.cast_inj (α := ℚ)]
+  push_cast
+  rw [hcoeff]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (Finset.mem_range_succ_iff.mp hk)
+  rw [Nat.add_sub_cancel_left]
+  ring
 
 -- Antisymmetry of Euler–Seidel matrices under the reflection hypothesis.
 open scoped BigOperators in
@@ -620,60 +542,25 @@ private theorem me_seidel_diag_zero (n : ℕ) :
   rw [he] at h
   linarith
 
--- Corollary: first row in terms of the initial row.
-private theorem me_seidel_zero_left (m : ℕ) :
-    eulerSeidelMatrix medianEulerInitialRow 0 m
-    = (-1 : ℤ) ^ (m + 1) * medianEulerInitialRow m := by
-  have h := me_seidel_antisymm_inst 0 m
-  have hS0 : eulerSeidelMatrix medianEulerInitialRow m 0
-      = medianEulerInitialRow m := rfl
-  have e : 0 + m + 1 = m + 1 := by omega
-  rw [e, hS0] at h
-  exact h
-
--- Helper: the sign twist of one Riccati summand.
-private theorem me_sign_factor (n k : ℕ) (hkn : k ≤ n) :
-    (-1 : ℤ) ^ ((n + 1) / 2) * ((-1 : ℤ) ^ k + (-1 : ℤ) ^ n)
-    = (if (n - k) % 2 = 0 then 2 else 0) *
-      ((-1 : ℤ) ^ (k / 2) * (-1 : ℤ) ^ ((n - k) / 2)) := by
-  by_cases hpar : (n - k) % 2 = 0
-  · rw [ite_eq_left hpar]
-    have hpm : (-1 : ℤ) ^ (n - k) = 1 := Even.neg_one_pow (Nat.even_iff.mpr hpar)
-    have hkk : n = k + (n - k) := (Nat.add_sub_cancel' hkn).symm
-    have hnpow : (-1 : ℤ) ^ n = (-1 : ℤ) ^ k := by
-      conv_lhs => rw [hkk, pow_add, hpm, mul_one]
-    rw [hnpow]
-    have key : (-1 : ℤ) ^ ((n + 1) / 2) * (-1 : ℤ) ^ k
-        = (-1 : ℤ) ^ (k / 2) * (-1 : ℤ) ^ ((n - k) / 2) := by
-      obtain ⟨i, hi | hi⟩ := Nat.even_or_odd' k
-      · obtain ⟨j, hj | hj⟩ := Nat.even_or_odd' (n - k)
-        · have e1 : (n + 1) / 2 = i + j := by omega
-          have d1 : k / 2 = i := by omega
-          have d2 : (n - k) / 2 = j := by omega
-          rw [e1, d1, d2, hi]
-          have h1 : (-1 : ℤ) ^ (2 * i) = 1 := Even.neg_one_pow ⟨i, by omega⟩
-          rw [h1, mul_one, pow_add]
-        · exfalso
-          omega
-      · obtain ⟨j, hj | hj⟩ := Nat.even_or_odd' (n - k)
-        · have e1 : (n + 1) / 2 = i + j + 1 := by omega
-          have d1 : k / 2 = i := by omega
-          have d2 : (n - k) / 2 = j := by omega
-          rw [e1, d1, d2, hi]
-          have h1 : (-1 : ℤ) ^ (2 * i + 1) = -1 := Odd.neg_one_pow ⟨i, rfl⟩
-          rw [h1, pow_succ, pow_add]
-          ring
-        · exfalso
-          omega
-    linear_combination 2 * key
-  · rw [ite_eq_right hpar]
-    have hodd : Odd (n - k) := Nat.odd_iff.mpr (by omega)
-    have hpm : (-1 : ℤ) ^ (n - k) = -1 := Odd.neg_one_pow hodd
-    have hkk : n = k + (n - k) := (Nat.add_sub_cancel' hkn).symm
-    have hnpow : (-1 : ℤ) ^ n = -(-1 : ℤ) ^ k := by
-      conv_lhs => rw [hkk, pow_add, hpm, mul_neg, mul_one]
-    rw [hnpow]
+/-- The sign twist of one Riccati summand: for all natural numbers `k` and `d`,
+`(-1) ^ ((k + d + 1) / 2) * ((-1) ^ k + (-1) ^ (k + d))` equals
+`(1 + (-1) ^ d) * ((-1) ^ (k / 2) * (-1) ^ (d / 2))`, where the exponents use division rounded
+down. -/
+private theorem me_sign_factor (k d : ℕ) :
+    (-1 : ℤ) ^ ((k + d + 1) / 2) * ((-1) ^ k + (-1) ^ (k + d))
+    = (1 + (-1) ^ d) * ((-1) ^ (k / 2) * (-1) ^ (d / 2)) := by
+  rcases Nat.even_or_odd' k with ⟨i, rfl | rfl⟩ <;>
+    rcases Nat.even_or_odd' d with ⟨j, rfl | rfl⟩
+  · rw [show (2 * i + 2 * j + 1) / 2 = i + j by omega, show 2 * i / 2 = i by omega,
+      show 2 * j / 2 = j by omega]
+    simp [pow_add, pow_mul]
     ring
+  · simp [pow_add, pow_mul]
+  · rw [show (2 * i + 1 + 2 * j + 1) / 2 = i + j + 1 by omega,
+      show (2 * i + 1) / 2 = i by omega, show 2 * j / 2 = j by omega]
+    simp [pow_add, pow_mul]
+    ring
+  · simp [pow_add, pow_mul]
 
 -- Sign of the Euler coefficients.
 open scoped BigOperators in
@@ -682,46 +569,23 @@ private theorem me_coeff_sign (m : ℕ) :
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     cases m with
-    | zero =>
-      rw [Nat.zero_div, pow_zero, one_mul]
-      rw [medianEulerCoeff_zero]
-      norm_num
+    | zero => simp [medianEulerCoeff_zero]
     | succ n =>
-      have hR := me_coeff_riccati n
-      have hmul := congrArg ((-1 : ℤ) ^ ((n + 1) / 2) * ·) hR
-      simp only [Finset.mul_sum] at hmul
-      have hLHS : (-1 : ℤ) ^ ((n + 1) / 2) * (2 * medianEulerCoeff (n + 1))
-          = 2 * ((-1 : ℤ) ^ ((n + 1) / 2) * medianEulerCoeff (n + 1)) := by
-        ring
-      rw [hLHS] at hmul
-      have hterm : ∀ k ∈ Finset.range (n + 1),
-          (-1 : ℤ) ^ ((n + 1) / 2) *
-            ((n.choose k : ℤ) * (((-1 : ℤ) ^ k + (-1 : ℤ) ^ n) *
-              medianEulerCoeff k * medianEulerCoeff (n - k)))
-          = (n.choose k : ℤ) * (if (n - k) % 2 = 0 then (2 : ℤ) else 0) *
+      have hsum : 2 * ((-1 : ℤ) ^ ((n + 1) / 2) * medianEulerCoeff (n + 1))
+          = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℤ) * (1 + (-1) ^ (n - k)) *
             (((-1 : ℤ) ^ (k / 2) * medianEulerCoeff k) *
               ((-1 : ℤ) ^ ((n - k) / 2) * medianEulerCoeff (n - k))) := by
-        intro k hk
-        rw [Finset.mem_range] at hk
-        have hkn : k ≤ n := by omega
-        linear_combination ((n.choose k : ℤ) * medianEulerCoeff k *
-          medianEulerCoeff (n - k)) * (me_sign_factor n k hkn)
-      rw [Finset.sum_congr rfl hterm] at hmul
-      have hnn : 0 ≤ ∑ k ∈ Finset.range (n + 1),
-          (n.choose k : ℤ) * (if (n - k) % 2 = 0 then (2 : ℤ) else 0) *
-            (((-1 : ℤ) ^ (k / 2) * medianEulerCoeff k) *
-              ((-1 : ℤ) ^ ((n - k) / 2) * medianEulerCoeff (n - k))) := by
-        apply Finset.sum_nonneg
-        intro k hk
-        have hk1 : k < n + 1 := Finset.mem_range.mp hk
-        have hnk1 : n - k < n + 1 := by omega
-        have hc : (0 : ℤ) ≤ (n.choose k : ℤ) := Nat.cast_nonneg _
-        have hcc : (0 : ℤ) ≤ (if (n - k) % 2 = 0 then 2 else 0) := by
-          split <;> norm_num
-        have hF1 : 0 ≤ (-1 : ℤ) ^ (k / 2) * medianEulerCoeff k := ih k hk1
-        have hF2 : 0 ≤ (-1 : ℤ) ^ ((n - k) / 2) * medianEulerCoeff (n - k) :=
-          ih (n - k) hnk1
-        exact mul_nonneg (mul_nonneg hc hcc) (mul_nonneg hF1 hF2)
+        rw [mul_left_comm, me_coeff_riccati, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k hk => ?_
+        obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (Finset.mem_range_succ_iff.mp hk)
+        rw [Nat.add_sub_cancel_left]
+        linear_combination (((k + d).choose k : ℤ) * medianEulerCoeff k *
+          medianEulerCoeff d) * me_sign_factor k d
+      have hnn := Finset.sum_nonneg fun k (hk : k ∈ Finset.range (n + 1)) =>
+        mul_nonneg (mul_nonneg (Nat.cast_nonneg (α := ℤ) (n.choose k))
+          (by rcases neg_one_pow_eq_or ℤ (n - k) with h | h <;> simp [h] :
+            0 ≤ 1 + (-1 : ℤ) ^ (n - k)))
+          (mul_nonneg (ih k (Finset.mem_range.mp hk)) (ih (n - k) (by omega)))
       linarith
 
 -- Consequence: sign of the odd entries of the initial row.
@@ -732,443 +596,93 @@ private theorem me_init_odd_sign (p : ℕ) :
   rw [h1, ← me_init_succ] at h
   exact h
 
--- Scalar congruence mod 3.
-private theorem me_scalar3 (m : ℕ) :
-    (8 * 10 ^ m - 5 * 2 ^ m - 3 ^ (m + 1) + 8 ^ (m + 1) - 3 : ℤ)
-    ≡ 2 [ZMOD 3] := by
-  have b8 : (8 : ℤ) ≡ 2 [ZMOD 3] := by decide
-  have b10 : (10 : ℤ) ≡ 1 [ZMOD 3] := by decide
-  have b5 : (5 : ℤ) ≡ 2 [ZMOD 3] := by decide
-  have b3 : (3 : ℤ) ≡ 0 [ZMOD 3] := by decide
-  have e1 : (8 * 10 ^ m : ℤ) ≡ 2 * 1 ^ m [ZMOD 3] := b8.mul (b10.pow m)
-  have e2 : (5 * 2 ^ m : ℤ) ≡ 2 * 2 ^ m [ZMOD 3] := b5.mul (Int.ModEq.refl _)
-  have e3 : ((3 : ℤ) ^ (m + 1)) ≡ 0 [ZMOD 3] :=
-    Int.modEq_zero_iff_dvd.mpr (dvd_pow_self 3 (Nat.succ_ne_zero m))
-  have e4 : ((8 : ℤ) ^ (m + 1)) ≡ 2 ^ (m + 1) [ZMOD 3] := b8.pow _
-  have e5 : (3 : ℤ) ≡ 0 [ZMOD 3] := b3
-  have s := (((e1.sub e2).sub e3).add e4).sub e5
-  have hrhs : (2 * 1 ^ m - 2 * 2 ^ m - 0 + 2 ^ (m + 1) - 0 : ℤ) = 2 := by
-    rw [one_pow, pow_succ]
-    ring
-  rwa [hrhs] at s
-
-private theorem me_scalar5 (m : ℕ) (hm : 1 ≤ m) :
-    (8 * 10 ^ m - 5 * 2 ^ m - 3 ^ (m + 1) + 8 ^ (m + 1) - 3 : ℤ)
-    ≡ 2 [ZMOD 5] := by
-  have c8 : (8 : ℤ) ≡ 3 [ZMOD 5] := by decide
-  have c5 : (5 : ℤ) ≡ 0 [ZMOD 5] := by decide
-  have c10 : ((10 : ℤ) ^ m) ≡ 0 [ZMOD 5] :=
-    Int.modEq_zero_iff_dvd.mpr (dvd_pow (by norm_num : (5 : ℤ) ∣ 10) (by omega))
-  have e1 : (8 * 10 ^ m : ℤ) ≡ 3 * 0 [ZMOD 5] := c8.mul c10
-  have e2 : (5 * 2 ^ m : ℤ) ≡ 0 * 2 ^ m [ZMOD 5] := c5.mul (Int.ModEq.refl _)
-  have e3 : ((3 : ℤ) ^ (m + 1)) ≡ 3 ^ (m + 1) [ZMOD 5] := Int.ModEq.refl _
-  have e4 : ((8 : ℤ) ^ (m + 1)) ≡ 3 ^ (m + 1) [ZMOD 5] := c8.pow _
-  have e5 : (3 : ℤ) ≡ 3 [ZMOD 5] := Int.ModEq.refl _
-  have s := (((e1.sub e2).sub e3).add e4).sub e5
-  have hrhs : (3 * 0 - 0 * 2 ^ m - 3 ^ (m + 1) + 3 ^ (m + 1) - 3 : ℤ) = -3 := by
-    ring
-  rw [hrhs] at s
-  have hneg : (-3 : ℤ) ≡ 2 [ZMOD 5] := by decide
-  exact s.trans hneg
-
--- Scalar congruence mod 15.
-private theorem me_scalar15 (m : ℕ) (hm : 1 ≤ m) :
-    (8 * 10 ^ m - 5 * 2 ^ m - 3 ^ (m + 1) + 8 ^ (m + 1) - 3 : ℤ)
-    ≡ 2 [ZMOD 15] := by
-  simpa only [show ((3 : ℤ).lcm 5 : ℤ) = 15 by decide] using
-    (Int.modEq_and_modEq_iff_modEq_lcm (m := 3) (n := 5)).mp ⟨me_scalar3 m, me_scalar5 m hm⟩
-
--- Auxiliary: closed form of the full twisted binomial sum.
 open scoped BigOperators in
-private theorem me_full_binom (t : ℕ) :
-    ∑ j ∈ Finset.range (t + 1 + 1),
-      ((t + 1).choose j : ℤ) * 2 ^ (t + 1 - j) * (8 ^ (j + 1) - 3)
-    = 8 * 10 ^ (t + 1) - 3 * 3 ^ (t + 1) := by
-  have e : ∀ j ∈ Finset.range (t + 1 + 1),
-      ((t + 1).choose j : ℤ) * 2 ^ (t + 1 - j) * (8 ^ (j + 1) - 3)
-      = 8 * (8 ^ j * 2 ^ (t + 1 - j) * ((t + 1).choose j : ℤ))
-        - 3 * (1 ^ j * 2 ^ (t + 1 - j) * ((t + 1).choose j : ℤ)) := by
-    intro j _
-    ring
-  rw [Finset.sum_congr rfl e, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    ← Finset.mul_sum, ← add_pow, ← add_pow]
-  norm_num
-
--- The mod-15 closed form for the Euler coefficients.
-open scoped BigOperators in
-private theorem me_coeff_modEq : ∀ m : ℕ, 1 ≤ m →
-    medianEulerCoeff m ≡ (8 : ℤ) ^ (m + 1) - 3 [ZMOD 15] := by
-  intro m
+/-- The initial row mod 15: for every natural number `m`, the entry `medianEulerInitialRow m` is
+congruent to `8 ^ (m + 1) - 3 - 5 * 0 ^ m` modulo `15`. The last term is `0` for `m ≥ 1` and
+corrects the entry at `m = 0`. -/
+private theorem me_init_modEq (m : ℕ) :
+    medianEulerInitialRow m ≡ 8 ^ (m + 1) - 3 - 5 * 0 ^ m [ZMOD 15] := by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
-    intro hm
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
-    have hlin := me_init_linear (t + 1)
-    rw [ite_eq_right (by omega : ¬ (t + 1 = 0))] at hlin
-    rw [Finset.sum_range_succ] at hlin
-    have htop : ((t + 1).choose (t + 1) : ℤ) * medianEulerInitialRow (t + 1)
-        * 2 ^ (t + 1 - (t + 1)) = medianEulerInitialRow (t + 1) := by
-      rw [Nat.choose_self, Nat.cast_one, Nat.sub_self, pow_zero, one_mul, mul_one]
-    rw [htop] at hlin
-    rw [Finset.sum_range_succ'] at hlin
-    have hf0 : ((t + 1).choose 0 : ℤ) * medianEulerInitialRow 0 * 2 ^ (t + 1 - 0)
-        = 0 := by
-      simp [me_init_zero]
-    rw [hf0] at hlin
-    have hterm : ∀ i ∈ Finset.range t,
-        ((t + 1).choose (i + 1) : ℤ) * medianEulerInitialRow (i + 1)
-          * 2 ^ (t + 1 - (i + 1))
-        ≡ ((t + 1).choose (i + 1) : ℤ) * 2 ^ (t + 1 - (i + 1))
-          * (8 ^ (i + 1 + 1) - 3) [ZMOD 15] := by
-      intro i hi
-      rw [Finset.mem_range] at hi
-      have hi1 : 1 ≤ i + 1 := by omega
-      have him : i + 1 < t + 1 := by omega
-      have hih := ih (i + 1) him hi1
-      have ha : medianEulerInitialRow (i + 1) ≡ (8 : ℤ) ^ (i + 1 + 1) - 3
-          [ZMOD 15] := by
-        rw [me_init_succ]
-        exact hih
-      have h2 := ((Int.ModEq.refl ((t + 1).choose (i + 1) : ℤ)).mul ha).mul
-        (Int.ModEq.refl ((2 : ℤ) ^ (t + 1 - (i + 1))))
-      have heq : ((t + 1).choose (i + 1) : ℤ) * (8 ^ (i + 1 + 1) - 3)
-          * 2 ^ (t + 1 - (i + 1))
-          = ((t + 1).choose (i + 1) : ℤ) * 2 ^ (t + 1 - (i + 1))
-            * (8 ^ (i + 1 + 1) - 3) := by
-        ring
-      rwa [heq] at h2
-    have hsum0 := Int.ModEq.sum hterm
-    have hG : (∑ i ∈ Finset.range t, ((t + 1).choose (i + 1) : ℤ)
-          * 2 ^ (t + 1 - (i + 1)) * (8 ^ (i + 1 + 1) - 3))
-        = 8 * 10 ^ (t + 1) - 3 * 3 ^ (t + 1) - 2 ^ (t + 1) * 5
-          - (8 ^ (t + 1 + 1) - 3) := by
-      have hfull := me_full_binom t
-      have hp0 : (∑ j ∈ Finset.range (t + 1), ((t + 1).choose j : ℤ)
-            * 2 ^ (t + 1 - j) * (8 ^ (j + 1) - 3))
-          = (∑ i ∈ Finset.range t, ((t + 1).choose (i + 1) : ℤ)
-              * 2 ^ (t + 1 - (i + 1)) * (8 ^ (i + 1 + 1) - 3))
-            + ((t + 1).choose 0 : ℤ) * 2 ^ (t + 1 - 0) * (8 ^ (0 + 1) - 3) :=
-        Finset.sum_range_succ' _ _
-      have hpT : (∑ j ∈ Finset.range (t + 1 + 1), ((t + 1).choose j : ℤ)
-            * 2 ^ (t + 1 - j) * (8 ^ (j + 1) - 3))
-          = (∑ j ∈ Finset.range (t + 1), ((t + 1).choose j : ℤ)
-              * 2 ^ (t + 1 - j) * (8 ^ (j + 1) - 3))
-            + ((t + 1).choose (t + 1) : ℤ) * 2 ^ (t + 1 - (t + 1))
-              * (8 ^ (t + 1 + 1) - 3) :=
-        Finset.sum_range_succ _ _
-      have hg0 : ((t + 1).choose 0 : ℤ) * 2 ^ (t + 1 - 0) * (8 ^ (0 + 1) - 3)
-          = 2 ^ (t + 1) * 5 := by
-        have e83 : (8 : ℤ) ^ (0 + 1) - 3 = 5 := by norm_num
-        rw [Nat.choose_zero_right, Nat.cast_one, one_mul, e83, Nat.sub_zero]
-      have hgT : ((t + 1).choose (t + 1) : ℤ) * 2 ^ (t + 1 - (t + 1))
-          * (8 ^ (t + 1 + 1) - 3) = 8 ^ (t + 1 + 1) - 3 := by
-        rw [Nat.choose_self, Nat.cast_one, Nat.sub_self, pow_zero, one_mul,
-          one_mul]
-      rw [hpT, hp0] at hfull
-      linear_combination hfull - hg0 - hgT
-    rw [hG] at hsum0
-    have hStep1 : (2 * medianEulerInitialRow (t + 1))
-        ≡ 2 - (8 * 10 ^ (t + 1) - 3 * 3 ^ (t + 1) - 2 ^ (t + 1) * 5
-          - (8 ^ (t + 1 + 1) - 3)) [ZMOD 15] := by
-      have heq : 2 * medianEulerInitialRow (t + 1)
-          = 2 - (∑ i ∈ Finset.range t, ((t + 1).choose (i + 1) : ℤ)
-            * medianEulerInitialRow (i + 1) * 2 ^ (t + 1 - (i + 1))) := by
-        linear_combination hlin
-      rw [heq]
-      exact (Int.ModEq.refl 2).sub hsum0
-    have hStep2 : (2 - (8 * 10 ^ (t + 1) - 3 * 3 ^ (t + 1) - 2 ^ (t + 1) * 5
-          - (8 ^ (t + 1 + 1) - 3)) : ℤ)
-        ≡ 2 * (8 ^ (t + 1 + 1) - 3) [ZMOD 15] := by
-      have hscalar' : (8 * 10 ^ (t + 1) - 5 * 2 ^ (t + 1) - 3 * 3 ^ (t + 1)
-          + 8 ^ (t + 1 + 1) - 3 : ℤ) ≡ 2 [ZMOD 15] := by
-        have hscalar := me_scalar15 (t + 1) (by omega)
-        have hp3 : (3 : ℤ) ^ (t + 1 + 1) = 3 * 3 ^ (t + 1) := pow_succ' _ _
-        rwa [hp3] at hscalar
-      have h0 : ((8 * 10 ^ (t + 1) - 5 * 2 ^ (t + 1) - 3 * 3 ^ (t + 1)
-          + 8 ^ (t + 1 + 1) - 3) - 2 : ℤ) ≡ 0 [ZMOD 15] := by
-        simpa using hscalar'.sub (Int.ModEq.refl 2)
-      have hfin := (Int.ModEq.refl (2 * (8 ^ (t + 1 + 1) - 3))).sub h0
-      rw [sub_zero] at hfin
-      have hring : (2 - (8 * 10 ^ (t + 1) - 3 * 3 ^ (t + 1) - 2 ^ (t + 1) * 5
-          - (8 ^ (t + 1 + 1) - 3)) : ℤ)
-          = 2 * (8 ^ (t + 1 + 1) - 3)
-            - ((8 * 10 ^ (t + 1) - 5 * 2 ^ (t + 1) - 3 * 3 ^ (t + 1)
-              + 8 ^ (t + 1 + 1) - 3) - 2) := by
-        ring
-      rw [hring]
-      exact hfin
-    have h2a := hStep1.trans hStep2
-    have hcancel := Int.ModEq.cancel_left_div_gcd (show (0 : ℤ) < 15 by norm_num)
-      h2a
-    have hgcd : (15 : ℤ) / Int.gcd 15 2 = 15 := by decide
-    rw [hgcd] at hcancel
-    rw [me_init_succ] at hcancel
-    exact hcancel
+    cases m with
+    | zero => decide
+    | succ m =>
+      have hlin := me_init_linear (m + 1)
+      have hsum := Int.ModEq.sum fun i hi =>
+        ((ih i (Finset.mem_range.mp hi)).mul_left ((m + 1).choose i : ℤ)).mul_right
+          (2 ^ (m + 1 - i))
+      have hfull : ∑ i ∈ Finset.range (m + 1 + 1),
+          ((m + 1).choose i : ℤ) * (8 ^ (i + 1) - 3 - 5 * 0 ^ i) * 2 ^ (m + 1 - i)
+          = 8 * (8 + 2) ^ (m + 1) - 3 * (1 + 2) ^ (m + 1) - 5 * (0 + 2) ^ (m + 1) := by
+        simp only [add_pow, Finset.mul_sum, ← Finset.sum_sub_distrib, one_pow]
+        exact Finset.sum_congr rfl fun i _ => by ring
+      rw [Finset.sum_range_succ] at hlin hfull
+      have h103 := (by decide : 10 ≡ 1 [ZMOD 3]).pow m
+      have h83 := (by decide : 8 ≡ 2 [ZMOD 3]).pow m
+      have h85 := (by decide : 8 ≡ 3 [ZMOD 5]).pow m
+      norm_num at hlin hfull h103 ⊢
+      simp only [Int.modEq_iff_dvd] at *
+      omega
 
--- Scalar congruence mod 3: both sides vanish for `n ≥ 1`.
-private theorem me_seidel_scalar3 (n : ℕ) (hn : 1 ≤ n) :
-    (8 ^ (n + 2) * 9 ^ n - 3 * 2 ^ n : ℤ) ≡ ((-3 : ℤ)) ^ n [ZMOD 3] := by
-  have hA0 : ((8 : ℤ) ^ (n + 2) * 9 ^ n) ≡ 0 [ZMOD 3] := by
-    have h9 : ((9 : ℤ) ^ n) ≡ 0 [ZMOD 3] :=
-      Int.modEq_zero_iff_dvd.mpr (dvd_pow (by norm_num : (3 : ℤ) ∣ 9) (by omega))
-    have h := (Int.ModEq.refl ((8 : ℤ) ^ (n + 2))).mul h9
-    simpa using h
-  have hB0 : ((3 : ℤ) * 2 ^ n) ≡ 0 [ZMOD 3] := by
-    have h := (by decide : (3 : ℤ) ≡ 0 [ZMOD 3]).mul
-      (Int.ModEq.refl ((2 : ℤ) ^ n))
-    simpa using h
-  have hLHS0 : ((8 : ℤ) ^ (n + 2) * 9 ^ n - 3 * 2 ^ n) ≡ 0 [ZMOD 3] := by
-    have h := hA0.sub hB0
-    simpa using h
-  have hRHS0 : (((-3 : ℤ)) ^ n) ≡ 0 [ZMOD 3] :=
-    Int.modEq_zero_iff_dvd.mpr (dvd_pow (by norm_num : (3 : ℤ) ∣ -3) (by omega))
-  exact hLHS0.trans hRHS0.symm
-
--- Scalar congruence mod 5: both sides equal `2 ^ n`.
-private theorem me_seidel_scalar5 (n : ℕ) :
-    (8 ^ (n + 2) * 9 ^ n - 3 * 2 ^ n : ℤ) ≡ ((-3 : ℤ)) ^ n [ZMOD 5] := by
-  have e4 : ((3 : ℤ) ^ (n + 2) * 4 ^ n) = 9 * 12 ^ n := by
-    have h1 : (3 : ℤ) ^ (n + 2) = 9 * 3 ^ n := by
-      rw [pow_add, pow_two]
+/-- The Seidel entry mod 15: for every natural number `n`, the entry in position `(n + 1, n)` of
+the Euler–Seidel matrix of `medianEulerInitialRow` is congruent to `(-3) ^ n` modulo `15`. -/
+private theorem me_seidel_modEq (n : ℕ) :
+    eulerSeidelMatrix medianEulerInitialRow (n + 1) n ≡ (-3) ^ n [ZMOD 15] := by
+  have h (k : ℕ) : ∀ n, eulerSeidelMatrix medianEulerInitialRow (n + 1) k
+      ≡ 8 ^ (n + 2) * 9 ^ k - 3 * 2 ^ k [ZMOD 15] := by
+    induction k with
+    | zero => exact fun n => by simpa [eulerSeidelMatrix] using me_init_modEq (n + 1)
+    | succ k ih =>
+      intro n
+      rw [eulerSeidelMatrix]
+      convert (ih n).add (ih (n + 1)) using 1
       ring
-    have h2 : ((9 * 3 ^ n) * 4 ^ n : ℤ) = 9 * ((3 * 4) ^ n) := by
-      rw [mul_pow]
-      ring
-    have h34 : (3 : ℤ) * 4 = 12 := by norm_num
-    rw [h1, h2, h34]
-  have hA : ((8 : ℤ) ^ (n + 2) * 9 ^ n) ≡ 4 * 2 ^ n [ZMOD 5] := by
-    have e1 : ((8 : ℤ) ^ (n + 2)) ≡ 3 ^ (n + 2) [ZMOD 5] :=
-      (by decide : (8 : ℤ) ≡ 3 [ZMOD 5]).pow _
-    have e2 : ((9 : ℤ) ^ n) ≡ 4 ^ n [ZMOD 5] :=
-      (by decide : (9 : ℤ) ≡ 4 [ZMOD 5]).pow _
-    have e3 := e1.mul e2
-    rw [e4] at e3
-    have e5 : ((9 : ℤ) * 12 ^ n) ≡ 4 * 2 ^ n [ZMOD 5] :=
-      (by decide : (9 : ℤ) ≡ 4 [ZMOD 5]).mul
-        ((by decide : (12 : ℤ) ≡ 2 [ZMOD 5]).pow n)
-    exact e3.trans e5
-  have hLHS : ((8 : ℤ) ^ (n + 2) * 9 ^ n - 3 * 2 ^ n) ≡ 2 ^ n [ZMOD 5] := by
-    have hsub := hA.sub
-      ((by decide : (3 : ℤ) ≡ 3 [ZMOD 5]).mul (Int.ModEq.refl ((2 : ℤ) ^ n)))
-    have hrr : ((4 * 2 ^ n - 3 * 2 ^ n : ℤ)) = 2 ^ n := by ring
-    rwa [hrr] at hsub
-  have hRHS : (((-3 : ℤ)) ^ n) ≡ 2 ^ n [ZMOD 5] :=
-    (by decide : (-3 : ℤ) ≡ 2 [ZMOD 5]).pow n
-  exact hLHS.trans hRHS.symm
+  have h72 := (by decide : 8 * 9 ≡ -3 [ZMOD 15]).pow n
+  have h2 := (by decide : -3 ≡ 2 [ZMOD 5]).pow n
+  have hn := h n n
+  rw [pow_add, mul_right_comm, ← mul_pow] at hn
+  simp only [Int.modEq_iff_dvd] at *
+  omega
 
--- Scalar congruence mod 15.
-private theorem me_seidel_scalar15 (n : ℕ) (hn : 1 ≤ n) :
-    (8 ^ (n + 2) * 9 ^ n - 3 * 2 ^ n : ℤ) ≡ ((-3 : ℤ)) ^ n [ZMOD 15] := by
-  simpa only [show ((3 : ℤ).lcm 5 : ℤ) = 15 by decide] using
-    (Int.modEq_and_modEq_iff_modEq_lcm (m := 3) (n := 5)).mp
-      ⟨me_seidel_scalar3 n hn, me_seidel_scalar5 n⟩
+/-- Signs above the diagonal on odd antidiagonals: for all natural numbers `p`, `j` and `d` with
+`j + d = p`, the entry in position `(j, j + 2 * d + 1)` of the Euler–Seidel matrix of
+`medianEulerInitialRow` has nonnegative product with `(-1) ^ p`. -/
+private theorem me_seidel_sign (p : ℕ) : ∀ j d : ℕ, j + d = p →
+    0 ≤ (-1 : ℤ) ^ p * eulerSeidelMatrix medianEulerInitialRow j (j + 2 * d + 1) := by
+  induction p using Nat.strong_induction_on with
+  | _ p ih =>
+    -- Signs on the antidiagonal `2 * p`, by induction from the diagonal entry, which is `0`.
+    have hEv : ∀ d j : ℕ, j + d = p →
+        (-1 : ℤ) ^ p * eulerSeidelMatrix medianEulerInitialRow j (j + 2 * d) ≤ 0 := by
+      intro d
+      induction d with
+      | zero => exact fun j _ => by simp [me_seidel_diag_zero]
+      | succ d ihd =>
+        rintro j rfl
+        have h1 := ih (j + d) (by omega) j d rfl
+        have h2 := ihd (j + 1) (by omega)
+        rw [show j + 1 + 2 * d = j + 2 * d + 1 by omega] at h2
+        rw [show j + 2 * (d + 1) = j + 2 * d + 1 + 1 by omega, eulerSeidelMatrix, mul_add]
+        rw [← add_assoc, pow_succ] at h2 ⊢
+        linarith
+    intro j
+    induction j with
+    | zero =>
+      rintro d rfl
+      rw [me_seidel_antisymm_inst]
+      simpa [eulerSeidelMatrix, pow_succ, pow_mul] using me_init_odd_sign d
+    | succ j ihj =>
+      intro d hd
+      have h1 := ihj (d + 1) (by omega)
+      have h2 := hEv (d + 1) j (by omega)
+      rw [show j + 2 * (d + 1) = j + 1 + 2 * d + 1 by omega] at h1 h2
+      rw [eulerSeidelMatrix, mul_add] at h1
+      linarith
 
--- The Seidel entry mod 15.
-open scoped BigOperators in
-private theorem me_seidel_modEq (n : ℕ) (hn : 1 ≤ n) :
-    eulerSeidelMatrix medianEulerInitialRow (n + 1) n
-    ≡ ((-3 : ℤ)) ^ n [ZMOD 15] := by
-  have hclosed := eulerSeidelMatrix_eq_sum medianEulerInitialRow (n + 1) n
-  simp only [nsmul_eq_mul] at hclosed
-  have hterm : ∀ i ∈ Finset.range (n + 1),
-      ((n.choose i : ℤ)) * medianEulerInitialRow (n + 1 + i)
-      ≡ ((n.choose i : ℤ)) * (8 ^ (n + 1 + i + 1) - 3) [ZMOD 15] := by
-    intro i hi
-    have hi1 : 1 ≤ n + 1 + i := by omega
-    have hih := me_coeff_modEq (n + 1 + i) hi1
-    have he : n + 1 + i = (n + i) + 1 := by omega
-    rw [he] at hih ⊢
-    have ha : medianEulerInitialRow ((n + i) + 1)
-        ≡ (8 : ℤ) ^ (((n + i) + 1) + 1) - 3 [ZMOD 15] := by
-      rw [me_init_succ]
-      exact hih
-    exact (Int.ModEq.refl _).mul ha
-  have hsum := Int.ModEq.sum hterm
-  have hSeq : eulerSeidelMatrix medianEulerInitialRow (n + 1) n
-      ≡ (∑ i ∈ Finset.range (n + 1),
-        ((n.choose i : ℤ)) * (8 ^ (n + 1 + i + 1) - 3)) [ZMOD 15] := by
-    rw [hclosed]
-    exact hsum
-  have hC : (∑ i ∈ Finset.range (n + 1), ((n.choose i : ℤ))) = 2 ^ n := by
-    exact_mod_cast Nat.sum_range_choose n
-  have hclosed2 : (∑ i ∈ Finset.range (n + 1),
-        ((n.choose i : ℤ)) * (8 ^ (n + 1 + i + 1) - 3))
-      = 8 ^ (n + 2) * 9 ^ n - 3 * 2 ^ n := by
-    have e : ∀ i ∈ Finset.range (n + 1),
-        ((n.choose i : ℤ)) * (8 ^ (n + 1 + i + 1) - 3)
-        = 8 ^ (n + 2) * (8 ^ i * 1 ^ (n - i) * ((n.choose i : ℤ)))
-          - 3 * ((n.choose i : ℤ)) := by
-      intro i _
-      have hexp : n + 1 + i + 1 = (n + 2) + i := by omega
-      rw [hexp, pow_add]
-      ring
-    rw [Finset.sum_congr rfl e, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    have bp := add_pow (8 : ℤ) 1 n
-    rw [← bp]
-    have hC3 : (∑ i ∈ Finset.range (n + 1), 3 * ((n.choose i : ℤ)))
-        = 3 * 2 ^ n := by
-      rw [← Finset.mul_sum, hC]
-    rw [hC3]
-    norm_num
-  rw [hclosed2] at hSeq
-  have hscalar := me_seidel_scalar15 n hn
-  exact hSeq.trans hscalar
-
--- Auxiliary: diagonal entries of an antisymmetric Seidel matrix vanish.
-private theorem me_diag_zero (a : ℕ → ℤ)
-    (hA : ∀ n k : ℕ, eulerSeidelMatrix a n k
-      = (-1 : ℤ) ^ (n + k + 1) * eulerSeidelMatrix a k n)
-    (r : ℕ) : eulerSeidelMatrix a r r = 0 := by
-  have h := hA r r
-  have he : (-1 : ℤ) ^ (r + r + 1) = -1 := Odd.neg_one_pow ⟨r, by omega⟩
-  rw [he] at h
-  linarith
-
--- Step `Ev`: descending along the even antidiagonal, using `Q` one level down.
-private theorem me_ev_step (a : ℕ → ℤ) (p j : ℕ) (hp : 1 ≤ p)
-    (hjp : j + 1 ≤ p)
-    (hQprev : ∀ j' k' : ℕ, j' + k' = 2 * (p - 1) + 1 → j' ≤ p - 1 →
-      0 ≤ (-1 : ℤ) ^ (p - 1) * eulerSeidelMatrix a j' k')
-    (hnext : 0 ≤ (-1 : ℤ) ^ (p + 1) *
-      eulerSeidelMatrix a (j + 1) (2 * p - (j + 1))) :
-    0 ≤ (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a j (2 * p - j) := by
-  have eK : (2 * p - j - 1) + 1 = 2 * p - j := by omega
-  have hdef : eulerSeidelMatrix a j (2 * p - j)
-      = eulerSeidelMatrix a j (2 * p - j - 1)
-        + eulerSeidelMatrix a (j + 1) (2 * p - j - 1) := by
-    have hrfl : eulerSeidelMatrix a j ((2 * p - j - 1) + 1)
-        = eulerSeidelMatrix a j (2 * p - j - 1)
-          + eulerSeidelMatrix a (j + 1) (2 * p - j - 1) := rfl
-    rwa [eK] at hrfl
-  have hpp : (-1 : ℤ) ^ (p + 1) = (-1 : ℤ) ^ (p - 1) := by
-    have e : p + 1 = (p - 1) + 2 := by omega
-    rw [e, pow_add, pow_two]
-    ring
-  have hQterm : 0 ≤ (-1 : ℤ) ^ (p + 1) *
-      eulerSeidelMatrix a j (2 * p - j - 1) := by
-    have h1 : j + (2 * p - j - 1) = 2 * (p - 1) + 1 := by omega
-    have h2 : j ≤ p - 1 := by omega
-    have h3 := hQprev j (2 * p - j - 1) h1 h2
-    rwa [← hpp] at h3
-  have eK2 : 2 * p - (j + 1) = 2 * p - j - 1 := by omega
-  rw [eK2] at hnext
-  have key : (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a j (2 * p - j)
-      = (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a j (2 * p - j - 1)
-        + (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a (j + 1) (2 * p - j - 1) := by
-    rw [← mul_add, ← hdef]
-  rw [key]
-  exact add_nonneg hQterm hnext
-
--- Step `Q`: ascending along the odd antidiagonal, using `Ev` at the same level.
-private theorem me_q_step (a : ℕ → ℤ) (p j : ℕ) (hjp : j + 1 ≤ p)
-    (hEv : ∀ j' k' : ℕ, j' + k' = 2 * p → j' ≤ p →
-      0 ≤ (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a j' k')
-    (hprev : 0 ≤ (-1 : ℤ) ^ p * eulerSeidelMatrix a j (2 * p + 1 - j)) :
-    0 ≤ (-1 : ℤ) ^ p * eulerSeidelMatrix a (j + 1) (2 * p + 1 - (j + 1)) := by
-  have eK' : 2 * p + 1 - (j + 1) + 1 = 2 * p + 1 - j := by omega
-  have hdef : eulerSeidelMatrix a j (2 * p + 1 - j)
-      = eulerSeidelMatrix a j (2 * p + 1 - (j + 1))
-        + eulerSeidelMatrix a (j + 1) (2 * p + 1 - (j + 1)) := by
-    have hrfl : eulerSeidelMatrix a j ((2 * p + 1 - (j + 1)) + 1)
-        = eulerSeidelMatrix a j (2 * p + 1 - (j + 1))
-          + eulerSeidelMatrix a (j + 1) (2 * p + 1 - (j + 1)) := rfl
-    rwa [eK'] at hrfl
-  have hevT := hEv j (2 * p + 1 - (j + 1)) (by omega) (by omega)
-  have hps : (-1 : ℤ) ^ (p + 1) = (-1 : ℤ) ^ p * (-1) := pow_succ _ _
-  have key : (-1 : ℤ) ^ p * eulerSeidelMatrix a (j + 1) (2 * p + 1 - (j + 1))
-      = (-1 : ℤ) ^ p * eulerSeidelMatrix a j (2 * p + 1 - j)
-        + (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a j (2 * p + 1 - (j + 1)) := by
-    rw [hps]
-    linear_combination (-(-1 : ℤ) ^ p) * hdef
-  rw [key]
-  exact add_nonneg hprev hevT
-
--- General: sign of median entries of an antisymmetric Euler–Seidel matrix.
-private theorem me_seidel_median_sign_aux (a : ℕ → ℤ)
-    (hA : ∀ n k : ℕ, eulerSeidelMatrix a n k
-      = (-1 : ℤ) ^ (n + k + 1) * eulerSeidelMatrix a k n)
-    (hB : ∀ p : ℕ, 0 ≤ (-1 : ℤ) ^ p * a (2 * p + 1))
-    (n : ℕ) : 0 ≤ (-1 : ℤ) ^ n * eulerSeidelMatrix a (n + 1) n := by
-  have hdiag : ∀ r : ℕ, eulerSeidelMatrix a r r = 0 :=
-    fun r => me_diag_zero a hA r
-  have hQall : ∀ p : ℕ, ∀ j k : ℕ, j + k = 2 * p + 1 → j ≤ p →
-      0 ≤ (-1 : ℤ) ^ p * eulerSeidelMatrix a j k := by
-    intro p
-    induction p using Nat.strong_induction_on with
-    | _ p ih =>
-      have hEv1 : ∀ d : ℕ, d ≤ p →
-          0 ≤ (-1 : ℤ) ^ (p + 1) *
-            eulerSeidelMatrix a (p - d) (2 * p - (p - d)) := by
-        intro d
-        induction d with
-        | zero =>
-          intro _
-          have e0 : 2 * p - (p - 0) = p := by omega
-          rw [e0, Nat.sub_zero, hdiag]
-          simp
-        | succ d ihd =>
-          intro hd
-          have hp : 1 ≤ p := by omega
-          have hprev := ihd (by omega : d ≤ p)
-          have eJ : p - (d + 1) + 1 = p - d := by omega
-          have hnext : 0 ≤ (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a
-              (p - (d + 1) + 1) (2 * p - (p - (d + 1) + 1)) := by
-            rw [← eJ] at hprev
-            exact hprev
-          have hjp : p - (d + 1) + 1 ≤ p := by omega
-          have hQprev : ∀ j' k' : ℕ, j' + k' = 2 * (p - 1) + 1 → j' ≤ p - 1 →
-              0 ≤ (-1 : ℤ) ^ (p - 1) * eulerSeidelMatrix a j' k' := by
-            intro j' k' h1 h2
-            exact ih (p - 1) (by omega) j' k' h1 h2
-          exact me_ev_step a p (p - (d + 1)) hp hjp hQprev hnext
-      have hEv2 : ∀ j k : ℕ, j + k = 2 * p → j ≤ p →
-          0 ≤ (-1 : ℤ) ^ (p + 1) * eulerSeidelMatrix a j k := by
-        intro j k hjk hjp
-        have hk : k = 2 * p - j := by omega
-        rw [hk]
-        have h := hEv1 (p - j) (by omega)
-        have e1 : p - (p - j) = j := by omega
-        rw [e1] at h
-        exact h
-      have hQ1 : ∀ j : ℕ, j ≤ p →
-          0 ≤ (-1 : ℤ) ^ p * eulerSeidelMatrix a j (2 * p + 1 - j) := by
-        intro j
-        induction j with
-        | zero =>
-          intro _
-          have e0 : 2 * p + 1 - 0 = 2 * p + 1 := Nat.sub_zero _
-          rw [e0]
-          have hS0 := hA 0 (2 * p + 1)
-          have hS00 : eulerSeidelMatrix a (2 * p + 1) 0 = a (2 * p + 1) := rfl
-          have eexp : 0 + (2 * p + 1) + 1 = 2 * p + 2 := by omega
-          rw [eexp] at hS0
-          have hev : (-1 : ℤ) ^ (2 * p + 2) = 1 :=
-            Even.neg_one_pow ⟨p + 1, by omega⟩
-          rw [hev, hS00, one_mul] at hS0
-          rw [hS0]
-          exact hB p
-        | succ j ihj =>
-          intro hj
-          have hprev := ihj (by omega : j ≤ p)
-          exact me_q_step a p j hj hEv2 hprev
-      intro j k hjk hjp
-      have hk : k = 2 * p + 1 - j := by omega
-      rw [hk]
-      exact hQ1 j hjp
-  have hQ := hQall n n (n + 1) (by omega) (le_refl n)
-  have hdef : eulerSeidelMatrix a n (n + 1)
-      = eulerSeidelMatrix a n n + eulerSeidelMatrix a (n + 1) n := rfl
-  have heq : eulerSeidelMatrix a (n + 1) n
-      = eulerSeidelMatrix a n (n + 1) - eulerSeidelMatrix a n n := by
-    linear_combination -hdef
-  rw [heq, hdiag n, sub_zero]
-  exact hQ
-
--- Instance for the median Euler initial row.
+-- Sign of the median entries.
 private theorem me_median_sign (n : ℕ) :
-    0 ≤ (-1 : ℤ) ^ n * eulerSeidelMatrix medianEulerInitialRow (n + 1) n :=
-  me_seidel_median_sign_aux medianEulerInitialRow me_seidel_antisymm_inst
-    me_init_odd_sign n
+    0 ≤ (-1 : ℤ) ^ n * eulerSeidelMatrix medianEulerInitialRow (n + 1) n := by
+  simpa [eulerSeidelMatrix, me_seidel_diag_zero] using me_seidel_sign n n 0 rfl
 
 @[expose] public section
 
@@ -1192,7 +706,7 @@ public theorem medianEulerNumber_div_three_and_modFive {n : ℕ} (hn : 1 ≤ n) 
     rwa [hR]
   have h3n : ((-1 : ℤ) ^ n * eulerSeidelMatrix medianEulerInitialRow (n + 1) n)
       ≡ 3 ^ n [ZMOD 15] := by
-    have hmul := (Int.ModEq.refl ((-1 : ℤ) ^ n)).mul (me_seidel_modEq n hn)
+    have hmul := (Int.ModEq.refl ((-1 : ℤ) ^ n)).mul (me_seidel_modEq n)
     have heq : ((-1 : ℤ) ^ n * (-3) ^ n) = 3 ^ n := by
       rw [← mul_pow, show (-1 : ℤ) * (-3) = 3 from by norm_num]
     rwa [heq] at hmul

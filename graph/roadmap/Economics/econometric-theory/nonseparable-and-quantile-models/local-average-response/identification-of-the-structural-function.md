@@ -1,8 +1,8 @@
 # Identification of a monotone nonseparable function with an endogenous regressor
 
-In the model of the [local average response](local-average-response.md), suppose:
+Consider an observed outcome $y$, an observed, continuously distributed regressor $x$, an observed vector $z$, and a vector of unobservables $\varepsilon$ that may depend on $x$. Suppose:
 
-1. there is a real function $\Upsilon$, not necessarily known, such that $y = m(x, e)$ with $e = \Upsilon(\varepsilon)$;
+1. there are a function $m$ of the regressor and a scalar index $e$, and a real function $\Upsilon$, not necessarily known, such that $y = m(x, e)$ with $e = \Upsilon(\varepsilon)$;
 2. for every $x$, $m(x, e)$ is strictly increasing in $e$;
 3. for some value $\bar x$ and all $e$, $m(\bar x, e) = e$;
 4. for every value $\tilde x$ there are values $\tilde z, \tilde z'$ of $z$ with $f(e \mid \tilde x, \tilde z) = f(e \mid \bar x, \tilde z')$;
@@ -16,7 +16,7 @@ $$
 
 ## Depends on
 
-- [Local average response in a nonseparable model with an endogenous regressor](local-average-response.md)
+None: the statement uses only conditional distribution functions and densities, introduced above.
 
 ## Proof depends on
 

@@ -22,16 +22,20 @@ example {X Y S : Scheme} (p : X ⟶ S) (q : Y ⟶ S) (f : X ⟶ Y) (w : f ≫ q 
     [IsLocallyNoetherian S] [LocallyOfFiniteType p] [LocallyOfFiniteType q] [Flat p]
     (H : ∀ s : S, Flat (pullback.map p (S.fromSpecResidueField s) q
       (S.fromSpecResidueField s) f (𝟙 _) (𝟙 _) (by simp [w]) (by simp))) :
-    Flat f :=
-  (Flat.iff_forall_flat_fiberMap f p q w).mpr H
+    Flat f := by
+  have := LocallyOfFiniteType.isLocallyNoetherian p
+  have := LocallyOfFiniteType.isLocallyNoetherian q
+  exact (Flat.iff_forall_flat_fiberMap f p q w).mpr H
 
 /-- The restriction of a flat morphism to the fibres over a point of the base is flat. -/
 example {X Y S : Scheme} (p : X ⟶ S) (q : Y ⟶ S) (f : X ⟶ Y) (w : f ≫ q = p)
     [IsLocallyNoetherian S] [LocallyOfFiniteType p] [LocallyOfFiniteType q] [Flat p] [Flat f]
     (s : S) :
     Flat (pullback.map p (S.fromSpecResidueField s) q (S.fromSpecResidueField s) f (𝟙 _) (𝟙 _)
-      (by simp [w]) (by simp)) :=
-  (Flat.iff_forall_flat_fiberMap f p q w).mp inferInstance s
+      (by simp [w]) (by simp)) := by
+  have := LocallyOfFiniteType.isLocallyNoetherian p
+  have := LocallyOfFiniteType.isLocallyNoetherian q
+  exact (Flat.iff_forall_flat_fiberMap f p q w).mp inferInstance s
 
 /-- The local ring of a fibre at a point is the quotient of the local ring of the source by the
 image of the maximal ideal of the base. -/

@@ -8,7 +8,8 @@ Polynomial completeness of the quotient means every operation on $D_i/\sigma$ is
 
 ## Depends on
 
-- [Cycle-consistent, linked and irreducible CSP instances](cycle-consistent-linked-irreducible-instances.md)
+- [Cycle Consistent](cycle-consistent.md)
+- [Irreducible](irreducible.md)
 - [Zhuk's centers, polynomially complete algebras and linear quotients](zhuk-centers-polynomially-complete-linear-algebras.md)
 - [Absorbing and binary absorbing subuniverses of a finite algebra](absorbing-and-binary-absorbing-subuniverses.md)
 

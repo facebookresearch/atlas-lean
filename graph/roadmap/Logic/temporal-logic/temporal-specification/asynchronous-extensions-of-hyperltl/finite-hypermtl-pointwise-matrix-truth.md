@@ -8,14 +8,6 @@ For any $t\in\mathbb R_{\ge 0}$, define $(T,t)\models^\Pi\psi$ recursively as fo
 
 For either until operator, the candidate times are $u\in E$ with $u>t$ and $u-t\in I$. For either since operator, they are $u\in E$ with $u<t$ and $t-u\in I$. For each candidate $u$, the intervening times are the members of $E$ strictly between $t$ and $u$. The formula $\alpha\,\mathsf U_I\,\beta$ or $\alpha\,\mathsf S_I\,\beta$ holds exactly when some candidate satisfies $\beta$ and every intervening time for that candidate satisfies $\alpha$. The formula $\alpha\,\widetilde{\mathsf U}_I\,\beta$ or $\alpha\,\widetilde{\mathsf S}_I\,\beta$ holds exactly when each candidate either satisfies $\beta$ itself or has an intervening time satisfying $\alpha$. All operand evaluations use the same $T$ and $\Pi$. These matrix clauses apply in both the asynchronous and synchronous semantics; the modes differ in which traces the quantifiers may assign.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H.-M. Ho, R. Zhou, and T. M. Jones, "On Verifying Timed Hyperproperties", TIME (2019), LIPIcs 147, article 20, doi:10.4230/LIPIcs.TIME.2019.20, §2: timed words (pp. 20:4–5), MTL literals and temporal duals (pp. 20:5–6), trace assignments and asynchronous satisfaction (pp. 20:6–7), and synchronous semantics (p. 20:8).

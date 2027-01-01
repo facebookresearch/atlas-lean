@@ -17,6 +17,7 @@ import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.Group
+import MathlibExt.Combinatorics.Enumerative.ZagierCyclicPermutationProduct
 
 /-!
 # Counting reduced unicellular hypermonopoles with a cyclic vertex permutation
@@ -48,43 +49,7 @@ open Polynomial
 section Helpers
 
 open Equiv.Perm
-
-private theorem cycleCount_eq_cycleType {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    cycleQuotientCount σ = Multiset.card σ.cycleType + (n - σ.cycleType.sum) := by
-  rw [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints, Fintype.card_fin]
-
-private theorem cycleCount_conj {n : ℕ} (g σ : Equiv.Perm (Fin n)) :
-    cycleQuotientCount (g * σ * g⁻¹) = cycleQuotientCount σ := by
-  rw [cycleCount_eq_cycleType, cycleCount_eq_cycleType, Equiv.Perm.cycleType_conj]
-
-private theorem cycleCount_fin_zero (σ : Equiv.Perm (Fin 0)) : cycleQuotientCount σ = 0 := by
-  rw [cycleQuotientCount]
-  exact Nat.card_of_isEmpty
-
-/-- A permutation with exactly one cycle has the cycle type of `finRotate n`. -/
-private theorem cycleType_eq_of_cycleCount_eq_one {n : ℕ} (σ : Equiv.Perm (Fin n))
-    (hσ : cycleQuotientCount σ = 1) : σ.cycleType = (finRotate n).cycleType := by
-  match n, σ, hσ with
-  | 0, σ, hσ =>
-    rw [cycleCount_fin_zero] at hσ
-    exact absurd hσ zero_ne_one
-  | 1, σ, _ =>
-    congr 1
-    exact Subsingleton.elim _ _
-  | m + 2, σ, hσ =>
-    rw [cycleCount_eq_cycleType] at hσ
-    have hsum : σ.cycleType.sum ≤ m + 2 := by
-      simpa only [Fintype.card_fin] using σ.sum_cycleType_le
-    have hcard : Multiset.card σ.cycleType = 1 := by
-      have hne : Multiset.card σ.cycleType ≠ 0 := by
-        intro h0
-        rw [h0, Multiset.card_eq_zero.mp h0, Multiset.sum_zero] at hσ
-        omega
-      omega
-    obtain ⟨r, hr⟩ := Multiset.card_eq_one.mp hcard
-    rw [hr, Multiset.sum_singleton] at hsum hσ
-    rw [Multiset.card_singleton] at hσ
-    rw [hr, cycleType_finRotate, show r = m + 2 by omega]
+open card_unicellular_hypermonopoles_finRotate (cycleCount_eq_cycleType cycleCount_conj)
 
 /-- The number of permutations `α` fixing `S` pointwise such that `α⁻¹ * σ` has one cycle and
 `α` has `k` cycles. -/
@@ -118,7 +83,7 @@ private theorem fixCount_empty {n : ℕ} (σ : Equiv.Perm (Fin n))
     (hσ : cycleQuotientCount σ = 1) (k : ℕ) :
     fixCount σ k ∅ = cyclicProductNumber n k := by
   obtain ⟨g, hg⟩ := isConj_iff.mp
-    (Equiv.Perm.isConj_iff_cycleType_eq.mpr (cycleType_eq_of_cycleCount_eq_one σ hσ).symm)
+    (Equiv.Perm.isConj_iff_cycleType_eq.mpr (zagCycleType_eq_finRotate_of_cycleCount_one σ hσ).symm)
   rw [← hg, ← Finset.map_empty g.toEmbedding, fixCount_conj, fixCount,
     ← card_unicellular_hypermonopoles_finRotate n k]
   exact Fintype.card_congr (Equiv.subtypeEquivRight fun α ↦ by simp)
@@ -244,12 +209,6 @@ private theorem fixCount_eq_zero {n k : ℕ} (hk : 1 ≤ k) (hkn : 2 * k ≤ n)
   simp only [Multiset.card_zero, Multiset.sum_zero, Nat.sub_zero, Nat.zero_add] at hα'
   omega
 
-private theorem cycleCount_finRotate {n : ℕ} (hn : 2 ≤ n) :
-    cycleQuotientCount (finRotate n) = 1 := by
-  rw [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints, Fintype.card_fin,
-    cycleType_finRotate_of_le hn]
-  simp
-
 end Helpers
 
 /-- **Counting reduced unicellular hypermonopoles with a cyclic vertex permutation.** Let
@@ -307,7 +266,7 @@ public theorem card_reduced_unicellular_hypermonopoles_finRotate {n k : ℕ}
     intro t
     rw [smul_eq_mul]
     split_ifs with h
-    · rw [fixCount_eq t.card (finRotate n) k t (cycleCount_finRotate hn) rfl (by omega) h.le]
+    · rw [fixCount_eq t.card _ k t (cycleQuotientCount_finRotate hn) rfl (by omega) h.le]
     · rw [fixCount_eq_zero hk hkn _ _ (by omega)]
       simp
   rw [hL, hIE, Finset.sum_congr rfl fun t _ ↦ by rw [hR t, hterm t],

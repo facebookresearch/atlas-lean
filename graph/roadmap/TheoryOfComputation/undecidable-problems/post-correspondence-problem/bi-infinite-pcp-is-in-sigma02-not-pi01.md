@@ -19,7 +19,26 @@ In particular $\mathbb Z\mathrm{PCP}$ is not co-recursively enumerable, unlike t
 
 ## Proof depends on
 
+For $\Sigma^0_1$-hardness:
+
+- [The $\Sigma^0_1$ predicates are exactly the recursively enumerable predicates](../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
+- [Every recognizable predicate many-one reduces to the halting set](../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- The many-one reduction from halting to $\mathbb Z\mathrm{PCP}$
+- [Transitivity of many-one reducibility](../../degrees-and-hierarchies/many-one-reducible-trans.md)
+
+For exclusion from $\Pi^0_1$ and undecidability:
+
+- [Closure of the arithmetical hierarchy under computable preimages](../../degrees-and-hierarchies/arithmetical-hierarchy/comp-closure.md)
+- [Closure of computable predicates under negation](../../computability/decidable-and-recognizable-predicates/computable-pred-not.md)
+- [The complement of the halting set is not many-one reducible to it](../../degrees-and-hierarchies/turing-reducibility/not-many-one-reducible-not-halting.md)
+- [Co-recognizability by multi-stack machines is equivalent to recursive enumerability of the complement](../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable-iff-re-pred-not.md)
 - [Halting is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+
+For the $\Sigma^0_2$ upper bound:
+
+- A uniform reduction of solvability to nonemptiness of a deterministic co-Büchi Turing machine language over pairs of letters
+- An effective $\Sigma^0_2$ description of that language, uniform in the instance
+- The $\Sigma^0_2$ bound for nonemptiness of effective $\Sigma^0_2$ sets of infinite words over a finite alphabet
 
 ## Expansion
 

@@ -14,6 +14,11 @@ Steel lists this as question SC3 in his July 2018 problem list and notes that ma
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Maximum-likelihood estimator at a fixed sample size](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/is-maximum-likelihood-estimator.md)
+- [Frequentist risk of a decision rule at each parameter value](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/frequentist-risk.md)
+
 ## Sources
 
 - M. Steel, *Phylogenetics: challenges and conjectures*, problem list, update of July 2018, SC3. <https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf>

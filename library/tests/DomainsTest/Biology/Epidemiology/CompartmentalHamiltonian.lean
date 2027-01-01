@@ -84,14 +84,14 @@ private theorem last_eq_two : Fin.last 2 = 2 := rfl
 
 /-- Classic SIR rates form a Poisson system. -/
 example : IsPoisson 3 (poissonMatrix 2 sirRates) := by
-  obtain ⟨hpois, _⟩ := compartmental_hamiltonian 2 sirRates sir_smooth sir_cons
+  obtain ⟨hpois, _⟩ := compartmental_hamiltonian 2 sirRates sir_cons
   exact hpois
 
 /-- The `S` equation: `{S, H} = -2·S·I`. -/
 example (x : Fin 3 → ℝ) :
     poissonBracket 3 (poissonMatrix 2 sirRates) (fun y => y 0) (hamiltonian 3) x
       = -(2 * (Fin.init x) 0 * (Fin.init x) 1) := by
-  obtain ⟨_, hflow⟩ := compartmental_hamiltonian 2 sirRates sir_smooth sir_cons
+  obtain ⟨_, hflow⟩ := compartmental_hamiltonian 2 sirRates sir_cons
   have h := hflow x 0
   simpa [sirRates] using h
 
@@ -99,7 +99,7 @@ example (x : Fin 3 → ℝ) :
 example (x : Fin 3 → ℝ) :
     poissonBracket 3 (poissonMatrix 2 sirRates) (fun y => y 1) (hamiltonian 3) x
       = 2 * (Fin.init x) 0 * (Fin.init x) 1 - (Fin.init x) 1 := by
-  obtain ⟨_, hflow⟩ := compartmental_hamiltonian 2 sirRates sir_smooth sir_cons
+  obtain ⟨_, hflow⟩ := compartmental_hamiltonian 2 sirRates sir_cons
   have h := hflow x 1
   simpa [sirRates] using h
 
@@ -108,7 +108,7 @@ example (x : Fin 3 → ℝ) :
     poissonBracket 3 (poissonMatrix 2 sirRates) (fun y => y (Fin.last 2))
         (hamiltonian 3) x
       = (Fin.init x) 1 := by
-  obtain ⟨_, hflow⟩ := compartmental_hamiltonian 2 sirRates sir_smooth sir_cons
+  obtain ⟨_, hflow⟩ := compartmental_hamiltonian 2 sirRates sir_cons
   have h := hflow x (Fin.last 2)
   simpa [sirRates, last_eq_two] using h
 

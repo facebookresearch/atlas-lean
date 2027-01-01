@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.CapacitatedSpanningTreeUnitRequirementsCapacityThreeMemNP
-import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 /-! # Tests of the capacity-three certificate -/
 
@@ -25,47 +24,41 @@ example : capacitatedSpanningTreeUnitRequirementsCapacityThreeDec ∈ Cslib.Comp
 private abbrev chain (bound : ℕ) : Inst :=
   (4, [(3, 2, 3, 15), (1, 2, 3, 1), (1, 0, 3, 0)], 3, [1, 1, 1, 77], bound)
 
-private abbrev witness (first : List ℕ) : Cert :=
-  ([(3, 2), (1, 2), (1, 0)], [(0, 1), (1, 2), (2, 3)], [3, 2, 1, 0],
-    [first, [0, 1, 2], [0, 1, 2], []], 16, [0, 1, 15])
+example : check (chain 16) [1, 2, 3, 3] = true := by decide
 
 example : capacitatedSpanningTreeUnitRequirementsCapacityThreeDec (bitEncode (chain 16)) = true := by
   simp only [capacitatedSpanningTreeUnitRequirementsCapacityThreeDec,
     BitstringEncoding.bitDecode_bitEncode, decide_eq_true_eq]
-  apply sound (c := witness [0, 1, 2]) _ rfl
-  simp [localOK, chain, GraphColoring.WellFormed, List.forall₂_iff_zip, stepOK, priced]
-  grind
+  exact check_sound _ [1, 2, 3, 3] (by decide)
 
--- A too-large branch, an inconsistent branch and an undersized budget all fail.
-example : ¬stepOK (chain 16) (witness [0, 1, 2, 3]) (0, 1) := by
-  simp [stepOK]
+-- A missing edge, a cycle, a root with another parent, a parent out of range and an undersized
+-- budget all fail.
+example : check (chain 16) [2, 2, 3, 3] = false := by decide
 
-example : ¬stepOK (chain 16) (witness [0]) (0, 1) := by
-  simp [stepOK]
+example : check (chain 16) [1, 0, 3, 3] = false := by decide
 
-example : ¬localOK (chain 15) (witness [0, 1, 2]) := by
-  intro h
-  exact h.2.2.2.2.2.2.2.2 (by decide)
+example : check (chain 16) [1, 2, 3, 2] = false := by decide
 
--- A carry in the sum is mandatory; the empty bill covers the one-vertex case.
-open Cslib.Complexity.PolynomialEncoding.FrameLoop (afterFrame) in
-example : paid (afterFrame^[4] (bitEncode (witness [0, 1, 2]))) = true := by
-  rw [encode_bill]
-  exact (paid_spec _).mpr ⟨[0, 1, 15], rfl⟩
+example : check (chain 16) [1, 2, 4, 3] = false := by decide
 
-example : paid (bitEncode (15, [0, 1, 15])) ≠ true := by
-  intro h
-  obtain ⟨l, hl⟩ := (paid_spec _).mp h
-  have he := congrArg (BitstringEncoding.bitDecode (α := ℕ × List ℕ)) hl
-  simp only [BitstringEncoding.bitDecode_bitEncode, Option.some.injEq, Prod.mk.injEq] at he
-  obtain ⟨e, rfl⟩ := he
-  contradiction
+example : check (chain 15) [1, 2, 3, 3] = false := by decide
 
-example : paid (bitEncode (0, ([] : List ℕ))) = true := (paid_spec _).mpr ⟨[], rfl⟩
+-- Four vertices below one edge are too many, as a path and as a star.
+example : check (5, [(0, 1, 3, 0), (1, 2, 3, 0), (2, 3, 3, 0), (3, 4, 3, 0)], 4,
+    [1, 1, 1, 1, 1], 0) [1, 2, 3, 4, 4] = false := by decide
 
--- An incomplete instance frame is rejected independently of the supplied certificate.
-example (w : List Bool) : acceptsTree ([true], w) = false := by
-  change (false && _ && _) = false
-  simp
+example : check (5, [(0, 3, 3, 0), (1, 3, 3, 0), (2, 3, 3, 0), (3, 4, 3, 0)], 4,
+    [1, 1, 1, 1, 1], 0) [3, 3, 3, 4, 4] = false := by decide
+
+-- A capacity other than 3 and a requirement other than 1 outside the root fail.
+example : check (2, [(0, 1, 4, 0)], 1, [1, 1], 0) [1, 1] = false := by decide
+
+example : check (2, [(0, 1, 3, 0)], 1, [2, 1], 0) [1, 1] = false := by decide
+
+-- The one-vertex case has no edges.
+example : check (1, [], 0, [5], 0) [0] = true := by decide
+
+-- An incomplete instance frame is a no-instance.
+example : capacitatedSpanningTreeUnitRequirementsCapacityThreeDec [true] = false := rfl
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedSpanningTreeUnitRequirementsCapacityThree

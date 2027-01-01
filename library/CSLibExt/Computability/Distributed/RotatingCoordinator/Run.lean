@@ -55,7 +55,7 @@ private theorem seen_congr (f : Event n V → Prop) (h : ∀ i < t, ev i = fs i)
 variable [DecidableEq V] {F : FailureDetector.FailurePattern (Proc n)}
     {H : FailureDetector.History (Proc n)}
 
-private theorem enabled_congr (e : Event n V) (h : ∀ i < t, ev i = fs i) :
+theorem enabled_congr (e : Event n V) (h : ∀ i < t, ev i = fs i) :
     Enabled ev F H t e ↔ Enabled fs F H t e := by
   have hq (r : ℕ) : reporters ev t r = reporters fs t r := by
     simp only [reporters, latest_congr _ h]

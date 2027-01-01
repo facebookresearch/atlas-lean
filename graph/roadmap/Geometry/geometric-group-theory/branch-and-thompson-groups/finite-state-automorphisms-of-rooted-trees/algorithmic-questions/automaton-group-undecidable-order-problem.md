@@ -9,7 +9,7 @@ Automaton groups have decidable word problem, so by Higman's embedding theorem a
 ## Depends on
 
 - [Automaton group](../automaton-actions/automaton-group.md)
-- [Order problem and torsion problem of a finitely generated group](../../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
+- [Solvable torsion problem](../../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/solvable-torsion-problem.md)
 - [Group](../../../../../GroupTheory/group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)

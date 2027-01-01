@@ -13,6 +13,7 @@ public import MathlibExt.Analysis.Numerical.PeriodicYeeEnergy
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import MathlibExt.Analysis.Numerical.CenteredDifferenceRemainder
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -132,81 +133,6 @@ def isSmoothPeriodicSolution (L c Mt Mx : ℝ) (u v : ℝ → ℝ → ℝ) : Pro
     hasThirdDerivativeBounds Mt Mx u v
 
 /-! ### Consistency bounds -/
-
-private theorem taylorEval2 {f : ℝ → ℝ} (hf : ContDiff ℝ 3 f) {a x : ℝ} (hax : a ≠ x) :
-    taylorWithinEval f 2 (Set.uIcc a x) a x =
-      f a + (x - a) * deriv f a + (x - a)^2 / 2 * iteratedDeriv 2 f a := by
-  have hu : UniqueDiffOn ℝ (Set.uIcc a x) := uniqueDiffOn_uIcc hax
-  have ha : a ∈ Set.uIcc a x := Set.left_mem_uIcc
-  have e0 : iteratedDerivWithin 0 f (Set.uIcc a x) a = f a := by simp
-  have e1 : iteratedDerivWithin 1 f (Set.uIcc a x) a = deriv f a := by
-    rw [iteratedDerivWithin_eq_iteratedDeriv hu (hf.contDiffAt.of_le (by norm_num)) ha,
-      iteratedDeriv_one]
-  have e2 : iteratedDerivWithin 2 f (Set.uIcc a x) a = iteratedDeriv 2 f a := by
-    rw [iteratedDerivWithin_eq_iteratedDeriv hu (hf.contDiffAt.of_le (by norm_num)) ha]
-  rw [taylor_within_apply]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, smul_eq_mul]
-  rw [e0, e1, e2]
-  have hfact : ((Nat.factorial 2 : ℝ))⁻¹ = 1 / 2 := by norm_num [Nat.factorial]
-  have hfact0 : ((Nat.factorial 0 : ℝ))⁻¹ = 1 := by norm_num
-  have hfact1 : ((Nat.factorial 1 : ℝ))⁻¹ = 1 := by norm_num
-  rw [hfact, hfact0, hfact1]
-  ring
-
-private theorem centred_bound {f : ℝ → ℝ} {M : ℝ} (hf : ContDiff ℝ 3 f)
-    (hbound : ∀ t : ℝ, |iteratedDeriv 3 f t| ≤ M) (a s : ℝ) (hs : 0 < s) :
-    |f (a + s) - f (a - s) - 2 * s * deriv f a| ≤ M * s ^ 3 / 3 := by
-  have hs0 : s ≠ 0 := ne_of_gt hs
-  have hplus_ne : a ≠ a + s := by intro h; apply hs0; linarith
-  have hminus_ne : a ≠ a - s := by intro h; apply hs0; linarith
-  have hfOnPlus : ContDiffOn ℝ ((2 : ℕ) + 1) f (Set.uIcc a (a + s)) := by
-    have h := hf.contDiffOn (s := Set.uIcc a (a + s))
-    norm_num at h ⊢
-    exact h
-  have hfOnMinus : ContDiffOn ℝ ((2 : ℕ) + 1) f (Set.uIcc a (a - s)) := by
-    have h := hf.contDiffOn (s := Set.uIcc a (a - s))
-    norm_num at h ⊢
-    exact h
-  obtain ⟨xp, _hxp, hp⟩ :=
-    taylor_mean_remainder_lagrange_iteratedDeriv (f := f) (x := a + s) (x₀ := a) (n := 2)
-      hplus_ne hfOnPlus
-  obtain ⟨xm, _hxm, hm⟩ :=
-    taylor_mean_remainder_lagrange_iteratedDeriv (f := f) (x := a - s) (x₀ := a) (n := 2)
-      hminus_ne hfOnMinus
-  rw [taylorEval2 hf hplus_ne] at hp
-  rw [taylorEval2 hf hminus_ne] at hm
-  have hp2 : f (a + s) - (f a + s * deriv f a + s ^ 2 / 2 * iteratedDeriv 2 f a) =
-      iteratedDeriv 3 f xp * s ^ 3 / 6 := by
-    norm_num [Nat.factorial] at hp ⊢
-    linarith [hp]
-  have hm2 : f (a - s) - (f a + (-s) * deriv f a + s ^ 2 / 2 * iteratedDeriv 2 f a) =
-      iteratedDeriv 3 f xm * (-s) ^ 3 / 6 := by
-    have h2 : (a - s - a) = -s := by ring
-    rw [h2] at hm
-    norm_num [Nat.factorial] at hm ⊢
-    linarith [hm]
-  have key : f (a + s) - f (a - s) - 2 * s * deriv f a =
-      iteratedDeriv 3 f xp * s ^ 3 / 6 - iteratedDeriv 3 f xm * (-s) ^ 3 / 6 := by
-    linear_combination hp2 - hm2
-  have hs3 : 0 ≤ s ^ 3 := pow_nonneg hs.le 3
-  have hA : |iteratedDeriv 3 f xp * s ^ 3 / 6| ≤ M * s ^ 3 / 6 := by
-    rw [abs_div, abs_mul, abs_pow, abs_of_nonneg hs.le]
-    have hb := hbound xp
-    have hle : |iteratedDeriv 3 f xp| * s ^ 3 ≤ M * s ^ 3 :=
-      mul_le_mul_of_nonneg_right hb hs3
-    linarith [hle]
-  have hB : |iteratedDeriv 3 f xm * (-s) ^ 3 / 6| ≤ M * s ^ 3 / 6 := by
-    rw [abs_div, abs_mul, abs_pow, abs_neg, abs_of_nonneg hs.le]
-    have hb := hbound xm
-    have hle : |iteratedDeriv 3 f xm| * s ^ 3 ≤ M * s ^ 3 :=
-      mul_le_mul_of_nonneg_right hb hs3
-    linarith [hle]
-  rw [key]
-  calc |iteratedDeriv 3 f xp * s ^ 3 / 6 - iteratedDeriv 3 f xm * (-s) ^ 3 / 6|
-      ≤ |iteratedDeriv 3 f xp * s ^ 3 / 6| + |iteratedDeriv 3 f xm * (-s) ^ 3 / 6| :=
-        abs_sub _ _
-    _ ≤ M * s ^ 3 / 6 + M * s ^ 3 / 6 := by linarith [hA, hB]
-    _ = M * s ^ 3 / 3 := by ring
 
 private theorem weightedNorm_le_of_pointwise {N : ℕ} {L h : ℝ} (hh : 0 ≤ h)
     (hL : L = (N : ℝ) * h) (w : Fin N → ℝ) {B : ℝ} (hB : 0 ≤ B)
@@ -347,24 +273,16 @@ private theorem staggered_pointwise_bound {F G : ℝ → ℝ} {MF MG c dt h a b 
     |(F (a + dt / 2) - F (a - dt / 2)) - c * dt * ((G (b + h / 2) - G (b - h / 2)) / h)| ≤
       dt * (MF * dt ^ 2 + c * MG * h ^ 2) / 24 := by
   have htime : |F (a + dt / 2) - F (a - dt / 2) - dt * deriv F a| ≤ MF * dt ^ 3 / 24 := by
-    have h1 := centred_bound hF hbF a (dt / 2) (by linarith [hdt])
-    have e3 : MF * (dt / 2) ^ 3 / 3 = MF * dt ^ 3 / 24 := by ring
-    rw [e3] at h1
-    have e4 : (2 : ℝ) * (dt / 2) = dt := by ring
-    rw [e4] at h1
-    exact h1
+    have h1 := MetaMathlibExt.abs_centered_difference_sub_deriv_le (x := a) (half_pos hdt)
+      hF.contDiffOn (fun t _ => hbF t)
+    rw [mul_div_cancel₀ _ two_ne_zero, div_sub' hdt.ne', abs_div, abs_of_pos hdt,
+      div_le_iff₀ hdt] at h1
+    exact h1.trans_eq (by ring)
   have hspace : |(G (b + h / 2) - G (b - h / 2)) / h - deriv G b| ≤ MG * h ^ 2 / 24 := by
-    have h1 := centred_bound hG hbG b (h / 2) (by linarith [hh])
-    have e3 : MG * (h / 2) ^ 3 / 3 = MG * h ^ 3 / 24 := by ring
-    rw [e3] at h1
-    have hh0 : (h : ℝ) ≠ 0 := ne_of_gt hh
-    have heq : (G (b + h / 2) - G (b - h / 2)) / h - deriv G b =
-        (G (b + h / 2) - G (b - h / 2) - 2 * (h / 2) * deriv G b) / h := by
-      field_simp
-    rw [heq, abs_div, abs_of_nonneg hh.le, div_le_iff₀ hh]
-    have e4 : MG * h ^ 2 / 24 * h = MG * h ^ 3 / 24 := by ring
-    rw [e4]
-    exact h1
+    have h1 := MetaMathlibExt.abs_centered_difference_sub_deriv_le (x := b) (half_pos hh)
+      hG.contDiffOn (fun y _ => hbG y)
+    rw [mul_div_cancel₀ _ two_ne_zero] at h1
+    exact h1.trans_eq (by ring)
   calc |(F (a + dt / 2) - F (a - dt / 2)) - c * dt * ((G (b + h / 2) - G (b - h / 2)) / h)|
       = |(F (a + dt / 2) - F (a - dt / 2) - dt * deriv F a) -
           c * dt * ((G (b + h / 2) - G (b - h / 2)) / h - deriv G b)| := by

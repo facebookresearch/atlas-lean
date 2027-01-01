@@ -14,14 +14,22 @@ and a new follicular phase begins. The schematic timing is not a fixed duration 
 
 ## Depends on
 
+- [Menstrual cycle model with ovarian-hormone delays](mathematical-homeostasis/menstrual-cycle-models/menstrual-cycle-model-with-ovarian-hormone-delays.md):
+  pituitary–ovarian feedback with delayed estradiol in LH synthesis.
+- [Menstrual cycle model with inhibin delay](mathematical-homeostasis/menstrual-cycle-models/menstrual-cycle-model-with-inhibin-delay.md):
+  pituitary–ovarian feedback with current estradiol in LH synthesis.
+- [Hill response function](../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md):
+  the estradiol response in both LH synthesis terms, with Hill coefficient $8$ and half-saturation constant $Km_{LH}$.
+
 ## Proof depends on
 
 ## Expansion
 
-A good expansion cites a published model of the hypothalamic–pituitary–ovarian loop and states its variables, its
-sign-switching or threshold feedback term, its parameters and their domains. Precise pages can state properties of that
-model, such as conditions under which it has a periodic solution or a surge; the source's qualitative description above
-is not by itself such a statement. No page in the expansion gives clinical, contraceptive or fertility guidance.
+- A published model of the hypothalamic–pituitary–ovarian loop with explicit GnRH dynamics, ovarian feedback on GnRH
+  and GnRH control of LH and FSH release, including its variables, parameters, domains and sign-switching or threshold term.
+- A precise result for that model, such as conditions for a periodic solution or an LH surge.
+
+No page in the expansion gives clinical, contraceptive or fertility guidance.
 
 ## Sources
 

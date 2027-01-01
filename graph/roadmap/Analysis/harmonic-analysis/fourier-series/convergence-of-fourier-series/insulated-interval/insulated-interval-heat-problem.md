@@ -10,9 +10,11 @@ u(x,0)&=f(x) &&(0<x<L).
 \end{aligned}
 $$
 
-Here $x$ is position and $t$ is time. The insulation conditions prescribe the spatial derivatives from within the wire, not the endpoint temperatures.
+Here $x$ is position and $t$ is time. The insulation conditions prescribe the spatial derivatives from within the wire, not the endpoint temperatures. A solution is moreover required to be differentiable in $(x,t)$ together with $u_x$ on $0<x<L$, $t>0$, and to be continuous at each initial point $(x,0)$ with $0<x<L$ as a function on $[0,L]\times[0,\infty)$, so that it attains the initial profile.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partial derivative on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md): one time derivative and two successive spatial derivatives in the interior.
 - [Sealed-end boundary conditions](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/sealed-ends.md): zero spatial slope at each end.

@@ -12,17 +12,9 @@ Let $\Sigma$ be a finite alphabet. For a finite set $Q$, a *priority list* over 
 
 A *run* on a word $w$ is a sequence of transitions, starting in $q_0$, reading $w$, such that within every maximal block of consecutive $\varepsilon$-transitions no $\varepsilon$-transition occurs twice; so it has at most $|w|$ letter transitions and at most $(|w| + 1)$ times the number of $\varepsilon$-transitions of $T$ in total. Of two runs on the same word, one has *higher priority* if the other is a proper prefix of it (it continues by $\varepsilon$-transitions only), or if, at the first point where they choose different transitions, its choice comes first in the order given by $\delta$ and $\tau$, with $P_1$ before the letter transitions before $P_2$. The *accepting run* on $w$ is the highest-priority run ending in a state where $F$ is defined. All registers start empty; each transition replaces every register $x$ by its update evaluated at the old values; the output $T(w)$ is $F(q)$, for the last state $q$ of the accepting run, evaluated at the final values. If there is no accepting run, $T(w)$ is undefined. Thus $T$ realizes a partial function $\Sigma^* \to \Sigma^*$, with relation $R_T = \{(w, T(w)) : T(w) \text{ defined}\}$. $T$ is *copyless* if, on each transition, every register occurs at most once in all the updates together.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This is a definition. The priority order encodes regular-expression semantics: a greedy star tries its loop before its exit, a lazy star its exit before its loop, and a union its left branch first. For each regular expression $e$ with capturing groups and greedy and lazy operators, the source builds a PSST $T_e$ by induction on $e$ that stores in a register the match of each subexpression; to distinguish a group that did not participate in the match from a group that matched the empty word, that construction uses a special value null, which is a convention of the matcher built on top of PSSTs, not part of the definition above. The [leftmost-longest replaceAll](leftmost-longest-replaceall.md) is a different, POSIX-style matching policy.
+The source's claims beyond the statement above. The priority order encodes regular-expression semantics: a greedy star tries its loop before its exit, a lazy star its exit before its loop, and a union its left branch first. For each regular expression $e$ with capturing groups and greedy and lazy operators, the source builds a PSST $T_e$ by induction on $e$ that stores in a register the match of each subexpression; to distinguish a group that did not participate in the match from a group that matched the empty word, that construction uses a special value null, which is a convention of the matcher built on top of PSSTs, not part of the definition above. The [leftmost-longest replaceAll](leftmost-longest-replaceall.md) is a different, POSIX-style matching policy.
 
 ## Sources
 

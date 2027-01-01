@@ -12,15 +12,9 @@ The source's standing hypotheses are the following.
 
     for every $z \in Z$, where $\operatorname{cl} X$ and $\operatorname{cl} Y$ are the completions and $u$, $v$, $\bar q$, $\bar r$ stand for their extensions there.
 
+In the formulation used here, the semicontinuous extensions of $u$ and $v$ take values in $[-\infty,\infty]$ and are chosen jointly with $\bar q$ and $\bar r$ to satisfy this bound, even when $u$ and $-v$ are both bounded.
+
 A *price* is a function $P : Z \to \mathbb R \cup \{\pm\infty\}$ with $P(\varnothing_Z) = 0$. It gives indirect utilities $U(x) = \sup_{z \in Z} \big(u(x, z) - P(z)\big)$ and $V(y) = \sup_{z \in Z} \big(P(z) - v(y, z)\big)$, with the conventions $(-\infty) - (-\infty) = -\infty$ and $\infty - \infty = -\infty$. An *assignment* is a nonnegative Borel measure $\alpha$ on $X \times Y \times Z$. A pair $(\alpha, P)$ is a *hedonic equilibrium* if the marginals of $\alpha$ on $X$ and $Y$ are $\mu$ and $\nu$, and if $U(x) = u(x, z) - P(z)$ and $V(y) = P(z) - v(y, z)$ for $\alpha$-almost every $(x, y, z)$ in the support of $\alpha$.
-
-## Depends on
-
-None: the model uses metric spaces, Borel measures, semicontinuous functions and marginals of measures as background notions.
-
-## Proof depends on
-
-None: a definition has no proof.
 
 ## Sources
 

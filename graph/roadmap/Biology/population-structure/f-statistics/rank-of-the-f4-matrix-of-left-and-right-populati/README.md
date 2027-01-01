@@ -24,6 +24,16 @@
 - [The admixture model bounds the rank of the individual f4 matrix](rank-f4-matrix-ancestry-freq-le.md)
 - [Admixture-model rank bound for the f4 matrix over finitely many loci](rank-f4-matrix-ancestry-freq-le-of-finit.md)
 
-- [Asymptotic chi-square for minimum-distance rank statistics (assembly)](asymptotic-chi-square-for-minimum-distance-rank.md)
+## Minimum-distance rank tests
+
 - [Local manifold structure of rank-k matrices](local-manifold-structure-of-rank-k-matrices.md)
 - [Local quadratic approximation of the distance to a smooth submanifold](local-quadratic-approximation-of-the-distance-to.md)
+- [Stability of the weighted distance to matrices of bounded rank](weighted-distance-to-bounded-rank-matrices.md)
+- [Asymptotic chi-square for minimum-distance rank statistics (assembly)](asymptotic-chi-square-for-minimum-distance-rank.md): replaces the inverse only for singular covariance estimates.
+- [Asymptotic chi-square for minimum-distance rank statistics](minimum-distance-rank-chi-square-limit.md): assigns the statistic a measurable real value whenever the covariance estimate is not positive definite.
+- [Consistency of the minimum-distance rank test](consistency-of-the-minimum-distance-rank-test.md)
+
+## Sources
+
+- E. Harney, N. Patterson, D. Reich and J. Wakeley, *Assessing the performance of qpAdm: a statistical tool for studying population admixture*, Genetics 217(4) (2021), iyaa045, <https://pmc.ncbi.nlm.nih.gov/articles/PMC8049561/> (qpAdm background only) (not read; unverified).
+- D. Reich et al., *Reconstructing Native American population history*, Nature 488 (2012), 370–374, <https://ui.adsabs.harvard.edu/abs/2012Natur.488..370R> (qpWave background only) (not read; unverified).

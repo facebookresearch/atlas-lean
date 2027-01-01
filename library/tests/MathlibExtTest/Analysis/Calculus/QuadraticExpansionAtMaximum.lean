@@ -23,4 +23,4 @@ example : (fun x : ℝ ↦ (0 : ℝ) - (-x^4) +
     intro y
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, neg_zero, neg_nonpos]
     positivity
-  simpa using MathlibExt.Analysis.Calculus.quadraticLossAtMax (by fun_prop) hm
+  simpa using MathlibExt.Analysis.Calculus.quadraticLossAtMax (by fun_prop) hm.fderiv_eq_zero

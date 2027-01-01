@@ -16,20 +16,25 @@ public import MathlibExt.RingTheory.DiscreteValuationRing.Monogenic
 import Mathlib.Algebra.GCDMonoid.IntegrallyClosed
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.RingTheory.IsAdjoinRoot
+import MathlibExt.RingTheory.LocalRing.Etale
 
 /-!
 # Unramified DVR extensions are monogenic with separable reduced
 # minimal polynomial
 
-Let `A → B` be a finite torsion-free extension of discrete valuation rings
-with `A` complete. Corollary 10.15 of ATLAS `NumberTheoryI` says that
-`B / A` is unramified (separable residue-field extension of the same
-degree) if and only if `B = A[α]` for some `α : B` whose minimal polynomial
-over `A` reduces to a separable polynomial over the residue field of `A`.
+Let `A → B` be a local homomorphism of discrete valuation rings, with `A`
+complete with respect to its maximal ideal and `B` finite and torsion-free
+as an `A`-module. Corollary 10.15 of ATLAS `NumberTheoryI` says that
+`B / A` is unramified (the residue-field extension is separable and its
+degree equals the rank of `B` over `A`) if and only if `B = A[α]` for some
+`α : B` whose minimal polynomial over `A` reduces to a separable polynomial
+over the residue field of `A`.
 
-The forward direction identifies the reduced minimal polynomial with the
-residue minimal polynomial by the degree equality. The reverse direction
-needs the reduced minimal polynomial to be irreducible: a coprime
+In the forward direction, residue-field separability and equality of degrees
+make `B` étale over `A`. The étale criterion for finite local algebras then
+gives the required generator. In the reverse direction, the same criterion
+gives étaleness and hence residue-field separability. To prove equality of
+degrees we show that the reduced minimal polynomial is irreducible: a coprime
 factorization of it would lift by Hensel factorization
 (`Polynomial.exists_monic_coprime_factorization_of_isAdicComplete`,
 using completeness of `A`) to a factorization of the minimal polynomial
@@ -41,8 +46,9 @@ so the argument below does not follow v1 at that step.
 
 A conditional root-of-unity consequence is included, corresponding to
 the v1 helper `cor_10_16_of_adjoin`: if `B = A[ζ]` for a primitive `n`th
-root of unity with `n` coprime to the residue characteristic, then the
-extension is unramified. The generation equality is an input hypothesis.
+root of unity with `n : ℕ` coprime to the characteristic of the residue
+field of `A`, then the extension is unramified. The generation equality is
+an input hypothesis.
 The full Corollary 10.16 concerns the integral closure in `K(ζ) / K` and
 first proves this generation equality; that setup and proof are outside
 this module's coverage.
@@ -69,24 +75,6 @@ variable {A B : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
   [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
   [Algebra A B] [Module.Finite A B] [IsLocalHom (algebraMap A B)]
   [Module.IsTorsionFree A B] [IsAdicComplete (maximalIdeal A) A]
-
-omit [Module.Finite A B] [Module.IsTorsionFree A B] [IsAdicComplete (maximalIdeal A) A] in
-/-- The residue of a generator over `A` generates the residue field: if
-`B = A[α]` then `ResidueField B = ResidueField A[residue B α]`. -/
-private theorem adjoin_residue_top_of_adjoin_top (α : B)
-    (htop : Algebra.adjoin A ({α} : Set B) = ⊤) :
-    Algebra.adjoin (ResidueField A) ({residue B α} : Set (ResidueField B)) =
-      ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  obtain ⟨b, rfl⟩ := residue_surjective (R := B) x
-  have hb : b ∈ Algebra.adjoin A ({α} : Set B) := htop ▸ Algebra.mem_top
-  rw [Algebra.adjoin_singleton_eq_range_aeval] at hb ⊢
-  obtain ⟨p, hp⟩ := hb
-  rw [← hp]
-  show residue B (Polynomial.aeval α p) ∈ (Polynomial.aeval (residue B α)).range
-  rw [Polynomial.map_aeval_eq_aeval_map (ψ := residue B) (φ := residue A) rfl]
-  exact ⟨p.map (residue A), rfl⟩
 
 omit [IsLocalHom (algebraMap A B)] in
 /-- If the reduced minimal polynomial of `α : B` is separable, then it is
@@ -192,35 +180,6 @@ private theorem reduced_minpoly_irreducible (α : B)
       rw [hqC]
       exact Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr hb0)
 
-omit [IsAdicComplete (maximalIdeal A) A] in
-/-- Forward direction of Corollary 10.15: if the residue-field extension is
-separable and the degrees agree, then the generator produced by monogenicity
-has separable reduced minimal polynomial. -/
-private theorem reduced_minpoly_separable_of_separable_residue (α : B)
-    (hα : Algebra.adjoin A ({α} : Set B) = ⊤)
-    (hsep : Algebra.IsSeparable (ResidueField A) (ResidueField B))
-    (hdeg : Module.finrank A B =
-      Module.finrank (ResidueField A) (ResidueField B)) :
-    ((minpoly A α).map (residue A)).Separable := by
-  have := hsep
-  have hres : Algebra.adjoin (ResidueField A) ({residue B α} : Set _) = ⊤ :=
-    adjoin_residue_top_of_adjoin_top α hα
-  have heq : (minpoly A α).map (residue A) =
-      minpoly (ResidueField A) (residue B α) := by
-    have hmonic : (minpoly A α).Monic :=
-      minpoly.monic (IsIntegral.of_finite A α)
-    refine Polynomial.eq_of_monic_of_dvd_of_natDegree_le
-      (minpoly.monic (Algebra.IsIntegral.isIntegral _)) (hmonic.map _)
-      (minpoly.dvd _ _ ?_) ?_
-    · rw [← Polynomial.map_aeval_eq_aeval_map (ψ := residue B)
-        (φ := residue A) rfl]
-      simp [minpoly.aeval]
-    · rw [hmonic.natDegree_map,
-        ← (IsAdjoinRootMonic.mkOfAdjoinEqTop' hα).finrank, hdeg,
-        (IsAdjoinRootMonic.mkOfAdjoinEqTop' hres).finrank]
-  rw [heq]
-  exact Algebra.IsSeparable.isSeparable _ _
-
 /-- **Characterization of unramified extensions of a complete DVR.** Let $A$ and $B$ be
 discrete valuation rings, with $A$ complete with respect to its maximal ideal, and let $B$
 be an $A$-algebra via a local homomorphism $A \to B$, such that $B$ is finitely generated
@@ -236,34 +195,17 @@ theorem unramified_iff_exists_monogenic_separable_reduced_minpoly :
       Module.finrank A B = Module.finrank (ResidueField A) (ResidueField B)) ↔
     ∃ α : B, Algebra.adjoin A ({α} : Set B) = ⊤ ∧
       ((minpoly A α).map (residue A)).Separable := by
+  have : Algebra.FinitePresentation A B :=
+    Algebra.FinitePresentation.of_finiteType.mp inferInstance
+  have hcriterion :=
+    Algebra.etale_iff_exists_adjoin_eq_top_and_separable_map_minpoly (R := A) (S := B)
   constructor
   · rintro ⟨hsep, hdeg⟩
-    have : Algebra.IsSeparable (ResidueField A) (ResidueField B) := hsep
-    obtain ⟨α, hα⟩ :=
-      exists_adjoin_eq_top_of_separable_residueField (A := A) (B := B)
-    exact ⟨α, hα, reduced_minpoly_separable_of_separable_residue α hα hsep hdeg⟩
+    exact hcriterion.mp (etale_of_isSeparable_residueField_of_finrank_eq hdeg)
   · rintro ⟨α, hα, hsep_red⟩
-    have hres : Algebra.adjoin (ResidueField A) ({residue B α} : Set _) = ⊤ :=
-      adjoin_residue_top_of_adjoin_top α hα
+    have : Algebra.Etale A B := hcriterion.mpr ⟨α, hα, hsep_red⟩
+    have hres := (adjoin_residue_eq_top_iff_adjoin_eq_top α).mpr hα
     have hirr_red := reduced_minpoly_irreducible α hsep_red
-    have hā_sep : IsSeparable (ResidueField A) (residue B α) :=
-      hsep_red.of_dvd (minpoly.dvd _ _ (by
-        rw [← Polynomial.map_aeval_eq_aeval_map (ψ := residue B)
-          (φ := residue A) rfl]
-        simp [minpoly.aeval]))
-    have hres_sep : Algebra.IsSeparable (ResidueField A) (ResidueField B) := by
-      have htop : separableClosure (ResidueField A) (ResidueField B) = ⊤ := by
-        rw [← IntermediateField.toSubalgebra_inj,
-          IntermediateField.top_toSubalgebra]
-        have hle : Algebra.adjoin (ResidueField A) ({residue B α} : Set _) ≤
-            (separableClosure (ResidueField A) (ResidueField B)).toSubalgebra :=
-          Algebra.adjoin_le_iff.mpr (by
-            intro x hx
-            rw [Set.mem_singleton_iff] at hx
-            rw [hx]
-            exact mem_separableClosure_iff.mpr hā_sep)
-        exact top_le_iff.mp (hres ▸ hle)
-      exact (separableClosure.eq_top_iff _ _).mp htop
     have hfin : Module.finrank A B =
         Module.finrank (ResidueField A) (ResidueField B) := by
       have hmonic : (minpoly A α).Monic :=
@@ -283,7 +225,7 @@ theorem unramified_iff_exists_monogenic_separable_reduced_minpoly :
         _ = (minpoly (ResidueField A) (residue B α)).natDegree := by rw [heq]
         _ = Module.finrank (ResidueField A) (ResidueField B) :=
             (IsAdjoinRootMonic.mkOfAdjoinEqTop' hres).finrank.symm
-    exact ⟨hres_sep, hfin⟩
+    exact ⟨inferInstance, hfin⟩
 
 /-- **Adjoining a root of unity of order coprime to the residue characteristic is unramified.**
 Let $A$ and $B$ be discrete valuation rings, with $A$ complete with respect to its maximal

@@ -7,3 +7,6 @@ A measured factor reads observations of one system as observations of another. A
 - [Full support, dense orbits and open-set hitting times](full-support-and-open-set-hits.md)
 - [Centered correlation of two observables](centered-observable-correlation.md)
 - [Correlation convergence on dense tests implies strong mixing](dense-tests-imply-mixing.md)
+- [Full support of a Borel probability](full-support-borel-probability.md)
+- [Almost-sure infinite visits to every basis open](infinite-visits-to-basis-opens.md)
+- [Almost-sure density of every forward orbit tail](dense-forward-orbit-tails.md)

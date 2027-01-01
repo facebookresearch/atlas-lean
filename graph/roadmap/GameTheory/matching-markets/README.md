@@ -16,7 +16,7 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 - [Housing markets](housing-markets/README.md)
 - [Incentives and participation in contract markets](incentives-and-participation-in-contract-markets/README.md)
 - [Incomplete-to-complete marriage encoding](incomplete-to-complete-marriage-encoding.md)
-- [School choice: justified envy and DA](school-choice-justified-envy-and-da.md)
+- [School choice with strict priorities](school-choice-with-strict-priorities/README.md)
 
 - [School choice and priority design](school-choice-and-priority-design/README.md)
 - [Probabilistic serial with quotas](probabilistic-serial-with-quotas/README.md)
@@ -43,4 +43,4 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 
 ## Research directions
 
-- [Maximum number of stable matchings](maximum-number-of-stable-matchings.md)
+- [Maximum number of stable matchings](extremal-stable-matching-counts/README.md)

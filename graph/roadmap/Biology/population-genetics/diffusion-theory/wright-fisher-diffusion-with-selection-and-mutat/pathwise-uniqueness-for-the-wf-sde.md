@@ -8,13 +8,18 @@ This is a special case of [Yamada–Watanabe pathwise uniqueness](../../../../Pr
 
 ## Depends on
 
-- [Yamada–Watanabe pathwise uniqueness (Hölder-1/2 diffusion coefficient)](../../../../Probability/stochastic-calculus/stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
+- [Gluing two weak solutions over a common initial value and Brownian motion](../../../../Probability/stochastic-calculus/stochastic-differential-equations/gluing-two-weak-solutions-over-a-common-initial.md)
+
+## Proof depends on
+
+- [Yamada–Watanabe pathwise uniqueness for Hölder-type diffusion coefficients](../../../../Probability/stochastic-calculus/stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
 - [The coefficient √(x(1 − x)) is 1/2-Hölder on the unit interval](abs-sqrt-mul-one-sub-sub-le.md)
+- [Lipschitz bound for the selection–mutation drift on the unit interval](abs-genic-drift-sub-le.md)
+- [The unit clamp is $1$-Lipschitz](../../../../Probability/markov-chains/dirichlet-forms/lipschitz-with-unit-clamp.md)
 
 ## Expansion
 
-1. The extended $\sigma$ satisfies $\lvert \sigma(x) - \sigma(y) \rvert \le \sqrt{\lvert x - y \rvert}$ on $\mathbb{R}$.
-2. The extended $b$ is Lipschitz on $\mathbb{R}$.
+- Lipschitz continuity of the extended drift $x \mapsto b(\max(0, \min(x, 1)))$ on $\mathbb{R}$.
 
 ## Sources
 

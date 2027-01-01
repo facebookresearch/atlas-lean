@@ -8,7 +8,9 @@ Corrections are one-time-pad encryptions of the witness under uniform VOLE vecto
 
 ## Depends on
 
-- [Vector oblivious linear evaluation and IT-MACs](vole-correlations-and-it-macs.md)
+- [VOLE correlations](vole-correlations.md)
+- [Sampling VOLE from uniform coins](../sample-eq-map-uniform.md)
+- [Checking an IT-MAC opening](../is-authenticated-iff.md)
 
 ## Proof depends on
 

@@ -747,11 +747,9 @@ lemma staged_velocity_increment (n : ℕ) {m v m' v' : ℕ → ℝ → ℝ} {ve 
     (hv : ∀ i ≤ n, ∀ t ∈ Icc 0 (tb i), HasDerivAt (v i) (v' i t) t)
     (hpos : ∀ i ≤ n, ∀ t ∈ Icc 0 (tb i), 0 < m i t)
     (hlaw : ∀ i ≤ n, ∀ t ∈ Icc 0 (tb i), m i t * v' i t = -ve i * m' i t)
-    (_hdrop : ∀ i < n, m (i + 1) 0 ≤ m i (tb i))
     (hjet : ∀ i < n, m (i + 1) 0 * v (i + 1) 0 + (m i (tb i) - m (i + 1) 0) * v i (tb i) =
       m i (tb i) * v i (tb i)) :
     v n (tb n) - v 0 0 = ∑ i ∈ Finset.range (n + 1), ve i * Real.log (m i 0 / m i (tb i)) := by
-  clear _hdrop
   revert htb hm hv hpos hlaw hjet
   induction n with
   | zero =>

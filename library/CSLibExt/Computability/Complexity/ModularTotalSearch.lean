@@ -506,8 +506,7 @@ Sources:
 - Samuel R. Buss and Alan S. Johnson, "Propositional Proofs and Reductions between NP Search
   Problems", Annals of Pure and Applied Logic 163(9) (2012), authors' manuscript of 6 July 2011: §6,
   which defines the operator, on an instance of each problem and a bit. -/
-theorem syntacticClass_union_subset_andClass (S₀ S₁ : SearchRel)
-    (_h₀ : S₀ ∈ syntacticClass S₀) (_h₁ : S₁ ∈ syntacticClass S₁) :
+theorem syntacticClass_union_subset_andClass (S₀ S₁ : SearchRel) :
     syntacticClass S₀ ∪ syntacticClass S₁ ⊆ andClass S₀ S₁ :=
   Set.union_subset (syntacticClass_subset_andClass S₀ S₁ false)
     (syntacticClass_subset_andClass S₀ S₁ true)

@@ -1,5 +1,13 @@
 # GISTIC permutation null for copy-number scores
 
+Genes in the same pathway tend to be altered in different tumours rather than together. The mutual exclusivity pages below follow the generative model of such patterns by E. Szczurek and N. Beerenwinkel ("Modeling mutual exclusivity of cancer mutations", PLoS Comput. Biol. 10 (2014) e1003503, <https://doi.org/10.1371/journal.pcbi.1003503>). The model has four parameters, the coverage $\gamma$, the impurity $\delta$, the false positive rate $\alpha$ and the false negative rate $\beta$, and is compared with an independence model with one alteration probability per gene. Both are fitted by maximum likelihood to the same data that the test then uses: in closed form for the independence model and for the error-free model ($\alpha = \beta = 0$) with $n\ge 2$, at least one nonempty row and fitted impurity below $1$, and, in the model with errors, by the paper's EM procedure (Materials and Methods, Box 1) when initial estimates are available. The paper's statistic $V$ (equation (5)) subtracts the correction for the numbers of free parameters after standardizing the log-likelihood ratio. The paper assigns $V$ a standard normal law and uses its upper tail for testing (Materials and Methods, "Testing for mutual exclusivity"). The paper never calls this law a limit, and no page rests on it.
+
+Here $n$ is the number of genes and $p_k$ is the probability of a particular row with $k$ alterations. The source's Proposition 1 (Results, "Modeling and testing for mutual exclusivity", and Text S1, "Identifiability of the mutual exclusivity model") states that the parameters are identifiable for $n \ge 3$; its proof argues that the Jacobian's rows for $k = 0, 1, n-1, n$ are independent at generic parameters, and concludes that, for $n \ge 3$ and at generic parameters, the Jacobian as a whole has full rank. For $n = 3$ this fails (derived): the row probabilities satisfy $\sum_{k=0}^{3} \binom{3}{k} p_k = 1$, so the Jacobian's four rows, weighted by $\binom{3}{k}$, add up to zero and its rank is at most $3$; the four parameters then map into a three-dimensional set, and no continuous map from an open subset of $\mathbb R^4$ into $\mathbb R^3$ is injective, so they are not identifiable. The generic local identifiability result below takes $n \ge 4$, and the form of identifiability that the source's proof establishes, full rank at generic parameters, which gives local identifiability.
+
+Vuong's adjusted statistic (Q. H. Vuong, "Likelihood ratio tests for model selection and non-nested hypotheses", Econometrica 57 (1989) 307–333, <https://doi.org/10.2307/1912557>) subtracts the correction before the standardization ((5.9)–(5.10), p. 318). Under his Assumptions A1–A6 and his null hypothesis that the two models are equally close to the true distribution in Kullback–Leibler divergence ((5.2)), it is asymptotically standard normal for strictly non-nested models, whose closest distributions differ (Theorem 5.1 and the remark after (5.10), p. 318). For $n \ge 2$ the two models here instead overlap without either containing the other (Definition 3, p. 320; derived): the mutual exclusivity model with $\gamma = 0$ gives rows of independent entries of the common frequency $\alpha$, while independent entries of unequal frequencies are not exchangeable and exactly one uniformly chosen alteration per row is not independent. For $n = 1$ both models are the full Bernoulli family. For overlapping models Vuong gives the normal limit only for the unadjusted ratio, when the closest distributions differ ((6.4), pp. 320–321; (6.3) gives a weighted chi-square limit when they coincide). Vuong anticipates analogous adjustments but does not develop them here (p. 319). The paper checks the size of its test only by simulation, on data generated from the independence model (Results, Figure 2C, and Figure S2).
+
+For the normal limit in (6.4), let $N$ be the sample size and $\hat\omega$ the sample standard deviation of the pointwise log-likelihood ratios. When $\hat\omega$ tends to $\omega_*>0$, the correction divided by $\sqrt N\,\hat\omega$ tends to $0$ by (5.10), so the adjusted statistic has the limit of the unadjusted standardized ratio (derived).
+
 - [Permuted GISTIC score at a marker](permuted-score.md)
 - [GISTIC permutation null distribution](permutation-null.md)
 - [Count of marker choices with a given score](score-count.md)
@@ -30,7 +38,6 @@
 - [Normal admixture lowers the mixture copy number of a gain](strict-anti-subclonal-mix-copy-non-tumou.md)
 - [Equal mixture copy numbers of a subclonal and a clonal event](subclonal-mix-copy-eq-mix-copy.md)
 - [Copy number, purity and structural variants](copy-number-purity-and-structural-variants/README.md)
-- [Mutual exclusivity of cancer alterations](mutual-exclusivity-of-cancer-alterations/README.md)
 - [Observation law of the generative mutual exclusivity model](observation-prob.md)
 - [True alteration law of the generative mutual exclusivity model](true-status-prob.md)
 - [Complete-data likelihood of the generative mutual exclusivity model](complete-likelihood.md)
@@ -76,5 +83,20 @@
 - [Mutual exclusivity test statistic as a standardized likelihood ratio](me-test-statistic-eq.md)
 - [Sign of Vuong's statistic](vuong-statistic-pos-iff.md)
 - [Generic local identifiability of the mutual exclusivity model](row-probability-map-fderiv-injective-ae.md)
+- [Event](event.md)
+- [Assignment](assignment.md)
+- [Reassign](reassign.md)
 - [Marginal reassign](marginal-reassign.md)
+- [Swap On](swap-on.md)
+- [Burden](burden.md)
+- [Burden Change](burden-change.md)
+- [Temperatures](temperatures.md)
+- [Mismatch](mismatch.md)
 - [Mismatch of burden eq](mismatch-of-burden-eq.md)
+- [Acceptance Probability](acceptance-probability.md)
+- [Sample Pair](sample-pair.md)
+- [Uniform Draw](uniform-draw.md)
+- [Initial Law](initial-law.md)
+- [Swap Step](swap-step.md)
+- [Cooccurrences](cooccurrences.md)
+- [Assignment Law](assignment-law.md)

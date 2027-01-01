@@ -4,6 +4,8 @@
 - [Crémer–McLean full surplus extraction with correlated types](cr-mer-mclean-full-surplus-extraction-with-correlated-types.md)
 - [Critical bid of a binary monotone allocation rule](critical-bid-of-a-binary-monotone-allocation-rule.md)
 - [Bayes–Nash equilibrium of the first-price auction with uniform values](bayes-nash-equilibrium-of-the-first-price-auction-with-uniform-values.md)
+- [Ascending auction dominance of truthful dropout](ascending-auction-dominance-of-truthful-dropout.md)
+- [Symmetric first-price auction equilibrium](symmetric-first-price-auction-equilibrium.md)
 - [Smooth mechanism](smooth-mechanism.md)
 - [Critical-bid mechanisms are truthful and coincide with Myerson payments](critical-bid-mechanisms-are-truthful-and-coincide-with-myerson-payments.md)
 - [Smooth auctions have bounded price of anarchy; first-price auctions achieve 1 − 1/e](smooth-auctions-have-bounded-price-of-anarchy-first-price-auctions-achieve-1-1-e.md)

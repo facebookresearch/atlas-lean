@@ -21,14 +21,6 @@ The model assumes:
 
 The measurement error $x - x^*$ may depend on $x^*$.
 
-## Depends on
-
-None: the definition uses only standard probability and functional-analysis notation (joint and conditional densities, $L^1$ spaces, integral operators).
-
-## Proof depends on
-
-None: this page defines objects and states no result that needs a proof.
-
 ## Sources
 
 - Y. Hu and S. M. Schennach, "Instrumental variable treatment of nonclassical measurement error models", *Econometrica* 76(1):195–216, 2008, <https://doi.org/10.1111/j.0012-9682.2008.00823.x>: Section 2, Assumptions 1–5, Definition 1, equations (2)–(4); Appendix, the definitions of $L_{y; x \mid z}$ and $\Delta_{y; x^*}$.

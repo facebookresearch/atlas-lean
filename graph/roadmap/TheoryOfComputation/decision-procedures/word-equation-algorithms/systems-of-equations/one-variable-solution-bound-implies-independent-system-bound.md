@@ -14,13 +14,10 @@ Assume that, over every alphabet of constants, every word equation in one variab
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-This page is still a high-level node for the proof of the connection. A good expansion should split the reduction from a finite bound on one-variable solution sets to decreasing chains of one-variable equations (Lemma 12 and Theorem 14 of the second source), the three-generator classification (Theorem 17), the certificate-counting lemmas for nonperiodic solutions of three-variable equations (Lemmas 19–26), and the final count (Theorem 28).
-
-That connection rests on the description of three-generator subsemigroups of a free semigroup by L. G. Budkina and Al. A. Markov, or on the similar result of J.-C. Spehner cited by the sources. A breakdown should add source-backed pages for that characterization and for the intermediate solution classes before this implication becomes ready to formalize.
+- [From a one-variable solution bound to decreasing chains of one-variable equations](one-variable-bound-gives-decreasing-chains.md)
+- [The three-generator classification for three-variable constant-free equations](three-generator-classification.md)
+- [Certificate-counting lemmas for nonperiodic solutions of three-variable equations](certificate-counting-for-nonperiodic-solutions.md)
+- [The final count for the 17-equation independent-system bound](final-count-for-the-17-equation-bound.md)
 
 ## Sources
 

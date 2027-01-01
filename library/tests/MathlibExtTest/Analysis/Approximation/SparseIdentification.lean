@@ -61,9 +61,8 @@ example (a : ℝ) (ha : a ≠ 0) :
       Finset.univ := by
   intro A
   apply restrictedNullspace_normalizeColumns A (μ := 1 / 2)
-  · intro j h
+  · intro j _ h
     exact ha (congrArg (fun z : EuclideanSpace ℝ (Fin 1) => z 0) h)
-  · norm_num
   · intro i j hij
     exact (hij (Subsingleton.elim i j)).elim
   · norm_num

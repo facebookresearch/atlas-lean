@@ -156,8 +156,10 @@ private def r : ℕ → E := fun n => (n : ℝ) • (e 0 + e n)
 /-- The unbounded set `R`. -/
 private def R : Set E := {x | ∃ n : ℕ, n ≠ 0 ∧ x = r n}
 
-private theorem r_zero_coord {n : ℕ} (hn : n ≠ 0) : ((r n : E) : ℕ → ℝ) 0 = n := by
+private theorem r_zero_coord {n : ℕ} : ((r n : E) : ℕ → ℝ) 0 = n := by
   change (n : ℝ) * (((e 0 : E) : ℕ → ℝ) 0 + ((e n : E) : ℕ → ℝ) 0) = n
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
   rw [e_self 0, e_ne (Ne.symm hn)]
   simp
 
@@ -166,12 +168,15 @@ private theorem r_coord {n k : ℕ} (hk0 : k ≠ 0) (hkn : k ≠ n) :
   change (n : ℝ) * (((e 0 : E) : ℕ → ℝ) k + ((e n : E) : ℕ → ℝ) k) = 0
   rw [e_ne hk0, e_ne hkn, add_zero, mul_zero]
 
-private theorem r_self_coord {n : ℕ} (hn : n ≠ 0) : ((r n : E) : ℕ → ℝ) n = n := by
+private theorem r_self_coord {n : ℕ} : ((r n : E) : ℕ → ℝ) n = n := by
   change (n : ℝ) * (((e 0 : E) : ℕ → ℝ) n + ((e n : E) : ℕ → ℝ) n) = n
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
   rw [e_ne hn, e_self n]
   simp
 
-private theorem w_eq {n : ℕ} (hn : n ≠ 0) : w n = -(n : ℝ)⁻¹ := by simp [w, hn]
+private theorem w_eq {n : ℕ} : w n = -(n : ℝ)⁻¹ := by
+  by_cases hn : n = 0 <;> simp [w, hn]
 
 /-- For nonzero natural `n` and `h : E`, `B (r n) h` is the negative of the `n`-th coordinate of `h`. -/
 private theorem B_r_eq_neg_coord {n : ℕ} (hn : n ≠ 0) (h : E) :
@@ -183,15 +188,17 @@ private theorem B_r_eq_neg_coord {n : ℕ} (hn : n ≠ 0) (h : E) :
     · subst hk0
       simp [w]
     · simp [r_coord hk0 hk]
-  rw [B_apply, tsum_eq_single n hvan, r_self_coord hn, w_eq hn]
+  rw [B_apply, tsum_eq_single n hvan, r_self_coord, w_eq]
   have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   calc (-(n : ℝ)⁻¹) * ((n : ℝ) * (h : ℕ → ℝ) n)
       = -(((n : ℝ)⁻¹ * (n : ℝ)) * (h : ℕ → ℝ) n) := by ring
     _ = -((h : ℕ → ℝ) n) := by rw [inv_mul_cancel₀ hnR, one_mul]
 
 /-- `B (r n) (r n) = -n`. -/
-private theorem B_r_r {n : ℕ} (hn : n ≠ 0) : B (r n) (r n) = -(n : ℝ) := by
-  rw [B_r_eq_neg_coord hn, r_self_coord hn]
+private theorem B_r_r {n : ℕ} : B (r n) (r n) = -(n : ℝ) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp [r]
+  rw [B_r_eq_neg_coord hn, r_self_coord]
 
 /-- `B (r n) h = -hₙ`. -/
 private theorem B_r_h {n : ℕ} (hn : n ≠ 0) (h : E) :
@@ -204,13 +211,13 @@ private theorem B_h_r {n : ℕ} (hn : n ≠ 0) (h : E) :
   rw [← B_r_h hn h, B_apply, B_apply]
   simp_rw [mul_comm ((h : ℕ → ℝ) _)]
 
-private theorem Lfn_r {n : ℕ} (hn : n ≠ 0) : Lfn (r n) = n := r_zero_coord hn
+private theorem Lfn_r {n : ℕ} : Lfn (r n) = n := r_zero_coord
 
 private theorem R_unbounded : ∀ M : ℝ, ∃ r ∈ R, M < ‖r‖ := by
   intro M
   obtain ⟨n, hn⟩ := exists_nat_gt M
   refine ⟨r (n + 1), ⟨n + 1, by omega, rfl⟩, ?_⟩
-  have h01 : ((r (n + 1) : E) : ℕ → ℝ) 0 = ((n + 1 : ℕ) : ℝ) := r_zero_coord (by omega)
+  have h01 : ((r (n + 1) : E) : ℕ → ℝ) 0 = ((n + 1 : ℕ) : ℝ) := r_zero_coord
   have hle : |((r (n + 1) : E) : ℕ → ℝ) 0| ≤ ‖r (n + 1)‖ := by
     rw [← Real.norm_eq_abs]
     exact lp.norm_apply_le_norm two_ne_zero _ _
@@ -286,19 +293,19 @@ private theorem Wdiag (x : E) : (∑ j, P j (fun _ => x)) = Lfn x + B x x := by
   simp
 
 /-- `W ((1 / 2) • r n) = n / 4`. -/
-private theorem W_half {n : ℕ} (hn : n ≠ 0) :
+private theorem W_half {n : ℕ} :
     (∑ j, P j (fun _ => (1 / 2 : ℝ) • r n)) = (n : ℝ) / 4 := by
   rw [Wdiag]
   have hL : Lfn ((1 / 2 : ℝ) • r n) = (1 / 2 : ℝ) * n := by
-    rw [Lfn_smul, Lfn_r hn, smul_eq_mul]
+    rw [Lfn_smul, Lfn_r, smul_eq_mul]
   have hB : B ((1 / 2 : ℝ) • r n) ((1 / 2 : ℝ) • r n) =
       (1 / 2 : ℝ) * ((1 / 2 : ℝ) * (-(n : ℝ))) := by
-    simp only [map_smul, smul_apply, B_r_r hn, smul_eq_mul]
+    simp only [map_smul, smul_apply, B_r_r, smul_eq_mul]
   rw [hL, hB]
   ring
 
-/-- `W` is bounded by `4` on the open `1`-neighbourhood of `R`. -/
-private theorem W_nbhd (x : E) (h : ∃ r ∈ R, dist x r < 1) :
+/-- `W` is bounded by `4` on the closed `1`-neighbourhood of `R` (hence also on the open one). -/
+private theorem W_nbhd (x : E) (h : ∃ r ∈ R, dist x r ≤ 1) :
     |∑ j, P j (fun _ => x)| ≤ 4 := by
   obtain ⟨r, ⟨n, hn0, rfl⟩, hdr⟩ := h
   rw [dist_eq_norm] at hdr
@@ -309,7 +316,7 @@ private theorem W_nbhd (x : E) (h : ∃ r ∈ R, dist x r < 1) :
     conv_lhs => rw [hx]
     rw [Wdiag, Lfn_add]
     simp only [map_add, add_apply]
-    rw [Lfn_r hn0, B_r_r hn0, B_r_h hn0, B_h_r hn0]
+    rw [Lfn_r, B_r_r, B_r_h hn0, B_h_r hn0]
     ring
   rw [hW]
   have hL0 : |Lfn (x - r n)| ≤ ‖x - r n‖ := by
@@ -337,11 +344,9 @@ private theorem W_nbhd (x : E) (h : ∃ r ∈ R, dist x r < 1) :
     _ ≤ 4 := by
         have hsq : ‖x - r n‖ * ‖x - r n‖ ≤ ‖x - r n‖ := by
           calc ‖x - r n‖ * ‖x - r n‖ ≤ 1 * ‖x - r n‖ :=
-                mul_le_mul_of_nonneg_right hdr.le hnn
+                mul_le_mul_of_nonneg_right hdr hnn
             _ = ‖x - r n‖ := one_mul _
-        have hlt : ‖x - r n‖ + (2 * ‖x - r n‖ + ‖x - r n‖ * ‖x - r n‖) < 4 := by
-          linarith
-        exact hlt.le
+        linarith
 
 /-! ### No factorisation exists -/
 
@@ -354,16 +359,17 @@ private theorem W_half_unbounded :
   intro C
   obtain ⟨n, hn⟩ := exists_nat_gt (4 * C)
   refine ⟨(1 / 2 : ℝ) • r (n + 1), ⟨r (n + 1), ⟨n + 1, by omega, rfl⟩, rfl⟩, ?_⟩
-  rw [W_half (by omega : n + 1 ≠ 0)]
+  rw [W_half]
   have hpos : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) / 4 :=
     div_nonneg (Nat.cast_nonneg _) (by norm_num)
   rw [abs_of_nonneg hpos]
   have hnn : (n : ℝ) < ((n + 1 : ℕ) : ℝ) := by norm_num
   linarith
 
-/-- A factorisation would make `W` bounded on `(1 / 2) R`. -/
-private theorem W_half_bounded (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (L : E →L[ℝ] F) (a : F) (d : ℕ)
+/-- A factorisation would make `W` bounded on `(1 / 2) R`. Only linearity of `L` is used,
+and `F` need only be seminormed. -/
+private theorem W_half_bounded (F : Type) [SeminormedAddCommGroup F] [NormedSpace ℝ F]
+    (L : E →ₗ[ℝ] F) (a : F) (d : ℕ)
     (A : (j : Fin (d + 1)) →
       ContinuousMultilinearMap ℝ (fun _ : Fin (j : ℕ) => F) ℝ)
     (hfac : ∀ x : E, (∑ j : Fin 3, P j (fun _ => x)) = ∑ j, A j (fun _ => L x + a))
@@ -428,10 +434,11 @@ setting is essential.
 theorem mazur55_refuted : ¬ ScottishBookProblem55Claim := by
   intro H
   obtain ⟨F, _, _, L, a, d, A, hfac, M, hM⟩ :=
-    H E R 2 P R_unbounded ⟨1, by norm_num, 4, fun x hx => W_nbhd x hx⟩
+    H E R 2 P R_unbounded ⟨1, by norm_num, 4, fun x hx =>
+      W_nbhd x (by obtain ⟨r, hr, h⟩ := hx; exact ⟨r, hr, h.le⟩)⟩
   have hfac3 : ∀ x : E, (∑ j : Fin 3, P j (fun _ => x)) =
       ∑ j, A j (fun _ => L x + a) := hfac
-  obtain ⟨Cb, hCb⟩ := W_half_bounded F L a d A hfac3 M hM
+  obtain ⟨Cb, hCb⟩ := W_half_bounded F (L : E →ₗ[ℝ] F) a d A hfac3 M hM
   obtain ⟨y, hyR, hylt⟩ := W_half_unbounded Cb
   have hle := hCb y hyR
   linarith

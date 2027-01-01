@@ -31,17 +31,25 @@ set_option autoImplicit false
 
 noncomputable section
 open CategoryTheory
-universe u v
+universe u v w
 namespace ChevalleyEilenberg
 variable (R : Type u) [CommRing R]
-variable (L : Type v) [LieRing L] [LieAlgebra R L]
 
-/-- Let R be a commutative ring and L a Lie algebra over R,
-with its Lie ring structure.
+section ModuleOnly
+
+variable (L : Type v) [AddCommGroup L] [Module R L]
+
+/-- Let R be a commutative ring and L an R-module.
 A pure-boundary prescription is a family of functions
 β_n:L^{n+1}→Λ_R^nL on ordered tuples, one for each n≥0.
-PresentedData relates such a prescription to linear exterior differentials. -/
+No Lie bracket on L is needed to form these prescriptions; the case of
+a Lie algebra L over R, used by PresentedData to relate a prescription
+to linear exterior differentials, is a special case. -/
 abbrev PureBoundary := ∀ n : ℕ, (Fin (n + 1) → L) → (⋀[R]^n L)
+
+end ModuleOnly
+
+variable (L : Type v) [LieRing L] [LieAlgebra R L]
 
 /-- Let R be a commutative ring and L a Lie algebra over R,
 with its Lie ring structure.
@@ -103,26 +111,27 @@ theorem PresentedData.d_zero
 
 namespace ChainData
 
-/-- Let R be a commutative ring and L a Lie algebra over R,
-with its Lie ring structure.
+/-- Let R be a commutative ring and L, L′ Lie algebras over R,
+with their Lie ring structures; L′ may lie in any universe.
 For prescriptions β on L and β′ on L′, and a Lie homomorphism
 f:L→L′, boundary naturality means
 β′_n(f∘x)=Λ_R^n f(β_n(x)) for every ordered (n+1)-tuple x. -/
 def BoundaryNatural
-    {L' : Type v} [LieRing L'] [LieAlgebra R L']
+    {L' : Type w} [LieRing L'] [LieAlgebra R L']
     (boundary : PureBoundary R L) (boundary' : PureBoundary R L')
     (f : L →ₗ⁅R⁆ L') : Prop :=
   ∀ (n : ℕ) (v : Fin (n + 1) → L),
     exteriorPower.map n f.toLinearMap (boundary n v) =
       boundary' n (fun i => f (v i))
 
-/-- Let R be a commutative ring and L a Lie algebra over R,
-with its Lie ring structure.
+/-- Let R be a commutative ring and L, L′ Lie algebras over R,
+with their Lie ring structures; L′ may lie in any universe.
 Every Lie homomorphism f:L→L′ preserves the canonical bracket
 prescriptions: β^{L′}_n(f∘x)=Λ_R^n f(β^L_n(x)).
-The bracket-front placement and signs are the same on both sides. -/
+The bracket-front placement and signs are the same on both sides.
+The case of L and L′ in the same universe is a special case. -/
 theorem bracketBoundary_natural
-    {L' : Type v} [LieRing L'] [LieAlgebra R L']
+    {L' : Type w} [LieRing L'] [LieAlgebra R L']
     (f : L →ₗ⁅R⁆ L') :
     BoundaryNatural R L (bracketBoundary R L) (bracketBoundary R L') f := by
   intro n x

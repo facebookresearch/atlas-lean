@@ -86,7 +86,7 @@ theorem googleMatrix_contraction_and_stationary_rate {S : Type*} [instFinite : F
       ∀ x₀ : S → ℝ, IsProbVec x₀ → ∀ k : ℕ,
         l1Norm (G ^ k *ᵥ x₀ - π) ≤ α ^ k * l1Norm (x₀ - π) := by
   obtain ⟨π, hπ, hfix⟩ := googleMatrix_exists_stationary hP hv hα₀ hα₁
-  refine ⟨?_, fun _ hz => googleMatrix_l1_contraction hP hv hα₀ hα₁ hz, π, hπ, hfix, ?_, ?_, ?_⟩
+  refine ⟨?_, fun _ hz => googleMatrix_l1_contraction (v := v) hP hα₀ hz, π, hπ, hfix, ?_, ?_, ?_⟩
   · intro x y hx hy
     simpa only [pow_one] using googleMatrix_pow_l1_sub_le hP v hα₀.le (hx.2.trans hy.2.symm) 1
   · exact fun _ hρ hρfix => googleMatrix_stationary_unique hP hv hα₀ hα₁ hρ hπ hρfix hfix

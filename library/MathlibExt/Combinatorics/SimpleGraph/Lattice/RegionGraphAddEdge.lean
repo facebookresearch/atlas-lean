@@ -25,9 +25,6 @@ for counting regions edge by edge.
 
 ## Main results
 
-* `StatMech.Lattice.jsf_card_components_sup_edge_merge`: adding an edge between two components
-  merges them; see also `StatMech.Lattice.card_components_sup_edge_of_not_reachable`, which assumes
-  a finite vertex type instead of finitely many components.
 * `StatMech.Lattice.jsf_regionGraph_sup_edge`: the region graph of `G ⊔ edge p q` is the region
   graph of `G` with `crossEdge s(p, q)` deleted.
 * `StatMech.Lattice.jsf_dual_delete_dichotomy`: the component count of the region graph changes by
@@ -41,54 +38,6 @@ open SimpleGraph Set
 namespace StatMech
 
 namespace Lattice
-
-/-- Adding an edge between two components merges them. This assumes only finitely many
-components; see also `StatMech.Lattice.card_components_sup_edge_of_not_reachable` for finite
-vertex types. -/
-theorem jsf_card_components_sup_edge_merge {V : Type*}
-    (G : SimpleGraph V) [Finite G.ConnectedComponent] {a b : V} (hab : ¬ G.Reachable a b) :
-    Nat.card (G ⊔ edge a b).ConnectedComponent + 1 = Nat.card G.ConnectedComponent := by
-  classical
-  let f : G.ConnectedComponent → (G ⊔ edge a b).ConnectedComponent :=
-    ConnectedComponent.map (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b))
-  let cb := G.connectedComponentMk b
-  let ca := G.connectedComponentMk a
-  have hid : ∀ x : V, (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b)) x = x := fun _ => rfl
-  have key : ∀ x y : V, (f (G.connectedComponentMk x) = f (G.connectedComponentMk y)) ↔
-      (G.Reachable x y ∨ (G.Reachable x a ∧ G.Reachable b y) ∨
-        (G.Reachable x b ∧ G.Reachable a y)) := by
-    intro x y
-    change (G ⊔ edge a b).connectedComponentMk _ = (G ⊔ edge a b).connectedComponentMk _ ↔ _
-    rw [hid, hid, ConnectedComponent.eq, reachable_sup_edge]
-  have hane : ca ≠ cb := by simp only [ca, cb, Ne, ConnectedComponent.eq]; exact hab
-  have hfeq : f ca = f cb := by
-    rw [show ca = G.connectedComponentMk a from rfl, show cb = G.connectedComponentMk b from rfl,
-      key]
-    right; left; exact ⟨Reachable.refl _, Reachable.refl _⟩
-  let φ : {c : G.ConnectedComponent // c ≠ cb} → (G ⊔ edge a b).ConnectedComponent := fun c => f c.1
-  have hφsurj : Function.Surjective φ := by
-    intro d
-    obtain ⟨c, hc⟩ := ConnectedComponent.surjective_map_ofLE (le_sup_left : G ≤ G ⊔ edge a b) d
-    by_cases hccb : c = cb
-    · exact ⟨⟨ca, hane⟩, by change f ca = d; rw [hfeq]; exact hccb ▸ hc⟩
-    · exact ⟨⟨c, hccb⟩, hc⟩
-  have hφinj : Function.Injective φ := by
-    rintro ⟨c, hc⟩ ⟨c', hc'⟩ h
-    simp only [φ] at h
-    refine Subtype.ext ?_
-    revert hc hc' h
-    refine ConnectedComponent.ind₂ (fun x y hx hy h => ?_) c c'
-    rw [key] at h
-    rcases h with hg | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [ConnectedComponent.eq]; exact hg
-    · exfalso; apply hy; show G.connectedComponentMk y = cb
-      rw [show cb = G.connectedComponentMk b from rfl, ConnectedComponent.eq]; exact h2.symm
-    · exfalso; apply hx; show G.connectedComponentMk x = cb
-      rw [show cb = G.connectedComponentMk b from rfl, ConnectedComponent.eq]; exact h1
-  have hcard : Nat.card {c : G.ConnectedComponent // c ≠ cb}
-      = Nat.card (G ⊔ edge a b).ConnectedComponent :=
-    Nat.card_congr (Equiv.ofBijective φ ⟨hφinj, hφsurj⟩)
-  rw [← hcard]; exact card_subtype_ne_add_one cb
 
 theorem jsf_mem_edgeSet_edge {p q : Site 2} (hpq : p ≠ q) (e : Sym2 (Site 2)) :
     e ∈ (edge p q).edgeSet ↔ e = s(p, q) := by

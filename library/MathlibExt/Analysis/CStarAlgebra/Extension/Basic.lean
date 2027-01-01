@@ -34,13 +34,14 @@ open scoped CStarAlgebra
 
 universe uA uB uE uA' uB' uE' uA'' uB'' uE''
 
-/-- **Normalized C*-algebra extension.** For nonunital complex C*-algebras `A,B`, a normalized extension
-of `A` by `B` is a middle C*-algebra `E` with a closed star ideal identified with `B` and quotient
-identified with `A`, giving `0 → B → E → A → 0`. The endpoint identifications are complex
-star-algebra equivalences. -/
+/-- **Normalized C*-algebra extension.** Let `A,B` be types with addition, multiplication, complex
+scalar multiplication and a star operation. A normalized extension of `A` by `B` is a middle
+C*-algebra `E` with a closed star ideal identified with `B` and quotient identified with `A`, giving
+`0 → B → E → A → 0`. The endpoint identifications are complex star-algebra equivalences. The case of
+nonunital complex C*-algebras `A,B` is a special case. -/
 structure CStarExtension
     (A : Type uA) (B : Type uB)
-    [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B] where
+    [Add A] [Mul A] [SMul ℂ A] [Star A] [Add B] [Mul B] [SMul ℂ B] [Star B] where
   /-- The middle C-star algebra. -/
   Middle : Type uE
   /-- The C-star structure on the middle algebra. -/
@@ -530,20 +531,36 @@ theorem normalizationEquiv_isStrong
 /-- **Uniqueness of the normalization equivalence.** For nonunital complex C*-algebras `A,B`, a
 normalized extension of `A` by `B` is a middle C*-algebra `E` with a closed star ideal identified
 with `B` and quotient identified with `A`, giving `0 → B → E → A → 0`. Among equivalences to the
-normalization, the normalization equivalence is the unique strong equivalence whose middle map is
-the identity. -/
+normalization, the normalization equivalence is the unique equivalence whose middle map is the
+identity; such an equivalence is automatically strong. Uniqueness among strong equivalences whose
+middle map is the identity is a special case. -/
 theorem normalizationEquiv_unique
     (X : CStarExtension.{uA, uB, uE} A B)
     (f : Equiv X (ofExact X.inclusion X.quotient X.inclusion_injective
       X.quotient_surjective X.exact))
-    (hstrong : f.IsStrong) (hmiddle : ∀ e, f.middleEquiv e = e) :
+    (hmiddle : ∀ e, f.middleEquiv e = e) :
     f = normalizationEquiv X := by
   apply CStarExtension.Equiv.ext
-  · exact hstrong.1
+  · apply StarAlgEquiv.ext
+    intro b
+    apply X.inclusion_injective
+    have h : f.middleEquiv (X.inclusion b) =
+        (ofExact X.inclusion X.quotient X.inclusion_injective X.quotient_surjective
+          X.exact).inclusion (f.idealEquiv b) :=
+      DFunLike.congr_fun f.inclusion_commutes b
+    rw [hmiddle, ofExact_inclusion_apply] at h
+    exact h.symm
   · apply StarAlgEquiv.ext
     intro e
     exact hmiddle e
-  · exact hstrong.2
+  · apply StarAlgEquiv.ext
+    intro a
+    obtain ⟨e, rfl⟩ := X.quotient_surjective a
+    have h : (ofExact X.inclusion X.quotient X.inclusion_injective X.quotient_surjective
+        X.exact).quotient (f.middleEquiv e) = f.quotientEquiv (X.quotient e) :=
+      DFunLike.congr_fun f.quotient_commutes e
+    rw [hmiddle, ofExact_quotient_apply] at h
+    exact h.symm
 
 /-! ## The product extension -/
 

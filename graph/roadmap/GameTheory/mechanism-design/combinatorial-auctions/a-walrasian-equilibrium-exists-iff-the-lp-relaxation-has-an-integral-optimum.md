@@ -8,7 +8,7 @@ Combine both welfare theorems. For the counterexample, an equilibrium allocation
 
 ## Depends on
 
-- [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Combinatorial auction LP relaxation and its dual](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
 
 ## Proof depends on
 

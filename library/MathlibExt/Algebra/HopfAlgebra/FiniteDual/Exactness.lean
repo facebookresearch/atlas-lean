@@ -15,7 +15,6 @@ import MathlibExt.Algebra.Coalgebra.Convolution
 import Mathlib.RingTheory.HopfAlgebra.Convolution
 import Mathlib.RingTheory.Bialgebra.Convolution
 import Mathlib.RingTheory.Finiteness.Projective
-import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-! # Exactness of finite Hopf duals
 
@@ -70,9 +69,31 @@ private theorem factorPoint {T : Type} [CommRing T] [Algebra R T]
     ext a
     exact congrArg (fun z : WithConv (A →ₐ[R] T) => z.ofConv a) hx
   obtain ⟨u, hu, hr⟩ := h.exists_desc (asRing x.ofConv) (CommRingCat.ofHom (algebraMap R T)) hw
-  let d : C →ₐ[R] T := { u.hom with commutes' := fun r => congrArg (fun f :
-      CommRingCat.of R ⟶ CommRingCat.of T => f r) hr }
-  exact ⟨d, AlgHom.ext fun b => congrArg (fun f : CommRingCat.of B ⟶ CommRingCat.of T => f b) hu⟩
+  let d : C →ₐ[R] T := { u.hom with commutes' := ConcreteCategory.congr_hom hr }
+  exact ⟨d, AlgHom.ext (ConcreteCategory.congr_hom hu)⟩
+
+private abbrev inclL (R X Y : Type) [CommRing R] [CommRing X] [CommRing Y] [Algebra R X]
+    [Algebra R Y] :=
+  (Algebra.TensorProduct.includeLeft : X →ₐ[R] X ⊗[R] Y)
+private abbrev inclR (R X Y : Type) [CommRing R] [CommRing X] [CommRing Y] [Algebra R X]
+    [Algebra R Y] :=
+  (Algebra.TensorProduct.includeRight : Y →ₐ[R] X ⊗[R] Y)
+
+omit [Coalgebra.IsCocomm R B] in
+/-- For a commutative Hopf algebra `B` over a commutative ring `R` and `R`-algebra maps
+`f : B → X`, `g : B → Y` to commutative `R`-algebras, their convolution after the tensor
+inclusions sends `b : B` to the sum of `f b₁ ⊗ g b₂` over its comultiplication. -/
+private theorem mixedRepr {X Y : Type} [CommRing X] [CommRing Y] [Algebra R X] [Algebra R Y]
+    (f : B →ₐ[R] X) (g : B →ₐ[R] Y) (b : B) :
+    (toConv ((inclL R X Y).comp f) * toConv ((inclR R X Y).comp g)).ofConv b =
+      ∑ i ∈ (ℛ R b).index, f ((ℛ R b).left i) ⊗ₜ[R] g ((ℛ R b).right i) := by
+  let l := toConv ((inclL R X Y).comp f).toLinearMap
+  let r := toConv ((inclR R X Y).comp g).toLinearMap
+  change (l * r).ofConv b = _
+  refine ((ℛ R b).convMul_apply l r).trans (Finset.sum_congr rfl (fun i _ => ?_))
+  change (_ ⊗ₜ[R] (1 : Y)) * ((1 : X) ⊗ₜ[R] _) = _
+  rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+  rfl
 
 private abbrev coact (π : B →ₐc[R] C) : B →ₐ[R] B ⊗[R] C :=
   (toConv (Algebra.TensorProduct.includeLeft : B →ₐ[R] B ⊗[R] C) *
@@ -112,16 +133,8 @@ private def evalMap {V W : Type} [AddCommGroup V] [Module R V] [AddCommGroup W] 
 omit [Coalgebra.IsCocomm R B] [Coalgebra.IsCocomm R C] [Module.Finite R B] [Module.Finite R C]
   [Module.Projective R B] [Module.Projective R C] in
 private theorem coactRepr (π : B →ₐc[R] C) (b : B) : coact π b =
-    ∑ i ∈ (ℛ R b).index, (ℛ R b).left i ⊗ₜ[R] π ((ℛ R b).right i) := by
-  let l := toConv (Algebra.TensorProduct.includeLeft : B →ₐ[R] B ⊗[R] C)
-  let r := toConv (Algebra.TensorProduct.includeRight.comp π.toAlgHom : B →ₐ[R] B ⊗[R] C)
-  have h := (ℛ R b).convMul_apply (toConv l.ofConv.toLinearMap) (toConv r.ofConv.toLinearMap)
-  calc
-    _ = (toConv l.ofConv.toLinearMap * toConv r.ofConv.toLinearMap) b := rfl
-    _ = _ := h.trans (Finset.sum_congr rfl (fun i _ => by
-      change (_ ⊗ₜ[R] (1 : C)) * ((1 : B) ⊗ₜ[R] _) = _
-      rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
-      rfl))
+    ∑ i ∈ (ℛ R b).index, (ℛ R b).left i ⊗ₜ[R] π ((ℛ R b).right i) :=
+  mixedRepr (AlgHom.id R B) π.toAlgHom b
 
 omit [Coalgebra.IsCocomm R B] [Coalgebra.IsCocomm R C] in
 private theorem evalCoact (π : B →ₐc[R] C) (u : Module.Dual R B) (v : Module.Dual R C) :
@@ -210,30 +223,21 @@ private theorem pushoutSurjKer {A B C D : CommRingCat.{0}} (f : A ⟶ B) (g : A 
   apply PushoutCocone.isColimitAux'
   intro s
   have hs : RingHom.ker i.hom ≤ RingHom.ker s.inl.hom := by
-    apply hk.trans
-    apply Ideal.map_le_iff_le_comap.mpr
-    intro a ha
-    change s.inl (f a) = 0
-    have hw := congrArg (fun u : A ⟶ s.pt => u a) s.condition
-    change s.inl (f a) = s.inr (g a) at hw
-    rw [hw, show g a = 0 from ha, map_zero]
-  let k := (Ideal.Quotient.lift (RingHom.ker i.hom) s.inl.hom fun x hx => hs hx).comp
-    (RingHom.quotientKerEquivOfSurjective hi).symm.toRingHom
-  have hl : i ≫ CommRingCat.ofHom k = s.inl := by
-    ext b
-    exact (congrArg (Ideal.Quotient.lift (RingHom.ker i.hom) s.inl.hom (fun _ hx => hs hx))
-      (RingHom.quotientKerEquivOfSurjective_symm_apply (f := i.hom) hi b)).trans rfl
-  refine ⟨CommRingCat.ofHom k, hl, ?_, ?_⟩
-  · ext c
-    obtain ⟨a, rfl⟩ := hg c
-    have ew := congrArg (fun u : A ⟶ D => u a) w
-    have el := congrArg (fun u : B ⟶ s.pt => u (f a)) hl
-    have ec := congrArg (fun u : A ⟶ s.pt => u a) s.condition
-    exact (congrArg k ew.symm).trans (el.trans ec)
+    refine hk.trans (Ideal.map_le_iff_le_comap.mpr ?_)
+    change RingHom.ker g.hom ≤ RingHom.ker (f ≫ s.inl).hom
+    rw [s.condition, CommRingCat.hom_comp, ← RingHom.comap_ker]
+    exact Ideal.ker_le_comap _
+  let k := CommRingCat.ofHom (i.hom.liftOfSurjective hi ⟨s.inl.hom, hs⟩)
+  have hl : i ≫ k = s.inl :=
+    CommRingCat.hom_ext (i.hom.liftOfSurjective_comp hi ⟨s.inl.hom, hs⟩)
+  refine ⟨k, hl, ?_, ?_⟩
+  · have hr : g ≫ j ≫ k = g ≫ s.inr := by
+      rw [← Category.assoc, ← w, Category.assoc, hl, s.condition]
+    exact CommRingCat.hom_ext ((RingHom.cancel_right (f := g.hom) hg).mp
+      (congrArg CommRingCat.Hom.hom hr))
   · intro m h₁ _
-    ext z
-    obtain ⟨b, rfl⟩ := hi z
-    exact congrArg (fun u : B ⟶ s.pt => u b) (h₁.trans hl.symm)
+    exact CommRingCat.hom_ext (i.hom.eq_liftOfSurjective hi s.inl.hom hs m.hom
+      (congrArg CommRingCat.Hom.hom h₁))
 
 variable {R A B C : Type} [CommRing R] [CommRing A] [CommRing B] [CommRing C]
   [HopfAlgebra R A] [HopfAlgebra R B] [HopfAlgebra R C]
@@ -251,8 +255,7 @@ private theorem dualFib (j : A →ₐc[R] B) (π : B →ₐc[R] C) (h : Fib j π
     change (ConvolutionDual.map R j (ConvolutionDual.map R π φ)).ofConv a =
       (algebraMap R (ConvolutionDual R A) (aug R C φ)).ofConv a
     rw [ConvolutionDual.map_apply_apply, ConvolutionDual.map_apply_apply]
-    have w := congrArg (fun u : CommRingCat.of A ⟶ CommRingCat.of C => u a) h.w
-    change π (j a) = algebraMap R C (Coalgebra.counit a) at w
+    have w : π (j a) = algebraMap R C (Coalgebra.counit a) := ConcreteCategory.congr_hom h.w a
     rw [w, Algebra.algebraMap_eq_smul_one, map_smul, Algebra.algebraMap_eq_smul_one]
     change Coalgebra.counit a * φ.ofConv 1 = aug R C φ * (1 : ConvolutionDual R A).ofConv a
     rw [LinearMap.ofConv_one_eq_counit, mul_comm]
@@ -276,54 +279,27 @@ section Translation
 open CategoryTheory.Limits WithConv
 open scoped TensorProduct _root_.Coalgebra
 
-private abbrev inclL (R X Y : Type) [CommRing R] [CommRing X] [CommRing Y] [Algebra R X]
-    [Algebra R Y] :=
-  (Algebra.TensorProduct.includeLeft : X →ₐ[R] X ⊗[R] Y)
-private abbrev inclR (R X Y : Type) [CommRing R] [CommRing X] [CommRing Y] [Algebra R X]
-    [Algebra R Y] :=
-  (Algebra.TensorProduct.includeRight : Y →ₐ[R] X ⊗[R] Y)
-
 private theorem joinR {R A B T : Type} [CommRing R] [CommRing A] [CommRing B] [CommRing T]
     [Algebra R A] [Algebra R B] [Algebra A B] [IsScalarTower R A B] [Algebra R T]
     (f g : B →ₐ[R] T) (h : ∀ a : A, f (algebraMap A B a) = g (algebraMap A B a)) :
     ∃ tr : B ⊗[A] B →ₐ[R] T, tr.comp (leftMap R A B) = f ∧ tr.comp (rightMap R A B) = g := by
-  have hw : CommRingCat.ofHom (algebraMap A B) ≫ asRing f = CommRingCat.ofHom (algebraMap A B) ≫
-      asRing g := by
-    ext a
-    exact h a
-  obtain ⟨m, hm, hn⟩ := (CommRingCat.isPushout_tensorProduct A B B).exists_desc (asRing f)
-      (asRing g) hw
-  have hl (x : B) : m (leftMap R A B x) = f x := congrArg (fun u : CommRingCat.of B ⟶ CommRingCat.of
-      T => u x) hm
-  have hr (x : B) : m (rightMap R A B x) = g x := congrArg (fun u :
-      CommRingCat.of B ⟶ CommRingCat.of T => u x) hn
-  have hbase (r : R) : m (algebraMap R (B ⊗[A] B) r) = algebraMap R T r :=
-    (congrArg (fun z => m z) ((leftMap R A B).commutes r).symm).trans ((hl _).trans (f.commutes _))
-  let tr : B ⊗[A] B →ₐ[R] T := { m.hom with commutes' := hbase }
-  exact ⟨tr, AlgHom.ext hl, AlgHom.ext hr⟩
+  let := (f.comp (IsScalarTower.toAlgHom R A B)).toRingHom.toAlgebra
+  let fA : B →ₐ[A] T := { f.toRingHom with commutes' := fun _ => rfl }
+  let gA : B →ₐ[A] T := { g.toRingHom with commutes' := fun a => (h a).symm }
+  have comm (x y : B) := Commute.all (fA x) (gA y)
+  exact ⟨(Algebra.TensorProduct.lift fA gA comm).restrictScalars R,
+    congrArg (AlgHom.restrictScalars R) (Algebra.TensorProduct.lift_comp_includeLeft fA gA comm),
+    congrArg (AlgHom.restrictScalars R) (Algebra.TensorProduct.lift_comp_includeRight' fA gA comm)⟩
 
 variable {R A B C : Type} [CommRing R] [CommRing A] [CommRing B] [CommRing C]
   [HopfAlgebra R A] [HopfAlgebra R B] [HopfAlgebra R C]
-
-private theorem mixedRepr {X Y : Type} [CommRing X] [CommRing Y] [Algebra R X] [Algebra R Y]
-    (f : B →ₐ[R] X) (g : B →ₐ[R] Y) (b : B) :
-    (toConv ((inclL R X Y).comp f) * toConv ((inclR R X Y).comp g)).ofConv b =
-      ∑ i ∈ (ℛ R b).index, f ((ℛ R b).left i) ⊗ₜ[R] g ((ℛ R b).right i) := by
-  let l := toConv ((inclL R X Y).comp f).toLinearMap
-  let r := toConv ((inclR R X Y).comp g).toLinearMap
-  change (l * r).ofConv b = _
-  refine ((ℛ R b).convMul_apply l r).trans (Finset.sum_congr rfl (fun i _ => ?_))
-  change (_ ⊗ₜ[R] (1 : Y)) * ((1 : X) ⊗ₜ[R] _) = _
-  rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
-  rfl
 
 private theorem preZero {T : Type} [CommRing T] [Algebra R T] (j : A →ₐc[R] B) (π : B →ₐc[R] C)
     (h : Fib j π) (x : WithConv (C →ₐ[R] T)) : pre j (pre π x) = 1 := by
   apply WithConv.ofConv_injective
   ext a
   change x.ofConv (π (j a)) = algebraMap R T (Coalgebra.counit a)
-  have w := congrArg (fun u : CommRingCat.of A ⟶ CommRingCat.of C => u a) h.w
-  exact (congrArg x.ofConv w).trans (x.ofConv.commutes _)
+  exact (congrArg x.ofConv (ConcreteCategory.congr_hom h.w a)).trans (x.ofConv.commutes _)
 
 private theorem equivariantSplit (j : A →ₐc[R] B) (π : B →ₐc[R] C) (h : Fib j π)
     (hπ : Function.Surjective π) [Algebra A B] [IsScalarTower R A B] (hj : ∀ a, j a =
@@ -346,15 +322,14 @@ private theorem equivariantSplit (j : A →ₐc[R] B) (π : B →ₐc[R] C) (h :
   have hx : pre j ((toConv l)⁻¹ * toConv r) = 1 := by rw [map_mul, map_inv, eq, inv_mul_cancel]
   obtain ⟨d, hd⟩ := factorPoint j π h _ hx
   let u := Algebra.TensorProduct.lift l d (fun _ _ => Commute.all _ _)
-  have huL : u.comp Algebra.TensorProduct.includeLeft = l := by ext b; simp [u]
-  have huR : u.comp Algebra.TensorProduct.includeRight = d := by ext c; simp [u]
   have hc : u.comp (coact π) = r := by
     apply WithConv.toConv_injective
     change post u (toConv _ * toConv _) = toConv r
     rw [map_mul]
     change toConv (u.comp Algebra.TensorProduct.includeLeft) * toConv (u.comp
         (Algebra.TensorProduct.includeRight.comp π.toAlgHom)) = toConv r
-    rw [huL, ← AlgHom.comp_assoc, huR, hd]; exact mul_inv_cancel_left _ _
+    simp only [u, ← AlgHom.comp_assoc, Algebra.TensorProduct.lift_comp_includeLeft,
+      Algebra.TensorProduct.lift_comp_includeRight', hd, toConv_ofConv, mul_inv_cancel_left]
   -- Translate only the second point. The difference then translates by the same subgroup point.
   let l' := post L (toConv l)
   let r' := post L (toConv r) * pre π (toConv K)
@@ -369,9 +344,8 @@ private theorem equivariantSplit (j : A →ₐc[R] B) (π : B →ₐc[R] C) (h :
   have htrR : post tr (toConv r) = post L (toConv r) * pre π (toConv K) := congrArg toConv hR
   have hd' : pre π (toConv d) = (toConv l)⁻¹ * toConv r := congrArg toConv hd
   have htrd : post tr (toConv d) = post L (toConv d) * toConv K := by
-    have hinj : Function.Injective (pre (T := Q ⊗[R] C) π) := by
-      intro x y he; apply WithConv.ofConv_injective; ext c; obtain ⟨z, rfl⟩ := hπ c
-      exact congrArg (fun z : WithConv (B →ₐ[R] Q ⊗[R] C) => z.ofConv _) he
+    have hinj : Function.Injective (pre (T := Q ⊗[R] C) π) := fun _ _ e =>
+      WithConv.ofConv_injective ((AlgHom.cancel_right (f := π.toAlgHom) hπ).mp (congrArg ofConv e))
     apply hinj
     rw [map_mul]
     change post tr (pre π (toConv d)) = post L (pre π (toConv d)) * pre π (toConv K)
@@ -440,12 +414,6 @@ variable {R A B C : Type} [CommRing R] [CommRing A] [CommRing B] [CommRing C]
   [HopfAlgebra R A] [HopfAlgebra R B] [HopfAlgebra R C]
   [Coalgebra.IsCocomm R B] [Coalgebra.IsCocomm R C]
   [Module.Finite R B] [Module.Finite R C] [Module.Projective R B] [Module.Projective R C]
-
-private theorem sumEval {R A Idx : Type} [CommRing R] [CommRing A] [Algebra R A]
-    (s : Finset Idx) (f : Idx → ConvolutionDual R A) (a : A) :
-    (∑ j ∈ s, f j).ofConv a = ∑ j ∈ s, (f j).ofConv a :=
-  map_sum ((LinearMap.applyₗ a : Module.Dual R A →ₗ[R] R).comp (WithConv.linearEquiv R
-      _).toLinearMap) f s
 
 private abbrev coef (t : B ⊗[R] C →ₗ[R] B) (b : B) (φ : ConvolutionDual R B) :
     ConvolutionDual R C :=
@@ -517,7 +485,7 @@ private theorem flatOfSplit (π : B →ₐc[R] C) (t : B ⊗[R] C →ₗ[R] B)
       simp only [r, ι', LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
           LinearMap.pi_apply]
     change (r (ι' φ)).ofConv x = φ.ofConv x
-    rw [hsum, sumEval]
+    rw [hsum, ofConv_sum, LinearMap.sum_apply]
     calc
       _ = _ := Finset.sum_congr rfl (fun i _ => term i)
       _ = _ := Finset.sum_comm

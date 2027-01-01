@@ -11,9 +11,9 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
 
+import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Exactly `g` of finitely many events
@@ -38,8 +38,9 @@ finite sets).
 
 The identity holds pointwise for the indicator functions: a point in exactly $s$ of the events
 contributes $\sum_{m} \binom{s}{m} (-1)^{m - g} \binom{m}{g}$ to the right side, which is
-`1` for $s = g$ and `0` otherwise (`Nat.choose_mul` and the alternating sum of binomial
-coefficients). Integrating the indicators gives the measures.
+`1` for $s = g$ and `0` otherwise (the Gregory–Newton formula `shift_eq_sum_fwdDiff_iter` at `0`
+for the indicator function of $\{g\}$ on $\mathbb{N}$). Integrating the indicators gives the
+measures.
 
 ## References
 
@@ -54,39 +55,6 @@ namespace MeasureTheory
 open Set
 
 open Set
-
-private lemma alt_choose_sum (s g : ℕ) :
-    ∑ m ∈ Finset.range (s + 1), (s.choose m : ℝ) *
-      (if g ≤ m then (-1 : ℝ) ^ (m - g) * (m.choose g : ℝ) else 0) =
-        if s = g then 1 else 0 := by
-  rcases lt_or_ge s g with h | h
-  · rw [ite_eq_right (by omega)]
-    refine Finset.sum_eq_zero fun m hm => ?_
-    have : m < g := by simp at hm; omega
-    simp [show ¬ g ≤ m by omega]
-  · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le h
-    rw [show g + t + 1 = g + (t + 1) by ring, Finset.sum_range_add]
-    rw [Finset.sum_eq_zero (fun m hm => by simp at hm; simp [show ¬ g ≤ m by omega]), zero_add]
-    have : ∀ j ∈ Finset.range (t + 1), ((g + t).choose (g + j) : ℝ) *
-        (if g ≤ g + j then (-1 : ℝ) ^ (g + j - g) * ((g + j).choose g : ℝ) else 0) =
-          ((g + t).choose g : ℝ) * ((-1 : ℝ) ^ j * (t.choose j : ℝ)) := by
-      intro j hj
-      rw [ite_eq_left (by omega), show g + j - g = j by omega]
-      have := Nat.choose_mul (n := g + t) (k := g + j) (s := g) (by omega)
-      rw [show g + t - g = t by omega, show g + j - g = j by omega] at this
-      have h' : ((g + t).choose (g + j) : ℝ) * ((g + j).choose g : ℝ) =
-          ((g + t).choose g : ℝ) * (t.choose j : ℝ) := by exact_mod_cast this
-      linear_combination (-1 : ℝ) ^ j * h'
-    rw [Finset.sum_congr rfl this, ← Finset.mul_sum]
-    have halt : ∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ j * (t.choose j : ℝ) =
-        if t = 0 then 1 else 0 := by
-      have := Int.alternating_sum_range_choose (n := t)
-      exact_mod_cast this
-    rw [halt]
-    by_cases ht : t = 0
-    · subst ht; simp
-    · rw [ite_eq_right ht, ite_eq_right (by omega), mul_zero]
-
 
 public section
 
@@ -154,12 +122,8 @@ theorem measureReal_setOf_ncard_eq {Ω κ : Type*} [MeasurableSpace Ω] [Fintype
     rw [Finset.sum_congr rfl this,
       Finset.sum_powerset_apply_card
         (fun m => if g ≤ m then (-1 : ℝ) ^ (m - g) * (m.choose g : ℝ) else 0)]
-    simp_rw [nsmul_eq_mul]
-    rw [alt_choose_sum]
-    by_cases h : S.card = g
-    · rw [ite_eq_left h, indicator_of_mem (by simp only [mem_ofPred_eq, hcount]; exact h)]
-      rfl
-    · rw [ite_eq_right h, indicator_of_notMem (by simp only [mem_ofPred_eq, hcount]; exact h)]
+    simpa [Set.indicator_apply, hcount, S, fwdDiff_iter_eq_sum_shift] using
+      shift_eq_sum_fwdDiff_iter 1 (fun k : ℕ => if k = g then (1 : ℝ) else 0) S.card 0
   calc μ.real {ω | {i | ω ∈ A i}.ncard = g}
       = ∫ ω, {ω | {i | ω ∈ A i}.ncard = g}.indicator (1 : Ω → ℝ) ω ∂μ :=
         (integral_indicator_one hmeasS).symm

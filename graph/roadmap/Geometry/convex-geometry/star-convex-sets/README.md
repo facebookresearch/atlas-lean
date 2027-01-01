@@ -9,3 +9,14 @@ Unlike convexity, only segments starting at one chosen centre are tested. The em
 ## Statements
 
 - [Closed segments from a designated centre (`Convexity.IsStarConvexSet`)](closed-segments-from-a-designated-centre.md)
+- [The centre belongs to a nonempty star-convex set (`Convexity.IsStarConvexSet.mem`)](centre-of-a-nonempty-set.md)
+- [Each point of a convex set is a star centre (`Convexity.IsConvexSet.isStarConvexSet`)](star-convexity-of-a-convex-set.md)
+- [A union of star-convex sets with a common centre (`Convexity.IsStarConvexSet.sUnion`)](union-with-a-common-centre.md)
+
+## Background
+
+- [Convex sets in convex spaces](../convex-sets-in-convex-spaces/README.md)
+
+## In Mathlib
+
+- [The empty set is star-convex at every point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Star.lean#L52 "Convexity.IsStarConvexSet.empty")

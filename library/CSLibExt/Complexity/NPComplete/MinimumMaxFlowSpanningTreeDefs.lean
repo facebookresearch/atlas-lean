@@ -16,24 +16,15 @@ public import CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTree
 /-!
 # MINIMUM MAX-FLOW SPANNING TREE: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.MinimumMaxFlowSpanningTreeWanted` use, moved here from that module
-so that their proofs can import them from `CSLibExt`.
+For a finite simple graph and a positive bound `B`, we seek a spanning tree in which
+removing any single tree edge disconnects at most `B` unordered vertex pairs.
 
-INSTANCE: a graph `G = (V, E)` and a bound `B > 0`.
-QUESTION: is there a spanning tree `T = (V, E')` for `G` such that for all edges `e ∈ E'`, the
-"flow" on `e`, i.e., the number `f(e)` of pairs of vertices `u, v ∈ V` that would be
-disconnected if `e` were removed from `T`, is no more than `B`?
-
-This is Johnson's statement in the fourteenth edition of the NP-completeness column, with the
-reference Camerini, Galbiati and Maffioli (1980) (a transformation from 3-DIMENSIONAL MATCHING).
-The column notes that replacing the maximum of the flows by their sum gives SHORTEST TOTAL PATH
-LENGTH SPANNING TREE ([ND3]), stated on `main` as
-`CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeDefs`; this module reuses
-its instance (vertex count `n`, edge list, bound `B`), its graph
-(`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), its `WellFormed` (simple edge list, `0 < B`)
-and its notion of a spanning tree for `G` (a Mathlib `SimpleGraph.IsTree` on all of `V` with
-`T ≤ G`).
+We use the same input as SHORTEST TOTAL PATH LENGTH SPANNING TREE
+([ND3] (not read; unverified)):
+`CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeDefs` supplies the
+instance (vertex count `n`, edge list, bound `B`), the graph
+(`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the `WellFormed` predicate. A spanning
+tree is a `SimpleGraph.IsTree` on all the vertices satisfying `T ≤ G`.
 
 `edgeFlow T u v` counts the unordered pairs `{x, y}` of vertices (each once, as `x < y`) that are
 not connected in `T.deleteEdges {s(u, v)}`, the tree with the edge `{u, v}` removed. In a tree
@@ -45,10 +36,10 @@ bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide" (fourteenth edition), Journal of
-Algorithms 6 (1985), 145-159, problem [1] MINIMUM MAX-FLOW SPANNING TREE;
+Algorithms 6 (1985), 145-159, problem [1] MINIMUM MAX-FLOW SPANNING TREE (not read; unverified);
 P. M. Camerini, G. Galbiati and F. Maffioli, "Complexity of spanning tree problems: Part I",
 European Journal of Operational Research 5(5) (1980), 346-352,
-doi:10.1016/0377-2217(80)90164-2.
+doi:10.1016/0377-2217(80)90164-2 (not read; unverified).
 -/
 
 @[expose] public section

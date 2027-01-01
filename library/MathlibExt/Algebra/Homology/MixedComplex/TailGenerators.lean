@@ -72,21 +72,23 @@ theorem genericMixedConnesTailGenerator_zeroShift_eq
   rfl
 
 /-- Reindexing the total and shifted degrees of a tail generator only
-transports the resulting composite. -/
+transports the resulting composite.  The degree equalities `n = n'` and
+`z = z'` are not assumed: they follow from the index equations. -/
 theorem genericMixedConnesTailGenerator_comp_heq
     (D : ConnesDoubleData M) (i j : ℕ)
     {n n' : ℕ} (hn : i + j = n) (hn' : i + j = n')
     {z z' : ℤ}
     (hz : (ComplexShape.embeddingDownNatToIntShift 0).f n = z)
     (hz' : (ComplexShape.embeddingDownNatToIntShift 0).f n' = z')
-    (hnn : n = n') (hzz : z = z')
     {L : ChainComplex A ℤ}
     (α : (genericMixedConnesTail D).extend
       (ComplexShape.embeddingDownNatToIntShift 0) ⟶ L) :
     HEq (genericMixedConnesTailGenerator D i j n hn z hz ≫ α.f z)
       (genericMixedConnesTailGenerator D i j n' hn' z' hz' ≫ α.f z') := by
+  have hnn : n = n' := hn.symm.trans hn'
+  subst hnn
   exact D.K.partialTotalCokernelGenerator_comp_heq
-    0 0 i j hn hn' hz hz' hnn hzz α
+    0 0 i j hn hn' hz hz' rfl (hz.symm.trans hz') α
 
 /-- The zero-column tail generator vanishes because it factors through the
 first partial total before the cokernel projection. -/
@@ -100,14 +102,16 @@ theorem genericMixedConnesTailGenerator_zero
 
 
 /-- Maps from the shifted Connes tail agree when they agree on every
-canonical positive-column tail generator.  Column zero is discharged
-internally by the cokernel relation. -/
+supported positive-column tail generator, that is, on the source components
+at `(p + 1, q + 1)` with `p ≤ q`.  Column zero is discharged by the cokernel relation; the
+cells (p + 1, q + 1) with q < p have zero source.  Agreement on every
+canonical positive-column tail generator is the special case. -/
 theorem genericMixedConnesTail_extend_hom_ext_of_tailGenerators
     (D : ConnesDoubleData M)
     {L : ChainComplex A ℤ}
     {α β : (genericMixedConnesTail D).extend
       (ComplexShape.embeddingDownNatToIntShift 0) ⟶ L}
-    (h : ∀ (p q : ℕ),
+    (h : ∀ (p q : ℕ), p ≤ q →
       genericMixedTailSourceComponent D p q ≫
           α.f (2 + ((p + q : ℕ) : ℤ)) =
         genericMixedTailSourceComponent D p q ≫
@@ -122,30 +126,32 @@ theorem genericMixedConnesTail_extend_hom_ext_of_tailGenerators
       | zero =>
           exact (D.isZero (p + 1) 0 (by omega)).eq_of_src _ _
       | succ q =>
-          have hn' : (p + 1) + (q + 1) = p + q + 2 := by omega
-          have hnn : n = p + q + 2 := by omega
-          have hz : (ComplexShape.embeddingDownNatToIntShift 0).f n =
-              0 + (n : ℤ) := by
-            rw [ComplexShape.embeddingDownNatToIntShift_f]
-          have hz' : (ComplexShape.embeddingDownNatToIntShift 0).f
-              (p + q + 2) = 2 + ((p + q : ℕ) : ℤ) := by
-            rw [ComplexShape.embeddingDownNatToIntShift_f]
-            push_cast
-            omega
-          have hzz : (0 : ℤ) + (n : ℤ) =
-              2 + ((p + q : ℕ) : ℤ) := by
-            rw [hnn]
-            push_cast
-            omega
-          have hc := h p q
-          rw [genericMixedTailSourceComponent_eq_generator] at hc
-          unfold genericMixedConnesTailGenerator at hc
-          convert hc using 1
-          · rw [hzz]
-          · exact genericMixedConnesTailGenerator_comp_heq D
-              (p + 1) (q + 1) hn hn' hz hz' hnn hzz α
-          · exact genericMixedConnesTailGenerator_comp_heq D
-              (p + 1) (q + 1) hn hn' hz hz' hnn hzz β
+          by_cases hpq : p ≤ q
+          · have hn' : (p + 1) + (q + 1) = p + q + 2 := by omega
+            have hnn : n = p + q + 2 := by omega
+            have hz : (ComplexShape.embeddingDownNatToIntShift 0).f n =
+                0 + (n : ℤ) := by
+              rw [ComplexShape.embeddingDownNatToIntShift_f]
+            have hz' : (ComplexShape.embeddingDownNatToIntShift 0).f
+                (p + q + 2) = 2 + ((p + q : ℕ) : ℤ) := by
+              rw [ComplexShape.embeddingDownNatToIntShift_f]
+              push_cast
+              omega
+            have hzz : (0 : ℤ) + (n : ℤ) =
+                2 + ((p + q : ℕ) : ℤ) := by
+              rw [hnn]
+              push_cast
+              omega
+            have hc := h p q hpq
+            rw [genericMixedTailSourceComponent_eq_generator] at hc
+            unfold genericMixedConnesTailGenerator at hc
+            convert hc using 1
+            · rw [hzz]
+            · exact genericMixedConnesTailGenerator_comp_heq D
+                (p + 1) (q + 1) hn hn' hz hz' α
+            · exact genericMixedConnesTailGenerator_comp_heq D
+                (p + 1) (q + 1) hn hn' hz hz' β
+          · exact (D.isZero (p + 1) (q + 1) (by omega)).eq_of_src _ _
 
 
 end MixedComplex

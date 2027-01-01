@@ -15,6 +15,11 @@ functions*, as cited by Shimura (1973), p. 526.
 
 ## Depends on
 
+- [The group of level $N$, its modular curve $X_\Gamma$ and the Jacobian $J$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
+- [The space $S_2(\Gamma)$ of weight-two cusp forms](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
+- [The space $D_J$ of holomorphic $1$-forms and the pullback $\delta$](forms-and-differentials-at-the-origin.md)
+- [Complex-linear extension of pullback](pullback-and-composition.md)
+- [Hecke endomorphisms $\xi_n$ of $J$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Hecke algebra of the Jacobian of a modular curve](hecke-algebra-of-the-modular-jacobian.md)
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](cusp-forms-as-one-forms-on-the-modular-jacobian.md)
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md)
@@ -22,15 +27,17 @@ functions*, as cited by Shimura (1973), p. 526.
 
 ## Proof depends on
 
-- [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md)
+- [The complex-linear isomorphism $\mu \colon S_2(\Gamma) \to D_J$](cusp-forms-as-one-forms-on-the-modular-jacobian.md)
+- [Generation of $\mathfrak{T}$ by the $\xi_n$ and the action of $\mathfrak{T}_{\mathbb{C}}$ on $D_J$ by pullback](hecke-algebra-of-the-modular-jacobian.md)
+- [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md): $\mu \circ T_n = \delta\xi_n \circ \mu$ for every $n \ge 1$.
 
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links:
 
-- Theorem 3.51 of Shimura's *Introduction*, as cited by Shimura (1973), p. 526, for the module $S_2(\Gamma)$;
-- the identification, through $\mu \circ T_n = \delta\xi_n \circ \mu$, of the action of $\mathfrak{T}_{\mathbb{C}}$ on $D_J$ with
-  that of the $T_n$ on $S_2(\Gamma)$, by which Shimura (1973), p. 526, passes from $S_2(\Gamma)$ to $D_J$.
+- Theorem 3.51 of Shimura's *Introduction*, as cited by Shimura (1973), p. 526, for the module $S_2(\Gamma)$:
+  there is a cusp form $f \in S_2(\Gamma)$ such that every $g \in S_2(\Gamma)$ has a unique expression
+  $g = f \mid t$ with $t \in \mathfrak{T}_{\mathbb{C}}$, where $\xi_n$ acts as $T_n$ for every $n \ge 1$.
 
 ## Sources
 
@@ -38,3 +45,5 @@ This node is still to be broken down. A good expansion states and links:
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526, proof of Theorem 1.
 - G. Shimura, *Introduction to the Arithmetic Theory of Automorphic Functions*, Publ. Math. Soc.
   Japan 11, Iwanami Shoten and Princeton University Press, 1971: Theorem 3.51, as cited in Shimura (1973) above; not read for this page.
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.6, Lemma 1.35.

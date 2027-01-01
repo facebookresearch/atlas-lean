@@ -17,6 +17,7 @@ Exponential, logarithmic and trigonometric-type functions and their relatives: e
 - [Logistic function](logistic-function/README.md)
 - [Maximum of x e^(-x) and small-argument asymptotics of 1 - e^(-x)](maximum-of-x-e-x-and-small-argument-asymptotics/README.md)
 - [Mittag-Leffler expansion of 1/(e^u − 1)](mittag-leffler-expansion-of-1-e-u-1/README.md)
+- [Integer-order Bessel functions of the first kind are entire](integer-order-bessel-functions-are-entire.md)
 - [Modified Bessel functions of the first kind](modified-bessel-functions-of-the-first-kind/README.md)
 - [Shifted Jacobi and Gegenbauer polynomials](shifted-jacobi-and-gegenbauer-polynomials/README.md)
 - [Real and complex exponentials, logarithms and powers](exponentials-logarithms-and-powers/README.md)

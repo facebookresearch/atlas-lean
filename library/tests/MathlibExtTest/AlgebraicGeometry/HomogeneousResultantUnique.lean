@@ -44,4 +44,4 @@ example (P : UniversalResultant.{u} 0 (fun _ ↦ 1)) (k : Type u) [Field k] [IsA
 
 -- A client can use the public theorem without exposing the proof machinery.
 example (P Q : UniversalResultant.{u} 0 (fun _ ↦ 1)) : P.polynomial = Q.polynomial :=
-  homogeneousResultant_unique 0 (fun _ ↦ 1) (fun _ ↦ Nat.one_pos) P Q
+  homogeneousResultant_unique 0 (fun _ ↦ 1) P Q

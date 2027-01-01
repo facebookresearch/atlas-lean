@@ -4,7 +4,7 @@ Each eigenvector $\mathbf{u}_k$ ($k \in \mathbb{T}_N$) of a generalized Wigner m
 
 Let $H$ be an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian ($\beta = 2$) random matrix ($N \ge 2$) with orthonormal eigenbasis $(\mathbf{u}_1, \dots, \mathbf{u}_N)$.
 
-1. **Probabilistic local Quantum Unique Ergodicity (QUE) (Bourgade–Yau, Corollary 1.4):** Let $H$ be a generalized Wigner matrix satisfying Bourgade–Yau Definition 1.1. Then there exists $\varepsilon > 0$ such that for any $\delta > 0$ there exists $C > 0$ such that, for any deterministic $a_N : \llbracket 1, N \rrbracket \to [-1, 1]$ with $\sum_{\alpha=1}^N a_N(\alpha) = 0$ and any $k \in \mathbb{T}_N$ (the index set of Bourgade–Yau, Theorem 1.2), writing $|a_N| := |\{\alpha : a_N(\alpha) \ne 0\}|$ and $\langle \mathbf{u}_k, a_N \mathbf{u}_k \rangle := \sum_{\alpha=1}^N |u_k(\alpha)|^2 a_N(\alpha)$,
+1. **Probabilistic local Quantum Unique Ergodicity (QUE) (Bourgade–Yau, Corollary 1.4):** Let $H$ be a generalized Wigner matrix satisfying Bourgade–Yau Definition 1.1. Then there exists $\varepsilon > 0$ such that for any $\delta > 0$ there exists $C > 0$ such that, for any deterministic $a_N : \llbracket 1, N \rrbracket \to [-1, 1]$ with $\sum_{\alpha=1}^N a_N(\alpha) = 0$ and nonempty support, and any $k \in \mathbb{T}_N$ (the index set of Bourgade–Yau, Theorem 1.2), writing $|a_N| := |\{\alpha : a_N(\alpha) \ne 0\}|$ and $\langle \mathbf{u}_k, a_N \mathbf{u}_k \rangle := \sum_{\alpha=1}^N |u_k(\alpha)|^2 a_N(\alpha)$,
 
     $$
     \mathbb{P}\!\left(\left|\frac{N}{|a_N|} \langle \mathbf{u}_k, a_N \mathbf{u}_k \rangle\right| > \delta\right) \le C\bigl(N^{-\varepsilon} + |a_N|^{-1}\bigr).
@@ -30,8 +30,11 @@ Let $H$ be an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian ($\
 
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](isotropic-eigenvector-delocalization.md)
-- [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md)
-- [Asymptotic Gaussianity of eigenvector entries of generalized Wigner matrices](asymptotic-gaussianity-of-wigner-eigenvectors.md)
+- [Global relaxation of the eigenvector moment flow by the maximum principle](emf-relaxation/global-relaxation-maximum-principle.md)
+- [Bulk relaxation of the eigenvector moment flow at the optimal time](emf-relaxation/bulk-relaxation-at-optimal-time.md)
+- [The resolvent control events are overwhelmingly likely](emf-relaxation/resolvent-control-events-are-likely.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](emf-relaxation/uniform-finite-speed-of-propagation.md)
+- [Asymptotic Gaussianity of eigenvector entries of generalized Wigner matrices](asymptotic-gaussianity-of-wigner-eigenvectors-statement.md)
 
 ## Expansion
 

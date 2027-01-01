@@ -18,18 +18,27 @@ computed with [the two-locus rate matrix](two-locus-rate.md).
 
 - [Coalescent with recombination: ancestral-material state space and generator](coalescent-with-recombination-ancestral-material.md)
 - [Expected transition counts of a finite Markov chain up to a hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/expected-transition-counts-of-a-finite-ctmc-up-t.md)
+- [Hitting time of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
+- [Number of jumps from one state to another](../../../Probability/markov-chains/finite-continuous-time-markov-chains/markov-jump-counts-and-markov-rewards/ctmc-jump-count.md)
+- [States of the two-locus ancestral process](two-locus-state.md)
 - [Rate matrix of the two-locus coalescent](two-locus-rate.md)
 
 ## Proof depends on
 
+- [Finite mean termination time of the reduced finite-locus ancestral recombination graph](termination-of-the-reduced-finite-locus-arg.md)
+- [Time spent in a state](../../../Probability/markov-chains/finite-continuous-time-markov-chains/markov-jump-counts-and-markov-rewards/ctmc-occupation-time.md)
+- [Two-locus ancestral process for $n$ sequences](two-locus-ancestral-process-for-n-sequences.md)
+- [Rate matrix properties of the two-locus coalescent](is-rate-matrix-two-locus-rate.md)
+- [Jump matrix of a rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix.md)
+- [Joint law of the first step and the remaining steps of the chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-map-first.md)
+- [Positivity of the two-locus moment denominator](two-locus-denom-pos.md)
 - [Covariance of the coalescence times, path form](covariance-coalescence-times.md)
 
 ## Expansion
 
-1. The compensator identity under convention C.
-2. The two-locus value by first-step analysis. Exact checks: $\rho = 1$ gives $11/16$, $\rho = 3$ gives $15/11$ and $\rho = 1/2$ gives $40/99$. As $\rho \to 0$, $\mathbb{E}[R] \sim \rho$, and as $\rho \to \infty$, $\mathbb{E}[R] \to 4$.
-3. A three-locus check of the convention: with $\rho_1 = \rho_2 = 1$, a lineage whose material spans only loci $1$ and $2$ contributes split rate $1/2$, not $\rho/2 = 1$.
-4. The relation between convention C and the counting convention of Hudson and Kaplan (1985), and the comparison of part 2 with their closed form.
+1. Finiteness of the reachable reduced state space and the formula for the total rate of jumps counted under convention C, even when different breakpoints give the same split. A three-locus check of the convention: with $\rho_1 = \rho_2 = 1$, a lineage whose material spans only loci $1$ and $2$ contributes split rate $1/2$, not $\rho/2 = 1$.
+2. The first-step equations for the mean recombination count in the linked, partly split and split states, and the two-locus value from the linked state. Exact checks: $\rho = 1$ gives $11/16$, $\rho = 3$ gives $15/11$ and $\rho = 1/2$ gives $40/99$. As $\rho \to 0$, $\mathbb{E}[R] \sim \rho$, and as $\rho \to \infty$, $\mathbb{E}[R] \to 4$.
+3. The relation between convention C and the counting convention of Hudson and Kaplan (1985), and the comparison of part 2 with their closed form.
 
 ## Sources
 

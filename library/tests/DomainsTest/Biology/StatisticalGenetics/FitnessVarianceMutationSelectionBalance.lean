@@ -48,9 +48,6 @@ private lemma huTest : ∀ i, 0 < uTest i := by
   intro i
   fin_cases i <;> norm_num [uTest]
 
-private lemma hepsTest : 0 < epsTest ∧ epsTest < 1 := by
-  constructor <;> norm_num [epsTest]
-
 private lemma hrareTest : ∀ i, uTest i ≤ epsTest * sTest i := by
   intro i
   fin_cases i <;> norm_num [uTest, sTest, epsTest]
@@ -83,7 +80,7 @@ private theorem hall :
     0 ≤ 2 * U * sMean - Vtotal ∧
     2 * U * sMean - Vtotal ≤ (3 / 2) * epsTest * (2 * U * sMean) :=
   fitnessVariance_at_mutationSelectionBalance uTest sTest qTest epsTest hsTest huTest
-    hepsTest hrareTest hqTest hfixTest
+    hrareTest hqTest hfixTest
 
 /-! ### Equilibrium frequencies -/
 

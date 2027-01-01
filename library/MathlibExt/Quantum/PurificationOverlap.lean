@@ -12,7 +12,6 @@ public import MathlibExt.Quantum.ClassicalFuchsVanDeGraaf
 public import Mathlib.Analysis.Complex.Basic
 
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # Purification overlap and the Bhattacharyya coefficient
@@ -61,31 +60,10 @@ theorem purification_overlap_le {X E : Type*} [Fintype X] [Fintype E]
     (hp : ∀ x, ∑ e, Complex.normSq (A x e) = p x)
     (hq : ∀ x, ∑ e, Complex.normSq (B x e) = q x) :
     ‖∑ x, ∑ e, (starRingEnd ℂ) (A x e) * B x e‖ ≤ bhattacharyyaCoeff p q := by
-  have key : ∀ x, ‖∑ e, (starRingEnd ℂ) (A x e) * B x e‖ ≤ Real.sqrt (p x * q x) := by
-    intro x
-    have htri : ‖∑ e, (starRingEnd ℂ) (A x e) * B x e‖ ≤ ∑ e, ‖A x e‖ * ‖B x e‖ :=
-      (norm_sum_le _ _).trans_eq
-        (Finset.sum_congr rfl fun e _ => by rw [norm_mul, RCLike.norm_conj])
-    have hA : ∑ e, ‖A x e‖ ^ 2 = p x := by
-      rw [← hp x]
-      exact Finset.sum_congr rfl fun e _ => (Complex.normSq_eq_norm_sq (A x e)).symm
-    have hB : ∑ e, ‖B x e‖ ^ 2 = q x := by
-      rw [← hq x]
-      exact Finset.sum_congr rfl fun e _ => (Complex.normSq_eq_norm_sq (B x e)).symm
-    have hcs : (∑ e, ‖A x e‖ * ‖B x e‖) ^ 2 ≤ p x * q x := by
-      have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
-        (fun e => ‖A x e‖) (fun e => ‖B x e‖)
-      rwa [hA, hB] at h
-    have hnonneg : 0 ≤ ∑ e, ‖A x e‖ * ‖B x e‖ :=
-      Finset.sum_nonneg fun e _ => mul_nonneg (norm_nonneg _) (norm_nonneg _)
-    calc ‖∑ e, (starRingEnd ℂ) (A x e) * B x e‖
-        ≤ ∑ e, ‖A x e‖ * ‖B x e‖ := htri
-      _ = Real.sqrt ((∑ e, ‖A x e‖ * ‖B x e‖) ^ 2) := (Real.sqrt_sq hnonneg).symm
-      _ ≤ Real.sqrt (p x * q x) := Real.sqrt_le_sqrt hcs
-  calc ‖∑ x, ∑ e, (starRingEnd ℂ) (A x e) * B x e‖
-      ≤ ∑ x, ‖∑ e, (starRingEnd ℂ) (A x e) * B x e‖ := norm_sum_le _ _
-    _ ≤ ∑ x, Real.sqrt (p x * q x) := Finset.sum_le_sum fun x _ => key x
-    _ = bhattacharyyaCoeff p q := rfl
+  refine (norm_sum_le _ _).trans <| Finset.sum_le_sum fun x _ =>
+    (norm_sum_le _ _).trans <| Real.le_sqrt_of_sq_le ?_
+  simpa only [norm_mul, Complex.norm_conj, ← Complex.normSq_eq_norm_sq, hp, hq] using
+    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun e => ‖A x e‖) (fun e => ‖B x e‖)
 
 /-- The canonical amplitude array `√(r x) δ x e` of the vector `∑ x, √(r x) |x⟩|x⟩`. -/
 private noncomputable def canonical {X : Type*} [DecidableEq X] (r : X → ℝ) (x e : X) : ℂ :=

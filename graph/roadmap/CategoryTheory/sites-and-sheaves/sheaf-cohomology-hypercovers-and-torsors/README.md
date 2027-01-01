@@ -3,7 +3,10 @@
 Čech complexes, sheaf cohomology and its long exact sequence, Mayer–Vietoris squares, hypercovers and the sheaf condition, global sections, internal Ext sheaves, nonabelian cohomology in degree one, and torsors under sheaves of groups and modules.
 
 - [The Čech complex of a presheaf](cech-complex-of-a-presheaf.md)
-- [Derived sheaf and diagram methods](derived-sheaf-and-diagram-methods.md)
+- [Resolution comparisons for sheaves and diagrams](sheaf-and-diagram-resolution-comparisons.md)
+- [The Čech spectral sequence of a covering](cech-spectral-sequence.md)
+- [Čech comparison for an acyclic covering](cech-comparison-for-acyclic-coverings.md)
+- [Hypercover descent for an injective resolution](hypercover-descent-for-injective-resolutions.md)
 - [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules/README.md)
 - [Hypercovers by sheaves via boundary matching maps](sheaf-hypercover-models/README.md)
 - [Internal Ext sheaves of abelian sheaves](sheaf-internal-ext-models/README.md)

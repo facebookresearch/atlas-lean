@@ -102,12 +102,7 @@ theorem ruleOk_iff {G : List ℕ} {e : ℕ × List (ℕ ⊕ T)} :
       cases s with
       | inl i =>
           simp only [symOk, Sum.elim_inl, memB_iff, Sum.inl.injEq]
-          constructor
-          · rintro ⟨hi, h⟩ j (rfl | hj)
-            · exact hi
-            · exact h j hj
-          · intro h
-            exact ⟨h i (Or.inl rfl), fun j hj => h j (Or.inr hj)⟩
+          simp_all
       | inr a =>
           simp [symOk]
 
@@ -120,27 +115,15 @@ def genStep (rules : List (ℕ × List (ℕ ⊕ T))) (G : List ℕ) : List ℕ :
 
 theorem mem_genStep {rules : List (ℕ × List (ℕ ⊕ T))} {G : List ℕ} {j : ℕ} :
     j ∈ genStep rules G ↔ ∃ e ∈ rules, e.1 = j ∧ ∀ i, Sum.inl i ∈ e.2 → i ∈ G := by
-  simp only [genStep, List.mem_filterMap]
-  constructor
-  · rintro ⟨e, he, h⟩
-    cases hok : ruleOk G e
-    · simp [hok] at h
-    · simp only [hok, Bool.cond_true, Option.some.injEq] at h
-      exact ⟨e, he, h, ruleOk_iff.1 hok⟩
-  · rintro ⟨e, he, rfl, h⟩
-    exact ⟨e, he, by simp [ruleOk_iff.2 h]⟩
+  grind [genStep, ruleOk_iff]
 
 theorem genStep_mono {rules : List (ℕ × List (ℕ ⊕ T))} {G G' : List ℕ} (h : G ⊆ G') :
     genStep rules G ⊆ genStep rules G' := by
-  intro j hj
-  obtain ⟨e, he, rfl, hall⟩ := mem_genStep.1 hj
-  exact mem_genStep.2 ⟨e, he, rfl, fun i hi => h (hall i hi)⟩
+  grind [mem_genStep]
 
 theorem genStep_subset {rules : List (ℕ × List (ℕ ⊕ T))} (G : List ℕ) :
     genStep rules G ⊆ rules.map Prod.fst := by
-  intro j hj
-  obtain ⟨e, he, rfl, -⟩ := mem_genStep.1 hj
-  exact List.mem_map_of_mem he
+  grind [mem_genStep]
 
 /-- **Generating nonterminals.** For an encoded grammar $g$, start from the empty list of
 nonterminals and, in each round, replace the current list $G$ by the list of left-hand sides of
@@ -328,11 +311,7 @@ context-free grammars $g$ over $T$ that holds exactly when the language of $g$ i
 computable predicate. -/
 theorem computablePred_language_eq_zero :
     ComputablePred fun g : EncodedCFG T => g.language = 0 :=
-  ⟨inferInstance,
-    primrec_isEmptyB.to_comp.of_eq fun g => by
-      cases h : g.isEmptyB
-      · exact (decide_eq_false fun h0 => by simp [(isEmptyB_iff g).2 h0] at h).symm
-      · exact (decide_eq_true ((isEmptyB_iff g).1 h)).symm⟩
+  computablePred_of_primrec_bool primrec_isEmptyB isEmptyB_iff
 
 /-- **Emptiness of context-free grammars is decidable.** For every alphabet $T$ with decidable
 equality and a primitive recursive encoding, the property of an encoded context-free grammar $g$
@@ -398,12 +377,7 @@ theorem factor_eq_append {w u v : List T} {i j : ℕ} (hij : i ≤ j) (hj : j �
   rw [length_factor hj, List.length_append] at hlen
   refine ⟨by omega, ?_, ?_⟩
   · have h2 := congrArg (List.take u.length) h
-    rw [List.take_left] at h2
-    conv_rhs => rw [← h2]
-    unfold factor
-    rw [List.take_take]
-    congr 1
-    omega
+    grind [factor]
   · have h2 := congrArg (List.drop u.length) h
     rw [List.drop_left] at h2
     conv_rhs => rw [← h2]
@@ -480,36 +454,25 @@ among the items found for $g$ and $w$. -/
 def memLanguageB (g : EncodedCFG T) (w : List T) : Bool :=
   memB (found g w) (Nat.pair g.start (Nat.pair 0 w.length))
 
+private theorem mem_starts_cons {w : List T} {R : List ℕ} {i j : ℕ} {X : ℕ ⊕ T}
+    {rhs : List (ℕ ⊕ T)} : i ∈ starts w R j (X :: rhs) ↔ i ≤ w.length ∧
+      match X with
+      | .inr a => i + 1 ∈ starts w R j rhs ∧ w[i]? = some a
+      | .inl B => ∃ k ∈ starts w R j rhs, Nat.pair B (Nat.pair i k) ∈ R := by
+  cases X <;> simp [starts, symFits, memB_iff, Nat.lt_succ_iff]
+
 theorem starts_subset {w : List T} {R : List ℕ} {j : ℕ} (hj : j ≤ w.length)
     (rhs : List (ℕ ⊕ T)) : ∀ i ∈ starts w R j rhs, i ≤ w.length := by
-  cases rhs with
-  | nil => simp [starts]; omega
-  | cons X rhs =>
-      intro i hi
-      simp only [starts, List.foldr_cons] at hi
-      have := (List.mem_filter.1 hi).1
-      rw [List.mem_range] at this
-      omega
+  cases rhs <;> grind [starts]
 
 theorem starts_mono {w : List T} {R R' : List ℕ} (h : R ⊆ R') (j : ℕ) :
     ∀ rhs : List (ℕ ⊕ T), starts w R j rhs ⊆ starts w R' j rhs
   | [] => List.Subset.refl _
   | X :: rhs => by
       intro i hi
-      simp only [starts, List.foldr_cons] at hi ⊢
-      obtain ⟨hr, hfit⟩ := List.mem_filter.1 hi
-      refine List.mem_filter.2 ⟨hr, ?_⟩
       have ih := starts_mono (w := w) h j rhs
-      change symFits w R (starts w R j rhs) X i = true at hfit
-      change symFits w R' (starts w R' j rhs) X i = true
-      cases X with
-      | inr a =>
-          simp only [symFits, Bool.and_eq_true, memB_iff] at hfit ⊢
-          exact ⟨ih hfit.1, hfit.2⟩
-      | inl B =>
-          simp only [symFits, List.any_eq_true, memB_iff] at hfit ⊢
-          obtain ⟨k, hk, hR⟩ := hfit
-          exact ⟨k, ih hk, h hR⟩
+      rw [mem_starts_cons] at hi ⊢
+      cases X <;> grind
 
 theorem memStep_mono {g : EncodedCFG T} {w : List T} {R R' : List ℕ} (h : R ⊆ R') :
     memStep g w R ⊆ memStep g w R' := by
@@ -520,14 +483,7 @@ theorem memStep_mono {g : EncodedCFG T} {w : List T} {R R' : List ℕ} (h : R �
 
 theorem memStep_subset_items {g : EncodedCFG T} {w : List T} (R : List ℕ) :
     memStep g w R ⊆ items g w := by
-  intro x hx
-  simp only [memStep, List.mem_flatMap, List.mem_map] at hx
-  obtain ⟨e, he, j, hj, i, hi, rfl⟩ := hx
-  simp only [items, List.mem_flatMap, List.mem_map]
-  refine ⟨e.1, ⟨e, he, rfl⟩, j, hj, i, ?_, rfl⟩
-  rw [List.mem_range] at hj ⊢
-  have := starts_subset (by omega) e.2 i hi
-  omega
+  grind [memStep, items, starts_subset]
 
 theorem memStep_found_subset (g : EncodedCFG T) (w : List T) :
     memStep g w (found g w) ⊆ found g w :=
@@ -554,36 +510,19 @@ theorem starts_sound {g : EncodedCFG T} {w : List T} {R : List ℕ}
       subst hi
       exact ⟨le_rfl, by rw [factor_self]; exact Yields.nil⟩
   | X :: rhs, i, hi => by
-      simp only [starts, List.foldr_cons] at hi
-      obtain ⟨-, hfit⟩ := List.mem_filter.1 hi
-      change symFits w R (starts w R j rhs) X i = true at hfit
+      obtain ⟨-, hfit⟩ := mem_starts_cons.1 hi
       cases X with
       | inr a =>
-          simp only [symFits, Bool.and_eq_true, memB_iff, decide_eq_true_eq] at hfit
           obtain ⟨hnext, hwi⟩ := hfit
           obtain ⟨hle, hy⟩ := starts_sound hR hj rhs (i + 1) hnext
-          have hi : i < w.length := by
-            by_contra h
-            rw [List.getElem?_eq_none (by omega)] at hwi
-            simp at hwi
-          have hwa : w[i] = a := by
-            rw [List.getElem?_eq_getElem hi] at hwi
-            exact Option.some.inj hwi
           refine ⟨by omega, ?_⟩
-          rw [factor_cons (by omega) hj, hwa]
+          rw [factor_cons (by omega) hj, (List.getElem?_eq_some_iff.1 hwi).2]
           exact Yields.terminal a hy
       | inl B =>
-          simp only [symFits, List.any_eq_true, memB_iff] at hfit
           obtain ⟨k, hk, hRk⟩ := hfit
           obtain ⟨hkj, hy⟩ := starts_sound hR hj rhs k hk
           obtain ⟨A, i', k', hcode, hik, -, hyB⟩ := hR _ hRk
-          obtain ⟨rfl, rfl, rfl⟩ : B = A ∧ i = i' ∧ k = k' := by
-            have h1 := congrArg Nat.unpair hcode
-            simp only [Nat.unpair_pair, Prod.mk.injEq] at h1
-            obtain ⟨h1, h2⟩ := h1
-            have h3 := congrArg Nat.unpair h2
-            simp only [Nat.unpair_pair, Prod.mk.injEq] at h3
-            exact ⟨h1, h3.1, h3.2⟩
+          obtain ⟨rfl, rfl, rfl⟩ := by simpa only [Nat.pair_eq_pair] using hcode
           refine ⟨by omega, ?_⟩
           rw [← factor_append hik hkj]
           exact Yields.append (u := [.nonterminal B]) hyB hy
@@ -623,51 +562,18 @@ theorem mem_starts_of_yields {g : EncodedCFG T} {w : List T} {β : List (Symbol 
   | nil =>
       intro rhs i j hrhs hu hij hj
       obtain rfl : rhs = [] := List.map_eq_nil_iff.1 hrhs.symm
-      have hlen := congrArg List.length hu
-      rw [length_factor hj] at hlen
-      simp only [List.length_nil] at hlen
-      obtain rfl : i = j := by omega
-      simp [starts]
+      grind [starts, length_factor]
   | terminal a h ih =>
       intro rhs i j hrhs hu hij hj
-      obtain ⟨X, rest, rfl⟩ : ∃ X rest, rhs = X :: rest := by
-        cases rhs with
-        | nil => simp at hrhs
-        | cons X rest => exact ⟨X, rest, rfl⟩
-      simp only [List.map_cons, List.cons.injEq] at hrhs
-      obtain ⟨hX, hrest⟩ := hrhs
-      obtain rfl : X = .inr a := by
-        cases X with
-        | inl B => simp [decodeSymbol] at hX
-        | inr b => simp only [decodeSymbol, Symbol.terminal.injEq] at hX; rw [hX]
-      have hlen := congrArg List.length hu
-      rw [length_factor hj] at hlen
-      simp only [List.length_cons] at hlen
-      have hlt : i < j := by omega
-      rw [factor_cons hlt hj, List.cons.injEq] at hu
-      obtain ⟨hwa, hu⟩ := hu
-      have hnext := ih rest (i + 1) j hrest hu hlt hj
-      simp only [starts, List.foldr_cons]
-      refine List.mem_filter.2 ⟨List.mem_range.2 (by omega), ?_⟩
-      change symFits w _ (starts w _ j rest) (.inr a) i = true
-      simp only [symFits, Bool.and_eq_true, memB_iff, decide_eq_true_eq]
-      refine ⟨hnext, ?_⟩
-      rw [List.getElem?_eq_getElem (by omega), hwa]
+      obtain ⟨X, rest, rfl, hX, hrest⟩ := List.map_eq_cons_iff.1 hrhs.symm
+      grind [decodeSymbol, length_factor, factor_cons, mem_starts_cons]
   | @nonterminal r hr u w₁ w₂ hout hrest ihout ihrest =>
       intro rhs i j hrhs hu hij hj
-      obtain ⟨X, rest, rfl⟩ : ∃ X rest, rhs = X :: rest := by
-        cases rhs with
-        | nil => simp at hrhs
-        | cons X rest => exact ⟨X, rest, rfl⟩
-      simp only [List.map_cons, List.cons.injEq] at hrhs
-      obtain ⟨hX, hrestEq⟩ := hrhs
-      obtain rfl : X = .inl r.input := by
-        cases X with
-        | inl B => simp only [decodeSymbol, Symbol.nonterminal.injEq] at hX; rw [hX]
-        | inr b => simp [decodeSymbol] at hX
+      obtain ⟨X, rest, rfl, hX, hrestEq⟩ := List.map_eq_cons_iff.1 hrhs.symm
+      obtain rfl : X = .inl r.input := by cases X <;> simp_all [decodeSymbol]
       obtain ⟨hk, h₁, h₂⟩ := factor_eq_append hij hj hu.symm
       set k := i + w₁.length
-      have hkrest := ihrest rest k j hrestEq h₂.symm hk hj
+      have hkrest := ihrest rest k j hrestEq.symm h₂.symm hk hj
       obtain ⟨e, he, rfl⟩ := mem_toCFG_rules.1 hr
       have hik : i ≤ k := Nat.le_add_right _ _
       have hstart := ihout e.2 i k rfl h₁.symm hik (by omega)
@@ -675,11 +581,7 @@ theorem mem_starts_of_yields {g : EncodedCFG T} {w : List T} {β : List (Symbol 
         apply memStep_found_subset
         simp only [memStep, List.mem_flatMap, List.mem_map]
         exact ⟨e, he, k, List.mem_range.2 (by omega), i, hstart, rfl⟩
-      simp only [starts, List.foldr_cons]
-      refine List.mem_filter.2 ⟨List.mem_range.2 (by omega), ?_⟩
-      change symFits w _ (starts w _ j rest) (.inl (decodeRule e).input) i = true
-      simp only [symFits, List.any_eq_true, memB_iff]
-      exact ⟨k, hkrest, hitem⟩
+      exact mem_starts_cons.2 ⟨by omega, k, hkrest, hitem⟩
 
 /-- **Correctness of the membership test.** For every encoded context-free grammar $g$ and every
 word $w$, the membership test returns true on $g$ and $w$ if and only if $w$ belongs to the
@@ -692,23 +594,13 @@ theorem memLanguageB_iff {g : EncodedCFG T} {w : List T} :
   constructor
   · intro h
     obtain ⟨A, i, j, hcode, -, -, hy⟩ := found_sound g w _ h
-    have h1 := congrArg Nat.unpair hcode
-    simp only [Nat.unpair_pair, Prod.mk.injEq] at h1
-    obtain ⟨rfl, h2⟩ := h1
-    have h3 := congrArg Nat.unpair h2
-    simp only [Nat.unpair_pair, Prod.mk.injEq] at h3
-    obtain ⟨rfl, rfl⟩ := h3
+    obtain ⟨rfl, rfl, rfl⟩ := by simpa only [Nat.pair_eq_pair] using hcode
     rw [factor_zero_length] at hy
     exact hy
   · intro h
     have := mem_starts_of_yields h [.inl g.start] 0 w.length rfl (factor_zero_length w).symm
       (Nat.zero_le _) le_rfl
-    simp only [starts, List.foldr_cons, List.foldr_nil] at this
-    obtain ⟨-, hfit⟩ := List.mem_filter.1 this
-    simp only [symFits, List.any_eq_true, memB_iff, List.mem_singleton] at hfit
-    obtain ⟨k, rfl, hk⟩ := hfit
-    exact hk
-
+    simpa [starts] using (mem_starts_cons.1 this).2
 
 section MembershipComputable
 
@@ -836,47 +728,27 @@ theorem mem_wordsOver {A : List T} {n : ℕ} {w : List T} :
     w ∈ wordsOver A n ↔ w.length = n ∧ ∀ a ∈ w, a ∈ A := by
   induction n generalizing w with
   | zero =>
-      simp only [wordsOver, Function.iterate_zero, id_eq, List.mem_singleton,
-        List.length_eq_zero_iff]
-      constructor
-      · rintro rfl
-        simp
-      · exact fun h => h.1
+      simp_all [wordsOver]
   | succ n ih =>
       rw [wordsOver, Function.iterate_succ_apply', ← wordsOver]
       simp only [List.mem_flatMap, List.mem_map, ih]
       constructor
-      · rintro ⟨v, ⟨hv, hvA⟩, a, ha, rfl⟩
-        refine ⟨by simp [hv], fun b hb => ?_⟩
-        rcases List.mem_cons.1 hb with rfl | hb
-        · exact ha
-        · exact hvA b hb
+      · grind
       · rintro ⟨hlen, hA⟩
         obtain ⟨a, v, rfl⟩ : ∃ a v, w = a :: v := by
-          cases w with
-          | nil => simp at hlen
-          | cons a v => exact ⟨a, v, rfl⟩
+          cases w <;> grind
         exact ⟨v, ⟨by simpa using hlen, fun b hb => hA b (List.mem_cons_of_mem _ hb)⟩, a,
           hA a List.mem_cons_self, rfl⟩
 
 theorem two_le_lenBound (g : EncodedCFG T) : 2 ≤ g.lenBound := by
   unfold lenBound
-  induction g.rules with
-  | nil => exact le_rfl
-  | cons e l ih => simp only [List.foldr_cons]; omega
+  induction g.rules <;> grind
 
 theorem length_le_lenBound {g : EncodedCFG T} {e : ℕ × List (ℕ ⊕ T)} (he : e ∈ g.rules) :
     e.2.length ≤ g.lenBound := by
   unfold lenBound
   generalize g.rules = l at he
-  induction l with
-  | nil => simp at he
-  | cons e' l ih =>
-      simp only [List.foldr_cons]
-      rcases List.mem_cons.1 he with rfl | he
-      · omega
-      · have := ih he
-        omega
+  induction l <;> grind
 
 variable [DecidableEq T]
 
@@ -895,35 +767,8 @@ theorem mem_terminals {g : EncodedCFG T} {a : T} :
   have key : ∀ (l : List T) (x : T), x ∈ l.foldr
       (fun a acc => cond (acc.any fun b => decide (b = a)) acc (a :: acc)) [] ↔ x ∈ l := by
     intro l
-    induction l with
-    | nil => simp
-    | cons y l ih =>
-        intro x
-        simp only [List.foldr_cons]
-        cases h : (l.foldr (fun a acc => cond (acc.any fun b => decide (b = a)) acc (a :: acc))
-            []).any fun b => decide (b = y)
-        · simp only [Bool.cond_false, List.mem_cons, ih]
-        · simp only [Bool.cond_true, List.mem_cons, ih]
-          obtain ⟨b, hb, hby⟩ := List.any_eq_true.1 h
-          rw [decide_eq_true_eq] at hby
-          subst hby
-          rw [ih] at hb
-          constructor
-          · exact Or.inr
-          · rintro (rfl | hx)
-            · exact hb
-            · exact hx
-  rw [terminals, key, List.mem_flatMap]
-  constructor
-  · rintro ⟨e, he, ha⟩
-    obtain ⟨s, hs, hsa⟩ := List.mem_filterMap.1 ha
-    cases s with
-    | inl i => simp at hsa
-    | inr b =>
-        obtain rfl : b = a := by simpa using hsa
-        exact ⟨e, he, hs⟩
-  · rintro ⟨e, he, ha⟩
-    exact ⟨e, he, List.mem_filterMap.2 ⟨_, ha, rfl⟩⟩
+    induction l <;> grind
+  grind [terminals]
 
 /-- **The infiniteness test.** Let $g$ be an encoded grammar and $N$ its pumping bound. The test
 returns true exactly when some word $w$ whose letters all occur as terminals in the productions
@@ -937,22 +782,7 @@ omit [DecidableEq T] in
 private theorem terminal_mem_of_yields {G : ContextFreeGrammar T} {α : List (Symbol T G.NT)}
     {w : List T} (h : Yields G α w) {a : T} (ha : a ∈ w) :
     Symbol.terminal a ∈ α ∨ ∃ r ∈ G.rules, Symbol.terminal a ∈ r.output := by
-  induction h with
-  | nil => simp at ha
-  | terminal b _ ih =>
-      rcases List.mem_cons.1 ha with rfl | ha
-      · exact Or.inl List.mem_cons_self
-      · rcases ih ha with h | h
-        · exact Or.inl (List.mem_cons_of_mem _ h)
-        · exact Or.inr h
-  | nonterminal hr _ _ ihout ihrest =>
-      rcases List.mem_append.1 ha with ha | ha
-      · rcases ihout ha with h | h
-        · exact Or.inr ⟨_, hr, h⟩
-        · exact Or.inr h
-      · rcases ihrest ha with h | h
-        · exact Or.inl (List.mem_cons_of_mem _ h)
-        · exact Or.inr h
+  induction h <;> grind
 
 /-- **Letters of generated words occur in the productions.** If a word $w$ is generated by an
 encoded grammar $g$, then every letter of $w$ is among the terminals of $g$, that is, it occurs
@@ -963,11 +793,7 @@ theorem mem_terminals_of_mem_language {g : EncodedCFG T} {w : List T} (hw : w �
   · simp at h
   · obtain ⟨e, he, rfl⟩ := mem_toCFG_rules.1 hr
     obtain ⟨s, hs, hsa⟩ := List.mem_map.1 h
-    cases s with
-    | inl i => simp [decodeSymbol] at hsa
-    | inr b =>
-        obtain rfl : b = a := by simpa [decodeSymbol] using hsa
-        exact mem_terminals.2 ⟨e, he, hs⟩
+    grind [decodeSymbol, mem_terminals]
 
 /-- **Pumping lemma for encoded grammars.** Let $g$ be an encoded grammar with pumping bound
 $N$. Every word $w$ generated by $g$ with $|w| \ge N$ can be written as $w = uvxyz$ with $vy$
@@ -1022,19 +848,14 @@ theorem exists_mem_le_lt {g : EncodedCFG T} :
       have h0 := hpump 0
       simp only [List.replicate_zero, List.flatten_nil, List.append_nil] at h0
       have hpos : 0 < v.length + y.length := by simpa using List.length_pos_iff.2 hvy
-      simp only [List.length_append] at hn hlen hlt hvxy
-      exact ih (u ++ x ++ z).length (by simp only [List.length_append]; omega) (u ++ x ++ z) rfl
-        h0 (by simp only [List.length_append]; omega)
+      grind
 
 /-- **Correctness of the infiniteness test.** For every encoded context-free grammar $g$, the
 infiniteness test returns true on $g$ if and only if the language of $g$ is infinite. -/
 theorem infiniteB_iff {g : EncodedCFG T} : g.infiniteB = true ↔ g.language.Infinite := by
   rw [infiniteB, List.any_eq_true]
   constructor
-  · rintro ⟨i, -, hi⟩
-    obtain ⟨w, hw, hmem⟩ := List.any_eq_true.1 hi
-    rw [mem_wordsOver] at hw
-    exact infinite_of_mem_of_le (memLanguageB_iff.1 hmem) (by omega)
+  · grind [infinite_of_mem_of_le, memLanguageB_iff, mem_wordsOver]
   · intro hinf
     have hfin : {w : List T | w.length < g.pumpBound ∧ ∀ a ∈ w, a ∈ g.terminals}.Finite := by
       refine ((List.range g.pumpBound).flatMap (wordsOver g.terminals)).finite_toSet.subset ?_

@@ -43,14 +43,14 @@ example :
 
 example : ∑' n : ℕ, F (4 * (n + 1)) / (L (2 * (n + 1)) ^ 2 - 5) ^ 2 = 1 / 5 := by
   have h := tsum_lucasPoly_even_pow_even_index (k := 1) (m := 1)
-    (by norm_num : 0 < (1 : ℝ)) (by decide) (by decide)
+    (by norm_num : 0 < (1 : ℝ)) (by decide)
   have ho : Odd (1 : ℕ) := by decide
   norm_num [ho, Finset.sum_range_succ, generalizedFibonacciPolynomial_add_two, map_ofNat] at h ⊢
   exact h
 
 example : ∑' n : ℕ, 3 * F (4 * (n + 2)) / (L (2 * (n + 2)) ^ 2 + 5) ^ 2 = 58 / 2205 := by
   have h := tsum_lucasPoly_even_pow_even_index (k := 2) (m := 1)
-    (by norm_num : 0 < (1 : ℝ)) (by decide) (by decide)
+    (by norm_num : 0 < (1 : ℝ)) (by decide)
   have he : ¬ Odd (2 : ℕ) := by decide
   rw [show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.sum_pair (by decide)] at h
   norm_num [he, Finset.sum_range_succ, generalizedFibonacciPolynomial_add_two, map_ofNat] at h ⊢

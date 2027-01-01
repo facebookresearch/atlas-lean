@@ -245,7 +245,7 @@ private theorem fwdDiff_iter_add_const (f : ℕ → ℝ) (c : ℝ) {q : ℕ} (hq
 private def WindowBound (ε a : ℝ) (B h : ℕ) (v : ℕ → ℝ) : Prop :=
   ∀ j s, j + s ≤ h → |(fwdDiff 1)^[j] v s| ≤ ε * (a ^ j * (j : ℝ) ^ (B * j))
 
-private theorem windowBound_exp {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (hε : 0 ≤ ε)
+private theorem windowBound_exp {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (hε : 0 ≤ ε)
     (hε6 : ε ≤ 1 / 6) {w : ℕ → ℝ} (hw : WindowBound ε a B h w) :
     WindowBound (6 * ε) a B h fun τ => exp (w τ) - 1 := by
   intro j s hjs
@@ -260,8 +260,8 @@ private theorem windowBound_exp {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 
       ring
     rw [e, fwdDiff_iter_add_const _ _ h0]
     have := abs_fwdDiff_iter_comp_le (c := fun k => 1 / (k.factorial : ℝ)) (f := exp)
-      (ρ := ε) (Q := 1) (R := 1) (ε := ε) (a := a) (B := B) (n := j) (t := s) hB ha
-      zero_le_one hε le_rfl (by linarith)
+      (ρ := ε) (Q := 1) (R := 1) (ε := ε) (a := a) (B := B) (n := j) (t := s) (by omega)
+      le_rfl (by linarith)
       (fun k => by
         rw [one_pow, mul_one, abs_of_nonneg (by positivity)]
         exact div_le_one_of_le₀ (Nat.one_le_cast.2 (Nat.factorial_pos k)) (by positivity))
@@ -274,7 +274,7 @@ private theorem windowBound_exp {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 
       h0 (fun j' s' hj' => by simpa [add_assoc] using hw j' (s + s') (by omega))
     simpa using this
 
-private theorem windowBound_inv {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (hε : 0 ≤ ε)
+private theorem windowBound_inv {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (hε : 0 ≤ ε)
     (hε6 : ε ≤ 1 / 6) {v : ℕ → ℝ} (hv : WindowBound ε a B h v) :
     (∀ s, s ≤ h → |1 / (1 + v s)| ≤ 1 + 2 * ε) ∧
       ∀ j s, 1 ≤ j → j + s ≤ h →
@@ -286,8 +286,8 @@ private theorem windowBound_inv {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 
     rw [abs_of_pos (by positivity), div_le_iff₀ hpos]
     nlinarith [le_abs_self (v s)]
   · have := abs_fwdDiff_iter_comp_le (c := fun k => (-1 : ℝ) ^ k) (f := fun y => 1 / (1 + y))
-      (ρ := 1 / 2) (Q := 1) (R := 1) (ε := ε) (a := a) (B := B) (n := j) (t := s) hB ha
-      zero_le_one hε (by linarith) (by linarith)
+      (ρ := 1 / 2) (Q := 1) (R := 1) (ε := ε) (a := a) (B := B) (n := j) (t := s) (by omega)
+      (by linarith) (by linarith)
       (fun k => by simp)
       (fun y hy => by
         have hy1 : ‖-y‖ < 1 := by rw [norm_neg, Real.norm_eq_abs]; linarith
@@ -417,7 +417,7 @@ private theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α
     (exp (-η * cumLoss u η k τ j c - -η * cumLoss u η k τ j b) - 1)
   have hU : ∀ j (b : Fin (n j)), WindowBound (6 * ε₁) α 3 h (U j b) := by
     intro j b j' s hjs
-    have he := fun c => windowBound_exp le_rfl hα.le hε₁0 (by linarith) (hw j c b) j' s hjs
+    have he := fun c => windowBound_exp le_rfl hε₁0 (by linarith) (hw j c b) j' s hjs
     simp only [U]
     rw [fwdDiff_iter_sum_mul]
     calc |∑ c, x j c * (fwdDiff 1)^[j'] (fun τ =>
@@ -429,7 +429,7 @@ private theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α
       _ = 6 * ε₁ * (α ^ j' * (j' : ℝ) ^ (3 * j')) := by
           rw [← sum_mul, sum_run_fst u η k j, one_mul]
   have hF := fun j (b : Fin (n j)) =>
-    windowBound_inv le_rfl hα.le (by positivity) (by linarith) (hU j b)
+    windowBound_inv le_rfl (by positivity) (by linarith) (hU j b)
   have hratio : ∀ j (b : Fin (n j)) τ, (optimisticHedgeRun u η (k + τ)).1 j b / x j b =
       1 / (1 + U j b τ) := fun j b τ => run_fst_restart_div u η k τ j b
   -- the products over the other players
@@ -450,7 +450,7 @@ private theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α
       rw [← prod_coe_sort S]
       exact Fintype.prod_equiv e _ _ fun y => by rw [Equiv.symm_apply_apply]
     rw [hre]
-    have hb := abs_fwdDiff_iter_prod_le (k := S.card) (n := h) (t := 0) le_rfl hα.le
+    have hb := abs_fwdDiff_iter_prod_le (k := S.card) (n := h) (t := 0) (B := 3) (by norm_num) hα.le
       (fun r τ => (optimisticHedgeRun u η (k + τ)).1 (e.symm r : Fin m) (s (e.symm r)) /
         x (e.symm r) (s (e.symm r)))
       (β := fun _ => 1 + 2 * (6 * ε₁)) (ε := fun _ => 6 * (6 * ε₁)) (fun _ => by positivity)

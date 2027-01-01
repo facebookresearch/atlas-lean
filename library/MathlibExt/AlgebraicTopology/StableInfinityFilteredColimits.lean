@@ -82,7 +82,7 @@ def indexedDiagram {k : Cardinal.{0}} {J : SSet.{0}}
     (d : (SSet.uliftFunctor : SSet.{0} ⥤ SSet.{u}).obj J ⟶ C) : indexNerve M.index ⟶ C :=
   (SSet.uliftFunctor : SSet.{0} ⥤ SSet.{u}).map M.map ≫ d
 
-/-- Extract the entire original universal cocone diagram from its native fibre vertex. -/
+/-- Extract the entire cocone diagram from its native fibre vertex. -/
 def coconeDiagram {I : Type} [Category.{0} I] (C : SSet.{u})
     (d : indexNerve I ⟶ C) (c : (rightCones C d) _⦋0⦌) :
     indexNerve (WithTerminal I) ⟶ C :=
@@ -103,7 +103,8 @@ theorem coconeDiagram_restriction {I : Type} [Category.{0} I] (C : SSet.{u})
       (g := diagramPoint C d))
   exact h
 
-/-- The canonical left-slice pullback map from the index to its actual colimit cocone. -/
+/-- The canonical left-slice pullback map from the index to the given cocone `c`;
+`IsKappaCompactVertex` uses it for initial `c`. -/
 def mappingColimitComparison {I : Type} [Category.{0} I] (C : SSet.{u})
     (x : C _⦋0⦌) (d : indexNerve I ⟶ C) (c : (rightCones C d) _⦋0⦌) :
     pullback (targetProjection C x) d ⟶

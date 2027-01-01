@@ -175,14 +175,14 @@ theorem uniformTwo_integral_max_zero_max :
 /-- **Optimal revenue upper bound for two uniform buyers.** Let two buyers have independent
 `U[0,1]` values and let `(p, x)` be a randomized single-item mechanism: at every profile the
 allocation probabilities are nonnegative and sum to at most `1`, each allocation coordinate is
-measurable, and each payment coordinate is integrable, jointly and at every fixed report
-`s ∈ [0, 1]` of that buyer. If the interim mechanism of each buyer is incentive compatible and
+measurable, and each payment coordinate is jointly integrable (no separate
+fixed-report slice-integrability hypothesis is needed). If the interim mechanism of each buyer
+is incentive compatible and
 individually rational on `[0, 1]`, the expected sum of payments is at most `5 / 12`. -/
 theorem uniformTwo_revenue_le {p x : (Fin 2 → ℝ) → Fin 2 → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp0 : ∀ t i, 0 ≤ p t i)
     (hfeas : ∀ t, ∑ i, p t i ≤ 1)
     (hx : ∀ i, Integrable (fun t => x t i) μ₂)
-    (hxs : ∀ i, ∀ s ∈ Icc (0 : ℝ) 1, Integrable (fun t => x (Function.update t i s) i) μ₂)
     (hIC : ∀ i, IsIncentiveCompatibleOn (interimAlloc μ₂ p i) (interimPayment μ₂ x i) 0 1)
     (hIR : ∀ i, ∀ s ∈ Icc (0 : ℝ) 1,
       0 ≤ truthfulUtility (interimAlloc μ₂ p i) (interimPayment μ₂ x i) s) :
@@ -193,7 +193,7 @@ theorem uniformTwo_revenue_le {p x : (Fin 2 → ℝ) → Fin 2 → ℝ}
     ⟨hp0 t i, (Finset.single_le_sum (fun j _ => hp0 t j) (Finset.mem_univ i)).trans (hfeas t)⟩
   have key := integral_sum_payment_eq (fun (_ : Fin 2) (_ : ℝ) => (1 : ℝ)) (fun _ => 0)
     (fun _ => 1) (fun _ => zero_lt_one) (fun _ => continuousOn_const) (fun _ _ _ => zero_lt_one)
-    (fun _ => by simp) hpm hp (by rw [hlaw]; exact hx) (by rw [hlaw]; exact hxs)
+    (fun _ => by simp) hpm hp (by rw [hlaw]; exact hx)
     (by rw [hlaw]; exact hIC)
   rw [hlaw] at key
   simp only [virtualValue_unitUniform] at key

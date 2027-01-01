@@ -14,3 +14,5 @@
 - [NL is contained in P](nl-subset-p.md)
 - [NP is contained in PSPACE](np-subset-pspace.md)
 - [Savitch's midpoint recursion for bounded reachability](savitch-s-midpoint-recursion-for-bounded-reachab/README.md)
+- [Open conjectures](open-conjectures/README.md)
+- [Savitch's theorem: NSPACE(s) is contained in DSPACE(s²)](savitch-nspace-in-dspace-squared.md)

@@ -10,12 +10,15 @@ Let $R$ be a commutative ring with identity and $B$ a content $R$-algebra. For e
 
 ## Proof depends on
 
-- [Content of an element and the content-algebra conditions](content-algebra.md)
-- [Minimal prime ideals of a commutative semiring](minimal-primes.md)
+- [Prime ideals extend to prime ideals of a content algebra](prime-ideals-extend-to-prime-ideals-of-a-content-algebra.md): $\mathfrak pB$ is prime for every prime $\mathfrak p$, and its preimage in $R$ is $\mathfrak p$.
+- [The preimage of a prime ideal under a ring homomorphism is prime](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/preimage-of-prime-ideal.md): the preimage of a prime ideal under a ring homomorphism is prime.
+- [A minimal prime inside a given prime](../../../commutative-rings/a-minimal-prime-inside-a-given-prime.md): every prime ideal contains a minimal prime.
+- [Basic identities for the extension and contraction of ideals](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-identities.md): the extension of the contraction of an ideal $Q$ lies in $Q$, $\varphi^{-1}(Q)B\subseteq Q$.
+- Extension and preimage of ideals are monotone (Mathlib, `Ideal.map_mono`, `Ideal.comap_mono`).
 
 ## Expansion
 
-A good expansion links pages for the extension of a prime ideal to a content algebra being prime and for the contraction of $\mathfrak pB$ to $R$ being $\mathfrak p$.
+- Check the statement against P. Nasehpour, *Zero-divisors of content algebras*, Archivum Mathematicum (Brno) 46 (2010), 237–249, Corollary 6.
 
 ## Sources
 

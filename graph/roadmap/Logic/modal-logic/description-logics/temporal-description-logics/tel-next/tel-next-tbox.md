@@ -6,7 +6,7 @@ $$
 A \sqsubseteq \bigcirc^n B, \qquad A \sqcap A' \sqsubseteq B, \qquad \exists r.A \sqsubseteq B, \qquad A \sqsubseteq \exists r.B,
 $$
 
-where $A, A', B \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n \in \mathbb Z$. For $n = 0$, $n = 1$ and $n = -1$ the first form is also written $A \sqsubseteq B$, $A \sqsubseteq \bigcirc B$ and $A \sqsubseteq \bigcirc^- B$. The last three forms are concept inclusions between [$\mathcal{EL}$ concepts](../../query-inseparability-for-alc-ontologies/el-concepts-and-tboxes.md); the first adds the temporal operator $\bigcirc^n$. For a TBox $\mathcal T$, the sets $\mathsf{N_C}(\mathcal T)$, $\mathsf{N_R}(\mathcal T)$, $\mathsf{N_R^{rig}}(\mathcal T)$ and $\mathsf{N_R^{loc}}(\mathcal T)$ consist of the concept names, the role names, the rigid role names and the local role names occurring in $\mathcal T$. The *size* $|\mathcal T|$ of $\mathcal T$ is the length, in symbols, of $\mathcal T$ written out with every integer in unary.
+where $A, A', B \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n \in \mathbb Z$. For $n = 0$, $n = 1$ and $n = -1$ the first form is also written $A \sqsubseteq B$, $A \sqsubseteq \bigcirc B$ and $A \sqsubseteq \bigcirc^- B$. The last three forms are concept inclusions between [$\mathcal{EL}$ concepts](../../query-inseparability-for-alc-ontologies/el-concepts.md); the first adds the temporal operator $\bigcirc^n$. For a TBox $\mathcal T$, the sets $\mathsf{N_C}(\mathcal T)$, $\mathsf{N_R}(\mathcal T)$, $\mathsf{N_R^{rig}}(\mathcal T)$ and $\mathsf{N_R^{loc}}(\mathcal T)$ consist of the concept names, the role names, the rigid role names and the local role names occurring in $\mathcal T$. The *size* $|\mathcal T|$ of $\mathcal T$ is the length, in symbols, of $\mathcal T$ written out with every integer in unary.
 
 The page assumes that $\mathsf{N_R^{rig}}$ and $\mathsf{N_R^{loc}}$ are both infinite.
 
@@ -16,7 +16,7 @@ The source's claims beyond the statement above. The source takes TEL◯-TBoxes t
 
 ## Depends on
 
-- [EL concepts and TBoxes](../../query-inseparability-for-alc-ontologies/el-concepts-and-tboxes.md)
+- [EL concepts](../../query-inseparability-for-alc-ontologies/el-concepts.md)
 
 ## Sources
 

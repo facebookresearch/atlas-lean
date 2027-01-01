@@ -48,11 +48,6 @@ private lemma trace_conjTr_mul_self_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ
   rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq]
   push_cast; ring
 
-private lemma rpow_inv_mul_cancel (x : ℝ) (hx : 0 ≤ x) {n : ℕ} (hn : 0 < n) :
-    (x ^ ((1 : ℝ) / (n : ℝ))) ^ n = x := by
-  have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn)
-  rw [← rpow_natCast (x ^ ((1 : ℝ) / (n : ℝ))) n, ← rpow_mul hx]
-  simp [hn']
 
 private lemma prod_le_div_pow {n : ℕ} (hn : 0 < n) (f : Fin n → ℝ) (hf : ∀ i, 0 ≤ f i) :
     ∏ i : Fin n, f i ≤ ((∑ i : Fin n, f i) / ↑n) ^ n := by

@@ -14,13 +14,22 @@ $Z_0 = (1, 0)$ give $\mathbb E Z_n = \frac{m^n}{2}\bigl(1 + (1 - 2\mu)^n,\ 1 - (
 
 ## Depends on
 
+- [Markov chain with respect to a filtration](../../markov-chains/chapman-kolmogorov-equations/is-markov-chain.md)
+- [Offspring of a multitype generation](offspring-sum.md)
+- [Mean matrix of a multitype Galton–Watson process](mean-matrix.md)
 - [Mean offspring number](mean.md)
+- [Integrability](../../../MeasureTheory/integration/bochner-integration-and-integrability/bochner-integrability/an-integrable-function.md)
+- [Conditional expectation given a σ-field](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
-## Expansion
+## Proof depends on
 
-The extinction dichotomy (for a nonzero deterministic start, a primitive mean matrix with Perron root $\rho$ and a nonsingular process,
-extinction is almost sure if and only if $\rho \le 1$) needs the Perron–Frobenius theorem and the multitype generating-function fixed point;
-it is a separate statement. With $Z_0 = 0$ it fails trivially, since extinction is certain whatever $\rho$ is.
+- [Tower property of conditional expectation](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md)
+
+## Related
+
+- [Generation laws from one ancestor of a given type](law-2.md)
+- [Mean generation sizes from one ancestor of a given type](lintegral-law-2.md)
+- [Mean generation size in the single-type case](lintegral-law.md)
 
 ## Sources
 

@@ -14,11 +14,12 @@ It is a condition on sets of first components. The shorter length imposes fewer 
 
 ## Proof depends on
 
+
 None; this is a definition.
 
-## Expansion
+## Remarks
 
-Use strict inclusion of submodules, rather than failure of one arbitrarily chosen length-$(s-1)$ sequence to extend.
+The source's claims beyond the statement above. For integers $m>1$ and $n\geq1$, a Hasse–Schmidt derivation of length $mn$ whose components at indices not divisible by $m$ vanish extends to [length $(n+1)m-1$, just before the next multiple of $m$](extending-across-a-gap-between-multiples.md) (Lemma 1.11, p. 4). This extends one given sequence. By the definition above, a leap at $s$ needs a derivation that has an integral of length $s-1$ and no integral of length $s$; a single integral of length $s-1$ that does not extend is not enough.
 
 ## Sources
 

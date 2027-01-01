@@ -153,9 +153,6 @@ private theorem node_sub (p q : ℝ × (Fin (n - 1) → ℝ)) (i : ℕ) :
   unfold node dateOf
   split_ifs <;> simp [sub_mul]
 
-private theorem node_zero (i : ℕ) : node n tip 0 i = 0 := by
-  simpa using node_smul (n := n) (tip := tip) 0 0 i
-
 private theorem continuous_node (i : ℕ) :
     Continuous fun p : ℝ × (Fin (n - 1) → ℝ) => node n tip p i := by
   unfold node dateOf

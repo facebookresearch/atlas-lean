@@ -8,16 +8,15 @@ Let $R$ be a nonzero commutative ring with identity. The following conditions ar
 
 ## Depends on
 
-- [Unit-additive rings](unit-additive.md)
+- [Unit-additive rings](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additive-rings.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../rings-and-fields/commutative-ring-with-identity.md)
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md), for the nilpotent elements.
 
 ## Proof depends on
 
-- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Reading route: core graduate commutative algebra](../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §1, for the nilradical as the ideal of nilpotent elements.
-
-## Expansion
-
-Connect the one-unit and finite-list tests using Epstein–Shapiro, Proposition 2.1(1), (2), (5) (pp. 3–4).
+- [Tests for unit-additivity with one unit](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/tests-with-one-unit.md), for the equivalence of the first two conditions.
+- [A unit polynomial value stays a unit under a nilpotent change of input](../../polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/evaluating-polynomials-at-nilpotent-increments/unit-values.md), for the polynomial $T$ evaluated in $R$: the sum of a unit and a nilpotent element of $R$ is a unit.
 
 ## Sources
 

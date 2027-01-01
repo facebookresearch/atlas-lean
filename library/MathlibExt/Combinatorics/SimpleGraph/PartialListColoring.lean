@@ -350,14 +350,6 @@ private lemma terminals_union_allTriangles :
     simp only [mem_union, mem_univ, iff_true]
     exact Or.inr (mem_biUnion.mpr ⟨i, mem_univ _, by simp [T]⟩)
 
-private lemma disjoint_terminals_allTriangles :
-    Disjoint terminals ((univ : Finset (Fin 4)).biUnion T) := by
-  rw [disjoint_left]
-  intro w hw1 hw2
-  simp only [terminals, mem_insert, mem_singleton] at hw1
-  obtain ⟨i, -, hwi⟩ := mem_biUnion.mp hw2
-  rcases hw1 with rfl | rfl <;> simp [T] at hwi
-
 /-- A vertex set splits into its terminals and its vertices in the four triangles. -/
 private lemma card_le_card_inter_terminals_add (S : Finset V) :
     S.card ≤ (S ∩ terminals).card + ∑ i : Fin 4, (S ∩ T i).card := by

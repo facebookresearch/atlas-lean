@@ -17,7 +17,8 @@ at most $2 e^{-k/18} \le 2^{-p(n)}$.
 ## Proof depends on
 
 - [Reversible simulation of classical circuits](bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
-- [Exact Gaussian-rational Toffoli and multi-controlled NOT decompositions](bounded-error-quantum-polynomial-time-bqp/exact-2-local-gaussian-rational-toffoli-and-multi-controlled.md)
+- [Basis action of the five encoded Toffoli gates](bounded-error-quantum-polynomial-time-bqp/exact-gaussian-rational-quantum-gates/five-gate-toffoli-basis-action.md)
+- [The five Toffoli gates are well formed](bounded-error-quantum-polynomial-time-bqp/exact-gaussian-rational-quantum-gates/toffoli-gates-well-formed.md)
 
 ## Sources
 

@@ -78,111 +78,25 @@ private theorem pathOv_nil {α : Type*} [DecidableEq α] : pathOv ([] : List (Li
 private theorem pathOv_singleton {α : Type*} [DecidableEq α] (a : List α) : pathOv [a] = 0 :=
   rfl
 
-private theorem pathOv_cons_cons {α : Type*} [DecidableEq α] (a b : List α)
-    (l : List (List α)) : pathOv (a :: b :: l) = overlap a b + pathOv (b :: l) :=
-  rfl
-
-/-- Splitting a path at one of its entries. -/
-private theorem pathOv_append_cons {α : Type*} [DecidableEq α] (a : List α)
-    (l₂ : List (List α)) : ∀ l₁ : List (List α),
-    pathOv (l₁ ++ a :: l₂) = pathOv (l₁ ++ [a]) + pathOv (a :: l₂)
-  | [] => by simp only [List.nil_append, pathOv_singleton, Nat.zero_add]
-  | [b] => by
-    simp only [List.cons_append, List.nil_append, pathOv_cons_cons, pathOv_singleton,
-      Nat.add_zero]
-  | b :: c :: l₁ => by
-    have := pathOv_append_cons a l₂ (c :: l₁)
-    simp only [List.cons_append, pathOv_cons_cons] at this ⊢
-    omega
-
-/-- Concatenating two paths does not lower the total overlap. -/
-private theorem pathOv_append_le {α : Type*} [DecidableEq α] (l₂ : List (List α)) :
-    ∀ l₁ : List (List α), pathOv l₁ + pathOv l₂ ≤ pathOv (l₁ ++ l₂)
-  | [] => by simp only [List.nil_append, pathOv_nil, Nat.zero_add, le_refl]
-  | [a] => by
-    cases l₂ with
-    | nil => simp only [List.append_nil, pathOv_nil, Nat.add_zero, le_refl]
-    | cons b l =>
-      simp only [List.singleton_append, pathOv_cons_cons, pathOv_singleton]
-      omega
-  | a :: b :: l₁ => by
-    have := pathOv_append_le l₂ (b :: l₁)
-    simp only [List.cons_append, pathOv_cons_cons] at this ⊢
-    omega
-
-/-- Replacing the last entry by one with larger overlaps from every string. -/
-private theorem pathOv_mono_last {α : Type*} [DecidableEq α] {a m : List α}
-    (h : ∀ z, overlap z a ≤ overlap z m) :
-    ∀ l : List (List α), pathOv (l ++ [a]) ≤ pathOv (l ++ [m])
-  | [] => by simp only [List.nil_append, pathOv_singleton, le_refl]
-  | [b] => by
-    simp only [List.singleton_append, pathOv_cons_cons, pathOv_singleton]
-    have := h b
-    omega
-  | b :: c :: l => by
-    have := pathOv_mono_last h (c :: l)
-    simp only [List.cons_append, pathOv_cons_cons] at this ⊢
-    omega
-
-/-- Replacing the first entry by one with larger overlaps into every string. -/
-private theorem pathOv_mono_head {α : Type*} [DecidableEq α] {a m : List α}
-    (h : ∀ w, overlap a w ≤ overlap m w) :
-    ∀ l : List (List α), pathOv (a :: l) ≤ pathOv (m :: l)
-  | [] => by simp only [pathOv_singleton, le_refl]
-  | b :: l => by
-    simp only [pathOv_cons_cons]
-    have := h b
-    omega
-
-private theorem pathOv_cons_le {α : Type*} [DecidableEq α] (a : List α) (l : List (List α))
-    (c : ℕ) (h : ∀ b l', l = b :: l' → overlap a b ≤ c) : pathOv (a :: l) ≤ c + pathOv l := by
+/-- Putting `a` before the path `l` adds the overlap of `a` with the first string of `l`. An empty
+`l` counts as starting with the empty string, which overlaps nothing. -/
+private theorem pathOv_cons {α : Type*} [DecidableEq α] (a : List α) (l : List (List α)) :
+    pathOv (a :: l) = overlap a (l.headD []) + pathOv l := by
   cases l with
-  | nil => simp only [pathOv_singleton, pathOv_nil]; omega
-  | cons b l' =>
-    rw [pathOv_cons_cons]
-    have := h b l' rfl
-    omega
+  | nil => simp [pathOv_singleton, pathOv_nil, overlap_nil_right]
+  | cons b l => rfl
 
-private theorem pathOv_concat_le {α : Type*} [DecidableEq α] (a : List α)
-    (l : List (List α)) (c : ℕ) (h : ∀ l' b, l = l' ++ [b] → overlap b a ≤ c) :
-    pathOv (l ++ [a]) ≤ pathOv l + c := by
-  rcases List.eq_nil_or_concat l with rfl | ⟨l', b, rfl⟩
-  · simp only [List.nil_append, pathOv_singleton]
+/-- Joining the paths `l₁` and `l₂` adds the overlap of the last string of `l₁` with the first
+string of `l₂`, which is `0` when either path is empty. -/
+private theorem pathOv_append {α : Type*} [DecidableEq α] (l₂ : List (List α)) :
+    ∀ l₁ : List (List α), pathOv (l₁ ++ l₂) =
+      pathOv l₁ + overlap (l₁.getLastD []) (l₂.headD []) + pathOv l₂
+  | [] => by simp [pathOv_nil, overlap_nil_left]
+  | [a] => by simp [pathOv_cons, pathOv_nil, overlap_nil_right]
+  | a :: b :: l₁ => by
+    have := pathOv_append l₂ (b :: l₁)
+    simp only [List.cons_append, pathOv_cons, List.headD_cons, List.getLastD_cons] at this ⊢
     omega
-  · rw [List.concat_eq_append] at h ⊢
-    have hb := h l' b rfl
-    have e : pathOv (l' ++ [b] ++ [a]) = pathOv (l' ++ [b]) + overlap b a := by
-      rw [List.append_assoc, List.singleton_append, pathOv_append_cons b [a] l',
-        pathOv_cons_cons, pathOv_singleton, Nat.add_zero]
-    omega
-
-/-- Joining the path ending in `y` to the path following `x` costs at most `ov(x, y)`, by the
-Monge property. -/
-private theorem pathOv_join {α : Type*} [DecidableEq α] {x y : List α}
-    (A C : List (List α)) (hA : ∀ A₀ a, A = A₀ ++ [a] → overlap a y ≤ overlap x y)
-    (hC : ∀ c C₁, C = c :: C₁ → overlap x c ≤ overlap x y) :
-    pathOv (A ++ [y]) + pathOv (x :: C) ≤ pathOv (A ++ C) + overlap x y := by
-  rcases List.eq_nil_or_concat A with rfl | ⟨A₀, a, rfl⟩
-  · simp only [List.nil_append, pathOv_singleton, Nat.zero_add]
-    have := pathOv_cons_le x C (overlap x y) hC
-    omega
-  · rw [List.concat_eq_append] at hA ⊢
-    cases C with
-    | nil =>
-      have := pathOv_concat_le y (A₀ ++ [a]) (overlap x y) hA
-      simp only [pathOv_singleton, List.append_nil]
-      omega
-    | cons c C₁ =>
-      have hm := monge x y a c (hC c C₁ rfl) (hA A₀ a rfl)
-      have e1 : pathOv (A₀ ++ [a] ++ [y]) = pathOv (A₀ ++ [a]) + overlap a y := by
-        rw [List.append_assoc, List.singleton_append, pathOv_append_cons a [y] A₀,
-          pathOv_cons_cons, pathOv_singleton, Nat.add_zero]
-      have e2 : pathOv (A₀ ++ [a] ++ c :: C₁) =
-          pathOv (A₀ ++ [a]) + (overlap a c + pathOv (c :: C₁)) := by
-        rw [List.append_assoc, List.singleton_append, pathOv_append_cons a (c :: C₁) A₀,
-          pathOv_cons_cons]
-      rw [e1, e2, pathOv_cons_cons]
-      omega
 
 /-! ### GREEDY keeps at least half of the overlap of every ordering -/
 
@@ -198,6 +112,15 @@ private theorem path_exchange {α : Type*} [DecidableEq α] {x y : List α}
     exact overlap_le_append_right z x _
   have hmw : ∀ w, overlap y w ≤ overlap (mergeStr x y) w := fun w =>
     overlap_le_append_left _ y w
+  -- Every junction of `π` has overlap at most `ov(x, y)`.
+  have hcut : ∀ P l r, π = P ++ l ++ r →
+      overlap (l.getLastD []) (r.headD []) ≤ overlap x y := by
+    intro P l r e
+    rcases List.eq_nil_or_concat l with rfl | ⟨l, u, rfl⟩
+    · simp [overlap_nil_left]
+    cases r with
+    | nil => simp [overlap_nil_right]
+    | cons v r => simpa using hmax (P ++ l) u v r (by simp [e])
   obtain ⟨A, D, rfl⟩ := List.append_of_mem (hπ.symm.subset List.mem_cons_self)
   have hAD : (A ++ D).Perm (y :: rest) := (List.perm_middle.symm.trans hπ).cons_inv
   rcases List.mem_append.mp (hAD.symm.subset List.mem_cons_self) with hy | hy
@@ -207,26 +130,18 @@ private theorem path_exchange {α : Type*} [DecidableEq α] {x y : List α}
       have h := hAD
       rw [List.append_assoc, List.cons_append] at h
       exact (List.perm_middle.symm.trans h).cons_inv
-    have e0 : A' ++ y :: B ++ x :: D = A' ++ y :: (B ++ x :: D) := by simp
-    rw [e0] at hmax
     refine ⟨A' ++ D ++ (B ++ [mergeStr x y]), ?_, ?_⟩
     · have h1 : A' ++ D ++ (B ++ [mergeStr x y]) = A' ++ (D ++ B) ++ [mergeStr x y] := by simp
       rw [h1]
       exact (List.perm_append_singleton _ _).trans
         (((List.perm_append_comm.append_left A').trans hr).cons _)
-    · rw [e0]
-      have f1 : pathOv (A' ++ y :: (B ++ x :: D)) =
-          pathOv (A' ++ [y]) + pathOv (y :: (B ++ x :: D)) := pathOv_append_cons y _ A'
-      have f2 : pathOv (y :: (B ++ x :: D)) = pathOv (y :: (B ++ [x])) + pathOv (x :: D) :=
-        pathOv_append_cons x D (y :: B)
-      have f3 : pathOv (y :: (B ++ [x])) ≤ overlap x y + pathOv (B ++ [x]) :=
-        pathOv_cons_le y (B ++ [x]) _ fun b l' e => hmax A' y b (l' ++ D) (by
-          rw [show B ++ x :: D = b :: (l' ++ D) by rw [← List.cons_append, ← e]; simp])
-      have f4 : pathOv (B ++ [x]) ≤ pathOv (B ++ [mergeStr x y]) := pathOv_mono_last hzm B
-      have f5 : pathOv (A' ++ [y]) + pathOv (x :: D) ≤ pathOv (A' ++ D) + overlap x y :=
-        pathOv_join A' D (fun A₀ a e => hmax A₀ a y (B ++ x :: D) (by rw [e]; simp))
-          (fun c D₁ e => hmax (A' ++ y :: B) x c D₁ (by rw [e]; simp))
-      have f6 := pathOv_append_le (B ++ [mergeStr x y]) (A' ++ D)
+    · have h1 := hcut [] A' (y :: B ++ x :: D) (by simp)
+      have h2 := hcut A' [y] (B ++ x :: D) (by simp)
+      have h3 := hcut (A' ++ y :: B) [x] D (by simp)
+      have h4 := monge x y (A'.getLastD []) (D.headD []) h3 h1
+      have h5 := hzm (B.getLastD [])
+      simp only [List.append_assoc A' (y :: B), List.cons_append, pathOv_append, pathOv_cons,
+        List.headD_cons, List.getLastD_cons, List.getLastD_nil] at h2 ⊢
       omega
   · -- `x` comes before `y`
     obtain ⟨B, C, rfl⟩ := List.append_of_mem hy
@@ -236,24 +151,15 @@ private theorem path_exchange {α : Type*} [DecidableEq α] {x y : List α}
         exact hAD
       rw [← List.append_assoc]
       exact (List.perm_middle.symm.trans h).cons_inv
-    refine ⟨A ++ mergeStr x y :: (C ++ B), ?_, ?_⟩
-    · exact List.perm_middle.trans (((List.perm_append_comm.append_left A).trans hr).cons _)
-    · have g1 : pathOv (A ++ x :: (B ++ y :: C)) =
-          pathOv (A ++ [x]) + pathOv (x :: (B ++ y :: C)) := pathOv_append_cons x _ A
-      have g2 : pathOv (x :: (B ++ y :: C)) = pathOv (x :: (B ++ [y])) + pathOv (y :: C) :=
-        pathOv_append_cons y C (x :: B)
-      have g3 : pathOv (x :: (B ++ [y])) ≤ overlap x y + pathOv (B ++ [y]) :=
-        pathOv_cons_le x (B ++ [y]) _ fun b l' e => hmax A x b (l' ++ C) (by
-          rw [show B ++ y :: C = b :: (l' ++ C) by rw [← List.cons_append, ← e]; simp])
-      have g4 : pathOv (B ++ [y]) ≤ pathOv B + overlap x y :=
-        pathOv_concat_le y B _ fun B₀ a e => hmax (A ++ x :: B₀) a y C (by rw [e]; simp)
-      have g5 : pathOv (A ++ [x]) ≤ pathOv (A ++ [mergeStr x y]) := pathOv_mono_last hzm A
-      have g6 : pathOv (y :: C) ≤ pathOv (mergeStr x y :: C) := pathOv_mono_head hmw C
-      have g7 : pathOv (A ++ mergeStr x y :: (C ++ B)) =
-          pathOv (A ++ [mergeStr x y]) + pathOv (mergeStr x y :: (C ++ B)) :=
-        pathOv_append_cons _ _ A
-      have g8 : pathOv (mergeStr x y :: C) + pathOv B ≤ pathOv (mergeStr x y :: (C ++ B)) :=
-        pathOv_append_le B (mergeStr x y :: C)
+    refine ⟨A ++ mergeStr x y :: C ++ B, ?_, ?_⟩
+    · rw [List.append_assoc]
+      exact List.perm_middle.trans (((List.perm_append_comm.append_left A).trans hr).cons _)
+    · have h1 := hcut A [x] (B ++ y :: C) (by simp)
+      have h2 := hcut (A ++ [x]) B (y :: C) (by simp)
+      have h3 := hzm (A.getLastD [])
+      have h4 := hmw (C.headD [])
+      simp only [pathOv_append, pathOv_cons, List.headD_cons, List.getLastD_cons,
+        List.getLastD_nil] at h1 h2 ⊢
       omega
 
 /-- **GREEDY keeps at least half of the overlap of every ordering** `π` of its input `L`:
@@ -288,25 +194,10 @@ private theorem greedy_half {α : Type*} [DecidableEq α] {L : List (List α)} {
 
 /-! ### A finished string does not occur in a later merge -/
 
-private theorem drop_per {α : Type*} [DecidableEq α] (t : List α) :
-    t.drop (per t) = t.take (overlap t t) :=
-  drop_overlap t t
-
-/-- Shifting a window of a string by its least period does not change it. -/
-private theorem take_drop_add_per {α : Type*} [DecidableEq α] (t : List α) {a k : ℕ}
-    (h : a + per t + k ≤ t.length) :
-    (t.drop (a + per t)).take k = (t.drop a).take k := by
-  have hp := per_add_overlap t
-  have e : t.drop (a + per t) = (t.drop (per t)).drop a := by
-    rw [List.drop_drop, Nat.add_comm]
-  rw [e, drop_per, List.drop_take, List.take_take]
-  congr 1
-  omega
-
 /-- **A finished string does not occur in a later merge.** If `t` lies in neither `x` nor `y`,
 contains neither of them, and `ov(x, t)` and `ov(t, y)` are at most `ov(t, t)`, then `t` does not
-occur in the merge of `x` and `y`: an occurrence across the junction would, through the period of
-`t`, give `x` and `y` an overlap larger than `ov(x, y)`. -/
+occur in the merge of `x` and `y`: by the Monge property, an occurrence across the junction would
+force the proper self-overlap `ov(t, t)` to be at least `|t|`. -/
 private theorem not_infix_mergeStr {α : Type*} [DecidableEq α] {t x y : List α}
     (htx : ¬ t <:+: x) (hty : ¬ t <:+: y) (hxt : ¬ x <:+: t) (hyt : ¬ y <:+: t)
     (hxo : overlap x t ≤ overlap t t) (hyo : overlap t y ≤ overlap t t) :
@@ -354,13 +245,11 @@ private theorem not_infix_mergeStr {α : Type*} [DecidableEq α] {t x y : List �
       simp
     conv_lhs => rw [← List.take_append_drop o y]
     rw [h1, he, ht, List.drop_append_of_le_length (by omega), List.append_assoc]
-  have hlt : t.length = u.length + ds.length := by rw [ht, List.length_append]
   have hQ0 : Q ≠ [] := by
     rintro rfl
     rw [List.append_nil] at hy
     exact hyt (hy ▸ (List.drop_suffix _ _).isInfix)
-  have hpo := per_add_overlap t
-  have hp1 := one_le_per (t := t) (by rw [ht]; simp [hds])
+  have ht0 : t ≠ [] := by rw [ht]; simp [hds]
   -- `ov(x, t) ≥ |u|`
   have k1 : u.length ≤ overlap x t := by
     have := le_overlap_append (v := u) hP0 hds
@@ -369,41 +258,13 @@ private theorem not_infix_mergeStr {α : Type*} [DecidableEq α] {t x y : List �
   have k2 : (t.drop (u.length - o)).length ≤ overlap t y := by
     have hne : t.take (u.length - o) ≠ [] := by
       simp only [ne_eq, List.take_eq_nil_iff, not_or]
-      exact ⟨by omega, by rw [ht]; simp [hds]⟩
+      exact ⟨by omega, ht0⟩
     have := le_overlap_append (v := t.drop (u.length - o)) hne hQ0
     rwa [List.take_append_drop, ← hy] at this
   simp only [List.length_drop] at k2
-  -- the period of `t` gives `x` and `y` an overlap of `o + per t`
-  have hv : y.take (o + per t) = u.drop (u.length - (o + per t)) := by
-    have s1 : y.take (o + per t) = (t.drop (u.length - o)).take (o + per t) := by
-      rw [hy, List.take_append_of_le_length (by simp only [List.length_drop]; omega)]
-    have s2 : (t.drop (u.length - o)).take (o + per t) =
-        (t.drop (u.length - (o + per t))).take (o + per t) := by
-      rw [show u.length - o = u.length - (o + per t) + per t by omega]
-      exact take_drop_add_per t (by omega)
-    have s3 : t.drop (u.length - (o + per t)) = u.drop (u.length - (o + per t)) ++ ds := by
-      have := List.drop_append_of_le_length (l₁ := u) (l₂ := ds)
-        (i := u.length - (o + per t)) (by omega)
-      rwa [← ht] at this
-    rw [s1, s2, s3, List.take_append_of_le_length (by simp only [List.length_drop]; omega),
-      List.take_of_length_le (by simp only [List.length_drop]; omega)]
-  have k3 : o + per t ≤ overlap x y := by
-    have hb : y.drop (o + per t) ≠ [] := by
-      have := congrArg List.length hy
-      simp only [List.length_append, List.length_drop] at this
-      have := List.length_pos_of_ne_nil hQ0
-      simp only [ne_eq, List.drop_eq_nil_iff, not_le]
-      omega
-    have ha : P ++ u.take (u.length - (o + per t)) ≠ [] := by simp [hP0]
-    have := le_overlap_append (v := u.drop (u.length - (o + per t))) ha hb
-    have hl : (u.drop (u.length - (o + per t))).length = o + per t := by
-      simp only [List.length_drop]
-      omega
-    have hX' : P ++ u.take (u.length - (o + per t)) ++ u.drop (u.length - (o + per t)) = x := by
-      rw [List.append_assoc, List.take_append_drop, ← hx]
-    have hY' : u.drop (u.length - (o + per t)) ++ y.drop (o + per t) = y := by
-      rw [← hv, List.take_append_drop]
-    rwa [hl, hX', hY'] at this
+  -- Together the two overlaps cover `t` and count the `o` shared letters twice.
+  have hm := monge t t x y hyo hxo
+  have hself := overlap_lt_left t ht0
   omega
 
 /-! ### The invariant of the finished strings -/
@@ -505,6 +366,15 @@ private theorem run_tinv {α : Type*} [DecidableEq α] {S L T R : List (List α)
 
 /-! ### An ordering of the finished strings with large overlaps -/
 
+/-- If `f` is a prefix of `t` and occurs in `x` at position `a`, then the first `n ≤ |f|` letters of
+`t` are the `n` letters of `x` from position `a` on. -/
+private theorem take_eq_window {α : Type*} {x t f : List α} {a n : ℕ} (hp : f <+: t)
+    (hA : (x.drop a).take f.length = f) (hn : n ≤ f.length) :
+    t.take n = (x.drop a).take n := by
+  obtain ⟨s, rfl⟩ := hp
+  rw [List.take_append_of_le_length hn]
+  conv_lhs => rw [← hA, List.take_take, min_eq_left hn]
+
 /-- Two finished strings `t₀`, `t₁` starting with strings `f₀`, `f₁` of `S` that occur in `x` at
 positions `a₀ ≤ a₁` overlap by at least `a₀ + ov(t₀, t₀) - a₁`: the end of `t₀` is the beginning
 of the occurrence of `f₀`. -/
@@ -523,8 +393,6 @@ private theorem pair_bound {α : Type*} [DecidableEq α] {S : List (List α)}
     rw [overlap_nil_left] at hk0
     omega
   have hlt₀ := overlap_lt_left t₀ ht₀
-  have hf₀ : f₀ = t₀.take f₀.length := List.prefix_iff_eq_take.mp hp₀
-  have hf₁ : f₁ = t₁.take f₁.length := List.prefix_iff_eq_take.mp hp₁
   have hkf₁ : k ≤ f₁.length := by
     by_contra hcon
     rw [not_le] at hcon
@@ -533,22 +401,11 @@ private theorem pair_bound {α : Type*} [DecidableEq α] {S : List (List α)}
     have heq := hfree f₁ hf₁S f₀ hf₀S hw
     rw [heq] at hcon
     omega
-  have e₀ : t₀.drop (t₀.length - k) = (x.drop a₁).take k := by
-    have h1 : t₀.drop (t₀.length - k) =
-        (t₀.drop (t₀.length - overlap t₀ t₀)).drop (overlap t₀ t₀ - k) := by
-      rw [List.drop_drop]
-      congr 1
-      omega
-    have h2 : t₀.take (overlap t₀ t₀) = f₀.take (overlap t₀ t₀) := by
-      rw [hf₀, List.take_take, min_eq_left ho₀]
-    rw [h1, drop_overlap, h2, ← hA₀, List.take_take, min_eq_left ho₀, List.drop_take,
-      List.drop_drop, show overlap t₀ t₀ - (overlap t₀ t₀ - k) = k by omega,
+  have heq : t₀.drop (t₀.length - k) = t₁.take k := by
+    rw [show t₀.length - k = t₀.length - overlap t₀ t₀ + (overlap t₀ t₀ - k) by omega,
+      ← List.drop_drop, drop_overlap, take_eq_window hp₀ hA₀ ho₀, take_eq_window hp₁ hA₁ hkf₁,
+      List.drop_take, List.drop_drop, show overlap t₀ t₀ - (overlap t₀ t₀ - k) = k by omega,
       show a₀ + (overlap t₀ t₀ - k) = a₁ by omega]
-  have e₁ : t₁.take k = (x.drop a₁).take k := by
-    have h1 : t₁.take k = (t₁.take f₁.length).take k := by
-      rw [List.take_take, min_eq_left hkf₁]
-    rw [h1, ← hf₁, ← hA₁, List.take_take, min_eq_left hkf₁]
-  have heq : t₀.drop (t₀.length - k) = t₁.take k := e₀.trans e₁.symm
   have hk₁ : k < t₁.length := by
     by_contra hcon
     rw [not_lt] at hcon
@@ -585,7 +442,7 @@ private theorem sorted_path {α : Type*} [DecidableEq α] {S T : List (List α)}
       (List.nodup_cons.mp hnd).1 (by rw [h]; exact List.mem_cons_self)
     have hb := pair_bound hfree (hFS t₀ h0) (hFS t₁ h1) (hFT t₀ h0) (hFT t₁ h1) (hFov t₀ h0)
       (hA t₀ h0).1 (hA t₁ h1).1 hle (fun h => hne (htfree t₁ h1 t₀ h0 h).symm)
-    simp only [List.map_cons, List.sum_cons, pathOv_cons_cons] at hrec ⊢
+    simp only [List.map_cons, List.sum_cons, pathOv_cons, List.headD_cons] at hrec ⊢
     omega
 
 section

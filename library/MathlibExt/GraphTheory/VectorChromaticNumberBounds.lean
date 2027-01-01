@@ -115,83 +115,22 @@ private theorem cliqueNum_le_of_isVectorColoring {V : Type*} [Fintype V]
     (G.cliqueNum : ℝ) ≤ k := by
   obtain ⟨hk1, hnorm, hadj⟩ := h
   obtain ⟨s, hs⟩ := G.exists_isNClique_cliqueNum
-  obtain ⟨i0, j0, h0adj⟩ := hE
-  have hω2 : 2 ≤ G.cliqueNum := by
-    have hcl : G.IsClique (↑({i0, j0} : Finset V)) := by
-      rw [Finset.coe_insert, Finset.coe_singleton]
-      exact SimpleGraph.isClique_pair.mpr (fun _ => h0adj)
-    have hle := hcl.card_le_cliqueNum
-    rwa [Finset.card_pair (G.ne_of_adj h0adj)] at hle
-  set ω : ℕ := G.cliqueNum
-  set S : EuclideanSpace ℝ (Fin (Fintype.card V)) := ∑ v ∈ s, u v with hS
-  have hSq : (0 : ℝ) ≤ ‖S‖ ^ 2 := sq_nonneg _
-  have hexpand : ‖S‖ ^ 2 = ∑ i ∈ s, ∑ j ∈ s, inner ℝ (u i) (u j) := by
-    rw [hS, ← real_inner_self_eq_norm_sq, sum_inner]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [inner_sum]
-  have hdiag : ∀ i ∈ s, inner ℝ (u i) (u i) = 1 := by
-    intro i _
-    rw [real_inner_self_eq_norm_sq, hnorm i, one_pow]
-  have hpair : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → inner ℝ (u i) (u j) ≤ -1 / (k - 1) := by
-    intro i hi j hj hne
-    exact hadj i j (hs.isClique (Finset.mem_coe.mpr hi) (Finset.mem_coe.mpr hj) hne)
-  have hsplit : ∀ i ∈ s, ∑ j ∈ s, inner ℝ (u i) (u j)
-      = 1 + ∑ j ∈ s.erase i, inner ℝ (u i) (u j) := by
-    intro i hi
-    have h : inner ℝ (u i) (u i) + ∑ j ∈ s.erase i, inner ℝ (u i) (u j)
-        = ∑ j ∈ s, inner ℝ (u i) (u j) :=
-      Finset.add_sum_erase s (fun j => inner ℝ (u i) (u j)) hi
-    rw [hdiag i hi] at h
-    exact h.symm
-  have hoff : ∀ i ∈ s, ∑ j ∈ s.erase i, inner ℝ (u i) (u j)
-      ≤ (((ω - 1 : ℕ) : ℝ) * (-1 / (k - 1))) := by
-    intro i hi
-    calc ∑ j ∈ s.erase i, inner ℝ (u i) (u j)
-        ≤ ∑ _j ∈ s.erase i, (-1 / (k - 1)) :=
-          Finset.sum_le_sum (fun j hj => hpair i hi j (Finset.mem_of_mem_erase hj)
-            (Finset.ne_of_mem_erase hj).symm)
-      _ = (((ω - 1 : ℕ) : ℝ) * (-1 / (k - 1))) := by
-          rw [Finset.sum_const, Finset.card_erase_of_mem hi, hs.card_eq, nsmul_eq_mul]
-  have htotal : ‖S‖ ^ 2 ≤ (ω : ℝ) + (ω : ℝ) * ((((ω - 1 : ℕ) : ℝ)) * (-1 / (k - 1))) := by
-    calc ‖S‖ ^ 2 = ∑ i ∈ s, ∑ j ∈ s, inner ℝ (u i) (u j) := hexpand
-      _ = ∑ i ∈ s, (1 + ∑ j ∈ s.erase i, inner ℝ (u i) (u j)) :=
-          Finset.sum_congr rfl (fun i hi => hsplit i hi)
-      _ = ∑ i ∈ s, 1 + ∑ i ∈ s, ∑ j ∈ s.erase i, inner ℝ (u i) (u j) :=
-          Finset.sum_add_distrib
-      _ ≤ (ω : ℝ) + (ω : ℝ) * ((((ω - 1 : ℕ) : ℝ)) * (-1 / (k - 1))) := by
-          have h1 : ∑ i ∈ s, (1 : ℝ) = ω := by
-            rw [Finset.sum_const, hs.card_eq, nsmul_eq_mul, mul_one]
-          rw [h1]
-          refine add_le_add_right ?_ _
-          calc ∑ i ∈ s, ∑ j ∈ s.erase i, inner ℝ (u i) (u j)
-              ≤ ∑ _i ∈ s, ((((ω - 1 : ℕ) : ℝ)) * (-1 / (k - 1))) :=
-                Finset.sum_le_sum (fun i hi => hoff i hi)
-            _ = (ω : ℝ) * ((((ω - 1 : ℕ) : ℝ)) * (-1 / (k - 1))) := by
-                rw [Finset.sum_const, hs.card_eq, nsmul_eq_mul]
-  have hsub : (((ω - 1 : ℕ)) : ℝ) = (ω : ℝ) - 1 := by
-    rw [Nat.cast_sub (show 1 ≤ ω by omega)]
-    simp
-  have hfin : (0 : ℝ) ≤ (ω : ℝ) + (ω : ℝ) * (((ω : ℝ) - 1) * (-1 / (k - 1))) := by
-    have h := le_trans hSq htotal
-    rwa [hsub] at h
-  have hk1' : (0 : ℝ) < k - 1 := sub_pos.mpr hk1
-  have hkne : k - 1 ≠ 0 := ne_of_gt hk1'
-  have hA : (0 : ℝ) < ω := by exact_mod_cast (lt_of_lt_of_le (by norm_num) hω2)
-  have h2 : (0 : ℝ) ≤ (ω : ℝ) * (k - 1) - (ω : ℝ) * ((ω : ℝ) - 1) := by
-    have hmul := mul_nonneg (le_of_lt hk1') hfin
-    have e : (k - 1) * ((ω : ℝ) + (ω : ℝ) * (((ω : ℝ) - 1) * (-1 / (k - 1))))
-        = (ω : ℝ) * (k - 1) - (ω : ℝ) * ((ω : ℝ) - 1) := by
-      field_simp
-      ring
-    rwa [e] at hmul
-  have h3 : (ω : ℝ) - 1 ≤ k - 1 := by
-    have e2 : (ω : ℝ) * (k - 1) - (ω : ℝ) * ((ω : ℝ) - 1)
-        = (ω : ℝ) * ((k - 1) - ((ω : ℝ) - 1)) := by ring
-    rw [e2] at h2
-    have hnonneg := nonneg_of_mul_nonneg_right h2 hA
-    linarith
-  have hfin2 : (ω : ℝ) ≤ k := by linarith
-  exact hfin2
+  have : Nonempty V := ⟨hE.choose⟩
+  have hω : 0 < G.cliqueNum := G.cliqueNum_ne_zero_of_finite.pos
+  have hsne : s.Nonempty := Finset.card_pos.mp (hω.trans_eq hs.card_eq.symm)
+  by_contra! hlt
+  -- If the clique is larger than k, each row of its Gram matrix has negative sum.
+  have hsum := real_inner_self_nonneg (x := ∑ i ∈ s, u i)
+  rw [sum_inner] at hsum
+  refine hsum.not_gt (Finset.sum_neg (fun i hi => ?_) hsne)
+  rw [inner_sum, ← Finset.add_sum_erase _ _ hi, real_inner_self_eq_norm_sq, hnorm, one_pow]
+  have hoff := Finset.sum_le_card_nsmul (s.erase i) (fun j => inner ℝ (u i) (u j))
+    (-1 / (k - 1)) fun j hj =>
+      hadj i j (hs.isClique hi (Finset.mem_of_mem_erase hj) (Finset.ne_of_mem_erase hj).symm)
+  refine (add_le_add_right hoff 1).trans_lt ?_
+  rw [Finset.card_erase_of_mem hi, hs.card_eq, nsmul_eq_mul, Nat.cast_sub hω, Nat.cast_one,
+    ← mul_div_assoc, mul_neg_one, neg_div, ← sub_eq_add_neg, sub_neg]
+  exact (one_lt_div (sub_pos.mpr hk1)).mpr (sub_lt_sub_right hlt 1)
 
 /-- For a finite simple graph with at least one edge, the clique number, the vector and
 strict vector chromatic numbers, and the chromatic number satisfy

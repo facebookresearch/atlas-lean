@@ -6,4 +6,4 @@ chosen ordering of the vertices.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Pointwise minimality of every tight assignment is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Pointwise minimality of every tight assignment is proved here.

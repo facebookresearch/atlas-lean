@@ -55,15 +55,21 @@ open scoped ENNReal
 /-- **Concurrent games of partial observation.** A finite concurrent game with rational
 transition probabilities and, for each player, an observation partition of the states. -/
 structure Game where
+  /-- The states. -/
   State : Type
+  /-- The actions of the first player. -/
   Action₁ : Type
+  /-- The actions of the second player. -/
   Action₂ : Type
   finiteState : Fintype State
   finiteAction₁ : Fintype Action₁
   finiteAction₂ : Fintype Action₂
+  /-- The transition probabilities from a state under a pair of actions. -/
   transition : State → Action₁ → Action₂ → PMF State
   rational : ∀ s a b t, ∃ q : ℚ≥0, transition s a b t = (q : ℝ≥0∞)
+  /-- The observation partition of the first player. -/
   observation₁ : Setoid State
+  /-- The observation partition of the second player. -/
   observation₂ : Setoid State
 
 attribute [instance] Game.finiteState Game.finiteAction₁ Game.finiteAction₂
@@ -114,16 +120,22 @@ def pomdp (G : Game) : Prop :=
 /-- **Plays.** An infinite play records states and both simultaneous actions, each step having
 positive transition probability. -/
 structure Play (G : Game) where
+  /-- The state at each step. -/
   states : ℕ → G.State
+  /-- The first player's action at each step. -/
   actions₁ : ℕ → G.Action₁
+  /-- The second player's action at each step. -/
   actions₂ : ℕ → G.Action₂
   legal : ∀ j, 0 < G.transition (states j) (actions₁ j) (actions₂ j) (states (j + 1))
 
 /-- **Finite play prefixes.** A finite play prefix of length `n` has `n + 1` states and `n`
 pairs of actions, each step having positive transition probability. -/
 structure History (G : Game) (n : ℕ) where
+  /-- The states of the prefix. -/
   states : Fin (n + 1) → G.State
+  /-- The first player's actions in the prefix. -/
   actions₁ : Fin n → G.Action₁
+  /-- The second player's actions in the prefix. -/
   actions₂ : Fin n → G.Action₂
   legal : ∀ j, 0 < G.transition (states j.castSucc) (actions₁ j) (actions₂ j)
     (states j.succ)
@@ -252,6 +264,7 @@ measure on plays whose value on the cylinder of every finite play prefix is the 
 players' independent action probabilities and the transition probabilities along the prefix,
 and `0` when the prefix does not start at the initial state. -/
 structure PlayLaw (G : Game) where
+  /-- The probability measure on plays for each initial state and pair of strategies. -/
   law : G.State → Strategy G G.Action₁ → Strategy G G.Action₂ → ProbabilityMeasure (Play G)
   cylinder_law : ∀ s σ π n (h : History G n),
     (law s σ π : Measure (Play G)) (cylinder h) = historyProbability s σ π h

@@ -25,8 +25,8 @@ import PhyslibExt.EarthScience.PlanetaryEnergyBalance
 ## i. Overview
 
 A ballistic vehicle enters an exponential atmosphere `ρ(h) = ρ0 * exp (-h / H)` at the finite
-entry state `(he, ve)` and descends along a straight path at the constant downward flight-path
-angle `γ`, `sin γ > 0`. In the drag-dominated model (gravity neglected) with ballistic
+entry state `(he, ve)` and descends along a straight path at the constant downward
+flight-path angle `γ`, `sin γ > 0`. In the drag-dominated model (gravity neglected) with ballistic
 coefficient `β = m / (CD * A)` the altitude and speed obey `h' = -v * sin γ` and
 `v' = -ρ(h) * v ^ 2 / (2 * β)`. Eliminating time gives `dv/dh = ρ(h) * v / (2 * β * sin γ)`, and
 integrating from the entry altitude gives
@@ -240,14 +240,12 @@ lemma hasDerivAt_ballisticVelocity {H : ℝ} (hH : H ≠ 0) (ρ0 β γ he ve h :
 
 /-! ## B. The equations of motion -/
 
-set_option linter.unusedVariables false in
 /-- Derivation from the equations of motion: for `H ≠ 0`, `β > 0` and a downward path,
-`sin γ > 0`, if on the window `[t₀, t₁]`, `t₀ ≤ t₁`, the altitude and speed satisfy
+`sin γ > 0`, if on the window `[t₀, t₁]` the altitude and speed satisfy
 `h' = -v * sin γ` and `v' = -ρ(h) * v ^ 2 / (2 * β)` with entry state `h(t₀) = he`,
-`v(t₀) = ve`, then `v(t) = ballisticVelocity (h(t))` throughout the window. The proof does not use
-`t₀ ≤ t₁`; the hypothesis excludes the empty window, on which the statement says nothing. -/
+`v(t₀) = ve`, then `v(t) = ballisticVelocity (h(t))` throughout the window. -/
 lemma ballisticVelocity_of_ode {ρ0 H β γ he ve t₀ t₁ : ℝ} {h v : ℝ → ℝ} (hH : H ≠ 0)
-    (hβ : 0 < β) (hγ : 0 < Real.sin γ) (hwin : t₀ ≤ t₁)
+    (hβ : 0 < β) (hγ : 0 < Real.sin γ)
     (hh : ∀ t ∈ Set.Icc t₀ t₁, HasDerivAt h (-(v t) * Real.sin γ) t)
     (hv : ∀ t ∈ Set.Icc t₀ t₁,
       HasDerivAt v (-(exponentialDensity ρ0 H (h t)) * v t ^ 2 / (2 * β)) t)
@@ -368,15 +366,11 @@ lemma omitted_entry_term_ne {ρ0 H β γ ve : ℝ} (hρ0 : 0 < ρ0) (hH : 0 < H)
 
 /-! ## D. The isothermal layer -/
 
-set_option linter.unusedVariables false in
 /-- With the isothermal-layer density `isothermalDensity ρ0 g Rs T` as the atmosphere,
-`g, Rs, T > 0`, `β > 0`, a downward path and the window `t₀ ≤ t₁`, the derivation gives the same
-profile with `H` the scale height `Rs * T / |g|`. The isothermal layer model holds only on a
-declared altitude band `[z₁, z₂]`, so the trajectory is required to stay in it on the window. The
-proof does not use the band; the hypothesis restricts the statement to the model's regime. -/
-lemma ballisticVelocity_of_ode_isothermalDensity {ρ0 g Rs T β γ he ve t₀ t₁ z₁ z₂ : ℝ}
+`g, Rs, T > 0`, `β > 0`, and a downward path, the derivation on `[t₀, t₁]` gives the same
+profile with `H` the scale height `Rs * T / |g|`. -/
+lemma ballisticVelocity_of_ode_isothermalDensity {ρ0 g Rs T β γ he ve t₀ t₁ : ℝ}
     {h v : ℝ → ℝ} (hg : 0 < g) (hRs : 0 < Rs) (hT : 0 < T) (hβ : 0 < β) (hγ : 0 < Real.sin γ)
-    (hwin : t₀ ≤ t₁) (hband : ∀ t ∈ Set.Icc t₀ t₁, h t ∈ Set.Icc z₁ z₂)
     (hh : ∀ t ∈ Set.Icc t₀ t₁, HasDerivAt h (-(v t) * Real.sin γ) t)
     (hv : ∀ t ∈ Set.Icc t₀ t₁,
       HasDerivAt v (-(isothermalDensity ρ0 g Rs T (h t)) * v t ^ 2 / (2 * β)) t)
@@ -391,7 +385,7 @@ lemma ballisticVelocity_of_ode_isothermalDensity {ρ0 g Rs T β γ he ve t₀ t�
       (-(exponentialDensity ρ0 (scaleHeight Rs T g) (h t)) * v t ^ 2 / (2 * β)) t := by
     intro t ht
     simpa [heq (h t)] using hv t ht
-  exact ballisticVelocity_of_ode hH' hβ hγ hwin hh hv' h0 v0
+  exact ballisticVelocity_of_ode hH' hβ hγ hh hv' h0 v0
 
 /-! ## E. Stagnation-point heat load and radiator equilibrium -/
 

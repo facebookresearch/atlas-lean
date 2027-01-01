@@ -67,15 +67,15 @@ private lemma like1 : likelihoodFormula (mTest 1) (gTest 1) (kTest 1) (lTest 1) 
   norm_num
 example : (readLaw (mTest 0) (gTest 0) (kTest 0) (epsTest 0)).real
     {orderedReads (kTest 0) (lTest 0)} = 5/24 := by
-  have h := (genotype_likelihood 2 mTest gTest kTest lTest epsTest hmTest hgTest hlTest).1 0
+  have h := (genotype_likelihood 2 mTest gTest kTest lTest epsTest hmTest hgTest).1 0
   simpa [like0] using h
 example : (readLaw (mTest 1) (gTest 1) (kTest 1) (epsTest 1)).real
     {orderedReads (kTest 1) (lTest 1)} = 49/240 := by
-  have h := (genotype_likelihood 2 mTest gTest kTest lTest epsTest hmTest hgTest hlTest).1 1
+  have h := (genotype_likelihood 2 mTest gTest kTest lTest epsTest hmTest hgTest).1 1
   simpa [like1] using h
 example : (jointReadLaw 2 mTest gTest kTest epsTest).real
     {fun i => orderedReads (kTest i) (lTest i)} = 49/1152 := by
-  have h := genotype_likelihood 2 mTest gTest kTest lTest epsTest hmTest hgTest hlTest
+  have h := genotype_likelihood 2 mTest gTest kTest lTest epsTest hmTest hgTest
   obtain ⟨hper, hjoint⟩ := h
   have h0 := hper 0
   have h1 := hper 1

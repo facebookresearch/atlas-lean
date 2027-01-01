@@ -68,8 +68,9 @@ private theorem weight_eq_sub (m P n : ℝ) (hS : m + P ≠ 0) (hSn : m + n + P 
   ring
 
 /-- **Radiation model of commuting fluxes.** In a finite system of positive populations,
-with nonnegative commuter counts and distances, the radiation weight is a difference of
-two fractions. A complete enumeration of destinations in strictly increasing distance order
+with nonnegative commuter counts and arbitrary real distances, the radiation weight is a
+difference of two fractions.
+A complete enumeration of destinations in strictly increasing distance order
 has intervening populations given by prefix sums, starting at zero and increasing by the
 preceding destination's population. In that case every prefix flux sum telescopes, and total
 outflow is
@@ -77,8 +78,12 @@ outflow is
 the origin. The absolute shortfall is `T_i * m_i / M`; strict shortfall and the relative
 shortfall `m_i / M` require `T_i > 0`. Preserving the distance order, including ties,
 preserves intervening populations and fluxes when populations and commuter counts are fixed.
-Distances are represented by a nonnegative array; no metric axioms are needed. Closed balls
+Distances are represented by any real array (neither nonnegativity nor metric axioms are
+needed). Closed balls
 are used, with the destination excluded.
+
+Tizzoni et al. (2014) and Simini et al. (2012) assume nonnegative distances; the general
+statement for arbitrary real distances is derived here.
 
 Sources: M. Tizzoni, P. Bajardi, A. Decuyper, et al., "On the use of human mobility proxies
 for modeling epidemics", PLoS Computational Biology 10(7) (2014) e1003716, Materials and
@@ -88,7 +93,7 @@ patterns", Nature 484 (2012) 96–100, doi:10.1038/nature10856. -/
 public theorem radiationModel_properties {ι : Type*} [Fintype ι] [DecidableEq ι]
     (population commuters : ι → ℝ) (distance : ι → ι → ℝ)
     (hpopulation : ∀ j, 0 < population j) (hcommuters : ∀ j, 0 ≤ commuters j)
-    (hdistance : ∀ j k, 0 ≤ distance j k) (i : ι) :
+    (i : ι) :
     let s := interveningPopulation population distance i
     let f := flux population commuters distance i
     let destinations := Finset.univ.erase i
@@ -128,7 +133,6 @@ public theorem radiationModel_properties {ι : Type*} [Fintype ι] [DecidableEq 
         flux population commuters distance' i j = f j)
     := by
   intro s f destinations M outflow
-  have _ := hdistance
   have hm : 0 < population i := hpopulation i
   have hT : 0 ≤ commuters i := hcommuters i
   have hs_eq : ∀ j, s j = interveningPopulation population distance i j := fun j => rfl

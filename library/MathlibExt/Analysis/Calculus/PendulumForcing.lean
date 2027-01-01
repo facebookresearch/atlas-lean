@@ -261,16 +261,22 @@ instance : Neg (PeriodicC2 T) :=
 instance : Sub (PeriodicC2 T) :=
   ⟨fun u v => ⟨u - v, ContDiff.sub u.contDiff v.contDiff, u.periodic.sub v.periodic⟩⟩
 
-instance {R : Type*} [Semiring R] [Module R ℝ] [SMulCommClass ℝ R ℝ] [ContinuousConstSMul R ℝ] :
-    SMul R (PeriodicC2 T) :=
-  ⟨fun c u => ⟨c • ⇑u, ContDiff.const_smul c u.contDiff, u.periodic.smul c⟩⟩
+-- Named as it was generated for the former binders `[Semiring R] [Module R ℝ]
+-- [SMulCommClass ℝ R ℝ] [ContinuousConstSMul R ℝ]`, so the instance keeps its name.
+instance instSMulOfSMulCommClassOfContinuousConstSMulReal {R : Type*} [DistribSMul R ℝ]
+    [ContinuousConstSMul R ℝ] : SMul R (PeriodicC2 T) :=
+  -- `x ↦ c • x` is a continuous additive map `ℝ → ℝ`, hence real-linear, so it preserves `C²`.
+  ⟨fun c u => ⟨c • ⇑u,
+    ((DistribSMul.toAddMonoidHom ℝ c).toRealLinearMap (continuous_const_smul c)).contDiff.comp
+      u.contDiff,
+    u.periodic.smul c⟩⟩
 
 @[simp] theorem coe_zero : ⇑(0 : PeriodicC2 T) = 0 := rfl
 @[simp] theorem coe_add (u v : PeriodicC2 T) : ⇑(u + v) = u + v := rfl
 @[simp] theorem coe_neg (u : PeriodicC2 T) : ⇑(-u) = -u := rfl
 @[simp] theorem coe_sub (u v : PeriodicC2 T) : ⇑(u - v) = u - v := rfl
-@[simp] theorem coe_smul {R : Type*} [Semiring R] [Module R ℝ] [SMulCommClass ℝ R ℝ]
-    [ContinuousConstSMul R ℝ] (c : R) (u : PeriodicC2 T) : ⇑(c • u) = c • ⇑u := rfl
+@[simp] theorem coe_smul {R : Type*} [DistribSMul R ℝ] [ContinuousConstSMul R ℝ] (c : R)
+    (u : PeriodicC2 T) : ⇑(c • u) = c • ⇑u := rfl
 
 instance : AddCommGroup (PeriodicC2 T) :=
   DFunLike.coe_injective.addCommGroup _ coe_zero coe_add coe_neg coe_sub (fun _ _ => rfl)
@@ -411,7 +417,9 @@ end PeriodicC2
 /-- **Periodic pendulum forcing map.** For a real number $T$, the map $F_T$ from the twice
 continuously differentiable $T$-periodic real functions (`PeriodicC2 T`) to the continuous
 $T$-periodic real functions (`PeriodicContinuous T`) that assigns to an angle $u$ the forcing
+
 $$F_T(u)(t) = u''(t) + \sin(u(t)).$$
+
 For $T > 0$ the two spaces carry the norm $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\infty +
 \|u''\|_\infty$ and the supremum norm, with suprema over one period
 (`PeriodicC2.norm_eq_supNormOn` and `PeriodicContinuous.norm_eq_supNormOn`).

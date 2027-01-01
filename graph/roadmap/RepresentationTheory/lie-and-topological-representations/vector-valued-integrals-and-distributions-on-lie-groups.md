@@ -44,6 +44,8 @@ the integral sign for a quasi-complete $V$ reduces to scalar integrals by the de
 each continuous seminorm the difference quotients converge uniformly on compact sets, by the continuity of the derivatives
 on $G \times C$.
 
+For the compact-subgroup part, [the directed-union theorem for the archimedean local Hecke algebra](archimedean-hecke-algebra-directed-union-of-corners.md) describes the algebra of bi-$K$-finite distributions supported in $K$ as a directed union of idempotent corners in the case of $\mathrm{GL}_n$ over an archimedean completion. Separate statements are still needed for the Gelfand–Pettis integral and differentiation under the integral sign, for convolution of compactly supported distributions, for distributions supported at the identity, and for the transverse-derivative descriptions of distributions supported on a submanifold or compact subgroup.
+
 ## Depends on
 
 - [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for the setting
@@ -57,7 +59,7 @@ on $G \times C$.
 - [Smoothness of compactly supported parameter integrals](../../MeasureTheory/integration/differentiation-under-the-integral-sign/smoothness-of-parameter-integrals/cont-diff-integral-smul-comp-of-cont-dif.md), for the special case of
   Banach-valued integrals $\int w(x) \Psi(c(x), p) \, d\mu(x)$ with $w$ continuous and compactly supported and $\Psi$ jointly smooth and compactly supported;
   the general statement is proved as the Expansion describes
-- [Poincaré–Birkhoff–Witt theorem](../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem.md), for the freeness of $U(\mathfrak{g}_{\mathbb{C}})$ over $U(\mathfrak{k}_{\mathbb{C}})$, which
+- [Ordered Basis](../../Algebra/not-yet-classified/basis/ordered-basis.md), for the freeness of $U(\mathfrak{g}_{\mathbb{C}})$ over $U(\mathfrak{k}_{\mathbb{C}})$, which
   identifies the normal derivatives with $U(\mathfrak{g}_{\mathbb{C}}) \otimes_{U(\mathfrak{k}_{\mathbb{C}})} \mathcal{A}(K)$
 
 ## Sources
@@ -75,7 +77,7 @@ on $G \times C$.
   supported in $\mathbb{R}^m \times \{0\}$ is uniquely a locally finite sum of transverse derivatives followed by restriction and
   distributions on $\mathbb{R}^m$, with supports in that of $u$) and Lemma [0.0.2] (finite order on compact sets).
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in *Lectures on
-  Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society, 2004; author's version
-  <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 3, §1.0.1, pp. 21–22 (the archimedean Hecke
+  Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society, 2004; author's version:
+  Lecture 3, §1.0.1, pp. 21–22 (the archimedean Hecke
   algebra as the bi-$K$-finite distributions supported in $K$, written
   $\mathcal{U}(\mathfrak{g}) \otimes_{\mathcal{U}(\mathfrak{k})} \mathcal{A}(K)$).

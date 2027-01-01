@@ -24,15 +24,12 @@ The logarithms are real. This convention fixes the signs of both radial phases.
 ## Proof depends on
 
 - [Two branches of Kummer asymptotics on the positive imaginary axis](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/two-branches-of-kummer-asymptotics-on-the-positive-imaginary-axis.md)
+- [Principal value of a complex power](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md): for the powers of $iR$, with $\operatorname{Log}(iR)=\log R+i\pi/2$.
 - [Recurrence of the gamma function](../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 - [Conjugation of the complex gamma function](../../../Analysis/special-functions/gamma-function/euler-gamma-function/conjugation-of-the-complex-gamma-function.md)
 - [The complex gamma function has no zeros away from its poles](../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 - [Imaginary Axis Product](../../../Analysis/special-functions/gamma-function/gamma-one-add-mul-i-mul-gamma-one-sub-mu.md)
 - [Addition law for the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
-
-## Expansion
-
-Track the powers of $iR$ in each branch separately. Retain the first inverse-power correction to the incident branch before extracting the outgoing coefficient. Control the errors at each fixed angle in $(0,\pi)$, and convert the gamma quotient to the phase $2\sigma_0$.
 
 ## Sources
 

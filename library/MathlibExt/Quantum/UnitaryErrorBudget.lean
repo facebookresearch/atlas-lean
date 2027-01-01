@@ -140,96 +140,13 @@ ring. -/
 private theorem norm_circuitProd_sub_le {R : Type*} [NormedRing R] {T : ℕ}
     (u v : Fin T → R) (hu : ∀ i, ‖u i‖ ≤ 1) (hv : ∀ i, ‖v i‖ ≤ 1) :
     ‖circuitProd u - circuitProd v‖ ≤ ∑ i, ‖u i - v i‖ := by
-  suffices h : ∀ (T : ℕ) (u v : Fin T → R), (∀ i, ‖u i‖ ≤ 1) →
-      (∀ i, ‖v i‖ ≤ 1) →
-      ‖circuitProd u - circuitProd v‖ ≤ ∑ i, ‖u i - v i‖ from
-    h T u v hu hv
-  intro T
-  induction T with
-  | zero =>
-    intro u v _ _
-    simp only [circuitProd, List.ofFn_zero, List.reverse_nil, List.prod_nil,
-      sub_self, norm_zero]
-    exact Finset.sum_nonneg fun i _ => norm_nonneg _
-  | succ T ih =>
-    intro u v hu hv
-    by_cases hT : T = 0
-    · subst hT
-      have hu0 : circuitProd u = u 0 := by
-        simp [circuitProd, List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
-          List.reverse_nil, List.prod_append, List.prod_cons, List.prod_nil]
-      have hv0 : circuitProd v = v 0 := by
-        simp [circuitProd, List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
-          List.reverse_nil, List.prod_append, List.prod_cons, List.prod_nil]
-      rw [hu0, hv0, Fin.sum_univ_succ]
-      exact le_add_of_nonneg_right
-        (Finset.sum_nonneg fun i _ => norm_nonneg _)
-    · have hunfold : circuitProd u
-          = circuitProd (fun i : Fin T => u i.succ) * u 0 := by
-        simp only [circuitProd, List.ofFn_succ, List.reverse_cons,
-          List.prod_append, List.prod_cons, List.prod_nil, mul_one]
-      have hvnfold : circuitProd v
-          = circuitProd (fun i : Fin T => v i.succ) * v 0 := by
-        simp only [circuitProd, List.ofFn_succ, List.reverse_cons,
-          List.prod_append, List.prod_cons, List.prod_nil, mul_one]
-      rw [hunfold, hvnfold, Fin.sum_univ_succ]
-      have hPne : (List.ofFn fun i : Fin T => u i.succ) ≠ [] := by
-        intro hcon
-        rw [List.ofFn_eq_nil_iff] at hcon
-        exact hT hcon
-      have hQne : (List.ofFn fun i : Fin T => v i.succ) ≠ [] := by
-        intro hcon
-        rw [List.ofFn_eq_nil_iff] at hcon
-        exact hT hcon
-      have hPrev_ne : (List.ofFn fun i : Fin T => u i.succ).reverse ≠ [] := by
-        intro hcon
-        have h := congrArg List.reverse hcon
-        simp only [List.reverse_reverse, List.reverse_nil] at h
-        exact hPne h
-      have hQrev_ne : (List.ofFn fun i : Fin T => v i.succ).reverse ≠ [] := by
-        intro hcon
-        have h := congrArg List.reverse hcon
-        simp only [List.reverse_reverse, List.reverse_nil] at h
-        exact hQne h
-      have hP : ‖circuitProd (fun i : Fin T => u i.succ)‖ ≤ 1 := by
-        show ‖(List.ofFn fun i : Fin T => u i.succ).reverse.prod‖ ≤ 1
-        exact norm_list_prod_le_one_of_ne_nil (fun x hx => by
-          rw [List.mem_reverse] at hx
-          obtain ⟨i, hi⟩ := List.mem_ofFn.mp hx
-          rw [← hi]
-          exact hu _) hPrev_ne
-      have hQ : ‖circuitProd (fun i : Fin T => v i.succ)‖ ≤ 1 := by
-        show ‖(List.ofFn fun i : Fin T => v i.succ).reverse.prod‖ ≤ 1
-        exact norm_list_prod_le_one_of_ne_nil (fun x hx => by
-          rw [List.mem_reverse] at hx
-          obtain ⟨i, hi⟩ := List.mem_ofFn.mp hx
-          rw [← hi]
-          exact hv _) hQrev_ne
-      have ih' := ih (fun i : Fin T => u i.succ) (fun i : Fin T => v i.succ)
-        (fun i => hu _) (fun i => hv _)
-      have hdecomp : ∀ P Q a b : R,
-          P * a - Q * b = Q * (a - b) + (P - Q) * a := by
-        intro P Q a b
-        simp only [sub_mul, mul_sub]
-        abel
-      rw [hdecomp]
-      have g1 : ‖circuitProd (fun i : Fin T => v i.succ) * (u 0 - v 0)‖ ≤
-          ‖u 0 - v 0‖ :=
-        le_trans (norm_mul_le _ _) (mul_le_of_le_one_left (norm_nonneg _) hQ)
-      have g2 : ‖(circuitProd (fun i : Fin T => u i.succ) -
-          circuitProd (fun i : Fin T => v i.succ)) * u 0‖ ≤
-          ∑ i : Fin T, ‖u i.succ - v i.succ‖ :=
-        le_trans (norm_mul_le _ _)
-          (le_trans (mul_le_of_le_one_right (norm_nonneg _) (hu 0)) ih')
-      calc ‖circuitProd (fun i : Fin T => v i.succ) * (u 0 - v 0) +
-            (circuitProd (fun i : Fin T => u i.succ) -
-              circuitProd (fun i : Fin T => v i.succ)) * u 0‖
-          ≤ ‖circuitProd (fun i : Fin T => v i.succ) * (u 0 - v 0)‖ +
-            ‖(circuitProd (fun i : Fin T => u i.succ) -
-              circuitProd (fun i : Fin T => v i.succ)) * u 0‖ :=
-            norm_add_le _ _
-        _ ≤ ‖u 0 - v 0‖ + ∑ i : Fin T, ‖u i.succ - v i.succ‖ :=
-          add_le_add g1 g2
+  have prod_op (f : Fin T → R) :
+      (List.ofFn fun i => MulOpposite.op (f i)).prod = MulOpposite.op (circuitProd f) := by
+    rw [List.ofFn_comp' f MulOpposite.op, circuitProd, MulOpposite.op_list_prod,
+      List.map_reverse, List.reverse_reverse]
+  simpa only [prod_op, ← MulOpposite.op_sub, MulOpposite.norm_op] using
+    norm_list_ofFn_prod_sub_le
+      (fun i => MulOpposite.op (u i)) (fun i => MulOpposite.op (v i)) hu hv
 
 /-- Operator-norm errors from replacing unitary gates add at most linearly. -/
 theorem norm_circuit_sub_le {n : Type*} [Fintype n] [DecidableEq n] {T : ℕ}

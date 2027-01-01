@@ -20,10 +20,11 @@ The right-hand side says that each element of the ideal power annihilates $D$.
 
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [Principal parts represent differential operators of bounded order](representation.md)
+- [A diagonal difference acts by a commutator](diagonal-difference-commutator.md)
 
 ## Expansion
 
-The argument needs the generating differences in the diagonal ideal and their action on a linear map, which yields successive commutators up to sign.
+The action of one diagonal difference is the commutator with multiplication by the corresponding scalar. It remains to show that these differences generate the diagonal ideal and to relate their products of length $n+1$ to the iterated commutator test for order at most $n$.
 
 ## Related results
 

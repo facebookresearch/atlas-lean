@@ -13,16 +13,25 @@ $$\lVert \mathcal{M}_c(0) \rVert < \varepsilon, \qquad \lVert D\mathcal{M}_c(h) 
 - [Fixed-point reduction for periodic FitzHugh-Nagumo travelling pulses](periodic-pulse-fixed-point-reduction-fitzhugh-nagumo.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Open ball in the norm metric](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Fréchet differentiability at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/differentiability-at-a-point.md)
 
 ## Proof depends on
 
-None.
+- [Intermediate value theorem on a closed interval](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
+- [Fréchet derivative of a bounded bilinear map](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-bounded-bilinear-map/linear-approximation-of-a-bounded-bilinear-map.md)
+- [Fréchet derivative of a pair of maps](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/product-valued-derivatives/derivatives-of-maps-into-products/pairing-two-derivatives.md)
+- [Linear part of a continuous affine map as its derivative](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivatives-of-linear-and-affine-maps/the-linear-part-is-the-derivative.md)
+- [Fréchet derivative of a composition](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
+- [Fréchet derivative of a sum](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/sum.md)
 
 ## Expansion
 
-- Prove that there exist Fourier polynomials $p_0, p_1 \in \mathcal{F}_0$ with $Q(p_1, p_1) = 1$, an open interval $J$, and constants $c_0 = 0.4703363082\ldots$, $R > 0$ such that every $g \in B_R(p_0)$ determines a unique $\bar g \in J$ satisfying $\langle \gamma f(g + \bar g) - (g + \bar g) \rangle = 0$ and $(c, g) \mapsto \mathcal{N}_c(g)$ is Fréchet differentiable on an open neighborhood of $I \times B_R(p_0)$ (Arioli and Koch 2015, Section 5.1).
-- Prove that $c \mapsto Q(\mathcal{N}_c(g), p_1)$ changes sign on $I = [c_0 - 2^{-60}, c_0 + 2^{-60}]$ for every $g \in B_r(p_0)$ (Arioli and Koch 2015, Section 5.1).
-- Prove that there exist a bounded linear operator $A$ on $\mathcal{F}_0$ and positive constants $K, r, \varepsilon$ with $\varepsilon + Kr < r$ and $\lVert A \rVert r \le R$ such that $\lVert \mathcal{M}_c(0) \rVert < \varepsilon$ and $\lVert D\mathcal{M}_c(h) \rVert < K$ for every $c \in I$ and $h \in B_r(0)$ (Arioli and Koch 2015, Section 5.1, Equation (5.1)).
+- **Mean equation and regularity.** A choice of Fourier polynomials $p_0, p_1 \in \mathcal{F}_0$ with $Q(p_1, p_1) = 1$, an open interval $J$, and constants $c_0 = 0.4703363082\ldots$, $R > 0$ such that every $g \in B_R(p_0)$ determines a unique $\bar g \in J$ satisfying $\langle \gamma f(g + \bar g) - (g + \bar g) \rangle = 0$ and $(c, g) \mapsto \mathcal{N}_c(g)$ is Fréchet differentiable on an open neighborhood of $I \times B_R(p_0)$ (Arioli and Koch 2015, Section 5.1).
+- **Sign change.** A change of sign of $c \mapsto Q(\mathcal{N}_c(g), p_1)$ on $I = [c_0 - 2^{-60}, c_0 + 2^{-60}]$ for every $g \in B_r(p_0)$, with the same $r$ as in the bounds below (Arioli and Koch 2015, Section 5.1).
+- **Quasi-Newton bounds.** A bounded linear operator $A$ on $\mathcal{F}_0$ and positive constants $K, r, \varepsilon$ with $\varepsilon + Kr < r$ and $\lVert A \rVert r \le R$ such that $\lVert \mathcal{M}_c(0) \rVert < \varepsilon$ and $\lVert D\mathcal{M}_c(h) \rVert < K$ for every $c \in I$ and $h \in B_r(0)$ (Arioli and Koch 2015, Section 5.1, Equation (5.1)).
 
 ## Sources
 

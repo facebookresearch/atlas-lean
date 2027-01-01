@@ -15,10 +15,28 @@ public import CSLibExt.Complexity.NPComplete.OrientedDiameterDefs
 /-!
 # ORIENTED RADIUS: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.OrientedRadiusWanted` use,
-moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.OrientedRadiusWanted` states the problem and the encoding
-conventions that these definitions follow.
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: can the edges of `G`
+be oriented so that the resulting directed graph is strongly connected and has radius no more
+than `K`?
+
+This is ORIENTED DIAMETER ([GT64]) with "diameter" replaced by "radius". The instance type,
+`OrientedDiameter.Graph`, `OrientedDiameter.WellFormed` (a simple edge list on `Fin n` and
+`0 < K ≤ |V|`) and `OrientedDiameter.ReachWithin` (reachability along at most `K` arcs) are
+reused unchanged, and an orientation is again a Mathlib `Digraph` `D` with
+`(Graph i).IsOrientation D.Adj`.
+
+Radius follows Chvátal and Thomassen: the radius of a strongly connected digraph is
+`min_u max_v max {dist(u, v), dist(v, u)}`. The radius is at most `K` exactly when some centre
+`c` reaches every vertex `v`, and is reached from every vertex `v`, along at most `K` arcs. The
+definitions state only this condition, which implies strong connectivity, the question's first
+condition.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+The membership `orientedRadius_mem_NP` and the reduction `satDec_polyManyOneRed_orientedRadius`,
+the two halves of NP-completeness, are stated with these definitions.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

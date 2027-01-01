@@ -140,32 +140,59 @@ private theorem chuBlock_sum (k : ℕ) : (chuBlock k).sum = 4 * (k + 1) := by
   simp [chuBlock, List.sum_append]
   omega
 
-private theorem mem_chuBlock_grid (k : ℕ) (a : ℤ) (i : ℕ) (hi : i < k + 1) :
-    a + 4 * (i : ℤ) + 1 ∈ setOfConsecutiveDifferences a (chuBlock k) := by
-  have hsplit : List.replicate k 4 = List.replicate i 4 ++ List.replicate (k - i) 4 := by
-    rw [← List.replicate_add, Nat.add_sub_of_le (by omega)]
-  change a + 4 * (i : ℤ) + 1 ∈
-    setOfConsecutiveDifferences a (1 :: (List.replicate k 4 ++ [3]))
-  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, hsplit, List.append_assoc,
-    setOfConsecutiveDifferences_append, Finset.mem_union]
-  refine Or.inr (Or.inr ?_)
-  have ha : a + 4 * (i : ℤ) + 1 = a + 1 + ((List.replicate i 4).sum : ℤ) := by
-    rw [List.sum_replicate]
-    change a + 4 * (i : ℤ) + 1 = a + 1 + ((i * 4 : ℕ) : ℤ)
-    omega
-  rw [ha]
-  cases k - i <;> simp [List.replicate_succ, setOfConsecutiveDifferences]
+private theorem mem_replicate_four {a x : ℤ} (k : ℕ) :
+    x ∈ setOfConsecutiveDifferences a (List.replicate k 4) ↔
+      ∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i := by
+  induction k generalizing a with
+  | zero =>
+    simp only [List.replicate_zero, setOfConsecutiveDifferences, Finset.mem_singleton,
+      Int.natCast_zero]
+    exact ⟨fun h => ⟨0, by omega⟩, fun ⟨i, hi, hki, hx⟩ => by omega⟩
+  | succ k ih =>
+    simp only [List.replicate_succ, setOfConsecutiveDifferences_cons, Finset.mem_insert, ih,
+      Int.natCast_succ]
+    constructor
+    · rintro (h | ⟨i, hi, hki, hx⟩)
+      · exact ⟨0, by omega⟩
+      · exact ⟨i + 1, by omega⟩
+    · rintro ⟨i, hi, hki, hx⟩
+      by_cases h : i = 0
+      · left; omega
+      · exact Or.inr ⟨i - 1, by omega⟩
 
--- Keep the original named hypotheses even though the block argument also covers zero parameters.
-set_option linter.unusedVariables false in
-/-- **Elements of the Kumar–Mohan–Pandey sets (Lemma 4).** Let $k$, $l$, $t$ be positive
-integers, let $A = A_{k,l,t}$ be the Kumar–Mohan–Pandey set, and put $T = t(kl + l + 1)$. Then
+private theorem mem_chuBlock {a x : ℤ} (k : ℕ) :
+    x ∈ setOfConsecutiveDifferences a (chuBlock k) ↔
+      x = a ∨ (∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i + 1) ∨
+        x = a + 4 * ((k : ℤ) + 1) := by
+  change x ∈ setOfConsecutiveDifferences a (1 :: (List.replicate k 4 ++ [3])) ↔ _
+  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, setOfConsecutiveDifferences_append,
+    Finset.mem_union, mem_replicate_four, List.sum_replicate, nsmul_eq_mul, Int.natCast_mul]
+  simp only [Nat.cast_id, setOfConsecutiveDifferences, Finset.mem_insert, Finset.mem_singleton]
+  apply or_congr_right
+  constructor
+  · rintro (⟨i, hi, hki, hx⟩ | h | h)
+    · exact Or.inl ⟨i, by omega⟩
+    · exact Or.inl ⟨k, by omega⟩
+    · right; omega
+  · rintro (⟨i, hi, hki, hx⟩ | h)
+    · exact Or.inl ⟨i, by omega⟩
+    · exact Or.inr (Or.inr (by omega))
+
+private theorem mem_chuBlock_grid (k : ℕ) (a : ℤ) (i : ℕ) (hi : i < k + 1) :
+    a + 4 * (i : ℤ) + 1 ∈ setOfConsecutiveDifferences a (chuBlock k) :=
+  (mem_chuBlock k).2 (Or.inr (Or.inl ⟨i, Int.natCast_nonneg _, by omega, rfl⟩))
+
+/-- **Elements of the Kumar–Mohan–Pandey sets (Lemma 4).** Let $k$, $l$, $t$ be natural
+numbers, let $A = A_{k,l,t}$ be the Kumar–Mohan–Pandey set, and put $T = t(kl + l + 1)$. Then
 $1 + 4i \in A$ for every integer $i$ with $0 \le i \le 1 + T$, and $2 + 4T \in A$ and
 $4 + 4T \in A$.
 
+Kumar, Mohan, and Pandey (Lemma 4) assume $k, l, t > 0$; the extension to all natural numbers
+$k, l, t$ is derived here.
+
 Source: Manish Kumar, Mohan and Ram Krishna Pandey, *A Conjecture of Chu et al. and a New
 Family of MSTD Sets*, INTEGERS 24 (2024), Article A32, Lemma 4 (`integers-2024-A32-lem-4`). -/
-public theorem chuFamilyKLT_mem {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t) :
+public theorem chuFamilyKLT_mem {k l t : ℕ} :
     (∀ i : ℕ, i ≤ 1 + t * (k * l + l + 1) → 1 + 4 * (i : ℤ) ∈ chuFamilyKLT k l t) ∧
       2 + 4 * ((t * (k * l + l + 1) : ℕ) : ℤ) ∈ chuFamilyKLT k l t ∧
       4 + 4 * ((t * (k * l + l + 1) : ℕ) : ℤ) ∈ chuFamilyKLT k l t := by
@@ -223,14 +250,17 @@ public theorem chuFamilyKLT_mem {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 
     omega
 
 open scoped Pointwise in
-/-- **Differences in the Kumar–Mohan–Pandey sets (Lemma 1).** Let $k$, $l$, $t$ be positive
-integers, let $A = A_{k,l,t}$ be the Kumar–Mohan–Pandey set, and put $T = t(kl + l + 1)$. Then
+/-- **Differences in the Kumar–Mohan–Pandey sets (Lemma 1).** Let $k$, $l$, $t$ be natural
+numbers, let $A = A_{k,l,t}$ be the Kumar–Mohan–Pandey set, and put $T = t(kl + l + 1)$. Then
 the difference set $A - A$ contains $4i$ and $1 + 4i$ for every integer $i$ with
 $1 \le i \le 1 + T$, and contains $3 + 4i$ for every integer $i$ with $0 \le i \le T$.
 
+Kumar, Mohan, and Pandey (Lemma 1) assume $k, l, t > 0$; the extension to all natural numbers
+$k, l, t$ is derived here.
+
 Source: Manish Kumar, Mohan and Ram Krishna Pandey, *A Conjecture of Chu et al. and a New
 Family of MSTD Sets*, INTEGERS 24 (2024), Article A32, Lemma 1 (`integers-2024-A32-lem-1`). -/
-public theorem chuFamilyKLT_mem_sub {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t) :
+public theorem chuFamilyKLT_mem_sub {k l t : ℕ} :
     (∀ i : ℕ, 1 ≤ i → i ≤ 1 + t * (k * l + l + 1) →
         4 * (i : ℤ) ∈ chuFamilyKLT k l t - chuFamilyKLT k l t ∧
           1 + 4 * (i : ℤ) ∈ chuFamilyKLT k l t - chuFamilyKLT k l t) ∧
@@ -241,7 +271,7 @@ public theorem chuFamilyKLT_mem_sub {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht 
   change (∀ i : ℕ, 1 ≤ i → i ≤ 1 + T →
       4 * (i : ℤ) ∈ A - A ∧ 1 + 4 * (i : ℤ) ∈ A - A) ∧
     ∀ i : ℕ, i ≤ T → 3 + 4 * (i : ℤ) ∈ A - A
-  obtain ⟨hgrid, -, hlast⟩ := chuFamilyKLT_mem hk hl ht
+  obtain ⟨hgrid, -, hlast⟩ := chuFamilyKLT_mem (k := k) (l := l) (t := t)
   change 4 + 4 * (T : ℤ) ∈ A at hlast
   have hzero : (0 : ℤ) ∈ A := by
     cases t <;> simp [A, chuFamilyKLT, List.replicate_succ, List.flatten_cons,
@@ -258,14 +288,17 @@ public theorem chuFamilyKLT_mem_sub {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht 
     exact sub_mem hlast (hgrid (T - i) (by change T - i ≤ 1 + T; omega)) (by omega)
 
 open scoped Pointwise in
-/-- **Elements of the sumset of the Chu family set.** Let $k$, $l$, $t$ be positive integers, let
+/-- **Elements of the sumset of the Chu family set.** Let $k$, $l$, $t$ be natural numbers, let
 $A \subseteq \mathbb{Z}$ be the Chu family set with parameters $k$, $l$, $t$, and let
 $T = t(kl + l + 1)$. Then $1 + 4i$ and $2 + 4i$ lie in $A + A$ for every integer $i$ with
 $0 \le i \le 2 + 2T$, and $3 + 4i$ lies in $A + A$ for every integer $i$ with $0 \le i \le 1 + 2T$.
 
+Kumar, Mohan, and Pandey (Lemma 5) assume $k, l, t > 0$; the extension to all natural numbers
+$k, l, t$ is derived here.
+
 Source: Manish Kumar, Mohan and Ram Krishna Pandey, *A Conjecture of Chu et al. and a New
 Family of MSTD Sets*, INTEGERS 24 (2024), Article A32, Lemma 5 (`integers-2024-A32-lem-5`). -/
-public theorem chuFamilyKLT_mem_add {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t) :
+public theorem chuFamilyKLT_mem_add {k l t : ℕ} :
     (∀ i : ℕ, i ≤ 2 + 2 * (t * (k * l + l + 1)) →
         1 + 4 * (i : ℤ) ∈ chuFamilyKLT k l t + chuFamilyKLT k l t ∧
           2 + 4 * (i : ℤ) ∈ chuFamilyKLT k l t + chuFamilyKLT k l t) ∧
@@ -276,7 +309,7 @@ public theorem chuFamilyKLT_mem_add {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht 
   change (∀ i : ℕ, i ≤ 2 + 2 * T →
       1 + 4 * (i : ℤ) ∈ A + A ∧ 2 + 4 * (i : ℤ) ∈ A + A) ∧
     ∀ i : ℕ, i ≤ 1 + 2 * T → 3 + 4 * (i : ℤ) ∈ A + A
-  have ⟨hgrid, hlast₂, hlast₄⟩ := chuFamilyKLT_mem hk hl ht
+  have ⟨hgrid, hlast₂, hlast₄⟩ := chuFamilyKLT_mem (k := k) (l := l) (t := t)
   have hpoint (i : ℕ) (hi : i ≤ 1 + T) : 1 + 4 * (i : ℤ) ∈ A := hgrid i hi
   change 2 + 4 * (T : ℤ) ∈ A at hlast₂
   change 4 + 4 * (T : ℤ) ∈ A at hlast₄
@@ -300,17 +333,18 @@ public theorem chuFamilyKLT_mem_add {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht 
     · exact add_mem htwo (hpoint i h) (by omega)
     · exact add_mem hlast₂ (hpoint (i - T) (by omega)) (by omega)
 
--- Keep the original named hypotheses although the prefix argument does not need them.
-set_option linter.unusedVariables false in
-/-- **Block starting points of the Chu family set.** Let $k$, $l$, $t$ be positive integers and
+/-- **Block starting points of the Chu family set.** Let $k$, $l$, $t$ be natural numbers and
 let $A \subseteq \mathbb{Z}$ be the Chu family set with parameters $k$, $l$, $t$. Then
 $4 + (4k + 4)i + (4kl + 4l + 4)j \in A$ for all integers $i$, $j$ with $0 \le i \le l$ and
-$0 \le j \le t - 1$.
+$0 \le j < t$.
+
+Kumar, Mohan, and Pandey (Lemma 6) assume $k, l, t > 0$; the extension to all natural numbers
+$k, l, t$ is derived here.
 
 Source: Manish Kumar, Mohan and Ram Krishna Pandey, *A Conjecture of Chu et al. and a New
 Family of MSTD Sets*, INTEGERS 24 (2024), Article A32, Lemma 6 (`integers-2024-A32-lem-6`). -/
-public theorem chuFamilyKLT_mem_block_starts {k l t : ℕ} (hk : 0 < k) (hl : 0 < l)
-    (ht : 0 < t) (i j : ℕ) (hi : i ≤ l) (hj : j < t) :
+public theorem chuFamilyKLT_mem_block_starts {k l t : ℕ}
+    (i j : ℕ) (hi : i ≤ l) (hj : j < t) :
     4 + (4 * k + 4) * (i : ℤ) + (4 * k * l + 4 * l + 4) * (j : ℤ) ∈
       chuFamilyKLT k l t := by
   let block := [1, 1, 2] ++ (List.replicate l (chuBlock k)).flatten
@@ -365,18 +399,6 @@ private theorem mem_setOfConsecutiveDifferences_bounds {a x : ℤ} {l : List ℕ
         simp only [List.sum_cons, Nat.cast_add]
         omega
 
-private theorem mem_setOfConsecutiveDifferences_replicate {g n : ℕ} {a x : ℤ}
-    (hx : x ∈ setOfConsecutiveDifferences a (List.replicate n g)) :
-    ∃ i ≤ n, x = a + ((i * g : ℕ) : ℤ) := by
-  induction n generalizing a with
-  | zero => exact ⟨0, le_rfl, by simpa [setOfConsecutiveDifferences] using hx⟩
-  | succ n ih =>
-      rw [List.replicate_succ, setOfConsecutiveDifferences_cons, Finset.mem_insert] at hx
-      rcases hx with rfl | hx
-      · exact ⟨0, Nat.zero_le _, by simp⟩
-      · obtain ⟨i, hi, rfl⟩ := ih hx
-        exact ⟨i + 1, by omega, by push_cast; ring⟩
-
 -- An element of a repeated block lies in one copy of the block or is the final endpoint.
 private theorem mem_setOfConsecutiveDifferences_replicate_flatten {b : List ℕ} {n : ℕ}
     {a x : ℤ} (hx : x ∈ setOfConsecutiveDifferences a (List.replicate n b).flatten) :
@@ -394,22 +416,6 @@ private theorem mem_setOfConsecutiveDifferences_replicate_flatten {b : List ℕ}
         · refine Or.inr ⟨j + 1, by omega, ?_⟩
           convert hx using 2
           push_cast; ring
-
-private theorem mem_setOfConsecutiveDifferences_chuBlock {k : ℕ} {p x : ℤ}
-    (hx : x ∈ setOfConsecutiveDifferences p (chuBlock k)) :
-    x = p ∨ (∃ i ≤ k, x = p + 1 + 4 * (i : ℤ)) ∨ x = p + 4 * ((k + 1 : ℕ) : ℤ) := by
-  change x ∈ setOfConsecutiveDifferences p (1 :: (List.replicate k 4 ++ [3])) at hx
-  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, setOfConsecutiveDifferences_append,
-    Finset.mem_union] at hx
-  rcases hx with rfl | hx | hx
-  · exact Or.inl rfl
-  · obtain ⟨i, hi, rfl⟩ := mem_setOfConsecutiveDifferences_replicate hx
-    exact Or.inr (Or.inl ⟨i, hi, by push_cast; ring⟩)
-  · simp only [setOfConsecutiveDifferences, Finset.mem_insert, Finset.mem_singleton,
-      List.sum_replicate_nat] at hx
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl ⟨k, le_rfl, by push_cast; ring⟩)
-    · right; right; push_cast; ring
 
 private theorem chuFamilyKLT_block_sum (k l : ℕ) :
     ([1, 1, 2] ++ (List.replicate l (chuBlock k)).flatten).sum = 4 * (k * l + l + 1) := by
@@ -443,9 +449,10 @@ private theorem chuFamilyKLT_mem_cases {k l t m : ℕ} (hm : m = k * l + l + 1) 
     · refine Or.inr (Or.inr (Or.inr (Or.inr ⟨l, le_rfl, j, hj, ?_⟩)))
       rw [chuBlock_sum]; push_cast; ring
     rw [chuBlock_sum] at hx
-    rcases mem_setOfConsecutiveDifferences_chuBlock hx with rfl | ⟨i', -, rfl⟩ | rfl
+    rcases (mem_chuBlock k).1 hx with rfl | ⟨z, hz, -, rfl⟩ | rfl
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi.le, j, hj, by push_cast; ring⟩)))
-    · exact Or.inl ⟨m * j + 1 + (k + 1) * i + i', by push_cast; ring⟩
+    · obtain ⟨i', rfl⟩ := Int.eq_ofNat_of_zero_le hz
+      exact Or.inl ⟨m * j + 1 + (k + 1) * i + i', by push_cast; ring⟩
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i + 1, hi, j, hj, by push_cast; ring⟩)))
   · have hs : (List.replicate t
         ([1, 1, 2] ++ (List.replicate l (chuBlock k)).flatten)).flatten.sum = 4 * (t * m) := by
@@ -499,22 +506,24 @@ private theorem card_insert_image_mul_add {k l t m : ℕ} (hm : m = (k + 1) * l 
     omega
 
 open scoped Pointwise in
-/-- **Size of the difference set of the Chu family set.** Let $k$, $l$, $t$ be positive integers
-and let $A \subseteq \mathbb{Z}$ be the Chu family set with parameters $k$, $l$, $t$. Then
-$|A - A| = 11 + 6klt + 8lt + 8t$.
+/-- **Size of the difference set of the Chu family set.** Let $k$ be a natural number, let $l$
+and $t$ be positive integers, and let $A \subseteq \mathbb{Z}$ be the Chu family set with
+parameters $k$, $l$, $t$. Then $|A - A| = 11 + 6klt + 8lt + 8t$.
+
+Kumar, Mohan, and Pandey (Theorem 6) assume $k, l, t > 0$; the case $k = 0$ is derived here.
 
 Source: Manish Kumar, Mohan and Ram Krishna Pandey, *A Conjecture of Chu et al. and a New
 Family of MSTD Sets*, INTEGERS 24 (2024), Article A32, Theorem 6 (`integers-2024-A32-thm-6`). -/
-public theorem chuFamilyKLT_card_sub {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht : 0 < t) :
+public theorem chuFamilyKLT_card_sub {k l t : ℕ} (hl : 0 < l) (ht : 0 < t) :
     (chuFamilyKLT k l t - chuFamilyKLT k l t).card = 11 + 6 * k * l * t + 8 * l * t + 8 * t := by
   obtain ⟨m, hm⟩ : ∃ m, m = k * l + l + 1 := ⟨_, rfl⟩
   set A := chuFamilyKLT k l t
-  obtain ⟨hgrid, hlast₂, hlast₄⟩ := chuFamilyKLT_mem hk hl ht
+  obtain ⟨hgrid, hlast₂, hlast₄⟩ := chuFamilyKLT_mem (k := k) (l := l) (t := t)
   rw [← hm] at hgrid hlast₂ hlast₄
   have hzero : (0 : ℤ) ∈ A := self_mem_setOfConsecutiveDifferences 0 _
   have hstart (i j : ℕ) (hi : i ≤ l) (hj : j < t) :
       4 * ((1 + (k + 1) * i + m * j : ℕ) : ℤ) ∈ A := by
-    convert chuFamilyKLT_mem_block_starts hk hl ht i j hi hj using 1
+    convert chuFamilyKLT_mem_block_starts (k := k) (l := l) (t := t) i j hi hj using 1
     subst hm; push_cast; ring
   have hbound (x : ℤ) (hx : x ∈ A) : 0 ≤ x ∧ x ≤ 4 * ((t * m : ℕ) : ℤ) + 5 := by
     rw [hm]; exact chuFamilyKLT_mem_bounds hx
@@ -686,44 +695,6 @@ private def chuBalancedTwo (p : ℤ) : Finset ℤ := {0, 2 * p}
 private def chuBalancedResidues (p : ℤ) : Finset ℤ :=
   chuResidue 0 (chuBalancedZero p) ∪ chuResidue 1 (Finset.Icc 0 (2 * p)) ∪
     chuResidue 2 (chuBalancedTwo p)
-
-private theorem mem_replicate_four {a x : ℤ} (k : ℕ) :
-    x ∈ setOfConsecutiveDifferences a (List.replicate k 4) ↔
-      ∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i := by
-  induction k generalizing a with
-  | zero =>
-    simp only [List.replicate_zero, setOfConsecutiveDifferences, Finset.mem_singleton,
-      Int.natCast_zero]
-    exact ⟨fun h => ⟨0, by omega⟩, fun ⟨i, hi, hki, hx⟩ => by omega⟩
-  | succ k ih =>
-    simp only [List.replicate_succ, setOfConsecutiveDifferences_cons, Finset.mem_insert, ih,
-      Int.natCast_succ]
-    constructor
-    · rintro (h | ⟨i, hi, hki, hx⟩)
-      · exact ⟨0, by omega⟩
-      · exact ⟨i + 1, by omega⟩
-    · rintro ⟨i, hi, hki, hx⟩
-      by_cases h : i = 0
-      · left; omega
-      · exact Or.inr ⟨i - 1, by omega⟩
-
-private theorem mem_chuBlock {a x : ℤ} (k : ℕ) :
-    x ∈ setOfConsecutiveDifferences a (chuBlock k) ↔
-      x = a ∨ (∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i + 1) ∨
-        x = a + 4 * ((k : ℤ) + 1) := by
-  change x ∈ setOfConsecutiveDifferences a (1 :: (List.replicate k 4 ++ [3])) ↔ _
-  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, setOfConsecutiveDifferences_append,
-    Finset.mem_union, mem_replicate_four, List.sum_replicate, nsmul_eq_mul, Int.natCast_mul]
-  simp only [Nat.cast_id, setOfConsecutiveDifferences, Finset.mem_insert, Finset.mem_singleton]
-  apply or_congr_right
-  constructor
-  · rintro (⟨i, hi, hki, hx⟩ | h | h)
-    · exact Or.inl ⟨i, by omega⟩
-    · exact Or.inl ⟨k, by omega⟩
-    · right; omega
-  · rintro (⟨i, hi, hki, hx⟩ | h)
-    · exact Or.inl ⟨i, by omega⟩
-    · exact Or.inr (Or.inr (by omega))
 
 private theorem chuBalanced_eq (k : ℕ) :
     setOfConsecutiveDifferences 0 ([1, 1, 2] ++ chuBlock k ++ chuBlock (k + 1) ++ [1, 1]) =

@@ -198,91 +198,40 @@ private theorem separated_union {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {P Q : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P)
     (hQ : IsStructure pair m s Q) (hs : ∀ p ∈ P, ∀ q ∈ Q, p.2 < q.1) :
     IsStructure pair m s (P ∪ Q) ∧ Disjoint P Q := by
-  have hd : Disjoint P Q := by
-    apply Finset.disjoint_left.mpr
-    intro p hp hq
-    have := hs p hp p hq
-    have := hP.loop p hp
-    omega
-  refine ⟨?_, hd⟩
-  constructor
-  · intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact hP.loop p hp
-    · exact hQ.loop p hp
-  · intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact hP.compl p hp
-    · exact hQ.compl p hp
-  · intro p hp q hq hne
-    rcases Finset.mem_union.mp hp with hp | hp <;>
-      rcases Finset.mem_union.mp hq with hq | hq
-    · exact hP.disjoint p hp q hq hne
-    · have := hs p hp q hq
-      have := hP.loop p hp
+  have hlt (p : ℕ × ℕ) (hp : p ∈ P) : p.1 < p.2 :=
+    lt_of_le_of_lt (Nat.le_add_right _ _) (hP.loop p hp)
+  refine ⟨?_, Finset.disjoint_left.mpr fun {p} hp hq => lt_asymm (hlt p hp) (hs p hp p hq)⟩
+  constructor <;> simp only [Finset.forall_mem_union]
+  · exact ⟨hP.loop, hQ.loop⟩
+  · exact ⟨hP.compl, hQ.compl⟩
+  · refine ⟨fun p hp => ⟨hP.disjoint p hp, fun q hq _ => ?_⟩,
+      fun q hq => ⟨fun p hp _ => ?_, hQ.disjoint q hq⟩⟩
+    all_goals
+      have := hlt p hp
+      have := hs p hp q hq
       have := hQ.loop q hq
       omega
-    · have := hs q hq p hp
-      have := hQ.loop p hp
-      have := hP.loop q hq
-      omega
-    · exact hQ.disjoint p hp q hq hne
-  · intro p hp q hq hc
-    rcases Finset.mem_union.mp hp with hp | hp <;>
-      rcases Finset.mem_union.mp hq with hq | hq
-    · exact hP.noncrossing p hp q hq hc
-    · have := hs p hp q hq
-      omega
-    · have := hs q hq p hp
-      have := hQ.loop p hp
-      omega
-    · exact hQ.noncrossing p hp q hq hc
+  · exact ⟨fun p hp => ⟨hP.noncrossing p hp, fun q hq h => lt_asymm (hs p hp q hq) h.2.1⟩,
+      fun q hq => ⟨fun p hp h => lt_asymm (lt_trans (hlt p hp) (hs p hp q hq)) h.1,
+        hQ.noncrossing q hq⟩⟩
 
 private theorem enclose {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {P : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P) (j : ℕ)
     (hl : m < j) (hc : ∃ a b, s[0]? = some a ∧ s[j]? = some b ∧ pair a b)
     (hi : ∀ p ∈ P, 0 < p.1 ∧ p.2 < j) :
     IsStructure pair m s (insert (0, j) P) ∧ (0, j) ∉ P := by
-  have hn : (0, j) ∉ P := by
-    intro h
-    have := hi (0, j) h
-    omega
-  refine ⟨?_, hn⟩
-  constructor
-  · intro p hp
-    rcases Finset.mem_insert.mp hp with rfl | hp
-    · simpa using hl
-    · exact hP.loop p hp
-  · intro p hp
-    rcases Finset.mem_insert.mp hp with rfl | hp
-    · exact hc
-    · exact hP.compl p hp
-  · intro p hp q hq hne
-    rcases Finset.mem_insert.mp hp with rfl | hp <;>
-      rcases Finset.mem_insert.mp hq with rfl | hq
-    · exact (hne rfl).elim
-    · have := hi q hq
-      have := hP.loop q hq
-      dsimp
-      omega
-    · have := hi p hp
+  refine ⟨?_, fun h => lt_irrefl 0 (hi (0, j) h).1⟩
+  constructor <;> simp only [Finset.forall_mem_insert]
+  · exact ⟨by simpa using hl, hP.loop⟩
+  · exact ⟨hc, hP.compl⟩
+  · refine ⟨⟨fun h => (h rfl).elim, fun p hp _ => ?_⟩,
+      fun p hp => ⟨fun _ => ?_, hP.disjoint p hp⟩⟩
+    all_goals
+      have := hi p hp
       have := hP.loop p hp
-      dsimp
       omega
-    · exact hP.disjoint p hp q hq hne
-  · intro p hp q hq hcross
-    rcases Finset.mem_insert.mp hp with rfl | hp <;>
-      rcases Finset.mem_insert.mp hq with rfl | hq
-    · dsimp at hcross
-      omega
-    · have := hi q hq
-      dsimp at hcross
-      omega
-    · have := hi p hp
-      have := hP.loop p hp
-      dsimp at hcross
-      omega
-    · exact hP.noncrossing p hp q hq hcross
+  · exact ⟨⟨fun h => lt_irrefl 0 h.1, fun p hp h => lt_asymm (hi p hp).2 h.2.2⟩,
+      fun p hp => ⟨fun h => lt_asymm (hi p hp).1 h.1, hP.noncrossing p hp⟩⟩
 
 private theorem drop_structure {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {P : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P) (d : ℕ)

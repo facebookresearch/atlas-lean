@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/lassos-for-phylogenetic-trees/is-two-dtree.md"}], "id": "af_880a32bdeec7ddeb9d70c28c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTwoDTree"}}]}

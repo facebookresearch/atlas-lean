@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/semialgebraic-description-of-the-general-markov-model/leaf-dist-star.md"}], "id": "af_d167993fdbec427c6534352d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Biology.ThreeLeafMarkov.leafDist_star"}}]}

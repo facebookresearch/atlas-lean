@@ -9,15 +9,39 @@ Then for all $0\le t_1<\dots<t_k$ the law of $\bigl(X^N_{\lfloor a_Nt_1\rfloor},
 
 ## Depends on
 
+- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Feller semigroups on $C(E)$](../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)
+- [Markov kernel of a positive unital operator](markov-kernel-of-positive-operator.md)
+- [Markov chain with respect to a filtration](../chapman-kolmogorov-equations/is-markov-chain.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
+- [Weak topology and Borel σ-algebra on probability measures](../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/borel-sigma-algebra-of-the-space-of-probability-measures.md)
 - [Path-space measure of a Markov semigroup](path-measure.md)
+- [Markov path measure with a prescribed initial law](path-measure-with-an-initial-law.md)
 
 ## Proof depends on
 
+- [Markov kernels are determined by integrals of continuous functions](kernel-ext-of-forall-integral-continuous.md)
+- [Identity operator kernel is pointwise Dirac](markov-kernel-of-positive-operator-id-ap.md)
+- [Operator composition corresponds to kernel composition](markov-kernel-of-positive-operator-comp.md)
+- [Kernel of a positive operator represents it on continuous functions](integral-markov-kernel-of-positive-opera.md)
+- [Ordered finite projections of the Markov path measure](map-ordered-path-measure.md)
+- [Appending one time to a finite chain law](map-init-last-finite-chain-law-snoc.md)
+- [Markov property for bounded functions after any number of steps](../chapman-kolmogorov-equations/cond-exp-comp-eq-integral-pow.md)
+- [Taking out what is known](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md)
+- [Integrals of conditional expectations over past events](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md)
+- [Change of variables for expected values](../../foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
+- [Uniform convergence as convergence of the supremum errors](../../../Analysis/sequences-and-series/convergence/uniform-convergence/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
+- [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Continuous maps are Borel measurable](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
+- [Compactness of products](../../../Topology/compactness/tychonoff-theorem.md)
+- [Continuous maps on a compact space are bounded](../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
+- [Stone–Weierstrass: point-separating subalgebras are dense](../../../Topology/function-spaces/stone-weierstrass-theorem/point-separating-subalgebras-are-dense.md)
+- [Dominated convergence](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Portmanteau: weak convergence from lower bounds on open sets](../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/portmanteau-converse-from-open-sets.md)
+
+## Related results
+
 - [Trotter-Kurtz: chain semigroups converge to a limit semigroup](trotter-kurtz-chain-semigroups-converge-to-a-lim.md)
-
-## Expansion
-
-A proof page must establish, by induction on $k$, the convergence of $\mathbb E\prod_{i\le k}f_i\bigl(X^N_{\lfloor a_Nt_i\rfloor}\bigr)$ for $f_i\in C(E)$, using the Markov property at the time $\lfloor a_Nt_{k-1}\rfloor$; the number of steps $\lfloor a_Nt_k\rfloor-\lfloor a_Nt_{k-1}\rfloor$ equals $\lfloor a_Ns_N\rfloor$ for some $s_N\to t_k-t_{k-1}$, which is where local uniformity in $t$ and continuity of $t\mapsto T(t)f$ are used; convergence of products in $C(E)^{\otimes k}$ determines weak convergence on the compact space $E^k$. A test case is a finite-state chain with $T_N=I+a_N^{-1}Q$ for a rate matrix $Q$ (stochastic for large $N$), where $T_N^{\lfloor a_Nt\rfloor}\to e^{tQ}$ directly.
 
 ## Sources
 

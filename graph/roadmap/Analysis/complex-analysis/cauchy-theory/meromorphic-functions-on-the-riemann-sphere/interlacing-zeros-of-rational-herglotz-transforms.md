@@ -13,6 +13,7 @@ For every nonzero solution, each pole is simple. There is one simple zero in eac
 - [Closed upper half-plane](../../geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/closed-upper-half-plane.md)
 - [Meromorphic Order At eval div](meromorphic-order-at-eval-div.md)
 - [Meromorphic Order At eval div comp inv](meromorphic-order-at-eval-div-comp-inv.md)
+- [Herglotz functions with the closed upper half-plane as target](herglotz-functions-with-closed-target.md)
 
 ## Proof depends on
 
@@ -20,15 +21,15 @@ For every nonzero solution, each pole is simple. There is one simple zero in eac
 - [An entire function of sublinear growth is constant](../../entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md)
 - [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Real poles under a local half-plane condition](real-poles-under-a-local-half-plane-condition.md)
+- [Imaginary part of a positive point mass transform](imaginary-part-of-a-positive-point-mass-transform.md)
+- [Riemann’s removable singularity theorem](../isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md) on small punctured discs after subtracting the pole terms.
+- [Interlacing for a Herglotz series with locally finite real poles](../../entire-functions/mittag-leffler-theorem/interlacing-for-locally-finite-herglotz-poles.md) for a finite set of masses.
+- The poles of a reduced rational function are the roots of its denominator. At a simple pole its modulus tends to infinity, and the same divergence holds at poles of higher order.
 
 ## Expansion
 
-A good expansion links:
-
-- a page for Herglotz–Nevanlinna functions with target the closed upper half-plane (Teschl, §3.4, p. 119);
-- first-order real zeros and poles, interlacing, for a Herglotz–Nevanlinna function whose measure is a pure point measure with isolated masses (Teschl, Problem 3.28, p. 128);
-- Riemann's removable singularity theorem;
-- the positivity of $\operatorname{Im}\,c/(t-z)$ on the open upper half-plane for real $t$ and $c>0$.
+Compare the two target conventions against the source. Use conjugation to exclude nonreal poles, then subtract the real principal parts and apply the growth condition to the entire remainder. In the interlacing formula take $b=0$ and $a=\sum_j c_j t_j/(1+t_j^2)$ to cancel the subtractions. Check the order at infinity in the coordinate $w=1/z$, separating the empty sum first.
 
 ## Sources
 

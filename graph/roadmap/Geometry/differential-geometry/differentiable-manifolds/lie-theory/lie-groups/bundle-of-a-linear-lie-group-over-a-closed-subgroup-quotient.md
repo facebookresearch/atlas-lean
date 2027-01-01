@@ -7,15 +7,13 @@ Let $G$ be a finite-dimensional real linear Lie group and $H$ a closed subgroup.
 - [Lie group](lie-group/lie-group.md)
 - [Subgroup](../../../../../GroupTheory/group-basics/subgroup.md)
 - [Quotient topology](../../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
+- [Is Locally Trivial At](../../../../../Topology/not-yet-classified/local-triviality/is-locally-trivial-at.md), for local triviality of $p$ with fibre $H$ at a point of $G/H$.
 
 ## Proof depends on
 
 - [Exponential map, closed subgroups and maximal compact subgroups of Lie groups](../../../../../RepresentationTheory/lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md)
 - [Equality of left cosets](../../../../../GroupTheory/group-basics/left-coset-equality-criterion.md)
-
-## Expansion
-
-Supply a local section near the identity coset using a complement of the subgroup Lie algebra. Translate to other cosets and identify the inverse image of each section domain with its product with $H$.
+- [Inverse function theorem on manifolds](../../diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 
 ## Sources
 

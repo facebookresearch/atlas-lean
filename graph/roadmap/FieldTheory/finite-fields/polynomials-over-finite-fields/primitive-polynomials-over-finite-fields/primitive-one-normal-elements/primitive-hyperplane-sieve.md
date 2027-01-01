@@ -50,7 +50,7 @@ For every pair $(q,n)$ outside the following table, some choice of $S,T$ satisfi
 ## Proof depends on
 
 - [Character sums with selected factors excluded](hyperplane-character-bound.md)
-- [Orders on Frobenius-stable lines](orders-on-frobenius-lines.md), for $n=3$
+- [No primitive element lies on a Frobenius-stable line](cyclic-group-of-frobenius-stable-lines.md), for $n=3$
 - [Cyclicity of the multiplicative group](../../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md) and [powers equal to the identity](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md)
 - [Chinese remainder theorem](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/chinese-remainder-theorem-for-rings.md), for lifting a generator modulo $F^\times$
 - [Separability and the formal derivative](../../../../extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md)

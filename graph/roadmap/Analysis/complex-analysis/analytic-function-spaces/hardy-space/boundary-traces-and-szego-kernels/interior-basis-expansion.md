@@ -17,10 +17,12 @@ The convergence is uniform on compact subsets of $U\times U^*$ in the variables 
 
 - [The boundary Szegő kernel represents the Poisson evaluation functional](szego-boundary-kernel.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [The Szegő diagonal is the sum of squared moduli of interior basis values](szego-diagonal-basis-values.md)
 
 ## Expansion
 
-Attach the passage from the Hilbert basis expansion to uniformly small diagonal tails on interior compact sets for the boundary trace space, omitted for equation (5.2) on p. 166.
+
+The diagonal identity identifies the sum of squared moduli of the interior basis values with the squared norm of the boundary evaluation vector. Prove that the diagonal tails tend to zero uniformly on each interior compact set, then use Cauchy–Schwarz to control the two-variable tails in Lebl’s equation (5.2).
 
 ## Related topics
 

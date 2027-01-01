@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Words.LetterFrequencyEquivalences
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -129,3 +130,16 @@ example :
   have ht := letter_frequency_tfae_all_words (w := oneB) (d := 1 / 2)
     (hd₀ := by norm_num) (hd₁ := by norm_num)
   exact ⟨fun h => hpos ((ht.out 1 3).mp h), hpos⟩
+
+-- A fixed point of the substitution sending both letters to baa has the computed frequency.
+example (hfix : IsSubstitutionImage (fun _ => [false, true, true]) baa baa) :
+    Tendsto (fun m : ℕ => (letterCount baa true m : ℝ) / m) atTop (𝓝 (2 / 3)) := by
+  have h := tendsto_letterCount_div_of_primitive_substitution (fun _ => [false, true, true])
+    ⟨1, fun i j => by fin_cases i <;> fin_cases j <;> simp⟩ (u := 2) (c := 3) (by norm_num)
+    (by ext i; fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two]) hfix
+  convert h using 2; norm_num
+
+-- The identity substitution is not primitive, since neither image contains the other letter.
+example : ¬ ∃ p, ∀ i j, 0 < ((!![[true].count true, [false].count true;
+    [true].count false, [false].count false] : Matrix (Fin 2) (Fin 2) ℕ) ^ p) i j := fun h => by
+  simpa using (count_pos_of_primitive_substitution (fun x => [x]) h).1

@@ -8,7 +8,7 @@
 ## The critical point
 
 - [Kramers-Wannier critical point](main-critical-beta-value.md)
-- [$\beta_c$ is the unique positive root of $\sinh 2\beta = 1$](main-critical-beta-unique.md)
+- [$\beta_c$ is the unique real root of $\sinh 2\beta = 1$](main-critical-beta-unique.md)
 - [Continuity of Onsager's pressure at the critical point](main-pressure-continuous-at-critical.md)
 
 ## The torus limit

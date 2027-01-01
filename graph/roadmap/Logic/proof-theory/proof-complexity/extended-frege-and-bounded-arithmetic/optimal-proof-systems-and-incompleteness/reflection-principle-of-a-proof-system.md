@@ -24,7 +24,10 @@ Reflection condenses the strength of a proof system: proving $\mathrm{RFN}(Q)$ i
 ## Depends on
 
 - [Cook–Reckhow propositional proof systems](../../../../propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
-- [Buss's bounded arithmetic theories $S^i_2$ and $T^i_2$](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [The bounded formula classes $\Pi^b_i$](../bounded-arithmetic-correspondences/buss-pi-b.md)
 - [Cook's translation of $S^1_2$-proofs into extended Frege proofs](../bounded-arithmetic-correspondences/cook-translation-of-s21-into-extended-frege.md)
 - [The two-sorted theories $V^0$ and $VNC^1$](../bounded-arithmetic-correspondences/two-sorted-theories-v0-and-vnc1.md)
 

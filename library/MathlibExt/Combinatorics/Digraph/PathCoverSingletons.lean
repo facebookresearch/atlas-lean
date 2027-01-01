@@ -138,26 +138,21 @@ private def ofPairs (F : Finset (V × V)) (hF : ∀ p ∈ F, D.Adj p.1 p.2 ∨ p
 
 private theorem ofPairs_adj {F : Finset (V × V)} {hF : ∀ p ∈ F, D.Adj p.1 p.2 ∨ p.1 = p.2}
     {u v : V} : (ofPairs F hF).Adj (.inl u) (.inr v) ↔ (u, v) ∈ F := by
-  constructor
-  · rintro ⟨p, hp, ⟨h₁, h₂⟩ | ⟨h₁, -⟩⟩
-    · cases h₁; cases h₂; exact hp
-    · cases h₁
-  · intro h
-    exact ⟨(u, v), h, Or.inl ⟨rfl, rfl⟩⟩
+  simp [ofPairs, Prod.exists]
 
 private theorem isMatching_ofPairs {F : Finset (V × V)}
     {hF : ∀ p ∈ F, D.Adj p.1 p.2 ∨ p.1 = p.2}
-    (h₁ : ∀ p ∈ F, ∀ q ∈ F, p.1 = q.1 → p = q) (h₂ : ∀ p ∈ F, ∀ q ∈ F, p.2 = q.2 → p = q) :
+    (h₁ : (F : Set (V × V)).InjOn Prod.fst) (h₂ : (F : Set (V × V)).InjOn Prod.snd) :
     (ofPairs F hF).IsMatching := by
   rintro a ⟨p, hp, rfl | rfl⟩
   · refine ⟨.inr p.2, ⟨p, hp, Or.inl ⟨rfl, rfl⟩⟩, ?_⟩
     rintro b ⟨q, hq, ⟨hpq, rfl⟩ | ⟨hpq, -⟩⟩
-    · rw [h₁ p hp q hq (Sum.inl_injective hpq)]
+    · rw [h₁ hp hq (Sum.inl_injective hpq)]
     · cases hpq
   · refine ⟨.inl p.1, ⟨p, hp, Or.inr ⟨rfl, rfl⟩⟩, ?_⟩
     rintro b ⟨q, hq, ⟨hpq, -⟩ | ⟨hpq, rfl⟩⟩
     · cases hpq
-    · rw [h₂ p hp q hq (Sum.inr_injective hpq)]
+    · rw [h₂ hp hq (Sum.inr_injective hpq)]
 
 open Classical in
 private theorem matchingWeight_ofPairs [Fintype V] (F : Finset (V × V))
@@ -181,23 +176,11 @@ private theorem matchingWeight_eq [Fintype V] (M : D.doubleCoverWithSelfEdges.Su
   rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul, mul_one,
     add_comm, Finset.filter_filter, Finset.filter_filter]
   have hdiag : (Finset.univ.filter fun p : V × V =>
-      M.Adj (.inl p.1) (.inr p.2) ∧ p.1 = p.2).card =
-      (Finset.univ.filter fun x : V => M.Adj (.inl x) (.inr x)).card := by
-    refine Finset.card_nbij' Prod.fst (fun x => (x, x)) ?_ ?_ ?_ ?_
-    · intro p hp
-      rw [Finset.mem_coe, Finset.mem_filter] at hp ⊢
-      obtain ⟨-, h, he⟩ := hp
-      rw [← he] at h
-      exact ⟨Finset.mem_univ _, h⟩
-    · intro x hx
-      rw [Finset.mem_coe, Finset.mem_filter] at hx ⊢
-      exact ⟨Finset.mem_univ _, hx.2, rfl⟩
-    · intro p hp
-      rw [Finset.mem_coe, Finset.mem_filter] at hp
-      exact Prod.ext rfl hp.2.2
-    · intro x _
-      rfl
-  rw [hdiag]
+      M.Adj (.inl p.1) (.inr p.2) ∧ p.1 = p.2) =
+      (Finset.univ.filter fun x : V => M.Adj (.inl x) (.inr x)).diag := by
+    ext ⟨x, y⟩
+    by_cases h : x = y <;> simp [h]
+  rw [hdiag, Finset.diag_card]
 
 /-! ### Ranks in a transitive DAG -/
 
@@ -227,15 +210,7 @@ private def heavy (M : D.doubleCoverWithSelfEdges.Subgraph) (u v : V) : Prop :=
 private theorem fromRel_adj_iff {M : D.doubleCoverWithSelfEdges.Subgraph} {u v : V} :
     (SimpleGraph.fromRel fun u v => M.Adj (.inl u) (.inr v)).Adj u v ↔
       heavy M u v ∨ heavy M v u := by
-  rw [SimpleGraph.fromRel_adj]
-  unfold heavy
-  constructor
-  · rintro ⟨hne, h | h⟩
-    · exact Or.inl ⟨h, hne⟩
-    · exact Or.inr ⟨h, hne.symm⟩
-  · rintro (⟨h, hne⟩ | ⟨h, hne⟩)
-    · exact ⟨hne, Or.inl h⟩
-    · exact ⟨hne.symm, Or.inr h⟩
+  simp only [SimpleGraph.fromRel_adj, heavy, ne_comm (a := v), and_or_left, and_comm]
 
 /-- Two vertices of one component are joined by a chain of heavy edges, in one direction. -/
 private theorem reflTransGen_of_reachable {M : D.doubleCoverWithSelfEdges.Subgraph}
@@ -284,14 +259,7 @@ private theorem mem_contractedComponents [Fintype V] {M : D.doubleCoverWithSelfE
     {s : Finset V} :
     s ∈ contractedComponents M ↔ ∃ x, s = Finset.univ.filter
       ((SimpleGraph.fromRel fun u v => M.Adj (.inl u) (.inr v)).Reachable x) := by
-  classical
-  unfold contractedComponents
-  simp only [Finset.mem_image, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨x, by congr⟩
-  · rintro ⟨x, rfl⟩
-    exact ⟨x, by congr⟩
+  simp [contractedComponents, eq_comm (a := s)]
 
 private theorem isPathCover_contractedComponents [Fintype V] (hD : IsTransitiveDAG D)
     {M : D.doubleCoverWithSelfEdges.Subgraph} (hM : M.IsMatching) :
@@ -358,13 +326,7 @@ private theorem card_contractedComponents_add_le [Fintype V] (hD : IsTransitiveD
   -- the vertices with an incoming arc edge are the heads of the arc edges
   have himage : H.image Prod.snd = Rᶜ := by
     ext v
-    rw [Finset.mem_image, Finset.mem_compl, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and, not_forall, not_not]
-    constructor
-    · rintro ⟨p, hp, rfl⟩
-      exact ⟨p.1, (Finset.mem_filter.mp hp).2⟩
-    · rintro ⟨u, hu⟩
-      exact ⟨(u, v), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩, rfl⟩
+    simp [H, R, heavy, Prod.exists]
   have hinj : H.card = (H.image Prod.snd).card := by
     refine (Finset.card_image_of_injOn ?_).symm
     intro p hp q hq hpq
@@ -399,6 +361,21 @@ private theorem contractedComponent_eq_singleton {M : D.doubleCoverWithSelfEdges
 
 /-! ### The matching of a path cover -/
 
+/-- Let `F` be a finite set of pairs and `S` a finite set of vertices in a type with decidable
+equality. If `f` is injective on `F`, misses `S` there and sends every `(x, x)` to `x`, it is
+injective on `F ∪ S.diag`. -/
+private theorem injOn_union_diag [decEq : DecidableEq V] {F : Finset (V × V)} {S : Finset V}
+    (f : V × V → V) (hf : ∀ x, f (x, x) = x) (hsep : ∀ p ∈ F, f p ∉ S)
+    (hi : Set.InjOn f ↑F) : Set.InjOn f ↑(F ∪ S.diag) := by
+  have himage : S.diag.image f = S := by simp [hf]
+  have hd : Disjoint (F.image f) S := by
+    refine Finset.disjoint_left.mpr fun y hy => ?_
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hy
+    exact hsep p hp
+  refine Finset.injOn_of_card_image_eq (Finset.card_image_le.antisymm ?_)
+  rw [Finset.image_union, himage, Finset.card_union_of_disjoint hd, Finset.card_image_of_injOn hi]
+  simpa only [Finset.diag_card] using Finset.card_union_le F S.diag
+
 /-- A path cover with `c` paths, `s` of them single vertices, gives a matching of `B^ε` of weight
 at least `n - c + s / (n + 1)`: the arcs from each vertex to the next vertex of its path, and the
 self-edges of the single-vertex paths. -/
@@ -427,8 +404,10 @@ private theorem exists_matching_of_isPathCover [Fintype V] (hD : IsTransitiveDAG
     rcases hch (Finset.mem_coe.mpr hxs) (Finset.mem_coe.mpr hys) hne with h | h
     · exact Or.inl (h.resolve_left hne)
     · exact Or.inr (h.resolve_left (Ne.symm hne))
-  have hasymm : ∀ {x y}, D.Adj x y → D.Adj y x → False :=
-    fun hxy hyx => hD.irrefl _ (hD.trans _ _ _ hxy hyx)
+  have hnot : ∀ {x y}, D.Adj x y → ¬ (x = y ∨ D.Adj y x) := by
+    rintro x y hxy (rfl | hyx)
+    · exact hD.irrefl _ hxy
+    · exact hD.irrefl _ (hD.trans _ _ _ hxy hyx)
   -- a vertex of a single-vertex path is in no other path
   have hsingle : ∀ {x y}, {x} ∈ P → same x y → y = x := by
     rintro x y hx ⟨s, hs, hxs, hys⟩
@@ -437,103 +416,59 @@ private theorem exists_matching_of_isPathCover [Fintype V] (hD : IsTransitiveDAG
   -- arcs to the next vertex of the path, and self-edges of single-vertex paths
   set F₁ := Finset.univ.filter fun p : V × V =>
     D.Adj p.1 p.2 ∧ same p.1 p.2 ∧ ∀ z, same p.1 z → D.Adj p.1 z → z = p.2 ∨ D.Adj p.2 z
-  set F₂ := Finset.univ.filter fun p : V × V => p.1 = p.2 ∧ {p.1} ∈ P
+  set S := Finset.univ.filter fun x : V => {x} ∈ P
   have hF₁ : ∀ {p}, p ∈ F₁ ↔
       D.Adj p.1 p.2 ∧ same p.1 p.2 ∧ ∀ z, same p.1 z → D.Adj p.1 z → z = p.2 ∨ D.Adj p.2 z := by
     intro p; simp [F₁]
-  have hF₂ : ∀ {p}, p ∈ F₂ ↔ p.1 = p.2 ∧ {p.1} ∈ P := by
-    intro p; simp [F₂]
   -- an arc of `F₁` never meets a single-vertex path
-  have hF₁₂ : ∀ {x y}, D.Adj x y → same x y → {x} ∈ P ∨ {y} ∈ P → False := by
-    rintro x y hxy hsxy (hx | hy)
-    · rw [hsingle hx hsxy] at hxy
-      exact hD.irrefl _ hxy
-    · rw [hsingle hy (hsymm hsxy)] at hxy
-      exact hD.irrefl _ hxy
-  set F := F₁ ∪ F₂
+  have hsep : ∀ p ∈ F₁, p.1 ∉ S ∧ p.2 ∉ S := by
+    intro p hp
+    obtain ⟨hxy, hsxy, -⟩ := hF₁.mp hp
+    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨fun hx => hD.irrefl p.1 (hsingle hx hsxy ▸ hxy),
+      fun hy => hD.irrefl p.2 (hsingle hy (hsymm hsxy) ▸ hxy)⟩
+  set F := F₁ ∪ S.diag
   have hF : ∀ p ∈ F, D.Adj p.1 p.2 ∨ p.1 = p.2 := by
     intro p hp
     rcases Finset.mem_union.mp hp with hp | hp
     · exact Or.inl (hF₁.mp hp).1
-    · exact Or.inr (hF₂.mp hp).1
-  have hfst : ∀ p ∈ F, ∀ q ∈ F, p.1 = q.1 → p = q := by
+    · exact Or.inr (Finset.mem_diag.mp hp).2
+  have hfst : (F : Set (V × V)).InjOn Prod.fst := by
+    refine injOn_union_diag Prod.fst (fun _ => rfl) (fun p hp => (hsep p hp).1) ?_
     rintro ⟨x, y⟩ hp ⟨x', y'⟩ hq (rfl : x = x')
-    rcases Finset.mem_union.mp hp with hp | hp <;> rcases Finset.mem_union.mp hq with hq | hq
-    · obtain ⟨hxy, hsxy, hy⟩ := hF₁.mp hp
-      obtain ⟨hxy', hsxy', hy'⟩ := hF₁.mp hq
-      rcases hy y' hsxy' hxy' with h | h
-      · rw [h]
-      · rcases hy' y hsxy hxy with h' | h'
-        · rw [h']
-        · exact (hasymm h h').elim
-    · obtain ⟨hxy, hsxy, -⟩ := hF₁.mp hp
-      exact (hF₁₂ hxy hsxy (Or.inl (hF₂.mp hq).2)).elim
-    · obtain ⟨hxy', hsxy', -⟩ := hF₁.mp hq
-      exact (hF₁₂ hxy' hsxy' (Or.inl (hF₂.mp hp).2)).elim
-    · obtain ⟨h, -⟩ := hF₂.mp hp
-      obtain ⟨h', -⟩ := hF₂.mp hq
-      simp only at h h'
-      rw [← h, ← h']
-  have hsnd : ∀ p ∈ F, ∀ q ∈ F, p.2 = q.2 → p = q := by
+    obtain ⟨hxy, hsxy, hy⟩ := hF₁.mp hp
+    obtain ⟨hxy', hsxy', hy'⟩ := hF₁.mp hq
+    rcases hy y' hsxy' hxy' with h | h
+    · rw [h]
+    · exact (hnot h (hy' y hsxy hxy)).elim
+  have hsnd : (F : Set (V × V)).InjOn Prod.snd := by
+    refine injOn_union_diag Prod.snd (fun _ => rfl) (fun p hp => (hsep p hp).2) ?_
     rintro ⟨x, y⟩ hp ⟨x', y'⟩ hq (rfl : y = y')
-    rcases Finset.mem_union.mp hp with hp | hp <;> rcases Finset.mem_union.mp hq with hq | hq
-    · obtain ⟨hxy, hsxy, hy⟩ := hF₁.mp hp
-      obtain ⟨hxy', hsxy', hy'⟩ := hF₁.mp hq
-      by_cases hxx : x = x'
-      · rw [hxx]
-      · have hsxx : same x x' := hsame (hsymm hsxy) (hsymm hsxy')
-        exfalso
-        rcases hcomp hsxx hxx with h | h
-        · rcases hy x' hsxx h with h' | h'
-          · rw [h'] at hxy'
-            exact hD.irrefl _ hxy'
-          · exact hasymm h' hxy'
-        · rcases hy' x (hsymm hsxx) h with h' | h'
-          · rw [h'] at hxy
-            exact hD.irrefl _ hxy
-          · exact hasymm h' hxy
-    · obtain ⟨hxy, hsxy, -⟩ := hF₁.mp hp
-      obtain ⟨h, hx⟩ := hF₂.mp hq
-      simp only at h hx
-      rw [h] at hx
-      exact (hF₁₂ hxy hsxy (Or.inr hx)).elim
-    · obtain ⟨hxy', hsxy', -⟩ := hF₁.mp hq
-      obtain ⟨h, hx⟩ := hF₂.mp hp
-      simp only at h hx
-      rw [h] at hx
-      exact (hF₁₂ hxy' hsxy' (Or.inr hx)).elim
-    · obtain ⟨h, -⟩ := hF₂.mp hp
-      obtain ⟨h', -⟩ := hF₂.mp hq
-      simp only at h h'
-      rw [h, h']
+    obtain ⟨hxy, hsxy, hy⟩ := hF₁.mp hp
+    obtain ⟨hxy', hsxy', hy'⟩ := hF₁.mp hq
+    by_cases hxx : x = x'
+    · rw [hxx]
+    have hsxx : same x x' := hsame (hsymm hsxy) (hsymm hsxy')
+    rcases hcomp hsxx hxx with h | h
+    · exact (hnot hxy' (hy x' hsxx h)).elim
+    · exact (hnot hxy (hy' x (hsymm hsxx) h)).elim
   refine ⟨ofPairs F hF, isMatching_ofPairs hfst hsnd, ?_⟩
-  rw [matchingWeight_ofPairs, Finset.sum_union]
-  swap
-  · rw [Finset.disjoint_left]
-    intro p hp₁ hp₂
-    have h := (hF₁.mp hp₁).1
-    rw [(hF₂.mp hp₂).1] at h
-    exact hD.irrefl _ h
+  have hd : Disjoint F₁ S.diag :=
+    Finset.disjoint_left.mpr fun p hp hq => (hsep p hp).1 (Finset.mem_diag.mp hq).1
   have hsum₁ : (∑ p ∈ F₁, if p.1 = p.2 then 1 / (Fintype.card V + 1 : ℚ) else 1) = F₁.card := by
     rw [Finset.sum_congr rfl fun p hp => ite_eq_right fun h => hD.irrefl p.2 (h ▸ (hF₁.mp hp).1)]
     simp
-  have hsum₂ : (∑ p ∈ F₂, if p.1 = p.2 then 1 / (Fintype.card V + 1 : ℚ) else 1) =
-      F₂.card * (1 / (Fintype.card V + 1 : ℚ)) := by
-    rw [Finset.sum_congr rfl fun p hp => ite_eq_left (hF₂.mp hp).1]
-    simp
-  rw [hsum₁, hsum₂]
+  rw [matchingWeight_ofPairs, Finset.sum_union hd, hsum₁, Finset.sum_diag]
+  simp only [ite_true, Finset.sum_const, nsmul_eq_mul]
   -- the single-vertex paths are the self-edges
-  have hcard₂ : F₂.card = (P.filter fun s => s.card = 1).card := by
-    refine Finset.card_bij (fun p _ => ({p.1} : Finset V)) ?_ ?_ ?_
-    · intro p hp
-      exact Finset.mem_filter.mpr ⟨(hF₂.mp hp).2, Finset.card_singleton _⟩
-    · intro p hp q hq hpq
-      have h₁ : p.1 = q.1 := Finset.singleton_injective hpq
-      exact Prod.ext h₁ (by rw [← (hF₂.mp hp).1, ← (hF₂.mp hq).1, h₁])
+  have hcardS : S.card = (P.filter fun s => s.card = 1).card := by
+    refine Finset.card_nbij (fun x => {x}) ?_ Finset.singleton_injective.injOn ?_
+    · intro x hx
+      simpa [S] using hx
     · intro s hs
       obtain ⟨hsP, hs1⟩ := Finset.mem_filter.mp hs
       obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp hs1
-      exact ⟨(a, a), hF₂.mpr ⟨rfl, hsP⟩, rfl⟩
+      exact ⟨a, by simpa [S] using hsP, rfl⟩
   -- every vertex but the last of its path starts an arc of `F₁`
   set L := Finset.univ.filter fun x : V => ∀ z, same x z → ¬ D.Adj x z
   have hL : L.card ≤ P.card := by
@@ -570,7 +505,7 @@ private theorem exists_matching_of_isPathCover [Fintype V] (hD : IsTransitiveDAG
     rw [Finset.card_compl] at this
     have := Finset.card_le_univ L
     omega
-  rw [hcard₂]
+  rw [hcardS]
   have h₁' : (Fintype.card V : ℚ) ≤ F₁.card + P.card := by exact_mod_cast h₁
   linarith
 

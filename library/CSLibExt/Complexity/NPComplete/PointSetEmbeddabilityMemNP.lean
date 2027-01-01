@@ -11,11 +11,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PointSetEmbeddabilityDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -23,10 +21,12 @@ import Mathlib.Tactic.Linarith
 /-!
 # Planar point-set embeddability belongs to NP
 
-A certificate lists the point assigned to each vertex, the edge indices, and the two counts.
-The verifier checks well-formedness and the permutation, then uses integer determinants and dot
-products to test for crossings and for a vertex lying on an edge. An embedding yields an encoded
-certificate of length at most `8 * (n + 1) ^ 2` for an input of length `n`.
+A certificate is a list of natural numbers, the index of the point assigned to each vertex. The
+verifier checks that the instance is well-formed and that the list contains every point index
+exactly once, then uses integer determinants and dot products to test for proper crossings and for
+a vertex lying on an edge other than at its endpoints. A well-formed instance with an embedding,
+whose encoding has length `n`, has an accepted certificate with an encoding of length at most
+`n * (2 * n + 1)`.
 -/
 
 @[expose] public section
@@ -102,11 +102,16 @@ private theorem onLine_iff {a b p : ℝ × ℝ} (hab : a ≠ b) :
     simp only [det, displacement, along]
     ring
 
+/-- The displacements from `a` to `b` and from `a` to `p` have determinant zero, and their dot
+product lies between zero and the dot product of the first with itself. In the real plane with
+`a ≠ b`, this says that `p` lies on the segment from `a` to `b` (`segment_arithmetic`). -/
+private def onSegment {R : Type*} [Ring R] [LE R] (a b p : R × R) : Prop :=
+  det (displacement a b) (displacement a p) = 0 ∧
+    0 ≤ dot (displacement a p) (displacement a b) ∧
+    dot (displacement a p) (displacement a b) ≤ dot (displacement a b) (displacement a b)
+
 private theorem segment_arithmetic {a b p : ℝ × ℝ} (hab : a ≠ b) :
-    p ∈ SimpleGraph.Segment a b ↔
-      det (displacement a b) (displacement a p) = 0 ∧
-      0 ≤ dot (displacement a p) (displacement a b) ∧
-      dot (displacement a p) (displacement a b) ≤ dot (displacement a b) (displacement a b) := by
+    p ∈ SimpleGraph.Segment a b ↔ onSegment a b p := by
   have hn : 0 < dot (displacement a b) (displacement a b) := by
     change 0 < (b.1 - a.1) * (b.1 - a.1) + (b.2 - a.2) * (b.2 - a.2)
     by_contra! h
@@ -120,7 +125,7 @@ private theorem segment_arithmetic {a b p : ℝ × ℝ} (hab : a ≠ b) :
       t * dot (displacement a b) (displacement a b) := by
     simp only [dot, displacement, along]
     ring
-  rw [segment_iff, onLine_iff hab]
+  rw [segment_iff, onSegment, onLine_iff hab]
   constructor
   · rintro ⟨t, ht0, ht1, rfl⟩
     rw [he]
@@ -309,28 +314,6 @@ private theorem parallel_impossible {a b c d : ℝ × ℝ} {t s : ℝ} (hab : a 
   · rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
       simp [along_zero, along_one] at hne
 
-private theorem pair_eq_iff {α : Type*} {a b c d : α} :
-    ({a, b} : Set α) = {c, d} ↔ a = c ∧ b = d ∨ a = d ∧ b = c := by
-  constructor
-  · intro h
-    have ha : a = c ∨ a = d := by
-      have hm : a ∈ ({c, d} : Set α) := h ▸ (by simp : a ∈ ({a, b} : Set α))
-      simpa using hm
-    have hb : b = c ∨ b = d := by
-      have hm : b ∈ ({c, d} : Set α) := h ▸ (by simp : b ∈ ({a, b} : Set α))
-      simpa using hm
-    have hc : c = a ∨ c = b := by
-      have hm : c ∈ ({a, b} : Set α) := h.symm ▸ (by simp : c ∈ ({c, d} : Set α))
-      simpa using hm
-    have hd : d = a ∨ d = b := by
-      have hm : d ∈ ({a, b} : Set α) := h.symm ▸ (by simp : d ∈ ({c, d} : Set α))
-      simpa using hm
-    grind
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · rfl
-    · ext z
-      simp [or_comm]
-
 /-- The permutation passes exactly when there are no nonincident vertices on edges and no
 proper crossings between distinct edges. -/
 private theorem drawing_iff {V : Type*} {G : SimpleGraph V} {f : V → ℝ × ℝ}
@@ -388,548 +371,161 @@ private theorem drawing_iff {V : Type*} {G : SimpleGraph V} {f : V → ℝ × �
     · refine parallel_impossible hab hcd hi ht₀' ht₁' hs₀' hs₁' hδ
         (hends hvw) (hends hvw) (hends hxy) (hends hxy) ?_
       intro h
-      exact hne (pair_eq_iff.2 (by simpa only [hf.eq_iff] using h))
+      exact hne (Set.pair_eq_pair_iff.2 (by simpa only [hf.eq_iff] using h))
     · exact hcross hvw hxy hne (properCross_of_params hi ht₀' ht₁' hs₀' hs₁' hδ)
 
-open BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyDelimit unframeBits unframeBits_encode)
-open Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open IsPolyTime (combine)
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
+open GeometricTravelingSalesman (toInt)
 
-private abbrev Bits := List Bool
+/-- An integer-valued map that is the difference of two raw polynomial-time maps to the natural
+numbers. -/
+@[fun_prop]
+private def PolyInt {α : Type} [BitstringEncoding α] (x : α → ℤ) : Prop :=
+  ∃ p q : α → ℕ, PolyRaw p ∧ PolyRaw q ∧ ∀ a, x a = (p a : ℤ) - q a
 
-/-- A polynomial-time reader of a field of a (possibly noncanonical) encoding. -/
-private structure Reader (α β : Type) [BitstringEncoding α] [BitstringEncoding β] where
-  val : α → β
-  run : Bits → Bits
-  poly : IsPolyTime run
-  correct : ∀ {s a}, bitDecode s = some a → bitDecode (run s) = some (val a)
+section PolyInt
 
-/-- A polynomial-time test of a predicate on decodable inputs. -/
-private structure Test (α : Type) [BitstringEncoding α] where
-  holds : α → Prop
-  run : Bits → Bool
-  poly : IsPolyTime run
-  correct : ∀ {s a}, bitDecode s = some a → (run s = true ↔ holds a)
+variable {α : Type} [BitstringEncoding α] {x y : α → ℤ}
 
-private theorem polyIdentity : IsPolyTime (id : Bits → Bits) := by
-  have he : (firstFrame ∘ delimit : Bits → Bits) = id := by
-    funext s
-    simpa only [Function.comp_apply, id_eq, List.append_nil] using firstFrame_delimit s []
-  rw [← he]
-  exact polyDelimit.comp polyFirstFrame
+private theorem PolyInt.toInt {f : α → ℕ × ℕ} (hf : PolyRaw f) :
+    PolyInt fun a => toInt (f a) :=
+  ⟨_, _, PolyRaw.fst_comp hf, PolyRaw.snd_comp hf, fun _ => rfl⟩
 
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
+private theorem PolyInt.zero : PolyInt fun _ : α => 0 :=
+  ⟨_, _, PolyRaw.const 0, PolyRaw.const 0, fun _ => by simp⟩
 
-private def Reader.self : Reader α α where
-  val := id
-  run := id
-  poly := polyIdentity
-  correct := id
-
-private def Reader.constant (b : β) : Reader α β where
-  val := fun _ => b
-  run := fun _ => bitEncode b
-  poly := polyConst _
-  correct _ := bitDecode_bitEncode _
-
-private def Reader.left (r : Reader α (β × γ)) : Reader α β where
-  val a := (r.val a).1
-  run s := firstFrame (r.run s)
-  poly := r.poly.comp polyFirstFrame
-  correct h := (decode_pair_fields (r.correct h)).1
-
-private def Reader.right (r : Reader α (β × γ)) : Reader α γ where
-  val a := (r.val a).2
-  run s := afterFrame (r.run s)
-  poly := r.poly.comp polyAfterFrame
-  correct h := (decode_pair_fields (r.correct h)).2
-
-private theorem decoded_pack {a : α} {b : β} {s t : Bits}
-    (hs : bitDecode s = some a) (ht : bitDecode t = some b) :
-    bitDecode (delimit s ++ t) = some (a, b) := by
-  change (match undelimit (delimit s ++ t) with
-    | none => none
-    | some (p, r) =>
-      match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some x, some y => some (x, y)
-      | _, _ => none) = _
-  simp [hs, ht]
-
-private def Reader.atIndex (rs : Reader α (List β)) (j : Reader α ℕ) (b : β) :
-    Reader α β where
-  val a := (rs.val a).getD (j.val a) b
-  run s := if frameLt (j.run s) (rs.run s) then frameAt (j.run s) (rs.run s) else bitEncode b
-  poly := polyIte (polyFrameLt j.poly rs.poly) (polyFrameAt j.poly rs.poly) (polyConst _)
-  correct h := by
-    have hj : decodeNat (j.run _) = j.val _ := Option.some.inj (j.correct h)
-    rw [frameLt_decode (rs.correct h), hj]
-    split
-    · rename_i hlt
-      have hj' : decodeNat (j.run _) < (rs.val _).length := hj.symm ▸ of_decide_eq_true hlt
-      simpa only [hj, List.getD_eq_getElem _ _ (of_decide_eq_true hlt)] using
-        (frameAt_decode (rs.correct h) hj')
-    · rename_i hge
-      rw [List.getD_eq_default _ _ (by simpa using hge)]
-      exact bitDecode_bitEncode _
-
-private def Reader.add (r q : Reader α ℕ) : Reader α ℕ where
-  val a := r.val a + q.val a
-  run s := encodeNat (decodeNat (r.run s) + decodeNat (q.run s))
-  poly := polyEncodeAdd r.poly q.poly
-  correct h := by
-    rw [(Option.some.inj (r.correct h) : decodeNat _ = _),
-      (Option.some.inj (q.correct h) : decodeNat _ = _)]
-    exact bitDecode_bitEncode _
-
-private def Reader.mul (r q : Reader α ℕ) : Reader α ℕ where
-  val a := r.val a * q.val a
-  run s := encodeNat (decodeNat (r.run s) * decodeNat (q.run s))
-  poly := polyEncodeMul r.poly q.poly
-  correct h := by
-    rw [(Option.some.inj (r.correct h) : decodeNat _ = _),
-      (Option.some.inj (q.correct h) : decodeNat _ = _)]
-    exact bitDecode_bitEncode _
-
-private def Test.and (p q : Test α) : Test α where
-  holds a := p.holds a ∧ q.holds a
-  run s := p.run s && q.run s
-  poly := combine Bool.and p.poly q.poly
-  correct h := by simp [p.correct h, q.correct h]
-
-private def Test.or (p q : Test α) : Test α where
-  holds a := p.holds a ∨ q.holds a
-  run s := p.run s || q.run s
-  poly := combine Bool.or p.poly q.poly
-  correct h := by simp [p.correct h, q.correct h]
-
-private def Test.not (p : Test α) : Test α where
-  holds a := ¬p.holds a
-  run s := !p.run s
-  poly := polyNotB p.poly
-  correct h := by simp only [Bool.not_eq_true', ← Bool.not_eq_true, p.correct h]
-
-private def Test.imp (p q : Test α) : Test α where
-  holds a := p.holds a → q.holds a
-  run s := !p.run s || q.run s
-  poly := combine Bool.or (polyNotB p.poly) q.poly
-  correct h := by
-    classical
-    simp only [Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, p.correct h,
-      q.correct h, imp_iff_not_or]
-
-private def Test.eqNat (r q : Reader α ℕ) : Test α where
-  holds a := r.val a = q.val a
-  run s := decide (decodeNat (r.run s) = decodeNat (q.run s))
-  poly := polyNatEq r.poly q.poly
-  correct h := by
-    rw [(Option.some.inj (r.correct h) : decodeNat _ = _),
-      (Option.some.inj (q.correct h) : decodeNat _ = _), decide_eq_true_eq]
-
-private def Test.ltNat (r q : Reader α ℕ) : Test α where
-  holds a := r.val a < q.val a
-  run s := decide (decodeNat (r.run s) < decodeNat (q.run s))
-  poly := polyNatLt r.poly q.poly
-  correct h := by
-    rw [(Option.some.inj (r.correct h) : decodeNat _ = _),
-      (Option.some.inj (q.correct h) : decodeNat _ = _), decide_eq_true_eq]
-
-private def Test.count (r : Reader α ℕ) (q : Reader α (List β)) : Test α where
-  holds a := (q.val a).length = r.val a
-  run s := frameCountEq (r.run s) (q.run s)
-  poly := polyFrameCountEq r.poly q.poly
-  correct h := by
-    rw [frameCountEq_decode (q.correct h),
-      (Option.some.inj (r.correct h) : decodeNat _ = _), decide_eq_true_eq]
-
-private def Test.all (r : Reader α (List β)) (q : Test (α × β)) : Test α where
-  holds a := ∀ b ∈ r.val a, q.holds (a, b)
-  run s := allF (fun x b => q.run (delimit x ++ b)) s (r.run s)
-  poly := by
-    refine polyAllF ((polyPack polyFirstFrame polyAfterFrame).comp q.poly) polyIdentity r.poly
-  correct {s a} h := by
-    classical
-    rw [allF_decode (Q := fun b => decide (q.holds (a, b))) (r.correct h)]
-    · simp only [List.all_eq_true, decide_eq_true_eq]
-    · intro b v hb
-      apply Bool.eq_iff_iff.2
-      simpa only [decide_eq_true_eq] using q.correct (decoded_pack h hb)
-
-private def Test.any (r : Reader α (List β)) (q : Test (α × β)) : Test α where
-  holds a := ∃ b ∈ r.val a, q.holds (a, b)
-  run s := anyF (fun x b => q.run (delimit x ++ b)) s (r.run s)
-  poly := by
-    refine polyAnyF ((polyPack polyFirstFrame polyAfterFrame).comp q.poly) polyIdentity r.poly
-  correct {s a} h := by
-    classical
-    rw [anyF_decode (Q := fun b => decide (q.holds (a, b))) (r.correct h)]
-    · simp only [List.any_eq_true, decide_eq_true_eq]
-    · intro b v hb
-      apply Bool.eq_iff_iff.2
-      simpa only [decide_eq_true_eq] using q.correct (decoded_pack h hb)
-
-/-- A signed integer is read as the difference of two natural numbers. -/
-private abbrev Signed (α : Type) [BitstringEncoding α] := Reader α ℕ × Reader α ℕ
-
-private def Signed.val (x : Signed α) (a : α) : ℤ := (x.1.val a : ℤ) - x.2.val a
-
-private def Signed.zero : Signed α := (Reader.constant 0, Reader.constant 0)
-
-private instance instAddSigned : Add (Signed α) where
-  add x y := (x.1.add y.1, x.2.add y.2)
-
-private instance instSubSigned : Sub (Signed α) where
-  sub x y := (x.1.add y.2, x.2.add y.1)
-
-private instance instMulSigned : Mul (Signed α) where
-  mul x y := ((x.1.mul y.1).add (x.2.mul y.2), (x.1.mul y.2).add (x.2.mul y.1))
-
-@[simp] private theorem Signed.val_zero (a : α) : Signed.zero.val a = 0 := by
-  simp [Signed.zero, Signed.val, Reader.constant]
-
-@[simp] private theorem Signed.val_add (x y : Signed α) (a : α) :
-    (x + y).val a = x.val a + y.val a := by
-  change ((x.1.val a + y.1.val a : ℕ) : ℤ) - ((x.2.val a + y.2.val a : ℕ) : ℤ) = _
-  unfold Signed.val
-  push_cast
+private theorem PolyInt.add (hx : PolyInt x) (hy : PolyInt y) : PolyInt fun a => x a + y a := by
+  obtain ⟨p, q, hp, hq, hx⟩ := hx
+  obtain ⟨r, s, hr, hs, hy⟩ := hy
+  refine ⟨fun a => p a + r a, fun a => q a + s a, by fun_prop, by fun_prop, fun a => ?_⟩
+  push_cast [hx, hy]
   ring
 
-@[simp] private theorem Signed.val_sub (x y : Signed α) (a : α) :
-    (x - y).val a = x.val a - y.val a := by
-  change ((x.1.val a + y.2.val a : ℕ) : ℤ) - ((x.2.val a + y.1.val a : ℕ) : ℤ) = _
-  unfold Signed.val
-  push_cast
+private theorem PolyInt.sub (hx : PolyInt x) (hy : PolyInt y) : PolyInt fun a => x a - y a := by
+  obtain ⟨p, q, hp, hq, hx⟩ := hx
+  obtain ⟨r, s, hr, hs, hy⟩ := hy
+  refine ⟨fun a => p a + s a, fun a => q a + r a, by fun_prop, by fun_prop, fun a => ?_⟩
+  push_cast [hx, hy]
   ring
 
-@[simp] private theorem Signed.val_mul (x y : Signed α) (a : α) :
-    (x * y).val a = x.val a * y.val a := by
-  change ((x.1.val a * y.1.val a + x.2.val a * y.2.val a : ℕ) : ℤ) -
-    ((x.1.val a * y.2.val a + x.2.val a * y.1.val a : ℕ) : ℤ) = _
-  unfold Signed.val
-  push_cast
+private theorem PolyInt.mul (hx : PolyInt x) (hy : PolyInt y) : PolyInt fun a => x a * y a := by
+  obtain ⟨p, q, hp, hq, hx⟩ := hx
+  obtain ⟨r, s, hr, hs, hy⟩ := hy
+  refine ⟨fun a => p a * r a + q a * s a, fun a => p a * s a + q a * r a, by fun_prop,
+    by fun_prop, fun a => ?_⟩
+  push_cast [hx, hy]
   ring
 
-private def Test.eqInt (x y : Signed α) : Test α :=
-  eqNat (x.1.add y.2) (y.1.add x.2)
-
-private def Test.ltInt (x y : Signed α) : Test α :=
-  ltNat (x.1.add y.2) (y.1.add x.2)
-
-private def Test.leInt (x y : Signed α) : Test α :=
-  (ltInt y x).not
-
-@[simp] private theorem Test.holds_eqInt (x y : Signed α) (a : α) :
-    (eqInt x y).holds a ↔ x.val a = y.val a := by
-  change x.1.val a + y.2.val a = y.1.val a + x.2.val a ↔ _
-  unfold Signed.val
+private theorem PolyInt.lt (hx : PolyInt x) (hy : PolyInt y) :
+    PolyRaw fun a => decide (x a < y a) := by
+  obtain ⟨p, q, hp, hq, hx⟩ := hx
+  obtain ⟨r, s, hr, hs, hy⟩ := hy
+  refine PolyRaw.congr (f := fun a => decide (p a + s a < r a + q a)) (by fun_prop) fun a => ?_
+  simp only [hx, hy, decide_eq_decide]
   omega
 
-@[simp] private theorem Test.holds_ltInt (x y : Signed α) (a : α) :
-    (ltInt x y).holds a ↔ x.val a < y.val a := by
-  change x.1.val a + y.2.val a < y.1.val a + x.2.val a ↔ _
-  unfold Signed.val
-  omega
+private theorem PolyInt.le (hx : PolyInt x) (hy : PolyInt y) :
+    PolyRaw fun a => decide (x a ≤ y a) :=
+  (PolyRaw.not_comp (hy.lt hx)).congr fun a => by
+    rw [Bool.eq_iff_iff]
+    simp
 
-@[simp] private theorem Test.holds_leInt (x y : Signed α) (a : α) :
-    (leInt x y).holds a ↔ x.val a ≤ y.val a := by
-  change ¬(ltInt y x).holds a ↔ _
-  simp
+private theorem PolyInt.eq (hx : PolyInt x) (hy : PolyInt y) :
+    PolyRaw fun a => decide (x a = y a) :=
+  (PolyRaw.and_comp (hx.le hy) (hy.le hx)).congr fun a => by simp [le_antisymm_iff]
 
-private def Reader.through (r : Reader β γ) (q : Reader α β) : Reader α γ where
-  val a := r.val (q.val a)
-  run s := r.run (q.run s)
-  poly := q.poly.comp r.poly
-  correct h := r.correct (q.correct h)
+end PolyInt
 
-private def Test.every (r : Reader α (List β))
-    (q : Reader (α × β) α → Reader (α × β) β → Test (α × β)) : Test α :=
-  all r (q Reader.self.left Reader.self.right)
+attribute [local fun_prop] PolyInt.toInt PolyInt.zero PolyInt.add PolyInt.sub PolyInt.mul
+  PolyInt.lt PolyInt.le PolyInt.eq
 
-private def Test.someOf (r : Reader α (List β))
-    (q : Reader (α × β) α → Reader (α × β) β → Test (α × β)) : Test α :=
-  any r (q Reader.self.left Reader.self.right)
+/-- An integer point as a point of the real plane. -/
+private def real (p : ℤ × ℤ) : ℝ × ℝ := (p.1, p.2)
+
+private theorem onSegment_real (a b p : ℤ × ℤ) :
+    onSegment (real a) (real b) (real p) ↔ onSegment a b p := by
+  simp only [onSegment, det, dot, displacement, real]
+  norm_cast
+
+private theorem properCross_real (a b c d : ℤ × ℤ) :
+    properCross (real a) (real b) (real c) (real d) ↔ properCross a b c d := by
+  simp only [properCross, intersectionData, det, displacement, real]
+  norm_cast
+
+private instance onSegmentDecidable (a b p : ℤ × ℤ) : Decidable (onSegment a b p) :=
+  instDecidableAnd
+
+private instance properCrossDecidable (a b c d : ℤ × ℤ) : Decidable (properCross a b c d) :=
+  instDecidableAnd
+
+private theorem polyRaw_onSegment {α : Type} [BitstringEncoding α]
+    {a b p : α → (ℕ × ℕ) × (ℕ × ℕ)} (ha : PolyRaw a) (hb : PolyRaw b) (hp : PolyRaw p) :
+    PolyRaw fun x => decide (onSegment (point (a x)) (point (b x)) (point (p x))) := by
+  simp only [onSegment, det, dot, displacement, point]
+  fun_prop
+
+private theorem polyRaw_properCross {α : Type} [BitstringEncoding α]
+    {a b c d : α → (ℕ × ℕ) × (ℕ × ℕ)} (ha : PolyRaw a) (hb : PolyRaw b) (hc : PolyRaw c)
+    (hd : PolyRaw d) :
+    PolyRaw fun x =>
+      decide (properCross (point (a x)) (point (b x)) (point (c x)) (point (d x))) := by
+  simp only [properCross, intersectionData, det, displacement, point]
+  fun_prop
+
+/-- The edges of an instance in both directions. -/
+private def arcs (i : PointSetEmbeddabilityInstance) : List (ℕ × ℕ) :=
+  i.1 ++ i.1.map fun e => (e.2, e.1)
+
+/-- The point at the index that the list `f` has in position `j`, with default `0` for a missing
+index and the origin for a missing point. -/
+private def placed (i : PointSetEmbeddabilityInstance) (f : List ℕ) (j : ℕ) : ℤ × ℤ :=
+  point (i.2.getD (f.getD j 0) ((0, 0), (0, 0)))
+
+/-- The test, with each vertex `j` at the point `placed i f j`, that for every edge `onSegment`
+fails at every vertex other than its endpoints and `properCross` fails for every other edge. -/
+private def drawingCheck (i : PointSetEmbeddabilityInstance) (f : List ℕ) : Bool :=
+  (arcs i).all fun e =>
+    ((List.range i.2.length).all fun u => decide (u = e.1) || decide (u = e.2) ||
+      !decide (onSegment (placed i f e.1) (placed i f e.2) (placed i f u))) &&
+    (arcs i).all fun e' => decide (e = e') || decide (e = (e'.2, e'.1)) ||
+      !decide (properCross (placed i f e.1) (placed i f e.2) (placed i f e'.1) (placed i f e'.2))
+
+open Classical in
+/-- The verifier on a decoded instance and a list `f`: the instance is well-formed, the entries of
+`f` are exactly the indices of the points, each once, and the drawing test passes. -/
+private noncomputable def check (z : PointSetEmbeddabilityInstance × List ℕ) : Bool :=
+  decide (WellFormed z.1) && decide (z.2.length = z.1.2.length) &&
+    (z.2.all fun j => decide (j < z.1.2.length)) &&
+    ((List.range z.1.2.length).all fun j => decide (j ∈ z.2)) && drawingCheck z.1 z.2
+
+open Classical in
+private theorem polyRaw_wellFormed : PolyRaw fun i => decide (WellFormed i) := by
+  have hP := PolyRaw.listPairwise (h := fun i : PointSetEmbeddabilityInstance => i.2)
+    (R := fun _ p q => !decide (toInt p.1 = toInt q.1 ∧ toInt p.2 = toInt q.2))
+    (by fun_prop) (by fun_prop)
+  have hE := PolyRaw.listPairwise (h := fun i : PointSetEmbeddabilityInstance => i.1)
+    (R := fun _ e e' => !decide (e = e')) (by fun_prop) (by fun_prop)
+  have hw : PolyRaw fun i : PointSetEmbeddabilityInstance => i.1.all fun e =>
+      decide (e.1 < i.2.length) && decide (e.2 < i.2.length) && !decide (e.1 = e.2) &&
+        !decide ((e.2, e.1) ∈ i.1) := by fun_prop
+  refine (PolyRaw.and_comp hP (PolyRaw.and_comp hE hw)).congr fun i => ?_
+  rw [Bool.eq_iff_iff]
+  simp only [WellFormed, List.Nodup, List.pairwise_map, point, Bool.and_eq_true, ne_eq,
+    decide_eq_true_eq, List.all_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    Prod.mk.injEq, and_assoc]
+
+-- Without this, `fun_prop` unfolds the two geometric tests to compare them, which is slow.
+attribute [local irreducible] onSegment properCross onSegmentDecidable properCrossDecidable in
+attribute [local fun_prop] polyRaw_onSegment polyRaw_properCross in
+private theorem polyRaw_check : PolyRaw check := by
+  classical
+  have hw : PolyRaw fun z : PointSetEmbeddabilityInstance × List ℕ => decide (WellFormed z.1) :=
+    PolyRaw.comp (f := Prod.fst) PolyRaw.fst polyRaw_wellFormed
+  unfold check drawingCheck arcs placed
+  fun_prop
 
 /-- The values in the list are exactly the integers from zero up to the given bound. -/
 private def Covers (n : ℕ) (l : List ℕ) : Prop := ∀ k, k ∈ l ↔ k < n
-
-private def Test.covers (n : Reader α ℕ) (l : Reader α (List ℕ)) : Test α :=
-  ((eqNat n (Reader.constant 0)).or
-    (someOf l fun _ j => eqNat j (Reader.constant 0))).and
-  (every l fun ctx j =>
-    (ltNat j (n.through ctx)).and
-      ((ltNat (j.add (Reader.constant 1)) (n.through ctx)).imp
-        (someOf (l.through ctx) fun ctx' k =>
-          eqNat k ((j.through ctx').add (Reader.constant 1)))))
-
-@[simp] private theorem Test.holds_covers (n : Reader α ℕ) (l : Reader α (List ℕ)) (a : α) :
-    (covers n l).holds a ↔ Covers (n.val a) (l.val a) := by
-  change ((n.val a = 0 ∨ (∃ j ∈ l.val a, j = 0)) ∧
-      ∀ j ∈ l.val a, j < n.val a ∧
-        (j + 1 < n.val a → ∃ k ∈ l.val a, k = j + 1)) ↔ _
-  constructor
-  · rintro ⟨h₀, hs⟩ k
-    refine ⟨fun hk => (hs k hk).1, ?_⟩
-    induction k with
-    | zero =>
-      intro hp
-      obtain h | ⟨j, hj, rfl⟩ := h₀
-      · omega
-      · exact hj
-    | succ k ih =>
-      intro hk
-      obtain ⟨j, hj, rfl⟩ := (hs k (ih (by omega))).2 hk
-      exact hj
-  · intro h
-    refine ⟨?_, fun j hj => ⟨(h j).1 hj, fun hk => ⟨j + 1, (h (j + 1)).2 hk, rfl⟩⟩⟩
-    by_cases he : n.val a = 0
-    · exact Or.inl he
-    · exact Or.inr ⟨0, (h 0).2 (Nat.pos_of_ne_zero he), rfl⟩
-
-private abbrev EncodedPoint := (ℕ × ℕ) × (ℕ × ℕ)
-private abbrev EncodedEdge := ℕ × ℕ
-
-private def Reader.asPoint (r : Reader α EncodedPoint) : Signed α × Signed α :=
-  ((r.left.left, r.left.right), (r.right.left, r.right.right))
-
-private def Test.pointNe (r q : Reader α EncodedPoint) : Test α :=
-  ((eqInt r.asPoint.1 q.asPoint.1).and (eqInt r.asPoint.2 q.asPoint.2)).not
-
-@[simp] private theorem Test.holds_pointNe (r q : Reader α EncodedPoint) (a : α) :
-    (pointNe r q).holds a ↔ point (r.val a) ≠ point (q.val a) := by
-  change ¬ ((eqInt _ _).holds a ∧ (eqInt _ _).holds a) ↔ ¬ point (r.val a) = point (q.val a)
-  simp only [holds_eqInt]
-  have heq : point (r.val a) = point (q.val a) ↔
-      (point (r.val a)).1 = (point (q.val a)).1 ∧
-        (point (r.val a)).2 = (point (q.val a)).2 := Prod.ext_iff
-  exact not_congr heq.symm
-
-private def Test.onSegment (a b p : Reader α EncodedPoint) : Test α :=
-  let u := displacement a.asPoint b.asPoint
-  let v := displacement a.asPoint p.asPoint
-  ((eqInt (det u v) Signed.zero).and (leInt Signed.zero (dot v u))).and
-    (leInt (dot v u) (dot u u))
-
-private def realPoint (p : EncodedPoint) : ℝ × ℝ := ((point p).1, (point p).2)
-
-private theorem Test.holds_onSegment (a b p : Reader α EncodedPoint) (w : α)
-    (hab : realPoint (a.val w) ≠ realPoint (b.val w)) :
-    (onSegment a b p).holds w ↔
-      realPoint (p.val w) ∈ SimpleGraph.Segment (realPoint (a.val w)) (realPoint (b.val w)) := by
-  let u := displacement a.asPoint b.asPoint
-  let v := displacement a.asPoint p.asPoint
-  change (((eqInt (det u v) Signed.zero).holds w ∧
-      (leInt Signed.zero (dot v u)).holds w) ∧ (leInt (dot v u) (dot u u)).holds w) ↔ _
-  rw [segment_arithmetic hab, holds_eqInt, holds_leInt, holds_leInt]
-  simp only [u, v, det, displacement, dot, Signed.val_sub, Signed.val_mul, Signed.val_add,
-    Signed.val_zero, and_assoc, realPoint]
-  norm_cast
-
-private def Test.cross (a b c d : Reader α EncodedPoint) : Test α :=
-  let data := intersectionData a.asPoint b.asPoint c.asPoint d.asPoint
-  let δ := data.2.2
-  let inRange (z : Signed α) :=
-    (ltInt Signed.zero (z * δ)).and (ltInt (z * δ) (δ * δ))
-  (inRange data.1).and (inRange data.2.1)
-
-private theorem Test.holds_cross (a b c d : Reader α EncodedPoint) (w : α) :
-    (cross a b c d).holds w ↔
-      properCross (realPoint (a.val w)) (realPoint (b.val w))
-        (realPoint (c.val w)) (realPoint (d.val w)) := by
-  let data := intersectionData a.asPoint b.asPoint c.asPoint d.asPoint
-  let δ := data.2.2
-  change (((ltInt Signed.zero (data.1 * δ)).holds w ∧
-      (ltInt (data.1 * δ) (δ * δ)).holds w) ∧
-    ((ltInt Signed.zero (data.2.1 * δ)).holds w ∧
-      (ltInt (data.2.1 * δ) (δ * δ)).holds w)) ↔ _
-  simp only [holds_ltInt, properCross, data, δ, intersectionData, det, displacement,
-    Signed.val_sub, Signed.val_mul, Signed.val_zero, realPoint]
-  norm_cast
-
-private def Test.adjacent (edges : Reader α (List EncodedEdge)) (v w : Reader α ℕ) : Test α :=
-  (eqNat v w).not.and (someOf edges fun ctx e =>
-    ((eqNat (v.through ctx) e.left).and (eqNat (w.through ctx) e.right)).or
-    ((eqNat (v.through ctx) e.right).and (eqNat (w.through ctx) e.left)))
-
-private def Test.sameEdge (v w x y : Reader α ℕ) : Test α :=
-  ((eqNat v x).and (eqNat w y)).or ((eqNat v y).and (eqNat w x))
-
-/-- A certificate contains the point count, permutation, edge count, and edge indices. -/
-private abbrev Certificate := ℕ × List ℕ × ℕ × List ℕ
-private abbrev Input := PointSetEmbeddabilityInstance × Certificate
-
-private def pointCount (r : Reader α Input) : Reader α ℕ := r.right.left
-private def permutation (r : Reader α Input) : Reader α (List ℕ) := r.right.right.left
-private def edgeCount (r : Reader α Input) : Reader α ℕ := r.right.right.right.left
-private def edgeIndices (r : Reader α Input) : Reader α (List ℕ) := r.right.right.right.right
-private def graphEdges (r : Reader α Input) : Reader α (List EncodedEdge) := r.left.left
-private def graphPoints (r : Reader α Input) : Reader α (List EncodedPoint) := r.left.right
-
-private def edgeAt (r : Reader α Input) (j : Reader α ℕ) : Reader α EncodedEdge :=
-  (graphEdges r).atIndex j (0, 0)
-
-private def pointAt (r : Reader α Input) (j : Reader α ℕ) : Reader α EncodedPoint :=
-  (graphPoints r).atIndex j ((0, 0), (0, 0))
-
-private def placedPoint (r : Reader α Input) (j : Reader α ℕ) : Reader α EncodedPoint :=
-  pointAt r ((permutation r).atIndex j 0)
-
-private def countsAndRanges : Test Input :=
-  let r : Reader Input Input := Reader.self
-  (Test.count (pointCount r) (graphPoints r)).and
-    ((Test.count (pointCount r) (permutation r)).and
-    ((Test.count (edgeCount r) (graphEdges r)).and
-    ((Test.covers (pointCount r) (permutation r)).and
-      (Test.covers (edgeCount r) (edgeIndices r)))))
-
-private theorem countsAndRanges_spec (i : PointSetEmbeddabilityInstance)
-    (n : ℕ) (f : List ℕ) (m : ℕ) (es : List ℕ) :
-    countsAndRanges.holds (i, n, f, m, es) ↔
-      i.2.length = n ∧ f.length = n ∧ i.1.length = m ∧ Covers n f ∧ Covers m es := by
-  change (_ ∧ _ ∧ _ ∧ (Test.covers _ _).holds _ ∧ (Test.covers _ _).holds _) ↔ _
-  rw [Test.holds_covers, Test.holds_covers]
-  rfl
-
-private def distinctPoints : Test Input :=
-  Test.every (permutation (Reader.self : Reader Input Input)) fun r j =>
-    Test.every (permutation r) fun ctx k =>
-      let j := j.through ctx
-      let r := r.through ctx
-      (Test.eqNat j k).or (Test.pointNe (pointAt r j) (pointAt r k))
-
-private def validEdges : Test Input :=
-  Test.every (edgeIndices (Reader.self : Reader Input Input)) fun r j =>
-    let e := edgeAt r j
-    let ns := pointCount r
-    ((Test.ltNat e.left ns).and (Test.ltNat e.right ns)).and
-      ((Test.eqNat e.left e.right).not.and
-        (Test.every (edgeIndices r) fun ctx k =>
-          let r := r.through ctx
-          let e := e.through ctx
-          let f := edgeAt r k
-          ((Test.eqNat (j.through ctx) k).or
-            ((Test.eqNat e.left f.left).and (Test.eqNat e.right f.right)).not).and
-          ((Test.eqNat e.left f.right).and (Test.eqNat e.right f.left)).not))
-
-private def vertexTest : Test Input :=
-  Test.every (permutation (Reader.self : Reader Input Input)) fun r v =>
-    Test.every (permutation r) fun ctx w =>
-      let v := v.through ctx
-      let r := r.through ctx
-      (Test.adjacent (graphEdges r) v w).imp
-        (Test.every (permutation r) fun ctx' u =>
-          let v := v.through ctx'
-          let w := w.through ctx'
-          let r := r.through ctx'
-          ((Test.eqNat u v).or (Test.eqNat u w)).or
-            (Test.onSegment (placedPoint r v) (placedPoint r w) (placedPoint r u)).not)
-
-private def crossingTest : Test Input :=
-  Test.every (permutation (Reader.self : Reader Input Input)) fun r v =>
-    Test.every (permutation r) fun ctx w =>
-      let v := v.through ctx
-      let r := r.through ctx
-      (Test.adjacent (graphEdges r) v w).imp
-        (Test.every (permutation r) fun ctx' x =>
-          let r := r.through ctx'
-          let v := v.through ctx'
-          let w := w.through ctx'
-          Test.every (permutation r) fun ctx'' y =>
-            let r := r.through ctx''
-            let v := v.through ctx''
-            let w := w.through ctx''
-            let x := x.through ctx''
-            (Test.adjacent (graphEdges r) x y).imp
-              ((Test.sameEdge v w x y).or
-                (Test.cross (placedPoint r v) (placedPoint r w)
-                  (placedPoint r x) (placedPoint r y)).not))
-
-private def check : Test Input :=
-  countsAndRanges.and (distinctPoints.and (validEdges.and (vertexTest.and crossingTest)))
-
-private theorem covers_fin {n : ℕ} {l : List ℕ} (h : Covers n l) (j : Fin n) :
-    j.val ∈ l := (h j).2 j.isLt
-
-private theorem distinctPoints_spec (i : PointSetEmbeddabilityInstance) {f es : List ℕ} {m : ℕ}
-    (hf : Covers i.2.length f) :
-    distinctPoints.holds (i, i.2.length, f, m, es) ↔ (i.2.map point).Nodup := by
-  change (∀ j ∈ f, ∀ k ∈ f, j = k ∨ (Test.pointNe _ _).holds _) ↔ _
-  simp only [Test.holds_pointNe]
-  change (∀ j ∈ f, ∀ k ∈ f,
-      j = k ∨ point (i.2.getD j _) ≠ point (i.2.getD k _)) ↔ _
-  rw [List.nodup_iff_injective_getElem]
-  constructor
-  · intro h j k he
-    have hj : j.val < i.2.length := by simpa using j.isLt
-    have hk : k.val < i.2.length := by simpa using k.isLt
-    have hh := h j ((hf j).2 hj) k ((hf k).2 hk)
-    rw [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hk] at hh
-    have he' : point i.2[j.val] = point i.2[k.val] := by simpa only [List.getElem_map] using he
-    exact Fin.ext (hh.resolve_right fun hne => hne he')
-  · intro h j hj k hk
-    have hj' := (hf j).1 hj
-    have hk' := (hf k).1 hk
-    rw [List.getD_eq_getElem _ _ hj', List.getD_eq_getElem _ _ hk']
-    by_cases he : point i.2[j] = point i.2[k]
-    · exact Or.inl (congrArg Fin.val (h
-        (a₁ := ⟨j, by simpa using hj'⟩) (a₂ := ⟨k, by simpa using hk'⟩)
-        (by simpa only [List.getElem_map] using he)))
-    · exact Or.inr he
-
-private theorem validEdges_spec (i : PointSetEmbeddabilityInstance) {f es : List ℕ}
-    (he : Covers i.1.length es) :
-    validEdges.holds (i, i.2.length, f, i.1.length, es) ↔
-      i.1.Nodup ∧ ∀ e ∈ i.1,
-        e.1 < i.2.length ∧ e.2 < i.2.length ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.1 := by
-  let get (j : ℕ) := i.1.getD j (0, 0)
-  change (∀ j ∈ es, ((get j).1 < i.2.length ∧ (get j).2 < i.2.length) ∧
-      (get j).1 ≠ (get j).2 ∧ ∀ k ∈ es,
-        (j = k ∨ ¬ ((get j).1 = (get k).1 ∧ (get j).2 = (get k).2)) ∧
-        ¬ ((get j).1 = (get k).2 ∧ (get j).2 = (get k).1)) ↔ _
-  have hget (j : Fin i.1.length) : get j = i.1[j.val] :=
-    List.getD_eq_getElem _ _ j.isLt
-  have hmem (j : Fin i.1.length) : get j ∈ i.1 := by
-    rw [hget]
-    exact List.getElem_mem _
-  rw [List.nodup_iff_injective_getElem]
-  constructor
-  · intro h
-    refine ⟨?_, ?_⟩
-    · intro j k hjk
-      have hjk' : get j = get k := by simpa only [hget] using hjk
-      have hp := (h j (covers_fin he j)).2.2 k (covers_fin he k)
-      exact Fin.ext (hp.1.resolve_right fun hNe =>
-        hNe ⟨congrArg Prod.fst hjk', congrArg Prod.snd hjk'⟩)
-    · intro e hm
-      obtain ⟨j, hj, hje⟩ := List.mem_iff_getElem.1 hm
-      let v : Fin i.1.length := ⟨j, hj⟩
-      have hv : get v = e := (hget v).trans hje
-      have hp := h v (covers_fin he v)
-      rw [hv] at hp
-      refine ⟨hp.1.1, hp.1.2, hp.2.1, ?_⟩
-      intro hm'
-      obtain ⟨k, hk, hke⟩ := List.mem_iff_getElem.1 hm'
-      let w : Fin i.1.length := ⟨k, hk⟩
-      have hw : get w = (e.2, e.1) := (hget w).trans hke
-      exact (hp.2.2 w (covers_fin he w)).2 (by simp [hw])
-  · rintro ⟨hnd, hw⟩ j hj
-    let v : Fin i.1.length := ⟨j, (he j).1 hj⟩
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := hw (get v) (hmem v)
-    refine ⟨⟨h₁, h₂⟩, h₃, ?_⟩
-    intro k hk
-    let w : Fin i.1.length := ⟨k, (he k).1 hk⟩
-    refine ⟨or_iff_not_imp_left.2 (fun hjk => ?_), ?_⟩
-    · intro heq
-      have hp : get v = get w := Prod.ext heq.1 heq.2
-      have hEq : i.1[v.val] = i.1[w.val] := by simpa only [hget] using hp
-      have hvw : v = w := hnd hEq
-      exact hjk (congrArg Fin.val hvw)
-    · intro hrev
-      apply h₄
-      have hEq : ((get v).2, (get v).1) = get w := Prod.ext hrev.2 hrev.1
-      rw [hEq]
-      exact hmem w
 
 private theorem position_injective {i : PointSetEmbeddabilityInstance}
     (h : (i.2.map point).Nodup) : Function.Injective (position i) := by
@@ -938,135 +534,72 @@ private theorem position_injective {i : PointSetEmbeddabilityInstance}
   have hy : ((point (i.2.get j)).2 : ℝ) = ((point (i.2.get k)).2 : ℝ) := congrArg Prod.snd he
   have he' : point (i.2.get j) = point (i.2.get k) :=
     Prod.ext (by exact_mod_cast hx) (by exact_mod_cast hy)
-  have hinj := List.nodup_iff_injective_getElem.mp h
-  let j' : Fin (i.2.map point).length := ⟨j, by simp⟩
-  let k' : Fin (i.2.map point).length := ⟨k, by simp⟩
-  have hEq : j' = k' := hinj (by simpa only [List.get_eq_getElem, List.getElem_map] using he')
-  exact Fin.ext (congrArg (fun j' : Fin (i.2.map point).length => j'.val) hEq)
+  exact Fin.ext ((h.getElem_inj_iff (hi := by simp) (hj := by simp)).1 (by simpa using he'))
 
-private theorem Test.holds_adjacent (r : Reader α (List EncodedEdge)) (v w : Reader α ℕ)
-    (a : α) : (adjacent r v w).holds a ↔
-      v.val a ≠ w.val a ∧
-        ((v.val a, w.val a) ∈ r.val a ∨ (w.val a, v.val a) ∈ r.val a) := by
-  change (v.val a ≠ w.val a ∧ (∃ e ∈ r.val a,
-    (v.val a = e.1 ∧ w.val a = e.2) ∨ (v.val a = e.2 ∧ w.val a = e.1))) ↔ _
-  constructor
-  · rintro ⟨hne, e, hm, h | h⟩
-    · have he : (v.val a, w.val a) = e := Prod.ext h.1 h.2
-      exact ⟨hne, Or.inl (he.symm ▸ hm)⟩
-    · have he : (w.val a, v.val a) = e := Prod.ext h.2 h.1
-      exact ⟨hne, Or.inr (he.symm ▸ hm)⟩
-  · rintro ⟨hne, h | h⟩
-    · exact ⟨hne, _, h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨hne, _, h, Or.inr ⟨rfl, rfl⟩⟩
+private theorem forall_arcs {i : PointSetEmbeddabilityInstance} (hi : WellFormed i)
+    {Q : ℕ × ℕ → Prop} :
+    (∀ e ∈ arcs i, Q e) ↔ ∀ v w : Fin i.2.length, (Graph i).Adj v w → Q (v, w) := by
+  have hadj (v w : Fin i.2.length) : (Graph i).Adj v w ↔ (v.val, w.val) ∈ arcs i := by
+    rw [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
+    simp only [arcs, List.mem_append, List.mem_map, Prod.exists, Prod.mk.injEq]
+    constructor
+    · rintro ⟨-, h | h⟩
+      · exact .inl h
+      · exact .inr ⟨_, _, h, rfl, rfl⟩
+    · intro h
+      have h : (v.val, w.val) ∈ i.1 ∨ (w.val, v.val) ∈ i.1 := by
+        rcases h with h | ⟨a, b, h, rfl, rfl⟩
+        exacts [.inl h, .inr h]
+      refine ⟨fun he => ?_, h⟩
+      subst he
+      exact (hi.2.2 _ (h.elim id id)).2.2.1 rfl
+  refine ⟨fun h v w hvw => h _ ((hadj v w).1 hvw), fun h ⟨a, b⟩ he => ?_⟩
+  have hb : a < i.2.length ∧ b < i.2.length := by
+    simp only [arcs, List.mem_append, List.mem_map, Prod.exists, Prod.mk.injEq] at he
+    rcases he with he | ⟨_, _, he, rfl, rfl⟩
+    · exact ⟨(hi.2.2 _ he).1, (hi.2.2 _ he).2.1⟩
+    · exact ⟨(hi.2.2 _ he).2.1, (hi.2.2 _ he).1⟩
+  exact h ⟨a, hb.1⟩ ⟨b, hb.2⟩ ((hadj _ _).2 he)
 
-private theorem Test.holds_adjacent_fin (i : PointSetEmbeddabilityInstance)
-    (r : Reader α (List EncodedEdge)) (v w : Reader α ℕ)
-    (a : α) (x y : Fin i.2.length) (hr : r.val a = i.1)
-    (hv : v.val a = x.val) (hw : w.val a = y.val) :
-    (adjacent r v w).holds a ↔ (Graph i).Adj x y := by
-  rw [holds_adjacent, hr, hv, hw, Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
-  simp only [Fin.val_ne_iff]
-
-private theorem placedPoint_eq {i : PointSetEmbeddabilityInstance} {f : List ℕ}
-    {m : ℕ} {es : List ℕ} {σ : Fin i.2.length ≃ Fin i.2.length}
-    (hσ : ∀ j : Fin i.2.length, f.getD j.val 0 = (σ j).val)
-    {r : Reader α Input} {q : Reader α ℕ} {a : α} {j : Fin i.2.length}
-    (hr : r.val a = (i, i.2.length, f, m, es)) (hq : q.val a = j.val) :
-    realPoint ((placedPoint r q).val a) = position i (σ j) := by
-  change realPoint ((r.val a).1.2.getD
-    ((r.val a).2.2.1.getD (q.val a) 0) _) = position i (σ j)
-  rw [hr, hq]
-  change realPoint (i.2.getD (f.getD j.val 0) _) = position i (σ j)
-  rw [hσ j, List.getD_eq_getElem _ _ (σ j).isLt]
-  rfl
-
-private theorem vertexTest_spec (i : PointSetEmbeddabilityInstance) {f es : List ℕ} {m : ℕ}
-    (hf : Covers i.2.length f) (hi : Function.Injective (position i))
-    {σ : Fin i.2.length ≃ Fin i.2.length}
+/-- For a well-formed instance and a list `f` that gives the values of the bijection `σ`, the
+drawing test passes exactly when `σ` gives a planar straight-line drawing. -/
+private theorem drawingCheck_iff {i : PointSetEmbeddabilityInstance} (hi : WellFormed i)
+    {f : List ℕ} {σ : Fin i.2.length ≃ Fin i.2.length}
     (hσ : ∀ j : Fin i.2.length, f.getD j.val 0 = (σ j).val) :
-    vertexTest.holds (i, i.2.length, f, m, es) ↔
+    drawingCheck i f = true ↔
+      (∀ ⦃v w x y⦄, (Graph i).Adj v w → (Graph i).Adj x y →
+        ({v, w} : Set (Fin i.2.length)) ≠ {x, y} →
+        SimpleGraph.Segment (position i (σ v)) (position i (σ w)) ∩
+            SimpleGraph.Segment (position i (σ x)) (position i (σ y)) ⊆
+          ({position i (σ v), position i (σ w)} : Set (ℝ × ℝ)) ∩
+            {position i (σ x), position i (σ y)}) ∧
       ∀ ⦃v w⦄ u, (Graph i).Adj v w →
         position i (σ u) ∈ SimpleGraph.Segment (position i (σ v)) (position i (σ w)) →
           u = v ∨ u = w := by
-  change (∀ v ∈ f, ∀ w ∈ f, (Test.adjacent _ _ _).holds _ →
-    ∀ u ∈ f, (u = v ∨ u = w) ∨ ¬ (Test.onSegment _ _ _).holds _) ↔ _
-  have adj (v w : Fin i.2.length) :
-      (Test.adjacent (graphEdges Reader.self.left.left) Reader.self.left.right
-        Reader.self.right).holds (((i, i.2.length, f, m, es), v.val), w.val) ↔
-      (Graph i).Adj v w :=
-    Test.holds_adjacent_fin i _ _ _ _ v w rfl rfl rfl
-  have seg (v w u : Fin i.2.length) (hvw : (Graph i).Adj v w) :
-      (Test.onSegment
-        (placedPoint (Reader.self.left.left.left) (Reader.self.left.left.right))
-        (placedPoint (Reader.self.left.left.left) (Reader.self.left.right))
-        (placedPoint (Reader.self.left.left.left) Reader.self.right)).holds
-        ((((i, i.2.length, f, m, es), v.val), w.val), u.val) ↔
-      position i (σ u) ∈ SimpleGraph.Segment (position i (σ v)) (position i (σ w)) := by
-    rw [Test.holds_onSegment] <;>
-      rw [placedPoint_eq hσ rfl (rfl : _ = v.val), placedPoint_eq hσ rfl (rfl : _ = w.val)]
-    · rw [placedPoint_eq hσ rfl (rfl : _ = u.val)]
-    · exact fun he => hvw.ne (σ.injective (hi he))
+  have hpos := position_injective hi.1
+  have hp (j : Fin i.2.length) : real (placed i f j) = position i (σ j) := by
+    rw [placed, hσ j, List.getD_eq_getElem _ _ (σ j).isLt]
+    rfl
+  have hseg {v w : Fin i.2.length} (u : Fin i.2.length) (h : (Graph i).Adj v w) :
+      onSegment (placed i f v) (placed i f w) (placed i f u) ↔
+        position i (σ u) ∈ SimpleGraph.Segment (position i (σ v)) (position i (σ w)) := by
+    rw [← onSegment_real, hp, hp, hp]
+    exact (segment_arithmetic fun he => h.ne (σ.injective (hpos he))).symm
+  refine Iff.trans ?_ (drawing_iff (hpos.comp σ.injective)).symm
+  simp only [drawingCheck, List.all_eq_true, Bool.and_eq_true, forall_arcs hi, List.mem_range,
+    Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not,
+    ← properCross_real, hp, Prod.mk.injEq, Fin.val_inj, ne_eq, Set.pair_eq_pair_iff,
+    Function.comp_apply]
   constructor
-  · intro h v w u hvw hu
-    have hh := h v (covers_fin hf v) w (covers_fin hf w)
-      ((adj v w).2 hvw) u (covers_fin hf u)
-    exact (hh.resolve_right (fun hn => hn ((seg v w u hvw).2 hu))).imp Fin.ext Fin.ext
-  · intro h v hv w hw ha u hu
-    let v' : Fin i.2.length := ⟨v, (hf v).1 hv⟩
-    let w' : Fin i.2.length := ⟨w, (hf w).1 hw⟩
-    let u' : Fin i.2.length := ⟨u, (hf u).1 hu⟩
-    have hvw := (adj v' w').1 ha
-    by_cases hs : position i (σ u') ∈ SimpleGraph.Segment (position i (σ v')) (position i (σ w'))
-    · exact Or.inl ((h u' hvw hs).imp (congrArg Fin.val) (congrArg Fin.val))
-    · exact Or.inr fun hn => hs ((seg v' w' u' hvw).1 hn)
-
-private theorem crossingTest_spec (i : PointSetEmbeddabilityInstance) {f es : List ℕ} {m : ℕ}
-    (hf : Covers i.2.length f) {σ : Fin i.2.length ≃ Fin i.2.length}
-    (hσ : ∀ j : Fin i.2.length, f.getD j.val 0 = (σ j).val) :
-    crossingTest.holds (i, i.2.length, f, m, es) ↔
-      ∀ ⦃v w x y⦄, (Graph i).Adj v w → (Graph i).Adj x y →
-        ({v, w} : Set (Fin i.2.length)) ≠ {x, y} →
-        ¬ properCross (position i (σ v)) (position i (σ w))
-          (position i (σ x)) (position i (σ y)) := by
-  change (∀ v ∈ f, ∀ w ∈ f, (Test.adjacent _ _ _).holds _ →
-    ∀ x ∈ f, ∀ y ∈ f, (Test.adjacent _ _ _).holds _ →
-    (v = x ∧ w = y ∨ v = y ∧ w = x) ∨ ¬ (Test.cross _ _ _ _).holds _) ↔ _
-  simp_rw [Test.holds_cross]
-  have adj₁ (v w : Fin i.2.length) :
-      (Test.adjacent (graphEdges Reader.self.left.left) Reader.self.left.right
-        Reader.self.right).holds (((i, i.2.length, f, m, es), v.val), w.val) ↔
-      (Graph i).Adj v w :=
-    Test.holds_adjacent_fin i _ _ _ _ v w rfl rfl rfl
-  have adj₂ (v w x y : Fin i.2.length) :
-      (Test.adjacent (graphEdges Reader.self.left.left.left.left) Reader.self.left.right
-        Reader.self.right).holds (((((i, i.2.length, f, m, es), v.val), w.val), x.val), y.val) ↔
-      (Graph i).Adj x y :=
-    Test.holds_adjacent_fin i _ _ _ _ x y rfl rfl rfl
-  have same (v w x y : Fin i.2.length) :
-      ({v, w} : Set (Fin i.2.length)) = {x, y} ↔
-        (v.val = x.val ∧ w.val = y.val ∨ v.val = y.val ∧ w.val = x.val) := by
-    rw [pair_eq_iff]
-    simp only [Fin.val_inj]
-  constructor
-  · intro h v w x y hvw hxy hne
-    have hh := (h v (covers_fin hf v) w (covers_fin hf w) ((adj₁ v w).2 hvw)
-      x (covers_fin hf x) y (covers_fin hf y) ((adj₂ v w x y).2 hxy)).resolve_left
-        (fun h => hne ((same v w x y).2 h))
-    rw [placedPoint_eq hσ rfl (rfl : _ = v.val), placedPoint_eq hσ rfl (rfl : _ = w.val),
-      placedPoint_eq hσ rfl (rfl : _ = x.val), placedPoint_eq hσ rfl (rfl : _ = y.val)] at hh
-    exact hh
-  · intro h v hv w hw ha x hx y hy hb
-    let v' : Fin i.2.length := ⟨v, (hf v).1 hv⟩
-    let w' : Fin i.2.length := ⟨w, (hf w).1 hw⟩
-    let x' : Fin i.2.length := ⟨x, (hf x).1 hx⟩
-    let y' : Fin i.2.length := ⟨y, (hf y).1 hy⟩
-    by_cases he : ({v', w'} : Set (Fin i.2.length)) = {x', y'}
-    · exact Or.inl ((same v' w' x' y').1 he)
-    · right
-      rw [placedPoint_eq hσ rfl (rfl : _ = v'.val), placedPoint_eq hσ rfl (rfl : _ = w'.val),
-        placedPoint_eq hσ rfl (rfl : _ = x'.val), placedPoint_eq hσ rfl (rfl : _ = y'.val)]
-      exact h ((adj₁ v' w').1 ha) ((adj₂ v' w' x' y').1 hb) he
+  · intro h
+    exact ⟨fun v w u hvw hu => ((h v w hvw).1 u u.isLt).elim (Or.imp Fin.ext Fin.ext)
+        fun hn => (hn ((hseg u hvw).2 hu)).elim,
+      fun v w x y hvw hxy hne => ((h v w hvw).2 x y hxy).resolve_left hne⟩
+  · intro h v w hvw
+    exact ⟨fun u hu => or_iff_not_imp_right.2 fun hs =>
+        (h.1 ⟨u, hu⟩ hvw ((hseg ⟨u, hu⟩ hvw).1 (not_not.1 hs))).imp (congrArg Fin.val)
+          (congrArg Fin.val),
+      fun x y hxy => or_iff_not_imp_left.2 (h.2 hvw hxy)⟩
 
 private theorem equiv_of_cover {n : ℕ} {f : List ℕ} (hlen : f.length = n) (hf : Covers n f) :
     ∃ σ : Fin n ≃ Fin n, ∀ j : Fin n, f.getD j.val 0 = (σ j).val := by
@@ -1074,14 +607,10 @@ private theorem equiv_of_cover {n : ℕ} {f : List ℕ} (hlen : f.length = n) (h
   let g (j : Fin n) : Fin n := ⟨f[j.val], (hf _).1 (List.getElem_mem (hj j))⟩
   have hs : Function.Surjective g := by
     intro k
-    obtain ⟨j, hj', he⟩ := List.mem_iff_getElem.1 (covers_fin hf k)
+    obtain ⟨j, hj', he⟩ := List.mem_iff_getElem.1 ((hf k).2 k.isLt)
     exact ⟨⟨j, hlen ▸ hj'⟩, Fin.ext he⟩
   refine ⟨Equiv.ofBijective g ⟨Finite.injective_iff_surjective.2 hs, hs⟩, fun j => ?_⟩
   exact List.getD_eq_getElem _ _ (hj j)
-
-private def certificateOf (i : PointSetEmbeddabilityInstance)
-    (σ : Fin i.2.length ≃ Fin i.2.length) : Certificate :=
-  (i.2.length, List.ofFn (fun j => (σ j).val), i.1.length, List.range i.1.length)
 
 private theorem covers_ofFn (n : ℕ) (σ : Fin n ≃ Fin n) :
     Covers n (List.ofFn (fun j => (σ j).val)) := by
@@ -1094,135 +623,39 @@ private theorem covers_ofFn (n : ℕ) (σ : Fin n ≃ Fin n) :
     obtain ⟨j, he⟩ := σ.surjective ⟨k, hk⟩
     exact ⟨j, congrArg Fin.val he⟩
 
-private theorem check_sound {i : PointSetEmbeddabilityInstance} {c : Certificate}
-    (h : check.holds (i, c)) : WellFormed i ∧ PointSetEmbeddabilityFeasible i := by
-  obtain ⟨n, f, m, es⟩ := c
-  change countsAndRanges.holds _ ∧ distinctPoints.holds _ ∧ validEdges.holds _ ∧
-    vertexTest.holds _ ∧ crossingTest.holds _ at h
-  obtain ⟨hr, hP, hE, hV, hC⟩ := h
-  obtain ⟨rfl, hl, rfl, hf, he⟩ := (countsAndRanges_spec i n f m es).1 hr
-  have hd := (distinctPoints_spec i hf).1 hP
-  have hpos := position_injective hd
-  obtain ⟨σ, hσ⟩ := equiv_of_cover hl hf
-  exact ⟨⟨hd, (validEdges_spec i he).1 hE⟩, σ,
-    (drawing_iff (hpos.comp σ.injective)).2
-      ⟨(vertexTest_spec i hf hpos hσ).1 hV, (crossingTest_spec i hf hσ).1 hC⟩⟩
-
-private theorem check_complete {i : PointSetEmbeddabilityInstance} (hi : WellFormed i)
-    {σ : Fin i.2.length ≃ Fin i.2.length}
-    (hσ : (∀ ⦃v w x y⦄, (Graph i).Adj v w → (Graph i).Adj x y →
-      ({v, w} : Set (Fin i.2.length)) ≠ {x, y} →
-      SimpleGraph.Segment (position i (σ v)) (position i (σ w)) ∩
-          SimpleGraph.Segment (position i (σ x)) (position i (σ y)) ⊆
-        ({position i (σ v), position i (σ w)} : Set (ℝ × ℝ)) ∩
-          {position i (σ x), position i (σ y)}) ∧
-      ∀ ⦃v w⦄ u, (Graph i).Adj v w →
-        position i (σ u) ∈ SimpleGraph.Segment (position i (σ v)) (position i (σ w)) →
-          u = v ∨ u = w) :
-    check.holds (i, certificateOf i σ) := by
-  let f := List.ofFn (fun j => (σ j).val)
-  let es := List.range i.1.length
-  have hf := covers_ofFn _ σ
-  have he : Covers i.1.length es := fun _ => List.mem_range
-  have hval (j : Fin i.2.length) : f.getD j.val 0 = (σ j).val := by
-    rw [List.getD_eq_getElem _ _ (by simp [f])]
-    simp [f]
-  have hpos := position_injective hi.1
-  obtain ⟨hV, hC⟩ := (drawing_iff (hpos.comp σ.injective)).1 hσ
-  exact ⟨(countsAndRanges_spec i i.2.length f i.1.length es).2
-      ⟨rfl, List.length_ofFn, rfl, hf, he⟩,
-    (distinctPoints_spec i hf).2 hi.1,
-    (validEdges_spec i he).2 hi.2,
-    (vertexTest_spec i hf hpos hval).2 hV,
-    (crossingTest_spec i hf hval).2 hC⟩
-
-private def verifyRaw (s : Bits) : Bool := (bitDecode (α := Input) s).isSome && check.run s
-
-private def verify (q : Bits × Bits) : Bool := verifyRaw (delimit q.1 ++ q.2)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hn := polyDecodable_nat
-  have hpair := polyDecodable_prod hn hn
-  have hi : PolyDecodable PointSetEmbeddabilityInstance :=
-    polyDecodable_prod (polyDecodable_list hpair)
-      (polyDecodable_list (polyDecodable_prod hpair hpair))
-  have hc : PolyDecodable Certificate :=
-    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hn)
-      (polyDecodable_prod hn (polyDecodable_list hn)))
-  have hv : IsPolyTime verifyRaw :=
-    combine Bool.and (polyDecodable_prod hi hc _ polyIdentity) check.poly
-  have hu : IsPolyTime unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have h := (polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp hv
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  change verifyRaw (delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-    unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = _
-  simp only [firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify]
-
-private theorem verify_spec {x w : Bits} :
-    verify (x, w) = true ↔
-      ∃ (i : PointSetEmbeddabilityInstance) (c : Certificate),
-        bitDecode x = some i ∧ bitDecode w = some c ∧ check.holds (i, c) := by
-  change verifyRaw (delimit x ++ w) = true ↔ _
-  unfold verifyRaw
-  cases h : bitDecode (α := Input) (delimit x ++ w) with
-  | none =>
-    simp only [Option.isSome_none, Bool.false_and, Bool.false_eq_true, false_iff]
-    rintro ⟨i, c, hx, hw, -⟩
-    rw [decoded_pack hx hw] at h
-    contradiction
-  | some p =>
-    obtain ⟨i, c⟩ := p
-    have hs := decode_pair_fields h
-    rw [firstFrame_delimit, afterFrame_delimit] at hs
-    simp only [Option.isSome_some, Bool.true_and, check.correct h, hs.1, hs.2,
-      Option.some.injEq]
-    exact ⟨fun hc => ⟨i, c, rfl, rfl, hc⟩, by rintro ⟨_, _, rfl, rfl, hc⟩; exact hc⟩
-
-private theorem certificate_length {i : PointSetEmbeddabilityInstance} {x : Bits}
-    (hx : bitDecode x = some i) (σ : Fin i.2.length ≃ Fin i.2.length) :
-    (bitEncode (certificateOf i σ)).length ≤ 8 * (x.length + 1) ^ 2 := by
-  obtain ⟨E, P⟩ := i
-  let N := x.length
-  have hm : E.length ≤ N := decoded_fst_list_length_le hx
-  have hn : P.length ≤ N := decoded_snd_list_length_le hx
-  let f := List.ofFn (fun j : Fin P.length => (σ j).val)
-  let es := List.range E.length
-  have hf : (bitEncode f).length ≤ N * (2 * N + 1) :=
-    bounded_nat_list_encode_length_le f N (by simpa [f] using hn)
-      fun j hj => ((covers_ofFn _ σ j).1 hj).trans_le hn
-  have he : (bitEncode es).length ≤ N * (2 * N + 1) :=
-    bounded_nat_list_encode_length_le es N (by simpa [es] using hm)
-      fun j hj => (List.mem_range.1 hj).trans_le hm
-  have hsn : P.length.size ≤ N := (Nat.size_le.mpr Nat.lt_two_pow_self).trans hn
-  have hsm : E.length.size ≤ N := (Nat.size_le.mpr Nat.lt_two_pow_self).trans hm
-  change (delimit (bitEncode P.length) ++ (delimit (bitEncode f) ++
-    (delimit (bitEncode E.length) ++ bitEncode es))).length ≤ 8 * (N + 1) ^ 2
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  nlinarith
+private theorem check_iff {i : PointSetEmbeddabilityInstance} {f : List ℕ} :
+    check (i, f) = true ↔ WellFormed i ∧ f.length = i.2.length ∧ Covers i.2.length f ∧
+      drawingCheck i f = true := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
+    and_assoc, Covers, iff_def, forall_and]
 
 /-- **PLANAR POINT-SET EMBEDDABILITY belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem pointSetEmbeddability_mem_NP :
     pointSetEmbeddabilityDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 8 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := PointSetEmbeddabilityInstance) x with
-  | none =>
-    simp only [pointSetEmbeddabilityDec, hx, Bool.false_eq_true, false_iff]
-    rintro ⟨w, -, hw⟩
-    obtain ⟨i, c, hi, -, -⟩ := verify_spec.1 hw
-    rw [hx] at hi
-    contradiction
-  | some i =>
-    simp only [pointSetEmbeddabilityDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, σ, hσ⟩
-      exact ⟨bitEncode (certificateOf i σ), by simpa using certificate_length hx σ,
-        verify_spec.2 ⟨i, _, hx, bitDecode_bitEncode _, check_complete hi hσ⟩⟩
-    · rintro ⟨w, -, hw⟩
-      obtain ⟨j, c, hj, -, hc⟩ := verify_spec.1 hw
-      rw [hx, Option.some.injEq] at hj
-      subst j
-      exact check_sound hc
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have c₂ := polyCanonical_prod cn cn
+  have d₂ := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod (polyCanonical_list c₂) (polyCanonical_list (polyCanonical_prod c₂ c₂)))
+    (polyDecodable_prod (polyDecodable_list d₂) (polyDecodable_list (polyDecodable_prod d₂ d₂)))
+    (polyCanonical_list cn) (polyDecodable_list dn)
+    (P := fun i => WellFormed i ∧ PointSetEmbeddabilityFeasible i) (fun x => ?_) polyRaw_check
+    (fun i f h => ?_) (Polynomial.X * (2 * Polynomial.X + 1)) fun i ⟨hi, σ, hσ⟩ => ?_
+  · unfold pointSetEmbeddabilityDec
+    cases bitDecode (α := PointSetEmbeddabilityInstance) x <;> simp
+  · obtain ⟨hi, hl, hf, hd⟩ := check_iff.1 h
+    obtain ⟨σ, hσ⟩ := equiv_of_cover hl hf
+    exact ⟨hi, σ, (drawingCheck_iff hi hσ).1 hd⟩
+  · have hf := covers_ofFn _ σ
+    refine ⟨_, check_iff.2 ⟨hi, List.length_ofFn, hf, (drawingCheck_iff hi fun j => ?_).2 hσ⟩, ?_⟩
+    · simp
+    · have hn : i.2.length ≤ (bitEncode i).length :=
+        (PolyRaw.length_le_encode_list i.2).trans (PolyRaw.length_encode_snd_le i)
+      refine (PolyRaw.length_encode_list_le _ (bitEncode i).length fun k hk => ?_).trans ?_
+      · rw [BinaryNatEncoding.length_bitEncode]
+        exact (Nat.size_le.2 Nat.lt_two_pow_self).trans (((hf k).1 hk).le.trans hn)
+      · simpa using Nat.mul_le_mul_right (2 * (bitEncode i).length + 1) hn
 
 end MetaMathlibExt.Complexity.NPComplete.PointSetEmbeddability

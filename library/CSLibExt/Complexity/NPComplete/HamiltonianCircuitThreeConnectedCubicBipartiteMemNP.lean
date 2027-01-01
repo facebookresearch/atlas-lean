@@ -9,13 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedCubicBipartiteDefs
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 
 /-!
 # Verifying a Hamiltonian circuit in a 3-connected cubic bipartite graph
@@ -225,26 +221,26 @@ private def Check (i : HamiltonianCycleUndirectedInstance) (c : Cert) : Prop :=
   3 < i.1 ∧ GraphColoring.Verification.ok i.1 2 i.2 c.1 = true ∧
     Permutation i.1 c.2 ∧ Circuit i.2 c.2 ∧ Chords i.2 c.2 ∧ Cubic i.2 c.2
 
-private theorem ordered_iff {p : Rows} (hb : ∀ r ∈ p, r.1 < n ∧ r.2 < n) :
-    Ordered n p ↔ (p.map Prod.fst).Pairwise (· < ·) := by
+private theorem ordered_iff_chain {p : Rows} (hb : ∀ r ∈ p, r.1 < n ∧ r.2 < n) :
+    Ordered n p ↔ ((p ++ [(n, 0)]).map Prod.fst).IsChain (· < ·) := by
   have rel (r s : Row) (hr : r ∈ p) : (r.1 = n ∨ r.1 < s.1) ↔ r.1 < s.1 := by
     have := (hb r hr).1
     omega
-  rw [Ordered, ← List.isChain_cons_append_singleton_iff_forall₂]
-  have iff : ((n, 0) :: p ++ [(n, 0)]).IsChain (fun r s : Row => r.1 = n ∨ r.1 < s.1) ↔
-      ((p ++ [(n, 0)]).map Prod.fst).IsChain (· < ·) := by
-    rw [List.isChain_map]
-    cases p with
-    | nil => simp
-    | cons r p =>
-      simp only [List.cons_append, List.isChain_cons_cons, true_or, true_and]
-      clear hb
-      induction p generalizing r with
-      | nil => simp [rel r (n, 0) (by simp)]
-      | cons s p ih =>
-        rw [List.cons_append, List.isChain_cons_cons, List.isChain_cons_cons, rel r s (by simp)]
-        exact and_congr_right' (ih s (fun u v hu => rel u v (by simp [hu])))
-  rw [iff, List.isChain_iff_pairwise, List.map_append, List.pairwise_append]
+  rw [Ordered, ← List.isChain_cons_append_singleton_iff_forall₂, List.isChain_map]
+  cases p with
+  | nil => simp
+  | cons r p =>
+    simp only [List.cons_append, List.isChain_cons_cons, true_or, true_and]
+    clear hb
+    induction p generalizing r with
+    | nil => simp [rel r (n, 0) (by simp)]
+    | cons s p ih =>
+      rw [List.cons_append, List.isChain_cons_cons, List.isChain_cons_cons, rel r s (by simp)]
+      exact and_congr_right' (ih s (fun u v hu => rel u v (by simp [hu])))
+
+private theorem ordered_iff {p : Rows} (hb : ∀ r ∈ p, r.1 < n ∧ r.2 < n) :
+    Ordered n p ↔ (p.map Prod.fst).Pairwise (· < ·) := by
+  rw [ordered_iff_chain hb, List.isChain_iff_pairwise, List.map_append, List.pairwise_append]
   simp only [List.map_singleton, List.pairwise_singleton, true_and, List.forall_mem_map,
     List.mem_singleton, forall_eq]
   exact and_iff_left (fun r hr => (hb r hr).1)
@@ -403,297 +399,137 @@ A test need only be correct when its environment decodes, but its machine must r
 polynomial time on *all* bit strings. A nested loop extends the environment with one row.
 -/
 
-open FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-private abbrev Bits := List Bool
+open FrameLoop StreamScan DecodedInputTests
 
 section Tests
 
-variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
+variable {A : Type} [BitstringEncoding A]
 
-private def Reads (v : A → B) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → bitDecode (g s) = some (v a)
-
-private def Tests (P : A → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → (g s = true ↔ P a)
-
-private theorem Reads.input : Reads (fun a : A => a) :=
-  ⟨id, ⟨Turing.idComputableInPolyTime _⟩, fun _ _ h => h⟩
-
-private theorem Reads.const (b : B) : Reads (fun _ : A => b) :=
-  ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode _⟩
-
-private theorem Reads.left {v : A → B × C} (h : Reads v) : Reads (fun a => (v a).1) := by
-  obtain ⟨g, hg, h⟩ := h
-  exact ⟨_, hg.comp polyFirstFrame, fun s a hs => (decode_pair_fields (h s a hs)).1⟩
-
-private theorem Reads.right {v : A → B × C} (h : Reads v) : Reads (fun a => (v a).2) := by
-  obtain ⟨g, hg, h⟩ := h
-  exact ⟨_, hg.comp polyAfterFrame, fun s a hs => (decode_pair_fields (h s a hs)).2⟩
-
-private theorem Reads.weaken {v : A → B} (h : Reads v) : Reads (fun a : A × Row => v a.1) := by
-  obtain ⟨g, hg, h⟩ := h
-  exact ⟨_, polyFirstFrame.comp hg, fun s a hs => h _ _ (decode_pair_fields hs).1⟩
-
-private theorem Reads.lt {v w : A → ℕ} (hv : Reads v) (hw : Reads w) :
-    Tests (fun a => v a < w a) := by
-  obtain ⟨g, hg, hv⟩ := hv
-  obtain ⟨k, hk, hw⟩ := hw
-  refine ⟨_, polyNatLt hg hk, fun s a hs => ?_⟩
-  simp only [Option.some.inj (hv s a hs), Option.some.inj (hw s a hs), decide_eq_true_eq]
-
-private theorem Reads.eq {v w : A → ℕ} (hv : Reads v) (hw : Reads w) :
-    Tests (fun a => v a = w a) := by
-  obtain ⟨g, hg, hv⟩ := hv
-  obtain ⟨k, hk, hw⟩ := hw
-  refine ⟨_, polyNatEq hg hk, fun s a hs => ?_⟩
-  simp only [Option.some.inj (hv s a hs), Option.some.inj (hw s a hs), decide_eq_true_eq]
-
-variable {P Q : A → Prop}
-
-private theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests (fun a => P a ∧ Q a) := by
-  obtain ⟨g, hg, hp⟩ := hp
-  obtain ⟨k, hk, hq⟩ := hq
-  refine ⟨_, combine Bool.and hg hk, fun s a hs => ?_⟩
-  rw [Bool.and_eq_true, hp s a hs, hq s a hs]
-
-private theorem Tests.not (hp : Tests P) : Tests (fun a => ¬ P a) := by
-  obtain ⟨g, hg, hp⟩ := hp
-  refine ⟨_, polyNotB hg, fun s a hs => ?_⟩
-  simp [← hp s a hs]
-
-private theorem Tests.or (hp : Tests P) (hq : Tests Q) : Tests (fun a => P a ∨ Q a) := by
-  obtain ⟨g, hg, hp⟩ := hp
-  obtain ⟨k, hk, hq⟩ := hq
-  refine ⟨_, combine Bool.or hg hk, fun s a hs => ?_⟩
-  rw [Bool.or_eq_true, hp s a hs, hq s a hs]
-
-private theorem Tests.imp (hp : Tests P) (hq : Tests Q) : Tests (fun a => P a → Q a) := by
-  simpa only [← imp_iff_not_or] using hp.not.or hq
-
-private theorem Tests.iff (hp : Tests P) (hq : Tests Q) : Tests (fun a => P a ↔ Q a) := by
-  simpa only [iff_iff_implies_and_implies] using (hp.imp hq).and (hq.imp hp)
-
-private theorem pair_decode {s t : Bits} {a : A} {b : B}
-    (hs : bitDecode s = some a) (ht : bitDecode t = some b) :
-    bitDecode (delimit s ++ t) = some (a, b) := by
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  simp [hs, ht]
-
-private theorem Reads.all {xs : A → Rows} {p : A → Row → Prop} (hx : Reads xs)
-    (hp : Tests (fun a : A × Row => p a.1 a.2)) : Tests (fun a => ∀ r ∈ xs a, p a r) := by
-  classical
-  obtain ⟨g, hg, hx⟩ := hx
-  obtain ⟨k, hk, hp⟩ := hp
-  let loop (s t : Bits) := k (delimit s ++ t)
-  have hl : IsPolyTime (fun s => loop (firstFrame s) (afterFrame s)) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hk
-  have hi : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime _⟩
-  refine ⟨_, polyAllF (P := loop) hl hi hg, fun s a hs => ?_⟩
-  rw [allF_decode (Q := fun r => decide (p a r)) (hx s a hs) (fun t r ht => ?_),
-    List.all_eq_true]
-  · simp
-  · rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact hp _ _ (pair_decode hs ht)
-
-private theorem Reads.someRow {xs : A → Rows} {p : A → Row → Prop} (hx : Reads xs)
-    (hp : Tests (fun a : A × Row => p a.1 a.2)) : Tests (fun a => ∃ r ∈ xs a, p a r) := by
-  simpa only [not_forall, exists_prop, not_not] using (hx.all (p := fun a r => ¬p a r) hp.not).not
-
-private theorem Reads.count {m : A → ℕ} {p : A → Rows} (hm : Reads m) (hp : Reads p) :
-    Tests (fun a => (p a).length = m a) := by
-  obtain ⟨g, hg, hm⟩ := hm
-  obtain ⟨k, hk, hp⟩ := hp
-  refine ⟨_, polyFrameCountEq hg hk, fun s a hs => ?_⟩
-  rw [frameCountEq_decode (hp s a hs), Option.some.inj (hm s a hs), decide_eq_true_eq]
-
-/-- The two lists for the lockstep comparison are obtained by adding the same delimiter-framed
-row on opposite ends; the original row encodings need not be canonical. -/
-private theorem bookends {p : Rows} {r : Row} {xs t : Bits}
-    (hx : bitDecode xs = some p) (ht : bitDecode t = some r) :
-    bitDecode (delimit t ++ xs) = some (r :: p) ∧
-      bitDecode (xs ++ delimit t) = some (p ++ [r]) := by
-  obtain ⟨bs, hb, hd⟩ := Option.bind_eq_some_iff.mp hx
-  have dec (u : List Bits) (l : Rows) (h : List.Forall₂ (fun b a => bitDecode b = some a) u l) :
-      bitDecode (u.map delimit).flatten = some l := by
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    exact List.mapM_eq_some_iff_forall₂.mpr h
-  rw [blocks_decode_sound hb]
-  have h := List.mapM_eq_some_iff_forall₂.mp hd
-  constructor
-  · exact dec (t :: bs) _ (.cons ht h)
-  · simpa using dec (bs ++ [t]) _ (List.rel_append h (.cons ht .nil))
-
-private theorem Reads.ordered {m : A → ℕ} {p : A → Rows} (hm : Reads m) (hp : Reads p) :
-    Tests (fun a => Ordered (m a) (p a)) := by
-  obtain ⟨g, hg, hm⟩ := hm
-  obtain ⟨k, hk, hp⟩ := hp
-  let cmp (d x y : Bits) := decide (decodeNat (firstFrame x) = decodeNat d) ||
-    decide (decodeNat (firstFrame x) < decodeNat (firstFrame y))
-  have hcmp : IsPolyTime (fun s => cmp (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s))) := by
-    have hx := (polyAfterFrame.comp polyFirstFrame).comp polyFirstFrame
-    exact combine Bool.or (polyNatEq hx polyFirstFrame)
-      (polyNatLt hx ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame))
-  have hd := polyPack hg (polyConst (bitEncode (0 : ℕ)))
-  refine ⟨_, polyAll2 (P := cmp) hcmp hg (polyPack hd hk) (polyAppend hk (hd.comp polyDelimit)),
-    fun s a hs => ?_⟩
-  obtain ⟨h₁, h₂⟩ := bookends (hp s a hs) (pair_decode (hm s a hs) (bitDecode_bitEncode (0 : ℕ)))
-  dsimp only [Function.comp_apply]
-  rw [all2_decode (Q := fun r t : Row => decide (r.1 = m a ∨ r.1 < t.1)) h₁ h₂
-    (fun x y r t hx hy => ?_), Ordered, List.forall₂_iff_zip]
-  · simp [List.all_eq_true]
-  · simp only [cmp, Option.some.inj (decode_pair_fields hx).1,
-      Option.some.inj (decode_pair_fields hy).1, Option.some.inj (hm s a hs), Bool.decide_or]
-
-private theorem Reads.colours {m : A → ℕ} {es cs : A → Rows} (hm : Reads m) (he : Reads es)
+private theorem Checks.colours {m : A → ℕ} {es cs : A → Rows} (hm : Reads m) (he : Reads es)
     (hc : Reads cs) :
-    Tests (fun a => GraphColoring.Verification.ok (m a) 2 (es a) (cs a) = true) := by
-  obtain ⟨g, hg, hm⟩ := hm
-  obtain ⟨k, hk, he⟩ := he
-  obtain ⟨l, hl, hc⟩ := hc
-  have h := polyPair (polyPack hg (polyPack hk (polyConst (bitEncode (2 : ℕ))))) hl
-  refine ⟨_, h.comp GraphColoring.Verification.isPolyTime_gcCheck, fun s a hs => ?_⟩
-  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck,
-    pair_decode (hm s a hs) (pair_decode (he s a hs) (bitDecode_bitEncode (2 : ℕ))), hc s a hs]
+    Checks (fun a => GraphColoring.Verification.ok (m a) 2 (es a) (cs a) = true) := by
+  obtain ⟨_, hi, ei⟩ := hm.pair (he.pair (Reads.const (2 : ℕ)))
+  obtain ⟨_, hw, ew⟩ := hc
+  refine ⟨_, (polyPair hi hw).comp GraphColoring.Verification.isPolyTime_gcCheck, fun h => ?_⟩
+  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, ei h, ew h]
 
-private theorem Reads.edge {es : A → Rows} {r t : A → Row} (he : Reads es) (hr : Reads r)
-    (ht : Reads t) : Tests (fun a => Edge (es a) (r a) (t a)) := by
-  unfold Edge
-  refine (hr.right.eq ht.right).not.and ?_
-  apply he.someRow
-  have e : Reads (fun a : A × Row => a.2) := Reads.input.right
-  exact ((e.left.eq hr.weaken.right).and (e.right.eq ht.weaken.right)).or
-    ((e.left.eq ht.weaken.right).and (e.right.eq hr.weaken.right))
+private theorem Checks.tourEdge {es : A → Rows} {r t : A → Row} (he : Reads es) (hr : Reads r)
+    (ht : Reads t) : Checks (fun a => Edge (es a) (r a) (t a)) := by
+  simpa [Edge, joins, ← Prod.ext_iff, and_or_left, exists_or] using Checks.joins he hr.snd ht.snd
 
-private theorem Reads.permutation {m : A → ℕ} {p : A → Rows} (hm : Reads m) (hp : Reads p) :
-    Tests (fun a => Permutation (m a) (p a)) := by
+private theorem Checks.permutation {m : A → ℕ} {p : A → Rows} (hm : Reads m) (hp : Reads p) :
+    Checks (fun a => Permutation (m a) (p a)) := by
   unfold Permutation
-  refine (hm.count hp).and ((hm.ordered hp).and (Tests.and ?_ ?_))
-  · apply hp.all
-    have r : Reads (fun a : A × Row => a.2) := Reads.input.right
-    exact (r.left.lt hm.weaken).and (r.right.lt hm.weaken)
-  · apply hp.all
-    apply hp.weaken.all
-    have x : Reads (fun a : (A × Row) × Row => a.1.2) := Reads.input.left.right
-    have y : Reads (fun a : (A × Row) × Row => a.2) := Reads.input.right
-    exact (x.right.eq y.right).imp (x.left.eq y.left)
+  apply Checks.and (Checks.lengthEq hp hm)
+  have hb : Checks (fun a => ∀ r ∈ p a, r.1 < m a ∧ r.2 < m a) := by
+    apply Checks.all hp
+    exact (Checks.lt Reads.self.snd.fst hm.lift).and (Checks.lt Reads.self.snd.snd hm.lift)
+  -- The shared order check rejects the empty list. Otherwise the endpoint bounds
+  -- rule out the sentinel among the rows, so it suffices to compare successive keys.
+  have ho := (Checks.lengthEq hp (Reads.const 0)).or (Checks.ordered (d := (0 : ℕ)) hp hm)
+  simp only [← and_assoc]
+  apply Checks.and
+  · convert ho.and hb using 1
+    funext a
+    apply propext
+    refine and_congr_left fun h => ?_
+    rw [ordered_iff_chain h, List.isChain_map]
+    cases p a with
+    | nil => simp
+    | cons r l =>
+      rw [List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
+      simp only [List.length_cons, Nat.succ_ne_zero, false_or]
+      change _ ↔ (_ && _) = true
+      simp
+  · apply Checks.all hp
+    apply Checks.all hp.lift
+    exact (Checks.eq Reads.self.fst.snd.snd Reads.self.snd.snd).imp
+      (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst)
 
 variable {edges p : A → Rows}
 
-private theorem Reads.circuit (he : Reads edges) (hp : Reads p) :
-    Tests (fun a => Circuit (edges a) (p a)) := by
+private theorem Checks.circuit (he : Reads edges) (hp : Reads p) :
+    Checks (fun a => Circuit (edges a) (p a)) := by
   unfold Circuit
-  apply hp.all
-  apply hp.weaken.all
-  have r : Reads (fun a : (A × Row) × Row => a.1.2) := Reads.input.left.right
-  have s : Reads (fun a : (A × Row) × Row => a.2) := Reads.input.right
-  have t : Reads (fun a : ((A × Row) × Row) × Row => a.2) := Reads.input.right
-  refine Tests.imp (Tests.or ((r.left.lt s.left).and (Tests.not ?_))
-    ((s.left.eq (Reads.const 0)).and (Tests.not ?_))) (he.weaken.weaken.edge r s)
-  · apply hp.weaken.weaken.someRow
-    exact (r.weaken.left.lt t.left).and (t.left.lt s.weaken.left)
-  · apply hp.weaken.weaken.someRow
-    exact r.weaken.left.lt t.left
+  apply Checks.all hp
+  apply Checks.all hp.lift
+  have r : Reads (fun a : (A × Row) × Row => a.1.2) := Reads.self.fst.snd
+  have s : Reads (fun a : (A × Row) × Row => a.2) := Reads.self.snd
+  have t : Reads (fun a : ((A × Row) × Row) × Row => a.2) := Reads.self.snd
+  refine Checks.imp (Checks.or ((Checks.lt r.fst s.fst).and (Checks.not ?_))
+    ((Checks.eq s.fst (Reads.const 0)).and (Checks.not ?_))) (Checks.tourEdge he.lift.lift r s)
+  · apply Checks.any hp.lift.lift
+    exact (Checks.lt r.fst.lift t.fst).and (Checks.lt t.fst s.fst.lift)
+  · apply Checks.any hp.lift.lift
+    exact Checks.lt r.fst.lift t.fst
 
-private theorem Reads.chords (he : Reads edges) (hp : Reads p) :
-    Tests (fun a => Chords (edges a) (p a)) := by
+private theorem Checks.chords (he : Reads edges) (hp : Reads p) :
+    Checks (fun a => Chords (edges a) (p a)) := by
   unfold Chords
-  apply hp.all
-  apply hp.weaken.all
-  have i : Reads (fun a : (A × Row) × Row => a.1.2.1) := Reads.input.left.right.left
-  have j : Reads (fun a : (A × Row) × Row => a.2.1) := Reads.input.right.left
-  have x : Reads (fun a : ((A × Row) × Row) × Row => a.2) := Reads.input.right
-  have y : Reads (fun a : (((A × Row) × Row) × Row) × Row => a.2) := Reads.input.right
-  refine (i.lt j).imp (Tests.imp ?_ (Tests.imp ?_ ?_))
-  · apply hp.weaken.weaken.someRow
-    exact (i.weaken.lt x.left).and (x.left.lt j.weaken)
-  · apply hp.weaken.weaken.someRow
-    exact (x.left.lt i.weaken).or (j.weaken.lt x.left)
-  · apply hp.weaken.weaken.someRow
-    apply hp.weaken.weaken.weaken.someRow
-    exact ((i.weaken.weaken.lt x.weaken.left).and (x.weaken.left.lt j.weaken.weaken)).and
-      (((y.left.lt i.weaken.weaken).or (j.weaken.weaken.lt y.left)).and
-        (he.weaken.weaken.weaken.weaken.edge x.weaken y))
+  apply Checks.all hp
+  apply Checks.all hp.lift
+  have i : Reads (fun a : (A × Row) × Row => a.1.2.1) := Reads.self.fst.snd.fst
+  have j : Reads (fun a : (A × Row) × Row => a.2.1) := Reads.self.snd.fst
+  have x : Reads (fun a : ((A × Row) × Row) × Row => a.2) := Reads.self.snd
+  have y : Reads (fun a : (((A × Row) × Row) × Row) × Row => a.2) := Reads.self.snd
+  refine (Checks.lt i j).imp (Checks.imp ?_ (Checks.imp ?_ ?_))
+  · apply Checks.any hp.lift.lift
+    exact (Checks.lt i.lift x.fst).and (Checks.lt x.fst j.lift)
+  · apply Checks.any hp.lift.lift
+    exact (Checks.lt x.fst i.lift).or (Checks.lt j.lift x.fst)
+  · apply Checks.any hp.lift.lift
+    apply Checks.any hp.lift.lift.lift
+    exact ((Checks.lt i.lift.lift x.fst.lift).and (Checks.lt x.fst.lift j.lift.lift)).and
+      (((Checks.lt y.fst i.lift.lift).or (Checks.lt j.lift.lift y.fst)).and
+        (Checks.tourEdge he.lift.lift.lift.lift x.lift y))
 
-private theorem Reads.cubic (he : Reads edges) (hp : Reads p) :
-    Tests (fun a => Cubic (edges a) (p a)) := by
+private theorem Checks.cubic (he : Reads edges) (hp : Reads p) :
+    Checks (fun a => Cubic (edges a) (p a)) := by
   unfold Cubic
-  apply hp.all
-  apply hp.weaken.someRow
-  apply hp.weaken.weaken.someRow
-  apply hp.weaken.weaken.weaken.someRow
-  have r : Reads (fun a : A × Row => a.2) := Reads.input.right
-  have x : Reads (fun a : (A × Row) × Row => a.2.2) := Reads.input.right.right
-  have y : Reads (fun a : ((A × Row) × Row) × Row => a.2.2) := Reads.input.right.right
-  have z : Reads (fun a : (((A × Row) × Row) × Row) × Row => a.2.2) := Reads.input.right.right
-  have s : Reads (fun a : ((((A × Row) × Row) × Row) × Row) × Row => a.2) := Reads.input.right
-  refine (x.weaken.weaken.eq y.weaken).not.and ((x.weaken.weaken.eq z).not.and
-    ((y.weaken.eq z).not.and ?_))
-  apply hp.weaken.weaken.weaken.weaken.all
-  exact (he.weaken.weaken.weaken.weaken.weaken.edge r.weaken.weaken.weaken.weaken s).iff
-    ((s.right.eq x.weaken.weaken.weaken).or
-      ((s.right.eq y.weaken.weaken).or (s.right.eq z.weaken)))
+  apply Checks.all hp
+  apply Checks.any hp.lift
+  apply Checks.any hp.lift.lift
+  apply Checks.any hp.lift.lift.lift
+  have r : Reads (fun a : A × Row => a.2) := Reads.self.snd
+  have x : Reads (fun a : (A × Row) × Row => a.2.2) := Reads.self.snd.snd
+  have y : Reads (fun a : ((A × Row) × Row) × Row => a.2.2) := Reads.self.snd.snd
+  have z : Reads (fun a : (((A × Row) × Row) × Row) × Row => a.2.2) := Reads.self.snd.snd
+  have s : Reads (fun a : ((((A × Row) × Row) × Row) × Row) × Row => a.2) := Reads.self.snd
+  apply Checks.and (Checks.eq x.lift.lift y.lift).not
+  apply Checks.and (Checks.eq x.lift.lift z).not
+  apply Checks.and (Checks.eq y.lift z).not
+  apply Checks.all hp.lift.lift.lift.lift
+  have edge := Checks.tourEdge he.lift.lift.lift.lift.lift r.lift.lift.lift.lift s
+  have neighbour := (Checks.eq s.snd x.lift.lift.lift).or
+    ((Checks.eq s.snd y.lift.lift).or (Checks.eq s.snd z.lift))
+  simpa only [iff_iff_implies_and_implies] using (edge.imp neighbour).and (neighbour.imp edge)
 
 end Tests
 
-private theorem tests_check : Tests (fun a : HamiltonianCycleUndirectedInstance × Cert =>
+private theorem tests_check : Checks (fun a : HamiltonianCycleUndirectedInstance × Cert =>
     Check a.1 a.2) := by
-  have h : Reads (fun a : HamiltonianCycleUndirectedInstance × Cert => a) := Reads.input
-  have m := h.left.left
-  have e := h.left.right
-  have p := h.right.right
-  exact ((Reads.const 3).lt m).and ((m.colours e h.right.left).and
-    ((m.permutation p).and ((e.circuit p).and ((e.chords p).and (e.cubic p)))))
+  have h := Reads.self (α := HamiltonianCycleUndirectedInstance × Cert)
+  have m := h.fst.fst
+  have e := h.fst.snd
+  have p := h.snd.snd
+  exact (Checks.lt (Reads.const 3) m).and <| (Checks.colours m e h.snd.fst).and <|
+    (Checks.permutation m p).and <| (Checks.circuit e p).and <|
+    (Checks.chords e p).and (Checks.cubic e p)
 
 /-- **HAMILTONIAN CIRCUIT on 3-connected cubic bipartite graphs belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitThreeConnectedCubicBipartite_mem_NP :
     hamiltonianCircuitThreeConnectedCubicBipartiteDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨test, ht, spec⟩ := tests_check
-  let run (s : Bits) := (bitDecode (α := HamiltonianCycleUndirectedInstance × Cert) s).isSome &&
-    test s
-  let verify (q : Bits × Bits) := run (delimit q.1 ++ q.2)
-  have poly : IsPolyTime verify := by
-    have rows := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-    have data := polyDecodable_prod (polyDecodable_prod polyDecodable_nat rows)
-      (polyDecodable_prod rows rows)
-    have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-    have pack := polyPack (polyFirstFrame.comp unframe) (polyAfterFrame.comp unframe)
-    refine polyFromRaw (combine Bool.and (data _ pack) (pack.comp ht)) ?_
-    rintro ⟨x, w⟩
-    have h : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [h, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode, verify, run]
-  have accepted (x w : Bits) : verify (x, w) = true ↔
-      ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Check i c := by
-    unfold verify run
-    rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-      Option.bind_some]
-    cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-    | none => simp
-    | some i =>
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp
-      | some c => simpa using spec _ _ (pair_decode hx hw)
-  refine ⟨Polynomial.C 60 * (Polynomial.X + 1) ^ 2, verify, poly, fun x => ?_⟩
-  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-  | none => simp [hamiltonianCircuitThreeConnectedCubicBipartiteDec, hx, accepted]
-  | some i =>
-    simp only [hamiltonianCircuitThreeConnectedCubicBipartiteDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := check_complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hl,
-        (accepted _ _).mpr ⟨i, c, hx, bitDecode_bitEncode _, hc⟩⟩
-    · rintro ⟨w, -, hv⟩
-      obtain ⟨j, c, hj, -, hc⟩ := (accepted _ _).mp hv
-      have := Option.some.inj (hj.symm.trans hx)
-      subst j
-      exact check_sound hc
+  have rows := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have input := polyDecodable_prod polyDecodable_nat rows
+  have cert := polyDecodable_prod rows rows
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+    (check := Check) input cert (Polynomial.C 60 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
+    tests_check (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
+      simp [hamiltonianCircuitThreeConnectedCubicBipartiteDec, hx]
+  · obtain ⟨c, hc, hl⟩ := check_complete hx hg.1 hg.2
+    exact ⟨c, hc, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedCubicBipartite

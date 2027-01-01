@@ -20,9 +20,10 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.PerfectClosure
 import Mathlib.LinearAlgebra.SModEq.Pow
 import Mathlib.Logic.Equiv.Fintype
-import Mathlib.RingTheory.AdicCompletion.Topology
 import Mathlib.RingTheory.Finiteness.Prod
 import Mathlib.RingTheory.Ideal.Quotient.Operations
+import Mathlib.RingTheory.Jacobson.Ideal
+import Mathlib.RingTheory.KrullDimension.Basic
 import Mathlib.RingTheory.LocalRing.RingHom.Basic
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.Nilpotent.Basic
@@ -183,30 +184,25 @@ private theorem wittEquiv_eq_map (e : W ≃+* W) (a : W) :
     change WittVector.constantCoeff (e b - g b) = 0
     rw [map_sub, sub_eq_zero]
     exact (residue_eq e b).symm
-  have ht (b : F) : e (WittVector.teichmuller 2 b) = g (WittVector.teichmuller 2 b) := by
-    apply (IsHausdorff.eq_iff_smodEq (I := twoIdeal)).mpr
-    intro n
-    rw [smul_eq_mul, Ideal.mul_top]
-    obtain ⟨c, hc⟩ : ∃ c : F, c ^ 2 ^ n = b :=
-      ⟨_, iterate_frobeniusEquiv_symm_pow_p_pow F 2 b n⟩
-    rw [← hc, map_pow, map_pow, map_pow]
-    have hp : ((2 : ℕ) : W) ∈ twoIdeal := Ideal.subset_span (by simp)
-    exact ((h0 (WittVector.teichmuller 2 c)).pow_pow_add_one hp n).mono
-      (Ideal.pow_le_pow_right (by omega))
   apply (IsHausdorff.eq_iff_smodEq (I := twoIdeal)).mpr
   intro n
   rw [smul_eq_mul, Ideal.mul_top]
   apply SModEq.idealQuotientMk.mpr
   let q := Ideal.Quotient.mk (twoIdeal ^ n)
+  have hp : ((2 : ℕ) : W) ∈ twoIdeal := Ideal.subset_span (by simp)
   have hnil : IsNilpotent ((2 : ℕ) : W ⧸ twoIdeal ^ n) := by
     refine ⟨n, ?_⟩
-    rw [← map_natCast q 2]
-    rw [← map_pow]
-    apply Ideal.Quotient.eq_zero_iff_mem.mpr
-    exact Ideal.pow_mem_pow (Ideal.subset_span (by simp)) n
-  have := WittVector.eq_of_apply_teichmuller_eq (p := 2) (q.comp e.toRingHom) (q.comp g)
-    hnil (fun b ↦ congrArg q (ht b))
-  exact DFunLike.congr_fun this a
+    rw [← map_natCast q 2, ← map_pow]
+    exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.pow_mem_pow hp n)
+  have ht (b : F) : q (e (WittVector.teichmuller 2 b)) = q (g (WittVector.teichmuller 2 b)) := by
+    obtain ⟨c, rfl⟩ : ∃ c : F, c ^ 2 ^ n = b :=
+      ⟨_, iterate_frobeniusEquiv_symm_pow_p_pow F 2 b n⟩
+    rw [map_pow, map_pow e, map_pow g]
+    apply SModEq.idealQuotientMk.mp
+    exact ((h0 (WittVector.teichmuller 2 c)).pow_pow_add_one hp n).mono
+      (Ideal.pow_le_pow_right n.le_succ)
+  exact DFunLike.congr_fun
+    (WittVector.eq_of_apply_teichmuller_eq (p := 2) (q.comp e.toRingHom) (q.comp g) hnil ht) a
 
 private noncomputable def allCoords : W := WittVector.mk 2 y
 private noncomputable def evenCoords : W := WittVector.mk 2 (fun i ↦ y (2 * i))
@@ -304,31 +300,23 @@ private theorem mul_soc (a : R) (z : EncodingRing a) (w : R × R) :
     · change z.fst • w + (0 : R) • z.snd.2 + form a z.snd.1 0 = z.fst • w
       simp [form]
 
-private theorem nil_rad (a : R) (v : Axes R) (w : R × R) : IsNilpotent (nilElem a v w) := by
+/-- An element of `EncodingRing a` whose first coordinate `z.fst` is zero is nilpotent.
+The base `R` is any commutative ring. -/
+private theorem nil_of_fst (a : R) (z : EncodingRing a) (h : z.fst = 0) : IsNilpotent z := by
+  have hz : z = nilElem a z.snd.1 z.snd.2 := Unitization.ext h rfl
   refine ⟨3, ?_⟩
-  rw [pow_succ, sq, rad_mul, rad_mul]
+  rw [hz, pow_succ, sq, rad_mul, rad_mul]
   simp [form, nilElem]
   rfl
 
-private theorem nil_iff [IsDomain R] (a : R) (z : EncodingRing a) : IsNilpotent z ↔ z.fst = 0 := by
-  refine ⟨fun h ↦ isNilpotent_iff_eq_zero.mp (h.map (proj a)), fun h ↦ ?_⟩
-  have hz : z = nilElem a z.snd.1 z.snd.2 := Unitization.ext h rfl
-  rw [hz]
-  exact nil_rad ..
-
-private theorem unit_of_fst (a : R) (z : EncodingRing a) (h : IsUnit z.fst) : IsUnit z := by
-  have hz : z = scalar a z.fst + nilElem a z.snd.1 z.snd.2 := by
-    apply Unitization.ext
-    · simp [scalar, nilElem]
-    · change z.snd = (0 : NilPart a) + z.snd
-      simp
-  rw [hz]
-  exact (nil_rad ..).isUnit_add_left_of_commute (h.map (scalar a)) (.all ..)
+private theorem nil_iff [IsDomain R] (a : R) (z : EncodingRing a) : IsNilpotent z ↔ z.fst = 0 :=
+  ⟨fun h ↦ isNilpotent_iff_eq_zero.mp (h.map (proj a)), nil_of_fst a z⟩
 
 private instance instLocalEncodingRing [IsLocalRing R] (a : R) : IsLocalRing (EncodingRing a) :=
-  IsLocalRing.of_isUnit_or_isUnit_of_isUnit_add fun {x y} h ↦
-    (IsLocalRing.isUnit_or_isUnit_of_isUnit_add (h.map (proj a))).imp (unit_of_fst a x)
-      (unit_of_fst a y)
+  have : IsLocalHom (proj a) :=
+    (RingHom.isLocalHom_iff_ker_le_jacobson fun r ↦ ⟨scalar a r, rfl⟩).mpr
+      fun z hz ↦ nilradical_le_jacobson _ (nil_of_fst a z hz)
+  (proj a).domain_isLocalRing
 
 private instance instFiniteEncodingRing (a : R) : Module.Finite R (EncodingRing a) := by
   have : Module.Finite R (NilPart a) := inferInstanceAs (Module.Finite R (Axes R × R × R))
@@ -509,10 +497,6 @@ private theorem map_square [IsDomain R] (hp : (2 : R) ≠ 0) (hpu : ¬ IsUnit (2
   obtain rfl : i = j := Fin.ext (le_antisymm ((hh _).mp le_rfl) ((hh _).mpr le_rfl))
   exact ⟨u * u, hu.mul hu, hs⟩
 
-private theorem scalar_mul_rad (a r : R) (v : Axes R) (w : R × R) :
-    scalar a r * nilElem a v w = nilElem a (r • v) (r • w) :=
-  Unitization.inl_mul_inr (A := NilPart a) r ((v, w) : NilPart a)
-
 private theorem cancel_two_pow [IsDomain R] (hp : (2 : R) ≠ 0) (a : R) (n : ℕ)
     {z z' : EncodingRing a} (h : (2 : EncodingRing a) ^ n * z = (2 : EncodingRing a) ^ n * z') :
     z = z' := by
@@ -535,7 +519,8 @@ private theorem map_direction [IsDomain R] (hp : (2 : R) ≠ 0) (hpu : ¬ IsUnit
   refine ⟨t, ht, cancel_two_pow hp b i.val ?_⟩
   have H (c : R) (w : R × R) :
       (2 : EncodingRing c) ^ i.val * nilElem c 0 w = nilElem c 0 ((2 : R) ^ i.val • w) := by
-    rw [two_pow_scalar, scalar_mul_rad, smul_zero]
+    rw [two_pow_scalar, mul_soc]
+    rfl
   calc
     _ = e ((2 : EncodingRing a) ^ i.val * nilElem a 0 (direction a i)) := by
       rw [map_mul, map_pow, map_ofNat]
@@ -549,41 +534,24 @@ private theorem redPerm_apply_parameter [IsDomain R] (hp : (2 : R) ≠ 0) (hpu :
     {a b : R} (hb : b ≠ 0) (hb' : b ≠ 1) (e : EncodingRing a ≃+* EncodingRing b) :
     redPerm e a = b := by
   choose t ht h using map_direction hp hpu hb hb' e
-  let p (c : R) := nilElem c 0 (1, 0)
-  let q (c : R) := nilElem c 0 (0, 1)
-  have h0 : e (p a) = nilElem b 0 (t 0, 0) := by simpa [direction, p] using h 0
-  have h1 : e (q a) = nilElem b 0 (0, t 1) := by simpa [direction, q] using h 1
-  have sum_pair (v w : R × R) : nilElem b 0 v + nilElem b 0 w = nilElem b 0 (v+w) := by
-    apply Unitization.ext
-    · exact add_zero _
-    · exact Prod.ext (zero_add _) rfl
-  have split (c d : R) : nilElem c 0 (1, d) = p c + scalar c d * q c := by
+  have split (r : R) : nilElem a 0 (1, r) =
+      nilElem a 0 (direction a 0) + scalar a r * nilElem a 0 (direction a 1) := by
     rw [mul_soc]
-    apply Unitization.ext
-    · exact (add_zero _).symm
-    · apply Prod.ext
-      · exact (zero_add _).symm
-      · change (1, d) = (1, 0) + d • ((0, 1) : R × R)
-        simp
+    refine Unitization.ext (add_zero _).symm (Prod.ext (zero_add _).symm ?_)
+    change (1, r) = ((1, 0) : R × R) + r • ((0, 1) : R × R)
+    simp
   have compare (i : Fin 4) (r s : R) (hr : direction a i = (1, r)) (hs : direction b i = (1, s)) :
-      (t 0, redHom e r * t 1) = (t i, t i * s) := by
+      t 0 = t i ∧ redHom e r * t 1 = t i * s := by
     have H := h i
-    rw [hr, hs, split, map_add, map_mul, h0, h1, mul_soc, sum_pair] at H
+    rw [hr, hs, split, map_add, map_mul, h 0, h 1, mul_soc] at H
     have := congrArg planePart H
-    change ((t 0, 0) + (e (scalar a r)).fst • ((0, t 1) : R × R)) =
-      t i • (1, s) at this
-    simpa [redHom, proj, Prod.smul_mk] using this
-  have h2 := compare 2 1 1 rfl rfl
-  have h3 := compare 3 a b rfl rfl
-  have heq : t 0 = t 1 := by
-    calc
-      _ = t 2 := congrArg Prod.fst h2
-      _ = t 1 := by simpa using (congrArg Prod.snd h2).symm
-  have hz : redHom e a * t 1 = b * t 1 := by
-    calc
-      _ = t 3 * b := congrArg Prod.snd h3
-      _ = _ := by rw [← (show t 0 = t 3 from congrArg Prod.fst h3), heq, mul_comm]
-  exact mul_right_cancel₀ (ht 1).ne_zero hz
+    change t 0 • ((1, 0) : R × R) + redHom e r • t 1 • ((0, 1) : R × R) = t i • (1, s) at this
+    simpa using this
+  obtain ⟨h02, h12⟩ := compare 2 1 1 rfl rfl
+  obtain ⟨h03, h13⟩ := compare 3 a b rfl rfl
+  rw [map_one, one_mul, mul_one, ← h02] at h12
+  rw [← h03, ← h12, mul_comm (t 1)] at h13
+  exact mul_right_cancel₀ (ht 1).ne_zero h13
 
 variable {S : Type*} [CommRing S]
 
@@ -604,21 +572,10 @@ private theorem map_form (f : R →+* S) (a : R) (v w : Axes R) :
 private def mapEncoding {a : R} {b : S} (f : R →+* S) (h : f a = b) :
     EncodingRing a →+* EncodingRing b where
   toFun z := Unitization.mk (f z.fst, (f ∘ axisPart z, f.prodMap f (planePart z)))
-  map_one' := by
-    apply Unitization.ext (map_one f)
-    apply Prod.ext
-    · exact funext fun _ ↦ map_zero f
-    · exact map_zero _
-  map_zero' := by
-    apply Unitization.ext (map_zero f)
-    apply Prod.ext
-    · exact funext fun _ ↦ map_zero f
-    · exact map_zero _
-  map_add' z z' := by
-    apply Unitization.ext (map_add f ..)
-    apply Prod.ext
-    · exact funext fun _ ↦ map_add f ..
-    · exact map_add _ ..
+  map_one' := Unitization.ext (map_one f) (Prod.ext (funext fun _ ↦ map_zero f) (map_zero _))
+  map_zero' := Unitization.ext (map_zero f) (Prod.ext (funext fun _ ↦ map_zero f) (map_zero _))
+  map_add' _ _ := Unitization.ext (map_add f ..)
+    (Prod.ext (funext fun _ ↦ map_add f ..) (map_add _ ..))
   map_mul' z z' := by
     apply Unitization.ext (map_mul f ..)
     apply Prod.ext
@@ -636,11 +593,9 @@ private theorem mapEncoding_surjective {a : R} {b : S} {f : R →+* S} (hf : Fun
     (h : f a = b) : Function.Surjective (mapEncoding f h) := by
   intro z
   obtain ⟨c, hc⟩ := hf z.fst
-  choose v hv using fun i ↦ hf (axisPart z i)
-  obtain ⟨s, hs⟩ := hf (planePart z).1
-  obtain ⟨t, ht⟩ := hf (planePart z).2
-  exact ⟨Unitization.mk (c, (v, (s, t))),
-    Unitization.ext hc (Prod.ext (funext hv) (Prod.ext hs ht))⟩
+  obtain ⟨v, hv⟩ := hf.comp_left (axisPart z)
+  obtain ⟨w, hw⟩ := hf.prodMap hf (planePart z)
+  exact ⟨Unitization.mk (c, (v, w)), Unitization.ext hc (Prod.ext hv hw)⟩
 
 open IsLocalRing in
 private noncomputable def quotPowEquiv [IsLocalRing R] [IsLocalRing S]
@@ -741,36 +696,32 @@ private theorem no_equiv : ¬ Nonempty (EncodingRing allCoords ≃+* EncodingRin
   have hp : Irreducible (2 : W) := by exact_mod_cast (WittVector.irreducible (k := F) 2)
   exact marked_global ⟨redPerm e, redPerm_apply_parameter hp.ne_zero hp.not_isUnit hb hb' e⟩
 
-private def liftQuot {A B : Type*} [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B]
-    (e : A ≃+* B) (n : ℕ) : A ⧸ maximalIdeal A ^ n ≃+* B ⧸ maximalIdeal B ^ n :=
-  Ideal.quotientEquiv _ _ e (by
-    rw [Ideal.map_pow]
-    exact congrArg (· ^ n) (map_maximalIdeal_of_surjective e.toRingHom e.surjective).symm)
+private noncomputable def liftQuot {A B : Type*} [CommRing A] [CommRing B] [IsLocalRing A]
+    [IsLocalRing B] (e : A ≃+* B) (n : ℕ) : A ⧸ maximalIdeal A ^ n ≃+* B ⧸ maximalIdeal B ^ n :=
+  quotPowEquiv n e.toRingHom e.surjective (by simp)
 
-private theorem complete_of_equiv {C D : Type*} [CommRing C] [CommRing D]
-    [IsLocalRing C] [IsLocalRing D] (f : C ≃+* D) (hc : IsAdicComplete (maximalIdeal D) D) :
-    IsAdicComplete (maximalIdeal C) C := by
-  apply (IsAdicComplete.congr_ringEquiv _ f).mp
-  simpa using hc
+/-- For every Witt vector `a : W`, the lift of `EncodingRing a` to any universe is local. -/
+private instance instLocalLift.{u} (a : W) : IsLocalRing (ULift.{u} (EncodingRing a)) :=
+  ULift.ringEquiv.symm.isLocalRing
+
+/-- For every Witt vector `a : W`, the lift of `EncodingRing a` to any universe is
+Noetherian. -/
+private instance instNoetherianLift.{u} (a : W) : IsNoetherianRing (ULift.{u} (EncodingRing a)) :=
+  isNoetherianRing_of_ringEquiv _ ULift.ringEquiv.symm
+
+/-- For every Witt vector `a : W`, the lift of `EncodingRing a` to any universe is complete
+and Hausdorff for the adic topology of its maximal ideal. -/
+private instance instCompleteLift.{u} (a : W) :
+    IsAdicComplete (maximalIdeal (ULift.{u} (EncodingRing a))) (ULift.{u} (EncodingRing a)) := by
+  have : IsAdicComplete (maximalIdeal W) W := witt_maximal ▸ WittVector.isAdicCompleteIdealSpanP
+  exact isAdicComplete_of_module_finite (𝒪 := W)
 
 private theorem refutes.{u, v} : ¬ conjecture.{u, v} := by
   intro h
-  let A := ULift.{u} (EncodingRing allCoords)
-  let B := ULift.{v} (EncodingRing evenCoords)
-  let l : A ≃+* EncodingRing allCoords := ULift.ringEquiv
-  let r : B ≃+* EncodingRing evenCoords := ULift.ringEquiv
-  let : IsLocalRing A := l.symm.isLocalRing
-  let : IsLocalRing B := r.symm.isLocalRing
-  let : IsNoetherianRing A := isNoetherianRing_of_ringEquiv (EncodingRing allCoords) l.symm
-  let : IsNoetherianRing B := isNoetherianRing_of_ringEquiv (EncodingRing evenCoords) r.symm
-  let : IsAdicComplete (maximalIdeal W) W := witt_maximal ▸ WittVector.isAdicCompleteIdealSpanP
-  let : IsAdicComplete (maximalIdeal A) A :=
-    complete_of_equiv l (isAdicComplete_of_module_finite (𝒪 := W))
-  let : IsAdicComplete (maximalIdeal B) B :=
-    complete_of_equiv r (isAdicComplete_of_module_finite (𝒪 := W))
-  obtain ⟨e⟩ := h A B fun n ↦ (base_jets n).map fun en ↦
-    (liftQuot l n).trans (en.trans (liftQuot r n).symm)
-  exact no_equiv ⟨l.symm.trans (e.trans r)⟩
+  obtain ⟨e⟩ := h (ULift.{u} (EncodingRing allCoords)) (ULift.{v} (EncodingRing evenCoords))
+    fun n ↦ (base_jets n).map fun en ↦
+      (liftQuot ULift.ringEquiv n).trans (en.trans (liftQuot ULift.ringEquiv n).symm)
+  exact no_equiv ⟨ULift.ringEquiv.symm.trans (e.trans ULift.ringEquiv)⟩
 
 /--
 **Negation of the complete local ring reconstruction conjecture, as a statement.** There exist

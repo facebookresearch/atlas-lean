@@ -133,7 +133,7 @@ jobs:
           path: build
 
       # LEGACY: once, the claims today's picker gives the pull requests opened before the cutover
-      # (work_in_progress.LEGACY_CUTOVER), from that picker as main had it at 7a967233, the last commit before it
+      # (work_in_progress.LEGACY_CUTOVER), from that picker as main had it in the last commit before it
       # was replaced: on the first run, or a manual `full` run, while the release has no legacy-claims.json. That
       # picker reads pull request text with this job's read-only token (about 250 GraphQL points, once); only its
       # pull request numbers and job-list ids are kept, and they are checked before use and upload. A failure leaves
@@ -157,7 +157,7 @@ jobs:
           fi
           old="$RUNNER_TEMP/legacy"
           mkdir -p "$old/scripts/graph"
-          git fetch -q --depth=1 origin 7a967233c56adaa0269bab4bc9402be164b78ec0
+          git fetch -q --depth=1 origin ffa69cf0b014850223dbdc084f1a064a8fcc9995
           git show FETCH_HEAD:scripts/graph/next_task.py > "$old/scripts/graph/next_task.py"
           # The job list in the old picker's two formats.
           gunzip -c "$tasks" | jq '{schema: "autoform-work/v2", commit, commit_date, items: [.tasks[]
