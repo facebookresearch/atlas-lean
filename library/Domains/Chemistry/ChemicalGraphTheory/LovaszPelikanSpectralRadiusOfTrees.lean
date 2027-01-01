@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Chemistry.ChemicalGraphTheory.SpectralRadiusAndKirchhoffIndex
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -16,12 +15,25 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Star
 
+import MathlibExt.Combinatorics.SimpleGraph.LovaszPelikanSpectralRadius
+
 /-!
 # Lovász–Pelikán spectral radius extremal theorem for trees
 
 Every tree on $n$ vertices has largest adjacency eigenvalue between $2 \cos(\pi/(n + 1))$,
 attained by the path, and $\sqrt{n - 1}$, attained by the star; for $n \ge 4$ only these trees
 attain the bounds.
+
+## Main results
+
+* `WantedExt.Chemistry.ChemicalGraphTheory.largestAdjacencyEigenvalue_pathGraph`:
+  $\lambda_1(P_n) = 2 \cos(\pi/(n + 1))$ for $n \ge 1$.
+* `WantedExt.Chemistry.ChemicalGraphTheory.largestAdjacencyEigenvalue_starGraph`:
+  $\lambda_1(K_{1,n-1}) = \sqrt{n - 1}$ for $n \ge 1$.
+* `WantedExt.Chemistry.ChemicalGraphTheory.lovasz_pelikan_largestAdjacencyEigenvalue_of_isTree`:
+  $2 \cos(\pi/(n + 1)) \le \lambda_1(T) \le \sqrt{n - 1}$ for every $n$-vertex tree $T$, with
+  equality for $n \ge 4$ iff $T \cong P_n$ (left) or $T \cong K_{1,n-1}$ (right), and equality on
+  both sides for $n \le 3$.
 -/
 
 @[expose] public section
@@ -38,8 +50,10 @@ Source: A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, Springer, 2012; re
 authors' version of 1 February 2011 (Section 1.4.4, p. 9), which gives the adjacency
 eigenvalues $2 \cos(\pi j/(n + 1))$, $j = 1, \dots, n$, of $P_n$; the largest is the one with
 $j = 1$. -/
-public theorem_wanted largestAdjacencyEigenvalue_pathGraph (n : ℕ) (hn : 1 ≤ n) :
-    largestAdjacencyEigenvalue (SimpleGraph.pathGraph n) = 2 * Real.cos (Real.pi / ((n : ℝ) + 1))
+public theorem largestAdjacencyEigenvalue_pathGraph (n : ℕ) (hn : 1 ≤ n) :
+    largestAdjacencyEigenvalue (SimpleGraph.pathGraph n) =
+      2 * Real.cos (Real.pi / ((n : ℝ) + 1)) :=
+  SimpleGraph.largestAdjacencyEigenvalue_pathGraph n hn
 
 /-- **Largest eigenvalue of the star.** For every vertex $r$ of the vertex set
 $\{0, \dots, n - 1\}$, so that $n \ge 1$, the star $K_{1,n-1}$ with centre $r$ has largest
@@ -49,8 +63,9 @@ Source: A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, Springer, 2012; re
 authors' version of 1 February 2011 (Section 1.4.2, p. 8), which gives the adjacency
 eigenvalues $\pm\sqrt{mn}$ and $0$ of $K_{m,n}$, here with $m = 1$. The source does not treat
 $n = 1$, where both sides are $0$. -/
-public theorem_wanted largestAdjacencyEigenvalue_starGraph (n : ℕ) (r : Fin n) :
-    largestAdjacencyEigenvalue (SimpleGraph.starGraph r) = Real.sqrt ((n : ℝ) - 1)
+public theorem largestAdjacencyEigenvalue_starGraph (n : ℕ) (r : Fin n) :
+    largestAdjacencyEigenvalue (SimpleGraph.starGraph r) = Real.sqrt ((n : ℝ) - 1) :=
+  (SimpleGraph.largestAdjacencyEigenvalue_starGraph r).trans (by simp)
 
 /-- **Lovász–Pelikán spectral radius extremal theorem for trees.** Let $T$ be a tree on the
 vertex set $\{0, \dots, n - 1\}$, so that $n \ge 1$, and $\lambda_1(T)$ the largest eigenvalue
@@ -71,7 +86,7 @@ largest adjacency eigenvalue are the stars and the paths, crediting L. Lovász a
 authors' version of 1 February 2011 (Section 1.4.4, p. 9, and Section 1.4.2, p. 8), for the
 values $2 \cos(\pi/(n + 1))$ at the path and $\sqrt{n - 1}$ at the star. The sources do not
 state the case $n \le 3$. -/
-public theorem_wanted lovasz_pelikan_largestAdjacencyEigenvalue_of_isTree (n : ℕ)
+public theorem lovasz_pelikan_largestAdjacencyEigenvalue_of_isTree (n : ℕ)
     (T : SimpleGraph (Fin n)) [DecidableRel T.Adj] (hT : T.IsTree) :
     2 * Real.cos (Real.pi / ((n : ℝ) + 1)) ≤ largestAdjacencyEigenvalue T ∧
       largestAdjacencyEigenvalue T ≤ Real.sqrt ((n : ℝ) - 1) ∧
@@ -82,6 +97,22 @@ public theorem_wanted lovasz_pelikan_largestAdjacencyEigenvalue_of_isTree (n : �
       (n ≤ 3 → Nonempty (T ≃g SimpleGraph.pathGraph n) ∧
         (∃ c : Fin n, Nonempty (T ≃g SimpleGraph.starGraph c)) ∧
         largestAdjacencyEigenvalue T = 2 * Real.cos (Real.pi / ((n : ℝ) + 1)) ∧
-        largestAdjacencyEigenvalue T = Real.sqrt ((n : ℝ) - 1))
+        largestAdjacencyEigenvalue T = Real.sqrt ((n : ℝ) - 1)) := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ :=
+    SimpleGraph.lovasz_pelikan_largestAdjacencyEigenvalue_of_isTree T hT
+  simp only [Fintype.card_fin] at h1 h2 h3 h4 h5
+  let eP : SimpleGraph.pathGraph (Fintype.card (Fin n)) ≃g SimpleGraph.pathGraph n :=
+    { toEquiv := finCongr (Fintype.card_fin n)
+      map_rel_iff' := fun {a b} => by simp [SimpleGraph.pathGraph_adj] }
+  have hpIff : Nonempty (T ≃g SimpleGraph.pathGraph (Fintype.card (Fin n))) ↔
+      Nonempty (T ≃g SimpleGraph.pathGraph n) :=
+    ⟨fun ⟨e⟩ => ⟨e.trans eP⟩, fun ⟨e⟩ => ⟨e.trans eP.symm⟩⟩
+  refine ⟨h1, h2, ?_, h4, ?_⟩
+  · intro hn4
+    rw [← hpIff]
+    exact h3 hn4
+  · intro hn3
+    obtain ⟨hp, hs, hl, hr⟩ := h5 hn3
+    exact ⟨hpIff.mp hp, hs, hl, hr⟩
 
 end WantedExt.Chemistry.ChemicalGraphTheory
