@@ -39,7 +39,7 @@ example : Fintype.card (UnitResistorEdge (⊤ : SimpleGraph (Fin 3))) = 3 := by 
 
 /- The one-vertex graph has no pairs of distinct vertices. -/
 example : resistanceKirchhoffIndex (⊥ : SimpleGraph (Fin 1)) = 0 := by
-  simp [resistanceKirchhoffIndex]
+  simp [resistanceKirchhoffIndex, SimpleGraph.resistanceKirchhoffIndex]
 
 /- The two vertices of the edgeless graph on two vertices have effective resistance $0$, so its
 Kirchhoff index is $0$. -/
@@ -64,6 +64,7 @@ example : resistanceKirchhoffIndex (⊥ : SimpleGraph (Fin 2)) = 0 := by
       · rintro rfl
         exact ⟨![0, 1], rfl, rfl, rfl⟩
     rw [hset, csInf_singleton]
-  simp [resistanceKirchhoffIndex, Fin.sum_univ_two, EndpointMapMultigraph.effectiveResistance, hC]
+  simp [resistanceKirchhoffIndex, SimpleGraph.resistanceKirchhoffIndex, Fin.sum_univ_two,
+    EndpointMapMultigraph.effectiveResistance, hC]
 
 end Domains.Chemistry.ChemicalGraphTheory

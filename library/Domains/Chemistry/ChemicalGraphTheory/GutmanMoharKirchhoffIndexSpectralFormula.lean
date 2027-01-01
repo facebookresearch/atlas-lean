@@ -8,16 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Chemistry.ChemicalGraphTheory.SpectralRadiusAndKirchhoffIndex
+public import MathlibExt.Combinatorics.SimpleGraph.GutmanMoharKirchhoffIndexSpectralFormula
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 
 /-!
 # Gutman–Mohar Kirchhoff index spectral theorem
 
-For a connected graph on $n$ vertices, the Kirchhoff index, the sum of the effective resistances
-over all pairs of vertices with a unit resistor on every edge, equals $n$ times the sum of the
-reciprocals of the nonzero Laplacian eigenvalues.
+Thin `Domains.Chemistry.ChemicalGraphTheory` bridge re-exporting
+`SimpleGraph.resistanceKirchhoffIndex_eq_mul_sum_inv_laplacian_eigenvalues` under the retired
+wanted declaration name `WantedExt.Chemistry.ChemicalGraphTheory`.
 -/
 
 @[expose] public section
@@ -46,11 +46,12 @@ formula; A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, Springer, 2012; r
 version of 1 February 2011 (Section 1.3, p. 3, for the Laplacian being positive semidefinite;
 Proposition 1.3.7, p. 7, for the multiplicity of the eigenvalue $0$ being the number of connected
 components). -/
-public theorem_wanted resistanceKirchhoffIndex_eq_mul_sum_inv_laplacian_eigenvalues (n : ℕ)
+public theorem resistanceKirchhoffIndex_eq_mul_sum_inv_laplacian_eigenvalues (n : ℕ)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : G.Connected) :
     let μ : Fin n → ℝ := (G.isHermitian_lapMatrix ℝ).eigenvalues
     (∀ i : Fin n, 0 ≤ μ i) ∧
       (Finset.univ.filter fun i : Fin n ↦ μ i = 0).card = 1 ∧
-      resistanceKirchhoffIndex G = (n : ℝ) * ∑ i : Fin n, if μ i = 0 then 0 else 1 / μ i
+      resistanceKirchhoffIndex G = (n : ℝ) * ∑ i : Fin n, if μ i = 0 then 0 else 1 / μ i :=
+  SimpleGraph.resistanceKirchhoffIndex_eq_mul_sum_inv_laplacian_eigenvalues n G hG
 
 end WantedExt.Chemistry.ChemicalGraphTheory
