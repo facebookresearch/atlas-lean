@@ -14,7 +14,7 @@ The statement does not say that $A_H(1;s)$ is positive, nor anything about its l
 
 ## Proof depends on
 
-- [Signed sums of exponentials of maxima are nonnegative](signed-sums-of-exponentials-of-maxima-are-nonnegative.md)
+- [Signed sums of exponentials of maxima of convergent series are nonnegative](signed-sums-exp-max-series-nonnegative.md)
 
 ## Expansion
 
